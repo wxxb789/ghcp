@@ -1,0 +1,34 @@
+# .NET
+[Bb]in/
+[Oo]bj/
+artifacts/
+publish/
+TestResults/
+BenchmarkDotNet.Artifacts/
+*.user
+*.suo
+.vs/
+.ionide/
+
+# frontend
+node_modules/
+ui/dist/
+.vite/
+
+# bench / harness scratch
+bench/.work/
+bench/results/*.local.*
+.tmp/
+
+# local config / secrets
+*.local
+.env
+.env.*
+/.claude/settings.local.json
+
+# os
+Thumbs.db
+Desktop.ini
+.DS_Store
+nul
+NUL
