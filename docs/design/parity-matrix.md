@@ -1,0 +1,171 @@
+# Parity matrix
+
+Reference: ghc-proxy 0.12.5 (github.com/wxxb789/ghc-proxy; read-only). Paths are relative to that repo.
+Priority: **P0** required for drop-in parity, **P1** expected before 1.0, **P2** backlog (no goal),
+**Drop** not carried over (reason given). Slices: [slice-map.md](slice-map.md). "root+v1" = served at
+`/x` and `/v1/x` from one registration. Goal numbers refer to [design.md](../design.md#goal-series).
+
+## HTTP routes
+
+| Surface | ghc-proxy source | ghcp slice | Pri | Goal |
+|---|---|---|---|---|
+| `GET /` liveness text | `src/server.ts` | `Health` | P0 | 0004 |
+| `GET /health` (`status`, `copilotToken`, `modelsLoaded`, `version`) | `src/server.ts` | `Health` | P0 | 0004 |
+| `POST /chat/completions` root+v1, JSON + SSE | `src/routes/chat-completions/*` | `ChatCompletions` | P0 | 0001 (pre-parity forwarding), 0005 (parity) |
+| `POST /v1/messages` (v1 only), JSON + SSE | `src/routes/messages/*` | `Messages` | P0 | 0006 (native), 0007 (-> chat), 0009 (-> responses) |
+| `POST /v1/messages/count_tokens` | `src/routes/messages/count-tokens-handler.ts`, `src/lib/tokenizer.ts` | `MessagesCountTokens` | P0 | 0006 |
+| `POST /responses` root+v1, JSON + SSE | `src/routes/responses/{route,handler,strategy}.ts` | `Responses` | P0 | 0008 |
+| `POST /responses/input_tokens` root+v1 (upstream passthrough) | `src/routes/responses/route.ts` | `ResponsesResources` | P0 | 0008 |
+| `GET /responses/:id`, `GET /responses/:id/input_items`, `DELETE /responses/:id` root+v1 (forwarded) | `src/routes/responses/resource-*.ts` | `ResponsesResources` | P0 | 0008 |
+| Same resource routes + local `input_tokens` from emulator state | `src/routes/responses/emulator.ts`, `src/state/responses-emulator-state.ts` | `ResponsesEmulator` | P1 | 0015 |
+| `POST /embeddings` root+v1 (string input -> array) | `src/routes/embeddings/*` | `Embeddings` | P0 | 0014 |
+| `POST /images/generations` root+v1, JSON or SSE out | `src/routes/images/*` | `ImagesGenerations` | P1 | 0014 |
+| `POST /images/edits` root+v1, JSON refs or multipart in, JSON or SSE out | `src/routes/images/*`, `src/ingest/validation/images.ts` | `ImagesEdits` | P1 | 0014 |
+| `POST /decisions` root+v1 (native or via System One) | `src/routes/decisions/*`, `src/translator/decisions/*` | `Decisions` | P1 | 0014 |
+| `POST /systemone` root+v1 | `src/routes/systemone/*` | `SystemOne` | P1 | 0014 |
+| `GET /models` root+v1 | `src/routes/models/*` | `ModelsList` | P0 | 0004 |
+| `GET /token` (loopback peer only) | `src/routes/token/*` | `TokenStatus` | P1 | 0004 |
+| `GET /usage` (loopback peer only) | `src/routes/usage/*` | `UsageStatus` | P1 | 0004 |
+| `GET /dashboard`, fixed paths `/dashboard/assets/{app.js,app.css}`, `/dashboard/theme-init.js`, CSP header | `src/routes/dashboard/{route,embedded-ui}.ts` | `DashboardShell` | P0 | 0017 |
+| `GET /dashboard/api/{overview,requests,models?target=,behavior}` | `src/routes/dashboard/handler.ts` | `DashboardOverview` ... `DashboardBehavior` | P0/P1 | 0016 |
+| `POST /dashboard/api/refresh` (metadata refresh) | `src/routes/dashboard/metadata-refresh.ts` | `DashboardModels` | P1 | 0016 |
+| `GET/POST /dashboard/api/accounts`, `POST .../accounts/bootstrap`, `GET .../account-auth/:id`, `POST .../accounts/default`, `DELETE .../accounts/:name` | `src/routes/dashboard/route.ts`, `src/accounts/*` | `DashboardAccounts` | P1 | 0016 (API on the 0013 registry) |
+| `GET /dashboard/api/m365`, `POST .../m365/{probe,sign-in,register,account,hostname,endpoint}` | `src/routes/dashboard/m365.ts` | `DashboardM365` | P1 | 0019 |
+| Unknown path -> `404 not_found_error` ("Unknown endpoint. Check the request path.") in the route's dialect | `src/server.ts` (`localErrorType`, `NOT_FOUND_MESSAGE`) | `Hosting` | P0 | 0006 |
+| Unknown hostname with routing -> `421` before any route | `src/server.ts` (`accountRoutingWrapper`) | `AccountRouting` | P1 | 0013 |
+
+## Status-code parity (binding)
+
+| Situation | ghc-proxy behavior | ghcp |
+|---|---|---|
+| Unknown model on Chat Completions | forwarded upstream unchanged (`src/transform/model-rewrite.ts` "4. Pass-through"); upstream answers | same |
+| Unknown model on Messages | resolves to the chat path (`resolveMessagesStrategyName` -> `chat-completions`), forwarded | same (legacy default wire, canonical-ir.md section 4) |
+| Unknown model on Responses, `count_tokens`, images, decisions | `400 invalid_request_error`, `param: "model"`, "The selected model could not be resolved." (`src/lib/error.ts#resolveModelOrThrow`) | same |
+| Model without `supported_endpoints` | treated as not advertising any endpoint; chat still forwarded, Messages falls to chat | same |
+| Image-only model on chat or messages | `400 invalid_request_error` (`chat-completions/handler.ts`; messages `'unavailable'`) | same |
+| Upstream connection failure after queue retries | `500`, `type: "error"` (`claimedErrorStatus ?? 500`) | same |
+| Upstream timeout | `504 timeout_error` | same |
+| Translation failure | `400`/`502`, `type: "translation_error"`, `code: <kind>` (`src/lib/error.ts`) | same |
+| Upstream HTTP error | status and body passed through, error `type` normalized (`upstreamErrorType`) | same |
+| Queue full | `503 overloaded_error` | same |
+
+## Protocol behavior
+
+| Surface | ghc-proxy source | ghcp slice | Pri | Goal |
+|---|---|---|---|---|
+| **Chat request shaping**: rebuild through `OpenAIChatAdapter` + `buildCapiExecutionPlan`; known-field allowlist (unknown top-level fields dropped); `tool_choice` normalized (`required`/`none`/`auto`, else `auto`); `X-Initiator` inferred from turns (assistant/tool -> `agent`); CAPI profile by model family: forced `stream_options.include_usage`, `copilot_cache_control` checkpoints on first system/developer message, last tool, last non-user message | `src/adapters/openai-chat-adapter.ts`, `src/core/capi/{plan-builder,request-context,profile}.ts` | `CopilotChatWire` (request patch ops) | P0 | 0005 |
+| **Chat request defaults**: `max_tokens` defaulted from catalog `max_output_tokens`, renamed to `max_completion_tokens` for listed models; image-only reject | `src/routes/chat-completions/handler.ts` | `CopilotChatWire` + `ChatCompletions` | P0 | 0005 |
+| **Chat response shaping**: every response/chunk rebuilt to an allowlist (`id, object, created, model, system_fingerprint, usage, choices[index, finish_reason, logprobs, message/delta{role (not developer), content, reasoning_text, tool_calls}]`) | `src/adapters/openai-chat-adapter.ts#sanitizeResponse/sanitizeChunk` | `CopilotChatWire` (frame patch `ProjectObject`) | P0 | 0005 |
+| Error dialects (OpenAI envelope vs Anthropic `type:error`) | `src/server.ts#toErrorResponse`, `src/lib/error.ts` | `Kernel/ProxyErrors` + per-protocol error encoders | P0 | 0006 |
+| Native Messages sanitizers: thinking-block filter, enabled->adaptive thinking (+ computed effort), output_config, exclusive temperature/top_p, max_tokens clamp, top-level `citations` strip, mixed `search_result` tool_result flatten, cache_control normalization, beta-header strip | `src/transform/{sanitize,beta-headers}.ts`, `src/routes/messages/strategies/native-messages.ts` | `CopilotMessagesWire` (patch ops) | P0 | 0006 |
+| Copilot header profile (`X-Initiator`, interaction/session/agent-task ids, `x-session-id` alias, vision flag) and subagent-marker stripping (string rewrite, empty `system` removal) | `src/core/capi/*`, `src/clients/api-config.ts` | `CopilotRequestHeaders` | P0 | 0005 (chat), 0006 (messages) |
+| Messages -> Chat translation (+ stream transducer, tool-arg buffering) | `src/translator/anthropic/*`, `src/adapters/*`, `src/core/*` | `AnthropicMessagesProtocol` + `CopilotChatWire` via IR | P0 | 0007 |
+| Messages -> Responses translation (+ stream, reasoning/compaction carriers) | `src/translator/responses/{anthropic-to-responses,responses-to-anthropic,responses-stream-translator,signature-codec}.ts` | `AnthropicMessagesProtocol` + `CopilotResponsesWire` via IR | P0 | 0009 |
+| Tool-argument whitespace runaway guard on translated streams | `src/translator/responses/function-call-stream-guard.ts` | `Kernel/Conversation` stream guard used by wire decoders | P0 | 0009 |
+| Per-model, payload-aware path selection (native > responses > chat; structured-output rule; unknown model -> chat) | `src/routes/messages/strategy-registry.ts`, `docs/design/model-routing.md` | `WireSelection` | P0 | 0007, 0009 |
+| Responses -> Chat create bridge (`responsesChatCompletionsFallback`; requires `store=false` unless emulator) | `src/translator/responses/{chat-to-responses*,responses-to-chat*}.ts`, `src/routes/responses/handler.ts` | `OpenAiResponsesProtocol` + `CopilotChatWire` via IR | P1 | 0010 |
+| Chat client -> Responses-only / Messages-only models | not in ghc-proxy | `WireSelection` | P1 (delta D6, on by default) | 0010 |
+| **Responses request shaping on every path**: `store` forced `false`; `item_reference` and orphan `function_call_output` items stripped; remote image URLs rejected | `src/routes/responses/handler.ts#applyResponsesInputPolicies` | `CopilotResponsesWire` (patch ops) | P0 | 0008 |
+| Responses stream identity stabilization (`response.id`, `item_id`) | `src/routes/responses/strategy.ts` | `CopilotResponsesWire` (frame patch) | P0 | 0008 |
+| Built-in tools forwarded on `/responses` (`web_search*`, `x_search`): the `ghc-search` surface | `src/ingest/validation/responses.ts` | `OpenAiResponsesProtocol` (opaque builtin tool) | P0 | 0008 |
+| Responses request policies: parameter filters, context management, compaction slicing, `phase` strip, `max_output_tokens >= 16`, effort clamp, `apply_patch` shim | `src/transform/{parameter-filter,context-management,responses-upstream,responses-input}.ts` | `CopilotResponsesWire` + `ModelRoutingPolicy` | P0 | 0011 |
+| Usage mapping (cache read/write, reasoning tokens) per protocol | `src/translator/*` usage mappers | IR `TokenUsage` + encoders | P0 | 0007, 0009 |
+| Exact model lookup + dash/dot correction | `src/transform/resolve-model.ts`, `src/lib/model-resolver.ts` | `ModelResolution` | P0 | 0005 |
+| `modelRewrites`, Claude family fallback (`modelFallback`, `MODEL_FALLBACK_CLAUDE_*`; unified across paths, delta D5), small-model compact routing, `modelReasoningEfforts`, `chatCompletionsUseMaxCompletionTokens`, `acceptToolReference`, `useFunctionApplyPatch` | `src/transform/*`, `src/lib/model-resolver.ts`, `src/state/config-store.ts` | `ModelRoutingPolicy` | P0 | 0011 |
+| Overload fallback (`overloadFallbacks`, one hop after terminal 529) | `src/pipeline/runner.ts`, `src/pipeline/fallback-eligibility.ts` | `UpstreamRecovery` | P1 | 0012 |
+| Upstream queue: concurrency (default 10), FIFO, depth 1000 -> 503, 429 account / 529 model cooldowns, retries 0..2, recovery budget, backoff | `src/clients/upstream-queue*.ts`, `docs/design/upstream-request-queue.md` | `UpstreamAdmission`, `UpstreamRecovery` | P0 | 0012 |
+| Timeouts (`--upstream-timeout`, `--idle-timeout`), client-abort propagation | `src/lib/request-timeout.ts`, `src/lib/upstream-signal.ts` | `UpstreamDispatch`, `Hosting` | P0 | 0012 |
+| Local rate limit (`--rate-limit/-r`, `--wait/-w`) | `src/state/rate-limiter.ts` | `RequestRateLimit` | P1 | 0012 |
+| Manual approval (`--manual`) | `src/guard/approval.ts` | `ManualApproval` | P1 (D4) | 0012 |
+| CORS (loopback origins only, no credentials; operator routes excluded) | `src/lib/cors-policy.ts` | `LoopbackCors` | P0 | 0016 |
+| `x-request-id` correlation (preserve or generate) | `src/lib/request-logger.ts` | `RequestCorrelation` | P0 | 0016 |
+
+## Auth, accounts, upstream targets
+
+| Surface | ghc-proxy source | ghcp slice | Pri | Goal |
+|---|---|---|---|---|
+| GitHub device flow (`auth`), endpoints on the GitHub *web* base (`/login/device/code`, `/login/oauth/access_token`) | `src/auth.ts`, `src/accounts/device-auth.ts`, `src/clients/github-client.ts` | `GitHubDeviceFlow` | P0 | 0003 |
+| GitHub token origins: credentials file, `--github-token/-g` (rejected when `accountRouting` is configured), legacy `config.json` migration. `GH_TOKEN` is honored **only** by the Docker entrypoint | `src/lib/credentials.ts`, `src/start.ts`, `entrypoint.sh` | `GitHubTokenStore` | P0 | 0001 (flag + `GHCP_GITHUB_TOKEN`), 0003 (store) |
+| GitHub token -> Copilot token exchange, `endpoints.api` base, scheduled refresh | `src/clients/copilot-token.ts`, `src/lib/token.ts` | `CopilotTokenExchange` | P0 | 0001 (once), 0003 |
+| On-demand refresh: already-expired token refreshed before dispatch; 401 -> single-flight refresh + one retry | `src/clients/copilot-client.ts`, `src/clients/copilot-token.ts` | `CopilotTokenExchange` + `UpstreamDispatch` | P0 | 0003 |
+| Account type `individual`/`business`/`enterprise` (`-a`) | `src/clients/api-config.ts` | `CopilotTokenExchange` | P0 | 0003 |
+| GHE Cloud domain (`--ghe-domain`/`--ghe` on `start` and `auth`, `gheDomain`; rejected with `accountRouting`) | `src/clients/ghe-domain.ts`, `src/start.ts` | `GitHubEnterpriseDomain` | P1 | 0013 |
+| VS Code version header: remote PKGBUILD + local `code`/`code-insiders --version` probe in parallel, constant fallback | `src/clients/vscode-client.ts` | `CopilotRequestHeaders` (+ `Platform` process launcher) | P1 | 0004 |
+| Multi-account hostname routing, default alias, `127.0.0.1` alias, dedicated `*.localhost` names | `src/lib/account-routing.ts`, `src/state/account-runtime.ts` | `AccountRouting` | P1 | 0013 |
+| Account management transaction (journal, rollback), legacy single-account migration | `src/lib/account-management-transaction.ts`, `src/accounts/{manager,persistence}.ts` | `AccountRegistry` | P1 | 0013 |
+| Per-target model catalog cache, capabilities, endpoint map | `src/state/model-cache.ts` | `ModelCatalog` | P0 | 0004 |
+| M365 gateway target (msc-auth broker token, endpoint allowlist, Messages + Responses wires) | `src/clients/{m365-*,msc-auth}.ts`, `msc-auth/`, `docs/design/m365-upstream.md` | `M365Target`, `M365BrokerCredential` | P1 | 0019 |
+| **M365 target gates**: loopback peer only (403); path allowlist (Messages family, Responses create, `/`, `/health`, `/models`, `/dashboard*`; others 400, `/token`, `/usage`, Responses resources refused); unavailable target re-acquired once (single flight) then 503; M365 target never binds non-loopback | `src/lib/target-gates.ts`, `src/start.ts` | `M365TargetGate` | P1 | 0019 |
+
+## Config and CLI
+
+| Surface | ghc-proxy source | ghcp slice | Pri | Goal |
+|---|---|---|---|---|
+| `config.json` (all keys in `configFileSchema`), atomic writes, unknown keys preserved | `src/lib/config.ts`, `src/lib/atomic-file.ts` | `GhcpConfiguration` | P0 | 0004 (pipeline); keys land with their feature goal |
+| Env vars: `MODEL_FALLBACK_CLAUDE_*`, `DUMP_FAILED_PAYLOADS`, `HTTP(S)_PROXY`/`NO_PROXY` (with `--proxy-env`), `GHC_MSC_AUTH_EXE` | `docs/research/environment-variables.md` | `GhcpConfiguration` (env source) | P0 | 0004, 0011, 0019, 0021 |
+| `start` flags: `--port/-p`, `--host`, `--github-token/-g` | `src/start.ts` | `StartCommand` | P0 | 0001 |
+| `start` flags: `--verbose/-v`, `--account-type/-a`, `--show-token` | `src/start.ts` | `StartCommand` | P0 | 0003, 0004 |
+| `start` flags: `--upstream-timeout`, `--idle-timeout`, `--upstream-queue-*`, `--upstream-recovery-budget`, `--rate-limit/-r`, `--wait/-w`, `--manual` | `src/start.ts` | `StartCommand` | P0/P1 | 0012 |
+| `start` flags: `--ghe-domain/--ghe`, `--upstream github\|m365`, `--msc-auth-exe`, `--msc-auth-account` | `src/start.ts` | `StartCommand` | P1 | 0013, 0019 |
+| `start --claude-code/-c`: two interactive model `select` prompts, then a shell-aware env/launch line | `src/start.ts`, `src/cli/shell.ts` | `ClaudeCodeLaunchLine` | P1 | 0021 |
+| `start --proxy-env` (per-URL proxy from env) | `src/cli/proxy.ts` | `UpstreamProxyFromEnv` | P1 | 0021 |
+| `start --dump-failed-payloads/-D`, `DUMP_FAILED_PAYLOADS` | `src/start.ts` | `FailedPayloadDump` | P1 | 0021 |
+| Startup banner after bind; graceful SIGINT/SIGTERM drain | `src/cli/startup-banner.ts`, `src/start.ts` | `StartCommand`, `Hosting` | P0 | 0004 |
+| `auth` (`--account`, `--ghe-domain/--ghe`, `--show-token`, `--verbose`) | `src/auth.ts` | `AuthCommand` | P0 | 0003 |
+| `check-usage` | `src/check-usage.ts` | `CheckUsageCommand` | P1 | 0004 |
+| `debug [--json]` | `src/debug.ts` | `DebugCommand` | P1 | 0021 |
+| `selfcheck [--json]` (runtime contract probes; re-designed probe set) | `src/selfcheck.ts`, `src/selfcheck/*` | `SelfcheckCommand` | P1 | 0021 |
+| `import-ghc-proxy`: copy ghc-proxy `config.json`/`credentials.json` into ghcp's app dir (ghcp-only migration aid) | n/a | `GhcProxyImport` | P1 | 0003 |
+| Daemon/background mode | not present in ghc-proxy | - | Drop (D1); P2 candidate | - |
+| Docker image (`Dockerfile`, `entrypoint.sh`, `GH_TOKEN` -> `--github-token`, default `--host 0.0.0.0` in-container) | repo root | `ContainerImage` | P2 | - |
+
+## Dashboard UI (`ui/`)
+
+| Surface | ghc-proxy source | ghcp slice | Pri | Goal |
+|---|---|---|---|---|
+| Shell: rail, top bar, hash router, live poll toggle, issues popover, connection strip, shortcuts dialog, dark/light theme switch, no-flash theme init | `ui/src/shell/*`, `ui/src/lib/{router,poller,theme,shortcuts}*`, `ui/public/theme-init.js` | `ui/src/shell` | P0 | 0017 |
+| Overview view | `ui/src/views/Overview.svelte` | `ui/src/views/overview` | P0 | 0017 |
+| Requests view (active + last 256, filters, detail pane) | `ui/src/views/Requests.svelte` | `ui/src/views/requests` | P0 | 0017 |
+| Accounts view (device auth, default, remove) | `ui/src/views/Accounts.svelte` | `ui/src/views/accounts` | P1 | 0018 |
+| Models view (catalog, routing decisions, prices, target picker, copy endpoint) | `ui/src/views/Models.svelte` | `ui/src/views/models` | P1 | 0018 |
+| Behavior view (config, strategy order, effect counters) | `ui/src/views/Behavior.svelte` | `ui/src/views/behavior` | P1 | 0018 |
+| Accounts -> M365 panel (probe, sign-in, endpoint picker) | `ui/src/lib/m365-*.svelte.ts` | `ui/src/views/accounts/m365` | P1 | 0020 |
+| Loopback-guarded serving (peer, host, `Sec-Fetch-Site`, Origin, JSON content type on mutations) | `src/routes/dashboard/route.ts` | `DashboardAccessGuard` | P0 | 0016 |
+
+## Observability
+
+| Surface | ghc-proxy source | ghcp slice | Pri | Goal |
+|---|---|---|---|---|
+| Request activity store: active + 256-entry ring; requested/effective model, transform trace, selected path, effects, sanitized error, status, duration | `src/observability/*` | `RequestActivity` | P0 | 0016 |
+| Console request log (`logRequests`), recovery summaries | `src/lib/request-logger.ts` | `RequestConsoleLog` | P0 | 0016 |
+| Effect counters (lossy translations, ignored fields, recovery events) | `src/observability/effects.ts` | `RequestActivity` | P1 | 0016 |
+| Quota projection with cache | `src/routes/dashboard/handler.ts` | `DashboardOverview` | P1 | 0016 |
+
+## Intentional behavior deltas (complete list)
+
+| Delta | Reason |
+|---|---|
+| Claude-family fallback applies on every generative path, not only where the chat adapter plans (D5) | IR makes model resolution path-independent |
+| Chat clients can reach Responses-only and Messages-only models, on by default (D6) | 3 x 3 combinations come free with the IR |
+| Separate app dir; schema-compatible files; DPAPI envelope for token values on Windows | Security (security.md); `import-ghc-proxy` bridges |
+| `GHCP_GITHUB_TOKEN` env origin added; `GH_TOKEN` not read outside the container image | Avoid silently picking up the `gh` CLI's token |
+| Tokenizer embeds o200k_base and cl100k_base only; other encodings fall back to o200k_base with an effect counter (ghc-proxy also bundles p50k/r50k/p50k_edit) | Binary size and cold start (M6/M7); Copilot catalogs report o200k/cl100k |
+| Dropped unknown fields are counted (`lossy_field_ignored:<path>`) and visible in the dashboard | Observability only; wire behavior unchanged |
+
+## Dropped or replaced
+
+| ghc-proxy surface | Decision |
+|---|---|
+| Dual Bun/Node runtime, `server-runtime.ts`, runtime-isolation smoke | Drop: one AOT binary per RID. |
+| npm package distribution (`dist/main.mjs`) | Replaced by per-RID release binaries (0021). |
+| `scripts/matrix/live-compat-matrix.ts`, `scripts/probes/*` | P2: possible manual F# `probe` command; probe *results* are consumed as dated constants with citations. |
+| `scripts/benchmarks/tokenizer-cost.ts` | Replaced by the BenchmarkDotNet micro suite (0002, 0022). |
+| `msc-auth/` build script (`build-msc-auth.mjs`) | Replaced by an F# harness step if the helper is built here (decided at 0019, D2). |
+| Legacy `shouldUse*()` helpers, Elysia/undici workarounds | Drop: framework-specific. |
+
+## Notes
+
+- `docs/TODO.md` items and `docs/plans/*` are not parity surfaces.
+- `x_search` yields a Copilot-specific `custom_tool_call` (`x_keyword_search`); ghcp forwards it
+  opaquely on `/responses` passthrough. On translated paths it is a builtin tool, so it is
+  `Unsupported` (400), as Anthropic built-ins are in ghc-proxy.

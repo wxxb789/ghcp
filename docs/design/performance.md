@@ -1,0 +1,150 @@
+# Performance: the 100x target
+
+## Interpretation (binding)
+
+The owner's target is **100x vs ghc-proxy**. End-to-end latency of a real request is dominated by
+the Copilot round trip (hundreds of ms to tens of seconds), so no proxy can make wall-clock
+end-to-end time 100x faster. The target applies to **proxy-owned costs**, measured against a
+deterministic local mock upstream, each reported as a ratio `ghc-proxy value / ghcp value`
+(inverse for throughput). Where 100x is physically unreachable this document predicts the
+achievable ratio and why. The final report (Goal 0024) states measured results against these
+predictions without moving the targets.
+
+## Fairness rules (a run violating any rule is invalid)
+
+1. **Equivalent work, verified.** The mock records every upstream request it receives (body and
+   headers). For each scenario, the harness compares what ghcp and ghc-proxy sent: canonicalized
+   JSON bodies (sorted keys, normalized numbers) must be equal, and header sets must be equal
+   after removing per-request values (`x-request-id`, `X-Client-*` ids, `editor-version` value).
+   The mock also replays the same response bytes to both, and the harness checks that the bytes
+   each proxy returned to the load client are equal after the same canonicalization. A mismatch
+   fails the scenario.
+2. **Normal configuration.** ghc-proxy runs the way users run it: no `--proxy-env` (its per-URL
+   undici dispatcher adds per-request work). Startup calls are routed through the mock's TLS front
+   with Node's built-in `NODE_USE_ENV_PROXY=1` + `HTTPS_PROXY` + `NO_PROXY=127.0.0.1,localhost`
+   (Node >= 24; ghc-proxy requires >= 26) and natively by Bun. The hot path bypasses the proxy
+   env because `endpoints.api` points at plain loopback.
+3. **Same startup work.** Both proxies resolve the editor version the same way: remote URL served
+   by the mock, and the local `code`/`code-insiders --version` probe made inert by running both with
+   a `PATH` that contains no `code*` executable (recorded in the result JSON). ghcp implements the
+   same parallel remote + local probe (parity row), so the rule is symmetric.
+4. **Same transport on every OS.** ghcp also routes startup calls through `HTTPS_PROXY` to the same
+   TLS front and trusts the harness CA through `GHCP_EXTRA_CA_CERTS` (aot-and-dependencies.md), so
+   neither side has a TLS handshake the other skips. `githubApiBaseUrl` overrides are for tests
+   only and never used in benchmark runs.
+5. **Same limits.** Upstream queue concurrency is pinned to >= the scenario's max client concurrency
+   for both proxies (`upstreamQueueConcurrency` in each config); request logging and dashboard
+   activity recording stay at defaults (on) for both. All pinned settings are written into the
+   result JSON.
+6. **Same feature level.** Headline ratios are measured only on a ghcp build with observability
+   (0016) and queue (0012) in place. Earlier rows are labeled pre-parity and are not compared with
+   ghc-proxy.
+
+## Metrics
+
+| Id | Metric | Definition | Target | Predicted | Why |
+|---|---|---|---|---|---|
+| M1 | Overhead, non-stream, p50/p99 | `Q(t_proxied) - Q(t_direct)` for quantile Q; same payload, mock and load client; `t` = request start to last body byte. c=1 and c=32 (below queue limit) | >= 100x | p50 c=1: 20-60x (S1/S2), 50-150x (S3-S6). p99 c=32: 50-200x | ghcp adds a second loopback hop (~15-40 us) no implementation avoids; ghc-proxy rebuilds and re-serializes every chat request/chunk (~0.5-2 ms). Translated paths add ms of JS mapping vs tens of us of span codecs. p99 is driven by event-loop queueing and GC in ghc-proxy. |
+| M2 | Overhead, SSE | (a) TTFB overhead; (b) completion overhead; (c) per-event forwarding latency p99 = client receive stamp - mock send stamp embedded in the event (same-host monotonic clock), proxied minus direct | >= 100x | (a)(b) as M1; (c) 20-100x | Per-event cost is one frame patch/copy or one decode/encode; floor is the loopback hop + flush. |
+| M3 | Throughput at saturation | max sustained req/s with error rate < 0.1%, concurrency sweep 1..512 (queue limit raised to 512 for both); proxy pinned to the same 2 cores; also req/s per proxy CPU-second | report | 5-20x raw; 10-40x per CPU-second | Bounded by loopback syscalls for two hops and mock/client CPU on the same host; ghc-proxy is single event loop. |
+| M4 | GC work per request | ghcp: allocated bytes/request; GC count and pause per 100k requests. ghc-proxy (Node): GC count and pause per 100k requests from `--trace-gc`; Bun: n/a unless a stable source exists | >= 100x on GC pause per 100k req | >= 100x patched paths; 30-100x translated | ghcp targets <= 4 KB/request on patched paths. Bytes/request is ghcp-only (not comparable across runtimes). |
+| M5 | Steady-state RSS | RSS after 60 s at c=32 on S1; idle RSS after startup | report | 3-8x | Floor: AOT image + Kestrel + thread stacks + GC regions ~15-25 MB vs Node/Bun ~60-150 MB. 100x would need < 1.5 MB: impossible for any managed HTTP server. |
+| M6 | Cold start to first served request | spawn -> first `200` of S1 (client polls connect every 1 ms); includes credential load, token exchange through the TLS front, model catalog and editor-version lookup against the mock; 20 runs | >= 100x vs Node | 15-40x vs Node, 5-15x vs Bun | AOT start ~10-30 ms incl. mock round trips; Node module graph ~300-800 ms; Bun ~80-200 ms. |
+| M7 | Binary / install size | ghcp: published single file per RID (incl. embedded UI). ghc-proxy: (a) package = `dist/` + production `node_modules`; (b) (a) + `node` or `bun` executable | report | (a) ghcp larger (~0.2-0.5x); (b) 4-8x smaller | AOT includes runtime + Kestrel (~12-20 MB) + tokenizer data; npm excludes its runtime. Both reported. |
+
+## Statistics (binding)
+
+- **Repetitions.** For each scenario rotate `direct, ghcp, node, bun` 5 times (interleaved);
+  warmup 10 s, measured window 30 s per repetition.
+- **Confidence intervals.** Quantile overheads come with 95% bootstrap CIs (10,000 resamples over
+  per-request samples pooled across repetitions, stratified by repetition). A target counts as
+  met only if the **lower** CI bound of the ratio meets it.
+- **Resolution floor.** `floor = 3 x` the direct baseline's inter-repetition spread (max - min of
+  the quantile across repetitions). If ghcp's overhead CI upper bound is below the floor, the ratio
+  is reported as `>= baseline_overhead / floor (floor-limited)` rather than a point value.
+- **Zero events.** If ghcp records 0 GCs in N requests, report "0 GCs in N requests" and
+  `>= ghc-proxy_count_per_100k / (100k / N)` (floor-limited), never a division by zero.
+- **Regression threshold** (used by goals as "no regression"): p50 overhead regression is
+  `< max(5 us, 10%)`, or the 95% bootstrap CIs of before and after overlap. `bench compare
+  <before.json> <after.json>` applies the rule and exits non-zero on regression.
+
+## Scenarios (`bench/scenarios/scenarios.json`)
+
+| Id | Client -> wire (ghcp path) | Payload | Mode |
+|---|---|---|---|
+| S1 | chat -> chat (passthrough-patched: chat shaping + response projection) | 1 KB request, 0.5 KB response | non-stream |
+| S2 | chat -> chat (passthrough-patched) | 1 KB request, 200 chunks x 20 B | stream |
+| S3 | messages -> messages (passthrough-patched: native sanitizers) | 200 KB (30 tools, 40 turns, cache_control, thinking) | non-stream |
+| S4 | messages -> messages | as S3 | stream, 200 events |
+| S5 | messages -> chat (translated) | as S3 | stream |
+| S6 | messages -> responses (translated) | as S3, with reasoning carriers | stream |
+| S7 | responses -> responses (passthrough-patched: store, item stripping, id stabilization) | 20 KB | stream |
+
+Mock settings: `ttfb=0ms, interEvent=0ms` for overhead; `interEvent=5ms` for M2(c). The mock stamps
+a monotonic send timestamp into a designated text field of each event for M2(c); the field is
+excluded from the equivalence comparison.
+
+## Harness components
+
+- `tools/Ghcp.MockUpstream` (AOT): serves `bench/scenarios` fixtures for `/chat/completions`,
+  `/responses`, `/v1/messages`, `/models`; GitHub API endpoints (`copilot_internal/v2/token`,
+  `copilot_internal/user`, `user`); GitHub web device-flow endpoints; the VS Code version URL.
+  Token exchange returns `endpoints.api = http://127.0.0.1:<mockPort>`. Request capture for the
+  equivalence rule. **CONNECT TLS front** (`--tls-front <port>`): accepts `CONNECT host:443`,
+  terminates TLS with a leaf certificate for the requested SNI issued by a harness-generated
+  throwaway CA, pipes plaintext to the mock. On Windows, leaf certificates are round-tripped through
+  PFX export/import with a persisted key (SChannel cannot use ephemeral `CertificateRequest` keys).
+  Unmatched paths are logged and fail the run.
+- `tools/Ghcp.LoadClient` (AOT): closed-loop fixed concurrency or sweep, warmup then measured
+  window, SSE-aware (first/last event and per-event receive stamps), log-linear histogram (1 us
+  resolution, in-repo), raw per-request samples for bootstrap, JSON output. In-repo because no
+  common tool measures per-event SSE latency.
+- `bench/Ghcp.Benchmarks` (BenchmarkDotNet): codecs, `JsonStreamRewriter`, patch lists,
+  `SseFrameReader`, wire selection, token counting; `[MemoryDiagnoser]`; JIT and NativeAOT toolchains.
+- `.harness/Bench*.fs`: process orchestration; CPU affinity via `Process.ProcessorAffinity` on
+  **Linux and Windows only** (proxy, mock and client on disjoint cores; macOS runs unpinned and the
+  result is labeled so); repetitions, statistics, equivalence check, report rendering.
+
+## Running the ghc-proxy baseline
+
+ghc-proxy has no upstream base-URL override: `GITHUB_API_BASE_URL` is a constant in
+`src/clients/api-config.ts`, the Copilot base comes from the token-exchange `endpoints.api`
+(`src/clients/copilot-token.ts`), and GHE/M365 endpoints are restricted to real domains. The
+baseline therefore runs **unmodified**:
+
+1. `bench/baseline/package.json` pins `ghc-proxy` to an exact version with a lockfile;
+   `build.fsx bench baseline-setup` installs it into `artifacts/baseline/`.
+2. Node: `node <pkg>/dist/main.mjs start --github-token <fake> --port <p>` with
+   `NODE_USE_ENV_PROXY=1`, `HTTPS_PROXY=http://127.0.0.1:<tlsFront>`, `NO_PROXY=127.0.0.1,localhost`,
+   `NODE_EXTRA_CA_CERTS=<harness CA>`, `HOME`/`USERPROFILE` = temp dir with a config pinning
+   `upstreamQueueConcurrency`, and `PATH` without `code*`.
+3. Bun: same env (Bun honors `HTTPS_PROXY` and `NODE_EXTRA_CA_CERTS`). If Bun rejects the setup,
+   the Bun column is n/a with the observed error.
+4. ghcp: same `HTTPS_PROXY`, `NO_PROXY`, `GHCP_EXTRA_CA_CERTS`, temp `GHCP_HOME`, pinned queue
+   concurrency, same `PATH` rule.
+
+Fallback if the TLS front proves infeasible on a platform: a pinned-commit ghc-proxy build with a
+documented one-line `GITHUB_API_BASE_URL` env override patch, labeled as a deviation in the report.
+
+## Where runs happen
+
+- Results are JSON under `bench/results/<date>-<shortsha>-<host>.json` (machine fingerprint: CPU,
+  cores, OS, kernel, .NET/Node/Bun versions, power plan, pinned settings). `docs/perf/report.md` is
+  rendered from them by `bench report`; numbers are never hand-edited.
+- Headline numbers come from a quiet local machine (the owner's Windows 11 machine or a Linux box)
+  and say which. `.github/workflows/bench.yml` (`workflow_dispatch`, ubuntu-latest) runs the same
+  commands and uploads JSON for reproducibility, not headlines.
+- PR CI runs only `bench micro --job dry` (BenchmarkDotNet `Dry` job: one invocation per benchmark,
+  no assertions) to keep the suite compiling and runnable.
+
+## Commands
+
+```text
+fsion build.fsx -- bench micro [--filter <glob>] [--aot] [--job dry|short|default]
+fsion build.fsx -- bench baseline-setup
+fsion build.fsx -- bench macro --target ghcp|node|bun|direct|all --scenario S1..S7|all [--concurrency 1,32] [--duration 30]
+fsion build.fsx -- bench equivalence --scenario S1..S7|all     (fairness rule 1 alone)
+fsion build.fsx -- bench cold-start --target ...  |  bench size
+fsion build.fsx -- bench report [--input <file>]  |  bench compare <before.json> <after.json>
+```
+(`dotnet fsi build.fsx bench ...` is equivalent.)

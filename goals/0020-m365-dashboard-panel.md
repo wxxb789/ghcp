@@ -1,0 +1,27 @@
+# 0020 - M365 dashboard panel
+
+Status: Provisional
+Activation: refine against accepted earlier goals first.
+Prerequisite: 0018 and 0019 accepted
+Design: D7 in [docs/design.md](../docs/design.md)
+Parity rows: Accounts -> M365 panel (probe once per page load on first Accounts visit, sign-in, register, endpoint picker,
+custom HTTPS endpoint, hostname).
+Reference: ghc-proxy `ui/src/lib/m365-*.svelte.ts`, `ui/src/views/accounts/*`, `docs/design/dashboard-observability.md` (Accounts).
+
+## Intended advance
+
+The M365 target can be onboarded and configured entirely from the dashboard, as in ghc-proxy.
+
+## Provisional contract
+
+1. **Observable pass condition.** `ui-e2e` with the fake broker shows:
+   - auto-probe runs exactly once per page load and never on a Live poll;
+   - sign-in and register flows;
+   - endpoint selection and custom-endpoint validation errors;
+   - removal of the M365 target.
+   - Vitest suites pass.
+2. **Judging artifact.** `build.fsx gate --group ui`.
+3. **Failure control.** No new server routes.
+4. **Out of scope.** Backend changes.
+5. **Evidence plan.** A flow -> test table.
+6. **Mergeable alone.** Yes.

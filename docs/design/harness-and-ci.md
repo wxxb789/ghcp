@@ -1,0 +1,112 @@
+# Harness and CI
+
+All automation is F#: `build.fsx` (<= 30 LOC, dispatch only) `#load`s `.harness/*.fs` modules,
+following fsion v0.2.0's layout. No `.sh`, `.mjs`, `.ps1` or hand-written `.js` files are tracked
+(`filetype-guard`). The harness has no NuGet dependencies (`#r "nuget:"` is not used), so it runs
+identically under:
+
+- `fsion build.fsx -- <cmd> [args]`: local fast path (fsion v0.2.0 thin client + warm `fsiond`).
+  Release bundles target `net10.0`, so harness code must compile on both the .NET 10 FSI and the
+  .NET 11 `dotnet fsi`: no .NET 11-only APIs in `.harness/`, and no loading of ghcp's net11
+  assemblies into the script session. Anything that needs ghcp types runs as a child process
+  (`tools/Ghcp.ContractExport`, the published binaries).
+- `dotnet fsi build.fsx <cmd> [args]`: CI and fallback.
+
+`Cli.parse` drops a leading script path and an optional leading `--`, so both argv shapes parse
+the same. Exit codes: `0` pass, `1` check failure, `2` usage error.
+
+## Canonical command list
+
+This table is the single source; `AGENTS.md` links here and goals name the subset they deliver.
+
+| Command | Does | Lands in |
+|---|---|---|
+| `build [--configuration Release]` | `dotnet build Ghcp.slnx` (locked restore, `-warnaserror`) | 0001 |
+| `test [--filter <expr>]` | JIT run of `Ghcp.CodecTests` and `Ghcp.HostTests` | 0001 |
+| `test --aot` | publishes `Ghcp.CodecTests` NativeAOT for the host RID and runs it | 0002 |
+| `publish [--rid <rid>]` | `dotnet publish src/Ghcp -c Release -r <rid>` (default host RID); fails on any IL2xxx/IL3xxx; prints size and whether UI assets are embedded | 0001 |
+| `smoke [--rid <rid>] [--require-ui]` | publishes ghcp + mock, runs the AOT smoke script; `--require-ui` asserts `/dashboard` is 200 | 0001 (`--require-ui` from 0017) |
+| `mock [--port <p>] [--tls-front <p>]` | runs `Ghcp.MockUpstream` | 0001 (`--tls-front` 0022) |
+| `gate [--group build\|guards\|tests\|ui\|all] [--json]` | runs the check registry; prints `GATE: PASS\|FAIL` | 0001 |
+| `list [--json]` | lists checks and groups | 0001 |
+| `loc-guard` | LOC cap + ratchet (below) | 0001 |
+| `naming-guard` | rules R1-R8 (slice-map.md) | 0001 |
+| `platform-guard` | rule R9: OS checks only under a `Platform/` folder | 0002 |
+| `slice-deps-guard` | cross-slice reference allowlist (`.harness/slice-dependencies.txt`) | 0002 |
+| `workflow-guard` | every `uses:` pinned to a 40-hex SHA with a `# vX.Y.Z` comment; `permissions:` declared; `DOTNET_CLI_TELEMETRY_OPTOUT=1` set; tier-1 publish matrix contains exactly win-x64, linux-x64, osx-arm64 | 0002 |
+| `filetype-guard` | rejects tracked `*.sh`, `*.ps1`, `*.mjs`, `*.cjs`, `*.js`; rejects tracked `bin/`, `obj/`, `node_modules/`, `artifacts/` | 0002 |
+| `lockfile-guard` | every project has `packages.lock.json`; `pnpm-lock.yaml` present when `ui/` exists; only nuget.org / registry.npmjs.org; no `IL2`/`IL3` in `NoWarn`/`WarningsNotAsErrors`; `Ghcp.CodecTests` has no TestHost reference | 0002 |
+| `secret-log-guard` | `[LoggerMessage]` templates and `Log*` calls contain no `token`, `authorization`, `bearer`, `password`, `prompt`, `body` placeholders | 0002 |
+| `secrets` | `gitleaks dir` over tracked files; `SKIP` locally if gitleaks is absent, required when `CI=true` | 0002 |
+| `format` | `dotnet format --verify-no-changes` | 0002 |
+| `self-test` | each guard against `.harness/fixtures/<guard>/{pass,fail}/` trees | 0001 (loc, naming), 0002 (rest) |
+| `ui [--check]` | `pnpm install --frozen-lockfile`, `pnpm build`, `pnpm test`, `svelte-check` (0 warnings); precompresses `ui/dist` (Brotli q11 + gzip 9, BCL) into `artifacts/ui/` with `manifest.json` (paths, content types, SHA-256 ETags) | 0017 |
+| `ui-contract [--check]` | runs `tools/Ghcp.ContractExport` (net11 child process, `JsonSchemaExporter` over the STJ contexts) to `artifacts/contract/*.schema.json`, then `pnpm exec json2ts` into `ui/src/lib/contract.generated.ts`; `--check` fails on drift | 0016 |
+| `ui-e2e` | Playwright (TS in `ui/e2e`, run via pnpm) against the published ghcp + mock, both themes, screenshots as artifacts | 0017 |
+| `bench micro\|baseline-setup\|macro\|equivalence\|cold-start\|size\|report\|compare` | performance.md | 0001 (`macro` S1 ghcp vs direct only), 0002 (`report`, `compare`, `micro`), 0022 (rest) |
+
+`gate` groups: `build` (build, format), `guards` (all guards), `tests` (test, test --aot, smoke),
+`ui` (ui, ui-contract --check, ui-e2e; only when `ui/` exists). Default `all`.
+
+## `.harness/` modules
+
+| Module | Role |
+|---|---|
+| `Output.fs` | human + `--json` (`schema_version: 1`) result rendering |
+| `Proc.fs` | argv-only child processes, bounded output capture, timeout + tree kill |
+| `Repo.fs` | repo root from `__SOURCE_DIRECTORY__`, `git ls-files` enumeration |
+| `Host.fs` | host RID, executable suffix |
+| `DotNet.fs` | build/test/publish/format with `-nr:false`, locked restore, telemetry off |
+| `Ui.fs`, `UiContract.fs`, `UiE2e.fs` | pnpm orchestration, precompression + manifest, contract export + TS generation, Playwright run |
+| `CSharpDeclarations.fs` | minimal C# lexer + declaration extraction shared by naming/platform/slice-deps guards |
+| `LocGuard.fs`, `NamingGuard.fs`, `PlatformGuard.fs`, `SliceDepsGuard.fs`, `WorkflowGuard.fs`, `FileTypeGuard.fs`, `LockfileGuard.fs`, `SecretLogGuard.fs`, `Secrets.fs` | guards (one file each) |
+| `Smoke.fs` | AOT binary smoke runner |
+| `BenchProcesses.fs`, `BenchStatistics.fs`, `BenchEquivalence.fs`, `BenchBaseline.fs`, `BenchReport.fs`, `TlsFrontCa.fs` | orchestration + affinity, bootstrap CIs and floors, upstream-capture diff, ghc-proxy baseline, report rendering, throwaway CA (PFX round trip on Windows) |
+| `Gate.fs` | check registry, groups, statuses `PASS/FAIL/SKIP` |
+| `Cli.fs` | argument parsing and dispatch |
+
+`.harness/Ghcp.Harness.fsproj` (net10.0) lists the same files so the gate compiles the harness with
+`TreatWarningsAsErrors`.
+
+## LOC ratchet (`loc-guard`)
+
+- Scope: tracked `*.cs`, `*.fs`, `*.fsx`, `*.ts`, `*.svelte`, `*.css` files.
+- Exempt: `*.g.cs`, `*.generated.ts`, `**/obj/**`, `**/bin/**`, `node_modules`, lockfiles,
+  `bench/scenarios/**` and `tests/**/Fixtures/**` (data), `ui/dist/**`.
+- Rule 1: no hand-written file exceeds **1,000** lines (hard cap, no waivers).
+- Rule 2 (ratchet): files above 800 lines are recorded in `.harness/loc-ratchet.txt`
+  (`path<TAB>lines`); a listed file may shrink but not grow; a file newly crossing 800 fails until
+  added in the same PR; stale entries fail.
+
+## Platform tiers
+
+| Tier | RID | Runner | Per-PR CI | Blocking |
+|---|---|---|---|---|
+| 1 | win-x64 (Windows 11 target; CI on windows-latest, same NT 10 family) | `windows-latest` | build, test (JIT + `--aot`), publish, smoke `--require-ui` | yes |
+| 1 | linux-x64 | `ubuntu-latest` | build, test (JIT + `--aot`), publish, smoke `--require-ui`, full guards | yes |
+| 1 | osx-arm64 | `macos-latest` (arm64) | build, test (JIT + `--aot`), publish, smoke `--require-ui` | yes |
+| 2 | linux-arm64 | `ubuntu-24.04-arm` | publish + smoke | no (`continue-on-error`) |
+| 2 | win-arm64 | `windows-11-arm` | publish + smoke | no (`continue-on-error`) |
+
+No osx-x64. Tier 2 stays only while it is free: same code, no platform branches, no design work. If
+a tier-2 job needs real effort (a runner unavailable to the repo's plan, a toolchain gap), it is
+removed and the reason recorded here. NativeAOT does not cross-OS compile, so every RID publishes on
+its own OS runner.
+
+## CI workflows
+
+All workflows: `permissions: contents: read` (release adds `contents: write`), env
+`DOTNET_CLI_TELEMETRY_OPTOUT=1`, `DOTNET_NOLOGO=1`, `DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1`,
+actions pinned by full SHA (`actions/checkout`, `actions/setup-dotnet` reading `global.json`,
+`pnpm/action-setup`, `actions/setup-node`, `actions/upload-artifact`, `actions/download-artifact`,
+`actions/cache`), no secrets except `GITHUB_TOKEN` in release, `concurrency` cancels superseded runs.
+
+| Workflow | Trigger | Jobs |
+|---|---|---|
+| `ci.yml` | push to `main`, PRs | `ui` (ubuntu: `build.fsx ui` + `ui-contract --check`, uploads `artifacts/ui`; from 0017) -> `tier1` matrix {windows-latest/win-x64, ubuntu-latest/linux-x64, macos-latest/osx-arm64}: download `artifacts/ui` (once it exists), `gate --group build`, `gate --group tests`, `publish`, `smoke --require-ui` (from 0017), upload binary; `guards` (ubuntu: `gate --group guards`); `tier2` matrix {ubuntu-24.04-arm/linux-arm64, windows-11-arm/win-arm64}: publish + smoke, `continue-on-error: true`; `ui-e2e` (ubuntu, from 0017) on the linux-x64 binary |
+| `bench.yml` | `workflow_dispatch` (scenarios, targets, duration) | ubuntu-latest: baseline-setup, macro, equivalence, cold-start, size, report; uploads `bench/results` JSON |
+| `release.yml` (0021) | tag `v*` | rebuild + gate, `ui` once, publish tier-1 (and tier-2 if green) with the same `artifacts/ui`, smoke each, checksums, GitHub release |
+
+Embedded-UI build order: `ui` runs once per workflow, and every publish job consumes the same
+artifact, so all RIDs embed byte-identical assets. Before 0017 no UI exists and `smoke` does not
+pass `--require-ui`.
