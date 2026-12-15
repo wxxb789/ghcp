@@ -40,8 +40,8 @@ This table is the single source; `AGENTS.md` links here and goals name the subse
 | `secrets` | `gitleaks dir` over tracked files; `SKIP` locally if gitleaks is absent, required when `CI=true` | 0002 |
 | `format` | `dotnet format --verify-no-changes` | 0002 |
 | `self-test` | each guard against `.harness/fixtures/<guard>/{pass,fail}/` trees | 0001 (loc, naming), 0002 (rest) |
-| `ui [--check]` | `pnpm install --frozen-lockfile`, `pnpm build`, `pnpm test`, `svelte-check` (0 warnings); precompresses `ui/dist` (Brotli q11 + gzip 9, BCL) into `artifacts/ui/` with `manifest.json` (paths, content types, SHA-256 ETags) | 0017 |
-| `ui-contract [--check]` | runs `tools/Ghcp.ContractExport` (net11 child process, `JsonSchemaExporter` over the STJ contexts) to `artifacts/contract/*.schema.json`, then `pnpm exec json2ts` into `ui/src/lib/contract.generated.ts`; `--check` fails on drift | 0016 |
+| `ui [--check]` | `pnpm install --frozen-lockfile`, `pnpm build`, `pnpm test`, `svelte-check` (0 warnings); precompresses `ui/dist` (Brotli q11 + gzip 9, BCL) into `artifacts/ui/` with `manifest.json` (paths, content types, SHA-256 per file for `selfcheck` integrity; not used for HTTP caching) | 0017 |
+| `ui-contract [--check]` | runs `tools/Ghcp.ContractExport` (net11 child process, `JsonSchemaExporter` over the STJ contexts). It writes the checked-in schema snapshots `contract/dashboard/*.schema.json`, and once `ui/` exists it also runs `pnpm exec json2ts` into `ui/src/lib/contract.generated.ts`. `--check` fails on drift of either output | 0016 (schema snapshots only), 0017 (TS generation) |
 | `ui-e2e` | Playwright (TS in `ui/e2e`, run via pnpm) against the published ghcp + mock, both themes, screenshots as artifacts | 0017 |
 | `bench micro\|baseline-setup\|macro\|equivalence\|cold-start\|size\|report\|compare` | performance.md | 0001 (`macro` S1 ghcp vs direct only), 0002 (`report`, `compare`, `micro`), 0022 (rest) |
 
@@ -58,15 +58,21 @@ This table is the single source; `AGENTS.md` links here and goals name the subse
 | `Host.fs` | host RID, executable suffix |
 | `DotNet.fs` | build/test/publish/format with `-nr:false`, locked restore, telemetry off |
 | `Ui.fs`, `UiContract.fs`, `UiE2e.fs` | pnpm orchestration, precompression + manifest, contract export + TS generation, Playwright run |
-| `CSharpDeclarations.fs` | minimal C# lexer + declaration extraction shared by naming/platform/slice-deps guards |
+| `CSharpDeclarations.fs` | minimal C# lexer + brace-depth-aware declaration extraction shared by naming/platform/slice-deps guards (slice-map.md) |
 | `LocGuard.fs`, `NamingGuard.fs`, `PlatformGuard.fs`, `SliceDepsGuard.fs`, `WorkflowGuard.fs`, `FileTypeGuard.fs`, `LockfileGuard.fs`, `SecretLogGuard.fs`, `Secrets.fs` | guards (one file each) |
 | `Smoke.fs` | AOT binary smoke runner |
 | `BenchProcesses.fs`, `BenchStatistics.fs`, `BenchEquivalence.fs`, `BenchBaseline.fs`, `BenchReport.fs`, `TlsFrontCa.fs` | orchestration + affinity, bootstrap CIs and floors, upstream-capture diff, ghc-proxy baseline, report rendering, throwaway CA (PFX round trip on Windows) |
 | `Gate.fs` | check registry, groups, statuses `PASS/FAIL/SKIP` |
 | `Cli.fs` | argument parsing and dispatch |
 
-`.harness/Ghcp.Harness.fsproj` (net10.0) lists the same files so the gate compiles the harness with
-`TreatWarningsAsErrors`.
+`.harness/Ghcp.Harness.fsproj` targets **net10.0** (D13), so harness code provably compiles for
+fsion's net10.0 daemon. It lists the same files, and the gate compiles it with
+`TreatWarningsAsErrors`. The .NET 11 SDK pinned by `global.json` builds it using the .NET 10
+targeting pack installed next to it. Every CI job therefore runs `actions/setup-dotnet` with both
+`global-json-file: global.json` and `dotnet-version: 10.0.x`, which installs both SDKs into the same
+root, so no NuGet reference packs are needed and the harness stays NuGet-free. Locally, the
+`net10.0` build likewise needs a .NET 10 SDK/runtime, which fsion requires anyway. Without it,
+`gate` reports `harness-compile` as SKIP locally; with `CI=true` it fails.
 
 ## LOC ratchet (`loc-guard`)
 
@@ -97,7 +103,7 @@ its own OS runner.
 
 All workflows: `permissions: contents: read` (release adds `contents: write`), env
 `DOTNET_CLI_TELEMETRY_OPTOUT=1`, `DOTNET_NOLOGO=1`, `DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1`,
-actions pinned by full SHA (`actions/checkout`, `actions/setup-dotnet` reading `global.json`,
+actions pinned by full SHA (`actions/checkout`, `actions/setup-dotnet` reading `global.json` plus `10.0.x` for the harness,
 `pnpm/action-setup`, `actions/setup-node`, `actions/upload-artifact`, `actions/download-artifact`,
 `actions/cache`), no secrets except `GITHUB_TOKEN` in release, `concurrency` cancels superseded runs.
 

@@ -18,13 +18,16 @@ fail when they should. Then "no regression", "no OS checks outside Platform", "S
   `slice-deps-guard` (+ initial `.harness/slice-dependencies.txt`), `workflow-guard` (SHA pins,
   permissions, telemetry env, exact tier-1 RID set), `filetype-guard`, `lockfile-guard` (incl. IL
   `NoWarn` ban and no TestHost in `Ghcp.CodecTests`), `secret-log-guard`, `secrets` (gitleaks; SKIP
-  locally when absent, required with `CI=true`), `format`. Shared `CSharpDeclarations.fs` lexer
+  locally when absent, required with `CI=true`), `format`. Shared brace-depth-aware `CSharpDeclarations.fs` scanner (slice-map.md)
   with fixtures for records, `record struct`, generics, nested types, partial aspect files,
   verbatim/raw strings and comments.
 - `test --aot`: publish `Ghcp.CodecTests` NativeAOT for the host RID and run it; CI runs it on all
   three tier-1 RIDs. Seed CodecTests with `SseFrameReader` fixtures (LF/CRLF, multi-line data,
   comments, split reads) so the AOT run has real content.
-- `.harness/Ghcp.Harness.fsproj` (net10.0) compiled in `gate --group build`.
+- `.harness/Ghcp.Harness.fsproj` (net10.0, D13) compiled in `gate --group build` as check
+  `harness-compile`. Every CI job installs the .NET 10 SDK next to the `global.json` SDK
+  (`setup-dotnet` with `10.0.x`), and `workflow-guard` asserts that. Locally the check SKIPs when no
+  .NET 10 SDK is present and fails under `CI=true`.
 - Benchmark statistics: `BenchStatistics.fs` (bootstrap CIs, resolution floor, zero-event rule,
   regression rule from performance.md), `bench compare`, `bench report` (renders
   `docs/perf/report.md` from result JSON deterministically), `bench micro` with
@@ -36,8 +39,10 @@ fail when they should. Then "no regression", "no OS checks outside Platform", "S
 1. **Observable pass condition.**
    - `dotnet fsi build.fsx gate` exits 0 locally, and the PR CI run is green on all tier-1 jobs.
    - `build.fsx self-test` passes, and for every guard in scope shows its `fail` fixture rejected
-     with the expected rule id and its `pass` fixture accepted. Lexer fixtures extract exactly the
-     expected type names.
+     with the expected rule id and its `pass` fixture accepted.
+   - Scanner fixtures extract exactly the expected type names. The fixtures cover constraint
+     clauses (`where T : class`), tuple/generic delegates, keywords inside strings, comments and
+     method bodies, nested types, and both namespace styles.
    - `build.fsx test --aot` runs the same number of CodecTests as the JIT run (asserted by the
      harness), with 0 failures, on each tier-1 RID in CI.
    - `bench compare` on two checked-in synthetic result files reports "regression" for one pair

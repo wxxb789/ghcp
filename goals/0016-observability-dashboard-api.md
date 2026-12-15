@@ -13,21 +13,27 @@ Reference: ghc-proxy `src/observability/*`, `src/lib/{request-logger,cors-policy
 ## Intended advance
 
 Every request is observable (metadata only), and the dashboard's server side is complete and
-contract-typed. `tools/Ghcp.ContractExport` + `ui-contract` produce the TS client the UI goals
-consume.
+contract-typed. `tools/Ghcp.ContractExport` + `ui-contract` produce checked-in JSON Schema
+snapshots (`contract/dashboard/*.schema.json`). The TS client is generated from them in 0017, once
+`ui/` exists.
 
 ## Provisional contract
 
 1. **Observable pass condition.**
-   - Lifecycle records are complete for JSON, SSE, refused and aborted requests; preflights are not
-     recorded; the ring is bounded at 256.
+   - Lifecycle records are complete for JSON, SSE, refused and aborted requests, including the
+     `PassthroughDecision` path and the Responses terminal-observer outcomes (`response_failed`,
+     `response_stream_eof`) from 0008. Preflights are not recorded, and the ring is bounded at 256.
    - The guard rejects each of: non-loopback peer, non-loopback host, cross-site `Sec-Fetch-Site`,
-     foreign `Origin`, non-JSON mutation.
+     foreign `Origin`, a mutation with a non-JSON `Content-Type`, and a JSON-body route without
+     `Content-Type`. It accepts bodyless `refresh` and `DELETE accounts/:name` without one.
+   - Every dashboard API response carries the five base headers, including `Cache-Control:
+     no-store` (security.md).
    - CORS is loopback-only.
    - Account API mutations run through the 0013 transaction.
    - A redaction test confirms no fixture token, prompt or body string appears in any projection
      or log line.
-   - `ui-contract --check` passes, and fails on an induced drift (self-test).
+   - `ui-contract --check` (schema snapshots only) passes, and fails on an induced contract drift
+     (self-test). No `ui/` or pnpm is involved.
    - `bench compare` of S1 before/after reports no regression.
 2. **Judging artifact.** `build.fsx gate`; compare output.
 3. **Failure control.** Recording must stay allocation-light. A regression is fixed, not waived.

@@ -3,7 +3,7 @@
 Status: Provisional
 Activation: refine against accepted earlier goals first.
 Prerequisite: 0004 accepted
-Design: [canonical-ir section 5](../docs/design/canonical-ir.md) (patch vocabulary, `CopilotChatWire` list), [parity-matrix](../docs/design/parity-matrix.md) (chat rows, status table)
+Design: [canonical-ir section 5](../docs/design/canonical-ir.md) (patch vocabulary, `CopilotChatWire` list), [parity-matrix](../docs/design/parity-matrix.md) (chat rows, status table, delta D10)
 Parity rows: chat request shaping, chat request defaults, chat response shaping, exact model lookup + dash/dot,
 unknown-model forwarding, image-only reject, Copilot header profile + `X-Initiator` + subagent markers (chat).
 Reference: ghc-proxy `src/adapters/openai-chat-adapter.ts`, `src/core/capi/*`, `src/routes/chat-completions/*`,
@@ -21,17 +21,32 @@ and `JsonStreamRewriter` exist and are reused by every later wire.
    - CodecTests (JIT and `--aot`) cover every op in the vocabulary, plus the `CopilotChatWire`
      request list and frame projection. Expected upstream bodies come from fixtures derived from
      ghc-proxy source and tests (each fixture cites the source), compared as canonicalized JSON.
+   - One fixture per numbered op in the `CopilotChatWire` list (canonical-ir.md section 5), each
+     citing the ghc-proxy lines it reproduces. Together they cover:
+     - top-level, message and tool-call key allowlists;
+     - content normalization (`""`/`[]` -> `null`, single text part -> string);
+     - `stop` string -> array;
+     - tool and `tool_choice` normalization;
+     - `thinking_budget` -> `reasoning_effort` (Claude keeps `thinking_budget`);
+     - `stream_options` only when streaming;
+     - cache-checkpoint placement;
+     - `max_tokens` defaulting;
+     - `max_completion_tokens` with the value preserved (delta D10, the fixture names it);
+     - marker stripping;
+     - response/chunk projection with the `developer` role removed.
    - HostTests cover:
-     - initiator `user` vs `agent`;
-     - checkpoint placement for system/developer, last tool and last non-user message;
-     - forced `include_usage` per profile;
-     - `max_tokens` defaulting and `max_completion_tokens` renaming;
+     - `X-Initiator` from `X-Interaction-Type` and from turns;
+     - `copilot-vision-request` on image input;
      - image-only 400;
-     - unknown model forwarded unchanged;
-     - response/chunk allowlist with `developer` role removed.
-   - The request activity reports `passthrough-patched` for these requests.
-   - `bench macro` S1/S2 rows are re-recorded and show no allocation per request above 4 KB on S1.
-2. **Judging artifact.** `build.fsx gate`; fixture tree; result JSON.
+     - an unknown model forwarded unchanged;
+     - error statuses per the parity table.
+   - `PassthroughDecision` is asserted directly: it is a pure function, so the tests call it with
+     facts and a `ModelProfile` and check `passthrough-patched` for every chat case. No
+     `RequestActivity` is needed.
+   - `bench micro` (BenchmarkDotNet `[MemoryDiagnoser]`) on `JsonStreamRewriter` +
+     `CopilotChatWire` for the S1 request and the S2 chunk projection reports <= 4 KB allocated per
+     request and per chunk.
+2. **Judging artifact.** `build.fsx gate`; fixture tree; `bench micro` output.
 3. **Failure control.** A shaping rule that the vocabulary cannot express is a design change
    (canonical-ir.md) in the same PR, never an ad-hoc code path.
 4. **Out of scope.** Model rewrite/fallback policies (0011); queue (0012).

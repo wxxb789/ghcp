@@ -24,7 +24,11 @@ every tier-1 RID.
      each shell (bash, zsh, fish, pwsh, cmd; table test).
    - `--proxy-env` honors `HTTP(S)_PROXY`/`NO_PROXY` per URL (tested through the mock's CONNECT
      front).
-   - `--dump-failed-payloads` writes a `0600` file without the `Authorization` header.
+   - `--dump-failed-payloads` / `DUMP_FAILED_PAYLOADS` (parity):
+     - only a `/responses` upstream 400 triggers a dump;
+     - the dump is `<app dir>/dumps/<status>-<ts>.json` with mode `0600`, containing `{payload,
+       status, message}` and no headers;
+     - after 25 failures exactly the newest 20 files remain.
    - A `release.yml` run on a test tag (fork or dry-run) produces tier-1 binaries (+ green tier-2)
      with SHA-256 checksums, all embedding the same UI.
 2. **Judging artifact.** `build.fsx gate`; the release workflow run.

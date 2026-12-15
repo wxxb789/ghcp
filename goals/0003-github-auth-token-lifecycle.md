@@ -3,7 +3,7 @@
 Status: Provisional
 Activation: refine against accepted earlier goals first.
 Prerequisite: 0002 accepted
-Design: [docs/design.md](../docs/design.md) (decisions 3, 8), [slice-map](../docs/design/slice-map.md) (`Platform/`),
+Design: [docs/design.md](../docs/design.md) (decisions 3, 8; D9, D10), [slice-map](../docs/design/slice-map.md) (`Platform/`),
 [security](../docs/design/security.md), [canonical-ir section 2](../docs/design/canonical-ir.md) (credential M + N)
 Parity rows: device flow (`auth`), token origins + store, exchange + scheduled refresh, on-demand/401 refresh,
 account type, `auth --account/--ghe/--show-token/--verbose` (GHE URL derivation deferred to 0013), `start --show-token`, `import-ghc-proxy`.
@@ -20,16 +20,28 @@ seams.
 
 1. **Observable pass condition.**
    - HostTests (mock, `FakeTimeProvider`) cover:
-     - device flow including `authorization_pending`, `slow_down` and `expired_token`;
+     - device flow: `authorization_pending` keeps polling; `slow_down` adds 5 s to the interval and
+       `expired_token`/`access_denied` stop with a clear message (improvement delta D10; ghc-proxy
+       ignores both);
      - precedence `--github-token` > `GHCP_GITHUB_TOKEN` > file, with `GH_TOKEN` provably ignored;
      - scheduled refresh at ghc-proxy's `refresh_in` timing;
      - an expired token refreshed before dispatch;
      - concurrent 401s causing exactly one refresh and one retry each;
      - account-type base URLs.
+   - Credential encoding (CodecTests table):
+     - tokens are written as canonical Base64;
+     - the reader rejects non-canonical, whitespace-padded or non-Base64 values with ghc-proxy's
+       error naming the account;
+     - a `credentials.json` written by ghcp on Unix is byte-for-byte readable by ghc-proxy's
+       rules (fixture validated against the ported `decodeToken` rules).
    - Platform tests per OS (run on all three tier-1 CI runners):
      - Unix file mode is `0600` and directory mode `0700`;
-     - Windows stored values start with `dpapi:v1:` and round-trip.
-   - `import-ghc-proxy` copies a fixture ghc-proxy dir and leaves the source byte-identical.
+     - Windows stored values are `dpapi:v1:` envelopes around the canonical Base64 and round-trip.
+   - `import-ghc-proxy` decodes each fixture token before re-encoding:
+     - Unix output equals the source values;
+     - Windows output decrypts to the source values;
+     - an invalid Base64 value aborts without writing;
+     - the source dir stays byte-identical.
    - The smoke step `auth -> start -> chat -> forced refresh` passes against the mock with every
      base URL overridden (`githubBaseUrl`, `githubApiBaseUrl`).
    - `platform-guard` passes.

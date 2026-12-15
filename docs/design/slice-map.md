@@ -31,7 +31,8 @@ table allows. `Hosting/` is the only place that knows all slices.
 
 ```text
 src/Ghcp/
-  Program.cs                           CLI root (System.CommandLine) -> commands
+  GhcpProgram.cs                       entry point: `static class GhcpProgram { static int Main }` (no top-level
+                                       statements; every exe uses a unique `<Project>Program`, e.g. `MockUpstreamProgram`)
   Hosting/
     GhcpApplication.cs                 builds the WebApplication (also used by HostTests)
     GhcpEndpointMap.cs                 single route-registration source of truth (root + /v1 aliases)
@@ -41,6 +42,8 @@ src/Ghcp/
     ICredentialProtector.cs            token value envelope (DPAPI on Windows, identity on Unix)
     IOwnerOnlyFileStore.cs             atomic owner-only writes (0600/0700 on Unix; per-user ACL on Windows)
     IExternalProcessLauncher.cs        open URL in browser; run a child process with timeout (code --version, msc-auth)
+    IEditorInstallProbe.cs             VS Code package.json candidate paths per OS (parity list)
+    IM365BrokerHost.cs                 broker availability (Windows only) + default helper location
     Windows/  Linux/  MacOs/           one implementation per interface per OS (Linux and macOS may share a
                                        `Unix*` class only when behavior is identical; it is still selected here)
     PlatformRegistration.cs            selects implementations once at startup
@@ -51,6 +54,7 @@ src/Ghcp/
     Sse/                               SseFrameReader SseFrameWriter SseFrame
     JsonRewrite/                       JsonStreamRewriter JsonPatchOperation RequestFacts RequestFactsScanner
     Wire/                              ClientProtocol UpstreamWire IClientProtocolAdapter IUpstreamWireAdapter
+    Decisions/                         DecisionQuestionSet (the decisions IR shared by Decisions/SystemOne slices and wires)
   Features/
     # --- client protocol adapters (inbound, M = 3) ---
     OpenAiChatProtocol/  OpenAiResponsesProtocol/  AnthropicMessagesProtocol/
@@ -66,7 +70,7 @@ src/Ghcp/
     WireSelection/                     WireSelector WireCandidate CopilotFidelityTable
     ModelResolution/  ModelRoutingPolicy/
     # --- other API endpoints ---
-    Embeddings/  ImagesGenerations/  ImagesEdits/  Decisions/  SystemOne/  DecisionQuestions/
+    Embeddings/  ImagesGenerations/  ImagesEdits/  Decisions/  SystemOne/
     ModelsList/  Health/  TokenStatus/  UsageStatus/
     # --- upstream access ---
     UpstreamDispatch/  UpstreamAdmission/  UpstreamRecovery/  CopilotRequestHeaders/  ModelCatalog/
@@ -105,7 +109,7 @@ The table lives in `.harness/slice-dependencies.txt` and is checked by `slice-de
 
 | Rule | Check |
 |---|---|
-| R1 One top-level type per file; file name == type name (`Foo.cs` declares `Foo`; generic `Foo<T>` -> `Foo.cs`). A `partial` type may be split into `Foo.<Aspect>.cs` files in the same folder (e.g. `Foo.Log.cs` for `[LoggerMessage]` methods). Exempt: `GlobalUsings.cs`. | `naming-guard` |
+| R1 One top-level type per file; file name == type name (`Foo.cs` declares `Foo`; generic `Foo<T>` -> `Foo.cs`). A `partial` type may be split into `Foo.<Aspect>.cs` files in the same folder (e.g. `Foo.Log.cs` for `[LoggerMessage]` methods). Top-level statements are banned (they generate a shared `Program` type); entry points are explicit `<Project>Program` classes. Exempt: `GlobalUsings.cs`, `AssemblyInfo.cs`. | `naming-guard` |
 | R2 Type names are unique across `src/`, `tools/`, `bench/`, `tests/` (no same simple name in two namespaces). `partial` parts must live in one folder. | `naming-guard` (duplicate type-name guard) |
 | R3 Banned type-name suffixes: `Service`, `Services`, `Helper`, `Helpers`, `Manager`, `Util`, `Utils`, `Utility`, `Utilities`, `Common`, `Misc`, `Base`. | `naming-guard` (banned-suffix guard) |
 | R4 Banned folder names under `src/`, `tools/`, `tests/`: `Common`, `Shared`, `Helpers`, `Utils`, `Services`, `Managers`, `Misc`, `Core`. | `naming-guard` |
@@ -115,10 +119,23 @@ The table lives in `.harness/slice-dependencies.txt` and is checked by `slice-de
 | R8 Svelte/TS: one component per file, PascalCase component names unique across `ui/src`. | `naming-guard` (ui pass) |
 | R9 `OperatingSystem.Is*`, `RuntimeInformation.IsOSPlatform`, `RuntimeInformation.OSDescription` branching and `#if WINDOWS`-style symbols appear only under a `Platform/` folder (one per project). | `platform-guard` |
 
-Declaration extraction uses a Roslyn-free lexer that skips comments and strings, then matches
-`(?:record\s+(?:class|struct)|class|record|struct|interface|enum|delegate\s+\S+)\s+(@?\w+)`, so
-`record struct Foo` yields `Foo`. Accuracy is pinned by harness self-test fixtures (records,
-generics, nested types, file-scoped namespaces, `partial` aspect files, verbatim strings).
+Declaration extraction (`CSharpDeclarations.fs`) is a Roslyn-free scanner, not a single regex:
+
+1. A lexer drops comments, regular/verbatim/raw/interpolated strings and char literals.
+2. A brace-depth tracker records the depth at which each namespace body opens. File-scoped
+   namespaces add no depth.
+3. A type declaration is recognized only at type-member depth (the namespace body, or the body of
+   an enclosing type for nested types), and only when the keyword (`class`, `struct`, `interface`,
+   `enum`, `record`, `record class`, `record struct`) follows a modifier, an attribute or a
+   statement boundary. Keywords inside method bodies, `where T : class/struct` constraint clauses,
+   `typeof(...)`, `default(...)` and parameter lists are therefore never declarations.
+4. A `delegate` declaration is read by scanning to the parameter list `(` and taking the
+   identifier immediately before it (or before its `<...>`), so tuple and generic return types
+   are handled.
+
+Accuracy is pinned by harness self-test fixtures: records, generics, nested types, file-scoped and
+block namespaces, `partial` aspect files, constraint clauses, tuple-returning delegates, and
+keywords inside strings and comments.
 
 ## Shared kernel policy
 

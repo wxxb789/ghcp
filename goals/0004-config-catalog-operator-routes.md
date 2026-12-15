@@ -3,7 +3,7 @@
 Status: Provisional
 Activation: refine against accepted earlier goals first.
 Prerequisite: 0003 accepted
-Design: [canonical-ir section 2](../docs/design/canonical-ir.md) (config M + N), [aot-and-dependencies](../docs/design/aot-and-dependencies.md), [security](../docs/design/security.md) (overrides)
+Design: [canonical-ir section 2](../docs/design/canonical-ir.md) (config M + N), [aot-and-dependencies](../docs/design/aot-and-dependencies.md), [security](../docs/design/security.md) (overrides, env proxy switch); D11 in [design.md](../docs/design.md)
 Parity rows: `config.json` pipeline, `GET /`, `GET /health`, `GET /models` root+v1, `GET /token`, `GET /usage`,
 `check-usage`, model catalog, VS Code version header (remote + local probe), `--verbose`, startup banner, graceful drain.
 Reference: ghc-proxy `src/lib/config.ts`, `src/state/model-cache.ts`, `src/routes/{models,token,usage}/`, `src/check-usage.ts`,
@@ -17,15 +17,29 @@ and exposes the operator routes, with config resolved once into a validated `Ghc
 ## Provisional contract
 
 1. **Observable pass condition.**
-   - A table-driven test per key shows CLI > env > file > default precedence, with invalid values
-     failing startup and the key named in the message.
+   - A table-driven test per key shows CLI > env > file > default precedence.
+   - Config resilience matches ghc-proxy (D11):
+     - invalid `accountRouting` or `m365` sections and an invalid `--port` fail startup with the
+       key named;
+     - every other invalid `config.json` field, or invalid numeric CLI flag, logs a warning
+       naming the key and uses that field's default while valid sibling fields are kept;
+     - a non-object `config.json` warns and uses all defaults.
    - Unknown `config.json` keys survive a ghcp write, byte-identical in value.
-   - `/models` and `/v1/models` return the mock catalog in OpenAI list shape.
+   - `/models` and `/v1/models` return ghc-proxy's dual shape:
+     - per model: `id`, `object:"model"`, `type:"model"`, `created:0`, `created_at` (epoch
+       ISO), `owned_by` (vendor), `display_name`;
+     - top level: `object:"list"`, `data`, `has_more:false`;
+     - a request on an empty cache lazy-loads the catalog first (test with a cold cache).
    - `/health` returns the ghc-proxy fields.
    - `/token` and `/usage` return 403-equivalent refusals to a non-loopback peer (match ghc-proxy's
      status).
-   - Editor version resolves remote-first, then the local probe through
-     `IExternalProcessLauncher`, then the constant (tests for each branch; overrides honored).
+   - Editor version: remote and local probes run in parallel, and the remote value wins over
+     local, which wins over the constant. The local probe is `code`/`code-insiders --version`
+     through `IExternalProcessLauncher`, then ghc-proxy's `package.json` candidate list through
+     `IEditorInstallProbe` (per-OS fixture roots). There is a test for each branch, and overrides
+     are honored.
+   - `--proxy-env` and `GHCP_USE_ENV_PROXY=1` both set `UpstreamProxyMode=Environment`; without
+     them, `HTTPS_PROXY` is ignored (test against the mock's request log).
    - SIGINT during an S2 stream lets the stream complete and the process exit 0 within the drain
      timeout.
    - The banner prints only after bind.

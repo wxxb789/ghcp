@@ -36,7 +36,7 @@ client JSON/SSE <-> [inbound adapter: decoder + response encoder + stream encode
 | Credentials | origins: device flow, `--github-token`, `GHCP_GITHUB_TOKEN`, credentials file, ghc-proxy import (5) -> `GitHubTokenStore` | consumers through `IUpstreamBearerSource`: `CopilotTokenExchanger` (GitHub, GHE), `M365BrokerCredential` (2) | 10 | **7** |
 | Config | sources: CLI, env (incl. legacy names), `config.json` (3) -> `IConfiguration` | one bound `GhcpOptions` tree (source-gen binder + validator) | per-option merges | **3 + 1** |
 | Dashboard | N projections defined once in C# (STJ contracts) -> generated TS client | M views consume the generated client and one poller | per-view fetch code | **N + M** |
-| Platform | concerns: app data dir, credential protection, owner-only files, process/browser launch (4) | implementations: Windows, Linux, macOS (3) | OS checks at call sites | **4 interfaces x 3 OS**, selected once |
+| Platform | concerns: app data dir, credential protection, owner-only files, process/browser launch, editor install probe, M365 broker host (6) | implementations: Windows, Linux, macOS (3) | OS checks at call sites | **6 interfaces x 3 OS**, selected once |
 
 M365 is a route target, not a wire: it serves the Messages and Responses wires with its own base
 URL, credential source, header profile and gates. Targets and wires are orthogonal (`RouteTarget`
@@ -51,13 +51,33 @@ use the IR.
 All IR types are sealed records or readonly structs, built by inbound decoders with
 `Utf8JsonReader` and consumed by outbound encoders writing with `Utf8JsonWriter`.
 
-**`JsonText`**: a `ReadOnlyMemory<byte>` slice of the pooled request buffer holding the **complete
-quoted JSON string token**, from the reader's `TokenStartIndex` through the closing quote, with
-escapes as received. It is written back with `WriteRawValue(span, skipInputValidation: true)` in
-value position; property-value positions use `WritePropertyName` and then the same raw write.
-Nothing is decoded and re-encoded. `JsonText.Decode()` produces a `string` only where needed (token
-counting, marker stripping). Fixture `json-text-escapes` covers `\uXXXX`, surrogate pairs, `\"`,
-`\\`, control escapes and raw non-ASCII.
+**Buffer ownership.** The request body is read into one contiguous buffer rented from
+`ArrayPool<byte>`. `ConversationRequest` owns that buffer through a `RequestBufferLease`
+(`IDisposable`). The lease is released only when the exchange completes, which is after the response
+has been committed and after any overload-fallback re-encode (section 5). No caller returns the
+buffer to the pool while an IR object or a `JsonText` slice of it is alive.
+
+**SSE frames are contiguous.** `SseFrameReader` linearizes each frame's `data` payload into a
+reusable contiguous pooled scratch buffer. That step is needed anyway to concatenate multi-line
+`data:` fields, and it also means a frame never straddles `PipeReader` segments. Decoders therefore
+always see a single-segment `ReadOnlyMemory<byte>`, and stream-event `JsonText` slices point into
+that scratch buffer. They stay valid only for the callback (`ConversationStreamEvent` is borrowed).
+
+**`JsonText`** has two modes:
+
+- **Slice mode** holds the complete quoted JSON string token as received, from the reader's
+  `TokenStartIndex` through the closing quote, in the request buffer or the frame scratch buffer.
+  It is written with `WriteRawValue(span, skipInputValidation: true)`. That is safe because the
+  bytes were already accepted by `Utf8JsonReader` as exactly one string token (invariant asserted
+  in debug builds). Lone surrogate escapes such as `\uD800` pass through unchanged, exactly as
+  ghc-proxy forwards them.
+- **Owned mode** holds a `string` for values the proxy synthesizes or rewrites: concatenated
+  blocks, flattened `search_result` text, joined instructions, marker-stripped text. It is written
+  with `WriteStringValue`, so normal escaping applies.
+
+`JsonText.Decode()` produces a `string` only where needed (token counting, marker detection).
+Fixture `json-text-escapes` covers `\uXXXX`, surrogate pairs, lone surrogates, `\"`, `\\`, control
+escapes, raw non-ASCII, and frames split across pipe segments.
 
 **ConversationRequest**
 
@@ -101,20 +121,46 @@ ghc-proxy's `function-call-stream-guard.ts`) runs inside wire decoders and turns
 `signature-codec` and `cm1#` compaction carrier; carriers encode into Anthropic `signature`
 strings with a versioned prefix and decode back to Responses `reasoning`/`compaction` items.
 
-**ProxyError**: `Kind` (InvalidRequest, Authentication, Permission, NotFound, MisdirectedHost,
-RateLimited, Overloaded, Timeout, UpstreamError, TranslationFailure, Internal), `HttpStatus`,
-`Message`, `Param?`, `Code?`, `RetryAfter?`, `UpstreamBody?` (sanitized, never logged raw).
-Dialect `type` mapping: InvalidRequest -> `invalid_request_error`, NotFound -> `not_found_error`,
-RateLimited -> `rate_limit_error`, Overloaded -> `overloaded_error`, Timeout -> `timeout_error`,
-TranslationFailure -> `translation_error` (+ `code` = kind), UpstreamError -> normalized upstream
-type, Internal -> `error`. OpenAI dialect `{error:{message,type,param,code}}`; Anthropic dialect
-`{type:"error",error:{type,message}}`; stream errors as each protocol's error event. Status codes
-follow the binding table in parity-matrix.md.
+**ProxyError**: `Kind`, `HttpStatus`, `Message`, `Param?`, `Code?`, `RetryAfter?`, and
+`UpstreamBody?` (sanitized, never logged raw). The table below is the complete kind -> status ->
+`type` mapping. It matches ghc-proxy (`src/lib/error.ts`, `error-dialect.ts`, `server.ts`,
+`routes/middleware/loopback-guard.ts`).
+
+| Kind | Status | `type` | Source in ghc-proxy |
+|---|---|---|---|
+| InvalidRequest | 400 (or the validator's 4xx) | `invalid_request_error` | `throwInvalidRequestError`, `resolveModelOrThrow` |
+| LocalRefusal | 403 (loopback guard, M365 peer gate), 400 (M365 path gate), 503 (M365 unavailable) | `invalid_request_error` | `rejectNonLoopbackPeer`, `pathRefusalResponse` |
+| MisdirectedHost | 421 | `invalid_request_error` | `pathRefusalResponse` in the account-routing wrapper |
+| NotFound | 404 | `not_found_error` ("Unknown endpoint. Check the request path.") | `localErrorType`, `NOT_FOUND_MESSAGE` |
+| QueueFull | 503 | `overloaded_error` (+ `Retry-After`) | upstream queue |
+| Timeout | 504 | `timeout_error` | `toErrorResponse` |
+| TranslationFailure | 400 / 502 | `translation_error`, `code` = kind | `fromTranslationFailure` |
+| UpstreamError | upstream status | upstream body passed through; when absent or unparseable: 429 -> `rate_limit_error`, 529 -> `overloaded_error`, else `upstream_error` (this covers upstream 401/403) | `upstreamErrorType` |
+| Internal | 500 (incl. connection failure after retries and a missing Copilot token) | `error` | `claimedErrorStatus ?? 500` |
+
+Each kind is encoded in the OpenAI dialect `{error:{message,type,param,code}}` or the Anthropic
+dialect `{type:"error",error:{type,message}}`, and stream errors use each protocol's error event.
+The dialect is chosen from the request path (`isMessagesPath`). The status-code table in
+parity-matrix.md is binding.
 
 ## 4. Wire selection and fidelity
 
-`CopilotFidelityTable` declares, per IR feature x upstream wire, `Exact`, `Lossy(code)` or
-`Unsupported(code)`. Inbound decoders report which IR features a request uses (`RequestFacts`).
+Fidelity is evaluated as `CopilotFidelity.Evaluate(feature, wire, ModelProfile)` and returns
+`Exact`, `Lossy(code)` or `Unsupported(code)`. Inbound decoders report which IR features a request
+uses (`RequestFacts`). `ModelProfile` is the resolved model's advertised capabilities from the
+catalog combined with dated quirk sets:
+
+- **Advertised capabilities**: `supported_endpoints`, `supports.{structured_outputs, adaptive_thinking,
+  reasoning_effort[], tool_calls, parallel_tool_calls, streaming, vision}`, and
+  `limits.{max_output_tokens, max_prompt_tokens}`.
+- **Quirk sets** (`CopilotModelQuirks`): `MODELS_REJECTING_OUTPUT_CONFIG` (`claude-sonnet-4.5`,
+  `claude-haiku-4.5`), `MODELS_BLOCKING_NATIVE_STRUCTURED_OUTPUT` (`claude-opus-4.7`,
+  `claude-sonnet-4.6`), the `max_completion_tokens` model list, the unranked-effort reject list
+  (`grok-4.5` + `none`), and the image-only classification. Each entry carries its probe citation
+  and date, as in ghc-proxy.
+
+A static feature x wire table alone cannot express these gates, so wire-level facts and model-level
+facts are kept separate, and the selector consults both.
 
 1. **Legacy default wire.** If the model is unknown to the catalog, or its `supported_endpoints`
    is absent, the candidate list is exactly the client protocol's ghc-proxy default: Chat for Chat
@@ -123,9 +169,15 @@ follow the binding table in parity-matrix.md.
 2. Otherwise candidates come from the model's advertised endpoints, ordered by the client
    protocol's preference: same protocol first, then Responses, then Chat (ghc-proxy's native >
    responses > chat order for Messages). Image-only models are rejected with 400 first.
-3. A candidate is eligible only if no used feature is `Unsupported` on it (e.g. a JSON-schema
-   `OutputFormat` with `strict`/`description` is `Unsupported` on native Messages and Chat, `Exact`
-   on Responses). The first eligible candidate wins. If none is eligible, the request fails `400
+3. A candidate is eligible only if no used feature is `Unsupported` for (wire, model). The first
+   eligible candidate wins. Example, structured output on native Messages:
+   - Bare `{type, schema}` is `Exact`.
+   - `{type, schema, name}` is `Exact` after the `name` reduction patch (ghc-proxy
+     `reduceOutputFormatForNativeMessages`).
+   - A format carrying `description` or `strict` is `Unsupported`.
+   - Native Messages is ineligible for any structured output when the model lacks
+     `structured_outputs` or is in the blocking quirk set.
+   - On Responses, structured output is `Exact`; on Chat it is `Unsupported`. If none is eligible, the request fails `400
    invalid_request_error` naming the first unsupported feature and its JSON path, before any
    upstream call.
 4. `Lossy` mappings must be listed in the table with a code (e.g.
@@ -146,28 +198,65 @@ follow the binding table in parity-matrix.md.
 
 ## 5. Passthrough tiers (exact conditions)
 
-`PassthroughDecision` is computed once per request and recorded in the request activity as
+`PassthroughDecision` is a pure function of (client protocol, wire candidates, `RequestFacts`,
+`ModelProfile`). It is computed once per request and returned to the caller, which makes it
+directly testable. Goal 0016 also records it in the request activity as
 `path = forward-raw | passthrough-patched | translated`.
 
-**Patch operation vocabulary** (closed list; adding an op is a design change):
+**Patch operation vocabulary.** The list is closed: adding an op, a producer, a predicate or a
+transform is a design change.
 
 | Op | Meaning |
 |---|---|
 | `SetAtPath(path, value)` | insert or replace a value (constant or computed from `RequestFacts`) |
-| `RemoveAtPath(path)` | remove a property / element |
+| `RemoveAtPath(path)` | remove a property / element (optionally only when its value is `null`) |
+| `RenameKey(path, newName)` | move a value to a sibling key, keeping the value |
 | `ProjectObject(path, allowedKeys)` | keep only listed keys of the object(s) at `path` (wildcard array segments allowed) |
 | `RemoveArrayElementsWhere(path, predicateId)` | remove elements whose index the facts scan marked |
 | `ReplaceSubtree(path, producerId)` | replace a subtree with bytes produced from the buffered original subtree |
-| `RewriteString(path, transformId)` | rewrite a string value (e.g. subagent-marker stripping) |
+| `RewriteString(path, transformId)` | rewrite a string value |
 | `ClampNumber(path, min?, max?)` | clamp a numeric value |
 | `HeaderSet(name, value)` / `HeaderRemove(name)` | upstream request headers |
 
+Named producers (`ReplaceSubtree`):
+
+| Producer | Behavior |
+|---|---|
+| `chat_message_content_normalize` | `""`/`[]` -> `null`; a one-element text array -> string |
+| `chat_stop_to_array` | string -> `[string]` |
+| `chat_tool_choice_normalize` | `required`/`none`/`auto` kept, other strings -> `auto`; an object keeps only `function.name` |
+| `chat_tool_normalize` | `{type:"function", function:{name, description, parameters}}`; drops `strict` and extras |
+| `messages_thinking_to_adaptive` | enabled -> adaptive thinking |
+| `messages_search_result_flatten` | mixed `search_result` tool_result -> one text block |
+| `responses_tool_normalize` | recursive removal of the 13 Copilot-rejected JSON Schema annotations (`$schema`, `$id`, `id`, `title`, `format`, `default`, `example`, `examples`, `deprecated`, `readOnly`, `writeOnly`, `contentEncoding`, `contentMediaType`) from `parameters`; `strict: null` omitted, `true`/`false` kept; optional `apply_patch` custom -> function shim (`useFunctionApplyPatch`) |
+
+Named predicates (`RemoveArrayElementsWhere`):
+
+| Predicate | Matches |
+|---|---|
+| `messages_placeholder_thinking` | thinking blocks that are only placeholders or encoded Responses state |
+| `responses_unresolvable_item` | `item_reference` items and orphan `function_call_output` items |
+
+Named transforms (`RewriteString`): `subagent_marker_strip`.
+
 Paths address object keys and array indices (`messages[3].copilot_cache_control`,
-`tools[*].input_schema`). All predicates, indices and computed values come from the
-`RequestFactsScanner` pass that runs before the rewrite, so `JsonStreamRewriter` stays a single
-forward `Utf8JsonReader` -> `Utf8JsonWriter` pass that copies untouched subtrees as raw spans and
-buffers only subtrees targeted by `ReplaceSubtree`/`RemoveArrayElementsWhere`. Frame patches use the
-same ops on one SSE `data` JSON document at a time.
+`tools[*].parameters`). All predicates, indices and computed values come from the
+`RequestFactsScanner` pass that runs before the rewrite. `JsonStreamRewriter` therefore stays a
+single forward `Utf8JsonReader` -> `Utf8JsonWriter` pass: it copies untouched subtrees as raw spans
+and buffers only subtrees targeted by `ReplaceSubtree` or `RemoveArrayElementsWhere`. Frame patches
+use the same ops on one SSE `data` JSON document at a time.
+
+**Frame observers** are read-only and are not patch ops. A wire may register observers that see each
+parsed frame (sharing the single parse with its frame patches) and the end of the stream.
+`CopilotResponsesWire` registers `ResponsesTerminalObserver`:
+
+- a terminal `response.failed`, or a terminal response carrying `status: "failed"` or `error`,
+  records `Upstream HTTP 200 (response_failed)`;
+- end of stream with no terminal event and no client abort records
+  `Upstream HTTP 200 (response_stream_eof)`.
+
+The non-stream JSON body gets the same check. These records feed `RequestActivity` from Goal 0016;
+before that, they surface through the decision/outcome object returned to the caller.
 
 **Tiers**
 
@@ -181,19 +270,117 @@ same ops on one SSE `data` JSON document at a time.
    through `JsonStreamRewriter`; response frames go through frame patches (raw copy when no frame
    patch applies to that event).
 3. **translated**: any cross-wire request, and any same-wire request needing state or reordering
-   the vocabulary cannot express (Responses emulator; overload fallback onto a different wire).
+   the vocabulary cannot express (for example the Responses emulator).
 
-**Per-wire patch lists** (parity, from ghc-proxy source):
+**Retries vs overload fallback.** These are two different layers.
 
-| Wire | Request ops | Frame / response ops |
-|---|---|---|
-| `CopilotChatWire` | `ProjectObject` top level and per message to the CAPI field allowlist; `ReplaceSubtree(tool_choice)` normalization; `SetAtPath` `stream_options.include_usage=true` (profile); `SetAtPath` `copilot_cache_control` at first system/developer message, last tool, last non-user message (profile; indices from facts); `SetAtPath max_tokens` from catalog when absent; rename to `max_completion_tokens` for listed models; `RewriteString` subagent markers; `HeaderSet X-Initiator` (assistant/tool turn present -> `agent`) and the header profile | `ProjectObject` on every response/chunk to the allowlist in parity-matrix.md; `RemoveAtPath delta.role` when `developer` |
-| `CopilotMessagesWire` | thinking-block filter (`RemoveArrayElementsWhere`), enabled->adaptive thinking (`ReplaceSubtree` + computed `SetAtPath output_config.effort`), output_config sanitize, exclusive `temperature`/`top_p` (`RemoveAtPath top_p`), `ClampNumber max_tokens`, `RemoveAtPath citations`, mixed `search_result` tool_result flatten (`ReplaceSubtree`), cache_control normalization (`ProjectObject`), marker stripping (`RewriteString` + `RemoveAtPath system` if emptied), `HeaderRemove`/`HeaderSet` for betas | none (events forwarded) |
-| `CopilotResponsesWire` | `SetAtPath store=false`; `RemoveArrayElementsWhere input` (`item_reference`, orphan `function_call_output`); remote image URL -> 400 before dispatch; policies from Goal 0011 | `ResponsesStreamIdentityPatch` (`SetAtPath` stable `response.id`/`item_id`) |
+- **Same-model transport retries** live in `UpstreamDispatcher`. Retries for 429/529 cooldowns,
+  approved connection failures and 401 refresh-and-retry replay the *already encoded* upstream bytes
+  for the same model and wire. The dispatcher never re-encodes.
+- **Overload model fallback** lives in `GenerativePipelineRunner`, above wire selection, as in
+  ghc-proxy's `runPipeline`. On a terminal model-scoped 529 (or a pre-existing cooldown for the
+  source model) it takes the pristine `ConversationRequest` or pristine request bytes, which the
+  `RequestBufferLease` keeps alive until response headers commit. It then re-runs model resolution,
+  wire selection, the passthrough decision and encoding/patching for the configured fallback model.
+  The fallback may therefore land on a different wire and tier. It gets one dispatch and no new
+  retry allowance.
 
-The translated path runs the same request ops on the encoder's output (encoders may apply an op
-inline when a test proves byte-equal output). Patch lists are unit-tested per op and per wire with
-fixtures generated from ghc-proxy's own outputs (canonicalized JSON equality).
+**Per-wire patch lists.** Parity, audited from ghc-proxy source. Ops apply in the order listed.
+
+`CopilotChatWire`. This list reproduces `OpenAIChatAdapter.toConversation` + `buildCapiExecutionPlan`
++ `copilotHeaders`.
+
+Request ops:
+
+1. `ProjectObject` at the top level to the CAPI key set: `model`, `messages`, `max_tokens`, `stop`,
+   `stream`, `temperature`, `top_p`, `user`, `tools`, `tool_choice`, `n`, `frequency_penalty`,
+   `presence_penalty`, `logit_bias`, `logprobs`, `response_format`, `seed`, `reasoning_effort`,
+   `thinking_budget`, `stream_options`.
+2. Per message: `ProjectObject` to `role`, `content`, `tool_calls`, `tool_call_id`, and
+   `chat_message_content_normalize`.
+3. Per assistant `tool_calls[*]`: `ProjectObject` to `id`, `type`, `function.{name, arguments}`.
+4. `chat_stop_to_array`, `chat_tool_normalize` on `tools[*]`, `chat_tool_choice_normalize`.
+5. Thinking profile:
+   - `thinking_budget` maps to `SetAtPath reasoning_effort`: an explicit `reasoning_effort` wins,
+     otherwise <= 8000 -> `low`, <= 24000 -> `medium`, else `high`.
+   - The Claude profile keeps `thinking_budget`; other profiles get `RemoveAtPath thinking_budget`.
+6. `SetAtPath stream_options = {include_usage: true}` only when `stream == true`; otherwise
+   `RemoveAtPath stream_options`.
+7. `SetAtPath copilot_cache_control = {type: "ephemeral"}` on the first system/developer message,
+   the last tool and the last non-user message.
+8. `SetAtPath max_tokens` from the catalog's `max_output_tokens` when absent.
+9. For models in the `max_completion_tokens` set, `RenameKey max_tokens -> max_completion_tokens`
+   (value preserved; delta, see parity-matrix.md).
+10. `RewriteString subagent_marker_strip`.
+
+Headers:
+
+- `X-Initiator`: `X-Interaction-Type` wins (`conversation-agent`, `conversation-subagent`,
+  `conversation-background` -> `agent`; `conversation-user` -> `user`); otherwise `agent` if any
+  assistant/tool message exists, else `user`.
+- `copilot-vision-request: true` when any message has an image part.
+- The header profile.
+
+Frame/response ops: `ProjectObject` on every response and chunk to `id`, `object`, `created`,
+`model`, `system_fingerprint`, `usage`, `choices[*].{index, finish_reason, logprobs}`, plus
+`message.{role, content, tool_calls}` or `delta.{role, content, reasoning_text, tool_calls}`.
+`RemoveAtPath delta.role` when it is `developer`.
+
+`CopilotMessagesWire`. This list reproduces the native strategy, `sanitize.ts`, `native-messages.ts`
+and `createMessages`.
+
+Request ops:
+
+1. `RemoveArrayElementsWhere messages_placeholder_thinking`.
+2. When the model advertises adaptive thinking: `messages_thinking_to_adaptive`, plus a computed
+   `SetAtPath output_config.effort` from `budget_tokens` (>= 24000 high, >= 8000 medium, else low)
+   unless the caller set one.
+3. `output_config`:
+   - removed entirely for the `MODELS_REJECTING_OUTPUT_CONFIG` quirk set;
+   - otherwise a null/no-op effort is removed and an unsupported effort is replaced by the
+     highest advertised;
+   - `RemoveAtPath output_config.format.name`.
+4. `RemoveAtPath top_p` when `temperature` is also present.
+5. `ClampNumber max_tokens <= limits.max_output_tokens`.
+6. `RemoveAtPath citations`; `messages_search_result_flatten` on mixed tool results.
+7. `ProjectObject cache_control -> {type}` everywhere it appears.
+8. `RewriteString subagent_marker_strip`, and `RemoveAtPath system` if that empties it.
+
+Headers:
+
+- `X-Initiator: agent`, always (ghc-proxy hardcodes it for `/v1/messages`).
+- `HeaderRemove`/`HeaderSet anthropic-beta` with unsupported betas stripped.
+- The header profile.
+
+Frame ops: none (events forwarded raw).
+
+`CopilotResponsesWire`.
+
+Request ops, unconditional (Goal 0008):
+
+1. `responses_tool_normalize` on `tools[*]`.
+2. `SetAtPath store = false`.
+3. `RemoveArrayElementsWhere responses_unresolvable_item` on `input`.
+4. A remote image URL in `input` is rejected with 400 before dispatch.
+5. Phase strip: `RemoveAtPath phase` on input messages.
+6. Default parameter filter: `temperature`/`top_p` removed for reasoning models, minus the dated
+   exceptions.
+7. `ClampNumber max_output_tokens >= 16`.
+8. `RemoveAtPath stream` when it is `null` (M365 rejects null).
+9. Reasoning-effort clamp to the advertised set.
+
+Request ops, configurable (Goal 0011): compaction slicing (`responsesApiAutoCompactInput`),
+context management injection, configured parameter filters. They run in ghc-proxy's order:
+compaction -> phase -> context management -> parameter filters -> output floor.
+
+Frame ops: `ResponsesStreamIdentityPatch` (stable `response.id`/`item_id`).
+
+Frame observers: `ResponsesTerminalObserver`.
+
+The translated path runs the same request ops on the encoder's output. An encoder may apply an op
+inline when a test proves byte-equal output. Patch lists are unit-tested per op and per wire with
+fixtures derived from ghc-proxy source and tests, and re-verified by `bench equivalence` (Goal
+0022). Equivalence normalizes only the documented deltas.
 
 ## 6. Stream pipeline
 

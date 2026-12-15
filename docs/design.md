@@ -48,9 +48,11 @@ Every goal in [`goals/`](../goals/) links here. Detail lives in `docs/design/`:
    ghc-proxy ignores are ignored too, but each drop is counted as an effect (`lossy_field_ignored`).
 8. **Compatibility.** Same routes, root and `/v1` aliases, status codes, error dialects, default
    port `4141`, CLI subcommands/flags/aliases, and `config.json`/`credentials.json` JSON schemas as
-   ghc-proxy. ghcp is **schema-compatible but not file-shared**: it uses its own app dir, and the
-   one-shot `ghcp import-ghc-proxy` (Goal 0003) is the bridge. Intentional deltas are listed in
-   parity-matrix.md and nowhere else.
+   ghc-proxy, including canonical Base64 token values in `credentials.json`. ghcp is
+   **schema-compatible but not file-shared**: it uses its own app dir, and the one-shot
+   `ghcp import-ghc-proxy` (Goal 0003) is the bridge. Config errors behave as in ghc-proxy: only
+   invalid `accountRouting`, `m365` or `--port` fail startup; any other invalid value warns and
+   falls back to its default. Intentional deltas are listed in parity-matrix.md and nowhere else.
 9. **Frontend.** Svelte 5 + Vite (latest stable, pinned), pnpm, ghc-proxy's visual language,
    dark/light toggle; precompressed (br + gzip) assets embedded at build time from
    `artifacts/ui/` with no generated source files; typed client generated from the C# contracts.
@@ -64,35 +66,45 @@ Every goal in [`goals/`](../goals/) links here. Detail lives in `docs/design/`:
     deterministic local mock with verified-equivalent work on both sides, never to end-to-end
     wall clock. performance.md gives predictions, including where 100x is unreachable.
 14. **Security.** Bind `127.0.0.1` by default; operator endpoints loopback-only; tokens stored
-    per-user owner-only (DPAPI envelope on Windows); no token, prompt or payload in logs.
+    per-user owner-only (Base64 like ghc-proxy; DPAPI envelope on Windows as a documented delta);
+    no token, prompt or payload in logs.
 
-## Operator decision log (2026-12-15)
+## Operator decision log (2026-12-15, round 2 additions 2026-12-16)
 
 | # | Question | Decision |
 |---|---|---|
 | D1 | Daemon/background mode | Drop (absent in ghc-proxy); P2 candidate, no goal |
 | D2 | M365 `msc-auth` helper | Decided at Goal 0019 activation; default: keep the existing helper external, not ported |
-| D3 | Tokenizer AOT | Verified in the goal that needs it (0006); fallback is an in-repo rank reader |
+| D3 | Tokenizer AOT | Verified in the goal that needs it (0007, where `count_tokens` lands); fallback is an in-repo rank reader |
 | D4 | `--manual` approval | P1, kept (Goal 0012) |
 | D5 | Claude-family fallback | Unified across all generative paths; deliberate behavior delta (ghc-proxy applies it only where the chat adapter builds a plan) |
 | D6 | Chat clients -> Responses-only models | On by default; capability delta |
 | D7 | Dashboard visuals | Keep ghc-proxy's visual language; dark/light toggle required |
 | D8 | Platform tiers and seams | Decisions 2 and 3 above (owner rule) |
+| D9 | Token encoding | Canonical Base64 like ghc-proxy on all OSes; the Windows DPAPI envelope is a documented delta; import decodes first |
+| D10 | ghc-proxy bugs found in audit | Fixed as deliberate deltas: `max_tokens` lost after the `max_completion_tokens` rename; device flow ignoring `slow_down`/`expired_token`. Both are listed in the parity-matrix delta table, and `bench equivalence` normalizes exactly those deltas |
+| D11 | Config resilience | Match ghc-proxy: hard-fail only for `accountRouting`, `m365`, `--port` |
+| D12 | Dashboard headers | Match ghc-proxy exactly: CSP, base headers, `no-store` everywhere, bodyless-mutation rule |
+| D13 | Harness TFM | `.harness` stays `net10.0` for fsion; CI installs the .NET 10 SDK next to the `global.json` SDK |
 
 ## Request flow (generative routes)
 
 ```text
 Kestrel -> HostnameTargetSelector (account) -> slice endpoint (e.g. MessagesEndpoint)
-  -> RequestFactsScanner (one Utf8JsonReader pass) -> ModelResolver (rewrite/fallback/compact)
-  -> WireSelector (catalog endpoints x fidelity table x facts) -> PassthroughDecision
-       passthrough: JsonStreamRewriter(patch ops) -> UpstreamDispatcher -> frame copy (+ frame patches)
-       translate:   inbound decoder -> ConversationRequest -> outbound encoder (+ same patch ops)
-                    -> UpstreamDispatcher -> wire SSE decoder -> ConversationStreamEvent -> client encoder
+  -> GenerativePipelineRunner (owns RequestBufferLease; overload model fallback loop)
+     -> RequestFactsScanner (one Utf8JsonReader pass) -> ModelResolver (rewrite/fallback/compact)
+     -> WireSelector (feature x wire x ModelProfile) -> PassthroughDecision
+          passthrough: JsonStreamRewriter(patch ops) -> UpstreamDispatcher -> frame copy (+ frame patches/observers)
+          translate:   inbound decoder -> ConversationRequest -> outbound encoder (+ same patch ops)
+                       -> UpstreamDispatcher -> wire SSE decoder -> ConversationStreamEvent -> client encoder
+     <- terminal 529 before commit: re-run resolution/selection/encoding for the fallback model (one hop)
   -> RequestActivityRecorder (metadata only)
 ```
 
-`UpstreamDispatcher` owns the per-target admission queue, cooldowns, recovery budget, retries,
-401 refresh-and-retry and timeouts. It sits below every slice, so recovery behavior exists once.
+`UpstreamDispatcher` owns the per-target admission queue, cooldowns, recovery budget, same-model
+retries (replaying the encoded bytes), 401 refresh-and-retry and timeouts. It sits below every
+slice, so transport recovery exists once. Overload *model* fallback re-encodes, so it lives one
+layer up in the runner (canonical-ir.md section 5).
 
 ## Glossary deltas vs ghc-proxy
 
@@ -100,7 +112,8 @@ Kestrel -> HostnameTargetSelector (account) -> slice endpoint (e.g. MessagesEndp
   per-route strategy registry.
 - *Route target* (GitHub account or M365 gateway) is kept: base URL + credential source + catalog +
   queue + gates. Target is orthogonal to wire.
-- *Translation policy* becomes the **fidelity table** (per IR feature x wire).
+- *Translation policy* becomes **fidelity evaluation** over (IR feature, wire, `ModelProfile` =
+  advertised capabilities + dated quirk sets).
 
 ## Goal series
 
@@ -114,13 +127,13 @@ accepted; `Provisional` goals are refined against earlier results before activat
 | [0003](../goals/0003-github-auth-token-lifecycle.md) | Platform seams, device-flow auth, credential store, token lifecycle, import | Provisional | 0002 |
 | [0004](../goals/0004-config-catalog-operator-routes.md) | Config pipeline, model catalog, operator routes | Provisional | 0003 |
 | [0005](../goals/0005-chat-completions-parity.md) | Chat Completions parity: Copilot chat shaping via patch ops | Provisional | 0004 |
-| [0006](../goals/0006-messages-native-passthrough.md) | Native Messages, count_tokens, error dialects | Provisional | 0005 |
-| [0007](../goals/0007-canonical-ir-chat-translation.md) | Canonical IR: Messages <-> Chat, wire selection, field corpus | Provisional | 0006 |
+| [0006](../goals/0006-messages-native-passthrough.md) | Native Messages, error dialects | Provisional | 0005 |
+| [0007](../goals/0007-canonical-ir-chat-translation.md) | Canonical IR: Messages <-> Chat, wire selection, field corpus, count_tokens | Provisional | 0006 |
 | [0008](../goals/0008-responses-passthrough.md) | Responses passthrough, resources, request shaping, built-in tools | Provisional | 0005 |
 | [0009](../goals/0009-messages-responses-translation.md) | Messages <-> Responses via IR, carriers, stream guards | Provisional | 0007, 0008 |
 | [0010](../goals/0010-responses-chat-bridge.md) | Responses <-> Chat bridge, Chat -> Responses-only models, 3 x 3 table | Provisional | 0009 |
-| [0011](../goals/0011-model-routing-policies.md) | Model routing and request policies (unified family fallback) | Provisional | 0010 |
-| [0012](../goals/0012-upstream-queue-recovery.md) | Upstream admission, recovery, timeouts, throttling, manual approval | Provisional | 0005 |
+| [0011](../goals/0011-model-routing-policies.md) | Model routing and request policies; cross-wire overload fallback | Provisional | 0010, 0012 |
+| [0012](../goals/0012-upstream-queue-recovery.md) | Upstream admission, same-model recovery, same-wire overload fallback, timeouts, throttling, manual approval | Provisional | 0006 |
 | [0013](../goals/0013-multi-account-routing.md) | Multi-account hostname routing, GHE, account registry | Provisional | 0012 |
 | [0014](../goals/0014-embeddings-images-decisions.md) | Embeddings, images, Decisions, System One | Provisional | 0012 |
 | [0015](../goals/0015-responses-emulator.md) | Responses official emulator | Provisional | 0010 |

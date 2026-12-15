@@ -18,13 +18,18 @@ visual language with a dark/light toggle. Overview and Requests work against liv
 
 1. **Observable pass condition.**
    - `build.fsx ui` passes: frozen pnpm install, Vitest, `svelte-check` with 0 warnings,
-     precompression, `manifest.json`.
+     precompression, `manifest.json`. All UI configs are `.ts` (`vite.config.ts` with inline Svelte
+     options, `vitest.config.ts`, `playwright.config.ts`), and `filetype-guard` passes with no
+     waiver.
+   - `ui-contract` now also generates `ui/src/lib/contract.generated.ts` from the 0016 schema
+     snapshots via `json2ts`; `--check` fails on drift of either output.
    - CI's `ui` job uploads `artifacts/ui` and every publish job embeds it. `smoke --require-ui`
      passes on all three tier-1 RIDs, fetching `/dashboard`, `/dashboard/assets/app.js`,
      `app.css` and `/dashboard/theme-init.js` with `br`, `gzip` and identity, and checking
-     byte-equal content, correct `Content-Encoding`, the ETag, `Cache-Control: no-cache` and the
-     CSP header.
-   - A build without `artifacts/ui` still succeeds and answers 503.
+     byte-equal content, correct `Content-Encoding`, the five base headers (`Cache-Control:
+     no-store`, CORP, Referrer-Policy, nosniff, `X-Frame-Options: DENY`) on every response, and
+     the full CSP on the HTML shell only (security.md). No ETag is sent.
+   - A build without `artifacts/ui` still succeeds and answers 503 with the base headers and CSP.
    - `build.fsx ui-e2e` (Playwright, TS) passes against the AOT binary + mock in both themes:
      - theme persisted with no flash (the computed background matches the stored theme before
        the bundle loads);

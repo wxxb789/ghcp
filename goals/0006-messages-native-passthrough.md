@@ -1,41 +1,50 @@
-# 0006 - Claude Code on Claude models: native Messages, count_tokens, error dialects
+# 0006 - Claude Code on Claude models: native Messages and error dialects
 
 Status: Provisional
 Activation: refine against accepted earlier goals first.
 Prerequisite: 0005 accepted
-Design: [canonical-ir sections 3, 5, 6](../docs/design/canonical-ir.md), [parity-matrix](../docs/design/parity-matrix.md) (status table), D3 in [design.md](../docs/design.md)
-Parity rows: `POST /v1/messages` (native), `POST /v1/messages/count_tokens`, native sanitizers, error dialects,
-unknown-path 404 `not_found_error`, header profile + markers (messages).
-Reference: ghc-proxy `src/routes/messages/{handler,strategies/native-messages,count-tokens-handler}.ts`,
-`src/transform/{sanitize,beta-headers}.ts`, `src/core/capi/subagent-marker.ts`, `src/lib/{tokenizer,error,error-dialect}.ts`,
+Design: [canonical-ir sections 3-5](../docs/design/canonical-ir.md) (`CopilotMessagesWire` list, `ModelProfile`, ProxyError table), [parity-matrix](../docs/design/parity-matrix.md) (status table)
+Parity rows: `POST /v1/messages` (native), native Messages shaping, error dialects, unknown-path 404 `not_found_error`,
+header profile + markers (messages).
+Reference: ghc-proxy `src/routes/messages/{handler,strategy-registry,strategies/native-messages}.ts`,
+`src/transform/{sanitize,beta-headers}.ts`, `src/core/capi/subagent-marker.ts`, `src/clients/copilot-client.ts#createMessages`,
+`src/state/model-cache.ts` (quirk sets), `src/lib/{error,error-dialect}.ts`,
 `docs/messages-routing-and-translation.md` (Native Messages Path), `docs/design/error-handling.md`.
 
 ## Intended advance
 
-Claude Code works through ghcp on every model advertising native `/v1/messages`, with all native
-sanitizers expressed as `CopilotMessagesWire` patch ops. Every route answers errors in its own
-dialect, and `count_tokens` matches ghc-proxy.
+Claude Code works through ghcp on every model whose `ModelProfile` allows native `/v1/messages`. All
+native shaping is expressed as `CopilotMessagesWire` patch ops, and every route answers errors in its
+own dialect. `count_tokens` moves to 0007, where it counts over the IR instead of a throwaway path.
 
 ## Provisional contract
 
 1. **Observable pass condition.**
-   - Each native sanitizer in the reference doc has a CodecTests fixture (JIT and AOT) producing
-     the expected upstream body.
-   - S3/S4 run as `passthrough-patched`.
-   - Error-dialect tests cover every `ProxyError.Kind` on a Messages and an OpenAI route, including
-     `translation_error` with `code`.
+   - CodecTests (JIT and AOT) have one fixture per numbered op in the `CopilotMessagesWire` list,
+     each citing the ghc-proxy lines it reproduces. The fixtures include:
+     - `output_config` removed for `claude-sonnet-4.5`/`claude-haiku-4.5`;
+     - `output_config.format.name` dropped;
+     - adaptive-thinking conversion with the computed effort.
+   - HostTests:
+     - `X-Initiator: agent` is sent on every native request, including a first user-only turn;
+     - native eligibility follows `ModelProfile`: a model lacking `structured_outputs` or in the
+       blocking quirk set (`claude-opus-4.7`, `claude-sonnet-4.6`) is not native for structured
+       output (400 until 0009);
+     - S3/S4 requests get a `PassthroughDecision` of `passthrough-patched` (asserted directly).
+   - Error-dialect tests cover every row of the canonical-ir.md ProxyError table, on a Messages
+     route and on an OpenAI route. They include `translation_error` with `code`, 421 and 403 as
+     `invalid_request_error`, and an upstream 401 passed through with fallback type
+     `upstream_error`.
    - An unknown path returns `404 not_found_error` with ghc-proxy's message.
-   - `count_tokens` equals ghc-proxy's value exactly on >= 30 checked-in cases spanning text,
-     tools, images and built-in toolsets.
    - Models without native Messages get a 400 "not yet supported" until 0007 (removed there).
-   - Tokenizer: 0 AOT warnings, and the binary-size delta is recorded (D3).
-2. **Judging artifact.** `build.fsx gate`; fixture trees; size delta in the report.
-3. **Failure control.** Any AOT warning from `Microsoft.ML.Tokenizers` switches to the in-repo rank
-   reader. No suppression.
-4. **Out of scope.** Translation to Chat/Responses; routing policies; queue.
-5. **Evidence plan.** A sanitizer -> fixture table; tokenizer parity table; size delta.
+2. **Judging artifact.** `build.fsx gate`; fixture trees.
+3. **Failure control.** A shaping rule the vocabulary cannot express is a design change in the same
+   PR.
+4. **Out of scope.** `count_tokens` (0007); translation to Chat/Responses; routing policies; queue.
+5. **Evidence plan.** A ghc-proxy rule -> fixture table; error-dialect matrix.
 6. **Mergeable alone.** Yes.
 
 ## Refine before activation
 
-- Re-read the native sanitizer list at the reference commit (it moves with upstream probes).
+- Re-read the native sanitizer list and quirk sets at the reference commit; they move with upstream
+  probes.

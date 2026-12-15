@@ -53,7 +53,8 @@ bench macro|compare|report|...                      see docs/design/performance.
   Prefer BCL; new packages need a row in `docs/design/aot-and-dependencies.md`.
 - Time via `TimeProvider`; logging via `[LoggerMessage]`; HTTP via `IHttpClientFactory`.
 - Security: bind 127.0.0.1 by default; never log tokens, auth headers, prompts or bodies; tokens
-  stored owner-only (DPAPI envelope on Windows); `GH_TOKEN` is not read. Tests never leave loopback.
+  stored owner-only as canonical Base64 like ghc-proxy (DPAPI envelope on Windows); `GH_TOKEN` is
+  not read; upstream proxy env only with `--proxy-env`/`GHCP_USE_ENV_PROXY=1`. Tests never leave loopback.
 - Tests: TUnit. `tests/Ghcp.CodecTests` (also run NativeAOT via `test --aot`, no TestHost) and
   `tests/Ghcp.HostTests` (JIT, in-memory host + in-process mock); fixtures under `Fixtures/<Slice>/`;
   no sleeps (`FakeTimeProvider`). Goal pass conditions are commands with thresholds.

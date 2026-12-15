@@ -17,20 +17,35 @@ predictions without moving the targets.
    JSON bodies (sorted keys, normalized numbers) must be equal, and header sets must be equal
    after removing per-request values (`x-request-id`, `X-Client-*` ids, `editor-version` value).
    The mock also replays the same response bytes to both, and the harness checks that the bytes
-   each proxy returned to the load client are equal after the same canonicalization. A mismatch
-   fails the scenario.
+   each proxy returned to the load client are equal after the same canonicalization. The only
+   normalizations beyond canonicalization are the entries in `bench/scenarios/known-deltas.json`,
+   which mirrors the parity-matrix delta list (today: `max_completion_tokens` restoration).
+   Scenario models are chosen outside every delta's trigger set, so headline rows normally
+   normalize nothing. Any other mismatch fails the scenario.
 2. **Normal configuration.** ghc-proxy runs the way users run it: no `--proxy-env` (its per-URL
    undici dispatcher adds per-request work). Startup calls are routed through the mock's TLS front
    with Node's built-in `NODE_USE_ENV_PROXY=1` + `HTTPS_PROXY` + `NO_PROXY=127.0.0.1,localhost`
-   (Node >= 24; ghc-proxy requires >= 26) and natively by Bun. The hot path bypasses the proxy
-   env because `endpoints.api` points at plain loopback.
-3. **Same startup work.** Both proxies resolve the editor version the same way: remote URL served
-   by the mock, and the local `code`/`code-insiders --version` probe made inert by running both with
-   a `PATH` that contains no `code*` executable (recorded in the result JSON). ghcp implements the
-   same parallel remote + local probe (parity row), so the rule is symmetric.
+   (Node >= 24; ghc-proxy requires >= 26) and natively by Bun. ghcp uses its mirror switch
+   `GHCP_USE_ENV_PROXY=1` (never `--proxy-env`; both set the same `UpstreamProxyMode`, see
+   security.md). The hot path bypasses the proxy env on both sides because `endpoints.api` points
+   at plain loopback and `NO_PROXY` covers it.
+3. **Same startup work, isolated environment.** Both proxies run with the same isolated
+   environment:
+   - `HOME`, `USERPROFILE`, `LOCALAPPDATA`, `APPDATA`, `PROGRAMFILES`, `PROGRAMFILES(X86)`,
+     `XDG_DATA_HOME`, `XDG_CONFIG_HOME`, `XDG_CACHE_HOME` and `TMPDIR`/`TEMP`/`TMP` point at
+     per-run empty temp dirs;
+   - `PATH` contains no `code*` executable;
+   - `GHCP_HOME` and ghc-proxy's app dir live under the temp `HOME`.
+
+   This makes inert the parts of the local VS Code probe that are rooted in those variables: the
+   `code --version` exec and the `%LOCALAPPDATA%`/`%PROGRAMFILES%`/`~/Applications` `package.json`
+   candidates. The absolute candidates (`/usr/share/code*`, flatpak, `/Applications/...`) cannot be
+   redirected. ghcp implements the identical candidate list (parity row), so both sides do the same
+   reads. The harness records which absolute candidates exist on the host in the result JSON, and
+   headline hosts must report none. The remote URL is served by the mock for both sides.
 4. **Same transport on every OS.** ghcp also routes startup calls through `HTTPS_PROXY` to the same
-   TLS front and trusts the harness CA through `GHCP_EXTRA_CA_CERTS` (aot-and-dependencies.md), so
-   neither side has a TLS handshake the other skips. `githubApiBaseUrl` overrides are for tests
+   TLS front (via `GHCP_USE_ENV_PROXY=1`) and trusts the harness CA through `GHCP_EXTRA_CA_CERTS`
+   (aot-and-dependencies.md), so neither side has a TLS handshake the other skips. `githubApiBaseUrl` overrides are for tests
    only and never used in benchmark runs.
 5. **Same limits.** Upstream queue concurrency is pinned to >= the scenario's max client concurrency
    for both proxies (`upstreamQueueConcurrency` in each config); request logging and dashboard
@@ -47,7 +62,7 @@ predictions without moving the targets.
 | M1 | Overhead, non-stream, p50/p99 | `Q(t_proxied) - Q(t_direct)` for quantile Q; same payload, mock and load client; `t` = request start to last body byte. c=1 and c=32 (below queue limit) | >= 100x | p50 c=1: 20-60x (S1/S2), 50-150x (S3-S6). p99 c=32: 50-200x | ghcp adds a second loopback hop (~15-40 us) no implementation avoids; ghc-proxy rebuilds and re-serializes every chat request/chunk (~0.5-2 ms). Translated paths add ms of JS mapping vs tens of us of span codecs. p99 is driven by event-loop queueing and GC in ghc-proxy. |
 | M2 | Overhead, SSE | (a) TTFB overhead; (b) completion overhead; (c) per-event forwarding latency p99 = client receive stamp - mock send stamp embedded in the event (same-host monotonic clock), proxied minus direct | >= 100x | (a)(b) as M1; (c) 20-100x | Per-event cost is one frame patch/copy or one decode/encode; floor is the loopback hop + flush. |
 | M3 | Throughput at saturation | max sustained req/s with error rate < 0.1%, concurrency sweep 1..512 (queue limit raised to 512 for both); proxy pinned to the same 2 cores; also req/s per proxy CPU-second | report | 5-20x raw; 10-40x per CPU-second | Bounded by loopback syscalls for two hops and mock/client CPU on the same host; ghc-proxy is single event loop. |
-| M4 | GC work per request | ghcp: allocated bytes/request; GC count and pause per 100k requests. ghc-proxy (Node): GC count and pause per 100k requests from `--trace-gc`; Bun: n/a unless a stable source exists | >= 100x on GC pause per 100k req | >= 100x patched paths; 30-100x translated | ghcp targets <= 4 KB/request on patched paths. Bytes/request is ghcp-only (not comparable across runtimes). |
+| M4 | GC work per request | ghcp: allocated bytes/request, GC count and pause per 100k requests, from two snapshots of `GET /_ghcp/runtime-stats` (opt-in `--runtime-stats`, loopback-only; BCL `GC.GetTotalAllocatedBytes(true)`, `GC.CollectionCount(0..2)`, `GC.GetTotalPauseDuration()`; no EventSource) taken at the start and end of the measured window. ghc-proxy (Node): GC count and pause per 100k requests parsed from `--trace-gc` output in the same window. Bun: n/a unless a stable source exists. Micro: BenchmarkDotNet `[MemoryDiagnoser]` bytes/op on hot-path components | >= 100x on GC pause per 100k req | >= 100x patched paths; 30-100x translated | ghcp targets <= 4 KB/request on patched paths. Bytes/request is ghcp-only (not comparable across runtimes). |
 | M5 | Steady-state RSS | RSS after 60 s at c=32 on S1; idle RSS after startup | report | 3-8x | Floor: AOT image + Kestrel + thread stacks + GC regions ~15-25 MB vs Node/Bun ~60-150 MB. 100x would need < 1.5 MB: impossible for any managed HTTP server. |
 | M6 | Cold start to first served request | spawn -> first `200` of S1 (client polls connect every 1 ms); includes credential load, token exchange through the TLS front, model catalog and editor-version lookup against the mock; 20 runs | >= 100x vs Node | 15-40x vs Node, 5-15x vs Bun | AOT start ~10-30 ms incl. mock round trips; Node module graph ~300-800 ms; Bun ~80-200 ms. |
 | M7 | Binary / install size | ghcp: published single file per RID (incl. embedded UI). ghc-proxy: (a) package = `dist/` + production `node_modules`; (b) (a) + `node` or `bun` executable | report | (a) ghcp larger (~0.2-0.5x); (b) 4-8x smaller | AOT includes runtime + Kestrel (~12-20 MB) + tokenizer data; npm excludes its runtime. Both reported. |
@@ -116,12 +131,13 @@ baseline therefore runs **unmodified**:
    `build.fsx bench baseline-setup` installs it into `artifacts/baseline/`.
 2. Node: `node <pkg>/dist/main.mjs start --github-token <fake> --port <p>` with
    `NODE_USE_ENV_PROXY=1`, `HTTPS_PROXY=http://127.0.0.1:<tlsFront>`, `NO_PROXY=127.0.0.1,localhost`,
-   `NODE_EXTRA_CA_CERTS=<harness CA>`, `HOME`/`USERPROFILE` = temp dir with a config pinning
-   `upstreamQueueConcurrency`, and `PATH` without `code*`.
+   `NODE_EXTRA_CA_CERTS=<harness CA>`, the isolated environment from rule 3 (with a config under the
+   temp `HOME` pinning `upstreamQueueConcurrency`), and `--trace-gc` when M4 is being measured.
 3. Bun: same env (Bun honors `HTTPS_PROXY` and `NODE_EXTRA_CA_CERTS`). If Bun rejects the setup,
    the Bun column is n/a with the observed error.
-4. ghcp: same `HTTPS_PROXY`, `NO_PROXY`, `GHCP_EXTRA_CA_CERTS`, temp `GHCP_HOME`, pinned queue
-   concurrency, same `PATH` rule.
+4. ghcp: `GHCP_USE_ENV_PROXY=1`, same `HTTPS_PROXY`, `NO_PROXY`, `GHCP_EXTRA_CA_CERTS`, the same
+   isolated environment (rule 3), pinned queue concurrency, and `--runtime-stats` when M4 is being
+   measured (the endpoint is idle otherwise, so other metrics run without it).
 
 Fallback if the TLS front proves infeasible on a platform: a pinned-commit ghc-proxy build with a
 documented one-line `GITHUB_API_BASE_URL` env override patch, labeled as a deviation in the report.

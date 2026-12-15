@@ -25,7 +25,8 @@ this goal's bench row is never compared with ghc-proxy.
   `Directory.Packages.props`, `nuget.config` (nuget.org only), `packages.lock.json` per project;
   projects `src/Ghcp`, `tools/Ghcp.MockUpstream`, `tools/Ghcp.LoadClient`, `tests/Ghcp.CodecTests`
   (JIT run for now; `IsAotCompatible`, no TestHost), `tests/Ghcp.HostTests` (TestHost). Keep the
-  existing `global.json`.
+  existing `global.json`. Entry points are explicit uniquely named classes (`GhcpProgram`,
+  `MockUpstreamProgram`, `LoadClientProgram`); no top-level statements (naming rule R1).
 - `ghcp start` with `--port/-p` (4141), `--host` (127.0.0.1), `--github-token/-g`, env
   `GHCP_GITHUB_TOKEN` (`GH_TOKEN` is deliberately not read), and the `githubApiBaseUrl` option
   (env `GHCP_GITHUB_API_BASE_URL`; `https` or loopback `http` only). At startup it exchanges the
@@ -69,7 +70,8 @@ lines; no `.sh/.ps1/.mjs/.js`; tests make no network calls outside loopback; no 
        contain the token.
    - `build.fsx self-test` passes and shows `loc-guard` rejecting a 1,001-line file and a growing
      ratcheted file, and `naming-guard` rejecting each of: a duplicate type name, a banned suffix,
-     a banned folder, and a file/type mismatch (including a `record struct`).
+     a banned folder, a file/type mismatch (including a `record struct`), and a top-level-statements
+     file.
    - `build.fsx bench macro --scenario S1 --target ghcp,direct --concurrency 1` writes
      `bench/results/*.json` with p50/p99 for both targets, >= 10,000 measured requests each, 0
      errors, labeled `pre-parity`.

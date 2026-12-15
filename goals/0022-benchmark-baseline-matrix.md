@@ -17,9 +17,17 @@ commands.
 1. **Observable pass condition.**
    - `bench baseline-setup` installs the pinned ghc-proxy.
    - The mock's TLS front lets unmodified ghc-proxy start under Node (`NODE_USE_ENV_PROXY=1`, no
-     `--proxy-env`) and Bun, and ghcp uses the same front via `GHCP_EXTRA_CA_CERTS` on all three
-     tier-1 OSes. Otherwise the documented fallback is used and labeled.
-   - `bench equivalence` passes for S1-S7 (canonical upstream bodies and header sets equal).
+     `--proxy-env`) and Bun, and ghcp uses the same front via `GHCP_USE_ENV_PROXY=1` +
+     `GHCP_EXTRA_CA_CERTS` on all three tier-1 OSes. Otherwise the documented fallback is used and
+     labeled.
+   - Both sides run in the isolated environment of fairness rule 3. The result JSON lists the
+     redirected variables and which absolute VS Code candidates exist on the host; a headline host
+     lists none.
+   - `bench equivalence` passes for S1-S7: canonical upstream bodies and header sets are equal,
+     with normalization limited to `bench/scenarios/known-deltas.json`, which matches the
+     parity-matrix delta list (a self-test fails if they diverge).
+   - M4 is collected via `--runtime-stats` snapshots for ghcp and `--trace-gc` for Node;
+     `bench micro` reports `[MemoryDiagnoser]` bytes/op.
    - `bench macro/cold-start/size/report` produce result JSON with fingerprint, pinned settings,
      bootstrap CIs and floor labels, and `docs/perf/report.md` shows measured vs predicted per cell.
    - `bench micro` runs under JIT and NativeAOT.
