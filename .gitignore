@@ -5,6 +5,7 @@ artifacts/
 publish/
 TestResults/
 BenchmarkDotNet.Artifacts/
+!.harness/fixtures/filetype-guard/fail-output/src/Ghcp/bin/
 *.user
 *.suo
 .vs/

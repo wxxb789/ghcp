@@ -1,11 +1,11 @@
 using System.Net.Http.Headers;
+using Ghcp.Features.GhcpConfiguration;
+using Ghcp.Hosting;
+using Ghcp.MockUpstream;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting.Server;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
-using Ghcp.Features.GhcpConfiguration;
-using Ghcp.Hosting;
-using Ghcp.MockUpstream;
 
 namespace Ghcp.HostTests;
 

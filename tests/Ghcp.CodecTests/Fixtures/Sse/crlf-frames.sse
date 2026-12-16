@@ -1,0 +1,7 @@
+event: message
+id: 7
+data: first line
+data: second line
+
+data: plain
+

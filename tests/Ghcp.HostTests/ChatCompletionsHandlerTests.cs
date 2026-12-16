@@ -1,9 +1,9 @@
 using System.Text;
 using System.Text.Json;
 using Ghcp.Features.ChatCompletions;
-using Microsoft.AspNetCore.Http;
 using Ghcp.Features.GenerativePipeline;
 using Ghcp.Features.UpstreamDispatch;
+using Microsoft.AspNetCore.Http;
 
 namespace Ghcp.HostTests;
 

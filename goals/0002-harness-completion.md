@@ -1,6 +1,6 @@
 # 0002 - Harness completion: all guards, AOT codec tests, benchmark statistics and report
 
-Status: Ready
+Status: Done
 Prerequisite: 0001 accepted
 Design: [harness-and-ci](../docs/design/harness-and-ci.md) (commands marked "0002"), [slice-map](../docs/design/slice-map.md) (R1-R9),
 [aot-and-dependencies](../docs/design/aot-and-dependencies.md) (test strategy), [performance](../docs/design/performance.md) (statistics)

@@ -92,6 +92,39 @@ from them.
   `< max(5 us, 10%)`, or the 95% bootstrap CIs of before and after overlap. `bench compare
   <before.json> <after.json>` applies the rule and exits non-zero on regression.
 
+### Compare and report inputs (0002)
+
+`bench compare <before.json> <after.json>` reads one measured window per file:
+
+```json
+{"schema_version":1,"kind":"compare-input","scenario":"S1","metric":"M1",
+ "targets":{"direct":{"repetitions":[[/* per-request us */]]},
+            "ghcp":{"repetitions":[[/* per-request us */]]}},
+ "gc":{"count":0,"requests":20000},
+ "baseline_overhead_us":{"p50":11.0}}
+```
+
+- Bootstrap: 10,000 resamples, 95% interval, fixed seed `20260102`. One resample draws
+  `n_r` samples with replacement per repetition from the direct and the proxied arrays, pools the
+  drawn direct samples across repetitions and the drawn proxied samples across repetitions, and
+  takes `Q(pooled_proxied) - Q(pooled_direct)`. Repetitions are never mixed inside a draw
+  (stratified). The point estimate is the same formula on the raw samples.
+- The p50 verdict decides the exit code and follows the regression threshold above; p99 is reported
+  with the same rule. The floor is `3 x` the direct p50's inter-repetition spread of the after file;
+  when the after overhead's interval upper bound is below it, the ratio is printed in the
+  floor-limited form. A zero GC count prints `0 GCs in N requests; ratio >= X (floor-limited)` and
+  never divides by zero.
+- Synthetic inputs live in `bench/fixtures/compare/`; self-test runs the regression, stable and
+  zero-GC pairs.
+- `bench report [--input <file>]` renders `docs/perf/report.md` from the checked-in
+  `bench/results/*.json` rows (one file, or all, sorted by file name) with invariant formatting, no
+  timestamps and no host paths, so two renders are byte-identical. Numbers are never hand-edited.
+
+`bench micro` drives `bench/Ghcp.Benchmarks` through BenchmarkDotNet. That project targets
+**net10.0** and compiles `src/Ghcp/Kernel/Sse/*.cs` directly: BenchmarkDotNet 0.15.8 (the latest
+release) refuses to run its toolchain on a .NET 11 host, and the pinned .NET 10 SDK supplies the same
+runtime and ref pack in CI. `bench micro --aot` (NativeAOT toolchain) lands with 0022.
+
 ## Scenarios (`bench/scenarios/scenarios.json`)
 
 | Id | Client -> wire (ghcp path) | Payload | Mode |

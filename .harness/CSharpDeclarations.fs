@@ -27,7 +27,17 @@ module CSharpDeclarations =
           Declarations: TypeDeclaration list
           TopLevelStatements: string list }
 
-    type private Token = { Text: string; Line: int }
+    type private TokenKind =
+        | Word
+        | Symbol
+        | Literal
+
+    type private Token =
+        { Kind: TokenKind
+          Text: string
+          Line: int
+          Start: int
+          Length: int }
 
     let private isIdentifier (text: string) : bool =
         text.Length > 0
@@ -154,6 +164,14 @@ module CSharpDeclarations =
         while index < length do
             let character = text.[index]
 
+            let literal start startLine =
+                tokens.Add
+                    { Kind = Literal
+                      Text = ""
+                      Line = startLine
+                      Start = start
+                      Length = index - start }
+
             if character = '\n' then
                 line <- line + 1
                 index <- index + 1
@@ -173,21 +191,40 @@ module CSharpDeclarations =
 
                 index <- index + 2
             elif character = '@' && index + 1 < length && text.[index + 1] = '"' then
+                let start = index
+                let startLine = line
                 index <- skipVerbatimString (index + 1)
+                literal start startLine
             elif character = '@' && index + 2 < length && text.[index + 1] = '$' && text.[index + 2] = '"' then
+                let start = index
+                let startLine = line
                 index <- skipVerbatimString (index + 2)
+                literal start startLine
             elif character = '$' && index + 1 < length && text.[index + 1] = '"' then
+                let start = index
+                let startLine = line
+
                 if quoteCount (index + 1) >= 3 then
                     index <- skipRawString (index + 1)
                 else
                     index <- skipRegularString (index + 1)
+
+                literal start startLine
             elif character = '$' && index + 2 < length && text.[index + 1] = '@' && text.[index + 2] = '"' then
+                let start = index
+                let startLine = line
                 index <- skipVerbatimString (index + 2)
+                literal start startLine
             elif character = '"' then
+                let start = index
+                let startLine = line
+
                 if quoteCount index >= 3 then
                     index <- skipRawString index
                 else
                     index <- skipRegularString index
+
+                literal start startLine
             elif character = '\'' then
                 index <- index + 1
                 let mutable finished = false
@@ -210,7 +247,13 @@ module CSharpDeclarations =
                 while i < length && isIdentifierPart text.[i] do
                     i <- i + 1
 
-                tokens.Add { Text = text.Substring(start, i - start); Line = line }
+                tokens.Add
+                    { Kind = Word
+                      Text = text.Substring(start, i - start)
+                      Line = line
+                      Start = start
+                      Length = i - start }
+
                 index <- i
             elif isIdentifierStart character then
                 let start = index
@@ -219,7 +262,13 @@ module CSharpDeclarations =
                 while i < length && isIdentifierPart text.[i] do
                     i <- i + 1
 
-                tokens.Add { Text = text.Substring(start, i - start); Line = line }
+                tokens.Add
+                    { Kind = Word
+                      Text = text.Substring(start, i - start)
+                      Line = line
+                      Start = start
+                      Length = i - start }
+
                 index <- i
             elif Char.IsDigit character then
                 let mutable i = index
@@ -230,7 +279,13 @@ module CSharpDeclarations =
 
                 index <- i
             else
-                tokens.Add { Text = string character; Line = line }
+                tokens.Add
+                    { Kind = Symbol
+                      Text = string character
+                      Line = line
+                      Start = index
+                      Length = 1 }
+
                 index <- index + 1
 
         List.ofSeq tokens
@@ -303,8 +358,12 @@ module CSharpDeclarations =
         else
             None
 
+    /// Identifier and punctuation tokens only: comments, whitespace and literals are dropped.
+    let private codeTokens (text: string) : Token list =
+        lex text |> List.filter (fun token -> token.Kind = Word || token.Kind = Symbol)
+
     let scanText (text: string) : FileDeclarations =
-        let tokens = lex text |> Array.ofList
+        let tokens = codeTokens text |> Array.ofList
         let declarations = ResizeArray<TypeDeclaration>()
         let topLevelStatements = ResizeArray<string>()
         let scopes = ResizeArray<string>()
@@ -527,3 +586,34 @@ module CSharpDeclarations =
           TopLevelStatements = List.ofSeq topLevelStatements }
 
     let scanFile (path: string) : FileDeclarations = scanText (File.ReadAllText path)
+
+    type StringLiteral =
+        { Line: int
+          Start: int
+          Length: int
+          Text: string }
+
+    /// The source with comments, whitespace and literal contents blanked out. Line breaks and byte
+    /// offsets are preserved, so a guard can report original line numbers and re-read the raw text.
+    let codeOnly (text: string) : string =
+        let characters = text.ToCharArray()
+
+        for offset in 0 .. characters.Length - 1 do
+            if characters.[offset] <> '\n' && characters.[offset] <> '\r' then
+                characters.[offset] <- ' '
+
+        for token in codeTokens text do
+            for offset in token.Start .. token.Start + token.Length - 1 do
+                characters.[offset] <- text.[offset]
+
+        System.String characters
+
+    /// Every string literal with its raw source text (quotes and prefix included).
+    let stringLiterals (text: string) : StringLiteral list =
+        lex text
+        |> List.filter (fun token -> token.Kind = Literal)
+        |> List.map (fun token ->
+            { Line = token.Line
+              Start = token.Start
+              Length = token.Length
+              Text = text.Substring(token.Start, token.Length) })

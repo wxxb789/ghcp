@@ -1,20 +1,6 @@
 #!/usr/bin/env -S dotnet fsi
 
-#load ".harness/Output.fs"
-#load ".harness/MsBuild.fs"
-#load ".harness/Proc.fs"
-#load ".harness/Repo.fs"
-#load ".harness/Host.fs"
-#load ".harness/DotNet.fs"
-#load ".harness/CSharpDeclarations.fs"
-#load ".harness/LocGuard.fs"
-#load ".harness/NamingGuard.fs"
-#load ".harness/SelfTest.fs"
-#load ".harness/Publish.fs"
-#load ".harness/Smoke.fs"
-#load ".harness/BenchMacro.fs"
-#load ".harness/Gate.fs"
-#load ".harness/Cli.fs"
+#load ".harness/All.fsx"
 
 open System
 open Ghcp.Harness

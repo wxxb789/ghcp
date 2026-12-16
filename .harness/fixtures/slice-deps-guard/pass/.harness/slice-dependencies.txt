@@ -1,0 +1,4 @@
+# Allowed cross-slice dependencies for this fixture.
+ChatCompletions -> GenerativePipeline
+GenerativePipeline -> *Protocol
+Any -> UpstreamDispatch
