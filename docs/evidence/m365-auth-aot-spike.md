@@ -1,4 +1,4 @@
-# M365 broker auth in-process: Native AOT spikes (D15, D16)
+# M365 broker auth in-process: Native AOT spikes (D15-D17)
 
 Date: 2026-12-16. Host: Windows 11 Enterprise 10.0.26300, win-x64, .NET SDK 11.0.101 (ILCompiler
 11.0.1), signed-in WAM work account. All scratch projects lived outside the repo
@@ -49,6 +49,9 @@ COM reference hygiene (the spike leaked references deliberately).
 
 ## Spike A: MSAL + Broker with msalruntime fetched on demand
 
+A1 is history: D17 dropped MSAL.NET, Broker and NativeInterop, and spike C replaced them. A2's
+download/verify/load path is the one backend A keeps.
+
 Packages (latest stable 2026-12-16): `Microsoft.Identity.Client` 4.93.0 (MIT), `Microsoft.Identity.Client.Broker`
 4.93.0 (MIT; ships only `net462`/`netstandard2.0`), `Microsoft.Identity.Client.NativeInterop` 0.20.7 (Broker's
 floor; 0.20.8 exists; license: Microsoft Software License Terms, file `LICENSE`, covering the **managed
@@ -76,7 +79,7 @@ as a different native log line (`...AndContinue:1297` vs `:1351`) and a differen
 
 ### A2: download, verify, load by absolute path (AOT)
 
-Scratch `Ondemand` (net11.0, MSAL + Broker + NativeInterop with `ExcludeAssets="native"`, 138 lines).
+Scratch `Ondemand` (net11.0, 138 lines). It still referenced MSAL + Broker + NativeInterop (`ExcludeAssets="native"`) to obtain the token; spike C repeats the token step with no package.
 It downloads, verifies, caches and loads `msalruntime.dll`, then acquires a token. 0 warnings with
 `-warnaserror`. `Ondemand.exe` 9,029,632 B.
 
@@ -93,12 +96,68 @@ It downloads, verifies, caches and loads `msalruntime.dll`, then acquires a toke
 | Cached run (no download) | verify again, same result, token OK |
 | Tampered cached file (one byte flipped) | `WinVerifyTrust hr=0xC000A000`, refused, exit before load |
 
+## Spike C: msalruntime C API via LibraryImport (no MSAL package; D17)
+
+Scratch `CApi` (`Q:/repos/ghcp-wt/scratch-msalruntime-capi/`, 351 lines): plain `net11.0`,
+`RuntimeIdentifiers=win-x64;linux-x64;osx-arm64`, `AllowUnsafeBlocks`, **no PackageReference at all**
+(`project.assets.json` has 0 `Microsoft.Identity*` entries). It reuses A2's `WinVerifyTrust` code. It
+loads the A2-verified `msalruntime.dll` by absolute path from a `FileShare.Read`-held handle. A
+`SetDllImportResolver` on its own assembly maps `msalruntime` to that handle.
+
+The ABI was derived from two sources:
+- the DLL export table (`objdump -p`): 70 `MSALRUNTIME_*` exports, and the same 70 names appear in
+  `msalruntime_arm64.dll`;
+- the P/Invoke metadata of `Microsoft.Identity.Client.NativeInterop` 0.20.7 `lib/net9.0`, decoded once
+  with `System.Reflection.Metadata` as a read-only reference: 67 imports, all
+  `[DllImport("msalruntime", CharSet=Unicode, CallingConvention=Winapi)]`, the `ResponseStatus` enum, and
+  `MSALRUNTIME_COMPLETION_ROUTINE (IntPtr result, IntPtr callbackData) -> void`.
+
+No public C header was available offline. Spike C declares 30 functions:
+
+| Group | Functions (prefix `MSALRUNTIME_`) |
+|---|---|
+| Lifecycle | `Startup() -> err`, `Shutdown()`, `SetIsPiiEnabled(uint)` |
+| Auth parameters | `CreateAuthParameters(wstr clientId, wstr authority, out h)`, `SetRequestedScopes(h, wstr)`, `SetRedirectUri(h, wstr)`, `SetAdditionalParameter(h, wstr, wstr)`, `ReleaseAuthParameters(h)` |
+| Async operations | `DiscoverAccountsAsync(wstr clientId, wstr correlationId, cb, data, out async)`, `SignInSilentlyAsync(params, wstr correlationId, cb, data, out async)`, `AcquireTokenSilentlyAsync(params, wstr correlationId, account, cb, data, out async)`, `ReleaseAsyncHandle(async)` |
+| Auth result | `GetError(res, out err)`, `GetAccessToken(res, wchar*, ref int)`, `GetGrantedScopes(res, wchar*, ref int)`, `GetExpiresOn(res, out long unixSeconds)`, `GetAccount(res, out account)`, `ReleaseAuthResult(res)` |
+| Accounts | `GetDiscoverAccountsAt(r, uint, out account)`, `GetDiscoverAccountsError(r, out err)`, `ReleaseDiscoverAccountsResult(r)`, `GetAccountId`/`GetHomeAccountId`/`GetEnvironment`/`GetUserName(account, wchar*, ref int)`, `ReleaseAccount(account)` |
+| Errors | `GetStatus(err, out int)`, `GetErrorCode(err, out long)`, `GetTag(err, out int)`, `GetContext(err, wchar*, ref int)`, `ReleaseError(err) -> bool(U1)` |
+
+Product design adds `SignInInteractivelyAsync`/`AcquireTokenInteractivelyAsync(hwnd, ...)` for dashboard
+sign-in (same shape plus `parentHwnd` and `accountHint`/`account`); spike C did not call them because
+they open UI.
+
+ABI rules observed:
+- Default platform calling convention (stdcall/Winapi == the x64 and arm64 default).
+- UTF-16 strings in, UTF-16 two-call getters out: a null buffer gives status `InsufficientBuffer`
+  (10) and the size in UTF-16 units including the NUL.
+- Every function returns an error handle (0 = OK) that must be released with `ReleaseError`.
+- The completion routine is an `[UnmanagedCallersOnly]` function with a `GCHandle` cookie, called on a
+  runtime thread.
+- The async handle is released after completion, and result, account and parameter handles each by
+  their own `Release*` function.
+
+| Run | Result |
+|---|---|
+| `dotnet publish -c Release -r win-x64 --no-restore -warnaserror` with ghcp's `Directory.Build.props` and `IsAotCompatible` | exit 0, **0 warnings**; `CApi.exe` 2,149,888 B. A linux-x64 `PublishTrimmed` build is also 0 warnings |
+| `PATH=C:\Windows\System32;C:\Windows`, verified DLL | `verify hr=0x00000000 subject_ok root_ok eku`, `startup ok`; `DiscoverAccountsAsync`: 2 accounts, home account id 73 chars with `.` (`oid.tid`), env `login.microsoftonline.com` |
+| `SignInSilentlyAsync` (default OS account) | `ok token_len=3360`, `expires_on=1797412474` (Unix seconds, 2026-12-16T09:14:34Z), granted scopes 445 chars |
+| `AcquireTokenSilentlyAsync` with the account from that result | `ok token_len=3360` |
+| Claims (non-PII subset) | `aud=42c8f7bd-...`, `azp=0ec893e0-...`, `scp=Chat.Read LLM.Read LlmApiCompliance.ReadWrite Mail.Read Policy.Read User.Read User.ReadWrite`, `ver=2.0`, `tid=72f988bf-...` (identical to MSAL.NET and WinRT) |
+| Self-check | `NativeLibrary.TryGetExport` is true for the bound exports and false for `MSALRUNTIME_DoesNotExist`. The DLL has no version resource (`FileVersion` empty), so the hash pin stands in for a version check |
+| Error path | a silent sign-in with an unconsented scope returns an error handle: `status=9` (`IncorrectConfiguration`), `code=0xCAA2000B`, tag `0x1E512400`, context read via the two-call getter (5 chars), released cleanly |
+| `Shutdown` | clean exit 0 |
+
+**ABI risk.** Neither the export list nor the signatures are a documented Microsoft contract. They are
+fixed by the pinned bytes, and the self-check refuses a DLL that lacks a bound export. A new
+NativeInterop version requires repeating this spike.
+
 ## Verdict
 
-- **B is clean.** It works on plain `net11.0` with hand-written interop and 0 warnings, and the
-  token is equivalent to MSAL's. It needs `wam_compat=2.0`. No Windows TFM is needed. CsWinRT works too,
-  but only on a `net11.0-windows*` TFM.
-- **A is clean.** It has 0 warnings and passed the download, pin, Authenticode, held-handle and
-  absolute-load path with a live token. Tampering is refused.
-- **License point for the owner.** Backend A compiles NativeInterop's managed assembly, which is under
-  Microsoft's license terms and not MIT, into `ghcp.exe`. Only `msalruntime.dll` is fetched on demand.
+- **B (primary) is clean.** It works on plain `net11.0` with hand-written WinRT interop and 0 warnings,
+  and the token is equivalent to MSAL's. It needs `wam_compat=2.0`. No Windows TFM is needed. CsWinRT
+  works only on a `net11.0-windows*` TFM and is rejected.
+- **A (fallback) is clean without any Microsoft package.** The `msalruntime` C API through `LibraryImport`
+  has 0 warnings and returned a live token (spike C). The on-demand download, pin, Authenticode,
+  held-handle and absolute-load path also passed, and tampering is refused (spike A2).
+- **No blocker.** ghcp references no `Microsoft.Identity.Client*` package and ships no non-MIT code.

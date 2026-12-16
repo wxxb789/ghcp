@@ -46,12 +46,14 @@ src/Ghcp/
     IM365TokenBroker.cs                one M365 auth backend (D16): Name, GetAvailabilityAsync, ListAccountsAsync,
                                        AcquireSilentAsync(account), SignInAsync(loginHint); returns M365BrokerToken /
                                        M365BrokerAccount / M365BrokerFailure(class, code, cause) values, never throws OS/MSAL types
-                                       Windows (two backends, both registered in configured order):
-                                         MsalM365TokenBroker      A: MSAL + Broker; MsalRuntimeProvisioner (on-demand nupkg
-                                                                  fetch, MsalRuntimePins, AuthenticodeVerifier, held-handle
-                                                                  absolute load + DllImport resolver)
-                                         WinRtM365TokenBroker     B: WebAuthenticationCoreManager via hand-written WinRT ABI
-                                                                  (WinRtAsyncCompletion), no MSAL, no native download
+                                       Windows (two backends, registered in configured order; default B then A):
+                                         WinRtM365TokenBroker     B (primary): WebAuthenticationCoreManager via hand-written
+                                                                  WinRT ABI (WinRtAsyncCompletion); no download
+                                         MsalRuntimeM365TokenBroker A (fallback): msalruntime C API via LibraryImport
+                                                                  (MsalRuntimeNative, MsalRuntimeCompletion, MsalRuntimeSelfCheck);
+                                                                  MsalRuntimeProvisioner fetches the pinned nupkg, extracts only
+                                                                  the DLL, MsalRuntimePins + AuthenticodeVerifier, held-handle
+                                                                  absolute load + DllImport resolver
                                        Linux/macOS: UnsupportedM365TokenBroker ("M365 requires the Windows token broker")
     Windows/  Linux/  MacOs/           one implementation per interface per OS (Linux and macOS may share a
                                        `Unix*` class only when behavior is identical; it is still selected here)
@@ -124,10 +126,10 @@ is checked by `slice-deps-guard` from `using` directives and fully qualified nam
 ### `M365BrokerCredential` slice (D15, D16)
 
 The only consumer of the `IM365TokenBroker` backends, through one `M365BrokerChain`: the ordered
-list from `m365.authBackends` (default `["msal", "winrt"]`, i.e. A then B; unknown names fail startup
-with the other `m365` errors). For each call the chain uses the first backend whose availability is
+list from `m365.authBackends` (default `["winrt", "msal"]`: B first, A only when B fails; unknown or
+duplicate names, or an empty list, fail startup with the other `m365` errors). For each call the chain uses the first backend whose availability is
 `Ready`, and moves to the next on `Unavailable` (A not installed or offline, download or signature
-failure, load failure) or on a backend-level failure (`M365BrokerFailure` class `Backend`). An account-level
+failure, load or self-check failure; for B, WinRT activation failure) or on a backend-level failure (`M365BrokerFailure` class `Backend`). An account-level
 answer (class `InteractionRequired` or `NoUniqueAccount`) is final, because another backend would talk
 to the same WAM account state. The backend that served the last token is sticky until it fails, and the
 dashboard and `debug` show it. Nothing outside the chain knows which backend ran. The slice owns
@@ -140,7 +142,8 @@ before expiry, single flight, a bounded `unavailable` cause, and the interactive
 dashboard. Each backend maps its own errors to the shared failure classes, which map to ghc-proxy's
 exit-code classes (2 = interaction required / no unique account, 3 = broker error). The slice has no
 OS or MSAL dependency, and HostTests drive it through fake backends. `ghcp m365 install` (in
-`StartCommand`'s CLI tree) calls the chain's install entry point, which only backend A implements.
+`StartCommand`'s CLI tree) calls the chain's install entry point, which only backend A implements. It
+installs whatever the configured order is.
 
 ## Naming rules (enforced)
 
@@ -154,7 +157,7 @@ OS or MSAL dependency, and HostTests drive it through fake backends. `ghcp m365 
 | R6 HTTP slices expose `<Slice>Endpoint` (static `Map(IEndpointRouteBuilder)`) and, when logic exists, `<Slice>Handler`. | `naming-guard` (endpoint presence for folders referenced in `GhcpEndpointMap`) |
 | R7 Test classes are `<Subject>Tests`; fixture folders mirror slice names in both `Ghcp.CodecTests` and `Ghcp.HostTests`; `Ghcp.CodecTests` may not reference `Microsoft.AspNetCore.TestHost`. | `naming-guard` + `lockfile-guard` |
 | R8 Svelte/TS: one component per file, PascalCase component names unique across `ui/src`. | `naming-guard` (ui pass) |
-| R9 `OperatingSystem.Is*`, `RuntimeInformation.IsOSPlatform`, `RuntimeInformation.OSDescription` branching and `#if WINDOWS`-style symbols appear only under a `Platform/` folder (one per project). Interop (`LibraryImport`, `DllImport`, `NativeLibrary`, `delegate* unmanaged`) appears only under `Platform/`, and `Microsoft.Identity.Client*` namespaces only under `Platform/Windows/` (D16). | `platform-guard` |
+| R9 `OperatingSystem.Is*`, `RuntimeInformation.IsOSPlatform`, `RuntimeInformation.OSDescription` branching and `#if WINDOWS`-style symbols appear only under a `Platform/` folder (one per project). Interop (`LibraryImport`, `DllImport`, `NativeLibrary`, `UnmanagedCallersOnly`, `delegate* unmanaged`) appears only under `Platform/` (D16, D17). No `Microsoft.Identity.Client*` namespace appears anywhere (`dependency-guard`). | `platform-guard` |
 
 Declaration extraction (`CSharpDeclarations.fs`) is a Roslyn-free scanner, not a single regex:
 
