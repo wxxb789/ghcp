@@ -111,15 +111,17 @@ Scratch `CApi` (`Q:/repos/ghcp-wt/scratch-msalruntime-capi/`, 351 lines): plain 
 loads the A2-verified `msalruntime.dll` by absolute path from a `FileShare.Read`-held handle. A
 `SetDllImportResolver` on its own assembly maps `msalruntime` to that handle.
 
-The ABI was derived from two sources:
-- the DLL export table (`objdump -p`): 70 `MSALRUNTIME_*` exports, and the same 70 names appear in
-  `msalruntime_arm64.dll`;
-- the P/Invoke metadata of `Microsoft.Identity.Client.NativeInterop` 0.20.7 `lib/net9.0`, decoded once
-  with `System.Reflection.Metadata` as a read-only reference: 67 imports, all
-  `[DllImport("msalruntime", CharSet=Unicode, CallingConvention=Winapi)]`, the `ResponseStatus` enum, and
-  `MSALRUNTIME_COMPLETION_ROUTINE (IntPtr result, IntPtr callbackData) -> void`.
+**ABI source (corrected in review r2, N-4b).** The first version of this spike took signatures from
+decoding the P/Invoke metadata of the Microsoft-licensed `Microsoft.Identity.Client.NativeInterop`
+managed assembly. That decode is **withdrawn as a source**. Its license (§3(b)) forbids decompiling,
+and nothing in the design rests on it any longer. The declarations were re-derived from Microsoft's
+MIT-licensed public headers (section "Provenance" below), and spike C was rebuilt from them. The
+headers needed three type corrections: `int32_t` discover index, `int32_t` PII flag, and
+`bool_t` = `int` return of `ReleaseError`. After rebuilding, spike C returned a live token again (run
+below). The DLL export table (`objdump -p`: 70 `MSALRUNTIME_*` names, the same in `msalruntime_arm64.dll`)
+is used to confirm names only.
 
-No public C header was available offline. Spike C declares 30 functions:
+Spike C declares 30 functions:
 
 | Group | Functions (prefix `MSALRUNTIME_`) |
 |---|---|
@@ -135,7 +137,8 @@ sign-in (same shape plus `parentHwnd` and `accountHint`/`account`); spike C did 
 they open UI.
 
 ABI rules observed:
-- Default platform calling convention (stdcall/Winapi == the x64 and arm64 default).
+Rules below are stated by the headers (see "Provenance") and observed in this spike:
+- Default platform calling convention (`MSALRUNTIME_API` = `__stdcall` on Win32, the x64/arm64 default).
 - UTF-16 strings in, UTF-16 two-call getters out: a null buffer gives status `InsufficientBuffer`
   (10) and the size in UTF-16 units including the NUL.
 - Every function returns an error handle (0 = OK) that must be released with `ReleaseError`.
@@ -154,12 +157,40 @@ ABI rules observed:
 | Throwing resolver | resolver throws `DllNotFoundException` for `msalruntime` before any verified load, with the foreign `C:\Program Files\Git\ucrt64\bin\msalruntime.dll` on PATH: `MSALRUNTIME_Startup` threw, and the process module list contained no `msalruntime` |
 | Post-load file id | `GetModuleFileNameW(module)` -> `GetFileInformationByHandle` equals the held handle's volume serial + file index (`same file id=True`); no reparse point among the ancestors |
 | Self-check | `NativeLibrary.TryGetExport` is true for the bound exports and false for `MSALRUNTIME_DoesNotExist`. The DLL has no version resource (`FileVersion` empty), so the hash pin stands in for a version check |
-| Error path | a silent sign-in with an unconsented scope returns an error handle: `status=9` (`IncorrectConfiguration`), `code=0xCAA2000B`, tag `0x1E512400`, context read via the two-call getter (5 chars), released cleanly |
+| Error path | live (WAM + AAD, so not usable in CI): a silent sign-in with an unconsented scope returns an error handle: `status=9` (`IncorrectConfiguration`), `code=0xCAA2000B`, context read via the two-call getter, released cleanly. The offline error path used in CI is in "Provenance" (status 6 on a null handle) |
 | `Shutdown` | clean exit 0 |
 
 **ABI risk.** Neither the export list nor the signatures are a documented Microsoft contract. They are
 fixed by the pinned bytes, and the self-check refuses a DLL that lacks a bound export. A new
 NativeInterop version requires repeating this spike.
+
+## Provenance of the msalruntime C API (review r2 N-4b, 2026-12-16)
+
+| Source | What | License | Used |
+|---|---|---|---|
+| PyPI `pymsalruntime` 0.15.0a1 sdist (`pymsalruntime-0.15.0a1.tar.gz`, uploaded 2024-03-22, SHA-256 `7c130097...190d` = the PyPI index digest; fetched via the `mirrors.aliyun.com` PyPI mirror because `files.pythonhosted.org` fails TLS on this host) | `build_resources/MSALRuntime*.h`: 11 headers, 28 `MSALRUNTIME_API` functions | Package metadata `License: MIT`, `Classifier: License :: OSI Approved :: MIT License`, author Microsoft Corporation (`MSALRuntime@microsoft.com`). `MANIFEST.in`, `setup.py` and **every header** begin `// Copyright (c) Microsoft Corporation. // Licensed under the MIT License.` | **Primary source** for every declaration, enum value, callback shape, string encoding and release rule |
+| PyPI `pymsalruntime` 0.14.2 sdist (SHA-256 `fca3e8a6...7524`) | same header set | MIT (same metadata) | cross-check |
+| PyPI `pymsalruntime` 0.20.8 `cp312-win_amd64` wheel (SHA-256 `c800c21e...ee2a`, matching pypi.org's JSON digest) | no headers; `PyMsalRuntime.pyi`, an unsigned `msalruntime.dll` 3,442,176 B with the same 70 export names, `LICENSE` | `dist-info/licenses/LICENSE` is the MIT License, "Copyright (c) Microsoft Corporation" | export-name cross-check only. (The 0.20.6 wheel's LICENSE is the Microsoft Software License Terms, so the license of the PyPI wheels varies by version; ghcp relies only on the sdist headers) |
+| `github.com/wargio/native-msal-cpp` (MIT, third party, 2026-07-21) | `subprojects/packagefiles/pymsalruntime-0.20.6/build_resources/*.h`, the same 11 headers, unpacked from Microsoft's 0.20.6 wheel/build (its meson wrap pins the 0.20.6 win_amd64 wheel hash, `eee01ce1...`) | headers carry the Microsoft MIT notice | **Newer-version check only**: 10 of 11 headers are byte-identical to 0.15.0a1. `MSALRuntimeTypes.h` adds `RESPONSE_STATUS` 17-21 and `SSO_POLICY_TYPE`, and comments out `__stdcall` (no effect on x64/arm64). Not a primary source, because the third party's origin claim is unverified |
+| npm `@azure/msal-node-runtime` | - | - | not reachable from this host (registry TLS failure); not used |
+
+Every one of the 33 functions in the design is declared in the 0.15.0a1 headers with the signature the
+design states. `RESPONSE_STATUS` 0-16 is identical in 0.15.0a1 and 0.20.6. The rebuilt spike C (declarations
+from the headers) on 2026-12-16:
+- 0 warnings with `-warnaserror`.
+- `discovered=2`, `signin_silent ok token_len=3362`, `acquire_silent ok`, `shutdown`.
+- Local error handles with no WAM or network call:
+  - `SetRequestedScopes(0,"x")`, `ReleaseAuthParameters(0)`, `ReleaseAuthResult(0)` and `GetError(0)` each
+    return status 6 `ApiContractViolation`.
+  - `CreateAuthParameters(clientId, "not a url")` returns **no** error (no local validation), so it is not
+    usable as the offline probe.
+- `CancelAsyncOperation` on a silent `SignInSilentlyAsync`: no error, and the callback still fired after
+  30 ms with a token. Cancel is advisory for silent calls; the header documents it for interactive flows.
+
+PE layout of the pinned win-x64 DLL (for `dependency-guard`): file 3,233,568 B, end of last section
+3,223,552 B, security directory at 3,223,552 with size 10,016, checksum field at offset 392.
+SHA-256 of the image with the certificate removed and the checksum and security entry zeroed:
+`20fbeebae4fa6f94caafd3009ff38bb2030db879f351d0743ec793658b547437`.
 
 ## Verdict
 
@@ -170,3 +201,4 @@ NativeInterop version requires repeating this spike.
   has 0 warnings and returned a live token (spike C). The on-demand download, pin, Authenticode,
   held-handle and absolute-load path also passed, and tampering is refused (spike A2).
 - **No blocker.** ghcp references no `Microsoft.Identity.Client*` package and ships no non-MIT code.
+  Backend A's declarations come from Microsoft's MIT-licensed headers ("Provenance").

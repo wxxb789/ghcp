@@ -43,9 +43,13 @@ src/Ghcp/
     IOwnerOnlyFileStore.cs             atomic owner-only writes (0600/0700 on Unix; per-user ACL on Windows)
     IExternalProcessLauncher.cs        open URL in browser; run a child process with timeout (code --version)
     IEditorInstallProbe.cs             VS Code package.json candidate paths per OS (parity list)
-    IM365TokenBroker.cs                one M365 auth backend (D16): Name, GetAvailabilityAsync, ListAccountsAsync,
-                                       AcquireSilentAsync(account), SignInAsync(loginHint); returns M365BrokerToken /
-                                       M365BrokerAccount / M365BrokerFailure(class, code, cause) values, never throws OS/MSAL types
+    IM365TokenBroker.cs                one M365 auth backend (D16): Name, GetAvailabilityAsync (Ready | Installable |
+                                       Unavailable(cause)), ListAccountsAsync, AcquireSilentAsync(homeAccountId),
+                                       SignInAsync(account | loginHint), GetInstallState() -> M365BackendInstallState
+                                       (NotApplicable for winrt/unsupported; NotInstalled | Installing | Installed(path,
+                                       version, verified) | Failed(cause) for msal), InstallAsync(ct) (no-op success when
+                                       NotApplicable); returns M365BrokerToken / M365BrokerAccount /
+                                       M365BrokerFailure(class, code, cause) values, never throws OS types
                                        Windows (two named backends, registered unordered; M365BrokerChain orders them):
                                          WinRtM365TokenBroker     B (primary): WebAuthenticationCoreManager via hand-written
                                                                   WinRT ABI (WinRtAsyncCompletion); no download
@@ -129,23 +133,31 @@ The only consumer of `IM365TokenBroker`. It implements `IUpstreamBearerSource` f
 (canonical-ir.md section 2: one adapter, so the credential axis stays 5 origins + 2 consumers).
 `PlatformRegistration` registers an **unordered set of named backends** (`winrt`, `msal`; only
 `UnsupportedM365TokenBroker` on Unix). `M365BrokerChain` is the only reader of `m365.authBackends`
-(default `["winrt", "msal"]`; an unknown, duplicate or empty list fails startup with the other `m365`
-errors) and the only code that sees more than one backend.
+(default `["winrt", "msal"]`). On every OS the list is validated against the fixed name set
+`{winrt, msal}`: an unknown, duplicate or empty list fails startup with the other `m365` errors. On Unix
+a valid list is accepted, and the chain reports `Unsupported`. The chain is the only code that sees more
+than one backend. Install, status, `ghcp m365 install`, the dashboard and `debug` all go through
+`IM365TokenBroker` members (`GetInstallState`, `InstallAsync`), so nothing names a concrete backend type
+outside `PlatformRegistration`. Test projects are exempt from that naming rule.
 
 **Chain rules.**
 1. One pass per call: every configured backend is tried at most once, in configured order. There is no
    wrap-around or retry inside a pass.
-2. A backend is skipped when its availability is `Unavailable`. The pass moves on after a `Backend` or
-   `Timeout` failure.
+2. A backend is skipped when its availability is `Unavailable`. An `Installable` backend is also skipped
+   for this pass, and the chain starts its background install (aot-and-dependencies.md "When"). The pass
+   moves on after a `Backend` or `Timeout` failure.
 3. `InteractionRequired`, `NoUniqueAccount` and `Cancelled` stop the pass.
-4. Sign-in (`SignInAsync`) never falls through once a backend has shown UI. It falls through only on
-   `Unavailable`, or on a failure before UI.
+4. Sign-in (`SignInAsync`) falls through only past backends that are `Unavailable` (or `Installable`)
+   before the call. Any result an interactive call returns is final, because no backend reports whether
+   its picker was shown.
 5. There is no stickiness. Every pass starts at the first configured backend, so the order is always
    the configured one. A backend that failed with `Backend`/`Timeout` is marked unhealthy for 60 s and
    skipped by passes in that window. This bounds the cost of a broken primary without inverting the order.
-6. When every backend fails, the result carries one `(backend, class, code, bounded cause)` entry per
-   backend. The reported class is `InteractionRequired` or `NoUniqueAccount` if any backend returned one,
-   otherwise `Backend`. The target's `unavailable` cause lists all entries.
+6. When the pass ends without a token, the result carries one `(backend, class, code, bounded cause)`
+   entry per backend tried or skipped. If it stopped under rule 3, the class is that stopping class.
+   Otherwise the class is `Unavailable` when every entry is `Unavailable`, else `Backend` (or `Timeout`
+   if that was the last failure). These are all exit-code class 3. The target's `unavailable` cause lists
+   all entries.
 7. The backend that served the last token is shown in `/dashboard/api/m365` and `debug`; nothing branches
    on it.
 
@@ -163,9 +175,14 @@ errors) and the only code that sees more than one backend.
 
 **Deadlines.** As in msc-auth (`msc-auth.ts:79`, `signInMscAccount`): 30 s for list and silent calls and
 120 s for sign-in, all injectable (`M365BrokerTimeouts`). On expiry the chain:
-1. cancels the native operation (B: `IAsyncInfo.Cancel` then `Close`; A: `MSALRUNTIME_CancelAsyncOperation`);
-2. abandons the completion, which may still arrive late and is then released without effect;
-3. returns `Timeout`, releases the single flight, and marks the backend unhealthy (rule 5).
+1. requests cancellation (B: `IAsyncInfo.Cancel` only; A: `MSALRUNTIME_CancelAsyncOperation`, which is
+   advisory for silent calls);
+2. hands ownership of every native object of that call to its completion, which releases each exactly
+   once whenever it fires (aot-and-dependencies.md "Ownership and abandon"); the timeout path releases
+   nothing;
+3. returns `Timeout`, releases the single flight, and marks the backend unhealthy (rule 5);
+4. counts the call as abandoned until its completion fires. At 4 outstanding abandoned calls, the backend
+   is `Unavailable` until restart. With any outstanding at host stop, A skips `Shutdown`.
 
 A native call that never returns cannot hold a request: every native wait is an awaited completion,
 never a blocked thread.
@@ -178,6 +195,12 @@ never a blocked thread.
 - B collapses `FindAllAccountsAsync` entries with an equal `HomeAccountId` into one account, keeping the
   first `WebAccount` for the silent call. WAM returns duplicate `WebAccount`s (different `Id`) for one
   identity (review r1, verified 2026-12-16).
+- **One selection per credential (N-6).** Selection runs once, on the account list of the first
+  configured backend that is `Ready`. The chosen `HomeAccountId` is pinned on the credential. Every later
+  call, and every fallback backend, acquires for that `HomeAccountId` (`AcquireSilentAsync(homeAccountId)`
+  matches by home id in the backend's own list). Where it is absent, the result is `NoUniqueAccount`; a
+  fallback backend never selects independently. The pin is re-resolved only when the selector config
+  changes or a sign-in succeeds.
 - Selection (ported from msc-auth `SelectAccount`) runs on these deduplicated accounts:
   - precedence is `--msc-auth-account` > `m365.account` > `m365.upn` > the unique account in the
     authority tenant > the only account;

@@ -50,11 +50,20 @@ paths and token *presence*, never values.
   msalruntime error `context` string is never logged (it may contain account data). Usernames appear
   only in the dashboard account picker (ghc-proxy parity), never in logs. `--show-token` does not apply
   to M365 tokens.
-- Neither backend ever changes `PATH` or the process DLL directories.
+- ghcp never changes `PATH`. At startup `Platform/Windows` sets
+  `SetDefaultDllDirectories(LOAD_LIBRARY_SEARCH_SYSTEM32 | LOAD_LIBRARY_SEARCH_USER_DIRS)`, so
+  `msalruntime`'s own bare-name `LoadLibrary*` calls and imports never search the exe directory, the CWD
+  or `PATH`. A test asserts that `PATH` is unchanged after `MSALRUNTIME_Startup`.
 - **License position: ghcp ships zero non-MIT code.** No `Microsoft.Identity.Client*` package is
   referenced (`dependency-guard`), and no Microsoft-licensed managed or native code is compiled into,
   embedded in, or released alongside ghcp. Backend A's `LibraryImport` declarations are ghcp's own
-  code, written from the DLL's export table. `msalruntime.dll` reaches a machine only when that user's
+  code, transcribed from Microsoft's MIT-licensed `MSALRuntime*.h` headers. Those ship in Microsoft's
+  `pymsalruntime` PyPI sdists (`License: MIT`; evidence "Provenance"). The DLL's export table is used to
+  confirm names only. Nothing is derived from the Microsoft-licensed `Microsoft.Identity.Client.NativeInterop`
+  managed assembly. An earlier spike decoded its P/Invoke metadata. That decode is discarded as a
+  source: every declaration was re-checked against the headers, which give the same signatures, the
+  same `RESPONSE_STATUS` values 0-16 (plus 17-21), and the same completion shape. The few differences
+  (`int32_t` index and flag, `bool_t` = `int`) now follow the headers. `msalruntime.dll` reaches a machine only when that user's
   ghcp downloads the `Microsoft.Identity.Client.NativeInterop` package from nuget.org, where Microsoft
   publishes it, under Microsoft's terms between Microsoft and that user. Only the DLL is extracted, and
   ghcp never redistributes it. Before the first download, `ghcp m365 install` and the fallback install
@@ -88,9 +97,9 @@ paths and token *presence*, never values.
     DLL is never loaded unverified.
 - **ABI risk (backend A).** The `msalruntime` C API is undocumented, and a signature mismatch corrupts
   memory instead of failing cleanly. Exposure is contained as follows:
-  - A runs only when B has failed.
-  - The pinned hashes mean ghcp only ever loads the exact build its signatures were written and tested
-    against.
+  - Under the default order, A runs only when B has failed (with `["msal","winrt"]` it runs first).
+  - The pinned hashes mean ghcp only ever loads the exact build its signatures were checked and tested
+    against. The headers' last public sdist is 0.15.0a1; the pinned DLL is 0.20.7.
   - `MsalRuntimeSelfCheck` resolves every bound export before `Startup` and marks A unavailable on any
     miss.
   - A version bump is a separate, re-spiked PR.

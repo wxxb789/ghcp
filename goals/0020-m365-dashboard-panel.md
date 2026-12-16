@@ -21,8 +21,9 @@ The M365 target can be onboarded and configured entirely from the dashboard, as 
      `IM365TokenBroker.SignInAsync`);
    - endpoint selection and custom-endpoint validation errors;
    - removal of the M365 target;
-   - the active backend (`winrt`/`msal`) and backend A's install state (not installed, installed,
-     failed with cause) are displayed. Fallback after a fake B failure shows `msal` without a reload.
+   - the active backend (`winrt`/`msal`) and backend A's install state from
+     `IM365TokenBroker.GetInstallState` (not installed, installing, installed, failed with cause) are
+     displayed. Fallback after a fake B failure shows `msal` without a reload.
    - Vitest suites pass.
 2. **Judging artifact.** `build.fsx gate --group ui`.
 3. **Failure control.** No new server routes.
