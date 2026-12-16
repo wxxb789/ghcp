@@ -1,0 +1,80 @@
+commit: f318c874794e2ddd0e1b08b5f3bef6b0ae6be80f
+command: env -u CI GHCP_TEST_EGRESS_DIR="Q:/repos/ghcp-wt/g0002b/artifacts/evidence/classifier-dns-literal" NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release -p:RestoreLockedMode=true -- --treenode-filter "/*/*/EgressClassifierTests/*"
+mutation: tests/Ghcp.TestEgress/EgressClassifier.cs:87
+- if (IsLoopbackName(name))
++ if (IPAddress.TryParse(name, out _))
+
+Running tests from Q:\repos\ghcp-wt\g0002b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+failed DnsIsViolation(8·8·8·8) (41ms)
+  [Test Failure] AssertionException: Expected to not be null
+but received null
+
+at Assert.That(violation).IsNotNull()
+  from Q:\repos\ghcp-wt\g0002b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to not be null
+  but received null
+  
+  at Assert.That(violation).IsNotNull()
+    at Ghcp.CodecTests.EgressClassifierTests.DnsIsViolation(String name) in Q:\repos\ghcp-wt\g0002b\tests\Ghcp.CodecTests\EgressClassifierTests.cs:82
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed DnsIsAllowed(LOCALHOST) (41ms)
+  [Test Failure] AssertionException: Expected to be null
+but found EgressViolation { Test = Ghcp.CodecTests.EgressClassifierTests.Probe, Kind = Dns, Transport = dns, Address = , Port = 0, Name = LOCALHOST, Error = , ElapsedMs = 0 }
+
+at Assert.That(EgressClassifier.Dns(Probe.Test, name, null, 0)).IsNull()
+  from Q:\repos\ghcp-wt\g0002b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be null
+  but found EgressViolation { Test = Ghcp.CodecTests.EgressClassifierTests.Probe, Kind = Dns, Transport = dns, Address = , Port = 0, Name = LOCALHOST, Error = , ElapsedMs = 0 }
+  
+  at Assert.That(EgressClassifier.Dns(Probe.Test, name, null, 0)).IsNull()
+    at Ghcp.CodecTests.EgressClassifierTests.DnsIsAllowed(String name) in Q:\repos\ghcp-wt\g0002b\tests\Ghcp.CodecTests\EgressClassifierTests.cs:68
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed DnsIsAllowed(localhost) (41ms)
+  [Test Failure] AssertionException: Expected to be null
+but found EgressViolation { Test = Ghcp.CodecTests.EgressClassifierTests.Probe, Kind = Dns, Transport = dns, Address = , Port = 0, Name = localhost, Error = , ElapsedMs = 0 }
+
+at Assert.That(EgressClassifier.Dns(Probe.Test, name, null, 0)).IsNull()
+  from Q:\repos\ghcp-wt\g0002b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be null
+  but found EgressViolation { Test = Ghcp.CodecTests.EgressClassifierTests.Probe, Kind = Dns, Transport = dns, Address = , Port = 0, Name = localhost, Error = , ElapsedMs = 0 }
+  
+  at Assert.That(EgressClassifier.Dns(Probe.Test, name, null, 0)).IsNull()
+    at Ghcp.CodecTests.EgressClassifierTests.DnsIsAllowed(String name) in Q:\repos\ghcp-wt\g0002b\tests\Ghcp.CodecTests\EgressClassifierTests.cs:68
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed DnsIsAllowed(a·localhost) (42ms)
+  [Test Failure] AssertionException: Expected to be null
+but found EgressViolation { Test = Ghcp.CodecTests.EgressClassifierTests.Probe, Kind = Dns, Transport = dns, Address = , Port = 0, Name = a.localhost, Error = , ElapsedMs = 0 }
+
+at Assert.That(EgressClassifier.Dns(Probe.Test, name, null, 0)).IsNull()
+  from Q:\repos\ghcp-wt\g0002b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be null
+  but found EgressViolation { Test = Ghcp.CodecTests.EgressClassifierTests.Probe, Kind = Dns, Transport = dns, Address = , Port = 0, Name = a.localhost, Error = , ElapsedMs = 0 }
+  
+  at Assert.That(EgressClassifier.Dns(Probe.Test, name, null, 0)).IsNull()
+    at Ghcp.CodecTests.EgressClassifierTests.DnsIsAllowed(String name) in Q:\repos\ghcp-wt\g0002b\tests\Ghcp.CodecTests\EgressClassifierTests.cs:68
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed DnsIsViolation(192·0·2·1) (41ms)
+  [Test Failure] AssertionException: Expected to not be null
+but received null
+
+at Assert.That(violation).IsNotNull()
+  from Q:\repos\ghcp-wt\g0002b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to not be null
+  but received null
+  
+  at Assert.That(violation).IsNotNull()
+    at Ghcp.CodecTests.EgressClassifierTests.DnsIsViolation(String name) in Q:\repos\ghcp-wt\g0002b\tests\Ghcp.CodecTests\EgressClassifierTests.cs:82
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+Q:\repos\ghcp-wt\g0002b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) failed with 5 error(s) [+21/x5/?0] (650ms)
+Exit code: 2
+
+  In process file artifacts produced:
+    - Q:\repos\ghcp-wt\g0002b\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
+
+Test run summary: Failed!
+  total: 26
+  failed: 5
+  succeeded: 21
+  skipped: 0
+  duration: 974ms
+Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes

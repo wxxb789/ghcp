@@ -1,0 +1,16 @@
+commit: f318c874794e2ddd0e1b08b5f3bef6b0ae6be80f
+command: env -u CI GHCP_TEST_EGRESS_DIR="Q:/repos/ghcp-wt/g0002b/artifacts/evidence/classifier-dns-literal" NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release -p:RestoreLockedMode=true -- --treenode-filter "/*/*/EgressClassifierTests/*"
+restored: tests/Ghcp.TestEgress/EgressClassifier.cs:87
+
+Running tests from Q:\repos\ghcp-wt\g0002b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+Q:\repos\ghcp-wt\g0002b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) passed [+26/x0/?0] (702ms)
+
+  In process file artifacts produced:
+    - Q:\repos\ghcp-wt\g0002b\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
+
+Test run summary: Passed!
+  total: 26
+  failed: 0
+  succeeded: 26
+  skipped: 0
+  duration: 1s 061ms

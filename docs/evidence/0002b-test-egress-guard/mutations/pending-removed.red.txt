@@ -1,0 +1,21 @@
+commit: f318c874794e2ddd0e1b08b5f3bef6b0ae6be80f
+command: env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet fsi build.fsx test-egress
+mutation: tests/Ghcp.TestEgress/TestEgressDetector.cs:167
+- EgressViolation[] pending = [.. Tracker.PendingViolations()];
++ EgressViolation[] pending = [];
+
+PASS egress.jit.loopback-clean (exit 0, 3 loopback connects, 0 violations)
+PASS egress.jit.testnet-flagged (exit 2, 3 connect violations at 192.0.2.1:9)
+PASS egress.jit.testnet-attributed (3/3 attributed, 3/3 EGRESS lines)
+PASS egress.jit.testnet-test-failed (summary Some (3, 3), 3/3 EGRESS lines)
+FAIL egress.jit.pending-flagged (exit 0, 0 pending, 0 attributed)
+PASS egress.jit.report-on-failure (reports [1,1])
+PASS egress.jit.self-check (3/3 reports passed, 3 reports)
+PASS egress.aot.loopback-clean (exit 0, 3 loopback connects, 0 violations)
+PASS egress.aot.testnet-flagged (exit 2, 3 connect violations at 192.0.2.1:9)
+PASS egress.aot.testnet-attributed (3/3 attributed, 3/3 EGRESS lines)
+PASS egress.aot.testnet-test-failed (summary Some (3, 3), 3/3 EGRESS lines)
+FAIL egress.aot.pending-flagged (exit 0, 0 pending, 0 attributed)
+PASS egress.aot.report-on-failure (reports [1,1])
+PASS egress.aot.self-check (3/3 reports passed, 3 reports)
+TEST-EGRESS: FAIL (14 cases, 2 failed (default mode))

@@ -77,6 +77,12 @@ module SelfTest =
           "workflow-guard", "fail-flow-telemetry", "WF.telemetry-env"
           "workflow-guard", "fail-rids", "WF.tier1-rids"
           "workflow-guard", "fail-pin", "WF.setup-dotnet-pin"
+          "workflow-guard", "fail-egress-missing", "WF.egress-deny-job"
+          "workflow-guard", "fail-egress-continue", "WF.egress-deny-job"
+          "workflow-guard", "fail-egress-no-unshare", "WF.egress-deny-job"
+          "workflow-guard", "fail-egress-no-setpriv", "WF.egress-deny-job"
+          "workflow-guard", "fail-testingplatform-telemetry", "WF.telemetry-env"
+          "egress-guard", "fail-detector-missing", "EGRESS.detector-missing"
           "filetype-guard", "fail-script", "FT.script"
           "filetype-guard", "fail-output", "FT.generated-directory"
           "lockfile-guard", "fail-missing-lock", "LOCK.missing-lockfile"
@@ -398,6 +404,22 @@ module SelfTest =
            sprintf "%d rows, %d chars" rows.Length rendered.Length)
           ("bench.load-result-file", fst oversizedResult, snd oversizedResult) ]
 
+    /// Each canned report must be rejected: missing, self-check failed, a violation, a pending connect,
+    /// and two reports for one process.
+    let private egressReportCases (root: string) : (string * bool * string) list =
+        let directory = fixtureRoot root "egress-guard" "report"
+
+        let rejects (caseName: string) (fixture: string) : string * bool * string =
+            match TestEgress.evaluateDirectory (Path.Combine(directory, fixture)) with
+            | Error message -> caseName, true, message
+            | Ok summary -> caseName, false, sprintf "accepted report %s" summary.File
+
+        [ rejects "egress-report.missing" "missing"
+          rejects "egress-report.self-check-failed" "self-check-failed"
+          rejects "egress-report.one-violation" "one-violation"
+          rejects "egress-report.one-pending" "one-pending"
+          rejects "egress-report.two-reports" "two-reports" ]
+
     let run (root: string) : SelfTestResult list =
         let results = ResizeArray<SelfTestResult>()
         let locTree = createLocFixtures ()
@@ -493,6 +515,9 @@ module SelfTest =
                 record caseName passed detail
 
             for caseName, passed, detail in benchCases root do
+                record caseName passed detail
+
+            for caseName, passed, detail in egressReportCases root do
                 record caseName passed detail
 
             let lines = Repo.lineCount (Path.Combine(root, "build.fsx"))

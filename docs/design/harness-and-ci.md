@@ -34,7 +34,7 @@ This table is the single source; `AGENTS.md` links here and goals name the subse
 | `naming-guard` | rules R1-R7 and the R8 ui pass (slice-map.md) | 0001 (R1-R7), 0017 (R8) |
 | `platform-guard` | rule R9: OS checks only under `<project>/Platform/`, including `using static` and `using Os = ...` aliases of the OS APIs; interop (`LibraryImport`, `DllImport`, `NativeLibrary`, `UnmanagedCallersOnly`, function-pointer types) only under `Platform/`; outside `Platform/` only `M365BrokerChain` handles more than one M365 backend, and the backend types are named only in `PlatformRegistration` (test projects exempt) | 0002 (OS checks), 0019 (interop, M365 backend naming) |
 | `slice-deps-guard` | cross-slice reference allowlist (`.harness/slice-dependencies.txt`), including unqualified sibling-slice names and `global using` | 0002 |
-| `workflow-guard` | every `uses:` pinned to a 40-hex SHA with a `# vX.Y.Z` comment; `permissions:` a block granting `contents: read` (`write` only in `release.yml`), with no write scope beyond that allowlist at workflow or job level; telemetry 1 wherever it is set, block or flow mapping; `ci.yml` tier-1 matrix exactly win-x64, linux-x64, osx-arm64; every `actions/setup-dotnet` step sets both `global-json-file: global.json` and `dotnet-version` equal to the exact .NET 10 SDK version in `.harness/dotnet10-sdk.txt` (D13; no wildcard) | 0002 |
+| `workflow-guard` | every `uses:` pinned to a 40-hex SHA with a `# vX.Y.Z` comment; `permissions:` a block granting `contents: read` (`write` only in `release.yml`), with no write scope beyond that allowlist at workflow or job level; telemetry 1 wherever it is set, block or flow mapping; `ci.yml` tier-1 matrix exactly win-x64, linux-x64, osx-arm64; every `actions/setup-dotnet` step sets both `global-json-file: global.json` and `dotnet-version` equal to the exact .NET 10 SDK version in `.harness/dotnet10-sdk.txt` (D13; no wildcard); the `egress-deny` job runs on `ubuntu-24.04`, has no `continue-on-error`, and its `run:` contains `unshare --net`, `setpriv --reuid`, `GHCP_TEST_EGRESS_EXPECT_DENIED=1` and `build.fsx gate --group tests` (`WF.egress-deny-job`) | 0002 (egress-deny job from 0002b) |
 | `filetype-guard` | rejects tracked `*.sh`, `*.ps1`, `*.mjs`, `*.cjs`, `*.js`; rejects tracked `bin/`, `obj/`, `node_modules/`, `artifacts/` | 0002 |
 | `lockfile-guard` | every project has `packages.lock.json`; `pnpm-lock.yaml` present when `ui/` exists; every `nuget.config` (root or nested) names only nuget.org; registry.npmjs.org for `ui/`; no `IL2`/`IL3` in `NoWarn`/`WarningsNotAsErrors` and no `SuppressTrimAnalysisWarnings`/`IlcTreatWarningsAsErrors=false`; `Ghcp.CodecTests` has no TestHost reference, lock entry or `Directory.Build.*` import, and no project references `Ghcp.HostTests` | 0002 |
 | `dependency-guard [--binaries <dir>]` | D17 (aot-and-dependencies.md "Guards"), module `.harness/DependencyGuard.fs`. Source half: no `Microsoft.Identity.Client*` id in any project, props, targets or lock file. Binary half (`--binaries`, default `artifacts/publish/<rid>`): no `msalruntime*` / `Microsoft.Identity.Client*` file, no embedded pinned `msalruntime` (4 KiB prefix or unsigned-image hash), and no UTF-8 `Microsoft.Identity.Client.NativeInterop.dll` module name (fail fixture: a real NativeAOT binary that references NativeInterop, built from a project that `self-test` generates in a temp dir and restores from the `msalruntime-fetch` cache, so the source half and `lockfile-guard` never see it). Self-test fixtures per case, including a pass fixture with the UTF-16 URL/notice | 0019 (source half, file names), 0019a (content checks) |
@@ -213,7 +213,7 @@ method must be named `<Subject>Tests` (`R7.test-class-name`), and a first-level 
 (`R7.fixture-mirror`). Both are pinned by the `fail-test-class-name` / `fail-fixture-mirror` fixtures;
 the real tree reports 0.
 
-## 0002b delivery notes (planned): Test egress guard
+## 0002b delivery notes: Test egress guard
 
 Probe (2026-12-17, win-x64, SDK 11.0.101, JIT and NativeAOT, repo feature switches; Goal 0002b has
 the full table):
@@ -237,7 +237,11 @@ Design:
   - `[After(TestSession)]` runs the pending rule, writes the report, then fails unattributed
     violations.
 
-  Every test project references it (`egress-guard`).
+  Every test project references it (`egress-guard`). TUnit's source generator emits the hook
+  registration into the referenced library's assembly and TUnit loads it under JIT and NativeAOT
+  (the reports' `self_check: passed` prove both), so the planned `tests/Directory.Build.targets`
+  fallback is not used. `EGRESS.detector-missing` still accepts that fallback, so a future TUnit
+  change has a documented path.
 - Allowed:
   - connects with `network.transport=unix`, or to a loopback peer (`IPAddress.IsLoopback`,
     including v4-mapped);
@@ -266,6 +270,13 @@ Design:
   TEST-NET-1 `192.0.2.1:9` with a 500 ms timeout. Its reverse-DNS case runs only in denied mode
   (`--expect-denied` or `GHCP_TEST_EGRESS_EXPECT_DENIED=1`, which the `egress-deny` step sets so
   `gate --group tests` runs the canary once).
+  `test-egress` publishes the canary NativeAOT for the host RID into
+  `artifacts/test-egress-canary/<rid>/` with `--no-restore` (the earlier locked solution restore
+  placed the ILCompiler packs), runs each class JIT and AOT with a per-class report directory under
+  `artifacts/test-egress/canary/<rid>/`, and judges 14 default cases (18 in denied mode): loopback
+  clean, TEST-NET flagged/attributed/test-failed, pending flagged, report-on-failure and self-check;
+  denied mode adds `denied-fast` (every TEST-NET violation is `network_unreachable` under 1 s) and
+  `reverse-dns-flagged`.
 - Limits:
   - not seen: native code (P/Invoke, WinHTTP, WAM, msalruntime), QUIC/HTTP3 (msquic), child
     processes, unconnected UDP `SendTo`, foreign socket handles;
@@ -439,7 +450,8 @@ its own OS runner.
 ## CI workflows
 
 All workflows: `permissions: contents: read` (release adds `contents: write`), env
-`DOTNET_CLI_TELEMETRY_OPTOUT=1`, `DOTNET_NOLOGO=1`, `DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1`,
+`DOTNET_CLI_TELEMETRY_OPTOUT=1`, `TESTINGPLATFORM_TELEMETRY_OPTOUT=1`, `DOTNET_NOLOGO=1`,
+`DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1`,
 actions pinned by full SHA (`actions/checkout`, `actions/setup-dotnet` reading `global.json` plus the exact .NET 10 SDK from `.harness/dotnet10-sdk.txt` for the harness,
 `pnpm/action-setup`, `actions/setup-node`, `actions/upload-artifact`, `actions/download-artifact`,
 `actions/cache`), no secrets except `GITHUB_TOKEN` in release, `concurrency` cancels superseded runs.

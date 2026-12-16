@@ -22,6 +22,7 @@
     <Compile Include="Repo.fs" />
     <Compile Include="Host.fs" />
     <Compile Include="DotNet.fs" />
+    <Compile Include="TestEgress.fs" />
     <Compile Include="CSharpDeclarations.fs" />
     <Compile Include="LocGuard.fs" />
     <Compile Include="NamingGuard.fs" />
@@ -32,6 +33,7 @@
     <Compile Include="LockfileGuard.fs" />
     <Compile Include="DependencyGuard.fs" />
     <Compile Include="SecretLogGuard.fs" />
+    <Compile Include="EgressGuard.fs" />
     <Compile Include="Secrets.fs" />
     <Compile Include="GuardRegistry.fs" />
     <Compile Include="HarnessCompile.fs" />
