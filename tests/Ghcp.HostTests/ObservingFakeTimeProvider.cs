@@ -41,6 +41,14 @@ internal sealed class ObservingFakeTimeProvider : FakeTimeProvider
         return tcs.Task;
     }
 
+    public bool HasTimer(TimeSpan dueTime, long afterSequence)
+    {
+        lock (_gate)
+        {
+            return FindTimerLocked(dueTime, afterSequence);
+        }
+    }
+
     public override ITimer CreateTimer(TimerCallback callback, object? state, TimeSpan dueTime, TimeSpan period)
     {
         ITimer timer = base.CreateTimer(callback, state, dueTime, period);

@@ -404,7 +404,7 @@ public static class StartCommand
     {
         ArgumentNullException.ThrowIfNull(writer);
 
-        if (!OpenUrlValidation.IsLoopbackHost(host))
+        if (!LoopbackHost.IsLoopback(host))
         {
             writer.WriteLine(
                 $"ghcp: warning: binding {host} exposes the proxy to the network; every client that can reach it can spend the Copilot quota of the signed-in account.");

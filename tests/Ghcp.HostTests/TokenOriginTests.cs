@@ -7,6 +7,10 @@ using Ghcp.Features.GitHubTokenStore;
 using Ghcp.Features.StartCommand;
 using Ghcp.Features.UpstreamDispatch;
 using Ghcp.Platform;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Hosting.Server;
+using Microsoft.AspNetCore.Hosting.Server.Features;
+using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Time.Testing;
 
@@ -21,6 +25,9 @@ public sealed class TokenOriginTests
     public async Task PrecedenceTableFlagOverEnvOverStoreAndGhTokenIgnored(CancellationToken ct)
     {
         string tempDir = NewTempDirectory();
+        await using LoopbackStub stub = await LoopbackStub.StartAsync();
+        Uri githubBase = stub.BaseUri;
+        Uri githubApiBase = stub.BaseUri;
         try
         {
             var clock = new FakeTimeProvider(new DateTimeOffset(2026, 12, 16, 0, 0, 0, TimeSpan.Zero));
@@ -64,14 +71,14 @@ public sealed class TokenOriginTests
             using var err1 = new StringWriter();
             GitHubTokenOrigin flagToken = await StartCommand.ResolveOriginAsync(
                 new StartCommandOptions("127.0.0.1", "4141", "ghu_FAKE_flag_0001", null),
-                env, GitHubBase, GitHubApiBase, location, store, deviceFlow, out1, err1, CancellationToken.None);
+                env, githubBase, githubApiBase, location, store, deviceFlow, out1, err1, CancellationToken.None);
             await Assert.That(flagToken.Token).IsEqualTo("ghu_FAKE_flag_0001");
             await Assert.That(File.Exists(GitHubTokenStore.CredentialsPath(tempDir))).IsFalse();
 
             // Env wins over store, and never writes to store.
             GitHubTokenOrigin envToken = await StartCommand.ResolveOriginAsync(
                 new StartCommandOptions("127.0.0.1", "4141", null, null),
-                env, GitHubBase, GitHubApiBase, location, store, deviceFlow, out1, err1, CancellationToken.None);
+                env, githubBase, githubApiBase, location, store, deviceFlow, out1, err1, CancellationToken.None);
             await Assert.That(envToken.Token).IsEqualTo("ghu_FAKE_env_0001");
             await Assert.That(File.Exists(GitHubTokenStore.CredentialsPath(tempDir))).IsFalse();
 
@@ -80,13 +87,15 @@ public sealed class TokenOriginTests
             {
                 ["GHCP_HOME"] = tempDir,
                 ["GH_TOKEN"] = "gho_FAKE_gh_cli_0001",
+                [GhcpEnvironment.GitHubApiBaseUrl] = stub.BaseUri.AbsoluteUri,
+                [GhcpEnvironment.GitHubBaseUrl] = stub.BaseUri.AbsoluteUri,
             }, isInteractiveTerminal: false);
             StartOriginUsageException? usageError = null;
             try
             {
                 await StartCommand.ResolveOriginAsync(
                     new StartCommandOptions("127.0.0.1", "4141", null, null),
-                    ghOnlyEnv, GitHubBase, GitHubApiBase, location, store, deviceFlow, out1, err1, CancellationToken.None);
+                    ghOnlyEnv, githubBase, githubApiBase, location, store, deviceFlow, out1, err1, CancellationToken.None);
             }
             catch (StartOriginUsageException ex)
             {
@@ -121,7 +130,7 @@ public sealed class TokenOriginTests
             }, isInteractiveTerminal: true);
             GitHubTokenOrigin interactiveToken = await StartCommand.ResolveOriginAsync(
                 new StartCommandOptions("127.0.0.1", "4141", null, null),
-                ghOnlyInteractiveEnv, GitHubBase, GitHubApiBase, location, store, deviceFlow, out1, err1, CancellationToken.None);
+                ghOnlyInteractiveEnv, githubBase, githubApiBase, location, store, deviceFlow, out1, err1, CancellationToken.None);
             await Assert.That(interactiveToken.Token).IsEqualTo("ghu_FAKE_device_0099");
             await Assert.That(seenUserAuthHeaders.Any(h => h.Contains("gho_FAKE_gh_cli_0001", StringComparison.Ordinal))).IsFalse();
 
@@ -131,19 +140,19 @@ public sealed class TokenOriginTests
 
             GitHubTokenOrigin flagOverStore = await StartCommand.ResolveOriginAsync(
                 new StartCommandOptions("127.0.0.1", "4141", "ghu_FAKE_flag_over_store_0002", null),
-                env, GitHubBase, GitHubApiBase, location, store, deviceFlow, out1, err1, CancellationToken.None);
+                env, githubBase, githubApiBase, location, store, deviceFlow, out1, err1, CancellationToken.None);
             await Assert.That(flagOverStore.Token).IsEqualTo("ghu_FAKE_flag_over_store_0002");
             await Assert.That((await File.ReadAllBytesAsync(credentialsPath, ct)).AsSpan().SequenceEqual(seededStoreBytes)).IsTrue();
 
             GitHubTokenOrigin envOverStore = await StartCommand.ResolveOriginAsync(
                 new StartCommandOptions("127.0.0.1", "4141", null, null),
-                env, GitHubBase, GitHubApiBase, location, store, deviceFlow, out1, err1, CancellationToken.None);
+                env, githubBase, githubApiBase, location, store, deviceFlow, out1, err1, CancellationToken.None);
             await Assert.That(envOverStore.Token).IsEqualTo("ghu_FAKE_env_0001");
             await Assert.That((await File.ReadAllBytesAsync(credentialsPath, ct)).AsSpan().SequenceEqual(seededStoreBytes)).IsTrue();
 
             GitHubTokenOrigin storeToken = await StartCommand.ResolveOriginAsync(
                 new StartCommandOptions("127.0.0.1", "4141", null, null),
-                ghOnlyEnv, GitHubBase, GitHubApiBase, location, store, deviceFlow, out1, err1, CancellationToken.None);
+                ghOnlyEnv, githubBase, githubApiBase, location, store, deviceFlow, out1, err1, CancellationToken.None);
             await Assert.That(storeToken.Token).IsEqualTo("ghu_FAKE_store_0001");
         }
         finally
@@ -304,6 +313,40 @@ public sealed class TokenOriginTests
         string path = Path.Combine(Path.GetTempPath(), $"ghcp-origin-test-{Guid.NewGuid():N}");
         Directory.CreateDirectory(path);
         return path;
+    }
+
+    private sealed class LoopbackStub : IAsyncDisposable
+    {
+        private readonly WebApplication _app;
+
+        private LoopbackStub(WebApplication app, Uri baseUri)
+        {
+            _app = app;
+            BaseUri = baseUri;
+        }
+
+        public Uri BaseUri { get; }
+
+        public static async Task<LoopbackStub> StartAsync()
+        {
+            WebApplication app = WebApplication.CreateSlimBuilder().Build();
+            app.MapGet("/user", () => Results.StatusCode(StatusCodes.Status401Unauthorized));
+            app.Urls.Add("http://127.0.0.1:0");
+            await app.StartAsync();
+            string address = app.Services
+                .GetRequiredService<IServer>()
+                .Features
+                .Get<IServerAddressesFeature>()!
+                .Addresses
+                .Single();
+            return new LoopbackStub(app, new Uri(address.TrimEnd('/') + "/"));
+        }
+
+        public async ValueTask DisposeAsync()
+        {
+            await _app.StopAsync();
+            await _app.DisposeAsync();
+        }
     }
 
     private static void DeleteDirectory(string path)

@@ -7,9 +7,9 @@ public sealed class ProcessPlatformEnvironment : IPlatformEnvironment
     private readonly Func<bool> _isOutputRedirected;
 
     public static ProcessPlatformEnvironment Instance { get; } = new(
-        static () => Console.IsInputRedirected,
-        static () => Console.IsErrorRedirected,
-        static () => Console.IsOutputRedirected);
+        ProbeInputRedirected,
+        ProbeErrorRedirected,
+        ProbeOutputRedirected);
 
     public ProcessPlatformEnvironment(
         Func<bool> isInputRedirected,
@@ -36,6 +36,12 @@ public sealed class ProcessPlatformEnvironment : IPlatformEnvironment
     public bool IsStandardOutputTerminal => !_isOutputRedirected();
 
     public bool IsWindowsHost => OperatingSystem.IsWindows();
+
+    internal static bool ProbeInputRedirected() => Console.IsInputRedirected;
+
+    internal static bool ProbeErrorRedirected() => Console.IsErrorRedirected;
+
+    internal static bool ProbeOutputRedirected() => Console.IsOutputRedirected;
 
     public static bool IsInteractive(bool isInputRedirected, bool isErrorRedirected) =>
         !(isInputRedirected && isErrorRedirected);
