@@ -108,7 +108,9 @@ mapping.
 | Multi-account hostname routing, default alias, `127.0.0.1` alias, dedicated `*.localhost` names | `src/lib/account-routing.ts`, `src/state/account-runtime.ts` | `AccountRouting` | P1 | 0013 |
 | Account management transaction (journal, rollback), legacy single-account migration | `src/lib/account-management-transaction.ts`, `src/accounts/{manager,persistence}.ts` | `AccountRegistry` | P1 | 0013 |
 | Per-target model catalog cache, capabilities, endpoint map | `src/state/model-cache.ts` | `ModelCatalog` | P0 | 0004 |
-| M365 gateway target (msc-auth broker token, endpoint allowlist, Messages + Responses wires) | `src/clients/{m365-*,msc-auth}.ts`, `msc-auth/`, `docs/design/m365-upstream.md` | `M365Target`, `M365BrokerCredential` | P1 | 0019 |
+| M365 gateway target (endpoint allowlist, Messages + Responses wires, catalog at `<endpoint>/models`) | `src/clients/m365-*.ts`, `docs/design/m365-upstream.md` | `M365Target` | P1 | 0019 |
+| M365 broker credential, in-process (D15-D17). Two Windows backends in one ordered chain (`m365.authBackends`, default `["winrt","msal"]`): B = WinRT `WebAuthenticationCoreManager` (primary); A = `msalruntime` C API with the DLL fetched and verified on demand (fallback). Shared parameters: client `0ec893e0-...`, scope `api://42c8f7bd-.../.default`, tenant `72f988bf-...`. Behavior: WAM silent token per account; account listing (deduplicated by `oid.tid`, `environment` from the authority host on B); interactive sign-in with the selected account or an `@` login hint, clearing the token cache; selector precedence, matching `Username` or home account id, with the selected home account id pinned across backends; 5-min refresh skew; single flight; 30 s / 120 s call deadlines (msc-auth's process timeouts); error classes 2/3. Non-Windows: unavailable with a clear message. win-arm64: tier-2 best effort | `src/clients/{msc-auth,m365-credential}.ts`, `msc-auth/Program.cs` | `M365BrokerCredential` (`M365BrokerChain`) + `Platform` `IM365TokenBroker` | P1 | 0019 |
+| `ghcp m365 install [--json]`: fetch and verify backend A's `msalruntime` (ghcp-only; replaces building or staging the helper) | n/a | `StartCommand` CLI tree -> `M365BrokerCredential` | P1 | 0019 |
 | **M365 target gates**: loopback peer only (403); path allowlist (Messages family, Responses create, `/`, `/health`, `/models`, `/dashboard*`; others 400, `/token`, `/usage`, Responses resources refused); unavailable target re-acquired once (single flight) then 503; M365 target never binds non-loopback | `src/lib/target-gates.ts`, `src/start.ts` | `M365TargetGate` | P1 | 0019 |
 
 ## Config and CLI
@@ -116,11 +118,11 @@ mapping.
 | Surface | ghc-proxy source | ghcp slice | Pri | Goal |
 |---|---|---|---|---|
 | `config.json` (all keys in `configFileSchema`), atomic writes, unknown keys preserved; resilience: invalid `accountRouting`/`m365` (and `--port`) fail startup, any other invalid field or numeric CLI flag warns and uses its default while valid siblings are kept | `src/lib/config.ts`, `src/lib/atomic-file.ts` | `GhcpConfiguration` | P0 | 0004 (pipeline); keys land with their feature goal |
-| Env vars: `MODEL_FALLBACK_CLAUDE_*`, `DUMP_FAILED_PAYLOADS`, `HTTP(S)_PROXY`/`NO_PROXY` (with `--proxy-env`), `GHC_MSC_AUTH_EXE` | `docs/research/environment-variables.md` | `GhcpConfiguration` (env source) | P0 | 0004, 0011, 0019, 0021 |
+| Env vars: `MODEL_FALLBACK_CLAUDE_*`, `DUMP_FAILED_PAYLOADS`, `HTTP(S)_PROXY`/`NO_PROXY` (with `--proxy-env`). `GHC_MSC_AUTH_EXE` is not read (delta `m365-in-process`) | `docs/research/environment-variables.md` | `GhcpConfiguration` (env source) | P0 | 0004, 0011, 0021 |
 | `start` flags: `--port/-p`, `--host`, `--github-token/-g` | `src/start.ts` | `StartCommand` | P0 | 0001 |
 | `start` flags: `--verbose/-v`, `--account-type/-a`, `--show-token` | `src/start.ts` | `StartCommand` | P0 | 0003, 0004 |
 | `start` flags: `--upstream-timeout`, `--idle-timeout`, `--upstream-queue-*`, `--upstream-recovery-budget`, `--rate-limit/-r`, `--wait/-w`, `--manual` | `src/start.ts` | `StartCommand` | P0/P1 | 0012 |
-| `start` flags: `--ghe-domain/--ghe`, `--upstream github\|m365`, `--msc-auth-exe`, `--msc-auth-account` | `src/start.ts` | `StartCommand` | P1 | 0013, 0019 |
+| `start` flags: `--ghe-domain/--ghe`, `--upstream github\|m365`, `--msc-auth-account` | `src/start.ts` | `StartCommand` | P1 | 0013, 0019 |
 | `start --claude-code/-c`: two interactive model `select` prompts, then a shell-aware env/launch line | `src/start.ts`, `src/cli/shell.ts` | `ClaudeCodeLaunchLine` | P1 | 0021 |
 | `start --proxy-env` / `GHCP_USE_ENV_PROXY=1` (per-URL proxy from env; `UpstreamProxyMode`) | `src/cli/proxy.ts` | `UpstreamProxyFromEnv` | P1 | 0004 |
 | `start --dump-failed-payloads/-D`, `DUMP_FAILED_PAYLOADS`: on a `/responses` upstream 400, write `{payload, status, message}` to `<app dir>/dumps/<status>-<ts>.json`, keep newest 20 | `src/start.ts`, `src/routes/responses/strategy.ts` | `FailedPayloadDump` | P1 | 0021 |
@@ -177,6 +179,7 @@ those entries and nothing else, and `self-test` fails if the entry ids and the t
 | `device-flow` | Device flow honors `slow_down` (+5 s interval) and stops on `expired_token`/`access_denied` (D10) | none | ghc-proxy ignores both (`github-client.ts#pollAccessToken`); RFC 8628 behavior |
 | `token-env` | `GHCP_GITHUB_TOKEN` env origin added; `GH_TOKEN` not read outside the container image | none | Avoid silently picking up the `gh` CLI's token |
 | `tokenizer` | Tokenizer embeds o200k_base and cl100k_base only; other encodings fall back to o200k_base with an effect counter (ghc-proxy also bundles p50k/r50k/p50k_edit), so `count_tokens` can differ | client | Binary size and cold start (M6/M7); Copilot catalogs report o200k/cl100k. Entry: `exclude` (scenario models use o200k/cl100k) |
+| `m365-in-process` | The M365 broker runs inside ghcp (D15-D17): no `msc-auth.exe`, no helper staging or build, `GHC_MSC_AUTH_EXE` not read. Two backends (WinRT WAM first, `msalruntime` C API as fallback) in a configurable chain (`m365.authBackends`, a ghcp-only key), plus `ghcp m365 install`. Token, account selection, error classes and gates are unchanged | none | Owner rules D15-D17: single binary, no process spawn, zero non-MIT code shipped |
 | `lossy-counted` | Dropped unknown fields are counted (`lossy_field_ignored:<path>`) and visible in the dashboard | none | Observability only; wire behavior unchanged |
 
 ## Deleted shims (GPT-5 series retired, decision 16)
@@ -195,7 +198,8 @@ those entries and nothing else, and `self-test` fails if the entry ids and the t
 | npm package distribution (`dist/main.mjs`) | Replaced by per-RID release binaries (0021). |
 | `scripts/matrix/live-compat-matrix.ts`, `scripts/probes/*` | P2: possible manual F# `probe` command; probe *results* are consumed as dated constants with citations. |
 | `scripts/benchmarks/tokenizer-cost.ts` | Replaced by the BenchmarkDotNet micro suite (0002, 0022). |
-| `msc-auth/` build script (`build-msc-auth.mjs`) | Replaced by an F# harness step if the helper is built here (decided at 0019, D2). |
+| `msc-auth/` helper exe, its build script (`build-msc-auth.mjs`), staging cache and `MSC_AUTH_DIR` | Drop (D15-D17): the broker is in-process (`IM365TokenBroker`). Backend B needs no native file, and fallback A fetches the pinned `msalruntime` from nuget.org on demand (`ghcp m365 install`). |
+| `start --msc-auth-exe <path>` / `--msc-auth-exe=<path>` | Drop (D17): there is no helper to locate. Not parsed, so it gets the normal unknown-option error. |
 | Legacy `shouldUse*()` helpers, Elysia/undici workarounds | Drop: framework-specific. |
 
 ## Notes

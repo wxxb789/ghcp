@@ -10,7 +10,7 @@
 | Same-protocol shaping | Chat: full rebuild via `OpenAIChatAdapter` + CAPI plan on every request and chunk. Messages native: sanitizer functions on the parsed payload. Responses: input policies + stream-id shim. Each written against its own parsed object model | 3 separate shaping styles |
 | Strategy selection | Three registries (`routes/{messages,responses,chat-completions}/strategy-registry.ts`), each with own fallback-eligibility file | 3 x registry + 3 x eligibility |
 | Combinations served | messages->{messages,responses,chat}, responses->{responses,chat}, chat->{chat} = 6 of 9 | Chat clients cannot reach Responses-only models; Responses clients cannot reach Messages-only models |
-| Credentials | device flow (`auth.ts`, `accounts/device-auth.ts`), `--github-token`, `GH_TOKEN` via `entrypoint.sh`, legacy config migration in `credentials.ts`, M365 via `msc-auth.ts`; refresh in `copilot-token.ts` + `copilot-client.ts` + `m365-credential.ts` | origins handled at their call sites |
+| Credentials | device flow (`auth.ts`, `accounts/device-auth.ts`), `--github-token`, `GH_TOKEN` via `entrypoint.sh`, legacy config migration in `credentials.ts`, M365 via `msc-auth.ts` (in-process in ghcp, D15); refresh in `copilot-token.ts` + `copilot-client.ts` + `m365-credential.ts` | origins handled at their call sites |
 | Config | `start.ts` merges CLI args with `config.json` per field (`parseIntArg` + manual fallbacks), env read at use sites (`model-resolver.ts`, `start.ts`), `ConfigStore` plus legacy `shouldUse*()` | each option resolved ad hoc |
 | UI | Each view fetches its own `/dashboard/api/*` projection; contract types hand-maintained in `routes/dashboard/contract.ts` | per-view fetch/poll code |
 
@@ -36,7 +36,7 @@ client JSON/SSE <-> [inbound adapter: decoder + response encoder + stream encode
 | Credentials | origins: device flow, `--github-token`, `GHCP_GITHUB_TOKEN`, credentials file, ghc-proxy import (5) -> `GitHubTokenStore` | consumers through `IUpstreamBearerSource`: `CopilotTokenExchanger` (GitHub, GHE), `M365BrokerCredential` (2) | 10 | **7** |
 | Config | sources: CLI, env (incl. legacy names), `config.json` (3) -> `IConfiguration` | one bound `GhcpOptions` tree (source-gen binder + validator) | per-option merges | **3 + 1** |
 | Dashboard | N projections defined once in C# (STJ contracts) -> generated TS client | M views consume the generated client and one poller | per-view fetch code | **N + M** |
-| Platform | concerns: app data dir, credential protection, owner-only files, process/browser launch, editor install probe, M365 broker host (6) | implementations: Windows, Linux, macOS (3) | OS checks at call sites | **6 interfaces x 3 OS**, selected once |
+| Platform | concerns: app data dir, credential protection, owner-only files, process/browser launch, editor install probe, M365 token broker (6) | implementations: Windows, Linux, macOS (3); M365 broker: 2 named Windows backends, ordered only by `M365BrokerChain` (D16) | OS checks at call sites | **6 interfaces x 3 OS**, selected once |
 
 M365 is a route target, not a wire: it serves the Messages and Responses wires with its own base
 URL, credential source, header profile and gates. Targets and wires are orthogonal (`RouteTarget`

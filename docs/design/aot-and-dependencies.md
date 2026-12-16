@@ -34,8 +34,9 @@ packages to nuget.org only (`packageSourceMapping`).
 
 Not used: Newtonsoft.Json, MediatR, AutoMapper, Polly (recovery semantics are bespoke and
 specified), Serilog, FluentValidation, YARP (passthrough needs patch ops and SSE frame patches; a
-dedicated forwarder is a few hundred lines), MSAL in-process (M365 credential stays an external
-helper by default, D2). No third-party analyzers initially: SDK `Microsoft.CodeAnalysis.NetAnalyzers`
+dedicated forwarder is a few hundred lines), any `Microsoft.Identity.Client*` package (MSAL.NET,
+`.Broker`, `.NativeInterop`, `.Extensions.Msal`: the M365 backends call WAM and `msalruntime` directly,
+so ghcp ships no non-MIT code, D17; `dependency-guard` enforces this). No third-party analyzers initially: SDK `Microsoft.CodeAnalysis.NetAnalyzers`
 with `AnalysisLevel=latest-recommended`, `EnforceCodeStyleInBuild=true` and `.editorconfig`
 severities.
 
@@ -81,14 +82,369 @@ field pins pnpm): `svelte` 5.x, `vite`, `@sveltejs/vite-plugin-svelte`, `typescr
 - 0001 AOT verification: `publish` (win-x64) reported 0 IL2xxx/IL3xxx warnings and
   `ghcp --version` exited 0; sizes are recorded in `docs/evidence/0001-walking-skeleton.md`.
 
+## M365 broker backends: TFM/RID mapping, WinRT WAM, msalruntime C API (D16, D17)
+
+- **One TFM, unchanged RIDs, no new packages, no native files shipped.** Every project stays `net11.0`.
+  Both backends use hand-written interop only, with no NuGet package. CsWinRT works (spike B1) but needs
+  a `net11.0-windows10.0.x` TFM, which would mean conditional TFMs per RID and a second lock-file graph
+  shape. `RuntimeIdentifiers`, lock files, CI matrices and the toolchain are unchanged. Every RID publishes
+  exactly one file (`ghcp[.exe]` + pdb). `Ghcp.csproj` gains only `AllowUnsafeBlocks` (function pointers,
+  `LibraryImport`).
+- **Reachability.** Both backends live in `Platform/Windows/` behind `[SupportedOSPlatform("windows")]`,
+  selected in `PlatformRegistration` behind `OperatingSystem.IsWindows()`. ILC folds that check per RID,
+  and evidence "Fold test" shows a guarded MSAL graph removed from a win-x64 binary. Goal 0019 measures
+  the Unix delta.
+- **Order.** `m365.authBackends`, default `["winrt", "msal"]`: B first, A only when B fails (slice-map.md
+  `M365BrokerChain`).
+- **Backend B (primary), `WinRtM365TokenBroker`: WAM through WinRT.**
+  - `[LibraryImport("combase.dll")]` for `RoGetActivationFactory` and the HSTRING functions. Vtable calls
+    use `delegate* unmanaged[Stdcall]`. A static native `AsyncOperationCompletedHandler<T>`
+    (`[UnmanagedCallersOnly]`, agile) bridges `IAsyncOperation<T>` to `Task`. IIDs and vtable slots are
+    constants (spike B2: 181 lines, 0 warnings). The interactive call's riid is
+    `IAsyncOperation<WebTokenRequestResult>` `0a815852-7c44-5674-b3d2-fa2e4c1e46c9`. A Windows CodecTests
+    test derives the WinRT GUIDs and method ordinals from `%WINDIR%\System32\WinMetadata\Windows.Security.winmd`
+    and `Windows.Foundation.winmd` (present on every Windows host) with `System.Reflection.Metadata`,
+    computes the pinterface IIDs (WinRT SHA-1 v5 algorithm), and compares them with the constants. Off
+    Windows it is skipped and reported as skipped. Excluded by name: `IWebAuthenticationCoreManagerInterop`
+    `{F4B8E804-811E-4436-B69C-44CB67B72084}` and its `RequestTokenForWindowAsync` /
+    `RequestTokenWithWebAccountForWindowAsync` slots. That is a classic COM interface from the Windows SDK
+    header `webauthenticationcoremanagerinterop.h` (10.0.26100), not in any winmd. Those constants cite
+    the header, and only the external interactive transcript covers them.
+  - *Ownership and threading* (`WinRtHString`, `WinRtRef` disposable wrappers):
+    - ghcp deletes every HSTRING it creates after the call, and deletes out-HSTRINGs after reading them;
+    - every out-interface is released by the caller;
+    - the timeout path calls only `IAsyncInfo.Cancel`. Every terminal step runs in the handler's `Invoke`,
+      whatever the status: `GetResults` (Completed only) or `IAsyncInfo.ErrorCode` (Error), release the
+      result, then `Close` (tolerating `E_ILLEGAL_METHOD_CALL`) and `Release`;
+    - the handler state owns the request, account and provider references until `Invoke`, as backend A's
+      operation does. A cached `WebAccount` or provider follows A's account-cache gate (N5-1): the cache
+      owns one `AddRef` and one count reference; a borrower increments the entry count by CAS only if it
+      is > 0 (else a cache miss), then `AddRef`s its own reference. Both that reference and the count
+      borrow are returned together, in `Invoke`, or in the start path when `GetTokenSilentlyAsync`,
+      `RequestToken*ForWindowAsync` or `put_Completed` fails synchronously with an HRESULT, so `Invoke`
+      never runs (N5-4, N6-2). The timeout path first `AddRef`s the async operation, under the same interlocked
+      gate as A (taken only while `Invoke` has not finished), then calls `Cancel`, then `Release`s it. So
+      `Cancel` never reaches an operation that `Invoke` already closed and released. Abandoned operations are capped the same way (4 -> `Unavailable` until restart).
+
+    Calls run on any MTA thread with no `RoInitialize`: the .NET thread pool is MTA, and review r1
+    verified a silent token from a pool thread. No STA is needed; interactive calls pass an explicit HWND.
+  - Calls: `FindAccountProviderAsync("https://login.microsoft.com", authority)`,
+    `FindAllAccountsAsync(provider, clientId)`, `WebTokenRequest(provider, scope, clientId)` with
+    properties `authority` and **`wam_compat=2.0`** (without it WAM returns success with an empty token),
+    then `GetTokenSilentlyAsync(request[, account])`. Interactive sign-in uses
+    `IWebAuthenticationCoreManagerInterop.RequestTokenForWindowAsync(hwnd, request)` or, with a selected
+    account, `RequestTokenWithWebAccountForWindowAsync(hwnd, request, account)`, with msc-auth's
+    parent-window rule (`GetConsoleWindow`, else `GetForegroundWindow`). Expiry is `TokenExpiresOn`
+    (seconds since 1601 UTC).
+  - Account mapping and duplicate collapse: slice-map.md "Accounts".
+  - *Risk: `wam_compat=2.0`* is an undocumented AAD WAM plugin property found empirically. If a Windows
+    update changes it, the symptom is `Success` with an empty token, which the chain classifies as
+    `Backend`, so A serves. The 0019 evidence plan keeps a dated live check.
+- **Backend A (fallback), `MsalRuntimeM365TokenBroker`: the `msalruntime` C API via `LibraryImport`.**
+  - *ABI source (provenance).* Every declaration is transcribed from Microsoft's public headers
+    `MSALRuntime*.h` (11 files, each headed "Copyright (c) Microsoft Corporation. Licensed under the MIT
+    License."). They ship in Microsoft's own `pymsalruntime` source distributions on PyPI
+    (`pymsalruntime-0.15.0a1.tar.gz` `build_resources/`; package metadata `License: MIT`, author Microsoft
+    Corporation; fetched 2026-12-16; evidence "Provenance"). The DLL export table is used only to confirm
+    that each declared name exists (names only). No knowledge from any Microsoft-licensed package's
+    managed code is used. Rules from the headers:
+    - Calling convention: the platform default (`MSALRUNTIME_API` is `__stdcall` on Win32, the x64/arm64
+      default).
+    - Strings are `os_char` = `wchar_t` (UTF-16) on Windows.
+    - Integers: `int32_t` sizes and indices, `int64_t` error code and expiry, and `bool_t` = `int`.
+    - Every call returns an `MSALRUNTIME_ERROR_HANDLE` (`MSALRUNTIME_SUCCEED` = 0); otherwise read
+      `GetStatus`/`GetErrorCode`/`GetTag`/`GetContext`, then `ReleaseError`.
+    - String getters take `bufferSize` = "number of characters + null terminator" and return
+      `InsufficientBuffer` (10) with the needed size.
+    - Completion is `void (*)(MSALRUNTIME_AUTH_RESULT_HANDLE, void* callbackData)`; discover-accounts has
+      its own routine of the same shape.
+    - Every handle type has a `Release*`.
+    - `Startup` "must be called before calling any MSALRuntime functions" and pins the DLL. `Shutdown`
+      "must be called ... before unloading".
+    - `CancelAsyncOperation` is documented for interactive flows ("the callback ... will be returned
+      with Cancel status"). For a silent call the spike shows it is advisory: the callback still fired
+      30 ms later, carrying a token.
+  - *Attribution (R3-4).* `MsalRuntimeNative.cs` starts with a comment carrying the full MIT notice
+    ("Copyright (c) Microsoft Corporation" + permission text), the source
+    `pymsalruntime-0.15.0a1.tar.gz` `build_resources/MSALRuntime*.h` and its SHA-256 `7c130097...190d`.
+    `THIRD_PARTY_NOTICES.md` (repo root, lands with 0019) carries the same entry. `release.yml` (0021)
+    packs that file next to `ghcp[.exe]` in every release archive. That file is a text notice, not code,
+    so the single-binary rule holds.
+  - *Function set* (`MsalRuntimeNative`, 33 entries, all from the headers): `Startup`, `Shutdown`,
+    `SetIsPiiEnabled(int32_t 0)`; `CreateAuthParameters(clientId, authority, out)`, `SetRequestedScopes`,
+    `SetRedirectUri` (`ms-appx-web://Microsoft.AAD.BrokerPlugin/<client>`), `SetAdditionalParameter`,
+    `ReleaseAuthParameters`; `DiscoverAccountsAsync`, `GetDiscoverAccountsAt(result, int32_t, out)`,
+    `GetDiscoverAccountsError`, `ReleaseDiscoverAccountsResult`; `SignInSilentlyAsync` (default OS
+    account), `AcquireTokenSilentlyAsync` (selected account), `SignInInteractivelyAsync` /
+    `AcquireTokenInteractivelyAsync(WINDOW_HANDLE, ...)` (dashboard sign-in), `ReleaseAsyncHandle`,
+    `CancelAsyncOperation`; `GetError`, `GetAccessToken`, `GetExpiresOn` (Unix seconds),
+    `GetGrantedScopes`, `GetAccount`, `ReleaseAuthResult`; `GetHomeAccountId`, `GetUserName`,
+    `GetEnvironment`, `ReleaseAccount`; `GetStatus`, `GetErrorCode`, `GetTag`, `GetContext`,
+    `ReleaseError -> bool_t`. `RegisterLogCallback` is never called (no logging, no PII).
+  - *Ownership and abandon (N-2).*
+    - Each acquisition is one `MsalRuntimeOperation` that owns its auth-parameters handle, the async
+      handle and the `GCHandle` cookie, and borrows the account handle.
+    - **Account cache (N4-2, N5-1).** The cache owns each `MSALRUNTIME_ACCOUNT_HANDLE` (MSALRuntime has
+      no AddRef for it) through the same gate pattern as operations. The entry's interlocked count starts
+      at 1, the cache's own reference. A borrow (before the start call) is a CAS increment only if the
+      count is > 0; a failed CAS is a cache miss and the account is re-resolved. After a successful
+      borrow the borrower re-checks `evicted`; if set, it returns the borrow and treats it as a miss
+      (N6-5). Eviction (a call on the entry failed, or the pin changed) first wins a per-entry CAS
+      `evicted` flag, then removes the entry by key **and** identity (`TryRemove(KeyValuePair)`), then
+      drops the cache's reference; a loser of the CAS does nothing (N6-1). Insertion never overwrites a
+      live entry: it runs under the single flight and evicts the old entry first. A borrower returns its borrow by decrement
+      where the operation would otherwise release. Whoever drops the count to 0 calls `ReleaseAccount`,
+      so an abandoned borrower defers the release to its own late completion. The operation gate never
+      releases the account itself.
+    - **Release gate (R3-1).** The operation holds an interlocked reference count that starts at 2: one
+      reference for "start call returned", one for "completion fired". A third reference, `cancel`, is
+      taken only by the timeout path, and only while the count is still above 0.
+      - The start call stores the out-handle, then drops its reference.
+      - `OnComplete` reads and releases the result handle, then drops its reference.
+      - The deadline is armed only after the start call returns (N4-3). The timeout path increments the
+        count only if it is still > 0 (CAS loop), calls `CancelAsyncOperation` only if the published
+        handle is non-zero (never `Cancel(0)`), releases any error handle `Cancel` returns, then drops
+        that reference.
+      - Whoever drops the count to 0 releases the async handle, returns the account borrow, releases the
+        parameters and frees the cookie. That can be the timeout path itself, when the callback fired
+        during `Cancel`.
+      - **Start failure (N4-1).** When the start call returns an error handle, the start path drops its
+        own reference and the callback reference, and whoever reaches 0 does the releases at once: the
+        async handle if non-zero, the parameters, the account borrow, the cookie. The callback reference is
+        dropped exactly once: `OnComplete` and the start-failure branch each set a per-operation
+        interlocked `callbackDropped` flag (CAS 0 -> 1) and drop that reference only if they won, so a
+        callback fired synchronously inside a start call that then returns an error leaves the count at 0,
+        never below. The result is published only after the start call returns, and a start error wins
+        (N5-3, N6-3): `OnComplete` only stores its outcome; on a start error the start path releases any
+        stored result handle and publishes the mapped error; on a start success, whichever of
+        start-return and `OnComplete` runs second publishes the stored outcome. It frees the cookie at
+        once except for a start call not yet verified under 0019 CL-9, which keeps the cookie until a
+        callback or process exit (N6-4). It maps the error immediately, never
+        waits for a callback, arms no deadline and never counts as abandoned. This is the measured
+        behavior of the pinned DLL, not a header contract (the headers say nothing): with an invalid
+        handle, `SignInSilentlyAsync` and `AcquireTokenSilentlyAsync` return status 6 **and** a non-zero
+        async handle, and the callback never fires (evidence "Start-call failure").
+
+      So `ReleaseAsyncHandle` never runs before the out-handle is published (a callback fired
+      synchronously inside the start call just drops its reference first). It never runs while `Cancel`
+      is in flight, and `Cancel` is skipped once both other references are gone.
+    - On deadline, ghcp requests cancel as above and returns `Timeout`. A completion that fires after the
+      timeout path has finished owns the result and does every release; in the concurrent case the
+      releases happen exactly once, by whichever party reaches 0.
+    - Outstanding abandoned operations are counted. At 4, A is `Unavailable` until restart.
+    - At host stop, `Shutdown` is called only when no operation is outstanding; otherwise it is skipped
+      and process exit reclaims the memory.
+  - *ABI-stability risk.* The C API is published only as headers inside a Python interop package; it has
+    no stability promise. The headers were last published in an sdist at 0.15.0a1 (2024-03); later
+    releases are wheels only. The pinned DLL is 0.20.7, so the declarations are checked against the
+    newer build as follows:
+    - The pin fixes the exact bytes, so an ABI change cannot arrive without a source change.
+    - At load, `MsalRuntimeSelfCheck` resolves all 33 exports by name (`NativeLibrary.TryGetExport`)
+      before `Startup` (the DLL has no version resource; the hash pin is the version). Any miss makes A
+      `Unavailable`, and under the default order the chain stays on B.
+    - `MSALRUNTIME_RESPONSE_STATUS` 0-21 is defined in the 0.15.0a1 headers and is byte-identical in the
+      0.14.2 headers and in a 0.20.6 header copy (evidence). The mapping table covers all 22 values, plus
+      "> 21" (slice-map.md "Failure classes").
+    - The offline ABI test below runs against the pinned DLL.
+    - A version bump is its own PR: re-run spike C, re-check the headers and the pins.
+  - *Offline ABI test* (Windows CI, no WAM, no network; N-3):
+    - Load the pinned DLL and run `Startup`.
+    - Call `SetRequestedScopes(0, "x")` (null handle). The spike returned a local error handle,
+      status 6 `ApiContractViolation`. Assert decode via `GetStatus`/`GetErrorCode`/`GetTag`, the
+      two-call `GetContext`, and `ReleaseError` returning non-zero.
+    - Run `CreateAuthParameters` + `SetRequestedScopes` + `ReleaseAuthParameters` on a valid handle,
+      then `Shutdown`.
+    - No `SignIn*`/`AcquireToken*`/`DiscoverAccounts*` call runs in CI.
+    - If `Startup` fails on the Server runner, the test fails with that cause. It is not skipped: the
+      0019 activation check runs it once on `windows-latest` first.
+  - *Pins* (`MsalRuntimePins`, source constants): NativeInterop version `0.20.7`; SHA-256 of the signed
+    `.nupkg` as nuget.org serves it (`f3a24b5f...4269`), a cheap pre-parse gate. If nuget.org re-signs
+    packages (it did in 2018), this pin fails and A is `Unavailable` with cause `nupkg pin mismatch` (B
+    keeps serving) until a ghcp release re-pins. The real integrity checks are the file hash and
+    Authenticode. Per RID the zip entry path, length and SHA-256
+    of `msalruntime.dll` (win-x64, `8e915c71...2ed3`) and `msalruntime_arm64.dll` (win-arm64,
+    `74a06ead...05c5`). The lock-file `contentHash` excludes the package signature, so it is not usable
+    as a pin (spike A2). ghcp has no `PackageReference` to NativeInterop: the version lives only in
+    `MsalRuntimePins`.
+  - *Fetch*: `https://api.nuget.org/v3-flatcontainer/microsoft.identity.client.nativeinterop/<v>/microsoft.identity.client.nativeinterop.<v>.nupkg`,
+    then `https://www.nuget.org/api/v2/package/Microsoft.Identity.Client.NativeInterop/<v>` (redirects
+    only to `https` `*.nuget.org`, at most 3). It uses the named client `nuget`, which applies
+    `UpstreamProxyMode` and `extraCaCertsPath`, a 64 MB cap and a 120 s timeout. The body streams into a
+    temp file and is hashed incrementally. Only the pinned zip entry is extracted, and its length must
+    match. Nothing else from the package (managed assemblies, other runtimes) is written to disk.
+  - *Verify*:
+    1. The nupkg SHA-256 pin.
+    2. The extracted file's SHA-256 pin.
+    3. Authenticode: `[LibraryImport("wintrust.dll")] WinVerifyTrust(WINTRUST_ACTION_GENERIC_VERIFY_V2,
+       WTD_UI_NONE, WTD_CHOICE_FILE with hFile)`.
+    4. Signer policy over the chain WinVerifyTrust built (`WTHelper*`): leaf subject
+       `CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US`, Code Signing
+       EKU, root thumbprint `8F43288A...BCFE` (Microsoft Root Certificate Authority 2011).
+
+    The leaf thumbprint is not pinned: it rotates (expires 2027-04-16; the signature is timestamped), and
+    the hash pins already fix the bytes. Revocation (`RevocationMode`, injectable) is online at install
+    and cache-only at load. CryptoAPI fetches CRL/OCSP through the system (WinINet) proxy, not
+    `UpstreamProxyMode`. `CRYPT_E_REVOCATION_OFFLINE` / `CERT_E_REVOCATION_FAILURE` at install is accepted
+    with a recorded warning, because the file hash is pinned. Any other trust error is a failure. Tests
+    use `RevocationMode.None`, so no test reaches a CRL. `X509Certificate.CreateFromSignedFile` is
+    obsolete (`SYSLIB0057`) and is not used.
+  - *Cache*: `<app dir>/native/msalruntime/<version>/<rid>/<entry file name>` (`msalruntime.dll` on
+    win-x64, `msalruntime_arm64.dll` on win-arm64; the name is never changed). ghcp creates
+    `<app dir>/native` and everything below it with a protected DACL (current user + SYSTEM, no
+    inheritance), owner = current user.
+  - *Install, concurrency, partial files*:
+    - Installs are single flight within a process.
+    - Separate processes download to `.tmp-<pid>-<guid>`, opened with `FileShare.None` until closed, in
+      the same directory. Each verifies its temp file, then `File.Move(tmp, final, overwrite: false)`.
+      The loser deletes its temp file and uses the winner's file, which is verified again before load.
+    - Stale `.tmp-*` files that can be opened exclusively are removed at startup; locked ones belong to a
+      live installer.
+    - A truncated or corrupt file fails the hash and is deleted. If deletion hits a sharing violation
+      (another ghcp holds or maps it), it is renamed to `.bad-<guid>` if possible, else left alone and
+      refused. It is fetched again on the next install.
+    - Fetch timeout (120 s) and backoff (10 min) are injectable (`M365BrokerTimeouts`).
+  - *Load (TOCTOU)*, on every process start, in this order (`MsalRuntimeLoader`). A is `Unavailable`
+    unless `<app dir>` is on a local fixed volume (`GetDriveType` = `DRIVE_FIXED`, file system NTFS or
+    ReFS via `GetVolumeInformationByHandleW`). UNC, `\\?\UNC`, network, subst-to-network and removable
+    paths are refused.
+    1. **Path walk.** From the volume root of `<app dir>` down to the file, open each component with
+       `FILE_FLAG_OPEN_REPARSE_POINT | FILE_FLAG_BACKUP_SEMANTICS` and refuse if any has
+       `FILE_ATTRIBUTE_REPARSE_POINT` (junction, symlink, mount point). Hold the directory handles from
+       `<app dir>/native` downward without delete share, so those directories cannot be renamed or
+       replaced while held.
+    2. **Owner and DACL.** Every component from the volume root down to `<app dir>`, and every component
+       below it, must be owned by the current user, SYSTEM, Administrators or TrustedInstaller. No
+       ancestor may grant `DELETE`, `WRITE_DAC`, `WRITE_OWNER` or `FILE_DELETE_CHILD` to any other
+       principal; otherwise A is refused, because such a principal could swap a component during the walk.
+       **ACE evaluation (R3-6)** looks only at rights that apply to the object itself:
+       - skip ACEs with `INHERIT_ONLY_ACE`;
+       - skip deny ACEs, which can only reduce rights;
+       - map `GENERIC_*` bits through `FILE_GENERIC_MAPPING` before testing;
+       - test allow ACEs whose SID is not the current user, SYSTEM, Administrators or TrustedInstaller.
+
+       `C:\`'s default inherit-only ACE (Authenticated Users `0xE0010000`, which includes `DELETE`) therefore
+       does not count, and the default `C:\Users\<u>\AppData\Local` chain passes (verified on this host).
+       A root that grants Authenticated Users `Modify` on itself (seen on a non-system drive, `Q:\`) is
+       refused by design. `native` and below must be owned by the current user, with exactly the
+       protected user + SYSTEM DACL. A pre-existing `native` with another owner is refused (A
+       `Unavailable`, cause names the path), never adopted. A wrong DACL on a user-owned dir is repaired.
+    3. **File.** Open the DLL with `FileShare.Read` (no write or delete share). Run checks 2-4 on that
+       handle. Then call `GetFinalPathNameByHandleW(file, VOLUME_NAME_GUID)` and compare it,
+       case-insensitively, with `GetFinalPathNameByHandleW(nativeDirHandle, VOLUME_NAME_GUID)` plus the
+       expected relative suffix. A mismatch means a component was redirected between walk and open. With
+       every handle held, nothing in the path can change after this point (renames are denied, and a
+       non-empty directory cannot become a reparse point).
+    4. **Load.** `NativeLibrary.Load(absolutePath)` while all handles are held. Then compare
+       `GetModuleFileNameW(module)` -> `GetFileInformationByHandle` (volume serial + file index) with the
+       held handle. On a mismatch, `FreeLibrary` and refuse. This is a tripwire; the walk is the control.
+       Spike C confirmed the ids match on a normal load.
+    5. **Self-check.**
+
+    The held handle blocks write, rename and delete of the file and its ancestors, but not retargeting of a
+    reparse point. Step 1 excludes reparse points, and step 2 stops another principal from creating them.
+    - The resolver is registered once per process, at startup, before any `[LibraryImport]` into
+      `msalruntime` can run. For the name `msalruntime` it returns the verified handle if loaded, otherwise
+      it **throws `DllNotFoundException`**. It never returns 0, which would fall back to default probing.
+      Verified in spike C: with the throwing resolver and the foreign `msalruntime.dll` on PATH, the
+      call threw and no `msalruntime` module was mapped. A calls nothing native until a verified load
+      succeeded, and reports `Unavailable` until then.
+    - **DLL search for the DLL's own loads (N-11).** At process start, `Platform/Windows` calls
+      `SetDefaultDllDirectories(LOAD_LIBRARY_SEARCH_SYSTEM32 | LOAD_LIBRARY_SEARCH_USER_DIRS)`. ghcp
+      itself needs no other directory. `msalruntime`'s static imports (49, all present in System32) and
+      its bare-name `LoadLibrary*` calls then never search the exe directory, the CWD or `PATH`. ghcp
+      never modifies `PATH`. The ABI test asserts `PATH` is unchanged after `Startup`; the DLL imports
+      `SetEnvironmentVariable`, so this is checked, not assumed.
+      - Evidence: spike C with the call made first ran the full flow. A bare-name `LoadLibraryW` of a
+        decoy DLL in the exe dir or the CWD loads without the call and fails with 126 after it.
+      - The 0019 test is that decoy check; there is no getter to read the setting back.
+  - *When* (N-7):
+    - `ghcp m365 install` installs explicitly and reports.
+    - Otherwise A's install state is `Installable` (not installed, not in backoff). A request that reaches
+      an `Installable` A does not install inline. It returns the earlier backend's failure for that
+      request and starts a background install (single flight). The next request finds A `Ready`.
+    - So a request never waits for the 22.7 MB download. Worst case per pass, with the selected
+      `HomeAccountId` pinned (N4-5): every awaited WinRT or C API call has the 30 s deadline, including
+      B's `FindAccountProviderAsync`. B makes up to 3 calls (provider, `FindAllAccountsAsync`, silent) and
+      A up to 2 (`DiscoverAccountsAsync`, silent), so 5 x 30 s = 150 s uncapped. The bound that matters is
+      ghc-proxy's 120 s idle timeout (Bun `idleTimeout` also closes a connection whose response is
+      pending), not the 1800 s upstream timeout. So one per-request deadline of 90 s (injectable) caps the
+      whole pass; on expiry the chain stops with `Timeout`, and each call in flight is abandoned under its
+      gate. Each backend caches the provider and the account for the pinned id (the account cache above),
+      so the steady state is one silent call.
+    - Offline, or after a download failure, A is `Unavailable` and is not retried for 10 minutes, except
+      through `ghcp m365 install`.
+- **Rejected.**
+  - MSAL.NET + `.Broker` + `.NativeInterop` (AOT-clean in spike A1, but `.NativeInterop`'s managed
+    assembly is under Microsoft's non-MIT license and would be compiled into `ghcp.exe`; D17).
+  - Embedding `msalruntime.dll` (D16).
+  - A side-by-side DLL in the release archive (ghcp would redistribute it).
+  - CsWinRT (needs a Windows TFM).
+- **Guards.**
+  - `platform-guard` (R9): `LibraryImport`/`DllImport`, `NativeLibrary`, `UnmanagedCallersOnly` and
+    function-pointer types appear only under `Platform/`.
+  - **`dependency-guard`** (new, lands with 0019 in the `lockfile-guard` family) fails when any of these
+    appears:
+    - a `Microsoft.Identity.Client.NativeInterop` or `Microsoft.Identity.Client.Broker` id (and, D17, any
+      `Microsoft.Identity.Client*` id) in any `*.csproj`, `Directory.Packages.props`, `*.props`/`*.targets`
+      or `packages.lock.json`;
+    - in any publish dir or release archive, a file whose name matches `msalruntime*` or
+      `Microsoft.Identity.Client*` (case-insensitive);
+    - **embedded msalruntime** (N-5): in `ghcp[.exe]`, the first 4 KiB of any pinned `msalruntime` file
+      as a byte sequence (headers + start of `.text`), or its unsigned-image hash. `MsalRuntimePins` records
+      per RID the SHA-256 of the image with the Authenticode blob removed: bytes `[0, security-dir offset)`
+      with the checksum and security-directory entry zeroed (`20fbeeba...7437` for win-x64). At each
+      `MZ`+`PE\0\0` offset the guard rebuilds that form from `SizeOfHeaders` and the section table and
+      compares. The file-hash pin itself is only for the downloaded file. The bare string `msalruntime`
+      is expected (the `LibraryImport` name) and is **not** a finding;
+    - **compiled-in NativeInterop** (N-1, R3-8): the UTF-8 string `Microsoft.Identity.Client.NativeInterop.dll`
+      in `ghcp[.exe]`. NativeAOT keeps it as the module name of the compiled-in assembly: spike A2's
+      `Ondemand.exe`, which compiles NativeInterop in, contains it once, while spike C's `CApi.exe` has 0
+      occurrences. ghcp's own URL and notice literals for the package id are UTF-16 (C# string literals),
+      so they are **not** findings. Fixtures:
+      - fail: a real NativeAOT binary that references NativeInterop, not a hand-made byte string.
+        `self-test` generates the fixture project in a temp dir (never tracked, so the source half and
+        `lockfile-guard` never see it; N4-6) and restores the package from the `msalruntime-fetch` cache
+        only, so CI restore of the repo never pulls it;
+      - pass: a binary carrying the UTF-16 URL and notice.
+
+    It has a failing self-test fixture for each case.
+  - The source and lock half runs in the `guards` job. The binary half runs after `publish` in each
+    tier-1 job and in `release.yml` (harness-and-ci.md).
+  - `naming-guard` covers `IM365TokenBroker`, `M365BackendInstallState`, `MsalRuntimeOperation`, `M365BrokerChain`, `WinRtM365TokenBroker`,
+    `WinRtAsyncCompletion`, `MsalRuntimeM365TokenBroker`, `MsalRuntimeNative`, `MsalRuntimeCompletion`,
+    `MsalRuntimeSelfCheck`, `MsalRuntimeProvisioner`, `MsalRuntimeLoader`, `MsalRuntimePins`,
+    `AuthenticodeVerifier`, `WinRtHString`, `WinRtRef`, `M365BrokerTimeouts` and
+    `UnsupportedM365TokenBroker` (no banned suffix).
+  - `loc-guard`: every file stays well below 800 lines.
+- **Tests.**
+  - No test touches WAM or nuget.org.
+  - HostTests drive `M365BrokerChain` with fake backends, including one that never completes
+    (`FakeTimeProvider` deadlines).
+  - Windows CodecTests:
+    - derive the WinRT IIDs and vtable ordinals from `System32\WinMetadata` and compare them with the
+      constants;
+    - run `MsalRuntimeProvisioner`, which takes its pins as a parameter, against the mock serving a
+      synthetic package with test pins: tampered, truncated, oversized and wrong-hash variants, two
+      concurrent installers, stale and locked temp files, a sharing-violation delete, proxy routing, and
+      offline with an injected 1 s timeout. The path walk is covered too: a junction in the path is refused,
+      a `native` owned by another SID (Administrators, created by the elevated CI job) is refused, and a
+      wrong DACL is repaired;
+    - the decoy test (decoy `msalruntime.dll` in a temp dir on `PATH`, A not installed: the loaded-module
+      list never contains it);
+    - run `AuthenticodeVerifier`, `MsalRuntimeSelfCheck` and the offline ABI test above on the real pinned
+      package. The harness step `msalruntime-fetch` downloads it once into git-ignored
+      `artifacts/msalruntime/` and checks it against `MsalRuntimePins`, on Windows CI only. It is a
+      harness download, not a test, so tests still stay on loopback.
+
 ## .NET practices (binding)
 
 - **HTTP client.** `IHttpClientFactory` named clients per route target, primary handler
   `SocketsHttpHandler { PooledConnectionLifetime = 5 min, PooledConnectionIdleTimeout = 90 s,
   EnableMultipleHttp2Connections = true, ConnectTimeout = 10 s, AutomaticDecompression = All,
   UseProxy = (UpstreamProxyMode == Environment), Proxy = environment proxy }`. `UpstreamProxyMode`
-  is the single switch, set by `--proxy-env` or `GHCP_USE_ENV_PROXY=1` (security.md); default `Off`. HTTPS upstreams use `DefaultRequestVersion = 2.0` with
-  `RequestVersionOrLower`; plain-HTTP (mock) uses 1.1. `HttpCompletionOption.ResponseHeadersRead`
+  is the single switch, set by `--proxy-env` or `GHCP_USE_ENV_PROXY=1` (security.md); default `Off`. The Copilot upstream dispatch (`copilot` client) uses `CopilotHttpVersion`: 2.0
+  with `RequestVersionOrLower` (HTTPS negotiates h2 via ALPN, plain-HTTP mock stays 1.1). The
+  GitHub token exchange (`github` client) intentionally stays on the HTTP/1.1 default. `HttpCompletionOption.ResponseHeadersRead`
   everywhere. Optional `extraCaCertsPath` (env `GHCP_EXTRA_CA_CERTS`, PEM bundle) adds trust
   anchors for upstream TLS through `SslClientAuthenticationOptions.CertificateChainPolicy`
   (`CustomTrustStore` + system roots); it never disables validation. Overall timeouts come from

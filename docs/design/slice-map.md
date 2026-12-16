@@ -41,9 +41,24 @@ src/Ghcp/
     IAppDataLocation.cs                app dir resolution (GHCP_HOME override handled here)
     ICredentialProtector.cs            token value envelope (DPAPI on Windows, identity on Unix)
     IOwnerOnlyFileStore.cs             atomic owner-only writes (0600/0700 on Unix; per-user ACL on Windows)
-    IExternalProcessLauncher.cs        open URL in browser; run a child process with timeout (code --version, msc-auth)
+    IExternalProcessLauncher.cs        open URL in browser; run a child process with timeout (code --version)
     IEditorInstallProbe.cs             VS Code package.json candidate paths per OS (parity list)
-    IM365BrokerHost.cs                 broker availability (Windows only) + default helper location
+    IM365TokenBroker.cs                one M365 auth backend (D16): Name, GetAvailabilityAsync (Ready | Installable |
+                                       Unavailable(cause)), ListAccountsAsync, AcquireSilentAsync(homeAccountId),
+                                       SignInAsync(account | loginHint), GetInstallState() -> M365BackendInstallState
+                                       (NotApplicable for winrt/unsupported; NotInstalled | Installing | Installed(path,
+                                       version, verified) | Failed(cause) for msal), InstallAsync(ct) (no-op success when
+                                       NotApplicable); returns M365BrokerToken / M365BrokerAccount /
+                                       M365BrokerFailure(class, code, cause) values, never throws OS types
+                                       Windows (two named backends, registered unordered; M365BrokerChain orders them):
+                                         WinRtM365TokenBroker     B (primary): WebAuthenticationCoreManager via hand-written
+                                                                  WinRT ABI (WinRtAsyncCompletion); no download
+                                         MsalRuntimeM365TokenBroker A (fallback): msalruntime C API via LibraryImport
+                                                                  (MsalRuntimeNative, MsalRuntimeCompletion, MsalRuntimeSelfCheck);
+                                                                  MsalRuntimeProvisioner fetches the pinned nupkg, extracts only
+                                                                  the DLL, MsalRuntimePins + AuthenticodeVerifier, held-handle
+                                                                  absolute load + DllImport resolver
+                                       Linux/macOS: UnsupportedM365TokenBroker ("M365 requires the Windows token broker")
     Windows/  Linux/  MacOs/           one implementation per interface per OS (Linux and macOS may share a
                                        `Unix*` class only when behavior is identical; it is still selected here)
     PlatformRegistration.cs            selects implementations once at startup
@@ -106,10 +121,109 @@ the single terminal mapping instead of the endpoint writing it directly.
 | Any slice | `Platform` interfaces (never implementations) |
 | `StartCommand` | `CopilotTokenExchange` (exchange entry point), `GhcpConfiguration` (`GhcpRuntimeOptions`, `GhcpEnvironment`, `GhcpApiBaseUrl`) |
 | `CopilotTokenExchange` | `GhcpConfiguration` (`GhcpApiBaseUrl`, `GhcpEnvironment`) |
+| `M365Target`, `DashboardM365`, `StartCommand` | `M365BrokerCredential` (credential entry point: token, accounts, sign-in) |
 
 The table lives in `.harness/slice-dependencies.txt` (landing with 0002, seeded with these rows) and
 is checked by `slice-deps-guard` from `using` directives and fully qualified names: namespace
 `Ghcp.Features.X` may reference `Ghcp.Features.Y` only if `(X, Y)` is listed.
+
+### `M365BrokerCredential` slice (D15-D17)
+
+The only consumer of `IM365TokenBroker`. It implements `IUpstreamBearerSource` for the M365 target
+(canonical-ir.md section 2: one adapter, so the credential axis stays 5 origins + 2 consumers).
+`PlatformRegistration` registers an **unordered set of named backends** (`winrt`, `msal`; only
+`UnsupportedM365TokenBroker` on Unix). `M365BrokerChain` is the only reader of `m365.authBackends`
+(default `["winrt", "msal"]`). On every OS the list is validated against the fixed name set
+`{winrt, msal}`: an unknown, duplicate or empty list fails startup with the other `m365` errors. On Unix
+a valid list is accepted, and the chain reports `Unsupported`. The chain is the only code that sees more
+than one backend. Install, status, `ghcp m365 install`, the dashboard and `debug` all go through
+`IM365TokenBroker` members (`GetInstallState`, `InstallAsync`), so nothing names a concrete backend type
+outside `PlatformRegistration`. Test projects are exempt from that naming rule.
+
+**Chain rules.**
+1. One pass per call: every configured backend is tried at most once, in configured order. There is no
+   wrap-around or retry inside a pass.
+2. A backend is skipped when its availability is `Unavailable`. An `Installable` backend is also skipped
+   for this pass, and the chain starts its background install (aot-and-dependencies.md "When"). The pass
+   moves on after a `Backend` or `Timeout` failure.
+3. `InteractionRequired`, `NoUniqueAccount` and `Cancelled` stop the pass.
+4. Sign-in (`SignInAsync`) falls through only past backends that are `Unavailable` (or `Installable`)
+   before the call. Any result an interactive call returns is final, because no backend reports whether
+   its picker was shown.
+5. There is no stickiness. Every pass starts at the first configured backend, so the order is always
+   the configured one. A backend that failed with `Backend`/`Timeout` is marked unhealthy for 60 s and
+   skipped by passes in that window. This bounds the cost of a broken primary without inverting the order.
+6. When the pass ends without a token, the result carries one `(backend, class, code, bounded cause)`
+   entry per backend tried or skipped. If it stopped under rule 3, the class is that stopping class.
+   Otherwise the class is `Unavailable` when every entry is `Unavailable` or `Installable` (nothing ran),
+   else `Backend` (or `Timeout`
+   if that was the last failure). These are all exit-code class 3. The target's `unavailable` cause lists
+   all entries.
+7. The backend that served the last token is shown in `/dashboard/api/m365` and `debug`; nothing branches
+   on it.
+
+**Failure classes** map to ghc-proxy's exit-code classes: `InteractionRequired`/`NoUniqueAccount`/`Cancelled`
+= 2, `Backend`/`Timeout` = 3, and `Unavailable` (3 when no backend is ready). Per-backend sources:
+
+| Outcome | B (WinRT) | A (msalruntime) | Class |
+|---|---|---|---|
+| backend cannot run | activation `REGDB_E_CLASSNOTREG`/`E_NOINTERFACE`, `FindAccountProviderAsync` null | not installed, pin/signature/path/self-check failure, `Startup` error | `Unavailable` |
+| needs UI | `WebTokenRequestStatus` 3 `UserInteractionRequired`, 2 `AccountSwitch` | `ResponseStatus` 2 `InteractionRequired`, 12 `UserSwitch`, 13 `AccountUnusable`, 16 `AccountNotFound` | `InteractionRequired` |
+| user or app cancel | status 1 `UserCancel`; async status `Canceled` after a user action | 7 `UserCanceled`, 8 `ApplicationCanceled` | `Cancelled` |
+| needs UI (A, headers 0-21) | - | 18 `AccountSwitch` | `InteractionRequired` |
+| broker missing or device state | - | 19 `RequiredBrokerMissing`, 20 `DeviceNotRegistered` | `Backend` (falls through; B may still serve) |
+| deadline expired | ghcp deadline (below) | ghcp deadline | `Timeout` |
+| empty token on success | `Success` with empty `Token` (e.g. `wam_compat` ignored) | `GetAccessToken` empty | `Backend` |
+| anything else | status 4 `AccountProviderNotAvailable`, 5 `ProviderError` (+ `ResponseError.ErrorCode`), async `Error` (`IAsyncInfo.ErrorCode`) | 0 `Unexpected`, 1 `Reserved`, 3-5 network, 6, 9-11, 14, 15, 17 `TransientError`, 21 `FallbackToNativeMsal`, any value > 21 (+ `GetErrorCode`, `GetTag`) | `Backend` |
+
+**Deadlines.** As in msc-auth (`msc-auth.ts:79`, `signInMscAccount`): 30 s for every awaited list,
+provider and silent call (B's `FindAccountProviderAsync` included) and 120 s for sign-in, plus a 90 s cap
+on the whole token pass, below ghc-proxy's 120 s idle timeout (aot-and-dependencies.md "When"); all
+injectable (`M365BrokerTimeouts`). On expiry the chain:
+1. requests cancellation (B: `IAsyncInfo.Cancel` only; A: `MSALRUNTIME_CancelAsyncOperation`, which is
+   advisory for silent calls);
+2. requests cancel only under the operation's release gate, and hands ownership of every native object
+   of that call to the gate: whichever party drops it to 0 (the completion, or the timeout path itself
+   when the callback fired during `Cancel`) releases each exactly once (aot-and-dependencies.md "Release
+   gate"). A cached account is only borrowed and stays owned by the backend's account cache;
+3. returns `Timeout`, releases the single flight, and marks the backend unhealthy (rule 5);
+4. counts the call as abandoned until its completion fires. At 4 outstanding abandoned calls, the backend
+   is `Unavailable` until restart. With any outstanding at host stop, A skips `Shutdown`.
+
+A native call that never returns cannot hold a request: every native wait is an awaited completion,
+never a blocked thread.
+
+**Accounts.** Both backends return `M365BrokerAccount(HomeAccountId, Username, Environment)` with
+`HomeAccountId = "<oid>.<tid>"`:
+- A uses `GetHomeAccountId`, `GetUserName` and `GetEnvironment`.
+- B uses `WebAccount.Properties["HomeOID"] + "." + ["HomeTenantId"]`, `["UPN"]`, and as `Environment`
+  the host of `["Authority"]` (`login.microsoftonline.com`).
+- B collapses `FindAllAccountsAsync` entries with an equal `HomeAccountId` into one account, keeping the
+  first `WebAccount` for the silent call. WAM returns duplicate `WebAccount`s (different `Id`) for one
+  identity (review r1, verified 2026-12-16).
+- **One selection per credential (N-6).** Selection runs once, on the account list of the first
+  configured backend that is `Ready`. The chosen `HomeAccountId` is pinned on the credential. Every later
+  call, and every fallback backend, acquires for that `HomeAccountId` (`AcquireSilentAsync(homeAccountId)`
+  matches by home id in the backend's own list). Where it is absent, the result is `NoUniqueAccount`; a
+  fallback backend never selects independently. The pin is re-resolved only when the selector config
+  changes or a sign-in succeeds.
+- Selection (ported from msc-auth `SelectAccount`) runs on these deduplicated accounts:
+  - precedence is `--msc-auth-account` > `m365.account` > `m365.upn` > the unique account in the
+    authority tenant > the only account;
+  - an `--msc-auth-account`/`m365.account` value matches `Username` (ordinal-ignore-case) or
+    `HomeAccountId`;
+  - `m365.upn` matches `Username`;
+  - more than one match is `NoUniqueAccount`.
+- A successful sign-in clears the slice's token cache, as `signInMscAccount` did.
+- Interactive sign-in with a selected account uses B's `RequestTokenWithWebAccountForWindowAsync` or A's
+  `AcquireTokenInteractivelyAsync(account)`, in both cases with prompt select-account. Without an
+  account, a selector containing `@` becomes the login hint (B: `LoginHint` request property; A:
+  `SignInInteractivelyAsync` `accountHint`).
+
+The slice owns the per-identity in-memory token, re-acquisition 5 minutes before expiry, single flight
+and the bounded `unavailable` cause. It has no OS dependency, and HostTests drive it through fake
+backends. `ghcp m365 install` (in `StartCommand`'s CLI tree) calls the chain's install entry point,
+which only `msal` implements, whatever the order.
 
 ## Naming rules (enforced)
 
@@ -123,7 +237,7 @@ is checked by `slice-deps-guard` from `using` directives and fully qualified nam
 | R6 HTTP slices expose `<Slice>Endpoint` (static `Map(IEndpointRouteBuilder)`) and, when logic exists, `<Slice>Handler`. | `naming-guard` (endpoint presence for folders referenced in `GhcpEndpointMap`) |
 | R7 Test classes are `<Subject>Tests`; fixture folders mirror slice names in both `Ghcp.CodecTests` and `Ghcp.HostTests`; `Ghcp.CodecTests` may not reference `Microsoft.AspNetCore.TestHost`. | `naming-guard` + `lockfile-guard` |
 | R8 Svelte/TS: one component per file, PascalCase component names unique across `ui/src`. | `naming-guard` (ui pass) |
-| R9 `OperatingSystem.Is*`, `RuntimeInformation.IsOSPlatform`, `RuntimeInformation.OSDescription` branching and `#if WINDOWS`-style symbols appear only under a `Platform/` folder (one per project). | `platform-guard` |
+| R9 `OperatingSystem.Is*`, `RuntimeInformation.IsOSPlatform`, `RuntimeInformation.OSDescription` branching and `#if WINDOWS`-style symbols appear only under a `Platform/` folder (one per project). Interop (`LibraryImport`, `DllImport`, `NativeLibrary`, `UnmanagedCallersOnly`, `delegate* unmanaged`) appears only under `Platform/` (D16, D17). No `Microsoft.Identity.Client*` namespace appears anywhere (`dependency-guard`). | `platform-guard` |
 
 Declaration extraction (`CSharpDeclarations.fs`) is a Roslyn-free scanner, not a single regex:
 

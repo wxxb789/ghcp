@@ -3,7 +3,8 @@
 ## Token storage
 
 All OS-specific behavior below is implemented behind `Platform/` interfaces (`IAppDataLocation`,
-`ICredentialProtector`, `IOwnerOnlyFileStore`), one implementation per OS, selected at startup.
+`ICredentialProtector`, `IOwnerOnlyFileStore`, `IM365TokenBroker`), one implementation per OS (two ordered M365
+backends on Windows, D16), selected at startup.
 
 | Item | Location | Protection |
 |---|---|---|
@@ -12,7 +13,8 @@ All OS-specific behavior below is implemented behind `Platform/` interfaces (`IA
 | `config.json` | app dir | same schema as ghc-proxy; atomic, `0600`; no secrets |
 | Account journal | app dir | atomic, `0600` |
 | Copilot tokens (short-lived) | memory only | refreshed before expiry and on 401 |
-| M365 tokens | memory only, from the broker helper | never persisted by ghcp |
+| M365 gateway tokens | memory only, from the in-process WAM backends (D15-D17) | never persisted, logged or returned by any route; see "M365 broker" below |
+| `msalruntime.dll` fetched by backend A (Windows) | `<app dir>/native/msalruntime/<version>/<rid>/` | not secret, integrity-critical: owner = current user, protected DACL (user + SYSTEM, no inheritance); path walk, hash and Authenticode re-verified on held handles at every load |
 
 ghcp never reads or writes ghc-proxy's directory (`~/.local/share/ghc-proxy` on every OS) except in
 `ghcp import-ghc-proxy`. The import:
@@ -27,6 +29,85 @@ ghcp never reads or writes ghc-proxy's directory (`~/.local/share/ghc-proxy` on 
 
 On load, ghcp warns about, and on Unix repairs, wider-than-owner permissions. `ghcp debug` reports
 paths and token *presence*, never values.
+
+## M365 broker (D15, D16, D17)
+
+- The token comes from the first ready backend in `M365BrokerChain`. The default is B (WinRT
+  `WebAuthenticationCoreManager`), with A (the `msalruntime` C API) only when B fails. Both run
+  in-process, so there is no child process, stdout pipe or helper path, and no `GHC_MSC_AUTH_EXE` or
+  `--msc-auth-exe` hijack surface. `M365BrokerCredential` holds the token in memory per credential
+  identity until 5 minutes before expiry, for both backends. Every native call has a deadline (30 s, or
+  120 s for sign-in). On expiry it is cancelled and abandoned, so a hung WAM call cannot hold the single
+  flight (slice-map.md "Deadlines").
+- Caches: neither backend persists a token, and the only token cache is the slice's in-memory one. A
+  uses `msalruntime` directly with no persistence hooks (`msalruntime` keeps broker state in WAM). The
+  refresh token stays in Windows' TokenBroker, owned and protected by the OS, as for the Copilot app. No
+  M365 credential file is written, no DPAPI envelope is needed, and
+  `%LOCALAPPDATA%\Microsoft\TokenBroker` is never read.
+- Logging and PII: A calls `MSALRUNTIME_SetIsPiiEnabled(0)` and never `RegisterLogCallback`. B logs no
+  `WebTokenResponse` property. Failures surface only as a failure class, a backend name, a numeric code
+  (msalruntime status/error code/tag, or the WAM provider error) and a bounded, token-masked cause. The
+  msalruntime error `context` string is never logged (it may contain account data). Usernames appear
+  only in the dashboard account picker (ghc-proxy parity), never in logs. `--show-token` does not apply
+  to M365 tokens.
+- ghcp never changes `PATH`. At startup `Platform/Windows` sets
+  `SetDefaultDllDirectories(LOAD_LIBRARY_SEARCH_SYSTEM32 | LOAD_LIBRARY_SEARCH_USER_DIRS)`, so
+  `msalruntime`'s own bare-name `LoadLibrary*` calls and imports never search the exe directory, the CWD
+  or `PATH`. A test asserts that `PATH` is unchanged after `MSALRUNTIME_Startup`.
+- **License position: ghcp ships zero non-MIT code.** No `Microsoft.Identity.Client*` package is
+  referenced (`dependency-guard`), and no Microsoft-licensed managed or native code is compiled into,
+  embedded in, or released alongside ghcp. Backend A's `LibraryImport` declarations are ghcp's own
+  code, transcribed from Microsoft's MIT-licensed `MSALRuntime*.h` headers. Those ship in Microsoft's
+  `pymsalruntime` PyPI sdists (`License: MIT`; evidence "Provenance"). The DLL's export table is used to
+  confirm names only. Nothing is derived from the Microsoft-licensed `Microsoft.Identity.Client.NativeInterop`
+  managed assembly. An earlier spike decoded its P/Invoke metadata. That decode is discarded as a
+  source: every declaration was re-checked against the headers, which give the same signatures, the
+  same `RESPONSE_STATUS` values (the headers define 0-21), and the same completion shape. The few differences
+  (`int32_t` index and flag, `bool_t` = `int`) now follow the headers. The MIT notice travels with the
+  transcription: a header comment in `MsalRuntimeNative.cs` and an entry in `THIRD_PARTY_NOTICES.md`,
+  which every release archive includes. `msalruntime.dll` reaches a machine only when that user's
+  ghcp downloads the `Microsoft.Identity.Client.NativeInterop` package from nuget.org, where Microsoft
+  publishes it, under Microsoft's terms between Microsoft and that user. Only the DLL is extracted, and
+  ghcp never redistributes it. Before the first download, `ghcp m365 install` and the fallback install
+  print and log one line: the package id and version, that the DLL is Microsoft software under the
+  license at `https://www.nuget.org/packages/Microsoft.Identity.Client.NativeInterop/<v>/License`, and
+  that it is fetched from nuget.org. Because the package has `requireLicenseAcceptance=false`, ghcp
+  records this notice and asks for no acceptance step.
+- **Native code supply (backend A)** (aot-and-dependencies.md "M365 broker backends"):
+  - The pinned whole-nupkg SHA-256 and the file SHA-256 must match.
+  - `WinVerifyTrust` must pass, plus the signer policy: Microsoft Corporation leaf, Code Signing EKU,
+    chain to Microsoft Root Certificate Authority 2011.
+  - Cache dir: owner = current user, protected DACL (current user + SYSTEM, inheritance removed). A
+    pre-existing `native` dir owned by another principal is refused, never adopted, and a wrong DACL on
+    a user-owned dir is repaired.
+  - TOCTOU, at every load:
+    - Walk every path component from the volume root and refuse any reparse point (junction, symlink,
+      mount point), and check owners.
+    - Hold the directories and the file (`FileShare.Read`, no delete share), verify the file through its
+      handle, then `NativeLibrary.Load(absolutePath)`.
+    - Compare the loaded module's file id with the held handle.
+    - What this blocks: the held handle blocks write, rename and delete of the file and of its ancestors
+      (review r1 verified this on NTFS). It does not block re-pointing a reparse point. The walk
+      refuses reparse points, and the owner rule stops another principal from creating one in the tree.
+  - The `[LibraryImport]` resolver throws `DllNotFoundException` until a verified load exists, so a
+    `msalruntime.dll` elsewhere on PATH can never be mapped (spike C).
+  - Downloads follow `UpstreamProxyMode` and `extraCaCertsPath` and never disable TLS validation.
+    Offline, A reports `Unavailable`. Revocation lookups use the system proxy (CryptoAPI). An
+    unreachable revocation server at install is accepted with a recorded warning, because the file hash
+    is pinned.
+  - Any verification or self-check failure deletes the file (or refuses it) and records the cause. The
+    DLL is never loaded unverified.
+- **ABI risk (backend A).** The `msalruntime` C API is undocumented, and a signature mismatch corrupts
+  memory instead of failing cleanly. Exposure is contained as follows:
+  - Under the default order, A runs only when B has failed (with `["msal","winrt"]` it runs first).
+  - The pinned hashes mean ghcp only ever loads the exact build its signatures were checked and tested
+    against. The headers' last public sdist is 0.15.0a1; the pinned DLL is 0.20.7.
+  - `MsalRuntimeSelfCheck` resolves every bound export before `Startup` and marks A unavailable on any
+    miss.
+  - A version bump is a separate, re-spiked PR.
+- Backend B loads only OS components (`combase.dll`, the WAM runtime classes) and downloads nothing.
+- Interactive sign-in (WAM account picker) happens only on an explicit dashboard sign-in action
+  (ghc-proxy parity), never on a request path.
 
 ## Token origins
 

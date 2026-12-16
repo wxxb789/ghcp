@@ -28,7 +28,16 @@ every tier-1 RID.
        status, message}` and no headers;
      - after 25 failures exactly the newest 20 files remain.
    - A `release.yml` run on a test tag (fork or dry-run) produces tier-1 binaries (+ green tier-2)
-     with SHA-256 checksums, all embedding the same UI.
+     with SHA-256 checksums, all embedding the same UI. Each archive also contains `THIRD_PARTY_NOTICES.md`, including the
+     Microsoft MIT notice for the transcribed `MSALRuntime*.h` declarations. Each release asset is the single binary: no
+     `msalruntime`, `msc-auth`, side-by-side DLL or `Microsoft.Identity.Client*` code is shipped or
+     embedded (D16, D17). The release job runs `dependency-guard --binaries` on the release artifacts, with
+     the same definitions as 0019 (pinned 4 KiB prefix or unsigned-image hash; UTF-8
+     `Microsoft.Identity.Client.NativeInterop.dll`; never the bare string or the UTF-16 URL/notice).
+   - `debug --json` reports, through `GetInstallState` and availability only, for each M365 backend:
+     availability, backend A's install path, pinned version and verification state, and the configured
+     order. It never reports a token.
+   - `selfcheck` verifies an installed `msalruntime` (hash + Authenticode) without loading it.
 2. **Judging artifact.** `build.fsx gate`; the release workflow run.
 3. **Failure control.** Publishing the real release is an operator action.
 4. **Out of scope.** Container image and package managers (P2).
