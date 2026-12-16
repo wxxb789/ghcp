@@ -1,0 +1,10 @@
+{
+  "frames": [
+    {
+      "event": "tail",
+      "id": null,
+      "retry": null,
+      "data": "tail"
+    }
+  ]
+}

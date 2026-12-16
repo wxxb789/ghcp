@@ -31,10 +31,11 @@ module PlatformGuard =
         Regex(@"\b(?:WINDOWS_UWP|WINDOWS|LINUX|MACOS|OSX|ANDROID|IOS|TVOS)\b", RegexOptions.Compiled)
 
     /// `using static System.OperatingSystem;` turns `IsWindows()` into an OS check the call pattern cannot
-    /// see, so the import itself is rejected outside the platform folder.
-    let private staticImportPattern =
+    /// see, and `using Os = System.OperatingSystem;` hides the same call behind an alias, so both import
+    /// forms are rejected outside the platform folder.
+    let private importPattern =
         Regex(
-            @"\busing\s+static\s+[A-Za-z0-9_.]*\b(?:OperatingSystem|RuntimeInformation)\b",
+            @"\busing\s+(?:static\s+[A-Za-z0-9_.]*|(?:global::)?[A-Za-z_][A-Za-z0-9_]*\s*=\s*[A-Za-z0-9_.]*)\b(?:OperatingSystem|RuntimeInformation)\b",
             RegexOptions.Compiled
         )
 
@@ -77,10 +78,10 @@ module PlatformGuard =
                           Line = lineOfIndex code matched.Index
                           Message = sprintf "%s is an OS check outside a Platform/ folder" (matched.Value.Trim()) }
 
-                let staticImports = staticImportPattern.Matches code
+                let imports = importPattern.Matches code
 
-                for index in 0 .. staticImports.Count - 1 do
-                    let matched = staticImports.[index]
+                for index in 0 .. imports.Count - 1 do
+                    let matched = imports.[index]
 
                     findings.Add
                         { Rule = OsCheckRule

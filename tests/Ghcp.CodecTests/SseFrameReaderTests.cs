@@ -70,6 +70,50 @@ public sealed class SseFrameReaderTests
     }
 
     [Test]
+    public async Task DispatchesTheLastEventWhenTheStreamEndsWithCrCr()
+    {
+        await AssertFixtureAsync("eof-cr-cr", chunkSize: 1, segmentSize: 1);
+    }
+
+    [Test]
+    public async Task DispatchesTheLastEventWhenTheStreamEndsWithLfLf()
+    {
+        await AssertFixtureAsync("eof-lf-lf", chunkSize: 1, segmentSize: 1);
+    }
+
+    [Test]
+    public async Task DispatchesTheLastEventWhenTheStreamEndsWithCrLfCrLf()
+    {
+        await AssertFixtureAsync("eof-crlf-crlf", chunkSize: 1, segmentSize: 1);
+    }
+
+    [Test]
+    public async Task DiscardsAnEventThatNeverReachesItsBlankLine()
+    {
+        await AssertFixtureAsync("eof-unterminated", chunkSize: 1, segmentSize: 1);
+    }
+
+    [Test]
+    public async Task NeedsTheFinalBlockFlagToCompleteATrailingCr()
+    {
+        ReadOnlySequence<byte> payload = Segment("data: one\n\ndata: tail\r\r"u8.ToArray(), segmentSize: 1);
+        using SseFrameReader reader = new();
+        SequenceReader<byte> streaming = new(payload);
+
+        bool firstDispatched = reader.TryRead(ref streaming, out SseFrame first);
+        string firstData = Encoding.UTF8.GetString(first.Data.Span);
+        bool tailBeforeEof = reader.TryRead(ref streaming, out _);
+        bool tailAtEof = reader.TryRead(ref streaming, out SseFrame tail, isFinalBlock: true);
+        string tailData = Encoding.UTF8.GetString(tail.Data.Span);
+
+        await Assert.That(firstDispatched).IsTrue();
+        await Assert.That(firstData).IsEqualTo("one");
+        await Assert.That(tailBeforeEof).IsFalse();
+        await Assert.That(tailAtEof).IsTrue();
+        await Assert.That(tailData).IsEqualTo("tail");
+    }
+
+    [Test]
     public async Task DispatchesOnlyAfterTheBlankLine()
     {
         byte[] payload = await File.ReadAllBytesAsync(Path.Combine(FixtureDirectory, "lf-frames.sse"));
@@ -172,9 +216,10 @@ public sealed class SseFrameReaderTests
             long added = Math.Min(payload.Length - available, chunkSize);
             available += added;
             end = payload.GetPosition(added, end);
+            bool lastChunk = available >= payload.Length;
             SequenceReader<byte> sequence = new(payload.Slice(start, end));
 
-            while (reader.TryRead(ref sequence, out SseFrame frame))
+            while (reader.TryRead(ref sequence, out SseFrame frame, lastChunk))
             {
                 frames.Add(project(frame, available));
             }

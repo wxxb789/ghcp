@@ -31,12 +31,12 @@ This table is the single source; `AGENTS.md` links here and goals name the subse
 | `list [--json]` | lists checks and groups | 0001 |
 | `loc-guard` | LOC cap + ratchet (below) | 0001 |
 | `naming-guard` | rules R1-R7 and the R8 ui pass (slice-map.md) | 0001 (R1-R7), 0017 (R8) |
-| `platform-guard` | rule R9: OS checks only under `<project>/Platform/`, including `using static` of the OS APIs | 0002 |
+| `platform-guard` | rule R9: OS checks only under `<project>/Platform/`, including `using static` and `using Os = ...` aliases of the OS APIs | 0002 |
 | `slice-deps-guard` | cross-slice reference allowlist (`.harness/slice-dependencies.txt`), including unqualified sibling-slice names and `global using` | 0002 |
-| `workflow-guard` | every `uses:` pinned to a 40-hex SHA with a `# vX.Y.Z` comment; `permissions:` a block granting `contents: read` (`write` only in `release.yml`); telemetry 1 wherever it is set; `ci.yml` tier-1 matrix exactly win-x64, linux-x64, osx-arm64; every `actions/setup-dotnet` step sets both `global-json-file: global.json` and `dotnet-version` equal to the exact .NET 10 SDK version in `.harness/dotnet10-sdk.txt` (D13; no wildcard) | 0002 |
+| `workflow-guard` | every `uses:` pinned to a 40-hex SHA with a `# vX.Y.Z` comment; `permissions:` a block granting `contents: read` (`write` only in `release.yml`), with no write scope beyond that allowlist at workflow or job level; telemetry 1 wherever it is set, block or flow mapping; `ci.yml` tier-1 matrix exactly win-x64, linux-x64, osx-arm64; every `actions/setup-dotnet` step sets both `global-json-file: global.json` and `dotnet-version` equal to the exact .NET 10 SDK version in `.harness/dotnet10-sdk.txt` (D13; no wildcard) | 0002 |
 | `filetype-guard` | rejects tracked `*.sh`, `*.ps1`, `*.mjs`, `*.cjs`, `*.js`; rejects tracked `bin/`, `obj/`, `node_modules/`, `artifacts/` | 0002 |
 | `lockfile-guard` | every project has `packages.lock.json`; `pnpm-lock.yaml` present when `ui/` exists; every `nuget.config` (root or nested) names only nuget.org; registry.npmjs.org for `ui/`; no `IL2`/`IL3` in `NoWarn`/`WarningsNotAsErrors` and no `SuppressTrimAnalysisWarnings`/`IlcTreatWarningsAsErrors=false`; `Ghcp.CodecTests` has no TestHost reference, lock entry or `Directory.Build.*` import, and no project references `Ghcp.HostTests` | 0002 |
-| `secret-log-guard` | `[LoggerMessage]` templates and `Log*` calls contain no `token`, `authorization`, `bearer`, `password`, `prompt`, `body` placeholder words (same-file `const string` templates resolved; `*Tokens`/`*Count`/`*Bytes` counters allowlisted) | 0002 |
+| `secret-log-guard` | `[LoggerMessage]` templates and `Log*` calls contain no `token`/`tokens`, `authorization`, `bearer`, `password`, `prompt`, `body` placeholder words (project-wide `const string` templates resolved; only the named counter placeholders allowlisted) | 0002 |
 | `secrets` | `gitleaks dir` over tracked files; `SKIP` locally if gitleaks is absent, required when `CI=true` | 0002 |
 | `format` | `dotnet format --verify-no-changes` | 0002 |
 | `deprecated-field-guard [--captures <dir>]` | decision 15: fails if any captured upstream request contains a field on its wire's (and target version's) list in `.harness/deprecated-fields.json` (canonical-ir.md section 4). Default mode scans checked-in expected-upstream fixtures, which declare their upstream wire in the file name: `tests/**/Fixtures/**/<case>.out.<wire>.json` and `bench/scenarios/**/upstream.<wire>.json`, `<wire>` = `chat`, `responses` or `messages` (a translated Messages -> Chat case is `.out.chat.json`). `--captures` scans mock capture files, taking the wire from the captured request path (`/chat/completions`, `/responses`, `/v1/messages`). Zero scanned files is a failure, and `self-test` asserts a non-zero count | 0005 (Chat list, both modes), 0006 (Messages list), 0008 (Responses list) |
@@ -83,6 +83,9 @@ so a guard that stops rejecting its `fail` fixture fails the PR.
   `errors`, `latency_us{min,mean,p50,p99,max}` and `overhead_us{p50,p99}`. Both targets send the
   mock's Copilot bearer (the mock enforces it). It fails if a target reports fewer than 10,000 measured
   requests or any error.
+  The load client writes its result — including every raw latency sample — to the path it is given
+  with `--result-file`, and keeps stdout for diagnostics: a 200,000-request window is larger than
+  `Proc.MaxCaptureBytes` (1 MiB), whose elided middle leaves a JSON suffix that parses as nothing.
 - `smoke` runs nine cases: the Goal 0001 (a)-(f) cases plus a `ghcp start --host 0.0.0.0` run against
   the `--token-status 401` mock, which asserts the non-loopback exposure warning on stderr (the call
   site in `StartCommand.RunAsync`, not the warning function in isolation).
@@ -106,8 +109,9 @@ check, the standalone `<guard>` command and the self-test fixture run share one 
   kept), so a keyword inside a string never fires and findings keep the original line. OS checks are
   allowed only in `<area>/<Project>/Platform/...` (`src/Ghcp/Platform`, and the same shape at the
   other project roots), so a `Platform/` folder nested inside a feature is not a seam.
-  `using static System.OperatingSystem` (or `...RuntimeInformation`) is rejected outside that folder
-  because it makes `IsWindows()` invisible to the call pattern. Rule ids:
+  `using static System.OperatingSystem` (or `...RuntimeInformation`) and the alias form
+  `using Os = System.OperatingSystem;` are rejected outside that folder because they make
+  `IsWindows()` invisible to the call pattern. Rule ids:
   `R9.os-check-outside-platform` (`OperatingSystem.Is*`, `RuntimeInformation.IsOSPlatform`,
   `.OSDescription`, `.OSArchitecture`, plus the static imports) and `R9.platform-directive`
   (`#if`/`#elif` naming `WINDOWS`, `LINUX`, `MACOS`, `OSX`, `IOS`, `TVOS`, `ANDROID`,
@@ -125,9 +129,12 @@ check, the standalone `<guard>` command and the self-test fixture run share one 
   package), over `*.yml` and `*.yaml`, with keys unquoted before they are matched (so
   `"uses": actions/checkout@main` cannot hide): `WF.action-unpinned` (40-hex SHA plus `# vX.Y.Z`),
   `WF.permissions-missing` (top-level `permissions` must be a block granting `contents: read`;
-  `contents: write` is allowed only in `release.yml`, and a scalar `write-all` fails),
-  `WF.telemetry-env` (the workflow `env` block sets all three dotnet telemetry variables to 1, and no
-  job- or step-level `env` sets any of them to anything else), `WF.tier1-rids` (in `ci.yml` only:
+  `contents: write` is allowed only in `release.yml`, and a scalar `write-all` fails; a job-level
+  `permissions` block may grant no write scope outside that same per-workflow allowlist, because it
+  replaces the workflow grant for that job), `WF.telemetry-env` (the workflow `env` block sets all
+  three dotnet telemetry variables to 1, and no job- or step-level `env` sets any of them to anything
+  else, including through a one-line flow mapping such as `env: { DOTNET_NOLOGO: 0 }`),
+  `WF.tier1-rids` (in `ci.yml` only:
   job id `tier1` matrix exactly win-x64/linux-x64/osx-arm64, so a future `bench.yml`/`release.yml`
   without that job is not a false positive) and `WF.setup-dotnet-pin` (every
   `actions/setup-dotnet` sets `global-json-file: global.json` and the exact `dotnet-version` from
@@ -147,10 +154,12 @@ check, the standalone `<guard>` command and the self-test fixture run share one 
   references `Ghcp.HostTests` (the other way TestHost used to reach the AOT suite).
 - `secret-log-guard` locates `[LoggerMessage]` attributes and `.Log<Word>(` calls in code-only text,
   reads the literals inside their balanced span with `CSharpDeclarations.stringLiterals`, resolves a
-  same-file `const string X = "..."` used as `Message = X`, and rejects a `{placeholder}` whose
-  camel/Pascal words match token/authorization/bearer/password/prompt/body as whole words. A
-  counter-shaped name (`*Tokens`, `*Count`, `*Bytes`) is allowlisted, so `{InputTokens}`,
-  `{PromptTokens}` and `{BodyBytes}` stay usable for the request log (0016).
+  `const string X = "..."` used as `Message = X` (or `Message = Templates.X`, qualified) anywhere in
+  the same project — the nearest directory holding a `.csproj` — and rejects a `{placeholder}` whose
+  camel/Pascal words match token/tokens/authorization/bearer/password/prompt/body as whole words.
+  The exemption is an explicit list of counter placeholders (`InputTokens`, `OutputTokens`,
+  `PromptTokens`, `TokenCount`, `BodyBytes`), because no suffix rule separates `{InputTokens}` from
+  `{AccessTokens}`; a new counter name is added to that list deliberately.
 - `secrets` runs `gitleaks dir <root> --no-banner --redact`. The `guards` CI job installs gitleaks
   8.30.1 from the release tarball pinned by SHA-256 inside the workflow `run:` step (no script file).
   `.gitleaks.toml` extends the default rules and allowlists exactly the fake smoke credential
@@ -172,16 +181,20 @@ check, the standalone `<guard>` command and the self-test fixture run share one 
 - `Ghcp.CodecTests` carries `SseFrameReader` fixtures (`tests/Ghcp.CodecTests/Fixtures/Sse/`):
   byte-exact LF and CRLF streams (CRLF kept by a `-text` `.gitattributes` rule), multi-line `data`,
   comments, unknown fields and a one-byte-at-a-time replay, with `<case>.expect.json` as the expected
-  frame list.
+  frame list. Four `eof-*` cases cover a stream that ends immediately after its last event with
+  `\r\r`, `\n\n` and `\r\n\r\n`, plus one with no blank line at all, which must dispatch nothing: the
+  caller passes `isFinalBlock: true` once at EOF so a pending trailing CR completes its line.
 
-Self-test cases (79): loc (3), naming (8: R1-R5 plus the two new R7 checks), one `fail-*` fixture per
-guard rule (33, including the quoted-key, `.yaml`, `write-all`, job-level telemetry, static-import,
-nested-`Platform/`, `global using`, unqualified slice, TestHost-via-lock/props/project-reference,
-nested-feed, trim-suppression and `const string` template shapes), one `pass` tree per new guard
-(6), the scanner fixture suite (exact declaration sequence over 9 files), the ANSI-tolerant test
-summary parse (3), the harness ref-pack, precheck-branch and manifest rules (15), `bench compare`
-regression/stable/overlap/zero-GC with golden whole-output renderings plus report determinism (9)
-and `build.fsx` <= 30 lines (1).
+Self-test cases (87): loc (3), naming (8: R1-R5 plus the two new R7 checks), one `fail-*` fixture per
+guard rule (40, including the quoted-key, `.yaml`, `write-all`, job-level `permissions`, job-level and
+flow-mapping telemetry, static-import and using-alias shapes, nested-`Platform/`, `global using`,
+unqualified slice, TestHost-via-lock/props/project-reference, nested-feed, trim-suppression,
+same-class and sibling-class `const string` templates and the two credential-with-counter-suffix
+shapes), one `pass` tree per new guard (6), the scanner fixture suite (exact declaration sequence
+over 9 files), the ANSI-tolerant test summary parse (3), the harness ref-pack, precheck-branch and
+manifest rules (15), `bench compare` regression/stable/overlap/zero-GC with golden whole-output
+renderings plus report determinism (9), readback of a load-client result larger than the capture
+limit (1) and `build.fsx` <= 30 lines (1).
 
 `naming-guard` also completes R7 this increment: a file under `tests/` that declares a `[Test]`
 method must be named `<Subject>Tests` (`R7.test-class-name`), and a first-level folder under

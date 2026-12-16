@@ -113,7 +113,9 @@ from them.
   writes each window's `LoadClient` `samples_us` array into `targets.<t>.repetitions`, so a macro
   result file is a valid `bench compare` input without post-processing. The summary fields
   (`latency_us`, `measured_requests`) come from the first window; every window must still meet the
-  measured-request and zero-error thresholds.
+  measured-request and zero-error thresholds. Each window arrives through the load client's
+  `--result-file` path, because raw samples for a 200,000-request window exceed the harness's 1 MiB
+  capture limit; stdout carries only the diagnostics line.
 - The p50 verdict decides the exit code and follows the regression threshold above; p99 is reported
   with the same rule. The floor is `3 x` the direct p50's inter-repetition spread of the after file;
   when the after overhead's interval upper bound is below it, the ratio is printed in the

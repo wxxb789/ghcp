@@ -15,12 +15,15 @@ module SecretLogGuard =
     [<Literal>]
     let private RuleId = "SECRETLOG.banned-placeholder"
 
-    /// Whole placeholder words that name a credential or a payload, never a counter.
-    let private bannedWords = set [ "token"; "authorization"; "bearer"; "password"; "prompt"; "body" ]
+    /// Whole placeholder words that name a credential or a payload, never a counter. The plural `tokens`
+    /// is listed too, so `{AccessTokens}` cannot pass as a count.
+    let private bannedWords =
+        set [ "token"; "tokens"; "authorization"; "bearer"; "password"; "prompt"; "body" ]
 
-    /// Request logging needs counters beside the identifiers; `{InputTokens}`, `{PromptTokens}` and
-    /// `{BodyBytes}` are numbers, so a counter-shaped name is not a secret.
-    let private counterSuffixes = [ "tokens"; "count"; "bytes" ]
+    /// Placeholders that are measurements rather than payloads. An explicit list, because no suffix rule
+    /// separates `{InputTokens}` from `{AccessTokens}`: in the second, "access token" is the credential.
+    let private counterPlaceholders =
+        set [ "inputtokens"; "outputtokens"; "prompttokens"; "tokencount"; "bodybytes" ]
 
     let private loggerMessagePattern = Regex(@"\[LoggerMessage(?:Attribute)?\b", RegexOptions.Compiled)
 
@@ -28,8 +31,13 @@ module SecretLogGuard =
 
     let private placeholderPattern = Regex(@"\{([^{}]*)\}", RegexOptions.Compiled)
 
+    /// `Message = Template`, `Message = Templates.Template` and `Message = Templates.Nested.Template` all
+    /// resolve to the template identifier; a string literal after `=` does not match.
     let private messageIdentifierPattern =
-        Regex(@"\bMessage\s*=\s*(?<name>[A-Za-z_][A-Za-z0-9_]*)", RegexOptions.Compiled)
+        Regex(
+            @"\bMessage\s*=\s*(?:[A-Za-z_][A-Za-z0-9_]*\s*\.\s*)*(?<name>[A-Za-z_][A-Za-z0-9_]*)",
+            RegexOptions.Compiled
+        )
 
     let private balancedClose (code: string) (openIndex: int) (openCharacter: char) (closeCharacter: char) : int option =
         let mutable depth = 0
@@ -81,34 +89,65 @@ module SecretLogGuard =
         flush ()
         List.ofSeq result
 
-    /// The banned word a placeholder leaks, if any. A counter-shaped name (`*Tokens`, `*Count`, `*Bytes`) is
-    /// never a leak, and a word must match whole so `{InputTokens}` and `{TokenCount}` stay usable.
+    /// The banned word a placeholder leaks, if any. Only the listed counter placeholders are exempt, and a
+    /// word must match whole so `{statusCode}` stays usable.
     let private banned (name: string) : string option =
-        let lower = name.ToLowerInvariant()
-
-        if counterSuffixes |> List.exists (fun suffix -> lower.EndsWith(suffix, StringComparison.Ordinal)) then
+        if counterPlaceholders.Contains(name.ToLowerInvariant()) then
             None
         else
             words name |> List.tryFind (fun word -> bannedWords.Contains word)
 
-    let private constTemplateLiterals (text: string) (name: string) : CSharpDeclarations.StringLiteral list =
-        let pattern = Regex(@"\bconst\s+string\s+" + Regex.Escape name + @"\s*=\s*", RegexOptions.Compiled)
-        let matched = pattern.Match text
+    /// The nearest directory above the file that holds a `.csproj`, bounded by the scanned root.
+    let private projectDirectory (root: string) (relativePath: string) : string =
+        let stop = Path.GetFullPath root
 
-        if not matched.Success then
-            [] // interpolated or empty templates carry their text inline
-        else
-            let start = matched.Index + matched.Length
+        let rec walk (directory: string) =
+            if not (Seq.isEmpty (Directory.EnumerateFiles(directory, "*.csproj"))) then
+                directory
+            else
+                let parent = Path.GetDirectoryName directory
 
-            // A `const string` is one expression; the template literal starts at (or just after `$`/`@` of)
-            // the declaration and the declaration ends at the first `;` at the same nesting level.
-            let statementEnd =
-                match text.IndexOf(';', start) with
-                | -1 -> text.Length
-                | index -> index
+                if String.IsNullOrEmpty parent || parent = directory || directory = stop then
+                    directory
+                else
+                    walk parent
 
-            CSharpDeclarations.stringLiterals text
-            |> List.filter (fun literal -> literal.Start >= start && literal.Start < statementEnd)
+        walk (Path.GetDirectoryName(Path.Combine(root, relativePath)))
+
+    /// `const string Name = "...";` templates for one project: a template declared by a sibling class still
+    /// resolves, so `Message = Template` is inspected instead of passing as an opaque identifier.
+    let private templateIndex (sources: string list) : Map<string, CSharpDeclarations.StringLiteral list> =
+        let declaration =
+            Regex(@"\bconst\s+string\s+(?<name>[A-Za-z_][A-Za-z0-9_]*)\s*=", RegexOptions.Compiled)
+
+        let index = Collections.Generic.Dictionary<string, CSharpDeclarations.StringLiteral list>()
+
+        for text in sources do
+            let literals = CSharpDeclarations.stringLiterals text
+            let matched = declaration.Matches text
+
+            for position in 0 .. matched.Count - 1 do
+                let name = matched.[position].Groups.["name"].Value
+                let start = matched.[position].Index + matched.[position].Length
+
+                // A `const string` is one expression, so the template literal sits before the first `;`.
+                let statementEnd =
+                    match text.IndexOf(';', start) with
+                    | -1 -> text.Length
+                    | endIndex -> endIndex
+
+                let template =
+                    literals
+                    |> List.filter (fun literal -> literal.Start >= start && literal.Start < statementEnd)
+
+                let existing =
+                    match index.TryGetValue name with
+                    | true, found -> found
+                    | _ -> []
+
+                index.[name] <- existing @ template
+
+        index |> Seq.map (fun entry -> entry.Key, entry.Value) |> Map.ofSeq
 
     let scan (root: string) : SecretLogFinding list =
         let findings = ResizeArray<SecretLogFinding>()
@@ -127,6 +166,23 @@ module SecretLogGuard =
                     | Some word -> report relativePath literal.Line name word
                     | None -> ()
 
+        let files = Repo.enumerateSourceFiles root [ "src"; "tools"; "tests"; "bench" ] [ ".cs" ]
+
+        let texts =
+            files
+            |> List.map (fun relativePath -> relativePath, File.ReadAllText(Path.Combine(root, relativePath)))
+
+        let templates =
+            texts
+            |> List.groupBy (fun (relativePath, _) -> projectDirectory root relativePath)
+            |> List.map (fun (directory, sources) -> directory, templateIndex (sources |> List.map snd))
+            |> Map.ofList
+
+        let projectTemplates (relativePath: string) : Map<string, CSharpDeclarations.StringLiteral list> =
+            match templates.TryFind(projectDirectory root relativePath) with
+            | Some index -> index
+            | None -> Map.empty
+
         let inspect (relativePath: string) (text: string) (code: string) (start: int) (finish: int) =
             let literals =
                 CSharpDeclarations.stringLiterals text
@@ -134,16 +190,19 @@ module SecretLogGuard =
 
             inspectLiterals relativePath literals
 
-            // `[LoggerMessage(Message = Template)]` with `const string Template = "...";` in the same file.
+            // `[LoggerMessage(Message = Template)]` with `const string Template` anywhere in the project.
             let span = code.Substring(start, finish - start)
             let matched = messageIdentifierPattern.Matches span
+            let projectIndex = projectTemplates relativePath
 
             for index in 0 .. matched.Count - 1 do
                 let name = matched.[index].Groups.["name"].Value
-                constTemplateLiterals text name |> inspectLiterals relativePath
 
-        for relativePath in Repo.enumerateSourceFiles root [ "src"; "tools"; "tests"; "bench" ] [ ".cs" ] do
-            let text = File.ReadAllText(Path.Combine(root, relativePath))
+                match projectIndex.TryFind name with
+                | Some literals -> inspectLiterals relativePath literals
+                | None -> ()
+
+        for relativePath, text in texts do
             let code = CSharpDeclarations.codeOnly text
 
             let attributes = loggerMessagePattern.Matches code

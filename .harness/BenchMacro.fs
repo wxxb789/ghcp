@@ -25,10 +25,14 @@ module BenchMacro =
     /// The mock rejects a Copilot chat request without this bearer (MockCredentials.CopilotBearer).
     let private mockBearer = "mock-copilot-token-0001"
 
-    let private readLoadResult (stdout: string) : JsonDocument =
-        match Output.nonEmptyLines stdout |> Array.tryLast with
-        | Some line -> JsonDocument.Parse(line)
-        | None -> failwith "load client produced no JSON result"
+    /// The load client writes its result to a file rather than stdout: a 200,000-request window carries
+    /// megabytes of raw samples, and `Proc.MaxCaptureBytes` elides the middle of a captured pipe, which
+    /// leaves a JSON suffix that parses as nothing.
+    let readResultFile (path: string) : JsonDocument =
+        if not (File.Exists path) then
+            failwithf "load client wrote no result file: %s" path
+
+        JsonDocument.Parse(File.ReadAllText path)
 
     let private latency (document: JsonDocument) (percentile: string) : double =
         document.RootElement.GetProperty("latency_us").GetProperty(percentile).GetDouble()
@@ -153,6 +157,8 @@ module BenchMacro =
         let loadExecutable = executable "tools/Ghcp.LoadClient/Ghcp.LoadClient.csproj"
         let requestPath = Path.Combine(root, "bench", "scenarios", "s1", "request.json")
         let children = new System.Collections.Generic.List<Proc.ChildProcess>()
+        let resultDirectory = Path.Combine(Path.GetTempPath(), "ghcp-bench-" + Guid.NewGuid().ToString("N"))
+        Directory.CreateDirectory resultDirectory |> ignore
 
         try
             let mockPort = Proc.findFreePort ()
@@ -169,6 +175,9 @@ module BenchMacro =
             children.Add mock
 
             let runLoad (target: string) (url: string) : JsonDocument =
+                let resultPath =
+                    Path.Combine(resultDirectory, sprintf "%s-%s.json" target (Guid.NewGuid().ToString("N")))
+
                 let arguments =
                     [ "--url"
                       url
@@ -183,11 +192,15 @@ module BenchMacro =
                       "--warmup"
                       string options.Warmup
                       "--bearer"
-                      mockBearer ]
+                      mockBearer
+                      "--result-file"
+                      resultPath ]
 
                 let result = Proc.runCapture root [] (Some(TimeSpan.FromMinutes 20.0)) loadExecutable arguments
                 Proc.requireSuccess (sprintf "load client %s" target) result
-                readLoadResult result.Stdout
+                let document = readResultFile resultPath
+                File.Delete resultPath
+                document
 
             let runLoads (target: string) (url: string) : JsonDocument list =
                 [ for _ in 1 .. options.Repetitions -> runLoad target url ]
@@ -284,3 +297,6 @@ module BenchMacro =
         finally
             for child in children do
                 Proc.stopChild child
+
+            if Directory.Exists resultDirectory then
+                Directory.Delete(resultDirectory, recursive = true)

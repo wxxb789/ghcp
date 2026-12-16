@@ -6,7 +6,9 @@ namespace Ghcp.Kernel.Sse;
 /// <summary>
 /// Incremental server-sent events parser. Every complete line is consumed from the supplied
 /// <see cref="SequenceReader{T}"/>; a frame stays pending until its dispatching blank line arrives, so
-/// the caller may append more bytes and resume without losing partial fields.
+/// the caller may append more bytes and resume without losing partial fields. At end of stream the
+/// caller passes <c>isFinalBlock: true</c> so a trailing CR completes its line instead of waiting for
+/// a following byte that never arrives.
 /// Dispatched payloads borrow this reader's scratch buffer until the next <see cref="TryRead"/>
 /// or <see cref="Dispose"/> call.
 /// </summary>
@@ -31,11 +33,16 @@ public sealed class SseFrameReader : IDisposable
     /// needs another byte to distinguish CR from CRLF. On success <paramref name="frame"/> is borrowed
     /// until the next <see cref="TryRead"/> or <see cref="Dispose"/> call.
     /// </summary>
-    public bool TryRead(scoped ref SequenceReader<byte> reader, out SseFrame frame)
+    /// <param name="isFinalBlock">
+    /// <see langword="true"/> once the caller will append no more bytes: a stream that ends
+    /// <c>data: tail\r\r</c> then dispatches, because the trailing CR is a line end at EOF. An event
+    /// still missing its blank line is discarded, as the SSE spec requires.
+    /// </param>
+    public bool TryRead(scoped ref SequenceReader<byte> reader, out SseFrame frame, bool isFinalBlock = false)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
 
-        while (TryReadLine(ref reader, out ReadOnlySequence<byte> line))
+        while (TryReadLine(ref reader, isFinalBlock, out ReadOnlySequence<byte> line))
         {
             if (_atStart)
             {
@@ -80,7 +87,7 @@ public sealed class SseFrameReader : IDisposable
         ResetFrame();
     }
 
-    private static bool TryReadLine(ref SequenceReader<byte> reader, out ReadOnlySequence<byte> line)
+    private static bool TryReadLine(ref SequenceReader<byte> reader, bool isFinalBlock, out ReadOnlySequence<byte> line)
     {
         SequenceReader<byte> local = reader;
 
@@ -92,7 +99,7 @@ public sealed class SseFrameReader : IDisposable
         local.TryRead(out byte terminator);
         if (terminator == CarriageReturn)
         {
-            if (local.End)
+            if (local.End && !isFinalBlock)
             {
                 line = default;
                 return false;

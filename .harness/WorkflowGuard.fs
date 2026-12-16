@@ -154,6 +154,17 @@ module WorkflowGuard =
             else
                 tryKeyValue (listItemContent line.Trimmed))
 
+    /// Entries of a one-line flow mapping: `env: { A: 1, B: 2 }` -> [ ("A", "1"); ("B", "2") ].
+    let private flowEntries (text: string) : (string * string) list =
+        match text.IndexOf('{'), text.IndexOf('}') with
+        | openIndex, closeIndex when openIndex >= 0 && closeIndex > openIndex ->
+            text
+                .Substring(openIndex + 1, closeIndex - openIndex - 1)
+                .Split(',')
+            |> Array.choose (fun entry -> tryKeyValue (listItemContent (entry.Trim())))
+            |> Array.toList
+        | _ -> []
+
     /// `key:` with nothing after the colon opens a mapping block.
     let private isMappingHeader (line: LineInfo) : bool =
         match tryKeyValue (listItemContent line.Trimmed) with
@@ -234,32 +245,50 @@ module WorkflowGuard =
                 | _ -> ()
 
             // `permissions: write-all` grants every scope; the design wants an explicit `contents: read`.
+            let allowedWriteScopes =
+                if fileName.Equals("release.yml", StringComparison.Ordinal) then
+                    [ "contents" ]
+                else
+                    []
+
+            /// Block form and `{ scope: access }` flow form; `None` for a scalar `write-all`/`read-all`.
+            let permissionEntries (header: LineInfo) : (string * string) list option =
+                match tryKeyValue header.Trimmed with
+                | Some(_, value) when value.Length > 0 ->
+                    if value.TrimStart().StartsWith("{", StringComparison.Ordinal) then
+                        Some(flowEntries value)
+                    else
+                        None
+                | _ -> Some(blockAfter lines header |> windowEntries)
+
+            let addExcessWrites (level: string) (line: LineInfo) (skip: string list) =
+                for key, raw in permissionEntries line |> Option.defaultValue [] do
+                    let granted = unquote raw
+
+                    if not (List.contains key skip) && granted = "write" && not (List.contains key allowedWriteScopes) then
+                        add "WF.permissions-missing" path line.Number (sprintf "%s grants %s: write" level key)
+
             match topLevelKey lines "permissions" with
             | None -> add "WF.permissions-missing" path 1 "no top-level permissions: block"
             | Some header ->
-                match tryKeyValue header.Trimmed with
-                | Some(_, value) when value.Length > 0 ->
-                    add
-                        "WF.permissions-missing"
-                        path
-                        header.Number
-                        (sprintf "permissions must be a block that grants contents: read (found '%s')" value)
-                | _ ->
-                    let entries = blockAfter lines header |> windowEntries
-
-                    match entries |> List.tryFind (fun (key, _) -> key = "contents") with
-                    | None ->
+                match permissionEntries header with
+                | None ->
+                    match tryKeyValue header.Trimmed with
+                    | Some(_, value) ->
                         add
                             "WF.permissions-missing"
                             path
                             header.Number
-                            "permissions does not grant contents: read"
+                            (sprintf "permissions must be a block that grants contents: read (found '%s')" (unquote value))
+                    | None -> ()
+                | Some entries ->
+                    match entries |> List.tryFind (fun (key, _) -> key = "contents") with
+                    | None ->
+                        add "WF.permissions-missing" path header.Number "permissions does not grant contents: read"
                     | Some(_, granted) ->
                         let granted = unquote granted
 
-                        let allowed =
-                            granted = "read"
-                            || (granted = "write" && fileName.Equals("release.yml", StringComparison.Ordinal))
+                        let allowed = granted = "read" || (granted = "write" && List.contains "contents" allowedWriteScopes)
 
                         if not allowed then
                             add
@@ -267,6 +296,8 @@ module WorkflowGuard =
                                 path
                                 header.Number
                                 (sprintf "permissions grants contents: %s" granted)
+
+                    addExcessWrites "top-level permissions" header [ "contents" ]
 
             match topLevelKey lines "env" with
             | None -> add "WF.telemetry-env" path 1 "no workflow-level env: block"
@@ -288,33 +319,79 @@ module WorkflowGuard =
                         (sprintf "workflow env does not set 1 for %s" (String.Join(", ", missing)))
 
             // A job- or step-level env: can override the workflow default; telemetry stays on only at 1.
+            let reportOverride (line: LineInfo) (key: string) (value: string) =
+                let value = unquote value
+
+                if value <> "1" then
+                    add
+                        "WF.telemetry-env"
+                        path
+                        line.Number
+                        (sprintf "%s is %s at this level; it must be 1 wherever it is set" key value)
+
             for line in lines do
-                match tryKeyValue (listItemContent line.Trimmed) with
-                | Some(key, value) when (telemetryVariables |> List.contains key) ->
-                    if unquote value <> "1" then
-                        add
-                            "WF.telemetry-env"
-                            path
-                            line.Number
-                            (sprintf "%s is %s at this level; it must be 1 wherever it is set" key (unquote value))
+                let content = listItemContent line.Trimmed
+
+                match tryKeyValue content with
+                | Some(key, value) when (telemetryVariables |> List.contains key) -> reportOverride line key value
                 | _ -> ()
 
-            // Only ci.yml owns the tier-1 publish matrix; bench.yml/release.yml have their own jobs.
-            if fileName.Equals(CiWorkflow, StringComparison.Ordinal) then
-                match topLevelKey lines "jobs" with
-                | None -> add "WF.tier1-rids" path 1 "no jobs: section"
-                | Some jobsHeader ->
-                    let jobsSection = blockAfter lines jobsHeader
+                // `env: { DOTNET_NOLOGO: 0 }` carries the override in a flow mapping the block scan cannot see.
+                for key, value in flowEntries content do
+                    if telemetryVariables |> List.contains key then
+                        reportOverride line key value
 
-                    let nonBlank =
-                        jobsSection |> List.filter (fun line -> line.Trimmed.Length > 0)
-
+            let jobs =
+                topLevelKey lines "jobs"
+                |> Option.map (fun header ->
+                    let section = blockAfter lines header
+                    let nonBlank = section |> List.filter (fun line -> line.Trimmed.Length > 0)
                     let jobIndent = if nonBlank.IsEmpty then 0 else nonBlank.Head.Indent
 
-                    let jobHeaders =
+                    let headers =
                         nonBlank
                         |> List.filter (fun line -> line.Indent = jobIndent && isMappingHeader line)
 
+                    header, section, headers)
+
+            // A job-level `permissions:` replaces the workflow grant for that job, so a write scope the
+            // workflow does not allowlist is a widened token even though the top-level block is narrow.
+            match jobs with
+            | None -> ()
+            | Some(_, section, headers) ->
+                for jobHeader in headers do
+                    let body =
+                        blockAfter section jobHeader |> List.filter (fun line -> line.Trimmed.Length > 0)
+
+                    match body with
+                    | [] -> ()
+                    | first :: _ ->
+                        body
+                        |> List.filter (fun line ->
+                            line.Indent = first.Indent
+                            && (match tryKeyValue line.Trimmed with
+                                | Some(key, _) -> key = "permissions"
+                                | None -> false))
+                        |> List.iter (fun line ->
+                            match permissionEntries line with
+                            | None ->
+                                match tryKeyValue line.Trimmed with
+                                | Some(_, value) when unquote value <> "read-all" ->
+                                    add
+                                        "WF.permissions-missing"
+                                        path
+                                        line.Number
+                                        (sprintf
+                                            "job-level permissions is '%s'; grant only the scopes the job needs"
+                                            (unquote value))
+                                | _ -> ()
+                            | Some _ -> addExcessWrites "job-level permissions" line [])
+
+            // Only ci.yml owns the tier-1 publish matrix; bench.yml/release.yml have their own jobs.
+            if fileName.Equals(CiWorkflow, StringComparison.Ordinal) then
+                match jobs with
+                | None -> add "WF.tier1-rids" path 1 "no jobs: section"
+                | Some(jobsHeader, jobsSection, jobHeaders) ->
                     match jobHeaders |> List.tryFind (fun line ->
                         match tryKeyValue line.Trimmed with
                         | Some(key, _) -> key = "tier1"

@@ -5,6 +5,7 @@ module SelfTest =
     open System
     open System.Globalization
     open System.IO
+    open System.Text.Json
     open System.Text.RegularExpressions
     open CSharpDeclarations
 
@@ -49,6 +50,7 @@ module SelfTest =
     let private guardExpectations : (string * string * string) list =
         [ "platform-guard", "fail-os-check", "R9.os-check-outside-platform"
           "platform-guard", "fail-static-import", "R9.os-check-outside-platform"
+          "platform-guard", "fail-using-alias", "R9.os-check-outside-platform"
           "platform-guard", "fail-nested-platform", "R9.os-check-outside-platform"
           "platform-guard", "fail-directive", "R9.platform-directive"
           "slice-deps-guard", "fail-unlisted", "SLICE.unlisted-dependency"
@@ -60,8 +62,11 @@ module SelfTest =
           "workflow-guard", "fail-permissions", "WF.permissions-missing"
           "workflow-guard", "fail-write-all", "WF.permissions-missing"
           "workflow-guard", "fail-contents-write", "WF.permissions-missing"
+          "workflow-guard", "fail-job-permissions", "WF.permissions-missing"
+          "workflow-guard", "fail-job-write-all", "WF.permissions-missing"
           "workflow-guard", "fail-telemetry", "WF.telemetry-env"
           "workflow-guard", "fail-job-telemetry", "WF.telemetry-env"
+          "workflow-guard", "fail-flow-telemetry", "WF.telemetry-env"
           "workflow-guard", "fail-rids", "WF.tier1-rids"
           "workflow-guard", "fail-pin", "WF.setup-dotnet-pin"
           "filetype-guard", "fail-script", "FT.script"
@@ -79,6 +84,9 @@ module SelfTest =
           "secret-log-guard", "fail-token", "SECRETLOG.banned-placeholder"
           "secret-log-guard", "fail-body", "SECRETLOG.banned-placeholder"
           "secret-log-guard", "fail-const-template", "SECRETLOG.banned-placeholder"
+          "secret-log-guard", "fail-const-other-class", "SECRETLOG.banned-placeholder"
+          "secret-log-guard", "fail-access-tokens", "SECRETLOG.banned-placeholder"
+          "secret-log-guard", "fail-authorization-bytes", "SECRETLOG.banned-placeholder"
           "secret-log-guard", "fail-prompt", "SECRETLOG.banned-placeholder" ]
 
     let private kindName (kind: DeclarationKind) : string =
@@ -298,6 +306,50 @@ module SelfTest =
 
         let rendered = BenchReport.render rows
 
+        let oversizedResult =
+            let directory = Path.Combine(Path.GetTempPath(), "ghcp-selftest-load-" + Guid.NewGuid().ToString("N"))
+            let path = Path.Combine(directory, "result.json")
+            let samples = 200_000
+            Directory.CreateDirectory directory |> ignore
+
+            try
+                do
+                    use stream = new MemoryStream()
+
+                    do
+                        use writer = new Utf8JsonWriter(stream)
+                        writer.WriteStartObject()
+                        writer.WriteNumber("measured_requests", samples)
+                        writer.WriteNumber("errors", 0)
+                        writer.WriteStartObject("latency_us")
+                        writer.WriteNumber("p50", 12.5)
+                        writer.WriteNumber("p99", 41.0)
+                        writer.WriteEndObject()
+                        writer.WriteStartArray("samples_us")
+
+                        for index in 0 .. samples - 1 do
+                            writer.WriteNumberValue(float index / 1000.0)
+
+                        writer.WriteEndArray()
+                        writer.WriteEndObject()
+
+                    File.WriteAllText(path, Text.Encoding.UTF8.GetString(stream.ToArray()))
+
+                let size = FileInfo(path).Length
+                use document = BenchMacro.readResultFile path
+                let samplesRead = document.RootElement.GetProperty("samples_us").GetArrayLength()
+
+                let measuredRead =
+                    document.RootElement.GetProperty("measured_requests").GetInt32()
+
+                (size > int64 Proc.MaxCaptureBytes
+                 && samplesRead = samples
+                 && measuredRead = samples,
+                 sprintf "%d bytes (> %d capture limit), %d samples read back" size Proc.MaxCaptureBytes samplesRead)
+            finally
+                if Directory.Exists directory then
+                    Directory.Delete(directory, recursive = true)
+
         [ ("bench.compare-regression",
            regression.Regression
            && lastLine regression.Lines = "compare: regression"
@@ -335,7 +387,8 @@ module SelfTest =
           ("bench.report-deterministic",
            rendered = BenchReport.render rows
            && rendered.Contains("bench/results/", StringComparison.Ordinal),
-           sprintf "%d rows, %d chars" rows.Length rendered.Length) ]
+           sprintf "%d rows, %d chars" rows.Length rendered.Length)
+          ("bench.load-result-file", fst oversizedResult, snd oversizedResult) ]
 
     let run (root: string) : SelfTestResult list =
         let results = ResizeArray<SelfTestResult>()
