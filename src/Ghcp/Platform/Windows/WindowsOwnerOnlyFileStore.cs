@@ -109,13 +109,15 @@ public sealed class WindowsOwnerOnlyFileStore : IOwnerOnlyFileStore
             }
             catch (IOException ex) when (IsSharingViolation(ex))
             {
+                Task delay = Task.Delay(RenameRetryDelays[attempt], _timeProvider, cancellationToken);
                 _onRenameRetry?.Invoke(attempt);
-                await Task.Delay(RenameRetryDelays[attempt], _timeProvider, cancellationToken);
+                await delay;
             }
             catch (UnauthorizedAccessException)
             {
+                Task delay = Task.Delay(RenameRetryDelays[attempt], _timeProvider, cancellationToken);
                 _onRenameRetry?.Invoke(attempt);
-                await Task.Delay(RenameRetryDelays[attempt], _timeProvider, cancellationToken);
+                await delay;
             }
         }
 

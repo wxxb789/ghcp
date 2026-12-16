@@ -206,7 +206,8 @@ public static class StartCommand
         if (!environment.IsInteractiveTerminal)
         {
             throw new StartOriginUsageException(
-                "no GitHub token: pass --github-token, set " + GhcpEnvironment.GitHubToken + ", or run `ghcp auth`");
+                "no GitHub token: pass --github-token, set " + GhcpEnvironment.GitHubToken
+                + ", or run `ghcp auth` (stdin and stderr are redirected)");
         }
 
         (string authorizedToken, _) = await deviceFlow.AuthorizeAsync(

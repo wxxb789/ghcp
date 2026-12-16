@@ -22,7 +22,7 @@ public sealed class DeviceFlowTests
     [Test, Timeout(10_000)]
     public async Task PendingPollsAtIntervalPlusOneAndSlowDownAddsFiveSecondsCumulatively(CancellationToken ct)
     {
-        var clock = new FakeTimeProvider(new DateTimeOffset(2026, 12, 16, 0, 0, 0, TimeSpan.Zero));
+        var clock = new ObservingFakeTimeProvider(new DateTimeOffset(2026, 12, 16, 0, 0, 0, TimeSpan.Zero));
         var pollTimes = new List<DateTimeOffset>();
         var script = new Queue<string>(["authorization_pending", "slow_down", "slow_down", "token"]);
         TaskCompletionSource[] pollSignals = Enumerable.Range(0, 5)
@@ -59,24 +59,30 @@ public sealed class DeviceFlowTests
         await using (sp)
         {
             DeviceCodeGrant grant = await client.RequestDeviceCodeAsync(GitHubBase, CancellationToken.None);
+            long poll1Sequence = clock.TimerSequence;
             Task<string> pollTask = client.PollAccessTokenAsync(GitHubBase, grant, CancellationToken.None);
 
             // Poll 1 happened at t=0 (pending -> next delay 31s)
             await pollSignals[1].Task.WaitAsync(ct);
+            await clock.WaitForTimerAsync(TimeSpan.FromSeconds(31), poll1Sequence);
             clock.Advance(TimeSpan.FromSeconds(30));
             await YieldAsync();
             await Assert.That(pollTimes.Count).IsEqualTo(1);
 
             // t=31 -> Poll 2 (slow_down -> interval becomes 31+5 = 36s)
+            long poll2Sequence = clock.TimerSequence;
             clock.Advance(TimeSpan.FromSeconds(1));
             await pollSignals[2].Task.WaitAsync(ct);
+            await clock.WaitForTimerAsync(TimeSpan.FromSeconds(36), poll2Sequence);
             clock.Advance(TimeSpan.FromSeconds(35));
             await YieldAsync();
             await Assert.That(pollTimes.Count).IsEqualTo(2);
 
             // t=67 -> Poll 3 (slow_down -> interval becomes 36+5 = 41s)
+            long poll3Sequence = clock.TimerSequence;
             clock.Advance(TimeSpan.FromSeconds(1));
             await pollSignals[3].Task.WaitAsync(ct);
+            await clock.WaitForTimerAsync(TimeSpan.FromSeconds(41), poll3Sequence);
             clock.Advance(TimeSpan.FromSeconds(40));
             await YieldAsync();
             await Assert.That(pollTimes.Count).IsEqualTo(3);
@@ -146,16 +152,18 @@ public sealed class DeviceFlowTests
     [Test, Timeout(10_000)]
     public async Task PollPassingExpiresInDeadlineStopsWithExpiredErrorAndWritesNothing(CancellationToken ct)
     {
-        var clock = new FakeTimeProvider(new DateTimeOffset(2026, 12, 16, 0, 0, 0, TimeSpan.Zero));
+        var clock = new ObservingFakeTimeProvider(new DateTimeOffset(2026, 12, 16, 0, 0, 0, TimeSpan.Zero));
         int polls = 0;
         TaskCompletionSource[] pollSignals = Enumerable.Range(0, 4)
             .Select(_ => new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously))
             .ToArray();
+        long[] signalSequences = new long[pollSignals.Length];
         var handler = new DelegateHttpHandler((req, _) =>
         {
             int count = Interlocked.Increment(ref polls);
             if (count < pollSignals.Length)
             {
+                signalSequences[count] = clock.TimerSequence;
                 pollSignals[count].TrySetResult();
             }
 
@@ -169,8 +177,10 @@ public sealed class DeviceFlowTests
             Task<string> pollTask = client.PollAccessTokenAsync(GitHubBase, grant, CancellationToken.None);
 
             await pollSignals[1].Task.WaitAsync(ct);
+            await clock.WaitForTimerAsync(TimeSpan.FromSeconds(31), signalSequences[1]);
             clock.Advance(TimeSpan.FromSeconds(31));
             await pollSignals[2].Task.WaitAsync(ct);
+            await clock.WaitForTimerAsync(TimeSpan.FromSeconds(29), signalSequences[2]);
             clock.Advance(TimeSpan.FromSeconds(29));
 
             GitHubDeviceFlowException? caught = null;
@@ -234,7 +244,8 @@ public sealed class DeviceFlowTests
 
             // Poll 1 starts at t=0 and hangs; advancing 30s fires its per-request timeout (not yet at 70s deadline).
             await pollStarted[1].Task.WaitAsync(ct);
-            Task interPollDelayRegistered = clock.WaitForTimerWithDueTimeAsync(TimeSpan.FromSeconds(31));
+            long interPollDelaySequence = clock.TimerSequence;
+            Task interPollDelayRegistered = clock.WaitForTimerAsync(TimeSpan.FromSeconds(31), interPollDelaySequence);
             clock.Advance(TimeSpan.FromSeconds(30));
             await pollTimedOut[1].Task.WaitAsync(ct);
             // Deterministically wait until PollAccessTokenAsync has registered its 31s inter-poll Task.Delay timer!
@@ -266,16 +277,18 @@ public sealed class DeviceFlowTests
     [Test, Timeout(10_000)]
     public async Task FiveHundredAndTransportErrorKeepPollingUntilToken(CancellationToken ct)
     {
-        var clock = new FakeTimeProvider(new DateTimeOffset(2026, 12, 16, 0, 0, 0, TimeSpan.Zero));
+        var clock = new ObservingFakeTimeProvider(new DateTimeOffset(2026, 12, 16, 0, 0, 0, TimeSpan.Zero));
         int pollAttempt = 0;
         TaskCompletionSource[] pollSignals = Enumerable.Range(0, 4)
             .Select(_ => new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously))
             .ToArray();
+        long[] signalSequences = new long[pollSignals.Length];
         var handler = new DelegateHttpHandler((req, _) =>
         {
             int n = Interlocked.Increment(ref pollAttempt);
             if (n < pollSignals.Length)
             {
+                signalSequences[n] = clock.TimerSequence;
                 pollSignals[n].TrySetResult();
             }
 
@@ -294,8 +307,10 @@ public sealed class DeviceFlowTests
             Task<string> pollTask = client.PollAccessTokenAsync(GitHubBase, grant, CancellationToken.None);
 
             await pollSignals[1].Task.WaitAsync(ct);
+            await clock.WaitForTimerAsync(TimeSpan.FromSeconds(31), signalSequences[1]);
             clock.Advance(TimeSpan.FromSeconds(31));
             await pollSignals[2].Task.WaitAsync(ct);
+            await clock.WaitForTimerAsync(TimeSpan.FromSeconds(31), signalSequences[2]);
             clock.Advance(TimeSpan.FromSeconds(31));
 
             string token = await pollTask;
@@ -448,56 +463,6 @@ public sealed class DeviceFlowTests
 
     private static HttpResponseMessage JsonResponse(string json) =>
         new(HttpStatusCode.OK) { Content = new StringContent(json, Encoding.UTF8, "application/json") };
-
-    private sealed class ObservingFakeTimeProvider : FakeTimeProvider
-    {
-        private readonly object _gate = new();
-        private readonly List<(TimeSpan ExpectedDueTime, TaskCompletionSource Signal)> _waiters = [];
-
-        public ObservingFakeTimeProvider(DateTimeOffset start)
-            : base(start)
-        {
-        }
-
-        public Task WaitForTimerWithDueTimeAsync(TimeSpan dueTime)
-        {
-            var tcs = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-            lock (_gate)
-            {
-                _waiters.Add((dueTime, tcs));
-            }
-
-            return tcs.Task;
-        }
-
-        public override ITimer CreateTimer(TimerCallback callback, object? state, TimeSpan dueTime, TimeSpan period)
-        {
-            ITimer timer = base.CreateTimer(callback, state, dueTime, period);
-            List<TaskCompletionSource>? toSignal = null;
-            lock (_gate)
-            {
-                for (int i = _waiters.Count - 1; i >= 0; i--)
-                {
-                    if (_waiters[i].ExpectedDueTime == dueTime)
-                    {
-                        toSignal ??= [];
-                        toSignal.Add(_waiters[i].Signal);
-                        _waiters.RemoveAt(i);
-                    }
-                }
-            }
-
-            if (toSignal is not null)
-            {
-                foreach (TaskCompletionSource signal in toSignal)
-                {
-                    signal.TrySetResult();
-                }
-            }
-
-            return timer;
-        }
-    }
 
     private static async Task YieldAsync()
     {

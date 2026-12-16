@@ -21,12 +21,12 @@ This host cannot reach `api.nuget.org` and exports `CI=true`:
 
 | Command | Exit | Key output |
 |---|---|---|
-| `env -u CI NuGetAudit=false dotnet fsi build.fsx gate --json` | 0 | `ok: true`, 16 passed, 0 failed, 0 skipped: `build` (Release, warnaserror, locked restore), `format` (no changes), `harness-compile`, 8 guards 0 findings, `secrets` (`no leaks`), `self-test` (87 cases), `test` (codec 62/0, host 60/0), `test-aot` (JIT 62/0; AOT 62/0, 28.98 MB), `smoke` (13 checks) |
+| `env -u CI NuGetAudit=false dotnet fsi build.fsx gate --json` | 0 | `ok: true`, 16 passed, 0 failed, 0 skipped: `build` (Release, warnaserror, locked restore), `format` (no changes), `harness-compile`, 8 guards 0 findings, `secrets` (`no leaks`), `self-test` (87 cases), `test` (codec 63/0, host 60/0), `test-aot` (JIT 63/0; AOT 63/0, 29.00 MB), `smoke` (13 checks) |
 | `dotnet fsi build.fsx self-test` | 0 | `SELF-TEST: PASS (87 cases)` |
 | `env -u CI NuGetAudit=false dotnet fsi build.fsx smoke` | 0 | `SMOKE: PASS (13 checks)` — all 9 0001 cases plus `auth device-flow pending,token` (`dpapi:v1: true`), `start from store chat S1`, `revokeCopilotTokens replay S1` (`exchanges 2`), `import-ghc-proxy fixture` (`sourceUnchanged=true`) |
-| Linux container (`mcr.microsoft.com/dotnet/sdk:11.0`, non-root `1000:1000`) | 0 | CodecTests 62/0, HostTests 60/0, Unix mutations U1/U3/U4/U6 all red |
+| Linux container (`mcr.microsoft.com/dotnet/sdk:11.0`, non-root `1000:1000`) | 0 | CodecTests 63/0, HostTests 60/0, Unix mutations U1/U3/U4/U6 all red; round-2 umask and repair-message mutations red (exit 2) |
 
-Guard scope in the final gate: `loc-guard` 149 source files, `naming-guard` 118 C# files,
+Guard scope in the final gate: `loc-guard` 150 source files, `naming-guard` 119 C# files,
 `platform-guard` 0 findings, `slice-deps-guard` 0 findings, `lockfile-guard` 0 findings,
 `secret-log-guard` 0 findings, `secrets` `no leaks`.
 
@@ -34,9 +34,9 @@ Guard scope in the final gate: `loc-guard` 149 source files, `naming-guard` 118 
 
 | Runner | Command | Total | Failed | Binary |
 |---|---|---|---|---|
-| JIT (`win-x64`) | `gate` check `test` | 62 | 0 | - |
-| NativeAOT (`win-x64`) | `gate` check `test-aot` (publish + run) | 62 | 0 | 28.98 MB |
-| JIT (`linux-x64`, Docker non-root) | `dotnet test Ghcp.CodecTests` | 62 | 0 | - |
+| JIT (`win-x64`) | `gate` check `test` | 63 | 0 | - |
+| NativeAOT (`win-x64`) | `gate` check `test-aot` (publish + run) | 63 | 0 | 29.00 MB |
+| JIT (`linux-x64`, Docker non-root) | `dotnet test Ghcp.CodecTests` | 63 | 0 | - |
 | `linux-x64` AOT, `osx-arm64` | PR CI run (pending push) | pending CI | pending CI | pending CI |
 
 `tests/Ghcp.CodecTests/Platform/PlatformSeamTests.cs` runs inside `Ghcp.CodecTests` (both JIT and
@@ -91,9 +91,41 @@ the named test failure was observed, and the file was restored verbatim before r
 | 401 | `_inFlightRefresh` single-flight check disabled | `CopilotTokenLifecycleTests.TenConcurrent401sShareOneRefreshAndReplayOnceEach` failed (`Expected to be 2`) |
 | Import | `DecodeCanonical` skipped during import preparation | `GhcProxyImportTests.ImportRefusesInvalidBase64LegacyConfigBackupAndExistingDestWithoutCreatingDestDir` failed (`Expected to be 1`) |
 | Secrets | Token logged via non-banned `[LoggerMessage]` placeholder `{OpaqueValue}` | `SecretHygieneTests.FullLifecycleNeverLogsTokensAndConsoleOnlyPrintsWithShowToken(False)` failed (`Expected to be false`) |
+| Platform (Unix explicit modes, round 2) | `UnixOwnerOnlyFileStore` drops `DirectoryMode` from `Directory.CreateDirectory` and `UnixCreateMode = FileMode` from `FileStreamOptions` (Linux container, non-root) | `PlatformSeamTests.OwnerOnlyFileStoreEnforcesAndRepairsCurrentOsPermissions` failed with exit 2 under both `umask 077` and `umask 000` (`Expected to be equal to UserExecute, UserWrite, UserRead`, received `0777` directory mode) |
+| Platform (Unix repair message, round 2) | `TryDescribePermissionProblem` reports missing owner bits as `"overly permissive"` (Linux container, non-root) | `PlatformSeamTests.OwnerOnlyFileStoreEnforcesAndRepairsCurrentOsPermissions` failed with exit 2 (`Expected to be equal to "Repaired missing owner directory permissions..."`) |
 
 Unix platform mutations (U1, U3, U4, U6) were proven red locally in a non-root Linux container
 (`mcr.microsoft.com/dotnet/sdk:11.0`, `-u 1000:1000`).
+
+## Review round 2 fixes and proofs (2026-12-16)
+
+- **N1 (rename-retry hook race).** `WindowsOwnerOnlyFileStore.MoveWithRetryAsync` creates the
+  `Task.Delay(..., _timeProvider, ...)` before invoking `_onRenameRetry` in both the sharing-violation
+  and access-denied catch blocks, so the timer is registered before the test can advance the fake clock.
+  Proof: full `tests/Ghcp.CodecTests` suite ran **20/20** times on Windows (`win-x64`, Release, `--no-build`),
+  each run 63 tests / 0 failed, 0 failed runs (the pre-fix evidence was 7/24 failing full runs; 20/20 here).
+- **N2 (signal-before-timer fake-clock tests).** Added a shared `ObservingFakeTimeProvider` (tracks timer
+  creation sequences and waits for a due-time created after a captured sequence) and converted the
+  affected `DeviceFlowTests` and `CopilotTokenLifecycleTests` to await timer registration before each
+  `Advance`. Mutation proof: `DelegateHttpHandler.SendAsync` was changed to `await Task.Yield()` before
+  invoking the handler (asynchronous mock completion); `DeviceFlowTests` passed 9/9 and
+  `CopilotTokenLifecycleTests` passed 12/12 with the waits in place. No real-time sleeps were added.
+- **N3 (parity-matrix deltas).** Added delta rows `noninteractive-start`, `credentials-duplicate-keys`,
+  and `token-clamp` to `docs/design/parity-matrix.md` (all `Bytes: none`). `goals/0003` and
+  `docs/design/security.md` were aligned on the interactive-terminal definition and repair-message rule.
+- **N4 (interactive-terminal heuristic and seam).** `ProcessPlatformEnvironment.IsInteractiveTerminal` is
+  non-interactive only when stdin **and** stderr are both redirected (`IsInteractive(input, error)`);
+  `IPlatformEnvironment.IsInteractiveTerminal` is now an abstract member with no default. Added
+  `PlatformSeamTests.ProcessPlatformEnvironmentIsNonInteractiveOnlyWhenInputAndErrorAreRedirected`
+  covering all four redirection combinations (CodecTests 62 -> 63, JIT/AOT). The exit-2 message names
+  the redirected stdin/stderr condition.
+- **N5 (Unix creation modes and repair message).** `UnixOwnerOnlyFileStore` already passed explicit
+  `DirectoryMode` (`0700`) and `UnixCreateMode = FileMode` (`0600`) at creation; round 2 retained both,
+  added Linux-only in-test umask proofs for `umask 000` and `umask 077`, and changed the repair message
+  to distinguish `overly permissive`, `missing owner`, and both, for directories and files. Exact-message
+  assertions cover all three cases. Linux non-root container baseline: CodecTests 63/0. Mutation proofs:
+  removing the explicit modes failed the new mode assertion with exit 2 under both outer `umask 077` and
+  `umask 000`; changing the missing-owner message to `overly permissive` failed with exit 2.
 
 ## Design-doc updates
 
@@ -107,7 +139,8 @@ Unix platform mutations (U1, U3, U4, U6) were proven red locally in a non-root L
   row (operator decision #4).
 - `docs/design/parity-matrix.md`: updated `device-flow` delta with deadline and `--open-browser`
   (operator decision #2) and added `legacy-config-token-migration` delta (not ported; refused by
-  `import-ghc-proxy`).
+  `import-ghc-proxy`); round 2 added `noninteractive-start`, `credentials-duplicate-keys`, and
+  `token-clamp`.
 
 ## Residual risks and limits
 

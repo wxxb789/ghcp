@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Runtime.InteropServices;
 using System.Security.AccessControl;
 using System.Security.Principal;
 using System.Text;
@@ -13,7 +14,7 @@ using Microsoft.Extensions.Time.Testing;
 
 namespace Ghcp.CodecTests.Platform;
 
-public sealed class PlatformSeamTests
+public sealed partial class PlatformSeamTests
 {
     [Test]
     public async Task AppDataLocationsResolvePerOsAndHonorAbsoluteOverrideOnly()
@@ -202,6 +203,15 @@ public sealed class PlatformSeamTests
     }
 
     [Test]
+    public async Task ProcessPlatformEnvironmentIsNonInteractiveOnlyWhenInputAndErrorAreRedirected()
+    {
+        await Assert.That(ProcessPlatformEnvironment.IsInteractive(isInputRedirected: false, isErrorRedirected: false)).IsTrue();
+        await Assert.That(ProcessPlatformEnvironment.IsInteractive(isInputRedirected: true, isErrorRedirected: false)).IsTrue();
+        await Assert.That(ProcessPlatformEnvironment.IsInteractive(isInputRedirected: false, isErrorRedirected: true)).IsTrue();
+        await Assert.That(ProcessPlatformEnvironment.IsInteractive(isInputRedirected: true, isErrorRedirected: true)).IsFalse();
+    }
+
+    [Test, NotInParallel]
     public async Task OwnerOnlyFileStoreEnforcesAndRepairsCurrentOsPermissions()
     {
         string root = NewTempDirectory();
@@ -298,10 +308,57 @@ public sealed class PlatformSeamTests
                 var warnings = new List<string>();
                 byte[]? readBack = await store.ReadAllBytesAsync(filePath, warnings.Add, CancellationToken.None);
                 await Assert.That(readBack!.AsSpan().SequenceEqual(payload)).IsTrue();
-                await Assert.That(warnings.Any(w => w.Contains(appDir, StringComparison.Ordinal))).IsTrue();
-                await Assert.That(warnings.Any(w => w.Contains(filePath, StringComparison.Ordinal))).IsTrue();
+                await Assert.That(warnings.Count).IsEqualTo(2);
+                string directoryWarning = warnings.Single(w => w.Contains(appDir, StringComparison.Ordinal) && !w.Contains(filePath, StringComparison.Ordinal));
+                string fileWarning = warnings.Single(w => w.Contains(filePath, StringComparison.Ordinal));
+                await Assert.That(directoryWarning)
+                    .IsEqualTo($"Repaired overly permissive directory permissions on {appDir} (set mode 0700).");
+                await Assert.That(fileWarning)
+                    .IsEqualTo($"Repaired overly permissive file permissions on {filePath} (set mode 0600).");
                 await Assert.That(File.GetUnixFileMode(appDir)).IsEqualTo(UnixOwnerOnlyFileStore.DirectoryMode);
                 await Assert.That(File.GetUnixFileMode(filePath)).IsEqualTo(UnixOwnerOnlyFileStore.FileMode);
+
+                // Modes with missing owner bits are repaired and named as missing owner permissions, not as permissive.
+                UnixFileMode missingOwnerDir = UnixFileMode.UserRead | UnixFileMode.UserExecute;
+                UnixFileMode missingOwnerFile = UnixFileMode.UserRead;
+                File.SetUnixFileMode(appDir, missingOwnerDir);
+                File.SetUnixFileMode(filePath, missingOwnerFile);
+
+                var missingOwnerWarnings = new List<string>();
+                byte[]? missingOwnerRead = await store.ReadAllBytesAsync(filePath, missingOwnerWarnings.Add, CancellationToken.None);
+                await Assert.That(missingOwnerRead!.AsSpan().SequenceEqual(payload)).IsTrue();
+                await Assert.That(missingOwnerWarnings.Count).IsEqualTo(2);
+                string missingOwnerDirWarning = missingOwnerWarnings.Single(
+                    w => w.Contains(appDir, StringComparison.Ordinal) && !w.Contains(filePath, StringComparison.Ordinal));
+                string missingOwnerFileWarning = missingOwnerWarnings.Single(w => w.Contains(filePath, StringComparison.Ordinal));
+                await Assert.That(missingOwnerDirWarning)
+                    .IsEqualTo($"Repaired missing owner directory permissions on {appDir} (set mode 0700).");
+                await Assert.That(missingOwnerFileWarning)
+                    .IsEqualTo($"Repaired missing owner file permissions on {filePath} (set mode 0600).");
+                await Assert.That(File.GetUnixFileMode(appDir)).IsEqualTo(UnixOwnerOnlyFileStore.DirectoryMode);
+                await Assert.That(File.GetUnixFileMode(filePath)).IsEqualTo(UnixOwnerOnlyFileStore.FileMode);
+
+                // Both defects at once are named together.
+                UnixFileMode mixedDir = UnixFileMode.UserRead | UnixFileMode.UserExecute | UnixFileMode.GroupRead;
+                UnixFileMode mixedFile = UnixFileMode.UserRead | UnixFileMode.OtherRead;
+                File.SetUnixFileMode(appDir, mixedDir);
+                File.SetUnixFileMode(filePath, mixedFile);
+
+                var mixedWarnings = new List<string>();
+                byte[]? mixedRead = await store.ReadAllBytesAsync(filePath, mixedWarnings.Add, CancellationToken.None);
+                await Assert.That(mixedRead!.AsSpan().SequenceEqual(payload)).IsTrue();
+                await Assert.That(mixedWarnings.Count).IsEqualTo(2);
+                await Assert.That(mixedWarnings.Single(w => w.Contains(appDir, StringComparison.Ordinal) && !w.Contains(filePath, StringComparison.Ordinal)))
+                    .IsEqualTo($"Repaired overly permissive and missing owner directory permissions on {appDir} (set mode 0700).");
+                await Assert.That(mixedWarnings.Single(w => w.Contains(filePath, StringComparison.Ordinal)))
+                    .IsEqualTo($"Repaired overly permissive and missing owner file permissions on {filePath} (set mode 0600).");
+                await Assert.That(File.GetUnixFileMode(appDir)).IsEqualTo(UnixOwnerOnlyFileStore.DirectoryMode);
+                await Assert.That(File.GetUnixFileMode(filePath)).IsEqualTo(UnixOwnerOnlyFileStore.FileMode);
+
+                if (OperatingSystem.IsLinux())
+                {
+                    await VerifyCreationModesUnderBothUmaskSettingsAsync(root);
+                }
             }
         }
         finally
@@ -435,6 +492,52 @@ public sealed class PlatformSeamTests
         return sawUser;
     }
 
+    [System.Runtime.Versioning.UnsupportedOSPlatform("windows")]
+    private static async Task VerifyCreationModesUnderBothUmaskSettingsAsync(string root)
+    {
+        uint originalUmask = Umask(0);
+        try
+        {
+            await AssertCreatedModesAsync(
+                Path.Combine(root, "umask-000"),
+                Path.Combine(root, "umask-000", "credentials.json"));
+
+            _ = Umask(0x3F); // 077 octal
+            await AssertCreatedModesAsync(
+                Path.Combine(root, "umask-077"),
+                Path.Combine(root, "umask-077", "credentials.json"));
+        }
+        finally
+        {
+            _ = Umask(originalUmask);
+        }
+    }
+
+    [System.Runtime.Versioning.UnsupportedOSPlatform("windows")]
+    private static async Task AssertCreatedModesAsync(string appDir, string filePath)
+    {
+        var store = new UnixOwnerOnlyFileStore();
+        UnixFileMode? observedDirMode = null;
+        UnixFileMode? observedTempMode = null;
+
+        await store.WriteAtomicallyAsync(
+            filePath,
+            async (stream, ct) =>
+            {
+                observedDirMode = File.GetUnixFileMode(appDir);
+                observedTempMode = File.GetUnixFileMode(((FileStream)stream).Name);
+                await stream.WriteAsync("{}\n"u8.ToArray(), ct);
+            },
+            CancellationToken.None);
+
+        await Assert.That(observedDirMode).IsEqualTo(UnixOwnerOnlyFileStore.DirectoryMode);
+        await Assert.That(observedTempMode).IsEqualTo(UnixOwnerOnlyFileStore.FileMode);
+        await Assert.That(File.GetUnixFileMode(filePath)).IsEqualTo(UnixOwnerOnlyFileStore.FileMode);
+    }
+
+    [LibraryImport("libc", EntryPoint = "umask")]
+    private static partial uint Umask(uint mask);
+
     private static string NewTempDirectory()
     {
         string path = Path.Combine(Path.GetTempPath(), $"ghcp-platform-test-{Guid.NewGuid():N}");
@@ -468,5 +571,7 @@ public sealed class PlatformSeamTests
         public string GetHomeDirectory() => _home;
 
         public string GetLocalAppDataDirectory() => _localAppData;
+
+        public bool IsInteractiveTerminal => false;
     }
 }

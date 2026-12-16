@@ -17,7 +17,7 @@ public sealed class CopilotTokenLifecycleTests
     [Test, Timeout(10_000)]
     public async Task ScheduledRefreshRespectsSkewFloorAndReschedulesFromNewRefreshIn(CancellationToken ct)
     {
-        var clock = new FakeTimeProvider(new DateTimeOffset(2026, 12, 16, 0, 0, 0, TimeSpan.Zero));
+        var clock = new ObservingFakeTimeProvider(new DateTimeOffset(2026, 12, 16, 0, 0, 0, TimeSpan.Zero));
         int exchanges = 0;
         var exchange2 = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var exchange3 = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -44,7 +44,9 @@ public sealed class CopilotTokenLifecycleTests
         await using (sp)
         await using (source)
         {
+            long initialSequence = clock.TimerSequence;
             await source.InitializeAsync(CancellationToken.None);
+            await clock.WaitForTimerAsync(TimeSpan.FromSeconds(1440), initialSequence);
             await Assert.That(exchanges).IsEqualTo(1);
             await Assert.That((await source.GetBearerAsync(CancellationToken.None)).Token).IsEqualTo("mock-copilot-token-0001");
 
@@ -53,9 +55,11 @@ public sealed class CopilotTokenLifecycleTests
             await YieldAsync();
             await Assert.That(exchanges).IsEqualTo(1);
 
+            long exchange2Sequence = clock.TimerSequence;
             clock.Advance(TimeSpan.FromSeconds(1));
             await exchange2.Task.WaitAsync(ct);
             await WaitUntilAsync(async () => (await source.GetBearerAsync(CancellationToken.None)).Token == "mock-copilot-token-0002", ct);
+            await clock.WaitForTimerAsync(TimeSpan.FromSeconds(30), exchange2Sequence);
 
             // Second lease had refresh_in 50 -> clamped to floor 30s: none at 29s, one at 30s
             clock.Advance(TimeSpan.FromSeconds(29));
@@ -72,7 +76,7 @@ public sealed class CopilotTokenLifecycleTests
     public async Task OutOfRangeExpiresAtAndRefreshInAreClampedWarnWithoutTokensAndKeepLoopAlive(CancellationToken ct)
     {
         var start = new DateTimeOffset(2026, 12, 16, 0, 0, 0, TimeSpan.Zero);
-        var clock = new FakeTimeProvider(start);
+        var clock = new ObservingFakeTimeProvider(start);
         var logProvider = new CapturingLoggerProvider();
         using ILoggerFactory loggerFactory = LoggerFactory.Create(b =>
         {
@@ -115,7 +119,9 @@ public sealed class CopilotTokenLifecycleTests
         await using (sp)
         await using (source)
         {
+            long initialSequence = clock.TimerSequence;
             await source.InitializeAsync(ct);
+            await clock.WaitForTimerAsync(TimeSpan.FromSeconds(86340), initialSequence);
             UpstreamBearer bearer1 = await source.GetBearerAsync(ct);
             await Assert.That(bearer1.Token).IsEqualTo("mock-copilot-token-CLAMP-0001");
             await Assert.That(bearer1.ExpiresAt).IsEqualTo(start + CopilotTokenExchanger.MaximumExpiresIn);
@@ -125,11 +131,13 @@ public sealed class CopilotTokenLifecycleTests
             await YieldAsync();
             await Assert.That(Volatile.Read(ref exchanges)).IsEqualTo(1);
 
+            long exchange2Sequence = clock.TimerSequence;
             clock.Advance(TimeSpan.FromSeconds(1));
             await exchange2.Task.WaitAsync(ct);
             await WaitUntilAsync(async () => (await source.GetBearerAsync(ct)).Token == "mock-copilot-token-CLAMP-0002", ct);
             UpstreamBearer bearer2 = await source.GetBearerAsync(ct);
             await Assert.That(bearer2.ExpiresAt).IsEqualTo(clock.GetUtcNow() + CopilotTokenExchanger.MinimumExpiresIn);
+            await clock.WaitForTimerAsync(TimeSpan.FromSeconds(30), exchange2Sequence);
 
             // Floor refresh_in = 30 -> delay = 30s -> call 3 proves the scheduled loop stayed alive.
             clock.Advance(TimeSpan.FromSeconds(29));
@@ -151,7 +159,7 @@ public sealed class CopilotTokenLifecycleTests
     [Test, Timeout(10_000)]
     public async Task ScheduledRefreshFailureKeepsOldTokenAndRetriesAt45SecondsAnd503BackoffAnd401NotRetried(CancellationToken ct)
     {
-        var clock = new FakeTimeProvider(new DateTimeOffset(2026, 12, 16, 0, 0, 0, TimeSpan.Zero));
+        var clock = new ObservingFakeTimeProvider(new DateTimeOffset(2026, 12, 16, 0, 0, 0, TimeSpan.Zero));
         var attemptTimes = new ConcurrentQueue<DateTimeOffset>();
         int exchanges = 0;
 
@@ -198,12 +206,16 @@ public sealed class CopilotTokenLifecycleTests
         await using (sp)
         await using (source)
         {
+            long initialSequence = clock.TimerSequence;
             await source.InitializeAsync(CancellationToken.None);
+            await clock.WaitForTimerAsync(TimeSpan.FromSeconds(60), initialSequence);
             await Assert.That(exchanges).IsEqualTo(1);
 
             // Trigger first scheduled refresh at +60s -> call 2 (503)
+            long attempt2Sequence = clock.TimerSequence;
             clock.Advance(TimeSpan.FromSeconds(60));
             await attemptSignals[2].Task.WaitAsync(ct);
+            await clock.WaitForTimerAsync(TimeSpan.FromSeconds(5), attempt2Sequence);
 
             // Backoff +5, +10, +20, +40 -> calls 3, 4, 5, 6
             int[] delays = [5, 10, 20, 40];
@@ -213,8 +225,13 @@ public sealed class CopilotTokenLifecycleTests
                 await YieldAsync();
                 await Assert.That(Volatile.Read(ref exchanges)).IsEqualTo(2 + i);
 
+                long attemptSequence = clock.TimerSequence;
                 clock.Advance(TimeSpan.FromSeconds(1));
                 await attemptSignals[3 + i].Task.WaitAsync(ct);
+                TimeSpan nextDelay = i + 1 < delays.Length
+                    ? TimeSpan.FromSeconds(delays[i + 1])
+                    : CopilotBearerSource.FailureRetryDelay;
+                await clock.WaitForTimerAsync(nextDelay, attemptSequence);
             }
 
             // Old token is still active after the failed refresh.
@@ -225,8 +242,10 @@ public sealed class CopilotTokenLifecycleTests
             await YieldAsync();
             await Assert.That(Volatile.Read(ref exchanges)).IsEqualTo(6);
 
+            long attempt7Sequence = clock.TimerSequence;
             clock.Advance(TimeSpan.FromSeconds(1));
             await attemptSignals[7].Task.WaitAsync(ct);
+            await clock.WaitForTimerAsync(CopilotBearerSource.FailureRetryDelay, attempt7Sequence);
 
             // Advance 10s -> 401 was NOT retried at +5s
             clock.Advance(TimeSpan.FromSeconds(10));
