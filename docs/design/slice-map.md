@@ -155,7 +155,8 @@ outside `PlatformRegistration`. Test projects are exempt from that naming rule.
    skipped by passes in that window. This bounds the cost of a broken primary without inverting the order.
 6. When the pass ends without a token, the result carries one `(backend, class, code, bounded cause)`
    entry per backend tried or skipped. If it stopped under rule 3, the class is that stopping class.
-   Otherwise the class is `Unavailable` when every entry is `Unavailable`, else `Backend` (or `Timeout`
+   Otherwise the class is `Unavailable` when every entry is `Unavailable` or `Installable` (nothing ran),
+   else `Backend` (or `Timeout`
    if that was the last failure). These are all exit-code class 3. The target's `unavailable` cause lists
    all entries.
 7. The backend that served the last token is shown in `/dashboard/api/m365` and `debug`; nothing branches
@@ -169,17 +170,19 @@ outside `PlatformRegistration`. Test projects are exempt from that naming rule.
 | backend cannot run | activation `REGDB_E_CLASSNOTREG`/`E_NOINTERFACE`, `FindAccountProviderAsync` null | not installed, pin/signature/path/self-check failure, `Startup` error | `Unavailable` |
 | needs UI | `WebTokenRequestStatus` 3 `UserInteractionRequired`, 2 `AccountSwitch` | `ResponseStatus` 2 `InteractionRequired`, 12 `UserSwitch`, 13 `AccountUnusable`, 16 `AccountNotFound` | `InteractionRequired` |
 | user or app cancel | status 1 `UserCancel`; async status `Canceled` after a user action | 7 `UserCanceled`, 8 `ApplicationCanceled` | `Cancelled` |
+| needs UI (A, headers 0-21) | - | 18 `AccountSwitch` | `InteractionRequired` |
+| broker missing or device state | - | 19 `RequiredBrokerMissing`, 20 `DeviceNotRegistered` | `Backend` (falls through; B may still serve) |
 | deadline expired | ghcp deadline (below) | ghcp deadline | `Timeout` |
 | empty token on success | `Success` with empty `Token` (e.g. `wam_compat` ignored) | `GetAccessToken` empty | `Backend` |
-| anything else | status 4 `AccountProviderNotAvailable`, 5 `ProviderError` (+ `ResponseError.ErrorCode`), async `Error` (`IAsyncInfo.ErrorCode`) | 0 `Unexpected`, 3-5 network, 6, 9-11, 14, 15 (+ `GetErrorCode`, `GetTag`) | `Backend` |
+| anything else | status 4 `AccountProviderNotAvailable`, 5 `ProviderError` (+ `ResponseError.ErrorCode`), async `Error` (`IAsyncInfo.ErrorCode`) | 0 `Unexpected`, 1 `Reserved`, 3-5 network, 6, 9-11, 14, 15, 17 `TransientError`, 21 `FallbackToNativeMsal`, any value > 21 (+ `GetErrorCode`, `GetTag`) | `Backend` |
 
 **Deadlines.** As in msc-auth (`msc-auth.ts:79`, `signInMscAccount`): 30 s for list and silent calls and
 120 s for sign-in, all injectable (`M365BrokerTimeouts`). On expiry the chain:
 1. requests cancellation (B: `IAsyncInfo.Cancel` only; A: `MSALRUNTIME_CancelAsyncOperation`, which is
    advisory for silent calls);
-2. hands ownership of every native object of that call to its completion, which releases each exactly
-   once whenever it fires (aot-and-dependencies.md "Ownership and abandon"); the timeout path releases
-   nothing;
+2. requests cancel only under the operation's release gate, and hands ownership of every native object
+   of that call to its completion, which releases each exactly once whenever it fires
+   (aot-and-dependencies.md "Release gate"). The timeout path releases nothing;
 3. returns `Timeout`, releases the single flight, and marks the backend unhealthy (rule 5);
 4. counts the call as abandoned until its completion fires. At 4 outstanding abandoned calls, the backend
    is `Unavailable` until restart. With any outstanding at host stop, A skips `Shutdown`.

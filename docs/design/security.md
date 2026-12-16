@@ -62,8 +62,10 @@ paths and token *presence*, never values.
   confirm names only. Nothing is derived from the Microsoft-licensed `Microsoft.Identity.Client.NativeInterop`
   managed assembly. An earlier spike decoded its P/Invoke metadata. That decode is discarded as a
   source: every declaration was re-checked against the headers, which give the same signatures, the
-  same `RESPONSE_STATUS` values 0-16 (plus 17-21), and the same completion shape. The few differences
-  (`int32_t` index and flag, `bool_t` = `int`) now follow the headers. `msalruntime.dll` reaches a machine only when that user's
+  same `RESPONSE_STATUS` values (the headers define 0-21), and the same completion shape. The few differences
+  (`int32_t` index and flag, `bool_t` = `int`) now follow the headers. The MIT notice travels with the
+  transcription: a header comment in `MsalRuntimeNative.cs` and an entry in `THIRD_PARTY_NOTICES.md`,
+  which every release archive includes. `msalruntime.dll` reaches a machine only when that user's
   ghcp downloads the `Microsoft.Identity.Client.NativeInterop` package from nuget.org, where Microsoft
   publishes it, under Microsoft's terms between Microsoft and that user. Only the DLL is extracted, and
   ghcp never redistributes it. Before the first download, `ghcp m365 install` and the fallback install

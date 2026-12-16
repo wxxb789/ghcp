@@ -121,16 +121,17 @@ headers needed three type corrections: `int32_t` discover index, `int32_t` PII f
 below). The DLL export table (`objdump -p`: 70 `MSALRUNTIME_*` names, the same in `msalruntime_arm64.dll`)
 is used to confirm names only.
 
-Spike C declares 30 functions:
+Spike C declares 32 functions (`MsalRuntimeNative.cs`, regenerated from the headers). The design's 33
+add the two interactive calls and drop `GetAccountId`:
 
-| Group | Functions (prefix `MSALRUNTIME_`) |
+| Group | Functions (prefix `MSALRUNTIME_`; C types from the headers) |
 |---|---|
-| Lifecycle | `Startup() -> err`, `Shutdown()`, `SetIsPiiEnabled(uint)` |
-| Auth parameters | `CreateAuthParameters(wstr clientId, wstr authority, out h)`, `SetRequestedScopes(h, wstr)`, `SetRedirectUri(h, wstr)`, `SetAdditionalParameter(h, wstr, wstr)`, `ReleaseAuthParameters(h)` |
-| Async operations | `DiscoverAccountsAsync(wstr clientId, wstr correlationId, cb, data, out async)`, `SignInSilentlyAsync(params, wstr correlationId, cb, data, out async)`, `AcquireTokenSilentlyAsync(params, wstr correlationId, account, cb, data, out async)`, `ReleaseAsyncHandle(async)` |
-| Auth result | `GetError(res, out err)`, `GetAccessToken(res, wchar*, ref int)`, `GetGrantedScopes(res, wchar*, ref int)`, `GetExpiresOn(res, out long unixSeconds)`, `GetAccount(res, out account)`, `ReleaseAuthResult(res)` |
-| Accounts | `GetDiscoverAccountsAt(r, uint, out account)`, `GetDiscoverAccountsError(r, out err)`, `ReleaseDiscoverAccountsResult(r)`, `GetAccountId`/`GetHomeAccountId`/`GetEnvironment`/`GetUserName(account, wchar*, ref int)`, `ReleaseAccount(account)` |
-| Errors | `GetStatus(err, out int)`, `GetErrorCode(err, out long)`, `GetTag(err, out int)`, `GetContext(err, wchar*, ref int)`, `ReleaseError(err) -> bool(U1)` |
+| Lifecycle | `Startup() -> err`, `Shutdown() -> void`, `SetIsPiiEnabled(int32_t) -> void` |
+| Auth parameters | `CreateAuthParameters(os_char* clientId, os_char* authority, out h)`, `SetRequestedScopes(h, os_char*)`, `SetRedirectUri(h, os_char*)`, `SetAdditionalParameter(h, os_char*, os_char*)`, `ReleaseAuthParameters(h)` |
+| Async operations | `DiscoverAccountsAsync(os_char* clientId, os_char* correlationId, cb, void*, out async)`, `SignInSilentlyAsync(params, os_char* correlationId, cb, void*, out async)`, `AcquireTokenSilentlyAsync(params, os_char* correlationId, account, cb, void*, out async)`, `ReleaseAsyncHandle(async)`, `CancelAsyncOperation(async)` |
+| Auth result | `GetError(res, out err)`, `GetAccessToken(res, os_char*, int32_t*)`, `GetGrantedScopes(res, os_char*, int32_t*)`, `GetExpiresOn(res, int64_t*)`, `GetAccount(res, out account)`, `ReleaseAuthResult(res)` |
+| Accounts | `GetDiscoverAccountsAt(r, int32_t, out account)`, `GetDiscoverAccountsError(r, out err)`, `ReleaseDiscoverAccountsResult(r)`, `GetAccountId`/`GetHomeAccountId`/`GetEnvironment`/`GetUserName(account, os_char*, int32_t*)`, `ReleaseAccount(account)` |
+| Errors | `GetStatus(err, MSALRUNTIME_RESPONSE_STATUS*)`, `GetErrorCode(err, int64_t*)`, `GetTag(err, int32_t*)`, `GetContext(err, os_char*, int32_t*)`, `ReleaseError(err) -> bool_t (int)` |
 
 Product design adds `SignInInteractivelyAsync`/`AcquireTokenInteractivelyAsync(hwnd, ...)` for dashboard
 sign-in (same shape plus `parentHwnd` and `accountHint`/`account`); spike C did not call them because
@@ -168,14 +169,14 @@ NativeInterop version requires repeating this spike.
 
 | Source | What | License | Used |
 |---|---|---|---|
-| PyPI `pymsalruntime` 0.15.0a1 sdist (`pymsalruntime-0.15.0a1.tar.gz`, uploaded 2024-03-22, SHA-256 `7c130097...190d` = the PyPI index digest; fetched via the `mirrors.aliyun.com` PyPI mirror because `files.pythonhosted.org` fails TLS on this host) | `build_resources/MSALRuntime*.h`: 11 headers, 28 `MSALRUNTIME_API` functions | Package metadata `License: MIT`, `Classifier: License :: OSI Approved :: MIT License`, author Microsoft Corporation (`MSALRuntime@microsoft.com`). `MANIFEST.in`, `setup.py` and **every header** begin `// Copyright (c) Microsoft Corporation. // Licensed under the MIT License.` | **Primary source** for every declaration, enum value, callback shape, string encoding and release rule |
+| PyPI `pymsalruntime` 0.15.0a1 sdist (`pymsalruntime-0.15.0a1.tar.gz`, uploaded 2024-03-22, SHA-256 `7c130097...190d` = the PyPI index digest; fetched via the `mirrors.aliyun.com` PyPI mirror because `files.pythonhosted.org` fails TLS on this host) | `build_resources/MSALRuntime*.h`: 11 headers, 64 declared functions; `MSALRUNTIME_RESPONSE_STATUS` 0-21 | Package metadata `License: MIT`, `Classifier: License :: OSI Approved :: MIT License`, author Microsoft Corporation (`MSALRuntime@microsoft.com`). `MANIFEST.in`, `setup.py` and **every header** begin `// Copyright (c) Microsoft Corporation. // Licensed under the MIT License.` | **Primary source** for every declaration, enum value, callback shape, string encoding and release rule |
 | PyPI `pymsalruntime` 0.14.2 sdist (SHA-256 `fca3e8a6...7524`) | same header set | MIT (same metadata) | cross-check |
 | PyPI `pymsalruntime` 0.20.8 `cp312-win_amd64` wheel (SHA-256 `c800c21e...ee2a`, matching pypi.org's JSON digest) | no headers; `PyMsalRuntime.pyi`, an unsigned `msalruntime.dll` 3,442,176 B with the same 70 export names, `LICENSE` | `dist-info/licenses/LICENSE` is the MIT License, "Copyright (c) Microsoft Corporation" | export-name cross-check only. (The 0.20.6 wheel's LICENSE is the Microsoft Software License Terms, so the license of the PyPI wheels varies by version; ghcp relies only on the sdist headers) |
-| `github.com/wargio/native-msal-cpp` (MIT, third party, 2026-07-21) | `subprojects/packagefiles/pymsalruntime-0.20.6/build_resources/*.h`, the same 11 headers, unpacked from Microsoft's 0.20.6 wheel/build (its meson wrap pins the 0.20.6 win_amd64 wheel hash, `eee01ce1...`) | headers carry the Microsoft MIT notice | **Newer-version check only**: 10 of 11 headers are byte-identical to 0.15.0a1. `MSALRuntimeTypes.h` adds `RESPONSE_STATUS` 17-21 and `SSO_POLICY_TYPE`, and comments out `__stdcall` (no effect on x64/arm64). Not a primary source, because the third party's origin claim is unverified |
+| `github.com/wargio/native-msal-cpp` (MIT, third party, 2026-07-21) | `subprojects/packagefiles/pymsalruntime-0.20.6/build_resources/*.h`, the same 11 headers, unpacked from Microsoft's 0.20.6 wheel/build (its meson wrap pins the 0.20.6 win_amd64 wheel hash, `eee01ce1...`) | headers carry the Microsoft MIT notice | **Newer-version check only**: 10 of 11 headers are byte-identical to 0.15.0a1. `MSALRuntimeTypes.h` only adds `SSO_POLICY_TYPE` and comments out `__stdcall` (no effect on x64/arm64). Its `RESPONSE_STATUS` block (0-21) is byte-identical to 0.15.0a1. Not a primary source, because the third party's origin claim is unverified |
 | npm `@azure/msal-node-runtime` | - | - | not reachable from this host (registry TLS failure); not used |
 
 Every one of the 33 functions in the design is declared in the 0.15.0a1 headers with the signature the
-design states. `RESPONSE_STATUS` 0-16 is identical in 0.15.0a1 and 0.20.6. The rebuilt spike C (declarations
+design states. `RESPONSE_STATUS` 0-21 is identical in 0.14.2, 0.15.0a1 and 0.20.6. The rebuilt spike C (declarations
 from the headers) on 2026-12-16:
 - 0 warnings with `-warnaserror`.
 - `discovered=2`, `signin_silent ok token_len=3362`, `acquire_silent ok`, `shutdown`.
@@ -186,6 +187,32 @@ from the headers) on 2026-12-16:
     usable as the offline probe.
 - `CancelAsyncOperation` on a silent `SignInSilentlyAsync`: no error, and the callback still fired after
   30 ms with a token. Cancel is advisory for silent calls; the header documents it for interactive flows.
+
+`SetDefaultDllDirectories` (review r3 R3-5; re-run 2026-12-16). In spike C,
+`SetDefaultDllDirectories(LOAD_LIBRARY_SEARCH_SYSTEM32 | LOAD_LIBRARY_SEARCH_USER_DIRS)` was called first,
+with `PATH=C:\Windows\System32;C:\Windows`. Results:
+- The call returned `True`.
+- The flow ran in full: verify `hr=0`, no reparse ancestor, post-load file id equal, `Startup`, discover
+  (2 accounts), silent sign-in (`token_len=3362`), silent acquire, `Shutdown`.
+- Null-handle probe: status 6.
+- Decoy (a valid DLL renamed `ghcpdecoy.dll`), loaded by bare-name `LoadLibraryW`:
+
+  | Decoy location | Without the call | With the call |
+  |---|---|---|
+  | exe dir | loads | error 126 |
+  | CWD | loads | error 126 |
+
+  This is the 0019 test.
+
+Compiled-in NativeInterop marker (R3-8): spike A2's `Ondemand.exe` (NativeAOT, NativeInterop compiled in)
+contains the UTF-8 string `Microsoft.Identity.Client.NativeInterop.dll` 1x and `...NativeInterop.Core` 0x.
+Spike C's `CApi.exe` contains neither.
+
+Ancestor ACLs (R3-6), this host, rights that apply to the object itself (INHERIT_ONLY skipped):
+- `C:\` (owner TrustedInstaller, with an INHERIT_ONLY Authenticated Users ACE `0xE0010000`), `C:\Users`,
+  `C:\Users\<u>`, `...\AppData` and `...\AppData\Local` all show no `DELETE`/`WRITE_DAC`/`WRITE_OWNER`/
+  `FILE_DELETE_CHILD` grant to another principal, so the default chain passes.
+- `Q:\` grants Authenticated Users `Modify` on itself (review r3), so it is refused.
 
 PE layout of the pinned win-x64 DLL (for `dependency-guard`): file 3,233,568 B, end of last section
 3,223,552 B, security directory at 3,223,552 with size 10,016, checksum field at offset 392.

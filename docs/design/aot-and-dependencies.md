@@ -104,7 +104,9 @@ field pins pnpm): `svelte` 5.x, `vite`, `@sveltejs/vite-plugin-svelte`, `typescr
       whatever the status: `GetResults` (Completed only) or `IAsyncInfo.ErrorCode` (Error), release the
       result, then `Close` (tolerating `E_ILLEGAL_METHOD_CALL`) and `Release`;
     - the handler state owns the request, account and provider references until `Invoke`, as backend A's
-      operation does. Abandoned operations are capped the same way (4 -> `Unavailable` until restart).
+      operation does. The timeout path first `AddRef`s the async operation, under the same interlocked
+      gate as A (taken only while `Invoke` has not finished), then calls `Cancel`, then `Release`s it. So
+      `Cancel` never reaches an operation that `Invoke` already closed and released. Abandoned operations are capped the same way (4 -> `Unavailable` until restart).
 
     Calls run on any MTA thread with no `RoInitialize`: the .NET thread pool is MTA, and review r1
     verified a silent token from a pool thread. No STA is needed; interactive calls pass an explicit HWND.
@@ -144,6 +146,12 @@ field pins pnpm): `svelte` 5.x, `vite`, `@sveltejs/vite-plugin-svelte`, `typescr
     - `CancelAsyncOperation` is documented for interactive flows ("the callback ... will be returned
       with Cancel status"). For a silent call the spike shows it is advisory: the callback still fired
       30 ms later, carrying a token.
+  - *Attribution (R3-4).* `MsalRuntimeNative.cs` starts with a comment carrying the full MIT notice
+    ("Copyright (c) Microsoft Corporation" + permission text), the source
+    `pymsalruntime-0.15.0a1.tar.gz` `build_resources/MSALRuntime*.h` and its SHA-256 `7c130097...190d`.
+    `THIRD_PARTY_NOTICES.md` (repo root, lands with 0019) carries the same entry. `release.yml` (0021)
+    packs that file next to `ghcp[.exe]` in every release archive. That file is a text notice, not code,
+    so the single-binary rule holds.
   - *Function set* (`MsalRuntimeNative`, 33 entries, all from the headers): `Startup`, `Shutdown`,
     `SetIsPiiEnabled(int32_t 0)`; `CreateAuthParameters(clientId, authority, out)`, `SetRequestedScopes`,
     `SetRedirectUri` (`ms-appx-web://Microsoft.AAD.BrokerPlugin/<client>`), `SetAdditionalParameter`,
@@ -158,11 +166,23 @@ field pins pnpm): `svelte` 5.x, `vite`, `@sveltejs/vite-plugin-svelte`, `typescr
   - *Ownership and abandon (N-2).*
     - Each acquisition is one `MsalRuntimeOperation` that owns its auth-parameters handle, the account
       handle passed in, the async handle and the `GCHandle` cookie.
-    - On normal completion, `OnComplete` reads the result and releases the result, the async handle, the
-      account and the parameters, in that order.
-    - On deadline, ghcp calls `CancelAsyncOperation` and returns `Timeout`. Ownership of every handle
-      moves to the operation, and the completion releases each exactly once whenever it fires. The
-      timeout path releases nothing.
+    - **Release gate (R3-1).** The operation holds an interlocked reference count that starts at 2: one
+      reference for "start call returned", one for "completion fired". A third reference, `cancel`, is
+      taken only by the timeout path, and only while the count is still above 0.
+      - The start call stores the out-handle, then drops its reference.
+      - `OnComplete` reads and releases the result handle, then drops its reference.
+      - The timeout path increments the count only if it is still > 0 (CAS loop), calls
+        `CancelAsyncOperation`, then drops that reference.
+      - Whoever drops the count to 0 releases the async handle, the account and the parameters, and frees
+        the cookie.
+
+      So `ReleaseAsyncHandle` never runs before the out-handle is published (a callback fired
+      synchronously inside the start call just drops its reference first). It never runs while `Cancel`
+      is in flight, and `Cancel` is skipped once both other references are gone. A start call that
+      returns an error handle without an async handle never invokes the callback (header contract), so
+      its operation is released at once.
+    - On deadline, ghcp requests cancel as above and returns `Timeout`. The completion still owns the
+      result whenever it fires, and the timeout path releases nothing itself.
     - Outstanding abandoned operations are counted. At 4, A is `Unavailable` until restart.
     - At host stop, `Shutdown` is called only when no operation is outstanding; otherwise it is skipped
       and process exit reclaims the memory.
@@ -174,8 +194,9 @@ field pins pnpm): `svelte` 5.x, `vite`, `@sveltejs/vite-plugin-svelte`, `typescr
     - At load, `MsalRuntimeSelfCheck` resolves all 33 exports by name (`NativeLibrary.TryGetExport`)
       before `Startup` (the DLL has no version resource; the hash pin is the version). Any miss makes A
       `Unavailable`, and under the default order the chain stays on B.
-    - The response-status values the design uses (0-16) are unchanged in a 0.20.6 header copy, which
-      only adds 17-21 (evidence).
+    - `MSALRUNTIME_RESPONSE_STATUS` 0-21 is defined in the 0.15.0a1 headers and is byte-identical in the
+      0.14.2 headers and in a 0.20.6 header copy (evidence). The mapping table covers all 22 values, plus
+      "> 21" (slice-map.md "Failure classes").
     - The offline ABI test below runs against the pinned DLL.
     - A version bump is its own PR: re-run spike C, re-check the headers and the pins.
   - *Offline ABI test* (Windows CI, no WAM, no network; N-3):
@@ -246,7 +267,17 @@ field pins pnpm): `svelte` 5.x, `vite`, `@sveltejs/vite-plugin-svelte`, `typescr
     2. **Owner and DACL.** Every component from the volume root down to `<app dir>`, and every component
        below it, must be owned by the current user, SYSTEM, Administrators or TrustedInstaller. No
        ancestor may grant `DELETE`, `WRITE_DAC`, `WRITE_OWNER` or `FILE_DELETE_CHILD` to any other
-       principal; otherwise A is refused, because such a principal could swap a component during the walk. `native` and below must be owned by the current user, with exactly the
+       principal; otherwise A is refused, because such a principal could swap a component during the walk.
+       **ACE evaluation (R3-6)** looks only at rights that apply to the object itself:
+       - skip ACEs with `INHERIT_ONLY_ACE`;
+       - skip deny ACEs, which can only reduce rights;
+       - map `GENERIC_*` bits through `FILE_GENERIC_MAPPING` before testing;
+       - test allow ACEs whose SID is not the current user, SYSTEM, Administrators or TrustedInstaller.
+
+       `C:\`'s default inherit-only ACE (Authenticated Users `0xE0010000`, which includes `DELETE`) therefore
+       does not count, and the default `C:\Users\<u>\AppData\Local` chain passes (verified on this host).
+       A root that grants Authenticated Users `Modify` on itself (seen on a non-system drive, `Q:\`) is
+       refused by design. `native` and below must be owned by the current user, with exactly the
        protected user + SYSTEM DACL. A pre-existing `native` with another owner is refused (A
        `Unavailable`, cause names the path), never adopted. A wrong DACL on a user-owned dir is repaired.
     3. **File.** Open the DLL with `FileShare.Read` (no write or delete share). Run checks 2-4 on that
@@ -275,13 +306,20 @@ field pins pnpm): `svelte` 5.x, `vite`, `@sveltejs/vite-plugin-svelte`, `typescr
       its bare-name `LoadLibrary*` calls then never search the exe directory, the CWD or `PATH`. ghcp
       never modifies `PATH`. The ABI test asserts `PATH` is unchanged after `Startup`; the DLL imports
       `SetEnvironmentVariable`, so this is checked, not assumed.
+      - Evidence: spike C with the call made first ran the full flow. A bare-name `LoadLibraryW` of a
+        decoy DLL in the exe dir or the CWD loads without the call and fails with 126 after it.
+      - The 0019 test is that decoy check; there is no getter to read the setting back.
   - *When* (N-7):
     - `ghcp m365 install` installs explicitly and reports.
     - Otherwise A's install state is `Installable` (not installed, not in backoff). A request that reaches
       an `Installable` A does not install inline. It returns the earlier backend's failure for that
       request and starts a background install (single flight). The next request finds A `Ready`.
-    - So a request never waits for the 22.7 MB download. Worst case on a request is B's 30 s deadline plus
-      A's 30 s silent call.
+    - So a request never waits for the 22.7 MB download. Worst case per pass, with the selected
+      `HomeAccountId` pinned: each backend may enumerate accounts (B `FindAllAccountsAsync`, A
+      `DiscoverAccountsAsync`, 30 s each) to find the account handle, then make a 30 s silent call, so up
+      to 4 x 30 s = 120 s for two backends. Each backend caches the account handle for the pinned id until
+      a call on it fails, so the steady state is one silent call. 120 s stays inside ghc-proxy's 1800 s
+      upstream timeout.
     - Offline, or after a download failure, A is `Unavailable` and is not retried for 10 minutes, except
       through `ghcp m365 install`.
 - **Rejected.**
@@ -307,12 +345,14 @@ field pins pnpm): `svelte` 5.x, `vite`, `@sveltejs/vite-plugin-svelte`, `typescr
       `MZ`+`PE\0\0` offset the guard rebuilds that form from `SizeOfHeaders` and the section table and
       compares. The file-hash pin itself is only for the downloaded file. The bare string `msalruntime`
       is expected (the `LibraryImport` name) and is **not** a finding;
-    - **compiled-in NativeInterop** (N-1): ECMA-335 metadata of that assembly in `ghcp[.exe]`, detected
-      as the UTF-8 strings `Microsoft.Identity.Client.NativeInterop.dll` or
-      `Microsoft.Identity.Client.NativeInterop.Core` (assembly-reference and type names, UTF-8 in metadata
-      heaps). ghcp's own URL and notice literals for the package id are UTF-16 (C# string literals) and
-      contain neither the `.dll` nor the `.Core` suffix, so they are **not** findings. A self-test fixture
-      contains the UTF-16 URL and notice and must pass.
+    - **compiled-in NativeInterop** (N-1, R3-8): the UTF-8 string `Microsoft.Identity.Client.NativeInterop.dll`
+      in `ghcp[.exe]`. NativeAOT keeps it as the module name of the compiled-in assembly: spike A2's
+      `Ondemand.exe`, which compiles NativeInterop in, contains it once, while spike C's `CApi.exe` has 0
+      occurrences. ghcp's own URL and notice literals for the package id are UTF-16 (C# string literals),
+      so they are **not** findings. Fixtures:
+      - fail: a real NativeAOT binary that references NativeInterop, published by `self-test` from a
+        scratch fixture project, not a hand-made byte string;
+      - pass: a binary carrying the UTF-16 URL and notice.
 
     It has a failing self-test fixture for each case.
   - The source and lock half runs in the `guards` job. The binary half runs after `publish` in each
