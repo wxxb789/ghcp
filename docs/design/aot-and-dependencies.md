@@ -28,8 +28,8 @@ packages to nuget.org only (`packageSourceMapping`).
 | `System.CommandLine` | `Ghcp`, `Ghcp.LoadClient` | Subcommands/aliases (`-p`, `-g`, `-a`, `-r`, `-w`, `-v`, `-c`, `-D`, `--ghe`) matching ghc-proxy; stable 2.x, AOT-annotated. |
 | `Microsoft.ML.Tokenizers` + `Microsoft.ML.Tokenizers.Data.O200kBase` + `.Cl100kBase` | `MessagesCountTokens`, `ResponsesEmulator` | Tiktoken BPE parity with `gpt-tokenizer` for the two encodings Copilot catalogs report; loaded lazily on first count. Other encodings fall back to o200k_base (ghc-proxy's own fallback for unknown encodings) with an effect counter; recorded delta. **AOT cleanliness and binary-size delta are proven in Goal 0007 (D3)**; fallback is an in-repo `TiktokenRanks` reader over embedded rank files (exempt from LOC as data). |
 | `System.Security.Cryptography.ProtectedData` | `Platform/Windows` credential protector | DPAPI CurrentUser envelope for stored token values; thin P/Invoke wrapper, AOT-safe; referenced only by the Windows implementation. |
-| `Microsoft.Identity.Client` 4.93.0 + `Microsoft.Identity.Client.Broker` 4.93.0 | `Platform/Windows/WindowsM365TokenBroker` only (D15) | MSAL.NET public client + WAM broker binding for the M365 gateway token, in-process. 0 IL2xxx/IL3xxx under ghcp's props with `-warnaserror` and a live WAM token from the AOT binary ([spike](../evidence/m365-auth-aot-spike.md)). Assets resolve as `lib/net8.0` and `lib/netstandard2.0` on plain `net11.0`. |
-| `Microsoft.Identity.Client.NativeInterop` 0.20.7 (direct, `ExcludeAssets="native"`, `GeneratePathProperty="true"`) | same | Managed P/Invoke layer over `msalruntime` (the native WAM client). Referenced directly so its pin is central and its `runtimes/` files are never copied; the Windows binaries embed the one native file they need ("M365 broker" below). Non-MIT Microsoft license terms (open question in design.md D15). |
+| `Microsoft.Identity.Client` 4.93.0 + `Microsoft.Identity.Client.Broker` 4.93.0 (MIT) | `Platform/Windows` backend A (`MsalM365TokenBroker`) only (D16) | MSAL.NET public client + WAM broker binding, in-process. 0 IL2xxx/IL3xxx under ghcp's props with `-warnaserror` and a live WAM token from the AOT binary ([spike](../evidence/m365-auth-aot-spike.md) A1/A2). Assets resolve as `lib/net8.0` and `lib/netstandard2.0` on plain `net11.0`. |
+| `Microsoft.Identity.Client.NativeInterop` 0.20.7 (direct, `ExcludeAssets="native"`) | same | Managed P/Invoke layer over `msalruntime`. Referenced directly so its version is central and equals `MsalRuntimePins.Version`. `ExcludeAssets="native"` keeps every `runtimes/*/native` file out of every build and publish. The native DLL is fetched on demand on the user's machine (below). The package license is Microsoft Software License Terms, not MIT, and it also covers this managed assembly, which AOT compiles into `ghcp.exe` (open question, design.md D16). |
 | `TUnit` | `tests/*` | See test strategy. |
 | `Microsoft.AspNetCore.TestHost` | `tests/Ghcp.HostTests` only | `TestServer` for the in-memory host (JIT only). |
 | `BenchmarkDotNet` | `bench/Ghcp.Benchmarks` | Micro benchmarks (JIT and NativeAOT toolchains); never referenced by product code. |
@@ -70,55 +70,88 @@ field pins pnpm): `svelte` 5.x, `vite`, `@sveltejs/vite-plugin-svelte`, `typescr
 - 0001 AOT verification: `publish` (win-x64) reported 0 IL2xxx/IL3xxx warnings and
   `ghcp --version` exited 0; sizes are recorded in `docs/evidence/0001-walking-skeleton.md`.
 
-## M365 broker: packaging, TFM/RID mapping and native load (D15)
+## M365 broker backends: TFM/RID mapping, on-demand msalruntime, WinRT (D16)
 
-- **One TFM, unchanged RIDs.** Every project stays `net11.0`; there is no `net11.0-windows*` TFM and no
-  multi-targeting. Broker ships only `net462`/`netstandard2.0`, and the spike ran the full WAM silent
-  path on plain `net11.0`. The three packages are unconditional `PackageReference`s in `Ghcp.csproj`,
-  so every RID graph in `packages.lock.json` (`net11.0` + the five shipped RIDs) contains them.
-  Conditional per-RID package references would give per-RID graphs that one lock file cannot hold.
-  Adding them needs one `dotnet restore --force-evaluate`. `RuntimeIdentifiers` and CI matrices are
-  unchanged, and no Windows SDK or extra workload is needed beyond the existing AOT toolchain.
-- **Code reachability.** MSAL types appear only in `Platform/Windows/`. `PlatformRegistration` picks
-  `WindowsM365TokenBroker` behind `OperatingSystem.IsWindows()`, which ILC folds per RID, so linux-x64
-  and osx-arm64 link no MSAL code. Spike run 8 dropped an equally guarded MSAL graph completely, and
-  0019 measures the Unix delta on CI. The Windows class carries `[SupportedOSPlatform("windows")]` so
-  CA1416 holds. `platform-guard` also rejects `Microsoft.Identity.Client*` namespaces outside
-  `Platform/Windows/`.
-- **Native file.** NativeAOT never bundles native libraries: `PublishSingleFile` +
-  `IncludeNativeLibrariesForSelfExtract` still emits `msalruntime.dll` beside the exe. To keep one
-  file, `Ghcp.csproj` embeds `$(PkgMicrosoft_Identity_Client_NativeInterop)/runtimes/<rid>/native/`
-  `msalruntime.dll` (win-x64) or `msalruntime_arm64.dll` (win-arm64) as `EmbeddedResource`
-  `native/msalruntime.dll`, conditioned on `RuntimeIdentifier`. Linux and macOS binaries embed nothing.
-  Cost on win-x64: +6.63 MB (12.46 -> 19.09 MB; 3.55 MB managed, 3.23 MB native).
-- **Load rule (fails closed).** NativeInterop P/Invokes the bare name `msalruntime`, which follows the
-  DLL search order. In the spike an AOT exe with no side-by-side DLL loaded an unrelated
-  `msalruntime.dll` from PATH (Git's `ucrt64in`). ghcp therefore never relies on default probing.
-  On first use, `MsalRuntimeLibrary` writes the embedded bytes to
-  `<app dir>/native/<sha256-16>/msalruntime.dll` (owner-only, temp + rename). It verifies the SHA-256
-  of the file against the embedded bytes every process start, and replaces it on mismatch. The hash is
-  computed on a handle opened with `FileShare.Read`, which stays open until the load, so the file cannot
-  change between check and load. Then it
-  registers `NativeLibrary.SetDllImportResolver` on the NativeInterop assembly, loading every
-  `msalruntime*` name from that absolute path with `DllImportSearchPath.System32`. Any failure makes
-  the target unavailable with the cause; there is no fallback to PATH. The resolver is AOT-clean and
-  was exercised in the spike.
-- **Rejected options.** A side-by-side DLL in the release archive breaks the single-binary rule and
-  keeps the search-order risk. Hand-written WAM interop (`WebAuthenticationCoreManager` /
-  `IWebAccountManager` via CsWin32 COM) needs no native file, but it is a large, unproven re-implementation of
-  the broker protocol (account discovery, `ms-appx-web` redirect, MSA passthrough) with nothing to
-  gain while MSAL is clean. Calling `msalruntime`'s C API directly via `LibraryImport` saves ~3.5 MB
-  of managed MSAL but re-implements MSAL's glue and still needs the DLL. It is the documented
-  fallback if a future MSAL release regresses AOT.
-- **Guards.** `naming-guard`: the new names (`IM365TokenBroker`, `WindowsM365TokenBroker`,
-  `UnsupportedM365TokenBroker`, `MsalRuntimeLibrary`, `M365BrokerCredential`) use no banned suffix.
-  `loc-guard`: `msc-auth/Program.cs` is ~220 lines, so the split files stay far below 800. `platform-guard`:
-  0019 adds the R9 namespace rule. `lockfile-guard`: unchanged (nuget.org only, no `IL2`/`IL3` waivers).
-  The parent-window P/Invokes for interactive sign-in (`GetConsoleWindow`, then `GetForegroundWindow`)
-  are `[LibraryImport]` in `Platform/Windows/`, which requires `AllowUnsafeBlocks` on `Ghcp.csproj`.
-- **Tests.** No test touches WAM. Codec and host tests use a fake `IM365TokenBroker`. `ExcludeAssets="native"`
-  keeps `msalruntime.dll` out of test outputs, and the Windows CI job tests `MsalRuntimeLibrary`
-  extraction and replacement only.
+- **One TFM, unchanged RIDs, no native files shipped.** Every project stays `net11.0`. Backend B uses
+  hand-written WinRT ABI interop, not CsWinRT. CsWinRT works (spike B1) but needs a
+  `net11.0-windows10.0.x` TFM, which would mean conditional TFMs per RID, a second lock-file graph shape
+  and Windows-only `Ghcp.csproj` branches. MSAL/Broker/NativeInterop are unconditional
+  `PackageReference`s, so every RID graph in `packages.lock.json` (`net11.0` + the five shipped RIDs)
+  contains them. Adding them needs one `dotnet restore --force-evaluate`. `RuntimeIdentifiers`, the CI
+  matrices and the toolchain are unchanged. Every RID publishes exactly one file (`ghcp[.exe]` + pdb), and
+  `publish` fails if a `msalruntime*` file appears.
+- **Reachability.** MSAL types, WinRT ABI code and every `LibraryImport`/`NativeLibrary` use live only in
+  `Platform/Windows/` behind `[SupportedOSPlatform("windows")]`, selected in `PlatformRegistration`
+  behind `OperatingSystem.IsWindows()`. ILC folds that per RID: a guarded MSAL graph was dropped completely
+  in the first spike, so Linux and macOS link neither backend. Goal 0019 measures the Unix delta.
+- **Backend A, `MsalM365TokenBroker`: MSAL + Broker with `msalruntime` fetched on demand.**
+  - *Pins* (`MsalRuntimePins`, source constants): NativeInterop version (== the central package version,
+    checked by `lockfile-guard`), SHA-256 of the signed `.nupkg` as nuget.org serves it, and per RID the
+    entry path, length and SHA-256 of `msalruntime.dll` (win-x64) / `msalruntime_arm64.dll` (win-arm64).
+    The lock file's `contentHash` is NuGet's signature-excluding hash and cannot pin the download (spike A2).
+  - *Fetch*: `https://api.nuget.org/v3-flatcontainer/microsoft.identity.client.nativeinterop/<v>/microsoft.identity.client.nativeinterop.<v>.nupkg`,
+    then `https://www.nuget.org/api/v2/package/Microsoft.Identity.Client.NativeInterop/<v>` (redirects
+    only to `https` `*.nuget.org`, at most 3). It uses the named client `nuget`, which applies
+    `UpstreamProxyMode` and `extraCaCertsPath` like the upstream clients, a 64 MB size cap and a 120 s timeout.
+    The body streams into a temp file and is hashed incrementally. Only the pinned zip entry is read,
+    and its length must match the pin.
+  - *Verify*: (1) the nupkg SHA-256 pin; (2) the extracted file's SHA-256 pin; (3) Authenticode via
+    `[LibraryImport("wintrust.dll")] WinVerifyTrust(WINTRUST_ACTION_GENERIC_VERIFY_V2, WTD_UI_NONE,
+    WTD_CHOICE_FILE with hFile)`; (4) signer policy over the chain WinVerifyTrust built (`WTHelper*`):
+    leaf subject `CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US`,
+    Code Signing EKU, root thumbprint `8F43288A...BCFE` (Microsoft Root Certificate Authority 2011). The
+    leaf thumbprint is not pinned: it rotates (expires 2027-04-16; the signature is timestamped), and the
+    file hash pin already fixes the bytes. Revocation is checked online at install and cache-only at load,
+    so load works offline. `X509Certificate.CreateFromSignedFile` is obsolete (`SYSLIB0057`) and is not used.
+  - *Cache*: `<app dir>/native/msalruntime/<version>/<rid>/msalruntime.dll`. On Windows, ghcp creates
+    the `native` subtree with a protected DACL: current user + SYSTEM, no inheritance (security.md).
+  - *Install, concurrency, partial files*: the per-process install is single flight. Separate processes
+    download to `.tmp-<pid>-<guid>` in the same directory, verify the temp file, then
+    `File.Move(tmp, final, overwrite: false)`. The loser deletes its temp file and uses the winner's file,
+    which is verified again before load. At startup, ghcp deletes `.tmp-*` files that are not locked. A
+    truncated or corrupt file fails the hash, is deleted, and is fetched again on the next install attempt.
+  - *Load (TOCTOU)*: open the final file with `FileShare.Read` (no write or delete share), run steps 2-4 on
+    that handle, then `NativeLibrary.Load(absolutePath, asm, DllImportSearchPath.System32)` while the
+    handle is still held. `SetDllImportResolver` on the NativeInterop assembly returns that handle for
+    every `msalruntime*` name. All steps run on every process start. The DLL search order is never
+    consulted: a foreign `msalruntime.dll` on PATH was loaded in the spike without this.
+  - *When*: `ghcp m365 install` installs explicitly and reports. Otherwise the first M365 acquisition
+    starts a background install when A comes first and is not installed. That call falls through to the
+    next backend at once and waits for the install only when no other backend is ready. A failed download
+    is not retried for 10 minutes, except through `ghcp m365 install`.
+- **Backend B, `WinRtM365TokenBroker`: WAM through WinRT, no MSAL, no msalruntime.**
+  - `[LibraryImport("combase.dll")]` for `RoGetActivationFactory`/HSTRING functions. Vtable calls use
+    `delegate* unmanaged[Stdcall]`, and a static native `AsyncOperationCompletedHandler<T>`
+    (`[UnmanagedCallersOnly]`, agile) bridges `IAsyncOperation<T>` to `Task`. IIDs and vtable slots are
+    constants read from `Windows.winmd`, and a CodecTests table pins them (spike B2: 181 lines, 0 warnings).
+  - Calls: `FindAccountProviderAsync("https://login.microsoft.com", authority)`,
+    `FindAllAccountsAsync(provider, clientId)`, `WebTokenRequest(provider, scope, clientId)` with
+    properties `authority` and **`wam_compat=2.0`** (without it WAM returns success with an empty token),
+    `GetTokenSilentlyAsync(request[, account])`. Interactive sign-in uses
+    `IWebAuthenticationCoreManagerInterop.RequestTokenForWindowAsync(hwnd, request)` with the same parent
+    window rule as msc-auth (`GetConsoleWindow`, else `GetForegroundWindow`). Expiry is `TokenExpiresOn`
+    (seconds since 1601 UTC).
+  - ghcp owns the in-memory token cache and account selection (`M365BrokerCredential`, the same code as
+    for A). The backend maps a `WebAccount` to `M365BrokerAccount` (home account id `oid.tid`, username,
+    environment) so selection and `m365.account` behave the same across backends. 0019 verifies this mapping.
+- **Rejected.** Embedding `msalruntime.dll` in the binary (owner decision D16). A side-by-side DLL
+  in the release archive (breaks the single binary, and ghcp would redistribute the DLL). Calling the
+  `msalruntime` C API directly via `LibraryImport` (re-implements MSAL glue and still needs the download).
+  It becomes the candidate for A only if the NativeInterop license question below rules out its managed
+  assembly.
+- **Guards.** `platform-guard` (R9): `Microsoft.Identity.Client*` namespaces, `LibraryImport`/`DllImport`,
+  `NativeLibrary` and function-pointer interop appear only under `Platform/`, and the MSAL namespaces only
+  under `Platform/Windows/`. `lockfile-guard`: `MsalRuntimePins.Version` equals the locked NativeInterop
+  version, and there are no `IL2`/`IL3` waivers. `naming-guard`: `IM365TokenBroker`, `MsalM365TokenBroker`,
+  `MsalRuntimeProvisioner`, `MsalRuntimePins`, `AuthenticodeVerifier`, `WinRtM365TokenBroker`,
+  `WinRtAsyncCompletion`, `UnsupportedM365TokenBroker`, `M365BrokerChain` (no banned suffix). `loc-guard`:
+  every file stays well below 800 lines. `Ghcp.csproj` gains `AllowUnsafeBlocks` (function pointers,
+  `LibraryImport`).
+- **Tests.** No test touches WAM or nuget.org. HostTests drive `M365BrokerChain` with fake backends.
+  Windows CodecTests run `MsalRuntimeProvisioner` against the in-process mock serving the real
+  NativeInterop `.nupkg` from the restore graph, plus tampered, truncated and wrong-hash variants and two
+  concurrent installers. They call `AuthenticodeVerifier` on the extracted file. They never load it into
+  MSAL.
 
 ## .NET practices (binding)
 

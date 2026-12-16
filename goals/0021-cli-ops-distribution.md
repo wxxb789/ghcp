@@ -28,9 +28,12 @@ every tier-1 RID.
        status, message}` and no headers;
      - after 25 failures exactly the newest 20 files remain.
    - A `release.yml` run on a test tag (fork or dry-run) produces tier-1 binaries (+ green tier-2)
-     with SHA-256 checksums, all embedding the same UI. Each release asset is the single binary: the
-     Windows binaries embed `msalruntime` (D15), and no `msc-auth` or side-by-side DLL is shipped.
-     `debug --json` reports M365 broker availability and the extracted native path, never a token.
+     with SHA-256 checksums, all embedding the same UI. Each release asset is the single binary: no
+     `msalruntime`, `msc-auth` or side-by-side DLL is shipped or embedded (D16), and the release job
+     fails if a `msalruntime*` byte pattern or file appears.
+   - `debug --json` reports per M365 backend the availability, backend A's install path, pinned
+     version and verification state, and the configured order. It never reports a token.
+   - `selfcheck` verifies an installed `msalruntime` (hash + Authenticode) without loading it.
 2. **Judging artifact.** `build.fsx gate`; the release workflow run.
 3. **Failure control.** Publishing the real release is an operator action.
 4. **Out of scope.** Container image and package managers (P2).

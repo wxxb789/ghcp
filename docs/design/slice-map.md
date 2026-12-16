@@ -43,12 +43,16 @@ src/Ghcp/
     IOwnerOnlyFileStore.cs             atomic owner-only writes (0600/0700 on Unix; per-user ACL on Windows)
     IExternalProcessLauncher.cs        open URL in browser; run a child process with timeout (code --version)
     IEditorInstallProbe.cs             VS Code package.json candidate paths per OS (parity list)
-    IM365TokenBroker.cs                M365 gateway token from the OS broker (D15): Availability, ListAccountsAsync,
-                                       AcquireSilentAsync(selector), SignInAsync(loginHint, parent window); returns
-                                       M365BrokerToken / M365BrokerAccount / M365BrokerFailure values, never throws MSAL types
-                                       Windows: WindowsM365TokenBroker (MSAL + WAM) + MsalRuntimeLibrary (embedded
-                                       msalruntime extract, hash check, absolute-path DllImport resolver)
-                                       Linux/macOS: one UnsupportedM365TokenBroker ("M365 requires the Windows token broker")
+    IM365TokenBroker.cs                one M365 auth backend (D16): Name, GetAvailabilityAsync, ListAccountsAsync,
+                                       AcquireSilentAsync(account), SignInAsync(loginHint); returns M365BrokerToken /
+                                       M365BrokerAccount / M365BrokerFailure(class, code, cause) values, never throws OS/MSAL types
+                                       Windows (two backends, both registered in configured order):
+                                         MsalM365TokenBroker      A: MSAL + Broker; MsalRuntimeProvisioner (on-demand nupkg
+                                                                  fetch, MsalRuntimePins, AuthenticodeVerifier, held-handle
+                                                                  absolute load + DllImport resolver)
+                                         WinRtM365TokenBroker     B: WebAuthenticationCoreManager via hand-written WinRT ABI
+                                                                  (WinRtAsyncCompletion), no MSAL, no native download
+                                       Linux/macOS: UnsupportedM365TokenBroker ("M365 requires the Windows token broker")
     Windows/  Linux/  MacOs/           one implementation per interface per OS (Linux and macOS may share a
                                        `Unix*` class only when behavior is identical; it is still selected here)
     PlatformRegistration.cs            selects implementations once at startup
@@ -117,17 +121,26 @@ The table lives in `.harness/slice-dependencies.txt` (landing with 0002, seeded 
 is checked by `slice-deps-guard` from `using` directives and fully qualified names: namespace
 `Ghcp.Features.X` may reference `Ghcp.Features.Y` only if `(X, Y)` is listed.
 
-### `M365BrokerCredential` slice (D15)
+### `M365BrokerCredential` slice (D15, D16)
 
-The only consumer of `IM365TokenBroker`. It implements `IUpstreamBearerSource` for the M365 target
+The only consumer of the `IM365TokenBroker` backends, through one `M365BrokerChain`: the ordered
+list from `m365.authBackends` (default `["msal", "winrt"]`, i.e. A then B; unknown names fail startup
+with the other `m365` errors). For each call the chain uses the first backend whose availability is
+`Ready`, and moves to the next on `Unavailable` (A not installed or offline, download or signature
+failure, load failure) or on a backend-level failure (`M365BrokerFailure` class `Backend`). An account-level
+answer (class `InteractionRequired` or `NoUniqueAccount`) is final, because another backend would talk
+to the same WAM account state. The backend that served the last token is sticky until it fails, and the
+dashboard and `debug` show it. Nothing outside the chain knows which backend ran. The slice owns
+everything else once, for both backends. It implements `IUpstreamBearerSource` for the M365 target
 (canonical-ir.md section 2: one adapter, so the credential axis stays 5 origins + 2 consumers). It
 owns account selection, ported from the helper's rules: `--msc-auth-account` > `m365.account` (home
 account id) > `m365.upn` > the unique account in the authority tenant > the only account, and an
 ambiguous selector fails. It also owns the per-identity in-memory token, re-acquisition 5 minutes
 before expiry, single flight, a bounded `unavailable` cause, and the interactive sign-in used by the
-dashboard. The MSAL call itself and its mapping to ghc-proxy's exit-code classes (2 =
-interaction required / no unique account, 3 = broker error) stay in the Windows implementation, so
-the slice has no OS or MSAL dependency and HostTests drive it through a fake broker.
+dashboard. Each backend maps its own errors to the shared failure classes, which map to ghc-proxy's
+exit-code classes (2 = interaction required / no unique account, 3 = broker error). The slice has no
+OS or MSAL dependency, and HostTests drive it through fake backends. `ghcp m365 install` (in
+`StartCommand`'s CLI tree) calls the chain's install entry point, which only backend A implements.
 
 ## Naming rules (enforced)
 
@@ -141,7 +154,7 @@ the slice has no OS or MSAL dependency and HostTests drive it through a fake bro
 | R6 HTTP slices expose `<Slice>Endpoint` (static `Map(IEndpointRouteBuilder)`) and, when logic exists, `<Slice>Handler`. | `naming-guard` (endpoint presence for folders referenced in `GhcpEndpointMap`) |
 | R7 Test classes are `<Subject>Tests`; fixture folders mirror slice names in both `Ghcp.CodecTests` and `Ghcp.HostTests`; `Ghcp.CodecTests` may not reference `Microsoft.AspNetCore.TestHost`. | `naming-guard` + `lockfile-guard` |
 | R8 Svelte/TS: one component per file, PascalCase component names unique across `ui/src`. | `naming-guard` (ui pass) |
-| R9 `OperatingSystem.Is*`, `RuntimeInformation.IsOSPlatform`, `RuntimeInformation.OSDescription` branching and `#if WINDOWS`-style symbols appear only under a `Platform/` folder (one per project). `Microsoft.Identity.Client*` namespaces and `NativeLibrary` appear only under `Platform/Windows/` (D15). | `platform-guard` |
+| R9 `OperatingSystem.Is*`, `RuntimeInformation.IsOSPlatform`, `RuntimeInformation.OSDescription` branching and `#if WINDOWS`-style symbols appear only under a `Platform/` folder (one per project). Interop (`LibraryImport`, `DllImport`, `NativeLibrary`, `delegate* unmanaged`) appears only under `Platform/`, and `Microsoft.Identity.Client*` namespaces only under `Platform/Windows/` (D16). | `platform-guard` |
 
 Declaration extraction (`CSharpDeclarations.fs`) is a Roslyn-free scanner, not a single regex:
 

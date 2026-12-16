@@ -1,101 +1,104 @@
-# M365 broker auth in-process: Native AOT spike (D2, D15)
+# M365 broker auth in-process: Native AOT spikes (D15, D16)
 
 Date: 2026-12-16. Host: Windows 11 Enterprise 10.0.26300, win-x64, .NET SDK 11.0.101 (ILCompiler
-11.0.1), signed-in WAM work account. The scratch projects lived outside the repo
-(`Q:/repos/ghcp-wt/scratch-*`) and none of them is committed. This host cannot reach
-`api.nuget.org` (V3), which fails with `schannel: SEC_E_ILLEGAL_MESSAGE`. Every restore therefore
-used a scratch `nuget.config` with the single source `https://www.nuget.org/api/v2/`
-(`protocolVersion="2"`), passed with `--configfile`. That config was never committed.
+11.0.1), signed-in WAM work account. All scratch projects lived outside the repo
+(`Q:/repos/ghcp-wt/scratch-*`) and none of them is committed. Every spike that had to be warning-clean
+copied ghcp's `Directory.Build.props` (`TreatWarningsAsErrors`, `AnalysisLevel=latest-recommended`, the
+feature switches, `JsonSerializerIsReflectionEnabledByDefault=false`), set `IsAotCompatible=true`, and
+published with `dotnet publish -c Release -r win-x64 --no-restore -warnaserror`. This host cannot reach
+`api.nuget.org` (V3; `schannel: SEC_E_ILLEGAL_MESSAGE`), so restores used a scratch `nuget.config` with
+`https://www.nuget.org/api/v2/` via `--configfile` (never committed).
 
-## Question
+Shared parameters (from `msc-auth/Program.cs`): client `0ec893e0-5785-4de6-99da-4ed124e5296c`, scope
+`api://42c8f7bd-c7a8-4ba9-bc1c-91edfb716247/.default`, authority
+`https://login.microsoftonline.com/72f988bf-86f1-41af-91ab-2d7cd011db47`.
 
-Can ghcp call the same MSAL API surface as ghc-proxy's `msc-auth` helper in-process, inside the
-single Native AOT binary? The checks were: zero IL2xxx/IL3xxx warnings, a real broker token, a
-working native `msalruntime` load, and linux-x64 and osx-arm64 unaffected.
+## Spike B: direct WAM through WinRT (no MSAL, no msalruntime)
 
-## Packages (latest stable on nuget.org, 2026-12-16)
+| # | Project | Result |
+|---|---|---|
+| B1 | CsWinRT projection: `net11.0-windows10.0.19041.0` (pulls `Microsoft.Windows.SDK.NET.Ref` 10.0.19041.57 + `.Windows`), typed `WebAuthenticationCoreManager` calls | 0 warnings; `Wam.exe` 3,899,904 B; silent token OK |
+| B2 | **Hand-written WinRT ABI on plain `net11.0`**, `RuntimeIdentifiers=win-x64;linux-x64;osx-arm64`, `AllowUnsafeBlocks`: `[LibraryImport("combase.dll")]` (`RoGetActivationFactory`, `WindowsCreateString`, `WindowsGetStringRawBuffer`, `WindowsDeleteString`), vtable calls via `delegate* unmanaged[Stdcall]`, a native `AsyncOperationCompletedHandler<T>` (static vtable, `[UnmanagedCallersOnly]` QI/AddRef/Release/Invoke, answers `IAgileObject`). 181 lines in 3 files | **0 warnings** (`-warnaserror`); `WamRaw.exe` 1,184,768 B; silent token OK. A linux-x64 trimmed publish (`PublishTrimmed`, `-warnaserror`) is also 0 warnings |
 
-| Package | Version | Assets used on `net11.0` | License |
-|---|---|---|---|
-| `Microsoft.Identity.Client` | 4.93.0 | `lib/net8.0` (assembly carries `IsTrimmable`) | MIT |
-| `Microsoft.Identity.Client.Broker` | 4.93.0 | `lib/netstandard2.0` (no net*-windows asset exists) | MIT |
-| `Microsoft.Identity.Client.NativeInterop` | 0.20.7 (pulled by Broker; 0.20.8 exists, Broker pins `>= 0.20.7`) | `lib/net9.0` (`IsTrimmable`) + `runtimes/<rid>/native/` | Microsoft Software License Terms (file `LICENSE`) |
-| `Microsoft.IdentityModel.Abstractions` | 8.14.0 (transitive) | - | MIT |
+The calls B2 makes, with IIDs and vtable slots read from `Windows.winmd` (UnionMetadata 10.0.26100.0) using
+`System.Reflection.Metadata`:
 
-The native runtime files in NativeInterop 0.20.7 are `win-x64/msalruntime.dll` (3,233,568 bytes,
-SHA-256 `8e915c71452c0676b84178ca55b64c875e21dba1fdca425b42e8131fd1ca2ed3`, Authenticode `Valid`,
-signer `CN=Microsoft Corporation`), `win-arm64/msalruntime_arm64.dll` (3,442,984 bytes),
-`win-x86/msalruntime_x86.dll`, `linux-x64/libmsalruntime.so`, `osx-arm64/msalruntime_arm64.dylib`
-and `osx-x64/msalruntime.dylib`. `msalruntime.dll` imports only OS DLLs (`CRYPT32`, `USER32`,
-`WININET`, `ole32`, `bcrypt`, `ncrypt`, `api-ms-win-*`, ...).
+| Step | ABI |
+|---|---|
+| `IWebAuthenticationCoreManagerStatics` `{6aca7c92-a581-4479-9c10-752eff44fd34}` | `[12] FindAccountProviderAsync(id, authority)`, `[6] GetTokenSilentlyAsync(request)`, `[7] GetTokenSilentlyAsync(request, account)` |
+| `...Statics4` `{54e633fe-96e0-41e8-9832-1298897c2aaf}` | `[7] FindAllAccountsAsync(provider, clientId)` |
+| `IWebTokenRequestFactory` `{6cf2141c-0ff0-4c67-b84f-99ddbe4a72c9}` | `[6] Create(provider, scope, clientId)`; then `IWebTokenRequest [10] get_Properties`, `IMap<String,String> [10] Insert` |
+| `IWebTokenRequestResult` / `IWebTokenResponse` | `[7] ResponseStatus`, `[8] ResponseError`, `[6] ResponseData`; response `[6] Token`, `[9] Properties` |
+| Completion handler IIDs (pinterface, computed offline, hard-coded) | `WebAccountProvider` `9477622b-1340-5574-81fc-5013581f57c9`, `FindAllAccountsResult` `5de9ba5e-0ade-5344-9fe4-987f1d387ef7`, `WebTokenRequestResult` `deb54b22-70f2-55ab-97c0-6cbdc5ddb6f0` |
+| `IWebAuthenticationCoreManagerInterop` `{F4B8E804-811E-4436-B69C-44CB67B72084}` (interactive, `RequestTokenForWindowAsync(hwnd, ...)`) | QueryInterface on the statics succeeds; not invoked (it opens UI) |
 
-## API surface exercised (same as `msc-auth/Program.cs`)
-
-`PublicClientApplicationBuilder.Create(0ec893e0-...)`, `.WithAuthority(AzureCloudInstance.AzurePublic, 72f988bf-...)`,
-`.WithRedirectUri("ms-appx-web://Microsoft.AAD.BrokerPlugin/<client>")`,
-`.WithBroker(new BrokerOptions(BrokerOptions.OperatingSystems.Windows) { Title, ListOperatingSystemAccounts = true })`,
-`.WithLogging(cb, LogLevel.Warning, enablePiiLogging: false)`, `GetAccountsAsync()`,
-`AcquireTokenSilent(scope, PublicClientApplication.OperatingSystemAccount)` and
-`AcquireTokenSilent(scope, accounts[0])`. The spike also compiled
-`AcquireTokenInteractive(...).WithParentActivityOrWindow(hwnd).WithUseEmbeddedWebView(false).WithPrompt(Prompt.SelectAccount).WithLoginHint(...)`
-with a `[LibraryImport("kernel32.dll")] GetConsoleWindow`. That path was compiled and analyzed but not
-run, because it opens UI.
-
-## Runs
-
-| # | Project settings | Command | Result |
-|---|---|---|---|
-| 1 | `net11.0-windows10.0.19041.0`, `RuntimeIdentifier=win-x64`, `PublishAot`, `TrimmerSingleWarn=false` | `dotnet restore --configfile nuget.config`; `dotnet publish -c Release -r win-x64 -p:PublishAot=true -p:TreatWarningsAsErrors=false --no-restore -o out/aot` | exit 0, **0 warning lines** (full log is 3 lines: build, `Generating native code`, publish). Output: `Spike.exe` 8,814,592, `Spike.pdb`, `msalruntime.dll` 3,233,568 (side by side) |
-| 2 | `net11.0` (no Windows TFM), `RuntimeIdentifiers=win-x64;linux-x64;osx-arm64`, plus a canary `Type.GetType(string)` | same publish | exit 0. The only warnings are the canary's `Program.cs(27,64): warning IL2057: Unrecognized value passed to the parameter 'typeName' of method 'System.Type.GetType(String)'...`, which proves the analyzer was live. **No MSAL warning.** Output: `Spike.exe` 8,842,240, `msalruntime.dll` |
-| 3 | run 2 + ghcp's `Directory.Build.props` copied in (`TreatWarningsAsErrors`, `IsAotCompatible=true`, the feature switches, `JsonSerializerIsReflectionEnabledByDefault=false`, `UseSystemResourceKeys`), canary removed, interactive path compiled | `dotnet publish -c Release -r win-x64 --no-restore -warnaserror` | exit 0, **0 warnings** |
-| 4 | run 3 with NativeInterop referenced directly with `ExcludeAssets="native"` + `GeneratePathProperty`, and `msalruntime.dll` added as an `EmbeddedResource` only when `RuntimeIdentifier == win-x64` | same | exit 0, 0 warnings. Publish dir: **`Spike.exe` (12,342,784) + `Spike.pdb` only** |
-| 5 | run 4 | `dotnet publish -r linux-x64 --self-contained -p:PublishAot=false -p:PublishTrimmed=true` (ILLink trim analysis for the Unix graph; NativeAOT does not cross-compile) | exit 0, 0 warnings; no `libmsalruntime.so` in the output (`ExcludeAssets="native"` works) |
-| 6 | run 1 + `-p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true` | publish | exit 0, but `msalruntime.dll` is still emitted side by side: NativeAOT does not bundle native dependencies |
-| 7 | the real ghcp tree (main 4bffbc6) copied to scratch, `Ghcp.csproj` + the three packages, a `Platform/` probe class calling the API surface above behind `OperatingSystem.IsWindows()` | restore, then `dotnet publish src/Ghcp/Ghcp.csproj -c Release -r win-x64 --no-restore -warnaserror` | exit 0, 0 warnings. Lock file graphs: `net11.0`, `net11.0/{linux-arm64,linux-x64,osx-arm64,win-arm64,win-x64}` (all six) |
-| 8 | fold test: run 3 with `if (!OperatingSystem.IsLinux()) return 0;` before every MSAL call, no embed | publish win-x64 | `Spike.exe` **1,378,304** bytes: ILC folds `OperatingSystem.Is*` per RID and drops the unreachable MSAL graph |
-
-## Runtime behavior (AOT binaries, live WAM)
+Runtime (AOT binary, provider id `https://login.microsoft.com`, authority above):
 
 | Case | Result |
 |---|---|
-| Runs 1-4, silent with `OperatingSystemAccount` | `accounts=2`; `ok token_len=3363 ... source=Broker` |
-| Silent with `accounts[0]` (a different account) | `msal_error unknown_broker_error`, identical under JIT (`dotnet run`): account-specific, not an AOT defect |
-| Run 2 exe copied alone (no `msalruntime.dll` beside it), normal PATH | **succeeded with a different token** (`token_len=2828`). The `msalruntime` log line differs (`TryEnqueueMsaDeviceCredentialAcquisitionAndContinue:1297` vs `:1351`). `where msalruntime.dll` finds `C:\Program Files\Git\ucrt64\bin\msalruntime.dll` and `...\Windows Kits\10\Windows Performance Toolkit\msalruntime.dll`. **NativeInterop's default `DllImport("msalruntime")` resolves through the DLL search order and loaded a foreign copy from PATH** |
-| Same exe, `PATH=C:\Windows\System32;C:\Windows` | `MsalClientException: wam_runtime_init_failed ... Unable to load DLL 'msalruntime'` (fails closed) |
-| `NativeLibrary.Load(<exe dir>\msalruntime.dll)` before the first MSAL call, DLL absent, foreign copy on PATH | `DllNotFoundException` with the absolute path (fails closed; the PATH copy is not used) |
-| Run 4: embedded resource read (SHA-256 matches the package file), written to a per-user dir, `NativeLibrary.Load(absolute path)`, clean PATH | `ok token_len=3363 ... source=Broker`, log line `:1351` (the packaged runtime) |
-| `NativeLibrary.SetDllImportResolver(typeof(Microsoft.Identity.Client.NativeInterop.Core).Assembly, ...)` returning `NativeLibrary.Load(extractedPath, asm, DllImportSearchPath.System32)`, foreign copy on PATH | resolver called once with `name=msalruntime`; `:1351`; token OK. AOT-clean (0 warnings) |
+| Request properties `authority` only | `status=Success` but **`Token` is empty** (length 0); only id-token style properties |
+| `authority` + **`wam_compat=2.0`** | `status=Success`, access token length 3362; properties add `wamcompat_scopes`, `wamcompat_id_token`, `wamcompat_client_info` |
+| Same + scope `... offline_access openid profile` | same token shape |
+| Silent with the default account vs `FindAllAccountsAsync()[0]` | both OK (`FindAllAccountsAsync` returned 2 accounts in one run and 1 in the next) |
+| Claims (non-PII subset), WAM vs MSAL token | identical: `aud=42c8f7bd-c7a8-4ba9-bc1c-91edfb716247`, `scp=Chat.Read LLM.Read LlmApiCompliance.ReadWrite Mail.Read Policy.Read User.Read User.ReadWrite`, `ver=2.0`, `tid=72f988bf-...`; WAM adds `azp=0ec893e0-...` |
+| Expiry | response property `TokenExpiresOn=13441883768`: seconds since 1601-01-01 UTC; minus 11644473600 = 1797410168, the JWT `exp` (1797410169) |
 
-## Binary size (win-x64, ghcp main 4bffbc6, no UI embedded)
+Gaps left to 0019: account identity mapping (WAM `WebAccount.Id` is opaque; the home account id `oid.tid`
+must come from `WebAccount` properties or response `HomeOID`/`HomeTenantId`), the interactive call, and
+COM reference hygiene (the spike leaked references deliberately).
 
-| Build | `ghcp.exe` bytes | MB |
-|---|---|---|
-| baseline | 13,060,096 | 12.46 |
-| + MSAL/Broker/NativeInterop managed code (`ExcludeAssets="native"`) | 16,783,360 | 16.01 |
-| + embedded `msalruntime.dll` | 20,016,640 | 19.09 (**+6.63 MB**) |
+## Spike A: MSAL + Broker with msalruntime fetched on demand
 
-linux-x64 and osx-arm64 were not linked here (no cross-OS NativeAOT). Run 8 shows that ILC removes the
-MSAL graph when the only path to it is behind a folded `OperatingSystem.IsWindows()`. Goal 0019 measures the
-Unix delta on CI.
+Packages (latest stable 2026-12-16): `Microsoft.Identity.Client` 4.93.0 (MIT), `Microsoft.Identity.Client.Broker`
+4.93.0 (MIT; ships only `net462`/`netstandard2.0`), `Microsoft.Identity.Client.NativeInterop` 0.20.7 (Broker's
+floor; 0.20.8 exists; license: Microsoft Software License Terms, file `LICENSE`, covering the **managed
+`Microsoft.Identity.Client.NativeInterop.dll` as well as the native files**), `Microsoft.IdentityModel.Abstractions` 8.14.0.
+
+### A1: MSAL API surface under AOT (as in msc-auth)
+
+`PublicClientApplicationBuilder` + `WithAuthority` + `WithRedirectUri("ms-appx-web://Microsoft.AAD.BrokerPlugin/<client>")`
++ `WithBroker(new BrokerOptions(Windows) { ListOperatingSystemAccounts = true })` + `GetAccountsAsync` +
+`AcquireTokenSilent(scope, OperatingSystemAccount)`. `AcquireTokenInteractive(...).WithParentActivityOrWindow(hwnd)`
+was compiled but not run.
+
+| Settings | Result |
+|---|---|
+| `net11.0-windows10.0.19041.0`, `-p:PublishAot=true -p:TreatWarningsAsErrors=false` | 0 warning lines; publish emits `Spike.exe` + `msalruntime.dll` |
+| plain `net11.0` + a canary `Type.GetType(string)` | only the canary's `warning IL2057` (analyzer live); no MSAL warning |
+| plain `net11.0`, ghcp props, `-warnaserror`; also the real ghcp tree (main 4bffbc6) + the three packages | 0 warnings; lock file has `net11.0` + all five RID graphs |
+| `PublishSingleFile` + `IncludeNativeLibrariesForSelfExtract` | `msalruntime.dll` still side by side: NativeAOT never bundles native files |
+| Silent token, AOT | `ok token_len=3363 source=Broker` |
+
+**Search-order finding.** NativeInterop P/Invokes the bare name `msalruntime`. With no copy beside the exe,
+the AOT binary loaded an unrelated `msalruntime.dll` from PATH (`C:\Program Files\Git\ucrt64\bin`), visible
+as a different native log line (`...AndContinue:1297` vs `:1351`) and a different token. With
+`PATH=C:\Windows\System32;C:\Windows` it failed with `wam_runtime_init_failed`. ghcp must bind the library itself.
+
+### A2: download, verify, load by absolute path (AOT)
+
+Scratch `Ondemand` (net11.0, MSAL + Broker + NativeInterop with `ExcludeAssets="native"`, 138 lines).
+It downloads, verifies, caches and loads `msalruntime.dll`, then acquires a token. 0 warnings with
+`-warnaserror`. `Ondemand.exe` 9,029,632 B.
+
+| Item | Observed |
+|---|---|
+| Download | `GET https://www.nuget.org/api/v2/package/Microsoft.Identity.Client.NativeInterop/0.20.7` -> `302` to `https://globalcdn.nuget.org/packages/microsoft.identity.client.nativeinterop.0.20.7.nupkg?packageVersion=0.20.7` -> 22,696,717 B. `api.nuget.org/v3-flatcontainer/...` fails TLS on this host; `globalcdn.nuget.org` answers 200 |
+| Package pin | SHA-256 of the signed `.nupkg` `f3a24b5fda3da5e17669370863e665bad0eb24e0c4d2e8a46a894c75406d4269` (equal to the restored global-packages copy; its `.nupkg.sha512` equals SHA-512 of the download). **The lock file `contentHash` (`87gvxuPd...`) is NuGet's signature-excluding content hash, so it cannot serve as the download pin** |
+| Native file pins | `runtimes/win-x64/native/msalruntime.dll` 3,233,568 B, SHA-256 `8e915c71452c0676b84178ca55b64c875e21dba1fdca425b42e8131fd1ca2ed3`; `runtimes/win-arm64/native/msalruntime_arm64.dll` 3,442,984 B, SHA-256 `74a06ead92211a70b6622e54935f34e99f69e01209013b6a35cdf492709a05c5` |
+| Signature | Authenticode `Valid`; leaf `CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US`, thumbprint `AB172913A2960A224809EE8A0C371CD47A079B72` (expires 2027-04-16), EKU Code Signing + Microsoft Publisher; intermediate `Microsoft Code Signing PCA 2024` `5039C8DC...`; root `Microsoft Root Certificate Authority 2011` `8F43288AD272F3103B6FB1428485EA3014C0BCFE`; timestamped |
+| Verify | `[LibraryImport("wintrust.dll")] WinVerifyTrust(INVALID_HANDLE_VALUE, WINTRUST_ACTION_GENERIC_VERIFY_V2, WTD_UI_NONE, WTD_CHOICE_FILE with hFile = held handle, WTD_STATEACTION_VERIFY, revocation none + WTD_CACHE_ONLY_URL_RETRIEVAL)`, then the signer policy over the chain WinVerifyTrust built (`WTHelperProvDataFromStateData` / `WTHelperGetProvSignerFromChain` / `WTHelperGetProvCertFromChain`): leaf subject exact, Code Signing EKU, root thumbprint pinned; then `WTD_STATEACTION_CLOSE`. `X509Certificate.CreateFromSignedFile` was rejected by `-warnaserror` (`SYSLIB0057`) |
+| TOCTOU | the file is opened with `FileShare.Read` before verification and held until `NativeLibrary.Load(absolutePath)` returns; an `OpenHandle(ReadWrite)` attempt while held is **denied** |
+| Load | `NativeLibrary.Load(absolute)` + `SetDllImportResolver(NativeInterop assembly)` returning that handle for `msalruntime*` |
+| Fresh run, `PATH=C:\Windows\System32;C:\Windows` | `sha256_match=True`, extracted hash `8e915c71...`, `WinVerifyTrust hr=0x00000000 chain=3 subject_ok=True root_ok=True codesign_eku=True`, `write while held: denied`, `ok token_len=3363 source=Broker` |
+| Cached run (no download) | verify again, same result, token OK |
+| Tampered cached file (one byte flipped) | `WinVerifyTrust hr=0xC000A000`, refused, exit before load |
 
 ## Verdict
 
-- **AOT/trim clean.** MSAL 4.93.0 + Broker 4.93.0 + NativeInterop 0.20.7 produce zero IL2xxx/IL3xxx
-  warnings under ghcp's real build settings with `-warnaserror`, on `net11.0` and on
-  `net11.0-windows10.0.19041.0`. The AOT binary obtains a real WAM token.
-- **No Windows TFM needed.** Broker ships only `net462`/`netstandard2.0`, and plain `net11.0` works.
-- **Single file requires embed + extract + absolute load.** NativeAOT never bundles `msalruntime.dll`.
-  Without an explicit absolute load, NativeInterop's bare-name P/Invoke follows the DLL search order and
-  picked up a foreign `msalruntime.dll` from PATH on this host. ghcp must bind the library itself.
-
-## Reproduce
-
-Scratch layout: `Spike.csproj` + `Program.cs` (top-level statements are fine in scratch), `global.json`
-`11.0.100`/`latestFeature`, and the V2 `nuget.config` above. Then:
-
-```text
-dotnet restore --configfile nuget.config
-dotnet publish -c Release -r win-x64 -p:PublishAot=true -p:TreatWarningsAsErrors=false --no-restore -o out/aot
-```
-
-Grep the log for `warning IL`.
+- **B is clean.** It works on plain `net11.0` with hand-written interop and 0 warnings, and the
+  token is equivalent to MSAL's. It needs `wam_compat=2.0`. No Windows TFM is needed. CsWinRT works too,
+  but only on a `net11.0-windows*` TFM.
+- **A is clean.** It has 0 warnings and passed the download, pin, Authenticode, held-handle and
+  absolute-load path with a live token. Tampering is refused.
+- **License point for the owner.** Backend A compiles NativeInterop's managed assembly, which is under
+  Microsoft's license terms and not MIT, into `ghcp.exe`. Only `msalruntime.dll` is fetched on demand.
