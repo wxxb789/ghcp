@@ -111,7 +111,7 @@ indefinitely, stored owner-only on every tier-1 OS. This first OS-specific goal 
    stop and report; never skip the test or degrade silently. Mutations of another OS's platform code are proven
    by one CI run of a temporary `mut/0003` branch (expected red on the named tests; delete it afterwards).
 4. **Out of scope.** GHE (`--ghe`, `gheDomain` URLs), cross-process write locking, account journal: 0013.
-   `--verbose`, `config.json` reading, `/token`, child processes, `IEditorInstallProbe`: 0004. Dashboard device
+   `--verbose`, `config.json` reading, `/token`: 0004; child processes, `IEditorInstallProbe`: 0004b. Dashboard device
    auth: 0016/0018. `debug` paths: 0021. M365: 0019. ghc-proxy's legacy `config.json`-token migration is not
    ported (ghcp's dir never held it; import refuses it): record it as a parity-matrix delta, and update
    `device-flow` for the deadline and `--open-browser`.

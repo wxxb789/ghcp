@@ -35,7 +35,8 @@ src/Ghcp/
                                        statements; every exe uses a unique `<Project>Program`, e.g. `MockUpstreamProgram`)
   Hosting/
     GhcpApplication.cs                 builds the WebApplication (also used by HostTests)
-    GhcpCli.cs                         root CLI dispatcher (`start`, `auth`, `import-ghc-proxy`, ...)
+    GhcpCli.cs                         root CLI dispatcher (`start`, `auth`, `import-ghc-proxy`, ...); the one place that
+                                       maps every parse/usage error to exit 2 (Goal 0004)
     GhcpEndpointMap.cs                 single route-registration source of truth (root + /v1 aliases)
     GhcpJsonContexts.cs                TypeInfoResolverChain registration of slice contexts
   Platform/                            the ONLY place allowed to branch on OS (platform-guard)
@@ -71,6 +72,8 @@ src/Ghcp/
     JsonRewrite/                       JsonStreamRewriter JsonPatchOperation RequestFacts RequestFactsScanner
     Wire/                              ClientProtocol UpstreamWire IClientProtocolAdapter IUpstreamWireAdapter
     UpstreamCredentials/               IUpstreamBearerSource UpstreamBearer (consumed by UpstreamDispatcher, implemented by CopilotBearerSource & M365)
+    LoopbackPeer/                      LoopbackPeer.IsLoopback(IPAddress?) pure predicate (no I/O; the 403 filter is the
+                                       `LoopbackPeerGuard` Feature slice)
     Decisions/                         DecisionQuestionSet (the decisions IR shared by Decisions/SystemOne slices and wires)
   Features/
     # --- client protocol adapters (inbound, M = 3) ---
@@ -88,7 +91,7 @@ src/Ghcp/
     ModelResolution/  ModelRoutingPolicy/
     # --- other API endpoints ---
     Embeddings/  ImagesGenerations/  ImagesEdits/  Decisions/  SystemOne/
-    ModelsList/  Health/  TokenStatus/  UsageStatus/
+    ModelsList/  Health/  TokenStatus/  UsageStatus/  LoopbackPeerGuard/ (403 endpoint filter, Goal 0004)
     # --- upstream access ---
     UpstreamDispatch/  UpstreamAdmission/  UpstreamRecovery/  CopilotRequestHeaders/  ModelCatalog/
     RequestRateLimit/  ManualApproval/
@@ -96,7 +99,7 @@ src/Ghcp/
     GitHubTokenStore/  GitHubDeviceFlow/  CopilotTokenExchange/  GitHubEnterpriseDomain/  GhcProxyImport/
     M365Target/  M365TargetGate/  M365BrokerCredential/  AccountRouting/  AccountRegistry/
     # --- configuration ---
-    GhcpConfiguration/                 GhcpOptions GhcpOptionsValidator ConfigFileStore EnvConfigurationAliases
+    GhcpConfiguration/                 GhcpOptions ConfigKeyRegistry ConfigFileReader (0004) ConfigFileStore (writer, 0013)
     # --- observability & dashboard ---
     RequestCorrelation/  RequestActivity/  RequestConsoleLog/  LoopbackCors/  DashboardAccessGuard/
     DashboardShell/                    DashboardAssetEndpoint DashboardAssetIndex (built from manifest resource names)

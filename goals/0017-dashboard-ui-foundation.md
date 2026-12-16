@@ -17,6 +17,8 @@ visual language with a dark/light toggle. Overview and Requests work against liv
 ## Provisional contract
 
 1. **Observable pass condition.**
+   - The startup banner gains ghc-proxy's `Dashboard` line (`http://127.0.0.1:<port>/dashboard`,
+     `startup-banner.ts:18-23`), left out by 0004.
    - `build.fsx ui` passes: frozen pnpm install, Vitest, `svelte-check` with 0 warnings,
      precompression, `manifest.json`. All UI configs are `.ts` (`vite.config.ts` with inline Svelte
      options, `vitest.config.ts`, `playwright.config.ts`), and `filetype-guard` passes with no

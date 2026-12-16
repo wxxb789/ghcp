@@ -27,9 +27,17 @@ hostname, with crash-safe account mutations. GHE Cloud users are supported.
    - `--github-token` and `--ghe-domain` with routing fail startup with ghc-proxy's messages.
    - The routing config and credentials written by ghcp validate against ghc-proxy's schema
      (schema-compatible, not file-shared).
+   - `ConfigFileStore` (moved from 0004; ghc-proxy `config.ts:241-310`): `UpdateFieldAsync(key, update,
+     failOnReadError)`, atomic owner-only write, 2-space indent, no trailing newline, key order kept, new key appended,
+     absent result removes the key, in-process writes serialized, `failOnReadError` leaves the file unchanged.
+     Open items to refine here: (a) number formatting: keep unknown values' lexemes (`1.0`, `1e2`,
+     `12345678901234567890`, string escapes) or normalize like `JSON.stringify(JSON.parse(...))` (then a delta is
+     not needed, the other way it is); (b) the `m365` merge path (`config.ts:296-301`) re-parses with ghc-proxy's
+     schema, which strips unknown sub-keys and would drop 0019b's `authBackends`; specify a merge that keeps them.
+   - `accountRouting` routing and `gheDomain` application replace 0004's refusals.
 2. **Judging artifact.** `build.fsx gate`.
 3. **Failure control.** Any divergence from ghc-proxy's JSON schema is listed in parity-matrix.md
    deltas, with `import-ghc-proxy` updated to match.
-4. **Out of scope.** Dashboard account UI (0018); M365 (0019).
+4. **Out of scope.** Dashboard account UI (0018); M365 (0019a/0019b).
 5. **Evidence plan.** A rule -> test table; fault-injection matrix.
 6. **Mergeable alone.** Yes.

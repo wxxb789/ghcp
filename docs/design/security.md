@@ -171,14 +171,21 @@ Node's `NODE_USE_ENV_PROXY`. With `Environment`, the upstream `SocketsHttpHandle
 With `Off`, `UseProxy = false` and proxy env vars are ignored, as ghc-proxy ignores them without
 `--proxy-env`.
 
+Each option is also a ghcp-only `config.json` key of the same name (except `runtimeStatsEndpoint`);
+precedence is CLI > env > file > default (Goal 0004).
+
 | Option (env) | Default | Accepted values |
 |---|---|---|
 | `githubApiBaseUrl` (`GHCP_GITHUB_API_BASE_URL`) | `https://api.github.com` (or GHE `https://api.<domain>`) | `https` URL, or `http` on a loopback address |
 | `githubBaseUrl` (`GHCP_GITHUB_BASE_URL`) | `https://github.com` (or GHE) | same rule; used for device-flow endpoints |
 | `editorVersionUrl` (`GHCP_EDITOR_VERSION_URL`) | ghc-proxy's PKGBUILD URL | same rule; `off` disables the remote lookup |
-| `editorVersionLocalProbe` | `on` | `on`/`off` (local `code --version` + VS Code `package.json` candidates) |
-| `extraCaCertsPath` (`GHCP_EXTRA_CA_CERTS`) | none | PEM bundle added to the upstream trust store (never disables validation) |
+| `editorVersionLocalProbe` | `true` | JSON boolean (local `code --version` + VS Code `package.json` candidates) |
+| `extraCaCertsPath` (`GHCP_EXTRA_CA_CERTS`) | none | PEM bundle added to the upstream trust store for every upstream client (never disables validation; system roots stay; a missing or certificate-less file exits 1) (Goal 0004) |
 | `runtimeStatsEndpoint` (`--runtime-stats`) | off | when on, loopback-only `GET /_ghcp/runtime-stats` (performance.md M4) |
+
+`githubApiBaseUrl` and `githubBaseUrl` carry the GitHub token and device codes, so they are not resilient keys: in
+`config.json`, anything other than `https`, or `http` to a loopback host, exits 1 naming the key (never its user info) and never falls back to
+the default host (operator decision 2026-12-16; CLI and env values exit 2 as in Goal 0003).
 
 All overrides are logged (values only, never secrets) at startup with `--verbose`. M365 endpoints
 keep ghc-proxy's Microsoft-host allowlist (authenticated SSRF defense). Tests never reach the
