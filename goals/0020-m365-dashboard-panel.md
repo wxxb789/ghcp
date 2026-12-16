@@ -2,7 +2,7 @@
 
 Status: Provisional
 Activation: refine against accepted earlier goals first.
-Prerequisite: 0018 and 0019 accepted
+Prerequisite: 0018, 0019a and 0019b accepted
 Design: D7, D15-D17 in [docs/design.md](../docs/design.md)
 Parity rows: Accounts -> M365 panel (probe once per page load on first Accounts visit, sign-in, register, endpoint picker,
 custom HTTPS endpoint, hostname).
