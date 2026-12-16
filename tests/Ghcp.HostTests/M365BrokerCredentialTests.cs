@@ -80,6 +80,43 @@ public sealed class M365BrokerCredentialTests
     }
 
     [Test, Timeout(10_000)]
+    [Arguments(M365FailureClass.Backend, false)]
+    [Arguments(M365FailureClass.Backend, true)]
+    [Arguments(M365FailureClass.Timeout, false)]
+    [Arguments(M365FailureClass.Timeout, true)]
+    public async Task ListingFailureBeforePinUsesFallbackSelectionAndRecoveredBackendHonorsPin(
+        M365FailureClass failure, bool available, CancellationToken ct)
+    {
+        var time = new FakeTimeProvider();
+        var b = new FakeM365Broker("winrt", time)
+        {
+            List = _ => ValueTask.FromResult(
+                M365BrokerResults.Fail<IReadOnlyList<M365BrokerAccount>>(failure, "listing failed")),
+        };
+        var a = new FakeM365Broker("msal", time) { Accounts = [Second, First] };
+        var credential = new M365BrokerCredential([a, b],
+            new(["winrt", "msal"], First.Username, Second.HomeAccountId), time);
+
+        M365BrokerResult<M365BrokerToken> initial = await credential.TokenAsync(ct);
+        await Assert.That(initial.Value?.ServingBackend).IsEqualTo("msal");
+        await Assert.That(b.ListCalls).IsEqualTo(1);
+        await Assert.That(b.SilentCalls).IsEqualTo(0);
+        await Assert.That(a.ListCalls).IsEqualTo(1);
+        await Assert.That(a.LastSilentId).IsEqualTo(First.HomeAccountId);
+
+        b.List = null;
+        b.Accounts = available ? [Second, First] : [Second];
+        time.Advance(TimeSpan.FromHours(1));
+
+        M365BrokerResult<M365BrokerToken> recovered = await credential.TokenAsync(ct);
+        await Assert.That(b.ListCalls).IsEqualTo(1);
+        await Assert.That(b.LastSilentId).IsEqualTo(First.HomeAccountId);
+        await Assert.That(a.SilentCalls).IsEqualTo(1);
+        await Assert.That(recovered.Failure?.Class).IsEqualTo(available ? null : M365FailureClass.NoUniqueAccount);
+        await Assert.That(recovered.Value?.ServingBackend).IsEqualTo(available ? "winrt" : null);
+    }
+
+    [Test, Timeout(10_000)]
     public async Task OnlyAnEffectiveSelectorChangeOrSuccessfulSignInClearsPinAndCache(CancellationToken ct)
     {
         var time = new FakeTimeProvider();

@@ -62,7 +62,7 @@ internal static class M365FailureText
 
     internal static M365BrokerFailure Aggregate(M365FailureClass kind, List<M365BackendFailure> entries)
     {
-        string hint = kind is M365FailureClass.InteractionRequired or M365FailureClass.NoUniqueAccount or M365FailureClass.Cancelled
+        string hint = M365BrokerFailure.ExitClassFor(kind) == 2
             ? "no broker account matched; run ghcp m365 accounts or ghcp m365 login once"
             : "the selected account could not obtain a gateway token; pick another account";
         string detail = string.Join("; ", entries.Select(entry => $"{entry.Backend}: {entry.Class}: {entry.Cause}"));

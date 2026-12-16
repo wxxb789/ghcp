@@ -218,6 +218,9 @@ never a blocked thread.
   matches by home id in the backend's own list). Where it is absent, the result is `NoUniqueAccount`; a
   fallback backend never selects independently. The pin is re-resolved only when the selector config
   changes or a sign-in succeeds.
+  If a `Ready` backend's account listing fails with `Backend` or `Timeout` before an identity is pinned,
+  rule 2 takes precedence for silent acquisition: the next `Ready` backend uses the same selection rules
+  to establish the pin, which all subsequent attempts, including a recovered first backend, must honor.
 - Selection (ported from msc-auth `SelectAccount`) runs on these deduplicated accounts:
   - precedence is `--msc-auth-account` > `m365.account` > `m365.upn` > the unique account in the
     authority tenant > the only account;

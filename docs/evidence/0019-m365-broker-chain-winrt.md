@@ -63,6 +63,9 @@ run supplied the targeting packs and the host's untracked V2 NuGet configuration
 | win-arm64 `dotnet build src/Ghcp/Ghcp.csproj -c Release -r win-arm64 --no-restore -warnaserror` | 0 | 0 warnings and 0 errors |
 | win-arm64 `dotnet publish src/Ghcp/Ghcp.csproj -c Release -r win-arm64 --self-contained -warnaserror --no-restore` | 1 | Native link prerequisites missing: `Microsoft.VisualStudio.Component.VC.Tools.ARM64`. No AOT artifact or hardware smoke claimed |
 | PR #8 CI [49881521532](https://github.com/wxxb789/ghcp/actions/runs/49881521532), `675d4a8` | failure | Guards, win-x64, linux-x64, linux-arm64 and win-arm64 passed; the osx-arm64 job was cancelled. CI for the final head with the round-two fixes: **pending**. |
+| win-x64 apply `NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 dotnet fsi build.fsx gate` | 0 | 17 passed, 0 failed, 0 skipped; 100 guard cases; CodecTests JIT/AOT 103/103, HostTests 146, 0 test failures; 16 smoke checks; winrt Ready |
+| linux-x64 apply `dotnet fsi build.fsx test`; `test --aot` | 0 each | Non-root SDK container (uid/gid 1654); CodecTests JIT/AOT 103/103, HostTests 146, 0 test failures |
+| linux-x64 apply `dotnet fsi build.fsx publish`; `dependency-guard --binaries`; `smoke --no-publish` | 0 each | 0 IL warnings, product directory held only ghcp, 17 smoke checks |
 
 Published Linux snapshot status: exit 0, ordered `[winrt, msal]`, both `Unavailable` with
 `M365 requires the Windows token broker`. Unix `m365 token` exited 1, class `Unavailable`.
@@ -79,11 +82,28 @@ executable sizes to `bca78e3`. The stacked deltas isolate 0019 and the Unix
 values are below 200,000 B; the direct main comparison includes 0003 and exceeds the Unix
 threshold. Do not treat these as post-fix or post-rebase sizes.
 
-| RID | Main | Stack | Reviewed head | Reviewed delta vs main | Reviewed delta vs stack | Post-fix local |
-|---|---:|---:|---:|---:|---:|---:|
-| win-x64 | 13,060,096 | 13,490,688 | 13,790,720 | +730,624 | +300,032 | 13,793,280 |
-| linux-x64 | 13,471,968 | 13,850,816 | 14,036,432 | +564,464 | +185,616 | 14,036,496 |
-| osx-arm64 | 12,308,056 | 12,691,544 | 12,857,368 | +549,312 | +165,824 | Pending final-head CI |
+| RID | Main | Stack | Reviewed head | Reviewed delta vs main | Reviewed delta vs stack | Post-fix local | Apply local |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| win-x64 | 13,060,096 | 13,490,688 | 13,790,720 | +730,624 | +300,032 | 13,793,280 | 13,793,280 |
+| linux-x64 | 13,471,968 | 13,850,816 | 14,036,432 | +564,464 | +185,616 | 14,036,496 | 14,036,496 |
+| osx-arm64 | 12,308,056 | 12,691,544 | 12,857,368 | +549,312 | +165,824 | Pending final-head CI | Pending final-head CI |
+
+### Apply-stage proofs
+
+The operator's PD-1 precedence matched the existing silent chain, so its product logic did
+not change. The fallback uses the same selector rules to pin an identity after a list failure
+before a pin exists. The recovered first backend must use that pin whether it has the account
+or not. The new C# dependency fixture exercises the source scan independently of XML and locks.
+
+Logs are under `Q:/repos/ghcp-wt/g0019-mutation-logs/`. The table names the failing test or
+self-test case as printed in each red log; the two chain runs cover all four argument pairs
+in `{Backend, Timeout} x {False, True}`.
+
+| Red / restored green log | Single mutation | Observed result |
+|---|---|---|
+| `apply-dependency-csharp.txt` / `apply-dependency-csharp.green.txt` | Remove `.cs` from the guard's source enumeration | Exit 1: `dependency-guard.fail-csharp`; restore exit 0, 100 cases passed |
+| `apply-list-stop.txt` / `apply-list-stop.green.txt` | Return `NoUniqueAccount` for the first listing failure, stopping the pass | Exit 2: `ListingFailureBeforePinUsesFallbackSelectionAndRecoveredBackendHonorsPin` failed in all four cases; restore exit 0, 4 passed |
+| `apply-list-pin.txt` / `apply-list-pin.green.txt` | Omit saving the selected identity | Exit 2: `ListingFailureBeforePinUsesFallbackSelectionAndRecoveredBackendHonorsPin` failed in all four cases; restore exit 0, 4 passed |
 
 ## Contract proofs and red runs
 

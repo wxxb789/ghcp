@@ -16,7 +16,7 @@ module DependencyGuard =
 
     let private identityClient name = prohibited "Microsoft.Identity.Client" name
 
-    let private identityClientInXml =
+    let private identityClientPattern =
         Regex(@"(?<![\w.])Microsoft\.Identity\.Client[\w.-]*", RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant)
 
     let private sourceFinding path line name =
@@ -31,7 +31,7 @@ module DependencyGuard =
             let full = Path.Combine(root, path)
             if path.EndsWith(".cs", StringComparison.OrdinalIgnoreCase) then
                 let code = File.ReadAllText full |> CSharpDeclarations.codeOnly
-                identityClientInXml.Matches code
+                identityClientPattern.Matches code
                 |> Seq.cast<Match>
                 |> Seq.map (fun m -> sourceFinding path (1 + (code.Substring(0, m.Index) |> Seq.filter ((=) '\n') |> Seq.length)) m.Value)
                 |> Seq.toList
@@ -57,11 +57,11 @@ module DependencyGuard =
                 seq {
                     for element in document.Descendants() do
                         for attribute in element.Attributes() do
-                            let matched = identityClientInXml.Match attribute.Value
+                            let matched = identityClientPattern.Match attribute.Value
                             if matched.Success then
                                 yield sourceFinding path ((attribute :> IXmlLineInfo).LineNumber) matched.Value
                         if not element.HasElements then
-                            let matched = identityClientInXml.Match element.Value
+                            let matched = identityClientPattern.Match element.Value
                             if matched.Success then
                                 yield sourceFinding path ((element :> IXmlLineInfo).LineNumber) matched.Value
                 } |> Seq.toList)

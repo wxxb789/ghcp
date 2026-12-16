@@ -40,7 +40,6 @@ internal static class M365BrokerDeadline
         }
         catch (Exception)
         {
-            // The request has already returned. Do not surface a late broker exception.
         }
     }
 }

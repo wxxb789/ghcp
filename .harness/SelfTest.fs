@@ -60,6 +60,7 @@ module SelfTest =
           "dependency-guard", "fail-central", "DEPEND.prohibited-source"
           "dependency-guard", "fail-lock", "DEPEND.prohibited-source"
           "dependency-guard", "fail-targets", "DEPEND.prohibited-source"
+          "dependency-guard", "fail-csharp", "DEPEND.prohibited-source"
           "slice-deps-guard", "fail-unlisted", "SLICE.unlisted-dependency"
           "slice-deps-guard", "fail-unqualified", "SLICE.unlisted-dependency"
           "slice-deps-guard", "fail-global-using", "SLICE.unlisted-dependency"
