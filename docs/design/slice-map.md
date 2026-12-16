@@ -105,7 +105,7 @@ src/Ghcp/
     DashboardShell/                    DashboardAssetEndpoint DashboardAssetIndex (built from manifest resource names)
     DashboardOverview/  DashboardRequests/  DashboardModels/  DashboardBehavior/  DashboardAccounts/  DashboardM365/
     # --- CLI commands ---
-    StartCommand/  AuthCommand/  CheckUsageCommand/  DebugCommand/  SelfcheckCommand/
+    StartCommand/  AuthCommand/  M365Command/  CheckUsageCommand/  DebugCommand/  SelfcheckCommand/
     ClaudeCodeLaunchLine/  UpstreamProxyFromEnv/  FailedPayloadDump/
 ```
 
@@ -129,7 +129,7 @@ the single terminal mapping instead of the endpoint writing it directly.
 | `CopilotTokenExchange` | `GhcpConfiguration` (`GhcpApiBaseUrl`, `GhcpEnvironment`) |
 | `AuthCommand` | `GhcpConfiguration`, `GitHubTokenStore`, `GitHubDeviceFlow` |
 | `GhcProxyImport` | `GitHubTokenStore` |
-| `M365Target`, `DashboardM365`, `StartCommand` | `M365BrokerCredential` (credential entry point: token, accounts, sign-in) |
+| `M365Target`, `DashboardM365`, `StartCommand`, `M365Command`, `DebugCommand` (0021) | `M365BrokerCredential` (credential entry point: token, accounts, sign-in, install) |
 
 The table lives in `.harness/slice-dependencies.txt` (landing with 0002, seeded with these rows) and
 is checked by `slice-deps-guard` from `using` directives and fully qualified names: namespace
@@ -138,12 +138,18 @@ is checked by `slice-deps-guard` from `using` directives and fully qualified nam
 ### `M365BrokerCredential` slice (D15-D17)
 
 The only consumer of `IM365TokenBroker`. It implements `IUpstreamBearerSource` for the M365 target
-(canonical-ir.md section 2: one adapter, so the credential axis stays 5 origins + 2 consumers).
+(canonical-ir.md section 2: one adapter, so the credential axis stays 5 origins + 2 consumers). Landing order:
+the chain, selection, token cache and backend B in Goal 0019 (until 0019a, `msal` is an
+`UnsupportedM365TokenBroker` with a "not built" cause), backend A in 0019a, and the `IUpstreamBearerSource`
+adapter and `config.json` binding in 0019b. All options reach the slice as one `M365BrokerOptions` record
+(`AuthBackends`, the `--msc-auth-account` slot, `Account`, `Upn`): 0019 fills it from `ghcp m365` flags, 0019b
+also from `config.json` `m365.*` and `start --msc-auth-account`. The options are replaceable at runtime through the
+credential's `UpdateOptions(M365BrokerOptions)` entry point, which re-resolves the pin (0019b's config reload calls it).
 `PlatformRegistration` registers an **unordered set of named backends** (`winrt`, `msal`; only
 `UnsupportedM365TokenBroker` on Unix). `M365BrokerChain` is the only reader of `m365.authBackends`
 (default `["winrt", "msal"]`). On every OS the list is validated against the fixed name set
 `{winrt, msal}`: an unknown, duplicate or empty list fails startup with the other `m365` errors. On Unix
-a valid list is accepted, and the chain reports `Unsupported`. The chain is the only code that sees more
+a valid list is accepted, and every backend reports `Unavailable` with "M365 requires the Windows token broker". The chain is the only code that sees more
 than one backend. Install, status, `ghcp m365 install`, the dashboard and `debug` all go through
 `IM365TokenBroker` members (`GetInstallState`, `InstallAsync`), so nothing names a concrete backend type
 outside `PlatformRegistration`. Test projects are exempt from that naming rule.
@@ -230,8 +236,9 @@ never a blocked thread.
 
 The slice owns the per-identity in-memory token, re-acquisition 5 minutes before expiry, single flight
 and the bounded `unavailable` cause. It has no OS dependency, and HostTests drive it through fake
-backends. `ghcp m365 install` (in `StartCommand`'s CLI tree) calls the chain's install entry point,
-which only `msal` implements, whatever the order.
+backends. `ghcp m365 install` (slice `M365Command`, 0019a) calls the chain's install entry point,
+which only `msal` implements, whatever the order. `M365Command` also hosts `status`, `accounts`, `token`
+and `login` (0019); it prints a token's length and expiry, never the token.
 
 ## Naming rules (enforced)
 

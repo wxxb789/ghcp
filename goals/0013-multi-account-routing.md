@@ -38,6 +38,6 @@ hostname, with crash-safe account mutations. GHE Cloud users are supported.
 2. **Judging artifact.** `build.fsx gate`.
 3. **Failure control.** Any divergence from ghc-proxy's JSON schema is listed in parity-matrix.md
    deltas, with `import-ghc-proxy` updated to match.
-4. **Out of scope.** Dashboard account UI (0018); M365 (0019a/0019b).
+4. **Out of scope.** Dashboard account UI (0018); M365 (0019, 0019a, 0019b).
 5. **Evidence plan.** A rule -> test table; fault-injection matrix.
 6. **Mergeable alone.** Yes.

@@ -231,9 +231,9 @@ ships the candidate if the probe accepts it and the fallback otherwise, and reco
 | Chat, Responses, Messages on Copilot | `X-GitHub-Api-Version` (all generative calls) | try `2026-08-01` (the newest value ghc-proxy already sends Copilot, on the models API), then `2025-04-01` | `2025-04-01` (`api-config.ts:20`); models listing `2026-08-01` | 0005 |
 | Chat, Responses (OpenAI bodies) | none: unversioned, current field names only | - | - | - |
 | Messages on Copilot | `anthropic-version` | `2026-10-21` | header not sent | 0006 |
-| Messages on M365 | `anthropic-version` | `2026-10-21` | `2023-06-01` (`m365-upstream.ts:17`) | 0019 |
-| Messages, Responses on M365 | `X-Llm-Api-Version` | newest value the M365 gateway documents at activation | `2026-10-16` (`m365-upstream.ts:18`) | 0019 |
-| Messages (either target), per request | `anthropic-version` fallback | - | a request with a `document` block in an `assistant` turn is sent with the target's fallback version, and the `2026-10-21` actions below do not apply to it | 0006 / 0019 |
+| Messages on M365 | `anthropic-version` | `2026-10-21` | `2023-06-01` (`m365-upstream.ts:17`) | 0019b |
+| Messages, Responses on M365 | `X-Llm-Api-Version` | newest value the M365 gateway documents at activation | `2026-10-16` (`m365-upstream.ts:18`) | 0019b |
+| Messages (either target), per request | `anthropic-version` fallback | - | a request with a `document` block in an `assistant` turn is sent with the target's fallback version, and the `2026-10-21` actions below do not apply to it | 0006 / 0019b |
 
 An inbound client `anthropic-version` is accepted with any value and never forwarded (ghc-proxy
 forwards only `anthropic-beta`); the body is upgraded to current names as for every client.
