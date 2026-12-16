@@ -1,0 +1,16 @@
+{
+  "frames": [
+    {
+      "event": "update",
+      "id": null,
+      "retry": null,
+      "data": "alpha\nbeta"
+    },
+    {
+      "event": null,
+      "id": null,
+      "retry": null,
+      "data": "tail"
+    }
+  ]
+}

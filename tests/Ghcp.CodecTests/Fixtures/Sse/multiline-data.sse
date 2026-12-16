@@ -1,0 +1,10 @@
+retry: 1500
+unknown: ignored
+data:alpha
+data: beta
+event: update
+id: 42
+
+data:
+data: tail
+

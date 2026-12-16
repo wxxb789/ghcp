@@ -16,7 +16,8 @@ public sealed record LoadClientResult(
     double MeanUs,
     double P50Us,
     double P99Us,
-    double MaxUs)
+    double MaxUs,
+    double[] SamplesUs)
 {
     public void WriteJson(Utf8JsonWriter writer)
     {
@@ -39,6 +40,15 @@ public sealed record LoadClientResult(
         writer.WriteNumber("p99", Math.Round(P99Us, 3));
         writer.WriteNumber("max", Math.Round(MaxUs, 3));
         writer.WriteEndObject();
+        // Raw per-request samples: `bench compare` bootstraps over them, so they travel with the result.
+        writer.WriteStartArray("samples_us");
+
+        foreach (double sample in SamplesUs)
+        {
+            writer.WriteNumberValue(Math.Round(sample, 3));
+        }
+
+        writer.WriteEndArray();
         writer.WriteEndObject();
     }
 }

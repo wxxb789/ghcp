@@ -43,9 +43,10 @@ public static class LoadClientProgram
         {
             Description = "Copilot bearer token to send (the mock enforces it for a direct target).",
         };
-        var output = new Option<string?>("--output")
+        var resultFile = new Option<string>("--result-file")
         {
-            Description = "Also write the result JSON to this path.",
+            Description = "Path the result JSON is written to; the sample array outgrows a captured pipe.",
+            Required = true,
         };
 
         var root = new RootCommand("ghcp-load - macro load client.");
@@ -56,7 +57,7 @@ public static class LoadClientProgram
         root.Options.Add(requests);
         root.Options.Add(warmup);
         root.Options.Add(bearer);
-        root.Options.Add(output);
+        root.Options.Add(resultFile);
 
         root.SetAction(parseResult => RunAsync(
             parseResult.GetValue(target)!,
@@ -66,7 +67,7 @@ public static class LoadClientProgram
             parseResult.GetValue(requests),
             parseResult.GetValue(warmup),
             parseResult.GetValue(bearer),
-            parseResult.GetValue(output)));
+            parseResult.GetValue(resultFile)!));
 
         return await root.Parse(args).InvokeAsync();
     }
@@ -79,7 +80,7 @@ public static class LoadClientProgram
         int requests,
         int warmup,
         string? bearer,
-        string? outputPath)
+        string resultPath)
     {
         if (concurrency < 1 || requests < 1 || warmup < 0)
         {
@@ -99,16 +100,22 @@ public static class LoadClientProgram
             return 2;
         }
 
-        var options = new LoadClientOptions(target, uri, Path.GetFullPath(bodyPath), concurrency, requests, warmup, bearer, outputPath);
+        string fullResultPath = Path.GetFullPath(resultPath);
+
+        if (Path.GetDirectoryName(fullResultPath) is not string resultDirectory || !Directory.Exists(resultDirectory))
+        {
+            Console.Error.WriteLine($"ghcp-load: result directory not found: {fullResultPath}");
+            return 2;
+        }
+
+        var options = new LoadClientOptions(target, uri, Path.GetFullPath(bodyPath), concurrency, requests, warmup, bearer);
         LoadClientResult result = await LoadClientRun.ExecuteAsync(options, CancellationToken.None);
 
-        string json = Serialize(result);
-        Console.Out.WriteLine(json);
-
-        if (!string.IsNullOrEmpty(outputPath))
-        {
-            await File.WriteAllTextAsync(outputPath, json + "\n");
-        }
+        // The result, including every raw sample, only travels through the file: `bench macro` reads a
+        // 200,000-request window that is several times the capture limit of a redirected pipe.
+        await File.WriteAllTextAsync(fullResultPath, Serialize(result) + "\n");
+        Console.Out.WriteLine(
+            $"ghcp-load: {result.MeasuredRequests} measured, {result.Errors} errors, p50 {result.P50Us:0.###} us, p99 {result.P99Us:0.###} us -> {fullResultPath}");
 
         return 0;
     }

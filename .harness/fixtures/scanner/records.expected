@@ -1,0 +1,5 @@
+namespace Ghcp.ScannerCases.Records
+Money	record	top	plain
+Point	record-struct	top	plain
+Person	record-class	top	plain
+Pair	record	top	plain

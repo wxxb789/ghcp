@@ -2,6 +2,7 @@
   <Project Path="src/Ghcp/Ghcp.csproj" />
   <Project Path="tools/Ghcp.MockUpstream/Ghcp.MockUpstream.csproj" />
   <Project Path="tools/Ghcp.LoadClient/Ghcp.LoadClient.csproj" />
+  <Project Path="bench/Ghcp.Benchmarks/Ghcp.Benchmarks.csproj" />
   <Project Path="tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj" />
   <Project Path="tests/Ghcp.HostTests/Ghcp.HostTests.csproj" />
 </Solution>

@@ -1,0 +1,10 @@
+{
+  "frames": [
+    {
+      "event": "café",
+      "id": "雪42",
+      "retry": 1500,
+      "data": "雪:alpha\nbeta"
+    }
+  ]
+}

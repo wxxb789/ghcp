@@ -80,6 +80,12 @@ module Repo =
         else
             count
 
+    /// The directory containing a path. Fails for a filesystem root, where `Path.GetDirectoryName` is null.
+    let parentDirectory (path: string) : string =
+        match Path.GetDirectoryName path with
+        | null -> failwithf "no parent directory for %s" path
+        | directory -> directory
+
     let gitLines (root: string) (arguments: string list) : string list =
         let result = Proc.runCaptureIn root "git" arguments
 
@@ -100,3 +106,29 @@ module Repo =
         gitLines root [ "rev-parse"; "--short"; "HEAD" ]
         |> List.tryHead
         |> Option.defaultValue "unknown"
+
+    let private lsFiles (root: string) (switches: string list) : string list =
+        let result = Proc.runCaptureIn root "git" ([ "ls-files"; "-z" ] @ switches)
+
+        if result.ExitCode <> 0 then
+            failwithf "git ls-files %s failed (%d): %s" (String.Join(" ", switches)) result.ExitCode result.Stderr
+
+        result.Stdout.Split('\000', StringSplitOptions.RemoveEmptyEntries)
+        |> Array.map (fun path -> path.Replace('\\', '/'))
+        |> Array.sort
+        |> Array.toList
+
+    /// Tracked files as `git ls-files` reports them: repository-relative, forward slashes, sorted.
+    let trackedFiles (root: string) : string list = lsFiles root []
+
+    /// What a commit would contain: the index plus untracked files that are not ignored.
+    let committableFiles (root: string) : string list =
+        lsFiles root [ "--cached"; "--others"; "--exclude-standard" ]
+
+    /// Every file below a tree as a forward-slash relative path; used by guard self-test fixtures so the
+    /// same rule sees fixture paths without depending on git state.
+    let treeFiles (root: string) : string list =
+        Directory.EnumerateFiles(root, "*", SearchOption.AllDirectories)
+        |> Seq.map (fun path -> Path.GetRelativePath(root, path).Replace('\\', '/'))
+        |> Seq.sort
+        |> Seq.toList

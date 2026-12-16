@@ -35,17 +35,47 @@ module Gate =
         [ { Id = "build"
             Title = "Build solution (Release, warnaserror)"
             Group = "build" }
+          { Id = "format"
+            Title = "dotnet format --verify-no-changes"
+            Group = "build" }
+          { Id = "harness-compile"
+            Title = "Harness compiles for net10.0 without a ref-pack download"
+            Group = "build" }
           { Id = "loc-guard"
             Title = "LOC cap and ratchet"
             Group = "guards" }
           { Id = "naming-guard"
             Title = "Naming rules R1-R7"
             Group = "guards" }
+          { Id = "platform-guard"
+            Title = "OS checks only under Platform/ (R9)"
+            Group = "guards" }
+          { Id = "slice-deps-guard"
+            Title = "Cross-slice references allowlisted"
+            Group = "guards" }
+          { Id = "workflow-guard"
+            Title = "CI workflows: SHA pins, permissions, telemetry, RID set, SDK pin"
+            Group = "guards" }
+          { Id = "filetype-guard"
+            Title = "No scripts or build output tracked"
+            Group = "guards" }
+          { Id = "lockfile-guard"
+            Title = "Lock files, feeds, no IL suppression, no TestHost in codec tests"
+            Group = "guards" }
+          { Id = "secret-log-guard"
+            Title = "No secret words in log templates"
+            Group = "guards" }
+          { Id = "secrets"
+            Title = "gitleaks over the tracked tree"
+            Group = "guards" }
           { Id = "self-test"
-            Title = "Guard self-tests (loc, naming, scanner)"
+            Title = "Guard self-tests (fixtures, scanner, bench compare/report)"
             Group = "guards" }
           { Id = "test"
             Title = "JIT tests (CodecTests, HostTests)"
+            Group = "tests" }
+          { Id = "test-aot"
+            Title = "NativeAOT codec tests (same count as JIT)"
             Group = "tests" }
           { Id = "smoke"
             Title = "AOT smoke (publish, forwards, errors)"
@@ -71,6 +101,44 @@ module Gate =
             else
                 Ok matched
 
+    /// Guards in `guards` all return findings; a pass prints the scanned scope so it is not vacuous.
+    let private runGuard (root: string) (id: string) : CheckStatus * string * string list =
+        let findings = GuardRegistry.scan root id
+        let scope = GuardRegistry.summary root id
+
+        if findings.IsEmpty then
+            Pass, (if scope = "" then "0 findings" else "0 findings, " + scope), []
+        else
+            Fail,
+            sprintf "%d finding(s)" findings.Length,
+            findings |> List.map GuardRegistry.format |> List.truncate 25
+
+    let private runSecrets (root: string) : CheckStatus * string * string list =
+        let outcome = Secrets.run root
+
+        if not outcome.Available then
+            if HarnessCompile.isCi () then
+                Fail, "gitleaks is not installed and CI=true requires it", outcome.Lines |> List.truncate 25
+            else
+                Skip, "gitleaks is not installed; install it or run in CI", []
+        elif outcome.ExitCode = 0 then
+            Pass, "no leaks", []
+        else
+            Fail, sprintf "gitleaks exited %d" outcome.ExitCode, outcome.Lines |> List.truncate 25
+
+    let private runHarnessCompile (root: string) : CheckStatus * string * string list =
+        match HarnessCompile.run root with
+        | HarnessCompile.Compiled detail -> Pass, detail, []
+        | HarnessCompile.Failed(detail, lines) -> Fail, detail, lines |> List.truncate 25
+
+    let private runFormat (root: string) : CheckStatus * string * string list =
+        let result = DotNet.format root
+
+        if result.ExitCode = 0 then
+            Pass, "no formatting changes", []
+        else
+            Fail, sprintf "dotnet format exited %d" result.ExitCode, Output.failLines (Output.combined result.Stdout result.Stderr)
+
     let private executeCheck (root: string) (rid: string) (reusePublished: bool) (spec: CheckSpec) (asJson: bool) : CheckOutcome =
         if not asJson then
             printfn ""
@@ -90,28 +158,8 @@ module Gate =
                         Fail,
                         sprintf "dotnet build exited %d" result.ExitCode,
                         Output.failLines (Output.combined result.Stdout result.Stderr)
-                | "loc-guard" ->
-                    let findings = LocGuard.scan root
-
-                    if findings.IsEmpty then
-                        Pass, sprintf "%d source files" (LocGuard.enumerateSourceFiles root |> List.length), []
-                    else
-                        Fail,
-                        sprintf "%d finding(s)" findings.Length,
-                        findings
-                        |> List.map (fun finding -> sprintf "%s %s (%d lines) %s" finding.Rule finding.Path finding.LineCount finding.Message)
-                        |> List.truncate 25
-                | "naming-guard" ->
-                    let findings = NamingGuard.scan root
-
-                    if findings.IsEmpty then
-                        Pass, sprintf "%d C# files" (NamingGuard.projectFiles root |> List.length), []
-                    else
-                        Fail,
-                        sprintf "%d finding(s)" findings.Length,
-                        findings
-                        |> List.map (fun finding -> sprintf "%s %s:%d %s" finding.Rule finding.Path finding.Line finding.Message)
-                        |> List.truncate 25
+                | "format" -> runFormat root
+                | "harness-compile" -> runHarnessCompile root
                 | "self-test" ->
                     let results = SelfTest.run root
                     let failed = results |> List.filter (fun result -> not result.Passed)
@@ -125,6 +173,7 @@ module Gate =
                         Pass, sprintf "%d guard cases" results.Length, allLines
                     else
                         Fail, sprintf "%d/%d guard case(s) failed" failed.Length results.Length, allLines
+                | "secrets" -> runSecrets root
                 | "test" ->
                     let codec = DotNet.test root "tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj" None
                     let host = DotNet.test root "tests/Ghcp.HostTests/Ghcp.HostTests.csproj" None
@@ -139,6 +188,10 @@ module Gate =
                         Pass, sprintf "codec: %s; host: %s" (DotNet.testCounts codec) (DotNet.testCounts host), []
                     else
                         Fail, sprintf "codec exit %d, host exit %d" codec.ExitCode host.ExitCode, failureLines
+                | "test-aot" ->
+                    let outcome = AotTests.run root rid
+
+                    (if outcome.Passed then Pass else Fail), outcome.Detail, outcome.Lines
                 | "smoke" ->
                     let cases = Smoke.run root rid reusePublished
                     let failed = cases |> List.filter (fun case -> not case.Passed)
@@ -152,6 +205,7 @@ module Gate =
                         Pass, sprintf "%d smoke checks" cases.Length, allLines
                     else
                         Fail, sprintf "%d/%d smoke check(s) failed" failed.Length cases.Length, allLines
+                | guard when List.contains guard GuardRegistry.names -> runGuard root guard
                 | other -> Fail, "unknown check: " + other, []
             with ex ->
                 Fail, ex.Message, []
@@ -236,7 +290,7 @@ module Gate =
             writer.WriteLine("Groups: " + String.concat ", " groups)
 
             for spec in checks do
-                writer.WriteLine(sprintf "  %-14s [%-6s] %s" spec.Id spec.Group spec.Title)
+                writer.WriteLine(sprintf "  %-16s [%-6s] %s" spec.Id spec.Group spec.Title)
 
     let private writeHumanReport (writer: TextWriter) (report: GateReport) : unit =
         for item in report.Checks do

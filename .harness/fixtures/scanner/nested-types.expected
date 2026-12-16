@@ -1,0 +1,7 @@
+namespace Ghcp.ScannerCases.Nested
+Outer	class	top	plain
+Callback	delegate	nested	plain
+Inner	class	nested	plain
+Mode	enum	nested	plain
+Snapshot	record	nested	plain
+Cell	struct	nested	plain

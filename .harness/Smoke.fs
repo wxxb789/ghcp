@@ -44,10 +44,9 @@ module Smoke =
         { Status = int response.StatusCode
           Body = bytes
           MediaType =
-            if isNull response.Content.Headers.ContentType then
-                ""
-            else
-                response.Content.Headers.ContentType.MediaType }
+            match response.Content.Headers.ContentType with
+            | null -> ""
+            | contentType -> defaultArg (Option.ofObj contentType.MediaType) "" }
 
     let private postControl (client: HttpClient) (url: string) (json: string) : unit =
         let result = post client url (Encoding.UTF8.GetBytes json)
@@ -184,7 +183,11 @@ module Smoke =
                 results.Add
                     { Name = "refused-upstream 500 error"
                       Passed = response.Status = 500 && errorType = "error"
-                      Detail = sprintf "status %d, type %s" response.Status (if isNull errorType then "" else errorType) }
+                      Detail =
+                        sprintf
+                            "status %d, type %s"
+                            response.Status
+                            (defaultArg (Option.ofObj errorType) "") }
             finally
                 refusedClient.Dispose()
 

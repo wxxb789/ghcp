@@ -69,6 +69,9 @@ reusable contiguous pooled scratch buffer. That step is needed anyway to concate
 `data:` fields, and it also means a frame never straddles `PipeReader` segments. Decoders therefore
 always see a single-segment `ReadOnlyMemory<byte>`, and stream-event `JsonText` slices point into
 that scratch buffer. They stay valid only for the callback (`ConversationStreamEvent` is borrowed).
+At end of stream the decoder passes `isFinalBlock: true` once, so a stream that ends `data: tail\r\r`
+dispatches its last event instead of holding the trailing CR back for a byte that never arrives; an
+event still missing its blank line is discarded, as the SSE spec requires.
 
 **`JsonText`** has two modes:
 
@@ -546,7 +549,7 @@ fixtures derived from ghc-proxy source and tests, and re-verified by `bench equi
 
 ```text
 upstream HttpResponseMessage.Content stream
-  -> PipeReader -> SseFrameReader (shared; CRLF/LF, multi-line data, comments, retry)
+  -> PipeReader -> SseFrameReader (shared; CRLF/LF, multi-line data, comments, retry, EOF completion)
   -> [forward-raw] frame bytes -> HttpResponse.BodyWriter (flush per read batch, not per frame)
   -> [passthrough-patched] frame patches on matching events, raw copy otherwise
   -> [translated] <Wire>SseDecoder (Utf8JsonReader, per-wire state: index map, tool-arg lanes, guard)

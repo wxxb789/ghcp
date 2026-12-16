@@ -7,28 +7,38 @@ module Cli =
 
     type Command =
         | BuildCommand of configuration: string
-        | TestCommand of filter: string option
+        | TestCommand of filter: string option * aot: bool
         | PublishCommand of rid: string option
         | SmokeCommand of rid: string option * reusePublished: bool
         | MockCommand of arguments: string list
         | GateCommand of group: string option * asJson: bool * reusePublished: bool
         | ListCommand of asJson: bool
-        | LocGuardCommand
-        | NamingGuardCommand
+        | GuardCommand of name: string
+        | FormatCommand
+        | HarnessCompileCommand
+        | SecretsCommand
         | SelfTestCommand
         | BenchMacroCommand of options: BenchMacro.BenchMacroOptions
+        | BenchCompareCommand of before: string * after: string
+        | BenchReportCommand of input: string option
+        | BenchMicroCommand of filter: string option * job: string option
 
     let usage (writer: TextWriter) : unit =
         writer.WriteLine "Usage:"
         writer.WriteLine "  dotnet fsi build.fsx -- gate [--group build|guards|tests|all] [--json] [--no-publish]"
         writer.WriteLine "  dotnet fsi build.fsx -- list [--json]"
         writer.WriteLine "  dotnet fsi build.fsx -- build [--configuration Release]"
-        writer.WriteLine "  dotnet fsi build.fsx -- test [--filter <expr>]"
+        writer.WriteLine "  dotnet fsi build.fsx -- test [--aot] [--filter <expr>]"
         writer.WriteLine "  dotnet fsi build.fsx -- publish [--rid <rid>]"
         writer.WriteLine "  dotnet fsi build.fsx -- smoke [--rid <rid>] [--no-publish]"
         writer.WriteLine "  dotnet fsi build.fsx -- mock [mock options]"
-        writer.WriteLine "  dotnet fsi build.fsx -- loc-guard | naming-guard | self-test"
-        writer.WriteLine "  dotnet fsi build.fsx -- bench macro [--scenario S1] [--target ghcp,direct] [--concurrency 1] [--requests N] [--warmup N] [--no-publish]"
+        writer.WriteLine "  dotnet fsi build.fsx -- <guard>: loc-guard | naming-guard | platform-guard | slice-deps-guard |"
+        writer.WriteLine "                          workflow-guard | filetype-guard | lockfile-guard | secret-log-guard"
+        writer.WriteLine "  dotnet fsi build.fsx -- format | harness-compile | secrets | self-test"
+        writer.WriteLine "  dotnet fsi build.fsx -- bench macro [--scenario S1] [--target ghcp,direct] [--concurrency 1] [--requests N] [--warmup N] [--repetitions N] [--no-publish]"
+        writer.WriteLine "  dotnet fsi build.fsx -- bench micro [--filter <glob>] [--job dry|short|default]"
+        writer.WriteLine "  dotnet fsi build.fsx -- bench compare <before.json> <after.json>"
+        writer.WriteLine "  dotnet fsi build.fsx -- bench report [--input <file>]"
 
     let private validateRid (rid: string option) : Result<string, string> =
         let host = Host.hostRuntimeIdentifier ()
@@ -105,9 +115,9 @@ module Cli =
         | Ok values -> Ok(BuildCommand(Option.defaultValue "Release" (find "--configuration" values)))
 
     let private parseTest (arguments: string list) : Result<Command, string> =
-        match parseOptions [ ([ "--filter" ], true) ] arguments with
+        match parseOptions [ [ "--filter" ], true; [ "--aot" ], false ] arguments with
         | Error message -> Error message
-        | Ok values -> Ok(TestCommand(find "--filter" values))
+        | Ok values -> Ok(TestCommand(find "--filter" values, flag "--aot" values))
 
     let private parsePublish (arguments: string list) : Result<Command, string> =
         match parseOptions [ ([ "--rid" ], true) ] arguments with
@@ -119,49 +129,71 @@ module Cli =
         | Error message -> Error message
         | Ok values -> Ok(SmokeCommand(find "--rid" values, flag "--no-publish" values))
 
+    let private parseBenchMacro (arguments: string list) : Result<Command, string> =
+        let specs =
+            [ [ "--scenario" ], true
+              [ "--target" ], true
+              [ "--concurrency" ], true
+              [ "--requests" ], true
+              [ "--warmup" ], true
+              [ "--repetitions" ], true
+              [ "--no-publish" ], false ]
+
+        match parseOptions specs arguments with
+        | Error message -> Error message
+        | Ok values ->
+            match
+                number parsePositive "--concurrency" 1 values,
+                number parsePositive "--requests" 10000 values,
+                number parseNonNegative "--warmup" 1000 values,
+                number parsePositive "--repetitions" 3 values
+            with
+            | Ok concurrency, Ok requests, Ok warmup, Ok repetitions ->
+                let targets =
+                    match find "--target" values with
+                    | None -> [ "ghcp"; "direct" ]
+                    | Some text ->
+                        text.Split(',')
+                        |> Array.map (fun item -> item.Trim())
+                        |> Array.filter (fun item -> item <> "")
+                        |> Array.toList
+
+                Ok(
+                    BenchMacroCommand
+                        { Scenario = Option.defaultValue "S1" (find "--scenario" values)
+                          Targets = targets
+                          Concurrency = concurrency
+                          Requests = requests
+                          Warmup = warmup
+                          Repetitions = repetitions
+                          SkipPublish = flag "--no-publish" values }
+                )
+            | Error message, _, _, _ -> Error message
+            | _, Error message, _, _ -> Error message
+            | _, _, Error message, _ -> Error message
+            | _, _, _, Error message -> Error message
+
     let private parseBench (arguments: string list) : Result<Command, string> =
         match arguments with
-        | "macro" :: tail ->
-            let specs =
-                [ [ "--scenario" ], true
-                  [ "--target" ], true
-                  [ "--concurrency" ], true
-                  [ "--requests" ], true
-                  [ "--warmup" ], true
-                  [ "--no-publish" ], false ]
-
-            match parseOptions specs tail with
+        | "macro" :: tail -> parseBenchMacro tail
+        | "micro" :: tail ->
+            match parseOptions [ [ "--filter" ], true; [ "--job" ], true ] tail with
             | Error message -> Error message
             | Ok values ->
-                match
-                    number parsePositive "--concurrency" 1 values,
-                    number parsePositive "--requests" 10000 values,
-                    number parseNonNegative "--warmup" 1000 values
-                with
-                | Ok concurrency, Ok requests, Ok warmup ->
-                    let targets =
-                        match find "--target" values with
-                        | None -> [ "ghcp"; "direct" ]
-                        | Some text ->
-                            text.Split(',')
-                            |> Array.map (fun item -> item.Trim())
-                            |> Array.filter (fun item -> item <> "")
-                            |> Array.toList
-
-                    Ok(
-                        BenchMacroCommand
-                            { Scenario = Option.defaultValue "S1" (find "--scenario" values)
-                              Targets = targets
-                              Concurrency = concurrency
-                              Requests = requests
-                              Warmup = warmup
-                              SkipPublish = flag "--no-publish" values }
-                    )
-                | Error message, _, _ -> Error message
-                | _, Error message, _ -> Error message
-                | _, _, Error message -> Error message
-        | other :: _ -> Error("bench expects macro, got " + other)
-        | [] -> Error "bench expects macro"
+                match find "--job" values with
+                | Some job when not (List.contains job [ "dry"; "short"; "default" ]) ->
+                    Error(sprintf "invalid --job: %s (expected dry, short or default)" job)
+                | _ -> Ok(BenchMicroCommand(find "--filter" values, find "--job" values))
+        | "compare" :: tail ->
+            match tail with
+            | [ before; after ] -> Ok(BenchCompareCommand(before, after))
+            | _ -> Error "bench compare expects exactly two result files: <before.json> <after.json>"
+        | "report" :: tail ->
+            match parseOptions [ ([ "--input" ], true) ] tail with
+            | Error message -> Error message
+            | Ok values -> Ok(BenchReportCommand(find "--input" values))
+        | other :: _ -> Error("bench expects macro, micro, compare or report, got " + other)
+        | [] -> Error "bench expects macro, micro, compare or report"
 
     let private reportFindings (label: string) (lines: string list) : int =
         for line in lines do
@@ -174,7 +206,7 @@ module Cli =
             Console.Out.WriteLine(label + ": FAIL")
             1
 
-    let private runTests (root: string) (testFilter: string option) : int =
+    let private runJitTests (root: string) (testFilter: string option) : int =
         let codec = DotNet.test root "tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj" testFilter
         let host = DotNet.test root "tests/Ghcp.HostTests/Ghcp.HostTests.csproj" testFilter
 
@@ -199,6 +231,18 @@ module Cli =
                 Console.Error.WriteLine(line)
 
         if acceptable codec && acceptable host then 0 else 1
+
+    let private runTests (root: string) (testFilter: string option) (aot: bool) : int =
+        if not aot then
+            runJitTests root testFilter
+        else
+            let outcome = AotTests.run root (Host.hostRuntimeIdentifier ())
+            Console.Out.WriteLine(outcome.Detail)
+
+            for line in outcome.Lines do
+                Console.Error.WriteLine(line)
+
+            if outcome.Passed then 0 else 1
 
     let private runPublish (root: string) (rid: string option) : int =
         match validateRid rid with
@@ -264,6 +308,73 @@ module Cli =
             Console.Error.WriteLine("mock failed: " + ex.Message)
             1
 
+    let private runFormat (root: string) : int =
+        let result = DotNet.format root
+
+        if result.ExitCode = 0 then
+            Console.Out.WriteLine("FORMAT: PASS")
+            0
+        else
+            for line in Output.failLines (Output.combined result.Stdout result.Stderr) do
+                Console.Error.WriteLine(line)
+
+            Console.Out.WriteLine("FORMAT: FAIL")
+            1
+
+    let private runHarnessCompile (root: string) : int =
+        match HarnessCompile.run root with
+        | HarnessCompile.Compiled detail ->
+            Console.Out.WriteLine("HARNESS-COMPILE: PASS (" + detail + ")")
+            0
+        | HarnessCompile.Failed(detail, lines) ->
+            for line in lines do
+                Console.Error.WriteLine(line)
+
+            Console.Out.WriteLine("HARNESS-COMPILE: FAIL (" + detail + ")")
+            1
+
+    let private runSecrets (root: string) : int =
+        let outcome = Secrets.run root
+
+        if not outcome.Available then
+            if HarnessCompile.isCi () then
+                Console.Error.WriteLine("SECRETS: FAIL (gitleaks is not installed and CI=true requires it)")
+                1
+            else
+                Console.Out.WriteLine("SECRETS: SKIP (gitleaks is not installed)")
+                0
+        else
+            for line in outcome.Lines do
+                Console.Out.WriteLine("  " + line)
+
+            if outcome.ExitCode = 0 then
+                Console.Out.WriteLine("SECRETS: PASS")
+                0
+            else
+                Console.Out.WriteLine(sprintf "SECRETS: FAIL (gitleaks exited %d)" outcome.ExitCode)
+                1
+
+    let private runBenchCompare (before: string) (after: string) : int =
+        try
+            let outcome = BenchCompare.run before after
+
+            for line in outcome.Lines do
+                Console.Out.WriteLine(line)
+
+            if outcome.Regression then 1 else 0
+        with ex ->
+            Console.Error.WriteLine("bench compare failed: " + ex.Message)
+            2
+
+    let private runBenchReport (root: string) (input: string option) : int =
+        try
+            let path = BenchReport.write root (input |> Option.toList)
+            Console.Out.WriteLine("report: " + Path.GetRelativePath(root, path).Replace('\\', '/'))
+            0
+        with ex ->
+            Console.Error.WriteLine("bench report failed: " + ex.Message)
+            1
+
     let private runCommand (root: string) (command: Command) : int =
         match command with
         | ListCommand asJson ->
@@ -282,22 +393,16 @@ module Cli =
                     Console.Error.WriteLine(line)
 
                 1
-        | TestCommand testFilter -> runTests root testFilter
+        | TestCommand(testFilter, aot) -> runTests root testFilter aot
         | PublishCommand rid -> runPublish root rid
         | SmokeCommand(rid, reusePublished) -> runSmoke root rid reusePublished
         | MockCommand arguments -> runMock root arguments
-        | LocGuardCommand ->
-            let findings = LocGuard.scan root
-
-            findings
-            |> List.map (fun finding -> sprintf "%s %s (%d lines) %s" finding.Rule finding.Path finding.LineCount finding.Message)
-            |> reportFindings "LOC-GUARD"
-        | NamingGuardCommand ->
-            let findings = NamingGuard.scan root
-
-            findings
-            |> List.map (fun finding -> sprintf "%s %s:%d %s" finding.Rule finding.Path finding.Line finding.Message)
-            |> reportFindings "NAMING-GUARD"
+        | GuardCommand name ->
+            let findings = GuardRegistry.scan root name
+            findings |> List.map GuardRegistry.format |> reportFindings (name.ToUpperInvariant ())
+        | FormatCommand -> runFormat root
+        | HarnessCompileCommand -> runHarnessCompile root
+        | SecretsCommand -> runSecrets root
         | SelfTestCommand ->
             let results = SelfTest.run root
 
@@ -307,7 +412,14 @@ module Cli =
                 )
 
             let failed = results |> List.filter (fun result -> not result.Passed) |> List.length
-            Console.Out.WriteLine(if failed = 0 then sprintf "SELF-TEST: PASS (%d cases)" results.Length else "SELF-TEST: FAIL")
+
+            Console.Out.WriteLine(
+                if failed = 0 then
+                    sprintf "SELF-TEST: PASS (%d cases)" results.Length
+                else
+                    "SELF-TEST: FAIL"
+            )
+
             if failed = 0 then 0 else 1
         | BenchMacroCommand options ->
             try
@@ -321,6 +433,9 @@ module Cli =
             with ex ->
                 Console.Error.WriteLine("bench macro failed: " + ex.Message)
                 1
+        | BenchCompareCommand(before, after) -> runBenchCompare before after
+        | BenchReportCommand input -> runBenchReport root input
+        | BenchMicroCommand(filter, job) -> BenchMicro.run root filter job
 
     let main (argv: string array) : int =
         let withoutScript =
@@ -349,6 +464,12 @@ module Cli =
             let name = arguments.[0].ToLowerInvariant()
             let rest = arguments.[1..] |> Array.toList
 
+            let guardCommand guard =
+                if rest.IsEmpty then
+                    Ok(GuardCommand guard)
+                else
+                    Error("unknown option: " + rest.Head)
+
             let parsed =
                 match name with
                 | "list" -> parseList rest
@@ -358,9 +479,15 @@ module Cli =
                 | "publish" -> parsePublish rest
                 | "smoke" -> parseSmoke rest
                 | "mock" -> Ok(MockCommand rest)
-                | "loc-guard" -> if rest.IsEmpty then Ok LocGuardCommand else Error("unknown option: " + rest.Head)
-                | "naming-guard" -> if rest.IsEmpty then Ok NamingGuardCommand else Error("unknown option: " + rest.Head)
+                | "format" -> if rest.IsEmpty then Ok FormatCommand else Error("unknown option: " + rest.Head)
+                | "harness-compile" ->
+                    if rest.IsEmpty then
+                        Ok HarnessCompileCommand
+                    else
+                        Error("unknown option: " + rest.Head)
+                | "secrets" -> if rest.IsEmpty then Ok SecretsCommand else Error("unknown option: " + rest.Head)
                 | "self-test" -> if rest.IsEmpty then Ok SelfTestCommand else Error("unknown option: " + rest.Head)
+                | guard when List.contains guard GuardRegistry.names -> guardCommand guard
                 | "bench" -> parseBench rest
                 | _ -> Error("unknown command: " + name)
 

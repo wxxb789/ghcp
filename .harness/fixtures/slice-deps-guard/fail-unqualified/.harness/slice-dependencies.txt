@@ -1,0 +1,2 @@
+# ChatCompletions may use the pipeline; Messages is intentionally not listed.
+ChatCompletions -> GenerativePipeline

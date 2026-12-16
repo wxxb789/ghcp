@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <!-- BenchmarkDotNet 0.15.8 cannot start its toolchain on a .NET 11 host
+         (GetRuntimeVersion not implemented for NotRecognized); net10.0 runs on the
+         pinned .NET 10 runtime/ref pack. -->
+    <TargetFramework>net10.0</TargetFramework>
+    <IsPackable>false</IsPackable>
+    <IsAotCompatible>false</IsAotCompatible>
+    <PublishAot>false</PublishAot>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The product is net11.0, so project-reference its codec sources instead. -->
+    <Compile Include="../../src/Ghcp/Kernel/Sse/*.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="BenchmarkDotNet" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,5 @@
+namespace Ghcp.ScannerCases.Delegates
+OutcomeFactory	delegate	top	plain
+Projection	delegate	top	plain
+BatchBuilder	delegate	top	plain
+Notifier	delegate	top	plain
