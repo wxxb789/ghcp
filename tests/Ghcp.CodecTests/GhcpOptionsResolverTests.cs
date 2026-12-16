@@ -222,6 +222,26 @@ public sealed class GhcpOptionsResolverTests
             "config.json keys not applied yet: modelRewrites (0011), upstreamQueueConcurrency (0012)");
     }
 
+    [Test]
+    public async Task ExtraCaCertsPathIsReportedPendingInFileAndEnvironment()
+    {
+        (_, List<string> fileWarnings) = await ResolveAsync("""{"extraCaCertsPath":"/secret/ca.pem"}""");
+        await Assert.That(fileWarnings.Count).IsEqualTo(1);
+        await Assert.That(fileWarnings[0]).IsEqualTo("config.json keys not applied yet: extraCaCertsPath (0004c)");
+
+        (_, List<string> envWarnings) = await ResolveAsync(
+            config: null,
+            vars: [(GhcpEnvironment.ExtraCaCerts, "/secret/ca.pem")]);
+        await Assert.That(envWarnings.Count).IsEqualTo(1);
+        await Assert.That(envWarnings[0]).Contains("GHCP_EXTRA_CA_CERTS");
+        await Assert.That(envWarnings[0]).Contains("0004c");
+        await Assert.That(envWarnings[0].Contains("/secret/ca.pem", StringComparison.Ordinal)).IsFalse();
+
+        (_, List<string> invalidWarnings) = await ResolveAsync("""{"extraCaCertsPath":5}""");
+        await Assert.That(invalidWarnings.Count).IsEqualTo(1);
+        await Assert.That(invalidWarnings[0]).Contains("extraCaCertsPath: expected a string");
+    }
+
     private static async Task<(GhcpOptions Options, List<string> Warnings)> ResolveAsync(
         string? config,
         (string Name, string Value)[]? vars = null,

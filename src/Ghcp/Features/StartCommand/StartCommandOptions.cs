@@ -14,5 +14,7 @@ public sealed record StartCommandOptions(
 {
     public TimeSpan? ShutdownTimeout { get; init; }
 
+    public Action<SocketsHttpHandler>? ConfigureSocketsHandler { get; init; }
+
     public override string ToString() => $"StartCommandOptions({Host ?? "?"}:{Port ?? "?"})";
 }

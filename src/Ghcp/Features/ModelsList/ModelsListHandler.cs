@@ -33,5 +33,9 @@ public sealed class ModelsListHandler
         {
             await ModelsListProjection.WriteErrorAsync(context, 500, ex.Message, "error", retryAfter: null);
         }
+        catch (Exception ex) when (ex is HttpRequestException or IOException)
+        {
+            await ModelsListProjection.WriteErrorAsync(context, 500, ex.Message, "error", retryAfter: null);
+        }
     }
 }

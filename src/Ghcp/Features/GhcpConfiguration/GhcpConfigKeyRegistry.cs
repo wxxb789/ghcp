@@ -117,6 +117,7 @@ public static class GhcpConfigKeyRegistry
         new("githubBaseUrl", "0004", true, value => ConfigJson.Text(value, "githubBaseUrl")),
         new("editorVersionUrl", "0004b", false, value => ConfigJson.Text(value, "editorVersionUrl")),
         new("editorVersionLocalProbe", "0004b", false, value => ConfigJson.Bool(value, "editorVersionLocalProbe")),
+        new("extraCaCertsPath", "0004c", false, value => ConfigJson.Text(value, "extraCaCertsPath")),
     ];
 
     private static ModelFallbackConfig ParseModelFallback(JsonElement value)

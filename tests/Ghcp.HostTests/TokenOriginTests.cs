@@ -103,7 +103,10 @@ public sealed class TokenOriginTests
             using var exitOut = new StringWriter();
             using var exitErr = new StringWriter();
             int exitCode = await StartCommand.RunAsync(
-                new StartCommandOptions("127.0.0.1", "4141", null, null),
+                new StartCommandOptions("127.0.0.1", "4141", null, null)
+                {
+                    ConfigureSocketsHandler = OutboundGuard.Configure,
+                },
                 ghOnlyEnv, clock, exitOut, exitErr, CancellationToken.None);
             await Assert.That(exitCode).IsEqualTo(2);
             string exitMessage = exitErr.ToString();

@@ -3,6 +3,7 @@ using System.Net.Sockets;
 using System.Text;
 using Ghcp.Features.AuthCommand;
 using Ghcp.Hosting;
+using Ghcp.MockUpstream;
 
 namespace Ghcp.HostTests;
 
@@ -156,6 +157,8 @@ public sealed class ConfigCommandTests
     [Test]
     public async Task VerboseDumpHasOneLinePerOptionAndNeverPrintsTheToken()
     {
+        await using HostMockServer mock = await HostMockServer.StartAsync(
+            acceptedGitHubToken: "ghu_FAKE_VERBOSE_SECRET_0001");
         await using var occupied = new OccupiedPort();
         (int exitCode, _, string error) = await RunAsync(
             config: null,
@@ -164,12 +167,16 @@ public sealed class ConfigCommandTests
             "--github-token",
             "ghu_FAKE_VERBOSE_SECRET_0001",
             "--port",
-            occupied.Port.ToString());
+            occupied.Port.ToString(),
+            "--github-api-base-url",
+            mock.Url,
+            "--github-base-url",
+            mock.Url);
 
         await Assert.That(exitCode).IsEqualTo(1);
         await Assert.That(error).Contains("port=" + occupied.Port + " (command line)");
         await Assert.That(error).Contains("host=127.0.0.1 (default)");
-        await Assert.That(error).Contains("githubToken=<set>");
+        await Assert.That(error).Contains("githubToken=<set> (command line)");
         await Assert.That(error).Contains("modelFallback.claudeOpus=claude-opus-5.5 (default)");
         await Assert.That(error.Contains("ghu_FAKE_VERBOSE_SECRET_0001", StringComparison.Ordinal)).IsFalse();
     }
@@ -177,6 +184,8 @@ public sealed class ConfigCommandTests
     [Test]
     public async Task WithoutVerboseThereIsNoDump()
     {
+        await using HostMockServer mock = await HostMockServer.StartAsync(
+            acceptedGitHubToken: "ghu_FAKE_VERBOSE_SECRET_0002");
         await using var occupied = new OccupiedPort();
         (_, _, string error) = await RunAsync(
             config: null,
@@ -184,9 +193,53 @@ public sealed class ConfigCommandTests
             "--github-token",
             "ghu_FAKE_VERBOSE_SECRET_0002",
             "--port",
-            occupied.Port.ToString());
+            occupied.Port.ToString(),
+            "--github-api-base-url",
+            mock.Url,
+            "--github-base-url",
+            mock.Url);
 
         await Assert.That(error.Contains("ghcp: debug:", StringComparison.Ordinal)).IsFalse();
+        await Assert.That(error.Contains("ghu_FAKE_VERBOSE_SECRET_0002", StringComparison.Ordinal)).IsFalse();
+    }
+
+    [Test]
+    public async Task VerboseDumpTagsTheStoreTokenSource()
+    {
+        await using HostMockServer mock = await HostMockServer.StartAsync();
+        await using var occupied = new OccupiedPort();
+        string home = NewTempDirectory();
+        try
+        {
+            await HostStoreFixture.WriteStoredCredentialAsync(home, MockCredentials.GitHubToken);
+            var environment = new TestHostEnvironment(home, new() { ["GHCP_HOME"] = home });
+            using var output = new StringWriter();
+            using var error = new StringWriter();
+
+            int exitCode = await GhcpCli.InvokeAsync(
+                [
+                    "start",
+                    "--verbose",
+                    "--port",
+                    occupied.Port.ToString(),
+                    "--github-api-base-url",
+                    mock.Url,
+                    "--github-base-url",
+                    mock.Url,
+                ],
+                output,
+                error,
+                environment,
+                OutboundGuard.Configure);
+
+            await Assert.That(exitCode).IsEqualTo(1);
+            await Assert.That(error.ToString()).Contains("githubToken=<set> (store)");
+            await Assert.That(error.ToString().Contains(MockCredentials.GitHubToken, StringComparison.Ordinal)).IsFalse();
+        }
+        finally
+        {
+            Directory.Delete(home, recursive: true);
+        }
     }
 
     [Test]
@@ -217,7 +270,7 @@ public sealed class ConfigCommandTests
             using var output = new StringWriter();
             using var error = new StringWriter();
 
-            int exitCode = await GhcpCli.InvokeAsync(args, output, error, environment);
+            int exitCode = await GhcpCli.InvokeAsync(args, output, error, environment, OutboundGuard.Configure);
             return (exitCode, output.ToString(), error.ToString());
         }
         finally

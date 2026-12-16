@@ -11,12 +11,19 @@ namespace Ghcp.Features.AuthCommand;
 
 public static class AuthCommand
 {
-    public static Command Create() => Create(Console.Out, Console.Error, ProcessPlatformEnvironment.Instance);
+    public static Command Create() => Create(Console.Out, Console.Error, ProcessPlatformEnvironment.Instance, null);
 
     public static Command Create(TextWriter consoleOut, TextWriter consoleError) =>
-        Create(consoleOut, consoleError, ProcessPlatformEnvironment.Instance);
+        Create(consoleOut, consoleError, ProcessPlatformEnvironment.Instance, null);
 
-    public static Command Create(TextWriter consoleOut, TextWriter consoleError, IPlatformEnvironment environment)
+    public static Command Create(TextWriter consoleOut, TextWriter consoleError, IPlatformEnvironment environment) =>
+        Create(consoleOut, consoleError, environment, null);
+
+    public static Command Create(
+        TextWriter consoleOut,
+        TextWriter consoleError,
+        IPlatformEnvironment environment,
+        Action<SocketsHttpHandler>? configureSocketsHandler)
     {
         var account = new Option<string?>("--account")
         {
@@ -71,7 +78,8 @@ public static class AuthCommand
             primaryHandlerFactory: null,
             processLauncherOverride: null,
             loggerFactoryOverride: null,
-            cancellationToken));
+            cancellationToken: cancellationToken,
+            configureSocketsHandler: configureSocketsHandler));
 
         return command;
     }
@@ -85,6 +93,7 @@ public static class AuthCommand
         Func<HttpMessageHandler>? primaryHandlerFactory = null,
         IExternalProcessLauncher? processLauncherOverride = null,
         ILoggerFactory? loggerFactoryOverride = null,
+        Action<SocketsHttpHandler>? configureSocketsHandler = null,
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(requested);
@@ -112,7 +121,11 @@ public static class AuthCommand
             services.AddSingleton(processLauncherOverride);
         }
 
-        CopilotHttpClientSetup.AddGitHubClient(services, primaryHandlerFactory);
+        CopilotHttpClientSetup.AddGitHubClient(
+            services,
+            primaryHandlerFactory,
+            proxy: null,
+            configureSocketsHandler);
         if (loggerFactoryOverride is not null)
         {
             services.AddSingleton(loggerFactoryOverride);
@@ -178,7 +191,7 @@ public static class AuthCommand
 
         if (options.Verbose.Value)
         {
-            GhcpOptionsDump.Write(options, gitHubTokenPresent: false, consoleError);
+            GhcpOptionsDump.Write(options, gitHubTokenPresent: false, GhcpOptionSource.Default, consoleError);
         }
 
         GitHubDeviceFlowClient deviceFlow = provider.GetRequiredService<GitHubDeviceFlowClient>();

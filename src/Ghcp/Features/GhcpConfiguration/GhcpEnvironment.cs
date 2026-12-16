@@ -10,6 +10,8 @@ public static class GhcpEnvironment
 
     public const string UseEnvProxy = "GHCP_USE_ENV_PROXY";
 
+    public const string ExtraCaCerts = "GHCP_EXTRA_CA_CERTS";
+
     public const string EditorVersionUrl = "GHCP_EDITOR_VERSION_URL";
 
     public const string ModelFallbackClaudeOpus = "MODEL_FALLBACK_CLAUDE_OPUS";

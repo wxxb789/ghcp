@@ -11,6 +11,7 @@ module Smoke =
     open System.Net.Http.Headers
     open System.Net.Sockets
     open System.Security.Cryptography
+    open System.Security.AccessControl
     open System.Security.Principal
     open System.Text
     open System.Text.Json
@@ -165,11 +166,35 @@ module Smoke =
 
         if OperatingSystem.IsWindows() then
             use identity = WindowsIdentity.GetCurrent()
-            let currentUser = sprintf "*%s:(F)" identity.User.Value
-            let icacls = Path.Combine(Environment.SystemDirectory, "icacls.exe")
-            for path in [ home; config ] do
-                Proc.runCapture home [] (Some timeout) icacls [ path; "/inheritance:r"; "/grant:r"; currentUser; "*S-1-5-18:(F)" ]
-                |> Proc.requireSuccess "prepare owner-only config fixture"
+            let currentUser = identity.User
+            let systemSid = SecurityIdentifier(WellKnownSidType.LocalSystemSid, null)
+
+            // Reproduce the exact protected DACL the product's WindowsOwnerOnlyFileStore writes:
+            // current user and SYSTEM only. icacls /inheritance:r leaves explicit ACEs copied from an
+            // ancestor without auto-inheritance, which GitHub runners have.
+            let directorySecurity = DirectorySecurity()
+            directorySecurity.SetAccessRuleProtection(true, false)
+            let inheritance = InheritanceFlags.ContainerInherit ||| InheritanceFlags.ObjectInherit
+
+            for sid in [ currentUser; systemSid ] do
+                directorySecurity.AddAccessRule(
+                    FileSystemAccessRule(
+                        sid,
+                        FileSystemRights.FullControl,
+                        inheritance,
+                        PropagationFlags.None,
+                        AccessControlType.Allow))
+
+            FileSystemAclExtensions.SetAccessControl(DirectoryInfo(home), directorySecurity)
+
+            let fileSecurity = FileSecurity()
+            fileSecurity.SetAccessRuleProtection(true, false)
+
+            for sid in [ currentUser; systemSid ] do
+                fileSecurity.AddAccessRule(
+                    FileSystemAccessRule(sid, FileSystemRights.FullControl, AccessControlType.Allow))
+
+            FileSystemAclExtensions.SetAccessControl(FileInfo(config), fileSecurity)
         else
             let rw = UnixFileMode.UserRead ||| UnixFileMode.UserWrite
             File.SetUnixFileMode(home, rw ||| UnixFileMode.UserExecute)

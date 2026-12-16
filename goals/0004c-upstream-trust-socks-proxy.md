@@ -12,7 +12,8 @@ nor the goals that depend on them are thinned:
 
 - **Upstream trust** (`extraCaCertsPath`, `GHCP_EXTRA_CA_CERTS`) for every named upstream client. 0004b's
   editor client needs the same trust seam, so 0004b's prerequisite is 0004 **and** 0004c for its
-  editor-client trust clause and rows; 0004b's other rows need only 0004.
+  editor-client trust clause and rows; 0004b's other rows need only 0004. 0019a's `nuget` download client is
+  also a consumer of the trust seam, so 0019a's prerequisite is 0019, 0004 **and** 0004c.
 - **SOCKS5** proxy support for `UpstreamProxyMode=Environment`. 0004 ships `http`/`https` proxies and fails
   startup, naming the variable, for every other scheme (including `socks5://` and `socks://`); this goal
   replaces that refusal for SOCKS5.
@@ -24,12 +25,12 @@ nor the goals that depend on them are thinned:
 - The PEM bundle at `GHCP_EXTRA_CA_CERTS` > `extraCaCertsPath` adds trust anchors for every named upstream client
   (GitHub, Copilot). The system roots stay trusted, and validation is never disabled: a chain that fails for
   any reason other than an untrusted root still fails.
-- The key joins the 0004 registry and the precedence table: env `GHCP_EXTRA_CA_CERTS` > `config.json`
-  `extraCaCertsPath`; no CLI flag; default none. It is ghcp-only (security.md). The 0004 consumer model applies:
-  present but invalid is an ordinary invalid field warning with the 0004 rules, except that a missing or
-  unreadable path, or a file with no certificate, exits 1 naming the key or variable and is never ignored.
-- A path that is missing or unreadable, or a file with no certificate, exits 1 naming the key or variable.
-  It is never ignored.
+- 0004 already registers `extraCaCertsPath` as a pending key (owner 0004c) and warns when the key or
+  `GHCP_EXTRA_CA_CERTS` is present. This goal marks it applied and adds its precedence row: env
+  `GHCP_EXTRA_CA_CERTS` > `config.json` `extraCaCertsPath`; no CLI flag; default none. It is ghcp-only
+  (security.md). The 0004 consumer model applies: present but invalid is an ordinary invalid field warning with
+  the 0004 rules, except that a missing or unreadable path, or a file with no certificate, exits 1 naming the
+  key or variable and is never ignored.
 
 ### SOCKS5 environment proxy (`UpstreamProxyMode=Environment`)
 
@@ -41,6 +42,14 @@ nor the goals that depend on them are thinned:
 - Delta `proxy-env-strict` keeps covering only the genuine differences: an unparsable value, or a scheme other
   than `http`, `https`, `socks5` or `socks`, fails startup naming the variable (never its user info);
   ghc-proxy silently connects direct. `socks5`/`socks` behave like undici's SOCKS5 agent.
+
+### Mock and harness
+
+- `mock --connect-proxy <p>` gains SOCKS5 support: the stub accepts a RFC 1928 greeting and the no-auth or
+  username/password authentication method, records `{method:"SOCKS5", authority, proxyAuthorization}` (or the
+  decoded username/password) in the same proxy log, relays bytes only to loopback authorities, and refuses any
+  other authority. The HTTP `CONNECT` and absolute-form behavior from 0004 stays unchanged.
+- The SOCKS proof row drives a real loopback SOCKS5 handshake through this stub (Kestrel on port 0).
 
 ### Proof rows (moved from 0004, not thinned)
 

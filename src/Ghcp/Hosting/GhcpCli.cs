@@ -22,7 +22,8 @@ public static class GhcpCli
         string[] args,
         TextWriter output,
         TextWriter error,
-        Ghcp.Platform.IPlatformEnvironment? environment = null)
+        Ghcp.Platform.IPlatformEnvironment? environment = null,
+        Action<SocketsHttpHandler>? configureSocketsHandler = null)
     {
         ArgumentNullException.ThrowIfNull(args);
         ArgumentNullException.ThrowIfNull(output);
@@ -31,8 +32,8 @@ public static class GhcpCli
             environment ?? Ghcp.Platform.ProcessPlatformEnvironment.Instance;
 
         var root = new RootCommand("ghcp - GitHub Copilot to OpenAI-compatible local proxy.");
-        root.Subcommands.Add(StartCommand.Create(output, error, resolvedEnvironment));
-        root.Subcommands.Add(AuthCommand.Create(output, error, resolvedEnvironment));
+        root.Subcommands.Add(StartCommand.Create(output, error, resolvedEnvironment, configureSocketsHandler));
+        root.Subcommands.Add(AuthCommand.Create(output, error, resolvedEnvironment, configureSocketsHandler));
         root.Subcommands.Add(GhcProxyImportCommand.Create(output, error, resolvedEnvironment));
 
         ParseResult parseResult = root.Parse(args);

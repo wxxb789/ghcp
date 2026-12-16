@@ -1,10 +1,12 @@
 using System.Net;
 using System.Text;
 using System.Text.Json;
+using Ghcp.Features.GhcpConfiguration;
 using Ghcp.Features.Health;
 using Ghcp.Features.ModelCatalog;
 using Ghcp.Features.ModelsList;
 using Ghcp.Features.UpstreamDispatch;
+using Ghcp.Features.UsageStatus;
 using Ghcp.Kernel.GhcpVersion;
 using Ghcp.Kernel.UpstreamCredentials;
 using Ghcp.MockUpstream;
@@ -51,7 +53,7 @@ public sealed class OperatorRoutesTests
     {
         await using TestApp app = await StartAsync();
 
-        foreach (string address in new[] { "127.0.0.1", "127.1.2.3", "::1", "::ffff:127.0.0.1" })
+        foreach (string address in new[] { "127.0.0.1", "127.1.2.3", "::1", "::ffff:127.0.0.1", "::ffff:127.1.2.3" })
         {
             app.Accessor.Address = IPAddress.Parse(address);
 
@@ -210,6 +212,49 @@ public sealed class OperatorRoutesTests
 
         await Assert.That(context.Response.StatusCode).IsEqualTo(429);
         await Assert.That(context.Response.Headers["retry-after"].ToString()).IsEqualTo("11");
+    }
+
+    [Test]
+    public async Task UsageTransportFailureUsesTheErrorEnvelope()
+    {
+        var handler = new HostCatalogHandler((_, _) => throw new HttpRequestException("Connection refused (mock)"));
+        var dispatcher = new UpstreamDispatcher(new HostCatalogFactory(handler));
+        var options = new GhcpRuntimeOptions
+        {
+            GitHubToken = MockCredentials.GitHubToken,
+            GitHubApiBaseUrl = new Uri("https://github.api.test/"),
+        };
+        var usageHandler = new UsageStatusHandler(options, dispatcher);
+        var context = new DefaultHttpContext();
+        context.Response.Body = new MemoryStream();
+
+        await usageHandler.HandleAsync(context);
+
+        await Assert.That(context.Response.StatusCode).IsEqualTo(500);
+        using JsonDocument body = JsonDocument.Parse(((MemoryStream)context.Response.Body).ToArray());
+        await Assert.That(body.RootElement.GetProperty("error").GetProperty("type").GetString()).IsEqualTo("error");
+        await Assert.That(body.RootElement.GetProperty("error").GetProperty("message").GetString())
+            .Contains("Connection refused (mock)");
+    }
+
+    [Test]
+    public async Task LazyModelLoadTransportFailureUsesTheErrorEnvelope()
+    {
+        var handler = new HostCatalogHandler((_, _) => throw new HttpRequestException("Connection refused (mock)"));
+        var catalog = new ModelCatalogCache(
+            new UpstreamDispatcher(new HostCatalogFactory(handler)),
+            new OperatorStaticBearer());
+        var modelsHandler = new ModelsListHandler(catalog);
+        var context = new DefaultHttpContext();
+        context.Response.Body = new MemoryStream();
+
+        await modelsHandler.HandleAsync(context);
+
+        await Assert.That(context.Response.StatusCode).IsEqualTo(500);
+        using JsonDocument body = JsonDocument.Parse(((MemoryStream)context.Response.Body).ToArray());
+        await Assert.That(body.RootElement.GetProperty("error").GetProperty("type").GetString()).IsEqualTo("error");
+        await Assert.That(body.RootElement.GetProperty("error").GetProperty("message").GetString())
+            .Contains("Connection refused (mock)");
     }
 
     [Test]

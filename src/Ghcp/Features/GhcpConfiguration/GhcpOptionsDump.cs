@@ -5,7 +5,11 @@ namespace Ghcp.Features.GhcpConfiguration;
 /// <summary>The --verbose dump: one line per option as `name=value (source)`; URL user info is masked.</summary>
 public static class GhcpOptionsDump
 {
-    public static void Write(GhcpOptions options, bool gitHubTokenPresent, TextWriter writer)
+    public static void Write(
+        GhcpOptions options,
+        bool gitHubTokenPresent,
+        GhcpOptionSource gitHubTokenSource,
+        TextWriter writer)
     {
         ArgumentNullException.ThrowIfNull(options);
         ArgumentNullException.ThrowIfNull(writer);
@@ -26,7 +30,7 @@ public static class GhcpOptionsDump
         WriteLine(writer, "modelFallback.claudeOpus", Fallback(options.ModelFallback.ClaudeOpus, ModelFallbackSelection.DefaultClaudeOpus), options.ModelFallback.ClaudeOpus.Source);
         WriteLine(writer, "modelFallback.claudeSonnet", Fallback(options.ModelFallback.ClaudeSonnet, ModelFallbackSelection.DefaultClaudeSonnet), options.ModelFallback.ClaudeSonnet.Source);
         WriteLine(writer, "modelFallback.claudeHaiku", Fallback(options.ModelFallback.ClaudeHaiku, ModelFallbackSelection.DefaultClaudeHaiku), options.ModelFallback.ClaudeHaiku.Source);
-        WriteLine(writer, "githubToken", gitHubTokenPresent ? "<set>" : "<unset>", GhcpOptionSource.Environment);
+        WriteLine(writer, "githubToken", gitHubTokenPresent ? "<set>" : "<unset>", gitHubTokenSource);
     }
 
     public static string SourceName(GhcpOptionSource source) => source switch
@@ -35,6 +39,8 @@ public static class GhcpOptionsDump
         GhcpOptionSource.ConfigFile => "config.json",
         GhcpOptionSource.Environment => "environment",
         GhcpOptionSource.CommandLine => "command line",
+        GhcpOptionSource.Store => "store",
+        GhcpOptionSource.DeviceFlow => "device flow",
         _ => "unknown",
     };
 

@@ -25,6 +25,22 @@ public sealed class AccountRoutingTests
     }
 
     [Test]
+    [Arguments("café")]
+    [Arguments("a٣")]
+    [Arguments("a\u212A")]
+    [Arguments("aſ")]
+    [Arguments("abc\nx")]
+    public async Task AccountNamesUseTheAsciiWordClassOfNode(string account)
+    {
+        string routing = "{\"baseHostname\":\"a.localhost\",\"defaultAccount\":\""
+            + JsonEncodedText.Encode(account) + "\"}";
+        GhcpConfigurationException? error = await ReadErrorAsync("{\"accountRouting\":" + routing + "}");
+
+        await Assert.That(error).IsNotNull();
+        await Assert.That(error!.Message.StartsWith("config.json accountRouting is invalid:", StringComparison.Ordinal)).IsTrue();
+    }
+
+    [Test]
     public async Task A64CharacterLabelIsInvalid()
     {
         string label = new('a', 64);
