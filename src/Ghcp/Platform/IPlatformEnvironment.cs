@@ -8,5 +8,5 @@ public interface IPlatformEnvironment
 
     string GetLocalAppDataDirectory();
 
-    bool IsInteractiveTerminal => false;
+    bool IsInteractiveTerminal { get; }
 }

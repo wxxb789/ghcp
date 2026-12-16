@@ -10,8 +10,6 @@ public sealed class MockControlState
     private int? _errorStatus;
     private int? _tokenStatus;
     private int? _userStatus;
-    private int _tokenExchangeCount;
-    private int _chatRequestCount;
 
     public MockControlState(
         int? errorStatus,
@@ -60,28 +58,6 @@ public sealed class MockControlState
         }
     }
 
-    public int TokenExchangeCount
-    {
-        get
-        {
-            lock (_gate)
-            {
-                return _tokenExchangeCount;
-            }
-        }
-    }
-
-    public int ChatRequestCount
-    {
-        get
-        {
-            lock (_gate)
-            {
-                return _chatRequestCount;
-            }
-        }
-    }
-
     public void SetErrorStatus(int? errorStatus)
     {
         lock (_gate)
@@ -103,22 +79,6 @@ public sealed class MockControlState
         lock (_gate)
         {
             _userStatus = userStatus;
-        }
-    }
-
-    public void RecordTokenExchange()
-    {
-        lock (_gate)
-        {
-            _tokenExchangeCount++;
-        }
-    }
-
-    public void RecordChatRequest()
-    {
-        lock (_gate)
-        {
-            _chatRequestCount++;
         }
     }
 

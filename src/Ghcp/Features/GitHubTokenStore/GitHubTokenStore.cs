@@ -118,7 +118,7 @@ public sealed class GitHubTokenStore : IDisposable
             {
                 root = existing;
                 accountsNode = (JsonObject)root["accounts"]!;
-                ReprotectExistingAccounts(accountsNode, credentialsPath);
+                ReprotectAccounts(accountsNode, credentialsPath, _protector);
             }
 
             JsonObject accountObj = accountsNode[selectedAccount] as JsonObject ?? new JsonObject();
@@ -175,27 +175,21 @@ public sealed class GitHubTokenStore : IDisposable
 
         JsonObject root = ParseAndValidateDocument(rawBytes, sourcePath);
         JsonObject accountsNode = (JsonObject)root["accounts"]!;
-
-        foreach (KeyValuePair<string, JsonNode?> pair in accountsNode)
-        {
-            JsonObject accountObj = (JsonObject)pair.Value!;
-            string stored = accountObj["githubToken"]!.GetValue<string>();
-            string unprotected = UnprotectWithStoreError(sourceProtector, stored, pair.Key, sourcePath);
-            string plainToken = GitHubTokenCodec.DecodeCanonical(unprotected, pair.Key, sourcePath);
-            string canonical = GitHubTokenCodec.EncodeCanonical(plainToken);
-            accountObj["githubToken"] = _protector.Protect(canonical, pair.Key);
-        }
+        ReprotectAccounts(accountsNode, sourcePath, sourceProtector);
 
         return root;
     }
 
-    private void ReprotectExistingAccounts(JsonObject accountsNode, string credentialsPath)
+    private void ReprotectAccounts(
+        JsonObject accountsNode,
+        string credentialsPath,
+        ICredentialProtector sourceProtector)
     {
         foreach (KeyValuePair<string, JsonNode?> pair in accountsNode)
         {
             JsonObject accountObj = (JsonObject)pair.Value!;
             string stored = accountObj["githubToken"]!.GetValue<string>();
-            string unprotected = UnprotectWithStoreError(_protector, stored, pair.Key, credentialsPath);
+            string unprotected = UnprotectWithStoreError(sourceProtector, stored, pair.Key, credentialsPath);
             string plainToken = GitHubTokenCodec.DecodeCanonical(unprotected, pair.Key, credentialsPath);
             string canonical = GitHubTokenCodec.EncodeCanonical(plainToken);
             accountObj["githubToken"] = _protector.Protect(canonical, pair.Key);

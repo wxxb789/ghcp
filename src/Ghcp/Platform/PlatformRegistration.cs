@@ -20,37 +20,41 @@ public static class PlatformRegistration
         services.AddSingleton(resolvedEnvironment);
         services.AddSingleton(resolvedTime);
 
+        IAppDataLocation appDataLocation;
+        ICredentialProtector credentialProtector;
+        IOwnerOnlyFileStore ownerOnlyFileStore;
+        IExternalProcessLauncher externalProcessLauncher;
+
         if (OperatingSystem.IsWindows())
         {
-            var appData = new WindowsAppDataLocation(resolvedEnvironment);
-            var fileStore = new WindowsOwnerOnlyFileStore(resolvedTime);
-            services.AddSingleton<IAppDataLocation>(appData);
-            services.AddSingleton<ICredentialProtector, WindowsCredentialProtector>();
-            services.AddSingleton<IOwnerOnlyFileStore>(fileStore);
-            services.AddSingleton<IExternalProcessLauncher, WindowsExternalProcessLauncher>();
+            appDataLocation = new WindowsAppDataLocation(resolvedEnvironment);
+            credentialProtector = new WindowsCredentialProtector();
+            ownerOnlyFileStore = new WindowsOwnerOnlyFileStore(resolvedTime);
+            externalProcessLauncher = new WindowsExternalProcessLauncher();
         }
         else if (OperatingSystem.IsMacOS())
         {
-            var appData = new MacOsAppDataLocation(resolvedEnvironment);
-            var fileStore = new UnixOwnerOnlyFileStore();
-            services.AddSingleton<IAppDataLocation>(appData);
-            services.AddSingleton<ICredentialProtector, UnixCredentialProtector>();
-            services.AddSingleton<IOwnerOnlyFileStore>(fileStore);
-            services.AddSingleton<IExternalProcessLauncher, MacOsExternalProcessLauncher>();
+            appDataLocation = new MacOsAppDataLocation(resolvedEnvironment);
+            credentialProtector = new UnixCredentialProtector();
+            ownerOnlyFileStore = new UnixOwnerOnlyFileStore();
+            externalProcessLauncher = new MacOsExternalProcessLauncher();
         }
         else if (OperatingSystem.IsLinux())
         {
-            var appData = new LinuxAppDataLocation(resolvedEnvironment);
-            var fileStore = new UnixOwnerOnlyFileStore();
-            services.AddSingleton<IAppDataLocation>(appData);
-            services.AddSingleton<ICredentialProtector, UnixCredentialProtector>();
-            services.AddSingleton<IOwnerOnlyFileStore>(fileStore);
-            services.AddSingleton<IExternalProcessLauncher, LinuxExternalProcessLauncher>();
+            appDataLocation = new LinuxAppDataLocation(resolvedEnvironment);
+            credentialProtector = new UnixCredentialProtector();
+            ownerOnlyFileStore = new UnixOwnerOnlyFileStore();
+            externalProcessLauncher = new LinuxExternalProcessLauncher();
         }
         else
         {
             throw new PlatformNotSupportedException("ghcp supports Windows, Linux, and macOS only.");
         }
+
+        services.AddSingleton<IAppDataLocation>(appDataLocation);
+        services.AddSingleton(credentialProtector);
+        services.AddSingleton(ownerOnlyFileStore);
+        services.AddSingleton(externalProcessLauncher);
 
         return services;
     }

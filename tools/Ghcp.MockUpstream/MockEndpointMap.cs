@@ -162,7 +162,6 @@ public static class MockEndpointMap
     {
         bool credentialsValid = IsAcceptedGitHubToken(context.Request, options);
         capture.Append(TokenPath, [], context.Request, credentialsValid);
-        control.RecordTokenExchange();
 
         if (control.TokenStatus is int status)
         {
@@ -218,7 +217,6 @@ public static class MockEndpointMap
         byte[] requestBody = await ReadBodyAsync(context.Request, context.RequestAborted);
         bool credentialsValid = MockCredentials.AcceptsCopilotRequest(context.Request, control.IsCopilotTokenActive);
         capture.Append(ChatPath, requestBody, context.Request, credentialsValid);
-        control.RecordChatRequest();
 
         if (control.ErrorStatus is int status)
         {

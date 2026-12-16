@@ -27,7 +27,8 @@ indefinitely, stored owner-only on every tier-1 OS. This first OS-specific goal 
   - `IOwnerOnlyFileStore`: atomic write through a writer callback (same-dir temp file, flush to disk, rename;
     Windows retries a sharing violation at 10/25/50 ms via `TimeProvider`). Unix: dir `0700`, file `0600` at
     creation. Windows: the app dir gets a protected DACL (current user + SYSTEM, no inheritance). On load, a
-    wider mode or DACL is repaired with one warning naming the path.
+    wider mode or DACL (or missing owner bits on Unix) is repaired with one warning naming the path and the
+    actual problem.
   - `IExternalProcessLauncher`, only `OpenUrl(Uri)` here (shell-execute / `open` / `xdg-open`); `https` or loopback `http` only.
 - **Slices.** `GitHubTokenStore`: `credentials.json` v1 (`version`, `activeAccount`, `accounts{name:
   {githubToken, gheDomain?}}`), unknown root/account fields preserved, ghc-proxy `decodeToken` rules and error
@@ -42,8 +43,8 @@ indefinitely, stored owner-only on every tier-1 OS. This first OS-specific goal 
   - Origins: `--github-token` > `GHCP_GITHUB_TOKEN` > store (`activeAccount`); `GH_TOKEN` never read; flag/env
     never write the store. Store origin with no credential, or `/user` answering 401/403, runs the device flow
     and persists when the terminal is interactive, and otherwise exits 2 with a message pointing at
-    `--github-token`, `GHCP_GITHUB_TOKEN`, or `ghcp auth`. An active account with `gheDomain` is refused
-    (exit 1, "GHE accounts need Goal 0013").
+    `--github-token`, `GHCP_GITHUB_TOKEN`, or `ghcp auth`; interactive means stdin and stderr are not both
+    redirected. An active account with `gheDomain` is refused (exit 1, "GHE accounts need Goal 0013").
   - Device flow: poll every `interval + 1` s; `authorization_pending` continues; `slow_down` adds 5 s,
     cumulative. `expired_token`, `access_denied`, any other `error`, a malformed 200 body, or passing the
     code's `expires_in` stops with the error named and nothing written (delta D10). A poll 5xx or transport

@@ -122,7 +122,7 @@ module Proc =
     let startBackgroundLogged
         (root: string)
         (name: string)
-        (environment: (string * string) list)
+        (environment: (string * string option) list)
         (executable: string)
         (arguments: string list)
         : ChildProcess =
@@ -135,8 +135,7 @@ module Proc =
         let writer = new StreamWriter(new FileStream(logPath, FileMode.Append, FileAccess.Write, FileShare.ReadWrite))
         writer.AutoFlush <- true
 
-        let info =
-            startInfo executable arguments root true (environment |> List.map (fun (key, value) -> key, Some value))
+        let info = startInfo executable arguments root true environment
 
         let proc = new Process()
         proc.StartInfo <- info
@@ -338,7 +337,7 @@ module Proc =
     let startReady
         (root: string)
         (name: string)
-        (environment: (string * string) list)
+        (environment: (string * string option) list)
         (executable: string)
         (arguments: string list)
         (port: int)

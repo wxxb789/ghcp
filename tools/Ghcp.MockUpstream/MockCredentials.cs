@@ -26,9 +26,6 @@ public static class MockCredentials
         string.Equals(request.Headers.Authorization.ToString(), "token " + GitHubToken, StringComparison.Ordinal)
         || string.Equals(request.Headers.Authorization.ToString(), "token " + DeviceFlowGitHubToken, StringComparison.Ordinal);
 
-    public static bool AcceptsCopilotRequest(HttpRequest request) =>
-        AcceptsCopilotRequest(request, CopilotBearer);
-
     public static bool AcceptsCopilotRequest(HttpRequest request, Func<string, bool> isTokenActive)
     {
         if (!string.Equals(request.Headers["copilot-integration-id"].ToString(), IntegrationId, StringComparison.Ordinal))
@@ -45,6 +42,4 @@ public static class MockCredentials
         return isTokenActive(auth["Bearer ".Length..]);
     }
 
-    public static bool AcceptsCopilotRequest(HttpRequest request, string expectedBearer) =>
-        AcceptsCopilotRequest(request, token => string.Equals(token, expectedBearer, StringComparison.Ordinal));
 }

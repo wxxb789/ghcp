@@ -206,7 +206,8 @@ public static class StartCommand
         if (!environment.IsInteractiveTerminal)
         {
             throw new StartOriginUsageException(
-                "no GitHub token: pass --github-token, set " + GhcpEnvironment.GitHubToken + ", or run `ghcp auth`");
+                "no GitHub token: pass --github-token, set " + GhcpEnvironment.GitHubToken
+                + ", or run `ghcp auth` (stdin and stderr are redirected)");
         }
 
         (string authorizedToken, _) = await deviceFlow.AuthorizeAsync(
@@ -234,16 +235,16 @@ public static class StartCommand
     {
         ArgumentNullException.ThrowIfNull(writer);
 
-        if (!GhcpApiBaseUrl.IsLoopbackHost(host))
+        if (!OpenUrlValidation.IsLoopbackHost(host))
         {
             writer.WriteLine(
                 $"ghcp: warning: binding {host} exposes the proxy to the network; every client that can reach it can spend the Copilot quota of the signed-in account.");
         }
     }
 
-    private static async Task<int> RunAsync(
+    public static async Task<int> RunAsync(
         StartCommandOptions requested,
-        ProcessPlatformEnvironment environment,
+        IPlatformEnvironment environment,
         TimeProvider timeProvider,
         TextWriter consoleOut,
         TextWriter consoleError,

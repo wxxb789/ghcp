@@ -14,7 +14,7 @@ public sealed partial class GitHubDeviceFlowClient
     public const string DeviceGrantType = "urn:ietf:params:oauth:grant-type:device_code";
 
     private static readonly TimeSpan RequestTimeout = TimeSpan.FromSeconds(30);
-    public static readonly TimeSpan MaxPollRequestTimeout = TimeSpan.FromSeconds(30);
+    private static readonly TimeSpan MaxPollRequestTimeout = TimeSpan.FromSeconds(30);
 
     private readonly IHttpClientFactory _httpClientFactory;
     private readonly TimeProvider _timeProvider;
@@ -341,8 +341,6 @@ public sealed partial class GitHubDeviceFlowClient
 
     internal static TimeSpan ComputePollRequestTimeout(int intervalSeconds, TimeSpan remainingUntilDeadline)
     {
-        // Bounded by min(MaxPollRequestTimeout, remainingUntilDeadline, max(1s, intervalSeconds)):
-        // shorter than interval + slack and never exceeding the code's expires_in deadline.
         TimeSpan intervalCap = TimeSpan.FromSeconds(Math.Max(1, intervalSeconds));
         TimeSpan cap = intervalCap < MaxPollRequestTimeout ? intervalCap : MaxPollRequestTimeout;
         return remainingUntilDeadline < cap ? remainingUntilDeadline : cap;

@@ -31,7 +31,17 @@ public sealed class UpstreamDispatcher
             return response;
         }
 
-        UpstreamBearer? refreshed = await bearerSource.RefreshAfterUnauthorizedAsync(cancellationToken);
+        UpstreamBearer? refreshed;
+        try
+        {
+            refreshed = await bearerSource.RefreshAfterUnauthorizedAsync(cancellationToken);
+        }
+        catch
+        {
+            response.Dispose();
+            throw;
+        }
+
         if (refreshed is null)
         {
             return response;

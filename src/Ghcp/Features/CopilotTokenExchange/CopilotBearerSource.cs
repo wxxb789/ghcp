@@ -4,10 +4,10 @@ namespace Ghcp.Features.CopilotTokenExchange;
 
 public sealed partial class CopilotBearerSource : IUpstreamBearerSource, IAsyncDisposable
 {
-    public const int RefreshSkewSeconds = 60;
-    public static readonly TimeSpan MinimumRefreshDelay = TimeSpan.FromSeconds(30);
+    private const int RefreshSkewSeconds = 60;
+    private static readonly TimeSpan MinimumRefreshDelay = TimeSpan.FromSeconds(30);
     public static readonly TimeSpan FailureRetryDelay = TimeSpan.FromSeconds(45);
-    public static readonly TimeSpan OnDemandCooldown = TimeSpan.FromSeconds(5);
+    private static readonly TimeSpan OnDemandCooldown = TimeSpan.FromSeconds(5);
 
     private static readonly TimeSpan[] TransientBackoffDelays =
     [
@@ -31,8 +31,7 @@ public sealed partial class CopilotBearerSource : IUpstreamBearerSource, IAsyncD
     private readonly Action? _onRefreshCallerEntered;
     private UpstreamBearer? _current;
     private Task<bool>? _inFlightRefresh;
-    private DateTimeOffset? _lastRefreshFinishedAt;
-    private bool _lastRefreshSucceeded;
+    private OnDemandRefreshOutcome? _lastOnDemandRefresh;
     private Task? _scheduleLoop;
     private bool _disposed;
 
@@ -93,7 +92,6 @@ public sealed partial class CopilotBearerSource : IUpstreamBearerSource, IAsyncD
             }
 
             _current = lease.Bearer;
-            _lastRefreshSucceeded = true;
             _scheduleLoop = RunScheduleLoopAsync(ComputeRefreshDelay(lease.RefreshInSeconds), _shutdownCts.Token);
         }
 
@@ -170,10 +168,10 @@ public sealed partial class CopilotBearerSource : IUpstreamBearerSource, IAsyncD
             {
                 sharedTask = _inFlightRefresh;
             }
-            else if (_lastRefreshFinishedAt is DateTimeOffset finishedAt
-                     && _timeProvider.GetUtcNow() - finishedAt < OnDemandCooldown)
+            else if (_lastOnDemandRefresh is OnDemandRefreshOutcome last
+                     && _timeProvider.GetUtcNow() - last.FinishedAt < OnDemandCooldown)
             {
-                return _lastRefreshSucceeded;
+                return last.Succeeded;
             }
             else
             {
@@ -205,25 +203,16 @@ public sealed partial class CopilotBearerSource : IUpstreamBearerSource, IAsyncD
         }
         catch (OperationCanceledException) when (_shutdownCts.IsCancellationRequested)
         {
-            lock (_gate)
-            {
-                _lastRefreshSucceeded = false;
-            }
         }
         catch (CopilotTokenExchangeException ex)
         {
-            lock (_gate)
-            {
-                _lastRefreshSucceeded = false;
-            }
-
             LogOnDemandRefreshFailed(_logger, ex.Message);
         }
         finally
         {
             lock (_gate)
             {
-                _lastRefreshFinishedAt = _timeProvider.GetUtcNow();
+                _lastOnDemandRefresh = new OnDemandRefreshOutcome(_timeProvider.GetUtcNow(), succeeded);
                 _inFlightRefresh = null;
             }
 
@@ -268,7 +257,6 @@ public sealed partial class CopilotBearerSource : IUpstreamBearerSource, IAsyncD
         lock (_gate)
         {
             _current = lease.Bearer;
-            _lastRefreshSucceeded = true;
         }
 
         if (_showToken)
@@ -300,4 +288,6 @@ public sealed partial class CopilotBearerSource : IUpstreamBearerSource, IAsyncD
             }
         }
     }
+
+    private readonly record struct OnDemandRefreshOutcome(DateTimeOffset FinishedAt, bool Succeeded);
 }

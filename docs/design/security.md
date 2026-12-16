@@ -27,8 +27,9 @@ ghcp never reads or writes ghc-proxy's directory (`~/.local/share/ghc-proxy` on 
    the source, and DPAPI envelope on Windows.
 4. Leaves the source untouched.
 
-On load, ghcp warns naming the path and repairs wider-than-owner permissions (Unix mode or Windows
-protected DACL). `ghcp debug` reports paths and token *presence*, never values.
+On load, ghcp warns naming the path and the actual problem and repairs a wider-than-owner mode, a
+Windows protected DACL, or missing owner mode bits on Unix. `ghcp debug` reports paths and token
+*presence*, never values.
 
 ## M365 broker (D15, D16, D17)
 
