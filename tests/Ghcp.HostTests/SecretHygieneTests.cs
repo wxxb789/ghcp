@@ -1,8 +1,16 @@
 using System.Net;
 using System.Text;
 using Ghcp.Features.AuthCommand;
-using Ghcp.Features.CopilotTokenExchange;
+using Ghcp.Features.GhcpConfiguration;
+using Ghcp.Features.GitHubDeviceFlow;
+using Ghcp.Features.GitHubTokenStore;
+using Ghcp.Features.StartCommand;
 using Ghcp.Features.UpstreamDispatch;
+using Ghcp.Hosting;
+using Ghcp.Kernel.UpstreamCredentials;
+using Ghcp.Platform;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Time.Testing;
@@ -79,61 +87,92 @@ public sealed class SecretHygieneTests
             });
 
             var env = new TestHostEnvironment(tempDir, new() { ["GHCP_HOME"] = tempDir });
-            using var consoleOut = new StringWriter();
-            using var consoleErr = new StringWriter();
+            using var authOut = new StringWriter();
+            using var authErr = new StringWriter();
+            using var startOut = new StringWriter();
+            using var startErr = new StringWriter();
 
-            // 1. auth
             int authExit = await AuthCommand.RunAsync(
                 new AuthCommandOptions(null, showToken, false, "https://github.test/", "https://github.api.test/"),
-                env, clock, consoleOut, consoleErr,
+                env, clock, authOut, authErr,
                 primaryHandlerFactory: () => handler,
                 loggerFactoryOverride: loggerFactory,
                 cancellationToken: ct);
             await Assert.That(authExit).IsEqualTo(0);
 
-            // 2. start (exchange + 401 replay + failed refresh)
             var services = new ServiceCollection();
+            PlatformRegistration.AddGhcpPlatform(services, env, clock);
             CopilotHttpClientSetup.AddGitHubClient(services, () => handler);
             CopilotHttpClientSetup.AddCopilotClient(services, () => handler);
             services.AddSingleton(loggerFactory);
             services.AddSingleton(typeof(ILogger<>), typeof(Logger<>));
+            services.AddSingleton<GitHubTokenStore>();
+            services.AddSingleton<GitHubDeviceFlowClient>();
             await using ServiceProvider sp = services.BuildServiceProvider();
 
-            await using var bearerSource = new CopilotBearerSource(
+            string resolvedToken = await StartCommand.ResolveOriginAsync(
+                new StartCommandOptions("127.0.0.1", 4141, null, null, ShowToken: showToken),
+                env,
+                new Uri("https://github.test/"),
                 new Uri("https://github.api.test/"),
-                FakeGitHubToken,
-                CopilotAccountType.Individual,
-                sp.GetRequiredService<IHttpClientFactory>(),
-                clock,
-                showToken,
-                consoleOut,
-                sp.GetRequiredService<ILogger<CopilotBearerSource>>());
+                sp.GetRequiredService<IAppDataLocation>(),
+                sp.GetRequiredService<GitHubTokenStore>(),
+                sp.GetRequiredService<GitHubDeviceFlowClient>(),
+                startOut,
+                startErr,
+                ct);
+            await Assert.That(resolvedToken).IsEqualTo(FakeGitHubToken);
 
-            await bearerSource.InitializeAsync(CancellationToken.None);
-            var dispatcher = new UpstreamDispatcher(sp.GetRequiredService<IHttpClientFactory>());
+            var runtimeOptions = new GhcpRuntimeOptions
+            {
+                Host = "127.0.0.1",
+                Port = 4141,
+                GitHubToken = resolvedToken,
+                GitHubApiBaseUrl = new Uri("https://github.api.test/"),
+                ShowToken = showToken,
+                PrimaryHandlerFactory = () => handler,
+                TimeProvider = clock,
+                ConsoleOut = startOut,
+                ConsoleError = startErr,
+            };
+            await using WebApplication app = await GhcpApplication.CreateAsync(
+                runtimeOptions,
+                builder =>
+                {
+                    builder.WebHost.UseTestServer();
+                    builder.Logging.ClearProviders();
+                    builder.Logging.SetMinimumLevel(LogLevel.Trace);
+                    builder.Logging.AddProvider(logProvider);
+                },
+                ct);
 
-            // 401 -> refresh -> replay 200
-            using HttpResponseMessage replayed = await dispatcher.PostAsync(bearerSource, "chat/completions", "{}"u8.ToArray(), CancellationToken.None);
+            IUpstreamBearerSource bearerSource = app.Services.GetRequiredService<IUpstreamBearerSource>();
+            var dispatcher = app.Services.GetRequiredService<UpstreamDispatcher>();
+
+            using HttpResponseMessage replayed = await dispatcher.PostAsync(
+                bearerSource,
+                "chat/completions",
+                "{}"u8.ToArray(),
+                CancellationToken.None);
             await Assert.That((int)replayed.StatusCode).IsEqualTo(200);
 
-            // Trigger a failed refresh via scheduled refresh and wait deterministically until it actually runs.
             failNextExchange = true;
             clock.Advance(TimeSpan.FromSeconds(1440));
             await failedRefreshObserved.Task.WaitAsync(ct);
             await WaitUntilAsync(() => logProvider.Messages.Any(m => m.Contains("Scheduled Copilot token refresh failed", StringComparison.Ordinal)), ct);
 
             string allLogs = string.Join("\n", logProvider.Messages);
-            string allConsole = consoleOut.ToString() + "\n" + consoleErr.ToString();
+            string authConsole = authOut.ToString() + "\n" + authErr.ToString();
+            string startConsole = startOut.ToString() + "\n" + startErr.ToString();
 
-            // Logs must NEVER contain any secret, regardless of --show-token.
             await Assert.That(allLogs.Contains(FakeGitHubToken, StringComparison.Ordinal)).IsFalse();
             await Assert.That(allLogs.Contains(FakeCopilotToken1, StringComparison.Ordinal)).IsFalse();
             await Assert.That(allLogs.Contains(FakeCopilotToken2, StringComparison.Ordinal)).IsFalse();
 
-            // Console contains tokens ONLY when --show-token is true.
-            await Assert.That(allConsole.Contains(FakeGitHubToken, StringComparison.Ordinal)).IsEqualTo(showToken);
-            await Assert.That(allConsole.Contains(FakeCopilotToken1, StringComparison.Ordinal)).IsEqualTo(showToken);
-            await Assert.That(allConsole.Contains(FakeCopilotToken2, StringComparison.Ordinal)).IsEqualTo(showToken);
+            await Assert.That(authConsole.Contains(FakeGitHubToken, StringComparison.Ordinal)).IsEqualTo(showToken);
+            await Assert.That(startConsole.Contains(FakeGitHubToken, StringComparison.Ordinal)).IsEqualTo(showToken);
+            await Assert.That(startConsole.Contains(FakeCopilotToken1, StringComparison.Ordinal)).IsEqualTo(showToken);
+            await Assert.That(startConsole.Contains(FakeCopilotToken2, StringComparison.Ordinal)).IsEqualTo(showToken);
         }
         finally
         {

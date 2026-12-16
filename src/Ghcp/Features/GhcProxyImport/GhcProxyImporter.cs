@@ -32,11 +32,11 @@ public sealed class GhcProxyImporter
         ArgumentException.ThrowIfNullOrWhiteSpace(sourceDirectory);
         ArgumentException.ThrowIfNullOrWhiteSpace(destinationDirectory);
 
-        string sourceCredentials = Path.Combine(sourceDirectory, GitHubTokenStore.GitHubTokenStore.FileName);
+        string sourceCredentials = GitHubTokenStore.GitHubTokenStore.CredentialsPath(sourceDirectory);
         string sourceConfig = Path.Combine(sourceDirectory, ConfigFileName);
         string sourceBackup = Path.Combine(sourceDirectory, LegacyMigrationBackupFileName);
 
-        string destCredentials = Path.Combine(destinationDirectory, GitHubTokenStore.GitHubTokenStore.FileName);
+        string destCredentials = GitHubTokenStore.GitHubTokenStore.CredentialsPath(destinationDirectory);
         string destConfig = Path.Combine(destinationDirectory, ConfigFileName);
 
         if (!File.Exists(sourceCredentials))
@@ -111,11 +111,20 @@ public sealed class GhcProxyImporter
 
             return new GhcProxyImportResult(configBytes is not null);
         }
+        catch (OperationCanceledException)
+        {
+            if (wroteCredentials)
+            {
+                FileDeletion.TryDelete(destCredentials);
+            }
+
+            throw;
+        }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
         {
             if (wroteCredentials)
             {
-                TryDelete(destCredentials);
+                FileDeletion.TryDelete(destCredentials);
             }
 
             throw new GhcProxyImportException($"Import failed while writing destination files: {ex.Message}.", ex);
@@ -147,23 +156,6 @@ public sealed class GhcProxyImporter
         catch (JsonException)
         {
             return Encoding.UTF8.GetString(bytes).Contains("\"githubToken\"", StringComparison.Ordinal);
-        }
-    }
-
-    private static void TryDelete(string path)
-    {
-        try
-        {
-            if (File.Exists(path))
-            {
-                File.Delete(path);
-            }
-        }
-        catch (IOException)
-        {
-        }
-        catch (UnauthorizedAccessException)
-        {
         }
     }
 

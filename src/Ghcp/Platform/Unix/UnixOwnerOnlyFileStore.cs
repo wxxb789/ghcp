@@ -122,24 +122,7 @@ public sealed class UnixOwnerOnlyFileStore : IOwnerOnlyFileStore
         }
         finally
         {
-            TryDelete(tempPath);
-        }
-    }
-
-    private static void TryDelete(string path)
-    {
-        try
-        {
-            if (File.Exists(path))
-            {
-                File.Delete(path);
-            }
-        }
-        catch (IOException)
-        {
-        }
-        catch (UnauthorizedAccessException)
-        {
+            FileDeletion.TryDelete(tempPath);
         }
     }
 }

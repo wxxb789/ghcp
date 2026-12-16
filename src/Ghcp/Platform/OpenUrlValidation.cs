@@ -26,7 +26,7 @@ public static class OpenUrlValidation
         }
     }
 
-    private static bool IsLoopbackHost(string host)
+    public static bool IsLoopbackHost(string host)
     {
         if (string.Equals(host, "localhost", StringComparison.OrdinalIgnoreCase))
         {

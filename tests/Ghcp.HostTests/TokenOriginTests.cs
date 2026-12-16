@@ -81,13 +81,36 @@ public sealed class TokenOriginTests
                 ["GHCP_HOME"] = tempDir,
                 ["GH_TOKEN"] = "gho_FAKE_gh_cli_0001",
             }, isInteractiveTerminal: false);
-            await Assert.That(() => StartCommand.ResolveOriginAsync(
-                new StartCommandOptions("127.0.0.1", 4141, null, null),
-                ghOnlyEnv, GitHubBase, GitHubApiBase, location, store, deviceFlow, out1, err1, CancellationToken.None))
-                .Throws<StartOriginUsageException>();
+            StartOriginUsageException? usageError = null;
+            try
+            {
+                await StartCommand.ResolveOriginAsync(
+                    new StartCommandOptions("127.0.0.1", 4141, null, null),
+                    ghOnlyEnv, GitHubBase, GitHubApiBase, location, store, deviceFlow, out1, err1, CancellationToken.None);
+            }
+            catch (StartOriginUsageException ex)
+            {
+                usageError = ex;
+            }
+
+            await Assert.That(usageError).IsNotNull();
+            string usageMessage = usageError!.Message;
+            await Assert.That(usageMessage.Contains("--github-token", StringComparison.Ordinal)).IsTrue();
+            await Assert.That(usageMessage.Contains("GHCP_GITHUB_TOKEN", StringComparison.Ordinal)).IsTrue();
+            await Assert.That(usageMessage.Contains("ghcp auth", StringComparison.Ordinal)).IsTrue();
             await Assert.That(seenUserAuthHeaders.Any(h => h.Contains("gho_FAKE_gh_cli_0001", StringComparison.Ordinal))).IsFalse();
 
-            // Interactive start with GH_TOKEN alone ignores GH_TOKEN and runs device flow (never sends GH_TOKEN).
+            using var exitOut = new StringWriter();
+            using var exitErr = new StringWriter();
+            int exitCode = await StartCommand.RunAsync(
+                new StartCommandOptions("127.0.0.1", 4141, null, null),
+                ghOnlyEnv, clock, exitOut, exitErr, CancellationToken.None);
+            await Assert.That(exitCode).IsEqualTo(2);
+            string exitMessage = exitErr.ToString();
+            await Assert.That(exitMessage.Contains("--github-token", StringComparison.Ordinal)).IsTrue();
+            await Assert.That(exitMessage.Contains("GHCP_GITHUB_TOKEN", StringComparison.Ordinal)).IsTrue();
+            await Assert.That(exitMessage.Contains("ghcp auth", StringComparison.Ordinal)).IsTrue();
+
             var ghOnlyInteractiveEnv = new TestHostEnvironment(tempDir, new()
             {
                 ["GHCP_HOME"] = tempDir,
@@ -99,8 +122,22 @@ public sealed class TokenOriginTests
             await Assert.That(interactiveToken).IsEqualTo("ghu_FAKE_device_0099");
             await Assert.That(seenUserAuthHeaders.Any(h => h.Contains("gho_FAKE_gh_cli_0001", StringComparison.Ordinal))).IsFalse();
 
-            // Store origin works when credentials.json exists.
-            await store.SaveAccountAsync(GitHubTokenStore.CredentialsPath(tempDir), null, "ghu_FAKE_store_0001", null, null, CancellationToken.None);
+            string credentialsPath = GitHubTokenStore.CredentialsPath(tempDir);
+            await store.SaveAccountAsync(credentialsPath, null, "ghu_FAKE_store_0001", null, null, CancellationToken.None);
+            byte[] seededStoreBytes = await File.ReadAllBytesAsync(credentialsPath, ct);
+
+            string flagOverStore = await StartCommand.ResolveOriginAsync(
+                new StartCommandOptions("127.0.0.1", 4141, "ghu_FAKE_flag_over_store_0002", null),
+                env, GitHubBase, GitHubApiBase, location, store, deviceFlow, out1, err1, CancellationToken.None);
+            await Assert.That(flagOverStore).IsEqualTo("ghu_FAKE_flag_over_store_0002");
+            await Assert.That((await File.ReadAllBytesAsync(credentialsPath, ct)).AsSpan().SequenceEqual(seededStoreBytes)).IsTrue();
+
+            string envOverStore = await StartCommand.ResolveOriginAsync(
+                new StartCommandOptions("127.0.0.1", 4141, null, null),
+                env, GitHubBase, GitHubApiBase, location, store, deviceFlow, out1, err1, CancellationToken.None);
+            await Assert.That(envOverStore).IsEqualTo("ghu_FAKE_env_0001");
+            await Assert.That((await File.ReadAllBytesAsync(credentialsPath, ct)).AsSpan().SequenceEqual(seededStoreBytes)).IsTrue();
+
             string storeToken = await StartCommand.ResolveOriginAsync(
                 new StartCommandOptions("127.0.0.1", 4141, null, null),
                 ghOnlyEnv, GitHubBase, GitHubApiBase, location, store, deviceFlow, out1, err1, CancellationToken.None);
@@ -158,7 +195,6 @@ public sealed class TokenOriginTests
             using var outWriter = new StringWriter();
             using var errWriter = new StringWriter();
 
-            // Case 1: no stored credential -> device flow runs and persists.
             string first = await StartCommand.ResolveOriginAsync(
                 new StartCommandOptions("127.0.0.1", 4141, null, null),
                 env, GitHubBase, GitHubApiBase, location, store, deviceFlow, outWriter, errWriter, CancellationToken.None);
@@ -166,7 +202,6 @@ public sealed class TokenOriginTests
             GitHubStoredCredential? persisted1 = await store.ReadActiveAsync(GitHubTokenStore.CredentialsPath(tempDir), null, CancellationToken.None);
             await Assert.That(persisted1!.GitHubToken).IsEqualTo("ghu_FAKE_first_0001");
 
-            // Case 2: stored token gets 401 from /user -> re-auths and overwrites stored credential.
             await store.SaveAccountAsync(GitHubTokenStore.CredentialsPath(tempDir), null, "ghu_FAKE_stale_0000", null, null, CancellationToken.None);
             string reauth = await StartCommand.ResolveOriginAsync(
                 new StartCommandOptions("127.0.0.1", 4141, null, null),

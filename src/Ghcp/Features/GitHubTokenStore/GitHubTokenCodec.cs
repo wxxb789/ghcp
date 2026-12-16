@@ -106,11 +106,8 @@ public static partial class GitHubTokenCodec
 
     private static bool IsEcmaScriptWhiteSpace(char c) => c switch
     {
-        // WhiteSpace: TAB, VT, FF, SP, NBSP, ZWNBSP (BOM), plus Unicode Space_Separator (Zs)
         '\u0009' or '\u000B' or '\u000C' or '\u0020' or '\u00A0' or '\uFEFF' => true,
-        // LineTerminator: LF, CR, LS, PS
         '\u000A' or '\u000D' or '\u2028' or '\u2029' => true,
-        // Other Space_Separator (Zs): OGHAM SPACE MARK, EN QUAD..HAIR SPACE, NNBSP, MMSP, IDEOGRAPHIC SPACE
         '\u1680' or (>= '\u2000' and <= '\u200A') or '\u202F' or '\u205F' or '\u3000' => true,
         _ => false,
     };

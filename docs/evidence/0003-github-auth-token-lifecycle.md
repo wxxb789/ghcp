@@ -21,12 +21,12 @@ This host cannot reach `api.nuget.org` and exports `CI=true`:
 
 | Command | Exit | Key output |
 |---|---|---|
-| `env -u CI NuGetAudit=false dotnet fsi build.fsx gate --json` | 0 | `ok: true`, 16 passed, 0 failed, 0 skipped: `build` (Release, warnaserror, locked restore), `format` (no changes), `harness-compile`, 8 guards 0 findings, `secrets` (`no leaks`), `self-test` (87 cases), `test` (codec 63/0, host 60/0), `test-aot` (JIT 63/0; AOT 63/0, 29.00 MB), `smoke` (13 checks) |
+| `env -u CI NuGetAudit=false dotnet fsi build.fsx gate` | 0 | `GATE: PASS`, 16 passed, 0 failed, 0 skipped: `build` (Release, warnaserror, locked restore), `format` (no changes), `harness-compile`, 8 guards 0 findings, `secrets` (`no leaks`), `self-test` (87 cases), `test` (codec 63/0, host 63/0), `test-aot` (JIT 63/0; AOT 63/0, 29.04 MB), `smoke` (13 checks) |
 | `dotnet fsi build.fsx self-test` | 0 | `SELF-TEST: PASS (87 cases)` |
 | `env -u CI NuGetAudit=false dotnet fsi build.fsx smoke` | 0 | `SMOKE: PASS (13 checks)` — all 9 0001 cases plus `auth device-flow pending,token` (`dpapi:v1: true`), `start from store chat S1`, `revokeCopilotTokens replay S1` (`exchanges 2`), `import-ghc-proxy fixture` (`sourceUnchanged=true`) |
-| Linux container (`mcr.microsoft.com/dotnet/sdk:11.0`, non-root `1000:1000`) | 0 | CodecTests 63/0, HostTests 60/0, Unix mutations U1/U3/U4/U6 all red; round-2 umask and repair-message mutations red (exit 2) |
+| Linux container (`mcr.microsoft.com/dotnet/sdk:11.0`, non-root `1000:1000`) | 0 | Final tree: CodecTests 63/0, HostTests 63/0; earlier Unix mutations U1/U3/U4/U6 all red; round-2 umask and repair-message mutations red (exit 2) |
 
-Guard scope in the final gate: `loc-guard` 150 source files, `naming-guard` 119 C# files,
+Guard scope in the final gate: `loc-guard` 151 source files, `naming-guard` 120 C# files,
 `platform-guard` 0 findings, `slice-deps-guard` 0 findings, `lockfile-guard` 0 findings,
 `secret-log-guard` 0 findings, `secrets` `no leaks`.
 
@@ -35,7 +35,7 @@ Guard scope in the final gate: `loc-guard` 150 source files, `naming-guard` 119 
 | Runner | Command | Total | Failed | Binary |
 |---|---|---|---|---|
 | JIT (`win-x64`) | `gate` check `test` | 63 | 0 | - |
-| NativeAOT (`win-x64`) | `gate` check `test-aot` (publish + run) | 63 | 0 | 29.00 MB |
+| NativeAOT (`win-x64`) | `gate` check `test-aot` (publish + run) | 63 | 0 | 29.04 MB |
 | JIT (`linux-x64`, Docker non-root) | `dotnet test Ghcp.CodecTests` | 63 | 0 | - |
 | `linux-x64` AOT, `osx-arm64` | PR CI run (pending push) | pending CI | pending CI | pending CI |
 
@@ -109,7 +109,8 @@ Unix platform mutations (U1, U3, U4, U6) were proven red locally in a non-root L
   affected `DeviceFlowTests` and `CopilotTokenLifecycleTests` to await timer registration before each
   `Advance`. Mutation proof: `DelegateHttpHandler.SendAsync` was changed to `await Task.Yield()` before
   invoking the handler (asynchronous mock completion); `DeviceFlowTests` passed 9/9 and
-  `CopilotTokenLifecycleTests` passed 12/12 with the waits in place. No real-time sleeps were added.
+  `CopilotTokenLifecycleTests` passed 12/12 at that round (14 current cases) with the waits in place.
+  No real-time sleeps were added.
 - **N3 (parity-matrix deltas).** Added delta rows `noninteractive-start`, `credentials-duplicate-keys`,
   and `token-clamp` to `docs/design/parity-matrix.md` (all `Bytes: none`). `goals/0003` and
   `docs/design/security.md` were aligned on the interactive-terminal definition and repair-message rule.
@@ -154,3 +155,28 @@ Unix platform mutations (U1, U3, U4, U6) were proven red locally in a non-root L
   were fixed immediately: (1) `$` in `GitHubTokenCodec` regex matched before a trailing `\n` — fixed
   to `\A...\z`; (2) `TenConcurrent401sShareOneRefreshAndReplayOnceEach` needed a refresh gate so all 10
   callers genuinely overlap inside `_inFlightRefresh` rather than hitting the 5 s cooldown sequentially.
+
+## Apply-stage simplifications and proofs (2026-12-16)
+
+- Accepted simplify findings 1-11, 14-16, 18-29 and PD-1..PD-4 were applied from
+  `Q:/repos/ghcp-wt/g0003-apply-findings.md`. Rejected findings 12, 13, and 17 were left unchanged.
+- **PD-1..PD-4 red/green proofs.** Before the fixes, `NuGetAudit=false dotnet fsi build.fsx test` exited 1
+  with CodecTests 63 tests / 1 failed (`OwnerOnlyFileStoreEnforcesAndRepairsCurrentOsPermissions`,
+  missing-SYSTEM repair expected 2 warnings, found 0) and HostTests 63 tests / 3 failed:
+  `FailedOnDemandRefreshIsNotReusedAsSuccessAfterScheduledRefreshWithinCooldown` (second 401 returned 200),
+  `DispatcherDisposesOriginal401WhenRefreshThrows` (`IsDisposed` false), and
+  `ImportRemovesFirstWrittenFileWhenSecondWriteIsCanceled` (`credentials.json` remained). After the fixes
+  the same command exited 0 with CodecTests 63/0 and HostTests 63/0.
+- **r3 P2-1 mutation proof.** Replacing the production `IsInteractiveTerminal` error probe with
+  `Console.IsOutputRedirected` made `CodecTests` fail 1/63 in
+  `ProcessPlatformEnvironmentIsNonInteractiveOnlyWhenInputAndErrorAreRedirected`; the restored wiring
+  passed 63/63.
+- **r3 P2-2.** The two 30 s scheduled-delay waits in `CopilotTokenLifecycleTests` capture `TimerSequence`
+  inside the exchange handler after the per-request timeout timer is registered, so the wait selects the
+  scheduled-delay timer created by the new lease rather than any 30 s timer. Current
+  `CopilotTokenLifecycleTests` cases: 14 (12 before the two PD proof tests).
+- **Stability on Windows.** `tests/Ghcp.CodecTests` (Release, `--no-build --no-restore`) ran 10/10 times
+  green, 63 tests / 0 failed each run. The final Linux non-root container run (`mcr.microsoft.com/dotnet/sdk:11.0`,
+  `-u 1000:1000`) passed CodecTests 63/0 and HostTests 63/0.
+- **r3 P2-3 (record only).** `ghcp start 2>log` on a TTY stays interactive by operator decision: stdin is
+  not redirected, so the device-code prompt goes to stderr (the log file) instead of exiting 2.

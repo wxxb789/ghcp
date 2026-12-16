@@ -17,12 +17,7 @@ public sealed class MacOsAppDataLocation : IAppDataLocation
             return overridden;
         }
 
-        string home = _environment.GetHomeDirectory();
-        if (string.IsNullOrWhiteSpace(home))
-        {
-            throw new AppDataLocationException("could not determine user home directory.");
-        }
-
+        string home = AppDataPaths.RequireHomeDirectory(_environment);
         return Path.Combine(home, "Library", "Application Support", "ghcp");
     }
 

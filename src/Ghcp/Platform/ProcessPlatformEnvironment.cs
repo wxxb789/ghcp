@@ -2,7 +2,20 @@ namespace Ghcp.Platform;
 
 public sealed class ProcessPlatformEnvironment : IPlatformEnvironment
 {
-    public static ProcessPlatformEnvironment Instance { get; } = new();
+    private readonly Func<bool> _isInputRedirected;
+    private readonly Func<bool> _isErrorRedirected;
+
+    public static ProcessPlatformEnvironment Instance { get; } = new(
+        static () => Console.IsInputRedirected,
+        static () => Console.IsErrorRedirected);
+
+    public ProcessPlatformEnvironment(Func<bool> isInputRedirected, Func<bool> isErrorRedirected)
+    {
+        ArgumentNullException.ThrowIfNull(isInputRedirected);
+        ArgumentNullException.ThrowIfNull(isErrorRedirected);
+        _isInputRedirected = isInputRedirected;
+        _isErrorRedirected = isErrorRedirected;
+    }
 
     public string? GetVariable(string name) => Environment.GetEnvironmentVariable(name);
 
@@ -12,7 +25,7 @@ public sealed class ProcessPlatformEnvironment : IPlatformEnvironment
     public string GetLocalAppDataDirectory() =>
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
 
-    public bool IsInteractiveTerminal => IsInteractive(Console.IsInputRedirected, Console.IsErrorRedirected);
+    public bool IsInteractiveTerminal => IsInteractive(_isInputRedirected(), _isErrorRedirected());
 
     public static bool IsInteractive(bool isInputRedirected, bool isErrorRedirected) =>
         !(isInputRedirected && isErrorRedirected);
