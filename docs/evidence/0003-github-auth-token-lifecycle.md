@@ -21,12 +21,12 @@ This host cannot reach `api.nuget.org` and exports `CI=true`:
 
 | Command | Exit | Key output |
 |---|---|---|
-| `env -u CI NuGetAudit=false dotnet fsi build.fsx gate` | 0 | `GATE: PASS`, 16 passed, 0 failed, 0 skipped: `build` (Release, warnaserror, locked restore), `format` (no changes), `harness-compile`, 8 guards 0 findings, `secrets` (`no leaks`), `self-test` (87 cases), `test` (codec 63/0, host 63/0), `test-aot` (JIT 63/0; AOT 63/0, 29.04 MB), `smoke` (13 checks) |
+| `env -u CI NuGetAudit=false dotnet fsi build.fsx gate` | 0 | `GATE: PASS`, 16 passed, 0 failed, 0 skipped: `build` (Release, warnaserror, locked restore), `format` (no changes), `harness-compile`, 8 guards 0 findings, `secrets` (`no leaks`), `self-test` (87 cases), `test` (codec 63/0, host 67/0), `test-aot` (JIT 63/0; AOT 63/0, 29.04 MB), `smoke` (13 checks) |
 | `dotnet fsi build.fsx self-test` | 0 | `SELF-TEST: PASS (87 cases)` |
 | `env -u CI NuGetAudit=false dotnet fsi build.fsx smoke` | 0 | `SMOKE: PASS (13 checks)` — all 9 0001 cases plus `auth device-flow pending,token` (`dpapi:v1: true`), `start from store chat S1`, `revokeCopilotTokens replay S1` (`exchanges 2`), `import-ghc-proxy fixture` (`sourceUnchanged=true`) |
-| Linux container (`mcr.microsoft.com/dotnet/sdk:11.0`, non-root `1000:1000`) | 0 | Final tree: CodecTests 63/0, HostTests 63/0; earlier Unix mutations U1/U3/U4/U6 all red; round-2 umask and repair-message mutations red (exit 2) |
+| Linux container (`mcr.microsoft.com/dotnet/sdk:11.0`, non-root `1000:1000`) | 0 | Final tree: CodecTests 63/0, HostTests 67/0; earlier Unix mutations U1/U3/U4/U6 all red; round-2 umask and repair-message mutations red (exit 2) |
 
-Guard scope in the final gate: `loc-guard` 151 source files, `naming-guard` 120 C# files,
+Guard scope in the final gate: `loc-guard` 154 source files, `naming-guard` 123 C# files,
 `platform-guard` 0 findings, `slice-deps-guard` 0 findings, `lockfile-guard` 0 findings,
 `secret-log-guard` 0 findings, `secrets` `no leaks`.
 
@@ -59,6 +59,8 @@ All 13 smoke checks passed (`SMOKE: PASS (13 checks)`):
 
 Each mutation was applied directly to the implementation source, the corresponding test suite was run,
 the named test failure was observed, and the file was restored verbatim before running the final gate.
+
+Prior-stage mutation records (r1-r3; round-4 mutations below carry raw logs):
 
 | Area | Mutation | Observed red test(s) |
 |---|---|---|
@@ -166,17 +168,58 @@ Unix platform mutations (U1, U3, U4, U6) were proven red locally in a non-root L
   `FailedOnDemandRefreshIsNotReusedAsSuccessAfterScheduledRefreshWithinCooldown` (second 401 returned 200),
   `DispatcherDisposesOriginal401WhenRefreshThrows` (`IsDisposed` false), and
   `ImportRemovesFirstWrittenFileWhenSecondWriteIsCanceled` (`credentials.json` remained). After the fixes
-  the same command exited 0 with CodecTests 63/0 and HostTests 63/0.
-- **r3 P2-1 mutation proof.** Replacing the production `IsInteractiveTerminal` error probe with
-  `Console.IsOutputRedirected` made `CodecTests` fail 1/63 in
-  `ProcessPlatformEnvironmentIsNonInteractiveOnlyWhenInputAndErrorAreRedirected`; the restored wiring
-  passed 63/63.
-- **r3 P2-2.** The two 30 s scheduled-delay waits in `CopilotTokenLifecycleTests` capture `TimerSequence`
-  inside the exchange handler after the per-request timeout timer is registered, so the wait selects the
-  scheduled-delay timer created by the new lease rather than any 30 s timer. Current
-  `CopilotTokenLifecycleTests` cases: 14 (12 before the two PD proof tests).
+  the same command exited 0 with CodecTests 63/0 and HostTests 67/0 (HostTests includes the four
+  round-4 cases listed below).
+- **r3 P2-1 mutation proof (corrected in round 4).** The earlier claim was wrong: under `dotnet test`
+  stdout and stderr are both redirected, so replacing the `Instance` error probe with
+  `Console.IsOutputRedirected` stayed green (63/63). `Instance` now passes the named internal probes
+  `ProcessPlatformEnvironment.ProbeInputRedirected` and `ProbeErrorRedirected`; HostTests asserts the
+  delegate wiring and compiled probe IL. Round-4 mutation logs below show the named probe body mutation
+  and wiring mutation both fail.
+- **r3 P2-2.** The three 30 s scheduled-delay waits in `CopilotTokenLifecycleTests` capture
+  `TimerSequence` inside the exchange handler after the per-request timeout timer is registered, so the
+  wait selects the scheduled-delay timer created by the new lease rather than any 30 s timer. The
+  exchange timeout now uses `new CancellationTokenSource(ExchangeTimeout, timeProvider)` (30 s) linked
+  with the caller token. `CopilotTokenLifecycleTests` cases: 14; new timeout/dispose cases live in
+  `CopilotTokenTimeoutAndDisposeTests` (2).
 - **Stability on Windows.** `tests/Ghcp.CodecTests` (Release, `--no-build --no-restore`) ran 10/10 times
   green, 63 tests / 0 failed each run. The final Linux non-root container run (`mcr.microsoft.com/dotnet/sdk:11.0`,
-  `-u 1000:1000`) passed CodecTests 63/0 and HostTests 63/0.
+  `-u 1000:1000`) passed CodecTests 63/0 and HostTests 67/0.
 - **r3 P2-3 (record only).** `ghcp start 2>log` on a TTY stays interactive by operator decision: stdin is
   not redirected, so the device-code prompt goes to stderr (the log file) instead of exiting 2.
+
+## Review round 4 fixes and proofs (2026-12-16)
+
+- **P1-1 interactive probe proof.** A child process cannot get a non-redirected stdout on CI because
+  `dotnet test` redirects both stdout and stderr for the test host; a pseudo-console was not added.
+  Per the operator fallback, `ProcessPlatformEnvironment.Instance` is wired to named internal probes.
+  `ProcessPlatformEnvironmentTests` asserts `Instance` delegates to `ProbeInputRedirected` and
+  `ProbeErrorRedirected` (`InstanceUsesNamedConsoleRedirectProbes`) and that the probes call
+  `Console.IsInputRedirected` / `Console.IsErrorRedirected` in their compiled IL
+  (`NamedProbesReadTheirOwnConsoleRedirectProperty`). Residual risk: without a real non-redirected
+  stdout or stderr, the runtime boolean distinction is not behaviorally observed on CI; the compiled
+  wiring is asserted instead.
+- **P3-1 loopback bases in `TokenOriginTests`.** The precedence test starts a loopback stub returning
+  401 for `/user` and uses its base URI for every `ResolveOriginAsync` base plus
+  `GHCP_GITHUB_API_BASE_URL` / `GHCP_GITHUB_BASE_URL` on the `RunAsync` probe, so reordering past the
+  store seed cannot reach the network.
+- **P3-2 `LoopbackHost` type.** `IsLoopbackHost` moved from `OpenUrlValidation` to
+  `Platform/LoopbackHost.cs` (`LoopbackHost.IsLoopback`) and callers updated; no behavior change.
+  `OpenUrl` and API base URL tests pass; guard counts above are 0 findings.
+- **P3-3 401 after dispose.** `RefreshOnDemandCoreAsync` checks `_disposed` under `_gate` and captures
+  the shutdown token under the lock before starting the on-demand refresh; after `DisposeAsync`,
+  `RefreshAfterUnauthorizedAsync` returns `null` without starting an exchange or throwing.
+- **P3-4 TimeProvider exchange timeout.** `CopilotTokenExchanger.ExchangeAsync` creates
+  `new CancellationTokenSource(ExchangeTimeout, timeProvider)` (30 s) linked with the caller token;
+  `CopilotTokenTimeoutAndDisposeTests` advances `ObservingFakeTimeProvider` 29 s / 1 s and asserts the
+  timeout fires at 30 s with a transient `timed out` exchange error.
+
+### Round-4 mutation logs (raw logs under `Q:/repos/ghcp-wt/g0003-mutation-logs/`)
+
+| Log (red / green) | Mutation | Failing test copied from red log |
+|---|---|---|
+| `p1-probe-body.txt` / `.green.txt` | `ProcessPlatformEnvironment.cs:32` `ProbeErrorRedirected` `Console.IsErrorRedirected` -> `Console.IsOutputRedirected` | `NamedProbesReadTheirOwnConsoleRedirectProperty` |
+| `p1-instance-wiring.txt` / `.green.txt` | `ProcessPlatformEnvironment.cs:10` `Instance` error probe `ProbeErrorRedirected` -> `static () => Console.IsOutputRedirected` | `InstanceUsesNamedConsoleRedirectProbes` |
+| `p3-dispose-guard.txt` / `.green.txt` | `CopilotBearerSource.cs:168` remove `_disposed` guard under `_gate` | `RefreshAfterDisposeReturnsNullWithoutStartingExchange` |
+| `p3-timeout-wallclock.txt` / `.green.txt` | `CopilotTokenExchanger.cs:42-43` TimeProvider timeout -> wall-clock `CancelAfter(ExchangeTimeout)` | `ExchangeTimeoutFiresAtThirtySecondsOnTimeProvider` |
+| `p3-timeout-31s.txt` / `.green.txt` | `CopilotTokenExchanger.cs:16` `ExchangeTimeout` 30 s -> 31 s | `ExchangeTimeoutFiresAtThirtySecondsOnTimeProvider` |

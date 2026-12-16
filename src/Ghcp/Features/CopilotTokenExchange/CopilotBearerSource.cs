@@ -162,9 +162,14 @@ public sealed partial class CopilotBearerSource : IUpstreamBearerSource, IAsyncD
     {
         Task<bool> sharedTask;
         TaskCompletionSource<bool>? toStart = null;
+        CancellationToken shutdownToken = default;
         lock (_gate)
         {
-            if (_inFlightRefresh is not null)
+            if (_disposed)
+            {
+                return false;
+            }
+            else if (_inFlightRefresh is not null)
             {
                 sharedTask = _inFlightRefresh;
             }
@@ -175,6 +180,7 @@ public sealed partial class CopilotBearerSource : IUpstreamBearerSource, IAsyncD
             }
             else
             {
+                shutdownToken = _shutdownCts.Token;
                 toStart = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
                 sharedTask = toStart.Task;
                 _inFlightRefresh = sharedTask;
@@ -183,25 +189,28 @@ public sealed partial class CopilotBearerSource : IUpstreamBearerSource, IAsyncD
 
         if (toStart is not null)
         {
-            _ = ExecuteOnDemandRefreshAsync(toStart);
+            _ = ExecuteOnDemandRefreshAsync(toStart, shutdownToken);
         }
 
         _onRefreshCallerEntered?.Invoke();
         return await sharedTask.WaitAsync(cancellationToken);
     }
 
-    private async Task ExecuteOnDemandRefreshAsync(TaskCompletionSource<bool> completion)
+    private async Task ExecuteOnDemandRefreshAsync(TaskCompletionSource<bool> completion, CancellationToken shutdownToken)
     {
         bool succeeded = false;
         try
         {
-            CopilotTokenLease lease = await ExchangeWithRetryAsync(_shutdownCts.Token);
+            CopilotTokenLease lease = await ExchangeWithRetryAsync(shutdownToken);
             ApplyLease(lease);
             int delaySeconds = (int)ComputeRefreshDelay(lease.RefreshInSeconds).TotalSeconds;
             LogRefreshSucceeded(_logger, delaySeconds);
             succeeded = true;
         }
-        catch (OperationCanceledException) when (_shutdownCts.IsCancellationRequested)
+        catch (OperationCanceledException) when (shutdownToken.IsCancellationRequested)
+        {
+        }
+        catch (ObjectDisposedException) when (shutdownToken.IsCancellationRequested)
         {
         }
         catch (CopilotTokenExchangeException ex)

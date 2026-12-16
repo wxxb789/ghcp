@@ -6,8 +6,8 @@ public sealed class ProcessPlatformEnvironment : IPlatformEnvironment
     private readonly Func<bool> _isErrorRedirected;
 
     public static ProcessPlatformEnvironment Instance { get; } = new(
-        static () => Console.IsInputRedirected,
-        static () => Console.IsErrorRedirected);
+        ProbeInputRedirected,
+        ProbeErrorRedirected);
 
     public ProcessPlatformEnvironment(Func<bool> isInputRedirected, Func<bool> isErrorRedirected)
     {
@@ -26,6 +26,10 @@ public sealed class ProcessPlatformEnvironment : IPlatformEnvironment
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
 
     public bool IsInteractiveTerminal => IsInteractive(_isInputRedirected(), _isErrorRedirected());
+
+    internal static bool ProbeInputRedirected() => Console.IsInputRedirected;
+
+    internal static bool ProbeErrorRedirected() => Console.IsErrorRedirected;
 
     public static bool IsInteractive(bool isInputRedirected, bool isErrorRedirected) =>
         !(isInputRedirected && isErrorRedirected);
