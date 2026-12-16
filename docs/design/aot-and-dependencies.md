@@ -106,9 +106,10 @@ field pins pnpm): `svelte` 5.x, `vite`, `@sveltejs/vite-plugin-svelte`, `typescr
     - the handler state owns the request, account and provider references until `Invoke`, as backend A's
       operation does. A cached `WebAccount` or provider follows A's account-cache gate (N5-1): the cache
       owns one `AddRef` and one count reference; a borrower increments the entry count by CAS only if it
-      is > 0 (else a cache miss), then `AddRef`s its own reference; that reference is released in
-      `Invoke`, or in the start path when `GetTokenSilentlyAsync` or `put_Completed` fails synchronously
-      with an HRESULT, so `Invoke` never runs (N5-4). The timeout path first `AddRef`s the async operation, under the same interlocked
+      is > 0 (else a cache miss), then `AddRef`s its own reference. Both that reference and the count
+      borrow are returned together, in `Invoke`, or in the start path when `GetTokenSilentlyAsync`,
+      `RequestToken*ForWindowAsync` or `put_Completed` fails synchronously with an HRESULT, so `Invoke`
+      never runs (N5-4, N6-2). The timeout path first `AddRef`s the async operation, under the same interlocked
       gate as A (taken only while `Invoke` has not finished), then calls `Cancel`, then `Release`s it. So
       `Cancel` never reaches an operation that `Invoke` already closed and released. Abandoned operations are capped the same way (4 -> `Unavailable` until restart).
 
@@ -173,9 +174,12 @@ field pins pnpm): `svelte` 5.x, `vite`, `@sveltejs/vite-plugin-svelte`, `typescr
     - **Account cache (N4-2, N5-1).** The cache owns each `MSALRUNTIME_ACCOUNT_HANDLE` (MSALRuntime has
       no AddRef for it) through the same gate pattern as operations. The entry's interlocked count starts
       at 1, the cache's own reference. A borrow (before the start call) is a CAS increment only if the
-      count is > 0; a failed CAS is a cache miss and the account is re-resolved. Eviction (a call on the
-      entry failed, or the pin changed) removes the entry from the map and drops the cache's reference
-      exactly once, guarded by a per-entry CAS `evicted` flag. A borrower returns its borrow by decrement
+      count is > 0; a failed CAS is a cache miss and the account is re-resolved. After a successful
+      borrow the borrower re-checks `evicted`; if set, it returns the borrow and treats it as a miss
+      (N6-5). Eviction (a call on the entry failed, or the pin changed) first wins a per-entry CAS
+      `evicted` flag, then removes the entry by key **and** identity (`TryRemove(KeyValuePair)`), then
+      drops the cache's reference; a loser of the CAS does nothing (N6-1). Insertion never overwrites a
+      live entry: it runs under the single flight and evicts the old entry first. A borrower returns its borrow by decrement
       where the operation would otherwise release. Whoever drops the count to 0 calls `ReleaseAccount`,
       so an abandoned borrower defers the release to its own late completion. The operation gate never
       releases the account itself.
@@ -197,9 +201,12 @@ field pins pnpm): `svelte` 5.x, `vite`, `@sveltejs/vite-plugin-svelte`, `typescr
         dropped exactly once: `OnComplete` and the start-failure branch each set a per-operation
         interlocked `callbackDropped` flag (CAS 0 -> 1) and drop that reference only if they won, so a
         callback fired synchronously inside a start call that then returns an error leaves the count at 0,
-        never below. The start error wins: the result handle of such a callback is released, and the
-        operation's completion source is first-set, so the start path's mapped error is what returns
-        (N5-3). It maps the error immediately, never
+        never below. The result is published only after the start call returns, and a start error wins
+        (N5-3, N6-3): `OnComplete` only stores its outcome; on a start error the start path releases any
+        stored result handle and publishes the mapped error; on a start success, whichever of
+        start-return and `OnComplete` runs second publishes the stored outcome. It frees the cookie at
+        once except for a start call not yet verified under 0019 CL-9, which keeps the cookie until a
+        callback or process exit (N6-4). It maps the error immediately, never
         waits for a callback, arms no deadline and never counts as abandoned. This is the measured
         behavior of the pinned DLL, not a header contract (the headers say nothing): with an invalid
         handle, `SignInSilentlyAsync` and `AcquireTokenSilentlyAsync` return status 6 **and** a non-zero
