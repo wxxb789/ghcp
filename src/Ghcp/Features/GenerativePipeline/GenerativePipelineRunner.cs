@@ -1,6 +1,7 @@
 using System.IO.Pipelines;
 using System.Net.Http.Headers;
 using Ghcp.Features.UpstreamDispatch;
+using Ghcp.Kernel.UpstreamCredentials;
 using Ghcp.Kernel.Wire;
 using Microsoft.Extensions.Primitives;
 
@@ -9,15 +10,15 @@ namespace Ghcp.Features.GenerativePipeline;
 public sealed class GenerativePipelineRunner
 {
     private readonly UpstreamDispatcher _dispatcher;
-    private readonly CopilotUpstreamState _upstreamState;
+    private readonly IUpstreamBearerSource _bearerSource;
 
-    public GenerativePipelineRunner(UpstreamDispatcher dispatcher, CopilotUpstreamState upstreamState)
+    public GenerativePipelineRunner(UpstreamDispatcher dispatcher, IUpstreamBearerSource bearerSource)
     {
         ArgumentNullException.ThrowIfNull(dispatcher);
-        ArgumentNullException.ThrowIfNull(upstreamState);
+        ArgumentNullException.ThrowIfNull(bearerSource);
 
         _dispatcher = dispatcher;
-        _upstreamState = upstreamState;
+        _bearerSource = bearerSource;
     }
 
     public Task ExecuteAsync(
@@ -51,7 +52,7 @@ public sealed class GenerativePipelineRunner
         CancellationToken cancellationToken)
     {
         using HttpResponseMessage upstreamResponse = await _dispatcher.PostAsync(
-            _upstreamState.Upstream,
+            _bearerSource,
             PathFor(decision.Wire),
             requestBody,
             cancellationToken);

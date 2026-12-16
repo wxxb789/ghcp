@@ -13,7 +13,13 @@ GenerativePipeline -> UpstreamDispatch
 GenerativePipeline -> RequestActivity
 StartCommand -> CopilotTokenExchange
 StartCommand -> GhcpConfiguration
+StartCommand -> GitHubTokenStore
+StartCommand -> GitHubDeviceFlow
 CopilotTokenExchange -> GhcpConfiguration
+AuthCommand -> GhcpConfiguration
+AuthCommand -> GitHubTokenStore
+AuthCommand -> GitHubDeviceFlow
+GhcProxyImport -> GitHubTokenStore
 Any -> UpstreamDispatch
 Any -> CopilotRequestHeaders
 Any -> AccountRouting

@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "activeAccount": "default",
+  "accounts": {
+    "default": {
+      "githubToken": "Z2h1X0ZBS0VfMDAwMQ=="
+    }
+  }
+}

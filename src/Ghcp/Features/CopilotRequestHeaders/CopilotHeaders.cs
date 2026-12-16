@@ -23,10 +23,22 @@ public static class CopilotHeaders
 
     public static void ApplyGitHubApi(HttpRequestMessage request, string githubToken)
     {
+        ApplyGitHubStandard(request);
+        request.Headers.TryAddWithoutValidation("authorization", "token " + githubToken);
+        ApplyClientIdentity(request.Headers);
+    }
+
+    public static void ApplyGitHubStandard(HttpRequestMessage request)
+    {
         HttpRequestHeaders headers = request.Headers;
         headers.TryAddWithoutValidation("accept", "application/json");
-        headers.TryAddWithoutValidation("authorization", "token " + githubToken);
-        ApplyClientIdentity(headers);
+    }
+
+    public static void ApplyGitHubUserApi(HttpRequestMessage request, string githubToken)
+    {
+        ApplyGitHubStandard(request);
+        request.Headers.TryAddWithoutValidation("authorization", "token " + githubToken);
+        request.Headers.TryAddWithoutValidation("user-agent", UserAgent);
     }
 
     private static void ApplyClientIdentity(HttpRequestHeaders headers)

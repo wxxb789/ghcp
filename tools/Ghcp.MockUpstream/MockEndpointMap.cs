@@ -8,6 +8,12 @@ public static class MockEndpointMap
 {
     public const string TokenPath = "/copilot_internal/v2/token";
 
+    public const string DeviceCodePath = "/login/device/code";
+
+    public const string AccessTokenPath = "/login/oauth/access_token";
+
+    public const string UserPath = "/user";
+
     public const string ChatPath = "/chat/completions";
 
     public const string ControlPath = "/__mock/control";
@@ -29,19 +35,135 @@ public static class MockEndpointMap
     public static void Map(WebApplication app)
     {
         app.MapGet(TokenPath, HandleTokenAsync);
+        app.MapPost(DeviceCodePath, HandleDeviceCodeAsync);
+        app.MapPost(AccessTokenPath, HandleAccessTokenAsync);
+        app.MapGet(UserPath, HandleUserAsync);
         app.MapPost(ChatPath, HandleChatAsync);
         app.MapPost(ControlPath, HandleControlAsync);
+    }
+
+    private static async Task HandleDeviceCodeAsync(
+        HttpContext context,
+        MockUpstreamOptions options,
+        MockCaptureWriter capture)
+    {
+        byte[] body = await ReadBodyAsync(context.Request, context.RequestAborted);
+        capture.Append(DeviceCodePath, body, context.Request, credentialsValid: true);
+
+        if (options.DeviceCodeStatus is int status)
+        {
+            await WriteJsonAsync(context, status, UpstreamErrorBody);
+            return;
+        }
+
+        var buffer = new ArrayBufferWriter<byte>(256);
+        string verificationUri = MockUpstreamApplication.BuildUrl(options.Port) + "/login/device";
+        using (var writer = new Utf8JsonWriter(buffer))
+        {
+            writer.WriteStartObject();
+            writer.WriteString("device_code", MockCredentials.ExpectedDeviceCode);
+            writer.WriteString("user_code", MockCredentials.ExpectedUserCode);
+            writer.WriteString("verification_uri", verificationUri);
+            writer.WriteNumber("expires_in", options.DeviceCodeExpiresIn);
+            writer.WriteNumber("interval", options.DeviceCodeInterval);
+            writer.WriteEndObject();
+        }
+
+        await WriteJsonAsync(context, StatusCodes.Status200OK, buffer.WrittenSpan.ToArray());
+    }
+
+    private static async Task HandleAccessTokenAsync(
+        HttpContext context,
+        MockControlState control,
+        MockCaptureWriter capture)
+    {
+        byte[] body = await ReadBodyAsync(context.Request, context.RequestAborted);
+        bool validRequest = ValidateDevicePollBody(body);
+        capture.Append(AccessTokenPath, body, context.Request, validRequest);
+
+        if (!validRequest)
+        {
+            await WriteJsonAsync(
+                context,
+                StatusCodes.Status200OK,
+                Encoding.UTF8.GetBytes("""{"error":"incorrect_device_code"}"""));
+            return;
+        }
+
+        string step = control.NextDeviceScriptStep();
+        switch (step)
+        {
+            case "pending":
+                await WriteJsonAsync(context, StatusCodes.Status200OK, Encoding.UTF8.GetBytes("""{"error":"authorization_pending"}"""));
+                return;
+            case "slow_down":
+                await WriteJsonAsync(context, StatusCodes.Status200OK, Encoding.UTF8.GetBytes("""{"error":"slow_down"}"""));
+                return;
+            case "expired":
+                await WriteJsonAsync(context, StatusCodes.Status200OK, Encoding.UTF8.GetBytes("""{"error":"expired_token"}"""));
+                return;
+            case "denied":
+                await WriteJsonAsync(context, StatusCodes.Status200OK, Encoding.UTF8.GetBytes("""{"error":"access_denied"}"""));
+                return;
+            case "500":
+                await WriteJsonAsync(context, StatusCodes.Status500InternalServerError, UpstreamErrorBody);
+                return;
+            case "malformed":
+                await WriteJsonAsync(context, StatusCodes.Status200OK, Encoding.UTF8.GetBytes("<html>not json</html>"));
+                return;
+            case "token":
+                await WriteJsonAsync(
+                    context,
+                    StatusCodes.Status200OK,
+                    Encoding.UTF8.GetBytes(
+                        $"{{\"access_token\":\"{MockCredentials.DeviceFlowGitHubToken}\",\"token_type\":\"bearer\",\"scope\":\"read:user\"}}"));
+                return;
+            default:
+                await WriteJsonAsync(
+                    context,
+                    StatusCodes.Status200OK,
+                    Encoding.UTF8.GetBytes($"{{\"error\":\"{step}\"}}"));
+                return;
+        }
+    }
+
+    private static async Task HandleUserAsync(
+        HttpContext context,
+        MockUpstreamOptions options,
+        MockControlState control,
+        MockCaptureWriter capture)
+    {
+        bool credentialsValid = IsAcceptedGitHubToken(context.Request, options);
+        capture.Append(UserPath, [], context.Request, credentialsValid);
+
+        if (control.UserStatus is int status)
+        {
+            await WriteJsonAsync(context, status, status == 401 ? UnauthorizedBody : UpstreamErrorBody);
+            return;
+        }
+
+        if (!credentialsValid)
+        {
+            await WriteJsonAsync(context, StatusCodes.Status401Unauthorized, UnauthorizedBody);
+            return;
+        }
+
+        await WriteJsonAsync(
+            context,
+            StatusCodes.Status200OK,
+            Encoding.UTF8.GetBytes($"{{\"login\":\"{MockCredentials.MockUserLogin}\"}}"));
     }
 
     private static async Task HandleTokenAsync(
         HttpContext context,
         MockUpstreamOptions options,
+        MockControlState control,
         MockCaptureWriter capture)
     {
-        bool credentialsValid = MockCredentials.AcceptsGitHubToken(context.Request);
+        bool credentialsValid = IsAcceptedGitHubToken(context.Request, options);
         capture.Append(TokenPath, [], context.Request, credentialsValid);
 
-        if (options.TokenStatus is int status)
+        if (control.TokenStatus is int status)
         {
             await WriteJsonAsync(context, status, UpstreamErrorBody);
             return;
@@ -60,17 +182,24 @@ public static class MockEndpointMap
         }
 
         var buffer = new ArrayBufferWriter<byte>(256);
+        string issuedToken = control.IssueCopilotToken();
         string apiBase = options.ApiBaseOverride ?? MockUpstreamApplication.BuildUrl(options.Port);
+        int refreshIn = options.TokenRefreshIn ?? 1500;
+        long expiresAt = options.TokenExpiresAt ?? DateTimeOffset.UtcNow.AddSeconds(refreshIn + 300).ToUnixTimeSeconds();
 
         using (var writer = new Utf8JsonWriter(buffer))
         {
             writer.WriteStartObject();
-            writer.WriteString("token", MockCredentials.CopilotBearer);
-            writer.WriteNumber("expires_at", 1765942800);
-            writer.WriteNumber("refresh_in", 1500);
-            writer.WriteStartObject("endpoints");
-            writer.WriteString("api", apiBase);
-            writer.WriteEndObject();
+            writer.WriteString("token", issuedToken);
+            writer.WriteNumber("expires_at", expiresAt);
+            writer.WriteNumber("refresh_in", refreshIn);
+            if (!options.OmitEndpointsApi)
+            {
+                writer.WriteStartObject("endpoints");
+                writer.WriteString("api", apiBase);
+                writer.WriteEndObject();
+            }
+
             writer.WriteEndObject();
         }
 
@@ -86,7 +215,7 @@ public static class MockEndpointMap
         MockStreamGate gate)
     {
         byte[] requestBody = await ReadBodyAsync(context.Request, context.RequestAborted);
-        bool credentialsValid = MockCredentials.AcceptsCopilotRequest(context.Request);
+        bool credentialsValid = MockCredentials.AcceptsCopilotRequest(context.Request, control.IsCopilotTokenActive);
         capture.Append(ChatPath, requestBody, context.Request, credentialsValid);
 
         if (control.ErrorStatus is int status)
@@ -119,19 +248,73 @@ public static class MockEndpointMap
     private static async Task HandleControlAsync(HttpContext context, MockControlState control)
     {
         byte[] body = await ReadBodyAsync(context.Request, context.RequestAborted);
-        int? errorStatus = null;
 
         using (JsonDocument document = JsonDocument.Parse(body))
         {
-            if (document.RootElement.TryGetProperty("errorStatus", out JsonElement property)
-                && property.ValueKind == JsonValueKind.Number)
+            JsonElement root = document.RootElement;
+
+            if (root.TryGetProperty("errorStatus", out JsonElement errorProp))
             {
-                errorStatus = property.GetInt32();
+                control.SetErrorStatus(errorProp.ValueKind == JsonValueKind.Number ? errorProp.GetInt32() : null);
+            }
+
+            if (root.TryGetProperty("tokenStatus", out JsonElement tokenStatusProp))
+            {
+                control.SetTokenStatus(tokenStatusProp.ValueKind == JsonValueKind.Number ? tokenStatusProp.GetInt32() : null);
+            }
+
+            if (root.TryGetProperty("userStatus", out JsonElement userStatusProp))
+            {
+                control.SetUserStatus(userStatusProp.ValueKind == JsonValueKind.Number ? userStatusProp.GetInt32() : null);
+            }
+
+            if (root.TryGetProperty("revokeCopilotTokens", out JsonElement revokeProp)
+                && revokeProp.ValueKind == JsonValueKind.True)
+            {
+                control.RevokeAllCopilotTokens();
             }
         }
 
-        control.SetErrorStatus(errorStatus);
         context.Response.StatusCode = StatusCodes.Status204NoContent;
+    }
+
+    private static bool IsAcceptedGitHubToken(HttpRequest request, MockUpstreamOptions options)
+    {
+        if (!string.IsNullOrEmpty(options.AcceptedGitHubToken))
+        {
+            return string.Equals(
+                request.Headers.Authorization.ToString(),
+                "token " + options.AcceptedGitHubToken,
+                StringComparison.Ordinal);
+        }
+
+        return MockCredentials.AcceptsGitHubToken(request);
+    }
+
+    private static bool ValidateDevicePollBody(byte[] body)
+    {
+        try
+        {
+            using JsonDocument document = JsonDocument.Parse(body);
+            JsonElement root = document.RootElement;
+            string? clientId = root.TryGetProperty("client_id", out JsonElement c) && c.ValueKind == JsonValueKind.String
+                ? c.GetString()
+                : null;
+            string? deviceCode = root.TryGetProperty("device_code", out JsonElement d) && d.ValueKind == JsonValueKind.String
+                ? d.GetString()
+                : null;
+            string? grantType = root.TryGetProperty("grant_type", out JsonElement g) && g.ValueKind == JsonValueKind.String
+                ? g.GetString()
+                : null;
+
+            return string.Equals(clientId, MockCredentials.DeviceClientId, StringComparison.Ordinal)
+                && string.Equals(deviceCode, MockCredentials.ExpectedDeviceCode, StringComparison.Ordinal)
+                && string.Equals(grantType, MockCredentials.DeviceGrantType, StringComparison.Ordinal);
+        }
+        catch (JsonException)
+        {
+            return false;
+        }
     }
 
     private static async Task<byte[]> ReadBodyAsync(HttpRequest request, CancellationToken cancellationToken)

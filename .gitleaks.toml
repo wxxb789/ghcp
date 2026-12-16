@@ -11,4 +11,5 @@ regexes = [
   # published in Windows SDK headers and winmd metadata, not secrets. Anchored to a whole canonical
   # lowercase GUID (8-4-4-4-12 hex), so it never matches a token that merely contains one.
   '''^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$''',
+  'Z2h1X0ZBS0[A-Za-z0-9+/=]+',
 ]

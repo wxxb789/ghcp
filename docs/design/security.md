@@ -8,8 +8,8 @@ backends on Windows, D16), selected at startup.
 
 | Item | Location | Protection |
 |---|---|---|
-| App dir | Linux: `$XDG_DATA_HOME/ghcp` else `~/.local/share/ghcp`; macOS: `~/Library/Application Support/ghcp`; Windows: `%LOCALAPPDATA%\ghcp`; override `GHCP_HOME` | Unix: created `0700`; Windows: per-user profile ACL |
-| `credentials.json` (GitHub OAuth tokens per account) | app dir | Same JSON schema and value encoding as ghc-proxy: `accounts[*].githubToken` is the **canonical Base64 of the UTF-8 token**. The reader enforces the same rules as ghc-proxy's `decodeToken`: Base64 alphabet, non-empty, no surrounding whitespace, re-encoding round-trips. Unix: file `0600`, temp file + fsync + rename. Windows (delta D9): the value is `"dpapi:v1:" + Base64(DPAPI-CurrentUser(Base64 token bytes))`; the reader unwraps DPAPI, then applies the same canonical-Base64 decode |
+| App dir | Linux: `$XDG_DATA_HOME/ghcp` else `~/.local/share/ghcp` (empty or relative `XDG_DATA_HOME` ignored); macOS: `~/Library/Application Support/ghcp`; Windows: `%LOCALAPPDATA%\ghcp`; override `GHCP_HOME` (must be absolute, else exit 2) | Unix: created `0700`; Windows: protected DACL (current user + `SYSTEM`, inheritance disabled) |
+| `credentials.json` (GitHub OAuth tokens per account) | app dir | Same JSON schema and value encoding as ghc-proxy: `accounts[*].githubToken` is the **canonical Base64 of the UTF-8 token**. The reader enforces the same rules as ghc-proxy's `decodeToken`: Base64 alphabet, non-empty, no surrounding whitespace, re-encoding round-trips. Unix: file `0600`, temp file + fsync + rename (a `dpapi:v1:` value fails naming the account). Windows (delta D9): the value is `"dpapi:v1:" + Base64(DPAPI-CurrentUser(ASCII canonical Base64 bytes))` with a protected DACL (current user + `SYSTEM`, no inheritance); the reader also accepts a plain canonical Base64 value, and the next write protects every account |
 | `config.json` | app dir | same schema as ghc-proxy; atomic, `0600`; no secrets |
 | Account journal | app dir | atomic, `0600` |
 | Copilot tokens (short-lived) | memory only | refreshed before expiry and on 401 |
@@ -27,8 +27,9 @@ ghcp never reads or writes ghc-proxy's directory (`~/.local/share/ghc-proxy` on 
    the source, and DPAPI envelope on Windows.
 4. Leaves the source untouched.
 
-On load, ghcp warns about, and on Unix repairs, wider-than-owner permissions. `ghcp debug` reports
-paths and token *presence*, never values.
+On load, ghcp warns naming the path and the actual problem and repairs a wider-than-owner mode, a
+Windows protected DACL, or missing owner mode bits on Unix. `ghcp debug` reports paths and token
+*presence*, never values.
 
 ## M365 broker (D15, D16, D17)
 

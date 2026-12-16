@@ -3,6 +3,7 @@ using Ghcp.Features.CopilotTokenExchange;
 using Ghcp.Features.GenerativePipeline;
 using Ghcp.Features.GhcpConfiguration;
 using Ghcp.Features.UpstreamDispatch;
+using Ghcp.Kernel.UpstreamCredentials;
 
 namespace Ghcp.Hosting;
 
@@ -15,13 +16,30 @@ public static class GhcpApplication
     {
         ArgumentNullException.ThrowIfNull(options);
 
+        TimeProvider timeProvider = options.TimeProvider ?? TimeProvider.System;
+        TextWriter consoleOut = options.ConsoleOut ?? Console.Out;
+        TextWriter consoleError = options.ConsoleError ?? Console.Error;
+        CopilotAccountType accountType = CopilotAccountTypeDefaults.ParseOrDefault(
+            options.AccountType,
+            warning => consoleError.WriteLine("ghcp: warning: " + warning));
+
         WebApplicationBuilder builder = WebApplication.CreateSlimBuilder();
         builder.WebHost.UseUrls(BuildUrl(options.Host, options.Port));
         builder.Logging.SetMinimumLevel(LogLevel.Warning);
 
+        builder.Services.AddSingleton(timeProvider);
         CopilotHttpClientSetup.AddGitHubClient(builder.Services, options.PrimaryHandlerFactory);
         CopilotHttpClientSetup.AddCopilotClient(builder.Services, options.PrimaryHandlerFactory);
-        builder.Services.AddSingleton<CopilotUpstreamState>();
+        builder.Services.AddSingleton(sp => new CopilotBearerSource(
+            options.GitHubApiBaseUrl,
+            options.GitHubToken,
+            accountType,
+            sp.GetRequiredService<IHttpClientFactory>(),
+            sp.GetRequiredService<TimeProvider>(),
+            options.ShowToken,
+            consoleOut,
+            sp.GetRequiredService<ILogger<CopilotBearerSource>>()));
+        builder.Services.AddSingleton<IUpstreamBearerSource>(sp => sp.GetRequiredService<CopilotBearerSource>());
         builder.Services.AddSingleton<UpstreamDispatcher>();
         builder.Services.AddSingleton<GenerativePipelineRunner>();
         builder.Services.AddSingleton<ChatCompletionsHandler>();
@@ -31,12 +49,8 @@ public static class GhcpApplication
 
         try
         {
-            CopilotUpstreamState upstream = app.Services.GetRequiredService<CopilotUpstreamState>();
-
-            upstream.Initialize(await CopilotTokenExchanger.ExchangeAsync(
-                options,
-                app.Services.GetRequiredService<IHttpClientFactory>(),
-                cancellationToken));
+            CopilotBearerSource bearerSource = app.Services.GetRequiredService<CopilotBearerSource>();
+            await bearerSource.InitializeAsync(cancellationToken);
         }
         catch
         {

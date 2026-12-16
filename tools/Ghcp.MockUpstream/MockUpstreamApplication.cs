@@ -17,7 +17,11 @@ public static class MockUpstreamApplication
 
         builder.Services.AddSingleton(options);
         builder.Services.AddSingleton(MockScenarioStore.Load(options.ScenariosDirectory));
-        builder.Services.AddSingleton(new MockControlState(options.ErrorStatus));
+        builder.Services.AddSingleton(new MockControlState(
+            options.ErrorStatus,
+            options.TokenStatus,
+            options.UserStatus,
+            options.DeviceScript));
         builder.Services.AddSingleton(new MockStreamGate());
         builder.Services.AddSingleton(new MockCaptureWriter(options.CaptureDirectory));
 

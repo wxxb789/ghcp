@@ -35,6 +35,7 @@ src/Ghcp/
                                        statements; every exe uses a unique `<Project>Program`, e.g. `MockUpstreamProgram`)
   Hosting/
     GhcpApplication.cs                 builds the WebApplication (also used by HostTests)
+    GhcpCli.cs                         root CLI dispatcher (`start`, `auth`, `import-ghc-proxy`, ...)
     GhcpEndpointMap.cs                 single route-registration source of truth (root + /v1 aliases)
     GhcpJsonContexts.cs                TypeInfoResolverChain registration of slice contexts
   Platform/                            the ONLY place allowed to branch on OS (platform-guard)
@@ -59,8 +60,8 @@ src/Ghcp/
                                                                   the DLL, MsalRuntimePins + AuthenticodeVerifier, held-handle
                                                                   absolute load + DllImport resolver
                                        Linux/macOS: UnsupportedM365TokenBroker ("M365 requires the Windows token broker")
-    Windows/  Linux/  MacOs/           one implementation per interface per OS (Linux and macOS may share a
-                                       `Unix*` class only when behavior is identical; it is still selected here)
+    Windows/  Linux/  MacOs/  Unix/    one implementation per interface per OS (`Unix/` holds shared Linux/macOS
+                                       implementations when behavior is identical; still selected in `PlatformRegistration`)
     PlatformRegistration.cs            selects implementations once at startup
   Kernel/                              shared kernel: small, named, no behavior buckets
     Conversation/                      canonical IR (canonical-ir.md section 3)
@@ -69,6 +70,7 @@ src/Ghcp/
     Sse/                               SseFrameReader SseFrameWriter SseFrame
     JsonRewrite/                       JsonStreamRewriter JsonPatchOperation RequestFacts RequestFactsScanner
     Wire/                              ClientProtocol UpstreamWire IClientProtocolAdapter IUpstreamWireAdapter
+    UpstreamCredentials/               IUpstreamBearerSource UpstreamBearer (consumed by UpstreamDispatcher, implemented by CopilotBearerSource & M365)
     Decisions/                         DecisionQuestionSet (the decisions IR shared by Decisions/SystemOne slices and wires)
   Features/
     # --- client protocol adapters (inbound, M = 3) ---
@@ -120,7 +122,10 @@ the single terminal mapping instead of the endpoint writing it directly.
 | `Dashboard*` | read-only snapshot types published by the slice they project |
 | Any slice | `Platform` interfaces (never implementations) |
 | `StartCommand` | `CopilotTokenExchange` (exchange entry point), `GhcpConfiguration` (`GhcpRuntimeOptions`, `GhcpEnvironment`, `GhcpApiBaseUrl`) |
+| `StartCommand` | `GitHubTokenStore`, `GitHubDeviceFlow` (store origin and device-flow re-auth) |
 | `CopilotTokenExchange` | `GhcpConfiguration` (`GhcpApiBaseUrl`, `GhcpEnvironment`) |
+| `AuthCommand` | `GhcpConfiguration`, `GitHubTokenStore`, `GitHubDeviceFlow` |
+| `GhcProxyImport` | `GitHubTokenStore` |
 | `M365Target`, `DashboardM365`, `StartCommand`, `M365Command`, `DebugCommand` (0021) | `M365BrokerCredential` (credential entry point: token, accounts, sign-in, install) |
 
 The table lives in `.harness/slice-dependencies.txt` (landing with 0002, seeded with these rows) and

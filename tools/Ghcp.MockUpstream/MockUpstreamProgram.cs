@@ -4,7 +4,9 @@ public static class MockUpstreamProgram
 {
     private const string Usage =
         "usage: ghcp-mock --port <p> [--ttfb <ms>] [--inter-event <ms>] [--error-status <code>] "
-        + "[--token-status <code>] [--api-base <url>] [--scenarios <dir>]";
+        + "[--token-status <code>] [--api-base <url>] [--scenarios <dir>] "
+        + "[--device-script <steps>] [--device-interval <s>] [--device-expires-in <s>] "
+        + "[--token-refresh-in <s>] [--token-expires-at <unix>] [--omit-endpoints-api]";
 
     public static async Task<int> Main(string[] args)
     {
@@ -15,6 +17,12 @@ public static class MockUpstreamProgram
         int? tokenStatus = null;
         string? apiBaseOverride = null;
         string scenariosDirectory = "bench/scenarios";
+        string? deviceScript = null;
+        int deviceInterval = 5;
+        int deviceExpiresIn = 900;
+        int? tokenRefreshIn = null;
+        long? tokenExpiresAt = null;
+        bool omitEndpointsApi = false;
 
         try
         {
@@ -44,6 +52,24 @@ public static class MockUpstreamProgram
                     case "--scenarios":
                         scenariosDirectory = args[++i];
                         break;
+                    case "--device-script":
+                        deviceScript = args[++i];
+                        break;
+                    case "--device-interval":
+                        deviceInterval = NextInt(args, ref i);
+                        break;
+                    case "--device-expires-in":
+                        deviceExpiresIn = NextInt(args, ref i);
+                        break;
+                    case "--token-refresh-in":
+                        tokenRefreshIn = NextInt(args, ref i);
+                        break;
+                    case "--token-expires-at":
+                        tokenExpiresAt = long.Parse(args[++i], System.Globalization.CultureInfo.InvariantCulture);
+                        break;
+                    case "--omit-endpoints-api":
+                        omitEndpointsApi = true;
+                        break;
                     default:
                         Console.Error.WriteLine($"ghcp-mock: unknown option {args[i]}");
                         return 2;
@@ -70,6 +96,12 @@ public static class MockUpstreamProgram
             InterEventMs = interEventMs,
             ErrorStatus = errorStatus,
             TokenStatus = tokenStatus,
+            TokenRefreshIn = tokenRefreshIn,
+            TokenExpiresAt = tokenExpiresAt,
+            OmitEndpointsApi = omitEndpointsApi,
+            DeviceCodeInterval = deviceInterval,
+            DeviceCodeExpiresIn = deviceExpiresIn,
+            DeviceScript = deviceScript,
             ApiBaseOverride = apiBaseOverride,
             ScenariosDirectory = scenariosDirectory,
             CaptureDirectory = Environment.GetEnvironmentVariable("GHCP_MOCK_CAPTURE_DIR"),
