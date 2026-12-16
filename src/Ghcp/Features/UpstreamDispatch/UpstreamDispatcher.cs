@@ -27,6 +27,7 @@ public sealed class UpstreamDispatcher
             Content = content,
         };
 
+        CopilotHttpVersion.Apply(request);
         CopilotHeaders.Apply(request, upstream.BearerToken);
 
         HttpClient client = _httpClientFactory.CreateClient(CopilotHttpClientSetup.ClientName);
