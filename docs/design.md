@@ -69,14 +69,19 @@ Every goal in [`goals/`](../goals/) links here. Detail lives in `docs/design/`:
     per-user owner-only (Base64 like ghc-proxy; DPAPI envelope on Windows as a documented delta);
     no token, prompt or payload in logs.
 15. **Latest protocol outbound, legacy inbound (owner rule).** Every upstream request uses the
-    latest version of its wire and its current field names, and never carries a deprecated field
-    for backward compatibility: Chat sends `max_completion_tokens` (never `max_tokens`), Responses
+    latest protocol version the target accepts (per wire and target, fixed by a dated probe;
+    canonical-ir.md section 4 version table) and its current field names, and never carries a
+    deprecated field for backward compatibility: Chat sends `max_completion_tokens` (never `max_tokens`), Responses
     `max_output_tokens`, Messages `max_tokens` (its current name). Inbound, older protocol versions
     and deprecated fields are upgraded to the current equivalent wherever one exists (Chat
     `max_tokens` -> IR `MaxOutputTokens` -> `max_completion_tokens`; `functions`/`function_call` ->
-    `tools`/`tool_choice`), never rejected just for being old. Fields with no current equivalent
-    follow decision 7. The per-wire deprecated-field list lives in canonical-ir.md section 4 and is
-    enforced on every captured upstream request by `deprecated-field-guard`.
+    `tools`/`tool_choice`), never rejected just for being old. The upgrade runs before wire
+    selection. Every officially deprecated field is on the per-wire list (canonical-ir.md section
+    4) with an action: `upgrade`, or for fields with no equivalent `drop+count` or `400` per
+    decision 7. `deprecated-field-guard` enforces the list on every captured upstream request. The
+    `max_tokens` -> `max_completion_tokens` rename changes the effective limit for reasoning and
+    Gemini models (ghc-proxy `docs/research/sampling-parameters.md`); it is mandated and disclosed
+    as delta `chat-token-field`.
 16. **GPT-5 series retired (owner rule).** No shim that exists only for GPT-5 models is ported: the
     `gpt-5.4`/`gpt-5.4-*` `max_completion_tokens` rename list, the
     `chatCompletionsUseMaxCompletionTokens` config key (still parsed, then ignored with a warning),
@@ -99,7 +104,7 @@ Every goal in [`goals/`](../goals/) links here. Detail lives in `docs/design/`:
 | D10 | ghc-proxy bugs found in audit | Device flow ignoring `slow_down`/`expired_token` is fixed as a deliberate delta (parity-matrix delta table). The former `max_tokens` rename-loss item is moot under decisions 15 and 16 |
 | D11 | Config resilience | Match ghc-proxy: hard-fail only for `accountRouting`, `m365`, `--port` |
 | D12 | Dashboard headers | Match ghc-proxy exactly: CSP, base headers, `no-store` everywhere, bodyless-mutation rule |
-| D13 | Harness TFM | `.harness` stays `net10.0` for fsion; CI installs the .NET 10 SDK next to the `global.json` SDK |
+| D13 | Harness TFM | `.harness` stays `net10.0` for fsion; CI installs the exact .NET 10 SDK pinned in `.harness/dotnet10-sdk.txt` next to the `global.json` SDK |
 | D14 | Protocol versions and GPT-5 (round 3, 2026-12-16) | Owner rules recorded as decisions 15 and 16 |
 
 ## Request flow (generative routes)

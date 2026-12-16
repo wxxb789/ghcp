@@ -42,8 +42,8 @@ this goal's bench row is never compared with ghc-proxy.
   refused connection).
 - Harness commands marked "0001" in harness-and-ci.md: `build`, `test`, `publish`, `smoke`,
   `mock`, `gate`, `list`, `loc-guard`, `naming-guard`, `self-test` (for those two guards),
-  `bench macro` limited to S1, targets `ghcp` and `direct` (a `ghcp-only` run through
-  `githubApiBaseUrl`, performance.md scope note).
+  `bench macro` limited to S1, targets `ghcp` and `direct` (through `githubApiBaseUrl`,
+  performance.md scope note).
 - CI `ci.yml`: `guards` job (ubuntu, `gate --group guards`, which includes `self-test`); tier-1 matrix (windows-latest/win-x64, ubuntu-latest/linux-x64, macos-latest/osx-arm64)
   running `gate --group build`, `gate --group tests`, `publish`, `smoke`; tier-2 non-blocking
   publish + smoke (ubuntu-24.04-arm/linux-arm64, windows-11-arm/win-arm64) if runners are available
@@ -75,7 +75,7 @@ lines; no `.sh/.ps1/.mjs/.js`; tests make no network calls outside loopback; no 
      file.
    - `build.fsx bench macro --scenario S1 --target ghcp,direct --concurrency 1` writes
      `bench/results/*.json` with p50/p99 for both targets, >= 10,000 measured requests each, 0
-     errors, labeled `pre-parity`.
+     errors, with `run_kind: "ghcp-only"` and `stage: "pre-parity"`.
 2. **Judging artifact.** The outputs of `gate --json`, `smoke` and `self-test`; the result JSON;
    the goal PR's CI run with all three tier-1 jobs green (tier-2 results reported, not required).
 3. **Failure control.**

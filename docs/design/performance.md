@@ -15,13 +15,15 @@ predictions without moving the targets.
 Rules 1-6 govern runs that compare ghcp with ghc-proxy (`bench compare`, Goals 0022-0024).
 ghcp-only regression and pre-parity runs (Goals 0001, 0012, 0016) reach the mock token
 exchange through the `githubApiBaseUrl` test override instead of the TLS front, follow rules 5-6
-only, and are labeled `ghcp-only` in their result JSON. No ratio against ghc-proxy is ever computed
+only, and carry `run_kind: "ghcp-only"` in their result JSON, plus `stage: "pre-parity"` for
+builds before 0012 and 0016 are both in place (rule 6). No ratio against ghc-proxy is ever computed
 from them.
 
 1. **Equivalent work, verified.** The mock records every upstream request it receives (body and
    headers). For each scenario, the harness compares what ghcp and ghc-proxy sent: canonicalized
    JSON bodies (sorted keys, normalized numbers) must be equal, and header sets must be equal
-   after removing per-request values (`x-request-id`, `X-Client-*` ids, `editor-version` value).
+   after removing per-request values (`x-request-id`, `X-Interaction-Id`, `X-Client-*` ids,
+   `editor-version` value).
    The mock also replays the same response bytes to both, and the harness checks that the bytes
    each proxy returned to the load client are equal after the same canonicalization. The only
    normalizations beyond canonicalization are the entries in `bench/scenarios/known-deltas.json`:
@@ -59,7 +61,7 @@ from them.
    activity recording stay at defaults (on) for both. All pinned settings are written into the
    result JSON.
 6. **Same feature level.** Headline ratios are measured only on a ghcp build with observability
-   (0016) and queue (0012) in place. Earlier rows are labeled pre-parity and are not compared with
+   (0016) and queue (0012) in place. Earlier rows carry `stage: "pre-parity"` and are not compared with
    ghc-proxy.
 
 ## Metrics

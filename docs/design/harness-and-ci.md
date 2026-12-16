@@ -33,13 +33,13 @@ This table is the single source; `AGENTS.md` links here and goals name the subse
 | `naming-guard` | rules R1-R8 (slice-map.md) | 0001 |
 | `platform-guard` | rule R9: OS checks only under a `Platform/` folder | 0002 |
 | `slice-deps-guard` | cross-slice reference allowlist (`.harness/slice-dependencies.txt`) | 0002 |
-| `workflow-guard` | every `uses:` pinned to a 40-hex SHA with a `# vX.Y.Z` comment; `permissions:` declared; `DOTNET_CLI_TELEMETRY_OPTOUT=1` set; tier-1 publish matrix contains exactly win-x64, linux-x64, osx-arm64; every `actions/setup-dotnet` step sets both `global-json-file: global.json` and `dotnet-version: 10.0.x` (D13) | 0002 |
+| `workflow-guard` | every `uses:` pinned to a 40-hex SHA with a `# vX.Y.Z` comment; `permissions:` declared; `DOTNET_CLI_TELEMETRY_OPTOUT=1` set; tier-1 publish matrix contains exactly win-x64, linux-x64, osx-arm64; every `actions/setup-dotnet` step sets both `global-json-file: global.json` and `dotnet-version` equal to the exact .NET 10 SDK version in `.harness/dotnet10-sdk.txt` (D13; no wildcard) | 0002 |
 | `filetype-guard` | rejects tracked `*.sh`, `*.ps1`, `*.mjs`, `*.cjs`, `*.js`; rejects tracked `bin/`, `obj/`, `node_modules/`, `artifacts/` | 0002 |
 | `lockfile-guard` | every project has `packages.lock.json`; `pnpm-lock.yaml` present when `ui/` exists; only nuget.org / registry.npmjs.org; no `IL2`/`IL3` in `NoWarn`/`WarningsNotAsErrors`; `Ghcp.CodecTests` has no TestHost reference | 0002 |
 | `secret-log-guard` | `[LoggerMessage]` templates and `Log*` calls contain no `token`, `authorization`, `bearer`, `password`, `prompt`, `body` placeholders | 0002 |
 | `secrets` | `gitleaks dir` over tracked files; `SKIP` locally if gitleaks is absent, required when `CI=true` | 0002 |
 | `format` | `dotnet format --verify-no-changes` | 0002 |
-| `deprecated-field-guard [--captures <dir>]` | decision 15: fails if any captured upstream request contains a field on its wire's list in `fixtures/deprecated-fields.json` (canonical-ir.md section 4). Default mode scans checked-in expected-upstream fixtures (`fixtures/**/upstream*.json`, `bench/scenarios/**/upstream*.json`); `--captures` scans mock capture files. The wire comes from the fixture path or the captured request path (`/chat/completions`, `/responses`, `/v1/messages`) | 0005 (Chat list, both modes), 0006 (Messages list), 0008 (Responses list) |
+| `deprecated-field-guard [--captures <dir>]` | decision 15: fails if any captured upstream request contains a field on its wire's (and target version's) list in `.harness/deprecated-fields.json` (canonical-ir.md section 4). Default mode scans checked-in expected-upstream fixtures, which declare their upstream wire in the file name: `tests/**/Fixtures/**/<case>.out.<wire>.json` and `bench/scenarios/**/upstream.<wire>.json`, `<wire>` = `chat`, `responses` or `messages` (a translated Messages -> Chat case is `.out.chat.json`). `--captures` scans mock capture files, taking the wire from the captured request path (`/chat/completions`, `/responses`, `/v1/messages`). Zero scanned files is a failure, and `self-test` asserts a non-zero count | 0005 (Chat list, both modes), 0006 (Messages list), 0008 (Responses list) |
 | `self-test` | each guard against `.harness/fixtures/<guard>/{pass,fail}/` trees | 0001 (loc, naming), 0002 (rest) |
 | `ui [--check]` | `pnpm install --frozen-lockfile`, `pnpm build`, `pnpm test`, `svelte-check` (0 warnings); precompresses `ui/dist` (Brotli q11 + gzip 9, BCL) into `artifacts/ui/` with `manifest.json` (paths, content types, SHA-256 per file for `selfcheck` integrity; not used for HTTP caching) | 0017 |
 | `ui-contract [--check]` | runs `tools/Ghcp.ContractExport` (net11 child process, `JsonSchemaExporter` over the STJ contexts). It writes the checked-in schema snapshots `contract/dashboard/*.schema.json`, and once `ui/` exists it also runs `pnpm exec json2ts` into `ui/src/lib/contract.generated.ts`. `--check` fails on drift of either output | 0016 (schema snapshots only), 0017 (TS generation) |
@@ -73,11 +73,14 @@ so a guard that stops rejecting its `fail` fixture fails the PR.
 fsion's net10.0 daemon. It lists the same files, and the gate compiles it with
 `TreatWarningsAsErrors`. The .NET 11 SDK pinned by `global.json` builds it using the .NET 10
 targeting pack installed next to it. Every CI job therefore runs `actions/setup-dotnet` with both
-`global-json-file: global.json` and `dotnet-version: 10.0.x`, which installs both SDKs into the same
-root. The project still restores from nuget.org: `FSharp.Core` (explicit
-`PackageReference` with `DisableImplicitFSharpCoreReference=true`, version pinned in
-`Directory.Packages.props`), and `Microsoft.NETCore.App.Ref` 10.x if the installed .NET 10 SDK's
-patch differs from the one the .NET 11 SDK expects. It inherits the root
+`global-json-file: global.json` and `dotnet-version: <exact 10.0.Nxx>`, which installs both SDKs
+into the same root. The exact version lives in `.harness/dotnet10-sdk.txt` and is chosen so its
+`Microsoft.NETCore.App.Ref` patch is the one the pinned .NET 11 SDK expects for `net10.0`, so no
+ref-pack download happens (ref packs are `PackageDownload`s and are not in lockfiles, which is why
+the SDK is pinned instead). Bumping `global.json` bumps this file in the same PR. The project still
+restores `FSharp.Core` from nuget.org (explicit `PackageReference` with
+`DisableImplicitFSharpCoreReference=true`, version pinned in `Directory.Packages.props`). It
+inherits the root
 `Directory.Build.props`/`Directory.Packages.props` (central versions, `RestorePackagesWithLockFile`,
 locked restore in CI) but overrides `TargetFramework` and sets `IsAotCompatible=false`. Its
 `.harness/packages.lock.json` is committed and covered by `lockfile-guard`, so a surprise restore
@@ -114,7 +117,7 @@ its own OS runner.
 
 All workflows: `permissions: contents: read` (release adds `contents: write`), env
 `DOTNET_CLI_TELEMETRY_OPTOUT=1`, `DOTNET_NOLOGO=1`, `DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1`,
-actions pinned by full SHA (`actions/checkout`, `actions/setup-dotnet` reading `global.json` plus `10.0.x` for the harness,
+actions pinned by full SHA (`actions/checkout`, `actions/setup-dotnet` reading `global.json` plus the exact .NET 10 SDK from `.harness/dotnet10-sdk.txt` for the harness,
 `pnpm/action-setup`, `actions/setup-node`, `actions/upload-artifact`, `actions/download-artifact`,
 `actions/cache`), no secrets except `GITHUB_TOKEN` in release, `concurrency` cancels superseded runs.
 

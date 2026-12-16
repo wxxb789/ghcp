@@ -29,15 +29,23 @@ own dialect. `count_tokens` moves to 0007, where it counts over the IR instead o
        `tools[*]`, but left unchanged inside `tool_result.content`;
      - a marker-emptied block and message removed;
      - legacy `output_format` upgraded to `output_config.format` (decision 15).
-   - `fixtures/deprecated-fields.json` gains the Messages list (after checking it against the
+   - `.harness/deprecated-fields.json` gains the Messages list (after checking it against the
      current Anthropic reference), and `deprecated-field-guard` passes on every Messages fixture
      and capture.
+   - Before activation, a dated probe against Copilot `/v1/messages` decides `anthropic-version`
+     (candidate `2026-10-21`, fallback: no header) and records it in the canonical-ir.md version
+     table. If the candidate is adopted, `temperature`/`top_p`/`top_k` are dropped and counted for
+     that target (fixture), and the `anthropic-version` delta row applies.
    - HostTests:
      - `X-Initiator: agent` is sent on every native request, including a first user-only turn;
      - native eligibility follows `ModelProfile`: a model lacking `structured_outputs`, in the
        blocking quirk set (`claude-opus-4.7`, `claude-sonnet-4.6`), or in
        `MODELS_REJECTING_OUTPUT_CONFIG` (`claude-sonnet-4.5`, `claude-haiku-4.5`) is not native for
        structured output (400 until 0009), so the schema is never silently removed;
+     - a legacy `output_format` (with `name`) on `claude-sonnet-4.5` is not native either, and on
+       an eligible model it reaches upstream as `output_config.format` without `name` (the upgrade
+       runs before selection);
+     - a client `anthropic-version` header is not forwarded;
      - a subagent marker sets `X-Interaction-Type`/`X-Agent-Task-Id`/`X-Client-Session-Id` as in
        0005;
      - S3/S4 requests get a `PassthroughDecision` of `passthrough-patched` (asserted directly).

@@ -34,8 +34,10 @@ is in place, so this goal does not depend on the configurable policies in 0011.
      - effort clamp;
      - marker stripping on `instructions` and `input`, with an emptied input item removed (also on
        `input_tokens`);
-     - legacy `reasoning.generate_summary` upgraded to `reasoning.summary` (decision 15).
-   - `fixtures/deprecated-fields.json` gains the Responses list (checked against the current OpenAI
+     - legacy upgrade first (decision 15): `reasoning.generate_summary` -> `reasoning.summary`
+       (citing the dated reference line), `prompt_cache_retention` dropped and counted, `prompt`
+       rejected 400 with `param: "prompt"`.
+   - `.harness/deprecated-fields.json` gains the Responses list (checked against the current OpenAI
      reference), and `deprecated-field-guard` passes on every Responses fixture and capture.
    - HostTests for headers:
      - `X-Initiator` from the last `input` item (no role or `assistant` -> `agent`, else `user`);

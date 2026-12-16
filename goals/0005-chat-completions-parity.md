@@ -37,17 +37,23 @@ and `JsonStreamRewriter` exist and are reused by every later wire.
      - output-token defaulting, emitted as `max_completion_tokens`;
      - legacy upgrades (decision 15): `max_tokens` -> `max_completion_tokens` (and both present:
        `max_completion_tokens` wins), `functions`/`function_call` -> `tools`/`tool_choice`,
-       assistant `function_call` + `role: "function"` -> `tool_calls` + `role: "tool"`; none is
-       rejected;
+       assistant `function_call` + `role: "function"` -> `tool_calls` + `role: "tool"`,
+       `prompt_cache_retention` dropped and counted; none is rejected. Each is built only from the
+       named legacy producers and `RemoveAtPath ... when current_spelling_present`;
      - marker stripping, including a message emptied by it (removed unless it has `tool_calls`);
      - response/chunk projection with the `developer` role removed.
-   - `deprecated-field-guard` exists with the Chat list in `fixtures/deprecated-fields.json`, runs
+   - `deprecated-field-guard` exists with the Chat list in `.harness/deprecated-fields.json`, runs
      in both modes (fixtures, and mock captures after `test`/`smoke`), and its `self-test` `fail`
      fixture (a captured Chat request carrying `max_tokens`) is rejected.
    - No `gpt-5*`-specific rule or config key exists (decision 16); `chatCompletionsUseMaxCompletionTokens`
      in `config.json` loads with one warning and no effect.
+   - Before activation, a dated probe fixes the `X-GitHub-Api-Version` value (canonical-ir.md
+     section 4 version table: newest accepted, else `2025-04-01`) and records it there.
    - HostTests cover:
      - `X-Initiator` from `X-Interaction-Type` and from turns;
+     - a plain first-turn Chat request (no interaction headers) carries
+       `X-Interaction-Type: conversation-user` and a UUID `X-Interaction-Id`; a client
+       `X-Interaction-Id` is forwarded unchanged;
      - a subagent marker in a first user turn yields `X-Initiator: agent`,
        `X-Interaction-Type: conversation-subagent`, and `X-Agent-Task-Id`/`X-Client-Session-Id`
        from the marker; the same with `X-Interaction-Type: conversation-user` sent;

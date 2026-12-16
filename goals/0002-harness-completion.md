@@ -26,9 +26,10 @@ fail when they should. Then "no regression", "no OS checks outside Platform", "S
   comments, split reads) so the AOT run has real content.
 - `.harness/Ghcp.Harness.fsproj` (net10.0, D13) compiled in `gate --group build` as check
   `harness-compile`. Every CI job installs the .NET 10 SDK next to the `global.json` SDK
-  (`setup-dotnet` with `10.0.x`), and `workflow-guard` asserts that. The project's
-  `.harness/packages.lock.json` (FSharp.Core, and the net10 ref pack if restored) is committed and
-  checked by `lockfile-guard` (harness-and-ci.md). Locally the check SKIPs when no .NET 10 SDK is
+  (`setup-dotnet` with the exact version in `.harness/dotnet10-sdk.txt`, whose ref-pack patch
+  matches the pinned .NET 11 SDK), and `workflow-guard` asserts that. The project's
+  `.harness/packages.lock.json` (FSharp.Core) is committed and checked by `lockfile-guard`
+  (harness-and-ci.md). Locally the check SKIPs when no .NET 10 SDK is
   present and fails under `CI=true`.
 - Benchmark statistics: `BenchStatistics.fs` (bootstrap CIs, resolution floor, zero-event rule,
   regression rule from performance.md), `bench compare`, `bench report` (renders

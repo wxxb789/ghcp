@@ -190,7 +190,7 @@ facts are kept separate, and the selector consults both.
 5. Fidelity entries that assert Copilot behavior cite a dated probe or upstream error text in a
    code comment (ghc-proxy's "upstream probe" rule).
 6. **Fields unknown to the IR.** Preserved on same-protocol passthrough unless the wire's patch
-   list removes them (Chat drops them, matching ghc-proxy's field allowlist). On a translated path
+   list removes them or they are on the deprecated-field list below (which always wins) (Chat drops them, matching ghc-proxy's field allowlist). On a translated path
    they are dropped as `Lossy(lossy_field_ignored:<path>)` and counted, matching ghc-proxy's
    `.loose()` ingest followed by known-field mapping. Only fields on the curated
    `SemanticFieldList` are `Unsupported` (400): the ones ghc-proxy rejects explicitly
@@ -202,27 +202,60 @@ facts are kept separate, and the selector consults both.
 
 ### Protocol versions: latest outbound, legacy inbound (design.md decision 15)
 
-Every encoder and every patch list emits only the current version of its wire, with current field
-names. Inbound decoders accept older spellings and upgrade them to the IR (or, on
-passthrough-patched, to the current spelling via `RenameKey`/`ReplaceSubtree`). A request is never
-rejected only for being old. When both spellings are present, the current one wins and the
-deprecated one is removed. Fields with no current equivalent are not on this list; they follow rule
-6 above.
+Every encoder and every patch list emits only the latest protocol version the target accepts, with
+that version's field names. Inbound decoders accept older spellings. A request is never rejected
+only for being old.
 
-The per-wire deprecated-field list is checked in at `fixtures/deprecated-fields.json` and enforced by
-`deprecated-field-guard` (harness-and-ci.md). Seed entries:
+**Order.** The legacy upgrade runs first on every path, before wire selection and fidelity gating:
+`RequestFactsScanner` reports features under their current names (a legacy `output_format` is
+reported as `output_config.format`), inbound decoders map legacy spellings straight into the IR,
+and on passthrough-patched the legacy ops are op 0 of each wire's list. Section 4 gates and every
+later op therefore see current names only.
 
-| Wire | Deprecated (never sent upstream) | Inbound upgrade | ghc-proxy today |
-|---|---|---|---|
-| Chat | top-level `max_tokens` | IR `MaxOutputTokens` -> `max_completion_tokens` | forwards `max_tokens` (and drops a client `max_completion_tokens`) |
-| Chat | `functions`, `function_call` | IR `Tools` / `ToolChoice` -> `tools`, `tool_choice` (`"none"`/`"auto"` kept, `{name}` -> named function) | dropped by the rebuild |
-| Chat | assistant `function_call`; `role: "function"` messages | `tool_calls[0]` with a synthesized `call_fn_<turn>` id; the following `function` message becomes `role: "tool"` with that `tool_call_id` | `role: "function"` rejected 400 by the role enum |
-| Responses | `reasoning.generate_summary` | IR `Reasoning.SummaryMode` -> `reasoning.summary` (unless already set) | forwarded |
-| Messages | top-level `output_format` (structured-outputs beta) | IR `OutputFormat` -> `output_config.format` (unless already set) | forwarded |
+**Version per wire and target.** Owner rule: the latest version the upstream actually accepts. The
+value ghcp sends is fixed by a dated probe at the named goal's activation. Until then the table
+records the candidate (latest official) and the fallback (what ghc-proxy sends today); the goal
+ships the candidate if the probe accepts it and the fallback otherwise, and records the result here.
 
-Each upgrade is a parity-matrix delta (tag `bytes: upstream`) and has a CodecTests fixture in the
-goal that owns the wire: Chat in 0005, Messages in 0006, Responses in 0008. Those goals confirm each
-entry against the current OpenAI and Anthropic references; changing an entry is a design change.
+| Wire / target | Version signal | Candidate | Fallback (ghc-proxy) | Probe at |
+|---|---|---|---|---|
+| Chat, Responses, Messages on Copilot | `X-GitHub-Api-Version` (all generative calls) | newest value the probe accepts | `2025-04-01` (`api-config.ts:20`); models listing `2026-08-01` | 0005 |
+| Chat, Responses (OpenAI bodies) | none: unversioned, current field names only | - | - | - |
+| Messages on Copilot | `anthropic-version` | `2026-10-21` | header not sent | 0006 |
+| Messages on M365 | `anthropic-version` | `2026-10-21` | `2023-06-01` (`m365-upstream.ts:17`) | 0019 |
+
+An inbound client `anthropic-version` is accepted with any value and never forwarded (ghc-proxy
+forwards only `anthropic-beta`); the body is upgraded to current names as for every client. If a
+Messages target runs `2026-10-21`, the sampling parameters that version removes (`temperature`,
+`top_p`, `top_k`; 400 on every model per Anthropic's migration-2026-10-21 notes) become list entries
+for that target with action `drop+count`, and `CopilotMessagesWire` op 4 no longer applies there.
+
+**Deprecated-field list.** Every field the current official reference marks deprecated is on the
+per-wire list at `.harness/deprecated-fields.json`, so `deprecated-field-guard` (harness-and-ci.md)
+sees it. A listed field is never sent upstream; rule 6 above yields to the list. Each entry has one
+action:
+
+- `upgrade`: an equivalent exists. When both spellings are present, the current one wins and the
+  deprecated one is removed.
+- `drop+count`: no equivalent and not semantic. Removed as `lossy_field_ignored:<path>`.
+- `400`: no equivalent and semantic (decision 7). The field joins `SemanticFieldList`, so the
+  request fails `invalid_request_error` with `param` before dispatch.
+
+| Wire | Deprecated field | Action | Mapping / reason | ghc-proxy today |
+|---|---|---|---|---|
+| Chat | top-level `max_tokens` | upgrade | IR `MaxOutputTokens` -> `max_completion_tokens`. Not synonyms: per ghc-proxy `docs/research/sampling-parameters.md` (probed 2026-07-26), `max_tokens` counts thinking tokens on reasoning models and truncates differently on Gemini; the rename is mandated, so the change is disclosed (delta `chat-token-field`) | forwards `max_tokens`, drops a client `max_completion_tokens` |
+| Chat | `functions`, `function_call` | upgrade | `tools`, `tool_choice` (`"none"`/`"auto"` kept, `{name}` -> named function) | dropped by the rebuild |
+| Chat | assistant `function_call`; `role: "function"` messages | upgrade | `tool_calls[0]` with a scanner-synthesized `call_fn_<turn>` id; the following `function` message becomes `role: "tool"` with that `tool_call_id` | `role: "function"` rejected 400 by the role enum |
+| Chat | `prompt_cache_retention` | drop+count | no equivalent; the Chat allowlist drops it anyway | dropped by the rebuild |
+| Responses | `reasoning.generate_summary` | upgrade | `reasoning.summary` (same value set). Goal 0008 cites the dated reference line | forwarded |
+| Responses | `prompt_cache_retention` | drop+count | "Use `prompt_cache_options.ttl` instead", but retention is a maximum and `ttl` a minimum, so not equivalent; Copilot does not need it | forwarded (delta `deprecated-dropped`) |
+| Responses | `prompt` (saved prompts, shut down 2026-11-30) | 400 | semantic: it carries the instructions | forwarded (delta `deprecated-dropped`) |
+| Messages | top-level `output_format` (structured-outputs beta) | upgrade | `output_config.format`, merged into an existing `output_config`; an existing `output_config.format` wins | forwarded |
+| Messages (target on `2026-10-21` only) | `temperature`, `top_p`, `top_k` | drop+count | removed in that version, no equivalent | forwarded |
+
+Each entry has a CodecTests fixture in the goal that owns the wire (Chat 0005, Messages 0006,
+Responses 0008), which also confirms it against the current OpenAI or Anthropic reference with a
+dated citation. Changing an entry is a design change.
 
 ## 5. Passthrough tiers (exact conditions)
 
@@ -237,11 +270,11 @@ transform is a design change.
 | Op | Meaning |
 |---|---|
 | `SetAtPath(path, value)` | insert or replace a value (constant or computed from `RequestFacts`) |
-| `RemoveAtPath(path)` | remove a property / element (optionally only when its value is `null`) |
+| `RemoveAtPath(path, when?)` | remove a property / element; `when` is optional: `null` (only when the value is `null`) or a predicate id from the table below |
 | `RenameKey(path, newName)` | move a value to a sibling key, keeping the value |
 | `ProjectObject(path, allowedKeys)` | keep only listed keys of the object(s) at `path` (wildcard array segments allowed) |
 | `RemoveArrayElementsWhere(path, predicateId)` | remove elements whose index the facts scan marked |
-| `ReplaceSubtree(path, producerId)` | replace a subtree with bytes produced from the buffered original subtree |
+| `ReplaceSubtree(path, producerId)` | replace a subtree with bytes produced from the buffered original subtree and any other subtree span the facts scan recorded (the request buffer is contiguous, so this stays one forward pass) |
 | `RewriteString(path, transformId)` | rewrite a string value |
 | `ClampNumber(path, min?, max?)` | clamp a numeric value |
 | `HeaderSet(name, value)` / `HeaderRemove(name)` | upstream request headers |
@@ -256,9 +289,13 @@ Named producers (`ReplaceSubtree`):
 | `chat_tool_normalize` | `{type:"function", function:{name, description, parameters}}`; drops `strict` and extras |
 | `messages_thinking_to_adaptive` | enabled -> adaptive thinking |
 | `messages_search_result_flatten` | mixed `search_result` tool_result -> one text block |
+| `chat_legacy_functions_to_tools` | `functions[*]` `{name, description, parameters}` -> `tools[*]` `{type:"function", function:{...}}` |
+| `chat_legacy_function_call_to_tool_choice` | `"none"`/`"auto"` kept; `{name}` -> `{type:"function", function:{name}}` |
+| `chat_legacy_function_message` | an assistant message with `function_call` -> `tool_calls:[{id, type:"function", function}]`; a `role:"function"` message -> `role:"tool"` with `tool_call_id`. Ids come from the facts scan (`call_fn_<turn>`, pairing each function message with the preceding call) |
+| `messages_output_format_to_output_config` | writes `output_config` with `format` from the recorded `output_format` span, merged with an existing `output_config`'s other keys (an existing `format` wins) |
 | `responses_tool_normalize` | recursive removal of the 13 Copilot-rejected JSON Schema annotations (`$schema`, `$id`, `id`, `title`, `format`, `default`, `example`, `examples`, `deprecated`, `readOnly`, `writeOnly`, `contentEncoding`, `contentMediaType`) from `parameters`; `strict: null` omitted, `true`/`false` kept; optional `apply_patch` custom -> function shim (`useFunctionApplyPatch`) |
 
-Named predicates (`RemoveArrayElementsWhere`):
+Named predicates (`RemoveArrayElementsWhere`, or `RemoveAtPath ... when <predicate>`):
 
 | Predicate | Matches |
 |---|---|
@@ -266,7 +303,8 @@ Named predicates (`RemoveArrayElementsWhere`):
 | `responses_unresolvable_item` | `item_reference` items and orphan `function_call_output` items |
 | `subagent_marker_emptied` | elements whose text is empty after marker stripping: Chat messages (unless they carry `tool_calls`), Chat content parts, Messages messages and content blocks, `system` blocks, Responses `input` items and their content parts |
 | `responses_before_latest_compaction` | `input` items before the latest compaction item (`responsesApiAutoCompactInput`) |
-| `chat_empty_tool_calls` | assistant `tool_calls` arrays of length 0 (used with `RemoveAtPath`) |
+| `current_spelling_present` | (`RemoveAtPath when`) a deprecated key whose current spelling is also present in the same object |
+| `chat_empty_tool_calls` | (`RemoveAtPath when`) assistant `tool_calls` arrays of length 0 |
 
 Named transforms (`RewriteString`): `subagent_marker_strip`.
 
@@ -332,9 +370,14 @@ before that, they surface through the decision/outcome object returned to the ca
 
 Request ops:
 
-0. Legacy upgrade (section 4, decision 15): `max_tokens` -> `max_completion_tokens` (an existing
-   `max_completion_tokens` wins); `functions`/`function_call` and legacy function messages -> the
-   `tools`/`tool_choice`/`tool_calls`/`tool` forms. Runs first so later ops see current names only.
+0. Legacy upgrade (section 4, decision 15), first so later ops see current names only:
+   - `RemoveAtPath max_tokens when current_spelling_present`, else
+     `RenameKey max_tokens -> max_completion_tokens`;
+   - the same pair for `functions -> tools` and `function_call -> tool_choice`, each followed by
+     `ReplaceSubtree` with `chat_legacy_functions_to_tools` /
+     `chat_legacy_function_call_to_tool_choice`;
+   - `ReplaceSubtree chat_legacy_function_message` on each message the scan marked;
+   - `RemoveAtPath prompt_cache_retention` (`drop+count`).
 1. `ProjectObject` at the top level to the CAPI key set: `model`, `messages`,
    `max_completion_tokens`, `stop`, `stream`, `temperature`, `top_p`, `user`, `tools`,
    `tool_choice`, `n`, `frequency_penalty`, `presence_penalty`, `logit_bias`, `logprobs`,
@@ -342,7 +385,7 @@ Request ops:
    `RemoveAtPath <key>` (only when `null`) for every key except `model`, `messages`, `temperature`
    and `top_p`, which keep an explicit `null` (ghc-proxy `buildCompletionOptions` `!= null` filters).
 2. Per message: `ProjectObject` to `role`, `content`, `tool_calls`, `tool_call_id`;
-   `RemoveAtPath tool_calls` where `chat_empty_tool_calls`; `chat_message_content_normalize`.
+   `RemoveAtPath tool_calls when chat_empty_tool_calls`; `chat_message_content_normalize`.
    Per content part: `ProjectObject messages[*].content[*]` to `type`, `text`, `image_url`, and
    `messages[*].content[*].image_url` to `url`, `detail` (ghc-proxy `asContentPart`).
 3. Per assistant `tool_calls[*]`: `ProjectObject` to `id`, `type`, `function.{name, arguments}`.
@@ -367,7 +410,10 @@ Headers (shared `InitiatorResolution`, used by all three wires):
   1. a subagent marker found in the payload yields `conversation-subagent` when the
      `X-Interaction-Type` header is absent or is `conversation-user`;
   2. otherwise the header value;
-  3. otherwise none.
+  3. otherwise, per wire: on every Chat-wire request (passthrough and every translated encode into
+     Chat) `conversation-agent` when the inferred initiator is `agent`, else `conversation-user`,
+     and `X-Interaction-Id` is the client's header or a new UUID (ghc-proxy
+     `buildCapiRequestContext`); on Messages and Responses, none (they pass the raw context).
   The marker also supplies `X-Agent-Task-Id` (marker `agent_id`, else `session_id`) and
   `X-Client-Session-Id` (`x-session-id` header, else marker `session_id`) when those headers are
   absent (ghc-proxy `withSubagentMarker`).
@@ -387,6 +433,13 @@ and `createMessages`.
 
 Request ops:
 
+0. Legacy upgrade (decision 15), first: `ReplaceSubtree messages_output_format_to_output_config`
+   (on `output_config` when present, else on `output_format` after
+   `RenameKey output_format -> output_config`), then `RemoveAtPath output_format` if it remains.
+   On a `2026-10-21` target only, `RemoveAtPath temperature|top_p|top_k` (`drop+count`). Because
+   the facts scan already reported the format as `output_config.format`, section 4 gates and op 3
+   apply to it (a legacy `name` is stripped; `MODELS_REJECTING_OUTPUT_CONFIG` models are not
+   native). `max_tokens` is the current Messages name and is kept.
 1. `RemoveArrayElementsWhere messages_placeholder_thinking`.
 2. When the model advertises adaptive thinking: `messages_thinking_to_adaptive`, plus a computed
    `SetAtPath output_config.effort` from `budget_tokens` (>= 24000 high, >= 8000 medium, else low)
@@ -404,14 +457,13 @@ Request ops:
    `cache_control` unchanged (ghc-proxy `sanitizeCacheControl`).
 8. `RewriteString subagent_marker_strip`, then `RemoveArrayElementsWhere subagent_marker_emptied`
    on `system`, `messages[*].content` and `messages`, and `RemoveAtPath system` if that empties it.
-9. Legacy upgrade: `RenameKey output_format -> output_config.format` (decision 15). `max_tokens` is
-   the current Messages name and is kept.
 
 Headers:
 
 - `X-Initiator: agent`, always (ghc-proxy hardcodes it for `/v1/messages`). The marker still
   supplies `X-Interaction-Type`, `X-Agent-Task-Id` and `X-Client-Session-Id` as above.
 - `HeaderRemove`/`HeaderSet anthropic-beta` with unsupported betas stripped.
+- `anthropic-version` per the version table in section 4 (client value never forwarded).
 - The header profile.
 
 Frame ops: none (events forwarded raw).
@@ -420,6 +472,9 @@ Frame ops: none (events forwarded raw).
 
 Request ops, unconditional (Goal 0008):
 
+0. Legacy upgrade (decision 15), first: `RemoveAtPath reasoning.generate_summary when
+   current_spelling_present`, else `RenameKey reasoning.generate_summary -> summary`;
+   `RemoveAtPath prompt_cache_retention` (`drop+count`); `prompt` is rejected 400 before dispatch.
 1. `responses_tool_normalize` on `tools[*]`.
 2. `SetAtPath store = false`.
 3. `RemoveArrayElementsWhere responses_unresolvable_item` on `input`.
@@ -433,8 +488,6 @@ Request ops, unconditional (Goal 0008):
 10. `RewriteString subagent_marker_strip` on `instructions` and `input` text, then
     `RemoveArrayElementsWhere subagent_marker_emptied` on `input` items and their content (also on
     `/responses/input_tokens`).
-11. Legacy upgrade: `RenameKey reasoning.generate_summary -> reasoning.summary` unless `summary` is
-    set (decision 15). `max_output_tokens` is the current name.
 
 Request ops, configurable (Goal 0011): compaction slicing
 (`RemoveArrayElementsWhere responses_before_latest_compaction`, enabled by
@@ -479,7 +532,9 @@ terminal event, as in ghc-proxy.
 
 ## 7. Test contract for adapters and patches
 
-- Fixtures: `tests/Ghcp.CodecTests/Fixtures/<Slice>/<case>.{in,out}.json|sse`.
+- Fixtures: `tests/Ghcp.CodecTests/Fixtures/<Slice>/<case>.{in,out}.json|sse`. An `out` file that
+  is an upstream request names its wire: `<case>.out.<wire>.json` (`chat`, `responses`,
+  `messages`), which `deprecated-field-guard` relies on.
 - Round-trip property: for each protocol P, `encode_P(decode_P(x))` is JSON-equivalent to `x`
   for the "exact" fixture set.
 - Cross-protocol tests are generated, not hand-written per pair: the same canonical scenarios
