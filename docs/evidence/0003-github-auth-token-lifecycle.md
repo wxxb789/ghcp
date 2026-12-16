@@ -65,7 +65,7 @@ Prior-stage mutation records (r1-r3; round-4 mutations below carry raw logs):
 | Area | Mutation | Observed red test(s) |
 |---|---|---|
 | Encoding | Trim reverted to .NET `string.Trim()` instead of ECMAScript trim | `GitHubTokenCodecTests.CanonicalTokensRoundTrip(ghu_FAKE_0001\u0085)`, `NonCanonicalOrInvalidInputsAreRejected(77u/Z2h1X0ZBS0VfMDAwMQ==)`, `EncodeCanonicalTrimsEcmaScriptWhitespaceIncludingBomButNotNel` failed (3/19 red) |
-| Encoding | Trailing-newline / non-canonical input (`\A...\z` + `Convert.FromBase64String` rejects `Z2h1X0ZBS0VfMDAwMR==` directly in .NET 11) | `GitHubTokenCodecTests.NonCanonicalOrInvalidInputsAreRejected` failed on `Z2h1X0ZBS0VfMDAwMQ==\n` before `\A...\z` anchor fix; `Convert.FromBase64String` also enforces RFC 4648 zero pad bits in .NET 11 |
+| Encoding | Trailing-newline / non-canonical input (`\A...\z` anchor) | **Green on the final tree** (19/19): reverting `\z` -> `$` in `GitHubTokenCodec.cs:10` is covered by the round-trip re-encode check at `GitHubTokenCodec.cs:71`, which rejects `...==\n`. The earlier red (`NonCanonicalOrInvalidInputsAreRejected` on `Z2h1X0ZBS0VfMDAwMQ==\n` before the anchor fix) was an unverified development-time observation with no saved log; the mutation is no longer a red proof. `Convert.FromBase64String` independently enforces RFC 4648 zero pad bits in .NET 11. |
 | Store reads | Invalid JSON error swallowed in `GitHubTokenStore.ParseAndValidateDocument` | `GitHubTokenStoreTests.CorruptStoreGivesExactMessageAndLeavesFileByteIdentical({not json, ...)` failed (`Expected to not be null`) |
 | Store reads | Duplicate-key validation removed (`EnsureNoDuplicateKeys`) | `GitHubTokenStoreTests.CorruptStoreGivesExactMessageAndLeavesFileByteIdentical(<duplicate default>)` failed (uncaught `ArgumentException`) |
 | Store writes | `_writeGate` semaphore removed in `SaveAccountAsync` | `GitHubTokenStoreTests.SixteenConcurrentSavesPreserveAllSixteenAccounts` failed (exit 2) |
@@ -157,6 +157,11 @@ Unix platform mutations (U1, U3, U4, U6) were proven red locally in a non-root L
   were fixed immediately: (1) `$` in `GitHubTokenCodec` regex matched before a trailing `\n` — fixed
   to `\A...\z`; (2) `TenConcurrent401sShareOneRefreshAndReplayOnceEach` needed a refresh gate so all 10
   callers genuinely overlap inside `_inFlightRefresh` rather than hitting the 5 s cooldown sequentially.
+- **IL probe assertion is JIT-only and brittle under instrumentation:** the compiled-IL assertion
+  (`ProcessPlatformEnvironmentTests.NamedProbesReadTheirOwnConsoleRedirectProperty`) lives in
+  `Ghcp.HostTests`, which runs JIT only and never under `test --aot`. Its hand-rolled decoder accepts
+  only `nop`/`call`/`callvirt`/`ret` and throws on any other opcode, so a compiler change or coverage
+  instrumentation fails the test loudly rather than passing silently.
 
 ## Apply-stage simplifications and proofs (2026-12-16)
 
@@ -190,8 +195,8 @@ Unix platform mutations (U1, U3, U4, U6) were proven red locally in a non-root L
 
 ## Review round 4 fixes and proofs (2026-12-16)
 
-- **P1-1 interactive probe proof.** A child process cannot get a non-redirected stdout on CI because
-  `dotnet test` redirects both stdout and stderr for the test host; a pseudo-console was not added.
+- **P1-1 interactive probe proof.** A child-process proof with non-redirected stdout was not attempted
+  (`dotnet test` redirects both stdout and stderr for the test host) and a pseudo-console was not added.
   Per the operator fallback, `ProcessPlatformEnvironment.Instance` is wired to named internal probes.
   `ProcessPlatformEnvironmentTests` asserts `Instance` delegates to `ProbeInputRedirected` and
   `ProbeErrorRedirected` (`InstanceUsesNamedConsoleRedirectProbes`) and that the probes call
