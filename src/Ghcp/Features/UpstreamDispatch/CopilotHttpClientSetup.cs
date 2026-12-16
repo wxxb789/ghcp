@@ -15,8 +15,8 @@ public static class CopilotHttpClientSetup
             client =>
             {
                 client.Timeout = Timeout.InfiniteTimeSpan;
-                client.DefaultRequestVersion = HttpVersion.Version20;
-                client.DefaultVersionPolicy = HttpVersionPolicy.RequestVersionOrLower;
+                client.DefaultRequestVersion = CopilotHttpVersion.Version;
+                client.DefaultVersionPolicy = CopilotHttpVersion.VersionPolicy;
             },
             primaryHandlerFactory);
 
