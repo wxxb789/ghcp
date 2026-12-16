@@ -19,6 +19,7 @@ module GuardRegistry =
           "workflow-guard"
           "filetype-guard"
           "lockfile-guard"
+          "dependency-guard"
           "secret-log-guard" ]
 
     let private ofNaming (rule: string) (path: string) (line: int) (message: string) : GuardFinding =
@@ -49,6 +50,9 @@ module GuardRegistry =
             |> List.map (fun finding -> ofNaming finding.Rule finding.Path finding.Line finding.Message)
         | "lockfile-guard" ->
             LockfileGuard.scan root
+            |> List.map (fun finding -> ofNaming finding.Rule finding.Path finding.Line finding.Message)
+        | "dependency-guard" ->
+            DependencyGuard.scan root
             |> List.map (fun finding -> ofNaming finding.Rule finding.Path finding.Line finding.Message)
         | "secret-log-guard" ->
             SecretLogGuard.scan root

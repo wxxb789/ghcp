@@ -49,8 +49,9 @@ Windows protected DACL, or missing owner mode bits on Unix. `ghcp debug` reports
   `WebTokenResponse` property. Failures surface only as a failure class, a backend name, a numeric code
   (msalruntime status/error code/tag, or the WAM provider error) and a bounded, token-masked cause. The
   msalruntime error `context` string is never logged (it may contain account data). Usernames appear
-  only in the dashboard account picker (ghc-proxy parity), never in logs. `--show-token` does not apply
-  to M365 tokens.
+  in `ghcp m365 accounts` and the dashboard account picker (ghc-proxy parity), never in logs.
+  `ghcp m365 login` opens the desktop WAM UI and, like `ghcp m365 token`, prints only the serving
+  backend, token length and expiry. `--show-token` does not apply to M365 tokens.
 - ghcp never changes `PATH`. At startup `Platform/Windows` sets
   `SetDefaultDllDirectories(LOAD_LIBRARY_SEARCH_SYSTEM32 | LOAD_LIBRARY_SEARCH_USER_DIRS)`, so
   `msalruntime`'s own bare-name `LoadLibrary*` calls and imports never search the exe directory, the CWD

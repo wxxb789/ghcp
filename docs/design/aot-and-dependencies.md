@@ -108,9 +108,10 @@ field pins pnpm): `svelte` 5.x, `vite`, `@sveltejs/vite-plugin-svelte`, `typescr
     computes the pinterface IIDs (WinRT SHA-1 v5 algorithm), and compares them with the constants. Off
     Windows it is skipped and reported as skipped. Excluded by name: `IWebAuthenticationCoreManagerInterop`
     `{F4B8E804-811E-4436-B69C-44CB67B72084}` and its `RequestTokenForWindowAsync` /
-    `RequestTokenWithWebAccountForWindowAsync` slots. That is a classic COM interface from the Windows SDK
-    header `webauthenticationcoremanagerinterop.h` (10.0.26100), not in any winmd. Those constants cite
-    the header, and only the external interactive transcript covers them.
+    `RequestTokenWithWebAccountForWindowAsync` slots. The interface is not in any winmd; it inherits
+    `IInspectable`, so the methods occupy zero-based slots 6 and 7. CodecTests derive the IID and slots
+    from Windows SDK 10.0.26100's `um/WebAuthenticationCoreManagerInterop.h` (or a pinned excerpt)
+    and exercise both function-pointer signatures through the fake WinRT layer.
   - *Ownership and threading* (`WinRtHString`, `WinRtRef` disposable wrappers):
     - ghcp deletes every HSTRING it creates after the call, and deletes out-HSTRINGs after reading them;
     - every out-interface is released by the caller;

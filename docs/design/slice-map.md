@@ -218,6 +218,9 @@ never a blocked thread.
   matches by home id in the backend's own list). Where it is absent, the result is `NoUniqueAccount`; a
   fallback backend never selects independently. The pin is re-resolved only when the selector config
   changes or a sign-in succeeds.
+  If a `Ready` backend's account listing fails with `Backend` or `Timeout` before an identity is pinned,
+  rule 2 takes precedence for silent acquisition: the next `Ready` backend uses the same selection rules
+  to establish the pin, which all subsequent attempts, including a recovered first backend, must honor.
 - Selection (ported from msc-auth `SelectAccount`) runs on these deduplicated accounts:
   - precedence is `--msc-auth-account` > `m365.account` > `m365.upn` > the unique account in the
     authority tenant > the only account;
@@ -226,6 +229,8 @@ never a blocked thread.
   - `m365.upn` matches `Username`;
   - more than one match is `NoUniqueAccount`.
 - A successful sign-in clears the slice's token cache, as `signInMscAccount` did.
+- An absent, malformed or out-of-range WinRT expiry yields an unknown expiry
+  (`DateTimeOffset.MinValue`), so it cannot make a token eligible for cache reuse.
 - Interactive sign-in with a selected account uses B's `RequestTokenWithWebAccountForWindowAsync` or A's
   `AcquireTokenInteractivelyAsync(account)`, in both cases with prompt select-account. Without an
   account, a selector containing `@` becomes the login hint (B: `LoginHint` request property; A:
@@ -236,6 +241,11 @@ and the bounded `unavailable` cause. It has no OS dependency, and HostTests driv
 backends. `ghcp m365 install` (slice `M365Command`, 0019a) calls the chain's install entry point,
 which only `msal` implements, whatever the order. `M365Command` also hosts `status`, `accounts`, `token`
 and `login` (0019); it prints a token's length and expiry, never the token.
+`status` is a read-only availability/install-state check, in configured order. It never starts
+installation or reports a serving backend. The four commands take `--auth-backends` and `--json`
+after the subcommand; only `accounts`, `token` and `login` take `--account`. A cancelled waiter
+leaves a shared silent acquisition running for other waiters; cancellation of the last waiter
+releases the flight and signals the broker call.
 
 ## Naming rules (enforced)
 
