@@ -42,8 +42,9 @@ this goal's bench row is never compared with ghc-proxy.
   refused connection).
 - Harness commands marked "0001" in harness-and-ci.md: `build`, `test`, `publish`, `smoke`,
   `mock`, `gate`, `list`, `loc-guard`, `naming-guard`, `self-test` (for those two guards),
-  `bench macro` limited to S1, targets `ghcp` and `direct`.
-- CI `ci.yml`: tier-1 matrix (windows-latest/win-x64, ubuntu-latest/linux-x64, macos-latest/osx-arm64)
+  `bench macro` limited to S1, targets `ghcp` and `direct` (a `ghcp-only` run through
+  `githubApiBaseUrl`, performance.md scope note).
+- CI `ci.yml`: `guards` job (ubuntu, `gate --group guards`, which includes `self-test`); tier-1 matrix (windows-latest/win-x64, ubuntu-latest/linux-x64, macos-latest/osx-arm64)
   running `gate --group build`, `gate --group tests`, `publish`, `smoke`; tier-2 non-blocking
   publish + smoke (ubuntu-24.04-arm/linux-arm64, windows-11-arm/win-arm64) if runners are available
   to the repo, otherwise omitted with the reason recorded in harness-and-ci.md. Actions pinned by

@@ -68,6 +68,20 @@ Every goal in [`goals/`](../goals/) links here. Detail lives in `docs/design/`:
 14. **Security.** Bind `127.0.0.1` by default; operator endpoints loopback-only; tokens stored
     per-user owner-only (Base64 like ghc-proxy; DPAPI envelope on Windows as a documented delta);
     no token, prompt or payload in logs.
+15. **Latest protocol outbound, legacy inbound (owner rule).** Every upstream request uses the
+    latest version of its wire and its current field names, and never carries a deprecated field
+    for backward compatibility: Chat sends `max_completion_tokens` (never `max_tokens`), Responses
+    `max_output_tokens`, Messages `max_tokens` (its current name). Inbound, older protocol versions
+    and deprecated fields are upgraded to the current equivalent wherever one exists (Chat
+    `max_tokens` -> IR `MaxOutputTokens` -> `max_completion_tokens`; `functions`/`function_call` ->
+    `tools`/`tool_choice`), never rejected just for being old. Fields with no current equivalent
+    follow decision 7. The per-wire deprecated-field list lives in canonical-ir.md section 4 and is
+    enforced on every captured upstream request by `deprecated-field-guard`.
+16. **GPT-5 series retired (owner rule).** No shim that exists only for GPT-5 models is ported: the
+    `gpt-5.4`/`gpt-5.4-*` `max_completion_tokens` rename list, the
+    `chatCompletionsUseMaxCompletionTokens` config key (still parsed, then ignored with a warning),
+    and the `*-codex` `top_p` parameter-filter exemption. Each deletion is listed with its reason in
+    parity-matrix.md "Deleted shims".
 
 ## Operator decision log (2026-12-15, round 2 additions 2026-12-16)
 
@@ -82,16 +96,18 @@ Every goal in [`goals/`](../goals/) links here. Detail lives in `docs/design/`:
 | D7 | Dashboard visuals | Keep ghc-proxy's visual language; dark/light toggle required |
 | D8 | Platform tiers and seams | Decisions 2 and 3 above (owner rule) |
 | D9 | Token encoding | Canonical Base64 like ghc-proxy on all OSes; the Windows DPAPI envelope is a documented delta; import decodes first |
-| D10 | ghc-proxy bugs found in audit | Fixed as deliberate deltas: `max_tokens` lost after the `max_completion_tokens` rename; device flow ignoring `slow_down`/`expired_token`. Both are listed in the parity-matrix delta table, and `bench equivalence` normalizes exactly those deltas |
+| D10 | ghc-proxy bugs found in audit | Device flow ignoring `slow_down`/`expired_token` is fixed as a deliberate delta (parity-matrix delta table). The former `max_tokens` rename-loss item is moot under decisions 15 and 16 |
 | D11 | Config resilience | Match ghc-proxy: hard-fail only for `accountRouting`, `m365`, `--port` |
 | D12 | Dashboard headers | Match ghc-proxy exactly: CSP, base headers, `no-store` everywhere, bodyless-mutation rule |
 | D13 | Harness TFM | `.harness` stays `net10.0` for fsion; CI installs the .NET 10 SDK next to the `global.json` SDK |
+| D14 | Protocol versions and GPT-5 (round 3, 2026-12-16) | Owner rules recorded as decisions 15 and 16 |
 
 ## Request flow (generative routes)
 
 ```text
 Kestrel -> HostnameTargetSelector (account) -> slice endpoint (e.g. MessagesEndpoint)
-  -> GenerativePipelineRunner (owns RequestBufferLease; overload model fallback loop)
+  -> GenerativePipelineRunner (sole owner of RequestBufferLease on every tier, disposed at end of
+     exchange; overload model fallback loop)
      -> RequestFactsScanner (one Utf8JsonReader pass) -> ModelResolver (rewrite/fallback/compact)
      -> WireSelector (feature x wire x ModelProfile) -> PassthroughDecision
           passthrough: JsonStreamRewriter(patch ops) -> UpstreamDispatcher -> frame copy (+ frame patches/observers)

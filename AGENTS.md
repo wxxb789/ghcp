@@ -48,6 +48,9 @@ bench macro|compare|report|...                      see docs/design/performance.
 - Drops are never silent: semantic fields a wire cannot carry -> 400 before dispatch; fields ghc-proxy
   ignores are ignored and counted (`lossy_field_ignored`). Status codes follow the parity table.
   Claims about Copilot behavior cite a dated probe.
+- Upstream requests use only the latest protocol field names (Chat `max_completion_tokens`, never
+  `max_tokens`); deprecated inbound fields are upgraded, never rejected for being old
+  (`deprecated-field-guard`). No GPT-5-only shims (design.md decisions 15, 16).
 - Automation is F# only (`build.fsx` <= 30 LOC + `.harness/*.fs`). No `.sh`, `.ps1`, `.mjs`, `.js`.
 - Packages: central versions in `Directory.Packages.props`, lockfiles committed, nuget.org only.
   Prefer BCL; new packages need a row in `docs/design/aot-and-dependencies.md`.

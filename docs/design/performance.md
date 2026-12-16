@@ -10,7 +10,13 @@ deterministic local mock upstream, each reported as a ratio `ghc-proxy value / g
 achievable ratio and why. The final report (Goal 0024) states measured results against these
 predictions without moving the targets.
 
-## Fairness rules (a run violating any rule is invalid)
+## Fairness rules (a comparison run violating any rule is invalid)
+
+Rules 1-6 govern runs that compare ghcp with ghc-proxy (`bench compare`, Goals 0022-0024).
+ghcp-only regression and pre-parity runs (Goals 0001, 0012, 0016) reach the mock token
+exchange through the `githubApiBaseUrl` test override instead of the TLS front, follow rules 5-6
+only, and are labeled `ghcp-only` in their result JSON. No ratio against ghc-proxy is ever computed
+from them.
 
 1. **Equivalent work, verified.** The mock records every upstream request it receives (body and
    headers). For each scenario, the harness compares what ghcp and ghc-proxy sent: canonicalized
@@ -18,10 +24,11 @@ predictions without moving the targets.
    after removing per-request values (`x-request-id`, `X-Client-*` ids, `editor-version` value).
    The mock also replays the same response bytes to both, and the harness checks that the bytes
    each proxy returned to the load client are equal after the same canonicalization. The only
-   normalizations beyond canonicalization are the entries in `bench/scenarios/known-deltas.json`,
-   which mirrors the parity-matrix delta list (today: `max_completion_tokens` restoration).
-   Scenario models are chosen outside every delta's trigger set, so headline rows normally
-   normalize nothing. Any other mismatch fails the scenario.
+   normalizations beyond canonicalization are the entries in `bench/scenarios/known-deltas.json`:
+   one per parity-matrix delta row tagged `bytes: upstream` or `client` (parity-matrix.md). Every
+   Chat scenario normalizes `chat-token-field` (ghcp sends `max_completion_tokens`, ghc-proxy
+   `max_tokens`, with equal value); other entries are `exclude` and no headline scenario triggers
+   them. Any other mismatch fails the scenario.
 2. **Normal configuration.** ghc-proxy runs the way users run it: no `--proxy-env` (its per-URL
    undici dispatcher adds per-request work). Startup calls are routed through the mock's TLS front
    with Node's built-in `NODE_USE_ENV_PROXY=1` + `HTTPS_PROXY` + `NO_PROXY=127.0.0.1,localhost`
@@ -45,8 +52,8 @@ predictions without moving the targets.
    headline hosts must report none. The remote URL is served by the mock for both sides.
 4. **Same transport on every OS.** ghcp also routes startup calls through `HTTPS_PROXY` to the same
    TLS front (via `GHCP_USE_ENV_PROXY=1`) and trusts the harness CA through `GHCP_EXTRA_CA_CERTS`
-   (aot-and-dependencies.md), so neither side has a TLS handshake the other skips. `githubApiBaseUrl` overrides are for tests
-   only and never used in benchmark runs.
+   (aot-and-dependencies.md), so neither side has a TLS handshake the other skips. Comparison runs
+   never use the `githubApiBaseUrl` override (see the scope note above).
 5. **Same limits.** Upstream queue concurrency is pinned to >= the scenario's max client concurrency
    for both proxies (`upstreamQueueConcurrency` in each config); request logging and dashboard
    activity recording stay at defaults (on) for both. All pinned settings are written into the

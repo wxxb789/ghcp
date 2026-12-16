@@ -37,8 +37,10 @@ deterministic under `FakeTimeProvider`:
        configured `overloadFallbacks` target on the same wire, exactly one fallback dispatch
        happens, re-encoded for the fallback model and with no new retry allowance;
      - the served model is disclosed;
-     - the `RequestBufferLease` is still valid when the fallback encodes (debug assertion);
-     - blank, same-model and reciprocal mappings are rejected at config load.
+     - the runner-owned `RequestBufferLease` is still valid when the fallback encodes (debug
+       assertion);
+     - blank, same-model and reciprocal `overloadFallbacks` entries are ignored with a warning
+       naming the entry, and the valid entries are kept (D11, ghc-proxy `sanitizeConfig`).
    - `--rate-limit` with and without `--wait`; `--manual` approve/deny through a scripted console.
    - `bench compare` of S1 before/after reports no regression per the performance.md rule.
 2. **Judging artifact.** `build.fsx gate`; compare output.

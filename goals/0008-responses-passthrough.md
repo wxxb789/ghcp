@@ -6,7 +6,8 @@ Prerequisite: 0005 accepted (independent of 0006/0007)
 Design: [canonical-ir section 5](../docs/design/canonical-ir.md) (`CopilotResponsesWire` unconditional list, frame observers), [parity-matrix](../docs/design/parity-matrix.md)
 Parity rows: `POST /responses` root+v1; `input_tokens` (with `store:false`); resource GET/DELETE forwarding; unconditional
 Responses shaping; Responses terminal observation; stream identity stabilization; built-in tools (`web_search*`,
-`x_search`: the `ghc-search` surface); unknown-model 400; `useFunctionApplyPatch` shim.
+`x_search`: the `ghc-search` surface); unknown-model 400; `useFunctionApplyPatch` shim; Copilot header profile and
+subagent markers (responses); legacy inbound fields (Responses).
 Reference: ghc-proxy `src/routes/responses/{route,handler,strategy,resource-dispatcher}.ts`, `src/translator/responses/function-schema.ts`,
 `src/transform/{responses-upstream,responses-input,parameter-filter}.ts`, `docs/responses-stream-compatibility.md`, `docs/responses-upstream-notes.md`.
 
@@ -26,10 +27,21 @@ is in place, so this goal does not depend on the configurable policies in 0011.
      - `item_reference`/orphan `function_call_output` stripping;
      - remote image URL -> ghc-proxy's 400;
      - `phase` strip;
-     - default reasoning-model `temperature`/`top_p` filter with its dated exceptions;
+     - default reasoning-model `temperature`/`top_p` filter, with no model exemption (the
+       `*-codex` `top_p` exemption is a deleted GPT-5 shim, decision 16);
      - `max_output_tokens` floor 16;
      - `stream: null` removed;
-     - effort clamp.
+     - effort clamp;
+     - marker stripping on `instructions` and `input`, with an emptied input item removed (also on
+       `input_tokens`);
+     - legacy `reasoning.generate_summary` upgraded to `reasoning.summary` (decision 15).
+   - `fixtures/deprecated-fields.json` gains the Responses list (checked against the current OpenAI
+     reference), and `deprecated-field-guard` passes on every Responses fixture and capture.
+   - HostTests for headers:
+     - `X-Initiator` from the last `input` item (no role or `assistant` -> `agent`, else `user`);
+     - `X-Interaction-Type` overriding that inference;
+     - a subagent marker yielding `agent` + `conversation-subagent` + marker-derived ids;
+     - `copilot-vision-request` when `input` has an image.
    - Unknown model returns `400 invalid_request_error`, `param: "model"`.
    - Stream fixtures with drifting upstream `response.id`/`item_id` come out stable.
    - `ResponsesTerminalObserver`:

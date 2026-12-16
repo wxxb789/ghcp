@@ -2,8 +2,8 @@
 
 All automation is F#: `build.fsx` (<= 30 LOC, dispatch only) `#load`s `.harness/*.fs` modules,
 following fsion v0.2.0's layout. No `.sh`, `.mjs`, `.ps1` or hand-written `.js` files are tracked
-(`filetype-guard`). The harness has no NuGet dependencies (`#r "nuget:"` is not used), so it runs
-identically under:
+(`filetype-guard`). Scripts contain no `#r "nuget:"` references, so the script session resolves
+nothing at run time and runs identically under:
 
 - `fsion build.fsx -- <cmd> [args]`: local fast path (fsion v0.2.0 thin client + warm `fsiond`).
   Release bundles target `net10.0`, so harness code must compile on both the .NET 10 FSI and the
@@ -26,27 +26,31 @@ This table is the single source; `AGENTS.md` links here and goals name the subse
 | `test --aot` | publishes `Ghcp.CodecTests` NativeAOT for the host RID and runs it | 0002 |
 | `publish [--rid <rid>]` | `dotnet publish src/Ghcp -c Release -r <rid>` (default host RID); fails on any IL2xxx/IL3xxx; prints size and whether UI assets are embedded | 0001 |
 | `smoke [--rid <rid>] [--require-ui]` | publishes ghcp + mock, runs the AOT smoke script; `--require-ui` asserts `/dashboard` is 200 | 0001 (`--require-ui` from 0017) |
-| `mock [--port <p>] [--tls-front <p>]` | runs `Ghcp.MockUpstream` | 0001 (`--tls-front` 0022) |
+| `mock [--port <p>] [--connect-proxy <p>] [--tls-front <p>]` | runs `Ghcp.MockUpstream`. `--connect-proxy` is a plain HTTP `CONNECT` stub that records each tunnel's target (used to prove `UpstreamProxyMode` routing); `--tls-front` adds the TLS-terminating front with the throwaway CA. With `GHCP_MOCK_CAPTURE_DIR` set (by `test` and `smoke`), every received upstream request is appended to `<dir>/*.jsonl` | 0001 (`--connect-proxy` 0004, `--tls-front` 0022) |
 | `gate [--group build\|guards\|tests\|ui\|all] [--json]` | runs the check registry; prints `GATE: PASS\|FAIL` | 0001 |
 | `list [--json]` | lists checks and groups | 0001 |
 | `loc-guard` | LOC cap + ratchet (below) | 0001 |
 | `naming-guard` | rules R1-R8 (slice-map.md) | 0001 |
 | `platform-guard` | rule R9: OS checks only under a `Platform/` folder | 0002 |
 | `slice-deps-guard` | cross-slice reference allowlist (`.harness/slice-dependencies.txt`) | 0002 |
-| `workflow-guard` | every `uses:` pinned to a 40-hex SHA with a `# vX.Y.Z` comment; `permissions:` declared; `DOTNET_CLI_TELEMETRY_OPTOUT=1` set; tier-1 publish matrix contains exactly win-x64, linux-x64, osx-arm64 | 0002 |
+| `workflow-guard` | every `uses:` pinned to a 40-hex SHA with a `# vX.Y.Z` comment; `permissions:` declared; `DOTNET_CLI_TELEMETRY_OPTOUT=1` set; tier-1 publish matrix contains exactly win-x64, linux-x64, osx-arm64; every `actions/setup-dotnet` step sets both `global-json-file: global.json` and `dotnet-version: 10.0.x` (D13) | 0002 |
 | `filetype-guard` | rejects tracked `*.sh`, `*.ps1`, `*.mjs`, `*.cjs`, `*.js`; rejects tracked `bin/`, `obj/`, `node_modules/`, `artifacts/` | 0002 |
 | `lockfile-guard` | every project has `packages.lock.json`; `pnpm-lock.yaml` present when `ui/` exists; only nuget.org / registry.npmjs.org; no `IL2`/`IL3` in `NoWarn`/`WarningsNotAsErrors`; `Ghcp.CodecTests` has no TestHost reference | 0002 |
 | `secret-log-guard` | `[LoggerMessage]` templates and `Log*` calls contain no `token`, `authorization`, `bearer`, `password`, `prompt`, `body` placeholders | 0002 |
 | `secrets` | `gitleaks dir` over tracked files; `SKIP` locally if gitleaks is absent, required when `CI=true` | 0002 |
 | `format` | `dotnet format --verify-no-changes` | 0002 |
+| `deprecated-field-guard [--captures <dir>]` | decision 15: fails if any captured upstream request contains a field on its wire's list in `fixtures/deprecated-fields.json` (canonical-ir.md section 4). Default mode scans checked-in expected-upstream fixtures (`fixtures/**/upstream*.json`, `bench/scenarios/**/upstream*.json`); `--captures` scans mock capture files. The wire comes from the fixture path or the captured request path (`/chat/completions`, `/responses`, `/v1/messages`) | 0005 (Chat list, both modes), 0006 (Messages list), 0008 (Responses list) |
 | `self-test` | each guard against `.harness/fixtures/<guard>/{pass,fail}/` trees | 0001 (loc, naming), 0002 (rest) |
 | `ui [--check]` | `pnpm install --frozen-lockfile`, `pnpm build`, `pnpm test`, `svelte-check` (0 warnings); precompresses `ui/dist` (Brotli q11 + gzip 9, BCL) into `artifacts/ui/` with `manifest.json` (paths, content types, SHA-256 per file for `selfcheck` integrity; not used for HTTP caching) | 0017 |
 | `ui-contract [--check]` | runs `tools/Ghcp.ContractExport` (net11 child process, `JsonSchemaExporter` over the STJ contexts). It writes the checked-in schema snapshots `contract/dashboard/*.schema.json`, and once `ui/` exists it also runs `pnpm exec json2ts` into `ui/src/lib/contract.generated.ts`. `--check` fails on drift of either output | 0016 (schema snapshots only), 0017 (TS generation) |
 | `ui-e2e` | Playwright (TS in `ui/e2e`, run via pnpm) against the published ghcp + mock, both themes, screenshots as artifacts | 0017 |
 | `bench micro\|baseline-setup\|macro\|equivalence\|cold-start\|size\|report\|compare` | performance.md | 0001 (`macro` S1 ghcp vs direct only), 0002 (`report`, `compare`, `micro`), 0022 (rest) |
 
-`gate` groups: `build` (build, format), `guards` (all guards), `tests` (test, test --aot, smoke),
-`ui` (ui, ui-contract --check, ui-e2e; only when `ui/` exists). Default `all`.
+`gate` groups: `build` (build, format, harness-compile), `guards` (all guards, including
+`deprecated-field-guard` in fixture mode, plus `self-test`), `tests` (test, test --aot, smoke, then
+`deprecated-field-guard --captures artifacts/mock-captures`), `ui` (ui, ui-contract --check,
+ui-e2e; only when `ui/` exists). Default `all`. The ubuntu `guards` CI job runs the `guards` group,
+so a guard that stops rejecting its `fail` fixture fails the PR.
 
 ## `.harness/` modules
 
@@ -59,7 +63,7 @@ This table is the single source; `AGENTS.md` links here and goals name the subse
 | `DotNet.fs` | build/test/publish/format with `-nr:false`, locked restore, telemetry off |
 | `Ui.fs`, `UiContract.fs`, `UiE2e.fs` | pnpm orchestration, precompression + manifest, contract export + TS generation, Playwright run |
 | `CSharpDeclarations.fs` | minimal C# lexer + brace-depth-aware declaration extraction shared by naming/platform/slice-deps guards (slice-map.md) |
-| `LocGuard.fs`, `NamingGuard.fs`, `PlatformGuard.fs`, `SliceDepsGuard.fs`, `WorkflowGuard.fs`, `FileTypeGuard.fs`, `LockfileGuard.fs`, `SecretLogGuard.fs`, `Secrets.fs` | guards (one file each) |
+| `LocGuard.fs`, `NamingGuard.fs`, `PlatformGuard.fs`, `SliceDepsGuard.fs`, `WorkflowGuard.fs`, `FileTypeGuard.fs`, `LockfileGuard.fs`, `SecretLogGuard.fs`, `Secrets.fs`, `DeprecatedFieldGuard.fs` | guards (one file each) |
 | `Smoke.fs` | AOT binary smoke runner |
 | `BenchProcesses.fs`, `BenchStatistics.fs`, `BenchEquivalence.fs`, `BenchBaseline.fs`, `BenchReport.fs`, `TlsFrontCa.fs` | orchestration + affinity, bootstrap CIs and floors, upstream-capture diff, ghc-proxy baseline, report rendering, throwaway CA (PFX round trip on Windows) |
 | `Gate.fs` | check registry, groups, statuses `PASS/FAIL/SKIP` |
@@ -70,7 +74,14 @@ fsion's net10.0 daemon. It lists the same files, and the gate compiles it with
 `TreatWarningsAsErrors`. The .NET 11 SDK pinned by `global.json` builds it using the .NET 10
 targeting pack installed next to it. Every CI job therefore runs `actions/setup-dotnet` with both
 `global-json-file: global.json` and `dotnet-version: 10.0.x`, which installs both SDKs into the same
-root, so no NuGet reference packs are needed and the harness stays NuGet-free. Locally, the
+root. The project still restores from nuget.org: `FSharp.Core` (explicit
+`PackageReference` with `DisableImplicitFSharpCoreReference=true`, version pinned in
+`Directory.Packages.props`), and `Microsoft.NETCore.App.Ref` 10.x if the installed .NET 10 SDK's
+patch differs from the one the .NET 11 SDK expects. It inherits the root
+`Directory.Build.props`/`Directory.Packages.props` (central versions, `RestorePackagesWithLockFile`,
+locked restore in CI) but overrides `TargetFramework` and sets `IsAotCompatible=false`. Its
+`.harness/packages.lock.json` is committed and covered by `lockfile-guard`, so a surprise restore
+fails `harness-compile` with a lockfile diff rather than drifting. Locally, the
 `net10.0` build likewise needs a .NET 10 SDK/runtime, which fsion requires anyway. Without it,
 `gate` reports `harness-compile` as SKIP locally; with `CI=true` it fails.
 

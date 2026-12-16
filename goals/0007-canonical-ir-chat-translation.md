@@ -33,7 +33,10 @@ Anthropic counting path. This goal proves M + N.
      tokens and text scrubbed) produce 0 unexpected 400s, and every dropped field shows up as
      `lossy_field_ignored:<path>`.
    - Round-trip properties pass for the Chat and Messages adapters under JIT and `test --aot`.
-   - IR buffer lifetime: a test disposes the `RequestBufferLease` early and asserts a
+   - The Chat encoder emits the IR output limit only as `max_completion_tokens` (decision 15), and
+     `deprecated-field-guard` passes on every Messages -> Chat fixture and capture.
+   - IR buffer lifetime: `GenerativePipelineRunner` is the only code that disposes the
+     `RequestBufferLease` (the IR and `JsonText` borrow it); a test disposes it early and asserts a
      use-after-release failure in debug builds; stream decoders pass a fixture whose frames are
      split across `PipeReader` segments.
    - `count_tokens` equals ghc-proxy's value exactly on >= 30 checked-in cases spanning text,

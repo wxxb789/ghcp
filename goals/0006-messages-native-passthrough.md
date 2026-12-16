@@ -24,12 +24,22 @@ own dialect. `count_tokens` moves to 0007, where it counts over the IR instead o
      each citing the ghc-proxy lines it reproduces. The fixtures include:
      - `output_config` removed for `claude-sonnet-4.5`/`claude-haiku-4.5`;
      - `output_config.format.name` dropped;
-     - adaptive-thinking conversion with the computed effort.
+     - adaptive-thinking conversion with the computed effort;
+     - `cache_control` normalized on `system[*]`, `messages[*]`, `messages[*].content[*]` and
+       `tools[*]`, but left unchanged inside `tool_result.content`;
+     - a marker-emptied block and message removed;
+     - legacy `output_format` upgraded to `output_config.format` (decision 15).
+   - `fixtures/deprecated-fields.json` gains the Messages list (after checking it against the
+     current Anthropic reference), and `deprecated-field-guard` passes on every Messages fixture
+     and capture.
    - HostTests:
      - `X-Initiator: agent` is sent on every native request, including a first user-only turn;
-     - native eligibility follows `ModelProfile`: a model lacking `structured_outputs` or in the
-       blocking quirk set (`claude-opus-4.7`, `claude-sonnet-4.6`) is not native for structured
-       output (400 until 0009);
+     - native eligibility follows `ModelProfile`: a model lacking `structured_outputs`, in the
+       blocking quirk set (`claude-opus-4.7`, `claude-sonnet-4.6`), or in
+       `MODELS_REJECTING_OUTPUT_CONFIG` (`claude-sonnet-4.5`, `claude-haiku-4.5`) is not native for
+       structured output (400 until 0009), so the schema is never silently removed;
+     - a subagent marker sets `X-Interaction-Type`/`X-Agent-Task-Id`/`X-Client-Session-Id` as in
+       0005;
      - S3/S4 requests get a `PassthroughDecision` of `passthrough-patched` (asserted directly).
    - Error-dialect tests cover every row of the canonical-ir.md ProxyError table, on a Messages
      route and on an OpenAI route. They include `translation_error` with `code`, 421 and 403 as

@@ -22,6 +22,9 @@ can reach Messages-only models.
    - The bridge rejects `store` != `false` without the emulator, with ghc-proxy's 400 and code
      `unsupported_responses_state`.
    - Bridge streaming fixtures match ghc-proxy's Responses event contract for Chat-only models.
+   - `max_output_tokens` reaches Chat as `max_completion_tokens` for every model (ghc-proxy's
+     `applyChatCompletionsTokenParam` model list is a deleted shim, decision 16), and
+     `deprecated-field-guard` passes on every bridge fixture and capture.
    - The new combinations are on by default, and a config switch disables them (tested).
 2. **Judging artifact.** `build.fsx gate`.
 3. **Failure control.** No new combination may weaken an existing ghc-proxy path's fixtures.

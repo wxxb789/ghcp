@@ -24,8 +24,10 @@ commands.
      redirected variables and which absolute VS Code candidates exist on the host; a headline host
      lists none.
    - `bench equivalence` passes for S1-S7: canonical upstream bodies and header sets are equal,
-     with normalization limited to `bench/scenarios/known-deltas.json`, which matches the
-     parity-matrix delta list (a self-test fails if they diverge).
+     with normalization limited to `bench/scenarios/known-deltas.json`, which has one entry per
+     parity-matrix delta row tagged `bytes: upstream` or `client` (`self-test` fails if the ids
+     differ). Chat scenarios normalize only `chat-token-field`; every other entry is `exclude`.
+   - `deprecated-field-guard --captures` passes on the ghcp side of every scenario's mock capture.
    - M4 is collected via `--runtime-stats` snapshots for ghcp and `--trace-gc` for Node;
      `bench micro` reports `[MemoryDiagnoser]` bytes/op.
    - `bench macro/cold-start/size/report` produce result JSON with fingerprint, pinned settings,

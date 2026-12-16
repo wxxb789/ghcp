@@ -3,9 +3,10 @@
 Status: Provisional
 Activation: refine against accepted earlier goals first.
 Prerequisite: 0004 accepted
-Design: [canonical-ir section 5](../docs/design/canonical-ir.md) (patch vocabulary, `CopilotChatWire` list), [parity-matrix](../docs/design/parity-matrix.md) (chat rows, status table, delta D10)
+Design: [canonical-ir section 5](../docs/design/canonical-ir.md) (patch vocabulary, `CopilotChatWire` list), [parity-matrix](../docs/design/parity-matrix.md) (chat rows, status table, deltas `chat-token-field`, `legacy-upgrade`), [design.md](../docs/design.md) decisions 15, 16
 Parity rows: chat request shaping, chat request defaults, chat response shaping, exact model lookup + dash/dot,
-unknown-model forwarding, image-only reject, Copilot header profile + `X-Initiator` + subagent markers (chat).
+unknown-model forwarding, image-only reject, Copilot header profile + `X-Initiator` + subagent markers (chat),
+legacy inbound fields (Chat).
 Reference: ghc-proxy `src/adapters/openai-chat-adapter.ts`, `src/core/capi/*`, `src/routes/chat-completions/*`,
 `src/transform/{resolve-model,model-rewrite}.ts`, `tests/model-routing.test.ts`.
 
@@ -24,18 +25,32 @@ and `JsonStreamRewriter` exist and are reused by every later wire.
    - One fixture per numbered op in the `CopilotChatWire` list (canonical-ir.md section 5), each
      citing the ghc-proxy lines it reproduces. Together they cover:
      - top-level, message and tool-call key allowlists;
+     - null-valued optional keys removed while `temperature: null`/`top_p: null` are kept;
+     - an assistant `tool_calls: []` removed;
+     - content parts with extra keys projected to `type`/`text`/`image_url{url, detail}`;
      - content normalization (`""`/`[]` -> `null`, single text part -> string);
      - `stop` string -> array;
      - tool and `tool_choice` normalization;
      - `thinking_budget` -> `reasoning_effort` (Claude keeps `thinking_budget`);
      - `stream_options` only when streaming;
      - cache-checkpoint placement;
-     - `max_tokens` defaulting;
-     - `max_completion_tokens` with the value preserved (delta D10, the fixture names it);
-     - marker stripping;
+     - output-token defaulting, emitted as `max_completion_tokens`;
+     - legacy upgrades (decision 15): `max_tokens` -> `max_completion_tokens` (and both present:
+       `max_completion_tokens` wins), `functions`/`function_call` -> `tools`/`tool_choice`,
+       assistant `function_call` + `role: "function"` -> `tool_calls` + `role: "tool"`; none is
+       rejected;
+     - marker stripping, including a message emptied by it (removed unless it has `tool_calls`);
      - response/chunk projection with the `developer` role removed.
+   - `deprecated-field-guard` exists with the Chat list in `fixtures/deprecated-fields.json`, runs
+     in both modes (fixtures, and mock captures after `test`/`smoke`), and its `self-test` `fail`
+     fixture (a captured Chat request carrying `max_tokens`) is rejected.
+   - No `gpt-5*`-specific rule or config key exists (decision 16); `chatCompletionsUseMaxCompletionTokens`
+     in `config.json` loads with one warning and no effect.
    - HostTests cover:
      - `X-Initiator` from `X-Interaction-Type` and from turns;
+     - a subagent marker in a first user turn yields `X-Initiator: agent`,
+       `X-Interaction-Type: conversation-subagent`, and `X-Agent-Task-Id`/`X-Client-Session-Id`
+       from the marker; the same with `X-Interaction-Type: conversation-user` sent;
      - `copilot-vision-request` on image input;
      - image-only 400;
      - an unknown model forwarded unchanged;

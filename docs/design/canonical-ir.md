@@ -52,10 +52,11 @@ All IR types are sealed records or readonly structs, built by inbound decoders w
 `Utf8JsonReader` and consumed by outbound encoders writing with `Utf8JsonWriter`.
 
 **Buffer ownership.** The request body is read into one contiguous buffer rented from
-`ArrayPool<byte>`. `ConversationRequest` owns that buffer through a `RequestBufferLease`
-(`IDisposable`). The lease is released only when the exchange completes, which is after the response
-has been committed and after any overload-fallback re-encode (section 5). No caller returns the
-buffer to the pool while an IR object or a `JsonText` slice of it is alive.
+`ArrayPool<byte>` through a `RequestBufferLease` (`IDisposable`). The lease has exactly one owner,
+`GenerativePipelineRunner`, on every tier (forward-raw, passthrough-patched and translated). It
+rents the lease and disposes it once, at the end of the exchange: after the response has been
+committed and after the overload-fallback hop, if any (section 5). `ConversationRequest`, its
+`JsonText` slices and the passthrough rewriter only *borrow* the buffer; none of them disposes it.
 
 **SSE frames are contiguous.** `SseFrameReader` linearizes each frame's `data` payload into a
 reusable contiguous pooled scratch buffer. That step is needed anyway to concatenate multi-line
@@ -155,9 +156,10 @@ catalog combined with dated quirk sets:
   `limits.{max_output_tokens, max_prompt_tokens}`.
 - **Quirk sets** (`CopilotModelQuirks`): `MODELS_REJECTING_OUTPUT_CONFIG` (`claude-sonnet-4.5`,
   `claude-haiku-4.5`), `MODELS_BLOCKING_NATIVE_STRUCTURED_OUTPUT` (`claude-opus-4.7`,
-  `claude-sonnet-4.6`), the `max_completion_tokens` model list, the unranked-effort reject list
-  (`grok-4.5` + `none`), and the image-only classification. Each entry carries its probe citation
-  and date, as in ghc-proxy.
+  `claude-sonnet-4.6`), the unranked-effort reject list (`grok-4.5` + `none`), and the image-only
+  classification. Each entry carries its probe citation and date, as in ghc-proxy. The GPT-5-only
+  quirks (the `gpt-5.4`/`gpt-5.4-*` token-field list and the `*-codex` `top_p` exemption) are
+  deleted, not ported (design.md decision 16; parity-matrix.md "Deleted shims").
 
 A static feature x wire table alone cannot express these gates, so wire-level facts and model-level
 facts are kept separate, and the selector consults both.
@@ -176,7 +178,9 @@ facts are kept separate, and the selector consults both.
      `reduceOutputFormatForNativeMessages`).
    - A format carrying `description` or `strict` is `Unsupported`.
    - Native Messages is ineligible for any structured output when the model lacks
-     `structured_outputs` or is in the blocking quirk set.
+     `structured_outputs`, is in `MODELS_BLOCKING_NATIVE_STRUCTURED_OUTPUT`, or is in
+     `MODELS_REJECTING_OUTPUT_CONFIG` (ghc-proxy `supportsOutputConfig`: op 3 of
+     `CopilotMessagesWire` would remove the schema there, so the request moves to the next wire).
    - On Responses, structured output is `Exact`; on Chat it is `Unsupported`. If none is eligible, the request fails `400
    invalid_request_error` naming the first unsupported feature and its JSON path, before any
    upstream call.
@@ -195,6 +199,30 @@ facts are kept separate, and the selector consults both.
    both lists against a corpus of real Claude Code, Codex, Cursor and `ghc-search` requests
    (`metadata`, `context_management`, `container`, `mcp_servers`, `parallel_tool_calls`,
    `prompt_cache_key`, ...), each entry with a reason.
+
+### Protocol versions: latest outbound, legacy inbound (design.md decision 15)
+
+Every encoder and every patch list emits only the current version of its wire, with current field
+names. Inbound decoders accept older spellings and upgrade them to the IR (or, on
+passthrough-patched, to the current spelling via `RenameKey`/`ReplaceSubtree`). A request is never
+rejected only for being old. When both spellings are present, the current one wins and the
+deprecated one is removed. Fields with no current equivalent are not on this list; they follow rule
+6 above.
+
+The per-wire deprecated-field list is checked in at `fixtures/deprecated-fields.json` and enforced by
+`deprecated-field-guard` (harness-and-ci.md). Seed entries:
+
+| Wire | Deprecated (never sent upstream) | Inbound upgrade | ghc-proxy today |
+|---|---|---|---|
+| Chat | top-level `max_tokens` | IR `MaxOutputTokens` -> `max_completion_tokens` | forwards `max_tokens` (and drops a client `max_completion_tokens`) |
+| Chat | `functions`, `function_call` | IR `Tools` / `ToolChoice` -> `tools`, `tool_choice` (`"none"`/`"auto"` kept, `{name}` -> named function) | dropped by the rebuild |
+| Chat | assistant `function_call`; `role: "function"` messages | `tool_calls[0]` with a synthesized `call_fn_<turn>` id; the following `function` message becomes `role: "tool"` with that `tool_call_id` | `role: "function"` rejected 400 by the role enum |
+| Responses | `reasoning.generate_summary` | IR `Reasoning.SummaryMode` -> `reasoning.summary` (unless already set) | forwarded |
+| Messages | top-level `output_format` (structured-outputs beta) | IR `OutputFormat` -> `output_config.format` (unless already set) | forwarded |
+
+Each upgrade is a parity-matrix delta (tag `bytes: upstream`) and has a CodecTests fixture in the
+goal that owns the wire: Chat in 0005, Messages in 0006, Responses in 0008. Those goals confirm each
+entry against the current OpenAI and Anthropic references; changing an entry is a design change.
 
 ## 5. Passthrough tiers (exact conditions)
 
@@ -236,12 +264,23 @@ Named predicates (`RemoveArrayElementsWhere`):
 |---|---|
 | `messages_placeholder_thinking` | thinking blocks that are only placeholders or encoded Responses state |
 | `responses_unresolvable_item` | `item_reference` items and orphan `function_call_output` items |
+| `subagent_marker_emptied` | elements whose text is empty after marker stripping: Chat messages (unless they carry `tool_calls`), Chat content parts, Messages messages and content blocks, `system` blocks, Responses `input` items and their content parts |
+| `responses_before_latest_compaction` | `input` items before the latest compaction item (`responsesApiAutoCompactInput`) |
+| `chat_empty_tool_calls` | assistant `tool_calls` arrays of length 0 (used with `RemoveAtPath`) |
 
 Named transforms (`RewriteString`): `subagent_marker_strip`.
 
+**Stateful frame producer.** One member only: `ResponsesStreamIdentityPatch`. It keeps per-stream
+`FrameFacts` (the first `response.id` seen, and an `output_index -> item.id` map) and applies
+`SetAtPath response.id` / `item_id` / `item.id` to later frames from that state, as ghc-proxy's
+`routes/responses/strategy.ts` does. Adding a second stateful producer is a design change.
+
 Paths address object keys and array indices (`messages[3].copilot_cache_control`,
 `tools[*].parameters`). All predicates, indices and computed values come from the
-`RequestFactsScanner` pass that runs before the rewrite. `JsonStreamRewriter` therefore stays a
+`RequestFactsScanner` pass that runs before the rewrite. The scanner also evaluates marker
+stripping (so `subagent_marker_emptied` is known up front) and computes positional indices, such as
+the cache checkpoints of `CopilotChatWire` op 7 and the latest compaction item, over the
+post-removal sequence. `JsonStreamRewriter` therefore stays a
 single forward `Utf8JsonReader` -> `Utf8JsonWriter` pass: it copies untouched subtrees as raw spans
 and buffers only subtrees targeted by `ReplaceSubtree` or `RemoveArrayElementsWhere`. Frame patches
 use the same ops on one SSE `data` JSON document at a time.
@@ -279,8 +318,9 @@ before that, they surface through the decision/outcome object returned to the ca
   for the same model and wire. The dispatcher never re-encodes.
 - **Overload model fallback** lives in `GenerativePipelineRunner`, above wire selection, as in
   ghc-proxy's `runPipeline`. On a terminal model-scoped 529 (or a pre-existing cooldown for the
-  source model) it takes the pristine `ConversationRequest` or pristine request bytes, which the
-  `RequestBufferLease` keeps alive until response headers commit. It then re-runs model resolution,
+  source model) it takes the pristine `ConversationRequest` or pristine request bytes, which stay
+  valid because the runner disposes the lease only at the end of the exchange (section 3). It then
+  re-runs model resolution,
   wire selection, the passthrough decision and encoding/patching for the configured fallback model.
   The fallback may therefore land on a different wire and tier. It gets one dispatch and no new
   retry allowance.
@@ -292,12 +332,19 @@ before that, they surface through the decision/outcome object returned to the ca
 
 Request ops:
 
-1. `ProjectObject` at the top level to the CAPI key set: `model`, `messages`, `max_tokens`, `stop`,
-   `stream`, `temperature`, `top_p`, `user`, `tools`, `tool_choice`, `n`, `frequency_penalty`,
-   `presence_penalty`, `logit_bias`, `logprobs`, `response_format`, `seed`, `reasoning_effort`,
-   `thinking_budget`, `stream_options`.
-2. Per message: `ProjectObject` to `role`, `content`, `tool_calls`, `tool_call_id`, and
-   `chat_message_content_normalize`.
+0. Legacy upgrade (section 4, decision 15): `max_tokens` -> `max_completion_tokens` (an existing
+   `max_completion_tokens` wins); `functions`/`function_call` and legacy function messages -> the
+   `tools`/`tool_choice`/`tool_calls`/`tool` forms. Runs first so later ops see current names only.
+1. `ProjectObject` at the top level to the CAPI key set: `model`, `messages`,
+   `max_completion_tokens`, `stop`, `stream`, `temperature`, `top_p`, `user`, `tools`,
+   `tool_choice`, `n`, `frequency_penalty`, `presence_penalty`, `logit_bias`, `logprobs`,
+   `response_format`, `seed`, `reasoning_effort`, `thinking_budget`, `stream_options`. Then
+   `RemoveAtPath <key>` (only when `null`) for every key except `model`, `messages`, `temperature`
+   and `top_p`, which keep an explicit `null` (ghc-proxy `buildCompletionOptions` `!= null` filters).
+2. Per message: `ProjectObject` to `role`, `content`, `tool_calls`, `tool_call_id`;
+   `RemoveAtPath tool_calls` where `chat_empty_tool_calls`; `chat_message_content_normalize`.
+   Per content part: `ProjectObject messages[*].content[*]` to `type`, `text`, `image_url`, and
+   `messages[*].content[*].image_url` to `url`, `detail` (ghc-proxy `asContentPart`).
 3. Per assistant `tool_calls[*]`: `ProjectObject` to `id`, `type`, `function.{name, arguments}`.
 4. `chat_stop_to_array`, `chat_tool_normalize` on `tools[*]`, `chat_tool_choice_normalize`.
 5. Thinking profile:
@@ -308,16 +355,25 @@ Request ops:
    `RemoveAtPath stream_options`.
 7. `SetAtPath copilot_cache_control = {type: "ephemeral"}` on the first system/developer message,
    the last tool and the last non-user message.
-8. `SetAtPath max_tokens` from the catalog's `max_output_tokens` when absent.
-9. For models in the `max_completion_tokens` set, `RenameKey max_tokens -> max_completion_tokens`
-   (value preserved; delta, see parity-matrix.md).
-10. `RewriteString subagent_marker_strip`.
+8. `SetAtPath max_completion_tokens` from the catalog's `max_output_tokens` when absent. ghc-proxy
+   sends this default as `max_tokens`; ghcp always uses the current name (delta, tag
+   `bytes: upstream`).
+9. `RewriteString subagent_marker_strip` on message text, then
+   `RemoveArrayElementsWhere subagent_marker_emptied` on `messages[*].content` and `messages`.
 
-Headers:
+Headers (shared `InitiatorResolution`, used by all three wires):
 
-- `X-Initiator`: `X-Interaction-Type` wins (`conversation-agent`, `conversation-subagent`,
-  `conversation-background` -> `agent`; `conversation-user` -> `user`); otherwise `agent` if any
-  assistant/tool message exists, else `user`.
+- Interaction type, in precedence order:
+  1. a subagent marker found in the payload yields `conversation-subagent` when the
+     `X-Interaction-Type` header is absent or is `conversation-user`;
+  2. otherwise the header value;
+  3. otherwise none.
+  The marker also supplies `X-Agent-Task-Id` (marker `agent_id`, else `session_id`) and
+  `X-Client-Session-Id` (`x-session-id` header, else marker `session_id`) when those headers are
+  absent (ghc-proxy `withSubagentMarker`).
+- `X-Initiator`: `conversation-agent`, `conversation-subagent`, `conversation-background` ->
+  `agent`; `conversation-user` -> `user`; with no interaction type, the wire's turn inference (Chat:
+  `agent` if any assistant/tool message exists, else `user`).
 - `copilot-vision-request: true` when any message has an image part.
 - The header profile.
 
@@ -343,12 +399,18 @@ Request ops:
 4. `RemoveAtPath top_p` when `temperature` is also present.
 5. `ClampNumber max_tokens <= limits.max_output_tokens`.
 6. `RemoveAtPath citations`; `messages_search_result_flatten` on mixed tool results.
-7. `ProjectObject cache_control -> {type}` everywhere it appears.
-8. `RewriteString subagent_marker_strip`, and `RemoveAtPath system` if that empties it.
+7. `ProjectObject cache_control -> {type}` at exactly `system[*]`, `messages[*]`,
+   `messages[*].content[*]` and `tools[*]`. Blocks nested in `tool_result.content` keep their
+   `cache_control` unchanged (ghc-proxy `sanitizeCacheControl`).
+8. `RewriteString subagent_marker_strip`, then `RemoveArrayElementsWhere subagent_marker_emptied`
+   on `system`, `messages[*].content` and `messages`, and `RemoveAtPath system` if that empties it.
+9. Legacy upgrade: `RenameKey output_format -> output_config.format` (decision 15). `max_tokens` is
+   the current Messages name and is kept.
 
 Headers:
 
-- `X-Initiator: agent`, always (ghc-proxy hardcodes it for `/v1/messages`).
+- `X-Initiator: agent`, always (ghc-proxy hardcodes it for `/v1/messages`). The marker still
+  supplies `X-Interaction-Type`, `X-Agent-Task-Id` and `X-Client-Session-Id` as above.
 - `HeaderRemove`/`HeaderSet anthropic-beta` with unsupported betas stripped.
 - The header profile.
 
@@ -363,17 +425,32 @@ Request ops, unconditional (Goal 0008):
 3. `RemoveArrayElementsWhere responses_unresolvable_item` on `input`.
 4. A remote image URL in `input` is rejected with 400 before dispatch.
 5. Phase strip: `RemoveAtPath phase` on input messages.
-6. Default parameter filter: `temperature`/`top_p` removed for reasoning models, minus the dated
-   exceptions.
+6. Default parameter filter: `temperature`/`top_p` removed for reasoning models (no model
+   exemptions: the `*-codex` `top_p` exemption is a deleted GPT-5 shim).
 7. `ClampNumber max_output_tokens >= 16`.
 8. `RemoveAtPath stream` when it is `null` (M365 rejects null).
 9. Reasoning-effort clamp to the advertised set.
+10. `RewriteString subagent_marker_strip` on `instructions` and `input` text, then
+    `RemoveArrayElementsWhere subagent_marker_emptied` on `input` items and their content (also on
+    `/responses/input_tokens`).
+11. Legacy upgrade: `RenameKey reasoning.generate_summary -> reasoning.summary` unless `summary` is
+    set (decision 15). `max_output_tokens` is the current name.
 
-Request ops, configurable (Goal 0011): compaction slicing (`responsesApiAutoCompactInput`),
-context management injection, configured parameter filters. They run in ghc-proxy's order:
-compaction -> phase -> context management -> parameter filters -> output floor.
+Request ops, configurable (Goal 0011): compaction slicing
+(`RemoveArrayElementsWhere responses_before_latest_compaction`, enabled by
+`responsesApiAutoCompactInput`), context management injection, configured parameter filters. They
+run in ghc-proxy's order: compaction -> phase -> context management -> parameter filters -> output
+floor.
 
-Frame ops: `ResponsesStreamIdentityPatch` (stable `response.id`/`item_id`).
+Headers:
+
+- `X-Initiator` through `InitiatorResolution` (marker > header > inference). Responses turn
+  inference: the last `input` item has no role, or role `assistant` -> `agent`, else `user`
+  (ghc-proxy `hasAgentInitiator`).
+- `copilot-vision-request: true` when `input` contains an image.
+- The header profile.
+
+Frame ops: `ResponsesStreamIdentityPatch` (the stateful frame producer above).
 
 Frame observers: `ResponsesTerminalObserver`.
 

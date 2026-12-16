@@ -4,7 +4,7 @@ Status: Provisional
 Activation: refine against accepted earlier goals first.
 Prerequisite: 0013 accepted (may run in parallel with UI goals)
 Design: [harness-and-ci](../docs/design/harness-and-ci.md) (`release.yml`, tiers), [security](../docs/design/security.md)
-Parity rows: `debug [--json]`, `selfcheck [--json]`, `start --claude-code/-c`, `--proxy-env`, `--dump-failed-payloads/-D`
+Parity rows: `debug [--json]`, `selfcheck [--json]`, `start --claude-code/-c`, `--dump-failed-payloads/-D`
 / `DUMP_FAILED_PAYLOADS`, release binaries.
 Reference: ghc-proxy `src/{debug,selfcheck}.ts`, `src/selfcheck/*`, `src/start.ts` (claude-code prompts), `src/cli/{shell,proxy}.ts`,
 `.github/workflows/release.yml`, `docs/agent-reference.md`.
@@ -22,8 +22,6 @@ every tier-1 RID.
      integrity.
    - `--claude-code` driven with scripted stdin selects two models and prints the correct line for
      each shell (bash, zsh, fish, pwsh, cmd; table test).
-   - `--proxy-env` honors `HTTP(S)_PROXY`/`NO_PROXY` per URL (tested through the mock's CONNECT
-     front).
    - `--dump-failed-payloads` / `DUMP_FAILED_PAYLOADS` (parity):
      - only a `/responses` upstream 400 triggers a dump;
      - the dump is `<app dir>/dumps/<status>-<ts>.json` with mode `0600`, containing `{payload,

@@ -53,12 +53,13 @@ Priority: **P0** required for drop-in parity, **P1** expected before 1.0, **P2**
 
 | Surface | ghc-proxy source | ghcp slice | Pri | Goal |
 |---|---|---|---|---|
-| **Chat request shaping**: rebuild through `OpenAIChatAdapter` + `buildCapiExecutionPlan`, specified op by op in canonical-ir.md section 5 (`CopilotChatWire`): top-level/message/tool-call key allowlists, content normalization (`""`/`[]` -> `null`, single text part -> string), `stop` -> array, tool and `tool_choice` normalization, `thinking_budget` -> `reasoning_effort` (Claude profile keeps `thinking_budget`), `stream_options.include_usage` only when `stream`, cache checkpoints, `X-Initiator` (`X-Interaction-Type` first, then turns), `copilot-vision-request` | `src/adapters/openai-chat-adapter.ts`, `src/core/capi/{plan-builder,request-context,profile}.ts` | `CopilotChatWire` (request patch ops) | P0 | 0005 |
-| **Chat request defaults**: `max_tokens` defaulted from catalog `max_output_tokens`; for the `max_completion_tokens` model set (`gpt-5.4`, `gpt-5.4-*` + config) the value is sent as `max_completion_tokens` (ghc-proxy drops it: delta D10); image-only reject | `src/routes/chat-completions/handler.ts` | `CopilotChatWire` + `ChatCompletions` | P0 | 0005 |
+| **Chat request shaping**: rebuild through `OpenAIChatAdapter` + `buildCapiExecutionPlan`, specified op by op in canonical-ir.md section 5 (`CopilotChatWire`): top-level/message/tool-call key allowlists, content normalization (`""`/`[]` -> `null`, single text part -> string), `stop` -> array, tool and `tool_choice` normalization, `thinking_budget` -> `reasoning_effort` (Claude profile keeps `thinking_budget`), `stream_options.include_usage` only when `stream`, null-valued optional keys dropped (`temperature`/`top_p` keep `null`), empty `tool_calls` dropped, content parts projected to `type`/`text`/`image_url{url, detail}`, cache checkpoints, `X-Initiator` (subagent marker > `X-Interaction-Type` > turns), `copilot-vision-request` | `src/adapters/openai-chat-adapter.ts`, `src/core/capi/{plan-builder,request-context,profile}.ts` | `CopilotChatWire` (request patch ops) | P0 | 0005 |
+| **Chat request defaults**: output-token limit defaulted from catalog `max_output_tokens`; always sent as `max_completion_tokens` (decision 15; ghc-proxy sends `max_tokens`: delta); image-only reject | `src/routes/chat-completions/handler.ts` | `CopilotChatWire` + `ChatCompletions` | P0 | 0005 |
 | **Chat response shaping**: every response/chunk rebuilt to an allowlist (`id, object, created, model, system_fingerprint, usage, choices[index, finish_reason, logprobs, message/delta{role (not developer), content, reasoning_text, tool_calls}]`) | `src/adapters/openai-chat-adapter.ts#sanitizeResponse/sanitizeChunk` | `CopilotChatWire` (frame patch `ProjectObject`) | P0 | 0005 |
 | Error dialects (OpenAI envelope vs Anthropic `type:error`) | `src/server.ts#toErrorResponse`, `src/lib/error.ts` | `Kernel/ProxyErrors` + per-protocol error encoders | P0 | 0006 |
-| Native Messages shaping (canonical-ir.md section 5 `CopilotMessagesWire`): thinking-block filter, enabled->adaptive thinking (+ computed effort), `output_config` (removed for the rejecting quirk set, effort normalized, `format.name` dropped), exclusive temperature/top_p, max_tokens clamp, `citations` strip, mixed `search_result` flatten, cache_control normalization, beta-header strip, `X-Initiator: agent` always; native eligibility gated by `structured_outputs` + blocking quirk set | `src/transform/{sanitize,beta-headers}.ts`, `src/routes/messages/strategies/native-messages.ts` | `CopilotMessagesWire` (patch ops) | P0 | 0006 |
-| Copilot header profile (`X-Initiator`, interaction/session/agent-task ids, `x-session-id` alias, vision flag) and subagent-marker stripping (string rewrite, empty `system` removal) | `src/core/capi/*`, `src/clients/api-config.ts` | `CopilotRequestHeaders` | P0 | 0005 (chat), 0006 (messages) |
+| Native Messages shaping (canonical-ir.md section 5 `CopilotMessagesWire`): thinking-block filter, enabled->adaptive thinking (+ computed effort), `output_config` (removed for the rejecting quirk set, effort normalized, `format.name` dropped), exclusive temperature/top_p, max_tokens clamp, `citations` strip, mixed `search_result` flatten, cache_control normalization, beta-header strip, `X-Initiator: agent` always; native eligibility for structured output gated by `structured_outputs`, the blocking quirk set and `MODELS_REJECTING_OUTPUT_CONFIG` (`supportsOutputConfig`) | `src/transform/{sanitize,beta-headers}.ts`, `src/routes/messages/strategies/native-messages.ts` | `CopilotMessagesWire` (patch ops) | P0 | 0006 |
+| Copilot header profile (`X-Initiator` with marker > header > per-wire inference, interaction/session/agent-task ids from header or marker, `x-session-id` alias, vision flag) and subagent-marker stripping (string rewrite, then removal of emptied messages/parts/blocks/input items and empty `system`) | `src/core/capi/*`, `src/clients/api-config.ts`, `src/transform/context-management.ts#hasAgentInitiator` | `CopilotRequestHeaders`, `InitiatorResolution` | P0 | 0005 (chat), 0006 (messages), 0008 (responses, incl. `input_tokens`) |
+| Legacy inbound fields upgraded to current names, never sent upstream (decision 15; list in canonical-ir.md section 4): Chat `max_tokens`, `functions`/`function_call`, function messages; Responses `reasoning.generate_summary`; Messages `output_format` | `src/ingest/validation/*` (`.loose()` forward or drop) | inbound decoders + wire op "legacy upgrade" | P0 | 0005, 0006, 0008 |
 | Messages -> Chat translation (+ stream transducer, tool-arg buffering) | `src/translator/anthropic/*`, `src/adapters/*`, `src/core/*` | `AnthropicMessagesProtocol` + `CopilotChatWire` via IR | P0 | 0007 |
 | Messages -> Responses translation (+ stream, reasoning/compaction carriers) | `src/translator/responses/{anthropic-to-responses,responses-to-anthropic,responses-stream-translator,signature-codec}.ts` | `AnthropicMessagesProtocol` + `CopilotResponsesWire` via IR | P0 | 0009 |
 | Tool-argument whitespace runaway guard on translated streams | `src/translator/responses/function-call-stream-guard.ts` | `Kernel/Conversation` stream guard used by wire decoders | P0 | 0009 |
@@ -72,7 +73,7 @@ Priority: **P0** required for drop-in parity, **P1** expected before 1.0, **P2**
 | Responses request policies, configurable: compaction slicing (`responsesApiAutoCompactInput`), context management (`responsesApiAutoContextManagement`, `...Models`), configured parameter filters (`responsesApiParameterFilters`, `...ReplaceDefault`) | `src/transform/{parameter-filter,context-management,responses-upstream,responses-input}.ts` | `CopilotResponsesWire` + `ModelRoutingPolicy` | P0 | 0011 |
 | Usage mapping (cache read/write, reasoning tokens) per protocol | `src/translator/*` usage mappers | IR `TokenUsage` + encoders | P0 | 0007, 0009 |
 | Exact model lookup + dash/dot correction | `src/transform/resolve-model.ts`, `src/lib/model-resolver.ts` | `ModelResolution` | P0 | 0005 |
-| `modelRewrites`, Claude family fallback (`modelFallback`, `MODEL_FALLBACK_CLAUDE_*`; unified across paths, delta D5), small-model compact routing, `modelReasoningEfforts`, `chatCompletionsUseMaxCompletionTokens`, `acceptToolReference`, `useFunctionApplyPatch` | `src/transform/*`, `src/lib/model-resolver.ts`, `src/state/config-store.ts` | `ModelRoutingPolicy` | P0 | 0011 |
+| `modelRewrites`, Claude family fallback (`modelFallback`, `MODEL_FALLBACK_CLAUDE_*`; unified across paths, delta D5), small-model compact routing, `modelReasoningEfforts`, `acceptToolReference`, `useFunctionApplyPatch` (`chatCompletionsUseMaxCompletionTokens` is a deleted shim) | `src/transform/*`, `src/lib/model-resolver.ts`, `src/state/config-store.ts` | `ModelRoutingPolicy` | P0 | 0011 |
 | Overload model fallback (`overloadFallbacks`, one hop after terminal 529; re-resolves, re-selects wire and re-encodes in `GenerativePipelineRunner`) | `src/pipeline/runner.ts`, `src/pipeline/fallback-eligibility.ts` | `GenerativePipeline` | P1 | 0012 (same wire), 0011 (cross wire) |
 | Upstream queue: concurrency (default 10), FIFO, depth 1000 -> 503, 429 account / 529 model cooldowns, retries 0..2, recovery budget, backoff | `src/clients/upstream-queue*.ts`, `docs/design/upstream-request-queue.md` | `UpstreamAdmission`, `UpstreamRecovery` | P0 | 0012 |
 | Timeouts (`--upstream-timeout`, `--idle-timeout`), client-abort propagation | `src/lib/request-timeout.ts`, `src/lib/upstream-signal.ts` | `UpstreamDispatch`, `Hosting` | P0 | 0012 |
@@ -109,7 +110,7 @@ Priority: **P0** required for drop-in parity, **P1** expected before 1.0, **P2**
 | `start` flags: `--upstream-timeout`, `--idle-timeout`, `--upstream-queue-*`, `--upstream-recovery-budget`, `--rate-limit/-r`, `--wait/-w`, `--manual` | `src/start.ts` | `StartCommand` | P0/P1 | 0012 |
 | `start` flags: `--ghe-domain/--ghe`, `--upstream github\|m365`, `--msc-auth-exe`, `--msc-auth-account` | `src/start.ts` | `StartCommand` | P1 | 0013, 0019 |
 | `start --claude-code/-c`: two interactive model `select` prompts, then a shell-aware env/launch line | `src/start.ts`, `src/cli/shell.ts` | `ClaudeCodeLaunchLine` | P1 | 0021 |
-| `start --proxy-env` (per-URL proxy from env) | `src/cli/proxy.ts` | `UpstreamProxyFromEnv` | P1 | 0021 |
+| `start --proxy-env` / `GHCP_USE_ENV_PROXY=1` (per-URL proxy from env; `UpstreamProxyMode`) | `src/cli/proxy.ts` | `UpstreamProxyFromEnv` | P1 | 0004 |
 | `start --dump-failed-payloads/-D`, `DUMP_FAILED_PAYLOADS`: on a `/responses` upstream 400, write `{payload, status, message}` to `<app dir>/dumps/<status>-<ts>.json`, keep newest 20 | `src/start.ts`, `src/routes/responses/strategy.ts` | `FailedPayloadDump` | P1 | 0021 |
 | Startup banner after bind; graceful SIGINT/SIGTERM drain | `src/cli/startup-banner.ts`, `src/start.ts` | `StartCommand`, `Hosting` | P0 | 0004 |
 | `auth` (`--account`, `--ghe-domain/--ghe`, `--show-token`, `--verbose`) | `src/auth.ts` | `AuthCommand` | P0 | 0003 |
@@ -144,21 +145,32 @@ Priority: **P0** required for drop-in parity, **P1** expected before 1.0, **P2**
 
 ## Intentional behavior deltas (complete list)
 
-Each delta that changes upstream or client bytes has an entry in
-`bench/scenarios/known-deltas.json`. `bench equivalence` normalizes those entries, and only those:
-today, `max_completion_tokens` restoration on the rename model set. Benchmark scenarios
-additionally use models outside that set, so headline rows exercise no delta at all.
+Every row carries a `Bytes` tag: `upstream` (changes the request ghcp sends upstream), `client`
+(changes bytes returned to the client) or `none`. `bench/scenarios/known-deltas.json` has exactly
+one entry per row tagged `upstream` or `client`, keyed by the row id, and each entry is either a
+normalization or `exclude` (scenarios that trigger it are not compared). `bench equivalence` applies
+those entries and nothing else, and `self-test` fails if the entry ids and the tagged row ids differ.
 
-| Delta | Reason |
-|---|---|
-| Claude-family fallback applies on every generative path, not only where the chat adapter plans (D5) | IR makes model resolution path-independent |
-| Chat clients can reach Responses-only and Messages-only models, on by default (D6) | 3 x 3 combinations come free with the IR |
-| Separate app dir; schema-compatible files (canonical Base64 tokens). On Windows the token value is a `dpapi:v1:` envelope that ghc-proxy cannot read (D9) | Security (security.md); `import-ghc-proxy` bridges one way |
-| Chat `max_tokens` on `max_completion_tokens` models is sent as `max_completion_tokens`; ghc-proxy renames it and then loses it in `OpenAIChatAdapter.toConversation`, sending no limit (D10) | ghc-proxy bug (`chat-completions/handler.ts` rename before the adapter reads `max_tokens`) |
-| Device flow honors `slow_down` (+5 s interval) and stops on `expired_token`/`access_denied` (D10) | ghc-proxy ignores both (`github-client.ts#pollAccessToken`); RFC 8628 behavior |
-| `GHCP_GITHUB_TOKEN` env origin added; `GH_TOKEN` not read outside the container image | Avoid silently picking up the `gh` CLI's token |
-| Tokenizer embeds o200k_base and cl100k_base only; other encodings fall back to o200k_base with an effect counter (ghc-proxy also bundles p50k/r50k/p50k_edit) | Binary size and cold start (M6/M7); Copilot catalogs report o200k/cl100k |
-| Dropped unknown fields are counted (`lossy_field_ignored:<path>`) and visible in the dashboard | Observability only; wire behavior unchanged |
+| Id | Delta | Bytes | Reason |
+|---|---|---|---|
+| `family-fallback` | Claude-family fallback applies on every generative path, not only where the chat adapter plans (D5), so the upstream `model` can differ | upstream | IR makes model resolution path-independent. Entry: `exclude` (bench models are exact catalog hits) |
+| `cross-wire-reach` | Chat clients can reach Responses-only and Messages-only models, on by default (D6) | upstream | 3 x 3 combinations come free with the IR. Entry: `exclude` |
+| `app-dir` | Separate app dir; schema-compatible files (canonical Base64 tokens). On Windows the token value is a `dpapi:v1:` envelope that ghc-proxy cannot read (D9) | none | Security (security.md); `import-ghc-proxy` bridges one way |
+| `chat-token-field` | Chat always sends `max_completion_tokens`, including the catalog default; ghc-proxy sends `max_tokens` (and for its `gpt-5.4` set renames it, then loses the value) | upstream | Decision 15. Entry: normalize key `max_tokens` <-> `max_completion_tokens` with equal value |
+| `legacy-upgrade` | Deprecated inbound fields are upgraded (canonical-ir.md section 4): ghc-proxy forwards, drops or rejects them | upstream, client | Decision 15. Entry: `exclude` (scenarios send current fields only, apart from Chat `max_tokens`, covered by `chat-token-field`) |
+| `gpt5-shims` | GPT-5-only shims deleted (see "Deleted shims") | upstream | Decision 16. Entry: `exclude` (no GPT-5 model in any scenario) |
+| `device-flow` | Device flow honors `slow_down` (+5 s interval) and stops on `expired_token`/`access_denied` (D10) | none | ghc-proxy ignores both (`github-client.ts#pollAccessToken`); RFC 8628 behavior |
+| `token-env` | `GHCP_GITHUB_TOKEN` env origin added; `GH_TOKEN` not read outside the container image | none | Avoid silently picking up the `gh` CLI's token |
+| `tokenizer` | Tokenizer embeds o200k_base and cl100k_base only; other encodings fall back to o200k_base with an effect counter (ghc-proxy also bundles p50k/r50k/p50k_edit), so `count_tokens` can differ | client | Binary size and cold start (M6/M7); Copilot catalogs report o200k/cl100k. Entry: `exclude` (scenario models use o200k/cl100k) |
+| `lossy-counted` | Dropped unknown fields are counted (`lossy_field_ignored:<path>`) and visible in the dashboard | none | Observability only; wire behavior unchanged |
+
+## Deleted shims (GPT-5 series retired, decision 16)
+
+| ghc-proxy shim | Source | Reason |
+|---|---|---|
+| `DEFAULT_MAX_COMPLETION_TOKENS_MODELS = ['gpt-5.4', 'gpt-5.4-*']` and the `max_tokens` -> `max_completion_tokens` rename (`applyChatCompletionsTokenParam`, also used by the Responses -> Chat bridge) | `src/transform/parameter-filter.ts:147-190`, `src/routes/chat-completions/handler.ts`, `src/translator/responses/responses-to-chat.ts:270` | Only GPT-5 models needed it; decision 15 sends `max_completion_tokens` for every model |
+| `chatCompletionsUseMaxCompletionTokens` config key | `src/state/config-store.ts:82` | Extended the list above. ghcp still parses it (config resilience) and ignores it with a one-line warning |
+| `REASONING_PARAM_EXEMPTIONS` (`*-codex`, `*-codex-*` keep `top_p`) | `src/transform/parameter-filter.ts:20-32` | Probed only on `gpt-5.3-codex`; every reasoning model now gets the default `temperature`/`top_p` strip |
 
 ## Dropped or replaced
 
