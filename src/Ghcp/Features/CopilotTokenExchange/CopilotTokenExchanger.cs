@@ -2,6 +2,7 @@ using System.Text.Json;
 using Ghcp.Features.CopilotRequestHeaders;
 using Ghcp.Features.GhcpConfiguration;
 using Ghcp.Features.UpstreamDispatch;
+using Ghcp.Kernel.UpstreamCredentials;
 
 namespace Ghcp.Features.CopilotTokenExchange;
 
@@ -9,20 +10,28 @@ public static class CopilotTokenExchanger
 {
     private static readonly TimeSpan ExchangeTimeout = TimeSpan.FromSeconds(30);
 
-    public static async Task<CopilotUpstream> ExchangeAsync(
-        GhcpRuntimeOptions options,
+    public static bool IsTransientStatus(int statusCode) =>
+        statusCode is 408 or 429 or 500 or 502 or 503 or 504 or 529;
+
+    public static async Task<CopilotTokenLease> ExchangeAsync(
+        Uri gitHubApiBaseUrl,
+        string gitHubToken,
+        CopilotAccountType accountType,
         IHttpClientFactory httpClientFactory,
+        TimeProvider timeProvider,
         CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(options);
+        ArgumentNullException.ThrowIfNull(gitHubApiBaseUrl);
+        ArgumentException.ThrowIfNullOrEmpty(gitHubToken);
         ArgumentNullException.ThrowIfNull(httpClientFactory);
+        ArgumentNullException.ThrowIfNull(timeProvider);
 
         HttpClient client = httpClientFactory.CreateClient(CopilotHttpClientSetup.GitHubClientName);
 
         using var request = new HttpRequestMessage(
             HttpMethod.Get,
-            new Uri(options.GitHubApiBaseUrl, "copilot_internal/v2/token"));
-        CopilotHeaders.ApplyGitHubApi(request, options.GitHubToken);
+            new Uri(gitHubApiBaseUrl, "copilot_internal/v2/token"));
+        CopilotHeaders.ApplyGitHubApi(request, gitHubToken);
 
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         timeout.CancelAfter(ExchangeTimeout);
@@ -36,47 +45,77 @@ public static class CopilotTokenExchanger
 
             if (!response.IsSuccessStatusCode)
             {
+                int statusCode = (int)response.StatusCode;
                 throw new CopilotTokenExchangeException(
-                    $"token exchange failed: HTTP {(int)response.StatusCode}");
+                    $"token exchange failed: HTTP {statusCode}",
+                    statusCode,
+                    IsTransientStatus(statusCode));
             }
 
             byte[] payload = await response.Content.ReadAsByteArrayAsync(timeout.Token);
 
-            if (!TryReadToken(payload, out string? token, out string? apiBase))
+            if (!TryReadToken(payload, out string token, out string? apiBase, out long expiresAtUnix, out int refreshIn))
             {
                 throw new CopilotTokenExchangeException(
-                    "token exchange failed: response does not carry token and endpoints.api");
+                    "token exchange failed: response does not carry a valid token");
             }
 
-            if (!GhcpApiBaseUrl.TryCreate(apiBase, out Uri? apiUri, out _))
+            Uri apiUri;
+            if (!string.IsNullOrEmpty(apiBase))
             {
-                throw new CopilotTokenExchangeException(
-                    "token exchange failed: endpoints.api must be an https URL unless the host is loopback");
+                if (!GhcpApiBaseUrl.TryCreate(apiBase, out Uri? parsedApiUri, out _))
+                {
+                    throw new CopilotTokenExchangeException(
+                        "token exchange failed: endpoints.api must be an https URL unless the host is loopback");
+                }
+
+                apiUri = parsedApiUri!;
+            }
+            else
+            {
+                apiUri = CopilotAccountTypeDefaults.FallbackApiBase(accountType);
             }
 
-            return new CopilotUpstream(apiUri!, token!);
+            DateTimeOffset expiresAt = expiresAtUnix > 0
+                ? DateTimeOffset.FromUnixTimeSeconds(expiresAtUnix)
+                : timeProvider.GetUtcNow() + TimeSpan.FromSeconds(refreshIn);
+
+            return new CopilotTokenLease(new UpstreamBearer(apiUri, token, expiresAt), refreshIn);
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
             throw;
         }
-        catch (JsonException)
+        catch (CopilotTokenExchangeException)
         {
-            throw new CopilotTokenExchangeException("token exchange failed: response is not valid JSON");
+            throw;
+        }
+        catch (JsonException ex)
+        {
+            throw new CopilotTokenExchangeException("token exchange failed: response is not valid JSON", innerException: ex);
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or IOException)
         {
             throw new CopilotTokenExchangeException(
                 timeout.IsCancellationRequested
                     ? "token exchange failed: GitHub API timed out"
-                    : "token exchange failed: GitHub API unreachable");
+                    : "token exchange failed: GitHub API unreachable",
+                isTransient: true,
+                innerException: ex);
         }
     }
 
-    private static bool TryReadToken(byte[] payload, out string token, out string apiBase)
+    private static bool TryReadToken(
+        byte[] payload,
+        out string token,
+        out string? apiBase,
+        out long expiresAtUnix,
+        out int refreshIn)
     {
         token = string.Empty;
-        apiBase = string.Empty;
+        apiBase = null;
+        expiresAtUnix = 0;
+        refreshIn = 1500;
 
         var reader = new Utf8JsonReader(payload);
 
@@ -96,9 +135,33 @@ public static class CopilotTokenExchanger
 
                 token = reader.GetString() ?? string.Empty;
             }
+            else if (reader.ValueTextEquals("expires_at"))
+            {
+                if (!reader.Read() || reader.TokenType != JsonTokenType.Number || !reader.TryGetInt64(out expiresAtUnix))
+                {
+                    return false;
+                }
+            }
+            else if (reader.ValueTextEquals("refresh_in"))
+            {
+                if (!reader.Read() || reader.TokenType != JsonTokenType.Number || !reader.TryGetInt32(out refreshIn) || refreshIn <= 0)
+                {
+                    return false;
+                }
+            }
             else if (reader.ValueTextEquals("endpoints"))
             {
-                if (!reader.Read() || reader.TokenType != JsonTokenType.StartObject)
+                if (!reader.Read())
+                {
+                    return false;
+                }
+
+                if (reader.TokenType == JsonTokenType.Null)
+                {
+                    continue;
+                }
+
+                if (reader.TokenType != JsonTokenType.StartObject)
                 {
                     return false;
                 }
@@ -107,12 +170,20 @@ public static class CopilotTokenExchanger
                 {
                     if (reader.ValueTextEquals("api"))
                     {
-                        if (!reader.Read() || reader.TokenType != JsonTokenType.String)
+                        if (!reader.Read())
                         {
                             return false;
                         }
 
-                        apiBase = reader.GetString() ?? string.Empty;
+                        if (reader.TokenType == JsonTokenType.String)
+                        {
+                            string? raw = reader.GetString();
+                            apiBase = string.IsNullOrWhiteSpace(raw) ? null : raw;
+                        }
+                        else if (reader.TokenType != JsonTokenType.Null)
+                        {
+                            return false;
+                        }
                     }
                     else
                     {
@@ -126,6 +197,6 @@ public static class CopilotTokenExchanger
             }
         }
 
-        return token.Length > 0 && apiBase.Length > 0;
+        return token.Length > 0;
     }
 }

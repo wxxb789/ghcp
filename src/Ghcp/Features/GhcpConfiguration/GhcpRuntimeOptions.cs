@@ -14,7 +14,17 @@ public sealed class GhcpRuntimeOptions
 
     public required Uri GitHubApiBaseUrl { get; init; }
 
+    public string AccountType { get; init; } = "individual";
+
+    public bool ShowToken { get; init; }
+
     public Func<HttpMessageHandler>? PrimaryHandlerFactory { get; init; }
+
+    public TimeProvider? TimeProvider { get; init; }
+
+    public TextWriter? ConsoleOut { get; init; }
+
+    public TextWriter? ConsoleError { get; init; }
 
     public override string ToString() => $"GhcpRuntimeOptions({Host}:{Port})";
 }

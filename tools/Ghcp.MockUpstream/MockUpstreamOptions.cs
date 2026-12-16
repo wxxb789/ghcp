@@ -14,6 +14,24 @@ public sealed record MockUpstreamOptions
 
     public string? TokenBody { get; init; }
 
+    public int? TokenRefreshIn { get; init; }
+
+    public long? TokenExpiresAt { get; init; }
+
+    public bool OmitEndpointsApi { get; init; }
+
+    public int DeviceCodeInterval { get; init; } = 5;
+
+    public int DeviceCodeExpiresIn { get; init; } = 900;
+
+    public int? DeviceCodeStatus { get; init; }
+
+    public string? DeviceScript { get; init; }
+
+    public int? UserStatus { get; init; }
+
+    public string? AcceptedGitHubToken { get; init; }
+
     public bool HoldStreamUntilReleased { get; init; }
 
     public string? ApiBaseOverride { get; init; }

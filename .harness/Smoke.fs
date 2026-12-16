@@ -7,6 +7,7 @@ module Smoke =
     open System.Net
     open System.Net.Http
     open System.Net.Http.Headers
+    open System.Security.Cryptography
     open System.Text
     open System.Text.Json
 
@@ -77,19 +78,170 @@ module Smoke =
         let arguments = [ "--port"; string port; "--scenarios"; Path.Combine(root, "bench", "scenarios") ] @ extraArguments
         port, Proc.startReady root "mock" [ ("GHCP_MOCK_CAPTURE_DIR", captureDirectory) ] executable arguments port
 
-    let private startGhcp (root: string) (executable: string) (mockPort: int) : int * Proc.ChildProcess =
+    let private startGhcpWithEnv
+        (root: string)
+        (executable: string)
+        (env: (string * string) list)
+        (arguments: string list)
+        : int * Proc.ChildProcess =
         let port = Proc.findFreePort ()
+        let allArgs = [ "start"; "--port"; string port ] @ arguments
+        port, Proc.startReady root "ghcp" env executable allArgs port
 
-        let arguments =
-            [ "start"
-              "--port"
-              string port
-              "--github-token"
+    let private startGhcp (root: string) (executable: string) (mockPort: int) : int * Proc.ChildProcess =
+        startGhcpWithEnv
+            root
+            executable
+            []
+            [ "--github-token"
               "mock-github-token"
               "--github-api-base-url"
               sprintf "http://127.0.0.1:%d" mockPort ]
 
-        port, Proc.startReady root "ghcp" [] executable arguments port
+    let private countCapturedPaths (captureDirectory: string) (expectedPath: string) : int =
+        if not (Directory.Exists captureDirectory) then
+            0
+        else
+            Directory.GetFiles(captureDirectory, "requests-*.jsonl")
+            |> Array.sumBy (fun file ->
+                File.ReadAllLines file
+                |> Array.filter (fun line ->
+                    if String.IsNullOrWhiteSpace line then
+                        false
+                    else
+                        try
+                            use doc = JsonDocument.Parse line
+                            doc.RootElement.GetProperty("path").GetString() = expectedPath
+                        with _ ->
+                            false)
+                |> Array.length)
+
+    let private runAuthAndImportCases
+        (root: string)
+        (ghcpExecutable: string)
+        (mockExecutable: string)
+        (clients: System.Collections.Generic.List<Proc.ChildProcess>)
+        (results: ResizeArray<SmokeCase>)
+        : unit =
+        let scratchRoot = Path.Combine(Path.GetTempPath(), sprintf "ghcp-smoke-0003-%s" (Guid.NewGuid().ToString("N")))
+        let ghcpHome = Path.Combine(scratchRoot, "ghcp-home")
+        let authCapture = Path.Combine(scratchRoot, "capture")
+        let importSource = Path.Combine(scratchRoot, "ghc-proxy-src")
+        let importDest = Path.Combine(scratchRoot, "ghcp-import-dest")
+        Directory.CreateDirectory authCapture |> ignore
+        Directory.CreateDirectory importSource |> ignore
+
+        try
+            let mockPort, mockChild =
+                startMock
+                    root
+                    mockExecutable
+                    authCapture
+                    [ "--device-script"; "pending,token"; "--device-interval"; "0" ]
+            clients.Add mockChild
+
+            let mockUrl = sprintf "http://127.0.0.1:%d" mockPort
+            let authEnvStart =
+                [ ("GHCP_HOME", ghcpHome)
+                  ("GHCP_GITHUB_BASE_URL", mockUrl)
+                  ("GHCP_GITHUB_API_BASE_URL", mockUrl) ]
+
+            let authEnvCapture =
+                authEnvStart |> List.map (fun (k, v) -> k, Some v)
+
+            let authRun =
+                Proc.runCapture
+                    root
+                    authEnvCapture
+                    (Some(TimeSpan.FromSeconds 30.0))
+                    ghcpExecutable
+                    [ "auth" ]
+
+            let credsPath = Path.Combine(ghcpHome, "credentials.json")
+            let credsExists = File.Exists credsPath
+
+            let platformCredsOk, platformDetail =
+                if not credsExists then
+                    false, "credentials.json missing"
+                elif OperatingSystem.IsWindows() then
+                    let content = File.ReadAllText credsPath
+                    let hasDpapi = content.Contains("dpapi:v1:", StringComparison.Ordinal)
+                    hasDpapi, sprintf "dpapi:v1: %b" hasDpapi
+                else
+                    let dirMode = File.GetUnixFileMode ghcpHome
+                    let fileMode = File.GetUnixFileMode credsPath
+                    let expectedDir = UnixFileMode.UserRead ||| UnixFileMode.UserWrite ||| UnixFileMode.UserExecute
+                    let expectedFile = UnixFileMode.UserRead ||| UnixFileMode.UserWrite
+                    let ok = dirMode = expectedDir && fileMode = expectedFile
+                    ok, sprintf "dir=%O file=%O" dirMode fileMode
+
+            results.Add
+                { Name = "auth device-flow pending,token"
+                  Passed = authRun.ExitCode = 0 && credsExists && platformCredsOk
+                  Detail = sprintf "exit %d, %s" authRun.ExitCode platformDetail }
+
+            if authRun.ExitCode = 0 && credsExists then
+                let startPort, startChild = startGhcpWithEnv root ghcpExecutable authEnvStart []
+                clients.Add startChild
+
+                let client = createClient ()
+                try
+                    let s1Request = File.ReadAllBytes(scenePath root "s1" "request.json")
+                    let s1Expected = File.ReadAllBytes(scenePath root "s1" "response.json")
+                    let chatUrl = sprintf "http://127.0.0.1:%d/chat/completions" startPort
+                    let controlUrl = sprintf "http://127.0.0.1:%d/__mock/control" mockPort
+
+                    let firstChat = post client chatUrl s1Request
+                    results.Add
+                        { Name = "start from store chat S1"
+                          Passed = firstChat.Status = 200 && bytesEqual firstChat.Body s1Expected
+                          Detail = sprintf "status %d, %d bytes" firstChat.Status firstChat.Body.Length }
+
+                    postControl client controlUrl """{"revokeCopilotTokens":true}"""
+                    let replayedChat = post client chatUrl s1Request
+                    let exchanges = countCapturedPaths authCapture "/copilot_internal/v2/token"
+
+                    results.Add
+                        { Name = "revokeCopilotTokens replay S1"
+                          Passed = replayedChat.Status = 200 && bytesEqual replayedChat.Body s1Expected && exchanges = 2
+                          Detail = sprintf "status %d, exchanges %d" replayedChat.Status exchanges }
+                finally
+                    client.Dispose()
+
+            let srcCredsPath = Path.Combine(importSource, "credentials.json")
+            let srcConfigPath = Path.Combine(importSource, "config.json")
+            File.WriteAllText(
+                srcCredsPath,
+                "{\n  \"version\": 1,\n  \"activeAccount\": \"default\",\n  \"accounts\": {\n    \"default\": {\n      \"githubToken\": \"Z2h1X0ZBS0VfMDAwMQ==\"\n    }\n  }\n}\n"
+            )
+            File.WriteAllText(srcConfigPath, """{"port":4141}""")
+            let credsHashBefore = SHA256.HashData(File.ReadAllBytes srcCredsPath)
+            let configHashBefore = SHA256.HashData(File.ReadAllBytes srcConfigPath)
+
+            let importRun =
+                Proc.runCapture
+                    root
+                    [ ("GHCP_HOME", Some importDest) ]
+                    (Some(TimeSpan.FromSeconds 30.0))
+                    ghcpExecutable
+                    [ "import-ghc-proxy"; "--from"; importSource ]
+
+            let credsHashAfter = SHA256.HashData(File.ReadAllBytes srcCredsPath)
+            let configHashAfter = SHA256.HashData(File.ReadAllBytes srcConfigPath)
+            let hashesUnchanged = bytesEqual credsHashBefore credsHashAfter && bytesEqual configHashBefore configHashAfter
+            let importedCredsExists = File.Exists(Path.Combine(importDest, "credentials.json"))
+            let importedConfigExists = File.Exists(Path.Combine(importDest, "config.json"))
+
+            results.Add
+                { Name = "import-ghc-proxy fixture"
+                  Passed = importRun.ExitCode = 0 && hashesUnchanged && importedCredsExists && importedConfigExists
+                  Detail = sprintf "exit %d, sourceUnchanged=%b" importRun.ExitCode hashesUnchanged }
+        finally
+            try
+                if Directory.Exists scratchRoot then
+                    Directory.Delete(scratchRoot, recursive = true)
+            with _ ->
+                ()
 
     let private runChatCases (root: string) (client: HttpClient) (ghcpPort: int) (results: ResizeArray<SmokeCase>) : unit =
         for path in [ "/chat/completions"; "/v1/chat/completions" ] do
@@ -241,6 +393,8 @@ module Smoke =
                 { Name = "non-loopback bind warning"
                   Passed = exposed.ExitCode <> 0 && warningOnStderr
                   Detail = sprintf "exit %d, stderr %s" exposed.ExitCode (truncate (Encoding.UTF8.GetBytes exposed.Stderr)) }
+
+            runAuthAndImportCases root ghcp.Executable mock.Executable clients results
 
             List.ofSeq results
         finally

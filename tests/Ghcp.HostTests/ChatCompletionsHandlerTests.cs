@@ -3,6 +3,7 @@ using System.Text.Json;
 using Ghcp.Features.ChatCompletions;
 using Ghcp.Features.GenerativePipeline;
 using Ghcp.Features.UpstreamDispatch;
+using Ghcp.Kernel.UpstreamCredentials;
 using Microsoft.AspNetCore.Http;
 
 namespace Ghcp.HostTests;
@@ -31,9 +32,15 @@ public sealed class ChatCompletionsHandlerTests
 
     private static ChatCompletionsHandler CreateHandler()
     {
-        var upstream = new CopilotUpstreamState();
-        upstream.Initialize(new CopilotUpstream(new Uri("http://127.0.0.1:1/"), "test-bearer"));
+        var source = new StaticBearer(new UpstreamBearer(new Uri("http://127.0.0.1:1/"), "test-bearer", DateTimeOffset.UtcNow.AddHours(1)));
         var dispatcher = new UpstreamDispatcher(new UnreachableHttpClientFactory());
-        return new ChatCompletionsHandler(new GenerativePipelineRunner(dispatcher, upstream));
+        return new ChatCompletionsHandler(new GenerativePipelineRunner(dispatcher, source));
+    }
+
+    private sealed class StaticBearer(UpstreamBearer bearer) : IUpstreamBearerSource
+    {
+        public ValueTask<UpstreamBearer> GetBearerAsync(CancellationToken cancellationToken) => ValueTask.FromResult(bearer);
+
+        public ValueTask<UpstreamBearer?> RefreshAfterUnauthorizedAsync(CancellationToken cancellationToken) => ValueTask.FromResult<UpstreamBearer?>(null);
     }
 }

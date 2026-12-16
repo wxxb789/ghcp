@@ -5,4 +5,7 @@ useDefault = true
 
 [allowlist]
 description = "Fake credential literals used by tests and smoke runs"
-regexes = ['ghp_smoke_secret_0001']
+regexes = [
+  'ghp_smoke_secret_0001',
+  'Z2h1X0ZBS0[A-Za-z0-9+/=]+',
+]
