@@ -202,7 +202,7 @@ with `PATH=C:\Windows\System32;C:\Windows`. Results:
   | exe dir | loads | error 126 |
   | CWD | loads | error 126 |
 
-  This is the 0019 test.
+  This is the 0019a test (CL-8).
 
 Compiled-in NativeInterop marker (R3-8): spike A2's `Ondemand.exe` (NativeAOT, NativeInterop compiled in)
 contains the UTF-8 string `Microsoft.Identity.Client.NativeInterop.dll` 1x and `...NativeInterop.Core` 0x.

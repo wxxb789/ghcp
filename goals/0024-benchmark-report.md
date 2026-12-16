@@ -2,7 +2,7 @@
 
 Status: Provisional
 Activation: refine against accepted earlier goals first.
-Prerequisite: 0023 accepted and every P0/P1 goal (0001-0021) accepted
+Prerequisite: 0023 accepted and every P0/P1 goal (0001-0021, including 0019a and 0019b) accepted
 Design: [performance](../docs/design/performance.md), [parity-matrix](../docs/design/parity-matrix.md)
 
 ## Intended advance
