@@ -1,11 +1,15 @@
-# Every allowlist entry below is a fake value used by tests and smoke runs.
+# Every allowlist entry below is a fake value used by tests and smoke runs, or a public identifier.
 
 [extend]
 useDefault = true
 
 [allowlist]
-description = "Fake credential literals used by tests and smoke runs"
+description = "Fake credential literals used by tests and smoke runs; public interface GUIDs"
 regexes = [
   'ghp_smoke_secret_0001',
+  # WinRT/COM IIDs (e.g. the WAM pinterface IIDs in docs/design) are public interface identifiers
+  # published in Windows SDK headers and winmd metadata, not secrets. Anchored to a whole canonical
+  # lowercase GUID (8-4-4-4-12 hex), so it never matches a token that merely contains one.
+  '''^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$''',
   'Z2h1X0ZBS0[A-Za-z0-9+/=]+',
 ]
