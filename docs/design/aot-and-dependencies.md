@@ -79,24 +79,41 @@ field pins pnpm): `svelte` 5.x, `vite`, `@sveltejs/vite-plugin-svelte`, `typescr
   `LibraryImport`).
 - **Reachability.** Both backends live in `Platform/Windows/` behind `[SupportedOSPlatform("windows")]`,
   selected in `PlatformRegistration` behind `OperatingSystem.IsWindows()`. ILC folds that check per RID,
-  so Linux and macOS link neither backend (an earlier spike saw a guarded graph dropped completely). Goal
-  0019 measures the Unix delta.
+  and evidence "Fold test" shows a guarded MSAL graph removed from a win-x64 binary. Goal 0019 measures
+  the Unix delta.
 - **Order.** `m365.authBackends`, default `["winrt", "msal"]`: B first, A only when B fails (slice-map.md
   `M365BrokerChain`).
 - **Backend B (primary), `WinRtM365TokenBroker`: WAM through WinRT.**
   - `[LibraryImport("combase.dll")]` for `RoGetActivationFactory` and the HSTRING functions. Vtable calls
     use `delegate* unmanaged[Stdcall]`. A static native `AsyncOperationCompletedHandler<T>`
     (`[UnmanagedCallersOnly]`, agile) bridges `IAsyncOperation<T>` to `Task`. IIDs and vtable slots are
-    constants read from `Windows.winmd`, and a CodecTests table pins them (spike B2: 181 lines, 0 warnings).
+    constants (spike B2: 181 lines, 0 warnings). The interactive call's riid is
+    `IAsyncOperation<WebTokenRequestResult>` `0a815852-7c44-5674-b3d2-fa2e4c1e46c9`. A Windows CodecTests
+    test derives every GUID and method ordinal from `%WINDIR%\System32\WinMetadata\Windows.Security.winmd`
+    and `Windows.Foundation.winmd` (present on every Windows host) with `System.Reflection.Metadata`,
+    computes the pinterface IIDs (WinRT SHA-1 v5 algorithm), and compares them with the constants. Off
+    Windows it is skipped and reported as skipped.
+  - *Ownership and threading* (`WinRtHString`, `WinRtRef` disposable wrappers):
+    - ghcp deletes every HSTRING it creates after the call, and deletes out-HSTRINGs after reading them;
+    - every out-interface is released by the caller;
+    - after `GetResults`, the operation gets `IAsyncInfo.Close` then `Release`;
+    - async status `Error` reads `IAsyncInfo.ErrorCode` (slot 8);
+    - the completion handler holds its own refcount and tolerates a late `Invoke` after cancel.
+
+    Calls run on any MTA thread with no `RoInitialize`: the .NET thread pool is MTA, and review r1
+    verified a silent token from a pool thread. No STA is needed; interactive calls pass an explicit HWND.
   - Calls: `FindAccountProviderAsync("https://login.microsoft.com", authority)`,
     `FindAllAccountsAsync(provider, clientId)`, `WebTokenRequest(provider, scope, clientId)` with
     properties `authority` and **`wam_compat=2.0`** (without it WAM returns success with an empty token),
     then `GetTokenSilentlyAsync(request[, account])`. Interactive sign-in uses
-    `IWebAuthenticationCoreManagerInterop.RequestTokenForWindowAsync(hwnd, request)` with msc-auth's
+    `IWebAuthenticationCoreManagerInterop.RequestTokenForWindowAsync(hwnd, request)` or, with a selected
+    account, `RequestTokenWithWebAccountForWindowAsync(hwnd, request, account)`, with msc-auth's
     parent-window rule (`GetConsoleWindow`, else `GetForegroundWindow`). Expiry is `TokenExpiresOn`
     (seconds since 1601 UTC).
-  - The backend maps a `WebAccount` to `M365BrokerAccount` (home account id `oid.tid`, username,
-    environment), so selection and `m365.account` behave the same across backends. 0019 verifies this mapping.
+  - Account mapping and duplicate collapse: slice-map.md "Accounts".
+  - *Risk: `wam_compat=2.0`* is an undocumented AAD WAM plugin property found empirically. If a Windows
+    update changes it, the symptom is `Success` with an empty token, which the chain classifies as
+    `Backend`, so A serves. The 0019 evidence plan keeps a dated live check.
 - **Backend A (fallback), `MsalRuntimeM365TokenBroker`: the `msalruntime` C API via `LibraryImport`.**
   - *ABI* (spike C, derived from the DLL export table (70 `MSALRUNTIME_*` exports, identical names in
     the arm64 build) and from the P/Invoke metadata of NativeInterop 0.20.7, read once as a reference and
@@ -109,11 +126,12 @@ field pins pnpm): `svelte` 5.x, `vite`, `@sveltejs/vite-plugin-svelte`, `typescr
       and the size in UTF-16 units including the NUL.
     - Async functions take an `[UnmanagedCallersOnly] void(nint result, nint callbackData)` completion
       routine and a `GCHandle` cookie, return an async handle, and the result handle arrives on a
-      runtime thread.
+      runtime thread. On deadline, ghcp calls `CancelAsyncOperation`, keeps the cookie alive until the
+      callback fires, and releases a late result without effect.
     - Every handle has a `Release*` function. The async handle is released after completion, the result
       after reading, and each account and auth-parameters handle when done. `Startup` runs once per
       process and `Shutdown` at host stop.
-  - *Function set* (`MsalRuntimeNative`, 30 entries): `Startup`, `Shutdown`, `SetIsPiiEnabled(0)`;
+  - *Function set* (`MsalRuntimeNative`, 33 entries: spike C's 30 + the two interactive calls + cancel): `Startup`, `Shutdown`, `SetIsPiiEnabled(0)`;
     `CreateAuthParameters(clientId, authority)`, `SetRequestedScopes`, `SetRedirectUri`
     (`ms-appx-web://Microsoft.AAD.BrokerPlugin/<client>`), `SetAdditionalParameter`, `ReleaseAuthParameters`;
     `DiscoverAccountsAsync`, `GetDiscoverAccountsAt`, `GetDiscoverAccountsError`,
@@ -121,14 +139,15 @@ field pins pnpm): `svelte` 5.x, `vite`, `@sveltejs/vite-plugin-svelte`, `typescr
     (selected account), `SignInInteractivelyAsync` / `AcquireTokenInteractivelyAsync(hwnd, ...)` (dashboard
     sign-in), `ReleaseAsyncHandle`; `GetError`, `GetAccessToken`, `GetExpiresOn` (Unix seconds),
     `GetGrantedScopes`, `GetAccount`, `ReleaseAuthResult`; `GetHomeAccountId`, `GetUserName`,
-    `GetEnvironment`, `ReleaseAccount`; `GetStatus`, `GetErrorCode`, `GetTag`, `GetContext`, `ReleaseError`.
+    `GetEnvironment`, `ReleaseAccount`; `CancelAsyncOperation`; `GetStatus`, `GetErrorCode`, `GetTag`,
+    `GetContext`, `ReleaseError`.
     `RegisterLogCallback` is never called (no logging, no PII).
   - *ABI-stability risk.* The `msalruntime` C API is not a documented public contract. Microsoft can
     change signatures, enums or ownership rules in any NativeInterop release, and a mismatch is memory
     corruption rather than an exception. Containment:
     - The pin fixes the exact bytes (nupkg SHA-256 + file SHA-256), so an ABI change cannot arrive
       without a source change that updates `MsalRuntimePins` and the signatures together.
-    - At load, `MsalRuntimeSelfCheck` resolves every one of the 30 exports by name
+    - At load, `MsalRuntimeSelfCheck` resolves every one of the 33 exports by name
       (`NativeLibrary.TryGetExport`) before `Startup` (the DLL has no version resource; the hash pin is
       the version check). Any miss makes A `Unavailable` and the chain stays on B. After `Startup`, the
       first error-free `CreateAuthParameters` + `SetRequestedScopes` round confirms that the error-handle
@@ -140,7 +159,10 @@ field pins pnpm): `svelte` 5.x, `vite`, `@sveltejs/vite-plugin-svelte`, `typescr
       non-zero handle decodes and releases, plus the two-call string reads.
     - A version bump is its own PR: re-run spike C, update the signature table and the pins.
   - *Pins* (`MsalRuntimePins`, source constants): NativeInterop version `0.20.7`; SHA-256 of the signed
-    `.nupkg` as nuget.org serves it (`f3a24b5f...4269`); per RID the zip entry path, length and SHA-256
+    `.nupkg` as nuget.org serves it (`f3a24b5f...4269`), a cheap pre-parse gate. If nuget.org re-signs
+    packages (it did in 2018), this pin fails and A is `Unavailable` with cause `nupkg pin mismatch` (B
+    keeps serving) until a ghcp release re-pins. The real integrity checks are the file hash and
+    Authenticode. Per RID the zip entry path, length and SHA-256
     of `msalruntime.dll` (win-x64, `8e915c71...2ed3`) and `msalruntime_arm64.dll` (win-arm64,
     `74a06ead...05c5`). The lock-file `contentHash` excludes the package signature, so it is not usable
     as a pin (spike A2). ghcp has no `PackageReference` to NativeInterop: the version lives only in
@@ -161,22 +183,54 @@ field pins pnpm): `svelte` 5.x, `vite`, `@sveltejs/vite-plugin-svelte`, `typescr
        EKU, root thumbprint `8F43288A...BCFE` (Microsoft Root Certificate Authority 2011).
 
     The leaf thumbprint is not pinned: it rotates (expires 2027-04-16; the signature is timestamped), and
-    the hash pins already fix the bytes. Revocation is checked online at install and cache-only at load.
-    `X509Certificate.CreateFromSignedFile` is obsolete (`SYSLIB0057`) and is not used.
-  - *Cache*: `<app dir>/native/msalruntime/<version>/<rid>/msalruntime.dll`, a tree created with a
-    protected DACL (current user + SYSTEM, no inheritance).
+    the hash pins already fix the bytes. Revocation (`RevocationMode`, injectable) is online at install
+    and cache-only at load. CryptoAPI fetches CRL/OCSP through the system (WinINet) proxy, not
+    `UpstreamProxyMode`. `CRYPT_E_REVOCATION_OFFLINE` / `CERT_E_REVOCATION_FAILURE` at install is accepted
+    with a recorded warning, because the file hash is pinned. Any other trust error is a failure. Tests
+    use `RevocationMode.None`, so no test reaches a CRL. `X509Certificate.CreateFromSignedFile` is
+    obsolete (`SYSLIB0057`) and is not used.
+  - *Cache*: `<app dir>/native/msalruntime/<version>/<rid>/msalruntime.dll`. ghcp creates
+    `<app dir>/native` and everything below it with a protected DACL (current user + SYSTEM, no
+    inheritance), owner = current user.
   - *Install, concurrency, partial files*:
     - Installs are single flight within a process.
-    - Separate processes download to `.tmp-<pid>-<guid>` in the same directory, verify it, then
-      `File.Move(tmp, final, overwrite: false)`. The loser deletes its temp file and uses the winner's
-      file, which is verified again before load.
-    - Stale `.tmp-*` files are removed at startup.
-    - A truncated or corrupt file fails the hash, is deleted, and is fetched again on the next install.
-  - *Load (TOCTOU)*: open the final file with `FileShare.Read` (no write or delete share), run checks 2-4
-    on that handle, then `NativeLibrary.Load(absolutePath)` while the handle is held, then the self-check.
-    `SetDllImportResolver` on the ghcp assembly maps the `msalruntime` library name of the
-    `[LibraryImport]` declarations to that handle. This repeats on every process start. The DLL search
-    order is never consulted; a foreign `msalruntime.dll` on PATH was loaded in spike A1 without this.
+    - Separate processes download to `.tmp-<pid>-<guid>`, opened with `FileShare.None` until closed, in
+      the same directory. Each verifies its temp file, then `File.Move(tmp, final, overwrite: false)`.
+      The loser deletes its temp file and uses the winner's file, which is verified again before load.
+    - Stale `.tmp-*` files that can be opened exclusively are removed at startup; locked ones belong to a
+      live installer.
+    - A truncated or corrupt file fails the hash and is deleted. If deletion hits a sharing violation
+      (another ghcp holds or maps it), it is renamed to `.bad-<guid>` if possible, else left alone and
+      refused. It is fetched again on the next install.
+    - Fetch timeout (120 s) and backoff (10 min) are injectable (`M365BrokerTimeouts`).
+  - *Load (TOCTOU)*, on every process start, in this order (`MsalRuntimeLoader`):
+    1. **Path walk.** From the volume root of `<app dir>` down to the file, open each component with
+       `FILE_FLAG_OPEN_REPARSE_POINT | FILE_FLAG_BACKUP_SEMANTICS` and refuse if any has
+       `FILE_ATTRIBUTE_REPARSE_POINT` (junction, symlink, mount point). Hold the directory handles from
+       `<app dir>/native` downward without delete share, so those directories cannot be renamed or
+       replaced while held.
+    2. **Owner and DACL.** `<app dir>` and every component below it must be owned by the current user,
+       SYSTEM or Administrators. `native` and below must be owned by the current user, with exactly the
+       protected user + SYSTEM DACL. A pre-existing `native` with another owner is refused (A
+       `Unavailable`, cause names the path), never adopted. A wrong DACL on a user-owned dir is repaired.
+    3. **File.** Open the DLL with `FileShare.Read` (no write or delete share). Run checks 2-4 on that
+       handle.
+    4. **Load.** `NativeLibrary.Load(absolutePath)` while all handles are held. Then compare
+       `GetModuleFileNameW(module)` -> `GetFileInformationByHandle` (volume serial + file index) with the
+       held handle. On a mismatch, `FreeLibrary` and refuse. This is a tripwire; the walk is the control.
+       Spike C confirmed the ids match on a normal load.
+    5. **Self-check.**
+
+    The held handle blocks write, rename and delete of the file and its ancestors, but not retargeting of a
+    reparse point. Step 1 excludes reparse points, and step 2 stops another principal from creating them.
+    - The resolver is registered once per process, at startup, before any `[LibraryImport]` into
+      `msalruntime` can run. For the name `msalruntime` it returns the verified handle if loaded, otherwise
+      it **throws `DllNotFoundException`**. It never returns 0, which would fall back to default probing.
+      Verified in spike C: with the throwing resolver and the foreign `msalruntime.dll` on PATH, the
+      call threw and no `msalruntime` module was mapped. A calls nothing native until a verified load
+      succeeded, and reports `Unavailable` until then.
+    - ghcp never modifies `PATH` or the DLL directories. (The NativeInterop static constructor appended
+      `runtimes\native` to `PATH`, review r1 P2-8. That code is gone with the package.)
   - *When*: `ghcp m365 install` installs explicitly and reports. Otherwise, when B fails and A is next and
     not installed, the chain installs A in that call, bounded by the fetch timeout. Offline, or after a
     download failure, A is `Unavailable` and is not retried for 10 minutes, except through `ghcp m365 install`.
@@ -194,24 +248,38 @@ field pins pnpm): `svelte` 5.x, `vite`, `@sveltejs/vite-plugin-svelte`, `typescr
     - a `Microsoft.Identity.Client.NativeInterop` or `Microsoft.Identity.Client.Broker` id (and, D17, any
       `Microsoft.Identity.Client*` id) in any `*.csproj`, `Directory.Packages.props`, `*.props`/`*.targets`
       or `packages.lock.json`;
-    - a `Microsoft.Identity.Client*.dll` or `msalruntime*` file in any publish output;
-    - a `Microsoft.Identity.Client` assembly reference or the `Microsoft.Identity.Client.NativeInterop`
-      namespace string in `ghcp[.exe]` (byte scan of the published binary).
+    - in any publish dir or release archive, a file whose name matches `msalruntime*` or
+      `Microsoft.Identity.Client*` (case-insensitive);
+    - **embedded msalruntime**: in `ghcp[.exe]`, at any `MZ` offset with a valid `PE\0\0` header, a PE
+      image whose SHA-256 (over the size given by its section table) equals a pinned `msalruntime` file
+      hash; or the first 4 KiB of any pinned `msalruntime` file occurring as a byte sequence. The bare
+      string `msalruntime` is expected (it is the `LibraryImport` name and appears in `MsalRuntimePins`)
+      and is **not** a finding;
+    - the `Microsoft.Identity.Client.NativeInterop` namespace string in `ghcp[.exe]` (proof that its
+      managed code was compiled in).
 
     It has a failing self-test fixture for each case.
   - `naming-guard` covers `IM365TokenBroker`, `M365BrokerChain`, `WinRtM365TokenBroker`,
     `WinRtAsyncCompletion`, `MsalRuntimeM365TokenBroker`, `MsalRuntimeNative`, `MsalRuntimeCompletion`,
-    `MsalRuntimeSelfCheck`, `MsalRuntimeProvisioner`, `MsalRuntimePins`, `AuthenticodeVerifier` and
+    `MsalRuntimeSelfCheck`, `MsalRuntimeProvisioner`, `MsalRuntimeLoader`, `MsalRuntimePins`,
+    `AuthenticodeVerifier`, `WinRtHString`, `WinRtRef`, `M365BrokerTimeouts` and
     `UnsupportedM365TokenBroker` (no banned suffix).
   - `loc-guard`: every file stays well below 800 lines.
 - **Tests.**
   - No test touches WAM or nuget.org.
-  - HostTests drive `M365BrokerChain` with fake backends.
+  - HostTests drive `M365BrokerChain` with fake backends, including one that never completes
+    (`FakeTimeProvider` deadlines).
   - Windows CodecTests:
-    - pin the WinRT IID and vtable table;
+    - derive the WinRT IIDs and vtable ordinals from `System32\WinMetadata` and compare them with the
+      constants;
     - run `MsalRuntimeProvisioner`, which takes its pins as a parameter, against the mock serving a
       synthetic package with test pins: tampered, truncated, oversized and wrong-hash variants, two
-      concurrent installers, stale temp files and proxy routing;
+      concurrent installers, stale and locked temp files, a sharing-violation delete, proxy routing, and
+      offline with an injected 1 s timeout. The path walk is covered too: a junction in the path is refused,
+      a `native` owned by another SID (Administrators, created by the elevated CI job) is refused, and a
+      wrong DACL is repaired;
+    - the decoy test (decoy `msalruntime.dll` in a temp dir on `PATH`, A not installed: the loaded-module
+      list never contains it);
     - run `AuthenticodeVerifier`, `MsalRuntimeSelfCheck` and the offline ABI test above on the real pinned
       package. The harness step `msalruntime-fetch` downloads it once into git-ignored
       `artifacts/msalruntime/` and checks it against `MsalRuntimePins`, on Windows CI only. It is a

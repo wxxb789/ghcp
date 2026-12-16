@@ -46,7 +46,7 @@ src/Ghcp/
     IM365TokenBroker.cs                one M365 auth backend (D16): Name, GetAvailabilityAsync, ListAccountsAsync,
                                        AcquireSilentAsync(account), SignInAsync(loginHint); returns M365BrokerToken /
                                        M365BrokerAccount / M365BrokerFailure(class, code, cause) values, never throws OS/MSAL types
-                                       Windows (two backends, registered in configured order; default B then A):
+                                       Windows (two named backends, registered unordered; M365BrokerChain orders them):
                                          WinRtM365TokenBroker     B (primary): WebAuthenticationCoreManager via hand-written
                                                                   WinRT ABI (WinRtAsyncCompletion); no download
                                          MsalRuntimeM365TokenBroker A (fallback): msalruntime C API via LibraryImport
@@ -123,27 +123,78 @@ The table lives in `.harness/slice-dependencies.txt` (landing with 0002, seeded 
 is checked by `slice-deps-guard` from `using` directives and fully qualified names: namespace
 `Ghcp.Features.X` may reference `Ghcp.Features.Y` only if `(X, Y)` is listed.
 
-### `M365BrokerCredential` slice (D15, D16)
+### `M365BrokerCredential` slice (D15-D17)
 
-The only consumer of the `IM365TokenBroker` backends, through one `M365BrokerChain`: the ordered
-list from `m365.authBackends` (default `["winrt", "msal"]`: B first, A only when B fails; unknown or
-duplicate names, or an empty list, fail startup with the other `m365` errors). For each call the chain uses the first backend whose availability is
-`Ready`, and moves to the next on `Unavailable` (A not installed or offline, download or signature
-failure, load or self-check failure; for B, WinRT activation failure) or on a backend-level failure (`M365BrokerFailure` class `Backend`). An account-level
-answer (class `InteractionRequired` or `NoUniqueAccount`) is final, because another backend would talk
-to the same WAM account state. The backend that served the last token is sticky until it fails, and the
-dashboard and `debug` show it. Nothing outside the chain knows which backend ran. The slice owns
-everything else once, for both backends. It implements `IUpstreamBearerSource` for the M365 target
-(canonical-ir.md section 2: one adapter, so the credential axis stays 5 origins + 2 consumers). It
-owns account selection, ported from the helper's rules: `--msc-auth-account` > `m365.account` (home
-account id) > `m365.upn` > the unique account in the authority tenant > the only account, and an
-ambiguous selector fails. It also owns the per-identity in-memory token, re-acquisition 5 minutes
-before expiry, single flight, a bounded `unavailable` cause, and the interactive sign-in used by the
-dashboard. Each backend maps its own errors to the shared failure classes, which map to ghc-proxy's
-exit-code classes (2 = interaction required / no unique account, 3 = broker error). The slice has no
-OS or MSAL dependency, and HostTests drive it through fake backends. `ghcp m365 install` (in
-`StartCommand`'s CLI tree) calls the chain's install entry point, which only backend A implements. It
-installs whatever the configured order is.
+The only consumer of `IM365TokenBroker`. It implements `IUpstreamBearerSource` for the M365 target
+(canonical-ir.md section 2: one adapter, so the credential axis stays 5 origins + 2 consumers).
+`PlatformRegistration` registers an **unordered set of named backends** (`winrt`, `msal`; only
+`UnsupportedM365TokenBroker` on Unix). `M365BrokerChain` is the only reader of `m365.authBackends`
+(default `["winrt", "msal"]`; an unknown, duplicate or empty list fails startup with the other `m365`
+errors) and the only code that sees more than one backend.
+
+**Chain rules.**
+1. One pass per call: every configured backend is tried at most once, in configured order. There is no
+   wrap-around or retry inside a pass.
+2. A backend is skipped when its availability is `Unavailable`. The pass moves on after a `Backend` or
+   `Timeout` failure.
+3. `InteractionRequired`, `NoUniqueAccount` and `Cancelled` stop the pass.
+4. Sign-in (`SignInAsync`) never falls through once a backend has shown UI. It falls through only on
+   `Unavailable`, or on a failure before UI.
+5. There is no stickiness. Every pass starts at the first configured backend, so the order is always
+   the configured one. A backend that failed with `Backend`/`Timeout` is marked unhealthy for 60 s and
+   skipped by passes in that window. This bounds the cost of a broken primary without inverting the order.
+6. When every backend fails, the result carries one `(backend, class, code, bounded cause)` entry per
+   backend. The reported class is `InteractionRequired` or `NoUniqueAccount` if any backend returned one,
+   otherwise `Backend`. The target's `unavailable` cause lists all entries.
+7. The backend that served the last token is shown in `/dashboard/api/m365` and `debug`; nothing branches
+   on it.
+
+**Failure classes** map to ghc-proxy's exit-code classes: `InteractionRequired`/`NoUniqueAccount`/`Cancelled`
+= 2, `Backend`/`Timeout` = 3, and `Unavailable` (3 when no backend is ready). Per-backend sources:
+
+| Outcome | B (WinRT) | A (msalruntime) | Class |
+|---|---|---|---|
+| backend cannot run | activation `REGDB_E_CLASSNOTREG`/`E_NOINTERFACE`, `FindAccountProviderAsync` null | not installed, pin/signature/path/self-check failure, `Startup` error | `Unavailable` |
+| needs UI | `WebTokenRequestStatus` 3 `UserInteractionRequired`, 2 `AccountSwitch` | `ResponseStatus` 2 `InteractionRequired`, 12 `UserSwitch`, 13 `AccountUnusable`, 16 `AccountNotFound` | `InteractionRequired` |
+| user or app cancel | status 1 `UserCancel`; async status `Canceled` after a user action | 7 `UserCanceled`, 8 `ApplicationCanceled` | `Cancelled` |
+| deadline expired | ghcp deadline (below) | ghcp deadline | `Timeout` |
+| empty token on success | `Success` with empty `Token` (e.g. `wam_compat` ignored) | `GetAccessToken` empty | `Backend` |
+| anything else | status 4 `AccountProviderNotAvailable`, 5 `ProviderError` (+ `ResponseError.ErrorCode`), async `Error` (`IAsyncInfo.ErrorCode`) | 0 `Unexpected`, 3-5 network, 6, 9-11, 14, 15 (+ `GetErrorCode`, `GetTag`) | `Backend` |
+
+**Deadlines.** As in msc-auth (`msc-auth.ts:79`, `signInMscAccount`): 30 s for list and silent calls and
+120 s for sign-in, all injectable (`M365BrokerTimeouts`). On expiry the chain:
+1. cancels the native operation (B: `IAsyncInfo.Cancel` then `Close`; A: `MSALRUNTIME_CancelAsyncOperation`);
+2. abandons the completion, which may still arrive late and is then released without effect;
+3. returns `Timeout`, releases the single flight, and marks the backend unhealthy (rule 5).
+
+A native call that never returns cannot hold a request: every native wait is an awaited completion,
+never a blocked thread.
+
+**Accounts.** Both backends return `M365BrokerAccount(HomeAccountId, Username, Environment)` with
+`HomeAccountId = "<oid>.<tid>"`:
+- A uses `GetHomeAccountId`, `GetUserName` and `GetEnvironment`.
+- B uses `WebAccount.Properties["HomeOID"] + "." + ["HomeTenantId"]`, `["UPN"]`, and as `Environment`
+  the host of `["Authority"]` (`login.microsoftonline.com`).
+- B collapses `FindAllAccountsAsync` entries with an equal `HomeAccountId` into one account, keeping the
+  first `WebAccount` for the silent call. WAM returns duplicate `WebAccount`s (different `Id`) for one
+  identity (review r1, verified 2026-12-16).
+- Selection (ported from msc-auth `SelectAccount`) runs on these deduplicated accounts:
+  - precedence is `--msc-auth-account` > `m365.account` > `m365.upn` > the unique account in the
+    authority tenant > the only account;
+  - an `--msc-auth-account`/`m365.account` value matches `Username` (ordinal-ignore-case) or
+    `HomeAccountId`;
+  - `m365.upn` matches `Username`;
+  - more than one match is `NoUniqueAccount`.
+- A successful sign-in clears the slice's token cache, as `signInMscAccount` did.
+- Interactive sign-in with a selected account uses B's `RequestTokenWithWebAccountForWindowAsync` or A's
+  `AcquireTokenInteractivelyAsync(account)`, in both cases with prompt select-account. Without an
+  account, a selector containing `@` becomes the login hint (B: `LoginHint` request property; A:
+  `SignInInteractivelyAsync` `accountHint`).
+
+The slice owns the per-identity in-memory token, re-acquisition 5 minutes before expiry, single flight
+and the bounded `unavailable` cause. It has no OS dependency, and HostTests drive it through fake
+backends. `ghcp m365 install` (in `StartCommand`'s CLI tree) calls the chain's install entry point,
+which only `msal` implements, whatever the order.
 
 ## Naming rules (enforced)
 

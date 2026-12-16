@@ -30,7 +30,8 @@ every tier-1 RID.
    - A `release.yml` run on a test tag (fork or dry-run) produces tier-1 binaries (+ green tier-2)
      with SHA-256 checksums, all embedding the same UI. Each release asset is the single binary: no
      `msalruntime`, `msc-auth`, side-by-side DLL or `Microsoft.Identity.Client*` code is shipped or
-     embedded (D16, D17). The release job runs `dependency-guard` on the release artifacts.
+     embedded (D16, D17). The release job runs `dependency-guard` on the release artifacts, with the same
+     definition of "embedded" as 0019 (pinned PE hash or pinned 4 KiB prefix; not the bare string).
    - `debug --json` reports per M365 backend the availability, backend A's install path, pinned
      version and verification state, and the configured order. It never reports a token.
    - `selfcheck` verifies an installed `msalruntime` (hash + Authenticode) without loading it.

@@ -14,7 +14,7 @@ backends on Windows, D16), selected at startup.
 | Account journal | app dir | atomic, `0600` |
 | Copilot tokens (short-lived) | memory only | refreshed before expiry and on 401 |
 | M365 gateway tokens | memory only, from the in-process WAM backends (D15-D17) | never persisted, logged or returned by any route; see "M365 broker" below |
-| `msalruntime.dll` fetched by backend A (Windows) | `<app dir>/native/msalruntime/<version>/<rid>/` | not secret, integrity-critical: protected DACL (user + SYSTEM, no inheritance); hash + Authenticode re-verified on a held handle at every load |
+| `msalruntime.dll` fetched by backend A (Windows) | `<app dir>/native/msalruntime/<version>/<rid>/` | not secret, integrity-critical: owner = current user, protected DACL (user + SYSTEM, no inheritance); path walk, hash and Authenticode re-verified on held handles at every load |
 
 ghcp never reads or writes ghc-proxy's directory (`~/.local/share/ghc-proxy` on every OS) except in
 `ghcp import-ghc-proxy`. The import:
@@ -36,7 +36,9 @@ paths and token *presence*, never values.
   `WebAuthenticationCoreManager`), with A (the `msalruntime` C API) only when B fails. Both run
   in-process, so there is no child process, stdout pipe or helper path, and no `GHC_MSC_AUTH_EXE` or
   `--msc-auth-exe` hijack surface. `M365BrokerCredential` holds the token in memory per credential
-  identity until 5 minutes before expiry, for both backends.
+  identity until 5 minutes before expiry, for both backends. Every native call has a deadline (30 s, or
+  120 s for sign-in). On expiry it is cancelled and abandoned, so a hung WAM call cannot hold the single
+  flight (slice-map.md "Deadlines").
 - Caches: neither backend persists a token, and the only token cache is the slice's in-memory one. A
   uses `msalruntime` directly with no persistence hooks (`msalruntime` keeps broker state in WAM). The
   refresh token stays in Windows' TokenBroker, owned and protected by the OS, as for the Copilot app. No
@@ -48,25 +50,40 @@ paths and token *presence*, never values.
   msalruntime error `context` string is never logged (it may contain account data). Usernames appear
   only in the dashboard account picker (ghc-proxy parity), never in logs. `--show-token` does not apply
   to M365 tokens.
+- Neither backend ever changes `PATH` or the process DLL directories.
 - **License position: ghcp ships zero non-MIT code.** No `Microsoft.Identity.Client*` package is
   referenced (`dependency-guard`), and no Microsoft-licensed managed or native code is compiled into,
   embedded in, or released alongside ghcp. Backend A's `LibraryImport` declarations are ghcp's own
   code, written from the DLL's export table. `msalruntime.dll` reaches a machine only when that user's
   ghcp downloads the `Microsoft.Identity.Client.NativeInterop` package from nuget.org, where Microsoft
   publishes it, under Microsoft's terms between Microsoft and that user. Only the DLL is extracted, and
-  ghcp never redistributes it.
+  ghcp never redistributes it. Before the first download, `ghcp m365 install` and the fallback install
+  print and log one line: the package id and version, that the DLL is Microsoft software under the
+  license at `https://www.nuget.org/packages/Microsoft.Identity.Client.NativeInterop/<v>/License`, and
+  that it is fetched from nuget.org. Because the package has `requireLicenseAcceptance=false`, ghcp
+  records this notice and asks for no acceptance step.
 - **Native code supply (backend A)** (aot-and-dependencies.md "M365 broker backends"):
   - The pinned whole-nupkg SHA-256 and the file SHA-256 must match.
   - `WinVerifyTrust` must pass, plus the signer policy: Microsoft Corporation leaf, Code Signing EKU,
     chain to Microsoft Root Certificate Authority 2011.
-  - The file lives in a cache dir with a protected DACL (current user + SYSTEM, inheritance removed),
-    so other users cannot plant or swap it.
-  - TOCTOU: ghcp verifies on a handle opened with `FileShare.Read` only and loads by absolute path
-    while that handle is held. Writes are denied meanwhile (spike), and this repeats on every start.
-  - The DLL search order is never used (a foreign `msalruntime.dll` on PATH was loaded in spike A1
-    without this).
+  - Cache dir: owner = current user, protected DACL (current user + SYSTEM, inheritance removed). A
+    pre-existing `native` dir owned by another principal is refused, never adopted, and a wrong DACL on
+    a user-owned dir is repaired.
+  - TOCTOU, at every load:
+    - Walk every path component from the volume root and refuse any reparse point (junction, symlink,
+      mount point), and check owners.
+    - Hold the directories and the file (`FileShare.Read`, no delete share), verify the file through its
+      handle, then `NativeLibrary.Load(absolutePath)`.
+    - Compare the loaded module's file id with the held handle.
+    - What this blocks: the held handle blocks write, rename and delete of the file and of its ancestors
+      (review r1 verified this on NTFS). It does not block re-pointing a reparse point. The walk
+      refuses reparse points, and the owner rule stops another principal from creating one in the tree.
+  - The `[LibraryImport]` resolver throws `DllNotFoundException` until a verified load exists, so a
+    `msalruntime.dll` elsewhere on PATH can never be mapped (spike C).
   - Downloads follow `UpstreamProxyMode` and `extraCaCertsPath` and never disable TLS validation.
-    Offline, A reports `Unavailable`.
+    Offline, A reports `Unavailable`. Revocation lookups use the system proxy (CryptoAPI). An
+    unreachable revocation server at install is accepted with a recorded warning, because the file hash
+    is pinned.
   - Any verification or self-check failure deletes the file (or refuses it) and records the cause. The
     DLL is never loaded unverified.
 - **ABI risk (backend A).** The `msalruntime` C API is undocumented, and a signature mismatch corrupts

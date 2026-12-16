@@ -43,9 +43,15 @@ Runtime (AOT binary, provider id `https://login.microsoft.com`, authority above)
 | Claims (non-PII subset), WAM vs MSAL token | identical: `aud=42c8f7bd-c7a8-4ba9-bc1c-91edfb716247`, `scp=Chat.Read LLM.Read LlmApiCompliance.ReadWrite Mail.Read Policy.Read User.Read User.ReadWrite`, `ver=2.0`, `tid=72f988bf-...`; WAM adds `azp=0ec893e0-...` |
 | Expiry | response property `TokenExpiresOn=13441883768`: seconds since 1601-01-01 UTC; minus 11644473600 = 1797410168, the JWT `exp` (1797410169) |
 
-Gaps left to 0019: account identity mapping (WAM `WebAccount.Id` is opaque; the home account id `oid.tid`
-must come from `WebAccount` properties or response `HomeOID`/`HomeTenantId`), the interactive call, and
-COM reference hygiene (the spike leaked references deliberately).
+Account identity (re-run 2026-12-16, values masked):
+- `FindAllAccountsAsync` returned 2 `WebAccount`s with different `Id` but the same
+  `HomeOID`/`HomeTenantId`/`UPN`/`Authority` in each of two runs. Review r1 saw the same, and design
+  collapses them.
+- Their `HomeOID.HomeTenantId` (`6a3a..8a93.72f9..db47`) equals A's `GetHomeAccountId` for that
+  identity. A's discovery listed it once, plus a second (MSA-tenant) identity.
+
+Still open for 0019: the interactive call (not run), and COM/HSTRING ownership (the spike leaked
+references deliberately; design.md rules fix it).
 
 ## Spike A: MSAL + Broker with msalruntime fetched on demand
 
@@ -70,6 +76,7 @@ was compiled but not run.
 | plain `net11.0` + a canary `Type.GetType(string)` | only the canary's `warning IL2057` (analyzer live); no MSAL warning |
 | plain `net11.0`, ghcp props, `-warnaserror`; also the real ghcp tree (main 4bffbc6) + the three packages | 0 warnings; lock file has `net11.0` + all five RID graphs |
 | `PublishSingleFile` + `IncludeNativeLibrariesForSelfExtract` | `msalruntime.dll` still side by side: NativeAOT never bundles native files |
+| Fold test: every MSAL call behind `if (!OperatingSystem.IsLinux()) return 0;`, published win-x64 | `Spike.exe` 1,378,304 B (vs 8.8 MB): ILC folds `OperatingSystem.Is*` per RID and drops the unreachable MSAL graph |
 | Silent token, AOT | `ok token_len=3363 source=Broker` |
 
 **Search-order finding.** NativeInterop P/Invokes the bare name `msalruntime`. With no copy beside the exe,
@@ -90,7 +97,7 @@ It downloads, verifies, caches and loads `msalruntime.dll`, then acquires a toke
 | Native file pins | `runtimes/win-x64/native/msalruntime.dll` 3,233,568 B, SHA-256 `8e915c71452c0676b84178ca55b64c875e21dba1fdca425b42e8131fd1ca2ed3`; `runtimes/win-arm64/native/msalruntime_arm64.dll` 3,442,984 B, SHA-256 `74a06ead92211a70b6622e54935f34e99f69e01209013b6a35cdf492709a05c5` |
 | Signature | Authenticode `Valid`; leaf `CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US`, thumbprint `AB172913A2960A224809EE8A0C371CD47A079B72` (expires 2027-04-16), EKU Code Signing + Microsoft Publisher; intermediate `Microsoft Code Signing PCA 2024` `5039C8DC...`; root `Microsoft Root Certificate Authority 2011` `8F43288AD272F3103B6FB1428485EA3014C0BCFE`; timestamped |
 | Verify | `[LibraryImport("wintrust.dll")] WinVerifyTrust(INVALID_HANDLE_VALUE, WINTRUST_ACTION_GENERIC_VERIFY_V2, WTD_UI_NONE, WTD_CHOICE_FILE with hFile = held handle, WTD_STATEACTION_VERIFY, revocation none + WTD_CACHE_ONLY_URL_RETRIEVAL)`, then the signer policy over the chain WinVerifyTrust built (`WTHelperProvDataFromStateData` / `WTHelperGetProvSignerFromChain` / `WTHelperGetProvCertFromChain`): leaf subject exact, Code Signing EKU, root thumbprint pinned; then `WTD_STATEACTION_CLOSE`. `X509Certificate.CreateFromSignedFile` was rejected by `-warnaserror` (`SYSLIB0057`) |
-| TOCTOU | the file is opened with `FileShare.Read` before verification and held until `NativeLibrary.Load(absolutePath)` returns; an `OpenHandle(ReadWrite)` attempt while held is **denied** |
+| TOCTOU | the file is opened with `FileShare.Read` before verification and held until `NativeLibrary.Load(absolutePath)` returns (the plain one-argument overload); an `OpenHandle(ReadWrite)` attempt while held is **denied**. Rename and delete denial, and the junction-retarget gap, come from review r1, not from this spike |
 | Load | `NativeLibrary.Load(absolute)` + `SetDllImportResolver(NativeInterop assembly)` returning that handle for `msalruntime*` |
 | Fresh run, `PATH=C:\Windows\System32;C:\Windows` | `sha256_match=True`, extracted hash `8e915c71...`, `WinVerifyTrust hr=0x00000000 chain=3 subject_ok=True root_ok=True codesign_eku=True`, `write while held: denied`, `ok token_len=3363 source=Broker` |
 | Cached run (no download) | verify again, same result, token OK |
@@ -144,6 +151,8 @@ ABI rules observed:
 | `SignInSilentlyAsync` (default OS account) | `ok token_len=3360`, `expires_on=1797412474` (Unix seconds, 2026-12-16T09:14:34Z), granted scopes 445 chars |
 | `AcquireTokenSilentlyAsync` with the account from that result | `ok token_len=3360` |
 | Claims (non-PII subset) | `aud=42c8f7bd-...`, `azp=0ec893e0-...`, `scp=Chat.Read LLM.Read LlmApiCompliance.ReadWrite Mail.Read Policy.Read User.Read User.ReadWrite`, `ver=2.0`, `tid=72f988bf-...` (identical to MSAL.NET and WinRT) |
+| Throwing resolver | resolver throws `DllNotFoundException` for `msalruntime` before any verified load, with the foreign `C:\Program Files\Git\ucrt64\bin\msalruntime.dll` on PATH: `MSALRUNTIME_Startup` threw, and the process module list contained no `msalruntime` |
+| Post-load file id | `GetModuleFileNameW(module)` -> `GetFileInformationByHandle` equals the held handle's volume serial + file index (`same file id=True`); no reparse point among the ancestors |
 | Self-check | `NativeLibrary.TryGetExport` is true for the bound exports and false for `MSALRUNTIME_DoesNotExist`. The DLL has no version resource (`FileVersion` empty), so the hash pin stands in for a version check |
 | Error path | a silent sign-in with an unconsented scope returns an error handle: `status=9` (`IncorrectConfiguration`), `code=0xCAA2000B`, tag `0x1E512400`, context read via the two-call getter (5 chars), released cleanly |
 | `Shutdown` | clean exit 0 |
