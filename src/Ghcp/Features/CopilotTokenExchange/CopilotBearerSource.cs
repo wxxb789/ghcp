@@ -20,6 +20,7 @@ public sealed partial class CopilotBearerSource : IUpstreamBearerSource, IAsyncD
     private readonly Uri _gitHubApiBaseUrl;
     private readonly string _gitHubToken;
     private readonly CopilotAccountType _accountType;
+    private readonly string _editorVersion;
     private readonly IHttpClientFactory _httpClientFactory;
     private readonly TimeProvider _timeProvider;
     private readonly bool _showToken;
@@ -39,6 +40,7 @@ public sealed partial class CopilotBearerSource : IUpstreamBearerSource, IAsyncD
         Uri gitHubApiBaseUrl,
         string gitHubToken,
         CopilotAccountType accountType,
+        string editorVersion,
         IHttpClientFactory httpClientFactory,
         TimeProvider timeProvider,
         bool showToken,
@@ -48,6 +50,7 @@ public sealed partial class CopilotBearerSource : IUpstreamBearerSource, IAsyncD
     {
         ArgumentNullException.ThrowIfNull(gitHubApiBaseUrl);
         ArgumentException.ThrowIfNullOrEmpty(gitHubToken);
+        ArgumentException.ThrowIfNullOrEmpty(editorVersion);
         ArgumentNullException.ThrowIfNull(httpClientFactory);
         ArgumentNullException.ThrowIfNull(timeProvider);
         ArgumentNullException.ThrowIfNull(consoleOut);
@@ -56,6 +59,7 @@ public sealed partial class CopilotBearerSource : IUpstreamBearerSource, IAsyncD
         _gitHubApiBaseUrl = gitHubApiBaseUrl;
         _gitHubToken = gitHubToken;
         _accountType = accountType;
+        _editorVersion = editorVersion;
         _httpClientFactory = httpClientFactory;
         _timeProvider = timeProvider;
         _showToken = showToken;
@@ -79,6 +83,7 @@ public sealed partial class CopilotBearerSource : IUpstreamBearerSource, IAsyncD
             _gitHubApiBaseUrl,
             _gitHubToken,
             _accountType,
+            _editorVersion,
             _httpClientFactory,
             _timeProvider,
             cancellationToken,
@@ -297,6 +302,7 @@ public sealed partial class CopilotBearerSource : IUpstreamBearerSource, IAsyncD
                     _gitHubApiBaseUrl,
                     _gitHubToken,
                     _accountType,
+                    _editorVersion,
                     _httpClientFactory,
                     _timeProvider,
                     cancellationToken,

@@ -43,8 +43,11 @@ src/Ghcp/
     IAppDataLocation.cs                app dir resolution (GHCP_HOME override handled here)
     ICredentialProtector.cs            token value envelope (DPAPI on Windows, identity on Unix)
     IOwnerOnlyFileStore.cs             atomic owner-only writes (0600/0700 on Unix; per-user ACL on Windows)
-    IExternalProcessLauncher.cs        open URL in browser; run a child process with timeout (code --version)
-    IEditorInstallProbe.cs             VS Code package.json candidate paths per OS (parity list)
+    IExternalProcessLauncher.cs        open URL in browser; run a child process with timeout (code --version):
+                                       PATH resolution through IPlatformEnvironment, 64 KiB stdout cap, process-tree
+                                       kill at the deadline, Windows refuses .cmd/.bat (0004b)
+    IEditorInstallProbe.cs             ordered version commands (empty on Windows) and the VS Code package.json
+                                       candidates, one parity list on every OS (0004b)
     IM365TokenBroker.cs                one M365 auth backend (D16): Name, GetAvailabilityAsync (Ready | Installable |
                                        Unavailable(cause)), ListAccountsAsync, AcquireSilentAsync(homeAccountId),
                                        SignInAsync(account | loginHint), GetInstallState() -> M365BackendInstallState
@@ -92,10 +95,10 @@ src/Ghcp/
     ModelResolution/  ModelRoutingPolicy/
     # --- other API endpoints ---
     Embeddings/  ImagesGenerations/  ImagesEdits/  Decisions/  SystemOne/
-    ModelsList/  Health/  TokenStatus/  UsageStatus/ (Goal 0004)
+    ModelsList/  Health/  TokenStatus/  UsageStatus/ (Goal 0004; CopilotUsageClient, Goal 0004b)
     LoopbackPeerGuard/                 LoopbackPeerGuardFilter (403 endpoint filter, Goal 0004)
     # --- upstream access ---
-    UpstreamDispatch/  UpstreamAdmission/  UpstreamRecovery/  CopilotRequestHeaders/
+    UpstreamDispatch/  UpstreamAdmission/  UpstreamRecovery/  CopilotRequestHeaders/ (EditorVersionResolver, 0004b)
     ModelCatalog/  UpstreamProxyFromEnv/ (Goal 0004)
     RequestRateLimit/  ManualApproval/
     # --- credentials and targets ---
@@ -137,6 +140,8 @@ the single terminal mapping instead of the endpoint writing it directly.
 | `ModelsList`, `Health` | `ModelCatalog` |
 | `TokenStatus` | `LoopbackPeerGuard` |
 | `UsageStatus` | `GhcpConfiguration`, `LoopbackPeerGuard`, `ModelsList` (shared JSON error response writer) |
+| `CheckUsageCommand` | `GhcpConfiguration`, `GitHubTokenStore`, `GitHubDeviceFlow`, `StartCommand` (origin + editor version), `UpstreamProxyFromEnv`, `UsageStatus` |
+| `CopilotRequestHeaders` | `GhcpConfiguration` (`EditorVersionUrlSetting`); `UpstreamDispatch` for the named clients |
 | `UpstreamProxyFromEnv` | `GhcpConfiguration` |
 | `M365Target`, `DashboardM365`, `StartCommand`, `M365Command`, `DebugCommand` (0021) | `M365BrokerCredential` (credential entry point: token, accounts, sign-in, install) |
 

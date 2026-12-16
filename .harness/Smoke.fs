@@ -85,6 +85,13 @@ module Smoke =
           "--github-api-base-url"; localUrl mockPort
           "--github-base-url"; localUrl mockPort ]
 
+    // Every ghcp process runs with the editor-version probe pointed at a loopback value, never the
+    // default AUR URL: `off` unless the case probes the mock.
+    let private editorOffEnv = [ ("GHCP_EDITOR_VERSION_URL", Some "off") ]
+
+    let private editorMockEnv (mockUrl: string) =
+        [ ("GHCP_EDITOR_VERSION_URL", Some(mockUrl + "/__mock/editor-version")) ]
+
     let private ghcpArguments port arguments = [ "start"; "--port"; string port ] @ arguments
 
     let private scenePath (root: string) (scenario: string) (fileName: string) : string =
@@ -107,7 +114,7 @@ module Smoke =
         (arguments: string list)
         : int * Proc.ChildProcess =
         let port = Proc.findFreePort ()
-        port, Proc.startReady root "ghcp" env executable (ghcpArguments port arguments) port
+        port, Proc.startReady root "ghcp" (editorOffEnv @ env) executable (ghcpArguments port arguments) port
 
     let private startGhcp (root: string) (executable: string) (mockPort: int) : int * Proc.ChildProcess =
         startGhcpWithEnv root executable [] (mockStartArgs mockPort)
@@ -283,6 +290,7 @@ module Smoke =
     let private runGoal0004Cases root ghcpExecutable mockExecutable results =
         let scratch = Directory.CreateTempSubdirectory("ghcp-smoke-0004-")
         let env home = [ "GHCP_HOME", Some home; "GHCP_USE_ENV_PROXY", None; "NO_COLOR", Some "1"
+                         "GHCP_EDITOR_VERSION_URL", Some "off"
                          "MODEL_FALLBACK_CLAUDE_OPUS", None; "MODEL_FALLBACK_CLAUDE_SONNET", None; "MODEL_FALLBACK_CLAUDE_HAIKU", None ]
 
         try
@@ -353,6 +361,139 @@ module Smoke =
         finally
             Directory.Delete(scratch.FullName, recursive = true)
 
+    let private capturedEditorVersion (captureDirectory: string) (expectedPath: string) : string option =
+        if not (Directory.Exists captureDirectory) then
+            None
+        else
+            Directory.GetFiles(captureDirectory, "requests-*.jsonl")
+            |> Array.collect File.ReadAllLines
+            |> Array.choose (fun line ->
+                if String.IsNullOrWhiteSpace line then
+                    None
+                else
+                    try
+                        use document = JsonDocument.Parse line
+                        let root = document.RootElement
+
+                        if root.GetProperty("path").GetString() = expectedPath then
+                            match root.TryGetProperty "editorVersion" with
+                            | true, value when value.ValueKind = JsonValueKind.String -> Some(value.GetString())
+                            | _ -> None
+                        else
+                            None
+                    with _ ->
+                        None)
+            |> Array.tryHead
+
+    /// A local editor install the probe can read without any real VS Code: a package.json under an
+    /// injected Windows root, or a `0755` `code` script on an injected PATH on Unix.
+    let private localEditorProbeEnv (scratch: string) : (string * string option) list =
+        if OperatingSystem.IsWindows() then
+            let root = Path.Combine(scratch, "localappdata")
+            let directory = Path.Combine(root, "Programs", "Microsoft VS Code", "resources", "app")
+            Directory.CreateDirectory directory |> ignore
+            File.WriteAllText(Path.Combine(directory, "package.json"), """{"version":"9.8.7"}""")
+            [ ("LOCALAPPDATA", Some root) ]
+        else
+            let directory = Path.Combine(scratch, "bin")
+            Directory.CreateDirectory directory |> ignore
+            let script = Path.Combine(directory, "code")
+            File.WriteAllText(script, "#!/bin/sh\necho 9.8.7\n")
+            File.SetUnixFileMode(
+                script,
+                UnixFileMode.UserRead ||| UnixFileMode.UserWrite ||| UnixFileMode.UserExecute)
+            let inheritedPath = defaultArg (Option.ofObj (Environment.GetEnvironmentVariable "PATH")) ""
+            [ ("PATH", Some(directory + string Path.PathSeparator + inheritedPath)) ]
+
+    let private runGoal0004bCases root ghcpExecutable mockExecutable results =
+        let scratch = Directory.CreateTempSubdirectory("ghcp-smoke-0004b-")
+
+        try
+            use client = createClient ()
+            client.Timeout <- timeout
+            let s1 = File.ReadAllBytes(scenePath root "s1" "request.json")
+
+            recordCase results "Goal 0004b editor version from the mock" (fun () ->
+                let capture = Path.Combine(scratch.FullName, "mock-capture")
+                let home = Path.Combine(scratch.FullName, "mock-home")
+                writeConfig home """{"editorVersionLocalProbe":false}""" false
+                let mockPort, mock = startMock root mockExecutable capture []
+
+                withChild mock (fun _ ->
+                    let mockUrl = localUrl mockPort
+                    let env = ("GHCP_HOME", Some home) :: editorMockEnv mockUrl
+                    let port, child = startGhcpWithEnv root ghcpExecutable env (mockStartArgs mockPort)
+
+                    withChild child (fun _ ->
+                        let chat = post client (localUrl port + "/chat/completions") s1
+                        require (chat.Status = 200) (sprintf "S1 returned %d" chat.Status)
+                        let exchange = capturedEditorVersion capture "/copilot_internal/v2/token"
+                        let chatVersion = capturedEditorVersion capture "/chat/completions"
+                        let expected = Some "vscode/1.999.888"
+                        require
+                            (exchange = expected && chatVersion = expected)
+                            (sprintf "exchange %A, chat %A" exchange chatVersion)
+                        sprintf "exchange and chat carry %s" (defaultArg chatVersion "?"))))
+
+            recordCase results "Goal 0004b editor version from the local probe" (fun () ->
+                let capture = Path.Combine(scratch.FullName, "local-capture")
+                let home = Path.Combine(scratch.FullName, "local-home")
+                Directory.CreateDirectory home |> ignore
+                let env = ("GHCP_HOME", Some home) :: localEditorProbeEnv (Path.Combine(scratch.FullName, "local"))
+                let mockPort, mock = startMock root mockExecutable capture []
+
+                withChild mock (fun _ ->
+                    let port, child = startGhcpWithEnv root ghcpExecutable env (mockStartArgs mockPort)
+
+                    withChild child (fun _ ->
+                        let chat = post client (localUrl port + "/chat/completions") s1
+                        require (chat.Status = 200) (sprintf "S1 returned %d" chat.Status)
+                        let chatVersion = capturedEditorVersion capture "/chat/completions"
+                        require (chatVersion = Some "vscode/9.8.7") (sprintf "chat carries %A" chatVersion)
+                        sprintf "chat carries %s" (defaultArg chatVersion "?"))))
+
+            recordCase results "Goal 0004b check-usage prints the quota lines" (fun () ->
+                let home = Path.Combine(scratch.FullName, "usage-home")
+                writeConfig home """{"editorVersionLocalProbe":false}""" false
+                let mockPort, mock = startMock root mockExecutable (Path.Combine(scratch.FullName, "usage-capture")) []
+
+                withChild mock (fun _ ->
+                    let mockUrl = localUrl mockPort
+                    let run =
+                        Proc.runCapture
+                            root
+                            [ "GHCP_HOME", Some home
+                              "GHCP_GITHUB_TOKEN", Some "mock-github-token"
+                              "GHCP_GITHUB_API_BASE_URL", Some mockUrl
+                              "GHCP_GITHUB_BASE_URL", Some mockUrl
+                              "GHCP_EDITOR_VERSION_URL", Some "off" ]
+                            (Some timeout)
+                            ghcpExecutable
+                            [ "check-usage" ]
+
+                    let expected =
+                        [ "Copilot Usage (plan: individual)"
+                          "Quota resets: 2026-02-01"
+                          "Quotas:"
+                          "  Premium: 3/300 used (1.0% used, 99.0% remaining)"
+                          "  Chat: 0/0 used (0.0% used, 100.0% remaining)"
+                          "  Completions: 750/1000 used (75.0% used, 25.0% remaining)" ]
+
+                    let missing =
+                        expected
+                        |> List.filter (fun line -> not (run.Stdout.Contains(line, StringComparison.Ordinal)))
+
+                    require
+                        (run.ExitCode = 0 && List.isEmpty missing)
+                        (sprintf
+                            "exit %d, missing %A, stdout %s"
+                            run.ExitCode
+                            missing
+                            (truncate (Encoding.UTF8.GetBytes run.Stdout)))
+                    sprintf "exit %d, %d quota lines" run.ExitCode expected.Length))
+        finally
+            Directory.Delete(scratch.FullName, recursive = true)
+
     let private runAuthAndImportCases
         (root: string)
         (ghcpExecutable: string)
@@ -382,7 +523,8 @@ module Smoke =
                 [ ("GHCP_HOME", Some ghcpHome)
                   ("GHCP_GITHUB_BASE_URL", Some mockUrl)
                   ("GHCP_GITHUB_API_BASE_URL", Some mockUrl)
-                  ("GHCP_GITHUB_TOKEN", None) ]
+                  ("GHCP_GITHUB_TOKEN", None)
+                  ("GHCP_EDITOR_VERSION_URL", Some "off") ]
 
             let authRun =
                 Proc.runCapture
@@ -456,7 +598,7 @@ module Smoke =
             let importRun =
                 Proc.runCapture
                     root
-                    [ ("GHCP_HOME", Some importDest) ]
+                    [ ("GHCP_HOME", Some importDest); ("GHCP_EDITOR_VERSION_URL", Some "off") ]
                     (Some(TimeSpan.FromSeconds 30.0))
                     ghcpExecutable
                     [ "import-ghc-proxy"; "--from"; importSource ]
@@ -585,7 +727,7 @@ module Smoke =
             let rejected =
                 Proc.runCapture
                     root
-                    []
+                    editorOffEnv
                     (Some(TimeSpan.FromSeconds 30.0))
                     ghcp.Executable
                     [ "start"
@@ -606,7 +748,7 @@ module Smoke =
             let exposed =
                 Proc.runCapture
                     root
-                    []
+                    editorOffEnv
                     (Some(TimeSpan.FromSeconds 30.0))
                     ghcp.Executable
                     [ "start"
@@ -630,6 +772,7 @@ module Smoke =
 
             runAuthAndImportCases root ghcp.Executable mock.Executable clients results
             runGoal0004Cases root ghcp.Executable mock.Executable results
+            runGoal0004bCases root ghcp.Executable mock.Executable results
 
             List.ofSeq results
         finally

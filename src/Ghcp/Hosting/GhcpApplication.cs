@@ -46,13 +46,17 @@ public static class GhcpApplication
             options.GitHubApiBaseUrl,
             options.GitHubToken,
             accountType,
+            options.EditorVersion,
             sp.GetRequiredService<IHttpClientFactory>(),
             sp.GetRequiredService<TimeProvider>(),
             options.ShowToken,
             consoleOut,
             sp.GetRequiredService<ILogger<CopilotBearerSource>>()));
         builder.Services.AddSingleton<IUpstreamBearerSource>(sp => sp.GetRequiredService<CopilotBearerSource>());
-        builder.Services.AddSingleton<UpstreamDispatcher>();
+        builder.Services.AddSingleton(
+            sp => new UpstreamDispatcher(sp.GetRequiredService<IHttpClientFactory>(), options.EditorVersion));
+        builder.Services.AddSingleton(
+            sp => CopilotUsageClient.FromOptions(options, sp.GetRequiredService<UpstreamDispatcher>()));
         builder.Services.AddSingleton<ModelCatalogCache>();
         builder.Services.AddSingleton<GenerativePipelineRunner>();
         builder.Services.AddSingleton<ChatCompletionsHandler>();

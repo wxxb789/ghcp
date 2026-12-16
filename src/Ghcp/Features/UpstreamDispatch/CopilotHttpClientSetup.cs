@@ -8,6 +8,8 @@ public static class CopilotHttpClientSetup
 
     public const string GitHubClientName = "github";
 
+    public const string EditorVersionClientName = "editor-version";
+
     public static void AddCopilotClient(IServiceCollection services, Func<HttpMessageHandler>? primaryHandlerFactory) =>
         AddCopilotClient(services, primaryHandlerFactory, proxy: null);
 
@@ -37,6 +39,18 @@ public static class CopilotHttpClientSetup
         Add(
             services,
             GitHubClientName,
+            client => client.Timeout = Timeout.InfiniteTimeSpan,
+            primaryHandlerFactory,
+            proxy);
+
+    // The editor-version probe owns its own 5 s deadline, so the client itself never times out.
+    public static void AddEditorVersionClient(
+        IServiceCollection services,
+        Func<HttpMessageHandler>? primaryHandlerFactory,
+        IWebProxy? proxy) =>
+        Add(
+            services,
+            EditorVersionClientName,
             client => client.Timeout = Timeout.InfiniteTimeSpan,
             primaryHandlerFactory,
             proxy);

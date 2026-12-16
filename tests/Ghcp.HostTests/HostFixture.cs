@@ -1,4 +1,5 @@
 using System.Net.Http.Headers;
+using Ghcp.Features.CopilotRequestHeaders;
 using Ghcp.Features.GhcpConfiguration;
 using Ghcp.Hosting;
 using Ghcp.MockUpstream;
@@ -15,6 +16,17 @@ public static class HostFixture
 
     public const string CopilotApiHost = "copilot.api.test";
 
+    public const string EditorApiHost = "editor.api.test";
+
+    /// <summary>The editor-version URL every HostTest resolves against; the mock serves it.</summary>
+    public const string EditorVersionUrl = "https://" + EditorApiHost + "/__mock/editor-version";
+
+    static HostFixture()
+    {
+        // Tests never leave loopback: the process's default environment points at the fixture host.
+        Environment.SetEnvironmentVariable("GHCP_EDITOR_VERSION_URL", EditorVersionUrl);
+    }
+
     public static string RepoRoot()
     {
         DirectoryInfo? directory = new DirectoryInfo(AppContext.BaseDirectory);
@@ -30,16 +42,22 @@ public static class HostFixture
 
     public static string ScenariosDirectory() => Path.Combine(RepoRoot(), "bench", "scenarios");
 
-    public static GhcpRuntimeOptions GhcpOptions(Func<HttpMessageHandler> primaryHandler) =>
-        GhcpOptions(new Uri($"https://{GitHubApiHost}/"), primaryHandler);
+    public static GhcpRuntimeOptions GhcpOptions(
+        Func<HttpMessageHandler> primaryHandler,
+        string editorVersion = CopilotHeaders.FallbackEditorVersion) =>
+        GhcpOptions(new Uri($"https://{GitHubApiHost}/"), primaryHandler, editorVersion);
 
-    public static GhcpRuntimeOptions GhcpOptions(Uri gitHubApiBaseUrl, Func<HttpMessageHandler> primaryHandler) =>
+    public static GhcpRuntimeOptions GhcpOptions(
+        Uri gitHubApiBaseUrl,
+        Func<HttpMessageHandler> primaryHandler,
+        string editorVersion = CopilotHeaders.FallbackEditorVersion) =>
         new()
         {
             Host = "127.0.0.1",
             Port = 4141,
             GitHubToken = MockCredentials.GitHubToken,
             GitHubApiBaseUrl = gitHubApiBaseUrl,
+            EditorVersion = editorVersion,
             PrimaryHandlerFactory = () => new MockBaseGuard(primaryHandler()),
         };
 
@@ -81,7 +99,8 @@ public static class HostFixture
         int? errorStatus = null,
         bool refuseChat = false,
         string? captureDirectory = null,
-        bool holdStream = false)
+        bool holdStream = false,
+        string editorVersion = CopilotHeaders.FallbackEditorVersion)
     {
         (WebApplication mockApp, TestServer mockServer, MockStreamGate gate) = await StartMockAsync(
             tokenStatus: null,
@@ -96,7 +115,7 @@ public static class HostFixture
                 : mockServer.CreateHandler;
 
             WebApplication ghcp = await GhcpApplication.CreateAsync(
-                GhcpOptions(primaryHandler),
+                GhcpOptions(primaryHandler, editorVersion),
                 builder => builder.WebHost.UseTestServer(),
                 CancellationToken.None);
 

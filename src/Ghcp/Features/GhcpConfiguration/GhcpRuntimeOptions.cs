@@ -1,4 +1,5 @@
 using System.Net;
+using Ghcp.Features.CopilotRequestHeaders;
 
 namespace Ghcp.Features.GhcpConfiguration;
 
@@ -21,6 +22,9 @@ public sealed class GhcpRuntimeOptions
     public bool ShowToken { get; init; }
 
     public bool Verbose { get; init; }
+
+    /// <summary>The resolved editor version, injected before the first GitHub API call.</summary>
+    public string EditorVersion { get; init; } = CopilotHeaders.FallbackEditorVersion;
 
     public IWebProxy? UpstreamProxy { get; init; }
 

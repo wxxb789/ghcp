@@ -182,7 +182,7 @@ The override options below are also ghcp-only `config.json` keys of the same nam
 |---|---|---|
 | `githubApiBaseUrl` (`GHCP_GITHUB_API_BASE_URL`) | `https://api.github.com` (or GHE `https://api.<domain>`) | `https` URL, or `http` on a loopback address |
 | `githubBaseUrl` (`GHCP_GITHUB_BASE_URL`) | `https://github.com` (or GHE) | same rule; used for device-flow endpoints |
-| `editorVersionUrl` (`GHCP_EDITOR_VERSION_URL`) | ghc-proxy's PKGBUILD URL | Goal 0004b: `https` URL or `http` to a loopback host; `off` disables the remote lookup |
+| `editorVersionUrl` (`GHCP_EDITOR_VERSION_URL`) | ghc-proxy's PKGBUILD URL | `https` URL or `http` to a loopback host; `off` disables the remote lookup. An invalid CLI/env value exits 2 naming the variable; an invalid file value warns and keeps the default key-by-key like other resilient keys. Query is allowed (AUR `PKGBUILD?h=`), user info and fragments are not, and no message echoes the value |
 | `editorVersionLocalProbe` | `true` | JSON boolean (local `code --version` + VS Code `package.json` candidates) |
 | `extraCaCertsPath` (`GHCP_EXTRA_CA_CERTS`) | none | Goal 0004c: PEM bundle adds trust anchors for every upstream client without replacing system roots or disabling validation. A missing, unreadable or certificate-less file exits 1 naming the key or variable. |
 | `runtimeStatsEndpoint` (`--runtime-stats`) | off | when on, loopback-only `GET /_ghcp/runtime-stats` (performance.md M4) |

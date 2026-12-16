@@ -1,6 +1,7 @@
 using System.CommandLine;
 using System.Net;
 using System.Net.Sockets;
+using Ghcp.Features.CopilotRequestHeaders;
 using Ghcp.Features.CopilotTokenExchange;
 using Ghcp.Features.GhcpConfiguration;
 using Ghcp.Features.GitHubDeviceFlow;
@@ -188,15 +189,18 @@ public static class StartCommand
         var bootstrapServices = new ServiceCollection();
         PlatformRegistration.AddGhcpPlatform(bootstrapServices, environment, timeProvider);
         CopilotHttpClientSetup.AddGitHubClient(bootstrapServices, primaryHandlerFactory: null, proxy);
+        CopilotHttpClientSetup.AddEditorVersionClient(bootstrapServices, primaryHandlerFactory: null, proxy);
         bootstrapServices.AddLogging(logging => logging.SetMinimumLevel(
             options.Verbose.Value ? LogLevel.Debug : LogLevel.Warning));
         bootstrapServices.AddSingleton<GitHubTokenStore.GitHubTokenStore>();
         bootstrapServices.AddSingleton<GitHubDeviceFlowClient>();
 
+        string editorVersion;
         GitHubTokenOrigin origin;
         try
         {
             await using ServiceProvider provider = bootstrapServices.BuildServiceProvider();
+            editorVersion = await ResolveEditorVersionAsync(options, provider, timeProvider, cancellationToken);
             origin = await ResolveOriginAsync(
                 requested,
                 environment,
@@ -233,6 +237,7 @@ public static class StartCommand
             GitHubToken = origin.Token,
             GitHubApiBaseUrl = options.GitHubApiBaseUrl.Value,
             AccountType = options.AccountType.Value,
+            EditorVersion = editorVersion,
             ShowToken = requested.ShowToken,
             Verbose = options.Verbose.Value,
             UpstreamProxy = proxy,
@@ -276,6 +281,28 @@ public static class StartCommand
         {
             throw new GhcpConfigurationException("config.json gheDomain needs Goal 0013");
         }
+    }
+
+    /// <summary>Resolves the editor version once, before the first GitHub API call of the process.</summary>
+    public static Task<string> ResolveEditorVersionAsync(
+        GhcpOptions options,
+        IServiceProvider provider,
+        TimeProvider timeProvider,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(options);
+        ArgumentNullException.ThrowIfNull(provider);
+        ArgumentNullException.ThrowIfNull(timeProvider);
+
+        var resolver = new EditorVersionResolver(
+            options.EditorVersionUrl.Value,
+            options.EditorVersionLocalProbe.Value,
+            provider.GetRequiredService<IHttpClientFactory>(),
+            provider.GetRequiredService<IEditorInstallProbe>(),
+            provider.GetRequiredService<IExternalProcessLauncher>(),
+            timeProvider);
+
+        return resolver.ResolveAsync(cancellationToken);
     }
 
     public static async Task<GitHubTokenOrigin> ResolveOriginAsync(

@@ -1,5 +1,6 @@
 using System.Net;
 using System.Text;
+using Ghcp.Features.CopilotRequestHeaders;
 using Ghcp.Features.ModelCatalog;
 using Ghcp.Features.UpstreamDispatch;
 using ModelCatalogCache = Ghcp.Features.ModelCatalog.ModelCatalog;
@@ -174,7 +175,9 @@ public sealed class ModelCatalogTests
     private static ModelCatalogCache CreateCatalog(CatalogHttpHandler handler, CatalogBearerSource? bearer = null)
     {
         var factory = new CatalogHttpClientFactory(handler);
-        return new ModelCatalogCache(new UpstreamDispatcher(factory), bearer ?? new CatalogBearerSource());
+        return new ModelCatalogCache(
+            new UpstreamDispatcher(factory, CopilotHeaders.FallbackEditorVersion),
+            bearer ?? new CatalogBearerSource());
     }
 
     private static HttpResponseMessage Json(string body) =>

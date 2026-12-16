@@ -17,6 +17,7 @@ public sealed class MockControlState
     private string? _modelsBody;
     private int? _usageStatus;
     private string? _usageBody;
+    private int? _editorVersionStatus;
 
     public MockControlState(
         int? errorStatus,
@@ -109,6 +110,17 @@ public sealed class MockControlState
         }
     }
 
+    public int? EditorVersionStatus
+    {
+        get
+        {
+            lock (_gate)
+            {
+                return _editorVersionStatus;
+            }
+        }
+    }
+
     public void SetErrorStatus(int? errorStatus)
     {
         lock (_gate)
@@ -162,6 +174,14 @@ public sealed class MockControlState
         lock (_gate)
         {
             _usageBody = usageBody;
+        }
+    }
+
+    public void SetEditorVersionStatus(int? status)
+    {
+        lock (_gate)
+        {
+            _editorVersionStatus = status;
         }
     }
 

@@ -222,6 +222,20 @@ The mock serves a catalog at `GET /models` and quota data at `GET /copilot_inter
 accepts `modelsStatus` and `usageStatus` to inject errors, and `modelsBody` and `usageBody` to override the raw
 response body. `null` clears an override. `modelsDelayGate: true` holds the models response; `false` releases it.
 
+## 0004b smoke and mock coverage
+
+Every ghcp process the smoke starts runs with `GHCP_EDITOR_VERSION_URL` set to `off` or to the mock's
+`GET /__mock/editor-version`, so no case fetches the default AUR URL. The mock serves PKGBUILD text with
+`pkgver=1.999.888`; `POST /__mock/control` `editorVersionStatus` sets its status, and every captured request
+line carries the request's `editor-version` value as `editorVersion`.
+
+- With `GHCP_EDITOR_VERSION_URL` on the mock and `editorVersionLocalProbe:false`, chat S1 returns 200 and the
+  captured token exchange and chat carry `editor-version: vscode/1.999.888`.
+- With the remote probe `off` and a temp `package.json` under an injected `LOCALAPPDATA` (Windows) or a `0755`
+  `code` script on an injected `PATH` (Unix), the captured chat carries `editor-version: vscode/9.8.7`.
+- `ghcp check-usage` (GitHub token and API base on the mock, remote probe `off`) exits 0 and prints the six
+  quota lines from the mock fixture (premium 3/300, chat entitlement 0, completions 750/1000).
+
 ## `.harness/` modules
 
 | Module | Role |

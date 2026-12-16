@@ -59,7 +59,7 @@ public static class GhcpOptionsResolver
                 GhcpApiBaseUrl.DefaultGitHubBase,
                 githubBase: true,
                 environment),
-            EditorVersionUrl = ResolveEditorVersionUrl(file, environment),
+            EditorVersionUrl = ResolveEditorVersionUrl(file, environment, warn),
             EditorVersionLocalProbe = file.EditorVersionLocalProbe is { } probe
                 ? new Sourced<bool>(probe, GhcpOptionSource.ConfigFile)
                 : new Sourced<bool>(true, GhcpOptionSource.Default),
@@ -189,17 +189,31 @@ public static class GhcpOptionsResolver
         throw usage ? new GhcpUsageException(error!) : new GhcpConfigurationException(error!);
     }
 
-    private static Sourced<string> ResolveEditorVersionUrl(GhcpConfigFile file, IPlatformEnvironment environment)
+    private static Sourced<string> ResolveEditorVersionUrl(
+        GhcpConfigFile file,
+        IPlatformEnvironment environment,
+        Action<string> warn)
     {
         string? environmentValue = environment.GetVariable(GhcpEnvironment.EditorVersionUrl);
         if (!string.IsNullOrEmpty(environmentValue))
         {
-            return new Sourced<string>(environmentValue, GhcpOptionSource.Environment);
+            if (!EditorVersionUrlSetting.TryParse(environmentValue, out _, out string? error))
+            {
+                throw new GhcpUsageException($"{GhcpEnvironment.EditorVersionUrl}: {error}");
+            }
+
+            return new Sourced<string>(environmentValue.Trim(), GhcpOptionSource.Environment);
         }
 
         if (file.EditorVersionUrl is { } fileValue)
         {
-            return new Sourced<string>(fileValue, GhcpOptionSource.ConfigFile);
+            if (EditorVersionUrlSetting.TryParse(fileValue, out _, out _))
+            {
+                return new Sourced<string>(fileValue.Trim(), GhcpOptionSource.ConfigFile);
+            }
+
+            // A resilient key: warn (never echoing the value) and keep the default.
+            warn("config.json editorVersionUrl is invalid; using the default");
         }
 
         return new Sourced<string>(DefaultEditorVersionUrl, GhcpOptionSource.Default);

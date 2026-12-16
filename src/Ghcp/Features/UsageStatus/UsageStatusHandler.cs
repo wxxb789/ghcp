@@ -1,6 +1,5 @@
 using System.Text;
 using System.Text.Json;
-using Ghcp.Features.GhcpConfiguration;
 using Ghcp.Features.ModelsList;
 using Ghcp.Features.UpstreamDispatch;
 
@@ -13,27 +12,18 @@ namespace Ghcp.Features.UsageStatus;
 /// </summary>
 public sealed class UsageStatusHandler
 {
-    private readonly UpstreamDispatcher _dispatcher;
-    private readonly Uri _gitHubApiBaseUrl;
-    private readonly string _gitHubToken;
+    private readonly CopilotUsageClient _usage;
 
-    public UsageStatusHandler(GhcpRuntimeOptions options, UpstreamDispatcher dispatcher)
+    public UsageStatusHandler(CopilotUsageClient usage)
     {
-        ArgumentNullException.ThrowIfNull(options);
-        ArgumentNullException.ThrowIfNull(dispatcher);
-        _dispatcher = dispatcher;
-        _gitHubApiBaseUrl = options.GitHubApiBaseUrl;
-        _gitHubToken = options.GitHubToken;
+        ArgumentNullException.ThrowIfNull(usage);
+        _usage = usage;
     }
 
     public async Task HandleAsync(HttpContext context)
     {
         CancellationToken cancellationToken = context.RequestAborted;
-        using HttpResponseMessage response = await _dispatcher.GetGitHubAsync(
-            _gitHubApiBaseUrl,
-            "copilot_internal/user",
-            _gitHubToken,
-            cancellationToken);
+        using HttpResponseMessage response = await _usage.GetAsync(cancellationToken);
 
         if (!response.IsSuccessStatusCode)
         {
