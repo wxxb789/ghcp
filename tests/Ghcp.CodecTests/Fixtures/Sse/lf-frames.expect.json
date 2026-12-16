@@ -1,0 +1,16 @@
+{
+  "frames": [
+    {
+      "event": "message",
+      "id": "7",
+      "retry": null,
+      "data": "first line\nsecond line"
+    },
+    {
+      "event": null,
+      "id": null,
+      "retry": null,
+      "data": "plain"
+    }
+  ]
+}

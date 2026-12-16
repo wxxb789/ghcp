@@ -1,0 +1,5 @@
+namespace Ghcp.ScannerCases.Block
+IWidget	interface	top	plain
+WidgetState	enum	top	plain
+WidgetSize	struct	top	plain
+Widget	class	top	plain

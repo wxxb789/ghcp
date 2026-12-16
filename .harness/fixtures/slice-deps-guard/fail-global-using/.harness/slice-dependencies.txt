@@ -1,0 +1,2 @@
+# Messages is not importable globally; the guard rejects the global using itself.
+Any -> GenerativePipeline

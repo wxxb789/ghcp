@@ -7,8 +7,7 @@ public sealed record LoadClientOptions(
     int Concurrency,
     int Requests,
     int WarmupRequests,
-    string? Bearer,
-    string? OutputPath)
+    string? Bearer)
 {
     public override string ToString() => $"LoadClientOptions({Target},{Url},{Concurrency})";
 }

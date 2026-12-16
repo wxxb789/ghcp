@@ -1,0 +1,5 @@
+p50: before 10.00 us, after 12.00 us, delta +2.00 us, threshold 5.00 us, before 95% CI [9.60, 10.40], after 95% CI [11.60, 12.40]: no regression
+p99: before 10.00 us, after 11.00 us, delta +1.00 us, threshold 5.00 us, before 95% CI [10.00, 10.00], after 95% CI [11.00, 11.32]: no regression
+p50 ratio: 100.00x
+gc: 200.00 per 100k requests before, 100.00 per 100k after; ratio 2.00x
+compare: no regression

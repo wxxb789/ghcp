@@ -1,0 +1,11 @@
+{
+  "project": {
+    "frameworks": {
+      "net10.0": {
+        "targetAlias": "net10.0",
+        "downloadDependencies": []
+      }
+    }
+  },
+  "targets": {}
+}

@@ -1,0 +1,2 @@
+# Messages is intentionally unlisted for this fixture.
+ChatCompletions -> GenerativePipeline

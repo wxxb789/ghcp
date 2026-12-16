@@ -1,5 +1,5 @@
-using Microsoft.AspNetCore.Builder;
 using Ghcp.MockUpstream;
+using Microsoft.AspNetCore.Builder;
 
 namespace Ghcp.HostTests;
 

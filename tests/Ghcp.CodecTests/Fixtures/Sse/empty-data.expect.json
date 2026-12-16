@@ -1,0 +1,16 @@
+{
+  "frames": [
+    {
+      "event": null,
+      "id": null,
+      "retry": null,
+      "data": ""
+    },
+    {
+      "event": null,
+      "id": null,
+      "retry": null,
+      "data": "\n with one leading space\n"
+    }
+  ]
+}

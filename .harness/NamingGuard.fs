@@ -92,6 +92,54 @@ module NamingGuard =
                           Message = sprintf "endpoint map references %s but %sEndpoint.cs is missing" slice slice })
             |> Seq.toList
 
+    /// R7: a file that declares a `[Test]` method holds a `<Subject>Tests` class, and a first-level
+    /// fixture folder mirrors a slice folder under `src/Ghcp/Features` or `src/Ghcp/Kernel`.
+    let private testNamingFindings (root: string) : NamingFinding list =
+        let findings = ResizeArray<NamingFinding>()
+
+        for relativePath in Repo.enumerateSourceFiles root [ "tests" ] [ ".cs" ] do
+            let code = CSharpDeclarations.codeOnly (File.ReadAllText(Path.Combine(root, relativePath)))
+
+            if Regex.IsMatch(code, @"\[Test\b") then
+                let name = Path.GetFileNameWithoutExtension relativePath
+
+                if not (name.EndsWith("Tests", StringComparison.Ordinal)) then
+                    findings.Add
+                        { Rule = "R7.test-class-name"
+                          Path = relativePath
+                          Line = 1
+                          Message = sprintf "a test class file must be named <Subject>Tests, not %s" name }
+
+        let slices =
+            [ "Features"; "Kernel" ]
+            |> List.collect (fun area ->
+                let directory = Path.Combine(root, "src", "Ghcp", area)
+
+                if Directory.Exists directory then
+                    Directory.EnumerateDirectories directory |> Seq.map Path.GetFileName |> Seq.toList
+                else
+                    [])
+            |> Set.ofList
+
+        let testsDirectory = Path.Combine(root, "tests")
+
+        if Directory.Exists testsDirectory then
+            for projectDirectory in Directory.EnumerateDirectories testsDirectory |> Seq.sort do
+                let fixtures = Path.Combine(projectDirectory, "Fixtures")
+
+                if Directory.Exists fixtures then
+                    for fixtureDirectory in Directory.EnumerateDirectories fixtures |> Seq.sort do
+                        let name = Path.GetFileName fixtureDirectory
+
+                        if not (slices.Contains name) then
+                            findings.Add
+                                { Rule = "R7.fixture-mirror"
+                                  Path = Path.GetRelativePath(root, fixtureDirectory).Replace('\\', '/')
+                                  Line = 0
+                                  Message = sprintf "fixture folder %s does not mirror a slice folder" name }
+
+        List.ofSeq findings
+
     let scan (root: string) : NamingFinding list =
         let findings = ResizeArray<NamingFinding>()
 
@@ -191,6 +239,9 @@ module NamingGuard =
                     (sprintf "type name %s is declared in %s" name (String.Join(", ", files))))
 
         for finding in endpointFindings root do
+            findings.Add finding
+
+        for finding in testNamingFindings root do
             findings.Add finding
 
         let codecProject = Path.Combine(root, "tests", "Ghcp.CodecTests", "Ghcp.CodecTests.csproj")

@@ -23,7 +23,7 @@ This table is the single source; `AGENTS.md` links here and goals name the subse
 |---|---|---|
 | `build [--configuration Release]` | `dotnet build Ghcp.slnx` (locked restore, `-warnaserror`) | 0001 |
 | `test [--filter <expr>]` | JIT run of `Ghcp.CodecTests` and `Ghcp.HostTests` | 0001 |
-| `test --aot` | publishes `Ghcp.CodecTests` NativeAOT for the host RID and runs it | 0002 |
+| `test --aot` | publishes `Ghcp.CodecTests` NativeAOT for the host RID into `artifacts/aot-tests/<rid>/`, runs it, and requires the same `total:` count as the JIT run with zero failures | 0002 |
 | `publish [--rid <rid>]` | `dotnet publish src/Ghcp -c Release -r <rid>` (default host RID); fails on any IL2xxx/IL3xxx; prints size and whether UI assets are embedded | 0001 |
 | `smoke [--rid <rid>] [--no-publish] [--require-ui]` | publishes ghcp + mock, runs the AOT smoke script; `--no-publish` reuses `artifacts/publish/<rid>`; `--require-ui` asserts `/dashboard` is 200 | 0001 (`--require-ui` from 0017) |
 | `mock [--port <p>] [--connect-proxy <p>] [--tls-front <p>]` | runs `Ghcp.MockUpstream`. `--connect-proxy` is a plain HTTP `CONNECT` stub that records each tunnel's target (used to prove `UpstreamProxyMode` routing); `--tls-front` adds the TLS-terminating front with the throwaway CA. With `GHCP_MOCK_CAPTURE_DIR` set (by `test` and `smoke`), every received upstream request is appended to `<dir>/*.jsonl` | 0001 (`--connect-proxy` 0004, `--tls-front` 0022) |
@@ -31,12 +31,12 @@ This table is the single source; `AGENTS.md` links here and goals name the subse
 | `list [--json]` | lists checks and groups | 0001 |
 | `loc-guard` | LOC cap + ratchet (below) | 0001 |
 | `naming-guard` | rules R1-R7 and the R8 ui pass (slice-map.md) | 0001 (R1-R7), 0017 (R8) |
-| `platform-guard` | rule R9: OS checks only under a `Platform/` folder | 0002 |
-| `slice-deps-guard` | cross-slice reference allowlist (`.harness/slice-dependencies.txt`) | 0002 |
-| `workflow-guard` | every `uses:` pinned to a 40-hex SHA with a `# vX.Y.Z` comment; `permissions:` declared; `DOTNET_CLI_TELEMETRY_OPTOUT=1` set; tier-1 publish matrix contains exactly win-x64, linux-x64, osx-arm64; every `actions/setup-dotnet` step sets both `global-json-file: global.json` and `dotnet-version` equal to the exact .NET 10 SDK version in `.harness/dotnet10-sdk.txt` (D13; no wildcard) | 0002 |
+| `platform-guard` | rule R9: OS checks only under `<project>/Platform/`, including `using static` and `using Os = ...` aliases of the OS APIs | 0002 |
+| `slice-deps-guard` | cross-slice reference allowlist (`.harness/slice-dependencies.txt`), including unqualified sibling-slice names and `global using` | 0002 |
+| `workflow-guard` | every `uses:` pinned to a 40-hex SHA with a `# vX.Y.Z` comment; `permissions:` a block granting `contents: read` (`write` only in `release.yml`), with no write scope beyond that allowlist at workflow or job level; telemetry 1 wherever it is set, block or flow mapping; `ci.yml` tier-1 matrix exactly win-x64, linux-x64, osx-arm64; every `actions/setup-dotnet` step sets both `global-json-file: global.json` and `dotnet-version` equal to the exact .NET 10 SDK version in `.harness/dotnet10-sdk.txt` (D13; no wildcard) | 0002 |
 | `filetype-guard` | rejects tracked `*.sh`, `*.ps1`, `*.mjs`, `*.cjs`, `*.js`; rejects tracked `bin/`, `obj/`, `node_modules/`, `artifacts/` | 0002 |
-| `lockfile-guard` | every project has `packages.lock.json`; `pnpm-lock.yaml` present when `ui/` exists; only nuget.org / registry.npmjs.org; no `IL2`/`IL3` in `NoWarn`/`WarningsNotAsErrors`; `Ghcp.CodecTests` has no TestHost reference | 0002 |
-| `secret-log-guard` | `[LoggerMessage]` templates and `Log*` calls contain no `token`, `authorization`, `bearer`, `password`, `prompt`, `body` placeholders | 0002 |
+| `lockfile-guard` | every project has `packages.lock.json`; `pnpm-lock.yaml` present when `ui/` exists; every `nuget.config` (root or nested) names only nuget.org; registry.npmjs.org for `ui/`; no `IL2`/`IL3` in `NoWarn`/`WarningsNotAsErrors` and no `SuppressTrimAnalysisWarnings`/`IlcTreatWarningsAsErrors=false`; `Ghcp.CodecTests` has no TestHost reference, lock entry or `Directory.Build.*` import, and no project references `Ghcp.HostTests` | 0002 |
+| `secret-log-guard` | `[LoggerMessage]` templates and `Log*` calls contain no `token`/`tokens`, `authorization`, `bearer`, `password`, `prompt`, `body` placeholder words (project-wide `const string` templates resolved; only the named counter placeholders allowlisted) | 0002 |
 | `secrets` | `gitleaks dir` over tracked files; `SKIP` locally if gitleaks is absent, required when `CI=true` | 0002 |
 | `format` | `dotnet format --verify-no-changes` | 0002 |
 | `deprecated-field-guard [--captures <dir>]` | decision 15: fails if any captured upstream request contains a field on its wire's (and target version's) list in `.harness/deprecated-fields.json` (canonical-ir.md section 4). Default mode scans checked-in expected-upstream fixtures, which declare their upstream wire in the file name: `tests/**/Fixtures/**/<case>.out.<wire>.json` and `bench/scenarios/**/upstream.<wire>.json`, `<wire>` = `chat`, `responses` or `messages` (a translated Messages -> Chat case is `.out.chat.json`). `--captures` scans mock capture files, taking the wire from the captured request path (`/chat/completions`, `/responses`, `/v1/messages`). Zero scanned files is a failure, and `self-test` asserts a non-zero count | 0005 (Chat list, both modes), 0006 (Messages list), 0008 (Responses list) |
@@ -83,6 +83,9 @@ so a guard that stops rejecting its `fail` fixture fails the PR.
   `errors`, `latency_us{min,mean,p50,p99,max}` and `overhead_us{p50,p99}`. Both targets send the
   mock's Copilot bearer (the mock enforces it). It fails if a target reports fewer than 10,000 measured
   requests or any error.
+  The load client writes its result — including every raw latency sample — to the path it is given
+  with `--result-file`, and keeps stdout for diagnostics: a 200,000-request window is larger than
+  `Proc.MaxCaptureBytes` (1 MiB), whose elided middle leaves a JSON suffix that parses as nothing.
 - `smoke` runs nine cases: the Goal 0001 (a)-(f) cases plus a `ghcp start --host 0.0.0.0` run against
   the `--token-status 401` mock, which asserts the non-loopback exposure warning on stderr (the call
   site in `StartCommand.RunAsync`, not the warning function in isolation).
@@ -91,28 +94,144 @@ so a guard that stops rejecting its `fail` fixture fails the PR.
   was exercised.
 - `.harness/dotnet10-sdk.txt` is not in the 0001 tree: Goal 0002 owns it together with the
   `workflow-guard` that compares every `setup-dotnet` step against it, so 0001's `ci.yml` still
-  installs `10.0.x`. The pin and the workflow edit land in one 0002 PR.
+  installs `10.0.x`. The pin and the workflow edit land in one 0002 PR (landed: `10.0.405`).
+
+## 0002 delivery notes
+
+Registered checks are `build`, `format`, `harness-compile` (group `build`); `loc-guard`,
+`naming-guard`, `platform-guard`, `slice-deps-guard`, `workflow-guard`, `filetype-guard`,
+`lockfile-guard`, `secret-log-guard`, `secrets`, `self-test` (group `guards`); `test`, `test-aot`,
+`smoke` (group `tests`). `GuardRegistry.fs` owns the guard-name -> findings dispatch, so the gate
+check, the standalone `<guard>` command and the self-test fixture run share one rule implementation.
+
+- `platform-guard` scans `*.cs` under `src/`, `tools/`, `tests/` and `bench/` on
+  `CSharpDeclarations.codeOnly` text (comments, string and char literal contents blanked with offsets
+  kept), so a keyword inside a string never fires and findings keep the original line. OS checks are
+  allowed only in `<area>/<Project>/Platform/...` (`src/Ghcp/Platform`, and the same shape at the
+  other project roots), so a `Platform/` folder nested inside a feature is not a seam.
+  `using static System.OperatingSystem` (or `...RuntimeInformation`) and the alias form
+  `using Os = System.OperatingSystem;` are rejected outside that folder because they make
+  `IsWindows()` invisible to the call pattern. Rule ids:
+  `R9.os-check-outside-platform` (`OperatingSystem.Is*`, `RuntimeInformation.IsOSPlatform`,
+  `.OSDescription`, `.OSArchitecture`, plus the static imports) and `R9.platform-directive`
+  (`#if`/`#elif` naming `WINDOWS`, `LINUX`, `MACOS`, `OSX`, `IOS`, `TVOS`, `ANDROID`,
+  `WINDOWS_UWP`). `.harness/` is build tooling and out of scope.
+- `slice-deps-guard` reads `.harness/slice-dependencies.txt` (seeded from slice-map.md; rows
+  `Consumer -> Dependency`, consumer `Any` matches every slice, a dependency may use one `*`
+  prefix/suffix wildcard) and reports `SLICE.unlisted-dependency` for a `Ghcp.Features.<Folder>`
+  reference with no matching row. A reference is any of a using directive, a fully qualified name,
+  or the folder name itself as a qualifier (`Messages.AnthropicMessagesRequestDecoder` inside
+  `namespace Ghcp.Features.ChatCompletions` resolves through the enclosing namespace). A
+  `global using Ghcp.Features.<Folder>` anywhere under `src/` is always a finding: it hides the
+  dependency at every use site and outside a slice there is no consumer to allowlist. `Kernel`,
+  `Hosting` and `Platform` are outside the table; the guard scans `src/**/*.cs`.
+- `workflow-guard` parses `.github/workflows/*.yml` with an indentation-aware line scanner (no YAML
+  package), over `*.yml` and `*.yaml`, with keys unquoted before they are matched (so
+  `"uses": actions/checkout@main` cannot hide): `WF.action-unpinned` (40-hex SHA plus `# vX.Y.Z`),
+  `WF.permissions-missing` (top-level `permissions` must be a block granting `contents: read`;
+  `contents: write` is allowed only in `release.yml`, and a scalar `write-all` fails; a job-level
+  `permissions` block may grant no write scope outside that same per-workflow allowlist, because it
+  replaces the workflow grant for that job), `WF.telemetry-env` (the workflow `env` block sets all
+  three dotnet telemetry variables to 1, and no job- or step-level `env` sets any of them to anything
+  else, including through a one-line flow mapping such as `env: { DOTNET_NOLOGO: 0 }`),
+  `WF.tier1-rids` (in `ci.yml` only:
+  job id `tier1` matrix exactly win-x64/linux-x64/osx-arm64, so a future `bench.yml`/`release.yml`
+  without that job is not a false positive) and `WF.setup-dotnet-pin` (every
+  `actions/setup-dotnet` sets `global-json-file: global.json` and the exact `dotnet-version` from
+  `.harness/dotnet10-sdk.txt`; a wildcard fails).
+- `filetype-guard` runs over `git ls-files`: `FT.script` for `.sh/.ps1/.mjs/.cjs/.js`,
+  `FT.generated-directory` for `bin`, `obj`, `node_modules`, `artifacts` segments and `ui/dist/`.
+  Paths under `.harness/fixtures/` are exempt because those trees are guard data (a `fail` fixture
+  must contain the file type the guard rejects); self-test passes them explicitly via
+  `FileTypeGuard.scanPaths (Repo.treeFiles <fixture>)`, so the rule itself is unchanged.
+- `lockfile-guard` requires a sibling `packages.lock.json` for every `*.csproj`/`*.fsproj`; every
+  `nuget.config` in the tree (root or nested, any directory) must name exactly
+  `https://api.nuget.org/v3/index.json`, and `ui/pnpm-lock.yaml` plus registry.npmjs.org are required
+  once `ui/` exists; no `IL2`/`IL3` in `NoWarn`/`WarningsNotAsErrors`, and no
+  `SuppressTrimAnalysisWarnings`/`IlcTreatWarningsAsErrors=false` anywhere, because AGENTS.md says IL
+  warnings are never suppressed; `Ghcp.CodecTests` has no TestHost reference in its csproj or
+  `packages.lock.json`, no `Directory.Build.props`/`.targets` above it adds one, and no project
+  references `Ghcp.HostTests` (the other way TestHost used to reach the AOT suite).
+- `secret-log-guard` locates `[LoggerMessage]` attributes and `.Log<Word>(` calls in code-only text,
+  reads the literals inside their balanced span with `CSharpDeclarations.stringLiterals`, resolves a
+  `const string X = "..."` used as `Message = X` (or `Message = Templates.X`, qualified) anywhere in
+  the same project — the nearest directory holding a `.csproj` — and rejects a `{placeholder}` whose
+  camel/Pascal words match token/tokens/authorization/bearer/password/prompt/body as whole words.
+  The exemption is an explicit list of counter placeholders (`InputTokens`, `OutputTokens`,
+  `PromptTokens`, `TokenCount`, `BodyBytes`), because no suffix rule separates `{InputTokens}` from
+  `{AccessTokens}`; a new counter name is added to that list deliberately.
+- `secrets` runs `gitleaks dir <root> --no-banner --redact`. The `guards` CI job installs gitleaks
+  8.30.1 from the release tarball pinned by SHA-256 inside the workflow `run:` step (no script file).
+  `.gitleaks.toml` extends the default rules and allowlists exactly the fake smoke credential
+  `ghp_smoke_secret_0001`. A missing binary is SKIP locally and FAIL under `CI=true`; this host has
+  gitleaks 8.30.1 on PATH, so the check runs for real locally.
+- `format` is `dotnet format Ghcp.slnx --verify-no-changes`, in group `build` after `build`, so the
+  restore it needs is already done.
+- `test --aot` publishes `tests/Ghcp.CodecTests` with `PublishAot` for the host RID into
+  `artifacts/aot-tests/<rid>/`, runs the binary, and requires the same `total:` count as the JIT run
+  and zero failures. `Ghcp.CodecTests` declares `RuntimeIdentifiers` = the five shipped RIDs so the
+  committed lock file carries every RID graph and the `--no-restore` publish works.
+- `bench micro [--filter <glob>] [--job dry|short|default]` runs
+  `dotnet run -p bench/Ghcp.Benchmarks -c Release -- ...` (`dry` -> BenchmarkDotNet `Dry`).
+  `bench/Ghcp.Benchmarks` targets **net10.0** and compiles `src/Ghcp/Kernel/Sse/*.cs` directly
+  instead of referencing `src/Ghcp`: BenchmarkDotNet 0.15.8 (the latest release) cannot drive its
+  toolchain on a .NET 11 host (`GetRuntimeVersion not implemented for NotRecognized`). The pinned
+  .NET 10 SDK supplies the same runtime and ref pack in CI. `bench micro --aot` (NativeAOT
+  toolchain) stays with 0022.
+- `Ghcp.CodecTests` carries `SseFrameReader` fixtures (`tests/Ghcp.CodecTests/Fixtures/Sse/`):
+  byte-exact LF and CRLF streams (CRLF kept by a `-text` `.gitattributes` rule), multi-line `data`,
+  comments, unknown fields and a one-byte-at-a-time replay, with `<case>.expect.json` as the expected
+  frame list. Four `eof-*` cases cover a stream that ends immediately after its last event with
+  `\r\r`, `\n\n` and `\r\n\r\n`, plus one with no blank line at all, which must dispatch nothing: the
+  caller passes `isFinalBlock: true` once at EOF so a pending trailing CR completes its line.
+
+Self-test cases (87): loc (3), naming (8: R1-R5 plus the two new R7 checks), one `fail-*` fixture per
+guard rule (40, including the quoted-key, `.yaml`, `write-all`, job-level `permissions`, job-level and
+flow-mapping telemetry, static-import and using-alias shapes, nested-`Platform/`, `global using`,
+unqualified slice, TestHost-via-lock/props/project-reference, nested-feed, trim-suppression,
+same-class and sibling-class `const string` templates and the two credential-with-counter-suffix
+shapes), one `pass` tree per new guard (6), the scanner fixture suite (exact declaration sequence
+over 9 files), the ANSI-tolerant test summary parse (3), the harness ref-pack, precheck-branch and
+manifest rules (15), `bench compare` regression/stable/overlap/zero-GC with golden whole-output
+renderings plus report determinism (9), readback of a load-client result larger than the capture
+limit (1) and `build.fsx` <= 30 lines (1).
+
+`naming-guard` also completes R7 this increment: a file under `tests/` that declares a `[Test]`
+method must be named `<Subject>Tests` (`R7.test-class-name`), and a first-level folder under
+`tests/<Project>/Fixtures/` must mirror a folder under `src/Ghcp/Features` or `src/Ghcp/Kernel`
+(`R7.fixture-mirror`). Both are pinned by the `fail-test-class-name` / `fail-fixture-mirror` fixtures;
+the real tree reports 0.
 
 ## `.harness/` modules
 
 | Module | Role |
 |---|---|
+| `All.fsx` | `#load` manifest in dependency order; `build.fsx` loads only this file, so the dispatcher stays at 15 lines |
 | `Output.fs` | human + `--json` (`schema_version: 1`) result rendering |
-| `Proc.fs` | argv-only child processes, bounded output capture, timeout + tree kill |
-| `Repo.fs` | repo root discovery from `__SOURCE_DIRECTORY__`, HEAD/short SHA/dirty state, line counting, `git` query helper |
-| `Host.fs` | host RID, executable suffix |
-| `DotNet.fs` | build/test/publish/format with `-nr:false`, locked restore, telemetry off |
-| `Ui.fs`, `UiContract.fs`, `UiE2e.fs` | pnpm orchestration, precompression + manifest, contract export + TS generation, Playwright run |
-| `CSharpDeclarations.fs` | minimal C# lexer + brace-depth-aware declaration extraction shared by naming/platform/slice-deps guards (slice-map.md) |
-| `LocGuard.fs`, `NamingGuard.fs`, `PlatformGuard.fs`, `SliceDepsGuard.fs`, `WorkflowGuard.fs`, `FileTypeGuard.fs`, `LockfileGuard.fs`, `SecretLogGuard.fs`, `Secrets.fs`, `DeprecatedFieldGuard.fs` | guards (one file each) |
+| `Proc.fs` | argv-only child processes, bounded output capture, timeout + tree kill, free port + readiness probes |
+| `Repo.fs` | repo root discovery from `__SOURCE_DIRECTORY__`, HEAD/short SHA/dirty state, line counting, `git` query helper, tracked files, tree walk |
+| `Host.fs` | host RID, executable suffix, machine/OS labels, logical core count |
+| `DotNet.fs` | build/test/publish/format, the AOT codec-test publish, locked restore, telemetry off |
+| `MsBuild.fs` | `-nr:false` / `UseSharedCompilation=false` / env guards for child `dotnet` calls |
+| `CSharpDeclarations.fs` | C# lexer + brace-depth-aware declaration extraction (slice-map.md), plus `codeOnly` and `stringLiterals` for the guards |
+| `GuardRegistry.fs` | guard name -> findings dispatch shared by the gate check, the standalone `<guard>` command and the self-test fixtures |
+| `LocGuard.fs`, `NamingGuard.fs`, `PlatformGuard.fs`, `SliceDepsGuard.fs`, `WorkflowGuard.fs`, `FileTypeGuard.fs`, `LockfileGuard.fs`, `SecretLogGuard.fs`, `Secrets.fs` | guards (one file each) plus the gitleaks runner |
+| `HarnessCompile.fs` | net10.0 harness build, SDK pin/ref-pack consistency, ref-pack-download ban |
+| `AotTests.fs` | NativeAOT codec-test publish, run and JIT/AOT count comparison |
 | `Smoke.fs` | AOT binary smoke runner |
-| `BenchProcesses.fs`, `BenchStatistics.fs`, `BenchEquivalence.fs`, `BenchBaseline.fs`, `BenchReport.fs`, `TlsFrontCa.fs` | orchestration + affinity, bootstrap CIs and floors, upstream-capture diff, ghc-proxy baseline, report rendering, throwaway CA (PFX round trip on Windows) |
+| `BenchMacro.fs`, `BenchStatistics.fs`, `BenchCompare.fs`, `BenchReport.fs`, `BenchMicro.fs` | `bench macro` orchestration, bootstrap CIs and floors, `bench compare`, `bench report` rendering, `bench micro` |
 | `Gate.fs` | check registry, groups, statuses `PASS/FAIL/SKIP` |
 | `Cli.fs` | argument parsing and dispatch |
 
+Later goals add `Ui.fs`/`UiContract.fs`/`UiE2e.fs` (0016-0017), `DeprecatedFieldGuard.fs` (0005) and
+`BenchProcesses.fs`/`BenchEquivalence.fs`/`BenchBaseline.fs`/`TlsFrontCa.fs` (0022).
+
 `.harness/Ghcp.Harness.fsproj` targets **net10.0** (D13), so harness code provably compiles for
-fsion's net10.0 daemon. It lists the same files, and the gate compiles it with
-`TreatWarningsAsErrors`. The .NET 11 SDK pinned by `global.json` builds it using the .NET 10
+fsion's net10.0 daemon. It lists the same files in the same order as `All.fsx`, and the gate compiles it with
+`TreatWarningsAsErrors`. It also pins `<LangVersion>10.0</LangVersion>` and `<Nullable>disable</Nullable>`
+and references `FSharp.Core` **10.1.404** (the version that ships with the pinned .NET 10 SDK's F# 10),
+because fsion's daemon runs F# 10 with nullness off: inheriting `LangVersion latest` and
+`FSharp.Core 11` would let an F# 11-only feature pass the compile proof and fail in the daemon. The .NET 11 SDK pinned by `global.json` builds it using the .NET 10
 targeting pack installed next to it. Every CI job therefore runs `actions/setup-dotnet` with both
 `global-json-file: global.json` and `dotnet-version: <exact 10.0.Nxx>`, which installs both SDKs
 into the same root. The exact version lives in `.harness/dotnet10-sdk.txt` and is chosen so its
@@ -126,8 +245,20 @@ inherits the root
 locked restore in CI) but overrides `TargetFramework` and sets `IsAotCompatible=false`. Its
 `.harness/packages.lock.json` is committed and covered by `lockfile-guard`, so a surprise restore
 fails `harness-compile` with a lockfile diff rather than drifting. Locally, the
-`net10.0` build likewise needs a .NET 10 SDK/runtime, which fsion requires anyway. Without it,
-`gate` reports `harness-compile` as SKIP locally; with `CI=true` it fails.
+`net10.0` build needs a .NET 10 targeting pack (installed by that SDK); for fsion the SDK is present
+anyway. Under `CI=true` a host without the pinned SDK fails instead of passing: every CI job installs
+it, so a green CI job whose `setup-dotnet` forgot the pin must not slip through (self-test case
+`harness-compile.precheck-ci-requires-pin`). Locally without `CI=true` the same fact is a pass with
+the note in the check detail. `harness-compile` never SKIPs: it requires the pin file to parse, requires the selecting
+SDK's expected `Microsoft.NETCore.App.Ref` to exist, requires the pinned SDK's expectation to equal
+the selecting SDK's when the pin is installed, builds the project with `-warnaserror` and locked
+restore, and fails if `.harness/obj/project.assets.json` records a `Microsoft.NETCore.App.Ref`
+`downloadDependencies` entry (a `PackageDownload` is never in the lock file). A `global.json` bump
+without a matching pin therefore fails on the missing pack or on the pin mismatch. Pin: **10.0.405**
+(`.harness/dotnet10-sdk.txt`), the .NET 10 SDK that ships `Microsoft.NETCore.App.Ref` 10.0.16, the
+ref pack the pinned .NET 11.0.101 SDK expects. It also fails when `.harness/All.fsx` and
+`.harness/Ghcp.Harness.fsproj` do not list the same files, so the compile proof cannot drift from
+the script manifest (self-test case `harness-compile.manifest-drift`).
 
 ## LOC ratchet (`loc-guard`)
 
@@ -176,6 +307,14 @@ In 0001 `ci.yml` contains `guards`, `tier1` and `tier2` only. `tier1` runs `gate
 `smoke --no-publish` with `continue-on-error: true`. Each job therefore AOT-links once and smokes once.
 `test --aot`, `smoke --require-ui`, the `ui`/`ui-e2e` jobs and `bench.yml` arrive with the goals that
 own them.
+
+In 0002 every job's `actions/setup-dotnet` step pins `dotnet-version: 10.0.405` (the value in
+`.harness/dotnet10-sdk.txt`) next to `global-json-file: global.json`, so the net10.0 ref pack the
+harness needs is installed once per job. The `guards` job installs gitleaks 8.30.1 (tarball pinned by
+SHA-256) before `gate --group guards --json`, so `secrets` runs there instead of SKIPping. `tier1`
+runs `gate --group build`, `publish`, `gate --group tests --no-publish` (now including `test-aot`)
+and `bench micro --job dry` (BenchmarkDotNet `Dry`: compile + one invocation per benchmark, no
+assertions). `tier2` keeps `publish` + `smoke --no-publish`.
 
 Embedded-UI build order: `ui` runs once per workflow, and every publish job consumes the same
 artifact, so all RIDs embed byte-identical assets. Before 0017 no UI exists and `smoke` does not

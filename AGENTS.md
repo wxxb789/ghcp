@@ -58,6 +58,8 @@ bench macro|compare|report|...                      see docs/design/performance.
   via `--configfile`; never commit a feed workaround. The three AOT executables declare every shipped
   RID in `RuntimeIdentifiers`, so regenerate lock files with `dotnet restore --force-evaluate` after
   adding one, and publish with `--no-restore`.
+- The vulnerability audit (`NuGetAudit`) is a host problem too: a host without a reachable audit feed
+  sets `NuGetAudit=false` in its own environment. No harness command sets it, so CI keeps the audit on.
 - Time via `TimeProvider`; logging via `[LoggerMessage]`; HTTP via `IHttpClientFactory`.
 - Security: bind 127.0.0.1 by default; never log tokens, auth headers, prompts or bodies; tokens
   stored owner-only as canonical Base64 like ghc-proxy (DPAPI envelope on Windows); `GH_TOKEN` is

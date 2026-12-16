@@ -63,8 +63,21 @@ field pins pnpm): `svelte` 5.x, `vite`, `@sveltejs/vite-plugin-svelte`, `typescr
   `"test": { "runner": "Microsoft.Testing.Platform" }`. Without the runner entry, `dotnet test` on the
   .NET 11 SDK refuses to run an MTP project ("VSTest target is no longer supported"); the entry changes
   no SDK resolution.
-- The implementation host has SDK 11.0.101 and no .NET 10 SDK, so `harness-compile` (0002) was not
-  exercised; the `dotnet fsi` path compiles every `.harness/*.fs` module.
+- 0002 lands the .NET 10 SDK pin `.harness/dotnet10-sdk.txt` = `10.0.405`, the SDK that ships
+  `Microsoft.NETCore.App.Ref` 10.0.16, the ref pack the pinned .NET 11.0.101 SDK expects for
+  `net10.0`. `.harness/Ghcp.Harness.fsproj` (`net10.0`, `FSharp.Core` 11.0.101, its own
+  `packages.lock.json`) is built by `gate --group build` as `harness-compile`, which also fails on a
+  `Microsoft.NETCore.App.Ref` `PackageDownload` in `.harness/obj/project.assets.json`. The
+  implementation host has SDK 11.0.101 and ref pack 10.0.16 but no .NET 10 SDK, so the local run
+  exercises the build and the no-download rule while the pin/ref-pack consistency step is enforced
+  in CI, where `setup-dotnet` installs `10.0.405`.
+- `tests/Ghcp.CodecTests` sets `PublishAot` and `RuntimeIdentifiers` (the five shipped RIDs) so
+  `test --aot` publishes for the host RID with `--no-restore` from a lock file that carries every RID
+  graph, and requires the same test count as the JIT run.
+- `BenchmarkDotNet` 0.15.8 (central version) is used by `bench/Ghcp.Benchmarks`, which targets
+  `net10.0` and compiles the SSE sources directly: the package cannot drive its toolchain on a .NET
+  11 host (`GetRuntimeVersion not implemented for NotRecognized`). It is never referenced by product
+  code, and `test --aot`/`publish` ignore it.
 - 0001 AOT verification: `publish` (win-x64) reported 0 IL2xxx/IL3xxx warnings and
   `ghcp --version` exited 0; sizes are recorded in `docs/evidence/0001-walking-skeleton.md`.
 

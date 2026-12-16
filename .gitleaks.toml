@@ -1,0 +1,8 @@
+# Every allowlist entry below is a fake value used by tests and smoke runs.
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Fake credential literals used by tests and smoke runs"
+regexes = ['ghp_smoke_secret_0001']

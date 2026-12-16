@@ -1,0 +1,20 @@
+# Allowed cross-slice references (docs/design/slice-map.md).
+# Each row is `Consumer -> Dependency`. A consumer of `Any` matches every slice, and a
+# dependency containing one `*` matches a prefix or suffix of a folder name.
+ChatCompletions -> GenerativePipeline
+Messages -> GenerativePipeline
+Responses -> GenerativePipeline
+GenerativePipeline -> *Protocol
+GenerativePipeline -> *Wire
+GenerativePipeline -> WireSelection
+GenerativePipeline -> ModelResolution
+GenerativePipeline -> ModelRoutingPolicy
+GenerativePipeline -> UpstreamDispatch
+GenerativePipeline -> RequestActivity
+StartCommand -> CopilotTokenExchange
+StartCommand -> GhcpConfiguration
+CopilotTokenExchange -> GhcpConfiguration
+Any -> UpstreamDispatch
+Any -> CopilotRequestHeaders
+Any -> AccountRouting
+Any -> Platform

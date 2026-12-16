@@ -77,8 +77,7 @@ module Publish =
           "tools/Ghcp.LoadClient/Ghcp.LoadClient.csproj" ]
 
     let versionExitCode (executable: string) : int =
-        let result =
-            Proc.runCaptureIn (Path.GetDirectoryName executable) executable [ "--version" ]
+        let result = Proc.runCaptureIn (Repo.parentDirectory executable) executable [ "--version" ]
 
         result.ExitCode
 
