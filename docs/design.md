@@ -1,0 +1,169 @@
+# ghcp design (Phase 0)
+
+`ghcp` is a from-scratch .NET 11 C# Native AOT rewrite of `ghc-proxy`: a local proxy that turns
+the GitHub Copilot (and M365 Copilot gateway) upstream into OpenAI- and Anthropic-compatible
+endpoints for Claude Code, Cursor, Codex-style clients and scripts such as `ghc-search`.
+The TypeScript implementation (`ghc-proxy` 0.12.5, Bun/Node, Elysia, Svelte 5) is the behavioral
+reference. ghcp keeps its compatibility contract, not its code: nothing is translated line by line.
+
+This file is the index, the binding decisions, the operator decision log and the goal list.
+Every goal in [`goals/`](../goals/) links here. Detail lives in `docs/design/`:
+
+| Document | Contents |
+|---|---|
+| [design/parity-matrix.md](design/parity-matrix.md) | Every ghc-proxy feature surface -> ghcp slice, priority, goal; behavior deltas |
+| [design/slice-map.md](design/slice-map.md) | Vertical-slice layout, platform seams, shared kernel, naming rules (checkable) |
+| [design/canonical-ir.md](design/canonical-ir.md) | Canonical IR, adapter seams, M + N counts, fidelity, passthrough tiers, patch ops |
+| [design/aot-and-dependencies.md](design/aot-and-dependencies.md) | AOT constraints, NuGet/npm choices, embedded UI, .NET practices, test strategy |
+| [design/performance.md](design/performance.md) | The 100x target, metrics, fairness rules, statistics, methodology, predictions |
+| [design/harness-and-ci.md](design/harness-and-ci.md) | Canonical `build.fsx` command list, `.harness/*.fs`, guards, platform tiers, CI |
+| [design/security.md](design/security.md) | Token storage, logging hygiene, bind/guard policy, override rules |
+
+## Binding decisions
+
+1. **Runtime.** .NET 11 (`global.json` 11.0.100, `rollForward: latestFeature`), C# latest,
+   `PublishAot=true`, `InvariantGlobalization=true`, `WebApplication.CreateSlimBuilder`,
+   System.Text.Json source generation only (`JsonSerializerIsReflectionEnabledByDefault=false`).
+   Every AOT/trim/single-file analyzer warning is an error and is never suppressed. Minimal API only.
+2. **Platforms.** Tier 1: **win-x64 (Windows 11 only), linux-x64, osx-arm64**. Every PR builds,
+   tests, AOT-publishes and smoke-tests all three on native runners, and every binary embeds the
+   UI. No osx-x64. Tier 2: linux-arm64 and win-arm64 as best-effort, non-blocking CI publish +
+   smoke jobs on free arm64 runners, kept only while they need no platform-specific code or
+   design work.
+3. **Platform seams.** OS-specific behavior (app data dir, credential protection, owner-only file
+   permissions, browser/child-process launch) lives only in `src/Ghcp/Platform/`: one interface per
+   concern, one implementation per OS, selected once at startup. `OperatingSystem.Is*` /
+   `RuntimeInformation.IsOSPlatform` anywhere else fails `platform-guard`.
+4. **Architecture.** Vertical slices under `src/Ghcp/Features/<Slice>/`; one feature = one folder;
+   unique, greppable type names; tiny, specifically named shared kernel under `src/Ghcp/Kernel/`.
+   No `Service`/`Helper`/`Manager`/`Utils` buckets. Enforced by `naming-guard`.
+5. **No M x N.** Cross-protocol generative traffic flows client protocol -> inbound adapter ->
+   canonical IR -> outbound wire adapter (3 + 3 adapters for 3 x 3 combinations); streams flow
+   wire SSE decoder -> canonical events -> client encoder (3 + 3). Same rule for credential
+   origins, config sources and dashboard views. Same-protocol traffic uses the explicit
+   passthrough tiers, whose shaping is a closed set of patch operations.
+6. **Copilot shaping lives once, in the outbound wire adapter**, as patch operations on wire bytes
+   (request and per-frame response). Inbound adapters never know about Copilot.
+7. **No unrecorded drops.** Semantic fields a wire cannot carry are `400` before dispatch; fields
+   ghc-proxy ignores are ignored too, but each drop is counted as an effect (`lossy_field_ignored`).
+8. **Compatibility.** Same routes, root and `/v1` aliases, status codes, error dialects, default
+   port `4141`, CLI subcommands/flags/aliases, and `config.json`/`credentials.json` JSON schemas as
+   ghc-proxy, including canonical Base64 token values in `credentials.json`. ghcp is
+   **schema-compatible but not file-shared**: it uses its own app dir, and the one-shot
+   `ghcp import-ghc-proxy` (Goal 0003) is the bridge. Config errors behave as in ghc-proxy: only
+   invalid `accountRouting`, `m365` or `--port` fail startup; any other invalid value warns and
+   falls back to its default. Intentional deltas are listed in parity-matrix.md and nowhere else.
+9. **Frontend.** Svelte 5 + Vite (latest stable, pinned), pnpm, ghc-proxy's visual language,
+   dark/light toggle; precompressed (br + gzip) assets embedded at build time from
+   `artifacts/ui/` with no generated source files; typed client generated from the C# contracts.
+10. **Automation is F# only**: thin `build.fsx` (<= 30 LOC) + `.harness/*.fs`. Runs under
+    `fsion build.fsx -- <cmd>` (local) and `dotnet fsi build.fsx <cmd>` (CI). No `.sh`/`.mjs`/`.ps1`.
+11. **Size limit.** Hand-written source files <= 1,000 lines (`loc-guard`, ratcheted).
+12. **Tests.** TUnit; `Ghcp.CodecTests` (NativeAOT-published, no TestHost) + `Ghcp.HostTests`
+    (JIT, in-memory host + in-process mock); AOT binary smoke per RID; table-driven fixtures.
+    Every goal pass condition is a command with an explicit threshold.
+13. **Performance.** 100x vs ghc-proxy applies to proxy-owned metrics measured against a
+    deterministic local mock with verified-equivalent work on both sides, never to end-to-end
+    wall clock. performance.md gives predictions, including where 100x is unreachable.
+14. **Security.** Bind `127.0.0.1` by default; operator endpoints loopback-only; tokens stored
+    per-user owner-only (Base64 like ghc-proxy; DPAPI envelope on Windows as a documented delta);
+    no token, prompt or payload in logs.
+15. **Latest protocol outbound, legacy inbound (owner rule).** Every upstream request uses the
+    latest protocol version the target accepts (per wire and target, fixed by a dated probe;
+    canonical-ir.md section 4 version table) and its current field names, and never carries a
+    deprecated field for backward compatibility: Chat sends `max_completion_tokens` (never `max_tokens`), Responses
+    `max_output_tokens`, Messages `max_tokens` (its current name). Inbound, older protocol versions
+    and deprecated fields are upgraded to the current equivalent wherever one exists (Chat
+    `max_tokens` -> IR `MaxOutputTokens` -> `max_completion_tokens`; `functions`/`function_call` ->
+    `tools`/`tool_choice`), never rejected just for being old. The upgrade runs before wire
+    selection. Every officially deprecated field is on the per-wire list (canonical-ir.md section
+    4) with an action: `upgrade`, or for fields with no equivalent `drop+count` or `400` per
+    decision 7. `deprecated-field-guard` enforces the list on every captured upstream request. The
+    `max_tokens` -> `max_completion_tokens` rename changes the effective limit for reasoning and
+    Gemini models (ghc-proxy `docs/research/sampling-parameters.md`); it is mandated and disclosed
+    as delta `chat-token-field`.
+16. **GPT-5 series retired (owner rule).** No shim that exists only for GPT-5 models is ported: the
+    `gpt-5.4`/`gpt-5.4-*` `max_completion_tokens` rename list, the
+    `chatCompletionsUseMaxCompletionTokens` config key (still parsed, then ignored with a warning),
+    and the `*-codex` `top_p` parameter-filter exemption. Each deletion is listed with its reason in
+    parity-matrix.md "Deleted shims".
+
+## Operator decision log (2026-12-15, round 2 additions 2026-12-16)
+
+| # | Question | Decision |
+|---|---|---|
+| D1 | Daemon/background mode | Drop (absent in ghc-proxy); P2 candidate, no goal |
+| D2 | M365 `msc-auth` helper | Decided at Goal 0019 activation; default: keep the existing helper external, not ported |
+| D3 | Tokenizer AOT | Verified in the goal that needs it (0007, where `count_tokens` lands); fallback is an in-repo rank reader |
+| D4 | `--manual` approval | P1, kept (Goal 0012) |
+| D5 | Claude-family fallback | Unified across all generative paths; deliberate behavior delta (ghc-proxy applies it only where the chat adapter builds a plan) |
+| D6 | Chat clients -> Responses-only models | On by default; capability delta |
+| D7 | Dashboard visuals | Keep ghc-proxy's visual language; dark/light toggle required |
+| D8 | Platform tiers and seams | Decisions 2 and 3 above (owner rule) |
+| D9 | Token encoding | Canonical Base64 like ghc-proxy on all OSes; the Windows DPAPI envelope is a documented delta; import decodes first |
+| D10 | ghc-proxy bugs found in audit | Device flow ignoring `slow_down`/`expired_token` is fixed as a deliberate delta (parity-matrix delta table). The former `max_tokens` rename-loss item is moot under decisions 15 and 16 |
+| D11 | Config resilience | Match ghc-proxy: hard-fail only for `accountRouting`, `m365`, `--port` |
+| D12 | Dashboard headers | Match ghc-proxy exactly: CSP, base headers, `no-store` everywhere, bodyless-mutation rule |
+| D13 | Harness TFM | `.harness` stays `net10.0` for fsion; CI installs the exact .NET 10 SDK pinned in `.harness/dotnet10-sdk.txt` next to the `global.json` SDK |
+| D14 | Protocol versions and GPT-5 (round 3, 2026-12-16) | Owner rules recorded as decisions 15 and 16 |
+
+## Request flow (generative routes)
+
+```text
+Kestrel -> HostnameTargetSelector (account) -> slice endpoint (e.g. MessagesEndpoint)
+  -> GenerativePipelineRunner (sole owner of RequestBufferLease on every tier, disposed at end of
+     exchange; overload model fallback loop)
+     -> RequestFactsScanner (one Utf8JsonReader pass) -> ModelResolver (rewrite/fallback/compact)
+     -> WireSelector (feature x wire x ModelProfile) -> PassthroughDecision
+          passthrough: JsonStreamRewriter(patch ops) -> UpstreamDispatcher -> frame copy (+ frame patches/observers)
+          translate:   inbound decoder -> ConversationRequest -> outbound encoder (+ same patch ops)
+                       -> UpstreamDispatcher -> wire SSE decoder -> ConversationStreamEvent -> client encoder
+     <- terminal 529 before commit: re-run resolution/selection/encoding for the fallback model (one hop)
+  -> RequestActivityRecorder (metadata only)
+```
+
+`UpstreamDispatcher` owns the per-target admission queue, cooldowns, recovery budget, same-model
+retries (replaying the encoded bytes), 401 refresh-and-retry and timeouts. It sits below every
+slice, so transport recovery exists once. Overload *model* fallback re-encodes, so it lives one
+layer up in the runner (canonical-ir.md section 5).
+
+## Glossary deltas vs ghc-proxy
+
+- *Execution strategy* becomes a **wire selection** plus a **passthrough decision**; there is no
+  per-route strategy registry.
+- *Route target* (GitHub account or M365 gateway) is kept: base URL + credential source + catalog +
+  queue + gates. Target is orthogonal to wire.
+- *Translation policy* becomes **fidelity evaluation** over (IR feature, wire, `ModelProfile` =
+  advertised capabilities + dated quirk sets).
+
+## Goal series
+
+One goal = one PR, sized for one ~12 h agent run. `Ready` goals can start once their prerequisite is
+accepted; `Provisional` goals are refined against earlier results before activation.
+
+| Goal | Title | Status | Prerequisite |
+|---|---|---|---|
+| [0001](../goals/0001-walking-skeleton.md) | Walking skeleton: AOT chat forwarding on 3 RIDs, core harness, first bench row | Ready | none |
+| [0002](../goals/0002-harness-completion.md) | Harness completion: all guards, AOT codec tests, bench report | Ready | 0001 |
+| [0003](../goals/0003-github-auth-token-lifecycle.md) | Platform seams, device-flow auth, credential store, token lifecycle, import | Provisional | 0002 |
+| [0004](../goals/0004-config-catalog-operator-routes.md) | Config pipeline, model catalog, operator routes | Provisional | 0003 |
+| [0005](../goals/0005-chat-completions-parity.md) | Chat Completions parity: Copilot chat shaping via patch ops | Provisional | 0004 |
+| [0006](../goals/0006-messages-native-passthrough.md) | Native Messages, error dialects | Provisional | 0005 |
+| [0007](../goals/0007-canonical-ir-chat-translation.md) | Canonical IR: Messages <-> Chat, wire selection, field corpus, count_tokens | Provisional | 0006 |
+| [0008](../goals/0008-responses-passthrough.md) | Responses passthrough, resources, request shaping, built-in tools | Provisional | 0005 |
+| [0009](../goals/0009-messages-responses-translation.md) | Messages <-> Responses via IR, carriers, stream guards | Provisional | 0007, 0008 |
+| [0010](../goals/0010-responses-chat-bridge.md) | Responses <-> Chat bridge, Chat -> Responses-only models, 3 x 3 table | Provisional | 0009 |
+| [0011](../goals/0011-model-routing-policies.md) | Model routing and request policies; cross-wire overload fallback | Provisional | 0010, 0012 |
+| [0012](../goals/0012-upstream-queue-recovery.md) | Upstream admission, same-model recovery, same-wire overload fallback, timeouts, throttling, manual approval | Provisional | 0006 |
+| [0013](../goals/0013-multi-account-routing.md) | Multi-account hostname routing, GHE, account registry | Provisional | 0012 |
+| [0014](../goals/0014-embeddings-images-decisions.md) | Embeddings, images, Decisions, System One | Provisional | 0012 |
+| [0015](../goals/0015-responses-emulator.md) | Responses official emulator | Provisional | 0010 |
+| [0016](../goals/0016-observability-dashboard-api.md) | Observability, dashboard API, CORS, correlation, contract export | Provisional | 0013 |
+| [0017](../goals/0017-dashboard-ui-foundation.md) | Dashboard UI foundation: embed on all RIDs, shell, Overview, Requests | Provisional | 0016 |
+| [0018](../goals/0018-dashboard-ui-configure-views.md) | Dashboard UI: Accounts, Models, Behavior | Provisional | 0017 |
+| [0019](../goals/0019-m365-target.md) | M365 gateway route target (backend, gates, API) | Provisional | 0013 |
+| [0020](../goals/0020-m365-dashboard-panel.md) | M365 dashboard panel | Provisional | 0018, 0019 |
+| [0021](../goals/0021-cli-ops-distribution.md) | CLI completeness and release distribution | Provisional | 0013 |
+| [0022](../goals/0022-benchmark-baseline-matrix.md) | Benchmark: ghc-proxy baseline, equivalence check, full matrix | Provisional | 0011, 0012, 0016 |
+| [0023](../goals/0023-performance-tuning.md) | Performance tuning toward 100x | Provisional | 0022 |
+| [0024](../goals/0024-benchmark-report.md) | Final benchmark report vs ghc-proxy (owner gate) | Provisional | 0023 and 0001-0021 |
