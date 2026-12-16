@@ -30,6 +30,21 @@ module PlatformGuard =
     let private platformSymbolPattern =
         Regex(@"\b(?:WINDOWS_UWP|WINDOWS|LINUX|MACOS|OSX|ANDROID|IOS|TVOS)\b", RegexOptions.Compiled)
 
+    /// `using static System.OperatingSystem;` turns `IsWindows()` into an OS check the call pattern cannot
+    /// see, so the import itself is rejected outside the platform folder.
+    let private staticImportPattern =
+        Regex(
+            @"\busing\s+static\s+[A-Za-z0-9_.]*\b(?:OperatingSystem|RuntimeInformation)\b",
+            RegexOptions.Compiled
+        )
+
+    [<Literal>]
+    let private PlatformFolder = "Platform"
+
+    /// `src/<Project>/Platform/...` and the same shape at the other project roots. Only a segment directly
+    /// below the project is the seam; a `Platform/` folder nested inside a feature is not.
+    let private projectRoots = set [ "src"; "tools"; "tests"; "bench" ]
+
     let private lineOfIndex (text: string) (index: int) : int =
         let mutable line = 1
 
@@ -40,7 +55,8 @@ module PlatformGuard =
         line
 
     let private isPlatformFile (relativePath: string) : bool =
-        relativePath.Split('/') |> Array.contains "Platform"
+        let segments = relativePath.Split('/')
+        segments.Length >= 3 && projectRoots.Contains segments.[0] && segments.[2] = PlatformFolder
 
     let scan (root: string) : PlatformFinding list =
         let findings = ResizeArray<PlatformFinding>()
@@ -60,6 +76,20 @@ module PlatformGuard =
                           Path = relativePath
                           Line = lineOfIndex code matched.Index
                           Message = sprintf "%s is an OS check outside a Platform/ folder" (matched.Value.Trim()) }
+
+                let staticImports = staticImportPattern.Matches code
+
+                for index in 0 .. staticImports.Count - 1 do
+                    let matched = staticImports.[index]
+
+                    findings.Add
+                        { Rule = OsCheckRule
+                          Path = relativePath
+                          Line = lineOfIndex code matched.Index
+                          Message =
+                            sprintf
+                                "%s makes an OS check unscannable outside a Platform/ folder"
+                                (matched.Value.Trim()) }
 
                 let directives = directivePattern.Matches code
 

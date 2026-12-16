@@ -1,5 +1,4 @@
 using System.Buffers;
-using System.Globalization;
 using System.Text;
 
 namespace Ghcp.Kernel.Sse;
@@ -8,127 +7,204 @@ namespace Ghcp.Kernel.Sse;
 /// Incremental server-sent events parser. Every complete line is consumed from the supplied
 /// <see cref="SequenceReader{T}"/>; a frame stays pending until its dispatching blank line arrives, so
 /// the caller may append more bytes and resume without losing partial fields.
+/// Dispatched payloads borrow this reader's scratch buffer until the next <see cref="TryRead"/>
+/// or <see cref="Dispose"/> call.
 /// </summary>
-public sealed class SseFrameReader
+public sealed class SseFrameReader : IDisposable
 {
-    private const byte LineFeed = 0x0A;
+    private const int InitialBufferSize = 256;
+    private const byte LineFeed = (byte)'\n';
+    private const byte CarriageReturn = (byte)'\r';
 
-    private readonly StringBuilder _data = new();
+    private byte[]? _buffer;
+    private int _dataLength;
     private string? _event;
     private string? _id;
     private int? _retry;
-    private bool _hasField;
     private bool _hasData;
+    private bool _atStart = true;
+    private bool _disposed;
 
     /// <summary>
     /// Returns the next dispatched frame, advancing <paramref name="reader"/> past the lines it consumed.
-    /// Returns <see langword="false"/> without consuming an incomplete line when more bytes are needed.
+    /// Returns <see langword="false"/> without consuming an incomplete line, including when a trailing CR
+    /// needs another byte to distinguish CR from CRLF. On success <paramref name="frame"/> is borrowed
+    /// until the next <see cref="TryRead"/> or <see cref="Dispose"/> call.
     /// </summary>
-    public bool TryRead(ref SequenceReader<byte> reader, out SseFrame frame)
+    public bool TryRead(scoped ref SequenceReader<byte> reader, out SseFrame frame)
     {
+        ObjectDisposedException.ThrowIf(_disposed, this);
+
         while (TryReadLine(ref reader, out ReadOnlySequence<byte> line))
         {
-            if (line.IsEmpty)
+            if (_atStart)
             {
-                if (!_hasField)
+                _atStart = false;
+                SequenceReader<byte> prefix = new(line);
+                if (prefix.IsNext("\uFEFF"u8, advancePast: true))
                 {
-                    continue;
+                    line = prefix.UnreadSequence;
                 }
-
-                frame = Take();
-                return true;
             }
 
-            if (line.Slice(0, 1).FirstSpan[0] == (byte)':')
+            if (!line.IsEmpty)
             {
+                Apply(line);
                 continue;
             }
 
-            Apply(line);
+            if (_hasData)
+            {
+                frame = new SseFrame(_event, _id, _retry, _buffer.AsMemory(0, _dataLength));
+                ResetFrame();
+                return true;
+            }
+
+            ResetFrame();
         }
 
-        frame = null!;
+        frame = default;
         return false;
+    }
+
+    /// <summary>Returns the pooled buffer and invalidates any borrowed frame payload.</summary>
+    public void Dispose()
+    {
+        _disposed = true;
+        if (_buffer is { } buffer)
+        {
+            _buffer = null;
+            ArrayPool<byte>.Shared.Return(buffer, clearArray: true);
+        }
+
+        ResetFrame();
     }
 
     private static bool TryReadLine(ref SequenceReader<byte> reader, out ReadOnlySequence<byte> line)
     {
         SequenceReader<byte> local = reader;
 
-        if (!local.TryReadTo(out ReadOnlySequence<byte> slice, LineFeed, advancePastDelimiter: true))
+        if (!local.TryReadToAny(out line, "\r\n"u8, advancePastDelimiter: false))
         {
-            line = default;
             return false;
         }
 
-        if (slice.Length > 0 && slice.Slice(slice.Length - 1).FirstSpan[0] == (byte)'\r')
+        local.TryRead(out byte terminator);
+        if (terminator == CarriageReturn)
         {
-            slice = slice.Slice(0, slice.Length - 1);
+            if (local.End)
+            {
+                line = default;
+                return false;
+            }
+
+            local.IsNext(LineFeed, advancePast: true);
         }
 
         reader = local;
-        line = slice;
         return true;
     }
 
     private void Apply(ReadOnlySequence<byte> line)
     {
-        string text = Encoding.UTF8.GetString(line);
-        int colon = text.IndexOf(':', StringComparison.Ordinal);
-        string field = colon < 0 ? text : text[..colon];
-        string value = colon < 0 ? string.Empty : text[(colon + 1)..];
-
-        if (value.StartsWith(' '))
+        SequenceReader<byte> fields = new(line);
+        ReadOnlySequence<byte> value = default;
+        if (fields.TryReadTo(out ReadOnlySequence<byte> name, (byte)':'))
         {
-            value = value[1..];
+            if (name.IsEmpty)
+            {
+                return;
+            }
+
+            fields.IsNext((byte)' ', advancePast: true);
+            value = fields.UnreadSequence;
+        }
+        else
+        {
+            name = line;
         }
 
-        switch (field)
+        SequenceReader<byte> field = new(name);
+        switch (name.Length)
         {
-            case "data":
-                if (_hasData)
-                {
-                    _data.Append('\n');
-                }
-
-                _data.Append(value);
-                _hasData = true;
-                _hasField = true;
+            case 4 when field.IsNext("data"u8):
+                AppendData(value);
                 break;
-            case "event":
-                _event = value;
-                _hasField = true;
+            case 5 when field.IsNext("event"u8):
+                _event = Encoding.UTF8.GetString(value);
                 break;
-            case "id":
-                if (value.AsSpan().IndexOf('\0') < 0)
-                {
-                    _id = value;
-                    _hasField = true;
-                }
-
+            case 2 when field.IsNext("id"u8) && value.PositionOf((byte)0) is null:
+                _id = Encoding.UTF8.GetString(value);
                 break;
-            case "retry":
-                if (int.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out int retry))
-                {
-                    _retry = retry;
-                    _hasField = true;
-                }
-
-                break;
-            default:
+            case 5 when field.IsNext("retry"u8) && TryParseRetry(value, out int retry):
+                _retry = retry;
                 break;
         }
     }
 
-    private SseFrame Take()
+    private void AppendData(ReadOnlySequence<byte> value)
     {
-        SseFrame frame = new() { Event = _event, Id = _id, Retry = _retry, Data = _data.ToString() };
-        _data.Clear();
+        int required = checked(_dataLength + (_hasData ? 1 : 0) + (int)value.Length);
+        byte[] buffer = _buffer is { } current && required <= current.Length ? current : GrowBuffer(required);
+
+        if (_hasData)
+        {
+            buffer[_dataLength++] = LineFeed;
+        }
+
+        value.CopyTo(buffer.AsSpan(_dataLength, required - _dataLength));
+        _dataLength = required;
+        _hasData = true;
+    }
+
+    private byte[] GrowBuffer(int required)
+    {
+        byte[]? previous = _buffer;
+        int capacity = previous is null ? InitialBufferSize : (int)Math.Min(previous.Length * 2L, Array.MaxLength);
+        byte[] buffer = ArrayPool<byte>.Shared.Rent(Math.Max(required, capacity));
+
+        if (previous is not null)
+        {
+            previous.AsSpan(0, _dataLength).CopyTo(buffer);
+            ArrayPool<byte>.Shared.Return(previous, clearArray: true);
+        }
+
+        _buffer = buffer;
+        return buffer;
+    }
+
+    private static bool TryParseRetry(ReadOnlySequence<byte> value, out int retry)
+    {
+        retry = 0;
+        if (value.IsEmpty)
+        {
+            return false;
+        }
+
+        // Parse invariant decimal digits directly so a segmented value needs no temporary buffer.
+        foreach (ReadOnlyMemory<byte> segment in value)
+        {
+            foreach (byte character in segment.Span)
+            {
+                int digit = character - (byte)'0';
+                if ((uint)digit > 9 || retry > (int.MaxValue - digit) / 10)
+                {
+                    return false;
+                }
+
+                retry = retry * 10 + digit;
+            }
+        }
+
+        return true;
+    }
+
+    private void ResetFrame()
+    {
+        _dataLength = 0;
         _event = null;
         _id = null;
         _retry = null;
-        _hasField = false;
         _hasData = false;
-        return frame;
     }
 }

@@ -171,7 +171,8 @@ public static class LoadClientRun
             mean,
             Percentile(micros, 0.50),
             Percentile(micros, 0.99),
-            Percentile(micros, 1.0));
+            Percentile(micros, 1.0),
+            micros);
     }
 
     private static double Percentile(double[] sorted, double percentile)

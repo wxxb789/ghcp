@@ -109,13 +109,23 @@ from them.
   drawn direct samples across repetitions and the drawn proxied samples across repetitions, and
   takes `Q(pooled_proxied) - Q(pooled_direct)`. Repetitions are never mixed inside a draw
   (stratified). The point estimate is the same formula on the raw samples.
+- `bench macro --repetitions N` is the producer: it runs the measured window N times per target and
+  writes each window's `LoadClient` `samples_us` array into `targets.<t>.repetitions`, so a macro
+  result file is a valid `bench compare` input without post-processing. The summary fields
+  (`latency_us`, `measured_requests`) come from the first window; every window must still meet the
+  measured-request and zero-error thresholds.
 - The p50 verdict decides the exit code and follows the regression threshold above; p99 is reported
   with the same rule. The floor is `3 x` the direct p50's inter-repetition spread of the after file;
   when the after overhead's interval upper bound is below it, the ratio is printed in the
   floor-limited form. A zero GC count prints `0 GCs in N requests; ratio >= X (floor-limited)` and
   never divides by zero.
+- The pools are sorted once per file; each resample reads order statistics through per-value draw
+  counts instead of copying and sorting the samples again, which is what makes a 5 x 30 s window
+  (5 x 20,000 samples per target) compare in seconds rather than tens of minutes.
 - Synthetic inputs live in `bench/fixtures/compare/`; self-test runs the regression, stable and
-  zero-GC pairs.
+  zero-GC pairs plus an overlap pair (delta above the threshold, CIs still overlapping, so the
+  verdict stays `no regression`) and compares the whole rendering against a committed golden per
+  pair for the fixed seed.
 - `bench report [--input <file>]` renders `docs/perf/report.md` from the checked-in
   `bench/results/*.json` rows (one file, or all, sorted by file name) with invariant formatting, no
   timestamps and no host paths, so two renders are byte-identical. Numbers are never hand-edited.
@@ -204,7 +214,7 @@ documented one-line `GITHUB_API_BASE_URL` env override patch, labeled as a devia
 ```text
 fsion build.fsx -- bench micro [--filter <glob>] [--aot] [--job dry|short|default]
 fsion build.fsx -- bench baseline-setup
-fsion build.fsx -- bench macro --target ghcp|node|bun|direct|all --scenario S1..S7|all [--concurrency 1,32] [--duration 30]
+fsion build.fsx -- bench macro --target ghcp|node|bun|direct|all --scenario S1..S7|all [--concurrency 1,32] [--duration 30] [--repetitions N]
 fsion build.fsx -- bench equivalence --scenario S1..S7|all     (fairness rule 1 alone)
 fsion build.fsx -- bench cold-start --target ...  |  bench size
 fsion build.fsx -- bench report [--input <file>]  |  bench compare <before.json> <after.json>
@@ -218,6 +228,8 @@ fsion build.fsx -- bench report [--input <file>]  |  bench compare <before.json>
 `stage: "pre-parity"`, mock `ttfb=0`, `interEvent=0`, per-target p50/p99 and `overhead_us`.
 `direct` is the same `Ghcp.LoadClient` with the same payload against the mock with no proxy; startup
 is outside the measured window on both sides. No ratio against ghc-proxy is computed from this row.
+The measured window repeats `--repetitions` times per target (default 3) and each window's raw
+`samples_us` lands in `targets.<t>.repetitions`, the array shape `bench compare` reads.
 The 0001 build sets the minimum log level to `Warning` in ghcp and the mock, filtering out
 `Information` logs from ASP.NET Core request logging and `HttpClient` to keep host-level logging
 noise out of the measured overhead. Goal 0023 measures the cost of logged output before deciding

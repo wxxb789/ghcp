@@ -3,7 +3,9 @@ namespace Ghcp.Harness
 module SelfTest =
 
     open System
+    open System.Globalization
     open System.IO
+    open System.Text.RegularExpressions
     open CSharpDeclarations
 
     type SelfTestResult =
@@ -46,11 +48,20 @@ module SelfTest =
     /// Guard -> failing fixture case -> the rule id that case must produce.
     let private guardExpectations : (string * string * string) list =
         [ "platform-guard", "fail-os-check", "R9.os-check-outside-platform"
+          "platform-guard", "fail-static-import", "R9.os-check-outside-platform"
+          "platform-guard", "fail-nested-platform", "R9.os-check-outside-platform"
           "platform-guard", "fail-directive", "R9.platform-directive"
           "slice-deps-guard", "fail-unlisted", "SLICE.unlisted-dependency"
+          "slice-deps-guard", "fail-unqualified", "SLICE.unlisted-dependency"
+          "slice-deps-guard", "fail-global-using", "SLICE.unlisted-dependency"
           "workflow-guard", "fail-unpinned", "WF.action-unpinned"
+          "workflow-guard", "fail-quoted-uses", "WF.action-unpinned"
+          "workflow-guard", "fail-yaml-unpinned", "WF.action-unpinned"
           "workflow-guard", "fail-permissions", "WF.permissions-missing"
+          "workflow-guard", "fail-write-all", "WF.permissions-missing"
+          "workflow-guard", "fail-contents-write", "WF.permissions-missing"
           "workflow-guard", "fail-telemetry", "WF.telemetry-env"
+          "workflow-guard", "fail-job-telemetry", "WF.telemetry-env"
           "workflow-guard", "fail-rids", "WF.tier1-rids"
           "workflow-guard", "fail-pin", "WF.setup-dotnet-pin"
           "filetype-guard", "fail-script", "FT.script"
@@ -59,9 +70,15 @@ module SelfTest =
           "lockfile-guard", "fail-feed", "LOCK.feed"
           "lockfile-guard", "fail-il-nowarn", "LOCK.il-nowarn"
           "lockfile-guard", "fail-testhost", "LOCK.testhost-codec"
+          "lockfile-guard", "fail-project-reference", "LOCK.testhost-codec"
+          "lockfile-guard", "fail-testhost-lock", "LOCK.testhost-codec"
+          "lockfile-guard", "fail-testhost-props", "LOCK.testhost-codec"
+          "lockfile-guard", "fail-nested-feed", "LOCK.feed"
+          "lockfile-guard", "fail-trim-suppression", "LOCK.il-nowarn"
           "lockfile-guard", "fail-ui-lock", "LOCK.ui-lockfile"
           "secret-log-guard", "fail-token", "SECRETLOG.banned-placeholder"
           "secret-log-guard", "fail-body", "SECRETLOG.banned-placeholder"
+          "secret-log-guard", "fail-const-template", "SECRETLOG.banned-placeholder"
           "secret-log-guard", "fail-prompt", "SECRETLOG.banned-placeholder" ]
 
     let private kindName (kind: DeclarationKind) : string =
@@ -123,6 +140,57 @@ module SelfTest =
         let selected = version mismatch
         let pin = HarnessCompile.pinVersion root
 
+        let facts: HarnessCompile.SdkFacts =
+            { Pin = Some "10.0.405"
+              Ci = false
+              SelectedVersion = Some "11.0.101"
+              SelectedPack = Some "10.0.16"
+              PackPresent = true
+              PinnedInstalled = false
+              PinnedPack = None }
+
+        let judge (label: string) (input: HarnessCompile.SdkFacts) (expected: string) : string * bool * string =
+            let detail =
+                match HarnessCompile.precheck input with
+                | HarnessCompile.Blocked(blocked, _) -> blocked
+                | HarnessCompile.Ready ready -> ready
+
+            label, detail.Contains(expected, StringComparison.Ordinal), detail
+
+        let pinnedFacts =
+            { facts with
+                PinnedInstalled = true
+                PinnedPack = Some "10.0.16" }
+
+        let precheckCases =
+            [ judge "harness-compile.precheck-pin" { facts with Pin = None } "dotnet10-sdk.txt"
+              judge "harness-compile.precheck-version" { facts with SelectedVersion = None } "dotnet --version"
+              judge "harness-compile.precheck-selected-pack" { facts with SelectedPack = None } "TargetingPackVersion"
+              judge "harness-compile.precheck-missing-pack" { facts with PackPresent = false } "targeting pack 10.0.16 is missing"
+              judge
+                  "harness-compile.precheck-pin-mismatch"
+                  { pinnedFacts with
+                      PinnedPack = Some "10.0.15" }
+                  "ships Microsoft.NETCore.App.Ref 10.0.15"
+              judge "harness-compile.precheck-pin-installed" pinnedFacts "pin 10.0.405 installed"
+              judge
+                  "harness-compile.precheck-pin-unreadable"
+                  { pinnedFacts with
+                      PinnedPack = None }
+                  "installed pinned SDK 10.0.405"
+              judge "harness-compile.precheck-ci-requires-pin" { facts with Ci = true } "CI=true requires it"
+              judge "harness-compile.precheck-local-without-pin" facts "is not installed on this host" ]
+
+        let downloadFailure =
+            HarnessCompile.refPackDownloadFailure [ "Microsoft.NETCore.App.Ref" ]
+
+        let downloadVerdict =
+            match downloadFailure with
+            | Some detail -> detail.Contains("downloaded a targeting pack", StringComparison.Ordinal)
+            | None -> false
+
+        precheckCases
+        @
         [ ("harness-compile.refpack-parse", pinned = Some "10.0.16", sprintf "pass props -> %A" pinned)
           ("harness-compile.refpack-mismatch",
            pinned <> selected && selected = Some "10.0.15",
@@ -133,6 +201,9 @@ module SelfTest =
           ("harness-compile.pin-format",
            pin = Some((File.ReadAllText(HarnessCompile.pinPath root)).Trim()),
            sprintf "pin %A" pin)
+          ("harness-compile.refpack-download-verdict",
+           downloadVerdict && HarnessCompile.refPackDownloadFailure [] = None,
+           sprintf "fixture download -> %A" downloadFailure)
           ("harness-compile.manifest-drift",
            HarnessCompile.manifestDrift
                (File.ReadAllText(Path.Combine(pass, "all.fsx")))
@@ -151,6 +222,52 @@ module SelfTest =
                    (File.ReadAllText(Path.Combine(manifest, "harness.fsproj")))
                |> List.length)) ]
 
+    /// The p50 line's four CI bounds, so the regression rule is checked against the numbers it printed.
+    let private ciBounds (line: string) : (float * float * float * float) option =
+        let matched =
+            Regex.Match(
+                line,
+                @"before 95% CI \[(?<bl>[-\d.]+), (?<bu>[-\d.]+)\], after 95% CI \[(?<al>[-\d.]+), (?<au>[-\d.]+)\]",
+                RegexOptions.CultureInvariant
+            )
+
+        if not matched.Success then
+            None
+        else
+            let read (name: string) =
+                Double.Parse(matched.Groups.[name].Value, CultureInfo.InvariantCulture)
+
+            Some(read "bl", read "bu", read "al", read "au")
+
+    /// Whole-output comparison against a committed rendering for the fixed seed.
+    let private goldenCase
+        (directory: string)
+        (pair: string)
+        (outcome: BenchCompare.CompareOutcome)
+        : bool * string =
+        let path = Path.Combine(directory, pair + ".expected.txt")
+
+        let expected =
+            if not (File.Exists path) then
+                [ "(missing " + pair + ".expected.txt)" ]
+            else
+                File.ReadAllText(path).Replace("\r\n", "\n").TrimEnd('\n').Split('\n')
+                |> List.ofArray
+
+        let actual = outcome.Lines
+        let width = max expected.Length actual.Length
+
+        let mismatch =
+            [ 0 .. width - 1 ]
+            |> List.tryPick (fun index ->
+                let wanted = if index < expected.Length then expected[index] else "<missing>"
+                let got = if index < actual.Length then actual[index] else "<missing>"
+                if wanted = got then None else Some(sprintf "line %d expected '%s' got '%s'" (index + 1) wanted got))
+
+        match mismatch with
+        | None -> true, sprintf "%d lines match the golden rendering" actual.Length
+        | Some detail -> false, detail
+
     let private benchCases (root: string) : (string * bool * string) list =
         let directory = Path.Combine(root, "bench", "fixtures", "compare")
 
@@ -162,6 +279,16 @@ module SelfTest =
         let regression = compare "before-regression.json" "after-regression.json"
         let stable = compare "before-stable.json" "after-stable.json"
         let zeroGc = compare "before-zero-gc.json" "after-zero-gc.json"
+        let overlap = compare "before-overlap.json" "after-overlap.json"
+
+        let golden (label: string) (pair: string) (outcome: BenchCompare.CompareOutcome) : string * bool * string =
+            let passed, detail = goldenCase directory pair outcome
+            label, passed, detail
+
+        let p50Line (outcome: BenchCompare.CompareOutcome) =
+            outcome.Lines
+            |> List.tryFind (fun line -> line.StartsWith("p50:", StringComparison.Ordinal))
+            |> Option.defaultValue ""
 
         let rows =
             Directory.EnumerateFiles(Path.Combine(root, "bench", "results"), "*.json")
@@ -172,19 +299,39 @@ module SelfTest =
         let rendered = BenchReport.render rows
 
         [ ("bench.compare-regression",
-           regression.Regression && lastLine regression.Lines = "compare: regression",
-           lastLine regression.Lines)
+           regression.Regression
+           && lastLine regression.Lines = "compare: regression"
+           && (match ciBounds (p50Line regression) with
+               | Some(_, beforeUpper, afterLower, _) -> beforeUpper < afterLower
+               | None -> false),
+           p50Line regression)
           ("bench.compare-stable",
            (not stable.Regression) && lastLine stable.Lines = "compare: no regression",
            lastLine stable.Lines)
+          ("bench.compare-overlap",
+           (not overlap.Regression)
+           && lastLine overlap.Lines = "compare: no regression"
+           && (p50Line overlap)
+               .Contains(
+                   "before 6.00 us, after 18.00 us, delta +12.00 us, threshold 5.00 us",
+                   StringComparison.Ordinal
+               )
+           && (match ciBounds (p50Line overlap) with
+               | Some(_, beforeUpper, afterLower, _) -> beforeUpper >= afterLower
+               | None -> false),
+           p50Line overlap)
           ("bench.compare-zero-gc",
            zeroGc.Lines
-           |> List.exists (fun line ->
-               line.Contains("0 GCs in", StringComparison.Ordinal)
-               && line.Contains("(floor-limited)", StringComparison.Ordinal)),
+           |> List.exists (fun line -> line = "p50 ratio >= 16.00x (floor-limited)")
+           && (zeroGc.Lines
+               |> List.exists (fun line -> line = "0 GCs in 20000 requests; ratio >= 40.00x (floor-limited)")),
            zeroGc.Lines
            |> List.tryFind (fun line -> line.Contains("GC", StringComparison.Ordinal))
            |> Option.defaultValue "(no GC line)")
+          golden "bench.compare-golden-regression" "regression" regression
+          golden "bench.compare-golden-stable" "stable" stable
+          golden "bench.compare-golden-zero-gc" "zero-gc" zeroGc
+          golden "bench.compare-golden-overlap" "overlap" overlap
           ("bench.report-deterministic",
            rendered = BenchReport.render rows
            && rendered.Contains("bench/results/", StringComparison.Ordinal),
@@ -248,6 +395,22 @@ module SelfTest =
                 if guard <> "loc-guard" && guard <> "naming-guard" then
                     let rules = GuardRegistry.scanTree (fixtureRoot root guard "pass") guard |> List.map (fun finding -> finding.Rule)
                     record (sprintf "%s.pass" guard) rules.IsEmpty (formatRules rules)
+
+            // Exactly the lines a GitHub runner prints: SGR colour plus a trailing cursor sequence.
+            let coloured =
+                [| "\u001b[m  total: 14"
+                   "\u001b[31mfailed: 0\u001b[m"
+                   "\u001b[?25h" |]
+
+            let colouredTotals = DotNet.summaryTotals coloured
+            record "dotnet.summary-ansi" (colouredTotals = Some(14, 0)) (sprintf "%A" colouredTotals)
+
+            let plainTotals = DotNet.summaryTotals [| "  total: 21"; "failed: 1" |]
+            record "dotnet.summary-plain" (plainTotals = Some(21, 1)) (sprintf "%A" plainTotals)
+
+            // Half a summary must not be read as a total: the count check compares the pair.
+            let partialTotals = DotNet.summaryTotals [| "\u001b[m  total: 14" |]
+            record "dotnet.summary-incomplete" (partialTotals = None) (sprintf "%A" partialTotals)
 
             for caseName, passed, detail in scannerCases root do
                 record caseName passed detail

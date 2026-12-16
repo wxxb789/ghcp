@@ -3,16 +3,16 @@ namespace Ghcp.Harness
 module BenchStatistics =
 
     open System
+    open System.Buffers
+    open System.Threading.Tasks
 
-    /// Linear-interpolated quantile over a sorted copy of the samples. `q` is in [0, 1].
-    let quantile (q: float) (values: float[]) : float =
-        if values.Length = 0 then
-            invalidArg (nameof values) "quantile needs at least one value"
+    /// Linear-interpolated quantile over an already sorted array. `q` is in [0, 1].
+    let quantileSorted (q: float) (sorted: float[]) : float =
+        if sorted.Length = 0 then
+            invalidArg (nameof sorted) "quantile needs at least one value"
 
         if q < 0.0 || q > 1.0 then
             invalidArg (nameof q) "the quantile must be within [0, 1]"
-
-        let sorted = Array.sort (Array.copy values)
 
         if sorted.Length = 1 then
             sorted[0]
@@ -26,22 +26,136 @@ module BenchStatistics =
             else
                 sorted[lower] + (position - float lower) * (sorted[upper] - sorted[lower])
 
+    /// Linear-interpolated quantile over a sorted copy of the samples. `q` is in [0, 1].
+    let quantile (q: float) (values: float[]) : float = quantileSorted q (Array.sort (Array.copy values))
+
     type Interval =
         { Estimate: float
           Lower: float
           Upper: float }
 
-    /// 95% bootstrap CI of `Q(proxied) - Q(direct)`, stratified by repetition: each resample draws with
-    /// replacement from every repetition of each target separately, then pools the draws per target.
-    let overheadInterval
-        (quantileValue: float)
+    /// One target's pooled samples in sorted order plus the map from each repetition's local index into that
+    /// order, so a resample draws per repetition (stratified) and still reads order statistics without a sort.
+    type private DrawPool =
+        { Sorted: float[]
+          LocalLengths: int[]
+          LocalToGlobal: int[][] }
+
+    let private buildPool (repetitions: float[][]) : DrawPool =
+        let lengths = repetitions |> Array.map Array.length
+        let total = Array.sum lengths
+        let values = Array.zeroCreate<float> total
+        let repetitionOf = Array.zeroCreate<int> total
+        let localOf = Array.zeroCreate<int> total
+        let mutable offset = 0
+
+        for repetition in 0 .. repetitions.Length - 1 do
+            for local in 0 .. lengths[repetition] - 1 do
+                values[offset] <- repetitions[repetition][local]
+                repetitionOf[offset] <- repetition
+                localOf[offset] <- local
+                offset <- offset + 1
+
+        let order = Array.zeroCreate<int> total
+
+        for index in 0 .. total - 1 do
+            order[index] <- index
+
+        Array.Sort(values, order)
+
+        let localToGlobal = lengths |> Array.map (fun length -> Array.zeroCreate<int> length)
+
+        for sortedIndex in 0 .. total - 1 do
+            let flat = order[sortedIndex]
+            localToGlobal[repetitionOf[flat]][localOf[flat]] <- sortedIndex
+
+        { Sorted = values
+          LocalLengths = lengths
+          LocalToGlobal = localToGlobal }
+
+    /// The two ranks and the interpolation fraction a quantile reads from a sorted pool.
+    let private ranksOf (q: float) (length: int) : int * int * float =
+        if length = 1 then
+            0, 0, 0.0
+        else
+            let position = q * float (length - 1)
+            let lower = int (Math.Floor position)
+            let upper = int (Math.Ceiling position)
+            lower, upper, position - float lower
+
+    /// `values[i]` is the sample at `ranks[i]` (ascending ranks) of one drawn resample.
+    let private orderStatistics (sorted: float[]) (counts: int[]) (ranks: int[]) (values: float[]) : unit =
+        let mutable cumulative = 0
+        let mutable next = 0
+        let mutable index = 0
+
+        while next < ranks.Length && index < sorted.Length do
+            if counts[index] > 0 then
+                cumulative <- cumulative + counts[index]
+
+                while next < ranks.Length && ranks[next] < cumulative do
+                    values[next] <- sorted[index]
+                    next <- next + 1
+
+            index <- index + 1
+
+    let private interpolate (values: float[]) (rankL: int) (rankU: int) (fraction: float) : float =
+        let lower = values[rankL]
+        let upper = values[rankU]
+
+        if rankL = rankU then lower else lower + fraction * (upper - lower)
+
+    /// Ranks one resample needs, deduplicated and ascending, plus where each quantile reads them.
+    let private planRanks (quantiles: float[]) (length: int) : int[] * (int * int * float)[] =
+        let triples = quantiles |> Array.map (fun q -> ranksOf q length)
+        let distinct = triples |> Array.collect (fun (l, u, _) -> [| l; u |]) |> Array.distinct |> Array.sort
+        let position = distinct |> Array.mapi (fun index rank -> rank, index) |> Map.ofArray
+
+        let slots =
+            triples
+            |> Array.map (fun (l, u, fraction) -> position[l], position[u], fraction)
+
+        distinct, slots
+
+    let private nextRandom (state: uint32) : uint32 =
+        let mutable x = state
+        x <- x ^^^ (x <<< 13)
+        x <- x ^^^ (x >>> 17)
+        x <- x ^^^ (x <<< 5)
+        x
+
+    let private drawCounts (pool: DrawPool) (counts: int[]) (state: uint32) : uint32 =
+        let mutable random = state
+
+        for repetition in 0 .. pool.LocalLengths.Length - 1 do
+            let length = pool.LocalLengths[repetition]
+            let map = pool.LocalToGlobal[repetition]
+            let mutable draw = 0
+
+            while draw < length do
+                random <- nextRandom random
+                let local = int (random % uint32 length)
+                let sortedIndex = map[local]
+                counts[sortedIndex] <- counts[sortedIndex] + 1
+                draw <- draw + 1
+
+        random
+
+    let private validate
+        (quantiles: float[])
         (resamples: int)
-        (seed: int)
         (direct: float[][])
         (proxied: float[][])
-        : Interval =
+        : unit =
         if resamples <= 0 then
             invalidArg (nameof resamples) "resamples must be positive"
+
+        if quantiles.Length = 0 then
+            invalidArg (nameof quantiles) "at least one quantile is required"
+
+        for quantile in quantiles do
+            if quantile < 0.0 || quantile > 1.0 then
+                invalidArg (nameof quantiles) "every quantile must be within [0, 1]"
 
         if direct.Length = 0 || proxied.Length = 0 then
             invalidArg (nameof direct) "at least one repetition per target is required"
@@ -53,41 +167,95 @@ module BenchStatistics =
             if direct[index].Length = 0 || proxied[index].Length = 0 then
                 invalidArg (nameof proxied) (sprintf "repetition %d has no samples" index)
 
-        let pooledDirect = Array.concat direct
-        let pooledProxied = Array.concat proxied
-        let estimate = quantile quantileValue pooledProxied - quantile quantileValue pooledDirect
-        let random = Random(seed)
-        let estimates = Array.zeroCreate<float> resamples
-        let directBuffer = Array.zeroCreate<float> pooledDirect.Length
-        let proxiedBuffer = Array.zeroCreate<float> pooledProxied.Length
+    /// 95% bootstrap CIs of `Q(proxied) - Q(direct)` for every requested quantile, stratified by repetition:
+    /// each resample draws with replacement from every repetition of each target separately, then pools the
+    /// draws per target. The sample pools are sorted once and the resample reads order statistics through draw
+    /// counts, so a resample never sorts.
+    let overheadIntervals
+        (quantiles: float[])
+        (resamples: int)
+        (seed: int)
+        (direct: float[][])
+        (proxied: float[][])
+        : Interval[] =
+        validate quantiles resamples direct proxied
 
-        for resample in 0 .. resamples - 1 do
-            let mutable directOffset = 0
+        let directPool = buildPool direct
+        let proxiedPool = buildPool proxied
 
-            for repetition in 0 .. direct.Length - 1 do
-                let directSamples = direct[repetition]
+        let directRanks, directSlots = planRanks quantiles directPool.Sorted.Length
+        let proxiedRanks, proxiedSlots = planRanks quantiles proxiedPool.Sorted.Length
 
-                for _ in 1 .. directSamples.Length do
-                    directBuffer[directOffset] <- directSamples[random.Next directSamples.Length]
-                    directOffset <- directOffset + 1
+        let estimates = quantiles |> Array.map (fun _ -> Array.zeroCreate<float> resamples)
+        let chunkCount = Math.Min(resamples, Math.Max(1, Environment.ProcessorCount))
 
-            let mutable proxiedOffset = 0
+        let seedFor (resample: int) (target: uint32) : uint32 =
+            let mixed = uint32 (resample + 1) * 2654435761u + uint32 (int seed) * 40503u + target
+            if mixed = 0u then 0x9E3779B9u else mixed
 
-            for repetition in 0 .. proxied.Length - 1 do
-                let proxiedSamples = proxied[repetition]
+        let worker (chunk: int) : unit =
+            // Rented because a resample loop over a real window would otherwise churn tens of megabytes of
+            // long-lived arrays, and the counts are cleared before every use anyway.
+            let directCounts = ArrayPool<int>.Shared.Rent directPool.Sorted.Length
+            let proxiedCounts = ArrayPool<int>.Shared.Rent proxiedPool.Sorted.Length
+            let directValues = Array.zeroCreate<float> directRanks.Length
+            let proxiedValues = Array.zeroCreate<float> proxiedRanks.Length
 
-                for _ in 1 .. proxiedSamples.Length do
-                    proxiedBuffer[proxiedOffset] <- proxiedSamples[random.Next proxiedSamples.Length]
-                    proxiedOffset <- proxiedOffset + 1
+            try
+                let mutable resample = chunk
 
-            estimates[resample] <-
-                quantile quantileValue proxiedBuffer - quantile quantileValue directBuffer
+                while resample < resamples do
+                    Array.Clear(directCounts, 0, directPool.Sorted.Length)
+                    Array.Clear(proxiedCounts, 0, proxiedPool.Sorted.Length)
 
-        let ordered = Array.sort estimates
+                    drawCounts directPool directCounts (seedFor resample 1u) |> ignore
+                    drawCounts proxiedPool proxiedCounts (seedFor resample 2u) |> ignore
 
-        { Estimate = estimate
-          Lower = quantile 0.025 ordered
-          Upper = quantile 0.975 ordered }
+                    orderStatistics directPool.Sorted directCounts directRanks directValues
+                    orderStatistics proxiedPool.Sorted proxiedCounts proxiedRanks proxiedValues
+
+                    for index in 0 .. quantiles.Length - 1 do
+                        let directRankL, directRankU, directFraction = directSlots[index]
+                        let proxiedRankL, proxiedRankU, proxiedFraction = proxiedSlots[index]
+
+                        let directValue =
+                            interpolate directValues directRankL directRankU directFraction
+
+                        let proxiedValue =
+                            interpolate proxiedValues proxiedRankL proxiedRankU proxiedFraction
+
+                        estimates[index][resample] <- proxiedValue - directValue
+
+                    resample <- resample + chunkCount
+            finally
+                ArrayPool<int>.Shared.Return directCounts
+                ArrayPool<int>.Shared.Return proxiedCounts
+
+        if chunkCount = 1 then
+            worker 0
+        else
+            Parallel.For(0, chunkCount, fun chunk -> worker chunk) |> ignore
+
+        quantiles
+        |> Array.mapi (fun index quantile ->
+            let ordered = Array.sort (Array.copy estimates[index])
+
+            let estimate =
+                quantileSorted quantile proxiedPool.Sorted - quantileSorted quantile directPool.Sorted
+
+            { Estimate = estimate
+              Lower = quantileSorted 0.025 ordered
+              Upper = quantileSorted 0.975 ordered })
+
+    /// 95% bootstrap CI of `Q(proxied) - Q(direct)` for one quantile.
+    let overheadInterval
+        (quantileValue: float)
+        (resamples: int)
+        (seed: int)
+        (direct: float[][])
+        (proxied: float[][])
+        : Interval =
+        (overheadIntervals [| quantileValue |] resamples seed direct proxied)[0]
 
     /// `max - min` of one target's quantile across its repetitions.
     let directSpread (quantileValue: float) (direct: float[][]) : float =

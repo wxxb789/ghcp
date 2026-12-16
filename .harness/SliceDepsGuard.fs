@@ -22,7 +22,10 @@ module SliceDepsGuard =
     [<Literal>]
     let private FeaturesPrefix = "src/Ghcp/Features/"
 
-    let private referencePattern = Regex(@"\bGhcp\.Features\.([A-Za-z0-9_]+)", RegexOptions.Compiled)
+    let private qualifiedPattern = Regex(@"\bGhcp\.Features\.([A-Za-z0-9_]+)", RegexOptions.Compiled)
+
+    let private globalUsingPattern =
+        Regex(@"\bglobal\s+using(?:\s+static)?\s+Ghcp\.Features\.([A-Za-z0-9_]+)", RegexOptions.Compiled)
 
     let private exemptTargets = set [ "Kernel"; "Hosting"; "Platform" ]
 
@@ -83,41 +86,98 @@ module SliceDepsGuard =
             (rule.Consumer = "Any" || String.Equals(rule.Consumer, consumer, StringComparison.Ordinal))
             && matchesFolder rule.Dependency target)
 
+    /// Folder names under `src/Ghcp/Features`. Inside `namespace Ghcp.Features.X`, a sibling slice resolves
+    /// through the enclosing namespace and is used as `Sibling.Type`, so the folder names are dependency tokens.
+    let private sliceFolders (root: string) : string list =
+        let directory = Path.Combine(root, "src", "Ghcp", "Features")
+
+        if not (Directory.Exists directory) then
+            []
+        else
+            Directory.EnumerateDirectories directory
+            |> Seq.map Path.GetFileName
+            |> Seq.filter (fun name -> Regex.IsMatch(name, "^[A-Za-z_][A-Za-z0-9_]*$"))
+            |> Seq.sort
+            |> Seq.toList
+
+    /// `(target, offset)` pairs for one file, deduplicated because `Ghcp.Features.X.Y` also contains the
+    /// unqualified `X.` token.
+    let private references (folders: string list) (code: string) : (string * int) list =
+        let found = ResizeArray<string * int>()
+
+        let qualified = qualifiedPattern.Matches code
+
+        for index in 0 .. qualified.Count - 1 do
+            let matched = qualified.[index]
+            found.Add(matched.Groups.[1].Value, matched.Index)
+
+        for folder in folders do
+            let token = Regex(@"(?<![A-Za-z0-9_.])" + Regex.Escape folder + @"\s*\.", RegexOptions.Compiled)
+            let matched = token.Matches code
+
+            for index in 0 .. matched.Count - 1 do
+                found.Add(folder, matched.[index].Index)
+
+        found |> Seq.distinct |> Seq.sortBy snd |> Seq.toList
+
     let scan (root: string) : SliceDepsFinding list =
         let rules = readRules root
+        let folders = sliceFolders root
         let findings = ResizeArray<SliceDepsFinding>()
 
-        let files =
-            Repo.enumerateSourceFiles root [ "src" ] [ ".cs" ]
+        let add path line message =
+            findings.Add
+                { Rule = RuleId
+                  Path = path
+                  Line = line
+                  Message = message }
+
+        let files = Repo.enumerateSourceFiles root [ "src" ] [ ".cs" ]
+
+        // A `global using` hides the dependency at every use site and, outside a slice, has no consumer that an
+        // allowlist row could name, so it is always a finding.
+        for relativePath in files do
+            let code = CSharpDeclarations.codeOnly (File.ReadAllText(Path.Combine(root, relativePath)))
+            let matched = globalUsingPattern.Matches code
+
+            for index in 0 .. matched.Count - 1 do
+                let target = matched.[index].Groups.[1].Value
+
+                add
+                    relativePath
+                    (lineOfIndex code matched.[index].Index)
+                    (sprintf "global using Ghcp.Features.%s hides the cross-slice dependency" target)
+
+        let slices =
+            files
             |> List.filter (fun relativePath -> relativePath.StartsWith(FeaturesPrefix, StringComparison.Ordinal))
 
-        for relativePath in files do
+        for relativePath in slices do
             let segments = relativePath.Split('/')
             let consumer = if segments.Length > 4 then segments.[3] else ""
 
             if consumer.Length > 0 then
-                let text = File.ReadAllText(Path.Combine(root, relativePath))
-                let code = CSharpDeclarations.codeOnly text
-                let references = referencePattern.Matches code
+                let code = CSharpDeclarations.codeOnly (File.ReadAllText(Path.Combine(root, relativePath)))
 
-                for index in 0 .. references.Count - 1 do
-                    let matched = references.[index]
-                    let target = matched.Groups.[1].Value
+                let globalLines =
+                    let matched = globalUsingPattern.Matches code
 
+                    [ for index in 0 .. matched.Count - 1 -> lineOfIndex code matched.[index].Index ] |> Set.ofList
+
+                for target, index in references folders code do
                     if
                         not (String.Equals(target, consumer, StringComparison.Ordinal))
                         && not (exemptTargets.Contains target)
                         && not (isAllowed rules consumer target)
+                        && not (globalLines.Contains(lineOfIndex code index))
                     then
-                        findings.Add
-                            { Rule = RuleId
-                              Path = relativePath
-                              Line = lineOfIndex code matched.Index
-                              Message =
-                                sprintf
-                                    "%s references Ghcp.Features.%s without an allowed dependency row"
-                                    consumer
-                                    target }
+                        add
+                            relativePath
+                            (lineOfIndex code index)
+                            (sprintf
+                                "%s references the %s slice without an allowed dependency row"
+                                consumer
+                                target)
 
         findings
         |> Seq.sortBy (fun finding -> finding.Path, finding.Line, finding.Rule)

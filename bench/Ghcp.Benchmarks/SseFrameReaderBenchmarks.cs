@@ -17,25 +17,19 @@ public class SseFrameReaderBenchmarks
 {
     private const int FrameCount = 64;
 
-    private static readonly byte[] Payload = BuildPayload();
-
-    /// <summary>Frames parsed by the last invocation; keeps the work visible to the JIT and the benchmark host.</summary>
-    public int ParsedFrames { get; private set; }
+    private readonly byte[] _payload = BuildPayload();
 
     [Benchmark]
     public int ParseWholePayload()
     {
-        SequenceReader<byte> reader = new(new ReadOnlySequence<byte>(Payload));
-        SseFrameReader frameReader = new();
+        SequenceReader<byte> reader = new(new ReadOnlySequence<byte>(_payload));
+        using SseFrameReader frameReader = new();
         int frames = 0;
+        int bytes = 0;
 
         while (frameReader.TryRead(ref reader, out SseFrame frame))
         {
-            if (frame.Data.Length == 0)
-            {
-                throw new InvalidOperationException("the benchmark payload produced a frame without data");
-            }
-
+            bytes += frame.Data.Length;
             frames++;
         }
 
@@ -44,8 +38,7 @@ public class SseFrameReaderBenchmarks
             throw new InvalidOperationException($"parsed {frames} of {FrameCount} frames");
         }
 
-        ParsedFrames = frames;
-        return frames;
+        return bytes;
     }
 
     private static byte[] BuildPayload()

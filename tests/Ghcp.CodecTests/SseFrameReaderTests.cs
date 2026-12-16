@@ -1,4 +1,5 @@
 using System.Buffers;
+using System.Text;
 using System.Text.Json;
 using Ghcp.Kernel.Sse;
 
@@ -39,6 +40,36 @@ public sealed class SseFrameReaderTests
     }
 
     [Test]
+    public async Task StripsOnlyTheLeadingBom()
+    {
+        await AssertFixtureAsync("bom-prefix", chunkSize: 1, segmentSize: 1);
+    }
+
+    [Test]
+    public async Task ReadsBareCrFrames()
+    {
+        await AssertFixtureAsync("bare-cr", chunkSize: 1, segmentSize: 3);
+    }
+
+    [Test]
+    public async Task ReadsAFrameWhoseFieldsAndUtf8ValuesSpanSegments()
+    {
+        await AssertFixtureAsync("segmented-frame", chunkSize: int.MaxValue, segmentSize: 1);
+    }
+
+    [Test]
+    public async Task SkipsMetadataOnlyFramesAndClearsTheirFields()
+    {
+        await AssertFixtureAsync("data-less", chunkSize: int.MaxValue);
+    }
+
+    [Test]
+    public async Task DispatchesEmptyDataAndPreservesEmptyLines()
+    {
+        await AssertFixtureAsync("empty-data", chunkSize: int.MaxValue);
+    }
+
+    [Test]
     public async Task DispatchesOnlyAfterTheBlankLine()
     {
         byte[] payload = await File.ReadAllBytesAsync(Path.Combine(FixtureDirectory, "lf-frames.sse"));
@@ -46,20 +77,61 @@ public sealed class SseFrameReaderTests
 
         await Assert.That(blankLine).IsGreaterThan(0);
 
-        List<(int Index, SseFrame Frame)> frames = ReadWithOffsets(payload, chunkSize: 1);
+        List<long> offsets = ReadWithOffsets(Segment(payload, segmentSize: 3), chunkSize: 1);
 
-        await Assert.That(frames.Count).IsEqualTo(2);
-        await Assert.That(frames[0].Index).IsEqualTo(blankLine);
+        await Assert.That(offsets.Count).IsEqualTo(2);
+        await Assert.That(offsets[0]).IsEqualTo((long)blankLine);
     }
 
-    private static async Task AssertFixtureAsync(string name, int chunkSize)
+    [Test]
+    public async Task LeavesTheLineUnconsumedUntilCrLfIsComplete()
+    {
+        ReadOnlySequence<byte> payload = Segment("data: x\r\n\r\n"u8.ToArray(), segmentSize: 1);
+        using SseFrameReader reader = new();
+
+        SequenceReader<byte> partialLine = new(payload.Slice(0, "data: x\r"u8.Length));
+        bool frameBeforeLineFeed = reader.TryRead(ref partialLine, out _);
+        long consumedBeforeLineFeed = partialLine.Consumed;
+
+        SequenceReader<byte> partialDispatch = new(payload.Slice(0, payload.Length - 1));
+        bool frameBeforeBlankLineFeed = reader.TryRead(ref partialDispatch, out _);
+        long consumedBeforeBlankLineFeed = partialDispatch.Consumed;
+
+        SequenceReader<byte> rest = new(payload.Slice(partialDispatch.Position));
+        bool dispatched = reader.TryRead(ref rest, out SseFrame frame);
+        string data = Encoding.UTF8.GetString(frame.Data.Span);
+        bool consumedBlankLine = rest.End;
+
+        await Assert.That(frameBeforeLineFeed).IsFalse();
+        await Assert.That(consumedBeforeLineFeed).IsEqualTo(0L);
+        await Assert.That(frameBeforeBlankLineFeed).IsFalse();
+        await Assert.That(consumedBeforeBlankLineFeed).IsEqualTo((long)"data: x\r\n"u8.Length);
+        await Assert.That(dispatched).IsTrue();
+        await Assert.That(data).IsEqualTo("x");
+        await Assert.That(consumedBlankLine).IsTrue();
+    }
+
+    [Test]
+    public async Task PreservesEarlierDataWhenThePayloadGrows()
+    {
+        string longLine = new('x', 5000);
+        byte[] payload = Encoding.UTF8.GetBytes($"data: first\ndata: {longLine}\ndata: last\n\ndata: next\n\n");
+
+        List<FrameSnapshot> frames = ReadAll(Segment(payload, segmentSize: 64), chunkSize: 137);
+
+        await Assert.That(frames.Count).IsEqualTo(2);
+        await Assert.That(frames[0].Data).IsEqualTo($"first\n{longLine}\nlast");
+        await Assert.That(frames[1].Data).IsEqualTo("next");
+    }
+
+    private static async Task AssertFixtureAsync(string name, int chunkSize, int segmentSize = int.MaxValue)
     {
         byte[] payload = await File.ReadAllBytesAsync(Path.Combine(FixtureDirectory, name + ".sse"));
         string expectations = await File.ReadAllTextAsync(Path.Combine(FixtureDirectory, name + ".expect.json"));
         using JsonDocument document = JsonDocument.Parse(expectations);
         JsonElement[] expected = document.RootElement.GetProperty("frames").EnumerateArray().ToArray();
 
-        List<SseFrame> frames = ReadAll(payload, chunkSize);
+        List<FrameSnapshot> frames = ReadAll(Segment(payload, segmentSize), chunkSize);
 
         await Assert.That(frames.Count).IsEqualTo(expected.Length);
 
@@ -80,50 +152,56 @@ public sealed class SseFrameReaderTests
     private static int? NullableInt(JsonElement frame, string property) =>
         frame.GetProperty(property).ValueKind == JsonValueKind.Null ? null : frame.GetProperty(property).GetInt32();
 
-    private static List<SseFrame> ReadAll(byte[] payload, int chunkSize)
+    private static List<FrameSnapshot> ReadAll(ReadOnlySequence<byte> payload, int chunkSize) =>
+        ReadChunks(payload, chunkSize, static (frame, _) =>
+            new FrameSnapshot(frame.Event, frame.Id, frame.Retry, Encoding.UTF8.GetString(frame.Data.Span)));
+
+    private static List<long> ReadWithOffsets(ReadOnlySequence<byte> payload, int chunkSize) =>
+        ReadChunks(payload, chunkSize, static (_, available) => available);
+
+    private static List<T> ReadChunks<T>(ReadOnlySequence<byte> payload, int chunkSize, FrameProjection<T> project)
     {
-        SseFrameReader reader = new();
-        List<SseFrame> frames = [];
-        int consumed = 0;
-        int available = 0;
+        using SseFrameReader reader = new();
+        List<T> frames = [];
+        SequencePosition start = payload.Start;
+        SequencePosition end = start;
+        long available = 0;
 
         while (available < payload.Length)
         {
-            available = Math.Min(available + chunkSize, payload.Length);
-            SequenceReader<byte> sequence = new(new ReadOnlySequence<byte>(payload, consumed, available - consumed));
+            long added = Math.Min(payload.Length - available, chunkSize);
+            available += added;
+            end = payload.GetPosition(added, end);
+            SequenceReader<byte> sequence = new(payload.Slice(start, end));
 
             while (reader.TryRead(ref sequence, out SseFrame frame))
             {
-                frames.Add(frame);
+                frames.Add(project(frame, available));
             }
 
-            consumed += (int)sequence.Consumed;
+            start = sequence.Position;
         }
 
         return frames;
     }
 
-    private static List<(int Index, SseFrame Frame)> ReadWithOffsets(byte[] payload, int chunkSize)
+    private static ReadOnlySequence<byte> Segment(byte[] payload, int segmentSize)
     {
-        SseFrameReader reader = new();
-        List<(int Index, SseFrame Frame)> frames = [];
-        int consumed = 0;
-        int available = 0;
-
-        while (available < payload.Length)
+        if (payload.Length <= segmentSize)
         {
-            available = Math.Min(available + chunkSize, payload.Length);
-            SequenceReader<byte> sequence = new(new ReadOnlySequence<byte>(payload, consumed, available - consumed));
-
-            while (reader.TryRead(ref sequence, out SseFrame frame))
-            {
-                frames.Add((available, frame));
-            }
-
-            consumed += (int)sequence.Consumed;
+            return new ReadOnlySequence<byte>(payload);
         }
 
-        return frames;
+        SseSegment first = new(payload.AsMemory(0, segmentSize));
+        SseSegment last = first;
+        for (int offset = segmentSize; offset < payload.Length;)
+        {
+            int length = Math.Min(segmentSize, payload.Length - offset);
+            last = last.Append(payload.AsMemory(offset, length));
+            offset += length;
+        }
+
+        return new ReadOnlySequence<byte>(first, 0, last, last.Memory.Length);
     }
 
     /// <summary>Returns the offset one past the empty line that dispatches the first frame.</summary>
@@ -138,5 +216,21 @@ public sealed class SseFrameReaderTests
         }
 
         return -1;
+    }
+
+    private delegate T FrameProjection<T>(SseFrame frame, long available);
+
+    private readonly record struct FrameSnapshot(string? Event, string? Id, int? Retry, string Data);
+
+    private sealed class SseSegment : ReadOnlySequenceSegment<byte>
+    {
+        public SseSegment(ReadOnlyMemory<byte> memory) => Memory = memory;
+
+        public SseSegment Append(ReadOnlyMemory<byte> memory)
+        {
+            SseSegment next = new(memory) { RunningIndex = RunningIndex + Memory.Length };
+            Next = next;
+            return next;
+        }
     }
 }

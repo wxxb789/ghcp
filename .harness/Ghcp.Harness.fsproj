@@ -2,6 +2,10 @@
 
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
+    <!-- fsion's net10.0 daemon runs F# 10 with nullness off, so the compile proof pins the same language
+         version and nullness setting instead of inheriting LangVersion latest from Directory.Build.props. -->
+    <LangVersion>10.0</LangVersion>
+    <Nullable>disable</Nullable>
     <IsPackable>false</IsPackable>
     <IsAotCompatible>false</IsAotCompatible>
     <DisableImplicitFSharpCoreReference>true</DisableImplicitFSharpCoreReference>

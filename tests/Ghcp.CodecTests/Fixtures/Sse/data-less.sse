@@ -1,0 +1,6 @@
+event: ignored
+id: 42
+retry: 1500
+
+data: kept
+

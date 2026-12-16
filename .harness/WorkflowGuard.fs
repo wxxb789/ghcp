@@ -27,7 +27,13 @@ module WorkflowGuard =
     let private versionCommentPattern =
         Regex(@"^#\s*v\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.]+)?\s*$", RegexOptions.Compiled)
 
-    let private jobKeyPattern = Regex(@"^[A-Za-z0-9_.-]+:\s*$", RegexOptions.Compiled)
+    let private telemetryVariables =
+        [ "DOTNET_CLI_TELEMETRY_OPTOUT"
+          "DOTNET_NOLOGO"
+          "DOTNET_SKIP_FIRST_TIME_EXPERIENCE" ]
+
+    [<Literal>]
+    let private CiWorkflow = "ci.yml"
 
     let private splitComment (line: string) : string * string option =
         let mutable inSingle = false
@@ -71,21 +77,6 @@ module WorkflowGuard =
           Trimmed = content.Trim()
           Comment = comment }
 
-    let private tryKeyValue (text: string) : (string * string) option =
-        match text.IndexOf(':') with
-        | -1 -> None
-        | index ->
-            let key = text.Substring(0, index).Trim()
-            let value = text.Substring(index + 1).Trim()
-
-            if key.Length = 0 then None else Some(key, value)
-
-    let private listItemContent (trimmed: string) : string =
-        if trimmed.StartsWith("- ", StringComparison.Ordinal) then
-            trimmed.Substring(2).Trim()
-        else
-            trimmed
-
     let private unquote (value: string) : string =
         let trimmed = value.Trim()
 
@@ -100,6 +91,22 @@ module WorkflowGuard =
         else
             trimmed
 
+    /// `key: value` with the key unquoted, so `"uses": actions/checkout@v4` cannot hide an unpinned action.
+    let private tryKeyValue (text: string) : (string * string) option =
+        match text.IndexOf(':') with
+        | -1 -> None
+        | index ->
+            let key = unquote (text.Substring(0, index).Trim())
+            let value = text.Substring(index + 1).Trim()
+
+            if key.Length = 0 then None else Some(key, value)
+
+    let private listItemContent (trimmed: string) : string =
+        if trimmed.StartsWith("- ", StringComparison.Ordinal) then
+            trimmed.Substring(2).Trim()
+        else
+            trimmed
+
     let private blockAfter (lines: LineInfo list) (header: LineInfo) : LineInfo list =
         lines
         |> List.skipWhile (fun line -> line.Number <= header.Number)
@@ -108,7 +115,10 @@ module WorkflowGuard =
     let private topLevelKey (lines: LineInfo list) (key: string) : LineInfo option =
         lines
         |> List.tryFind (fun line ->
-            line.Indent = 0 && line.Trimmed.StartsWith(key + ":", StringComparison.Ordinal))
+            line.Indent = 0
+            && (match tryKeyValue line.Trimmed with
+                | Some(candidate, _) -> candidate = key
+                | None -> false))
 
     let private readWorkflow (root: string) (fullPath: string) : WorkflowFile =
         let relativePath = Path.GetRelativePath(root, fullPath).Replace('\\', '/')
@@ -144,6 +154,27 @@ module WorkflowGuard =
             else
                 tryKeyValue (listItemContent line.Trimmed))
 
+    /// `key:` with nothing after the colon opens a mapping block.
+    let private isMappingHeader (line: LineInfo) : bool =
+        match tryKeyValue (listItemContent line.Trimmed) with
+        | Some(_, value) -> value.Length = 0
+        | None -> false
+
+    let private workflowFiles (root: string) : string list =
+        let directory = Path.Combine(root, ".github", "workflows")
+
+        if not (Directory.Exists directory) then
+            []
+        else
+            Directory.EnumerateFiles(directory, "*", SearchOption.TopDirectoryOnly)
+            |> Seq.filter (fun path ->
+                let extension = Path.GetExtension path
+                extension.Equals(".yml", StringComparison.OrdinalIgnoreCase)
+                || extension.Equals(".yaml", StringComparison.OrdinalIgnoreCase))
+            |> Seq.map Path.GetFullPath
+            |> Seq.sort
+            |> Seq.toList
+
     let scan (root: string) : WorkflowFinding list =
         let findings = ResizeArray<WorkflowFinding>()
 
@@ -154,7 +185,6 @@ module WorkflowGuard =
                   Line = line
                   Message = message }
 
-        let workflowsDirectory = Path.Combine(root, ".github", "workflows")
         let pinPath = Path.Combine(root, ".harness", "dotnet10-sdk.txt")
 
         let pin =
@@ -170,81 +200,125 @@ module WorkflowGuard =
             add "WF.sdk-pin-missing" ".harness/dotnet10-sdk.txt" 0 "the exact .NET 10 SDK version pin is missing or empty"
         | Some _ -> ()
 
-        if not (Directory.Exists workflowsDirectory) then
+        let files = workflowFiles root
+
+        if files.IsEmpty then
             add "WF.workflows-missing" ".github/workflows" 0 "no workflow directory"
-        else
-            let workflows =
-                Directory.EnumerateFiles(workflowsDirectory, "*.yml", SearchOption.TopDirectoryOnly)
-                |> Seq.map Path.GetFullPath
-                |> Seq.sort
-                |> Seq.map (readWorkflow root)
-                |> Seq.toList
 
-            for workflow in workflows do
-                let path = workflow.Path
-                let lines = workflow.Lines
+        for fullPath in files do
+            let workflow = readWorkflow root fullPath
+            let path = workflow.Path
+            let lines = workflow.Lines
+            let fileName = Path.GetFileName path
 
-                for line in lines do
-                    match usesValue line with
-                    | Some value when not (value.StartsWith("./", StringComparison.Ordinal)) ->
-                        let action, reference = splitAction value
+            for line in lines do
+                match usesValue line with
+                | Some value when not (value.StartsWith("./", StringComparison.Ordinal)) ->
+                    let action, reference = splitAction value
 
-                        if action.Length = 0 || not (shaPattern.IsMatch reference) then
+                    if action.Length = 0 || not (shaPattern.IsMatch reference) then
+                        add
+                            "WF.action-unpinned"
+                            path
+                            line.Number
+                            (sprintf "%s is not pinned to a 40-character lowercase commit SHA" value)
+                    else
+                        match line.Comment with
+                        | Some comment when versionCommentPattern.IsMatch(comment.Trim()) -> ()
+                        | _ ->
                             add
                                 "WF.action-unpinned"
                                 path
                                 line.Number
-                                (sprintf "%s is not pinned to a 40-character lowercase commit SHA" value)
-                        else
-                            match line.Comment with
-                            | Some comment when versionCommentPattern.IsMatch(comment.Trim()) -> ()
-                            | _ ->
-                                add
-                                    "WF.action-unpinned"
-                                    path
-                                    line.Number
-                                    (sprintf "%s is pinned without a '# vX.Y.Z' comment" value)
-                    | _ -> ()
+                                (sprintf "%s is pinned without a '# vX.Y.Z' comment" value)
+                | _ -> ()
 
-                if (topLevelKey lines "permissions").IsNone then
-                    add "WF.permissions-missing" path 1 "no top-level permissions: block"
+            // `permissions: write-all` grants every scope; the design wants an explicit `contents: read`.
+            match topLevelKey lines "permissions" with
+            | None -> add "WF.permissions-missing" path 1 "no top-level permissions: block"
+            | Some header ->
+                match tryKeyValue header.Trimmed with
+                | Some(_, value) when value.Length > 0 ->
+                    add
+                        "WF.permissions-missing"
+                        path
+                        header.Number
+                        (sprintf "permissions must be a block that grants contents: read (found '%s')" value)
+                | _ ->
+                    let entries = blockAfter lines header |> windowEntries
 
-                match topLevelKey lines "env" with
-                | None -> add "WF.telemetry-env" path 1 "no workflow-level env: block"
-                | Some envHeader ->
-                    let entries = blockAfter lines envHeader |> windowEntries
+                    match entries |> List.tryFind (fun (key, _) -> key = "contents") with
+                    | None ->
+                        add
+                            "WF.permissions-missing"
+                            path
+                            header.Number
+                            "permissions does not grant contents: read"
+                    | Some(_, granted) ->
+                        let granted = unquote granted
 
-                    let required =
-                        [ "DOTNET_CLI_TELEMETRY_OPTOUT"
-                          "DOTNET_NOLOGO"
-                          "DOTNET_SKIP_FIRST_TIME_EXPERIENCE" ]
+                        let allowed =
+                            granted = "read"
+                            || (granted = "write" && fileName.Equals("release.yml", StringComparison.Ordinal))
 
-                    let missing =
-                        required
-                        |> List.filter (fun key ->
-                            entries
-                            |> List.exists (fun (entryKey, entryValue) -> entryKey = key && unquote entryValue = "1")
-                            |> not)
+                        if not allowed then
+                            add
+                                "WF.permissions-missing"
+                                path
+                                header.Number
+                                (sprintf "permissions grants contents: %s" granted)
 
-                    if not missing.IsEmpty then
+            match topLevelKey lines "env" with
+            | None -> add "WF.telemetry-env" path 1 "no workflow-level env: block"
+            | Some envHeader ->
+                let entries = blockAfter lines envHeader |> windowEntries
+
+                let missing =
+                    telemetryVariables
+                    |> List.filter (fun key ->
+                        entries
+                        |> List.exists (fun (entryKey, entryValue) -> entryKey = key && unquote entryValue = "1")
+                        |> not)
+
+                if not missing.IsEmpty then
+                    add
+                        "WF.telemetry-env"
+                        path
+                        envHeader.Number
+                        (sprintf "workflow env does not set 1 for %s" (String.Join(", ", missing)))
+
+            // A job- or step-level env: can override the workflow default; telemetry stays on only at 1.
+            for line in lines do
+                match tryKeyValue (listItemContent line.Trimmed) with
+                | Some(key, value) when (telemetryVariables |> List.contains key) ->
+                    if unquote value <> "1" then
                         add
                             "WF.telemetry-env"
                             path
-                            envHeader.Number
-                            (sprintf "workflow env does not set 1 for %s" (String.Join(", ", missing)))
+                            line.Number
+                            (sprintf "%s is %s at this level; it must be 1 wherever it is set" key (unquote value))
+                | _ -> ()
 
+            // Only ci.yml owns the tier-1 publish matrix; bench.yml/release.yml have their own jobs.
+            if fileName.Equals(CiWorkflow, StringComparison.Ordinal) then
                 match topLevelKey lines "jobs" with
                 | None -> add "WF.tier1-rids" path 1 "no jobs: section"
                 | Some jobsHeader ->
                     let jobsSection = blockAfter lines jobsHeader
-                    let nonBlank = jobsSection |> List.filter (fun line -> line.Trimmed.Length > 0)
+
+                    let nonBlank =
+                        jobsSection |> List.filter (fun line -> line.Trimmed.Length > 0)
+
                     let jobIndent = if nonBlank.IsEmpty then 0 else nonBlank.Head.Indent
 
                     let jobHeaders =
                         nonBlank
-                        |> List.filter (fun line -> line.Indent = jobIndent && jobKeyPattern.IsMatch line.Trimmed)
+                        |> List.filter (fun line -> line.Indent = jobIndent && isMappingHeader line)
 
-                    match jobHeaders |> List.tryFind (fun line -> line.Trimmed = "tier1:") with
+                    match jobHeaders |> List.tryFind (fun line ->
+                        match tryKeyValue line.Trimmed with
+                        | Some(key, _) -> key = "tier1"
+                        | None -> false) with
                     | None -> add "WF.tier1-rids" path jobsHeader.Number "no tier1 job"
                     | Some tier1Header ->
                         let body = blockAfter jobsSection tier1Header
@@ -280,40 +354,40 @@ module WorkflowGuard =
                                 tier1Header.Number
                                 (sprintf "tier1 matrix rids are [%s]" (String.Join(", ", rids)))
 
-                match pin with
-                | None -> ()
-                | Some pinnedVersion ->
-                    for line in lines do
-                        match usesValue line with
-                        | Some value ->
-                            let action, _ = splitAction value
+            match pin with
+            | None -> ()
+            | Some pinnedVersion ->
+                for line in lines do
+                    match usesValue line with
+                    | Some value ->
+                        let action, _ = splitAction value
 
-                            if action = "actions/setup-dotnet" then
-                                let entries = stepWindow lines line |> windowEntries
+                        if action = "actions/setup-dotnet" then
+                            let entries = stepWindow lines line |> windowEntries
 
-                                let globalJson =
-                                    entries
-                                    |> List.tryPick (fun (key, entryValue) ->
-                                        if key = "global-json-file" then Some(unquote entryValue) else None)
+                            let globalJson =
+                                entries
+                                |> List.tryPick (fun (key, entryValue) ->
+                                    if key = "global-json-file" then Some(unquote entryValue) else None)
 
-                                let dotnetVersion =
-                                    entries
-                                    |> List.tryPick (fun (key, entryValue) ->
-                                        if key = "dotnet-version" then Some(unquote entryValue) else None)
+                            let dotnetVersion =
+                                entries
+                                |> List.tryPick (fun (key, entryValue) ->
+                                    if key = "dotnet-version" then Some(unquote entryValue) else None)
 
-                                let missing =
-                                    [ if globalJson <> Some "global.json" then
-                                          "global-json-file: global.json"
-                                      if dotnetVersion <> Some pinnedVersion then
-                                          sprintf "dotnet-version: %s" pinnedVersion ]
+                            let missing =
+                                [ if globalJson <> Some "global.json" then
+                                      "global-json-file: global.json"
+                                  if dotnetVersion <> Some pinnedVersion then
+                                      sprintf "dotnet-version: %s" pinnedVersion ]
 
-                                if not missing.IsEmpty then
-                                    add
-                                        "WF.setup-dotnet-pin"
-                                        path
-                                        line.Number
-                                        (sprintf "setup-dotnet is missing %s" (String.Join(" and ", missing)))
-                        | None -> ()
+                            if not missing.IsEmpty then
+                                add
+                                    "WF.setup-dotnet-pin"
+                                    path
+                                    line.Number
+                                    (sprintf "setup-dotnet is missing %s" (String.Join(" and ", missing)))
+                    | None -> ()
 
         findings
         |> Seq.sortBy (fun finding -> finding.Path, finding.Line, finding.Rule)

@@ -1,6 +1,11 @@
 # 0002 - Harness completion: all guards, AOT codec tests, benchmark statistics and report
 
-Status: Done
+Status: Ready
+Status note (fix round 1): the contract stays `Ready` until the PR CI run on the pushed head is green
+on all three tier-1 jobs. The run on `c600795` is red on win-x64, linux-x64 and osx-arm64: the test
+summary parser did not tolerate the ANSI colours GitHub runners add, so `test --aot` reported "no
+`total:`/`failed:` summary" although 14/14 tests passed. Evidence and the fix are recorded in
+[docs/evidence/0002-harness-completion.md](../docs/evidence/0002-harness-completion.md).
 Prerequisite: 0001 accepted
 Design: [harness-and-ci](../docs/design/harness-and-ci.md) (commands marked "0002"), [slice-map](../docs/design/slice-map.md) (R1-R9),
 [aot-and-dependencies](../docs/design/aot-and-dependencies.md) (test strategy), [performance](../docs/design/performance.md) (statistics)

@@ -35,7 +35,7 @@ module Cli =
         writer.WriteLine "  dotnet fsi build.fsx -- <guard>: loc-guard | naming-guard | platform-guard | slice-deps-guard |"
         writer.WriteLine "                          workflow-guard | filetype-guard | lockfile-guard | secret-log-guard"
         writer.WriteLine "  dotnet fsi build.fsx -- format | harness-compile | secrets | self-test"
-        writer.WriteLine "  dotnet fsi build.fsx -- bench macro [--scenario S1] [--target ghcp,direct] [--concurrency 1] [--requests N] [--warmup N] [--no-publish]"
+        writer.WriteLine "  dotnet fsi build.fsx -- bench macro [--scenario S1] [--target ghcp,direct] [--concurrency 1] [--requests N] [--warmup N] [--repetitions N] [--no-publish]"
         writer.WriteLine "  dotnet fsi build.fsx -- bench micro [--filter <glob>] [--job dry|short|default]"
         writer.WriteLine "  dotnet fsi build.fsx -- bench compare <before.json> <after.json>"
         writer.WriteLine "  dotnet fsi build.fsx -- bench report [--input <file>]"
@@ -136,6 +136,7 @@ module Cli =
               [ "--concurrency" ], true
               [ "--requests" ], true
               [ "--warmup" ], true
+              [ "--repetitions" ], true
               [ "--no-publish" ], false ]
 
         match parseOptions specs arguments with
@@ -144,9 +145,10 @@ module Cli =
             match
                 number parsePositive "--concurrency" 1 values,
                 number parsePositive "--requests" 10000 values,
-                number parseNonNegative "--warmup" 1000 values
+                number parseNonNegative "--warmup" 1000 values,
+                number parsePositive "--repetitions" 3 values
             with
-            | Ok concurrency, Ok requests, Ok warmup ->
+            | Ok concurrency, Ok requests, Ok warmup, Ok repetitions ->
                 let targets =
                     match find "--target" values with
                     | None -> [ "ghcp"; "direct" ]
@@ -163,11 +165,13 @@ module Cli =
                           Concurrency = concurrency
                           Requests = requests
                           Warmup = warmup
+                          Repetitions = repetitions
                           SkipPublish = flag "--no-publish" values }
                 )
-            | Error message, _, _ -> Error message
-            | _, Error message, _ -> Error message
-            | _, _, Error message -> Error message
+            | Error message, _, _, _ -> Error message
+            | _, Error message, _, _ -> Error message
+            | _, _, Error message, _ -> Error message
+            | _, _, _, Error message -> Error message
 
     let private parseBench (arguments: string list) : Result<Command, string> =
         match arguments with

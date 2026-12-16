@@ -41,12 +41,12 @@ module BenchMicro =
                    | Some name -> [ "--job"; name ]
                    | None -> [])
 
-            // Inherits the parent environment; the audit needs a reachable vulnerability feed, which
-            // benchmark hosts may lack (0001 evidence), so keep the restore off that feed.
+            // Inherits the parent environment unchanged. A benchmark host that cannot reach the audit feed
+            // passes NuGetAudit=false itself; committing that workaround would switch the audit off in CI too.
             let result =
                 Proc.runCapture
                     root
-                    [ ("NuGetAudit", Some "false") ]
+                    []
                     (Some(TimeSpan.FromMinutes 60.0))
                     "dotnet"
                     arguments

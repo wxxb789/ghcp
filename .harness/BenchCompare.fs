@@ -137,10 +137,17 @@ module BenchCompare =
         let before = readInput beforePath
         let after = readInput afterPath
 
-        let beforeP50 = BenchStatistics.overheadInterval 0.5 Resamples Seed before.Direct before.Proxied
-        let beforeP99 = BenchStatistics.overheadInterval 0.99 Resamples Seed before.Direct before.Proxied
-        let afterP50 = BenchStatistics.overheadInterval 0.5 Resamples Seed after.Direct after.Proxied
-        let afterP99 = BenchStatistics.overheadInterval 0.99 Resamples Seed after.Direct after.Proxied
+        // One draw pass per file answers both quantiles: the same resamples feed p50 and p99.
+        let beforeIntervals =
+            BenchStatistics.overheadIntervals [| 0.5; 0.99 |] Resamples Seed before.Direct before.Proxied
+
+        let afterIntervals =
+            BenchStatistics.overheadIntervals [| 0.5; 0.99 |] Resamples Seed after.Direct after.Proxied
+
+        let beforeP50 = beforeIntervals[0]
+        let beforeP99 = beforeIntervals[1]
+        let afterP50 = afterIntervals[0]
+        let afterP99 = afterIntervals[1]
 
         let p50Regression = regressed beforeP50 afterP50
         let floor = BenchStatistics.resolutionFloor after.Direct

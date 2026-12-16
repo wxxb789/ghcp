@@ -13,6 +13,7 @@ module BenchMacro =
           Concurrency: int
           Requests: int
           Warmup: int
+          Repetitions: int
           SkipPublish: bool }
 
     type BenchMacroOutcome =
@@ -42,7 +43,7 @@ module BenchMacro =
         (root: string)
         (options: BenchMacroOptions)
         (rid: string)
-        (loads: (string * JsonDocument) list)
+        (loads: (string * JsonDocument list) list)
         (overheadLoads: (float * float) option)
         : string =
         let directory = Path.Combine(root, "bench", "results")
@@ -87,9 +88,23 @@ module BenchMacro =
             writer.WriteEndObject()
             writer.WriteStartObject("targets")
 
-            for target, document in loads do
+            // `bench compare` reads `targets.<t>.repetitions` as one sample array per measured window, so every
+            // repetition's raw samples travel with the row; the summary fields come from the first window.
+            for target, documents in loads do
                 writer.WritePropertyName target
-                document.RootElement.WriteTo(writer)
+                writer.WriteStartObject()
+
+                for property in (List.head documents).RootElement.EnumerateObject() do
+                    if property.Name <> "samples_us" then
+                        property.WriteTo writer
+
+                writer.WriteStartArray("repetitions")
+
+                for document in documents do
+                    document.RootElement.GetProperty("samples_us").WriteTo writer
+
+                writer.WriteEndArray()
+                writer.WriteEndObject()
 
             writer.WriteEndObject()
 
@@ -119,6 +134,9 @@ module BenchMacro =
 
         if options.Concurrency < 1 then
             failwith "bench macro needs --concurrency >= 1"
+
+        if options.Repetitions < 1 then
+            failwith "bench macro needs --repetitions >= 1"
 
         let rid = Host.hostRuntimeIdentifier ()
 
@@ -171,10 +189,13 @@ module BenchMacro =
                 Proc.requireSuccess (sprintf "load client %s" target) result
                 readLoadResult result.Stdout
 
-            let loads = ResizeArray<string * JsonDocument>()
+            let runLoads (target: string) (url: string) : JsonDocument list =
+                [ for _ in 1 .. options.Repetitions -> runLoad target url ]
+
+            let loads = ResizeArray<string * JsonDocument list>()
 
             if List.contains "direct" options.Targets then
-                loads.Add("direct", runLoad "direct" (sprintf "http://127.0.0.1:%d/chat/completions" mockPort))
+                loads.Add("direct", runLoads "direct" (sprintf "http://127.0.0.1:%d/chat/completions" mockPort))
 
             if List.contains "ghcp" options.Targets then
                 let ghcpPort = Proc.findFreePort ()
@@ -195,27 +216,40 @@ module BenchMacro =
                         ghcpPort
 
                 children.Add ghcp
-                loads.Add("ghcp", runLoad "ghcp" (sprintf "http://127.0.0.1:%d/chat/completions" ghcpPort))
+                loads.Add("ghcp", runLoads "ghcp" (sprintf "http://127.0.0.1:%d/chat/completions" ghcpPort))
 
             let loads = List.ofSeq loads
             let lines = ResizeArray<string>()
             let mutable passed = true
 
-            for target, document in loads do
-                let measured = measuredRequests document
-                let errorCount = errors document
-                let targetPassed = measured >= minimumMeasuredRequests && measured >= options.Requests && errorCount = 0
+            for target, documents in loads do
+                let measured = documents |> List.sumBy measuredRequests
+                let errorCount = documents |> List.sumBy errors
+
+                let targetPassed =
+                    documents
+                    |> List.forall (fun document ->
+                        let repetitionMeasured = measuredRequests document
+                        repetitionMeasured >= minimumMeasuredRequests
+                        && repetitionMeasured >= options.Requests
+                        && errors document = 0)
 
                 passed <- passed && targetPassed
 
+                let sampleCount =
+                    documents
+                    |> List.sumBy (fun document -> document.RootElement.GetProperty("samples_us").GetArrayLength())
+
                 lines.Add(
                     sprintf
-                        "%s: %d measured, %d errors, p50 %.1f us, p99 %.1f us%s"
+                        "%s: %d repetitions, %d measured (%d samples), %d errors, p50 %.1f us, p99 %.1f us%s"
                         target
+                        documents.Length
                         measured
+                        sampleCount
                         errorCount
-                        (latency document "p50")
-                        (latency document "p99")
+                        (latency (List.head documents) "p50")
+                        (latency (List.head documents) "p99")
                         (if targetPassed then "" else "  <-- below threshold")
                 )
 
@@ -225,7 +259,13 @@ module BenchMacro =
                     loads |> List.tryFind (fun (target, _) -> target = "ghcp")
                 with
                 | Some(_, direct), Some(_, ghcp) ->
-                    Some(latency ghcp "p50" - latency direct "p50", latency ghcp "p99" - latency direct "p99")
+                    let directDocument = List.head direct
+                    let ghcpDocument = List.head ghcp
+
+                    Some(
+                        latency ghcpDocument "p50" - latency directDocument "p50",
+                        latency ghcpDocument "p99" - latency directDocument "p99"
+                    )
                 | _ -> None
 
             let resultPath = writeResult root options rid loads overheadLoads
@@ -235,8 +275,9 @@ module BenchMacro =
             | Some(p50, p99) -> lines.Add(sprintf "overhead: p50 %.1f us, p99 %.1f us" p50 p99)
             | None -> ()
 
-            for _, document in loads do
-                document.Dispose()
+            for _, documents in loads do
+                for document in documents do
+                    document.Dispose()
 
             { Passed = passed
               Lines = List.ofSeq lines }
