@@ -3,7 +3,6 @@ using System.Runtime.Versioning;
 
 namespace Ghcp.Platform.Windows;
 
-[SupportedOSPlatform("windows")]
 internal sealed class WinRtM365TokenBroker : IM365TokenBroker, IDisposable
 {
     private const string ProviderKey = "work";
@@ -19,6 +18,7 @@ internal sealed class WinRtM365TokenBroker : IM365TokenBroker, IDisposable
     private long ignoredAccounts;
     private bool disposed;
 
+    [SupportedOSPlatform("windows")]
     internal WinRtM365TokenBroker(TimeProvider time)
         : this(WinRtNative.Instance, time, TimeSpan.FromSeconds(30), TimeSpan.FromSeconds(120))
     {

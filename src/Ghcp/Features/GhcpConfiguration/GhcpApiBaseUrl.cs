@@ -1,4 +1,4 @@
-using System.Net;
+using Ghcp.Platform;
 
 namespace Ghcp.Features.GhcpConfiguration;
 
@@ -36,7 +36,7 @@ public static class GhcpApiBaseUrl
         }
 
         bool https = parsed.Scheme == Uri.UriSchemeHttps;
-        bool loopbackHttp = parsed.Scheme == Uri.UriSchemeHttp && IsLoopbackHost(parsed.Host);
+        bool loopbackHttp = parsed.Scheme == Uri.UriSchemeHttp && LoopbackHost.IsLoopback(parsed.Host);
 
         if (!https && !loopbackHttp)
         {
@@ -48,13 +48,4 @@ public static class GhcpApiBaseUrl
         return true;
     }
 
-    public static bool IsLoopbackHost(string host)
-    {
-        if (string.Equals(host, "localhost", StringComparison.OrdinalIgnoreCase))
-        {
-            return true;
-        }
-
-        return IPAddress.TryParse(host, out IPAddress? address) && IPAddress.IsLoopback(address);
-    }
 }

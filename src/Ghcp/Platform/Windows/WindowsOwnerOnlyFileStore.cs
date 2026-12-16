@@ -94,7 +94,7 @@ public sealed class WindowsOwnerOnlyFileStore : IOwnerOnlyFileStore
         }
         finally
         {
-            TryDelete(tempPath);
+            FileDeletion.TryDelete(tempPath);
         }
     }
 
@@ -107,13 +107,7 @@ public sealed class WindowsOwnerOnlyFileStore : IOwnerOnlyFileStore
                 File.Move(sourcePath, destinationPath, overwrite: true);
                 return;
             }
-            catch (IOException ex) when (IsSharingViolation(ex))
-            {
-                Task delay = Task.Delay(RenameRetryDelays[attempt], _timeProvider, cancellationToken);
-                _onRenameRetry?.Invoke(attempt);
-                await delay;
-            }
-            catch (UnauthorizedAccessException)
+            catch (Exception ex) when (ex is UnauthorizedAccessException || (ex is IOException io && IsSharingViolation(io)))
             {
                 Task delay = Task.Delay(RenameRetryDelays[attempt], _timeProvider, cancellationToken);
                 _onRenameRetry?.Invoke(attempt);
@@ -169,6 +163,7 @@ public sealed class WindowsOwnerOnlyFileStore : IOwnerOnlyFileStore
             typeof(SecurityIdentifier));
 
         bool hasCurrentUser = false;
+        bool hasSystem = false;
         foreach (AuthorizationRule rawRule in rules)
         {
             if (rawRule is not FileSystemAccessRule rule)
@@ -185,13 +180,17 @@ public sealed class WindowsOwnerOnlyFileStore : IOwnerOnlyFileStore
             {
                 hasCurrentUser = true;
             }
-            else if (!rule.IdentityReference.Equals(systemSid))
+            else if (rule.IdentityReference.Equals(systemSid))
+            {
+                hasSystem = true;
+            }
+            else
             {
                 return false;
             }
         }
 
-        return hasCurrentUser;
+        return hasCurrentUser && hasSystem;
     }
 
     private static void ApplyOwnerOnlyDirectoryDacl(DirectoryInfo directory)
@@ -244,20 +243,4 @@ public sealed class WindowsOwnerOnlyFileStore : IOwnerOnlyFileStore
             ?? throw new InvalidOperationException("Could not resolve current Windows user SID.");
     }
 
-    private static void TryDelete(string path)
-    {
-        try
-        {
-            if (File.Exists(path))
-            {
-                File.Delete(path);
-            }
-        }
-        catch (IOException)
-        {
-        }
-        catch (UnauthorizedAccessException)
-        {
-        }
-    }
 }

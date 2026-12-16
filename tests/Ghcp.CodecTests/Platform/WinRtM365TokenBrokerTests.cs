@@ -1,13 +1,9 @@
-using System.Runtime.Versioning;
 using Ghcp.Platform;
 using Ghcp.Platform.Windows;
 using Microsoft.Extensions.Time.Testing;
-using TUnit.Core.Enums;
 
 namespace Ghcp.CodecTests.Platform;
 
-[RunOn(OS.Windows)]
-[SupportedOSPlatform("windows")]
 public sealed class WinRtM365TokenBrokerTests
 {
     private const string Home = "oid.72f988bf-86f1-41af-91ab-2d7cd011db47";

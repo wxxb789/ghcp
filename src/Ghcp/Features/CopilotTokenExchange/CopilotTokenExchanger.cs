@@ -15,7 +15,7 @@ public static class CopilotTokenExchanger
 
     private static readonly TimeSpan ExchangeTimeout = TimeSpan.FromSeconds(30);
 
-    public static bool IsTransientStatus(int statusCode) =>
+    private static bool IsTransientStatus(int statusCode) =>
         statusCode is 408 or 429 or 500 or 502 or 503 or 504 or 529;
 
     public static async Task<CopilotTokenLease> ExchangeAsync(
@@ -39,8 +39,8 @@ public static class CopilotTokenExchanger
             new Uri(gitHubApiBaseUrl, "copilot_internal/v2/token"));
         CopilotHeaders.ApplyGitHubApi(request, gitHubToken);
 
-        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-        timeout.CancelAfter(ExchangeTimeout);
+        using var timeoutCts = new CancellationTokenSource(ExchangeTimeout, timeProvider);
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, timeoutCts.Token);
 
         try
         {
@@ -54,29 +54,22 @@ public static class CopilotTokenExchanger
                 int statusCode = (int)response.StatusCode;
                 throw new CopilotTokenExchangeException(
                     $"token exchange failed: HTTP {statusCode}",
-                    statusCode,
-                    IsTransientStatus(statusCode));
+                    isTransient: IsTransientStatus(statusCode));
             }
 
             byte[] payload = await response.Content.ReadAsByteArrayAsync(timeout.Token);
 
-            if (!TryReadToken(
-                    payload,
-                    out string token,
-                    out string? apiBase,
-                    out bool hasExpiresAt,
-                    out long expiresAtUnix,
-                    out bool hasRefreshIn,
-                    out long rawRefreshIn))
+            TokenPayload? tokenPayload = TryReadToken(payload);
+            if (tokenPayload is null)
             {
                 throw new CopilotTokenExchangeException(
                     "token exchange failed: response does not carry a valid token");
             }
 
             Uri apiUri;
-            if (!string.IsNullOrEmpty(apiBase))
+            if (!string.IsNullOrEmpty(tokenPayload.ApiBase))
             {
-                if (!GhcpApiBaseUrl.TryCreate(apiBase, out Uri? parsedApiUri, out _))
+                if (!GhcpApiBaseUrl.TryCreate(tokenPayload.ApiBase, out Uri? parsedApiUri, out _))
                 {
                     throw new CopilotTokenExchangeException(
                         "token exchange failed: endpoints.api must be an https URL unless the host is loopback");
@@ -90,10 +83,10 @@ public static class CopilotTokenExchanger
             }
 
             DateTimeOffset now = timeProvider.GetUtcNow();
-            int refreshIn = ClampRefreshIn(hasRefreshIn, rawRefreshIn, onClampWarning);
-            DateTimeOffset expiresAt = ClampExpiresAt(now, hasExpiresAt, expiresAtUnix, refreshIn, onClampWarning);
+            int refreshIn = ClampRefreshIn(tokenPayload.RefreshIn, onClampWarning);
+            DateTimeOffset expiresAt = ClampExpiresAt(now, tokenPayload.ExpiresAtUnix, refreshIn, onClampWarning);
 
-            return new CopilotTokenLease(new UpstreamBearer(apiUri, token, expiresAt), refreshIn);
+            return new CopilotTokenLease(new UpstreamBearer(apiUri, tokenPayload.Token, expiresAt), refreshIn);
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
@@ -118,36 +111,35 @@ public static class CopilotTokenExchanger
         }
     }
 
-    private static int ClampRefreshIn(bool hasRefreshIn, long rawRefreshIn, Action<string>? onClampWarning)
+    private static int ClampRefreshIn(long? rawRefreshIn, Action<string>? onClampWarning)
     {
-        if (!hasRefreshIn)
+        if (rawRefreshIn is not long value)
         {
             return 1500;
         }
 
-        if (rawRefreshIn < MinimumRefreshInSeconds)
+        if (value < MinimumRefreshInSeconds)
         {
-            onClampWarning?.Invoke($"refresh_in {rawRefreshIn}s is below floor; clamped to {MinimumRefreshInSeconds}s");
+            onClampWarning?.Invoke($"refresh_in {value}s is below floor; clamped to {MinimumRefreshInSeconds}s");
             return MinimumRefreshInSeconds;
         }
 
-        if (rawRefreshIn > MaximumRefreshInSeconds)
+        if (value > MaximumRefreshInSeconds)
         {
-            onClampWarning?.Invoke($"refresh_in {rawRefreshIn}s exceeds ceiling; clamped to {MaximumRefreshInSeconds}s");
+            onClampWarning?.Invoke($"refresh_in {value}s exceeds ceiling; clamped to {MaximumRefreshInSeconds}s");
             return MaximumRefreshInSeconds;
         }
 
-        return (int)rawRefreshIn;
+        return (int)value;
     }
 
     private static DateTimeOffset ClampExpiresAt(
         DateTimeOffset now,
-        bool hasExpiresAt,
-        long expiresAtUnix,
+        long? expiresAtUnix,
         int clampedRefreshIn,
         Action<string>? onClampWarning)
     {
-        if (!hasExpiresAt)
+        if (expiresAtUnix is not long rawExpiresAt)
         {
             return now + TimeSpan.FromSeconds(clampedRefreshIn);
         }
@@ -157,42 +149,35 @@ public static class CopilotTokenExchanger
         long floorUnix = floor.ToUnixTimeSeconds();
         long ceilingUnix = ceiling.ToUnixTimeSeconds();
 
-        if (expiresAtUnix < floorUnix)
+        if (rawExpiresAt < floorUnix)
         {
-            onClampWarning?.Invoke($"expires_at {expiresAtUnix} is out of range (below floor); clamped to +{MinimumExpiresIn.TotalSeconds:0}s");
+            onClampWarning?.Invoke($"expires_at {rawExpiresAt} is out of range (below floor); clamped to +{MinimumExpiresIn.TotalSeconds:0}s");
             return floor;
         }
 
-        if (expiresAtUnix > ceilingUnix)
+        if (rawExpiresAt > ceilingUnix)
         {
-            onClampWarning?.Invoke($"expires_at {expiresAtUnix} is out of range (above ceiling); clamped to +{MaximumExpiresIn.TotalSeconds:0}s");
+            onClampWarning?.Invoke($"expires_at {rawExpiresAt} is out of range (above ceiling); clamped to +{MaximumExpiresIn.TotalSeconds:0}s");
             return ceiling;
         }
 
-        return DateTimeOffset.FromUnixTimeSeconds(expiresAtUnix);
+        return DateTimeOffset.FromUnixTimeSeconds(rawExpiresAt);
     }
 
-    private static bool TryReadToken(
-        byte[] payload,
-        out string token,
-        out string? apiBase,
-        out bool hasExpiresAt,
-        out long expiresAtUnix,
-        out bool hasRefreshIn,
-        out long refreshIn)
+    private sealed record TokenPayload(string Token, string? ApiBase, long? ExpiresAtUnix, long? RefreshIn);
+
+    private static TokenPayload? TryReadToken(byte[] payload)
     {
-        token = string.Empty;
-        apiBase = null;
-        hasExpiresAt = false;
-        expiresAtUnix = 0;
-        hasRefreshIn = false;
-        refreshIn = 1500;
+        string token = string.Empty;
+        string? apiBase = null;
+        long? expiresAtUnix = null;
+        long? refreshIn = null;
 
         var reader = new Utf8JsonReader(payload);
 
         if (!reader.Read() || reader.TokenType != JsonTokenType.StartObject)
         {
-            return false;
+            return null;
         }
 
         while (reader.Read() && reader.TokenType == JsonTokenType.PropertyName)
@@ -201,34 +186,34 @@ public static class CopilotTokenExchanger
             {
                 if (!reader.Read() || reader.TokenType != JsonTokenType.String)
                 {
-                    return false;
+                    return null;
                 }
 
                 token = reader.GetString() ?? string.Empty;
             }
             else if (reader.ValueTextEquals("expires_at"))
             {
-                if (!reader.Read() || reader.TokenType != JsonTokenType.Number || !TryReadSaturatedInt64(ref reader, out expiresAtUnix))
+                if (!reader.Read() || reader.TokenType != JsonTokenType.Number || !TryReadSaturatedInt64(ref reader, out long parsedExpiresAt))
                 {
-                    return false;
+                    return null;
                 }
 
-                hasExpiresAt = true;
+                expiresAtUnix = parsedExpiresAt;
             }
             else if (reader.ValueTextEquals("refresh_in"))
             {
-                if (!reader.Read() || reader.TokenType != JsonTokenType.Number || !TryReadSaturatedInt64(ref reader, out refreshIn))
+                if (!reader.Read() || reader.TokenType != JsonTokenType.Number || !TryReadSaturatedInt64(ref reader, out long parsedRefreshIn))
                 {
-                    return false;
+                    return null;
                 }
 
-                hasRefreshIn = true;
+                refreshIn = parsedRefreshIn;
             }
             else if (reader.ValueTextEquals("endpoints"))
             {
                 if (!reader.Read())
                 {
-                    return false;
+                    return null;
                 }
 
                 if (reader.TokenType == JsonTokenType.Null)
@@ -238,7 +223,7 @@ public static class CopilotTokenExchanger
 
                 if (reader.TokenType != JsonTokenType.StartObject)
                 {
-                    return false;
+                    return null;
                 }
 
                 while (reader.Read() && reader.TokenType == JsonTokenType.PropertyName)
@@ -247,7 +232,7 @@ public static class CopilotTokenExchanger
                     {
                         if (!reader.Read())
                         {
-                            return false;
+                            return null;
                         }
 
                         if (reader.TokenType == JsonTokenType.String)
@@ -257,7 +242,7 @@ public static class CopilotTokenExchanger
                         }
                         else if (reader.TokenType != JsonTokenType.Null)
                         {
-                            return false;
+                            return null;
                         }
                     }
                     else
@@ -272,7 +257,7 @@ public static class CopilotTokenExchanger
             }
         }
 
-        return token.Length > 0;
+        return token.Length > 0 ? new TokenPayload(token, apiBase, expiresAtUnix, refreshIn) : null;
     }
 
     private static bool TryReadSaturatedInt64(ref Utf8JsonReader reader, out long value)

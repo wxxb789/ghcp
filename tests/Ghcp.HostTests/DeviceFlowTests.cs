@@ -62,14 +62,12 @@ public sealed class DeviceFlowTests
             long poll1Sequence = clock.TimerSequence;
             Task<string> pollTask = client.PollAccessTokenAsync(GitHubBase, grant, CancellationToken.None);
 
-            // Poll 1 happened at t=0 (pending -> next delay 31s)
             await pollSignals[1].Task.WaitAsync(ct);
             await clock.WaitForTimerAsync(TimeSpan.FromSeconds(31), poll1Sequence);
             clock.Advance(TimeSpan.FromSeconds(30));
             await YieldAsync();
             await Assert.That(pollTimes.Count).IsEqualTo(1);
 
-            // t=31 -> Poll 2 (slow_down -> interval becomes 31+5 = 36s)
             long poll2Sequence = clock.TimerSequence;
             clock.Advance(TimeSpan.FromSeconds(1));
             await pollSignals[2].Task.WaitAsync(ct);
@@ -78,7 +76,6 @@ public sealed class DeviceFlowTests
             await YieldAsync();
             await Assert.That(pollTimes.Count).IsEqualTo(2);
 
-            // t=67 -> Poll 3 (slow_down -> interval becomes 36+5 = 41s)
             long poll3Sequence = clock.TimerSequence;
             clock.Advance(TimeSpan.FromSeconds(1));
             await pollSignals[3].Task.WaitAsync(ct);
@@ -87,7 +84,6 @@ public sealed class DeviceFlowTests
             await YieldAsync();
             await Assert.That(pollTimes.Count).IsEqualTo(3);
 
-            // t=108 -> Poll 4 (token)
             clock.Advance(TimeSpan.FromSeconds(1));
             string token = await pollTask;
             await Assert.That(token).IsEqualTo("ghu_FAKE_device_0001");
@@ -212,7 +208,6 @@ public sealed class DeviceFlowTests
             .Select(_ => new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously))
             .ToArray();
 
-        // Handler never completes on its own; only cancels when the per-request poll timeout fires.
         var handler = new DelegateHttpHandler(async (_, reqCt) =>
         {
             int n = Interlocked.Increment(ref pollStarts);
@@ -238,21 +233,17 @@ public sealed class DeviceFlowTests
         (GitHubDeviceFlowClient client, ServiceProvider sp) = CreateClient(handler, clock);
         await using (sp)
         {
-            // interval=30 -> intervalSeconds=31 -> per-request timeout cap = 30s; expires_in=70s.
             var grant = new DeviceCodeGrant("dev-1", "CODE", new Uri("https://github.test/login/device"), ExpiresInSeconds: 70, IntervalSeconds: 30);
             Task<string> pollTask = client.PollAccessTokenAsync(GitHubBase, grant, ct);
 
-            // Poll 1 starts at t=0 and hangs; advancing 30s fires its per-request timeout (not yet at 70s deadline).
             await pollStarted[1].Task.WaitAsync(ct);
             long interPollDelaySequence = clock.TimerSequence;
             Task interPollDelayRegistered = clock.WaitForTimerAsync(TimeSpan.FromSeconds(31), interPollDelaySequence);
             clock.Advance(TimeSpan.FromSeconds(30));
             await pollTimedOut[1].Task.WaitAsync(ct);
-            // Deterministically wait until PollAccessTokenAsync has registered its 31s inter-poll Task.Delay timer!
             await interPollDelayRegistered.WaitAsync(ct);
             await Assert.That(pollTask.IsCompleted).IsFalse();
 
-            // Next poll waits interval (31s) -> t=61s; remaining deadline is 9s (< 30s), so poll 2 times out at t=70s and ends the flow.
             clock.Advance(TimeSpan.FromSeconds(31));
             await pollStarted[2].Task.WaitAsync(ct);
             clock.Advance(TimeSpan.FromSeconds(9));
@@ -328,7 +319,6 @@ public sealed class DeviceFlowTests
             var clock = new FakeTimeProvider(new DateTimeOffset(2026, 12, 16, 0, 0, 0, TimeSpan.Zero));
             var env = new TestHostEnvironment(tempDir, new() { ["GHCP_HOME"] = tempDir });
 
-            // 1. Malformed 200 JSON during poll
             var malformedHandler = new DelegateHttpHandler((req, _) =>
                 Task.FromResult(req.RequestUri!.AbsolutePath == "/login/device/code"
                     ? JsonResponse("""{"device_code":"dev-1","user_code":"CODE","verification_uri":"https://github.test/login/device","expires_in":900,"interval":30}""")
@@ -343,7 +333,6 @@ public sealed class DeviceFlowTests
             await Assert.That(err1.ToString().Contains("malformed", StringComparison.OrdinalIgnoreCase)).IsTrue();
             await Assert.That(File.Exists(GitHubTokenStore.CredentialsPath(tempDir))).IsFalse();
 
-            // 2. /user returns 401 -> nothing written
             var user401Handler = new DelegateHttpHandler((req, _) =>
                 Task.FromResult(req.RequestUri!.AbsolutePath switch
                 {
@@ -361,7 +350,6 @@ public sealed class DeviceFlowTests
             await Assert.That(exit2).IsEqualTo(1);
             await Assert.That(File.Exists(GitHubTokenStore.CredentialsPath(tempDir))).IsFalse();
 
-            // 3. Device code request fails -> exit 1 before any code printed
             var deviceFailHandler = new DelegateHttpHandler((_, _) => Task.FromResult(new HttpResponseMessage(HttpStatusCode.ServiceUnavailable)));
             using var out3 = new StringWriter();
             using var err3 = new StringWriter();
@@ -371,7 +359,6 @@ public sealed class DeviceFlowTests
             await Assert.That(exit3).IsEqualTo(1);
             await Assert.That(out3.ToString()).IsEmpty();
 
-            // 4. OpenBrowser failure prints one line and polling still succeeds
             var okHandler = new DelegateHttpHandler((req, _) =>
                 Task.FromResult(req.RequestUri!.AbsolutePath switch
                 {
@@ -388,7 +375,10 @@ public sealed class DeviceFlowTests
                 env, clock, out4, err4, primaryHandlerFactory: () => okHandler, processLauncherOverride: failingBrowser, cancellationToken: ct);
             await Assert.That(exit4).IsEqualTo(0);
             await Assert.That(failingBrowser.OpenedUrls.Count).IsEqualTo(1);
-            await Assert.That(err4.ToString().Contains("could not open browser", StringComparison.Ordinal)).IsTrue();
+            using var browserErrorReader = new StringReader(err4.ToString());
+            await Assert.That(browserErrorReader.ReadLine()).IsEqualTo(
+                "ghcp: could not open browser (headless); open https://github.test/login/device manually.");
+            await Assert.That(browserErrorReader.ReadLine()).IsNull();
             await Assert.That(File.Exists(GitHubTokenStore.CredentialsPath(tempDir))).IsTrue();
         }
         finally

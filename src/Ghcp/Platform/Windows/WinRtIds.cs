@@ -15,10 +15,10 @@ internal static class WinRtIds
     internal static readonly Guid TokenOperation = new("0a815852-7c44-5674-b3d2-fa2e4c1e46c9");
     internal static readonly Guid WebAccount2 = new("7b56d6f8-990b-4eb5-94a7-5621f3a8b824");
 
-    // Windows SDK 10.0.26100, webauthenticationcoremanagerinterop.h (classic IUnknown).
+    // Windows SDK 10.0.26100, WebAuthenticationCoreManagerInterop.h: IInspectable-derived.
     internal static readonly Guid Interop = new("f4b8e804-811e-4436-b69c-44cb67b72084");
-    internal static readonly int RequestForWindow = 3;
-    internal static readonly int RequestWithAccountForWindow = 4;
+    internal static readonly int RequestForWindow = 6;
+    internal static readonly int RequestWithAccountForWindow = 7;
 
     internal const int FindProvider = 12;
     internal const int FindAccounts = 7;

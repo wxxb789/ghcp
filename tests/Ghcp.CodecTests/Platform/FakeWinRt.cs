@@ -1,4 +1,6 @@
 using System.Collections.Concurrent;
+using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
 using Ghcp.Platform.Windows;
 
 namespace Ghcp.CodecTests.Platform;
@@ -100,7 +102,7 @@ internal sealed class FakeWinRt : WinRtAbi
         if (iid == WinRtIds.Interop)
         {
             WinRtCallException.Check(InteropError ?? 0);
-            return New(Kind.Interop);
+            return NewInterop();
         }
 
         if (iid == WinRtIds.AsyncInfo)
@@ -129,9 +131,19 @@ internal sealed class FakeWinRt : WinRtAbi
     internal override void Release(nint instance)
     {
         Item item = Get(instance);
-        if (Interlocked.Decrement(ref item.Count) == 0 && !live.TryRemove(instance, out _))
+        if (Interlocked.Decrement(ref item.Count) != 0)
+        {
+            return;
+        }
+
+        if (!live.TryRemove(instance, out _))
         {
             throw new InvalidOperationException("Object removed twice.");
+        }
+
+        if (item.Kind == Kind.Interop)
+        {
+            FreeInterop(instance);
         }
     }
 
@@ -217,19 +229,65 @@ internal sealed class FakeWinRt : WinRtAbi
         return New(Kind.Request);
     }
 
-    internal override nint RequestForWindow(nint interop, nint window, nint request)
+    private unsafe nint NewInterop()
     {
-        _ = Get(interop);
-        UsedWindow = window;
-        return TokenOperation(request, 0);
+        var instance = (nint*)NativeMemory.AllocZeroed(10, (nuint)sizeof(nint));
+        nint* slots = instance + 2;
+        instance[0] = (nint)slots;
+        instance[1] = GCHandle.ToIntPtr(GCHandle.Alloc(this));
+        slots[6] = (nint)(delegate* unmanaged[Stdcall]<nint, nint, nint, Guid*, nint*, int>)&WindowRequest;
+        slots[7] = (nint)(delegate* unmanaged[Stdcall]<nint, nint, nint, nint, Guid*, nint*, int>)&WindowAccountRequest;
+        live[(nint)instance] = new Item(Kind.Interop, null);
+        return (nint)instance;
     }
 
-    internal override nint RequestWithAccountForWindow(nint interop, nint window, nint request, nint account)
+    private static unsafe void FreeInterop(nint instance)
     {
-        _ = Get(interop);
-        UsedWindow = window;
-        UsedAccountOverload = true;
-        return TokenOperation(request, account);
+        GCHandle.FromIntPtr(((nint*)instance)[1]).Free();
+        NativeMemory.Free((void*)instance);
+    }
+
+    protected override nint WindowSlot(nint instance, int slot, bool withAccount)
+    {
+        // Reject mismatched signatures before the function pointer is invoked.
+        return (Get(instance).Kind, slot, withAccount) switch
+        {
+            (Kind.Interop, 6, false) or (Kind.Interop, 7, true) => base.WindowSlot(instance, slot, withAccount),
+            _ => throw new InvalidOperationException($"Unexpected interactive vtable slot {slot}."),
+        };
+    }
+
+    [UnmanagedCallersOnly(CallConvs = [typeof(CallConvStdcall)])]
+    private static unsafe int WindowRequest(nint instance, nint window, nint request, Guid* iid, nint* result) =>
+        StartInteractive(instance, window, request, 0, *iid, result);
+
+    [UnmanagedCallersOnly(CallConvs = [typeof(CallConvStdcall)])]
+    private static unsafe int WindowAccountRequest(nint instance, nint window, nint request, nint account, Guid* iid, nint* result) =>
+        StartInteractive(instance, window, request, account, *iid, result);
+
+    private static unsafe int StartInteractive(nint instance, nint window, nint request, nint account, Guid iid, nint* result)
+    {
+        if (iid != new Guid("0a815852-7c44-5674-b3d2-fa2e4c1e46c9"))
+        {
+            return unchecked((int)0x80004002);
+        }
+
+        var fake = (FakeWinRt)GCHandle.FromIntPtr(((nint*)instance)[1]).Target!;
+        fake.UsedWindow = window;
+        fake.UsedAccountOverload = account != 0;
+        try
+        {
+            *result = fake.TokenOperation(request, account);
+            return 0;
+        }
+        catch (WinRtCallException error)
+        {
+            return error.Code;
+        }
+        catch (Exception)
+        {
+            return unchecked((int)0x80004005);
+        }
     }
 
     internal override nint ConsoleWindow() => Window;

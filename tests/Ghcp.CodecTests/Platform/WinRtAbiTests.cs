@@ -2,16 +2,16 @@ using System.Reflection.Metadata;
 using System.Reflection.PortableExecutable;
 using System.Security.Cryptography;
 using System.Text;
+using System.Text.RegularExpressions;
 using Ghcp.Platform.Windows;
 using TUnit.Core.Enums;
 
 namespace Ghcp.CodecTests.Platform;
 
-[RunOn(OS.Windows)]
 public sealed class WinRtAbiTests
 {
-    [Test, Timeout(10_000)]
-    public async Task ConstantsAgreeWithWinMetadataAndPinnedSdkInterop(CancellationToken ct)
+    [Test, RunOn(OS.Windows), Timeout(10_000)]
+    public async Task ConstantsAgreeWithWinMetadata(CancellationToken ct)
     {
         string windows = Environment.GetFolderPath(Environment.SpecialFolder.Windows);
         string metadata = Path.Combine(windows, "System32", "WinMetadata");
@@ -61,11 +61,33 @@ public sealed class WinRtAbiTests
         await Assert.That(Parameterized(handler, token)).IsEqualTo(WinRtIds.TokenCompleted);
         await Assert.That(Parameterized(operation, token)).IsEqualTo(WinRtIds.TokenOperation);
 
-        // IWebAuthenticationCoreManagerInterop is not in WinMetadata (Windows SDK 10.0.26100
-        // webauthenticationcoremanagerinterop.h); these three constants are header comparisons.
-        await Assert.That(WinRtIds.Interop).IsEqualTo(new Guid("f4b8e804-811e-4436-b69c-44cb67b72084"));
-        await Assert.That(WinRtIds.RequestForWindow).IsEqualTo(3);
-        await Assert.That(WinRtIds.RequestWithAccountForWindow).IsEqualTo(4);
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task InteractiveAbiAgreesWithSdkHeader(CancellationToken ct)
+    {
+        const string name = "WebAuthenticationCoreManagerInterop.h";
+        string excerpt = Path.Combine(AppContext.BaseDirectory, "Fixtures", "M365BrokerCredential", name);
+        string sdk = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86),
+            "Windows Kits", "10", "Include", "10.0.26100.0", "um", name);
+        var expected = (WinRtIds.Interop, WinRtIds.RequestForWindow, WinRtIds.RequestWithAccountForWindow);
+        await Assert.That(ReadInterop(await File.ReadAllTextAsync(excerpt, ct))).IsEqualTo(expected);
+        if (Path.IsPathRooted(sdk) && File.Exists(sdk))
+        {
+            await Assert.That(ReadInterop(await File.ReadAllTextAsync(sdk, ct))).IsEqualTo(expected);
+        }
+    }
+
+    private static (Guid Iid, int WithoutAccount, int WithAccount) ReadInterop(string header)
+    {
+        string iid = Regex.Match(header,
+            """MIDL_INTERFACE\("([\da-fA-F-]+)"\)\s+IWebAuthenticationCoreManagerInterop\s*:\s*public IInspectable""").Groups[1].Value;
+        string table = Regex.Match(header,
+            @"typedef struct IWebAuthenticationCoreManagerInteropVtbl\s*\{([^}]*)\}").Groups[1].Value;
+        string[] methods = Regex.Matches(table, @"DECLSPEC_XFGVIRT\(\w+,\s*(\w+)\)")
+            .Select(match => match.Groups[1].Value).ToArray();
+        return (Guid.Parse(iid), Array.IndexOf(methods, "RequestTokenForWindowAsync"),
+            Array.IndexOf(methods, "RequestTokenWithWebAccountForWindowAsync"));
     }
 
     private static TypeDefinition Find(MetadataReader reader, string name) => reader.TypeDefinitions

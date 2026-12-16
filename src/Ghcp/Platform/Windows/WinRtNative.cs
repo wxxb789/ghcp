@@ -32,9 +32,6 @@ internal sealed unsafe partial class WinRtNative : WinRtAbi
     [LibraryImport("user32.dll")]
     private static partial nint GetForegroundWindow();
 
-    private static nint Slot(nint instance, int slot) =>
-        instance != 0 ? (*(nint**)instance)[slot] : throw new WinRtCallException(unchecked((int)0x80004003));
-
     internal override nint CreateString(string value)
     {
         nint handle = 0;
@@ -138,24 +135,6 @@ internal sealed unsafe partial class WinRtNative : WinRtAbi
         int hr = ((delegate* unmanaged[Stdcall]<nint, nint, nint, nint, nint*, int>)Slot(factory, WinRtIds.CreateRequest))(
             factory, provider, scope, client, &value);
         WinRtCallException.Check(hr);
-        return value;
-    }
-
-    internal override nint RequestForWindow(nint interop, nint window, nint request)
-    {
-        Guid iid = WinRtIds.TokenOperation;
-        nint value = 0;
-        WinRtCallException.Check(((delegate* unmanaged[Stdcall]<nint, nint, nint, Guid*, nint*, int>)Slot(interop, WinRtIds.RequestForWindow))(
-            interop, window, request, &iid, &value));
-        return value;
-    }
-
-    internal override nint RequestWithAccountForWindow(nint interop, nint window, nint request, nint account)
-    {
-        Guid iid = WinRtIds.TokenOperation;
-        nint value = 0;
-        WinRtCallException.Check(((delegate* unmanaged[Stdcall]<nint, nint, nint, nint, Guid*, nint*, int>)Slot(interop, WinRtIds.RequestWithAccountForWindow))(
-            interop, window, request, account, &iid, &value));
         return value;
     }
 

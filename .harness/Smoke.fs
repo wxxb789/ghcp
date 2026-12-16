@@ -76,12 +76,12 @@ module Smoke =
         : int * Proc.ChildProcess =
         let port = Proc.findFreePort ()
         let arguments = [ "--port"; string port; "--scenarios"; Path.Combine(root, "bench", "scenarios") ] @ extraArguments
-        port, Proc.startReady root "mock" [ ("GHCP_MOCK_CAPTURE_DIR", captureDirectory) ] executable arguments port
+        port, Proc.startReady root "mock" [ ("GHCP_MOCK_CAPTURE_DIR", Some captureDirectory) ] executable arguments port
 
     let private startGhcpWithEnv
         (root: string)
         (executable: string)
-        (env: (string * string) list)
+        (env: (string * string option) list)
         (arguments: string list)
         : int * Proc.ChildProcess =
         let port = Proc.findFreePort ()
@@ -142,17 +142,15 @@ module Smoke =
 
             let mockUrl = sprintf "http://127.0.0.1:%d" mockPort
             let authEnvStart =
-                [ ("GHCP_HOME", ghcpHome)
-                  ("GHCP_GITHUB_BASE_URL", mockUrl)
-                  ("GHCP_GITHUB_API_BASE_URL", mockUrl) ]
-
-            let authEnvCapture =
-                authEnvStart |> List.map (fun (k, v) -> k, Some v)
+                [ ("GHCP_HOME", Some ghcpHome)
+                  ("GHCP_GITHUB_BASE_URL", Some mockUrl)
+                  ("GHCP_GITHUB_API_BASE_URL", Some mockUrl)
+                  ("GHCP_GITHUB_TOKEN", None) ]
 
             let authRun =
                 Proc.runCapture
                     root
-                    authEnvCapture
+                    authEnvStart
                     (Some(TimeSpan.FromSeconds 30.0))
                     ghcpExecutable
                     [ "auth" ]
@@ -210,9 +208,9 @@ module Smoke =
 
             let srcCredsPath = Path.Combine(importSource, "credentials.json")
             let srcConfigPath = Path.Combine(importSource, "config.json")
-            File.WriteAllText(
-                srcCredsPath,
-                "{\n  \"version\": 1,\n  \"activeAccount\": \"default\",\n  \"accounts\": {\n    \"default\": {\n      \"githubToken\": \"Z2h1X0ZBS0VfMDAwMQ==\"\n    }\n  }\n}\n"
+            File.Copy(
+                Path.Combine(root, "tests", "Ghcp.CodecTests", "Fixtures", "GitHubTokenStore", "fresh-default.json"),
+                srcCredsPath
             )
             File.WriteAllText(srcConfigPath, """{"port":4141}""")
             let credsHashBefore = SHA256.HashData(File.ReadAllBytes srcCredsPath)

@@ -27,6 +27,12 @@ public static class AppDataPaths
 
     public static string ResolveGhcProxyDirectory(IPlatformEnvironment environment)
     {
+        string home = RequireHomeDirectory(environment);
+        return Path.Combine(home, ".local", "share", "ghc-proxy");
+    }
+
+    public static string RequireHomeDirectory(IPlatformEnvironment environment)
+    {
         ArgumentNullException.ThrowIfNull(environment);
         string home = environment.GetHomeDirectory();
 
@@ -35,6 +41,6 @@ public static class AppDataPaths
             throw new AppDataLocationException("could not determine user home directory.");
         }
 
-        return Path.Combine(home, ".local", "share", "ghc-proxy");
+        return home;
     }
 }

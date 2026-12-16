@@ -51,18 +51,18 @@ run supplied the targeting packs and the host's untracked V2 NuGet configuration
 | win-x64 `dotnet fsi build.fsx gate --group guards` | 0 | 11 gates, 99 self-test cases, zero findings |
 | win-x64 `dotnet fsi build.fsx gate` | 0 | 17 passed, 0 failed or skipped; CodecTests JIT/AOT 102/102, HostTests 133; smoke 16; winrt Ready |
 | win-x64 `dotnet fsi build.fsx gate --json` | 0 | `ok: true`, 17 PASS, `partial: []`; full result in local `artifacts/0019-gate.json` |
-| win-x64 final `dotnet fsi build.fsx publish`; `dependency-guard --binaries` | 0 each | 0 IL warnings; product directory held only ghcp.exe (13,790,720 bytes) and ghcp.pdb |
+| win-x64 final `dotnet fsi build.fsx publish`; `dependency-guard --binaries` | 0 each | 0 IL warnings; product directory held only ghcp.exe and ghcp.pdb |
 | win-x64 first `dotnet fsi build.fsx publish` | 0 | ghcp 14,762,496 bytes before the output/diagnostic footprint changes; 0 IL warnings; only exe and pdb |
 | win-x64 first `dotnet fsi build.fsx smoke --no-publish` | 0 | 16 smoke checks; winrt Ready, msal Unavailable with the unbuilt cause |
 | linux-x64 `dotnet fsi build.fsx test`; `test --aot` | 0 | Snapshot: CodecTests JIT/AOT 100/100, HostTests 133, 0 failed |
 | linux-x64 `dotnet fsi build.fsx publish`; `dependency-guard --binaries`; `smoke --no-publish` | 0 | Snapshot: 0 IL warnings; only ghcp; 17 smoke checks |
 | linux-x64 final `dotnet fsi build.fsx test` | 0 | CodecTests 102 discovered, 69 passed, 33 Windows-only skips, 0 failed; HostTests 133, 0 failed |
 | linux-x64 final `dotnet fsi build.fsx test --aot` | 0 | CodecTests JIT/AOT 102/102, 0 failed |
-| linux-x64 final `dotnet fsi build.fsx publish`; `dependency-guard --binaries`; `smoke --no-publish` | 0 each | 0 IL warnings; directory held only ghcp (14,036,432 bytes); 17 smoke checks |
-| osx-arm64 CI | not run | Unix registration and code paths are tested on Linux; macOS test, AOT, publish, binary guard, smoke and bytes need CI |
+| linux-x64 final `dotnet fsi build.fsx publish`; `dependency-guard --binaries`; `smoke --no-publish` | 0 each | 0 IL warnings; directory held only ghcp; 17 smoke checks |
+| CI dispatch [49827781254](https://github.com/wxxb789/ghcp/actions/runs/49827781254), `c75de93` | success | All six jobs passed, including osx-arm64 and both tier-2 jobs. Windows smoke reported `winrt: Ready` and `msal: Unavailable` (backend not built). This is the reviewed head, not post-fix PR CI. |
 | win-arm64 `dotnet build src/Ghcp/Ghcp.csproj -c Release -r win-arm64 --no-restore -warnaserror` | 0 | 0 warnings and 0 errors |
 | win-arm64 `dotnet publish src/Ghcp/Ghcp.csproj -c Release -r win-arm64 --self-contained -warnaserror --no-restore` | 1 | Native link prerequisites missing: `Microsoft.VisualStudio.Component.VC.Tools.ARM64`. No AOT artifact or hardware smoke claimed |
-| Final-head PR CI and `mut/0019` workflow dispatch | not run | This stage leaves edits uncommitted and does not push. Local mutation runs below are not a GitHub Actions run. |
+| Post-fix `gh workflow run ci.yml --ref mut/0019` | 1 | HTTP 422: no remote ref. No commits or pushes authorized in this stage. Final-head PR CI is also pending the operator's integration commit. |
 
 Published Linux snapshot status: exit 0, ordered `[winrt, msal]`, both `Unavailable` with
 `M365 requires the Windows token broker`. Unix `m365 token` exited 1, class `Unavailable`.
@@ -70,12 +70,20 @@ Both tested platforms' smoke runs rejected `winrt,winrt` with exit 2 and rejecte
 `start --msc-auth-exe x` with exit 1, the normal unknown-option exit. Windows smoke did
 not enumerate accounts or acquire a token.
 
-| Bytes | Before | After | Delta |
-|---|---:|---:|---:|
-| win-x64, stacked baseline | 13,490,688 | 13,790,720 | +300,032 |
-| linux-x64, current `origin/main` | 13,471,968 | 14,036,432 | +564,464 (includes 0003, which is not merged on that main SHA) |
-| linux-x64, stacked baseline | 13,850,816 | 14,036,432 | +185,616 (under 200,000 bytes) |
-| osx-arm64 | pending CI | pending CI | pending CI |
+Uncompressed executable bytes from Actions artifacts: main `bca78e3`
+([49782113486](https://github.com/wxxb789/ghcp/actions/runs/49782113486)), stacked
+0003 baseline `508b56f` ([49809310149](https://github.com/wxxb789/ghcp/actions/runs/49809310149)),
+and the reviewed 0019 head `c75de93` above. Main `51d7b53` (run
+[49826864026](https://github.com/wxxb789/ghcp/actions/runs/49826864026)) has identical
+executable sizes to `bca78e3`. The stacked deltas isolate 0019 and the Unix
+values are below 200,000 B; the direct main comparison includes 0003 and exceeds the Unix
+threshold. Do not treat these as post-fix or post-rebase sizes.
+
+| RID | Main | Stack | Reviewed head | Reviewed delta vs main | Reviewed delta vs stack | Post-fix local |
+|---|---:|---:|---:|---:|---:|---:|
+| win-x64 | 13,060,096 | 13,490,688 | 13,790,720 | +730,624 | +300,032 | 13,793,280 |
+| linux-x64 | 13,471,968 | 13,850,816 | 14,036,432 | +564,464 | +185,616 | 14,036,496 |
+| osx-arm64 | 12,308,056 | 12,691,544 | 12,857,368 | +549,312 | +165,824 | Pending final-head CI |
 
 ## Contract proofs and red runs
 
@@ -107,12 +115,76 @@ printed the same test failure but remained open and was stopped (container exit 
 | CL-10 | C `SynchronousStartFailuresReleaseInputsWithoutAbandoning` | Skip start-failure input release: 5/5 failed, including both desktop methods |
 | B failure mapping | C `NativeCompletionMapsStatusAndReleasesAllOwnedResources`, `AvailabilityOnlyActivatesAndQueriesInterop`, `NullProviderIsUnavailableAtAcquireNotActivation` | Accept empty success: 1/10 failed in the status table at mutation time |
 | B accounts and expiry | C `DuplicateWinRtAccountsKeepFirstHandleAndMissingIdentityIsCounted`, `ExpiryUsesSecondsFrom1601AndRejectsInvalidValues` | Remove identity collapse: 1/1; change expiry epoch to 1970: 1/5 |
-| B ABI | C `ConstantsAgreeWithWinMetadataAndPinnedSdkInterop` | Change `put_Completed` ordinal or token-operation IID byte: 1/1 each. Metadata excludes `IWebAuthenticationCoreManagerInterop`; its constants use the Windows SDK header |
+| B ABI | C `ConstantsAgreeWithWinMetadata`, `InteractiveAbiAgreesWithSdkHeader`, `InteractivePassesWindowAndAccountOrLoginHint` | Round-one SDK, vtable and mutation evidence below. |
 | B ownership | C `NativeCompletionMapsStatusAndReleasesAllOwnedResources`, `NativeHandlerSupportsAgileQueryInvokeAndDropsItsLastReference`, release gate tests | Skip HSTRING deletion: 10/10 failed in the status table at mutation time |
 | Platform | C `RegistersNamedBackendsAndUnsupportedValuesOnEveryPlatform`; S interop, broker-name and broker-seam fixtures | Replace Windows B with unsupported: 1/1 failed. Register Windows B on Unix: Linux TUnit failed 1/1, exit 2. Disable interop or name check: directed self-test fixture failed (0 findings) |
 | Dependency guard | S csproj, central props, targets, lockfile, and generated publish-name fixtures; explicit binary guard | Exact ID in lockfile scanner: `fail-lock` failed. Exact ID in XML scanner: `fail-central` and `fail-targets` failed. Ordinal file prefix: `MSALRUNTIME_ARM64.DLL` failed |
 | Class hints | H `FailureHintsAreBoundedAndCarryExitClassInBothConsoleFormats` | Remove class 2 hint: 1/2 failed. Relax the bound to 900: 2/2 failed |
 | CLI and secrets | H `StatusShowsConfiguredOrderWithoutTokenListOrInstallCalls`, `AccountsUsesFirstReadyBackendAndDeduplicatesIncludingEmptySuccess`, `TokenAndLoginPrintMetadataOnly`, `FullScenarioDoesNotEmitTokensOrAccountNamesToLogs`, parser cases | Start an install in status: 1/1 failed. Print token: 4/4 failed. Emit username at Trace: 1/1 failed with Trace-through-Critical capture |
+
+## Review round one: ABI audit
+
+Source paths below are relative to Windows SDK `Include/10.0.26100.0`. The vtable
+ordinals are zero-based. Runtime metadata validation still derives the other WinRT
+IIDs and ordinals rather than reading product values to construct expectations.
+
+| Product members | Verified value(s) | SDK source |
+|---|---|---|
+| `Interop`, `RequestForWindow`, `RequestWithAccountForWindow` | IID `f4b8e804-811e-4436-b69c-44cb67b72084`; 6, 7 | `um/WebAuthenticationCoreManagerInterop.idl:25`; `um/WebAuthenticationCoreManagerInterop.h:89-90,111-164` |
+| `Statics`, `Statics4`, `RequestFactory` | IIDs match | `winrt/windows.security.authentication.web.core.h:1905,2067,2495` |
+| `ProviderCompleted`, `AccountsCompleted`, `TokenCompleted`, `TokenOperation` | pinterface IIDs match | `winrt/windows.security.authentication.web.core.h:900,606,742,715` |
+| `WebAccount2`, `AccountProperties` | IID matches; 7 | `winrt/windows.security.credentials.h:2294,6155` |
+| `FindProvider`, `SilentWithAccount`, `FindAccounts`, `CreateRequest`, `RequestProperties` | 12, 7, 7, 6, 10 | `winrt/windows.security.authentication.web.core.h:5335,5317,5578,6298,6074` |
+| `Accounts`, `AccountsStatus`, `AccountsError` | 6, 7, 8 | `winrt/windows.security.authentication.web.core.h:4771,4773,4775` |
+| `TokenResponses`, `TokenStatus`, `TokenError`, `TokenValue`, `TokenProperties`, `ProviderErrorCode` | 6, 7, 8, 6, 9, 6 | `winrt/windows.security.authentication.web.core.h:6392,6394,6396,6476,6482,5916` |
+| `VectorGetAt`, `VectorSize`, `MapLookup` (both map types), `MapInsert` | 6, 7, 6, 10 | `winrt/windows.foundation.collections.h:546-547,667,686,692` |
+| `AsyncInfo`, `AsyncError`, `AsyncCancel`, `AsyncClose` | IID matches; 8, 9, 10 | `winrt/asyncinfo.h:114,182,187,191` |
+| `PutCompleted`, `GetResults`, completion handler `Invoke` | 6, 8, 3 (handler derives from IUnknown) | `winrt/windows.foundation.collections.h:877,898,989,1010,1012` |
+| `QueryInterface`, `AddRef`, `Release`, handler `IUnknown` and `IAgileObject` | 0, 1, 2; both IIDs match | `um/Unknwn.h:178,203,210,214`; `um/objidlbase.h:903` |
+
+Baseline `p0-baseline.txt` (exit 2) shows `InteractiveAbiAgreesWithSdkHeader`
+reading 6/7 against the old 3/4. The fake now supplies a native vtable and calls
+the same slot lookup and function-pointer invocation as production. Its signature
+guard makes an invalid ordinal a managed test failure instead of calling the wrong
+signature. Neither the fake nor the ABI tests activate WAM.
+
+On Windows, the review-round `NuGetAudit=false dotnet fsi build.fsx gate`
+passed 17/17 (exit 0, log `fix-gate-final.txt`): 99 guard cases, JIT/AOT CodecTests
+103/103, HostTests 142, and 16 smoke checks with `winrt: Ready`. The two earlier
+attempts passed the other 16 checks but failed the fixture-mirror rule: first
+the SDK excerpt was under `Fixtures/Platform`, then that directory remained empty
+after the move. The final run removed the empty directory.
+
+The Linux SDK container (uid/gid 1654, local V2 restore after V3 TLS failure)
+passed `test`, `test --aot`, `publish`, `dependency-guard --binaries` and
+`smoke --no-publish` (exit 0 each). The JIT/AOT CodecTests totals were 103/103
+with 0 failures; HostTests ran 142 with 0 failures; smoke passed 17 checks.
+The WinRT filter in both Linux JIT and AOT ran 33 green cases and skipped only
+`ConstantsAgreeWithWinMetadata`. This snapshot contained the final product code
+and the exact SDK excerpt before its directory was moved to satisfy the naming guard.
+
+Raw console logs are in `Q:/repos/ghcp-wt/g0019-mutation-logs/`. Each red run
+changes one product constant; the corresponding `.green.txt` reruns the same
+34-case WinRT filter with that constant restored. All five red runs exited 2
+and all five restores passed 34/34 (exit 0). The snapshot used the same
+fixture contents before the fixture directory was aligned with the naming guard.
+
+| Red log | Single change | Named failure(s) in that run |
+|---|---|---|
+| `p0-slot6.txt` | Without-account ordinal 6 -> 7 | `InteractiveAbiAgreesWithSdkHeader`, `InteractivePassesWindowAndAccountOrLoginHint(False, True)` |
+| `p0-slot7.txt` | With-account ordinal 7 -> 6 | `InteractiveAbiAgreesWithSdkHeader`, `InteractivePassesWindowAndAccountOrLoginHint(True, False)` |
+| `p0-interop-iid.txt` | Change the interop IID by one byte | `InteractiveAbiAgreesWithSdkHeader` |
+| `p0-riid.txt` | Change the token-operation IID by one byte | `ConstantsAgreeWithWinMetadata`, `InteractivePassesWindowAndAccountOrLoginHint(False, True)`, `InteractivePassesWindowAndAccountOrLoginHint(True, False)` |
+| `p0-put-completed.txt` | `put_Completed` ordinal 6 -> 7 | `ConstantsAgreeWithWinMetadata` |
+
+Operator dispatch handoff (no history or publication changes in this stage):
+
+1. Commit the integration and fix on the goal branch and obtain green final-head PR CI.
+2. Start `mut/0019` at that green commit. Apply the single product mutation from a
+   log's second line, commit it, publish the temporary branch, and dispatch
+   `gh workflow run ci.yml --ref mut/0019`. Record its run ID and named red tests.
+3. Restore the change in a new commit before applying the next mutation, dispatch each
+   independently, and delete the temporary branch after collecting all run IDs.
 
 ## Fake CLI transcript and limits
 

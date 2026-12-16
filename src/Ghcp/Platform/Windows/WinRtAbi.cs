@@ -16,8 +16,29 @@ internal abstract class WinRtAbi
     internal abstract nint Lookup(nint instance, nint key);
     internal abstract void Insert(nint instance, nint key, nint value);
     internal abstract nint Request(nint factory, nint provider, nint scope, nint client);
-    internal abstract nint RequestForWindow(nint interop, nint window, nint request);
-    internal abstract nint RequestWithAccountForWindow(nint interop, nint window, nint request, nint account);
+    protected static unsafe nint Slot(nint instance, int slot) =>
+        instance != 0 ? (*(nint**)instance)[slot] : throw new WinRtCallException(unchecked((int)0x80004003));
+
+    protected virtual nint WindowSlot(nint instance, int slot, bool withAccount) => Slot(instance, slot);
+
+    internal unsafe nint RequestForWindow(nint interop, nint window, nint request)
+    {
+        Guid iid = WinRtIds.TokenOperation;
+        nint value = 0;
+        WinRtCallException.Check(((delegate* unmanaged[Stdcall]<nint, nint, nint, Guid*, nint*, int>)WindowSlot(interop, WinRtIds.RequestForWindow, withAccount: false))(
+            interop, window, request, &iid, &value));
+        return value;
+    }
+
+    internal unsafe nint RequestWithAccountForWindow(nint interop, nint window, nint request, nint account)
+    {
+        Guid iid = WinRtIds.TokenOperation;
+        nint value = 0;
+        WinRtCallException.Check(((delegate* unmanaged[Stdcall]<nint, nint, nint, nint, Guid*, nint*, int>)WindowSlot(interop, WinRtIds.RequestWithAccountForWindow, withAccount: true))(
+            interop, window, request, account, &iid, &value));
+        return value;
+    }
+
     internal abstract nint ConsoleWindow();
     internal abstract nint ForegroundWindow();
     internal abstract void SetCompleted(nint operation, Guid handlerIid, Action<int> complete);

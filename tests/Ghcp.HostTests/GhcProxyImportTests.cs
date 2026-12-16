@@ -49,15 +49,12 @@ public sealed class GhcProxyImportTests
             int exit = await GhcProxyImportCommand.RunAsync(sourceDir, env, TimeProvider.System, outWriter, errWriter, ct);
             await Assert.That(exit).IsEqualTo(0);
 
-            // Source hashes unchanged
             await Assert.That(SHA256.HashData(await File.ReadAllBytesAsync(srcCred, ct)).AsSpan().SequenceEqual(credHashBefore)).IsTrue();
             await Assert.That(SHA256.HashData(await File.ReadAllBytesAsync(srcConfig, ct)).AsSpan().SequenceEqual(configHashBefore)).IsTrue();
 
-            // config.json copied byte-identical
             byte[] copiedConfig = await File.ReadAllBytesAsync(Path.Combine(destDir, "config.json"), ct);
             await Assert.That(copiedConfig.AsSpan().SequenceEqual(Encoding.UTF8.GetBytes(configJson))).IsTrue();
 
-            // Reading back yields decoded token, gheDomain, and unknown fields preserved
             var services = new ServiceCollection();
             PlatformRegistration.AddGhcpPlatform(services, env, TimeProvider.System);
             services.AddSingleton<GitHubTokenStore>();
@@ -100,65 +97,75 @@ public sealed class GhcProxyImportTests
         string root = NewTempDirectory();
         try
         {
-            // 1. Invalid Base64 -> exit 1, names account, dest dir not created
-            string src1 = Path.Combine(root, "src1");
-            string dst1 = Path.Combine(root, "dst1");
-            Directory.CreateDirectory(src1);
-            await File.WriteAllTextAsync(Path.Combine(src1, "credentials.json"),
+            string invalidBase64Source = Path.Combine(root, "src-invalid-base64");
+            string invalidBase64Dest = Path.Combine(root, "dst-invalid-base64");
+            Directory.CreateDirectory(invalidBase64Source);
+            await File.WriteAllTextAsync(Path.Combine(invalidBase64Source, "credentials.json"),
                 """{"version":1,"activeAccount":"broken","accounts":{"broken":{"githubToken":"***bad***"}}}""", ct);
 
-            (int exit1, string err1) = await RunImportAsync(src1, dst1);
-            await Assert.That(exit1).IsEqualTo(1);
-            await Assert.That(err1.Contains("broken", StringComparison.Ordinal)).IsTrue();
-            await Assert.That(Directory.Exists(dst1)).IsFalse();
+            (int invalidBase64Exit, string invalidBase64Error) = await RunImportAsync(invalidBase64Source, invalidBase64Dest);
+            await Assert.That(invalidBase64Exit).IsEqualTo(1);
+            await Assert.That(invalidBase64Error.Contains("broken", StringComparison.Ordinal)).IsTrue();
+            await Assert.That(Directory.Exists(invalidBase64Dest)).IsFalse();
 
-            // 2. Legacy config.json containing githubToken -> exit 1, dest dir not created
-            string src2 = Path.Combine(root, "src2");
-            string dst2 = Path.Combine(root, "dst2");
-            Directory.CreateDirectory(src2);
-            await File.WriteAllTextAsync(Path.Combine(src2, "credentials.json"),
+            string legacyConfigSource = Path.Combine(root, "src-legacy-config");
+            string legacyConfigDest = Path.Combine(root, "dst-legacy-config");
+            Directory.CreateDirectory(legacyConfigSource);
+            await File.WriteAllTextAsync(Path.Combine(legacyConfigSource, "credentials.json"),
                 """{"version":1,"activeAccount":"default","accounts":{"default":{"githubToken":"Z2h1X0ZBS0VfMDAwMQ=="}}}""", ct);
-            await File.WriteAllTextAsync(Path.Combine(src2, "config.json"), """{"githubToken":"ghu_legacy"}""", ct);
+            await File.WriteAllTextAsync(Path.Combine(legacyConfigSource, "config.json"), """{"githubToken":"ghu_legacy"}""", ct);
 
-            (int exit2, string err2) = await RunImportAsync(src2, dst2);
-            await Assert.That(exit2).IsEqualTo(1);
-            await Assert.That(err2.Contains("run ghc-proxy once to finish its migration", StringComparison.Ordinal)).IsTrue();
-            await Assert.That(Directory.Exists(dst2)).IsFalse();
+            (int legacyConfigExit, string legacyConfigError) = await RunImportAsync(legacyConfigSource, legacyConfigDest);
+            await Assert.That(legacyConfigExit).IsEqualTo(1);
+            await Assert.That(legacyConfigError.Contains("run ghc-proxy once to finish its migration", StringComparison.Ordinal)).IsTrue();
+            await Assert.That(Directory.Exists(legacyConfigDest)).IsFalse();
 
-            // 3. Legacy migration backup file present -> exit 1, dest dir not created
-            string src3 = Path.Combine(root, "src3");
-            string dst3 = Path.Combine(root, "dst3");
-            Directory.CreateDirectory(src3);
-            await File.WriteAllTextAsync(Path.Combine(src3, "credentials.json"),
+            string backupSource = Path.Combine(root, "src-backup");
+            string backupDest = Path.Combine(root, "dst-backup");
+            Directory.CreateDirectory(backupSource);
+            await File.WriteAllTextAsync(Path.Combine(backupSource, "credentials.json"),
                 """{"version":1,"activeAccount":"default","accounts":{"default":{"githubToken":"Z2h1X0ZBS0VfMDAwMQ=="}}}""", ct);
-            await File.WriteAllTextAsync(Path.Combine(src3, GhcProxyImporter.LegacyMigrationBackupFileName), "{}", ct);
+            await File.WriteAllTextAsync(Path.Combine(backupSource, "config.json.github-token-migration.bak"), "{}", ct);
 
-            (int exit3, string err3) = await RunImportAsync(src3, dst3);
-            await Assert.That(exit3).IsEqualTo(1);
-            await Assert.That(err3.Contains("run ghc-proxy once to finish its migration", StringComparison.Ordinal)).IsTrue();
-            await Assert.That(Directory.Exists(dst3)).IsFalse();
+            (int backupExit, string backupError) = await RunImportAsync(backupSource, backupDest);
+            await Assert.That(backupExit).IsEqualTo(1);
+            await Assert.That(backupError.Contains("run ghc-proxy once to finish its migration", StringComparison.Ordinal)).IsTrue();
+            await Assert.That(Directory.Exists(backupDest)).IsFalse();
 
-            // 4. Existing dest credentials.json or config.json refused
-            string src4 = Path.Combine(root, "src4");
-            string dst4 = Path.Combine(root, "dst4");
-            Directory.CreateDirectory(src4);
-            Directory.CreateDirectory(dst4);
-            await File.WriteAllTextAsync(Path.Combine(src4, "credentials.json"),
+            string existingConfigSource = Path.Combine(root, "src-existing-config");
+            string existingConfigDest = Path.Combine(root, "dst-existing-config");
+            Directory.CreateDirectory(existingConfigSource);
+            Directory.CreateDirectory(existingConfigDest);
+            await File.WriteAllTextAsync(Path.Combine(existingConfigSource, "credentials.json"),
                 """{"version":1,"activeAccount":"default","accounts":{"default":{"githubToken":"Z2h1X0ZBS0VfMDAwMQ=="}}}""", ct);
-            await File.WriteAllTextAsync(Path.Combine(dst4, "config.json"), """{"keep":"existing"}""", ct);
+            await File.WriteAllTextAsync(Path.Combine(existingConfigDest, "config.json"), """{"keep":"existing"}""", ct);
 
-            (int exit4, _) = await RunImportAsync(src4, dst4);
-            await Assert.That(exit4).IsEqualTo(1);
-            await Assert.That(File.Exists(Path.Combine(dst4, "credentials.json"))).IsFalse();
-            await Assert.That(await File.ReadAllTextAsync(Path.Combine(dst4, "config.json"), ct)).IsEqualTo("""{"keep":"existing"}""");
+            (int existingConfigExit, _) = await RunImportAsync(existingConfigSource, existingConfigDest);
+            await Assert.That(existingConfigExit).IsEqualTo(1);
+            await Assert.That(File.Exists(Path.Combine(existingConfigDest, "credentials.json"))).IsFalse();
+            await Assert.That(await File.ReadAllTextAsync(Path.Combine(existingConfigDest, "config.json"), ct)).IsEqualTo("""{"keep":"existing"}""");
 
-            // 5. Missing source credentials.json -> exit 1, dest dir not created
-            string src5 = Path.Combine(root, "src5");
-            string dst5 = Path.Combine(root, "dst5");
-            Directory.CreateDirectory(src5);
-            (int exit5, _) = await RunImportAsync(src5, dst5);
-            await Assert.That(exit5).IsEqualTo(1);
-            await Assert.That(Directory.Exists(dst5)).IsFalse();
+            string existingCredentialsSource = Path.Combine(root, "src-existing-credentials");
+            string existingCredentialsDest = Path.Combine(root, "dst-existing-credentials");
+            Directory.CreateDirectory(existingCredentialsSource);
+            Directory.CreateDirectory(existingCredentialsDest);
+            await File.WriteAllTextAsync(Path.Combine(existingCredentialsSource, "credentials.json"),
+                """{"version":1,"activeAccount":"default","accounts":{"default":{"githubToken":"Z2h1X0ZBS0VfMDAwMQ=="}}}""", ct);
+            await File.WriteAllTextAsync(Path.Combine(existingCredentialsSource, "config.json"), """{"port":4141}""", ct);
+            const string existingCredentials = """{"keep":"existing-credentials"}""";
+            await File.WriteAllTextAsync(Path.Combine(existingCredentialsDest, "credentials.json"), existingCredentials, ct);
+
+            (int existingCredentialsExit, _) = await RunImportAsync(existingCredentialsSource, existingCredentialsDest);
+            await Assert.That(existingCredentialsExit).IsEqualTo(1);
+            await Assert.That(await File.ReadAllTextAsync(Path.Combine(existingCredentialsDest, "credentials.json"), ct)).IsEqualTo(existingCredentials);
+            await Assert.That(File.Exists(Path.Combine(existingCredentialsDest, "config.json"))).IsFalse();
+
+            string missingSource = Path.Combine(root, "src-missing");
+            string missingDest = Path.Combine(root, "dst-missing");
+            Directory.CreateDirectory(missingSource);
+            (int missingExit, _) = await RunImportAsync(missingSource, missingDest);
+            await Assert.That(missingExit).IsEqualTo(1);
+            await Assert.That(Directory.Exists(missingDest)).IsFalse();
         }
         finally
         {
@@ -186,6 +193,36 @@ public sealed class GhcProxyImportTests
 
             await Assert.That(() => importer.ImportAsync(sourceDir, destDir, CancellationToken.None))
                 .Throws<GhcProxyImportException>();
+
+            await Assert.That(File.Exists(Path.Combine(destDir, "credentials.json"))).IsFalse();
+            await Assert.That(File.Exists(Path.Combine(destDir, "config.json"))).IsFalse();
+        }
+        finally
+        {
+            DeleteDirectory(root);
+        }
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task ImportRemovesFirstWrittenFileWhenSecondWriteIsCanceled(CancellationToken ct)
+    {
+        string root = NewTempDirectory();
+        string sourceDir = Path.Combine(root, "src");
+        string destDir = Path.Combine(root, "dst");
+        Directory.CreateDirectory(sourceDir);
+
+        try
+        {
+            await File.WriteAllTextAsync(Path.Combine(sourceDir, "credentials.json"),
+                """{"version":1,"activeAccount":"default","accounts":{"default":{"githubToken":"Z2h1X0ZBS0VfMDAwMQ=="}}}""", ct);
+            await File.WriteAllTextAsync(Path.Combine(sourceDir, "config.json"), """{"port":4141}""", ct);
+
+            var cancelingSecondWrite = new CancelOnSecondWriteFileStore();
+            var store = new GitHubTokenStore(cancelingSecondWrite, new Ghcp.Platform.Unix.UnixCredentialProtector());
+            var importer = new GhcProxyImporter(store, cancelingSecondWrite);
+
+            await Assert.That(() => importer.ImportAsync(sourceDir, destDir, CancellationToken.None))
+                .Throws<OperationCanceledException>();
 
             await Assert.That(File.Exists(Path.Combine(destDir, "credentials.json"))).IsFalse();
             await Assert.That(File.Exists(Path.Combine(destDir, "config.json"))).IsFalse();
@@ -236,6 +273,33 @@ public sealed class GhcProxyImportTests
                 throw new IOException("simulated failure on config write");
             }
 
+            Directory.CreateDirectory(Path.GetDirectoryName(filePath)!);
+            await using var stream = new FileStream(filePath, FileMode.Create, FileAccess.Write, FileShare.None);
+            await writeContent(stream, cancellationToken);
+        }
+    }
+
+    private sealed class CancelOnSecondWriteFileStore : IOwnerOnlyFileStore
+    {
+        private int _writes;
+
+        public void EnsureDirectory(string directoryPath) => Directory.CreateDirectory(directoryPath);
+
+        public async Task<byte[]?> ReadAllBytesAsync(string filePath, Action<string>? onRepairWarning, CancellationToken cancellationToken) =>
+            File.Exists(filePath) ? await File.ReadAllBytesAsync(filePath, cancellationToken) : null;
+
+        public Task WriteAtomicallyAsync(string filePath, Func<Stream, CancellationToken, Task> writeContent, CancellationToken cancellationToken)
+        {
+            if (++_writes == 2)
+            {
+                return Task.FromException(new OperationCanceledException("simulated cancellation on config write"));
+            }
+
+            return WriteAsync(filePath, writeContent, cancellationToken);
+        }
+
+        private static async Task WriteAsync(string filePath, Func<Stream, CancellationToken, Task> writeContent, CancellationToken cancellationToken)
+        {
             Directory.CreateDirectory(Path.GetDirectoryName(filePath)!);
             await using var stream = new FileStream(filePath, FileMode.Create, FileAccess.Write, FileShare.None);
             await writeContent(stream, cancellationToken);
