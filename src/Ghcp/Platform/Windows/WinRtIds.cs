@@ -17,8 +17,8 @@ internal static class WinRtIds
 
     // Windows SDK 10.0.26100, WebAuthenticationCoreManagerInterop.h: IInspectable-derived.
     internal static readonly Guid Interop = new("f4b8e804-811e-4436-b69c-44cb67b72084");
-    internal static readonly int RequestForWindow = 6;
-    internal static readonly int RequestWithAccountForWindow = 7;
+    internal const int RequestForWindow = 6;
+    internal const int RequestWithAccountForWindow = 7;
 
     internal const int FindProvider = 12;
     internal const int FindAccounts = 7;

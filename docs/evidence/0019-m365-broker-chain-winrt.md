@@ -62,7 +62,7 @@ run supplied the targeting packs and the host's untracked V2 NuGet configuration
 | CI dispatch [49827781254](https://github.com/wxxb789/ghcp/actions/runs/49827781254), `c75de93` | success | All six jobs passed, including osx-arm64 and both tier-2 jobs. Windows smoke reported `winrt: Ready` and `msal: Unavailable` (backend not built). This is the reviewed head, not post-fix PR CI. |
 | win-arm64 `dotnet build src/Ghcp/Ghcp.csproj -c Release -r win-arm64 --no-restore -warnaserror` | 0 | 0 warnings and 0 errors |
 | win-arm64 `dotnet publish src/Ghcp/Ghcp.csproj -c Release -r win-arm64 --self-contained -warnaserror --no-restore` | 1 | Native link prerequisites missing: `Microsoft.VisualStudio.Component.VC.Tools.ARM64`. No AOT artifact or hardware smoke claimed |
-| Post-fix `gh workflow run ci.yml --ref mut/0019` | 1 | HTTP 422: no remote ref. No commits or pushes authorized in this stage. Final-head PR CI is also pending the operator's integration commit. |
+| PR #8 CI [49881521532](https://github.com/wxxb789/ghcp/actions/runs/49881521532), `675d4a8` | failure | Guards, win-x64, linux-x64, linux-arm64 and win-arm64 passed; the osx-arm64 job was cancelled. CI for the final head with the round-two fixes: **pending**. |
 
 Published Linux snapshot status: exit 0, ordered `[winrt, msal]`, both `Unavailable` with
 `M365 requires the Windows token broker`. Unix `m365 token` exited 1, class `Unavailable`.
@@ -171,20 +171,26 @@ fixture contents before the fixture directory was aligned with the naming guard.
 
 | Red log | Single change | Named failure(s) in that run |
 |---|---|---|
-| `p0-slot6.txt` | Without-account ordinal 6 -> 7 | `InteractiveAbiAgreesWithSdkHeader`, `InteractivePassesWindowAndAccountOrLoginHint(False, True)` |
-| `p0-slot7.txt` | With-account ordinal 7 -> 6 | `InteractiveAbiAgreesWithSdkHeader`, `InteractivePassesWindowAndAccountOrLoginHint(True, False)` |
+| `p0-slot6.txt` | Without-account ordinal 6 -> 7 | `InteractiveAbiAgreesWithSdkHeader`, `SynchronousStartFailuresReleaseInputsWithoutAbandoning(True, False, False)`, `InteractivePassesWindowAndAccountOrLoginHint(False, True)` |
+| `p0-slot7.txt` | With-account ordinal 7 -> 6 | `InteractiveAbiAgreesWithSdkHeader`, `SynchronousStartFailuresReleaseInputsWithoutAbandoning(True, True, True)`, `InteractivePassesWindowAndAccountOrLoginHint(True, False)`, `SynchronousStartFailuresReleaseInputsWithoutAbandoning(True, True, False)` |
 | `p0-interop-iid.txt` | Change the interop IID by one byte | `InteractiveAbiAgreesWithSdkHeader` |
-| `p0-riid.txt` | Change the token-operation IID by one byte | `ConstantsAgreeWithWinMetadata`, `InteractivePassesWindowAndAccountOrLoginHint(False, True)`, `InteractivePassesWindowAndAccountOrLoginHint(True, False)` |
+| `p0-riid.txt` | Change the token-operation IID by one byte | `SynchronousStartFailuresReleaseInputsWithoutAbandoning(True, True, False)`, `InteractivePassesWindowAndAccountOrLoginHint(False, True)`, `SynchronousStartFailuresReleaseInputsWithoutAbandoning(True, False, False)`, `ConstantsAgreeWithWinMetadata`, `SynchronousStartFailuresReleaseInputsWithoutAbandoning(True, True, True)`, `InteractivePassesWindowAndAccountOrLoginHint(True, False)` |
 | `p0-put-completed.txt` | `put_Completed` ordinal 6 -> 7 | `ConstantsAgreeWithWinMetadata` |
 
-Operator dispatch handoff (no history or publication changes in this stage):
+### Operator-run mutation CI
 
-1. Commit the integration and fix on the goal branch and obtain green final-head PR CI.
-2. Start `mut/0019` at that green commit. Apply the single product mutation from a
-   log's second line, commit it, publish the temporary branch, and dispatch
-   `gh workflow run ci.yml --ref mut/0019`. Record its run ID and named red tests.
-3. Restore the change in a new commit before applying the next mutation, dispatch each
-   independently, and delete the temporary branch after collecting all run IDs.
+On 2026-12-16, the operator dispatched each mutation independently from PR #8 head
+`675d4a8` and deleted the temporary `mut/0019-*` branches after collecting the results.
+
+| Mutation (log) | Run | windows-latest | ubuntu-latest | macos-latest | Named red tests in CI logs |
+|---|---|---|---|---|---|
+| `p0-slot6` | [49884699442](https://github.com/wxxb789/ghcp/actions/runs/49884699442) | failure | failure | cancelled | `InteractiveAbiAgreesWithSdkHeader`, `InteractivePassesWindowAndAccountOrLoginHint(False,...)`, `SynchronousStartFailuresReleaseInputsWithoutAbandoning` |
+| `p0-slot7` | [49884714216](https://github.com/wxxb789/ghcp/actions/runs/49884714216) | failure | failure | failure | `InteractiveAbiAgreesWithSdkHeader`, `InteractivePassesWindowAndAccountOrLoginHint(True,...)`, `SynchronousStartFailuresReleaseInputsWithoutAbandoning` |
+| `p0-interop-iid` | [49884726171](https://github.com/wxxb789/ghcp/actions/runs/49884726171) | failure | failure | cancelled | `InteractiveAbiAgreesWithSdkHeader` |
+| `p0-riid` | [49884741389](https://github.com/wxxb789/ghcp/actions/runs/49884741389) | failure | failure | failure | `ConstantsAgreeWithWinMetadata`, `InteractivePassesWindowAndAccountOrLoginHint(False/True,...)`, `SynchronousStartFailuresReleaseInputsWithoutAbandoning` |
+| `p0-put-completed` | [49884756471](https://github.com/wxxb789/ghcp/actions/runs/49884756471) | failure | success | success | `ConstantsAgreeWithWinMetadata` (Windows-only; Unix success is expected) |
+
+The two macOS cancellations were fail-fast after another job failed, not observed red tests.
 
 ## Fake CLI transcript and limits
 
@@ -204,3 +210,9 @@ No test or smoke check called a real provider lookup, account enumeration, token
 Microsoft login endpoint. A real Windows desktop login is still an optional owner-run check
 of the account picker and the WAM plugin property. Backend A and the M365 target are not in
 this increment.
+
+Residual risk (review P2-2): the unchanged Goal 0003 test
+`SecretHygieneTests.FullLifecycleNeverLogsTokensAndConsoleOnlyPrintsWithShowToken` hit
+its 10-second timeout in 2 of 20 Windows review runs under heavy build load, once per
+`showToken` value. The baseline passed 20 of 20. Timeout or scheduling changes are
+left to a follow-up.
