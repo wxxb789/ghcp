@@ -1,13 +1,14 @@
 # 0001 walking skeleton — evidence
 
 Implementation date: 2026-12-16. Host: Windows 11, `win-x64`, .NET SDK 11.0.101, 16 logical
-cores. Branch base `0736f66080e4cd415c3a04be276fc8b2faf5d22f`, HEAD
-`502ee3bd9430a1e45b28b917b184c0f53a8c2da1`; the accepted simplify fixes below are uncommitted on
-top of HEAD, so the tree is dirty (`source.dirty: true` in the bench row). `fsion` v0.2.0 is not
-installed on this host, so every command below ran through `dotnet fsi build.fsx <cmd>`; the `fsion`
-path was not exercised. This host cannot reach `api.nuget.org` (V3) for the package audit, so every
-local command ran with `NuGetAudit=false`; restores otherwise use the committed lock files in locked
-mode.
+cores. Branch base `08613dd28221d396b09f943f1b89666be1b7e12b`, HEAD
+`32d1fecf0853275274cf14ac5710681ac7df10ec`; the round-2 review fixes recorded below are
+uncommitted on top of HEAD, so the tree is dirty (`source.dirty: true` in the new bench row). The
+CI run on the pushed final head is the judging artifact: `CI: see PR #2 checks on the final head`.
+`fsion` v0.2.0 is not installed on this host, so every command below ran through
+`dotnet fsi build.fsx <cmd>`; the `fsion` path was not exercised. This host cannot reach
+`api.nuget.org` (V3) for the package audit, so every local command ran with `NuGetAudit=false`;
+restores otherwise use the committed lock files in locked mode.
 
 ## Gate results (final run, after the last source edit)
 
@@ -15,41 +16,43 @@ mode.
 |---|---|---|
 | `dotnet fsi build.fsx gate` | 0 | 6 passed, 0 failed, 0 skipped; `GATE: PASS` |
 | `dotnet fsi build.fsx publish` | 0 | `ghcp.exe: 12.46 MB, 0 IL warnings`; `ghcp-mock.exe: 9.01 MB, 0 IL warnings`; `ghcp-load.exe: 6.24 MB, 0 IL warnings`; `ghcp --version: exit 0`; `ui embedded: false` |
-| `dotnet fsi build.fsx smoke` | 0 | 8 checks `PASS`, `SMOKE: PASS (8 checks)` |
+| `dotnet fsi build.fsx smoke` | 0 | 9 checks `PASS`, `SMOKE: PASS (9 checks)` |
 | `dotnet fsi build.fsx self-test` | 0 | 11 cases `PASS`, `SELF-TEST: PASS (11 cases)` |
-| `dotnet fsi build.fsx bench macro --scenario S1 --target ghcp,direct --concurrency 1` | 0 | 10,000 measured and 0 errors per target; `BENCH: PASS` |
+| `dotnet fsi build.fsx bench macro --scenario S1 --target ghcp,direct --concurrency 1` | 0 | 10,000 measured and 0 errors per target; `BENCH: PASS`; row `bench/results/2026-12-16-32d1fec-dirty-<host>.json` |
 | `CI=true dotnet restore Ghcp.slnx --locked-mode` | 0 | all five projects restored from the committed lock files (carried over unchanged: this round touched no package, RID or lock file) |
 | `CI=true dotnet restore Ghcp.slnx --locked-mode -p:NETCoreSdkPortableRuntimeIdentifier=<rid>` | 0 | win-x64, linux-x64, osx-arm64, linux-arm64, win-arm64 (one run each; carried over unchanged) |
 
 `gate` check details from the final run: `build`; `loc-guard` 71 source files; `naming-guard` 55 C#
-files; `self-test` 11 guard cases; `test` codec 8 tests / host 30 tests, 0 failed; `smoke` 8 checks.
+files; `self-test` 11 guard cases; `test` codec 8 tests / host 30 tests, 0 failed; `smoke` 9 checks.
 `build` and `test` now pass `-p:RestoreLockedMode=true` and `publish`'s restore passes
 `--locked-mode`, so a local gate can no longer rewrite `packages.lock.json`.
 
-## CI run 49712611126 (`502ee3b`, all six jobs green)
+## CI run 49718371591 (`32d1fec`, all six jobs green)
 
-`gh run view 49712611126`: conclusion `success`, `headSha`
-`502ee3bd9430a1e45b28b917b184c0f53a8c2da1`, six jobs - `guards`, `windows-latest / win-x64`,
+`gh run view 49718371591`: conclusion `success`, `headSha`
+`32d1fecf0853275274cf14ac5710681ac7df10ec`, six jobs - `guards`, `windows-latest / win-x64`,
 `ubuntu-latest / linux-x64`, `macos-latest / osx-arm64`, `tier2 ubuntu-24.04-arm / linux-arm64`,
-`tier2 windows-11-arm / win-arm64`. This is the judging artifact the goal's Done-when #2 names: three
-tier-1 jobs (build, JIT tests, AOT publish, smoke) green on native runners, with both tier-2 jobs
-green as well. `guards` reported `loc-guard` 70 source files, `naming-guard` 54 C# files,
-`self-test` 10 guard cases; the tier-1 jobs reported `GATE: PASS` twice (build and tests) and the
-tier-2 jobs `SMOKE: PASS (8 checks)`.
+`tier2 windows-11-arm / win-arm64`, all `success`. This run is on the head this evidence describes;
+the goal's Done-when #2 judging artifact is the run on the pushed final head (the round-2 fixes below
+are the only difference): `CI: see PR #2 checks on the final head`. Three tier-1 jobs (build, JIT
+tests, AOT publish, smoke) ran green on native runners, with both tier-2 jobs green as well.
+`guards` reported `loc-guard` 71 source files, `naming-guard` 55 C# files, `self-test` 11 guard
+cases; the tier-1 jobs reported `GATE: PASS` twice each (build and tests, six times in total) and
+smoke `SMOKE: PASS (8 checks)` - eight because the round-2 smoke case below does not exist in that
+run. The previous run, 49712611126 on `502ee3b`, was green with 70/54/10 counts.
 
 Per-RID binary sizes, printed by `publish` in that run (cross-platform evidence; NativeAOT does not
 cross-compile, so each RID was linked on its own runner):
 
 | RID | `ghcp` | `ghcp-mock` | `ghcp-load` | IL warnings |
 |---|---|---|---|---|
-| win-x64 | 12.45 MB | 9.00 MB | 6.24 MB | 0 |
-| linux-x64 | 12.84 MB | 8.56 MB | 7.41 MB | 0 |
+| win-x64 | 12.46 MB | 9.01 MB | 6.24 MB | 0 |
+| linux-x64 | 12.85 MB | 8.56 MB | 7.41 MB | 0 |
 | osx-arm64 | 11.74 MB | 8.26 MB | 6.57 MB | 0 |
-| linux-arm64 (tier 2) | 13.09 MB | 8.80 MB | 7.50 MB | 0 |
+| linux-arm64 (tier 2) | 13.09 MB | 8.80 MB | 7.57 MB | 0 |
 | win-arm64 (tier 2) | 12.65 MB | 9.21 MB | 6.35 MB | 0 |
 
-The local win-x64 link of the simplify tree is 12.46 MB (+0.01 MB over the CI run, same tree plus
-the round's edits).
+The local win-x64 link on this tree is 12.46 MB, identical to the CI run on the same head.
 
 ## Contract clause -> proof
 
@@ -69,17 +72,19 @@ the round's edits).
 | `build.fsx` stays a thin dispatcher (<= 30 lines) | `self-test` case `harness.dispatch-loc` | `build.fsx: 29 lines (cap 30)` |
 | the mock enforces its credential contract | HostTests `MockCredentialsTests` | a chat request without `Authorization` and one with a foreign `copilot-integration-id` both get `401` with the mock's rejection body |
 | the token exchange uses the GitHub base and chat uses `endpoints.api` | HostTests `TokenExchangeTests.TokenExchangeOnTheCopilotBaseIsRejected` plus every in-memory chat test through `MockBaseGuard` | exchange addressed to `copilot.api.test` fails with `HTTP 400`; the chat tests fail the same way when the base is wrong |
-| S1 macro row: >= 10,000 measured requests per target, 0 errors, p50/p99, label `pre-parity` | `bench macro --scenario S1 --target ghcp,direct --concurrency 1` | `direct`: 10,000, 0 errors, p50 260.2 µs, p99 560.6 µs; `ghcp`: 10,000, 0 errors, p50 611.4 µs, p99 1063.1 µs; overhead p50 351.2 µs, p99 502.5 µs; row `bench/results/2026-12-16-502ee3b-dirty-<host>.json` with `label: "pre-parity"`, `comparison: "ghcp-only"`, `source{commit: 502ee3b…, dirty: true}` and the fingerprint `machine`, `os`, `logical_cores`, `dotnet_version: 11.0.1` |
+| S1 macro row: >= 10,000 measured requests per target, 0 errors, p50/p99, `run_kind: "ghcp-only"`, `stage: "pre-parity"` | `bench macro --scenario S1 --target ghcp,direct --concurrency 1` | `direct`: 10,000, 0 errors, p50 240.4 µs, p99 398.1 µs; `ghcp`: 10,000, 0 errors, p50 564.8 µs, p99 901.6 µs; overhead p50 324.4 µs, p99 503.5 µs; row `bench/results/2026-12-16-32d1fec-dirty-<host>.json` with `run_kind: "ghcp-only"`, `stage: "pre-parity"`, `source{commit: 32d1fec…, dirty: true}` and the fingerprint `machine`, `os`, `logical_cores`, `dotnet_version: 11.0.1` |
 | Byte-equal forwarding and request bytes at the in-memory host | `dotnet test tests/Ghcp.HostTests` | 30/30 pass: S1/S2 on both paths, streaming first frame, request-body capture equality, one token exchange with the Copilot header set, status/body/header passthrough, refused connection, rejected and malformed exchange, mock credential rejection, bad request body, exposure warning, config validation, option redaction |
 | Forward-raw decision | `dotnet test tests/Ghcp.CodecTests` | 8/8 pass: forward-raw tier/wire, API base URL rules, one trailing slash (with and without a trailing slash in the input), no token in `ToString` |
 | Lock files cover every shipped RID | the two `dotnet restore --locked-mode` rows above | five RID graphs in each AOT lock file; a Linux/macOS runner restores in locked mode |
 
-The `502ee3b` row is not comparable with the earlier `466710c` row that is still in the tree
-(`bench/results/2026-12-16-466710c-dirty-<host>.json`, `direct` p50 314.8 µs, overhead p50
-310.9 µs): this round also changed the load client (the mock's credential headers are built once
-before the measured loop instead of per request), and the `direct` baseline moved by 54 µs between
-the two sessions, so only same-session `overhead_us` is meaningful. No ratio against ghc-proxy is
-computed from either row.
+Three S1 rows are in the tree: `bench/results/2026-12-16-466710c-dirty-<host>.json` (`direct` p50
+314.8 µs, overhead p50 310.9 µs), `...-502ee3b-dirty-<host>.json` (`direct` p50 260.2 µs, overhead
+p50 351.2 µs) and the final `...-32d1fec-dirty-<host>.json` above. They are not comparable with one
+another: the load client changed (the mock's credential headers are built once before the measured
+loop instead of per request) and the `direct` baseline moved between sessions, so only same-session
+`overhead_us` is meaningful. The two older rows were written by a harness that named the same two
+keys `label`/`comparison`; their keys were rewritten to `stage`/`run_kind` with the values untouched
+so every committed row carries one schema. No ratio against ghc-proxy is computed from any row.
 
 ## Review round 1: red-before-green evidence
 
@@ -114,6 +119,29 @@ mutation of the behavior it guards, then the mutation was reverted:
 The first attempt at the base-guard case built its own `GhcpRuntimeOptions` instead of going through
 `HostFixture.GhcpOptions`, so removing the guard did not turn it red; it now uses the fixture overload
 and the mutation above is the one that was observed.
+
+## Review round 2: red-before-green for the closed gaps
+
+Round 2 named three gaps a mutation could expose without a red test: the client-identity header set
+was asserted only in part, the exposure warning was tested as a function rather than at its call
+site, and the bench row keys no longer matched the contract. Each was closed and then mutated:
+
+| Guard | Mutation performed | Observed result |
+|---|---|---|
+| `ExchangeRunsOnceAndEveryUpstreamCallCarriesTheCopilotHeaders` now asserts all five client-identity header names on the token call and on every chat call, plus `openai-intent` and `x-request-id` on chat calls | `ApplyClientIdentity(headers);` deleted from `CopilotHeaders.ApplyGitHubApi` | targeted run `--treenode-filter '/*/*/ChatForwardingTests/ExchangeRunsOnceAndEveryUpstreamCallCarriesTheCopilotHeaders'` failed (1 failed, exit 2); restored, 1/1 pass |
+| same | the `openai-intent` line deleted from `CopilotHeaders.Apply` | targeted run failed (1 failed, exit 2); restored, 1/1 pass |
+| smoke case `non-loopback bind warning`: `ghcp start --host 0.0.0.0` against the `--token-status 401` mock, asserting the warning and the host on stderr | `WriteExposureWarningIfNeeded(resolved.Host, Console.Error);` deleted from `StartCommand.RunAsync` | `FAIL non-loopback bind warning (exit 1, stderr ghcp: token exchange failed: HTTP 401)`, `SMOKE: FAIL`, smoke exit 1 (all eight other cases still `PASS`); call restored, `SMOKE: PASS (9 checks)` |
+| `BenchMacro.writeResult` writes `run_kind`/`stage` | none needed: the keys are the writer's output, checked by `jq -c '{run_kind,stage}'` on the three committed rows | all three rows report `ghcp-only`/`pre-parity`; `git ls-files --eol bench/results/` stays `i/lf w/lf` |
+
+R13's "assert the shared subset for both roles" is therefore now enforced by the test, and the
+exposure warning is proven at the call site rather than in isolation. The `--host 0.0.0.0` run never
+binds: the rejected token exchange exits first, so the smoke case opens no listening socket.
+
+Before-state, observed before the edits landed: with `ChatForwardingTests.cs` restored from `HEAD`,
+deleting `ApplyClientIdentity(headers);` from `ApplyGitHubApi` still passed the targeted test
+(1/1, exit 0) - the old assertions read only `authorization` on the token call and `authorization`,
+`copilot-integration-id`, `editor-version` on chat calls. On the smoke side no case passed `--host`,
+so the call site had no check at all.
 
 ## Failure-first observations (red before green)
 
@@ -172,9 +200,10 @@ and the mutation above is the one that was observed.
   `parity-matrix.md`.
 - Linux-x64, osx-arm64 and the tier-2 arm64 RIDs were not built on this Windows host; NativeAOT does
   not cross-compile. `.github/workflows/ci.yml` builds, tests, publishes and smoke-tests win-x64,
-  linux-x64 and osx-arm64 on native runners (tier 2 non-blocking); CI run 49712611126 on `502ee3b` is
-  green for all six jobs and its per-RID sizes are recorded above. The earlier run failed at restore
-  (`NU1004`, fixed in review round 1).
+  linux-x64 and osx-arm64 on native runners (tier 2 non-blocking); CI run 49718371591 on `32d1fec` is
+  green for all six jobs and its per-RID sizes are recorded above, and the operator's run on the
+  pushed final head is the judging artifact. The 49712611126 run on `502ee3b` was also green; the
+  first run failed at restore (`NU1004`, fixed in review round 1).
 - The `bench macro` row measures the mock on loopback with `ttfb=0`/`inter_event=0`; it is a
   pre-parity floor, not a comparison.
 

@@ -77,15 +77,21 @@ so a guard that stops rejecting its `fail` fixture fails the PR.
   `Authorization: Bearer mock-copilot-token-0001` plus `copilot-integration-id: vscode-chat`.
 - `bench macro --scenario S1 --target ghcp,direct [--concurrency N]` publishes all three binaries,
   runs `Ghcp.LoadClient` (warmup then measured window) against the mock and through ghcp, and writes
-  `bench/results/<date>-<shortsha>[-dirty]-<host>.json` with `label: "pre-parity"`,
-  `comparison: "ghcp-only"`, `source{commit,dirty}` naming the measured HEAD (and whether the worktree
+  `bench/results/<date>-<shortsha>[-dirty]-<host>.json` with `run_kind: "ghcp-only"`,
+  `stage: "pre-parity"`, `source{commit,dirty}` naming the measured HEAD (and whether the worktree
   was uncommitted), the mock settings, per-target `measured_requests` (successful samples only),
   `errors`, `latency_us{min,mean,p50,p99,max}` and `overhead_us{p50,p99}`. Both targets send the
   mock's Copilot bearer (the mock enforces it). It fails if a target reports fewer than 10,000 measured
   requests or any error.
+- `smoke` runs nine cases: the Goal 0001 (a)-(f) cases plus a `ghcp start --host 0.0.0.0` run against
+  the `--token-status 401` mock, which asserts the non-loopback exposure warning on stderr (the call
+  site in `StartCommand.RunAsync`, not the warning function in isolation).
 - `mock` publishes the mock binary and runs it with the remaining arguments in the foreground.
 - fsion v0.2.0 is not installed on the implementation host, so only the `dotnet fsi build.fsx` path
   was exercised.
+- `.harness/dotnet10-sdk.txt` is not in the 0001 tree: Goal 0002 owns it together with the
+  `workflow-guard` that compares every `setup-dotnet` step against it, so 0001's `ci.yml` still
+  installs `10.0.x`. The pin and the workflow edit land in one 0002 PR.
 
 ## `.harness/` modules
 

@@ -104,10 +104,12 @@ the single terminal mapping instead of the endpoint writing it directly.
 | Any upstream-calling slice | `UpstreamDispatch`, `CopilotRequestHeaders`, `AccountRouting` (current `RouteTarget`) |
 | `Dashboard*` | read-only snapshot types published by the slice they project |
 | Any slice | `Platform` interfaces (never implementations) |
+| `StartCommand` | `CopilotTokenExchange` (exchange entry point), `GhcpConfiguration` (`GhcpRuntimeOptions`, `GhcpEnvironment`, `GhcpApiBaseUrl`) |
+| `CopilotTokenExchange` | `GhcpConfiguration` (`GhcpApiBaseUrl`, `GhcpEnvironment`) |
 
-The table lives in `.harness/slice-dependencies.txt` and is checked by `slice-deps-guard` from
-`using` directives and fully qualified names: namespace `Ghcp.Features.X` may reference
-`Ghcp.Features.Y` only if `(X, Y)` is listed.
+The table lives in `.harness/slice-dependencies.txt` (landing with 0002, seeded with these rows) and
+is checked by `slice-deps-guard` from `using` directives and fully qualified names: namespace
+`Ghcp.Features.X` may reference `Ghcp.Features.Y` only if `(X, Y)` is listed.
 
 ## Naming rules (enforced)
 

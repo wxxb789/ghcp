@@ -181,8 +181,8 @@ fsion build.fsx -- bench report [--input <file>]  |  bench compare <before.json>
 ### Pre-parity rows (Goal 0001)
 
 `bench macro --scenario S1 --target ghcp,direct --concurrency 1` writes the labeled row described in
-[harness-and-ci.md](harness-and-ci.md#0001-delivery-notes): `label: "pre-parity"`,
-`comparison: "ghcp-only"`, mock `ttfb=0`, `interEvent=0`, per-target p50/p99 and `overhead_us`.
+[harness-and-ci.md](harness-and-ci.md#0001-delivery-notes): `run_kind: "ghcp-only"`,
+`stage: "pre-parity"`, mock `ttfb=0`, `interEvent=0`, per-target p50/p99 and `overhead_us`.
 `direct` is the same `Ghcp.LoadClient` with the same payload against the mock with no proxy; startup
 is outside the measured window on both sides. No ratio against ghc-proxy is computed from this row.
 The 0001 build sets the minimum log level to `Warning` in ghcp and the mock, filtering out

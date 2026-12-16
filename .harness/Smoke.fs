@@ -214,6 +214,31 @@ module Smoke =
                   Passed = rejected.ExitCode <> 0 && not (output.Contains(secret, StringComparison.Ordinal))
                   Detail = sprintf "exit %d, token leaked %b, output %s" rejected.ExitCode (output.Contains(secret, StringComparison.Ordinal)) (truncate (Encoding.UTF8.GetBytes output)) }
 
+            let exposed =
+                Proc.runCapture
+                    root
+                    []
+                    (Some(TimeSpan.FromSeconds 30.0))
+                    ghcp.Executable
+                    [ "start"
+                      "--port"
+                      string (Proc.findFreePort ())
+                      "--host"
+                      "0.0.0.0"
+                      "--github-token"
+                      secret
+                      "--github-api-base-url"
+                      sprintf "http://127.0.0.1:%d" rejectingMockPort ]
+
+            let warningOnStderr =
+                exposed.Stderr.Contains("warning", StringComparison.Ordinal)
+                && exposed.Stderr.Contains("0.0.0.0", StringComparison.Ordinal)
+
+            results.Add
+                { Name = "non-loopback bind warning"
+                  Passed = exposed.ExitCode <> 0 && warningOnStderr
+                  Detail = sprintf "exit %d, stderr %s" exposed.ExitCode (truncate (Encoding.UTF8.GetBytes exposed.Stderr)) }
+
             List.ofSeq results
         finally
             for child in clients do

@@ -7,6 +7,18 @@ namespace Ghcp.HostTests;
 
 public sealed class ChatForwardingTests
 {
+    // The client identity set every upstream call carries (goal 0001 scope: "editor/integration headers").
+    private static readonly string[] ClientIdentityHeaders =
+    [
+        "editor-version",
+        "editor-plugin-version",
+        "user-agent",
+        "x-github-api-version",
+        "x-vscode-user-agent-library-version",
+    ];
+
+    private static readonly string[] CopilotChatOnlyHeaders = ["copilot-integration-id", "openai-intent", "x-request-id"];
+
     [Test]
     [Arguments("/chat/completions")]
     [Arguments("/v1/chat/completions")]
@@ -131,14 +143,27 @@ public sealed class ChatForwardingTests
             await Assert.That(tokenCalls[0].CredentialsValid).IsTrue();
             await Assert.That(tokenCalls[0].Headers.Contains("authorization")).IsTrue();
 
+            foreach (string header in ClientIdentityHeaders)
+            {
+                await Assert.That(tokenCalls[0].Headers.Contains(header)).IsTrue();
+            }
+
             await Assert.That(chatCalls.Count).IsEqualTo(3);
 
             foreach (CaptureEntry call in chatCalls)
             {
                 await Assert.That(call.CredentialsValid).IsTrue();
                 await Assert.That(call.Headers.Contains("authorization")).IsTrue();
-                await Assert.That(call.Headers.Contains("copilot-integration-id")).IsTrue();
-                await Assert.That(call.Headers.Contains("editor-version")).IsTrue();
+
+                foreach (string header in ClientIdentityHeaders)
+                {
+                    await Assert.That(call.Headers.Contains(header)).IsTrue();
+                }
+
+                foreach (string header in CopilotChatOnlyHeaders)
+                {
+                    await Assert.That(call.Headers.Contains(header)).IsTrue();
+                }
             }
 
             string captured = string.Concat(
