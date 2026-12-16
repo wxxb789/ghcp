@@ -143,7 +143,7 @@ accepted; `Provisional` goals are refined against earlier results before activat
 
 | Goal | Title | Status | Prerequisite |
 |---|---|---|---|
-| [0001](../goals/0001-walking-skeleton.md) | Walking skeleton: AOT chat forwarding on 3 RIDs, core harness, first bench row | Ready | none |
+| [0001](../goals/0001-walking-skeleton.md) | Walking skeleton: AOT chat forwarding on 3 RIDs, core harness, first bench row | Done | none |
 | [0002](../goals/0002-harness-completion.md) | Harness completion: all guards, AOT codec tests, bench report | Ready | 0001 |
 | [0003](../goals/0003-github-auth-token-lifecycle.md) | Platform seams, device-flow auth, credential store, token lifecycle, import | Provisional | 0002 |
 | [0004](../goals/0004-config-catalog-operator-routes.md) | Config pipeline, model catalog, operator routes | Provisional | 0003 |

@@ -1,0 +1,285 @@
+namespace Ghcp.Harness
+
+module Gate =
+
+    open System
+    open System.Diagnostics
+    open System.IO
+    open System.Text
+    open System.Text.Json
+
+    type CheckStatus =
+        | Pass
+        | Fail
+        | Skip
+
+    type CheckSpec =
+        { Id: string
+          Title: string
+          Group: string
+          Required: bool }
+
+    type CheckOutcome =
+        { Id: string
+          Title: string
+          Status: CheckStatus
+          Detail: string
+          Ms: int64
+          Lines: string list }
+
+    type GateReport =
+        { Ok: bool
+          Partial: string list
+          Checks: CheckOutcome list }
+
+    let checks : CheckSpec list =
+        [ { Id = "build"
+            Title = "Build solution (Release, warnaserror)"
+            Group = "build"
+            Required = true }
+          { Id = "loc-guard"
+            Title = "LOC cap and ratchet"
+            Group = "guards"
+            Required = true }
+          { Id = "naming-guard"
+            Title = "Naming rules R1-R7"
+            Group = "guards"
+            Required = true }
+          { Id = "self-test"
+            Title = "Guard self-tests (loc, naming, scanner)"
+            Group = "guards"
+            Required = true }
+          { Id = "test"
+            Title = "JIT tests (CodecTests, HostTests)"
+            Group = "tests"
+            Required = true }
+          { Id = "smoke"
+            Title = "AOT smoke (publish, forwards, errors)"
+            Group = "tests"
+            Required = true } ]
+
+    let groups : string list = [ "all"; "build"; "guards"; "tests" ]
+
+    let statusString (status: CheckStatus) : string =
+        match status with
+        | Pass -> "PASS"
+        | Fail -> "FAIL"
+        | Skip -> "SKIP"
+
+    let selectChecks (group: string option) : Result<CheckSpec list, string> =
+        match group with
+        | None
+        | Some "all" -> Ok checks
+        | Some name ->
+            let matched = checks |> List.filter (fun check -> check.Group = name)
+
+            if matched.IsEmpty then
+                Error(sprintf "unknown group: %s (expected one of: %s)" name (String.concat ", " groups))
+            else
+                Ok matched
+
+    let private executeCheck (root: string) (rid: string) (spec: CheckSpec) (quiet: bool) : CheckOutcome =
+        if not quiet then
+            printfn ""
+            printfn "== %s" spec.Title
+
+        let watch = Stopwatch.StartNew()
+
+        let status, detail, lines =
+            try
+                match spec.Id with
+                | "build" ->
+                    let result = DotNet.build root "Release"
+
+                    if result.ExitCode = 0 then
+                        Pass, "Release, warnaserror, locked restore", []
+                    else
+                        Fail,
+                        sprintf "dotnet build exited %d" result.ExitCode,
+                        Output.failLines (Output.combined result.Stdout result.Stderr)
+                | "loc-guard" ->
+                    let findings = LocGuard.scan root
+
+                    if findings.IsEmpty then
+                        Pass, sprintf "%d source files" (LocGuard.enumerateSourceFiles root |> List.length), []
+                    else
+                        Fail,
+                        sprintf "%d finding(s)" findings.Length,
+                        findings
+                        |> List.map (fun finding -> sprintf "%s %s:%d %s" finding.Rule finding.Path finding.Lines finding.Message)
+                        |> List.truncate 25
+                | "naming-guard" ->
+                    let findings = NamingGuard.scan root
+
+                    if findings.IsEmpty then
+                        Pass, sprintf "%d C# files" (NamingGuard.projectFiles root |> List.length), []
+                    else
+                        Fail,
+                        sprintf "%d finding(s)" findings.Length,
+                        findings
+                        |> List.map (fun finding -> sprintf "%s %s:%d %s" finding.Rule finding.Path finding.Line finding.Message)
+                        |> List.truncate 25
+                | "self-test" ->
+                    let results = SelfTest.run root
+                    let failed = results |> List.filter (fun result -> not result.Passed)
+
+                    let allLines =
+                        results
+                        |> List.map (fun result ->
+                            sprintf "%s %s: %s" (if result.Passed then "PASS" else "FAIL") result.Case result.Detail)
+
+                    if failed.IsEmpty then
+                        Pass, sprintf "%d guard cases" results.Length, allLines
+                    else
+                        Fail, sprintf "%d/%d guard case(s) failed" failed.Length results.Length, allLines
+                | "test" ->
+                    let codec = DotNet.test root "tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj" None
+                    let host = DotNet.test root "tests/Ghcp.HostTests/Ghcp.HostTests.csproj" None
+
+                    let failureLines =
+                        [ if codec.ExitCode <> 0 then
+                              yield! Output.failLines (Output.combined codec.Stdout codec.Stderr)
+                          if host.ExitCode <> 0 then
+                              yield! Output.failLines (Output.combined host.Stdout host.Stderr) ]
+
+                    if codec.ExitCode = 0 && host.ExitCode = 0 then
+                        Pass, sprintf "codec: %s; host: %s" (DotNet.testCounts codec) (DotNet.testCounts host), []
+                    else
+                        Fail, sprintf "codec exit %d, host exit %d" codec.ExitCode host.ExitCode, failureLines
+                | "smoke" ->
+                    let cases = Smoke.run root rid
+                    let failed = cases |> List.filter (fun case -> not case.Passed)
+
+                    let allLines =
+                        cases
+                        |> List.map (fun case ->
+                            sprintf "%s %s (%s)" (if case.Passed then "PASS" else "FAIL") case.Name case.Detail)
+
+                    if failed.IsEmpty then
+                        Pass, sprintf "%d smoke checks" cases.Length, allLines
+                    else
+                        Fail, sprintf "%d/%d smoke check(s) failed" failed.Length cases.Length, allLines
+                | other -> Fail, "unknown check: " + other, []
+            with ex ->
+                Fail, ex.Message, []
+
+        watch.Stop()
+
+        { Id = spec.Id
+          Title = spec.Title
+          Status = status
+          Detail = detail
+          Ms = watch.ElapsedMilliseconds
+          Lines = lines }
+
+    let buildReport (specs: CheckSpec list) (outcomes: CheckOutcome list) : GateReport =
+        let partial =
+            outcomes
+            |> List.choose (fun outcome ->
+                match outcome.Status with
+                | Skip -> Some outcome.Id
+                | _ -> None)
+
+        { Ok = not outcomes.IsEmpty && outcomes |> List.forall (fun outcome -> outcome.Status <> Fail)
+          Partial = partial
+          Checks = outcomes }
+
+    let formatJson (report: GateReport) : string =
+        use stream = new MemoryStream()
+        use writer = new Utf8JsonWriter(stream)
+        writer.WriteStartObject()
+        writer.WriteNumber("schema_version", 1)
+        writer.WriteBoolean("ok", report.Ok)
+        writer.WriteStartArray("partial")
+
+        for item in report.Partial do
+            writer.WriteStringValue item
+
+        writer.WriteEndArray()
+        writer.WriteStartArray("checks")
+
+        for item in report.Checks do
+            writer.WriteStartObject()
+            writer.WriteString("id", item.Id)
+            writer.WriteString("status", statusString item.Status)
+            writer.WriteString("detail", item.Detail)
+            writer.WriteNumber("ms", item.Ms)
+            writer.WriteEndObject()
+
+        writer.WriteEndArray()
+        writer.WriteEndObject()
+        writer.Flush()
+        Encoding.UTF8.GetString(stream.ToArray())
+
+    let formatListJson () : string =
+        use stream = new MemoryStream()
+        use writer = new Utf8JsonWriter(stream)
+        writer.WriteStartObject()
+        writer.WriteNumber("schema_version", 1)
+        writer.WriteStartArray("groups")
+
+        for group in groups do
+            writer.WriteStringValue group
+
+        writer.WriteEndArray()
+        writer.WriteStartArray("checks")
+
+        for spec in checks do
+            writer.WriteStartObject()
+            writer.WriteString("id", spec.Id)
+            writer.WriteString("title", spec.Title)
+            writer.WriteString("group", spec.Group)
+            writer.WriteBoolean("required", spec.Required)
+            writer.WriteEndObject()
+
+        writer.WriteEndArray()
+        writer.WriteEndObject()
+        writer.Flush()
+        Encoding.UTF8.GetString(stream.ToArray())
+
+    let writeList (writer: TextWriter) (asJson: bool) : unit =
+        if asJson then
+            writer.WriteLine(formatListJson ())
+        else
+            writer.WriteLine("Groups: " + String.concat ", " groups)
+
+            for spec in checks do
+                writer.WriteLine(sprintf "  %-14s [%-6s] %s" spec.Id spec.Group spec.Title)
+
+    let private writeHumanReport (writer: TextWriter) (report: GateReport) : unit =
+        for item in report.Checks do
+            writer.WriteLine(
+                sprintf "%-5s %s (%s) [%.2fs]" (statusString item.Status) item.Title item.Detail (float item.Ms / 1000.0)
+            )
+
+            for line in item.Lines |> List.truncate 25 do
+                writer.WriteLine("  " + line)
+
+        writer.WriteLine()
+        writer.WriteLine("Timing (slowest first):")
+
+        for item in report.Checks |> List.sortByDescending (fun check -> check.Ms) do
+            writer.WriteLine(sprintf "  %.2fs  %s" (float item.Ms / 1000.0) item.Id)
+
+        let passed = report.Checks |> List.filter (fun check -> check.Status = Pass) |> List.length
+        let failed = report.Checks |> List.filter (fun check -> check.Status = Fail) |> List.length
+        let skipped = report.Checks |> List.filter (fun check -> check.Status = Skip) |> List.length
+        writer.WriteLine(sprintf "%d passed, %d failed, %d skipped" passed failed skipped)
+        writer.WriteLine(if report.Ok then "GATE: PASS" else "GATE: FAIL")
+
+    let runWithOptions (root: string) (rid: string) (group: string option) (asJson: bool) : int =
+        match selectChecks group with
+        | Error message ->
+            Console.Error.WriteLine("error: " + message)
+            2
+        | Ok selected ->
+            let outcomes = selected |> List.map (fun spec -> executeCheck root rid spec asJson)
+            let report = buildReport selected outcomes
+
+            if asJson then
+                Console.Out.WriteLine(formatJson report)
+            else
+                Console.Out.WriteLine()
+                writeHumanReport Console.Out report
+
+            if report.Ok then 0 else 1

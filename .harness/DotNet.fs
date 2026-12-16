@@ -1,0 +1,64 @@
+namespace Ghcp.Harness
+
+module DotNet =
+
+    open System
+    open System.IO
+
+    let environment : (string * string option) list =
+        [ "DOTNET_CLI_TELEMETRY_OPTOUT", Some "1"
+          "DOTNET_NOLOGO", Some "1"
+          "DOTNET_SKIP_FIRST_TIME_EXPERIENCE", Some "1" ]
+
+    let private run (root: string) (timeout: TimeSpan) (arguments: string list) : Proc.ProcessResult =
+        Proc.runCapture root environment (Some timeout) "dotnet" arguments
+
+    let build (root: string) (configuration: string) : Proc.ProcessResult =
+        run root (TimeSpan.FromMinutes 15.0) [ "build"; "Ghcp.slnx"; "-c"; configuration; "-warnaserror" ]
+
+    let test (root: string) (project: string) (filter: string option) : Proc.ProcessResult =
+        let arguments =
+            [ "test"; project; "-c"; "Release" ]
+            @ (match filter with
+               | Some value when not (String.IsNullOrWhiteSpace value) ->
+                   [ "--"; "--treenode-filter"; value ]
+               | _ -> [])
+
+        Proc.runCapture
+            root
+            (environment @ [ ("GHCP_MOCK_CAPTURE_DIR", Some(Path.Combine(root, "artifacts", "mock-captures"))) ])
+            (Some(TimeSpan.FromMinutes 20.0))
+            "dotnet"
+            arguments
+
+    let publish (root: string) (project: string) (rid: string) (outputDirectory: string) : Proc.ProcessResult =
+        run
+            root
+            (TimeSpan.FromMinutes 40.0)
+            [ "publish"
+              project
+              "-c"
+              "Release"
+              "-r"
+              rid
+              "--self-contained"
+              "-warnaserror"
+              "-o"
+              outputDirectory ]
+
+    let testCounts (result: Proc.ProcessResult) : string =
+        let lines = Output.nonEmptyLines (Output.combined result.Stdout result.Stderr)
+
+        let value (prefix: string) =
+            lines
+            |> Array.tryPick (fun line ->
+                let trimmed = line.Trim()
+
+                if trimmed.StartsWith(prefix, StringComparison.Ordinal) then
+                    Some(trimmed.Substring(prefix.Length).Trim())
+                else
+                    None)
+
+        match value "total:", value "failed:" with
+        | Some total, Some failed -> sprintf "%s tests, %s failed" total failed
+        | _ -> sprintf "exit %d" result.ExitCode

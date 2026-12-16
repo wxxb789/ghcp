@@ -1,6 +1,6 @@
 # 0001 - Walking skeleton: AOT chat forwarding on three RIDs, core harness, first bench row
 
-Status: Ready
+Status: Done
 Prerequisite: none
 Design: [docs/design.md](../docs/design.md) (binding decisions 1-4, 10-12), [slice-map](../docs/design/slice-map.md),
 [canonical-ir section 5](../docs/design/canonical-ir.md) (forward-raw tier), [aot-and-dependencies](../docs/design/aot-and-dependencies.md),

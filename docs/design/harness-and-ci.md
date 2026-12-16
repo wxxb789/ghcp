@@ -52,6 +52,32 @@ This table is the single source; `AGENTS.md` links here and goals name the subse
 ui-e2e; only when `ui/` exists). Default `all`. The ubuntu `guards` CI job runs the `guards` group,
 so a guard that stops rejecting its `fail` fixture fails the PR.
 
+## 0001 delivery notes
+
+- Registered checks are `build`, `loc-guard`, `naming-guard`, `self-test`, `test`, `smoke`; groups are
+  `build`, `guards`, `tests`, `all`. `format`, `test --aot`, `platform-guard`, `slice-deps-guard`,
+  `workflow-guard`, `filetype-guard`, `lockfile-guard`, `secret-log-guard`, `secrets`, `harness-compile`
+  and the `.harness/Ghcp.Harness.fsproj` land in 0002.
+- `test [--filter <expr>]` forwards the expression to TUnit as `-- --treenode-filter <expr>`
+  (for example `/*/*/GhcpApiBaseUrlTests/*`). A project with no matching tests exits 8 and is reported
+  as "no tests matched the filter"; only a project that fails for another reason fails `test`.
+- `publish` publishes `ghcp`, `ghcp-mock` and `ghcp-load` for the host RID into
+  `artifacts/publish/<rid>/`, fails on any IL2xxx/IL3xxx line, and prints each binary's size, the
+  `ghcp --version` exit code and whether UI assets are embedded.
+- `smoke` publishes `ghcp` and `ghcp-mock`, starts both on ephemeral loopback ports and asserts the
+  Goal 0001 cases (a)-(f). Mock error injection uses `POST /__mock/control` with
+  `{"errorStatus": <code>|null}`, `--token-status` for a rejected exchange and `--api-base` for a
+  refused upstream.
+- `bench macro --scenario S1 --target ghcp,direct [--concurrency N]` publishes all three binaries,
+  runs `Ghcp.LoadClient` (warmup then measured window) against the mock and through ghcp, and writes
+  `bench/results/<date>-<shortsha>-<host>.json` with `label: "pre-parity"`,
+  `comparison: "ghcp-only"`, the mock settings, per-target `measured_requests`, `errors`,
+  `latency_us{min,mean,p50,p99,max}` and `overhead_us{p50,p99}`. It fails if a target reports fewer
+  than 10,000 measured requests or any error.
+- `mock` publishes the mock binary and runs it with the remaining arguments in the foreground.
+- fsion v0.2.0 is not installed on the implementation host, so only the `dotnet fsi build.fsx` path
+  was exercised.
+
 ## `.harness/` modules
 
 | Module | Role |
@@ -126,6 +152,12 @@ actions pinned by full SHA (`actions/checkout`, `actions/setup-dotnet` reading `
 | `ci.yml` | push to `main`, PRs | `ui` (ubuntu: `build.fsx ui` + `ui-contract --check`, uploads `artifacts/ui`; from 0017) -> `tier1` matrix {windows-latest/win-x64, ubuntu-latest/linux-x64, macos-latest/osx-arm64}: download `artifacts/ui` (once it exists), `gate --group build`, `gate --group tests`, `publish`, `smoke --require-ui` (from 0017), upload binary; `guards` (ubuntu: `gate --group guards`); `tier2` matrix {ubuntu-24.04-arm/linux-arm64, windows-11-arm/win-arm64}: publish + smoke, `continue-on-error: true`; `ui-e2e` (ubuntu, from 0017) on the linux-x64 binary |
 | `bench.yml` | `workflow_dispatch` (scenarios, targets, duration) | ubuntu-latest: baseline-setup, macro, equivalence, cold-start, size, report; uploads `bench/results` JSON |
 | `release.yml` (0021) | tag `v*` | rebuild + gate, `ui` once, publish tier-1 (and tier-2 if green) with the same `artifacts/ui`, smoke each, checksums, GitHub release |
+
+In 0001 `ci.yml` contains `guards`, `tier1` and `tier2` only: `tier1` runs `gate --group build`,
+`gate --group tests` (JIT tests plus smoke), `publish` and `smoke`, then uploads
+`artifacts/publish/<rid>/ghcp*`; `tier2` runs `publish` and `smoke` with `continue-on-error: true`.
+`test --aot`, `smoke --require-ui`, the `ui`/`ui-e2e` jobs and `bench.yml` arrive with the goals that
+own them.
 
 Embedded-UI build order: `ui` runs once per workflow, and every publish job consumes the same
 artifact, so all RIDs embed byte-identical assets. Before 0017 no UI exists and `smoke` does not
