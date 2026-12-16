@@ -30,6 +30,14 @@ module PlatformGuard =
     let private platformSymbolPattern =
         Regex(@"\b(?:WINDOWS_UWP|WINDOWS|LINUX|MACOS|OSX|ANDROID|IOS|TVOS)\b", RegexOptions.Compiled)
 
+    let private interopPattern =
+        Regex(@"\b(?:LibraryImport|DllImport|NativeLibrary|UnmanagedCallersOnly)(?:Attribute)?\b|\bdelegate\s*\*", RegexOptions.Compiled)
+
+    let private concreteBrokerPattern =
+        Regex(@"\b(?:WinRtM365TokenBroker|MsalRuntimeM365TokenBroker)\b", RegexOptions.Compiled)
+
+    let private brokerInterfacePattern = Regex(@"\bIM365TokenBroker\b", RegexOptions.Compiled)
+
     /// `using static System.OperatingSystem;` turns `IsWindows()` into an OS check the call pattern cannot
     /// see, and `using Os = System.OperatingSystem;` hides the same call behind an alias, so both import
     /// forms are rejected outside the platform folder.
@@ -63,9 +71,28 @@ module PlatformGuard =
         let findings = ResizeArray<PlatformFinding>()
 
         for relativePath in Repo.enumerateSourceFiles root [ "src"; "tools"; "tests"; "bench" ] [ ".cs" ] do
+            let code = File.ReadAllText(Path.Combine(root, relativePath)) |> CSharpDeclarations.codeOnly
+
+            let check (pattern: Regex) rule message =
+                for matched in pattern.Matches code do
+                    findings.Add
+                        { Rule = rule
+                          Path = relativePath
+                          Line = lineOfIndex code matched.Index
+                          Message = message }
+
+            let test = relativePath.StartsWith("tests/", StringComparison.Ordinal)
+            let filename = Path.GetFileNameWithoutExtension relativePath
+            if not test && relativePath <> "src/Ghcp/Platform/PlatformRegistration.cs"
+               && not (isPlatformFile relativePath && concreteBrokerPattern.IsMatch filename) then
+                check concreteBrokerPattern "R9.broker-type" "Concrete token broker names belong in PlatformRegistration"
+
             if not (isPlatformFile relativePath) then
-                let text = File.ReadAllText(Path.Combine(root, relativePath))
-                let code = CSharpDeclarations.codeOnly text
+                check interopPattern "R9.interop-outside-platform" "Native interop belongs under Platform/"
+
+                if not test && relativePath <> "src/Ghcp/Features/M365BrokerCredential/M365BrokerChain.cs"
+                   && relativePath <> "src/Ghcp/Features/M365BrokerCredential/M365BrokerCredential.cs" then
+                    check brokerInterfacePattern "R9.broker-seam" "Only the M365 credential slice consumes token brokers"
 
                 let osChecks = osCheckPattern.Matches code
 

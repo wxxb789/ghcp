@@ -69,6 +69,8 @@ jobs:
         run: dotnet fsi build.fsx gate --group build
       - name: Publish AOT
         run: dotnet fsi build.fsx publish
+      - name: Guard published files
+        run: dotnet fsi build.fsx dependency-guard --binaries
       - name: Gate tests
         run: dotnet fsi build.fsx gate --group tests --no-publish
       - name: Bench micro dry run

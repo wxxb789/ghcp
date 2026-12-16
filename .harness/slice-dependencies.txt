@@ -20,6 +20,7 @@ AuthCommand -> GhcpConfiguration
 AuthCommand -> GitHubTokenStore
 AuthCommand -> GitHubDeviceFlow
 GhcProxyImport -> GitHubTokenStore
+M365Command -> M365BrokerCredential
 Any -> UpstreamDispatch
 Any -> CopilotRequestHeaders
 Any -> AccountRouting
