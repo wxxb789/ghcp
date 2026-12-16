@@ -185,7 +185,11 @@ With `Off`, `UseProxy = false` and proxy env vars are ignored, as ghc-proxy igno
 
 All overrides are logged (values only, never secrets) at startup with `--verbose`. M365 endpoints
 keep ghc-proxy's Microsoft-host allowlist (authenticated SSRF defense). Tests never reach the
-internet: every base URL in HostTests and smoke points at the mock.
+internet: every base URL in HostTests and smoke points at the mock. Goal 0002b enforces this in-process (`tests/Ghcp.TestEgress`) and
+with the offline `egress-deny` CI job. The single carve-out is the `[Explicit]` canary suite
+`tests/Ghcp.TestEgress.Canary`: a TCP SYN to TEST-NET-1 `192.0.2.1:9` (RFC 5737, never routed) with a
+500 ms timeout, used to prove that the guard fires. Its reverse-DNS case runs only inside the
+offline job.
 
 ## Repository hygiene
 
