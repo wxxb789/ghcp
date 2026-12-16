@@ -41,9 +41,14 @@ src/Ghcp/
     IAppDataLocation.cs                app dir resolution (GHCP_HOME override handled here)
     ICredentialProtector.cs            token value envelope (DPAPI on Windows, identity on Unix)
     IOwnerOnlyFileStore.cs             atomic owner-only writes (0600/0700 on Unix; per-user ACL on Windows)
-    IExternalProcessLauncher.cs        open URL in browser; run a child process with timeout (code --version, msc-auth)
+    IExternalProcessLauncher.cs        open URL in browser; run a child process with timeout (code --version)
     IEditorInstallProbe.cs             VS Code package.json candidate paths per OS (parity list)
-    IM365BrokerHost.cs                 broker availability (Windows only) + default helper location
+    IM365TokenBroker.cs                M365 gateway token from the OS broker (D15): Availability, ListAccountsAsync,
+                                       AcquireSilentAsync(selector), SignInAsync(loginHint, parent window); returns
+                                       M365BrokerToken / M365BrokerAccount / M365BrokerFailure values, never throws MSAL types
+                                       Windows: WindowsM365TokenBroker (MSAL + WAM) + MsalRuntimeLibrary (embedded
+                                       msalruntime extract, hash check, absolute-path DllImport resolver)
+                                       Linux/macOS: one UnsupportedM365TokenBroker ("M365 requires the Windows token broker")
     Windows/  Linux/  MacOs/           one implementation per interface per OS (Linux and macOS may share a
                                        `Unix*` class only when behavior is identical; it is still selected here)
     PlatformRegistration.cs            selects implementations once at startup
@@ -106,10 +111,23 @@ the single terminal mapping instead of the endpoint writing it directly.
 | Any slice | `Platform` interfaces (never implementations) |
 | `StartCommand` | `CopilotTokenExchange` (exchange entry point), `GhcpConfiguration` (`GhcpRuntimeOptions`, `GhcpEnvironment`, `GhcpApiBaseUrl`) |
 | `CopilotTokenExchange` | `GhcpConfiguration` (`GhcpApiBaseUrl`, `GhcpEnvironment`) |
+| `M365Target`, `DashboardM365`, `StartCommand` | `M365BrokerCredential` (credential entry point: token, accounts, sign-in) |
 
 The table lives in `.harness/slice-dependencies.txt` (landing with 0002, seeded with these rows) and
 is checked by `slice-deps-guard` from `using` directives and fully qualified names: namespace
 `Ghcp.Features.X` may reference `Ghcp.Features.Y` only if `(X, Y)` is listed.
+
+### `M365BrokerCredential` slice (D15)
+
+The only consumer of `IM365TokenBroker`. It implements `IUpstreamBearerSource` for the M365 target
+(canonical-ir.md section 2: one adapter, so the credential axis stays 5 origins + 2 consumers). It
+owns account selection, ported from the helper's rules: `--msc-auth-account` > `m365.account` (home
+account id) > `m365.upn` > the unique account in the authority tenant > the only account, and an
+ambiguous selector fails. It also owns the per-identity in-memory token, re-acquisition 5 minutes
+before expiry, single flight, a bounded `unavailable` cause, and the interactive sign-in used by the
+dashboard. The MSAL call itself and its mapping to ghc-proxy's exit-code classes (2 =
+interaction required / no unique account, 3 = broker error) stay in the Windows implementation, so
+the slice has no OS or MSAL dependency and HostTests drive it through a fake broker.
 
 ## Naming rules (enforced)
 
@@ -123,7 +141,7 @@ is checked by `slice-deps-guard` from `using` directives and fully qualified nam
 | R6 HTTP slices expose `<Slice>Endpoint` (static `Map(IEndpointRouteBuilder)`) and, when logic exists, `<Slice>Handler`. | `naming-guard` (endpoint presence for folders referenced in `GhcpEndpointMap`) |
 | R7 Test classes are `<Subject>Tests`; fixture folders mirror slice names in both `Ghcp.CodecTests` and `Ghcp.HostTests`; `Ghcp.CodecTests` may not reference `Microsoft.AspNetCore.TestHost`. | `naming-guard` + `lockfile-guard` |
 | R8 Svelte/TS: one component per file, PascalCase component names unique across `ui/src`. | `naming-guard` (ui pass) |
-| R9 `OperatingSystem.Is*`, `RuntimeInformation.IsOSPlatform`, `RuntimeInformation.OSDescription` branching and `#if WINDOWS`-style symbols appear only under a `Platform/` folder (one per project). | `platform-guard` |
+| R9 `OperatingSystem.Is*`, `RuntimeInformation.IsOSPlatform`, `RuntimeInformation.OSDescription` branching and `#if WINDOWS`-style symbols appear only under a `Platform/` folder (one per project). `Microsoft.Identity.Client*` namespaces and `NativeLibrary` appear only under `Platform/Windows/` (D15). | `platform-guard` |
 
 Declaration extraction (`CSharpDeclarations.fs`) is a Roslyn-free scanner, not a single regex:
 

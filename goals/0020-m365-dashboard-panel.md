@@ -3,7 +3,7 @@
 Status: Provisional
 Activation: refine against accepted earlier goals first.
 Prerequisite: 0018 and 0019 accepted
-Design: D7 in [docs/design.md](../docs/design.md)
+Design: D7, D15 in [docs/design.md](../docs/design.md)
 Parity rows: Accounts -> M365 panel (probe once per page load on first Accounts visit, sign-in, register, endpoint picker,
 custom HTTPS endpoint, hostname).
 Reference: ghc-proxy `ui/src/lib/m365-*.svelte.ts`, `ui/src/views/accounts/*`, `docs/design/dashboard-observability.md` (Accounts).
@@ -14,9 +14,11 @@ The M365 target can be onboarded and configured entirely from the dashboard, as 
 
 ## Provisional contract
 
-1. **Observable pass condition.** `ui-e2e` with the fake broker shows:
+1. **Observable pass condition.** `ui-e2e` with the fake broker (the `IM365TokenBroker` fake, enabled in the
+   e2e host by a test-only switch that is absent from release builds; no helper process) shows:
    - auto-probe runs exactly once per page load and never on a Live poll;
-   - sign-in and register flows;
+   - sign-in and register flows (sign-in is the only path that opens the WAM picker, via
+     `IM365TokenBroker.SignInAsync`);
    - endpoint selection and custom-endpoint validation errors;
    - removal of the M365 target.
    - Vitest suites pass.

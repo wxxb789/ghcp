@@ -31,7 +31,7 @@ Every goal in [`goals/`](../goals/) links here. Detail lives in `docs/design/`:
    smoke jobs on free arm64 runners, kept only while they need no platform-specific code or
    design work.
 3. **Platform seams.** OS-specific behavior (app data dir, credential protection, owner-only file
-   permissions, browser/child-process launch) lives only in `src/Ghcp/Platform/`: one interface per
+   permissions, browser/child-process launch, M365 token broker) lives only in `src/Ghcp/Platform/`: one interface per
    concern, one implementation per OS, selected once at startup. `OperatingSystem.Is*` /
    `RuntimeInformation.IsOSPlatform` anywhere else fails `platform-guard`.
 4. **Architecture.** Vertical slices under `src/Ghcp/Features/<Slice>/`; one feature = one folder;
@@ -93,7 +93,7 @@ Every goal in [`goals/`](../goals/) links here. Detail lives in `docs/design/`:
 | # | Question | Decision |
 |---|---|---|
 | D1 | Daemon/background mode | Drop (absent in ghc-proxy); P2 candidate, no goal |
-| D2 | M365 `msc-auth` helper | Decided at Goal 0019 activation; default: keep the existing helper external, not ported |
+| D2 | M365 `msc-auth` helper | Superseded by D15 (the earlier default kept the helper external) |
 | D3 | Tokenizer AOT | Verified in the goal that needs it (0007, where `count_tokens` lands); fallback is an in-repo rank reader |
 | D4 | `--manual` approval | P1, kept (Goal 0012) |
 | D5 | Claude-family fallback | Unified across all generative paths; deliberate behavior delta (ghc-proxy applies it only where the chat adapter builds a plan) |
@@ -106,6 +106,7 @@ Every goal in [`goals/`](../goals/) links here. Detail lives in `docs/design/`:
 | D12 | Dashboard headers | Match ghc-proxy exactly: CSP, base headers, `no-store` everywhere, bodyless-mutation rule |
 | D13 | Harness TFM | `.harness` stays `net10.0` for fsion; CI installs the exact .NET 10 SDK pinned in `.harness/dotnet10-sdk.txt` next to the `global.json` SDK |
 | D14 | Protocol versions and GPT-5 (round 3, 2026-12-16) | Owner rules recorded as decisions 15 and 16 |
+| D15 | M365 credential in-process (owner rule, 2026-12-16; supersedes D2) | No `msc-auth` exe, no child process, no `GHC_MSC_AUTH_EXE` lookup. MSAL.NET + Broker run in-process behind one Platform seam, `IM365TokenBroker`: WAM on Windows, "unavailable" with a clear message on Linux and macOS. Consumed by the `M365BrokerCredential` slice as one more `IUpstreamBearerSource`. AOT-clean with 0 warnings (spike: [evidence/m365-auth-aot-spike.md](evidence/m365-auth-aot-spike.md)). Stays on the single `net11.0` TFM with unchanged RIDs. `msalruntime.dll` is embedded in the win-x64/win-arm64 binary, extracted to the app dir, hash-checked and bound by absolute path. Detail: aot-and-dependencies.md "M365 broker". Open for the owner (answer before 0019 starts): redistributing NativeInterop's native file, whose license is Microsoft terms and not MIT; win-arm64 embed unverified on hardware; `--msc-auth-exe` warns (current) or rejects |
 
 ## Request flow (generative routes)
 

@@ -3,7 +3,7 @@
 ## Token storage
 
 All OS-specific behavior below is implemented behind `Platform/` interfaces (`IAppDataLocation`,
-`ICredentialProtector`, `IOwnerOnlyFileStore`), one implementation per OS, selected at startup.
+`ICredentialProtector`, `IOwnerOnlyFileStore`, `IM365TokenBroker`), one implementation per OS, selected at startup.
 
 | Item | Location | Protection |
 |---|---|---|
@@ -12,7 +12,8 @@ All OS-specific behavior below is implemented behind `Platform/` interfaces (`IA
 | `config.json` | app dir | same schema as ghc-proxy; atomic, `0600`; no secrets |
 | Account journal | app dir | atomic, `0600` |
 | Copilot tokens (short-lived) | memory only | refreshed before expiry and on 401 |
-| M365 tokens | memory only, from the broker helper | never persisted by ghcp |
+| M365 gateway tokens | memory only, from the in-process WAM broker (D15) | never persisted, logged or returned by any route; see "M365 broker" below |
+| Extracted `msalruntime.dll` (Windows) | `<app dir>/native/<sha256-16>/` | not secret; owner-only, SHA-256 checked against the embedded copy at every start (aot-and-dependencies.md) |
 
 ghcp never reads or writes ghc-proxy's directory (`~/.local/share/ghc-proxy` on every OS) except in
 `ghcp import-ghc-proxy`. The import:
@@ -27,6 +28,26 @@ ghcp never reads or writes ghc-proxy's directory (`~/.local/share/ghc-proxy` on 
 
 On load, ghcp warns about, and on Unix repairs, wider-than-owner permissions. `ghcp debug` reports
 paths and token *presence*, never values.
+
+## M365 broker (D15)
+
+- The token comes from `IM365TokenBroker` (MSAL.NET + WAM, in-process). `M365BrokerCredential` holds
+  it in memory per credential identity until 5 minutes before expiry. There is no child process,
+  stdout pipe or helper path, so the helper-hijack surface of `--msc-auth-exe` / `GHC_MSC_AUTH_EXE`
+  is gone.
+- What MSAL caches: ghcp registers no token-cache serialization callbacks, so MSAL's cache is
+  in-memory only and dies with the process. Under the broker it stays empty (the spike logged
+  `cache partitions found: 0`), and the refresh token lives in Windows' TokenBroker store, owned and
+  protected by the OS, as for the Copilot app itself. ghcp writes no credential file for M365,
+  needs no DPAPI envelope, and never reads `%LOCALAPPDATA%\Microsoft\TokenBroker`.
+- Logging: no MSAL logging callback is registered (`WithLogging` is not called), and PII logging is
+  never enabled. Failures surface only as a broker error class, the `MsalException.ErrorCode` and a
+  bounded, token-masked cause on the target (`unavailable`), dashboard and `--verbose` log.
+  `--show-token` does not apply to M365 tokens.
+- Native code: `msalruntime` is bound only by absolute path to the hash-checked extracted copy, never
+  through the DLL search order (a foreign `msalruntime.dll` on PATH was observed in the spike).
+- Interactive sign-in (WAM account picker) happens only on an explicit dashboard sign-in action
+  (ghc-proxy parity), never on a request path.
 
 ## Token origins
 
