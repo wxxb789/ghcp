@@ -66,3 +66,8 @@ fail when they should. Then "no regression", "no OS checks outside Platform", "S
 5. **Evidence plan.** A table of guard -> fixture -> observed verdict; the JIT vs AOT test counts
    per RID; the compare/report outputs.
 6. **Mergeable alone.** Yes. It only adds checks and tooling.
+
+Activation note: decide how `harness-compile` enforces the `.harness/dotnet10-sdk.txt` rule (for
+example, fail if restore issues a `Microsoft.NETCore.App.Ref` `PackageDownload`, or assert the
+expected `packs/Microsoft.NETCore.App.Ref/<version>` exists before restore), so a `global.json`
+bump without a matching pin fails the gate.

@@ -35,8 +35,10 @@ is in place, so this goal does not depend on the configurable policies in 0011.
      - marker stripping on `instructions` and `input`, with an emptied input item removed (also on
        `input_tokens`);
      - legacy upgrade first (decision 15): `reasoning.generate_summary` -> `reasoning.summary`
-       (citing the dated reference line), `prompt_cache_retention` dropped and counted, `prompt`
-       rejected 400 with `param: "prompt"`.
+       (unconfirmed: cite a dated deprecation line, or take the owner decision recorded in
+       canonical-ir.md section 4), `prompt_cache_retention` dropped and counted, `prompt` and MCP
+       `connector_id` rejected 400 with `param` by this goal's local pre-dispatch check (it does
+       not depend on 0007's `SemanticFieldList`).
    - `.harness/deprecated-fields.json` gains the Responses list (checked against the current OpenAI
      reference), and `deprecated-field-guard` passes on every Responses fixture and capture.
    - HostTests for headers:

@@ -219,16 +219,30 @@ ships the candidate if the probe accepts it and the fallback otherwise, and reco
 
 | Wire / target | Version signal | Candidate | Fallback (ghc-proxy) | Probe at |
 |---|---|---|---|---|
-| Chat, Responses, Messages on Copilot | `X-GitHub-Api-Version` (all generative calls) | newest value the probe accepts | `2025-04-01` (`api-config.ts:20`); models listing `2026-08-01` | 0005 |
+| Chat, Responses, Messages on Copilot | `X-GitHub-Api-Version` (all generative calls) | try `2026-08-01` (the newest value ghc-proxy already sends Copilot, on the models API), then `2025-04-01` | `2025-04-01` (`api-config.ts:20`); models listing `2026-08-01` | 0005 |
 | Chat, Responses (OpenAI bodies) | none: unversioned, current field names only | - | - | - |
 | Messages on Copilot | `anthropic-version` | `2026-10-21` | header not sent | 0006 |
 | Messages on M365 | `anthropic-version` | `2026-10-21` | `2023-06-01` (`m365-upstream.ts:17`) | 0019 |
+| Messages, Responses on M365 | `X-Llm-Api-Version` | newest value the M365 gateway documents at activation | `2026-10-16` (`m365-upstream.ts:18`) | 0019 |
+| Messages (either target), per request | `anthropic-version` fallback | - | a request with a `document` block in an `assistant` turn is sent with the target's fallback version, and the `2026-10-21` actions below do not apply to it | 0006 / 0019 |
 
 An inbound client `anthropic-version` is accepted with any value and never forwarded (ghc-proxy
-forwards only `anthropic-beta`); the body is upgraded to current names as for every client. If a
-Messages target runs `2026-10-21`, the sampling parameters that version removes (`temperature`,
-`top_p`, `top_k`; 400 on every model per Anthropic's migration-2026-10-21 notes) become list entries
-for that target with action `drop+count`, and `CopilotMessagesWire` op 4 no longer applies there.
+forwards only `anthropic-beta`); the body is upgraded to current names as for every client.
+Anthropic's migration-2026-10-21 notes ("Breaking changes > Messages API") list three request-side
+changes, each with a ghcp action:
+
+1. `temperature`, `top_p`, `top_k` removed (400 on every model): `drop+count` (list rows below);
+   `CopilotMessagesWire` op 4 no longer applies on that target.
+2. A `document` block in an `assistant` message returns 400: the per-request version fallback in
+   the table above (no content is dropped or moved).
+3. A `text` block with non-empty `citations` in a `user` message, directly or inside a
+   `search_result` block, returns 400: `drop+count` of those `citations` keys via
+   `RemoveAtPath ... when messages_user_text_citations`.
+
+A target adopts the candidate only when all three are implemented and the activation probe covers
+them: the header is accepted; each of the three shapes is rejected unhandled and accepted after
+handling; and the fallback version is still accepted for the document case. Otherwise the target
+stays on its fallback and records why.
 
 **Deprecated-field list.** Every field the current official reference marks deprecated is on the
 per-wire list at `.harness/deprecated-fields.json`, so `deprecated-field-guard` (harness-and-ci.md)
@@ -238,8 +252,9 @@ action:
 - `upgrade`: an equivalent exists. When both spellings are present, the current one wins and the
   deprecated one is removed.
 - `drop+count`: no equivalent and not semantic. Removed as `lossy_field_ignored:<path>`.
-- `400`: no equivalent and semantic (decision 7). The field joins `SemanticFieldList`, so the
-  request fails `invalid_request_error` with `param` before dispatch.
+- `400`: no equivalent and semantic (decision 7). The facts scan rejects the request locally with
+  `invalid_request_error` and `param` before dispatch, in the goal that owns the wire; Goal 0007
+  later lists these fields in `SemanticFieldList` too.
 
 | Wire | Deprecated field | Action | Mapping / reason | ghc-proxy today |
 |---|---|---|---|---|
@@ -247,11 +262,13 @@ action:
 | Chat | `functions`, `function_call` | upgrade | `tools`, `tool_choice` (`"none"`/`"auto"` kept, `{name}` -> named function) | dropped by the rebuild |
 | Chat | assistant `function_call`; `role: "function"` messages | upgrade | `tool_calls[0]` with a scanner-synthesized `call_fn_<turn>` id; the following `function` message becomes `role: "tool"` with that `tool_call_id` | `role: "function"` rejected 400 by the role enum |
 | Chat | `prompt_cache_retention` | drop+count | no equivalent; the Chat allowlist drops it anyway | dropped by the rebuild |
-| Responses | `reasoning.generate_summary` | upgrade | `reasoning.summary` (same value set). Goal 0008 cites the dated reference line | forwarded |
+| Responses | `reasoning.generate_summary` | upgrade (unconfirmed) | `reasoning.summary` (same value set). The reference fetched 2026-12-16 shows no deprecation text, so this entry is pending a citable source: if Goal 0008 finds none, the owner decides between keeping the upgrade as an owner decision and forwarding the field as ghc-proxy does | forwarded |
+| Responses | MCP tool `connector_id` (`tools[*]` with `type: "mcp"`) | 400 | deprecated "for models released after September 1, 2026" in favor of `server_url`/`tunnel_id`, which address a different thing, so no equivalent; semantic (selects the server). Goal 0008 re-checks at activation whether Copilot needs it | forwarded (delta `deprecated-dropped`) |
 | Responses | `prompt_cache_retention` | drop+count | "Use `prompt_cache_options.ttl` instead", but retention is a maximum and `ttl` a minimum, so not equivalent; Copilot does not need it | forwarded (delta `deprecated-dropped`) |
 | Responses | `prompt` (saved prompts, shut down 2026-11-30) | 400 | semantic: it carries the instructions | forwarded (delta `deprecated-dropped`) |
 | Messages | top-level `output_format` (structured-outputs beta) | upgrade | `output_config.format`, merged into an existing `output_config`; an existing `output_config.format` wins | forwarded |
 | Messages (target on `2026-10-21` only) | `temperature`, `top_p`, `top_k` | drop+count | removed in that version, no equivalent | forwarded |
+| Messages (target on `2026-10-21` only) | non-empty `citations` on `user` text blocks, direct or inside `search_result` | drop+count | rejected in that version, no equivalent | forwarded |
 
 Each entry has a CodecTests fixture in the goal that owns the wire (Chat 0005, Messages 0006,
 Responses 0008), which also confirms it against the current OpenAI or Anthropic reference with a
@@ -303,10 +320,17 @@ Named predicates (`RemoveArrayElementsWhere`, or `RemoveAtPath ... when <predica
 | `responses_unresolvable_item` | `item_reference` items and orphan `function_call_output` items |
 | `subagent_marker_emptied` | elements whose text is empty after marker stripping: Chat messages (unless they carry `tool_calls`), Chat content parts, Messages messages and content blocks, `system` blocks, Responses `input` items and their content parts |
 | `responses_before_latest_compaction` | `input` items before the latest compaction item (`responsesApiAutoCompactInput`) |
+| `messages_user_text_citations` | (`RemoveAtPath when`) non-empty `citations` on a `text` block in a `user` message, directly or inside a `search_result` block |
 | `current_spelling_present` | (`RemoveAtPath when`) a deprecated key whose current spelling is also present in the same object |
 | `chat_empty_tool_calls` | (`RemoveAtPath when`) assistant `tool_calls` arrays of length 0 |
 
 Named transforms (`RewriteString`): `subagent_marker_strip`.
+
+**Ops on producer output.** An op whose path lies inside a `ReplaceSubtree` target (or a key that
+`RenameKey` moved into place) is applied to the producer's buffered output, in list order. Examples:
+Chat op 4 `chat_tool_normalize` on `tools[*]` written by `chat_legacy_functions_to_tools`; Messages
+ops 2-3 on the `output_config` written by op 0. The subtree is already buffered, so the request is
+still one forward pass.
 
 **Stateful frame producer.** One member only: `ResponsesStreamIdentityPatch`. It keeps per-stream
 `FrameFacts` (the first `response.id` seen, and an `output_index -> item.id` map) and applies

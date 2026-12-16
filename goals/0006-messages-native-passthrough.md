@@ -34,8 +34,12 @@ own dialect. `count_tokens` moves to 0007, where it counts over the IR instead o
      and capture.
    - Before activation, a dated probe against Copilot `/v1/messages` decides `anthropic-version`
      (candidate `2026-10-21`, fallback: no header) and records it in the canonical-ir.md version
-     table. If the candidate is adopted, `temperature`/`top_p`/`top_k` are dropped and counted for
-     that target (fixture), and the `anthropic-version` delta row applies.
+     table. The candidate is adopted only if all three migration-2026-10-21 request-side changes
+     are handled and probed (canonical-ir.md section 4): sampling params dropped and counted,
+     user-turn text `citations` dropped and counted, and an assistant-turn `document` sent with the
+     fallback version. Each has a fixture, and the `anthropic-version` delta row then applies.
+   - A fixture shows ops 2-3 (effort, `format.name` strip) applied to the `output_config` written
+     by op 0 (ops on producer output).
    - HostTests:
      - `X-Initiator: agent` is sent on every native request, including a first user-only turn;
      - native eligibility follows `ModelProfile`: a model lacking `structured_outputs`, in the
@@ -66,3 +70,6 @@ own dialect. `count_tokens` moves to 0007, where it counts over the IR instead o
 
 - Re-read the native sanitizer list and quirk sets at the reference commit; they move with upstream
   probes.
+- If Copilot and M365 end up on different `anthropic-version` values, make the target addressable
+  in fixture mode of `deprecated-field-guard` (for example `<case>.out.messages.<target>.json`, or
+  the captured `anthropic-version` header in captures mode) before adding target-only entries.

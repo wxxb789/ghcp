@@ -39,7 +39,9 @@ and `JsonStreamRewriter` exist and are reused by every later wire.
        `max_completion_tokens` wins), `functions`/`function_call` -> `tools`/`tool_choice`,
        assistant `function_call` + `role: "function"` -> `tool_calls` + `role: "tool"`,
        `prompt_cache_retention` dropped and counted; none is rejected. Each is built only from the
-       named legacy producers and `RemoveAtPath ... when current_spelling_present`;
+       named legacy producers and `RemoveAtPath ... when current_spelling_present`, and a
+       fixture shows `chat_tool_normalize` applied to the `tools` that
+       `chat_legacy_functions_to_tools` wrote (ops on producer output, canonical-ir.md section 5);
      - marker stripping, including a message emptied by it (removed unless it has `tool_calls`);
      - response/chunk projection with the `developer` role removed.
    - `deprecated-field-guard` exists with the Chat list in `.harness/deprecated-fields.json`, runs
