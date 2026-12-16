@@ -455,7 +455,8 @@ module Smoke =
             recordCase results "Goal 0004b check-usage prints the quota lines" (fun () ->
                 let home = Path.Combine(scratch.FullName, "usage-home")
                 writeConfig home """{"editorVersionLocalProbe":false}""" false
-                let mockPort, mock = startMock root mockExecutable (Path.Combine(scratch.FullName, "usage-capture")) []
+                let capture = Path.Combine(scratch.FullName, "usage-capture")
+                let mockPort, mock = startMock root mockExecutable capture []
 
                 withChild mock (fun _ ->
                     let mockUrl = localUrl mockPort
@@ -466,7 +467,7 @@ module Smoke =
                               "GHCP_GITHUB_TOKEN", Some "mock-github-token"
                               "GHCP_GITHUB_API_BASE_URL", Some mockUrl
                               "GHCP_GITHUB_BASE_URL", Some mockUrl
-                              "GHCP_EDITOR_VERSION_URL", Some "off" ]
+                              yield! editorMockEnv mockUrl ]
                             (Some timeout)
                             ghcpExecutable
                             [ "check-usage" ]
@@ -490,7 +491,17 @@ module Smoke =
                             run.ExitCode
                             missing
                             (truncate (Encoding.UTF8.GetBytes run.Stdout)))
-                    sprintf "exit %d, %d quota lines" run.ExitCode expected.Length))
+                    let usageVersion = capturedEditorVersion capture "/copilot_internal/user"
+
+                    require
+                        (usageVersion = Some "vscode/1.999.888")
+                        (sprintf "usage carries %A" usageVersion)
+
+                    sprintf
+                        "exit %d, %d quota lines, usage carries %s"
+                        run.ExitCode
+                        expected.Length
+                        (defaultArg usageVersion "?")))
         finally
             Directory.Delete(scratch.FullName, recursive = true)
 

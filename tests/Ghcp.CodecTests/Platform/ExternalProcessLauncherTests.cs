@@ -68,13 +68,29 @@ public sealed class ExternalProcessLauncherTests
             if (OperatingSystem.IsWindows())
             {
                 File.WriteAllText(batch, "@echo off\r\necho 1.2.3\r\n");
+                File.WriteAllText(Path.Combine(directory, "fake.bat"), "@echo off\r\necho 1.2.3\r\n");
 
-                await Assert.That(async () => await launcher.RunAsync(
-                        batch,
-                        [],
-                        TimeSpan.FromSeconds(30),
-                        ct))
-                    .Throws<ArgumentException>();
+                // Win32 drops trailing dots and spaces and reads `::$DATA` as the same file, so each of
+                // these reaches the batch launcher unless the refusal normalizes the name first.
+                string[] refusedPaths =
+                [
+                    batch,
+                    Path.Combine(directory, "FAKE.CMD"),
+                    Path.Combine(directory, "fake.bat "),
+                    Path.Combine(directory, "fake.cmd."),
+                    Path.Combine(directory, "fake.bat."),
+                    Path.Combine(directory, "fake.cmd::$DATA"),
+                ];
+
+                foreach (string refusedPath in refusedPaths)
+                {
+                    await Assert.That(async () => await launcher.RunAsync(
+                            refusedPath,
+                            [],
+                            TimeSpan.FromSeconds(30),
+                            ct))
+                        .Throws<ArgumentException>();
+                }
             }
             else
             {
@@ -103,22 +119,135 @@ public sealed class ExternalProcessLauncherTests
     {
         var clock = new TimerObservingFakeTimeProvider();
         IExternalProcessLauncher launcher = CurrentLauncher(new ConfigPlatformEnvironment(), clock);
+        string directory = NewTempDirectory();
 
-        (string fileName, string[] arguments) = OperatingSystem.IsWindows()
-            ? (Path.Combine(Environment.SystemDirectory, "cmd.exe"), new[] { "/d", "/c", "ping", "-n", "60", "127.0.0.1" })
-            : ("/bin/sh", new[] { "-c", "sleep 30" });
+        try
+        {
+            // The script starts a grandchild that inherits stdout, then writes the marker: only after
+            // that does the test pass the deadline, so the tree exists when it is killed. A parent-only
+            // kill leaves the grandchild holding the pipe, so the read never sees EOF.
+            string marker = Path.Combine(directory, "ready");
+            bool windows = OperatingSystem.IsWindows();
+            string script = Path.Combine(directory, windows ? "tree.cmd" : "tree.sh");
+            (string fileName, string[] arguments) = windows
+                ? (Path.Combine(Environment.SystemDirectory, "cmd.exe"), new[] { "/d", "/c", script })
+                : ("/bin/sh", new[] { script });
 
-        Task<ExternalProcessResult> run = launcher.RunAsync(
-            fileName,
-            arguments,
-            TimeSpan.FromSeconds(3),
-            ct);
-        await Assert.That(clock.CreatedTimerCount).IsGreaterThan(0);
+            File.WriteAllText(
+                script,
+                windows
+                    ? $"@echo off\r\nstart /b ping -n 60 127.0.0.1\r\necho ready>\"{marker}\"\r\nping -n 60 127.0.0.1\r\n"
+                    : $"#!/bin/sh\nsleep 30 &\necho ready > '{marker}'\nsleep 30\n");
+            if (!windows)
+            {
+                File.SetUnixFileMode(script, UnixFileMode.UserRead | UnixFileMode.UserExecute);
+            }
 
-        clock.Advance(TimeSpan.FromSeconds(3));
-        ExternalProcessResult result = await run;
+            using var watcher = new FileSystemWatcher(directory);
+            var ready = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            watcher.Created += (_, args) =>
+            {
+                if (string.Equals(args.Name, Path.GetFileName(marker), StringComparison.Ordinal))
+                {
+                    ready.TrySetResult();
+                }
+            };
+            watcher.EnableRaisingEvents = true;
 
-        await Assert.That(result.TimedOut).IsTrue();
+            Task<ExternalProcessResult> run = launcher.RunAsync(
+                fileName,
+                arguments,
+                TimeSpan.FromSeconds(3),
+                ct);
+            await Assert.That(clock.CreatedTimerCount).IsGreaterThan(0);
+
+            await ready.Task.WaitAsync(TimeSpan.FromSeconds(10), ct);
+            clock.Advance(TimeSpan.FromSeconds(3));
+            ExternalProcessResult result = await run.WaitAsync(TimeSpan.FromSeconds(5), ct);
+
+            await Assert.That(result.TimedOut).IsTrue();
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    [Test]
+    public async Task ARealChildExitCodeIsReported(CancellationToken ct)
+    {
+        IExternalProcessLauncher launcher = CurrentLauncher(new ConfigPlatformEnvironment(), TimeProvider.System);
+
+        ExternalProcessResult result = OperatingSystem.IsWindows()
+            ? await launcher.RunAsync(
+                Path.Combine(Environment.SystemDirectory, "cmd.exe"),
+                ["/d", "/c", "exit", "3"],
+                TimeSpan.FromSeconds(30),
+                ct)
+            : await launcher.RunAsync("/bin/sh", ["-c", "exit 3"], TimeSpan.FromSeconds(30), ct);
+
+        await Assert.That(result.ExitCode).IsEqualTo(3);
+        await Assert.That(result.TimedOut).IsFalse();
+    }
+
+    [Test]
+    public async Task ThePathSearchRequiresTheExecuteBitOnUnixAndOnlyARealImageOnWindows(CancellationToken ct)
+    {
+        var environment = new ConfigPlatformEnvironment();
+        IExternalProcessLauncher launcher = CurrentLauncher(environment, TimeProvider.System);
+
+        if (OperatingSystem.IsWindows())
+        {
+            // Windows has no execute bit: a bare name found on PATH still starts the PE image.
+            environment.Vars["PATH"] = Environment.SystemDirectory;
+            ExternalProcessResult result = await launcher.RunAsync(
+                "cmd.exe",
+                ["/d", "/c", "echo", "1.2.3"],
+                TimeSpan.FromSeconds(30),
+                ct);
+
+            await Assert.That(result.ExitCode).IsEqualTo(0);
+            await Assert.That(result.StandardOutput.Trim()).IsEqualTo("1.2.3");
+            return;
+        }
+
+        string directory = NewTempDirectory();
+        try
+        {
+            string notExecutable = Path.Combine(directory, "first");
+            string executable = Path.Combine(directory, "second");
+            Directory.CreateDirectory(notExecutable);
+            Directory.CreateDirectory(executable);
+
+            File.WriteAllText(Path.Combine(notExecutable, "code"), "#!/bin/sh\necho 1.0.0\n");
+            string script = Path.Combine(executable, "code");
+            File.WriteAllText(script, "#!/bin/sh\necho 9.8.7\n");
+            File.SetUnixFileMode(
+                script,
+                UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+
+            // execvp skips a PATH hit it may not execute instead of failing the lookup.
+            environment.Vars["PATH"] = notExecutable + Path.PathSeparator + executable;
+            ExternalProcessResult result = await launcher.RunAsync(
+                "code",
+                ["--version"],
+                TimeSpan.FromSeconds(30),
+                ct);
+
+            await Assert.That(result.StandardOutput.Trim()).IsEqualTo("9.8.7");
+
+            environment.Vars["PATH"] = notExecutable;
+            await Assert.That(async () => await launcher.RunAsync(
+                    "code",
+                    ["--version"],
+                    TimeSpan.FromSeconds(30),
+                    ct))
+                .Throws<FileNotFoundException>();
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
     }
 
     [Test]

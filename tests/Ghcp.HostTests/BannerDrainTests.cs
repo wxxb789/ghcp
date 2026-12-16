@@ -24,7 +24,9 @@ public sealed class BannerDrainTests
 
         try
         {
-            var environment = new TestHostEnvironment(home, new() { ["GHCP_HOME"] = home });
+            var environment = new TestHostEnvironment(
+                home,
+                new() { ["GHCP_HOME"] = home, ["GHCP_EDITOR_VERSION_URL"] = "off" });
             using var cancellation = new CancellationTokenSource();
             Task<int> run = StartCommand.RunAsync(
                 new StartCommandOptions("127.0.0.1", port.ToString(), MockCredentials.GitHubToken, mock.Url)
@@ -79,7 +81,9 @@ public sealed class BannerDrainTests
 
         try
         {
-            var environment = new TestHostEnvironment(home, new() { ["GHCP_HOME"] = home });
+            var environment = new TestHostEnvironment(
+                home,
+                new() { ["GHCP_HOME"] = home, ["GHCP_EDITOR_VERSION_URL"] = "off" });
             int exitCode = await StartCommand.RunAsync(
                 new StartCommandOptions("127.0.0.1", port.ToString(), MockCredentials.GitHubToken, mock.Url)
                 {
@@ -112,7 +116,9 @@ public sealed class BannerDrainTests
 
         try
         {
-            var environment = new TestHostEnvironment(home, new() { ["GHCP_HOME"] = home });
+            var environment = new TestHostEnvironment(
+                home,
+                new() { ["GHCP_HOME"] = home, ["GHCP_EDITOR_VERSION_URL"] = "off" });
             int exitCode = await StartCommand.RunAsync(
                 new StartCommandOptions("127.0.0.1", FindFreePort().ToString(), MockCredentials.GitHubToken, mock.Url)
                 {

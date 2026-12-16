@@ -184,7 +184,7 @@ public sealed partial class EditorVersionResolver
             }
 
             string? value = version.GetString();
-            if (string.IsNullOrEmpty(value) || HasControlCharacter(value))
+            if (string.IsNullOrEmpty(value) || !IsPrintableAscii(value))
             {
                 return null;
             }
@@ -197,18 +197,21 @@ public sealed partial class EditorVersionResolver
         }
     }
 
-    // ghcp rejects a value that could carry a header line break; no realistic install has one.
-    private static bool HasControlCharacter(string value)
+    // Only printable ASCII reaches a header: a control character is a header-injection risk, and any
+    // non-ASCII character makes HttpClient reject the value on every request. Such a file is skipped,
+    // so the remote value or the constant wins instead of a per-request outage; no realistic install
+    // has one.
+    private static bool IsPrintableAscii(string value)
     {
         foreach (char c in value)
         {
-            if (char.IsControl(c))
+            if (c < 0x20 || c > 0x7e)
             {
-                return true;
+                return false;
             }
         }
 
-        return false;
+        return true;
     }
 
     private static async Task<byte[]> ReadCappedAsync(

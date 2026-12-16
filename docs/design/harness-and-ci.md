@@ -233,8 +233,9 @@ line carries the request's `editor-version` value as `editorVersion`.
   captured token exchange and chat carry `editor-version: vscode/1.999.888`.
 - With the remote probe `off` and a temp `package.json` under an injected `LOCALAPPDATA` (Windows) or a `0755`
   `code` script on an injected `PATH` (Unix), the captured chat carries `editor-version: vscode/9.8.7`.
-- `ghcp check-usage` (GitHub token and API base on the mock, remote probe `off`) exits 0 and prints the six
-  quota lines from the mock fixture (premium 3/300, chat entitlement 0, completions 750/1000).
+- `ghcp check-usage` (GitHub token and API base on the mock, editor URL on the mock, local probe off) exits 0,
+  prints the six quota lines from the mock fixture (premium 3/300, chat entitlement 0, completions 750/1000) and
+  its own `/copilot_internal/user` request carries `editor-version: vscode/1.999.888`.
 
 ## `.harness/` modules
 

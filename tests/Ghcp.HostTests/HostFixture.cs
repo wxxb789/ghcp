@@ -21,12 +21,6 @@ public static class HostFixture
     /// <summary>The editor-version URL every HostTest resolves against; the mock serves it.</summary>
     public const string EditorVersionUrl = "https://" + EditorApiHost + "/__mock/editor-version";
 
-    static HostFixture()
-    {
-        // Tests never leave loopback: the process's default environment points at the fixture host.
-        Environment.SetEnvironmentVariable("GHCP_EDITOR_VERSION_URL", EditorVersionUrl);
-    }
-
     public static string RepoRoot()
     {
         DirectoryInfo? directory = new DirectoryInfo(AppContext.BaseDirectory);

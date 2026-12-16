@@ -17,7 +17,7 @@ public static class ChildProcessRunner
     public static async Task<ExternalProcessResult> RunAsync(
         IPlatformEnvironment environment,
         TimeProvider timeProvider,
-        bool refuseBatchFiles,
+        ChildProcessRules rules,
         string fileName,
         IReadOnlyList<string> arguments,
         TimeSpan deadline,
@@ -28,7 +28,7 @@ public static class ChildProcessRunner
         ArgumentException.ThrowIfNullOrEmpty(fileName);
         ArgumentNullException.ThrowIfNull(arguments);
 
-        if (refuseBatchFiles
+        if (rules.RefuseBatchFiles
             && (IsBatchFile(fileName)))
         {
             throw new ArgumentException(
@@ -36,9 +36,9 @@ public static class ChildProcessRunner
                 nameof(fileName));
         }
 
-        string executable = ResolveExecutable(environment, fileName);
+        string executable = ResolveExecutable(environment, rules.RequireExecutableBit, fileName);
 
-        if (refuseBatchFiles && IsBatchFile(executable))
+        if (rules.RefuseBatchFiles && IsBatchFile(executable))
         {
             throw new ArgumentException(
                 "refusing to start a batch file without a shell",
@@ -100,12 +100,25 @@ public static class ChildProcessRunner
 
     private static bool IsBatchFile(string path)
     {
-        string extension = Path.GetExtension(path);
+        // Win32 normalizes a name before it looks at the file: trailing dots and spaces are dropped and
+        // `name.cmd::$DATA` names that file's default stream. `fake.cmd.` therefore reaches the very
+        // batch launcher the refusal exists to stop (CVE-2024-27980), so normalize before the check.
+        string name = Path.GetFileName(path);
+        const string AlternateDataStream = "::$DATA";
+        if (name.EndsWith(AlternateDataStream, StringComparison.OrdinalIgnoreCase))
+        {
+            name = name[..^AlternateDataStream.Length];
+        }
+
+        string extension = Path.GetExtension(name.TrimEnd('.', ' '));
         return string.Equals(extension, ".cmd", StringComparison.OrdinalIgnoreCase)
             || string.Equals(extension, ".bat", StringComparison.OrdinalIgnoreCase);
     }
 
-    private static string ResolveExecutable(IPlatformEnvironment environment, string fileName)
+    private static string ResolveExecutable(
+        IPlatformEnvironment environment,
+        bool requireExecutableBit,
+        string fileName)
     {
         if (Path.IsPathRooted(fileName))
         {
@@ -126,7 +139,7 @@ public static class ChildProcessRunner
                 }
 
                 string candidate = Path.Join(directory, fileName);
-                if (File.Exists(candidate))
+                if (File.Exists(candidate) && (!requireExecutableBit || HasExecuteBit(candidate)))
                 {
                     return candidate;
                 }
@@ -134,6 +147,27 @@ public static class ChildProcessRunner
         }
 
         throw new FileNotFoundException($"{fileName} was not found on PATH");
+    }
+
+    // execvp skips a PATH hit the caller may not execute instead of failing the whole lookup.
+    private static bool HasExecuteBit(string path)
+    {
+        if (OperatingSystem.IsWindows())
+        {
+            return true;
+        }
+
+        UnixFileMode mode;
+        try
+        {
+            mode = File.GetUnixFileMode(path);
+        }
+        catch (IOException)
+        {
+            return false;
+        }
+
+        return (mode & (UnixFileMode.UserExecute | UnixFileMode.GroupExecute | UnixFileMode.OtherExecute)) != 0;
     }
 
     private static async Task<string> ReadCappedAsync(StreamReader reader)

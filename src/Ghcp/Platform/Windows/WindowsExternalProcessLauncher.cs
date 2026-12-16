@@ -42,7 +42,7 @@ public sealed class WindowsExternalProcessLauncher : IExternalProcessLauncher
         ChildProcessRunner.RunAsync(
             _environment,
             _timeProvider,
-            refuseBatchFiles: true,
+            ChildProcessRules.Windows,
             fileName,
             arguments,
             deadline,

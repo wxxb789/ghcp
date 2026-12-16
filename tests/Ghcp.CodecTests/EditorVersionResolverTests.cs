@@ -368,6 +368,30 @@ public sealed class EditorVersionResolverTests
         }
     }
 
+    [Test]
+    [Arguments("\"1.2.3\u00e9\"")]
+    [Arguments("\"1.2.3\u2028\"")]
+    public async Task APackageJsonVersionWithANonAsciiCharacterIsSkipped(string versionJson)
+    {
+        // A non-ASCII value would make HttpClient reject the editor-version header on every request;
+        // the file is skipped at read time instead, so the next candidate or the constant wins.
+        string skipped = NewPackageJson("{\"version\":" + versionJson + "}");
+        string valid = NewPackageJson("""{"version":"3.2.1"}""");
+        try
+        {
+            var resolver = CreateResolver(
+                url: "off",
+                probe: new EditorVersionProbeDouble { PackageJsonCandidates = [skipped, valid] });
+
+            await Assert.That(await resolver.ResolveAsync(CancellationToken.None)).IsEqualTo("3.2.1");
+        }
+        finally
+        {
+            DeleteDirectory(skipped);
+            DeleteDirectory(valid);
+        }
+    }
+
     private static EditorVersionDelegateHandler Respond(string? pkgver) =>
         new((_, _) => Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
         {

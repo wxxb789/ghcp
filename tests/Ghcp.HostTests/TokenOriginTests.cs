@@ -104,7 +104,12 @@ public sealed class TokenOriginTests
             using var exitErr = new StringWriter();
             int exitCode = await StartCommand.RunAsync(
                 new StartCommandOptions("127.0.0.1", "4141", null, null),
-                ghOnlyEnv, clock, exitOut, exitErr, CancellationToken.None);
+                ghOnlyEnv,
+                clock,
+                exitOut,
+                exitErr,
+                CancellationToken.None,
+                bootstrapPrimaryHandlerFactory: () => handler);
             await Assert.That(exitCode).IsEqualTo(2);
             string exitMessage = exitErr.ToString();
             await Assert.That(exitMessage.Contains("--github-token", StringComparison.Ordinal)).IsTrue();

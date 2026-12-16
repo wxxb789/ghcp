@@ -117,7 +117,8 @@ public static class StartCommand
         TimeProvider timeProvider,
         TextWriter consoleOut,
         TextWriter consoleError,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        Func<HttpMessageHandler>? bootstrapPrimaryHandlerFactory = null)
     {
         ArgumentNullException.ThrowIfNull(requested);
         ArgumentNullException.ThrowIfNull(environment);
@@ -188,8 +189,14 @@ public static class StartCommand
 
         var bootstrapServices = new ServiceCollection();
         PlatformRegistration.AddGhcpPlatform(bootstrapServices, environment, timeProvider);
-        CopilotHttpClientSetup.AddGitHubClient(bootstrapServices, primaryHandlerFactory: null, proxy);
-        CopilotHttpClientSetup.AddEditorVersionClient(bootstrapServices, primaryHandlerFactory: null, proxy);
+        CopilotHttpClientSetup.AddGitHubClient(
+            bootstrapServices,
+            bootstrapPrimaryHandlerFactory,
+            proxy);
+        CopilotHttpClientSetup.AddEditorVersionClient(
+            bootstrapServices,
+            bootstrapPrimaryHandlerFactory,
+            proxy);
         bootstrapServices.AddLogging(logging => logging.SetMinimumLevel(
             options.Verbose.Value ? LogLevel.Debug : LogLevel.Warning));
         bootstrapServices.AddSingleton<GitHubTokenStore.GitHubTokenStore>();

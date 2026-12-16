@@ -8,6 +8,10 @@ namespace Ghcp.HostTests;
 
 public sealed class ConfigCommandTests
 {
+    // `start` initializes the catalog (and exchanges the token) before it binds, so a test that gets
+    // that far must point the GitHub API at loopback: the default would be a real api.github.com call.
+    private const string LoopbackUpstream = "http://127.0.0.1:1/";
+
     [Test]
     public async Task StartAndAuthRefuseANonEmptyGheDomain()
     {
@@ -59,7 +63,9 @@ public sealed class ConfigCommandTests
                 Path.Combine(home, "config.json"),
                 """{"accountRouting":{"baseHostname":"base.localhost","defaultAccount":"default"}}""");
 
-            var environment = new TestHostEnvironment(home, new() { ["GHCP_HOME"] = home });
+            var environment = new TestHostEnvironment(
+                home,
+                new() { ["GHCP_HOME"] = home, ["GHCP_EDITOR_VERSION_URL"] = "off" });
             using var output = new StringWriter();
             using var error = new StringWriter();
 
@@ -116,7 +122,11 @@ public sealed class ConfigCommandTests
             """{"accountRouting":{"baseHostname":"bad host!","defaultAccount":"x"}}""",
             "auth",
             "--account",
-            "work");
+            "work",
+            "--github-base-url",
+            LoopbackUpstream,
+            "--github-api-base-url",
+            LoopbackUpstream);
         (int baseExit, _, string baseError) = await RunAsync(
             """{"githubBaseUrl":"ftp://h"}""",
             "auth",
@@ -163,6 +173,8 @@ public sealed class ConfigCommandTests
             "--verbose",
             "--github-token",
             "ghu_FAKE_VERBOSE_SECRET_0001",
+            "--github-api-base-url",
+            LoopbackUpstream,
             "--port",
             occupied.Port.ToString());
 
@@ -183,6 +195,8 @@ public sealed class ConfigCommandTests
             "start",
             "--github-token",
             "ghu_FAKE_VERBOSE_SECRET_0002",
+            "--github-api-base-url",
+            LoopbackUpstream,
             "--port",
             occupied.Port.ToString());
 
@@ -213,7 +227,9 @@ public sealed class ConfigCommandTests
                 File.WriteAllText(Path.Combine(home, "config.json"), config);
             }
 
-            var environment = new TestHostEnvironment(home, new() { ["GHCP_HOME"] = home });
+            var environment = new TestHostEnvironment(
+                home,
+                new() { ["GHCP_HOME"] = home, ["GHCP_EDITOR_VERSION_URL"] = "off" });
             using var output = new StringWriter();
             using var error = new StringWriter();
 

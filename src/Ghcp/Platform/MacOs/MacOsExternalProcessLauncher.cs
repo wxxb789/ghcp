@@ -44,7 +44,7 @@ public sealed class MacOsExternalProcessLauncher : IExternalProcessLauncher
         ChildProcessRunner.RunAsync(
             _environment,
             _timeProvider,
-            refuseBatchFiles: false,
+            ChildProcessRules.Unix,
             fileName,
             arguments,
             deadline,

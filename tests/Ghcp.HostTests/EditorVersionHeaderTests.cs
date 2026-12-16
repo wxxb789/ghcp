@@ -4,6 +4,7 @@ using System.Text.Json;
 using Ghcp.Features.AuthCommand;
 using Ghcp.Features.CopilotRequestHeaders;
 using Ghcp.Features.GhcpConfiguration;
+using Ghcp.Features.StartCommand;
 using Ghcp.Hosting;
 using Ghcp.MockUpstream;
 using Ghcp.Platform;
@@ -217,6 +218,50 @@ public sealed class EditorVersionHeaderTests
         }
     }
 
+    [Test, Timeout(15_000)]
+    public async Task AStartWithoutAnExplicitEditorUrlResolvesThroughTheGuardAndNeverASocket(CancellationToken ct)
+    {
+        string home = NewTempDirectory();
+        var editorHandler = new RecordingHandler(
+            () => new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = new StringContent("pkgver=" + MockEndpointMap.EditorVersion),
+            });
+
+        try
+        {
+            // No GHCP_EDITOR_VERSION_URL in the dictionary: the fixture default must be the mock host,
+            // not the product's AUR default, and the bootstrap editor client must go through the guard.
+            var environment = new TestHostEnvironment(
+                home,
+                new Dictionary<string, string>(StringComparer.Ordinal) { ["GHCP_HOME"] = home });
+            using var output = new StringWriter();
+            using var error = new StringWriter();
+
+            int exit = await StartCommand.RunAsync(
+                new StartCommandOptions("127.0.0.1", "4141", GitHubToken: null, GitHubApiBaseUrl: null),
+                environment,
+                TimeProvider.System,
+                output,
+                error,
+                ct,
+                bootstrapPrimaryHandlerFactory: () => new MockBaseGuard(editorHandler));
+
+            // The next bootstrap step is the origin: non-interactive with no token exits 2.
+            await Assert.That(exit).IsEqualTo(2);
+            await Assert.That(error.ToString()).Contains("--github-token");
+
+            List<Uri> requests = editorHandler.Requests;
+            await Assert.That(requests.Count).IsEqualTo(1);
+            await Assert.That(requests[0].Host).IsEqualTo(HostFixture.EditorApiHost);
+            await Assert.That(requests[0].AbsolutePath).IsEqualTo(MockEndpointMap.EditorVersionPath);
+        }
+        finally
+        {
+            Directory.Delete(home, recursive: true);
+        }
+    }
+
     private static HttpResponseMessage Json(string json) =>
         new(HttpStatusCode.OK) { Content = new StringContent(json, Encoding.UTF8, "application/json") };
 
@@ -228,6 +273,37 @@ public sealed class EditorVersionHeaderTests
     }
 
     private sealed record CapturedRequest(string Path, string? EditorVersion);
+
+    private sealed class RecordingHandler : HttpMessageHandler
+    {
+        private readonly Func<HttpResponseMessage> _response;
+        private readonly List<Uri> _requests = [];
+
+        public RecordingHandler(Func<HttpResponseMessage> response) => _response = response;
+
+        public List<Uri> Requests
+        {
+            get
+            {
+                lock (_requests)
+                {
+                    return [.. _requests];
+                }
+            }
+        }
+
+        protected override Task<HttpResponseMessage> SendAsync(
+            HttpRequestMessage request,
+            CancellationToken cancellationToken)
+        {
+            lock (_requests)
+            {
+                _requests.Add(request.RequestUri!);
+            }
+
+            return Task.FromResult(_response());
+        }
+    }
 
     private static List<CapturedRequest> ReadCapture(string captureDirectory)
     {

@@ -1,4 +1,5 @@
 using System.Text;
+using System.Text.Json;
 using Ghcp.Features.CheckUsageCommand;
 using Ghcp.Features.GitHubTokenStore;
 using Ghcp.MockUpstream;
@@ -13,6 +14,8 @@ public sealed class CheckUsageCommandTests
 {
     private const string DefaultConfig =
         """{"editorVersionUrl":"off","editorVersionLocalProbe":false}""";
+
+    private const string LocalProbeOffConfig = """{"editorVersionLocalProbe":false}""";
 
     private const string FakeGitHubToken = "ghu_FAKE_CHECK_USAGE_SECRET_0001";
 
@@ -76,6 +79,76 @@ public sealed class CheckUsageCommandTests
         finally
         {
             Directory.Delete(home, recursive: true);
+            await HostFixture.StopAsync(mock);
+        }
+    }
+
+    [Test, Timeout(15_000)]
+    public async Task AnInvalidUsageBodyExitsOneWithoutPrintingQuotas(CancellationToken ct)
+    {
+        (WebApplication mock, TestServer server, _) = await HostFixture.StartMockAsync();
+        string home = NewHome(DefaultConfig);
+
+        try
+        {
+            using HttpClient mockClient = server.CreateClient();
+            using var content = new StringContent(
+                """{"usageBody":"<html>not json</html>"}""",
+                Encoding.UTF8,
+                "application/json");
+            using HttpResponseMessage control = await mockClient.PostAsync(MockEndpointMap.ControlPath, content, ct);
+            await Assert.That((int)control.StatusCode).IsEqualTo(204);
+
+            (int exit, string stdout, string stderr) = await RunAsync(
+                home,
+                server,
+                ct,
+                githubToken: FakeGitHubToken);
+
+            await Assert.That(exit).IsEqualTo(1);
+            await Assert.That(stdout).IsEqualTo(string.Empty);
+            await Assert.That(stderr).Contains("Failed to fetch Copilot usage: the usage response is not valid");
+        }
+        finally
+        {
+            Directory.Delete(home, recursive: true);
+            await HostFixture.StopAsync(mock);
+        }
+    }
+
+    [Test, Timeout(15_000)]
+    public async Task TheUsageRequestCarriesTheResolvedEditorVersion(CancellationToken ct)
+    {
+        string captureDirectory = Path.Combine(
+            Path.GetTempPath(),
+            "ghcp-check-usage-capture-" + Guid.NewGuid().ToString("N"));
+        (WebApplication mock, TestServer server, _) = await HostFixture.StartMockAsync(
+            captureDirectory: captureDirectory);
+        string home = NewHome(LocalProbeOffConfig);
+
+        try
+        {
+            (int exit, string stdout, _) = await RunAsync(
+                home,
+                server,
+                ct,
+                editorVersionUrl: HostFixture.EditorVersionUrl);
+
+            await Assert.That(exit).IsEqualTo(0);
+            await Assert.That(stdout).Contains("Copilot Usage (plan: individual)");
+            await Assert.That(CapturedEditorVersion(captureDirectory, MockEndpointMap.UsagePath))
+                .IsEqualTo("vscode/" + MockEndpointMap.EditorVersion);
+            await Assert.That(mock.Services.GetRequiredService<MockControlState>()
+                .GetPathCount(MockEndpointMap.EditorVersionPath)).IsEqualTo(1);
+        }
+        finally
+        {
+            Directory.Delete(home, recursive: true);
+            if (Directory.Exists(captureDirectory))
+            {
+                Directory.Delete(captureDirectory, recursive: true);
+            }
+
             await HostFixture.StopAsync(mock);
         }
     }
@@ -239,12 +312,13 @@ public sealed class CheckUsageCommandTests
     private static TestHostEnvironment EnvironmentFor(
         string home,
         string? githubToken,
-        bool interactive)
+        bool interactive,
+        string editorVersionUrl = "off")
     {
         var vars = new Dictionary<string, string>(StringComparer.Ordinal)
         {
             ["GHCP_HOME"] = home,
-            ["GHCP_EDITOR_VERSION_URL"] = "off",
+            ["GHCP_EDITOR_VERSION_URL"] = editorVersionUrl,
             ["GHCP_GITHUB_BASE_URL"] = "https://github.api.test/",
             ["GHCP_GITHUB_API_BASE_URL"] = "https://github.api.test/",
         };
@@ -262,9 +336,10 @@ public sealed class CheckUsageCommandTests
         TestServer? server,
         CancellationToken ct,
         string? githubToken = MockCredentials.GitHubToken,
-        bool interactive = false)
+        bool interactive = false,
+        string editorVersionUrl = "off")
     {
-        var environment = EnvironmentFor(home, githubToken, interactive);
+        var environment = EnvironmentFor(home, githubToken, interactive, editorVersionUrl);
         using var output = new StringWriter();
         using var error = new StringWriter();
 
@@ -277,6 +352,24 @@ public sealed class CheckUsageCommandTests
             cancellationToken: ct);
 
         return (exit, output.ToString(), error.ToString());
+    }
+
+    private static string? CapturedEditorVersion(string captureDirectory, string path)
+    {
+        foreach (string file in Directory.GetFiles(captureDirectory, "*.jsonl"))
+        {
+            foreach (string line in File.ReadAllLines(file))
+            {
+                using JsonDocument document = JsonDocument.Parse(line);
+                JsonElement root = document.RootElement;
+                if (root.GetProperty(MockCaptureWriter.PathKey).GetString() == path)
+                {
+                    return root.GetProperty(MockCaptureWriter.EditorVersionKey).GetString();
+                }
+            }
+        }
+
+        return null;
     }
 
     private static string NewHome(string config)

@@ -101,6 +101,7 @@ public sealed class EnvProxyTests
                     ["GHCP_HOME"] = home,
                     ["GHCP_USE_ENV_PROXY"] = "1",
                     ["HTTP_PROXY"] = value,
+                    ["GHCP_EDITOR_VERSION_URL"] = "off",
                 });
             using var output = new StringWriter();
             using var error = new StringWriter();

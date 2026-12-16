@@ -2,6 +2,7 @@
 
 Branch: `feat/0004b-editor-version-check-usage`, stacked on the unmerged 0004 branch (base `973b4ae`).
 Implementation host: Windows 11 (`win-x64`), .NET SDK 11.0.101; Node v26.15.0 and Bun 1.4.5 present.
+Linux x64 was also run locally in `mcr.microsoft.com/dotnet/sdk:11.0` as a non-root user (below).
 Because the PR CI run on the final pushed head does not exist in the implement stage (no push), the
 contract file and `docs/design.md` stay `Ready (implemented ...; done on merge with PR CI green)`.
 
@@ -13,94 +14,126 @@ contract file and `docs/design.md` stay `Ready (implemented ...; done on merge w
   Rows: `Remote - extraCaCertsPath` and the 0004c portion of `docs/design/security.md` - **deferred to 0004c**.
 - Everything else in the contract is implemented.
 
+## Fix round r1 (accepted dispositions from `g0004b-findings-r1.md`)
+
+| Finding | Change | Proof |
+|---|---|---|
+| P0-1 HostTests reached `aur.archlinux.org` | `HostFixture` no longer writes process env; every `TestHostEnvironment` defaults `GHCP_EDITOR_VERSION_URL` to the fixture mock (a case that must not probe sets `off`); `StartCommand.RunAsync` takes `bootstrapPrimaryHandlerFactory` and wires it into the editor-version and GitHub bootstrap clients; new `AStartWithoutAnExplicitEditorUrlResolvesThroughTheGuardAndNeverASocket` starts with a bare env and a `MockBaseGuard` | D2/D3/D6 red logs; a test-wide recording probe (temporary, not committed) showed **zero** non-loopback requests over the whole HostTests suite. Before that gap was closed, the same probe recorded three real `editor.api.test` GETs from the `ConfigCommandTests` helper, and a detailed run of the same tests showed a real `api.github.com` token exchange |
+| P1-1 grouped mutation logs | all previous logs deleted, one mutation per run, one red and one green log per mutation, 37 mutations | this document's table + `Q:/repos/ghcp-wt/g0004b-mutation-logs/` (74 files) |
+| P1-2 batch refusal bypassed by a trailing dot | `IsBatchFile` normalizes the file name first (Win32 trailing dots/spaces, `::$DATA`, case) | I1 red log; C2 red log |
+| P1-3 `check-usage` header unproven | new `TheUsageRequestCarriesTheResolvedEditorVersion` (mock editor URL, captured `/copilot_internal/user`), and the smoke case now asserts the captured header | I2 red log; smoke line `usage carries vscode/1.999.888` |
+| P2-1 tree kill unproven | the test script starts a grandchild that inherits stdout and writes a marker; the test advances the fake clock only after the marker exists | I3 red log (`entireProcessTree: false` hangs the read) |
+| P2-2 real non-zero exit unproven | `ARealChildExitCodeIsReported` runs `cmd /d /c exit 3` / `sh -c 'exit 3'` | I4 red log |
+| P2-3 invalid usage body exit unproven | `AnInvalidUsageBodyExitsOneWithoutPrintingQuotas` with the mock's `usageBody` control | I5 red log |
+| P2-4 Unix PATH ignored the execute bit | `ChildProcessRunner` takes `ChildProcessRules`; the Unix rule requires an execute bit and skips a non-executable PATH hit | I6 red log on linux-x64 (docker, non-root); 233/233 green there after restore |
+| P2-5 non-ASCII `package.json` version threw per request | the value must be printable ASCII, otherwise the file is skipped and the next candidate or the constant wins | I7 red log |
+| P2-6 global process state | the `HostFixture` static constructor is gone (part of P0-1) | `SetEnvironmentVariable` has no source occurrence under `tests/`; the recording probe is clean |
+
+A FIX finding the tree already satisfies: none. No finding was judged invalid.
+
 ## Commands and results
 
 | Check | Command | Exit | Result |
 |---|---|---|---|
-| Build | `env -u CI NuGetAudit=false dotnet build Ghcp.slnx -c Release` | 0 | 0 warnings, 0 errors |
-| JIT CodecTests | `env -u CI NuGetAudit=false dotnet test tests/Ghcp.CodecTests -c Release` | 0 | 229 tests, 0 failed |
-| JIT HostTests | `env -u CI NuGetAudit=false dotnet test tests/Ghcp.HostTests -c Release` | 0 | 135 tests, 0 failed |
-| Format | `env -u CI NuGetAudit=false dotnet format Ghcp.slnx --verify-no-changes` | 0 | no changes |
-| Full gate | `env -u CI NuGetAudit=false dotnet fsi build.fsx gate --json` | 0 | `ok: true`, 16/16 checks PASS |
-| Smoke | `env -u CI NuGetAudit=false dotnet fsi build.fsx smoke --no-publish` | 0 | 20 checks PASS |
+| Build | `NuGetAudit=false dotnet build Ghcp.slnx -c Release` | 0 | 0 warnings, 0 errors |
+| JIT CodecTests | `NuGetAudit=false dotnet test tests/Ghcp.CodecTests -c Release` | 0 | 233 tests, 0 failed |
+| JIT HostTests | `NuGetAudit=false dotnet test tests/Ghcp.HostTests -c Release` | 0 | 138 tests, 0 failed |
+| Full gate | `env -u CI NuGetAudit=false dotnet fsi build.fsx gate` | 0 | 16/16 checks PASS, `GATE: PASS` |
+| Plain gate (host `CI=true`) | `NuGetAudit=false dotnet fsi build.fsx gate` | 1 | `harness-compile` needs the pinned .NET 10 SDK under `CI=true` (host limitation, see below) |
+| Linux x64 JIT, non-root | docker `mcr.microsoft.com/dotnet/sdk:11.0`, `dotnet test tests/Ghcp.CodecTests -c Release` | 0 | 233 tests, 0 failed |
+| Smoke | inside the gate | 0 | 20 checks PASS |
 
-`CI` is unset only for the local harness compile (this host lacks the pinned .NET 10 SDK and exports
-`CI=true`); `NuGetAudit=false` is only in the process environment. No repo file sets either.
+`CI` is unset only for the local harness compile: this host exports `CI=true` while the pinned .NET 10
+SDK 10.0.405 is not installed, so `harness-compile` refuses by design; no repo file sets or unsets `CI`.
+`NuGetAudit=false` is only in the process environment. No repo file sets either.
 
-## Gate (`gate --json`, exit 0, `ok: true`)
+The first gate run in this round also hit a HostTests flake in `EnvProxyTests.UserInfoReachesTheStubAsBasicProxyAuthorization`
+(`net_io_readfailure, An existing connection was forcibly closed by the remote host` at product startup),
+while a sibling worktree ran its own gate/publish on the same host. That test is 0004's real-proxy stub
+test and passes 5/5 alone and in 8 consecutive full HostTests runs on an idle host; it is recorded as a
+pre-existing load-sensitive flake, not a 0004b change.
+
+## Gate (`env -u CI ... gate`, exit 0, `GATE: PASS`)
 
 ```text
-PASS build            Release, warnaserror, locked restore
-PASS format           no formatting changes
-PASS harness-compile  harness compiled for net10.0 (SDK 11.0.101; pinned .NET 10 SDK absent)
-PASS loc-guard        0 findings, 255 source files
-PASS naming-guard     0 findings, 224 C# files
-PASS platform-guard   0 findings
-PASS slice-deps-guard 0 findings
-PASS workflow-guard   0 findings
-PASS filetype-guard   0 findings
-PASS lockfile-guard   0 findings
-PASS secret-log-guard 0 findings
-PASS secrets          no leaks
-PASS self-test        87 guard cases
-PASS test             codec: 229 tests, 0 failed; host: 135 tests, 0 failed
-PASS test-aot         JIT 229/0 failed; AOT 229/0 failed (30.78 MB) -> equal counts
-PASS smoke            20 smoke checks
+PASS  Build solution (Release, warnaserror) (Release, warnaserror, locked restore) [19.12s]
+PASS  dotnet format --verify-no-changes (no formatting changes) [20.18s]
+PASS  Harness compiles for net10.0 without a ref-pack download (harness compiled for net10.0 with no targeting-pack download (SDK 11.0.101 (pinned .NET 10 SDK 10.0.405 is not installed on this host); ref pack 10.0.16)) [6.53s]
+PASS  LOC cap and ratchet (0 findings, 256 source files) [0.16s]
+PASS  Naming rules R1-R7 (0 findings, 225 C# files) [0.19s]
+PASS  OS checks only under Platform/ (R9) (0 findings) [0.09s]
+PASS  Cross-slice references allowlisted (0 findings) [1.44s]
+PASS  CI workflows: SHA pins, permissions, telemetry, RID set, SDK pin (0 findings) [0.02s]
+PASS  No scripts or build output tracked (0 findings) [0.04s]
+PASS  Lock files, feeds, no IL suppression, no TestHost in codec tests (0 findings) [0.10s]
+PASS  No secret words in log templates (0 findings) [0.15s]
+PASS  gitleaks over the tracked tree (no leaks) [2.44s]
+PASS  Guard self-tests (fixtures, scanner, bench compare/report) (87 guard cases) [0.50s]
+PASS  JIT tests (CodecTests, HostTests) (codec: 233 tests, 0 failed; host: 138 tests, 0 failed) [13.98s]
+PASS  NativeAOT codec tests (same count as JIT) (JIT 233 tests/0 failed; AOT 233 tests/0 failed (30.82 MB)) [73.68s]
+PASS  AOT smoke (publish, forwards, errors) (20 smoke checks) [49.76s]
+16 passed, 0 failed, 0 skipped
 ```
 
-JIT/AOT CodecTests counts are equal (229). `build` is `warnaserror`, so there is no IL2xxx/IL3xxx
-warning; no package was added (`Directory.Packages.props` unchanged).
+`build` is `warnaserror`, so there is no IL2xxx/IL3xxx warning; no package was added
+(`Directory.Packages.props` unchanged).
 
 ## JIT/AOT counts per RID
 
 | Runner | RID | Codec tests | Failed | Host tests | Failed |
 |---|---|---|---|---|---|
-| JIT | win-x64 | 229 | 0 | 135 | 0 |
-| NativeAOT | win-x64 | 229 | 0 (binary 30.78 MB) | - (HostTests is JIT only by design) | - |
-| linux-x64 JIT | linux-x64 | not run locally: see residual risks | - | - | - |
-| linux-x64 AOT, osx-arm64 JIT/AOT/smoke | - | CI | CI | CI | CI |
+| JIT | win-x64 | 233 | 0 | 138 | 0 |
+| NativeAOT | win-x64 | 233 | 0 (binary 30.82 MB) | - (HostTests is JIT only by design) | - |
+| JIT (docker, non-root) | linux-x64 | 233 | 0 | not run | - |
+| AOT/smoke, osx-arm64 | - | CI | CI | CI | CI |
 
-## Proof: contract clause -> test -> observed red under mutation
+## Proof: contract clause -> test -> observed red under one mutation
 
-Each row's red and green runs are saved under `Q:/repos/ghcp-wt/g0004b-mutation-logs/`: `<id>.txt`
-starts with the exact command and mutation, then the raw run; `<id>.green.txt` is the restored green
-re-run. Test names are copied from those logs.
+Every row is one mutation in one run. Each log is `Q:/repos/ghcp-wt/g0004b-mutation-logs/<id>.red.txt`
+(line 1: the exact command; line 2: the single mutation) and `<id>.green.txt` (the restored re-run).
+Test names below are copied from the red log. There are 37 mutations: 26 CodecTests runs, 10 HostTests
+runs and 1 linux-x64 docker CodecTests run (I6); none combines mutations. The previous 29-log set was
+discarded because 20 of its logs were copies of combined runs.
 
-| Area / clause | Green proof (test) | Mutation (log id) | Observed red |
+| Area / clause | Green proof (test) | Mutation (log id) | Observed red (from that log) |
 |---|---|---|---|
-| Precedence: remote over local | `EditorVersionResolverTests.RemoteWinsOverLocal` | `A1-precedence-swap`: `values[0] ?? values[1]` -> `values[1] ?? values[0]` | `failed RemoteWinsOverLocal` (also `TheRemoteProbeStartsBeforeTheLocalProbeFinishes`, `TenConcurrentFirstRequestsResolveOnce`) |
-| Precedence: constant `1.104.3` | `EveryProbeFailsGivesTheConstant`, `BothOffGivesTheConstant` | `A2-constant`: `FallbackEditorVersion` `1.104.3` -> `1.104.4` | both failed |
-| Remote: body read whatever the status | `TheRemoteBodyIsUsedWhateverTheHttpStatus`, `EditorVersionHeaderTests.TheMockEditorVersionBodyIsUsedWhateverTheHttpStatus` | `A3-status-check`: added `if (!response.IsSuccessStatusCode) return null;` | `failed TheRemoteBodyIsUsedWhateverTheHttpStatus` |
-| Local: trim each line | `ABannerLineBeforeTheVersionIsSkippedAndTheLineIsTrimmed` | `A4-trim-removed`: `line.Trim()` -> `line` | `failed ABannerLineBeforeTheVersionIsSkippedAndTheLineIsTrimmed` |
-| Local: scan every stdout line | `ANonSemverLineIsSkipped` | `A5-first-line-only`: `Split('\n')` -> `Split('\n').Take(1)` | `failed ANonSemverLineIsSkipped` |
-| Remote: 5 s deadline | `TheRemoteDeadlineAtFiveSecondsFallsBackToTheLocalProbe` | `B1-deadline-50s`: `RemoteDeadline` 5 s -> 50 s | `failed ... (10s 009ms)` |
-| Remote: 1 MiB read cap | `ATwoMebibyteBodyIsReadOnlyUpToTheCap` | `B2-no-read-cap`: loop bound `maximumBytes * 1024`, per-read clamp `buffer.Length` | `failed ATwoMebibyteBodyIsReadOnlyUpToTheCap` |
-| Concurrency: probes start together | `TheRemoteProbeStartsBeforeTheLocalProbeFinishes` | `B3-sequential`: `await remote; await local;` (local starts after remote) | `failed ... (10s 008ms)` |
-| Concurrency: one resolution | `TenConcurrentFirstRequestsResolveOnce` | `B4-no-single-flight`: start `ResolveCoreAsync` on every call | `failed TenConcurrentFirstRequestsResolveOnce` |
-| `editorVersionLocalProbe=false` | `LocalProbeOffKeepsTheRemoteValue` | `B5-local-off-ignored`: `_localProbeEnabled = true` | `failed LocalProbeOffKeepsTheRemoteValue` |
-| Windows: no version command | `EditorInstallProbeTests.VersionCommands...`, `EditorVersionPlatformTests.ResolutionTakesTheOperatingSystemsLocalProbe` | `C1-windows-code-cmd`: Windows `VersionCommands` -> `["code.cmd"]` | both failed on win-x64 |
-| Windows: `.cmd` refused | `ABatchFileNameIsRefusedOnWindowsAndRunsOnUnix` | `C2-batch-refusal-off`: Windows launcher `refuseBatchFiles: false` | `failed ABatchFileNameIsRefusedOnWindowsAndRunsOnUnix` |
-| Child killed at the deadline | `AChildThatNeverExitsIsKilledAtTheDeadline` | `C3-no-tree-kill`: removed `KillTree(process)` | `failed ... (11s 029ms)` |
-| Stdout cap 64 KiB | `StdoutOverSixtyFourKiBIsCapped` | `C4-cap-doubled`: `MaximumStdoutBytes` 64 KiB -> 128 KiB | `failed StdoutOverSixtyFourKiBIsCapped` |
-| Windows roots incl. `PROGRAMFILES(X86)` | `EditorInstallProbeTests` candidate list | `C5-drop-x86-root`: removed the `PROGRAMFILES(X86)` root | `failed VersionCommandsAndCandidatesFollowTheOsBranchAndTheInjectedEnvironment` |
-| Header carries the resolved value | `EditorVersionHeaderTests.TheTokenExchangeUsageAndChatCarryTheResolvedEditorVersion` | `D1-header-unknown`: `"vscode/" + editorVersion` -> `"vscode/unknown"` | `failed TheTokenExchange...` |
-| Header: value injected, not captured early | same header test | `G1-value-before-resolution`: `UpstreamDispatcher(..., "1.104.3")` | `failed TheTokenExchange...` |
-| Loopback only: fixture URL | `TheFixtureEditorUrlHitsTheGuardAndNeverTheNetwork` | `D2-fixture-aur-default`: fixture URL -> the AUR default | `failed TheFixtureEditorUrl...` |
-| Loopback only: guard on the editor client | same loopback test | `D3-guard-editor-unmapped`: `EditorPaths` emptied | `failed TheFixtureEditorUrl...` |
-| `check-usage` failure exit 1 | `CheckUsageCommandTests.AnUpstream500ExitsOneWithTheFailurePrefixAndNoSecret` | `D4-failure-exit-0`: `return 1` -> `return 0` | `failed AnUpstream500...` |
-| Percent used from used/total | `CheckUsageReportTests.TheFullFixturePrintsGhcpProxysLinesInOrder` | `E1-percent-wrong-field`: `percentUsed = snapshot.PercentRemaining` | `failed TheFullFixture...`, `AZeroEntitlement...` |
-| Invariant percentages | `CheckUsageReportTests.PercentagesIgnoreACommaDecimalCurrentCulture` | `E2-culture-sensitive`: `ToString("F1", CurrentCulture)` | `failed PercentagesIgnoreACommaDecimalCurrentCulture` |
-| `toFixed(1)` midpoints | `ToFixedOneMatchesTheProbedJavaScriptStrings` | `E3-rounding`: `ToString("F1")` without `AwayFromZero` | `failed ToFixedOneMatches...(1.25, 1.3)` only |
-| Env URL honoured | `GhcpOptionsResolverTests.EditorVersionUrlAcceptsOffHttpsAndLoopbackHttpFromEitherSource` | `E4-env-ignored`: env branch `&& false` | `failed EditorVersionUrlAccepts...`, `EditorVersionUrlAndProbeFollowTheirSources`, the four invalid-env cases |
-| User info never printed | `AnInvalidEnvironmentEditorVersionUrlExitsTwoNamingTheVariable` | `E5-user-info-echoed`: message appends the raw value | all four `failed AnInvalidEnvironment...` |
-| Secrets | `AnUpstream500ExitsOneWithTheFailurePrefixAndNoSecret` | `F1-token-logged`: failure message logs `origin.Token` | `failed AnUpstream500...` (token found) |
-| Device flow persists | `CheckUsageCommandTests.DeviceFlowPersistsTheCredential` | `F2-no-persist`: removed `SaveAccountAsync` | `failed DeviceFlowPersistsTheCredential` |
-| Invalid `accountRouting` exits 1 | `CheckUsageCommandTests.AnInvalidAccountRoutingExitsOne` | `F3-account-routing-warns`: removed the hard-fail validation | `failed AnInvalidAccountRoutingExitsOne` |
-| `package.json` candidate order | `EditorVersionResolverTests.PackageJsonCandidatesAreReadInOrder` | `G2-candidate-order`: candidates reversed | `failed PackageJsonCandidatesAreReadInOrder` |
-
-29 mutations, 29 red logs and 29 restored green logs. Two mutations (`D2`, `D3`) target the same test
-and were run one at a time to attribute the failure; `C3`/`B1`/`B3` are `[Timeout(10_000)]` failures, so
-their red runs take 10-11 s.
+| Precedence: remote over local | `RemoteWinsOverLocal` | `A1-precedence-swap`: `values[0] ?? values[1]` -> `values[1] ?? values[0]` | `failed RemoteWinsOverLocal`, `TheRemoteBodyIsUsedWhateverTheHttpStatus`, `TheRemoteProbeStartsBeforeTheLocalProbeFinishes`, `TenConcurrentFirstRequestsResolveOnce` (4) |
+| Precedence: constant `1.104.3` | `EveryProbeFailsGivesTheConstant`, `BothOffGivesTheConstant` | `A2-constant`: `1.104.3` -> `1.104.4` | `failed EveryProbeFailsGivesTheConstant`, `BothOffGivesTheConstant` (2) |
+| Remote: body read whatever the status | `TheRemoteBodyIsUsedWhateverTheHttpStatus` | `A3-status-check`: added `if (!response.IsSuccessStatusCode) return null;` | `failed TheRemoteBodyIsUsedWhateverTheHttpStatus` (1) |
+| Local: trim each line | `ABannerLineBeforeTheVersionIsSkippedAndTheLineIsTrimmed` | `A4-trim-removed`: `line.Trim()` -> `line` | `failed ABannerLineBeforeTheVersionIsSkippedAndTheLineIsTrimmed` (1) |
+| Local: scan every stdout line | `ANonSemverLineIsSkipped` | `A5-first-line-only`: `Split('\n')` -> `Split('\n').Take(1)` | `failed ANonSemverLineIsSkipped`, `ABannerLineBefore...` (2) |
+| Remote: 5 s deadline | `TheRemoteDeadlineAtFiveSecondsFallsBackToTheLocalProbe` | `B1-deadline-50s`: 5 s -> 50 s | `failed TheRemoteDeadlineAtFiveSecondsFallsBackToTheLocalProbe` (1) |
+| Remote: 1 MiB read cap | `ATwoMebibyteBodyIsReadOnlyUpToTheCap` | `B2-no-read-cap`: loop bound and per-read clamp removed | `failed ATwoMebibyteBodyIsReadOnlyUpToTheCap` (1) |
+| Concurrency: probes start together | `TheRemoteProbeStartsBeforeTheLocalProbeFinishes` | `B3-sequential`: remote awaited before local starts | `failed TheRemoteProbeStartsBeforeTheLocalProbeFinishes` (1) |
+| Concurrency: one resolution | `TenConcurrentFirstRequestsResolveOnce` | `B4-no-single-flight`: `??=` -> `=` | `failed TenConcurrentFirstRequestsResolveOnce` (1) |
+| `editorVersionLocalProbe=false` | `LocalProbeOffKeepsTheRemoteValue` | `B5-local-off-ignored`: `_localProbeEnabled = true` | `failed LocalProbeOffKeepsTheRemoteValue` (1) |
+| Windows: no version command | `VersionCommandsAndCandidatesFollowTheOsBranchAndTheInjectedEnvironment`, `ResolutionTakesTheOperatingSystemsLocalProbe` | `C1-windows-code-cmd`: Windows list -> `["code.cmd"]` | both failed (2) |
+| Windows: `.cmd` refused | `ABatchFileNameIsRefusedOnWindowsAndRunsOnUnix` | `C2-batch-refusal-off`: Windows rules with `RefuseBatchFiles: false` | `failed ABatchFileNameIsRefusedOnWindowsAndRunsOnUnix` (1) |
+| Child killed at the deadline | `AChildThatNeverExitsIsKilledAtTheDeadline` | `C3-no-tree-kill`: removed `KillTree(process)` | `failed AChildThatNeverExitsIsKilledAtTheDeadline` (1) |
+| Stdout cap 64 KiB | `StdoutOverSixtyFourKiBIsCapped` | `C4-cap-doubled`: 64 KiB -> 128 KiB | `failed StdoutOverSixtyFourKiBIsCapped` (1) |
+| Windows roots incl. `PROGRAMFILES(X86)` | `VersionCommandsAndCandidatesFollowTheOsBranchAndTheInjectedEnvironment` | `C5-drop-x86-root`: root removed | `failed VersionCommandsAndCandidatesFollow...` (1) |
+| Header carries the resolved value | `TheTokenExchangeUsageAndChatCarryTheResolvedEditorVersion` | `D1-header-unknown`: `vscode/<resolved>` -> `vscode/unknown` | `failed TheUsageRequestCarriesTheResolvedEditorVersion`, `TheTokenExchange...` (2) |
+| Loopback only: fixture has no AUR default | `AStartWithoutAnExplicitEditorUrlResolvesThroughTheGuardAndNeverASocket` | `D2-fixture-aur-default`: env default -> the AUR URL | `failed AStartWithoutAnExplicitEditorUrl...` (guard saw 0 requests) (1) |
+| Loopback only: guard classifies the editor host | `TheFixtureEditorUrlHitsTheGuardAndNeverTheNetwork` | `D3-guard-editor-unmapped`: `EditorPaths` emptied | `failed AStartWithout...`, `TheFixtureEditorUrl...`, `TheMockEditorVersionBodyIsUsedWhateverTheHttpStatus`, `TheUsageRequestCarries...` (4) |
+| Loopback only: bootstrap seam wired | `AStartWithoutAnExplicitEditorUrlResolvesThroughTheGuardAndNeverASocket` | `D6-bootstrap-editor-unguarded`: editor client factory -> `null` | `failed AStartWithoutAnExplicitEditorUrl...` (1) |
+| `check-usage` failure exit 1 | `AnUpstream500ExitsOneWithTheFailurePrefixAndNoSecret` | `D4-failure-exit-0`: `return 1` -> `return 0` | `failed AnUpstream500ExitsOne...` (1) |
+| Percent used from used/total | `TheFullFixturePrintsGhcpProxysLinesInOrder` | `E1-percent-wrong-field`: `percentUsed = snapshot.PercentRemaining` | `failed AZeroEntitlementGivesZeroPointZeroPercentUsed`, `PercentagesIgnoreACommaDecimalCurrentCulture`, `TheFullFixturePrints...` (3) |
+| Invariant percentages | `PercentagesIgnoreACommaDecimalCurrentCulture` | `E2-culture-sensitive`: `CurrentCulture` | `failed PercentagesIgnoreACommaDecimalCurrentCulture` (1) |
+| `toFixed(1)` midpoints | `ToFixedOneMatchesTheProbedJavaScriptStrings` | `E3-rounding`: `ToString("F1")` without `AwayFromZero` | `failed ToFixedOneMatchesTheProbedJavaScriptStrings(1.25, 1·3)` (1) |
+| Env URL honoured | `EditorVersionUrlAcceptsOffHttpsAndLoopbackHttpFromEitherSource` | `E4-env-ignored`: env branch disabled | 6 failed, incl. `EditorVersionUrlAccepts...` and all four invalid-env cases |
+| User info never printed | `AnInvalidEnvironmentEditorVersionUrlExitsTwoNamingTheVariable` | `E5-user-info-echoed`: message appends the raw value | 4 failed, all `AnInvalidEnvironment...` cases |
+| Secrets | `AnUpstream500ExitsOneWithTheFailurePrefixAndNoSecret` | `F1-token-logged`: failure message logs `origin.Token` | `failed AnUpstream500ExitsOne...` (1) |
+| Device flow persists | `DeviceFlowPersistsTheCredential` | `F2-no-persist`: `SaveAccountAsync` removed | `failed DeviceFlowPersistsTheCredential`, `NoCredentialOrUser401RunsDeviceFlowAndPersists` (2) |
+| Invalid `accountRouting` exits 1 | `AnInvalidAccountRoutingExitsOne` | `F3-account-routing-warns`: hard-fail validation removed (0004 file) | `failed AnInvalidAccountRoutingExitsOne`, `AuthRefusesInvalidAccountRoutingAndFileBaseUrls` (2) |
+| Header: value injected, not captured early | `TheTokenExchangeUsageAndChatCarryTheResolvedEditorVersion` | `G1-value-before-resolution`: `UpstreamDispatcher(..., "1.104.3")` | `failed TheTokenExchange...` (1) |
+| `package.json` candidate order | `PackageJsonCandidatesAreReadInOrder` | `G2-candidate-order`: candidates reversed | `failed PackageJsonCandidatesAreReadInOrder` (1) |
+| Windows batch name normalization | `ABatchFileNameIsRefusedOnWindowsAndRunsOnUnix` (trailing dot, trailing space, upper case, `::$DATA`) | `I1-batch-normalization-removed`: `Path.GetExtension(path)` on the raw path | `failed ABatchFileNameIsRefusedOnWindowsAndRunsOnUnix` (1) |
+| `check-usage` sends the resolved version | `TheUsageRequestCarriesTheResolvedEditorVersion` | `I2-check-usage-constant`: dispatcher gets `"1.104.3"` | `failed TheUsageRequestCarriesTheResolvedEditorVersion` (1) |
+| Process-tree kill | `AChildThatNeverExitsIsKilledAtTheDeadline` | `I3-parent-only-kill`: `entireProcessTree: false` | `failed AChildThatNeverExitsIsKilledAtTheDeadline` (1) |
+| Real non-zero exit code | `ARealChildExitCodeIsReported` | `I4-exit-code-zero`: result exit code -> `0` | `failed ARealChildExitCodeIsReported` (1) |
+| Invalid usage body exits 1 | `AnInvalidUsageBodyExitsOneWithoutPrintingQuotas` | `I5-invalid-body-exit-zero`: parse failure `return 1` -> `0` | `failed AnInvalidUsageBodyExitsOneWithoutPrintingQuotas` (1) |
+| Unix PATH execute bit | `ThePathSearchRequiresTheExecuteBitOnUnixAndOnlyARealImageOnWindows` (linux-x64 docker) | `I6-no-execute-bit`: execute-bit check removed | `failed ThePathSearchRequiresTheExecuteBitOnUnixAndOnlyARealImageOnWindows` (1), 233/233 green after restore |
+| Non-ASCII `package.json` version skipped | `APackageJsonVersionWithANonAsciiCharacterIsSkipped` | `I7-non-ascii-accepted`: control-character check only | `failed APackageJsonVersionWithANonAsciiCharacterIsSkipped("1·2·3é")` and `("1·2·3 ")` (2) |
 
 ## Smoke (published AOT binary, win-x64, 20 checks)
 
@@ -118,13 +151,13 @@ PASS auth device-flow pending,token (exit 0, dpapi:v1: true)
 PASS start from store chat S1 (status 200, 457 bytes)
 PASS revokeCopilotTokens replay S1 (status 200, exchanges 2)
 PASS import-ghc-proxy fixture (exit 0, sourceUnchanged=true)
-PASS Goal 0004 BOM config, operator routes and banner (one config warning, operator routes OK, TCP connected after banner)
+PASS Goal 0004 BOM config, operator routes and banner
 PASS Goal 0004 config hard failures (accountRouting exit 1; gheDomain exit 1)
-PASS Goal 0004 env proxy and NO_PROXY (S1 200 via the stub / 0 entries with NO_PROXY)
+PASS Goal 0004 env proxy and NO_PROXY
 PASS Goal 0004 held S2 graceful drain (CTRL_BREAK; S2 [DONE]; exit 0)
 PASS Goal 0004b editor version from the mock (exchange and chat carry vscode/1.999.888)
 PASS Goal 0004b editor version from the local probe (chat carries vscode/9.8.7)
-PASS Goal 0004b check-usage prints the quota lines (exit 0, 6 quota lines)
+PASS Goal 0004b check-usage prints the quota lines (exit 0, 6 quota lines, usage carries vscode/1.999.888)
 SMOKE: PASS (20 checks)
 ```
 
@@ -149,20 +182,26 @@ process the smoke starts carries `GHCP_EDITOR_VERSION_URL=off` unless the case p
 - **Invariant globalization**: `CultureInfo.GetCultureInfo("de-DE")` throws `CultureNotFoundException`
   in this repo (Directory.Build.props sets `InvariantGlobalization=true`), so the culture test uses a
   comma-decimal `NumberFormatInfo` clone of the invariant culture when de-DE is unavailable.
+- **Windows name normalization**: a real `fake.cmd` probed through `CreateProcess` started when passed as
+  `fake.cmd.`/`fake.bat ` while `fake.cmd`/`FAKE.CMD` were refused; the fix normalizes the name before
+  the extension test, and the test covers all five spellings plus `fake.cmd::$DATA`.
 
 ## Design-doc edits
 
 - `parity-matrix.md`: the `noninteractive-start` delta extended to `check-usage`; new delta
   `usage-plain-lines` (plain stdout lines instead of `consola.box`, bytes `none`).
-- `slice-map.md`: `Platform` launcher/probe descriptions, `CopilotRequestHeaders` (`EditorVersionResolver`),
-  `UsageStatus` (`CopilotUsageClient`) and the `CheckUsageCommand` dependency row.
+- `slice-map.md`: `Platform` launcher/probe descriptions (Unix execute bit, Win32 batch normalization),
+  the new `ChildProcessRules`, `CopilotRequestHeaders` (`EditorVersionResolver`), `UsageStatus`
+  (`CopilotUsageClient`) and the `CheckUsageCommand` dependency row.
 - `.harness/slice-dependencies.txt`: `CheckUsageCommand -> {GhcpConfiguration, GitHubTokenStore,
   GitHubDeviceFlow, StartCommand, UpstreamProxyFromEnv, UsageStatus}` and
   `CopilotRequestHeaders -> GhcpConfiguration`.
 - `harness-and-ci.md`: "0004b smoke and mock coverage" (mock endpoint, `editorVersionStatus`, the
-  `editorVersion` capture field, the three cases).
-- `security.md`: `editorVersionUrl` acceptance, exit-2/resilient handling and the no-echo rule.
-- `docs/design.md` and the goal file: status `Ready (implemented on feat/0004b; done on merge with PR CI green)`.
+  `editorVersion` capture field, the three cases; the check-usage case asserts its own header).
+- `security.md`: `editorVersionUrl` acceptance, exit-2/resilient handling, the no-echo rule, and the
+  printable-ASCII `package.json` value rule.
+- `docs/design.md` and the goal file: status `Ready (implemented on feat/0004b; done on merge with PR CI green)`;
+  the goal's platform, loopback and ASCII clauses state the implemented behavior.
 
 ## Implementation decisions the accepted plan left open
 
@@ -185,20 +224,30 @@ process the smoke starts carries `GHCP_EDITOR_VERSION_URL=off` unless the case p
    same bytes on Windows, Linux and macOS.
 7. **`check-usage` has no flags.** ghc-proxy's command has none; unknown arguments are parse errors and
    go through `GhcpCli`'s exit 2.
+8. **HostTests environment default.** `TestHostEnvironment` copies the caller's dictionary and adds
+   `GHCP_EDITOR_VERSION_URL = <fixture mock>` when absent; a case that must not probe sets `off`. The
+   Bootstrap editor and GitHub clients take the test's handler factory through an optional
+   `StartCommand.RunAsync` parameter, so a guard can fail any unexpected host before a socket opens.
 
 ## Residual risks and limits
 
-- **Linux/macOS were not executed on this host.** The Docker SDK 11 image cannot reach nuget.org
-  (TLS handshake failure) and the Windows package cache lacks the linux-x64 ASP.NET/ILCompiler runtime
-  packs; a local Linux run would need a reachable feed. The JIT/AOT tests and smoke run in CI on
-  linux-x64 and osx-arm64. This is the same limit as 0004.
-- **The `mut/0004b` CI mutation branch is not created** because the implement stage does not push. The
-  Windows-only platform mutations (`C1`, `C2`, `C5`) are proven on win-x64; their Unix counterparts are
-  covered by the green Unix tests in CI, and the goal's temporary-branch run remains for the merge step.
+- **macOS was not executed on this host.** The JIT/AOT tests and smoke run in CI on osx-arm64. Linux
+  x64 CodecTests ran locally in the SDK container as a non-root user (233/233).
+- **A load-sensitive 0004 HostTests flake.** `EnvProxyTests.UserInfoReachesTheStubAsBasicProxyAuthorization`
+  failed four times while sibling worktrees ran their own gates/publishes on this host; the same test
+  then passed 5/5 alone and the full HostTests suite passed 8 consecutive runs on an idle host. It is
+  0004's real-proxy stub test; this round does not modify it.
+- **The 0004 Windows smoke ACL defect** seen in CI (`Repaired overly permissive Windows ACL ...` on
+  stdout) is 0004's and is fixed in the 0004 fix round; all three 0004b smoke cases passed on both
+  Windows jobs.
+- The `mut/0004b` CI mutation branch is not created because the implement stage does not push. The
+  Windows-only platform mutations (C1, C2, C5) are proven on win-x64; I6 is proven on linux-x64; the
+  macOS branch is covered by the same tests in CI.
 - The real AUR fetch and a real VS Code install are external manual checks, never required or in CI.
 - The `toFixed` implementation matches the six probed inputs and JS semantics for non-negative values;
   quota values are small and non-negative, and JS `toFixed`'s exponent switch at 1e21 is not replicated.
 - `IExternalProcessLauncher.RunAsync` resolves bare names against `PATH` without `PATHEXT` expansion.
-  That is sufficient because Windows runs no version command; an absolute `.cmd`/`.bat` is refused.
-- A `package.json` value is used verbatim (non-empty string, no control characters), not semver-checked,
-  matching ghc-proxy; only command stdout is semver-filtered.
+  That is sufficient because Windows runs no version command; an absolute `.cmd`/`.bat` is refused
+  after Win32 name normalization.
+- A `package.json` value is used verbatim when it is printable ASCII, not semver-checked, matching
+  ghc-proxy; only command stdout is semver-filtered.
