@@ -41,10 +41,9 @@ public sealed class MacOsExternalProcessLauncher : IExternalProcessLauncher
         IReadOnlyList<string> arguments,
         TimeSpan deadline,
         CancellationToken cancellationToken) =>
-        ChildProcessRunner.RunAsync(
+        ChildProcessRunner.RunFromPathAsync(
             _environment,
             _timeProvider,
-            ChildProcessRules.Unix,
             fileName,
             arguments,
             deadline,

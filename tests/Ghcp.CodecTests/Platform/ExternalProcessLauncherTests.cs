@@ -1,3 +1,5 @@
+using System.ComponentModel;
+using System.Diagnostics;
 using Ghcp.Platform;
 using Ghcp.Platform.Linux;
 using Ghcp.Platform.MacOs;
@@ -220,23 +222,16 @@ public sealed class ExternalProcessLauncherTests
     }
 
     [Test]
-    public async Task ThePathSearchRequiresTheExecuteBitOnUnixAndOnlyARealImageOnWindows(CancellationToken ct)
+    public async Task BareNamesAreResolvedOnlyOnUnixAndWindowsRequireAFullyQualifiedPath(CancellationToken ct)
     {
         var environment = new ConfigPlatformEnvironment();
         IExternalProcessLauncher launcher = CurrentLauncher(environment, TimeProvider.System);
 
         if (OperatingSystem.IsWindows())
         {
-            // Windows has no execute bit: a bare name found on PATH still starts the PE image.
+            // Windows never searches PATH: a bare name is refused even when it is on PATH.
             environment.Vars["PATH"] = Environment.SystemDirectory;
-            ExternalProcessResult result = await launcher.RunAsync(
-                "cmd.exe",
-                ["/d", "/c", "echo", "1.2.3"],
-                TimeSpan.FromSeconds(30),
-                ct);
-
-            await Assert.That(result.ExitCode).IsEqualTo(0);
-            await Assert.That(result.StandardOutput.Trim()).IsEqualTo("1.2.3");
+            await AssertRefusedOnWindowsAsync(launcher, "cmd.exe");
             return;
         }
 
@@ -280,6 +275,267 @@ public sealed class ExternalProcessLauncherTests
     }
 
     [Test]
+    public async Task WindowsRefusesUnsafeFileNameCharactersBeforeStartingAnything(CancellationToken ct)
+    {
+        string directory = NewTempDirectory();
+        try
+        {
+            if (OperatingSystem.IsWindows())
+            {
+                string batch = Path.Combine(directory, "fake.cmd");
+                string marker = Path.Combine(directory, "ran");
+                File.WriteAllText(batch, $"@echo off\r\necho ran > \"{marker}\"\r\n");
+
+                var windowsLauncher = new WindowsExternalProcessLauncher(TimeProvider.System);
+                await AssertRefusedOnWindowsAsync(windowsLauncher, Path.Combine(directory, "fake.cmd\" x.exe"));
+                await AssertRefusedOnWindowsAsync(windowsLauncher, Path.Combine(directory, "fake.cmd\" \"x.exe"));
+                await Assert.That(File.Exists(marker)).IsFalse();
+
+                // These characters are legal in NTFS names. The files exist, so without rule (a)
+                // rules (b) and (c) would accept them and Process.Start would fail only on the PE load.
+                foreach (char character in new[] { '%', '^', '&', '\x7f' })
+                {
+                    string file = Path.Combine(directory, $"name{character}.exe");
+                    File.WriteAllText(file, string.Empty);
+                    await AssertRefusedOnWindowsAsync(windowsLauncher, file);
+                }
+
+                string separator = Path.DirectorySeparatorChar.ToString();
+                foreach (string name in new[]
+                {
+                    "%COMSPEC%",
+                    "fake|pipe.exe",
+                    "fake<in.exe",
+                    "fake>out.exe",
+                    "fake\0.exe",
+                    "fake\t.exe",
+                    "fake\n.exe",
+                })
+                {
+                    await AssertRefusedOnWindowsAsync(
+                        windowsLauncher,
+                        directory + Path.DirectorySeparatorChar + name);
+                }
+
+                await AssertRefusedOnWindowsAsync(windowsLauncher, separator + "fake.exe");
+                return;
+            }
+
+            // Unix has no Windows character policy: a 0755 script whose name has shell
+            // metacharacters runs directly and its arguments are not shell-expanded.
+            string script = Path.Combine(directory, "code&echo");
+            File.WriteAllText(script, "#!/bin/sh\nprintf '%s\\n' \"$1\" \"$2\"\n");
+            File.SetUnixFileMode(
+                script,
+                UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+            IExternalProcessLauncher unixLauncher = CurrentLauncher(new ConfigPlatformEnvironment(), TimeProvider.System);
+            ExternalProcessResult result = await unixLauncher.RunAsync(
+                script,
+                ["a b", "&|<>^%"],
+                TimeSpan.FromSeconds(30),
+                ct);
+            await Assert.That((result.ExitCode, result.StandardOutput)).IsEqualTo((0, "a b\n&|<>^%\n"));
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    [Test]
+    public async Task WindowsRequiresAFullyQualifiedDrivePathAndNeverSearchesPath(CancellationToken ct)
+    {
+        if (OperatingSystem.IsWindows())
+        {
+            string host = Environment.ProcessPath!;
+            var launcher = new WindowsExternalProcessLauncher(TimeProvider.System);
+            string[] refused =
+            [
+                "cmd.exe",
+                Path.GetFileName(host),
+                Path.GetRelativePath(Environment.CurrentDirectory, host),
+                host.Remove(2, 1),
+                host[2..],
+                @"\\?\" + host,
+                @"\\.\" + host,
+                @"\\localhost\" + host[0] + "$" + host[2..],
+                @"\\server\share\x.exe",
+            ];
+
+            foreach (string fileName in refused)
+            {
+                await AssertRefusedOnWindowsAsync(launcher, fileName);
+            }
+
+            return;
+        }
+
+        string directory = NewTempDirectory();
+        try
+        {
+            string script = Path.Combine(directory, "code");
+            File.WriteAllText(script, "#!/bin/sh\necho 1.2.3\n");
+            File.SetUnixFileMode(
+                script,
+                UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+            var environment = new ConfigPlatformEnvironment();
+            environment.Vars["PATH"] = directory;
+            ExternalProcessResult result = await CurrentLauncher(environment, TimeProvider.System)
+                .RunAsync("code", ["--version"], TimeSpan.FromSeconds(30), ct);
+            await Assert.That(result.StandardOutput.Trim()).IsEqualTo("1.2.3");
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    [Test]
+    public async Task WindowsRequiresAnExistingRegularExeWithoutStreamsOrTrailingCharacters(CancellationToken ct)
+    {
+        string directory = NewTempDirectory();
+        try
+        {
+            if (OperatingSystem.IsWindows())
+            {
+                string folder = Directory.CreateDirectory(Path.Combine(directory, "folder.exe")).FullName;
+                string regular = Path.Combine(directory, "regular.exe");
+                string batch = Path.Combine(directory, "regular.cmd");
+                string streamed = Path.Combine(directory, "stream.cmd");
+                File.WriteAllText(regular, string.Empty);
+                File.WriteAllText(batch, "@echo off\r\necho 1.2.3\r\n");
+                File.WriteAllText(streamed, "@echo off\r\necho 1.2.3\r\n");
+
+                var launcher = new WindowsExternalProcessLauncher(TimeProvider.System);
+                foreach (string fileName in new[]
+                {
+                    folder,
+                    Path.Combine(directory, "missing.exe"),
+                    batch,
+                    regular + ".",
+                    regular + " ",
+                    streamed + ":s.exe",
+                    regular + ":s.exe",
+                    regular + "::$DATA",
+                })
+                {
+                    await AssertRefusedOnWindowsAsync(launcher, fileName);
+                }
+
+                ProcessStartInfo accepted = WindowsExternalProcessLauncher.BuildRunStartInfo(
+                    Path.Combine(directory, "REGULAR.EXE"),
+                    []);
+                await Assert.That(accepted.FileName).IsEqualTo(Path.Combine(directory, "REGULAR.EXE"));
+                return;
+            }
+
+            // Unix does not require an .exe extension: any executable script by absolute path runs.
+            string script = Path.Combine(directory, "code");
+            File.WriteAllText(script, "#!/bin/sh\necho 5.5.5\n");
+            File.SetUnixFileMode(
+                script,
+                UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+            ExternalProcessResult result = await CurrentLauncher(new ConfigPlatformEnvironment(), TimeProvider.System)
+                .RunAsync(script, [], TimeSpan.FromSeconds(30), ct);
+            await Assert.That(result.StandardOutput.Trim()).IsEqualTo("5.5.5");
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    [Test]
+    public async Task WindowsNeverExecutesBatchContentRenamedToExe(CancellationToken ct)
+    {
+        string directory = NewTempDirectory();
+        try
+        {
+            string file = Path.Combine(directory, "x.exe");
+            string marker = Path.Combine(directory, "ran");
+
+            if (OperatingSystem.IsWindows())
+            {
+                File.WriteAllText(file, $"@echo off\r\necho ran > \"{marker}\"\r\n");
+                var launcher = new WindowsExternalProcessLauncher(TimeProvider.System);
+                int? nativeError = null;
+                try
+                {
+                    await launcher.RunAsync(file, ["--help"], TimeSpan.FromSeconds(30), ct);
+                }
+                catch (Win32Exception exception)
+                {
+                    nativeError = exception.NativeErrorCode;
+                }
+
+                const int BadExeFormat = 193;
+                const int ExeMachineTypeMismatch = 216;
+                await Assert.That((nativeError is BadExeFormat or ExeMachineTypeMismatch, File.Exists(marker)))
+                    .IsEqualTo((true, false));
+                return;
+            }
+
+            // Unix has no extension policy: a script named x.exe runs through its shebang.
+            File.WriteAllText(file, "#!/bin/sh\necho 9.9.9\n");
+            File.SetUnixFileMode(
+                file,
+                UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+            ExternalProcessResult result = await CurrentLauncher(new ConfigPlatformEnvironment(), TimeProvider.System)
+                .RunAsync(file, [], TimeSpan.FromSeconds(30), ct);
+            await Assert.That(result.StandardOutput.Trim()).IsEqualTo("9.9.9");
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    [Test]
+    public async Task TheLauncherPassesArgumentsOnlyThroughArgumentListWithoutAShell(CancellationToken ct)
+    {
+        if (OperatingSystem.IsWindows())
+        {
+            string host = Environment.ProcessPath!;
+            string[] arguments = ["a b", "", "\"quoted\"", @"C:\ends with backslash\", "%COMSPEC%", "&|<>^"];
+            ProcessStartInfo info = WindowsExternalProcessLauncher.BuildRunStartInfo(host, arguments);
+            await Assert.That((info.FileName, info.Arguments, info.UseShellExecute, info.CreateNoWindow))
+                .IsEqualTo((host, string.Empty, false, true));
+            await Assert.That(info.ArgumentList.SequenceEqual(arguments)).IsTrue();
+            await Assert.That((info.RedirectStandardInput, info.RedirectStandardOutput, info.RedirectStandardError))
+                .IsEqualTo((true, true, true));
+            return;
+        }
+
+        string directory = NewTempDirectory();
+        try
+        {
+            string script = Path.Combine(directory, "args");
+            File.WriteAllText(script, "#!/bin/sh\nprintf '%s\\n' \"$1\" \"$2\" \"$3\"\n");
+            File.SetUnixFileMode(
+                script,
+                UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+            string[] arguments = ["a b", "$HOME", "&|<>^"];
+            ExternalProcessResult result = await CurrentLauncher(new ConfigPlatformEnvironment(), TimeProvider.System)
+                .RunAsync(script, arguments, TimeSpan.FromSeconds(30), ct);
+            await Assert.That(result.StandardOutput).IsEqualTo("a b\n$HOME\n&|<>^\n");
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    [Test]
+    public async Task AQualifiedExistingExeTargetRunsWithCapturedStdout(CancellationToken ct)
+    {
+        string host = Environment.ProcessPath!;
+        IExternalProcessLauncher launcher = CurrentLauncher(new ConfigPlatformEnvironment(), TimeProvider.System);
+        ExternalProcessResult result = await launcher.RunAsync(host, ["--help"], TimeSpan.FromSeconds(30), ct);
+        await Assert.That((result.ExitCode, result.TimedOut, result.StandardOutput.Length > 0))
+            .IsEqualTo((0, false, true));
+    }
+
+    [Test]
     public async Task StdoutOverSixtyFourKiBIsCapped(CancellationToken ct)
     {
         IExternalProcessLauncher launcher = CurrentLauncher(new ConfigPlatformEnvironment(), TimeProvider.System);
@@ -310,7 +566,7 @@ public sealed class ExternalProcessLauncherTests
     {
         if (OperatingSystem.IsWindows())
         {
-            return new WindowsExternalProcessLauncher(environment, timeProvider);
+            return new WindowsExternalProcessLauncher(timeProvider);
         }
 
         return OperatingSystem.IsMacOS()
@@ -323,5 +579,22 @@ public sealed class ExternalProcessLauncherTests
         string directory = Path.Combine(Path.GetTempPath(), "ghcp-launcher-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(directory);
         return directory;
+    }
+
+    private static async Task AssertRefusedOnWindowsAsync(IExternalProcessLauncher launcher, string fileName)
+    {
+        Exception? observed = null;
+        try
+        {
+            await launcher.RunAsync(fileName, ["--help"], TimeSpan.FromSeconds(30), CancellationToken.None);
+        }
+        catch (Exception exception)
+        {
+            observed = exception;
+        }
+
+        await Assert.That(observed is ArgumentException)
+            .IsTrue()
+            .Because($"'{fileName}' must be refused, observed {observed?.GetType().Name ?? "a started process"}");
     }
 }

@@ -84,23 +84,89 @@ Batch names are refused before resolution, so a `.com`, `::$DATA` or extensionle
 `Process.Start` failure (`Win32Exception` / `FileNotFoundException`) instead of the product's `ArgumentException`;
 the test's `Because` message names the input either way.
 
+## Fix round r3 (accepted dispositions from `g0004b-findings-r3.md`)
+
+The r3 operator disposition replaced the `.exe` suffix allowlist with a pre-launch policy. The r2 suffix
+allowlist, its resolved-path check and `ChildProcessRules.cs` are deleted.
+
+- Windows `IExternalProcessLauncher.RunAsync` validates in order: (a) no `"`, no character `< 0x20`, no U+007F,
+  and no `%`, `^`, `&`, `|`, `<` or `>`; (b) `Path.IsPathFullyQualified` and a drive-qualified path outside
+  UNC/`\\?\`/`\\.\`/root-relative names; (c) `File.Exists` (a regular file, not a directory), extension `.exe`
+  ordinal-ignore-case, no trailing dot/space and no `:` after the drive letter; (d) `UseShellExecute=false` and
+  arguments only in `ProcessStartInfo.ArgumentList`. Every refusal is the existing
+  `ArgumentException("refusing to start a target that is not a literal .exe on Windows", "fileName")` and
+  happens before `Process.Start`. Windows never resolves bare names on `PATH`; `WindowsExternalProcessLauncher`
+  no longer takes `IPlatformEnvironment`. `ChildProcessRunner` keeps Unix `PATH` resolution with the execute
+  bit (`RunFromPathAsync`) and owns the shared `BuildStartInfo`/`RunAsync` (`ArgumentList`, no shell).
+- **R3-2 resolved by removal:** Windows no longer has a resolved-path check because it never resolves a path.
+  Rules (b)-(c) validate the exact path string handed to `ProcessStartInfo`, so a post-resolution suffix check
+  would be redundant and is removed with `ChildProcessRules`. Unix has no suffix rule; it only requires the
+  execute bit for `PATH` hits.
+- Six tests added (each runs on every RID and asserts its OS branch):
+  `WindowsRefusesUnsafeFileNameCharactersBeforeStartingAnything` (the reviewer input `<dir>\fake.cmd" x.exe`
+  plus its double-quote variant with marker assertion, existing files named `name%.exe`/`name^.exe`/`name&.exe`/
+  `name\x7f.exe`, `%COMSPEC%`, `| < >`, NUL/TAB/LF, root-relative; Unix runs a `0755` script whose name and
+  arguments contain shell metacharacters without expansion),
+  `WindowsRequiresAFullyQualifiedDrivePathAndNeverSearchesPath` (bare `cmd.exe` with `PATH` set, relative,
+  drive-relative, root-relative, `\\?\`, `\\.\`, UNC; Unix resolves a bare `code` via injected `PATH`),
+  `WindowsRequiresAnExistingRegularExeWithoutStreamsOrTrailingCharacters` (`folder.exe` directory, missing
+  file, `.cmd`, trailing dot/space, `:s.exe` ADS, `::$DATA`, uppercase `REGULAR.EXE` accepted; Unix runs an
+  extensionless script), `WindowsNeverExecutesBatchContentRenamedToExe` (renamed batch `x.exe` exits through
+  `Win32Exception` 193/216 with no marker file; Unix runs a shebang script named `x.exe`),
+  `TheLauncherPassesArgumentsOnlyThroughArgumentListWithoutAShell` (`BuildRunStartInfo` tuple asserts empty
+  `Arguments`, populated `ArgumentList`, `UseShellExecute=false`, `CreateNoWindow`, all three redirects; Unix
+  runs a script proving spaces and `$HOME`/`&|<>^` are separate literal arguments) and
+  `AQualifiedExistingExeTargetRunsWithCapturedStdout` (positive test runs `Environment.ProcessPath` with
+  `--help` on every OS). The existing `ANonExeTargetIsRefusedOnWindowsAndRunsOnUnix` list remains valid under
+  the new rules, and `ThePathSearchRequiresTheExecuteBitOnUnixAndOnlyARealImageOnWindows` is renamed
+  `BareNamesAreResolvedOnlyOnUnixAndWindowsRequireAFullyQualifiedPath` and now asserts Windows refuses bare
+  `cmd.exe`.
+- Before-state proof: with these tests added on `338fa49` (before the production edit) CodecTests ran 245
+  tests with 4 failures — `WindowsRefusesUnsafeFileNameCharactersBeforeStartingAnything` (the reviewer input
+  started `fake.cmd`), `WindowsRequiresAFullyQualifiedDrivePathAndNeverSearchesPath` (`cmd.exe` observed a
+  started process; the rule-b mutation later also observed `Ghcp.CodecTests.exe` starting),
+  `WindowsRequiresAnExistingRegularExeWithoutStreamsOrTrailingCharacters` (`folder.exe` observed a
+  `Win32Exception`) and the renamed PATH test. `AQualifiedExistingExeTargetRunsWithCapturedStdout` and
+  `WindowsNeverExecutesBatchContentRenamedToExe` passed before the fix as characterization guards.
+
+### r3 mutation logs
+
+Each pair is `Q:/repos/ghcp-wt/g0004b-mutation-logs/<id>.red.txt` / `.green.txt` (line 1: the exact command
+`NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet test tests/Ghcp.CodecTests -c Release`;
+line 2: the single mutation). All six mutations run alone; no combined mutation is claimed.
+
+| Log id | Mutation | Observed red (copied from the log) |
+|---|---|---|
+| `R3A-char-check-disabled` | rule (a) condition -> `character == '\uFFFF'` | `failed WindowsRefusesUnsafeFileNameCharactersBeforeStartingAnything`; `'…\name%.exe' must be refused, observed Win32Exception` (1/246) |
+| `R3B-path-check-removed` | rule (b) if-block removed | `failed WindowsRequiresAFullyQualifiedDrivePathAndNeverSearchesPath`; `'Ghcp.CodecTests.exe' must be refused, observed a started process` (1/246) |
+| `R3C-directory-accepted` | rule (c) `!File.Exists` weakened to accept directories | `failed WindowsRequiresAnExistingRegularExeWithoutStreamsOrTrailingCharacters`; `'…\folder.exe' must be refused, observed Win32Exception` (1/246) |
+| `R3C-extension-disabled` | rule (c) extension also allows `.cmd` | same test + `ANonExeTargetIsRefusedOnWindowsAndRunsOnUnix`; `'…\regular.cmd' must be refused, observed a started process` (2/246) |
+| `R3D-argument-list-combined` | `ArgumentList` loop -> combined `Arguments` string | `failed TheLauncherPassesArgumentsOnlyThroughArgumentListWithoutAShell`; expected `""` but found the joined argument string (1/246) |
+| `R3D-shell-execute-enabled` | `UseShellExecute = false` -> `true` | same test; `differs at member Item3: expected False but found True`; 8/246 total (`CantRedirectStreams` in the other process runs) |
+
+The trailing dot/space and post-drive colon guards are defense-in-depth: `Path.GetExtension` already refuses
+the first and `File.Exists` already refuses ADS spellings, so mutating those two lines alone stays green and is
+not claimed as red. The rule (a) quote spelling is likewise also refused by `File.Exists` under rule (c); the
+rule (a) mutation is proven by the existing `%`/`^`/`&`/U+007F files, while the quote case remains an explicit
+test assertion and the pre-fix bypass proof.
+
 ## Commands and results
 
 | Check | Command | Exit | Result |
 |---|---|---|---|
 | Build | `NuGetAudit=false dotnet build Ghcp.slnx -c Release` | 0 | 0 warnings, 0 errors |
-| JIT CodecTests | `NuGetAudit=false dotnet test tests/Ghcp.CodecTests -c Release` | 0 | 240 tests, 0 failed |
+| JIT CodecTests | `NuGetAudit=false dotnet test tests/Ghcp.CodecTests -c Release` | 0 | 246 tests, 0 failed |
 | JIT HostTests | `NuGetAudit=false dotnet test tests/Ghcp.HostTests -c Release` | 0 | 155 tests, 0 failed |
-| HostTests repeat | the same command, 5 consecutive runs | 0 | 155 tests, 0 failed each run |
-| Full gate | `env -u CI NuGetAudit=false dotnet fsi build.fsx gate` | 0 | 16/16 checks PASS, `GATE: PASS` |
-| Plain gate (host `CI=true`) | `NuGetAudit=false dotnet fsi build.fsx gate` | 1 | `harness-compile` needs the pinned .NET 10 SDK under `CI=true` (host limitation, see below) |
-| Linux x64 JIT, non-root | docker `mcr.microsoft.com/dotnet/sdk:11.0`, both test projects | 0 | CodecTests 240, HostTests 155, 0 failed |
+| HostTests repeat | the same command, 3 consecutive runs | 0 | 155 tests, 0 failed each run |
+| Full gate | `env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 dotnet fsi build.fsx gate` | 0 | 16/16 checks PASS, `GATE: PASS` |
+| Plain gate (host `CI=true`) | `NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 dotnet fsi build.fsx gate` | 1 | `harness-compile` needs the pinned .NET 10 SDK under `CI=true` (host limitation, see below) |
+| Linux x64 JIT, non-root | docker `mcr.microsoft.com/dotnet/sdk:11.0`, both test projects | 0 | CodecTests 246, HostTests 155, 0 failed |
 | Smoke | inside the gate | 0 | 20 checks PASS |
 
 `CI` is unset only for the local harness compile: this host exports `CI=true` while the pinned .NET 10
 SDK 10.0.405 is not installed, so `harness-compile` refuses by design; no repo file sets or unsets `CI`.
 `NuGetAudit=false` is only in the process environment. No repo file sets either. The r1 numbers were 233/138
-before the 0004 merge; the current tree is 240/155.
+before the 0004 merge; r2 was 240/155; the current tree is 246/155.
 
 In r1, the first gate run also hit a HostTests flake in `EnvProxyTests.UserInfoReachesTheStubAsBasicProxyAuthorization`
 (`net_io_readfailure, An existing connection was forcibly closed by the remote host` at product startup),
@@ -108,25 +174,25 @@ while a sibling worktree ran its own gate/publish on the same host. That test is
 test and passes 5/5 alone and in 8 consecutive full HostTests runs on an idle host; it is recorded as a
 pre-existing load-sensitive flake, not a 0004b change.
 
-## Gate (`env -u CI ... gate`, exit 0, `GATE: PASS`)
+## Gate (`env -u CI ... gate`, r3 run, exit 0, `GATE: PASS`)
 
 ```text
-PASS  Build solution (Release, warnaserror) (Release, warnaserror, locked restore) [3.68s]
-PASS  dotnet format --verify-no-changes (no formatting changes) [17.53s]
-PASS  Harness compiles for net10.0 without a ref-pack download (harness compiled for net10.0 with no targeting-pack download (SDK 11.0.101 (pinned .NET 10 SDK 10.0.405 is not installed on this host); ref pack 10.0.16)) [1.78s]
-PASS  LOC cap and ratchet (0 findings, 266 source files) [0.10s]
-PASS  Naming rules R1-R7 (0 findings, 235 C# files) [0.24s]
-PASS  OS checks only under Platform/ (R9) (0 findings) [0.08s]
-PASS  Cross-slice references allowlisted (0 findings) [1.30s]
+PASS  Build solution (Release, warnaserror) (Release, warnaserror, locked restore) [22.16s]
+PASS  dotnet format --verify-no-changes (no formatting changes) [21.35s]
+PASS  Harness compiles for net10.0 without a ref-pack download (harness compiled for net10.0 with no targeting-pack download (SDK 11.0.101 (pinned .NET 10 SDK 10.0.405 is not installed on this host); ref pack 10.0.16)) [2.06s]
+PASS  LOC cap and ratchet (0 findings, 265 source files) [0.13s]
+PASS  Naming rules R1-R7 (0 findings, 234 C# files) [0.23s]
+PASS  OS checks only under Platform/ (R9) (0 findings) [0.09s]
+PASS  Cross-slice references allowlisted (0 findings) [1.32s]
 PASS  CI workflows: SHA pins, permissions, telemetry, RID set, SDK pin (0 findings) [0.03s]
 PASS  No scripts or build output tracked (0 findings) [0.04s]
-PASS  Lock files, feeds, no IL suppression, no TestHost in codec tests (0 findings) [0.08s]
-PASS  No secret words in log templates (0 findings) [0.13s]
-PASS  gitleaks over the tracked tree (no leaks) [2.07s]
-PASS  Guard self-tests (fixtures, scanner, bench compare/report) (87 guard cases) [0.39s]
-PASS  JIT tests (CodecTests, HostTests) (codec: 240 tests, 0 failed; host: 155 tests, 0 failed) [19.42s]
-PASS  NativeAOT codec tests (same count as JIT) (JIT 240 tests/0 failed; AOT 240 tests/0 failed (30.84 MB)) [8.64s]
-PASS  AOT smoke (publish, forwards, errors) (20 smoke checks) [15.35s]
+PASS  Lock files, feeds, no IL suppression, no TestHost in codec tests (0 findings) [0.09s]
+PASS  No secret words in log templates (0 findings) [0.14s]
+PASS  gitleaks over the tracked tree (no leaks) [2.37s]
+PASS  Guard self-tests (fixtures, scanner, bench compare/report) (87 guard cases) [0.41s]
+PASS  JIT tests (CodecTests, HostTests) (codec: 246 tests, 0 failed; host: 155 tests, 0 failed) [22.36s]
+PASS  NativeAOT codec tests (same count as JIT) (JIT 246 tests/0 failed; AOT 246 tests/0 failed (31.14 MB)) [75.65s]
+PASS  AOT smoke (publish, forwards, errors) (20 smoke checks) [53.29s]
 16 passed, 0 failed, 0 skipped
 ```
 
@@ -137,9 +203,9 @@ PASS  AOT smoke (publish, forwards, errors) (20 smoke checks) [15.35s]
 
 | Runner | RID | Codec tests | Failed | Host tests | Failed |
 |---|---|---|---|---|---|
-| JIT | win-x64 | 240 | 0 | 155 | 0 |
-| NativeAOT | win-x64 | 240 | 0 (binary 30.84 MB) | - (HostTests is JIT only by design) | - |
-| JIT (docker, non-root) | linux-x64 | 240 | 0 | 155 | 0 |
+| JIT | win-x64 | 246 | 0 | 155 | 0 |
+| NativeAOT | win-x64 | 246 | 0 (binary 31.14 MB) | - (HostTests is JIT only by design) | - |
+| JIT (docker, non-root) | linux-x64 | 246 | 0 | 155 | 0 |
 | AOT/smoke, osx-arm64 | - | CI | CI | CI | CI |
 
 ## Proof: contract clause -> test -> observed red under one mutation
@@ -149,10 +215,11 @@ Every row is one mutation in one run. Each log is `Q:/repos/ghcp-wt/g0004b-mutat
 Test names below are copied from the red log. There are 37 mutations: 26 CodecTests runs, 10 HostTests
 runs and 1 linux-x64 docker CodecTests run (I6); none combines mutations. The previous 29-log set was
 discarded because 20 of its logs were copies of combined runs. The r2 section adds 7 more mutations with
-their own logs.
+their own logs; the r3 section adds 6 more (50 pairs, 100 files).
 
-The Windows refusal test was renamed to `ANonExeTargetIsRefusedOnWindowsAndRunsOnUnix` in r2 (it now proves an
-allowlist, not a batch denylist); the r1 logs cited below keep the old name.
+The Windows refusal test was renamed to `ANonExeTargetIsRefusedOnWindowsAndRunsOnUnix` in r2; since r3 it
+proves the ordered pre-launch policy (not a batch denylist or the r2 suffix allowlist); the r1 logs cited
+below keep the old name.
 
 | Area / clause | Green proof (test) | Mutation (log id) | Observed red (from that log) |
 |---|---|---|---|
@@ -244,16 +311,18 @@ process the smoke starts carries `GHCP_EDITOR_VERSION_URL=off` unless the case p
 - **Windows name normalization**: r2's review probed eight more spellings of a real `fake.cmd` through
   `CreateProcess` (`\t`, `\n`, `\r`, `\v`, U+00A0, `"`, `.cmd .\t`, and `.exe::$DATA`); every one started under
   the r1 denylist, because Win32 drops those trailing characters before it reaches the batch launcher. The r2 fix
-  is an allowlist on the literal `.exe` suffix, and `ANonExeTargetIsRefusedOnWindowsAndRunsOnUnix` covers each of
-  those inputs plus `.cmd`/`.bat`/`.com`, no extension and `::$DATA`.
+  was an allowlist on the literal `.exe` suffix; r3 replaced that allowlist with the ordered pre-launch policy
+  above, and `ANonExeTargetIsRefusedOnWindowsAndRunsOnUnix` covers each of those inputs plus
+  `.cmd`/`.bat`/`.com`, no extension and `::$DATA`.
 
 ## Design-doc edits
 
 - `parity-matrix.md`: the `noninteractive-start` delta extended to `check-usage`; new delta
   `usage-plain-lines` (plain stdout lines instead of `consola.box`, bytes `none`).
-- `slice-map.md`: `Platform` launcher/probe descriptions (Unix execute bit, Windows `.exe` allowlist),
-  the new `ChildProcessRules`, `CopilotRequestHeaders` (`EditorVersionResolver`), `UsageStatus`
-  (`CopilotUsageClient`) and the `CheckUsageCommand` dependency row.
+- `slice-map.md`: `Platform` launcher/probe descriptions (Unix execute bit and PATH resolution; Windows
+  validated fully qualified regular `.exe` path with no PATH search and `ArgumentList` only),
+  `CopilotRequestHeaders` (`EditorVersionResolver`), `UsageStatus` (`CopilotUsageClient`) and the
+  `CheckUsageCommand` dependency row.
 - `.harness/slice-dependencies.txt`: `CheckUsageCommand -> {GhcpConfiguration, GitHubTokenStore,
   GitHubDeviceFlow, StartCommand, UpstreamProxyFromEnv, UsageStatus}` and
   `CopilotRequestHeaders -> GhcpConfiguration`.
@@ -294,7 +363,10 @@ process the smoke starts carries `GHCP_EDITOR_VERSION_URL=off` unless the case p
 ## Residual risks and limits
 
 - **macOS was not executed on this host.** The JIT/AOT tests and smoke run in CI on osx-arm64. Linux
-  x64 ran locally in the SDK container as a non-root user (CodecTests 240/240, HostTests 155/155).
+  x64 ran locally in the SDK container as a non-root user (r3: CodecTests 246/246; HostTests 155/155).
+  One combined-container HostTests run first hit a 10s timeout in
+  `SecretHygieneTests.FullLifecycleNeverLogsTokensAndConsoleOnlyPrintsWithShowToken`; the standalone
+  HostTests re-run passed 155/155.
 - **A load-sensitive 0004 HostTests flake.** `EnvProxyTests.UserInfoReachesTheStubAsBasicProxyAuthorization`
   failed four times while sibling worktrees ran their own gates/publishes on this host; the same test
   then passed 5/5 alone and the full HostTests suite passed 8 consecutive runs on an idle host. It is
@@ -308,9 +380,9 @@ process the smoke starts carries `GHCP_EDITOR_VERSION_URL=off` unless the case p
 - The real AUR fetch and a real VS Code install are external manual checks, never required or in CI.
 - The `toFixed` implementation matches the six probed inputs and JS semantics for non-negative values;
   quota values are small and non-negative, and JS `toFixed`'s exponent switch at 1e21 is not replicated.
-- `IExternalProcessLauncher.RunAsync` resolves bare names against `PATH` without `PATHEXT` expansion.
-  That is sufficient because Windows runs no version command; on Windows only a name that literally
-  ends in `.exe` starts, so a `.cmd`/`.bat`/`.com`/extensionless/ADS spelling never reaches
-  `Process.Start`.
+- On Unix, `IExternalProcessLauncher.RunAsync` resolves bare names against `PATH` without `PATHEXT`
+  expansion. On Windows it never searches `PATH` and accepts only a fully qualified existing regular
+  `.exe` drive path with no command-metacharacter/control character, trailing dot/space or stream
+  colon, so a `.cmd`/`.bat`/`.com`/extensionless/ADS spelling never reaches `Process.Start`.
 - A `package.json` value is used verbatim when it is printable ASCII, not semver-checked, matching
   ghc-proxy; only command stdout is semver-filtered.

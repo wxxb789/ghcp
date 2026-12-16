@@ -31,7 +31,7 @@ public static class PlatformRegistration
             appDataLocation = new WindowsAppDataLocation(resolvedEnvironment);
             credentialProtector = new WindowsCredentialProtector();
             ownerOnlyFileStore = new WindowsOwnerOnlyFileStore(resolvedTime);
-            externalProcessLauncher = new WindowsExternalProcessLauncher(resolvedEnvironment, resolvedTime);
+            externalProcessLauncher = new WindowsExternalProcessLauncher(resolvedTime);
             editorInstallProbe = new WindowsEditorInstallProbe(resolvedEnvironment);
         }
         else if (OperatingSystem.IsMacOS())

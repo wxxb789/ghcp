@@ -44,11 +44,9 @@ src/Ghcp/
     ICredentialProtector.cs            token value envelope (DPAPI on Windows, identity on Unix)
     IOwnerOnlyFileStore.cs             atomic owner-only writes (0600/0700 on Unix; per-user ACL on Windows)
     IExternalProcessLauncher.cs        open URL in browser; run a child process with timeout (code --version):
-                                       PATH resolution through IPlatformEnvironment (Unix needs the execute bit),
-                                       64 KiB stdout cap, process-tree kill at the deadline, Windows starts only a
-                                       literal .exe target (allowlist) (0004b)
-    ChildProcessRules.cs               the per-OS rules behind ChildProcessRunner: .exe allowlist (Windows) and the
-                                       execute bit (Unix) (0004b)
+                                       Unix PATH resolution through IPlatformEnvironment (execute bit), Windows
+                                       validated fully qualified regular .exe path with no PATH search, 64 KiB
+                                       stdout cap, process-tree kill at the deadline, ArgumentList only (0004b)
     IEditorInstallProbe.cs             ordered version commands (empty on Windows) and the VS Code package.json
                                        candidates, one parity list on every OS (0004b)
     IM365TokenBroker.cs                one M365 auth backend (D16): Name, GetAvailabilityAsync (Ready | Installable |

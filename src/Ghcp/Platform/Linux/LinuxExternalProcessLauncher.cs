@@ -41,10 +41,9 @@ public sealed class LinuxExternalProcessLauncher : IExternalProcessLauncher
         IReadOnlyList<string> arguments,
         TimeSpan deadline,
         CancellationToken cancellationToken) =>
-        ChildProcessRunner.RunAsync(
+        ChildProcessRunner.RunFromPathAsync(
             _environment,
             _timeProvider,
-            ChildProcessRules.Unix,
             fileName,
             arguments,
             deadline,

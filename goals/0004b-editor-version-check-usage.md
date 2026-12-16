@@ -61,13 +61,15 @@ the quota summary.
     none of ghc-proxy's candidates match. ghcp keeps the parity list unchanged.
 - **Platform** (`src/Ghcp/Platform/`, the only OS branch):
   - `IEditorInstallProbe.VersionCommands` is empty on Windows and is `code`, `code-insiders` on Linux and macOS.
-  - `IExternalProcessLauncher.RunAsync(fileName, args, deadline, ct)` resolves a bare name against `PATH` read through
-    `IPlatformEnvironment`; on Unix the hit must carry an execute bit, as `execvp` requires, and a non-executable hit
-    is skipped. It starts the absolute path with `UseShellExecute=false`, no window and stdin closed, captures stdout
-    capped at 64 KiB, and kills the process tree on deadline or cancellation. On Windows it is an allowlist: only a
-    target whose name literally ends in `.exe` (ordinal, case-insensitive, nothing after it) starts; every other
-    spelling (trailing Win32-ignored characters, `.cmd`, `.bat`, `.com`, no extension, alternate data streams) is
-    refused with `ArgumentException`, so no batch file is ever spawned.
+  - `IExternalProcessLauncher.RunAsync(fileName, args, deadline, ct)` starts the target with
+    `UseShellExecute=false`, no window and stdin closed, passes arguments only through `ArgumentList`, captures
+    stdout capped at 64 KiB, and kills the process tree on deadline or cancellation. On Unix it resolves a bare
+    name against `PATH` read through `IPlatformEnvironment`; the hit must carry an execute bit, as `execvp`
+    requires, and a non-executable hit is skipped. On Windows it never searches `PATH`: a request starts only when
+    (a) `fileName` has no `"`, no control character (`< 0x20` or U+007F), and no `%`, `^`, `&`, `|`, `<` or `>`,
+    (b) it is a fully qualified drive path outside UNC/device namespaces, and (c) it names an existing regular
+    `.exe` file (ordinal-ignore-case) with no trailing dot/space and no `:` after the drive letter. Every other
+    request is refused with `ArgumentException` before any process starts, so no batch file is ever spawned.
 
 ### `check-usage` (`CheckUsageCommand`, `check-usage.ts`)
 
@@ -118,7 +120,8 @@ the quota summary.
      asserts that OS's branch, and is never skipped:
      - Unix: `RunAsync` runs a temp `0755` script found through an injected `PATH` and reads its version.
      - Windows: `RunAsync` runs `%SystemRoot%\System32\cmd.exe /d /c echo 1.2.3` by absolute path, and refuses a
-       temp `fake.cmd`.
+       temp `fake.cmd`, unsafe names, relative/UNC/device paths and a directory named `folder.exe`; a renamed
+       batch `x.exe` never writes its marker.
      - Every OS: a child that never exits is killed once a `FakeTimeProvider` passes the deadline; stdout over
        64 KiB is capped; `IEditorInstallProbe` returns the exact ordered command list (empty on Windows) and
        candidate list, with the Windows roots taken from an injected env.

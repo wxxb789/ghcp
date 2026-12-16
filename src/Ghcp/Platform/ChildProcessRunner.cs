@@ -5,19 +5,18 @@ namespace Ghcp.Platform;
 
 /// <summary>
 /// The one child-process runner behind <see cref="IExternalProcessLauncher.RunAsync"/>: no shell, no window,
-/// stdin closed, stdout capped, and the tree killed at the deadline. ghc-proxy's <c>execFile</c> equivalent:
-/// Node never starts a batch file without a shell (EINVAL, CVE-2024-27980), so Windows starts only a
-/// target whose name literally ends in <c>.exe</c> and refuses everything else.
+/// stdin closed, stdout capped, and the tree killed at the deadline. On Unix a bare name resolves onto
+/// <c>PATH</c> with the execute-bit rule <c>execvp</c> uses; Windows validates its target path directly
+/// and never searches <c>PATH</c>.
 /// </summary>
 public static class ChildProcessRunner
 {
     /// <summary>Captured stdout cap (the probe parses one line; a status stream must not grow without bound).</summary>
     public const int MaximumStdoutBytes = 64 * 1024;
 
-    public static async Task<ExternalProcessResult> RunAsync(
+    internal static async Task<ExternalProcessResult> RunFromPathAsync(
         IPlatformEnvironment environment,
         TimeProvider timeProvider,
-        ChildProcessRules rules,
         string fileName,
         IReadOnlyList<string> arguments,
         TimeSpan deadline,
@@ -28,21 +27,15 @@ public static class ChildProcessRunner
         ArgumentException.ThrowIfNullOrEmpty(fileName);
         ArgumentNullException.ThrowIfNull(arguments);
 
-        if (rules.RequireExeSuffix && !HasExecutableSuffix(fileName))
-        {
-            throw new ArgumentException(
-                "refusing to start a target that is not a literal .exe on Windows",
-                nameof(fileName));
-        }
+        string executable = ResolveExecutable(environment, fileName);
+        return await RunAsync(BuildStartInfo(executable, arguments), timeProvider, deadline, cancellationToken)
+            .ConfigureAwait(false);
+    }
 
-        string executable = ResolveExecutable(environment, rules.RequireExecutableBit, fileName);
-
-        if (rules.RequireExeSuffix && !HasExecutableSuffix(executable))
-        {
-            throw new ArgumentException(
-                "refusing to start a target that is not a literal .exe on Windows",
-                nameof(fileName));
-        }
+    internal static ProcessStartInfo BuildStartInfo(string executable, IReadOnlyList<string> arguments)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(executable);
+        ArgumentNullException.ThrowIfNull(arguments);
 
         var startInfo = new ProcessStartInfo(executable)
         {
@@ -58,10 +51,22 @@ public static class ChildProcessRunner
             startInfo.ArgumentList.Add(argument);
         }
 
+        return startInfo;
+    }
+
+    internal static async Task<ExternalProcessResult> RunAsync(
+        ProcessStartInfo startInfo,
+        TimeProvider timeProvider,
+        TimeSpan deadline,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(startInfo);
+        ArgumentNullException.ThrowIfNull(timeProvider);
+
         using var process = new Process { StartInfo = startInfo };
         if (!process.Start())
         {
-            throw new InvalidOperationException($"failed to start {Path.GetFileName(executable)}");
+            throw new InvalidOperationException($"failed to start {Path.GetFileName(startInfo.FileName)}");
         }
 
         // Closed stdin matches execFile: a child that prompts must see EOF, not a console handle.
@@ -97,18 +102,8 @@ public static class ChildProcessRunner
         return new ExternalProcessResult(output, process.ExitCode, TimedOut: false);
     }
 
-    // Allowlist, not a batch denylist: the run may only start a PE image the caller named with the
-    // literal `.exe` suffix and nothing after it. Win32 drops trailing dots, spaces, tabs, newlines,
-    // quotes and U+00A0 before it opens a name, and reads `name::$DATA` as that same file, so a
-    // `fake.cmd.` or `fake.cmd\t` spelling reaches the very batch launcher this check exists to stop
-    // (CVE-2024-27980). Requiring the unmodified suffix refuses every one of those spellings along with
-    // `.cmd`, `.bat`, `.com`, extensionless, alternate-data-stream and directory names.
-    private static bool HasExecutableSuffix(string path) =>
-        Path.GetFileName(path).EndsWith(".exe", StringComparison.OrdinalIgnoreCase);
-
     private static string ResolveExecutable(
         IPlatformEnvironment environment,
-        bool requireExecutableBit,
         string fileName)
     {
         if (Path.IsPathRooted(fileName))
@@ -130,7 +125,7 @@ public static class ChildProcessRunner
                 }
 
                 string candidate = Path.Join(directory, fileName);
-                if (File.Exists(candidate) && (!requireExecutableBit || HasExecuteBit(candidate)))
+                if (File.Exists(candidate) && HasExecuteBit(candidate))
                 {
                     return candidate;
                 }
