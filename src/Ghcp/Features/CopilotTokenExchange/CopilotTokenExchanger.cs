@@ -11,16 +11,13 @@ public static class CopilotTokenExchanger
 
     public static async Task<CopilotUpstream> ExchangeAsync(
         GhcpRuntimeOptions options,
+        IHttpClientFactory httpClientFactory,
         CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(options);
+        ArgumentNullException.ThrowIfNull(httpClientFactory);
 
-        using HttpMessageHandler handler =
-            options.CopilotPrimaryHandler?.Invoke() ?? CopilotHttpClientSetup.CreateSocketsHandler();
-        using var client = new HttpClient(handler, disposeHandler: false)
-        {
-            Timeout = Timeout.InfiniteTimeSpan,
-        };
+        HttpClient client = httpClientFactory.CreateClient(CopilotHttpClientSetup.GitHubClientName);
 
         using var request = new HttpRequestMessage(
             HttpMethod.Get,
@@ -30,19 +27,13 @@ public static class CopilotTokenExchanger
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         timeout.CancelAfter(ExchangeTimeout);
 
-        HttpResponseMessage response;
-
         try
         {
-            response = await client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, timeout.Token);
-        }
-        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or IOException)
-        {
-            throw new CopilotTokenExchangeException("token exchange failed: GitHub API unreachable");
-        }
+            using HttpResponseMessage response = await client.SendAsync(
+                request,
+                HttpCompletionOption.ResponseHeadersRead,
+                timeout.Token);
 
-        using (response)
-        {
             if (!response.IsSuccessStatusCode)
             {
                 throw new CopilotTokenExchangeException(
@@ -57,14 +48,28 @@ public static class CopilotTokenExchanger
                     "token exchange failed: response does not carry token and endpoints.api");
             }
 
-            if (!Uri.TryCreate(apiBase, UriKind.Absolute, out Uri? apiUri)
-                || (apiUri.Scheme != Uri.UriSchemeHttp && apiUri.Scheme != Uri.UriSchemeHttps))
+            if (!GhcpApiBaseUrl.TryCreate(apiBase, out Uri? apiUri, out _))
             {
                 throw new CopilotTokenExchangeException(
-                    "token exchange failed: endpoints.api is not an absolute http(s) URL");
+                    "token exchange failed: endpoints.api must be an https URL unless the host is loopback");
             }
 
-            return new CopilotUpstream(apiUri, token);
+            return new CopilotUpstream(apiUri!, token!);
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            throw;
+        }
+        catch (JsonException)
+        {
+            throw new CopilotTokenExchangeException("token exchange failed: response is not valid JSON");
+        }
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or IOException)
+        {
+            throw new CopilotTokenExchangeException(
+                timeout.IsCancellationRequested
+                    ? "token exchange failed: GitHub API timed out"
+                    : "token exchange failed: GitHub API unreachable");
         }
     }
 

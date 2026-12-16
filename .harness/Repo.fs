@@ -58,6 +58,14 @@ module Repo =
 
         Output.nonEmptyLines result.Stdout |> Array.toList
 
+    let headSha (root: string) : string =
+        gitLines root [ "rev-parse"; "HEAD" ]
+        |> List.tryHead
+        |> Option.defaultValue "unknown"
+
+    let isDirty (root: string) : bool =
+        not (gitLines root [ "status"; "--porcelain"; "--untracked-files=no" ]).IsEmpty
+
     let shortSha (root: string) : string =
         gitLines root [ "rev-parse"; "--short"; "HEAD" ]
         |> List.tryHead

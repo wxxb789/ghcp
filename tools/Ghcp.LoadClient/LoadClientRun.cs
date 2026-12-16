@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Net.Http.Headers;
 
@@ -25,25 +26,26 @@ public static class LoadClientRun
 
         if (options.WarmupRequests > 0)
         {
-            await RunPhaseAsync(client, options.Url, body, options.Concurrency, options.WarmupRequests, samples: null, cancellationToken);
+            await RunPhaseAsync(client, options, body, options.Concurrency, options.WarmupRequests, samples: null, cancellationToken);
         }
 
-        var samples = new long[options.Requests];
+        var samples = new ConcurrentQueue<long>();
         var counters = new PhaseCounters();
         long started = Stopwatch.GetTimestamp();
-        await RunPhaseAsync(client, options.Url, body, options.Concurrency, options.Requests, samples, cancellationToken, counters);
+        await RunPhaseAsync(client, options, body, options.Concurrency, options.Requests, samples, cancellationToken, counters);
         double elapsedMs = (Stopwatch.GetTimestamp() - started) * TicksToMicroseconds / 1000.0;
+        long[] measured = samples.ToArray();
 
-        return Summarize(options, samples, countsAsMeasured: counters.Attempts, counters.Errors, counters.ErrorSample, elapsedMs);
+        return Summarize(options, measured, counters.Errors, counters.ErrorSample, elapsedMs);
     }
 
     private static async Task RunPhaseAsync(
         HttpClient client,
-        Uri url,
+        LoadClientOptions options,
         byte[] body,
         int concurrency,
         int count,
-        long[]? samples,
+        ConcurrentQueue<long>? samples,
         CancellationToken cancellationToken,
         PhaseCounters? counters = null)
     {
@@ -68,15 +70,20 @@ public static class LoadClientRun
                     }
 
                     long started = Stopwatch.GetTimestamp();
-                    counters?.IncrementAttempts();
 
                     try
                     {
-                        using var request = new HttpRequestMessage(HttpMethod.Post, url)
+                        using var request = new HttpRequestMessage(HttpMethod.Post, options.Url)
                         {
                             Content = new ReadOnlyMemoryContent(body),
                         };
                         request.Content.Headers.ContentType = new MediaTypeHeaderValue("application/json");
+
+                        if (options.Bearer is string bearer)
+                        {
+                            request.Headers.TryAddWithoutValidation("Authorization", "Bearer " + bearer);
+                            request.Headers.TryAddWithoutValidation("copilot-integration-id", "vscode-chat");
+                        }
 
                         using HttpResponseMessage response = await client.SendAsync(
                             request,
@@ -91,10 +98,7 @@ public static class LoadClientRun
                             continue;
                         }
 
-                        if (samples is not null)
-                        {
-                            samples[index] = Stopwatch.GetTimestamp() - started;
-                        }
+                        samples?.Enqueue(Stopwatch.GetTimestamp() - started);
                     }
                     catch (Exception ex) when (ex is HttpRequestException or IOException)
                     {
@@ -107,7 +111,6 @@ public static class LoadClientRun
     private static LoadClientResult Summarize(
         LoadClientOptions options,
         long[] samples,
-        int countsAsMeasured,
         int errors,
         string? errorSample,
         double elapsedMs)
@@ -135,11 +138,11 @@ public static class LoadClientRun
             options.Url.ToString(),
             options.Concurrency,
             options.WarmupRequests,
-            countsAsMeasured,
+            samples.Length,
             errors,
             errorSample,
             elapsedMs,
-            elapsedMs <= 0.0 ? 0.0 : countsAsMeasured * 1000.0 / elapsedMs,
+            elapsedMs <= 0.0 ? 0.0 : samples.Length * 1000.0 / elapsedMs,
             Percentile(micros, 0.0),
             mean,
             Percentile(micros, 0.50),
@@ -160,17 +163,12 @@ public static class LoadClientRun
 
     private sealed class PhaseCounters
     {
-        private int _attempts;
         private int _errors;
         private string? _errorSample;
-
-        public int Attempts => Volatile.Read(ref _attempts);
 
         public int Errors => Volatile.Read(ref _errors);
 
         public string? ErrorSample => Volatile.Read(ref _errorSample);
-
-        public void IncrementAttempts() => Interlocked.Increment(ref _attempts);
 
         public void RecordError(string message)
         {

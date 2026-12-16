@@ -131,8 +131,14 @@ module Smoke =
                   Passed = s2.Status = 200 && bytesEqual s2.Body s2Expected && s2.MediaType = "text/event-stream" && endsWithDone
                   Detail = sprintf "status %d, %d bytes, [DONE] %b" s2.Status s2.Body.Length endsWithDone }
 
-    let run (root: string) (rid: string) : SmokeCase list =
-        let artifacts = Publish.publishProjects root rid [ "src/Ghcp/Ghcp.csproj"; "tools/Ghcp.MockUpstream/Ghcp.MockUpstream.csproj" ]
+    let run (root: string) (rid: string) (reusePublished: bool) : SmokeCase list =
+        let projects = [ "src/Ghcp/Ghcp.csproj"; "tools/Ghcp.MockUpstream/Ghcp.MockUpstream.csproj" ]
+
+        let artifacts =
+            if reusePublished then
+                Publish.reusableArtifacts root rid projects
+            else
+                Publish.publishProjects root rid projects
         let ghcp = artifacts |> List.find (fun artifact -> artifact.Project = "src/Ghcp/Ghcp.csproj")
         let mock = artifacts |> List.find (fun artifact -> artifact.Project = "tools/Ghcp.MockUpstream/Ghcp.MockUpstream.csproj")
         let results = ResizeArray<SmokeCase>()

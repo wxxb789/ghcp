@@ -9,6 +9,17 @@ public static class MockEndpointMap
     private static readonly byte[] UpstreamErrorBody =
         Encoding.UTF8.GetBytes("""{"error":{"message":"mock upstream error","type":"upstream_error"}}""");
 
+    private static readonly byte[] UnauthorizedBody =
+        Encoding.UTF8.GetBytes("""{"message":"mock upstream rejected the credentials"}""");
+
+    private static readonly (string Name, string Value)[] ErrorHeaders =
+    [
+        ("retry-after", "7"),
+        ("x-ratelimit-remaining", "0"),
+        ("x-github-request-id", "mock-request-id-0001"),
+        ("x-request-id", "mock-correlation-0001"),
+    ];
+
     public static void Map(WebApplication app)
     {
         app.MapGet("/copilot_internal/v2/token", HandleTokenAsync);
@@ -21,11 +32,24 @@ public static class MockEndpointMap
         MockUpstreamOptions options,
         MockCaptureWriter capture)
     {
-        capture.Append("/copilot_internal/v2/token", []);
+        bool credentialsValid = MockExpectations.AcceptsGitHubToken(context.Request);
+        capture.Append("/copilot_internal/v2/token", [], context.Request, credentialsValid);
 
         if (options.TokenStatus is int status)
         {
             await WriteJsonAsync(context, status, UpstreamErrorBody);
+            return;
+        }
+
+        if (!credentialsValid)
+        {
+            await WriteJsonAsync(context, StatusCodes.Status401Unauthorized, UnauthorizedBody);
+            return;
+        }
+
+        if (options.TokenBody is string tokenBody)
+        {
+            await WriteJsonAsync(context, StatusCodes.Status200OK, Encoding.UTF8.GetBytes(tokenBody));
             return;
         }
 
@@ -35,7 +59,7 @@ public static class MockEndpointMap
         using (var writer = new Utf8JsonWriter(buffer))
         {
             writer.WriteStartObject();
-            writer.WriteString("token", "mock-copilot-token-0001");
+            writer.WriteString("token", MockExpectations.CopilotBearer);
             writer.WriteNumber("expires_at", 1765942800);
             writer.WriteNumber("refresh_in", 1500);
             writer.WriteStartObject("endpoints");
@@ -52,14 +76,22 @@ public static class MockEndpointMap
         MockUpstreamOptions options,
         MockScenarioStore scenarios,
         MockControlState control,
-        MockCaptureWriter capture)
+        MockCaptureWriter capture,
+        MockStreamGate gate)
     {
         byte[] requestBody = await ReadBodyAsync(context.Request, context.RequestAborted);
-        capture.Append("/chat/completions", requestBody);
+        bool credentialsValid = MockExpectations.AcceptsCopilotRequest(context.Request);
+        capture.Append("/chat/completions", requestBody, context.Request, credentialsValid);
 
         if (control.ErrorStatus is int status)
         {
-            await WriteJsonAsync(context, status, UpstreamErrorBody);
+            await WriteErrorAsync(context, status);
+            return;
+        }
+
+        if (!credentialsValid)
+        {
+            await WriteJsonAsync(context, StatusCodes.Status401Unauthorized, UnauthorizedBody);
             return;
         }
 
@@ -70,7 +102,7 @@ public static class MockEndpointMap
 
         if (IsStreaming(requestBody))
         {
-            await WriteSseAsync(context, scenarios.Require("S2").Response, options.InterEventMs);
+            await WriteSseAsync(context, scenarios.Require("S2").Response, options, gate);
         }
         else
         {
@@ -103,20 +135,35 @@ public static class MockEndpointMap
         return stream.ToArray();
     }
 
-    private static async Task WriteJsonAsync(HttpContext context, int status, byte[] body)
+    private static Task WriteJsonAsync(HttpContext context, int status, byte[] body)
     {
         context.Response.StatusCode = status;
         context.Response.ContentType = "application/json";
-        await context.Response.Body.WriteAsync(body, context.RequestAborted);
+        return context.Response.Body.WriteAsync(body, context.RequestAborted).AsTask();
     }
 
-    private static async Task WriteSseAsync(HttpContext context, byte[] response, int interEventMs)
+    private static Task WriteErrorAsync(HttpContext context, int status)
+    {
+        foreach ((string name, string value) in ErrorHeaders)
+        {
+            context.Response.Headers[name] = value;
+        }
+
+        return WriteJsonAsync(context, status, UpstreamErrorBody);
+    }
+
+    private static async Task WriteSseAsync(
+        HttpContext context,
+        byte[] response,
+        MockUpstreamOptions options,
+        MockStreamGate gate)
     {
         context.Response.StatusCode = StatusCodes.Status200OK;
         context.Response.ContentType = "text/event-stream";
 
         Stream body = context.Response.Body;
         int start = 0;
+        bool firstFrame = true;
 
         while (start < response.Length)
         {
@@ -125,9 +172,14 @@ public static class MockEndpointMap
             await body.FlushAsync(context.RequestAborted);
             start = end;
 
-            if (interEventMs > 0 && start < response.Length)
+            if (firstFrame && options.HoldStreamUntilReleased)
             {
-                await Task.Delay(interEventMs, context.RequestAborted);
+                firstFrame = false;
+                await gate.Released.WaitAsync(context.RequestAborted);
+            }
+            else if (options.InterEventMs > 0 && start < response.Length)
+            {
+                await Task.Delay(options.InterEventMs, context.RequestAborted);
             }
         }
     }

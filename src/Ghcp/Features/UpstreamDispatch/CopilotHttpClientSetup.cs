@@ -6,6 +6,8 @@ public static class CopilotHttpClientSetup
 {
     public const string ClientName = "copilot";
 
+    public const string GitHubClientName = "github";
+
     public static void AddCopilotClient(IServiceCollection services, Func<HttpMessageHandler>? primaryHandlerFactory)
     {
         services
@@ -15,6 +17,13 @@ public static class CopilotHttpClientSetup
                 client.DefaultRequestVersion = HttpVersion.Version20;
                 client.DefaultVersionPolicy = HttpVersionPolicy.RequestVersionOrLower;
             })
+            .ConfigurePrimaryHttpMessageHandler(() => primaryHandlerFactory?.Invoke() ?? CreateSocketsHandler());
+    }
+
+    public static void AddGitHubClient(IServiceCollection services, Func<HttpMessageHandler>? primaryHandlerFactory)
+    {
+        services
+            .AddHttpClient(GitHubClientName, client => client.Timeout = Timeout.InfiniteTimeSpan)
             .ConfigurePrimaryHttpMessageHandler(() => primaryHandlerFactory?.Invoke() ?? CreateSocketsHandler());
     }
 

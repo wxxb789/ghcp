@@ -39,6 +39,10 @@ public static class LoadClientProgram
             Description = "Warmup request count (not measured).",
             DefaultValueFactory = _ => 1_000,
         };
+        var bearer = new Option<string?>("--bearer")
+        {
+            Description = "Copilot bearer token to send (the mock enforces it for a direct target).",
+        };
         var output = new Option<string?>("--output")
         {
             Description = "Also write the result JSON to this path.",
@@ -51,6 +55,7 @@ public static class LoadClientProgram
         root.Options.Add(concurrency);
         root.Options.Add(requests);
         root.Options.Add(warmup);
+        root.Options.Add(bearer);
         root.Options.Add(output);
 
         root.SetAction(parseResult => RunAsync(
@@ -60,6 +65,7 @@ public static class LoadClientProgram
             parseResult.GetValue(concurrency),
             parseResult.GetValue(requests),
             parseResult.GetValue(warmup),
+            parseResult.GetValue(bearer),
             parseResult.GetValue(output)));
 
         return await root.Parse(args).InvokeAsync();
@@ -72,6 +78,7 @@ public static class LoadClientProgram
         int concurrency,
         int requests,
         int warmup,
+        string? bearer,
         string? outputPath)
     {
         if (concurrency < 1 || requests < 1 || warmup < 0)
@@ -92,7 +99,7 @@ public static class LoadClientProgram
             return 2;
         }
 
-        var options = new LoadClientOptions(target, uri, Path.GetFullPath(bodyPath), concurrency, requests, warmup, outputPath);
+        var options = new LoadClientOptions(target, uri, Path.GetFullPath(bodyPath), concurrency, requests, warmup, bearer, outputPath);
         LoadClientResult result = await LoadClientRun.ExecuteAsync(options, CancellationToken.None);
 
         string json = Serialize(result);

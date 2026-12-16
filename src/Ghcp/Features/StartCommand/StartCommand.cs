@@ -1,4 +1,5 @@
 using System.CommandLine;
+using System.Net.Sockets;
 using Ghcp.Features.CopilotTokenExchange;
 using Ghcp.Features.GhcpConfiguration;
 using Ghcp.Hosting;
@@ -100,6 +101,18 @@ public static class StartCommand
         return true;
     }
 
+    // security.md "Network exposure": a non-loopback bind needs a warning that the Copilot quota is shared.
+    public static void WriteExposureWarningIfNeeded(string host, TextWriter writer)
+    {
+        ArgumentNullException.ThrowIfNull(writer);
+
+        if (!GhcpApiBaseUrl.IsLoopbackHost(host))
+        {
+            writer.WriteLine(
+                $"ghcp: warning: binding {host} exposes the proxy to the network; every client that can reach it can spend the Copilot quota of the signed-in account.");
+        }
+    }
+
     private static async Task<int> RunAsync(StartCommandOptions requested)
     {
         if (!TryResolve(
@@ -113,10 +126,14 @@ public static class StartCommand
             return 2;
         }
 
+        GhcpRuntimeOptions resolved = options!;
+
+        WriteExposureWarningIfNeeded(resolved.Host, Console.Error);
+
         try
         {
-            WebApplication app = await GhcpApplication.CreateAsync(options!, configureBuilder: null, CancellationToken.None);
-            Console.Out.WriteLine($"ghcp listening on {GhcpApplication.BuildUrl(options!.Host, options.Port)}");
+            WebApplication app = await GhcpApplication.CreateAsync(resolved, configureBuilder: null, CancellationToken.None);
+            Console.Out.WriteLine($"ghcp listening on {GhcpApplication.BuildUrl(resolved.Host, resolved.Port)}");
             await app.RunAsync();
             return 0;
         }
@@ -125,7 +142,7 @@ public static class StartCommand
             Console.Error.WriteLine("ghcp: " + ex.Message);
             return 1;
         }
-        catch (IOException ex)
+        catch (Exception ex) when (ex is IOException or InvalidOperationException or FormatException or SocketException)
         {
             Console.Error.WriteLine("ghcp: " + ex.Message);
             return 1;

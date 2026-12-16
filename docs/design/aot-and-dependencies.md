@@ -48,10 +48,15 @@ field pins pnpm): `svelte` 5.x, `vite`, `@sveltejs/vite-plugin-svelte`, `typescr
 
 ## Feed, toolchain pins and 0001 verification
 
-- `nuget.config` lists one source, `https://www.nuget.org/api/v2/`, with `packageSourceMapping` mapping
-  `*` to it. The V2 endpoint is used because `api.nuget.org` (V3) is unreachable from the implementation
-  host (TLS handshake failure observed 2026-12-16); both endpoints serve the same package hashes, and a
-  source URL is not recorded in `packages.lock.json`.
+- `nuget.config` lists one source, `https://api.nuget.org/v3/index.json`, with `packageSourceMapping`
+  mapping `*` to it. A source URL is not recorded in `packages.lock.json`, so a host that cannot reach
+  `api.nuget.org` (TLS handshake failure observed on the implementation host 2026-12-16) restores the
+  same packages through the V2 endpoint by passing a local, uncommitted config with `--configfile`; the
+  override is never committed (AGENTS.md).
+- The three AOT executables declare `RuntimeIdentifiers` = all five shipped RIDs, so the committed lock
+  files carry every RID graph and a Linux or macOS CI runner restores in locked mode. `publish` restores
+  the solution once (no `-r`) and then publishes each RID with `--no-restore`: NuGet treats `-r <rid>`
+  as a narrowed RID set, which does not match a five-RID lock file.
 - Central pins landed in 0001: `System.CommandLine` 2.0.16, `TUnit` 1.94.1 (it ships `net11.0` assets, so
   the xUnit v3 fallback was not needed) and `Microsoft.AspNetCore.TestHost` 11.0.1.
 - `global.json` keeps SDK `11.0.100` (`rollForward: latestFeature`) and adds

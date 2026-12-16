@@ -16,8 +16,7 @@ module Gate =
     type CheckSpec =
         { Id: string
           Title: string
-          Group: string
-          Required: bool }
+          Group: string }
 
     type CheckOutcome =
         { Id: string
@@ -35,28 +34,22 @@ module Gate =
     let checks : CheckSpec list =
         [ { Id = "build"
             Title = "Build solution (Release, warnaserror)"
-            Group = "build"
-            Required = true }
+            Group = "build" }
           { Id = "loc-guard"
             Title = "LOC cap and ratchet"
-            Group = "guards"
-            Required = true }
+            Group = "guards" }
           { Id = "naming-guard"
             Title = "Naming rules R1-R7"
-            Group = "guards"
-            Required = true }
+            Group = "guards" }
           { Id = "self-test"
             Title = "Guard self-tests (loc, naming, scanner)"
-            Group = "guards"
-            Required = true }
+            Group = "guards" }
           { Id = "test"
             Title = "JIT tests (CodecTests, HostTests)"
-            Group = "tests"
-            Required = true }
+            Group = "tests" }
           { Id = "smoke"
             Title = "AOT smoke (publish, forwards, errors)"
-            Group = "tests"
-            Required = true } ]
+            Group = "tests" } ]
 
     let groups : string list = [ "all"; "build"; "guards"; "tests" ]
 
@@ -78,7 +71,7 @@ module Gate =
             else
                 Ok matched
 
-    let private executeCheck (root: string) (rid: string) (spec: CheckSpec) (quiet: bool) : CheckOutcome =
+    let private executeCheck (root: string) (rid: string) (reusePublished: bool) (spec: CheckSpec) (quiet: bool) : CheckOutcome =
         if not quiet then
             printfn ""
             printfn "== %s" spec.Title
@@ -147,7 +140,7 @@ module Gate =
                     else
                         Fail, sprintf "codec exit %d, host exit %d" codec.ExitCode host.ExitCode, failureLines
                 | "smoke" ->
-                    let cases = Smoke.run root rid
+                    let cases = Smoke.run root rid reusePublished
                     let failed = cases |> List.filter (fun case -> not case.Passed)
 
                     let allLines =
@@ -229,7 +222,6 @@ module Gate =
             writer.WriteString("id", spec.Id)
             writer.WriteString("title", spec.Title)
             writer.WriteString("group", spec.Group)
-            writer.WriteBoolean("required", spec.Required)
             writer.WriteEndObject()
 
         writer.WriteEndArray()
@@ -267,13 +259,13 @@ module Gate =
         writer.WriteLine(sprintf "%d passed, %d failed, %d skipped" passed failed skipped)
         writer.WriteLine(if report.Ok then "GATE: PASS" else "GATE: FAIL")
 
-    let runWithOptions (root: string) (rid: string) (group: string option) (asJson: bool) : int =
+    let runWithOptions (root: string) (rid: string) (group: string option) (asJson: bool) (reusePublished: bool) : int =
         match selectChecks group with
         | Error message ->
             Console.Error.WriteLine("error: " + message)
             2
         | Ok selected ->
-            let outcomes = selected |> List.map (fun spec -> executeCheck root rid spec asJson)
+            let outcomes = selected |> List.map (fun spec -> executeCheck root rid reusePublished spec asJson)
             let report = buildReport selected outcomes
 
             if asJson then

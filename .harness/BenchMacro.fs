@@ -22,6 +22,9 @@ module BenchMacro =
 
     let private minimumMeasuredRequests = 10_000
 
+    /// The mock rejects a Copilot chat request without this bearer (MockExpectations.CopilotBearer).
+    let private mockBearer = "mock-copilot-token-0001"
+
     let private readLoadResult (stdout: string) : JsonDocument =
         match Output.nonEmptyLines stdout |> Array.tryLast with
         | Some line -> JsonDocument.Parse(line)
@@ -69,8 +72,15 @@ module BenchMacro =
         let directory = Path.Combine(root, "bench", "results")
         Directory.CreateDirectory directory |> ignore
 
+        let dirty = Repo.isDirty root
+
         let fileName =
-            sprintf "%s-%s-%s.json" (DateTime.UtcNow.ToString("yyyy-MM-dd")) (Repo.shortSha root) (Host.machineLabel())
+            sprintf
+                "%s-%s%s-%s.json"
+                (DateTime.UtcNow.ToString("yyyy-MM-dd"))
+                (Repo.shortSha root)
+                (if dirty then "-dirty" else "")
+                (Host.machineLabel())
 
         let path = Path.Combine(directory, fileName)
         use stream = new MemoryStream()
@@ -81,6 +91,10 @@ module BenchMacro =
             writer.WriteNumber("schema_version", 1)
             writer.WriteString("label", "pre-parity")
             writer.WriteString("comparison", "ghcp-only")
+            writer.WriteStartObject("source")
+            writer.WriteString("commit", Repo.headSha root)
+            writer.WriteBoolean("dirty", dirty)
+            writer.WriteEndObject()
             writer.WriteString("scenario", options.Scenario)
             writer.WriteNumber("concurrency", options.Concurrency)
             writer.WriteNumber("requests", options.Requests)
@@ -169,7 +183,9 @@ module BenchMacro =
                       "--requests"
                       string options.Requests
                       "--warmup"
-                      string options.Warmup ]
+                      string options.Warmup
+                      "--bearer"
+                      mockBearer ]
 
                 let result = Proc.runCapture root [] (Some(TimeSpan.FromMinutes 20.0)) loadExecutable arguments
 

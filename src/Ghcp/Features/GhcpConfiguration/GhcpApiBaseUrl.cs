@@ -36,7 +36,7 @@ public static class GhcpApiBaseUrl
         return true;
     }
 
-    private static bool IsLoopbackHost(string host)
+    public static bool IsLoopbackHost(string host)
     {
         if (string.Equals(host, "localhost", StringComparison.OrdinalIgnoreCase))
         {

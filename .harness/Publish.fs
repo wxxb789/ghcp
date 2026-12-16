@@ -32,6 +32,15 @@ module Publish =
         let output = outputDirectory root rid
         Directory.CreateDirectory output |> ignore
 
+        let restore = DotNet.restore root
+
+        if restore.ExitCode <> 0 then
+            failwithf
+                "restore failed (%d):%s%s"
+                restore.ExitCode
+                Environment.NewLine
+                (String.Join(Environment.NewLine, Output.failLines (Output.combined restore.Stdout restore.Stderr)))
+
         projects
         |> List.map (fun project ->
             let result = DotNet.publish root project rid output
@@ -58,6 +67,22 @@ module Publish =
               Executable = executable
               Bytes = FileInfo(executable).Length
               IlWarnings = ilWarnings })
+
+    /// Reuses a previous `publish` output for the same RID instead of linking the AOT binaries again.
+    let reusableArtifacts (root: string) (rid: string) (projects: string list) : PublishArtifact list =
+        let output = outputDirectory root rid
+
+        projects
+        |> List.map (fun project ->
+            let executable = Path.Combine(output, executableName project + Host.executableSuffix())
+
+            if not (File.Exists executable) then
+                failwithf "published executable missing: %s; run `build.fsx publish` first" executable
+
+            { Project = project
+              Executable = executable
+              Bytes = FileInfo(executable).Length
+              IlWarnings = 0 })
 
     let allProjects : string list =
         [ "src/Ghcp/Ghcp.csproj"

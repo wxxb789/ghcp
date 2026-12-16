@@ -153,7 +153,8 @@ documented one-line `GITHUB_API_BASE_URL` env override patch, labeled as a devia
 
 ## Where runs happen
 
-- Results are JSON under `bench/results/<date>-<shortsha>-<host>.json` (machine fingerprint: CPU,
+- Results are JSON under `bench/results/<date>-<shortsha>[-dirty]-<host>.json`; `source{commit,dirty}`
+  names the measured HEAD and whether it was uncommitted (machine fingerprint: CPU,
   cores, OS, kernel, .NET/Node/Bun versions, power plan, pinned settings). `docs/perf/report.md` is
   rendered from them by `bench report`; numbers are never hand-edited.
 - Headline numbers come from a quiet local machine (the owner's Windows 11 machine or a Linux box)

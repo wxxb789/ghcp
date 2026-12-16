@@ -91,6 +91,10 @@ src/Ghcp/
 
 Type names are indicative; the receiving goal agent may rename, but the rules below hold.
 
+`ChatCompletionsErrorEncoder` (0001) still lives in the `ChatCompletions` slice. It is the OpenAI chat
+`<Protocol>ErrorEncoder`, and it moves to `OpenAiChatProtocol` when Goal 0006 puts error encoding behind
+the single terminal mapping instead of the endpoint writing it directly.
+
 ### Allowed cross-slice dependencies
 
 | Consumer | May use |

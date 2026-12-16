@@ -12,6 +12,10 @@ public sealed record MockUpstreamOptions
 
     public int? TokenStatus { get; init; }
 
+    public string? TokenBody { get; init; }
+
+    public bool HoldStreamUntilReleased { get; init; }
+
     public string? ApiBaseOverride { get; init; }
 
     public required string ScenariosDirectory { get; init; }

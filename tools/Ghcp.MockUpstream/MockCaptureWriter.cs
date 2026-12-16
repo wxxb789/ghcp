@@ -22,20 +22,29 @@ public sealed class MockCaptureWriter
         }
     }
 
-    public void Append(string path, byte[] body)
+    public void Append(string path, byte[] body, HttpRequest request, bool credentialsValid)
     {
         if (_path is null)
         {
             return;
         }
 
-        var buffer = new ArrayBufferWriter<byte>(body.Length + 64);
+        var buffer = new ArrayBufferWriter<byte>(body.Length + 256);
 
         using (var writer = new Utf8JsonWriter(buffer))
         {
             writer.WriteStartObject();
             writer.WriteString("path", path);
             writer.WriteString("body", Encoding.UTF8.GetString(body));
+            writer.WriteStartArray("headers");
+
+            foreach (string name in request.Headers.Keys.Order(StringComparer.OrdinalIgnoreCase))
+            {
+                writer.WriteStringValue(name.ToLowerInvariant());
+            }
+
+            writer.WriteEndArray();
+            writer.WriteBoolean("credentialsValid", credentialsValid);
             writer.WriteEndObject();
         }
 

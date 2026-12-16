@@ -41,76 +41,47 @@ module Proc =
         task {
             let headBudget = maxBytes / 2
             let tailBudget = maxBytes - headBudget
-            use headStream = new MemoryStream(min headBudget 4096)
-            let tailRing = Array.zeroCreate<byte> tailBudget
-            let mutable tailPos = 0
-            let mutable tailCount = 0
+            let head = StringBuilder()
+            let tail = StringBuilder()
+            let decoder = utf8.GetDecoder()
+            let bytes = Array.zeroCreate<byte> 8192
+            let chars = Array.zeroCreate<char> 8192
             let mutable totalBytes = 0L
-            let buffer = Array.zeroCreate<byte> 8192
+            let mutable truncating = false
+
+            let trimTail () =
+                if tail.Length > tailBudget then
+                    tail.Remove(0, tail.Length - tailBudget) |> ignore
+
             let mutable keepReading = true
 
             while keepReading do
-                let! read = stream.ReadAsync(buffer, 0, buffer.Length)
+                let! read = stream.ReadAsync(bytes, 0, bytes.Length)
 
                 if read = 0 then
                     keepReading <- false
                 else
                     totalBytes <- totalBytes + int64 read
-                    let mutable offset = 0
+                    let charCount = decoder.GetChars(bytes, 0, read, chars, 0)
+                    let text = String(chars, 0, charCount)
 
-                    if headStream.Length < int64 headBudget then
-                        let take = min read (headBudget - int headStream.Length)
-                        headStream.Write(buffer, 0, take)
-                        offset <- take
+                    if truncating then
+                        tail.Append text |> ignore
+                        trimTail ()
+                    else
+                        head.Append text |> ignore
 
-                    let remaining = read - offset
+                        if head.Length > maxBytes then
+                            truncating <- true
+                            tail.Append(head.ToString(headBudget, head.Length - headBudget)) |> ignore
+                            head.Length <- headBudget
+                            trimTail ()
 
-                    if remaining > 0 && tailBudget > 0 then
-                        if remaining >= tailBudget then
-                            Buffer.BlockCopy(buffer, offset + remaining - tailBudget, tailRing, 0, tailBudget)
-                            tailPos <- 0
-                            tailCount <- tailBudget
-                        else
-                            let firstPart = min remaining (tailBudget - tailPos)
-                            Buffer.BlockCopy(buffer, offset, tailRing, tailPos, firstPart)
-
-                            if remaining > firstPart then
-                                Buffer.BlockCopy(buffer, offset + firstPart, tailRing, 0, remaining - firstPart)
-
-                            tailPos <- (tailPos + remaining) % tailBudget
-                            tailCount <- min tailBudget (tailCount + remaining)
-
-            if totalBytes <= int64 maxBytes then
-                let total = int totalBytes
-                let combinedBytes = Array.zeroCreate<byte> total
-                let headBytes = headStream.ToArray()
-                Buffer.BlockCopy(headBytes, 0, combinedBytes, 0, headBytes.Length)
-
-                if tailCount > 0 then
-                    let start = (tailPos - tailCount + tailBudget) % tailBudget
-                    let firstLen = min tailCount (tailBudget - start)
-                    Buffer.BlockCopy(tailRing, start, combinedBytes, headBytes.Length, firstLen)
-
-                    if tailCount > firstLen then
-                        Buffer.BlockCopy(tailRing, 0, combinedBytes, headBytes.Length + firstLen, tailCount - firstLen)
-
-                return utf8.GetString(combinedBytes), false
+            if not truncating then
+                return head.ToString(), false
             else
-                let tailBytes = Array.zeroCreate<byte> tailCount
-
-                if tailCount > 0 then
-                    let start = (tailPos - tailCount + tailBudget) % tailBudget
-                    let firstLen = min tailCount (tailBudget - start)
-                    Buffer.BlockCopy(tailRing, start, tailBytes, 0, firstLen)
-
-                    if tailCount > firstLen then
-                        Buffer.BlockCopy(tailRing, 0, tailBytes, firstLen, tailCount - firstLen)
-
-                let headText = utf8.GetString(headStream.ToArray())
-                let tailText = utf8.GetString(tailBytes)
-                let elided = totalBytes - int64 headStream.Length - int64 tailCount
-                let marker = sprintf "\n[... %d bytes elided ...]\n" elided
-                return headText + marker + tailText, true
+                let elided = totalBytes - int64 head.Length - int64 tail.Length
+                return head.ToString() + sprintf "\n[... %d bytes elided ...]\n" elided + tail.ToString(), true
         }
 
     let private startInfo

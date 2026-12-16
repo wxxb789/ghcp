@@ -84,4 +84,33 @@ public sealed class StartCommandTests
             null, null, out GhcpRuntimeOptions? https, out _)).IsTrue();
         await Assert.That(https!.GitHubApiBaseUrl.AbsoluteUri).IsEqualTo("https://api.github.com/");
     }
+
+    [Test]
+    [Arguments("0.0.0.0")]
+    [Arguments("::")]
+    [Arguments("192.168.1.10")]
+    public async Task NonLoopbackBindPrintsTheExposureWarning(string host)
+    {
+        using var writer = new StringWriter();
+
+        StartCommand.WriteExposureWarningIfNeeded(host, writer);
+
+        string warning = writer.ToString();
+        await Assert.That(warning.Contains("warning", StringComparison.Ordinal)).IsTrue();
+        await Assert.That(warning.Contains(host, StringComparison.Ordinal)).IsTrue();
+        await Assert.That(warning.Contains("Copilot quota", StringComparison.Ordinal)).IsTrue();
+    }
+
+    [Test]
+    [Arguments("127.0.0.1")]
+    [Arguments("localhost")]
+    [Arguments("::1")]
+    public async Task LoopbackBindPrintsNoWarning(string host)
+    {
+        using var writer = new StringWriter();
+
+        StartCommand.WriteExposureWarningIfNeeded(host, writer);
+
+        await Assert.That(writer.ToString()).IsEmpty();
+    }
 }

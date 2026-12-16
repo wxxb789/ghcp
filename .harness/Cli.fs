@@ -9,9 +9,9 @@ module Cli =
         | BuildCommand of configuration: string
         | TestCommand of filter: string option
         | PublishCommand of rid: string option
-        | SmokeCommand of rid: string option
+        | SmokeCommand of rid: string option * reusePublished: bool
         | MockCommand of arguments: string list
-        | GateCommand of group: string option * asJson: bool
+        | GateCommand of group: string option * asJson: bool * reusePublished: bool
         | ListCommand of asJson: bool
         | LocGuardCommand
         | NamingGuardCommand
@@ -20,12 +20,12 @@ module Cli =
 
     let usage (writer: TextWriter) : unit =
         writer.WriteLine "Usage:"
-        writer.WriteLine "  dotnet fsi build.fsx -- gate [--group build|guards|tests|all] [--json]"
+        writer.WriteLine "  dotnet fsi build.fsx -- gate [--group build|guards|tests|all] [--json] [--no-publish]"
         writer.WriteLine "  dotnet fsi build.fsx -- list [--json]"
         writer.WriteLine "  dotnet fsi build.fsx -- build [--configuration Release]"
         writer.WriteLine "  dotnet fsi build.fsx -- test [--filter <expr>]"
         writer.WriteLine "  dotnet fsi build.fsx -- publish [--rid <rid>]"
-        writer.WriteLine "  dotnet fsi build.fsx -- smoke [--rid <rid>]"
+        writer.WriteLine "  dotnet fsi build.fsx -- smoke [--rid <rid>] [--no-publish]"
         writer.WriteLine "  dotnet fsi build.fsx -- mock [mock options]"
         writer.WriteLine "  dotnet fsi build.fsx -- loc-guard | naming-guard | self-test"
         writer.WriteLine "  dotnet fsi build.fsx -- bench macro [--scenario S1] [--target ghcp,direct] [--concurrency 1] [--requests N] [--warmup N] [--no-publish]"
@@ -41,173 +41,129 @@ module Cli =
             else
                 Error(sprintf "--rid %s does not match the host RID %s; NativeAOT does not cross-compile" value host)
 
+    /// Folds `--flag [value]` arguments into a map keyed by each option's canonical (first) name.
+    let private parseOptions
+        (specs: (string list * bool) list)
+        (arguments: string list)
+        : Result<Map<string, string>, string> =
+        let lookup =
+            specs
+            |> List.collect (fun (names, takesValue) -> names |> List.map (fun name -> name, (List.head names, takesValue)))
+            |> Map.ofList
+
+        let rec collect (values: Map<string, string>) (rest: string list) =
+            match rest with
+            | [] -> Ok values
+            | name :: tail ->
+                match Map.tryFind name lookup with
+                | None -> Error("unknown option: " + name)
+                | Some(canonical, false) -> collect (Map.add canonical "" values) tail
+                | Some(canonical, true) ->
+                    match tail with
+                    | value :: tail' -> collect (Map.add canonical value values) tail'
+                    | [] -> Error("missing value for " + name)
+
+        collect Map.empty arguments
+
+    let private find (name: string) (values: Map<string, string>) : string option = Map.tryFind name values
+
+    let private flag (name: string) (values: Map<string, string>) : bool = Map.containsKey name values
+
+    let private parsePositive (name: string) (text: string) : Result<int, string> =
+        match Int32.TryParse text with
+        | true, parsed when parsed > 0 -> Ok parsed
+        | _ -> Error(sprintf "invalid %s: %s" name text)
+
+    let private parseNonNegative (name: string) (text: string) : Result<int, string> =
+        match Int32.TryParse text with
+        | true, parsed when parsed >= 0 -> Ok parsed
+        | _ -> Error(sprintf "invalid %s: %s" name text)
+
+    let private number
+        (parse: string -> string -> Result<int, string>)
+        (name: string)
+        (fallback: int)
+        (values: Map<string, string>)
+        : Result<int, string> =
+        match find name values with
+        | None -> Ok fallback
+        | Some text -> parse name text
+
     let private parseList (arguments: string list) : Result<Command, string> =
-        match arguments with
-        | [] -> Ok(ListCommand false)
-        | [ "--json" ] -> Ok(ListCommand true)
-        | value :: _ -> Error("unknown option: " + value)
+        match parseOptions [ ([ "--json" ], false) ] arguments with
+        | Error message -> Error message
+        | Ok values -> Ok(ListCommand(flag "--json" values))
 
     let private parseGate (arguments: string list) : Result<Command, string> =
-        let mutable group = None
-        let mutable asJson = false
-        let mutable rest = arguments
-        let mutable problem = None
-
-        while problem.IsNone && not rest.IsEmpty do
-            match rest with
-            | "--json" :: tail ->
-                asJson <- true
-                rest <- tail
-            | ("--group" | "-g") :: value :: tail ->
-                group <- Some value
-                rest <- tail
-            | value :: _ ->
-                problem <- Some("unknown option: " + value)
-                rest <- []
-            | [] -> ()
-
-        match problem with
-        | Some message -> Error message
-        | None ->
-            match group with
+        match parseOptions [ [ "--group"; "-g" ], true; [ "--json" ], false; [ "--no-publish" ], false ] arguments with
+        | Error message -> Error message
+        | Ok values ->
+            match find "--group" values with
             | Some name when not (List.contains name Gate.groups) ->
                 Error(sprintf "unknown group: %s (expected one of: %s)" name (String.concat ", " Gate.groups))
-            | _ -> Ok(GateCommand(group, asJson))
+            | group -> Ok(GateCommand(group, flag "--json" values, flag "--no-publish" values))
 
     let private parseBuild (arguments: string list) : Result<Command, string> =
-        let mutable configuration = "Release"
-        let mutable rest = arguments
-        let mutable problem = None
-
-        while problem.IsNone && not rest.IsEmpty do
-            match rest with
-            | ("--configuration" | "-c") :: value :: tail ->
-                configuration <- value
-                rest <- tail
-            | value :: _ ->
-                problem <- Some("unknown option: " + value)
-                rest <- []
-            | [] -> ()
-
-        match problem with
-        | Some message -> Error message
-        | None -> Ok(BuildCommand configuration)
+        match parseOptions [ ([ "--configuration"; "-c" ], true) ] arguments with
+        | Error message -> Error message
+        | Ok values -> Ok(BuildCommand(Option.defaultValue "Release" (find "--configuration" values)))
 
     let private parseTest (arguments: string list) : Result<Command, string> =
-        let mutable testFilter = None
-        let mutable rest = arguments
-        let mutable problem = None
+        match parseOptions [ ([ "--filter" ], true) ] arguments with
+        | Error message -> Error message
+        | Ok values -> Ok(TestCommand(find "--filter" values))
 
-        while problem.IsNone && not rest.IsEmpty do
-            match rest with
-            | "--filter" :: value :: tail ->
-                testFilter <- Some value
-                rest <- tail
-            | value :: _ ->
-                problem <- Some("unknown option: " + value)
-                rest <- []
-            | [] -> ()
+    let private parsePublish (arguments: string list) : Result<Command, string> =
+        match parseOptions [ ([ "--rid" ], true) ] arguments with
+        | Error message -> Error message
+        | Ok values -> Ok(PublishCommand(find "--rid" values))
 
-        match problem with
-        | Some message -> Error message
-        | None -> Ok(TestCommand testFilter)
-
-    let private parseRidCommand
-        (make: string option -> Command)
-        (arguments: string list)
-        : Result<Command, string> =
-        let mutable rid = None
-        let mutable rest = arguments
-        let mutable problem = None
-
-        while problem.IsNone && not rest.IsEmpty do
-            match rest with
-            | "--rid" :: value :: tail ->
-                rid <- Some value
-                rest <- tail
-            | value :: _ ->
-                problem <- Some("unknown option: " + value)
-                rest <- []
-            | [] -> ()
-
-        match problem with
-        | Some message -> Error message
-        | None -> Ok(make rid)
+    let private parseSmoke (arguments: string list) : Result<Command, string> =
+        match parseOptions [ [ "--rid" ], true; [ "--no-publish" ], false ] arguments with
+        | Error message -> Error message
+        | Ok values -> Ok(SmokeCommand(find "--rid" values, flag "--no-publish" values))
 
     let private parseBench (arguments: string list) : Result<Command, string> =
         match arguments with
         | "macro" :: tail ->
-            let mutable scenario = "S1"
-            let mutable targets = [ "ghcp"; "direct" ]
-            let mutable concurrency = 1
-            let mutable requests = 10000
-            let mutable warmup = 1000
-            let mutable skipPublish = false
-            let mutable rest = tail
-            let mutable problem = None
+            let specs =
+                [ [ "--scenario" ], true
+                  [ "--target" ], true
+                  [ "--concurrency" ], true
+                  [ "--requests" ], true
+                  [ "--warmup" ], true
+                  [ "--no-publish" ], false ]
 
-            let parseNumber (name: string) (value: string) =
-                match Int32.TryParse value with
-                | true, parsed when parsed > 0 -> Ok parsed
-                | _ -> Error(sprintf "invalid %s: %s" name value)
+            match parseOptions specs tail with
+            | Error message -> Error message
+            | Ok values ->
+                match
+                    number parsePositive "--concurrency" 1 values,
+                    number parsePositive "--requests" 10000 values,
+                    number parseNonNegative "--warmup" 1000 values
+                with
+                | Ok concurrency, Ok requests, Ok warmup ->
+                    let targets =
+                        match find "--target" values with
+                        | None -> [ "ghcp"; "direct" ]
+                        | Some text ->
+                            text.Split(',')
+                            |> Array.map (fun item -> item.Trim())
+                            |> Array.filter (fun item -> item <> "")
+                            |> Array.toList
 
-            while problem.IsNone && not rest.IsEmpty do
-                match rest with
-                | "--scenario" :: value :: tail' ->
-                    scenario <- value
-                    rest <- tail'
-                | "--target" :: value :: tail' ->
-                    targets <-
-                        value.Split(',')
-                        |> Array.map (fun item -> item.Trim())
-                        |> Array.filter (fun item -> item <> "")
-                        |> Array.toList
-
-                    rest <- tail'
-                | "--concurrency" :: value :: tail' ->
-                    match parseNumber "--concurrency" value with
-                    | Ok parsed ->
-                        concurrency <- parsed
-                        rest <- tail'
-                    | Error message ->
-                        problem <- Some message
-                        rest <- []
-                | "--requests" :: value :: tail' ->
-                    match parseNumber "--requests" value with
-                    | Ok parsed ->
-                        requests <- parsed
-                        rest <- tail'
-                    | Error message ->
-                        problem <- Some message
-                        rest <- []
-                | "--warmup" :: value :: tail' ->
-                    match Int32.TryParse value with
-                    | true, parsed when parsed >= 0 ->
-                        warmup <- parsed
-                        rest <- tail'
-                    | _ ->
-                        problem <- Some("invalid --warmup: " + value)
-                        rest <- []
-                | "--no-publish" :: tail' ->
-                    skipPublish <- true
-                    rest <- tail'
-                | value :: _ ->
-                    problem <- Some("unknown option: " + value)
-                    rest <- []
-                | [] -> ()
-
-            match problem with
-            | Some message -> Error message
-            | None ->
-                Ok(
-                    BenchMacroCommand
-                        { Scenario = scenario
-                          Targets = targets
-                          Concurrency = concurrency
-                          Requests = requests
-                          Warmup = warmup
-                          SkipPublish = skipPublish }
-                )
+                    Ok(
+                        BenchMacroCommand
+                            { Scenario = Option.defaultValue "S1" (find "--scenario" values)
+                              Targets = targets
+                              Concurrency = concurrency
+                              Requests = requests
+                              Warmup = warmup
+                              SkipPublish = flag "--no-publish" values }
+                    )
+                | Error message, _, _ -> Error message
+                | _, Error message, _ -> Error message
+                | _, _, Error message -> Error message
         | other :: _ -> Error("bench expects macro, got " + other)
         | [] -> Error "bench expects macro"
 
@@ -275,14 +231,14 @@ module Cli =
                 Console.Error.WriteLine("publish failed: " + ex.Message)
                 1
 
-    let private runSmoke (root: string) (rid: string option) : int =
+    let private runSmoke (root: string) (rid: string option) (reusePublished: bool) : int =
         match validateRid rid with
         | Error message ->
             Console.Error.WriteLine("error: " + message)
             2
         | Ok resolvedRid ->
             try
-                let cases = Smoke.run root resolvedRid
+                let cases = Smoke.run root resolvedRid reusePublished
 
                 for case in cases do
                     Console.Out.WriteLine(
@@ -317,7 +273,8 @@ module Cli =
         | ListCommand asJson ->
             Gate.writeList Console.Out asJson
             0
-        | GateCommand(group, asJson) -> Gate.runWithOptions root (Host.hostRuntimeIdentifier ()) group asJson
+        | GateCommand(group, asJson, reusePublished) ->
+            Gate.runWithOptions root (Host.hostRuntimeIdentifier ()) group asJson reusePublished
         | BuildCommand configuration ->
             let result = DotNet.build root configuration
 
@@ -331,7 +288,7 @@ module Cli =
                 1
         | TestCommand testFilter -> runTests root testFilter
         | PublishCommand rid -> runPublish root rid
-        | SmokeCommand rid -> runSmoke root rid
+        | SmokeCommand(rid, reusePublished) -> runSmoke root rid reusePublished
         | MockCommand arguments -> runMock root arguments
         | LocGuardCommand ->
             let findings = LocGuard.scan root
@@ -402,8 +359,8 @@ module Cli =
                 | "gate" -> parseGate rest
                 | "build" -> parseBuild rest
                 | "test" -> parseTest rest
-                | "publish" -> parseRidCommand PublishCommand rest
-                | "smoke" -> parseRidCommand SmokeCommand rest
+                | "publish" -> parsePublish rest
+                | "smoke" -> parseSmoke rest
                 | "mock" -> Ok(MockCommand rest)
                 | "loc-guard" -> if rest.IsEmpty then Ok LocGuardCommand else Error("unknown option: " + rest.Head)
                 | "naming-guard" -> if rest.IsEmpty then Ok NamingGuardCommand else Error("unknown option: " + rest.Head)

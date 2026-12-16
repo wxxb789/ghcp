@@ -1,7 +1,6 @@
 using System.Buffers;
 using System.IO.Pipelines;
 using Ghcp.Features.GenerativePipeline;
-using Ghcp.Features.UpstreamDispatch;
 using Ghcp.Kernel.ProxyErrors;
 using Ghcp.Kernel.Wire;
 
@@ -11,11 +10,12 @@ public sealed class ChatCompletionsHandler
 {
     private const int InitialBufferSize = 16 * 1024;
 
-    private readonly CopilotUpstreamAccess _access;
+    private readonly GenerativePipelineRunner _runner;
 
-    public ChatCompletionsHandler(UpstreamDispatcher dispatcher, CopilotUpstream upstream)
+    public ChatCompletionsHandler(GenerativePipelineRunner runner)
     {
-        _access = new CopilotUpstreamAccess(dispatcher, upstream);
+        ArgumentNullException.ThrowIfNull(runner);
+        _runner = runner;
     }
 
     public async Task HandleAsync(HttpContext context)
@@ -38,7 +38,7 @@ public sealed class ChatCompletionsHandler
                 {
                     byte[] larger = ArrayPool<byte>.Shared.Rent(required);
                     buffer.AsSpan(0, length).CopyTo(larger);
-                    ArrayPool<byte>.Shared.Return(buffer);
+                    ArrayPool<byte>.Shared.Return(buffer, clearArray: true);
                     buffer = larger;
                 }
 
@@ -56,33 +56,37 @@ public sealed class ChatCompletionsHandler
                 }
             }
 
-            PassthroughDecision decision = PassthroughDecision.ForForwardRaw(
-                ClientProtocol.OpenAiChat,
-                UpstreamWire.CopilotChat);
-
-            await GenerativePipelineRunner.ExecuteAsync(
+            await _runner.ExecuteAsync(
                 context,
-                decision,
-                _access,
+                ClientProtocol.OpenAiChat,
                 buffer.AsMemory(0, length),
                 context.RequestAborted);
         }
+        catch (BadHttpRequestException ex)
+        {
+            await WriteFailureAsync(context, ProxyError.InvalidRequest(ex.StatusCode, ex.Message));
+        }
         catch (Exception ex) when (ex is HttpRequestException or IOException)
         {
-            if (context.Response.HasStarted)
-            {
-                context.Abort();
-                return;
-            }
-
-            await ChatCompletionsErrorEncoder.WriteAsync(context, ProxyError.Internal(ex.Message));
+            await WriteFailureAsync(context, ProxyError.Internal(ex.Message));
         }
         finally
         {
             if (buffer is not null)
             {
-                ArrayPool<byte>.Shared.Return(buffer);
+                ArrayPool<byte>.Shared.Return(buffer, clearArray: true);
             }
         }
+    }
+
+    private static async Task WriteFailureAsync(HttpContext context, ProxyError error)
+    {
+        if (context.Response.HasStarted)
+        {
+            context.Abort();
+            return;
+        }
+
+        await ChatCompletionsErrorEncoder.WriteAsync(context, error);
     }
 }

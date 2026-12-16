@@ -25,9 +25,9 @@ This table is the single source; `AGENTS.md` links here and goals name the subse
 | `test [--filter <expr>]` | JIT run of `Ghcp.CodecTests` and `Ghcp.HostTests` | 0001 |
 | `test --aot` | publishes `Ghcp.CodecTests` NativeAOT for the host RID and runs it | 0002 |
 | `publish [--rid <rid>]` | `dotnet publish src/Ghcp -c Release -r <rid>` (default host RID); fails on any IL2xxx/IL3xxx; prints size and whether UI assets are embedded | 0001 |
-| `smoke [--rid <rid>] [--require-ui]` | publishes ghcp + mock, runs the AOT smoke script; `--require-ui` asserts `/dashboard` is 200 | 0001 (`--require-ui` from 0017) |
+| `smoke [--rid <rid>] [--no-publish] [--require-ui]` | publishes ghcp + mock, runs the AOT smoke script; `--no-publish` reuses `artifacts/publish/<rid>`; `--require-ui` asserts `/dashboard` is 200 | 0001 (`--require-ui` from 0017) |
 | `mock [--port <p>] [--connect-proxy <p>] [--tls-front <p>]` | runs `Ghcp.MockUpstream`. `--connect-proxy` is a plain HTTP `CONNECT` stub that records each tunnel's target (used to prove `UpstreamProxyMode` routing); `--tls-front` adds the TLS-terminating front with the throwaway CA. With `GHCP_MOCK_CAPTURE_DIR` set (by `test` and `smoke`), every received upstream request is appended to `<dir>/*.jsonl` | 0001 (`--connect-proxy` 0004, `--tls-front` 0022) |
-| `gate [--group build\|guards\|tests\|ui\|all] [--json]` | runs the check registry; prints `GATE: PASS\|FAIL` | 0001 |
+| `gate [--group build\|guards\|tests\|ui\|all] [--json] [--no-publish]` | runs the check registry; `--no-publish` makes its `smoke` check reuse the published binaries; prints `GATE: PASS\|FAIL` | 0001 |
 | `list [--json]` | lists checks and groups | 0001 |
 | `loc-guard` | LOC cap + ratchet (below) | 0001 |
 | `naming-guard` | rules R1-R8 (slice-map.md) | 0001 |
@@ -64,16 +64,20 @@ so a guard that stops rejecting its `fail` fixture fails the PR.
 - `publish` publishes `ghcp`, `ghcp-mock` and `ghcp-load` for the host RID into
   `artifacts/publish/<rid>/`, fails on any IL2xxx/IL3xxx line, and prints each binary's size, the
   `ghcp --version` exit code and whether UI assets are embedded.
-- `smoke` publishes `ghcp` and `ghcp-mock`, starts both on ephemeral loopback ports and asserts the
-  Goal 0001 cases (a)-(f). Mock error injection uses `POST /__mock/control` with
-  `{"errorStatus": <code>|null}`, `--token-status` for a rejected exchange and `--api-base` for a
-  refused upstream.
+- `smoke` publishes `ghcp` and `ghcp-mock` (or, with `--no-publish`, reuses them from
+  `artifacts/publish/<rid>/`), starts both on ephemeral loopback ports and asserts the Goal 0001 cases
+  (a)-(f). Mock error injection uses `POST /__mock/control` with `{"errorStatus": <code>|null}`,
+  `--token-status` for a rejected exchange and `--api-base` for a refused upstream. The mock rejects a
+  token exchange without `authorization: token mock-github-token` and a chat request without
+  `Authorization: Bearer mock-copilot-token-0001` plus `copilot-integration-id: vscode-chat`.
 - `bench macro --scenario S1 --target ghcp,direct [--concurrency N]` publishes all three binaries,
   runs `Ghcp.LoadClient` (warmup then measured window) against the mock and through ghcp, and writes
-  `bench/results/<date>-<shortsha>-<host>.json` with `label: "pre-parity"`,
-  `comparison: "ghcp-only"`, the mock settings, per-target `measured_requests`, `errors`,
-  `latency_us{min,mean,p50,p99,max}` and `overhead_us{p50,p99}`. It fails if a target reports fewer
-  than 10,000 measured requests or any error.
+  `bench/results/<date>-<shortsha>[-dirty]-<host>.json` with `label: "pre-parity"`,
+  `comparison: "ghcp-only"`, `source{commit,dirty}` naming the measured HEAD (and whether the worktree
+  was uncommitted), the mock settings, per-target `measured_requests` (successful samples only),
+  `errors`, `latency_us{min,mean,p50,p99,max}` and `overhead_us{p50,p99}`. Both targets send the
+  mock's Copilot bearer (the mock enforces it). It fails if a target reports fewer than 10,000 measured
+  requests or any error.
 - `mock` publishes the mock binary and runs it with the remaining arguments in the foreground.
 - fsion v0.2.0 is not installed on the implementation host, so only the `dotnet fsi build.fsx` path
   was exercised.
@@ -153,9 +157,10 @@ actions pinned by full SHA (`actions/checkout`, `actions/setup-dotnet` reading `
 | `bench.yml` | `workflow_dispatch` (scenarios, targets, duration) | ubuntu-latest: baseline-setup, macro, equivalence, cold-start, size, report; uploads `bench/results` JSON |
 | `release.yml` (0021) | tag `v*` | rebuild + gate, `ui` once, publish tier-1 (and tier-2 if green) with the same `artifacts/ui`, smoke each, checksums, GitHub release |
 
-In 0001 `ci.yml` contains `guards`, `tier1` and `tier2` only: `tier1` runs `gate --group build`,
-`gate --group tests` (JIT tests plus smoke), `publish` and `smoke`, then uploads
-`artifacts/publish/<rid>/ghcp*`; `tier2` runs `publish` and `smoke` with `continue-on-error: true`.
+In 0001 `ci.yml` contains `guards`, `tier1` and `tier2` only. `tier1` runs `gate --group build`,
+`publish` once, then `gate --group tests --no-publish` (JIT tests plus the smoke check on the binaries
+`publish` just linked), and uploads `artifacts/publish/<rid>/ghcp*`. `tier2` runs `publish` and
+`smoke --no-publish` with `continue-on-error: true`. Each job therefore AOT-links once and smokes once.
 `test --aot`, `smoke --require-ui`, the `ui`/`ui-e2e` jobs and `bench.yml` arrive with the goals that
 own them.
 

@@ -16,6 +16,10 @@ module DotNet =
     let build (root: string) (configuration: string) : Proc.ProcessResult =
         run root (TimeSpan.FromMinutes 15.0) [ "build"; "Ghcp.slnx"; "-c"; configuration; "-warnaserror" ]
 
+    /// Restores the whole solution without `-r`, so the RID set matches the committed lock files.
+    let restore (root: string) : Proc.ProcessResult =
+        run root (TimeSpan.FromMinutes 15.0) [ "restore"; "Ghcp.slnx" ]
+
     let test (root: string) (project: string) (filter: string option) : Proc.ProcessResult =
         let arguments =
             [ "test"; project; "-c"; "Release" ]
@@ -43,6 +47,7 @@ module DotNet =
               rid
               "--self-contained"
               "-warnaserror"
+              "--no-restore"
               "-o"
               outputDirectory ]
 

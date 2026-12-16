@@ -49,6 +49,11 @@ Priority: **P0** required for drop-in parity, **P1** expected before 1.0, **P2**
 | Upstream HTTP error | status and body passed through, error `type` normalized (`upstreamErrorType`) | same |
 | Queue full | `503 overloaded_error` | same |
 
+0001 note (deferred, not a delta): the forward-raw path has no terminal error mapping yet, so a
+`ConnectTimeout` on the Copilot client surfaces as an empty `500` instead of the `504 timeout_error`
+above. Goal 0006 (`Kernel/ProxyErrors` terminal mapping) implements the row; until then no timeout
+scenario is benchmarked or compared.
+
 ## Protocol behavior
 
 | Surface | ghc-proxy source | ghcp slice | Pri | Goal |

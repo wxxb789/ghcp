@@ -1,35 +1,59 @@
-using System.Buffers;
 using System.IO.Pipelines;
 using System.Net.Http.Headers;
+using Ghcp.Features.UpstreamDispatch;
+using Ghcp.Kernel.Wire;
 using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.Primitives;
 
 namespace Ghcp.Features.GenerativePipeline;
 
-public static class GenerativePipelineRunner
+public sealed class GenerativePipelineRunner
 {
-    public static Task ExecuteAsync(
+    private readonly UpstreamDispatcher _dispatcher;
+    private readonly CopilotUpstreamState _upstreamState;
+
+    public GenerativePipelineRunner(UpstreamDispatcher dispatcher, CopilotUpstreamState upstreamState)
+    {
+        ArgumentNullException.ThrowIfNull(dispatcher);
+        ArgumentNullException.ThrowIfNull(upstreamState);
+
+        _dispatcher = dispatcher;
+        _upstreamState = upstreamState;
+    }
+
+    public Task ExecuteAsync(
         HttpContext context,
-        PassthroughDecision decision,
-        CopilotUpstreamAccess access,
+        ClientProtocol clientProtocol,
         ReadOnlyMemory<byte> requestBody,
         CancellationToken cancellationToken)
     {
+        ArgumentNullException.ThrowIfNull(context);
+
+        PassthroughDecision decision = PassthroughDecision.ForForwardRaw(clientProtocol, UpstreamWire.CopilotChat);
+
         return decision.Tier switch
         {
-            PassthroughTier.ForwardRaw => ForwardRawAsync(context, access, requestBody, cancellationToken),
+            PassthroughTier.ForwardRaw => ForwardRawAsync(context, decision, requestBody, cancellationToken),
             _ => throw new NotSupportedException($"passthrough tier {decision.Tier} is not implemented"),
         };
     }
 
-    private static async Task ForwardRawAsync(
+    private static string PathFor(UpstreamWire wire) =>
+        wire switch
+        {
+            UpstreamWire.CopilotChat => "chat/completions",
+            _ => throw new NotSupportedException($"upstream wire {wire} is not implemented"),
+        };
+
+    private async Task ForwardRawAsync(
         HttpContext context,
-        CopilotUpstreamAccess access,
+        PassthroughDecision decision,
         ReadOnlyMemory<byte> requestBody,
         CancellationToken cancellationToken)
     {
-        using var upstreamResponse = await access.Dispatcher.PostAsync(
-            access.Upstream,
-            "chat/completions",
+        using HttpResponseMessage upstreamResponse = await _dispatcher.PostAsync(
+            _upstreamState.Upstream,
+            PathFor(decision.Wire),
             requestBody,
             cancellationToken);
 
@@ -40,6 +64,8 @@ public static class GenerativePipelineRunner
         {
             response.ContentType = contentType.ToString();
         }
+
+        CopyDiagnosticHeaders(upstreamResponse, response);
 
         await using Stream upstreamStream = await upstreamResponse.Content.ReadAsStreamAsync(cancellationToken);
         PipeReader reader = PipeReader.Create(upstreamStream);
@@ -69,4 +95,23 @@ public static class GenerativePipelineRunner
 
         await reader.CompleteAsync();
     }
+
+    // ghc-proxy src/lib/error.ts keeps these upstream diagnostics on errors; clients need them for retry
+    // pacing (parity-matrix.md, "Upstream HTTP error").
+    private static void CopyDiagnosticHeaders(HttpResponseMessage upstreamResponse, HttpResponse response)
+    {
+        foreach (KeyValuePair<string, IEnumerable<string>> header in upstreamResponse.Headers)
+        {
+            if (IsDiagnosticHeader(header.Key))
+            {
+                response.Headers[header.Key] = new StringValues([.. header.Value]);
+            }
+        }
+    }
+
+    private static bool IsDiagnosticHeader(string name) =>
+        name.Equals("retry-after", StringComparison.OrdinalIgnoreCase)
+        || name.Equals("x-github-request-id", StringComparison.OrdinalIgnoreCase)
+        || name.Equals("x-request-id", StringComparison.OrdinalIgnoreCase)
+        || name.StartsWith("x-ratelimit-", StringComparison.OrdinalIgnoreCase);
 }

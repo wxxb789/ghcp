@@ -10,6 +10,10 @@ namespace Ghcp.HostTests;
 
 public static class HostFixture
 {
+    public const string GitHubApiHost = "github.api.test";
+
+    public const string CopilotApiHost = "copilot.api.test";
+
     public static string RepoRoot()
     {
         DirectoryInfo? directory = new DirectoryInfo(AppContext.BaseDirectory);
@@ -30,40 +34,48 @@ public static class HostFixture
         {
             Host = "127.0.0.1",
             Port = 4141,
-            GitHubToken = "test-github-token",
-            GitHubApiBaseUrl = new Uri("http://127.0.0.1:4141/"),
-            CopilotPrimaryHandler = primaryHandler,
+            GitHubToken = MockExpectations.GitHubToken,
+            GitHubApiBaseUrl = new Uri($"https://{GitHubApiHost}/"),
+            CopilotPrimaryHandler = () => new MockBaseGuard(primaryHandler()),
         };
 
-    public static async Task<(WebApplication App, TestServer Server)> StartMockAsync(
+    public static async Task<(WebApplication App, TestServer Server, MockStreamGate Gate)> StartMockAsync(
         int? tokenStatus = null,
         int? errorStatus = null,
-        string? captureDirectory = null)
+        string? captureDirectory = null,
+        string? tokenBody = null,
+        bool holdStream = false,
+        string? apiBaseOverride = null)
     {
         var options = new MockUpstreamOptions
         {
             Port = 4141,
             ScenariosDirectory = ScenariosDirectory(),
             TokenStatus = tokenStatus,
+            TokenBody = tokenBody,
             ErrorStatus = errorStatus,
+            HoldStreamUntilReleased = holdStream,
+            ApiBaseOverride = apiBaseOverride ?? $"https://{CopilotApiHost}",
             CaptureDirectory = captureDirectory ?? Environment.GetEnvironmentVariable("GHCP_MOCK_CAPTURE_DIR"),
         };
 
         WebApplication app = MockUpstreamApplication.Create(options, builder => builder.WebHost.UseTestServer());
         await app.StartAsync();
         TestServer server = (TestServer)app.Services.GetRequiredService<IServer>();
-        return (app, server);
+        return (app, server, app.Services.GetRequiredService<MockStreamGate>());
     }
 
     public static async Task<TestApp> StartAsync(
         int? errorStatus = null,
         bool refuseChat = false,
-        string? captureDirectory = null)
+        string? captureDirectory = null,
+        bool holdStream = false)
     {
-        (WebApplication mockApp, TestServer mockServer) = await StartMockAsync(
+        (WebApplication mockApp, TestServer mockServer, MockStreamGate gate) = await StartMockAsync(
             tokenStatus: null,
             errorStatus: errorStatus,
-            captureDirectory: captureDirectory);
+            captureDirectory: captureDirectory,
+            holdStream: holdStream);
 
         try
         {
@@ -77,7 +89,7 @@ public static class HostFixture
                 CancellationToken.None);
 
             await ghcp.StartAsync();
-            return new TestApp(ghcp, mockApp, ghcp.GetTestClient(), ScenariosDirectory());
+            return new TestApp(ghcp, mockApp, ghcp.GetTestClient(), ScenariosDirectory(), gate);
         }
         catch
         {

@@ -1,0 +1,39 @@
+using System.Text;
+using System.Text.Json;
+using Ghcp.Features.ChatCompletions;
+using Microsoft.AspNetCore.Http;
+using Ghcp.Features.GenerativePipeline;
+using Ghcp.Features.UpstreamDispatch;
+
+namespace Ghcp.HostTests;
+
+public sealed class ChatCompletionsHandlerTests
+{
+    [Test]
+    public async Task BadRequestBodyKeepsItsStatusCode()
+    {
+        ChatCompletionsHandler handler = CreateHandler();
+        var context = new DefaultHttpContext();
+        context.Request.Body = new ThrowingRequestBodyStream(new BadHttpRequestException("request body too large", 413));
+        context.Response.Body = new MemoryStream();
+
+        await handler.HandleAsync(context);
+
+        await Assert.That(context.Response.StatusCode).IsEqualTo(413);
+
+        string payload = Encoding.UTF8.GetString(((MemoryStream)context.Response.Body).ToArray());
+        using JsonDocument document = JsonDocument.Parse(payload);
+        JsonElement error = document.RootElement.GetProperty("error");
+
+        await Assert.That(error.GetProperty("type").GetString()).IsEqualTo("error");
+        await Assert.That(error.GetProperty("message").GetString()).IsEqualTo("request body too large");
+    }
+
+    private static ChatCompletionsHandler CreateHandler()
+    {
+        var upstream = new CopilotUpstreamState();
+        upstream.Initialize(new CopilotUpstream(new Uri("http://127.0.0.1:1/"), "test-bearer"));
+        var dispatcher = new UpstreamDispatcher(new UnreachableHttpClientFactory());
+        return new ChatCompletionsHandler(new GenerativePipelineRunner(dispatcher, upstream));
+    }
+}
