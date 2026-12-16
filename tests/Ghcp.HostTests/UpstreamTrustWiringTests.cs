@@ -1,0 +1,110 @@
+using System.Net;
+using System.Reflection;
+using System.Security.Cryptography.X509Certificates;
+using System.Text.RegularExpressions;
+using Ghcp.Features.AuthCommand;
+using Ghcp.Features.GhcpConfiguration;
+using Ghcp.Features.StartCommand;
+using Ghcp.Features.UpstreamDispatch;
+using Ghcp.Hosting;
+using Ghcp.MockUpstream;
+using Ghcp.MockUpstream.Certificates;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace Ghcp.HostTests;
+
+public sealed class UpstreamTrustWiringTests
+{
+    [Test]
+    [Arguments("start", false)]
+    [Arguments("start", true)]
+    [Arguments("application", false)]
+    [Arguments("application", true)]
+    [Arguments("auth", false)]
+    [Arguments("auth", true)]
+    [Timeout(10_000)]
+    public async Task EveryUsedNameGetsTheSharedPrimaryHandler(string registration, bool trusted, CancellationToken ct)
+    {
+        await using var fixture = new UpstreamTransportFixture();
+        if (trusted)
+        {
+            using X509Certificate2 root = TestCertificateAuthority.CreateRoot();
+            await File.WriteAllTextAsync(fixture.RootA, root.ExportCertificatePem(), ct);
+        }
+
+        using UpstreamTrustAnchors? anchors = await UpstreamTrustAnchors.LoadAsync(
+            trusted ? fixture.RootA : null, "GHCP_EXTRA_CA_CERTS", ct);
+        string[] names = ScanClientNames();
+        await Assert.That(names.Length >= 2).IsTrue();
+        if (registration == "application")
+        {
+            await fixture.StartMockAsync(ct);
+            await using var app = await GhcpApplication.CreateAsync(new GhcpRuntimeOptions
+            {
+                Host = IPAddress.Loopback.ToString(),
+                Port = 0,
+                GitHubToken = MockCredentials.GitHubToken,
+                GitHubApiBaseUrl = new Uri(fixture.MockUrl),
+                ConfigureSocketsHandler = OutboundGuard.Configure,
+                TrustAnchors = anchors,
+            }, configureBuilder: null, ct);
+            await CheckHandlersAsync(app.Services, names, trusted);
+        }
+        else
+        {
+            var services = new ServiceCollection();
+            services.AddLogging();
+            await using ServiceProvider provider = registration == "start"
+                ? StartCommand.CreateBootstrapServices(fixture.Environment(new()), TimeProvider.System, null,
+                    OutboundGuard.Configure, anchors, verbose: false).BuildServiceProvider()
+                : AuthCommand.BuildUpstreamProvider(services, null, OutboundGuard.Configure, anchors);
+            await CheckHandlersAsync(provider, names, trusted);
+        }
+    }
+
+    private static string[] ScanClientNames()
+    {
+        var names = new HashSet<string>(StringComparer.Ordinal);
+        string source = Path.Combine(HostFixture.RepoRoot(), "src", "Ghcp");
+        foreach (string file in Directory.EnumerateFiles(source, "*.cs", SearchOption.AllDirectories))
+        {
+            foreach (Match call in Regex.Matches(File.ReadAllText(file), @"\bCreateClient\s*\(([^)]*)\)"))
+            {
+                Match argument = Regex.Match(call.Groups[1].Value.Trim(), @"^CopilotHttpClientSetup\.(\w+)$");
+                FieldInfo? field = argument.Success
+                    ? typeof(CopilotHttpClientSetup).GetField(argument.Groups[1].Value, BindingFlags.Public | BindingFlags.Static)
+                    : null;
+                if (field is null || !field.IsLiteral || field.GetRawConstantValue() is not string name)
+                {
+                    throw new InvalidOperationException($"Unrecognized upstream client in {file}: {call.Value}");
+                }
+
+                names.Add(name);
+            }
+        }
+
+        return [.. names];
+    }
+
+    private static async Task CheckHandlersAsync(IServiceProvider provider, string[] names, bool trusted)
+    {
+        var factory = provider.GetRequiredService<IHttpMessageHandlerFactory>();
+        foreach (string name in names)
+        {
+            HttpMessageHandler primary = factory.CreateHandler(name);
+            while (primary is DelegatingHandler { InnerHandler: { } inner })
+            {
+                primary = inner;
+            }
+
+            if (primary is not SocketsHttpHandler sockets)
+            {
+                throw new InvalidOperationException($"Unexpected primary handler for {name}: {primary.GetType()}");
+            }
+
+            await Assert.That((sockets.SslOptions.RemoteCertificateValidationCallback is not null,
+                sockets.SslOptions.CertificateChainPolicy is null, sockets.SslOptions.CertificateRevocationCheckMode))
+                .IsEqualTo((trusted, true, X509RevocationMode.NoCheck));
+        }
+    }
+}

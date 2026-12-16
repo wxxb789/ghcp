@@ -38,6 +38,10 @@ public sealed record MockUpstreamOptions
 
     public int? ConnectProxyPort { get; init; }
 
+    public int? TlsPort { get; init; }
+
+    public string? RequiredSocksCredentials { get; init; }
+
     public string? ProxyLogPath { get; init; }
 
     public required string ScenariosDirectory { get; init; }

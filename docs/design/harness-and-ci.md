@@ -26,7 +26,7 @@ This table is the single source; `AGENTS.md` links here and goals name the subse
 | `test --aot` | publishes `Ghcp.CodecTests` NativeAOT for the host RID into `artifacts/aot-tests/<rid>/`, runs it, and requires the same `total:` count as the JIT run with zero failures | 0002 |
 | `publish [--rid <rid>]` | `dotnet publish src/Ghcp -c Release -r <rid>` (default host RID); fails on any IL2xxx/IL3xxx; prints size and whether UI assets are embedded | 0001 |
 | `smoke [--rid <rid>] [--no-publish] [--require-ui]` | publishes ghcp + mock, runs the AOT smoke script; `--no-publish` reuses `artifacts/publish/<rid>`; `--require-ui` asserts `/dashboard` is 200 | 0001 (`--require-ui` from 0017) |
-| `mock [--port <p>] [--connect-proxy <p>] [--proxy-log <path>] [--tls-front <p>]` | runs `Ghcp.MockUpstream`. `--connect-proxy` starts a loopback HTTP proxy stub for `CONNECT` and absolute-form requests; it relays only to loopback targets and records the method and authority in a JSONL log (`--proxy-log` sets its path). `--tls-front` adds the TLS-terminating front with the throwaway CA. With `GHCP_MOCK_CAPTURE_DIR` set (by `test` and `smoke`), every received upstream request is appended to `<dir>/*.jsonl` | 0001 (proxy flags 0004, `--tls-front` 0022) |
+| `mock [--port <p>] [--connect-proxy <p>] [--proxy-log <path>] [--socks-require-auth <user:pass>] [--tls-port <p> --tls-dir <dir>] [--tls-front <p>]` | runs `Ghcp.MockUpstream`. `--connect-proxy` serves HTTP `CONNECT`/absolute-form and sniffs SOCKS5 on the same loopback listener. The stub relays only to loopback and records the method and authority in JSONL (`--proxy-log` sets the path). `--socks-require-auth` requires RFC 1929 with synthetic credentials. `--tls-port` adds HTTPS with a throwaway leaf and writes only public `ca-a.pem` and `ca-b.pem` to `--tls-dir`. `--tls-front` adds the separate benchmark TLS front. With `GHCP_MOCK_CAPTURE_DIR` set, received upstream requests are appended to `<dir>/*.jsonl` | 0001 (HTTP proxy flags 0004, SOCKS5 and HTTPS 0004c, `--tls-front` 0022) |
 | `gate [--group build\|guards\|tests\|ui\|all] [--json] [--no-publish]` | runs the check registry; `--no-publish` makes its `smoke` check reuse the published binaries; prints `GATE: PASS\|FAIL` | 0001 |
 | `list [--json]` | lists checks and groups | 0001 |
 | `loc-guard` | LOC cap + ratchet (below) | 0001 |
@@ -92,6 +92,9 @@ so a guard that stops rejecting its `fail` fixture fails the PR.
   the `--token-status 401` mock, which asserts the non-loopback exposure warning on stderr (the call
   site in `StartCommand.RunAsync`, not the warning function in isolation).
 - `mock` publishes the mock binary and runs it with the remaining arguments in the foreground.
+- Goal 0004c smoke adds two loopback cases: S1 succeeds over HTTPS only with the matching CA
+  bundle, and succeeds over SOCKS5 with method 2 while the credentials remain absent from the
+  ghcp console.
 - fsion v0.2.0 is not installed on the implementation host, so only the `dotnet fsi build.fsx` path
   was exercised.
 - `.harness/dotnet10-sdk.txt` is not in the 0001 tree: Goal 0002 owns it together with the

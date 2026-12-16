@@ -1,3 +1,6 @@
+using System.Security.Cryptography.X509Certificates;
+using Ghcp.MockUpstream.Certificates;
+
 namespace Ghcp.MockUpstream;
 
 public static class MockUpstreamProgram
@@ -7,7 +10,8 @@ public static class MockUpstreamProgram
         + "[--token-status <code>] [--api-base <url>] [--scenarios <dir>] "
         + "[--device-script <steps>] [--device-interval <s>] [--device-expires-in <s>] "
         + "[--token-refresh-in <s>] [--token-expires-at <unix>] [--omit-endpoints-api] "
-        + "[--connect-proxy <port>] [--proxy-log <path>] [--hold-stream]";
+        + "[--connect-proxy <port>] [--proxy-log <path>] [--socks-require-auth <user:pass>] "
+        + "[--tls-port <port> --tls-dir <dir>] [--hold-stream]";
 
     public static async Task<int> Main(string[] args)
     {
@@ -25,6 +29,9 @@ public static class MockUpstreamProgram
         long? tokenExpiresAt = null;
         bool omitEndpointsApi = false;
         int? connectProxyPort = null;
+        int? tlsPort = null;
+        string? tlsDirectory = null;
+        string? requiredSocksCredentials = null;
         string? proxyLogPath = null;
         bool holdStream = false;
 
@@ -77,6 +84,15 @@ public static class MockUpstreamProgram
                     case "--connect-proxy":
                         connectProxyPort = NextInt(args, ref i);
                         break;
+                    case "--socks-require-auth":
+                        requiredSocksCredentials = args[++i];
+                        break;
+                    case "--tls-port":
+                        tlsPort = NextInt(args, ref i);
+                        break;
+                    case "--tls-dir":
+                        tlsDirectory = args[++i];
+                        break;
                     case "--proxy-log":
                         proxyLogPath = args[++i];
                         break;
@@ -89,9 +105,24 @@ public static class MockUpstreamProgram
                 }
             }
         }
-        catch (Exception ex) when (ex is IndexOutOfRangeException or FormatException)
+        catch (Exception ex) when (ex is IndexOutOfRangeException or FormatException or OverflowException)
         {
             Console.Error.WriteLine("ghcp-mock: invalid option value");
+            return 2;
+        }
+
+        if (tlsPort is < 1 or > 65535 || tlsPort == port
+            || (tlsPort is not null) != !string.IsNullOrWhiteSpace(tlsDirectory))
+        {
+            Console.Error.WriteLine("ghcp-mock: --tls-port must be distinct from --port and paired with --tls-dir");
+            return 2;
+        }
+
+        if (requiredSocksCredentials is not null
+            && (connectProxyPort is null || requiredSocksCredentials.IndexOf(':') is var separator
+                && (separator <= 0 || separator == requiredSocksCredentials.Length - 1)))
+        {
+            Console.Error.WriteLine("ghcp-mock: --socks-require-auth requires --connect-proxy and a non-empty user and password");
             return 2;
         }
 
@@ -117,13 +148,16 @@ public static class MockUpstreamProgram
             DeviceScript = deviceScript,
             ApiBaseOverride = apiBaseOverride,
             ConnectProxyPort = connectProxyPort,
+            TlsPort = tlsPort,
+            RequiredSocksCredentials = requiredSocksCredentials,
             ProxyLogPath = proxyLogPath,
             HoldStreamUntilReleased = holdStream,
             ScenariosDirectory = scenariosDirectory,
             CaptureDirectory = Environment.GetEnvironmentVariable("GHCP_MOCK_CAPTURE_DIR"),
         };
 
-        WebApplication app = MockUpstreamApplication.Create(options, configureBuilder: null);
+        using X509Certificate2? tlsLeaf = tlsDirectory is null ? null : CreateTlsLeaf(tlsDirectory);
+        WebApplication app = MockUpstreamApplication.Create(options, configureBuilder: null, tlsLeaf);
         if (holdStream)
         {
             app.MapPost("/__mock/release-stream", (MockStreamGate gate) =>
@@ -136,6 +170,17 @@ public static class MockUpstreamProgram
         Console.Out.WriteLine($"ghcp-mock listening on {MockUpstreamApplication.BuildUrl(port)}");
         await app.RunAsync();
         return 0;
+    }
+
+    private static X509Certificate2 CreateTlsLeaf(string directory)
+    {
+        using X509Certificate2 rootA = TestCertificateAuthority.CreateRoot();
+        using X509Certificate2 rootB = TestCertificateAuthority.CreateRoot();
+        using X509Certificate2 leaf = TestCertificateAuthority.CreateLeaf(rootA);
+        Directory.CreateDirectory(directory);
+        File.WriteAllText(Path.Combine(directory, "ca-a.pem"), rootA.ExportCertificatePem());
+        File.WriteAllText(Path.Combine(directory, "ca-b.pem"), rootB.ExportCertificatePem());
+        return TestCertificateAuthority.LoadTlsLeaf(leaf);
     }
 
     private static int NextInt(string[] args, ref int index) =>

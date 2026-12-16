@@ -107,8 +107,8 @@ public sealed class UpstreamProxyFromEnvTests
     }
 
     [Test]
-    [Arguments("socks5://u:p@127.0.0.1:1")]
-    [Arguments("socks://u:p@127.0.0.1:1")]
+    [Arguments("socks5://u:p@[::bad")]
+    [Arguments("socks5h://u:p@127.0.0.1:1")]
     [Arguments("socks4://u:p@h:1")]
     [Arguments("http://u:p@[::bad")]
     [Arguments("::bad")]

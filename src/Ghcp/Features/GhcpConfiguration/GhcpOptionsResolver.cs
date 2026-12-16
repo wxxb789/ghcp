@@ -29,7 +29,6 @@ public static class GhcpOptionsResolver
             .ReadAsync(configFilePath, warn, cancellationToken);
 
         WritePendingKeysWarning(file, warn);
-        WritePendingEnvironmentWarning(environment, warn);
 
         return new GhcpOptions
         {
@@ -61,6 +60,7 @@ public static class GhcpOptionsResolver
                 githubBase: true,
                 environment),
             EditorVersionUrl = ResolveEditorVersionUrl(file, environment),
+            ExtraCaCertsPath = ResolveFallback(environment, GhcpEnvironment.ExtraCaCerts, file.ExtraCaCertsPath),
             EditorVersionLocalProbe = file.EditorVersionLocalProbe is { } probe
                 ? new Sourced<bool>(probe, GhcpOptionSource.ConfigFile)
                 : new Sourced<bool>(true, GhcpOptionSource.Default),
@@ -83,15 +83,6 @@ public static class GhcpOptionsResolver
         if (pending.Count > 0)
         {
             warn($"config.json keys not applied yet: {string.Join(", ", pending)}");
-        }
-    }
-
-    public static void WritePendingEnvironmentWarning(IPlatformEnvironment environment, Action<string> warn)
-    {
-        string? extraCaCerts = environment.GetVariable(GhcpEnvironment.ExtraCaCerts);
-        if (!string.IsNullOrEmpty(extraCaCerts))
-        {
-            warn($"{GhcpEnvironment.ExtraCaCerts} is not applied yet (Goal 0004c); extra trust anchors are ignored.");
         }
     }
 

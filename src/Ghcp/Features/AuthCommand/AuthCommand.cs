@@ -121,11 +121,6 @@ public static class AuthCommand
             services.AddSingleton(processLauncherOverride);
         }
 
-        CopilotHttpClientSetup.AddGitHubClient(
-            services,
-            primaryHandlerFactory,
-            proxy: null,
-            configureSocketsHandler);
         if (loggerFactoryOverride is not null)
         {
             services.AddSingleton(loggerFactoryOverride);
@@ -140,13 +135,13 @@ public static class AuthCommand
         services.AddSingleton<GitHubTokenStore.GitHubTokenStore>();
         services.AddSingleton<GitHubDeviceFlowClient>();
 
-        await using ServiceProvider provider = services.BuildServiceProvider();
-
         GhcpOptions options;
         string credentialsPath;
+        UpstreamTrustAnchors? loadedAnchors;
         try
         {
-            IAppDataLocation location = provider.GetRequiredService<IAppDataLocation>();
+            await using ServiceProvider platform = services.BuildServiceProvider();
+            IAppDataLocation location = platform.GetRequiredService<IAppDataLocation>();
             string appDirectory = location.GetAppDirectory();
             credentialsPath = GitHubTokenStore.GitHubTokenStore.CredentialsPath(appDirectory);
 
@@ -158,7 +153,7 @@ public static class AuthCommand
                     GitHubBaseUrl = requested.GitHubBaseUrl,
                 },
                 environment,
-                provider.GetRequiredService<IOwnerOnlyFileStore>(),
+                platform.GetRequiredService<IOwnerOnlyFileStore>(),
                 Path.Combine(appDirectory, "config.json"),
                 warning => consoleError.WriteLine("ghcp: warning: " + warning),
                 cancellationToken);
@@ -167,13 +162,16 @@ public static class AuthCommand
             {
                 throw new GhcpConfigurationException("config.json gheDomain needs Goal 0013");
             }
+
+            loadedAnchors = await UpstreamTrustAnchors.LoadAsync(
+                options.ExtraCaCertsPath.Value, options.ExtraCaCertsPathLabel, cancellationToken);
         }
         catch (GhcpUsageException ex)
         {
             consoleError.WriteLine("ghcp: " + ex.Message);
             return 2;
         }
-        catch (GhcpConfigurationException ex)
+        catch (Exception ex) when (ex is GhcpConfigurationException or UpstreamTrustConfigurationException)
         {
             consoleError.WriteLine("ghcp: " + ex.Message);
             return 1;
@@ -189,6 +187,9 @@ public static class AuthCommand
             return 1;
         }
 
+        using UpstreamTrustAnchors? trustAnchors = loadedAnchors;
+        await using ServiceProvider provider = BuildUpstreamProvider(
+            services, primaryHandlerFactory, configureSocketsHandler, trustAnchors);
         if (options.Verbose.Value)
         {
             GhcpOptionsDump.Write(options, gitHubTokenPresent: false, GhcpOptionSource.Default, consoleError);
@@ -227,5 +228,16 @@ public static class AuthCommand
             consoleError.WriteLine("ghcp: " + ex.Message);
             return 1;
         }
+    }
+
+    internal static ServiceProvider BuildUpstreamProvider(
+        IServiceCollection services,
+        Func<HttpMessageHandler>? primaryHandlerFactory,
+        Action<SocketsHttpHandler>? configureSocketsHandler,
+        UpstreamTrustAnchors? trustAnchors)
+    {
+        CopilotHttpClientSetup.AddUpstreamClients(
+            services, primaryHandlerFactory, proxy: null, configureSocketsHandler, trustAnchors);
+        return services.BuildServiceProvider();
     }
 }

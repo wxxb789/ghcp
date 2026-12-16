@@ -1,4 +1,6 @@
+using System.Collections.Concurrent;
 using System.Net;
+using System.Text;
 using Ghcp.Features.GhcpConfiguration;
 using Ghcp.Platform;
 
@@ -6,8 +8,8 @@ namespace Ghcp.Features.UpstreamProxyFromEnv;
 
 /// <summary>
 /// `proxy-from-env` 2.1.0 `getProxyForUrl` over <see cref="IPlatformEnvironment"/>, exposed as an
-/// <see cref="IWebProxy"/> for `UseProxy = true`. Unparsable values and schemes other than http/https
-/// fail startup naming the variable (delta proxy-env-strict); SOCKS5 arrives with Goal 0004c.
+/// <see cref="IWebProxy"/> for `UseProxy = true`. Unparsable values and unsupported schemes
+/// fail startup naming the variable (delta proxy-env-strict).
 /// </summary>
 public sealed class UpstreamProxyFromEnv : IWebProxy
 {
@@ -28,6 +30,9 @@ public sealed class UpstreamProxyFromEnv : IWebProxy
         _httpsProxy = httpsProxy;
         _allProxy = allProxy;
         _noProxy = noProxy?.ToLowerInvariant();
+        _ownedCredentials.RegisterSocks(httpProxy);
+        _ownedCredentials.RegisterSocks(httpsProxy);
+        _ownedCredentials.RegisterSocks(allProxy);
     }
 
     public ICredentials? Credentials
@@ -68,8 +73,13 @@ public sealed class UpstreamProxyFromEnv : IWebProxy
             return null;
         }
 
+        if (proxy.SocksUri is { } socksUri)
+        {
+            return socksUri;
+        }
+
         Uri proxyUri = proxy.Resolve(destination.Scheme);
-        _ownedCredentials.Add(proxyUri, proxy.Credential);
+        _ownedCredentials.AddHttp(proxyUri, proxy.Credential);
         return proxyUri;
     }
 
@@ -175,7 +185,7 @@ public sealed class UpstreamProxyFromEnv : IWebProxy
         return string.IsNullOrEmpty(value) ? null : value;
     }
 
-    private sealed record ProxyValue(string Raw, NetworkCredential? Credential)
+    private sealed record ProxyValue(string Raw, NetworkCredential? Credential, Uri? SocksUri)
     {
         public static ProxyValue Parse(string raw, string variableName)
         {
@@ -188,13 +198,9 @@ public sealed class UpstreamProxyFromEnv : IWebProxy
                 throw Invalid(variableName, "not a valid URL");
             }
 
-            string scheme = parsed.Scheme.ToLowerInvariant();
-            if (scheme is "socks5" or "socks")
-            {
-                throw new GhcpConfigurationException($"invalid {variableName}: SOCKS proxies need Goal 0004c");
-            }
-
-            if (scheme is not ("http" or "https"))
+            string scheme = parsed.Scheme;
+            bool socks = scheme is "socks5" or "socks";
+            if (!socks && scheme is not ("http" or "https"))
             {
                 throw Invalid(variableName, "unsupported proxy scheme");
             }
@@ -205,10 +211,21 @@ public sealed class UpstreamProxyFromEnv : IWebProxy
                 int colon = parsed.UserInfo.IndexOf(':');
                 string user = Uri.UnescapeDataString(colon < 0 ? parsed.UserInfo : parsed.UserInfo[..colon]);
                 string password = colon < 0 ? string.Empty : Uri.UnescapeDataString(parsed.UserInfo[(colon + 1)..]);
-                credential = new NetworkCredential(user, password);
+                if (socks && (Encoding.UTF8.GetByteCount(user) > 255 || Encoding.UTF8.GetByteCount(password) > 255))
+                {
+                    throw Invalid(variableName, "SOCKS5 credentials exceed 255 UTF-8 bytes");
+                }
+
+                if (!socks || (user.Length > 0 && password.Length > 0))
+                {
+                    credential = new NetworkCredential(user, password);
+                }
             }
 
-            return new ProxyValue(text, credential);
+            Uri? socksUri = socks
+                ? new UriBuilder("socks5", parsed.Host, parsed.Port < 0 ? 1080 : parsed.Port).Uri
+                : null;
+            return new ProxyValue(text, credential, socksUri);
         }
 
         public Uri Resolve(string destinationScheme)
@@ -226,18 +243,30 @@ public sealed class UpstreamProxyFromEnv : IWebProxy
 
     private sealed class ProxyCredentials : ICredentials
     {
-        private readonly Dictionary<string, NetworkCredential> _byAuthority = new(StringComparer.OrdinalIgnoreCase);
+        private readonly ConcurrentDictionary<string, NetworkCredential> _http = new(StringComparer.OrdinalIgnoreCase);
+        // The BCL passes back the selected URI instance. Distinct variables can name the same
+        // endpoint but must not share credentials (including an anonymous selection).
+        private readonly Dictionary<Uri, NetworkCredential> _socks = new(ReferenceEqualityComparer.Instance);
 
-        public void Add(Uri proxy, NetworkCredential? credential)
+        public void RegisterSocks(ProxyValue? value)
+        {
+            if (value is { SocksUri: { } uri, Credential: { } credential })
+            {
+                _ = (uri, credential);
+                _socks.Add(uri, credential);
+            }
+        }
+
+        public void AddHttp(Uri proxy, NetworkCredential? credential)
         {
             if (credential is not null)
             {
-                _byAuthority[Authority(proxy)] = credential;
+                _http[Authority(proxy)] = credential;
             }
         }
 
         public NetworkCredential? GetCredential(Uri uri, string? authType) =>
-            _byAuthority.TryGetValue(Authority(uri), out NetworkCredential? credential) ? credential : null;
+            uri.Scheme == "socks5" ? _socks.GetValueOrDefault(uri) : _http.GetValueOrDefault(Authority(uri));
 
         private static string Authority(Uri uri) =>
             uri.IsDefaultPort ? uri.Host : $"{uri.Host}:{uri.Port}";

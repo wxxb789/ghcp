@@ -17,6 +17,12 @@ public sealed class GhcpOptions
 
     public required Sourced<Uri> GitHubBaseUrl { get; init; }
 
+    public Sourced<string?> ExtraCaCertsPath { get; init; }
+
+    public string ExtraCaCertsPathLabel => ExtraCaCertsPath.Source == GhcpOptionSource.Environment
+        ? GhcpEnvironment.ExtraCaCerts
+        : "config.json extraCaCertsPath";
+
     public required Sourced<string> EditorVersionUrl { get; init; }
 
     public required Sourced<bool> EditorVersionLocalProbe { get; init; }

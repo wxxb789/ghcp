@@ -78,6 +78,7 @@ public static class GhcpConfigKeyRegistry
             AccountRouting = (AccountRoutingConfig?)Get("accountRouting"),
             GitHubApiBaseUrl = (string?)Get("githubApiBaseUrl"),
             GitHubBaseUrl = (string?)Get("githubBaseUrl"),
+            ExtraCaCertsPath = (string?)Get("extraCaCertsPath"),
             EditorVersionUrl = (string?)Get("editorVersionUrl"),
             EditorVersionLocalProbe = (bool?)Get("editorVersionLocalProbe"),
         };
@@ -117,8 +118,14 @@ public static class GhcpConfigKeyRegistry
         new("githubBaseUrl", "0004", true, value => ConfigJson.Text(value, "githubBaseUrl")),
         new("editorVersionUrl", "0004b", false, value => ConfigJson.Text(value, "editorVersionUrl")),
         new("editorVersionLocalProbe", "0004b", false, value => ConfigJson.Bool(value, "editorVersionLocalProbe")),
-        new("extraCaCertsPath", "0004c", false, value => ConfigJson.Text(value, "extraCaCertsPath")),
+        new("extraCaCertsPath", "0004c", true, ParseExtraCaCertsPath),
     ];
+
+    private static string ParseExtraCaCertsPath(JsonElement value)
+    {
+        string path = ConfigJson.Text(value, "extraCaCertsPath");
+        return path.Length > 0 ? path : throw new ConfigFieldException("expected a non-empty path");
+    }
 
     private static ModelFallbackConfig ParseModelFallback(JsonElement value)
     {

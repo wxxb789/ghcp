@@ -458,7 +458,10 @@ field pins pnpm): `svelte` 5.x, `vite`, `@sveltejs/vite-plugin-svelte`, `typescr
   policy (`chain.ChainPolicy.Clone()`, which keeps serverAuth EKU, revocation and the peer's
   intermediates), changing only `TrustMode = CustomRootTrust` and `CustomTrustStore = anchors`.
   Every other error is rejected. Only `CopilotHttpClientSetup` builds upstream handlers. `CertificateChainPolicy` stays null, because a custom-root
-  policy alone would drop the system roots. It never disables validation and never touches an OS store. Overall timeouts come from
+  policy alone would drop the system roots. It never disables validation and never touches an OS store.
+  The bundle reader checks the file type on Unix before opening it and again on the descriptor,
+  using nonblocking open so a FIFO cannot hang startup. The platform reader gets the normalized
+  Unix stat layout from the .NET runtime PAL. Overall timeouts come from
   `UpstreamTimeoutPolicy` via linked `CancellationTokenSource`, not `HttpClient.Timeout`.
 - **Zero-copy I/O.** Request bodies via `Request.BodyReader` into `ArrayPool<byte>` buffers (size
   cap from options); responses written to `HttpResponse.BodyWriter`; upstream bodies read with

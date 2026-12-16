@@ -213,7 +213,9 @@ public static class MockEndpointMap
 
         var buffer = new ArrayBufferWriter<byte>(256);
         string issuedToken = control.IssueCopilotToken();
-        string apiBase = options.ApiBaseOverride ?? MockUpstreamApplication.BuildUrl(options.Port);
+        string apiBase = options.ApiBaseOverride ?? (context.Request.IsHttps
+            ? $"https://127.0.0.1:{context.Connection.LocalPort}"
+            : MockUpstreamApplication.BuildUrl(options.Port == 0 ? context.Connection.LocalPort : options.Port));
         int refreshIn = options.TokenRefreshIn ?? 1500;
         long expiresAt = options.TokenExpiresAt ?? DateTimeOffset.UtcNow.AddSeconds(refreshIn + 300).ToUnixTimeSeconds();
 

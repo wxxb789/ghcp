@@ -180,32 +180,28 @@ public static class StartCommand
         }
 
         IWebProxy? proxy = null;
+        UpstreamTrustAnchors? loadedAnchors;
         try
         {
             if (options.UpstreamProxyMode.Value == UpstreamProxyMode.Environment)
             {
                 proxy = EnvProxy.Create(environment);
             }
+
+            loadedAnchors = await UpstreamTrustAnchors.LoadAsync(
+                options.ExtraCaCertsPath.Value, options.ExtraCaCertsPathLabel, cancellationToken);
         }
-        catch (GhcpConfigurationException ex)
+        catch (Exception ex) when (ex is GhcpConfigurationException or UpstreamTrustConfigurationException)
         {
             consoleError.WriteLine("ghcp: " + ex.Message);
             return 1;
         }
 
+        using UpstreamTrustAnchors? trustAnchors = loadedAnchors;
         WriteExposureWarningIfNeeded(options.Host.Value, consoleError);
 
-        var bootstrapServices = new ServiceCollection();
-        PlatformRegistration.AddGhcpPlatform(bootstrapServices, environment, timeProvider);
-        CopilotHttpClientSetup.AddGitHubClient(
-            bootstrapServices,
-            primaryHandlerFactory: null,
-            proxy,
-            requested.ConfigureSocketsHandler);
-        bootstrapServices.AddLogging(logging => logging.SetMinimumLevel(
-            options.Verbose.Value ? LogLevel.Debug : LogLevel.Warning));
-        bootstrapServices.AddSingleton<GitHubTokenStore.GitHubTokenStore>();
-        bootstrapServices.AddSingleton<GitHubDeviceFlowClient>();
+        ServiceCollection bootstrapServices = CreateBootstrapServices(
+            environment, timeProvider, proxy, requested.ConfigureSocketsHandler, trustAnchors, options.Verbose.Value);
 
         GitHubTokenOrigin origin;
         try
@@ -254,6 +250,7 @@ public static class StartCommand
             ShowToken = requested.ShowToken,
             Verbose = options.Verbose.Value,
             UpstreamProxy = proxy,
+            TrustAnchors = trustAnchors,
             ShutdownTimeout = requested.ShutdownTimeout,
             Resolved = options,
             TimeProvider = timeProvider,
@@ -280,6 +277,23 @@ public static class StartCommand
             consoleError.WriteLine("ghcp: " + ex.Message);
             return 1;
         }
+    }
+
+    internal static ServiceCollection CreateBootstrapServices(
+        IPlatformEnvironment environment,
+        TimeProvider timeProvider,
+        IWebProxy? proxy,
+        Action<SocketsHttpHandler>? configureSocketsHandler,
+        UpstreamTrustAnchors? trustAnchors,
+        bool verbose)
+    {
+        var services = new ServiceCollection();
+        PlatformRegistration.AddGhcpPlatform(services, environment, timeProvider);
+        CopilotHttpClientSetup.AddUpstreamClients(services, null, proxy, configureSocketsHandler, trustAnchors);
+        services.AddLogging(logging => logging.SetMinimumLevel(verbose ? LogLevel.Debug : LogLevel.Warning));
+        services.AddSingleton<GitHubTokenStore.GitHubTokenStore>();
+        services.AddSingleton<GitHubDeviceFlowClient>();
+        return services;
     }
 
     public static void RefuseUnsupportedSettings(GhcpOptions options)

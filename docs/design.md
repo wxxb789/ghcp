@@ -53,8 +53,9 @@ Every goal in [`goals/`](../goals/) links here. Detail lives in `docs/design/`:
    **schema-compatible but not file-shared**: it uses its own app dir, and the one-shot
    `ghcp import-ghc-proxy` (Goal 0003) is the bridge. Config errors behave as in ghc-proxy: only
    invalid `accountRouting`, `m365` or `--port` fail startup, plus the ghcp-only GitHub base-URL keys
-   (security.md, operator decision 2026-12-16); any other invalid value warns and falls back to its
-   default. Intentional deltas are listed in parity-matrix.md and nowhere else.
+   (security.md, operator decision 2026-12-16) and a bad selected extra CA bundle; any other
+   invalid value warns and falls back to its default. Intentional deltas are listed in
+   parity-matrix.md and nowhere else.
 9. **Frontend.** Svelte 5 + Vite (latest stable, pinned), pnpm, ghc-proxy's visual language,
    dark/light toggle; precompressed (br + gzip) assets embedded at build time from
    `artifacts/ui/` with no generated source files; typed client generated from the C# contracts.
