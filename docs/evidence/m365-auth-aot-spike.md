@@ -219,6 +219,20 @@ PE layout of the pinned win-x64 DLL (for `dependency-guard`): file 3,233,568 B, 
 SHA-256 of the image with the certificate removed and the checksum and security entry zeroed:
 `20fbeebae4fa6f94caafd3009ff38bb2030db879f351d0743ec793658b547437`.
 
+Start-call failure (N4-1; measured by review r4 on the pinned 0.20.7 DLL, a copy of the SDD probe with a
+start-failure mode; each case waits 5 s for the callback):
+
+| Start call | Return | `*asyncHandle` | Callback |
+|---|---|---|---|
+| `SignInSilentlyAsync(params = 0, ...)` | error, status 6 | non-zero (sentinel overwritten) | not fired |
+| `AcquireTokenSilentlyAsync(params, account = 0, ...)` | error, status 6 | non-zero | not fired |
+| `DiscoverAccountsAsync("", ...)` | no error | non-zero | fired (error in the result) |
+
+`ReleaseAsyncHandle` on each returned handle succeeded and `Shutdown` was clean. The headers document
+only `@return - null handle, success, otherwise fail` for start calls and say nothing about the callback
+or `*asyncHandle` on failure, so the design's start-failure rule (aot-and-dependencies.md "Release gate")
+rests on this measurement.
+
 ## Verdict
 
 - **B (primary) is clean.** It works on plain `net11.0` with hand-written WinRT interop and 0 warnings,

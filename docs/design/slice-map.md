@@ -176,13 +176,16 @@ outside `PlatformRegistration`. Test projects are exempt from that naming rule.
 | empty token on success | `Success` with empty `Token` (e.g. `wam_compat` ignored) | `GetAccessToken` empty | `Backend` |
 | anything else | status 4 `AccountProviderNotAvailable`, 5 `ProviderError` (+ `ResponseError.ErrorCode`), async `Error` (`IAsyncInfo.ErrorCode`) | 0 `Unexpected`, 1 `Reserved`, 3-5 network, 6, 9-11, 14, 15, 17 `TransientError`, 21 `FallbackToNativeMsal`, any value > 21 (+ `GetErrorCode`, `GetTag`) | `Backend` |
 
-**Deadlines.** As in msc-auth (`msc-auth.ts:79`, `signInMscAccount`): 30 s for list and silent calls and
-120 s for sign-in, all injectable (`M365BrokerTimeouts`). On expiry the chain:
+**Deadlines.** As in msc-auth (`msc-auth.ts:79`, `signInMscAccount`): 30 s for every awaited list,
+provider and silent call (B's `FindAccountProviderAsync` included) and 120 s for sign-in, plus a 90 s cap
+on the whole token pass, below ghc-proxy's 120 s idle timeout (aot-and-dependencies.md "When"); all
+injectable (`M365BrokerTimeouts`). On expiry the chain:
 1. requests cancellation (B: `IAsyncInfo.Cancel` only; A: `MSALRUNTIME_CancelAsyncOperation`, which is
    advisory for silent calls);
 2. requests cancel only under the operation's release gate, and hands ownership of every native object
-   of that call to its completion, which releases each exactly once whenever it fires
-   (aot-and-dependencies.md "Release gate"). The timeout path releases nothing;
+   of that call to the gate: whichever party drops it to 0 (the completion, or the timeout path itself
+   when the callback fired during `Cancel`) releases each exactly once (aot-and-dependencies.md "Release
+   gate"). A cached account is only borrowed and stays owned by the backend's account cache;
 3. returns `Timeout`, releases the single flight, and marks the backend unhealthy (rule 5);
 4. counts the call as abandoned until its completion fires. At 4 outstanding abandoned calls, the backend
    is `Unavailable` until restart. With any outstanding at host stop, A skips `Shutdown`.

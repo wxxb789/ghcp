@@ -104,7 +104,8 @@ field pins pnpm): `svelte` 5.x, `vite`, `@sveltejs/vite-plugin-svelte`, `typescr
       whatever the status: `GetResults` (Completed only) or `IAsyncInfo.ErrorCode` (Error), release the
       result, then `Close` (tolerating `E_ILLEGAL_METHOD_CALL`) and `Release`;
     - the handler state owns the request, account and provider references until `Invoke`, as backend A's
-      operation does. The timeout path first `AddRef`s the async operation, under the same interlocked
+      operation does. A cached `WebAccount` or provider is a COM reference, so each operation `AddRef`s
+      its own reference and releases it in `Invoke` (N4-2). The timeout path first `AddRef`s the async operation, under the same interlocked
       gate as A (taken only while `Invoke` has not finished), then calls `Cancel`, then `Release`s it. So
       `Cancel` never reaches an operation that `Invoke` already closed and released. Abandoned operations are capped the same way (4 -> `Unavailable` until restart).
 
@@ -164,25 +165,44 @@ field pins pnpm): `svelte` 5.x, `vite`, `@sveltejs/vite-plugin-svelte`, `typescr
     `GetEnvironment`, `ReleaseAccount`; `GetStatus`, `GetErrorCode`, `GetTag`, `GetContext`,
     `ReleaseError -> bool_t`. `RegisterLogCallback` is never called (no logging, no PII).
   - *Ownership and abandon (N-2).*
-    - Each acquisition is one `MsalRuntimeOperation` that owns its auth-parameters handle, the account
-      handle passed in, the async handle and the `GCHandle` cookie.
+    - Each acquisition is one `MsalRuntimeOperation` that owns its auth-parameters handle, the async
+      handle and the `GCHandle` cookie, and borrows the account handle.
+    - **Account cache (N4-2).** The backend's account cache is the single owner of each
+      `MSALRUNTIME_ACCOUNT_HANDLE` (MSALRuntime has no AddRef for it). An operation takes a borrow (the
+      entry's interlocked borrow count +1) before the start call and returns it where the operation would
+      otherwise release. The cache calls `ReleaseAccount` only when the entry is evicted (a call on it
+      failed, or the pin changed) **and** its borrow count is 0, so an abandoned borrower defers the
+      release to its own late completion. The operation gate never releases the cached account.
     - **Release gate (R3-1).** The operation holds an interlocked reference count that starts at 2: one
       reference for "start call returned", one for "completion fired". A third reference, `cancel`, is
       taken only by the timeout path, and only while the count is still above 0.
       - The start call stores the out-handle, then drops its reference.
       - `OnComplete` reads and releases the result handle, then drops its reference.
-      - The timeout path increments the count only if it is still > 0 (CAS loop), calls
-        `CancelAsyncOperation`, then drops that reference.
-      - Whoever drops the count to 0 releases the async handle, the account and the parameters, and frees
-        the cookie.
+      - The deadline is armed only after the start call returns (N4-3). The timeout path increments the
+        count only if it is still > 0 (CAS loop), calls `CancelAsyncOperation` only if the published
+        handle is non-zero (never `Cancel(0)`), releases any error handle `Cancel` returns, then drops
+        that reference.
+      - Whoever drops the count to 0 releases the async handle, returns the account borrow, releases the
+        parameters and frees the cookie. That can be the timeout path itself, when the callback fired
+        during `Cancel`.
+      - **Start failure (N4-1).** When the start call returns an error handle, the start path drops its
+        own reference and the callback reference, and whoever reaches 0 does the releases at once: the
+        async handle if non-zero, the parameters, the account borrow, the cookie. The callback reference is
+        dropped exactly once: `OnComplete` and the start-failure branch each set a per-operation
+        interlocked `callbackDropped` flag (CAS 0 -> 1) and drop that reference only if they won, so a
+        callback fired synchronously inside a start call that then returns an error leaves the count at 0,
+        never below. It maps the error immediately, never
+        waits for a callback, arms no deadline and never counts as abandoned. This is the measured
+        behavior of the pinned DLL, not a header contract (the headers say nothing): with an invalid
+        handle, `SignInSilentlyAsync` and `AcquireTokenSilentlyAsync` return status 6 **and** a non-zero
+        async handle, and the callback never fires (evidence "Start-call failure").
 
       So `ReleaseAsyncHandle` never runs before the out-handle is published (a callback fired
       synchronously inside the start call just drops its reference first). It never runs while `Cancel`
-      is in flight, and `Cancel` is skipped once both other references are gone. A start call that
-      returns an error handle without an async handle never invokes the callback (header contract), so
-      its operation is released at once.
-    - On deadline, ghcp requests cancel as above and returns `Timeout`. The completion still owns the
-      result whenever it fires, and the timeout path releases nothing itself.
+      is in flight, and `Cancel` is skipped once both other references are gone.
+    - On deadline, ghcp requests cancel as above and returns `Timeout`. A completion that fires after the
+      timeout path has finished owns the result and does every release; in the concurrent case the
+      releases happen exactly once, by whichever party reaches 0.
     - Outstanding abandoned operations are counted. At 4, A is `Unavailable` until restart.
     - At host stop, `Shutdown` is called only when no operation is outstanding; otherwise it is skipped
       and process exit reclaims the memory.
@@ -315,11 +335,14 @@ field pins pnpm): `svelte` 5.x, `vite`, `@sveltejs/vite-plugin-svelte`, `typescr
       an `Installable` A does not install inline. It returns the earlier backend's failure for that
       request and starts a background install (single flight). The next request finds A `Ready`.
     - So a request never waits for the 22.7 MB download. Worst case per pass, with the selected
-      `HomeAccountId` pinned: each backend may enumerate accounts (B `FindAllAccountsAsync`, A
-      `DiscoverAccountsAsync`, 30 s each) to find the account handle, then make a 30 s silent call, so up
-      to 4 x 30 s = 120 s for two backends. Each backend caches the account handle for the pinned id until
-      a call on it fails, so the steady state is one silent call. 120 s stays inside ghc-proxy's 1800 s
-      upstream timeout.
+      `HomeAccountId` pinned (N4-5): every awaited WinRT or C API call has the 30 s deadline, including
+      B's `FindAccountProviderAsync`. B makes up to 3 calls (provider, `FindAllAccountsAsync`, silent) and
+      A up to 2 (`DiscoverAccountsAsync`, silent), so 5 x 30 s = 150 s uncapped. The bound that matters is
+      ghc-proxy's 120 s idle timeout (Bun `idleTimeout` also closes a connection whose response is
+      pending), not the 1800 s upstream timeout. So one per-request deadline of 90 s (injectable) caps the
+      whole pass; on expiry the chain stops with `Timeout`, and each call in flight is abandoned under its
+      gate. Each backend caches the provider and the account for the pinned id (the account cache above),
+      so the steady state is one silent call.
     - Offline, or after a download failure, A is `Unavailable` and is not retried for 10 minutes, except
       through `ghcp m365 install`.
 - **Rejected.**
@@ -350,8 +373,10 @@ field pins pnpm): `svelte` 5.x, `vite`, `@sveltejs/vite-plugin-svelte`, `typescr
       `Ondemand.exe`, which compiles NativeInterop in, contains it once, while spike C's `CApi.exe` has 0
       occurrences. ghcp's own URL and notice literals for the package id are UTF-16 (C# string literals),
       so they are **not** findings. Fixtures:
-      - fail: a real NativeAOT binary that references NativeInterop, published by `self-test` from a
-        scratch fixture project, not a hand-made byte string;
+      - fail: a real NativeAOT binary that references NativeInterop, not a hand-made byte string.
+        `self-test` generates the fixture project in a temp dir (never tracked, so the source half and
+        `lockfile-guard` never see it; N4-6) and restores the package from the `msalruntime-fetch` cache
+        only, so CI restore of the repo never pulls it;
       - pass: a binary carrying the UTF-16 URL and notice.
 
     It has a failing self-test fixture for each case.
