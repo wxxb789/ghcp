@@ -1,0 +1,369 @@
+namespace Ghcp.Harness
+
+module Cli =
+
+    open System
+    open System.IO
+
+    type Command =
+        | BuildCommand of configuration: string
+        | TestCommand of filter: string option
+        | PublishCommand of rid: string option
+        | SmokeCommand of rid: string option * reusePublished: bool
+        | MockCommand of arguments: string list
+        | GateCommand of group: string option * asJson: bool * reusePublished: bool
+        | ListCommand of asJson: bool
+        | LocGuardCommand
+        | NamingGuardCommand
+        | SelfTestCommand
+        | BenchMacroCommand of options: BenchMacro.BenchMacroOptions
+
+    let usage (writer: TextWriter) : unit =
+        writer.WriteLine "Usage:"
+        writer.WriteLine "  dotnet fsi build.fsx -- gate [--group build|guards|tests|all] [--json] [--no-publish]"
+        writer.WriteLine "  dotnet fsi build.fsx -- list [--json]"
+        writer.WriteLine "  dotnet fsi build.fsx -- build [--configuration Release]"
+        writer.WriteLine "  dotnet fsi build.fsx -- test [--filter <expr>]"
+        writer.WriteLine "  dotnet fsi build.fsx -- publish [--rid <rid>]"
+        writer.WriteLine "  dotnet fsi build.fsx -- smoke [--rid <rid>] [--no-publish]"
+        writer.WriteLine "  dotnet fsi build.fsx -- mock [mock options]"
+        writer.WriteLine "  dotnet fsi build.fsx -- loc-guard | naming-guard | self-test"
+        writer.WriteLine "  dotnet fsi build.fsx -- bench macro [--scenario S1] [--target ghcp,direct] [--concurrency 1] [--requests N] [--warmup N] [--no-publish]"
+
+    let private validateRid (rid: string option) : Result<string, string> =
+        let host = Host.hostRuntimeIdentifier ()
+
+        match rid with
+        | None -> Ok host
+        | Some value ->
+            if value = host then
+                Ok value
+            else
+                Error(sprintf "--rid %s does not match the host RID %s; NativeAOT does not cross-compile" value host)
+
+    /// Folds `--flag [value]` arguments into a map keyed by each option's canonical (first) name.
+    let private parseOptions
+        (specs: (string list * bool) list)
+        (arguments: string list)
+        : Result<Map<string, string>, string> =
+        let lookup =
+            specs
+            |> List.collect (fun (names, takesValue) -> names |> List.map (fun name -> name, (List.head names, takesValue)))
+            |> Map.ofList
+
+        let rec collect (values: Map<string, string>) (rest: string list) =
+            match rest with
+            | [] -> Ok values
+            | name :: tail ->
+                match Map.tryFind name lookup with
+                | None -> Error("unknown option: " + name)
+                | Some(canonical, false) -> collect (Map.add canonical "" values) tail
+                | Some(canonical, true) ->
+                    match tail with
+                    | value :: tail' -> collect (Map.add canonical value values) tail'
+                    | [] -> Error("missing value for " + name)
+
+        collect Map.empty arguments
+
+    let private find (name: string) (values: Map<string, string>) : string option = Map.tryFind name values
+
+    let private flag (name: string) (values: Map<string, string>) : bool = Map.containsKey name values
+
+    let private parsePositive (name: string) (text: string) : Result<int, string> =
+        match Int32.TryParse text with
+        | true, parsed when parsed > 0 -> Ok parsed
+        | _ -> Error(sprintf "invalid %s: %s" name text)
+
+    let private parseNonNegative (name: string) (text: string) : Result<int, string> =
+        match Int32.TryParse text with
+        | true, parsed when parsed >= 0 -> Ok parsed
+        | _ -> Error(sprintf "invalid %s: %s" name text)
+
+    let private number
+        (parse: string -> string -> Result<int, string>)
+        (name: string)
+        (fallback: int)
+        (values: Map<string, string>)
+        : Result<int, string> =
+        match find name values with
+        | None -> Ok fallback
+        | Some text -> parse name text
+
+    let private parseList (arguments: string list) : Result<Command, string> =
+        match parseOptions [ ([ "--json" ], false) ] arguments with
+        | Error message -> Error message
+        | Ok values -> Ok(ListCommand(flag "--json" values))
+
+    let private parseGate (arguments: string list) : Result<Command, string> =
+        match parseOptions [ [ "--group"; "-g" ], true; [ "--json" ], false; [ "--no-publish" ], false ] arguments with
+        | Error message -> Error message
+        | Ok values -> Ok(GateCommand(find "--group" values, flag "--json" values, flag "--no-publish" values))
+
+    let private parseBuild (arguments: string list) : Result<Command, string> =
+        match parseOptions [ ([ "--configuration"; "-c" ], true) ] arguments with
+        | Error message -> Error message
+        | Ok values -> Ok(BuildCommand(Option.defaultValue "Release" (find "--configuration" values)))
+
+    let private parseTest (arguments: string list) : Result<Command, string> =
+        match parseOptions [ ([ "--filter" ], true) ] arguments with
+        | Error message -> Error message
+        | Ok values -> Ok(TestCommand(find "--filter" values))
+
+    let private parsePublish (arguments: string list) : Result<Command, string> =
+        match parseOptions [ ([ "--rid" ], true) ] arguments with
+        | Error message -> Error message
+        | Ok values -> Ok(PublishCommand(find "--rid" values))
+
+    let private parseSmoke (arguments: string list) : Result<Command, string> =
+        match parseOptions [ [ "--rid" ], true; [ "--no-publish" ], false ] arguments with
+        | Error message -> Error message
+        | Ok values -> Ok(SmokeCommand(find "--rid" values, flag "--no-publish" values))
+
+    let private parseBench (arguments: string list) : Result<Command, string> =
+        match arguments with
+        | "macro" :: tail ->
+            let specs =
+                [ [ "--scenario" ], true
+                  [ "--target" ], true
+                  [ "--concurrency" ], true
+                  [ "--requests" ], true
+                  [ "--warmup" ], true
+                  [ "--no-publish" ], false ]
+
+            match parseOptions specs tail with
+            | Error message -> Error message
+            | Ok values ->
+                match
+                    number parsePositive "--concurrency" 1 values,
+                    number parsePositive "--requests" 10000 values,
+                    number parseNonNegative "--warmup" 1000 values
+                with
+                | Ok concurrency, Ok requests, Ok warmup ->
+                    let targets =
+                        match find "--target" values with
+                        | None -> [ "ghcp"; "direct" ]
+                        | Some text ->
+                            text.Split(',')
+                            |> Array.map (fun item -> item.Trim())
+                            |> Array.filter (fun item -> item <> "")
+                            |> Array.toList
+
+                    Ok(
+                        BenchMacroCommand
+                            { Scenario = Option.defaultValue "S1" (find "--scenario" values)
+                              Targets = targets
+                              Concurrency = concurrency
+                              Requests = requests
+                              Warmup = warmup
+                              SkipPublish = flag "--no-publish" values }
+                    )
+                | Error message, _, _ -> Error message
+                | _, Error message, _ -> Error message
+                | _, _, Error message -> Error message
+        | other :: _ -> Error("bench expects macro, got " + other)
+        | [] -> Error "bench expects macro"
+
+    let private reportFindings (label: string) (lines: string list) : int =
+        for line in lines do
+            Console.Out.WriteLine("  " + line)
+
+        if lines.IsEmpty then
+            Console.Out.WriteLine(label + ": PASS")
+            0
+        else
+            Console.Out.WriteLine(label + ": FAIL")
+            1
+
+    let private runTests (root: string) (testFilter: string option) : int =
+        let codec = DotNet.test root "tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj" testFilter
+        let host = DotNet.test root "tests/Ghcp.HostTests/Ghcp.HostTests.csproj" testFilter
+
+        let acceptable (result: Proc.ProcessResult) =
+            result.ExitCode = 0 || (testFilter.IsSome && result.ExitCode = 8)
+
+        let describe (result: Proc.ProcessResult) =
+            if result.ExitCode = 8 then
+                "no tests matched the filter"
+            else
+                DotNet.testCounts result
+
+        Console.Out.WriteLine(sprintf "codec: %s" (describe codec))
+        Console.Out.WriteLine(sprintf "host: %s" (describe host))
+
+        if not (acceptable codec) then
+            for line in Output.failLines (Output.combined codec.Stdout codec.Stderr) do
+                Console.Error.WriteLine(line)
+
+        if not (acceptable host) then
+            for line in Output.failLines (Output.combined host.Stdout host.Stderr) do
+                Console.Error.WriteLine(line)
+
+        if acceptable codec && acceptable host then 0 else 1
+
+    let private runPublish (root: string) (rid: string option) : int =
+        match validateRid rid with
+        | Error message ->
+            Console.Error.WriteLine("error: " + message)
+            2
+        | Ok resolvedRid ->
+            try
+                let artifacts = Publish.publishProjects root resolvedRid Publish.allProjects
+
+                for artifact in artifacts do
+                    Console.Out.WriteLine(
+                        sprintf
+                            "%s: %.2f MB, %d IL warnings"
+                            (Path.GetFileName artifact.Executable)
+                            (Publish.megabytes artifact.Bytes)
+                            artifact.IlWarnings
+                    )
+
+                let ghcp = artifacts |> List.find (fun artifact -> artifact.Project = "src/Ghcp/Ghcp.csproj")
+                let versionExit = Publish.versionExitCode ghcp.Executable
+                Console.Out.WriteLine(sprintf "ghcp --version: exit %d" versionExit)
+                Console.Out.WriteLine(sprintf "ui embedded: %b" (Publish.uiEmbedded root))
+                if versionExit = 0 then 0 else 1
+            with ex ->
+                Console.Error.WriteLine("publish failed: " + ex.Message)
+                1
+
+    let private runSmoke (root: string) (rid: string option) (reusePublished: bool) : int =
+        match validateRid rid with
+        | Error message ->
+            Console.Error.WriteLine("error: " + message)
+            2
+        | Ok resolvedRid ->
+            try
+                let cases = Smoke.run root resolvedRid reusePublished
+
+                for case in cases do
+                    Console.Out.WriteLine(
+                        sprintf "%s %s (%s)" (if case.Passed then "PASS" else "FAIL") case.Name case.Detail
+                    )
+
+                if cases |> List.forall (fun case -> case.Passed) then
+                    Console.Out.WriteLine(sprintf "SMOKE: PASS (%d checks)" cases.Length)
+                    0
+                else
+                    Console.Out.WriteLine("SMOKE: FAIL")
+                    1
+            with ex ->
+                Console.Error.WriteLine("smoke failed: " + ex.Message)
+                1
+
+    let private runMock (root: string) (arguments: string list) : int =
+        let rid = Host.hostRuntimeIdentifier ()
+
+        try
+            let artifacts =
+                Publish.publishProjects root rid [ "tools/Ghcp.MockUpstream/Ghcp.MockUpstream.csproj" ]
+
+            let executable = artifacts.Head.Executable
+            Proc.runStreaming root executable arguments
+        with ex ->
+            Console.Error.WriteLine("mock failed: " + ex.Message)
+            1
+
+    let private runCommand (root: string) (command: Command) : int =
+        match command with
+        | ListCommand asJson ->
+            Gate.writeList Console.Out asJson
+            0
+        | GateCommand(group, asJson, reusePublished) ->
+            Gate.runWithOptions root (Host.hostRuntimeIdentifier ()) group asJson reusePublished
+        | BuildCommand configuration ->
+            let result = DotNet.build root configuration
+
+            if result.ExitCode = 0 then
+                Console.Out.WriteLine(sprintf "build: PASS (%s)" configuration)
+                0
+            else
+                for line in Output.failLines (Output.combined result.Stdout result.Stderr) do
+                    Console.Error.WriteLine(line)
+
+                1
+        | TestCommand testFilter -> runTests root testFilter
+        | PublishCommand rid -> runPublish root rid
+        | SmokeCommand(rid, reusePublished) -> runSmoke root rid reusePublished
+        | MockCommand arguments -> runMock root arguments
+        | LocGuardCommand ->
+            let findings = LocGuard.scan root
+
+            findings
+            |> List.map (fun finding -> sprintf "%s %s (%d lines) %s" finding.Rule finding.Path finding.LineCount finding.Message)
+            |> reportFindings "LOC-GUARD"
+        | NamingGuardCommand ->
+            let findings = NamingGuard.scan root
+
+            findings
+            |> List.map (fun finding -> sprintf "%s %s:%d %s" finding.Rule finding.Path finding.Line finding.Message)
+            |> reportFindings "NAMING-GUARD"
+        | SelfTestCommand ->
+            let results = SelfTest.run root
+
+            for result in results do
+                Console.Out.WriteLine(
+                    sprintf "%s %s (%s)" (if result.Passed then "PASS" else "FAIL") result.Case result.Detail
+                )
+
+            let failed = results |> List.filter (fun result -> not result.Passed) |> List.length
+            Console.Out.WriteLine(if failed = 0 then sprintf "SELF-TEST: PASS (%d cases)" results.Length else "SELF-TEST: FAIL")
+            if failed = 0 then 0 else 1
+        | BenchMacroCommand options ->
+            try
+                let outcome = BenchMacro.run root options
+
+                for line in outcome.Lines do
+                    Console.Out.WriteLine(line)
+
+                Console.Out.WriteLine(if outcome.Passed then "BENCH: PASS" else "BENCH: FAIL")
+                if outcome.Passed then 0 else 1
+            with ex ->
+                Console.Error.WriteLine("bench macro failed: " + ex.Message)
+                1
+
+    let main (argv: string array) : int =
+        let withoutScript =
+            if argv.Length > 0 && argv.[0].EndsWith(".fsx", StringComparison.OrdinalIgnoreCase) then
+                argv.[1..]
+            else
+                argv
+
+        let arguments =
+            if withoutScript.Length > 0 && withoutScript.[0] = "--" then
+                withoutScript.[1..]
+            else
+                withoutScript
+
+        let root = Repo.repoRoot ()
+
+        let fail message =
+            Console.Error.WriteLine("error: " + message)
+            usage Console.Error
+            2
+
+        if arguments.Length = 0 then
+            usage Console.Error
+            2
+        else
+            let name = arguments.[0].ToLowerInvariant()
+            let rest = arguments.[1..] |> Array.toList
+
+            let parsed =
+                match name with
+                | "list" -> parseList rest
+                | "gate" -> parseGate rest
+                | "build" -> parseBuild rest
+                | "test" -> parseTest rest
+                | "publish" -> parsePublish rest
+                | "smoke" -> parseSmoke rest
+                | "mock" -> Ok(MockCommand rest)
+                | "loc-guard" -> if rest.IsEmpty then Ok LocGuardCommand else Error("unknown option: " + rest.Head)
+                | "naming-guard" -> if rest.IsEmpty then Ok NamingGuardCommand else Error("unknown option: " + rest.Head)
+                | "self-test" -> if rest.IsEmpty then Ok SelfTestCommand else Error("unknown option: " + rest.Head)
+                | "bench" -> parseBench rest
+                | _ -> Error("unknown command: " + name)
+
+            match parsed with
+            | Error message -> fail message
+            | Ok command -> runCommand root command

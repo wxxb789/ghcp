@@ -1,0 +1,116 @@
+namespace Ghcp.MockUpstream;
+
+public static class MockUpstreamProgram
+{
+    private const string Usage =
+        "usage: ghcp-mock --port <p> [--ttfb <ms>] [--inter-event <ms>] [--error-status <code>] "
+        + "[--token-status <code>] [--api-base <url>] [--scenarios <dir>]";
+
+    public static async Task<int> Main(string[] args)
+    {
+        int port = 0;
+        int ttfbMs = 0;
+        int interEventMs = 0;
+        int? errorStatus = null;
+        int? tokenStatus = null;
+        string? apiBaseOverride = null;
+        string scenariosDirectory = "bench/scenarios";
+
+        try
+        {
+            for (int i = 0; i < args.Length; i++)
+            {
+                switch (args[i])
+                {
+                    case "--port":
+                    case "-p":
+                        port = NextInt(args, ref i);
+                        break;
+                    case "--ttfb":
+                        ttfbMs = NextInt(args, ref i);
+                        break;
+                    case "--inter-event":
+                        interEventMs = NextInt(args, ref i);
+                        break;
+                    case "--error-status":
+                        errorStatus = NextInt(args, ref i);
+                        break;
+                    case "--token-status":
+                        tokenStatus = NextInt(args, ref i);
+                        break;
+                    case "--api-base":
+                        apiBaseOverride = args[++i];
+                        break;
+                    case "--scenarios":
+                        scenariosDirectory = args[++i];
+                        break;
+                    default:
+                        Console.Error.WriteLine($"ghcp-mock: unknown option {args[i]}");
+                        return 2;
+                }
+            }
+        }
+        catch (Exception ex) when (ex is IndexOutOfRangeException or FormatException)
+        {
+            Console.Error.WriteLine("ghcp-mock: invalid option value");
+            return 2;
+        }
+
+        if (Invalid(port, ttfbMs, interEventMs, errorStatus, tokenStatus) is string problem)
+        {
+            Console.Error.WriteLine("ghcp-mock: " + problem);
+            Console.Error.WriteLine(Usage);
+            return 2;
+        }
+
+        var options = new MockUpstreamOptions
+        {
+            Port = port,
+            TtfbMs = ttfbMs,
+            InterEventMs = interEventMs,
+            ErrorStatus = errorStatus,
+            TokenStatus = tokenStatus,
+            ApiBaseOverride = apiBaseOverride,
+            ScenariosDirectory = scenariosDirectory,
+            CaptureDirectory = Environment.GetEnvironmentVariable("GHCP_MOCK_CAPTURE_DIR"),
+        };
+
+        WebApplication app = MockUpstreamApplication.Create(options, configureBuilder: null);
+        Console.Out.WriteLine($"ghcp-mock listening on {MockUpstreamApplication.BuildUrl(port)}");
+        await app.RunAsync();
+        return 0;
+    }
+
+    private static int NextInt(string[] args, ref int index) =>
+        int.Parse(args[++index], System.Globalization.CultureInfo.InvariantCulture);
+
+    private static string? Invalid(int port, int ttfbMs, int interEventMs, int? errorStatus, int? tokenStatus)
+    {
+        if (port is < 1 or > 65535)
+        {
+            return $"--port must be between 1 and 65535 (got {port})";
+        }
+
+        if (ttfbMs < 0)
+        {
+            return $"--ttfb must not be negative (got {ttfbMs})";
+        }
+
+        if (interEventMs < 0)
+        {
+            return $"--inter-event must not be negative (got {interEventMs})";
+        }
+
+        if (errorStatus is int error and (< 100 or > 599))
+        {
+            return $"--error-status must be an HTTP status code (got {error})";
+        }
+
+        if (tokenStatus is int token and (< 100 or > 599))
+        {
+            return $"--token-status must be an HTTP status code (got {token})";
+        }
+
+        return null;
+    }
+}

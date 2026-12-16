@@ -49,6 +49,18 @@ Priority: **P0** required for drop-in parity, **P1** expected before 1.0, **P2**
 | Upstream HTTP error | status and body passed through, error `type` normalized (`upstreamErrorType`) | same |
 | Queue full | `503 overloaded_error` | same |
 
+0001 note (deferred, not a delta): the forward-raw path has no terminal error mapping yet, so a
+`ConnectTimeout` on the Copilot client surfaces as an empty `500` instead of the `504 timeout_error`
+above. Goal 0006 (`Kernel/ProxyErrors` terminal mapping) implements the row; until then no timeout
+scenario is benchmarked or compared.
+
+0001 note (deferred, not a delta): `ChatCompletionsErrorEncoder` writes `type: "error"` for every
+local error, including every local 4xx. `ChatCompletionsHandlerTests` pins the 413 response.
+ghc-proxy's `localErrorType` (`src/server.ts`) uses `invalid_request_error` for local 4xx except
+404 (`not_found_error`), and `toErrorResponse` shapes the envelope. `ProxyError.Kind` is recorded
+but not read in 0001. Goal 0006 (error dialects, `Kernel/ProxyErrors` terminal mapping) owns the
+mapping.
+
 ## Protocol behavior
 
 | Surface | ghc-proxy source | ghcp slice | Pri | Goal |

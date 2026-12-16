@@ -153,9 +153,13 @@ documented one-line `GITHUB_API_BASE_URL` env override patch, labeled as a devia
 
 ## Where runs happen
 
-- Results are JSON under `bench/results/<date>-<shortsha>-<host>.json` (machine fingerprint: CPU,
-  cores, OS, kernel, .NET/Node/Bun versions, power plan, pinned settings). `docs/perf/report.md` is
-  rendered from them by `bench report`; numbers are never hand-edited.
+- Results are JSON under `bench/results/<date>-<shortsha>[-dirty]-<host>.json`; `source{commit,dirty}`
+  records the measured HEAD and whether tracked files had uncommitted changes. 0001 rows record
+  `machine` (lower-case host name), `os` (`RuntimeInformation.OSDescription`), `logical_cores` and
+  `dotnet_version` (`Environment.Version` for the harness runtime). CPU model, kernel build,
+  Node/Bun versions, power plan and pinned settings belong to the Goal 0022 baseline report.
+  `docs/perf/report.md` is rendered from the result JSON by `bench report`; numbers are never
+  hand-edited.
 - Headline numbers come from a quiet local machine (the owner's Windows 11 machine or a Linux box)
   and say which. `.github/workflows/bench.yml` (`workflow_dispatch`, ubuntu-latest) runs the same
   commands and uploads JSON for reproducibility, not headlines.
@@ -173,3 +177,15 @@ fsion build.fsx -- bench cold-start --target ...  |  bench size
 fsion build.fsx -- bench report [--input <file>]  |  bench compare <before.json> <after.json>
 ```
 (`dotnet fsi build.fsx bench ...` is equivalent.)
+
+### Pre-parity rows (Goal 0001)
+
+`bench macro --scenario S1 --target ghcp,direct --concurrency 1` writes the labeled row described in
+[harness-and-ci.md](harness-and-ci.md#0001-delivery-notes): `run_kind: "ghcp-only"`,
+`stage: "pre-parity"`, mock `ttfb=0`, `interEvent=0`, per-target p50/p99 and `overhead_us`.
+`direct` is the same `Ghcp.LoadClient` with the same payload against the mock with no proxy; startup
+is outside the measured window on both sides. No ratio against ghc-proxy is computed from this row.
+The 0001 build sets the minimum log level to `Warning` in ghcp and the mock, filtering out
+`Information` logs from ASP.NET Core request logging and `HttpClient` to keep host-level logging
+noise out of the measured overhead. Goal 0023 measures the cost of logged output before deciding
+what to log, including whether to enable request logging.

@@ -122,6 +122,11 @@ Kestrel -> HostnameTargetSelector (account) -> slice endpoint (e.g. MessagesEndp
   -> RequestActivityRecorder (metadata only)
 ```
 
+0001 staging: `ChatCompletionsHandler` rents and returns the request buffer, and the runner only
+borrows the `ReadOnlyMemory<byte>`. Goal 0007 introduces `RequestBufferLease` and runner ownership:
+rent once, dispose once after response commit and after the overload-fallback hop, if any. Goals
+0007 and 0012 already rely on this invariant; only its landing goal changes.
+
 `UpstreamDispatcher` owns the per-target admission queue, cooldowns, recovery budget, same-model
 retries (replaying the encoded bytes), 401 refresh-and-retry and timeouts. It sits below every
 slice, so transport recovery exists once. Overload *model* fallback re-encodes, so it lives one
@@ -143,7 +148,7 @@ accepted; `Provisional` goals are refined against earlier results before activat
 
 | Goal | Title | Status | Prerequisite |
 |---|---|---|---|
-| [0001](../goals/0001-walking-skeleton.md) | Walking skeleton: AOT chat forwarding on 3 RIDs, core harness, first bench row | Ready | none |
+| [0001](../goals/0001-walking-skeleton.md) | Walking skeleton: AOT chat forwarding on 3 RIDs, core harness, first bench row | Done | none |
 | [0002](../goals/0002-harness-completion.md) | Harness completion: all guards, AOT codec tests, bench report | Ready | 0001 |
 | [0003](../goals/0003-github-auth-token-lifecycle.md) | Platform seams, device-flow auth, credential store, token lifecycle, import | Provisional | 0002 |
 | [0004](../goals/0004-config-catalog-operator-routes.md) | Config pipeline, model catalog, operator routes | Provisional | 0003 |

@@ -54,6 +54,10 @@ bench macro|compare|report|...                      see docs/design/performance.
 - Automation is F# only (`build.fsx` <= 30 LOC + `.harness/*.fs`). No `.sh`, `.ps1`, `.mjs`, `.js`.
 - Packages: central versions in `Directory.Packages.props`, lockfiles committed, nuget.org only.
   Prefer BCL; new packages need a row in `docs/design/aot-and-dependencies.md`.
+- A host that cannot reach `api.nuget.org` passes a local, git-ignored NuGet config with the V2 endpoint
+  via `--configfile`; never commit a feed workaround. The three AOT executables declare every shipped
+  RID in `RuntimeIdentifiers`, so regenerate lock files with `dotnet restore --force-evaluate` after
+  adding one, and publish with `--no-restore`.
 - Time via `TimeProvider`; logging via `[LoggerMessage]`; HTTP via `IHttpClientFactory`.
 - Security: bind 127.0.0.1 by default; never log tokens, auth headers, prompts or bodies; tokens
   stored owner-only as canonical Base64 like ghc-proxy (DPAPI envelope on Windows); `GH_TOKEN` is

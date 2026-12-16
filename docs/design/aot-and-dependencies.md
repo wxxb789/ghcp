@@ -46,6 +46,28 @@ field pins pnpm): `svelte` 5.x, `vite`, `@sveltejs/vite-plugin-svelte`, `typescr
 `ui/src/theme-init.ts` and emitted by Vite as a separate entry at the fixed path
 `/dashboard/theme-init.js` (no hand-written `.js` is tracked). Svelte plugin options live inline in `ui/vite.config.ts` (`svelte({ compilerOptions })`); there is no `svelte.config.js`. Vitest uses `ui/vitest.config.ts` and Playwright `ui/playwright.config.ts`, so every config is `.ts` and `filetype-guard` needs no waiver.
 
+## Feed, toolchain pins and 0001 verification
+
+- `nuget.config` lists one source, `https://api.nuget.org/v3/index.json`, with `packageSourceMapping`
+  mapping `*` to it. A source URL is not recorded in `packages.lock.json`, so a host that cannot reach
+  `api.nuget.org` (TLS handshake failure observed on the implementation host 2026-12-16) restores the
+  same packages through the V2 endpoint by passing a local, uncommitted config with `--configfile`; the
+  override is never committed (AGENTS.md).
+- The three AOT executables declare `RuntimeIdentifiers` = all five shipped RIDs, so the committed lock
+  files carry every RID graph and a Linux or macOS CI runner restores in locked mode. `publish` restores
+  the solution once (no `-r`) and then publishes each RID with `--no-restore`: NuGet treats `-r <rid>`
+  as a narrowed RID set, which does not match a five-RID lock file.
+- Central pins landed in 0001: `System.CommandLine` 2.0.16, `TUnit` 1.94.1 (it ships `net11.0` assets, so
+  the xUnit v3 fallback was not needed) and `Microsoft.AspNetCore.TestHost` 11.0.1.
+- `global.json` keeps SDK `11.0.100` (`rollForward: latestFeature`) and adds
+  `"test": { "runner": "Microsoft.Testing.Platform" }`. Without the runner entry, `dotnet test` on the
+  .NET 11 SDK refuses to run an MTP project ("VSTest target is no longer supported"); the entry changes
+  no SDK resolution.
+- The implementation host has SDK 11.0.101 and no .NET 10 SDK, so `harness-compile` (0002) was not
+  exercised; the `dotnet fsi` path compiles every `.harness/*.fs` module.
+- 0001 AOT verification: `publish` (win-x64) reported 0 IL2xxx/IL3xxx warnings and
+  `ghcp --version` exited 0; sizes are recorded in `docs/evidence/0001-walking-skeleton.md`.
+
 ## .NET practices (binding)
 
 - **HTTP client.** `IHttpClientFactory` named clients per route target, primary handler

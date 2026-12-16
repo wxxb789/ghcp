@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "scenarios": [
+    {
+      "id": "S1",
+      "title": "chat non-stream, 1 KB request / 0.5 KB response",
+      "client_protocol": "openai-chat",
+      "upstream_wire": "copilot-chat",
+      "mode": "non-stream",
+      "request": "s1/request.json",
+      "response": "s1/response.json"
+    },
+    {
+      "id": "S2",
+      "title": "chat stream, 200 chunks of 20 B",
+      "client_protocol": "openai-chat",
+      "upstream_wire": "copilot-chat",
+      "mode": "stream",
+      "request": "s2/request.json",
+      "response": "s2/response.sse"
+    }
+  ]
+}
