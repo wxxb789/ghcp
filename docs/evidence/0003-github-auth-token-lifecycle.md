@@ -21,12 +21,12 @@ This host cannot reach `api.nuget.org` and exports `CI=true`:
 
 | Command | Exit | Key output |
 |---|---|---|
-| `env -u CI NuGetAudit=false dotnet fsi build.fsx gate` | 0 | `GATE: PASS`, 16 passed, 0 failed, 0 skipped: `build` (Release, warnaserror, locked restore), `format` (no changes), `harness-compile`, 8 guards 0 findings, `secrets` (`no leaks`), `self-test` (87 cases), `test` (codec 63/0, host 67/0), `test-aot` (JIT 63/0; AOT 63/0, 29.04 MB), `smoke` (13 checks) |
+| `env -u CI NuGetAudit=false dotnet fsi build.fsx gate` | 0 | `GATE: PASS`, 16 passed, 0 failed, 0 skipped: `build` (Release, warnaserror, locked restore), `format` (no changes), `harness-compile`, 8 guards 0 findings, `secrets` (`no leaks`), `self-test` (87 cases), `test` (codec 63/0, host 69/0), `test-aot` (JIT 63/0; AOT 63/0, 29.05 MB), `smoke` (13 checks) |
 | `dotnet fsi build.fsx self-test` | 0 | `SELF-TEST: PASS (87 cases)` |
 | `env -u CI NuGetAudit=false dotnet fsi build.fsx smoke` | 0 | `SMOKE: PASS (13 checks)` — all 9 0001 cases plus `auth device-flow pending,token` (`dpapi:v1: true`), `start from store chat S1`, `revokeCopilotTokens replay S1` (`exchanges 2`), `import-ghc-proxy fixture` (`sourceUnchanged=true`) |
-| Linux container (`mcr.microsoft.com/dotnet/sdk:11.0`, non-root `1000:1000`) | 0 | Final tree: CodecTests 63/0, HostTests 67/0; earlier Unix mutations U1/U3/U4/U6 all red; round-2 umask and repair-message mutations red (exit 2) |
+| Linux container (`mcr.microsoft.com/dotnet/sdk:11.0`, non-root `1000:1000`) | 0 | Final tree: CodecTests 63/0, HostTests 69/0; earlier Unix mutations U1/U3/U4/U6 all red; round-2 umask and repair-message mutations red (exit 2) |
 
-Guard scope in the final gate: `loc-guard` 154 source files, `naming-guard` 123 C# files,
+Guard scope in the final gate: `loc-guard` 155 source files, `naming-guard` 124 C# files,
 `platform-guard` 0 findings, `slice-deps-guard` 0 findings, `lockfile-guard` 0 findings,
 `secret-log-guard` 0 findings, `secrets` `no leaks`.
 
@@ -228,3 +228,39 @@ Unix platform mutations (U1, U3, U4, U6) were proven red locally in a non-root L
 | `p3-dispose-guard.txt` / `.green.txt` | `CopilotBearerSource.cs:168` remove `_disposed` guard under `_gate` | `RefreshAfterDisposeReturnsNullWithoutStartingExchange` |
 | `p3-timeout-wallclock.txt` / `.green.txt` | `CopilotTokenExchanger.cs:42-43` TimeProvider timeout -> wall-clock `CancelAfter(ExchangeTimeout)` | `ExchangeTimeoutFiresAtThirtySecondsOnTimeProvider` |
 | `p3-timeout-31s.txt` / `.green.txt` | `CopilotTokenExchanger.cs:16` `ExchangeTimeout` 30 s -> 31 s | `ExchangeTimeoutFiresAtThirtySecondsOnTimeProvider` |
+
+## Codex review thread fix (PR #6) — on-demand lease reschedule (2026-12-16)
+
+- **Finding (P2).** A 401-triggered (or pre-dispatch) on-demand refresh returned a new `refresh_in`
+  that was only logged: the schedule loop stayed asleep on the lease computed before it, so a
+  shorter replacement lease could expire before the next scheduled refresh.
+- **ghc-proxy reference.** `Q:/repos/ghc-proxy/src/clients/copilot-token.ts:104-141`
+  (`refreshCopilotTokenOnDemand`) updates the stored token via `applyCopilotTokenState` but does not
+  touch the timer; `Q:/repos/ghc-proxy/src/lib/token.ts:118-128` creates that timer once from
+  `setupCopilotToken`'s response and reschedules it only from scheduled refreshes. ghc-proxy has the
+  same bug, so ghcp fixes it and records parity delta `token-lease-reschedule` (`Bytes: none`) in
+  `docs/design/parity-matrix.md`.
+- **Implementation.** `CopilotBearerSource` keeps one schedule loop. Every successful lease
+  (`ApplyLease`, scheduled or on-demand) updates `_nextRefreshAt` (absolute time from the lease's
+  `refresh_in`), bumps `_scheduleRevision`, and signals `_scheduleChanged`; the loop waits on
+  `Task.WhenAny(delay, signal)`, cancels the stale delay timer, recomputes remaining time from
+  `_nextRefreshAt` (so a clock advance during rescheduling cannot push the refresh into the future),
+  and never starts a second loop. A scheduled refresh failure sets the 45 s retry only when no newer
+  lease arrived during its exchange, so an on-demand lease completed while a scheduled refresh is in
+  flight keeps its schedule.
+- **Proof tests (FakeTimeProvider).**
+  `CopilotTokenLifecycleTests.OnDemandRefreshWithShorterLeaseResetsScheduledRefreshTimer` (1500 s
+  lease, 120 s on-demand lease at t=60: no refresh at t=119, one at t=120, not t=1440) and
+  `OnDemandLeaseCompletedDuringScheduledRefreshKeepsItsSchedule` (scheduled refresh starts at t=30
+  and blocks; on-demand completes with a 120 s lease; the stale scheduled 401 must not overwrite it:
+  no refresh at t=89, one at t=90, exactly one active loop).
+- **Mutation logs (raw logs under `Q:/repos/ghcp-wt/g0003-mutation-logs/`).**
+
+| Log (red / green) | Mutation | Failing test copied from red log |
+|---|---|---|
+| `codex1-ondemand-reschedule.txt` / `.green.txt` | `CopilotBearerSource.cs:346` remove `signal.TrySetResult();` in `ApplyLease` | `OnDemandRefreshWithShorterLeaseResetsScheduledRefreshTimer` |
+| `codex1-overlap-schedule.txt` / `.green.txt` | `CopilotBearerSource.cs:324` `if (_scheduleRevision == revision)` -> `if (true)` in the scheduled-failure catch | `OnDemandLeaseCompletedDuringScheduledRefreshKeepsItsSchedule` |
+
+- **Tier-1 verification.** `Ghcp.HostTests` ran 5/5 green on `win-x64` (69/0 each);
+  `mcr.microsoft.com/dotnet/sdk:11.0` non-root container (`1000:1000`) ran CodecTests 63/0 and
+  HostTests 69/0 on the final tree.
