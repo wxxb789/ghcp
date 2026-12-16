@@ -7,6 +7,9 @@ using Ghcp.Kernel.GhcpVersion;
 using Ghcp.MockUpstream;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Hosting.Server;
+using Microsoft.AspNetCore.Hosting.Server.Features;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Time.Testing;
 
@@ -559,11 +562,10 @@ public sealed class BannerDrainTests
             TimeSpan shutdownTimeout,
             TimeProvider? clock = null)
         {
-            int port = FindFreePort();
             var options = new GhcpRuntimeOptions
             {
                 Host = "127.0.0.1",
-                Port = port,
+                Port = 0,
                 GitHubToken = MockCredentials.GitHubToken,
                 GitHubApiBaseUrl = new Uri(mockUrl + "/"),
                 ShutdownTimeout = shutdownTimeout,
@@ -575,10 +577,16 @@ public sealed class BannerDrainTests
 
             WebApplication app = await Ghcp.Hosting.GhcpApplication.CreateAsync(
                 options,
-                builder => builder.WebHost.UseUrls($"http://127.0.0.1:{port}"),
+                builder => builder.WebHost.UseUrls("http://127.0.0.1:0"),
                 CancellationToken.None);
             await app.StartAsync();
-            return new DrainProbeProduct(app, $"http://127.0.0.1:{port}", port);
+            string url = app.Services
+                .GetRequiredService<IServer>()
+                .Features
+                .Get<IServerAddressesFeature>()!
+                .Addresses
+                .Single();
+            return new DrainProbeProduct(app, url, new Uri(url).Port);
         }
 
         public static HttpClient NewClient() =>

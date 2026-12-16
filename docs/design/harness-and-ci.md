@@ -68,15 +68,20 @@ so a guard that stops rejecting its `fail` fixture fails the PR.
 - `test [--filter <expr>]` forwards the expression to TUnit as `-- --treenode-filter <expr>`
   (for example `/*/*/GhcpApiBaseUrlTests/*`). A project with no matching tests exits 8 and is reported
   as "no tests matched the filter"; only a project that fails for another reason fails `test`.
-- `publish` publishes `ghcp`, `ghcp-mock` and `ghcp-load` for the host RID into
-  `artifacts/publish/<rid>/`, fails on any IL2xxx/IL3xxx line, and prints each binary's size, the
-  `ghcp --version` exit code and whether UI assets are embedded.
+- `publish` publishes `ghcp` for the host RID into `artifacts/publish/<rid>/` and puts the mock/load
+  executables in separate directories under `artifacts/publish-tools/<rid>/`. It fails on any
+  IL2xxx/IL3xxx line, checks banned dependency file names before and after staging, and prints
+  each binary's size, the `ghcp --version` exit code and whether UI assets are embedded. The product
+  directory contains only the executable and optional PDB, without SDK sidecars.
 - `smoke` publishes `ghcp` and `ghcp-mock` (or, with `--no-publish`, reuses them from
-  `artifacts/publish/<rid>/`), starts both on ephemeral loopback ports and asserts the Goal 0001 cases
+  those directories), starts both on ephemeral loopback ports and asserts the Goal 0001 cases
   (a)-(f). Mock error injection uses `POST /__mock/control` with `{"errorStatus": <code>|null}`,
   `--token-status` for a rejected exchange and `--api-base` for a refused upstream. The mock rejects a
   token exchange without `authorization: token mock-github-token` and a chat request without
   `Authorization: Bearer mock-copilot-token-0001` plus `copilot-integration-id: vscode-chat`.
+  M365 smoke checks the CLI grammar and backend status on every RID and the unsupported-token
+  exit on Unix. On Windows it activates the factory and queries its interop interface; it never
+  discovers a provider, enumerates accounts, or calls a token endpoint.
 - `bench macro --scenario S1 --target ghcp,direct [--concurrency N]` publishes all three binaries,
   runs `Ghcp.LoadClient` (warmup then measured window) against the mock and through ghcp, and writes
   `bench/results/<date>-<shortsha>[-dirty]-<host>.json` with `run_kind: "ghcp-only"`,

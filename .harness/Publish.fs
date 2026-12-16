@@ -21,6 +21,17 @@ module Publish =
         | "Ghcp.LoadClient" -> "ghcp-load"
         | other -> other
 
+    let private projectOutput root rid project =
+        if executableName project = "ghcp" then
+            outputDirectory root rid
+        else
+            Path.Combine(root, "artifacts", "publish-tools", rid, executableName project)
+
+    let private assertDependencyFree directory =
+        let failures = DependencyGuard.binaryFindings directory
+        if not failures.IsEmpty then
+            failwithf "dependency-guard: %s" (failures |> List.map (fun finding -> finding.Path) |> String.concat ", ")
+
     let private countIlWarnings (result: Proc.ProcessResult) : int =
         Output.nonEmptyLines (Output.combined result.Stdout result.Stderr)
         |> Array.filter (fun line ->
@@ -29,38 +40,70 @@ module Publish =
         |> Array.length
 
     let publishProjects (root: string) (rid: string) (projects: string list) : PublishArtifact list =
-        let output = outputDirectory root rid
-        Directory.CreateDirectory output |> ignore
-
         let restore = DotNet.restore root
         Proc.requireSuccess "restore" restore
 
         projects
         |> List.map (fun project ->
-            let result = DotNet.publish root project rid output
-            Proc.requireSuccess (sprintf "publish %s" project) result
+            let output = projectOutput root rid project
+            let staging = output + ".staging-" + Guid.NewGuid().ToString("N")
+            Directory.CreateDirectory staging |> ignore
+            try
+                let result = DotNet.publish root project rid staging
+                Proc.requireSuccess (sprintf "publish %s" project) result
 
-            let ilWarnings = countIlWarnings result
+                let ilWarnings = countIlWarnings result
+                if ilWarnings > 0 then
+                    failwithf "publish %s reported %d IL warning(s)" project ilWarnings
 
-            if ilWarnings > 0 then
-                failwithf "publish %s reported %d IL warning(s)" project ilWarnings
+                assertDependencyFree staging
+                let name = executableName project
+                let file = name + Host.executableSuffix()
+                if not (File.Exists(Path.Combine(staging, file))) then
+                    failwithf "published executable missing: %s" file
 
-            let executable = Path.Combine(output, executableName project + Host.executableSuffix())
+                let allowed = set [ file; name + ".pdb" ]
+                let sidecars = set [ name + ".staticwebassets.endpoints.json"; file + ".dbg" ]
+                let unexpected =
+                    Directory.EnumerateFileSystemEntries staging
+                    |> Seq.map Path.GetFileName
+                    |> Seq.filter (fun entry ->
+                        not (allowed.Contains entry || sidecars.Contains entry || entry = file + ".dSYM"))
+                    |> Seq.toList
+                if not unexpected.IsEmpty then
+                    failwithf "unexpected publish entries for %s: %s" project (String.concat ", " unexpected)
 
-            if not (File.Exists executable) then
-                failwithf "published executable missing: %s" executable
+                // An older layout or build may have left entries here; the target must hold exactly
+                // this publish's allowed files, so start it clean.
+                if Directory.Exists output then
+                    Directory.Delete(output, recursive = true)
+                Directory.CreateDirectory output |> ignore
+                for candidate in allowed do
+                    let source = Path.Combine(staging, candidate)
+                    if File.Exists source then
+                        File.Move(source, Path.Combine(output, candidate), true)
 
-            { Project = project
-              Executable = executable
-              Bytes = FileInfo(executable).Length
-              IlWarnings = ilWarnings })
+                assertDependencyFree output
+                for entry in Directory.EnumerateFileSystemEntries output do
+                    if not (allowed.Contains(Path.GetFileName entry)) then
+                        failwithf "unexpected entry in publish directory: %s" entry
+
+                let executable = Path.Combine(output, file)
+                if not (File.Exists executable) then
+                    failwithf "published executable missing: %s" executable
+
+                { Project = project
+                  Executable = executable
+                  Bytes = FileInfo(executable).Length
+                  IlWarnings = ilWarnings }
+            finally
+                Directory.Delete(staging, recursive = true))
 
     /// Reuses a previous `publish` output for the same RID instead of linking the AOT binaries again.
     let reusableArtifacts (root: string) (rid: string) (projects: string list) : PublishArtifact list =
-        let output = outputDirectory root rid
-
         projects
         |> List.map (fun project ->
+            let output = projectOutput root rid project
             let executable = Path.Combine(output, executableName project + Host.executableSuffix())
 
             if not (File.Exists executable) then

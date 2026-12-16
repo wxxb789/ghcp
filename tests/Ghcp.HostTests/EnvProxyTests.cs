@@ -336,18 +336,15 @@ public sealed class EnvProxyTests
 
         public static async Task<RealMock> StartAsync()
         {
-            int port = FindFreePort();
             var options = new MockUpstreamOptions
             {
-                Port = port,
+                Port = 0,
                 ScenariosDirectory = HostFixture.ScenariosDirectory(),
             };
 
-            WebApplication app = MockUpstreamApplication.Create(
-                options,
-                builder => builder.WebHost.UseUrls($"http://127.0.0.1:{port}"));
+            WebApplication app = MockUpstreamApplication.Create(options, configureBuilder: null);
             await app.StartAsync();
-            string url = $"http://127.0.0.1:{port}";
+            string url = Address(app);
             return new RealMock(app, url, app.Services.GetRequiredService<MockControlState>());
         }
 
@@ -360,14 +357,6 @@ public sealed class EnvProxyTests
         internal static string Address(WebApplication app) =>
             app.Services.GetRequiredService<IServer>().Features.Get<IServerAddressesFeature>()!.Addresses.First();
 
-        private static int FindFreePort()
-        {
-            var listener = new System.Net.Sockets.TcpListener(IPAddress.Loopback, 0);
-            listener.Start();
-            int port = ((IPEndPoint)listener.LocalEndpoint).Port;
-            listener.Stop();
-            return port;
-        }
     }
 
     private sealed class RealProduct : IAsyncDisposable

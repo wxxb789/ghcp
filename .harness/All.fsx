@@ -16,6 +16,7 @@
 #load "WorkflowGuard.fs"
 #load "FileTypeGuard.fs"
 #load "LockfileGuard.fs"
+#load "DependencyGuard.fs"
 #load "SecretLogGuard.fs"
 #load "Secrets.fs"
 #load "GuardRegistry.fs"

@@ -1,8 +1,7 @@
-using System.Net;
-using System.Net.Sockets;
 using Ghcp.MockUpstream;
 using Microsoft.AspNetCore.Builder;
-using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Hosting.Server;
+using Microsoft.AspNetCore.Hosting.Server.Features;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Ghcp.HostTests;
@@ -31,25 +30,26 @@ public sealed class HostMockServer : IAsyncDisposable
         string? apiBaseOverrideSuffix = null,
         string? acceptedGitHubToken = null)
     {
-        int port = FindFreePort();
         var options = new MockUpstreamOptions
         {
-            Port = port,
+            Port = 0,
             ScenariosDirectory = HostFixture.ScenariosDirectory(),
             HoldStreamUntilReleased = holdStream,
-            ApiBaseOverride = apiBaseOverrideSuffix is null
-                ? null
-                : MockUpstreamApplication.BuildUrl(port) + apiBaseOverrideSuffix,
+            ApiBaseSuffix = apiBaseOverrideSuffix ?? "",
             AcceptedGitHubToken = acceptedGitHubToken,
         };
 
-        WebApplication app = MockUpstreamApplication.Create(
-            options,
-            builder => builder.WebHost.UseUrls(MockUpstreamApplication.BuildUrl(port)));
+        WebApplication app = MockUpstreamApplication.Create(options, configureBuilder: null);
         await app.StartAsync();
+        string url = app.Services
+            .GetRequiredService<IServer>()
+            .Features
+            .Get<IServerAddressesFeature>()!
+            .Addresses
+            .Single();
         return new HostMockServer(
             app,
-            MockUpstreamApplication.BuildUrl(port),
+            url,
             app.Services.GetRequiredService<MockControlState>(),
             app.Services.GetRequiredService<MockStreamGate>());
     }
@@ -58,14 +58,5 @@ public sealed class HostMockServer : IAsyncDisposable
     {
         await _app.StopAsync();
         await _app.DisposeAsync();
-    }
-
-    private static int FindFreePort()
-    {
-        var listener = new TcpListener(IPAddress.Loopback, 0);
-        listener.Start();
-        int port = ((IPEndPoint)listener.LocalEndpoint).Port;
-        listener.Stop();
-        return port;
     }
 }

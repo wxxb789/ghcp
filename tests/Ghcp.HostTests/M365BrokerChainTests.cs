@@ -1,0 +1,233 @@
+using Ghcp.Features.M365BrokerCredential;
+using Ghcp.Platform;
+using Microsoft.Extensions.Time.Testing;
+using static Ghcp.HostTests.FakeM365Broker;
+
+namespace Ghcp.HostTests;
+
+public sealed class M365BrokerChainTests
+{
+    [Test, Timeout(10_000)]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task ConfiguredOrderNotRegistrationOrderAndHealthyFirstDoesNotInstall(bool onlyWinRt, CancellationToken ct)
+    {
+        var time = new FakeTimeProvider();
+        var a = new FakeM365Broker("msal", time) { Availability = new(M365AvailabilityKind.Installable) };
+        var b = new FakeM365Broker("winrt", time);
+        var credential = new M365BrokerCredential([a, b], onlyWinRt ? new(["winrt"]) : M365BrokerOptions.Default, time);
+
+        await Assert.That((await credential.TokenAsync(ct)).Value?.ServingBackend).IsEqualTo("winrt");
+        await Assert.That(b.SilentCalls).IsEqualTo(1);
+        await Assert.That(a.AvailabilityCalls).IsEqualTo(0);
+        await Assert.That(a.InstallCalls).IsEqualTo(0);
+    }
+
+    [Test, Timeout(10_000)]
+    [Arguments("not installed")]
+    [Arguments("offline")]
+    [Arguments("hash rejected")]
+    [Arguments("signature rejected")]
+    [Arguments("load failed")]
+    [Arguments("self-check failed")]
+    public async Task ReverseOrderFallsThroughOnceWhenMsalCannotRun(string reason, CancellationToken ct)
+    {
+        var time = new FakeTimeProvider();
+        var a = new FakeM365Broker("msal", time) { Availability = new(M365AvailabilityKind.Unavailable, reason) };
+        var b = new FakeM365Broker("winrt", time);
+        var credential = new M365BrokerCredential([b, a], new(["msal", "winrt"]), time);
+
+        await Assert.That((await credential.TokenAsync(ct)).Value?.ServingBackend).IsEqualTo("winrt");
+        await Assert.That(a.AvailabilityCalls).IsEqualTo(1);
+        await Assert.That(a.SilentCalls).IsEqualTo(0);
+        await Assert.That(b.AvailabilityCalls).IsEqualTo(1);
+        await Assert.That(b.SilentCalls).IsEqualTo(1);
+    }
+
+    [Test, Timeout(10_000)]
+    [Arguments(M365FailureClass.Unavailable, false)]
+    [Arguments(M365FailureClass.Backend, false)]
+    [Arguments(M365FailureClass.Timeout, false)]
+    [Arguments(M365FailureClass.InteractionRequired, true)]
+    [Arguments(M365FailureClass.NoUniqueAccount, true)]
+    [Arguments(M365FailureClass.Cancelled, true)]
+    public async Task StopSetDoesNotFallThrough(M365FailureClass kind, bool stop, CancellationToken ct)
+    {
+        var time = new FakeTimeProvider();
+        var a = new FakeM365Broker("msal", time);
+        var b = new FakeM365Broker("winrt", time);
+        if (kind == M365FailureClass.Unavailable)
+        {
+            b.Availability = new(M365AvailabilityKind.Unavailable, "activation failed");
+        }
+        else
+        {
+            b.Acquire = (_, _) => ValueTask.FromResult(M365BrokerResults.Fail<M365BrokerToken>(kind, "test failure"));
+        }
+
+        var credential = new M365BrokerCredential([b, a], M365BrokerOptions.Default, time);
+        M365BrokerResult<M365BrokerToken> result = await credential.TokenAsync(ct);
+
+        await Assert.That(result.Failure?.Class).IsEqualTo(stop ? kind : null);
+        await Assert.That(result.Value?.ServingBackend).IsEqualTo(stop ? null : "msal");
+        await Assert.That(a.AvailabilityCalls).IsEqualTo(stop ? 0 : 1);
+        await Assert.That(b.SilentCalls).IsEqualTo(kind == M365FailureClass.Unavailable ? 0 : 1);
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task InstallableIsSkippedAndInstallationIsOneBackgroundFlight(CancellationToken ct)
+    {
+        var time = new FakeTimeProvider();
+        var started = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var installed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var allProbing = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        int probing = 0;
+        var a = new FakeM365Broker("msal", time)
+        {
+            Availability = new(M365AvailabilityKind.Installable, "not installed"),
+            Install = async token =>
+            {
+                started.SetResult();
+                await installed.Task.WaitAsync(token);
+                return M365BrokerResults.Success(new M365BackendInstallState(M365InstallKind.Installed));
+            },
+        };
+        a.Check = async token =>
+        {
+            if (Interlocked.Increment(ref probing) == 16)
+            {
+                allProbing.SetResult();
+            }
+
+            await allProbing.Task.WaitAsync(token);
+            return a.Availability;
+        };
+        var b = new FakeM365Broker("winrt", time)
+        {
+            Acquire = (_, _) => ValueTask.FromResult(
+                M365BrokerResults.Fail<M365BrokerToken>(M365FailureClass.InteractionRequired, "needs login")),
+            SignIn = (_, _, _) => ValueTask.FromResult(
+                M365BrokerResults.Fail<M365BrokerToken>(M365FailureClass.InteractionRequired, "needs login")),
+        };
+        var credential = new M365BrokerCredential([a, b], new(["msal", "winrt"]), time);
+
+        Task<M365BrokerResult<M365BrokerToken>>[] requests = Enumerable.Range(0, 16)
+            .Select(index => index == 0 ? credential.TokenAsync(ct) : credential.SignInAsync(ct)).ToArray();
+        try
+        {
+            M365BrokerResult<M365BrokerToken>[] outcomes = await Task.WhenAll(requests).WaitAsync(ct);
+            await started.Task.WaitAsync(ct);
+            await Assert.That(outcomes.All(result => result.Failure?.Class == M365FailureClass.InteractionRequired)).IsTrue();
+            await Assert.That(a.InstallCalls).IsEqualTo(1);
+            await Assert.That(a.AvailabilityCalls).IsEqualTo(16);
+            await Assert.That(a.SilentCalls).IsEqualTo(0);
+        }
+        finally
+        {
+            a.Availability = new(M365AvailabilityKind.Ready);
+            installed.TrySetResult();
+        }
+
+        await Assert.That((await credential.TokenAsync(ct)).Value?.ServingBackend).IsEqualTo("msal");
+    }
+
+    [Test, Timeout(10_000)]
+    [Arguments(M365FailureClass.Cancelled)]
+    [Arguments(M365FailureClass.Backend)]
+    [Arguments(M365FailureClass.Timeout)]
+    [Arguments(M365FailureClass.Unavailable)]
+    public async Task OnceInteractiveIsCalledItsResultIsFinal(M365FailureClass kind, CancellationToken ct)
+    {
+        var time = new FakeTimeProvider();
+        var a = new FakeM365Broker("msal", time);
+        var b = new FakeM365Broker("winrt", time)
+        {
+            SignIn = (_, _, _) => ValueTask.FromResult(M365BrokerResults.Fail<M365BrokerToken>(kind, "sign-in failure")),
+        };
+        var credential = new M365BrokerCredential([a, b], M365BrokerOptions.Default, time);
+
+        await Assert.That((await credential.SignInAsync(ct)).Failure?.Class).IsEqualTo(kind);
+        await Assert.That(a.AvailabilityCalls).IsEqualTo(0);
+
+        b.Availability = new(M365AvailabilityKind.Unavailable);
+        await Assert.That((await credential.SignInAsync(ct)).Value?.ServingBackend).IsEqualTo("msal");
+        await Assert.That(a.SignInCalls).IsEqualTo(1);
+    }
+
+    [Test, Timeout(10_000)]
+    [Arguments(M365FailureClass.Backend)]
+    [Arguments(M365FailureClass.Timeout)]
+    public async Task HealthSkipEndsAtSixtySecondsWithoutStickiness(M365FailureClass kind, CancellationToken ct)
+    {
+        var time = new FakeTimeProvider();
+        var a = new FakeM365Broker("msal", time) { Acquire = (_, _) => ValueTask.FromResult(Token(time.GetUtcNow())) };
+        var b = new FakeM365Broker("winrt", time)
+        {
+            Acquire = (_, _) => ValueTask.FromResult(M365BrokerResults.Fail<M365BrokerToken>(kind, "test failure")),
+        };
+        var credential = new M365BrokerCredential([a, b], M365BrokerOptions.Default, time);
+
+        await Assert.That((await credential.TokenAsync(ct)).Value?.ServingBackend).IsEqualTo("msal");
+        time.Advance(TimeSpan.FromSeconds(59));
+        await Assert.That((await credential.TokenAsync(ct)).Value?.ServingBackend).IsEqualTo("msal");
+        await Assert.That(b.AvailabilityCalls).IsEqualTo(1);
+
+        b.Acquire = null;
+        time.Advance(TimeSpan.FromSeconds(1));
+        await Assert.That((await credential.TokenAsync(ct)).Value?.ServingBackend).IsEqualTo("winrt");
+        await Assert.That(b.AvailabilityCalls).IsEqualTo(2);
+        await Assert.That(a.SilentCalls).IsEqualTo(2);
+    }
+
+    [Test, Timeout(10_000)]
+    [Arguments(M365FailureClass.Unavailable, M365FailureClass.Unavailable, M365FailureClass.Unavailable)]
+    [Arguments(M365FailureClass.Backend, M365FailureClass.Unavailable, M365FailureClass.Backend)]
+    [Arguments(M365FailureClass.Backend, M365FailureClass.Timeout, M365FailureClass.Timeout)]
+    [Arguments(M365FailureClass.Backend, M365FailureClass.NoUniqueAccount, M365FailureClass.NoUniqueAccount)]
+    [Arguments(M365FailureClass.Timeout, M365FailureClass.Backend, M365FailureClass.Backend)]
+    public async Task AggregateReportsEachEntryAndUsesPrecedence(
+        M365FailureClass first, M365FailureClass last, M365FailureClass expected, CancellationToken ct)
+    {
+        var time = new FakeTimeProvider();
+        var b = new FakeM365Broker("winrt", time) { Acquire = (_, _) => Fail(first) };
+        var a = new FakeM365Broker("msal", time) { Acquire = (_, _) => Fail(last) };
+        var credential = new M365BrokerCredential([a, b], M365BrokerOptions.Default, time);
+
+        M365BrokerFailure failure = (await credential.TokenAsync(ct)).Failure!;
+        await Assert.That(failure.Class).IsEqualTo(expected);
+        await Assert.That(failure.Entries!.Select(entry => entry.Backend).ToArray()).IsEquivalentTo(["winrt", "msal"]);
+        await Assert.That(failure.Entries!.Select(entry => entry.Class).ToArray()).IsEquivalentTo([first, last]);
+        await Assert.That(a.SilentCalls).IsEqualTo(1);
+        await Assert.That(b.SilentCalls).IsEqualTo(1);
+
+        static ValueTask<M365BrokerResult<M365BrokerToken>> Fail(M365FailureClass kind) =>
+            ValueTask.FromResult(M365BrokerResults.Fail<M365BrokerToken>(kind, "test failure"));
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task OnlyInstallableBackendIsUnavailable(CancellationToken ct)
+    {
+        var time = new FakeTimeProvider();
+        var a = new FakeM365Broker("msal", time) { Availability = new(M365AvailabilityKind.Installable) };
+        var credential = new M365BrokerCredential([a], new(["msal"]), time);
+
+        M365BrokerFailure failure = (await credential.TokenAsync(ct)).Failure!;
+        await Assert.That(failure.Class).IsEqualTo(M365FailureClass.Unavailable);
+        await Assert.That(failure.Entries!.Single().Class).IsEqualTo(M365FailureClass.Installable);
+    }
+
+    [Test, Timeout(10_000)]
+    [Arguments("")]
+    [Arguments("winrt,winrt")]
+    [Arguments("wam")]
+    [Arguments("WinRT")]
+    [Arguments(" winrt")]
+    [Arguments("winrt,")]
+    public async Task OptionsRejectOrdinallyInvalidOrRepeatedNames(string names, CancellationToken ct)
+    {
+        ct.ThrowIfCancellationRequested();
+        await Assert.That(new M365BrokerOptions(names.Split(',')).Validate()).IsNotNull();
+        await Assert.That(new M365BrokerOptions([]).Validate()).IsNotNull();
+        await Assert.That(new M365BrokerOptions(["winrt", "msal"]).Validate()).IsNull();
+    }
+}

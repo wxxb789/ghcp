@@ -67,6 +67,11 @@ public static class MockEndpointMap
         app.MapPost(ControlPath, HandleControlAsync);
     }
 
+    private static string BaseUrl(HttpContext context, MockUpstreamOptions options) =>
+        options.Port == 0
+            ? string.Concat(context.Request.Scheme, "://", context.Request.Host)
+            : MockUpstreamApplication.BuildUrl(options.Port);
+
     private static async Task HandleDeviceCodeAsync(
         HttpContext context,
         MockUpstreamOptions options,
@@ -84,7 +89,7 @@ public static class MockEndpointMap
         }
 
         var buffer = new ArrayBufferWriter<byte>(256);
-        string verificationUri = MockUpstreamApplication.BuildUrl(options.Port) + "/login/device";
+        string verificationUri = BaseUrl(context, options) + "/login/device";
         using (var writer = new Utf8JsonWriter(buffer))
         {
             writer.WriteStartObject();
@@ -213,7 +218,7 @@ public static class MockEndpointMap
 
         var buffer = new ArrayBufferWriter<byte>(256);
         string issuedToken = control.IssueCopilotToken();
-        string apiBase = options.ApiBaseOverride ?? MockUpstreamApplication.BuildUrl(options.Port);
+        string apiBase = options.ApiBaseOverride ?? (BaseUrl(context, options) + options.ApiBaseSuffix);
         int refreshIn = options.TokenRefreshIn ?? 1500;
         long expiresAt = options.TokenExpiresAt ?? DateTimeOffset.UtcNow.AddSeconds(refreshIn + 300).ToUnixTimeSeconds();
 

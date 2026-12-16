@@ -1,3 +1,4 @@
+using System.Runtime.Versioning;
 using Ghcp.Platform.Linux;
 using Ghcp.Platform.MacOs;
 using Ghcp.Platform.Unix;
@@ -31,6 +32,7 @@ public static class PlatformRegistration
             credentialProtector = new WindowsCredentialProtector();
             ownerOnlyFileStore = new WindowsOwnerOnlyFileStore(resolvedTime);
             externalProcessLauncher = new WindowsExternalProcessLauncher();
+            AddWindowsM365(services, resolvedTime);
         }
         else if (OperatingSystem.IsMacOS())
         {
@@ -38,6 +40,7 @@ public static class PlatformRegistration
             credentialProtector = new UnixCredentialProtector();
             ownerOnlyFileStore = new UnixOwnerOnlyFileStore();
             externalProcessLauncher = new MacOsExternalProcessLauncher();
+            AddUnsupportedM365(services);
         }
         else if (OperatingSystem.IsLinux())
         {
@@ -45,6 +48,7 @@ public static class PlatformRegistration
             credentialProtector = new UnixCredentialProtector();
             ownerOnlyFileStore = new UnixOwnerOnlyFileStore();
             externalProcessLauncher = new LinuxExternalProcessLauncher();
+            AddUnsupportedM365(services);
         }
         else
         {
@@ -57,5 +61,20 @@ public static class PlatformRegistration
         services.AddSingleton(externalProcessLauncher);
 
         return services;
+    }
+
+    [SupportedOSPlatform("windows")]
+    private static void AddWindowsM365(IServiceCollection services, TimeProvider time)
+    {
+        services.AddSingleton<IM365TokenBroker>(_ => new WinRtM365TokenBroker(time));
+        services.AddSingleton<IM365TokenBroker>(_ =>
+            new UnsupportedM365TokenBroker("msal", "msal backend not built (Goal 0019a)"));
+    }
+
+    private static void AddUnsupportedM365(IServiceCollection services)
+    {
+        const string cause = "M365 requires the Windows token broker";
+        services.AddSingleton<IM365TokenBroker>(_ => new UnsupportedM365TokenBroker("winrt", cause));
+        services.AddSingleton<IM365TokenBroker>(_ => new UnsupportedM365TokenBroker("msal", cause));
     }
 }
