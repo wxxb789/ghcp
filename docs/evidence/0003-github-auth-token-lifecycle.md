@@ -21,12 +21,12 @@ This host cannot reach `api.nuget.org` and exports `CI=true`:
 
 | Command | Exit | Key output |
 |---|---|---|
-| `env -u CI NuGetAudit=false dotnet fsi build.fsx gate --json` | 0 | `ok: true`, 16 passed, 0 failed, 0 skipped: `build` (Release, warnaserror, locked restore), `format` (no changes), `harness-compile`, 8 guards 0 findings, `secrets` (`no leaks`), `self-test` (87 cases), `test` (codec 57/0, host 60/0), `test-aot` (JIT 57/0; AOT 57/0, 28.90 MB), `smoke` (13 checks) |
+| `env -u CI NuGetAudit=false dotnet fsi build.fsx gate --json` | 0 | `ok: true`, 16 passed, 0 failed, 0 skipped: `build` (Release, warnaserror, locked restore), `format` (no changes), `harness-compile`, 8 guards 0 findings, `secrets` (`no leaks`), `self-test` (87 cases), `test` (codec 62/0, host 60/0), `test-aot` (JIT 62/0; AOT 62/0, 28.98 MB), `smoke` (13 checks) |
 | `dotnet fsi build.fsx self-test` | 0 | `SELF-TEST: PASS (87 cases)` |
 | `env -u CI NuGetAudit=false dotnet fsi build.fsx smoke` | 0 | `SMOKE: PASS (13 checks)` — all 9 0001 cases plus `auth device-flow pending,token` (`dpapi:v1: true`), `start from store chat S1`, `revokeCopilotTokens replay S1` (`exchanges 2`), `import-ghc-proxy fixture` (`sourceUnchanged=true`) |
-| `CI=true NuGetAudit=false dotnet restore Ghcp.slnx --locked-mode -p:NETCoreSdkPortableRuntimeIdentifier=<rid>` | 0 | `win-x64`, `linux-x64`, `osx-arm64`, `linux-arm64`, `win-arm64` (5/5 locked restores exit 0) |
+| Linux container (`mcr.microsoft.com/dotnet/sdk:11.0`, non-root `1000:1000`) | 0 | CodecTests 62/0, HostTests 60/0, Unix mutations U1/U3/U4/U6 all red |
 
-Guard scope in the final gate: `loc-guard` 151 source files, `naming-guard` 120 C# files,
+Guard scope in the final gate: `loc-guard` 149 source files, `naming-guard` 118 C# files,
 `platform-guard` 0 findings, `slice-deps-guard` 0 findings, `lockfile-guard` 0 findings,
 `secret-log-guard` 0 findings, `secrets` `no leaks`.
 
@@ -34,9 +34,10 @@ Guard scope in the final gate: `loc-guard` 151 source files, `naming-guard` 120 
 
 | Runner | Command | Total | Failed | Binary |
 |---|---|---|---|---|
-| JIT (`win-x64`) | `gate` check `test` | 57 | 0 | - |
-| NativeAOT (`win-x64`) | `gate` check `test-aot` (publish + run) | 57 | 0 | 28.90 MB |
-| `linux-x64`, `osx-arm64` | PR CI run (pending push) | pending CI | pending CI | pending CI |
+| JIT (`win-x64`) | `gate` check `test` | 62 | 0 | - |
+| NativeAOT (`win-x64`) | `gate` check `test-aot` (publish + run) | 62 | 0 | 28.98 MB |
+| JIT (`linux-x64`, Docker non-root) | `dotnet test Ghcp.CodecTests` | 62 | 0 | - |
+| `linux-x64` AOT, `osx-arm64` | PR CI run (pending push) | pending CI | pending CI | pending CI |
 
 `tests/Ghcp.CodecTests/Platform/PlatformSeamTests.cs` runs inside `Ghcp.CodecTests` (both JIT and
 NativeAOT), asserting `WindowsCredentialProtector` DPAPI round-trip, plain-value read + re-wrap on
@@ -61,27 +62,38 @@ the named test failure was observed, and the file was restored verbatim before r
 
 | Area | Mutation | Observed red test(s) |
 |---|---|---|
-| Encoding | Trim check removed (`decoded != decoded.Trim()`) | `GitHubTokenCodecTests.NonCanonicalOrInvalidInputsAreRejected(IGdodV9GQUtFXzAwMDEg)` failed (`Expected to be false, because decoded token has surrounding whitespace`) |
+| Encoding | Trim reverted to .NET `string.Trim()` instead of ECMAScript trim | `GitHubTokenCodecTests.CanonicalTokensRoundTrip(ghu_FAKE_0001\u0085)`, `NonCanonicalOrInvalidInputsAreRejected(77u/Z2h1X0ZBS0VfMDAwMQ==)`, `EncodeCanonicalTrimsEcmaScriptWhitespaceIncludingBomButNotNel` failed (3/19 red) |
 | Encoding | Trailing-newline / non-canonical input (`\A...\z` + `Convert.FromBase64String` rejects `Z2h1X0ZBS0VfMDAwMR==` directly in .NET 11) | `GitHubTokenCodecTests.NonCanonicalOrInvalidInputsAreRejected` failed on `Z2h1X0ZBS0VfMDAwMQ==\n` before `\A...\z` anchor fix; `Convert.FromBase64String` also enforces RFC 4648 zero pad bits in .NET 11 |
 | Store reads | Invalid JSON error swallowed in `GitHubTokenStore.ParseAndValidateDocument` | `GitHubTokenStoreTests.CorruptStoreGivesExactMessageAndLeavesFileByteIdentical({not json, ...)` failed (`Expected to not be null`) |
+| Store reads | Duplicate-key validation removed (`EnsureNoDuplicateKeys`) | `GitHubTokenStoreTests.CorruptStoreGivesExactMessageAndLeavesFileByteIdentical(<duplicate default>)` failed (uncaught `ArgumentException`) |
 | Store writes | `_writeGate` semaphore removed in `SaveAccountAsync` | `GitHubTokenStoreTests.SixteenConcurrentSavesPreserveAllSixteenAccounts` failed (exit 2) |
-| Platform (Windows) | `WindowsCredentialProtector.Protect` returns `canonicalBase64` (identity) | `PlatformSeamTests.CredentialProtectorEnforcesCurrentOsContract` failed (`Expected to be true`) |
+| Store writes (Windows W6) | `WindowsOwnerOnlyFileStore` writes target directly (no temp, no rename) | `GitHubTokenStoreTests.WriterFailureMidWriteLeavesTargetIntactWithNoTempFiles` failed |
+| Store writes (Windows W6b) | `WindowsOwnerOnlyFileStore` uses `File.Copy` instead of `File.Move` | `PlatformSeamTests.OwnerOnlyFileStoreAtomicallyReplacesTargetAndHandlesRenameContention` failed |
+| Store writes (Unix U4) | `UnixOwnerOnlyFileStore` uses `File.Copy` instead of `File.Move` (Linux container) | `PlatformSeamTests.OwnerOnlyFileStoreAtomicallyReplacesTargetAndHandlesRenameContention` failed |
+| Store writes (Unix U6) | `UnixOwnerOnlyFileStore` writes target directly (Linux container) | `GitHubTokenStoreTests.WriterFailureMidWriteLeavesTargetIntactWithNoTempFiles` failed |
+| Platform (Windows) | `WindowsCredentialProtector.Protect` returns `canonicalBase64` (identity) | `PlatformSeamTests.CredentialProtectorEnforcesCurrentOsContract` AND `GhcProxyImportTests.ImportDecodesReprotectsPreservesUnknownFieldsAndKeepsSourceHashesUnchanged` both failed |
 | Platform (Windows) | `WindowsOwnerOnlyFileStore` sets `isProtected: false, preserveInheritance: true` | `PlatformSeamTests.OwnerOnlyFileStoreEnforcesAndRepairsCurrentOsPermissions` failed (`Expected to be true`) |
+| Platform (Windows W7) | Windows directory DACL repair-on-read removed | `PlatformSeamTests.OwnerOnlyFileStoreEnforcesAndRepairsCurrentOsPermissions` failed |
+| Platform (Windows) | Windows sharing-violation retry disabled (`attempt < 0`) | `PlatformSeamTests.OwnerOnlyFileStoreAtomicallyReplacesTargetAndHandlesRenameContention` failed |
+| Platform (Unix U1) | `UnixCreateMode = FileMode` removed (Linux container, non-root) | `PlatformSeamTests.OwnerOnlyFileStoreEnforcesAndRepairsCurrentOsPermissions` failed |
+| Platform (Unix U3) | `Directory.CreateDirectory(directoryPath)` without `DirectoryMode` (Linux container, non-root) | `PlatformSeamTests.OwnerOnlyFileStoreEnforcesAndRepairsCurrentOsPermissions` failed |
 | Platform (all OS) | `OpenUrlValidation.Validate` scheme check disabled | `PlatformSeamTests.OpenUrlStartInfoAndSchemeValidationWorkOnEveryOs` failed (`Expected to throw ArgumentException`) |
 | Device flow | `slow_down` adds `0` instead of `5` s | `DeviceFlowTests.PendingPollsAtIntervalPlusOneAndSlowDownAddsFiveSecondsCumulatively` failed (`Expected to be 2`) |
 | Device flow | `expires_in` deadline branch disabled | `DeviceFlowTests.PollPassingExpiresInDeadlineStopsWithExpiredErrorAndWritesNothing` failed (`TimeoutException` at 10 s) |
-| Origins | `StartCommand.ResolveOriginAsync` falls back to `GH_TOKEN` | `TokenOriginTests.PrecedenceTableFlagOverEnvOverStoreAndGhTokenIgnored` failed (`Expected to throw StartOriginUsageException`) |
+| Device flow | Per-request poll timeout removed (`requestTimeout.Token` -> `cancellationToken`) | `DeviceFlowTests.HangingPollTimesOutPerRequestAndDeadlineStillEndsFlow` failed (`TimeoutException` at 10 s) |
+| Origins | `StartCommand.ResolveOriginAsync` falls back to `GH_TOKEN` | `TokenOriginTests.PrecedenceTableFlagOverEnvOverStoreAndGhTokenIgnored` failed |
 | Refresh | `RefreshSkewSeconds` removed from `ComputeRefreshDelay` | `CopilotTokenLifecycleTests.ScheduledRefreshRespectsSkewFloorAndReschedulesFromNewRefreshIn` failed (`Expected to be greater than or equal to 2`) |
+| Refresh | `expires_at` / `refresh_in` clamping removed | `CopilotTokenLifecycleTests.OutOfRangeExpiresAtAndRefreshInAreClampedWarnWithoutTokensAndKeepLoopAlive` failed |
 | Refresh | Pre-dispatch `now >= current.ExpiresAt` check disabled | `CopilotTokenLifecycleTests.ClockJumpPastExpiresAtRefreshesBeforeDispatch` failed (`Expected to be 2`) |
 | Refresh | HTTP 401 added to `IsTransientStatus` | `CopilotTokenLifecycleTests.ScheduledRefreshFailureKeepsOldTokenAndRetriesAt45SecondsAnd503BackoffAnd401NotRetried` failed (`Expected to be 7`) |
+| Refresh (R4) | 5 s on-demand cooldown disabled | `CopilotTokenLifecycleTests.OnDemandRefreshReusesResultWithinFiveSecondCooldownAndRefreshesAtFiveSeconds` failed |
 | 401 | `UpstreamDispatcher.PostAsync` 401 refresh/replay disabled | `CopilotTokenLifecycleTests.UnauthorizedTriggersOneRefreshAndOneReplayAndReplay401IsFinal` failed (`Expected to be 200`) |
 | 401 | `_inFlightRefresh` single-flight check disabled | `CopilotTokenLifecycleTests.TenConcurrent401sShareOneRefreshAndReplayOnceEach` failed (`Expected to be 2`) |
 | Import | `DecodeCanonical` skipped during import preparation | `GhcProxyImportTests.ImportRefusesInvalidBase64LegacyConfigBackupAndExistingDestWithoutCreatingDestDir` failed (`Expected to be 1`) |
 | Secrets | Token logged via non-banned `[LoggerMessage]` placeholder `{OpaqueValue}` | `SecretHygieneTests.FullLifecycleNeverLogsTokensAndConsoleOnlyPrintsWithShowToken(False)` failed (`Expected to be false`) |
 
-Note on Unix platform mutations (`UnixOwnerOnlyFileStore` `UnixCreateMode` / `0600`/`0700` repair):
-local host is `win-x64`, so the Unix mutation proof runs in CI on a temporary `mut/0003` branch per
-contract section 3, after push.
+Unix platform mutations (U1, U3, U4, U6) were proven red locally in a non-root Linux container
+(`mcr.microsoft.com/dotnet/sdk:11.0`, `-u 1000:1000`).
 
 ## Design-doc updates
 

@@ -13,4 +13,7 @@ public sealed partial class CopilotBearerSource
 
     [LoggerMessage(EventId = 3204, Level = LogLevel.Warning, Message = "On-demand Copilot token refresh failed ({Reason}).")]
     private static partial void LogOnDemandRefreshFailed(ILogger logger, string reason);
+
+    [LoggerMessage(EventId = 3205, Level = LogLevel.Warning, Message = "Copilot token lease field clamped: {Detail}.")]
+    private static partial void LogLeaseFieldClamped(ILogger logger, string detail);
 }

@@ -9,6 +9,7 @@ using Ghcp.Platform.MacOs;
 using Ghcp.Platform.Unix;
 using Ghcp.Platform.Windows;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Time.Testing;
 
 namespace Ghcp.CodecTests.Platform;
 
@@ -225,6 +226,15 @@ public sealed class PlatformSeamTests
 
                 // Widen DACL by granting Everyone Read and re-enabling inheritance, then verify read repairs and warns.
                 var everyone = new SecurityIdentifier(WellKnownSidType.WorldSid, null);
+                dirSecurity.SetAccessRuleProtection(isProtected: false, preserveInheritance: true);
+                dirSecurity.AddAccessRule(new FileSystemAccessRule(
+                    everyone,
+                    FileSystemRights.Read,
+                    InheritanceFlags.ContainerInherit | InheritanceFlags.ObjectInherit,
+                    PropagationFlags.None,
+                    AccessControlType.Allow));
+                new DirectoryInfo(appDir).SetAccessControl(dirSecurity);
+
                 fileSecurity.SetAccessRuleProtection(isProtected: false, preserveInheritance: true);
                 fileSecurity.AddAccessRule(new FileSystemAccessRule(everyone, FileSystemRights.Read, AccessControlType.Allow));
                 new FileInfo(filePath).SetAccessControl(fileSecurity);
@@ -232,8 +242,13 @@ public sealed class PlatformSeamTests
                 var warnings = new List<string>();
                 byte[]? readBack = await store.ReadAllBytesAsync(filePath, warnings.Add, CancellationToken.None);
                 await Assert.That(readBack!.AsSpan().SequenceEqual(payload)).IsTrue();
-                await Assert.That(warnings.Count).IsEqualTo(1);
-                await Assert.That(warnings[0].Contains(filePath, StringComparison.Ordinal)).IsTrue();
+                await Assert.That(warnings.Count).IsEqualTo(2);
+                await Assert.That(warnings.Any(w => w.Contains(appDir, StringComparison.Ordinal) && !w.Contains(filePath, StringComparison.Ordinal))).IsTrue();
+                await Assert.That(warnings.Any(w => w.Contains(filePath, StringComparison.Ordinal))).IsTrue();
+
+                DirectorySecurity repairedDirSecurity = new DirectoryInfo(appDir).GetAccessControl();
+                await Assert.That(repairedDirSecurity.AreAccessRulesProtected).IsTrue();
+                await Assert.That(HasOnlyCurrentUserAndSystem(repairedDirSecurity)).IsTrue();
 
                 FileSecurity repairedSecurity = new FileInfo(filePath).GetAccessControl();
                 await Assert.That(repairedSecurity.AreAccessRulesProtected).IsTrue();
@@ -243,7 +258,31 @@ public sealed class PlatformSeamTests
             {
                 var store = new UnixOwnerOnlyFileStore();
                 byte[] payload = Encoding.UTF8.GetBytes("{\"ok\":true}\n");
-                await store.WriteAtomicallyAsync(filePath, (s, ct) => s.WriteAsync(payload, ct).AsTask(), CancellationToken.None);
+                UnixFileMode? observedDirModeAtCreate = null;
+                UnixFileMode? observedTempModeAtCreate = null;
+                string? observedTempPath = null;
+
+                await store.WriteAtomicallyAsync(
+                    filePath,
+                    async (s, ct) =>
+                    {
+                        if (!OperatingSystem.IsWindows())
+                        {
+                            var fs = (FileStream)s;
+                            observedTempPath = fs.Name;
+                            observedDirModeAtCreate = File.GetUnixFileMode(appDir);
+                            observedTempModeAtCreate = File.GetUnixFileMode(fs.Name);
+                        }
+
+                        await s.WriteAsync(payload, ct);
+                    },
+                    CancellationToken.None);
+
+                // Modes must already be owner-only at creation time (before rename, no post-create chmod).
+                await Assert.That(observedTempPath).IsNotNull();
+                await Assert.That(Path.GetFullPath(observedTempPath!)).IsNotEqualTo(Path.GetFullPath(filePath));
+                await Assert.That(observedDirModeAtCreate).IsEqualTo(UnixOwnerOnlyFileStore.DirectoryMode);
+                await Assert.That(observedTempModeAtCreate).IsEqualTo(UnixOwnerOnlyFileStore.FileMode);
 
                 await Assert.That(File.GetUnixFileMode(appDir)).IsEqualTo(UnixOwnerOnlyFileStore.DirectoryMode);
                 await Assert.That(File.GetUnixFileMode(filePath)).IsEqualTo(UnixOwnerOnlyFileStore.FileMode);
@@ -263,6 +302,102 @@ public sealed class PlatformSeamTests
                 await Assert.That(warnings.Any(w => w.Contains(filePath, StringComparison.Ordinal))).IsTrue();
                 await Assert.That(File.GetUnixFileMode(appDir)).IsEqualTo(UnixOwnerOnlyFileStore.DirectoryMode);
                 await Assert.That(File.GetUnixFileMode(filePath)).IsEqualTo(UnixOwnerOnlyFileStore.FileMode);
+            }
+        }
+        finally
+        {
+            DeleteDirectory(root);
+        }
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task OwnerOnlyFileStoreAtomicallyReplacesTargetAndHandlesRenameContention(CancellationToken ct)
+    {
+        string root = NewTempDirectory();
+        string appDir = Path.Combine(root, "app");
+        string filePath = Path.Combine(appDir, "credentials.json");
+
+        try
+        {
+            byte[] initial = Encoding.UTF8.GetBytes("{\"version\":1,\"keep\":\"original\"}\n");
+            byte[] updated = Encoding.UTF8.GetBytes("{\"version\":1,\"keep\":\"updated\"}\n");
+
+            if (OperatingSystem.IsWindows())
+            {
+                // Verify atomic rename replaces the directory entry with a new file (different creation time/inode)
+                // rather than overwriting the existing target in place via File.Copy.
+                var clock = new FakeTimeProvider(new DateTimeOffset(2026, 12, 16, 0, 0, 0, TimeSpan.Zero));
+                var retry1Scheduled = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+                var retry2Scheduled = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+                int retryCount = 0;
+                var store = new WindowsOwnerOnlyFileStore(clock, attempt =>
+                {
+                    Interlocked.Increment(ref retryCount);
+                    if (attempt == 0)
+                    {
+                        retry1Scheduled.TrySetResult();
+                    }
+                    else if (attempt == 1)
+                    {
+                        retry2Scheduled.TrySetResult();
+                    }
+                });
+                await store.WriteAtomicallyAsync(filePath, (s, c) => s.WriteAsync(initial, c).AsTask(), ct);
+                File.SetCreationTimeUtc(filePath, new DateTime(2000, 1, 1, 0, 0, 0, DateTimeKind.Utc));
+
+                // Hold an exclusive lock on the target so File.Move hits a sharing violation on attempts 0 and 1
+                // (10 ms and 25 ms via FakeTimeProvider), then release before attempt 2 succeeds.
+                FileStream locker = new(filePath, FileMode.Open, FileAccess.ReadWrite, FileShare.None);
+                try
+                {
+                    Task writeTask = store.WriteAtomicallyAsync(filePath, (s, c) => s.WriteAsync(updated, c).AsTask(), ct);
+                    await retry1Scheduled.Task.WaitAsync(ct);
+                    await Task.Yield();
+                    await Assert.That(writeTask.IsCompleted).IsFalse();
+
+                    // Advance 10 ms -> second attempt still hits sharing violation -> schedules 25 ms delay.
+                    clock.Advance(TimeSpan.FromMilliseconds(10));
+                    await retry2Scheduled.Task.WaitAsync(ct);
+                    await Task.Yield();
+                    await Assert.That(writeTask.IsCompleted).IsFalse();
+
+                    locker.Dispose();
+                    clock.Advance(TimeSpan.FromMilliseconds(25));
+                    await writeTask;
+                }
+                finally
+                {
+                    locker.Dispose();
+                }
+
+                await Assert.That(Volatile.Read(ref retryCount)).IsEqualTo(2);
+                // An atomic rename replaces the target with the freshly created temp file (new NTFS file entry),
+                // whereas File.Copy(overwrite: true) truncates/overwrites the existing target and preserves its 2000 CreationTimeUtc.
+                await Assert.That(File.GetCreationTimeUtc(filePath).Year).IsGreaterThan(2000);
+                byte[] after = await File.ReadAllBytesAsync(filePath, ct);
+                await Assert.That(after.AsSpan().SequenceEqual(updated)).IsTrue();
+                await Assert.That(Directory.GetFiles(appDir, "*.tmp").Length).IsEqualTo(0);
+            }
+            else
+            {
+                // Hold an open read handle on the original target: atomic rename unlinks the old directory entry
+                // and installs the new inode, so the existing handle continues reading the original bytes while
+                // the path yields the new bytes. File.Copy(overwrite: true) would overwrite the same inode in place
+                // and corrupt what the open handle sees.
+                var store = new UnixOwnerOnlyFileStore();
+                await store.WriteAtomicallyAsync(filePath, (s, c) => s.WriteAsync(initial, c).AsTask(), ct);
+
+                using var oldHandle = new FileStream(filePath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+                await store.WriteAtomicallyAsync(filePath, (s, c) => s.WriteAsync(updated, c).AsTask(), ct);
+
+                byte[] fromOldInode = new byte[initial.Length];
+                int read = await oldHandle.ReadAsync(fromOldInode, ct);
+                await Assert.That(read).IsEqualTo(initial.Length);
+                await Assert.That(fromOldInode.AsSpan().SequenceEqual(initial)).IsTrue();
+
+                byte[] fromNewPath = await File.ReadAllBytesAsync(filePath, ct);
+                await Assert.That(fromNewPath.AsSpan().SequenceEqual(updated)).IsTrue();
+                await Assert.That(Directory.GetFiles(appDir, "*.tmp").Length).IsEqualTo(0);
             }
         }
         finally

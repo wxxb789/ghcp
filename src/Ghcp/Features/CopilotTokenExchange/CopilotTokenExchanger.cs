@@ -8,6 +8,11 @@ namespace Ghcp.Features.CopilotTokenExchange;
 
 public static class CopilotTokenExchanger
 {
+    public const int MinimumRefreshInSeconds = 30;
+    public const int MaximumRefreshInSeconds = 86_400;
+    public static readonly TimeSpan MinimumExpiresIn = TimeSpan.FromSeconds(30);
+    public static readonly TimeSpan MaximumExpiresIn = TimeSpan.FromHours(24);
+
     private static readonly TimeSpan ExchangeTimeout = TimeSpan.FromSeconds(30);
 
     public static bool IsTransientStatus(int statusCode) =>
@@ -19,7 +24,8 @@ public static class CopilotTokenExchanger
         CopilotAccountType accountType,
         IHttpClientFactory httpClientFactory,
         TimeProvider timeProvider,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        Action<string>? onClampWarning = null)
     {
         ArgumentNullException.ThrowIfNull(gitHubApiBaseUrl);
         ArgumentException.ThrowIfNullOrEmpty(gitHubToken);
@@ -54,7 +60,14 @@ public static class CopilotTokenExchanger
 
             byte[] payload = await response.Content.ReadAsByteArrayAsync(timeout.Token);
 
-            if (!TryReadToken(payload, out string token, out string? apiBase, out long expiresAtUnix, out int refreshIn))
+            if (!TryReadToken(
+                    payload,
+                    out string token,
+                    out string? apiBase,
+                    out bool hasExpiresAt,
+                    out long expiresAtUnix,
+                    out bool hasRefreshIn,
+                    out long rawRefreshIn))
             {
                 throw new CopilotTokenExchangeException(
                     "token exchange failed: response does not carry a valid token");
@@ -76,9 +89,9 @@ public static class CopilotTokenExchanger
                 apiUri = CopilotAccountTypeDefaults.FallbackApiBase(accountType);
             }
 
-            DateTimeOffset expiresAt = expiresAtUnix > 0
-                ? DateTimeOffset.FromUnixTimeSeconds(expiresAtUnix)
-                : timeProvider.GetUtcNow() + TimeSpan.FromSeconds(refreshIn);
+            DateTimeOffset now = timeProvider.GetUtcNow();
+            int refreshIn = ClampRefreshIn(hasRefreshIn, rawRefreshIn, onClampWarning);
+            DateTimeOffset expiresAt = ClampExpiresAt(now, hasExpiresAt, expiresAtUnix, refreshIn, onClampWarning);
 
             return new CopilotTokenLease(new UpstreamBearer(apiUri, token, expiresAt), refreshIn);
         }
@@ -105,16 +118,74 @@ public static class CopilotTokenExchanger
         }
     }
 
+    private static int ClampRefreshIn(bool hasRefreshIn, long rawRefreshIn, Action<string>? onClampWarning)
+    {
+        if (!hasRefreshIn)
+        {
+            return 1500;
+        }
+
+        if (rawRefreshIn < MinimumRefreshInSeconds)
+        {
+            onClampWarning?.Invoke($"refresh_in {rawRefreshIn}s is below floor; clamped to {MinimumRefreshInSeconds}s");
+            return MinimumRefreshInSeconds;
+        }
+
+        if (rawRefreshIn > MaximumRefreshInSeconds)
+        {
+            onClampWarning?.Invoke($"refresh_in {rawRefreshIn}s exceeds ceiling; clamped to {MaximumRefreshInSeconds}s");
+            return MaximumRefreshInSeconds;
+        }
+
+        return (int)rawRefreshIn;
+    }
+
+    private static DateTimeOffset ClampExpiresAt(
+        DateTimeOffset now,
+        bool hasExpiresAt,
+        long expiresAtUnix,
+        int clampedRefreshIn,
+        Action<string>? onClampWarning)
+    {
+        if (!hasExpiresAt)
+        {
+            return now + TimeSpan.FromSeconds(clampedRefreshIn);
+        }
+
+        DateTimeOffset floor = now + MinimumExpiresIn;
+        DateTimeOffset ceiling = now + MaximumExpiresIn;
+        long floorUnix = floor.ToUnixTimeSeconds();
+        long ceilingUnix = ceiling.ToUnixTimeSeconds();
+
+        if (expiresAtUnix < floorUnix)
+        {
+            onClampWarning?.Invoke($"expires_at {expiresAtUnix} is out of range (below floor); clamped to +{MinimumExpiresIn.TotalSeconds:0}s");
+            return floor;
+        }
+
+        if (expiresAtUnix > ceilingUnix)
+        {
+            onClampWarning?.Invoke($"expires_at {expiresAtUnix} is out of range (above ceiling); clamped to +{MaximumExpiresIn.TotalSeconds:0}s");
+            return ceiling;
+        }
+
+        return DateTimeOffset.FromUnixTimeSeconds(expiresAtUnix);
+    }
+
     private static bool TryReadToken(
         byte[] payload,
         out string token,
         out string? apiBase,
+        out bool hasExpiresAt,
         out long expiresAtUnix,
-        out int refreshIn)
+        out bool hasRefreshIn,
+        out long refreshIn)
     {
         token = string.Empty;
         apiBase = null;
+        hasExpiresAt = false;
         expiresAtUnix = 0;
+        hasRefreshIn = false;
         refreshIn = 1500;
 
         var reader = new Utf8JsonReader(payload);
@@ -137,17 +208,21 @@ public static class CopilotTokenExchanger
             }
             else if (reader.ValueTextEquals("expires_at"))
             {
-                if (!reader.Read() || reader.TokenType != JsonTokenType.Number || !reader.TryGetInt64(out expiresAtUnix))
+                if (!reader.Read() || reader.TokenType != JsonTokenType.Number || !TryReadSaturatedInt64(ref reader, out expiresAtUnix))
                 {
                     return false;
                 }
+
+                hasExpiresAt = true;
             }
             else if (reader.ValueTextEquals("refresh_in"))
             {
-                if (!reader.Read() || reader.TokenType != JsonTokenType.Number || !reader.TryGetInt32(out refreshIn) || refreshIn <= 0)
+                if (!reader.Read() || reader.TokenType != JsonTokenType.Number || !TryReadSaturatedInt64(ref reader, out refreshIn))
                 {
                     return false;
                 }
+
+                hasRefreshIn = true;
             }
             else if (reader.ValueTextEquals("endpoints"))
             {
@@ -198,5 +273,34 @@ public static class CopilotTokenExchanger
         }
 
         return token.Length > 0;
+    }
+
+    private static bool TryReadSaturatedInt64(ref Utf8JsonReader reader, out long value)
+    {
+        if (reader.TryGetInt64(out value))
+        {
+            return true;
+        }
+
+        if (reader.TryGetDouble(out double dbl) && !double.IsNaN(dbl))
+        {
+            if (dbl >= long.MaxValue)
+            {
+                value = long.MaxValue;
+                return true;
+            }
+
+            if (dbl <= long.MinValue)
+            {
+                value = long.MinValue;
+                return true;
+            }
+
+            value = (long)dbl;
+            return true;
+        }
+
+        value = 0;
+        return false;
     }
 }

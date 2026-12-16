@@ -20,12 +20,20 @@ public sealed class UnixOwnerOnlyFileStore : IOwnerOnlyFileStore
         if (!Directory.Exists(directoryPath))
         {
             Directory.CreateDirectory(directoryPath, DirectoryMode);
+            return;
         }
 
+        RepairDirectoryModeIfWider(directoryPath, onRepairWarning: null);
+    }
+
+    private static void RepairDirectoryModeIfWider(string directoryPath, Action<string>? onRepairWarning)
+    {
         UnixFileMode current = File.GetUnixFileMode(directoryPath);
         if ((current & NonOwnerMask) != 0 || (current & DirectoryMode) != DirectoryMode)
         {
             File.SetUnixFileMode(directoryPath, DirectoryMode);
+            onRepairWarning?.Invoke(
+                $"Repaired overly permissive directory permissions on {directoryPath} (set mode 0700).");
         }
     }
 
@@ -44,13 +52,7 @@ public sealed class UnixOwnerOnlyFileStore : IOwnerOnlyFileStore
         string? directory = Path.GetDirectoryName(filePath);
         if (!string.IsNullOrEmpty(directory) && Directory.Exists(directory))
         {
-            UnixFileMode dirMode = File.GetUnixFileMode(directory);
-            if ((dirMode & NonOwnerMask) != 0)
-            {
-                File.SetUnixFileMode(directory, DirectoryMode);
-                onRepairWarning?.Invoke(
-                    $"Repaired overly permissive directory permissions on {directory} (set mode 0700).");
-            }
+            RepairDirectoryModeIfWider(directory, onRepairWarning);
         }
 
         UnixFileMode fileMode = File.GetUnixFileMode(filePath);
@@ -97,9 +99,7 @@ public sealed class UnixOwnerOnlyFileStore : IOwnerOnlyFileStore
                 stream.Flush(flushToDisk: true);
             }
 
-            File.SetUnixFileMode(tempPath, FileMode);
             File.Move(tempPath, filePath, overwrite: true);
-            File.SetUnixFileMode(filePath, FileMode);
         }
         finally
         {

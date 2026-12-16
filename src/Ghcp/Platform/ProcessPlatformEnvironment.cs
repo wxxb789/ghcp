@@ -11,4 +11,6 @@ public sealed class ProcessPlatformEnvironment : IPlatformEnvironment
 
     public string GetLocalAppDataDirectory() =>
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+
+    public bool IsInteractiveTerminal => !Console.IsInputRedirected && !Console.IsOutputRedirected;
 }

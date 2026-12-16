@@ -25,6 +25,9 @@ public sealed class DeviceFlowTests
         var clock = new FakeTimeProvider(new DateTimeOffset(2026, 12, 16, 0, 0, 0, TimeSpan.Zero));
         var pollTimes = new List<DateTimeOffset>();
         var script = new Queue<string>(["authorization_pending", "slow_down", "slow_down", "token"]);
+        TaskCompletionSource[] pollSignals = Enumerable.Range(0, 5)
+            .Select(_ => new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously))
+            .ToArray();
 
         var handler = new DelegateHttpHandler((req, _) =>
         {
@@ -37,6 +40,7 @@ public sealed class DeviceFlowTests
             if (req.RequestUri.AbsolutePath == "/login/oauth/access_token")
             {
                 pollTimes.Add(clock.GetUtcNow());
+                pollSignals[pollTimes.Count].TrySetResult();
                 string next = script.Dequeue();
                 return Task.FromResult(next == "token"
                     ? JsonResponse("""{"access_token":"ghu_FAKE_device_0001"}""")
@@ -58,21 +62,21 @@ public sealed class DeviceFlowTests
             Task<string> pollTask = client.PollAccessTokenAsync(GitHubBase, grant, CancellationToken.None);
 
             // Poll 1 happened at t=0 (pending -> next delay 31s)
-            await WaitForCountAsync(() => pollTimes.Count, 1);
+            await pollSignals[1].Task.WaitAsync(ct);
             clock.Advance(TimeSpan.FromSeconds(30));
             await YieldAsync();
             await Assert.That(pollTimes.Count).IsEqualTo(1);
 
             // t=31 -> Poll 2 (slow_down -> interval becomes 31+5 = 36s)
             clock.Advance(TimeSpan.FromSeconds(1));
-            await WaitForCountAsync(() => pollTimes.Count, 2);
+            await pollSignals[2].Task.WaitAsync(ct);
             clock.Advance(TimeSpan.FromSeconds(35));
             await YieldAsync();
             await Assert.That(pollTimes.Count).IsEqualTo(2);
 
             // t=67 -> Poll 3 (slow_down -> interval becomes 36+5 = 41s)
             clock.Advance(TimeSpan.FromSeconds(1));
-            await WaitForCountAsync(() => pollTimes.Count, 3);
+            await pollSignals[3].Task.WaitAsync(ct);
             clock.Advance(TimeSpan.FromSeconds(40));
             await YieldAsync();
             await Assert.That(pollTimes.Count).IsEqualTo(3);
@@ -144,9 +148,17 @@ public sealed class DeviceFlowTests
     {
         var clock = new FakeTimeProvider(new DateTimeOffset(2026, 12, 16, 0, 0, 0, TimeSpan.Zero));
         int polls = 0;
+        TaskCompletionSource[] pollSignals = Enumerable.Range(0, 4)
+            .Select(_ => new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously))
+            .ToArray();
         var handler = new DelegateHttpHandler((req, _) =>
         {
-            polls++;
+            int count = Interlocked.Increment(ref polls);
+            if (count < pollSignals.Length)
+            {
+                pollSignals[count].TrySetResult();
+            }
+
             return Task.FromResult(JsonResponse("""{"error":"authorization_pending"}"""));
         });
 
@@ -156,9 +168,9 @@ public sealed class DeviceFlowTests
             var grant = new DeviceCodeGrant("dev-1", "CODE", new Uri("https://github.test/login/device"), ExpiresInSeconds: 60, IntervalSeconds: 30);
             Task<string> pollTask = client.PollAccessTokenAsync(GitHubBase, grant, CancellationToken.None);
 
-            await WaitForCountAsync(() => polls, 1);
+            await pollSignals[1].Task.WaitAsync(ct);
             clock.Advance(TimeSpan.FromSeconds(31));
-            await WaitForCountAsync(() => polls, 2);
+            await pollSignals[2].Task.WaitAsync(ct);
             clock.Advance(TimeSpan.FromSeconds(29));
 
             GitHubDeviceFlowException? caught = null;
@@ -178,14 +190,96 @@ public sealed class DeviceFlowTests
     }
 
     [Test, Timeout(10_000)]
+    public async Task HangingPollTimesOutPerRequestAndDeadlineStillEndsFlow(CancellationToken ct)
+    {
+        var clock = new ObservingFakeTimeProvider(new DateTimeOffset(2026, 12, 16, 0, 0, 0, TimeSpan.Zero));
+        int pollStarts = 0;
+        int pollTimeouts = 0;
+        TaskCompletionSource[] pollStarted = Enumerable.Range(0, 4)
+            .Select(_ => new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously))
+            .ToArray();
+        TaskCompletionSource[] pollTimedOut = Enumerable.Range(0, 4)
+            .Select(_ => new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously))
+            .ToArray();
+
+        // Handler never completes on its own; only cancels when the per-request poll timeout fires.
+        var handler = new DelegateHttpHandler(async (_, reqCt) =>
+        {
+            int n = Interlocked.Increment(ref pollStarts);
+            if (n < pollStarted.Length)
+            {
+                pollStarted[n].TrySetResult();
+            }
+
+            var never = new TaskCompletionSource<HttpResponseMessage>(TaskCreationOptions.RunContinuationsAsynchronously);
+            using CancellationTokenRegistration reg = reqCt.Register(() =>
+            {
+                Interlocked.Increment(ref pollTimeouts);
+                if (n < pollTimedOut.Length)
+                {
+                    pollTimedOut[n].TrySetResult();
+                }
+
+                never.TrySetCanceled(reqCt);
+            });
+            return await never.Task;
+        });
+
+        (GitHubDeviceFlowClient client, ServiceProvider sp) = CreateClient(handler, clock);
+        await using (sp)
+        {
+            // interval=30 -> intervalSeconds=31 -> per-request timeout cap = 30s; expires_in=70s.
+            var grant = new DeviceCodeGrant("dev-1", "CODE", new Uri("https://github.test/login/device"), ExpiresInSeconds: 70, IntervalSeconds: 30);
+            Task<string> pollTask = client.PollAccessTokenAsync(GitHubBase, grant, ct);
+
+            // Poll 1 starts at t=0 and hangs; advancing 30s fires its per-request timeout (not yet at 70s deadline).
+            await pollStarted[1].Task.WaitAsync(ct);
+            Task interPollDelayRegistered = clock.WaitForTimerWithDueTimeAsync(TimeSpan.FromSeconds(31));
+            clock.Advance(TimeSpan.FromSeconds(30));
+            await pollTimedOut[1].Task.WaitAsync(ct);
+            // Deterministically wait until PollAccessTokenAsync has registered its 31s inter-poll Task.Delay timer!
+            await interPollDelayRegistered.WaitAsync(ct);
+            await Assert.That(pollTask.IsCompleted).IsFalse();
+
+            // Next poll waits interval (31s) -> t=61s; remaining deadline is 9s (< 30s), so poll 2 times out at t=70s and ends the flow.
+            clock.Advance(TimeSpan.FromSeconds(31));
+            await pollStarted[2].Task.WaitAsync(ct);
+            clock.Advance(TimeSpan.FromSeconds(9));
+            await pollTimedOut[2].Task.WaitAsync(ct);
+
+            GitHubDeviceFlowException? caught = null;
+            try
+            {
+                await pollTask.WaitAsync(ct);
+            }
+            catch (GitHubDeviceFlowException ex)
+            {
+                caught = ex;
+            }
+
+            await Assert.That(caught).IsNotNull();
+            await Assert.That(caught!.Message.Contains("expired_token", StringComparison.Ordinal)).IsTrue();
+            await Assert.That(Volatile.Read(ref pollTimeouts)).IsEqualTo(2);
+        }
+    }
+
+    [Test, Timeout(10_000)]
     public async Task FiveHundredAndTransportErrorKeepPollingUntilToken(CancellationToken ct)
     {
         var clock = new FakeTimeProvider(new DateTimeOffset(2026, 12, 16, 0, 0, 0, TimeSpan.Zero));
         int pollAttempt = 0;
+        TaskCompletionSource[] pollSignals = Enumerable.Range(0, 4)
+            .Select(_ => new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously))
+            .ToArray();
         var handler = new DelegateHttpHandler((req, _) =>
         {
-            pollAttempt++;
-            return pollAttempt switch
+            int n = Interlocked.Increment(ref pollAttempt);
+            if (n < pollSignals.Length)
+            {
+                pollSignals[n].TrySetResult();
+            }
+
+            return n switch
             {
                 1 => Task.FromResult(new HttpResponseMessage(HttpStatusCode.InternalServerError)),
                 2 => Task.FromException<HttpResponseMessage>(new HttpRequestException("transient reset")),
@@ -199,9 +293,9 @@ public sealed class DeviceFlowTests
             var grant = new DeviceCodeGrant("dev-1", "CODE", new Uri("https://github.test/login/device"), ExpiresInSeconds: 300, IntervalSeconds: 30);
             Task<string> pollTask = client.PollAccessTokenAsync(GitHubBase, grant, CancellationToken.None);
 
-            await WaitForCountAsync(() => pollAttempt, 1);
+            await pollSignals[1].Task.WaitAsync(ct);
             clock.Advance(TimeSpan.FromSeconds(31));
-            await WaitForCountAsync(() => pollAttempt, 2);
+            await pollSignals[2].Task.WaitAsync(ct);
             clock.Advance(TimeSpan.FromSeconds(31));
 
             string token = await pollTask;
@@ -328,12 +422,24 @@ public sealed class DeviceFlowTests
         }
     }
 
-    private static (GitHubDeviceFlowClient Client, ServiceProvider Provider) CreateClient(HttpMessageHandler handler, TimeProvider timeProvider)
+    private static (GitHubDeviceFlowClient Client, ServiceProvider Provider) CreateClient(
+        HttpMessageHandler handler,
+        TimeProvider timeProvider,
+        ILoggerFactory? loggerFactory = null)
     {
         var services = new ServiceCollection();
         services.AddSingleton(timeProvider);
         services.AddSingleton<IExternalProcessLauncher>(new TestBrowserLauncher());
-        services.AddLogging();
+        if (loggerFactory is not null)
+        {
+            services.AddSingleton(loggerFactory);
+            services.AddSingleton(typeof(ILogger<>), typeof(Logger<>));
+        }
+        else
+        {
+            services.AddLogging();
+        }
+
         CopilotHttpClientSetup.AddGitHubClient(services, () => handler);
         services.AddSingleton<GitHubDeviceFlowClient>();
         ServiceProvider sp = services.BuildServiceProvider();
@@ -343,14 +449,54 @@ public sealed class DeviceFlowTests
     private static HttpResponseMessage JsonResponse(string json) =>
         new(HttpStatusCode.OK) { Content = new StringContent(json, Encoding.UTF8, "application/json") };
 
-    private static async Task WaitForCountAsync(Func<int> getter, int expected)
+    private sealed class ObservingFakeTimeProvider : FakeTimeProvider
     {
-        for (int i = 0; i < 200 && getter() < expected; i++)
+        private readonly object _gate = new();
+        private readonly List<(TimeSpan ExpectedDueTime, TaskCompletionSource Signal)> _waiters = [];
+
+        public ObservingFakeTimeProvider(DateTimeOffset start)
+            : base(start)
         {
-            await Task.Delay(5);
         }
 
-        await Assert.That(getter()).IsGreaterThanOrEqualTo(expected);
+        public Task WaitForTimerWithDueTimeAsync(TimeSpan dueTime)
+        {
+            var tcs = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            lock (_gate)
+            {
+                _waiters.Add((dueTime, tcs));
+            }
+
+            return tcs.Task;
+        }
+
+        public override ITimer CreateTimer(TimerCallback callback, object? state, TimeSpan dueTime, TimeSpan period)
+        {
+            ITimer timer = base.CreateTimer(callback, state, dueTime, period);
+            List<TaskCompletionSource>? toSignal = null;
+            lock (_gate)
+            {
+                for (int i = _waiters.Count - 1; i >= 0; i--)
+                {
+                    if (_waiters[i].ExpectedDueTime == dueTime)
+                    {
+                        toSignal ??= [];
+                        toSignal.Add(_waiters[i].Signal);
+                        _waiters.RemoveAt(i);
+                    }
+                }
+            }
+
+            if (toSignal is not null)
+            {
+                foreach (TaskCompletionSource signal in toSignal)
+                {
+                    signal.TrySetResult();
+                }
+            }
+
+            return timer;
+        }
     }
 
     private static async Task YieldAsync()

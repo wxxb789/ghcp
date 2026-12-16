@@ -3,6 +3,7 @@ using System.Text.Json.Nodes;
 using Ghcp.Features.GitHubTokenStore;
 using Ghcp.Platform;
 using Ghcp.Platform.Unix;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Ghcp.CodecTests;
 
@@ -29,6 +30,7 @@ public sealed class GitHubTokenStoreTests
 
     [Test]
     [Arguments("{not json", "is not valid JSON. The file was left unchanged.")]
+    [Arguments("""{"version":1,"activeAccount":"default","accounts":{"default":{"githubToken":"Z2h1X0ZBS0VfMDAwMQ=="},"default":{"githubToken":"Z2h1X0ZBS0VfMDAwMg=="}}}""", "is not valid JSON. The file was left unchanged.")]
     [Arguments("""{"version":2,"activeAccount":"default","accounts":{"default":{"githubToken":"Z2h1X0ZBS0VfMDAwMQ=="}}}""", "has unsupported version 2. The file was left unchanged.")]
     [Arguments("""{"version":1,"activeAccount":"","accounts":{}}""", "has an invalid schema. The file was left unchanged.")]
     [Arguments("""{"version":1,"activeAccount":"missing","accounts":{"default":{"githubToken":"Z2h1X0ZBS0VfMDAwMQ=="}}}""", "selects missing account \"missing\". The file was left unchanged.")]
@@ -138,7 +140,12 @@ public sealed class GitHubTokenStoreTests
             byte[] initial = Encoding.UTF8.GetBytes("{\"keep\":1}\n");
             await File.WriteAllBytesAsync(path, initial);
 
-            var fileStore = new TestFileStore();
+            var services = new ServiceCollection();
+            PlatformRegistration.AddGhcpPlatform(services, environment: null, TimeProvider.System);
+            await using ServiceProvider sp = services.BuildServiceProvider();
+            IOwnerOnlyFileStore fileStore = sp.GetRequiredService<IOwnerOnlyFileStore>();
+
+            string? observedStreamPath = null;
             IOException? caught = null;
             try
             {
@@ -146,7 +153,9 @@ public sealed class GitHubTokenStoreTests
                     path,
                     async (stream, ct) =>
                     {
+                        observedStreamPath = ((FileStream)stream).Name;
                         await stream.WriteAsync("partial"u8.ToArray(), ct);
+                        await stream.FlushAsync(ct);
                         throw new IOException("simulated disk full");
                     },
                     CancellationToken.None);
@@ -157,6 +166,8 @@ public sealed class GitHubTokenStoreTests
             }
 
             await Assert.That(caught).IsNotNull();
+            await Assert.That(observedStreamPath).IsNotNull();
+            await Assert.That(Path.GetFullPath(observedStreamPath!)).IsNotEqualTo(Path.GetFullPath(path));
             byte[] after = await File.ReadAllBytesAsync(path);
             await Assert.That(after.AsSpan().SequenceEqual(initial)).IsTrue();
             string[] files = Directory.GetFiles(dir);

@@ -7,6 +7,7 @@ public sealed class GitHubTokenCodecTests
     [Test]
     [Arguments("ghu_FAKE_0001", "Z2h1X0ZBS0VfMDAwMQ==")]
     [Arguments("ghu_FAKE~~??0001", "Z2h1X0ZBS0V+fj8/MDAwMQ==")]
+    [Arguments("ghu_FAKE_0001\u0085", "Z2h1X0ZBS0VfMDAwMcKF")]
     public async Task CanonicalTokensRoundTrip(string plainToken, string expectedBase64)
     {
         string encoded = GitHubTokenCodec.EncodeCanonical(plainToken);
@@ -18,6 +19,15 @@ public sealed class GitHubTokenCodecTests
     }
 
     [Test]
+    public async Task EncodeCanonicalTrimsEcmaScriptWhitespaceIncludingBomButNotNel()
+    {
+        await Assert.That(GitHubTokenCodec.EncodeCanonical("\uFEFFghu_FAKE_0001\uFEFF"))
+            .IsEqualTo("Z2h1X0ZBS0VfMDAwMQ==");
+        await Assert.That(GitHubTokenCodec.EncodeCanonical("ghu_FAKE_0001\u0085"))
+            .IsEqualTo("Z2h1X0ZBS0VfMDAwMcKF");
+    }
+
+    [Test]
     [Arguments("", "empty")]
     [Arguments("Z2h1X0ZBS0VfMDAwMQ", "missing padding")]
     [Arguments("Z2h1X0ZBS0VfMDAwMR==", "extra/non-canonical padding bits")]
@@ -25,6 +35,7 @@ public sealed class GitHubTokenCodecTests
     [Arguments(" Z2h1X0ZBS0VfMDAwMQ==", "leading whitespace")]
     [Arguments("Z2h1X0ZBS0VfMDAwMQ==\n", "trailing whitespace")]
     [Arguments("IGdodV9GQUtFXzAwMDEg", "decoded token has surrounding whitespace")]
+    [Arguments("77u/Z2h1X0ZBS0VfMDAwMQ==", "decoded token has leading U+FEFF BOM (trimmed by JS String.prototype.trim)")]
     [Arguments("/w==", "invalid UTF-8")]
     public async Task NonCanonicalOrInvalidInputsAreRejected(string candidate, string reason)
     {

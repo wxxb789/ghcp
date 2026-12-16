@@ -19,12 +19,23 @@ public sealed class CopilotTokenLifecycleTests
     {
         var clock = new FakeTimeProvider(new DateTimeOffset(2026, 12, 16, 0, 0, 0, TimeSpan.Zero));
         int exchanges = 0;
+        var exchange2 = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var exchange3 = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
 
         var handler = new DelegateHttpHandler((req, _) =>
         {
             int n = Interlocked.Increment(ref exchanges);
             int refreshIn = n == 1 ? 1500 : 50;
             long exp = clock.GetUtcNow().AddSeconds(3600).ToUnixTimeSeconds();
+            if (n == 2)
+            {
+                exchange2.TrySetResult();
+            }
+            else if (n == 3)
+            {
+                exchange3.TrySetResult();
+            }
+
             return Task.FromResult(JsonResponse(
                 $"{{\"token\":\"mock-copilot-token-{n:D4}\",\"expires_at\":{exp},\"refresh_in\":{refreshIn},\"endpoints\":{{\"api\":\"https://copilot.api.test\"}}}}"));
         });
@@ -43,8 +54,8 @@ public sealed class CopilotTokenLifecycleTests
             await Assert.That(exchanges).IsEqualTo(1);
 
             clock.Advance(TimeSpan.FromSeconds(1));
-            await WaitForCountAsync(() => Volatile.Read(ref exchanges), 2);
-            await Assert.That((await source.GetBearerAsync(CancellationToken.None)).Token).IsEqualTo("mock-copilot-token-0002");
+            await exchange2.Task.WaitAsync(ct);
+            await WaitUntilAsync(async () => (await source.GetBearerAsync(CancellationToken.None)).Token == "mock-copilot-token-0002", ct);
 
             // Second lease had refresh_in 50 -> clamped to floor 30s: none at 29s, one at 30s
             clock.Advance(TimeSpan.FromSeconds(29));
@@ -52,8 +63,88 @@ public sealed class CopilotTokenLifecycleTests
             await Assert.That(exchanges).IsEqualTo(2);
 
             clock.Advance(TimeSpan.FromSeconds(1));
-            await WaitForCountAsync(() => Volatile.Read(ref exchanges), 3);
-            await Assert.That((await source.GetBearerAsync(CancellationToken.None)).Token).IsEqualTo("mock-copilot-token-0003");
+            await exchange3.Task.WaitAsync(ct);
+            await WaitUntilAsync(async () => (await source.GetBearerAsync(CancellationToken.None)).Token == "mock-copilot-token-0003", ct);
+        }
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task OutOfRangeExpiresAtAndRefreshInAreClampedWarnWithoutTokensAndKeepLoopAlive(CancellationToken ct)
+    {
+        var start = new DateTimeOffset(2026, 12, 16, 0, 0, 0, TimeSpan.Zero);
+        var clock = new FakeTimeProvider(start);
+        var logProvider = new CapturingLoggerProvider();
+        using ILoggerFactory loggerFactory = LoggerFactory.Create(b =>
+        {
+            b.SetMinimumLevel(LogLevel.Trace);
+            b.AddProvider(logProvider);
+        });
+
+        int exchanges = 0;
+        var exchange2 = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var exchange3 = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        // Call 1: huge expires_at (1e15, would throw DateTimeOffset.FromUnixTimeSeconds) and refresh_in=int.MaxValue (would throw Task.Delay).
+        //   Both clamp to ceiling (24h = 86400s); scheduled refresh fires at 86400 - 60 = 86340s.
+        // Call 2: negative expires_at (-999) and refresh_in=0 (below floor).
+        //   Both clamp to floor (+30s / 30s); scheduled refresh fires at 30s.
+        // Call 3: normal token proving the loop is still alive.
+        var handler = new DelegateHttpHandler((_, _) =>
+        {
+            int n = Interlocked.Increment(ref exchanges);
+            if (n == 1)
+            {
+                return Task.FromResult(JsonResponse(
+                    """{"token":"mock-copilot-token-CLAMP-0001","expires_at":1000000000000000,"refresh_in":2147483647,"endpoints":{"api":"https://copilot.api.test"}}"""));
+            }
+
+            if (n == 2)
+            {
+                exchange2.TrySetResult();
+                return Task.FromResult(JsonResponse(
+                    """{"token":"mock-copilot-token-CLAMP-0002","expires_at":-999,"refresh_in":0,"endpoints":{"api":"https://copilot.api.test"}}"""));
+            }
+
+            exchange3.TrySetResult();
+            long exp3 = clock.GetUtcNow().AddSeconds(1800).ToUnixTimeSeconds();
+            return Task.FromResult(JsonResponse(
+                $"{{\"token\":\"mock-copilot-token-CLAMP-0003\",\"expires_at\":{exp3},\"refresh_in\":1500,\"endpoints\":{{\"api\":\"https://copilot.api.test\"}}}}"));
+        });
+
+        (CopilotBearerSource source, ServiceProvider sp) = CreateSource(handler, clock, loggerFactory: loggerFactory);
+        await using (sp)
+        await using (source)
+        {
+            await source.InitializeAsync(ct);
+            UpstreamBearer bearer1 = await source.GetBearerAsync(ct);
+            await Assert.That(bearer1.Token).IsEqualTo("mock-copilot-token-CLAMP-0001");
+            await Assert.That(bearer1.ExpiresAt).IsEqualTo(start + CopilotTokenExchanger.MaximumExpiresIn);
+
+            // Ceiling refresh_in = 86400 -> delay = 86400 - 60 = 86340s
+            clock.Advance(TimeSpan.FromSeconds(86339));
+            await YieldAsync();
+            await Assert.That(Volatile.Read(ref exchanges)).IsEqualTo(1);
+
+            clock.Advance(TimeSpan.FromSeconds(1));
+            await exchange2.Task.WaitAsync(ct);
+            await WaitUntilAsync(async () => (await source.GetBearerAsync(ct)).Token == "mock-copilot-token-CLAMP-0002", ct);
+            UpstreamBearer bearer2 = await source.GetBearerAsync(ct);
+            await Assert.That(bearer2.ExpiresAt).IsEqualTo(clock.GetUtcNow() + CopilotTokenExchanger.MinimumExpiresIn);
+
+            // Floor refresh_in = 30 -> delay = 30s -> call 3 proves the scheduled loop stayed alive.
+            clock.Advance(TimeSpan.FromSeconds(29));
+            await YieldAsync();
+            await Assert.That(Volatile.Read(ref exchanges)).IsEqualTo(2);
+
+            clock.Advance(TimeSpan.FromSeconds(1));
+            await exchange3.Task.WaitAsync(ct);
+            await WaitUntilAsync(async () => (await source.GetBearerAsync(ct)).Token == "mock-copilot-token-CLAMP-0003", ct);
+
+            string allLogs = string.Join("\n", logProvider.Messages);
+            await Assert.That(allLogs.Contains("clamped", StringComparison.OrdinalIgnoreCase)).IsTrue();
+            await Assert.That(allLogs.Contains("mock-copilot-token-CLAMP-0001", StringComparison.Ordinal)).IsFalse();
+            await Assert.That(allLogs.Contains("mock-copilot-token-CLAMP-0002", StringComparison.Ordinal)).IsFalse();
+            await Assert.That(allLogs.Contains("mock-copilot-token-CLAMP-0003", StringComparison.Ordinal)).IsFalse();
         }
     }
 
@@ -68,10 +159,19 @@ public sealed class CopilotTokenLifecycleTests
         // Call 2..6: 503 x 5 (1 initial + 4 retries at +5, +10, +20, +40s) -> fails, schedules retry at +45s
         // Call 7: 401 (non-transient -> NO retry, fails immediately, schedules retry at +45s)
         // Call 8: OK (mock-copilot-token-0002)
+        TaskCompletionSource[] attemptSignals = Enumerable.Range(0, 9)
+            .Select(_ => new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously))
+            .ToArray();
+
         var handler = new DelegateHttpHandler((req, _) =>
         {
             int n = Interlocked.Increment(ref exchanges);
             attemptTimes.Enqueue(clock.GetUtcNow());
+            if (n < attemptSignals.Length)
+            {
+                attemptSignals[n].TrySetResult();
+            }
+
             if (n == 1)
             {
                 long exp = clock.GetUtcNow().AddSeconds(3600).ToUnixTimeSeconds();
@@ -103,7 +203,7 @@ public sealed class CopilotTokenLifecycleTests
 
             // Trigger first scheduled refresh at +60s -> call 2 (503)
             clock.Advance(TimeSpan.FromSeconds(60));
-            await WaitForCountAsync(() => Volatile.Read(ref exchanges), 2);
+            await attemptSignals[2].Task.WaitAsync(ct);
 
             // Backoff +5, +10, +20, +40 -> calls 3, 4, 5, 6
             int[] delays = [5, 10, 20, 40];
@@ -114,7 +214,7 @@ public sealed class CopilotTokenLifecycleTests
                 await Assert.That(Volatile.Read(ref exchanges)).IsEqualTo(2 + i);
 
                 clock.Advance(TimeSpan.FromSeconds(1));
-                await WaitForCountAsync(() => Volatile.Read(ref exchanges), 3 + i);
+                await attemptSignals[3 + i].Task.WaitAsync(ct);
             }
 
             // Old token is still active after the failed refresh.
@@ -126,7 +226,7 @@ public sealed class CopilotTokenLifecycleTests
             await Assert.That(Volatile.Read(ref exchanges)).IsEqualTo(6);
 
             clock.Advance(TimeSpan.FromSeconds(1));
-            await WaitForCountAsync(() => Volatile.Read(ref exchanges), 7);
+            await attemptSignals[7].Task.WaitAsync(ct);
 
             // Advance 10s -> 401 was NOT retried at +5s
             clock.Advance(TimeSpan.FromSeconds(10));
@@ -135,8 +235,8 @@ public sealed class CopilotTokenLifecycleTests
 
             // Remaining 35s to reach +45s -> call 8 succeeds!
             clock.Advance(TimeSpan.FromSeconds(35));
-            await WaitForCountAsync(() => Volatile.Read(ref exchanges), 8);
-            await Assert.That((await source.GetBearerAsync(CancellationToken.None)).Token).IsEqualTo("mock-copilot-token-0002");
+            await attemptSignals[8].Task.WaitAsync(ct);
+            await WaitUntilAsync(async () => (await source.GetBearerAsync(CancellationToken.None)).Token == "mock-copilot-token-0002", ct);
         }
     }
 
@@ -279,14 +379,78 @@ public sealed class CopilotTokenLifecycleTests
     }
 
     [Test, Timeout(10_000)]
+    public async Task OnDemandRefreshReusesResultWithinFiveSecondCooldownAndRefreshesAtFiveSeconds(CancellationToken ct)
+    {
+        var clock = new FakeTimeProvider(new DateTimeOffset(2026, 12, 16, 0, 0, 0, TimeSpan.Zero));
+        int exchanges = 0;
+        var observedChatTokens = new ConcurrentQueue<string>();
+
+        var handler = new DelegateHttpHandler((req, _) =>
+        {
+            if (req.RequestUri!.AbsolutePath == "/copilot_internal/v2/token")
+            {
+                int n = Interlocked.Increment(ref exchanges);
+                long exp = clock.GetUtcNow().AddSeconds(1800).ToUnixTimeSeconds();
+                return Task.FromResult(JsonResponse(
+                    $"{{\"token\":\"mock-copilot-token-{n:D4}\",\"expires_at\":{exp},\"refresh_in\":1500,\"endpoints\":{{\"api\":\"https://copilot.api.test\"}}}}"));
+            }
+
+            string auth = req.Headers.Authorization?.ToString() ?? string.Empty;
+            observedChatTokens.Enqueue(auth);
+            // First request with token 0001 gets 401 -> refreshes to 0002 -> replay succeeds.
+            // Second request at +4s gets 401 on first attempt -> cooldown reuses 0002 (no new exchange) -> replay succeeds on second attempt.
+            // Third request at +5s gets 401 on token 0002 -> cooldown expired -> refreshes to 0003 -> replay succeeds.
+            if (auth == "Bearer mock-copilot-token-0001")
+            {
+                return Task.FromResult(new HttpResponseMessage(HttpStatusCode.Unauthorized));
+            }
+
+            if (auth == "Bearer mock-copilot-token-0002" && observedChatTokens.Count is 3 or 5)
+            {
+                return Task.FromResult(new HttpResponseMessage(HttpStatusCode.Unauthorized));
+            }
+
+            return Task.FromResult(JsonResponse("""{"ok":true}"""));
+        });
+
+        (CopilotBearerSource source, ServiceProvider sp) = CreateSource(handler, clock);
+        await using (sp)
+        await using (source)
+        {
+            await source.InitializeAsync(ct);
+            var dispatcher = new UpstreamDispatcher(sp.GetRequiredService<IHttpClientFactory>());
+
+            // t=0: 401 triggers refresh -> exchanges becomes 2 (token 0002)
+            using HttpResponseMessage r1 = await dispatcher.PostAsync(source, "chat/completions", "{}"u8.ToArray(), ct);
+            await Assert.That((int)r1.StatusCode).IsEqualTo(200);
+            await Assert.That(exchanges).IsEqualTo(2);
+
+            // t=+4s: within 5s cooldown -> NO new exchange; replays with current token 0002
+            clock.Advance(TimeSpan.FromSeconds(4));
+            using HttpResponseMessage r2 = await dispatcher.PostAsync(source, "chat/completions", "{}"u8.ToArray(), ct);
+            await Assert.That((int)r2.StatusCode).IsEqualTo(200);
+            await Assert.That(exchanges).IsEqualTo(2);
+
+            // t=+5s (1s more): cooldown elapsed -> new exchange -> exchanges becomes 3 (token 0003)
+            clock.Advance(TimeSpan.FromSeconds(1));
+            using HttpResponseMessage r3 = await dispatcher.PostAsync(source, "chat/completions", "{}"u8.ToArray(), ct);
+            await Assert.That((int)r3.StatusCode).IsEqualTo(200);
+            await Assert.That(exchanges).IsEqualTo(3);
+            await Assert.That((await source.GetBearerAsync(ct)).Token).IsEqualTo("mock-copilot-token-0003");
+        }
+    }
+
+    [Test, Timeout(10_000)]
     public async Task TenConcurrent401sShareOneRefreshAndReplayOnceEach(CancellationToken ct)
     {
         var clock = new FakeTimeProvider(new DateTimeOffset(2026, 12, 16, 0, 0, 0, TimeSpan.Zero));
         int exchanges = 0;
         int chatCalls = 0;
         var firstWaveGate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var allTenInRefresh = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var refreshGate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         int firstWaveArrivals = 0;
+        int refreshCallersEntered = 0;
 
         var handler = new DelegateHttpHandler(async (req, _) =>
         {
@@ -319,7 +483,16 @@ public sealed class CopilotTokenLifecycleTests
             return JsonResponse("""{"ok":true}""");
         });
 
-        (CopilotBearerSource source, ServiceProvider sp) = CreateSource(handler, clock);
+        (CopilotBearerSource source, ServiceProvider sp) = CreateSource(
+            handler,
+            clock,
+            onRefreshCallerEntered: () =>
+            {
+                if (Interlocked.Increment(ref refreshCallersEntered) == 10)
+                {
+                    allTenInRefresh.TrySetResult();
+                }
+            });
         await using (sp)
         await using (source)
         {
@@ -330,9 +503,8 @@ public sealed class CopilotTokenLifecycleTests
             Task<HttpResponseMessage[]> allTasks = Task.WhenAll(
                 Enumerable.Range(0, 10).Select(_ => dispatcher.PostAsync(source, "chat/completions", body, CancellationToken.None)));
 
-            // Wait until the first refresh has started and all 10 callers have hit 401 and entered refresh.
-            await WaitForCountAsync(() => Volatile.Read(ref exchanges), 2);
-            await Task.Delay(25, ct);
+            // Deterministically wait until all 10 callers have entered RefreshOnDemandCoreAsync while the single refresh is in flight.
+            await allTenInRefresh.Task.WaitAsync(ct);
             refreshGate.TrySetResult();
 
             HttpResponseMessage[] responses = await allTasks;
@@ -398,7 +570,8 @@ public sealed class CopilotTokenLifecycleTests
         TimeProvider timeProvider,
         bool showToken = false,
         TextWriter? consoleOut = null,
-        ILoggerFactory? loggerFactory = null)
+        ILoggerFactory? loggerFactory = null,
+        Action? onRefreshCallerEntered = null)
     {
         var services = new ServiceCollection();
         CopilotHttpClientSetup.AddGitHubClient(services, () => handler);
@@ -422,21 +595,21 @@ public sealed class CopilotTokenLifecycleTests
             timeProvider,
             showToken,
             consoleOut ?? TextWriter.Null,
-            sp.GetRequiredService<ILogger<CopilotBearerSource>>());
+            sp.GetRequiredService<ILogger<CopilotBearerSource>>(),
+            onRefreshCallerEntered);
         return (source, sp);
     }
 
     private static HttpResponseMessage JsonResponse(string json) =>
         new(HttpStatusCode.OK) { Content = new StringContent(json, Encoding.UTF8, "application/json") };
 
-    private static async Task WaitForCountAsync(Func<int> getter, int expected)
+    private static async Task WaitUntilAsync(Func<Task<bool>> condition, CancellationToken ct)
     {
-        for (int i = 0; i < 200 && getter() < expected; i++)
+        while (!await condition())
         {
-            await Task.Delay(5);
+            ct.ThrowIfCancellationRequested();
+            await Task.Yield();
         }
-
-        await Assert.That(getter()).IsGreaterThanOrEqualTo(expected);
     }
 
     private static async Task YieldAsync()

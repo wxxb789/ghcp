@@ -70,7 +70,7 @@ public sealed class GitHubTokenStore : IDisposable
         CancellationToken cancellationToken)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(credentialsPath);
-        string trimmedToken = (githubToken ?? string.Empty).Trim();
+        string trimmedToken = GitHubTokenCodec.TrimEcmaScriptWhitespace(githubToken ?? string.Empty);
         if (trimmedToken.Length == 0)
         {
             throw new GitHubTokenStoreException("Refusing to persist an empty GitHub token.");
@@ -145,20 +145,6 @@ public sealed class GitHubTokenStore : IDisposable
         {
             _writeGate.Release();
         }
-    }
-
-    public async Task WriteTransformedDocumentAsync(
-        string sourcePath,
-        ICredentialProtector sourceProtector,
-        string destinationPath,
-        CancellationToken cancellationToken)
-    {
-        JsonObject root = await ReadAndTransformForImportAsync(sourcePath, sourceProtector, cancellationToken);
-        byte[] bytes = Serialize(root);
-        await _fileStore.WriteAtomicallyAsync(
-            destinationPath,
-            (stream, ct) => stream.WriteAsync(bytes, ct).AsTask(),
-            cancellationToken);
     }
 
     public async Task<byte[]> PrepareImportBytesAsync(
@@ -273,6 +259,8 @@ public sealed class GitHubTokenStore : IDisposable
                 $"credentials.json at {credentialsPath} has an invalid schema. The file was left unchanged.");
         }
 
+        EnsureNoDuplicateKeys(root, credentialsPath);
+
         if (!root.TryGetPropertyValue("version", out JsonNode? versionNode))
         {
             throw new GitHubTokenStoreException(
@@ -325,6 +313,41 @@ public sealed class GitHubTokenStore : IDisposable
         }
 
         return root;
+    }
+
+    /// <summary>
+    /// JsonNode.Parse parses lazily and throws ArgumentException on duplicate property names only
+    /// when a JsonObject materializes its dictionary. Walk the tree eagerly so any duplicate key
+    /// at any nesting depth surfaces as a clean GitHubTokenStoreException instead of an unhandled crash.
+    /// </summary>
+    private static void EnsureNoDuplicateKeys(JsonNode? node, string credentialsPath)
+    {
+        try
+        {
+            switch (node)
+            {
+                case JsonObject obj:
+                    foreach (KeyValuePair<string, JsonNode?> pair in obj)
+                    {
+                        EnsureNoDuplicateKeys(pair.Value, credentialsPath);
+                    }
+
+                    break;
+                case JsonArray array:
+                    foreach (JsonNode? item in array)
+                    {
+                        EnsureNoDuplicateKeys(item, credentialsPath);
+                    }
+
+                    break;
+            }
+        }
+        catch (ArgumentException ex)
+        {
+            throw new GitHubTokenStoreException(
+                $"credentials.json at {credentialsPath} is not valid JSON. The file was left unchanged.",
+                ex);
+        }
     }
 
     private static GitHubCredentialSnapshot DecodeSnapshot(

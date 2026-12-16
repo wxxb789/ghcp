@@ -74,11 +74,19 @@ public sealed class GhcProxyImportTests
             await Assert.That(rawDest["extraRoot"]!.GetValue<int>()).IsEqualTo(42);
             await Assert.That(rawDest["accounts"]!["work"]!["extraAccount"]!.GetValue<string>()).IsEqualTo("preserved");
 
-            // On Windows the stored value must be DPAPI wrapped (checked via protector type, no OS check outside Platform/).
             string storedTokenValue = rawDest["accounts"]!["work"]!["githubToken"]!.GetValue<string>();
             ICredentialProtector protector = sp.GetRequiredService<ICredentialProtector>();
-            bool expectsEnvelope = protector.Protect("Z2h1X0ZBS0VfaW1wb3J0XzAwMDE=", "work").StartsWith("dpapi:v1:", StringComparison.Ordinal);
-            await Assert.That(storedTokenValue.StartsWith("dpapi:v1:", StringComparison.Ordinal)).IsEqualTo(expectsEnvelope);
+            if (string.Equals(protector.GetType().Name, "WindowsCredentialProtector", StringComparison.Ordinal))
+            {
+                await Assert.That(storedTokenValue.StartsWith("dpapi:v1:", StringComparison.Ordinal)).IsTrue();
+                string canonical = protector.Unprotect(storedTokenValue, "work", destCred);
+                string decoded = GitHubTokenCodec.DecodeCanonical(canonical, "work", destCred);
+                await Assert.That(decoded).IsEqualTo("ghu_FAKE_import_0001");
+            }
+            else
+            {
+                await Assert.That(storedTokenValue).IsEqualTo("Z2h1X0ZBS0VfaW1wb3J0XzAwMDE=");
+            }
         }
         finally
         {

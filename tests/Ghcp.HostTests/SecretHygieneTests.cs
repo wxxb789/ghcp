@@ -33,6 +33,7 @@ public sealed class SecretHygieneTests
 
             int exchanges = 0;
             bool failNextExchange = false;
+            var failedRefreshObserved = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
             var handler = new DelegateHttpHandler((req, _) =>
             {
                 string path = req.RequestUri!.AbsolutePath;
@@ -57,6 +58,7 @@ public sealed class SecretHygieneTests
                     if (failNextExchange)
                     {
                         failNextExchange = false;
+                        failedRefreshObserved.TrySetResult();
                         return Task.FromResult(new HttpResponseMessage(HttpStatusCode.Unauthorized));
                     }
 
@@ -114,13 +116,11 @@ public sealed class SecretHygieneTests
             using HttpResponseMessage replayed = await dispatcher.PostAsync(bearerSource, "chat/completions", "{}"u8.ToArray(), CancellationToken.None);
             await Assert.That((int)replayed.StatusCode).IsEqualTo(200);
 
-            // Trigger a failed refresh via scheduled refresh
+            // Trigger a failed refresh via scheduled refresh and wait deterministically until it actually runs.
             failNextExchange = true;
             clock.Advance(TimeSpan.FromSeconds(1440));
-            for (int i = 0; i < 20; i++)
-            {
-                await Task.Delay(5, ct);
-            }
+            await failedRefreshObserved.Task.WaitAsync(ct);
+            await WaitUntilAsync(() => logProvider.Messages.Any(m => m.Contains("Scheduled Copilot token refresh failed", StringComparison.Ordinal)), ct);
 
             string allLogs = string.Join("\n", logProvider.Messages);
             string allConsole = consoleOut.ToString() + "\n" + consoleErr.ToString();
@@ -138,6 +138,15 @@ public sealed class SecretHygieneTests
         finally
         {
             DeleteDirectory(tempDir);
+        }
+    }
+
+    private static async Task WaitUntilAsync(Func<bool> condition, CancellationToken ct)
+    {
+        while (!condition())
+        {
+            ct.ThrowIfCancellationRequested();
+            await Task.Yield();
         }
     }
 

@@ -41,7 +41,9 @@ indefinitely, stored owner-only on every tier-1 OS. This first OS-specific goal 
 - **Behavior pins** (ghc-proxy unless marked delta):
   - Origins: `--github-token` > `GHCP_GITHUB_TOKEN` > store (`activeAccount`); `GH_TOKEN` never read; flag/env
     never write the store. Store origin with no credential, or `/user` answering 401/403, runs the device flow
-    and persists. An active account with `gheDomain` is refused (exit 1, "GHE accounts need Goal 0013").
+    and persists when the terminal is interactive, and otherwise exits 2 with a message pointing at
+    `--github-token`, `GHCP_GITHUB_TOKEN`, or `ghcp auth`. An active account with `gheDomain` is refused
+    (exit 1, "GHE accounts need Goal 0013").
   - Device flow: poll every `interval + 1` s; `authorization_pending` continues; `slow_down` adds 5 s,
     cumulative. `expired_token`, `access_denied`, any other `error`, a malformed 200 body, or passing the
     code's `expires_in` stops with the error named and nothing written (delta D10). A poll 5xx or transport
@@ -96,7 +98,7 @@ indefinitely, stored owner-only on every tier-1 OS. This first OS-specific goal 
    | Store writes | fresh file byte-equal to `Fixtures/GitHubTokenStore/fresh-default.json`; unknown fields survive; writer throws mid-write, so the target stays byte-identical with no temp left; 16 concurrent saves keep 16 accounts | non-atomic write; writer gate removed |
    | Platform | `0600`/`0700` and repair of `0755`/`0644` (Unix); DPAPI envelope round-trip; a tampered envelope names the account; protected DACL and repair (Windows); registration picks this OS's types; `OpenUrl` refuses `file:`, `javascript:` and non-loopback `http` | identity protector on Windows; no `UnixCreateMode`; no DACL protection; scheme check removed |
    | Device flow | pending (polls at interval+1); slow_down (+5 s, twice = +10 s); expired_token; access_denied; deadline; 500 and transport error (keeps polling); malformed JSON; wrong device code; `/user` 401 (nothing written) | slow_down ignored; terminal errors treated as pending; deadline removed |
-   | Origins | precedence table; `GH_TOKEN` alone (no token, exit 2); flag origin never writes; no credential runs device flow; `/user` 401 re-auths; `gheDomain` refused; bad or `m365` account name (exit 2, no write) | `GH_TOKEN` read; flag origin persisted |
+   | Origins | precedence table; `GH_TOKEN` alone is ignored (runs device flow when interactive without sending `GH_TOKEN`, exits 2 when non-interactive); flag origin never writes; no credential runs device flow when interactive; `/user` 401 re-auths; `gheDomain` refused; bad or `m365` account name (exit 2, no write) | `GH_TOKEN` read; flag origin persisted |
    | Refresh | `refresh_in` 1500: none at 1439 s, one at 1440 s; `refresh_in` 50: at 30 s; a failure keeps the old token, retry at +45 s; 503 backoff 5/10/20/40; 401 not retried; a clock jump past `expires_at` with no timer due refreshes before dispatch (chat carries token `0002`); account-type table plus invalid `-a` | skew or floor removed; pre-dispatch check removed; 401 retried |
    | 401 | one refresh and one replay (client gets 200); the replay's 401 is returned, exchanges = 2; 10 concurrent 401s, exchanges = 2, one replay each; a failed refresh returns the original 401 | retry removed; retry loop; single flight removed |
    | Import | reading back yields the decoded token (Windows: an envelope); invalid Base64 aborts with no dest dir; legacy `githubToken` and migration backup refused; existing dest refused; `gheDomain` and unknown fields kept; source hashes unchanged | Base64 decode skipped; write before validate |

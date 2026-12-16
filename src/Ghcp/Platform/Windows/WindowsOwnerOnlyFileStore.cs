@@ -18,11 +18,13 @@ public sealed class WindowsOwnerOnlyFileStore : IOwnerOnlyFileStore
     private const int ErrorLockViolationHResult = unchecked((int)0x80070021);
 
     private readonly TimeProvider _timeProvider;
+    private readonly Action<int>? _onRenameRetry;
 
-    public WindowsOwnerOnlyFileStore(TimeProvider timeProvider)
+    public WindowsOwnerOnlyFileStore(TimeProvider timeProvider, Action<int>? onRenameRetry = null)
     {
         ArgumentNullException.ThrowIfNull(timeProvider);
         _timeProvider = timeProvider;
+        _onRenameRetry = onRenameRetry;
     }
 
     public void EnsureDirectory(string directoryPath)
@@ -107,10 +109,12 @@ public sealed class WindowsOwnerOnlyFileStore : IOwnerOnlyFileStore
             }
             catch (IOException ex) when (IsSharingViolation(ex))
             {
+                _onRenameRetry?.Invoke(attempt);
                 await Task.Delay(RenameRetryDelays[attempt], _timeProvider, cancellationToken);
             }
             catch (UnauthorizedAccessException)
             {
+                _onRenameRetry?.Invoke(attempt);
                 await Task.Delay(RenameRetryDelays[attempt], _timeProvider, cancellationToken);
             }
         }

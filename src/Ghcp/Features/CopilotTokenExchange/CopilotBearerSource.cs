@@ -28,6 +28,7 @@ public sealed partial class CopilotBearerSource : IUpstreamBearerSource, IAsyncD
 
     private readonly object _gate = new();
     private readonly CancellationTokenSource _shutdownCts = new();
+    private readonly Action? _onRefreshCallerEntered;
     private UpstreamBearer? _current;
     private Task<bool>? _inFlightRefresh;
     private DateTimeOffset? _lastRefreshFinishedAt;
@@ -43,7 +44,8 @@ public sealed partial class CopilotBearerSource : IUpstreamBearerSource, IAsyncD
         TimeProvider timeProvider,
         bool showToken,
         TextWriter consoleOut,
-        ILogger<CopilotBearerSource> logger)
+        ILogger<CopilotBearerSource> logger,
+        Action? onRefreshCallerEntered = null)
     {
         ArgumentNullException.ThrowIfNull(gitHubApiBaseUrl);
         ArgumentException.ThrowIfNullOrEmpty(gitHubToken);
@@ -60,12 +62,16 @@ public sealed partial class CopilotBearerSource : IUpstreamBearerSource, IAsyncD
         _showToken = showToken;
         _consoleOut = consoleOut;
         _logger = logger;
+        _onRefreshCallerEntered = onRefreshCallerEntered;
     }
 
     public static TimeSpan ComputeRefreshDelay(int refreshInSeconds)
     {
-        TimeSpan candidate = TimeSpan.FromSeconds(refreshInSeconds - RefreshSkewSeconds);
-        return candidate < MinimumRefreshDelay ? MinimumRefreshDelay : candidate;
+        long clampedSeconds = Math.Clamp(
+            (long)refreshInSeconds - RefreshSkewSeconds,
+            (long)MinimumRefreshDelay.TotalSeconds,
+            CopilotTokenExchanger.MaximumRefreshInSeconds);
+        return TimeSpan.FromSeconds(clampedSeconds);
     }
 
     public async Task InitializeAsync(CancellationToken cancellationToken)
@@ -76,7 +82,8 @@ public sealed partial class CopilotBearerSource : IUpstreamBearerSource, IAsyncD
             _accountType,
             _httpClientFactory,
             _timeProvider,
-            cancellationToken);
+            cancellationToken,
+            detail => LogLeaseFieldClamped(_logger, detail));
 
         lock (_gate)
         {
@@ -181,6 +188,7 @@ public sealed partial class CopilotBearerSource : IUpstreamBearerSource, IAsyncD
             _ = ExecuteOnDemandRefreshAsync(toStart);
         }
 
+        _onRefreshCallerEntered?.Invoke();
         return await sharedTask.WaitAsync(cancellationToken);
     }
 
@@ -281,7 +289,8 @@ public sealed partial class CopilotBearerSource : IUpstreamBearerSource, IAsyncD
                     _accountType,
                     _httpClientFactory,
                     _timeProvider,
-                    cancellationToken);
+                    cancellationToken,
+                    detail => LogLeaseFieldClamped(_logger, detail));
             }
             catch (CopilotTokenExchangeException ex) when (ex.IsTransient && attempt < TransientBackoffDelays.Length)
             {

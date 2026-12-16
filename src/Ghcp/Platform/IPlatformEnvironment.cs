@@ -7,4 +7,6 @@ public interface IPlatformEnvironment
     string GetHomeDirectory();
 
     string GetLocalAppDataDirectory();
+
+    bool IsInteractiveTerminal => false;
 }

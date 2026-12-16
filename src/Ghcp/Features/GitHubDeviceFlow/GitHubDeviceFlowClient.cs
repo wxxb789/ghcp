@@ -14,6 +14,7 @@ public sealed partial class GitHubDeviceFlowClient
     public const string DeviceGrantType = "urn:ietf:params:oauth:grant-type:device_code";
 
     private static readonly TimeSpan RequestTimeout = TimeSpan.FromSeconds(30);
+    public static readonly TimeSpan MaxPollRequestTimeout = TimeSpan.FromSeconds(30);
 
     private readonly IHttpClientFactory _httpClientFactory;
     private readonly TimeProvider _timeProvider;
@@ -52,8 +53,7 @@ public sealed partial class GitHubDeviceFlowClient
         };
         CopilotHeaders.ApplyGitHubStandard(request);
 
-        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-        timeout.CancelAfter(RequestTimeout);
+        using TimeoutScope timeout = CreateTimeoutScope(RequestTimeout, cancellationToken);
 
         try
         {
@@ -118,10 +118,15 @@ public sealed partial class GitHubDeviceFlowClient
         {
             cancellationToken.ThrowIfCancellationRequested();
 
-            if (_timeProvider.GetUtcNow() >= deadline)
+            DateTimeOffset pollStartedAt = _timeProvider.GetUtcNow();
+            if (pollStartedAt >= deadline)
             {
                 throw new GitHubDeviceFlowException("Device authorization failed: expired_token (device code expired).");
             }
+
+            TimeSpan remainingBeforePoll = deadline - pollStartedAt;
+            TimeSpan pollTimeout = ComputePollRequestTimeout(intervalSeconds, remainingBeforePoll);
+            using TimeoutScope requestTimeout = CreateTimeoutScope(pollTimeout, cancellationToken);
 
             using var request = new HttpRequestMessage(HttpMethod.Post, new Uri(githubBaseUrl, "login/oauth/access_token"))
             {
@@ -134,13 +139,13 @@ public sealed partial class GitHubDeviceFlowClient
 
             try
             {
-                response = await client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
+                response = await client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, requestTimeout.Token);
             }
             catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
             {
                 throw;
             }
-            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or IOException)
+            catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException or IOException)
             {
                 LogPollTransientTransport(_logger, ex.GetType().Name, intervalSeconds);
                 retryTransient = true;
@@ -163,7 +168,27 @@ public sealed partial class GitHubDeviceFlowClient
                     }
                     else
                     {
-                        byte[] body = await response.Content.ReadAsByteArrayAsync(cancellationToken);
+                        byte[] body;
+                        try
+                        {
+                            body = await response.Content.ReadAsByteArrayAsync(requestTimeout.Token);
+                        }
+                        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+                        {
+                            throw;
+                        }
+                        catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException or IOException)
+                        {
+                            LogPollTransientTransport(_logger, ex.GetType().Name, intervalSeconds);
+                            body = [];
+                            retryTransient = true;
+                        }
+
+                        if (retryTransient)
+                        {
+                            goto ScheduleNextPoll;
+                        }
+
                         PollParseResult parsed = ParsePollBody(body);
 
                         if (parsed.Malformed)
@@ -195,6 +220,7 @@ public sealed partial class GitHubDeviceFlowClient
                 }
             }
 
+        ScheduleNextPoll:
             DateTimeOffset now = _timeProvider.GetUtcNow();
             if (now >= deadline)
             {
@@ -229,8 +255,7 @@ public sealed partial class GitHubDeviceFlowClient
         using var request = new HttpRequestMessage(HttpMethod.Get, new Uri(githubApiBaseUrl, "user"));
         CopilotHeaders.ApplyGitHubUserApi(request, githubToken);
 
-        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-        timeout.CancelAfter(RequestTimeout);
+        using TimeoutScope timeout = CreateTimeoutScope(RequestTimeout, cancellationToken);
 
         try
         {
@@ -312,6 +337,53 @@ public sealed partial class GitHubDeviceFlowClient
 
         GitHubUserIdentity identity = await GetUserAsync(githubApiBaseUrl, accessToken, cancellationToken);
         return (accessToken, identity);
+    }
+
+    internal static TimeSpan ComputePollRequestTimeout(int intervalSeconds, TimeSpan remainingUntilDeadline)
+    {
+        // Bounded by min(MaxPollRequestTimeout, remainingUntilDeadline, max(1s, intervalSeconds)):
+        // shorter than interval + slack and never exceeding the code's expires_in deadline.
+        TimeSpan intervalCap = TimeSpan.FromSeconds(Math.Max(1, intervalSeconds));
+        TimeSpan cap = intervalCap < MaxPollRequestTimeout ? intervalCap : MaxPollRequestTimeout;
+        return remainingUntilDeadline < cap ? remainingUntilDeadline : cap;
+    }
+
+    private TimeoutScope CreateTimeoutScope(TimeSpan delay, CancellationToken cancellationToken) =>
+        new(delay, _timeProvider, cancellationToken);
+
+    private readonly struct TimeoutScope : IDisposable
+    {
+        private readonly CancellationTokenSource _cts;
+        private readonly ITimer _timer;
+
+        public TimeoutScope(TimeSpan delay, TimeProvider timeProvider, CancellationToken cancellationToken)
+        {
+            _cts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+            _timer = timeProvider.CreateTimer(
+                static state =>
+                {
+                    try
+                    {
+                        ((CancellationTokenSource)state!).Cancel();
+                    }
+                    catch (ObjectDisposedException)
+                    {
+                    }
+                },
+                _cts,
+                delay,
+                Timeout.InfiniteTimeSpan);
+        }
+
+        public CancellationToken Token => _cts.Token;
+
+        public bool IsCancellationRequested => _cts.IsCancellationRequested;
+
+        public void Dispose()
+        {
+            _timer.Dispose();
+            _cts.Dispose();
+        }
     }
 
     private static ByteArrayContent CreateJsonContent(byte[] bytes)

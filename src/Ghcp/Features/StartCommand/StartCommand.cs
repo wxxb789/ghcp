@@ -86,50 +86,6 @@ public static class StartCommand
         return command;
     }
 
-    public static bool TryResolve(
-        StartCommandOptions requested,
-        string? environmentToken,
-        string? environmentApiBaseUrl,
-        out GhcpRuntimeOptions? options,
-        out string? error)
-    {
-        options = null;
-        error = null;
-
-        if (!TryValidateSettings(
-                requested,
-                environmentApiBaseUrl,
-                environmentBaseUrl: null,
-                out Uri? apiBaseUri,
-                out _,
-                out error))
-        {
-            return false;
-        }
-
-        string token = !string.IsNullOrWhiteSpace(requested.GitHubToken)
-            ? requested.GitHubToken.Trim()
-            : (environmentToken ?? string.Empty).Trim();
-
-        if (string.IsNullOrWhiteSpace(token))
-        {
-            error = "no GitHub token: pass --github-token or set " + GhcpEnvironment.GitHubToken;
-            return false;
-        }
-
-        options = new GhcpRuntimeOptions
-        {
-            Host = requested.Host,
-            Port = requested.Port,
-            GitHubToken = token,
-            GitHubApiBaseUrl = apiBaseUri!,
-            AccountType = requested.AccountType ?? "individual",
-            ShowToken = requested.ShowToken,
-        };
-
-        return true;
-    }
-
     public static bool TryValidateSettings(
         StartCommandOptions requested,
         string? environmentApiBaseUrl,
@@ -175,7 +131,7 @@ public static class StartCommand
         return true;
     }
 
-    public static async Task<ResolvedStartOrigin> ResolveOriginAsync(
+    public static async Task<string> ResolveOriginAsync(
         StartCommandOptions requested,
         IPlatformEnvironment environment,
         Uri githubBaseUrl,
@@ -183,7 +139,6 @@ public static class StartCommand
         IAppDataLocation appDataLocation,
         GitHubTokenStore.GitHubTokenStore tokenStore,
         GitHubDeviceFlowClient deviceFlow,
-        bool allowDeviceFlow,
         TextWriter consoleOut,
         TextWriter consoleError,
         CancellationToken cancellationToken)
@@ -204,7 +159,7 @@ public static class StartCommand
                 consoleOut.WriteLine($"GitHub token: {flagToken}");
             }
 
-            return new ResolvedStartOrigin(GitHubTokenOriginKind.Flag, flagToken);
+            return flagToken;
         }
 
         string? envToken = environment.GetVariable(GhcpEnvironment.GitHubToken);
@@ -216,7 +171,7 @@ public static class StartCommand
                 consoleOut.WriteLine($"GitHub token: {trimmedEnvToken}");
             }
 
-            return new ResolvedStartOrigin(GitHubTokenOriginKind.Environment, trimmedEnvToken);
+            return trimmedEnvToken;
         }
 
         string credentialsPath = GitHubTokenStore.GitHubTokenStore.CredentialsPath(appDataLocation.GetAppDirectory());
@@ -240,7 +195,7 @@ public static class StartCommand
                     consoleOut.WriteLine($"GitHub token: {stored.GitHubToken}");
                 }
 
-                return new ResolvedStartOrigin(GitHubTokenOriginKind.Store, stored.GitHubToken);
+                return stored.GitHubToken;
             }
             catch (GitHubDeviceFlowException ex) when (ex.IsAuthError)
             {
@@ -248,7 +203,7 @@ public static class StartCommand
             }
         }
 
-        if (!allowDeviceFlow)
+        if (!environment.IsInteractiveTerminal)
         {
             throw new StartOriginUsageException(
                 "no GitHub token: pass --github-token, set " + GhcpEnvironment.GitHubToken + ", or run `ghcp auth`");
@@ -271,7 +226,7 @@ public static class StartCommand
             warning => consoleError.WriteLine("ghcp: warning: " + warning),
             cancellationToken);
 
-        return new ResolvedStartOrigin(GitHubTokenOriginKind.Store, authorizedToken);
+        return authorizedToken;
     }
 
     // security.md "Network exposure": a non-loopback bind needs a warning that the Copilot quota is shared.
@@ -317,10 +272,10 @@ public static class StartCommand
 
         try
         {
-            ResolvedStartOrigin origin;
+            string gitHubToken;
             await using (ServiceProvider provider = bootstrapServices.BuildServiceProvider())
             {
-                origin = await ResolveOriginAsync(
+                gitHubToken = await ResolveOriginAsync(
                     requested,
                     environment,
                     githubBaseUri!,
@@ -328,7 +283,6 @@ public static class StartCommand
                     provider.GetRequiredService<IAppDataLocation>(),
                     provider.GetRequiredService<GitHubTokenStore.GitHubTokenStore>(),
                     provider.GetRequiredService<GitHubDeviceFlowClient>(),
-                    allowDeviceFlow: true,
                     consoleOut,
                     consoleError,
                     cancellationToken);
@@ -338,7 +292,7 @@ public static class StartCommand
             {
                 Host = requested.Host,
                 Port = requested.Port,
-                GitHubToken = origin.GitHubToken,
+                GitHubToken = gitHubToken,
                 GitHubApiBaseUrl = apiBaseUri!,
                 AccountType = requested.AccountType ?? "individual",
                 ShowToken = requested.ShowToken,
