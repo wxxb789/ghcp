@@ -37,6 +37,6 @@ snapshots (`contract/dashboard/*.schema.json`). The TS client is generated from 
    - `bench compare` of S1 before/after reports no regression.
 2. **Judging artifact.** `build.fsx gate`; compare output.
 3. **Failure control.** Recording must stay allocation-light. A regression is fixed, not waived.
-4. **Out of scope.** Svelte views (0017-0018); M365 routes (0019).
+4. **Out of scope.** Svelte views (0017-0018); M365 routes (0019b).
 5. **Evidence plan.** A projection -> test table; redaction evidence; compare output.
 6. **Mergeable alone.** Yes (API usable with curl).

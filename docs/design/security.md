@@ -107,7 +107,8 @@ paths and token *presence*, never values.
   - A version bump is a separate, re-spiked PR.
 - Backend B loads only OS components (`combase.dll`, the WAM runtime classes) and downloads nothing.
 - Interactive sign-in (WAM account picker) happens only on an explicit dashboard sign-in action
-  (ghc-proxy parity), never on a request path.
+  (ghc-proxy parity) or an explicit `ghcp m365 login` (ghcp-only, Goal 0019), never on a request path.
+  `ghcp m365 token` prints only the serving backend, token length and expiry.
 
 ## Token origins
 

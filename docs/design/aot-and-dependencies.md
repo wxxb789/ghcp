@@ -93,7 +93,7 @@ field pins pnpm): `svelte` 5.x, `vite`, `@sveltejs/vite-plugin-svelte`, `typescr
 - **Reachability.** Both backends live in `Platform/Windows/` behind `[SupportedOSPlatform("windows")]`,
   selected in `PlatformRegistration` behind `OperatingSystem.IsWindows()`. ILC folds that check per RID,
   and evidence "Fold test" shows a guarded MSAL graph removed from a win-x64 binary. Goal 0019 measures
-  the Unix delta.
+  the Unix delta (<= 0.2 MB; 0019a keeps it in that budget).
 - **Order.** `m365.authBackends`, default `["winrt", "msal"]`: B first, A only when B fails (slice-map.md
   `M365BrokerChain`).
 - **Backend B (primary), `WinRtM365TokenBroker`: WAM through WinRT.**
@@ -167,7 +167,7 @@ field pins pnpm): `svelte` 5.x, `vite`, `@sveltejs/vite-plugin-svelte`, `typescr
   - *Attribution (R3-4).* `MsalRuntimeNative.cs` starts with a comment carrying the full MIT notice
     ("Copyright (c) Microsoft Corporation" + permission text), the source
     `pymsalruntime-0.15.0a1.tar.gz` `build_resources/MSALRuntime*.h` and its SHA-256 `7c130097...190d`.
-    `THIRD_PARTY_NOTICES.md` (repo root, lands with 0019) carries the same entry. `release.yml` (0021)
+    `THIRD_PARTY_NOTICES.md` (repo root, lands with 0019a) carries the same entry. `release.yml` (0021)
     packs that file next to `ghcp[.exe]` in every release archive. That file is a text notice, not code,
     so the single-binary rule holds.
   - *Function set* (`MsalRuntimeNative`, 33 entries, all from the headers): `Startup`, `Shutdown`,
@@ -218,7 +218,7 @@ field pins pnpm): `svelte` 5.x, `vite`, `@sveltejs/vite-plugin-svelte`, `typescr
         (N5-3, N6-3): `OnComplete` only stores its outcome; on a start error the start path releases any
         stored result handle and publishes the mapped error; on a start success, whichever of
         start-return and `OnComplete` runs second publishes the stored outcome. It frees the cookie at
-        once except for a start call not yet verified under 0019 CL-9, which keeps the cookie until a
+        once except for a start call not yet verified under 0019a CL-9, which keeps the cookie until a
         callback or process exit (N6-4). It maps the error immediately, never
         waits for a callback, arms no deadline and never counts as abandoned. This is the measured
         behavior of the pinned DLL, not a header contract (the headers say nothing): with an invalid
@@ -256,7 +256,7 @@ field pins pnpm): `svelte` 5.x, `vite`, `@sveltejs/vite-plugin-svelte`, `typescr
       then `Shutdown`.
     - No `SignIn*`/`AcquireToken*`/`DiscoverAccounts*` call runs in CI.
     - If `Startup` fails on the Server runner, the test fails with that cause. It is not skipped: the
-      0019 activation check runs it once on `windows-latest` first.
+      0019a activation check runs it once on `windows-latest` first.
   - *Pins* (`MsalRuntimePins`, source constants): NativeInterop version `0.20.7`; SHA-256 of the signed
     `.nupkg` as nuget.org serves it (`f3a24b5f...4269`), a cheap pre-parse gate. If nuget.org re-signs
     packages (it did in 2018), this pin fails and A is `Unavailable` with cause `nupkg pin mismatch` (B
@@ -356,7 +356,7 @@ field pins pnpm): `svelte` 5.x, `vite`, `@sveltejs/vite-plugin-svelte`, `typescr
       `SetEnvironmentVariable`, so this is checked, not assumed.
       - Evidence: spike C with the call made first ran the full flow. A bare-name `LoadLibraryW` of a
         decoy DLL in the exe dir or the CWD loads without the call and fails with 126 after it.
-      - The 0019 test is that decoy check; there is no getter to read the setting back.
+      - The 0019a test is that decoy check (CL-8); there is no getter to read the setting back.
   - *When* (N-7):
     - `ghcp m365 install` installs explicitly and reports.
     - Otherwise A's install state is `Installable` (not installed, not in backoff). A request that reaches
@@ -382,7 +382,8 @@ field pins pnpm): `svelte` 5.x, `vite`, `@sveltejs/vite-plugin-svelte`, `typescr
 - **Guards.**
   - `platform-guard` (R9): `LibraryImport`/`DllImport`, `NativeLibrary`, `UnmanagedCallersOnly` and
     function-pointer types appear only under `Platform/`.
-  - **`dependency-guard`** (new, lands with 0019 in the `lockfile-guard` family) fails when any of these
+  - **`dependency-guard`** (new, `lockfile-guard` family; lands with 0019 for the source half and file names, 0019a adds the
+    embedded-`msalruntime` and compiled-in NativeInterop checks) fails when any of these
     appears:
     - a `Microsoft.Identity.Client.NativeInterop` or `Microsoft.Identity.Client.Broker` id (and, D17, any
       `Microsoft.Identity.Client*` id) in any `*.csproj`, `Directory.Packages.props`, `*.props`/`*.targets`
