@@ -8,6 +8,7 @@ module DotNet =
 
     let environment : (string * string option) list =
         [ "DOTNET_CLI_TELEMETRY_OPTOUT", Some "1"
+          "TESTINGPLATFORM_TELEMETRY_OPTOUT", Some "1"
           "DOTNET_NOLOGO", Some "1"
           "DOTNET_SKIP_FIRST_TIME_EXPERIENCE", Some "1" ]
 

@@ -19,7 +19,8 @@ Parity rows:
 - the `config.json` pipeline (reader), env vars (`MODEL_FALLBACK_CLAUDE_*`, proxy env), `GET /`, `GET /health`;
 - `GET /models` root+v1, `GET /token`, `GET /usage`, the model catalog;
 - `start --verbose/-v`, the startup banner, graceful drain;
-- `start --proxy-env` / `GHCP_USE_ENV_PROXY=1` (`UpstreamProxyMode`), `extraCaCertsPath`.
+- `start --proxy-env` / `GHCP_USE_ENV_PROXY=1` (`UpstreamProxyMode`); `extraCaCertsPath` moved to
+  [0004c](0004c-upstream-trust-socks-proxy.md).
 
 Reference: ghc-proxy v0.12.6, `a2ace26`. **Node is the baseline runtime** for every runtime-dependent behavior: under
 Bun, `initProxyFromEnv` returns early (`src/cli/proxy.ts:6-7`), and Bun's `fetch` reads the proxy env whatever
@@ -169,7 +170,7 @@ Split out by operator decision 2026-12-16:
   | upstreamProxyMode | `--proxy-env` (`start`) | `GHCP_USE_ENV_PROXY` | - | `Off`; either source sets `Environment` |
   | githubApiBaseUrl | `--github-api-base-url` | `GHCP_GITHUB_API_BASE_URL` | `githubApiBaseUrl` | `https://api.github.com/` |
   | githubBaseUrl | `--github-base-url` | `GHCP_GITHUB_BASE_URL` | `githubBaseUrl` | `https://github.com/` |
-  | extraCaCertsPath | - | `GHCP_EXTRA_CA_CERTS` | `extraCaCertsPath` | none |
+  | extraCaCertsPath (moved to 0004c) | - | `GHCP_EXTRA_CA_CERTS` | `extraCaCertsPath` | none |
   | editorVersionUrl | - | `GHCP_EDITOR_VERSION_URL` | `editorVersionUrl` | ghc-proxy PKGBUILD URL; `off` disables (consumer 0004b) |
   | editorVersionLocalProbe | - | - | `editorVersionLocalProbe` (boolean) | `true` (consumer 0004b) |
   | modelFallback.claude{Opus,Sonnet,Haiku} | - | `MODEL_FALLBACK_CLAUDE_*` (empty means unset) | `modelFallback.*` | `claude-*-5.5`, with the legacy rule of `model-resolver.ts:31-52` applied against the catalog |
@@ -198,7 +199,11 @@ Split out by operator decision 2026-12-16:
   `<option>=<value> (<source>)`. The GitHub token renders as `<set>` or `<unset>`, and URL user info is masked.
   Without `--verbose` the level stays Warning and no dump is written.
 
-### Upstream trust (`extraCaCertsPath`; all upstream TLS, reused by 0004b and 0019a)
+### Upstream trust (`extraCaCertsPath`; all upstream TLS, reused by 0004b and 0019a) — moved to 0004c
+
+> **Moved to [0004c](0004c-upstream-trust-socks-proxy.md) by the 2026-12-16 cut.** The clause and its proof row
+> are owned by 0004c. This build registers `extraCaCertsPath` as a pending key (owner 0004c) and warns when
+> `extraCaCertsPath` or `GHCP_EXTRA_CA_CERTS` is present; it does not apply trust anchors.
 
 - The PEM bundle at `GHCP_EXTRA_CA_CERTS` > `extraCaCertsPath` adds trust anchors for every named upstream client
   (GitHub, Copilot). The system roots stay trusted, and validation is never disabled: a chain that fails for any
@@ -382,7 +387,7 @@ Split out by operator decision 2026-12-16:
    | Hard-fail keys | `accountRouting`: an extra key; an empty `defaultAccount`; `baseHostname` set to `127.0.0.1`, `127.1`, `foo.123`, `bad host!` or a 64-character label; every `domain-to-ascii.json` row (valid rows accepted with their normalized form, `a%41.localhost` included); account `-x`; `A.localhost` and `a.localhost.` (a duplicate after normalization); a hostname equal to the base. Each exits 1 with the reason in `start` and `auth` (0004b adds `check-usage`). A valid one is refused by `start` (0013 message) and ignored by `auth`. `m365`: `http://`, a non-Microsoft host or user info exits 1; a valid object with an extra sub-key keeps it; duplicate `endpoints` are deduplicated. `gheDomain` `"x.ghe.com"` exits 1 in `start` and `auth`, while `""` is accepted. In the file, `githubApiBaseUrl` or `githubBaseUrl` set to `http://example.test`, `ftp://h`, `https://u:p@h/` or `https://h/?q` exits 1 naming the key with no `u:p` in the output; `http://127.0.0.1:1/` and `https://ghe.test/` are accepted | hard-fail downgraded to a warning; raw schema only (no normalization); a base-URL key falling back to the default; user info echoed |
    | Pending keys | every registry key is either consumed or names a goal; a file using three pending keys gives one warning naming all three | warning removed; a registry entry without an owner |
    | Integers and exit codes | through `GhcpCli.InvokeAsync`: `--port` with ` 8080 `, `+80`, `80.0`, `0x50`, `0`, `65536`, empty, `-p 1`; `start --bogus`; `nosuchcmd`; `start --port` (missing value); `auth --account -x`. Each failure exits 2 with its message on stderr | `int.Parse` with a culture or with signs allowed; default parse-error exit 1 restored; `Option<int>` kept |
-   | Trust | a temp CA and a leaf for `127.0.0.1` on loopback Kestrel: with `GHCP_EXTRA_CA_CERTS`, the exchange and catalog succeed; without it, exit 1 with a TLS error; a leaf from a second CA is still refused; a file-key path, a missing path and a PEM without a certificate exit 1 naming the key | validation disabled; custom roots replacing the chain policy for every error; missing path ignored |
+   | Trust (moved to 0004c) | a temp CA and a leaf for `127.0.0.1` on loopback Kestrel: with `GHCP_EXTRA_CA_CERTS`, the exchange and catalog succeed; without it, exit 1 with a TLS error; a leaf from a second CA is still refused; a file-key path, a missing path and a PEM without a certificate exit 1 naming the key | validation disabled; custom roots replacing the chain policy for every error; missing path ignored |
    | Catalog and `/models` | exact bytes against `Fixtures/ModelsList/models.json` (key order, `created_at`, omitted `owned_by`); `/v1/models` equal; a cold cache loads; 10 concurrent cold requests make 1 upstream fetch; against a failing upstream, 10 concurrent cold requests make exactly 10 sequential fetches (never 2 at once) and each gets an error; 429 with `retry-after` passes it through; 401 then 200 replays once; an unindexable 200 gives 500 `type:"error"` on the lazy path and exit 1 at startup; normalized and duplicate-id lookups; `x-github-api-version: 2026-08-01` captured | single flight removed; failure cached; failure fanned out to every waiter; projection key renamed |
    | Operator routes | `/` text; `/health` before and after the catalog loads; `/token` and `/usage` from `127.0.0.1`, `127.1.2.3`, `::1` and `::ffff:127.0.0.1` give 200; from `10.0.0.1`, `::ffff:10.0.0.1`, `0.0.0.0` and an unset (null) `RemoteIpAddress` they give 403 with the exact body and 0 upstream calls; `/usage` returns the upstream bytes verbatim (`1.0`, whitespace, key order) with the upstream `Content-Type`; an invalid JSON 200 gives 500; a `/usage` upstream 500 gets the envelope; `/v1/token` is 404 | guard removed; `IPAddress.IsLoopback` alone (mapped addresses refused); guard placed after the upstream call |
    | Env proxy | a CodecTests table over `getProxyForUrl`: lowercase over uppercase, `all_proxy`, no scheme, `*`, `.suffix`, `*suffix`, `host:port`, whitespace separators, an IPv6 literal, loopback proxied. Real sockets: with `--proxy-env` and with env mode, the token exchange, catalog and chat go through the stub (its log holds the mock authority). User info `u:p` reaches the stub as `Proxy-Authorization: Basic dTpw`. A `NO_PROXY` match leaves the log empty, and so does `Off` with `HTTP_PROXY` set. `socks5://` and `socks://` select SOCKS5 (unit-asserted on the built proxy). `socks4://h:1` and `::bad` exit 1 naming the variable, with no user info printed | `UseProxy` left false; `NO_PROXY` ignored; silent direct fallback; SOCKS refused |

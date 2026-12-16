@@ -64,9 +64,10 @@ the quota summary.
   - `IExternalProcessLauncher.RunAsync(fileName, args, deadline, ct)` resolves a bare name against `PATH` read through
     `IPlatformEnvironment`; on Unix the hit must carry an execute bit, as `execvp` requires, and a non-executable hit
     is skipped. It starts the absolute path with `UseShellExecute=false`, no window and stdin closed, captures stdout
-    capped at 64 KiB, and kills the process tree on deadline or cancellation. On Windows it refuses a `.cmd` or
-    `.bat` path (`ArgumentException`) after Win32 name normalization (trailing dots and spaces, case, `::$DATA`), so
-    no batch file is ever spawned.
+    capped at 64 KiB, and kills the process tree on deadline or cancellation. On Windows it is an allowlist: only a
+    target whose name literally ends in `.exe` (ordinal, case-insensitive, nothing after it) starts; every other
+    spelling (trailing Win32-ignored characters, `.cmd`, `.bat`, `.com`, no extension, alternate data streams) is
+    refused with `ArgumentException`, so no batch file is ever spawned.
 
 ### `check-usage` (`CheckUsageCommand`, `check-usage.ts`)
 

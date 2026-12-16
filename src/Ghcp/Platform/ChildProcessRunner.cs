@@ -6,8 +6,8 @@ namespace Ghcp.Platform;
 /// <summary>
 /// The one child-process runner behind <see cref="IExternalProcessLauncher.RunAsync"/>: no shell, no window,
 /// stdin closed, stdout capped, and the tree killed at the deadline. ghc-proxy's <c>execFile</c> equivalent:
-/// Node refuses to start a batch file without a shell (EINVAL, CVE-2024-27980), so Windows refuses
-/// <c>.cmd</c>/<c>.bat</c> instead of ever spawning one.
+/// Node never starts a batch file without a shell (EINVAL, CVE-2024-27980), so Windows starts only a
+/// target whose name literally ends in <c>.exe</c> and refuses everything else.
 /// </summary>
 public static class ChildProcessRunner
 {
@@ -28,20 +28,19 @@ public static class ChildProcessRunner
         ArgumentException.ThrowIfNullOrEmpty(fileName);
         ArgumentNullException.ThrowIfNull(arguments);
 
-        if (rules.RefuseBatchFiles
-            && (IsBatchFile(fileName)))
+        if (rules.RequireExeSuffix && !HasExecutableSuffix(fileName))
         {
             throw new ArgumentException(
-                "refusing to start a batch file without a shell",
+                "refusing to start a target that is not a literal .exe on Windows",
                 nameof(fileName));
         }
 
         string executable = ResolveExecutable(environment, rules.RequireExecutableBit, fileName);
 
-        if (rules.RefuseBatchFiles && IsBatchFile(executable))
+        if (rules.RequireExeSuffix && !HasExecutableSuffix(executable))
         {
             throw new ArgumentException(
-                "refusing to start a batch file without a shell",
+                "refusing to start a target that is not a literal .exe on Windows",
                 nameof(fileName));
         }
 
@@ -98,22 +97,14 @@ public static class ChildProcessRunner
         return new ExternalProcessResult(output, process.ExitCode, TimedOut: false);
     }
 
-    private static bool IsBatchFile(string path)
-    {
-        // Win32 normalizes a name before it looks at the file: trailing dots and spaces are dropped and
-        // `name.cmd::$DATA` names that file's default stream. `fake.cmd.` therefore reaches the very
-        // batch launcher the refusal exists to stop (CVE-2024-27980), so normalize before the check.
-        string name = Path.GetFileName(path);
-        const string AlternateDataStream = "::$DATA";
-        if (name.EndsWith(AlternateDataStream, StringComparison.OrdinalIgnoreCase))
-        {
-            name = name[..^AlternateDataStream.Length];
-        }
-
-        string extension = Path.GetExtension(name.TrimEnd('.', ' '));
-        return string.Equals(extension, ".cmd", StringComparison.OrdinalIgnoreCase)
-            || string.Equals(extension, ".bat", StringComparison.OrdinalIgnoreCase);
-    }
+    // Allowlist, not a batch denylist: the run may only start a PE image the caller named with the
+    // literal `.exe` suffix and nothing after it. Win32 drops trailing dots, spaces, tabs, newlines,
+    // quotes and U+00A0 before it opens a name, and reads `name::$DATA` as that same file, so a
+    // `fake.cmd.` or `fake.cmd\t` spelling reaches the very batch launcher this check exists to stop
+    // (CVE-2024-27980). Requiring the unmodified suffix refuses every one of those spellings along with
+    // `.cmd`, `.bat`, `.com`, extensionless, alternate-data-stream and directory names.
+    private static bool HasExecutableSuffix(string path) =>
+        Path.GetFileName(path).EndsWith(".exe", StringComparison.OrdinalIgnoreCase);
 
     private static string ResolveExecutable(
         IPlatformEnvironment environment,

@@ -325,7 +325,9 @@ its own OS runner.
 ## CI workflows
 
 All workflows: `permissions: contents: read` (release adds `contents: write`), env
-`DOTNET_CLI_TELEMETRY_OPTOUT=1`, `DOTNET_NOLOGO=1`, `DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1`,
+`DOTNET_CLI_TELEMETRY_OPTOUT=1`, `TESTINGPLATFORM_TELEMETRY_OPTOUT=1` (the test platform ships its own
+opt-out; without it a test run connects to `dc.services.visualstudio.com`), `DOTNET_NOLOGO=1`,
+`DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1`,
 actions pinned by full SHA (`actions/checkout`, `actions/setup-dotnet` reading `global.json` plus the exact .NET 10 SDK from `.harness/dotnet10-sdk.txt` for the harness,
 `pnpm/action-setup`, `actions/setup-node`, `actions/upload-artifact`, `actions/download-artifact`,
 `actions/cache`), no secrets except `GITHUB_TOKEN` in release, `concurrency` cancels superseded runs.

@@ -1,14 +1,160 @@
+using System.Diagnostics;
+using System.Net;
+using System.Net.Sockets;
+using System.Text;
 using Ghcp.Hosting;
+using Ghcp.HostTests.Platform;
+using Ghcp.MockUpstream;
 using Ghcp.Platform;
 
 namespace Ghcp.HostTests;
 
 public sealed class GhcpCliTests
 {
-    [Test]
-    public async Task ParserTerminationCannotCutTheThirtySecondDrain()
+    [Test, Timeout(30_000)]
+    [NotInParallel]
+    public async Task ParserTerminationCannotCutTheThirtySecondDrain(CancellationToken ct)
     {
-        await Assert.That(GhcpCli.ProcessTerminationTimeout).IsGreaterThan(TimeSpan.FromSeconds(30));
+        await using HostMockServer mock = await HostMockServer.StartAsync(holdStream: true);
+        string home = Path.Combine(Path.GetTempPath(), $"ghcp-cli-termination-{Guid.NewGuid():N}");
+        Directory.CreateDirectory(home);
+        bool allocatedConsole = false;
+        Process? process = null;
+
+        try
+        {
+            allocatedConsole = HostSignals.PrepareConsole();
+
+            int port = FindFreePort();
+            process = StartProduct(mock.Url, home, port);
+            HostSignals.IgnoreCtrlCInTestProcess();
+
+            var stdout = new StringBuilder();
+            var stderr = new StringBuilder();
+            var bannerReady = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            var shutdownLine = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+
+            process.OutputDataReceived += (_, e) =>
+            {
+                if (e.Data is null)
+                {
+                    return;
+                }
+
+                lock (stdout)
+                {
+                    stdout.AppendLine(e.Data);
+                    if (e.Data.Contains("    claude-haiku-*", StringComparison.Ordinal))
+                    {
+                        bannerReady.TrySetResult();
+                    }
+
+                    if (e.Data.Contains("Shutting down gracefully...", StringComparison.Ordinal))
+                    {
+                        shutdownLine.TrySetResult();
+                    }
+                }
+            };
+            process.ErrorDataReceived += (_, e) =>
+            {
+                if (e.Data is null)
+                {
+                    return;
+                }
+
+                lock (stderr)
+                {
+                    stderr.AppendLine(e.Data);
+                }
+            };
+            process.BeginOutputReadLine();
+            process.BeginErrorReadLine();
+
+            await bannerReady.Task.WaitAsync(TimeSpan.FromSeconds(15), ct);
+
+            using var handler = new SocketsHttpHandler { UseProxy = false };
+            using var client = new HttpClient(handler) { Timeout = TimeSpan.FromSeconds(30) };
+            byte[] body = await File.ReadAllBytesAsync(
+                Path.Combine(HostFixture.ScenariosDirectory(), "s2", "request.json"), ct);
+            using var content = new ByteArrayContent(body);
+            content.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue("application/json");
+            using HttpResponseMessage response = await client.SendAsync(
+                new HttpRequestMessage(HttpMethod.Post, $"http://127.0.0.1:{port}/chat/completions")
+                {
+                    Content = content,
+                },
+                HttpCompletionOption.ResponseHeadersRead,
+                ct);
+            await Assert.That((int)response.StatusCode).IsEqualTo(200);
+            await Assert.That(mock.Control.GetPathCount(MockEndpointMap.ChatPath)).IsEqualTo(1);
+            Task<string> responseBody = response.Content.ReadAsStringAsync(ct);
+
+            bool sent = HostSignals.SendShutdownSignal(process);
+            await Assert.That(sent).IsTrue();
+            await shutdownLine.Task.WaitAsync(TimeSpan.FromSeconds(10), ct);
+
+            // Hold the stream past System.CommandLine's 2 s default termination timeout.
+            var drained = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            using (var timer = new Timer(
+                       _ => drained.TrySetResult(),
+                       null,
+                       TimeSpan.FromSeconds(3),
+                       Timeout.InfiniteTimeSpan))
+            {
+                await drained.Task.WaitAsync(ct);
+            }
+
+            mock.Gate.Release();
+
+            string finished = await responseBody.WaitAsync(TimeSpan.FromSeconds(10), ct);
+            await process.WaitForExitAsync(ct).WaitAsync(TimeSpan.FromSeconds(10), ct);
+            process.WaitForExit();
+
+            await Assert.That(finished.EndsWith("data: [DONE]\n\n", StringComparison.Ordinal)).IsTrue();
+            await Assert.That(process.ExitCode).IsEqualTo(0);
+            string finalStdout;
+            lock (stdout)
+            {
+                finalStdout = stdout.ToString();
+            }
+
+            string finalStderr;
+            lock (stderr)
+            {
+                finalStderr = stderr.ToString();
+            }
+
+            await Assert.That(finalStdout).Contains("Shutting down gracefully...");
+            await Assert.That(finalStderr).IsEmpty();
+        }
+        finally
+        {
+            if (process is not null)
+            {
+                if (!process.HasExited)
+                {
+                    try
+                    {
+                        process.Kill(entireProcessTree: true);
+                    }
+                    catch
+                    {
+                    }
+                }
+
+                process.Dispose();
+            }
+
+            if (allocatedConsole)
+            {
+                HostSignals.ReleaseConsole(allocated: true);
+            }
+
+            if (Directory.Exists(home))
+            {
+                Directory.Delete(home, recursive: true);
+            }
+        }
     }
 
     [Test]
@@ -73,7 +219,7 @@ public sealed class GhcpCliTests
             using var output = new StringWriter();
             using var error = new StringWriter();
 
-            int exitCode = await GhcpCli.InvokeAsync(args, output, error, environment);
+            int exitCode = await GhcpCli.InvokeAsync(args, output, error, environment, OutboundGuard.Configure);
             return (exitCode, output.ToString(), error.ToString());
         }
         finally
@@ -81,4 +227,80 @@ public sealed class GhcpCliTests
             Directory.Delete(home, recursive: true);
         }
     }
+
+    private static Process StartProduct(string mockUrl, string home, int port)
+    {
+        string appHost = HostSignals.ProductExecutablePath;
+        string executable;
+        var arguments = new List<string>();
+        if (File.Exists(appHost))
+        {
+            executable = appHost;
+        }
+        else
+        {
+            executable = "dotnet";
+            arguments.Add(Path.Combine(AppContext.BaseDirectory, "ghcp.dll"));
+        }
+
+        arguments.AddRange(
+        [
+            "start",
+            "--port",
+            port.ToString(),
+            "--github-token",
+            MockCredentials.GitHubToken,
+            "--github-api-base-url",
+            mockUrl,
+            "--github-base-url",
+            mockUrl,
+        ]);
+
+        var info = new ProcessStartInfo(executable)
+        {
+            UseShellExecute = false,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            WorkingDirectory = HostFixture.RepoRoot(),
+        };
+        foreach (string argument in arguments)
+        {
+            info.ArgumentList.Add(argument);
+        }
+
+        info.Environment["GHCP_HOME"] = home;
+        info.Environment["NO_COLOR"] = "1";
+        foreach (string name in new[]
+                 {
+                     "GHCP_USE_ENV_PROXY",
+                     "GHCP_GITHUB_TOKEN",
+                     "GHCP_EXTRA_CA_CERTS",
+                     "HTTP_PROXY",
+                     "HTTPS_PROXY",
+                     "ALL_PROXY",
+                     "NO_PROXY",
+                     "http_proxy",
+                     "https_proxy",
+                     "all_proxy",
+                     "no_proxy",
+                     "MODEL_FALLBACK_CLAUDE_OPUS",
+                     "MODEL_FALLBACK_CLAUDE_SONNET",
+                     "MODEL_FALLBACK_CLAUDE_HAIKU",
+                 })
+        {
+            info.Environment.Remove(name);
+        }
+
+        return Process.Start(info) ?? throw new InvalidOperationException("failed to start " + executable);
+    }
+
+    private static int FindFreePort()
+    {
+        var listener = new TcpListener(IPAddress.Loopback, 0);
+        listener.Start();
+        int port = ((IPEndPoint)listener.LocalEndpoint).Port;
+        listener.Stop();
+        return port;
+    }
+
 }

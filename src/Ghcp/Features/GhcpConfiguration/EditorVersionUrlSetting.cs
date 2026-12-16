@@ -37,7 +37,7 @@ public static class EditorVersionUrlSetting
         }
 
         bool https = parsed.Scheme == Uri.UriSchemeHttps;
-        bool loopbackHttp = parsed.Scheme == Uri.UriSchemeHttp && OpenUrlValidation.IsLoopbackHost(parsed.Host);
+        bool loopbackHttp = parsed.Scheme == Uri.UriSchemeHttp && LoopbackHost.IsLoopback(parsed.Host);
 
         if (!https && !loopbackHttp)
         {

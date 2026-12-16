@@ -41,8 +41,8 @@ public static class CopilotTokenExchanger
             new Uri(gitHubApiBaseUrl, "copilot_internal/v2/token"));
         CopilotHeaders.ApplyGitHubApi(request, gitHubToken, editorVersion);
 
-        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-        timeout.CancelAfter(ExchangeTimeout);
+        using var timeoutCts = new CancellationTokenSource(ExchangeTimeout, timeProvider);
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, timeoutCts.Token);
 
         try
         {

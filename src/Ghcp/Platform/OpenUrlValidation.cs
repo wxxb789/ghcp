@@ -1,5 +1,3 @@
-using System.Net;
-
 namespace Ghcp.Platform;
 
 public static class OpenUrlValidation
@@ -16,7 +14,7 @@ public static class OpenUrlValidation
         bool https = string.Equals(url.Scheme, Uri.UriSchemeHttps, StringComparison.OrdinalIgnoreCase);
         bool loopbackHttp =
             string.Equals(url.Scheme, Uri.UriSchemeHttp, StringComparison.OrdinalIgnoreCase)
-            && IsLoopbackHost(url.Host);
+            && LoopbackHost.IsLoopback(url.Host);
 
         if (!https && !loopbackHttp)
         {
@@ -26,13 +24,4 @@ public static class OpenUrlValidation
         }
     }
 
-    public static bool IsLoopbackHost(string host)
-    {
-        if (string.Equals(host, "localhost", StringComparison.OrdinalIgnoreCase))
-        {
-            return true;
-        }
-
-        return IPAddress.TryParse(host, out IPAddress? address) && IPAddress.IsLoopback(address);
-    }
 }

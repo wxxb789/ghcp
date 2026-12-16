@@ -21,12 +21,20 @@ namespace Ghcp.Features.CheckUsageCommand;
 /// </summary>
 public static class CheckUsageCommand
 {
-    public static Command Create() => Create(Console.Out, Console.Error, ProcessPlatformEnvironment.Instance);
+    public static Command Create() =>
+        Create(Console.Out, Console.Error, ProcessPlatformEnvironment.Instance, configureSocketsHandler: null);
 
     public static Command Create(TextWriter consoleOut, TextWriter consoleError) =>
-        Create(consoleOut, consoleError, ProcessPlatformEnvironment.Instance);
+        Create(consoleOut, consoleError, ProcessPlatformEnvironment.Instance, configureSocketsHandler: null);
 
-    public static Command Create(TextWriter consoleOut, TextWriter consoleError, IPlatformEnvironment environment)
+    public static Command Create(TextWriter consoleOut, TextWriter consoleError, IPlatformEnvironment environment) =>
+        Create(consoleOut, consoleError, environment, configureSocketsHandler: null);
+
+    public static Command Create(
+        TextWriter consoleOut,
+        TextWriter consoleError,
+        IPlatformEnvironment environment,
+        Action<SocketsHttpHandler>? configureSocketsHandler)
     {
         var command = new Command("check-usage", "Show current GitHub Copilot usage/quota information.");
         command.SetAction((_, cancellationToken) => RunAsync(
@@ -35,6 +43,7 @@ public static class CheckUsageCommand
             consoleOut,
             consoleError,
             primaryHandlerFactory: null,
+            configureSocketsHandler,
             processLauncherOverride: null,
             cancellationToken));
 
@@ -47,6 +56,7 @@ public static class CheckUsageCommand
         TextWriter consoleOut,
         TextWriter consoleError,
         Func<HttpMessageHandler>? primaryHandlerFactory = null,
+        Action<SocketsHttpHandler>? configureSocketsHandler = null,
         IExternalProcessLauncher? processLauncherOverride = null,
         CancellationToken cancellationToken = default)
     {
@@ -113,8 +123,8 @@ public static class CheckUsageCommand
 
         var services = new ServiceCollection();
         PlatformRegistration.AddGhcpPlatform(services, environment, timeProvider);
-        CopilotHttpClientSetup.AddGitHubClient(services, primaryHandlerFactory, proxy);
-        CopilotHttpClientSetup.AddEditorVersionClient(services, primaryHandlerFactory, proxy);
+        CopilotHttpClientSetup.AddGitHubClient(services, primaryHandlerFactory, proxy, configureSocketsHandler);
+        CopilotHttpClientSetup.AddEditorVersionClient(services, primaryHandlerFactory, proxy, configureSocketsHandler);
         if (processLauncherOverride is not null)
         {
             services.AddSingleton(processLauncherOverride);

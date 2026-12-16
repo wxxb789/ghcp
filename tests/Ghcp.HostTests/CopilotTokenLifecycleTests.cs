@@ -579,12 +579,18 @@ public sealed class CopilotTokenLifecycleTests
         int exchanges = 0;
         int chatCalls = 0;
         var scheduledSuccess = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        long exchange1Sequence = 0;
 
         var handler = new DelegateHttpHandler((req, _) =>
         {
             if (req.RequestUri!.AbsolutePath == "/copilot_internal/v2/token")
             {
                 int n = Interlocked.Increment(ref exchanges);
+                if (n == 1)
+                {
+                    exchange1Sequence = clock.TimerSequence;
+                }
+
                 if (n == 2)
                 {
                     return Task.FromResult(new HttpResponseMessage(HttpStatusCode.Unauthorized));
@@ -625,9 +631,8 @@ public sealed class CopilotTokenLifecycleTests
         await using (sp)
         await using (source)
         {
-            long initialSequence = clock.TimerSequence;
             await source.InitializeAsync(ct);
-            await clock.WaitForTimerAsync(TimeSpan.FromSeconds(30), initialSequence);
+            await clock.WaitForTimerAsync(TimeSpan.FromSeconds(30), exchange1Sequence);
 
             var dispatcher = new UpstreamDispatcher(sp.GetRequiredService<IHttpClientFactory>(), CopilotHeaders.FallbackEditorVersion);
             clock.Advance(TimeSpan.FromSeconds(26));

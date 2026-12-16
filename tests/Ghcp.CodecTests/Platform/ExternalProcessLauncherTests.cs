@@ -55,7 +55,7 @@ public sealed class ExternalProcessLauncherTests
     }
 
     [Test]
-    public async Task ABatchFileNameIsRefusedOnWindowsAndRunsOnUnix(CancellationToken ct)
+    public async Task ANonExeTargetIsRefusedOnWindowsAndRunsOnUnix(CancellationToken ct)
     {
         var environment = new ConfigPlatformEnvironment();
         IExternalProcessLauncher launcher = CurrentLauncher(environment, TimeProvider.System);
@@ -70,27 +70,56 @@ public sealed class ExternalProcessLauncherTests
                 File.WriteAllText(batch, "@echo off\r\necho 1.2.3\r\n");
                 File.WriteAllText(Path.Combine(directory, "fake.bat"), "@echo off\r\necho 1.2.3\r\n");
 
-                // Win32 drops trailing dots and spaces and reads `::$DATA` as the same file, so each of
-                // these reaches the batch launcher unless the refusal normalizes the name first.
+                // Allowlist: only a name that literally ends in `.exe` may start. Win32 drops trailing
+                // dots, spaces, tabs, newlines, quotes and U+00A0 before it opens a name and reads
+                // `name::$DATA` as that file, so every spelling below reaches the batch launcher behind
+                // a name check that only looks at the extension (CVE-2024-27980).
                 string[] refusedPaths =
                 [
                     batch,
                     Path.Combine(directory, "FAKE.CMD"),
+                    Path.Combine(directory, "fake.bat"),
                     Path.Combine(directory, "fake.bat "),
                     Path.Combine(directory, "fake.cmd."),
                     Path.Combine(directory, "fake.bat."),
+                    Path.Combine(directory, "fake.cmd\t"),
+                    Path.Combine(directory, "fake.cmd\n"),
+                    Path.Combine(directory, "fake.cmd\r"),
+                    Path.Combine(directory, "fake.cmd\v"),
+                    Path.Combine(directory, "fake.cmd\u00A0"),
+                    Path.Combine(directory, "fake.cmd\""),
+                    Path.Combine(directory, "fake.cmd .\t"),
                     Path.Combine(directory, "fake.cmd::$DATA"),
+                    Path.Combine(directory, "fake.exe::$DATA"),
+                    Path.Combine(directory, "fake.com"),
+                    Path.Combine(directory, "fake"),
                 ];
 
                 foreach (string refusedPath in refusedPaths)
                 {
-                    await Assert.That(async () => await launcher.RunAsync(
-                            refusedPath,
-                            [],
-                            TimeSpan.FromSeconds(30),
-                            ct))
-                        .Throws<ArgumentException>();
+                    Exception? observed = null;
+                    try
+                    {
+                        await launcher.RunAsync(refusedPath, [], TimeSpan.FromSeconds(30), ct);
+                    }
+                    catch (Exception ex)
+                    {
+                        observed = ex;
+                    }
+
+                    await Assert.That(observed is ArgumentException)
+                        .IsTrue()
+                        .Because($"'{refusedPath}' must be refused, observed {observed?.GetType().Name ?? "a started process"}");
                 }
+
+                // The allowlist is ordinal-ignore-case: the same cmd.exe under an upper-case spelling runs.
+                ExternalProcessResult allowed = await launcher.RunAsync(
+                    Path.Combine(Environment.SystemDirectory, "CMD.EXE"),
+                    ["/d", "/c", "echo", "1.2.3"],
+                    TimeSpan.FromSeconds(30),
+                    ct);
+                await Assert.That(allowed.ExitCode).IsEqualTo(0);
+                await Assert.That(allowed.StandardOutput.Trim()).IsEqualTo("1.2.3");
             }
             else
             {

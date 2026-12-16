@@ -1,7 +1,9 @@
 # Goal 0004b evidence - editor version header and `check-usage`
 
 Branch: `feat/0004b-editor-version-check-usage`, stacked on the unmerged 0004 branch (base `973b4ae`).
-Implementation host: Windows 11 (`win-x64`), .NET SDK 11.0.101; Node v26.15.0 and Bun 1.4.5 present.
+Fix round r2 merged 0004 head `1f63992` (which contains main `77be7bc`) into the worktree; the merge is
+staged, not committed. Implementation host: Windows 11 (`win-x64`), .NET SDK 11.0.101; Node v26.15.0 and
+Bun 1.4.5 present.
 Linux x64 was also run locally in `mcr.microsoft.com/dotnet/sdk:11.0` as a non-root user (below).
 Because the PR CI run on the final pushed head does not exist in the implement stage (no push), the
 contract file and `docs/design.md` stay `Ready (implemented ...; done on merge with PR CI green)`.
@@ -19,7 +21,7 @@ contract file and `docs/design.md` stay `Ready (implemented ...; done on merge w
 | Finding | Change | Proof |
 |---|---|---|
 | P0-1 HostTests reached `aur.archlinux.org` | `HostFixture` no longer writes process env; every `TestHostEnvironment` defaults `GHCP_EDITOR_VERSION_URL` to the fixture mock (a case that must not probe sets `off`); `StartCommand.RunAsync` takes `bootstrapPrimaryHandlerFactory` and wires it into the editor-version and GitHub bootstrap clients; new `AStartWithoutAnExplicitEditorUrlResolvesThroughTheGuardAndNeverASocket` starts with a bare env and a `MockBaseGuard` | D2/D3/D6 red logs; a test-wide recording probe (temporary, not committed) showed **zero** non-loopback requests over the whole HostTests suite. Before that gap was closed, the same probe recorded three real `editor.api.test` GETs from the `ConfigCommandTests` helper, and a detailed run of the same tests showed a real `api.github.com` token exchange |
-| P1-1 grouped mutation logs | all previous logs deleted, one mutation per run, one red and one green log per mutation, 37 mutations | this document's table + `Q:/repos/ghcp-wt/g0004b-mutation-logs/` (74 files) |
+| P1-1 grouped mutation logs | all previous logs deleted, one mutation per run, one red and one green log per mutation, 37 mutations | this document's table + `Q:/repos/ghcp-wt/g0004b-mutation-logs/` (74 files at r1, 88 after the 7 r2 pairs) |
 | P1-2 batch refusal bypassed by a trailing dot | `IsBatchFile` normalizes the file name first (Win32 trailing dots/spaces, `::$DATA`, case) | I1 red log; C2 red log |
 | P1-3 `check-usage` header unproven | new `TheUsageRequestCarriesTheResolvedEditorVersion` (mock editor URL, captured `/copilot_internal/user`), and the smoke case now asserts the captured header | I2 red log; smoke line `usage carries vscode/1.999.888` |
 | P2-1 tree kill unproven | the test script starts a grandchild that inherits stdout and writes a marker; the test advances the fake clock only after the marker exists | I3 red log (`entireProcessTree: false` hangs the read) |
@@ -31,23 +33,76 @@ contract file and `docs/design.md` stay `Ready (implemented ...; done on merge w
 
 A FIX finding the tree already satisfies: none. No finding was judged invalid.
 
+## Fix round r2 (accepted dispositions from `g0004b-findings-r2.md`)
+
+Integration first: `git merge --no-commit feat/0004-config-catalog-operator-routes` (`1f63992`) is staged in the
+worktree. Conflicts in `GhcpConfigKeyRegistry`, `StartCommand`, `UsageStatusHandler`, `GhcpCli`,
+`GhcpOptionsResolverTests`, `OperatorRoutesTests` and `TokenOriginTests`, plus a compile-only gap in
+`EditorVersionUrlSetting` (0004 moved `OpenUrlValidation.IsLoopbackHost` to `LoopbackHost.IsLoopback`), were
+resolved by keeping 0004's semantics and re-applying 0004b's additions:
+
+- 0004's `ConfigureSocketsHandler` (the loopback `OutboundGuard` seam) now also reaches the editor-version client
+  and `ghcp check-usage`; `AddEditorVersionClient` and `CheckUsageCommand.Create/RunAsync` take the parameter.
+- 0004's transport-failure envelope and body-read guard in `UsageStatusHandler` wrap 0004b's `CopilotUsageClient`.
+- 0004's exit-2 CLI mapping, `GhcpApiBaseUrl`/`LoopbackHost` validation, `extraCaCertsPath` pending row (0004c),
+  the new 0004 smoke cases, and the `Smoke.fs`/`All.fsx` harness additions are kept.
+- `.harness/Smoke.fs` is 816 lines after both branches' smoke additions landed together (its parents were 662 and
+  791); `.harness/loc-ratchet.txt` now ratchets it at 816, which is the guard's designed mechanism.
+- Integration-only test adaptations: 0004's token tests pass `CopilotHeaders.FallbackEditorVersion` and
+  `OutboundGuard.Configure`; `ConfigCommandTests` keeps one `--github-api-base-url` per invocation (the merge had
+  concatenated both branches' occurrences, which System.CommandLine rejects as a duplicate); 0004's operator-route
+  tests construct `UpstreamDispatcher` with the editor version and `UsageStatusHandler` with `CopilotUsageClient`.
+
+| Finding | Change | Proof |
+|---|---|---|
+| P1-A batch refusal still bypassable with other trailing characters | Windows is now an allowlist (`ChildProcessRules.RequireExeSuffix`): a target starts only when its file name literally ends in `.exe` (ordinal, case-insensitive, nothing after it), checked on the requested and the resolved path; the denylist and its Win32 trimming are gone. `ANonExeTargetIsRefusedOnWindowsAndRunsOnUnix` covers `.cmd`/`.bat`/`.com`, no extension, `fake.cmd::$DATA`/`fake.exe::$DATA`, trailing `\t \n \r \v U+00A0 "`, `fake.cmd .\t`, upper-case `FAKE.CMD`, and runs the upper-case `CMD.EXE` spelling to prove acceptance is case-insensitive | `P1A-denylist-reverted` red: `'…\fake.cmd<TAB>' must be refused, observed a started process`; `P1A-com-allowed`, `P1A-ads-allowed`, `P1A-extensionless-allowed`, `P1A-case-sensitive-suffix` red on their named input |
+| P2-A GitHub half of the bootstrap seam unproven | new `AStoredTokenStartSendsItsIdentityCheckThroughTheBootstrapHandler`: a stored-token start with `MockBaseGuard` gets a 401 from `/user` and exits 2; the test asserts the mock saw exactly one `GET https://github.api.test/user` with the stored token, so a `null` bootstrap GitHub handler cannot pass | `P2A-github-handler-null` red: `failed AStoredTokenStartSendsItsIdentityCheckThroughTheBootstrapHandler`, exit 1 instead of 2 (1/155) |
+| P3-A test-platform telemetry leaves loopback | `.harness/DotNet.fs` and `.github/workflows/ci.yml` set `TESTINGPLATFORM_TELEMETRY_OPTOUT=1`; `harness-and-ci.md` documents it; every command line 1 in this round's logs carries `DOTNET_CLI_TELEMETRY_OPTOUT=1` | `P3A-harness-optout-removed` red: a child started through `Proc.runCapture` with `DotNet.environment` (the list `DotNet.test` uses) sees `%TESTINGPLATFORM_TELEMETRY_OPTOUT%` and the probe exits 1 |
+
+The requested-path and resolved-path allowlist checks share one predicate. With today's resolver
+(`Path.Join` on a literal `PATH` hit, or a rooted name returned verbatim) both always see the same suffix, so the
+requested check observes every refused input; the resolved check is kept because the launcher contract names the
+resolved target too. A mutation that removed only the resolved check survives, and is not claimed as red.
+
+### r2 mutation logs
+
+Each pair is `Q:/repos/ghcp-wt/g0004b-mutation-logs/<id>.red.txt` / `.green.txt` (line 1: the exact command,
+line 2: the single mutation). The P3-A probe was a temporary F# script in the OS temp directory (deleted after
+the runs) that starts a child through the harness's own `Proc.runCapture`; it is not committed.
+
+| Log id | Mutation | Observed red (copied from the log) |
+|---|---|---|
+| `P1A-denylist-reverted` | allowlist -> batch denylist (trailing dots/spaces trimmed; only `.cmd`/`.bat` refused) | `failed ANonExeTargetIsRefusedOnWindowsAndRunsOnUnix (190ms)`; `'…\fake.cmd<TAB>' must be refused, observed a started process` (1/240) |
+| `P1A-com-allowed` | allowlist extended with `.com` | same test; `'…\fake.com' must be refused, observed Win32Exception` |
+| `P1A-ads-allowed` | allowlist extended with `::$DATA` | same test; `'…\fake.cmd::$DATA' must be refused, observed Win32Exception` |
+| `P1A-extensionless-allowed` | allowlist extended with a dotted-less name | same test; `'…\fake' must be refused, observed Win32Exception` |
+| `P1A-case-sensitive-suffix` | `OrdinalIgnoreCase` -> `Ordinal` | same test; the `CMD.EXE` run throws `ArgumentException` (test line 116) |
+| `P2A-github-handler-null` | `AddGitHubClient` bootstrap handler -> `null` | `failed AStoredTokenStartSendsItsIdentityCheckThroughTheBootstrapHandler (84ms)`; `Expected to be 2 but found 1` (1/155) |
+| `P3A-harness-optout-removed` | removed the `DotNet.environment` row | `child TESTINGPLATFORM_TELEMETRY_OPTOUT='%TESTINGPLATFORM_TELEMETRY_OPTOUT%'`, exit 1 |
+
+Batch names are refused before resolution, so a `.com`, `::$DATA` or extensionless mutation surfaces as the
+`Process.Start` failure (`Win32Exception` / `FileNotFoundException`) instead of the product's `ArgumentException`;
+the test's `Because` message names the input either way.
+
 ## Commands and results
 
 | Check | Command | Exit | Result |
 |---|---|---|---|
 | Build | `NuGetAudit=false dotnet build Ghcp.slnx -c Release` | 0 | 0 warnings, 0 errors |
-| JIT CodecTests | `NuGetAudit=false dotnet test tests/Ghcp.CodecTests -c Release` | 0 | 233 tests, 0 failed |
-| JIT HostTests | `NuGetAudit=false dotnet test tests/Ghcp.HostTests -c Release` | 0 | 138 tests, 0 failed |
+| JIT CodecTests | `NuGetAudit=false dotnet test tests/Ghcp.CodecTests -c Release` | 0 | 240 tests, 0 failed |
+| JIT HostTests | `NuGetAudit=false dotnet test tests/Ghcp.HostTests -c Release` | 0 | 155 tests, 0 failed |
+| HostTests repeat | the same command, 5 consecutive runs | 0 | 155 tests, 0 failed each run |
 | Full gate | `env -u CI NuGetAudit=false dotnet fsi build.fsx gate` | 0 | 16/16 checks PASS, `GATE: PASS` |
 | Plain gate (host `CI=true`) | `NuGetAudit=false dotnet fsi build.fsx gate` | 1 | `harness-compile` needs the pinned .NET 10 SDK under `CI=true` (host limitation, see below) |
-| Linux x64 JIT, non-root | docker `mcr.microsoft.com/dotnet/sdk:11.0`, `dotnet test tests/Ghcp.CodecTests -c Release` | 0 | 233 tests, 0 failed |
+| Linux x64 JIT, non-root | docker `mcr.microsoft.com/dotnet/sdk:11.0`, both test projects | 0 | CodecTests 240, HostTests 155, 0 failed |
 | Smoke | inside the gate | 0 | 20 checks PASS |
 
 `CI` is unset only for the local harness compile: this host exports `CI=true` while the pinned .NET 10
 SDK 10.0.405 is not installed, so `harness-compile` refuses by design; no repo file sets or unsets `CI`.
-`NuGetAudit=false` is only in the process environment. No repo file sets either.
+`NuGetAudit=false` is only in the process environment. No repo file sets either. The r1 numbers were 233/138
+before the 0004 merge; the current tree is 240/155.
 
-The first gate run in this round also hit a HostTests flake in `EnvProxyTests.UserInfoReachesTheStubAsBasicProxyAuthorization`
+In r1, the first gate run also hit a HostTests flake in `EnvProxyTests.UserInfoReachesTheStubAsBasicProxyAuthorization`
 (`net_io_readfailure, An existing connection was forcibly closed by the remote host` at product startup),
 while a sibling worktree ran its own gate/publish on the same host. That test is 0004's real-proxy stub
 test and passes 5/5 alone and in 8 consecutive full HostTests runs on an idle host; it is recorded as a
@@ -56,22 +111,22 @@ pre-existing load-sensitive flake, not a 0004b change.
 ## Gate (`env -u CI ... gate`, exit 0, `GATE: PASS`)
 
 ```text
-PASS  Build solution (Release, warnaserror) (Release, warnaserror, locked restore) [19.12s]
-PASS  dotnet format --verify-no-changes (no formatting changes) [20.18s]
-PASS  Harness compiles for net10.0 without a ref-pack download (harness compiled for net10.0 with no targeting-pack download (SDK 11.0.101 (pinned .NET 10 SDK 10.0.405 is not installed on this host); ref pack 10.0.16)) [6.53s]
-PASS  LOC cap and ratchet (0 findings, 256 source files) [0.16s]
-PASS  Naming rules R1-R7 (0 findings, 225 C# files) [0.19s]
-PASS  OS checks only under Platform/ (R9) (0 findings) [0.09s]
-PASS  Cross-slice references allowlisted (0 findings) [1.44s]
-PASS  CI workflows: SHA pins, permissions, telemetry, RID set, SDK pin (0 findings) [0.02s]
+PASS  Build solution (Release, warnaserror) (Release, warnaserror, locked restore) [3.68s]
+PASS  dotnet format --verify-no-changes (no formatting changes) [17.53s]
+PASS  Harness compiles for net10.0 without a ref-pack download (harness compiled for net10.0 with no targeting-pack download (SDK 11.0.101 (pinned .NET 10 SDK 10.0.405 is not installed on this host); ref pack 10.0.16)) [1.78s]
+PASS  LOC cap and ratchet (0 findings, 266 source files) [0.10s]
+PASS  Naming rules R1-R7 (0 findings, 235 C# files) [0.24s]
+PASS  OS checks only under Platform/ (R9) (0 findings) [0.08s]
+PASS  Cross-slice references allowlisted (0 findings) [1.30s]
+PASS  CI workflows: SHA pins, permissions, telemetry, RID set, SDK pin (0 findings) [0.03s]
 PASS  No scripts or build output tracked (0 findings) [0.04s]
-PASS  Lock files, feeds, no IL suppression, no TestHost in codec tests (0 findings) [0.10s]
-PASS  No secret words in log templates (0 findings) [0.15s]
-PASS  gitleaks over the tracked tree (no leaks) [2.44s]
-PASS  Guard self-tests (fixtures, scanner, bench compare/report) (87 guard cases) [0.50s]
-PASS  JIT tests (CodecTests, HostTests) (codec: 233 tests, 0 failed; host: 138 tests, 0 failed) [13.98s]
-PASS  NativeAOT codec tests (same count as JIT) (JIT 233 tests/0 failed; AOT 233 tests/0 failed (30.82 MB)) [73.68s]
-PASS  AOT smoke (publish, forwards, errors) (20 smoke checks) [49.76s]
+PASS  Lock files, feeds, no IL suppression, no TestHost in codec tests (0 findings) [0.08s]
+PASS  No secret words in log templates (0 findings) [0.13s]
+PASS  gitleaks over the tracked tree (no leaks) [2.07s]
+PASS  Guard self-tests (fixtures, scanner, bench compare/report) (87 guard cases) [0.39s]
+PASS  JIT tests (CodecTests, HostTests) (codec: 240 tests, 0 failed; host: 155 tests, 0 failed) [19.42s]
+PASS  NativeAOT codec tests (same count as JIT) (JIT 240 tests/0 failed; AOT 240 tests/0 failed (30.84 MB)) [8.64s]
+PASS  AOT smoke (publish, forwards, errors) (20 smoke checks) [15.35s]
 16 passed, 0 failed, 0 skipped
 ```
 
@@ -82,9 +137,9 @@ PASS  AOT smoke (publish, forwards, errors) (20 smoke checks) [49.76s]
 
 | Runner | RID | Codec tests | Failed | Host tests | Failed |
 |---|---|---|---|---|---|
-| JIT | win-x64 | 233 | 0 | 138 | 0 |
-| NativeAOT | win-x64 | 233 | 0 (binary 30.82 MB) | - (HostTests is JIT only by design) | - |
-| JIT (docker, non-root) | linux-x64 | 233 | 0 | not run | - |
+| JIT | win-x64 | 240 | 0 | 155 | 0 |
+| NativeAOT | win-x64 | 240 | 0 (binary 30.84 MB) | - (HostTests is JIT only by design) | - |
+| JIT (docker, non-root) | linux-x64 | 240 | 0 | 155 | 0 |
 | AOT/smoke, osx-arm64 | - | CI | CI | CI | CI |
 
 ## Proof: contract clause -> test -> observed red under one mutation
@@ -93,7 +148,11 @@ Every row is one mutation in one run. Each log is `Q:/repos/ghcp-wt/g0004b-mutat
 (line 1: the exact command; line 2: the single mutation) and `<id>.green.txt` (the restored re-run).
 Test names below are copied from the red log. There are 37 mutations: 26 CodecTests runs, 10 HostTests
 runs and 1 linux-x64 docker CodecTests run (I6); none combines mutations. The previous 29-log set was
-discarded because 20 of its logs were copies of combined runs.
+discarded because 20 of its logs were copies of combined runs. The r2 section adds 7 more mutations with
+their own logs.
+
+The Windows refusal test was renamed to `ANonExeTargetIsRefusedOnWindowsAndRunsOnUnix` in r2 (it now proves an
+allowlist, not a batch denylist); the r1 logs cited below keep the old name.
 
 | Area / clause | Green proof (test) | Mutation (log id) | Observed red (from that log) |
 |---|---|---|---|
@@ -182,22 +241,25 @@ process the smoke starts carries `GHCP_EDITOR_VERSION_URL=off` unless the case p
 - **Invariant globalization**: `CultureInfo.GetCultureInfo("de-DE")` throws `CultureNotFoundException`
   in this repo (Directory.Build.props sets `InvariantGlobalization=true`), so the culture test uses a
   comma-decimal `NumberFormatInfo` clone of the invariant culture when de-DE is unavailable.
-- **Windows name normalization**: a real `fake.cmd` probed through `CreateProcess` started when passed as
-  `fake.cmd.`/`fake.bat ` while `fake.cmd`/`FAKE.CMD` were refused; the fix normalizes the name before
-  the extension test, and the test covers all five spellings plus `fake.cmd::$DATA`.
+- **Windows name normalization**: r2's review probed eight more spellings of a real `fake.cmd` through
+  `CreateProcess` (`\t`, `\n`, `\r`, `\v`, U+00A0, `"`, `.cmd .\t`, and `.exe::$DATA`); every one started under
+  the r1 denylist, because Win32 drops those trailing characters before it reaches the batch launcher. The r2 fix
+  is an allowlist on the literal `.exe` suffix, and `ANonExeTargetIsRefusedOnWindowsAndRunsOnUnix` covers each of
+  those inputs plus `.cmd`/`.bat`/`.com`, no extension and `::$DATA`.
 
 ## Design-doc edits
 
 - `parity-matrix.md`: the `noninteractive-start` delta extended to `check-usage`; new delta
   `usage-plain-lines` (plain stdout lines instead of `consola.box`, bytes `none`).
-- `slice-map.md`: `Platform` launcher/probe descriptions (Unix execute bit, Win32 batch normalization),
+- `slice-map.md`: `Platform` launcher/probe descriptions (Unix execute bit, Windows `.exe` allowlist),
   the new `ChildProcessRules`, `CopilotRequestHeaders` (`EditorVersionResolver`), `UsageStatus`
   (`CopilotUsageClient`) and the `CheckUsageCommand` dependency row.
 - `.harness/slice-dependencies.txt`: `CheckUsageCommand -> {GhcpConfiguration, GitHubTokenStore,
   GitHubDeviceFlow, StartCommand, UpstreamProxyFromEnv, UsageStatus}` and
   `CopilotRequestHeaders -> GhcpConfiguration`.
 - `harness-and-ci.md`: "0004b smoke and mock coverage" (mock endpoint, `editorVersionStatus`, the
-  `editorVersion` capture field, the three cases; the check-usage case asserts its own header).
+  `editorVersion` capture field, the three cases; the check-usage case asserts its own header) and the
+  `TESTINGPLATFORM_TELEMETRY_OPTOUT=1` workflow/test-harness environment row.
 - `security.md`: `editorVersionUrl` acceptance, exit-2/resilient handling, the no-echo rule, and the
   printable-ASCII `package.json` value rule.
 - `docs/design.md` and the goal file: status `Ready (implemented on feat/0004b; done on merge with PR CI green)`;
@@ -232,7 +294,7 @@ process the smoke starts carries `GHCP_EDITOR_VERSION_URL=off` unless the case p
 ## Residual risks and limits
 
 - **macOS was not executed on this host.** The JIT/AOT tests and smoke run in CI on osx-arm64. Linux
-  x64 CodecTests ran locally in the SDK container as a non-root user (233/233).
+  x64 ran locally in the SDK container as a non-root user (CodecTests 240/240, HostTests 155/155).
 - **A load-sensitive 0004 HostTests flake.** `EnvProxyTests.UserInfoReachesTheStubAsBasicProxyAuthorization`
   failed four times while sibling worktrees ran their own gates/publishes on this host; the same test
   then passed 5/5 alone and the full HostTests suite passed 8 consecutive runs on an idle host. It is
@@ -247,7 +309,8 @@ process the smoke starts carries `GHCP_EDITOR_VERSION_URL=off` unless the case p
 - The `toFixed` implementation matches the six probed inputs and JS semantics for non-negative values;
   quota values are small and non-negative, and JS `toFixed`'s exponent switch at 1e21 is not replicated.
 - `IExternalProcessLauncher.RunAsync` resolves bare names against `PATH` without `PATHEXT` expansion.
-  That is sufficient because Windows runs no version command; an absolute `.cmd`/`.bat` is refused
-  after Win32 name normalization.
+  That is sufficient because Windows runs no version command; on Windows only a name that literally
+  ends in `.exe` starts, so a `.cmd`/`.bat`/`.com`/extensionless/ADS spelling never reaches
+  `Process.Start`.
 - A `package.json` value is used verbatim when it is printable ASCII, not semver-checked, matching
   ghc-proxy; only command stdout is semver-filtered.

@@ -40,8 +40,16 @@ public static class GhcpApplication
 
         builder.Services.AddSingleton(timeProvider);
         builder.Services.AddSingleton(options);
-        CopilotHttpClientSetup.AddGitHubClient(builder.Services, options.PrimaryHandlerFactory, options.UpstreamProxy);
-        CopilotHttpClientSetup.AddCopilotClient(builder.Services, options.PrimaryHandlerFactory, options.UpstreamProxy);
+        CopilotHttpClientSetup.AddGitHubClient(
+            builder.Services,
+            options.PrimaryHandlerFactory,
+            options.UpstreamProxy,
+            options.ConfigureSocketsHandler);
+        CopilotHttpClientSetup.AddCopilotClient(
+            builder.Services,
+            options.PrimaryHandlerFactory,
+            options.UpstreamProxy,
+            options.ConfigureSocketsHandler);
         builder.Services.AddSingleton(sp => new CopilotBearerSource(
             options.GitHubApiBaseUrl,
             options.GitHubToken,
@@ -80,7 +88,13 @@ public static class GhcpApplication
             throw;
         }
 
-        RegisterShutdownMessages(app, shutdownTimeout, timeProvider, consoleOut, consoleError);
+        var drainTracker = new ShutdownDrainTracker(shutdownTimeout, consoleError);
+        RegisterShutdownMessages(app, consoleOut, drainTracker);
+        app.Use(async (context, next) =>
+        {
+            using IDisposable registration = drainTracker.TrackRequest(context);
+            await next(context);
+        });
         GhcpEndpointMap.Map(app);
         return app;
     }
@@ -93,28 +107,13 @@ public static class GhcpApplication
 
     private static void RegisterShutdownMessages(
         WebApplication app,
-        TimeSpan shutdownTimeout,
-        TimeProvider timeProvider,
         TextWriter consoleOut,
-        TextWriter consoleError)
+        ShutdownDrainTracker drainTracker)
     {
-        long stoppingTimestamp = 0;
-
         app.Lifetime.ApplicationStopping.Register(() =>
         {
-            stoppingTimestamp = timeProvider.GetTimestamp();
+            drainTracker.MarkStopping();
             consoleOut.WriteLine("Shutting down gracefully...");
-        });
-
-        app.Lifetime.ApplicationStopped.Register(() =>
-        {
-            if (timeProvider.GetElapsedTime(stoppingTimestamp) >= shutdownTimeout)
-            {
-                consoleError.WriteLine(
-                    "ghcp: warning: shutdown timed out after "
-                    + shutdownTimeout.TotalSeconds.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture)
-                    + " s; aborted in-flight requests.");
-            }
         });
     }
 }

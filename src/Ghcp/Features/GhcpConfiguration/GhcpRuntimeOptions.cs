@@ -34,6 +34,8 @@ public sealed class GhcpRuntimeOptions
 
     public Func<HttpMessageHandler>? PrimaryHandlerFactory { get; init; }
 
+    public Action<SocketsHttpHandler>? ConfigureSocketsHandler { get; init; }
+
     public TimeProvider? TimeProvider { get; init; }
 
     public TextWriter? ConsoleOut { get; init; }

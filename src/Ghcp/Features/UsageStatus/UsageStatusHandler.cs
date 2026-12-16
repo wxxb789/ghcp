@@ -23,8 +23,28 @@ public sealed class UsageStatusHandler
     public async Task HandleAsync(HttpContext context)
     {
         CancellationToken cancellationToken = context.RequestAborted;
-        using HttpResponseMessage response = await _usage.GetAsync(cancellationToken);
+        HttpResponseMessage response;
+        try
+        {
+            response = await _usage.GetAsync(cancellationToken);
+        }
+        catch (Exception ex) when (ex is HttpRequestException or IOException)
+        {
+            await ModelsListProjection.WriteErrorAsync(context, 500, ex.Message, "error", retryAfter: null);
+            return;
+        }
 
+        using (response)
+        {
+            await HandleResponseAsync(context, response, cancellationToken);
+        }
+    }
+
+    private static async Task HandleResponseAsync(
+        HttpContext context,
+        HttpResponseMessage response,
+        CancellationToken cancellationToken)
+    {
         if (!response.IsSuccessStatusCode)
         {
             UpstreamFailureException failure = await UpstreamFailureException.FromResponseAsync(
@@ -39,7 +59,17 @@ public sealed class UsageStatusHandler
             return;
         }
 
-        byte[] body = await response.Content.ReadAsByteArrayAsync(cancellationToken);
+        byte[] body;
+        try
+        {
+            body = await response.Content.ReadAsByteArrayAsync(cancellationToken);
+        }
+        catch (Exception ex) when (ex is HttpRequestException or IOException)
+        {
+            await ModelsListProjection.WriteErrorAsync(context, 500, ex.Message, "error", retryAfter: null);
+            return;
+        }
+
         if (!IsValidJson(body))
         {
             await ModelsListProjection.WriteErrorAsync(

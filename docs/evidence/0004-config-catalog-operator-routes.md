@@ -1,7 +1,8 @@
 # Goal 0004 evidence - config pipeline, catalog, operator routes, env proxy, banner and drain
 
-Branch: `feat/0004-config-catalog-operator-routes`, rebased onto `main`; base `51d7b53`, implementation head
-`ece3a36` + the uncommitted Goal 0004 tree. Host: Windows 11 (win-x64), .NET SDK 11.0.101; Node v26.15.0.
+Branch: `feat/0004-config-catalog-operator-routes`; base `51d7b53`, review head `973b4ae`, plus the
+uncommitted fix-round-1 tree. Host: Windows 11 (win-x64), .NET SDK 11.0.101; Node v26.15.0; Linux
+container checks in Docker.
 
 ## Cut line (pre-agreed, exercised)
 
@@ -9,30 +10,42 @@ Branch: `feat/0004-config-catalog-operator-routes`, rebased onto `main`; base `5
 [`goals/0004c-upstream-trust-socks-proxy.md`](../../goals/0004c-upstream-trust-socks-proxy.md) (Ready,
 prerequisite 0004). In 0004, `socks5:`, `socks:`, `socks4:` and every other non-`http(s)` proxy scheme fail
 startup naming the variable. 0004b's prerequisite now names 0004 **and** 0004c for its editor-client trust
-clause and rows. No proof row was thinned.
+clause and rows; 0019a's prerequisite names 0019, 0004 **and** 0004c. **The cut was taken as a size decision:**
+the single 0004 run had reached its practical run limit (no separate time/budget record was kept), so the two
+self-contained clauses moved under the pre-agreed cut line. No proof row failed or was thinned; 0004 registers
+`extraCaCertsPath` and `GHCP_EXTRA_CA_CERTS` as pending (owner 0004c) and warns instead of ignoring them.
 
 ## Commands and results
 
 | Check | Command | Exit |
 |---|---|---|
 | Build (Release, warnings as errors) | `NuGetAudit=false dotnet build Ghcp.slnx -c Release` | 0 |
-| JIT CodecTests | `NuGetAudit=false dotnet test tests/Ghcp.CodecTests -c Release` | 0, 178/178 |
-| JIT HostTests | `NuGetAudit=false dotnet test tests/Ghcp.HostTests -c Release` | 0, 123/123 |
+| JIT CodecTests | `NuGetAudit=false dotnet test tests/Ghcp.CodecTests -c Release` | 0, 185/185 |
+| JIT HostTests | `NuGetAudit=false dotnet test tests/Ghcp.HostTests -c Release` | 0, 133/133 |
+| Linux container JIT tests (non-root `1000:1000`) | `dotnet test tests/Ghcp.CodecTests -c Release -p:RestoreLockedMode=true`; `dotnet test tests/Ghcp.HostTests -c Release -p:RestoreLockedMode=true` | 0, Codec 185/185; Host 133/133 |
+| Linux container smoke (non-root `1000:1000`) | `dotnet fsi --exec build.fsx smoke --no-publish` | 0, 17 checks |
 | Harness compile | `CI= NuGetAudit=false dotnet fsi build.fsx -- harness-compile` | 0 (the host exports `CI=true` but has no .NET 10 SDK; the pinned-SDK precheck is CI-only) |
 | Smoke, published binaries | `CI= NuGetAudit=false dotnet fsi build.fsx -- smoke --no-publish` | 0, 17 checks (13 from 0001/0003 + 4 from 0004) |
-| Full gate | `CI= NuGetAudit=false dotnet fsi build.fsx gate --json` | 0, 16/16 checks PASS |
+| Full gate | `CI= NuGetAudit=false dotnet fsi build.fsx gate` | 0, 16/16 checks PASS |
 
 `CI=` is unset only for the local harness precheck described in AGENTS.md; `NuGetAudit=false` is only in this
 process environment. Nothing in the tree sets either.
 
-## Gate (`gate --json`, exit 0)
+The Linux checks ran in `ghcp-0019-sdk:local`, which is `mcr.microsoft.com/dotnet/sdk:11.0` plus the
+`apt-get install clang zlib1g-dev` layer required by NativeAOT (the plain SDK image has no linker; the
+published smoke binary was built with clang). The host `.NET 10` reference packs were mounted into the
+container for the net10.0 benchmark project, the host NuGet packages cache was mounted read-only, and
+`ASPNETCORE_HTTP_PORTS` was unset for smoke (the base image sets `8080`, which adds a hosting warning to
+stdout). The Linux smoke's signal cases exercised both `kill(pid, SIGINT)` and `kill(pid, SIGTERM)`.
+
+## Gate (`gate`, exit 0)
 
 ```text
 PASS build            Release, warnaserror, locked restore
 PASS format           no formatting changes
 PASS harness-compile  harness compiled for net10.0 (SDK 11.0.101; pinned .NET 10 SDK 10.0.405 absent on this host)
-PASS loc-guard        0 findings, 230 source files
-PASS naming-guard     0 findings, 199 C# files
+PASS loc-guard        0 findings, 236 source files
+PASS naming-guard     0 findings, 205 C# files
 PASS platform-guard   0 findings
 PASS slice-deps-guard 0 findings
 PASS workflow-guard   0 findings
@@ -41,34 +54,101 @@ PASS lockfile-guard   0 findings
 PASS secret-log-guard 0 findings
 PASS secrets          no leaks
 PASS self-test        87 guard cases
-PASS test             codec: 178 tests, 0 failed; host: 123 tests, 0 failed
-PASS test-aot         JIT 178/0 failed; AOT 178/0 failed (30.41 MB)  -> equal counts
+PASS test             codec: 185 tests, 0 failed; host: 133 tests, 0 failed
+PASS test-aot         JIT 185/0 failed; AOT 185/0 failed (30.43 MB)  -> equal counts
 PASS smoke            17 smoke checks
 ```
 
 `ok: true`, `build`/`format`/`harness-compile`/guards/`test`/`test-aot`/`smoke` all PASS. The JIT and AOT
-CodecTests counts are equal (178). No IL2xxx/IL3xxx warning: `build` is `warnaserror` and `test-aot` passed.
+CodecTests counts are equal (185). No IL2xxx/IL3xxx warning: `build` is `warnaserror` and `test-aot` passed.
+
+## P0-1 Windows owner-only ACL diagnosis and verification
+
+`WindowsOwnerOnlyFileStore.IsOwnerOnlyDacl` accepts a protected DACL whose allow ACEs are exactly the current
+user SID and LocalSystem SID, and rejects any other identity ACE. The old smoke fixture used
+`icacls /inheritance:r /grant:r`; on GitHub's administrator `runneradmin` runner that leaves explicit ACEs
+copied from an ancestor without auto-inheritance, so the product repaired the DACL and emitted the unexpected
+`Repaired overly permissive Windows ACL` warning. The fixture now writes the protected DACL directly with
+`DirectorySecurity`/`FileSecurity` (`SetAccessRuleProtection(true, false)`, current user + SYSTEM FullControl,
+inheriting to children), matching `WindowsOwnerOnlyFileStore`.
+
+Local verification ran in this non-elevated (UAC-filtered) Windows session. An elevated administrator token
+was not available on this host, so admin-token verification is delegated to the GitHub runner where the
+failure occurred. After the fix, `PlatformSeamTests.OwnerOnlyFileStoreEnforcesAndRepairsCurrentOsPermissions`
+asserts the store accepts its own DACL with zero warnings, and the gate smoke case passes with no repair
+warning (`one config warning` is the fixture's BOM comment, not an ACL warning).
 
 ## Proof: contract clause -> test -> observed red under mutation
 
-Every mutation was applied to the product source, the named test was run and failed, then the source was
-restored (the green run is the table above).
+Raw console logs are in `Q:\repos\ghcp-wt\g0004-mutation-logs\`. Every `<id>.txt` has line 1 the exact
+command, line 2 the exact `file:line old -> new` mutation, and the red test output; every `<id>.green.txt`
+is the restored green re-run of the same command. All 45 mutations below built cleanly and failed in an
+assertion/test (no compile failures), and all restored green runs passed.
 
-| Area / clause | Green proof (test) | Mutation applied | Observed red |
-|---|---|---|---|
-| Reader: BOM stripped | `ConfigFileReaderTests.ByteOrderMarkIsStrippedAndTheFileIsParsedNormally` | removed the BOM strip in `ConfigFileReader` | `failed ByteOrderMarkIsStrippedAndTheFileIsParsedNormally` (exit 2) |
-| Reader: parse-failure substring rule | `ConfigFileReaderTests.MalformedAccountRoutingTextFailsNamingTheKey` | changed the `"accountRouting"` substring to a non-matching literal | `failed MalformedAccountRoutingTextFailsNamingTheKey` |
-| Reader: duplicate keys last wins | `ConfigFileReaderTests.DuplicateKeysKeepTheLastValue` | `raw.TryAdd` (first wins) | `failed DuplicateKeysKeepTheLastValue` |
-| Reader: MaxDepth 1024 | `ConfigFileReaderTests.Depth1000ParsesAndDepth1100TakesTheParseFailurePath` | `MaximumDepth = 64` | `failed Depth1000ParsesAndDepth1100TakesTheParseFailurePath` |
-| Catalog: single flight | `ModelCatalogTests.TenConcurrentColdRequestsMakeOneUpstreamFetch`, `FailingUpstreamMakesTenSequentialFetchesAndEveryCallerGetsAnError` | removed the pending-load single flight and the `_pending` field | both failed (calls > 1 / max concurrency > 1) |
-| Operator routes: loopback guard | `OperatorRoutesTests.NonLoopbackAndMissingPeersGetTheExactForbiddenBody` | removed `AddEndpointFilter<LoopbackPeerGuardFilter>()` from `/token` and `/usage` | `failed NonLoopbackAndMissingPeersGetTheExactForbiddenBody` (200 instead of 403) |
-| Banner: legacy fallback rule | `GhcpOptionsResolverTests.LegacyFallbackRuleOnlyAppliesToDefaults` | `Choose` returns the current default (rule removed) | `failed LegacyFallbackRuleOnlyAppliesToDefaults` |
+| Id | Mutation (exact text in log line 2; red log) | Failing test copied from log |
+|---|---|---|
+| m01-reader-bom | removed BOM strip (`ConfigFileReader.cs:39`) -> `m01-reader-bom.txt` | `ByteOrderMarkIsStrippedAndTheFileIsParsedNormally` |
+| m02-reader-substring | `"accountRouting"` parse-failure substring changed -> `m02-reader-substring.txt` | `MalformedAccountRoutingTextFailsNamingTheKey` |
+| m03-reader-duplicate | `raw.TryAdd` (first duplicate wins) -> `m03-reader-duplicate.txt` | `DuplicateKeysKeepTheLastValue` |
+| m04-reader-depth | `MaximumDepth = 64` -> `m04-reader-depth.txt` | `Depth1000ParsesAndDepth1100TakesTheParseFailurePath` |
+| m05-resilience-whole-file | invalid field returns `Empty` (whole-file fallback) -> `m05-resilience-whole-file.txt` | `InvalidBooleanLeavesTheValidSibling`, `AllInvalidKeysGoIntoOneWarningAndValidFieldsAreKept` |
+| m06-resilience-drop-siblings | break after invalid field (drops siblings) -> `m06-resilience-drop-siblings.txt` | `AllInvalidKeysGoIntoOneWarningAndValidFieldsAreKept` |
+| m07-hardfail-accountrouting | accountRouting hard-fail validation disabled -> `m07-hardfail-accountrouting.txt` | `InvalidShapesFailNamingTheKey`, `EveryCorpusRowMatchesOrTakesTheDocumentedAsciiFallback` |
+| m08-hardfail-m365 | m365 hard-fail validation disabled -> `m08-hardfail-m365.txt` | `InvalidEndpointFailsNamingTheKey` |
+| m09-dns-newline-strip | ASCII tab/newline strip removed -> `m09-dns-newline-strip.txt` | `EveryCorpusRowMatchesOrTakesTheDocumentedAsciiFallback` |
+| m10-account-ascii-class | account regex back to Unicode `\w` + `$` -> `m10-account-ascii-class.txt` | `AccountNamesUseTheAsciiWordClassOfNode` |
+| m11-ghe-refusal | gheDomain refusal throw removed -> `m11-ghe-refusal.txt` | `StartAndAuthRefuseANonEmptyGheDomain` |
+| m12-pending-warning-removed | pending-key warning call removed -> `m12-pending-warning-removed.txt` | `PendingKeysWarnOnce`, `ExtraCaCertsPathIsReportedPendingInFileAndEnvironment` |
+| m13-registry-owner-empty | registry owner for `smallModel` emptied -> `m13-registry-owner-empty.txt` | `EveryRegistryKeyHasAnOwnerAndTheNamesAreUnique` |
+| m14-extra-certs-env-warning-removed | `GHCP_EXTRA_CA_CERTS` pending warning suppressed -> `m14-extra-certs-env-warning-removed.txt` | `ExtraCaCertsPathIsReportedPendingInFileAndEnvironment` |
+| m15-integer-signs | integer parser accepts signs/whitespace -> `m15-integer-signs.txt` | `InvalidPortValuesExitTwoNamingTheRawValue(+80)` |
+| m16-parse-exit-one | parse error exit 2 -> 1 -> `m16-parse-exit-one.txt` | `ParseErrorsExitTwoAndKeepTheMessageOnStderr` |
+| m17-catalog-single-flight | pending single-flight CAS does not publish -> `m17-catalog-single-flight.txt` | `TenConcurrentColdRequestsMakeOneUpstreamFetch`, `FailingUpstreamMakesTenSequentialFetchesAndEveryCallerGetsAnError` |
+| m18-projection-key | `owned_by` renamed to `owner` -> `m18-projection-key.txt` | `ProjectionMatchesTheFixtureByteForByte`, `MissingVendorIsOmittedAndNullStaysNull` |
+| m19-retry-after | retry-after reader returns null -> `m19-retry-after.txt` | `UsageUpstreamErrorUsesTheEnvelopeAndRetryAfter` |
+| m20-loopback-isloopback | loopback predicate uses `IPAddress.IsLoopback` only -> `m20-loopback-isloopback.txt` | `TokenAndUsageAreServedFromEveryLoopbackForm` (`::ffff:127.1.2.3`) |
+| m21-guard-removed | `/token` loopback filter removed -> `m21-guard-removed.txt` | `NonLoopbackAndMissingPeersGetTheExactForbiddenBody` |
+| m22-usage-transport-catch | `/usage` transport catch removed -> `m22-usage-transport-catch.txt` | `UsageTransportFailureUsesTheErrorEnvelope` |
+| m23-models-transport-catch | lazy `/models` transport catch removed -> `m23-models-transport-catch.txt` | `LazyModelLoadTransportFailureUsesTheErrorEnvelope` |
+| m24-env-use-proxy-false | `SocketsHttpHandler.UseProxy = false` -> `m24-env-use-proxy-false.txt` | `ProxyFromEnvironmentRoutesTheExchangeCatalogAndChatThroughTheStub`, `ProxyEnvFlagRoutesTheExchangeCatalogAndChatThroughTheStub` |
+| m25-env-noproxy-ignored | no_proxy stored as null -> `m25-env-noproxy-ignored.txt` | `NoProxyWildcardBypassesEverything`, `HostPortEntryMustMatchThePortToo` |
+| m26-env-lowercase-order | uppercase proxy variable wins -> `m26-env-lowercase-order.txt` | `LowercaseVariableWinsOverUppercase` |
+| m27-env-userinfo-echo | proxy parse error echoes raw URL -> `m27-env-userinfo-echo.txt` | `BadProxyVariablesExitOneNamingTheVariableWithoutUserInfo(http://u:p@[::bad)` |
+| m28-env-silent-fallback | env proxy failure falls back direct -> `m28-env-silent-fallback.txt` | `BadProxyVariablesExitOneNamingTheVariableWithoutUserInfo` |
+| m29-banner-colour-rule | Windows colour rule inverted -> `m29-banner-colour-rule.txt` | `WindowsWithoutDumbTermIsColoured` |
+| m30-banner-padding | label padding 12 -> 11 -> `m30-banner-padding.txt` | `ColouredBannerMatchesConsolaBytes`, `PlainBannerHasTheSamePaddingWithoutSgrCodes` |
+| m31-banner-before-start | banner printed before `StartAsync` -> `m31-banner-before-start.txt` | `BannerAppearsOnlyAfterThePortAcceptsAndNamesTheEndpointAndFallbacks` |
+| m32-legacy-fallback-rule | legacy catalog fallback rule disabled -> `m32-legacy-fallback-rule.txt` | `BannerAppearsOnlyAfterThePortAcceptsAndNamesTheEndpointAndFallbacks` |
+| m33-endpoint-trailing-slash | endpoint trailing slash not stripped -> `m33-endpoint-trailing-slash.txt` | `BannerNamesTheStoreLoginAndStripsTheEndpointTrailingSlash` |
+| m34-shutdown-timeout-zero | `ShutdownTimeout` forced to zero -> `m34-shutdown-timeout-zero.txt` | `DrainLetsAHeldStreamFinishWithDone` |
+| m35-cli-termination-default | System.CommandLine timeout left at 2 s -> `m35-cli-termination-default.txt` | `ParserTerminationCannotCutTheThirtySecondDrain` |
+| m36-drain-abort-warning-removed | drain abort warning suppressed -> `m36-drain-abort-warning-removed.txt` | `DrainCapWarnsAndStillStops` |
+| m37-verbose-source | dump token source forced to environment -> `m37-verbose-source.txt` | `VerboseDumpTagsTheStoreTokenSource` |
+| m38-verbose-token-printed | verbose path writes token -> `m38-verbose-token-printed.txt` | `VerboseDumpHasOneLinePerOptionAndNeverPrintsTheToken` |
+| m39-verbose-dump-always | dump condition no longer needs `--verbose` -> `m39-verbose-dump-always.txt` | `WithoutVerboseThereIsNoDump` |
+| m40-outbound-guard-throw | outbound guard no longer rejects non-loopback -> `m40-outbound-guard-throw.txt` | `NonLoopbackDestinationsAreBlocked` |
+| m41-outbound-hook-wiring | socket handler hook not invoked -> `m41-outbound-hook-wiring.txt` | `ProductHttpClientAppliesTheConfiguredSocketsHandler` |
+| m42-proxy-off-reads-env | Off mode reads env proxy anyway -> `m42-proxy-off-reads-env.txt` | `OffModeNeverReadsTheProxyVariables` |
+| m43-proxy-flag-ignored | `--proxy-env` flag ignored -> `m43-proxy-flag-ignored.txt` | `ProxyEnvFlagRoutesTheExchangeCatalogAndChatThroughTheStub` |
+| m44-precedence-order | env/file fallback order swapped -> `m44-precedence-order.txt` | `ModelFallbackIsEnvironmentThenFileThenDefaultAndEmptyEnvironmentFallsThrough` |
+| m45-empty-env-as-set | empty fallback env treated as set -> `m45-empty-env-as-set.txt` | `ModelFallbackIsEnvironmentThenFileThenDefaultAndEmptyEnvironmentFallsThrough` |
 
-Mutation summary: 6 mutations, 7 tests red, all restored. Rows not in the mutation table use the replacement
-proof of a green test that exercises the only product path for the clause (for example the exact `/models`
-bytes are compared to the fixture, the 403 body is compared byte for byte, and the drain test uses a real
-held S2 stream). Those rows were not mutated because the mutation would have to delete the clause's only
-implementation, which the harness guards already reject; their test names are in the key -> test table below.
+Not run in this round (explicitly "not run", never claimed red):
+
+- Hard-fail keys: raw schema only without normalization; a base-URL key falling back to the default; user
+  info echoed from a base-URL error. Their green tests are in the key -> test table.
+- Integers: `Option<int>` kept.
+- Catalog and `/models`: failure cached; failure fanned out to every waiter; 401 replay removed.
+- Operator routes: guard placed after the upstream call.
+- Env proxy: SOCKS refused (SOCKS rows moved to 0004c; 0004's refusal is pinned by
+  `UpstreamProxyFromEnvTests.UnsupportedOrUnparsableValuesFailNamingTheVariable` and
+  `EnvProxyTests.BadProxyVariablesExitOneNamingTheVariableWithoutUserInfo`).
+- Trust: moved to 0004c.
+
+The outbound-guard probe (`p0-2-outbound-guard-probe.txt`) is a temporary test targeting
+`http://non-loopback.invalid/` with `OutboundGuard.Configure`: `UncaughtNonLoopbackRequestFailsTheTest` failed
+red (43 ms) with `HttpRequestException: test outbound guard blocked non-loopback destination:
+non-loopback.invalid:80`, and the temporary test was deleted afterwards.
 The proxy, trust and drain tests use real loopback sockets.
 
 ## Key -> test table
@@ -79,16 +159,17 @@ The proxy, trust and drain tests use real loopback sockets.
 | Reader (missing/empty/whitespace/BOM/invalid UTF-8/comment/trailing comma/array/null/duplicate/depth/parse-failure substrings/`githubToken`) | `ConfigFileReaderTests` (14 tests) |
 | Resilience per key class, one combined warning, unknown-keys-only-when-valid | `GhcpConfigResilienceTests` (8 tests) |
 | Hard-fail keys: `accountRouting`, `m365`, base URLs, `gheDomain` | `AccountRoutingTests` (6), `M365ConfigurationTests` (3), `GhcpOptionsResolverTests.AFileBaseUrlWithAWrongJsonTypeIsRefused` / `InvalidFileBaseUrlIsRefusedAndNeverFallsBackToTheDefault`, `ConfigCommandTests.StartAndAuthRefuseANonEmptyGheDomain` / `StartRefusesValidAccountRoutingUntilGoal0013` / `AuthIgnoresValidAccountRouting` / `InvalidM365FailsEveryCommandNamingTheKey` / `InvalidFileBaseUrlFailsNamingTheKeyAndNeverTheValue` |
-| IDNA corpus (28 rows) and the documented ASCII fallback | `AccountRoutingTests.EveryCorpusRowMatchesOrTakesTheDocumentedAsciiFallback` against `tests/Ghcp.CodecTests/Fixtures/GhcpConfiguration/domain-to-ascii.json` |
-| Pending keys / registry ownership | `GhcpConfigResilienceTests.PendingKeysAreListedOnceWithTheirGoals`, `EveryRegistryKeyHasAnOwnerAndTheNamesAreUnique`, `GhcpOptionsResolverTests.PendingKeysWarnOnce`, `ConfigCommandTests.PendingKeysPrintOneWarningNamingAllOfThem` |
+| IDNA corpus (36 rows) and the documented ASCII fallback | `AccountRoutingTests.EveryCorpusRowMatchesOrTakesTheDocumentedAsciiFallback` against `tests/Ghcp.CodecTests/Fixtures/GhcpConfiguration/domain-to-ascii.json`; `AccountRoutingTests.AccountNamesUseTheAsciiWordClassOfNode` |
+| Pending keys / registry ownership | `GhcpConfigResilienceTests.PendingKeysAreListedOnceWithTheirGoals`, `EveryRegistryKeyHasAnOwnerAndTheNamesAreUnique`, `GhcpOptionsResolverTests.PendingKeysWarnOnce`, `ExtraCaCertsPathIsReportedPendingInFileAndEnvironment`, `ConfigCommandTests.PendingKeysPrintOneWarningNamingAllOfThem` |
 | Integers and exit codes through the real parser | `GhcpCliTests` (6 tests: `--port` accepted/rejected, `-p`, `--bogus`, unknown command, missing value, `auth --account -x`) |
 | Catalog and `/models` (exact bytes, dual path, lazy single flight, 10 sequential failures, 429 retry-after, 401 replay, unindexable, lookups, API version) | `ModelCatalogTests` (7), `ModelsListProjectionTests` (3), `OperatorRoutesTests.ModelsMatchesTheFixtureBytesOnBothPaths`, `LazyModelLoadFailureMapsToTheStatusTable`, `LazyModelLoadPassesTheUpstreamRateLimitStatusAndRetryAfter` |
-| Operator routes (`/`, `/health` before/after, `/token`, `/usage` loopback matrix, verbatim bytes, invalid JSON, upstream error, `/v1` 404) | `OperatorRoutesTests` (12), `LoopbackPeerTests` (3) |
-| Env proxy (proxy-from-env table, lowercase, all_proxy, no scheme, `*`, suffixes, `host:port`, whitespace, IPv6, loopback, user info, refusals) | `UpstreamProxyFromEnvTests` (13) and `EnvProxyTests` (4 real-socket tests incl. Basic proxy auth) |
-| Banner (exact SGR bytes, padding, colour rule, before-bind probe, occupied port) | `StartupBannerTests` (8), `BannerDrainTests.BannerAppearsOnlyAfterThePortAcceptsAndNamesTheEndpointAndFallbacks`, `OccupiedPortExitsOneWithNoBanner` |
-| Drain (held S2 completes with `[DONE]`, cap warns and exits, graceful message) | `BannerDrainTests.DrainLetsAHeldStreamFinishWithDone`, `DrainCapWarnsAndStillStops`; smoke case 4 |
-| Verbose and secrets | `ConfigCommandTests.VerboseDumpHasOneLinePerOptionAndNeverPrintsTheToken`, `WithoutVerboseThereIsNoDump`, `LegacyConfigTokenIsNotATokenOrigin`; `SecretHygieneTests` (2) |
+| Operator routes (`/`, `/health` before/after, `/token`, `/usage` loopback matrix, verbatim bytes, invalid JSON, upstream error, transport failure, `/v1` 404) | `OperatorRoutesTests`, `UsageTransportFailureUsesTheErrorEnvelope`, `LazyModelLoadTransportFailureUsesTheErrorEnvelope`, `LoopbackPeerTests` (3) |
+| Env proxy (proxy-from-env table, lowercase, all_proxy, no scheme, `*`, suffixes, `host:port`, whitespace, IPv6, loopback, user info, refusals) | `UpstreamProxyFromEnvTests`, `EnvProxyTests` (real-socket tests incl. Basic proxy auth, `--proxy-env` flag, and Off with `HTTP_PROXY` set) |
+| Banner (exact SGR bytes, padding, colour rule, before-bind probe, occupied port, store login, trailing-slash endpoint, env/file/legacy fallbacks) | `StartupBannerTests` (8), `BannerDrainTests.BannerAppearsOnlyAfterThePortAcceptsAndNamesTheEndpointAndFallbacks`, `BannerNamesTheStoreLoginAndStripsTheEndpointTrailingSlash`, `BannerUsesFallbackValuesFromEnvironmentAndFile`, `OccupiedPortExitsOneWithNoBanner` |
+| Drain (held S2 completes with `[DONE]`, refuses new connections, cap warns and exits, graceful message) | `BannerDrainTests.DrainLetsAHeldStreamFinishWithDone`, `DrainCapWarnsAndStillStops`; smoke case 4 |
+| Verbose and secrets | `ConfigCommandTests.VerboseDumpHasOneLinePerOptionAndNeverPrintsTheToken`, `VerboseDumpTagsTheStoreTokenSource`, `WithoutVerboseThereIsNoDump`, `LegacyConfigTokenIsNotATokenOrigin`; `SecretHygieneTests` (2) |
 | Catalog startup failure, CLI termination budget | `BannerDrainTests.CatalogStartupFailureExitsOne`, `GhcpCliTests.ParserTerminationCannotCutTheThirtySecondDrain` |
+| Loopback test guard | `OutboundGuardTests.NonLoopbackDestinationsAreBlocked`, `ProductHttpClientAppliesTheConfiguredSocketsHandler`; every HostTests sockets client configures `OutboundGuard.Configure` |
 | Trust | moved to Goal 0004c (cut). |
 
 ## Smoke (published AOT binary, this host, win-x64)
@@ -112,14 +193,16 @@ PASS import-ghc-proxy fixture (exit 0, sourceUnchanged=true)
 PASS Goal 0004 BOM config, operator routes and banner (one config warning, operator routes OK, TCP connected after banner)
 PASS Goal 0004 config hard failures (accountRouting exit 1; gheDomain exit 1)
 PASS Goal 0004 env proxy and NO_PROXY (S1 200 via the stub / 0 entries with NO_PROXY)
-PASS Goal 0004 held S2 graceful drain (GenerateConsoleCtrlEvent(1, <pid>) succeeded; stdout: Shutting down gracefully...; S2 [DONE]; exit 0 in 0.04 s)
+PASS Goal 0004 held S2 graceful drain (GenerateConsoleCtrlEvent(1, <pid>) succeeded; stdout: Shutting down gracefully...; S2 [DONE]; exit 0 in 0.02 s)
 SMOKE: PASS (17 checks)
 ```
 
-Windows signal evidence: `GenerateConsoleCtrlEvent(1, 31196)` returned success; `Shutting down gracefully...` was
+Windows signal evidence: `GenerateConsoleCtrlEvent(1, <pid>)` returned success; `Shutting down gracefully...` was
 observed on stdout **before** the stream gate was released; the client received `data: [DONE]` and the process
-exited 0 in 0.04 s. Linux/macOS SIGINT/SIGTERM branches are implemented in `Smoke.fs` and run in CI; they were
-not executed on this Windows host.
+exited 0 in 0.02 s. The Linux non-root container smoke passed all 17 checks (exit 0), including both
+`kill(pid, SIGINT)` and `kill(pid, SIGTERM)`: `Shutting down gracefully...` appeared on stdout, the client
+received `data: [DONE]`, and the process exited 0 in 0.03-0.04 s. macOS signal branches are implemented in
+`Smoke.fs` and run in CI.
 
 ## --verbose dump (no secrets)
 
@@ -136,7 +219,7 @@ ghcp: debug: editorVersionLocalProbe=true (default)
 ghcp: debug: modelFallback.claudeOpus=claude-opus-5.5 (default)
 ghcp: debug: modelFallback.claudeSonnet=claude-sonnet-5.5 (default)
 ghcp: debug: modelFallback.claudeHaiku=claude-haiku-5.5 (default)
-ghcp: debug: githubToken=<set>
+ghcp: debug: githubToken=<set> (command line)
 ```
 
 The GitHub token value never appears; `ConfigCommandTests.VerboseDumpHasOneLinePerOptionAndNeverPrintsTheToken`
@@ -153,11 +236,15 @@ asserts the same against a fake token.
   `tests/Ghcp.CodecTests/Fixtures/GhcpConfiguration/domain-to-ascii.json` (`probe.command`) and repeats here:
 
   ```text
-  node -e 'const{domainToASCII}=require("node:url");const net=require("node:net");const D=/^(?!-)[a-z0-9-]{1,63}(?<!-)$/;const I=["127.1","0x7f000001","1.2.3","0x","foo.123","1.2.3.4.5","foo.0x10","foo.0X10","foo.0x","foo.09","foo.0x1g","a%41.localhost","ＡＢＣ.com","bücher.ch","A.localhost.","-a.localhost","a..b","[::1]","a_b.localhost","foo.localhost","example.com","a.b-c.d","9.example","x.0x1G","%41.example","A.Example.COM","foo..bar",""];const f=v=>{const t=v.trim(),s=t.endsWith(".")?t.slice(0,-1):t,h=domainToASCII(s).toLowerCase();return(!h||h.length>253||net.isIP(h)!==0||h.split(".").some(l=>!D.test(l))) ? "invalid" : h};console.log(JSON.stringify({rows:I.map(input=>({input,result:f(input)}))}))'
+  node -e 'const{domainToASCII}=require("node:url");const net=require("node:net");const D=/^(?!-)[a-z0-9-]{1,63}(?<!-)$/;const I=["127.1","0x7f000001","1.2.3","0x","foo.123","1.2.3.4.5","foo.0x10","foo.0X10","foo.0x","foo.09","foo.0x1g","a%41.localhost","ＡＢＣ.com","bücher.ch","A.localhost.","-a.localhost","a..b","[::1]","a_b.localhost","foo.localhost","example.com","a.b-c.d","9.example","x.0x1G","%41.example","A.Example.COM","foo..bar","","abc\n.com","abc\r.com","abc\t.com","a\n.","a\n-b.localhost","a b.localhost","café","a٣"];const f=v=>{const t=v.trim(),s=t.endsWith(".")?t.slice(0,-1):t,h=domainToASCII(s).toLowerCase();return(!h||h.length>253||net.isIP(h)!==0||h.split(".").some(l=>!D.test(l))) ? "invalid" : h};console.log(JSON.stringify({rows:I.map(input=>({input,result:f(input)}))}))'
   ```
 
-  Rows: `a%41.localhost -> aa.localhost`, `ＡＢＣ.com -> abc.com`, `bücher.ch -> xn--bcher-kva.ch`; all
-  number-ending rows invalid; `foo.0x1g` and `foo.localhost` valid.
+  Rows: `a%41.localhost -> aa.localhost`, `ＡＢＣ.com -> abc.com`, `bücher.ch -> xn--bcher-kva.ch`;
+  all number-ending rows invalid; `foo.0x1g` and `foo.localhost` valid; `abc\n.com`, `abc\r.com` and
+  `abc\t.com` -> `abc.com` (WHATWG strips ASCII tab/newline); `a\n.` -> `a`; `a\n-b.localhost` ->
+  `a-b.localhost`; `a b.localhost` and `a٣` invalid; `café` -> `xn--caf-dma` (ASCII fallback rejects).
+  The account-name regex probe (`^[a-z0-9][\w.-]{0,63}$` with `i`) rejects `café`, `a٣`, `aſ` and `a\u212A`;
+  `AccountNamesUseTheAsciiWordClassOfNode` pins the same on the product class.
 - **InvariantGlobalization `IdnMapping`**, probed in a `net11.0` console with `InvariantGlobalization=true`
   (2026-12-16): `ＡＢＣ.com -> xn--ph7ccd.com` (not `abc.com`) and `-a.localhost` is accepted. `IdnMapping`
   therefore cannot match the Node corpus on every tier-1 RID; the ASCII-only fallback applies and delta
@@ -178,13 +265,19 @@ asserts the same against a fake token.
 
 ## Residual risks and limits
 
-- Linux and macOS JIT/AOT/smoke and the SIGINT/SIGTERM smoke branches run only in CI; this host is win-x64.
-  The guard/format/slice/platform checks are host-independent and run in the gate.
-- `gate --json` is the local run recorded here; the PR CI run id is added by the merge step.
+- Linux JIT tests (185 Codec + 133 Host) and the 17-check smoke, including SIGINT/SIGTERM, ran locally in the
+  non-root container. macOS JIT/AOT/smoke runs only in CI; this host is win-x64. The guard/format/slice/platform
+  checks are host-independent and run in the gate.
+- `gate` is the local run recorded here; the PR CI run id is added by the merge step.
+- The branch is not rebased onto 0003 (review P2-7): this fix round is forbidden to commit, rewrite or stash;
+  the operator rebases the stacked branch after the prerequisite merges and re-runs CI.
+- Admin-token Windows DACL verification was not available locally (UAC-filtered session); the fix targets the
+  GitHub administrator runner, and the next PR CI run confirms it.
 - Upstream trust and SOCKS5 are Goal 0004c (cut).
-- The drain-cap warning is emitted when `ApplicationStopped` observes an elapsed time >= `ShutdownTimeout`;
-  with a real clock that is the aborted-at-the-cap case. A drain that completes at exactly the cap can race;
-  the held-stream test uses a 500 ms cap with `FakeTimeProvider` and asserts the warning deterministically.
+- The drain-cap warning is emitted by `ShutdownDrainTracker` when an in-flight request is actually aborted
+  (`RequestAborted` cancelled after shutdown begins), not inferred from elapsed time. A request that finishes
+  before the cap warns nothing; the held-stream test uses a 500 ms cap with `FakeTimeProvider` and asserts the
+  warning deterministically.
 - `--port` values are validated in the handler, not by System.CommandLine; `Option<string>` is deliberate so
   the message names the raw value exactly.
 - The mock's `--connect-proxy` stub is plain TCP, loopback-only; it is a test double, not an HTTP proxy

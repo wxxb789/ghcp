@@ -19,16 +19,18 @@ public static partial class DnsHostname
 
         string trimmed = value.Trim();
         string withoutTrailingDot = trimmed.EndsWith('.') ? trimmed[..^1] : trimmed;
+        // Node's domainToASCII (the WHATWG host parser) removes ASCII tab and newlines before parsing.
+        string hostInput = RemoveAsciiTabAndNewline(withoutTrailingDot);
 
-        if (withoutTrailingDot.Length == 0
-            || !IsAscii(withoutTrailingDot)
-            || withoutTrailingDot.Contains('%'))
+        if (hostInput.Length == 0
+            || !IsAscii(hostInput)
+            || hostInput.Contains('%'))
         {
             error = Describe(value);
             return false;
         }
 
-        string host = withoutTrailingDot.ToLowerInvariant();
+        string host = hostInput.ToLowerInvariant();
 
         if (host.Length > MaximumLength || IsIpLiteral(host) || !AllLabelsValid(host))
         {
@@ -61,6 +63,18 @@ public static partial class DnsHostname
         return true;
     }
 
+    private static string RemoveAsciiTabAndNewline(string value)
+    {
+        if (!value.ContainsAny(['\t', '\n', '\r']))
+        {
+            return value;
+        }
+
+        return value.Replace("\t", string.Empty, StringComparison.Ordinal)
+            .Replace("\n", string.Empty, StringComparison.Ordinal)
+            .Replace("\r", string.Empty, StringComparison.Ordinal);
+    }
+
     // WHATWG "ends in a number": the last label is an IPv4 part, or an IPv6 hex piece.
     private static bool IsIpLiteral(string host)
     {
@@ -89,12 +103,12 @@ public static partial class DnsHostname
 
     internal static string Quote(string value) => "\"" + value + "\"";
 
-    [GeneratedRegex(@"^[0-9]+$", RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"^[0-9]+\z", RegexOptions.CultureInvariant)]
     private static partial Regex DigitsOnly();
 
-    [GeneratedRegex(@"^0[xX][0-9a-fA-F]*$", RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"^0[xX][0-9a-fA-F]*\z", RegexOptions.CultureInvariant)]
     private static partial Regex HexNumber();
 
-    [GeneratedRegex(@"^(?!-)[a-z0-9-]{1,63}(?<!-)$", RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"^(?!-)[a-z0-9-]{1,63}(?<!-)\z", RegexOptions.CultureInvariant)]
     private static partial Regex Label();
 }

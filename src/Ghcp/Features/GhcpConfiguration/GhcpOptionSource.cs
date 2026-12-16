@@ -6,4 +6,6 @@ public enum GhcpOptionSource
     ConfigFile,
     Environment,
     CommandLine,
+    Store,
+    DeviceFlow,
 }

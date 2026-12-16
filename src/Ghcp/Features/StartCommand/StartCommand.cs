@@ -21,12 +21,19 @@ namespace Ghcp.Features.StartCommand;
 
 public static class StartCommand
 {
-    public static Command Create() => Create(Console.Out, Console.Error, ProcessPlatformEnvironment.Instance);
+    public static Command Create() => Create(Console.Out, Console.Error, ProcessPlatformEnvironment.Instance, null);
 
     public static Command Create(TextWriter consoleOut, TextWriter consoleError) =>
-        Create(consoleOut, consoleError, ProcessPlatformEnvironment.Instance);
+        Create(consoleOut, consoleError, ProcessPlatformEnvironment.Instance, null);
 
-    public static Command Create(TextWriter consoleOut, TextWriter consoleError, IPlatformEnvironment environment)
+    public static Command Create(TextWriter consoleOut, TextWriter consoleError, IPlatformEnvironment environment) =>
+        Create(consoleOut, consoleError, environment, null);
+
+    public static Command Create(
+        TextWriter consoleOut,
+        TextWriter consoleError,
+        IPlatformEnvironment environment,
+        Action<SocketsHttpHandler>? configureSocketsHandler)
     {
         var host = new Option<string?>("--host")
         {
@@ -101,7 +108,10 @@ public static class StartCommand
                 parseResult.GetValue(showToken),
                 parseResult.GetValue(openBrowser),
                 parseResult.GetValue(verbose),
-                parseResult.GetValue(proxyEnv)),
+                parseResult.GetValue(proxyEnv))
+            {
+                ConfigureSocketsHandler = configureSocketsHandler,
+            },
             environment,
             TimeProvider.System,
             consoleOut,
@@ -192,11 +202,13 @@ public static class StartCommand
         CopilotHttpClientSetup.AddGitHubClient(
             bootstrapServices,
             bootstrapPrimaryHandlerFactory,
-            proxy);
+            proxy,
+            requested.ConfigureSocketsHandler);
         CopilotHttpClientSetup.AddEditorVersionClient(
             bootstrapServices,
             bootstrapPrimaryHandlerFactory,
-            proxy);
+            proxy,
+            requested.ConfigureSocketsHandler);
         bootstrapServices.AddLogging(logging => logging.SetMinimumLevel(
             options.Verbose.Value ? LogLevel.Debug : LogLevel.Warning));
         bootstrapServices.AddSingleton<GitHubTokenStore.GitHubTokenStore>();
@@ -234,7 +246,11 @@ public static class StartCommand
 
         if (options.Verbose.Value)
         {
-            GhcpOptionsDump.Write(options, gitHubTokenPresent: origin.Token.Length > 0, consoleError);
+            GhcpOptionsDump.Write(
+                options,
+                gitHubTokenPresent: origin.Token.Length > 0,
+                origin.Source,
+                consoleError);
         }
 
         var resolved = new GhcpRuntimeOptions
@@ -253,6 +269,7 @@ public static class StartCommand
             TimeProvider = timeProvider,
             ConsoleOut = consoleOut,
             ConsoleError = consoleError,
+            ConfigureSocketsHandler = requested.ConfigureSocketsHandler,
         };
 
         try
@@ -268,7 +285,7 @@ public static class StartCommand
             return 0;
         }
         catch (Exception ex)
-            when (ex is UpstreamFailureException or ModelCatalogException or CopilotTokenExchangeException or InvalidOperationException or IOException or SocketException or UnauthorizedAccessException or FormatException)
+            when (ex is UpstreamFailureException or ModelCatalogException or CopilotTokenExchangeException or InvalidOperationException or IOException or HttpRequestException or SocketException or UnauthorizedAccessException or FormatException)
         {
             consoleError.WriteLine("ghcp: " + ex.Message);
             return 1;
@@ -340,7 +357,7 @@ public static class StartCommand
                 consoleOut.WriteLine($"GitHub token: {flagToken}");
             }
 
-            return new GitHubTokenOrigin(flagToken, null);
+            return new GitHubTokenOrigin(flagToken, null, GhcpOptionSource.CommandLine);
         }
 
         string? envToken = environment.GetVariable(GhcpEnvironment.GitHubToken);
@@ -352,7 +369,7 @@ public static class StartCommand
                 consoleOut.WriteLine($"GitHub token: {trimmedEnvToken}");
             }
 
-            return new GitHubTokenOrigin(trimmedEnvToken, null);
+            return new GitHubTokenOrigin(trimmedEnvToken, null, GhcpOptionSource.Environment);
         }
 
         string credentialsPath = GitHubTokenStore.GitHubTokenStore.CredentialsPath(appDataLocation.GetAppDirectory());
@@ -379,7 +396,7 @@ public static class StartCommand
                     consoleOut.WriteLine($"GitHub token: {stored.GitHubToken}");
                 }
 
-                return new GitHubTokenOrigin(stored.GitHubToken, identity.Login);
+                return new GitHubTokenOrigin(stored.GitHubToken, identity.Login, GhcpOptionSource.Store);
             }
             catch (GitHubDeviceFlowException ex) when (ex.IsAuthError)
             {
@@ -411,7 +428,7 @@ public static class StartCommand
             warning => consoleError.WriteLine("ghcp: warning: " + warning),
             cancellationToken);
 
-        return new GitHubTokenOrigin(authorizedToken, authorizedIdentity.Login);
+        return new GitHubTokenOrigin(authorizedToken, authorizedIdentity.Login, GhcpOptionSource.DeviceFlow);
     }
 
     // security.md "Network exposure": a non-loopback bind needs a warning that the Copilot quota is shared.
@@ -419,7 +436,7 @@ public static class StartCommand
     {
         ArgumentNullException.ThrowIfNull(writer);
 
-        if (!OpenUrlValidation.IsLoopbackHost(host))
+        if (!LoopbackHost.IsLoopback(host))
         {
             writer.WriteLine(
                 $"ghcp: warning: binding {host} exposes the proxy to the network; every client that can reach it can spend the Copilot quota of the signed-in account.");
