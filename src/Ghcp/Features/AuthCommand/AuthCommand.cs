@@ -4,12 +4,19 @@ using Ghcp.Features.GitHubDeviceFlow;
 using Ghcp.Features.GitHubTokenStore;
 using Ghcp.Features.UpstreamDispatch;
 using Ghcp.Platform;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 
 namespace Ghcp.Features.AuthCommand;
 
 public static class AuthCommand
 {
-    public static Command Create()
+    public static Command Create() => Create(Console.Out, Console.Error, ProcessPlatformEnvironment.Instance);
+
+    public static Command Create(TextWriter consoleOut, TextWriter consoleError) =>
+        Create(consoleOut, consoleError, ProcessPlatformEnvironment.Instance);
+
+    public static Command Create(TextWriter consoleOut, TextWriter consoleError, IPlatformEnvironment environment)
     {
         var account = new Option<string?>("--account")
         {
@@ -36,12 +43,18 @@ public static class AuthCommand
             Description = "GitHub API base URL; https unless the host is loopback.",
         };
 
+        var verbose = new Option<bool>("--verbose", "-v")
+        {
+            Description = "Debug logging and one line per resolved option.",
+        };
+
         var command = new Command("auth", "Authenticate with GitHub via device flow and save credentials.");
         command.Options.Add(account);
         command.Options.Add(showToken);
         command.Options.Add(openBrowser);
         command.Options.Add(githubBaseUrl);
         command.Options.Add(githubApiBaseUrl);
+        command.Options.Add(verbose);
 
         command.SetAction((parseResult, cancellationToken) => RunAsync(
             new AuthCommandOptions(
@@ -49,11 +62,12 @@ public static class AuthCommand
                 parseResult.GetValue(showToken),
                 parseResult.GetValue(openBrowser),
                 parseResult.GetValue(githubBaseUrl),
-                parseResult.GetValue(githubApiBaseUrl)),
-            ProcessPlatformEnvironment.Instance,
+                parseResult.GetValue(githubApiBaseUrl),
+                parseResult.GetValue(verbose)),
+            environment,
             TimeProvider.System,
-            Console.Out,
-            Console.Error,
+            consoleOut,
+            consoleError,
             primaryHandlerFactory: null,
             processLauncherOverride: null,
             loggerFactoryOverride: null,
@@ -91,26 +105,6 @@ public static class AuthCommand
             normalizedAccount = valid;
         }
 
-        string baseUrlText = requested.GitHubBaseUrl
-            ?? environment.GetVariable(GhcpEnvironment.GitHubBaseUrl)
-            ?? GhcpApiBaseUrl.DefaultGitHubBase;
-
-        if (!GhcpApiBaseUrl.TryCreateGitHubBase(baseUrlText, out Uri? githubBaseUri, out string? baseError))
-        {
-            consoleError.WriteLine("ghcp: " + baseError);
-            return 2;
-        }
-
-        string apiBaseText = requested.GitHubApiBaseUrl
-            ?? environment.GetVariable(GhcpEnvironment.GitHubApiBaseUrl)
-            ?? GhcpApiBaseUrl.Default;
-
-        if (!GhcpApiBaseUrl.TryCreate(apiBaseText, out Uri? githubApiBaseUri, out string? apiError))
-        {
-            consoleError.WriteLine("ghcp: " + apiError);
-            return 2;
-        }
-
         var services = new ServiceCollection();
         PlatformRegistration.AddGhcpPlatform(services, environment, timeProvider);
         if (processLauncherOverride is not null)
@@ -126,7 +120,8 @@ public static class AuthCommand
         }
         else
         {
-            services.AddLogging(logging => logging.SetMinimumLevel(LogLevel.Warning));
+            services.AddLogging(logging => logging.SetMinimumLevel(
+                requested.Verbose ? LogLevel.Debug : LogLevel.Warning));
         }
 
         services.AddSingleton<GitHubTokenStore.GitHubTokenStore>();
@@ -134,16 +129,56 @@ public static class AuthCommand
 
         await using ServiceProvider provider = services.BuildServiceProvider();
 
+        GhcpOptions options;
         string credentialsPath;
         try
         {
             IAppDataLocation location = provider.GetRequiredService<IAppDataLocation>();
-            credentialsPath = GitHubTokenStore.GitHubTokenStore.CredentialsPath(location.GetAppDirectory());
+            string appDirectory = location.GetAppDirectory();
+            credentialsPath = GitHubTokenStore.GitHubTokenStore.CredentialsPath(appDirectory);
+
+            options = await GhcpOptionsResolver.ResolveAsync(
+                new GhcpOptionInputs
+                {
+                    Verbose = requested.Verbose,
+                    GitHubApiBaseUrl = requested.GitHubApiBaseUrl,
+                    GitHubBaseUrl = requested.GitHubBaseUrl,
+                },
+                environment,
+                provider.GetRequiredService<IOwnerOnlyFileStore>(),
+                Path.Combine(appDirectory, "config.json"),
+                warning => consoleError.WriteLine("ghcp: warning: " + warning),
+                cancellationToken);
+
+            if (options.File.GheDomain is { } gheDomain && gheDomain.Trim().Length > 0)
+            {
+                throw new GhcpConfigurationException("config.json gheDomain needs Goal 0013");
+            }
+        }
+        catch (GhcpUsageException ex)
+        {
+            consoleError.WriteLine("ghcp: " + ex.Message);
+            return 2;
+        }
+        catch (GhcpConfigurationException ex)
+        {
+            consoleError.WriteLine("ghcp: " + ex.Message);
+            return 1;
         }
         catch (AppDataLocationException ex)
         {
             consoleError.WriteLine("ghcp: " + ex.Message);
             return 2;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            consoleError.WriteLine("ghcp: " + ex.Message);
+            return 1;
+        }
+
+        if (options.Verbose.Value)
+        {
+            GhcpOptionsDump.Write(options, gitHubTokenPresent: false, consoleError);
         }
 
         GitHubDeviceFlowClient deviceFlow = provider.GetRequiredService<GitHubDeviceFlowClient>();
@@ -152,8 +187,8 @@ public static class AuthCommand
         try
         {
             (string token, GitHubUserIdentity identity) = await deviceFlow.AuthorizeAsync(
-                githubBaseUri!,
-                githubApiBaseUri!,
+                options.GitHubBaseUrl.Value,
+                options.GitHubApiBaseUrl.Value,
                 requested.OpenBrowser,
                 requested.ShowToken,
                 consoleOut,

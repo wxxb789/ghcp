@@ -1,3 +1,5 @@
+using System.Net;
+
 namespace Ghcp.Features.GhcpConfiguration;
 
 public sealed class GhcpRuntimeOptions
@@ -17,6 +19,14 @@ public sealed class GhcpRuntimeOptions
     public string AccountType { get; init; } = "individual";
 
     public bool ShowToken { get; init; }
+
+    public bool Verbose { get; init; }
+
+    public IWebProxy? UpstreamProxy { get; init; }
+
+    public TimeSpan? ShutdownTimeout { get; init; }
+
+    public GhcpOptions? Resolved { get; init; }
 
     public Func<HttpMessageHandler>? PrimaryHandlerFactory { get; init; }
 

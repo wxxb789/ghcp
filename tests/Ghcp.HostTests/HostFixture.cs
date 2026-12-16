@@ -101,7 +101,15 @@ public static class HostFixture
                 CancellationToken.None);
 
             await ghcp.StartAsync();
-            return new TestApp(ghcp, mockApp, ghcp.GetTestClient(), ScenariosDirectory(), gate);
+            return new TestApp(
+                ghcp,
+                mockApp,
+                ghcp.GetTestClient(),
+                ScenariosDirectory(),
+                gate,
+                new RemoteIpAccessor(),
+                mockApp.Services.GetRequiredService<MockControlState>(),
+                mockServer.CreateClient());
         }
         catch
         {

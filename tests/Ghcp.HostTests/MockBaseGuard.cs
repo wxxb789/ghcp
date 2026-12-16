@@ -10,6 +10,15 @@ public sealed class MockBaseGuard : DelegatingHandler
 {
     private const string TokenPath = "/copilot_internal/v2/token";
 
+    private static readonly string[] GitHubApiPaths =
+    [
+        TokenPath,
+        "/copilot_internal/user",
+        "/user",
+        "/login/device/code",
+        "/login/oauth/access_token",
+    ];
+
     public MockBaseGuard(HttpMessageHandler innerHandler)
         : base(innerHandler)
     {
@@ -20,7 +29,9 @@ public sealed class MockBaseGuard : DelegatingHandler
         CancellationToken cancellationToken)
     {
         Uri uri = request.RequestUri!;
-        string expectedHost = uri.AbsolutePath == TokenPath ? HostFixture.GitHubApiHost : HostFixture.CopilotApiHost;
+        string expectedHost = GitHubApiPaths.Contains(uri.AbsolutePath, StringComparer.Ordinal)
+            ? HostFixture.GitHubApiHost
+            : HostFixture.CopilotApiHost;
 
         if (!string.Equals(uri.Host, expectedHost, StringComparison.Ordinal))
         {

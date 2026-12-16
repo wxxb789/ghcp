@@ -5,7 +5,12 @@ namespace Ghcp.Features.GhcProxyImport;
 
 public static class GhcProxyImportCommand
 {
-    public static Command Create()
+    public static Command Create() => Create(Console.Out, Console.Error, ProcessPlatformEnvironment.Instance);
+
+    public static Command Create(TextWriter consoleOut, TextWriter consoleError) =>
+        Create(consoleOut, consoleError, ProcessPlatformEnvironment.Instance);
+
+    public static Command Create(TextWriter consoleOut, TextWriter consoleError, IPlatformEnvironment environment)
     {
         var from = new Option<string?>("--from")
         {
@@ -17,10 +22,10 @@ public static class GhcProxyImportCommand
 
         command.SetAction((parseResult, cancellationToken) => RunAsync(
             parseResult.GetValue(from),
-            ProcessPlatformEnvironment.Instance,
+            environment,
             TimeProvider.System,
-            Console.Out,
-            Console.Error,
+            consoleOut,
+            consoleError,
             cancellationToken));
 
         return command;

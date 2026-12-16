@@ -101,6 +101,28 @@ public sealed partial class CopilotBearerSource : IUpstreamBearerSource, IAsyncD
         }
     }
 
+    public string? CurrentToken
+    {
+        get
+        {
+            lock (_gate)
+            {
+                return _current?.Token;
+            }
+        }
+    }
+
+    public Uri? ApiBase
+    {
+        get
+        {
+            lock (_gate)
+            {
+                return _current?.ApiBase;
+            }
+        }
+    }
+
     public async ValueTask<UpstreamBearer> GetBearerAsync(CancellationToken cancellationToken)
     {
         UpstreamBearer current = RequireCurrent();

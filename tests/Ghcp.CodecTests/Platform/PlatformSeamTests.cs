@@ -611,5 +611,9 @@ public sealed partial class PlatformSeamTests
         public string GetLocalAppDataDirectory() => _localAppData;
 
         public bool IsInteractiveTerminal => false;
+
+        public bool IsStandardOutputTerminal => false;
+
+        public bool IsWindowsHost => false;
     }
 }

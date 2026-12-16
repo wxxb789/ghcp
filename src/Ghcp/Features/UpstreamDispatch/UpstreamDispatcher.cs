@@ -24,11 +24,65 @@ public sealed class UpstreamDispatcher
         ArgumentNullException.ThrowIfNull(bearerSource);
 
         UpstreamBearer bearer = await bearerSource.GetBearerAsync(cancellationToken);
-        HttpResponseMessage response = await SendOnceAsync(bearer, relativePath, body, cancellationToken);
+        HttpResponseMessage response = await SendOnceAsync(bearer, relativePath, body, apiVersion: null, cancellationToken);
 
+        return await ReplayOnceAsync(bearerSource, response, cancellationToken)
+            ? await SendOnceAsync(
+                await bearerSource.GetBearerAsync(cancellationToken),
+                relativePath,
+                body,
+                apiVersion: null,
+                cancellationToken)
+            : response;
+    }
+
+    /// <summary>Copilot GET (the model catalog): same bearer, same single 401 replay, optional API version.</summary>
+    public async Task<HttpResponseMessage> GetAsync(
+        IUpstreamBearerSource bearerSource,
+        string relativePath,
+        string? apiVersion,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(bearerSource);
+
+        UpstreamBearer bearer = await bearerSource.GetBearerAsync(cancellationToken);
+        HttpResponseMessage response = await SendOnceAsync(bearer, relativePath, body: null, apiVersion, cancellationToken);
+
+        return await ReplayOnceAsync(bearerSource, response, cancellationToken)
+            ? await SendOnceAsync(
+                await bearerSource.GetBearerAsync(cancellationToken),
+                relativePath,
+                body: null,
+                apiVersion,
+                cancellationToken)
+            : response;
+    }
+
+    /// <summary>GitHub GET with the GitHub header profile (no Copilot bearer, no replay).</summary>
+    public async Task<HttpResponseMessage> GetGitHubAsync(
+        Uri gitHubApiBaseUrl,
+        string relativePath,
+        string gitHubToken,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(gitHubApiBaseUrl);
+        ArgumentException.ThrowIfNullOrEmpty(gitHubToken);
+
+        using var request = new HttpRequestMessage(HttpMethod.Get, new Uri(gitHubApiBaseUrl, relativePath));
+        CopilotHeaders.ApplyGitHubApi(request, gitHubToken);
+
+        HttpClient client = _httpClientFactory.CreateClient(CopilotHttpClientSetup.GitHubClientName);
+        return await client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
+    }
+
+    private static async Task<bool> ReplayOnceAsync(
+        IUpstreamBearerSource bearerSource,
+        HttpResponseMessage response,
+        CancellationToken cancellationToken)
+    {
         if (response.StatusCode != HttpStatusCode.Unauthorized || cancellationToken.IsCancellationRequested)
         {
-            return response;
+            return false;
         }
 
         UpstreamBearer? refreshed;
@@ -44,29 +98,33 @@ public sealed class UpstreamDispatcher
 
         if (refreshed is null)
         {
-            return response;
+            return false;
         }
 
         response.Dispose();
-        return await SendOnceAsync(refreshed, relativePath, body, cancellationToken);
+        return true;
     }
 
     private async Task<HttpResponseMessage> SendOnceAsync(
         UpstreamBearer bearer,
         string relativePath,
-        ReadOnlyMemory<byte> body,
+        ReadOnlyMemory<byte>? body,
+        string? apiVersion,
         CancellationToken cancellationToken)
     {
-        var content = new ReadOnlyMemoryContent(body);
-        content.Headers.ContentType = new MediaTypeHeaderValue("application/json");
+        using var request = new HttpRequestMessage(
+            body is null ? HttpMethod.Get : HttpMethod.Post,
+            new Uri(bearer.ApiBase, relativePath));
 
-        using var request = new HttpRequestMessage(HttpMethod.Post, new Uri(bearer.ApiBase, relativePath))
+        if (body is { } content)
         {
-            Content = content,
-        };
+            var requestContent = new ReadOnlyMemoryContent(content);
+            requestContent.Headers.ContentType = new MediaTypeHeaderValue("application/json");
+            request.Content = requestContent;
+        }
 
         CopilotHttpVersion.Apply(request);
-        CopilotHeaders.Apply(request, bearer.Token);
+        CopilotHeaders.Apply(request, bearer.Token, apiVersion);
 
         HttpClient client = _httpClientFactory.CreateClient(CopilotHttpClientSetup.ClientName);
         return await client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken);

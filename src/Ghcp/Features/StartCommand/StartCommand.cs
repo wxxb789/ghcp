@@ -1,29 +1,40 @@
 using System.CommandLine;
+using System.Net;
 using System.Net.Sockets;
 using Ghcp.Features.CopilotTokenExchange;
 using Ghcp.Features.GhcpConfiguration;
 using Ghcp.Features.GitHubDeviceFlow;
 using Ghcp.Features.GitHubTokenStore;
+using Ghcp.Features.ModelCatalog;
 using Ghcp.Features.UpstreamDispatch;
+using Ghcp.Features.UpstreamProxyFromEnv;
 using Ghcp.Hosting;
+using Ghcp.Kernel.GhcpVersion;
 using Ghcp.Platform;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using EnvProxy = Ghcp.Features.UpstreamProxyFromEnv.UpstreamProxyFromEnv;
+using ModelCatalogCache = Ghcp.Features.ModelCatalog.ModelCatalog;
 
 namespace Ghcp.Features.StartCommand;
 
 public static class StartCommand
 {
-    public static Command Create()
+    public static Command Create() => Create(Console.Out, Console.Error, ProcessPlatformEnvironment.Instance);
+
+    public static Command Create(TextWriter consoleOut, TextWriter consoleError) =>
+        Create(consoleOut, consoleError, ProcessPlatformEnvironment.Instance);
+
+    public static Command Create(TextWriter consoleOut, TextWriter consoleError, IPlatformEnvironment environment)
     {
-        var host = new Option<string>("--host")
+        var host = new Option<string?>("--host")
         {
             Description = $"Interface to bind (default {GhcpRuntimeOptions.DefaultHost}).",
-            DefaultValueFactory = _ => GhcpRuntimeOptions.DefaultHost,
         };
 
-        var port = new Option<int>("--port", "-p")
+        var port = new Option<string?>("--port", "-p")
         {
-            Description = $"Port to bind (default {GhcpRuntimeOptions.DefaultPort}).",
-            DefaultValueFactory = _ => GhcpRuntimeOptions.DefaultPort,
+            Description = $"Port to bind (default {GhcpRuntimeOptions.DefaultPort}); validated by the handler.",
         };
 
         var githubToken = new Option<string?>("--github-token", "-g")
@@ -44,7 +55,16 @@ public static class StartCommand
         var accountType = new Option<string?>("--account-type", "-a")
         {
             Description = "Copilot account type fallback: individual, business, or enterprise.",
-            DefaultValueFactory = _ => "individual",
+        };
+
+        var verbose = new Option<bool>("--verbose", "-v")
+        {
+            Description = "Debug logging and one line per resolved option.",
+        };
+
+        var proxyEnv = new Option<bool>("--proxy-env")
+        {
+            Description = "Use the per-URL HTTP(S) proxy from the environment for upstream requests.",
         };
 
         var showToken = new Option<bool>("--show-token")
@@ -64,74 +84,201 @@ public static class StartCommand
         command.Options.Add(githubApiBaseUrl);
         command.Options.Add(githubBaseUrl);
         command.Options.Add(accountType);
+        command.Options.Add(verbose);
+        command.Options.Add(proxyEnv);
         command.Options.Add(showToken);
         command.Options.Add(openBrowser);
 
         command.SetAction((parseResult, cancellationToken) => RunAsync(
             new StartCommandOptions(
-                parseResult.GetValue(host)!,
+                parseResult.GetValue(host),
                 parseResult.GetValue(port),
                 parseResult.GetValue(githubToken),
                 parseResult.GetValue(githubApiBaseUrl),
                 parseResult.GetValue(githubBaseUrl),
                 parseResult.GetValue(accountType),
                 parseResult.GetValue(showToken),
-                parseResult.GetValue(openBrowser)),
-            ProcessPlatformEnvironment.Instance,
+                parseResult.GetValue(openBrowser),
+                parseResult.GetValue(verbose),
+                parseResult.GetValue(proxyEnv)),
+            environment,
             TimeProvider.System,
-            Console.Out,
-            Console.Error,
+            consoleOut,
+            consoleError,
             cancellationToken));
 
         return command;
     }
 
-    public static bool TryValidateSettings(
+    public static async Task<int> RunAsync(
         StartCommandOptions requested,
-        string? environmentApiBaseUrl,
-        string? environmentBaseUrl,
-        out Uri? apiBaseUri,
-        out Uri? githubBaseUri,
-        out string? error)
+        IPlatformEnvironment environment,
+        TimeProvider timeProvider,
+        TextWriter consoleOut,
+        TextWriter consoleError,
+        CancellationToken cancellationToken)
     {
-        apiBaseUri = null;
-        githubBaseUri = null;
-        error = null;
+        ArgumentNullException.ThrowIfNull(requested);
+        ArgumentNullException.ThrowIfNull(environment);
 
-        if (requested.Port is < 1 or > 65535)
+        GhcpOptions options;
+        try
         {
-            error = "--port must be between 1 and 65535";
-            return false;
+            var platformServices = new ServiceCollection();
+            PlatformRegistration.AddGhcpPlatform(platformServices, environment, timeProvider);
+            await using ServiceProvider platform = platformServices.BuildServiceProvider();
+
+            string appDirectory = platform.GetRequiredService<IAppDataLocation>().GetAppDirectory();
+            options = await GhcpOptionsResolver.ResolveAsync(
+                new GhcpOptionInputs
+                {
+                    Host = requested.Host,
+                    Port = requested.Port,
+                    AccountType = requested.AccountType,
+                    Verbose = requested.Verbose,
+                    ProxyEnv = requested.ProxyEnv,
+                    GitHubApiBaseUrl = requested.GitHubApiBaseUrl,
+                    GitHubBaseUrl = requested.GitHubBaseUrl,
+                },
+                environment,
+                platform.GetRequiredService<IOwnerOnlyFileStore>(),
+                Path.Combine(appDirectory, "config.json"),
+                Warning(consoleError),
+                cancellationToken);
+
+            RefuseUnsupportedSettings(options);
+        }
+        catch (GhcpUsageException ex)
+        {
+            consoleError.WriteLine("ghcp: " + ex.Message);
+            return 2;
+        }
+        catch (GhcpConfigurationException ex)
+        {
+            consoleError.WriteLine("ghcp: " + ex.Message);
+            return 1;
+        }
+        catch (AppDataLocationException ex)
+        {
+            consoleError.WriteLine("ghcp: " + ex.Message);
+            return 2;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            consoleError.WriteLine("ghcp: " + ex.Message);
+            return 1;
         }
 
-        if (string.IsNullOrWhiteSpace(requested.Host))
+        IWebProxy? proxy = null;
+        try
         {
-            error = "--host must not be empty";
-            return false;
+            if (options.UpstreamProxyMode.Value == UpstreamProxyMode.Environment)
+            {
+                proxy = EnvProxy.Create(environment);
+            }
+        }
+        catch (GhcpConfigurationException ex)
+        {
+            consoleError.WriteLine("ghcp: " + ex.Message);
+            return 1;
         }
 
-        string apiBase = requested.GitHubApiBaseUrl
-            ?? environmentApiBaseUrl
-            ?? GhcpApiBaseUrl.Default;
+        WriteExposureWarningIfNeeded(options.Host.Value, consoleError);
 
-        if (!GhcpApiBaseUrl.TryCreate(apiBase, out apiBaseUri, out error))
+        var bootstrapServices = new ServiceCollection();
+        PlatformRegistration.AddGhcpPlatform(bootstrapServices, environment, timeProvider);
+        CopilotHttpClientSetup.AddGitHubClient(bootstrapServices, primaryHandlerFactory: null, proxy);
+        bootstrapServices.AddLogging(logging => logging.SetMinimumLevel(
+            options.Verbose.Value ? LogLevel.Debug : LogLevel.Warning));
+        bootstrapServices.AddSingleton<GitHubTokenStore.GitHubTokenStore>();
+        bootstrapServices.AddSingleton<GitHubDeviceFlowClient>();
+
+        GitHubTokenOrigin origin;
+        try
         {
-            return false;
+            await using ServiceProvider provider = bootstrapServices.BuildServiceProvider();
+            origin = await ResolveOriginAsync(
+                requested,
+                environment,
+                options.GitHubBaseUrl.Value,
+                options.GitHubApiBaseUrl.Value,
+                provider.GetRequiredService<IAppDataLocation>(),
+                provider.GetRequiredService<GitHubTokenStore.GitHubTokenStore>(),
+                provider.GetRequiredService<GitHubDeviceFlowClient>(),
+                consoleOut,
+                consoleError,
+                cancellationToken);
+        }
+        catch (Exception ex) when (ex is AppDataLocationException or StartOriginUsageException)
+        {
+            consoleError.WriteLine("ghcp: " + ex.Message);
+            return 2;
+        }
+        catch (Exception ex)
+            when (ex is CopilotTokenExchangeException or GitHubDeviceFlowException or GitHubTokenStoreException or IOException or UnauthorizedAccessException or InvalidOperationException or FormatException or SocketException)
+        {
+            consoleError.WriteLine("ghcp: " + ex.Message);
+            return 1;
         }
 
-        string baseUrl = requested.GitHubBaseUrl
-            ?? environmentBaseUrl
-            ?? GhcpApiBaseUrl.DefaultGitHubBase;
-
-        if (!GhcpApiBaseUrl.TryCreateGitHubBase(baseUrl, out githubBaseUri, out error))
+        if (options.Verbose.Value)
         {
-            return false;
+            GhcpOptionsDump.Write(options, gitHubTokenPresent: origin.Token.Length > 0, consoleError);
         }
 
-        return true;
+        var resolved = new GhcpRuntimeOptions
+        {
+            Host = options.Host.Value,
+            Port = options.Port.Value,
+            GitHubToken = origin.Token,
+            GitHubApiBaseUrl = options.GitHubApiBaseUrl.Value,
+            AccountType = options.AccountType.Value,
+            ShowToken = requested.ShowToken,
+            Verbose = options.Verbose.Value,
+            UpstreamProxy = proxy,
+            ShutdownTimeout = requested.ShutdownTimeout,
+            Resolved = options,
+            TimeProvider = timeProvider,
+            ConsoleOut = consoleOut,
+            ConsoleError = consoleError,
+        };
+
+        try
+        {
+            await using WebApplication app = await GhcpApplication.CreateAsync(resolved, configureBuilder: null, cancellationToken);
+            await app.StartAsync(cancellationToken);
+            WriteBanner(app, options, origin, environment, consoleOut);
+            await app.WaitForShutdownAsync(cancellationToken);
+            return 0;
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            return 0;
+        }
+        catch (Exception ex)
+            when (ex is UpstreamFailureException or ModelCatalogException or CopilotTokenExchangeException or InvalidOperationException or IOException or SocketException or UnauthorizedAccessException or FormatException)
+        {
+            consoleError.WriteLine("ghcp: " + ex.Message);
+            return 1;
+        }
     }
 
-    public static async Task<string> ResolveOriginAsync(
+    public static void RefuseUnsupportedSettings(GhcpOptions options)
+    {
+        ArgumentNullException.ThrowIfNull(options);
+
+        if (options.File.AccountRouting is not null)
+        {
+            throw new GhcpConfigurationException("accountRouting needs Goal 0013");
+        }
+
+        if (options.File.GheDomain is { } gheDomain && gheDomain.Trim().Length > 0)
+        {
+            throw new GhcpConfigurationException("config.json gheDomain needs Goal 0013");
+        }
+    }
+
+    public static async Task<GitHubTokenOrigin> ResolveOriginAsync(
         StartCommandOptions requested,
         IPlatformEnvironment environment,
         Uri githubBaseUrl,
@@ -159,7 +306,7 @@ public static class StartCommand
                 consoleOut.WriteLine($"GitHub token: {flagToken}");
             }
 
-            return flagToken;
+            return new GitHubTokenOrigin(flagToken, null);
         }
 
         string? envToken = environment.GetVariable(GhcpEnvironment.GitHubToken);
@@ -171,7 +318,7 @@ public static class StartCommand
                 consoleOut.WriteLine($"GitHub token: {trimmedEnvToken}");
             }
 
-            return trimmedEnvToken;
+            return new GitHubTokenOrigin(trimmedEnvToken, null);
         }
 
         string credentialsPath = GitHubTokenStore.GitHubTokenStore.CredentialsPath(appDataLocation.GetAppDirectory());
@@ -189,13 +336,16 @@ public static class StartCommand
 
             try
             {
-                await deviceFlow.GetUserAsync(githubApiBaseUrl, stored.GitHubToken, cancellationToken);
+                GitHubUserIdentity identity = await deviceFlow.GetUserAsync(
+                    githubApiBaseUrl,
+                    stored.GitHubToken,
+                    cancellationToken);
                 if (requested.ShowToken)
                 {
                     consoleOut.WriteLine($"GitHub token: {stored.GitHubToken}");
                 }
 
-                return stored.GitHubToken;
+                return new GitHubTokenOrigin(stored.GitHubToken, identity.Login);
             }
             catch (GitHubDeviceFlowException ex) when (ex.IsAuthError)
             {
@@ -210,7 +360,7 @@ public static class StartCommand
                 + ", or run `ghcp auth` (stdin and stderr are redirected)");
         }
 
-        (string authorizedToken, _) = await deviceFlow.AuthorizeAsync(
+        (string authorizedToken, GitHubUserIdentity authorizedIdentity) = await deviceFlow.AuthorizeAsync(
             githubBaseUrl,
             githubApiBaseUrl,
             requested.OpenBrowser,
@@ -227,7 +377,7 @@ public static class StartCommand
             warning => consoleError.WriteLine("ghcp: warning: " + warning),
             cancellationToken);
 
-        return authorizedToken;
+        return new GitHubTokenOrigin(authorizedToken, authorizedIdentity.Login);
     }
 
     // security.md "Network exposure": a non-loopback bind needs a warning that the Copilot quota is shared.
@@ -242,81 +392,32 @@ public static class StartCommand
         }
     }
 
-    public static async Task<int> RunAsync(
-        StartCommandOptions requested,
+    private static void WriteBanner(
+        WebApplication app,
+        GhcpOptions options,
+        GitHubTokenOrigin origin,
         IPlatformEnvironment environment,
-        TimeProvider timeProvider,
-        TextWriter consoleOut,
-        TextWriter consoleError,
-        CancellationToken cancellationToken)
+        TextWriter consoleOut)
     {
-        if (!TryValidateSettings(
-                requested,
-                environment.GetVariable(GhcpEnvironment.GitHubApiBaseUrl),
-                environment.GetVariable(GhcpEnvironment.GitHubBaseUrl),
-                out Uri? apiBaseUri,
-                out Uri? githubBaseUri,
-                out string? error))
-        {
-            consoleError.WriteLine("ghcp: " + error);
-            return 2;
-        }
+        CopilotBearerSource bearer = app.Services.GetRequiredService<CopilotBearerSource>();
+        ModelCatalogCache catalog = app.Services.GetRequiredService<ModelCatalogCache>();
+        ModelFallbackValues fallbacks = options.ModelFallback.Resolve(catalog.ModelIdSet);
+        string endpoint = (bearer.ApiBase?.AbsoluteUri ?? options.GitHubApiBaseUrl.Value.AbsoluteUri).TrimEnd('/');
+        string localProxy = GhcpApplication.BuildUrl(options.Host.Value, options.Port.Value);
 
-        WriteExposureWarningIfNeeded(requested.Host, consoleError);
+        var input = new StartupBannerInput(
+            GhcpVersion.Informational,
+            origin.Login ?? "default",
+            endpoint,
+            localProxy,
+            fallbacks);
 
-        var bootstrapServices = new ServiceCollection();
-        PlatformRegistration.AddGhcpPlatform(bootstrapServices, environment, timeProvider);
-        CopilotHttpClientSetup.AddGitHubClient(bootstrapServices, primaryHandlerFactory: null);
-        bootstrapServices.AddLogging(logging => logging.SetMinimumLevel(LogLevel.Warning));
-        bootstrapServices.AddSingleton<GitHubTokenStore.GitHubTokenStore>();
-        bootstrapServices.AddSingleton<GitHubDeviceFlowClient>();
-
-        try
-        {
-            string gitHubToken;
-            await using (ServiceProvider provider = bootstrapServices.BuildServiceProvider())
-            {
-                gitHubToken = await ResolveOriginAsync(
-                    requested,
-                    environment,
-                    githubBaseUri!,
-                    apiBaseUri!,
-                    provider.GetRequiredService<IAppDataLocation>(),
-                    provider.GetRequiredService<GitHubTokenStore.GitHubTokenStore>(),
-                    provider.GetRequiredService<GitHubDeviceFlowClient>(),
-                    consoleOut,
-                    consoleError,
-                    cancellationToken);
-            }
-
-            var resolved = new GhcpRuntimeOptions
-            {
-                Host = requested.Host,
-                Port = requested.Port,
-                GitHubToken = gitHubToken,
-                GitHubApiBaseUrl = apiBaseUri!,
-                AccountType = requested.AccountType ?? "individual",
-                ShowToken = requested.ShowToken,
-                TimeProvider = timeProvider,
-                ConsoleOut = consoleOut,
-                ConsoleError = consoleError,
-            };
-
-            await using WebApplication app = await GhcpApplication.CreateAsync(resolved, configureBuilder: null, cancellationToken);
-            consoleOut.WriteLine($"ghcp listening on {GhcpApplication.BuildUrl(resolved.Host, resolved.Port)}");
-            await app.RunAsync(cancellationToken);
-            return 0;
-        }
-        catch (Exception ex) when (ex is AppDataLocationException or StartOriginUsageException)
-        {
-            consoleError.WriteLine("ghcp: " + ex.Message);
-            return 2;
-        }
-        catch (Exception ex)
-            when (ex is CopilotTokenExchangeException or GitHubDeviceFlowException or GitHubTokenStoreException or IOException or UnauthorizedAccessException or InvalidOperationException or FormatException or SocketException)
-        {
-            consoleError.WriteLine("ghcp: " + ex.Message);
-            return 1;
-        }
+        StartupBanner.Write(
+            consoleOut,
+            input,
+            ConsoleColorSupport.IsColorSupported(environment, Environment.GetCommandLineArgs()));
     }
+
+    private static Action<string> Warning(TextWriter consoleError) =>
+        warning => consoleError.WriteLine("ghcp: warning: " + warning);
 }

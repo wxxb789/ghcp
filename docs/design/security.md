@@ -92,7 +92,7 @@ Windows protected DACL, or missing owner mode bits on Unix. `ghcp debug` reports
       refuses reparse points, and the owner rule stops another principal from creating one in the tree.
   - The `[LibraryImport]` resolver throws `DllNotFoundException` until a verified load exists, so a
     `msalruntime.dll` elsewhere on PATH can never be mapped (spike C).
-  - Downloads follow `UpstreamProxyMode` and `extraCaCertsPath` and never disable TLS validation.
+  - Downloads follow `UpstreamProxyMode` and `extraCaCertsPath` (Goal 0004c) and never disable TLS validation.
     Offline, A reports `Unavailable`. Revocation lookups use the system proxy (CryptoAPI). An
     unreachable revocation server at install is accepted with a recorded warning, because the file hash
     is pinned.
@@ -169,25 +169,29 @@ silently replace the device-flow credential. Only the P2 container image maps `G
 **Env proxy switch.** There is one switch, `UpstreamProxyMode` = `Off` (default) | `Environment`.
 It is set by `--proxy-env` (ghc-proxy flag) or `GHCP_USE_ENV_PROXY=1`, the ghcp counterpart of
 Node's `NODE_USE_ENV_PROXY`. With `Environment`, the upstream `SocketsHttpHandler` uses
-`UseProxy = true` with the environment proxy (`HTTP_PROXY`/`HTTPS_PROXY`/`NO_PROXY`, per URL).
-With `Off`, `UseProxy = false` and proxy env vars are ignored, as ghc-proxy ignores them without
-`--proxy-env`.
+`UseProxy = true` with per-URL `proxy-from-env` semantics: lowercase variables take precedence,
+the scheme-specific proxy takes precedence over `ALL_PROXY`, and `NO_PROXY` can bypass either.
+An unparsable proxy value or unsupported scheme fails startup naming the variable, not its value;
+there is no direct fallback. Goal 0004 accepts `http` and `https`; SOCKS5 support lands in 0004c.
+With `Off`, `UseProxy = false` and proxy env vars are ignored.
 
-Each option is also a ghcp-only `config.json` key of the same name (except `runtimeStatsEndpoint`);
-precedence is CLI > env > file > default (Goal 0004).
+The override options below are also ghcp-only `config.json` keys of the same name (except
+`runtimeStatsEndpoint`). Where a source is supported, precedence is CLI > env > file > default.
 
 | Option (env) | Default | Accepted values |
 |---|---|---|
 | `githubApiBaseUrl` (`GHCP_GITHUB_API_BASE_URL`) | `https://api.github.com` (or GHE `https://api.<domain>`) | `https` URL, or `http` on a loopback address |
 | `githubBaseUrl` (`GHCP_GITHUB_BASE_URL`) | `https://github.com` (or GHE) | same rule; used for device-flow endpoints |
-| `editorVersionUrl` (`GHCP_EDITOR_VERSION_URL`) | ghc-proxy's PKGBUILD URL | same rule; `off` disables the remote lookup |
+| `editorVersionUrl` (`GHCP_EDITOR_VERSION_URL`) | ghc-proxy's PKGBUILD URL | Goal 0004b: `https` URL or `http` to a loopback host; `off` disables the remote lookup |
 | `editorVersionLocalProbe` | `true` | JSON boolean (local `code --version` + VS Code `package.json` candidates) |
-| `extraCaCertsPath` (`GHCP_EXTRA_CA_CERTS`) | none | PEM bundle added to the upstream trust store for every upstream client (never disables validation; system roots stay; a missing or certificate-less file exits 1) (Goal 0004) |
+| `extraCaCertsPath` (`GHCP_EXTRA_CA_CERTS`) | none | Goal 0004c: PEM bundle adds trust anchors for every upstream client without replacing system roots or disabling validation. A missing, unreadable or certificate-less file exits 1 naming the key or variable. |
 | `runtimeStatsEndpoint` (`--runtime-stats`) | off | when on, loopback-only `GET /_ghcp/runtime-stats` (performance.md M4) |
 
-`githubApiBaseUrl` and `githubBaseUrl` carry the GitHub token and device codes, so they are not resilient keys: in
-`config.json`, anything other than `https`, or `http` to a loopback host, exits 1 naming the key (never its user info) and never falls back to
-the default host (operator decision 2026-12-16; CLI and env values exit 2 as in Goal 0003).
+`githubApiBaseUrl` and `githubBaseUrl` carry the GitHub token and device codes, so they are not resilient keys.
+They must be absolute `https` URLs or `http` URLs to loopback hosts, with no user info, query or fragment.
+A non-string JSON value or a string that fails these checks is rejected when reading `config.json`: exit 1,
+naming the file key. An invalid CLI or env value exits 2, naming the flag or variable. Errors never echo user
+info, and invalid values never fall back to another source or to the default host.
 
 All overrides are logged (values only, never secrets) at startup with `--verbose`. M365 endpoints
 keep ghc-proxy's Microsoft-host allowlist (authenticated SSRF defense). Tests never reach the

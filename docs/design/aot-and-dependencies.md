@@ -6,8 +6,8 @@
 |---|---|
 | No reflection-based JSON | `JsonSerializerIsReflectionEnabledByDefault=false`; every serialized type is in a slice-owned `JsonSerializerContext`; hot paths (IR codecs, patch ops, SSE) use `Utf8JsonReader`/`Utf8JsonWriter` directly and have no DTOs. |
 | Minimal API without runtime codegen | `CreateSlimBuilder` + Request Delegate Generator (on by default with `PublishAot`); generative endpoints read the body themselves (`Request.BodyReader`). |
-| Configuration binding | No `IConfiguration` binder for `config.json`: it would accept `"false"` as a boolean and reject `5.0` as an integer, the opposite of ghc-proxy's zod schema. A per-key schema registry reads the file with `JsonDocument` (no reflection), and CLI and env have their own parsers; the three merge per key into one `GhcpOptions` (Goal 0004). |
-| Options validation | Per-key validators in that registry, applied with ghc-proxy's resilience contract: `accountRouting` (normalizing schema), `m365`, `--port` and the ghcp-only GitHub base-URL keys are validated on start and fail it (a valid `accountRouting` and a non-empty `gheDomain` are refused until 0013); every other top-level key is validated on its own, and an invalid key logs a warning naming it and falls back to its default while valid siblings are kept. |
+| Configuration binding | `GhcpConfigKeyRegistry` reads `config.json` per key with `JsonDocument` and strict JSON types, not the `IConfiguration` binder. Like ghc-proxy's zod schema, it rejects `"false"` as a boolean and accepts `5.0` as an integer. CLI and env use their own parsers; the three sources merge once into `GhcpOptions` with the source of each resolved value recorded (Goal 0004). |
+| Options validation | An invalid ordinary top-level key warns and uses its default without discarding valid siblings. Invalid `accountRouting`, `m365` and file-sourced GitHub base URLs exit 1. Until 0013, `start` refuses valid `accountRouting` and both `start` and `auth` refuse a non-empty `gheDomain` (exit 1). CLI parse and usage errors, including invalid `--port` and CLI/env GitHub base URLs, exit 2. The [GitHub base-URL rules](security.md#upstream-proxy-and-overrides) never fall back on invalid input. |
 | Logging | `[LoggerMessage]` source-gen only (in `Foo.Log.cs` partial files); templates never take token/prompt/payload parameters (security.md). |
 | CLI parsing | `System.CommandLine` 2.x (trim/AOT-annotated); no reflection model binding. |
 | Embedded UI | No generated source. `Ghcp.csproj` includes `artifacts/ui/**` as `EmbeddedResource` with `LogicalName="dashboard/%(RecursiveDir)%(Filename)%(Extension)"`, conditioned on the folder existing. At startup `DashboardAssetIndex` enumerates `Assembly.GetManifestResourceNames()` under `dashboard/` into a frozen dictionary (path -> identity/br/gz variants, content type, SHA-256 per file in a sibling `dashboard/manifest.json` resource written by the harness, used by `selfcheck` for integrity, not for HTTP caching: dashboard responses are `no-store`, security.md). With no assets embedded, `/dashboard*` answers 503 "Dashboard UI is not built." (ghc-proxy parity), so a clean `dotnet build` always works. |
@@ -440,6 +440,10 @@ field pins pnpm): `svelte` 5.x, `vite`, `@sveltejs/vite-plugin-svelte`, `typescr
 
 ## .NET practices (binding)
 
+- **Startup configuration.** `GhcpOptionsResolver` merges CLI > env > file > default once, with
+  no hot reload. The file uses the per-key `JsonDocument` registry and strict JSON types above;
+  hard-fail file settings exit 1, and CLI/env usage errors exit 2. `GhcpCli` maps parser errors
+  to exit 2 before invoking a command.
 - **HTTP client.** `IHttpClientFactory` named clients per route target, primary handler
   `SocketsHttpHandler { PooledConnectionLifetime = 5 min, PooledConnectionIdleTimeout = 90 s,
   EnableMultipleHttp2Connections = true, ConnectTimeout = 10 s, AutomaticDecompression = All,
@@ -447,7 +451,7 @@ field pins pnpm): `svelte` 5.x, `vite`, `@sveltejs/vite-plugin-svelte`, `typescr
   is the single switch, set by `--proxy-env` or `GHCP_USE_ENV_PROXY=1` (security.md); default `Off`. The Copilot upstream dispatch (`copilot` client) uses `CopilotHttpVersion`: 2.0
   with `RequestVersionOrLower` (HTTPS negotiates h2 via ALPN, plain-HTTP mock stays 1.1). The
   GitHub token exchange (`github` client) intentionally stays on the HTTP/1.1 default. `HttpCompletionOption.ResponseHeadersRead`
-  everywhere. Optional `extraCaCertsPath` (env `GHCP_EXTRA_CA_CERTS`, PEM bundle) adds trust
+  everywhere. Goal 0004c's optional `extraCaCertsPath` (env `GHCP_EXTRA_CA_CERTS`, PEM bundle) adds trust
   anchors for upstream TLS through `SslClientAuthenticationOptions.CertificateChainPolicy`
   (`CustomTrustStore` + system roots); it never disables validation. Overall timeouts come from
   `UpstreamTimeoutPolicy` via linked `CancellationTokenSource`, not `HttpClient.Timeout`.

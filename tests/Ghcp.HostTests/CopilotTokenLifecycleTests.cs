@@ -727,6 +727,8 @@ public sealed class CopilotTokenLifecycleTests
 
     private sealed class ThrowingRefreshBearerSource : IUpstreamBearerSource
     {
+        public string? CurrentToken => "mock-copilot-token-0001";
+
         public ValueTask<UpstreamBearer> GetBearerAsync(CancellationToken cancellationToken) =>
             ValueTask.FromResult(new UpstreamBearer(
                 new Uri("https://copilot.api.test/"),

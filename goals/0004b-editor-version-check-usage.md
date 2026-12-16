@@ -1,12 +1,12 @@
 # 0004b - Editor version header and `check-usage`
 
 Status: Ready
-Prerequisite: 0004 accepted (stacked on 0004 until it merges, then rebased onto `main`). The editor-version keys (`editorVersionUrl`, `editorVersionLocalProbe`) live in 0004's
-config registry, the editor-version client must follow 0004's `UpstreamProxyMode`, and `check-usage` reuses
-0004's `GhcpOptions`, the `/copilot_internal/user` fetch (`UsageStatus`) and the mock usage fixture. 0003 alone is
-not enough. If 0004's cut line moves `extraCaCertsPath` to 0004c, this goal also requires 0004c accepted, for the
-editor-client trust clause and its rows. This goal can run in parallel with 0005. Both touch `CopilotRequestHeaders`, so whichever merges
-second rebases.
+Prerequisite: [0004](0004-config-catalog-operator-routes.md) accepted; the editor-client trust clause and its proof
+rows also require [0004c](0004c-upstream-trust-socks-proxy.md) accepted. All other rows need only 0004. The
+editor-version keys (`editorVersionUrl`, `editorVersionLocalProbe`) live in 0004's config registry, the editor-version
+client follows 0004's `UpstreamProxyMode`, and `check-usage` reuses 0004's `GhcpOptions`, the `/copilot_internal/user`
+fetch (`UsageStatus`) and the mock usage fixture. This goal can run in parallel with 0005. Both touch
+`CopilotRequestHeaders`, so whichever merges second rebases.
 Design: [slice-map](../docs/design/slice-map.md) (`Platform/`: `IExternalProcessLauncher`, `IEditorInstallProbe`), [security](../docs/design/security.md)
 ("Upstream proxy and overrides"), [canonical-ir section 2](../docs/design/canonical-ir.md) (platform 6 x 3)
 Parity rows: VS Code version header, `check-usage`.
@@ -28,8 +28,8 @@ the quota summary.
 - The remote and local probes run concurrently. The remote value wins over the local one, which wins over the
   constant `1.104.3` (`vscode-client.ts:8,158-165`).
 - Remote probe:
-  - `GET editorVersionUrl` through an editor-version named client that uses the same primary handler,
-    `UpstreamProxyMode` and `extraCaCertsPath` trust as the other clients.
+  - `GET editorVersionUrl` through an editor-version named client that uses the same primary handler and
+    `UpstreamProxyMode` as the other clients. It also uses the same `extraCaCertsPath` trust (requires 0004c).
   - 5 s deadline via `TimeProvider`; the body read is capped at 1 MiB.
   - `pkgver=([0-9.]+)` is matched on the body whatever the HTTP status, because ghc-proxy reads non-2xx bodies too
     (`vscode-client.ts:53-73`).

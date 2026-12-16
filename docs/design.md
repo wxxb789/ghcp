@@ -156,8 +156,9 @@ accepted; `Provisional` goals are refined against earlier results before activat
 | [0001](../goals/0001-walking-skeleton.md) | Walking skeleton: AOT chat forwarding on 3 RIDs, core harness, first bench row | Done | none |
 | [0002](../goals/0002-harness-completion.md) | Harness completion: all guards, AOT codec tests, bench report | Ready (CI green on `b0e4b41`; done on merge) | 0001 |
 | [0003](../goals/0003-github-auth-token-lifecycle.md) | Platform seams, device-flow auth, credential store, token lifecycle, import | Ready | 0002 |
-| [0004](../goals/0004-config-catalog-operator-routes.md) | Config pipeline, model catalog, operator routes, env proxy, banner and drain | Ready | 0003 |
-| [0004b](../goals/0004b-editor-version-check-usage.md) | Editor version header and `check-usage` (split from 0004; parallel lane with 0005) | Ready | 0004 |
+| [0004](../goals/0004-config-catalog-operator-routes.md) | Config pipeline, model catalog, operator routes, env proxy, banner and drain | Ready (implemented on `feat/0004`; done on merge with PR CI green) | 0003 |
+| [0004b](../goals/0004b-editor-version-check-usage.md) | Editor version header and `check-usage` (split from 0004; parallel lane with 0005) | Ready | 0004 (and 0004c for the editor trust clause) |
+| [0004c](../goals/0004c-upstream-trust-socks-proxy.md) | Upstream trust anchors (`extraCaCertsPath`) and SOCKS5 environment proxy (split from 0004) | Ready | 0004 |
 | [0005](../goals/0005-chat-completions-parity.md) | Chat Completions parity: Copilot chat shaping via patch ops | Provisional | 0004 |
 | [0006](../goals/0006-messages-native-passthrough.md) | Native Messages, error dialects | Provisional | 0005 |
 | [0007](../goals/0007-canonical-ir-chat-translation.md) | Canonical IR: Messages <-> Chat, wire selection, field corpus, count_tokens | Provisional | 0006 |

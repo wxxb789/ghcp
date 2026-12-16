@@ -1,0 +1,67 @@
+namespace Ghcp.Features.GhcpConfiguration;
+
+/// <summary>The validated `config.json` values. An absent key is null; invalid keys are absent.</summary>
+public sealed class GhcpConfigFile
+{
+    public static GhcpConfigFile Empty { get; } = new();
+
+    public IReadOnlyList<string> PresentKeys { get; init; } = Array.Empty<string>();
+
+    public ModelFallbackConfig? ModelFallback { get; init; }
+
+    public string? SmallModel { get; init; }
+
+    public bool? CompactUseSmallModel { get; init; }
+
+    public bool? UseFunctionApplyPatch { get; init; }
+
+    public bool? ResponsesApiAutoCompactInput { get; init; }
+
+    public bool? ResponsesApiAutoContextManagement { get; init; }
+
+    public IReadOnlyList<string>? ResponsesApiContextManagementModels { get; init; }
+
+    public IReadOnlyList<ResponsesApiParameterFilter>? ResponsesApiParameterFilters { get; init; }
+
+    public bool? ResponsesApiParameterFiltersReplaceDefault { get; init; }
+
+    public IReadOnlyList<string>? ChatCompletionsUseMaxCompletionTokens { get; init; }
+
+    public bool? ResponsesOfficialEmulator { get; init; }
+
+    public bool? ResponsesChatCompletionsFallback { get; init; }
+
+    public bool? AcceptToolReference { get; init; }
+
+    public int? ResponsesOfficialEmulatorTtlSeconds { get; init; }
+
+    public IReadOnlyDictionary<string, string>? ModelReasoningEfforts { get; init; }
+
+    public IReadOnlyList<ModelRewrite>? ModelRewrites { get; init; }
+
+    public int? UpstreamQueueConcurrency { get; init; }
+
+    public int? UpstreamQueueMaxRetries { get; init; }
+
+    public int? UpstreamRecoveryBudgetSeconds { get; init; }
+
+    public IReadOnlyDictionary<string, string>? OverloadFallbacks { get; init; }
+
+    public int? UpstreamQueueBaseDelaySeconds { get; init; }
+
+    public int? UpstreamQueueMaxDelaySeconds { get; init; }
+
+    public string? GheDomain { get; init; }
+
+    public M365Config? M365 { get; init; }
+
+    public AccountRoutingConfig? AccountRouting { get; init; }
+
+    public string? GitHubApiBaseUrl { get; init; }
+
+    public string? GitHubBaseUrl { get; init; }
+
+    public string? EditorVersionUrl { get; init; }
+
+    public bool? EditorVersionLocalProbe { get; init; }
+}

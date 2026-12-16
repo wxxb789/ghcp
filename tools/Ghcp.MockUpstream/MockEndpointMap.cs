@@ -16,6 +16,10 @@ public static class MockEndpointMap
 
     public const string ChatPath = "/chat/completions";
 
+    public const string ModelsPath = "/models";
+
+    public const string UsagePath = "/copilot_internal/user";
+
     public const string ControlPath = "/__mock/control";
 
     public static byte[] UpstreamErrorBody { get; } =
@@ -23,6 +27,25 @@ public static class MockEndpointMap
 
     public static byte[] UnauthorizedBody { get; } =
         Encoding.UTF8.GetBytes("""{"message":"mock upstream rejected the credentials"}""");
+
+    /// <summary>Three catalog entries: a full one, one without vendor, one with a dotted id and a null vendor.</summary>
+    public static byte[] ModelsBody { get; } =
+        Encoding.UTF8.GetBytes(
+            """
+            {"data":[
+              {"id":"claude-opus-5.5","vendor":"Anthropic","name":"Claude Opus 5.5","supported_endpoints":["/chat/completions","/v1/messages","/responses"],"capabilities":{"supports":{"tool_calls":true,"vision":true}}},
+              {"id":"claude-sonnet-5","name":"Claude Sonnet 5","supported_endpoints":["/chat/completions"]},
+              {"id":"claude-sonnet-4.5","vendor":null,"name":"Claude Sonnet 4.5","supported_endpoints":[]}
+            ]}
+            """);
+
+    /// <summary>A usage fixture (types/github.ts:41-52) whose `overage_count` is written as `1.0` and whose
+    /// whitespace and key order prove the verbatim relay.</summary>
+    public static byte[] UsageBody { get; } =
+        Encoding.UTF8.GetBytes(
+            """
+            {"access_type_sku":"copilot_individual","analytics_tracking_id":"mock-tracking-id","assigned_date":"2026-01-02","can_signup_for_limited":false,"chat_enabled":true,"copilot_plan":"individual","organization_login_list":[],"organization_list":[],"quota_reset_date":"2026-02-01","quota_snapshots":{"chat":{"entitlement":300,"overage_count":1.0,"overage_permitted":false,"percent_remaining":99.5,"quota_id":"chat","quota_remaining":299,"remaining":299,"unlimited":true}}}
+            """);
 
     public static (string Name, string Value)[] ErrorHeaders { get; } =
     [
@@ -39,16 +62,20 @@ public static class MockEndpointMap
         app.MapPost(AccessTokenPath, HandleAccessTokenAsync);
         app.MapGet(UserPath, HandleUserAsync);
         app.MapPost(ChatPath, HandleChatAsync);
+        app.MapGet(ModelsPath, HandleModelsAsync);
+        app.MapGet(UsagePath, HandleUsageAsync);
         app.MapPost(ControlPath, HandleControlAsync);
     }
 
     private static async Task HandleDeviceCodeAsync(
         HttpContext context,
         MockUpstreamOptions options,
-        MockCaptureWriter capture)
+        MockCaptureWriter capture,
+        MockControlState control)
     {
         byte[] body = await ReadBodyAsync(context.Request, context.RequestAborted);
         capture.Append(DeviceCodePath, body, context.Request, credentialsValid: true);
+        control.IncrementPath(DeviceCodePath);
 
         if (options.DeviceCodeStatus is int status)
         {
@@ -80,6 +107,7 @@ public static class MockEndpointMap
         byte[] body = await ReadBodyAsync(context.Request, context.RequestAborted);
         bool validRequest = ValidateDevicePollBody(body);
         capture.Append(AccessTokenPath, body, context.Request, validRequest);
+        control.IncrementPath(AccessTokenPath);
 
         if (!validRequest)
         {
@@ -135,6 +163,7 @@ public static class MockEndpointMap
     {
         bool credentialsValid = IsAcceptedGitHubToken(context.Request, options);
         capture.Append(UserPath, [], context.Request, credentialsValid);
+        control.IncrementPath(UserPath);
 
         if (control.UserStatus is int status)
         {
@@ -162,6 +191,7 @@ public static class MockEndpointMap
     {
         bool credentialsValid = IsAcceptedGitHubToken(context.Request, options);
         capture.Append(TokenPath, [], context.Request, credentialsValid);
+        control.IncrementPath(TokenPath);
 
         if (control.TokenStatus is int status)
         {
@@ -217,6 +247,7 @@ public static class MockEndpointMap
         byte[] requestBody = await ReadBodyAsync(context.Request, context.RequestAborted);
         bool credentialsValid = MockCredentials.AcceptsCopilotRequest(context.Request, control.IsCopilotTokenActive);
         capture.Append(ChatPath, requestBody, context.Request, credentialsValid);
+        control.IncrementPath(ChatPath);
 
         if (control.ErrorStatus is int status)
         {
@@ -245,7 +276,63 @@ public static class MockEndpointMap
         }
     }
 
-    private static async Task HandleControlAsync(HttpContext context, MockControlState control)
+    private static async Task HandleModelsAsync(
+        HttpContext context,
+        MockControlState control,
+        MockCaptureWriter capture,
+        MockModelsGate gate)
+    {
+        capture.Append(ModelsPath, [], context.Request, credentialsValid: true);
+        control.IncrementPath(ModelsPath);
+
+        if (gate.Held)
+        {
+            await gate.Released.WaitAsync(context.RequestAborted);
+        }
+
+        if (control.ModelsStatus is int status)
+        {
+            await WriteErrorAsync(context, status);
+            return;
+        }
+
+        if (control.ModelsBody is string raw)
+        {
+            await WriteJsonAsync(context, StatusCodes.Status200OK, Encoding.UTF8.GetBytes(raw));
+            return;
+        }
+
+        await WriteJsonAsync(context, StatusCodes.Status200OK, ModelsBody);
+    }
+
+    private static async Task HandleUsageAsync(
+        HttpContext context,
+        MockControlState control,
+        MockCaptureWriter capture)
+    {
+        capture.Append(UsagePath, [], context.Request, credentialsValid: true);
+        control.IncrementPath(UsagePath);
+
+        if (control.UsageStatus is int status)
+        {
+            await WriteErrorAsync(context, status);
+            return;
+        }
+
+        if (control.UsageBody is string raw)
+        {
+            context.Response.StatusCode = StatusCodes.Status200OK;
+            context.Response.ContentType = "application/json";
+            await context.Response.Body.WriteAsync(Encoding.UTF8.GetBytes(raw), context.RequestAborted);
+            return;
+        }
+
+        context.Response.StatusCode = StatusCodes.Status200OK;
+        context.Response.ContentType = "application/json; charset=utf-8";
+        await context.Response.Body.WriteAsync(UsageBody, context.RequestAborted);
+    }
+
+    private static async Task HandleControlAsync(HttpContext context, MockControlState control, MockModelsGate gate)
     {
         byte[] body = await ReadBodyAsync(context.Request, context.RequestAborted);
 
@@ -266,6 +353,38 @@ public static class MockEndpointMap
             if (root.TryGetProperty("userStatus", out JsonElement userStatusProp))
             {
                 control.SetUserStatus(userStatusProp.ValueKind == JsonValueKind.Number ? userStatusProp.GetInt32() : null);
+            }
+
+            if (root.TryGetProperty("modelsStatus", out JsonElement modelsStatusProp))
+            {
+                control.SetModelsStatus(modelsStatusProp.ValueKind == JsonValueKind.Number ? modelsStatusProp.GetInt32() : null);
+            }
+
+            if (root.TryGetProperty("modelsBody", out JsonElement modelsBodyProp))
+            {
+                control.SetModelsBody(modelsBodyProp.ValueKind == JsonValueKind.String ? modelsBodyProp.GetString() : null);
+            }
+
+            if (root.TryGetProperty("usageStatus", out JsonElement usageStatusProp))
+            {
+                control.SetUsageStatus(usageStatusProp.ValueKind == JsonValueKind.Number ? usageStatusProp.GetInt32() : null);
+            }
+
+            if (root.TryGetProperty("usageBody", out JsonElement usageBodyProp))
+            {
+                control.SetUsageBody(usageBodyProp.ValueKind == JsonValueKind.String ? usageBodyProp.GetString() : null);
+            }
+
+            if (root.TryGetProperty("modelsDelayGate", out JsonElement modelsGateProp))
+            {
+                if (modelsGateProp.ValueKind == JsonValueKind.True)
+                {
+                    gate.Hold();
+                }
+                else
+                {
+                    gate.Release();
+                }
             }
 
             if (root.TryGetProperty("revokeCopilotTokens", out JsonElement revokeProp)
