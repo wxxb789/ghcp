@@ -122,6 +122,11 @@ Kestrel -> HostnameTargetSelector (account) -> slice endpoint (e.g. MessagesEndp
   -> RequestActivityRecorder (metadata only)
 ```
 
+0001 staging: `ChatCompletionsHandler` rents and returns the request buffer, and the runner only
+borrows the `ReadOnlyMemory<byte>`. Goal 0007 introduces `RequestBufferLease` and runner ownership:
+rent once, dispose once after response commit and after the overload-fallback hop, if any. Goals
+0007 and 0012 already rely on this invariant; only its landing goal changes.
+
 `UpstreamDispatcher` owns the per-target admission queue, cooldowns, recovery budget, same-model
 retries (replaying the encoded bytes), 401 refresh-and-retry and timeouts. It sits below every
 slice, so transport recovery exists once. Overload *model* fallback re-encodes, so it lives one

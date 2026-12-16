@@ -33,25 +33,12 @@ module Publish =
         Directory.CreateDirectory output |> ignore
 
         let restore = DotNet.restore root
-
-        if restore.ExitCode <> 0 then
-            failwithf
-                "restore failed (%d):%s%s"
-                restore.ExitCode
-                Environment.NewLine
-                (String.Join(Environment.NewLine, Output.failLines (Output.combined restore.Stdout restore.Stderr)))
+        Proc.requireSuccess "restore" restore
 
         projects
         |> List.map (fun project ->
             let result = DotNet.publish root project rid output
-
-            if result.ExitCode <> 0 then
-                failwithf
-                    "publish %s failed (%d):%s%s"
-                    project
-                    result.ExitCode
-                    Environment.NewLine
-                    (String.Join(Environment.NewLine, Output.failLines (Output.combined result.Stdout result.Stderr)))
+            Proc.requireSuccess (sprintf "publish %s" project) result
 
             let ilWarnings = countIlWarnings result
 

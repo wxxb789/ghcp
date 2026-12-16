@@ -55,22 +55,6 @@ module Smoke =
         if result.Status <> 204 then
             failwithf "mock control endpoint returned %d" result.Status
 
-    let private startServer
-        (root: string)
-        (name: string)
-        (environment: (string * string) list)
-        (executable: string)
-        (arguments: string list)
-        (port: int)
-        : Proc.ChildProcess =
-        let child = Proc.startBackgroundLogged root name environment executable arguments
-
-        if not (Proc.waitForTcp "127.0.0.1" port (TimeSpan.FromSeconds 30.0)) then
-            Proc.stopChild child
-            failwithf "server did not become ready: %s on port %d (log %s)" executable port child.LogPath
-
-        child
-
     let private truncate (bytes: byte[]) : string =
         let text = Encoding.UTF8.GetString(bytes)
 
@@ -92,7 +76,7 @@ module Smoke =
         : int * Proc.ChildProcess =
         let port = Proc.findFreePort ()
         let arguments = [ "--port"; string port; "--scenarios"; Path.Combine(root, "bench", "scenarios") ] @ extraArguments
-        port, startServer root "mock" [ ("GHCP_MOCK_CAPTURE_DIR", captureDirectory) ] executable arguments port
+        port, Proc.startReady root "mock" [ ("GHCP_MOCK_CAPTURE_DIR", captureDirectory) ] executable arguments port
 
     let private startGhcp (root: string) (executable: string) (mockPort: int) : int * Proc.ChildProcess =
         let port = Proc.findFreePort ()
@@ -106,7 +90,7 @@ module Smoke =
               "--github-api-base-url"
               sprintf "http://127.0.0.1:%d" mockPort ]
 
-        port, startServer root "ghcp" [] executable arguments port
+        port, Proc.startReady root "ghcp" [] executable arguments port
 
     let private runChatCases (root: string) (client: HttpClient) (ghcpPort: int) (results: ResizeArray<SmokeCase>) : unit =
         for path in [ "/chat/completions"; "/v1/chat/completions" ] do

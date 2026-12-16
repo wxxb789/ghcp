@@ -37,6 +37,36 @@ module Repo =
         | Some root -> root
         | None -> failwithf "could not locate '%s' above '%s'" SolutionFileName (harnessLocation ())
 
+    let private excludedDirectorySegments =
+        [ "obj/"; "bin/"; "node_modules/"; ".git/"; "artifacts/"; "TestResults/"; "BenchmarkDotNet.Artifacts/"; "ui/dist/" ]
+        |> List.map (fun prefix -> prefix, "/" + prefix)
+
+    let private isExcluded (relativePath: string) : bool =
+        excludedDirectorySegments
+        |> List.exists (fun (prefix, segment) ->
+            relativePath.StartsWith(prefix, StringComparison.Ordinal)
+            || relativePath.Contains(segment, StringComparison.Ordinal))
+        || relativePath.StartsWith("bench/scenarios/", StringComparison.Ordinal)
+        || relativePath.StartsWith(".harness/fixtures/", StringComparison.Ordinal)
+        || (relativePath.StartsWith("tests/", StringComparison.Ordinal)
+            && relativePath.Contains("/Fixtures/", StringComparison.Ordinal))
+
+    /// Shared source selection policy for the LOC and naming guards.
+    let enumerateSourceFiles (root: string) (areas: string list) (extensions: string list) : string list =
+        let directories =
+            if areas.IsEmpty then
+                [ root ]
+            else
+                areas |> List.map (fun area -> Path.Combine(root, area)) |> List.filter Directory.Exists
+
+        directories
+        |> Seq.collect (fun directory -> Directory.EnumerateFiles(directory, "*", SearchOption.AllDirectories))
+        |> Seq.filter (fun path -> extensions |> List.exists (fun extension -> path.EndsWith(extension, StringComparison.OrdinalIgnoreCase)))
+        |> Seq.map (fun path -> Path.GetRelativePath(root, path).Replace('\\', '/'))
+        |> Seq.filter (isExcluded >> not)
+        |> Seq.sort
+        |> Seq.toList
+
     let lineCount (path: string) : int =
         let text = File.ReadAllText path
         let mutable count = 0

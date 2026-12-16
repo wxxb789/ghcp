@@ -30,7 +30,7 @@ This table is the single source; `AGENTS.md` links here and goals name the subse
 | `gate [--group build\|guards\|tests\|ui\|all] [--json] [--no-publish]` | runs the check registry; `--no-publish` makes its `smoke` check reuse the published binaries; prints `GATE: PASS\|FAIL` | 0001 |
 | `list [--json]` | lists checks and groups | 0001 |
 | `loc-guard` | LOC cap + ratchet (below) | 0001 |
-| `naming-guard` | rules R1-R8 (slice-map.md) | 0001 |
+| `naming-guard` | rules R1-R7 and the R8 ui pass (slice-map.md) | 0001 (R1-R7), 0017 (R8) |
 | `platform-guard` | rule R9: OS checks only under a `Platform/` folder | 0002 |
 | `slice-deps-guard` | cross-slice reference allowlist (`.harness/slice-dependencies.txt`) | 0002 |
 | `workflow-guard` | every `uses:` pinned to a 40-hex SHA with a `# vX.Y.Z` comment; `permissions:` declared; `DOTNET_CLI_TELEMETRY_OPTOUT=1` set; tier-1 publish matrix contains exactly win-x64, linux-x64, osx-arm64; every `actions/setup-dotnet` step sets both `global-json-file: global.json` and `dotnet-version` equal to the exact .NET 10 SDK version in `.harness/dotnet10-sdk.txt` (D13; no wildcard) | 0002 |
@@ -58,6 +58,11 @@ so a guard that stops rejecting its `fail` fixture fails the PR.
   `build`, `guards`, `tests`, `all`. `format`, `test --aot`, `platform-guard`, `slice-deps-guard`,
   `workflow-guard`, `filetype-guard`, `lockfile-guard`, `secret-log-guard`, `secrets`, `harness-compile`
   and the `.harness/Ghcp.Harness.fsproj` land in 0002.
+- `naming-guard` checks R1 (at most one top-level type matching the file name, no top-level
+  statements), R2 (duplicate type names), R3 (banned type suffixes), R4 (banned folder names),
+  R5 (namespace matches the folder path), R6 (endpoint file for each slice in `GhcpEndpointMap`)
+  and R7 only for `codec-testhost-reference` (no TestHost reference in `Ghcp.CodecTests`).
+  `<Subject>Tests` naming and fixture mirroring land with `harness-compile` in 0002.
 - `test [--filter <expr>]` forwards the expression to TUnit as `-- --treenode-filter <expr>`
   (for example `/*/*/GhcpApiBaseUrlTests/*`). A project with no matching tests exits 8 and is reported
   as "no tests matched the filter"; only a project that fails for another reason fails `test`.
@@ -88,7 +93,7 @@ so a guard that stops rejecting its `fail` fixture fails the PR.
 |---|---|
 | `Output.fs` | human + `--json` (`schema_version: 1`) result rendering |
 | `Proc.fs` | argv-only child processes, bounded output capture, timeout + tree kill |
-| `Repo.fs` | repo root from `__SOURCE_DIRECTORY__`, `git ls-files` enumeration |
+| `Repo.fs` | repo root discovery from `__SOURCE_DIRECTORY__`, HEAD/short SHA/dirty state, line counting, `git` query helper |
 | `Host.fs` | host RID, executable suffix |
 | `DotNet.fs` | build/test/publish/format with `-nr:false`, locked restore, telemetry off |
 | `Ui.fs`, `UiContract.fs`, `UiE2e.fs` | pnpm orchestration, precompression + manifest, contract export + TS generation, Playwright run |
@@ -120,7 +125,9 @@ fails `harness-compile` with a lockfile diff rather than drifting. Locally, the
 
 ## LOC ratchet (`loc-guard`)
 
-- Scope: tracked `*.cs`, `*.fs`, `*.fsx`, `*.ts`, `*.svelte`, `*.css` files.
+- Scope: `Repo.enumerateSourceFiles` walks the working tree for `*.cs`, `*.fs`, `*.fsx`, `*.ts`,
+  `*.svelte`, `*.css` files. Untracked files count too, deliberately stricter than a tracked-only
+  check.
 - Exempt: `*.g.cs`, `*.generated.ts`, `**/obj/**`, `**/bin/**`, `node_modules`, lockfiles,
   `bench/scenarios/**` and `tests/**/Fixtures/**` (data), `ui/dist/**`.
 - Rule 1: no hand-written file exceeds **1,000** lines (hard cap, no waivers).

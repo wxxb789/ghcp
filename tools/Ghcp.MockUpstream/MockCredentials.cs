@@ -1,10 +1,6 @@
 namespace Ghcp.MockUpstream;
 
-/// <summary>
-/// The credential contract the mock enforces, so a proxy that stops sending the Copilot/GitHub headers
-/// fails its tests instead of passing them.
-/// </summary>
-public static class MockExpectations
+public static class MockCredentials
 {
     public const string GitHubToken = "mock-github-token";
 

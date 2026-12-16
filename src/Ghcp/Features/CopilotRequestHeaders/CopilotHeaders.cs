@@ -16,11 +16,7 @@ public static class CopilotHeaders
         HttpRequestHeaders headers = request.Headers;
         headers.TryAddWithoutValidation("Authorization", "Bearer " + bearerToken);
         headers.TryAddWithoutValidation("copilot-integration-id", "vscode-chat");
-        headers.TryAddWithoutValidation("editor-version", "vscode/unknown");
-        headers.TryAddWithoutValidation("editor-plugin-version", EditorPluginVersion);
-        headers.TryAddWithoutValidation("user-agent", UserAgent);
-        headers.TryAddWithoutValidation("x-github-api-version", ApiVersion);
-        headers.TryAddWithoutValidation("x-vscode-user-agent-library-version", "electron-fetch");
+        ApplyClientIdentity(headers);
         headers.TryAddWithoutValidation("openai-intent", "conversation-panel");
         headers.TryAddWithoutValidation("x-request-id", Guid.NewGuid().ToString());
     }
@@ -30,6 +26,11 @@ public static class CopilotHeaders
         HttpRequestHeaders headers = request.Headers;
         headers.TryAddWithoutValidation("accept", "application/json");
         headers.TryAddWithoutValidation("authorization", "token " + githubToken);
+        ApplyClientIdentity(headers);
+    }
+
+    private static void ApplyClientIdentity(HttpRequestHeaders headers)
+    {
         headers.TryAddWithoutValidation("editor-version", "vscode/unknown");
         headers.TryAddWithoutValidation("editor-plugin-version", EditorPluginVersion);
         headers.TryAddWithoutValidation("user-agent", UserAgent);

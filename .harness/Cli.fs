@@ -97,11 +97,7 @@ module Cli =
     let private parseGate (arguments: string list) : Result<Command, string> =
         match parseOptions [ [ "--group"; "-g" ], true; [ "--json" ], false; [ "--no-publish" ], false ] arguments with
         | Error message -> Error message
-        | Ok values ->
-            match find "--group" values with
-            | Some name when not (List.contains name Gate.groups) ->
-                Error(sprintf "unknown group: %s (expected one of: %s)" name (String.concat ", " Gate.groups))
-            | group -> Ok(GateCommand(group, flag "--json" values, flag "--no-publish" values))
+        | Ok values -> Ok(GateCommand(find "--group" values, flag "--json" values, flag "--no-publish" values))
 
     let private parseBuild (arguments: string list) : Result<Command, string> =
         match parseOptions [ ([ "--configuration"; "-c" ], true) ] arguments with
@@ -294,7 +290,7 @@ module Cli =
             let findings = LocGuard.scan root
 
             findings
-            |> List.map (fun finding -> sprintf "%s %s:%d %s" finding.Rule finding.Path finding.Lines finding.Message)
+            |> List.map (fun finding -> sprintf "%s %s (%d lines) %s" finding.Rule finding.Path finding.LineCount finding.Message)
             |> reportFindings "LOC-GUARD"
         | NamingGuardCommand ->
             let findings = NamingGuard.scan root
@@ -370,9 +366,4 @@ module Cli =
 
             match parsed with
             | Error message -> fail message
-            | Ok command ->
-                try
-                    runCommand root command
-                with ex ->
-                    Console.Error.WriteLine("BUILD FAILED: " + ex.Message)
-                    1
+            | Ok command -> runCommand root command

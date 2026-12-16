@@ -2,8 +2,8 @@ namespace Ghcp.MockUpstream;
 
 public sealed class MockControlState
 {
-    private int _errorStatus;
-    private bool _hasErrorStatus;
+    private readonly object _gate = new();
+    private int? _errorStatus;
 
     public MockControlState(int? errorStatus)
     {
@@ -14,19 +14,18 @@ public sealed class MockControlState
     {
         get
         {
-            lock (this)
+            lock (_gate)
             {
-                return _hasErrorStatus ? _errorStatus : null;
+                return _errorStatus;
             }
         }
     }
 
     public void SetErrorStatus(int? errorStatus)
     {
-        lock (this)
+        lock (_gate)
         {
-            _hasErrorStatus = errorStatus.HasValue;
-            _errorStatus = errorStatus ?? 0;
+            _errorStatus = errorStatus;
         }
     }
 }

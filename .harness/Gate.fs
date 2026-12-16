@@ -71,8 +71,8 @@ module Gate =
             else
                 Ok matched
 
-    let private executeCheck (root: string) (rid: string) (reusePublished: bool) (spec: CheckSpec) (quiet: bool) : CheckOutcome =
-        if not quiet then
+    let private executeCheck (root: string) (rid: string) (reusePublished: bool) (spec: CheckSpec) (asJson: bool) : CheckOutcome =
+        if not asJson then
             printfn ""
             printfn "== %s" spec.Title
 
@@ -99,7 +99,7 @@ module Gate =
                         Fail,
                         sprintf "%d finding(s)" findings.Length,
                         findings
-                        |> List.map (fun finding -> sprintf "%s %s:%d %s" finding.Rule finding.Path finding.Lines finding.Message)
+                        |> List.map (fun finding -> sprintf "%s %s (%d lines) %s" finding.Rule finding.Path finding.LineCount finding.Message)
                         |> List.truncate 25
                 | "naming-guard" ->
                     let findings = NamingGuard.scan root
@@ -165,7 +165,7 @@ module Gate =
           Ms = watch.ElapsedMilliseconds
           Lines = lines }
 
-    let buildReport (specs: CheckSpec list) (outcomes: CheckOutcome list) : GateReport =
+    let buildReport (outcomes: CheckOutcome list) : GateReport =
         let partial =
             outcomes
             |> List.choose (fun outcome ->
@@ -266,7 +266,7 @@ module Gate =
             2
         | Ok selected ->
             let outcomes = selected |> List.map (fun spec -> executeCheck root rid reusePublished spec asJson)
-            let report = buildReport selected outcomes
+            let report = buildReport outcomes
 
             if asJson then
                 Console.Out.WriteLine(formatJson report)

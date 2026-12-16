@@ -32,8 +32,6 @@ module Proc =
           DrainTasks: Task list
           Writer: StreamWriter }
 
-    let combined (result: ProcessResult) : string = Output.combined result.Stdout result.Stderr
-
     let private readBoundedStreamAsync (maxBytes: int) (stream: Stream) : Task<string * bool> =
         if maxBytes <= 0 then
             invalidArg (nameof maxBytes) "maxBytes must be positive"
@@ -108,7 +106,7 @@ module Proc =
             | Some text -> info.Environment.[key] <- text
             | None -> info.Environment.Remove key |> ignore
 
-        for key, value in MsBuild.listEnvironmentFor executable guarded [] do
+        for key, value in MsBuild.listEnvironmentFor executable guarded do
             info.Environment.[key] <- value
 
         info
@@ -300,13 +298,14 @@ module Proc =
     let runCaptureIn (workingDirectory: string) (executable: string) (arguments: string list) : ProcessResult =
         runCapture workingDirectory [] (Some defaultCaptureTimeout) executable arguments
 
-    let runChecked (label: string) (workingDirectory: string) (executable: string) (arguments: string list) : unit =
-        printfn ""
-        printfn "==> %s" label
-        let exitCode = runStreaming workingDirectory executable arguments
-
-        if exitCode <> 0 then
-            failwithf "%s exited with code %d" label exitCode
+    let requireSuccess (label: string) (result: ProcessResult) : unit =
+        if result.ExitCode <> 0 then
+            failwithf
+                "%s failed (%d):%s%s"
+                label
+                result.ExitCode
+                Environment.NewLine
+                (String.Join(Environment.NewLine, Output.failLines (Output.combined result.Stdout result.Stderr)))
 
     let findFreePort () : int =
         let listener = new TcpListener(IPAddress.Loopback, 0)
@@ -335,3 +334,19 @@ module Proc =
                 Thread.Sleep 50
 
         ready
+
+    let startReady
+        (root: string)
+        (name: string)
+        (environment: (string * string) list)
+        (executable: string)
+        (arguments: string list)
+        (port: int)
+        : ChildProcess =
+        let child = startBackgroundLogged root name environment executable arguments
+
+        if not (waitForTcp "127.0.0.1" port (TimeSpan.FromSeconds 30.0)) then
+            stopChild child
+            failwithf "process did not become ready: %s on port %d (log %s)" executable port child.LogPath
+
+        child

@@ -6,6 +6,15 @@ namespace Ghcp.HostTests;
 public sealed class StartCommandTests
 {
     [Test]
+    public async Task ToStringNeverCarriesTheGitHubToken()
+    {
+        string text = new StartCommandOptions("127.0.0.1", 4141, "secret-github-token", null).ToString();
+
+        await Assert.That(text.Contains("127.0.0.1:4141", StringComparison.Ordinal)).IsTrue();
+        await Assert.That(text.Contains("secret-github-token", StringComparison.Ordinal)).IsFalse();
+    }
+
+    [Test]
     public async Task FlagTokenWinsOverEnvironment()
     {
         bool ok = StartCommand.TryResolve(

@@ -1,3 +1,4 @@
+using System.Net.Http.Headers;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting.Server;
 using Microsoft.AspNetCore.TestHost;
@@ -30,14 +31,25 @@ public static class HostFixture
     public static string ScenariosDirectory() => Path.Combine(RepoRoot(), "bench", "scenarios");
 
     public static GhcpRuntimeOptions GhcpOptions(Func<HttpMessageHandler> primaryHandler) =>
+        GhcpOptions(new Uri($"https://{GitHubApiHost}/"), primaryHandler);
+
+    public static GhcpRuntimeOptions GhcpOptions(Uri gitHubApiBaseUrl, Func<HttpMessageHandler> primaryHandler) =>
         new()
         {
             Host = "127.0.0.1",
             Port = 4141,
-            GitHubToken = MockExpectations.GitHubToken,
-            GitHubApiBaseUrl = new Uri($"https://{GitHubApiHost}/"),
-            CopilotPrimaryHandler = () => new MockBaseGuard(primaryHandler()),
+            GitHubToken = MockCredentials.GitHubToken,
+            GitHubApiBaseUrl = gitHubApiBaseUrl,
+            PrimaryHandlerFactory = () => new MockBaseGuard(primaryHandler()),
         };
+
+    public static async Task<HttpResponseMessage> PostChatAsync(HttpClient client, string path, byte[] body)
+    {
+        var content = new ByteArrayContent(body);
+        content.Headers.ContentType = new MediaTypeHeaderValue("application/json");
+        var request = new HttpRequestMessage(HttpMethod.Post, path) { Content = content };
+        return await client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead);
+    }
 
     public static async Task<(WebApplication App, TestServer Server, MockStreamGate Gate)> StartMockAsync(
         int? tokenStatus = null,

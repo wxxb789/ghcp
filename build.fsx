@@ -1,6 +1,5 @@
 #!/usr/bin/env -S dotnet fsi
 
-// Thin dispatcher (<=30 LOC): all harness behavior lives under .harness/.
 #load ".harness/Output.fs"
 #load ".harness/MsBuild.fs"
 #load ".harness/Proc.fs"

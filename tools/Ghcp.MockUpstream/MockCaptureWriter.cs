@@ -6,6 +6,14 @@ namespace Ghcp.MockUpstream;
 
 public sealed class MockCaptureWriter
 {
+    public const string PathKey = "path";
+
+    public const string BodyKey = "body";
+
+    public const string HeadersKey = "headers";
+
+    public const string CredentialsValidKey = "credentialsValid";
+
     private static readonly Encoding Utf8 = new UTF8Encoding(encoderShouldEmitUTF8Identifier: false);
 
     private readonly string? _path;
@@ -34,9 +42,9 @@ public sealed class MockCaptureWriter
         using (var writer = new Utf8JsonWriter(buffer))
         {
             writer.WriteStartObject();
-            writer.WriteString("path", path);
-            writer.WriteString("body", Encoding.UTF8.GetString(body));
-            writer.WriteStartArray("headers");
+            writer.WriteString(PathKey, path);
+            writer.WriteString(BodyKey, Encoding.UTF8.GetString(body));
+            writer.WriteStartArray(HeadersKey);
 
             foreach (string name in request.Headers.Keys.Order(StringComparer.OrdinalIgnoreCase))
             {
@@ -44,7 +52,7 @@ public sealed class MockCaptureWriter
             }
 
             writer.WriteEndArray();
-            writer.WriteBoolean("credentialsValid", credentialsValid);
+            writer.WriteBoolean(CredentialsValidKey, credentialsValid);
             writer.WriteEndObject();
         }
 

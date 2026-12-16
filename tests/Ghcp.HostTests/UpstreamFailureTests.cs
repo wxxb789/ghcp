@@ -1,13 +1,9 @@
-using System.Net.Http.Headers;
-using System.Text;
+using Ghcp.MockUpstream;
 
 namespace Ghcp.HostTests;
 
 public sealed class UpstreamFailureTests
 {
-    private static readonly byte[] MockErrorBody =
-        Encoding.UTF8.GetBytes("""{"error":{"message":"mock upstream error","type":"upstream_error"}}""");
-
     [Test]
     [Arguments(500)]
     [Arguments(429)]
@@ -18,11 +14,13 @@ public sealed class UpstreamFailureTests
         byte[] body = await response.Content.ReadAsByteArrayAsync();
 
         await Assert.That((int)response.StatusCode).IsEqualTo(status);
-        await Assert.That(body.AsSpan().SequenceEqual(MockErrorBody)).IsTrue();
-        await Assert.That(HeaderValue(response, "retry-after")).IsEqualTo("7");
-        await Assert.That(HeaderValue(response, "x-ratelimit-remaining")).IsEqualTo("0");
-        await Assert.That(HeaderValue(response, "x-github-request-id")).IsEqualTo("mock-request-id-0001");
-        await Assert.That(HeaderValue(response, "x-request-id")).IsEqualTo("mock-correlation-0001");
+        await Assert.That(body.AsSpan().SequenceEqual(MockEndpointMap.UpstreamErrorBody)).IsTrue();
+        await Assert.That(MockEndpointMap.ErrorHeaders.Length).IsGreaterThan(0);
+
+        foreach ((string name, string value) in MockEndpointMap.ErrorHeaders)
+        {
+            await Assert.That(HeaderValue(response, name)).IsEqualTo(value);
+        }
     }
 
     [Test]
@@ -51,9 +49,6 @@ public sealed class UpstreamFailureTests
     private static async Task<HttpResponseMessage> PostS1Async(TestApp app)
     {
         byte[] requestBytes = await File.ReadAllBytesAsync(Path.Combine(app.ScenariosDirectory, "s1", "request.json"));
-        var content = new ByteArrayContent(requestBytes);
-        content.Headers.ContentType = new MediaTypeHeaderValue("application/json");
-        var request = new HttpRequestMessage(HttpMethod.Post, "/chat/completions") { Content = content };
-        return await app.Client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead);
+        return await HostFixture.PostChatAsync(app.Client, "/chat/completions", requestBytes);
     }
 }

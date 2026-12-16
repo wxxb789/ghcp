@@ -6,6 +6,10 @@ namespace Ghcp.LoadClient;
 
 public static class LoadClientRun
 {
+    // The mock's credential contract (Ghcp.MockUpstream.MockCredentials); a literal repeated inline here
+    // turns every bench sample into a 401 the moment the mock side changes.
+    private const string CopilotIntegrationId = "vscode-chat";
+
     private static readonly double TicksToMicroseconds = 1_000_000.0 / Stopwatch.Frequency;
 
     public static async Task<LoadClientResult> ExecuteAsync(
@@ -23,16 +27,35 @@ public static class LoadClientRun
         {
             Timeout = Timeout.InfiniteTimeSpan,
         };
+        string url = options.Url.ToString();
+        string? authorization = options.Bearer is string bearer ? "Bearer " + bearer : null;
 
         if (options.WarmupRequests > 0)
         {
-            await RunPhaseAsync(client, options, body, options.Concurrency, options.WarmupRequests, samples: null, cancellationToken);
+            await RunPhaseAsync(
+                client,
+                url,
+                authorization,
+                body,
+                options.Concurrency,
+                options.WarmupRequests,
+                samples: null,
+                cancellationToken);
         }
 
         var samples = new ConcurrentQueue<long>();
         var counters = new PhaseCounters();
         long started = Stopwatch.GetTimestamp();
-        await RunPhaseAsync(client, options, body, options.Concurrency, options.Requests, samples, cancellationToken, counters);
+        await RunPhaseAsync(
+            client,
+            url,
+            authorization,
+            body,
+            options.Concurrency,
+            options.Requests,
+            samples,
+            cancellationToken,
+            counters);
         double elapsedMs = (Stopwatch.GetTimestamp() - started) * TicksToMicroseconds / 1000.0;
         long[] measured = samples.ToArray();
 
@@ -41,7 +64,8 @@ public static class LoadClientRun
 
     private static async Task RunPhaseAsync(
         HttpClient client,
-        LoadClientOptions options,
+        string url,
+        string? authorization,
         byte[] body,
         int concurrency,
         int count,
@@ -73,16 +97,16 @@ public static class LoadClientRun
 
                     try
                     {
-                        using var request = new HttpRequestMessage(HttpMethod.Post, options.Url)
+                        using var request = new HttpRequestMessage(HttpMethod.Post, url)
                         {
                             Content = new ReadOnlyMemoryContent(body),
                         };
                         request.Content.Headers.ContentType = new MediaTypeHeaderValue("application/json");
 
-                        if (options.Bearer is string bearer)
+                        if (authorization is string value)
                         {
-                            request.Headers.TryAddWithoutValidation("Authorization", "Bearer " + bearer);
-                            request.Headers.TryAddWithoutValidation("copilot-integration-id", "vscode-chat");
+                            request.Headers.TryAddWithoutValidation("Authorization", value);
+                            request.Headers.TryAddWithoutValidation("copilot-integration-id", CopilotIntegrationId);
                         }
 
                         using HttpResponseMessage response = await client.SendAsync(

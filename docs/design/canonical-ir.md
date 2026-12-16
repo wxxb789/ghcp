@@ -58,6 +58,12 @@ rents the lease and disposes it once, at the end of the exchange: after the resp
 committed and after the overload-fallback hop, if any (section 5). `ConversationRequest`, its
 `JsonText` slices and the passthrough rewriter only *borrow* the buffer; none of them disposes it.
 
+0001 staging: `ChatCompletionsHandler` rents and grows the pooled request buffer and returns it in
+`finally`; `GenerativePipelineRunner` only borrows the `ReadOnlyMemory<byte>`. Goal 0007 introduces
+`RequestBufferLease` and runner ownership: rent once, dispose once after response commit and after
+the overload-fallback hop, if any. Goals 0007 and 0012 already rely on this invariant; only its
+landing goal changes.
+
 **SSE frames are contiguous.** `SseFrameReader` linearizes each frame's `data` payload into a
 reusable contiguous pooled scratch buffer. That step is needed anyway to concatenate multi-line
 `data:` fields, and it also means a frame never straddles `PipeReader` segments. Decoders therefore

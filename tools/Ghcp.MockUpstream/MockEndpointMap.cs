@@ -6,13 +6,19 @@ namespace Ghcp.MockUpstream;
 
 public static class MockEndpointMap
 {
-    private static readonly byte[] UpstreamErrorBody =
+    public const string TokenPath = "/copilot_internal/v2/token";
+
+    public const string ChatPath = "/chat/completions";
+
+    public const string ControlPath = "/__mock/control";
+
+    public static byte[] UpstreamErrorBody { get; } =
         Encoding.UTF8.GetBytes("""{"error":{"message":"mock upstream error","type":"upstream_error"}}""");
 
-    private static readonly byte[] UnauthorizedBody =
+    public static byte[] UnauthorizedBody { get; } =
         Encoding.UTF8.GetBytes("""{"message":"mock upstream rejected the credentials"}""");
 
-    private static readonly (string Name, string Value)[] ErrorHeaders =
+    public static (string Name, string Value)[] ErrorHeaders { get; } =
     [
         ("retry-after", "7"),
         ("x-ratelimit-remaining", "0"),
@@ -22,9 +28,9 @@ public static class MockEndpointMap
 
     public static void Map(WebApplication app)
     {
-        app.MapGet("/copilot_internal/v2/token", HandleTokenAsync);
-        app.MapPost("/chat/completions", HandleChatAsync);
-        app.MapPost("/__mock/control", HandleControlAsync);
+        app.MapGet(TokenPath, HandleTokenAsync);
+        app.MapPost(ChatPath, HandleChatAsync);
+        app.MapPost(ControlPath, HandleControlAsync);
     }
 
     private static async Task HandleTokenAsync(
@@ -32,8 +38,8 @@ public static class MockEndpointMap
         MockUpstreamOptions options,
         MockCaptureWriter capture)
     {
-        bool credentialsValid = MockExpectations.AcceptsGitHubToken(context.Request);
-        capture.Append("/copilot_internal/v2/token", [], context.Request, credentialsValid);
+        bool credentialsValid = MockCredentials.AcceptsGitHubToken(context.Request);
+        capture.Append(TokenPath, [], context.Request, credentialsValid);
 
         if (options.TokenStatus is int status)
         {
@@ -59,7 +65,7 @@ public static class MockEndpointMap
         using (var writer = new Utf8JsonWriter(buffer))
         {
             writer.WriteStartObject();
-            writer.WriteString("token", MockExpectations.CopilotBearer);
+            writer.WriteString("token", MockCredentials.CopilotBearer);
             writer.WriteNumber("expires_at", 1765942800);
             writer.WriteNumber("refresh_in", 1500);
             writer.WriteStartObject("endpoints");
@@ -80,8 +86,8 @@ public static class MockEndpointMap
         MockStreamGate gate)
     {
         byte[] requestBody = await ReadBodyAsync(context.Request, context.RequestAborted);
-        bool credentialsValid = MockExpectations.AcceptsCopilotRequest(context.Request);
-        capture.Append("/chat/completions", requestBody, context.Request, credentialsValid);
+        bool credentialsValid = MockCredentials.AcceptsCopilotRequest(context.Request);
+        capture.Append(ChatPath, requestBody, context.Request, credentialsValid);
 
         if (control.ErrorStatus is int status)
         {

@@ -46,6 +46,28 @@ public sealed class TokenExchangeTests
             string message = caught!.Message;
             await Assert.That(message.Contains("not valid JSON", StringComparison.Ordinal)).IsTrue();
             await Assert.That(message.Contains(options.GitHubToken, StringComparison.Ordinal)).IsFalse();
+            await Assert.That(message.Contains('\r')).IsFalse();
+            await Assert.That(message.Contains('\n')).IsFalse();
+        }
+        finally
+        {
+            await HostFixture.StopAsync(mock);
+        }
+    }
+
+    [Test]
+    public async Task TokenExchangeOnTheCopilotBaseIsRejected()
+    {
+        (WebApplication mock, TestServer server, _) = await HostFixture.StartMockAsync();
+
+        try
+        {
+            Exception? caught = await CaptureFailureAsync(
+                HostFixture.GhcpOptions(new Uri($"https://{HostFixture.CopilotApiHost}/"), server.CreateHandler));
+
+            await Assert.That(caught).IsNotNull();
+            await Assert.That(caught is CopilotTokenExchangeException).IsTrue();
+            await Assert.That(caught!.Message.Contains("HTTP 400", StringComparison.Ordinal)).IsTrue();
         }
         finally
         {

@@ -43,13 +43,15 @@ module MsBuild =
             | _ -> []
 
     let argumentsFor (executable: string) (arguments: string list) : string list =
-        match switchesFor executable arguments, arguments with
-        | [], _ -> arguments
-        | switches, verb :: rest -> verb :: switches @ rest
-        | _, [] -> arguments
+        match arguments with
+        | [] -> []
+        | verb :: rest ->
+            match switchesFor executable arguments with
+            | [] -> arguments
+            | switches -> verb :: switches @ rest
 
-    let listEnvironmentFor (executable: string) (arguments: string list) (environment: (string * string) list) : (string * string) list =
+    let listEnvironmentFor (executable: string) (arguments: string list) : (string * string) list =
         if needsGuards executable arguments then
-            ("MSBUILDDISABLENODEREUSE", "1") :: ("DOTNET_CLI_DO_NOT_USE_MSBUILD_SERVER", "1") :: environment
+            [ ("MSBUILDDISABLENODEREUSE", "1"); ("DOTNET_CLI_DO_NOT_USE_MSBUILD_SERVER", "1") ]
         else
-            environment
+            []

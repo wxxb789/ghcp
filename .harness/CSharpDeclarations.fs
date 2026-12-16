@@ -23,8 +23,7 @@ module CSharpDeclarations =
           Line: int }
 
     type FileDeclarations =
-        { Path: string
-          Namespace: string option
+        { Namespace: string option
           Declarations: TypeDeclaration list
           TopLevelStatements: string list }
 
@@ -304,7 +303,7 @@ module CSharpDeclarations =
         else
             None
 
-    let scanText (path: string) (text: string) : FileDeclarations =
+    let scanText (text: string) : FileDeclarations =
         let tokens = lex text |> Array.ofList
         let declarations = ResizeArray<TypeDeclaration>()
         let topLevelStatements = ResizeArray<string>()
@@ -523,9 +522,8 @@ module CSharpDeclarations =
             else
                 index <- index + 1
 
-        { Path = path
-          Namespace = namespaceName
+        { Namespace = namespaceName
           Declarations = List.ofSeq declarations
           TopLevelStatements = List.ofSeq topLevelStatements }
 
-    let scanFile (path: string) : FileDeclarations = scanText path (File.ReadAllText path)
+    let scanFile (path: string) : FileDeclarations = scanText (File.ReadAllText path)

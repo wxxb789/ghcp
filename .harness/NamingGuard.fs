@@ -33,20 +33,7 @@ module NamingGuard =
     let private exemptFileNames = [ "GlobalUsings.cs"; "AssemblyInfo.cs" ]
 
     let projectFiles (root: string) : string list =
-        [ "src"; "tools"; "tests"; "bench" ]
-        |> List.collect (fun area ->
-            let directory = Path.Combine(root, area)
-
-            if not (Directory.Exists directory) then
-                []
-            else
-                Directory.EnumerateFiles(directory, "*.cs", SearchOption.AllDirectories)
-                |> Seq.map (fun fullPath -> Path.GetRelativePath(root, fullPath).Replace('\\', '/'))
-                |> Seq.filter (fun relativePath ->
-                    not (relativePath.Contains("/obj/", StringComparison.Ordinal))
-                    && not (relativePath.Contains("/bin/", StringComparison.Ordinal)))
-                |> Seq.toList)
-        |> List.sort
+        Repo.enumerateSourceFiles root [ "src"; "tools"; "tests"; "bench" ] [ ".cs" ]
 
     let private expectedNamespace (relativePath: string) : string option =
         let segments = relativePath.Split('/')
@@ -60,8 +47,6 @@ module NamingGuard =
             let baseNamespace =
                 if area = "src" && projectDirectory = "Ghcp" then
                     "Ghcp"
-                elif projectDirectory.StartsWith("Ghcp.", StringComparison.Ordinal) then
-                    projectDirectory
                 elif projectDirectory.StartsWith("Ghcp", StringComparison.Ordinal) then
                     projectDirectory
                 else

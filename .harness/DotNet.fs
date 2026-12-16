@@ -14,15 +14,15 @@ module DotNet =
         Proc.runCapture root environment (Some timeout) "dotnet" arguments
 
     let build (root: string) (configuration: string) : Proc.ProcessResult =
-        run root (TimeSpan.FromMinutes 15.0) [ "build"; "Ghcp.slnx"; "-c"; configuration; "-warnaserror" ]
+        run root (TimeSpan.FromMinutes 15.0) [ "build"; Repo.SolutionFileName; "-c"; configuration; "-warnaserror"; "-p:RestoreLockedMode=true" ]
 
-    /// Restores the whole solution without `-r`, so the RID set matches the committed lock files.
+    /// Restores the whole solution in locked mode without `-r`, so the RID set matches the committed lock files.
     let restore (root: string) : Proc.ProcessResult =
-        run root (TimeSpan.FromMinutes 15.0) [ "restore"; "Ghcp.slnx" ]
+        run root (TimeSpan.FromMinutes 15.0) [ "restore"; Repo.SolutionFileName; "--locked-mode" ]
 
     let test (root: string) (project: string) (filter: string option) : Proc.ProcessResult =
         let arguments =
-            [ "test"; project; "-c"; "Release" ]
+            [ "test"; project; "-c"; "Release"; "-p:RestoreLockedMode=true" ]
             @ (match filter with
                | Some value when not (String.IsNullOrWhiteSpace value) ->
                    [ "--"; "--treenode-filter"; value ]

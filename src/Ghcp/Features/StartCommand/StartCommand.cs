@@ -12,14 +12,14 @@ public static class StartCommand
     {
         var host = new Option<string>("--host")
         {
-            Description = "Interface to bind (default 127.0.0.1).",
-            DefaultValueFactory = _ => "127.0.0.1",
+            Description = $"Interface to bind (default {GhcpRuntimeOptions.DefaultHost}).",
+            DefaultValueFactory = _ => GhcpRuntimeOptions.DefaultHost,
         };
 
         var port = new Option<int>("--port", "-p")
         {
-            Description = "Port to bind (default 4141).",
-            DefaultValueFactory = _ => 4141,
+            Description = $"Port to bind (default {GhcpRuntimeOptions.DefaultPort}).",
+            DefaultValueFactory = _ => GhcpRuntimeOptions.DefaultPort,
         };
 
         var githubToken = new Option<string?>("--github-token", "-g")
@@ -137,12 +137,8 @@ public static class StartCommand
             await app.RunAsync();
             return 0;
         }
-        catch (CopilotTokenExchangeException ex)
-        {
-            Console.Error.WriteLine("ghcp: " + ex.Message);
-            return 1;
-        }
-        catch (Exception ex) when (ex is IOException or InvalidOperationException or FormatException or SocketException)
+        catch (Exception ex)
+            when (ex is CopilotTokenExchangeException or IOException or InvalidOperationException or FormatException or SocketException)
         {
             Console.Error.WriteLine("ghcp: " + ex.Message);
             return 1;

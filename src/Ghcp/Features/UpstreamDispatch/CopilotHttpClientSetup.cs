@@ -8,26 +8,34 @@ public static class CopilotHttpClientSetup
 
     public const string GitHubClientName = "github";
 
-    public static void AddCopilotClient(IServiceCollection services, Func<HttpMessageHandler>? primaryHandlerFactory)
-    {
-        services
-            .AddHttpClient(ClientName, client =>
+    public static void AddCopilotClient(IServiceCollection services, Func<HttpMessageHandler>? primaryHandlerFactory) =>
+        Add(
+            services,
+            ClientName,
+            client =>
             {
                 client.Timeout = Timeout.InfiniteTimeSpan;
                 client.DefaultRequestVersion = HttpVersion.Version20;
                 client.DefaultVersionPolicy = HttpVersionPolicy.RequestVersionOrLower;
-            })
-            .ConfigurePrimaryHttpMessageHandler(() => primaryHandlerFactory?.Invoke() ?? CreateSocketsHandler());
-    }
+            },
+            primaryHandlerFactory);
 
-    public static void AddGitHubClient(IServiceCollection services, Func<HttpMessageHandler>? primaryHandlerFactory)
-    {
+    public static void AddGitHubClient(IServiceCollection services, Func<HttpMessageHandler>? primaryHandlerFactory) =>
+        Add(services, GitHubClientName, client => client.Timeout = Timeout.InfiniteTimeSpan, primaryHandlerFactory);
+
+    // Handler lifetime is infinite so the connection pool owns recycling (PooledConnectionLifetime); the
+    // default two-minute handler lifetime would dispose the pool before it rotates a connection.
+    private static void Add(
+        IServiceCollection services,
+        string name,
+        Action<HttpClient> configure,
+        Func<HttpMessageHandler>? primaryHandlerFactory) =>
         services
-            .AddHttpClient(GitHubClientName, client => client.Timeout = Timeout.InfiniteTimeSpan)
-            .ConfigurePrimaryHttpMessageHandler(() => primaryHandlerFactory?.Invoke() ?? CreateSocketsHandler());
-    }
+            .AddHttpClient(name, configure)
+            .ConfigurePrimaryHttpMessageHandler(() => primaryHandlerFactory?.Invoke() ?? CreateSocketsHandler())
+            .SetHandlerLifetime(Timeout.InfiniteTimeSpan);
 
-    public static SocketsHttpHandler CreateSocketsHandler() =>
+    private static SocketsHttpHandler CreateSocketsHandler() =>
         new()
         {
             PooledConnectionLifetime = TimeSpan.FromMinutes(5),

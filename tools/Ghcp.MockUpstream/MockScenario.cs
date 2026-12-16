@@ -1,3 +1,3 @@
 namespace Ghcp.MockUpstream;
 
-public sealed record MockScenario(string Id, byte[] Request, byte[] Response, bool Stream);
+public sealed record MockScenario(byte[] Response);

@@ -16,7 +16,7 @@ public sealed class ChatForwardingTests
         byte[] requestBytes = await File.ReadAllBytesAsync(Path.Combine(app.ScenariosDirectory, "s1", "request.json"));
         byte[] expected = await File.ReadAllBytesAsync(Path.Combine(app.ScenariosDirectory, "s1", "response.json"));
 
-        using HttpResponseMessage response = await PostAsync(app.Client, path, requestBytes);
+        using HttpResponseMessage response = await HostFixture.PostChatAsync(app.Client, path, requestBytes);
         byte[] actual = await response.Content.ReadAsByteArrayAsync();
 
         await Assert.That((int)response.StatusCode).IsEqualTo(200);
@@ -33,7 +33,7 @@ public sealed class ChatForwardingTests
         byte[] requestBytes = await File.ReadAllBytesAsync(Path.Combine(app.ScenariosDirectory, "s2", "request.json"));
         byte[] expected = await File.ReadAllBytesAsync(Path.Combine(app.ScenariosDirectory, "s2", "response.sse"));
 
-        using HttpResponseMessage response = await PostAsync(app.Client, path, requestBytes);
+        using HttpResponseMessage response = await HostFixture.PostChatAsync(app.Client, path, requestBytes);
         byte[] actual = await response.Content.ReadAsByteArrayAsync();
 
         await Assert.That((int)response.StatusCode).IsEqualTo(200);
@@ -49,7 +49,7 @@ public sealed class ChatForwardingTests
         byte[] requestBytes = await File.ReadAllBytesAsync(Path.Combine(app.ScenariosDirectory, "s2", "request.json"));
         byte[] expected = await File.ReadAllBytesAsync(Path.Combine(app.ScenariosDirectory, "s2", "response.sse"));
 
-        using HttpResponseMessage response = await PostAsync(app.Client, "/chat/completions", requestBytes);
+        using HttpResponseMessage response = await HostFixture.PostChatAsync(app.Client, "/chat/completions", requestBytes);
         await Assert.That((int)response.StatusCode).IsEqualTo(200);
 
         try
@@ -84,7 +84,7 @@ public sealed class ChatForwardingTests
             await using TestApp app = await HostFixture.StartAsync(captureDirectory: captureDirectory);
             byte[] requestBytes = await File.ReadAllBytesAsync(Path.Combine(app.ScenariosDirectory, "s1", "request.json"));
 
-            using HttpResponseMessage response = await PostAsync(app.Client, "/chat/completions", requestBytes);
+            using HttpResponseMessage response = await HostFixture.PostChatAsync(app.Client, "/chat/completions", requestBytes);
 
             await Assert.That((int)response.StatusCode).IsEqualTo(200);
 
@@ -119,13 +119,13 @@ public sealed class ChatForwardingTests
 
             for (int i = 0; i < 3; i++)
             {
-                using HttpResponseMessage response = await PostAsync(app.Client, "/chat/completions", requestBytes);
+                using HttpResponseMessage response = await HostFixture.PostChatAsync(app.Client, "/chat/completions", requestBytes);
                 await Assert.That((int)response.StatusCode).IsEqualTo(200);
             }
 
             List<CaptureEntry> entries = ReadCapture(captureDirectory);
-            List<CaptureEntry> tokenCalls = entries.Where(entry => entry.Path == "/copilot_internal/v2/token").ToList();
-            List<CaptureEntry> chatCalls = entries.Where(entry => entry.Path == "/chat/completions").ToList();
+            List<CaptureEntry> tokenCalls = entries.Where(entry => entry.Path == MockEndpointMap.TokenPath).ToList();
+            List<CaptureEntry> chatCalls = entries.Where(entry => entry.Path == MockEndpointMap.ChatPath).ToList();
 
             await Assert.That(tokenCalls.Count).IsEqualTo(1);
             await Assert.That(tokenCalls[0].CredentialsValid).IsTrue();
@@ -144,8 +144,8 @@ public sealed class ChatForwardingTests
             string captured = string.Concat(
                 Directory.GetFiles(captureDirectory, "*.jsonl").Select(File.ReadAllText));
 
-            await Assert.That(captured.Contains(MockExpectations.CopilotBearer, StringComparison.Ordinal)).IsFalse();
-            await Assert.That(captured.Contains(MockExpectations.GitHubToken, StringComparison.Ordinal)).IsFalse();
+            await Assert.That(captured.Contains(MockCredentials.CopilotBearer, StringComparison.Ordinal)).IsFalse();
+            await Assert.That(captured.Contains(MockCredentials.GitHubToken, StringComparison.Ordinal)).IsFalse();
         }
         finally
         {
@@ -206,15 +206,15 @@ public sealed class ChatForwardingTests
 
                 var headers = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
-                foreach (JsonElement header in root.GetProperty("headers").EnumerateArray())
+                foreach (JsonElement header in root.GetProperty(MockCaptureWriter.HeadersKey).EnumerateArray())
                 {
                     headers.Add(header.GetString()!);
                 }
 
                 entries.Add(new CaptureEntry(
-                    root.GetProperty("path").GetString()!,
-                    root.GetProperty("body").GetString()!,
-                    root.GetProperty("credentialsValid").GetBoolean(),
+                    root.GetProperty(MockCaptureWriter.PathKey).GetString()!,
+                    root.GetProperty(MockCaptureWriter.BodyKey).GetString()!,
+                    root.GetProperty(MockCaptureWriter.CredentialsValidKey).GetBoolean(),
                     headers));
             }
         }
@@ -237,11 +237,4 @@ public sealed class ChatForwardingTests
         }
     }
 
-    private static async Task<HttpResponseMessage> PostAsync(HttpClient client, string path, byte[] body)
-    {
-        var content = new ByteArrayContent(body);
-        content.Headers.ContentType = new MediaTypeHeaderValue("application/json");
-        var request = new HttpRequestMessage(HttpMethod.Post, path) { Content = content };
-        return await client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead);
-    }
 }

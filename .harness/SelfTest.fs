@@ -123,6 +123,9 @@ module SelfTest =
 
             let failed = checks |> List.filter (fun (_, passed) -> not passed) |> List.map fst
             record "scanner.accuracy" failed.IsEmpty (if failed.IsEmpty then sprintf "%d assertions" checks.Length else "failed: " + String.Join(", ", failed))
+
+            let lines = Repo.lineCount (Path.Combine(root, "build.fsx"))
+            record "harness.dispatch-loc" (lines <= 30) (sprintf "build.fsx: %d lines (cap 30)" lines)
             List.ofSeq results
         finally
             if Directory.Exists locTree then

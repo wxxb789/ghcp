@@ -2,7 +2,6 @@ using System.IO.Pipelines;
 using System.Net.Http.Headers;
 using Ghcp.Features.UpstreamDispatch;
 using Ghcp.Kernel.Wire;
-using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Primitives;
 
 namespace Ghcp.Features.GenerativePipeline;
@@ -71,33 +70,38 @@ public sealed class GenerativePipelineRunner
         PipeReader reader = PipeReader.Create(upstreamStream);
         PipeWriter writer = response.BodyWriter;
 
-        while (true)
+        try
         {
-            ReadResult result = await reader.ReadAsync(cancellationToken);
-
-            if (!result.Buffer.IsEmpty)
+            while (true)
             {
-                foreach (ReadOnlyMemory<byte> segment in result.Buffer)
+                ReadResult result = await reader.ReadAsync(cancellationToken);
+
+                if (!result.Buffer.IsEmpty)
                 {
-                    await writer.WriteAsync(segment, cancellationToken);
+                    foreach (ReadOnlyMemory<byte> segment in result.Buffer)
+                    {
+                        await writer.WriteAsync(segment, cancellationToken);
+                    }
+
+                    await writer.FlushAsync(cancellationToken);
                 }
 
-                await writer.FlushAsync(cancellationToken);
-            }
+                reader.AdvanceTo(result.Buffer.End);
 
-            reader.AdvanceTo(result.Buffer.End);
-
-            if (result.IsCompleted)
-            {
-                break;
+                if (result.IsCompleted)
+                {
+                    break;
+                }
             }
         }
-
-        await reader.CompleteAsync();
+        finally
+        {
+            await reader.CompleteAsync();
+        }
     }
 
-    // ghc-proxy src/lib/error.ts keeps these upstream diagnostics on errors; clients need them for retry
-    // pacing (parity-matrix.md, "Upstream HTTP error").
+    // ghc-proxy src/lib/error.ts keeps these upstream diagnostics on every response; clients need them for
+    // retry pacing (parity-matrix.md, "Upstream HTTP error").
     private static void CopyDiagnosticHeaders(HttpResponseMessage upstreamResponse, HttpResponse response)
     {
         foreach (KeyValuePair<string, IEnumerable<string>> header in upstreamResponse.Headers)

@@ -26,10 +26,8 @@ public sealed class MockScenarioStore
         foreach (JsonElement entry in document.RootElement.GetProperty("scenarios").EnumerateArray())
         {
             string id = entry.GetProperty("id").GetString()!;
-            string mode = entry.GetProperty("mode").GetString()!;
-            byte[] request = File.ReadAllBytes(Path.Combine(scenariosDirectory, entry.GetProperty("request").GetString()!));
             byte[] response = File.ReadAllBytes(Path.Combine(scenariosDirectory, entry.GetProperty("response").GetString()!));
-            scenarios.Add(id, new MockScenario(id, request, response, string.Equals(mode, "stream", StringComparison.Ordinal)));
+            scenarios.Add(id, new MockScenario(response));
         }
 
         return new MockScenarioStore(scenarios);
