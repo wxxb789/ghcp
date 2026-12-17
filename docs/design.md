@@ -161,7 +161,8 @@ accepted; `Provisional` goals are refined against earlier results before activat
 | [0004](../goals/0004-config-catalog-operator-routes.md) | Config pipeline, model catalog, operator routes, env proxy, banner and drain | Ready (implemented on `feat/0004`; done on merge with PR CI green) | 0003 |
 | [0004b](../goals/0004b-editor-version-check-usage.md) | Editor version header and `check-usage` (split from 0004; parallel lane with 0005) | Ready | 0004 (and 0004c for the editor trust clause) |
 | [0004c](../goals/0004c-upstream-trust-socks-proxy.md) | Upstream trust anchors (`extraCaCertsPath`) and SOCKS5 environment proxy (split from 0004) | Ready | 0004 |
-| [0005](../goals/0005-chat-completions-parity.md) | Chat Completions parity: Copilot chat shaping via patch ops | Provisional | 0004 |
+| [0005](../goals/0005-chat-completions-parity.md) | Chat Completions parity: Copilot chat shaping via patch ops | Ready (implemented on `feat/0005`; done on merge with PR CI green) | 0004 (and 0002b/0002c before merge) |
+| [0005b](../goals/0005b-deprecated-field-guard-bench-micro.md) | Deprecated-field guard and chat wire micro benchmark (split from 0005) | Ready | 0005 |
 | [0006](../goals/0006-messages-native-passthrough.md) | Native Messages, error dialects | Provisional | 0005 |
 | [0007](../goals/0007-canonical-ir-chat-translation.md) | Canonical IR: Messages <-> Chat, wire selection, field corpus, count_tokens | Provisional | 0006 |
 | [0008](../goals/0008-responses-passthrough.md) | Responses passthrough, resources, request shaping, built-in tools | Provisional | 0005 |

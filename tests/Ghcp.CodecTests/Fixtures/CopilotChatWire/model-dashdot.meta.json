@@ -1,0 +1,45 @@
+{
+  "inboundHeaders": {},
+  "catalog": {
+    "id": "claude-opus-5.5",
+    "capabilities": {
+      "limits": {
+        "max_output_tokens": 32000
+      }
+    }
+  },
+  "expectedHeaders": {
+    "X-Initiator": "user",
+    "X-Interaction-Type": "conversation-user",
+    "X-Interaction-Id": "<uuid>"
+  },
+  "expectedEffects": [
+    "chat.max_completion_tokens_defaulted"
+  ],
+  "oracleStatus": 200,
+  "sources": [
+    "src/ingest/validation/openai-chat.ts:16-140",
+    "src/ingest/openai-chat.ts:7-17",
+    "src/adapters/openai-chat-adapter.ts:162-198",
+    "src/core/capi/plan-builder.ts:26-348",
+    "src/core/capi/profile.ts:15-111",
+    "src/core/capi/request-context.ts:23-93",
+    "src/routes/chat-completions/handler.ts:40-47"
+  ],
+  "deltas": [
+    {
+      "id": "chat-token-field",
+      "patch": [
+        {
+          "op": "remove",
+          "path": "/max_tokens"
+        },
+        {
+          "op": "add",
+          "path": "/max_completion_tokens",
+          "value": 32000
+        }
+      ]
+    }
+  ]
+}

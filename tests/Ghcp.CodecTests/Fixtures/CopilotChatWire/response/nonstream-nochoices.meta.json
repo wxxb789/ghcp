@@ -1,0 +1,31 @@
+{
+  "requestStream": false,
+  "upstreamKind": "json",
+  "oracleFormat": "sse",
+  "clientFormat": "json",
+  "clientStatus": 500,
+  "expectedContentType": "application/json",
+  "sources": [
+    "src/adapters/openai-chat-adapter.ts:101-144",
+    "src/routes/chat-completions/strategy.ts:26-48",
+    "src/lib/execution-strategy.ts:31-144",
+    "src/lib/sse-adapter.ts:18-26"
+  ],
+  "deltas": [
+    {
+      "id": "chat-response-no-choices",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "",
+          "value": {
+            "error": {
+              "message": "upstream response body has no choices",
+              "type": "error"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

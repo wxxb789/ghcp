@@ -1,0 +1,45 @@
+commit: de74e8ba95e7e058e2b1f8b4f965bbda5baa5c8d
+command: env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 timeout 240 dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release -p:RestoreLockedMode=true -- --treenode-filter "/*/*/CopilotChatFrameProjectionTests/StreamMultiDataEventIsJoinedAndReEmittedOnce" --output detailed --show-test-results all
+mutation: src/Ghcp/Features/CopilotChatWire/CopilotChatResponseShaper.cs:148
+-         if (frame.Data.Span.IndexOf((byte)'\n') >= 0)
++         if (frame.Data.Span.IndexOf((byte)'\n') >= int.MaxValue)
+
+Running tests from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+failed StreamMultiDataEventIsJoinedAndReEmittedOnce (70ms)
+  [Test Failure] AssertionException: Expected to be equal to "data: {"id":"x","choices":[{"index":0,"delta":{"content":"a"},"finish_reason":null,"logprobs":null}…"
+but found multiline string with differences starting at line 1:
+- 1: data: {"id":"x","choices":[{"index":0,"delta":{"content":"a"},"finish_reason":null,"logprobs":null}]}
++ 1: data: {"id":"x",
+- 2: 
++ 2: "choices":[{"index":0,"delta":{"content":"a"},"finish_reason":null,"logprobs":null}]}
+  3: 
++ 4:
+
+at Assert.That(actual).IsEqualTo("data: {\"id\":\"x\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"a\"},\"finish_reason\":null,\"logprobs\":null}]}\n\n")
+  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to "data: {"id":"x","choices":[{"index":0,"delta":{"content":"a"},"finish_reason":null,"logprobs":null}…"
+  but found multiline string with differences starting at line 1:
+  - 1: data: {"id":"x","choices":[{"index":0,"delta":{"content":"a"},"finish_reason":null,"logprobs":null}]}
+  + 1: data: {"id":"x",
+  - 2: 
+  + 2: "choices":[{"index":0,"delta":{"content":"a"},"finish_reason":null,"logprobs":null}]}
+    3: 
+  + 4:
+  
+  at Assert.That(actual).IsEqualTo("data: {\"id\":\"x\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"a\"},\"finish_reason\":null,\"logprobs\":null}]}\n\n")
+    at Ghcp.CodecTests.CopilotChatFrameProjectionTests.StreamMultiDataEventIsJoinedAndReEmittedOnce(CancellationToken ct) in Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\CopilotChatFrameProjectionTests.cs:208
+    at Ghcp.CodecTests.CopilotChatFrameProjectionTests.StreamMultiDataEventIsJoinedAndReEmittedOnce(CancellationToken ct) in Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\CopilotChatFrameProjectionTests.cs:208
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) failed with 1 error(s) [+0/x1/?0] (898ms)
+Exit code: 2
+
+  In process file artifacts produced:
+    - Q:\repos\ghcp-wt\g0005\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
+
+Test run summary: Failed!
+  total: 1
+  failed: 1
+  succeeded: 0
+  skipped: 0
+  duration: 1s 217ms
+Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes

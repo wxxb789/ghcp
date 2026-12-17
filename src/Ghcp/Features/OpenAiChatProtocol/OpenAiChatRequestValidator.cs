@@ -1,0 +1,204 @@
+using Ghcp.Kernel.JsonRewrite;
+using Ghcp.Kernel.ProxyErrors;
+
+namespace Ghcp.Features.OpenAiChatProtocol;
+
+/// <summary>
+/// The ghc-proxy zod schema for POST /chat/completions (openai-chat.ts:16-140) plus the legacy
+/// function acceptance of decision 15, in schema order with zod's dedup and 200-entry truncation.
+/// </summary>
+public sealed partial class OpenAiChatRequestValidator
+{
+    public const int MaximumDetails = 200;
+    public const string Context = "openai.chat";
+
+    private static readonly string[] MessageRoles =
+        ["user", "assistant", "system", "tool", "developer", "function"];
+
+    private static readonly string[] ReasoningEfforts =
+        ["none", "minimal", "low", "medium", "high", "xhigh", "max"];
+
+    private static readonly string[] ImageDetails = ["low", "high", "auto"];
+
+    public static OpenAiChatValidationResult Validate(ReadOnlyMemory<byte> body, string? contentType)
+    {
+        if (!IsJsonContentType(contentType))
+        {
+            string received = contentType is null ? "undefined" : "string";
+            return FailureIssue(
+                new Issue([], "invalid_type", $"Invalid input: expected object, received {received}", "object"));
+        }
+
+        JsonRewriteParseResult parsed = RequestFactsScanner.Scan(body);
+        if (!parsed.Success)
+        {
+            return OpenAiChatValidationResult.Failure(ProxyError.InvalidRequest(400, "Bad Request"));
+        }
+
+        JsonRewriteNode root = parsed.Root!;
+        if (root.Kind != JsonRewriteNodeKind.ObjectValue)
+        {
+            string received = DescribeType(root);
+            return FailureIssue(
+                new Issue([], "invalid_type", $"Invalid input: expected object, received {received}", "object"));
+        }
+
+        var issues = new List<Issue>();
+        ValidateTopLevel(root, issues);
+        if (issues.Count > 0)
+        {
+            return OpenAiChatValidationResult.Failure(
+                ProxyError.Validation("Invalid request payload", Context, FormatIssues(issues)));
+        }
+
+        OpenAiChatRequestFacts facts = BuildFacts(root, parsed.HadBom);
+        return OpenAiChatValidationResult.Success(facts);
+    }
+
+    public static bool IsJsonContentType(string? contentType)
+    {
+        if (string.IsNullOrWhiteSpace(contentType))
+        {
+            return false;
+        }
+
+        int semicolon = contentType.IndexOf(';');
+        string mediaType = (semicolon >= 0 ? contentType[..semicolon] : contentType).Trim();
+        return string.Equals(mediaType, "application/json", StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static OpenAiChatValidationResult FailureIssue(Issue issue) =>
+        OpenAiChatValidationResult.Failure(
+            ProxyError.Validation("Invalid request payload", Context, FormatIssues([issue])));
+
+    private static List<ProxyErrorDetail> FormatIssues(IReadOnlyList<Issue> issues)
+    {
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        var details = new List<ProxyErrorDetail>();
+        foreach (Issue issue in issues)
+        {
+            string pathKey = FormatPathKey(issue.Path);
+            string key = pathKey + "\u001F" + issue.Message + "\u001F" + issue.Code + "\u001F" + issue.Expected;
+            if (!seen.Add(key))
+            {
+                continue;
+            }
+
+            details.Add(new ProxyErrorDetail(issue.Path, issue.Message, issue.Code, issue.Expected));
+            if (details.Count >= MaximumDetails)
+            {
+                details.Add(new ProxyErrorDetail(
+                    [],
+                    $"Validation issue details truncated at {MaximumDetails} entries.",
+                    "too_many_issues"));
+                break;
+            }
+        }
+
+        return details;
+    }
+
+    private static string FormatPathKey(IReadOnlyList<object> path)
+    {
+        if (path.Count == 0)
+        {
+            return string.Empty;
+        }
+
+        return string.Join('\u001E', path.Select(static segment => segment is int index ? "#" + index : "$" + segment));
+    }
+
+    private static string DescribeType(JsonRewriteNode? node) =>
+        node switch
+        {
+            null => "undefined",
+            { Kind: JsonRewriteNodeKind.ObjectValue } => "object",
+            { Kind: JsonRewriteNodeKind.Array } => "array",
+            { Kind: JsonRewriteNodeKind.StringValue } => "string",
+            { Kind: JsonRewriteNodeKind.Number } => "number",
+            { Kind: JsonRewriteNodeKind.True or JsonRewriteNodeKind.False } => "boolean",
+            { Kind: JsonRewriteNodeKind.Null } => "null",
+            _ => "undefined",
+        };
+
+    private sealed class Issue
+    {
+        public Issue(IReadOnlyList<object> path, string code, string message, string? expected = null)
+        {
+            Path = path;
+            Code = code;
+            Message = message;
+            Expected = expected;
+            Aborted = code is "invalid_type" or "invalid_value";
+        }
+
+        public IReadOnlyList<object> Path { get; }
+
+        public string Code { get; }
+
+        public string Message { get; }
+
+        public string? Expected { get; }
+
+        public bool Aborted { get; }
+    }
+
+    private static List<object> Append(IReadOnlyList<object> path, object segment)
+    {
+        var result = new List<object>(path.Count + 1);
+        result.AddRange(path);
+        result.Add(segment);
+        return result;
+    }
+
+    private static void AddIssue(
+        List<Issue> issues,
+        IReadOnlyList<object> path,
+        string code,
+        string message,
+        string? expected = null) =>
+        issues.Add(new Issue(path, code, message, expected));
+
+    private static void ValidateTopLevel(JsonRewriteNode root, List<Issue> issues)
+    {
+        ValidateModel(root, issues);
+        ValidateMessages(root, issues);
+        ValidateTemperature(root, issues);
+        ValidateTopP(root, issues);
+        ValidateMaxTokens(root, issues, LegacyMaxTokensKey);
+        ValidateMaxTokens(root, issues, "max_completion_tokens");
+        ValidateStop(root, issues);
+        ValidateN(root, issues);
+        ValidateStream(root, issues);
+        ValidatePenalty(root, issues, "frequency_penalty");
+        ValidatePenalty(root, issues, "presence_penalty");
+        ValidateLogitBias(root, issues);
+        ValidateLogprobs(root, issues);
+        ValidateResponseFormat(root, issues);
+        ValidateSeed(root, issues);
+        ValidateTools(root, issues);
+        ValidateFunctions(root, issues);
+        ValidateToolChoice(root, issues);
+        ValidateFunctionCall(root, issues);
+        ValidateUser(root, issues);
+        ValidateReasoningEffort(root, issues);
+        ValidateThinkingBudget(root, issues);
+
+        if (issues.Any(static issue => issue.Aborted))
+        {
+            return;
+        }
+
+        if (root.FindPropertyEntry("top_k") is not null)
+        {
+            AddIssue(
+                issues,
+                ["top_k"],
+                "custom",
+                "top_k is not supported by the OpenAI Chat Completions API");
+        }
+
+        ValidateToolChoiceReference(root, issues);
+        ValidateFunctionCallReference(root, issues);
+    }
+}

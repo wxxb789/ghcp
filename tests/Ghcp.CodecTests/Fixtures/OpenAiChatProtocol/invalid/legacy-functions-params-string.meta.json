@@ -1,0 +1,40 @@
+{
+  "contentType": "application/json",
+  "kind": "validation",
+  "oracleStatus": 400,
+  "expectedStatus": 400,
+  "sources": [
+    "src/ingest/validation/openai-chat.ts:16-146",
+    "src/ingest/validation/shared.ts:122-229",
+    "src/server.ts:129-212"
+  ],
+  "deltas": [
+    {
+      "id": "legacy-upgrade",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "",
+          "value": {
+            "error": {
+              "message": "Invalid request payload",
+              "type": "invalid_request_error",
+              "param": "openai.chat",
+              "details": [
+                {
+                  "path": [
+                    "functions",
+                    0,
+                    "parameters"
+                  ],
+                  "message": "Invalid input",
+                  "code": "invalid_type"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "inboundHeaders": {},
+  "catalog": null,
+  "expectedHeaders": {
+    "X-Initiator": "agent",
+    "X-Interaction-Type": "conversation-agent",
+    "X-Interaction-Id": "<uuid>"
+  },
+  "expectedEffects": [],
+  "oracleStatus": 200,
+  "sources": [
+    "src/adapters/openai-chat-adapter.ts:162-198",
+    "src/core/capi/plan-builder.ts:26-348"
+  ],
+  "deltas": [
+    {
+      "id": "chat-token-field",
+      "patch": [
+        {
+          "op": "add",
+          "path": "/max_completion_tokens",
+          "value": 64
+        }
+      ]
+    }
+  ]
+}

@@ -77,6 +77,43 @@ module Smoke =
 
     let private bytesEqual (left: byte[]) (right: byte[]) : bool = left.AsSpan().SequenceEqual right
 
+    let rec private canonicalJsonEqual (left: JsonElement) (right: JsonElement) : bool =
+        if left.ValueKind <> right.ValueKind then
+            false
+        else
+            match left.ValueKind with
+            | JsonValueKind.Object ->
+                let leftProperties =
+                    left.EnumerateObject()
+                    |> Seq.map (fun property -> property.Name, property.Value)
+                    |> Map.ofSeq
+                let rightProperties =
+                    right.EnumerateObject()
+                    |> Seq.map (fun property -> property.Name, property.Value)
+                    |> Map.ofSeq
+
+                leftProperties.Count = rightProperties.Count
+                && leftProperties
+                   |> Map.forall (fun name value ->
+                       match Map.tryFind name rightProperties with
+                       | Some other -> canonicalJsonEqual value other
+                       | None -> false)
+            | JsonValueKind.Array ->
+                let leftItems = left.EnumerateArray() |> Seq.toArray
+                let rightItems = right.EnumerateArray() |> Seq.toArray
+
+                leftItems.Length = rightItems.Length
+                && Array.forall2 canonicalJsonEqual leftItems rightItems
+            | JsonValueKind.Number ->
+                let leftNumber = left.GetDouble()
+                let rightNumber = right.GetDouble()
+                leftNumber = rightNumber
+            | JsonValueKind.String -> left.GetString() = right.GetString()
+            | JsonValueKind.True
+            | JsonValueKind.False
+            | JsonValueKind.Null -> true
+            | _ -> false
+
     let private endsWithDone (body: byte[]) = body.AsSpan().EndsWith(streamDone.AsSpan())
 
     let private localUrl port = sprintf "http://127.0.0.1:%d" port
@@ -503,7 +540,37 @@ module Smoke =
             with _ ->
                 ()
 
-    let private runChatCases (root: string) (client: HttpClient) (ghcpPort: int) (results: ResizeArray<SmokeCase>) : unit =
+    let private readCapturedChat (captureDirectory: string) : (string * Map<string, string>) option =
+        if not (Directory.Exists captureDirectory) then
+            None
+        else
+            Directory.GetFiles(captureDirectory, "requests-*.jsonl")
+            |> Array.collect File.ReadAllLines
+            |> Array.choose (fun line ->
+                if String.IsNullOrWhiteSpace line then
+                    None
+                else
+                    try
+                        use document = JsonDocument.Parse line
+                        let root = document.RootElement
+
+                        if root.GetProperty("path").GetString() = "/chat/completions" then
+                            let headerValues =
+                                match root.TryGetProperty("headerValues") with
+                                | true, values ->
+                                    values.EnumerateObject()
+                                    |> Seq.map (fun property -> property.Name, property.Value.GetString())
+                                    |> Map.ofSeq
+                                | _ -> Map.empty
+
+                            Some(root.GetProperty("body").GetString(), headerValues)
+                        else
+                            None
+                    with _ ->
+                        None)
+            |> Array.tryLast
+
+    let private runChatCases (root: string) (client: HttpClient) (ghcpPort: int) (captureDirectory: string) (results: ResizeArray<SmokeCase>) : unit =
         for path in [ "/chat/completions"; "/v1/chat/completions" ] do
             let s1Request = File.ReadAllBytes(scenePath root "s1" "request.json")
             let s1Expected = File.ReadAllBytes(scenePath root "s1" "response.json")
@@ -514,6 +581,32 @@ module Smoke =
                 { Name = "chat-non-stream " + path
                   Passed = s1.Status = 200 && bytesEqual s1.Body s1Expected && s1.MediaType = "application/json"
                   Detail = sprintf "status %d, %d bytes" s1.Status s1.Body.Length }
+
+            let upstreamExpected = File.ReadAllText(scenePath root "s1" "upstream.chat.json")
+            let upstreamResult =
+                match readCapturedChat captureDirectory with
+                | None -> false, "no captured /chat/completions request"
+                | Some(body, headers) ->
+                    try
+                        use actual = JsonDocument.Parse body
+                        use expected = JsonDocument.Parse upstreamExpected
+                        let initiator = Map.tryFind "x-initiator" headers
+                        let interactionType = Map.tryFind "x-interaction-type" headers
+                        let shaped = canonicalJsonEqual actual.RootElement expected.RootElement
+                        let headerOk = initiator = Some "agent" && interactionType = Some "conversation-agent"
+                        shaped && headerOk,
+                        sprintf
+                            "shaped %b, x-initiator %A, x-interaction-type %A"
+                            shaped
+                            initiator
+                            interactionType
+                    with ex ->
+                        false, ex.Message
+
+            results.Add
+                { Name = "S1 upstream shape " + path
+                  Passed = fst upstreamResult
+                  Detail = snd upstreamResult }
 
             let s2Request = File.ReadAllBytes(scenePath root "s2" "request.json")
             let s2Expected = File.ReadAllBytes(scenePath root "s2" "response.sse")
@@ -597,7 +690,7 @@ module Smoke =
                 let ghcpPort, ghcpChild = startGhcp root ghcp.Executable mockPort
                 clients.Add ghcpChild
 
-                runChatCases root stageClient ghcpPort results
+                runChatCases root stageClient ghcpPort captureDirectory results
 
                 let controlUrl = sprintf "http://127.0.0.1:%d/__mock/control" mockPort
                 let s1Request = File.ReadAllBytes(scenePath root "s1" "request.json")

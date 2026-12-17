@@ -224,6 +224,21 @@ public sealed class GhcpOptionsResolverTests
     }
 
     [Test]
+    [Arguments("""{"chatCompletionsUseMaxCompletionTokens":["x"]}""")]
+    [Arguments("""{"chatCompletionsUseMaxCompletionTokens":[]}""")]
+    [Arguments("""{"chatCompletionsUseMaxCompletionTokens":"bad"}""")]
+    public async Task DeletedTokenShimKeyWarnsOnceAndIsNotPending(string config, CancellationToken ct)
+    {
+        (_, List<string> warnings) = await ResolveAsync(config);
+
+        await Assert.That(warnings.Count).IsEqualTo(1);
+        await Assert.That(warnings[0]).IsEqualTo(
+            "chatCompletionsUseMaxCompletionTokens is ignored: the GPT-5 token-field shim was removed (decision 16)");
+        await Assert.That(warnings[0].Contains("not applied yet", StringComparison.Ordinal)).IsFalse();
+        await Assert.That(ct.IsCancellationRequested).IsFalse();
+    }
+
+    [Test]
     public async Task ExtraCaCertsPathIsReportedPendingInFileAndEnvironment()
     {
         (_, List<string> fileWarnings) = await ResolveAsync("""{"extraCaCertsPath":"/secret/ca.pem"}""");

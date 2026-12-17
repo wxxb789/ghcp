@@ -77,6 +77,11 @@ public static class GhcpOptionsResolver
 
     public static void WritePendingKeysWarning(GhcpConfigFile file, Action<string> warn)
     {
+        if (file.PresentKeys.Contains("chatCompletionsUseMaxCompletionTokens", StringComparer.Ordinal))
+        {
+            warn("chatCompletionsUseMaxCompletionTokens is ignored: the GPT-5 token-field shim was removed (decision 16)");
+        }
+
         IReadOnlyList<string> pending = GhcpConfigKeyRegistry.DescribePendingKeys(file);
         if (pending.Count > 0)
         {

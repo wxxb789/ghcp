@@ -1,0 +1,32 @@
+commit: de74e8ba95e7e058e2b1f8b4f965bbda5baa5c8d
+command: env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 timeout 240 dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release -p:RestoreLockedMode=true -- --treenode-filter "/*/*/SubagentMarkerTests/JsWhitespaceSetDiffersFromDotNetAtFeff0085And180E" --output detailed --show-test-results all
+mutation: src/Ghcp/Kernel/JsonRewrite/SubagentMarkerText.cs:39
+-             or '\u202F' or '\u205F' or '\u3000' or '\uFEFF'
++             or '\u202F' or '\u205F' or '\u3000' or '\u0000'
+
+Running tests from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+failed JsWhitespaceSetDiffersFromDotNetAtFeff0085And180E (31ms)
+  [Test Failure] AssertionException: Expected to be true
+but found False
+
+at Assert.That(SubagentMarkerText.IsJsWhitespace('\uFEFF')).IsTrue()
+  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be true
+  but found False
+  
+  at Assert.That(SubagentMarkerText.IsJsWhitespace('\uFEFF')).IsTrue()
+    at Ghcp.CodecTests.SubagentMarkerTests.JsWhitespaceSetDiffersFromDotNetAtFeff0085And180E(CancellationToken ct) in Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\SubagentMarkerTests.cs:59
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) failed with 1 error(s) [+0/x1/?0] (814ms)
+Exit code: 2
+
+  In process file artifacts produced:
+    - Q:\repos\ghcp-wt\g0005\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
+
+Test run summary: Failed!
+  total: 1
+  failed: 1
+  succeeded: 0
+  skipped: 0
+  duration: 1s 111ms
+Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes

@@ -1,0 +1,33 @@
+commit: de74e8ba95e7e058e2b1f8b4f965bbda5baa5c8d
+command: env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 timeout 240 dotnet test tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release -p:RestoreLockedMode=true -- --treenode-filter "/*/*/ChatParityTests/StreamTrueWithJsonBodyGivesEmptySseResponse" --output detailed --show-test-results all
+mutation: src/Ghcp/Features/CopilotChatWire/CopilotChatPatchPlan.cs:254
+-         if (streamTrue)
++         if (!streamTrue)
+
+Running tests from Q:\repos\ghcp-wt\g0005\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+failed StreamTrueWithJsonBodyGivesEmptySseResponse (207ms)
+  [Test Failure] AssertionException: Expected to be true
+but found False
+
+at Assert.That(harness.ChatRequests.Single().BodyText.Contains("\"stream_options\":{\"include_usage\":true}", StringComparison.Ordinal)).IsTrue()
+  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be true
+  but found False
+  
+  at Assert.That(harness.ChatRequests.Single().BodyText.Contains("\"stream_options\":{\"include_usage\":true}", StringComparison.Ordinal)).IsTrue()
+    at Ghcp.HostTests.ChatParityTests.StreamTrueWithJsonBodyGivesEmptySseResponse(CancellationToken ct) in Q:\repos\ghcp-wt\g0005\tests\Ghcp.HostTests\ChatParityTests.cs:270
+    at Ghcp.HostTests.ChatParityTests.StreamTrueWithJsonBodyGivesEmptySseResponse(CancellationToken ct) in Q:\repos\ghcp-wt\g0005\tests\Ghcp.HostTests\ChatParityTests.cs:270
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+Q:\repos\ghcp-wt\g0005\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) failed with 1 error(s) [+0/x1/?0] (992ms)
+Exit code: 2
+
+  In process file artifacts produced:
+    - Q:\repos\ghcp-wt\g0005\TestResults\Ghcp.HostTests-windows-net11.0-report.html
+
+Test run summary: Failed!
+  total: 1
+  failed: 1
+  succeeded: 0
+  skipped: 0
+  duration: 1s 550ms
+Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes

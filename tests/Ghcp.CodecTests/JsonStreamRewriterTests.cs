@@ -1,0 +1,443 @@
+using System.Text;
+using System.Text.Json;
+using Ghcp.Features.CopilotChatWire;
+using Ghcp.Kernel.JsonRewrite;
+
+namespace Ghcp.CodecTests;
+
+public sealed class JsonStreamRewriterTests
+{
+    private static JsonRewriteResult Apply(string json, params JsonRewriteOp[] ops) =>
+        JsonStreamRewriter.Rewrite(Encoding.UTF8.GetBytes(json), ops);
+
+    private static async Task AssertRewrittenAsync(string json, string expectedJson, params JsonRewriteOp[] ops)
+    {
+        JsonRewriteResult result = Apply(json, ops);
+        await Assert.That(result.BodyChanged).IsTrue();
+        string actual = Encoding.UTF8.GetString(result.Body.Span);
+        await Assert.That(FixtureJson.CanonicalEqual(actual, expectedJson))
+            .IsTrue()
+            .Because($"actual {actual} expected {expectedJson}");
+    }
+
+    private static async Task AssertIdentityAsync(string json, params JsonRewriteOp[] ops)
+    {
+        byte[] bytes = Encoding.UTF8.GetBytes(json);
+        JsonRewriteResult result = JsonStreamRewriter.Rewrite(bytes, ops);
+        await Assert.That(result.BodyChanged).IsFalse();
+        await Assert.That(result.Body.Span.SequenceEqual(bytes)).IsTrue();
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task SetAtPathAddsATopLevelKey(CancellationToken ct)
+    {
+        await AssertRewrittenAsync(
+            """{"model":"m"}""",
+            """{"model":"m","reasoning_effort":"low"}""",
+            JsonRewriteOp.SetAtPath("reasoning_effort", JsonRewriteValue.Text("low")));
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task SetAtPathReplacesAnExistingKey(CancellationToken ct)
+    {
+        await AssertRewrittenAsync(
+            """{"model":"m","stream":true}""",
+            """{"model":"m","stream":false}""",
+            JsonRewriteOp.SetAtPath("stream", JsonRewriteValue.Boolean(false)));
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task SetAtPathCreatesNestedObjectsInArrays(CancellationToken ct)
+    {
+        await AssertRewrittenAsync(
+            """{"messages":[{"role":"user","content":"x"}]}""",
+            """{"messages":[{"role":"user","content":"x","copilot_cache_control":{"type":"ephemeral"}}]}""",
+            JsonRewriteOp.SetAtPath("messages[0].copilot_cache_control", JsonRewriteValue.FromRawJson("{\"type\":\"ephemeral\"}")));
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task SetAtPathWildcardSetsEveryElement(CancellationToken ct)
+    {
+        await AssertRewrittenAsync(
+            """{"messages":[{"role":"user"},{"role":"assistant"}]}""",
+            """{"messages":[{"role":"user","copilot_cache_control":{"type":"ephemeral"}},{"role":"assistant","copilot_cache_control":{"type":"ephemeral"}}]}""",
+            JsonRewriteOp.SetAtPath("messages[*].copilot_cache_control", JsonRewriteValue.FromRawJson("{\"type\":\"ephemeral\"}")));
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task SetAtPathOutOfRangeArrayIndexIsANoOp(CancellationToken ct)
+    {
+        await AssertIdentityAsync(
+            """{"messages":[{"role":"user"}]}""",
+            JsonRewriteOp.SetAtPath("messages[2].x", JsonRewriteValue.Boolean(true)));
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task RemoveAtPathRemovesATopLevelKey(CancellationToken ct)
+    {
+        await AssertRewrittenAsync(
+            """{"model":"m","extra":1}""",
+            """{"model":"m"}""",
+            JsonRewriteOp.RemoveAtPath("extra"));
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task RemoveAtPathWildcardRemovesAPropertyFromEveryElement(CancellationToken ct)
+    {
+        await AssertRewrittenAsync(
+            """{"choices":[{"message":{"role":"assistant","tool_calls":null}},{"message":{"role":"assistant","tool_calls":[]}}]}""",
+            """{"choices":[{"message":{"role":"assistant"}},{"message":{"role":"assistant","tool_calls":[]}}]}""",
+            JsonRewriteOp.RemoveAtPath("choices[*].message.tool_calls", JsonPatchPredicate.Null));
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task RemoveAtPathNullPredicateKeepsNonNullValues(CancellationToken ct)
+    {
+        await AssertIdentityAsync(
+            """{"a":0,"b":"","c":false}""",
+            JsonRewriteOp.RemoveAtPath("a", JsonPatchPredicate.Null),
+            JsonRewriteOp.RemoveAtPath("b", JsonPatchPredicate.Null),
+            JsonRewriteOp.RemoveAtPath("c", JsonPatchPredicate.Null));
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task RemoveAtPathFalsyPredicateDropsFalsyValuesAndKeepsEmptyCollections(CancellationToken ct)
+    {
+        await AssertRewrittenAsync(
+            """{"a":null,"b":false,"c":0,"d":"","e":[],"f":{}}""",
+            """{"e":[],"f":{}}""",
+            JsonRewriteOp.RemoveAtPath("a", JsonPatchPredicate.Falsy),
+            JsonRewriteOp.RemoveAtPath("b", JsonPatchPredicate.Falsy),
+            JsonRewriteOp.RemoveAtPath("c", JsonPatchPredicate.Falsy),
+            JsonRewriteOp.RemoveAtPath("d", JsonPatchPredicate.Falsy),
+            JsonRewriteOp.RemoveAtPath("e", JsonPatchPredicate.Falsy),
+            JsonRewriteOp.RemoveAtPath("f", JsonPatchPredicate.Falsy));
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task CurrentSpellingPresentRemovesLegacyKeyOnlyWhenCurrentIsNonNull(CancellationToken ct)
+    {
+        await AssertRewrittenAsync(
+            """{"max_tokens":5,"max_completion_tokens":7}""",
+            """{"max_completion_tokens":7}""",
+            JsonRewriteOp.RemoveAtPath("max_tokens", JsonPatchPredicate.CurrentSpellingPresent));
+
+        await AssertIdentityAsync(
+            """{"max_tokens":5,"max_completion_tokens":null}""",
+            JsonRewriteOp.RemoveAtPath("max_tokens", JsonPatchPredicate.CurrentSpellingPresent));
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task ChatEmptyToolCallsRemovesOnlyEmptyArrays(CancellationToken ct)
+    {
+        await AssertRewrittenAsync(
+            """{"tool_calls":[],"other":null}""",
+            """{"other":null}""",
+            JsonRewriteOp.RemoveAtPath("tool_calls", JsonPatchPredicate.ChatEmptyToolCalls));
+
+        await AssertIdentityAsync(
+            """{"tool_calls":[{"id":"a"}]}""",
+            JsonRewriteOp.RemoveAtPath("tool_calls", JsonPatchPredicate.ChatEmptyToolCalls));
+    }
+
+    [Test, Timeout(10_000)]
+    [Arguments("null")]
+    [Arguments("false")]
+    [Arguments("0")]
+    [Arguments("\"\"")]
+    [Arguments("\"developer\"")]
+    public async Task ChatDeltaRoleDroppedRemovesFalsyAndDeveloper(string literal, CancellationToken ct)
+    {
+        await AssertRewrittenAsync(
+            $"{{\"role\":{literal},\"content\":\"a\"}}",
+            """{"content":"a"}""",
+            JsonRewriteOp.RemoveAtPath("role", JsonPatchPredicate.ChatDeltaRoleDropped));
+    }
+
+    [Test, Timeout(10_000)]
+    [Arguments("\"assistant\"")]
+    [Arguments("[]")]
+    [Arguments("{}")]
+    [Arguments("true")]
+    public async Task ChatDeltaRoleDroppedKeepsTruthyAndNonDeveloperValues(string literal, CancellationToken ct)
+    {
+        await AssertIdentityAsync(
+            $"{{\"role\":{literal},\"content\":\"a\"}}",
+            JsonRewriteOp.RemoveAtPath("role", JsonPatchPredicate.ChatDeltaRoleDropped));
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task RenameKeyWithoutTargetRenamesInPlace(CancellationToken ct)
+    {
+        await AssertRewrittenAsync(
+            """{"model":"m","max_tokens":5}""",
+            """{"model":"m","max_completion_tokens":5}""",
+            JsonRewriteOp.RenameKey("max_tokens", "max_completion_tokens"));
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task RenameKeyWithTargetPresentOverwritesTheTarget(CancellationToken ct)
+    {
+        await AssertRewrittenAsync(
+            """{"model":"m","functions":[],"tools":null}""",
+            """{"model":"m","tools":[]}""",
+            JsonRewriteOp.RenameKey("functions", "tools"));
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task RenameKeyWithoutSourceIsANoOp(CancellationToken ct)
+    {
+        await AssertIdentityAsync(
+            """{"model":"m"}""",
+            JsonRewriteOp.RenameKey("max_tokens", "max_completion_tokens"));
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task ProjectObjectDropsKeysAtTheTopLevel(CancellationToken ct)
+    {
+        await AssertRewrittenAsync(
+            """{"model":"m","messages":[],"extra":1,"nested":{"a":1}}""",
+            """{"model":"m","messages":[]}""",
+            JsonRewriteOp.ProjectObject(string.Empty, "model", "messages"));
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task ProjectObjectDropsKeysAtThreeDepthsThroughWildcards(CancellationToken ct)
+    {
+        await AssertRewrittenAsync(
+            """{"choices":[{"index":0,"extra_choice":1,"message":{"role":"assistant","content":"x","reasoning_text":"t","extra":2}},{"index":1,"message":{"role":"user","content":null,"extra":3}}]}""",
+            """{"choices":[{"index":0,"message":{"role":"assistant","content":"x"}},{"index":1,"message":{"role":"user","content":null}}]}""",
+            JsonRewriteOp.ProjectObject(string.Empty, "choices"),
+            JsonRewriteOp.ProjectObject("choices[*]", "index", "message"),
+            JsonRewriteOp.ProjectObject("choices[*].message", "role", "content"));
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task ProjectObjectTurnsANonObjectTargetIntoAnEmptyObject(CancellationToken ct)
+    {
+        await AssertRewrittenAsync(
+            """{"choices":[{"delta":5},{"delta":{"content":"a","extra":1}}]}""",
+            """{"choices":[{"delta":{}},{"delta":{"content":"a"}}]}""",
+            JsonRewriteOp.ProjectObject("choices[*].delta", "role", "content"));
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task ReplaceSubtreeStopConvertsAStringToAnArray(CancellationToken ct)
+    {
+        await AssertRewrittenAsync(
+            """{"stop":"END"}""",
+            """{"stop":["END"]}""",
+            JsonRewriteOp.ReplaceSubtree("stop", JsonSubtreeProducer.ChatStopToArray));
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task AnOpRunsOnProducerOutputInListOrder(CancellationToken ct)
+    {
+        await AssertRewrittenAsync(
+            """{"functions":[{"name":"f","description":"d","parameters":{},"strict":true}]}""",
+            """{"tools":[{"type":"function","function":{"name":"f"}}]}""",
+            JsonRewriteOp.RenameKey("functions", "tools"),
+            JsonRewriteOp.ReplaceSubtree("tools", JsonSubtreeProducer.ChatLegacyFunctionsToTools),
+            JsonRewriteOp.ProjectObject("tools[*].function", "name"));
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task LegacyFunctionMessageUsesPairingFacts(CancellationToken ct)
+    {
+        const string json = """{"messages":[{"role":"assistant","content":null,"function_call":{"name":"f","arguments":"{}"}}]}""";
+        var facts = new RequestFacts();
+        facts.SetValue("messages[0]", "call_id", "call_fn_0");
+        facts.SetValue("messages[0]", "legacy_kind", "assistant");
+        JsonRewriteResult result = JsonStreamRewriter.Rewrite(
+            Encoding.UTF8.GetBytes(json),
+            [JsonRewriteOp.ReplaceSubtree("messages[0]", JsonSubtreeProducer.ChatLegacyFunctionMessage)],
+            facts);
+        string actual = Encoding.UTF8.GetString(result.Body.Span);
+        await Assert.That(FixtureJson.CanonicalEqual(
+            actual,
+            """{"messages":[{"role":"assistant","content":null,"tool_calls":[{"id":"call_fn_0","type":"function","function":{"name":"f","arguments":"{}"}}]}]}""")).IsTrue();
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task RemoveArrayElementsWhereRemovesFirstMiddleAndLastMatches(CancellationToken ct)
+    {
+        await AssertRewrittenAsync(
+            """{"messages":[{"role":"user","content":""},{"role":"user","content":"keep1"},{"role":"user","content":""},{"role":"user","content":"keep2"},{"role":"user","content":""}]}""",
+            """{"messages":[{"role":"user","content":"keep1"},{"role":"user","content":"keep2"}]}""",
+            JsonRewriteOp.RemoveArrayElementsWhere("messages", JsonPatchPredicate.SubagentMarkerEmptied));
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task RemoveArrayElementsWhereRemovesAllMatches(CancellationToken ct)
+    {
+        await AssertRewrittenAsync(
+            """{"messages":[{"role":"user","content":""},{"role":"user","content":[]}]}""",
+            """{"messages":[]}""",
+            JsonRewriteOp.RemoveArrayElementsWhere("messages", JsonPatchPredicate.SubagentMarkerEmptied));
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task RemoveArrayElementsWhereRemovesEmptyTextPartsFromContentArrays(CancellationToken ct)
+    {
+        await AssertRewrittenAsync(
+            """{"messages":[{"role":"user","content":[{"type":"text","text":""},{"type":"text","text":"keep"},{"type":"text","text":""}]}]}""",
+            """{"messages":[{"role":"user","content":[{"type":"text","text":"keep"}]}]}""",
+            JsonRewriteOp.RemoveArrayElementsWhere("messages[0].content", JsonPatchPredicate.SubagentMarkerEmptied));
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task RemoveArrayElementsWhereWithoutMatchesIsIdentity(CancellationToken ct)
+    {
+        await AssertIdentityAsync(
+            """{"messages":[{"role":"user","content":"keep"}]}""",
+            JsonRewriteOp.RemoveArrayElementsWhere("messages", JsonPatchPredicate.SubagentMarkerEmptied));
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task RewriteStringStripsTheMarkerAndKeepsEscapes(CancellationToken ct)
+    {
+        JsonRewriteResult result = Apply(
+            """{"text":"a\u0041 __SUBAGENT_MARKER__{\"session_id\":\"s\"} \"b\" \\ c\u00e9"}""",
+            JsonRewriteOp.RewriteString("text", JsonStringTransform.SubagentMarkerStrip));
+        using JsonDocument document = JsonDocument.Parse(result.Body);
+        string text = document.RootElement.GetProperty("text").GetString()!;
+        await Assert.That(text).IsEqualTo("aA\n\"b\" \\ c\u00e9");
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task RewriteStringWithoutMarkerIsIdentity(CancellationToken ct)
+    {
+        await AssertIdentityAsync(
+            """{"text":"plain \u0041"}""",
+            JsonRewriteOp.RewriteString("text", JsonStringTransform.SubagentMarkerStrip));
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task ClampNumberAppliesMinimum(CancellationToken ct)
+    {
+        await AssertRewrittenAsync("""{"v":-5}""", """{"v":0}""", JsonRewriteOp.ClampNumber("v", minimum: 0));
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task ClampNumberAppliesMaximum(CancellationToken ct)
+    {
+        await AssertRewrittenAsync("""{"v":7.5}""", """{"v":2}""", JsonRewriteOp.ClampNumber("v", maximum: 2));
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task ClampNumberInRangeAndNonNumbersAreIdentity(CancellationToken ct)
+    {
+        await AssertIdentityAsync("""{"v":1.5}""", JsonRewriteOp.ClampNumber("v", minimum: 0, maximum: 2));
+        await AssertIdentityAsync("""{"v":"x"}""", JsonRewriteOp.ClampNumber("v", minimum: 0, maximum: 2));
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task NoOpIdentityOnS1Request(CancellationToken ct)
+    {
+        string path = Path.Combine(FindRepoRoot(), "bench", "scenarios", "s1", "request.json");
+        string json = File.ReadAllText(path);
+        await AssertIdentityAsync(json, JsonRewriteOp.RemoveAtPath("not_present"));
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task NoOpIdentityOnAnS2Chunk(CancellationToken ct)
+    {
+        string path = Path.Combine(FindRepoRoot(), "bench", "scenarios", "s2", "response.sse");
+        string line = File.ReadLines(path).First(static value => value.StartsWith("data: ", StringComparison.Ordinal));
+        string json = line["data: ".Length..];
+        byte[] bytes = Encoding.UTF8.GetBytes(json);
+        JsonRewriteParseResult parsed = JsonRewriteParser.Parse(bytes, rejectDuplicateKeys: false);
+        JsonRewriteResult result = JsonStreamRewriter.RewriteDocument(
+            parsed.Root!,
+            bytes,
+            parsed.HadBom,
+            CopilotChatFrameProjection.StreamChunkOps());
+        await Assert.That(result.BodyChanged).IsFalse();
+        await Assert.That(result.Body.Span.SequenceEqual(bytes)).IsTrue();
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task NoOpIdentityOnTextEscapesAndWhitespace(CancellationToken ct)
+    {
+        string json = "{ \"text\" : \"\\ud800 \\\" \\\\ caf\u00e9 \\u00e9\" }";
+        await AssertIdentityAsync(json, JsonRewriteOp.RemoveAtPath("missing"));
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task NumbersAreCopiedAsSentWhenTheDocumentChanges(CancellationToken ct)
+    {
+        JsonRewriteResult result = Apply(
+            """{"model":"m","temperature":1.0,"top_p":-0,"seed":1e3,"x":1}""",
+            JsonRewriteOp.SetAtPath("user", JsonRewriteValue.Text("u")),
+            JsonRewriteOp.RemoveAtPath("x"));
+        string actual = Encoding.UTF8.GetString(result.Body.Span);
+        await Assert.That(actual.Contains("\"temperature\":1.0", StringComparison.Ordinal)).IsTrue();
+        await Assert.That(actual.Contains("\"top_p\":-0", StringComparison.Ordinal)).IsTrue();
+        await Assert.That(actual.Contains("\"seed\":1e3", StringComparison.Ordinal)).IsTrue();
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task HeaderSetAndRemoveMutateTheHeaderMapOnly(CancellationToken ct)
+    {
+        byte[] body = """{"a":1}"""u8.ToArray();
+        var headers = new Dictionary<string, string>(StringComparer.Ordinal) { ["old"] = "1", ["keep"] = "2" };
+        JsonRewriteResult result = JsonStreamRewriter.RewriteDocument(
+            JsonRewriteParser.Parse(body, rejectDuplicateKeys: false).Root!,
+            body,
+            hadBom: false,
+            [JsonRewriteOp.HeaderSet("new", "3"), JsonRewriteOp.HeaderRemove("old")],
+            headers: headers);
+        await Assert.That(result.BodyChanged).IsFalse();
+        await Assert.That(result.Headers!["new"]).IsEqualTo("3");
+        await Assert.That(result.Headers.ContainsKey("old")).IsFalse();
+        await Assert.That(result.Headers["keep"]).IsEqualTo("2");
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task ParserRejectsDuplicateKeysOnlyWhenRequested(CancellationToken ct)
+    {
+        byte[] body = """{"a":1,"a":2}"""u8.ToArray();
+        JsonRewriteParseResult strict = JsonRewriteParser.Parse(body, rejectDuplicateKeys: true);
+        JsonRewriteParseResult loose = JsonRewriteParser.Parse(body, rejectDuplicateKeys: false);
+        await Assert.That(strict.Success).IsFalse();
+        await Assert.That(strict.Failure).IsEqualTo(JsonRewriteParseFailure.DuplicateKey);
+        await Assert.That(loose.Success).IsTrue();
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task ParserRejectsInvalidUtf8AndMalformedInput(CancellationToken ct)
+    {
+        JsonRewriteParseResult utf8 = JsonRewriteParser.Parse(new byte[] { 0x7B, 0xFF, 0x7D }, rejectDuplicateKeys: false);
+        JsonRewriteParseResult trailing = JsonRewriteParser.Parse("""{"a":1} x"""u8.ToArray(), rejectDuplicateKeys: false);
+        JsonRewriteParseResult empty = JsonRewriteParser.Parse(ReadOnlyMemory<byte>.Empty, rejectDuplicateKeys: false);
+        await Assert.That(utf8.Success).IsFalse();
+        await Assert.That(utf8.Failure).IsEqualTo(JsonRewriteParseFailure.InvalidUtf8);
+        await Assert.That(trailing.Success).IsFalse();
+        await Assert.That(empty.Success).IsFalse();
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task BomIsStrippedForParsingAndRestoredWhenModified(CancellationToken ct)
+    {
+        byte[] body = [0xEF, 0xBB, 0xBF, .. "{\"a\":1}"u8];
+        JsonRewriteResult changed = JsonStreamRewriter.Rewrite(body, [JsonRewriteOp.SetAtPath("b", JsonRewriteValue.Boolean(true))]);
+        await Assert.That(changed.BodyChanged).IsTrue();
+        await Assert.That(changed.Body.Span[..3].SequenceEqual(new byte[] { 0xEF, 0xBB, 0xBF })).IsTrue();
+        await Assert.That(Encoding.UTF8.GetString(changed.Body.Span[3..])).IsEqualTo("""{"a":1,"b":true}""");
+
+        JsonRewriteResult unchanged = JsonStreamRewriter.Rewrite(body, [JsonRewriteOp.RemoveAtPath("missing")]);
+        await Assert.That(unchanged.BodyChanged).IsFalse();
+        await Assert.That(unchanged.Body.Span.SequenceEqual(body)).IsTrue();
+    }
+
+    private static string FindRepoRoot()
+    {
+        DirectoryInfo? directory = new(AppContext.BaseDirectory);
+        while (directory is not null && !File.Exists(Path.Combine(directory.FullName, "Ghcp.slnx")))
+        {
+            directory = directory.Parent;
+        }
+
+        return directory?.FullName ?? throw new InvalidOperationException("repo root not found");
+    }
+}

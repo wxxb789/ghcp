@@ -20,4 +20,7 @@ public sealed class CopilotModel
 
     [JsonPropertyName("supported_endpoints")]
     public List<string>? SupportedEndpoints { get; set; }
+
+    [JsonPropertyName("capabilities")]
+    public CopilotModelCapabilities? Capabilities { get; set; }
 }

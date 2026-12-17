@@ -44,7 +44,7 @@ This table is the single source; `AGENTS.md` links here and goals name the subse
 | `egress-guard` | `EGRESS.detector-missing`: every `tests/*/*.csproj` referencing TUnit has a `ProjectReference` to `tests/Ghcp.TestEgress` | 0002b |
 | `evidence-guard` | mutation evidence rules `MUT.*` over `docs/evidence/`, plus the goal-lifecycle check (section "0002c delivery notes") | 0002c |
 | `format` | `dotnet format --verify-no-changes` | 0002 |
-| `deprecated-field-guard [--captures <dir>]` | decision 15: fails if any captured upstream request contains a field on its wire's (and target version's) list in `.harness/deprecated-fields.json` (canonical-ir.md section 4). Default mode scans checked-in expected-upstream fixtures, which declare their upstream wire in the file name: `tests/**/Fixtures/**/<case>.out.<wire>.json` and `bench/scenarios/**/upstream.<wire>.json`, `<wire>` = `chat`, `responses` or `messages` (a translated Messages -> Chat case is `.out.chat.json`). `--captures` scans mock capture files, taking the wire from the captured request path (`/chat/completions`, `/responses`, `/v1/messages`). Zero scanned files is a failure, and `self-test` asserts a non-zero count | 0005 (Chat list, both modes), 0006 (Messages list), 0008 (Responses list) |
+| `deprecated-field-guard [--captures <dir>]` | decision 15: fails if any captured upstream request contains a field on its wire's (and target version's) list in `.harness/deprecated-fields.json` (canonical-ir.md section 4). Default mode scans checked-in expected-upstream fixtures, which declare their upstream wire in the file name: `tests/**/Fixtures/**/<case>.out.<wire>.json` and `bench/scenarios/**/upstream.<wire>.json`, `<wire>` = `chat`, `responses` or `messages` (a translated Messages -> Chat case is `.out.chat.json`). `--captures` scans mock capture files, taking the wire from the captured request path (`/chat/completions`, `/responses`, `/v1/messages`). Zero scanned files is a failure, and `self-test` asserts a non-zero count | 0005b (Chat list, both modes), 0006 (Messages list), 0008 (Responses list) |
 | `self-test` | each guard against `.harness/fixtures/<guard>/{pass,fail}/` trees | 0001 (loc, naming), 0002 (rest) |
 | `ui [--check]` | `pnpm install --frozen-lockfile`, `pnpm build`, `pnpm test`, `svelte-check` (0 warnings); precompresses `ui/dist` (Brotli q11 + gzip 9, BCL) into `artifacts/ui/` with `manifest.json` (paths, content types, SHA-256 per file for `selfcheck` integrity; not used for HTTP caching) | 0017 |
 | `ui-contract [--check]` | runs `tools/Ghcp.ContractExport` (net11 child process, `JsonSchemaExporter` over the STJ contexts). It writes the checked-in schema snapshots `contract/dashboard/*.schema.json`, and once `ui/` exists it also runs `pnpm exec json2ts` into `ui/src/lib/contract.generated.ts`. `--check` fails on drift of either output | 0016 (schema snapshots only), 0017 (TS generation) |
@@ -231,6 +231,25 @@ Goal 0004 extends the published-binary smoke with a temporary `GHCP_HOME` and up
 The mock serves a catalog at `GET /models` and quota data at `GET /copilot_internal/user`. `POST /__mock/control`
 accepts `modelsStatus` and `usageStatus` to inject errors, and `modelsBody` and `usageBody` to override the raw
 response body. `null` clears an override. `modelsDelayGate: true` holds the models response; `false` releases it.
+
+## 0005 smoke and mock coverage
+
+Goal 0005 moves `/chat/completions` (root and `/v1`) to the passthrough-patched tier. The published
+binary smoke keeps the existing S1/S2 client-byte checks (the response projection is an identity on
+the scenario bodies) and adds two checks per chat path:
+
+- The mock-captured S1 upstream `/chat/completions` request, canonicalized (sorted keys, canonical
+  numbers), equals `bench/scenarios/s1/upstream.chat.json`, which carries `copilot_cache_control`
+  on the system and assistant messages. The expected file is oracle-derived and carries
+  `upstream.chat.oracle.json` plus `upstream.chat.meta.json` under the section 7 integrity rule.
+- The captured S1 headers report `x-initiator: agent` and `x-interaction-type:
+  conversation-agent`. The mock capture records header values only for those two allowlisted,
+  non-secret header names (`headerValues`); the token and authorization values are never captured.
+
+The mock catalog gives `claude-opus-5.5` `capabilities.limits.max_output_tokens = 32000` for the
+default `max_completion_tokens` path. The `deprecated-field-guard` row, its four `self-test` cases
+and the `bench micro` entry belong to
+[0005b](../goals/0005b-deprecated-field-guard-bench-micro.md) under the pre-agreed cut line.
 
 ## 0002b delivery notes: Test egress guard
 

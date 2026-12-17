@@ -1,0 +1,1 @@
+{"model":"m","messages":[{"role":"user","content":[{"type":"text","text":"__SUBAGENT_MARKER__{\"session_id\":\"p\"}"},{"type":"image_url","image_url":{"url":"u"}}]}]}

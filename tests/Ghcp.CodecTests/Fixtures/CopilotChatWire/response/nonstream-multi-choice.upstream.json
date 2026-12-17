@@ -1,0 +1,1 @@
+{"id":"x","object":"chat.completion","created":1,"model":"m","system_fingerprint":"fp","usage":null,"choices":[{"index":0,"finish_reason":null,"logprobs":{"content":[{"token":"a","logprob":-1}]},"message":{"role":"assistant","content":[{"type":"text","text":"a"}],"tool_calls":[]}},{"index":1,"finish_reason":"stop","logprobs":null,"message":{"role":null,"content":null}}]}

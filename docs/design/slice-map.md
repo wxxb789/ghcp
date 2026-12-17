@@ -69,7 +69,9 @@ src/Ghcp/
     Fidelity/                          FieldFidelity FidelityTable TranslationIssue SemanticFieldList
     ProxyErrors/                       ProxyError ProxyErrorKind ProxyErrorException
     Sse/                               SseFrameReader SseFrameWriter SseFrame
-    JsonRewrite/                       JsonStreamRewriter JsonPatchOperation RequestFacts RequestFactsScanner
+    JsonRewrite/                       JsonStreamRewriter JsonRewriteOp JsonPath JsonRewriteParser JsonRewriteNode
+                                       JsonRewriteEngine RequestFacts RequestFactsScanner SubagentMarkerText
+                                       SubagentMarkerPayload SubagentMarkerValue
     Wire/                              ClientProtocol UpstreamWire IClientProtocolAdapter IUpstreamWireAdapter
     UpstreamCredentials/               IUpstreamBearerSource UpstreamBearer (consumed by UpstreamDispatcher, implemented by CopilotBearerSource & M365)
     LoopbackPeer/                      LoopbackPeer.IsLoopback(IPAddress?) pure predicate (no I/O; the 403 filter is the
@@ -80,16 +82,19 @@ src/Ghcp/
     # --- client protocol adapters (inbound, M = 3) ---
     OpenAiChatProtocol/  OpenAiResponsesProtocol/  AnthropicMessagesProtocol/
         <Protocol>RequestDecoder <Protocol>ResponseEncoder <Protocol>StreamEncoder <Protocol>ErrorEncoder
+        OpenAiChatProtocol: OpenAiChatRequestValidator OpenAiChatRequestFacts OpenAiChatValidationResult
     # --- upstream wire adapters (outbound, N = 3) + non-generative wires ---
     CopilotChatWire/  CopilotResponsesWire/  CopilotMessagesWire/
         Copilot<Wire>RequestEncoder ...ResponseDecoder ...SseDecoder ...PatchList (request + frame ops)
+        CopilotChatWire: CopilotChatPatchPlan CopilotChatFrameProjection CopilotChatResponseShaper
     CopilotDecisionsWire/  CopilotSystemOneWire/
     # --- generative HTTP endpoints (thin: map -> GenerativePipeline) ---
     ChatCompletions/  Messages/  MessagesCountTokens/  Responses/  ResponsesResources/  ResponsesEmulator/
     # --- generative pipeline (one implementation for all three generative routes) ---
-    GenerativePipeline/                GenerativePipelineRunner PassthroughDecision PatchedForwarder TranslatedExchange
+    GenerativePipeline/                GenerativePipelineRunner PassthroughDecision PatchOutcome PatchedForwarder TranslatedExchange
     WireSelection/                     WireSelector WireCandidate CopilotFidelityTable
     ModelResolution/  ModelRoutingPolicy/
+        ModelResolution: ModelResolver ModelResolutionResult (exact id, then dash/dot correction)
     # --- other API endpoints ---
     Embeddings/  ImagesGenerations/  ImagesEdits/  Decisions/  SystemOne/
     ModelsList/  Health/  TokenStatus/  UsageStatus/ (Goal 0004)
@@ -126,6 +131,8 @@ the single terminal mapping instead of the endpoint writing it directly.
 |---|---|
 | `ChatCompletions`, `Messages`, `Responses` | `GenerativePipeline` (runner entry point only) |
 | `GenerativePipeline` | `*Protocol` and `*Wire` adapters via `Kernel/Wire` interfaces, `WireSelection`, `ModelResolution`, `ModelRoutingPolicy`, `UpstreamDispatch`, `RequestActivity` |
+| `CopilotChatWire` | `OpenAiChatProtocol`, `ModelResolution`, `CopilotRequestHeaders` (shared header profile and `InitiatorResolution`), `Kernel/JsonRewrite` |
+| `ModelResolution` | `ModelCatalog` |
 | Any upstream-calling slice | `UpstreamDispatch`, `CopilotRequestHeaders`, `AccountRouting` (current `RouteTarget`) |
 | `Dashboard*` | read-only snapshot types published by the slice they project |
 | Any slice | `Platform` interfaces (never implementations) |
