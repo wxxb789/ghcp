@@ -156,7 +156,8 @@ The logs record one mutation per run on a committed tree. `rw-identity`, `rw-wil
 `lossy-null-drop-counted` were recorded from `00871c06a77a0de530330089ff67d4fb29bd640c`; all other
 rows were re-run on merge commit `52c5e8a2365a79f753a16c891d892187b09a3227` (`origin/main`
 `fa6bfe147fe66b1d01aa536b16a2c717aebf248d` merged into the goal branch) with the same product
-changes and strengthened tests. Raw stdout+stderr pairs are in
+changes and strengthened tests. `facts-stream-true` and `scanner-null-text-image` were recorded on
+`7c3422ff4276096d341902f7149c9f7b70440af5` after unifying fallback facts with the scanner path. Raw stdout+stderr pairs are in
 `docs/evidence/0005-chat-completions-parity/mutations/`. Each red log starts with `commit:`,
 `command:`, `mutation: <path>:<line>`, `- <old>` and `+ <new>`; each green log carries `commit:`,
 `command:` and `restored: <path>:<line>`. Each red log fails only its cited test and each green log
@@ -250,6 +251,8 @@ corresponding red log, prefixed with its project/class.
 | `s1-allocations` | `src/Ghcp/Kernel/JsonRewrite/JsonRewriteStream.cs:63` | `Ghcp.CodecTests.CopilotChatWireRequestTests.S1RequestPathAllocatesUnderFourKilobytes` | [red](0005-chat-completions-parity/mutations/s1-allocations.red.txt) | [green](0005-chat-completions-parity/mutations/s1-allocations.green.txt) | red |
 | `n1-compacted-index` | `src/Ghcp/Kernel/JsonRewrite/JsonRewriteStream.Arrays.cs:42` | `Ghcp.CodecTests.CopilotChatWireRequestTests.StreamingPathMatchesDomPathForEveryFixture` | [red](0005-chat-completions-parity/mutations/n1-compacted-index.red.txt) | [green](0005-chat-completions-parity/mutations/n1-compacted-index.green.txt) | red |
 | `n2-test-dom-path` | `tests/Ghcp.CodecTests/ChatLegacyUpgradeTests.cs:25` | `Ghcp.CodecTests.ChatLegacyUpgradeTests.AssistantFunctionCallAndFunctionMessagePairIntoCallFnId` | [red](0005-chat-completions-parity/mutations/n2-test-dom-path.red.txt) | [green](0005-chat-completions-parity/mutations/n2-test-dom-path.green.txt) | red |
+| `facts-stream-true` | `src/Ghcp/Features/OpenAiChatProtocol/OpenAiChatRequestScanner.cs:475` | `Ghcp.HostTests.ChatParityTests.StreamingImagePartWithExtraNullTextStreamsSse` | [red](0005-chat-completions-parity/mutations/facts-stream-true.red.txt) | [green](0005-chat-completions-parity/mutations/facts-stream-true.green.txt) | red |
+| `scanner-null-text-image` | `src/Ghcp/Features/OpenAiChatProtocol/OpenAiChatRequestScanner.Content.cs:127` | `Ghcp.CodecTests.ChatRequestFactsDifferentialTests.StreamingImagePartWithNullTextIsAcceptedAndFactsEqual` | [red](0005-chat-completions-parity/mutations/scanner-null-text-image.red.txt) | [green](0005-chat-completions-parity/mutations/scanner-null-text-image.green.txt) | red |
 
 ## Rule -> op -> fixture -> test coverage (sections B-E)
 
