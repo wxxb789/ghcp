@@ -31,13 +31,13 @@ This table is the single source; `AGENTS.md` links here and goals name the subse
 | `list [--json]` | lists checks and groups | 0001 |
 | `loc-guard` | LOC cap + ratchet (below) | 0001 |
 | `naming-guard` | rules R1-R7 and the R8 ui pass (slice-map.md) | 0001 (R1-R7), 0017 (R8) |
-| `platform-guard` | rule R9: OS checks only under `<project>/Platform/`, including `using static` and `using Os = ...` aliases of the OS APIs; interop (`LibraryImport`, `DllImport`, `NativeLibrary`, `UnmanagedCallersOnly`, function-pointer types) only under `Platform/`; outside `Platform/` only `M365BrokerChain` handles more than one M365 backend, and the backend types are named only in `PlatformRegistration` (test projects exempt) | 0002 (OS checks), 0019 (interop, M365 backend naming) |
+| `platform-guard` | rule R9: OS checks only under `<project>/Platform/`, including `using static` and `using Os = ...` aliases of the OS APIs; interop (`LibraryImport`, `DllImport`, `NativeLibrary`, `UnmanagedCallersOnly`, function-pointer types) only under `Platform/`; `R9.native-library-load` bans `NativeLibrary.Load`/`TryLoad` (whitespace variants) and `using static System.Runtime.InteropServices.NativeLibrary` in `src/` code; outside `Platform/` only `M365BrokerChain` handles more than one M365 backend, and the backend types are named only in `PlatformRegistration` (test projects exempt) | 0002 (OS checks), 0019 (interop, M365 backend naming), 0019a (native-load rule) |
 | `slice-deps-guard` | cross-slice reference allowlist (`.harness/slice-dependencies.txt`), including unqualified sibling-slice names and `global using` | 0002 |
 | `workflow-guard` | every `uses:` pinned to a 40-hex SHA with a `# vX.Y.Z` comment; `permissions:` a block granting `contents: read` (`write` only in `release.yml`), with no write scope beyond that allowlist at workflow or job level; telemetry 1 wherever it is set, block or flow mapping; `ci.yml` tier-1 matrix exactly win-x64, linux-x64, osx-arm64; every `actions/setup-dotnet` step sets both `global-json-file: global.json` and `dotnet-version` equal to the exact .NET 10 SDK version in `.harness/dotnet10-sdk.txt` (D13; no wildcard) | 0002 |
 | `filetype-guard` | rejects tracked `*.sh`, `*.ps1`, `*.mjs`, `*.cjs`, `*.js`; rejects tracked `bin/`, `obj/`, `node_modules/`, `artifacts/` | 0002 |
 | `lockfile-guard` | every project has `packages.lock.json`; `pnpm-lock.yaml` present when `ui/` exists; every `nuget.config` (root or nested) names only nuget.org; registry.npmjs.org for `ui/`; no `IL2`/`IL3` in `NoWarn`/`WarningsNotAsErrors` and no `SuppressTrimAnalysisWarnings`/`IlcTreatWarningsAsErrors=false`; `Ghcp.CodecTests` has no TestHost reference, lock entry or `Directory.Build.*` import, and no project references `Ghcp.HostTests` | 0002 |
-| `dependency-guard [--binaries <dir>]` | D17 (aot-and-dependencies.md "Guards"), module `.harness/DependencyGuard.fs`. Source half: no `Microsoft.Identity.Client*` id in any project, props, targets or lock file. Binary half (`--binaries`, default `artifacts/publish/<rid>`): no `msalruntime*` / `Microsoft.Identity.Client*` file, no embedded pinned `msalruntime` (4 KiB prefix or unsigned-image hash), and no UTF-8 `Microsoft.Identity.Client.NativeInterop.dll` module name (fail fixture: a real NativeAOT binary that references NativeInterop, built from a project that `self-test` generates in a temp dir and restores from the `msalruntime-fetch` cache, so the source half and `lockfile-guard` never see it). Self-test fixtures per case, including a pass fixture with the UTF-16 URL/notice | 0019 (source half, file names), 0019a (content checks) |
-| `msalruntime-fetch` | downloads the pinned NativeInterop nupkg once into git-ignored `artifacts/msalruntime/` (honors `--configfile`-style feed override), verifies `MsalRuntimePins` (nupkg, file and unsigned-image hashes), and extracts only the pinned entries. Windows only; required by the Windows CodecTests and by `dependency-guard`'s binary half | 0019a |
+| `dependency-guard [--binaries <dir>]` | D17 (aot-and-dependencies.md "Guards"), module `.harness/DependencyGuard.fs`. No `Microsoft.Identity.*` ID in project, props, targets or lock files; the C# rule remains `Microsoft.Identity.Client*`. `DEPEND.tracked-native` rejects tracked `msalruntime*` names except C# and Markdown, and tracked `microsoft.identity.*.nupkg` files. The binary half (default `artifacts/publish/<rid>`) rejects prohibited names, embedded pinned image prefixes or unsigned images, and the UTF-8 NativeInterop DLL module name. No fetch cache is required to scan binaries. | 0019 (source, binary names), 0019a (expanded packages, tracked files, binary content) |
+| `msalruntime-fetch [--feed <url>]` | Downloads the pinned NativeInterop nupkg over HTTPS into git-ignored `artifacts/msalruntime/`, verifies the package plus file, 4 KiB prefix and unsigned-image SHA-256 pins for both RIDs, and extracts only the two pinned entries. The command is cross-platform; CI runs it only on win-x64 before `self-test`. The offline guards job reports the NativeAOT fixture as `not run (no cache)`; on win-x64 CI a missing cache fails the fixture. | 0019a |
 | `secret-log-guard` | `[LoggerMessage]` templates and `Log*` calls contain no `token`/`tokens`, `authorization`, `bearer`, `password`, `prompt`, `body` placeholder words (project-wide `const string` templates resolved; only the named counter placeholders allowlisted) | 0002 |
 | `trust-guard` | Goal 0004c mechanical trust rules over C# sources under `src`, `tools`, `tests`: rule ids `TRUST.banned-store-access` (store/validation APIs and `CertificateChainPolicy` assignments including `??=`; excludes the read-only snapshot), `TRUST.banned-certificate-context` (`SslStreamCertificateContext` everywhere), `TRUST.banned-verification-flags` (`src` only), `TRUST.snapshot-read-only` (snapshot opens read-only and never calls `Add`/`Remove`), `TRUST.remote-callback-allowlist` (callback only in `UpstreamTrustAnchors.cs`), `TRUST.handler-factory-allowlist` (handler construction and `AddHttpClient(` only in `CopilotHttpClientSetup.cs`), `TRUST.macos-key-storage` (`PersistKeySet`/`MachineKeySet` banned) | 0004c |
 | `secrets` | `gitleaks dir` over tracked files; `SKIP` locally if gitleaks is absent, required when `CI=true` | 0002 |
@@ -182,6 +182,14 @@ check, the standalone `<guard>` command and the self-test fixture run share one 
   `artifacts/aot-tests/<rid>/`, runs the binary, and requires the same `total:` count as the JIT run
   and zero failures. `Ghcp.CodecTests` declares `RuntimeIdentifiers` = the five shipped RIDs so the
   committed lock file carries every RID graph and the `--no-restore` publish works.
+- `Ghcp.CodecTests` sets `GenerateTestingPlatformEntryPoint=false` and
+  `GenerateTestingPlatformApplicationHelper=true`, so MSBuild emits the internal
+  `MicrosoftTestingPlatformApplication.RunAsync` helper without a generated `Main`. The hand-written
+  `CodecTestsProgram.Main` dispatches the test-only `--ghcp-child <mode>` to the child helpers
+  (`smoke`, `cl8-control`, `cl8-call`, `load-decoy`) and otherwise awaits
+  `MicrosoftTestingPlatformApplication.RunAsync(args)`. No `ghcp` CLI flag is added. JIT and AOT runs
+  have the same CodecTests total; the child modes call `RestrictDllSearch`, `RegisterResolver` and
+  `MsalRuntimeLoader` and report through stdout/exit code.
 - `bench micro [--filter <glob>] [--job dry|short|default]` runs
   `dotnet run -p bench/Ghcp.Benchmarks -c Release -- ...` (`dry` -> BenchmarkDotNet `Dry`).
   `bench/Ghcp.Benchmarks` targets **net10.0** and compiles `src/Ghcp/Kernel/Sse/*.cs` directly
@@ -196,13 +204,12 @@ check, the standalone `<guard>` command and the self-test fixture run share one 
   `\r\r`, `\n\n` and `\r\n\r\n`, plus one with no blank line at all, which must dispatch nothing: the
   caller passes `isFinalBlock: true` once at EOF so a pending trailing CR completes its line.
 
-Self-test cases (87): loc (3), naming (8: R1-R5 plus the two new R7 checks), one `fail-*` fixture per
-guard rule (40, including the quoted-key, `.yaml`, `write-all`, job-level `permissions`, job-level and
-flow-mapping telemetry, static-import and using-alias shapes, nested-`Platform/`, `global using`,
-unqualified slice, TestHost-via-lock/props/project-reference, nested-feed, trim-suppression,
-same-class and sibling-class `const string` templates and the two credential-with-counter-suffix
-shapes), one `pass` tree per new guard (6), the scanner fixture suite (exact declaration sequence
-over 9 files), the ANSI-tolerant test summary parse (3), the harness ref-pack, precheck-branch and
+Self-test cases (135): loc (3), naming (8: R1-R5 plus the two new R7 checks), one `fail-*` fixture per
+guard rule (including the 0019a native-load/static-import shapes and `Microsoft.Identity.*` package
+prefix), one `pass` tree per guard, tracked-file and binary-name cases, the dependency content and
+CL-7 fixture cases (cache present, missing cache, CI-required, prefix, unsigned image, NativeInterop
+NativeAOT binary), the scanner fixture suite (exact declaration sequence over 9 files), the
+ANSI-tolerant test summary parse (3), the harness ref-pack, precheck-branch and
 manifest rules (15), `bench compare` regression/stable/overlap/zero-GC with golden whole-output
 renderings plus report determinism (9), readback of a load-client result larger than the capture
 limit (1) and `build.fsx` <= 30 lines (1).
@@ -348,3 +355,12 @@ assertions). `tier2` keeps `publish` + `smoke --no-publish`.
 Embedded-UI build order: `ui` runs once per workflow, and every publish job consumes the same
 artifact, so all RIDs embed byte-identical assets. Before 0017 no UI exists and `smoke` does not
 pass `--require-ui`.
+
+From 0019a, `ci.yml` sets `TESTINGPLATFORM_TELEMETRY_OPTOUT=1` alongside the existing telemetry
+opts. The windows-latest win-x64 tier-1 job runs `dotnet fsi build.fsx msalruntime-fetch` before
+`dotnet fsi build.fsx self-test` and before `gate --group tests`; `msalruntime-fetch [--feed <url>]`
+is the only step that reaches nuget.org (the host's default flat-container feed may need `--feed`).
+The `guards` job stays offline and never runs the fetch: its `self-test` reports the CL-7 NativeAOT
+fixture as `not run (no cache)` (never PASS), and a missing cache on Windows with `CI=true` fails
+with "run `msalruntime-fetch`". Linux and macOS jobs build, AOT-publish, run `dependency-guard
+--binaries` (the content check needs no cache) and smoke `m365 install` with the unsupported cause.

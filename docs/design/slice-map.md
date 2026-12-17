@@ -49,7 +49,7 @@ src/Ghcp/
                                        Unavailable(cause)), ListAccountsAsync, AcquireSilentAsync(homeAccountId),
                                        SignInAsync(account | loginHint), GetInstallState() -> M365BackendInstallState
                                        (NotApplicable for winrt/unsupported; NotInstalled | Installing | Installed(path,
-                                       version, verified) | Failed(cause) for msal), InstallAsync(ct) (no-op success when
+                                       version, verified) | Failed(cause) for msal), InstallAsync(notice, ct) (no-op success when
                                        NotApplicable); returns M365BrokerToken / M365BrokerAccount /
                                        M365BrokerFailure(class, code, cause) values, never throws OS types
                                        Windows (two named backends, registered unordered; M365BrokerChain orders them):
@@ -139,7 +139,8 @@ the single terminal mapping instead of the endpoint writing it directly.
 | `TokenStatus` | `LoopbackPeerGuard` |
 | `UsageStatus` | `GhcpConfiguration`, `LoopbackPeerGuard`, `ModelsList` (shared JSON error response writer) |
 | `UpstreamProxyFromEnv` | `GhcpConfiguration` |
-| `M365Target`, `DashboardM365`, `StartCommand`, `M365Command`, `DebugCommand` (0021) | `M365BrokerCredential` (credential entry point: token, accounts, sign-in, install) |
+| `M365Target`, `DashboardM365`, `StartCommand`, `DebugCommand` (0021) | `M365BrokerCredential` (credential entry point: token, accounts, sign-in, install) |
+| `M365Command` (0019a) | `M365BrokerCredential`, `GhcpConfiguration`, `UpstreamProxyFromEnv` (one composition for all five subcommands: options, trust, shared clients) |
 
 The table lives in `.harness/slice-dependencies.txt` (landing with 0002, seeded with these rows) and
 is checked by `slice-deps-guard` from `using` directives and fully qualified names: namespace
@@ -251,9 +252,15 @@ never a blocked thread.
 
 The slice owns the per-identity in-memory token, re-acquisition 5 minutes before expiry, single flight
 and the bounded `unavailable` cause. It has no OS dependency, and HostTests drive it through fake
-backends. `ghcp m365 install` (slice `M365Command`, 0019a) calls the chain's install entry point,
-which only `msal` implements, whatever the order. `M365Command` also hosts `status`, `accounts`, `token`
-and `login` (0019); it prints a token's length and expiry, never the token.
+backends. `ghcp m365 install [--json]` (slice `M365Command`, 0019a) uses the same `GhcpOptionsResolver`
+(`UpstreamProxyMode` from `GHCP_USE_ENV_PROXY`, `extraCaCertsPath`/`GHCP_EXTRA_CA_CERTS` with
+`UpstreamTrustAnchors.LoadAsync`), the shared handler factory and the chain's install entry point,
+which only `msal` implements, whatever the order; it has no `--proxy-env` flag and exits 0 installed,
+1 for an install failure (`Unavailable`), refused configuration or I/O error, 2 for a usage/parse or
+app-dir error. `M365Command` also hosts `status`, `accounts`, `token` and `login` (0019); it prints a
+token's length and expiry, never the token. `IM365TokenBroker.InstallAsync(Action<string>? notice,
+CancellationToken)` receives the synchronous one-line license notice before the first download
+request (stderr for `m365 install`, `[LoggerMessage]` for a background chain install).
 `status` is a read-only availability/install-state check, in configured order. It never starts
 installation or reports a serving backend. The four commands take `--auth-backends` and `--json`
 after the subcommand; only `accounts`, `token` and `login` take `--account`. A cancelled waiter

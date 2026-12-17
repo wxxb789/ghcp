@@ -183,6 +183,13 @@ field pins pnpm): `svelte` 5.x, `vite`, `@sveltejs/vite-plugin-svelte`, `typescr
     `GetGrantedScopes`, `GetAccount`, `ReleaseAuthResult`; `GetHomeAccountId`, `GetUserName`,
     `GetEnvironment`, `ReleaseAccount`; `GetStatus`, `GetErrorCode`, `GetTag`, `GetContext`,
     `ReleaseError -> bool_t`. `RegisterLogCallback` is never called (no logging, no PII).
+  - *AOT interop shape.* The completion callback is a static
+    `[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]` method passed as a
+    `delegate* unmanaged[Cdecl]` function pointer; the cookie is a normal `GCHandle`, freed exactly
+    once per CL-1/CL-9. There is no `Marshal.GetFunctionPointerForDelegate` and no delegate
+    marshalling. `os_char*` parameters use `StringMarshalling.Utf16`. Bindings stay lazy because
+    there is no `DirectPInvoke` item for `msalruntime`, so the import always goes through the
+    process resolver; the AOT ABI run (`test --aot`, win-x64) is the proof of this shape.
   - *Ownership and abandon (N-2).*
     - Each acquisition is one `MsalRuntimeOperation` that owns its auth-parameters handle, the async
       handle and the `GCHandle` cookie, and borrows the account handle.
@@ -233,7 +240,8 @@ field pins pnpm): `svelte` 5.x, `vite`, `@sveltejs/vite-plugin-svelte`, `typescr
     - On deadline, ghcp requests cancel as above and returns `Timeout`. A completion that fires after the
       timeout path has finished owns the result and does every release; in the concurrent case the
       releases happen exactly once, by whichever party reaches 0.
-    - Outstanding abandoned operations are counted. At 4, A is `Unavailable` until restart.
+    - Outstanding abandoned operations are counted through the shared `BrokerAbandonment` (renamed
+      from `WinRtAbandonment`, with no second copy). At 4, A is `Unavailable` until restart.
     - At host stop, `Shutdown` is called only when no operation is outstanding; otherwise it is skipped
       and process exit reclaims the memory.
   - *ABI-stability risk.* The C API is published only as headers inside a Python interop package; it has
@@ -263,17 +271,23 @@ field pins pnpm): `svelte` 5.x, `vite`, `@sveltejs/vite-plugin-svelte`, `typescr
     `.nupkg` as nuget.org serves it (`f3a24b5f...4269`), a cheap pre-parse gate. If nuget.org re-signs
     packages (it did in 2018), this pin fails and A is `Unavailable` with cause `nupkg pin mismatch` (B
     keeps serving) until a ghcp release re-pins. The real integrity checks are the file hash and
-    Authenticode. Per RID the zip entry path, length and SHA-256
-    of `msalruntime.dll` (win-x64, `8e915c71...2ed3`) and `msalruntime_arm64.dll` (win-arm64,
-    `74a06ead...05c5`). The lock-file `contentHash` excludes the package signature, so it is not usable
-    as a pin (spike A2). ghcp has no `PackageReference` to NativeInterop: the version lives only in
-    `MsalRuntimePins`.
+    Authenticode. Per RID the zip entry path, length and SHA-256 of `msalruntime.dll` (win-x64,
+    `8e915c71...2ed3`) and `msalruntime_arm64.dll` (win-arm64, `74a06ead...05c5`), plus the SHA-256 of
+    the first 4 KiB (`Prefix4KSha256`) and of the unsigned image, so `dependency-guard` can reject an
+    embedded image without the DLL bytes. The lock-file `contentHash` excludes the package signature, so
+    it is not usable as a pin (spike A2). ghcp has no `PackageReference` to NativeInterop: the version
+    lives only in `MsalRuntimePins`.
   - *Fetch*: `https://api.nuget.org/v3-flatcontainer/microsoft.identity.client.nativeinterop/<v>/microsoft.identity.client.nativeinterop.<v>.nupkg`,
     then `https://www.nuget.org/api/v2/package/Microsoft.Identity.Client.NativeInterop/<v>` (redirects
-    only to `https` `*.nuget.org`, at most 3). It uses the named client `nuget`, which applies
-    `UpstreamProxyMode` and `extraCaCertsPath`, a 64 MB cap and a 120 s timeout. The body streams into a
-    temp file and is hashed incrementally. Only the pinned zip entry is extracted, and its length must
-    match. Nothing else from the package (managed assemblies, other runtimes) is written to disk.
+    only to `https` `nuget.org` or `*.nuget.org`, at most 3). It uses the shared-factory named client
+    `nuget` (`CopilotHttpClientSetup.NuGetClientName`), which applies `UpstreamProxyMode`,
+    `extraCaCertsPath`, a 64 MB streaming cap, a 120 s timeout and `AllowAutoRedirect = false`; the
+    provisioner follows redirects through the predicate. The body streams into a temp file and is
+    hashed incrementally; a declared `Content-Length` over the cap is refused before reading, and a
+    running count stops the read. Only the pinned zip entry is extracted into a counted stream that
+    stops at the pinned length + 1: an entry whose declared `ZipArchiveEntry.Length` or actual inflated
+    length differs from the pin is refused before/without a hash, and no file is left behind. Nothing
+    else from the package (managed assemblies, other runtimes) is written to disk.
   - *Verify*:
     1. The nupkg SHA-256 pin.
     2. The extracted file's SHA-256 pin.
@@ -284,12 +298,22 @@ field pins pnpm): `svelte` 5.x, `vite`, `@sveltejs/vite-plugin-svelte`, `typescr
        EKU, root thumbprint `8F43288A...BCFE` (Microsoft Root Certificate Authority 2011).
 
     The leaf thumbprint is not pinned: it rotates (expires 2027-04-16; the signature is timestamped), and
-    the hash pins already fix the bytes. Revocation (`RevocationMode`, injectable) is online at install
-    and cache-only at load. CryptoAPI fetches CRL/OCSP through the system (WinINet) proxy, not
-    `UpstreamProxyMode`. `CRYPT_E_REVOCATION_OFFLINE` / `CERT_E_REVOCATION_FAILURE` at install is accepted
-    with a recorded warning, because the file hash is pinned. Any other trust error is a failure. Tests
-    use `RevocationMode.None`, so no test reaches a CRL. `X509Certificate.CreateFromSignedFile` is
-    obsolete (`SYSLIB0057`) and is not used.
+    the hash pins already fix the bytes. Revocation (`RevocationMode`, internal constructor parameter)
+    is honored only at install (online when `RevocationMode.Online`). **Load-time verification always
+    uses `WTD_REVOKE_NONE` + `WTD_CACHE_ONLY_URL_RETRIEVAL`**, whatever `RevocationMode` is: the bytes
+    are pinned and were revocation-checked at install, and checking revocation at load would make A
+    `Unavailable` once the cached CRL expires (`CRYPT_E_REVOCATION_OFFLINE` under cache-only retrieval).
+    CryptoAPI fetches CRL/OCSP through the system (WinInet) proxy, not `UpstreamProxyMode`.
+    `CRYPT_E_REVOCATION_OFFLINE` / `CERT_E_REVOCATION_FAILURE` at install is accepted with a recorded
+    warning, because the file hash is pinned. Any other trust error is a failure. Tests use
+    `RevocationMode.None`, so no test reaches a CRL. `X509Certificate.CreateFromSignedFile` is obsolete
+    (`SYSLIB0057`) and is not used. The verifier is split into (1) the `WinVerifyTrust` call on the held
+    handle, (2) chain extraction via `WTHelperProvDataFromStateData`/`WTHelperGetProvSignerFromChain`
+    into `X509Certificate2`s by encoded bytes, (3) a pure signer policy (exact leaf subject, Code
+    Signing EKU, pinned root SHA-1 thumbprint, chain length >= 2) and (4) a pure HRESULT-to-outcome
+    map. (3) and (4) are tested offline with in-memory chains from `TestCertificateAuthority`; (1) and
+    (2) run positively only on the pinned DLL from the git-ignored cache and negatively on a byte-flipped
+    copy and a catalog-signed `System32` file read in place.
   - *Cache*: `<app dir>/native/msalruntime/<version>/<rid>/<entry file name>` (`msalruntime.dll` on
     win-x64, `msalruntime_arm64.dll` on win-arm64; the name is never changed). ghcp creates
     `<app dir>/native` and everything below it with a protected DACL (current user + SYSTEM, no
@@ -304,7 +328,9 @@ field pins pnpm): `svelte` 5.x, `vite`, `@sveltejs/vite-plugin-svelte`, `typescr
     - A truncated or corrupt file fails the hash and is deleted. If deletion hits a sharing violation
       (another ghcp holds or maps it), it is renamed to `.bad-<guid>` if possible, else left alone and
       refused. It is fetched again on the next install.
-    - Fetch timeout (120 s) and backoff (10 min) are injectable (`M365BrokerTimeouts`).
+    - Fetch timeout (120 s), backoff (10 min), call deadline (30 s), sign-in deadline (120 s) and
+      `RevocationMode` are internal constructor parameters with production defaults. `M365BrokerTimeouts`
+      stays in `M365BrokerCredential`; `Platform/` does not depend on a slice.
   - *Load (TOCTOU)*, on every process start, in this order (`MsalRuntimeLoader`). A is `Unavailable`
     unless `<app dir>` is on a local fixed volume (`GetDriveType` = `DRIVE_FIXED`, file system NTFS or
     ReFS via `GetVolumeInformationByHandleW`). UNC, `\\?\UNC`, network, subst-to-network and removable
@@ -336,20 +362,42 @@ field pins pnpm): `svelte` 5.x, `vite`, `@sveltejs/vite-plugin-svelte`, `typescr
        expected relative suffix. A mismatch means a component was redirected between walk and open. With
        every handle held, nothing in the path can change after this point (renames are denied, and a
        non-empty directory cannot become a reparse point).
-    4. **Load.** `NativeLibrary.Load(absolutePath)` while all handles are held. Then compare
-       `GetModuleFileNameW(module)` -> `GetFileInformationByHandle` (volume serial + file index) with the
-       held handle. On a mismatch, `FreeLibrary` and refuse. This is a tripwire; the walk is the control.
-       Spike C confirmed the ids match on a normal load.
+    4. **Load.** `LoadLibraryExW(absolutePath, 0, LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR |
+       LOAD_LIBRARY_SEARCH_SYSTEM32)` (`0x100 | 0x800 = 0x900`) through the function table while all
+       handles are held. Then compare `GetModuleFileNameW(module)` -> `GetFileInformationByHandle`
+       (volume serial + file index) with the held handle. On a mismatch, `FreeLibrary` and refuse. This
+       is a tripwire; the walk is the control. Spike C confirmed the ids match on a normal load.
+       **Why not `NativeLibrary.Load(path)` (P1-4):** decoding the IL of
+       `System.Runtime.InteropServices.NativeLibrary.LoadFromPath` in both 11.0.1 CoreLibs on this host
+       shows it passes constant `8` (`LOAD_WITH_ALTERED_SEARCH_PATH`) to `LoadLibraryHelper`, which calls
+       `Kernel32.LoadLibraryEx(path, 0, flags & 0xFFFFFF00)`; per the Win32 search-order documentation
+       that flag resolves a DLL's own static imports with the alternate standard order (DLL dir,
+       System32, Windows, CWD, `PATH`), not with the `SetDefaultDllDirectories` set. The spike C import
+       table (49 imports, all in System32 or KnownDLLs) makes today's pinned bytes safe either way, but
+       the explicit flags remove the dependence on that fact. The fake function table asserts the
+       `LoadLibraryExW` arguments and `platform-guard`/`dependency-guard` enforce the rule.
     5. **Self-check.**
 
     The held handle blocks write, rename and delete of the file and its ancestors, but not retargeting of a
     reparse point. Step 1 excludes reparse points, and step 2 stops another principal from creating them.
-    - The resolver is registered once per process, at startup, before any `[LibraryImport]` into
-      `msalruntime` can run. For the name `msalruntime` it returns the verified handle if loaded, otherwise
-      it **throws `DllNotFoundException`**. It never returns 0, which would fall back to default probing.
-      Verified in spike C: with the throwing resolver and the foreign `msalruntime.dll` on PATH, the
-      call threw and no `msalruntime` module was mapped. A calls nothing native until a verified load
-      succeeded, and reports `Unavailable` until then.
+    - The process-start seam has two idempotent entry points, because tests never run
+      `GhcpProgram.Main` and `SetDllImportResolver` throws if called twice for one assembly:
+      `RestrictDllSearch()` (`SetDefaultDllDirectories`) and `RegisterResolver()` (once per process,
+      guarded by a static `Interlocked.CompareExchange`). `GhcpProgram.Main` calls
+      `RestrictDllSearch` first, then `RegisterResolver`; both are no-ops off Windows (selected once in
+      `Platform/`). The CL-8 child calls `RestrictDllSearch`; the Load and ABI tests call
+      `RegisterResolver` (twice in a row is a no-op).
+    - For the name `msalruntime` the resolver returns a **new module reference** each invocation via
+      `GetModuleHandleExW(0, <absolute verified path>, out h)` through the function table, on an already
+      loaded module, or **throws `DllNotFoundException`**. It never returns 0 for `msalruntime`, which
+      would fall back to default probing. NativeAOT's `FixupModuleCell` binds a cell with
+      `Interlocked.CompareExchange` and calls `FreeLibrary` on the handle of a thread that loses the
+      race; a per-invocation reference balances that `FreeLibrary` (the loader's own `LoadLibraryExW`
+      reference is never released for the process lifetime). For every other library name the resolver
+      returns 0, so default probing still resolves e.g. `kernel32.dll`. Verified in spike C: with the
+      throwing resolver and a foreign `msalruntime.dll` on PATH, the call threw and no `msalruntime`
+      module was mapped. A calls nothing native until a verified load succeeded, and reports
+      `Unavailable` until then.
     - **DLL search for the DLL's own loads (N-11).** At process start, `Platform/Windows` calls
       `SetDefaultDllDirectories(LOAD_LIBRARY_SEARCH_SYSTEM32 | LOAD_LIBRARY_SEARCH_USER_DIRS)`. ghcp
       itself needs no other directory. `msalruntime`'s static imports (49, all present in System32) and
@@ -358,7 +406,8 @@ field pins pnpm): `svelte` 5.x, `vite`, `@sveltejs/vite-plugin-svelte`, `typescr
       `SetEnvironmentVariable`, so this is checked, not assumed.
       - Evidence: spike C with the call made first ran the full flow. A bare-name `LoadLibraryW` of a
         decoy DLL in the exe dir or the CWD loads without the call and fails with 126 after it.
-      - The 0019a test is that decoy check (CL-8); there is no getter to read the setting back.
+        The 0019a child-process tests (`--ghcp-child cl8-control`/`cl8-call`, distinct `decoy-exe.dll`
+        and `decoy-cwd.dll` names) assert exactly this; there is no getter to read the setting back.
   - *When* (N-7):
     - `ghcp m365 install` installs explicitly and reports.
     - Otherwise A's install state is `Installable` (not installed, not in backoff). A request that reaches
@@ -384,16 +433,18 @@ field pins pnpm): `svelte` 5.x, `vite`, `@sveltejs/vite-plugin-svelte`, `typescr
 - **Guards.**
   - `platform-guard` (R9): `LibraryImport`/`DllImport`, `NativeLibrary`, `UnmanagedCallersOnly` and
     function-pointer types appear only under `Platform/`.
+    `R9.native-library-load` bans `NativeLibrary.Load`/`TryLoad` and the static import of
+    `NativeLibrary` in `src/`; it leaves export lookup and resolver registration available.
   - **`dependency-guard`** (new, `lockfile-guard` family; lands with 0019 for the source half and file names, 0019a adds the
     embedded-`msalruntime` and compiled-in NativeInterop checks) fails when any of these
     appears:
-    - a `Microsoft.Identity.Client.NativeInterop` or `Microsoft.Identity.Client.Broker` id (and, D17, any
-      `Microsoft.Identity.Client*` id) in any `*.csproj`, `Directory.Packages.props`, `*.props`/`*.targets`
-      or `packages.lock.json`;
+    - a `Microsoft.Identity.*` package ID in a project, props, targets or lock file;
+      `Microsoft.IdentityModel.*` is outside this prefix. The C# scan still bans `Microsoft.Identity.Client*`.
+    - a tracked `msalruntime*` file other than C# or Markdown, or a tracked `microsoft.identity.*.nupkg`;
     - in any publish dir or release archive, a file whose name matches `msalruntime*` or
       `Microsoft.Identity.Client*` (case-insensitive);
     - **embedded msalruntime** (N-5): in `ghcp[.exe]`, the first 4 KiB of any pinned `msalruntime` file
-      as a byte sequence (headers + start of `.text`), or its unsigned-image hash. `MsalRuntimePins` records
+      by its pinned SHA-256 (headers + start of `.text`), or its unsigned-image hash. `MsalRuntimePins` records
       per RID the SHA-256 of the image with the Authenticode blob removed: bytes `[0, security-dir offset)`
       with the checksum and security-directory entry zeroed (`20fbeeba...7437` for win-x64). At each
       `MZ`+`PE\0\0` offset the guard rebuilds that form from `SizeOfHeaders` and the section table and
@@ -422,22 +473,24 @@ field pins pnpm): `svelte` 5.x, `vite`, `@sveltejs/vite-plugin-svelte`, `typescr
 - **Tests.**
   - No test touches WAM or nuget.org.
   - HostTests drive `M365BrokerChain` with fake backends, including one that never completes
-    (`FakeTimeProvider` deadlines).
-  - Windows CodecTests:
+    (`FakeTimeProvider` deadlines), and drive backend A through loopback Kestrel mocks for download
+    trust/routing, install races, and `GhcpCli.InvokeAsync` `m365 install` (notice ordering, background
+    install, exit codes, unsupported platforms). Synthetic-package rows inject a test verifier through
+    the provisioner's internal constructor; only the real-package row uses the production verifier and
+    the `msalruntime-fetch` cache (fails with "run `msalruntime-fetch`", never skips).
+  - Windows CodecTests (JIT and NativeAOT):
     - derive the WinRT IIDs and vtable ordinals from `System32\WinMetadata` and compare them with the
       constants;
-    - run `MsalRuntimeProvisioner`, which takes its pins as a parameter, against the mock serving a
-      synthetic package with test pins: tampered, truncated, oversized and wrong-hash variants, two
-      concurrent installers, stale and locked temp files, a sharing-violation delete, proxy routing, and
-      offline with an injected 1 s timeout. The path walk is covered too: a junction in the path is refused,
-      a `native` owned by another SID (Administrators, created by the elevated CI job) is refused, and a
-      wrong DACL is repaired;
-    - the decoy test (decoy `msalruntime.dll` in a temp dir on `PATH`, A not installed: the loaded-module
-      list never contains it);
-    - run `AuthenticodeVerifier`, `MsalRuntimeSelfCheck` and the offline ABI test above on the real pinned
-      package. The harness step `msalruntime-fetch` downloads it once into git-ignored
-      `artifacts/msalruntime/` and checks it against `MsalRuntimePins`, on Windows CI only. It is a
-      harness download, not a test, so tests still stay on loopback.
+    - cover `MsalRuntimeOperation` release-gate cases, broker status/account mapping and deadlines,
+      package extraction bounds, the pure path-walk/ACE vectors, the loader flags (`LoadLibraryExW`
+      path, `hFile=0`, flags `0x900`) and the per-call resolver reference;
+    - run `AuthenticodeVerifier` offline-policy tests and the real pinned DLL load/self-check/ABI test;
+    - run child processes for the CL-8 decoy check and the `load-decoy` uninstalled/import decoy check;
+      the CodecTests project supplies its own `Main` (`--ghcp-child`) around the testing-platform helper;
+    - an offline notice test compares the `MsalRuntimeNative.cs` MIT header with
+      `THIRD_PARTY_NOTICES.md`. The harness step `msalruntime-fetch [--feed <url>]` downloads the
+      pinned package once into git-ignored `artifacts/msalruntime/` and checks its pins on Windows CI
+      only; it is a harness download, not a test, so tests still stay on loopback.
 
 ## .NET practices (binding)
 

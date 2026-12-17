@@ -71,7 +71,10 @@ Windows protected DACL, or missing owner mode bits on Unix. `ghcp debug` reports
   ghcp downloads the `Microsoft.Identity.Client.NativeInterop` package from nuget.org, where Microsoft
   publishes it, under Microsoft's terms between Microsoft and that user. Only the DLL is extracted, and
   ghcp never redistributes it. Before the first download, `ghcp m365 install` and the fallback install
-  print and log one line: the package id and version, that the DLL is Microsoft software under the
+  emit one line through the `IM365TokenBroker.InstallAsync(Action<string>? notice, CancellationToken)`
+  hook: `m365 install` writes it to stderr; a background install logs it once via `[LoggerMessage]`.
+  The callback runs synchronously exactly once, before the first download request is sent, and never
+  when no download happens: the package id and version, that the DLL is Microsoft software under the
   license at `https://www.nuget.org/packages/Microsoft.Identity.Client.NativeInterop/<v>/License`, and
   that it is fetched from nuget.org. Because the package has `requireLicenseAcceptance=false`, ghcp
   records this notice and asks for no acceptance step.
@@ -86,7 +89,8 @@ Windows protected DACL, or missing owner mode bits on Unix. `ghcp debug` reports
     - Walk every path component from the volume root and refuse any reparse point (junction, symlink,
       mount point), and check owners.
     - Hold the directories and the file (`FileShare.Read`, no delete share), verify the file through its
-      handle, then `NativeLibrary.Load(absolutePath)`.
+      handle, then `LoadLibraryExW(absolutePath, 0, LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR |
+      LOAD_LIBRARY_SEARCH_SYSTEM32)` through the function table.
     - Compare the loaded module's file id with the held handle.
     - What this blocks: the held handle blocks write, rename and delete of the file and of its ancestors
       (review r1 verified this on NTFS). It does not block re-pointing a reparse point. The walk

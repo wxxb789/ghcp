@@ -13,7 +13,7 @@ internal sealed class WinRtM365TokenBroker : IM365TokenBroker, IDisposable
     private readonly TimeSpan signInTimeout;
     private readonly BrokerAccountCache providers;
     private readonly BrokerAccountCache accounts;
-    private readonly WinRtAbandonment abandonment = new();
+    private readonly BrokerAbandonment abandonment = new();
     private readonly object cacheSync = new();
     private long ignoredAccounts;
     private bool disposed;
@@ -65,7 +65,8 @@ internal sealed class WinRtM365TokenBroker : IM365TokenBroker, IDisposable
 
     public M365BackendInstallState GetInstallState() => M365BackendInstallState.NotApplicable;
 
-    public ValueTask<M365BrokerResult<M365BackendInstallState>> InstallAsync(CancellationToken cancellationToken) =>
+    public ValueTask<M365BrokerResult<M365BackendInstallState>> InstallAsync(
+        Action<string>? notice, CancellationToken cancellationToken) =>
         ValueTask.FromResult(M365BrokerResults.Success(GetInstallState()));
 
     public async ValueTask<M365BrokerResult<IReadOnlyList<M365BrokerAccount>>> ListAccountsAsync(CancellationToken cancellationToken)

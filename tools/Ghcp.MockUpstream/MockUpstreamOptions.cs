@@ -48,6 +48,26 @@ public sealed record MockUpstreamOptions
 
     public string? ProxyLogPath { get; init; }
 
+    public string? NuGetPackagePath { get; init; }
+
+    public int? NuGetPrimaryStatus { get; init; }
+
+    public int NuGetRedirectCount { get; init; }
+
+    public string? NuGetRedirectScheme { get; init; }
+
+    public string? NuGetRedirectHost { get; init; }
+
+    public bool NuGetTruncate { get; init; }
+
+    public int NuGetOversizeBytes { get; init; }
+
+    public bool NuGetLyingLength { get; init; }
+
+    public bool NuGetStall { get; init; }
+
+    public string? NuGetLogPath { get; init; }
+
     public required string ScenariosDirectory { get; init; }
 
     public string? CaptureDirectory { get; init; }

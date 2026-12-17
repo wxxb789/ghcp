@@ -35,7 +35,7 @@ public sealed class UpstreamTrustWiringTests
         using UpstreamTrustAnchors? anchors = await UpstreamTrustAnchors.LoadAsync(
             trusted ? fixture.RootA : null, "GHCP_EXTRA_CA_CERTS", ct);
         string[] names = ScanClientNames();
-        await Assert.That(names.Length >= 2).IsTrue();
+        await Assert.That(names.Length >= 3).IsTrue();
         if (registration == "application")
         {
             await fixture.StartMockAsync(ct);
@@ -103,8 +103,9 @@ public sealed class UpstreamTrustWiringTests
             }
 
             await Assert.That((sockets.SslOptions.RemoteCertificateValidationCallback is not null,
-                sockets.SslOptions.CertificateChainPolicy is null, sockets.SslOptions.CertificateRevocationCheckMode))
-                .IsEqualTo((trusted, true, X509RevocationMode.NoCheck));
+                sockets.SslOptions.CertificateChainPolicy is null, sockets.SslOptions.CertificateRevocationCheckMode,
+                sockets.AllowAutoRedirect))
+                .IsEqualTo((trusted, true, X509RevocationMode.NoCheck, name != CopilotHttpClientSetup.NuGetClientName));
         }
     }
 }

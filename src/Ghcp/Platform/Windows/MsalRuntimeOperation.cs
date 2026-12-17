@@ -1,0 +1,324 @@
+using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
+
+namespace Ghcp.Platform.Windows;
+
+internal sealed class MsalRuntimeOperation<T> : MsalRuntimeCompletion.ITarget where T : class
+{
+    private readonly MsalRuntimeAbi abi;
+    private readonly BrokerAbandonment abandonment;
+    private readonly Func<nint, M365BrokerResult<T>> readError;
+    private readonly Func<nint, M365BrokerResult<T>> readResult;
+    private readonly Action<nint> releaseRawResult;
+    private readonly Action releaseInputs;
+    private readonly bool keepStartErrorCookie;
+    private readonly TaskCompletionSource<M365BrokerResult<T>> completion =
+        new(TaskCreationOptions.RunContinuationsAsynchronously);
+    private readonly object sync = new();
+    private int count = 2;
+    private int callbackDropped;
+    private int callbackClaimed;
+    private int callbackRan;
+    private int cookieFreed;
+    private int cookieKept;
+    private int resourcesReleased;
+    private int abandoned;
+    private nint asyncHandle;
+    private GCHandle cookie;
+    private M365BrokerResult<T>? startFailure;
+    private M365BrokerResult<T>? outcome;
+
+    internal MsalRuntimeOperation(
+        MsalRuntimeAbi abi,
+        BrokerAbandonment abandonment,
+        Func<nint, M365BrokerResult<T>> readError,
+        Func<nint, M365BrokerResult<T>> readResult,
+        Action<nint> releaseRawResult,
+        Action releaseInputs,
+        bool keepStartErrorCookie)
+    {
+        this.abi = abi;
+        this.abandonment = abandonment;
+        this.readError = readError;
+        this.readResult = readResult;
+        this.releaseRawResult = releaseRawResult;
+        this.releaseInputs = releaseInputs;
+        this.keepStartErrorCookie = keepStartErrorCookie;
+    }
+
+    internal async ValueTask<M365BrokerResult<T>> RunAsync(
+        Func<nint, (nint Error, nint AsyncHandle)> startCall,
+        TimeSpan timeout,
+        TimeProvider time,
+        CancellationToken cancellationToken)
+    {
+        cookie = GCHandle.Alloc(this, GCHandleType.Normal);
+        nint cookiePointer = GCHandle.ToIntPtr(cookie);
+        try
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+        }
+        catch (OperationCanceledException)
+        {
+            Drop();
+            DropCallback();
+            return M365BrokerResults.Fail<T>(M365FailureClass.Cancelled, "MSALRuntime operation cancelled");
+        }
+
+        nint startError;
+        nint handle;
+        try
+        {
+            (startError, handle) = startCall(cookiePointer);
+        }
+        catch (Exception)
+        {
+            startError = unchecked((int)0x80004005);
+            handle = 0;
+        }
+
+        lock (sync)
+        {
+            asyncHandle = handle;
+        }
+
+        if (startError != 0)
+        {
+            M365BrokerResult<T> failure = readError(startError);
+            lock (sync)
+            {
+                startFailure = failure;
+            }
+
+            if (keepStartErrorCookie)
+            {
+                Volatile.Write(ref cookieKept, 1);
+                lock (sync)
+                {
+                    if (outcome?.Value is IDisposable early)
+                    {
+                        early.Dispose();
+                        outcome = null;
+                    }
+                }
+
+                ReleaseResources(includeCookie: false);
+                if (Volatile.Read(ref callbackRan) != 0)
+                {
+                    FreeCookie();
+                }
+
+                return failure;
+            }
+
+            Drop();
+            DropCallback();
+            return await completion.Task;
+        }
+
+        Drop();
+        try
+        {
+            return await completion.Task.WaitAsync(timeout, time, cancellationToken);
+        }
+        catch (TimeoutException)
+        {
+            return Abandon(M365FailureClass.Timeout, "MSALRuntime operation deadline exceeded");
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            return Abandon(M365FailureClass.Cancelled, "MSALRuntime operation cancelled");
+        }
+    }
+
+    public void OnComplete(nint result)
+    {
+        if (Interlocked.Exchange(ref callbackClaimed, 1) != 0)
+        {
+            return;
+        }
+
+        Volatile.Write(ref callbackRan, 1);
+        if (Volatile.Read(ref cookieKept) != 0)
+        {
+            if (result != 0)
+            {
+                releaseRawResult(result);
+            }
+
+            FreeCookie();
+            return;
+        }
+
+        M365BrokerResult<T> decoded;
+        try
+        {
+            decoded = result != 0
+                ? readResult(result)
+                : M365BrokerResults.Fail<T>(M365FailureClass.Backend, "MSALRuntime completion produced no result");
+        }
+        catch (Exception)
+        {
+            decoded = M365BrokerResults.Fail<T>(M365FailureClass.Backend, "MSALRuntime completion could not be read");
+        }
+
+        if (result != 0)
+        {
+            releaseRawResult(result);
+        }
+
+        lock (sync)
+        {
+            if (startFailure is not null)
+            {
+                if (decoded.Value is IDisposable early)
+                {
+                    early.Dispose();
+                }
+            }
+            else
+            {
+                outcome = decoded;
+            }
+        }
+
+        DropCallback();
+    }
+
+    private M365BrokerResult<T> Abandon(M365FailureClass reason, string message)
+    {
+        lock (sync)
+        {
+            if (completion.Task.IsCompletedSuccessfully)
+            {
+                return completion.Task.Result;
+            }
+
+            if (Interlocked.Exchange(ref abandoned, 1) == 0)
+            {
+                abandonment.Started();
+            }
+        }
+
+        if (TryBorrowForCancel())
+        {
+            try
+            {
+                nint handle;
+                lock (sync)
+                {
+                    handle = asyncHandle;
+                }
+
+                if (handle != 0)
+                {
+                    nint cancelError = abi.CancelAsyncOperation(handle);
+                    if (cancelError != 0)
+                    {
+                        _ = abi.ReleaseError(cancelError);
+                    }
+                }
+            }
+            finally
+            {
+                Drop();
+            }
+        }
+
+        return M365BrokerResults.Fail<T>(reason, message);
+    }
+
+    private bool TryBorrowForCancel()
+    {
+        int observed = Volatile.Read(ref count);
+        while (observed > 0)
+        {
+            int previous = Interlocked.CompareExchange(ref count, observed + 1, observed);
+            if (previous == observed)
+            {
+                return true;
+            }
+
+            observed = previous;
+        }
+
+        return false;
+    }
+
+    private void DropCallback()
+    {
+        if (Interlocked.Exchange(ref callbackDropped, 1) == 0)
+        {
+            Drop();
+        }
+    }
+
+    private void Drop()
+    {
+        if (Interlocked.Decrement(ref count) != 0)
+        {
+            return;
+        }
+
+        ReleaseResources(includeCookie: true);
+        lock (sync)
+        {
+            if (Volatile.Read(ref abandoned) != 0)
+            {
+                if (outcome?.Value is IDisposable late)
+                {
+                    late.Dispose();
+                }
+
+                abandonment.Ended();
+            }
+            else
+            {
+                if (startFailure is not null && outcome?.Value is IDisposable early)
+                {
+                    early.Dispose();
+                }
+
+                completion.TrySetResult(startFailure ?? outcome
+                    ?? M365BrokerResults.Fail<T>(M365FailureClass.Backend, "MSALRuntime completion produced no result"));
+            }
+        }
+    }
+
+    private void ReleaseResources(bool includeCookie)
+    {
+        if (Interlocked.Exchange(ref resourcesReleased, 1) == 0)
+        {
+            nint handle;
+            lock (sync)
+            {
+                handle = asyncHandle;
+                asyncHandle = 0;
+            }
+
+            if (handle != 0)
+            {
+                nint releaseError = abi.ReleaseAsyncHandle(handle);
+                if (releaseError != 0)
+                {
+                    _ = abi.ReleaseError(releaseError);
+                }
+            }
+
+            releaseInputs();
+        }
+
+        if (includeCookie)
+        {
+            FreeCookie();
+        }
+    }
+
+    private void FreeCookie()
+    {
+        if (Interlocked.Exchange(ref cookieFreed, 1) == 0 && cookie.IsAllocated)
+        {
+            cookie.Free();
+        }
+    }
+}

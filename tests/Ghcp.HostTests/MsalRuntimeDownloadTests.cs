@@ -1,0 +1,145 @@
+using System.Net;
+using System.Security.Cryptography;
+using Ghcp.Features.UpstreamDispatch;
+using Ghcp.Platform;
+using Ghcp.Platform.Windows;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Hosting.Server;
+using Microsoft.AspNetCore.Hosting.Server.Features;
+using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Time.Testing;
+
+namespace Ghcp.HostTests;
+
+public sealed class MsalRuntimeDownloadTests
+{
+    [Test, Timeout(10_000)]
+    public async Task DefaultFeedCannotLeaveLoopback(CancellationToken ct)
+    {
+        using ServiceProvider provider = CreateServices();
+        using HttpClient client = provider.GetRequiredService<MsalRuntimeHttpClient>()();
+        var fetch = new MsalRuntimeDownload(client, TimeProvider.System);
+        using var body = new MemoryStream();
+        var error = await Assert.That(async () => await fetch.FetchAsync(body, notice: null, ct)).Throws<HttpRequestException>();
+        await Assert.That(error!.Message).Contains(OutboundGuard.Marker + ": api.nuget.org:443");
+        await Assert.That(body.Length).IsEqualTo(0);
+    }
+
+    [Test]
+    [Arguments(404)]
+    [Arguments(500)]
+    [Timeout(10_000)]
+    public async Task NoticePrecedesPrimaryAndFallbackRequests(int status, CancellationToken ct)
+    {
+        byte[] package = [1, 2, 3];
+        var requests = new System.Collections.Concurrent.ConcurrentQueue<string>();
+        await using WebApplication mock = CreateMock();
+        mock.MapGet("/v3", () =>
+        {
+            requests.Enqueue("primary");
+            return Results.StatusCode(status);
+        });
+        mock.MapGet("/v2", () =>
+        {
+            requests.Enqueue("fallback");
+            return Results.Bytes(package);
+        });
+        await mock.StartAsync(ct);
+        Uri origin = Origin(mock);
+        using ServiceProvider provider = CreateServices();
+        using HttpClient client = provider.GetRequiredService<MsalRuntimeHttpClient>()();
+        var fetch = new MsalRuntimeDownload(client, TimeProvider.System, new Uri(origin, "/v3"),
+            new Uri(origin, "/v2"), packageHash: Convert.ToHexStringLower(SHA256.HashData(package)));
+        using var body = new MemoryStream();
+        await fetch.FetchAsync(body, _ => requests.Enqueue("notice"), ct);
+        await Assert.That(requests.SequenceEqual(["notice", "primary", "fallback"])).IsTrue();
+        await Assert.That(body.ToArray().SequenceEqual(package)).IsTrue();
+    }
+
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    [Timeout(10_000)]
+    public async Task OversizeBodyIsRefusedWithOrWithoutContentLength(bool declared, CancellationToken ct)
+    {
+        byte[] package = [1, 2, 3, 4, 5];
+        await using WebApplication mock = CreateMock();
+        mock.MapGet("/", async (HttpContext context) =>
+        {
+            if (declared)
+            {
+                context.Response.ContentLength = package.Length;
+            }
+
+            await context.Response.Body.WriteAsync(package, context.RequestAborted);
+            await context.Response.Body.FlushAsync(context.RequestAborted);
+        });
+        await mock.StartAsync(ct);
+        using ServiceProvider provider = CreateServices();
+        using HttpClient client = provider.GetRequiredService<MsalRuntimeHttpClient>()();
+        var fetch = new MsalRuntimeDownload(client, TimeProvider.System, Origin(mock), limit: 4);
+        using var body = new MemoryStream();
+        var error = await Assert.That(async () => await fetch.FetchAsync(body, notice: null, ct)).Throws<InvalidDataException>();
+        await Assert.That(error!.Message).IsEqualTo("MSALRuntime package exceeds the download limit.");
+        await Assert.That(body.Length).IsEqualTo(declared ? 0L : 4L);
+    }
+
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    [Timeout(10_000)]
+    public async Task StalledBodyObservesDeadlineAndCallerCancellation(bool cancel, CancellationToken ct)
+    {
+        var started = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        await using WebApplication mock = CreateMock();
+        mock.MapGet("/", async (HttpContext context) =>
+        {
+            await context.Response.Body.WriteAsync(new byte[] { 1 }, context.RequestAborted);
+            await context.Response.Body.FlushAsync(context.RequestAborted);
+            started.SetResult();
+            var stopped = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            await using CancellationTokenRegistration abort = context.RequestAborted.Register(() => stopped.TrySetResult());
+            await stopped.Task;
+        });
+        await mock.StartAsync(ct);
+        using ServiceProvider provider = CreateServices();
+        using HttpClient client = provider.GetRequiredService<MsalRuntimeHttpClient>()();
+        var clock = new FakeTimeProvider();
+        var fetch = new MsalRuntimeDownload(client, clock, Origin(mock), timeout: TimeSpan.FromSeconds(1));
+        using var body = new MemoryStream();
+        using var cancelled = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        Task pending = fetch.FetchAsync(body, notice: null, cancelled.Token);
+        await started.Task.WaitAsync(ct);
+        if (cancel)
+        {
+            await cancelled.CancelAsync();
+            await Assert.That(async () => await pending).Throws<OperationCanceledException>();
+        }
+        else
+        {
+            clock.Advance(TimeSpan.FromSeconds(1) - TimeSpan.FromTicks(1));
+            await Assert.That(pending.IsCompleted).IsFalse();
+            clock.Advance(TimeSpan.FromTicks(1));
+            await Assert.That(async () => await pending).Throws<TimeoutException>();
+        }
+    }
+
+    private static ServiceProvider CreateServices()
+    {
+        var services = new ServiceCollection();
+        CopilotHttpClientSetup.AddUpstreamClients(services, null, null, OutboundGuard.Configure, null);
+        return services.BuildServiceProvider();
+    }
+
+    private static WebApplication CreateMock()
+    {
+        WebApplicationBuilder builder = WebApplication.CreateSlimBuilder();
+        builder.WebHost.ConfigureKestrel(options => options.Listen(IPAddress.Loopback, 0));
+        return builder.Build();
+    }
+
+    private static Uri Origin(WebApplication mock) =>
+        new(mock.Services.GetRequiredService<IServer>().Features.Get<IServerAddressesFeature>()!.Addresses.Single());
+}

@@ -12,7 +12,13 @@ module SelfTest =
     type SelfTestResult =
         { Case: string
           Passed: bool
+          NotRun: bool
           Detail: string }
+
+    let status result =
+        if result.NotRun then "not run"
+        elif result.Passed then "PASS"
+        else "FAIL"
 
     let private fixtureRoot (root: string) (guard: string) (case: string) : string =
         Path.Combine(root, ".harness", "fixtures", guard, case)
@@ -56,6 +62,10 @@ module SelfTest =
           "platform-guard", "fail-interop", "R9.interop-outside-platform"
           "platform-guard", "fail-broker-name", "R9.broker-type"
           "platform-guard", "fail-broker-seam", "R9.broker-seam"
+          "platform-guard", "fail-native-load", "R9.native-library-load"
+          "platform-guard", "fail-native-try-load", "R9.native-library-load"
+          "platform-guard", "fail-native-static", "R9.native-library-load"
+          "dependency-guard", "fail-identity-package", "DEPEND.prohibited-source"
           "dependency-guard", "fail-project", "DEPEND.prohibited-source"
           "dependency-guard", "fail-central", "DEPEND.prohibited-source"
           "dependency-guard", "fail-lock", "DEPEND.prohibited-source"
@@ -424,7 +434,11 @@ module SelfTest =
             results.Add
                 { Case = case
                   Passed = passed
+                  NotRun = false
                   Detail = detail }
+
+        let recordNotRun case detail =
+            results.Add { Case = case; Passed = false; NotRun = true; Detail = detail }
 
         try
             let locRules (caseName: string) =
@@ -476,17 +490,40 @@ module SelfTest =
                     record (sprintf "%s.pass" guard) rules.IsEmpty (formatRules rules)
 
             let binaries = Path.Combine(locTree, "dependency-binaries")
+            let tracked = Path.Combine(locTree, "dependency-tracked")
+            Directory.CreateDirectory tracked |> ignore
+            Repo.gitLines tracked [ "init"; "--quiet" ] |> ignore
+            let trackedCases =
+                [ "msalruntime.dll", true, true
+                  "microsoft.identity.client.nativeinterop.0.20.7.nupkg", true, true
+                  "MsalRuntimeNative.cs", true, false
+                  "msalruntime-notes.md", true, false
+                  "msalruntime-untracked.dll", false, false ]
+            for filename, stage, _ in trackedCases do
+                File.WriteAllBytes(Path.Combine(tracked, filename), [| 0uy |])
+                if stage then Repo.gitLines tracked [ "add"; "--force"; "--"; filename ] |> ignore
+            let flagged =
+                GuardRegistry.scan tracked "dependency-guard"
+                |> List.filter (fun finding -> finding.Rule = "DEPEND.tracked-native")
+                |> List.map (fun finding -> finding.Path)
+            for filename, _, expected in trackedCases do
+                record ("dependency-guard.tracked." + filename)
+                    (List.contains filename flagged = expected)
+                    (String.concat ", " flagged)
+
             Directory.CreateDirectory binaries |> ignore
             for filename, prohibited in
                 [ "msalruntime.dll", true; "MSALRUNTIME_ARM64.DLL", true
                   "Microsoft.Identity.Client.dll", true; "Microsoft.IdentityModel.Tokens.dll", false ] do
                 let path = Path.Combine(binaries, filename)
                 File.WriteAllBytes(path, [| 0uy |])
-                let findings = DependencyGuard.binaryFindings binaries
+                let findings = DependencyGuard.binaryFindings root binaries
                 record ("dependency-guard.binaries." + filename)
                     ((findings |> List.map (fun finding -> finding.Path)) = (if prohibited then [ filename ] else []))
                     (sprintf "%d findings" findings.Length)
                 File.Delete path
+
+            MsalRuntimeGuardCases.run root locTree record recordNotRun
 
             // Exactly the lines a GitHub runner prints: SGR colour plus a trailing cursor sequence.
             let coloured =
@@ -518,4 +555,6 @@ module SelfTest =
             List.ofSeq results
         finally
             if Directory.Exists locTree then
+                for file in Directory.EnumerateFiles(locTree, "*", SearchOption.AllDirectories) do
+                    File.SetAttributes(file, FileAttributes.Normal)
                 Directory.Delete(locTree, recursive = true)

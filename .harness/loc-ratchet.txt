@@ -1,1 +1,3 @@
 # Ratcheted files: path<TAB>line count. A listed file may shrink but not grow.
+src/Ghcp/Platform/Windows/MsalRuntimeM365TokenBroker.cs	809
+tests/Ghcp.CodecTests/Platform/FakeMsalRuntimeAbi.cs	906

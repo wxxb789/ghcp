@@ -99,6 +99,37 @@ internal static class M365CommandOutput
         });
     }
 
+    internal static void Install(TextWriter output, bool json, M365BackendInstallState state)
+    {
+        if (!json)
+        {
+            output.WriteLine($"msal: {state.Kind} {state.Path} ({state.Version})");
+            return;
+        }
+
+        Json(output, writer =>
+        {
+            writer.WriteStartObject();
+            writer.WriteString("backend"u8, "msal");
+            writer.WriteStartObject("installState"u8);
+            writer.WriteString("kind"u8, state.Kind.ToString());
+            writer.WriteString("path"u8, state.Path);
+            writer.WriteString("version"u8, state.Version);
+            if (state.Verified is { } verified)
+            {
+                writer.WriteBoolean("verified"u8, verified);
+            }
+            else
+            {
+                writer.WriteNull("verified"u8);
+            }
+
+            writer.WriteString("cause"u8, state.Cause);
+            writer.WriteEndObject();
+            writer.WriteEndObject();
+        });
+    }
+
     internal static int Failure(TextWriter output, TextWriter error, bool json, M365BrokerFailure failure)
     {
         IReadOnlyList<M365BackendFailure> entries = failure.Entries ?? [];

@@ -15,6 +15,7 @@ module Cli =
         | ListCommand of asJson: bool
         | GuardCommand of name: string
         | DependencyBinariesCommand of directory: string option
+        | MsalRuntimeFetchCommand of feed: string option
         | FormatCommand
         | HarnessCompileCommand
         | SecretsCommand
@@ -36,6 +37,7 @@ module Cli =
         writer.WriteLine "  dotnet fsi build.fsx -- <guard>: loc-guard | naming-guard | platform-guard | slice-deps-guard |"
         writer.WriteLine "                          workflow-guard | filetype-guard | lockfile-guard | secret-log-guard | trust-guard"
         writer.WriteLine "  dotnet fsi build.fsx -- dependency-guard [--binaries [<dir>]]"
+        writer.WriteLine "  dotnet fsi build.fsx -- msalruntime-fetch [--feed <url>]"
         writer.WriteLine "  dotnet fsi build.fsx -- format | harness-compile | secrets | self-test"
         writer.WriteLine "  dotnet fsi build.fsx -- bench macro [--scenario S1] [--target ghcp,direct] [--concurrency 1] [--requests N] [--warmup N] [--repetitions N] [--no-publish]"
         writer.WriteLine "  dotnet fsi build.fsx -- bench micro [--filter <glob>] [--job dry|short|default]"
@@ -409,9 +411,16 @@ module Cli =
                 Console.Error.WriteLine("dependency-guard: publish directory does not exist: " + path)
                 1
             else
-                DependencyGuard.binaryFindings path
+                DependencyGuard.binaryFindings root path
                 |> List.map (fun finding -> sprintf "%s %s: %s" finding.Rule finding.Path finding.Message)
                 |> reportFindings "DEPENDENCY-GUARD (binaries)"
+        | MsalRuntimeFetchCommand feed ->
+            try
+                MsalRuntimeFetch.run root feed
+                0
+            with ex ->
+                Console.Error.WriteLine("msalruntime-fetch: " + ex.Message)
+                1
         | FormatCommand -> runFormat root
         | HarnessCompileCommand -> runHarnessCompile root
         | SecretsCommand -> runSecrets root
@@ -420,14 +429,15 @@ module Cli =
 
             for result in results do
                 Console.Out.WriteLine(
-                    sprintf "%s %s (%s)" (if result.Passed then "PASS" else "FAIL") result.Case result.Detail
+                    sprintf "%s: %s (%s)" result.Case (SelfTest.status result) result.Detail
                 )
 
-            let failed = results |> List.filter (fun result -> not result.Passed) |> List.length
+            let failed = results |> List.filter (fun result -> not result.Passed && not result.NotRun) |> List.length
+            let passed = results |> List.filter (fun result -> result.Passed) |> List.length
 
             Console.Out.WriteLine(
                 if failed = 0 then
-                    sprintf "SELF-TEST: PASS (%d cases)" results.Length
+                    sprintf "SELF-TEST: PASS (%d passed, %d not run)" passed (results.Length - passed)
                 else
                     "SELF-TEST: FAIL"
             )
@@ -504,6 +514,11 @@ module Cli =
                     | [ "--binaries" ] -> Ok(DependencyBinariesCommand None)
                     | [ "--binaries"; directory ] -> Ok(DependencyBinariesCommand(Some directory))
                     | _ -> guardCommand name
+                | "msalruntime-fetch" ->
+                    match rest with
+                    | [] -> Ok(MsalRuntimeFetchCommand None)
+                    | [ "--feed"; url ] -> Ok(MsalRuntimeFetchCommand(Some url))
+                    | _ -> Error("expected msalruntime-fetch [--feed <url>]")
                 | guard when List.contains guard GuardRegistry.names -> guardCommand guard
                 | "bench" -> parseBench rest
                 | _ -> Error("unknown command: " + name)

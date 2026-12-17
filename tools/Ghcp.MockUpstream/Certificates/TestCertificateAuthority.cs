@@ -9,14 +9,16 @@ internal static class TestCertificateAuthority
     public const string SubjectPrefix = "CN=ghcp-0004c-test-";
     public const string ServerAuth = "1.3.6.1.5.5.7.3.1";
     private const string ClientAuth = "1.3.6.1.5.5.7.3.2";
+    public const string CodeSigning = "1.3.6.1.5.5.7.3.3";
 
-    public static X509Certificate2 CreateRoot() => Create(null, ca: true);
+    public static X509Certificate2 CreateRoot(string? subject = null) => Create(null, ca: true, subject: subject);
 
     public static X509Certificate2 CreateIntermediate(X509Certificate2 issuer) => Create(issuer, ca: true);
 
     public static X509Certificate2 CreateLeaf(
-        X509Certificate2? issuer, bool wrongName = false, bool expired = false, bool clientAuth = false) =>
-        Create(issuer, ca: false, wrongName, expired, clientAuth);
+        X509Certificate2? issuer, bool wrongName = false, bool expired = false, bool clientAuth = false,
+        bool codeSigning = false, string? subject = null) =>
+        Create(issuer, ca: false, wrongName, expired, clientAuth, codeSigning, subject);
 
     public static X509Certificate2 LoadTlsLeaf(X509Certificate2 leaf)
     {
@@ -33,11 +35,13 @@ internal static class TestCertificateAuthority
     }
 
     private static X509Certificate2 Create(
-        X509Certificate2? issuer, bool ca, bool wrongName = false, bool expired = false, bool clientAuth = false)
+        X509Certificate2? issuer, bool ca, bool wrongName = false, bool expired = false, bool clientAuth = false,
+        bool codeSigning = false, string? subject = null)
     {
         using RSA key = RSA.Create(2048);
         var request = new CertificateRequest(
-            SubjectPrefix + Guid.NewGuid().ToString("N"), key, HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1);
+            subject ?? SubjectPrefix + Guid.NewGuid().ToString("N"), key, HashAlgorithmName.SHA256,
+            RSASignaturePadding.Pkcs1);
         request.CertificateExtensions.Add(new X509BasicConstraintsExtension(ca, false, 0, true));
         request.CertificateExtensions.Add(new X509KeyUsageExtension(
             ca ? X509KeyUsageFlags.KeyCertSign | X509KeyUsageFlags.CrlSign
@@ -54,7 +58,7 @@ internal static class TestCertificateAuthority
 
             request.CertificateExtensions.Add(san.Build());
             request.CertificateExtensions.Add(new X509EnhancedKeyUsageExtension(
-                new OidCollection { new(clientAuth ? ClientAuth : ServerAuth) }, true));
+                new OidCollection { new(codeSigning ? CodeSigning : clientAuth ? ClientAuth : ServerAuth) }, true));
         }
 
         DateTimeOffset now = TimeProvider.System.GetUtcNow();

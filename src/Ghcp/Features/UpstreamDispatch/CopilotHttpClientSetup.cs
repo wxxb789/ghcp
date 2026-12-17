@@ -1,4 +1,5 @@
 using System.Net;
+using Ghcp.Platform;
 
 namespace Ghcp.Features.UpstreamDispatch;
 
@@ -7,6 +8,8 @@ public static class CopilotHttpClientSetup
     public const string ClientName = "copilot";
 
     public const string GitHubClientName = "github";
+
+    public const string NuGetClientName = "nuget";
 
     public static void AddCopilotClient(IServiceCollection services, Func<HttpMessageHandler>? primaryHandlerFactory) =>
         AddCopilotClient(services, primaryHandlerFactory, proxy: null, configureSocketsHandler: null);
@@ -58,6 +61,13 @@ public static class CopilotHttpClientSetup
     {
         AddGitHubClient(services, primaryHandlerFactory, proxy, configureSocketsHandler, trustAnchors);
         AddCopilotClient(services, primaryHandlerFactory, proxy, configureSocketsHandler, trustAnchors);
+        Add(services, NuGetClientName, client => client.Timeout = TimeSpan.FromSeconds(120),
+            primaryHandlerFactory, proxy, configureSocketsHandler, trustAnchors);
+        services.AddSingleton<MsalRuntimeHttpClient>(provider =>
+        {
+            var factory = provider.GetRequiredService<IHttpClientFactory>();
+            return () => factory.CreateClient(CopilotHttpClientSetup.NuGetClientName);
+        });
     }
 
     // Handler lifetime is infinite so the connection pool owns recycling (PooledConnectionLifetime); the
@@ -73,13 +83,14 @@ public static class CopilotHttpClientSetup
         services
             .AddHttpClient(name, configure)
             .ConfigurePrimaryHttpMessageHandler(() =>
-                primaryHandlerFactory?.Invoke() ?? CreateSocketsHandler(proxy, configureSocketsHandler, trustAnchors))
+                primaryHandlerFactory?.Invoke() ?? CreateSocketsHandler(proxy, configureSocketsHandler, trustAnchors, name))
             .SetHandlerLifetime(Timeout.InfiniteTimeSpan);
 
     private static SocketsHttpHandler CreateSocketsHandler(
         IWebProxy? proxy,
         Action<SocketsHttpHandler>? configureSocketsHandler,
-        UpstreamTrustAnchors? trustAnchors)
+        UpstreamTrustAnchors? trustAnchors,
+        string name)
     {
         var handler = new SocketsHttpHandler
         {
@@ -93,6 +104,11 @@ public static class CopilotHttpClientSetup
         };
 
         configureSocketsHandler?.Invoke(handler);
+        if (name == NuGetClientName)
+        {
+            handler.AllowAutoRedirect = false;
+        }
+
         trustAnchors?.Apply(handler);
         return handler;
     }

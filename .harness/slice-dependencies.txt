@@ -31,6 +31,8 @@ ModelsList -> ModelCatalog
 UpstreamProxyFromEnv -> GhcpConfiguration
 Health -> ModelCatalog
 M365Command -> M365BrokerCredential
+M365Command -> GhcpConfiguration
+M365Command -> UpstreamProxyFromEnv
 Any -> UpstreamDispatch
 Any -> CopilotRequestHeaders
 Any -> AccountRouting

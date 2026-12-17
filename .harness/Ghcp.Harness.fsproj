@@ -30,7 +30,9 @@
     <Compile Include="WorkflowGuard.fs" />
     <Compile Include="FileTypeGuard.fs" />
     <Compile Include="LockfileGuard.fs" />
+    <Compile Include="MsalRuntimeFetch.fs" />
     <Compile Include="DependencyGuard.fs" />
+    <Compile Include="MsalRuntimeGuardCases.fs" />
     <Compile Include="SecretLogGuard.fs" />
     <Compile Include="TrustGuard.fs" />
     <Compile Include="Secrets.fs" />
