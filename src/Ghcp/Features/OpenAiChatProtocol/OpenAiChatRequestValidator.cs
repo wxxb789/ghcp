@@ -29,7 +29,23 @@ public sealed partial class OpenAiChatRequestValidator
                 new Issue([], "invalid_type", $"Invalid input: expected object, received {received}", "object"));
         }
 
-        JsonRewriteParseResult parsed = RequestFactsScanner.Scan(body);
+        OpenAiChatRequestScanner.ScanStatus status = OpenAiChatRequestScanner.Scan(body, out OpenAiChatRequestFacts? facts);
+        if (status == OpenAiChatRequestScanner.ScanStatus.Valid)
+        {
+            return OpenAiChatValidationResult.Success(facts!);
+        }
+
+        if (status == OpenAiChatRequestScanner.ScanStatus.BadRequest)
+        {
+            return OpenAiChatValidationResult.Failure(ProxyError.InvalidRequest(400, "Bad Request"));
+        }
+
+        return ValidateDetailed(body);
+    }
+
+    private static OpenAiChatValidationResult ValidateDetailed(ReadOnlyMemory<byte> body)
+    {
+        JsonRewriteParseResult parsed = JsonRewriteParser.Parse(body, rejectDuplicateKeys: false);
         if (!parsed.Success)
         {
             return OpenAiChatValidationResult.Failure(ProxyError.InvalidRequest(400, "Bad Request"));
@@ -52,6 +68,7 @@ public sealed partial class OpenAiChatRequestValidator
         }
 
         OpenAiChatRequestFacts facts = BuildFacts(root, parsed.HadBom);
+        facts.SetDomRoot(root);
         return OpenAiChatValidationResult.Success(facts);
     }
 

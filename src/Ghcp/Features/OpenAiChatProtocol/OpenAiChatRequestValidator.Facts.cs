@@ -83,7 +83,6 @@ public sealed partial class OpenAiChatRequestValidator
 
         return new OpenAiChatRequestFacts
         {
-            Root = root,
             Model = GetStringProperty(root, "model")!,
             GenericFacts = genericFacts,
             HasMarker = marker is not null,

@@ -9,6 +9,7 @@ namespace Ghcp.Kernel.JsonRewrite;
 public static class SubagentMarkerText
 {
     public const string Prefix = "__SUBAGENT_MARKER__";
+    public static ReadOnlySpan<byte> PrefixUtf8 => "__SUBAGENT_MARKER__"u8;
     private const string ReminderOpen = "<system-reminder>";
     private const string ReminderClose = "</system-reminder>";
 

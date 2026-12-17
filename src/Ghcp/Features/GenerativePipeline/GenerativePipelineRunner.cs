@@ -76,18 +76,22 @@ public sealed class GenerativePipelineRunner
 
         CopilotRequestContext clientContext = CopilotRequestContext.Read(context.Request.Headers);
         CopilotChatPatchPlan plan = CopilotChatPatchPlan.Build(chatFacts, resolution, clientContext);
-        JsonRewriteResult rewritten = JsonStreamRewriter.RewriteDocument(
-            chatFacts.Root,
-            chatFacts.HadBom ? requestBody[3..] : requestBody,
-            hadBom: false,
+        ReadOnlyMemory<byte> bodyWithoutBom = chatFacts.HadBom ? requestBody[3..] : requestBody;
+        using var output = new JsonRewriteBuffer(Math.Max(256, bodyWithoutBom.Length + 64));
+        JsonRewriteResult rewritten = JsonStreamRewriter.RewriteInto(
+            bodyWithoutBom,
             plan.RequestOps,
-            chatFacts.GenericFacts);
-        bool streamTrue = chatFacts.Root.FindProperty("stream") is { Kind: JsonRewriteNodeKind.True };
+            chatFacts.GenericFacts,
+            headers: null,
+            output);
+        ReadOnlyMemory<byte> requestBodyForDispatch = rewritten.Body;
+        byte[]? ownedBody = rewritten.BodyChanged ? rewritten.Body.ToArray() : null;
+        bool streamTrue = chatFacts.StreamTrue;
 
         using HttpResponseMessage upstreamResponse = await _dispatcher.PostAsync(
             _bearerSource,
             PathFor(decision.Wire),
-            rewritten.Body,
+            requestBodyForDispatch,
             cancellationToken,
             plan.Headers);
 
@@ -98,7 +102,7 @@ public sealed class GenerativePipelineRunner
         if (!upstreamResponse.IsSuccessStatusCode)
         {
             await CopyRawResponseAsync(upstreamResponse, response, cancellationToken);
-            return new PatchOutcome(rewritten.Body, plan.Headers, effects);
+            return new PatchOutcome(ownedBody ?? rewritten.Body, plan.Headers, effects);
         }
 
         if (streamTrue)
@@ -116,7 +120,7 @@ public sealed class GenerativePipelineRunner
             await CopilotChatResponseShaper.WriteNonStreamAsync(response, upstreamBody, cancellationToken);
         }
 
-        return new PatchOutcome(rewritten.Body, plan.Headers, effects);
+        return new PatchOutcome(ownedBody ?? rewritten.Body, plan.Headers, effects);
     }
 
     private static string PathFor(UpstreamWire wire) =>

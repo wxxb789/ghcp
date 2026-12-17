@@ -14,13 +14,61 @@ public static class JsonStreamRewriter
         RequestFacts? facts = null,
         IReadOnlyDictionary<string, string>? headers = null)
     {
-        JsonRewriteParseResult parsed = JsonRewriteParser.Parse(input, rejectDuplicateKeys: false);
-        if (!parsed.Success)
+        using var buffer = new JsonRewriteBuffer(Math.Max(256, input.Length + 64));
+        JsonRewriteResult result = RewriteInto(input, ops, facts, headers, buffer);
+        if (!result.BodyChanged)
         {
-            throw new JsonException(parsed.Error ?? "invalid JSON document");
+            return result;
         }
 
-        return RewriteDocument(parsed.Root!, input, parsed.HadBom, ops, facts, headers);
+        return new JsonRewriteResult(buffer.WrittenMemory.ToArray(), true, result.Headers);
+    }
+
+    public static JsonRewriteResult RewriteInto(
+        ReadOnlyMemory<byte> input,
+        IReadOnlyList<JsonRewriteOp> ops,
+        RequestFacts? facts,
+        IReadOnlyDictionary<string, string>? headers,
+        JsonRewriteBuffer output)
+    {
+        ArgumentNullException.ThrowIfNull(ops);
+        ArgumentNullException.ThrowIfNull(output);
+
+        ReadOnlySpan<byte> span = input.Span;
+        bool hadBom = span.Length >= 3 && span[0] == 0xEF && span[1] == 0xBB && span[2] == 0xBF;
+        ReadOnlyMemory<byte> slice = hadBom ? input[3..] : input;
+        if (slice.IsEmpty)
+        {
+            throw new JsonException("empty body");
+        }
+
+        Dictionary<string, string>? headerMap = null;
+        if (headers is not null)
+        {
+            headerMap = new Dictionary<string, string>(headers, StringComparer.OrdinalIgnoreCase);
+            foreach (JsonRewriteOp op in ops)
+            {
+                switch (op.Kind)
+                {
+                    case JsonRewriteOpKind.HeaderSet:
+                        headerMap[op.HeaderName!] = op.HeaderValue!;
+                        break;
+                    case JsonRewriteOpKind.HeaderRemove:
+                        headerMap.Remove(op.HeaderName!);
+                        break;
+                }
+            }
+        }
+
+        output.Clear();
+        using var stream = new JsonRewriteStream(slice, ops, facts);
+        bool changed = stream.Execute(output, hadBom);
+        if (!changed)
+        {
+            return new JsonRewriteResult(input, bodyChanged: false, headerMap);
+        }
+
+        return new JsonRewriteResult(output.WrittenMemory, bodyChanged: true, headerMap);
     }
 
     public static JsonRewriteResult RewriteDocument(

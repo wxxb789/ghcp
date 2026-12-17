@@ -10,9 +10,17 @@ internal static class JsonRewriteProducers
         JsonRewriteNode? parent,
         RequestFacts? facts,
         string concretePath) =>
+        Produce(producer, node, IsAssistantWithToolCalls(parent), facts, concretePath);
+
+    internal static JsonRewriteNode Produce(
+        JsonSubtreeProducer producer,
+        JsonRewriteNode node,
+        bool parentAssistantWithToolCalls,
+        RequestFacts? facts,
+        string concretePath) =>
         producer switch
         {
-            JsonSubtreeProducer.ChatMessageContentNormalize => ChatMessageContentNormalize(node, parent),
+            JsonSubtreeProducer.ChatMessageContentNormalize => ChatMessageContentNormalize(node, parentAssistantWithToolCalls),
             JsonSubtreeProducer.ChatStopToArray => ChatStopToArray(node),
             JsonSubtreeProducer.ChatToolChoiceNormalize => ChatToolChoiceNormalize(node),
             JsonSubtreeProducer.ChatToolNormalize => ChatToolNormalize(node),
@@ -22,9 +30,8 @@ internal static class JsonRewriteProducers
             _ => node,
         };
 
-    private static JsonRewriteNode ChatMessageContentNormalize(JsonRewriteNode node, JsonRewriteNode? parent)
+    private static JsonRewriteNode ChatMessageContentNormalize(JsonRewriteNode node, bool assistantWithToolCalls)
     {
-        bool assistantWithToolCalls = IsAssistantWithToolCalls(parent);
         switch (node.Kind)
         {
             case JsonRewriteNodeKind.Null:

@@ -294,7 +294,7 @@ internal static class JsonRewriteEngine
         return false;
     }
 
-    private static bool IsEmptyTextPart(JsonRewriteNode part)
+    internal static bool IsEmptyTextPart(JsonRewriteNode part)
     {
         if (part.Kind != JsonRewriteNodeKind.ObjectValue)
         {
@@ -311,7 +311,7 @@ internal static class JsonRewriteEngine
         return text is not null && text.TryGetString(out string? value) && string.IsNullOrEmpty(value);
     }
 
-    private static bool IsMarkerEmptiedMessage(JsonRewriteNode message)
+    internal static bool IsMarkerEmptiedMessage(JsonRewriteNode message)
     {
         if (message.Kind != JsonRewriteNodeKind.ObjectValue)
         {

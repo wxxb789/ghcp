@@ -6,15 +6,15 @@ namespace Ghcp.Kernel.JsonRewrite;
 /// </summary>
 public sealed class RequestFacts
 {
-    private readonly Dictionary<string, Dictionary<JsonPatchPredicate, HashSet<int>>> _arrayRemovals =
-        new(StringComparer.Ordinal);
+    private Dictionary<string, Dictionary<JsonPatchPredicate, HashSet<int>>>? _arrayRemovals;
 
-    private readonly HashSet<(string Path, JsonPatchPredicate Predicate)> _pathMarks = [];
+    private HashSet<(string Path, JsonPatchPredicate Predicate)>? _pathMarks;
 
-    private readonly Dictionary<(string Path, string Name), string> _values = [];
+    private Dictionary<(string Path, string Name), string>? _values;
 
     public void MarkArrayElementRemoved(string arrayPath, JsonPatchPredicate predicate, int index)
     {
+        _arrayRemovals ??= new Dictionary<string, Dictionary<JsonPatchPredicate, HashSet<int>>>(StringComparer.Ordinal);
         if (!_arrayRemovals.TryGetValue(arrayPath, out Dictionary<JsonPatchPredicate, HashSet<int>>? predicates))
         {
             predicates = [];
@@ -31,20 +31,33 @@ public sealed class RequestFacts
     }
 
     public bool HasArrayRemovalMarks(string arrayPath, JsonPatchPredicate predicate) =>
-        _arrayRemovals.TryGetValue(arrayPath, out Dictionary<JsonPatchPredicate, HashSet<int>>? predicates)
+        _arrayRemovals is not null
+        && _arrayRemovals.TryGetValue(arrayPath, out Dictionary<JsonPatchPredicate, HashSet<int>>? predicates)
         && predicates.ContainsKey(predicate);
 
+    public bool HasAnyArrayRemovalMarks => _arrayRemovals is not null && _arrayRemovals.Count > 0;
+
     public bool IsArrayElementRemoved(string arrayPath, JsonPatchPredicate predicate, int index) =>
-        _arrayRemovals.TryGetValue(arrayPath, out Dictionary<JsonPatchPredicate, HashSet<int>>? predicates)
+        _arrayRemovals is not null
+        && _arrayRemovals.TryGetValue(arrayPath, out Dictionary<JsonPatchPredicate, HashSet<int>>? predicates)
         && predicates.TryGetValue(predicate, out HashSet<int>? indices)
         && indices.Contains(index);
 
-    public void MarkPath(string path, JsonPatchPredicate predicate) => _pathMarks.Add((path, predicate));
+    public void MarkPath(string path, JsonPatchPredicate predicate)
+    {
+        _pathMarks ??= [];
+        _pathMarks.Add((path, predicate));
+    }
 
-    public bool IsPathMarked(string path, JsonPatchPredicate predicate) => _pathMarks.Contains((path, predicate));
+    public bool IsPathMarked(string path, JsonPatchPredicate predicate) =>
+        _pathMarks is not null && _pathMarks.Contains((path, predicate));
 
-    public void SetValue(string path, string name, string value) => _values[(path, name)] = value;
+    public void SetValue(string path, string name, string value)
+    {
+        _values ??= [];
+        _values[(path, name)] = value;
+    }
 
     public string? GetValue(string path, string name) =>
-        _values.TryGetValue((path, name), out string? value) ? value : null;
+        _values is not null && _values.TryGetValue((path, name), out string? value) ? value : null;
 }

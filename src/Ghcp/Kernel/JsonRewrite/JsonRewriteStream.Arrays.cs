@@ -1,0 +1,548 @@
+using System.Buffers;
+using System.Text.Json;
+
+namespace Ghcp.Kernel.JsonRewrite;
+
+internal sealed partial class JsonRewriteStream
+{
+    private void WriteArrayFrame(
+        Utf8JsonWriter writer,
+        ReadOnlyMemory<byte> value,
+        ref bool changed,
+        int depth,
+        int start,
+        int end,
+        bool parentAssistantWithToolCalls)
+    {
+        _ = parentAssistantWithToolCalls;
+        ArrayEntry[] entries = ArrayPool<ArrayEntry>.Shared.Rent(16);
+        int count = 0;
+        try
+        {
+            CollectArrayEntries(value, ref entries, ref count, start, depth);
+            ArrayTarget target = ArrayTarget.Other;
+            if (depth > 0 && !_path[depth - 1].IsArray)
+            {
+                if (PathEntryNameEquals(_path[depth - 1], "messages"))
+                {
+                    target = ArrayTarget.Messages;
+                }
+                else if (PathEntryNameEquals(_path[depth - 1], "content"))
+                {
+                    target = ArrayTarget.Content;
+                }
+            }
+
+            ApplyArrayStructuralOps(entries, ref count, depth, start, end, target, ref changed);
+
+            writer.WriteStartArray();
+            for (int index = 0; index < count; index++)
+            {
+                ArrayEntry entry = entries[index];
+                PushIndex(index);
+                WriteValue(writer, entry.Value, ref changed, depth + 1, entry.StartOp, end, parentAssistantWithToolCalls: false);
+                Pop();
+            }
+
+            writer.WriteEndArray();
+        }
+        finally
+        {
+            ArrayPool<ArrayEntry>.Shared.Return(entries, clearArray: false);
+        }
+    }
+
+    private static void CollectArrayEntries(
+        ReadOnlyMemory<byte> value,
+        ref ArrayEntry[] entries,
+        ref int count,
+        int start,
+        int depth)
+    {
+        int capacity = entries.Length;
+        var reader = new Utf8JsonReader(value.Span, ReaderOptions);
+        if (!reader.Read() || reader.TokenType != JsonTokenType.StartArray)
+        {
+            throw new JsonException("invalid array");
+        }
+
+        while (reader.Read())
+        {
+            if (reader.TokenType == JsonTokenType.EndArray)
+            {
+                break;
+            }
+
+            JsonTokenType valueKind = reader.TokenType;
+            int valueStart = (int)reader.TokenStartIndex;
+            if (valueKind is JsonTokenType.StartObject or JsonTokenType.StartArray)
+            {
+                reader.Skip();
+            }
+
+            int valueEnd = (int)reader.BytesConsumed;
+            if (count == capacity)
+            {
+                ArrayEntry[] larger = ArrayPool<ArrayEntry>.Shared.Rent(capacity * 2);
+                entries.AsSpan(0, count).CopyTo(larger);
+                ArrayPool<ArrayEntry>.Shared.Return(entries, clearArray: false);
+                entries = larger;
+                capacity = larger.Length;
+            }
+
+            entries[count++] = new ArrayEntry
+            {
+                Value = value.Slice(valueStart, valueEnd - valueStart),
+                Kind = valueKind,
+                StartOp = start,
+            };
+        }
+
+        if (depth == 0 && reader.Read())
+        {
+            throw new JsonException("trailing data");
+        }
+    }
+
+    private void ApplyArrayStructuralOps(
+        ArrayEntry[] entries,
+        ref int count,
+        int depth,
+        int start,
+        int end,
+        ArrayTarget target,
+        ref bool changed)
+    {
+        for (int index = start; index < end; index++)
+        {
+            JsonRewriteOp op = _ops[index];
+            if (!IsBodyOp(op))
+            {
+                continue;
+            }
+
+            int length = op.Path.Segments.Length;
+            if (length < depth || !PrefixMatches(op, depth))
+            {
+                continue;
+            }
+
+            if (length == depth)
+            {
+                if (op.Kind == JsonRewriteOpKind.RemoveArrayElementsWhere)
+                {
+                    ApplyRemoveArrayElements(entries, ref count, depth, target, op.Predicate, index, ref changed);
+                }
+
+                continue;
+            }
+
+            if (length != depth + 1)
+            {
+                continue;
+            }
+
+            JsonPathSegment last = op.Path.Segments[depth];
+            if (!last.IsArray)
+            {
+                continue;
+            }
+
+            switch (op.Kind)
+            {
+                case JsonRewriteOpKind.RemoveAtPath:
+                    ApplyRemoveArrayElementsByPath(entries, ref count, depth, target, last, op.Predicate, index, ref changed);
+                    break;
+                case JsonRewriteOpKind.SetAtPath:
+                    ApplySetArrayElement(entries, count, last, op.Value!.Encoded, depth, index, ref changed);
+                    break;
+            }
+        }
+    }
+
+    private void ApplyRemoveArrayElements(
+        ArrayEntry[] entries,
+        ref int count,
+        int depth,
+        ArrayTarget target,
+        JsonPatchPredicate predicate,
+        int opIndex,
+        ref bool changed)
+    {
+        string? path = null;
+        bool useFacts = false;
+        if (_facts is not null && _facts.HasAnyArrayRemovalMarks)
+        {
+            path = BuildConcretePath();
+            useFacts = _facts.HasArrayRemovalMarks(path, predicate);
+        }
+
+        int write = 0;
+        for (int read = 0; read < count; read++)
+        {
+            ArrayEntry entry = entries[read];
+            bool remove;
+            if (useFacts)
+            {
+                remove = _facts!.IsArrayElementRemoved(path!, predicate, read);
+            }
+            else
+            {
+                PushIndex(read);
+                try
+                {
+                    remove = ShouldRemoveArrayElement(entry, depth + 1, target, predicate, opIndex, ref changed);
+                }
+                finally
+                {
+                    Pop();
+                }
+            }
+
+            if (remove)
+            {
+                changed = true;
+                continue;
+            }
+
+            if (write != read)
+            {
+                entries[write] = entries[read];
+            }
+
+            write++;
+        }
+
+        if (write != count)
+        {
+            count = write;
+        }
+    }
+
+    private void ApplyRemoveArrayElementsByPath(
+        ArrayEntry[] entries,
+        ref int count,
+        int depth,
+        ArrayTarget target,
+        JsonPathSegment segment,
+        JsonPatchPredicate predicate,
+        int opIndex,
+        ref bool changed)
+    {
+        int write = 0;
+        for (int read = 0; read < count; read++)
+        {
+            bool selected = segment.IsWildcard || segment.Index == read;
+            bool remove = false;
+            if (selected)
+            {
+                PushIndex(read);
+                try
+                {
+                    remove = ShouldRemoveArrayElement(entries[read], depth + 1, target, predicate, opIndex, ref changed);
+                }
+                finally
+                {
+                    Pop();
+                }
+            }
+
+            if (remove)
+            {
+                changed = true;
+                continue;
+            }
+
+            if (write != read)
+            {
+                entries[write] = entries[read];
+            }
+
+            write++;
+        }
+
+        count = write;
+    }
+
+    private void ApplySetArrayElement(
+        ArrayEntry[] entries,
+        int count,
+        JsonPathSegment segment,
+        ReadOnlyMemory<byte> encoded,
+        int depth,
+        int opIndex,
+        ref bool changed)
+    {
+        for (int index = 0; index < count; index++)
+        {
+            if (!segment.IsWildcard && segment.Index != index)
+            {
+                continue;
+            }
+
+            ArrayEntry entry = entries[index];
+            bool earlierRelevant = entry.StartOp < opIndex && HasArrayElementRelevantOp(entry, depth, opIndex);
+            if (!earlierRelevant && entry.Value.Span.SequenceEqual(encoded.Span))
+            {
+                continue;
+            }
+
+            entries[index].Value = encoded;
+            entries[index].Kind = ReadFirstTokenKind(encoded.Span);
+            entries[index].StartOp = opIndex + 1;
+            changed = true;
+        }
+    }
+
+    private bool HasArrayElementRelevantOp(ArrayEntry entry, int depth, int opIndex)
+    {
+        PushIndex(0);
+        try
+        {
+            return HasRelevantOpBetween(entry.Kind, depth + 1, entry.StartOp, opIndex);
+        }
+        finally
+        {
+            Pop();
+        }
+    }
+
+    private bool ShouldRemoveArrayElement(
+        ArrayEntry entry,
+        int elementDepth,
+        ArrayTarget target,
+        JsonPatchPredicate predicate,
+        int opIndex,
+        ref bool changed)
+    {
+        if (predicate == JsonPatchPredicate.SubagentMarkerEmptied
+            && TryFastMarkerEmptied(target, entry.Value, out bool definitive))
+        {
+            return definitive;
+        }
+
+        ReadOnlyMemory<byte> current = entry.Value;
+        if (entry.StartOp < opIndex && HasRelevantOpBetween(entry.Kind, elementDepth, entry.StartOp, opIndex))
+        {
+            current = Materialize(entry.Value, elementDepth, entry.StartOp, opIndex, parentAssistantWithToolCalls: false, ref changed);
+        }
+
+        return predicate switch
+        {
+            JsonPatchPredicate.None => true,
+            JsonPatchPredicate.Null => ReadFirstTokenKind(current.Span) == JsonTokenType.Null,
+            JsonPatchPredicate.Falsy => IsJsFalsyRaw(current),
+            JsonPatchPredicate.ChatDeltaRoleDropped => IsNullOrFalsyStringOrDeveloperRaw(current),
+            JsonPatchPredicate.SubagentMarkerEmptied => EvaluateMarkerEmptiedDom(target, current),
+            _ => _facts is not null && _facts.IsArrayElementRemoved(BuildConcretePath(), predicate, 0),
+        };
+    }
+
+    private static bool TryFastMarkerEmptied(ArrayTarget target, ReadOnlyMemory<byte> value, out bool result)
+    {
+        result = false;
+        if (target == ArrayTarget.Messages)
+        {
+            var reader = new Utf8JsonReader(value.Span, ReaderOptions);
+            if (!reader.Read() || reader.TokenType != JsonTokenType.StartObject)
+            {
+                return false;
+            }
+
+            while (reader.Read() && reader.TokenType == JsonTokenType.PropertyName)
+            {
+                bool isContent = reader.ValueTextEquals("content"u8);
+                if (!reader.Read())
+                {
+                    return false;
+                }
+
+                if (isContent)
+                {
+                    if (reader.TokenType != JsonTokenType.String)
+                    {
+                        return false;
+                    }
+
+                    ReadOnlySpan<byte> raw = reader.ValueSpan;
+                    if (!raw.IsEmpty && raw.IndexOf((byte)'\\') < 0 && raw.IndexOf(SubagentMarkerText.PrefixUtf8) < 0)
+                    {
+                        result = false;
+                        return true;
+                    }
+
+                    return false;
+                }
+
+                if (reader.TokenType is JsonTokenType.StartObject or JsonTokenType.StartArray)
+                {
+                    reader.Skip();
+                }
+            }
+
+            return false;
+        }
+
+        if (target == ArrayTarget.Content)
+        {
+            var reader = new Utf8JsonReader(value.Span, ReaderOptions);
+            if (!reader.Read() || reader.TokenType != JsonTokenType.StartObject)
+            {
+                return false;
+            }
+
+            bool typeText = false;
+            bool typeKnown = false;
+            bool textPlainNonEmpty = false;
+            bool textSeen = false;
+            while (reader.Read() && reader.TokenType == JsonTokenType.PropertyName)
+            {
+                bool isType = reader.ValueTextEquals("type"u8);
+                bool isText = reader.ValueTextEquals("text"u8);
+                if (!reader.Read())
+                {
+                    return false;
+                }
+
+                if (isType)
+                {
+                    typeKnown = reader.TokenType == JsonTokenType.String;
+                    typeText = typeKnown && reader.ValueTextEquals("text"u8);
+                    if (!typeKnown)
+                    {
+                        return false;
+                    }
+                }
+                else if (isText)
+                {
+                    textSeen = true;
+                    if (reader.TokenType == JsonTokenType.String)
+                    {
+                        ReadOnlySpan<byte> raw = reader.ValueSpan;
+                        textPlainNonEmpty = !raw.IsEmpty && raw.IndexOf((byte)'\\') < 0 && raw.IndexOf(SubagentMarkerText.PrefixUtf8) < 0;
+                        if (!textPlainNonEmpty)
+                        {
+                            return false;
+                        }
+                    }
+                    else
+                    {
+                        return false;
+                    }
+                }
+
+                if (reader.TokenType is JsonTokenType.StartObject or JsonTokenType.StartArray)
+                {
+                    reader.Skip();
+                }
+            }
+
+            if (typeKnown && !typeText)
+            {
+                result = false;
+                return true;
+            }
+
+            if (typeText && textSeen && textPlainNonEmpty)
+            {
+                result = false;
+                return true;
+            }
+
+            return false;
+        }
+
+        return false;
+    }
+
+    private static bool EvaluateMarkerEmptiedDom(ArrayTarget target, ReadOnlyMemory<byte> value)
+    {
+        JsonRewriteParseResult parsed = JsonRewriteParser.Parse(value, rejectDuplicateKeys: false);
+        if (!parsed.Success)
+        {
+            return false;
+        }
+
+        return target switch
+        {
+            ArrayTarget.Messages => JsonRewriteEngine.IsMarkerEmptiedMessage(parsed.Root!),
+            ArrayTarget.Content => JsonRewriteEngine.IsEmptyTextPart(parsed.Root!),
+            _ => false,
+        };
+    }
+
+    private static bool IsJsFalsyRaw(ReadOnlyMemory<byte> value)
+    {
+        var reader = new Utf8JsonReader(value.Span, ReaderOptions);
+        if (!reader.Read())
+        {
+            return false;
+        }
+
+        return reader.TokenType switch
+        {
+            JsonTokenType.Null or JsonTokenType.False => true,
+            JsonTokenType.Number => reader.TryGetDouble(out double number) && number == 0,
+            JsonTokenType.String => reader.ValueSpan.IsEmpty,
+            _ => false,
+        };
+    }
+
+    private static bool IsNullOrFalsyStringOrDeveloperRaw(ReadOnlyMemory<byte> value)
+    {
+        var reader = new Utf8JsonReader(value.Span, ReaderOptions);
+        if (!reader.Read())
+        {
+            return false;
+        }
+
+        return reader.TokenType switch
+        {
+            JsonTokenType.Null or JsonTokenType.False => true,
+            JsonTokenType.Number => reader.TryGetDouble(out double number) && number == 0,
+            JsonTokenType.String => reader.ValueSpan.IsEmpty || reader.ValueTextEquals("developer"u8),
+            _ => false,
+        };
+    }
+
+    private static bool IsEmptyArray(ReadOnlyMemory<byte> value)
+    {
+        var reader = new Utf8JsonReader(value.Span, ReaderOptions);
+        return reader.Read()
+            && reader.TokenType == JsonTokenType.StartArray
+            && reader.Read()
+            && reader.TokenType == JsonTokenType.EndArray;
+    }
+
+    private static bool StringTokenEquals(ReadOnlyMemory<byte> value, ReadOnlySpan<byte> expected)
+    {
+        var reader = new Utf8JsonReader(value.Span, ReaderOptions);
+        return reader.Read() && reader.TokenType == JsonTokenType.String && reader.ValueTextEquals(expected);
+    }
+
+    private static int ArrayElementCount(ReadOnlyMemory<byte> value)
+    {
+        var reader = new Utf8JsonReader(value.Span, ReaderOptions);
+        if (!reader.Read() || reader.TokenType != JsonTokenType.StartArray)
+        {
+            return 0;
+        }
+
+        int count = 0;
+        while (reader.Read())
+        {
+            if (reader.TokenType == JsonTokenType.EndArray)
+            {
+                return count;
+            }
+
+            count++;
+            if (reader.TokenType is JsonTokenType.StartObject or JsonTokenType.StartArray)
+            {
+                reader.Skip();
+            }
+        }
+
+        return count;
+    }
+}

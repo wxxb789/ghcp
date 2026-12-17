@@ -115,6 +115,86 @@ public sealed class CopilotChatWireRequestTests
             s1Expected.RootElement)).IsTrue();
     }
 
+    [Test, Timeout(10_000)]
+    public async Task StreamingPathMatchesDomPathForEveryFixture(CancellationToken ct)
+    {
+        string directory = FixtureJson.FixtureDirectory("CopilotChatWire");
+        int cases = 0;
+        foreach (string caseName in CaseNames())
+        {
+            byte[] requestBody = await File.ReadAllBytesAsync(Path.Combine(directory, caseName + ".in.json"), ct);
+            using JsonDocument meta = FixtureJson.ReadDocument(Path.Combine(directory, caseName + ".meta.json"));
+            OpenAiChatValidationResult validation = OpenAiChatRequestValidator.Validate(requestBody, "application/json");
+            await Assert.That(validation.Error is null).IsTrue();
+            OpenAiChatRequestFacts facts = validation.Facts!;
+            ModelResolver resolver = await CreateResolverAsync(meta.RootElement, ct);
+            ModelResolutionResult resolution = resolver.Resolve(facts.Model);
+            CopilotRequestContext context = CopilotRequestContext.Read(ReadHeaders(meta.RootElement.GetProperty("inboundHeaders")));
+            CopilotChatPatchPlan plan = CopilotChatPatchPlan.Build(facts, resolution, context);
+
+            using var buffer = new JsonRewriteBuffer(Math.Max(256, requestBody.Length + 64));
+            JsonRewriteResult streaming = JsonStreamRewriter.RewriteInto(
+                requestBody,
+                plan.RequestOps,
+                facts.GenericFacts,
+                headers: null,
+                buffer);
+            JsonRewriteResult dom = JsonStreamRewriter.RewriteDocument(
+                facts.Root,
+                requestBody,
+                facts.HadBom,
+                plan.RequestOps,
+                facts.GenericFacts);
+            await Assert.That(streaming.BodyChanged).IsEqualTo(dom.BodyChanged).Because(caseName);
+            await Assert.That(streaming.Body.Span.SequenceEqual(dom.Body.Span)).IsTrue()
+                .Because($"{caseName}: streaming {Encoding.UTF8.GetString(streaming.Body.Span)} dom {Encoding.UTF8.GetString(dom.Body.Span)}");
+            cases++;
+        }
+
+        await Assert.That(cases).IsGreaterThanOrEqualTo(60);
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task S1RequestPathAllocatesUnderFourKilobytes(CancellationToken ct)
+    {
+        string path = Path.Combine(FindRepoRoot(), "bench", "scenarios", "s1", "request.json");
+        byte[] requestBody = await File.ReadAllBytesAsync(path, ct);
+        CopilotRequestContext context = CopilotRequestContext.Read(new HeaderDictionary());
+        int sink = 0;
+
+        void Run()
+        {
+            OpenAiChatValidationResult validation = OpenAiChatRequestValidator.Validate(requestBody, "application/json");
+            OpenAiChatRequestFacts facts = validation.Facts!;
+            var resolution = new ModelResolutionResult(facts.Model, facts.Model, null);
+            CopilotChatPatchPlan plan = CopilotChatPatchPlan.Build(facts, resolution, context);
+            using var buffer = new JsonRewriteBuffer(Math.Max(256, requestBody.Length + 64));
+            JsonRewriteResult result = JsonStreamRewriter.RewriteInto(
+                requestBody,
+                plan.RequestOps,
+                facts.GenericFacts,
+                headers: null,
+                buffer);
+            sink += result.Body.Length;
+        }
+
+        for (int iteration = 0; iteration < 256; iteration++)
+        {
+            Run();
+        }
+
+        long before = GC.GetAllocatedBytesForCurrentThread();
+        for (int iteration = 0; iteration < 256; iteration++)
+        {
+            Run();
+        }
+
+        long bytesPerRequest = (GC.GetAllocatedBytesForCurrentThread() - before) / 256;
+        await Assert.That(bytesPerRequest).IsLessThanOrEqualTo(4096)
+            .Because($"S1 request path allocated {bytesPerRequest} B/request");
+        await Assert.That(sink).IsGreaterThan(0);
+    }
+
     private static async Task AssertIntegrity(string caseName, string directory, JsonElement meta, string expectedText)
     {
         await AssertDeltaIds(caseName, meta);
