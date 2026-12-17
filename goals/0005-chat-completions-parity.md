@@ -1,6 +1,6 @@
 # 0005 - Chat Completions parity: passthrough-patched tier, Copilot chat shaping, ingest validation
 
-Status: Ready (refined 2026-12-17; revised after contract review r1)
+Status: Done (2026-12-18, PR #15); was Ready (refined 2026-12-17; revised after contract review r1)
 Prerequisite: [0004](0004-config-catalog-operator-routes.md) accepted (PR #9). Branch from `main` after #9 merges;
 0002b (`ba31441`) and 0002c (mutation evidence guard) are on `main` before this goal merges. Not stacked on 0004c:
 nothing here needs trust anchors or SOCKS. If 0004c or 0004b merge first, rebase onto them.
