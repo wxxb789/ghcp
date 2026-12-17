@@ -115,6 +115,77 @@ public sealed class GhcpConfigResilienceTests
     }
 
     [Test]
+    public async Task ALoneSurrogateInAPendingStringWarnsDefaultsItAndKeepsSiblings()
+    {
+        (GhcpConfigFile file, List<string> warnings) = await ReadAsync(
+            """{"smallModel":"\uD800","compactUseSmallModel":true}""");
+
+        await Assert.That(file.SmallModel).IsNull();
+        await Assert.That(file.CompactUseSmallModel).IsTrue();
+        await Assert.That(warnings.Count).IsEqualTo(1);
+        await Assert.That(warnings[0].Contains("smallModel: the string for smallModel is not valid UTF-16", StringComparison.Ordinal)).IsTrue();
+        await Assert.That(warnings[0].EndsWith("Using defaults for invalid fields.", StringComparison.Ordinal)).IsTrue();
+    }
+
+    [Test]
+    public async Task ALoneSurrogateInAUsedStringWarnsDefaultsTheFieldAndKeepsSiblings()
+    {
+        (GhcpConfigFile file, List<string> warnings) = await ReadAsync(
+            """{"modelFallback":{"claudeOpus":"\uD800","claudeSonnet":"fallback"},"smallModel":"kept"}""");
+
+        await Assert.That(file.ModelFallback).IsNull();
+        await Assert.That(file.SmallModel).IsEqualTo("kept");
+        await Assert.That(warnings.Count).IsEqualTo(1);
+        await Assert.That(warnings[0].Contains("modelFallback: the string for claudeOpus is not valid UTF-16", StringComparison.Ordinal)).IsTrue();
+        await Assert.That(file.PresentKeys.Contains("modelFallback")).IsFalse();
+    }
+
+    [Test]
+    [Arguments("""{"overloadFallbacks":{"\uD800":"m"}}""", "overloadFallbacks")]
+    [Arguments("""{"modelReasoningEfforts":{"\uD800":"low"}}""", "modelReasoningEfforts")]
+    [Arguments("""{"modelFallback":{"claudeOpus":"x","\uD800":1}}""", "modelFallback")]
+    [Arguments("""{"responsesApiParameterFilters":[{"models":["m"],"params":["temperature"],"\uD800":1}]}""", "responsesApiParameterFilters")]
+    public async Task ALoneSurrogateInAnObjectKeyWarnsAndKeepsSiblings(string text, string key)
+    {
+        (GhcpConfigFile file, List<string> warnings) = await ReadAsync(text);
+
+        await Assert.That(file.PresentKeys.Contains(key)).IsFalse();
+        await Assert.That(warnings.Count).IsEqualTo(1);
+        await Assert.That(warnings[0].Contains(key + ":", StringComparison.Ordinal)).IsTrue();
+        await Assert.That(warnings[0].Contains("not valid UTF-16", StringComparison.Ordinal)).IsTrue();
+        await Assert.That(warnings[0].EndsWith("Using defaults for invalid fields.", StringComparison.Ordinal)).IsTrue();
+    }
+
+    [Test]
+    [Arguments("""{"accountRouting":{"baseHostname":"\uD800","defaultAccount":"a"}}""", "config.json accountRouting is invalid: the string for baseHostname is not valid UTF-16")]
+    [Arguments("""{"accountRouting":{"\uD800":1}}""", "config.json accountRouting is invalid: unrecognized key that is not valid UTF-16")]
+    [Arguments("""{"accountRouting":{"baseHostname":"b.localhost","defaultAccount":"a","hostnames":{"\uD800":"a"}}}""", "config.json accountRouting is invalid: a hostnames key is not valid UTF-16")]
+    [Arguments("""{"accountRouting":{"baseHostname":"b.localhost","defaultAccount":"a","hostnames":{"x.localhost":"\uD800"}}}""", "config.json accountRouting is invalid: the string for hostnames.x.localhost is not valid UTF-16")]
+    [Arguments("""{"m365":{"endpoint":"\uD800"}}""", "config.json m365 is invalid: the endpoint URL is not valid UTF-16")]
+    [Arguments("""{"m365":{"\uD800":1}}""", "config.json m365 is invalid: a key of m365 is not valid UTF-16")]
+    [Arguments("""{"githubApiBaseUrl":"\uD800"}""", "config.json githubApiBaseUrl is invalid: the string for githubApiBaseUrl is not valid UTF-16")]
+    [Arguments("""{"githubBaseUrl":"\uD800"}""", "config.json githubBaseUrl is invalid: the string for githubBaseUrl is not valid UTF-16")]
+    public async Task ALoneSurrogateInARefusedKeyIsTheControlledConfigurationError(string text, string expected)
+    {
+        using var sandbox = ConfigSandbox.Text(text);
+        var warnings = new List<string>();
+        GhcpConfigurationException? caught = null;
+        try
+        {
+            await new ConfigFileReader(new PlainFileStore())
+                .ReadAsync(sandbox.ConfigPath, warnings.Add, CancellationToken.None);
+        }
+        catch (GhcpConfigurationException ex)
+        {
+            caught = ex;
+        }
+
+        await Assert.That(caught).IsNotNull();
+        await Assert.That(caught!.Message).IsEqualTo(expected);
+        await Assert.That(warnings.Count).IsEqualTo(0);
+    }
+
+    [Test]
     public async Task EveryTypedKeyRoundTripsIntoItsProperty()
     {
         (GhcpConfigFile file, List<string> warnings) = await ReadAsync(

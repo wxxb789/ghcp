@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Ghcp.Features.UpstreamDispatch;
+using Ghcp.Kernel.JsonText;
 using Ghcp.Kernel.UpstreamCredentials;
 
 namespace Ghcp.Features.ModelCatalog;
@@ -186,19 +187,12 @@ public sealed class ModelCatalog
         return new Index(payload.Data, byId, byNormalizedId, byId.Keys.ToHashSet(StringComparer.Ordinal));
     }
 
-    // STJ accepts a lone surrogate while parsing but throws InvalidOperationException on the first unescape:
-    // GetString for `id`, and WriteTo for the raw vendor/name the projection writes later. Unescape both here so
-    // a bad catalog becomes a ModelCatalogException instead of poisoning the cache.
+    // STJ accepts a lone surrogate while parsing but throws on the first unescape (`id` here, the raw
+    // vendor/name the projection writes later). Unescape both here so a bad catalog becomes a
+    // ModelCatalogException instead of poisoning the cache.
     private static string ReadCatalogString(JsonElement value, string description)
     {
-        try
-        {
-            return value.GetString()!;
-        }
-        catch (InvalidOperationException)
-        {
-            throw InvalidUtf16(description);
-        }
+        return JsonText.TryReadString(value, out string text) ? text : throw InvalidUtf16(description);
     }
 
     private static void ValidateCatalogStrings(JsonElement value, string description)
@@ -212,11 +206,7 @@ public sealed class ModelCatalog
             case JsonValueKind.Object:
                 foreach (JsonProperty property in value.EnumerateObject())
                 {
-                    try
-                    {
-                        _ = property.Name;
-                    }
-                    catch (InvalidOperationException)
+                    if (!JsonText.TryReadName(property, out _))
                     {
                         throw InvalidUtf16(description);
                     }

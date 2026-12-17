@@ -10,9 +10,11 @@ re-run on the committed head, and the proxy tests delete the temp log directorie
 fix-round-8 (Opus r9 P2-1 and Codex P2 on `0103770`: a lone-surrogate catalog string maps to the
 controlled catalog error, and proxy credentials are keyed by scheme, host and effective port) and
 fix-round-9 (Opus r10 F1/F2: the credential table is built once by `Create`, so concurrent requests only
-read it, and a host test proves the per-proxy key under concurrent lookups) trees. Host:
+read it, and a host test proves the per-proxy key under concurrent lookups) and fix-round-10 (the operator
+Codex P2 lone-surrogate class across every untrusted JSON read in `src/`, plus Opus r11 F3: the scheduled
+refresh timer could be registered behind a clock jump, which is what timed out `SecretHygieneTests`) trees. Host:
 Windows 11 (win-x64), .NET SDK 11.0.101; Node v26.15.0; Linux container checks in Docker. The counts and
-gate block below are from the fix-round-9 tree.
+gate block below are from the fix-round-10 tree.
 
 ## Cut line (pre-agreed, exercised)
 
@@ -30,8 +32,8 @@ self-contained clauses moved under the pre-agreed cut line. No proof row failed 
 | Check | Command | Exit |
 |---|---|---|
 | Build (Release, warnings as errors) | `NuGetAudit=false dotnet build Ghcp.slnx -c Release` | 0 |
-| JIT CodecTests | `NuGetAudit=false dotnet test tests/Ghcp.CodecTests -c Release` | 0, 272/272 |
-| JIT HostTests | `NuGetAudit=false dotnet test tests/Ghcp.HostTests -c Release` | 0, 269/269 |
+| JIT CodecTests | `NuGetAudit=false dotnet test tests/Ghcp.CodecTests -c Release` | 0, 288/288 |
+| JIT HostTests | `NuGetAudit=false dotnet test tests/Ghcp.HostTests -c Release` | 0, 274/274 |
 | Linux container JIT tests (non-root `1000:1000`) | `dotnet test tests/Ghcp.CodecTests -c Release -p:RestoreLockedMode=true`; `dotnet test tests/Ghcp.HostTests -c Release -p:RestoreLockedMode=true` | not re-run in the apply or fix-round-3 work; last recorded on the pre-apply tree: 0, Codec 185/185; Host 133/133 |
 | Linux container smoke (non-root `1000:1000`) | `dotnet fsi --exec build.fsx smoke --no-publish` | not re-run in the apply or fix-round-3 work; last recorded 0, 17 checks |
 | Harness compile | `CI= NuGetAudit=false dotnet fsi build.fsx -- harness-compile` | 0 (host exports `CI=true`, which demands the pinned .NET 10 SDK 10.0.405; with `CI=` the harness compiles against ref pack 10.0.16 without a download) |
@@ -39,7 +41,7 @@ self-contained clauses moved under the pre-agreed cut line. No proof row failed 
 | Full gate | `CI= NuGetAudit=false dotnet fsi build.fsx gate` | 0, 19/19 checks PASS |
 
 The 0002b egress detector reports 0 violations and 0 pending activities for every suite it now wraps:
-codec 272 tests (`2` loopback connects), host 269 tests (`107` loopback connects), and the AOT codec run
+codec 288 tests (`2` loopback connects), host 274 tests (`107` loopback connects), and the AOT codec run
 (`2` loopback connects), all with `self-check passed`. The canary (`test-egress`) passes 30/30 cases.
 The 28 codec cases from 0002b are its `EgressClassifierTests` (26, parameterized) and `InFlightTrackerTests`
 (2), and the two host cases are `AuthEnvProxyTests`; fix-round-7 adds
@@ -49,7 +51,11 @@ from 88). Fix-round-8 adds 10 codec cases (six lone-surrogate parameter rows, on
 row and three credential-key rows; codec 272 from 262) and four host cases (`CatalogInvalidStringTests` 3,
 `ProxyCredentialTests` 1; host 268 from 264, 107 loopback connects from 93). Fix-round-9 adds one host
 case (`ProxyCredentialTests.ConcurrentRequestsKeepEachSchemesOwnProxyCredential`, no sockets; host 269
-from 268, 107 loopback connects unchanged).
+from 268, 107 loopback connects unchanged). Fix-round-10 adds 16 codec cases (`GhcpConfigResilienceTests`
+14: two string rows, four object-key rows, eight hard-fail-key rows; `ConfigFileReaderTests` 1; the
+`GitHubTokenStoreTests` surrogate parameter row 1; codec 288 from 272) and five host cases
+(`TokenExchangeTests` 2, `DeviceFlowTests` 1, `CopilotTokenLeaseScheduleTests` 1, `UpstreamFailureTests` 1,
+no new sockets; host 274 from 269, 107 loopback connects unchanged).
 
 `CI=` is unset only for the local harness precheck described in AGENTS.md; `NuGetAudit=false` is only in this
 process environment. Nothing in the tree sets either.
@@ -67,8 +73,8 @@ stdout). The Linux smoke's signal cases exercised both `kill(pid, SIGINT)` and `
 PASS build            Release, warnaserror, locked restore
 PASS format           no formatting changes
 PASS harness-compile  harness compiled for net10.0 with no targeting-pack download (SDK 11.0.101; ref pack 10.0.16)
-PASS loc-guard        0 findings, 323 source files
-PASS naming-guard     0 findings, 289 C# files
+PASS loc-guard        0 findings, 325 source files
+PASS naming-guard     0 findings, 291 C# files
 PASS platform-guard   0 findings
 PASS slice-deps-guard 0 findings
 PASS workflow-guard   0 findings
@@ -79,17 +85,100 @@ PASS secret-log-guard 0 findings
 PASS egress-guard     0 findings, 4 files under tests/
 PASS secrets          no leaks (gitleaks)
 PASS self-test        113 guard cases
-PASS test             codec: 272 tests, 0 failed (egress 0 violations, 2 loopback connects); host: 269 tests, 0 failed (egress 0 violations, 107 loopback connects)
-PASS test-aot         JIT 272/0 failed; AOT 272/0 failed (31.85 MB)  -> equal counts, both egress clean
+PASS test             codec: 288 tests, 0 failed (egress 0 violations, 2 loopback connects); host: 274 tests, 0 failed (egress 0 violations, 107 loopback connects)
+PASS test-aot         JIT 288/0 failed; AOT 288/0 failed (31.90 MB)  -> equal counts, both egress clean
 PASS test-egress      30 cases, 0 failed
 PASS smoke            20 smoke checks
 ```
 
 `build`/`format`/`harness-compile`/guards/`test`/`test-aot`/`test-egress`/`smoke` all PASS (19 checks). The JIT
-and AOT CodecTests counts are equal (272). No IL2xxx/IL3xxx warning: `build` is `warnaserror` and `test-aot` passed.
+and AOT CodecTests counts are equal (288). No IL2xxx/IL3xxx warning: `build` is `warnaserror` and `test-aot` passed.
 The run above is the gate with `CI=` unset for the local harness precheck (see the commands table); the
 literal host command `dotnet fsi build.fsx gate` with the host's exported `CI=true` fails only
-`harness-compile` on the missing pinned .NET 10 SDK (host problem, documented in AGENTS.md).
+`harness-compile` on the missing pinned .NET 10 SDK (host problem, documented in AGENTS.md). One earlier
+gate run of this round failed `test-egress` and `smoke` on `vswhere.exe failed to locate Visual Studio`
+while `test-aot` passed in the same run; `vswhere -latest -products '*'` then printed no installation and a
+direct product publish failed twice, then succeeded (43.9 s), and the re-run above published the canary and
+the product binary. The host's MSVC locator is intermittent; no tree change affects it.
+The final tree (after the last device-flow assertion edit, the mutation logs and the doc edits) was
+re-checked group by group: `gate --group build` (build, format, harness-compile), `gate --group guards`
+(12 checks, gitleaks included) and `gate --group tests` (JIT, AOT, egress canary, smoke) all exited 0
+with the same numbers as the block above. One intermediate `--group tests` run failed only
+`EnvProxyTests.UserInfoReachesTheStubAsBasicProxyAuthorization` with `SocketException 10054` during
+product startup against its own loopback stub; the same suite passed standalone (274/0, 107 loopback
+connects) and in the next gate run. That test is unchanged by this round.
+
+## Fix round 10: untrusted JSON text and the scheduled-refresh timer
+
+### The class (operator Codex P2)
+
+STJ accepts a lone UTF-16 surrogate escape (`"\uD800"`) while parsing and throws
+`InvalidOperationException` only on the first unescape: `JsonElement.GetString`, `JsonProperty.Name`,
+`Utf8JsonReader.GetString`, and every lazy `JsonNode` name/value materialization. Round 8 fixed the
+catalog instance; this round audits every untrusted JSON string read in `src/` and routes each through
+its owner's controlled error. The shared reader is `src/Ghcp/Kernel/JsonText/JsonText.cs`
+(`TryReadString(JsonElement)`, `TryReadString(ref Utf8JsonReader)`, `TryReadName(JsonProperty)`); it
+returns `false` instead of throwing, and each owner picks its own message and exception type.
+
+`TryGetProperty` also unescapes sibling names, but only depending on the requested name's length (probed
+2026-12-17: names of 1-5 bytes force the unescape of an escaped sibling, 6+ bytes match raw); the
+config schema pre-checks every object with `ConfigJson.EnsureReadableNames` so the reason never depends
+on which name a lookup happens to compare.
+
+| Call site | Read | Verdict |
+|---|---|---|
+| `GhcpConfiguration/ConfigJson.Text` (+ `TextRecord`, `TextArray`) | `JsonElement.GetString` for every string key | fixed: `JsonText.TryReadString` -> `ConfigFieldException`; an ordinary key becomes an invalid field (one warning, that key defaults, siblings kept), a hard-fail key the existing exit-1 refusal |
+| `ConfigJson.TextRecord` | record key names | fixed: `JsonText.TryReadName` -> `ConfigFieldException` |
+| `ConfigJson.RequiredProperty` / `OptionalProperty` | `TryGetProperty` sibling unescape | pre-checked by `EnsureReadableNames` in every object schema (`modelFallback`, `responsesApiParameterFilters[]`, `modelRewrites[]`, `m365`, `accountRouting`, hostnames) |
+| `ConfigFileReader.ReadAsync` | top-level `JsonProperty.Name` | fixed: warn `config.json contains a key that is not valid UTF-16; the key is ignored.` and keep the other keys |
+| `AccountRoutingSchema.Parse` | unknown-key names, `hostnames` entry names and values, `baseHostname`/`defaultAccount` | fixed: `ConfigFieldException` -> `config.json accountRouting is invalid: ...` |
+| `M365EndpointSchema.Parse` | endpoint `GetString` | fixed: `config.json m365 is invalid: the endpoint URL is not valid UTF-16` |
+| `GhcpConfigKeyRegistry.ParseReasoningEfforts` | record key names | fixed: `ConfigFieldException` |
+| `GhcpConfigKeyRegistry.ParseM365` | extension key names, `endpoint`/`endpoints` lookups | `EnsureReadableNames` first; the extension loop then reads `property.Name` (already materialized) |
+| `ModelCatalog.BuildIndex` | `id`, and every nested string under `vendor`/`name`, incl. property names | switched to the shared reader; `ModelCatalogException` unchanged (delta `catalog-invalid-utf16`) |
+| `ModelsListProjection.Write` | `model.Id.GetString()` | no change: every `CopilotModel` comes from a catalog index that validated `id`/`vendor`/`name` (incl. nested names and `supported_endpoints`, where STJ itself raises `JsonException`, caught as "not valid JSON") |
+| `CopilotTokenExchange/CopilotTokenExchanger.TryReadToken` | `Utf8JsonReader.GetString` for `token` and `endpoints.api` | fixed: `null` -> the existing `token exchange failed: response does not carry a valid token` (exit 1) |
+| `GitHubDeviceFlow/GitHubDeviceFlowClient` | six `Utf8JsonReader.GetString` reads (`device_code`, `user_code`, `verification_uri`, `access_token`, `error`, `login`) | fixed: the existing "missing required fields" / "malformed response" / "does not contain login" errors (exit 1, nothing written) |
+| `GitHubTokenStore.ParseAndValidateDocument` | `JsonNode.Parse` + lazy `JsonObject` dictionary and string values | fixed: `InvalidOperationException` is a `GitHubTokenStoreException` ("carries text that is not valid UTF-16. The file was left unchanged."); the old duplicate-key walk now also materializes every name and string value (`MaterializeDocumentTree`) |
+| `UpstreamDispatch/UpstreamFailureException.IsStructured` | validity only; the raw body is relayed, but `TryGetProperty("error")` can unescape a sibling key | fixed: `InvalidOperationException` takes the non-structured fallback envelope (`{"error":{"message":<raw body>,"type":"upstream_error"}}`); bytes are relayed unchanged |
+| `UsageStatus/UsageStatusHandler.IsValidJson` | validity only; the raw body is relayed | safe: no `GetString`, bytes unchanged |
+| `GhcProxyImport/GhcProxyImporter.ConfigContainsLegacyGitHubToken` | `ValueTextEquals` + `Skip` over raw bytes | safe: raw-byte compare, no unescape |
+| `Kernel/Sse/SseFrameReader` | `Encoding.UTF8.GetString` | safe: U+FFFD replacement, escapes pass through as text |
+| STJ source generation (`CopilotModelsJsonContext`) | no `string` member except `supported_endpoints: List<string>` | safe: STJ raises `JsonException` for the surrogate, already caught as the catalog's controlled "not valid JSON" error |
+| env-sourced JSON | none: the env carries URL/token/proxy strings only | n/a |
+
+New tests: `GhcpConfigResilienceTests` (pending + used key warn/default/siblings; four object-key rows;
+eight hard-fail rows), `ConfigFileReaderTests.ALoneSurrogateInATopLevelKeyIsWarnedAndTheOtherKeysAreKept`,
+`TokenExchangeTests.ALoneSurrogateInTheTokenResponseIsAControlledExchangeError` (2 rows),
+`DeviceFlowTests.LoneSurrogateStringsInTheGitHubResponsesAreControlledErrors` (device code, poll and
+`/user`), the `GitHubTokenStoreTests.CorruptStoreGivesExactMessageAndLeavesFileByteIdentical`
+surrogate row, and
+`UpstreamFailureTests.ALoneSurrogateObjectNameInTheUpstreamErrorBodyTakesTheFallbackEnvelope`. The
+catalog tests from round 8 are unchanged and stay green through the shared reader.
+
+### Opus r11 F3: `SecretHygieneTests` timeout
+
+The scheduled refresh loop reads the absolute `_nextRefreshAt`, then registers a **relative** delay
+timer. A clock jump landing between the read and the registration leaves the timer due a whole extra
+delay late; the test's `clock.Advance(1440)` does exactly that, and the test then waits for a refresh
+that never fires. Instrumented to locate it: with the fix disabled and a 2 ms sleep inserted between the
+read and `Task.Delay`, `FullLifecycleNeverLogsTokensAndConsoleOnlyPrintsWithShowToken` timed out 6/6
+runs, and file markers showed the last phase reached was `advanced` (immediately after
+`clock.Advance`), never `refresh-observed` — the blocked await is
+`failedRefreshObserved.Task.WaitAsync(ct)`, not application start, a port or a test duration
+(`Q:/repos/ghcp-wt/g0004-mutation-logs/r11fix-09-probe-secret-hygiene-summary.txt` and the raw `-6x.txt`).
+
+Fix: after registering the timer the loop re-reads the clock under `_gate`
+(`CopilotBearerSource.DeadlineReached`); if the same schedule revision is already due, it cancels the
+relative timer and treats the delay as elapsed. A clock jump in production (sleep/resume) now refreshes
+immediately instead of one delay late.
+
+`AScheduleTimerRegisteredAfterAClockJumpFiresImmediately` makes the race deterministic with
+`JumpingFakeTimeProvider`, which advances the clock inside the 1440 s `CreateTimer` call. With the fix
+reverted the test times out at 10 s (mutation `r11fix-10`); with the fix restored it passes in ~120 ms.
+The real test ran 20 times in a loop after the fix: 20/20 passed, both parameter rows each run, 310-416 ms
+per case (20 run logs, `--no-build`, exit 0 every time). The 10 s `[Timeout]` stays unchanged — the
+cause was the timer, not the bound.
 
 ## P0-1 Windows owner-only ACL diagnosis and verification
 
@@ -116,7 +205,9 @@ their green re-run; the raw stdout+stderr pairs are under
 `command:` and `restored: <path>:<line>`. TUnit renders a parameterized argument's ASCII dots as `·`,
 so the cites below copy that rendering. All 64 round-6 re-run mutations built cleanly and failed in an
 assertion; every restored green run passed, and so did the two fix-round-7 pairs, the two fix-round-8
-pairs and the re-recorded fix-round-9 proxy pair. TUnit runs carry
+pairs, the re-recorded fix-round-9 proxy pair and the fifteen fix-round-10 logs (eleven mutations; the
+shared reader's and the config object check's mutations cover several surfaces, so each is split into
+`a`/`b`/`c` logs that were captured from the same mutated tree, one test command each). TUnit runs carry
 `--output detailed --show-test-results all`; the `r4fix-01b` and `r5fix-01b` pairs are the exception
 (`VerboseDumpMasksEditorVersionUrlUserInfoOnBothStreams` runs 16 parameter rows and prints its dump per
 case, which would exceed the 64 KiB / 600-line log cap), so their red logs carry the `failed <DisplayName>`
@@ -204,6 +295,21 @@ it the other proxy's credential — so all five are cited.
 | `null-entry` | `src/Ghcp/Features/ModelCatalog/ModelCatalog.cs:159` the null-entry guard never fires | `Ghcp.CodecTests.ModelCatalogTests.ANullCatalogEntryFailsTheLazyPathAndStartup`, `Ghcp.HostTests.CatalogNullEntryTests.StartupWithANullCatalogEntryExitsOneWithTheReason`, `Ghcp.HostTests.CatalogNullEntryTests.LazyModelsLoadOfANullEntryGivesTheErrorEnvelope` | [red](0004-config-catalog-operator-routes/mutations/null-entry.red.txt) | [green](0004-config-catalog-operator-routes/mutations/null-entry.green.txt) | red |
 | `catalog-utf16` | `src/Ghcp/Features/ModelCatalog/ModelCatalog.cs:174` the catalog string validation is dropped | `Ghcp.CodecTests.ModelCatalogTests.ALoneSurrogateInACatalogStringIsAControlledCatalogError({"data":[{"id":"\uD800"}]}, the model catalog has an id that is not valid UTF-16)`, `Ghcp.CodecTests.ModelCatalogTests.ALoneSurrogateInACatalogStringIsAControlledCatalogError({"data":[{"id":"m","vendor":{"name":"\uD800"}}]}, the model catalog has a vendor that is not valid UTF-16)`, `Ghcp.HostTests.CatalogInvalidStringTests.StartupWithALoneSurrogateIdExitsOneWithTheReason`, `Ghcp.HostTests.CatalogInvalidStringTests.StartupWithALoneSurrogateVendorExitsOneWithTheReason`, `Ghcp.HostTests.CatalogInvalidStringTests.LazyLoadOfALoneSurrogateVendorGivesTheErrorEnvelopeAndIsNotCached` | [red](0004-config-catalog-operator-routes/mutations/catalog-utf16.red.txt) | [green](0004-config-catalog-operator-routes/mutations/catalog-utf16.green.txt) | red |
 | `proxy-credential-key` | `src/Ghcp/Features/UpstreamProxyFromEnv/UpstreamProxyFromEnv.cs:267` proxy credentials are keyed by host only | `Ghcp.CodecTests.UpstreamProxyFromEnvTests.CredentialsDistinguishTheHttpProxyFromTheHttpsProxyAtTheirDefaultPorts`, `Ghcp.CodecTests.UpstreamProxyFromEnvTests.CredentialsDistinguishProxiesBySchemeAndPort`, `Ghcp.CodecTests.UpstreamProxyFromEnvTests.CredentialsDistinguishProxiesOnTwoPortsOfTheSameHost`, `Ghcp.HostTests.ProxyCredentialTests.ConcurrentRequestsKeepEachSchemesOwnProxyCredential`, `Ghcp.HostTests.ProxyCredentialTests.EachProxyStubReceivesItsOwnProxyAuthorization` | [red](0004-config-catalog-operator-routes/mutations/proxy-credential-key.red.txt) | [green](0004-config-catalog-operator-routes/mutations/proxy-credential-key.green.txt) | red |
+| `r11fix-01` | `src/Ghcp/Kernel/JsonText/JsonText.cs:22` the `JsonElement` string read drops its surrogate catch | `Ghcp.CodecTests.GhcpConfigResilienceTests.ALoneSurrogateInAPendingStringWarnsDefaultsItAndKeepsSiblings`, `Ghcp.CodecTests.GhcpConfigResilienceTests.ALoneSurrogateInAUsedStringWarnsDefaultsTheFieldAndKeepsSiblings`, and five `ALoneSurrogateInARefusedKeyIsTheControlledConfigurationError` rows (m365 endpoint, githubApiBaseUrl, githubBaseUrl, accountRouting baseHostname, hostnames value) | [red](0004-config-catalog-operator-routes/mutations/r11fix-01-config-string.red.txt) | [green](0004-config-catalog-operator-routes/mutations/r11fix-01-config-string.green.txt) | red |
+| `r11fix-02a` | `src/Ghcp/Kernel/JsonText/JsonText.cs:42` the `Utf8JsonReader` string read drops its surrogate catch | `Ghcp.HostTests.TokenExchangeTests.ALoneSurrogateInTheTokenResponseIsAControlledExchangeError({"token":"\uD800"})` and the `endpoints.api` row | [red](0004-config-catalog-operator-routes/mutations/r11fix-02a-upstream-token.red.txt) | [green](0004-config-catalog-operator-routes/mutations/r11fix-02a-upstream-token.green.txt) | red |
+| `r11fix-02b` | `src/Ghcp/Kernel/JsonText/JsonText.cs:42` (same mutation, second command) | `Ghcp.HostTests.DeviceFlowTests.LoneSurrogateStringsInTheGitHubResponsesAreControlledErrors` | [red](0004-config-catalog-operator-routes/mutations/r11fix-02b-upstream-device.red.txt) | [green](0004-config-catalog-operator-routes/mutations/r11fix-02b-upstream-device.green.txt) | red |
+| `r11fix-03a` | `src/Ghcp/Kernel/JsonText/JsonText.cs:56` the property-name read drops its surrogate catch | `Ghcp.CodecTests.ConfigFileReaderTests.ALoneSurrogateInATopLevelKeyIsWarnedAndTheOtherKeysAreKept` | [red](0004-config-catalog-operator-routes/mutations/r11fix-03a-config-name.red.txt) | [green](0004-config-catalog-operator-routes/mutations/r11fix-03a-config-name.green.txt) | red |
+| `r11fix-03b` | `src/Ghcp/Kernel/JsonText/JsonText.cs:56` (same mutation, config class) | seven rows: `ALoneSurrogateInAnObjectKeyWarnsAndKeepsSiblings` (`overloadFallbacks`, `modelReasoningEfforts`, `modelFallback`, `responsesApiParameterFilters`) and `ALoneSurrogateInARefusedKeyIsTheControlledConfigurationError` (`m365` key, accountRouting `hostnames` key, accountRouting unrecognized key) | [red](0004-config-catalog-operator-routes/mutations/r11fix-03b-config-object-name.red.txt) | [green](0004-config-catalog-operator-routes/mutations/r11fix-03b-config-object-name.green.txt) | red |
+| `r11fix-03c` | `src/Ghcp/Kernel/JsonText/JsonText.cs:56` (same mutation, catalog) | `Ghcp.CodecTests.ModelCatalogTests.ALoneSurrogateInACatalogStringIsAControlledCatalogError({"data":[{"id":"m","vendor":{"\uD800":1}}]}, the model catalog has a vendor that is not valid UTF-16)` | [red](0004-config-catalog-operator-routes/mutations/r11fix-03c-catalog-name.red.txt) | [green](0004-config-catalog-operator-routes/mutations/r11fix-03c-catalog-name.green.txt) | red |
+| `r11fix-04a` | `src/Ghcp/Features/GhcpConfiguration/ConfigJson.cs:132` `EnsureReadableNames` stops reading the names | `ALoneSurrogateInAnObjectKeyWarnsAndKeepsSiblings({"modelFallback":{"claudeOpus":"x","\uD800":1}}, modelFallback)` and the `responsesApiParameterFilters` row | [red](0004-config-catalog-operator-routes/mutations/r11fix-04a-config-object-key.red.txt) | [green](0004-config-catalog-operator-routes/mutations/r11fix-04a-config-object-key.green.txt) | red |
+| `r11fix-04b` | `src/Ghcp/Features/GhcpConfiguration/ConfigJson.cs:132` (same mutation, m365) | `ALoneSurrogateInARefusedKeyIsTheControlledConfigurationError({"m365":{"\uD800":1}}, config·json m365 is invalid: a key of m365 is not valid UTF-16)` | [red](0004-config-catalog-operator-routes/mutations/r11fix-04b-config-object-key-m365.red.txt) | [green](0004-config-catalog-operator-routes/mutations/r11fix-04b-config-object-key-m365.green.txt) | red |
+| `r11fix-05` | `src/Ghcp/Features/GhcpConfiguration/ConfigFileReader.cs:73` the top-level name is read directly | `Ghcp.CodecTests.ConfigFileReaderTests.ALoneSurrogateInATopLevelKeyIsWarnedAndTheOtherKeysAreKept` | [red](0004-config-catalog-operator-routes/mutations/r11fix-05-config-reader-name.red.txt) | [green](0004-config-catalog-operator-routes/mutations/r11fix-05-config-reader-name.green.txt) | red |
+| `r11fix-06` | `src/Ghcp/Features/GhcpConfiguration/AccountRoutingSchema.cs:46` a hostnames key is read directly | `ALoneSurrogateInARefusedKeyIsTheControlledConfigurationError({"accountRouting":{"baseHostname":"b·localhost","defaultAccount":"a","hostnames":{"\uD800":"a"}}}, config·json accountRouting is invalid: a hostnames key is not valid UTF-16)` | [red](0004-config-catalog-operator-routes/mutations/r11fix-06-account-routing-name.red.txt) | [green](0004-config-catalog-operator-routes/mutations/r11fix-06-account-routing-name.green.txt) | red |
+| `r11fix-07` | `src/Ghcp/Features/GhcpConfiguration/M365EndpointSchema.cs:30` the endpoint is read directly | `ALoneSurrogateInARefusedKeyIsTheControlledConfigurationError({"m365":{"endpoint":"\uD800"}}, config·json m365 is invalid: the endpoint URL is not valid UTF-16)` | [red](0004-config-catalog-operator-routes/mutations/r11fix-07-m365-endpoint.red.txt) | [green](0004-config-catalog-operator-routes/mutations/r11fix-07-m365-endpoint.green.txt) | red |
+| `r11fix-08` | `src/Ghcp/Features/ModelCatalog/ModelCatalog.cs:195` the catalog string read goes direct `GetString` | five `ALoneSurrogateInACatalogStringIsAControlledCatalogError` rows (`id`, `vendor`, `name`, and a string nested under `vendor`/`name`) | [red](0004-config-catalog-operator-routes/mutations/r11fix-08-catalog-string.red.txt) | [green](0004-config-catalog-operator-routes/mutations/r11fix-08-catalog-string.green.txt) | red |
+| `r11fix-09` | `src/Ghcp/Features/GitHubTokenStore/GitHubTokenStore.cs:356` the eager tree walk loses its surrogate catch | `Ghcp.CodecTests.GitHubTokenStoreTests.CorruptStoreGivesExactMessageAndLeavesFileByteIdentical` (the surrogate row) | [red](0004-config-catalog-operator-routes/mutations/r11fix-09-credentials-utf16.red.txt) | [green](0004-config-catalog-operator-routes/mutations/r11fix-09-credentials-utf16.green.txt) | red |
+| `r11fix-10` | `src/Ghcp/Features/CopilotTokenExchange/CopilotBearerSource.cs:380` the post-registration deadline re-read returns false | `Ghcp.HostTests.CopilotTokenLeaseScheduleTests.AScheduleTimerRegisteredAfterAClockJumpFiresImmediately` | [red](0004-config-catalog-operator-routes/mutations/r11fix-10-refresh-timer.red.txt) | [green](0004-config-catalog-operator-routes/mutations/r11fix-10-refresh-timer.green.txt) | red |
+| `r11fix-11` | `src/Ghcp/Features/UpstreamDispatch/UpstreamFailureException.cs:76` the error-body lookup loses its surrogate catch | `Ghcp.HostTests.UpstreamFailureTests.ALoneSurrogateObjectNameInTheUpstreamErrorBodyTakesTheFallbackEnvelope` | [red](0004-config-catalog-operator-routes/mutations/r11fix-11-upstream-error-body.red.txt) | [green](0004-config-catalog-operator-routes/mutations/r11fix-11-upstream-error-body.green.txt) | red |
 
 Not run in this round (explicitly "not run", never claimed red):
 
@@ -231,13 +337,14 @@ The proxy, trust and drain tests use real loopback sockets.
 | Surface | Tests |
 |---|---|
 | Precedence per option (CLI > env > file > default), empty env, `GHCP_USE_ENV_PROXY` values | `GhcpOptionsResolverTests.CliBeatsEnvironmentBeatsFileBeatsDefault`, `PortComesFromTheHandlerParser`, `ProxyModeFollowsCliThenEnvironmentThenOff`, `ModelFallbackIsEnvironmentThenFileThenDefaultAndEmptyEnvironmentFallsThrough`, `EditorVersionUrlAndProbeFollowTheirSources`, `DefaultsAreTaggedDefault` |
-| Reader (missing/empty/whitespace/BOM/invalid UTF-8/comment/trailing comma/array/null/duplicate/depth/parse-failure substrings/`githubToken`) | `ConfigFileReaderTests` (14 tests) |
-| Resilience per key class, one combined warning, unknown-keys-only-when-valid, every typed key round-trips | `GhcpConfigResilienceTests` (9 tests) |
+| Reader (missing/empty/whitespace/BOM/invalid UTF-8/comment/trailing comma/array/null/duplicate/depth/parse-failure substrings/`githubToken`/unreadable key name) | `ConfigFileReaderTests` (19 cases) |
+| Resilience per key class, one combined warning, unknown-keys-only-when-valid, every typed key round-trips, lone surrogate in a string, an object key or a refused key | `GhcpConfigResilienceTests` (28 cases) |
 | Hard-fail keys: `accountRouting`, `m365`, base URLs, `gheDomain` | `AccountRoutingTests` (6), `M365ConfigurationTests` (3), `GhcpOptionsResolverTests.AFileBaseUrlWithAWrongJsonTypeIsRefused` / `InvalidFileBaseUrlIsRefusedAndNeverFallsBackToTheDefault`, `ConfigCommandTests.StartAndAuthRefuseANonEmptyGheDomain` / `StartRefusesValidAccountRoutingUntilGoal0013` / `AuthIgnoresValidAccountRouting` / `InvalidM365FailsEveryCommandNamingTheKey` / `InvalidFileBaseUrlFailsNamingTheKeyAndNeverTheValue` |
 | IDNA corpus (37 rows, including a leading U+FEFF) and the documented ASCII fallback | `AccountRoutingTests.EveryCorpusRowMatchesOrTakesTheDocumentedAsciiFallback` against `tests/Ghcp.CodecTests/Fixtures/GhcpConfiguration/domain-to-ascii.json`; `AccountRoutingTests.AccountNamesUseTheAsciiWordClassOfNode` |
 | Pending keys / registry ownership | `GhcpConfigResilienceTests.PendingKeysAreListedOnceWithTheirGoals`, `EveryRegistryKeyHasAnOwnerAndTheNamesAreUnique`, `GhcpOptionsResolverTests.PendingKeysWarnOnce`, `ExtraCaCertsPathIsReportedPendingInFileAndEnvironment`, `ConfigCommandTests.PendingKeysPrintOneWarningNamingAllOfThem` |
 | Integers and exit codes through the real parser | `GhcpCliTests` (6 tests: `--port` accepted/rejected, `-p`, `--bogus`, unknown command, missing value, `auth --account -x`) |
 | Catalog and `/models` (exact bytes, dual path, lazy single flight incl. a publish inside the claim window, 10 sequential failures, 429 retry-after, 401 replay, unindexable incl. a `null` entry and a lone surrogate in `id`, `vendor`, `name` or `supported_endpoints` on both paths, normalized lookups, API version) | `ModelCatalogTests` (11 methods, 16 cases), `ModelsListProjectionTests` (3), `CatalogNullEntryTests` (2, real loopback mock), `CatalogInvalidStringTests` (3, real loopback mock incl. the uncached retry), `OperatorRoutesTests.ModelsMatchesTheFixtureBytesOnBothPaths`, `LazyModelLoadFailureMapsToTheStatusTable`, `LazyModelLoadPassesTheUpstreamRateLimitStatusAndRetryAfter` |
+| Lone UTF-16 surrogate in untrusted JSON text (config string, config object key, top-level key, `accountRouting`/`m365`/base-URL refusal, catalog, Copilot token exchange, GitHub device flow and `/user`, `credentials.json`, an upstream error body) | `ConfigFileReaderTests.ALoneSurrogateInATopLevelKeyIsWarnedAndTheOtherKeysAreKept`; `GhcpConfigResilienceTests` lone-surrogate rows (14 cases); `ModelCatalogTests` + `CatalogInvalidStringTests` (above); `TokenExchangeTests.ALoneSurrogateInTheTokenResponseIsAControlledExchangeError` (2); `DeviceFlowTests.LoneSurrogateStringsInTheGitHubResponsesAreControlledErrors`; `GitHubTokenStoreTests.CorruptStoreGivesExactMessageAndLeavesFileByteIdentical` (surrogate row); `UpstreamFailureTests.ALoneSurrogateObjectNameInTheUpstreamErrorBodyTakesTheFallbackEnvelope` |
 | Operator routes (`/`, `/health` before/after, `/token` body non-empty with no extra token exchange, `/usage` loopback matrix, verbatim bytes, invalid JSON, upstream error, transport failure, `/v1` 404) | `OperatorRoutesTests`, `UsageTransportFailureUsesTheErrorEnvelope`, `LazyModelLoadTransportFailureUsesTheErrorEnvelope`, `LoopbackPeerTests` (3) |
 | Env proxy (proxy-from-env table, lowercase, all_proxy, no scheme, `*`, suffixes, `host:port`, whitespace, IPv6, loopback, user info, one stub entry per named client, refusals) | `UpstreamProxyFromEnvTests`, `EnvProxyTests` (real-socket tests incl. Basic proxy auth, `--proxy-env` flag, and Off with `HTTP_PROXY` set) |
 | Proxy credentials per proxy (scheme and effective port part of the key, table built once at startup) | `UpstreamProxyFromEnvTests.CredentialsDistinguishTheHttpProxyFromTheHttpsProxyAtTheirDefaultPorts` / `CredentialsDistinguishProxiesBySchemeAndPort` / `CredentialsDistinguishProxiesOnTwoPortsOfTheSameHost`; `ProxyCredentialTests.ConcurrentRequestsKeepEachSchemesOwnProxyCredential` (both schemes resolved before the first lookup, then two concurrent request paths keep their own credential); `ProxyCredentialTests.EachProxyStubReceivesItsOwnProxyAuthorization` (two loopback stubs: the https token exchange carries HTTPS_PROXY's `Proxy-Authorization`, the http catalog and chat carry HTTP_PROXY's) |
@@ -246,6 +353,7 @@ The proxy, trust and drain tests use real loopback sockets.
 | Drain (held S2 completes with `[DONE]`, refuses new connections, cap warns and exits, a client disconnect during the drain never warns, graceful message) | `BannerDrainTests.DrainLetsAHeldStreamFinishWithDone`, `DrainCapWarnsAndStillStops`, `AClientDisconnectDuringDrainDoesNotWarn`; smoke case 4 |
 | Verbose and secrets | `ConfigCommandTests.VerboseDumpHasOneLinePerOptionAndNeverPrintsTheToken`, `VerboseDumpTagsTheStoreTokenSource`, `WithoutVerboseThereIsNoDump`, `LegacyConfigTokenIsNotATokenOrigin`, `VerboseDumpMasksEditorVersionUrlUserInfoOnBothStreams` (16 rows), `GhcpOptionsDumpTests.EveryUrlOptionIsMaskedWithItsSource` / `MaskUserInfoNeverLeavesACredentialBehind` (25 rows); `SecretHygieneTests` (2) |
 | Catalog startup failure, CLI termination budget (35 s > 30 s drain cap, asserted) | `BannerDrainTests.CatalogStartupFailureExitsOne`, `GhcpCliTests.ParserTerminationCannotCutTheThirtySecondDrain`, `TheCliTerminationBudgetExceedsTheDrainCap` |
+| Scheduled Copilot refresh after a clock jump (relative timer registered behind the absolute deadline) | `CopilotTokenLeaseScheduleTests.AScheduleTimerRegisteredAfterAClockJumpFiresImmediately` (deterministic `JumpingFakeTimeProvider`); `SecretHygieneTests` 20/20 in the fix-round-10 loop |
 | Loopback test guard | `OutboundGuardTests.NonLoopbackDestinationsAreBlocked`, `ProductHttpClientAppliesTheConfiguredSocketsHandler`; every HostTests sockets client configures `OutboundGuard.Configure` |
 | Trust | moved to Goal 0004c (cut). |
 
@@ -369,14 +477,15 @@ taken) in the mutation table shows the tests fail without the fix.
 
 ## Design-doc edits
 
-- `parity-matrix.md`: new `routing-idna-ascii` and `catalog-invalid-utf16` deltas; the existing 0004 deltas
-  kept; the config row names the hard-fail base URLs and the 0004c trust cut; `--proxy-env` is http/https in
-  0004, SOCKS5 in 0004c.
+- `parity-matrix.md`: new `routing-idna-ascii`, `catalog-invalid-utf16` (round 8) and
+  `config-invalid-utf16`/`upstream-invalid-utf16`/`credentials-invalid-utf16` (round 10) deltas; the existing
+  0004 deltas kept; the config row names the hard-fail base URLs and the 0004c trust cut; `--proxy-env` is
+  http/https in 0004, SOCKS5 in 0004c.
 - `security.md`: GitHub base-URL rule (exit 1 from the file, exit 2 from CLI/env, never fall back, no user info
   echoed), `proxy-from-env` semantics and strict failure, `extraCaCertsPath` marked 0004c.
 - `slice-map.md`: new slices (`ModelsList`, `Health`, `TokenStatus`, `UsageStatus`, `LoopbackPeerGuard`,
-  `ModelCatalog`, `UpstreamProxyFromEnv`), `Kernel/GhcpVersion`, the `GhcpConfiguration` type names and the new
-  dependency rows.
+  `ModelCatalog`, `UpstreamProxyFromEnv`), `Kernel/GhcpVersion` and `Kernel/JsonText`, the
+  `GhcpConfiguration` type names and the new dependency rows.
 - `aot-and-dependencies.md`, `canonical-ir.md`: the per-key `JsonDocument` registry replaces the binder.
 - `harness-and-ci.md`: the 0004 smoke cases and the mock proxy/model/usage controls.
 - `goals/0004b`: 0004c added for the editor trust clause; `goals/0004` status line; `goals/0004c` created.
@@ -384,10 +493,17 @@ taken) in the mutation table shows the tests fail without the fix.
 ## Residual risks and limits
 
 - Linux JIT tests (last recorded: 185 Codec + 133 Host) and the 17-check smoke, including SIGINT/SIGTERM, ran
-  locally in the non-root container on the pre-apply tree; the apply round and fix rounds 3-9 re-ran the host
-  gate only, the latest being the fix-round-9 tree (272 codec / 269 host JIT, 272 AOT codec, 20-check host
+  locally in the non-root container on the pre-apply tree; the apply round and fix rounds 3-10 re-ran the host
+  gate only, the latest being the fix-round-10 tree (288 codec / 274 host JIT, 288 AOT codec, 20-check host
   smoke). macOS JIT/AOT/smoke runs only in
   CI; this host is win-x64. The guard/format/slice/platform checks are host-independent and run in the gate.
+- The first fix-round-10 gate run failed `test-egress` and `smoke` on `vswhere.exe failed to locate Visual
+  Studio` while `test-aot` published and linked its executable in the same run; a direct `vswhere` then found
+  no installation and a direct product publish failed twice and succeeded once. The re-run published both
+  binaries and passed 19/19, so the failure is a host MSVC-locator flake, not a tree change; the CI runners
+  (tier 1) are the authority for the AOT publish on every PR.
+- The schedule fix reads the clock one extra time per wait iteration (one lock and one `GetUtcNow`), which
+  is negligible against a 30-86400 s refresh delay.
 - Proxy credentials are keyed by scheme, host and effective port, and the table is built once by `Create`,
   so a request only reads it. Two variables naming the exact same proxy endpoint with different credentials
   still share one key: an `IWebProxy` lookup receives only the proxy URI, so that irreducible ambiguity

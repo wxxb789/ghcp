@@ -311,6 +311,74 @@ public sealed class DeviceFlowTests
     }
 
     [Test, Timeout(10_000)]
+    public async Task LoneSurrogateStringsInTheGitHubResponsesAreControlledErrors(CancellationToken ct)
+    {
+        string tempDir = HostFixture.NewTempDirectory("ghcp-device-surrogate");
+        try
+        {
+            var clock = new FakeTimeProvider(new DateTimeOffset(2026, 12, 16, 0, 0, 0, TimeSpan.Zero));
+            var env = new TestHostEnvironment(tempDir, new() { ["GHCP_HOME"] = tempDir });
+
+            var deviceCodeHandler = new DelegateHttpHandler((_, _) => Task.FromResult(JsonResponse(
+                """{"device_code":"\uD800","user_code":"CODE","verification_uri":"https://github.test/login/device","expires_in":900,"interval":30}""")));
+            using var out1 = new StringWriter();
+            using var err1 = new StringWriter();
+            int exit1 = await AuthCommand.RunAsync(
+                new AuthCommandOptions(null, false, false, GitHubBase.AbsoluteUri, GitHubApiBase.AbsoluteUri),
+                env, clock, out1, err1, primaryHandlerFactory: () => deviceCodeHandler, cancellationToken: ct);
+            await Assert.That(exit1).IsEqualTo(1);
+            using (var reader = new StringReader(err1.ToString()))
+            {
+                await Assert.That(reader.ReadLine()).IsEqualTo("ghcp: Failed to get device code: response is missing required fields.");
+                await Assert.That(reader.ReadLine()).IsNull();
+            }
+
+            var pollHandler = new DelegateHttpHandler((req, _) => Task.FromResult(req.RequestUri!.AbsolutePath switch
+            {
+                "/login/device/code" => JsonResponse("""{"device_code":"dev-1","user_code":"CODE","verification_uri":"https://github.test/login/device","expires_in":900,"interval":30}"""),
+                "/login/oauth/access_token" => JsonResponse("""{"access_token":"\uD800"}"""),
+                _ => new HttpResponseMessage(HttpStatusCode.NotFound),
+            }));
+            using var out2 = new StringWriter();
+            using var err2 = new StringWriter();
+            int exit2 = await AuthCommand.RunAsync(
+                new AuthCommandOptions(null, false, false, GitHubBase.AbsoluteUri, GitHubApiBase.AbsoluteUri),
+                env, clock, out2, err2, primaryHandlerFactory: () => pollHandler, cancellationToken: ct);
+            await Assert.That(exit2).IsEqualTo(1);
+            using (var reader = new StringReader(err2.ToString()))
+            {
+                await Assert.That(reader.ReadLine()).IsEqualTo("ghcp: Device authorization failed: malformed response from GitHub.");
+                await Assert.That(reader.ReadLine()).IsNull();
+            }
+
+            var loginHandler = new DelegateHttpHandler((req, _) => Task.FromResult(req.RequestUri!.AbsolutePath switch
+            {
+                "/login/device/code" => JsonResponse("""{"device_code":"dev-1","user_code":"CODE","verification_uri":"https://github.test/login/device","expires_in":900,"interval":30}"""),
+                "/login/oauth/access_token" => JsonResponse("""{"access_token":"ghu_FAKE_surrogate_login_0001"}"""),
+                "/user" => JsonResponse("""{"login":"\uD800"}"""),
+                _ => new HttpResponseMessage(HttpStatusCode.NotFound),
+            }));
+            using var out3 = new StringWriter();
+            using var err3 = new StringWriter();
+            int exit3 = await AuthCommand.RunAsync(
+                new AuthCommandOptions(null, false, false, GitHubBase.AbsoluteUri, GitHubApiBase.AbsoluteUri),
+                env, clock, out3, err3, primaryHandlerFactory: () => loginHandler, cancellationToken: ct);
+            await Assert.That(exit3).IsEqualTo(1);
+            using (var reader = new StringReader(err3.ToString()))
+            {
+                await Assert.That(reader.ReadLine()).IsEqualTo("ghcp: Failed to verify GitHub user: response does not contain login.");
+                await Assert.That(reader.ReadLine()).IsNull();
+            }
+
+            await Assert.That(File.Exists(GitHubTokenStore.CredentialsPath(tempDir))).IsFalse();
+        }
+        finally
+        {
+            DeleteDirectory(tempDir);
+        }
+    }
+
+    [Test, Timeout(10_000)]
     public async Task MalformedJsonPollAndUser401AndDeviceCodeFailureWriteNothing(CancellationToken ct)
     {
         string tempDir = HostFixture.NewTempDirectory("ghcp-device-test");

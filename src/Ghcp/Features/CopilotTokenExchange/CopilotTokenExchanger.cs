@@ -2,6 +2,7 @@ using System.Text.Json;
 using Ghcp.Features.CopilotRequestHeaders;
 using Ghcp.Features.GhcpConfiguration;
 using Ghcp.Features.UpstreamDispatch;
+using Ghcp.Kernel.JsonText;
 using Ghcp.Kernel.UpstreamCredentials;
 
 namespace Ghcp.Features.CopilotTokenExchange;
@@ -184,12 +185,10 @@ public static class CopilotTokenExchanger
         {
             if (reader.ValueTextEquals("token"))
             {
-                if (!reader.Read() || reader.TokenType != JsonTokenType.String)
+                if (!reader.Read() || !JsonText.TryReadString(ref reader, out token))
                 {
                     return null;
                 }
-
-                token = reader.GetString() ?? string.Empty;
             }
             else if (reader.ValueTextEquals("expires_at"))
             {
@@ -237,7 +236,11 @@ public static class CopilotTokenExchanger
 
                         if (reader.TokenType == JsonTokenType.String)
                         {
-                            string? raw = reader.GetString();
+                            if (!JsonText.TryReadString(ref reader, out string raw))
+                            {
+                                return null;
+                            }
+
                             apiBase = string.IsNullOrWhiteSpace(raw) ? null : raw;
                         }
                         else if (reader.TokenType != JsonTokenType.Null)

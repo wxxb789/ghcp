@@ -279,7 +279,25 @@ public sealed partial class CopilotBearerSource : IUpstreamBearerSource, IAsyncD
                 {
                     using CancellationTokenSource waitCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
                     Task delayTask = Task.Delay(delay, _timeProvider, waitCts.Token);
-                    if (ReferenceEquals(await Task.WhenAny(delayTask, scheduleChanged), delayTask))
+
+                    // The deadline is absolute but the timer is relative: a clock jump between the read
+                    // above and the registration below would park the refresh a whole extra delay behind
+                    // the deadline (sleep/resume in production, `FakeTimeProvider.Advance` in tests).
+                    // Re-read after registration so a deadline that passed meanwhile waits for nothing.
+                    if (DeadlineReached(revision))
+                    {
+                        waitCts.Cancel();
+                        try
+                        {
+                            await delayTask;
+                        }
+                        catch (OperationCanceledException)
+                        {
+                        }
+
+                        delayElapsed = true;
+                    }
+                    else if (ReferenceEquals(await Task.WhenAny(delayTask, scheduleChanged), delayTask))
                     {
                         if (delayTask.IsCanceled)
                         {
@@ -352,6 +370,14 @@ public sealed partial class CopilotBearerSource : IUpstreamBearerSource, IAsyncD
                 signal?.TrySetResult();
                 LogScheduledRefreshFailed(_logger, ex.Message, (int)FailureRetryDelay.TotalSeconds);
             }
+        }
+    }
+
+    private bool DeadlineReached(long revision)
+    {
+        lock (_gate)
+        {
+            return _scheduleRevision == revision && _timeProvider.GetUtcNow() >= _nextRefreshAt;
         }
     }
 

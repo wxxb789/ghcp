@@ -128,6 +128,40 @@ public sealed class CopilotTokenLeaseScheduleTests
         }
     }
 
+    [Test, Timeout(10_000)]
+    public async Task AScheduleTimerRegisteredAfterAClockJumpFiresImmediately(CancellationToken ct)
+    {
+        var clock = new JumpingFakeTimeProvider(new DateTimeOffset(2026, 12, 16, 0, 0, 0, TimeSpan.Zero));
+        int exchanges = 0;
+        var secondExchange = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        var handler = new DelegateHttpHandler((_, _) =>
+        {
+            int n = Interlocked.Increment(ref exchanges);
+            if (n == 2)
+            {
+                secondExchange.TrySetResult();
+            }
+
+            long exp = clock.GetUtcNow().AddSeconds(3600).ToUnixTimeSeconds();
+            return Task.FromResult(JsonResponse(
+                $"{{\"token\":\"mock-copilot-token-{n:D4}\",\"expires_at\":{exp},\"refresh_in\":1500,\"endpoints\":{{\"api\":\"https://copilot.api.test\"}}}}"));
+        });
+
+        (CopilotBearerSource source, ServiceProvider sp) = CreateSource(handler, clock);
+        await using (sp)
+        await using (source)
+        {
+            // The loop computes the 1440 s delay, then this jump lands before the timer is registered.
+            clock.JumpWhenCreatingTimerOf(TimeSpan.FromSeconds(1440), TimeSpan.FromSeconds(1440));
+            await source.InitializeAsync(ct);
+
+            await secondExchange.Task.WaitAsync(ct);
+            await WaitUntilAsync(async () => (await source.GetBearerAsync(ct)).Token == "mock-copilot-token-0002", ct);
+            await Assert.That(Volatile.Read(ref exchanges)).IsEqualTo(2);
+        }
+    }
+
     private static (CopilotBearerSource Source, ServiceProvider Provider) CreateSource(
         HttpMessageHandler handler,
         TimeProvider timeProvider)

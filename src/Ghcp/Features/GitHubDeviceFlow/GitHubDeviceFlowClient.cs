@@ -3,6 +3,7 @@ using System.Net.Http.Headers;
 using System.Text.Json;
 using Ghcp.Features.CopilotRequestHeaders;
 using Ghcp.Features.UpstreamDispatch;
+using Ghcp.Kernel.JsonText;
 using Ghcp.Platform;
 
 namespace Ghcp.Features.GitHubDeviceFlow;
@@ -440,30 +441,24 @@ public sealed partial class GitHubDeviceFlowClient
         {
             if (reader.ValueTextEquals("device_code"))
             {
-                if (!reader.Read() || reader.TokenType != JsonTokenType.String)
+                if (!reader.Read() || !JsonText.TryReadString(ref reader, out deviceCode))
                 {
                     return false;
                 }
-
-                deviceCode = reader.GetString() ?? string.Empty;
             }
             else if (reader.ValueTextEquals("user_code"))
             {
-                if (!reader.Read() || reader.TokenType != JsonTokenType.String)
+                if (!reader.Read() || !JsonText.TryReadString(ref reader, out userCode))
                 {
                     return false;
                 }
-
-                userCode = reader.GetString() ?? string.Empty;
             }
             else if (reader.ValueTextEquals("verification_uri"))
             {
-                if (!reader.Read() || reader.TokenType != JsonTokenType.String)
+                if (!reader.Read() || !JsonText.TryReadString(ref reader, out verificationUri))
                 {
                     return false;
                 }
-
-                verificationUri = reader.GetString() ?? string.Empty;
             }
             else if (reader.ValueTextEquals("expires_in"))
             {
@@ -527,7 +522,10 @@ public sealed partial class GitHubDeviceFlowClient
 
                     if (reader.TokenType == JsonTokenType.String)
                     {
-                        accessToken = reader.GetString();
+                        if (!JsonText.TryReadString(ref reader, out accessToken))
+                        {
+                            return new PollParseResult(null, null, Malformed: true);
+                        }
                     }
                     else if (reader.TokenType != JsonTokenType.Null)
                     {
@@ -543,7 +541,10 @@ public sealed partial class GitHubDeviceFlowClient
 
                     if (reader.TokenType == JsonTokenType.String)
                     {
-                        error = reader.GetString();
+                        if (!JsonText.TryReadString(ref reader, out error))
+                        {
+                            return new PollParseResult(null, null, Malformed: true);
+                        }
                     }
                     else if (reader.TokenType != JsonTokenType.Null)
                     {
@@ -587,12 +588,10 @@ public sealed partial class GitHubDeviceFlowClient
         {
             if (reader.ValueTextEquals("login"))
             {
-                if (!reader.Read() || reader.TokenType != JsonTokenType.String)
+                if (!reader.Read() || !JsonText.TryReadString(ref reader, out login))
                 {
                     return false;
                 }
-
-                login = reader.GetString() ?? string.Empty;
             }
             else
             {
