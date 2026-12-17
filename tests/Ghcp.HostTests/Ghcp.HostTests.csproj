@@ -15,6 +15,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\Ghcp\Ghcp.csproj" />
     <ProjectReference Include="..\..\tools\Ghcp.MockUpstream\Ghcp.MockUpstream.csproj" />
+    <ProjectReference Include="..\Ghcp.TestEgress\Ghcp.TestEgress.csproj" />
   </ItemGroup>
 
 </Project>

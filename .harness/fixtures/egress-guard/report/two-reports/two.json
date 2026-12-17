@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "assembly": "Ghcp.CodecTests",
+  "detector": "activity",
+  "self_check": "passed",
+  "connects_total": 1,
+  "loopback_connects": 1,
+  "dns_lookups": 0,
+  "pending_connects": 0,
+  "violations": []
+}
