@@ -1,3 +1,2 @@
 # Ratcheted files: path<TAB>line count. A listed file may shrink but not grow.
 src/Ghcp/Kernel/JsonRewrite/JsonRewriteEngine.cs	833
-.harness/Smoke.fs	865
