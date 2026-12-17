@@ -21,7 +21,7 @@ public static class GhcpOptionsDump
         WriteLine(writer, "upstreamProxyMode", options.UpstreamProxyMode.Value.ToString(), options.UpstreamProxyMode.Source);
         WriteLine(writer, "githubApiBaseUrl", MaskUserInfo(options.GitHubApiBaseUrl.Value), options.GitHubApiBaseUrl.Source);
         WriteLine(writer, "githubBaseUrl", MaskUserInfo(options.GitHubBaseUrl.Value), options.GitHubBaseUrl.Source);
-        WriteLine(writer, "editorVersionUrl", options.EditorVersionUrl.Value, options.EditorVersionUrl.Source);
+        WriteLine(writer, "editorVersionUrl", MaskUserInfo(options.EditorVersionUrl.Value), options.EditorVersionUrl.Source);
         WriteLine(
             writer,
             "editorVersionLocalProbe",
@@ -53,6 +53,37 @@ public static class GhcpOptionsDump
 
         var builder = new UriBuilder(uri) { UserName = "***", Password = string.Empty };
         return builder.Uri.AbsoluteUri;
+    }
+
+    /// <summary>
+    /// Masks user info in a URL <em>string</em>, including one the parser rejects: the value reaches the dump
+    /// before 0004b validates it, so an unparsable credential still must not be printed.
+    /// </summary>
+    public static string MaskUserInfo(string value)
+    {
+        ArgumentNullException.ThrowIfNull(value);
+
+        if (Uri.TryCreate(value, UriKind.Absolute, out Uri? uri))
+        {
+            return MaskUserInfo(uri);
+        }
+
+        int at = value.LastIndexOf('@');
+        if (at <= 0)
+        {
+            return value;
+        }
+
+        int authorityStart = value.IndexOf("//", StringComparison.Ordinal);
+        if (authorityStart < 0)
+        {
+            return value.AsSpan(0, at).Contains(':') ? "***" + value[at..] : value;
+        }
+
+        int start = authorityStart + 2;
+        int authorityEnd = value.AsSpan(start).IndexOfAny('/', '?', '#');
+        int end = authorityEnd < 0 ? value.Length : start + authorityEnd;
+        return at >= start && at < end ? string.Concat(value.AsSpan(0, start), "***", value.AsSpan(at)) : value;
     }
 
     private static string Fallback(Sourced<string?> value, string defaultName) => value.Value ?? defaultName;

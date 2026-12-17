@@ -139,8 +139,9 @@ check, the standalone `<guard>` command and the self-test fixture run share one 
   `contents: write` is allowed only in `release.yml`, and a scalar `write-all` fails; a job-level
   `permissions` block may grant no write scope outside that same per-workflow allowlist, because it
   replaces the workflow grant for that job), `WF.telemetry-env` (the workflow `env` block sets all
-  three dotnet telemetry variables to 1, and no job- or step-level `env` sets any of them to anything
-  else, including through a one-line flow mapping such as `env: { DOTNET_NOLOGO: 0 }`),
+  four dotnet telemetry variables — `DOTNET_CLI_TELEMETRY_OPTOUT`, `TESTINGPLATFORM_TELEMETRY_OPTOUT`,
+  `DOTNET_NOLOGO`, `DOTNET_SKIP_FIRST_TIME_EXPERIENCE` — to 1, and no job- or step-level `env` sets any
+  of them to anything else, including through a one-line flow mapping such as `env: { DOTNET_NOLOGO: 0 }`),
   `WF.tier1-rids` (in `ci.yml` only:
   job id `tier1` matrix exactly win-x64/linux-x64/osx-arm64, so a future `bench.yml`/`release.yml`
   without that job is not a false positive) and `WF.setup-dotnet-pin` (every
@@ -315,7 +316,8 @@ its own OS runner.
 ## CI workflows
 
 All workflows: `permissions: contents: read` (release adds `contents: write`), env
-`DOTNET_CLI_TELEMETRY_OPTOUT=1`, `DOTNET_NOLOGO=1`, `DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1`,
+`DOTNET_CLI_TELEMETRY_OPTOUT=1`, `TESTINGPLATFORM_TELEMETRY_OPTOUT=1` (Microsoft.Testing.Platform
+ships its own telemetry extension), `DOTNET_NOLOGO=1`, `DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1`,
 actions pinned by full SHA (`actions/checkout`, `actions/setup-dotnet` reading `global.json` plus the exact .NET 10 SDK from `.harness/dotnet10-sdk.txt` for the harness,
 `pnpm/action-setup`, `actions/setup-node`, `actions/upload-artifact`, `actions/download-artifact`,
 `actions/cache`), no secrets except `GITHUB_TOKEN` in release, `concurrency` cancels superseded runs.

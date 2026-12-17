@@ -42,7 +42,9 @@ module AotTests =
                 if not (File.Exists executable) then
                     fail (sprintf "published AOT test executable missing: %s" executable) []
                 else
-                    let aot = Proc.runCapture output [] (Some(TimeSpan.FromMinutes 20.0)) executable []
+                    // The published test binary carries Microsoft.Testing.Extensions.Telemetry, so it takes the
+                    // same opt-out as the `dotnet test` children.
+                    let aot = Proc.runCapture output DotNet.environment (Some(TimeSpan.FromMinutes 20.0)) executable []
 
                     match DotNet.testTotals jit, DotNet.testTotals aot with
                     | Some(jitTotal, jitFailed), Some(aotTotal, aotFailed) ->

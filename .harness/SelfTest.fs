@@ -486,6 +486,15 @@ module SelfTest =
             let partialTotals = DotNet.summaryTotals [| "\u001b[m  total: 14" |]
             record "dotnet.summary-incomplete" (partialTotals = None) (sprintf "%A" partialTotals)
 
+            // Microsoft.Testing.Platform ships its own telemetry extension, so the CLI opt-out alone is not
+            // enough for the harness's `dotnet test` child processes.
+            let testingTelemetry =
+                DotNet.environment
+                |> List.exists (fun (name, value) ->
+                    name = "TESTINGPLATFORM_TELEMETRY_OPTOUT" && value = Some "1")
+
+            record "dotnet.telemetry-environment" testingTelemetry (sprintf "%A" DotNet.environment)
+
             for caseName, passed, detail in scannerCases root do
                 record caseName passed detail
 

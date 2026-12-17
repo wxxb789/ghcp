@@ -29,6 +29,7 @@ module WorkflowGuard =
 
     let private telemetryVariables =
         [ "DOTNET_CLI_TELEMETRY_OPTOUT"
+          "TESTINGPLATFORM_TELEMETRY_OPTOUT"
           "DOTNET_NOLOGO"
           "DOTNET_SKIP_FIRST_TIME_EXPERIENCE" ]
 

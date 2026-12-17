@@ -70,7 +70,7 @@ public sealed class EnvProxyTests
             TestHostEnvironment environment = StartProxyEnvironment(
                 home, ("HTTP_PROXY", $"http://127.0.0.1:{proxy.Port}"));
             (int exitCode, string error) = await StartWithBannerAndChatAsync(
-                mock, environment, port: HostFixture.FindFreePort(), proxyEnvFlag: true, ct);
+                mock, environment, proxyEnvFlag: true, ct);
 
             await Assert.That(exitCode).IsEqualTo(0);
             await Assert.That(error).IsEmpty();
@@ -99,7 +99,7 @@ public sealed class EnvProxyTests
             TestHostEnvironment environment = StartProxyEnvironment(
                 home, ("HTTP_PROXY", $"http://127.0.0.1:{proxy.Port}"));
             (int exitCode, string error) = await StartWithBannerAndChatAsync(
-                mock, environment, port: HostFixture.FindFreePort(), proxyEnvFlag: false, ct);
+                mock, environment, proxyEnvFlag: false, ct);
 
             await Assert.That(exitCode).IsEqualTo(0);
             await Assert.That(error).IsEmpty();
@@ -210,19 +210,20 @@ public sealed class EnvProxyTests
     private static async Task<(int ExitCode, string Error)> StartWithBannerAndChatAsync(
         HostMockServer mock,
         TestHostEnvironment environment,
-        int port,
         bool proxyEnvFlag,
         CancellationToken ct)
     {
         using var output = new BannerSignalWriter();
         using var error = new StringWriter();
         using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        var bound = new TaskCompletionSource<string>(TaskCreationOptions.RunContinuationsAsynchronously);
         Task<int> run = StartCommand.RunAsync(
-            new StartCommandOptions("127.0.0.1", port.ToString(), MockCredentials.GitHubToken, mock.Url)
+            new StartCommandOptions("127.0.0.1", null, MockCredentials.GitHubToken, mock.Url)
             {
                 GitHubBaseUrl = mock.Url,
                 ProxyEnv = proxyEnvFlag,
                 ConfigureSocketsHandler = OutboundGuard.Configure,
+                BindEphemeralPort = url => bound.TrySetResult(url),
             },
             environment,
             TimeProvider.System,
@@ -236,6 +237,7 @@ public sealed class EnvProxyTests
             throw new InvalidOperationException("start exited before banner: " + await run + " stderr: " + error);
         }
 
+        string url = await bound.Task.WaitAsync(ct);
         using var handler = new SocketsHttpHandler { UseProxy = false };
         using var client = new HttpClient(handler) { Timeout = TimeSpan.FromSeconds(30) };
         byte[] body = await File.ReadAllBytesAsync(
@@ -243,7 +245,7 @@ public sealed class EnvProxyTests
         using var content = new ByteArrayContent(body);
         content.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue("application/json");
         using HttpResponseMessage response = await client.PostAsync(
-            $"http://127.0.0.1:{port}/chat/completions", content, ct);
+            $"{url}/chat/completions", content, ct);
         await Assert.That((int)response.StatusCode).IsEqualTo(200);
 
         cancellation.Cancel();

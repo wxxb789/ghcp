@@ -1,9 +1,9 @@
 # Goal 0004 evidence - config pipeline, catalog, operator routes, env proxy, banner and drain
 
 Branch: `feat/0004-config-catalog-operator-routes`; base `51d7b53`, review head `973b4ae`, plus the
-uncommitted fix-round-1 and apply-round (accepted simplify findings) trees. Host: Windows 11 (win-x64),
-.NET SDK 11.0.101; Node v26.15.0; Linux container checks in Docker. The counts and gate block below are
-from the post-apply tree.
+uncommitted fix-round-1, apply-round (accepted simplify findings) and fix-round-3 (accepted r3 review
+findings) trees. Host: Windows 11 (win-x64), .NET SDK 11.0.101; Node v26.15.0; Linux container checks in
+Docker. The counts and gate block below are from the post-fix-round-3 tree.
 
 ## Cut line (pre-agreed, exercised)
 
@@ -21,10 +21,10 @@ self-contained clauses moved under the pre-agreed cut line. No proof row failed 
 | Check | Command | Exit |
 |---|---|---|
 | Build (Release, warnings as errors) | `NuGetAudit=false dotnet build Ghcp.slnx -c Release` | 0 |
-| JIT CodecTests | `NuGetAudit=false dotnet test tests/Ghcp.CodecTests -c Release` | 0, 228/228 |
-| JIT HostTests | `NuGetAudit=false dotnet test tests/Ghcp.HostTests -c Release` | 0, 219/219 |
-| Linux container JIT tests (non-root `1000:1000`) | `dotnet test tests/Ghcp.CodecTests -c Release -p:RestoreLockedMode=true`; `dotnet test tests/Ghcp.HostTests -c Release -p:RestoreLockedMode=true` | not re-run in the apply round; last recorded on the pre-apply tree: 0, Codec 185/185; Host 133/133 |
-| Linux container smoke (non-root `1000:1000`) | `dotnet fsi --exec build.fsx smoke --no-publish` | not re-run in the apply round; last recorded 0, 17 checks |
+| JIT CodecTests | `NuGetAudit=false dotnet test tests/Ghcp.CodecTests -c Release` | 0, 233/233 |
+| JIT HostTests | `NuGetAudit=false dotnet test tests/Ghcp.HostTests -c Release` | 0, 227/227 |
+| Linux container JIT tests (non-root `1000:1000`) | `dotnet test tests/Ghcp.CodecTests -c Release -p:RestoreLockedMode=true`; `dotnet test tests/Ghcp.HostTests -c Release -p:RestoreLockedMode=true` | not re-run in the apply or fix-round-3 work; last recorded on the pre-apply tree: 0, Codec 185/185; Host 133/133 |
+| Linux container smoke (non-root `1000:1000`) | `dotnet fsi --exec build.fsx smoke --no-publish` | not re-run in the apply or fix-round-3 work; last recorded 0, 17 checks |
 | Harness compile | `CI= NuGetAudit=false dotnet fsi build.fsx -- harness-compile` | 0 (host exports `CI=true`, which demands the pinned .NET 10 SDK 10.0.405; with `CI=` the harness compiles against ref pack 10.0.16 without a download) |
 | Smoke, published binaries | `CI= NuGetAudit=false dotnet fsi build.fsx -- smoke --no-publish` | 0, 20 checks (13 from 0001/0003 + 4 from 0004 + 3 from 0019) |
 | Full gate | `CI= NuGetAudit=false dotnet fsi build.fsx gate` | 0, 17/17 checks PASS |
@@ -45,8 +45,8 @@ stdout). The Linux smoke's signal cases exercised both `kill(pid, SIGINT)` and `
 PASS build            Release, warnaserror, locked restore
 PASS format           no formatting changes
 PASS harness-compile  harness compiled for net10.0 with no targeting-pack download (SDK 11.0.101; ref pack 10.0.16)
-PASS loc-guard        0 findings, 289 source files
-PASS naming-guard     0 findings, 257 C# files
+PASS loc-guard        0 findings, 291 source files
+PASS naming-guard     0 findings, 259 C# files
 PASS platform-guard   0 findings
 PASS slice-deps-guard 0 findings
 PASS workflow-guard   0 findings
@@ -54,14 +54,14 @@ PASS filetype-guard   0 findings
 PASS lockfile-guard   0 findings
 PASS secret-log-guard 0 findings
 PASS secrets          no leaks (gitleaks)
-PASS self-test        100 guard cases
-PASS test             codec: 228 tests, 0 failed; host: 219 tests, 0 failed
-PASS test-aot         JIT 228/0 failed; AOT 228/0 failed (31.53 MB)  -> equal counts
+PASS self-test        101 guard cases
+PASS test             codec: 233 tests, 0 failed; host: 227 tests, 0 failed
+PASS test-aot         JIT 233/0 failed; AOT 233/0 failed (31.55 MB)  -> equal counts
 PASS smoke            20 smoke checks
 ```
 
 `build`/`format`/`harness-compile`/guards/`test`/`test-aot`/`smoke` all PASS (17 checks). The JIT and AOT
-CodecTests counts are equal (228). No IL2xxx/IL3xxx warning: `build` is `warnaserror` and `test-aot` passed.
+CodecTests counts are equal (233). No IL2xxx/IL3xxx warning: `build` is `warnaserror` and `test-aot` passed.
 The run above is the gate with `CI=` unset for the local harness precheck (see the commands table); the
 literal host command `dotnet fsi build.fsx gate` with the host's exported `CI=true` fails only
 `harness-compile` on the missing pinned .NET 10 SDK (host problem, documented in AGENTS.md).
@@ -241,7 +241,27 @@ ghcp: debug: githubToken=<set> (command line)
 ```
 
 The GitHub token value never appears; `ConfigCommandTests.VerboseDumpHasOneLinePerOptionAndNeverPrintsTheToken`
-asserts the same against a fake token.
+asserts the same against a fake token. User info is masked on every URL option (r3 P1-1):
+`GhcpOptionsDumpTests.EveryUrlOptionIsMaskedWithItsSource` reflects over `GhcpOptions`, puts a
+`https://u:SECRETPW@example.test/x` value into each URL-shaped option (the `Sourced<Uri>` pair and every
+`Sourced<string>` named `*Url`), and fails if the secret reaches the dump; it also pins the audited list, and
+`GhcpOptionsDump.MaskUserInfo(string)` redacts an unparsable value's authority.
+`ConfigCommandTests.VerboseDumpMasksEditorVersionUrlUserInfoOnBothStreams` runs the real parser with
+`GHCP_EDITOR_VERSION_URL=https://u:SECRETPW@editor.test/x` and asserts `***@editor.test` on stderr and no
+secret on either stream.
+
+## Test port allocation (r3 P1-2)
+
+The in-process start tests no longer probe a free port and release it: `StartCommandOptions.BindEphemeralPort`
+lets `BannerDrainTests` (4 tests, 5 calls) and `EnvProxyTests` (2 calls) bind `127.0.0.1:0` and read the bound
+URL back from `IServerAddressesFeature` before the banner is written. `HostFixture.FindFreePort` remains only
+for the child process. The CLI keeps `--port 0` = exit 2 (Goal 0004) and the port has no env or config source
+(`GhcpOptionsResolver.ResolvePort` is the CLI value or the default), so a separate process cannot be told to
+bind 0 without adding an option source the goal's precedence table does not have; the `GhcpCliTests` child
+instead retries a fresh port at most three times when it exits with address-in-use before its banner.
+Mutations `r3fix-02a` (seam ignored; `BannerAppearsOnlyAfter…` fails because the configured port it occupies is
+taken) and `r3fix-02b` (banner keeps the pre-bind URL; the probe connects to port 0) show the tests fail without
+the fix.
 
 ## Dated probes
 
@@ -286,9 +306,9 @@ asserts the same against a fake token.
 ## Residual risks and limits
 
 - Linux JIT tests (last recorded: 185 Codec + 133 Host) and the 17-check smoke, including SIGINT/SIGTERM, ran
-  locally in the non-root container on the pre-apply tree; the apply round re-ran the host gate only (228/219
-  JIT and AOT, 20-check host smoke). macOS JIT/AOT/smoke runs only in CI; this host is win-x64. The
-  guard/format/slice/platform checks are host-independent and run in the gate.
+  locally in the non-root container on the pre-apply tree; the apply round and fix round 3 re-ran the host
+  gate only (233/227 JIT and AOT, 20-check host smoke). macOS JIT/AOT/smoke runs only in CI; this host is
+  win-x64. The guard/format/slice/platform checks are host-independent and run in the gate.
 - `gate` is the local run recorded here; the PR CI run id is added by the merge step.
 - The branch is not rebased onto 0003 (review P2-7): this fix round is forbidden to commit, rewrite or stash;
   the operator rebases the stacked branch after the prerequisite merges and re-runs CI.

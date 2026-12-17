@@ -11,6 +11,8 @@ using Ghcp.Features.UpstreamProxyFromEnv;
 using Ghcp.Hosting;
 using Ghcp.Kernel.GhcpVersion;
 using Ghcp.Platform;
+using Microsoft.AspNetCore.Hosting.Server;
+using Microsoft.AspNetCore.Hosting.Server.Features;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using EnvProxy = Ghcp.Features.UpstreamProxyFromEnv.UpstreamProxyFromEnv;
@@ -236,10 +238,14 @@ public static class StartCommand
                 consoleError);
         }
 
+        // Test seam: an ephemeral bind overrides the resolved port here, after the resolver has validated
+        // --port (0 stays exit 2 at the CLI).
+        int listenPort = requested.BindEphemeralPort is null ? options.Port.Value : 0;
+
         var resolved = new GhcpRuntimeOptions
         {
             Host = options.Host.Value,
-            Port = options.Port.Value,
+            Port = listenPort,
             GitHubToken = origin.Token,
             GitHubApiBaseUrl = options.GitHubApiBaseUrl.Value,
             AccountType = options.AccountType.Value,
@@ -257,7 +263,14 @@ public static class StartCommand
         {
             await using WebApplication app = await GhcpApplication.CreateAsync(resolved, configureBuilder: null, cancellationToken);
             await app.StartAsync(cancellationToken);
-            WriteBanner(app, options, origin, environment, consoleOut);
+            string localProxy = GhcpApplication.BuildUrl(options.Host.Value, listenPort);
+            if (requested.BindEphemeralPort is { } reportBoundPort)
+            {
+                localProxy = BoundListenUrl(app) ?? localProxy;
+                reportBoundPort(localProxy);
+            }
+
+            WriteBanner(app, options, origin, environment, consoleOut, localProxy);
             await app.WaitForShutdownAsync(cancellationToken);
             return 0;
         }
@@ -407,13 +420,13 @@ public static class StartCommand
         GhcpOptions options,
         GitHubTokenOrigin origin,
         IPlatformEnvironment environment,
-        TextWriter consoleOut)
+        TextWriter consoleOut,
+        string localProxy)
     {
         CopilotBearerSource bearer = app.Services.GetRequiredService<CopilotBearerSource>();
         ModelCatalogCache catalog = app.Services.GetRequiredService<ModelCatalogCache>();
         ModelFallbackValues fallbacks = options.ModelFallback.Resolve(catalog.ModelIdSet);
         string endpoint = (bearer.ApiBase?.AbsoluteUri ?? options.GitHubApiBaseUrl.Value.AbsoluteUri).TrimEnd('/');
-        string localProxy = GhcpApplication.BuildUrl(options.Host.Value, options.Port.Value);
 
         var input = new StartupBannerInput(
             GhcpVersion.Informational,
@@ -430,4 +443,11 @@ public static class StartCommand
 
     private static Action<string> Warning(TextWriter consoleError) =>
         warning => consoleError.WriteLine("ghcp: warning: " + warning);
+
+    private static string? BoundListenUrl(WebApplication app) =>
+        app.Services.GetRequiredService<IServer>()
+            .Features
+            .Get<IServerAddressesFeature>()?
+            .Addresses
+            .FirstOrDefault();
 }

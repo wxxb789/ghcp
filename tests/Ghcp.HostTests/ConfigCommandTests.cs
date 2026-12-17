@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Sockets;
 using System.Text;
 using Ghcp.Features.AuthCommand;
+using Ghcp.Features.GhcpConfiguration;
 using Ghcp.Hosting;
 using Ghcp.MockUpstream;
 
@@ -204,6 +205,35 @@ public sealed class ConfigCommandTests
     }
 
     [Test]
+    public async Task VerboseDumpMasksEditorVersionUrlUserInfoOnBothStreams()
+    {
+        await using HostMockServer mock = await HostMockServer.StartAsync(
+            acceptedGitHubToken: "ghu_FAKE_VERBOSE_SECRET_0003");
+        await using var occupied = new OccupiedPort();
+        (int exitCode, string output, string error) = await RunAsync(
+            null,
+            new Dictionary<string, string>
+            {
+                [GhcpEnvironment.EditorVersionUrl] = "https://u:SECRETPW@editor.test/x",
+            },
+            "start",
+            "--verbose",
+            "--github-token",
+            "ghu_FAKE_VERBOSE_SECRET_0003",
+            "--port",
+            occupied.Port.ToString(),
+            "--github-api-base-url",
+            mock.Url,
+            "--github-base-url",
+            mock.Url);
+
+        await Assert.That(exitCode).IsEqualTo(1);
+        await Assert.That(error).Contains("editorVersionUrl=https://***@editor.test/x (environment)");
+        await Assert.That(error.Contains("SECRETPW", StringComparison.Ordinal)).IsFalse();
+        await Assert.That(output.Contains("SECRETPW", StringComparison.Ordinal)).IsFalse();
+    }
+
+    [Test]
     public async Task VerboseDumpTagsTheStoreTokenSource()
     {
         await using HostMockServer mock = await HostMockServer.StartAsync();
@@ -254,8 +284,13 @@ public sealed class ConfigCommandTests
         await Assert.That(error.Contains("gho_FAKE_LEGACY_0001", StringComparison.Ordinal)).IsFalse();
     }
 
+    private static Task<(int ExitCode, string Output, string Error)> RunAsync(
+        string? config,
+        params string[] args) => RunAsync(config, variables: null, args);
+
     private static async Task<(int ExitCode, string Output, string Error)> RunAsync(
         string? config,
+        Dictionary<string, string>? variables,
         params string[] args)
     {
         string home = HostFixture.NewTempDirectory("ghcp-configcmd");
@@ -266,7 +301,16 @@ public sealed class ConfigCommandTests
                 File.WriteAllText(Path.Combine(home, "config.json"), config);
             }
 
-            var environment = new TestHostEnvironment(home, new() { ["GHCP_HOME"] = home });
+            var values = new Dictionary<string, string>(StringComparer.Ordinal) { ["GHCP_HOME"] = home };
+            if (variables is not null)
+            {
+                foreach ((string name, string value) in variables)
+                {
+                    values[name] = value;
+                }
+            }
+
+            var environment = new TestHostEnvironment(home, values);
             using var output = new StringWriter();
             using var error = new StringWriter();
 
