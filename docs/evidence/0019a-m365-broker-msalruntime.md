@@ -167,7 +167,7 @@ Findings for CL-9:
   CL-1 (c) / callback-before-handle ordering. It is not a start error, so the CL-9 "no callback after a start error"
   rule is not affected.
 
-## Verification runs (local, 2026-12-17)
+## Implementation baseline (local, 2026-12-17)
 
 All commands used `env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1`
 from `Q:/repos/ghcp-wt/g0019a`, except where the recorded activation transcript is copied above. The pre-implementation
@@ -179,7 +179,7 @@ recorded provenance, not current-tree failures.
 
 | Command | Exit | Observed counts/output |
 |---|---:|---|
-| `dotnet fsi build.fsx gate --json` | 0 | `ok: true`, `partial: []`, 18 PASS: build/format/harness-compile, all guards 0 findings, secrets PASS, self-test `135 passed, 0 not run`, test `codec: 349 tests, 0 failed; host: 299 tests, 0 failed`, test-aot `JIT 349 tests/0 failed; AOT 349 tests/0 failed (34.23 MB)`, smoke `22 smoke checks` |
+| `dotnet fsi build.fsx gate --json` at tracked head `683f8a1` | 1 | 17/18 PASS; `dependency-guard` failed with 2 `DEPEND.tracked-native` findings. Self-test: 135 passed; CodecTests JIT/AOT: 349 each, 0 failed; HostTests: 299, 0 failed; smoke: 22 passed. This supersedes the implementation run's unstaged gate result. |
 | `dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release -- --output detailed` | 0 | `total: 349`, `succeeded: 348`, `failed: 0`, `skipped: 1` (`NativeDirectoryOwnedByAnotherSidIsRefusedNeverAdopted`, non-elevated dev host; CI=true fails instead of skipping) |
 | `dotnet test tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release -- --output detailed` | 0 | `total: 299`, `succeeded: 298`, `failed: 0`, `skipped: 1` (`InstallOnUnsupportedPlatformExitsOneWithoutDownloading`, Linux/macOS only) |
 | `env -u CI artifacts/aot-tests/win-x64/Ghcp.CodecTests.exe` | 0 | `total: 349`, `succeeded: 348`, `failed: 0`, `skipped: 1`; published AOT test binary 35,894,784 B (34.23 MB) |
@@ -194,8 +194,8 @@ recorded provenance, not current-tree failures.
 The source/allowlist checks on the current worktree found `new SocketsHttpHandler|HttpClientHandler` /
 `AddHttpClient(` only in `src/Ghcp/Features/UpstreamDispatch/CopilotHttpClientSetup.cs`,
 `RemoteCertificateValidationCallback` only in `src/Ghcp/Features/UpstreamDispatch/UpstreamTrustAnchors.cs`,
-and no `Ghcp.Features` reference under `src/Ghcp/Platform`. `git ls-files` contains no `msalruntime*` path outside
-`.cs`/`.md` and no `microsoft.identity.*.nupkg`.
+and no `Ghcp.Features` reference under `src/Ghcp/Platform`. The unstaged tracked-file check did not see two newly
+added harness files; the review-round gate above is the authoritative baseline for that check.
 
 **CI status / residual:** no commit or push was performed by this implement stage, so there is no final-head PR CI
 run id. Therefore the `guards` job's CL-7 `not run (no cache)` log line, the windows-latest job's
@@ -236,6 +236,50 @@ match with `grep -F`.
 | `dependency-guard` content | `self-test` cases `dependency-guard.CL-7.utf16`, `prefix`, `unsigned`, `native-fixture` with the fetched cache; `dependency-guard --binaries artifacts/publish/win-x64` PASS | `dep-unsigned.txt`: `dependency-guard.CL-7.unsigned`; `dep-utf16.txt`: `dependency-guard.CL-7.utf16`, `dependency-guard.CL-7.native-fixture` |
 | `dependency-guard` tracked/package | self-test tracked cases and `dependency-guard.fail-identity-package` / `fail-csharp` / `pass`; real tree gate `dependency-guard` 0 findings | `tracked-rule.txt`: `dependency-guard.tracked.msalruntime.dll`, `dependency-guard.tracked.microsoft.identity.client.nativeinterop.0.20.7.nupkg`; `tracked-extension.txt`: `dependency-guard.tracked.MsalRuntimeNative.cs`, `dependency-guard.tracked.msalruntime-notes.md`; `package-prefix.txt`: `dependency-guard.fail-identity-package` |
 | Notice | `MsalRuntimeNoticeTests.SourceHeaderAndThirdPartyNoticesCarryTheSameMicrosoftMitNotice` | `notice-drift.txt`: `Ghcp.CodecTests.Platform.MsalRuntimeNoticeTests.SourceHeaderAndThirdPartyNoticesCarryTheSameMicrosoftMitNotice` |
+
+## Review round 1 proof
+
+Each log below is under `Q:/repos/ghcp-wt/g0019a-mutation-logs/`. The `r1fix-*.txt` file
+contains a single mutation and its raw red output; the matching `.green.txt` contains the restored run.
+For the Linux teardown finding, the red log is a characterization of the original unmodified hook.
+The unchanged production code was also characterized before the fixes: the five new install-policy,
+warning and concurrency cases failed as expected, and the throwing-start case reached the fake error
+decoder with an unissued handle. The existing post-load identity check required new proof, not a product change.
+
+| Finding | Mutation log basename(s) | Failing test or guard case in the red log |
+|---|---|---|
+| P1-1 | `r1fix-file-id`, `r1fix-file-id-free` | `Ghcp.CodecTests.Platform.MsalRuntimeLoaderTests.PostLoadFileIdentityMismatchFreesModuleWithoutPublishingPath` |
+| P1-2 / install-only online revocation | `r1fix-policy-acquire`, `r1fix-policy-existing`, `r1fix-policy-collision`, `r1fix-policy-install` | `Ghcp.HostTests.MsalRuntimeInstallPolicyTests.OnlyNewImageUsesOnlineRevocation` (`acquire`, `existing`, `collision`, `collision`, respectively) |
+| P2-1 / warning on the install notice | `r1fix-offline-warning` | `Ghcp.HostTests.MsalRuntimeInstallPolicyTests.InstallReportsRevocationOfflineAfterTheLicenseNotice` |
+| P2-2 / start exception, no fake handle | `r1fix-throw-start` | `Ghcp.CodecTests.Platform.MsalRuntimeOperationTests.ThrowingStartReleasesInputsWithoutPassingAnErrorHandleToNative` |
+| P2-3 / live peer survives | `r1fix-live-temp` | `Ghcp.HostTests.MsalRuntimeInstallPolicyTests.ConcurrentInstallerDoesNotDeletePeersClosedPackage` |
+| P2-3 / freshness boundary and dead PID | `r1fix-stale-boundary`, `r1fix-stale-dead` | `Ghcp.HostTests.MsalRuntimeProvisionerTests.StaleTemporaryFilesAreCleanedAndLockedOnesKept` |
+| P3-1 / no embedded signature and exact HRESULT | `r1fix-catalog-premise`, `r1fix-catalog-reject` | `Ghcp.CodecTests.Platform.AuthenticodeTests.CatalogSignedSystem32ImageWithoutEmbeddedSignatureFails` |
+| P3-2 / direct and wrapped injected handlers | `r1fix-injected-redirect` | `Ghcp.HostTests.UpstreamTrustWiringTests.NuGetDisablesRedirectsOnInjectedHttpTransports` (`True`, `False`) |
+| Guard / fail closed on malformed pins | `r1fix-invalid-pins` | `dependency-guard.CL-7.invalid-pins` |
+| Linux gate / Windows-only trust teardown | `r1fix-windows-trust-hook` | `Ghcp.HostTests.MsalRuntimeInstallTests.DownloadRedirectPolicyFollowsAllowedHttpsAndRefusesInvalid(http)` (TUnit ran the class teardown after all cases were skipped; the Windows snapshot verification is unchanged) |
+
+P3-1 uses `System32\where.exe`. On this host `Get-AuthenticodeSignature` reported
+`SignatureType=Catalog, Status=Valid`, and its PE certificate directory had size zero;
+`kernel32.dll` had an embedded certificate directory (34,600 bytes). P3-3 moves error and result
+decoding into partials without changing either ABI; the original files now have 601 and 791 lines.
+P1-3 remains an operator-owned rebase and CI step.
+
+The staged working-tree `dotnet fsi build.fsx gate` on win-x64 exited 0 with 18/18 checks
+passing: 136 self-tests, 351 CodecTests each in JIT and NativeAOT (350 passed, one elevation
+skip), 306 HostTests (305 passed, one OS skip), and 22 smoke checks. The staged tracked-file
+search printed nothing, and the published-binary guard exited 0. The actual working-tree
+artifacts measured 14,911,488 bytes (`ghcp.exe`) and 36,100,608 bytes (`Ghcp.CodecTests.exe`).
+An earlier isolated Windows snapshot gate hit a loopback address-in-use in the existing
+`Socks5HandshakeTests.ProductHandshakePinsMethodsCredentialsAndAddressType(noAuth)`; it did
+not recur in the working-tree gate.
+
+The working-tree Windows gate and binary guard transcripts are `Q:/repos/ghcp-wt/g0019a-r1-gate.txt`
+and `Q:/repos/ghcp-wt/g0019a-r1-binaries-win.txt`. The non-root Linux container transcript, including
+the locked restore with the host-only V2 configuration, is `Q:/repos/ghcp-wt/g0019a-r1-linux-final.txt`.
+The Linux retry uses the non-root account's normal home directory: the first run set `HOME=/tmp`,
+which incorrectly put the fake broker's app directory under the temporary directory.
+No rebase or CI run was made in this fix stage.
 
 ### Design-doc and contract reconciliation
 

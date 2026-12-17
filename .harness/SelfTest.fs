@@ -523,7 +523,7 @@ module SelfTest =
                     (sprintf "%d findings" findings.Length)
                 File.Delete path
 
-            MsalRuntimeGuardCases.run root locTree record recordNotRun
+            NativeInteropGuardCases.run root locTree record recordNotRun
 
             // Exactly the lines a GitHub runner prints: SGR colour plus a trailing cursor sequence.
             let coloured =

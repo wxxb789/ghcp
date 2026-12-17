@@ -1,6 +1,6 @@
 namespace Ghcp.Harness
 
-module MsalRuntimeFetch =
+module NativeInteropFetch =
 
     open System
     open System.IO

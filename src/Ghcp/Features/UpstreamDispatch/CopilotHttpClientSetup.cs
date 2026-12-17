@@ -83,14 +83,41 @@ public static class CopilotHttpClientSetup
         services
             .AddHttpClient(name, configure)
             .ConfigurePrimaryHttpMessageHandler(() =>
-                primaryHandlerFactory?.Invoke() ?? CreateSocketsHandler(proxy, configureSocketsHandler, trustAnchors, name))
+            {
+                HttpMessageHandler primary = primaryHandlerFactory?.Invoke()
+                    ?? CreateSocketsHandler(proxy, configureSocketsHandler, trustAnchors);
+                if (name == NuGetClientName)
+                {
+                    DisableAutomaticRedirects(primary);
+                }
+
+                return primary;
+            })
             .SetHandlerLifetime(Timeout.InfiniteTimeSpan);
+
+    private static void DisableAutomaticRedirects(HttpMessageHandler handler)
+    {
+        while (handler is DelegatingHandler { InnerHandler: { } inner })
+        {
+            handler = inner;
+        }
+
+        // A custom terminal handler must return redirect responses to the caller unchanged.
+        switch (handler)
+        {
+            case SocketsHttpHandler sockets:
+                sockets.AllowAutoRedirect = false;
+                break;
+            case HttpClientHandler http:
+                http.AllowAutoRedirect = false;
+                break;
+        }
+    }
 
     private static SocketsHttpHandler CreateSocketsHandler(
         IWebProxy? proxy,
         Action<SocketsHttpHandler>? configureSocketsHandler,
-        UpstreamTrustAnchors? trustAnchors,
-        string name)
+        UpstreamTrustAnchors? trustAnchors)
     {
         var handler = new SocketsHttpHandler
         {
@@ -104,11 +131,6 @@ public static class CopilotHttpClientSetup
         };
 
         configureSocketsHandler?.Invoke(handler);
-        if (name == NuGetClientName)
-        {
-            handler.AllowAutoRedirect = false;
-        }
-
         trustAnchors?.Apply(handler);
         return handler;
     }

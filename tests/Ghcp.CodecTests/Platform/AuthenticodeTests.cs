@@ -1,3 +1,4 @@
+using System.Reflection.PortableExecutable;
 using System.Runtime.Versioning;
 using System.Security.Cryptography.X509Certificates;
 using Ghcp.MockUpstream.Certificates;
@@ -49,11 +50,16 @@ public sealed class AuthenticodeTests
     public async Task CatalogSignedSystem32ImageWithoutEmbeddedSignatureFails(CancellationToken ct)
     {
         string path = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.Windows), "System32", "kernel32.dll");
+            Environment.GetFolderPath(Environment.SpecialFolder.Windows), "System32", "where.exe");
+        using (var pe = new PEReader(File.OpenRead(path)))
+        {
+            await Assert.That(pe.PEHeaders.PEHeader!.CertificateTableDirectory.Size).IsEqualTo(0);
+        }
+
         using FileStream stream = File.OpenRead(path);
         AuthenticodeVerifier.Outcome outcome = new AuthenticodeVerifier().Verify(
             stream.SafeFileHandle.DangerousGetHandle(), path, AuthenticodeVerifier.RevocationMode.None, load: false);
-        await Assert.That(outcome.Passed).IsFalse();
+        await Assert.That((outcome.Passed, outcome.Code)).IsEqualTo((false, (int?)unchecked((int)0x800B0100)));
     }
 
     [Test, RunOn(OS.Windows), Timeout(10_000)]

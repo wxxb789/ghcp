@@ -309,10 +309,11 @@ public sealed class MsalRuntimeProvisionerTests
         string appDirectory = WindowsTestDirectory.New();
         try
         {
+            var time = new FakeTimeProvider(new DateTimeOffset(2026, 12, 17, 12, 0, 0, TimeSpan.Zero));
             using var provisioner = new MsalRuntimeProvisioner(
                 appDirectory,
                 () => clients.GetRequiredService<MsalRuntimeHttpClient>()(),
-                TimeProvider.System,
+                time,
                 pin: pin,
                 revocation: AuthenticodeVerifier.RevocationMode.None,
                 primaryFeed: new Uri(mock.FeedUrl(false)),
@@ -324,15 +325,30 @@ public sealed class MsalRuntimeProvisionerTests
             Directory.CreateDirectory(finalDirectory);
             string stale = Path.Combine(finalDirectory, ".tmp-stale");
             string lockedPath = Path.Combine(finalDirectory, ".tmp-locked");
+            string recent = Path.Combine(finalDirectory, ".tmp-recent");
+            string live = Path.Combine(finalDirectory, $".tmp-{Environment.ProcessId}-{Guid.NewGuid():N}");
+            string dead = Path.Combine(finalDirectory, $".tmp-{int.MaxValue}-{Guid.NewGuid():N}");
             await File.WriteAllBytesAsync(stale, [1, 2, 3], ct);
             await File.WriteAllBytesAsync(lockedPath, [4, 5, 6], ct);
+            await File.WriteAllBytesAsync(recent, [7], ct);
+            await File.WriteAllBytesAsync(live, [8], ct);
+            await File.WriteAllBytesAsync(dead, [9], ct);
+            DateTime boundary = time.GetUtcNow().UtcDateTime.AddMinutes(-2);
+            File.SetLastWriteTimeUtc(recent, boundary);
+            File.SetLastWriteTimeUtc(dead, boundary);
+            foreach (string older in new[] { stale, lockedPath, live })
+            {
+                File.SetLastWriteTimeUtc(older, boundary.AddSeconds(-1));
+            }
+
             using (var locked = new FileStream(lockedPath, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
             {
                 M365BrokerResult<M365BackendInstallState> result = await provisioner.InstallAsync(null, ct);
                 await Assert.That(result.Failure).IsNull();
-                await Assert.That(File.Exists(stale)).IsFalse();
-                await Assert.That(File.Exists(lockedPath)).IsTrue();
-                await Assert.That(File.Exists(provisioner.FinalPath)).IsTrue();
+                string remaining = string.Join(",", Directory.GetFiles(finalDirectory).Order(StringComparer.Ordinal));
+                await Assert.That(remaining)
+                    .IsEqualTo(string.Join(",", new[] { lockedPath, recent, live, provisioner.FinalPath }
+                        .Order(StringComparer.Ordinal)));
             }
         }
         finally

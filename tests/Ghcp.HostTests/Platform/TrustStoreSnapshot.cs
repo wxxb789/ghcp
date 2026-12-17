@@ -9,6 +9,15 @@ public sealed class TrustStoreSnapshot
     private readonly Dictionary<string, HashSet<string>> _stores = new(StringComparer.Ordinal);
     private readonly List<string> _testCertificates = [];
 
+    public static void VerifyWindows(TrustStoreSnapshot? snapshot)
+    {
+        // TUnit can run teardown on other OSes even when every test was skipped.
+        if (OperatingSystem.IsWindows())
+        {
+            snapshot!.Verify();
+        }
+    }
+
     public static TrustStoreSnapshot Capture()
     {
         var result = new TrustStoreSnapshot();

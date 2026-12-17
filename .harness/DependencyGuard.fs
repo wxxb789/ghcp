@@ -84,7 +84,7 @@ module DependencyGuard =
 
     let private nativeInteropModule = Encoding.UTF8.GetBytes "Microsoft.Identity.Client.NativeInterop.dll"
 
-    let private containsPinnedImage (pins: MsalRuntimeFetch.Pin list) (bytes: byte array) =
+    let private containsPinnedImage (pins: NativeInteropFetch.Pin list) (bytes: byte array) =
         let prefixes = pins |> List.map (fun pin -> pin.PrefixHash) |> set
         let unsigned = pins |> List.map (fun pin -> pin.UnsignedHash) |> set
         let mutable offset = 0
@@ -95,13 +95,13 @@ module DependencyGuard =
                 if pe >= 64 && pe <= bytes.Length - offset - 4
                    && BinaryPrimitives.ReadUInt32LittleEndian(bytes.AsSpan(offset + pe, 4)) = 0x4550u then
                     found <-
-                        (offset <= bytes.Length - 4096 && prefixes.Contains(MsalRuntimeFetch.hash (ReadOnlySpan(bytes, offset, 4096))))
-                        || (MsalRuntimeFetch.unsignedHash bytes offset |> Option.exists unsigned.Contains)
+                        (offset <= bytes.Length - 4096 && prefixes.Contains(NativeInteropFetch.hash (ReadOnlySpan(bytes, offset, 4096))))
+                        || (NativeInteropFetch.unsignedHash bytes offset |> Option.exists unsigned.Contains)
             offset <- offset + 1
         found
 
     let binaryFindings root directory =
-        let _, _, pins = MsalRuntimeFetch.readPins root
+        let _, _, pins = NativeInteropFetch.readPins root
         Repo.treeFiles directory
         |> List.choose (fun path ->
             let file = Path.GetFileName path

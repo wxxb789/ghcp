@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Runtime.Versioning;
 using System.Security.Cryptography;
 
@@ -120,7 +121,7 @@ internal sealed class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
 
         try
         {
-            VerifyFile(finalPath, load: false);
+            VerifyFile(finalPath, load: true);
             MsalRuntimeModule loaded = Load(finalPath);
             lock (sync)
             {
@@ -213,7 +214,7 @@ internal sealed class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
             {
                 try
                 {
-                    VerifyFile(finalPath, load: false);
+                    VerifyFile(finalPath, load: true);
                     MsalRuntimeModule existing = Load(finalPath);
                     lock (sync)
                     {
@@ -269,11 +270,9 @@ internal sealed class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
                 }
 
                 AuthenticodeVerifier.Outcome signature = VerifyFile(imageTemp, load: false);
-                if (!signature.Passed)
+                if (signature.Warning)
                 {
-                    string failure = "signature verification failed: " + signature.Cause;
-                    SetFailure(failure);
-                    return M365BrokerResults.Fail<M365BackendInstallState>(M365FailureClass.Unavailable, failure);
+                    notice?.Invoke("MSALRuntime signature warning: " + signature.Cause);
                 }
 
                 try
@@ -362,7 +361,7 @@ internal sealed class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
         {
             try
             {
-                VerifyFile(path, load: false);
+                VerifyFile(path, load: true);
                 return;
             }
             catch (InvalidOperationException ex) when (
@@ -473,7 +472,7 @@ internal sealed class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
         }
     }
 
-    private static void CleanStaleTemporaryFiles(string directory)
+    private void CleanStaleTemporaryFiles(string directory)
     {
         if (!Directory.Exists(directory))
         {
@@ -484,6 +483,11 @@ internal sealed class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
         {
             try
             {
+                if (!IsAbandonedTemporaryFile(path))
+                {
+                    continue;
+                }
+
                 using var stream = new FileStream(path, FileMode.Open, FileAccess.ReadWrite, FileShare.None);
                 stream.Dispose();
                 FileDeletion.TryDelete(path);
@@ -494,6 +498,37 @@ internal sealed class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
             catch (UnauthorizedAccessException)
             {
             }
+        }
+    }
+
+    private bool IsAbandonedTemporaryFile(string path)
+    {
+        ReadOnlySpan<char> name = Path.GetFileName(path).AsSpan(5);
+        int separator = name.IndexOf('-');
+        if (separator <= 0 || !int.TryParse(name[..separator], out int pid) || pid <= 0
+            || !Guid.TryParseExact(name[(separator + 1)..], "N", out _))
+        {
+            // Unknown names cannot belong to a current installer; leave recent files alone.
+            return time.GetUtcNow() - File.GetLastWriteTimeUtc(path) > fetchTimeout;
+        }
+
+        if (pid == Environment.ProcessId)
+        {
+            return false;
+        }
+
+        try
+        {
+            using Process owner = Process.GetProcessById(pid);
+            return owner.HasExited;
+        }
+        catch (ArgumentException)
+        {
+            return true;
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception)
+        {
+            return false;
         }
     }
 

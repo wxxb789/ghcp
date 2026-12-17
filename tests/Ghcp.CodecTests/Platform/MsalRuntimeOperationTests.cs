@@ -253,6 +253,18 @@ public sealed class MsalRuntimeOperationTests
         }
     }
 
+    [Test, Timeout(10_000)]
+    public async Task ThrowingStartReleasesInputsWithoutPassingAnErrorHandleToNative(CancellationToken ct)
+    {
+        var harness = new Harness(StartKind.AcquireTokenSilently) { ThrowOnStart = true };
+        M365BrokerResult<string> result = await harness.Run(ct);
+        await Assert.That((result.Failure?.Class, result.Failure?.Cause, result.Value,
+                harness.Abi.GetStatusCalls, harness.Abi.ErrorReleaseAttempts, harness.Abi.ReleaseAsyncHandleCalls,
+                harness.ReleaseInputsCalls, harness.Count, harness.Abandonment.Outstanding))
+            .IsEqualTo(((M365FailureClass?)M365FailureClass.Backend,
+                "MSALRuntime start call failed: EntryPointNotFoundException", (string?)null, 0, 0, 0, 1, 0, 0));
+    }
+
     private sealed class Harness
     {
         internal Harness(StartKind kind)
@@ -265,6 +277,7 @@ public sealed class MsalRuntimeOperationTests
         internal BrokerAbandonment Abandonment { get; } = new();
         internal StartKind Kind { get; }
         internal bool KeepStartErrorCookie { get; init; }
+        internal bool ThrowOnStart { get; init; }
         internal nint Cookie { get; private set; }
         internal int ReleaseInputsCalls { get; private set; }
         internal int ReleaseRawResultCalls { get; private set; }
@@ -282,6 +295,11 @@ public sealed class MsalRuntimeOperationTests
                 Abandonment,
                 errorHandle =>
                 {
+                    unsafe
+                    {
+                        int status;
+                        _ = Abi.GetStatus(errorHandle, &status);
+                    }
                     _ = Abi.ReleaseError(errorHandle);
                     return M365BrokerResults.Fail<string>(M365FailureClass.Backend, "mapped");
                 },
@@ -297,6 +315,11 @@ public sealed class MsalRuntimeOperationTests
                 cookie =>
                 {
                     Cookie = cookie;
+                    if (ThrowOnStart)
+                    {
+                        throw new EntryPointNotFoundException();
+                    }
+
                     return Start(Kind, cookie);
                 },
                 Timeout,

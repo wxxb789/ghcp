@@ -305,8 +305,9 @@ field pins pnpm): `svelte` 5.x, `vite`, `@sveltejs/vite-plugin-svelte`, `typescr
     `Unavailable` once the cached CRL expires (`CRYPT_E_REVOCATION_OFFLINE` under cache-only retrieval).
     CryptoAPI fetches CRL/OCSP through the system (WinInet) proxy, not `UpstreamProxyMode`.
     `CRYPT_E_REVOCATION_OFFLINE` / `CERT_E_REVOCATION_FAILURE` at install is accepted with a recorded
-    warning, because the file hash is pinned. Any other trust error is a failure. Tests use
-    `RevocationMode.None`, so no test reaches a CRL. `X509Certificate.CreateFromSignedFile` is obsolete
+    warning, because the file hash is pinned. Any other trust error is a failure. Tests calling the
+    real verifier use `RevocationMode.None` or load-time flags; install-policy tests use a fake
+    verifier, so no test reaches a CRL. `X509Certificate.CreateFromSignedFile` is obsolete
     (`SYSLIB0057`) and is not used. The verifier is split into (1) the `WinVerifyTrust` call on the held
     handle, (2) chain extraction via `WTHelperProvDataFromStateData`/`WTHelperGetProvSignerFromChain`
     into `X509Certificate2`s by encoded bytes, (3) a pure signer policy (exact leaf subject, Code

@@ -1,3 +1,4 @@
+using System.Reflection;
 using System.Runtime.Versioning;
 using System.Security.AccessControl;
 using System.Security.Principal;
@@ -11,6 +12,46 @@ namespace Ghcp.CodecTests.Platform;
 public sealed class MsalRuntimeLoaderTests
 {
     private static readonly AuthenticodeVerifier.Outcome Pass = new(true, false, null);
+
+    [Test, RunOn(OS.Windows), NotInParallel, Timeout(30_000)]
+    public async Task PostLoadFileIdentityMismatchFreesModuleWithoutPublishingPath(CancellationToken ct)
+    {
+        string appDirectory = MsalRuntimeTestSupport.NewAppDirectory();
+        try
+        {
+            string pinned = MsalRuntimeTestSupport.InstallPinnedImage(appDirectory);
+            string other = Path.Combine(appDirectory, "other.dll");
+            File.Copy(pinned, other);
+            var abi = new LoaderTestAbi { FakeLoadLibrary = true };
+            FieldInfo processPath = typeof(MsalRuntimeLoader).GetField(
+                "processVerifiedPath", BindingFlags.Static | BindingFlags.NonPublic)!;
+            string? previousProcessPath = (string?)processPath.GetValue(null);
+            var loader = new MsalRuntimeLoader(abi, (_, _) => Pass,
+                afterLoad: () => abi.LoadedModulePathOverride = other);
+            string? failure = null;
+            try
+            {
+                loader.Load(pinned, MsalRuntimePins.Version, MsalRuntimePins.X64);
+            }
+            catch (InvalidOperationException ex)
+            {
+                failure = ex.Message;
+            }
+            finally
+            {
+                loader.Dispose();
+            }
+
+            await Assert.That((failure, string.Join(",", abi.FreeLibraryCalls), loader.VerifiedPath,
+                    (string?)processPath.GetValue(null)))
+                .IsEqualTo(("MSALRuntime path rejected: loaded module file identity mismatch",
+                    "0x5000", (string?)null, previousProcessPath));
+        }
+        finally
+        {
+            MsalRuntimeTestSupport.DeleteAppDirectory(appDirectory);
+        }
+    }
 
     [Test, RunOn(OS.Windows), Timeout(30_000)]
     public async Task LoaderCallsLoadLibraryExWOnceWithAbsolutePathZeroFileAnd0x900(CancellationToken ct)

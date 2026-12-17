@@ -1,6 +1,6 @@
 namespace Ghcp.Harness
 
-module MsalRuntimeGuardCases =
+module NativeInteropGuardCases =
 
     open System
     open System.IO
@@ -37,9 +37,9 @@ module MsalRuntimeGuardCases =
             let actual = cacheStatus cache windows ci
             record (case name) (actual = expected) (string actual)
 
-        let version, _, pins = MsalRuntimeFetch.readPins root
+        let version, _, pins = NativeInteropFetch.readPins root
         let image = pins |> List.find (fun pin -> pin.Rid = "win-x64")
-        let cache = MsalRuntimeFetch.cache root
+        let cache = NativeInteropFetch.cache root
         let imagePath = Path.Combine(cache, image.Rid, Path.GetFileName image.ZipPath)
         let package = Path.Combine(cache, $"microsoft.identity.client.nativeinterop.{version}.nupkg")
         let winX64 = Host.hostRuntimeIdentifier () = "win-x64"
@@ -47,6 +47,17 @@ module MsalRuntimeGuardCases =
         let state = cacheStatus (winX64 && File.Exists imagePath && File.Exists package) winX64 ci
         let directory = Path.Combine(scratch, "dependency-content")
         Directory.CreateDirectory directory |> ignore
+        let invalidRoot = Path.Combine(scratch, "dependency-invalid-pins")
+        let invalidPins = Path.Combine(invalidRoot, "src/Ghcp/Platform/Windows/MsalRuntimePins.cs")
+        Directory.CreateDirectory(Path.GetDirectoryName invalidPins) |> ignore
+        File.WriteAllText(invalidPins, "invalid pins")
+        let invalidResult =
+            try
+                DependencyGuard.binaryFindings invalidRoot directory |> ignore
+                "accepted"
+            with ex -> ex.Message
+        record (case "invalid-pins") (invalidResult = "Cannot read both msalruntime RID pins") invalidResult
+
         let file = Path.Combine(directory, "ghcp.exe")
         let check name expected =
             let findings = DependencyGuard.binaryFindings root directory

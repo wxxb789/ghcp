@@ -16,6 +16,22 @@ namespace Ghcp.HostTests;
 public sealed class UpstreamTrustWiringTests
 {
     [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    [Timeout(10_000)]
+    public async Task NuGetDisablesRedirectsOnInjectedHttpTransports(bool wrapped, CancellationToken ct)
+    {
+        using var sockets = new SocketsHttpHandler();
+        using var http = new HttpClientHandler();
+        var services = new ServiceCollection();
+        CopilotHttpClientSetup.AddUpstreamClients(services,
+            () => wrapped ? new MockBaseGuard(http) : sockets, null, null, null);
+        await using ServiceProvider provider = services.BuildServiceProvider();
+        _ = provider.GetRequiredService<IHttpClientFactory>().CreateClient(CopilotHttpClientSetup.NuGetClientName);
+        await Assert.That((sockets.AllowAutoRedirect, http.AllowAutoRedirect)).IsEqualTo((wrapped, !wrapped));
+    }
+
+    [Test]
     [Arguments("start", false)]
     [Arguments("start", true)]
     [Arguments("application", false)]

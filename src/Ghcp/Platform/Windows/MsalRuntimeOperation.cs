@@ -71,10 +71,17 @@ internal sealed class MsalRuntimeOperation<T> : MsalRuntimeCompletion.ITarget wh
         {
             (startError, handle) = startCall(cookiePointer);
         }
-        catch (Exception)
+        catch (Exception ex)
         {
-            startError = unchecked((int)0x80004005);
-            handle = 0;
+            lock (sync)
+            {
+                startFailure = M365BrokerResults.Fail<T>(
+                    M365FailureClass.Backend, "MSALRuntime start call failed: " + ex.GetType().Name);
+            }
+
+            Drop();
+            DropCallback();
+            return await completion.Task;
         }
 
         lock (sync)

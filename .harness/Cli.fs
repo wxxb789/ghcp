@@ -416,7 +416,7 @@ module Cli =
                 |> reportFindings "DEPENDENCY-GUARD (binaries)"
         | MsalRuntimeFetchCommand feed ->
             try
-                MsalRuntimeFetch.run root feed
+                NativeInteropFetch.run root feed
                 0
             with ex ->
                 Console.Error.WriteLine("msalruntime-fetch: " + ex.Message)

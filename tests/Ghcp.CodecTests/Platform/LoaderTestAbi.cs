@@ -11,6 +11,7 @@ internal sealed class LoaderTestAbi : MsalRuntimeAbi
     internal uint? DriveTypeOverride { get; set; }
     internal string? FileSystemOverride { get; set; }
     internal string? FakeNativeFinalPath { get; set; }
+    internal string? LoadedModulePathOverride { get; set; }
     internal nint FakeModule { get; set; } = 0x5000;
     internal List<(string Path, nint File, uint Flags)> LoadLibraryCalls { get; } = [];
     internal List<(uint Flags, string Name)> ModuleHandleCalls { get; } = [];
@@ -135,7 +136,7 @@ internal sealed class LoaderTestAbi : MsalRuntimeAbi
 
     internal override unsafe uint GetModuleFileNameW(nint module, char* buffer, uint size)
     {
-        if (FakeLoadLibrary && module == FakeModule && lastLoadedPath is { } path)
+        if (FakeLoadLibrary && module == FakeModule && (LoadedModulePathOverride ?? lastLoadedPath) is { } path)
         {
             if (buffer != null && size > path.Length)
             {

@@ -99,8 +99,11 @@ Windows protected DACL, or missing owner mode bits on Unix. `ghcp debug` reports
     `msalruntime.dll` elsewhere on PATH can never be mapped (spike C).
   - Downloads follow `UpstreamProxyMode` and `extraCaCertsPath` (Goal 0004c) and never disable TLS validation.
     Offline, A reports `Unavailable`. Revocation lookups use the system proxy (CryptoAPI). An
-    unreachable revocation server at install is accepted with a recorded warning, because the file hash
-    is pinned.
+    unreachable revocation server when verifying a new download is accepted with a warning through
+    the install notice (CLI stderr or the background install log), because the file hash is pinned.
+    Reusing an installed file, including a peer installer's winning file, uses cache-only verification
+    without revocation. The temporary-file sweep leaves live installers' files alone, even between
+    opens.
   - Any verification or self-check failure deletes the file (or refuses it) and records the cause. The
     DLL is never loaded unverified.
 - **ABI risk (backend A).** The `msalruntime` C API is undocumented, and a signature mismatch corrupts

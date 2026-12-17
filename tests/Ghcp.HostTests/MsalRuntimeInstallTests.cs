@@ -24,7 +24,7 @@ public sealed class MsalRuntimeInstallTests
     public static void SnapshotCertificates() => _snapshot = TrustStoreSnapshot.Capture();
 
     [After(Class)]
-    public static void VerifyCertificates() => _snapshot!.Verify();
+    public static void VerifyCertificates() => TrustStoreSnapshot.VerifyWindows(_snapshot);
 
     [Test, RunOn(OS.Windows), Timeout(10_000)]
     [Arguments("envA")]
