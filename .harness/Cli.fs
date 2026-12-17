@@ -14,6 +14,7 @@ module Cli =
         | GateCommand of group: string option * asJson: bool * reusePublished: bool
         | ListCommand of asJson: bool
         | GuardCommand of name: string
+        | DependencyBinariesCommand of directory: string option
         | FormatCommand
         | HarnessCompileCommand
         | SecretsCommand
@@ -33,7 +34,8 @@ module Cli =
         writer.WriteLine "  dotnet fsi build.fsx -- smoke [--rid <rid>] [--no-publish]"
         writer.WriteLine "  dotnet fsi build.fsx -- mock [mock options]"
         writer.WriteLine "  dotnet fsi build.fsx -- <guard>: loc-guard | naming-guard | platform-guard | slice-deps-guard |"
-        writer.WriteLine "                          workflow-guard | filetype-guard | lockfile-guard | secret-log-guard"
+        writer.WriteLine "                          workflow-guard | filetype-guard | lockfile-guard | secret-log-guard | trust-guard"
+        writer.WriteLine "  dotnet fsi build.fsx -- dependency-guard [--binaries [<dir>]]"
         writer.WriteLine "  dotnet fsi build.fsx -- format | harness-compile | secrets | self-test"
         writer.WriteLine "  dotnet fsi build.fsx -- bench macro [--scenario S1] [--target ghcp,direct] [--concurrency 1] [--requests N] [--warmup N] [--repetitions N] [--no-publish]"
         writer.WriteLine "  dotnet fsi build.fsx -- bench micro [--filter <glob>] [--job dry|short|default]"
@@ -400,6 +402,16 @@ module Cli =
         | GuardCommand name ->
             let findings = GuardRegistry.scan root name
             findings |> List.map GuardRegistry.format |> reportFindings (name.ToUpperInvariant ())
+        | DependencyBinariesCommand directory ->
+            let path = directory |> Option.map (fun value -> Path.GetFullPath(value, root))
+                                 |> Option.defaultValue (Publish.outputDirectory root (Host.hostRuntimeIdentifier ()))
+            if not (Directory.Exists path) then
+                Console.Error.WriteLine("dependency-guard: publish directory does not exist: " + path)
+                1
+            else
+                DependencyGuard.binaryFindings path
+                |> List.map (fun finding -> sprintf "%s %s: %s" finding.Rule finding.Path finding.Message)
+                |> reportFindings "DEPENDENCY-GUARD (binaries)"
         | FormatCommand -> runFormat root
         | HarnessCompileCommand -> runHarnessCompile root
         | SecretsCommand -> runSecrets root
@@ -487,6 +499,11 @@ module Cli =
                         Error("unknown option: " + rest.Head)
                 | "secrets" -> if rest.IsEmpty then Ok SecretsCommand else Error("unknown option: " + rest.Head)
                 | "self-test" -> if rest.IsEmpty then Ok SelfTestCommand else Error("unknown option: " + rest.Head)
+                | "dependency-guard" ->
+                    match rest with
+                    | [ "--binaries" ] -> Ok(DependencyBinariesCommand None)
+                    | [ "--binaries"; directory ] -> Ok(DependencyBinariesCommand(Some directory))
+                    | _ -> guardCommand name
                 | guard when List.contains guard GuardRegistry.names -> guardCommand guard
                 | "bench" -> parseBench rest
                 | _ -> Error("unknown command: " + name)

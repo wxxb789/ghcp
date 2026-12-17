@@ -160,26 +160,24 @@ public sealed class UpstreamProxyFromEnv : IWebProxy
 
     private static ProxyValue? Read(IPlatformEnvironment environment, string name)
     {
-        string lowerName = name.ToLowerInvariant();
-        string upperName = name.ToUpperInvariant();
-
-        string? value = environment.GetVariable(lowerName);
-        string variable = lowerName;
-        if (string.IsNullOrEmpty(value))
-        {
-            value = environment.GetVariable(upperName);
-            variable = upperName;
-        }
-
+        string? value = Find(environment, name, out string variable);
         return string.IsNullOrEmpty(value) ? null : ProxyValue.Parse(value, variable);
     }
 
-    private static string? ReadNoProxy(IPlatformEnvironment environment)
+    private static string? ReadNoProxy(IPlatformEnvironment environment) =>
+        Find(environment, "no_proxy", out _);
+
+    private static string? Find(IPlatformEnvironment environment, string name, out string variable)
     {
-        string? value = environment.GetVariable("no_proxy");
+        string lowerName = name.ToLowerInvariant();
+        string upperName = name.ToUpperInvariant();
+
+        variable = lowerName;
+        string? value = environment.GetVariable(lowerName);
         if (string.IsNullOrEmpty(value))
         {
-            value = environment.GetVariable("NO_PROXY");
+            variable = upperName;
+            value = environment.GetVariable(upperName);
         }
 
         return string.IsNullOrEmpty(value) ? null : value;
@@ -252,7 +250,6 @@ public sealed class UpstreamProxyFromEnv : IWebProxy
         {
             if (value is { SocksUri: { } uri, Credential: { } credential })
             {
-                _ = (uri, credential);
                 _socks.Add(uri, credential);
             }
         }

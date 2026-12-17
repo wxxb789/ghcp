@@ -32,6 +32,9 @@ public sealed class ModelCatalog
 
     public IReadOnlySet<string>? ModelIdSet => Volatile.Read(ref _index)?.IdSet;
 
+    /// <summary>Test seam: runs after this caller sees no in-flight load and before it claims one.</summary>
+    internal Action? BeforeClaim { get; set; }
+
     public async Task InitializeAsync(CancellationToken cancellationToken)
     {
         Index index = await LoadAsync(cancellationToken);
@@ -50,22 +53,25 @@ public sealed class ModelCatalog
             Task? pending = Volatile.Read(ref _pending);
             if (pending is not null)
             {
-                try
-                {
-                    await pending.WaitAsync(cancellationToken);
-                }
-                catch (Exception) when (!cancellationToken.IsCancellationRequested)
-                {
-                    // The starter's failure belongs to the starter; re-check and possibly start again.
-                }
-
+                await pending.WaitAsync(cancellationToken);
                 continue;
             }
+
+            BeforeClaim?.Invoke();
 
             var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
             if (Interlocked.CompareExchange(ref _pending, completion.Task, null) is not null)
             {
                 continue;
+            }
+
+            // Another loader may have published between the check above and this claim (ghc-proxy's
+            // cacheModels has no such window: it checks and registers the load without an await).
+            if (HasData())
+            {
+                Volatile.Write(ref _pending, null);
+                completion.TrySetResult();
+                return Models!;
             }
 
             try

@@ -30,6 +30,7 @@ TokenStatus -> LoopbackPeerGuard
 ModelsList -> ModelCatalog
 UpstreamProxyFromEnv -> GhcpConfiguration
 Health -> ModelCatalog
+M365Command -> M365BrokerCredential
 Any -> UpstreamDispatch
 Any -> CopilotRequestHeaders
 Any -> AccountRouting

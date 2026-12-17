@@ -80,8 +80,9 @@ public static class GhcpApplication
             throw;
         }
 
-        var drainTracker = new ShutdownDrainTracker(shutdownTimeout, consoleError);
+        var drainTracker = new ShutdownDrainTracker(shutdownTimeout, timeProvider, consoleError);
         RegisterShutdownMessages(app, consoleOut, drainTracker);
+        app.Lifetime.ApplicationStopped.Register(drainTracker.Dispose);
         app.Use(async (context, next) =>
         {
             using IDisposable registration = drainTracker.TrackRequest(context);

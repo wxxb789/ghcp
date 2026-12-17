@@ -2,13 +2,13 @@ using System.CommandLine;
 using System.CommandLine.Parsing;
 using Ghcp.Features.AuthCommand;
 using Ghcp.Features.GhcProxyImport;
+using Ghcp.Features.M365Command;
 using Ghcp.Features.StartCommand;
 
 namespace Ghcp.Hosting;
 
 public static class GhcpCli
 {
-    /// <summary>System.CommandLine's own termination must never cut the 30 s drain short.</summary>
     public static readonly TimeSpan ProcessTerminationTimeout = TimeSpan.FromSeconds(35);
 
     public static Task<int> InvokeAsync(string[] args) =>
@@ -35,6 +35,7 @@ public static class GhcpCli
         root.Subcommands.Add(StartCommand.Create(output, error, resolvedEnvironment, configureSocketsHandler));
         root.Subcommands.Add(AuthCommand.Create(output, error, resolvedEnvironment, configureSocketsHandler));
         root.Subcommands.Add(GhcProxyImportCommand.Create(output, error, resolvedEnvironment));
+        root.Subcommands.Add(M365Command.Create(output: output, error: error));
 
         ParseResult parseResult = root.Parse(args);
         if (parseResult.Errors.Count > 0)

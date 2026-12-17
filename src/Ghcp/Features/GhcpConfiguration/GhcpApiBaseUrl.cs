@@ -11,12 +11,6 @@ public static class GhcpApiBaseUrl
     public static bool TryCreate(string text, out Uri? uri, out string? error) =>
         TryCreate(text, "GitHub API base URL", out uri, out error);
 
-    public static bool TryCreateGitHubBase(string text, out Uri? uri, out string? error) =>
-        TryCreate(text, "GitHub base URL", out uri, out error);
-
-    public static bool TryCreateGitHubBase(string text, string label, out Uri? uri, out string? error) =>
-        TryCreate(text, label, out uri, out error);
-
     /// <summary>
     /// security.md "Upstream proxy and overrides": https, or http to a loopback host; no user info,
     /// query or fragment. The error never repeats the value, so user info cannot leak.

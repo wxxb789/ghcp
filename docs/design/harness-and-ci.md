@@ -39,6 +39,7 @@ This table is the single source; `AGENTS.md` links here and goals name the subse
 | `dependency-guard [--binaries <dir>]` | D17 (aot-and-dependencies.md "Guards"), module `.harness/DependencyGuard.fs`. Source half: no `Microsoft.Identity.Client*` id in any project, props, targets or lock file. Binary half (`--binaries`, default `artifacts/publish/<rid>`): no `msalruntime*` / `Microsoft.Identity.Client*` file, no embedded pinned `msalruntime` (4 KiB prefix or unsigned-image hash), and no UTF-8 `Microsoft.Identity.Client.NativeInterop.dll` module name (fail fixture: a real NativeAOT binary that references NativeInterop, built from a project that `self-test` generates in a temp dir and restores from the `msalruntime-fetch` cache, so the source half and `lockfile-guard` never see it). Self-test fixtures per case, including a pass fixture with the UTF-16 URL/notice | 0019 (source half, file names), 0019a (content checks) |
 | `msalruntime-fetch` | downloads the pinned NativeInterop nupkg once into git-ignored `artifacts/msalruntime/` (honors `--configfile`-style feed override), verifies `MsalRuntimePins` (nupkg, file and unsigned-image hashes), and extracts only the pinned entries. Windows only; required by the Windows CodecTests and by `dependency-guard`'s binary half | 0019a |
 | `secret-log-guard` | `[LoggerMessage]` templates and `Log*` calls contain no `token`/`tokens`, `authorization`, `bearer`, `password`, `prompt`, `body` placeholder words (project-wide `const string` templates resolved; only the named counter placeholders allowlisted) | 0002 |
+| `trust-guard` | Goal 0004c mechanical trust rules over C# sources under `src`, `tools`, `tests`: rule ids `TRUST.banned-store-access` (store/validation APIs and `CertificateChainPolicy` assignments including `??=`; excludes the read-only snapshot), `TRUST.banned-certificate-context` (`SslStreamCertificateContext` everywhere), `TRUST.banned-verification-flags` (`src` only), `TRUST.snapshot-read-only` (snapshot opens read-only and never calls `Add`/`Remove`), `TRUST.remote-callback-allowlist` (callback only in `UpstreamTrustAnchors.cs`), `TRUST.handler-factory-allowlist` (handler construction and `AddHttpClient(` only in `CopilotHttpClientSetup.cs`), `TRUST.macos-key-storage` (`PersistKeySet`/`MachineKeySet` banned) | 0004c |
 | `secrets` | `gitleaks dir` over tracked files; `SKIP` locally if gitleaks is absent, required when `CI=true` | 0002 |
 | `format` | `dotnet format --verify-no-changes` | 0002 |
 | `deprecated-field-guard [--captures <dir>]` | decision 15: fails if any captured upstream request contains a field on its wire's (and target version's) list in `.harness/deprecated-fields.json` (canonical-ir.md section 4). Default mode scans checked-in expected-upstream fixtures, which declare their upstream wire in the file name: `tests/**/Fixtures/**/<case>.out.<wire>.json` and `bench/scenarios/**/upstream.<wire>.json`, `<wire>` = `chat`, `responses` or `messages` (a translated Messages -> Chat case is `.out.chat.json`). `--captures` scans mock capture files, taking the wire from the captured request path (`/chat/completions`, `/responses`, `/v1/messages`). Zero scanned files is a failure, and `self-test` asserts a non-zero count | 0005 (Chat list, both modes), 0006 (Messages list), 0008 (Responses list) |
@@ -68,15 +69,20 @@ so a guard that stops rejecting its `fail` fixture fails the PR.
 - `test [--filter <expr>]` forwards the expression to TUnit as `-- --treenode-filter <expr>`
   (for example `/*/*/GhcpApiBaseUrlTests/*`). A project with no matching tests exits 8 and is reported
   as "no tests matched the filter"; only a project that fails for another reason fails `test`.
-- `publish` publishes `ghcp`, `ghcp-mock` and `ghcp-load` for the host RID into
-  `artifacts/publish/<rid>/`, fails on any IL2xxx/IL3xxx line, and prints each binary's size, the
-  `ghcp --version` exit code and whether UI assets are embedded.
+- `publish` publishes `ghcp` for the host RID into `artifacts/publish/<rid>/` and puts the mock/load
+  executables in separate directories under `artifacts/publish-tools/<rid>/`. It fails on any
+  IL2xxx/IL3xxx line, checks banned dependency file names before and after staging, and prints
+  each binary's size, the `ghcp --version` exit code and whether UI assets are embedded. The product
+  directory contains only the executable and optional PDB, without SDK sidecars.
 - `smoke` publishes `ghcp` and `ghcp-mock` (or, with `--no-publish`, reuses them from
-  `artifacts/publish/<rid>/`), starts both on ephemeral loopback ports and asserts the Goal 0001 cases
+  those directories), starts both on ephemeral loopback ports and asserts the Goal 0001 cases
   (a)-(f). Mock error injection uses `POST /__mock/control` with `{"errorStatus": <code>|null}`,
   `--token-status` for a rejected exchange and `--api-base` for a refused upstream. The mock rejects a
   token exchange without `authorization: token mock-github-token` and a chat request without
   `Authorization: Bearer mock-copilot-token-0001` plus `copilot-integration-id: vscode-chat`.
+  M365 smoke checks the CLI grammar and backend status on every RID and the unsupported-token
+  exit on Unix. On Windows it activates the factory and queries its interop interface; it never
+  discovers a provider, enumerates accounts, or calls a token endpoint.
 - `bench macro --scenario S1 --target ghcp,direct [--concurrency N]` publishes all three binaries,
   runs `Ghcp.LoadClient` (warmup then measured window) against the mock and through ghcp, and writes
   `bench/results/<date>-<shortsha>[-dirty]-<host>.json` with `run_kind: "ghcp-only"`,
@@ -238,7 +244,7 @@ response body. `null` clears an override. `modelsDelayGate: true` holds the mode
 | `MsBuild.fs` | `-nr:false` / `UseSharedCompilation=false` / env guards for child `dotnet` calls |
 | `CSharpDeclarations.fs` | C# lexer + brace-depth-aware declaration extraction (slice-map.md), plus `codeOnly` and `stringLiterals` for the guards |
 | `GuardRegistry.fs` | guard name -> findings dispatch shared by the gate check, the standalone `<guard>` command and the self-test fixtures |
-| `LocGuard.fs`, `NamingGuard.fs`, `PlatformGuard.fs`, `SliceDepsGuard.fs`, `WorkflowGuard.fs`, `FileTypeGuard.fs`, `LockfileGuard.fs`, `SecretLogGuard.fs`, `Secrets.fs` | guards (one file each) plus the gitleaks runner |
+| `LocGuard.fs`, `NamingGuard.fs`, `PlatformGuard.fs`, `SliceDepsGuard.fs`, `WorkflowGuard.fs`, `FileTypeGuard.fs`, `LockfileGuard.fs`, `SecretLogGuard.fs`, `TrustGuard.fs`, `Secrets.fs` | guards (one file each) plus the gitleaks runner |
 | `HarnessCompile.fs` | net10.0 harness build, SDK pin/ref-pack consistency, ref-pack-download ban |
 | `AotTests.fs` | NativeAOT codec-test publish, run and JIT/AOT count comparison |
 | `Smoke.fs` | AOT binary smoke runner |

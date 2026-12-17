@@ -1,8 +1,9 @@
 # Goal 0004 evidence - config pipeline, catalog, operator routes, env proxy, banner and drain
 
 Branch: `feat/0004-config-catalog-operator-routes`; base `51d7b53`, review head `973b4ae`, plus the
-uncommitted fix-round-1 tree. Host: Windows 11 (win-x64), .NET SDK 11.0.101; Node v26.15.0; Linux
-container checks in Docker.
+uncommitted fix-round-1 and apply-round (accepted simplify findings) trees. Host: Windows 11 (win-x64),
+.NET SDK 11.0.101; Node v26.15.0; Linux container checks in Docker. The counts and gate block below are
+from the post-apply tree.
 
 ## Cut line (pre-agreed, exercised)
 
@@ -20,13 +21,13 @@ self-contained clauses moved under the pre-agreed cut line. No proof row failed 
 | Check | Command | Exit |
 |---|---|---|
 | Build (Release, warnings as errors) | `NuGetAudit=false dotnet build Ghcp.slnx -c Release` | 0 |
-| JIT CodecTests | `NuGetAudit=false dotnet test tests/Ghcp.CodecTests -c Release` | 0, 185/185 |
-| JIT HostTests | `NuGetAudit=false dotnet test tests/Ghcp.HostTests -c Release` | 0, 133/133 |
-| Linux container JIT tests (non-root `1000:1000`) | `dotnet test tests/Ghcp.CodecTests -c Release -p:RestoreLockedMode=true`; `dotnet test tests/Ghcp.HostTests -c Release -p:RestoreLockedMode=true` | 0, Codec 185/185; Host 133/133 |
-| Linux container smoke (non-root `1000:1000`) | `dotnet fsi --exec build.fsx smoke --no-publish` | 0, 17 checks |
-| Harness compile | `CI= NuGetAudit=false dotnet fsi build.fsx -- harness-compile` | 0 (the host exports `CI=true` but has no .NET 10 SDK; the pinned-SDK precheck is CI-only) |
-| Smoke, published binaries | `CI= NuGetAudit=false dotnet fsi build.fsx -- smoke --no-publish` | 0, 17 checks (13 from 0001/0003 + 4 from 0004) |
-| Full gate | `CI= NuGetAudit=false dotnet fsi build.fsx gate` | 0, 16/16 checks PASS |
+| JIT CodecTests | `NuGetAudit=false dotnet test tests/Ghcp.CodecTests -c Release` | 0, 228/228 |
+| JIT HostTests | `NuGetAudit=false dotnet test tests/Ghcp.HostTests -c Release` | 0, 219/219 |
+| Linux container JIT tests (non-root `1000:1000`) | `dotnet test tests/Ghcp.CodecTests -c Release -p:RestoreLockedMode=true`; `dotnet test tests/Ghcp.HostTests -c Release -p:RestoreLockedMode=true` | not re-run in the apply round; last recorded on the pre-apply tree: 0, Codec 185/185; Host 133/133 |
+| Linux container smoke (non-root `1000:1000`) | `dotnet fsi --exec build.fsx smoke --no-publish` | not re-run in the apply round; last recorded 0, 17 checks |
+| Harness compile | `CI= NuGetAudit=false dotnet fsi build.fsx -- harness-compile` | 0 (host exports `CI=true`, which demands the pinned .NET 10 SDK 10.0.405; with `CI=` the harness compiles against ref pack 10.0.16 without a download) |
+| Smoke, published binaries | `CI= NuGetAudit=false dotnet fsi build.fsx -- smoke --no-publish` | 0, 20 checks (13 from 0001/0003 + 4 from 0004 + 3 from 0019) |
+| Full gate | `CI= NuGetAudit=false dotnet fsi build.fsx gate` | 0, 17/17 checks PASS |
 
 `CI=` is unset only for the local harness precheck described in AGENTS.md; `NuGetAudit=false` is only in this
 process environment. Nothing in the tree sets either.
@@ -43,24 +44,27 @@ stdout). The Linux smoke's signal cases exercised both `kill(pid, SIGINT)` and `
 ```text
 PASS build            Release, warnaserror, locked restore
 PASS format           no formatting changes
-PASS harness-compile  harness compiled for net10.0 (SDK 11.0.101; pinned .NET 10 SDK 10.0.405 absent on this host)
-PASS loc-guard        0 findings, 236 source files
-PASS naming-guard     0 findings, 205 C# files
+PASS harness-compile  harness compiled for net10.0 with no targeting-pack download (SDK 11.0.101; ref pack 10.0.16)
+PASS loc-guard        0 findings, 289 source files
+PASS naming-guard     0 findings, 257 C# files
 PASS platform-guard   0 findings
 PASS slice-deps-guard 0 findings
 PASS workflow-guard   0 findings
 PASS filetype-guard   0 findings
 PASS lockfile-guard   0 findings
 PASS secret-log-guard 0 findings
-PASS secrets          no leaks
-PASS self-test        87 guard cases
-PASS test             codec: 185 tests, 0 failed; host: 133 tests, 0 failed
-PASS test-aot         JIT 185/0 failed; AOT 185/0 failed (30.43 MB)  -> equal counts
-PASS smoke            17 smoke checks
+PASS secrets          no leaks (gitleaks)
+PASS self-test        100 guard cases
+PASS test             codec: 228 tests, 0 failed; host: 219 tests, 0 failed
+PASS test-aot         JIT 228/0 failed; AOT 228/0 failed (31.53 MB)  -> equal counts
+PASS smoke            20 smoke checks
 ```
 
-`ok: true`, `build`/`format`/`harness-compile`/guards/`test`/`test-aot`/`smoke` all PASS. The JIT and AOT
-CodecTests counts are equal (185). No IL2xxx/IL3xxx warning: `build` is `warnaserror` and `test-aot` passed.
+`build`/`format`/`harness-compile`/guards/`test`/`test-aot`/`smoke` all PASS (17 checks). The JIT and AOT
+CodecTests counts are equal (228). No IL2xxx/IL3xxx warning: `build` is `warnaserror` and `test-aot` passed.
+The run above is the gate with `CI=` unset for the local harness precheck (see the commands table); the
+literal host command `dotnet fsi build.fsx gate` with the host's exported `CI=true` fails only
+`harness-compile` on the missing pinned .NET 10 SDK (host problem, documented in AGENTS.md).
 
 ## P0-1 Windows owner-only ACL diagnosis and verification
 
@@ -82,7 +86,7 @@ warning (`one config warning` is the fixture's BOM comment, not an ACL warning).
 
 Raw console logs are in `Q:\repos\ghcp-wt\g0004-mutation-logs\`. Every `<id>.txt` has line 1 the exact
 command, line 2 the exact `file:line old -> new` mutation, and the red test output; every `<id>.green.txt`
-is the restored green re-run of the same command. All 45 mutations below built cleanly and failed in an
+is the restored green re-run of the same command. All 57 mutations below built cleanly and failed in an
 assertion/test (no compile failures), and all restored green runs passed.
 
 | Id | Mutation (exact text in log line 2; red log) | Failing test copied from log |
@@ -132,6 +136,18 @@ assertion/test (no compile failures), and all restored green runs passed.
 | m43-proxy-flag-ignored | `--proxy-env` flag ignored -> `m43-proxy-flag-ignored.txt` | `ProxyEnvFlagRoutesTheExchangeCatalogAndChatThroughTheStub` |
 | m44-precedence-order | env/file fallback order swapped -> `m44-precedence-order.txt` | `ModelFallbackIsEnvironmentThenFileThenDefaultAndEmptyEnvironmentFallsThrough` |
 | m45-empty-env-as-set | empty fallback env treated as set -> `m45-empty-env-as-set.txt` | `ModelFallbackIsEnvironmentThenFileThenDefaultAndEmptyEnvironmentFallsThrough` |
+| m46-proxy-copilot-client | Copilot client registered with `proxy: null` (`GhcpApplication.cs:105`) -> `m46-proxy-copilot-client.txt` | `ProxyFromEnvironmentRoutesTheExchangeCatalogAndChatThroughTheStub` |
+| m47-account-duplicate-guard | `hostnames.TryAdd` duplicate guard replaced by an assignment (`AccountRoutingSchema.cs:51`) -> `m47-account-duplicate-guard.txt` | `InvalidShapesFailNamingTheKey` |
+| m48-normalized-index-never-consulted | `ByNormalizedId` lookup returns null (`ModelCatalog.cs:107`) -> `m48-normalized-index-never-consulted.txt` | `LookupsUseLastDuplicateAndFirstNormalizedId` |
+| m49-resilience-drops-valid-sibling | `break` after an invalid field drops its valid sibling (`ConfigFileReader.cs:103`) -> `m49-resilience-drops-valid-sibling.txt` | `PositiveIntegerRulesRejectAndKeepSiblings({"upstreamQueueConcurrency":0,"upstreamQueueMaxRetries":2}, 2)` |
+| m50-default-api-url-constant | `Default` GitHub API URL changed to `https://api.example.com/` (`GhcpApiBaseUrl.cs:7`) -> `m50-default-api-url-constant.txt` | `DefaultsAreTaggedDefault` |
+| m51-token-body-null | `/token` writes a JSON null token (`TokenStatusHandler.cs:24`) -> `m51-token-body-null.txt` | `TokenAndUsageAreServedFromEveryLoopbackForm` |
+| m52-catalog-post-claim-recheck | post-claim `HasData` recheck deleted (`ModelCatalog.cs:68-75`) -> `m52-catalog-post-claim-recheck.txt` | `APublishInsideTheClaimWindowStartsNoSecondFetch` |
+| m53-cold-load-refreshes | `LoadAsync` refreshes the bearer before the GET (`ModelCatalog.cs:124`) -> `m53-cold-load-refreshes.txt` | `ColdCacheLoadsOnceAndCarriesTheModelsApiVersion` |
+| m54-drain-client-disconnect | abort warning gate drops the drain-cap check (`ShutdownDrainTracker.cs:57`) -> `m54-drain-client-disconnect.txt` | `AClientDisconnectDuringDrainDoesNotWarn` |
+| m55-cli-termination-default-2s | `ProcessTerminationTimeout` 35 s -> 2 s (`GhcpCli.cs:12`; re-run of m35 against the rewritten cross-process test) -> `m55-cli-termination-default-2s.txt` | `ParserTerminationCannotCutTheThirtySecondDrain` |
+| m56-registry-name-drift | `Get("smallModel")` -> `Get("small_model")` (`GhcpConfigKeyRegistry.cs:53`) -> `m56-registry-name-drift.txt` | `EveryTypedKeyRoundTripsIntoItsProperty` |
+| m57-termination-budget-equals-cap | `ProcessTerminationTimeout` 35 s -> 30 s, equal to the drain cap (`GhcpCli.cs:12`) -> `m57-termination-budget-equals-cap.txt` | `TheCliTerminationBudgetExceedsTheDrainCap` |
 
 Not run in this round (explicitly "not run", never claimed red):
 
@@ -157,52 +173,54 @@ The proxy, trust and drain tests use real loopback sockets.
 |---|---|
 | Precedence per option (CLI > env > file > default), empty env, `GHCP_USE_ENV_PROXY` values | `GhcpOptionsResolverTests.CliBeatsEnvironmentBeatsFileBeatsDefault`, `PortComesFromTheHandlerParser`, `ProxyModeFollowsCliThenEnvironmentThenOff`, `ModelFallbackIsEnvironmentThenFileThenDefaultAndEmptyEnvironmentFallsThrough`, `EditorVersionUrlAndProbeFollowTheirSources`, `DefaultsAreTaggedDefault` |
 | Reader (missing/empty/whitespace/BOM/invalid UTF-8/comment/trailing comma/array/null/duplicate/depth/parse-failure substrings/`githubToken`) | `ConfigFileReaderTests` (14 tests) |
-| Resilience per key class, one combined warning, unknown-keys-only-when-valid | `GhcpConfigResilienceTests` (8 tests) |
+| Resilience per key class, one combined warning, unknown-keys-only-when-valid, every typed key round-trips | `GhcpConfigResilienceTests` (9 tests) |
 | Hard-fail keys: `accountRouting`, `m365`, base URLs, `gheDomain` | `AccountRoutingTests` (6), `M365ConfigurationTests` (3), `GhcpOptionsResolverTests.AFileBaseUrlWithAWrongJsonTypeIsRefused` / `InvalidFileBaseUrlIsRefusedAndNeverFallsBackToTheDefault`, `ConfigCommandTests.StartAndAuthRefuseANonEmptyGheDomain` / `StartRefusesValidAccountRoutingUntilGoal0013` / `AuthIgnoresValidAccountRouting` / `InvalidM365FailsEveryCommandNamingTheKey` / `InvalidFileBaseUrlFailsNamingTheKeyAndNeverTheValue` |
-| IDNA corpus (36 rows) and the documented ASCII fallback | `AccountRoutingTests.EveryCorpusRowMatchesOrTakesTheDocumentedAsciiFallback` against `tests/Ghcp.CodecTests/Fixtures/GhcpConfiguration/domain-to-ascii.json`; `AccountRoutingTests.AccountNamesUseTheAsciiWordClassOfNode` |
+| IDNA corpus (37 rows, including a leading U+FEFF) and the documented ASCII fallback | `AccountRoutingTests.EveryCorpusRowMatchesOrTakesTheDocumentedAsciiFallback` against `tests/Ghcp.CodecTests/Fixtures/GhcpConfiguration/domain-to-ascii.json`; `AccountRoutingTests.AccountNamesUseTheAsciiWordClassOfNode` |
 | Pending keys / registry ownership | `GhcpConfigResilienceTests.PendingKeysAreListedOnceWithTheirGoals`, `EveryRegistryKeyHasAnOwnerAndTheNamesAreUnique`, `GhcpOptionsResolverTests.PendingKeysWarnOnce`, `ExtraCaCertsPathIsReportedPendingInFileAndEnvironment`, `ConfigCommandTests.PendingKeysPrintOneWarningNamingAllOfThem` |
 | Integers and exit codes through the real parser | `GhcpCliTests` (6 tests: `--port` accepted/rejected, `-p`, `--bogus`, unknown command, missing value, `auth --account -x`) |
-| Catalog and `/models` (exact bytes, dual path, lazy single flight, 10 sequential failures, 429 retry-after, 401 replay, unindexable, lookups, API version) | `ModelCatalogTests` (7), `ModelsListProjectionTests` (3), `OperatorRoutesTests.ModelsMatchesTheFixtureBytesOnBothPaths`, `LazyModelLoadFailureMapsToTheStatusTable`, `LazyModelLoadPassesTheUpstreamRateLimitStatusAndRetryAfter` |
-| Operator routes (`/`, `/health` before/after, `/token`, `/usage` loopback matrix, verbatim bytes, invalid JSON, upstream error, transport failure, `/v1` 404) | `OperatorRoutesTests`, `UsageTransportFailureUsesTheErrorEnvelope`, `LazyModelLoadTransportFailureUsesTheErrorEnvelope`, `LoopbackPeerTests` (3) |
-| Env proxy (proxy-from-env table, lowercase, all_proxy, no scheme, `*`, suffixes, `host:port`, whitespace, IPv6, loopback, user info, refusals) | `UpstreamProxyFromEnvTests`, `EnvProxyTests` (real-socket tests incl. Basic proxy auth, `--proxy-env` flag, and Off with `HTTP_PROXY` set) |
+| Catalog and `/models` (exact bytes, dual path, lazy single flight incl. a publish inside the claim window, 10 sequential failures, 429 retry-after, 401 replay, unindexable, normalized lookups, API version) | `ModelCatalogTests` (8), `ModelsListProjectionTests` (3), `OperatorRoutesTests.ModelsMatchesTheFixtureBytesOnBothPaths`, `LazyModelLoadFailureMapsToTheStatusTable`, `LazyModelLoadPassesTheUpstreamRateLimitStatusAndRetryAfter` |
+| Operator routes (`/`, `/health` before/after, `/token` body non-empty with no extra token exchange, `/usage` loopback matrix, verbatim bytes, invalid JSON, upstream error, transport failure, `/v1` 404) | `OperatorRoutesTests`, `UsageTransportFailureUsesTheErrorEnvelope`, `LazyModelLoadTransportFailureUsesTheErrorEnvelope`, `LoopbackPeerTests` (3) |
+| Env proxy (proxy-from-env table, lowercase, all_proxy, no scheme, `*`, suffixes, `host:port`, whitespace, IPv6, loopback, user info, one stub entry per named client, refusals) | `UpstreamProxyFromEnvTests`, `EnvProxyTests` (real-socket tests incl. Basic proxy auth, `--proxy-env` flag, and Off with `HTTP_PROXY` set) |
 | Banner (exact SGR bytes, padding, colour rule, before-bind probe, occupied port, store login, trailing-slash endpoint, env/file/legacy fallbacks) | `StartupBannerTests` (8), `BannerDrainTests.BannerAppearsOnlyAfterThePortAcceptsAndNamesTheEndpointAndFallbacks`, `BannerNamesTheStoreLoginAndStripsTheEndpointTrailingSlash`, `BannerUsesFallbackValuesFromEnvironmentAndFile`, `OccupiedPortExitsOneWithNoBanner` |
-| Drain (held S2 completes with `[DONE]`, refuses new connections, cap warns and exits, graceful message) | `BannerDrainTests.DrainLetsAHeldStreamFinishWithDone`, `DrainCapWarnsAndStillStops`; smoke case 4 |
+| Drain (held S2 completes with `[DONE]`, refuses new connections, cap warns and exits, a client disconnect during the drain never warns, graceful message) | `BannerDrainTests.DrainLetsAHeldStreamFinishWithDone`, `DrainCapWarnsAndStillStops`, `AClientDisconnectDuringDrainDoesNotWarn`; smoke case 4 |
 | Verbose and secrets | `ConfigCommandTests.VerboseDumpHasOneLinePerOptionAndNeverPrintsTheToken`, `VerboseDumpTagsTheStoreTokenSource`, `WithoutVerboseThereIsNoDump`, `LegacyConfigTokenIsNotATokenOrigin`; `SecretHygieneTests` (2) |
-| Catalog startup failure, CLI termination budget | `BannerDrainTests.CatalogStartupFailureExitsOne`, `GhcpCliTests.ParserTerminationCannotCutTheThirtySecondDrain` |
+| Catalog startup failure, CLI termination budget (35 s > 30 s drain cap, asserted) | `BannerDrainTests.CatalogStartupFailureExitsOne`, `GhcpCliTests.ParserTerminationCannotCutTheThirtySecondDrain`, `TheCliTerminationBudgetExceedsTheDrainCap` |
 | Loopback test guard | `OutboundGuardTests.NonLoopbackDestinationsAreBlocked`, `ProductHttpClientAppliesTheConfiguredSocketsHandler`; every HostTests sockets client configures `OutboundGuard.Configure` |
 | Trust | moved to Goal 0004c (cut). |
 
 ## Smoke (published AOT binary, this host, win-x64)
 
-`CI= NuGetAudit=false dotnet fsi build.fsx -- smoke --no-publish` -> exit 0, 17 checks:
+`CI= NuGetAudit=false dotnet fsi build.fsx -- smoke --no-publish` -> exit 0, 20 checks:
 
 ```text
+PASS m365 duplicate backend (exit 2, ghcp: --auth-backends contains duplicate backend 'winrt'.)
+PASS m365 removed helper flag (exit 2, normal unknown-option exit 2)
+PASS m365 backend status (exit 0, winrt Ready / msal Unavailable)
 PASS chat-non-stream /chat/completions (status 200, 457 bytes)
 PASS chat-stream /chat/completions (status 200, 49301 bytes, [DONE] true)
 PASS chat-non-stream /v1/chat/completions (status 200, 457 bytes)
 PASS chat-stream /v1/chat/completions (status 200, 49301 bytes, [DONE] true)
-PASS upstream-500 passthrough
-PASS upstream-429 passthrough
-PASS refused-upstream 500 error
+PASS upstream-500 passthrough (status 500, body {"error":{"message":"mock upstream error","type":"upstream_error"}})
+PASS upstream-429 passthrough (status 429, body {"error":{"message":"mock upstream error","type":"upstream_error"}})
+PASS refused-upstream 500 error (status 500, type error)
 PASS rejected-token-exchange exit (exit 1, token leaked false)
-PASS non-loopback bind warning (exit 1)
+PASS non-loopback bind warning (exit 1, warn binding 0.0.0.0)
 PASS auth device-flow pending,token (exit 0, dpapi:v1: true)
 PASS start from store chat S1 (status 200, 457 bytes)
 PASS revokeCopilotTokens replay S1 (status 200, exchanges 2)
 PASS import-ghc-proxy fixture (exit 0, sourceUnchanged=true)
 PASS Goal 0004 BOM config, operator routes and banner (one config warning, operator routes OK, TCP connected after banner)
 PASS Goal 0004 config hard failures (accountRouting exit 1; gheDomain exit 1)
-PASS Goal 0004 env proxy and NO_PROXY (S1 200 via the stub / 0 entries with NO_PROXY)
-PASS Goal 0004 held S2 graceful drain (GenerateConsoleCtrlEvent(1, <pid>) succeeded; stdout: Shutting down gracefully...; S2 [DONE]; exit 0 in 0.02 s)
-SMOKE: PASS (17 checks)
+PASS Goal 0004 env proxy and NO_PROXY (S1 200 through the stub (2 proxy entries); S1 200 with NO_PROXY (0 proxy entries))
+PASS Goal 0004 held S2 graceful drain (GenerateConsoleCtrlEvent(1, <pid>) succeeded; stdout: Shutting down gracefully...; S2 [DONE]; exit 0 in 0.05 s)
+SMOKE: PASS (20 checks)
 ```
 
 Windows signal evidence: `GenerateConsoleCtrlEvent(1, <pid>)` returned success; `Shutting down gracefully...` was
 observed on stdout **before** the stream gate was released; the client received `data: [DONE]` and the process
-exited 0 in 0.02 s. The Linux non-root container smoke passed all 17 checks (exit 0), including both
-`kill(pid, SIGINT)` and `kill(pid, SIGTERM)`: `Shutting down gracefully...` appeared on stdout, the client
-received `data: [DONE]`, and the process exited 0 in 0.03-0.04 s. macOS signal branches are implemented in
-`Smoke.fs` and run in CI.
+exited 0 in 0.05 s. The apply round re-ran the host smoke only; the Linux non-root container smoke was last
+recorded on the pre-apply tree (17 checks, exit 0, `kill(pid, SIGINT)` and `kill(pid, SIGTERM)`), and CI
+re-runs it on every RID after the rebase. macOS signal branches are implemented in `Smoke.fs` and run in CI.
 
 ## --verbose dump (no secrets)
 
@@ -236,13 +254,15 @@ asserts the same against a fake token.
   `tests/Ghcp.CodecTests/Fixtures/GhcpConfiguration/domain-to-ascii.json` (`probe.command`) and repeats here:
 
   ```text
-  node -e 'const{domainToASCII}=require("node:url");const net=require("node:net");const D=/^(?!-)[a-z0-9-]{1,63}(?<!-)$/;const I=["127.1","0x7f000001","1.2.3","0x","foo.123","1.2.3.4.5","foo.0x10","foo.0X10","foo.0x","foo.09","foo.0x1g","a%41.localhost","ＡＢＣ.com","bücher.ch","A.localhost.","-a.localhost","a..b","[::1]","a_b.localhost","foo.localhost","example.com","a.b-c.d","9.example","x.0x1G","%41.example","A.Example.COM","foo..bar","","abc\n.com","abc\r.com","abc\t.com","a\n.","a\n-b.localhost","a b.localhost","café","a٣"];const f=v=>{const t=v.trim(),s=t.endsWith(".")?t.slice(0,-1):t,h=domainToASCII(s).toLowerCase();return(!h||h.length>253||net.isIP(h)!==0||h.split(".").some(l=>!D.test(l))) ? "invalid" : h};console.log(JSON.stringify({rows:I.map(input=>({input,result:f(input)}))}))'
+  node -e 'const{domainToASCII}=require("node:url");const net=require("node:net");const D=/^(?!-)[a-z0-9-]{1,63}(?<!-)$/;const I=["127.1","0x7f000001","1.2.3","0x","foo.123","1.2.3.4.5","foo.0x10","foo.0X10","foo.0x","foo.09","foo.0x1g","a%41.localhost","ＡＢＣ.com","bücher.ch","A.localhost.","-a.localhost","a..b","[::1]","a_b.localhost","foo.localhost","example.com","a.b-c.d","9.example","x.0x1G","%41.example","A.Example.COM","foo..bar","","abc\n.com","abc\r.com","abc\t.com","a\n.","a\n-b.localhost","a b.localhost","café","a٣","\uFEFFfoo.localhost"];const f=v=>{const t=v.trim(),s=t.endsWith(".")?t.slice(0,-1):t,h=domainToASCII(s).toLowerCase();return(!h||h.length>253||net.isIP(h)!==0||h.split(".").some(l=>!D.test(l))) ? "invalid" : h};console.log(JSON.stringify({rows:I.map(input=>({input,result:f(input)}))}))'
   ```
 
   Rows: `a%41.localhost -> aa.localhost`, `ＡＢＣ.com -> abc.com`, `bücher.ch -> xn--bcher-kva.ch`;
   all number-ending rows invalid; `foo.0x1g` and `foo.localhost` valid; `abc\n.com`, `abc\r.com` and
   `abc\t.com` -> `abc.com` (WHATWG strips ASCII tab/newline); `a\n.` -> `a`; `a\n-b.localhost` ->
-  `a-b.localhost`; `a b.localhost` and `a٣` invalid; `café` -> `xn--caf-dma` (ASCII fallback rejects).
+  `a-b.localhost`; `a b.localhost` and `a٣` invalid; `café` -> `xn--caf-dma` (ASCII fallback rejects);
+  a leading U+FEFF is trimmed by Node (`\ufefffoo.localhost` -> `foo.localhost`) and is rejected by the
+  ASCII-only fallback in this build (the row documents the Node result).
   The account-name regex probe (`^[a-z0-9][\w.-]{0,63}$` with `i`) rejects `café`, `a٣`, `aſ` and `a\u212A`;
   `AccountNamesUseTheAsciiWordClassOfNode` pins the same on the product class.
 - **InvariantGlobalization `IdnMapping`**, probed in a `net11.0` console with `InvariantGlobalization=true`
@@ -265,19 +285,21 @@ asserts the same against a fake token.
 
 ## Residual risks and limits
 
-- Linux JIT tests (185 Codec + 133 Host) and the 17-check smoke, including SIGINT/SIGTERM, ran locally in the
-  non-root container. macOS JIT/AOT/smoke runs only in CI; this host is win-x64. The guard/format/slice/platform
-  checks are host-independent and run in the gate.
+- Linux JIT tests (last recorded: 185 Codec + 133 Host) and the 17-check smoke, including SIGINT/SIGTERM, ran
+  locally in the non-root container on the pre-apply tree; the apply round re-ran the host gate only (228/219
+  JIT and AOT, 20-check host smoke). macOS JIT/AOT/smoke runs only in CI; this host is win-x64. The
+  guard/format/slice/platform checks are host-independent and run in the gate.
 - `gate` is the local run recorded here; the PR CI run id is added by the merge step.
 - The branch is not rebased onto 0003 (review P2-7): this fix round is forbidden to commit, rewrite or stash;
   the operator rebases the stacked branch after the prerequisite merges and re-runs CI.
 - Admin-token Windows DACL verification was not available locally (UAC-filtered session); the fix targets the
   GitHub administrator runner, and the next PR CI run confirms it.
 - Upstream trust and SOCKS5 are Goal 0004c (cut).
-- The drain-cap warning is emitted by `ShutdownDrainTracker` when an in-flight request is actually aborted
-  (`RequestAborted` cancelled after shutdown begins), not inferred from elapsed time. A request that finishes
-  before the cap warns nothing; the held-stream test uses a 500 ms cap with `FakeTimeProvider` and asserts the
-  warning deterministically.
+- The drain-cap warning is emitted by `ShutdownDrainTracker` only for an in-flight request aborted at or after
+  the drain cap elapsed (`TimeProvider`), so a client that disconnects during the drain warns nothing. A
+  request that finishes before the cap warns nothing; the held-stream test uses a 500 ms cap with
+  `FakeTimeProvider` and asserts the warning deterministically, and `AClientDisconnectDuringDrainDoesNotWarn`
+  pins the client-disconnect case.
 - `--port` values are validated in the handler, not by System.CommandLine; `Option<string>` is deliberate so
   the message names the raw value exactly.
 - The mock's `--connect-proxy` stub is plain TCP, loopback-only; it is a test double, not an HTTP proxy

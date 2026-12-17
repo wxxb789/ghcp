@@ -62,7 +62,11 @@ public sealed class OperatorRoutesTests
 
             await Assert.That((int)token.StatusCode).IsEqualTo(200);
             await Assert.That((int)usage.StatusCode).IsEqualTo(200);
+            using JsonDocument tokenBody = JsonDocument.Parse(await token.Content.ReadAsStringAsync());
+            await Assert.That(tokenBody.RootElement.GetProperty("token").GetString()).IsNotEmpty();
         }
+
+        await Assert.That(app.Control.GetPathCount(MockEndpointMap.TokenPath)).IsEqualTo(1);
     }
 
     [Test]
@@ -171,7 +175,7 @@ public sealed class OperatorRoutesTests
     [Test]
     public async Task LazyModelLoadFailureMapsToTheStatusTable()
     {
-        var handler = new HostCatalogHandler((_, _) => new HttpResponseMessage(HttpStatusCode.OK)
+        var handler = new HostCatalogHandler(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
             Content = new StringContent("""{"data":"nope"}""", Encoding.UTF8, "application/json"),
         });
@@ -191,7 +195,7 @@ public sealed class OperatorRoutesTests
     [Test]
     public async Task LazyModelLoadPassesTheUpstreamRateLimitStatusAndRetryAfter()
     {
-        var handler = new HostCatalogHandler((_, _) =>
+        var handler = new HostCatalogHandler(_ =>
         {
             var response = new HttpResponseMessage((HttpStatusCode)429)
             {
@@ -217,7 +221,7 @@ public sealed class OperatorRoutesTests
     [Test]
     public async Task UsageTransportFailureUsesTheErrorEnvelope()
     {
-        var handler = new HostCatalogHandler((_, _) => throw new HttpRequestException("Connection refused (mock)"));
+        var handler = new HostCatalogHandler(_ => throw new HttpRequestException("Connection refused (mock)"));
         var dispatcher = new UpstreamDispatcher(new HostCatalogFactory(handler));
         var options = new GhcpRuntimeOptions
         {
@@ -240,7 +244,7 @@ public sealed class OperatorRoutesTests
     [Test]
     public async Task LazyModelLoadTransportFailureUsesTheErrorEnvelope()
     {
-        var handler = new HostCatalogHandler((_, _) => throw new HttpRequestException("Connection refused (mock)"));
+        var handler = new HostCatalogHandler(_ => throw new HttpRequestException("Connection refused (mock)"));
         var catalog = new ModelCatalogCache(
             new UpstreamDispatcher(new HostCatalogFactory(handler)),
             new OperatorStaticBearer());
@@ -260,7 +264,7 @@ public sealed class OperatorRoutesTests
     [Test]
     public async Task HealthReportsBeforeAndAfterTheCatalogLoads()
     {
-        var handler = new HostCatalogHandler((_, _) => new HttpResponseMessage(HttpStatusCode.OK)
+        var handler = new HostCatalogHandler(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
             Content = new StringContent("""{"data":[{"id":"m"}]}""", Encoding.UTF8, "application/json"),
         });

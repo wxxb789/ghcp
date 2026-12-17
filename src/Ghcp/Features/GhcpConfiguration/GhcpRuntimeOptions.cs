@@ -29,8 +29,6 @@ public sealed class GhcpRuntimeOptions
 
     public TimeSpan? ShutdownTimeout { get; init; }
 
-    public GhcpOptions? Resolved { get; init; }
-
     public Func<HttpMessageHandler>? PrimaryHandlerFactory { get; init; }
 
     public Action<SocketsHttpHandler>? ConfigureSocketsHandler { get; init; }

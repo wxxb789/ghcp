@@ -1,9 +1,11 @@
 # 0004c upstream trust anchors and SOCKS5 environment proxy: evidence
 
-Host: Windows 11 `win-x64`, 2026-12-16 (local), .NET SDK 11.0.101, runtime 11.0.1, Node v26.15.0
-(undici 7.30.1 from the reference `ghc-proxy` `node_modules`). Worktree head
-`f50a6e61d9b5dd822e957b132f94a8182c54389b` plus the uncommitted Goal 0004c implementation; per the
-fix-stage instruction nothing was committed or pushed. The implementation is complete and locally
+Host: Windows 11 `win-x64`, .NET SDK 11.0.101, runtime 11.0.1, Node v26.15.0 (undici 7.30.1 from
+the reference `ghc-proxy` `node_modules`). Repository head `c763170e24ec88e5d9b9b2fbc79418762216dbef`
+with `feat/0004-config-catalog-operator-routes` (`6ae5b2c`, which contains main `d0b7298` and Goal
+0019) merged and the merge staged, plus the uncommitted Goal 0004c fix-round changes; per the
+fix-stage instruction nothing was committed or pushed. `git diff
+feat/0004-config-catalog-operator-routes` lists only Goal 0004c paths. The implementation is locally
 green; tier-1 CI on the final pushed head is still external to this worktree.
 
 ## Implemented behavior
@@ -27,6 +29,15 @@ green; tier-1 CI on the final pushed head is still external to this worktree.
   `copilot` through `CopilotHttpClientSetup`; the wiring test scans every `CreateClient(` site in
   `src` and requires `CopilotHttpClientSetup` const names (>= 2 distinct). Anchors apply to direct,
   HTTP `CONNECT`, and SOCKS5 tunnels.
+- **Mechanical trust guard.** `trust-guard` (`.harness/TrustGuard.fs`) is registered in
+  `GuardRegistry`, `Gate` and self-test. Rules: `TRUST.banned-store-access` (including
+  `CertificateChainPolicy =`, `?=` and `??=`, excluding the read-only snapshot),
+  `TRUST.banned-certificate-context` (`SslStreamCertificateContext` everywhere),
+  `TRUST.banned-verification-flags` (`src` only), `TRUST.snapshot-read-only`,
+  `TRUST.remote-callback-allowlist` (only `UpstreamTrustAnchors.cs`),
+  `TRUST.handler-factory-allowlist` (only `CopilotHttpClientSetup.cs`), and
+  `TRUST.macos-key-storage` (`PersistKeySet`/`MachineKeySet`). Self-test covers one pass tree and
+  18 fail fixtures, including each ban/allowlist alternative.
 - **SOCKS5 environment proxy.** `socks5`/`socks` (case-insensitive) map to `socks5://host:port`
   with default port 1080; other schemes (`socks4`, `socks4a`, `socks5h`) exit 1 naming the variable
   without user info. User info is percent-decoded and the 255-byte UTF-8 limit is checked on the
@@ -49,23 +60,35 @@ green; tier-1 CI on the final pushed head is still external to this worktree.
   executed on an osx-arm64 host here; if the BCL loader fails on the CI macOS runner, stop and
   report the exact exception (no workaround was added on this host).
 
+## Unix regular-file reader (P2-2)
+
+No public BCL API exposes the Unix `st_mode` file-type bits: `File.GetUnixFileMode` returns
+permission bits only, `FileAttributes` exposes only directory/symlink/read-only/hidden (a FIFO is
+reported as `Normal`), and `File.ResolveLinkTarget` resolves links without classifying FIFO/device.
+`UnixRegularFileReader` therefore keeps the runtime PAL `SystemNative_Stat`/`SystemNative_FStat`
+entries (normalized Linux/Darwin layout) and `RegularFileReaderTests` in `Ghcp.CodecTests` pins the
+regular, directory, FIFO, device and symlink outcomes through the product reader on every tier-1
+RID. Observed: Windows filtered run `1 passed`; Linux run in non-root `mcr.microsoft.com/dotnet/sdk:11.0`
+via `docker run --user 1654:1654` with the local NuGet cache mounted read-only and offline restore
+printed `passed [+1/x0/?0]`, `total: 1, failed: 0`; macOS runs in the external tier-1 CI job.
+
 ## Design-doc edits
 
 | File | Change and reason |
 |---|---|
 | `docs/design/parity-matrix.md` | `proxy-env-strict` now names all four supported schemes; config row and env-proxy row record 0004c behavior; added deltas `extra-ca-strict`, `node-extra-ca-env` (with OS-store vs Mozilla-bundle root set), `socks-userinfo-decoded`, and `socks-auth-method-order`. |
 | `docs/design/security.md` | Upstream-proxy section states `http`/`https` vs `socks5`/`socks`; `extraCaCertsPath` row records absolute/regular/1 MiB/env-only (`NODE_EXTRA_CA_CERTS` not read), `start` and `auth` exit 1 on bad bundles. |
-| `docs/design/aot-and-dependencies.md` | Trust callback over a clone of the platform policy; Unix regular-file check before open and on the descriptor via the PAL stat layout. |
-| `docs/design/harness-and-ci.md` | `mock` flags for SOCKS5 auth and HTTPS listener plus the two Goal 0004c smoke cases. |
+| `docs/design/aot-and-dependencies.md` | Trust callback over a clone of the platform policy; Unix regular-file check before open and on the descriptor via the PAL stat layout because no public BCL API exposes the file-type bits, pinned by `RegularFileReaderTests` on every RID. |
+| `docs/design/harness-and-ci.md` | `mock` flags for SOCKS5 auth and HTTPS listener plus the two Goal 0004c smoke cases; `trust-guard` command row and module list entry. |
 | `docs/design/slice-map.md` | `UpstreamDispatch` names `CopilotHttpClientSetup` and `UpstreamTrustAnchors` (`.harness/slice-dependencies.txt` already allows `Any -> UpstreamDispatch` and `Any -> Platform`). |
 | `docs/design.md` | Startup failure list includes a bad selected extra CA bundle (delta `extra-ca-strict`). |
 
 ## Test inventory, thresholds, and key -> test rows
 
-`NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 dotnet fsi build.fsx test --filter "/*/*/UpstreamTrust*/*"`
+`NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet fsi build.fsx test --filter "/*/*/UpstreamTrust*/*"`
 exits 0: codec 34 tests, host 20 tests, 0 failed (54 total, threshold >= 44).
 
-`NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 dotnet fsi build.fsx test --filter "/*/*/Socks5*/*"`
+`NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet fsi build.fsx test --filter "/*/*/Socks5*/*"`
 exits 0: codec 16 tests, host 14 tests, 0 failed (30 total, threshold >= 24).
 
 Per-project breakdown (input rows): trust CodecTests = loader 14 + decision 20 (17 inputs + disposal 2
@@ -89,9 +112,11 @@ stub 7 = 14. The filter counts satisfy the contract thresholds; the rows below m
 | Mock stub (non-loopback `10.0.0.1`/`example.test`/`127.0.0.2`/IPv6 reject logged, localhost relay, 5 s silent close, HTTP CONNECT on same port) | `Socks5StubTests` (7 args) |
 | Secrets (console stdout+stderr, verbose; `u:p`, `dTpw`, `%75%40:%70`, `u@:p`, `dUA6cA==`, fake tokens, no `-----BEGIN`) | `Socks5HandshakeTests` console assertions, `UpstreamTrustTlsTests` console assertions, and both new smoke cases |
 
-JIT/AOT CodecTests on `win-x64` from the local gate below: JIT 237/0 failed, NativeAOT 237/0 failed
-(31.64 MB); host JIT 174/0 failed. `linux-x64` and `osx-arm64` JIT/AOT counts and CI logs are pending
-the external final-head PR CI run.
+JIT/AOT CodecTests on `win-x64` from the local gate below: JIT 281/0 failed, NativeAOT 281/0 failed
+(32.76 MB); host JIT 254/0 failed. `RegularFileReaderTests` adds one CodecTests case in every RID
+run; the filtered trust/SOCKS counts above are unchanged by the merge. `linux-x64` and `osx-arm64`
+JIT/AOT counts and CI logs are pending the external final-head PR CI run (the Linux
+`RegularFileReaderTests` row was exercised locally in docker).
 
 ## Windows trust-store snapshot
 
@@ -110,10 +135,10 @@ runner, never locally; it was not run here.
 
 ## Smoke cases (win-x64, published AOT binaries)
 
-From the final local gate (`AOT smoke (19 smoke checks)`):
+From the final local gate (`AOT smoke (22 smoke checks)`):
 
 - `PASS Goal 0004c extra CA (trusted S1 200 (exact body); unset exit 1; unrelated exit 1)`
-- `PASS Goal 0004c SOCKS5 (S1 200 (exact body) via port 65412; {"method":"SOCKS5","authority":"127.0.0.1:65404","socksUser":"u","socksPassword":"p","greetingHex":"05020002","authenticationHex":"0101750170","addressType":1})`
+- `PASS Goal 0004c SOCKS5 (S1 200 (exact body) via port 52193; {"method":"SOCKS5","authority":"127.0.0.1:52190","socksUser":"u","socksPassword":"p","greetingHex":"05020002","authenticationHex":"0101750170","addressType":1})`
 
 The SOCKS5 smoke case also verified the captured ghcp console did not contain `u:p`, `dTpw`, or the
 fake token. The other tier-1 RID smoke outputs are pending the external CI run.
@@ -159,12 +184,16 @@ fake token. The other tier-1 RID smoke outputs are pending the external CI run.
 
 Protocol: one mutation per run, red log in
 `Q:/repos/ghcp-wt/g0004c-mutation-logs/<id>.txt` (line 1 exact command, line 2 exact mutation),
-green log `<id>.green.txt`; each red log below shows the cited test name failing, and each green log
-contains `Test run summary: Passed!`. `load-empty`'s green log was re-run to complete the pair;
-`load-missing`'s pair was already complete and kept. No mutation remains in the tree.
+green log `<id>.green.txt`; each red log below shows the cited test name failing (or, for the guard
+proof, the failing gate check and rule finding), and each green log is green (`Test run summary:
+Passed!` or `GATE: PASS`). 30 red/green pairs, all with bash-form matching line-1 commands and
+distinct md5 digests. `load-empty`'s green log was re-run to complete the pair; `load-missing` was
+re-run in bash form with `TESTINGPLATFORM_TELEMETRY_OPTOUT=1`; `trust-guard-callback` is the new
+guard mutation. No mutation remains in the tree.
 
 | Id | Mutation (file:line old -> new) | Failing test(s) copied from red log | Green |
 |---|---|---|---|
+| `trust-guard-callback` | `CopilotTokenExchanger.cs:14` add `internal static System.Net.Security.RemoteCertificateValidationCallback? ReviewProbe { get; set; }` | `TRUST.remote-callback-allowlist src/Ghcp/Features/CopilotTokenExchange/CopilotTokenExchanger.cs:15 RemoteCertificateValidationCallback belongs only in UpstreamTrustAnchors.cs`; `FAIL Upstream trust bans and allowlists (1 finding(s))`; gate guards `11 passed, 1 failed, 0 skipped` / `GATE: FAIL` | pass (`GATE: PASS`, 12 passed) |
 | `load-missing` | `UpstreamTrustAnchors.cs:36` cancellation line -> early `if (!File.Exists(path)) return null;` | `RejectsBadBundlesWithOnlyTheSourcePathAndReason(directory, cannot be read)`; `RejectsBadBundlesWithOnlyTheSourcePathAndReason(missing, cannot be read)` | pass |
 | `load-empty` | `UpstreamTrustAnchors.cs:80` `return certificates.Count > 0` -> `>= 0` | `RejectsBadBundlesWithOnlyTheSourcePathAndReason(empty, contains no certificate)`; `(keyOnly, contains no certificate)`; `(der, contains no certificate)` | pass (re-run) |
 | `load-relative` | `UpstreamTrustAnchors.cs:27-30` absolute-path check removed | `RejectsBadBundlesWithOnlyTheSourcePathAndReason(relative, is not an absolute path)` | pass |
@@ -197,20 +226,24 @@ contains `Test run summary: Passed!`. `load-empty`'s green log was re-run to com
 
 ## Gates (final worktree)
 
-All runs used process-local `NuGetAudit=false` and `DOTNET_CLI_TELEMETRY_OPTOUT=1`.
+All runs used process-local `NuGetAudit=false`, `DOTNET_CLI_TELEMETRY_OPTOUT=1` and
+`TESTINGPLATFORM_TELEMETRY_OPTOUT=1`. The judged full gate command was exactly:
+
+`CI=false NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet fsi build.fsx gate`
 
 | Command | Exit | Observed result |
 |---|---:|---|
-| `CI=false dotnet fsi build.fsx gate` | 0 | `GATE: PASS`, 16 passed/0 failed/0 skipped; 0 guard findings; JIT codec 237 / host 174, 0 failed; AOT codec 237/0 failed (31.64 MB); smoke 19 (both Goal 0004c cases pass); self-test 87 |
-| `dotnet fsi build.fsx test --filter "/*/*/UpstreamTrust*/*"` | 0 | codec 34, host 20, 0 failed (54) |
-| `dotnet fsi build.fsx test --filter "/*/*/Socks5*/*"` | 0 | codec 16, host 14, 0 failed (30) |
-| `dotnet fsi build.fsx format` | 0 | `FORMAT: PASS` |
-| `dotnet fsi build.fsx naming-guard` | 0 | `NAMING-GUARD: PASS` |
+| `CI=false NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet fsi build.fsx gate` | 0 | `GATE: PASS`, 18 passed/0 failed/0 skipped; 0 guard findings across 12 checks including `trust-guard` (0 findings, 273 C# files); JIT codec 281 / host 254, 0 failed; AOT codec 281/0 failed (32.76 MB); smoke 22 (both Goal 0004c cases pass); self-test 119 |
+| `NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet fsi build.fsx test --filter "/*/*/UpstreamTrust*/*"` | 0 | codec 34, host 20, 0 failed (54) |
+| `NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet fsi build.fsx test --filter "/*/*/Socks5*/*"` | 0 | codec 16, host 14, 0 failed (30) |
+| `NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet test --project tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-restore -- --treenode-filter '/*/*/RegularFileReaderTests/*' --progress off` | 0 | 1 passed, 0 failed (win-x64; Linux docker run 1 passed) |
+| `cd Q:/repos/ghcp-wt/g0004c && CI=false NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet fsi build.fsx gate --group guards` | 0 | green re-run of `trust-guard-callback`: 12 passed/0 failed/0 skipped, `GATE: PASS` |
 
-The literal gate command without the local `CI=false` override exits 1 only on the host-only
-`harness-compile` precheck in this agent process because the ambient environment sets `CI=true`
-while the pinned .NET 10 SDK 10.0.405 (`<Compile ... net10.0>` target pack) is not installed on this
-workstation; every other check, including all tests and smoke, passes. The CI workflow installs the
-pinned SDK. The final pushed-head win-x64/linux-x64/osx-arm64 CI run (including per-RID JIT/AOT
-counts, bundle-shape rows, and smoke output) is external to this fix stage because committing and
-pushing are prohibited here.
+The full gate is judged with `CI=false` because this host's ambient environment sets `CI=true`
+while the pinned .NET 10 SDK 10.0.405 (`<Compile ... net10.0>` target pack) is not installed on the
+workstation (SDK 11.0.101 and ref pack 10.0.16 are present). Without `CI=false`, the host-only
+`harness-compile` precheck exits 1; every other check, including all tests and smoke, passes. The
+CI workflow installs the pinned SDK, so CI runs the same gate with CI's own environment. The final
+pushed-head win-x64/linux-x64/osx-arm64 CI run (including per-RID JIT/AOT counts, bundle-shape rows,
+and smoke output) is external to this fix stage because committing and pushing are prohibited here;
+PR #12's pull_request CI could not start while the PR was conflicting (P0-2).

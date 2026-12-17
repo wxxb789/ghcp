@@ -15,9 +15,10 @@ public sealed class GhcpOptionsResolverTests
         await Assert.That(options.AccountType.Value).IsEqualTo("individual");
         await Assert.That(options.Verbose.Value).IsFalse();
         await Assert.That(options.UpstreamProxyMode.Value).IsEqualTo(UpstreamProxyMode.Off);
-        await Assert.That(options.GitHubApiBaseUrl.Value.AbsoluteUri).IsEqualTo(GhcpApiBaseUrl.Default);
-        await Assert.That(options.GitHubBaseUrl.Value.AbsoluteUri).IsEqualTo(GhcpApiBaseUrl.DefaultGitHubBase);
-        await Assert.That(options.EditorVersionUrl.Value).IsEqualTo(GhcpOptionsResolver.DefaultEditorVersionUrl);
+        await Assert.That(options.GitHubApiBaseUrl.Value.AbsoluteUri).IsEqualTo("https://api.github.com/");
+        await Assert.That(options.GitHubBaseUrl.Value.AbsoluteUri).IsEqualTo("https://github.com/");
+        await Assert.That(options.EditorVersionUrl.Value).IsEqualTo(
+            "https://aur.archlinux.org/cgit/aur.git/plain/PKGBUILD?h=visual-studio-code-bin");
         await Assert.That(options.EditorVersionLocalProbe.Value).IsTrue();
         await Assert.That(options.ModelFallback.ClaudeOpus.Value).IsNull();
         await Assert.That(warnings.Count).IsEqualTo(0);

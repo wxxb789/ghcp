@@ -13,7 +13,7 @@ public sealed class GhcProxyImportTests
     [Test, Timeout(10_000)]
     public async Task ImportDecodesReprotectsPreservesUnknownFieldsAndKeepsSourceHashesUnchanged(CancellationToken ct)
     {
-        string root = NewTempDirectory();
+        string root = HostFixture.NewTempDirectory("ghcp-import-test");
         string sourceDir = Path.Combine(root, "ghc-proxy");
         string destDir = Path.Combine(root, "ghcp");
         Directory.CreateDirectory(sourceDir);
@@ -94,7 +94,7 @@ public sealed class GhcProxyImportTests
     [Test, Timeout(10_000)]
     public async Task ImportRefusesInvalidBase64LegacyConfigBackupAndExistingDestWithoutCreatingDestDir(CancellationToken ct)
     {
-        string root = NewTempDirectory();
+        string root = HostFixture.NewTempDirectory("ghcp-import-test");
         try
         {
             string invalidBase64Source = Path.Combine(root, "src-invalid-base64");
@@ -176,7 +176,7 @@ public sealed class GhcProxyImportTests
     [Test, Timeout(10_000)]
     public async Task ImportRemovesFirstWrittenFileWhenSecondWriteFails(CancellationToken ct)
     {
-        string root = NewTempDirectory();
+        string root = HostFixture.NewTempDirectory("ghcp-import-test");
         string sourceDir = Path.Combine(root, "src");
         string destDir = Path.Combine(root, "dst");
         Directory.CreateDirectory(sourceDir);
@@ -206,7 +206,7 @@ public sealed class GhcProxyImportTests
     [Test, Timeout(10_000)]
     public async Task ImportRemovesFirstWrittenFileWhenSecondWriteIsCanceled(CancellationToken ct)
     {
-        string root = NewTempDirectory();
+        string root = HostFixture.NewTempDirectory("ghcp-import-test");
         string sourceDir = Path.Combine(root, "src");
         string destDir = Path.Combine(root, "dst");
         Directory.CreateDirectory(sourceDir);
@@ -240,13 +240,6 @@ public sealed class GhcProxyImportTests
         using var errWriter = new StringWriter();
         int exit = await GhcProxyImportCommand.RunAsync(src, env, TimeProvider.System, outWriter, errWriter);
         return (exit, errWriter.ToString());
-    }
-
-    private static string NewTempDirectory()
-    {
-        string path = Path.Combine(Path.GetTempPath(), $"ghcp-import-test-{Guid.NewGuid():N}");
-        Directory.CreateDirectory(path);
-        return path;
     }
 
     private static void DeleteDirectory(string path)

@@ -8,7 +8,7 @@
       "commit": "a2ace26",
       "path": "src/lib/account-routing.ts"
     },
-    "command": "node -e 'const{domainToASCII}=require(\"node:url\");const net=require(\"node:net\");const D=/^(?!-)[a-z0-9-]{1,63}(?<!-)$/;const I=[\"127.1\",\"0x7f000001\",\"1.2.3\",\"0x\",\"foo.123\",\"1.2.3.4.5\",\"foo.0x10\",\"foo.0X10\",\"foo.0x\",\"foo.09\",\"foo.0x1g\",\"a%41.localhost\",\"ＡＢＣ.com\",\"bücher.ch\",\"A.localhost.\",\"-a.localhost\",\"a..b\",\"[::1]\",\"a_b.localhost\",\"foo.localhost\",\"example.com\",\"a.b-c.d\",\"9.example\",\"x.0x1G\",\"%41.example\",\"A.Example.COM\",\"foo..bar\",\"\",\"abc\\n.com\",\"abc\\r.com\",\"abc\\t.com\",\"a\\n.\",\"a\\n-b.localhost\",\"a b.localhost\",\"café\",\"a٣\"];const f=v=>{const t=v.trim(),s=t.endsWith(\".\")?t.slice(0,-1):t,h=domainToASCII(s).toLowerCase();return(!h||h.length>253||net.isIP(h)!==0||h.split(\".\").some(l=>!D.test(l))) ? \"invalid\" : h};console.log(JSON.stringify({rows:I.map(input=>({input,result:f(input)}))}))'"
+    "command": "node -e 'const{domainToASCII}=require(\"node:url\");const net=require(\"node:net\");const D=/^(?!-)[a-z0-9-]{1,63}(?<!-)$/;const I=[\"127.1\",\"0x7f000001\",\"1.2.3\",\"0x\",\"foo.123\",\"1.2.3.4.5\",\"foo.0x10\",\"foo.0X10\",\"foo.0x\",\"foo.09\",\"foo.0x1g\",\"a%41.localhost\",\"ＡＢＣ.com\",\"bücher.ch\",\"A.localhost.\",\"-a.localhost\",\"a..b\",\"[::1]\",\"a_b.localhost\",\"foo.localhost\",\"example.com\",\"a.b-c.d\",\"9.example\",\"x.0x1G\",\"%41.example\",\"A.Example.COM\",\"foo..bar\",\"\",\"abc\\n.com\",\"abc\\r.com\",\"abc\\t.com\",\"a\\n.\",\"a\\n-b.localhost\",\"a b.localhost\",\"café\",\"a٣\",\"\\uFEFFfoo.localhost\"];const f=v=>{const t=v.trim(),s=t.endsWith(\".\")?t.slice(0,-1):t,h=domainToASCII(s).toLowerCase();return(!h||h.length>253||net.isIP(h)!==0||h.split(\".\").some(l=>!D.test(l))) ? \"invalid\" : h};console.log(JSON.stringify({rows:I.map(input=>({input,result:f(input)}))}))'"
   },
   "rows": [
     { "input": "127.1", "result": "invalid" },
@@ -46,6 +46,7 @@
     { "input": "a\n-b.localhost", "result": "a-b.localhost" },
     { "input": "a b.localhost", "result": "invalid" },
     { "input": "café", "result": "xn--caf-dma" },
-    { "input": "a٣", "result": "invalid" }
+    { "input": "a٣", "result": "invalid" },
+    { "input": "\ufefffoo.localhost", "result": "foo.localhost" }
   ]
 }

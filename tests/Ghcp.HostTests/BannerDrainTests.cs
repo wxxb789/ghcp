@@ -3,10 +3,16 @@ using System.Net.Sockets;
 using System.Text;
 using Ghcp.Features.GhcpConfiguration;
 using Ghcp.Features.StartCommand;
+using Ghcp.Hosting;
 using Ghcp.Kernel.GhcpVersion;
 using Ghcp.MockUpstream;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Hosting.Server;
+using Microsoft.AspNetCore.Hosting.Server.Features;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Http.Features;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Time.Testing;
 
@@ -18,10 +24,10 @@ public sealed class BannerDrainTests
     public async Task BannerAppearsOnlyAfterThePortAcceptsAndNamesTheEndpointAndFallbacks(CancellationToken ct)
     {
         await using HostMockServer mock = await HostMockServer.StartAsync();
-        int port = FindFreePort();
+        int port = HostFixture.FindFreePort();
         var probe = new BannerProbeWriter(port);
         using var error = new StringWriter();
-        string home = NewTempDirectory();
+        string home = HostFixture.NewTempDirectory("ghcp-banner");
 
         try
         {
@@ -67,10 +73,10 @@ public sealed class BannerDrainTests
     public async Task BannerNamesTheStoreLoginAndStripsTheEndpointTrailingSlash(CancellationToken ct)
     {
         await using HostMockServer mock = await HostMockServer.StartAsync(apiBaseOverrideSuffix: "/");
-        int port = FindFreePort();
+        int port = HostFixture.FindFreePort();
         var probe = new BannerProbeWriter(port);
         using var error = new StringWriter();
-        string home = NewTempDirectory();
+        string home = HostFixture.NewTempDirectory("ghcp-banner");
 
         try
         {
@@ -116,10 +122,10 @@ public sealed class BannerDrainTests
     public async Task BannerUsesFallbackValuesFromEnvironmentAndFile(CancellationToken ct)
     {
         await using HostMockServer mock = await HostMockServer.StartAsync();
-        int port = FindFreePort();
+        int port = HostFixture.FindFreePort();
         var probe = new BannerProbeWriter(port);
         using var error = new StringWriter();
-        string home = NewTempDirectory();
+        string home = HostFixture.NewTempDirectory("ghcp-banner");
 
         try
         {
@@ -178,7 +184,7 @@ public sealed class BannerDrainTests
         int port = ((IPEndPoint)listener.LocalEndpoint).Port;
         var probe = new BannerProbeWriter(port);
         using var error = new StringWriter();
-        string home = NewTempDirectory();
+        string home = HostFixture.NewTempDirectory("ghcp-banner");
 
         try
         {
@@ -210,15 +216,15 @@ public sealed class BannerDrainTests
     {
         await using HostMockServer mock = await HostMockServer.StartAsync();
         mock.Control.SetModelsStatus(500);
-        var probe = new BannerProbeWriter(FindFreePort());
+        var probe = new BannerProbeWriter(HostFixture.FindFreePort());
         using var error = new StringWriter();
-        string home = NewTempDirectory();
+        string home = HostFixture.NewTempDirectory("ghcp-banner");
 
         try
         {
             var environment = new TestHostEnvironment(home, new() { ["GHCP_HOME"] = home });
             int exitCode = await StartCommand.RunAsync(
-                new StartCommandOptions("127.0.0.1", FindFreePort().ToString(), MockCredentials.GitHubToken, mock.Url)
+                new StartCommandOptions("127.0.0.1", HostFixture.FindFreePort().ToString(), MockCredentials.GitHubToken, mock.Url)
                 {
                     GitHubBaseUrl = mock.Url,
                     ConfigureSocketsHandler = OutboundGuard.Configure,
@@ -289,12 +295,46 @@ public sealed class BannerDrainTests
 
         product.App.Lifetime.StopApplication();
         Task stopTask = product.App.WaitForShutdownAsync(ct);
-        await output.Ready.WaitAsync(TimeSpan.FromSeconds(10), ct);
         clock.Advance(TimeSpan.FromMilliseconds(600));
+        await output.Ready.WaitAsync(TimeSpan.FromSeconds(10), ct);
         await stopTask.WaitAsync(TimeSpan.FromSeconds(15), ct);
 
         await Assert.That(output.Text).Contains("Shutting down gracefully...");
         await Assert.That(error.ToString()).Contains("shutdown timed out");
+    }
+
+    [Test]
+    public async Task AClientDisconnectDuringDrainDoesNotWarn()
+    {
+        var clock = new FakeTimeProvider(new DateTimeOffset(2026, 12, 16, 0, 0, 0, TimeSpan.Zero));
+        using var error = new StringWriter();
+        using var tracker = new ShutdownDrainTracker(TimeSpan.FromSeconds(10), clock, error);
+        tracker.MarkStopping();
+
+        using var earlyAbort = new CancellationTokenSource();
+        using (tracker.TrackRequest(ContextFor(earlyAbort.Token)))
+        {
+            clock.Advance(TimeSpan.FromSeconds(1));
+            earlyAbort.Cancel();
+        }
+
+        await Assert.That(error.ToString()).IsEmpty();
+
+        using var cappedAbort = new CancellationTokenSource();
+        using (tracker.TrackRequest(ContextFor(cappedAbort.Token)))
+        {
+            clock.Advance(TimeSpan.FromSeconds(10));
+            cappedAbort.Cancel();
+        }
+
+        await Assert.That(error.ToString()).Contains("shutdown timed out after 10 s");
+    }
+
+    private static DefaultHttpContext ContextFor(CancellationToken requestAborted)
+    {
+        var context = new DefaultHttpContext();
+        context.Features.Set<IHttpRequestLifetimeFeature>(new RequestLifetime(requestAborted));
+        return context;
     }
 
     private static async Task WaitForBannerAsync(
@@ -352,22 +392,6 @@ public sealed class BannerDrainTests
             Content = content,
         };
         return await client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, ct);
-    }
-
-    private static int FindFreePort()
-    {
-        var listener = new TcpListener(IPAddress.Loopback, 0);
-        listener.Start();
-        int port = ((IPEndPoint)listener.LocalEndpoint).Port;
-        listener.Stop();
-        return port;
-    }
-
-    private static string NewTempDirectory()
-    {
-        string directory = Path.Combine(Path.GetTempPath(), $"ghcp-banner-{Guid.NewGuid():N}");
-        Directory.CreateDirectory(directory);
-        return directory;
     }
 
     private sealed class BannerProbeWriter : TextWriter
@@ -459,6 +483,20 @@ public sealed class BannerDrainTests
                 _readySeen = true;
                 _ready.TrySetResult();
             }
+        }
+    }
+
+    private sealed class RequestLifetime : IHttpRequestLifetimeFeature
+    {
+        public RequestLifetime(CancellationToken requestAborted)
+        {
+            RequestAborted = requestAborted;
+        }
+
+        public CancellationToken RequestAborted { get; set; }
+
+        public void Abort()
+        {
         }
     }
 
@@ -559,11 +597,10 @@ public sealed class BannerDrainTests
             TimeSpan shutdownTimeout,
             TimeProvider? clock = null)
         {
-            int port = FindFreePort();
             var options = new GhcpRuntimeOptions
             {
                 Host = "127.0.0.1",
-                Port = port,
+                Port = 0,
                 GitHubToken = MockCredentials.GitHubToken,
                 GitHubApiBaseUrl = new Uri(mockUrl + "/"),
                 ShutdownTimeout = shutdownTimeout,
@@ -575,10 +612,16 @@ public sealed class BannerDrainTests
 
             WebApplication app = await Ghcp.Hosting.GhcpApplication.CreateAsync(
                 options,
-                builder => builder.WebHost.UseUrls($"http://127.0.0.1:{port}"),
+                builder => builder.WebHost.UseUrls("http://127.0.0.1:0"),
                 CancellationToken.None);
             await app.StartAsync();
-            return new DrainProbeProduct(app, $"http://127.0.0.1:{port}", port);
+            string url = app.Services
+                .GetRequiredService<IServer>()
+                .Features
+                .Get<IServerAddressesFeature>()!
+                .Addresses
+                .Single();
+            return new DrainProbeProduct(app, url, new Uri(url).Port);
         }
 
         public static HttpClient NewClient() =>

@@ -590,6 +590,48 @@ module Smoke =
                   Passed = s2.Status = 200 && bytesEqual s2.Body s2Expected && s2.MediaType = "text/event-stream" && doneReceived
                   Detail = sprintf "status %d, %d bytes, [DONE] %b" s2.Status s2.Body.Length doneReceived }
 
+    let private runM365Cases root (rid: string) executable (results: ResizeArray<SmokeCase>) =
+        let invoke args = Proc.runCapture root [] (Some(TimeSpan.FromSeconds 15.0)) executable args
+        let add name passed detail = results.Add { Name = name; Passed = passed; Detail = detail }
+        let duplicate = invoke [ "m365"; "status"; "--auth-backends"; "winrt,winrt" ]
+        add "m365 duplicate backend" (duplicate.ExitCode = 2 && duplicate.Stderr.Contains("duplicate backend 'winrt'", StringComparison.Ordinal))
+            (sprintf "exit %d, %s" duplicate.ExitCode (duplicate.Stderr.Trim()))
+
+        let unknown = invoke [ "start"; "--msc-auth-exe"; "x" ]
+        let normalUnknown = invoke [ "start"; "--unknown-x" ]
+        add "m365 removed helper flag"
+            (unknown.ExitCode = normalUnknown.ExitCode && unknown.ExitCode <> 0 && unknown.Stderr.Contains("--msc-auth-exe", StringComparison.Ordinal))
+            (sprintf "exit %d, normal unknown-option exit %d" unknown.ExitCode normalUnknown.ExitCode)
+
+        let status = invoke [ "m365"; "status"; "--json" ]
+        let windows = rid.StartsWith("win-", StringComparison.Ordinal)
+        let unsupported = "M365 requires the Windows token broker"
+        let statusPassed =
+            if status.ExitCode <> 0 then false
+            else
+                try
+                    use document = JsonDocument.Parse status.Stdout
+                    let entries = document.RootElement.EnumerateArray() |> Seq.toArray
+                    let backend (entry: JsonElement) = entry.GetProperty("backend").GetString()
+                    let availability (entry: JsonElement) = entry.GetProperty("availability").GetString()
+                    let cause (entry: JsonElement) = entry.GetProperty("cause").GetString()
+                    entries.Length = 2 && backend entries.[0] = "winrt" && backend entries.[1] = "msal"
+                    && availability entries.[1] = "Unavailable"
+                    && (if windows then
+                            cause entries.[1] = "msal backend not built (Goal 0019a)"
+                            && (availability entries.[0] = "Ready"
+                                || (availability entries.[0] = "Unavailable" && not (String.IsNullOrEmpty(cause entries.[0]))))
+                        else availability entries.[0] = "Unavailable" && (entries |> Array.forall (fun entry -> cause entry = unsupported)))
+                with
+                | :? JsonException | :? InvalidOperationException | :? Collections.Generic.KeyNotFoundException -> false
+        add "m365 backend status" statusPassed (sprintf "exit %d, %s" status.ExitCode (status.Stdout.Trim()))
+
+        if not windows then
+            let token = invoke [ "m365"; "token" ]
+            add "m365 token unavailable off Windows"
+                (token.ExitCode = 1 && token.Stderr.Contains("Unavailable (class 3)", StringComparison.Ordinal))
+                (sprintf "exit %d, %s" token.ExitCode (token.Stderr.Trim()))
+
     let run (root: string) (rid: string) (reusePublished: bool) : SmokeCase list =
         let projects = [ "src/Ghcp/Ghcp.csproj"; "tools/Ghcp.MockUpstream/Ghcp.MockUpstream.csproj" ]
 
@@ -601,6 +643,7 @@ module Smoke =
         let ghcp = artifacts |> List.find (fun artifact -> artifact.Project = "src/Ghcp/Ghcp.csproj")
         let mock = artifacts |> List.find (fun artifact -> artifact.Project = "tools/Ghcp.MockUpstream/Ghcp.MockUpstream.csproj")
         let results = ResizeArray<SmokeCase>()
+        runM365Cases root rid ghcp.Executable results
         let clients = new System.Collections.Generic.List<Proc.ChildProcess>()
         let captureDirectory = Path.Combine(root, "artifacts", "mock-captures")
 

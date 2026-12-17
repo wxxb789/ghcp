@@ -108,9 +108,10 @@ field pins pnpm): `svelte` 5.x, `vite`, `@sveltejs/vite-plugin-svelte`, `typescr
     computes the pinterface IIDs (WinRT SHA-1 v5 algorithm), and compares them with the constants. Off
     Windows it is skipped and reported as skipped. Excluded by name: `IWebAuthenticationCoreManagerInterop`
     `{F4B8E804-811E-4436-B69C-44CB67B72084}` and its `RequestTokenForWindowAsync` /
-    `RequestTokenWithWebAccountForWindowAsync` slots. That is a classic COM interface from the Windows SDK
-    header `webauthenticationcoremanagerinterop.h` (10.0.26100), not in any winmd. Those constants cite
-    the header, and only the external interactive transcript covers them.
+    `RequestTokenWithWebAccountForWindowAsync` slots. The interface is not in any winmd; it inherits
+    `IInspectable`, so the methods occupy zero-based slots 6 and 7. CodecTests derive the IID and slots
+    from Windows SDK 10.0.26100's `um/WebAuthenticationCoreManagerInterop.h` (or a pinned excerpt)
+    and exercise both function-pointer signatures through the fake WinRT layer.
   - *Ownership and threading* (`WinRtHString`, `WinRtRef` disposable wrappers):
     - ghcp deletes every HSTRING it creates after the call, and deletes out-HSTRINGs after reading them;
     - every out-interface is released by the caller;
@@ -461,7 +462,10 @@ field pins pnpm): `svelte` 5.x, `vite`, `@sveltejs/vite-plugin-svelte`, `typescr
   policy alone would drop the system roots. It never disables validation and never touches an OS store.
   The bundle reader checks the file type on Unix before opening it and again on the descriptor,
   using nonblocking open so a FIFO cannot hang startup. The platform reader gets the normalized
-  Unix stat layout from the .NET runtime PAL. Overall timeouts come from
+  Unix stat layout from the .NET runtime PAL because no public BCL API exposes the `st_mode`
+  file-type bits (`FileAttributes` exposes only directory/symlink/read-only/hidden and
+  `File.GetUnixFileMode` returns permission bits only); `RegularFileReaderTests` pins the regular,
+  directory, FIFO, device and symlink outcomes on every RID. Overall timeouts come from
   `UpstreamTimeoutPolicy` via linked `CancellationTokenSource`, not `HttpClient.Timeout`.
 - **Zero-copy I/O.** Request bodies via `Request.BodyReader` into `ArrayPool<byte>` buffers (size
   cap from options); responses written to `HttpResponse.BodyWriter`; upstream bodies read with

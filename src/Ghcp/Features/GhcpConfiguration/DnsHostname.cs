@@ -32,7 +32,7 @@ public static partial class DnsHostname
 
         string host = hostInput.ToLowerInvariant();
 
-        if (host.Length > MaximumLength || IsIpLiteral(host) || !AllLabelsValid(host))
+        if (host.Length > MaximumLength || EndsInANumberOrIsIpLiteral(host) || !AllLabelsValid(host))
         {
             error = Describe(value);
             return false;
@@ -75,8 +75,8 @@ public static partial class DnsHostname
             .Replace("\r", string.Empty, StringComparison.Ordinal);
     }
 
-    // WHATWG "ends in a number": the last label is an IPv4 part, or an IPv6 hex piece.
-    private static bool IsIpLiteral(string host)
+    // WHATWG "ends in a number": the last label is an IPv4 part (decimal or 0x hex), or the host is an IP.
+    private static bool EndsInANumberOrIsIpLiteral(string host)
     {
         string lastLabel = host[(host.LastIndexOf('.') + 1)..];
 

@@ -19,7 +19,9 @@ module GuardRegistry =
           "workflow-guard"
           "filetype-guard"
           "lockfile-guard"
-          "secret-log-guard" ]
+          "dependency-guard"
+          "secret-log-guard"
+          "trust-guard" ]
 
     let private ofNaming (rule: string) (path: string) (line: int) (message: string) : GuardFinding =
         { Rule = rule
@@ -50,8 +52,14 @@ module GuardRegistry =
         | "lockfile-guard" ->
             LockfileGuard.scan root
             |> List.map (fun finding -> ofNaming finding.Rule finding.Path finding.Line finding.Message)
+        | "dependency-guard" ->
+            DependencyGuard.scan root
+            |> List.map (fun finding -> ofNaming finding.Rule finding.Path finding.Line finding.Message)
         | "secret-log-guard" ->
             SecretLogGuard.scan root
+            |> List.map (fun finding -> ofNaming finding.Rule finding.Path finding.Line finding.Message)
+        | "trust-guard" ->
+            TrustGuard.scan root
             |> List.map (fun finding -> ofNaming finding.Rule finding.Path finding.Line finding.Message)
         | other -> failwithf "unknown guard: %s (expected one of: %s)" other (String.Join(", ", names))
 
@@ -60,6 +68,7 @@ module GuardRegistry =
         match guard with
         | "loc-guard" -> sprintf "%d source files" (LocGuard.enumerateSourceFiles root |> List.length)
         | "naming-guard" -> sprintf "%d C# files" (NamingGuard.projectFiles root |> List.length)
+        | "trust-guard" -> sprintf "%d C# files" (Repo.enumerateSourceFiles root [ "src"; "tools"; "tests" ] [ ".cs" ] |> List.length)
         | _ -> ""
 
     let format (finding: GuardFinding) : string =

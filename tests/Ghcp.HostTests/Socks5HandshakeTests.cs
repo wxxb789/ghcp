@@ -42,13 +42,12 @@ public sealed class Socks5HandshakeTests
         await Assert.That(result.Body.SequenceEqual(expected)).IsTrue();
 
         string authority = new Uri(fixture.MockUrl).Authority;
-        string loopback = new UriBuilder(fixture.MockUrl) { Host = "127.0.0.1" }.Uri.Authority;
         string greeting = credentials ? "05020002" : "050100";
         MockProxyEntry CreateEntry(string target, byte addressType) => new(
             "SOCKS5", target, null, required is null ? null : "u@", required is null ? null : "p",
             greeting, required is null ? null : "010275400170", addressType);
         MockProxyEntry[] expectedEntries = mode == "localhost"
-            ? [CreateEntry(authority, 3), CreateEntry(loopback, 1)]
+            ? [CreateEntry(authority, 3)]
             : [CreateEntry(authority, 1)];
         await Assert.That(proxy.Entries.Distinct().SequenceEqual(expectedEntries)).IsTrue();
 

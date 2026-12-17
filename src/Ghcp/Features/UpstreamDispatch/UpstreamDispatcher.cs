@@ -15,44 +15,38 @@ public sealed class UpstreamDispatcher
         _httpClientFactory = httpClientFactory;
     }
 
-    public async Task<HttpResponseMessage> PostAsync(
+    public Task<HttpResponseMessage> PostAsync(
         IUpstreamBearerSource bearerSource,
         string relativePath,
         ReadOnlyMemory<byte> body,
-        CancellationToken cancellationToken)
-    {
-        ArgumentNullException.ThrowIfNull(bearerSource);
-
-        UpstreamBearer bearer = await bearerSource.GetBearerAsync(cancellationToken);
-        HttpResponseMessage response = await SendOnceAsync(bearer, relativePath, body, apiVersion: null, cancellationToken);
-
-        return await ReplayOnceAsync(bearerSource, response, cancellationToken)
-            ? await SendOnceAsync(
-                await bearerSource.GetBearerAsync(cancellationToken),
-                relativePath,
-                body,
-                apiVersion: null,
-                cancellationToken)
-            : response;
-    }
+        CancellationToken cancellationToken) =>
+        SendWithReplayAsync(bearerSource, relativePath, body, apiVersion: null, cancellationToken);
 
     /// <summary>Copilot GET (the model catalog): same bearer, same single 401 replay, optional API version.</summary>
-    public async Task<HttpResponseMessage> GetAsync(
+    public Task<HttpResponseMessage> GetAsync(
         IUpstreamBearerSource bearerSource,
         string relativePath,
+        string? apiVersion,
+        CancellationToken cancellationToken) =>
+        SendWithReplayAsync(bearerSource, relativePath, body: null, apiVersion, cancellationToken);
+
+    private async Task<HttpResponseMessage> SendWithReplayAsync(
+        IUpstreamBearerSource bearerSource,
+        string relativePath,
+        ReadOnlyMemory<byte>? body,
         string? apiVersion,
         CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(bearerSource);
 
         UpstreamBearer bearer = await bearerSource.GetBearerAsync(cancellationToken);
-        HttpResponseMessage response = await SendOnceAsync(bearer, relativePath, body: null, apiVersion, cancellationToken);
+        HttpResponseMessage response = await SendOnceAsync(bearer, relativePath, body, apiVersion, cancellationToken);
 
         return await ReplayOnceAsync(bearerSource, response, cancellationToken)
             ? await SendOnceAsync(
                 await bearerSource.GetBearerAsync(cancellationToken),
                 relativePath,
-                body: null,
+                body,
                 apiVersion,
                 cancellationToken)
             : response;

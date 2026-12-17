@@ -240,7 +240,6 @@ public sealed partial class PlatformSeamTests
                 await Assert.That(fileSecurity.AreAccessRulesProtected).IsTrue();
                 await Assert.That(HasOnlyCurrentUserAndSystem(fileSecurity)).IsTrue();
 
-                // The store must accept the DACL it wrote itself without a repair warning.
                 var cleanWarnings = new List<string>();
                 byte[]? cleanRead = await store.ReadAllBytesAsync(filePath, cleanWarnings.Add, CancellationToken.None);
                 await Assert.That(cleanRead!.AsSpan().SequenceEqual(payload)).IsTrue();

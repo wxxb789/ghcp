@@ -53,6 +53,14 @@ module SelfTest =
           "platform-guard", "fail-using-alias", "R9.os-check-outside-platform"
           "platform-guard", "fail-nested-platform", "R9.os-check-outside-platform"
           "platform-guard", "fail-directive", "R9.platform-directive"
+          "platform-guard", "fail-interop", "R9.interop-outside-platform"
+          "platform-guard", "fail-broker-name", "R9.broker-type"
+          "platform-guard", "fail-broker-seam", "R9.broker-seam"
+          "dependency-guard", "fail-project", "DEPEND.prohibited-source"
+          "dependency-guard", "fail-central", "DEPEND.prohibited-source"
+          "dependency-guard", "fail-lock", "DEPEND.prohibited-source"
+          "dependency-guard", "fail-targets", "DEPEND.prohibited-source"
+          "dependency-guard", "fail-csharp", "DEPEND.prohibited-source"
           "slice-deps-guard", "fail-unlisted", "SLICE.unlisted-dependency"
           "slice-deps-guard", "fail-unqualified", "SLICE.unlisted-dependency"
           "slice-deps-guard", "fail-global-using", "SLICE.unlisted-dependency"
@@ -87,7 +95,25 @@ module SelfTest =
           "secret-log-guard", "fail-const-other-class", "SECRETLOG.banned-placeholder"
           "secret-log-guard", "fail-access-tokens", "SECRETLOG.banned-placeholder"
           "secret-log-guard", "fail-authorization-bytes", "SECRETLOG.banned-placeholder"
-          "secret-log-guard", "fail-prompt", "SECRETLOG.banned-placeholder" ]
+          "secret-log-guard", "fail-prompt", "SECRETLOG.banned-placeholder"
+          "trust-guard", "fail-ban-x509store", "TRUST.banned-store-access"
+          "trust-guard", "fail-ban-accept-any", "TRUST.banned-store-access"
+          "trust-guard", "fail-ban-custom-validation", "TRUST.banned-store-access"
+          "trust-guard", "fail-ban-certificate-trust", "TRUST.banned-store-access"
+          "trust-guard", "fail-ban-allow-unknown", "TRUST.banned-store-access"
+          "trust-guard", "fail-ban-chain-policy", "TRUST.banned-store-access"
+          "trust-guard", "fail-ban-chain-policy-coalesce", "TRUST.banned-store-access"
+          "trust-guard", "fail-ban-server-chain", "TRUST.banned-store-access"
+          "trust-guard", "fail-certificate-context", "TRUST.banned-certificate-context"
+          "trust-guard", "fail-verification-flags", "TRUST.banned-verification-flags"
+          "trust-guard", "fail-snapshot-readwrite", "TRUST.snapshot-read-only"
+          "trust-guard", "fail-snapshot-mutation", "TRUST.snapshot-read-only"
+          "trust-guard", "fail-callback-allowlist", "TRUST.remote-callback-allowlist"
+          "trust-guard", "fail-handler-factory-new", "TRUST.handler-factory-allowlist"
+          "trust-guard", "fail-handler-factory-httpclienthandler", "TRUST.handler-factory-allowlist"
+          "trust-guard", "fail-handler-factory-add", "TRUST.handler-factory-allowlist"
+          "trust-guard", "fail-macos-persist-key", "TRUST.macos-key-storage"
+          "trust-guard", "fail-macos-machine-key", "TRUST.macos-key-storage" ]
 
     let private kindName (kind: DeclarationKind) : string =
         match kind with
@@ -448,6 +474,19 @@ module SelfTest =
                 if guard <> "loc-guard" && guard <> "naming-guard" then
                     let rules = GuardRegistry.scanTree (fixtureRoot root guard "pass") guard |> List.map (fun finding -> finding.Rule)
                     record (sprintf "%s.pass" guard) rules.IsEmpty (formatRules rules)
+
+            let binaries = Path.Combine(locTree, "dependency-binaries")
+            Directory.CreateDirectory binaries |> ignore
+            for filename, prohibited in
+                [ "msalruntime.dll", true; "MSALRUNTIME_ARM64.DLL", true
+                  "Microsoft.Identity.Client.dll", true; "Microsoft.IdentityModel.Tokens.dll", false ] do
+                let path = Path.Combine(binaries, filename)
+                File.WriteAllBytes(path, [| 0uy |])
+                let findings = DependencyGuard.binaryFindings binaries
+                record ("dependency-guard.binaries." + filename)
+                    ((findings |> List.map (fun finding -> finding.Path)) = (if prohibited then [ filename ] else []))
+                    (sprintf "%d findings" findings.Length)
+                File.Delete path
 
             // Exactly the lines a GitHub runner prints: SGR colour plus a trailing cursor sequence.
             let coloured =

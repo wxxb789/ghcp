@@ -42,7 +42,9 @@ internal static partial class UnixRegularFileReader
     [LibraryImport("libc", EntryPoint = "open", StringMarshalling = StringMarshalling.Utf8)]
     private static partial int OpenReadOnly(string path, int flags);
 
-    // .NET 11's PAL normalizes the different Linux and Darwin stat layouts.
+    // No public BCL API exposes the st_mode file-type bits: FileAttributes collapses FIFOs to
+    // Normal and File.GetUnixFileMode returns permission bits only. The PAL normalizes the
+    // different Linux and Darwin stat layouts; RegularFileReaderTests pins the layout on every RID.
     [LibraryImport("System.Native", EntryPoint = "SystemNative_Stat", StringMarshalling = StringMarshalling.Utf8)]
     private static partial int Stat(string path, out FileStatus status);
 
