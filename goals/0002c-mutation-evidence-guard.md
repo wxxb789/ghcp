@@ -4,7 +4,9 @@ Status: Done
 Prerequisite: 0002b accepted
 Merge order: merges to `main` after 0002b and after 0004 (#9); before 0004b (#10), 0004c (#12) and
 0019a (#13). See "Migrating in-flight goals". Mergeable alone.
-Amended: r1 (2026-12-17), after review `g0002c-review-r1` (H1 link base, H2 migration, H3 signature).
+Amended: r1 (2026-12-17), after review `g0002c-review-r1` (H1 link base, H2 migration, H3 signature);
+r5 (2026-12-17), after contract review r5 (0004 re-runs per operator Q1, closed legacy list, log links
+only in canonical tables, D2/D3 limit per Q2).
 Design: [harness-and-ci](../docs/design/harness-and-ci.md) (command list, guard table, "Mutation evidence
 guard", goal lifecycle)
 
@@ -44,7 +46,8 @@ cited.
   never a result line, whatever it contains (assertion messages, comments, echoed output).
 - **Assertion block** of a failed result: the lines after a `failed`/`FAIL` result line, up to but
   excluding the first of: a stack frame (`^\s+at .+ in .+:\d+$`), a `^\s+from ` line, the next result
-  line, or the summary block (`Test run summary:`, or a harness `<NAME>: PASS|FAIL` verdict line).
+  line, or the summary block (`Test run summary:`, or a harness verdict line matching
+  `^[A-Z][A-Z0-9-]*: (PASS|FAIL)$`, such as `SELF-TEST: PASS`, `EVIDENCE-GUARD: FAIL`, `GATE: PASS`).
   TUnit's column-0 `at Assert.That(...)` expression line is not a stack frame and belongs to the block.
 - **Trimming and size**:
   - each log is at most 64 KiB and 600 lines;
@@ -80,12 +83,14 @@ same method may be green. The class is confirmed by one of two things:
 - `Red log` and `Green log` are markdown links to the two files, or the literal `not run`.
   - **Link resolution.** A link target resolves relative to the directory of the evidence `.md`
     file that contains it, exactly as a markdown renderer resolves it (`docs/evidence/`). Absolute
-    paths, `..` segments, URLs and anchors are rejected (`MUT.log-name`).
+    paths, `..` segments, URLs and anchors are rejected (`MUT.log-name`). A `./`-prefixed target is
+    not normalized: it is not the canonical form and is rejected (`MUT.log-name`).
   - **Canonical link form.** From `docs/evidence/<goal>.md` the cells are
     `[red](<goal>/mutations/<Id>.red.txt)` and `[green](<goal>/mutations/<Id>.green.txt)`, so the
     resolved files are `docs/evidence/<goal>/mutations/<Id>.{red,green}.txt`. The r0 form
     `mutations/<Id>.red.txt` resolves to `docs/evidence/mutations/...` and is rejected.
 - `Result` is `red`, `red; shared-signature: <Id>` (see `MUT.duplicate-output`), or `not run`.
+  `red; shared-signature: <Id>` counts as `red` for `MUT.not-run` and for every `red` row count.
 - A surviving mutation (no test went red) is described in prose and gets no table row.
 
 ## Freezing (goal lifecycle)
@@ -165,7 +170,11 @@ make it fail.
     base and records the command output.
 - **Legacy.** `.harness/evidence-legacy.txt` is the one machine-readable list of grandfathered
   evidence files. Each entry is one line `<file name under docs/evidence/> # <reason>`; the reason
-  names the rejecting rule ids when a canonical table was demoted. The list is exactly:
+  names the rejecting rule ids when a canonical table was demoted. The list 0002c commits is exactly
+  the table below, plus `0004-config-catalog-operator-routes.md` only under the 0004 fallback in
+  "Migrating in-flight goals". From then on the list is closed: an entry may be removed (its file
+  then runs every rule), but an entry absent from the list at the merge base is a finding
+  (`MUT.legacy-entry`), so no later PR can grandfather a file:
 
   | Entry | Reason |
   |---|---|
@@ -183,8 +192,11 @@ make it fail.
     when an entry has no `# <reason>` comment, or when the named file does not exist at
     `git merge-base HEAD <base>` (so a branch cannot grandfather evidence it is adding), or when the
     file name starts with a goal id (`\d{4}[a-z]?-`) that is not merged at that merge base (a
-    non-goal file such as the spike notes skips the merged check). With the base unresolved (the
-    `WARN` case) the existence check runs against `HEAD` and the merged check is skipped.
+    non-goal file such as the spike notes skips the merged check), or when the entry is absent from
+    the list at that merge base (closed list; on the bootstrap run, where the base has no list, the
+    head list must equal the table above, plus the 0004 entry only under the Q1 fallback). With the
+    base unresolved (the `WARN` case) the existence check runs against `HEAD` and the merged and
+    append checks are skipped.
   - 0002b owns its own evidence. 0002c does not re-run 0002b's mutations. The demoted header stays
     `| Id | Mutation | Test | Red log | Green log | Result (pre-0002c) |`. 0002c rewrites only the
     link targets in that table to the canonical `0002b-test-egress-guard/mutations/...` form so they
@@ -198,27 +210,31 @@ The goals whose PRs are open on 2026-12-17 are 0004 (#9), 0004b (#10), 0004c (#1
 None of them is grandfathered by default: `MUT.legacy-entry` admits only files already on `main`
 at the merge base, so a goal that merges after 0002c must carry a canonical table.
 
-- **0004 merges before 0002c, with canonical evidence.** Its 64 in-repo pairs already use the
-  0002c header lines and the canonical link form. Measured against the r1 rules (2026-12-17, head
-  `5142f9d`): the r1 link base removes the 128 `MUT.log-name` + 128 `MUT.orphan-log`, and the r1
-  signature leaves 0 collisions among its 65 red logs (m31/m32, m44/m45, m20/m51 separate on their
-  assertion text). Three rows remain, and 0004 fixes them in its final pre-merge round:
-  - `r4fix-01b`, `r5fix-01b`: re-run each pair with a `--treenode-filter` scoped to the one cited
-    parameterized case, so the green log prints `passed <DisplayName>` within the size cap;
-  - `auth-env-proxy`: re-capture on `5142f9d` or later, a commit that contains the `-` line.
-
-  That is 3 pairs, about 15 minutes. 0004 does not need 0002c's code to do it; 0002c's rebase onto
-  `main` then runs the guard over 0004's file.
-  - If 0004 merges without that round, 0002c, at rebase, demotes 0004's header to the
-    `Result (pre-0002c)` form and adds a legacy entry with the rejecting rule ids, exactly as for
-    0002b. 0002c does not re-run 0004's mutations.
+- **0004 merges before 0002c with its current evidence (operator Q1).** Its 65 in-repo pairs already
+  use the 0002c header lines and the canonical link form. Against the r1 rules at `5142f9d`, the r1
+  link base removes the 128 `MUT.log-name` and 128 `MUT.orphan-log` findings, and the r1 signature
+  leaves 0 collisions among its 65 red logs (m31/m32, m44/m45, m20/m51 separate on their assertion
+  text). After 0004 merges it is frozen at 0002c's base, so `auth-env-proxy` (`MUT.old-text`) is no
+  longer checked and needs no re-run. The structural findings that remain are
+  `MUT.green-not-passed` on `r4fix-01b` and `r5fix-01b`.
+  - 0002c's fix round rebases onto `main` (with 0004). It re-runs those two pairs on `main` with a
+    `--treenode-filter` scoped to the one cited parameterized case, so the green log prints
+    `passed <DisplayName>` within the size cap, and replaces their logs in
+    `docs/evidence/0004-config-catalog-operator-routes/mutations/`. Any other 0004 row the guard
+    still rejects is re-run the same way. 0004's table stays canonical. 0002c's evidence lists each
+    re-run row, its new `commit:` and the reason. This is the one allowed exception to "0002c does
+    not re-run a merged goal's mutations".
+  - Fallback, only if a re-run is impossible: demote 0004's header to `Result (pre-0002c)` and add a
+    legacy entry naming the rejecting rule ids and the reason the re-run was impossible, exactly as
+    for 0002b.
   - Either way 0004 is merged at 0002c's base, so the backfill freezes it and sets it `Done`.
 - **0004b, 0004c, 0019a merge after 0002c and convert at their next fix round.** Each rebases onto
   the `main` that contains 0002c and:
   1. moves its logs into `docs/evidence/<goal>/mutations/<Id>.{red,green}.txt` and writes a
      canonical `## Mutation proofs` table with canonical links;
-  2. renames or removes every other table header cell that contains `Mutation` (for example 0004c's
-     `Mutation (file:line old -> new)` and 0019a's two tables);
+  2. removes the `Mutation` header cell from, or folds into the canonical table, every other table
+     that cites logs (for example 0004c's `Mutation (file:line old -> new)` and 0019a's two tables);
+     a renamed table that still links logs fails `MUT.noncanonical-table`;
   3. runs `build.fsx evidence-guard`, and **re-runs only the rows whose logs fail it**. A log may be
      converted mechanically (header lines prepended, body untouched) only when its commit, full old
      line and verbatim command are known; `MUT.old-text` then checks the commit. Logs that lack
@@ -256,15 +272,22 @@ trees.
 | `MUT.red-not-failed` | for a cite, the red log does not have exactly one column-0 result line for that name, or that line is not `failed <DisplayName>` (TUnit) / `FAIL <case>` (harness); or its TUnit summary shows `failed: 0` |
 | `MUT.green-not-passed` | for a cite, the green log does not have exactly one column-0 result line for that name, or that line is not `passed <DisplayName>` / `PASS <case>`; or its TUnit summary shows `failed:` above 0 |
 | `MUT.duplicate-output` | two red logs with different ids anywhere under `docs/evidence/` (legacy directories excluded) are byte-identical, or share a signature, and the pair is not an admissible shared signature (below) |
-| `MUT.legacy-entry` | a `.harness/evidence-legacy.txt` entry has no `# <reason>`, names a file absent at the merge base, or names a goal not merged at the merge base |
+| `MUT.legacy-entry` | a `.harness/evidence-legacy.txt` entry has no `# <reason>`, names a file absent at the merge base, or names a goal not merged at the merge base; or an entry is absent from the list at the merge base (the list is closed from 0002c on; on the bootstrap run, where the base has no list, the head list must equal the table in "Legacy", plus `0004-config-catalog-operator-routes.md` only under the Q1 fallback) |
+| `MUT.size` | a log exceeds 64 KiB or 600 lines, or a trimmed span is not the exact marker |
+| `MUT.noncanonical-table` | a markdown table under `docs/evidence/` has a header cell containing `Mutation` but is not the canonical header, and its file is not in `.harness/evidence-legacy.txt`; or a listed legacy file contains a canonical table; or a markdown link in any file under `docs/evidence/` that is not in `.harness/evidence-legacy.txt` has a target ending in `.red.txt`/`.green.txt` or containing `/mutations/`, and does not sit in a `Red log`/`Green log` cell of a canonical `## Mutation proofs` table (whatever the other table's header or column names); or such a file has a `## Mutation proofs` heading with no canonical table under it. Other tables in the file (key -> test, inventories) must not use `Mutation` in a header cell and must not link logs |
+| `MUT.lifecycle` | goal-table first word `Done`, goal-file first word `Done` and membership in the head's `.harness/evidence-frozen.txt` disagree for any goal; a first word is `done` in another case; or a goal merged at the base (see "Merged goals") is not `Done` in all three |
+| `MUT.base-unresolved` | `GHCP_EVIDENCE_BASE` is set but does not resolve to a commit, or has no merge base with `HEAD` |
 
-**Duplicate signature (r1).** The signature of a red log is the ordered list of: every column-0
-result line; for each failed result, its assertion block (see "Log format"); and the summary block
-(`total:`, `failed:`, `succeeded:`, `skipped:` lines, and a harness `<NAME>: PASS|FAIL` verdict).
+**Duplicate signature (r1).** The signature of a red log is built from per-result entries and the
+summary block. An entry is one column-0 result line followed, for a failed result, by its assertion
+block (see "Log format"). The summary block is the `total:`, `failed:`, `succeeded:` and `skipped:`
+lines, compared with leading whitespace trimmed, and a harness verdict line
+(`^[A-Z][A-Z0-9-]*: (PASS|FAIL)$`). The entries are sorted ordinally (TUnit runs tests in parallel,
+so their order is not stable and reordering must not escape), and the summary block is appended.
 Before hashing, the guard strips ANSI, removes header lines 1-5, trim markers and `duration:` lines,
-deletes duration tokens (`(<n>ms)`, `(<n>s)`, `(<n>s <n>ms)`, `[<n>s]`), and replaces each GUID and
-each run of 32 or more hex digits with `<hex>`. Paths are not stripped, because they often carry the
-distinguishing value (for example `fake.com` vs `fake.cmd::$DATA`). Stack frames, `from` lines and
+deletes duration tokens (`(<d>ms)`, `(<d>s)`, `(<d>m <d>s)`, `(<d>s <d>ms)`, `[<d>s]`, where `<d>`
+is `\d+(\.\d+)?`), and replaces each GUID and each run of 32 or more hex digits with `<hex>`.
+Paths are not stripped, because they often carry the distinguishing value (for example `fake.com` vs `fake.cmd::$DATA`). Stack frames, `from` lines and
 build noise are not in the signature.
 
 **Admissible shared signature.** Two genuine mutations can make one test fail with the same
@@ -281,10 +304,6 @@ A group run fails the single-failure condition, so annotating it never admits it
 group that cannot be annotated is a distinguishing assertion in the test (a `.Because(...)` message
 or a narrower assertion that names the mutated behavior), then a re-run. The guard prints each
 admitted group as `INFO shared-signature <ids>` so reviewers can spot-check it.
-| `MUT.size` | a log exceeds 64 KiB or 600 lines, or a trimmed span is not the exact marker |
-| `MUT.noncanonical-table` | a markdown table under `docs/evidence/` has a header cell containing `Mutation` but is not the canonical header, and its file is not in `.harness/evidence-legacy.txt`; or a listed legacy file contains a canonical table. Only the evidence file's own `## Mutation proofs` table may cite logs; other tables in the file (key -> test, inventories) must not use `Mutation` in a header cell |
-| `MUT.lifecycle` | goal-table first word `Done`, goal-file first word `Done` and membership in the head's `.harness/evidence-frozen.txt` disagree for any goal; a first word is `done` in another case; or a goal merged at the base (see "Merged goals") is not `Done` in all three |
-| `MUT.base-unresolved` | `GHCP_EVIDENCE_BASE` is set but does not resolve to a commit, or has no merge base with `HEAD` |
 
 - **CI**: the `guards` job checks out with `fetch-depth: 0`, because `MUT.commit-unknown` and the
   merge base need history. It sets `GHCP_EVIDENCE_BASE` per event, as above, with an expression
@@ -308,9 +327,9 @@ admitted group as `INFO shared-signature <ids>` so reviewers can spot-check it.
   self-test cases go in a new module (for example `SelfTestEvidence.fs`) so `SelfTest.fs` (812,
   ratcheted) does not grow.
 - **Own evidence (r1).** Every 0002c log is re-captured at a commit that is an ancestor of the PR
-  head, and that commit is pushed, so a reviewer can re-run any row at its commit. The guard prints
-  `WARN <n> rows accepted via HEAD-line fallback` when `MUT.commit-unknown`'s fallback admits a row;
-  0002c's own run must print 0.
+  head, and that commit is pushed, so a reviewer can re-run any row at its commit. The guard always
+  prints `INFO <n> rows accepted via HEAD-line fallback`, the number of rows `MUT.commit-unknown`'s
+  fallback admitted (0 included); 0002c's own run must print `n = 0`.
 - **Docs**:
   - harness-and-ci.md: command list, guard table, `.harness/` modules, the "Mutation evidence guard"
     section (link base relative to the `.md`, the r1 signature, shared-signature annotation, legacy
@@ -323,22 +342,29 @@ admitted group as `INFO shared-signature <ids>` so reviewers can spot-check it.
   commit and matches its row. It cannot prove the run happened with only that change applied. The
   identical-command green re-run and the signature rule make batching and copy-paste visible, and
   reviewers spot-check one row by re-running the log's command at its commit.
+  - The `shared-signature` annotation admits any two single-failure logs of one test with different
+    mutation lines, whether or not each mutation is what the test guards. The rejected 0004b pair
+    D2/D3 is this case: both are red only because the test reads the same constant (review
+    0004b-r1), and annotating them passes the guard. Annotated groups are printed as
+    `INFO shared-signature` precisely so a reviewer checks that the test asserts each mutated
+    behavior. The guard cannot. (Accepted by operator decision Q2, 2026-12-17.)
 
 ## Done when
 
 1. **Observable pass condition.**
    - `dotnet fsi build.fsx gate` exits 0 locally on win-x64, and the PR CI run is green on all
      tier-1 jobs, `guards` and `egress-deny`.
-   - `build.fsx self-test` gains exactly 51 new `PASS` case lines relative to `ba31441`: the 32
-     below plus the 19 r1 cases listed after them. Cases are counted the way `SelfTest.fs`
+   - `build.fsx self-test` gains at least 56 new `PASS` case lines relative to `ba31441`: the 32
+     below, the 24 r1/r5 cases listed after them, and any extra clause fixtures that clause coverage
+     requires (each counted and listed in the evidence). Cases are counted the way `SelfTest.fs`
      counts them: one per `guardExpectations` row, and one `<guard>.pass` per guard. Verdict modes:
      - a `fail-*` case passes when the fixture's findings include its rule id;
      - `evidence-guard.pass` passes on 0 findings;
      - `squash-history` asserts its two stated outcomes (0 findings with base = squash, and
        `MUT.commit-unknown` with base = parent);
      - `bootstrap` asserts the computed frozen set;
-     - the `evidence-base.*` cases assert the resolved base, or the `WARN` line and an empty frozen
-       set.
+     - the `evidence-base.*` cases assert the resolved base, or the `WARN evidence base unresolved`
+       line and an empty frozen set.
      - 18 `evidence-guard.fail-<rule>` cases, one per `MUT.*` rule (17 plus `MUT.base-unresolved`).
      - 9 extra cases:
        - `fail-test-name-no-args` (a parameterized test cited without args);
@@ -371,10 +397,18 @@ admitted group as `INFO shared-signature <ids>` so reviewers can spot-check it.
      - 2 `evidence-base.*` cases for base resolution:
        - `GHCP_EVIDENCE_BASE` wins;
        - with the variable unset and no `main`, nothing is frozen and the `WARN` line is printed.
-     - **r1 cases (19).**
-       - `evidence-guard.fail-legacy-entry` (rule 19: an entry without `# <reason>`) and
+     - **r1/r5 cases (24).**
+       - `evidence-guard.fail-legacy-entry` (rule 19: an entry without `# <reason>`),
          `fail-legacy-entry-new-file` (generated history: the entry names a file added on the
-         branch, absent at the base);
+         branch, absent at the base), `fail-legacy-entry-unmerged-goal` (generated history: the base
+         contains `0042-x.md`, but no `feat: Goal 0042 ... (#N)` commit is on the base's first-parent
+         line), and `fail-legacy-entry-appended` (generated history: a file present and merged at the
+         base is listed at the head but not in the base's list);
+       - P1-3 (r5): `fail-noncanonical-renamed-column` (a second table whose log-linking column is
+         renamed from `Mutation` to `Change`) and `fail-noncanonical-stray-log-link` (a prose link to
+         a `.red.txt` outside the canonical table);
+       - P2-3 (r5): `fail-duplicate-output-reordered` (a copied group run with its result blocks
+         reordered still shares the signature);
        - M1: `fail-red-contradictory` (the red log has both `FAIL x` and `PASS x`),
          `fail-green-contradictory` (the green log has both `passed x` and `failed x`),
          `fail-red-indented` (the cite appears only on indented lines);
@@ -393,10 +427,11 @@ admitted group as `INFO shared-signature <ids>` so reviewers can spot-check it.
        no finding); an annotated shared-signature pair (no finding, one `INFO` line); a legacy entry
        for a file present and merged at the generated base.
      - **Clause coverage.** Every clause of every rule in the Scope table has a fixture that
-       produces that rule's id through that clause alone. The evidence lists clause -> fixture. A
+       produces that rule's id through that clause alone; one fixture may serve several clauses only
+       when it is a separate self-test case per clause. The evidence lists clause -> fixture. A
        clause with no fixture blocks merge.
-   - `build.fsx evidence-guard` exits 0 on the repo and reports at least 21 `red` rows in 0002c's
-     table, and `WARN 0 rows accepted via HEAD-line fallback`. Its detail line names the merge base
+   - `build.fsx evidence-guard` exits 0 on the repo and reports at least 25 `red` rows in 0002c's
+     table, and `INFO 0 rows accepted via HEAD-line fallback`. Its detail line names the merge base
      and the number of canonical tables scanned. 0002b's table is legacy.
    - `MUT.lifecycle` reports 0 findings on the repo after the backfill (0001, 0002, 0003, 0004, 0019
      and 0002b frozen and `Done` in both sources; 0004 because it merges first).
@@ -404,7 +439,8 @@ admitted group as `INFO shared-signature <ids>` so reviewers can spot-check it.
      a shell model of the r1 signature; the F# guard must reproduce these counts):**
      - rejected 0004b batch (29 red logs): collision groups A1-A5, B1-B5, C1-C5, E1/E2/E4, D1/D4
        (the 20 group-run fakes, 3 to 9 failures each, so no annotation can admit them) and D2/D3
-       (two single-failure runs of one test with distinct timings, admissible only when annotated);
+       (two single-failure runs of one test with distinct timings, admissible only when annotated; a
+       false claim the annotation would admit, see "Stated limits");
      - honest 0004b re-runs (50 red logs): 3 pairs, C2/I1, C3/I3, D2/D6, each a single failure with
        different mutation lines, admissible by annotation;
      - 0004 at `5142f9d` (65 red logs): 0 collisions; 0002c's own logs and 0002b's: 0 collisions.
@@ -428,7 +464,8 @@ admitted group as `INFO shared-signature <ids>` so reviewers can spot-check it.
      and do not weaken a rule.
    - If `git show` is too slow for the whole tree (gate budget over 10 s): cache by `(commit, path)`
      inside one run.
-4. **Out of scope.** Egress (0002b); converting 0001-0003 evidence; mutation tooling that applies
+4. **Out of scope.** Egress (0002b); converting 0001-0003 evidence; re-running 0004's rows beyond
+   the guard's findings (the re-runs it does require are listed under "Migrating in-flight goals"); mutation tooling that applies
    mutations automatically; product code.
 5. **Evidence plan.** `docs/evidence/0002c-mutation-evidence-guard.md` in the format above, with logs
    under `docs/evidence/0002c-mutation-evidence-guard/mutations/`:
@@ -443,8 +480,8 @@ admitted group as `INFO shared-signature <ids>` so reviewers can spot-check it.
 
    That is at least 25 rows. Links use the r1 form. Each cites a distinct case, so the red outputs
    differ; all are `red`, and the file passes its own guard. Also include the rejected 0004b batch
-   result, the signature calibration, the clause -> fixture list, the in-flight report and the
-   lifecycle backfill diff.
+   result, the signature calibration, the clause -> fixture list, the in-flight report, the 0004
+   re-run list (row, new `commit:`, reason) and the lifecycle backfill diff.
 6. **Mergeable alone.** Yes. It adds a guard, fixtures, a CI flag and docs. Expected run: about
    8-12 h, verified on all tier-1 RIDs (win-x64 local, linux-x64 non-root container plus CI,
    osx-arm64 CI). The guard is pure F# file and git processing.
