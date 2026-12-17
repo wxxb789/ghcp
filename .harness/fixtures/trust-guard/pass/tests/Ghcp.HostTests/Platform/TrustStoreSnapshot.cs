@@ -6,12 +6,15 @@ public sealed class TrustStoreSnapshot
 {
     private readonly List<string> _testCertificates = [];
 
-    public static void Capture()
+    public static void Capture(StoreName name, StoreLocation location)
     {
-        using var store = new X509Store(StoreName.Root, StoreLocation.CurrentUser);
+        using var store = new X509Store(name, location);
         store.Open(OpenFlags.ReadOnly);
-        HashSet<string> thumbprints = [];
-        thumbprints.Add("b");
+        foreach (X509Certificate2 certificate in store.Certificates)
+        {
+            _testCertificates.Add(certificate.Thumbprint);
+        }
+
         var result = new TrustStoreSnapshot();
         result._testCertificates.Add("b");
         const string escapedText = "\u0053";

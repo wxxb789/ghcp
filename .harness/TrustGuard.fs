@@ -41,36 +41,31 @@ module TrustGuard =
     let private unicodeEscapePattern =
         Regex(@"\\u[0-9A-Fa-f]{4}|\\U[0-9A-Fa-f]{8}", RegexOptions.Compiled)
 
-    let private snapshotMutationPattern =
-        Regex(@"\??\.\s*(?:AddRange|Add|RemoveRange|Remove|Import)\s*\(", RegexOptions.Compiled)
+    let private anyLinePattern = Regex("^.*$", RegexOptions.Compiled)
 
-    let private snapshotAllowedReceivers =
-        set [ "thumbprints"; "_testCertificates"; "result._testCertificates" ]
+    let private snapshotAllowedLines =
+        set
+            [ "using var store = new X509Store(name, location);"
+              "store.Open(OpenFlags.ReadOnly);"
+              "foreach (X509Certificate2 certificate in store.Certificates)" ]
+
+    let private snapshotStoreIdentifier = Regex(@"\bstore\b", RegexOptions.Compiled)
 
     let private everyMatch (_: string) (_: Match) : bool = true
 
-    let private receiverBefore (line: string) (matchIndex: int) (matchText: string) : string =
-        let dotOffset = matchText.IndexOf('.')
-        let mutable index = matchIndex + dotOffset - 1
-
-        while index >= 0 && Char.IsWhiteSpace line.[index] do
-            index <- index - 1
-
-        let endIndex = index
-
-        while index >= 0 && (Char.IsLetterOrDigit line.[index] || line.[index] = '_' || line.[index] = '.') do
-            index <- index - 1
-
-        if endIndex < index + 1 then
-            ""
-        else
-            line.Substring(index + 1, endIndex - index)
+    let private isSnapshotStoreLine (line: string) : bool =
+        line.Contains("X509Store", StringComparison.Ordinal)
+        || line.Contains("OpenFlags", StringComparison.Ordinal)
+        || snapshotStoreIdentifier.IsMatch line
 
     /// Mechanical half of the Goal 0004c trust-store rule. The patterns mirror the contract's
     /// `git grep` checks and run over raw source text, so a banned identifier is rejected even in
-    /// a comment or string, matching `git grep`; allowlisted call sites are the only exceptions.
-    /// The snapshot rules key on syntax shape, never on a receiver identifier name; the unicode
-    /// escape rule runs on `CSharpDeclarations.codeOnly` so literal escapes stay legal.
+    /// a comment or string, matching `git grep`; the snapshot file is exempt from
+    /// `TRUST.banned-store-access` and checked by `TRUST.snapshot-allowlist` over code-only lines
+    /// (comments and string/char literals blanked). Any store line other than the three exact
+    /// allowlisted statements fails regardless of identifier names, flag expressions, aliases or
+    /// reflection. The unicode escape rule runs on code-only lines in every scanned file, so
+    /// literal escapes stay legal.
     let private rules : Rule list =
         [ { Id = "TRUST.banned-store-access"
             Pattern =
@@ -93,38 +88,19 @@ module TrustGuard =
             CodeOnly = false
             Report = everyMatch
             Message = fun value -> sprintf "banned verification-flag override '%s'" value }
-          { Id = "TRUST.snapshot-read-only"
-            Pattern = Regex("\\bOpenFlags\\b(?!\\.ReadOnly\\b)", RegexOptions.Compiled)
+          { Id = "TRUST.snapshot-allowlist"
+            Pattern = anyLinePattern
             Applies = isSnapshot
-            CodeOnly = false
-            Report = everyMatch
-            Message = fun _ -> "trust-store snapshot may only use OpenFlags.ReadOnly" }
-          { Id = "TRUST.snapshot-store-shape"
-            Pattern =
-                Regex(
-                    "(?<!using var store = new )\\bX509Store\\b|\\bX509Store\\s*\\([^;]*,[^;]*,",
-                    RegexOptions.Compiled)
-            Applies = isSnapshot
-            CodeOnly = false
-            Report = everyMatch
-            Message =
-                fun value ->
-                    sprintf
-                        "trust-store snapshot may only bind a store as using var store = new X509Store(name, location) without an OpenFlags constructor, not '%s'"
-                        value }
-          { Id = "TRUST.snapshot-store-mutation"
-            Pattern = snapshotMutationPattern
-            Applies = isSnapshot
-            CodeOnly = false
+            CodeOnly = true
             Report =
-                fun line matched ->
-                    let receiver = receiverBefore line matched.Index matched.Value
-                    not (snapshotAllowedReceivers.Contains receiver)
+                fun line _ ->
+                    let trimmed = line.Trim()
+                    isSnapshotStoreLine trimmed && not (snapshotAllowedLines.Contains trimmed)
             Message =
-                fun value ->
+                fun _ ->
                     sprintf
-                        "trust-store snapshot may not call a store-mutating method on a non-allowlisted receiver through '%s'"
-                        value }
+                        "trust-store snapshot may use a store only as '%s'"
+                        (String.Join("', '", snapshotAllowedLines)) }
           { Id = "TRUST.remote-callback-allowlist"
             Pattern = callbackPattern
             Applies = fun path -> isSource path && path <> TrustAnchorsPath
@@ -145,7 +121,7 @@ module TrustGuard =
             Message = fun value -> sprintf "PKCS#12 persistence flag '%s' is banned; load with default flags" value }
           { Id = "TRUST.unicode-escape"
             Pattern = unicodeEscapePattern
-            Applies = fun path -> isSource path || isSnapshot path
+            Applies = fun _ -> true
             CodeOnly = true
             Report = everyMatch
             Message =
@@ -178,12 +154,7 @@ module TrustGuard =
                         match codeLines with
                         | Some lines -> lines
                         | None ->
-                            let lines =
-                                if unicodeEscapePattern.IsMatch text then
-                                    CSharpDeclarations.codeOnly text |> splitLines
-                                else
-                                    [||]
-
+                            let lines = CSharpDeclarations.codeOnly text |> splitLines
                             codeLines <- Some lines
                             lines
                     else

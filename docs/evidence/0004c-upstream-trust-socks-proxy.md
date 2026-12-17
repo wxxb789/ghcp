@@ -33,17 +33,19 @@ green; tier-1 CI on the final pushed head is still external to this worktree.
   `GuardRegistry`, `Gate` and self-test. Rules: `TRUST.banned-store-access` (including
   `CertificateChainPolicy =`, `?=` and `??=`, excluding the read-only snapshot),
   `TRUST.banned-certificate-context` (`SslStreamCertificateContext` everywhere),
-  `TRUST.banned-verification-flags` (`src` only), `TRUST.snapshot-read-only` (`OpenFlags` only as
-  `.ReadOnly`), `TRUST.snapshot-store-shape` (`X509Store` only as
-  `using var store = new X509Store(name, location)`; three-argument constructor banned),
-  `TRUST.snapshot-store-mutation` (mutating methods banned except on the allowlisted
-  `thumbprints`, `_testCertificates` and `result._testCertificates` receivers),
-  `TRUST.unicode-escape` (`\uXXXX`/`\UXXXXXXXX` outside string/char literals in `src` and the
-  snapshot file),
+  `TRUST.banned-verification-flags` (`src` only), `TRUST.snapshot-allowlist` (in
+  `TrustStoreSnapshot.cs`, every code line whose comments and string/char literals are blanked that
+  contains `X509Store`, `OpenFlags` or the identifier `store` must, after trimming, be exactly
+  `using var store = new X509Store(name, location);`, `store.Open(OpenFlags.ReadOnly);` or
+  `foreach (X509Certificate2 certificate in store.Certificates)`),
+  `TRUST.unicode-escape` (`\uXXXX`/`\UXXXXXXXX` outside string/char literals in every scanned file
+  under `src`, `tools` and `tests`),
   `TRUST.remote-callback-allowlist` (only `UpstreamTrustAnchors.cs`),
   `TRUST.handler-factory-allowlist` (only `CopilotHttpClientSetup.cs`), and
   `TRUST.macos-key-storage` (`PersistKeySet`/`MachineKeySet`). Self-test covers one pass tree and
-  25 fail fixtures, including each ban/allowlist alternative and each snapshot-shape bypass.
+  31 fail fixtures, including each ban/allowlist alternative and each snapshot-allowlist bypass
+  (arithmetic/complement/cast flags, aliases, method groups, other receivers, split three-argument
+  constructors, and unicode escapes in src/snapshot/tests).
 - **SOCKS5 environment proxy.** `socks5`/`socks` (case-insensitive) map to `socks5://host:port`
   with default port 1080; other schemes (`socks4`, `socks4a`, `socks5h`) exit 1 naming the variable
   without user info. User info is percent-decoded and the 255-byte UTF-8 limit is checked on the
@@ -192,11 +194,12 @@ Protocol: one mutation per run, red log in
 `Q:/repos/ghcp-wt/g0004c-mutation-logs/<id>.txt` (line 1 exact command, line 2 exact mutation),
 green log `<id>.green.txt`; each red log below shows the cited test name failing (or, for the guard
 proof, the failing gate check and rule finding), and each green log is green (`Test run summary:
-Passed!` or `GATE: PASS`). 35 red/green pairs, all with bash-form matching line-1 commands and
+Passed!` or `GATE: PASS`). 41 cited red/green pairs, all with bash-form matching line-1 commands and
 distinct md5 digests. `load-empty`'s green log was re-run to complete the pair; `load-missing` was
 re-run in bash form with `TESTINGPLATFORM_TELEMETRY_OPTOUT=1`; `trust-guard-callback` is the new
-gate guard mutation; `r3fix-*` are the round-3 shape-rule bypass mutations run with the standalone
-`trust-guard` command. No mutation remains in the tree.
+gate guard mutation; `r3fix-*` and `r4fix-*` are the round-3 shape-rule and round-4 exact-line
+allowlist/unicode-escape proof mutations run with the standalone `trust-guard` command. No
+mutation remains in the tree.
 
 | Id | Mutation (file:line old -> new) | Failing test(s) copied from red log | Green |
 |---|---|---|---|
@@ -235,6 +238,12 @@ gate guard mutation; `r3fix-*` are the round-3 shape-rule bypass mutations run w
 | `r3fix-snapshot-chained-call` | `TrustStoreSnapshot.cs:47` add `new X509Store(StoreName.Root, StoreLocation.CurrentUser).Add(certificate)` | `TRUST.snapshot-store-mutation` and `TRUST.snapshot-store-shape` at `TrustStoreSnapshot.cs:49`; `TRUST-GUARD: FAIL` (exit 1) | pass |
 | `r3fix-snapshot-three-args` | `TrustStoreSnapshot.cs:47` add `using var store = new X509Store(StoreName.Root, StoreLocation.CurrentUser, OpenFlags.ReadOnly)` | `TRUST.snapshot-store-shape tests/Ghcp.HostTests/Platform/TrustStoreSnapshot.cs:49 ... without an OpenFlags constructor ...`; `TRUST-GUARD: FAIL` (exit 1) | pass |
 | `r3fix-unicode-escape` | `UpstreamDispatcher.cs:127` add `X509\u0053tore(...)` method | `TRUST.unicode-escape src/Ghcp/Features/UpstreamDispatch/UpstreamDispatcher.cs:128 unicode escape sequence '\u0053' obfuscates code`; `TRUST-GUARD: FAIL` (exit 1) | pass |
+| `r4fix-snapshot-openflag-add` | `TrustStoreSnapshot.cs:47` add `ReviewMutOpenFlagAdd` using `store.Open(OpenFlags.ReadOnly + 1)` | `TRUST.snapshot-allowlist tests/Ghcp.HostTests/Platform/TrustStoreSnapshot.cs:47 trust-store snapshot may use a store only as ...`; `TRUST-GUARD: FAIL` (exit 1) | pass |
+| `r4fix-snapshot-openflag-complement` | `TrustStoreSnapshot.cs:47` add `ReviewMutOpenFlagComplement` using `store.Open(~OpenFlags.ReadOnly)` | `TRUST.snapshot-allowlist tests/Ghcp.HostTests/Platform/TrustStoreSnapshot.cs:47 trust-store snapshot may use a store only as ...`; `TRUST-GUARD: FAIL` (exit 1) | pass |
+| `r4fix-snapshot-method-group` | `TrustStoreSnapshot.cs:47` add `ReviewMutMethodGroup` using `Action<X509Certificate2> add = store.Add; add(certificate);` | `TRUST.snapshot-allowlist tests/Ghcp.HostTests/Platform/TrustStoreSnapshot.cs:47 trust-store snapshot may use a store only as ...`; `TRUST-GUARD: FAIL` (exit 1) | pass |
+| `r4fix-snapshot-store-alias` | `TrustStoreSnapshot.cs:47` add `ReviewMutStoreAlias` using `var thumbprints = store; thumbprints.Add(certificate);` | `TRUST.snapshot-allowlist tests/Ghcp.HostTests/Platform/TrustStoreSnapshot.cs:47 trust-store snapshot may use a store only as ...`; `TRUST-GUARD: FAIL` (exit 1) | pass |
+| `r4fix-snapshot-multiline-ctor` | `TrustStoreSnapshot.cs:47` add `ReviewMutMultilineCtor` with the three-argument constructor split across lines 49-52 | `TRUST.snapshot-allowlist` at `TrustStoreSnapshot.cs:49` and `:52`; `TRUST-GUARD: FAIL` (exit 1) | pass |
+| `r4fix-unicode-escape-tests` | `UpstreamTrustWiringTests.cs:18` add `ReviewMutUnicodeEscape` using `X509\u0053tore(...)` | `TRUST.unicode-escape tests/Ghcp.HostTests/UpstreamTrustWiringTests.cs:18 unicode escape sequence '\u0053' obfuscates code`; `TRUST-GUARD: FAIL` (exit 1) | pass |
 
 ## Gates (final worktree)
 
@@ -245,7 +254,7 @@ All runs used process-local `NuGetAudit=false`, `DOTNET_CLI_TELEMETRY_OPTOUT=1` 
 
 | Command | Exit | Observed result |
 |---|---:|---|
-| `CI=false NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet fsi build.fsx gate` | 0 | `GATE: PASS`, 18 passed/0 failed/0 skipped; 0 guard findings across 12 checks including `trust-guard` (0 findings, 273 C# files); JIT codec 281 / host 254, 0 failed; AOT codec 281/0 failed (32.76 MB); smoke 22 (both Goal 0004c cases pass); self-test 126 |
+| `CI=false NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet fsi build.fsx gate` | 0 | `GATE: PASS`, 18 passed/0 failed/0 skipped; 0 guard findings across 12 checks including `trust-guard` (0 findings, 273 C# files); JIT codec 281 / host 254, 0 failed; AOT codec 281/0 failed (32.76 MB); smoke 22 (both Goal 0004c cases pass); self-test 132 |
 | `NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet fsi build.fsx test --filter "/*/*/UpstreamTrust*/*"` | 0 | codec 34, host 20, 0 failed (54) |
 | `NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet fsi build.fsx test --filter "/*/*/Socks5*/*"` | 0 | codec 16, host 14, 0 failed (30) |
 | `NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet test --project tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-restore -- --treenode-filter '/*/*/RegularFileReaderTests/*' --progress off` | 0 | 1 passed, 0 failed (win-x64; Linux docker run 1 passed) |
