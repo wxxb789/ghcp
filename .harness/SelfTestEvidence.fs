@@ -232,6 +232,42 @@ module SelfTestEvidence =
               "red; shared-signature: one" "red; shared-signature: two" "let one = 1" "let two = 2" source
           customPair "fail-shared-signature-unknown" duplicate groupFirst groupFirst
               "red; shared-signature: three" "red; shared-signature: one" "let one = 1" "let two = 2" source
+          evidence "fail-shared-signature-cross-file" duplicate (fun root ->
+              write root path source
+              write root markdown
+                  (head + table
+                   + row "one" spec "harness:fixture.case" (link "one" "red") (link "one" "green") "red; shared-signature: two")
+              write root "docs/evidence/other.md"
+                  (head + table
+                   + row "two" (path + ":2") "harness:fixture.case" "[red](other/mutations/two.red.txt)" "[green](other/mutations/two.green.txt)" "red; shared-signature: one")
+              write root (logPath "one" "red") (red spec "let one = 1" "let one = 9" groupFirst)
+              write root (logPath "one" "green") (green spec passing)
+              write root "docs/evidence/other/mutations/two.red.txt" (red (path + ":2") "let two = 2" "let replacement = 8" groupFirst)
+              write root "docs/evidence/other/mutations/two.green.txt" (green (path + ":2") passing)
+              scan root)
+          evidence "fail-shared-signature-other-rule"
+              [ "MUT.duplicate-output"; "MUT.duplicate-output"; "MUT.green-not-passed" ] (fun root ->
+              write root path source
+              write root markdown
+                  (head + table
+                   + row "one" spec "harness:fixture.case" (link "one" "red") (link "one" "green") "red; shared-signature: two"
+                   + row "two" (path + ":2") "harness:fixture.case" (link "two" "red") (link "two" "green") "red; shared-signature: one")
+              write root (logPath "one" "red") (red spec "let one = 1" "let one = 9" failing)
+              write root (logPath "one" "green") (green spec passing)
+              write root (logPath "two" "red") (red (path + ":2") "let two = 2" "let replacement = 8" failing)
+              write root (logPath "two" "green") (green (path + ":2") "PASS fixture.other\n")
+              scan root)
+          evidence "fail-shared-signature-multi-cite" duplicate (fun root ->
+              write root path source
+              write root markdown
+                  (head + table
+                   + row "one" spec "harness:fixture.case; harness:fixture.case" (link "one" "red") (link "one" "green") "red; shared-signature: two"
+                   + row "two" (path + ":2") "harness:fixture.case; harness:fixture.case" (link "two" "red") (link "two" "green") "red; shared-signature: one")
+              write root (logPath "one" "red") (red spec "let one = 1" "let one = 9" failing)
+              write root (logPath "one" "green") (green spec passing)
+              write root (logPath "two" "red") (red (path + ":2") "let two = 2" "let replacement = 8" failing)
+              write root (logPath "two" "green") (green (path + ":2") passing)
+              scan root)
           evidence "fail-shared-signature-same-change" duplicate (fun root ->
               write root path "let one = 1\nlet one = 1\n"
               write root markdown

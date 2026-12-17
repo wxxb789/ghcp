@@ -50,6 +50,9 @@ explicitly `not run`.
 | `green-harness` | `.harness/EvidenceGuard.fs:385` disables the harness green result check | `harness:evidence-guard.fail-green-not-passed-harness` | [red](0002c-mutation-evidence-guard/mutations/green-harness.red.txt) | [green](0002c-mutation-evidence-guard/mutations/green-harness.green.txt) | red |
 | `result-column` | `.harness/EvidenceLog.fs:138` trims leading whitespace before recognizing a harness result | `harness:evidence-guard.fail-red-indented` | [red](0002c-mutation-evidence-guard/mutations/result-column.red.txt) | [green](0002c-mutation-evidence-guard/mutations/result-column.green.txt) | red |
 | `signature-assertion` | `.harness/EvidenceLog.fs:272` omits failure assertion text from the signature | `harness:evidence-guard.pass` | [red](0002c-mutation-evidence-guard/mutations/signature-assertion.red.txt) | [green](0002c-mutation-evidence-guard/mutations/signature-assertion.green.txt) | red |
+| `shared-signature-cross-file` | `.harness/EvidenceGuard.fs:486` neuters the same-evidence-file admissibility check (`= 1` -> `>= 1`) | `harness:evidence-guard.fail-shared-signature-cross-file` | [red](0002c-mutation-evidence-guard/mutations/shared-signature-cross-file.red.txt) | [green](0002c-mutation-evidence-guard/mutations/shared-signature-cross-file.green.txt) | red |
+| `shared-signature-other-rule` | `.harness/EvidenceGuard.fs:443` admits rows with other-rule findings into the clean-row set (`findings.Count = before` -> `true`) | `harness:evidence-guard.fail-shared-signature-other-rule` | [red](0002c-mutation-evidence-guard/mutations/shared-signature-other-rule.red.txt) | [green](0002c-mutation-evidence-guard/mutations/shared-signature-other-rule.green.txt) | red |
+| `shared-signature-multi-cite` | `.harness/EvidenceGuard.fs:494` admits a multi-cite row (`[ cite ]` -> `cites`) | `harness:evidence-guard.fail-shared-signature-multi-cite` | [red](0002c-mutation-evidence-guard/mutations/shared-signature-multi-cite.red.txt) | [green](0002c-mutation-evidence-guard/mutations/shared-signature-multi-cite.green.txt) | red |
 
 Observed red lines (excerpts; the logs are the authority):
 
@@ -57,11 +60,15 @@ Observed red lines (excerpts; the logs are the authority):
   `PASS <case> (...)` and `SELF-TEST: PASS (1 cases)`. The guard-expectation cases print the finding list
   (`(MUT.<rule>)` or `(WF.guards-full-history)`); the self-test evidence cases print their detail
   (`(expected [...]; got [...])`), except `evidence-guard.pass` which prints `(0 findings)`.
-- The five clause pairs: `legacy-entry` (`fail-legacy-entry-appended` red `expected ["MUT.legacy-entry"]; got []`),
+- The five r2 clause pairs: `legacy-entry` (`fail-legacy-entry-appended` red `expected ["MUT.legacy-entry"]; got []`),
   `red-harness` (`fail-red-not-failed-harness` red `expected ["MUT.red-not-failed"]; got []`), `green-harness`
   (`fail-green-not-passed-harness` red `expected ["MUT.green-not-passed"]; got []`), `result-column`
   (`fail-red-indented` red `expected ["MUT.red-not-failed"]; got []`), and `signature-assertion` (`pass` red
   `0 findings; evidence-guard.distinct-assertions: expected []; got ["MUT.duplicate-output"; "MUT.duplicate-output"]`).
+- The three shared-signature clause pairs: `fail-shared-signature-cross-file` red
+  `expected ["MUT.duplicate-output"; "MUT.duplicate-output"]; got []`, `fail-shared-signature-other-rule` red
+  `expected ["MUT.duplicate-output"; "MUT.duplicate-output"; "MUT.green-not-passed"]; got ["MUT.green-not-passed"]`,
+  and `fail-shared-signature-multi-cite` red `expected ["MUT.duplicate-output"; "MUT.duplicate-output"]; got []`.
 - `frozen-at-head-only`: the head-frozen mutation makes the frozen-at-head fixture's stale `<old>` skip
   `MUT.old-text`, so `evidence-guard.fail-frozen-at-head-only` reports `0 findings` and fails; restoring the
   merge-base read gives `(MUT.old-text)`.
@@ -106,7 +113,12 @@ half of the clause.
 | `MUT.red-not-failed` | TUnit/harness result missing or wrong; contradictory/duplicate/indented; summary `failed: 0` | `fail-red-not-failed`, `fail-red-not-failed-harness`, `fail-red-{contradictory,duplicate-status,indented,indented-tunit,summary-zero}` |
 | `MUT.green-not-passed` | TUnit/harness result missing or wrong; contradictory/skipped/indented; summary `failed > 0` | `fail-green-not-passed`, `fail-green-not-passed-harness`, `fail-green-{contradictory,skipped-and-passed,indented-harness,indented-tunit}` |
 | `MUT.duplicate-output` | identical signature; reordered entries; GUID/hex/duration/stack/from normalization; assertions and paths separate | `fail-duplicate-output`, `fail-duplicate-output-{reordered,guids,hex,durations,stack,from}`, `distinct-assertions`, `distinct-paths` |
-| `MUT.duplicate-output` | admissible shared signature and every admissibility condition | `shared-signature`, `fail-shared-signature-{group,same-mutation,self,unknown,same-change,tunit-summary}`; legacy directory excluded: `legacy-excluded-from-log-scans` |
+| `MUT.duplicate-output` | admissible shared signature positive case; legacy directory excluded from log scans | `shared-signature`; `legacy-excluded-from-log-scans` |
+| `MUT.duplicate-output` | admissible shared signature: every member's row is in the same evidence file | `fail-shared-signature-cross-file` |
+| `MUT.duplicate-output` | admissible shared signature: `Result` cell is `red; shared-signature: <Id>` naming another member of the group | `shared-signature`, `fail-shared-signature-{self,unknown}` |
+| `MUT.duplicate-output` | admissible shared signature: pairwise different `mutation:` `path:line` values and pairwise different `- `/`+ ` lines | `fail-shared-signature-{same-mutation,same-change}` |
+| `MUT.duplicate-output` | admissible shared signature: exactly one failed result line (`failed`/`FAIL`), TUnit summary `failed: 1`, and that failed line is the row's single cite (name match enforced by `MUT.red-not-failed`) | `fail-shared-signature-{group,tunit-summary,multi-cite}`; `fail-red-not-failed-harness` |
+| `MUT.duplicate-output` | admissible shared signature: each member passes every other rule | `fail-shared-signature-other-rule` (member with `MUT.green-not-passed`: `fail-green-not-passed-harness`) |
 | `MUT.legacy-entry` | missing reason; absent at base; unmerged goal; appended entry; removal allowed | `fail-legacy-entry`, `fail-legacy-entry-{new-file,unmerged-goal,appended}`, `legacy-removal` |
 | `MUT.legacy-entry` | bootstrap exact list and 0004 fallback; unresolved-base existence and skipped checks | `legacy-bootstrap`, `fail-legacy-bootstrap-{missing,extra}`, `legacy-bootstrap-0004-fallback`, `fail-legacy-bootstrap-0004-reason`, `legacy-unresolved-existing`, `fail-legacy-unresolved-missing` |
 | `MUT.size` | byte limit, line limit, malformed or adjacent trim marker | `fail-size-byte-limit`, `fail-size-line-limit`, `fail-size`, `fail-size-adjacent-markers` |
@@ -181,28 +193,28 @@ content rules.
   `feat: Goal 0001 walking skeleton (AOT chat forward, F# harness, CI, first bench row) (#2)`.
 - `MUT.lifecycle` reports 0 findings on the repo after the backfill.
 
-## Gate and self-test runs (fix round 2, merged with 0004)
+## Gate and self-test runs (fix round 3, merged with 0004)
 
 - `env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1
   dotnet fsi build.fsx gate` — exit 0, `GATE: PASS`, **20 passed, 0 failed, 0 skipped**:
   build, format, harness-compile; all 13 guards 0 findings (`evidence-guard`: 2 canonical tables,
-  108 red rows, 0 findings, `INFO 0 rows accepted via HEAD-line fallback`); `secrets`; `self-test`
-  (238 guard cases); `test` (codec 288/0, host 281/0, egress clean); `test-aot` (JIT 288/0,
+  111 red rows, 0 findings, `INFO 0 rows accepted via HEAD-line fallback`); `secrets`; `self-test`
+  (241 guard cases); `test` (codec 288/0, host 281/0, egress clean); `test-aot` (JIT 288/0,
   AOT 288/0, 31.90 MB); `test-egress` (30 cases, default mode); `smoke` (20 checks). The LOC ratchet
   has no entries (`loc-guard`: 0 findings, 329 source files).
 - Test counts: the merge with `origin/main` (`4c61a97`) adds 0004's suites (branch r1 had codec 131,
-  host 146 and 237 guard cases; the merged tree has codec 288, host 281 and 238 guard cases — main
-  adds `dotnet.telemetry-environment`). This fix round changes only evidence tables, logs and docs,
-  so the counts before and after this round are unchanged: 238 guard cases, 288 codec, 281 host,
-  288 AOT codec, 30 canary cases, 20 smoke checks.
-- `env -u CI dotnet fsi build.fsx self-test` — exit 0, `SELF-TEST: PASS (238 cases)`. Relative to
-  `ba31441` (112 cases) the tree adds 126 case lines; relative to `090d7de` (144 cases), 94.
+  host 146 and 237 guard cases; the merged tree had codec 288, host 281 and 238 guard cases — main
+  adds `dotnet.telemetry-environment`). This fix round adds three shared-signature clause fixtures
+  (`fail-shared-signature-{cross-file,other-rule,multi-cite}`), so the counts are 241 guard cases,
+  288 codec, 281 host, 288 AOT codec, 30 canary cases, 20 smoke checks.
+- `env -u CI dotnet fsi build.fsx self-test` — exit 0, `SELF-TEST: PASS (241 cases)`. Relative to
+  `ba31441` (112 cases) the tree adds 129 case lines; relative to `090d7de` (144 cases), 97.
   Full output: [self-test.txt](0002c-mutation-evidence-guard/self-test.txt).
 - `env -u CI dotnet fsi build.fsx evidence-guard` — exit 0, `EVIDENCE-GUARD: PASS`, 0 findings,
   `evidence base 4c61a977519d301471a1dbcb45864339dbe42506 (source origin/main); 2 canonical
-  table(s); 108 red row(s); INFO 0 rows accepted via HEAD-line fallback; WARN squash title does not
+  table(s); 111 red row(s); INFO 0 rows accepted via HEAD-line fallback; WARN squash title does not
   mark goal 0002c-mutation-evidence-guard merged`; `MUT.lifecycle` 0 findings after the backfill.
-  0002c's table has 25 red rows (20 at `090d7de`, 5 at `1221ec8`); 0004's canonical table has 83
+  0002c's table has 28 red rows (20 at `090d7de`, 5 at `1221ec8`, 3 at `285a8c5`); 0004's canonical table has 83
   red rows + 1 `not run` (`m35`). Output:
   [evidence-guard.txt](0002c-mutation-evidence-guard/evidence-guard.txt).
 - The PR and push CI run ids are not available in this local fix stage: the stage does not commit or
@@ -211,10 +223,11 @@ content rules.
 
 ## Residual risks and limits
 
-- The merged head `6ebaddb007d879fd65dfc1907f6d66ec7c8e7878` and the staged fix edits are local and
-  must be pushed by the operator; the 0004 re-run logs cite `6ebaddb0`, which becomes a pushed ancestor
-  once that merge commit is pushed. The five 0002c rows cite the already-pushed `1221ec8`, whose
-  touched lines equal the merged tree.
+- The fix-round-3 edits are staged locally and must be committed and pushed by the operator; the
+  0004 re-run logs cite `6ebaddb0`, a pushed ancestor of the PR head. The five r2 clause rows cite the
+  already-pushed `1221ec8`, whose touched lines equal the merged tree; the three shared-signature
+  clause rows cite the pushed head `285a8c5` and ran on the fix-round-3 tree (HEAD `285a8c5` plus the
+  uncommitted fixture and evidence edits), so their `-` lines equal `285a8c5`.
 - The PR and push CI run ids cannot be recorded before the branch is pushed; the workflow changes
   (`fetch-depth: 0`, `GHCP_EVIDENCE_BASE` per event) are in the tree and `workflow-guard` passes.
 - As documented in harness-and-ci.md, the guard proves each log is consistent, unique, anchored to a real

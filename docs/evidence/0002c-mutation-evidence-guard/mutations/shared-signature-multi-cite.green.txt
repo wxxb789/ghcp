@@ -1,0 +1,5 @@
+commit: 285a8c570259ee7eab107547489c2be9df957780
+command: dotnet fsi build.fsx self-test --filter evidence-guard.fail-shared-signature-multi-cite
+restored: .harness/EvidenceGuard.fs:494
+PASS evidence-guard.fail-shared-signature-multi-cite (expected ["MUT.duplicate-output"; "MUT.duplicate-output"]; got ["MUT.duplicate-output"; "MUT.duplicate-output"])
+SELF-TEST: PASS (1 cases)

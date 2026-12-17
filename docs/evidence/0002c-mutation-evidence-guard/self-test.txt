@@ -212,6 +212,9 @@ PASS evidence-guard.fail-duplicate-output-stack (expected ["MUT.duplicate-output
 PASS evidence-guard.fail-duplicate-output-from (expected ["MUT.duplicate-output"; "MUT.duplicate-output"]; got ["MUT.duplicate-output"; "MUT.duplicate-output"])
 PASS evidence-guard.fail-shared-signature-self (expected ["MUT.duplicate-output"; "MUT.duplicate-output"]; got ["MUT.duplicate-output"; "MUT.duplicate-output"])
 PASS evidence-guard.fail-shared-signature-unknown (expected ["MUT.duplicate-output"; "MUT.duplicate-output"]; got ["MUT.duplicate-output"; "MUT.duplicate-output"])
+PASS evidence-guard.fail-shared-signature-cross-file (expected ["MUT.duplicate-output"; "MUT.duplicate-output"]; got ["MUT.duplicate-output"; "MUT.duplicate-output"])
+PASS evidence-guard.fail-shared-signature-other-rule (expected ["MUT.duplicate-output"; "MUT.duplicate-output"; "MUT.green-not-passed"]; got ["MUT.duplicate-output"; "MUT.duplicate-output"; "MUT.green-not-passed"])
+PASS evidence-guard.fail-shared-signature-multi-cite (expected ["MUT.duplicate-output"; "MUT.duplicate-output"]; got ["MUT.duplicate-output"; "MUT.duplicate-output"])
 PASS evidence-guard.fail-shared-signature-same-change (expected ["MUT.duplicate-output"; "MUT.duplicate-output"]; got ["MUT.duplicate-output"; "MUT.duplicate-output"])
 PASS evidence-guard.fail-shared-signature-tunit-summary (expected ["MUT.duplicate-output"; "MUT.duplicate-output"]; got ["MUT.duplicate-output"; "MUT.duplicate-output"])
 PASS evidence-guard.shared-signature (rules []; INFO [|"INFO shared-signature one, two"|])
@@ -235,11 +238,11 @@ PASS evidence-guard.fail-lifecycle-table-case (expected ["MUT.lifecycle"]; got [
 PASS evidence-guard.fail-base-unrelated-history (expected ["MUT.base-unresolved"]; got ["MUT.base-unresolved"])
 PASS workflow-guard.fail-evidence-base-split (["WF.guards-full-history"])
 PASS workflow-guard.fail-evidence-base-interpolated (["WF.guards-full-history"])
-PASS evidence-base.env-wins (base={ BaseCommit = Some "d01a7f2a1e0d8647006a7bde070b251694bb8034"
-  MergeBase = Some "d01a7f2a1e0d8647006a7bde070b251694bb8034"
+PASS evidence-base.env-wins (base={ BaseCommit = Some "731fc70e65af72e2a5a1630b03d6147ea13628b4"
+  MergeBase = Some "731fc70e65af72e2a5a1630b03d6147ea13628b4"
   Source = "env"
   EnvError = None
   Unresolved = false })
 PASS evidence-base.unset-warn (WARN evidence base unresolved; nothing frozen; 0 canonical table(s); 0 red row(s); INFO 0 rows accepted via HEAD-line fallback)
 PASS harness.dispatch-loc (build.fsx: 15 lines (cap 30))
-SELF-TEST: PASS (238 cases)
+SELF-TEST: PASS (241 cases)

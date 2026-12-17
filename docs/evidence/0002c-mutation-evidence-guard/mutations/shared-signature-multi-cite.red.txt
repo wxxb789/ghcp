@@ -1,0 +1,7 @@
+commit: 285a8c570259ee7eab107547489c2be9df957780
+command: dotnet fsi build.fsx self-test --filter evidence-guard.fail-shared-signature-multi-cite
+mutation: .harness/EvidenceGuard.fs:494
+-                     | [ cite ], [ ("FAIL", name) ] -> cite.Harness = Some name
++                     | cites, [ ("FAIL", name) ] -> cites |> List.exists (fun cite -> cite.Harness = Some name)
+FAIL evidence-guard.fail-shared-signature-multi-cite (expected ["MUT.duplicate-output"; "MUT.duplicate-output"]; got [])
+SELF-TEST: FAIL

@@ -1,3 +1,3 @@
 $ env -u CI dotnet fsi build.fsx evidence-guard
 EVIDENCE-GUARD: PASS
-  evidence base 4c61a977519d301471a1dbcb45864339dbe42506 (source origin/main); 2 canonical table(s); 108 red row(s); INFO 0 rows accepted via HEAD-line fallback; WARN squash title does not mark goal 0002c-mutation-evidence-guard merged
+  evidence base 4c61a977519d301471a1dbcb45864339dbe42506 (source origin/main); 2 canonical table(s); 111 red row(s); INFO 0 rows accepted via HEAD-line fallback; WARN squash title does not mark goal 0002c-mutation-evidence-guard merged

@@ -257,9 +257,10 @@ shared reader's and the config object check's mutations cover several surfaces, 
 `a`/`b`/`c` logs that were captured from the same mutated tree, one test command each) and the
 fix-round-11 pair (`r12fix-01`). TUnit runs carry
 `--output detailed --show-test-results all`; the `r4fix-01b` and `r5fix-01b` pairs are the exception
-(`VerboseDumpMasksEditorVersionUrlUserInfoOnBothStreams` runs 16 parameter rows and prints its dump per
-case, which would exceed the 64 KiB / 600-line log cap), so their red logs carry the `failed <DisplayName>`
-line and their green logs the `failed: 0` summary instead of per-test result lines. `m35` and `m55`
+(`VerboseDumpMasksEditorVersionUrlUserInfoOnBothStreams` runs 15 parameter rows and prints its dump per
+case, which would exceed the 64 KiB / 600-line log cap), so those two pairs were re-run on `6ebaddb0` with
+the class-scoped filter and their logs keep every `failed`/`passed <DisplayName>` result line and the
+summary, trimming only non-result spans under the format's trim rule (see the 0002c re-run table). `m35` and `m55`
 mutate the same line and run the same rewritten
 cross-process test, so `m35` is superseded and says `not run`. The `auth-env-proxy` pair records the
 commit at capture; fix-round-7 re-ran it on `5142f9d` against a clean tree, so the header matches the
