@@ -51,6 +51,12 @@ module TrustGuard =
 
     let private snapshotStoreIdentifier = Regex(@"\bstore\b", RegexOptions.Compiled)
 
+    let private shadowTypeNames =
+        set [ "OpenFlags"; "X509Store"; "StoreName"; "StoreLocation" ]
+
+    let private extensionOpenPattern =
+        Regex(@"\bstatic\b[^;{}=]*\bOpen\s*(?:<[^<>()]*>)?\s*\(\s*this\b", RegexOptions.Compiled)
+
     let private everyMatch (_: string) (_: Match) : bool = true
 
     let private isSnapshotStoreLine (line: string) : bool =
@@ -62,10 +68,11 @@ module TrustGuard =
     /// `git grep` checks and run over raw source text, so a banned identifier is rejected even in
     /// a comment or string, matching `git grep`; the snapshot file is exempt from
     /// `TRUST.banned-store-access` and checked by `TRUST.snapshot-allowlist` over code-only lines
-    /// (comments and string/char literals blanked). Any store line other than the three exact
-    /// allowlisted statements fails regardless of identifier names, flag expressions, aliases or
-    /// reflection. The unicode escape rule runs on code-only lines in every scanned file, so
-    /// literal escapes stay legal.
+    /// (comments and string/char literal text blanked, interpolation holes kept as code). Any store
+    /// line other than the three exact allowlisted statements fails. This is a lint against
+    /// accidental or obvious writes by authors, not a sandbox against deliberate multi-file
+    /// obfuscation (reflection, shadow types, string-built type names). The unicode escape rule runs
+    /// on code-only lines in every scanned file, so literal escapes stay legal.
     let private rules : Rule list =
         [ { Id = "TRUST.banned-store-access"
             Pattern =
@@ -178,6 +185,28 @@ module TrustGuard =
                                       Path = relativePath
                                       Line = lineIndex + 1
                                       Message = rule.Message matched.Value }
+
+                for declaration in (CSharpDeclarations.scanText text).Declarations do
+                    if shadowTypeNames.Contains declaration.Name then
+                        findings.Add
+                            { Rule = "TRUST.shadow-trust-type"
+                              Path = relativePath
+                              Line = declaration.Line
+                              Message =
+                                sprintf
+                                    "declaring trust-store type '%s' shadows the BCL type"
+                                    declaration.Name }
+
+                let code = CSharpDeclarations.codeOnly text
+
+                for matched in extensionOpenPattern.Matches(code) do
+                    let line = 1 + (code.Substring(0, matched.Index).Split('\n').Length - 1)
+
+                    findings.Add
+                        { Rule = "TRUST.shadow-trust-type"
+                          Path = relativePath
+                          Line = line
+                          Message = "extension method named 'Open' is banned by trust-guard" }
 
         if Directory.Exists(Path.Combine(root, "src")) then
             for relativePath, pattern in allowlistRequirements do

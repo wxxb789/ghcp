@@ -117,9 +117,18 @@ module SelfTest =
           "trust-guard", "fail-snapshot-method-group", "TRUST.snapshot-allowlist"
           "trust-guard", "fail-snapshot-store-alias", "TRUST.snapshot-allowlist"
           "trust-guard", "fail-snapshot-multiline-ctor", "TRUST.snapshot-allowlist"
+          "trust-guard", "fail-snapshot-interpolated-hole", "TRUST.snapshot-allowlist"
+          "trust-guard", "fail-snapshot-verbatim-hole", "TRUST.snapshot-allowlist"
+          "trust-guard", "fail-snapshot-raw-hole", "TRUST.snapshot-allowlist"
           "trust-guard", "fail-unicode-escape", "TRUST.unicode-escape"
           "trust-guard", "fail-unicode-escape-snapshot", "TRUST.unicode-escape"
           "trust-guard", "fail-unicode-escape-tests", "TRUST.unicode-escape"
+          "trust-guard", "fail-unicode-escape-hole", "TRUST.unicode-escape"
+          "trust-guard", "fail-shadow-openflags", "TRUST.shadow-trust-type"
+          "trust-guard", "fail-shadow-x509store", "TRUST.shadow-trust-type"
+          "trust-guard", "fail-shadow-storename", "TRUST.shadow-trust-type"
+          "trust-guard", "fail-shadow-storelocation", "TRUST.shadow-trust-type"
+          "trust-guard", "fail-extension-open", "TRUST.shadow-trust-type"
           "trust-guard", "fail-callback-allowlist", "TRUST.remote-callback-allowlist"
           "trust-guard", "fail-allowlist-missing", "TRUST.allowlist-missing"
           "trust-guard", "fail-handler-factory-new", "TRUST.handler-factory-allowlist"
@@ -168,6 +177,39 @@ module SelfTest =
         [ ("scanner.fixtures",
            files >= 9 && mismatches.Count = 0,
            sprintf "%d fixture files, %d mismatch(es): %s" files mismatches.Count (String.Join(", ", mismatches))) ]
+
+    let private lexerCases () : (string * bool * string) list =
+        let squash (value: string) : string =
+            String(value |> Seq.filter (fun character -> not (Char.IsWhiteSpace character)) |> Seq.toArray)
+
+        let check (label: string) (source: string) (expected: string) : string * bool * string =
+            let actual = CSharpDeclarations.codeOnly source |> squash
+            label, actual = expected, sprintf "expected '%s' got '%s'" expected actual
+
+        [ check
+              "lexer.interpolated-regular"
+              "$\"a {One} b {{Two}} c {Three:N2} d {Four,5} e\""
+              "OneThreeFour,"
+          check
+              "lexer.interpolated-verbatim"
+              "$@\"x {{A}} {One} \"\"{Two:N2}\"\" {Three,5} end\" + @$\"{Four} {{B}}\""
+              "OneTwoThree,+Four"
+          check
+              "lexer.interpolated-raw"
+              "$\"\"\"x {\"skip\"} {One} {\"nested\"} {Two:N2} end\"\"\""
+              "OneTwo"
+          check
+              "lexer.interpolated-raw-multi-dollar"
+              "$$\"\"\"{\"key\":\"{{path}}\"}\"\"\""
+              "path"
+          check
+              "lexer.interpolated-format-alignment"
+              "$\"{x:N2} {y,5} {z,-5} {w, 3:N2}\""
+              "xy,z,-w,"
+          check
+              "lexer.nested-string-in-hole"
+              "$\"a {Wrap(@\"{NoHole}\" + $\"{Inner}\")} b\""
+              "Wrap(+Inner)" ]
 
     let private harnessCompileCases (root: string) : (string * bool * string) list =
         let pass = fixtureRoot root "harness-compile" "pass"
@@ -518,6 +560,9 @@ module SelfTest =
             record "dotnet.summary-incomplete" (partialTotals = None) (sprintf "%A" partialTotals)
 
             for caseName, passed, detail in scannerCases root do
+                record caseName passed detail
+
+            for caseName, passed, detail in lexerCases () do
                 record caseName passed detail
 
             for caseName, passed, detail in harnessCompileCases root do
