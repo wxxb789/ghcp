@@ -1,0 +1,69 @@
+commit: 83ef7c154a501c7b8cff2dc68f1d8298a1782072
+command: env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 timeout 240 dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release -p:RestoreLockedMode=true -- --treenode-filter "/*/*/ConfigFileReaderTests/*" --output detailed --show-test-results all
+mutation: src/Ghcp/Features/GhcpConfiguration/ConfigFileReader.cs:39
+-         if (text.Length > 0 && text[0] == '\uFEFF')
++         if (text.Length > 0 && text[0] == '\uFFFE')
+
+Running tests from Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed EmptyOrWhitespaceFileGivesDefaultsAndNoWarning(   ) (55ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed LegacyGitHubTokenIsRemovedWithOneWarningThatNeverPrintsIt (78ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed EmptyOrWhitespaceFileGivesDefaultsAndNoWarning() (55ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NonObjectTopLevelGivesTheWarning([]) (65ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NonObjectTopLevelGivesTheWarning("text") (65ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed DuplicateKeysKeepTheLastValue (77ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed UnknownKeysGetOneWarningOnlyWhenNothingIsInvalid (34ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NonObjectTopLevelGivesTheWarning(42) (65ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NonObjectTopLevelGivesTheWarning(null) (65ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed Depth1000ParsesAndDepth1100TakesTheParseFailurePath (84ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed CommentOrTrailingCommaTakesTheParseFailurePath({"smallModel":"m",}) (65ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed CommentOrTrailingCommaTakesTheParseFailurePath({"smallModel":"m" // comment
+    }) (65ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed MalformedAccountRoutingTextFailsNamingTheKey (65ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed EmptyOrWhitespaceFileGivesDefaultsAndNoWarning(
+	
+) (55ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed MissingFileGivesDefaultsAndNoWarning (47ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed MalformedM365TextFailsNamingTheKey (65ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed InvalidUtf8BecomesReplacementCharacters (94ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+failed ByteOrderMarkIsStrippedAndTheFileIsParsedNormally (98ms)
+  [Test Failure] AssertionException: Expected to be equal to "m"
+but received ""
+
+at Assert.That(file.SmallModel).IsEqualTo("m")
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to "m"
+  but received ""
+  
+  at Assert.That(file.SmallModel).IsEqualTo("m")
+    at Ghcp.CodecTests.ConfigFileReaderTests.ByteOrderMarkIsStrippedAndTheFileIsParsedNormally() in Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\ConfigFileReaderTests.cs:34
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) failed with 1 error(s) [+17/x1/?0] (1s 144ms)
+Exit code: 2
+
+  In process file artifacts produced:
+    - Q:\repos\ghcp-wt\g0004\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
+
+Test run summary: Failed!
+  total: 18
+  failed: 1
+  succeeded: 17
+  skipped: 0
+  duration: 1s 736ms
+Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes

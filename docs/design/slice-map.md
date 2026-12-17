@@ -132,7 +132,7 @@ the single terminal mapping instead of the endpoint writing it directly.
 | `StartCommand` | `CopilotTokenExchange` (exchange entry point), `GhcpConfiguration` (startup options), `UpstreamProxyFromEnv`, `ModelCatalog` |
 | `StartCommand` | `GitHubTokenStore`, `GitHubDeviceFlow` (store origin and device-flow re-auth) |
 | `CopilotTokenExchange` | `GhcpConfiguration` (`GhcpApiBaseUrl`, `GhcpEnvironment`) |
-| `AuthCommand` | `GhcpConfiguration`, `GitHubTokenStore`, `GitHubDeviceFlow` |
+| `AuthCommand` | `GhcpConfiguration`, `GitHubTokenStore`, `GitHubDeviceFlow`, `UpstreamProxyFromEnv` |
 | `GhcProxyImport` | `GitHubTokenStore` |
 | `ModelsList`, `Health` | `ModelCatalog` |
 | `TokenStatus` | `LoopbackPeerGuard` |

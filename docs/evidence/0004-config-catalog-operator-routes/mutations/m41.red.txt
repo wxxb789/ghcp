@@ -1,0 +1,32 @@
+commit: 83ef7c154a501c7b8cff2dc68f1d8298a1782072
+command: env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 timeout 240 dotnet test tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release -p:RestoreLockedMode=true -- --treenode-filter "/*/*/OutboundGuardTests/ProductHttpClientAppliesTheConfiguredSocketsHandler" --output detailed --show-test-results all
+mutation: src/Ghcp/Features/UpstreamDispatch/CopilotHttpClientSetup.cs:78
+-         configureSocketsHandler?.Invoke(handler);
++         // configureSocketsHandler?.Invoke(handler);
+
+Running tests from Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+failed ProductHttpClientAppliesTheConfiguredSocketsHandler (2s 341ms)
+  [Test Failure] AssertionException: Expected to not be null
+but received null
+
+at Assert.That(FindGuardFailure(caught!)).IsNotNull()
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to not be null
+  but received null
+  
+  at Assert.That(FindGuardFailure(caught!)).IsNotNull()
+    at Ghcp.HostTests.OutboundGuardTests.ProductHttpClientAppliesTheConfiguredSocketsHandler() in Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\OutboundGuardTests.cs:59
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) failed with 1 error(s) [+0/x1/?0] (2s 983ms)
+Exit code: 2
+
+  In process file artifacts produced:
+    - Q:\repos\ghcp-wt\g0004\TestResults\Ghcp.HostTests-windows-net11.0-report.html
+
+Test run summary: Failed!
+  total: 1
+  failed: 1
+  succeeded: 0
+  skipped: 0
+  duration: 3s 619ms
+Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes

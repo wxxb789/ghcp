@@ -1,4 +1,5 @@
 using System.CommandLine;
+using System.Net;
 using Ghcp.Features.GhcpConfiguration;
 using Ghcp.Features.GitHubDeviceFlow;
 using Ghcp.Features.GitHubTokenStore;
@@ -6,6 +7,7 @@ using Ghcp.Features.UpstreamDispatch;
 using Ghcp.Platform;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using EnvProxy = Ghcp.Features.UpstreamProxyFromEnv.UpstreamProxyFromEnv;
 
 namespace Ghcp.Features.AuthCommand;
 
@@ -106,40 +108,16 @@ public static class AuthCommand
             normalizedAccount = valid;
         }
 
-        var services = new ServiceCollection();
-        PlatformRegistration.AddGhcpPlatform(services, environment, timeProvider);
-        if (processLauncherOverride is not null)
-        {
-            services.AddSingleton(processLauncherOverride);
-        }
-
-        CopilotHttpClientSetup.AddGitHubClient(
-            services,
-            primaryHandlerFactory,
-            proxy: null,
-            configureSocketsHandler);
-        if (loggerFactoryOverride is not null)
-        {
-            services.AddSingleton(loggerFactoryOverride);
-            services.AddSingleton(typeof(ILogger<>), typeof(Logger<>));
-        }
-        else
-        {
-            services.AddLogging(logging => logging.SetMinimumLevel(
-                requested.Verbose ? LogLevel.Debug : LogLevel.Warning));
-        }
-
-        services.AddSingleton<GitHubTokenStore.GitHubTokenStore>();
-        services.AddSingleton<GitHubDeviceFlowClient>();
-
-        await using ServiceProvider provider = services.BuildServiceProvider();
-
         GhcpOptions options;
         string credentialsPath;
+        IWebProxy? proxy = null;
         try
         {
-            IAppDataLocation location = provider.GetRequiredService<IAppDataLocation>();
-            string appDirectory = location.GetAppDirectory();
+            var platformServices = new ServiceCollection();
+            PlatformRegistration.AddGhcpPlatform(platformServices, environment, timeProvider);
+            await using ServiceProvider platform = platformServices.BuildServiceProvider();
+
+            string appDirectory = platform.GetRequiredService<IAppDataLocation>().GetAppDirectory();
             credentialsPath = GitHubTokenStore.GitHubTokenStore.CredentialsPath(appDirectory);
 
             options = await GhcpOptionsResolver.ResolveAsync(
@@ -150,7 +128,7 @@ public static class AuthCommand
                     GitHubBaseUrl = requested.GitHubBaseUrl,
                 },
                 environment,
-                provider.GetRequiredService<IOwnerOnlyFileStore>(),
+                platform.GetRequiredService<IOwnerOnlyFileStore>(),
                 Path.Combine(appDirectory, "config.json"),
                 warning => consoleError.WriteLine("ghcp: warning: " + warning),
                 cancellationToken);
@@ -158,6 +136,13 @@ public static class AuthCommand
             if (options.File.GheDomain is { } gheDomain && gheDomain.Trim().Length > 0)
             {
                 throw new GhcpConfigurationException("config.json gheDomain needs Goal 0013");
+            }
+
+            // The resolved upstream mode is one setting for every named GitHub client. `auth` has no
+            // --proxy-env flag, so only GHCP_USE_ENV_PROXY can turn it on.
+            if (options.UpstreamProxyMode.Value == UpstreamProxyMode.Environment)
+            {
+                proxy = EnvProxy.Create(environment);
             }
         }
         catch (GhcpUsageException ex)
@@ -180,6 +165,34 @@ public static class AuthCommand
             consoleError.WriteLine("ghcp: " + ex.Message);
             return 1;
         }
+
+        var services = new ServiceCollection();
+        PlatformRegistration.AddGhcpPlatform(services, environment, timeProvider);
+        if (processLauncherOverride is not null)
+        {
+            services.AddSingleton(processLauncherOverride);
+        }
+
+        CopilotHttpClientSetup.AddGitHubClient(
+            services,
+            primaryHandlerFactory,
+            proxy,
+            configureSocketsHandler);
+        if (loggerFactoryOverride is not null)
+        {
+            services.AddSingleton(loggerFactoryOverride);
+            services.AddSingleton(typeof(ILogger<>), typeof(Logger<>));
+        }
+        else
+        {
+            services.AddLogging(logging => logging.SetMinimumLevel(
+                requested.Verbose ? LogLevel.Debug : LogLevel.Warning));
+        }
+
+        services.AddSingleton<GitHubTokenStore.GitHubTokenStore>();
+        services.AddSingleton<GitHubDeviceFlowClient>();
+
+        await using ServiceProvider provider = services.BuildServiceProvider();
 
         if (options.Verbose.Value)
         {
