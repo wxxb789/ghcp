@@ -240,35 +240,33 @@ module EvidenceLog =
         let hasTunit = lines |> Array.exists (fun line -> parseTunitResult line |> Option.isSome)
         let hasHarness = lines |> Array.exists (fun line -> parseHarnessResult line |> Option.isSome)
         let report = summaryReport output
-        if not hasTunit && not hasHarness && report.Tunit.IsEmpty && report.Harness.IsEmpty then None
-        else
-            let mutable problem : string option = None
-            if hasTunit || not report.Tunit.IsEmpty then
-                match report.Tunit with
-                | [] -> problem <- Some "log has no complete TUnit run summary"
-                | blocks ->
-                    match blocks |> List.tryFind (fun block -> not block.Complete) with
-                    | Some block ->
-                        let duplicates = block.DuplicateFields
-                        let missing =
-                            [ if block.Total.IsNone then "total"
-                              if block.Failed.IsNone then "failed"
-                              if block.Succeeded.IsNone then "succeeded"
-                              if block.Skipped.IsNone then "skipped" ]
-                        if not duplicates.IsEmpty then
-                            problem <- Some(sprintf "TUnit run summary repeats field(s): %s" (String.concat ", " duplicates))
-                        else
-                            problem <- Some(sprintf "TUnit run summary is missing: %s" (String.concat ", " missing))
-                    | None ->
-                        let error = tunitStatusProblem blocks command kind
-                        match error with
-                        | Some message -> problem <- Some message
-                        | None -> ()
-            if problem.IsNone && (hasHarness || not report.Harness.IsEmpty) then
-                match report.Harness with
-                | [] -> problem <- Some "log has no SELF-TEST summary line"
-                | verdicts -> problem <- harnessProblem verdicts command kind
-            problem
+        let mutable problem : string option = None
+        if dotnetTestInvocations command > 0 || hasTunit || not report.Tunit.IsEmpty then
+            match report.Tunit with
+            | [] -> problem <- Some "log has no complete TUnit run summary"
+            | blocks ->
+                match blocks |> List.tryFind (fun block -> not block.Complete) with
+                | Some block ->
+                    let duplicates = block.DuplicateFields
+                    let missing =
+                        [ if block.Total.IsNone then "total"
+                          if block.Failed.IsNone then "failed"
+                          if block.Succeeded.IsNone then "succeeded"
+                          if block.Skipped.IsNone then "skipped" ]
+                    if not duplicates.IsEmpty then
+                        problem <- Some(sprintf "TUnit run summary repeats field(s): %s" (String.concat ", " duplicates))
+                    else
+                        problem <- Some(sprintf "TUnit run summary is missing: %s" (String.concat ", " missing))
+                | None ->
+                    let error = tunitStatusProblem blocks command kind
+                    match error with
+                    | Some message -> problem <- Some message
+                    | None -> ()
+        if problem.IsNone && (buildScriptInvocations command > 0 || hasHarness || not report.Harness.IsEmpty) then
+            match report.Harness with
+            | [] -> problem <- Some "log has no SELF-TEST summary line"
+            | verdicts -> problem <- harnessProblem verdicts command kind
+        problem
     type Cite =
         { Raw: string; Harness: string option; NamespaceName: string option; ClassName: string option
           MethodName: string option; Args: string option; Display: string option; Valid: bool }

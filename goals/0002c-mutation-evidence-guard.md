@@ -11,6 +11,9 @@ only in canonical tables, D2/D3 limit per Q2); r6 (2026-12-18), after review `g0
 `g0002c-findings-r5` (superseded in r8).
 Amended: r8 (2026-12-18), after review `g0002c-findings-r6` (no trimming at all; one complete run
 summary per invocation; duplicate summary fields rejected; "Stated limits" section).
+Amended: r9 (2026-12-18), after review `g0002c-findings-r7` (summary counts driven by command
+invocations even when a runner has no output; stated limits for invocation parsing, trim-marker
+spelling and summary title/duration fields).
 Design: [harness-and-ci](../docs/design/harness-and-ci.md) (command list, guard table, "Mutation evidence
 guard", goal lifecycle)
 
@@ -371,6 +374,11 @@ one row by re-running the log's command at its commit.
   0004b-r1), and annotating them passes the guard. Annotated groups are printed as
   `INFO shared-signature` precisely so a reviewer checks that the test asserts each mutated
   behavior. The guard cannot. (Accepted by operator decision Q2, 2026-12-17.)
+- Invocation counts are parsed from the `command:` text: a loop, `dotnet.exe`, or `$VAR test`
+  undercounts.
+- The trim-marker check detects only the canonical `[... <n> lines trimmed ...]` spelling.
+- Summary parsing does not read fields after a `duration:` line, and does not cross-check the
+  `Passed!`/`Failed!` title against `failed:`.
 
 ## Done when
 

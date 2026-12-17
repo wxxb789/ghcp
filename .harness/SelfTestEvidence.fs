@@ -148,6 +148,11 @@ module SelfTestEvidence =
         let mismatch name old next = editGreen name "MUT.header-mismatch" old next
         let size name extra = editRed name "MUT.size" failing (failing + extra)
         let multiTunit = tunit + " ; " + tunit
+        let mixed = tunit + " ; " + command
+        let mixedFailed =
+            "failed Method (1ms)\n  [Test Failure] boom\n    at Ns.Class.Method() in C:\\src\\Fixture.cs:1\n"
+            + tunitFailed + failing + harnessFail
+        let mixedPassed = "passed Method (1ms)\n" + tunitPassed + passing + harnessPass
         [ format "fail-format-sha" (sha + "\n") "123\n"
           format "fail-format-missing-command" "command: " "cmd: "
           format "fail-format-missing-mutation" "mutation: " "changed: "
@@ -252,7 +257,21 @@ module SelfTestEvidence =
                    + "passed Other (1ms)\n" + tunitPassed)).Replace(command, multiTunit)))
           rule "fail-selftest-count-mismatch" [ "MUT.red-not-failed" ] doc
               (Some(redLog.Replace(command, command + " ; " + command)))
-              (Some((green spec (passingLog + harnessPass)).Replace(command, command + " ; " + command))) ]
+              (Some((green spec (passingLog + harnessPass)).Replace(command, command + " ; " + command)))
+          rule "fail-mixed-runner-missing-harness" [ "MUT.red-not-failed" ]
+              (head + table + row "one" spec "Ns.Class.Method" (link "one" "red") (link "one" "green") "red")
+              (Some((red spec "let one = 1" "let one = 9"
+                  ("failed Method (1ms)\n  [Test Failure] boom\n    at Ns.Class.Method() in C:\\src\\Fixture.cs:1\n"
+                   + tunitFailed)).Replace(command, mixed)))
+              (Some((green spec mixedPassed).Replace(command, mixed)))
+          rule "fail-mixed-runner-missing-tunit" [ "MUT.green-not-passed" ]
+              (head + table + row "one" spec "harness:fixture.case" (link "one" "red") (link "one" "green") "red")
+              (Some((red spec "let one = 1" "let one = 9" mixedFailed).Replace(command, mixed)))
+              (Some((green spec (passing + harnessPass)).Replace(command, mixed)))
+          rule "pass-mixed-runner-complete" []
+              (head + table + row "one" spec "Ns.Class.Method" (link "one" "red") (link "one" "green") "red")
+              (Some((red spec "let one = 1" "let one = 9" mixedFailed).Replace(command, mixed)))
+              (Some((green spec mixedPassed).Replace(command, mixed))) ]
 
     let private pair root first second annotate sameMutation =
         let secondSpec = if sameMutation then spec else path + ":2"
@@ -529,4 +548,4 @@ module SelfTestEvidence =
         List.contains name
             [ "evidence-guard.canonical-link"; "evidence-guard.distinct-assertions"
               "evidence-guard.shared-signature"; "evidence-guard.legacy-admitted"
-              "evidence-guard.pass-multirun-complete" ]
+              "evidence-guard.pass-multirun-complete"; "evidence-guard.pass-mixed-runner-complete" ]
