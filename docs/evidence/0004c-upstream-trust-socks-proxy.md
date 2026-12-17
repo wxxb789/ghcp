@@ -202,12 +202,16 @@ Protocol: one mutation per run, red log in
 `Q:/repos/ghcp-wt/g0004c-mutation-logs/<id>.txt` (line 1 exact command, line 2 exact mutation),
 green log `<id>.green.txt`; each red log below shows the cited test name failing (or, for the guard
 proof, the failing gate check and rule finding), and each green log is green (`Test run summary:
-Passed!` or `GATE: PASS`). 47 cited red/green pairs, all with bash-form matching line-1 commands and
+Passed!` or `GATE: PASS`) — the one exception is `r6fix-verbatim-quote-platform-blind`, whose restored
+state is the guard reporting the probe again, because the probe file stays in the tree. 50 cited
+red/green pairs, all with bash-form matching line-1 commands and
 distinct md5 digests. `load-empty`'s green log was re-run to complete the pair; `load-missing` was
 re-run in bash form with `TESTINGPLATFORM_TELEMETRY_OPTOUT=1`; `trust-guard-callback` is the new
 gate guard mutation; `r3fix-*`, `r4fix-*` and `r5fix-*` are the round-3 shape-rule, round-4
 exact-line allowlist/unicode-escape and round-5 interpolation-hole/shadow-type proof mutations run
-with the standalone `trust-guard` command. No mutation remains in the tree.
+with the standalone `trust-guard` command; `r6fix-*` are the round-6 verbatim-quote proof mutations
+(lexer self-test, and the `platform-guard` probe the reverted lexer blinds). No mutation remains in
+the tree.
 
 | Id | Mutation (file:line old -> new) | Failing test(s) copied from red log | Green |
 |---|---|---|---|
@@ -258,6 +262,9 @@ with the standalone `trust-guard` command. No mutation remains in the tree.
 | `r5fix-unicode-escape-hole` | `UpstreamDispatcher.cs:127` add `ReviewMutUnicodeEscape` using `X509\u0053tore(...)` inside an interpolation hole | `TRUST.unicode-escape src/Ghcp/Features/UpstreamDispatch/UpstreamDispatcher.cs:129 unicode escape sequence '\u0053' obfuscates code`; `TRUST-GUARD: FAIL` (exit 1) | pass |
 | `r5fix-shadow-openflags` | `tests/Ghcp.HostTests/Platform/OpenFlags.cs:3` add `public static class OpenFlags` | `TRUST.shadow-trust-type tests/Ghcp.HostTests/Platform/OpenFlags.cs:3 declaring trust-store type 'OpenFlags' shadows the BCL type`; `TRUST-GUARD: FAIL` (exit 1) | pass |
 | `r5fix-extension-open` | `tests/Ghcp.HostTests/Platform/OpenExtensions.cs:5` add `public static void Open(this object value)` | `TRUST.shadow-trust-type tests/Ghcp.HostTests/Platform/OpenExtensions.cs:5 extension method named 'Open' is banned by trust-guard`; `TRUST-GUARD: FAIL` (exit 1) | pass |
+| `r6fix-verbatim-quote-lexer` | `.harness/CSharpDeclarations.fs:367` `if quotes >= 3 && not verbatim then` -> `if quotes >= 3 then` | `FAIL lexer.verbatim-quote-literal (expected 'varq=;Danger();varr=;' got 'varq=')`; `FAIL lexer.interpolated-verbatim-quote-literal`; `FAIL lexer.interpolated-verbatim-quote-run-hole`; `FAIL lexer.verbatim-quote-run`; `FAIL trust-guard.fail-unicode-escape-verbatim-quote (TRUST.allowlist-missing)`; `SELF-TEST: FAIL` (exit 1) | pass (`SELF-TEST: PASS (152 cases)`) |
+| `r6fix-verbatim-quote-platform-guard` | `UpstreamDispatcher.cs:10,:12` add `private const string ReviewQuote = @"""";` and `private static bool ReviewPlatformProbe() => System.OperatingSystem.IsWindows();` | `R9.os-check-outside-platform src/Ghcp/Features/UpstreamDispatch/UpstreamDispatcher.cs:12 OperatingSystem.IsWindows is an OS check outside a Platform/ folder`; `PLATFORM-GUARD: FAIL` (exit 1) | pass (`PLATFORM-GUARD: PASS`, probe removed) |
+| `r6fix-verbatim-quote-platform-blind` | same probe present, `.harness/CSharpDeclarations.fs:367` `if quotes >= 3 && not verbatim then` -> `if quotes >= 3 then` | `PLATFORM-GUARD: PASS` (exit 0: the reverted lexer blanks line 12) | restored lexer reports `R9.os-check-outside-platform ...UpstreamDispatcher.cs:12` again (`PLATFORM-GUARD: FAIL`, exit 1) |
 
 ## Gates (final worktree)
 
@@ -268,7 +275,7 @@ All runs used process-local `NuGetAudit=false`, `DOTNET_CLI_TELEMETRY_OPTOUT=1` 
 
 | Command | Exit | Observed result |
 |---|---:|---|
-| `CI=false NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet fsi build.fsx gate` | 0 | `GATE: PASS`, 18 passed/0 failed/0 skipped; 0 guard findings across 12 checks including `trust-guard` (0 findings, 273 C# files); JIT codec 281 / host 254, 0 failed; AOT codec 281/0 failed (32.76 MB); smoke 22 (both Goal 0004c cases pass); self-test 147 |
+| `CI=false NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet fsi build.fsx gate` | 0 | `GATE: PASS`, 18 passed/0 failed/0 skipped; 0 guard findings across 12 checks including `trust-guard` (0 findings, 273 C# files); JIT codec 281 / host 254, 0 failed; AOT codec 281/0 failed (32.76 MB); smoke 22 (both Goal 0004c cases pass); self-test 152 |
 | `NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet fsi build.fsx test --filter "/*/*/UpstreamTrust*/*"` | 0 | codec 34, host 20, 0 failed (54) |
 | `NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet fsi build.fsx test --filter "/*/*/Socks5*/*"` | 0 | codec 16, host 14, 0 failed (30) |
 | `NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet test --project tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-restore -- --treenode-filter '/*/*/RegularFileReaderTests/*' --progress off` | 0 | 1 passed, 0 failed (win-x64; Linux docker run 1 passed) |

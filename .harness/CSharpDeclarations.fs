@@ -362,7 +362,9 @@ module CSharpDeclarations =
             let quotes = quoteCount quoteStart
 
             let finish =
-                if quotes >= 3 then
+                // C# has no raw-string form behind an `@` prefix: after `@`, `$@` or `@$` the literal is
+                // always a verbatim string, so `@""""` is a quote character, not a raw-string opener.
+                if quotes >= 3 && not verbatim then
                     scanRawContent (dollars > 0) quotes dollars (quoteStart + quotes)
                 else
                     scanRegularContent verbatim (dollars > 0) (quoteStart + 1)

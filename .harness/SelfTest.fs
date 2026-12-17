@@ -124,6 +124,7 @@ module SelfTest =
           "trust-guard", "fail-unicode-escape-snapshot", "TRUST.unicode-escape"
           "trust-guard", "fail-unicode-escape-tests", "TRUST.unicode-escape"
           "trust-guard", "fail-unicode-escape-hole", "TRUST.unicode-escape"
+          "trust-guard", "fail-unicode-escape-verbatim-quote", "TRUST.unicode-escape"
           "trust-guard", "fail-shadow-openflags", "TRUST.shadow-trust-type"
           "trust-guard", "fail-shadow-x509store", "TRUST.shadow-trust-type"
           "trust-guard", "fail-shadow-storename", "TRUST.shadow-trust-type"
@@ -184,6 +185,7 @@ module SelfTest =
 
         let check (label: string) (source: string) (expected: string) : string * bool * string =
             let actual = CSharpDeclarations.codeOnly source |> squash
+            let expected = squash expected
             label, actual = expected, sprintf "expected '%s' got '%s'" expected actual
 
         [ check
@@ -209,7 +211,23 @@ module SelfTest =
           check
               "lexer.nested-string-in-hole"
               "$\"a {Wrap(@\"{NoHole}\" + $\"{Inner}\")} b\""
-              "Wrap(+Inner)" ]
+              "Wrap(+Inner)"
+          check
+              "lexer.verbatim-quote-literal"
+              "var q = @\"\"\"\"; Danger(); var r = 1;"
+              "var q = ; Danger(); var r = ;"
+          check
+              "lexer.interpolated-verbatim-quote-literal"
+              "var q = $@\"\"\"\"; Danger();"
+              "var q = ; Danger();"
+          check
+              "lexer.interpolated-verbatim-quote-run-hole"
+              "var q = @$\"\"\"{X}\"\" a\"; Danger();"
+              "var q = X; Danger();"
+          check
+              "lexer.verbatim-quote-run"
+              "var q = @\"\"\"a\"\" b\"; Danger(); var r = @\"\"\"\";"
+              "var q = ; Danger(); var r = ;" ]
 
     let private harnessCompileCases (root: string) : (string * bool * string) list =
         let pass = fixtureRoot root "harness-compile" "pass"
