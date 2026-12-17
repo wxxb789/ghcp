@@ -53,6 +53,7 @@ explicitly `not run`.
 | `shared-signature-cross-file` | `.harness/EvidenceGuard.fs:486` neuters the same-evidence-file admissibility check (`= 1` -> `>= 1`) | `harness:evidence-guard.fail-shared-signature-cross-file` | [red](0002c-mutation-evidence-guard/mutations/shared-signature-cross-file.red.txt) | [green](0002c-mutation-evidence-guard/mutations/shared-signature-cross-file.green.txt) | red |
 | `shared-signature-other-rule` | `.harness/EvidenceGuard.fs:443` admits rows with other-rule findings into the clean-row set (`findings.Count = before` -> `true`) | `harness:evidence-guard.fail-shared-signature-other-rule` | [red](0002c-mutation-evidence-guard/mutations/shared-signature-other-rule.red.txt) | [green](0002c-mutation-evidence-guard/mutations/shared-signature-other-rule.green.txt) | red |
 | `shared-signature-multi-cite` | `.harness/EvidenceGuard.fs:494` admits a multi-cite row (`[ cite ]` -> `cites`) | `harness:evidence-guard.fail-shared-signature-multi-cite` | [red](0002c-mutation-evidence-guard/mutations/shared-signature-multi-cite.red.txt) | [green](0002c-mutation-evidence-guard/mutations/shared-signature-multi-cite.green.txt) | red |
+| `trim-position` | `.harness/EvidenceLog.fs:243` disables the protected assertion-block marker scan (`for line in log.Output do` -> `for line in Array.empty<string> do`) | `harness:evidence-guard.fail-trim-inside-assertion` | [red](0002c-mutation-evidence-guard/mutations/trim-position.red.txt) | [green](0002c-mutation-evidence-guard/mutations/trim-position.green.txt) | red |
 
 Observed red lines (excerpts; the logs are the authority):
 
@@ -69,6 +70,9 @@ Observed red lines (excerpts; the logs are the authority):
   `expected ["MUT.duplicate-output"; "MUT.duplicate-output"]; got []`, `fail-shared-signature-other-rule` red
   `expected ["MUT.duplicate-output"; "MUT.duplicate-output"; "MUT.green-not-passed"]; got ["MUT.green-not-passed"]`,
   and `fail-shared-signature-multi-cite` red `expected ["MUT.duplicate-output"; "MUT.duplicate-output"]; got []`.
+- `trim-position`: the mutation disables only the protected assertion-block marker scan, leaving marker
+  spelling and adjacency intact, so `evidence-guard.fail-trim-inside-assertion` red reports
+  `expected ["MUT.size"]; got []` and fails; restoring it prints `expected ["MUT.size"]; got ["MUT.size"]`.
 - `frozen-at-head-only`: the head-frozen mutation makes the frozen-at-head fixture's stale `<old>` skip
   `MUT.old-text`, so `evidence-guard.fail-frozen-at-head-only` reports `0 findings` and fails; restoring the
   merge-base read gives `(MUT.old-text)`.
@@ -122,6 +126,7 @@ half of the clause.
 | `MUT.legacy-entry` | missing reason; absent at base; unmerged goal; appended entry; removal allowed | `fail-legacy-entry`, `fail-legacy-entry-{new-file,unmerged-goal,appended}`, `legacy-removal` |
 | `MUT.legacy-entry` | bootstrap exact list and 0004 fallback; unresolved-base existence and skipped checks | `legacy-bootstrap`, `fail-legacy-bootstrap-{missing,extra}`, `legacy-bootstrap-0004-fallback`, `fail-legacy-bootstrap-0004-reason`, `legacy-unresolved-existing`, `fail-legacy-unresolved-missing` |
 | `MUT.size` | byte limit, line limit, malformed or adjacent trim marker | `fail-size-byte-limit`, `fail-size-line-limit`, `fail-size`, `fail-size-adjacent-markers` |
+| `MUT.size` | trim marker inside a failed result's assertion block (red or green); marker in non-protected passing-test noise allowed | `fail-trim-inside-assertion`, `fail-trim-inside-stack`, `fail-trim-inside-green-assertion`, `pass-trim-outside` |
 | `MUT.noncanonical-table` | noncanonical Mutation header; legacy canonical; heading without table; wrong section; renamed column; stray log links (prose, reference, Test cell, `/mutations/` target); legacy skip | `fail-noncanonical-table`, `fail-noncanonical-{legacy-canonical,heading-only,wrong-section,renamed-column,stray-log-link,reference-link,link-in-test-cell,mutations-link}`, `legacy-excluded-from-log-scans` |
 | `MUT.lifecycle` | sources disagree; `done` case typo; merged not Done; first-word note; Done absent from frozen list; consistent notes; lowercase `goal` not merged | `fail-lifecycle`, `fail-lifecycle-{case,table-case,merged-not-done,done-note,0001-missing}`, `evidence-guard.pass`, `lowercase-goal-not-merged` |
 | `MUT.base-unresolved` | env set unresolvable; no merge base; env wins; unset WARN | `fail-base-unresolved`, `fail-base-unrelated-history`, `evidence-base.env-wins`, `evidence-base.unset-warn` |
@@ -193,6 +198,33 @@ content rules.
   `feat: Goal 0001 walking skeleton (AOT chat forward, F# harness, CI, first bench row) (#2)`.
 - `MUT.lifecycle` reports 0 findings on the repo after the backfill.
 
+## Gate and self-test runs (fix round 4, trim-position)
+
+- `git add -A` on the fix tree, then `CI=false NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1
+  TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet fsi build.fsx gate` — exit 0, `GATE: PASS`,
+  **20 passed, 0 failed, 0 skipped**: build, format, harness-compile; all 13 guards 0 findings
+  (`evidence-guard`: 2 canonical tables, 112 red rows, 0 findings, `INFO 0 rows accepted via
+  HEAD-line fallback`); `secrets`; `self-test` (245 guard cases); `test` (codec 288/0, host 281/0,
+  egress clean); `test-aot` (JIT 288/0, AOT 288/0, 31.90 MB); `test-egress` (30 cases, default
+  mode); `smoke` (20 checks). `loc-guard`: 0 findings, 329 source files.
+- This fix round adds four trim-position fixtures (`fail-trim-inside-assertion`,
+  `fail-trim-inside-stack`, `fail-trim-inside-green-assertion`, `pass-trim-outside`) and one
+  mutation row (`trim-position`, `.harness/EvidenceLog.fs:243`). Before the guard change the three
+  `fail-trim-*` cases failed with `got []` and `pass-trim-outside` passed; after it all four pass
+  and the counts are 245 guard cases, 288 codec, 281 host, 288 AOT codec, 30 canary cases, 20
+  smoke checks.
+- `dotnet fsi build.fsx self-test` — exit 0, `SELF-TEST: PASS (245 cases)`; relative to `ba31441`
+  (112 cases) the tree adds 133 case lines, relative to `090d7de` (144 cases), 101.
+- `dotnet fsi build.fsx evidence-guard` — exit 0, `EVIDENCE-GUARD: PASS`, 0 findings,
+  `evidence base 4c61a977519d301471a1dbcb45864339dbe42506 (source origin/main); 2 canonical
+  table(s); 112 red row(s); INFO 0 rows accepted via HEAD-line fallback; WARN squash title does not
+  mark goal 0002c-mutation-evidence-guard merged`. The 0002b legacy file is skipped as listed; all
+  0004 and 0002c logs pass the new protected-block position check. 0002c's table has 29 red rows
+  (20 at `090d7de`, 5 at `1221ec8`, 3 at `285a8c5`, 1 at `fc86895`); 0004's canonical table has 83
+  red rows + 1 `not run` (`m35`).
+- The PR and push CI run ids are not available in this local fix stage: the stage does not commit
+  or push the fix.
+
 ## Gate and self-test runs (fix round 3, merged with 0004)
 
 - `env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1
@@ -227,7 +259,10 @@ content rules.
   0004 re-run logs cite `6ebaddb0`, a pushed ancestor of the PR head. The five r2 clause rows cite the
   already-pushed `1221ec8`, whose touched lines equal the merged tree; the three shared-signature
   clause rows cite the pushed head `285a8c5` and ran on the fix-round-3 tree (HEAD `285a8c5` plus the
-  uncommitted fixture and evidence edits), so their `-` lines equal `285a8c5`.
+  uncommitted fixture and evidence edits), so their `-` lines equal `285a8c5`. The fix-round-4
+  edits are staged locally and must be committed and pushed by the operator; the `trim-position`
+  log cites `fc86895`, ran on the fix-round-4 tree (HEAD `fc86895` plus uncommitted changes), and
+  its `-` line equals `fc86895` line 243.
 - The PR and push CI run ids cannot be recorded before the branch is pushed; the workflow changes
   (`fetch-depth: 0`, `GHCP_EVIDENCE_BASE` per event) are in the tree and `workflow-guard` passes.
 - As documented in harness-and-ci.md, the guard proves each log is consistent, unique, anchored to a real

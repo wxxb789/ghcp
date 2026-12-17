@@ -392,7 +392,8 @@ Design:
   class-scoped `--treenode-filter`.
 - Size: at most 64 KiB and 600 lines. A trimmed span becomes exactly
   `[... <n> lines trimmed ...]`. Headers, result lines, failure assertion blocks and the summary are
-  never trimmed.
+  never trimmed. A trim marker inside a failed result's assertion block, in either the red or the
+  green log, is rejected as `MUT.size`.
 - Table: `## Mutation proofs` with `| Id | Mutation | Test | Red log | Green log | Result |`.
   - The log cells link to `<goal>/mutations/<Id>.{red,green}.txt` relative to the evidence file.
     Only these two columns may link mutation logs in non-legacy evidence.

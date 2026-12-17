@@ -235,10 +235,30 @@ module EvidenceLog =
         elif log.Lines.Length > 600 then Some(sprintf "log has %d lines (limit 600)" log.Lines.Length)
         else
             let marker = Regex(@"^\[\.\.\. [1-9][0-9]* lines trimmed \.\.\.\]$")
-            let markerLike (line: string) =
-                let trimmed = line.Trim()
-                trimmed.StartsWith("[...", ord) && trimmed.Contains("lines trimmed", ord)
-            let mutable problem = None
+            let markerLike (line: string) = line.Trim().StartsWith("[...", ord) && line.Trim().Contains("lines trimmed", ord)
+            let lines = log.Output |> Array.map DotNet.stripAnsi
+            let results = lines |> Array.map parseResult
+            let mutable problem : string option = None
+            let mutable state : int * bool = (-1, false)
+            for line in log.Output do
+                let (index, inProtected) = state
+                let nextIndex = index + 1
+                let clean = lines.[nextIndex]
+                let result = results.[nextIndex]
+                if markerLike line && inProtected && problem.IsNone then
+                    problem <- Some(sprintf "trim marker is inside a failed result's assertion block at output line %d" (nextIndex + 1))
+                let startsProtected =
+                    match result with
+                    | Some(status, _) -> status = "failed" || status = "FAIL"
+                    | None -> false
+                let boundary =
+                    result.IsSome || isSummaryStart clean
+                    || regex @"^\s+(?:at .+ in .+:\d+$|from )" clean
+                let nextProtected =
+                    if startsProtected then true
+                    elif boundary then false
+                    else inProtected
+                state <- (nextIndex, nextProtected)
             let mutable previousMarker = false
             for line in log.Output do
                 if markerLike line then

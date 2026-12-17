@@ -182,7 +182,19 @@ module SelfTestEvidence =
                   "failed Method (1ms)\n  [Test Failure] boom\n    at Ns.Class.Method() in C:\\src\\Fixture.cs:1\nTest run summary: Failed!\n  total: 1\n  failed: 1\n  succeeded: 0\n  skipped: 0\n").Replace(command, "dotnet test tests/Example/ExampleTests.csproj -c Release -- --output detailed")))
               (Some((green spec "passed Method (1ms)\nTest run summary: Passed!\n  total: 1\n  failed: 0\n  succeeded: 1\n  skipped: 0\n").Replace(command, "dotnet test tests/Example/ExampleTests.csproj -c Release -- --output detailed")))
           tunitCase "exact-tunit-name-with-ansi" [] "Ns.Class.Method(a b)"
-              "\u001b[31mfailed Method(a b) (1.1m 2s)\u001b[0m\n  failed: 1\n" "passed Method(a b) (3ms)\n" ]
+              "\u001b[31mfailed Method(a b) (1.1m 2s)\u001b[0m\n  failed: 1\n" "passed Method(a b) (3ms)\n"
+          tunitCase "fail-trim-inside-assertion" [ "MUT.size" ] "Ns.Class.Method"
+              "failed Method (1ms)\n[... 1 lines trimmed ...]\n  [Test Failure] boom\n    at Ns.Class.Method() in C:\\src\\Fixture.cs:1\nTest run summary: Failed!\n  total: 1\n  failed: 1\n  succeeded: 0\n  skipped: 0\n"
+              "passed Method (1ms)\nTest run summary: Passed!\n  total: 1\n  failed: 0\n  succeeded: 1\n  skipped: 0\n"
+          tunitCase "fail-trim-inside-stack" [ "MUT.size" ] "Ns.Class.Method"
+              "failed Method (1ms)\n  [Test Failure] boom\n[... 1 lines trimmed ...]\n    at Ns.Class.Method() in C:\\src\\Fixture.cs:1\nTest run summary: Failed!\n  total: 1\n  failed: 1\n  succeeded: 0\n  skipped: 0\n"
+              "passed Method (1ms)\nTest run summary: Passed!\n  total: 1\n  failed: 0\n  succeeded: 1\n  skipped: 0\n"
+          tunitCase "fail-trim-inside-green-assertion" [ "MUT.size" ] "Ns.Class.Method"
+              "failed Method (1ms)\n  [Test Failure] boom\n    at Ns.Class.Method() in C:\\src\\Fixture.cs:1\n"
+              "passed Method (1ms)\nfailed Other (1ms)\n[... 1 lines trimmed ...]\n  [Test Failure] other boom\n    at Ns.Class.Other() in C:\\src\\Fixture.cs:2\nTest run summary: Passed!\n  total: 2\n  failed: 0\n  succeeded: 2\n  skipped: 0\n"
+          tunitCase "pass-trim-outside" [] "Ns.Class.Method"
+              "passed Other (1ms)\n[... 2 lines trimmed ...]\nfailed Method (1ms)\n  [Test Failure] boom\n    at Ns.Class.Method() in C:\\src\\Fixture.cs:1\n"
+              "passed Method (1ms)\n[... 1 lines trimmed ...]\npassed Other (1ms)\nTest run summary: Passed!\n  total: 2\n  failed: 0\n  succeeded: 2\n  skipped: 0\n" ]
 
     let private pair root first second annotate sameMutation =
         let secondSpec = if sameMutation then spec else path + ":2"
@@ -454,4 +466,5 @@ module SelfTestEvidence =
     let provesPass (name, _, _) =
         List.contains name
             [ "evidence-guard.canonical-link"; "evidence-guard.distinct-assertions"
-              "evidence-guard.shared-signature"; "evidence-guard.legacy-admitted" ]
+              "evidence-guard.shared-signature"; "evidence-guard.legacy-admitted"
+              "evidence-guard.pass-trim-outside" ]

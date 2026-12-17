@@ -6,7 +6,8 @@ Merge order: merges to `main` after 0002b and after 0004 (#9); before 0004b (#10
 0019a (#13). See "Migrating in-flight goals". Mergeable alone.
 Amended: r1 (2026-12-17), after review `g0002c-review-r1` (H1 link base, H2 migration, H3 signature);
 r5 (2026-12-17), after contract review r5 (0004 re-runs per operator Q1, closed legacy list, log links
-only in canonical tables, D2/D3 limit per Q2).
+only in canonical tables, D2/D3 limit per Q2); r6 (2026-12-18), after review `g0002c-findings-r4`
+(P2 trim marker position inside a failed result's assertion block).
 Design: [harness-and-ci](../docs/design/harness-and-ci.md) (command list, guard table, "Mutation evidence
 guard", goal lifecycle)
 
@@ -54,6 +55,8 @@ cited.
   - a removed span is replaced by exactly one line `[... <n> lines trimmed ...]`;
   - the header lines, every per-test or per-case result line, a failed result's assertion block up to
     its first stack frame, and the summary block are never trimmed;
+  - a trim marker inside a failed result's assertion block in a red or green log is rejected as
+    `MUT.size`;
   - lines are removed, never edited.
 
 ## Test name grammar
@@ -273,7 +276,7 @@ trees.
 | `MUT.green-not-passed` | for a cite, the green log does not have exactly one column-0 result line for that name, or that line is not `passed <DisplayName>` / `PASS <case>`; or its TUnit summary shows `failed:` above 0 |
 | `MUT.duplicate-output` | two red logs with different ids anywhere under `docs/evidence/` (legacy directories excluded) are byte-identical, or share a signature, and the pair is not an admissible shared signature (below) |
 | `MUT.legacy-entry` | a `.harness/evidence-legacy.txt` entry has no `# <reason>`, names a file absent at the merge base, or names a goal not merged at the merge base; or an entry is absent from the list at the merge base (the list is closed from 0002c on; on the bootstrap run, where the base has no list, the head list must equal the table in "Legacy", plus `0004-config-catalog-operator-routes.md` only under the Q1 fallback) |
-| `MUT.size` | a log exceeds 64 KiB or 600 lines, or a trimmed span is not the exact marker |
+| `MUT.size` | a log exceeds 64 KiB or 600 lines, a trimmed span is not the exact marker, or a trim marker sits inside a failed result's assertion block |
 | `MUT.noncanonical-table` | a markdown table under `docs/evidence/` has a header cell containing `Mutation` but is not the canonical header, and its file is not in `.harness/evidence-legacy.txt`; or a listed legacy file contains a canonical table; or a markdown link in any file under `docs/evidence/` that is not in `.harness/evidence-legacy.txt` has a target ending in `.red.txt`/`.green.txt` or containing `/mutations/`, and does not sit in a `Red log`/`Green log` cell of a canonical `## Mutation proofs` table (whatever the other table's header or column names); or such a file has a `## Mutation proofs` heading with no canonical table under it. Other tables in the file (key -> test, inventories) must not use `Mutation` in a header cell and must not link logs |
 | `MUT.lifecycle` | goal-table first word `Done`, goal-file first word `Done` and membership in the head's `.harness/evidence-frozen.txt` disagree for any goal; a first word is `done` in another case; or a goal merged at the base (see "Merged goals") is not `Done` in all three |
 | `MUT.base-unresolved` | `GHCP_EVIDENCE_BASE` is set but does not resolve to a commit, or has no merge base with `HEAD` |
