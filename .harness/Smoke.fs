@@ -33,6 +33,9 @@ module Smoke =
 
     let private streamDone : byte[] = Encoding.UTF8.GetBytes("data: [DONE]\n\n")
     let private timeout = TimeSpan.FromSeconds 30.0
+    let private clearedProxyEnv =
+        [ "http_proxy", None; "HTTP_PROXY", None; "https_proxy", None; "HTTPS_PROXY", None
+          "all_proxy", None; "ALL_PROXY", None; "no_proxy", None; "NO_PROXY", None ]
 
     let private createClient () : HttpClient =
         let handler = new SocketsHttpHandler()
@@ -344,8 +347,8 @@ module Smoke =
                     let checkProxy bypass =
                         File.WriteAllText(proxyLog, "")
                         let proxyEnv =
-                            defaultEnv @ [ "http_proxy", None; "all_proxy", None; "ALL_PROXY", None; "no_proxy", None
-                                           "GHCP_USE_ENV_PROXY", Some "1"; "HTTP_PROXY", Some(localUrl proxyPort); "NO_PROXY", bypass ]
+                            defaultEnv @ clearedProxyEnv @ [ "GHCP_USE_ENV_PROXY", Some "1"
+                                                             "HTTP_PROXY", Some(localUrl proxyPort); "NO_PROXY", bypass ]
                         let port, child = startGhcpWithEnv root ghcpExecutable proxyEnv args
                         withChild child (fun _ ->
                             let chat = post client (localUrl port + "/chat/completions") s1
@@ -375,6 +378,69 @@ module Smoke =
                 let detail = outcomes |> List.map snd |> String.concat "; "
                 require (List.forall fst outcomes) detail
                 detail)
+        finally
+            Directory.Delete(scratch.FullName, recursive = true)
+
+    let private runGoal0004cCases root ghcpExecutable mockExecutable results =
+        let scratch = Directory.CreateTempSubdirectory("ghcp-smoke-0004c-")
+        let home name = Path.Combine(scratch.FullName, name)
+        let secret = "mock-github-token"
+        let args url = [ "--github-token"; secret; "--github-api-base-url"; url; "--github-base-url"; url; "--verbose" ]
+        let env name =
+            [ "GHCP_HOME", Some(home name); "GHCP_EXTRA_CA_CERTS", None; "GHCP_USE_ENV_PROXY", None ]
+            @ clearedProxyEnv
+        let request = File.ReadAllBytes(scenePath root "s1" "request.json")
+        let expected = File.ReadAllBytes(scenePath root "s1" "response.json")
+        use client = createClient ()
+        client.Timeout <- timeout
+        let checkS1 port =
+            let response = post client (localUrl port + "/chat/completions") request
+            require (response.Status = 200 && bytesEqual response.Body expected) (sprintf "S1 status %d or body mismatch" response.Status)
+
+        try
+            recordCase results "Goal 0004c extra CA" (fun () ->
+                let tlsPort = Proc.findFreePort ()
+                let tlsUrl = sprintf "https://127.0.0.1:%d" tlsPort
+                let tlsDir = home "tls"
+                let _, mock = startMock root mockExecutable (home "tls-capture") [ "--tls-port"; string tlsPort; "--tls-dir"; tlsDir ]
+                withChild mock (fun _ ->
+                    let withCa ca = "GHCP_EXTRA_CA_CERTS", ca |> Option.map (fun name -> Path.Combine(tlsDir, name))
+                    let port, ghcp = startGhcpWithEnv root ghcpExecutable (env "trusted" @ [ withCa (Some "ca-a.pem") ]) (args tlsUrl)
+                    withChild ghcp (fun _ -> checkS1 port)
+                    for name, bundle in [ "unset", None; "unrelated", Some "ca-b.pem" ] do
+                        let run = Proc.runCapture root (env name @ [ withCa bundle ]) (Some timeout)
+                                      ghcpExecutable (ghcpArguments (Proc.findFreePort ()) (args tlsUrl))
+                        let output = Output.combined run.Stdout run.Stderr
+                        require (run.ExitCode = 1 && run.Stderr.Contains("TLS validation failed", StringComparison.Ordinal)
+                                 && not (output.Contains("-----BEGIN") || output.Contains secret))
+                            (sprintf "%s CA: exit %d, expected safe TLS validation failure" name run.ExitCode)
+                    "trusted S1 200 (exact body); unset exit 1; unrelated exit 1"))
+
+            recordCase results "Goal 0004c SOCKS5" (fun () ->
+                let proxyLog = home "proxy.jsonl"
+                let proxyPort = Proc.findFreePort ()
+                let mockPort, mock =
+                    startMock root mockExecutable (home "socks-capture")
+                        [ "--connect-proxy"; string proxyPort; "--proxy-log"; proxyLog; "--socks-require-auth"; "u:p" ]
+                withChild mock (fun _ ->
+                    let environment = env "socks" @ [ "GHCP_USE_ENV_PROXY", Some "1"
+                                                      "ALL_PROXY", Some(sprintf "socks5://u:p@127.0.0.1:%d" proxyPort) ]
+                    let port, logPath =
+                        withObservedGhcp root ghcpExecutable environment (args (localUrl mockPort)) false (fun port child _ _ ->
+                            require (Proc.waitForTcp "127.0.0.1" port timeout) "SOCKS5 ghcp did not start"
+                            checkS1 port
+                            port, child.LogPath)
+                    let output = File.ReadAllText logPath
+                    require (not (output.Contains("u:p") || output.Contains("dTpw") || output.Contains secret)) "secret leaked to console"
+                    let authority = sprintf "127.0.0.1:%d" mockPort
+                    let line = File.ReadAllLines proxyLog |> Array.tryFind (fun line ->
+                        use doc = JsonDocument.Parse line
+                        let entry = doc.RootElement
+                        entry.GetProperty("method").GetString() = "SOCKS5"
+                        && entry.GetProperty("authority").GetString() = authority
+                        && entry.GetProperty("socksUser").GetString() = "u")
+                    require line.IsSome "SOCKS5 log did not record authenticated traffic to the mock"
+                    sprintf "S1 200 (exact body) via port %d; %s" port line.Value))
         finally
             Directory.Delete(scratch.FullName, recursive = true)
 
@@ -698,6 +764,7 @@ module Smoke =
 
             runAuthAndImportCases root ghcp.Executable mock.Executable clients results
             runGoal0004Cases root ghcp.Executable mock.Executable results
+            runGoal0004cCases root ghcp.Executable mock.Executable results
 
             List.ofSeq results
         finally

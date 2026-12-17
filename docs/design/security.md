@@ -173,7 +173,7 @@ Node's `NODE_USE_ENV_PROXY`. With `Environment`, the upstream `SocketsHttpHandle
 `UseProxy = true` with per-URL `proxy-from-env` semantics: lowercase variables take precedence,
 the scheme-specific proxy takes precedence over `ALL_PROXY`, and `NO_PROXY` can bypass either.
 An unparsable proxy value or unsupported scheme fails startup naming the variable, not its value;
-there is no direct fallback. Goal 0004 accepts `http` and `https`; SOCKS5 support lands in 0004c.
+there is no direct fallback. `http` and `https` select HTTP proxying; `socks5` and `socks` select SOCKS5.
 With `Off`, `UseProxy = false` and proxy env vars are ignored.
 
 The override options below are also ghcp-only `config.json` keys of the same name (except
@@ -185,7 +185,7 @@ The override options below are also ghcp-only `config.json` keys of the same nam
 | `githubBaseUrl` (`GHCP_GITHUB_BASE_URL`) | `https://github.com` (or GHE) | same rule; used for device-flow endpoints |
 | `editorVersionUrl` (`GHCP_EDITOR_VERSION_URL`) | ghc-proxy's PKGBUILD URL | Goal 0004b: `https` URL or `http` to a loopback host; `off` disables the remote lookup |
 | `editorVersionLocalProbe` | `true` | JSON boolean (local `code --version` + VS Code `package.json` candidates) |
-| `extraCaCertsPath` (`GHCP_EXTRA_CA_CERTS`) | none | Goal 0004c: PEM bundle adds trust anchors for every upstream client without replacing system roots or disabling validation. A missing, unreadable or certificate-less file exits 1 naming the key or variable. |
+| `extraCaCertsPath` (`GHCP_EXTRA_CA_CERTS`) | none | Absolute path to a readable regular PEM file, at most 1 MiB. Adds trust anchors for upstream origins without replacing system roots or disabling validation. `start` and `auth` exit 1 on a bad bundle, naming the key or variable. `NODE_EXTRA_CA_CERTS` is not read. |
 | `runtimeStatsEndpoint` (`--runtime-stats`) | off | when on, loopback-only `GET /_ghcp/runtime-stats` (performance.md M4) |
 
 `githubApiBaseUrl` and `githubBaseUrl` carry the GitHub token and device codes, so they are not resilient keys.

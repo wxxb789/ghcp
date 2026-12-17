@@ -36,7 +36,7 @@ module Cli =
         writer.WriteLine "  dotnet fsi build.fsx -- smoke [--rid <rid>] [--no-publish]"
         writer.WriteLine "  dotnet fsi build.fsx -- mock [mock options]"
         writer.WriteLine "  dotnet fsi build.fsx -- <guard>: loc-guard | naming-guard | platform-guard | slice-deps-guard |"
-        writer.WriteLine "                          workflow-guard | filetype-guard | lockfile-guard | secret-log-guard"
+        writer.WriteLine "                          workflow-guard | filetype-guard | lockfile-guard | secret-log-guard | trust-guard"
         writer.WriteLine "  dotnet fsi build.fsx -- dependency-guard [--binaries [<dir>]]"
         writer.WriteLine "  dotnet fsi build.fsx -- format | harness-compile | secrets | self-test [--filter <case>]"
         writer.WriteLine "  dotnet fsi build.fsx -- bench macro [--scenario S1] [--target ghcp,direct] [--concurrency 1] [--requests N] [--warmup N] [--repetitions N] [--no-publish]"

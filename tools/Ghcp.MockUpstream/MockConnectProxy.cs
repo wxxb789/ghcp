@@ -7,9 +7,7 @@ using System.Text.Json;
 namespace Ghcp.MockUpstream;
 
 /// <summary>
-/// `mock --connect-proxy`: a plain-TCP proxy stub with no TLS. Every connection is appended to a JSONL
-/// log as {method, authority, proxyAuthorization}; bytes are relayed only to loopback authorities, and
-/// any other authority is recorded and answered 502. It handles CONNECT and absolute-form requests.
+/// Plain-TCP HTTP and SOCKS5 proxy stub. Requests are logged and only loopback targets are relayed.
 /// </summary>
 public sealed class MockConnectProxy : IAsyncDisposable
 {
@@ -18,20 +16,30 @@ public sealed class MockConnectProxy : IAsyncDisposable
     private readonly TcpListener _listener;
     private readonly string _logPath;
     private readonly string? _requiredAuthorization;
+    private readonly string? _requiredSocksCredentials;
+    private readonly TimeProvider _timeProvider;
     private readonly CancellationTokenSource _shutdown = new();
     private readonly object _gate = new();
     private readonly List<MockProxyEntry> _entries = [];
     private readonly Task _acceptLoop;
+    private int _socksRelayCount;
+    private volatile bool _refuseSocksConnections;
 
-    private MockConnectProxy(TcpListener listener, string logPath, string? requiredAuthorization)
+    private MockConnectProxy(
+        TcpListener listener, string logPath, string? requiredAuthorization, string? requiredSocksCredentials,
+        TimeProvider timeProvider)
     {
         _listener = listener;
         _logPath = logPath;
         _requiredAuthorization = requiredAuthorization;
+        _requiredSocksCredentials = requiredSocksCredentials;
+        _timeProvider = timeProvider;
         _acceptLoop = Task.Run(AcceptLoopAsync);
     }
 
-    public static MockConnectProxy Start(int port, string logPath, string? requiredAuthorization = null)
+    public static MockConnectProxy Start(
+        int port, string logPath, string? requiredAuthorization = null, string? requiredSocksCredentials = null,
+        TimeProvider? timeProvider = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(logPath);
 
@@ -43,10 +51,15 @@ public sealed class MockConnectProxy : IAsyncDisposable
 
         var listener = new TcpListener(IPAddress.Loopback, port);
         listener.Start();
-        return new MockConnectProxy(listener, logPath, requiredAuthorization);
+        return new MockConnectProxy(
+            listener, logPath, requiredAuthorization, requiredSocksCredentials, timeProvider ?? TimeProvider.System);
     }
 
     public int Port => ((IPEndPoint)_listener.LocalEndpoint).Port;
+
+    public int SocksRelayCount => Volatile.Read(ref _socksRelayCount);
+
+    public void RefuseNewSocksConnections() => _refuseSocksConnections = true;
 
     public IReadOnlyList<MockProxyEntry> Entries
     {
@@ -100,12 +113,25 @@ public sealed class MockConnectProxy : IAsyncDisposable
             try
             {
                 NetworkStream stream = client.GetStream();
-                byte[] header = await ReadHeaderAsync(stream, _shutdown.Token);
-                if (header.Length == 0)
+                byte[] first = new byte[1];
+                using (var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(5), _timeProvider))
+                using (var idle = CancellationTokenSource.CreateLinkedTokenSource(_shutdown.Token, deadline.Token))
                 {
+                    if (await stream.ReadAsync(first, idle.Token) == 0)
+                    {
+                        return;
+                    }
+                }
+
+                if (first[0] == 5)
+                {
+                    await MockSocks5Session.RunAsync(
+                        stream, _requiredSocksCredentials, Record, () => _refuseSocksConnections,
+                        () => Interlocked.Increment(ref _socksRelayCount), _shutdown.Token);
                     return;
                 }
 
+                byte[] header = await ReadHeaderAsync(stream, first, _shutdown.Token);
                 string text = Encoding.ASCII.GetString(header);
                 string[] lines = text.Split("\r\n", StringSplitOptions.None);
                 string[] requestLine = lines[0].Split(' ');
@@ -130,14 +156,15 @@ public sealed class MockConnectProxy : IAsyncDisposable
                     return;
                 }
 
-                if (!TrySplitAuthority(authority, out string host, out int port) || !IsLoopbackHost(host))
+                if (!TrySplitAuthority(authority, out string host, out int port)
+                    || !TryGetLoopbackAddress(host, out IPAddress address) || port is < 1 or > 65535)
                 {
                     await WriteAsync(stream, "HTTP/1.1 502 Bad Gateway\r\nContent-Length: 0\r\n\r\n");
                     return;
                 }
 
-                using var upstream = new TcpClient();
-                await upstream.ConnectAsync(host, port, _shutdown.Token);
+                using var upstream = new TcpClient(address.AddressFamily);
+                await upstream.ConnectAsync(address, port, _shutdown.Token);
                 NetworkStream upstreamStream = upstream.GetStream();
 
                 if (method.Equals("CONNECT", StringComparison.Ordinal))
@@ -149,15 +176,23 @@ public sealed class MockConnectProxy : IAsyncDisposable
                     await upstreamStream.WriteAsync(header, _shutdown.Token);
                 }
 
-                Task up = stream.CopyToAsync(upstreamStream, _shutdown.Token);
-                Task down = upstreamStream.CopyToAsync(stream, _shutdown.Token);
-                await Task.WhenAny(up, down);
+                await RelayAsync(stream, upstreamStream, _shutdown.Token);
             }
             catch (Exception ex) when (ex is IOException or SocketException or OperationCanceledException or ObjectDisposedException)
             {
                 // The client went away or the stub is shutting down.
             }
         }
+    }
+
+    internal static async Task RelayAsync(Stream downstream, Stream upstream, CancellationToken cancellationToken)
+    {
+        using var relay = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        Task up = downstream.CopyToAsync(upstream, relay.Token);
+        Task down = upstream.CopyToAsync(downstream, relay.Token);
+        await Task.WhenAny(up, down);
+        await relay.CancelAsync();
+        await Task.WhenAll(up, down);
     }
 
     private void Record(MockProxyEntry entry)
@@ -174,6 +209,15 @@ public sealed class MockConnectProxy : IAsyncDisposable
                 writer.WriteString("proxyAuthorization", entry.ProxyAuthorization);
             }
 
+            if (entry.AddressType is byte addressType)
+            {
+                writer.WriteString("socksUser", entry.SocksUser);
+                writer.WriteString("socksPassword", entry.SocksPassword);
+                writer.WriteString("greetingHex", entry.GreetingHex);
+                writer.WriteString("authenticationHex", entry.AuthenticationHex);
+                writer.WriteNumber("addressType", addressType);
+            }
+
             writer.WriteEndObject();
         }
 
@@ -186,9 +230,11 @@ public sealed class MockConnectProxy : IAsyncDisposable
         }
     }
 
-    private static async Task<byte[]> ReadHeaderAsync(NetworkStream stream, CancellationToken cancellationToken)
+    private static async Task<byte[]> ReadHeaderAsync(
+        NetworkStream stream, byte[] first, CancellationToken cancellationToken)
     {
         var buffer = new ArrayBufferWriter<byte>(1024);
+        buffer.Write(first);
         byte[] single = new byte[1];
 
         while (buffer.WrittenCount < MaximumHeaderBytes)
@@ -269,8 +315,21 @@ public sealed class MockConnectProxy : IAsyncDisposable
         return int.TryParse(authority[(colon + 1)..], out port);
     }
 
-    private static bool IsLoopbackHost(string host) =>
-        string.Equals(host, "localhost", StringComparison.OrdinalIgnoreCase)
-        || string.Equals(host, "::1", StringComparison.Ordinal)
-        || (IPAddress.TryParse(host, out IPAddress? address) && address.AddressFamily == AddressFamily.InterNetwork && address.GetAddressBytes()[0] == 127);
+    private static bool TryGetLoopbackAddress(string host, out IPAddress address)
+    {
+        if (host.Equals("localhost", StringComparison.OrdinalIgnoreCase))
+        {
+            address = IPAddress.Loopback;
+            return true;
+        }
+
+        if (IPAddress.TryParse(host, out IPAddress? parsed) && IPAddress.IsLoopback(parsed))
+        {
+            address = parsed;
+            return true;
+        }
+
+        address = IPAddress.None;
+        return false;
+    }
 }

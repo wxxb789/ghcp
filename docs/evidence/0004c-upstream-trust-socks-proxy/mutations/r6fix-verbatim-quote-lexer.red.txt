@@ -1,0 +1,7 @@
+commit: 1e3eb00b88cfb04710d3fa311c0c8b1fab71a86d
+command: dotnet fsi build.fsx self-test --filter lexer.verbatim-quote-literal
+mutation: .harness/CSharpDeclarations.fs:367
+-                 if quotes >= 3 && not verbatim then
++                 if quotes >= 3 then
+FAIL lexer.verbatim-quote-literal (expected 'varq=;Danger();varr=;' got 'varq=')
+SELF-TEST: FAIL

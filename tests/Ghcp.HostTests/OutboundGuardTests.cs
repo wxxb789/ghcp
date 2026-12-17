@@ -2,7 +2,9 @@ using System.Net;
 using System.Net.Http;
 using Ghcp.Features.CopilotTokenExchange;
 using Ghcp.Features.GhcpConfiguration;
+using Ghcp.Features.StartCommand;
 using Ghcp.Hosting;
+using Ghcp.MockUpstream;
 
 namespace Ghcp.HostTests;
 
@@ -57,6 +59,32 @@ public sealed class OutboundGuardTests
         await Assert.That(caught).IsNotNull();
         await Assert.That(caught is CopilotTokenExchangeException).IsTrue();
         await Assert.That(FindGuardFailure(caught!)).IsNotNull();
+    }
+
+    [Test]
+    [Timeout(10_000)]
+    public async Task UnsetGitHubUrlsAreBlockedBeforeAnyExternalDnsOrConnect(CancellationToken ct)
+    {
+        await using var fixture = new UpstreamTransportFixture();
+        using var error = new StringWriter();
+        var destinations = new List<DnsEndPoint>();
+        int code = await StartCommand.RunAsync(new StartCommandOptions(null, null, MockCredentials.GitHubToken, null)
+        {
+            ConfigureSocketsHandler = handler =>
+            {
+                OutboundGuard.Configure(handler);
+                var guard = handler.ConnectCallback!;
+                handler.ConnectCallback = (context, token) =>
+                {
+                    destinations.Add(context.DnsEndPoint);
+                    return guard(context, token);
+                };
+            },
+        }, fixture.Environment(new()), TimeProvider.System, TextWriter.Null, error, ct);
+
+        await Assert.That(code).IsEqualTo(1);
+        await Assert.That(destinations.SequenceEqual(new[] { new DnsEndPoint("api.github.com", 443) })).IsTrue();
+        await Assert.That(error.ToString().Trim()).IsEqualTo("ghcp: token exchange failed: GitHub API unreachable");
     }
 
     private static Exception? FindGuardFailure(Exception exception)

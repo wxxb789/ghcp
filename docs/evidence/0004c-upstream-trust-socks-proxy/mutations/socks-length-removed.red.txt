@@ -1,0 +1,71 @@
+commit: 1e3eb00b88cfb04710d3fa311c0c8b1fab71a86d
+command: NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet test --project tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-restore -- --treenode-filter "/*/Ghcp.CodecTests/Socks5ProxyParseTests/*" --output detailed --show-test-results all --progress off
+mutation: src/Ghcp/Features/UpstreamProxyFromEnv/UpstreamProxyFromEnv.cs:213
+-                 if (socks && (Encoding.UTF8.GetByteCount(user) > 255 || Encoding.UTF8.GetByteCount(password) > 255))
++                 if (socks && (Encoding.UTF8.GetByteCount(user) > 256 || Encoding.UTF8.GetByteCount(password) > 256))
+Running tests from Q:\repos\ghcp-wt\g0004c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NormalizesProxyWithoutExposingUserInfo(SOCKS://h:1, 1, null, null) (40ms)
+  from Q:\repos\ghcp-wt\g0004c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NormalizesProxyWithoutExposingUserInfo(socks5://u@h:1, 1, null, null) (39ms)
+  from Q:\repos\ghcp-wt\g0004c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed UnsupportedSchemesAreRejectedWithoutUserInfo(socks5h://h:1) (34ms)
+  from Q:\repos\ghcp-wt\g0004c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed AcceptsEncodedFormLongerThan255WhenDecodedFormIs255 (33ms)
+  from Q:\repos\ghcp-wt\g0004c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NormalizesProxyWithoutExposingUserInfo(socks5://%75:%70@h:1, 1, u, p) (39ms)
+  from Q:\repos\ghcp-wt\g0004c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NormalizesProxyWithoutExposingUserInfo(socks5://:p@h:1, 1, null, null) (40ms)
+  from Q:\repos\ghcp-wt\g0004c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed SameProxyAuthorityKeepsCredentialsOfEachVariableSeparate (33ms)
+  from Q:\repos\ghcp-wt\g0004c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NormalizesProxyWithoutExposingUserInfo(socks5://u:@h:1, 1, null, null) (40ms)
+  from Q:\repos\ghcp-wt\g0004c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed UnsupportedSchemesAreRejectedWithoutUserInfo(socks4://u:p@h:1) (34ms)
+  from Q:\repos\ghcp-wt\g0004c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NormalizesProxyWithoutExposingUserInfo(socks5://h, 1080, null, null) (39ms)
+  from Q:\repos\ghcp-wt\g0004c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NormalizesProxyWithoutExposingUserInfo(socks5://u:p@h:1, 1, u, p) (40ms)
+  from Q:\repos\ghcp-wt\g0004c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NoProxyBypassesSocks (38ms)
+  from Q:\repos\ghcp-wt\g0004c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed UnsupportedSchemesAreRejectedWithoutUserInfo(socks4a://h:1) (34ms)
+  from Q:\repos\ghcp-wt\g0004c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NormalizesProxyWithoutExposingUserInfo(socks5://h:1, 1, null, null) (39ms)
+  from Q:\repos\ghcp-wt\g0004c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+failed RejectsDecodedCredentialOver255Bytes(True) (59ms)
+  [Test Failure] AssertionException: Expected to be equal to "invalid ALL_PROXY: SOCKS5 credentials exceed 255 UTF-8 bytes"
+but received ""
+
+at Assert.That(error?.Message).IsEqualTo("invalid ALL_PROXY: SOCKS5 credentials exceed 255 UTF-8 bytes")
+  from Q:\repos\ghcp-wt\g0004c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to "invalid ALL_PROXY: SOCKS5 credentials exceed 255 UTF-8 bytes"
+  but received ""
+  
+  at Assert.That(error?.Message).IsEqualTo("invalid ALL_PROXY: SOCKS5 credentials exceed 255 UTF-8 bytes")
+    at Ghcp.CodecTests.Socks5ProxyParseTests.RejectsDecodedCredentialOver255Bytes(Boolean username, CancellationToken cancellationToken) in /_/tests/Ghcp.CodecTests/Socks5ProxyParseTests.cs:58
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed RejectsDecodedCredentialOver255Bytes(False) (59ms)
+  [Test Failure] AssertionException: Expected to be equal to "invalid ALL_PROXY: SOCKS5 credentials exceed 255 UTF-8 bytes"
+but received ""
+
+at Assert.That(error?.Message).IsEqualTo("invalid ALL_PROXY: SOCKS5 credentials exceed 255 UTF-8 bytes")
+  from Q:\repos\ghcp-wt\g0004c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to "invalid ALL_PROXY: SOCKS5 credentials exceed 255 UTF-8 bytes"
+  but received ""
+  
+  at Assert.That(error?.Message).IsEqualTo("invalid ALL_PROXY: SOCKS5 credentials exceed 255 UTF-8 bytes")
+    at Ghcp.CodecTests.Socks5ProxyParseTests.RejectsDecodedCredentialOver255Bytes(Boolean username, CancellationToken cancellationToken) in /_/tests/Ghcp.CodecTests/Socks5ProxyParseTests.cs:58
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+Q:\repos\ghcp-wt\g0004c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) failed with 2 error(s) [+14/x2/?0] (1s 059ms)
+Exit code: 2
+
+  In process file artifacts produced:
+    - Q:\repos\ghcp-wt\g0004c\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
+
+Test run summary: Failed!
+  total: 16
+  failed: 2
+  succeeded: 14
+  skipped: 0
+  duration: 1s 432ms
+Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes

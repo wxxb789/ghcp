@@ -1,0 +1,7 @@
+commit: 1e3eb00b88cfb04710d3fa311c0c8b1fab71a86d
+command: dotnet fsi build.fsx self-test --filter trust-guard.fail-unicode-escape-hole
+mutation: .harness/fixtures/trust-guard/fail-unicode-escape-hole/src/Ghcp/Features/Probe/Probe.cs:9
+-         $"{new Func<int>(() => { using var s = new X509\u0053tore(StoreName.Root, StoreLocation.CurrentUser, OpenFlags.ReadWrite); s.Add(certificate); return 0; })()}";
++         $"{new Func<int>(() => { using var s = new X509Store(StoreName.Root, StoreLocation.CurrentUser, OpenFlags.ReadWrite); s.Add(certificate); return 0; })()}";
+FAIL trust-guard.fail-unicode-escape-hole (TRUST.banned-store-access, TRUST.allowlist-missing)
+SELF-TEST: FAIL

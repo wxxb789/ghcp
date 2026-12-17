@@ -1,0 +1,7 @@
+commit: 1e3eb00b88cfb04710d3fa311c0c8b1fab71a86d
+command: dotnet fsi build.fsx self-test --filter trust-guard.fail-snapshot-chained-call
+mutation: .harness/fixtures/trust-guard/fail-snapshot-chained-call/tests/Ghcp.HostTests/Platform/TrustStoreSnapshot.cs:9
+-         new X509Store(StoreName.Root, StoreLocation.CurrentUser).Add(certificate);
++         _ = certificate;
+FAIL trust-guard.fail-snapshot-chained-call (0 findings)
+SELF-TEST: FAIL

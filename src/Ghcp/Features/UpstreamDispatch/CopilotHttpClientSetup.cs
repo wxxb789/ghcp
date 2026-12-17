@@ -15,7 +15,8 @@ public static class CopilotHttpClientSetup
         IServiceCollection services,
         Func<HttpMessageHandler>? primaryHandlerFactory,
         IWebProxy? proxy,
-        Action<SocketsHttpHandler>? configureSocketsHandler = null) =>
+        Action<SocketsHttpHandler>? configureSocketsHandler = null,
+        UpstreamTrustAnchors? trustAnchors = null) =>
         Add(
             services,
             ClientName,
@@ -27,7 +28,8 @@ public static class CopilotHttpClientSetup
             },
             primaryHandlerFactory,
             proxy,
-            configureSocketsHandler);
+            configureSocketsHandler,
+            trustAnchors);
 
     public static void AddGitHubClient(IServiceCollection services, Func<HttpMessageHandler>? primaryHandlerFactory) =>
         AddGitHubClient(services, primaryHandlerFactory, proxy: null, configureSocketsHandler: null);
@@ -36,14 +38,27 @@ public static class CopilotHttpClientSetup
         IServiceCollection services,
         Func<HttpMessageHandler>? primaryHandlerFactory,
         IWebProxy? proxy,
-        Action<SocketsHttpHandler>? configureSocketsHandler = null) =>
+        Action<SocketsHttpHandler>? configureSocketsHandler = null,
+        UpstreamTrustAnchors? trustAnchors = null) =>
         Add(
             services,
             GitHubClientName,
             client => client.Timeout = Timeout.InfiniteTimeSpan,
             primaryHandlerFactory,
             proxy,
-            configureSocketsHandler);
+            configureSocketsHandler,
+            trustAnchors);
+
+    public static void AddUpstreamClients(
+        IServiceCollection services,
+        Func<HttpMessageHandler>? primaryHandlerFactory,
+        IWebProxy? proxy,
+        Action<SocketsHttpHandler>? configureSocketsHandler,
+        UpstreamTrustAnchors? trustAnchors)
+    {
+        AddGitHubClient(services, primaryHandlerFactory, proxy, configureSocketsHandler, trustAnchors);
+        AddCopilotClient(services, primaryHandlerFactory, proxy, configureSocketsHandler, trustAnchors);
+    }
 
     // Handler lifetime is infinite so the connection pool owns recycling (PooledConnectionLifetime); the
     // default two-minute handler lifetime would dispose the pool before it rotates a connection.
@@ -53,16 +68,18 @@ public static class CopilotHttpClientSetup
         Action<HttpClient> configure,
         Func<HttpMessageHandler>? primaryHandlerFactory,
         IWebProxy? proxy,
-        Action<SocketsHttpHandler>? configureSocketsHandler) =>
+        Action<SocketsHttpHandler>? configureSocketsHandler,
+        UpstreamTrustAnchors? trustAnchors) =>
         services
             .AddHttpClient(name, configure)
             .ConfigurePrimaryHttpMessageHandler(() =>
-                primaryHandlerFactory?.Invoke() ?? CreateSocketsHandler(proxy, configureSocketsHandler))
+                primaryHandlerFactory?.Invoke() ?? CreateSocketsHandler(proxy, configureSocketsHandler, trustAnchors))
             .SetHandlerLifetime(Timeout.InfiniteTimeSpan);
 
     private static SocketsHttpHandler CreateSocketsHandler(
         IWebProxy? proxy,
-        Action<SocketsHttpHandler>? configureSocketsHandler)
+        Action<SocketsHttpHandler>? configureSocketsHandler,
+        UpstreamTrustAnchors? trustAnchors)
     {
         var handler = new SocketsHttpHandler
         {
@@ -76,6 +93,7 @@ public static class CopilotHttpClientSetup
         };
 
         configureSocketsHandler?.Invoke(handler);
+        trustAnchors?.Apply(handler);
         return handler;
     }
 }

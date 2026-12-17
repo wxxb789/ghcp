@@ -33,6 +33,7 @@
     <Compile Include="LockfileGuard.fs" />
     <Compile Include="DependencyGuard.fs" />
     <Compile Include="SecretLogGuard.fs" />
+    <Compile Include="TrustGuard.fs" />
     <Compile Include="EgressGuard.fs" />
     <Compile Include="EvidenceLog.fs" />
     <Compile Include="EvidenceLifecycle.fs" />
@@ -49,6 +50,7 @@
     <Compile Include="BenchReport.fs" />
     <Compile Include="BenchMicro.fs" />
     <Compile Include="SelfTestEvidence.fs" />
+    <Compile Include="SelfTestTrust.fs" />
     <Compile Include="SelfTest.fs" />
     <Compile Include="Gate.fs" />
     <Compile Include="Cli.fs" />

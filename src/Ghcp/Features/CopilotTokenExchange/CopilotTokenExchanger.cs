@@ -106,7 +106,9 @@ public static class CopilotTokenExchanger
             throw new CopilotTokenExchangeException(
                 timeout.IsCancellationRequested
                     ? "token exchange failed: GitHub API timed out"
-                    : "token exchange failed: GitHub API unreachable",
+                    : ex is HttpRequestException { HttpRequestError: HttpRequestError.SecureConnectionError }
+                        ? "token exchange failed: GitHub API TLS validation failed"
+                        : "token exchange failed: GitHub API unreachable",
                 isTransient: true,
                 innerException: ex);
         }

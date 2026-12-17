@@ -1,0 +1,5 @@
+commit: 1e3eb00b88cfb04710d3fa311c0c8b1fab71a86d
+command: dotnet fsi build.fsx self-test --filter platform-guard.fail-os-check
+restored: .harness/fixtures/platform-guard/fail-os-check/src/Ghcp/Features/ChatCompletions/ChatCompletionsHandler.cs:7
+PASS platform-guard.fail-os-check (R9.os-check-outside-platform)
+SELF-TEST: PASS (1 cases)

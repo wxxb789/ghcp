@@ -1,0 +1,7 @@
+commit: 1e3eb00b88cfb04710d3fa311c0c8b1fab71a86d
+command: dotnet fsi build.fsx self-test --filter trust-guard.fail-unicode-escape-verbatim-quote
+mutation: .harness/CSharpDeclarations.fs:367
+-                 if quotes >= 3 && not verbatim then
++                 if quotes >= 3 then
+FAIL trust-guard.fail-unicode-escape-verbatim-quote (TRUST.allowlist-missing)
+SELF-TEST: FAIL

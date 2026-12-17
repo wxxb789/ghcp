@@ -1,0 +1,206 @@
+commit: 1e3eb00b88cfb04710d3fa311c0c8b1fab71a86d
+command: NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet test --project tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release --no-restore -- --filter-uid "Ghcp.HostTests.UpstreamTrustTlsTests.1.1.StartEnforcesTlsTrustAndSourcePrecedence(System.String, System.Boolean, System.Threading.CancellationToken).5.1.0" --output detailed --show-test-results all --progress off
+mutation: src/Ghcp/Features/GhcpConfiguration/GhcpOptionsResolver.cs:209
+-         string? environmentValue = environment.GetVariable(environmentName);
++         string? environmentValue = environment.GetVariable(environmentName) ?? environment.GetVariable("NODE_EXTRA_CA_CERTS");
+Running tests from Q:\repos\ghcp-wt\g0004c\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+warn: Microsoft.AspNetCore.Server.Kestrel[0]
+      Overriding address(es) 'http://127.0.0.1:0'. Binding to endpoints defined via IConfiguration and/or UseKestrel() instead.
+info: System.Net.Http.HttpClient.github.LogicalHandler[100]
+      Start processing HTTP request GET https://127.0.0.1:64704/copilot_internal/v2/token
+info: System.Net.Http.HttpClient.github.ClientHandler[100]
+      Sending HTTP request GET https://127.0.0.1:64704/copilot_internal/v2/token
+info: System.Net.Http.HttpClient.github.ClientHandler[101]
+      Received HTTP response headers after 136.0856ms - 200
+info: System.Net.Http.HttpClient.github.LogicalHandler[101]
+      End processing HTTP request after 144.3503ms - 200
+info: System.Net.Http.HttpClient.copilot.LogicalHandler[100]
+      Start processing HTTP request GET https://127.0.0.1:64704/models
+info: System.Net.Http.HttpClient.copilot.ClientHandler[100]
+      Sending HTTP request GET https://127.0.0.1:64704/models
+info: System.Net.Http.HttpClient.copilot.ClientHandler[101]
+      Received HTTP response headers after 32.4731ms - 200
+info: System.Net.Http.HttpClient.copilot.LogicalHandler[101]
+      End processing HTTP request after 32.6274ms - 200
+dbug: Microsoft.Extensions.Hosting.Internal.Host[1]
+      Hosting starting
+dbug: Microsoft.AspNetCore.HostFiltering.HostFilteringMiddleware[7]
+      Middleware configuration started with options: {AllowedHosts = *, AllowEmptyHosts = True, IncludeFailureMessage = True}
+dbug: Microsoft.AspNetCore.HostFiltering.HostFilteringMiddleware[0]
+      Wildcard detected, all requests with hosts will be allowed.
+info: Microsoft.Hosting.Lifetime[14]
+      Now listening on: http://127.0.0.1:64705
+dbug: Microsoft.AspNetCore.Hosting.Diagnostics[13]
+      Loaded hosting startup assembly Ghcp.HostTests
+info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Production
+info: Microsoft.Hosting.Lifetime[0]
+      Content root path: Q:\repos\ghcp-wt\g0004c\tests\Ghcp.HostTests\bin\Release\net11.0
+dbug: Microsoft.Extensions.Hosting.Internal.Host[2]
+      Hosting started
+dbug: Microsoft.AspNetCore.Server.Kestrel.Connections[39]
+      Connection id "0HNQSGGTB7UVD" accepted.
+dbug: Microsoft.AspNetCore.Server.Kestrel.Connections[1]
+      Connection id "0HNQSGGTB7UVD" started.
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/1.1 POST http://127.0.0.1:64705/chat/completions - application/json 975
+dbug: Microsoft.AspNetCore.Routing.Matching.DfaMatcher[1001]
+      1 candidate(s) found for the request path '/chat/completions'
+dbug: Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[1]
+      Request matched endpoint 'HTTP: POST /chat/completions => HandleAsync'
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'HTTP: POST /chat/completions => HandleAsync'
+dbug: Microsoft.AspNetCore.Server.Kestrel[25]
+      Connection id "0HNQSGGTB7UVD", Request id "0HNQSGGTB7UVD:00000001": started reading request body.
+dbug: Microsoft.AspNetCore.Server.Kestrel[26]
+      Connection id "0HNQSGGTB7UVD", Request id "0HNQSGGTB7UVD:00000001": done reading request body.
+info: System.Net.Http.HttpClient.copilot.LogicalHandler[100]
+      Start processing HTTP request POST https://127.0.0.1:64704/chat/completions
+info: System.Net.Http.HttpClient.copilot.ClientHandler[100]
+      Sending HTTP request POST https://127.0.0.1:64704/chat/completions
+info: System.Net.Http.HttpClient.copilot.ClientHandler[101]
+      Received HTTP response headers after 10.7403ms - 200
+info: System.Net.Http.HttpClient.copilot.LogicalHandler[101]
+      End processing HTTP request after 10.8951ms - 200
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'HTTP: POST /chat/completions => HandleAsync'
+dbug: Microsoft.AspNetCore.Server.Kestrel.Connections[9]
+      Connection id "0HNQSGGTB7UVD" completed keep alive response.
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/1.1 POST http://127.0.0.1:64705/chat/completions - 200 - application/json 35.7043ms
+dbug: Microsoft.AspNetCore.Server.Kestrel.Transport.Sockets[6]
+      Connection id "0HNQSGGTB7UVD" received FIN.
+dbug: Microsoft.AspNetCore.Server.Kestrel.Connections[10]
+      Connection id "0HNQSGGTB7UVD" disconnecting.
+dbug: Microsoft.AspNetCore.Server.Kestrel.Transport.Sockets[7]
+      Connection id "0HNQSGGTB7UVD" sending FIN because: "The Socket transport's send loop completed gracefully."
+info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+dbug: Microsoft.Extensions.Hosting.Internal.Host[3]
+      Hosting stopping
+dbug: Microsoft.AspNetCore.Server.Kestrel.Connections[2]
+      Connection id "0HNQSGGTB7UVD" stopped.
+dbug: Microsoft.Extensions.Hosting.Internal.Host[4]
+      Hosting stopped
+
+Trust store CurrentUser/CertificateAuthority: 110 -> 110; changed: False
+Trust store CurrentUser/Root: 54 -> 54; changed: False
+Trust store LocalMachine/CertificateAuthority: 96 -> 96; changed: False
+Trust store LocalMachine/Root: 54 -> 54; changed: False
+failed StartEnforcesTlsTrustAndSourcePrecedence(nodeOnly, False) (791ms)
+  [Test Failure] AssertionException: Expected to be 1
+but found 0
+
+at Assert.That(result.Exit).IsEqualTo(accepted ? 0 : 1)
+  from Q:\repos\ghcp-wt\g0004c\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be 1
+  but found 0
+  
+  at Assert.That(result.Exit).IsEqualTo(accepted ? 0 : 1)
+    at Ghcp.HostTests.UpstreamTrustTlsTests.StartEnforcesTlsTrustAndSourcePrecedence(String input, Boolean accepted, CancellationToken ct) in /_/tests/Ghcp.HostTests/UpstreamTrustTlsTests.cs:71
+    at Ghcp.HostTests.UpstreamTrustTlsTests.StartEnforcesTlsTrustAndSourcePrecedence(String input, Boolean accepted, CancellationToken ct) in /_/tests/Ghcp.HostTests/UpstreamTrustTlsTests.cs:105
+    at Ghcp.HostTests.UpstreamTrustTlsTests.StartEnforcesTlsTrustAndSourcePrecedence(String input, Boolean accepted, CancellationToken ct) in /_/tests/Ghcp.HostTests/UpstreamTrustTlsTests.cs:105
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+  Standard output
+    warn: Microsoft.AspNetCore.Server.Kestrel[0]
+          Overriding address(es) 'http://127.0.0.1:0'. Binding to endpoints defined via IConfiguration and/or UseKestrel() instead.
+    info: System.Net.Http.HttpClient.github.LogicalHandler[100]
+          Start processing HTTP request GET https://127.0.0.1:64704/copilot_internal/v2/token
+    info: System.Net.Http.HttpClient.github.ClientHandler[100]
+          Sending HTTP request GET https://127.0.0.1:64704/copilot_internal/v2/token
+    info: System.Net.Http.HttpClient.github.ClientHandler[101]
+          Received HTTP response headers after 136.0856ms - 200
+    info: System.Net.Http.HttpClient.github.LogicalHandler[101]
+          End processing HTTP request after 144.3503ms - 200
+    info: System.Net.Http.HttpClient.copilot.LogicalHandler[100]
+          Start processing HTTP request GET https://127.0.0.1:64704/models
+    info: System.Net.Http.HttpClient.copilot.ClientHandler[100]
+          Sending HTTP request GET https://127.0.0.1:64704/models
+    info: System.Net.Http.HttpClient.copilot.ClientHandler[101]
+          Received HTTP response headers after 32.4731ms - 200
+    info: System.Net.Http.HttpClient.copilot.LogicalHandler[101]
+          End processing HTTP request after 32.6274ms - 200
+    dbug: Microsoft.Extensions.Hosting.Internal.Host[1]
+          Hosting starting
+    dbug: Microsoft.AspNetCore.HostFiltering.HostFilteringMiddleware[7]
+          Middleware configuration started with options: {AllowedHosts = *, AllowEmptyHosts = True, IncludeFailureMessage = True}
+    dbug: Microsoft.AspNetCore.HostFiltering.HostFilteringMiddleware[0]
+          Wildcard detected, all requests with hosts will be allowed.
+    info: Microsoft.Hosting.Lifetime[14]
+          Now listening on: http://127.0.0.1:64705
+    dbug: Microsoft.AspNetCore.Hosting.Diagnostics[13]
+          Loaded hosting startup assembly Ghcp.HostTests
+    info: Microsoft.Hosting.Lifetime[0]
+          Application started. Press Ctrl+C to shut down.
+    info: Microsoft.Hosting.Lifetime[0]
+          Hosting environment: Production
+    info: Microsoft.Hosting.Lifetime[0]
+          Content root path: Q:\repos\ghcp-wt\g0004c\tests\Ghcp.HostTests\bin\Release\net11.0
+    dbug: Microsoft.Extensions.Hosting.Internal.Host[2]
+          Hosting started
+    dbug: Microsoft.AspNetCore.Server.Kestrel.Connections[39]
+          Connection id "0HNQSGGTB7UVD" accepted.
+    dbug: Microsoft.AspNetCore.Server.Kestrel.Connections[1]
+          Connection id "0HNQSGGTB7UVD" started.
+    info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+          Request starting HTTP/1.1 POST http://127.0.0.1:64705/chat/completions - application/json 975
+    dbug: Microsoft.AspNetCore.Routing.Matching.DfaMatcher[1001]
+          1 candidate(s) found for the request path '/chat/completions'
+    dbug: Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[1]
+          Request matched endpoint 'HTTP: POST /chat/completions => HandleAsync'
+    info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+          Executing endpoint 'HTTP: POST /chat/completions => HandleAsync'
+    dbug: Microsoft.AspNetCore.Server.Kestrel[25]
+          Connection id "0HNQSGGTB7UVD", Request id "0HNQSGGTB7UVD:00000001": started reading request body.
+    dbug: Microsoft.AspNetCore.Server.Kestrel[26]
+          Connection id "0HNQSGGTB7UVD", Request id "0HNQSGGTB7UVD:00000001": done reading request body.
+    info: System.Net.Http.HttpClient.copilot.LogicalHandler[100]
+          Start processing HTTP request POST https://127.0.0.1:64704/chat/completions
+    info: System.Net.Http.HttpClient.copilot.ClientHandler[100]
+          Sending HTTP request POST https://127.0.0.1:64704/chat/completions
+    info: System.Net.Http.HttpClient.copilot.ClientHandler[101]
+          Received HTTP response headers after 10.7403ms - 200
+    info: System.Net.Http.HttpClient.copilot.LogicalHandler[101]
+          End processing HTTP request after 10.8951ms - 200
+    info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+          Executed endpoint 'HTTP: POST /chat/completions => HandleAsync'
+    dbug: Microsoft.AspNetCore.Server.Kestrel.Connections[9]
+          Connection id "0HNQSGGTB7UVD" completed keep alive response.
+    info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+          Request finished HTTP/1.1 POST http://127.0.0.1:64705/chat/completions - 200 - application/json 35.7043ms
+    dbug: Microsoft.AspNetCore.Server.Kestrel.Transport.Sockets[6]
+          Connection id "0HNQSGGTB7UVD" received FIN.
+    dbug: Microsoft.AspNetCore.Server.Kestrel.Connections[10]
+          Connection id "0HNQSGGTB7UVD" disconnecting.
+    dbug: Microsoft.AspNetCore.Server.Kestrel.Transport.Sockets[7]
+          Connection id "0HNQSGGTB7UVD" sending FIN because: "The Socket transport's send loop completed gracefully."
+    info: Microsoft.Hosting.Lifetime[0]
+          Application is shutting down...
+    dbug: Microsoft.Extensions.Hosting.Internal.Host[3]
+          Hosting stopping
+    dbug: Microsoft.AspNetCore.Server.Kestrel.Connections[2]
+          Connection id "0HNQSGGTB7UVD" stopped.
+    dbug: Microsoft.Extensions.Hosting.Internal.Host[4]
+          Hosting stopped
+    
+    Trust store CurrentUser/CertificateAuthority: 110 -> 110; changed: False
+    Trust store CurrentUser/Root: 54 -> 54; changed: False
+    Trust store LocalMachine/CertificateAuthority: 96 -> 96; changed: False
+    Trust store LocalMachine/Root: 54 -> 54; changed: False
+    
+  Error output
+Q:\repos\ghcp-wt\g0004c\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) failed with 1 error(s) [+0/x1/?0] (1s 305ms)
+Exit code: 2
+
+  In process file artifacts produced:
+    - Q:\repos\ghcp-wt\g0004c\TestResults\Ghcp.HostTests-windows-net11.0-report.html
+
+Test run summary: Failed!
+  total: 1
+  failed: 1
+  succeeded: 0
+  skipped: 0
+  duration: 1s 679ms
+Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes
