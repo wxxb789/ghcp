@@ -1,12 +1,10 @@
-commit: 29dd83603c82b2480b84c24d8e557d6b9613b36c
-command: CI=false NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release -p:RestoreLockedMode=true --no-restore -- --treenode-filter "/*/*/CopilotChatWireRequestTests/StreamingPathMatchesDomPathForEveryFixture" --output detailed --show-test-results all
+commit: 52c5e8a2365a79f753a16c891d892187b09a3227
+command: env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release -p:RestoreLockedMode=true --no-restore -- --treenode-filter "/*/*/CopilotChatWireRequestTests/StreamingPathMatchesDomPathForEveryFixture" --output detailed --show-test-results all
 mutation: src/Ghcp/Kernel/JsonRewrite/JsonRewriteStream.Arrays.cs:42
 -                 PushIndex(entry.OriginalIndex);
 +                 PushIndex(index);
-working tree: Goal 0005 review r2 fix (uncommitted over 29dd836)
-
 Running tests from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-failed StreamingPathMatchesDomPathForEveryFixture (259ms)
+failed StreamingPathMatchesDomPathForEveryFixture (268ms)
   [Test Failure] AssertionException: Expected to be true, because legacy-function-after-removed-message: streaming {"model":"m","tools":[{"type":"function","function":{"name":"f","parameters":{}},"copilot_cache_control":{"type":"ephemeral"}}],"messages":[{"role":"user","content":"q"},{"role":"assistant","content":null},{"role":"function","content":"r"},{"role":"tool","tool_call_id":"call_fn_2","content":"next","copilot_cache_control":{"type":"ephemeral"}}]} dom {"model":"m","tools":[{"type":"function","function":{"name":"f","parameters":{}},"copilot_cache_control":{"type":"ephemeral"}}],"messages":[{"role":"user","content":"q"},{"role":"assistant","content":null,"tool_calls":[{"id":"call_fn_2","type":"function","function":{"name":"f","arguments":"{}"}}]},{"role":"tool","tool_call_id":"call_fn_2","content":"r","copilot_cache_control":{"type":"ephemeral"}},{"role":"user","content":"next"}]}
 but found False
 
@@ -18,7 +16,7 @@ at Assert.That(streaming.Body.Span.SequenceEqual(dom.Body.Span)).IsTrue().Becaus
   at Assert.That(streaming.Body.Span.SequenceEqual(dom.Body.Span)).IsTrue().Because("legacy-function-after-removed-message: streaming {"model":"m","tools":[{"type":"function","function":{"name":"f","parameters":{}},"copilot_cache_control":{"type":"ephemeral"}}],"messages":[{"role":"user","content":"q"},{"role":"assistant","content":null},{"role":"function","content":"r"},{"role":"tool","tool_call_id":"call_fn_2","content":"next","copilot_cache_control":{"type":"ephemeral"}}]} dom {"model":"m","tools":[{"type":"function","function":{"name":"f","parameters":{}},"copilot_cache_control":{"type":"ephemeral"}}],"messages":[{"role":"user","content":"q"},{"role":"assistant","content":null,"tool_calls":[{"id":"call_fn_2","type":"function","function":{"name":"f","arguments":"{}"}}]},{"role":"tool","tool_call_id":"call_fn_2","content":"r","copilot_cache_control":{"type":"ephemeral"}},{"role":"user","content":"next"}]}")
     at Ghcp.CodecTests.CopilotChatWireRequestTests.StreamingPathMatchesDomPathForEveryFixture(CancellationToken ct) in Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\CopilotChatWireRequestTests.cs:150
        --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
-Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) failed with 1 error(s) [+0/x1/?0] (1s 208ms)
+Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) failed with 1 error(s) [+0/x1/?0] (1s 197ms)
 Exit code: 2
 
   In process file artifacts produced:
@@ -29,5 +27,5 @@ Test run summary: Failed!
   failed: 1
   succeeded: 0
   skipped: 0
-  duration: 1s 743ms
+  duration: 1s 546ms
 Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes

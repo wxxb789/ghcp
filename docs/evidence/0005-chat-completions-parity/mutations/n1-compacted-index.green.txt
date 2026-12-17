@@ -1,12 +1,10 @@
-commit: 29dd83603c82b2480b84c24d8e557d6b9613b36c
-command: CI=false NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release -p:RestoreLockedMode=true --no-restore -- --treenode-filter "/*/*/CopilotChatWireRequestTests/StreamingPathMatchesDomPathForEveryFixture" --output detailed --show-test-results all
+commit: 52c5e8a2365a79f753a16c891d892187b09a3227
+command: env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release -p:RestoreLockedMode=true --no-restore -- --treenode-filter "/*/*/CopilotChatWireRequestTests/StreamingPathMatchesDomPathForEveryFixture" --output detailed --show-test-results all
 restored: src/Ghcp/Kernel/JsonRewrite/JsonRewriteStream.Arrays.cs:42
-working tree: Goal 0005 review r2 fix (uncommitted over 29dd836)
-
 Running tests from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed StreamingPathMatchesDomPathForEveryFixture (483ms)
+passed StreamingPathMatchesDomPathForEveryFixture (406ms)
   from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) passed [+1/x0/?0] (1s 333ms)
+Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) passed [+1/x0/?0] (1s 313ms)
 
   In process file artifacts produced:
     - Q:\repos\ghcp-wt\g0005\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
@@ -16,4 +14,4 @@ Test run summary: Passed!
   failed: 0
   succeeded: 1
   skipped: 0
-  duration: 1s 700ms
+  duration: 1s 732ms

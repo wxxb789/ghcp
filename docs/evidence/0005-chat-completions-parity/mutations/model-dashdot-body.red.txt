@@ -1,11 +1,10 @@
-commit: de74e8ba95e7e058e2b1f8b4f965bbda5baa5c8d
-command: env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 timeout 240 dotnet test tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release -p:RestoreLockedMode=true -- --treenode-filter "/*/*/ChatParityTests/DashDotModelIdIsResolvedInTheRequestBody" --output detailed --show-test-results all
-mutation: src/Ghcp/Features/CopilotChatWire/CopilotChatPatchPlan.cs:100
+commit: 52c5e8a2365a79f753a16c891d892187b09a3227
+command: env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet test tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release -p:RestoreLockedMode=true --no-restore -- --treenode-filter "/*/*/ChatParityTests/DashDotModelIdIsResolvedInTheRequestBody" --output detailed --show-test-results all
+mutation: src/Ghcp/Features/CopilotChatWire/CopilotChatPatchPlan.cs:151
 -         if (resolution.Changed)
 +         if (resolution.Changed && resolution.ResolvedModel.Length < 0)
-
 Running tests from Q:\repos\ghcp-wt\g0005\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
-failed DashDotModelIdIsResolvedInTheRequestBody (142ms)
+failed DashDotModelIdIsResolvedInTheRequestBody (135ms)
   [Test Failure] AssertionException: Expected to be true, because {"model":"claude-opus-5-5","messages":[{"role":"user","content":"x"}],"max_completion_tokens":32000}
 but found False
 
@@ -15,10 +14,10 @@ at Assert.That(body.Contains("\"model\":\"claude-opus-5.5\"", StringComparison.O
   but found False
   
   at Assert.That(body.Contains("\"model\":\"claude-opus-5.5\"", StringComparison.Ordinal)).IsTrue().Because("{"model":"claude-opus-5-5","messages":[{"role":"user","content":"x"}],"max_completion_tokens":32000}")
-    at Ghcp.HostTests.ChatParityTests.DashDotModelIdIsResolvedInTheRequestBody(CancellationToken ct) in Q:\repos\ghcp-wt\g0005\tests\Ghcp.HostTests\ChatParityTests.cs:59
-    at Ghcp.HostTests.ChatParityTests.DashDotModelIdIsResolvedInTheRequestBody(CancellationToken ct) in Q:\repos\ghcp-wt\g0005\tests\Ghcp.HostTests\ChatParityTests.cs:60
+    at Ghcp.HostTests.ChatParityTests.DashDotModelIdIsResolvedInTheRequestBody(CancellationToken ct) in Q:\repos\ghcp-wt\g0005\tests\Ghcp.HostTests\ChatParityTests.cs:94
+    at Ghcp.HostTests.ChatParityTests.DashDotModelIdIsResolvedInTheRequestBody(CancellationToken ct) in Q:\repos\ghcp-wt\g0005\tests\Ghcp.HostTests\ChatParityTests.cs:95
        --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
-Q:\repos\ghcp-wt\g0005\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) failed with 1 error(s) [+0/x1/?0] (809ms)
+Q:\repos\ghcp-wt\g0005\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) failed with 1 error(s) [+0/x1/?0] (811ms)
 Exit code: 2
 
   In process file artifacts produced:
@@ -29,5 +28,5 @@ Test run summary: Failed!
   failed: 1
   succeeded: 0
   skipped: 0
-  duration: 1s 226ms
+  duration: 1s 236ms
 Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes

@@ -1,257 +1,150 @@
-commit: de74e8ba95e7e058e2b1f8b4f965bbda5baa5c8d
-command: env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 timeout 240 dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release -p:RestoreLockedMode=true -- --treenode-filter "/*/*/OpenAiChatRequestValidatorTests/InvalidFixtureMatchesOracle" --output detailed --show-test-results all
-mutation: src/Ghcp/Features/OpenAiChatProtocol/OpenAiChatRequestValidator.cs:78
+commit: 52c5e8a2365a79f753a16c891d892187b09a3227
+command: env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release -p:RestoreLockedMode=true --no-restore -- --treenode-filter "/*/*/OpenAiChatRequestValidatorTests/InvalidFixtureMatchesOracle" --output detailed --show-test-results all
+mutation: src/Ghcp/Features/OpenAiChatProtocol/OpenAiChatRequestValidator.cs:95
 -         foreach (Issue issue in issues)
 +         foreach (Issue issue in issues.AsEnumerable().Reverse())
-
 Running tests from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed InvalidFixtureMatchesOracle(seed-float) (64ms)
+passed InvalidFixtureMatchesOracle(msg-tool-calls-system) (59ms)
   from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed InvalidFixtureMatchesOracle(response-format-text) (95ms)
+passed InvalidFixtureMatchesOracle(root-null) (87ms)
+  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed InvalidFixtureMatchesOracle(response-format-missing-type) (87ms)
+  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed InvalidFixtureMatchesOracle(stop-number) (87ms)
+  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed InvalidFixtureMatchesOracle(seed-float) (87ms)
+  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed InvalidFixtureMatchesOracle(root-array) (87ms)
   from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
 passed InvalidFixtureMatchesOracle(presence-high) (60ms)
   from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed InvalidFixtureMatchesOracle(seed-string) (65ms)
+passed InvalidFixtureMatchesOracle(root-number) (87ms)
   from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed InvalidFixtureMatchesOracle(n-float) (69ms)
+passed InvalidFixtureMatchesOracle(msg-tool-no-id) (63ms)
   from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed InvalidFixtureMatchesOracle(response-format-string) (94ms)
+passed InvalidFixtureMatchesOracle(seed-string) (87ms)
   from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed InvalidFixtureMatchesOracle(response-format-missing-type) (94ms)
+passed InvalidFixtureMatchesOracle(ct-form) (87ms)
   from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed InvalidFixtureMatchesOracle(root-array) (94ms)
+passed InvalidFixtureMatchesOracle(response-format-string) (87ms)
   from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed InvalidFixtureMatchesOracle(n-zero) (94ms)
+passed InvalidFixtureMatchesOracle(root-bool) (87ms)
   from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed InvalidFixtureMatchesOracle(root-bool) (95ms)
+passed InvalidFixtureMatchesOracle(seed-2p53) (87ms)
   from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed InvalidFixtureMatchesOracle(stop-number) (94ms)
+passed InvalidFixtureMatchesOracle(response-format-json-schema) (87ms)
   from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed InvalidFixtureMatchesOracle(root-string) (94ms)
+passed InvalidFixtureMatchesOracle(reasoning-number) (87ms)
   from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed InvalidFixtureMatchesOracle(n-2p53) (63ms)
+passed InvalidFixtureMatchesOracle(stream-string) (87ms)
   from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed InvalidFixtureMatchesOracle(root-null) (94ms)
+passed InvalidFixtureMatchesOracle(n-neg) (98ms)
   from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed InvalidFixtureMatchesOracle(root-number) (94ms)
+passed InvalidFixtureMatchesOracle(msg-tool-calls-user) (94ms)
   from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed InvalidFixtureMatchesOracle(n-neg) (111ms)
+passed InvalidFixtureMatchesOracle(response-format-text) (124ms)
   from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed InvalidFixtureMatchesOracle(reasoning-bad) (136ms)
+passed InvalidFixtureMatchesOracle(root-string) (124ms)
   from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed InvalidFixtureMatchesOracle(msg-tool-calls-system) (104ms)
+passed InvalidFixtureMatchesOracle(n-2p53) (101ms)
   from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed InvalidFixtureMatchesOracle(msg-tool-id-number) (105ms)
+passed InvalidFixtureMatchesOracle(n-float) (102ms)
   from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed InvalidFixtureMatchesOracle(reasoning-number) (137ms)
+passed InvalidFixtureMatchesOracle(msg-tool-id-number) (98ms)
   from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed InvalidFixtureMatchesOracle(msg-tool-call-name-empty) (102ms)
+passed InvalidFixtureMatchesOracle(n-zero) (96ms)
   from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed InvalidFixtureMatchesOracle(msg-tool-calls-absent-name) (101ms)
+passed InvalidFixtureMatchesOracle(msg-tool-calls-null-user) (94ms)
   from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed InvalidFixtureMatchesOracle(stream-string) (137ms)
+passed InvalidFixtureMatchesOracle(msg-tool-calls-string) (96ms)
   from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed InvalidFixtureMatchesOracle(msg-tool-no-id) (107ms)
+passed InvalidFixtureMatchesOracle(msg-tool-calls-absent-name) (95ms)
   from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed InvalidFixtureMatchesOracle(response-format-json-schema) (137ms)
+passed InvalidFixtureMatchesOracle(msg-tool-call-missing-id) (92ms)
   from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed InvalidFixtureMatchesOracle(msg-tool-calls-user) (114ms)
+passed InvalidFixtureMatchesOracle(reasoning-bad) (91ms)
   from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed InvalidFixtureMatchesOracle(ct-form) (94ms)
+passed InvalidFixtureMatchesOracle(msg-tool-call-name-empty) (91ms)
   from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed InvalidFixtureMatchesOracle(msg-tool-call-missing-id) (106ms)
+passed InvalidFixtureMatchesOracle(temperature-string) (4ms)
   from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed InvalidFixtureMatchesOracle(msg-tool-calls-null-user) (113ms)
+passed InvalidFixtureMatchesOracle(msg-tool-call-missing-fn) (4ms)
   from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed InvalidFixtureMatchesOracle(msg-tool-calls-string) (102ms)
+passed InvalidFixtureMatchesOracle(msg-tool-empty-id) (4ms)
   from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-failed InvalidFixtureMatchesOracle(stop-array-number) (111ms)
-  [Test Failure] AssertionException: Expected to be 1
-but found 2
-
-at Assert.That(actual.Count).IsEqualTo(expected.GetArrayLength())
+passed InvalidFixtureMatchesOracle(n-string) (4ms)
   from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be 1
-  but found 2
-  
-  at Assert.That(actual.Count).IsEqualTo(expected.GetArrayLength())
-    at Ghcp.CodecTests.OpenAiChatRequestValidatorTests.AssertPathAsync(IReadOnlyList`1 actual, JsonElement expected) in Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\OpenAiChatRequestValidatorTests.cs:215
-    at Ghcp.CodecTests.OpenAiChatRequestValidatorTests.InvalidFixtureMatchesOracle(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\OpenAiChatRequestValidatorTests.cs:73
-       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
-passed InvalidFixtureMatchesOracle(seed-2p53) (154ms)
+passed InvalidFixtureMatchesOracle(temperature-high) (5ms)
   from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed InvalidFixtureMatchesOracle(n-string) (16ms)
+passed InvalidFixtureMatchesOracle(tools-string) (5ms)
   from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed InvalidFixtureMatchesOracle(temperature-string) (24ms)
+passed InvalidFixtureMatchesOracle(tool-params-string) (5ms)
   from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed InvalidFixtureMatchesOracle(tool-params-string) (23ms)
+passed InvalidFixtureMatchesOracle(tool-params-missing) (6ms)
   from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed InvalidFixtureMatchesOracle(tool-params-missing) (21ms)
+passed InvalidFixtureMatchesOracle(top-p-high) (5ms)
   from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed InvalidFixtureMatchesOracle(tool-name-empty) (26ms)
+passed InvalidFixtureMatchesOracle(tool-name-missing) (6ms)
   from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed InvalidFixtureMatchesOracle(top-k-plus-model-number) (19ms)
+passed InvalidFixtureMatchesOracle(tool-params-type-string) (6ms)
   from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed InvalidFixtureMatchesOracle(tool-params-type-string) (23ms)
+passed InvalidFixtureMatchesOracle(top-k-null) (3ms)
   from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed InvalidFixtureMatchesOracle(tools-string) (21ms)
+passed InvalidFixtureMatchesOracle(tool-missing-fn) (7ms)
   from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed InvalidFixtureMatchesOracle(temperature-high) (29ms)
+passed InvalidFixtureMatchesOracle(temperature-low) (3ms)
   from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed InvalidFixtureMatchesOracle(top-p-high) (18ms)
+passed InvalidFixtureMatchesOracle(top-k-plus-model-number) (3ms)
   from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed InvalidFixtureMatchesOracle(tool-missing-fn) (22ms)
+passed InvalidFixtureMatchesOracle(tool-fn-string) (2ms)
   from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed InvalidFixtureMatchesOracle(top-p-low) (17ms)
+passed InvalidFixtureMatchesOracle(tool-name-empty) (8ms)
   from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed InvalidFixtureMatchesOracle(top-k-null) (17ms)
+passed InvalidFixtureMatchesOracle(tools-object) (9ms)
   from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed InvalidFixtureMatchesOracle(temperature-low) (17ms)
+passed InvalidFixtureMatchesOracle(thinking-neg) (3ms)
   from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed InvalidFixtureMatchesOracle(tool-fn-string) (17ms)
+passed InvalidFixtureMatchesOracle(thinking-float) (2ms)
   from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed InvalidFixtureMatchesOracle(tools-object) (25ms)
+passed InvalidFixtureMatchesOracle(thinking-string) (3ms)
   from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed InvalidFixtureMatchesOracle(tool-choice-undeclared) (17ms)
-  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed InvalidFixtureMatchesOracle(thinking-2p53) (16ms)
-  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed InvalidFixtureMatchesOracle(thinking-float) (16ms)
-  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed InvalidFixtureMatchesOracle(thinking-string) (12ms)
-  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed InvalidFixtureMatchesOracle(tool-name-missing) (9ms)
-  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed InvalidFixtureMatchesOracle(tool-bad-type) (7ms)
-  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed InvalidFixtureMatchesOracle(thinking-zero) (8ms)
-  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed InvalidFixtureMatchesOracle(tool-desc-number) (7ms)
-  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed InvalidFixtureMatchesOracle(msg-tool-call-missing-fn) (35ms)
-  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-failed InvalidFixtureMatchesOracle(top-k-plus-model-empty) (26ms)
-  [Test Failure] AssertionException: Expected to be equal to "too_small", because top-k-plus-model-empty detail 0
-but received "custom"
-
-at Assert.That(actualDetail.Code).IsEqualTo(expectedDetail.GetProperty("code").GetString()).Because("top-k-plus-model-empty detail 0")
-  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to "too_small", because top-k-plus-model-empty detail 0
-  but received "custom"
-  
-  at Assert.That(actualDetail.Code).IsEqualTo(expectedDetail.GetProperty("code").GetString()).Because("top-k-plus-model-empty detail 0")
-    at Ghcp.CodecTests.OpenAiChatRequestValidatorTests.InvalidFixtureMatchesOracle(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\OpenAiChatRequestValidatorTests.cs:72
-       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
-failed InvalidFixtureMatchesOracle(top-k-plus-temp) (11ms)
-  [Test Failure] AssertionException: Expected to be equal to "too_big", because top-k-plus-temp detail 0
-but received "custom"
-
-at Assert.That(actualDetail.Code).IsEqualTo(expectedDetail.GetProperty("code").GetString()).Because("top-k-plus-temp detail 0")
-  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to "too_big", because top-k-plus-temp detail 0
-  but received "custom"
-  
-  at Assert.That(actualDetail.Code).IsEqualTo(expectedDetail.GetProperty("code").GetString()).Because("top-k-plus-temp detail 0")
-    at Ghcp.CodecTests.OpenAiChatRequestValidatorTests.InvalidFixtureMatchesOracle(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\OpenAiChatRequestValidatorTests.cs:72
-       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
-failed InvalidFixtureMatchesOracle(tool-choice-name-empty-undeclared) (8ms)
-  [Test Failure] AssertionException: Expected to be equal to "too_small", because tool-choice-name-empty-undeclared detail 0
-but received "custom"
-
-at Assert.That(actualDetail.Code).IsEqualTo(expectedDetail.GetProperty("code").GetString()).Because("tool-choice-name-empty-undeclared detail 0")
-  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to "too_small", because tool-choice-name-empty-undeclared detail 0
-  but received "custom"
-  
-  at Assert.That(actualDetail.Code).IsEqualTo(expectedDetail.GetProperty("code").GetString()).Because("tool-choice-name-empty-undeclared detail 0")
-    at Ghcp.CodecTests.OpenAiChatRequestValidatorTests.InvalidFixtureMatchesOracle(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\OpenAiChatRequestValidatorTests.cs:72
-       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
-failed InvalidFixtureMatchesOracle(tool-choice-name-empty-declared) (2ms)
-  [Test Failure] AssertionException: Expected to be equal to "too_small", because tool-choice-name-empty-declared detail 0
-but received "custom"
-
-at Assert.That(actualDetail.Code).IsEqualTo(expectedDetail.GetProperty("code").GetString()).Because("tool-choice-name-empty-declared detail 0")
-  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to "too_small", because tool-choice-name-empty-declared detail 0
-  but received "custom"
-  
-  at Assert.That(actualDetail.Code).IsEqualTo(expectedDetail.GetProperty("code").GetString()).Because("tool-choice-name-empty-declared detail 0")
-    at Ghcp.CodecTests.OpenAiChatRequestValidatorTests.InvalidFixtureMatchesOracle(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\OpenAiChatRequestValidatorTests.cs:72
-       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
-passed InvalidFixtureMatchesOracle(msg-tool-call-id-number) (3ms)
-  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-failed InvalidFixtureMatchesOracle(tool-choice-number) (6ms)
-  [Test Failure] AssertionException: Expected to be equal to "invalid_value", because tool-choice-number detail 0
-but received "invalid_type"
-
-at Assert.That(actualDetail.Code).IsEqualTo(expectedDetail.GetProperty("code").GetString()).Because("tool-choice-number detail 0")
-  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to "invalid_value", because tool-choice-number detail 0
-  but received "invalid_type"
-  
-  at Assert.That(actualDetail.Code).IsEqualTo(expectedDetail.GetProperty("code").GetString()).Because("tool-choice-number detail 0")
-    at Ghcp.CodecTests.OpenAiChatRequestValidatorTests.InvalidFixtureMatchesOracle(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\OpenAiChatRequestValidatorTests.cs:72
-       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
-failed InvalidFixtureMatchesOracle(tool-choice-bad) (8ms)
-  [Test Failure] AssertionException: Expected to be equal to "invalid_value", because tool-choice-bad detail 0
-but received "invalid_type"
-
-at Assert.That(actualDetail.Code).IsEqualTo(expectedDetail.GetProperty("code").GetString()).Because("tool-choice-bad detail 0")
-  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to "invalid_value", because tool-choice-bad detail 0
-  but received "invalid_type"
-  
-  at Assert.That(actualDetail.Code).IsEqualTo(expectedDetail.GetProperty("code").GetString()).Because("tool-choice-bad detail 0")
-    at Ghcp.CodecTests.OpenAiChatRequestValidatorTests.InvalidFixtureMatchesOracle(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\OpenAiChatRequestValidatorTests.cs:72
-       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
-passed InvalidFixtureMatchesOracle(legacy-function-call-type-number) (3ms)
-  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed InvalidFixtureMatchesOracle(msg-tool-call-args-number) (3ms)
-  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-failed InvalidFixtureMatchesOracle(top-k-plus-tool-choice) (28ms)
-  [Test Failure] AssertionException: Expected to be 1
-but found 3
-
-at Assert.That(actual.Count).IsEqualTo(expected.GetArrayLength())
-  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be 1
-  but found 3
-  
-  at Assert.That(actual.Count).IsEqualTo(expected.GetArrayLength())
-    at Ghcp.CodecTests.OpenAiChatRequestValidatorTests.AssertPathAsync(IReadOnlyList`1 actual, JsonElement expected) in Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\OpenAiChatRequestValidatorTests.cs:215
-    at Ghcp.CodecTests.OpenAiChatRequestValidatorTests.InvalidFixtureMatchesOracle(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\OpenAiChatRequestValidatorTests.cs:73
-       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
-passed InvalidFixtureMatchesOracle(legacy-function-call-undeclared) (3ms)
-  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed InvalidFixtureMatchesOracle(legacy-function-call-undeclared-with-functions) (4ms)
-  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-failed InvalidFixtureMatchesOracle(tool-choice-object-missing-fn) (6ms)
-  [Test Failure] AssertionException: Expected to be equal to "invalid_value", because tool-choice-object-missing-fn detail 0
-but received "invalid_type"
-
-at Assert.That(actualDetail.Code).IsEqualTo(expectedDetail.GetProperty("code").GetString()).Because("tool-choice-object-missing-fn detail 0")
-  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to "invalid_value", because tool-choice-object-missing-fn detail 0
-  but received "invalid_type"
-  
-  at Assert.That(actualDetail.Code).IsEqualTo(expectedDetail.GetProperty("code").GetString()).Because("tool-choice-object-missing-fn detail 0")
-    at Ghcp.CodecTests.OpenAiChatRequestValidatorTests.InvalidFixtureMatchesOracle(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\OpenAiChatRequestValidatorTests.cs:72
-       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
-passed InvalidFixtureMatchesOracle(legacy-function-no-name) (3ms)
-  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed InvalidFixtureMatchesOracle(legacy-functions-params-string) (3ms)
-  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed InvalidFixtureMatchesOracle(legacy-functions-string) (3ms)
-  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed InvalidFixtureMatchesOracle(logit-bias-string) (3ms)
-  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed InvalidFixtureMatchesOracle(logit-bias-key) (3ms)
-  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed InvalidFixtureMatchesOracle(logit-bias-value-low) (2ms)
-  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed InvalidFixtureMatchesOracle(logit-bias-value-string) (3ms)
-  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-failed InvalidFixtureMatchesOracle(legacy-function-empty-name) (7ms)
+passed InvalidFixtureMatchesOracle(tool-choice-undeclared) (4ms)
+  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed InvalidFixtureMatchesOracle(tool-bad-type) (2ms)
+  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed InvalidFixtureMatchesOracle(top-p-low) (8ms)
+  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed InvalidFixtureMatchesOracle(tool-desc-number) (2ms)
+  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed InvalidFixtureMatchesOracle(thinking-2p53) (9ms)
+  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed InvalidFixtureMatchesOracle(thinking-zero) (10ms)
+  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed InvalidFixtureMatchesOracle(msg-tool-call-id-number) (6ms)
+  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed InvalidFixtureMatchesOracle(tool-choice-undeclared-plus-ok-tools) (9ms)
+  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed InvalidFixtureMatchesOracle(msg-tool-call-args-number) (9ms)
+  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed InvalidFixtureMatchesOracle(legacy-function-call-type-number) (11ms)
+  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed InvalidFixtureMatchesOracle(legacy-function-call-undeclared-with-functions) (11ms)
+  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed InvalidFixtureMatchesOracle(msg-tool-call-bad-type) (13ms)
+  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed InvalidFixtureMatchesOracle(legacy-function-no-name) (12ms)
+  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed InvalidFixtureMatchesOracle(legacy-functions-name-empty) (13ms)
+  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed InvalidFixtureMatchesOracle(legacy-function-call-name-missing) (13ms)
+  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed InvalidFixtureMatchesOracle(legacy-function-call-undeclared) (15ms)
+  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed InvalidFixtureMatchesOracle(legacy-functions-params-string) (15ms)
+  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed InvalidFixtureMatchesOracle(legacy-functions-string) (15ms)
+  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+failed InvalidFixtureMatchesOracle(legacy-function-empty-name) (9ms)
   [Test Failure] AssertionException: Expected to be equal to "too_small", because legacy-function-empty-name detail 0
 but received "custom"
 
@@ -261,37 +154,45 @@ at Assert.That(actualDetail.Code).IsEqualTo(expectedDetail.GetProperty("code").G
   but received "custom"
   
   at Assert.That(actualDetail.Code).IsEqualTo(expectedDetail.GetProperty("code").GetString()).Because("legacy-function-empty-name detail 0")
-    at Ghcp.CodecTests.OpenAiChatRequestValidatorTests.InvalidFixtureMatchesOracle(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\OpenAiChatRequestValidatorTests.cs:72
+    at Ghcp.CodecTests.OpenAiChatRequestValidatorTests.InvalidFixtureMatchesOracle(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\OpenAiChatRequestValidatorTests.cs:80
        --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
-passed InvalidFixtureMatchesOracle(legacy-function-call-name-missing) (7ms)
+failed InvalidFixtureMatchesOracle(tool-choice-bad) (15ms)
+  [Test Failure] AssertionException: Expected to be equal to "invalid_value", because tool-choice-bad detail 0
+but received "invalid_type"
+
+at Assert.That(actualDetail.Code).IsEqualTo(expectedDetail.GetProperty("code").GetString()).Because("tool-choice-bad detail 0")
   from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed InvalidFixtureMatchesOracle(msg-tool-empty-id) (49ms)
-  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed InvalidFixtureMatchesOracle(logit-bias-value-high) (7ms)
-  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed InvalidFixtureMatchesOracle(legacy-functions-name-empty) (9ms)
-  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed InvalidFixtureMatchesOracle(msg-tool-call-bad-type) (13ms)
-  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-failed InvalidFixtureMatchesOracle(tool-choice-name-empty) (21ms)
-  [Test Failure] AssertionException: Expected to be equal to "too_small", because tool-choice-name-empty detail 0
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to "invalid_value", because tool-choice-bad detail 0
+  but received "invalid_type"
+  
+  at Assert.That(actualDetail.Code).IsEqualTo(expectedDetail.GetProperty("code").GetString()).Because("tool-choice-bad detail 0")
+    at Ghcp.CodecTests.OpenAiChatRequestValidatorTests.InvalidFixtureMatchesOracle(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\OpenAiChatRequestValidatorTests.cs:80
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed InvalidFixtureMatchesOracle(top-k-plus-temp) (18ms)
+  [Test Failure] AssertionException: Expected to be equal to "too_big", because top-k-plus-temp detail 0
 but received "custom"
 
-at Assert.That(actualDetail.Code).IsEqualTo(expectedDetail.GetProperty("code").GetString()).Because("tool-choice-name-empty detail 0")
+at Assert.That(actualDetail.Code).IsEqualTo(expectedDetail.GetProperty("code").GetString()).Because("top-k-plus-temp detail 0")
   from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to "too_small", because tool-choice-name-empty detail 0
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to "too_big", because top-k-plus-temp detail 0
   but received "custom"
   
-  at Assert.That(actualDetail.Code).IsEqualTo(expectedDetail.GetProperty("code").GetString()).Because("tool-choice-name-empty detail 0")
-    at Ghcp.CodecTests.OpenAiChatRequestValidatorTests.InvalidFixtureMatchesOracle(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\OpenAiChatRequestValidatorTests.cs:72
+  at Assert.That(actualDetail.Code).IsEqualTo(expectedDetail.GetProperty("code").GetString()).Because("top-k-plus-temp detail 0")
+    at Ghcp.CodecTests.OpenAiChatRequestValidatorTests.InvalidFixtureMatchesOracle(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\OpenAiChatRequestValidatorTests.cs:80
        --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
-passed InvalidFixtureMatchesOracle(tool-choice-undeclared-plus-ok-tools) (16ms)
+failed InvalidFixtureMatchesOracle(top-k-plus-model-empty) (23ms)
+  [Test Failure] AssertionException: Expected to be equal to "too_small", because top-k-plus-model-empty detail 0
+but received "custom"
+
+at Assert.That(actualDetail.Code).IsEqualTo(expectedDetail.GetProperty("code").GetString()).Because("top-k-plus-model-empty detail 0")
   from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed InvalidFixtureMatchesOracle(legacy-functions-params-type-string) (10ms)
-  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed InvalidFixtureMatchesOracle(thinking-neg) (35ms)
-  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-failed InvalidFixtureMatchesOracle(tool-choice-object-bad-type) (20ms)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to "too_small", because top-k-plus-model-empty detail 0
+  but received "custom"
+  
+  at Assert.That(actualDetail.Code).IsEqualTo(expectedDetail.GetProperty("code").GetString()).Because("top-k-plus-model-empty detail 0")
+    at Ghcp.CodecTests.OpenAiChatRequestValidatorTests.InvalidFixtureMatchesOracle(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\OpenAiChatRequestValidatorTests.cs:80
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed InvalidFixtureMatchesOracle(tool-choice-object-bad-type) (12ms)
   [Test Failure] AssertionException: Expected to be 1
 but found 2
 
@@ -301,185 +202,110 @@ at Assert.That(actual.Count).IsEqualTo(expected.GetArrayLength())
   but found 2
   
   at Assert.That(actual.Count).IsEqualTo(expected.GetArrayLength())
-    at Ghcp.CodecTests.OpenAiChatRequestValidatorTests.AssertPathAsync(IReadOnlyList`1 actual, JsonElement expected) in Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\OpenAiChatRequestValidatorTests.cs:215
-    at Ghcp.CodecTests.OpenAiChatRequestValidatorTests.InvalidFixtureMatchesOracle(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\OpenAiChatRequestValidatorTests.cs:73
+    at Ghcp.CodecTests.OpenAiChatRequestValidatorTests.AssertPathAsync(IReadOnlyList`1 actual, JsonElement expected) in Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\OpenAiChatRequestValidatorTests.cs:244
+    at Ghcp.CodecTests.OpenAiChatRequestValidatorTests.InvalidFixtureMatchesOracle(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\OpenAiChatRequestValidatorTests.cs:81
        --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
-passed InvalidFixtureMatchesOracle(freq-low) (2ms)
+failed InvalidFixtureMatchesOracle(stop-array-number) (154ms)
+  [Test Failure] AssertionException: Expected to be 1
+but found 2
+
+at Assert.That(actual.Count).IsEqualTo(expected.GetArrayLength())
   from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed InvalidFixtureMatchesOracle(ct-text) (5ms)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be 1
+  but found 2
+  
+  at Assert.That(actual.Count).IsEqualTo(expected.GetArrayLength())
+    at Ghcp.CodecTests.OpenAiChatRequestValidatorTests.AssertPathAsync(IReadOnlyList`1 actual, JsonElement expected) in Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\OpenAiChatRequestValidatorTests.cs:244
+    at Ghcp.CodecTests.OpenAiChatRequestValidatorTests.InvalidFixtureMatchesOracle(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\OpenAiChatRequestValidatorTests.cs:81
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed InvalidFixtureMatchesOracle(top-k-plus-tool-choice) (18ms)
+  [Test Failure] AssertionException: Expected to be 1
+but found 3
+
+at Assert.That(actual.Count).IsEqualTo(expected.GetArrayLength())
+  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be 1
+  but found 3
+  
+  at Assert.That(actual.Count).IsEqualTo(expected.GetArrayLength())
+    at Ghcp.CodecTests.OpenAiChatRequestValidatorTests.AssertPathAsync(IReadOnlyList`1 actual, JsonElement expected) in Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\OpenAiChatRequestValidatorTests.cs:244
+    at Ghcp.CodecTests.OpenAiChatRequestValidatorTests.InvalidFixtureMatchesOracle(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\OpenAiChatRequestValidatorTests.cs:81
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed InvalidFixtureMatchesOracle(tool-choice-number) (12ms)
+  [Test Failure] AssertionException: Expected to be equal to "invalid_value", because tool-choice-number detail 0
+but received "invalid_type"
+
+at Assert.That(actualDetail.Code).IsEqualTo(expectedDetail.GetProperty("code").GetString()).Because("tool-choice-number detail 0")
+  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to "invalid_value", because tool-choice-number detail 0
+  but received "invalid_type"
+  
+  at Assert.That(actualDetail.Code).IsEqualTo(expectedDetail.GetProperty("code").GetString()).Because("tool-choice-number detail 0")
+    at Ghcp.CodecTests.OpenAiChatRequestValidatorTests.InvalidFixtureMatchesOracle(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\OpenAiChatRequestValidatorTests.cs:80
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed InvalidFixtureMatchesOracle(tool-choice-name-empty) (12ms)
+  [Test Failure] AssertionException: Expected to be equal to "too_small", because tool-choice-name-empty detail 0
+but received "custom"
+
+at Assert.That(actualDetail.Code).IsEqualTo(expectedDetail.GetProperty("code").GetString()).Because("tool-choice-name-empty detail 0")
+  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to "too_small", because tool-choice-name-empty detail 0
+  but received "custom"
+  
+  at Assert.That(actualDetail.Code).IsEqualTo(expectedDetail.GetProperty("code").GetString()).Because("tool-choice-name-empty detail 0")
+    at Ghcp.CodecTests.OpenAiChatRequestValidatorTests.InvalidFixtureMatchesOracle(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\OpenAiChatRequestValidatorTests.cs:80
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed InvalidFixtureMatchesOracle(tool-choice-name-empty-undeclared) (12ms)
+  [Test Failure] AssertionException: Expected to be equal to "too_small", because tool-choice-name-empty-undeclared detail 0
+but received "custom"
+
+at Assert.That(actualDetail.Code).IsEqualTo(expectedDetail.GetProperty("code").GetString()).Because("tool-choice-name-empty-undeclared detail 0")
+  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to "too_small", because tool-choice-name-empty-undeclared detail 0
+  but received "custom"
+  
+  at Assert.That(actualDetail.Code).IsEqualTo(expectedDetail.GetProperty("code").GetString()).Because("tool-choice-name-empty-undeclared detail 0")
+    at Ghcp.CodecTests.OpenAiChatRequestValidatorTests.InvalidFixtureMatchesOracle(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\OpenAiChatRequestValidatorTests.cs:80
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed InvalidFixtureMatchesOracle(tool-choice-object-missing-fn) (12ms)
+  [Test Failure] AssertionException: Expected to be equal to "invalid_value", because tool-choice-object-missing-fn detail 0
+but received "invalid_type"
+
+at Assert.That(actualDetail.Code).IsEqualTo(expectedDetail.GetProperty("code").GetString()).Because("tool-choice-object-missing-fn detail 0")
+  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to "invalid_value", because tool-choice-object-missing-fn detail 0
+  but received "invalid_type"
+  
+  at Assert.That(actualDetail.Code).IsEqualTo(expectedDetail.GetProperty("code").GetString()).Because("tool-choice-object-missing-fn detail 0")
+    at Ghcp.CodecTests.OpenAiChatRequestValidatorTests.InvalidFixtureMatchesOracle(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\OpenAiChatRequestValidatorTests.cs:80
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed InvalidFixtureMatchesOracle(tool-choice-name-empty-declared) (12ms)
+  [Test Failure] AssertionException: Expected to be equal to "too_small", because tool-choice-name-empty-declared detail 0
+but received "custom"
+
+at Assert.That(actualDetail.Code).IsEqualTo(expectedDetail.GetProperty("code").GetString()).Because("tool-choice-name-empty-declared detail 0")
+  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to "too_small", because tool-choice-name-empty-declared detail 0
+  but received "custom"
+  
+  at Assert.That(actualDetail.Code).IsEqualTo(expectedDetail.GetProperty("code").GetString()).Because("tool-choice-name-empty-declared detail 0")
+    at Ghcp.CodecTests.OpenAiChatRequestValidatorTests.InvalidFixtureMatchesOracle(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\OpenAiChatRequestValidatorTests.cs:80
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+passed InvalidFixtureMatchesOracle(logit-bias-string) (15ms)
   from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
 passed InvalidFixtureMatchesOracle(legacy-orphan-function) (16ms)
   from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed InvalidFixtureMatchesOracle(legacy-assistant-fc-args-number) (3ms)
+passed InvalidFixtureMatchesOracle(logit-bias-value-high) (15ms)
   from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed InvalidFixtureMatchesOracle(duplicate-top-level) (4ms)
-  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed InvalidFixtureMatchesOracle(legacy-assistant-fc-string) (4ms)
-  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed InvalidFixtureMatchesOracle(ct-missing-malformed) (8ms)
-  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed InvalidFixtureMatchesOracle(logprobs-string) (4ms)
-  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed InvalidFixtureMatchesOracle(malformed-empty) (3ms)
-  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed InvalidFixtureMatchesOracle(legacy-function-call-declared-with-tools) (6ms)
-  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed InvalidFixtureMatchesOracle(ct-titlecase-invalid) (8ms)
-  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed InvalidFixtureMatchesOracle(duplicate-message) (8ms)
-  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed InvalidFixtureMatchesOracle(msg-content-empty-obj) (3ms)
-  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed InvalidFixtureMatchesOracle(malformed-comment) (6ms)
+passed InvalidFixtureMatchesOracle(ct-text) (9ms)
   from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
 passed InvalidFixtureMatchesOracle(ct-missing) (11ms)
   from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed InvalidFixtureMatchesOracle(model-number) (3ms)
+passed InvalidFixtureMatchesOracle(logit-bias-value-string) (13ms)
   from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed InvalidFixtureMatchesOracle(freq-string) (9ms)
+passed InvalidFixtureMatchesOracle(legacy-functions-params-type-string) (14ms)
   from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed InvalidFixtureMatchesOracle(msg-content-missing) (3ms)
-  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-failed InvalidFixtureMatchesOracle(msg-content-text-part-missing-text) (3ms)
-  [Test Failure] AssertionException: Expected to be 3
-but found 5
-
-at Assert.That(actual.Count).IsEqualTo(expected.GetArrayLength())
-  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be 3
-  but found 5
-  
-  at Assert.That(actual.Count).IsEqualTo(expected.GetArrayLength())
-    at Ghcp.CodecTests.OpenAiChatRequestValidatorTests.AssertPathAsync(IReadOnlyList`1 actual, JsonElement expected) in Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\OpenAiChatRequestValidatorTests.cs:215
-    at Ghcp.CodecTests.OpenAiChatRequestValidatorTests.InvalidFixtureMatchesOracle(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\OpenAiChatRequestValidatorTests.cs:73
-       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
-failed InvalidFixtureMatchesOracle(msg-content-image-detail-number) (6ms)
-  [Test Failure] AssertionException: Expected to be equal to "invalid_type", because msg-content-image-detail-number detail 0
-but received "invalid_value"
-
-at Assert.That(actualDetail.Code).IsEqualTo(expectedDetail.GetProperty("code").GetString()).Because("msg-content-image-detail-number detail 0")
-  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to "invalid_type", because msg-content-image-detail-number detail 0
-  but received "invalid_value"
-  
-  at Assert.That(actualDetail.Code).IsEqualTo(expectedDetail.GetProperty("code").GetString()).Because("msg-content-image-detail-number detail 0")
-    at Ghcp.CodecTests.OpenAiChatRequestValidatorTests.InvalidFixtureMatchesOracle(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\OpenAiChatRequestValidatorTests.cs:72
-       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
-passed InvalidFixtureMatchesOracle(legacy-assistant-fc-name-empty) (12ms)
-  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed InvalidFixtureMatchesOracle(legacy-function-call-bad-string) (17ms)
-  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed InvalidFixtureMatchesOracle(legacy-assistant-fc-name-missing) (18ms)
-  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-failed InvalidFixtureMatchesOracle(msg-content-array-string) (13ms)
-  [Test Failure] AssertionException: Expected to be 3
-but found 4
-
-at Assert.That(actual.Count).IsEqualTo(expected.GetArrayLength())
-  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be 3
-  but found 4
-  
-  at Assert.That(actual.Count).IsEqualTo(expected.GetArrayLength())
-    at Ghcp.CodecTests.OpenAiChatRequestValidatorTests.AssertPathAsync(IReadOnlyList`1 actual, JsonElement expected) in Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\OpenAiChatRequestValidatorTests.cs:215
-    at Ghcp.CodecTests.OpenAiChatRequestValidatorTests.InvalidFixtureMatchesOracle(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\OpenAiChatRequestValidatorTests.cs:73
-       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
-failed InvalidFixtureMatchesOracle(msg-content-part-object-empty) (8ms)
-  [Test Failure] AssertionException: Expected to be 3
-but found 5
-
-at Assert.That(actual.Count).IsEqualTo(expected.GetArrayLength())
-  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be 3
-  but found 5
-  
-  at Assert.That(actual.Count).IsEqualTo(expected.GetArrayLength())
-    at Ghcp.CodecTests.OpenAiChatRequestValidatorTests.AssertPathAsync(IReadOnlyList`1 actual, JsonElement expected) in Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\OpenAiChatRequestValidatorTests.cs:215
-    at Ghcp.CodecTests.OpenAiChatRequestValidatorTests.InvalidFixtureMatchesOracle(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\OpenAiChatRequestValidatorTests.cs:73
-       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
-passed InvalidFixtureMatchesOracle(msg-name-number) (10ms)
-  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-failed InvalidFixtureMatchesOracle(msg-content-image-missing-url) (18ms)
-  [Test Failure] AssertionException: Expected to be 3
-but found 6
-
-at Assert.That(actual.Count).IsEqualTo(expected.GetArrayLength())
-  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be 3
-  but found 6
-  
-  at Assert.That(actual.Count).IsEqualTo(expected.GetArrayLength())
-    at Ghcp.CodecTests.OpenAiChatRequestValidatorTests.AssertPathAsync(IReadOnlyList`1 actual, JsonElement expected) in Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\OpenAiChatRequestValidatorTests.cs:215
-    at Ghcp.CodecTests.OpenAiChatRequestValidatorTests.InvalidFixtureMatchesOracle(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\OpenAiChatRequestValidatorTests.cs:73
-       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
-passed InvalidFixtureMatchesOracle(max-tokens-neg) (4ms)
-  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed InvalidFixtureMatchesOracle(max-tokens-2p53) (5ms)
-  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed InvalidFixtureMatchesOracle(model-empty) (20ms)
-  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed InvalidFixtureMatchesOracle(ct-text-malformed) (38ms)
-  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed InvalidFixtureMatchesOracle(malformed-trailing) (19ms)
-  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed InvalidFixtureMatchesOracle(msg-role-missing) (25ms)
-  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed InvalidFixtureMatchesOracle(malformed-not-json) (20ms)
-  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed InvalidFixtureMatchesOracle(model-missing) (23ms)
-  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed InvalidFixtureMatchesOracle(mct-float) (15ms)
-  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed InvalidFixtureMatchesOracle(mct-negative) (15ms)
-  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed InvalidFixtureMatchesOracle(messages-string) (22ms)
-  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-failed InvalidFixtureMatchesOracle(msg-content-image-detail-bad) (27ms)
-  [Test Failure] AssertionException: Expected to be equal to "invalid_type", because msg-content-image-detail-bad detail 0
-but received "invalid_value"
-
-at Assert.That(actualDetail.Code).IsEqualTo(expectedDetail.GetProperty("code").GetString()).Because("msg-content-image-detail-bad detail 0")
-  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to "invalid_type", because msg-content-image-detail-bad detail 0
-  but received "invalid_value"
-  
-  at Assert.That(actualDetail.Code).IsEqualTo(expectedDetail.GetProperty("code").GetString()).Because("msg-content-image-detail-bad detail 0")
-    at Ghcp.CodecTests.OpenAiChatRequestValidatorTests.InvalidFixtureMatchesOracle(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\OpenAiChatRequestValidatorTests.cs:72
-       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
-failed InvalidFixtureMatchesOracle(msg-many-issues) (22ms)
-  [Test Failure] AssertionException: Expected to be equal to "too_small", because msg-many-issues detail 0
-but received "too_big"
-
-at Assert.That(actualDetail.Code).IsEqualTo(expectedDetail.GetProperty("code").GetString()).Because("msg-many-issues detail 0")
-  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to "too_small", because msg-many-issues detail 0
-  but received "too_big"
-  
-  at Assert.That(actualDetail.Code).IsEqualTo(expectedDetail.GetProperty("code").GetString()).Because("msg-many-issues detail 0")
-    at Ghcp.CodecTests.OpenAiChatRequestValidatorTests.InvalidFixtureMatchesOracle(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\OpenAiChatRequestValidatorTests.cs:72
-       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
-passed InvalidFixtureMatchesOracle(msg-role-bad) (26ms)
-  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-failed InvalidFixtureMatchesOracle(msg-content-input-audio) (31ms)
-  [Test Failure] AssertionException: Expected to be 3
-but found 5
-
-at Assert.That(actual.Count).IsEqualTo(expected.GetArrayLength())
-  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be 3
-  but found 5
-  
-  at Assert.That(actual.Count).IsEqualTo(expected.GetArrayLength())
-    at Ghcp.CodecTests.OpenAiChatRequestValidatorTests.AssertPathAsync(IReadOnlyList`1 actual, JsonElement expected) in Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\OpenAiChatRequestValidatorTests.cs:215
-    at Ghcp.CodecTests.OpenAiChatRequestValidatorTests.InvalidFixtureMatchesOracle(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\OpenAiChatRequestValidatorTests.cs:73
-       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
-passed InvalidFixtureMatchesOracle(max-tokens-float) (19ms)
-  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed InvalidFixtureMatchesOracle(msg-content-number) (24ms)
-  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed InvalidFixtureMatchesOracle(max-tokens-string) (19ms)
-  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-failed InvalidFixtureMatchesOracle(legacy-function-call-name-empty) (41ms)
+failed InvalidFixtureMatchesOracle(legacy-function-call-name-empty) (12ms)
   [Test Failure] AssertionException: Expected to be equal to "too_small", because legacy-function-call-name-empty detail 0
 but received "custom"
 
@@ -489,19 +315,198 @@ at Assert.That(actualDetail.Code).IsEqualTo(expectedDetail.GetProperty("code").G
   but received "custom"
   
   at Assert.That(actualDetail.Code).IsEqualTo(expectedDetail.GetProperty("code").GetString()).Because("legacy-function-call-name-empty detail 0")
-    at Ghcp.CodecTests.OpenAiChatRequestValidatorTests.InvalidFixtureMatchesOracle(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\OpenAiChatRequestValidatorTests.cs:72
+    at Ghcp.CodecTests.OpenAiChatRequestValidatorTests.InvalidFixtureMatchesOracle(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\OpenAiChatRequestValidatorTests.cs:80
        --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
-passed InvalidFixtureMatchesOracle(max-tokens-1e20) (21ms)
+passed InvalidFixtureMatchesOracle(ct-text-malformed) (10ms)
   from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed InvalidFixtureMatchesOracle(mct-string) (18ms)
+passed InvalidFixtureMatchesOracle(ct-missing-malformed) (12ms)
+  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed InvalidFixtureMatchesOracle(logit-bias-value-low) (15ms)
+  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed InvalidFixtureMatchesOracle(ct-titlecase-invalid) (9ms)
+  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed InvalidFixtureMatchesOracle(legacy-function-call-bad-string) (13ms)
+  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed InvalidFixtureMatchesOracle(freq-low) (6ms)
+  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed InvalidFixtureMatchesOracle(freq-string) (5ms)
+  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed InvalidFixtureMatchesOracle(duplicate-message) (11ms)
+  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed InvalidFixtureMatchesOracle(duplicate-top-level) (8ms)
+  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed InvalidFixtureMatchesOracle(legacy-function-call-declared-with-tools) (8ms)
+  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed InvalidFixtureMatchesOracle(logit-bias-key) (20ms)
+  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed InvalidFixtureMatchesOracle(legacy-assistant-fc-name-empty) (5ms)
+  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed InvalidFixtureMatchesOracle(legacy-assistant-fc-name-missing) (4ms)
+  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed InvalidFixtureMatchesOracle(legacy-assistant-fc-args-number) (5ms)
+  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed InvalidFixtureMatchesOracle(malformed-empty) (2ms)
+  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed InvalidFixtureMatchesOracle(freq-high) (3ms)
+  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed InvalidFixtureMatchesOracle(legacy-assistant-fc-string) (5ms)
+  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed InvalidFixtureMatchesOracle(malformed-comment) (4ms)
+  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed InvalidFixtureMatchesOracle(logprobs-string) (5ms)
+  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed InvalidFixtureMatchesOracle(msg-name-number) (2ms)
+  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+failed InvalidFixtureMatchesOracle(msg-content-image-detail-bad) (5ms)
+  [Test Failure] AssertionException: Expected to be equal to "invalid_type", because msg-content-image-detail-bad detail 0
+but received "invalid_value"
+
+at Assert.That(actualDetail.Code).IsEqualTo(expectedDetail.GetProperty("code").GetString()).Because("msg-content-image-detail-bad detail 0")
+  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to "invalid_type", because msg-content-image-detail-bad detail 0
+  but received "invalid_value"
+  
+  at Assert.That(actualDetail.Code).IsEqualTo(expectedDetail.GetProperty("code").GetString()).Because("msg-content-image-detail-bad detail 0")
+    at Ghcp.CodecTests.OpenAiChatRequestValidatorTests.InvalidFixtureMatchesOracle(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\OpenAiChatRequestValidatorTests.cs:80
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+passed InvalidFixtureMatchesOracle(msg-role-bad) (2ms)
+  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+failed InvalidFixtureMatchesOracle(msg-content-image-missing-url) (4ms)
+  [Test Failure] AssertionException: Expected to be 3
+but found 6
+
+at Assert.That(actual.Count).IsEqualTo(expected.GetArrayLength())
+  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be 3
+  but found 6
+  
+  at Assert.That(actual.Count).IsEqualTo(expected.GetArrayLength())
+    at Ghcp.CodecTests.OpenAiChatRequestValidatorTests.AssertPathAsync(IReadOnlyList`1 actual, JsonElement expected) in Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\OpenAiChatRequestValidatorTests.cs:244
+    at Ghcp.CodecTests.OpenAiChatRequestValidatorTests.InvalidFixtureMatchesOracle(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\OpenAiChatRequestValidatorTests.cs:81
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+passed InvalidFixtureMatchesOracle(msg-content-empty-obj) (6ms)
+  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+failed InvalidFixtureMatchesOracle(msg-content-image-detail-number) (4ms)
+  [Test Failure] AssertionException: Expected to be equal to "invalid_type", because msg-content-image-detail-number detail 0
+but received "invalid_value"
+
+at Assert.That(actualDetail.Code).IsEqualTo(expectedDetail.GetProperty("code").GetString()).Because("msg-content-image-detail-number detail 0")
+  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to "invalid_type", because msg-content-image-detail-number detail 0
+  but received "invalid_value"
+  
+  at Assert.That(actualDetail.Code).IsEqualTo(expectedDetail.GetProperty("code").GetString()).Because("msg-content-image-detail-number detail 0")
+    at Ghcp.CodecTests.OpenAiChatRequestValidatorTests.InvalidFixtureMatchesOracle(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\OpenAiChatRequestValidatorTests.cs:80
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed InvalidFixtureMatchesOracle(msg-content-input-audio) (3ms)
+  [Test Failure] AssertionException: Expected to be 3
+but found 5
+
+at Assert.That(actual.Count).IsEqualTo(expected.GetArrayLength())
+  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be 3
+  but found 5
+  
+  at Assert.That(actual.Count).IsEqualTo(expected.GetArrayLength())
+    at Ghcp.CodecTests.OpenAiChatRequestValidatorTests.AssertPathAsync(IReadOnlyList`1 actual, JsonElement expected) in Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\OpenAiChatRequestValidatorTests.cs:244
+    at Ghcp.CodecTests.OpenAiChatRequestValidatorTests.InvalidFixtureMatchesOracle(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\OpenAiChatRequestValidatorTests.cs:81
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+passed InvalidFixtureMatchesOracle(model-missing) (2ms)
+  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+failed InvalidFixtureMatchesOracle(msg-content-array-string) (3ms)
+  [Test Failure] AssertionException: Expected to be 3
+but found 4
+
+at Assert.That(actual.Count).IsEqualTo(expected.GetArrayLength())
+  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be 3
+  but found 4
+  
+  at Assert.That(actual.Count).IsEqualTo(expected.GetArrayLength())
+    at Ghcp.CodecTests.OpenAiChatRequestValidatorTests.AssertPathAsync(IReadOnlyList`1 actual, JsonElement expected) in Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\OpenAiChatRequestValidatorTests.cs:244
+    at Ghcp.CodecTests.OpenAiChatRequestValidatorTests.InvalidFixtureMatchesOracle(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\OpenAiChatRequestValidatorTests.cs:81
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed InvalidFixtureMatchesOracle(msg-many-issues) (4ms)
+  [Test Failure] AssertionException: Expected to be equal to "too_small", because msg-many-issues detail 0
+but received "too_big"
+
+at Assert.That(actualDetail.Code).IsEqualTo(expectedDetail.GetProperty("code").GetString()).Because("msg-many-issues detail 0")
+  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to "too_small", because msg-many-issues detail 0
+  but received "too_big"
+  
+  at Assert.That(actualDetail.Code).IsEqualTo(expectedDetail.GetProperty("code").GetString()).Because("msg-many-issues detail 0")
+    at Ghcp.CodecTests.OpenAiChatRequestValidatorTests.InvalidFixtureMatchesOracle(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\OpenAiChatRequestValidatorTests.cs:80
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+passed InvalidFixtureMatchesOracle(messages-string) (11ms)
+  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed InvalidFixtureMatchesOracle(msg-content-missing) (14ms)
+  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed InvalidFixtureMatchesOracle(malformed-trailing) (11ms)
+  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed InvalidFixtureMatchesOracle(malformed-not-json) (12ms)
+  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed InvalidFixtureMatchesOracle(model-empty) (13ms)
+  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+failed InvalidFixtureMatchesOracle(msg-content-part-object-empty) (14ms)
+  [Test Failure] AssertionException: Expected to be 3
+but found 5
+
+at Assert.That(actual.Count).IsEqualTo(expected.GetArrayLength())
+  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be 3
+  but found 5
+  
+  at Assert.That(actual.Count).IsEqualTo(expected.GetArrayLength())
+    at Ghcp.CodecTests.OpenAiChatRequestValidatorTests.AssertPathAsync(IReadOnlyList`1 actual, JsonElement expected) in Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\OpenAiChatRequestValidatorTests.cs:244
+    at Ghcp.CodecTests.OpenAiChatRequestValidatorTests.InvalidFixtureMatchesOracle(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\OpenAiChatRequestValidatorTests.cs:81
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+passed InvalidFixtureMatchesOracle(max-tokens-2p53) (11ms)
+  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed InvalidFixtureMatchesOracle(model-number) (15ms)
+  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed InvalidFixtureMatchesOracle(msg-content-number) (15ms)
+  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed InvalidFixtureMatchesOracle(msg-role-missing) (15ms)
+  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+failed InvalidFixtureMatchesOracle(msg-content-text-part-missing-text) (15ms)
+  [Test Failure] AssertionException: Expected to be 3
+but found 5
+
+at Assert.That(actual.Count).IsEqualTo(expected.GetArrayLength())
+  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be 3
+  but found 5
+  
+  at Assert.That(actual.Count).IsEqualTo(expected.GetArrayLength())
+    at Ghcp.CodecTests.OpenAiChatRequestValidatorTests.AssertPathAsync(IReadOnlyList`1 actual, JsonElement expected) in Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\OpenAiChatRequestValidatorTests.cs:244
+    at Ghcp.CodecTests.OpenAiChatRequestValidatorTests.InvalidFixtureMatchesOracle(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\OpenAiChatRequestValidatorTests.cs:81
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+passed InvalidFixtureMatchesOracle(max-tokens-string) (12ms)
+  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed InvalidFixtureMatchesOracle(max-tokens-neg) (12ms)
+  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed InvalidFixtureMatchesOracle(mct-negative) (3ms)
+  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed InvalidFixtureMatchesOracle(mct-float) (3ms)
+  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed InvalidFixtureMatchesOracle(mct-string) (3ms)
+  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed InvalidFixtureMatchesOracle(mct-2p53) (4ms)
+  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed InvalidFixtureMatchesOracle(top-p-string) (2ms)
+  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed InvalidFixtureMatchesOracle(mct-type-object) (3ms)
+  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed InvalidFixtureMatchesOracle(messages-empty) (3ms)
   from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
 passed InvalidFixtureMatchesOracle(user-number) (3ms)
   from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed InvalidFixtureMatchesOracle(mct-type-object) (5ms)
+passed InvalidFixtureMatchesOracle(messages-missing) (3ms)
   from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed InvalidFixtureMatchesOracle(top-p-string) (4ms)
+passed InvalidFixtureMatchesOracle(max-tokens-float) (15ms)
   from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-failed InvalidFixtureMatchesOracle(many-issues-over-200) (23ms)
+failed InvalidFixtureMatchesOracle(many-issues-over-200) (16ms)
   [Test Failure] AssertionException: Expected to be equal to 0
 but received 59
 
@@ -511,18 +516,12 @@ at Assert.That(actual[index]).IsEqualTo(segment.GetInt32())
   but received 59
   
   at Assert.That(actual[index]).IsEqualTo(segment.GetInt32())
-    at Ghcp.CodecTests.OpenAiChatRequestValidatorTests.AssertPathAsync(IReadOnlyList`1 actual, JsonElement expected) in Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\OpenAiChatRequestValidatorTests.cs:221
-    at Ghcp.CodecTests.OpenAiChatRequestValidatorTests.InvalidFixtureMatchesOracle(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\OpenAiChatRequestValidatorTests.cs:73
+    at Ghcp.CodecTests.OpenAiChatRequestValidatorTests.AssertPathAsync(IReadOnlyList`1 actual, JsonElement expected) in Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\OpenAiChatRequestValidatorTests.cs:250
+    at Ghcp.CodecTests.OpenAiChatRequestValidatorTests.InvalidFixtureMatchesOracle(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\OpenAiChatRequestValidatorTests.cs:81
        --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
-passed InvalidFixtureMatchesOracle(messages-empty) (5ms)
+passed InvalidFixtureMatchesOracle(max-tokens-1e20) (16ms)
   from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed InvalidFixtureMatchesOracle(messages-missing) (4ms)
-  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed InvalidFixtureMatchesOracle(mct-2p53) (15ms)
-  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed InvalidFixtureMatchesOracle(freq-high) (47ms)
-  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) failed with 22 error(s) [+122/x22/?0] (1s 409ms)
+Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) failed with 22 error(s) [+122/x22/?0] (1s 154ms)
 Exit code: 2
 
   In process file artifacts produced:
@@ -533,5 +532,5 @@ Test run summary: Failed!
   failed: 22
   succeeded: 122
   skipped: 0
-  duration: 2s 035ms
+  duration: 1s 495ms
 Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes

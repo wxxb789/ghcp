@@ -1,80 +1,69 @@
-commit: de74e8ba95e7e058e2b1f8b4f965bbda5baa5c8d
-command: env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 timeout 240 dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release -p:RestoreLockedMode=true -- --treenode-filter "/*/*/CopilotChatFrameProjectionTests/ResponseFixtureMatchesOracle" --output detailed --show-test-results all
-mutation: src/Ghcp/Features/CopilotChatWire/CopilotChatFrameProjection.cs:23
+commit: 52c5e8a2365a79f753a16c891d892187b09a3227
+command: env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release -p:RestoreLockedMode=true --no-restore -- --treenode-filter "/*/*/CopilotChatFrameProjectionTests/ResponseFixtureMatchesOracle" --output detailed --show-test-results all
+mutation: src/Ghcp/Features/CopilotChatWire/CopilotChatFrameProjection.cs:19
 -         JsonRewriteOp.ProjectObject("choices[*].message", NonStreamMessageKeys),
 +         JsonRewriteOp.ProjectObject("choices[*].message", NonStreamMessageKeys), JsonRewriteOp.RemoveAtPath("choices[*].message.role", JsonPatchPredicate.ChatDeltaRoleDropped),
-
 Running tests from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed ResponseFixtureMatchesOracle(stream-role-empty) (128ms)
+passed ResponseFixtureMatchesOracle(stream-json-body) (89ms)
   from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed ResponseFixtureMatchesOracle(stream-unprojectable-nochoices) (128ms)
+passed ResponseFixtureMatchesOracle(stream-role-empty) (95ms)
   from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed ResponseFixtureMatchesOracle(nonstream-extra) (128ms)
+passed ResponseFixtureMatchesOracle(nonstream-null-content) (71ms)
   from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed ResponseFixtureMatchesOracle(stream-done-only) (85ms)
+passed ResponseFixtureMatchesOracle(stream-role-array) (95ms)
   from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed ResponseFixtureMatchesOracle(stream-basic) (79ms)
+passed ResponseFixtureMatchesOracle(stream-extra-keys) (72ms)
   from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed ResponseFixtureMatchesOracle(nonstream-minimal) (86ms)
+passed ResponseFixtureMatchesOracle(stream-unprojectable-deltanull) (95ms)
   from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed ResponseFixtureMatchesOracle(nonstream-nochoices) (73ms)
+passed ResponseFixtureMatchesOracle(nonstream-extra) (71ms)
   from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed ResponseFixtureMatchesOracle(stream-empty-body) (71ms)
+passed ResponseFixtureMatchesOracle(stream-id-string-empty) (95ms)
   from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed ResponseFixtureMatchesOracle(stream-unprojectable-choice-number) (131ms)
+passed ResponseFixtureMatchesOracle(stream-multidata) (94ms)
   from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed ResponseFixtureMatchesOracle(stream-unprojectable-deltanull) (129ms)
+passed ResponseFixtureMatchesOracle(nonstream-tool-calls-null) (70ms)
   from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed ResponseFixtureMatchesOracle(nonstream-empty-choices) (81ms)
+passed ResponseFixtureMatchesOracle(nonstream-minimal) (71ms)
   from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed ResponseFixtureMatchesOracle(stream-role-false) (129ms)
+passed ResponseFixtureMatchesOracle(stream-meta) (95ms)
   from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed ResponseFixtureMatchesOracle(stream-role-developer) (128ms)
+passed ResponseFixtureMatchesOracle(stream-empty-body) (65ms)
   from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed ResponseFixtureMatchesOracle(stream-json-body) (118ms)
+passed ResponseFixtureMatchesOracle(nonstream-tool-calls-false) (69ms)
   from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed ResponseFixtureMatchesOracle(nonstream-tool-calls-null) (113ms)
+passed ResponseFixtureMatchesOracle(stream-unprojectable-nochoices) (95ms)
   from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed ResponseFixtureMatchesOracle(stream-id-string-empty) (164ms)
+passed ResponseFixtureMatchesOracle(stream-unprojectable-nonjson) (94ms)
   from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed ResponseFixtureMatchesOracle(stream-role-zero) (164ms)
+passed ResponseFixtureMatchesOracle(stream-unprojectable-deltamissing) (95ms)
   from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed ResponseFixtureMatchesOracle(stream-role-null) (164ms)
+passed ResponseFixtureMatchesOracle(stream-role-zero) (95ms)
   from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed ResponseFixtureMatchesOracle(nonstream-tool-calls-false) (112ms)
+passed ResponseFixtureMatchesOracle(stream-crlf) (69ms)
   from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed ResponseFixtureMatchesOracle(stream-role-array) (164ms)
+passed ResponseFixtureMatchesOracle(nonstream-nochoices) (69ms)
   from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed ResponseFixtureMatchesOracle(stream-multidata) (164ms)
+passed ResponseFixtureMatchesOracle(stream-role-null) (95ms)
   from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed ResponseFixtureMatchesOracle(stream-unprojectable-nonjson) (120ms)
+passed ResponseFixtureMatchesOracle(stream-role-developer) (95ms)
   from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed ResponseFixtureMatchesOracle(nonstream-tool-calls-empty-string) (112ms)
+passed ResponseFixtureMatchesOracle(stream-done-only) (72ms)
   from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed ResponseFixtureMatchesOracle(nonstream-null-content) (110ms)
+passed ResponseFixtureMatchesOracle(nonstream-tool-calls-zero) (69ms)
   from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed ResponseFixtureMatchesOracle(nonstream-tool-calls-zero) (119ms)
+passed ResponseFixtureMatchesOracle(stream-unprojectable-choice-number) (95ms)
   from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed ResponseFixtureMatchesOracle(stream-extra-keys) (117ms)
+passed ResponseFixtureMatchesOracle(nonstream-empty-choices) (72ms)
   from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed ResponseFixtureMatchesOracle(stream-crlf) (116ms)
+passed ResponseFixtureMatchesOracle(nonstream-tool-calls-empty-string) (70ms)
   from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed ResponseFixtureMatchesOracle(stream-role-assistant) (165ms)
+passed ResponseFixtureMatchesOracle(stream-basic) (68ms)
   from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed ResponseFixtureMatchesOracle(stream-meta) (166ms)
+passed ResponseFixtureMatchesOracle(stream-role-assistant) (95ms)
   from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-failed ResponseFixtureMatchesOracle(nonstream-developer-role) (145ms)
-  [Test Failure] AssertionException: Expected to be true, because nonstream-developer-role: actual {"id":"x","object":"chat.completion","created":1,"model":"m","system_fingerprint":"fp","usage":{"prompt_tokens":1,"completion_tokens":2,"total_tokens":3},"choices":[{"index":0,"finish_reason":"stop","logprobs":null,"message":{"content":"hi"}}]} expected {"id":"x","object":"chat.completion","created":1,"model":"m","system_fingerprint":"fp","usage":{"prompt_tokens":1,"completion_tokens":2,"total_tokens":3},"choices":[{"index":0,"finish_reason":"stop","logprobs":null,"message":{"role":"developer","content":"hi"}}]}
-but found False
-
-at Assert.That(FixtureJson.CanonicalEqual(actual, expectedClient)).IsTrue().Because("nonstream-developer-role: actual {"id":"x","object":"chat.completion","created":1,"model":"m","system_fingerprint":"fp","usage":{"prompt_tokens":1,"completion_tokens":2,"total_tokens":3},"choices":[{"index":0,"finish_reason":"stop","logprobs":null,"message":{"content":"hi"}}]} expected {"id":"x","object":"chat.completion","created":1,"model":"m","system_fingerprint":"fp","usage":{"prompt_tokens":1,"completion_tokens":2,"total_tokens":3},"choices":[{"index":0,"finish_reason":"stop","logprobs":null,"message":{"role":"developer","content":"hi"}}]}")
+passed ResponseFixtureMatchesOracle(stream-role-false) (95ms)
   from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be true, because nonstream-developer-role: actual {"id":"x","object":"chat.completion","created":1,"model":"m","system_fingerprint":"fp","usage":{"prompt_tokens":1,"completion_tokens":2,"total_tokens":3},"choices":[{"index":0,"finish_reason":"stop","logprobs":null,"message":{"content":"hi"}}]} expected {"id":"x","object":"chat.completion","created":1,"model":"m","system_fingerprint":"fp","usage":{"prompt_tokens":1,"completion_tokens":2,"total_tokens":3},"choices":[{"index":0,"finish_reason":"stop","logprobs":null,"message":{"role":"developer","content":"hi"}}]}
-  but found False
-  
-  at Assert.That(FixtureJson.CanonicalEqual(actual, expectedClient)).IsTrue().Because("nonstream-developer-role: actual {"id":"x","object":"chat.completion","created":1,"model":"m","system_fingerprint":"fp","usage":{"prompt_tokens":1,"completion_tokens":2,"total_tokens":3},"choices":[{"index":0,"finish_reason":"stop","logprobs":null,"message":{"content":"hi"}}]} expected {"id":"x","object":"chat.completion","created":1,"model":"m","system_fingerprint":"fp","usage":{"prompt_tokens":1,"completion_tokens":2,"total_tokens":3},"choices":[{"index":0,"finish_reason":"stop","logprobs":null,"message":{"role":"developer","content":"hi"}}]}")
-    at Ghcp.CodecTests.CopilotChatFrameProjectionTests.ResponseFixtureMatchesOracle(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\CopilotChatFrameProjectionTests.cs:70
-       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
 failed ResponseFixtureMatchesOracle(nonstream-multi-choice) (91ms)
   [Test Failure] AssertionException: Expected to be true, because nonstream-multi-choice: actual {"id":"x","object":"chat.completion","created":1,"model":"m","system_fingerprint":"fp","usage":null,"choices":[{"index":0,"finish_reason":null,"logprobs":{"content":[{"token":"a","logprob":-1}]},"message":{"role":"assistant","content":[{"type":"text","text":"a"}],"tool_calls":[]}},{"index":1,"finish_reason":"stop","logprobs":null,"message":{"content":null}}]} expected {"id":"x","object":"chat.completion","created":1,"model":"m","system_fingerprint":"fp","usage":null,"choices":[{"index":0,"finish_reason":null,"logprobs":{"content":[{"token":"a","logprob":-1}]},"message":{"role":"assistant","content":[{"type":"text","text":"a"}],"tool_calls":[]}},{"index":1,"finish_reason":"stop","logprobs":null,"message":{"role":null,"content":null}}]}
 but found False
@@ -85,17 +74,27 @@ at Assert.That(FixtureJson.CanonicalEqual(actual, expectedClient)).IsTrue().Beca
   but found False
   
   at Assert.That(FixtureJson.CanonicalEqual(actual, expectedClient)).IsTrue().Because("nonstream-multi-choice: actual {"id":"x","object":"chat.completion","created":1,"model":"m","system_fingerprint":"fp","usage":null,"choices":[{"index":0,"finish_reason":null,"logprobs":{"content":[{"token":"a","logprob":-1}]},"message":{"role":"assistant","content":[{"type":"text","text":"a"}],"tool_calls":[]}},{"index":1,"finish_reason":"stop","logprobs":null,"message":{"content":null}}]} expected {"id":"x","object":"chat.completion","created":1,"model":"m","system_fingerprint":"fp","usage":null,"choices":[{"index":0,"finish_reason":null,"logprobs":{"content":[{"token":"a","logprob":-1}]},"message":{"role":"assistant","content":[{"type":"text","text":"a"}],"tool_calls":[]}},{"index":1,"finish_reason":"stop","logprobs":null,"message":{"role":null,"content":null}}]}")
-    at Ghcp.CodecTests.CopilotChatFrameProjectionTests.ResponseFixtureMatchesOracle(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\CopilotChatFrameProjectionTests.cs:70
+    at Ghcp.CodecTests.CopilotChatFrameProjectionTests.ResponseFixtureMatchesOracle(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\CopilotChatFrameProjectionTests.cs:75
        --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
-passed ResponseFixtureMatchesOracle(stream-unprojectable-deltamissing) (163ms)
+failed ResponseFixtureMatchesOracle(nonstream-developer-role) (115ms)
+  [Test Failure] AssertionException: Expected to be true, because nonstream-developer-role: actual {"id":"x","object":"chat.completion","created":1,"model":"m","system_fingerprint":"fp","usage":{"prompt_tokens":1,"completion_tokens":2,"total_tokens":3},"choices":[{"index":0,"finish_reason":"stop","logprobs":null,"message":{"content":"hi"}}]} expected {"id":"x","object":"chat.completion","created":1,"model":"m","system_fingerprint":"fp","usage":{"prompt_tokens":1,"completion_tokens":2,"total_tokens":3},"choices":[{"index":0,"finish_reason":"stop","logprobs":null,"message":{"role":"developer","content":"hi"}}]}
+but found False
+
+at Assert.That(FixtureJson.CanonicalEqual(actual, expectedClient)).IsTrue().Because("nonstream-developer-role: actual {"id":"x","object":"chat.completion","created":1,"model":"m","system_fingerprint":"fp","usage":{"prompt_tokens":1,"completion_tokens":2,"total_tokens":3},"choices":[{"index":0,"finish_reason":"stop","logprobs":null,"message":{"content":"hi"}}]} expected {"id":"x","object":"chat.completion","created":1,"model":"m","system_fingerprint":"fp","usage":{"prompt_tokens":1,"completion_tokens":2,"total_tokens":3},"choices":[{"index":0,"finish_reason":"stop","logprobs":null,"message":{"role":"developer","content":"hi"}}]}")
   from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed ResponseFixtureMatchesOracle(stream-unprojectable-root-array) (3ms)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be true, because nonstream-developer-role: actual {"id":"x","object":"chat.completion","created":1,"model":"m","system_fingerprint":"fp","usage":{"prompt_tokens":1,"completion_tokens":2,"total_tokens":3},"choices":[{"index":0,"finish_reason":"stop","logprobs":null,"message":{"content":"hi"}}]} expected {"id":"x","object":"chat.completion","created":1,"model":"m","system_fingerprint":"fp","usage":{"prompt_tokens":1,"completion_tokens":2,"total_tokens":3},"choices":[{"index":0,"finish_reason":"stop","logprobs":null,"message":{"role":"developer","content":"hi"}}]}
+  but found False
+  
+  at Assert.That(FixtureJson.CanonicalEqual(actual, expectedClient)).IsTrue().Because("nonstream-developer-role: actual {"id":"x","object":"chat.completion","created":1,"model":"m","system_fingerprint":"fp","usage":{"prompt_tokens":1,"completion_tokens":2,"total_tokens":3},"choices":[{"index":0,"finish_reason":"stop","logprobs":null,"message":{"content":"hi"}}]} expected {"id":"x","object":"chat.completion","created":1,"model":"m","system_fingerprint":"fp","usage":{"prompt_tokens":1,"completion_tokens":2,"total_tokens":3},"choices":[{"index":0,"finish_reason":"stop","logprobs":null,"message":{"role":"developer","content":"hi"}}]}")
+    at Ghcp.CodecTests.CopilotChatFrameProjectionTests.ResponseFixtureMatchesOracle(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\CopilotChatFrameProjectionTests.cs:75
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+passed ResponseFixtureMatchesOracle(nonstream-tool-calls-empty) (6ms)
   from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed ResponseFixtureMatchesOracle(nonstream-tool-calls-empty) (3ms)
+passed ResponseFixtureMatchesOracle(stream-delta-primitive) (7ms)
   from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed ResponseFixtureMatchesOracle(stream-delta-primitive) (23ms)
+passed ResponseFixtureMatchesOracle(stream-unprojectable-root-array) (6ms)
   from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) failed with 2 error(s) [+33/x2/?0] (1s 386ms)
+Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) failed with 2 error(s) [+33/x2/?0] (1s 156ms)
 Exit code: 2
 
   In process file artifacts produced:
@@ -106,5 +105,5 @@ Test run summary: Failed!
   failed: 2
   succeeded: 33
   skipped: 0
-  duration: 1s 921ms
+  duration: 1s 690ms
 Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes
