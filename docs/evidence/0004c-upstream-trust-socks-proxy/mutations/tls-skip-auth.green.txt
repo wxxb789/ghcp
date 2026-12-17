@@ -1,0 +1,17 @@
+commit: c763170e24ec88e5d9b9b2fbc79418762216dbef
+command: cd Q:/repos/ghcp-wt/g0004c && NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 dotnet test --project tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release --no-restore -- --treenode-filter '/*/*/UpstreamTrustTlsTests/AuthUsesTheSameTlsTrust' --progress off
+restored: src/Ghcp/Features/AuthCommand/AuthCommand.cs:166-167
+tree: captured before commit; content committed as c763170 (Goal 0004c implementation); loadedAnchors = await UpstreamTrustAnchors.LoadAsync(...) -> loadedAnchors = null
+
+Running tests from Q:\repos\ghcp-wt\g0004c\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+Q:\repos\ghcp-wt\g0004c\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) passed [+2/x0/?0] (1s 117ms)
+
+  In process file artifacts produced:
+    - Q:\repos\ghcp-wt\g0004c\TestResults\Ghcp.HostTests-windows-net11.0-report.html
+
+Test run summary: Passed!
+  total: 2
+  failed: 0
+  succeeded: 2
+  skipped: 0
+  duration: 2s 620ms

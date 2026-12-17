@@ -1,0 +1,20 @@
+commit: 6e12ef22f9a2b5da12de5715444d7298da5fa06a
+command: env -u CI GHCP_TEST_EGRESS_DIR="Q:/repos/ghcp-wt/g0002b/artifacts/evidence/tracker-bound" NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release -p:RestoreLockedMode=true -- --treenode-filter "/*/*/InFlightTrackerTests/*" --output detailed --show-test-results all
+restored: tests/Ghcp.TestEgress/InFlightTracker.cs:96
+
+Running tests from Q:\repos\ghcp-wt\g0002b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed StopDuringWaitIsClassified (28ms)
+  from Q:\repos\ghcp-wt\g0002b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed StillInFlightAfterBoundIsPending (24ms)
+  from Q:\repos\ghcp-wt\g0002b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+Q:\repos\ghcp-wt\g0002b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) passed [+2/x0/?0] (700ms)
+
+  In process file artifacts produced:
+    - Q:\repos\ghcp-wt\g0002b\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
+
+Test run summary: Passed!
+  total: 2
+  failed: 0
+  succeeded: 2
+  skipped: 0
+  duration: 1s 001ms

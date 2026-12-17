@@ -1,0 +1,10 @@
+commit: 4e7977a7a28f632c8e4592e3f43eb5b24ffcbb68
+command: cd Q:/repos/ghcp-wt/g0004c && CI=false NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet fsi build.fsx trust-guard
+mutation: tests/Ghcp.HostTests/Platform/OpenExtensions.cs:5
+- (none)
++ added public static void Open(this object value) in namespace Ghcp.HostTests.Platform
+tree: captured before commit; content committed as 4e7977a (review round 5)
+
+  TRUST.shadow-trust-type tests/Ghcp.HostTests/Platform/OpenExtensions.cs:5 extension method named 'Open' is banned by trust-guard
+TRUST-GUARD: FAIL
+Exit code: 1

@@ -1,6 +1,7 @@
 using System.Text;
 using System.Text.Json;
 using Ghcp.Features.GitHubTokenStore;
+using Ghcp.Kernel.JsonText;
 using Ghcp.Platform;
 
 namespace Ghcp.Features.GhcProxyImport;
@@ -143,7 +144,12 @@ public sealed class GhcProxyImporter
 
             while (reader.Read() && reader.TokenType == JsonTokenType.PropertyName)
             {
-                if (reader.ValueTextEquals("githubToken"))
+                if (!JsonText.TryNameEquals(ref reader, "githubToken", out bool isLegacyToken))
+                {
+                    return Encoding.UTF8.GetString(bytes).Contains("\"githubToken\"", StringComparison.Ordinal);
+                }
+
+                if (isLegacyToken)
                 {
                     return true;
                 }

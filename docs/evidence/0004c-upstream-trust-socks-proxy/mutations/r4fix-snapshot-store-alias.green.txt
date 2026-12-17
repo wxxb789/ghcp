@@ -1,0 +1,7 @@
+commit: 2387fef341e0608b9a3e8f7c7542d6b6d85df88a
+command: cd Q:/repos/ghcp-wt/g0004c && CI=false NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet fsi build.fsx trust-guard
+restored: tests/Ghcp.HostTests/Platform/TrustStoreSnapshot.cs:47
+tree: captured before commit; content committed as 2387fef (review round 4); ReviewMutStoreAlias removed
+
+TRUST-GUARD: PASS
+Exit code: 0

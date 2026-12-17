@@ -10,6 +10,10 @@ public sealed class M365ConfigurationTests
     [Arguments("\"https://u:p@loki.delve.office.com/api/v1/llmapi\"")]
     [Arguments("\"https://loki.delve.office.com/api/v1/llmapi?x=1\"")]
     [Arguments("\"https://loki.delve.office.com/api/v1/llmapi#f\"")]
+    [Arguments("\"https://evilmicrosoft.com/api/v1/llmapi\"")]
+    [Arguments("\"https://notoffice.com/api/v1/llmapi\"")]
+    [Arguments("\"https://xoffice.com/api/v1/llmapi\"")]
+    [Arguments("\"https://microsoft.com.evil.test/api/v1/llmapi\"")]
     [Arguments("42")]
     public async Task InvalidEndpointFailsNamingTheKey(string endpoint)
     {

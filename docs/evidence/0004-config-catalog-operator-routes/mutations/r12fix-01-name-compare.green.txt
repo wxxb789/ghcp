@@ -1,0 +1,55 @@
+commit: 65be5b6c6668ec9d680284f73a65836ce554cd1a
+command: { env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet test tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release -p:RestoreLockedMode=true -- --treenode-filter "/*/*/TokenExchangeTests/ALoneSurrogateInTheTokenResponseIsAControlledExchangeError*" --output detailed --show-test-results all ; env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet test tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release -p:RestoreLockedMode=true -- --treenode-filter "/*/*/DeviceFlowTests/LoneSurrogatePropertyNameInTheGitHubResponsesIsAControlledError*" --output detailed --show-test-results all ; env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet test tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release -p:RestoreLockedMode=true -- --treenode-filter "/*/*/GhcProxyImportTests/ALoneSurrogatePropertyNameInSourceConfigUsesTheRawTextFallback" --output detailed --show-test-results all ; }
+restored: src/Ghcp/Kernel/JsonText/JsonText.cs:78
+Running tests from Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed ALoneSurrogateInTheTokenResponseIsAControlledExchangeError({"\uD800\uD800\uD800":1,"token":"mock-copilot-token-0001"}) (401ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed ALoneSurrogateInTheTokenResponseIsAControlledExchangeError({"token":"\uD800"}) (401ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed ALoneSurrogateInTheTokenResponseIsAControlledExchangeError({"token":"mock-copilot-token-0001","endpoints":{"\uD800\uD800\uD800":1,"api":"https://copilot·api·test"}}) (401ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed ALoneSurrogateInTheTokenResponseIsAControlledExchangeError({"token":"mock-copilot-token-0001","endpoints":{"api":"\uD800"}}) (401ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) passed [+4/x0/?0] (1s 151ms)
+
+  In process file artifacts produced:
+    - Q:\repos\ghcp-wt\g0004\TestResults\Ghcp.HostTests-windows-net11.0-report.html
+
+Test run summary: Passed!
+  total: 4
+  failed: 0
+  succeeded: 4
+  skipped: 0
+  duration: 1s 593ms
+Running tests from Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed LoneSurrogatePropertyNameInTheGitHubResponsesIsAControlledError(device-code) (135ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed LoneSurrogatePropertyNameInTheGitHubResponsesIsAControlledError(user) (135ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed LoneSurrogatePropertyNameInTheGitHubResponsesIsAControlledError(poll) (135ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) passed [+3/x0/?0] (848ms)
+
+  In process file artifacts produced:
+    - Q:\repos\ghcp-wt\g0004\TestResults\Ghcp.HostTests-windows-net11.0-report.html
+
+Test run summary: Passed!
+  total: 3
+  failed: 0
+  succeeded: 3
+  skipped: 0
+  duration: 1s 344ms
+Running tests from Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed ALoneSurrogatePropertyNameInSourceConfigUsesTheRawTextFallback (121ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) passed [+1/x0/?0] (883ms)
+
+  In process file artifacts produced:
+    - Q:\repos\ghcp-wt\g0004\TestResults\Ghcp.HostTests-windows-net11.0-report.html
+
+Test run summary: Passed!
+  total: 1
+  failed: 0
+  succeeded: 1
+  skipped: 0
+  duration: 1s 341ms

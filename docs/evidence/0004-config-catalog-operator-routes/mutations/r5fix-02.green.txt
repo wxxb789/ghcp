@@ -1,0 +1,66 @@
+commit: 83ef7c154a501c7b8cff2dc68f1d8298a1782072
+command: env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 timeout 240 dotnet test tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release -p:RestoreLockedMode=true -- --treenode-filter "/*/*/GhcpOptionsDumpTests/MaskUserInfoNeverLeavesACredentialBehind*" --output detailed --show-test-results all
+restored: src/Ghcp/Features/GhcpConfiguration/GhcpOptionsDump.cs:114
+
+Running tests from Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed MaskUserInfoNeverLeavesACredentialBehind(news:u:SECRETPW@x, <redacted>) (24ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed MaskUserInfoNeverLeavesACredentialBehind(/u:SECRETPW@host/x, <redacted>) (24ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed MaskUserInfoNeverLeavesACredentialBehind(\\host\u:SECRETPW@x, <redacted>) (24ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed MaskUserInfoNeverLeavesACredentialBehind(C:\u:SECRETPW@x, <redacted>) (23ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed MaskUserInfoNeverLeavesACredentialBehind(https://u:SECRETPW@[bad#f@q, <redacted>) (23ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed MaskUserInfoNeverLeavesACredentialBehind(https://h/x#SECRETPW, https://h/x#<redacted>) (24ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed MaskUserInfoNeverLeavesACredentialBehind(@SECRETPW, <redacted>) (24ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed MaskUserInfoNeverLeavesACredentialBehind(urn:u:SECRETPW, <redacted>) (24ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed MaskUserInfoNeverLeavesACredentialBehind(https://u:SECRETPW@[::bad, <redacted>) (24ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed MaskUserInfoNeverLeavesACredentialBehind(https://u:x@h/x?token=SECRETPW, https://***@h/x?<redacted>) (24ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed MaskUserInfoNeverLeavesACredentialBehind(https://h:8443/p, https://h:8443/p) (24ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed MaskUserInfoNeverLeavesACredentialBehind(https://u:SECRETPW@example·test/x, https://***@example·test/x) (24ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed MaskUserInfoNeverLeavesACredentialBehind(https://u:SECRETPW@[bad/a@b, <redacted>) (0ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed MaskUserInfoNeverLeavesACredentialBehind(https://example·test/x, https://example·test/x) (0ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed MaskUserInfoNeverLeavesACredentialBehind(https://u:SECRETPW@example·test/a@b, https://***@example·test/a@b) (0ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed MaskUserInfoNeverLeavesACredentialBehind(//u:SECRETPW@example·test/x, <redacted>) (24ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed MaskUserInfoNeverLeavesACredentialBehind(http://u:SECRETPW@example·test:8080/x, http://***@example·test:8080/x) (0ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed MaskUserInfoNeverLeavesACredentialBehind(foo:u:SECRETPW@x, <redacted>) (24ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed MaskUserInfoNeverLeavesACredentialBehind(not a url u:SECRETPW@example·test, <redacted>) (0ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed MaskUserInfoNeverLeavesACredentialBehind(https://u%3ASECRETPW@example·test/x, https://***@example·test/x) (0ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed MaskUserInfoNeverLeavesACredentialBehind(https://u:SECRETPW@[bad?q=a@b, <redacted>) (23ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed MaskUserInfoNeverLeavesACredentialBehind(https://example·test/a@b/x, https://example·test/a@b/x) (0ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed MaskUserInfoNeverLeavesACredentialBehind(https://u:SEC%52ETPW@example·test/x, https://***@example·test/x) (1ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed MaskUserInfoNeverLeavesACredentialBehind(https://u:SECRETPW@[::1]:8443/x, https://***@[::1]:8443/x) (2ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed MaskUserInfoNeverLeavesACredentialBehind(user:SECRETPW@proxy·example·com:8080, <redacted>) (24ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) passed [+25/x0/?0] (729ms)
+
+  In process file artifacts produced:
+    - Q:\repos\ghcp-wt\g0004\TestResults\Ghcp.HostTests-windows-net11.0-report.html
+
+Test run summary: Passed!
+  total: 25
+  failed: 0
+  succeeded: 25
+  skipped: 0
+  duration: 1s 100ms

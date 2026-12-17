@@ -74,6 +74,8 @@ src/Ghcp/
     UpstreamCredentials/               IUpstreamBearerSource UpstreamBearer (consumed by UpstreamDispatcher, implemented by CopilotBearerSource & M365)
     LoopbackPeer/                      LoopbackPeer.IsLoopback(IPAddress?) pure predicate (no I/O; the 403 filter is the
                                        `LoopbackPeerGuard` Feature slice)
+    JsonText/                          JsonText.TryReadString/TryReadName/TryNameEquals: an STJ lone-surrogate
+                                       unescape becomes the owning slice's controlled error (0004)
     GhcpVersion/                       informational version shared by the startup banner and /health
     Decisions/                         DecisionQuestionSet (the decisions IR shared by Decisions/SystemOne slices and wires)
   Features/
@@ -133,7 +135,7 @@ the single terminal mapping instead of the endpoint writing it directly.
 | `StartCommand` | `CopilotTokenExchange` (exchange entry point), `GhcpConfiguration` (startup options), `UpstreamProxyFromEnv`, `ModelCatalog` |
 | `StartCommand` | `GitHubTokenStore`, `GitHubDeviceFlow` (store origin and device-flow re-auth) |
 | `CopilotTokenExchange` | `GhcpConfiguration` (`GhcpApiBaseUrl`, `GhcpEnvironment`) |
-| `AuthCommand` | `GhcpConfiguration`, `GitHubTokenStore`, `GitHubDeviceFlow` |
+| `AuthCommand` | `GhcpConfiguration`, `GitHubTokenStore`, `GitHubDeviceFlow`, `UpstreamProxyFromEnv` |
 | `GhcProxyImport` | `GitHubTokenStore` |
 | `ModelsList`, `Health` | `ModelCatalog` |
 | `TokenStatus` | `LoopbackPeerGuard` |

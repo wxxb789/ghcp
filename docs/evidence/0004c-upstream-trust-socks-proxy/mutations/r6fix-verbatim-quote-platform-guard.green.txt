@@ -1,0 +1,6 @@
+commit: 594df55bdd33245b4787cd14950b9863771ece32
+command: cd Q:/repos/ghcp-wt/g0004c && CI=false NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet fsi build.fsx platform-guard
+restored: src/Ghcp/Features/UpstreamDispatch/UpstreamDispatcher.cs:10
+tree: captured before commit; content committed as 594df55 (review round 6); probe removed (file equal to 4e7977a)
+
+PLATFORM-GUARD: PASS

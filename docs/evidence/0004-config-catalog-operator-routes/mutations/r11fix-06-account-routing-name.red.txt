@@ -1,0 +1,47 @@
+commit: 4dfca6a5712a3ca6e8246ffcbd9eebf5c0411a15
+command: env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release -p:RestoreLockedMode=true -- --treenode-filter "/*/*/GhcpConfigResilienceTests/ALoneSurrogateInARefusedKeyIsTheControlledConfigurationError*" --output detailed --show-test-results all
+mutation: src/Ghcp/Features/GhcpConfiguration/AccountRoutingSchema.cs:46
+- if (!JsonText.TryReadName(entry, out string rawHostname))
++ string rawHostname = entry.Name; if (rawHostname.Length < 0)
+Running tests from Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ALoneSurrogateInARefusedKeyIsTheControlledConfigurationError({"m365":{"\uD800":1}}, config·json m365 is invalid: a key of m365 is not valid UTF-16) (50ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ALoneSurrogateInARefusedKeyIsTheControlledConfigurationError({"githubApiBaseUrl":"\uD800"}, config·json githubApiBaseUrl is invalid: the string for githubApiBaseUrl is not valid UTF-16) (50ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ALoneSurrogateInARefusedKeyIsTheControlledConfigurationError({"accountRouting":{"baseHostname":"\uD800","defaultAccount":"a"}}, config·json accountRouting is invalid: the string for baseHostname is not valid UTF-16) (50ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ALoneSurrogateInARefusedKeyIsTheControlledConfigurationError({"accountRouting":{"baseHostname":"b·localhost","defaultAccount":"a","hostnames":{"x·localhost":"\uD800"}}}, config·json accountRouting is invalid: the string for hostnames·x·localhost is not valid UTF-16) (50ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ALoneSurrogateInARefusedKeyIsTheControlledConfigurationError({"githubBaseUrl":"\uD800"}, config·json githubBaseUrl is invalid: the string for githubBaseUrl is not valid UTF-16) (50ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ALoneSurrogateInARefusedKeyIsTheControlledConfigurationError({"m365":{"endpoint":"\uD800"}}, config·json m365 is invalid: the endpoint URL is not valid UTF-16) (50ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ALoneSurrogateInARefusedKeyIsTheControlledConfigurationError({"accountRouting":{"\uD800":1}}, config·json accountRouting is invalid: unrecognized key that is not valid UTF-16) (50ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+failed ALoneSurrogateInARefusedKeyIsTheControlledConfigurationError({"accountRouting":{"baseHostname":"b·localhost","defaultAccount":"a","hostnames":{"\uD800":"a"}}}, config·json accountRouting is invalid: a hostnames key is not valid UTF-16) (63ms)
+  [Test Failure] InvalidOperationException: CannotReadIncompleteUTF16
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] InvalidOperationException: CannotReadIncompleteUTF16
+    at System.Text.Json.ThrowHelper.ThrowInvalidOperationException_ReadIncompleteUTF16()
+    at System.Text.Json.JsonReaderHelper.TryUnescape(ReadOnlySpan`1 source, Span`1 destination, Int32 idx, Int32& written)
+    at System.Text.Json.JsonReaderHelper.GetUnescapedString(ReadOnlySpan`1 utf8Source)
+    at System.Text.Json.JsonDocument.GetString(Int32 index, JsonTokenType expectedType)
+    at Ghcp.Features.GhcpConfiguration.AccountRoutingSchema.Parse(JsonElement element) in /_/src/Ghcp/Features/GhcpConfiguration/AccountRoutingSchema.cs:46
+    at Ghcp.Features.GhcpConfiguration.GhcpConfigKeyRegistry.ParseAccountRouting(JsonElement value) in /_/src/Ghcp/Features/GhcpConfiguration/GhcpConfigKeyRegistry.cs:246
+    at Ghcp.Features.GhcpConfiguration.ConfigFileReader.ParseHardFailKey(Dictionary`2 raw, String name, Dictionary`2 parsedValues) in /_/src/Ghcp/Features/GhcpConfiguration/ConfigFileReader.cs:152
+    at Ghcp.Features.GhcpConfiguration.ConfigFileReader.ReadAsync(String filePath, Action`1 warn, CancellationToken cancellationToken) in /_/src/Ghcp/Features/GhcpConfiguration/ConfigFileReader.cs:93
+    at Ghcp.CodecTests.GhcpConfigResilienceTests.ALoneSurrogateInARefusedKeyIsTheControlledConfigurationError(String text, String expected) in /_/tests/Ghcp.CodecTests/GhcpConfigResilienceTests.cs:175
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) failed with 1 error(s) [+7/x1/?0] (911ms)
+Exit code: 2
+
+  In process file artifacts produced:
+    - Q:\repos\ghcp-wt\g0004\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
+
+Test run summary: Failed!
+  total: 8
+  failed: 1
+  succeeded: 7
+  skipped: 0
+  duration: 7s 858ms
+Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes

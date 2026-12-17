@@ -1,4 +1,3 @@
-using System.Collections.Concurrent;
 using System.Net;
 using System.Text;
 using Ghcp.Features.GhcpConfiguration;
@@ -17,22 +16,21 @@ public sealed class UpstreamProxyFromEnv : IWebProxy
     private readonly ProxyValue? _httpsProxy;
     private readonly ProxyValue? _allProxy;
     private readonly string? _noProxy;
-    private readonly ProxyCredentials _ownedCredentials = new();
+    private readonly ProxyCredentials _ownedCredentials;
     private ICredentials? _credentials;
 
     private UpstreamProxyFromEnv(
         ProxyValue? httpProxy,
         ProxyValue? httpsProxy,
         ProxyValue? allProxy,
-        string? noProxy)
+        string? noProxy,
+        ProxyCredentials ownedCredentials)
     {
         _httpProxy = httpProxy;
         _httpsProxy = httpsProxy;
         _allProxy = allProxy;
         _noProxy = noProxy?.ToLowerInvariant();
-        _ownedCredentials.RegisterSocks(httpProxy);
-        _ownedCredentials.RegisterSocks(httpsProxy);
-        _ownedCredentials.RegisterSocks(allProxy);
+        _ownedCredentials = ownedCredentials;
     }
 
     public ICredentials? Credentials
@@ -45,11 +43,16 @@ public sealed class UpstreamProxyFromEnv : IWebProxy
     {
         ArgumentNullException.ThrowIfNull(environment);
 
+        ProxyValue? httpProxy = Read(environment, "http_proxy");
+        ProxyValue? httpsProxy = Read(environment, "https_proxy");
+        ProxyValue? allProxy = Read(environment, "all_proxy");
+
         return new UpstreamProxyFromEnv(
-            Read(environment, "http_proxy"),
-            Read(environment, "https_proxy"),
-            Read(environment, "all_proxy"),
-            ReadNoProxy(environment));
+            httpProxy,
+            httpsProxy,
+            allProxy,
+            ReadNoProxy(environment),
+            ProxyCredentials.Build(httpProxy, httpsProxy, allProxy));
     }
 
     public Uri? GetProxy(Uri destination)
@@ -78,9 +81,7 @@ public sealed class UpstreamProxyFromEnv : IWebProxy
             return socksUri;
         }
 
-        Uri proxyUri = proxy.Resolve(destination.Scheme);
-        _ownedCredentials.AddHttp(proxyUri, proxy.Credential);
-        return proxyUri;
+        return proxy.Resolve(destination.Scheme);
     }
 
     public bool IsBypassed(Uri host) => GetProxy(host) is null;
@@ -239,33 +240,64 @@ public sealed class UpstreamProxyFromEnv : IWebProxy
             new($"invalid {variableName}: {reason}");
     }
 
+    /// <summary>
+    /// The credential each proxy URI resolves to, built once by <see cref="Create"/>: concurrent requests
+    /// only ever read it, so <see cref="GetProxy"/> never mutates shared state.
+    /// </summary>
     private sealed class ProxyCredentials : ICredentials
     {
-        private readonly ConcurrentDictionary<string, NetworkCredential> _http = new(StringComparer.OrdinalIgnoreCase);
+        private readonly Dictionary<string, NetworkCredential> _http;
         // The BCL passes back the selected URI instance. Distinct variables can name the same
         // endpoint but must not share credentials (including an anonymous selection).
-        private readonly Dictionary<Uri, NetworkCredential> _socks = new(ReferenceEqualityComparer.Instance);
+        private readonly Dictionary<Uri, NetworkCredential> _socks;
 
-        public void RegisterSocks(ProxyValue? value)
+        private ProxyCredentials(
+            Dictionary<string, NetworkCredential> http,
+            Dictionary<Uri, NetworkCredential> socks)
         {
-            if (value is { SocksUri: { } uri, Credential: { } credential })
-            {
-                _socks.Add(uri, credential);
-            }
+            _http = http;
+            _socks = socks;
         }
 
-        public void AddHttp(Uri proxy, NetworkCredential? credential)
+        public static ProxyCredentials Build(ProxyValue? httpProxy, ProxyValue? httpsProxy, ProxyValue? allProxy)
         {
-            if (credential is not null)
-            {
-                _http[Authority(proxy)] = credential;
-            }
+            // The proxy a destination scheme resolves to, as GetProxy selects it; a scheme-less value resolves
+            // against that scheme. Two variables naming the exact same proxy URI with different credentials
+            // still share one key (an IWebProxy lookup receives only the proxy URI); the https registration wins.
+            var byAuthority = new Dictionary<string, NetworkCredential>(StringComparer.OrdinalIgnoreCase);
+            var socks = new Dictionary<Uri, NetworkCredential>(ReferenceEqualityComparer.Instance);
+            Add(byAuthority, httpProxy ?? allProxy, "http");
+            Add(byAuthority, httpsProxy ?? allProxy, "https");
+            RegisterSocks(socks, httpProxy);
+            RegisterSocks(socks, httpsProxy);
+            RegisterSocks(socks, allProxy);
+            return new ProxyCredentials(byAuthority, socks);
         }
 
         public NetworkCredential? GetCredential(Uri uri, string? authType) =>
             uri.Scheme == "socks5" ? _socks.GetValueOrDefault(uri) : _http.GetValueOrDefault(Authority(uri));
 
-        private static string Authority(Uri uri) =>
-            uri.IsDefaultPort ? uri.Host : $"{uri.Host}:{uri.Port}";
+        private static void RegisterSocks(Dictionary<Uri, NetworkCredential> socks, ProxyValue? value)
+        {
+            if (value is { SocksUri: { } uri, Credential: { } credential })
+            {
+                socks[uri] = credential;
+            }
+        }
+
+        private static void Add(
+            Dictionary<string, NetworkCredential> byAuthority,
+            ProxyValue? proxy,
+            string destinationScheme)
+        {
+            if (proxy is { SocksUri: null, Credential: not null })
+            {
+                byAuthority[Authority(proxy.Resolve(destinationScheme))] = proxy.Credential;
+            }
+        }
+
+        // Scheme + effective port: `Uri.Port` resolves the default 80/443, and two proxies on the same host
+        // (HTTP_PROXY and HTTPS_PROXY) must never share one credential entry.
+        private static string Authority(Uri uri) => $"{uri.Scheme}://{uri.Host}:{uri.Port}";
     }
 }

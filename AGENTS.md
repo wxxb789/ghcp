@@ -63,13 +63,33 @@ bench macro|compare|report|...                      see docs/design/performance.
 - Time via `TimeProvider`; logging via `[LoggerMessage]`; HTTP via `IHttpClientFactory`.
 - Security: bind 127.0.0.1 by default; never log tokens, auth headers, prompts or bodies; tokens
   stored owner-only as canonical Base64 like ghc-proxy (DPAPI envelope on Windows); `GH_TOKEN` is
-  not read; upstream proxy env only with `--proxy-env`/`GHCP_USE_ENV_PROXY=1`. Tests never leave loopback.
+  not read; upstream proxy env only with `--proxy-env`/`GHCP_USE_ENV_PROXY=1`. Tests never leave loopback
+  (see Egress below).
 - Tests: TUnit. `tests/Ghcp.CodecTests` (also run NativeAOT via `test --aot`, no TestHost) and
   `tests/Ghcp.HostTests` (JIT, in-memory host + in-process mock); fixtures under `Fixtures/<Slice>/`;
   no sleeps (`FakeTimeProvider`). Goal pass conditions are commands with thresholds.
+- Egress (0002b): every test project references `tests/Ghcp.TestEgress`. Allowed are loopback IP
+  connects, `unix` sockets, and DNS for `localhost`, `*.localhost` and loopback literals. Anything else,
+  failed attempts and never-completed connects included, fails the test and the run. There is no
+  allowlist. CI also runs the suites with only loopback (`egress-deny`). Point every client at the
+  in-process mock or a loopback stub through the options the product reads. The single carve-out is
+  the `[Explicit]` canary's 500 ms TEST-NET-1 SYN (`192.0.2.1:9`). For a direct `dotnet test`, set
+  `TESTINGPLATFORM_TELEMETRY_OPTOUT=1`.
+- Mutation evidence (0002c, `evidence-guard`):
+  - one mutation per run, with `<id>.red.txt` and `<id>.green.txt` committed under
+    `docs/evidence/<goal>/mutations/`;
+  - log headers: `commit:`, `command:`, then `mutation: path:line` with `- old` / `+ new`;
+  - cite tests fully qualified (`Namespace.Class.Method`, with `(args)` exactly as logged for a
+    parameterized case), and only tests that fail in that mutation's own red log;
+  - a mutation without logs is `not run`.
+
+  The merging PR makes `Done` the first word of the goal file's `Status:` and of its goal-table
+  cell, and appends the goal stem to `.harness/evidence-frozen.txt`.
 - CI actions pinned by full SHA; `DOTNET_CLI_TELEMETRY_OPTOUT=1`; no secrets in the repo.
 
 ## Git
 
 Conventional commits (`feat:`, `fix:`, `docs:`, `chore:`, `refactor:`, `test:`, `perf:`); feature
 branches, squash-merged PRs; do not bypass hooks. Scratch files go to the OS temp dir.
+A goal PR's squash title is `<type>: Goal NNNN <title> (#N)` (binding; `evidence-guard` reads it).
+Only the PR that delivers goal NNNN uses `Goal NNNN` after the type; other PRs refer to goals in lower case (`docs: revise goal 0004 ...`). `NNNN` includes a letter suffix (`0002b`, `0019a`).

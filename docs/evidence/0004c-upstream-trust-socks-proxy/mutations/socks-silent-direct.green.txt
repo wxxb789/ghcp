@@ -1,0 +1,17 @@
+commit: c763170e24ec88e5d9b9b2fbc79418762216dbef
+command: cd Q:/repos/ghcp-wt/g0004c && NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 dotnet test --project tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release --no-restore -- --treenode-filter '/*/*/Socks5HandshakeTests/*' --progress off
+restored: src/Ghcp/Features/UpstreamProxyFromEnv/UpstreamProxyFromEnv.cs:76-79
+tree: captured before commit; content committed as c763170 (Goal 0004c implementation); if (proxy.SocksUri is { } socksUri) { return socksUri; } -> if (proxy.SocksUri is not null) { return null; }
+
+Running tests from Q:\repos\ghcp-wt\g0004c\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+Q:\repos\ghcp-wt\g0004c\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) passed [+7/x0/?0] (1s 209ms)
+
+  In process file artifacts produced:
+    - Q:\repos\ghcp-wt\g0004c\TestResults\Ghcp.HostTests-windows-net11.0-report.html
+
+Test run summary: Passed!
+  total: 7
+  failed: 0
+  succeeded: 7
+  skipped: 0
+  duration: 1s 615ms

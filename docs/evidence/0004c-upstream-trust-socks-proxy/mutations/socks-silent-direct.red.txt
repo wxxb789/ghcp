@@ -1,0 +1,697 @@
+commit: c763170e24ec88e5d9b9b2fbc79418762216dbef
+command: cd Q:/repos/ghcp-wt/g0004c && NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 dotnet test --project tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release --no-restore -- --treenode-filter '/*/*/Socks5HandshakeTests/*' --progress off
+mutation: src/Ghcp/Features/UpstreamProxyFromEnv/UpstreamProxyFromEnv.cs:76-79
+- if (proxy.SocksUri is { } socksUri) { return socksUri; }
++ if (proxy.SocksUri is not null) { return null; }
+tree: captured before commit; content committed as c763170 (Goal 0004c implementation)
+
+Running tests from Q:\repos\ghcp-wt\g0004c\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+failed ProductHandshakePinsMethodsCredentialsAndAddressType(localhost) (621ms)
+  [Test Failure] AssertionException: Expected to be true
+but found False
+
+at Assert.That(proxy.Entries.Distinct().SequenceEqual(expectedEntries)).IsTrue()
+  from Q:\repos\ghcp-wt\g0004c\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be true
+  but found False
+  
+  at Assert.That(proxy.Entries.Distinct().SequenceEqual(expectedEntries)).IsTrue()
+    at Ghcp.HostTests.Socks5HandshakeTests.ProductHandshakePinsMethodsCredentialsAndAddressType(String mode, CancellationToken ct) in /_/tests/Ghcp.HostTests/Socks5HandshakeTests.cs:53
+    at Ghcp.HostTests.Socks5HandshakeTests.ProductHandshakePinsMethodsCredentialsAndAddressType(String mode, CancellationToken ct) in /_/tests/Ghcp.HostTests/Socks5HandshakeTests.cs:61
+    at Ghcp.HostTests.Socks5HandshakeTests.ProductHandshakePinsMethodsCredentialsAndAddressType(String mode, CancellationToken ct) in /_/tests/Ghcp.HostTests/Socks5HandshakeTests.cs:61
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+  Standard output
+    info: System.Net.Http.HttpClient.github.LogicalHandler[100]
+          Start processing HTTP request GET http://localhost:57916/copilot_internal/v2/token
+    info: System.Net.Http.HttpClient.github.ClientHandler[100]
+          Sending HTTP request GET http://localhost:57916/copilot_internal/v2/token
+    info: System.Net.Http.HttpClient.github.ClientHandler[101]
+          Received HTTP response headers after 123.4722ms - 200
+    info: System.Net.Http.HttpClient.github.LogicalHandler[101]
+          End processing HTTP request after 138.0431ms - 200
+    info: System.Net.Http.HttpClient.copilot.LogicalHandler[100]
+          Start processing HTTP request GET http://127.0.0.1:57916/models
+    info: System.Net.Http.HttpClient.copilot.ClientHandler[100]
+          Sending HTTP request GET http://127.0.0.1:57916/models
+    info: System.Net.Http.HttpClient.copilot.ClientHandler[101]
+          Received HTTP response headers after 7.4436ms - 200
+    info: System.Net.Http.HttpClient.copilot.LogicalHandler[101]
+          End processing HTTP request after 7.5209ms - 200
+    dbug: Microsoft.Extensions.Hosting.Internal.Host[1]
+          Hosting starting
+    dbug: Microsoft.AspNetCore.HostFiltering.HostFilteringMiddleware[7]
+          Middleware configuration started with options: {AllowedHosts = *, AllowEmptyHosts = True, IncludeFailureMessage = True}
+    dbug: Microsoft.AspNetCore.HostFiltering.HostFilteringMiddleware[0]
+          Wildcard detected, all requests with hosts will be allowed.
+    info: Microsoft.Hosting.Lifetime[14]
+          Now listening on: http://127.0.0.1:57932
+    dbug: Microsoft.AspNetCore.Hosting.Diagnostics[13]
+          Loaded hosting startup assembly Ghcp.HostTests
+    info: Microsoft.Hosting.Lifetime[0]
+          Application started. Press Ctrl+C to shut down.
+    info: Microsoft.Hosting.Lifetime[0]
+          Hosting environment: Production
+    info: Microsoft.Hosting.Lifetime[0]
+          Content root path: Q:\repos\ghcp-wt\g0004c\tests\Ghcp.HostTests\bin\Release\net11.0
+    dbug: Microsoft.Extensions.Hosting.Internal.Host[2]
+          Hosting started
+    dbug: Microsoft.AspNetCore.Server.Kestrel.Connections[39]
+          Connection id "0HNQRPGMUHCS2" accepted.
+    dbug: Microsoft.AspNetCore.Server.Kestrel.Connections[1]
+          Connection id "0HNQRPGMUHCS2" started.
+    info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+          Request starting HTTP/1.1 POST http://127.0.0.1:57932/chat/completions - application/json 975
+    dbug: Microsoft.AspNetCore.Routing.Matching.DfaMatcher[1001]
+          1 candidate(s) found for the request path '/chat/completions'
+    dbug: Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[1]
+          Request matched endpoint 'HTTP: POST /chat/completions => HandleAsync'
+    info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+          Executing endpoint 'HTTP: POST /chat/completions => HandleAsync'
+    dbug: Microsoft.AspNetCore.Server.Kestrel[25]
+          Connection id "0HNQRPGMUHCS2", Request id "0HNQRPGMUHCS2:00000001": started reading request body.
+    dbug: Microsoft.AspNetCore.Server.Kestrel[26]
+          Connection id "0HNQRPGMUHCS2", Request id "0HNQRPGMUHCS2:00000001": done reading request body.
+    info: System.Net.Http.HttpClient.copilot.LogicalHandler[100]
+          Start processing HTTP request POST http://127.0.0.1:57916/chat/completions
+    info: System.Net.Http.HttpClient.copilot.ClientHandler[100]
+          Sending HTTP request POST http://127.0.0.1:57916/chat/completions
+    info: System.Net.Http.HttpClient.copilot.ClientHandler[101]
+          Received HTTP response headers after 10.2251ms - 200
+    info: System.Net.Http.HttpClient.copilot.LogicalHandler[101]
+          End processing HTTP request after 10.3277ms - 200
+    info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+          Executed endpoint 'HTTP: POST /chat/completions => HandleAsync'
+    dbug: Microsoft.AspNetCore.Server.Kestrel.Connections[9]
+          Connection id "0HNQRPGMUHCS2" completed keep alive response.
+    info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+          Request finished HTTP/1.1 POST http://127.0.0.1:57932/chat/completions - 200 - application/json 46.6015ms
+    dbug: Microsoft.AspNetCore.Server.Kestrel.Transport.Sockets[6]
+          Connection id "0HNQRPGMUHCS2" received FIN.
+    dbug: Microsoft.AspNetCore.Server.Kestrel.Connections[10]
+          Connection id "0HNQRPGMUHCS2" disconnecting.
+    dbug: Microsoft.AspNetCore.Server.Kestrel.Transport.Sockets[7]
+          Connection id "0HNQRPGMUHCS2" sending FIN because: "The Socket transport's send loop completed gracefully."
+    info: Microsoft.Hosting.Lifetime[0]
+          Application is shutting down...
+    dbug: Microsoft.Extensions.Hosting.Internal.Host[3]
+          Hosting stopping
+    dbug: Microsoft.AspNetCore.Server.Kestrel.Connections[2]
+          Connection id "0HNQRPGMUHCS2" stopped.
+    dbug: Microsoft.Extensions.Hosting.Internal.Host[4]
+          Hosting stopped
+    
+    
+  Error output
+failed MissingOrWrongCredentialsNeverReachTheOrigin() (621ms)
+  [Test Failure] AssertionException: Expected to be 1
+but found 0
+
+at Assert.That(result.Exit).IsEqualTo(1)
+  from Q:\repos\ghcp-wt\g0004c\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be 1
+  but found 0
+  
+  at Assert.That(result.Exit).IsEqualTo(1)
+    at Ghcp.HostTests.Socks5HandshakeTests.MissingOrWrongCredentialsNeverReachTheOrigin(String userInfo, CancellationToken ct) in /_/tests/Ghcp.HostTests/Socks5HandshakeTests.cs:84
+    at Ghcp.HostTests.Socks5HandshakeTests.MissingOrWrongCredentialsNeverReachTheOrigin(String userInfo, CancellationToken ct) in /_/tests/Ghcp.HostTests/Socks5HandshakeTests.cs:88
+    at Ghcp.HostTests.Socks5HandshakeTests.MissingOrWrongCredentialsNeverReachTheOrigin(String userInfo, CancellationToken ct) in /_/tests/Ghcp.HostTests/Socks5HandshakeTests.cs:88
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+  Standard output
+    info: System.Net.Http.HttpClient.github.LogicalHandler[100]
+          Start processing HTTP request GET http://127.0.0.1:57919/copilot_internal/v2/token
+    info: System.Net.Http.HttpClient.github.ClientHandler[100]
+          Sending HTTP request GET http://127.0.0.1:57919/copilot_internal/v2/token
+    info: System.Net.Http.HttpClient.github.ClientHandler[101]
+          Received HTTP response headers after 123.4974ms - 200
+    info: System.Net.Http.HttpClient.github.LogicalHandler[101]
+          End processing HTTP request after 138.0243ms - 200
+    info: System.Net.Http.HttpClient.copilot.LogicalHandler[100]
+          Start processing HTTP request GET http://127.0.0.1:57919/models
+    info: System.Net.Http.HttpClient.copilot.ClientHandler[100]
+          Sending HTTP request GET http://127.0.0.1:57919/models
+    info: System.Net.Http.HttpClient.copilot.ClientHandler[101]
+          Received HTTP response headers after 7.4096ms - 200
+    info: System.Net.Http.HttpClient.copilot.LogicalHandler[101]
+          End processing HTTP request after 7.4716ms - 200
+    dbug: Microsoft.Extensions.Hosting.Internal.Host[1]
+          Hosting starting
+    dbug: Microsoft.AspNetCore.HostFiltering.HostFilteringMiddleware[7]
+          Middleware configuration started with options: {AllowedHosts = *, AllowEmptyHosts = True, IncludeFailureMessage = True}
+    dbug: Microsoft.AspNetCore.HostFiltering.HostFilteringMiddleware[0]
+          Wildcard detected, all requests with hosts will be allowed.
+    info: Microsoft.Hosting.Lifetime[14]
+          Now listening on: http://127.0.0.1:57934
+    dbug: Microsoft.AspNetCore.Hosting.Diagnostics[13]
+          Loaded hosting startup assembly Ghcp.HostTests
+    info: Microsoft.Hosting.Lifetime[0]
+          Application started. Press Ctrl+C to shut down.
+    info: Microsoft.Hosting.Lifetime[0]
+          Hosting environment: Production
+    info: Microsoft.Hosting.Lifetime[0]
+          Content root path: Q:\repos\ghcp-wt\g0004c\tests\Ghcp.HostTests\bin\Release\net11.0
+    dbug: Microsoft.Extensions.Hosting.Internal.Host[2]
+          Hosting started
+    dbug: Microsoft.AspNetCore.Server.Kestrel.Connections[39]
+          Connection id "0HNQRPGMUHCS5" accepted.
+    dbug: Microsoft.AspNetCore.Server.Kestrel.Connections[1]
+          Connection id "0HNQRPGMUHCS5" started.
+    info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+          Request starting HTTP/1.1 POST http://127.0.0.1:57934/chat/completions - application/json 975
+    dbug: Microsoft.AspNetCore.Routing.Matching.DfaMatcher[1001]
+          1 candidate(s) found for the request path '/chat/completions'
+    dbug: Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[1]
+          Request matched endpoint 'HTTP: POST /chat/completions => HandleAsync'
+    info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+          Executing endpoint 'HTTP: POST /chat/completions => HandleAsync'
+    dbug: Microsoft.AspNetCore.Server.Kestrel[25]
+          Connection id "0HNQRPGMUHCS5", Request id "0HNQRPGMUHCS5:00000001": started reading request body.
+    dbug: Microsoft.AspNetCore.Server.Kestrel[26]
+          Connection id "0HNQRPGMUHCS5", Request id "0HNQRPGMUHCS5:00000001": done reading request body.
+    info: System.Net.Http.HttpClient.copilot.LogicalHandler[100]
+          Start processing HTTP request POST http://127.0.0.1:57919/chat/completions
+    info: System.Net.Http.HttpClient.copilot.ClientHandler[100]
+          Sending HTTP request POST http://127.0.0.1:57919/chat/completions
+    info: System.Net.Http.HttpClient.copilot.ClientHandler[101]
+          Received HTTP response headers after 10.2292ms - 200
+    info: System.Net.Http.HttpClient.copilot.LogicalHandler[101]
+          End processing HTTP request after 10.3904ms - 200
+    info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+          Executed endpoint 'HTTP: POST /chat/completions => HandleAsync'
+    dbug: Microsoft.AspNetCore.Server.Kestrel.Connections[9]
+          Connection id "0HNQRPGMUHCS5" completed keep alive response.
+    info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+          Request finished HTTP/1.1 POST http://127.0.0.1:57934/chat/completions - 200 - application/json 46.5727ms
+    dbug: Microsoft.AspNetCore.Server.Kestrel.Transport.Sockets[6]
+          Connection id "0HNQRPGMUHCS5" received FIN.
+    dbug: Microsoft.AspNetCore.Server.Kestrel.Connections[10]
+          Connection id "0HNQRPGMUHCS5" disconnecting.
+    dbug: Microsoft.AspNetCore.Server.Kestrel.Connections[2]
+          Connection id "0HNQRPGMUHCS5" stopped.
+    dbug: Microsoft.AspNetCore.Server.Kestrel.Transport.Sockets[7]
+          Connection id "0HNQRPGMUHCS5" sending FIN because: "The Socket transport's send loop completed gracefully."
+    info: Microsoft.Hosting.Lifetime[0]
+          Application is shutting down...
+    dbug: Microsoft.Extensions.Hosting.Internal.Host[3]
+          Hosting stopping
+    dbug: Microsoft.Extensions.Hosting.Internal.Host[4]
+          Hosting stopped
+    
+    
+  Error output
+failed ProductHandshakePinsMethodsCredentialsAndAddressType(noAuth) (621ms)
+  [Test Failure] AssertionException: Expected to be true
+but found False
+
+at Assert.That(proxy.Entries.Distinct().SequenceEqual(expectedEntries)).IsTrue()
+  from Q:\repos\ghcp-wt\g0004c\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be true
+  but found False
+  
+  at Assert.That(proxy.Entries.Distinct().SequenceEqual(expectedEntries)).IsTrue()
+    at Ghcp.HostTests.Socks5HandshakeTests.ProductHandshakePinsMethodsCredentialsAndAddressType(String mode, CancellationToken ct) in /_/tests/Ghcp.HostTests/Socks5HandshakeTests.cs:53
+    at Ghcp.HostTests.Socks5HandshakeTests.ProductHandshakePinsMethodsCredentialsAndAddressType(String mode, CancellationToken ct) in /_/tests/Ghcp.HostTests/Socks5HandshakeTests.cs:61
+    at Ghcp.HostTests.Socks5HandshakeTests.ProductHandshakePinsMethodsCredentialsAndAddressType(String mode, CancellationToken ct) in /_/tests/Ghcp.HostTests/Socks5HandshakeTests.cs:61
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+  Standard output
+    info: System.Net.Http.HttpClient.github.LogicalHandler[100]
+          Start processing HTTP request GET http://127.0.0.1:57917/copilot_internal/v2/token
+    info: System.Net.Http.HttpClient.github.ClientHandler[100]
+          Sending HTTP request GET http://127.0.0.1:57917/copilot_internal/v2/token
+    info: System.Net.Http.HttpClient.github.ClientHandler[101]
+          Received HTTP response headers after 123.5628ms - 200
+    info: System.Net.Http.HttpClient.github.LogicalHandler[101]
+          End processing HTTP request after 137.965ms - 200
+    info: System.Net.Http.HttpClient.copilot.LogicalHandler[100]
+          Start processing HTTP request GET http://127.0.0.1:57917/models
+    info: System.Net.Http.HttpClient.copilot.ClientHandler[100]
+          Sending HTTP request GET http://127.0.0.1:57917/models
+    info: System.Net.Http.HttpClient.copilot.ClientHandler[101]
+          Received HTTP response headers after 7.45ms - 200
+    info: System.Net.Http.HttpClient.copilot.LogicalHandler[101]
+          End processing HTTP request after 7.5746ms - 200
+    dbug: Microsoft.Extensions.Hosting.Internal.Host[1]
+          Hosting starting
+    dbug: Microsoft.AspNetCore.HostFiltering.HostFilteringMiddleware[7]
+          Middleware configuration started with options: {AllowedHosts = *, AllowEmptyHosts = True, IncludeFailureMessage = True}
+    dbug: Microsoft.AspNetCore.HostFiltering.HostFilteringMiddleware[0]
+          Wildcard detected, all requests with hosts will be allowed.
+    info: Microsoft.Hosting.Lifetime[14]
+          Now listening on: http://127.0.0.1:57929
+    dbug: Microsoft.AspNetCore.Hosting.Diagnostics[13]
+          Loaded hosting startup assembly Ghcp.HostTests
+    info: Microsoft.Hosting.Lifetime[0]
+          Application started. Press Ctrl+C to shut down.
+    info: Microsoft.Hosting.Lifetime[0]
+          Hosting environment: Production
+    info: Microsoft.Hosting.Lifetime[0]
+          Content root path: Q:\repos\ghcp-wt\g0004c\tests\Ghcp.HostTests\bin\Release\net11.0
+    dbug: Microsoft.Extensions.Hosting.Internal.Host[2]
+          Hosting started
+    dbug: Microsoft.AspNetCore.Server.Kestrel.Connections[39]
+          Connection id "0HNQRPGMUHCS7" accepted.
+    dbug: Microsoft.AspNetCore.Server.Kestrel.Connections[1]
+          Connection id "0HNQRPGMUHCS7" started.
+    info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+          Request starting HTTP/1.1 POST http://127.0.0.1:57929/chat/completions - application/json 975
+    dbug: Microsoft.AspNetCore.Routing.Matching.DfaMatcher[1001]
+          1 candidate(s) found for the request path '/chat/completions'
+    dbug: Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[1]
+          Request matched endpoint 'HTTP: POST /chat/completions => HandleAsync'
+    info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+          Executing endpoint 'HTTP: POST /chat/completions => HandleAsync'
+    dbug: Microsoft.AspNetCore.Server.Kestrel[25]
+          Connection id "0HNQRPGMUHCS7", Request id "0HNQRPGMUHCS7:00000001": started reading request body.
+    dbug: Microsoft.AspNetCore.Server.Kestrel[26]
+          Connection id "0HNQRPGMUHCS7", Request id "0HNQRPGMUHCS7:00000001": done reading request body.
+    info: System.Net.Http.HttpClient.copilot.LogicalHandler[100]
+          Start processing HTTP request POST http://127.0.0.1:57917/chat/completions
+    info: System.Net.Http.HttpClient.copilot.ClientHandler[100]
+          Sending HTTP request POST http://127.0.0.1:57917/chat/completions
+    info: System.Net.Http.HttpClient.copilot.ClientHandler[101]
+          Received HTTP response headers after 10.1969ms - 200
+    info: System.Net.Http.HttpClient.copilot.LogicalHandler[101]
+          End processing HTTP request after 10.2902ms - 200
+    info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+          Executed endpoint 'HTTP: POST /chat/completions => HandleAsync'
+    dbug: Microsoft.AspNetCore.Server.Kestrel.Connections[9]
+          Connection id "0HNQRPGMUHCS7" completed keep alive response.
+    info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+          Request finished HTTP/1.1 POST http://127.0.0.1:57929/chat/completions - 200 - application/json 46.5240ms
+    dbug: Microsoft.AspNetCore.Server.Kestrel.Transport.Sockets[6]
+          Connection id "0HNQRPGMUHCS7" received FIN.
+    dbug: Microsoft.AspNetCore.Server.Kestrel.Connections[10]
+          Connection id "0HNQRPGMUHCS7" disconnecting.
+    dbug: Microsoft.AspNetCore.Server.Kestrel.Connections[2]
+          Connection id "0HNQRPGMUHCS7" stopped.
+    dbug: Microsoft.AspNetCore.Server.Kestrel.Transport.Sockets[7]
+          Connection id "0HNQRPGMUHCS7" sending FIN because: "The Socket transport's send loop completed gracefully."
+    info: Microsoft.Hosting.Lifetime[0]
+          Application is shutting down...
+    dbug: Microsoft.Extensions.Hosting.Internal.Host[3]
+          Hosting stopping
+    dbug: Microsoft.Extensions.Hosting.Internal.Host[4]
+          Hosting stopped
+    
+    
+  Error output
+failed MissingOrWrongCredentialsNeverReachTheOrigin(u:wrong@) (621ms)
+  [Test Failure] AssertionException: Expected to be 1
+but found 0
+
+at Assert.That(result.Exit).IsEqualTo(1)
+  from Q:\repos\ghcp-wt\g0004c\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be 1
+  but found 0
+  
+  at Assert.That(result.Exit).IsEqualTo(1)
+    at Ghcp.HostTests.Socks5HandshakeTests.MissingOrWrongCredentialsNeverReachTheOrigin(String userInfo, CancellationToken ct) in /_/tests/Ghcp.HostTests/Socks5HandshakeTests.cs:84
+    at Ghcp.HostTests.Socks5HandshakeTests.MissingOrWrongCredentialsNeverReachTheOrigin(String userInfo, CancellationToken ct) in /_/tests/Ghcp.HostTests/Socks5HandshakeTests.cs:88
+    at Ghcp.HostTests.Socks5HandshakeTests.MissingOrWrongCredentialsNeverReachTheOrigin(String userInfo, CancellationToken ct) in /_/tests/Ghcp.HostTests/Socks5HandshakeTests.cs:88
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+  Standard output
+    info: System.Net.Http.HttpClient.github.LogicalHandler[100]
+          Start processing HTTP request GET http://127.0.0.1:57918/copilot_internal/v2/token
+    info: System.Net.Http.HttpClient.github.ClientHandler[100]
+          Sending HTTP request GET http://127.0.0.1:57918/copilot_internal/v2/token
+    info: System.Net.Http.HttpClient.github.ClientHandler[101]
+          Received HTTP response headers after 123.604ms - 200
+    info: System.Net.Http.HttpClient.github.LogicalHandler[101]
+          End processing HTTP request after 137.939ms - 200
+    info: System.Net.Http.HttpClient.copilot.LogicalHandler[100]
+          Start processing HTTP request GET http://127.0.0.1:57918/models
+    info: System.Net.Http.HttpClient.copilot.ClientHandler[100]
+          Sending HTTP request GET http://127.0.0.1:57918/models
+    info: System.Net.Http.HttpClient.copilot.ClientHandler[101]
+          Received HTTP response headers after 7.4504ms - 200
+    info: System.Net.Http.HttpClient.copilot.LogicalHandler[101]
+          End processing HTTP request after 7.5514ms - 200
+    dbug: Microsoft.Extensions.Hosting.Internal.Host[1]
+          Hosting starting
+    dbug: Microsoft.AspNetCore.HostFiltering.HostFilteringMiddleware[7]
+          Middleware configuration started with options: {AllowedHosts = *, AllowEmptyHosts = True, IncludeFailureMessage = True}
+    dbug: Microsoft.AspNetCore.HostFiltering.HostFilteringMiddleware[0]
+          Wildcard detected, all requests with hosts will be allowed.
+    info: Microsoft.Hosting.Lifetime[14]
+          Now listening on: http://127.0.0.1:57930
+    dbug: Microsoft.AspNetCore.Hosting.Diagnostics[13]
+          Loaded hosting startup assembly Ghcp.HostTests
+    info: Microsoft.Hosting.Lifetime[0]
+          Application started. Press Ctrl+C to shut down.
+    info: Microsoft.Hosting.Lifetime[0]
+          Hosting environment: Production
+    info: Microsoft.Hosting.Lifetime[0]
+          Content root path: Q:\repos\ghcp-wt\g0004c\tests\Ghcp.HostTests\bin\Release\net11.0
+    dbug: Microsoft.Extensions.Hosting.Internal.Host[2]
+          Hosting started
+    dbug: Microsoft.AspNetCore.Server.Kestrel.Connections[39]
+          Connection id "0HNQRPGMUHCS8" accepted.
+    dbug: Microsoft.AspNetCore.Server.Kestrel.Connections[1]
+          Connection id "0HNQRPGMUHCS8" started.
+    info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+          Request starting HTTP/1.1 POST http://127.0.0.1:57930/chat/completions - application/json 975
+    dbug: Microsoft.AspNetCore.Routing.Matching.DfaMatcher[1001]
+          1 candidate(s) found for the request path '/chat/completions'
+    dbug: Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[1]
+          Request matched endpoint 'HTTP: POST /chat/completions => HandleAsync'
+    info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+          Executing endpoint 'HTTP: POST /chat/completions => HandleAsync'
+    dbug: Microsoft.AspNetCore.Server.Kestrel[25]
+          Connection id "0HNQRPGMUHCS8", Request id "0HNQRPGMUHCS8:00000001": started reading request body.
+    dbug: Microsoft.AspNetCore.Server.Kestrel[26]
+          Connection id "0HNQRPGMUHCS8", Request id "0HNQRPGMUHCS8:00000001": done reading request body.
+    info: System.Net.Http.HttpClient.copilot.LogicalHandler[100]
+          Start processing HTTP request POST http://127.0.0.1:57918/chat/completions
+    info: System.Net.Http.HttpClient.copilot.ClientHandler[100]
+          Sending HTTP request POST http://127.0.0.1:57918/chat/completions
+    info: System.Net.Http.HttpClient.copilot.ClientHandler[101]
+          Received HTTP response headers after 10.2868ms - 200
+    info: System.Net.Http.HttpClient.copilot.LogicalHandler[101]
+          End processing HTTP request after 10.4037ms - 200
+    info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+          Executed endpoint 'HTTP: POST /chat/completions => HandleAsync'
+    dbug: Microsoft.AspNetCore.Server.Kestrel.Connections[9]
+          Connection id "0HNQRPGMUHCS8" completed keep alive response.
+    info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+          Request finished HTTP/1.1 POST http://127.0.0.1:57930/chat/completions - 200 - application/json 46.6940ms
+    dbug: Microsoft.AspNetCore.Server.Kestrel.Transport.Sockets[6]
+          Connection id "0HNQRPGMUHCS8" received FIN.
+    dbug: Microsoft.AspNetCore.Server.Kestrel.Connections[10]
+          Connection id "0HNQRPGMUHCS8" disconnecting.
+    dbug: Microsoft.AspNetCore.Server.Kestrel.Connections[2]
+          Connection id "0HNQRPGMUHCS8" stopped.
+    dbug: Microsoft.AspNetCore.Server.Kestrel.Transport.Sockets[7]
+          Connection id "0HNQRPGMUHCS8" sending FIN because: "The Socket transport's send loop completed gracefully."
+    info: Microsoft.Hosting.Lifetime[0]
+          Application is shutting down...
+    dbug: Microsoft.Extensions.Hosting.Internal.Host[3]
+          Hosting stopping
+    dbug: Microsoft.Extensions.Hosting.Internal.Host[4]
+          Hosting stopped
+    
+    
+  Error output
+failed ProductHandshakePinsMethodsCredentialsAndAddressType(forcePassword) (621ms)
+  [Test Failure] AssertionException: Expected to be true
+but found False
+
+at Assert.That(proxy.Entries.Distinct().SequenceEqual(expectedEntries)).IsTrue()
+  from Q:\repos\ghcp-wt\g0004c\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be true
+  but found False
+  
+  at Assert.That(proxy.Entries.Distinct().SequenceEqual(expectedEntries)).IsTrue()
+    at Ghcp.HostTests.Socks5HandshakeTests.ProductHandshakePinsMethodsCredentialsAndAddressType(String mode, CancellationToken ct) in /_/tests/Ghcp.HostTests/Socks5HandshakeTests.cs:53
+    at Ghcp.HostTests.Socks5HandshakeTests.ProductHandshakePinsMethodsCredentialsAndAddressType(String mode, CancellationToken ct) in /_/tests/Ghcp.HostTests/Socks5HandshakeTests.cs:61
+    at Ghcp.HostTests.Socks5HandshakeTests.ProductHandshakePinsMethodsCredentialsAndAddressType(String mode, CancellationToken ct) in /_/tests/Ghcp.HostTests/Socks5HandshakeTests.cs:61
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+  Standard output
+    info: System.Net.Http.HttpClient.github.LogicalHandler[100]
+          Start processing HTTP request GET http://127.0.0.1:57921/copilot_internal/v2/token
+    info: System.Net.Http.HttpClient.github.ClientHandler[100]
+          Sending HTTP request GET http://127.0.0.1:57921/copilot_internal/v2/token
+    info: System.Net.Http.HttpClient.github.ClientHandler[101]
+          Received HTTP response headers after 123.519ms - 200
+    info: System.Net.Http.HttpClient.github.LogicalHandler[101]
+          End processing HTTP request after 138.0433ms - 200
+    info: System.Net.Http.HttpClient.copilot.LogicalHandler[100]
+          Start processing HTTP request GET http://127.0.0.1:57921/models
+    info: System.Net.Http.HttpClient.copilot.ClientHandler[100]
+          Sending HTTP request GET http://127.0.0.1:57921/models
+    info: System.Net.Http.HttpClient.copilot.ClientHandler[101]
+          Received HTTP response headers after 7.436ms - 200
+    info: System.Net.Http.HttpClient.copilot.LogicalHandler[101]
+          End processing HTTP request after 7.5429ms - 200
+    dbug: Microsoft.Extensions.Hosting.Internal.Host[1]
+          Hosting starting
+    dbug: Microsoft.AspNetCore.HostFiltering.HostFilteringMiddleware[7]
+          Middleware configuration started with options: {AllowedHosts = *, AllowEmptyHosts = True, IncludeFailureMessage = True}
+    dbug: Microsoft.AspNetCore.HostFiltering.HostFilteringMiddleware[0]
+          Wildcard detected, all requests with hosts will be allowed.
+    info: Microsoft.Hosting.Lifetime[14]
+          Now listening on: http://127.0.0.1:57931
+    dbug: Microsoft.AspNetCore.Hosting.Diagnostics[13]
+          Loaded hosting startup assembly Ghcp.HostTests
+    info: Microsoft.Hosting.Lifetime[0]
+          Application started. Press Ctrl+C to shut down.
+    info: Microsoft.Hosting.Lifetime[0]
+          Hosting environment: Production
+    info: Microsoft.Hosting.Lifetime[0]
+          Content root path: Q:\repos\ghcp-wt\g0004c\tests\Ghcp.HostTests\bin\Release\net11.0
+    dbug: Microsoft.Extensions.Hosting.Internal.Host[2]
+          Hosting started
+    dbug: Microsoft.AspNetCore.Server.Kestrel.Connections[39]
+          Connection id "0HNQRPGMUHCS4" accepted.
+    dbug: Microsoft.AspNetCore.Server.Kestrel.Connections[1]
+          Connection id "0HNQRPGMUHCS4" started.
+    info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+          Request starting HTTP/1.1 POST http://127.0.0.1:57931/chat/completions - application/json 975
+    dbug: Microsoft.AspNetCore.Routing.Matching.DfaMatcher[1001]
+          1 candidate(s) found for the request path '/chat/completions'
+    dbug: Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[1]
+          Request matched endpoint 'HTTP: POST /chat/completions => HandleAsync'
+    info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+          Executing endpoint 'HTTP: POST /chat/completions => HandleAsync'
+    dbug: Microsoft.AspNetCore.Server.Kestrel[25]
+          Connection id "0HNQRPGMUHCS4", Request id "0HNQRPGMUHCS4:00000001": started reading request body.
+    dbug: Microsoft.AspNetCore.Server.Kestrel[26]
+          Connection id "0HNQRPGMUHCS4", Request id "0HNQRPGMUHCS4:00000001": done reading request body.
+    info: System.Net.Http.HttpClient.copilot.LogicalHandler[100]
+          Start processing HTTP request POST http://127.0.0.1:57921/chat/completions
+    info: System.Net.Http.HttpClient.copilot.ClientHandler[100]
+          Sending HTTP request POST http://127.0.0.1:57921/chat/completions
+    info: System.Net.Http.HttpClient.copilot.ClientHandler[101]
+          Received HTTP response headers after 10.1689ms - 200
+    info: System.Net.Http.HttpClient.copilot.LogicalHandler[101]
+          End processing HTTP request after 10.2725ms - 200
+    info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+          Executed endpoint 'HTTP: POST /chat/completions => HandleAsync'
+    dbug: Microsoft.AspNetCore.Server.Kestrel.Connections[9]
+          Connection id "0HNQRPGMUHCS4" completed keep alive response.
+    info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+          Request finished HTTP/1.1 POST http://127.0.0.1:57931/chat/completions - 200 - application/json 46.6342ms
+    dbug: Microsoft.AspNetCore.Server.Kestrel.Transport.Sockets[6]
+          Connection id "0HNQRPGMUHCS4" received FIN.
+    dbug: Microsoft.AspNetCore.Server.Kestrel.Connections[10]
+          Connection id "0HNQRPGMUHCS4" disconnecting.
+    dbug: Microsoft.AspNetCore.Server.Kestrel.Connections[2]
+          Connection id "0HNQRPGMUHCS4" stopped.
+    dbug: Microsoft.AspNetCore.Server.Kestrel.Transport.Sockets[7]
+          Connection id "0HNQRPGMUHCS4" sending FIN because: "The Socket transport's send loop completed gracefully."
+    info: Microsoft.Hosting.Lifetime[0]
+          Application is shutting down...
+    dbug: Microsoft.Extensions.Hosting.Internal.Host[3]
+          Hosting stopping
+    dbug: Microsoft.Extensions.Hosting.Internal.Host[4]
+          Hosting stopped
+    
+    
+  Error output
+failed ConnectRejectionAtRequestTimeDoesNotFallBackToDirect (621ms)
+  [Test Failure] AssertionException: Expected to be equal to InternalServerError
+but received OK
+
+at Assert.That(result.Status).IsEqualTo(HttpStatusCode.InternalServerError)
+  from Q:\repos\ghcp-wt\g0004c\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to InternalServerError
+  but received OK
+  
+  at Assert.That(result.Status).IsEqualTo(HttpStatusCode.InternalServerError)
+    at Ghcp.HostTests.Socks5HandshakeTests.ConnectRejectionAtRequestTimeDoesNotFallBackToDirect(CancellationToken ct) in /_/tests/Ghcp.HostTests/Socks5HandshakeTests.cs:110
+    at Ghcp.HostTests.Socks5HandshakeTests.ConnectRejectionAtRequestTimeDoesNotFallBackToDirect(CancellationToken ct) in /_/tests/Ghcp.HostTests/Socks5HandshakeTests.cs:115
+    at Ghcp.HostTests.Socks5HandshakeTests.ConnectRejectionAtRequestTimeDoesNotFallBackToDirect(CancellationToken ct) in /_/tests/Ghcp.HostTests/Socks5HandshakeTests.cs:115
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+  Standard output
+    info: System.Net.Http.HttpClient.github.LogicalHandler[100]
+          Start processing HTTP request GET http://127.0.0.1:57920/copilot_internal/v2/token
+    info: System.Net.Http.HttpClient.github.ClientHandler[100]
+          Sending HTTP request GET http://127.0.0.1:57920/copilot_internal/v2/token
+    info: System.Net.Http.HttpClient.github.ClientHandler[101]
+          Received HTTP response headers after 123.5392ms - 200
+    info: System.Net.Http.HttpClient.github.LogicalHandler[101]
+          End processing HTTP request after 137.9595ms - 200
+    info: System.Net.Http.HttpClient.copilot.LogicalHandler[100]
+          Start processing HTTP request GET http://127.0.0.1:57920/models
+    info: System.Net.Http.HttpClient.copilot.ClientHandler[100]
+          Sending HTTP request GET http://127.0.0.1:57920/models
+    info: System.Net.Http.HttpClient.copilot.ClientHandler[101]
+          Received HTTP response headers after 7.4001ms - 200
+    info: System.Net.Http.HttpClient.copilot.LogicalHandler[101]
+          End processing HTTP request after 7.5049ms - 200
+    dbug: Microsoft.Extensions.Hosting.Internal.Host[1]
+          Hosting starting
+    dbug: Microsoft.AspNetCore.HostFiltering.HostFilteringMiddleware[7]
+          Middleware configuration started with options: {AllowedHosts = *, AllowEmptyHosts = True, IncludeFailureMessage = True}
+    dbug: Microsoft.AspNetCore.HostFiltering.HostFilteringMiddleware[0]
+          Wildcard detected, all requests with hosts will be allowed.
+    info: Microsoft.Hosting.Lifetime[14]
+          Now listening on: http://127.0.0.1:57935
+    dbug: Microsoft.AspNetCore.Hosting.Diagnostics[13]
+          Loaded hosting startup assembly Ghcp.HostTests
+    info: Microsoft.Hosting.Lifetime[0]
+          Application started. Press Ctrl+C to shut down.
+    info: Microsoft.Hosting.Lifetime[0]
+          Hosting environment: Production
+    info: Microsoft.Hosting.Lifetime[0]
+          Content root path: Q:\repos\ghcp-wt\g0004c\tests\Ghcp.HostTests\bin\Release\net11.0
+    dbug: Microsoft.Extensions.Hosting.Internal.Host[2]
+          Hosting started
+    dbug: Microsoft.AspNetCore.Server.Kestrel.Connections[39]
+          Connection id "0HNQRPGMUHCS6" accepted.
+    dbug: Microsoft.AspNetCore.Server.Kestrel.Connections[1]
+          Connection id "0HNQRPGMUHCS6" started.
+    info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+          Request starting HTTP/1.1 POST http://127.0.0.1:57935/chat/completions - application/json 975
+    dbug: Microsoft.AspNetCore.Routing.Matching.DfaMatcher[1001]
+          1 candidate(s) found for the request path '/chat/completions'
+    dbug: Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[1]
+          Request matched endpoint 'HTTP: POST /chat/completions => HandleAsync'
+    info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+          Executing endpoint 'HTTP: POST /chat/completions => HandleAsync'
+    dbug: Microsoft.AspNetCore.Server.Kestrel[25]
+          Connection id "0HNQRPGMUHCS6", Request id "0HNQRPGMUHCS6:00000001": started reading request body.
+    dbug: Microsoft.AspNetCore.Server.Kestrel[26]
+          Connection id "0HNQRPGMUHCS6", Request id "0HNQRPGMUHCS6:00000001": done reading request body.
+    info: System.Net.Http.HttpClient.copilot.LogicalHandler[100]
+          Start processing HTTP request POST http://127.0.0.1:57920/chat/completions
+    info: System.Net.Http.HttpClient.copilot.ClientHandler[100]
+          Sending HTTP request POST http://127.0.0.1:57920/chat/completions
+    info: System.Net.Http.HttpClient.copilot.ClientHandler[101]
+          Received HTTP response headers after 10.219ms - 200
+    info: System.Net.Http.HttpClient.copilot.LogicalHandler[101]
+          End processing HTTP request after 10.3681ms - 200
+    info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+          Executed endpoint 'HTTP: POST /chat/completions => HandleAsync'
+    dbug: Microsoft.AspNetCore.Server.Kestrel.Connections[9]
+          Connection id "0HNQRPGMUHCS6" completed keep alive response.
+    info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+          Request finished HTTP/1.1 POST http://127.0.0.1:57935/chat/completions - 200 - application/json 46.6630ms
+    dbug: Microsoft.AspNetCore.Server.Kestrel.Transport.Sockets[6]
+          Connection id "0HNQRPGMUHCS6" received FIN.
+    dbug: Microsoft.AspNetCore.Server.Kestrel.Transport.Sockets[7]
+          Connection id "0HNQRPGMUHCS6" sending FIN because: "The Socket transport's send loop completed gracefully."
+    dbug: Microsoft.AspNetCore.Server.Kestrel.Connections[10]
+          Connection id "0HNQRPGMUHCS6" disconnecting.
+    info: Microsoft.Hosting.Lifetime[0]
+          Application is shutting down...
+    dbug: Microsoft.AspNetCore.Server.Kestrel.Connections[2]
+          Connection id "0HNQRPGMUHCS6" stopped.
+    dbug: Microsoft.Extensions.Hosting.Internal.Host[3]
+          Hosting stopping
+    dbug: Microsoft.Extensions.Hosting.Internal.Host[4]
+          Hosting stopped
+    
+    
+  Error output
+failed ProductHandshakePinsMethodsCredentialsAndAddressType(selectFirst) (621ms)
+  [Test Failure] AssertionException: Expected to be true
+but found False
+
+at Assert.That(proxy.Entries.Distinct().SequenceEqual(expectedEntries)).IsTrue()
+  from Q:\repos\ghcp-wt\g0004c\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be true
+  but found False
+  
+  at Assert.That(proxy.Entries.Distinct().SequenceEqual(expectedEntries)).IsTrue()
+    at Ghcp.HostTests.Socks5HandshakeTests.ProductHandshakePinsMethodsCredentialsAndAddressType(String mode, CancellationToken ct) in /_/tests/Ghcp.HostTests/Socks5HandshakeTests.cs:53
+    at Ghcp.HostTests.Socks5HandshakeTests.ProductHandshakePinsMethodsCredentialsAndAddressType(String mode, CancellationToken ct) in /_/tests/Ghcp.HostTests/Socks5HandshakeTests.cs:61
+    at Ghcp.HostTests.Socks5HandshakeTests.ProductHandshakePinsMethodsCredentialsAndAddressType(String mode, CancellationToken ct) in /_/tests/Ghcp.HostTests/Socks5HandshakeTests.cs:61
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+  Standard output
+    info: System.Net.Http.HttpClient.github.LogicalHandler[100]
+          Start processing HTTP request GET http://127.0.0.1:57915/copilot_internal/v2/token
+    info: System.Net.Http.HttpClient.github.ClientHandler[100]
+          Sending HTTP request GET http://127.0.0.1:57915/copilot_internal/v2/token
+    info: System.Net.Http.HttpClient.github.ClientHandler[101]
+          Received HTTP response headers after 123.5355ms - 200
+    info: System.Net.Http.HttpClient.github.LogicalHandler[101]
+          End processing HTTP request after 138.103ms - 200
+    info: System.Net.Http.HttpClient.copilot.LogicalHandler[100]
+          Start processing HTTP request GET http://127.0.0.1:57915/models
+    info: System.Net.Http.HttpClient.copilot.ClientHandler[100]
+          Sending HTTP request GET http://127.0.0.1:57915/models
+    info: System.Net.Http.HttpClient.copilot.ClientHandler[101]
+          Received HTTP response headers after 7.3798ms - 200
+    info: System.Net.Http.HttpClient.copilot.LogicalHandler[101]
+          End processing HTTP request after 7.5031ms - 200
+    dbug: Microsoft.Extensions.Hosting.Internal.Host[1]
+          Hosting starting
+    dbug: Microsoft.AspNetCore.HostFiltering.HostFilteringMiddleware[7]
+          Middleware configuration started with options: {AllowedHosts = *, AllowEmptyHosts = True, IncludeFailureMessage = True}
+    dbug: Microsoft.AspNetCore.HostFiltering.HostFilteringMiddleware[0]
+          Wildcard detected, all requests with hosts will be allowed.
+    info: Microsoft.Hosting.Lifetime[14]
+          Now listening on: http://127.0.0.1:57933
+    dbug: Microsoft.AspNetCore.Hosting.Diagnostics[13]
+          Loaded hosting startup assembly Ghcp.HostTests
+    info: Microsoft.Hosting.Lifetime[0]
+          Application started. Press Ctrl+C to shut down.
+    info: Microsoft.Hosting.Lifetime[0]
+          Hosting environment: Production
+    info: Microsoft.Hosting.Lifetime[0]
+          Content root path: Q:\repos\ghcp-wt\g0004c\tests\Ghcp.HostTests\bin\Release\net11.0
+    dbug: Microsoft.Extensions.Hosting.Internal.Host[2]
+          Hosting started
+    dbug: Microsoft.AspNetCore.Server.Kestrel.Connections[39]
+          Connection id "0HNQRPGMUHCS3" accepted.
+    dbug: Microsoft.AspNetCore.Server.Kestrel.Connections[1]
+          Connection id "0HNQRPGMUHCS3" started.
+    info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+          Request starting HTTP/1.1 POST http://127.0.0.1:57933/chat/completions - application/json 975
+    dbug: Microsoft.AspNetCore.Routing.Matching.DfaMatcher[1001]
+          1 candidate(s) found for the request path '/chat/completions'
+    dbug: Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[1]
+          Request matched endpoint 'HTTP: POST /chat/completions => HandleAsync'
+    info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+          Executing endpoint 'HTTP: POST /chat/completions => HandleAsync'
+    dbug: Microsoft.AspNetCore.Server.Kestrel[25]
+          Connection id "0HNQRPGMUHCS3", Request id "0HNQRPGMUHCS3:00000001": started reading request body.
+    dbug: Microsoft.AspNetCore.Server.Kestrel[26]
+          Connection id "0HNQRPGMUHCS3", Request id "0HNQRPGMUHCS3:00000001": done reading request body.
+    info: System.Net.Http.HttpClient.copilot.LogicalHandler[100]
+          Start processing HTTP request POST http://127.0.0.1:57915/chat/completions
+    info: System.Net.Http.HttpClient.copilot.ClientHandler[100]
+          Sending HTTP request POST http://127.0.0.1:57915/chat/completions
+    info: System.Net.Http.HttpClient.copilot.ClientHandler[101]
+          Received HTTP response headers after 10.189ms - 200
+    info: System.Net.Http.HttpClient.copilot.LogicalHandler[101]
+          End processing HTTP request after 10.3163ms - 200
+    info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+          Executed endpoint 'HTTP: POST /chat/completions => HandleAsync'
+    dbug: Microsoft.AspNetCore.Server.Kestrel.Connections[9]
+          Connection id "0HNQRPGMUHCS3" completed keep alive response.
+    info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+          Request finished HTTP/1.1 POST http://127.0.0.1:57933/chat/completions - 200 - application/json 46.6173ms
+    dbug: Microsoft.AspNetCore.Server.Kestrel.Transport.Sockets[6]
+          Connection id "0HNQRPGMUHCS3" received FIN.
+    dbug: Microsoft.AspNetCore.Server.Kestrel.Connections[10]
+          Connection id "0HNQRPGMUHCS3" disconnecting.
+    dbug: Microsoft.AspNetCore.Server.Kestrel.Transport.Sockets[7]
+          Connection id "0HNQRPGMUHCS3" sending FIN because: "The Socket transport's send loop completed gracefully."
+    info: Microsoft.Hosting.Lifetime[0]
+          Application is shutting down...
+    dbug: Microsoft.Extensions.Hosting.Internal.Host[3]
+          Hosting stopping
+    dbug: Microsoft.AspNetCore.Server.Kestrel.Connections[2]
+          Connection id "0HNQRPGMUHCS3" stopped.
+    dbug: Microsoft.Extensions.Hosting.Internal.Host[4]
+          Hosting stopped
+    
+    Trust store CurrentUser/CertificateAuthority: 110 -> 110; changed: False
+    Trust store CurrentUser/Root: 54 -> 54; changed: False
+    Trust store LocalMachine/CertificateAuthority: 96 -> 96; changed: False
+    Trust store LocalMachine/Root: 54 -> 54; changed: False
+    
+  Error output
+Q:\repos\ghcp-wt\g0004c\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) failed with 7 error(s) [+0/x7/?0] (1s 081ms)
+Exit code: 2
+
+  In process file artifacts produced:
+    - Q:\repos\ghcp-wt\g0004c\TestResults\Ghcp.HostTests-windows-net11.0-report.html
+
+Test run summary: Failed!
+  total: 7
+  failed: 7
+  succeeded: 0
+  skipped: 0
+  duration: 1s 504ms
+Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes

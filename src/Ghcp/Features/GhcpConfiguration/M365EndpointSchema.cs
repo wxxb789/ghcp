@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using Ghcp.Kernel.JsonText;
 
 namespace Ghcp.Features.GhcpConfiguration;
 
@@ -26,8 +27,12 @@ public static partial class M365EndpointSchema
             throw new ConfigFieldException("expected a string endpoint URL");
         }
 
-        string? text = element.GetString();
-        string trimmed = (text ?? string.Empty).Trim();
+        if (!JsonText.TryReadString(element, out string text))
+        {
+            throw new ConfigFieldException("the endpoint URL is not valid UTF-16");
+        }
+
+        string trimmed = text.Trim();
 
         if (trimmed.Length == 0
             || !Uri.TryCreate(trimmed, UriKind.Absolute, out Uri? parsed)

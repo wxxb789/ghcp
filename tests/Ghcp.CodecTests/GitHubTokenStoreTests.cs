@@ -35,6 +35,7 @@ public sealed class GitHubTokenStoreTests
     [Arguments("""{"version":1,"activeAccount":"","accounts":{}}""", "has an invalid schema. The file was left unchanged.")]
     [Arguments("""{"version":1,"activeAccount":"missing","accounts":{"default":{"githubToken":"Z2h1X0ZBS0VfMDAwMQ=="}}}""", "selects missing account \"missing\". The file was left unchanged.")]
     [Arguments("""{"version":1,"activeAccount":"default","accounts":{"default":{"githubToken":"not-base64!"}}}""", "contains invalid Base64 for account \"default\". The file was left unchanged.")]
+    [Arguments("""{"version":1,"activeAccount":"default","accounts":{"default":{"githubToken":"Z2h1X0ZBS0VfMDAwMQ==","\uD800":1}}}""", "carries text that is not valid UTF-16. The file was left unchanged.")]
     public async Task CorruptStoreGivesExactMessageAndLeavesFileByteIdentical(string rawContent, string expectedSnippet)
     {
         string dir = NewTempDirectory();

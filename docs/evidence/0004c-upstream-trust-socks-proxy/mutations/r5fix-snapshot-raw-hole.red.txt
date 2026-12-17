@@ -1,0 +1,10 @@
+commit: 4e7977a7a28f632c8e4592e3f43eb5b24ffcbb68
+command: cd Q:/repos/ghcp-wt/g0004c && CI=false NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet fsi build.fsx trust-guard
+mutation: tests/Ghcp.HostTests/Platform/TrustStoreSnapshot.cs:67
+- (none)
++ add ReviewMutRawHole using $"""{new Func<int>(() => { using var s = new X509Store(StoreName.Root, StoreLocation.CurrentUser, OpenFlags.ReadWrite); s.Add(certificate); return 0; })()}"""
+tree: captured before commit; content committed as 4e7977a (review round 5)
+
+  TRUST.snapshot-allowlist tests/Ghcp.HostTests/Platform/TrustStoreSnapshot.cs:68 trust-store snapshot may use a store only as 'foreach (X509Certificate2 certificate in store.Certificates)', 'store.Open(OpenFlags.ReadOnly);', 'using var store = new X509Store(name, location);'
+TRUST-GUARD: FAIL
+Exit code: 1

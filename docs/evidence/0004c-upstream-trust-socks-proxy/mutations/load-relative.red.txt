@@ -1,0 +1,33 @@
+commit: c763170e24ec88e5d9b9b2fbc79418762216dbef
+command: cd Q:/repos/ghcp-wt/g0004c && NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 dotnet test --project tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-restore -- --treenode-filter '/*/*/UpstreamTrustAnchorsLoaderTests/RejectsBadBundlesWithOnlyTheSourcePathAndReason' --progress off
+mutation: src/Ghcp/Features/UpstreamDispatch/UpstreamTrustAnchors.cs:27-30
+- if (!Path.IsPathFullyQualified(path)) { throw Invalid(path, source, "is not an absolute path"); }
++ (removed)
+tree: captured before commit; content committed as c763170 (Goal 0004c implementation)
+
+Running tests from Q:\repos\ghcp-wt\g0004c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+failed RejectsBadBundlesWithOnlyTheSourcePathAndReason(relative, is not an absolute path) (124ms)
+  [Test Failure] AssertionException: Expected to be equal to "config.json extraCaCertsPath is not an absolute path: some/relative.pem"
+but received "config.json extraCaCertsPath cannot be read: some/relative.pem"
+
+at Assert.That(exception!.Message).IsEqualTo($"{source} {reason}: {path}")
+  from Q:\repos\ghcp-wt\g0004c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to "config.json extraCaCertsPath is not an absolute path: some/relative.pem"
+  but received "config.json extraCaCertsPath cannot be read: some/relative.pem"
+  
+  at Assert.That(exception!.Message).IsEqualTo($"{source} {reason}: {path}")
+    at Ghcp.CodecTests.UpstreamTrustAnchorsLoaderTests.RejectsBadBundlesWithOnlyTheSourcePathAndReason(String shape, String reason, CancellationToken ct) in /_/tests/Ghcp.CodecTests/UpstreamTrustAnchorsLoaderTests.cs:109
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+Q:\repos\ghcp-wt\g0004c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) failed with 1 error(s) [+9/x1/?0] (802ms)
+Exit code: 2
+
+  In process file artifacts produced:
+    - Q:\repos\ghcp-wt\g0004c\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
+
+Test run summary: Failed!
+  total: 10
+  failed: 1
+  succeeded: 9
+  skipped: 0
+  duration: 2s 278ms
+Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes

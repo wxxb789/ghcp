@@ -1,0 +1,10 @@
+commit: 2387fef341e0608b9a3e8f7c7542d6b6d85df88a
+command: cd Q:/repos/ghcp-wt/g0004c && CI=false NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet fsi build.fsx trust-guard
+mutation: tests/Ghcp.HostTests/Platform/TrustStoreSnapshot.cs:47
+- (none)
++ add internal static void ReviewMutMethodGroup(X509Certificate2 certificate) { using var store = new X509Store(StoreName.Root, StoreLocation.CurrentUser); Action<X509Certificate2> add = store.Add; add(certificate); }
+tree: captured before commit; content committed as 2387fef (review round 4)
+
+  TRUST.snapshot-allowlist tests/Ghcp.HostTests/Platform/TrustStoreSnapshot.cs:47 trust-store snapshot may use a store only as 'foreach (X509Certificate2 certificate in store.Certificates)', 'store.Open(OpenFlags.ReadOnly);', 'using var store = new X509Store(name, location);'
+TRUST-GUARD: FAIL
+Exit code: 1

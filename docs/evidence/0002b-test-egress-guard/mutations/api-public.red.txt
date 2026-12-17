@@ -1,0 +1,27 @@
+commit: 6e12ef22f9a2b5da12de5715444d7298da5fa06a
+command: env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet fsi build.fsx test-egress
+mutation: tests/Ghcp.TestEgress/TestEgressDetector.cs:160
+- internal static async Task FinishSessionAsync()
++ public static async Task FinishSessionAsync()
+
+PASS egress.jit.loopback-clean (exit 0, 4 loopback connects, 0 violations)
+PASS egress.jit.testnet-flagged (exit 2, 3 connect violations at 192.0.2.1:9)
+PASS egress.jit.testnet-attributed (3/3 attributed, 3/3 EGRESS lines)
+PASS egress.jit.testnet-test-failed (summary Some (3, 3), 3/3 EGRESS lines)
+PASS egress.jit.pending-flagged (exit 10, 1 pending, 1 attributed)
+PASS egress.jit.tamper-blind-fails (exit 10, blind message true, self_check failed true, 1 reports)
+PASS egress.jit.early-finish-flagged (exit 10, EGRESS line true, 1 reports)
+FAIL egress.jit.lifecycle-api-internal (exit 2, 1 reports)
+PASS egress.jit.report-on-failure (reports [1,1,1,1])
+PASS egress.jit.self-check (5/5 reports passed, 5 reports)
+PASS egress.aot.loopback-clean (exit 0, 4 loopback connects, 0 violations)
+PASS egress.aot.testnet-flagged (exit 2, 3 connect violations at 192.0.2.1:9)
+PASS egress.aot.testnet-attributed (3/3 attributed, 3/3 EGRESS lines)
+PASS egress.aot.testnet-test-failed (summary Some (3, 3), 3/3 EGRESS lines)
+PASS egress.aot.pending-flagged (exit 10, 1 pending, 1 attributed)
+PASS egress.aot.tamper-blind-fails (exit 10, blind message true, self_check failed true, 1 reports)
+PASS egress.aot.early-finish-flagged (exit 10, EGRESS line true, 1 reports)
+FAIL egress.aot.lifecycle-api-internal (exit 2, 1 reports)
+PASS egress.aot.report-on-failure (reports [1,1,1,1])
+PASS egress.aot.self-check (5/5 reports passed, 5 reports)
+TEST-EGRESS: FAIL (20 cases, 2 failed (default mode))

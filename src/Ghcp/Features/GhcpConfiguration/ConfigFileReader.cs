@@ -1,5 +1,6 @@
 using System.Text;
 using System.Text.Json;
+using Ghcp.Kernel.JsonText;
 using Ghcp.Platform;
 
 namespace Ghcp.Features.GhcpConfiguration;
@@ -66,9 +67,21 @@ public sealed class ConfigFileReader
             }
 
             var raw = new Dictionary<string, JsonElement>(StringComparer.Ordinal);
+            bool unreadableName = false;
             foreach (JsonProperty property in root.EnumerateObject())
             {
-                raw[property.Name] = property.Value;
+                if (!JsonText.TryReadName(property, out string name))
+                {
+                    unreadableName = true;
+                    continue;
+                }
+
+                raw[name] = property.Value;
+            }
+
+            if (unreadableName)
+            {
+                warn("config.json contains a key that is not valid UTF-16; the key is ignored.");
             }
 
             if (raw.Remove(LegacyTokenKey))

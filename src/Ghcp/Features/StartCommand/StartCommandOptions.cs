@@ -16,5 +16,12 @@ public sealed record StartCommandOptions(
 
     public Action<SocketsHttpHandler>? ConfigureSocketsHandler { get; init; }
 
+    /// <summary>
+    /// Test seam: when set, Kestrel binds an ephemeral loopback port instead of the resolved one and this
+    /// callback receives the URL it actually bound, before the banner is written. The CLI never sets it, so
+    /// `--port 0` stays exit 2; in-process tests bind port 0 themselves instead of racing for a free port.
+    /// </summary>
+    public Action<string>? BindEphemeralPort { get; init; }
+
     public override string ToString() => $"StartCommandOptions({Host ?? "?"}:{Port ?? "?"})";
 }

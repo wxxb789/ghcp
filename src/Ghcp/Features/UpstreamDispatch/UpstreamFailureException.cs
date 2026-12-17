@@ -73,6 +73,12 @@ public sealed class UpstreamFailureException : Exception
         {
             return false;
         }
+        catch (InvalidOperationException)
+        {
+            // A lone UTF-16 surrogate in an object key makes TryGetProperty throw on unescape; the
+            // body cannot be confirmed as the `{error:{...}}` shape, so it takes the fallback envelope.
+            return false;
+        }
     }
 
     private static string? ReadRetryAfter(HttpResponseMessage response) =>

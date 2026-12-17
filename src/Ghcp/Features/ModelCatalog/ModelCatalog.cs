@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Ghcp.Features.UpstreamDispatch;
+using Ghcp.Kernel.JsonText;
 using Ghcp.Kernel.UpstreamCredentials;
 
 namespace Ghcp.Features.ModelCatalog;
@@ -156,6 +157,11 @@ public sealed class ModelCatalog
             throw new ModelCatalogException("the model catalog has no data array");
         }
 
+        if (payload.Data.Exists(static model => model is null))
+        {
+            throw new ModelCatalogException("the model catalog has a null entry");
+        }
+
         var byId = new Dictionary<string, CopilotModel>(StringComparer.Ordinal);
         var byNormalizedId = new Dictionary<string, string>(StringComparer.Ordinal);
 
@@ -166,7 +172,9 @@ public sealed class ModelCatalog
                 throw new ModelCatalogException("the model catalog has an entry without a string id");
             }
 
-            string id = model.Id.GetString()!;
+            string id = ReadCatalogString(model.Id, "an id");
+            ValidateCatalogStrings(model.Vendor, "a vendor");
+            ValidateCatalogStrings(model.Name, "a name");
             byId[id] = model;
 
             string normalized = Normalize(id);
@@ -178,6 +186,48 @@ public sealed class ModelCatalog
 
         return new Index(payload.Data, byId, byNormalizedId, byId.Keys.ToHashSet(StringComparer.Ordinal));
     }
+
+    // STJ accepts a lone surrogate while parsing but throws on the first unescape (`id` here, the raw
+    // vendor/name the projection writes later). Unescape both here so a bad catalog becomes a
+    // ModelCatalogException instead of poisoning the cache.
+    private static string ReadCatalogString(JsonElement value, string description)
+    {
+        return JsonText.TryReadString(value, out string text) ? text : throw InvalidUtf16(description);
+    }
+
+    private static void ValidateCatalogStrings(JsonElement value, string description)
+    {
+        switch (value.ValueKind)
+        {
+            case JsonValueKind.String:
+                _ = ReadCatalogString(value, description);
+                break;
+
+            case JsonValueKind.Object:
+                foreach (JsonProperty property in value.EnumerateObject())
+                {
+                    if (!JsonText.TryReadName(property, out _))
+                    {
+                        throw InvalidUtf16(description);
+                    }
+
+                    ValidateCatalogStrings(property.Value, description);
+                }
+
+                break;
+
+            case JsonValueKind.Array:
+                foreach (JsonElement item in value.EnumerateArray())
+                {
+                    ValidateCatalogStrings(item, description);
+                }
+
+                break;
+        }
+    }
+
+    private static ModelCatalogException InvalidUtf16(string description) =>
+        new($"the model catalog has {description} that is not valid UTF-16");
 
     private static string Normalize(string modelId) => modelId.Replace('.', '-');
 

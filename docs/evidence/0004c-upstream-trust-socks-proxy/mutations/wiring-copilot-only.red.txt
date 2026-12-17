@@ -1,0 +1,72 @@
+commit: c763170e24ec88e5d9b9b2fbc79418762216dbef
+command: cd Q:/repos/ghcp-wt/g0004c && NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 dotnet test --project tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release --no-restore -- --treenode-filter '/*/*/UpstreamTrustWiringTests/*' --progress off
+mutation: src/Ghcp/Features/UpstreamDispatch/CopilotHttpClientSetup.cs:59
+- AddGitHubClient(..., trustAnchors)
++ AddGitHubClient(..., null)
+tree: captured before commit; content committed as c763170 (Goal 0004c implementation)
+
+Running tests from Q:\repos\ghcp-wt\g0004c\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+failed EveryUsedNameGetsTheSharedPrimaryHandler(auth, True) (321ms)
+  [Test Failure] AssertionException: Expected to be equal to (True, True, NoCheck)
+but received (False, True, NoCheck) (differs at member Item1: expected True but found False)
+
+at Assert.That((sockets.SslOptions.RemoteCertificateValidationCallback is not null,
+                sockets.SslOptions.CertificateChainPolicy is null, sockets.SslOptions.CertificateRevocationCheckMode)).IsEqualTo((trusted, true, X509RevocationMode.NoCheck))
+  from Q:\repos\ghcp-wt\g0004c\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to (True, True, NoCheck)
+  but received (False, True, NoCheck) (differs at member Item1: expected True but found False)
+  
+  at Assert.That((sockets.SslOptions.RemoteCertificateValidationCallback is not null,
+                  sockets.SslOptions.CertificateChainPolicy is null, sockets.SslOptions.CertificateRevocationCheckMode)).IsEqualTo((trusted, true, X509RevocationMode.NoCheck))
+    at Ghcp.HostTests.UpstreamTrustWiringTests.CheckHandlersAsync(IServiceProvider provider, String[] names, Boolean trusted) in /_/tests/Ghcp.HostTests/UpstreamTrustWiringTests.cs:105
+    at Ghcp.HostTests.UpstreamTrustWiringTests.EveryUsedNameGetsTheSharedPrimaryHandler(String registration, Boolean trusted, CancellationToken ct) in /_/tests/Ghcp.HostTests/UpstreamTrustWiringTests.cs:61
+    at Ghcp.HostTests.UpstreamTrustWiringTests.EveryUsedNameGetsTheSharedPrimaryHandler(String registration, Boolean trusted, CancellationToken ct) in /_/tests/Ghcp.HostTests/UpstreamTrustWiringTests.cs:61
+    at Ghcp.HostTests.UpstreamTrustWiringTests.EveryUsedNameGetsTheSharedPrimaryHandler(String registration, Boolean trusted, CancellationToken ct) in /_/tests/Ghcp.HostTests/UpstreamTrustWiringTests.cs:62
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed EveryUsedNameGetsTheSharedPrimaryHandler(start, True) (321ms)
+  [Test Failure] AssertionException: Expected to be equal to (True, True, NoCheck)
+but received (False, True, NoCheck) (differs at member Item1: expected True but found False)
+
+at Assert.That((sockets.SslOptions.RemoteCertificateValidationCallback is not null,
+                sockets.SslOptions.CertificateChainPolicy is null, sockets.SslOptions.CertificateRevocationCheckMode)).IsEqualTo((trusted, true, X509RevocationMode.NoCheck))
+  from Q:\repos\ghcp-wt\g0004c\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to (True, True, NoCheck)
+  but received (False, True, NoCheck) (differs at member Item1: expected True but found False)
+  
+  at Assert.That((sockets.SslOptions.RemoteCertificateValidationCallback is not null,
+                  sockets.SslOptions.CertificateChainPolicy is null, sockets.SslOptions.CertificateRevocationCheckMode)).IsEqualTo((trusted, true, X509RevocationMode.NoCheck))
+    at Ghcp.HostTests.UpstreamTrustWiringTests.CheckHandlersAsync(IServiceProvider provider, String[] names, Boolean trusted) in /_/tests/Ghcp.HostTests/UpstreamTrustWiringTests.cs:105
+    at Ghcp.HostTests.UpstreamTrustWiringTests.EveryUsedNameGetsTheSharedPrimaryHandler(String registration, Boolean trusted, CancellationToken ct) in /_/tests/Ghcp.HostTests/UpstreamTrustWiringTests.cs:61
+    at Ghcp.HostTests.UpstreamTrustWiringTests.EveryUsedNameGetsTheSharedPrimaryHandler(String registration, Boolean trusted, CancellationToken ct) in /_/tests/Ghcp.HostTests/UpstreamTrustWiringTests.cs:61
+    at Ghcp.HostTests.UpstreamTrustWiringTests.EveryUsedNameGetsTheSharedPrimaryHandler(String registration, Boolean trusted, CancellationToken ct) in /_/tests/Ghcp.HostTests/UpstreamTrustWiringTests.cs:62
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed EveryUsedNameGetsTheSharedPrimaryHandler(application, True) (515ms)
+  [Test Failure] AssertionException: Expected to be equal to (True, True, NoCheck)
+but received (False, True, NoCheck) (differs at member Item1: expected True but found False)
+
+at Assert.That((sockets.SslOptions.RemoteCertificateValidationCallback is not null,
+                sockets.SslOptions.CertificateChainPolicy is null, sockets.SslOptions.CertificateRevocationCheckMode)).IsEqualTo((trusted, true, X509RevocationMode.NoCheck))
+  from Q:\repos\ghcp-wt\g0004c\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to (True, True, NoCheck)
+  but received (False, True, NoCheck) (differs at member Item1: expected True but found False)
+  
+  at Assert.That((sockets.SslOptions.RemoteCertificateValidationCallback is not null,
+                  sockets.SslOptions.CertificateChainPolicy is null, sockets.SslOptions.CertificateRevocationCheckMode)).IsEqualTo((trusted, true, X509RevocationMode.NoCheck))
+    at Ghcp.HostTests.UpstreamTrustWiringTests.CheckHandlersAsync(IServiceProvider provider, String[] names, Boolean trusted) in /_/tests/Ghcp.HostTests/UpstreamTrustWiringTests.cs:105
+    at Ghcp.HostTests.UpstreamTrustWiringTests.EveryUsedNameGetsTheSharedPrimaryHandler(String registration, Boolean trusted, CancellationToken ct) in /_/tests/Ghcp.HostTests/UpstreamTrustWiringTests.cs:51
+    at Ghcp.HostTests.UpstreamTrustWiringTests.EveryUsedNameGetsTheSharedPrimaryHandler(String registration, Boolean trusted, CancellationToken ct) in /_/tests/Ghcp.HostTests/UpstreamTrustWiringTests.cs:51
+    at Ghcp.HostTests.UpstreamTrustWiringTests.EveryUsedNameGetsTheSharedPrimaryHandler(String registration, Boolean trusted, CancellationToken ct) in /_/tests/Ghcp.HostTests/UpstreamTrustWiringTests.cs:62
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+Q:\repos\ghcp-wt\g0004c\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) failed with 3 error(s) [+3/x3/?0] (868ms)
+Exit code: 2
+
+  In process file artifacts produced:
+    - Q:\repos\ghcp-wt\g0004c\TestResults\Ghcp.HostTests-windows-net11.0-report.html
+
+Test run summary: Failed!
+  total: 6
+  failed: 3
+  succeeded: 3
+  skipped: 0
+  duration: 2s 145ms
+Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes

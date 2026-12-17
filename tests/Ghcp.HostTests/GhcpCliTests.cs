@@ -31,52 +31,10 @@ public sealed class GhcpCliTests
         {
             allocatedConsole = HostSignals.PrepareConsole();
 
-            int port = HostFixture.FindFreePort();
-            process = StartProduct(mock.Url, home, port);
+            RunningProduct product = await StartListeningProductAsync(mock.Url, home, ct);
+            process = product.Process;
+            // Only after the child inherited the console: setting this first would make the child ignore it.
             HostSignals.IgnoreCtrlCInTestProcess();
-
-            var stdout = new StringBuilder();
-            var stderr = new StringBuilder();
-            var bannerReady = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-            var shutdownLine = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-
-            process.OutputDataReceived += (_, e) =>
-            {
-                if (e.Data is null)
-                {
-                    return;
-                }
-
-                lock (stdout)
-                {
-                    stdout.AppendLine(e.Data);
-                    if (e.Data.Contains("    claude-haiku-*", StringComparison.Ordinal))
-                    {
-                        bannerReady.TrySetResult();
-                    }
-
-                    if (e.Data.Contains("Shutting down gracefully...", StringComparison.Ordinal))
-                    {
-                        shutdownLine.TrySetResult();
-                    }
-                }
-            };
-            process.ErrorDataReceived += (_, e) =>
-            {
-                if (e.Data is null)
-                {
-                    return;
-                }
-
-                lock (stderr)
-                {
-                    stderr.AppendLine(e.Data);
-                }
-            };
-            process.BeginOutputReadLine();
-            process.BeginErrorReadLine();
-
-            await bannerReady.Task.WaitAsync(TimeSpan.FromSeconds(15), ct);
 
             using var handler = new SocketsHttpHandler { UseProxy = false };
             using var client = new HttpClient(handler) { Timeout = TimeSpan.FromSeconds(30) };
@@ -85,7 +43,7 @@ public sealed class GhcpCliTests
             using var content = new ByteArrayContent(body);
             content.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue("application/json");
             using HttpResponseMessage response = await client.SendAsync(
-                new HttpRequestMessage(HttpMethod.Post, $"http://127.0.0.1:{port}/chat/completions")
+                new HttpRequestMessage(HttpMethod.Post, $"http://127.0.0.1:{product.Port}/chat/completions")
                 {
                     Content = content,
                 },
@@ -97,7 +55,7 @@ public sealed class GhcpCliTests
 
             bool sent = HostSignals.SendShutdownSignal(process);
             await Assert.That(sent).IsTrue();
-            await shutdownLine.Task.WaitAsync(TimeSpan.FromSeconds(10), ct);
+            await product.ShutdownLine.Task.WaitAsync(TimeSpan.FromSeconds(10), ct);
 
             // A separate process has no injectable clock: hold the stream past System.CommandLine's
             // 2 s default termination timeout so only the configured 35 s budget lets it finish.
@@ -112,15 +70,15 @@ public sealed class GhcpCliTests
             await Assert.That(finished.EndsWith("data: [DONE]\n\n", StringComparison.Ordinal)).IsTrue();
             await Assert.That(process.ExitCode).IsEqualTo(0);
             string finalStdout;
-            lock (stdout)
+            lock (product.Stdout)
             {
-                finalStdout = stdout.ToString();
+                finalStdout = product.Stdout.ToString();
             }
 
             string finalStderr;
-            lock (stderr)
+            lock (product.Stderr)
             {
-                finalStderr = stderr.ToString();
+                finalStderr = product.Stderr.ToString();
             }
 
             await Assert.That(finalStdout).Contains("Shutting down gracefully...");
@@ -226,6 +184,114 @@ public sealed class GhcpCliTests
             Directory.Delete(home, recursive: true);
         }
     }
+
+    /// <summary>
+    /// A separate process cannot bind port 0 (`--port 0` is exit 2 by contract), so the port handed to it can
+    /// still be taken between the probe and the bind. The child prints its banner only after the bind
+    /// succeeds, so an address-in-use exit before the banner is retried with a fresh port, at most three times.
+    /// </summary>
+    private static async Task<RunningProduct> StartListeningProductAsync(
+        string mockUrl,
+        string home,
+        CancellationToken ct)
+    {
+        for (int attempt = 1; ; attempt++)
+        {
+            int port = HostFixture.FindFreePort();
+            Process process = StartProduct(mockUrl, home, port);
+            var stdout = new StringBuilder();
+            var stderr = new StringBuilder();
+            var bannerReady = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            var shutdownLine = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+
+            process.OutputDataReceived += (_, e) =>
+            {
+                if (e.Data is null)
+                {
+                    return;
+                }
+
+                lock (stdout)
+                {
+                    stdout.AppendLine(e.Data);
+                    if (e.Data.Contains("    claude-haiku-*", StringComparison.Ordinal))
+                    {
+                        bannerReady.TrySetResult();
+                    }
+
+                    if (e.Data.Contains("Shutting down gracefully...", StringComparison.Ordinal))
+                    {
+                        shutdownLine.TrySetResult();
+                    }
+                }
+            };
+            process.ErrorDataReceived += (_, e) =>
+            {
+                if (e.Data is null)
+                {
+                    return;
+                }
+
+                lock (stderr)
+                {
+                    stderr.AppendLine(e.Data);
+                }
+            };
+            process.BeginOutputReadLine();
+            process.BeginErrorReadLine();
+
+            try
+            {
+                Task first = await Task.WhenAny(bannerReady.Task, process.WaitForExitAsync(ct))
+                    .WaitAsync(TimeSpan.FromSeconds(15), ct);
+                if (ReferenceEquals(first, bannerReady.Task))
+                {
+                    return new RunningProduct(process, port, stdout, stderr, shutdownLine);
+                }
+            }
+            catch
+            {
+                Kill(process);
+                process.Dispose();
+                throw;
+            }
+
+            process.WaitForExit();
+            string childError;
+            lock (stderr)
+            {
+                childError = stderr.ToString();
+            }
+
+            int exitCode = process.ExitCode;
+            process.Dispose();
+            if (attempt >= 3 || !childError.Contains("address already in use", StringComparison.OrdinalIgnoreCase))
+            {
+                throw new InvalidOperationException($"the product exited {exitCode} before its banner: {childError}");
+            }
+        }
+    }
+
+    private static void Kill(Process process)
+    {
+        try
+        {
+            if (!process.HasExited)
+            {
+                process.Kill(entireProcessTree: true);
+            }
+        }
+        catch (InvalidOperationException)
+        {
+        }
+    }
+
+    private sealed record RunningProduct(
+        Process Process,
+        int Port,
+        StringBuilder Stdout,
+        StringBuilder Stderr,
+        TaskCompletionSource ShutdownLine);
 
     private static Process StartProduct(string mockUrl, string home, int port)
     {

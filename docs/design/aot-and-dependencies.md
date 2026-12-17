@@ -30,6 +30,7 @@ packages to nuget.org only (`packageSourceMapping`).
 | `System.Security.Cryptography.ProtectedData` | `Platform/Windows` credential protector | DPAPI CurrentUser envelope for stored token values; thin P/Invoke wrapper, AOT-safe; referenced only by the Windows implementation. |
 | `Microsoft.Extensions.TimeProvider.Testing` | `tests/Ghcp.CodecTests`, `tests/Ghcp.HostTests` (test-only) | `FakeTimeProvider` for deterministic device-flow polling, refresh schedules, retry backoff and expiry tests; never referenced by product code. |
 | `TUnit` | `tests/*` | See test strategy. |
+| `TUnit.Core` | `tests/Ghcp.TestEgress`, `tests/Ghcp.TestEgress.Canary` | Hook attributes and `TestContext` only (the detector never runs tests). Central pin equal to `TUnit` 1.94.1. |
 | `Microsoft.AspNetCore.TestHost` | `tests/Ghcp.HostTests` only | `TestServer` for the in-memory host (JIT only). |
 | `BenchmarkDotNet` | `bench/Ghcp.Benchmarks` | Micro benchmarks (JIT and NativeAOT toolchains); never referenced by product code. |
 
@@ -499,8 +500,10 @@ xUnit v3 on MTP; only the AOT test run is lost (the AOT binary smoke stays).
 
 | Project | Runs as | Contents | References |
 |---|---|---|---|
-| `tests/Ghcp.CodecTests` | JIT (`test`) and NativeAOT (`test --aot`) | IR codecs, `JsonStreamRewriter` + patch ops, per-wire patch lists, `SseFrameReader`, fidelity/selector, `JsonText` escapes | `Ghcp` (as library), TUnit; **no TestHost** |
-| `tests/Ghcp.HostTests` | JIT only | in-memory host: `GhcpApplication.Create(options)` + `UseTestServer()`, mock upstream in-process via `TestServer.CreateHandler()` as the named clients' primary handler; queue/refresh scenarios with `FakeTimeProvider` | `Ghcp`, `Ghcp.MockUpstream`, TestHost, TUnit |
+| `tests/Ghcp.CodecTests` | JIT (`test`) and NativeAOT (`test --aot`) | IR codecs, `JsonStreamRewriter` + patch ops, per-wire patch lists, `SseFrameReader`, fidelity/selector, `JsonText` escapes; the egress classifier and pending-rule unit tests | `Ghcp` (as library), `Ghcp.TestEgress`, TUnit; **no TestHost** |
+| `tests/Ghcp.HostTests` | JIT only | in-memory host: `GhcpApplication.Create(options)` + `UseTestServer()`, mock upstream in-process via `TestServer.CreateHandler()` as the named clients' primary handler; queue/refresh scenarios with `FakeTimeProvider` | `Ghcp`, `Ghcp.MockUpstream`, `Ghcp.TestEgress`, TestHost, TUnit |
+| `tests/Ghcp.TestEgress` | library, loaded by every test process (JIT and AOT) | process-wide `ActivityListener` detector, `EgressClassifier`, `InFlightTracker` pending rule, TUnit hooks and the JSON report | TUnit.Core only |
+| `tests/Ghcp.TestEgress.Canary` | JIT and NativeAOT via `test-egress`; every test `[Explicit]` | loopback-clean, TEST-NET-1 carve-out, never-stopped connect and denied-mode reverse DNS; proves the detector fires | TUnit, `Ghcp.TestEgress` |
 | harness `smoke` | published binaries per RID | fixed request script against published `ghcp` + mock (chat non-stream + stream, health, models, error statuses, dashboard 200 when UI embedded) | - |
 | `ui` (Vitest) / `ui-e2e` (Playwright) | pnpm | component tests; e2e against the AOT binary + mock | - |
 

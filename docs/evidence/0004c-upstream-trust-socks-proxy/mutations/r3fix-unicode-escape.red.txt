@@ -1,0 +1,10 @@
+commit: 0bce3b2a08ae2632a4ecbf374a98777be4daa109
+command: cd Q:/repos/ghcp-wt/g0004c && CI=false NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet fsi build.fsx trust-guard
+mutation: src/Ghcp/Features/UpstreamDispatch/UpstreamDispatcher.cs:127
+- (none)
++ add private static object ReviewUnicodeEscapeUse() => new System.Security.Cryptography.X509Certificates.X509\u0053tore(System.Security.Cryptography.X509Certificates.StoreName.Root, System.Security.Cryptography.X509Certificates.StoreLocation.CurrentUser, (System.Security.Cryptography.X509Certificates.OpenFlags)1);
+tree: captured before commit; content committed as 0bce3b2 (review round 3)
+
+  TRUST.unicode-escape src/Ghcp/Features/UpstreamDispatch/UpstreamDispatcher.cs:128 unicode escape sequence '\u0053' obfuscates code; write the identifier literally
+TRUST-GUARD: FAIL
+Exit code: 1

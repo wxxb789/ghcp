@@ -16,6 +16,7 @@ concurrency:
 
 env:
   DOTNET_CLI_TELEMETRY_OPTOUT: 1
+  TESTINGPLATFORM_TELEMETRY_OPTOUT: 1
   DOTNET_NOLOGO: 1
   DOTNET_SKIP_FIRST_TIME_EXPERIENCE: 1
 
@@ -80,6 +81,50 @@ jobs:
           name: ghcp-${{ matrix.rid }}
           path: artifacts/publish/${{ matrix.rid }}/ghcp*
           if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: test-egress-${{ matrix.rid }}
+          path: artifacts/test-egress/
+          if-no-files-found: warn
+          retention-days: 7
+
+  egress-deny:
+    name: egress-deny
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          dotnet-version: 10.0.405
+      - name: Restore with network
+        run: dotnet restore Ghcp.slnx --locked-mode
+      - name: Publish with network
+        run: dotnet fsi build.fsx publish
+      - name: Gate tests inside a network namespace
+        run: |
+          set -euo pipefail
+          uid="$(id -u)"; gid="$(id -g)"; path="$PATH"; home="$HOME"; root="$DOTNET_ROOT"
+          sudo unshare --net -- sh -c '
+            ip link set lo up
+            exec setpriv --reuid="$1" --regid="$2" --init-groups -- env -i \
+              PATH="$3" HOME="$4" DOTNET_ROOT="$5" CI=true NuGetAudit=false \
+              DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 \
+              DOTNET_NOLOGO=1 DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1 \
+              GHCP_TEST_EGRESS_EXPECT_DENIED=1 \
+              dotnet fsi build.fsx gate --group tests --no-publish --json
+          ' sh "$uid" "$gid" "$path" "$home" "$root"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: test-egress-${{ github.job }}-${{ github.run_attempt }}
+          path: artifacts/test-egress/
+          if-no-files-found: warn
           retention-days: 7
 
   tier2:

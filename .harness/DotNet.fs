@@ -8,6 +8,7 @@ module DotNet =
 
     let environment : (string * string option) list =
         [ "DOTNET_CLI_TELEMETRY_OPTOUT", Some "1"
+          "TESTINGPLATFORM_TELEMETRY_OPTOUT", Some "1"
           "DOTNET_NOLOGO", Some "1"
           "DOTNET_SKIP_FIRST_TIME_EXPERIENCE", Some "1" ]
 
@@ -45,7 +46,13 @@ module DotNet =
     let restore (root: string) : Proc.ProcessResult =
         run root (TimeSpan.FromMinutes 15.0) [ "restore"; Repo.SolutionFileName; "--locked-mode" ]
 
-    let test (root: string) (project: string) (filter: string option) : Proc.ProcessResult =
+    /// Runs one test project with its own egress report directory, cleared first so a stale report cannot pass.
+    let test (root: string) (project: string) (filter: string option) (egressDirectory: string) : Proc.ProcessResult =
+        if Directory.Exists egressDirectory then
+            Directory.Delete(egressDirectory, recursive = true)
+
+        Directory.CreateDirectory egressDirectory |> ignore
+
         let arguments =
             [ "test"; project; "-c"; "Release"; "-p:RestoreLockedMode=true" ]
             @ (match filter with
@@ -55,7 +62,9 @@ module DotNet =
 
         Proc.runCapture
             root
-            (environment @ [ ("GHCP_MOCK_CAPTURE_DIR", Some(Path.Combine(root, "artifacts", "mock-captures"))) ])
+            (environment
+             @ [ ("GHCP_MOCK_CAPTURE_DIR", Some(Path.Combine(root, "artifacts", "mock-captures")))
+                 ("GHCP_TEST_EGRESS_DIR", Some egressDirectory) ])
             (Some(TimeSpan.FromMinutes 20.0))
             "dotnet"
             arguments
