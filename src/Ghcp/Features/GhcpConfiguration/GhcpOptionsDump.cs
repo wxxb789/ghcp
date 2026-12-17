@@ -56,34 +56,15 @@ public static class GhcpOptionsDump
     }
 
     /// <summary>
-    /// Masks user info in a URL <em>string</em>, including one the parser rejects: the value reaches the dump
-    /// before 0004b validates it, so an unparsable credential still must not be printed.
+    /// Masks user info in a URL <em>string</em>. The value reaches the dump before 0004b validates it, so a
+    /// value that does not parse as an absolute URI fails closed: it is printed as <c>&lt;redacted&gt;</c>
+    /// rather than echoed, because no string scan can place a credential in a malformed authority.
     /// </summary>
     public static string MaskUserInfo(string value)
     {
         ArgumentNullException.ThrowIfNull(value);
 
-        if (Uri.TryCreate(value, UriKind.Absolute, out Uri? uri))
-        {
-            return MaskUserInfo(uri);
-        }
-
-        int at = value.LastIndexOf('@');
-        if (at <= 0)
-        {
-            return value;
-        }
-
-        int authorityStart = value.IndexOf("//", StringComparison.Ordinal);
-        if (authorityStart < 0)
-        {
-            return value.AsSpan(0, at).Contains(':') ? "***" + value[at..] : value;
-        }
-
-        int start = authorityStart + 2;
-        int authorityEnd = value.AsSpan(start).IndexOfAny('/', '?', '#');
-        int end = authorityEnd < 0 ? value.Length : start + authorityEnd;
-        return at >= start && at < end ? string.Concat(value.AsSpan(0, start), "***", value.AsSpan(at)) : value;
+        return Uri.TryCreate(value, UriKind.Absolute, out Uri? uri) ? MaskUserInfo(uri) : "<redacted>";
     }
 
     private static string Fallback(Sourced<string?> value, string defaultName) => value.Value ?? defaultName;

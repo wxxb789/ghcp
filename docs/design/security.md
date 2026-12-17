@@ -195,7 +195,9 @@ naming the file key. An invalid CLI or env value exits 2, naming the flag or var
 info, and invalid values never fall back to another source or to the default host.
 
 All overrides are logged at startup with `--verbose`; a URL's user info is masked before the value is
-printed, and an unparsable URL value has its authority redacted. M365 endpoints
+printed, and a URL value that does not parse as an absolute URL is printed as `<redacted>` with its source,
+never echoed even partially: no string scan can locate a credential in a malformed authority, so the dump
+fails closed. M365 endpoints
 keep ghc-proxy's Microsoft-host allowlist (authenticated SSRF defense). Tests never reach the
 internet: every base URL in HostTests and smoke points at the mock.
 

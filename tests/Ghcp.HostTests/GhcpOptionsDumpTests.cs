@@ -47,11 +47,19 @@ public sealed class GhcpOptionsDumpTests
 
     [Test]
     [Arguments("https://u:" + Secret + "@example.test/x", "https://***@example.test/x")]
+    [Arguments("https://u:" + Secret + "@example.test/a@b", "https://***@example.test/a@b")]
     [Arguments("https://example.test/x", "https://example.test/x")]
+    [Arguments("https://example.test/a@b/x", "https://example.test/a@b/x")]
     [Arguments("http://u:" + Secret + "@example.test:8080/x", "http://***@example.test:8080/x")]
-    [Arguments("not a url u:" + Secret + "@example.test", "***@example.test")]
-    [Arguments("//u:" + Secret + "@example.test/x", "//***@example.test/x")]
-    [Arguments("https://u:" + Secret + "@[::bad", "https://***@[::bad")]
+    [Arguments("https://u:SEC%52ETPW@example.test/x", "https://***@example.test/x")]
+    [Arguments("https://u%3ASECRETPW@example.test/x", "https://***@example.test/x")]
+    [Arguments("https://u:" + Secret + "@[bad/a@b", "<redacted>")]
+    [Arguments("https://u:" + Secret + "@[bad?q=a@b", "<redacted>")]
+    [Arguments("https://u:" + Secret + "@[bad#f@q", "<redacted>")]
+    [Arguments("@" + Secret, "<redacted>")]
+    [Arguments("not a url u:" + Secret + "@example.test", "<redacted>")]
+    [Arguments("//u:" + Secret + "@example.test/x", "<redacted>")]
+    [Arguments("https://u:" + Secret + "@[::bad", "<redacted>")]
     public async Task MaskUserInfoNeverLeavesACredentialBehind(string value, string expected)
     {
         string masked = GhcpOptionsDump.MaskUserInfo(value);

@@ -86,7 +86,7 @@ warning (`one config warning` is the fixture's BOM comment, not an ACL warning).
 
 Raw console logs are in `Q:\repos\ghcp-wt\g0004-mutation-logs\`. Every `<id>.txt` has line 1 the exact
 command, line 2 the exact `file:line old -> new` mutation, and the red test output; every `<id>.green.txt`
-is the restored green re-run of the same command. All 57 mutations below built cleanly and failed in an
+is the restored green re-run of the same command. All 58 mutations below built cleanly and failed in an
 assertion/test (no compile failures), and all restored green runs passed.
 
 | Id | Mutation (exact text in log line 2; red log) | Failing test copied from log |
@@ -148,6 +148,7 @@ assertion/test (no compile failures), and all restored green runs passed.
 | m55-cli-termination-default-2s | `ProcessTerminationTimeout` 35 s -> 2 s (`GhcpCli.cs:12`; re-run of m35 against the rewritten cross-process test) -> `m55-cli-termination-default-2s.txt` | `ParserTerminationCannotCutTheThirtySecondDrain` |
 | m56-registry-name-drift | `Get("smallModel")` -> `Get("small_model")` (`GhcpConfigKeyRegistry.cs:53`) -> `m56-registry-name-drift.txt` | `EveryTypedKeyRoundTripsIntoItsProperty` |
 | m57-termination-budget-equals-cap | `ProcessTerminationTimeout` 35 s -> 30 s, equal to the drain cap (`GhcpCli.cs:12`) -> `m57-termination-budget-equals-cap.txt` | `TheCliTerminationBudgetExceedsTheDrainCap` |
+| r4fix-01-fail-closed | unparsable URL echoed again: `<redacted>` -> `value` (`GhcpOptionsDump.cs:67`; r4 P1-1) -> `r4fix-01.txt`, `r4fix-01b.txt` | `MaskUserInfoNeverLeavesACredentialBehind(https://u:SECRETPW@[bad/a@b, <redacted>)`, `MaskUserInfoNeverLeavesACredentialBehind(https://u:SECRETPW@[bad?q=a@b, <redacted>)`, `MaskUserInfoNeverLeavesACredentialBehind(@SECRETPW, <redacted>)`, and the real streams in `r4fix-01b`: `VerboseDumpMasksEditorVersionUrlUserInfoOnBothStreams` x3 print `ghcp: debug: editorVersionUrl=https://u:SECRETPW@[bad/a@b (environment)` |
 
 Not run in this round (explicitly "not run", never claimed red):
 
@@ -245,10 +246,14 @@ asserts the same against a fake token. User info is masked on every URL option (
 `GhcpOptionsDumpTests.EveryUrlOptionIsMaskedWithItsSource` reflects over `GhcpOptions`, puts a
 `https://u:SECRETPW@example.test/x` value into each URL-shaped option (the `Sourced<Uri>` pair and every
 `Sourced<string>` named `*Url`), and fails if the secret reaches the dump; it also pins the audited list, and
-`GhcpOptionsDump.MaskUserInfo(string)` redacts an unparsable value's authority.
+`GhcpOptionsDump.MaskUserInfo(string)` fails closed: only a value that parses as an absolute `Uri` is masked
+through `UriBuilder`; anything else is printed as `<redacted>`, never echoed and never scanned for `@`
+(r4 P1-1: `https://u:SECRETPW@[bad/a@b`, `https://u:SECRETPW@[bad?q=a@b` and `@SECRETPW` previously leaked
+the secret because a later `@` defeated the authority check).
 `ConfigCommandTests.VerboseDumpMasksEditorVersionUrlUserInfoOnBothStreams` runs the real parser with
-`GHCP_EDITOR_VERSION_URL=https://u:SECRETPW@editor.test/x` and asserts `***@editor.test` on stderr and no
-secret on either stream.
+`GHCP_EDITOR_VERSION_URL` set to a parsable value, the three malformed values and a value without user info;
+it asserts the exact dumped value (`https://***@editor.test/x`, `<redacted>`, verbatim) on stderr and no
+`SECRETPW` on either stream.
 
 ## Test port allocation (r3 P1-2)
 

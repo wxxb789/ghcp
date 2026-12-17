@@ -205,7 +205,12 @@ public sealed class ConfigCommandTests
     }
 
     [Test]
-    public async Task VerboseDumpMasksEditorVersionUrlUserInfoOnBothStreams()
+    [Arguments("https://u:SECRETPW@editor.test/x", "https://***@editor.test/x")]
+    [Arguments("https://u:SECRETPW@[bad/a@b", "<redacted>")]
+    [Arguments("https://u:SECRETPW@[bad?q=a@b", "<redacted>")]
+    [Arguments("@SECRETPW", "<redacted>")]
+    [Arguments("https://editor.test/x", "https://editor.test/x")]
+    public async Task VerboseDumpMasksEditorVersionUrlUserInfoOnBothStreams(string value, string expected)
     {
         await using HostMockServer mock = await HostMockServer.StartAsync(
             acceptedGitHubToken: "ghu_FAKE_VERBOSE_SECRET_0003");
@@ -214,7 +219,7 @@ public sealed class ConfigCommandTests
             null,
             new Dictionary<string, string>
             {
-                [GhcpEnvironment.EditorVersionUrl] = "https://u:SECRETPW@editor.test/x",
+                [GhcpEnvironment.EditorVersionUrl] = value,
             },
             "start",
             "--verbose",
@@ -228,7 +233,7 @@ public sealed class ConfigCommandTests
             mock.Url);
 
         await Assert.That(exitCode).IsEqualTo(1);
-        await Assert.That(error).Contains("editorVersionUrl=https://***@editor.test/x (environment)");
+        await Assert.That(error).Contains($"editorVersionUrl={expected} (environment)");
         await Assert.That(error.Contains("SECRETPW", StringComparison.Ordinal)).IsFalse();
         await Assert.That(output.Contains("SECRETPW", StringComparison.Ordinal)).IsFalse();
     }
