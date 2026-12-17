@@ -1,4 +1,4 @@
-commit: f318c874794e2ddd0e1b08b5f3bef6b0ae6be80f
+commit: f318c874794e2ddd0e1b08b5f3bef6b0ae6be80f (dirty)
 command: env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet fsi build.fsx test-egress
 restored: tests/Ghcp.TestEgress/TestEgressDetector.cs:167
 

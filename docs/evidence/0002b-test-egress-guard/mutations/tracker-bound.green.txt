@@ -1,4 +1,4 @@
-commit: f318c874794e2ddd0e1b08b5f3bef6b0ae6be80f
+commit: f318c874794e2ddd0e1b08b5f3bef6b0ae6be80f (dirty)
 command: env -u CI GHCP_TEST_EGRESS_DIR="Q:/repos/ghcp-wt/g0002b/artifacts/evidence/tracker-bound" NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release -p:RestoreLockedMode=true -- --treenode-filter "/*/*/InFlightTrackerTests/*"
 restored: tests/Ghcp.TestEgress/InFlightTracker.cs:96
 

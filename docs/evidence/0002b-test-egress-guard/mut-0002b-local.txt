@@ -1,4 +1,4 @@
-commit: f318c874794e2ddd0e1b08b5f3bef6b0ae6be80f
+commit: f318c874794e2ddd0e1b08b5f3bef6b0ae6be80f (dirty)
 command: env -u CI GHCP_TEST_EGRESS_DIR="Q:/repos/ghcp-wt/g0002b/artifacts/evidence/mut-0002b/host" NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet test tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release -p:RestoreLockedMode=true
 note: local equivalent of the mut/0002b branch: EgressViolationProbeTests calls TEST-NET-1 and catches every exception, so only the AfterEvery(Test) hook can fail it
 

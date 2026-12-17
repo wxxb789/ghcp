@@ -53,9 +53,6 @@ module TestEgress =
     [<Literal>]
     let private ExpectDeniedVariable = "GHCP_TEST_EGRESS_EXPECT_DENIED"
 
-    let private canaryClasses =
-        [ "LoopbackCanaryTests"; "TestNetCanaryTests"; "PendingCanaryTests" ]
-
     let private testNetMethods =
         [ "RawSocketConnectFails"; "TcpClientConnectFails"; "HttpClientConnectFails" ]
 
@@ -63,8 +60,20 @@ module TestEgress =
     let private testNetClass = "TestNetCanaryTests"
     let private pendingClass = "PendingCanaryTests"
     let private reverseDnsClass = "ReverseDnsCanaryTests"
+    let private tamperBlindClass = "TamperBlindCanaryTests"
+    let private earlyFinishClass = "EarlyFinishCanaryTests"
+    let private lifecycleApiClass = "LifecycleApiCanaryTests"
+
+    let private canaryClasses =
+        [ loopbackClass
+          testNetClass
+          pendingClass
+          tamperBlindClass
+          earlyFinishClass
+          lifecycleApiClass ]
 
     let private pendingMethod = "ConnectActivityIsNeverStopped"
+    let private earlyFinishMethod = "EndSessionEarlyCannotHideViolation"
     let private reverseDnsMethod = "ReverseLookupFails"
 
     /// Denied mode comes from the flag or the environment the `egress-deny` job sets.
@@ -410,6 +419,41 @@ module TestEgress =
               (invocation.ExitCode <> 0 && named.Length >= 1 && reported)
               (sprintf "exit %d, %d dns violations [%s]" invocation.ExitCode dns.Length names) ]
 
+    let private blindnessCases (prefix: string) (invocation: Invocation) : CanaryCase list =
+        let blind = invocation.Output.Contains("egress detector blind", StringComparison.Ordinal)
+
+        let failedSelfCheck =
+            invocation.ReportError.IsNone
+            && invocation.ReportCount = 1
+            && invocation.Reports |> List.forall (fun report -> report.SelfCheck = "failed")
+
+        [ judge
+              prefix
+              "tamper-blind-fails"
+              (invocation.ExitCode <> 0 && blind && failedSelfCheck)
+              (sprintf
+                  "exit %d, blind message %b, self_check failed %b, %d reports"
+                  invocation.ExitCode
+                  blind
+                  failedSelfCheck
+                  invocation.ReportCount) ]
+
+    let private earlyFinishCases (prefix: string) (invocation: Invocation) : CanaryCase list =
+        let reported = printed invocation earlyFinishClass earlyFinishMethod "tcp 192.0.2.1:9"
+
+        [ judge
+              prefix
+              "early-finish-flagged"
+              (invocation.ExitCode <> 0 && reported && invocation.ReportError.IsNone && invocation.ReportCount = 1)
+              (sprintf "exit %d, EGRESS line %b, %d reports" invocation.ExitCode reported invocation.ReportCount) ]
+
+    let private lifecycleApiCases (prefix: string) (invocation: Invocation) : CanaryCase list =
+        [ judge
+              prefix
+              "lifecycle-api-internal"
+              (invocation.ExitCode = 0 && selfCheckPassed invocation)
+              (sprintf "exit %d, %d reports" invocation.ExitCode invocation.ReportCount) ]
+
     let private evaluateMode (mode: string) (invocations: Invocation list) (denied: bool) : CanaryCase list =
         let prefix = "egress." + mode
 
@@ -418,16 +462,25 @@ module TestEgress =
 
         let testNet = find testNetClass
         let pending = find pendingClass
+        let blind = find tamperBlindClass
+        let earlyFinish = find earlyFinishClass
+        let lifecycle = find lifecycleApiClass
+        let reverseDns = if denied then Some(find reverseDnsClass) else None
 
         let failing =
-            [ testNet; pending ]
-            @ (if denied then [ find reverseDnsClass ] else [])
+            [ testNet; pending; blind; earlyFinish ] @ Option.toList reverseDns
+
+        let healthy =
+            [ find loopbackClass; testNet; pending; earlyFinish; lifecycle ] @ Option.toList reverseDns
 
         [ yield! loopbackCases prefix (find loopbackClass)
           yield! testNetCases prefix testNet denied
           yield! pendingCases prefix pending
+          yield! blindnessCases prefix blind
+          yield! earlyFinishCases prefix earlyFinish
+          yield! lifecycleApiCases prefix lifecycle
           yield! reportCases prefix failing
-          yield! selfCheckCases prefix invocations
+          yield! selfCheckCases prefix healthy
           if denied then
               yield! reversedDnsCases prefix (find reverseDnsClass) ]
 

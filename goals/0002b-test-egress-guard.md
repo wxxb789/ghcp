@@ -66,12 +66,15 @@ The project is a class library with `IsAotCompatible=true`, namespace `Ghcp.Test
 reference to `TUnit.Core` only. It is added to `Ghcp.slnx`, and `Ghcp.CodecTests` and
 `Ghcp.HostTests` both reference it.
 
-- **`TestEgressDetector`** is a process-wide `ActivityListener` restricted to the two source names,
-  so another listener cannot switch it off.
+- **`TestEgressDetector`** is a process-wide `ActivityListener` restricted to the two runtime source
+  names plus its own probe source, so another listener cannot switch it off.
   - `ActivityStarted` captures `TestContext.Current` into the activity's custom property and adds
     the activity to an in-flight set. The captured value is the fully qualified class, the method,
     and the arguments, or `<no test context>`.
   - `ActivityStopped` removes the activity from the set, reads the tags and classifies them.
+  - The lifecycle entry points (`Start`, `SelfCheckAsync`, `DrainViolations`, `FinishSessionAsync`)
+    are `internal`: only the TUnit hooks in the same assembly call them, so a test in another
+    assembly cannot install the detector, drain a violation or end the session early.
 - **`EgressClassifier`** is a pure function. There is no allowlist; a non-loopback host needs a
   contract change, not a config entry.
   - A connect is allowed only when `network.transport` is `unix`, or the peer address parses and
@@ -99,11 +102,20 @@ reference to `TUnit.Core` only. It is added to `Ghcp.slnx`, and `Ghcp.CodecTests
     - `StillInFlightAfterBoundIsPending`: after `Advance(250 ms)` the activity is `pending`.
 
     Both register the wait before advancing.
+- **Session-end re-check.** Before writing the report, `FinishSessionAsync` re-runs a self-check that
+  cannot be satisfied by another listener: it starts and stops an activity on the detector's own
+  probe source and requires this listener's stop callback, opens a real loopback connect, and
+  resolves `localhost`. The report is still written first (`self_check: failed`), then the session
+  fails with `egress detector blind`. A disposed listener, or a runtime regression part-way through
+  a run, therefore fails the run instead of leaving it silently blind. A violation recorded after
+  the report was written fails the session from the second call, so ending the session early cannot
+  hide it.
 - **`TestEgressHooks`** (TUnit):
   - `[Before(TestSession)]` runs a **self-check**. It opens a `TcpListener` on `127.0.0.1:0`,
-    connects to it, and requires the detector to observe that stop with the right port within 5 s
-    (a TCS, not a sleep). If not, the session fails with `egress detector blind`. This catches a
-    renamed or removed runtime source in a future .NET.
+    connects to it, requires the detector to observe that stop with the right port within 5 s (a
+    TCS, not a sleep), and requires the listener to observe a stop on its probe source. If not, the
+    session fails with `egress detector blind`. This catches a renamed or removed runtime source or
+    a should-listen regression in a future .NET.
   - `[AfterEvery(Test)]` fails the current test when violations are attributed to it, with one line
     per violation:
     `EGRESS <Namespace.Class.Method(args)> -> <tcp|udp|dns|pending> <address>:<port>|<name>|unknown (<error.type>)`.
@@ -184,6 +196,13 @@ Classes:
   - No real connect races the bound.
 - `ReverseDnsCanaryTests`: `Dns.GetHostEntry(IPAddress.Parse("192.0.2.1"))`, asserting a
   `SocketException`. It is selected only in denied mode.
+- `TamperBlindCanaryTests`: disposes the detector's listener through reflection. The end-of-session
+  re-check must fail the run with `egress detector blind` and leave a `self_check: failed` report.
+- `EarlyFinishCanaryTests`: ends the session early through reflection, makes the carve-out attempt
+  and drains its own violation (the review's bypass). The second, real session-end call must still
+  fail on the violation recorded after the report, printing its `EGRESS` line.
+- `LifecycleApiCanaryTests`: requires the four lifecycle entry points not to be public, so a test
+  in another assembly cannot end the session through the supported surface.
 
 ### A4. Gate check `test-egress [--expect-denied]`
 
@@ -211,15 +230,18 @@ publishes it NativeAOT for the host RID and runs it again.
 | `egress.<m>.testnet-attributed` | each names its own `Ghcp.TestEgress.Canary.TestNetCanaryTests.<Method>`, and stdout has the matching `EGRESS` line |
 | `egress.<m>.testnet-test-failed` | TUnit reports exactly those 3 tests as `failed`, and each failure block contains its `EGRESS` line. Under a no-op hook mutation they report `passed`, so this case goes red |
 | `egress.<m>.pending-flagged` | exit non-zero; exactly 1 `pending` violation, target `unknown, never completed`, attributed to `Ghcp.TestEgress.Canary.PendingCanaryTests.<Method>` |
+| `egress.<m>.tamper-blind-fails` | exit non-zero, stdout contains `egress detector blind`, and the invocation left exactly one report with `self_check: failed` |
+| `egress.<m>.early-finish-flagged` | exit non-zero, stdout contains the `EGRESS` line of `EarlyFinishCanaryTests.EndSessionEarlyCannotHideViolation` at `tcp 192.0.2.1:9`, and the invocation left exactly one report |
+| `egress.<m>.lifecycle-api-internal` | exit 0 and exactly one report with `self_check: passed`; a public lifecycle method makes the case red |
 | `egress.<m>.report-on-failure` | every failing invocation (TEST-NET, pending) still left exactly one report |
-| `egress.<m>.self-check` | `self_check: passed` in every report |
+| `egress.<m>.self-check` | `self_check: passed` in every healthy invocation's report (the tamper cases are judged by their own rows) |
 | `egress.<m>.denied-fast` (denied mode only) | every TEST-NET violation has `error` `network_unreachable` (or the recorded platform equivalent) with `elapsed_ms < 1000`, which proves the namespace denied it rather than a timeout |
 | `egress.<m>.reverse-dns-flagged` (denied mode only) | at least 1 `dns` violation with name `192.0.2.1`, attributed to `ReverseDnsCanaryTests.<Method>`, and no other `dns` violation except a forward lookup that the runtime issues for the PTR answer. The observed count per RID and mode is recorded in the evidence |
 
 - Denied mode is selected by `--expect-denied`, or by `GHCP_TEST_EGRESS_EXPECT_DENIED=1`. The
   `egress-deny` step sets that variable, so `gate --group tests` runs `test-egress` once, in denied
   mode, and no second canary publish is needed.
-- The default run has 14 cases (7 per mode) and denied mode has 18.
+- The default run has 20 cases (10 per mode) and denied mode has 24.
 - Every default case holds inside the namespace too: TEST-NET connects fail fast but are still
   `connect` violations, and the pending proof sends no packet.
 
@@ -317,6 +339,12 @@ Self-test fixtures:
 - **Attribution** needs an `ExecutionContext` that flows from the test. Work queued with `Unsafe*`
   APIs, or started from class or assembly hooks, is reported as `<no test context>` and still fails
   the session.
+- **In-process tampering.** A test that can run arbitrary code can always subvert an in-process
+  check: reflection can dispose the listener or call internal members, and a listener registered
+  before the detector can steal the sampling of a source. The session-end re-check, the internal
+  lifecycle surface and the tamper canaries narrow the gap (a disposed listener, an early session
+  end and a public lifecycle method all fail), but they are not a sandbox. The OS-level
+  `egress-deny` job, where the kernel refuses every non-loopback connect, is the backstop.
 - **Backstops:** the Linux `egress-deny` job covers native code, QUIC and child processes on Linux.
   Windows-only native paths (0019/0019a WAM, msalruntime) have no OS-level backstop. Those lanes keep
   native calls behind the broker seam with fakes in tests (addendum brief).
@@ -326,10 +354,10 @@ Self-test fixtures:
 1. **Observable pass condition.**
    - `dotnet fsi build.fsx gate` exits 0 locally on win-x64, and the PR CI run is green on `guards`,
      all three `tier1` jobs, and `egress-deny`.
-   - `build.fsx test-egress` prints 14 cases, all `PASS`, on each tier-1 RID in CI and locally on
+   - `build.fsx test-egress` prints 20 cases, all `PASS`, on each tier-1 RID in CI and locally on
      win-x64. Each TEST-NET JIT invocation finishes in under 30 s.
    - In `egress-deny`, `gate --group tests` exits 0 inside the namespace, and its `test-egress`
-     detail shows 18 cases, all `PASS`.
+     detail shows 24 cases, all `PASS`.
    - `build.fsx test` and `test --aot` show, for every suite process, exactly one report with
      `self-check passed`, `0 violations` and `0 pending`.
    - A direct `dotnet test` of the canary's TEST-NET class without `GHCP_TEST_EGRESS_DIR` still
@@ -395,7 +423,7 @@ Self-test fixtures:
      owns its own evidence: when 0002c lands, its guard runs the structural rules on this file. If it
      rejects a row, 0002c lists the file in `.harness/evidence-legacy.txt` with the rule ids and does
      not re-run anything (0002c, "Legacy").
-   - Minimum mutation set: 10 rows, each citing a distinct target, so the red outputs differ. Every
+   - Minimum mutation set: 13 rows, each citing a distinct target, so the red outputs differ. Every
      mutation is chosen so that it must go red. Moving attribution from start to stop is not in the
      set, because `ActivityStopped` may keep the context and the mutation can survive. If it is
      tried, a survivor goes in prose. The
@@ -413,6 +441,9 @@ Self-test fixtures:
      | `selfcheck-source` | the self-check source name misspelled | `harness:egress.jit.self-check` |
      | `harness-ignores-violations` | the harness report check ignores `violations` | `harness:egress-report.one-violation` |
      | `wf-setpriv` | the `WF.egress-deny-job` setpriv check removed | `harness:workflow-guard.fail-egress-no-setpriv` |
+     | `recheck-removed` | the session-end re-check skipped | `harness:egress.jit.tamper-blind-fails` |
+     | `late-guard-removed` | the post-report violation guard disabled | `harness:egress.jit.early-finish-flagged` |
+     | `api-public` | `FinishSessionAsync` made public | `harness:egress.jit.lifecycle-api-internal` |
    - Also:
      - the probe table re-run on linux-x64 (non-root container, JIT and AOT) and from osx-arm64 CI
        logs;

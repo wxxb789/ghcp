@@ -24,7 +24,7 @@ This table is the single source; `AGENTS.md` links here and goals name the subse
 | `build [--configuration Release]` | `dotnet build Ghcp.slnx` (locked restore, `-warnaserror`) | 0001 |
 | `test [--filter <expr>]` | JIT run of `Ghcp.CodecTests` and `Ghcp.HostTests` | 0001 |
 | `test --aot` | publishes `Ghcp.CodecTests` NativeAOT for the host RID into `artifacts/aot-tests/<rid>/`, runs it, and requires the same `total:` count as the JIT run with zero failures | 0002 |
-| `test-egress [--expect-denied]` | runs the `[Explicit]` canary suite `tests/Ghcp.TestEgress.Canary` JIT, then NativeAOT for the host RID: the loopback cases must pass with 0 violations, the TEST-NET-1 `192.0.2.1:9` cases (500 ms timeouts) must fail with exactly 3 attributed violations, a never-stopped test-owned connect activity must produce 1 `pending` violation, failing runs must still leave a report, and the detector self-check must pass (14 cases). Denied mode (`--expect-denied` or `GHCP_TEST_EGRESS_EXPECT_DENIED=1`, set by the `egress-deny` job) also requires `network_unreachable` in under 1 s and a flagged reverse-DNS case (18 cases). `test` and `test --aot` additionally require one clean egress report per suite process (section "Test egress guard") | 0002b |
+| `test-egress [--expect-denied]` | runs the `[Explicit]` canary suite `tests/Ghcp.TestEgress.Canary` JIT, then NativeAOT for the host RID: the loopback cases must pass with 0 violations, the TEST-NET-1 `192.0.2.1:9` cases (500 ms timeouts) must fail with exactly 3 attributed violations, a never-stopped test-owned connect activity must produce 1 `pending` violation, a reflection-disposed listener and an early session end must both fail the run, the lifecycle API must stay internal, failing runs must still leave a report, and the detector self-check must pass (20 cases). Denied mode (`--expect-denied` or `GHCP_TEST_EGRESS_EXPECT_DENIED=1`, set by the `egress-deny` job) also requires `network_unreachable` in under 1 s and a flagged reverse-DNS case (24 cases). `test` and `test --aot` additionally require one clean egress report per suite process (section "Test egress guard") | 0002b |
 | `publish [--rid <rid>]` | `dotnet publish src/Ghcp -c Release -r <rid>` (default host RID); fails on any IL2xxx/IL3xxx; prints size and whether UI assets are embedded | 0001 |
 | `smoke [--rid <rid>] [--no-publish] [--require-ui]` | publishes ghcp + mock, runs the AOT smoke script; `--no-publish` reuses `artifacts/publish/<rid>`; `--require-ui` asserts `/dashboard` is 200 | 0001 (`--require-ui` from 0017) |
 | `mock [--port <p>] [--connect-proxy <p>] [--tls-front <p>]` | runs `Ghcp.MockUpstream`. `--connect-proxy` is a plain HTTP `CONNECT` stub that records each tunnel's target (used to prove `UpstreamProxyMode` routing); `--tls-front` adds the TLS-terminating front with the throwaway CA. With `GHCP_MOCK_CAPTURE_DIR` set (by `test` and `smoke`), every received upstream request is appended to `<dir>/*.jsonl` | 0001 (`--connect-proxy` 0004, `--tls-front` 0022) |
@@ -233,6 +233,13 @@ Design:
 - `tests/Ghcp.TestEgress` (AOT-compatible, `TUnit.Core` only) holds the `ActivityListener`
   detector, `EgressClassifier` and the TUnit hooks:
   - the session self-check fails with `egress detector blind` when a loopback connect is not seen;
+  - the listener starts and stops a probe activity on its own source, so another listener cannot make the
+    registration check pass, and a disposed listener is caught;
+  - the session-end re-check repeats the probe, a loopback connect and a `localhost` lookup before
+    writing the report, so a listener that goes blind part-way through a run still fails the session;
+  - the lifecycle entry points (`Start`, `SelfCheckAsync`, `DrainViolations`, `FinishSessionAsync`)
+    are `internal`, and a violation recorded after the report is written fails the session from the
+    second call;
   - `[AfterEvery(Test)]` fails the test that made a violation;
   - `[After(TestSession)]` runs the pending rule, writes the report, then fails unattributed
     violations.
@@ -273,15 +280,21 @@ Design:
   `test-egress` publishes the canary NativeAOT for the host RID into
   `artifacts/test-egress-canary/<rid>/` with `--no-restore` (the earlier locked solution restore
   placed the ILCompiler packs), runs each class JIT and AOT with a per-class report directory under
-  `artifacts/test-egress/canary/<rid>/`, and judges 14 default cases (18 in denied mode): loopback
-  clean, TEST-NET flagged/attributed/test-failed, pending flagged, report-on-failure and self-check;
-  denied mode adds `denied-fast` (every TEST-NET violation is `network_unreachable` under 1 s) and
-  `reverse-dns-flagged`.
+  `artifacts/test-egress/canary/<rid>/`, and judges 20 default cases (24 in denied mode): loopback
+  clean, TEST-NET flagged/attributed/test-failed, pending flagged, report-on-failure, self-check,
+  and three tamper cases: a reflection-disposed listener must fail with `egress detector blind` and
+  `self_check: failed`, an early session end must still fail on the violation recorded after the
+  report, and the lifecycle entry points must not be public. Denied mode adds `denied-fast` (every
+  TEST-NET violation is `network_unreachable` under 1 s) and `reverse-dns-flagged`.
 - Limits:
   - not seen: native code (P/Invoke, WinHTTP, WAM, msalruntime), QUIC/HTTP3 (msquic), child
     processes, unconnected UDP `SendTo`, foreign socket handles;
   - violations from work without a flowing `ExecutionContext` are `<no test context>` and still fail
     the run.
+  - in-process tampering: a test that can run arbitrary code can always subvert an in-process check
+    (reflection can dispose the listener or call internal members, and an earlier listener can take
+    the sampling). The session-end re-check, the internal lifecycle surface and the tamper canaries
+    narrow it; the kernel-level `egress-deny` job is the backstop.
 
   The Linux `egress-deny` job backstops native code, QUIC and child processes. Windows-only native
   paths rely on their seams being faked in tests.

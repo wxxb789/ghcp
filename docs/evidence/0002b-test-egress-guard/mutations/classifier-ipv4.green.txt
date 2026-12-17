@@ -1,9 +1,61 @@
-commit: f318c874794e2ddd0e1b08b5f3bef6b0ae6be80f
-command: env -u CI GHCP_TEST_EGRESS_DIR="Q:/repos/ghcp-wt/g0002b/artifacts/evidence/classifier-ipv4" NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release -p:RestoreLockedMode=true -- --treenode-filter "/*/*/EgressClassifierTests/*"
+commit: 9f160ca4e6911f7e93cb4ca15885eb896f95ec79 (dirty)
+command: env -u CI GHCP_TEST_EGRESS_DIR="Q:/repos/ghcp-wt/g0002b/artifacts/evidence/classifier-ipv4" NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release -p:RestoreLockedMode=true -- --treenode-filter "/*/*/EgressClassifierTests/*" --output detailed --show-test-results all
 restored: tests/Ghcp.TestEgress/EgressClassifier.cs:75
 
 Running tests from Q:\repos\ghcp-wt\g0002b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-Q:\repos\ghcp-wt\g0002b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) passed [+26/x0/?0] (636ms)
+passed DnsIsAllowed(localhost) (15ms)
+  from Q:\repos\ghcp-wt\g0002b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ConnectIsViolation(0·0·0·0) (0ms)
+  from Q:\repos\ghcp-wt\g0002b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ConnectIsAllowed(127·0·0·1) (15ms)
+  from Q:\repos\ghcp-wt\g0002b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed DnsIsAllowed(a·localhost) (15ms)
+  from Q:\repos\ghcp-wt\g0002b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed DnsIsViolation(github·api·test) (25ms)
+  from Q:\repos\ghcp-wt\g0002b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed DnsIsAllowed(::1) (15ms)
+  from Q:\repos\ghcp-wt\g0002b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ConnectIsViolation(fe80::1) (32ms)
+  from Q:\repos\ghcp-wt\g0002b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed MissingAddressIsViolation (15ms)
+  from Q:\repos\ghcp-wt\g0002b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed DnsIsViolation(8·8·8·8) (25ms)
+  from Q:\repos\ghcp-wt\g0002b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed DnsIsViolation(notlocalhost) (0ms)
+  from Q:\repos\ghcp-wt\g0002b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ConnectIsViolation(not-an-address) (32ms)
+  from Q:\repos\ghcp-wt\g0002b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed DnsIsViolation(localhost·evil·test) (25ms)
+  from Q:\repos\ghcp-wt\g0002b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed DnsIsViolation(192·0·2·1) (25ms)
+  from Q:\repos\ghcp-wt\g0002b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed DnsIsAllowed(LOCALHOST) (15ms)
+  from Q:\repos\ghcp-wt\g0002b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed MappedViolationIsReportedAsIpv4 (16ms)
+  from Q:\repos\ghcp-wt\g0002b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ConnectIsViolation(192·0·2·1) (0ms)
+  from Q:\repos\ghcp-wt\g0002b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ConnectIsAllowed(::ffff:127·0·0·1) (0ms)
+  from Q:\repos\ghcp-wt\g0002b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ConnectIsViolation(10·0·0·1) (32ms)
+  from Q:\repos\ghcp-wt\g0002b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ConnectIsAllowed(::1) (0ms)
+  from Q:\repos\ghcp-wt\g0002b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ConnectIsAllowed(127·5·6·7) (0ms)
+  from Q:\repos\ghcp-wt\g0002b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed DnsIsAllowed(127·0·0·1) (15ms)
+  from Q:\repos\ghcp-wt\g0002b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed DnsIsViolation(aur·archlinux·org) (25ms)
+  from Q:\repos\ghcp-wt\g0002b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ConnectIsViolation(::) (0ms)
+  from Q:\repos\ghcp-wt\g0002b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ConnectIsViolation(::ffff:192·0·2·1) (32ms)
+  from Q:\repos\ghcp-wt\g0002b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed UnixConnectIsAllowed (1ms)
+  from Q:\repos\ghcp-wt\g0002b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed DescribeNamesTheTestAndTarget (1ms)
+  from Q:\repos\ghcp-wt\g0002b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+Q:\repos\ghcp-wt\g0002b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) passed [+26/x0/?0] (657ms)
 
   In process file artifacts produced:
     - Q:\repos\ghcp-wt\g0002b\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
@@ -13,4 +65,4 @@ Test run summary: Passed!
   failed: 0
   succeeded: 26
   skipped: 0
-  duration: 971ms
+  duration: 984ms
