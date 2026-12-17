@@ -1,7 +1,7 @@
 using System.Buffers;
-using System.Text;
 using System.Text.Json;
 using Ghcp.Features.ModelCatalog;
+using Ghcp.Kernel.ProxyErrors;
 
 namespace Ghcp.Features.ModelsList;
 
@@ -78,19 +78,5 @@ public static class ModelsListProjection
         return context.Response.Body.WriteAsync(body, context.RequestAborted).AsTask();
     }
 
-    public static byte[] EncodeError(string message, string type)
-    {
-        var buffer = new ArrayBufferWriter<byte>(128);
-        using (var writer = new Utf8JsonWriter(buffer))
-        {
-            writer.WriteStartObject();
-            writer.WriteStartObject("error");
-            writer.WriteString("message", message);
-            writer.WriteString("type", type);
-            writer.WriteEndObject();
-            writer.WriteEndObject();
-        }
-
-        return buffer.WrittenSpan.ToArray();
-    }
+    public static byte[] EncodeError(string message, string type) => ProxyErrorBody.Encode(message, type);
 }

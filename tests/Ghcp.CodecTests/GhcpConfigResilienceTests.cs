@@ -40,21 +40,18 @@ public sealed class GhcpConfigResilienceTests
     }
 
     [Test]
-    [Arguments("""{"upstreamQueueConcurrency":0,"upstreamQueueMaxRetries":2}""")]
-    [Arguments("""{"upstreamQueueConcurrency":1e400}""")]
-    [Arguments("""{"upstreamQueueConcurrency":9007199254740992}""")]
-    [Arguments("""{"upstreamQueueConcurrency":1.5}""")]
-    public async Task PositiveIntegerRulesRejectAndKeepSiblings(string text)
+    [Arguments("""{"upstreamQueueConcurrency":0,"upstreamQueueMaxRetries":2}""", 2)]
+    [Arguments("""{"upstreamQueueConcurrency":1e400}""", null)]
+    [Arguments("""{"upstreamQueueConcurrency":9007199254740992}""", null)]
+    [Arguments("""{"upstreamQueueConcurrency":1.5}""", null)]
+    public async Task PositiveIntegerRulesRejectAndKeepSiblings(string text, int? expectedRetries)
     {
         (GhcpConfigFile file, List<string> warnings) = await ReadAsync(text);
 
         await Assert.That(file.UpstreamQueueConcurrency).IsNull();
         await Assert.That(warnings.Count).IsEqualTo(1);
         await Assert.That(warnings[0].Contains("upstreamQueueConcurrency:", StringComparison.Ordinal)).IsTrue();
-        if (file.UpstreamQueueMaxRetries is int retries)
-        {
-            await Assert.That(retries).IsEqualTo(2);
-        }
+        await Assert.That(file.UpstreamQueueMaxRetries).IsEqualTo(expectedRetries);
     }
 
     [Test]
@@ -115,6 +112,89 @@ public sealed class GhcpConfigResilienceTests
             await Assert.That(key.OwnerGoal).IsNotEmpty();
             await Assert.That(GhcpConfigKeyRegistry.Find(key.Name)).IsNotNull();
         }
+    }
+
+    [Test]
+    public async Task EveryTypedKeyRoundTripsIntoItsProperty()
+    {
+        (GhcpConfigFile file, List<string> warnings) = await ReadAsync(
+            """
+            {
+              "modelFallback":{"claudeOpus":"a","claudeSonnet":"b","claudeHaiku":"c"},
+              "smallModel":"small",
+              "compactUseSmallModel":true,
+              "useFunctionApplyPatch":true,
+              "responsesApiAutoCompactInput":true,
+              "responsesApiAutoContextManagement":true,
+              "responsesApiContextManagementModels":["m"],
+              "responsesApiParameterFilters":[{"models":["m"],"params":["temperature"]}],
+              "responsesApiParameterFiltersReplaceDefault":true,
+              "chatCompletionsUseMaxCompletionTokens":["m"],
+              "responsesOfficialEmulator":true,
+              "responsesChatCompletionsFallback":true,
+              "acceptToolReference":true,
+              "responsesOfficialEmulatorTtlSeconds":5,
+              "modelReasoningEfforts":{"m":"low"},
+              "modelRewrites":[{"from":"a","to":"b"}],
+              "upstreamQueueConcurrency":1,
+              "upstreamQueueMaxRetries":1,
+              "upstreamRecoveryBudgetSeconds":1,
+              "overloadFallbacks":{"a":"b"},
+              "upstreamQueueBaseDelaySeconds":0,
+              "upstreamQueueMaxDelaySeconds":1,
+              "gheDomain":"x.ghe.com",
+              "m365":{"endpoint":"https://delve.office.com/api"},
+              "accountRouting":{"baseHostname":"base.localhost","defaultAccount":"default"},
+              "githubApiBaseUrl":"https://api.example.test/",
+              "githubBaseUrl":"https://example.test/",
+              "editorVersionUrl":"https://editor.example.test/",
+              "editorVersionLocalProbe":true,
+              "extraCaCertsPath":"/tmp/ca.pem"
+            }
+            """);
+
+        var missing = new List<string>();
+        void Check(string name, object? value)
+        {
+            if (value is null)
+            {
+                missing.Add(name);
+            }
+        }
+
+        Check("modelFallback", file.ModelFallback);
+        Check("smallModel", file.SmallModel);
+        Check("compactUseSmallModel", file.CompactUseSmallModel);
+        Check("useFunctionApplyPatch", file.UseFunctionApplyPatch);
+        Check("responsesApiAutoCompactInput", file.ResponsesApiAutoCompactInput);
+        Check("responsesApiAutoContextManagement", file.ResponsesApiAutoContextManagement);
+        Check("responsesApiContextManagementModels", file.ResponsesApiContextManagementModels);
+        Check("responsesApiParameterFilters", file.ResponsesApiParameterFilters);
+        Check("responsesApiParameterFiltersReplaceDefault", file.ResponsesApiParameterFiltersReplaceDefault);
+        Check("chatCompletionsUseMaxCompletionTokens", file.ChatCompletionsUseMaxCompletionTokens);
+        Check("responsesOfficialEmulator", file.ResponsesOfficialEmulator);
+        Check("responsesChatCompletionsFallback", file.ResponsesChatCompletionsFallback);
+        Check("acceptToolReference", file.AcceptToolReference);
+        Check("responsesOfficialEmulatorTtlSeconds", file.ResponsesOfficialEmulatorTtlSeconds);
+        Check("modelReasoningEfforts", file.ModelReasoningEfforts);
+        Check("modelRewrites", file.ModelRewrites);
+        Check("upstreamQueueConcurrency", file.UpstreamQueueConcurrency);
+        Check("upstreamQueueMaxRetries", file.UpstreamQueueMaxRetries);
+        Check("upstreamRecoveryBudgetSeconds", file.UpstreamRecoveryBudgetSeconds);
+        Check("overloadFallbacks", file.OverloadFallbacks);
+        Check("upstreamQueueBaseDelaySeconds", file.UpstreamQueueBaseDelaySeconds);
+        Check("upstreamQueueMaxDelaySeconds", file.UpstreamQueueMaxDelaySeconds);
+        Check("gheDomain", file.GheDomain);
+        Check("m365", file.M365);
+        Check("accountRouting", file.AccountRouting);
+        Check("githubApiBaseUrl", file.GitHubApiBaseUrl);
+        Check("githubBaseUrl", file.GitHubBaseUrl);
+        Check("editorVersionUrl", file.EditorVersionUrl);
+        Check("editorVersionLocalProbe", file.EditorVersionLocalProbe);
+
+        await Assert.That(string.Join(",", missing)).IsEmpty();
+        await Assert.That(warnings.Count).IsEqualTo(0);
+        await Assert.That(file.PresentKeys.Count).IsEqualTo(GhcpConfigKeyRegistry.Keys.Count);
     }
 
     private static async Task<(GhcpConfigFile File, List<string> Warnings)> ReadAsync(string text)

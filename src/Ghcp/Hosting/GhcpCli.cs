@@ -9,7 +9,6 @@ namespace Ghcp.Hosting;
 
 public static class GhcpCli
 {
-    /// <summary>System.CommandLine's own termination must never cut the 30 s drain short.</summary>
     public static readonly TimeSpan ProcessTerminationTimeout = TimeSpan.FromSeconds(35);
 
     public static Task<int> InvokeAsync(string[] args) =>

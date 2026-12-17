@@ -21,6 +21,8 @@ public sealed class HostMockServer : IAsyncDisposable
 
     public string Url { get; }
 
+    public string Authority => new Uri(Url).Authority;
+
     public MockControlState Control { get; }
 
     public MockStreamGate Gate { get; }

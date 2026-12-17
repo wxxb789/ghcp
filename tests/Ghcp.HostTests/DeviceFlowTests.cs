@@ -100,7 +100,7 @@ public sealed class DeviceFlowTests
     [Arguments("incorrect_device_code", "incorrect_device_code")]
     public async Task TerminalPollErrorsStopImmediatelyAndWriteNothing(string errorCode, string expectedText, CancellationToken ct)
     {
-        string tempDir = NewTempDirectory();
+        string tempDir = HostFixture.NewTempDirectory("ghcp-device-test");
         try
         {
             var clock = new FakeTimeProvider(new DateTimeOffset(2026, 12, 16, 0, 0, 0, TimeSpan.Zero));
@@ -313,7 +313,7 @@ public sealed class DeviceFlowTests
     [Test, Timeout(10_000)]
     public async Task MalformedJsonPollAndUser401AndDeviceCodeFailureWriteNothing(CancellationToken ct)
     {
-        string tempDir = NewTempDirectory();
+        string tempDir = HostFixture.NewTempDirectory("ghcp-device-test");
         try
         {
             var clock = new FakeTimeProvider(new DateTimeOffset(2026, 12, 16, 0, 0, 0, TimeSpan.Zero));
@@ -460,13 +460,6 @@ public sealed class DeviceFlowTests
         {
             await Task.Yield();
         }
-    }
-
-    private static string NewTempDirectory()
-    {
-        string path = Path.Combine(Path.GetTempPath(), $"ghcp-device-test-{Guid.NewGuid():N}");
-        Directory.CreateDirectory(path);
-        return path;
     }
 
     private static void DeleteDirectory(string path)

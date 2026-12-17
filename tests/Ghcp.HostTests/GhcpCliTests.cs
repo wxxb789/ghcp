@@ -11,6 +11,12 @@ namespace Ghcp.HostTests;
 
 public sealed class GhcpCliTests
 {
+    [Test]
+    public async Task TheCliTerminationBudgetExceedsTheDrainCap()
+    {
+        await Assert.That(GhcpCli.ProcessTerminationTimeout).IsGreaterThan(GhcpApplication.DefaultShutdownTimeout);
+    }
+
     [Test, Timeout(30_000)]
     [NotInParallel]
     public async Task ParserTerminationCannotCutTheThirtySecondDrain(CancellationToken ct)
@@ -25,7 +31,7 @@ public sealed class GhcpCliTests
         {
             allocatedConsole = HostSignals.PrepareConsole();
 
-            int port = FindFreePort();
+            int port = HostFixture.FindFreePort();
             process = StartProduct(mock.Url, home, port);
             HostSignals.IgnoreCtrlCInTestProcess();
 
@@ -93,16 +99,9 @@ public sealed class GhcpCliTests
             await Assert.That(sent).IsTrue();
             await shutdownLine.Task.WaitAsync(TimeSpan.FromSeconds(10), ct);
 
-            // Hold the stream past System.CommandLine's 2 s default termination timeout.
-            var drained = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-            using (var timer = new Timer(
-                       _ => drained.TrySetResult(),
-                       null,
-                       TimeSpan.FromSeconds(3),
-                       Timeout.InfiniteTimeSpan))
-            {
-                await drained.Task.WaitAsync(ct);
-            }
+            // A separate process has no injectable clock: hold the stream past System.CommandLine's
+            // 2 s default termination timeout so only the configured 35 s budget lets it finish.
+            await Task.Delay(TimeSpan.FromSeconds(3), ct);
 
             mock.Gate.Release();
 
@@ -292,15 +291,6 @@ public sealed class GhcpCliTests
         }
 
         return Process.Start(info) ?? throw new InvalidOperationException("failed to start " + executable);
-    }
-
-    private static int FindFreePort()
-    {
-        var listener = new TcpListener(IPAddress.Loopback, 0);
-        listener.Start();
-        int port = ((IPEndPoint)listener.LocalEndpoint).Port;
-        listener.Stop();
-        return port;
     }
 
 }

@@ -42,15 +42,13 @@ public static class GhcpConfigKeyRegistry
         return pending;
     }
 
-    public static GhcpConfigFile Build(
-        IReadOnlyDictionary<string, object> values,
-        IReadOnlyList<string> presentKeys)
+    public static GhcpConfigFile Build(IReadOnlyDictionary<string, object> values)
     {
         object? Get(string name) => values.TryGetValue(name, out object? value) ? value : null;
 
         return new GhcpConfigFile
         {
-            PresentKeys = presentKeys,
+            PresentKeys = [.. Keys.Where(key => values.ContainsKey(key.Name)).Select(key => key.Name)],
             ModelFallback = (ModelFallbackConfig?)Get("modelFallback"),
             SmallModel = (string?)Get("smallModel"),
             CompactUseSmallModel = (bool?)Get("compactUseSmallModel"),

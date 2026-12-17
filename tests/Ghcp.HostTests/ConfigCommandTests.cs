@@ -52,7 +52,7 @@ public sealed class ConfigCommandTests
     [Test, Timeout(15_000)]
     public async Task AuthIgnoresValidAccountRouting(CancellationToken ct)
     {
-        string home = NewTempDirectory();
+        string home = HostFixture.NewTempDirectory("ghcp-configcmd");
         var requestedPaths = new List<string>();
         try
         {
@@ -208,7 +208,7 @@ public sealed class ConfigCommandTests
     {
         await using HostMockServer mock = await HostMockServer.StartAsync();
         await using var occupied = new OccupiedPort();
-        string home = NewTempDirectory();
+        string home = HostFixture.NewTempDirectory("ghcp-configcmd");
         try
         {
             await HostStoreFixture.WriteStoredCredentialAsync(home, MockCredentials.GitHubToken);
@@ -258,7 +258,7 @@ public sealed class ConfigCommandTests
         string? config,
         params string[] args)
     {
-        string home = NewTempDirectory();
+        string home = HostFixture.NewTempDirectory("ghcp-configcmd");
         try
         {
             if (config is not null)
@@ -277,13 +277,6 @@ public sealed class ConfigCommandTests
         {
             Directory.Delete(home, recursive: true);
         }
-    }
-
-    private static string NewTempDirectory()
-    {
-        string directory = Path.Combine(Path.GetTempPath(), $"ghcp-configcmd-{Guid.NewGuid():N}");
-        Directory.CreateDirectory(directory);
-        return directory;
     }
 
     private static HttpResponseMessage Json(string body) =>

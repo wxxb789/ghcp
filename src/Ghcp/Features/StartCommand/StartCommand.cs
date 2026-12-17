@@ -20,14 +20,6 @@ namespace Ghcp.Features.StartCommand;
 
 public static class StartCommand
 {
-    public static Command Create() => Create(Console.Out, Console.Error, ProcessPlatformEnvironment.Instance, null);
-
-    public static Command Create(TextWriter consoleOut, TextWriter consoleError) =>
-        Create(consoleOut, consoleError, ProcessPlatformEnvironment.Instance, null);
-
-    public static Command Create(TextWriter consoleOut, TextWriter consoleError, IPlatformEnvironment environment) =>
-        Create(consoleOut, consoleError, environment, null);
-
     public static Command Create(
         TextWriter consoleOut,
         TextWriter consoleError,
@@ -255,7 +247,6 @@ public static class StartCommand
             Verbose = options.Verbose.Value,
             UpstreamProxy = proxy,
             ShutdownTimeout = requested.ShutdownTimeout,
-            Resolved = options,
             TimeProvider = timeProvider,
             ConsoleOut = consoleOut,
             ConsoleError = consoleError,

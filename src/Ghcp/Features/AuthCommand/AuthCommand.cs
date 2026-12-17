@@ -11,14 +11,6 @@ namespace Ghcp.Features.AuthCommand;
 
 public static class AuthCommand
 {
-    public static Command Create() => Create(Console.Out, Console.Error, ProcessPlatformEnvironment.Instance, null);
-
-    public static Command Create(TextWriter consoleOut, TextWriter consoleError) =>
-        Create(consoleOut, consoleError, ProcessPlatformEnvironment.Instance, null);
-
-    public static Command Create(TextWriter consoleOut, TextWriter consoleError, IPlatformEnvironment environment) =>
-        Create(consoleOut, consoleError, environment, null);
-
     public static Command Create(
         TextWriter consoleOut,
         TextWriter consoleError,

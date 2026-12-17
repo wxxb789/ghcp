@@ -28,7 +28,6 @@ public static class MockEndpointMap
     public static byte[] UnauthorizedBody { get; } =
         Encoding.UTF8.GetBytes("""{"message":"mock upstream rejected the credentials"}""");
 
-    /// <summary>Three catalog entries: a full one, one without vendor, one with a dotted id and a null vendor.</summary>
     public static byte[] ModelsBody { get; } =
         Encoding.UTF8.GetBytes(
             """

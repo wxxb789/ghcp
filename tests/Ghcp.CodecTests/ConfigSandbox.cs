@@ -2,7 +2,6 @@ using System.Text;
 
 namespace Ghcp.CodecTests;
 
-/// <summary>A temp config.json directory that also writes raw bytes (BOM, invalid UTF-8) and captures warnings.</summary>
 public sealed class ConfigSandbox : IDisposable
 {
     private readonly byte[]? _bytes;

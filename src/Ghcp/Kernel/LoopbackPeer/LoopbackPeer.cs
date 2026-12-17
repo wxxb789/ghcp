@@ -23,7 +23,7 @@ public static class LoopbackPeer
 
         if (address.AddressFamily == AddressFamily.InterNetwork)
         {
-            return address.GetAddressBytes()[0] == 127;
+            return IPAddress.IsLoopback(address);
         }
 
         return IPAddress.IPv6Loopback.Equals(address);

@@ -9,8 +9,6 @@ namespace Ghcp.Features.LoopbackPeerGuard;
 /// </summary>
 public sealed class LoopbackPeerGuardFilter : IEndpointFilter
 {
-    public const string Message = "This endpoint is reachable from the local machine only.";
-
     private const string Body =
         """{"error":{"message":"This endpoint is reachable from the local machine only.","type":"invalid_request_error"}}""";
 

@@ -169,8 +169,6 @@ public sealed class MockControlState
 
     public int GetPathCount(string path) => _pathCounts.TryGetValue(path, out int count) ? count : 0;
 
-    public void ResetPathCounts() => _pathCounts.Clear();
-
     public string IssueCopilotToken()
     {
         lock (_gate)

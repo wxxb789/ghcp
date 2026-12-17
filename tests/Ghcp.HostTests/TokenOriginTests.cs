@@ -24,7 +24,7 @@ public sealed class TokenOriginTests
     [Test, Timeout(10_000)]
     public async Task PrecedenceTableFlagOverEnvOverStoreAndGhTokenIgnored(CancellationToken ct)
     {
-        string tempDir = NewTempDirectory();
+        string tempDir = HostFixture.NewTempDirectory("ghcp-origin-test");
         await using LoopbackStub stub = await LoopbackStub.StartAsync();
         Uri githubBase = stub.BaseUri;
         Uri githubApiBase = stub.BaseUri;
@@ -164,7 +164,7 @@ public sealed class TokenOriginTests
     [Test, Timeout(10_000)]
     public async Task NoCredentialOrUser401RunsDeviceFlowAndPersists(CancellationToken ct)
     {
-        string tempDir = NewTempDirectory();
+        string tempDir = HostFixture.NewTempDirectory("ghcp-origin-test");
         try
         {
             var clock = new FakeTimeProvider(new DateTimeOffset(2026, 12, 16, 0, 0, 0, TimeSpan.Zero));
@@ -231,7 +231,7 @@ public sealed class TokenOriginTests
     [Test, Timeout(10_000)]
     public async Task ActiveAccountWithGheDomainIsRefused(CancellationToken ct)
     {
-        string tempDir = NewTempDirectory();
+        string tempDir = HostFixture.NewTempDirectory("ghcp-origin-test");
         try
         {
             var clock = new FakeTimeProvider(new DateTimeOffset(2026, 12, 16, 0, 0, 0, TimeSpan.Zero));
@@ -273,7 +273,7 @@ public sealed class TokenOriginTests
     [Arguments("bad name")]
     public async Task AuthCommandRejectsBadOrReservedAccountNamesWithExitTwoAndNoWrite(string badAccount, CancellationToken ct)
     {
-        string tempDir = NewTempDirectory();
+        string tempDir = HostFixture.NewTempDirectory("ghcp-origin-test");
         try
         {
             var clock = new FakeTimeProvider(new DateTimeOffset(2026, 12, 16, 0, 0, 0, TimeSpan.Zero));
@@ -307,13 +307,6 @@ public sealed class TokenOriginTests
 
     private static HttpResponseMessage JsonResponse(string json) =>
         new(HttpStatusCode.OK) { Content = new StringContent(json, Encoding.UTF8, "application/json") };
-
-    private static string NewTempDirectory()
-    {
-        string path = Path.Combine(Path.GetTempPath(), $"ghcp-origin-test-{Guid.NewGuid():N}");
-        Directory.CreateDirectory(path);
-        return path;
-    }
 
     private sealed class LoopbackStub : IAsyncDisposable
     {

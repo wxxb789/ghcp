@@ -15,8 +15,8 @@ public sealed class ModelCatalogTests
     public async Task ColdCacheLoadsOnceAndCarriesTheModelsApiVersion(CancellationToken ct)
     {
         var handler = new CatalogHttpHandler((_, _) => Json(CatalogJson));
-        ModelCatalogCache catalog = CreateCatalog(handler);
         var bearer = new CatalogBearerSource();
+        ModelCatalogCache catalog = CreateCatalog(handler, bearer);
 
         IReadOnlyList<CopilotModel> models = await catalog.GetModelsAsync(ct);
 
@@ -25,6 +25,33 @@ public sealed class ModelCatalogTests
         await Assert.That(handler.ApiVersions[0]).IsEqualTo("2026-08-01");
         await Assert.That(bearer.Refreshes).IsEqualTo(0);
         await Assert.That(catalog.IsLoaded).IsTrue();
+    }
+
+    [Test, Timeout(30_000)]
+    public async Task APublishInsideTheClaimWindowStartsNoSecondFetch(CancellationToken ct)
+    {
+        var handler = new CatalogHttpHandler((_, _) => Json(CatalogJson));
+        ModelCatalogCache catalog = CreateCatalog(handler);
+        using var arrived = new ManualResetEventSlim();
+        using var release = new ManualResetEventSlim();
+        int hookCalls = 0;
+        catalog.BeforeClaim = () =>
+        {
+            if (Interlocked.Increment(ref hookCalls) == 1)
+            {
+                arrived.Set();
+                release.Wait(ct);
+            }
+        };
+
+        Task<IReadOnlyList<CopilotModel>> parked = Task.Run(() => catalog.GetModelsAsync(ct), ct);
+        await Assert.That(arrived.Wait(TimeSpan.FromSeconds(10), ct)).IsTrue();
+
+        await catalog.InitializeAsync(ct);
+        release.Set();
+        await parked.WaitAsync(TimeSpan.FromSeconds(10), ct);
+
+        await Assert.That(handler.Calls).IsEqualTo(1);
     }
 
     [Test, Timeout(10_000)]
@@ -158,7 +185,7 @@ public sealed class ModelCatalogTests
     public async Task LookupsUseLastDuplicateAndFirstNormalizedId(CancellationToken ct)
     {
         var handler = new CatalogHttpHandler((_, _) => Json(
-            """{"data":[{"id":"a.b","name":"first"},{"id":"a-b","name":"dash"},{"id":"dup","name":"one"},{"id":"dup","name":"two"}]}"""));
+            """{"data":[{"id":"a.b","name":"first"},{"id":"a-b","name":"dash"},{"id":"dup","name":"one"},{"id":"dup","name":"two"},{"id":"c.d","name":"dot"}]}"""));
         ModelCatalogCache catalog = CreateCatalog(handler);
         await catalog.InitializeAsync(ct);
 
@@ -166,6 +193,7 @@ public sealed class ModelCatalogTests
         await Assert.That(catalog.FindByNormalizedId("a.b")).IsEqualTo("a.b");
         await Assert.That(catalog.FindByNormalizedId("a-b")).IsEqualTo("a-b");
         await Assert.That(catalog.FindByNormalizedId("a.b.c")).IsNull();
+        await Assert.That(catalog.FindByNormalizedId("c-d")).IsEqualTo("c.d");
         await Assert.That(catalog.FindById("missing")).IsNull();
         await Assert.That(catalog.ModelIdSet!.Contains("dup")).IsTrue();
         await Assert.That(ModelCatalogCache.SupportsEndpoint(catalog.FindById("a.b")!, "/v1/messages")).IsFalse();
