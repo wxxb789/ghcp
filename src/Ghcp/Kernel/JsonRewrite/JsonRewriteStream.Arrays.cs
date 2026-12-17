@@ -39,7 +39,7 @@ internal sealed partial class JsonRewriteStream
             for (int index = 0; index < count; index++)
             {
                 ArrayEntry entry = entries[index];
-                PushIndex(index);
+                PushIndex(entry.OriginalIndex);
                 WriteValue(writer, entry.Value, ref changed, depth + 1, entry.StartOp, end, parentAssistantWithToolCalls: false);
                 Pop();
             }
@@ -90,11 +90,13 @@ internal sealed partial class JsonRewriteStream
                 capacity = larger.Length;
             }
 
+            int originalIndex = count;
             entries[count++] = new ArrayEntry
             {
                 Value = value.Slice(valueStart, valueEnd - valueStart),
                 Kind = valueKind,
                 StartOp = start,
+                OriginalIndex = originalIndex,
             };
         }
 
@@ -176,6 +178,7 @@ internal sealed partial class JsonRewriteStream
             path = BuildConcretePath();
             useFacts = _facts.HasArrayRemovalMarks(path, predicate);
         }
+        path ??= BuildConcretePath();
 
         int write = 0;
         for (int read = 0; read < count; read++)
@@ -184,14 +187,14 @@ internal sealed partial class JsonRewriteStream
             bool remove;
             if (useFacts)
             {
-                remove = _facts!.IsArrayElementRemoved(path!, predicate, read);
+                remove = _facts!.IsArrayElementRemoved(path!, predicate, entry.OriginalIndex);
             }
             else
             {
-                PushIndex(read);
+                PushIndex(entry.OriginalIndex);
                 try
                 {
-                    remove = ShouldRemoveArrayElement(entry, depth + 1, target, predicate, opIndex, ref changed);
+                    remove = ShouldRemoveArrayElement(entry, path, depth + 1, target, predicate, opIndex, ref changed);
                 }
                 finally
                 {
@@ -229,17 +232,19 @@ internal sealed partial class JsonRewriteStream
         int opIndex,
         ref bool changed)
     {
+        string arrayPath = BuildConcretePath();
         int write = 0;
         for (int read = 0; read < count; read++)
         {
-            bool selected = segment.IsWildcard || segment.Index == read;
+            ArrayEntry entry = entries[read];
+            bool selected = segment.IsWildcard || segment.Index == entry.OriginalIndex;
             bool remove = false;
             if (selected)
             {
-                PushIndex(read);
+                PushIndex(entry.OriginalIndex);
                 try
                 {
-                    remove = ShouldRemoveArrayElement(entries[read], depth + 1, target, predicate, opIndex, ref changed);
+                    remove = ShouldRemoveArrayElement(entry, arrayPath, depth + 1, target, predicate, opIndex, ref changed);
                 }
                 finally
                 {
@@ -275,12 +280,12 @@ internal sealed partial class JsonRewriteStream
     {
         for (int index = 0; index < count; index++)
         {
-            if (!segment.IsWildcard && segment.Index != index)
+            ArrayEntry entry = entries[index];
+            if (!segment.IsWildcard && segment.Index != entry.OriginalIndex)
             {
                 continue;
             }
 
-            ArrayEntry entry = entries[index];
             bool earlierRelevant = entry.StartOp < opIndex && HasArrayElementRelevantOp(entry, depth, opIndex);
             if (!earlierRelevant && entry.Value.Span.SequenceEqual(encoded.Span))
             {
@@ -296,7 +301,7 @@ internal sealed partial class JsonRewriteStream
 
     private bool HasArrayElementRelevantOp(ArrayEntry entry, int depth, int opIndex)
     {
-        PushIndex(0);
+        PushIndex(entry.OriginalIndex);
         try
         {
             return HasRelevantOpBetween(entry.Kind, depth + 1, entry.StartOp, opIndex);
@@ -309,6 +314,7 @@ internal sealed partial class JsonRewriteStream
 
     private bool ShouldRemoveArrayElement(
         ArrayEntry entry,
+        string arrayPath,
         int elementDepth,
         ArrayTarget target,
         JsonPatchPredicate predicate,
@@ -334,7 +340,7 @@ internal sealed partial class JsonRewriteStream
             JsonPatchPredicate.Falsy => IsJsFalsyRaw(current),
             JsonPatchPredicate.ChatDeltaRoleDropped => IsNullOrFalsyStringOrDeveloperRaw(current),
             JsonPatchPredicate.SubagentMarkerEmptied => EvaluateMarkerEmptiedDom(target, current),
-            _ => _facts is not null && _facts.IsArrayElementRemoved(BuildConcretePath(), predicate, 0),
+            _ => _facts is not null && _facts.IsArrayElementRemoved(arrayPath, predicate, entry.OriginalIndex),
         };
     }
 

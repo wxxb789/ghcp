@@ -29,6 +29,7 @@ internal sealed partial class JsonRewriteStream
         public ReadOnlyMemory<byte> Value;
         public JsonTokenType Kind;
         public int StartOp;
+        public int OriginalIndex;
     }
 
     private void WriteObjectFrame(

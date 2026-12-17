@@ -50,12 +50,13 @@ public sealed class CopilotChatWireRequestTests
         CopilotRequestContext context = CopilotRequestContext.Read(ReadHeaders(meta.RootElement.GetProperty("inboundHeaders")));
 
         CopilotChatPatchPlan plan = CopilotChatPatchPlan.Build(facts, resolution, context);
-        JsonRewriteResult rewritten = JsonStreamRewriter.RewriteDocument(
-            facts.Root,
-            requestBody,
-            facts.HadBom,
-            plan.RequestOps,
-            facts.GenericFacts);
+        using var buffer = new JsonRewriteBuffer(Math.Max(256, requestBody.Length + 64));
+        JsonRewriteResult rewritten = JsonStreamRewriter.RewriteInto(requestBody, plan.RequestOps, facts.GenericFacts, headers: null, buffer);
+        if (rewritten.BodyChanged)
+        {
+            await Assert.That(rewritten.Body.Span.SequenceEqual(buffer.WrittenMemory.Span)).IsTrue()
+                .Because($"{caseName}: RewriteInto must write the rewritten body into the supplied buffer");
+        }
 
         string actual = Encoding.UTF8.GetString(rewritten.Body.Span);
         string expectedPath = Path.Combine(directory, caseName + ".out.chat.json");
@@ -151,7 +152,109 @@ public sealed class CopilotChatWireRequestTests
             cases++;
         }
 
-        await Assert.That(cases).IsGreaterThanOrEqualTo(60);
+        foreach (string json in GeneratedRemovalCorpus())
+        {
+            byte[] requestBody = Encoding.UTF8.GetBytes(json);
+            OpenAiChatValidationResult validation = OpenAiChatRequestValidator.Validate(requestBody, "application/json");
+            await Assert.That(validation.Error is null).IsTrue().Because($"{json}: {validation.Error?.Message}");
+            OpenAiChatRequestFacts facts = validation.Facts!;
+            CopilotChatPatchPlan plan = CopilotChatPatchPlan.Build(
+                facts,
+                new ModelResolutionResult(facts.Model, facts.Model, null),
+                new CopilotRequestContext());
+            using var buffer = new JsonRewriteBuffer(Math.Max(256, requestBody.Length + 64));
+            JsonRewriteResult streaming = JsonStreamRewriter.RewriteInto(
+                requestBody,
+                plan.RequestOps,
+                facts.GenericFacts,
+                headers: null,
+                buffer);
+            JsonRewriteResult dom = JsonStreamRewriter.RewriteDocument(
+                facts.Root,
+                requestBody,
+                facts.HadBom,
+                plan.RequestOps,
+                facts.GenericFacts);
+            await Assert.That(streaming.BodyChanged).IsEqualTo(dom.BodyChanged).Because(json);
+            await Assert.That(streaming.Body.Span.SequenceEqual(dom.Body.Span)).IsTrue()
+                .Because($"{json}: streaming {Encoding.UTF8.GetString(streaming.Body.Span)} dom {Encoding.UTF8.GetString(dom.Body.Span)}");
+            cases++;
+        }
+
+        await Assert.That(cases).IsGreaterThanOrEqualTo(250);
+    }
+
+    private static IEnumerable<string> GeneratedRemovalCorpus()
+    {
+        string[] removable =
+        [
+            "{\"role\":\"user\",\"content\":null}",
+            "{\"role\":\"user\",\"content\":[]}",
+            "{\"role\":\"user\",\"content\":\"\"}",
+            "{\"role\":\"system\",\"content\":\"\"}",
+            "{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"\"}]}",
+            "{\"role\":\"user\",\"content\":\"<system-reminder>\\n__SUBAGENT_MARKER__{\\\"session_id\\\":\\\"s1\\\",\\\"agent_id\\\":\\\"a1\\\"}\\n</system-reminder>\"}",
+        ];
+        uint state = 0x5EED0005u;
+        int Next(int bound)
+        {
+            state = (state * 1664525u) + 1013904223u;
+            return (int)((state >> 8) % (uint)bound);
+        }
+
+        for (int index = 0; index < 200; index++)
+        {
+            var messages = new List<string>();
+            int removals = 1 + Next(3);
+            for (int i = 0; i < removals; i++)
+            {
+                messages.Add(removable[Next(removable.Length)]);
+            }
+
+            switch (index % 4)
+            {
+                case 0:
+                    messages.Add("{\"role\":\"user\",\"content\":\"q\"}");
+                    messages.Add("{\"role\":\"assistant\",\"content\":null,\"function_call\":{\"name\":\"f\",\"arguments\":\"{}\"}}");
+                    messages.Add("{\"role\":\"function\",\"name\":\"f\",\"content\":\"r\"}");
+                    messages.Add("{\"role\":\"user\",\"content\":\"next\"}");
+                    yield return "{\"model\":\"m\",\"functions\":[{\"name\":\"f\",\"parameters\":{}}],\"messages\":["
+                        + string.Join(",", messages) + "]}";
+                    break;
+                case 1:
+                    messages.Add("{\"role\":\"assistant\",\"content\":" + (Next(2) == 0 ? "null" : "\"a\"") + "}");
+                    messages.Add("{\"role\":\"user\",\"content\":\"u\",\"tool_call_id\":\"t" + Next(5) + "\"}");
+                    if (Next(2) == 0)
+                    {
+                        messages.Add("{\"role\":\"assistant\",\"content\":\"z\"}");
+                    }
+
+                    yield return "{\"model\":\"m\",\"messages\":[" + string.Join(",", messages) + "]}";
+                    break;
+                case 2:
+                    messages.Add("{\"role\":\"user\",\"content\":\"x\"}");
+                    messages.Add("{\"role\":\"system\",\"content\":\"s\"}");
+                    if (Next(2) == 0)
+                    {
+                        messages.Add("{\"role\":\"developer\",\"content\":\"d\"}");
+                    }
+
+                    if (Next(2) == 0)
+                    {
+                        messages.Add("{\"role\":\"assistant\",\"content\":\"y\"}");
+                    }
+
+                    yield return "{\"model\":\"m\",\"messages\":[" + string.Join(",", messages) + "]}";
+                    break;
+                default:
+                    string callId = "c" + Next(4);
+                    messages.Add("{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"a\"},{\"type\":\"text\",\"text\":\"\"}]}");
+                    messages.Add("{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"id\":\"" + callId + "\",\"type\":\"function\",\"function\":{\"name\":\"g\",\"arguments\":\"{}\"}}]}");
+                    messages.Add("{\"role\":\"tool\",\"tool_call_id\":\"" + callId + "\",\"content\":\"ok\"}");
+                    yield return "{\"model\":\"m\",\"messages\":[" + string.Join(",", messages) + "]}";
+                    break;
+            }
+        }
     }
 
     [Test, Timeout(10_000)]

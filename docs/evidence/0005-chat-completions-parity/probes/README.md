@@ -15,13 +15,14 @@ bun run generate-invalid-fixtures.ts Q:/repos/ghc-proxy Q:/repos/ghcp-wt/g0005
 
 - `generate-request-fixtures.ts` imports `parseOpenAIChatPayload`,
   `normalizeChatRequestContext` and `OpenAIChatAdapter.toCapiPlan`; applies the handler's
-  `max_output_tokens` default; emits `CopilotChatWire/<case>.{in,oracle,out.chat,meta}.json` (101
-  cases) and `bench/scenarios/s1/upstream.chat.{json,oracle.json,meta.json}`. Oracle output and
+  `max_output_tokens` default; emits `CopilotChatWire/<case>.{in,oracle,out.chat,meta}.json` (108
+  cases, including the removal-before-indexed-op cases) and
+  `bench/scenarios/s1/upstream.chat.{json,oracle.json,meta.json}`. Oracle output and
   expected output differ only by the documented deltas in `meta.deltas` (RFC 6902 patches):
   `chat-token-field` and `legacy-upgrade`. The generator treats `functions[*]` items without
   `parameters` by deriving the expected upgraded `tools` entry from the oracle original plus the
   legacy-upgrade delta (the zod schema accepts optional `functions[*].parameters`). Output:
-  `generated 101 request fixtures, failures=0` (including `lone-surrogate`).
+  `generated 108 request fixtures, failures=0` (including `lone-surrogate`).
 - `generate-response-fixtures.ts` imports `OpenAIChatAdapter.fromCapiResponse`,
   `serializeStreamChunk`, `createChatCompletionsStrategy`, `runStrategy` and `sseAdapter`; emits
   `CopilotChatWire/response/<case>.{upstream,oracle,client}.{json,sse}` and `.meta.json` (35

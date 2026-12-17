@@ -21,8 +21,16 @@ public sealed class ChatLegacyUpgradeTests
             facts,
             new ModelResolutionResult(facts.Model, facts.Model, null),
             new CopilotRequestContext());
-        JsonRewriteResult result = JsonStreamRewriter.RewriteDocument(facts.Root, bytes, facts.HadBom, plan.RequestOps, facts.GenericFacts);
-        return (Encoding.UTF8.GetString(result.Body.Span), plan);
+        using var buffer = new JsonRewriteBuffer(Math.Max(256, bytes.Length + 64));
+        JsonRewriteResult result = JsonStreamRewriter.RewriteInto(bytes, plan.RequestOps, facts.GenericFacts, headers: null, buffer);
+        if (result.BodyChanged)
+        {
+            await Assert.That(result.Body.Span.SequenceEqual(buffer.WrittenMemory.Span)).IsTrue()
+                .Because("RewriteInto must write the rewritten body into the supplied buffer");
+        }
+
+        string body = Encoding.UTF8.GetString(result.Body.Span);
+        return (body, plan);
     }
 
     private static async Task<OpenAiChatValidationResult> ValidateAsync(string json) =>

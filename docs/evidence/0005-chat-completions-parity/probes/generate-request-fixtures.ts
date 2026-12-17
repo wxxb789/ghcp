@@ -94,6 +94,13 @@ add('assistant-function-call-unanswered', { model: 'm', messages: [u('x'), asst(
 add('assistant-function-call-two-pending', { model: 'm', messages: [u('x'), asst(null, { function_call: { name: 'f', arguments: '{}' } }), asst(null, { function_call: { name: 'g', arguments: '{}' } }), { role: 'function', name: 'g', content: 'r2' }] })
 add('functions-params-missing', { model: 'm', messages: [u('x')], functions: [{ name: 'f', description: 'd' }], function_call: 'auto' })
 add('functions-empty', { model: 'm', messages: [u('x')], functions: [], function_call: 'auto' })
+add('removed-marker-before-checkpoint', { model: 'm', messages: [sys('sys'), u(M), u('do it'), asst('ok'), u('next')] })
+add('removed-null-user-before-checkpoint', { model: 'm', messages: [u(null), asst(null)] })
+add('removed-empty-array-user-before-checkpoint', { model: 'm', messages: [u([]), asst('y'), u('z', { tool_call_id: 't' })] })
+add('removed-empty-string-before-checkpoint', { model: 'm', messages: [u(''), asst('y'), u('z')] })
+add('removed-empty-system-before-checkpoint', { model: 'm', messages: [sys(''), u('x'), sys('none')] })
+add('tool-call-id-user-after-removed', { model: 'm', messages: [u(''), u('z', { tool_call_id: 't' }), asst('ok')] })
+add('legacy-function-after-removed-message', { model: 'm', functions: [{ name: 'f', parameters: {} }], messages: [u(''), u('q'), asst(null, { function_call: { name: 'f', arguments: '{}' } }), { role: 'function', name: 'f', content: 'r' }, u('next')] })
 
 // Markers and headers
 add('marker-user', { model: 'm', messages: [u('hello ' + M + ' world')] })

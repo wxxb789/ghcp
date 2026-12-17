@@ -383,12 +383,13 @@ public sealed class JsonStreamRewriterTests
     {
         byte[] body = """{"a":1}"""u8.ToArray();
         var headers = new Dictionary<string, string>(StringComparer.Ordinal) { ["old"] = "1", ["keep"] = "2" };
-        JsonRewriteResult result = JsonStreamRewriter.RewriteDocument(
-            JsonRewriteParser.Parse(body, rejectDuplicateKeys: false).Root!,
+        using var buffer = new JsonRewriteBuffer(64);
+        JsonRewriteResult result = JsonStreamRewriter.RewriteInto(
             body,
-            hadBom: false,
             [JsonRewriteOp.HeaderSet("new", "3"), JsonRewriteOp.HeaderRemove("old")],
-            headers: headers);
+            facts: null,
+            headers,
+            buffer);
         await Assert.That(result.BodyChanged).IsFalse();
         await Assert.That(result.Headers!["new"]).IsEqualTo("3");
         await Assert.That(result.Headers.ContainsKey("old")).IsFalse();
