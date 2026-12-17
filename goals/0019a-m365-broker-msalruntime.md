@@ -1,6 +1,6 @@
 # 0019a - M365 backend A (msalruntime C API, on-demand verified download)
 
-Status: Ready
+Status: Done (PR #13)
 Prerequisite: 0019 (merged, `d0b7298`), 0004 and 0004c accepted. 0004 owns `UpstreamProxyMode`, `GhcpOptionsResolver`
 and `GhcpCli`'s exit-2 mapping. 0004c owns `extraCaCertsPath`, `UpstreamTrustAnchors`, the shared handler factory in
 `CopilotHttpClientSetup` and `trust-guard`. Authored stacked on the 0004c branch (`c728dfc`) under

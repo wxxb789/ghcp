@@ -1,0 +1,31 @@
+commit: 4bf5f6e7bcb7c97de2b58d5ce098624818f02e06
+command: env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-restore -- --treenode-filter "/*/Ghcp.CodecTests.Platform/MsalRuntimeLoaderTests/FlippedCachedByteIsRefusedByNormativePinBeforeLoad*" --output detailed --show-test-results all --progress off
+mutation: src/Ghcp/Platform/Windows/MsalRuntimeLoader.cs:160
+-             VerifyHash(fileHandle, pin);
++             _ = pin;
+Running tests from Q:\repos\ghcp-wt\g0019a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+failed FlippedCachedByteIsRefusedByNormativePinBeforeLoad (194ms)
+  [Test Failure] AssertionException: Expected to not be null
+but received null
+
+at Assert.That(error).IsNotNull()
+  from Q:\repos\ghcp-wt\g0019a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to not be null
+  but received null
+  
+  at Assert.That(error).IsNotNull()
+    at Ghcp.CodecTests.Platform.MsalRuntimeLoaderTests.FlippedCachedByteIsRefusedByNormativePinBeforeLoad(CancellationToken ct) in Q:\repos\ghcp-wt\g0019a\tests\Ghcp.CodecTests\Platform\MsalRuntimeLoaderTests.cs:102
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+Q:\repos\ghcp-wt\g0019a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) failed with 1 error(s) [+0/x1/?0] (1s 150ms)
+Exit code: 2
+
+  In process file artifacts produced:
+    - Q:\repos\ghcp-wt\g0019a\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
+
+Test run summary: Failed!
+  total: 1
+  failed: 1
+  succeeded: 0
+  skipped: 0
+  duration: 1s 487ms
+Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes
