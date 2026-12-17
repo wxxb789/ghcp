@@ -1,7 +1,0 @@
-commit: fc868959af09b24d3b7f5742198ee4f0e6fcc9c3
-command: dotnet fsi build.fsx self-test --filter evidence-guard.fail-trim-inside-assertion
-mutation: .harness/EvidenceLog.fs:243
--             for line in log.Output do
-+             for line in Array.empty<string> do
-FAIL evidence-guard.fail-trim-inside-assertion (expected ["MUT.size"]; got [])
-SELF-TEST: FAIL

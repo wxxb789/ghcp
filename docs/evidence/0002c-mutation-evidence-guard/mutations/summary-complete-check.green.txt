@@ -1,5 +1,0 @@
-commit: 9f9c05421d868db1574b7347cd476517ac745762
-command: dotnet fsi build.fsx self-test --filter evidence-guard.fail-missing-summary
-restored: .harness/EvidenceLog.fs:271
-PASS evidence-guard.fail-missing-summary (expected ["MUT.red-not-failed"]; got ["MUT.red-not-failed"])
-SELF-TEST: PASS (1 cases)

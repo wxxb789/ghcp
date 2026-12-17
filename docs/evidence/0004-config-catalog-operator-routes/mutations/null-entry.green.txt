@@ -1,28 +1,33 @@
-commit: 6ebaddb007d879fd65dfc1907f6d66ec7c8e7878
+commit: 7a914dd7b57e66035c0f7489ac2fbfbfd9a7e375
 command: { env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 timeout 240 dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release -p:RestoreLockedMode=true -- --treenode-filter "/*/*/ModelCatalogTests/ANullCatalogEntryFailsTheLazyPathAndStartup" --output detailed --show-test-results all ; env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 timeout 240 dotnet test tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release -p:RestoreLockedMode=true -- --treenode-filter "/*/*/CatalogNullEntryTests/*" --output detailed --show-test-results all ; }
 restored: src/Ghcp/Features/ModelCatalog/ModelCatalog.cs:160
-Running tests from Q:\.tools\.temp\wt-0004-rerun\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed ANullCatalogEntryFailsTheLazyPathAndStartup (85ms)
-[... 6 lines trimmed ...]
+Running tests from Q:\repos\ghcp-wt\g0002c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ANullCatalogEntryFailsTheLazyPathAndStartup (76ms)
+  from Q:\repos\ghcp-wt\g0002c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+Q:\repos\ghcp-wt\g0002c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) passed [+1/x0/?0] (950ms)
+
+  In process file artifacts produced:
+    - Q:\repos\ghcp-wt\g0002c\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
+
 Test run summary: Passed!
   total: 1
   failed: 0
   succeeded: 1
   skipped: 0
-  duration: 1s 449ms
-Running tests from Q:\.tools\.temp\wt-0004-rerun\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
-passed StartupWithANullCatalogEntryExitsOneWithTheReason (462ms)
-  from Q:\.tools\.temp\wt-0004-rerun\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
-passed LazyModelsLoadOfANullEntryGivesTheErrorEnvelope (515ms)
-  from Q:\.tools\.temp\wt-0004-rerun\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
-Q:\.tools\.temp\wt-0004-rerun\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) passed [+2/x0/?0] (948ms)
+  duration: 1s 290ms
+Running tests from Q:\repos\ghcp-wt\g0002c\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed StartupWithANullCatalogEntryExitsOneWithTheReason (416ms)
+  from Q:\repos\ghcp-wt\g0002c\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed LazyModelsLoadOfANullEntryGivesTheErrorEnvelope (447ms)
+  from Q:\repos\ghcp-wt\g0002c\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+Q:\repos\ghcp-wt\g0002c\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) passed [+2/x0/?0] (815ms)
 
   In process file artifacts produced:
-    - Q:\.tools\.temp\wt-0004-rerun\TestResults\Ghcp.HostTests-windows-net11.0-report.html
+    - Q:\repos\ghcp-wt\g0002c\TestResults\Ghcp.HostTests-windows-net11.0-report.html
 
 Test run summary: Passed!
   total: 2
   failed: 0
   succeeded: 2
   skipped: 0
-  duration: 1s 431ms
+  duration: 1s 206ms

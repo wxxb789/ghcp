@@ -185,7 +185,6 @@ PASS evidence-guard.fail-header-mismatch-command (expected ["MUT.header-mismatch
 PASS evidence-guard.fail-header-mismatch-restored (expected ["MUT.header-mismatch"]; got ["MUT.header-mismatch"])
 PASS evidence-guard.fail-size-line-limit (expected ["MUT.size"]; got ["MUT.size"])
 PASS evidence-guard.fail-size-byte-limit (expected ["MUT.size"]; got ["MUT.size"])
-PASS evidence-guard.fail-size-adjacent-markers (expected ["MUT.size"]; got ["MUT.size"])
 PASS evidence-guard.fail-red-not-failed-harness (expected ["MUT.red-not-failed"]; got ["MUT.red-not-failed"])
 PASS evidence-guard.fail-green-not-passed-harness (expected ["MUT.green-not-passed"]; got ["MUT.green-not-passed"])
 PASS evidence-guard.fail-red-contradictory (expected ["MUT.red-not-failed"]; got ["MUT.red-not-failed"])
@@ -200,6 +199,18 @@ PASS evidence-guard.fail-red-summary-zero (expected ["MUT.red-not-failed"]; got 
 PASS evidence-guard.fail-test-name-grammar (expected ["MUT.test-name"]; got ["MUT.test-name"])
 PASS evidence-guard.class-confirmed-by-stack-frame (expected []; got [])
 PASS evidence-guard.exact-tunit-name-with-ansi (expected []; got [])
+PASS evidence-guard.fail-trim-anywhere (expected ["MUT.size"; "MUT.size"]; got ["MUT.size"; "MUT.size"])
+PASS evidence-guard.fail-trim-anywhere-indented (expected ["MUT.size"]; got ["MUT.size"])
+PASS evidence-guard.fail-trim-anywhere-summary (expected ["MUT.green-not-passed"; "MUT.size"]; got ["MUT.green-not-passed"; "MUT.size"])
+PASS evidence-guard.fail-trim-anywhere-header (expected ["MUT.format"; "MUT.size"]; got ["MUT.format"; "MUT.size"])
+PASS evidence-guard.fail-missing-summary (expected ["MUT.red-not-failed"]; got ["MUT.red-not-failed"])
+PASS evidence-guard.fail-partial-summary (expected ["MUT.green-not-passed"]; got ["MUT.green-not-passed"])
+PASS evidence-guard.fail-missing-selftest (expected ["MUT.red-not-failed"]; got ["MUT.red-not-failed"])
+PASS evidence-guard.fail-multirun-hidden-run (expected ["MUT.green-not-passed"]; got ["MUT.green-not-passed"])
+PASS evidence-guard.fail-summary-count-mismatch (expected ["MUT.red-not-failed"]; got ["MUT.red-not-failed"])
+PASS evidence-guard.fail-duplicate-summary-field (expected ["MUT.green-not-passed"]; got ["MUT.green-not-passed"])
+PASS evidence-guard.pass-multirun-complete (expected []; got [])
+PASS evidence-guard.fail-selftest-count-mismatch (expected ["MUT.red-not-failed"]; got ["MUT.red-not-failed"])
 PASS evidence-guard.distinct-assertions (expected []; got [])
 PASS evidence-guard.distinct-paths (expected []; got [])
 PASS evidence-guard.fail-duplicate-output-reordered (expected ["MUT.duplicate-output"; "MUT.duplicate-output"]; got ["MUT.duplicate-output"; "MUT.duplicate-output"])
@@ -238,11 +249,11 @@ PASS evidence-guard.fail-lifecycle-table-case (expected ["MUT.lifecycle"]; got [
 PASS evidence-guard.fail-base-unrelated-history (expected ["MUT.base-unresolved"]; got ["MUT.base-unresolved"])
 PASS workflow-guard.fail-evidence-base-split (["WF.guards-full-history"])
 PASS workflow-guard.fail-evidence-base-interpolated (["WF.guards-full-history"])
-PASS evidence-base.env-wins (base={ BaseCommit = Some "731fc70e65af72e2a5a1630b03d6147ea13628b4"
-  MergeBase = Some "731fc70e65af72e2a5a1630b03d6147ea13628b4"
+PASS evidence-base.env-wins (base={ BaseCommit = Some "30c2accebabcadd50495a2a8722d05cd2555a4d7"
+  MergeBase = Some "30c2accebabcadd50495a2a8722d05cd2555a4d7"
   Source = "env"
   EnvError = None
   Unresolved = false })
 PASS evidence-base.unset-warn (WARN evidence base unresolved; nothing frozen; 0 canonical table(s); 0 red row(s); INFO 0 rows accepted via HEAD-line fallback)
 PASS harness.dispatch-loc (build.fsx: 15 lines (cap 30))
-SELF-TEST: PASS (241 cases)
+SELF-TEST: PASS (252 cases)

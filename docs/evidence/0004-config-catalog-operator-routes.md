@@ -256,11 +256,12 @@ pairs, the re-recorded fix-round-9 proxy pair and the fifteen fix-round-10 logs 
 shared reader's and the config object check's mutations cover several surfaces, so each is split into
 `a`/`b`/`c` logs that were captured from the same mutated tree, one test command each) and the
 fix-round-11 pair (`r12fix-01`). TUnit runs carry
-`--output detailed --show-test-results all`; the `r4fix-01b` and `r5fix-01b` pairs are the exception
-(`VerboseDumpMasksEditorVersionUrlUserInfoOnBothStreams` runs 15 parameter rows and prints its dump per
-case, which would exceed the 64 KiB / 600-line log cap), so those two pairs were re-run on `6ebaddb0` with
-the class-scoped filter and their logs keep every `failed`/`passed <DisplayName>` result line and the
-summary, trimming only non-result spans under the format's trim rule (see the 0002c re-run table). `m35` and `m55`
+`--output detailed --show-test-results all`; the `r4fix-01b` and `r5fix-01b` pairs select their single
+parameterized row with `--filter-uid` because a class/method tree filter runs all 15 parameter rows and
+prints their dumps, which would exceed the 64 KiB / 600-line cap. All ten logs that previously carried
+trim markers (`catalog-utf16`, `null-entry`, `proxy-credential-key`, `r4fix-01b`, `r5fix-01b`) were
+re-run raw and complete on `7a914dd` after trimming was removed (see the 0002c evidence re-run table).
+`m35` and `m55`
 mutate the same line and run the same rewritten
 cross-process test, so `m35` is superseded and says `not run`. The `auth-env-proxy` pair records the
 commit at capture; fix-round-7 re-ran it on `5142f9d` against a clean tree, so the header matches the

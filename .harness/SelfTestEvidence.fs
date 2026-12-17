@@ -147,6 +147,7 @@ module SelfTestEvidence =
         let change name old next = editRed name "MUT.single-change" old next
         let mismatch name old next = editGreen name "MUT.header-mismatch" old next
         let size name extra = editRed name "MUT.size" failing (failing + extra)
+        let multiTunit = tunit + " ; " + tunit
         [ format "fail-format-sha" (sha + "\n") "123\n"
           format "fail-format-missing-command" "command: " "cmd: "
           format "fail-format-missing-mutation" "mutation: " "changed: "
@@ -172,7 +173,6 @@ module SelfTestEvidence =
           mismatch "fail-header-mismatch-restored" spec (path + ":2")
           size "fail-size-line-limit" (String.replicate 600 "\n")
           size "fail-size-byte-limit" (String.replicate 65536 "x" + "\n")
-          size "fail-size-adjacent-markers" "[... 1 lines trimmed ...]\n[... 2 lines trimmed ...]\n"
           editRed "fail-red-not-failed-harness" "MUT.red-not-failed" failing "FAIL fixture.other\n"
           editGreen "fail-green-not-passed-harness" "MUT.green-not-passed" passing "PASS fixture.other\n"
           editRed "fail-red-contradictory" "MUT.red-not-failed" failing (failing + passing)
@@ -205,24 +205,19 @@ module SelfTestEvidence =
           tunitCase "exact-tunit-name-with-ansi" [] "Ns.Class.Method(a b)"
               ("\u001b[31mfailed Method(a b) (1.1m 2s)\u001b[0m\n" + tunitFailed)
               ("passed Method(a b) (3ms)\n" + tunitPassed)
-          tunitCase "fail-trim-inside-assertion" [ "MUT.size" ] "Ns.Class.Method"
-              "failed Method (1ms)\n[... 1 lines trimmed ...]\n  [Test Failure] boom\n    at Ns.Class.Method() in C:\\src\\Fixture.cs:1\nTest run summary: Failed!\n  total: 1\n  failed: 1\n  succeeded: 0\n  skipped: 0\n"
-              "passed Method (1ms)\nTest run summary: Passed!\n  total: 1\n  failed: 0\n  succeeded: 1\n  skipped: 0\n"
-          tunitCase "fail-trim-inside-stack" [ "MUT.size" ] "Ns.Class.Method"
-              "failed Method (1ms)\n  [Test Failure] boom\n[... 1 lines trimmed ...]\n    at Ns.Class.Method() in C:\\src\\Fixture.cs:1\nTest run summary: Failed!\n  total: 1\n  failed: 1\n  succeeded: 0\n  skipped: 0\n"
-              "passed Method (1ms)\nTest run summary: Passed!\n  total: 1\n  failed: 0\n  succeeded: 1\n  skipped: 0\n"
-          tunitCase "fail-trim-inside-green-assertion" [ "MUT.size" ] "Ns.Class.Method"
+          rule "fail-trim-anywhere" [ "MUT.size"; "MUT.size" ]
+              (head + table + row "one" spec "Ns.Class.Method" (link "one" "red") (link "one" "green") "red")
+              (Some((red spec "let one = 1" "let one = 9"
+                  "failed Method (1ms)\n\u001b[31m[... 1 lines trimmed ...]\u001b[0m\n  [Test Failure] boom\n    at Ns.Class.Method() in C:\\src\\Fixture.cs:1\nTest run summary: Failed!\n  total: 1\n  failed: 1\n  succeeded: 0\n  skipped: 0\n").Replace(command, tunit)))
+              (Some((green spec "passed Method (1ms)\n[... 1 lines trimmed ...]\nTest run summary: Passed!\n  total: 1\n  failed: 0\n  succeeded: 1\n  skipped: 0\n").Replace(command, tunit)))
+          tunitCase "fail-trim-anywhere-indented" [ "MUT.size" ] "Ns.Class.Method"
               ("failed Method (1ms)\n  [Test Failure] boom\n    at Ns.Class.Method() in C:\\src\\Fixture.cs:1\n" + tunitFailed)
-              "passed Method (1ms)\nfailed Other (1ms)\n[... 1 lines trimmed ...]\n  [Test Failure] other boom\n    at Ns.Class.Other() in C:\\src\\Fixture.cs:2\nTest run summary: Passed!\n  total: 2\n  failed: 0\n  succeeded: 2\n  skipped: 0\n"
-          tunitCase "pass-trim-outside" [] "Ns.Class.Method"
-              "passed Other (1ms)\n[... 2 lines trimmed ...]\nfailed Method (1ms)\n  [Test Failure] boom\n    at Ns.Class.Method() in C:\\src\\Fixture.cs:1\nTest run summary: Failed!\n  total: 2\n  failed: 1\n  succeeded: 1\n  skipped: 0\n"
-              "passed Method (1ms)\n[... 1 lines trimmed ...]\npassed Other (1ms)\nTest run summary: Passed!\n  total: 2\n  failed: 0\n  succeeded: 2\n  skipped: 0\n"
-          tunitCase "fail-trim-summary-failed-line" [ "MUT.green-not-passed"; "MUT.size" ] "Ns.Class.Method"
+              "passed Method (1ms)\nTest run summary: Passed!\n  total: 1\n  failed: 0\n  succeeded: 1\n  skipped: 0\n  [... 1 lines trimmed ...]\n"
+          tunitCase "fail-trim-anywhere-summary" [ "MUT.green-not-passed"; "MUT.size" ] "Ns.Class.Method"
               ("failed Method (1ms)\n  [Test Failure] boom\n    at Ns.Class.Method() in C:\\src\\Fixture.cs:1\n" + tunitFailed)
               "passed Method (1ms)\nTest run summary: Failed!\n  total: 1\n[... 1 lines trimmed ...]\n  succeeded: 0\n  skipped: 0\n"
-          tunitCase "fail-trim-summary-total" [ "MUT.red-not-failed"; "MUT.size" ] "Ns.Class.Method"
-              "failed Method (1ms)\n  [Test Failure] boom\n    at Ns.Class.Method() in C:\\src\\Fixture.cs:1\nTest run summary: Failed!\n[... 1 lines trimmed ...]\n  failed: 1\n  succeeded: 0\n  skipped: 0\n"
-              ("passed Method (1ms)\n" + tunitPassed)
+          rule "fail-trim-anywhere-header" [ "MUT.format"; "MUT.size" ] doc
+              (Some(redLog.Replace("command: " + command, "[... 1 lines trimmed ...]"))) (Some greenLog)
           tunitCase "fail-missing-summary" [ "MUT.red-not-failed" ] "Ns.Class.Method"
               "failed Method (1ms)\n  [Test Failure] boom\n    at Ns.Class.Method() in C:\\src\\Fixture.cs:1\n"
               ("passed Method (1ms)\n" + tunitPassed)
@@ -230,17 +225,34 @@ module SelfTestEvidence =
               ("failed Method (1ms)\n  [Test Failure] boom\n    at Ns.Class.Method() in C:\\src\\Fixture.cs:1\n" + tunitFailed)
               "passed Method (1ms)\nTest run summary: Passed!\n  total: 1\n  failed: 0\n"
           editRed "fail-missing-selftest" "MUT.red-not-failed" harnessFail ""
-          tunitCase "fail-trim-after-summary" [ "MUT.size" ] "Ns.Class.Method"
-              "failed Method (1ms)\n  [Test Failure] boom\n    at Ns.Class.Method() in C:\\src\\Fixture.cs:1\nTest run summary: Failed!\n  total: 1\n  failed: 1\n  succeeded: 0\n  skipped: 0\n[... 1 lines trimmed ...]\n"
+          rule "fail-multirun-hidden-run" [ "MUT.green-not-passed" ]
+              (head + table + row "one" spec "Ns.Class.Method" (link "one" "red") (link "one" "green") "red")
+              (Some((red spec "let one = 1" "let one = 9"
+                  ("failed Broken (1ms)\n  [Test Failure] broken\n    at Ns.Class.Broken() in C:\\src\\Fixture.cs:2\n"
+                   + tunitFailed
+                   + "failed Method (1ms)\n  [Test Failure] boom\n    at Ns.Class.Method() in C:\\src\\Fixture.cs:1\n"
+                   + tunitFailed)).Replace(command, multiTunit)))
+              (Some((green spec ("passed Method (1ms)\n" + tunitPassed)).Replace(command, multiTunit)))
+          tunitCase "fail-summary-count-mismatch" [ "MUT.red-not-failed" ] "Ns.Class.Method"
+              ("failed Method (1ms)\n  [Test Failure] boom\n    at Ns.Class.Method() in C:\\src\\Fixture.cs:1\n"
+               + tunitFailed + tunitFailed)
               ("passed Method (1ms)\n" + tunitPassed)
-          rule "fail-trim-header" [ "MUT.format"; "MUT.size" ] doc
-              (Some(redLog.Replace("command: " + command, "[... 1 lines trimmed ...]"))) (Some greenLog)
-          tunitCase "fail-trim-message-from-lookalike" [ "MUT.size" ] "Ns.Class.Method"
-              "failed Method (1ms)\n  [Test Failure] boom\n  from here\n  at Assert.That(one) in src/Fixture.fs:9\n  total: 999\n[... 1 lines trimmed ...]\n  still assertion text\n    at Ns.Class.Method() in C:\\src\\Fixture.cs:1\nTest run summary: Failed!\n  total: 1\n  failed: 1\n  succeeded: 0\n  skipped: 0\n"
-              ("passed Method (1ms)\n" + tunitPassed)
-          tunitCase "pass-trim-passing-run" [] "Ns.Class.Method"
+          tunitCase "fail-duplicate-summary-field" [ "MUT.green-not-passed" ] "Ns.Class.Method"
               ("failed Method (1ms)\n  [Test Failure] boom\n    at Ns.Class.Method() in C:\\src\\Fixture.cs:1\n" + tunitFailed)
-              "passed Method (1ms)\n[... 1 lines trimmed ...]\npassed Other (1ms)\n[... 1 lines trimmed ...]\nTest run summary: Passed!\n  total: 2\n  failed: 0\n  succeeded: 2\n  skipped: 0\n" ]
+              "passed Method (1ms)\nTest run summary: Passed!\n  total: 1\n  failed: 1\n  failed: 0\n  succeeded: 1\n  skipped: 0\n"
+          rule "pass-multirun-complete" []
+              (head + table + row "one" spec "Ns.Class.Method" (link "one" "red") (link "one" "green") "red")
+              (Some((red spec "let one = 1" "let one = 9"
+                  ("failed Method (1ms)\n  [Test Failure] boom\n    at Ns.Class.Method() in C:\\src\\Fixture.cs:1\n"
+                   + tunitFailed
+                   + "failed Other (1ms)\n  [Test Failure] boom\n    at Ns.Class.Other() in C:\\src\\Fixture.cs:2\n"
+                   + tunitFailed)).Replace(command, multiTunit)))
+              (Some((green spec
+                  ("passed Method (1ms)\n" + tunitPassed
+                   + "passed Other (1ms)\n" + tunitPassed)).Replace(command, multiTunit)))
+          rule "fail-selftest-count-mismatch" [ "MUT.red-not-failed" ] doc
+              (Some(redLog.Replace(command, command + " ; " + command)))
+              (Some((green spec (passingLog + harnessPass)).Replace(command, command + " ; " + command))) ]
 
     let private pair root first second annotate sameMutation =
         let secondSpec = if sameMutation then spec else path + ":2"
@@ -517,4 +529,4 @@ module SelfTestEvidence =
         List.contains name
             [ "evidence-guard.canonical-link"; "evidence-guard.distinct-assertions"
               "evidence-guard.shared-signature"; "evidence-guard.legacy-admitted"
-              "evidence-guard.pass-trim-outside"; "evidence-guard.pass-trim-passing-run" ]
+              "evidence-guard.pass-multirun-complete" ]

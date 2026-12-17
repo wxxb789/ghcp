@@ -8,7 +8,9 @@ Amended: r1 (2026-12-17), after review `g0002c-review-r1` (H1 link base, H2 migr
 r5 (2026-12-17), after contract review r5 (0004 re-runs per operator Q1, closed legacy list, log links
 only in canonical tables, D2/D3 limit per Q2); r6 (2026-12-18), after review `g0002c-findings-r4`
 (P2 trim marker position inside a failed result's assertion block); r7 (2026-12-18), after review
-`g0002c-findings-r5` (trim markers accepted only in trimmable regions; complete run summaries).
+`g0002c-findings-r5` (superseded in r8).
+Amended: r8 (2026-12-18), after review `g0002c-findings-r6` (no trimming at all; one complete run
+summary per invocation; duplicate summary fields rejected; "Stated limits" section).
 Design: [harness-and-ci](../docs/design/harness-and-ci.md) (command list, guard table, "Mutation evidence
 guard", goal lifecycle)
 
@@ -34,14 +36,15 @@ cited.
 | 3 | `mutation: <repo-relative path>:<line>` | `restored: <same path>:<same line>` |
 | 4 | `- <old line, verbatim, full line>` | (output starts here) |
 | 5 | `+ <new line, verbatim, full line>` | |
-| 6+ | raw console output, ANSI stripped, trimmed only as below | |
+| 6+ | raw console output, ANSI stripped, complete (never trimmed) | |
 
 - The diff is one physical line replaced by one physical line. `->`, `=>` and any other text inside
   `<old>`/`<new>` are content, not syntax, so F# match arms and C# lambdas are fine.
 - The command must make the result lines visible:
-  - TUnit runs use `--output detailed` and a `--treenode-filter` scoped to the class or narrower, so
-    the log prints `failed <DisplayName>` / `passed <DisplayName>` per test plus the
-    `total:`/`failed:` summary.
+  - TUnit runs use `--output detailed` and a `--treenode-filter` scoped to the class or narrower
+    (or `--filter-uid` for one parameterized row when a class or method filter would exceed the
+    log cap), so the log prints `failed <DisplayName>` / `passed <DisplayName>` per test plus
+    the `total:`/`failed:` summary.
   - Harness runs (`self-test`, `test-egress`, other checks) print `PASS|FAIL <case>`.
 - **Result lines** start at column 0 after ANSI stripping: `failed <DisplayName>`,
   `passed <DisplayName>`, `skipped <DisplayName>`, `FAIL <case>`, `PASS <case>`. An indented line is
@@ -52,31 +55,23 @@ cited.
   `^\s*(?:total|failed|succeeded|passed|skipped):`, or a harness verdict line matching
   `^[A-Z][A-Z0-9-]*: (PASS|FAIL)( \(\d+ cases\))?$`, such as `SELF-TEST: PASS (1 cases)` or `GATE: PASS`).
   TUnit's column-0 `at Assert.That(...)` expression line is not a stack frame and belongs to the block.
-  Lines after the block inside the failed result's output (stack trace, suite status line) stay
-  non-trimmable until the run footer; an assertion-message line that looks like a stack frame, a
-  `from` line or a summary field does not open a trimmable region.
-- **Trimmable regions.** A trim marker is accepted only in these regions; any marker elsewhere is
-  rejected as `MUT.size`:
-  - **build noise** before the first result line and before any summary line;
-  - **passing noise** after a non-failed result line (`passed`, `skipped`, `PASS`), up to the next
-    result line or summary line;
-  - **run footer** after the runner's suite status line (`<dll> passed ...` or
-    `<dll> failed with N error(s) ...`), up to the `Test run summary:` block.
-  Header lines, result lines, failed result assertion blocks and their stack tails, the summary
-  block (header, fields and verdict) and everything after a summary are never trimmable.
-- **Run summary.** Red and green logs must contain a complete run summary; a missing or partial
-  summary is a finding (`MUT.red-not-failed` for the red log, `MUT.green-not-passed` for the green
-  log), never treated as zero:
-  - TUnit logs: at least one `Test run summary: Passed!` / `Failed!` block, each with integer
-    `total:`, `failed:`, `succeeded:` (or `passed:`) and `skipped:` fields; every red block shows
-    `failed:` above 0 and every green block shows `failed: 0`;
-  - harness logs: at least one harness verdict line; red logs must say `FAIL` and green logs `PASS`.
-- **Trimming and size**:
-  - each log is at most 64 KiB and 600 lines;
-  - a removed span is replaced by exactly one line `[... <n> lines trimmed ...]`;
-  - a trim marker outside the trimmable regions (headers, result lines, assertion blocks, summary
-    blocks, after a summary) is rejected as `MUT.size`;
-  - lines are removed, never edited.
+- **Run summary.** Red and green logs must contain one complete run summary per runner invocation
+  in the `command:` line; a missing, partial, duplicated or mismatched summary is a finding
+  (`MUT.red-not-failed` for the red log, `MUT.green-not-passed` for the green log), never treated
+  as zero or last-wins:
+  - TUnit logs: the number of complete `Test run summary: Passed!` / `Failed!` blocks equals the
+    number of `dotnet test` invocations in `command:`. Each block has integer `total:`, `failed:`,
+    `succeeded:` (or `passed:`) and `skipped:` fields, each field at most once (a duplicated
+    field such as two `failed:` lines is a finding); every red block shows `failed:` above 0 and
+    every green block shows `failed: 0`;
+  - harness logs: the number of harness verdict lines (`SELF-TEST`/guard verdict lines) equals
+    the number of `build.fsx` invocations in `command:`; every red verdict must say `FAIL` and
+    every green verdict `PASS`.
+- **Size.** Each log is at most 64 KiB and 600 lines. Logs are complete raw output: no trimming
+  is allowed, and any `[... <n> lines trimmed ...]`-like marker (ANSI-wrapped or indented
+  included), in headers or output, is `MUT.size`. If a run's output exceeds the cap, narrow the
+  filter (or use `--filter-uid` for one parameterized TUnit row) and update the command; never
+  trim.
 
 ## Test name grammar
 
@@ -291,11 +286,11 @@ trees.
 | `MUT.old-text` | (not frozen) line `<line>` of `git show <commit>:<path>` is not exactly `<old>` (the full line, trailing whitespace included) |
 | `MUT.header-mismatch` | the green `commit:`/`command:` differ from the red ones, or `restored:` names a different `path:line` |
 | `MUT.test-name` | a cite does not match the test name grammar, cites a bare `<Method>` when the log shows `<Method>(…)` results, has `(<args>)` that differ from every display name in the log, or its class is not confirmed by filter or stack frame |
-| `MUT.red-not-failed` | for a cite, the red log does not have exactly one column-0 result line for that name, or that line is not `failed <DisplayName>` (TUnit) / `FAIL <case>` (harness); or its run summary is missing, partial, or shows `failed: 0` (TUnit) / `PASS` (harness) |
-| `MUT.green-not-passed` | for a cite, the green log does not have exactly one column-0 result line for that name, or that line is not `passed <DisplayName>` / `PASS <case>`; or its run summary is missing, partial, or shows `failed:` above 0 (TUnit) / `FAIL` (harness) |
+| `MUT.red-not-failed` | for a cite, the red log does not have exactly one column-0 result line for that name, or that line is not `failed <DisplayName>` (TUnit) / `FAIL <case>` (harness); or its run summary is missing, partial, duplicated, not equal to the command's runner invocation count, or shows `failed: 0` (TUnit) / `PASS` (harness) |
+| `MUT.green-not-passed` | for a cite, the green log does not have exactly one column-0 result line for that name, or that line is not `passed <DisplayName>` / `PASS <case>`; or its run summary is missing, partial, duplicated, not equal to the command's runner invocation count, or shows `failed:` above 0 (TUnit) / `FAIL` (harness) |
 | `MUT.duplicate-output` | two red logs with different ids anywhere under `docs/evidence/` (legacy directories excluded) are byte-identical, or share a signature, and the pair is not an admissible shared signature (below) |
 | `MUT.legacy-entry` | a `.harness/evidence-legacy.txt` entry has no `# <reason>`, names a file absent at the merge base, or names a goal not merged at the merge base; or an entry is absent from the list at the merge base (the list is closed from 0002c on; on the bootstrap run, where the base has no list, the head list must equal the table in "Legacy", plus `0004-config-catalog-operator-routes.md` only under the Q1 fallback) |
-| `MUT.size` | a log exceeds 64 KiB or 600 lines, a trimmed span is not the exact marker, or a trim marker sits outside the trimmable regions (headers, assertion blocks, summary blocks, after a summary) |
+| `MUT.size` | a log exceeds 64 KiB or 600 lines, or contains a `[... <n> lines trimmed ...]`-like marker anywhere (headers, output, ANSI-wrapped or indented included) |
 | `MUT.noncanonical-table` | a markdown table under `docs/evidence/` has a header cell containing `Mutation` but is not the canonical header, and its file is not in `.harness/evidence-legacy.txt`; or a listed legacy file contains a canonical table; or a markdown link in any file under `docs/evidence/` that is not in `.harness/evidence-legacy.txt` has a target ending in `.red.txt`/`.green.txt` or containing `/mutations/`, and does not sit in a `Red log`/`Green log` cell of a canonical `## Mutation proofs` table (whatever the other table's header or column names); or such a file has a `## Mutation proofs` heading with no canonical table under it. Other tables in the file (key -> test, inventories) must not use `Mutation` in a header cell and must not link logs |
 | `MUT.lifecycle` | goal-table first word `Done`, goal-file first word `Done` and membership in the head's `.harness/evidence-frozen.txt` disagree for any goal; a first word is `done` in another case; or a goal merged at the base (see "Merged goals") is not `Done` in all three |
 | `MUT.base-unresolved` | `GHCP_EVIDENCE_BASE` is set but does not resolve to a commit, or has no merge base with `HEAD` |
@@ -306,7 +301,7 @@ block (see "Log format"). The summary block is the `total:`, `failed:`, `succeed
 `skipped:` lines, compared with leading whitespace trimmed, and a harness verdict line
 (`^[A-Z][A-Z0-9-]*: (PASS|FAIL)( \(\d+ cases\))?$`). The entries are sorted ordinally (TUnit runs tests in parallel,
 so their order is not stable and reordering must not escape), and the summary block is appended.
-Before hashing, the guard strips ANSI, removes header lines 1-5, trim markers and `duration:` lines,
+Before hashing, the guard strips ANSI, removes header lines 1-5 and `duration:` lines,
 deletes duration tokens (`(<d>ms)`, `(<d>s)`, `(<d>m <d>s)`, `(<d>s <d>ms)`, `[<d>s]`, where `<d>`
 is `\d+(\.\d+)?`), and replaces each GUID and each run of 32 or more hex digits with `<hex>`.
 Paths are not stripped, because they often carry the distinguishing value (for example `fake.com` vs `fake.cmd::$DATA`). Stack frames, `from` lines and
@@ -360,16 +355,22 @@ admitted group as `INFO shared-signature <ids>` so reviewers can spot-check it.
   - `AGENTS.md`, "Tests": the format summary and the fully qualified name rule;
   - the `docs/design.md` goal table;
   - `build.fsx` is unchanged.
-- **Stated limits**: the guard proves each log is consistent, unique, cites a real line at a real
-  commit and matches its row. It cannot prove the run happened with only that change applied. The
-  identical-command green re-run and the signature rule make batching and copy-paste visible, and
-  reviewers spot-check one row by re-running the log's command at its commit.
-  - The `shared-signature` annotation admits any two single-failure logs of one test with different
-    mutation lines, whether or not each mutation is what the test guards. The rejected 0004b pair
-    D2/D3 is this case: both are red only because the test reads the same constant (review
-    0004b-r1), and annotating them passes the guard. Annotated groups are printed as
-    `INFO shared-signature` precisely so a reviewer checks that the test asserts each mutated
-    behavior. The guard cannot. (Accepted by operator decision Q2, 2026-12-17.)
+
+## Stated limits
+
+The guard proves each log is self-consistent, unique, cites a real line at a real commit and
+matches its row. It cannot prove the log came from the stated command or that the command was
+executed as written; it only checks that the header, output, summaries and counts are internally
+consistent. It cannot prove the run happened with only that change applied. The identical-command
+green re-run and the signature rule make batching and copy-paste visible, and reviewers spot-check
+one row by re-running the log's command at its commit.
+
+- The `shared-signature` annotation admits any two single-failure logs of one test with different
+  mutation lines, whether or not each mutation is what the test guards. The rejected 0004b pair
+  D2/D3 is this case: both are red only because the test reads the same constant (review
+  0004b-r1), and annotating them passes the guard. Annotated groups are printed as
+  `INFO shared-signature` precisely so a reviewer checks that the test asserts each mutated
+  behavior. The guard cannot. (Accepted by operator decision Q2, 2026-12-17.)
 
 ## Done when
 

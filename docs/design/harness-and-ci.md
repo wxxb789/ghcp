@@ -389,21 +389,21 @@ Design:
   - green: `restored: <path>:<line>`.
 
   Raw output follows the header, with ANSI stripped. TUnit runs use `--output detailed` and a
-  class-scoped `--treenode-filter`.
-- Size: at most 64 KiB and 600 lines. A trimmed span becomes exactly
-  `[... <n> lines trimmed ...]`. A trim marker is accepted only in trimmable regions: build noise
-  before the first result line and before any summary line, passing noise after a non-failed
-  result line until the next result or summary line, and the run footer between the runner's suite
-  status line and the `Test run summary:` block. Headers, result lines, failure assertion blocks
-  and their stack tails, summary blocks (headers, fields and harness verdicts) and everything
-  after a summary are never trimmed; a marker anywhere else, including an assertion-message
-  lookalike boundary, is rejected as `MUT.size`.
-- Run summary: every red and green log must contain a complete run summary; a missing or partial
-  summary fails closed as `MUT.red-not-failed` (red) or `MUT.green-not-passed` (green), never
-  treated as zero. TUnit logs need at least one `Test run summary: Passed!`/`Failed!` block with
-  integer `total:`, `failed:`, `succeeded:`/`passed:` and `skipped:` fields, and every block's
-  `failed:` must be above 0 (red) or 0 (green). Harness logs need a harness verdict line
-  (`^[A-Z][A-Z0-9-]*: (PASS|FAIL)( \(\d+ cases\))?$`), `FAIL` on red and `PASS` on green.
+  class-scoped `--treenode-filter` (or `--filter-uid` to select one parameterized row when a
+  class or method filter would exceed the cap).
+- Size: at most 64 KiB and 600 lines. Logs are complete raw output with no trimming: a
+  `[... <n> lines trimmed ...]`-like marker anywhere (headers, output, ANSI-wrapped or indented
+  included) is `MUT.size`. If a run's output exceeds the cap, narrow the filter and update the
+  command.
+- Run summary: every red and green log must contain one complete run summary per runner
+  invocation in `command:`; a missing, partial, duplicated or mismatched summary fails closed as
+  `MUT.red-not-failed` (red) or `MUT.green-not-passed` (green), never treated as zero or
+  last-wins. TUnit logs need one `Test run summary: Passed!`/`Failed!` block per `dotnet test`
+  invocation, each with integer `total:`, `failed:`, `succeeded:`/`passed:` and `skipped:`
+  fields, each field at most once, and every block's `failed:` must be above 0 (red) or 0
+  (green). Harness logs need one harness verdict line
+  (`^[A-Z][A-Z0-9-]*: (PASS|FAIL)( \(\d+ cases\))?$`) per `build.fsx` invocation, `FAIL` on red
+  and `PASS` on green.
 - Table: `## Mutation proofs` with `| Id | Mutation | Test | Red log | Green log | Result |`.
   - The log cells link to `<goal>/mutations/<Id>.{red,green}.txt` relative to the evidence file.
     Only these two columns may link mutation logs in non-legacy evidence.
@@ -455,7 +455,8 @@ Design:
   The [goal contract](../../goals/0002c-mutation-evidence-guard.md#migrating-in-flight-goals)
   gives the order and the 0004 fallback.
 - Limit: the guard proves each log is consistent, unique and anchored to a real line at a real
-  commit, not that the run happened. Reviewers still re-run one row.
+  commit, not that the log came from the stated command or that the run happened. Reviewers
+  still re-run one row.
 
 ## Goal lifecycle (from 0002c)
 

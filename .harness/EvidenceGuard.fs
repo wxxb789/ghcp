@@ -428,13 +428,13 @@ module EvidenceGuard =
 
                 match redLog with
                 | Some red when red.FormatErrors.IsEmpty ->
-                    match summaryProblem red.Output Red with
+                    match summaryProblem red.Output (Option.defaultValue "" red.Command) Red with
                     | Some message -> add "MUT.red-not-failed" red.RelativePath 0 message
                     | _ -> ()
                 | _ -> ()
                 match greenLog with
                 | Some green when green.FormatErrors.IsEmpty ->
-                    match summaryProblem green.Output Green with
+                    match summaryProblem green.Output (Option.defaultValue "" green.Command) Green with
                     | Some message -> add "MUT.green-not-passed" green.RelativePath 0 message
                     | _ -> ()
                 | _ -> ()

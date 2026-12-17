@@ -1,0 +1,7 @@
+commit: 7a914dd7b57e66035c0f7489ac2fbfbfd9a7e375
+command: dotnet fsi build.fsx self-test --filter evidence-guard.fail-summary-count-mismatch
+mutation: .harness/EvidenceLog.fs:271
+-             problem
++             None
+FAIL evidence-guard.fail-summary-count-mismatch (expected ["MUT.red-not-failed"]; got [])
+SELF-TEST: FAIL
