@@ -1,0 +1,165 @@
+commit: 4dfca6a5712a3ca6e8246ffcbd9eebf5c0411a15
+command: env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release -p:RestoreLockedMode=true -- --treenode-filter "/*/*/GhcpConfigResilienceTests/*" --output detailed --show-test-results all
+mutation: src/Ghcp/Kernel/JsonText/JsonText.cs:56
+- try { name = property.Name; return true; } catch (InvalidOperationException) { return false; }
++ name = property.Name; return true;
+Running tests from Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed PositiveIntegerRulesRejectAndKeepSiblings({"upstreamQueueConcurrency":1·5}, null) (61ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ALoneSurrogateInARefusedKeyIsTheControlledConfigurationError({"githubApiBaseUrl":"\uD800"}, config·json githubApiBaseUrl is invalid: the string for githubApiBaseUrl is not valid UTF-16) (33ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed EveryRegistryKeyHasAnOwnerAndTheNamesAreUnique (28ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed PositiveIntegerRulesRejectAndKeepSiblings({"upstreamQueueConcurrency":9007199254740992}, null) (62ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed IntegralJsonNumbersAreAccepted({"responsesOfficialEmulatorTtlSeconds":5·0}, 5) (61ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ALoneSurrogateInARefusedKeyIsTheControlledConfigurationError({"githubBaseUrl":"\uD800"}, config·json githubBaseUrl is invalid: the string for githubBaseUrl is not valid UTF-16) (51ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ALoneSurrogateInARefusedKeyIsTheControlledConfigurationError({"accountRouting":{"baseHostname":"\uD800","defaultAccount":"a"}}, config·json accountRouting is invalid: the string for baseHostname is not valid UTF-16) (63ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NullIsNotAValidOptionalValue (74ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed EveryTypedKeyRoundTripsIntoItsProperty (77ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ParameterFiltersNeedAtLeastOneModelAndOneParam (60ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed IntegralJsonNumbersAreAccepted({"responsesOfficialEmulatorTtlSeconds":5e0}, 5) (91ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+failed ALoneSurrogateInARefusedKeyIsTheControlledConfigurationError({"m365":{"\uD800":1}}, config·json m365 is invalid: a key of m365 is not valid UTF-16) (94ms)
+  [Test Failure] InvalidOperationException: CannotReadIncompleteUTF16
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] InvalidOperationException: CannotReadIncompleteUTF16
+    at System.Text.Json.ThrowHelper.ThrowInvalidOperationException_ReadIncompleteUTF16()
+    at System.Text.Json.JsonReaderHelper.TryUnescape(ReadOnlySpan`1 source, Span`1 destination, Int32 idx, Int32& written)
+    at System.Text.Json.JsonReaderHelper.GetUnescapedString(ReadOnlySpan`1 utf8Source)
+    at System.Text.Json.JsonDocument.GetString(Int32 index, JsonTokenType expectedType)
+    at Ghcp.Kernel.JsonText.JsonText.TryReadName(JsonProperty property, String& name) in /_/src/Ghcp/Kernel/JsonText/JsonText.cs:56
+    at Ghcp.Features.GhcpConfiguration.ConfigJson.EnsureReadableNames(JsonElement value, String what) in /_/src/Ghcp/Features/GhcpConfiguration/ConfigJson.cs:132
+    at Ghcp.Features.GhcpConfiguration.GhcpConfigKeyRegistry.ParseM365(JsonElement value) in /_/src/Ghcp/Features/GhcpConfiguration/GhcpConfigKeyRegistry.cs:203
+    at Ghcp.Features.GhcpConfiguration.ConfigFileReader.ParseHardFailKey(Dictionary`2 raw, String name, Dictionary`2 parsedValues) in /_/src/Ghcp/Features/GhcpConfiguration/ConfigFileReader.cs:152
+    at Ghcp.Features.GhcpConfiguration.ConfigFileReader.ReadAsync(String filePath, Action`1 warn, CancellationToken cancellationToken) in /_/src/Ghcp/Features/GhcpConfiguration/ConfigFileReader.cs:94
+    at Ghcp.CodecTests.GhcpConfigResilienceTests.ALoneSurrogateInARefusedKeyIsTheControlledConfigurationError(String text, String expected) in /_/tests/Ghcp.CodecTests/GhcpConfigResilienceTests.cs:175
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed ALoneSurrogateInAnObjectKeyWarnsAndKeepsSiblings({"modelReasoningEfforts":{"\uD800":"low"}}, modelReasoningEfforts) (82ms)
+  [Test Failure] InvalidOperationException: CannotReadIncompleteUTF16
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] InvalidOperationException: CannotReadIncompleteUTF16
+    at System.Text.Json.ThrowHelper.ThrowInvalidOperationException_ReadIncompleteUTF16()
+    at System.Text.Json.JsonReaderHelper.TryUnescape(ReadOnlySpan`1 source, Span`1 destination, Int32 idx, Int32& written)
+    at System.Text.Json.JsonReaderHelper.GetUnescapedString(ReadOnlySpan`1 utf8Source)
+    at System.Text.Json.JsonDocument.GetString(Int32 index, JsonTokenType expectedType)
+    at Ghcp.Kernel.JsonText.JsonText.TryReadName(JsonProperty property, String& name) in /_/src/Ghcp/Kernel/JsonText/JsonText.cs:56
+    at Ghcp.Features.GhcpConfiguration.GhcpConfigKeyRegistry.ParseReasoningEfforts(JsonElement value) in /_/src/Ghcp/Features/GhcpConfiguration/GhcpConfigKeyRegistry.cs:182
+    at Ghcp.Features.GhcpConfiguration.ConfigFileReader.ReadAsync(String filePath, Action`1 warn, CancellationToken cancellationToken) in /_/src/Ghcp/Features/GhcpConfiguration/ConfigFileReader.cs:110
+    at Ghcp.CodecTests.GhcpConfigResilienceTests.ReadAsync(String text) in /_/tests/Ghcp.CodecTests/GhcpConfigResilienceTests.cs:275
+    at Ghcp.CodecTests.GhcpConfigResilienceTests.ALoneSurrogateInAnObjectKeyWarnsAndKeepsSiblings(String text, String key) in /_/tests/Ghcp.CodecTests/GhcpConfigResilienceTests.cs:150
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed ALoneSurrogateInARefusedKeyIsTheControlledConfigurationError({"accountRouting":{"baseHostname":"b·localhost","defaultAccount":"a","hostnames":{"\uD800":"a"}}}, config·json accountRouting is invalid: a hostnames key is not valid UTF-16) (4ms)
+  [Test Failure] InvalidOperationException: CannotReadIncompleteUTF16
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] InvalidOperationException: CannotReadIncompleteUTF16
+    at System.Text.Json.ThrowHelper.ThrowInvalidOperationException_ReadIncompleteUTF16()
+    at System.Text.Json.JsonReaderHelper.TryUnescape(ReadOnlySpan`1 source, Span`1 destination, Int32 idx, Int32& written)
+    at System.Text.Json.JsonReaderHelper.GetUnescapedString(ReadOnlySpan`1 utf8Source)
+    at System.Text.Json.JsonDocument.GetString(Int32 index, JsonTokenType expectedType)
+    at Ghcp.Kernel.JsonText.JsonText.TryReadName(JsonProperty property, String& name) in /_/src/Ghcp/Kernel/JsonText/JsonText.cs:56
+    at Ghcp.Features.GhcpConfiguration.AccountRoutingSchema.Parse(JsonElement element) in /_/src/Ghcp/Features/GhcpConfiguration/AccountRoutingSchema.cs:46
+    at Ghcp.Features.GhcpConfiguration.GhcpConfigKeyRegistry.ParseAccountRouting(JsonElement value) in /_/src/Ghcp/Features/GhcpConfiguration/GhcpConfigKeyRegistry.cs:246
+    at Ghcp.Features.GhcpConfiguration.ConfigFileReader.ParseHardFailKey(Dictionary`2 raw, String name, Dictionary`2 parsedValues) in /_/src/Ghcp/Features/GhcpConfiguration/ConfigFileReader.cs:152
+    at Ghcp.Features.GhcpConfiguration.ConfigFileReader.ReadAsync(String filePath, Action`1 warn, CancellationToken cancellationToken) in /_/src/Ghcp/Features/GhcpConfiguration/ConfigFileReader.cs:93
+    at Ghcp.CodecTests.GhcpConfigResilienceTests.ALoneSurrogateInARefusedKeyIsTheControlledConfigurationError(String text, String expected) in /_/tests/Ghcp.CodecTests/GhcpConfigResilienceTests.cs:175
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed ALoneSurrogateInAnObjectKeyWarnsAndKeepsSiblings({"overloadFallbacks":{"\uD800":"m"}}, overloadFallbacks) (5ms)
+  [Test Failure] InvalidOperationException: CannotReadIncompleteUTF16
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] InvalidOperationException: CannotReadIncompleteUTF16
+    at System.Text.Json.ThrowHelper.ThrowInvalidOperationException_ReadIncompleteUTF16()
+    at System.Text.Json.JsonReaderHelper.TryUnescape(ReadOnlySpan`1 source, Span`1 destination, Int32 idx, Int32& written)
+    at System.Text.Json.JsonReaderHelper.GetUnescapedString(ReadOnlySpan`1 utf8Source)
+    at System.Text.Json.JsonDocument.GetString(Int32 index, JsonTokenType expectedType)
+    at Ghcp.Kernel.JsonText.JsonText.TryReadName(JsonProperty property, String& name) in /_/src/Ghcp/Kernel/JsonText/JsonText.cs:56
+    at Ghcp.Features.GhcpConfiguration.ConfigJson.TextRecord(JsonElement value, String what) in /_/src/Ghcp/Features/GhcpConfiguration/ConfigJson.cs:88
+    at Ghcp.Features.GhcpConfiguration.GhcpConfigKeyRegistry.<>c.<CreateKeys>b__10_15(JsonElement value) in /_/src/Ghcp/Features/GhcpConfiguration/GhcpConfigKeyRegistry.cs:107
+    at Ghcp.Features.GhcpConfiguration.ConfigFileReader.ReadAsync(String filePath, Action`1 warn, CancellationToken cancellationToken) in /_/src/Ghcp/Features/GhcpConfiguration/ConfigFileReader.cs:110
+    at Ghcp.CodecTests.GhcpConfigResilienceTests.ReadAsync(String text) in /_/tests/Ghcp.CodecTests/GhcpConfigResilienceTests.cs:275
+    at Ghcp.CodecTests.GhcpConfigResilienceTests.ALoneSurrogateInAnObjectKeyWarnsAndKeepsSiblings(String text, String key) in /_/tests/Ghcp.CodecTests/GhcpConfigResilienceTests.cs:150
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed ALoneSurrogateInAnObjectKeyWarnsAndKeepsSiblings({"modelFallback":{"claudeOpus":"x","\uD800":1}}, modelFallback) (4ms)
+  [Test Failure] InvalidOperationException: CannotReadIncompleteUTF16
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] InvalidOperationException: CannotReadIncompleteUTF16
+    at System.Text.Json.ThrowHelper.ThrowInvalidOperationException_ReadIncompleteUTF16()
+    at System.Text.Json.JsonReaderHelper.TryUnescape(ReadOnlySpan`1 source, Span`1 destination, Int32 idx, Int32& written)
+    at System.Text.Json.JsonReaderHelper.GetUnescapedString(ReadOnlySpan`1 utf8Source)
+    at System.Text.Json.JsonDocument.GetString(Int32 index, JsonTokenType expectedType)
+    at Ghcp.Kernel.JsonText.JsonText.TryReadName(JsonProperty property, String& name) in /_/src/Ghcp/Kernel/JsonText/JsonText.cs:56
+    at Ghcp.Features.GhcpConfiguration.ConfigJson.EnsureReadableNames(JsonElement value, String what) in /_/src/Ghcp/Features/GhcpConfiguration/ConfigJson.cs:132
+    at Ghcp.Features.GhcpConfiguration.GhcpConfigKeyRegistry.ParseModelFallback(JsonElement value) in /_/src/Ghcp/Features/GhcpConfiguration/GhcpConfigKeyRegistry.cs:125
+    at Ghcp.Features.GhcpConfiguration.ConfigFileReader.ReadAsync(String filePath, Action`1 warn, CancellationToken cancellationToken) in /_/src/Ghcp/Features/GhcpConfiguration/ConfigFileReader.cs:110
+    at Ghcp.CodecTests.GhcpConfigResilienceTests.ReadAsync(String text) in /_/tests/Ghcp.CodecTests/GhcpConfigResilienceTests.cs:275
+    at Ghcp.CodecTests.GhcpConfigResilienceTests.ALoneSurrogateInAnObjectKeyWarnsAndKeepsSiblings(String text, String key) in /_/tests/Ghcp.CodecTests/GhcpConfigResilienceTests.cs:150
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+passed EnumValuesAreCaseSensitive (96ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed InvalidBooleanLeavesTheValidSibling (44ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+failed ALoneSurrogateInARefusedKeyIsTheControlledConfigurationError({"accountRouting":{"\uD800":1}}, config·json accountRouting is invalid: unrecognized key that is not valid UTF-16) (5ms)
+  [Test Failure] InvalidOperationException: CannotReadIncompleteUTF16
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] InvalidOperationException: CannotReadIncompleteUTF16
+    at System.Text.Json.ThrowHelper.ThrowInvalidOperationException_ReadIncompleteUTF16()
+    at System.Text.Json.JsonReaderHelper.TryUnescape(ReadOnlySpan`1 source, Span`1 destination, Int32 idx, Int32& written)
+    at System.Text.Json.JsonReaderHelper.GetUnescapedString(ReadOnlySpan`1 utf8Source)
+    at System.Text.Json.JsonDocument.GetString(Int32 index, JsonTokenType expectedType)
+    at Ghcp.Kernel.JsonText.JsonText.TryReadName(JsonProperty property, String& name) in /_/src/Ghcp/Kernel/JsonText/JsonText.cs:56
+    at Ghcp.Features.GhcpConfiguration.AccountRoutingSchema.Parse(JsonElement element) in /_/src/Ghcp/Features/GhcpConfiguration/AccountRoutingSchema.cs:21
+    at Ghcp.Features.GhcpConfiguration.GhcpConfigKeyRegistry.ParseAccountRouting(JsonElement value) in /_/src/Ghcp/Features/GhcpConfiguration/GhcpConfigKeyRegistry.cs:246
+    at Ghcp.Features.GhcpConfiguration.ConfigFileReader.ParseHardFailKey(Dictionary`2 raw, String name, Dictionary`2 parsedValues) in /_/src/Ghcp/Features/GhcpConfiguration/ConfigFileReader.cs:152
+    at Ghcp.Features.GhcpConfiguration.ConfigFileReader.ReadAsync(String filePath, Action`1 warn, CancellationToken cancellationToken) in /_/src/Ghcp/Features/GhcpConfiguration/ConfigFileReader.cs:93
+    at Ghcp.CodecTests.GhcpConfigResilienceTests.ALoneSurrogateInARefusedKeyIsTheControlledConfigurationError(String text, String expected) in /_/tests/Ghcp.CodecTests/GhcpConfigResilienceTests.cs:175
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+passed ALoneSurrogateInARefusedKeyIsTheControlledConfigurationError({"accountRouting":{"baseHostname":"b·localhost","defaultAccount":"a","hostnames":{"x·localhost":"\uD800"}}}, config·json accountRouting is invalid: the string for hostnames·x·localhost is not valid UTF-16) (51ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ALoneSurrogateInAPendingStringWarnsDefaultsItAndKeepsSiblings (9ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+failed ALoneSurrogateInAnObjectKeyWarnsAndKeepsSiblings({"responsesApiParameterFilters":[{"models":["m"],"params":["temperature"],"\uD800":1}]}, responsesApiParameterFilters) (5ms)
+  [Test Failure] InvalidOperationException: CannotReadIncompleteUTF16
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] InvalidOperationException: CannotReadIncompleteUTF16
+    at System.Text.Json.ThrowHelper.ThrowInvalidOperationException_ReadIncompleteUTF16()
+    at System.Text.Json.JsonReaderHelper.TryUnescape(ReadOnlySpan`1 source, Span`1 destination, Int32 idx, Int32& written)
+    at System.Text.Json.JsonReaderHelper.GetUnescapedString(ReadOnlySpan`1 utf8Source)
+    at System.Text.Json.JsonDocument.GetString(Int32 index, JsonTokenType expectedType)
+    at Ghcp.Kernel.JsonText.JsonText.TryReadName(JsonProperty property, String& name) in /_/src/Ghcp/Kernel/JsonText/JsonText.cs:56
+    at Ghcp.Features.GhcpConfiguration.ConfigJson.EnsureReadableNames(JsonElement value, String what) in /_/src/Ghcp/Features/GhcpConfiguration/ConfigJson.cs:132
+    at Ghcp.Features.GhcpConfiguration.GhcpConfigKeyRegistry.ParseParameterFilters(JsonElement value) in /_/src/Ghcp/Features/GhcpConfiguration/GhcpConfigKeyRegistry.cs:143
+    at Ghcp.Features.GhcpConfiguration.ConfigFileReader.ReadAsync(String filePath, Action`1 warn, CancellationToken cancellationToken) in /_/src/Ghcp/Features/GhcpConfiguration/ConfigFileReader.cs:110
+    at Ghcp.CodecTests.GhcpConfigResilienceTests.ReadAsync(String text) in /_/tests/Ghcp.CodecTests/GhcpConfigResilienceTests.cs:275
+    at Ghcp.CodecTests.GhcpConfigResilienceTests.ALoneSurrogateInAnObjectKeyWarnsAndKeepsSiblings(String text, String key) in /_/tests/Ghcp.CodecTests/GhcpConfigResilienceTests.cs:150
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+passed PositiveIntegerRulesRejectAndKeepSiblings({"upstreamQueueConcurrency":0,"upstreamQueueMaxRetries":2}, 2) (61ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed PositiveIntegerRulesRejectAndKeepSiblings({"upstreamQueueConcurrency":1e400}, null) (62ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed AllInvalidKeysGoIntoOneWarningAndValidFieldsAreKept (66ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ALoneSurrogateInARefusedKeyIsTheControlledConfigurationError({"m365":{"endpoint":"\uD800"}}, config·json m365 is invalid: the endpoint URL is not valid UTF-16) (3ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed PendingKeysAreListedOnceWithTheirGoals (112ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ALoneSurrogateInAUsedStringWarnsDefaultsTheFieldAndKeepsSiblings (7ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) failed with 7 error(s) [+21/x7/?0] (1s 633ms)
+Exit code: 2
+
+  In process file artifacts produced:
+    - Q:\repos\ghcp-wt\g0004\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
+
+Test run summary: Failed!
+  total: 28
+  failed: 7
+  succeeded: 21
+  skipped: 0
+  duration: 2s 426ms
+Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes

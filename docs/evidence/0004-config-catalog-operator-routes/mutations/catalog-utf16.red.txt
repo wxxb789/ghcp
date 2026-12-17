@@ -1,0 +1,208 @@
+commit: 7a914dd7b57e66035c0f7489ac2fbfbfd9a7e375
+command: { env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 timeout 240 dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release -p:RestoreLockedMode=true -- --treenode-filter "/*/*/ModelCatalogTests/ALoneSurrogateInACatalogStringIsAControlledCatalogError*" --output detailed --show-test-results all ; env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 timeout 240 dotnet test tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release -p:RestoreLockedMode=true -- --treenode-filter "/*/*/CatalogInvalidStringTests/*" --output detailed --show-test-results all ; }
+mutation: src/Ghcp/Features/ModelCatalog/ModelCatalog.cs:195
+-         return JsonText.TryReadString(value, out string text) ? text : throw InvalidUtf16(description);
++         return value.GetString()!;
+Running tests from Q:\repos\ghcp-wt\g0002c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ALoneSurrogateInACatalogStringIsAControlledCatalogError({"data":[{"id":"m","vendor":{"\uD800":1}}]}, the model catalog has a vendor that is not valid UTF-16) (89ms)
+  from Q:\repos\ghcp-wt\g0002c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+failed ALoneSurrogateInACatalogStringIsAControlledCatalogError({"data":[{"id":"m","vendor":"\uD800"}]}, the model catalog has a vendor that is not valid UTF-16) (106ms)
+  [Test Failure] InvalidOperationException: CannotReadIncompleteUTF16
+  from Q:\repos\ghcp-wt\g0002c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] InvalidOperationException: CannotReadIncompleteUTF16
+    at System.Text.Json.ThrowHelper.ThrowInvalidOperationException_ReadIncompleteUTF16()
+    at System.Text.Json.JsonReaderHelper.TryUnescape(ReadOnlySpan`1 source, Span`1 destination, Int32 idx, Int32& written)
+    at System.Text.Json.JsonReaderHelper.GetUnescapedString(ReadOnlySpan`1 utf8Source)
+    at System.Text.Json.JsonDocument.GetString(Int32 index, JsonTokenType expectedType)
+    at Ghcp.Features.ModelCatalog.ModelCatalog.ReadCatalogString(JsonElement value, String description) in Q:\repos\ghcp-wt\g0002c\src\Ghcp\Features\ModelCatalog\ModelCatalog.cs:195
+    at Ghcp.Features.ModelCatalog.ModelCatalog.ValidateCatalogStrings(JsonElement value, String description) in Q:\repos\ghcp-wt\g0002c\src\Ghcp\Features\ModelCatalog\ModelCatalog.cs:203
+    at Ghcp.Features.ModelCatalog.ModelCatalog.BuildIndex(CopilotModelsResponse payload) in Q:\repos\ghcp-wt\g0002c\src\Ghcp\Features\ModelCatalog\ModelCatalog.cs:176
+    at Ghcp.Features.ModelCatalog.ModelCatalog.LoadAsync(CancellationToken cancellationToken) in Q:\repos\ghcp-wt\g0002c\src\Ghcp\Features\ModelCatalog\ModelCatalog.cs:150
+    at Ghcp.Features.ModelCatalog.ModelCatalog.GetModelsAsync(CancellationToken cancellationToken) in Q:\repos\ghcp-wt\g0002c\src\Ghcp\Features\ModelCatalog\ModelCatalog.cs:80
+    at Ghcp.CodecTests.ModelCatalogTests.ALoneSurrogateInACatalogStringIsAControlledCatalogError(String body, String expectedMessage, CancellationToken ct) in Q:\repos\ghcp-wt\g0002c\tests\Ghcp.CodecTests\ModelCatalogTests.cs:235
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed ALoneSurrogateInACatalogStringIsAControlledCatalogError({"data":[{"id":"m","vendor":{"name":"\uD800"}}]}, the model catalog has a vendor that is not valid UTF-16) (106ms)
+  [Test Failure] InvalidOperationException: CannotReadIncompleteUTF16
+  from Q:\repos\ghcp-wt\g0002c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] InvalidOperationException: CannotReadIncompleteUTF16
+    at System.Text.Json.ThrowHelper.ThrowInvalidOperationException_ReadIncompleteUTF16()
+    at System.Text.Json.JsonReaderHelper.TryUnescape(ReadOnlySpan`1 source, Span`1 destination, Int32 idx, Int32& written)
+    at System.Text.Json.JsonReaderHelper.GetUnescapedString(ReadOnlySpan`1 utf8Source)
+    at System.Text.Json.JsonDocument.GetString(Int32 index, JsonTokenType expectedType)
+    at Ghcp.Features.ModelCatalog.ModelCatalog.ReadCatalogString(JsonElement value, String description) in Q:\repos\ghcp-wt\g0002c\src\Ghcp\Features\ModelCatalog\ModelCatalog.cs:195
+    at Ghcp.Features.ModelCatalog.ModelCatalog.ValidateCatalogStrings(JsonElement value, String description) in Q:\repos\ghcp-wt\g0002c\src\Ghcp\Features\ModelCatalog\ModelCatalog.cs:203
+    at Ghcp.Features.ModelCatalog.ModelCatalog.ValidateCatalogStrings(JsonElement value, String description) in Q:\repos\ghcp-wt\g0002c\src\Ghcp\Features\ModelCatalog\ModelCatalog.cs:214
+    at Ghcp.Features.ModelCatalog.ModelCatalog.BuildIndex(CopilotModelsResponse payload) in Q:\repos\ghcp-wt\g0002c\src\Ghcp\Features\ModelCatalog\ModelCatalog.cs:176
+    at Ghcp.Features.ModelCatalog.ModelCatalog.LoadAsync(CancellationToken cancellationToken) in Q:\repos\ghcp-wt\g0002c\src\Ghcp\Features\ModelCatalog\ModelCatalog.cs:150
+    at Ghcp.Features.ModelCatalog.ModelCatalog.GetModelsAsync(CancellationToken cancellationToken) in Q:\repos\ghcp-wt\g0002c\src\Ghcp\Features\ModelCatalog\ModelCatalog.cs:80
+    at Ghcp.CodecTests.ModelCatalogTests.ALoneSurrogateInACatalogStringIsAControlledCatalogError(String body, String expectedMessage, CancellationToken ct) in Q:\repos\ghcp-wt\g0002c\tests\Ghcp.CodecTests\ModelCatalogTests.cs:235
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed ALoneSurrogateInACatalogStringIsAControlledCatalogError({"data":[{"id":"m","name":["\uDC00"]}]}, the model catalog has a name that is not valid UTF-16) (106ms)
+  [Test Failure] InvalidOperationException: CannotReadInvalidUTF16, 0xDC00
+  from Q:\repos\ghcp-wt\g0002c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] InvalidOperationException: CannotReadInvalidUTF16, 0xDC00
+    at System.Text.Json.ThrowHelper.ThrowInvalidOperationException_ReadInvalidUTF16(Int32 charAsInt)
+    at System.Text.Json.JsonReaderHelper.TryUnescape(ReadOnlySpan`1 source, Span`1 destination, Int32 idx, Int32& written)
+    at System.Text.Json.JsonReaderHelper.GetUnescapedString(ReadOnlySpan`1 utf8Source)
+    at System.Text.Json.JsonDocument.GetString(Int32 index, JsonTokenType expectedType)
+    at Ghcp.Features.ModelCatalog.ModelCatalog.ReadCatalogString(JsonElement value, String description) in Q:\repos\ghcp-wt\g0002c\src\Ghcp\Features\ModelCatalog\ModelCatalog.cs:195
+    at Ghcp.Features.ModelCatalog.ModelCatalog.ValidateCatalogStrings(JsonElement value, String description) in Q:\repos\ghcp-wt\g0002c\src\Ghcp\Features\ModelCatalog\ModelCatalog.cs:203
+    at Ghcp.Features.ModelCatalog.ModelCatalog.ValidateCatalogStrings(JsonElement value, String description) in Q:\repos\ghcp-wt\g0002c\src\Ghcp\Features\ModelCatalog\ModelCatalog.cs:222
+    at Ghcp.Features.ModelCatalog.ModelCatalog.BuildIndex(CopilotModelsResponse payload) in Q:\repos\ghcp-wt\g0002c\src\Ghcp\Features\ModelCatalog\ModelCatalog.cs:177
+    at Ghcp.Features.ModelCatalog.ModelCatalog.LoadAsync(CancellationToken cancellationToken) in Q:\repos\ghcp-wt\g0002c\src\Ghcp\Features\ModelCatalog\ModelCatalog.cs:150
+    at Ghcp.Features.ModelCatalog.ModelCatalog.GetModelsAsync(CancellationToken cancellationToken) in Q:\repos\ghcp-wt\g0002c\src\Ghcp\Features\ModelCatalog\ModelCatalog.cs:80
+    at Ghcp.CodecTests.ModelCatalogTests.ALoneSurrogateInACatalogStringIsAControlledCatalogError(String body, String expectedMessage, CancellationToken ct) in Q:\repos\ghcp-wt\g0002c\tests\Ghcp.CodecTests\ModelCatalogTests.cs:235
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed ALoneSurrogateInACatalogStringIsAControlledCatalogError({"data":[{"id":"\uD800"}]}, the model catalog has an id that is not valid UTF-16) (106ms)
+  [Test Failure] InvalidOperationException: CannotReadIncompleteUTF16
+  from Q:\repos\ghcp-wt\g0002c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] InvalidOperationException: CannotReadIncompleteUTF16
+    at System.Text.Json.ThrowHelper.ThrowInvalidOperationException_ReadIncompleteUTF16()
+    at System.Text.Json.JsonReaderHelper.TryUnescape(ReadOnlySpan`1 source, Span`1 destination, Int32 idx, Int32& written)
+    at System.Text.Json.JsonReaderHelper.GetUnescapedString(ReadOnlySpan`1 utf8Source)
+    at System.Text.Json.JsonDocument.GetString(Int32 index, JsonTokenType expectedType)
+    at Ghcp.Features.ModelCatalog.ModelCatalog.ReadCatalogString(JsonElement value, String description) in Q:\repos\ghcp-wt\g0002c\src\Ghcp\Features\ModelCatalog\ModelCatalog.cs:195
+    at Ghcp.Features.ModelCatalog.ModelCatalog.BuildIndex(CopilotModelsResponse payload) in Q:\repos\ghcp-wt\g0002c\src\Ghcp\Features\ModelCatalog\ModelCatalog.cs:175
+    at Ghcp.Features.ModelCatalog.ModelCatalog.LoadAsync(CancellationToken cancellationToken) in Q:\repos\ghcp-wt\g0002c\src\Ghcp\Features\ModelCatalog\ModelCatalog.cs:150
+    at Ghcp.Features.ModelCatalog.ModelCatalog.GetModelsAsync(CancellationToken cancellationToken) in Q:\repos\ghcp-wt\g0002c\src\Ghcp\Features\ModelCatalog\ModelCatalog.cs:80
+    at Ghcp.CodecTests.ModelCatalogTests.ALoneSurrogateInACatalogStringIsAControlledCatalogError(String body, String expectedMessage, CancellationToken ct) in Q:\repos\ghcp-wt\g0002c\tests\Ghcp.CodecTests\ModelCatalogTests.cs:235
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed ALoneSurrogateInACatalogStringIsAControlledCatalogError({"data":[{"id":"m","name":"\uDC00"}]}, the model catalog has a name that is not valid UTF-16) (106ms)
+  [Test Failure] InvalidOperationException: CannotReadInvalidUTF16, 0xDC00
+  from Q:\repos\ghcp-wt\g0002c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] InvalidOperationException: CannotReadInvalidUTF16, 0xDC00
+    at System.Text.Json.ThrowHelper.ThrowInvalidOperationException_ReadInvalidUTF16(Int32 charAsInt)
+    at System.Text.Json.JsonReaderHelper.TryUnescape(ReadOnlySpan`1 source, Span`1 destination, Int32 idx, Int32& written)
+    at System.Text.Json.JsonReaderHelper.GetUnescapedString(ReadOnlySpan`1 utf8Source)
+    at System.Text.Json.JsonDocument.GetString(Int32 index, JsonTokenType expectedType)
+    at Ghcp.Features.ModelCatalog.ModelCatalog.ReadCatalogString(JsonElement value, String description) in Q:\repos\ghcp-wt\g0002c\src\Ghcp\Features\ModelCatalog\ModelCatalog.cs:195
+    at Ghcp.Features.ModelCatalog.ModelCatalog.ValidateCatalogStrings(JsonElement value, String description) in Q:\repos\ghcp-wt\g0002c\src\Ghcp\Features\ModelCatalog\ModelCatalog.cs:203
+    at Ghcp.Features.ModelCatalog.ModelCatalog.BuildIndex(CopilotModelsResponse payload) in Q:\repos\ghcp-wt\g0002c\src\Ghcp\Features\ModelCatalog\ModelCatalog.cs:177
+    at Ghcp.Features.ModelCatalog.ModelCatalog.LoadAsync(CancellationToken cancellationToken) in Q:\repos\ghcp-wt\g0002c\src\Ghcp\Features\ModelCatalog\ModelCatalog.cs:150
+    at Ghcp.Features.ModelCatalog.ModelCatalog.GetModelsAsync(CancellationToken cancellationToken) in Q:\repos\ghcp-wt\g0002c\src\Ghcp\Features\ModelCatalog\ModelCatalog.cs:80
+    at Ghcp.CodecTests.ModelCatalogTests.ALoneSurrogateInACatalogStringIsAControlledCatalogError(String body, String expectedMessage, CancellationToken ct) in Q:\repos\ghcp-wt\g0002c\tests\Ghcp.CodecTests\ModelCatalogTests.cs:235
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+Q:\repos\ghcp-wt\g0002c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) failed with 5 error(s) [+1/x5/?0] (1s 010ms)
+Exit code: 2
+
+  In process file artifacts produced:
+    - Q:\repos\ghcp-wt\g0002c\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
+
+Test run summary: Failed!
+  total: 6
+  failed: 5
+  succeeded: 1
+  skipped: 0
+  duration: 1s 449ms
+Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes
+Running tests from Q:\repos\ghcp-wt\g0002c\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+failed StartupWithALoneSurrogateVendorExitsOneWithTheReason (464ms)
+  [Test Failure] AssertionException: Expected to be equal to "ghcp: the model catalog has a vendor that is not valid UTF-16
+"
+but found multiline string with differences starting at line 1:
+- 1: ghcp: the model catalog has a vendor that is not valid UTF-16
++ 1: ghcp: CannotReadIncompleteUTF16
+  2:
+
+at Assert.That(error).IsEqualTo("ghcp: the model catalog has a vendor that is not valid UTF-16" + Environment.NewLine)
+  from Q:\repos\ghcp-wt\g0002c\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to "ghcp: the model catalog has a vendor that is not valid UTF-16
+  "
+  but found multiline string with differences starting at line 1:
+  - 1: ghcp: the model catalog has a vendor that is not valid UTF-16
+  + 1: ghcp: CannotReadIncompleteUTF16
+    2:
+  
+  at Assert.That(error).IsEqualTo("ghcp: the model catalog has a vendor that is not valid UTF-16" + Environment.NewLine)
+    at Ghcp.HostTests.CatalogInvalidStringTests.StartupWithALoneSurrogateVendorExitsOneWithTheReason(CancellationToken ct) in Q:\repos\ghcp-wt\g0002c\tests\Ghcp.HostTests\CatalogInvalidStringTests.cs:44
+    at Ghcp.HostTests.CatalogInvalidStringTests.StartupWithALoneSurrogateVendorExitsOneWithTheReason(CancellationToken ct) in Q:\repos\ghcp-wt\g0002c\tests\Ghcp.HostTests\CatalogInvalidStringTests.cs:44
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+fail: Microsoft.AspNetCore.Server.Kestrel[13]
+      Connection id "0HNQSDP6QRH7N", Request id "0HNQSDP6QRH7N:00000001": An unhandled exception was thrown by the application.
+      System.InvalidOperationException: CannotReadIncompleteUTF16
+         at System.Text.Json.ThrowHelper.ThrowInvalidOperationException_ReadIncompleteUTF16()
+         at System.Text.Json.JsonReaderHelper.TryUnescape(ReadOnlySpan`1 source, Span`1 destination, Int32 idx, Int32& written)
+         at System.Text.Json.JsonReaderHelper.GetUnescapedString(ReadOnlySpan`1 utf8Source)
+         at System.Text.Json.JsonDocument.GetString(Int32 index, JsonTokenType expectedType)
+         at Ghcp.Features.ModelCatalog.ModelCatalog.ReadCatalogString(JsonElement value, String description) in Q:\repos\ghcp-wt\g0002c\src\Ghcp\Features\ModelCatalog\ModelCatalog.cs:line 195
+         at Ghcp.Features.ModelCatalog.ModelCatalog.ValidateCatalogStrings(JsonElement value, String description) in Q:\repos\ghcp-wt\g0002c\src\Ghcp\Features\ModelCatalog\ModelCatalog.cs:line 203
+         at Ghcp.Features.ModelCatalog.ModelCatalog.BuildIndex(CopilotModelsResponse payload) in Q:\repos\ghcp-wt\g0002c\src\Ghcp\Features\ModelCatalog\ModelCatalog.cs:line 176
+         at Ghcp.Features.ModelCatalog.ModelCatalog.LoadAsync(CancellationToken cancellationToken) in Q:\repos\ghcp-wt\g0002c\src\Ghcp\Features\ModelCatalog\ModelCatalog.cs:line 150
+         at Ghcp.Features.ModelCatalog.ModelCatalog.GetModelsAsync(CancellationToken cancellationToken) in Q:\repos\ghcp-wt\g0002c\src\Ghcp\Features\ModelCatalog\ModelCatalog.cs:line 80
+         at Ghcp.Features.ModelsList.ModelsListHandler.HandleAsync(HttpContext context) in Q:\repos\ghcp-wt\g0002c\src\Ghcp\Features\ModelsList\ModelsListHandler.cs:line 21
+         at Microsoft.AspNetCore.Http.Generated.<GeneratedRouteBuilderExtensions_g>F9EC7FBC78E3B43E2F30341B57A691187179C0BB52E91B0C801BF7C104796CE8A__GeneratedRouteBuilderExtensionsCore.<>c__DisplayClass6_0.<<MapGet3>g__RequestHandler|5>d.MoveNext() in Q:\repos\ghcp-wt\g0002c\src\Ghcp\obj\Release\net11.0\Microsoft.AspNetCore.Http.RequestDelegateGenerator\Microsoft.AspNetCore.Http.RequestDelegateGenerator.RequestDelegateGenerator\GeneratedRouteBuilderExtensions.g.cs:line 478
+      --- End of stack trace from previous location ---
+         at Ghcp.Hosting.GhcpApplication.<>c__DisplayClass1_0.<<CreateAsync>b__4>d.MoveNext() in Q:\repos\ghcp-wt\g0002c\src\Ghcp\Hosting\GhcpApplication.cs:line 93
+      --- End of stack trace from previous location ---
+         at Microsoft.AspNetCore.Server.Kestrel.Core.Internal.Http.HttpProtocol.ProcessRequests[TContext](IHttpApplication`1 application)
+
+failed StartupWithALoneSurrogateIdExitsOneWithTheReason (464ms)
+  [Test Failure] AssertionException: Expected to be equal to "ghcp: the model catalog has an id that is not valid UTF-16
+"
+but found multiline string with differences starting at line 1:
+- 1: ghcp: the model catalog has an id that is not valid UTF-16
++ 1: ghcp: CannotReadIncompleteUTF16
+  2:
+
+at Assert.That(error).IsEqualTo("ghcp: the model catalog has an id that is not valid UTF-16" + Environment.NewLine)
+  from Q:\repos\ghcp-wt\g0002c\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to "ghcp: the model catalog has an id that is not valid UTF-16
+  "
+  but found multiline string with differences starting at line 1:
+  - 1: ghcp: the model catalog has an id that is not valid UTF-16
+  + 1: ghcp: CannotReadIncompleteUTF16
+    2:
+  
+  at Assert.That(error).IsEqualTo("ghcp: the model catalog has an id that is not valid UTF-16" + Environment.NewLine)
+    at Ghcp.HostTests.CatalogInvalidStringTests.StartupWithALoneSurrogateIdExitsOneWithTheReason(CancellationToken ct) in Q:\repos\ghcp-wt\g0002c\tests\Ghcp.HostTests\CatalogInvalidStringTests.cs:30
+    at Ghcp.HostTests.CatalogInvalidStringTests.StartupWithALoneSurrogateIdExitsOneWithTheReason(CancellationToken ct) in Q:\repos\ghcp-wt\g0002c\tests\Ghcp.HostTests\CatalogInvalidStringTests.cs:30
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed LazyLoadOfALoneSurrogateVendorGivesTheErrorEnvelopeAndIsNotCached (488ms)
+  [Test Failure] AssertionException: Expected to be equal to "{"error":{"message":"the model catalog has a vendor that is not valid UTF-16","type":"error"}}"
+but received ""
+
+at Assert.That(failedBody).IsEqualTo("""{"error":{"message":"the model catalog has a vendor that is not valid UTF-16","type":"error"}}""")
+  from Q:\repos\ghcp-wt\g0002c\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to "{"error":{"message":"the model catalog has a vendor that is not valid UTF-16","type":"error"}}"
+  but received ""
+  
+  at Assert.That(failedBody).IsEqualTo("""{"error":{"message":"the model catalog has a vendor that is not valid UTF-16","type":"error"}}""")
+    at Ghcp.HostTests.CatalogInvalidStringTests.LazyLoadOfALoneSurrogateVendorGivesTheErrorEnvelopeAndIsNotCached(CancellationToken ct) in Q:\repos\ghcp-wt\g0002c\tests\Ghcp.HostTests\CatalogInvalidStringTests.cs:65
+    at Ghcp.HostTests.CatalogInvalidStringTests.LazyLoadOfALoneSurrogateVendorGivesTheErrorEnvelopeAndIsNotCached(CancellationToken ct) in Q:\repos\ghcp-wt\g0002c\tests\Ghcp.HostTests\CatalogInvalidStringTests.cs:73
+    at Ghcp.HostTests.CatalogInvalidStringTests.LazyLoadOfALoneSurrogateVendorGivesTheErrorEnvelopeAndIsNotCached(CancellationToken ct) in Q:\repos\ghcp-wt\g0002c\tests\Ghcp.HostTests\CatalogInvalidStringTests.cs:73
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+  Standard output
+    fail: Microsoft.AspNetCore.Server.Kestrel[13]
+          Connection id "0HNQSDP6QRH7N", Request id "0HNQSDP6QRH7N:00000001": An unhandled exception was thrown by the application.
+          System.InvalidOperationException: CannotReadIncompleteUTF16
+             at System.Text.Json.ThrowHelper.ThrowInvalidOperationException_ReadIncompleteUTF16()
+             at System.Text.Json.JsonReaderHelper.TryUnescape(ReadOnlySpan`1 source, Span`1 destination, Int32 idx, Int32& written)
+             at System.Text.Json.JsonReaderHelper.GetUnescapedString(ReadOnlySpan`1 utf8Source)
+             at System.Text.Json.JsonDocument.GetString(Int32 index, JsonTokenType expectedType)
+             at Ghcp.Features.ModelCatalog.ModelCatalog.ReadCatalogString(JsonElement value, String description) in Q:\repos\ghcp-wt\g0002c\src\Ghcp\Features\ModelCatalog\ModelCatalog.cs:line 195
+             at Ghcp.Features.ModelCatalog.ModelCatalog.ValidateCatalogStrings(JsonElement value, String description) in Q:\repos\ghcp-wt\g0002c\src\Ghcp\Features\ModelCatalog\ModelCatalog.cs:line 203
+             at Ghcp.Features.ModelCatalog.ModelCatalog.BuildIndex(CopilotModelsResponse payload) in Q:\repos\ghcp-wt\g0002c\src\Ghcp\Features\ModelCatalog\ModelCatalog.cs:line 176
+             at Ghcp.Features.ModelCatalog.ModelCatalog.LoadAsync(CancellationToken cancellationToken) in Q:\repos\ghcp-wt\g0002c\src\Ghcp\Features\ModelCatalog\ModelCatalog.cs:line 150
+             at Ghcp.Features.ModelCatalog.ModelCatalog.GetModelsAsync(CancellationToken cancellationToken) in Q:\repos\ghcp-wt\g0002c\src\Ghcp\Features\ModelCatalog\ModelCatalog.cs:line 80
+             at Ghcp.Features.ModelsList.ModelsListHandler.HandleAsync(HttpContext context) in Q:\repos\ghcp-wt\g0002c\src\Ghcp\Features\ModelsList\ModelsListHandler.cs:line 21
+             at Microsoft.AspNetCore.Http.Generated.<GeneratedRouteBuilderExtensions_g>F9EC7FBC78E3B43E2F30341B57A691187179C0BB52E91B0C801BF7C104796CE8A__GeneratedRouteBuilderExtensionsCore.<>c__DisplayClass6_0.<<MapGet3>g__RequestHandler|5>d.MoveNext() in Q:\repos\ghcp-wt\g0002c\src\Ghcp\obj\Release\net11.0\Microsoft.AspNetCore.Http.RequestDelegateGenerator\Microsoft.AspNetCore.Http.RequestDelegateGenerator.RequestDelegateGenerator\GeneratedRouteBuilderExtensions.g.cs:line 478
+          --- End of stack trace from previous location ---
+             at Ghcp.Hosting.GhcpApplication.<>c__DisplayClass1_0.<<CreateAsync>b__4>d.MoveNext() in Q:\repos\ghcp-wt\g0002c\src\Ghcp\Hosting\GhcpApplication.cs:line 93
+          --- End of stack trace from previous location ---
+             at Microsoft.AspNetCore.Server.Kestrel.Core.Internal.Http.HttpProtocol.ProcessRequests[TContext](IHttpApplication`1 application)
+    
+    
+  Error output
+Q:\repos\ghcp-wt\g0002c\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) failed with 3 error(s) [+0/x3/?0] (867ms)
+Exit code: 2
+
+  In process file artifacts produced:
+    - Q:\repos\ghcp-wt\g0002c\TestResults\Ghcp.HostTests-windows-net11.0-report.html
+
+Test run summary: Failed!
+  total: 3
+  failed: 3
+  succeeded: 0
+  skipped: 0
+  duration: 1s 357ms
+Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes

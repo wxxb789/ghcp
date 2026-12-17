@@ -34,7 +34,7 @@ This table is the single source; `AGENTS.md` links here and goals name the subse
 | `naming-guard` | rules R1-R7 and the R8 ui pass (slice-map.md) | 0001 (R1-R7), 0017 (R8) |
 | `platform-guard` | rule R9: OS checks only under `<project>/Platform/`, including `using static` and `using Os = ...` aliases of the OS APIs; interop (`LibraryImport`, `DllImport`, `NativeLibrary`, `UnmanagedCallersOnly`, function-pointer types) only under `Platform/`; outside `Platform/` only `M365BrokerChain` handles more than one M365 backend, and the backend types are named only in `PlatformRegistration` (test projects exempt) | 0002 (OS checks), 0019 (interop, M365 backend naming) |
 | `slice-deps-guard` | cross-slice reference allowlist (`.harness/slice-dependencies.txt`), including unqualified sibling-slice names and `global using` | 0002 |
-| `workflow-guard` | every `uses:` pinned to a 40-hex SHA with a `# vX.Y.Z` comment; `permissions:` a block granting `contents: read` (`write` only in `release.yml`), with no write scope beyond that allowlist at workflow or job level; telemetry 1 wherever it is set, block or flow mapping; `ci.yml` tier-1 matrix exactly win-x64, linux-x64, osx-arm64; every `actions/setup-dotnet` step sets both `global-json-file: global.json` and `dotnet-version` equal to the exact .NET 10 SDK version in `.harness/dotnet10-sdk.txt` (D13; no wildcard); the `egress-deny` job runs on `ubuntu-24.04`, has no `continue-on-error`, and its `run:` contains `unshare --net`, `setpriv --reuid`, `GHCP_TEST_EGRESS_EXPECT_DENIED=1` and `build.fsx gate --group tests` (`WF.egress-deny-job`) | 0002 (egress-deny job from 0002b) |
+| `workflow-guard` | every `uses:` pinned to a 40-hex SHA with a `# vX.Y.Z` comment; `permissions:` a block granting `contents: read` (`write` only in `release.yml`), with no write scope beyond that allowlist at workflow or job level; telemetry 1 wherever it is set, block or flow mapping; `ci.yml` tier-1 matrix exactly win-x64, linux-x64, osx-arm64; every `actions/setup-dotnet` step sets both `global-json-file: global.json` and `dotnet-version` equal to the exact .NET 10 SDK version in `.harness/dotnet10-sdk.txt` (D13; no wildcard); the `egress-deny` job runs on `ubuntu-24.04`, has no `continue-on-error`, and its `run:` contains `unshare --net`, `setpriv --reuid`, `GHCP_TEST_EGRESS_EXPECT_DENIED=1` and `build.fsx gate --group tests` (`WF.egress-deny-job`); the `guards` job checks out with `fetch-depth: 0` and resolves `GHCP_EVIDENCE_BASE` per event (`WF.guards-full-history`) | 0002 (egress-deny job from 0002b; full-history/base from 0002c) |
 | `filetype-guard` | rejects tracked `*.sh`, `*.ps1`, `*.mjs`, `*.cjs`, `*.js`; rejects tracked `bin/`, `obj/`, `node_modules/`, `artifacts/` | 0002 |
 | `lockfile-guard` | every project has `packages.lock.json`; `pnpm-lock.yaml` present when `ui/` exists; every `nuget.config` (root or nested) names only nuget.org; registry.npmjs.org for `ui/`; no `IL2`/`IL3` in `NoWarn`/`WarningsNotAsErrors` and no `SuppressTrimAnalysisWarnings`/`IlcTreatWarningsAsErrors=false`; `Ghcp.CodecTests` has no TestHost reference, lock entry or `Directory.Build.*` import, and no project references `Ghcp.HostTests` | 0002 |
 | `dependency-guard [--binaries <dir>]` | D17 (aot-and-dependencies.md "Guards"), module `.harness/DependencyGuard.fs`. Source half: no `Microsoft.Identity.Client*` id in any project, props, targets or lock file. Binary half (`--binaries`, default `artifacts/publish/<rid>`): no `msalruntime*` / `Microsoft.Identity.Client*` file, no embedded pinned `msalruntime` (4 KiB prefix or unsigned-image hash), and no UTF-8 `Microsoft.Identity.Client.NativeInterop.dll` module name (fail fixture: a real NativeAOT binary that references NativeInterop, built from a project that `self-test` generates in a temp dir and restores from the `msalruntime-fetch` cache, so the source half and `lockfile-guard` never see it). Self-test fixtures per case, including a pass fixture with the UTF-16 URL/notice | 0019 (source half, file names), 0019a (content checks) |
@@ -42,10 +42,10 @@ This table is the single source; `AGENTS.md` links here and goals name the subse
 | `secret-log-guard` | `[LoggerMessage]` templates and `Log*` calls contain no `token`/`tokens`, `authorization`, `bearer`, `password`, `prompt`, `body` placeholder words (project-wide `const string` templates resolved; only the named counter placeholders allowlisted) | 0002 |
 | `secrets` | `gitleaks dir` over tracked files; `SKIP` locally if gitleaks is absent, required when `CI=true` | 0002 |
 | `egress-guard` | `EGRESS.detector-missing`: every `tests/*/*.csproj` referencing TUnit has a `ProjectReference` to `tests/Ghcp.TestEgress` | 0002b |
-| `evidence-guard` | mutation evidence rules `MUT.*` over `docs/evidence/`, plus the goal-lifecycle check (section "0002c delivery notes") | 0002c |
+| `evidence-guard` | mutation evidence rules `MUT.*` over `docs/evidence/`, plus the goal-lifecycle check (section "0002c delivery notes"); the detail names the merge base and source, counts canonical tables, red rows and HEAD-line fallbacks, and lists admitted shared signatures | 0002c |
 | `format` | `dotnet format --verify-no-changes` | 0002 |
 | `deprecated-field-guard [--captures <dir>]` | decision 15: fails if any captured upstream request contains a field on its wire's (and target version's) list in `.harness/deprecated-fields.json` (canonical-ir.md section 4). Default mode scans checked-in expected-upstream fixtures, which declare their upstream wire in the file name: `tests/**/Fixtures/**/<case>.out.<wire>.json` and `bench/scenarios/**/upstream.<wire>.json`, `<wire>` = `chat`, `responses` or `messages` (a translated Messages -> Chat case is `.out.chat.json`). `--captures` scans mock capture files, taking the wire from the captured request path (`/chat/completions`, `/responses`, `/v1/messages`). Zero scanned files is a failure, and `self-test` asserts a non-zero count | 0005b (Chat list, both modes), 0006 (Messages list), 0008 (Responses list) |
-| `self-test` | each guard against `.harness/fixtures/<guard>/{pass,fail}/` trees | 0001 (loc, naming), 0002 (rest) |
+| `self-test` | each guard against `.harness/fixtures/<guard>/{pass,fail}/` trees; optional `--filter <case>` runs and prints one exact case (used by evidence mutation logs) | 0001 (loc, naming), 0002 (rest), 0002c (`--filter`, evidence fixtures) |
 | `ui [--check]` | `pnpm install --frozen-lockfile`, `pnpm build`, `pnpm test`, `svelte-check` (0 warnings); precompresses `ui/dist` (Brotli q11 + gzip 9, BCL) into `artifacts/ui/` with `manifest.json` (paths, content types, SHA-256 per file for `selfcheck` integrity; not used for HTTP caching) | 0017 |
 | `ui-contract [--check]` | runs `tools/Ghcp.ContractExport` (net11 child process, `JsonSchemaExporter` over the STJ contexts). It writes the checked-in schema snapshots `contract/dashboard/*.schema.json`, and once `ui/` exists it also runs `pnpm exec json2ts` into `ui/src/lib/contract.generated.ts`. `--check` fails on drift of either output | 0016 (schema snapshots only), 0017 (TS generation) |
 | `ui-e2e` | Playwright (TS in `ui/e2e`, run via pnpm) against the published ghcp + mock, both themes, screenshots as artifacts | 0017 |
@@ -397,7 +397,7 @@ Design:
   - `WF.egress-deny-job` requires the job, `ubuntu-24.04`, no `continue-on-error`, `unshare --net`,
     `setpriv --reuid` and `gate --group tests`.
 
-## 0002c delivery notes (planned): Mutation evidence guard
+## 0002c delivery notes: Mutation evidence guard
 
 - Layout: the table is in `docs/evidence/<goal>.md`, the logs in
   `docs/evidence/<goal>/mutations/<id>.red.txt` and `<id>.green.txt`.
@@ -408,20 +408,37 @@ Design:
   - green: `restored: <path>:<line>`.
 
   Raw output follows the header, with ANSI stripped. TUnit runs use `--output detailed` and a
-  class-scoped `--treenode-filter`.
-- Size: at most 64 KiB and 600 lines. A trimmed span becomes exactly
-  `[... <n> lines trimmed ...]`. Headers, result lines, failure assertion blocks and the summary are
-  never trimmed.
+  class-scoped `--treenode-filter` (or `--filter-uid` to select one parameterized row when a
+  class or method filter would exceed the cap).
+- Size: at most 64 KiB and 600 lines. Logs are complete raw output with no trimming: a
+  `[... <n> lines trimmed ...]`-like marker anywhere (headers, output, ANSI-wrapped or indented
+  included) is `MUT.size`. If a run's output exceeds the cap, narrow the filter and update the
+  command.
+- Run summary: every red and green log must contain one complete run summary per runner
+  invocation in `command:`; a missing, partial, duplicated or mismatched summary fails closed as
+  `MUT.red-not-failed` (red) or `MUT.green-not-passed` (green), never treated as zero or
+  last-wins. TUnit logs need one `Test run summary: Passed!`/`Failed!` block per `dotnet test`
+  invocation, each with integer `total:`, `failed:`, `succeeded:`/`passed:` and `skipped:`
+  fields, each field at most once, and every block's `failed:` must be above 0 (red) or 0
+  (green). Harness logs need one harness verdict line
+  (`^[A-Z][A-Z0-9-]*: (PASS|FAIL)( \(\d+ cases\))?$`) per `build.fsx` invocation, `FAIL` on red
+  and `PASS` on green.
 - Table: `## Mutation proofs` with `| Id | Mutation | Test | Red log | Green log | Result |`.
+  - The log cells link to `<goal>/mutations/<Id>.{red,green}.txt` relative to the evidence file.
+    Only these two columns may link mutation logs in non-legacy evidence.
   - `Test` holds `<Namespace>.<Class>.<Method>`, or `...<Method>(<args>)` exactly as TUnit displays
     a parameterized case, or `harness:<case>`.
   - A row without logs says `not run`.
 - Rules: `MUT.log-missing`, `MUT.log-name`, `MUT.not-run`, `MUT.orphan-log`, `MUT.format`,
   `MUT.single-change`, `MUT.mutation-cell`, `MUT.commit-unknown`, `MUT.old-text` (line `<line>` of
   `git show <commit>:<path>` equals `<old>`), `MUT.header-mismatch`, `MUT.test-name`,
-  `MUT.red-not-failed`, `MUT.green-not-passed`, `MUT.duplicate-output` (signature over the
-  never-trimmed lines), `MUT.size`, `MUT.noncanonical-table`, `MUT.lifecycle`, `MUT.base-unresolved`. Goal 0002c holds the
-  definition table.
+  `MUT.red-not-failed`, `MUT.green-not-passed`, `MUT.duplicate-output`, `MUT.size`,
+  `MUT.noncanonical-table`, `MUT.legacy-entry`, `MUT.lifecycle`, `MUT.base-unresolved`. Goal 0002c
+  holds the definition table. Each cite needs exactly one column-0 result in each run. Red
+  signatures sort normalized result entries (including failure assertions) before appending the
+  summary. A shared signature requires explicit annotations on distinct, otherwise valid
+  single-failure proofs in the same file with complete summaries; it is never admissible for a
+  group run.
 - Frozen goals, listed in `.harness/evidence-frozen.txt` and read at `git merge-base HEAD <base>`,
   skip only the `git show` rules.
   - The base is `GHCP_EVIDENCE_BASE`, else `origin/main`, else `main`. CI sets it to the PR base SHA
@@ -435,9 +452,30 @@ Design:
     freezes nothing and prints `WARN`.
 - Legacy: pre-format evidence files are listed per file in `.harness/evidence-legacy.txt` and must
   not contain a canonical table. They are 0001, 0002, 0003, 0019 (non-canonical
-  `| Mutation (log) | Run | ...` table) and the m365 spike.
+  `| Mutation (log) | Run | ...` table), the m365 spike, and 0002b. 0002b's canonical table was
+  rejected under `MUT.format` (short/dirty commit headers) and `MUT.commit-unknown` (pre-rebase SHAs
+  with changed lines at HEAD), so its header was renamed to the legacy form
+  `| Id | Mutation | Test | Red log | Green log | Result (pre-0002c) |` and its mutations were not
+  re-run. Legacy mutation directories are excluded from the orphan and duplicate-output scans.
+  Every legacy entry needs a reason and an already-merged file at the merge base. After bootstrap
+  the list may shrink but cannot gain entries.
+- Implementation: `EvidenceGuard.fs` reads tables and checks rows, `EvidenceLog.fs` parses logs and
+  computes signatures, and `EvidenceLifecycle.fs` resolves history and legacy admission. `git`
+  runs only when `.git` exists at the scanned root. `self-test` materializes history fixtures in the OS temp dir (`pass`,
+  `fail-old-text`, `fail-frozen-at-head-only`, `squash-history`, `bootstrap`, `evidence-base.*`)
+  and deletes them afterwards. `workflow-guard` adds `WF.guards-full-history`: the `guards` job
+  checks out with `fetch-depth: 0`, sets `GHCP_EVIDENCE_BASE` from
+  `github.event.pull_request.base.sha` on PRs, and resolves `HEAD` (main push/dispatch) or
+  `origin/main` (other refs) into `$GITHUB_ENV` within one `run:` block. The ref is passed via
+  `env.REF`; the resolver script cannot interpolate a GitHub expression.
+- Migration: 0004 merges first and keeps its canonical evidence. After rebase, re-run only
+  rejected rows with a case-scoped TUnit filter. 0004b, 0004c and 0019a rebase after 0002c,
+  consolidate log links in the canonical table, and re-run rows still rejected by the guard.
+  The [goal contract](../../goals/0002c-mutation-evidence-guard.md#migrating-in-flight-goals)
+  gives the order and the 0004 fallback.
 - Limit: the guard proves each log is consistent, unique and anchored to a real line at a real
-  commit, not that the run happened. Reviewers still re-run one row.
+  commit, not that the log came from the stated command or that the run happened. Reviewers
+  still re-run one row.
 
 ## Goal lifecycle (from 0002c)
 
@@ -456,7 +494,8 @@ with trailing `(;,.` stripped. A goal is `Done` when that word is exactly `Done`
 follow it. `MUT.lifecycle` fails when the three sources disagree, or when the word is `done` in
 another case, or when a merged goal is not `Done` in all three. A goal is merged when
 `git log --first-parent $(git merge-base HEAD <base>)` (the same merge base as the frozen list) has a squash subject `<type>: Goal NNNN... (#N)`. 0002c backfills
-every merged goal: today 0001, 0002, 0003 and 0019, plus 0002b.
+every merged goal at its base: `0001`, `0002`, `0003`, `0019`, plus `0002b` once it lands; the
+0002c merging PR also flips 0002c itself to `Done` and appends its stem.
 
 ## `.harness/` modules
 
@@ -477,7 +516,9 @@ every merged goal: today 0001, 0002, 0003 and 0019, plus 0002b.
 | `Smoke.fs` | AOT binary smoke runner |
 | `BenchMacro.fs`, `BenchStatistics.fs`, `BenchCompare.fs`, `BenchReport.fs`, `BenchMicro.fs` | `bench macro` orchestration, bootstrap CIs and floors, `bench compare`, `bench report` rendering, `bench micro` |
 | `TestEgress.fs`, `EgressGuard.fs` | canary run + egress report evaluation, the detector-reference guard (0002b) |
-| `EvidenceGuard.fs` | mutation evidence guard and goal-lifecycle check (0002c) |
+| `EvidenceGuard.fs` | mutation evidence table and row checks (0002c) |
+| `EvidenceLifecycle.fs` | evidence merge base, frozen goals, legacy admission and lifecycle (0002c) |
+| `EvidenceLog.fs` | log format, results, assertion blocks and duplicate signatures (0002c) |
 | `Gate.fs` | check registry, groups, statuses `PASS/FAIL/SKIP` |
 | `Cli.fs` | argument parsing and dispatch |
 
@@ -574,6 +615,12 @@ SHA-256) before `gate --group guards --json`, so `secrets` runs there instead of
 runs `gate --group build`, `publish`, `gate --group tests --no-publish` (now including `test-aot`)
 and `bench micro --job dry` (BenchmarkDotNet `Dry`: compile + one invocation per benchmark, no
 assertions). `tier2` keeps `publish` + `smoke --no-publish`.
+
+From 0002c the `guards` job checks out full history (`fetch-depth: 0`) and resolves
+`GHCP_EVIDENCE_BASE`: `github.event.pull_request.base.sha` on `pull_request`, `HEAD` (the squash
+commit, the freeze point) on push/workflow_dispatch on `main`, and `origin/main` on
+workflow_dispatch of another ref. `WF.guards-full-history` requires both the full-history checkout
+and the per-event base resolution.
 
 Embedded-UI build order: `ui` runs once per workflow, and every publish job consumes the same
 artifact, so all RIDs embed byte-identical assets. Before 0017 no UI exists and `smoke` does not

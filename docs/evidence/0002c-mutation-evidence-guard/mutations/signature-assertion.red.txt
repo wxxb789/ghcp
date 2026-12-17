@@ -1,0 +1,7 @@
+commit: 1221ec8e7c2fd083ffd9b876a5f510bad8bc1b3a
+command: dotnet fsi build.fsx self-test --filter evidence-guard.pass
+mutation: .harness/EvidenceLog.fs:272
+-                     if status <> "failed" && status <> "FAIL" then resultLine
++                     if true then resultLine
+FAIL evidence-guard.pass (0 findings; evidence-guard.distinct-assertions: expected []; got ["MUT.duplicate-output"; "MUT.duplicate-output"])
+SELF-TEST: FAIL

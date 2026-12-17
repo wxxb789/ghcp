@@ -1,0 +1,5 @@
+commit: 090d7de746458a2328c85e1d769ca82cb766fd52
+command: dotnet fsi build.fsx self-test --filter evidence-guard.fail-header-mismatch
+restored: .harness/EvidenceGuard.fs:846
+PASS evidence-guard.fail-header-mismatch (MUT.header-mismatch)
+SELF-TEST: PASS (1 cases)

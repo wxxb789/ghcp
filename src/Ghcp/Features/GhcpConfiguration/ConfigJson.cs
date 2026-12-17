@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Ghcp.Kernel.JsonText;
 
 namespace Ghcp.Features.GhcpConfiguration;
 
@@ -14,7 +15,12 @@ public static class ConfigJson
             throw new ConfigFieldException($"expected a string for {what}");
         }
 
-        return value.GetString()!;
+        if (!JsonText.TryReadString(value, out string text))
+        {
+            throw new ConfigFieldException($"the string for {what} is not valid UTF-16");
+        }
+
+        return text;
     }
 
     public static bool Bool(JsonElement value, string what = "value")
@@ -79,7 +85,12 @@ public static class ConfigJson
         var entries = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (JsonProperty property in value.EnumerateObject())
         {
-            entries[property.Name] = Text(property.Value, what + "." + property.Name);
+            if (!JsonText.TryReadName(property, out string name))
+            {
+                throw new ConfigFieldException($"a key of {what} is not valid UTF-16");
+            }
+
+            entries[name] = Text(property.Value, what + "." + name);
         }
 
         return entries;
@@ -107,6 +118,21 @@ public static class ConfigJson
         if (value.ValueKind != JsonValueKind.Object)
         {
             throw new ConfigFieldException($"expected an object for {what}");
+        }
+    }
+
+    /// <summary>
+    /// A property lookup can unescape a sibling name, and STJ throws on a lone surrogate: every object
+    /// schema calls this (or reads every name) before a lookup, so the reason never depends on lookup order.
+    /// </summary>
+    public static void EnsureReadableNames(JsonElement value, string what)
+    {
+        foreach (JsonProperty property in value.EnumerateObject())
+        {
+            if (!JsonText.TryReadName(property, out _))
+            {
+                throw new ConfigFieldException($"a key of {what} is not valid UTF-16");
+            }
         }
     }
 

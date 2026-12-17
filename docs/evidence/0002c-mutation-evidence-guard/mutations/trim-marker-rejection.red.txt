@@ -1,0 +1,7 @@
+commit: 789ae32c119241088623272776d176589de1748d
+command: dotnet fsi build.fsx self-test --filter evidence-guard.fail-trim-anywhere
+mutation: .harness/EvidenceLog.fs:313
+-             let markerLike (line: string) = line.Trim().StartsWith("[...", ord) && line.Trim().Contains("lines trimmed", ord)
++             let markerLike (_: string) = false
+FAIL evidence-guard.fail-trim-anywhere (expected ["MUT.size"; "MUT.size"]; got [])
+SELF-TEST: FAIL

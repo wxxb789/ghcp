@@ -1,6 +1,6 @@
 # 0002 - Harness completion: all guards, AOT codec tests, benchmark statistics and report
 
-Status: Ready
+Status: Done
 Status note (fix round 2): PR CI run `49744704848` on `b0e4b41` is green on all six jobs (`guards`,
 the three tier-1 publish/test jobs, both tier-2 jobs). The contract stays `Ready`: done on merge after
 CI on the final head is green. Round 1 fixed the ANSI-blind test-summary parser that made the

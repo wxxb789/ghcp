@@ -1,0 +1,45 @@
+commit: 7a914dd7b57e66035c0f7489ac2fbfbfd9a7e375
+command: { env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 timeout 240 dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release -p:RestoreLockedMode=true -- --treenode-filter "/*/*/ModelCatalogTests/ALoneSurrogateInACatalogStringIsAControlledCatalogError*" --output detailed --show-test-results all ; env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 timeout 240 dotnet test tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release -p:RestoreLockedMode=true -- --treenode-filter "/*/*/CatalogInvalidStringTests/*" --output detailed --show-test-results all ; }
+restored: src/Ghcp/Features/ModelCatalog/ModelCatalog.cs:195
+Running tests from Q:\repos\ghcp-wt\g0002c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ALoneSurrogateInACatalogStringIsAControlledCatalogError({"data":[{"id":"m","vendor":{"\uD800":1}}]}, the model catalog has a vendor that is not valid UTF-16) (98ms)
+  from Q:\repos\ghcp-wt\g0002c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ALoneSurrogateInACatalogStringIsAControlledCatalogError({"data":[{"id":"\uD800"}]}, the model catalog has an id that is not valid UTF-16) (99ms)
+  from Q:\repos\ghcp-wt\g0002c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ALoneSurrogateInACatalogStringIsAControlledCatalogError({"data":[{"id":"m","vendor":{"name":"\uD800"}}]}, the model catalog has a vendor that is not valid UTF-16) (99ms)
+  from Q:\repos\ghcp-wt\g0002c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ALoneSurrogateInACatalogStringIsAControlledCatalogError({"data":[{"id":"m","vendor":"\uD800"}]}, the model catalog has a vendor that is not valid UTF-16) (99ms)
+  from Q:\repos\ghcp-wt\g0002c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ALoneSurrogateInACatalogStringIsAControlledCatalogError({"data":[{"id":"m","name":"\uDC00"}]}, the model catalog has a name that is not valid UTF-16) (99ms)
+  from Q:\repos\ghcp-wt\g0002c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ALoneSurrogateInACatalogStringIsAControlledCatalogError({"data":[{"id":"m","name":["\uDC00"]}]}, the model catalog has a name that is not valid UTF-16) (99ms)
+  from Q:\repos\ghcp-wt\g0002c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+Q:\repos\ghcp-wt\g0002c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) passed [+6/x0/?0] (945ms)
+
+  In process file artifacts produced:
+    - Q:\repos\ghcp-wt\g0002c\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
+
+Test run summary: Passed!
+  total: 6
+  failed: 0
+  succeeded: 6
+  skipped: 0
+  duration: 1s 292ms
+Running tests from Q:\repos\ghcp-wt\g0002c\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed StartupWithALoneSurrogateVendorExitsOneWithTheReason (431ms)
+  from Q:\repos\ghcp-wt\g0002c\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed StartupWithALoneSurrogateIdExitsOneWithTheReason (431ms)
+  from Q:\repos\ghcp-wt\g0002c\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed LazyLoadOfALoneSurrogateVendorGivesTheErrorEnvelopeAndIsNotCached (463ms)
+  from Q:\repos\ghcp-wt\g0002c\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+Q:\repos\ghcp-wt\g0002c\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) passed [+3/x0/?0] (848ms)
+
+  In process file artifacts produced:
+    - Q:\repos\ghcp-wt\g0002c\TestResults\Ghcp.HostTests-windows-net11.0-report.html
+
+Test run summary: Passed!
+  total: 3
+  failed: 0
+  succeeded: 3
+  skipped: 0
+  duration: 1s 248ms

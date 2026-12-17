@@ -1,0 +1,5 @@
+commit: 090d7de746458a2328c85e1d769ca82cb766fd52
+command: dotnet fsi build.fsx self-test --filter evidence-guard.fail-old-text
+restored: .harness/EvidenceGuard.fs:814
+PASS evidence-guard.fail-old-text (MUT.old-text)
+SELF-TEST: PASS (1 cases)

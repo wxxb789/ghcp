@@ -1,0 +1,8 @@
+commit: PLACEHOLDER_COMMIT
+command: dotnet fsi build.fsx self-test
+mutation: .harness/Fixture.fs:1
+- let value = 2
++ let value = 3
+
+FAIL fixture.old (detail)
+SELF-TEST: FAIL (1 cases)

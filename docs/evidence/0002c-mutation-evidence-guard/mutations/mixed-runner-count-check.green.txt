@@ -1,0 +1,5 @@
+commit: 789ae32c119241088623272776d176589de1748d
+command: dotnet fsi build.fsx self-test --filter evidence-guard.fail-mixed-runner-missing-harness
+restored: .harness/EvidenceLog.fs:265
+PASS evidence-guard.fail-mixed-runner-missing-harness (expected ["MUT.red-not-failed"]; got ["MUT.red-not-failed"])
+SELF-TEST: PASS (1 cases)

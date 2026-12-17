@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Ghcp.Kernel.JsonText;
 
 namespace Ghcp.Features.GhcpConfiguration;
 
@@ -17,9 +18,14 @@ public static class AccountRoutingSchema
 
         foreach (JsonProperty property in element.EnumerateObject())
         {
-            if (property.Name is not ("baseHostname" or "defaultAccount" or "hostnames"))
+            if (!JsonText.TryReadName(property, out string name))
             {
-                throw new ConfigFieldException($"unrecognized key {DnsHostname.Quote(property.Name)}");
+                throw new ConfigFieldException("unrecognized key that is not valid UTF-16");
+            }
+
+            if (name is not ("baseHostname" or "defaultAccount" or "hostnames"))
+            {
+                throw new ConfigFieldException($"unrecognized key {DnsHostname.Quote(name)}");
             }
         }
 
@@ -27,7 +33,8 @@ public static class AccountRoutingSchema
         string defaultAccount = NormalizeAccount(RequiredString(element, "defaultAccount"));
         var hostnames = new Dictionary<string, string>(StringComparer.Ordinal);
 
-        if (element.TryGetProperty("hostnames", out JsonElement rawHostnames))
+        JsonElement rawHostnames = ConfigJson.OptionalProperty(element, "hostnames");
+        if (rawHostnames.ValueKind != JsonValueKind.Undefined)
         {
             if (rawHostnames.ValueKind != JsonValueKind.Object)
             {
@@ -36,19 +43,34 @@ public static class AccountRoutingSchema
 
             foreach (JsonProperty entry in rawHostnames.EnumerateObject())
             {
-                if (entry.Value.ValueKind != JsonValueKind.String || entry.Value.GetString()!.Length == 0)
+                if (!JsonText.TryReadName(entry, out string rawHostname))
                 {
-                    throw new ConfigFieldException($"expected a non-empty string for hostnames.{entry.Name}");
+                    throw new ConfigFieldException("a hostnames key is not valid UTF-16");
                 }
 
-                string hostname = NormalizeHostname(entry.Name);
+                if (entry.Value.ValueKind != JsonValueKind.String)
+                {
+                    throw new ConfigFieldException($"expected a non-empty string for hostnames.{rawHostname}");
+                }
+
+                if (!JsonText.TryReadString(entry.Value, out string account))
+                {
+                    throw new ConfigFieldException($"the string for hostnames.{rawHostname} is not valid UTF-16");
+                }
+
+                if (account.Length == 0)
+                {
+                    throw new ConfigFieldException($"expected a non-empty string for hostnames.{rawHostname}");
+                }
+
+                string hostname = NormalizeHostname(rawHostname);
                 if (string.Equals(hostname, baseHostname, StringComparison.Ordinal))
                 {
                     throw new ConfigFieldException(
                         "accountRouting.hostnames must not repeat the base hostname " + DnsHostname.Quote(hostname) + ".");
                 }
 
-                if (!hostnames.TryAdd(hostname, NormalizeAccount(entry.Value.GetString()!)))
+                if (!hostnames.TryAdd(hostname, NormalizeAccount(account)))
                 {
                     throw new ConfigFieldException(
                         "accountRouting.hostnames contains multiple entries for the same DNS hostname "
@@ -62,12 +84,17 @@ public static class AccountRoutingSchema
 
     private static string RequiredString(JsonElement element, string name)
     {
-        if (!element.TryGetProperty(name, out JsonElement value) || value.ValueKind != JsonValueKind.String)
+        JsonElement value = ConfigJson.OptionalProperty(element, name);
+        if (value.ValueKind != JsonValueKind.String)
         {
             throw new ConfigFieldException($"expected a string for {name}");
         }
 
-        string text = value.GetString()!;
+        if (!JsonText.TryReadString(value, out string text))
+        {
+            throw new ConfigFieldException($"the string for {name} is not valid UTF-16");
+        }
+
         if (text.Length == 0)
         {
             throw new ConfigFieldException($"expected a non-empty string for {name}");

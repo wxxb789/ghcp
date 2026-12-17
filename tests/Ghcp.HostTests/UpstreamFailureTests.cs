@@ -1,3 +1,4 @@
+using Ghcp.Features.UpstreamDispatch;
 using Ghcp.MockUpstream;
 
 namespace Ghcp.HostTests;
@@ -37,6 +38,27 @@ public sealed class UpstreamFailureTests
 
         await Assert.That(error.GetProperty("type").GetString()).IsEqualTo("error");
         await Assert.That(error.GetProperty("message").GetString()!.Contains("Connection refused", StringComparison.Ordinal)).IsTrue();
+    }
+
+    [Test]
+    public async Task ALoneSurrogateObjectNameInTheUpstreamErrorBodyTakesTheFallbackEnvelope()
+    {
+        const string rawBody = """{"\uD800":1}""";
+        using var response = new HttpResponseMessage(System.Net.HttpStatusCode.BadGateway)
+        {
+            Content = new StringContent(rawBody, System.Text.Encoding.UTF8, "application/json"),
+        };
+
+        UpstreamFailureException failure = await UpstreamFailureException.FromResponseAsync(
+            "Failed to get usage",
+            response,
+            CancellationToken.None);
+
+        await Assert.That(failure.StatusCode).IsEqualTo(502);
+        using var document = System.Text.Json.JsonDocument.Parse(failure.Body);
+        System.Text.Json.JsonElement error = document.RootElement.GetProperty("error");
+        await Assert.That(error.GetProperty("type").GetString()).IsEqualTo("upstream_error");
+        await Assert.That(error.GetProperty("message").GetString()).IsEqualTo(rawBody);
     }
 
     private static string HeaderValue(HttpResponseMessage response, string name)

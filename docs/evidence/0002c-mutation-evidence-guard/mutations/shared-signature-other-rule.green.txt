@@ -1,0 +1,5 @@
+commit: 285a8c570259ee7eab107547489c2be9df957780
+command: dotnet fsi build.fsx self-test --filter evidence-guard.fail-shared-signature-other-rule
+restored: .harness/EvidenceGuard.fs:443
+PASS evidence-guard.fail-shared-signature-other-rule (expected ["MUT.duplicate-output"; "MUT.duplicate-output"; "MUT.green-not-passed"]; got ["MUT.duplicate-output"; "MUT.duplicate-output"; "MUT.green-not-passed"])
+SELF-TEST: PASS (1 cases)

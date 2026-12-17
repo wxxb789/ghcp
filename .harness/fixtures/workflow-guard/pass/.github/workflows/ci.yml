@@ -15,6 +15,31 @@ env:
   DOTNET_SKIP_FIRST_TIME_EXPERIENCE: 1
 
 jobs:
+  guards:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          dotnet-version: 10.0.405
+      - name: Resolve evidence base
+        env:
+          GHCP_EVIDENCE_BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || '' }}
+          REF: ${{ github.ref }}
+        run: |
+          if [ -n "${GHCP_EVIDENCE_BASE:-}" ]; then
+            echo "GHCP_EVIDENCE_BASE=${GHCP_EVIDENCE_BASE}" >> "$GITHUB_ENV"
+          elif [ "$REF" = "refs/heads/main" ]; then
+            echo "GHCP_EVIDENCE_BASE=HEAD" >> "$GITHUB_ENV"
+          else
+            echo "GHCP_EVIDENCE_BASE=origin/main" >> "$GITHUB_ENV"
+          fi
+      - name: Gate guards
+        run: dotnet fsi build.fsx gate --group guards --json
+
   tier1:
     runs-on: ${{ matrix.os }}
     strategy:

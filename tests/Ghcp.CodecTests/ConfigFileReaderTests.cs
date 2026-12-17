@@ -134,6 +134,18 @@ public sealed class ConfigFileReaderTests
         await Assert.That(withInvalid[0].Contains("invalid fields", StringComparison.Ordinal)).IsTrue();
     }
 
+    [Test]
+    public async Task ALoneSurrogateInATopLevelKeyIsWarnedAndTheOtherKeysAreKept()
+    {
+        (GhcpConfigFile file, List<string> warnings) = await ReadAsync(
+            ConfigSandbox.Text("""{"\uD800":1,"smallModel":"m"}"""));
+
+        await Assert.That(file.SmallModel).IsEqualTo("m");
+        await Assert.That(file.PresentKeys.Contains("smallModel")).IsTrue();
+        await Assert.That(warnings.Count).IsEqualTo(1);
+        await Assert.That(warnings[0]).IsEqualTo("config.json contains a key that is not valid UTF-16; the key is ignored.");
+    }
+
     private static string Nested(int depth)
     {
         var builder = new System.Text.StringBuilder("""{"smallModel":""");

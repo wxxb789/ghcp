@@ -1,6 +1,6 @@
 # 0004 - Config pipeline, model catalog, operator routes, env proxy, upstream trust, banner and drain
 
-Status: Ready (implemented on the feat/0004 branch; done on merge with PR CI green)
+Status: Done (merged in #9)
 Prerequisite: 0003 accepted. This branch is stacked on the Goal 0003 branch and is rebased onto `main` after 0003
 merges.
 
