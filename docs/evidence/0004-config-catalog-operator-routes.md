@@ -2,9 +2,10 @@
 
 Branch: `feat/0004-config-catalog-operator-routes`; base `51d7b53`, review head `973b4ae`, plus the
 uncommitted fix-round-1, apply-round (accepted simplify findings), fix-round-3 (accepted r3 review findings),
-fix-round-4 and fix-round-5 (accepted r4 and r5 review findings) trees. Host: Windows 11 (win-x64), .NET SDK
+fix-round-4, fix-round-5 (accepted r4 and r5 review findings) and the integration of `origin/main`
+`ba31441` (Goal 0002b egress guard merged) trees. Host: Windows 11 (win-x64), .NET SDK
 11.0.101; Node v26.15.0; Linux container checks in Docker. The counts and gate block below are from the
-post-fix-round-5 tree.
+post-integration tree.
 
 ## Cut line (pre-agreed, exercised)
 
@@ -22,13 +23,19 @@ self-contained clauses moved under the pre-agreed cut line. No proof row failed 
 | Check | Command | Exit |
 |---|---|---|
 | Build (Release, warnings as errors) | `NuGetAudit=false dotnet build Ghcp.slnx -c Release` | 0 |
-| JIT CodecTests | `NuGetAudit=false dotnet test tests/Ghcp.CodecTests -c Release` | 0, 233/233 |
+| JIT CodecTests | `NuGetAudit=false dotnet test tests/Ghcp.CodecTests -c Release` | 0, 261/261 |
 | JIT HostTests | `NuGetAudit=false dotnet test tests/Ghcp.HostTests -c Release` | 0, 260/260 |
 | Linux container JIT tests (non-root `1000:1000`) | `dotnet test tests/Ghcp.CodecTests -c Release -p:RestoreLockedMode=true`; `dotnet test tests/Ghcp.HostTests -c Release -p:RestoreLockedMode=true` | not re-run in the apply or fix-round-3 work; last recorded on the pre-apply tree: 0, Codec 185/185; Host 133/133 |
 | Linux container smoke (non-root `1000:1000`) | `dotnet fsi --exec build.fsx smoke --no-publish` | not re-run in the apply or fix-round-3 work; last recorded 0, 17 checks |
 | Harness compile | `CI= NuGetAudit=false dotnet fsi build.fsx -- harness-compile` | 0 (host exports `CI=true`, which demands the pinned .NET 10 SDK 10.0.405; with `CI=` the harness compiles against ref pack 10.0.16 without a download) |
 | Smoke, published binaries | `CI= NuGetAudit=false dotnet fsi build.fsx -- smoke --no-publish` | 0, 20 checks (13 from 0001/0003 + 4 from 0004 + 3 from 0019) |
-| Full gate | `CI= NuGetAudit=false dotnet fsi build.fsx gate` | 0, 17/17 checks PASS |
+| Full gate | `CI= NuGetAudit=false dotnet fsi build.fsx gate` | 0, 19/19 checks PASS |
+
+The 0002b egress detector reports 0 violations and 0 pending activities for every suite it now wraps:
+codec 261 tests (`2` loopback connects), host 260 tests (`85` loopback connects), and the AOT codec run
+(`2` loopback connects), all with `self-check passed`. The canary (`test-egress`) passes 30/30 cases.
+The 28 new codec cases are 0002b's `EgressClassifierTests` (26, parameterized) and `InFlightTrackerTests`
+(2), which is why the codec count moved from 233 to 261; the host count is unchanged.
 
 `CI=` is unset only for the local harness precheck described in AGENTS.md; `NuGetAudit=false` is only in this
 process environment. Nothing in the tree sets either.
@@ -46,23 +53,26 @@ stdout). The Linux smoke's signal cases exercised both `kill(pid, SIGINT)` and `
 PASS build            Release, warnaserror, locked restore
 PASS format           no formatting changes
 PASS harness-compile  harness compiled for net10.0 with no targeting-pack download (SDK 11.0.101; ref pack 10.0.16)
-PASS loc-guard        0 findings, 291 source files
-PASS naming-guard     0 findings, 259 C# files
+PASS loc-guard        0 findings, 317 source files
+PASS naming-guard     0 findings, 283 C# files
 PASS platform-guard   0 findings
 PASS slice-deps-guard 0 findings
 PASS workflow-guard   0 findings
 PASS filetype-guard   0 findings
 PASS lockfile-guard   0 findings
+PASS dependency-guard 0 findings
 PASS secret-log-guard 0 findings
+PASS egress-guard     0 findings, 4 files under tests/
 PASS secrets          no leaks (gitleaks)
-PASS self-test        101 guard cases
-PASS test             codec: 233 tests, 0 failed; host: 260 tests, 0 failed
-PASS test-aot         JIT 233/0 failed; AOT 233/0 failed (31.55 MB)  -> equal counts
+PASS self-test        113 guard cases
+PASS test             codec: 261 tests, 0 failed (egress 0 violations); host: 260 tests, 0 failed (egress 0 violations)
+PASS test-aot         JIT 261/0 failed; AOT 261/0 failed (31.81 MB)  -> equal counts, both egress clean
+PASS test-egress      30 cases, 0 failed
 PASS smoke            20 smoke checks
 ```
 
-`build`/`format`/`harness-compile`/guards/`test`/`test-aot`/`smoke` all PASS (17 checks). The JIT and AOT
-CodecTests counts are equal (233). No IL2xxx/IL3xxx warning: `build` is `warnaserror` and `test-aot` passed.
+`build`/`format`/`harness-compile`/guards/`test`/`test-aot`/`test-egress`/`smoke` all PASS (19 checks). The JIT
+and AOT CodecTests counts are equal (261). No IL2xxx/IL3xxx warning: `build` is `warnaserror` and `test-aot` passed.
 The run above is the gate with `CI=` unset for the local harness precheck (see the commands table); the
 literal host command `dotnet fsi build.fsx gate` with the host's exported `CI=true` fails only
 `harness-compile` on the missing pinned .NET 10 SDK (host problem, documented in AGENTS.md).
@@ -329,7 +339,8 @@ the fix.
 
 - Linux JIT tests (last recorded: 185 Codec + 133 Host) and the 17-check smoke, including SIGINT/SIGTERM, ran
   locally in the non-root container on the pre-apply tree; the apply round and fix rounds 3-5 re-ran the host
-  gate only (233 codec / 260 host JIT, 233 AOT codec, 20-check host smoke). macOS JIT/AOT/smoke runs only in
+  gate only, and the integration round re-ran it on the merged tree (261 codec / 260 host JIT, 261 AOT codec,
+  20-check host smoke). macOS JIT/AOT/smoke runs only in
   CI; this host is win-x64. The guard/format/slice/platform checks are host-independent and run in the gate.
 - `gate` is the local run recorded here; the PR CI run id is added by the merge step.
 - The branch is not rebased onto 0003 (review P2-7): this fix round is forbidden to commit, rewrite or stash;

@@ -432,6 +432,52 @@ module WorkflowGuard =
                                 tier1Header.Number
                                 (sprintf "tier1 matrix rids are [%s]" (String.Join(", ", rids)))
 
+                // The offline job is the OS-level backstop: a namespace with only `lo`, run as the runner
+                // user, with the canary in denied mode. Missing pieces make it silently weaker.
+                match jobs with
+                | None -> ()
+                | Some(_, jobsSection, jobHeaders) ->
+                    match
+                        jobHeaders
+                        |> List.tryFind (fun line ->
+                            match tryKeyValue line.Trimmed with
+                            | Some(key, _) -> key = "egress-deny"
+                            | None -> false)
+                    with
+                    | None -> add "WF.egress-deny-job" path 1 "no egress-deny job"
+                    | Some jobHeader ->
+                        let body = blockAfter jobsSection jobHeader
+                        let bodyText = body |> List.map (fun line -> line.Trimmed) |> String.concat "\n"
+
+                        let runsOn =
+                            body
+                            |> List.tryPick (fun line ->
+                                match tryKeyValue line.Trimmed with
+                                | Some(key, value) when key = "runs-on" -> Some(unquote value)
+                                | _ -> None)
+
+                        if runsOn <> Some "ubuntu-24.04" then
+                            add
+                                "WF.egress-deny-job"
+                                path
+                                jobHeader.Number
+                                (sprintf "egress-deny runs-on %s; the namespace depends on ubuntu-24.04" (defaultArg runsOn "nothing"))
+
+                        if
+                            body
+                            |> List.exists (fun line ->
+                                line.Trimmed.StartsWith("continue-on-error:", StringComparison.Ordinal))
+                        then
+                            add "WF.egress-deny-job" path jobHeader.Number "egress-deny must not be continue-on-error"
+
+                        for token in
+                            [ "unshare --net"
+                              "setpriv --reuid"
+                              "GHCP_TEST_EGRESS_EXPECT_DENIED=1"
+                              "build.fsx gate --group tests" ] do
+                            if not (bodyText.Contains(token, StringComparison.Ordinal)) then
+                                add "WF.egress-deny-job" path jobHeader.Number (sprintf "egress-deny does not run %s" token)
+
             match pin with
             | None -> ()
             | Some pinnedVersion ->

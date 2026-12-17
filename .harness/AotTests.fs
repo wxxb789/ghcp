@@ -18,8 +18,11 @@ module AotTests =
           Detail = detail
           Lines = lines }
 
+    let private egressDirectory (root: string) (name: string) : string =
+        Path.Combine(root, "artifacts", "test-egress", "test-aot", name)
+
     /// Publishes the codec suite as a NativeAOT executable for the host RID, runs it, and requires the
-    /// same number of tests as the JIT run with zero failures.
+    /// same number of tests as the JIT run with zero failures and a clean egress report from both.
     let run (root: string) (rid: string) : AotTestOutcome =
         let output = Path.Combine(root, "artifacts", "aot-tests", rid)
         Directory.CreateDirectory output |> ignore
@@ -29,7 +32,8 @@ module AotTests =
         if restore.ExitCode <> 0 then
             fail (sprintf "restore exited %d" restore.ExitCode) (Output.failLines (Output.combined restore.Stdout restore.Stderr))
         else
-            let jit = DotNet.test root CodecProject None
+            let jitEgress = egressDirectory root "jit"
+            let jit = DotNet.test root CodecProject None jitEgress
             let publish = DotNet.publishAotTests root CodecProject rid output
 
             if publish.ExitCode <> 0 then
@@ -44,20 +48,54 @@ module AotTests =
                 else
                     // The published test binary carries Microsoft.Testing.Extensions.Telemetry, so it takes the
                     // same opt-out as the `dotnet test` children.
-                    let aot = Proc.runCapture output DotNet.environment (Some(TimeSpan.FromMinutes 20.0)) executable []
+                    let aotEgress = egressDirectory root "aot"
+
+                    if Directory.Exists aotEgress then
+                        Directory.Delete(aotEgress, recursive = true)
+
+                    Directory.CreateDirectory aotEgress |> ignore
+
+                    let aot =
+                        Proc.runCapture
+                            output
+                            (DotNet.environment @ [ ("GHCP_TEST_EGRESS_DIR", Some aotEgress) ])
+                            (Some(TimeSpan.FromMinutes 20.0))
+                            executable
+                            []
+
+                    let egress =
+                        [ "jit", jitEgress; "aot", aotEgress ]
+                        |> List.map (fun (label, directory) ->
+                            label, TestEgress.checkSuiteReport directory)
+
+                    let egressLines =
+                        egress
+                        |> List.choose (fun (label, result) ->
+                            match result with
+                            | Ok detail -> Some(sprintf "%s %s" label detail)
+                            | Error message -> Some(sprintf "%s egress: %s" label message))
+
+                    let egressClean =
+                        egress |> List.forall (fun (_, result) -> match result with Ok _ -> true | Error _ -> false)
 
                     match DotNet.testTotals jit, DotNet.testTotals aot with
                     | Some(jitTotal, jitFailed), Some(aotTotal, aotFailed) ->
-                        let passed = jitFailed = 0 && aotFailed = 0 && aotTotal = jitTotal && aot.ExitCode = 0
+                        let passed =
+                            jitFailed = 0
+                            && aotFailed = 0
+                            && aotTotal = jitTotal
+                            && aot.ExitCode = 0
+                            && egressClean
 
                         let detail =
                             sprintf
-                                "JIT %d tests/%d failed; AOT %d tests/%d failed (%s)"
+                                "JIT %d tests/%d failed; AOT %d tests/%d failed (%s); %s"
                                 jitTotal
                                 jitFailed
                                 aotTotal
                                 aotFailed
                                 (Publish.megabytes (FileInfo(executable).Length) |> sprintf "%.2f MB")
+                                (String.concat "; " egressLines)
 
                         { Passed = passed
                           Detail = detail
@@ -65,7 +103,12 @@ module AotTests =
                             if passed then
                                 []
                             else
-                                Output.failLines (Output.combined aot.Stdout aot.Stderr) }
+                                Output.failLines (Output.combined aot.Stdout aot.Stderr)
+                                @ (egress
+                                   |> List.choose (fun (_, result) ->
+                                       match result with
+                                       | Ok _ -> None
+                                       | Error message -> Some message)) }
                     | _ ->
                         fail
                             "the JIT or AOT run printed no `total:`/`failed:` summary"
