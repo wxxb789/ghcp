@@ -38,6 +38,7 @@ module TestEgress =
 
     type private Invocation =
         { Class: string
+          Directory: string
           ExitCode: int
           Output: string
           Reports: ReportSummary list
@@ -63,6 +64,8 @@ module TestEgress =
     let private tamperBlindClass = "TamperBlindCanaryTests"
     let private earlyFinishClass = "EarlyFinishCanaryTests"
     let private lifecycleApiClass = "LifecycleApiCanaryTests"
+    let private postSealStartClass = "PostSealStartCanaryTests"
+    let private postSealLoopbackClass = "PostSealLoopbackCanaryTests"
 
     let private canaryClasses =
         [ loopbackClass
@@ -70,11 +73,15 @@ module TestEgress =
           pendingClass
           tamperBlindClass
           earlyFinishClass
-          lifecycleApiClass ]
+          lifecycleApiClass
+          postSealStartClass
+          postSealLoopbackClass ]
 
     let private pendingMethod = "ConnectActivityIsNeverStopped"
     let private earlyFinishMethod = "EndSessionEarlyCannotHideViolation"
+    let private postSealStartMethod = "ConnectAfterSealFailsTheProcess"
     let private reverseDnsMethod = "ReverseLookupFails"
+    let private postSealLoopbackMarker = "post-seal-loopback.txt"
 
     /// Denied mode comes from the flag or the environment the `egress-deny` job sets.
     let isDeniedMode () : bool =
@@ -211,6 +218,7 @@ module TestEgress =
         let count, reports = readReports directory
 
         { Class = className
+          Directory = directory
           ExitCode = result.ExitCode
           Output = Output.combined result.Stdout result.Stderr
           Reports = (match reports with Ok value -> value | Error _ -> [])
@@ -240,6 +248,7 @@ module TestEgress =
             invocationOf className directory result
         with ex ->
             { Class = className
+              Directory = directory
               ExitCode = -1
               Output = ex.Message
               Reports = []
@@ -268,6 +277,7 @@ module TestEgress =
             invocationOf className directory result
         with ex ->
             { Class = className
+              Directory = directory
               ExitCode = -1
               Output = ex.Message
               Reports = []
@@ -439,7 +449,7 @@ module TestEgress =
                   invocation.ReportCount) ]
 
     let private earlyFinishCases (prefix: string) (invocation: Invocation) : CanaryCase list =
-        let reported = printed invocation earlyFinishClass earlyFinishMethod "tcp 192.0.2.1:9"
+        let reported = printed invocation earlyFinishClass earlyFinishMethod "pending unknown, never completed"
 
         let pendingDuringSelfCheck =
             violationsOf invocation
@@ -448,13 +458,8 @@ module TestEgress =
                 && violation.Test = identity earlyFinishClass earlyFinishMethod
                 && violation.Address = "unknown, never completed")
 
-        let afterSeal =
-            invocation.Output.Contains(
-                sprintf
-                    "EGRESS %s -> pending unknown, never completed (started_after_report)"
-                    (identity earlyFinishClass earlyFinishMethod),
-                StringComparison.Ordinal
-            )
+        let totals = DotNet.summaryTotals (Output.nonEmptyLines invocation.Output)
+        let failedExactly = totals = Some(1, 1)
 
         [ judge
               prefix
@@ -462,15 +467,15 @@ module TestEgress =
               (invocation.ExitCode <> 0
                && reported
                && pendingDuringSelfCheck.Length = 1
-               && afterSeal
+               && failedExactly
                && invocation.ReportError.IsNone
                && invocation.ReportCount = 1)
               (sprintf
-                  "exit %d, EGRESS line %b, %d pending in report, after-seal line %b, %d reports"
+                  "exit %d, EGRESS line %b, %d pending in report, summary %A, %d reports"
                   invocation.ExitCode
                   reported
                   pendingDuringSelfCheck.Length
-                  afterSeal
+                  totals
                   invocation.ReportCount) ]
 
     let private lifecycleApiCases (prefix: string) (invocation: Invocation) : CanaryCase list =
@@ -479,6 +484,47 @@ module TestEgress =
               "lifecycle-api-internal"
               (invocation.ExitCode = 0 && selfCheckPassed invocation)
               (sprintf "exit %d, %d reports" invocation.ExitCode invocation.ReportCount) ]
+
+    let private postSealCases
+        (prefix: string)
+        (start: Invocation)
+        (loopback: Invocation)
+        (marker: string option)
+        : CanaryCase list =
+        let started =
+            printed start postSealStartClass postSealStartMethod "tcp 192.0.2.1:9"
+
+        let afterSeal = start.Output.Contains("after session seal", StringComparison.Ordinal)
+        let loopbackClean =
+            loopback.ExitCode = 0
+            && selfCheckPassed loopback
+            && loopback.ReportCount = 1
+            && (violationsOf loopback).IsEmpty
+
+        [ judge
+              prefix
+              "post-seal-start-fails"
+              (start.ExitCode <> 0
+               && started
+               && afterSeal
+               && start.ReportError.IsNone
+               && start.ReportCount = 1)
+              (sprintf
+                  "exit %d, EGRESS line %b, after-seal message %b, %d reports"
+                  start.ExitCode
+                  started
+                  afterSeal
+                  start.ReportCount)
+          judge
+              prefix
+              "post-seal-loopback-clean"
+              (loopbackClean && marker = Some "ran")
+              (sprintf
+                  "exit %d, %d violations, marker %A, %d reports"
+                  loopback.ExitCode
+                  (violationsOf loopback).Length
+                  marker
+                  loopback.ReportCount) ]
 
     let private evaluateMode (mode: string) (invocations: Invocation list) (denied: bool) : CanaryCase list =
         let prefix = "egress." + mode
@@ -491,19 +537,31 @@ module TestEgress =
         let blind = find tamperBlindClass
         let earlyFinish = find earlyFinishClass
         let lifecycle = find lifecycleApiClass
+        let postSealStart = find postSealStartClass
+        let postSealLoopback = find postSealLoopbackClass
         let reverseDns = if denied then Some(find reverseDnsClass) else None
 
         let failing =
-            [ testNet; pending; blind; earlyFinish ] @ Option.toList reverseDns
+            [ testNet; pending; blind; earlyFinish; postSealStart ] @ Option.toList reverseDns
 
         let healthy =
-            [ find loopbackClass; testNet; pending; earlyFinish; lifecycle ] @ Option.toList reverseDns
+            [ find loopbackClass; testNet; pending; earlyFinish; lifecycle; postSealLoopback ]
+            @ Option.toList reverseDns
+
+        let markerPath = Path.Combine(postSealLoopback.Directory, postSealLoopbackMarker)
+
+        let marker =
+            if File.Exists markerPath then
+                Some(File.ReadAllText markerPath)
+            else
+                None
 
         [ yield! loopbackCases prefix (find loopbackClass)
           yield! testNetCases prefix testNet denied
           yield! pendingCases prefix pending
           yield! blindnessCases prefix blind
           yield! earlyFinishCases prefix earlyFinish
+          yield! postSealCases prefix postSealStart postSealLoopback marker
           yield! lifecycleApiCases prefix lifecycle
           yield! reportCases prefix failing
           yield! selfCheckCases prefix healthy

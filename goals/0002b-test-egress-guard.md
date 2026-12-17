@@ -198,9 +198,17 @@ Classes:
   `SocketException`. It is selected only in denied mode.
 - `TamperBlindCanaryTests`: disposes the detector's listener through reflection. The end-of-session
   re-check must fail the run with `egress detector blind` and leave a `self_check: failed` report.
-- `EarlyFinishCanaryTests`: ends the session early through reflection, makes the carve-out attempt
-  and drains its own violation (the review's bypass). The second, real session-end call must still
-  fail on the violation recorded after the report, printing its `EGRESS` line.
+- `EarlyFinishCanaryTests`: ends the session early through reflection after starting a test-owned
+  connect activity through the finalization gate, then calls the public `AfterTest` hook from the
+  body and catches the throw, which is the review's bypass. The hook must refuse (its drain needs
+  TUnit's after-test result), so the framework hook still throws the pending violation after the
+  body returns and the run exits non-zero with the `EGRESS` line.
+- `PostSealStartCanaryTests`: a foreground thread waits on a `FileSystemWatcher` for the detector's
+  report file (no sleep) and then makes the carve-out attempt with the 500 ms timeout. The stop is
+  after the seal and must print its `EGRESS` line to stderr and kill the process with
+  `Environment.FailFast` (message names the endpoint and "after session seal").
+- `PostSealLoopbackCanaryTests`: the same report-file wait, then a loopback connect and accept. It
+  must exit 0 with a clean report, and the marker the thread writes proves the connect ran.
 - `LifecycleApiCanaryTests`: requires the four lifecycle entry points not to be public, so a test
   in another assembly cannot end the session through the supported surface.
 
@@ -231,7 +239,9 @@ publishes it NativeAOT for the host RID and runs it again.
 | `egress.<m>.testnet-test-failed` | TUnit reports exactly those 3 tests as `failed`, and each failure block contains its `EGRESS` line. Under a no-op hook mutation they report `passed`, so this case goes red |
 | `egress.<m>.pending-flagged` | exit non-zero; exactly 1 `pending` violation, target `unknown, never completed`, attributed to `Ghcp.TestEgress.Canary.PendingCanaryTests.<Method>` |
 | `egress.<m>.tamper-blind-fails` | exit non-zero, stdout contains `egress detector blind`, and the invocation left exactly one report with `self_check: failed` |
-| `egress.<m>.early-finish-flagged` | exit non-zero, stdout contains the `EGRESS` line of `EarlyFinishCanaryTests.EndSessionEarlyCannotHideViolation` at `tcp 192.0.2.1:9`, and the invocation left exactly one report |
+| `egress.<m>.early-finish-flagged` | exit non-zero, TUnit reports `EarlyFinishCanaryTests.EndSessionEarlyCannotHideViolation` as the one failed test (a manual call to the public hook from its body must not drain the violation), stdout contains its `EGRESS` line for `pending unknown, never completed`, and the invocation left exactly one report carrying that pending violation |
+| `egress.<m>.post-seal-start-fails` | exit non-zero, stdout contains the `EGRESS` line of `PostSealStartCanaryTests.ConnectAfterSealFailsTheProcess` at `tcp 192.0.2.1:9` and the fail-fast message `after session seal`, and the invocation left exactly one report |
+| `egress.<m>.post-seal-loopback-clean` | exit 0, exactly one report with `self_check: passed` and 0 violations, and the marker the foreground thread writes after the loopback connect (`post-seal-loopback.txt`) says it ran |
 | `egress.<m>.lifecycle-api-internal` | exit 0 and exactly one report with `self_check: passed`; a public lifecycle method makes the case red |
 | `egress.<m>.report-on-failure` | every failing invocation (TEST-NET, pending) still left exactly one report |
 | `egress.<m>.self-check` | `self_check: passed` in every healthy invocation's report (the tamper cases are judged by their own rows) |
@@ -241,7 +251,7 @@ publishes it NativeAOT for the host RID and runs it again.
 - Denied mode is selected by `--expect-denied`, or by `GHCP_TEST_EGRESS_EXPECT_DENIED=1`. The
   `egress-deny` step sets that variable, so `gate --group tests` runs `test-egress` once, in denied
   mode, and no second canary publish is needed.
-- The default run has 20 cases (10 per mode) and denied mode has 24.
+- The default run has 24 cases (12 per mode) and denied mode has 28.
 - Every default case holds inside the namespace too: TEST-NET connects fail fast but are still
   `connect` violations, and the pending proof sends no packet.
 
@@ -354,10 +364,10 @@ Self-test fixtures:
 1. **Observable pass condition.**
    - `dotnet fsi build.fsx gate` exits 0 locally on win-x64, and the PR CI run is green on `guards`,
      all three `tier1` jobs, and `egress-deny`.
-   - `build.fsx test-egress` prints 20 cases, all `PASS`, on each tier-1 RID in CI and locally on
+   - `build.fsx test-egress` prints 24 cases, all `PASS`, on each tier-1 RID in CI and locally on
      win-x64. Each TEST-NET JIT invocation finishes in under 30 s.
    - In `egress-deny`, `gate --group tests` exits 0 inside the namespace, and its `test-egress`
-     detail shows 24 cases, all `PASS`.
+     detail shows 28 cases, all `PASS`.
    - `build.fsx test` and `test --aot` show, for every suite process, exactly one report with
      `self-check passed`, `0 violations` and `0 pending`.
    - A direct `dotnet test` of the canary's TEST-NET class without `GHCP_TEST_EGRESS_DIR` still
@@ -423,7 +433,7 @@ Self-test fixtures:
      owns its own evidence: when 0002c lands, its guard runs the structural rules on this file. If it
      rejects a row, 0002c lists the file in `.harness/evidence-legacy.txt` with the rule ids and does
      not re-run anything (0002c, "Legacy").
-   - Minimum mutation set: 13 rows, each citing a distinct target, so the red outputs differ. Every
+   - Minimum mutation set: 14 rows, each citing a distinct target, so the red outputs differ. Every
      mutation is chosen so that it must go red. Moving attribution from start to stop is not in the
      set, because `ActivityStopped` may keep the context and the mutation can survive. If it is
      tried, a survivor goes in prose. The
@@ -442,7 +452,8 @@ Self-test fixtures:
      | `harness-ignores-violations` | the harness report check ignores `violations` | `harness:egress-report.one-violation` |
      | `wf-setpriv` | the `WF.egress-deny-job` setpriv check removed | `harness:workflow-guard.fail-egress-no-setpriv` |
      | `recheck-removed` | the session-end re-check skipped | `harness:egress.jit.tamper-blind-fails` |
-     | `late-guard-removed` | the post-report violation guard disabled | `harness:egress.jit.early-finish-flagged` |
+     | `manual-hook-drains` | the after-test gate in the drain made unconditional, so a test body can consume its own violation | `harness:egress.jit.early-finish-flagged` |
+     | `sealed-start-no-failfast` | the sealed-stop fail-fast replaced by a record | `harness:egress.jit.post-seal-start-fails` |
      | `api-public` | `FinishSessionAsync` made public | `harness:egress.jit.lifecycle-api-internal` |
    - Also:
      - the probe table re-run on linux-x64 (non-root container, JIT and AOT) and from osx-arm64 CI

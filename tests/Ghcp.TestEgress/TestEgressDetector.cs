@@ -27,8 +27,6 @@ internal static class TestEgressDetector
     private static readonly InFlightTracker Tracker = new(TimeProvider.System);
     private static readonly List<EgressViolation> Violations = [];
     private static readonly Dictionary<string, List<EgressViolation>> ViolationsByTest = new(StringComparer.Ordinal);
-    private static readonly HashSet<string> FlaggedTests = new(StringComparer.Ordinal);
-    private static readonly List<EgressViolation> LateViolations = [];
 
     /// <summary>
     /// Set by <see cref="ObserveAsync"/> around the connect and lookup it makes, so the runtime activities it
@@ -50,6 +48,11 @@ internal static class TestEgressDetector
     private static TaskCompletionSource? _listenerProbe;
     private static int _selfCheckPort;
     private static bool _reportWritten;
+
+    /// <summary>
+    /// Canary-only seam: the one-shot gate the canary sets by reflection so the finalization self-check holds
+    /// the seal window open deterministically. Nothing in the product reads or sets it.
+    /// </summary>
     private static Func<Task>? _finalizeGate;
 
     /// <summary>Installs the listener once per process. A second listener cannot switch it off.</summary>
@@ -143,9 +146,27 @@ internal static class TestEgressDetector
         throw new InvalidOperationException(BlindMessage(failure));
     }
 
-    /// <summary>Lines for every violation attributed to <paramref name="test"/> since the last drain.</summary>
+    /// <summary>
+    /// Removes and returns the violations attributed to <paramref name="test"/>, for the after-test hook to
+    /// report. Only that hook may drain: the call refuses, before touching any state, unless the ambient test
+    /// context is this test and its body has finished, so test code cannot consume its own violation to keep
+    /// the run green.
+    /// </summary>
     internal static IReadOnlyList<EgressViolation> DrainViolations(string test)
     {
+        var context = TestContext.Current;
+
+        if (
+            context is null
+            || !AfterTestBody(context)
+            || !string.Equals(CaptureTest(context), test, StringComparison.Ordinal)
+        )
+        {
+            throw new InvalidOperationException(
+                "egress violations can only be drained from the after-test hook, after the test body finished"
+            );
+        }
+
         lock (Gate)
         {
             if (!ViolationsByTest.Remove(test, out var violations) || violations.Count == 0)
@@ -153,26 +174,29 @@ internal static class TestEgressDetector
                 return [];
             }
 
-            FlaggedTests.Add(test);
-
             return [.. violations];
         }
     }
 
     /// <summary>
+    /// True once TUnit has a result for the test, which is the after-test hook's phase; in the test body the
+    /// result is still null, so a manual hook call from there cannot drain.
+    /// </summary>
+    private static bool AfterTestBody(TestContext context) => context.Execution.Result is not null;
+
+    /// <summary>
     /// The pending rule, then a re-check that the listener still observes, then the seal, then the report,
     /// then failure. The in-flight set is read inside the lock that seals the report and only after the
     /// awaited re-check, so an activity that starts before the seal is either classified or recorded as
-    /// pending, and one that starts after the seal is itself a violation. The report is written before
-    /// anything throws so a failing session still leaves evidence, and a violation recorded after the seal
-    /// fails the session from the next call, so ending the session early cannot hide it.
+    /// pending, and one that stops after the seal is classified in <see cref="OnStopped"/> and fails the
+    /// process at once when the policy does not allow it. The report is written before anything throws so a
+    /// failing session still leaves evidence, and a violation that no after-test hook reported fails every
+    /// later call too, so ending the session early cannot hide it.
     /// </summary>
     internal static async Task FinishSessionAsync()
     {
         Start();
         await Tracker.WaitForEmptyAsync().ConfigureAwait(false);
-
-        ThrowIfLate();
 
         bool alreadyWritten;
 
@@ -183,53 +207,64 @@ internal static class TestEgressDetector
 
         if (alreadyWritten)
         {
+            ThrowIfUnreported();
             return;
         }
 
         var failure = await ObserveAsync(requireDns: true, finalizing: true).ConfigureAwait(false);
-        TestEgressReport report;
+        TestEgressReport? report = null;
         EgressViolation[] unattributed;
         string? blindDetail;
 
         lock (Gate)
         {
-            if (_reportWritten)
+            // Another call sealed the session while the re-check ran: judge what it left unreported.
+            if (!_reportWritten)
             {
-                return;
+                if (failure is not null)
+                {
+                    _selfCheckPassed = false;
+                    _selfCheckFailure = failure;
+                }
+
+                // Read the in-flight set here, after the re-check and inside the seal: OnStarted takes the
+                // same lock, so every activity that started before this point is either already completed or
+                // in this snapshot, and a later stop meets the sealed branch of OnStopped.
+                var pending = Tracker.PendingViolations();
+
+                _pendingConnects = pending.Count;
+
+                foreach (var violation in pending)
+                {
+                    Record(violation);
+                }
+
+                report = new TestEgressReport(
+                    typeof(TestEgressDetector).Assembly.GetName().Name ?? "tests",
+                    DetectorName,
+                    _selfCheckPassed ? "passed" : "failed",
+                    _connectsTotal,
+                    _loopbackConnects,
+                    _dnsLookups,
+                    _pendingConnects,
+                    [.. Violations]
+                );
+
+                blindDetail = _selfCheckPassed ? null : _selfCheckFailure;
+                _reportWritten = true;
+            }
+            else
+            {
+                blindDetail = null;
             }
 
-            if (failure is not null)
-            {
-                _selfCheckPassed = false;
-                _selfCheckFailure = failure;
-            }
+            unattributed = Unreported();
+        }
 
-            // Read the in-flight set here, after the re-check and inside the seal: OnStarted takes the same
-            // lock, so every activity that started before this point is either already completed or in this
-            // snapshot, and every later start meets the sealed branch of OnStarted.
-            var pending = Tracker.PendingViolations();
-
-            _pendingConnects = pending.Count;
-
-            foreach (var violation in pending)
-            {
-                Record(violation);
-            }
-
-            report = new TestEgressReport(
-                typeof(TestEgressDetector).Assembly.GetName().Name ?? "tests",
-                DetectorName,
-                _selfCheckPassed ? "passed" : "failed",
-                _connectsTotal,
-                _loopbackConnects,
-                _dnsLookups,
-                _pendingConnects,
-                [.. Violations]
-            );
-
-            unattributed = [.. Violations.Where(violation => !FlaggedTests.Contains(violation.Test))];
-            blindDetail = _selfCheckPassed ? null : _selfCheckFailure;
-            _reportWritten = true;
+        if (report is null)
+        {
+            ThrowIfUnreported();
+            return;
         }
 
         TestEgressReportWriter.Write(report);
@@ -245,27 +280,36 @@ internal static class TestEgressDetector
                 string.Join(Environment.NewLine, unattributed.Select(violation => violation.Describe()))
             );
         }
-
-        // A violation that completed while the report was being written still fails this call; nothing is
-        // left after it to end the session with.
-        ThrowIfLate();
     }
 
-    private static void ThrowIfLate()
+    /// <summary>Every violation no after-test hook reported. Called under <see cref="Gate"/>.</summary>
+    private static EgressViolation[] Unreported()
     {
-        EgressViolation[] late;
+        var unreported = new List<EgressViolation>();
+
+        foreach (var violations in ViolationsByTest.Values)
+        {
+            unreported.AddRange(violations);
+        }
+
+        return [.. unreported];
+    }
+
+    private static void ThrowIfUnreported()
+    {
+        EgressViolation[] unreported;
 
         lock (Gate)
         {
-            late = [.. LateViolations];
+            unreported = Unreported();
         }
 
-        if (late.Length > 0)
+        if (unreported.Length > 0)
         {
             throw new InvalidOperationException(
-                "egress violations recorded after the report was written:"
+                "egress violations that no after-test hook reported:"
                     + Environment.NewLine
-                    + string.Join(Environment.NewLine, late.Select(violation => violation.Describe()))
+                    + string.Join(Environment.NewLine, unreported.Select(violation => violation.Describe()))
             );
         }
     }
@@ -436,12 +480,13 @@ internal static class TestEgressDetector
 
         lock (Gate)
         {
-            if (_reportWritten)
+            // After the seal the in-flight snapshot is already taken and the report is written, so the
+            // activity is not tracked; its stop is classified in OnStopped, which is the only place the peer
+            // tags exist.
+            if (!_reportWritten)
             {
-                Record(StartedAfterReport(test));
+                Tracker.Begin(activity, test);
             }
-
-            Tracker.Begin(activity, test);
         }
     }
 
@@ -465,63 +510,75 @@ internal static class TestEgressDetector
         var transport = activity.GetTagItem("network.transport") as string;
         var name = activity.GetTagItem("dns.question.name") as string;
         var port = EgressClassifier.PeerPort(activity);
+        bool afterSeal;
 
         // Completion, classification and recording are one critical section with the seal, so a stop that
-        // races the seal is either in the report or a late violation, never a removal without a record.
+        // races the seal is either in the report or classified below as a post-seal attempt.
         lock (Gate)
         {
+            afterSeal = _reportWritten;
             var violation = Tracker.Complete(activity);
 
-            switch (kind)
+            if (!afterSeal)
             {
-                case EgressKind.Connect:
-                    _connectsTotal++;
+                switch (kind)
+                {
+                    case EgressKind.Connect:
+                        _connectsTotal++;
 
-                    if (violation is null && !string.Equals(transport, "unix", StringComparison.Ordinal))
-                    {
-                        _loopbackConnects++;
-                    }
+                        if (violation is null && !string.Equals(transport, "unix", StringComparison.Ordinal))
+                        {
+                            _loopbackConnects++;
+                        }
 
-                    break;
-                case EgressKind.Dns:
-                    _dnsLookups++;
-                    break;
+                        break;
+                    case EgressKind.Dns:
+                        _dnsLookups++;
+                        break;
+                }
+
+                if (violation is not null)
+                {
+                    Record(violation);
+                }
+            }
+        }
+
+        // The report is sealed, so nothing will read a new record: classify the stopped attempt from its own
+        // tags and fail the process when the policy rejects it. A loopback, unix or allowed-literal stop is
+        // ignored, so ordinary teardown after the session end cannot produce a false positive.
+        if (afterSeal)
+        {
+            var late = EgressClassifier.Stopped(activity, test, activity.Duration.TotalMilliseconds);
+
+            if (late is not null)
+            {
+                FailAfterSeal(late);
             }
 
-            if (violation is not null)
-            {
-                Record(violation);
-            }
+            return;
         }
 
         SignalSelfCheck(kind, port, name);
     }
 
     /// <summary>
-    /// A network attempt that began after the report was sealed. It is recorded at start, because the
-    /// pending snapshot is already taken and a start that never stops would otherwise leave no trace; the
-    /// activity is still tracked, so a stop is classified as a late violation too.
+    /// The start tags are empty (the peer arrives only on stop), so a start after the seal cannot be
+    /// classified there; the first point with a peer is this stop. The EGRESS line goes to stderr first, then
+    /// the process dies before any later session-end call that the review found could never run.
     /// </summary>
-    private static EgressViolation StartedAfterReport(string test) =>
-        new(
-            test,
-            EgressKind.Pending,
-            "pending",
-            "unknown, never completed",
-            0,
-            null,
-            "started_after_report",
-            0.0
-        );
+    private static void FailAfterSeal(EgressViolation violation)
+    {
+        var line = violation.Describe();
+
+        Console.Error.WriteLine(line);
+        Console.Error.Flush();
+        Environment.FailFast(line + " (after session seal)");
+    }
 
     private static void Record(EgressViolation violation)
     {
         Violations.Add(violation);
-
-        if (_reportWritten)
-        {
-            LateViolations.Add(violation);
-        }
 
         if (!ViolationsByTest.TryGetValue(violation.Test, out var list))
         {

@@ -4,8 +4,9 @@ namespace Ghcp.TestEgress;
 
 /// <summary>
 /// The TUnit side of the guard. The self-check runs once per session; every test is failed for its own
-/// violations; the session-end hook applies the pending rule, writes the report and fails whatever was
-/// not already attributed to a failed test.
+/// violations through <see cref="AfterTest"/>, which refuses a call made before the test body finished, so
+/// a test cannot drain its own violation; the session-end hook applies the pending rule, writes the report
+/// and fails whatever no after-test hook reported.
 /// </summary>
 public static class TestEgressHooks
 {
