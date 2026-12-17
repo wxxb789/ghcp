@@ -207,10 +207,17 @@ coordinates they ran at; the detector file was hardened after them, so four roun
 
 The contract's `mut/0002b` failure control is one of these blocks on a pushed branch: it must turn
 `tier1` linux-x64 and `egress-deny` red. Operator run `49941090496` applied the `classifier-ipv4`
-block and turned `tier1` linux-x64 and `egress-deny` red. The earlier `hook-noop` run `49941080294`
-proves nothing: its mutation did not compile (it edited only line 18 and left `violations`
-undefined), and it is superseded by the single-line block above, which the operator re-runs on
-`mut/0002b` before merge. This stage cannot push.
+block and turned `tier1` linux-x64 and `egress-deny` red. Two round-2 operator branches on
+`43398ca` plus one line were also run:
+
+- `49952520257` (`ba8b11e`, `hook-noop`): linux-x64, win-x64, osx-arm64 and `egress-deny` red with
+  `FAIL egress.{jit,aot}.testnet-{flagged,attributed,test-failed}`; the `egress-deny` JSON reads
+  `24 cases, 8 failed (denied mode)`; `test` and `test-aot` green.
+- `49952530472` (`3fa9583`, `tracker-bound`): the same four jobs red with `JIT 131 tests/1 failed;
+  AOT 131 tests/1 failed` and `egress.{jit,aot}.pending-flagged (exit 0, 0 pending)`.
+
+The earlier `hook-noop` run `49941080294` proves nothing: its mutation did not compile (it edited
+only line 18 and left `violations` undefined), and is superseded by `49952520257`.
 
 ## mut/0002b local equivalent
 
@@ -224,8 +231,8 @@ EGRESS Ghcp.HostTests.EgressViolationProbeTests.NonLoopbackCallIsFlagged -> tcp 
 ```
 
 The temporary file was removed; the final tree has no probe. The real `tier1` linux-x64 and
-`egress-deny` run on the `mut/0002b` branch is the operator's CI check (run `49941090496` for
-`classifier-ipv4`); the corrected `hook-noop` block still needs its own operator re-run.
+`egress-deny` runs on the `mut/0002b` branch are the operator's CI checks: run `49941090496` for
+`classifier-ipv4`, run `49952520257` for `hook-noop` and run `49952530472` for `tracker-bound`.
 
 ## Residual risks and limits
 
