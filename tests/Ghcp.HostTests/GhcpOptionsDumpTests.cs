@@ -60,6 +60,19 @@ public sealed class GhcpOptionsDumpTests
     [Arguments("not a url u:" + Secret + "@example.test", "<redacted>")]
     [Arguments("//u:" + Secret + "@example.test/x", "<redacted>")]
     [Arguments("https://u:" + Secret + "@[::bad", "<redacted>")]
+    // Not a hierarchical http(s) URL: there is no authority to mask, so the value is never echoed (r5 P1-1).
+    [Arguments(@"C:\u:" + Secret + "@x", "<redacted>")]
+    [Arguments(@"\\host\u:" + Secret + "@x", "<redacted>")]
+    [Arguments("/u:" + Secret + "@host/x", "<redacted>")]
+    [Arguments("foo:u:" + Secret + "@x", "<redacted>")]
+    [Arguments("news:u:" + Secret + "@x", "<redacted>")]
+    [Arguments("urn:u:" + Secret, "<redacted>")]
+    [Arguments("user:" + Secret + "@proxy.example.com:8080", "<redacted>")]
+    // A query or fragment is printed as a placeholder, never as its text (r5 P2-1).
+    [Arguments("https://u:x@h/x?token=" + Secret, "https://***@h/x?<redacted>")]
+    [Arguments("https://h/x#" + Secret, "https://h/x#<redacted>")]
+    [Arguments("https://h:8443/p", "https://h:8443/p")]
+    [Arguments("https://u:" + Secret + "@[::1]:8443/x", "https://***@[::1]:8443/x")]
     public async Task MaskUserInfoNeverLeavesACredentialBehind(string value, string expected)
     {
         string masked = GhcpOptionsDump.MaskUserInfo(value);

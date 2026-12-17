@@ -1,9 +1,10 @@
 # Goal 0004 evidence - config pipeline, catalog, operator routes, env proxy, banner and drain
 
 Branch: `feat/0004-config-catalog-operator-routes`; base `51d7b53`, review head `973b4ae`, plus the
-uncommitted fix-round-1, apply-round (accepted simplify findings) and fix-round-3 (accepted r3 review
-findings) trees. Host: Windows 11 (win-x64), .NET SDK 11.0.101; Node v26.15.0; Linux container checks in
-Docker. The counts and gate block below are from the post-fix-round-3 tree.
+uncommitted fix-round-1, apply-round (accepted simplify findings), fix-round-3 (accepted r3 review findings),
+fix-round-4 and fix-round-5 (accepted r4 and r5 review findings) trees. Host: Windows 11 (win-x64), .NET SDK
+11.0.101; Node v26.15.0; Linux container checks in Docker. The counts and gate block below are from the
+post-fix-round-5 tree.
 
 ## Cut line (pre-agreed, exercised)
 
@@ -22,7 +23,7 @@ self-contained clauses moved under the pre-agreed cut line. No proof row failed 
 |---|---|---|
 | Build (Release, warnings as errors) | `NuGetAudit=false dotnet build Ghcp.slnx -c Release` | 0 |
 | JIT CodecTests | `NuGetAudit=false dotnet test tests/Ghcp.CodecTests -c Release` | 0, 233/233 |
-| JIT HostTests | `NuGetAudit=false dotnet test tests/Ghcp.HostTests -c Release` | 0, 227/227 |
+| JIT HostTests | `NuGetAudit=false dotnet test tests/Ghcp.HostTests -c Release` | 0, 260/260 |
 | Linux container JIT tests (non-root `1000:1000`) | `dotnet test tests/Ghcp.CodecTests -c Release -p:RestoreLockedMode=true`; `dotnet test tests/Ghcp.HostTests -c Release -p:RestoreLockedMode=true` | not re-run in the apply or fix-round-3 work; last recorded on the pre-apply tree: 0, Codec 185/185; Host 133/133 |
 | Linux container smoke (non-root `1000:1000`) | `dotnet fsi --exec build.fsx smoke --no-publish` | not re-run in the apply or fix-round-3 work; last recorded 0, 17 checks |
 | Harness compile | `CI= NuGetAudit=false dotnet fsi build.fsx -- harness-compile` | 0 (host exports `CI=true`, which demands the pinned .NET 10 SDK 10.0.405; with `CI=` the harness compiles against ref pack 10.0.16 without a download) |
@@ -55,7 +56,7 @@ PASS lockfile-guard   0 findings
 PASS secret-log-guard 0 findings
 PASS secrets          no leaks (gitleaks)
 PASS self-test        101 guard cases
-PASS test             codec: 233 tests, 0 failed; host: 227 tests, 0 failed
+PASS test             codec: 233 tests, 0 failed; host: 260 tests, 0 failed
 PASS test-aot         JIT 233/0 failed; AOT 233/0 failed (31.55 MB)  -> equal counts
 PASS smoke            20 smoke checks
 ```
@@ -149,6 +150,9 @@ assertion/test (no compile failures), and all restored green runs passed.
 | m56-registry-name-drift | `Get("smallModel")` -> `Get("small_model")` (`GhcpConfigKeyRegistry.cs:53`) -> `m56-registry-name-drift.txt` | `EveryTypedKeyRoundTripsIntoItsProperty` |
 | m57-termination-budget-equals-cap | `ProcessTerminationTimeout` 35 s -> 30 s, equal to the drain cap (`GhcpCli.cs:12`) -> `m57-termination-budget-equals-cap.txt` | `TheCliTerminationBudgetExceedsTheDrainCap` |
 | r4fix-01-fail-closed | unparsable URL echoed again: `<redacted>` -> `value` (`GhcpOptionsDump.cs:67`; r4 P1-1) -> `r4fix-01.txt`, `r4fix-01b.txt` | `MaskUserInfoNeverLeavesACredentialBehind(https://u:SECRETPW@[bad/a@b, <redacted>)`, `MaskUserInfoNeverLeavesACredentialBehind(https://u:SECRETPW@[bad?q=a@b, <redacted>)`, `MaskUserInfoNeverLeavesACredentialBehind(@SECRETPW, <redacted>)`, and the real streams in `r4fix-01b`: `VerboseDumpMasksEditorVersionUrlUserInfoOnBothStreams` x3 print `ghcp: debug: editorVersionUrl=https://u:SECRETPW@[bad/a@b (environment)` |
+| r5fix-01-echo-path | head echo body restored: `MaskUserInfo(Uri)` prints `AbsoluteUri` whenever `UserInfo` is empty (`GhcpOptionsDump.cs`; r5 P1-1, P2-1) -> `r5fix-01.txt`, `r5fix-01b.txt` | `MaskUserInfoNeverLeavesACredentialBehind` x8 (`C:\u:SECRETPW@x` -> `file:///C:/u:SECRETPW@x`, `\\host\u:SECRETPW@x` -> `file://host/u:SECRETPW@x`, `foo:u:SECRETPW@x`, `news:u:SECRETPW@x`, `urn:u:SECRETPW`, `user:SECRETPW@proxy.example.com:8080`, `https://u:x@h/x?token=SECRETPW` -> `https://***@h/x?token=SECRETPW`, `https://h/x#SECRETPW` -> `https://h/x#SECRETPW`) plus the real streams in `r5fix-01b`: `ghcp: debug: editorVersionUrl=file:///C:/u:SECRETPW@x (environment)` |
+| r5fix-02-scheme-check | `http`/`https` scheme allowlist dropped, only `IsFile`/`IsUnc` left (`GhcpOptionsDump.cs:114`) -> `r5fix-02.txt` | `MaskUserInfoNeverLeavesACredentialBehind` x4: `news://u:SECRETPW@x`, `foo://u:SECRETPW@x`, `urn://u:SECRETPW`, `user://SECRETPW@proxy.example.com:8080` |
+| r5fix-03-query-printed | `?<redacted>` replaced by `uri.Query` (`GhcpOptionsDump.cs:102`) -> `r5fix-03.txt` | `MaskUserInfoNeverLeavesACredentialBehind(https://u:x@h/x?token=SECRETPW, https://***@h/x?<redacted>)` -> `https://***@h/x?token=SECRETPW` |
 
 Not run in this round (explicitly "not run", never claimed red):
 
@@ -184,7 +188,7 @@ The proxy, trust and drain tests use real loopback sockets.
 | Env proxy (proxy-from-env table, lowercase, all_proxy, no scheme, `*`, suffixes, `host:port`, whitespace, IPv6, loopback, user info, one stub entry per named client, refusals) | `UpstreamProxyFromEnvTests`, `EnvProxyTests` (real-socket tests incl. Basic proxy auth, `--proxy-env` flag, and Off with `HTTP_PROXY` set) |
 | Banner (exact SGR bytes, padding, colour rule, before-bind probe, occupied port, store login, trailing-slash endpoint, env/file/legacy fallbacks) | `StartupBannerTests` (8), `BannerDrainTests.BannerAppearsOnlyAfterThePortAcceptsAndNamesTheEndpointAndFallbacks`, `BannerNamesTheStoreLoginAndStripsTheEndpointTrailingSlash`, `BannerUsesFallbackValuesFromEnvironmentAndFile`, `OccupiedPortExitsOneWithNoBanner` |
 | Drain (held S2 completes with `[DONE]`, refuses new connections, cap warns and exits, a client disconnect during the drain never warns, graceful message) | `BannerDrainTests.DrainLetsAHeldStreamFinishWithDone`, `DrainCapWarnsAndStillStops`, `AClientDisconnectDuringDrainDoesNotWarn`; smoke case 4 |
-| Verbose and secrets | `ConfigCommandTests.VerboseDumpHasOneLinePerOptionAndNeverPrintsTheToken`, `VerboseDumpTagsTheStoreTokenSource`, `WithoutVerboseThereIsNoDump`, `LegacyConfigTokenIsNotATokenOrigin`; `SecretHygieneTests` (2) |
+| Verbose and secrets | `ConfigCommandTests.VerboseDumpHasOneLinePerOptionAndNeverPrintsTheToken`, `VerboseDumpTagsTheStoreTokenSource`, `WithoutVerboseThereIsNoDump`, `LegacyConfigTokenIsNotATokenOrigin`, `VerboseDumpMasksEditorVersionUrlUserInfoOnBothStreams` (16 rows), `GhcpOptionsDumpTests.EveryUrlOptionIsMaskedWithItsSource` / `MaskUserInfoNeverLeavesACredentialBehind` (25 rows); `SecretHygieneTests` (2) |
 | Catalog startup failure, CLI termination budget (35 s > 30 s drain cap, asserted) | `BannerDrainTests.CatalogStartupFailureExitsOne`, `GhcpCliTests.ParserTerminationCannotCutTheThirtySecondDrain`, `TheCliTerminationBudgetExceedsTheDrainCap` |
 | Loopback test guard | `OutboundGuardTests.NonLoopbackDestinationsAreBlocked`, `ProductHttpClientAppliesTheConfiguredSocketsHandler`; every HostTests sockets client configures `OutboundGuard.Configure` |
 | Trust | moved to Goal 0004c (cut). |
@@ -233,7 +237,7 @@ ghcp: debug: verbose=true (command line)
 ghcp: debug: upstreamProxyMode=Off (default)
 ghcp: debug: githubApiBaseUrl=https://api.github.com/ (default)
 ghcp: debug: githubBaseUrl=https://github.com/ (default)
-ghcp: debug: editorVersionUrl=https://aur.archlinux.org/cgit/aur.git/plain/PKGBUILD?h=visual-studio-code-bin (default)
+ghcp: debug: editorVersionUrl=https://aur.archlinux.org/cgit/aur.git/plain/PKGBUILD?<redacted> (default)
 ghcp: debug: editorVersionLocalProbe=true (default)
 ghcp: debug: modelFallback.claudeOpus=claude-opus-5.5 (default)
 ghcp: debug: modelFallback.claudeSonnet=claude-sonnet-5.5 (default)
@@ -245,15 +249,28 @@ The GitHub token value never appears; `ConfigCommandTests.VerboseDumpHasOneLineP
 asserts the same against a fake token. User info is masked on every URL option (r3 P1-1):
 `GhcpOptionsDumpTests.EveryUrlOptionIsMaskedWithItsSource` reflects over `GhcpOptions`, puts a
 `https://u:SECRETPW@example.test/x` value into each URL-shaped option (the `Sourced<Uri>` pair and every
-`Sourced<string>` named `*Url`), and fails if the secret reaches the dump; it also pins the audited list, and
-`GhcpOptionsDump.MaskUserInfo(string)` fails closed: only a value that parses as an absolute `Uri` is masked
-through `UriBuilder`; anything else is printed as `<redacted>`, never echoed and never scanned for `@`
-(r4 P1-1: `https://u:SECRETPW@[bad/a@b`, `https://u:SECRETPW@[bad?q=a@b` and `@SECRETPW` previously leaked
-the secret because a later `@` defeated the authority check).
+`Sourced<string>` named `*Url`), and fails if the secret reaches the dump; it also pins the audited list.
+`GhcpOptionsDump.MaskUserInfo(string)` is built from an allowlist (r5 P1-1, P2-1): only an absolute
+`http`/`https` URI is printed, and its text is assembled from scheme, `***@` for any user info, host,
+non-default port, path, and `?<redacted>` / `#<redacted>`. Everything else is printed as `<redacted>`, never
+echoed and never scanned for `@` (r4 P1-1: `https://u:SECRETPW@[bad/a@b`, `https://u:SECRETPW@[bad?q=a@b` and
+`@SECRETPW` leaked because a later `@` defeated the authority check; r5 P1-1: `C:\u:SECRETPW@x`,
+`\\host\u:SECRETPW@x`, `/u:SECRETPW@host/x`, `foo:`, `news:`, `urn:` and `user:SECRETPW@proxy.example.com:8080`
+leaked through the same echo because a non-hierarchical URI has no authority to mask).
 `ConfigCommandTests.VerboseDumpMasksEditorVersionUrlUserInfoOnBothStreams` runs the real parser with
-`GHCP_EDITOR_VERSION_URL` set to a parsable value, the three malformed values and a value without user info;
-it asserts the exact dumped value (`https://***@editor.test/x`, `<redacted>`, verbatim) on stderr and no
-`SECRETPW` on either stream.
+`GHCP_EDITOR_VERSION_URL` set to a parsable value, the malformed values, the non-http shapes and a query and
+fragment carrying the secret; it asserts the exact dumped value (`https://***@editor.test/x`,
+`https://***@h/x?<redacted>`, `https://h/x#<redacted>`, `<redacted>`, verbatim) on stderr and no `SECRETPW` on
+either stream.
+
+The shipped AOT `artifacts/publish/win-x64/ghcp.exe` from the gate run was probed with an isolated `GHCP_HOME`
+and loopback only (`start --verbose --github-token ghu_FAKE_r5_0001 --github-api-base-url
+http://127.0.0.1:9 --github-base-url http://127.0.0.1:9`): all 15 rows exit 1, print exactly
+`ghcp: debug: editorVersionUrl=<expected> (environment)` on stderr, and count zero `SECRETPW` on stdout and
+stderr (`r5fix-04-exe.txt`). The rows are `C:\u:SECRETPW@x`, `\\host\u:SECRETPW@x`, `news:`, `foo:`, `urn:`,
+`user:SECRETPW@proxy.example.com:8080`, `/u:SECRETPW@host/x`, the query and fragment cases,
+`https://u:SECRETPW@editor.test/x`, `https://h:8443/p` (verbatim), `https://u:SECRETPW@[::1]:8443/x`, and the
+three r4 rows.
 
 ## Test port allocation (r3 P1-2)
 
@@ -311,9 +328,9 @@ the fix.
 ## Residual risks and limits
 
 - Linux JIT tests (last recorded: 185 Codec + 133 Host) and the 17-check smoke, including SIGINT/SIGTERM, ran
-  locally in the non-root container on the pre-apply tree; the apply round and fix round 3 re-ran the host
-  gate only (233/227 JIT and AOT, 20-check host smoke). macOS JIT/AOT/smoke runs only in CI; this host is
-  win-x64. The guard/format/slice/platform checks are host-independent and run in the gate.
+  locally in the non-root container on the pre-apply tree; the apply round and fix rounds 3-5 re-ran the host
+  gate only (233 codec / 260 host JIT, 233 AOT codec, 20-check host smoke). macOS JIT/AOT/smoke runs only in
+  CI; this host is win-x64. The guard/format/slice/platform checks are host-independent and run in the gate.
 - `gate` is the local run recorded here; the PR CI run id is added by the merge step.
 - The branch is not rebased onto 0003 (review P2-7): this fix round is forbidden to commit, rewrite or stash;
   the operator rebases the stacked branch after the prerequisite merges and re-runs CI.

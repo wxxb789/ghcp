@@ -210,6 +210,16 @@ public sealed class ConfigCommandTests
     [Arguments("https://u:SECRETPW@[bad?q=a@b", "<redacted>")]
     [Arguments("@SECRETPW", "<redacted>")]
     [Arguments("https://editor.test/x", "https://editor.test/x")]
+    [Arguments(@"C:\u:SECRETPW@x", "<redacted>")]
+    [Arguments(@"\\host\u:SECRETPW@x", "<redacted>")]
+    [Arguments("/u:SECRETPW@host/x", "<redacted>")]
+    [Arguments("foo:u:SECRETPW@x", "<redacted>")]
+    [Arguments("news:u:SECRETPW@x", "<redacted>")]
+    [Arguments("urn:u:SECRETPW", "<redacted>")]
+    [Arguments("user:SECRETPW@proxy.example.com:8080", "<redacted>")]
+    [Arguments("https://u:x@h/x?token=SECRETPW", "https://***@h/x?<redacted>")]
+    [Arguments("https://h/x#SECRETPW", "https://h/x#<redacted>")]
+    [Arguments("https://h:8443/p", "https://h:8443/p")]
     public async Task VerboseDumpMasksEditorVersionUrlUserInfoOnBothStreams(string value, string expected)
     {
         await using HostMockServer mock = await HostMockServer.StartAsync(

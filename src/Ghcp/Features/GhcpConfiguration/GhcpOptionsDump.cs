@@ -1,10 +1,16 @@
 using System.Globalization;
+using System.Text;
 
 namespace Ghcp.Features.GhcpConfiguration;
 
-/// <summary>The --verbose dump: one line per option as `name=value (source)`; URL user info is masked.</summary>
+/// <summary>
+/// The --verbose dump: one line per option as `name=value (source)`; a URL is rebuilt from an allowlist of
+/// components, so neither user info nor a query or fragment is printed.
+/// </summary>
 public static class GhcpOptionsDump
 {
+    private const string Redacted = "<redacted>";
+
     public static void Write(
         GhcpOptions options,
         bool gitHubTokenPresent,
@@ -44,28 +50,68 @@ public static class GhcpOptionsDump
         _ => "unknown",
     };
 
-    public static string MaskUserInfo(Uri uri)
-    {
-        if (uri.UserInfo.Length == 0)
-        {
-            return uri.AbsoluteUri;
-        }
-
-        var builder = new UriBuilder(uri) { UserName = "***", Password = string.Empty };
-        return builder.Uri.AbsoluteUri;
-    }
-
     /// <summary>
-    /// Masks user info in a URL <em>string</em>. The value reaches the dump before 0004b validates it, so a
-    /// value that does not parse as an absolute URI fails closed: it is printed as <c>&lt;redacted&gt;</c>
-    /// rather than echoed, because no string scan can place a credential in a malformed authority.
+    /// The only way a URL <em>string</em> reaches the console. The value arrives unvalidated (0004b validates
+    /// <c>editorVersionUrl</c>), so the printable form is built from an allowlist: a value that does not parse
+    /// as an absolute <c>http</c>/<c>https</c> URL — including a relative value, a file or UNC path and an
+    /// opaque scheme such as <c>urn:</c> — is printed as <c>&lt;redacted&gt;</c>, because outside a
+    /// hierarchical authority no string scan can locate a credential.
     /// </summary>
     public static string MaskUserInfo(string value)
     {
         ArgumentNullException.ThrowIfNull(value);
 
-        return Uri.TryCreate(value, UriKind.Absolute, out Uri? uri) ? MaskUserInfo(uri) : "<redacted>";
+        return Uri.TryCreate(value, UriKind.Absolute, out Uri? uri) ? MaskUserInfo(uri) : Redacted;
     }
+
+    /// <summary>
+    /// Masks a parsed URL by assembling the printable parts only: scheme, masked user info, host, non-default
+    /// port, path, and a placeholder for a query or fragment. The original text is never reused.
+    /// </summary>
+    private static string MaskUserInfo(Uri uri)
+    {
+        if (!IsPrintable(uri))
+        {
+            return Redacted;
+        }
+
+        var text = new StringBuilder();
+        text.Append(uri.Scheme).Append("://");
+        if (uri.UserInfo.Length != 0)
+        {
+            text.Append("***@");
+        }
+
+        if (uri.HostNameType == UriHostNameType.IPv6)
+        {
+            text.Append('[').Append(uri.IdnHost).Append(']');
+        }
+        else
+        {
+            text.Append(uri.IdnHost);
+        }
+
+        if (!uri.IsDefaultPort)
+        {
+            text.Append(':').Append(uri.Port.ToString(CultureInfo.InvariantCulture));
+        }
+
+        text.Append(uri.AbsolutePath);
+        if (uri.Query.Length != 0)
+        {
+            text.Append("?<redacted>");
+        }
+
+        if (uri.Fragment.Length != 0)
+        {
+            text.Append("#<redacted>");
+        }
+
+        return text.ToString();
+    }
+
+    private static bool IsPrintable(Uri uri) =>
+        (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps) && !uri.IsFile && !uri.IsUnc;
 
     private static string Fallback(Sourced<string?> value, string defaultName) => value.Value ?? defaultName;
 
