@@ -1,0 +1,38 @@
+commit: 83ef7c154a501c7b8cff2dc68f1d8298a1782072
+command: env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 timeout 240 dotnet test tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release -p:RestoreLockedMode=true -- --treenode-filter "/*/*/OperatorRoutesTests/TokenAndUsageAreServedFromEveryLoopbackForm" --output detailed --show-test-results all
+mutation: src/Ghcp/Kernel/LoopbackPeer/LoopbackPeer.cs:26
+-             return IPAddress.IsLoopback(address);
++             return address.Equals(IPAddress.Loopback);
+
+Running tests from Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+Shutting down gracefully...
+failed TokenAndUsageAreServedFromEveryLoopbackForm (533ms)
+  [Test Failure] AssertionException: Expected to be 200
+but found 403
+
+at Assert.That((int)token.StatusCode).IsEqualTo(200)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be 200
+  but found 403
+  
+  at Assert.That((int)token.StatusCode).IsEqualTo(200)
+    at Ghcp.HostTests.OperatorRoutesTests.TokenAndUsageAreServedFromEveryLoopbackForm() in Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\OperatorRoutesTests.cs:63
+    at Ghcp.HostTests.OperatorRoutesTests.TokenAndUsageAreServedFromEveryLoopbackForm() in Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\OperatorRoutesTests.cs:69
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) failed with 1 error(s) [+0/x1/?0] (1s 325ms)
+Exit code: 2
+
+  In process file artifacts produced:
+    - Q:\repos\ghcp-wt\g0004\TestResults\Ghcp.HostTests-windows-net11.0-report.html
+
+Test run summary: Failed!
+  total: 1
+  failed: 1
+  succeeded: 0
+  skipped: 0
+  duration: 1s 861ms
+Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes

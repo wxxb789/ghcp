@@ -1,0 +1,130 @@
+commit: 83ef7c154a501c7b8cff2dc68f1d8298a1782072
+command: env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 timeout 240 dotnet test tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release -p:RestoreLockedMode=true -- --treenode-filter "/*/*/GhcpOptionsDumpTests/MaskUserInfoNeverLeavesACredentialBehind*" --output detailed --show-test-results all
+mutation: src/Ghcp/Features/GhcpConfiguration/GhcpOptionsDump.cs:114
+-         (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps) && !uri.IsFile && !uri.IsUnc;
++         true;
+
+Running tests from Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed MaskUserInfoNeverLeavesACredentialBehind(https://u:SEC%52ETPW@example·test/x, https://***@example·test/x) (26ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed MaskUserInfoNeverLeavesACredentialBehind(http://u:SECRETPW@example·test:8080/x, http://***@example·test:8080/x) (28ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed MaskUserInfoNeverLeavesACredentialBehind(@SECRETPW, <redacted>) (26ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed MaskUserInfoNeverLeavesACredentialBehind(https://h:8443/p, https://h:8443/p) (26ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed MaskUserInfoNeverLeavesACredentialBehind(https://u:SECRETPW@[::1]:8443/x, https://***@[::1]:8443/x) (27ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed MaskUserInfoNeverLeavesACredentialBehind(https://u%3ASECRETPW@example·test/x, https://***@example·test/x) (26ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed MaskUserInfoNeverLeavesACredentialBehind(https://h/x#SECRETPW, https://h/x#<redacted>) (27ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed MaskUserInfoNeverLeavesACredentialBehind(//u:SECRETPW@example·test/x, <redacted>) (27ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed MaskUserInfoNeverLeavesACredentialBehind(https://u:SECRETPW@[bad/a@b, <redacted>) (27ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed MaskUserInfoNeverLeavesACredentialBehind(https://u:x@h/x?token=SECRETPW, https://***@h/x?<redacted>) (26ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed MaskUserInfoNeverLeavesACredentialBehind(https://u:SECRETPW@[bad#f@q, <redacted>) (27ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed MaskUserInfoNeverLeavesACredentialBehind(https://example·test/x, https://example·test/x) (0ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed MaskUserInfoNeverLeavesACredentialBehind(https://example·test/a@b/x, https://example·test/a@b/x) (0ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed MaskUserInfoNeverLeavesACredentialBehind(https://u:SECRETPW@example·test/x, https://***@example·test/x) (0ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed MaskUserInfoNeverLeavesACredentialBehind(/u:SECRETPW@host/x, <redacted>) (0ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed MaskUserInfoNeverLeavesACredentialBehind(https://u:SECRETPW@[::bad, <redacted>) (0ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed MaskUserInfoNeverLeavesACredentialBehind(https://u:SECRETPW@[bad?q=a@b, <redacted>) (26ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed MaskUserInfoNeverLeavesACredentialBehind(not a url u:SECRETPW@example·test, <redacted>) (0ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed MaskUserInfoNeverLeavesACredentialBehind(https://u:SECRETPW@example·test/a@b, https://***@example·test/a@b) (27ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+failed MaskUserInfoNeverLeavesACredentialBehind(user:SECRETPW@proxy·example·com:8080, <redacted>) (17ms)
+  [Test Failure] AssertionException: Expected to be equal to "<redacted>"
+but received "user://SECRETPW@proxy.example.com:8080"
+
+at Assert.That(masked).IsEqualTo(expected)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to "<redacted>"
+  but received "user://SECRETPW@proxy.example.com:8080"
+  
+  at Assert.That(masked).IsEqualTo(expected)
+    at Ghcp.HostTests.GhcpOptionsDumpTests.MaskUserInfoNeverLeavesACredentialBehind(String value, String expected) in Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\GhcpOptionsDumpTests.cs:80
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed MaskUserInfoNeverLeavesACredentialBehind(\\host\u:SECRETPW@x, <redacted>) (57ms)
+  [Test Failure] AssertionException: Expected to be equal to "<redacted>"
+but received "file://host/u:SECRETPW@x"
+
+at Assert.That(masked).IsEqualTo(expected)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to "<redacted>"
+  but received "file://host/u:SECRETPW@x"
+  
+  at Assert.That(masked).IsEqualTo(expected)
+    at Ghcp.HostTests.GhcpOptionsDumpTests.MaskUserInfoNeverLeavesACredentialBehind(String value, String expected) in Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\GhcpOptionsDumpTests.cs:80
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed MaskUserInfoNeverLeavesACredentialBehind(foo:u:SECRETPW@x, <redacted>) (16ms)
+  [Test Failure] AssertionException: Expected to be equal to "<redacted>"
+but received "foo://u:SECRETPW@x"
+
+at Assert.That(masked).IsEqualTo(expected)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to "<redacted>"
+  but received "foo://u:SECRETPW@x"
+  
+  at Assert.That(masked).IsEqualTo(expected)
+    at Ghcp.HostTests.GhcpOptionsDumpTests.MaskUserInfoNeverLeavesACredentialBehind(String value, String expected) in Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\GhcpOptionsDumpTests.cs:80
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed MaskUserInfoNeverLeavesACredentialBehind(C:\u:SECRETPW@x, <redacted>) (57ms)
+  [Test Failure] AssertionException: Expected to be equal to "<redacted>"
+but received "file://C:/u:SECRETPW@x"
+
+at Assert.That(masked).IsEqualTo(expected)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to "<redacted>"
+  but received "file://C:/u:SECRETPW@x"
+  
+  at Assert.That(masked).IsEqualTo(expected)
+    at Ghcp.HostTests.GhcpOptionsDumpTests.MaskUserInfoNeverLeavesACredentialBehind(String value, String expected) in Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\GhcpOptionsDumpTests.cs:80
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed MaskUserInfoNeverLeavesACredentialBehind(news:u:SECRETPW@x, <redacted>) (57ms)
+  [Test Failure] AssertionException: Expected to be equal to "<redacted>"
+but received "news://u:SECRETPW@x"
+
+at Assert.That(masked).IsEqualTo(expected)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to "<redacted>"
+  but received "news://u:SECRETPW@x"
+  
+  at Assert.That(masked).IsEqualTo(expected)
+    at Ghcp.HostTests.GhcpOptionsDumpTests.MaskUserInfoNeverLeavesACredentialBehind(String value, String expected) in Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\GhcpOptionsDumpTests.cs:80
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed MaskUserInfoNeverLeavesACredentialBehind(urn:u:SECRETPW, <redacted>) (58ms)
+  [Test Failure] AssertionException: Expected to be equal to "<redacted>"
+but received "urn://u:SECRETPW"
+
+at Assert.That(masked).IsEqualTo(expected)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to "<redacted>"
+  but received "urn://u:SECRETPW"
+  
+  at Assert.That(masked).IsEqualTo(expected)
+    at Ghcp.HostTests.GhcpOptionsDumpTests.MaskUserInfoNeverLeavesACredentialBehind(String value, String expected) in Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\GhcpOptionsDumpTests.cs:80
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) failed with 6 error(s) [+19/x6/?0] (927ms)
+Exit code: 2
+
+  In process file artifacts produced:
+    - Q:\repos\ghcp-wt\g0004\TestResults\Ghcp.HostTests-windows-net11.0-report.html
+
+Test run summary: Failed!
+  total: 25
+  failed: 6
+  succeeded: 19
+  skipped: 0
+  duration: 1s 376ms
+Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes

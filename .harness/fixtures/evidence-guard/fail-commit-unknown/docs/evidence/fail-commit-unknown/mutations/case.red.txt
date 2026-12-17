@@ -1,0 +1,8 @@
+commit: 1111111111111111111111111111111111111111
+command: dotnet fsi build.fsx self-test
+mutation: .harness/Fixture.fs:1
+- let value = 9
++ let value = 2
+
+FAIL fixture.case (detail)
+SELF-TEST: FAIL (1 cases)

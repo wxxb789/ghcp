@@ -1,0 +1,5 @@
+commit: 789ae32c119241088623272776d176589de1748d
+command: dotnet fsi build.fsx self-test --filter evidence-guard.fail-trim-anywhere
+restored: .harness/EvidenceLog.fs:313
+PASS evidence-guard.fail-trim-anywhere (expected ["MUT.size"; "MUT.size"]; got ["MUT.size"; "MUT.size"])
+SELF-TEST: PASS (1 cases)

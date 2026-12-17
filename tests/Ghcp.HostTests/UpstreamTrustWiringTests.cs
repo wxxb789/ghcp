@@ -68,12 +68,10 @@ public sealed class UpstreamTrustWiringTests
         }
         else
         {
-            var services = new ServiceCollection();
-            services.AddLogging();
             await using ServiceProvider provider = registration == "start"
                 ? StartCommand.CreateBootstrapServices(fixture.Environment(new()), TimeProvider.System, null,
                     OutboundGuard.Configure, anchors, verbose: false).BuildServiceProvider()
-                : AuthCommand.BuildUpstreamProvider(services, null, OutboundGuard.Configure, anchors);
+                : AuthCommand.BuildUpstreamProvider(new ServiceCollection().AddLogging(), null, null, OutboundGuard.Configure, anchors);
             await CheckHandlersAsync(provider, names, trusted);
         }
     }

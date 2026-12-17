@@ -125,9 +125,7 @@ public sealed class UpstreamProxyFromEnvTests
             error = ex;
         }
 
-        await Assert.That(error).IsNotNull();
-        await Assert.That(error!.Message.Contains("HTTP_PROXY", StringComparison.Ordinal)).IsTrue();
-        await Assert.That(error.Message.Contains("socks", StringComparison.OrdinalIgnoreCase) || error.Message.Contains("invalid", StringComparison.Ordinal)).IsTrue();
+        await Assert.That(error!.Message).StartsWith("invalid HTTP_PROXY: ");
         await Assert.That(error.Message.Contains("u:p", StringComparison.Ordinal)).IsFalse();
         await Assert.That(error.Message.Contains("p@", StringComparison.Ordinal)).IsFalse();
     }
@@ -143,6 +141,48 @@ public sealed class UpstreamProxyFromEnvTests
         NetworkCredential? credential = proxy.Credentials!.GetCredential(selected, "Basic");
         await Assert.That(credential!.UserName).IsEqualTo("u");
         await Assert.That(credential.Password).IsEqualTo("p");
+    }
+
+    [Test]
+    public async Task CredentialsDistinguishTheHttpProxyFromTheHttpsProxyAtTheirDefaultPorts()
+    {
+        EnvProxy proxy = Create(
+            ("HTTP_PROXY", "http://alice:pw@proxy.test"),
+            ("HTTPS_PROXY", "https://bob:pw@proxy.test"));
+
+        Uri? httpProxy = proxy.GetProxy(new Uri("http://a.test/"));
+        Uri? httpsProxy = proxy.GetProxy(new Uri("https://b.test/"));
+
+        await Assert.That(proxy.Credentials!.GetCredential(httpProxy!, "Basic")!.UserName).IsEqualTo("alice");
+        await Assert.That(proxy.Credentials!.GetCredential(httpsProxy!, "Basic")!.UserName).IsEqualTo("bob");
+    }
+
+    [Test]
+    public async Task CredentialsDistinguishProxiesBySchemeAndPort()
+    {
+        EnvProxy proxy = Create(
+            ("HTTP_PROXY", "http://alice:pw@proxy.test:8080"),
+            ("HTTPS_PROXY", "https://bob:pw@proxy.test:8080"));
+
+        Uri? httpProxy = proxy.GetProxy(new Uri("http://a.test/"));
+        Uri? httpsProxy = proxy.GetProxy(new Uri("https://b.test/"));
+
+        await Assert.That(proxy.Credentials!.GetCredential(httpProxy!, "Basic")!.UserName).IsEqualTo("alice");
+        await Assert.That(proxy.Credentials!.GetCredential(httpsProxy!, "Basic")!.UserName).IsEqualTo("bob");
+    }
+
+    [Test]
+    public async Task CredentialsDistinguishProxiesOnTwoPortsOfTheSameHost()
+    {
+        EnvProxy proxy = Create(
+            ("HTTP_PROXY", "http://alice:pw@proxy.test:8080"),
+            ("ALL_PROXY", "http://bob:pw@proxy.test:8081"));
+
+        Uri? httpProxy = proxy.GetProxy(new Uri("http://a.test/"));
+        Uri? httpsProxy = proxy.GetProxy(new Uri("https://b.test/"));
+
+        await Assert.That(proxy.Credentials!.GetCredential(httpProxy!, "Basic")!.UserName).IsEqualTo("alice");
+        await Assert.That(proxy.Credentials!.GetCredential(httpsProxy!, "Basic")!.UserName).IsEqualTo("bob");
     }
 
     private static EnvProxy Create(params (string Name, string Value)[] variables)

@@ -1,0 +1,10 @@
+commit: 1111111111111111111111111111111111111111
+command: dotnet test tests/Example/ExampleTests.csproj -c Release -- --output detailed
+restored: .harness/Fixture.fs:1
+
+passed Method (4ms)
+Test run summary: Passed!
+  total: 1
+  failed: 0
+  succeeded: 1
+  skipped: 0

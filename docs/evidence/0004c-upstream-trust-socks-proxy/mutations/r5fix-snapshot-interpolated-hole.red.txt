@@ -1,0 +1,7 @@
+commit: 1e3eb00b88cfb04710d3fa311c0c8b1fab71a86d
+command: dotnet fsi build.fsx self-test --filter trust-guard.fail-snapshot-interpolated-hole
+mutation: .harness/fixtures/trust-guard/fail-snapshot-interpolated-hole/tests/Ghcp.HostTests/Platform/TrustStoreSnapshot.cs:9
+-         $"{new Func<int>(() => { using var s = new X509Store(StoreName.Root, StoreLocation.CurrentUser, OpenFlags.ReadWrite); s.Add(certificate); return 0; })()}";
++         "safe";
+FAIL trust-guard.fail-snapshot-interpolated-hole (0 findings)
+SELF-TEST: FAIL

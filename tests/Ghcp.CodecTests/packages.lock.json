@@ -108,11 +108,6 @@
         "resolved": "1.94.1",
         "contentHash": "IOqJRhFC2BRcahcvRKQaFWaATdq3yL/U0j+Teo+NWKVKsfLK8FkXkuaTbJRzlnul+5OT/PHPPWhApMPJhnVa/g=="
       },
-      "TUnit.Core": {
-        "type": "Transitive",
-        "resolved": "1.94.1",
-        "contentHash": "xcziB/ga6D+lIxkYMGtujy3H2g0VkQX8RGXK0ize6hsziR2Ic9Q29HKIP9i/o3Bi9I93FIeyk3kDypGsg7wzCQ=="
-      },
       "TUnit.Engine": {
         "type": "Transitive",
         "resolved": "1.94.1",
@@ -131,6 +126,12 @@
           "System.Security.Cryptography.ProtectedData": "[11.0.1, )"
         }
       },
+      "ghcp.testegress": {
+        "type": "Project",
+        "dependencies": {
+          "TUnit.Core": "[1.94.1, )"
+        }
+      },
       "System.CommandLine": {
         "type": "CentralTransitive",
         "requested": "[2.0.16, )",
@@ -142,6 +143,12 @@
         "requested": "[11.0.1, )",
         "resolved": "11.0.1",
         "contentHash": "+gV7Rrx2fQXRfCxeXqMTOaaWOpvRy6E/6iy2tnNiY3bjoptXHEZMP+PP/+xVdBi8uERH31u4nJk0lhKOh75yyA=="
+      },
+      "TUnit.Core": {
+        "type": "CentralTransitive",
+        "requested": "[1.94.1, )",
+        "resolved": "1.94.1",
+        "contentHash": "xcziB/ga6D+lIxkYMGtujy3H2g0VkQX8RGXK0ize6hsziR2Ic9Q29HKIP9i/o3Bi9I93FIeyk3kDypGsg7wzCQ=="
       }
     },
     "net11.0/linux-arm64": {

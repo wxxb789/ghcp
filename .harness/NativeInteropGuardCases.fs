@@ -28,6 +28,12 @@ module NativeInteropGuardCases =
   </ItemGroup>
 </Project>"""
 
+    let expectations : (string * string * string) list =
+        [ "platform-guard", "fail-native-load", "R9.native-library-load"
+          "platform-guard", "fail-native-try-load", "R9.native-library-load"
+          "platform-guard", "fail-native-static", "R9.native-library-load"
+          "dependency-guard", "fail-identity-package", "DEPEND.prohibited-source" ]
+
     let run root scratch record recordNotRun =
         let case name = "dependency-guard.CL-7." + name
         for name, cache, windows, ci, expected in

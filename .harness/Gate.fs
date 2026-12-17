@@ -71,6 +71,12 @@ module Gate =
           { Id = "trust-guard"
             Title = "Upstream trust bans and allowlists"
             Group = "guards" }
+          { Id = "egress-guard"
+            Title = "Every TUnit test project references the egress detector"
+            Group = "guards" }
+          { Id = "evidence-guard"
+            Title = "Mutation evidence guard and goal lifecycle"
+            Group = "guards" }
           { Id = "secrets"
             Title = "gitleaks over the tracked tree"
             Group = "guards" }
@@ -82,6 +88,9 @@ module Gate =
             Group = "tests" }
           { Id = "test-aot"
             Title = "NativeAOT codec tests (same count as JIT)"
+            Group = "tests" }
+          { Id = "test-egress"
+            Title = "Test egress canary (JIT and NativeAOT)"
             Group = "tests" }
           { Id = "smoke"
             Title = "AOT smoke (publish, forwards, errors)"
@@ -174,7 +183,7 @@ module Gate =
                     let allLines =
                         results
                         |> List.map (fun result ->
-                            sprintf "%s: %s (%s)" result.Case (SelfTest.status result) result.Detail)
+                            sprintf "%s %s (%s)" (SelfTest.status result) result.Case result.Detail)
 
                     if failed.IsEmpty then
                         Pass, sprintf "%d guard cases passed, %d not run" passed (results.Length - passed), allLines
@@ -182,22 +191,61 @@ module Gate =
                         Fail, sprintf "%d/%d guard case(s) failed" failed.Length results.Length, allLines
                 | "secrets" -> runSecrets root
                 | "test" ->
-                    let codec = DotNet.test root "tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj" None
-                    let host = DotNet.test root "tests/Ghcp.HostTests/Ghcp.HostTests.csproj" None
+                    let suites =
+                        [ "codec", "tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj"
+                          "host", "tests/Ghcp.HostTests/Ghcp.HostTests.csproj" ]
+
+                    let results =
+                        suites
+                        |> List.map (fun (name, project) ->
+                            let directory = Path.Combine(root, "artifacts", "test-egress", "test", name)
+                            name, DotNet.test root project None directory, TestEgress.checkSuiteReport directory)
 
                     let failureLines =
-                        [ if codec.ExitCode <> 0 then
-                              yield! Output.failLines (Output.combined codec.Stdout codec.Stderr)
-                          if host.ExitCode <> 0 then
-                              yield! Output.failLines (Output.combined host.Stdout host.Stderr) ]
+                        results
+                        |> List.collect (fun (_, result, egress) ->
+                            [ if result.ExitCode <> 0 then
+                                  yield! Output.failLines (Output.combined result.Stdout result.Stderr)
+                              match egress with
+                              | Ok _ -> ()
+                              | Error message -> yield message ])
 
-                    if codec.ExitCode = 0 && host.ExitCode = 0 then
-                        Pass, sprintf "codec: %s; host: %s" (DotNet.testCounts codec) (DotNet.testCounts host), []
+                    let clean =
+                        results
+                        |> List.forall (fun (_, result, egress) ->
+                            result.ExitCode = 0
+                            && (match egress with
+                                | Ok _ -> true
+                                | Error _ -> false))
+
+                    if clean then
+                        let detail =
+                            results
+                            |> List.map (fun (name, result, egress) ->
+                                sprintf "%s: %s (%s)" name (DotNet.testCounts result) (Result.defaultValue "" egress))
+                            |> String.concat "; "
+
+                        Pass, detail, []
                     else
-                        Fail, sprintf "codec exit %d, host exit %d" codec.ExitCode host.ExitCode, failureLines
+                        let detail =
+                            results
+                            |> List.map (fun (name, result, egress) ->
+                                sprintf
+                                    "%s exit %d (%s)"
+                                    name
+                                    result.ExitCode
+                                    (match egress with
+                                     | Ok value -> value
+                                     | Error message -> message))
+                            |> String.concat "; "
+
+                        Fail, detail, failureLines
                 | "test-aot" ->
                     let outcome = AotTests.run root rid
 
+                    (if outcome.Passed then Pass else Fail), outcome.Detail, outcome.Lines
+                | "test-egress" ->
+                    let outcome = TestEgress.run root rid (TestEgress.isDeniedMode ())
                     (if outcome.Passed then Pass else Fail), outcome.Detail, outcome.Lines
                 | "smoke" ->
                     let cases = Smoke.run root rid reusePublished

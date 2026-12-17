@@ -2,6 +2,7 @@ using System.Text.Json;
 using Ghcp.Features.CopilotRequestHeaders;
 using Ghcp.Features.GhcpConfiguration;
 using Ghcp.Features.UpstreamDispatch;
+using Ghcp.Kernel.JsonText;
 using Ghcp.Kernel.UpstreamCredentials;
 
 namespace Ghcp.Features.CopilotTokenExchange;
@@ -184,16 +185,22 @@ public static class CopilotTokenExchanger
 
         while (reader.Read() && reader.TokenType == JsonTokenType.PropertyName)
         {
-            if (reader.ValueTextEquals("token"))
+            if (!JsonText.TryNameEquals(ref reader, "token", out bool isToken)
+                || !JsonText.TryNameEquals(ref reader, "expires_at", out bool isExpiresAt)
+                || !JsonText.TryNameEquals(ref reader, "refresh_in", out bool isRefreshIn)
+                || !JsonText.TryNameEquals(ref reader, "endpoints", out bool isEndpoints))
             {
-                if (!reader.Read() || reader.TokenType != JsonTokenType.String)
+                return null;
+            }
+
+            if (isToken)
+            {
+                if (!reader.Read() || !JsonText.TryReadString(ref reader, out token))
                 {
                     return null;
                 }
-
-                token = reader.GetString() ?? string.Empty;
             }
-            else if (reader.ValueTextEquals("expires_at"))
+            else if (isExpiresAt)
             {
                 if (!reader.Read() || reader.TokenType != JsonTokenType.Number || !TryReadSaturatedInt64(ref reader, out long parsedExpiresAt))
                 {
@@ -202,7 +209,7 @@ public static class CopilotTokenExchanger
 
                 expiresAtUnix = parsedExpiresAt;
             }
-            else if (reader.ValueTextEquals("refresh_in"))
+            else if (isRefreshIn)
             {
                 if (!reader.Read() || reader.TokenType != JsonTokenType.Number || !TryReadSaturatedInt64(ref reader, out long parsedRefreshIn))
                 {
@@ -211,7 +218,7 @@ public static class CopilotTokenExchanger
 
                 refreshIn = parsedRefreshIn;
             }
-            else if (reader.ValueTextEquals("endpoints"))
+            else if (isEndpoints)
             {
                 if (!reader.Read())
                 {
@@ -230,7 +237,12 @@ public static class CopilotTokenExchanger
 
                 while (reader.Read() && reader.TokenType == JsonTokenType.PropertyName)
                 {
-                    if (reader.ValueTextEquals("api"))
+                    if (!JsonText.TryNameEquals(ref reader, "api", out bool isApi))
+                    {
+                        return null;
+                    }
+
+                    if (isApi)
                     {
                         if (!reader.Read())
                         {
@@ -239,7 +251,11 @@ public static class CopilotTokenExchanger
 
                         if (reader.TokenType == JsonTokenType.String)
                         {
-                            string? raw = reader.GetString();
+                            if (!JsonText.TryReadString(ref reader, out string raw))
+                            {
+                                return null;
+                            }
+
                             apiBase = string.IsNullOrWhiteSpace(raw) ? null : raw;
                         }
                         else if (reader.TokenType != JsonTokenType.Null)

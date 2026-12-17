@@ -201,9 +201,18 @@ A non-string JSON value or a string that fails these checks is rejected when rea
 naming the file key. An invalid CLI or env value exits 2, naming the flag or variable. Errors never echo user
 info, and invalid values never fall back to another source or to the default host.
 
-All overrides are logged (values only, never secrets) at startup with `--verbose`. M365 endpoints
+All overrides are logged at startup with `--verbose`. A URL is printed from an allowlist of components, never
+from its original text: scheme, `***@` for any user info, the IDN host (bracketed for IPv6), a non-default
+port, the path, and `?<redacted>` or `#<redacted>` for a query or fragment. Only an absolute `http`/`https`
+URL is shown at all: a relative value, a file or UNC path, an opaque scheme (`urn:`, `news:`, `mailto:`) or a
+value that does not parse is printed as `<redacted>` with its source, never echoed even partially. No string
+scan can locate a credential outside a hierarchical authority, so the dump fails closed. M365 endpoints
 keep ghc-proxy's Microsoft-host allowlist (authenticated SSRF defense). Tests never reach the
-internet: every base URL in HostTests and smoke points at the mock.
+internet: every base URL in HostTests and smoke points at the mock. Goal 0002b enforces this in-process (`tests/Ghcp.TestEgress`) and
+with the offline `egress-deny` CI job. The single carve-out is the `[Explicit]` canary suite
+`tests/Ghcp.TestEgress.Canary`: a TCP SYN to TEST-NET-1 `192.0.2.1:9` (RFC 5737, never routed) with a
+500 ms timeout, used to prove that the guard fires. Its reverse-DNS case runs only inside the
+offline job.
 
 ## Repository hygiene
 

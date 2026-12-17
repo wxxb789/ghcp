@@ -246,6 +246,14 @@ public sealed class GitHubTokenStore : IDisposable
                 $"credentials.json at {credentialsPath} is not valid JSON. The file was left unchanged.",
                 ex);
         }
+        catch (InvalidOperationException ex)
+        {
+            // The root object materializes eagerly, so a lone UTF-16 surrogate on it surfaces here;
+            // MaterializeDocumentTree covers the nested rows that JsonNode leaves lazy.
+            throw new GitHubTokenStoreException(
+                $"credentials.json at {credentialsPath} carries text that is not valid UTF-16. The file was left unchanged.",
+                ex);
+        }
 
         if (parsed is not JsonObject root)
         {
@@ -253,7 +261,7 @@ public sealed class GitHubTokenStore : IDisposable
                 $"credentials.json at {credentialsPath} has an invalid schema. The file was left unchanged.");
         }
 
-        EnsureNoDuplicateKeys(root, credentialsPath);
+        MaterializeDocumentTree(root, credentialsPath);
 
         if (!root.TryGetPropertyValue("version", out JsonNode? versionNode))
         {
@@ -310,11 +318,12 @@ public sealed class GitHubTokenStore : IDisposable
     }
 
     /// <summary>
-    /// JsonNode.Parse parses lazily and throws ArgumentException on duplicate property names only
-    /// when a JsonObject materializes its dictionary. Walk the tree eagerly so any duplicate key
-    /// at any nesting depth surfaces as a clean GitHubTokenStoreException instead of an unhandled crash.
+    /// JsonNode parses lazily: duplicate property names throw ArgumentException and a lone UTF-16
+    /// surrogate throws InvalidOperationException only when a name or string value materializes.
+    /// Walk the tree eagerly so either surfaces as a clean GitHubTokenStoreException instead of an
+    /// unhandled crash from a later lookup.
     /// </summary>
-    private static void EnsureNoDuplicateKeys(JsonNode? node, string credentialsPath)
+    private static void MaterializeDocumentTree(JsonNode? node, string credentialsPath)
     {
         try
         {
@@ -323,16 +332,19 @@ public sealed class GitHubTokenStore : IDisposable
                 case JsonObject obj:
                     foreach (KeyValuePair<string, JsonNode?> pair in obj)
                     {
-                        EnsureNoDuplicateKeys(pair.Value, credentialsPath);
+                        MaterializeDocumentTree(pair.Value, credentialsPath);
                     }
 
                     break;
                 case JsonArray array:
                     foreach (JsonNode? item in array)
                     {
-                        EnsureNoDuplicateKeys(item, credentialsPath);
+                        MaterializeDocumentTree(item, credentialsPath);
                     }
 
+                    break;
+                case JsonValue value when value.GetValueKind() == JsonValueKind.String:
+                    _ = value.GetValue<string>();
                     break;
             }
         }
@@ -340,6 +352,12 @@ public sealed class GitHubTokenStore : IDisposable
         {
             throw new GitHubTokenStoreException(
                 $"credentials.json at {credentialsPath} is not valid JSON. The file was left unchanged.",
+                ex);
+        }
+        catch (InvalidOperationException ex)
+        {
+            throw new GitHubTokenStoreException(
+                $"credentials.json at {credentialsPath} carries text that is not valid UTF-16. The file was left unchanged.",
                 ex);
         }
     }

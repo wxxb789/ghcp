@@ -1,0 +1,39 @@
+commit: 83ef7c154a501c7b8cff2dc68f1d8298a1782072
+command: env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 timeout 240 dotnet test tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release -p:RestoreLockedMode=true -- --treenode-filter "/*/*/EnvProxyTests/ProxyFromEnvironmentRoutesTheExchangeCatalogAndChatThroughTheStub" --output detailed --show-test-results all
+mutation: src/Ghcp/Hosting/GhcpApplication.cs:51
+-             options.UpstreamProxy,
++             proxy: null,
+
+Running tests from Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+Shutting down gracefully...
+failed ProxyFromEnvironmentRoutesTheExchangeCatalogAndChatThroughTheStub (723ms)
+  [Test Failure] AssertionException: Expected to be greater than or equal to 2
+but received 1
+
+at Assert.That(proxy.Entries.Count).IsGreaterThanOrEqualTo(2)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be greater than or equal to 2
+  but received 1
+  
+  at Assert.That(proxy.Entries.Count).IsGreaterThanOrEqualTo(2)
+    at Ghcp.HostTests.EnvProxyTests.ProxyFromEnvironmentRoutesTheExchangeCatalogAndChatThroughTheStub() in Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\EnvProxyTests.cs:38
+    at Ghcp.HostTests.EnvProxyTests.ProxyFromEnvironmentRoutesTheExchangeCatalogAndChatThroughTheStub() in Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\EnvProxyTests.cs:41
+    at Ghcp.HostTests.EnvProxyTests.ProxyFromEnvironmentRoutesTheExchangeCatalogAndChatThroughTheStub() in Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\EnvProxyTests.cs:41
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) failed with 1 error(s) [+0/x1/?0] (1s 245ms)
+Exit code: 2
+
+  In process file artifacts produced:
+    - Q:\repos\ghcp-wt\g0004\TestResults\Ghcp.HostTests-windows-net11.0-report.html
+
+Test run summary: Failed!
+  total: 1
+  failed: 1
+  succeeded: 0
+  skipped: 0
+  duration: 1s 675ms
+Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes

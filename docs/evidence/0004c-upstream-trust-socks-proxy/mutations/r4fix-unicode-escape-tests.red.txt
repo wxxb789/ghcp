@@ -1,0 +1,7 @@
+commit: 1e3eb00b88cfb04710d3fa311c0c8b1fab71a86d
+command: dotnet fsi build.fsx self-test --filter trust-guard.fail-unicode-escape-tests
+mutation: .harness/fixtures/trust-guard/fail-unicode-escape-tests/tests/Ghcp.CodecTests/Probe.cs:6
+-         new System.Security.Cryptography.X509Certificates.X509\u0053tore(
++         new System.Security.Cryptography.X509Certificates.X509Store(
+FAIL trust-guard.fail-unicode-escape-tests (TRUST.banned-store-access)
+SELF-TEST: FAIL

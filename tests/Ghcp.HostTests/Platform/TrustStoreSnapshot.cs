@@ -1,5 +1,4 @@
 using System.Security.Cryptography.X509Certificates;
-using Ghcp.MockUpstream;
 using Ghcp.MockUpstream.Certificates;
 
 namespace Ghcp.HostTests.Platform;
@@ -38,12 +37,11 @@ public sealed class TrustStoreSnapshot
                 {
                     using (certificate)
                     {
-                        thumbprints = [.. thumbprints, certificate.Thumbprint];
+                        thumbprints.Add(certificate.Thumbprint);
                         if (certificate.Subject.StartsWith(TestCertificateAuthority.SubjectPrefix, StringComparison.Ordinal)
                             || certificate.Issuer.StartsWith(TestCertificateAuthority.SubjectPrefix, StringComparison.Ordinal))
                         {
-                            result._testCertificates.Insert(
-                                result._testCertificates.Count, storeId + "/" + certificate.Thumbprint);
+                            result._testCertificates.Add(storeId + "/" + certificate.Thumbprint);
                         }
                     }
                 }

@@ -2,7 +2,6 @@ using System.Net.Security;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using Ghcp.Features.UpstreamDispatch;
-using Ghcp.MockUpstream;
 using Ghcp.MockUpstream.Certificates;
 
 namespace Ghcp.CodecTests;

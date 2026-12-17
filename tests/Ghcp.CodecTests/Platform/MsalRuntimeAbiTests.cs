@@ -32,7 +32,7 @@ public sealed class MsalRuntimeAbiTests
             try
             {
                 await Assert.That(Environment.GetEnvironmentVariable("PATH")).IsEqualTo(pathBefore);
-                Probe probe = RunProbe(abi);
+                AbiProbe probe = RunProbe(abi);
                 await Assert.That(probe.CreateError).IsEqualTo(0);
                 await Assert.That(probe.Parameters).IsNotEqualTo(0);
                 await Assert.That(probe.ScopeError).IsEqualTo(0);
@@ -56,7 +56,7 @@ public sealed class MsalRuntimeAbiTests
         }
     }
 
-    private static unsafe Probe RunProbe(MsalRuntimeAbi abi)
+    private static unsafe AbiProbe RunProbe(MsalRuntimeAbi abi)
     {
         nint createError = abi.CreateAuthParameters(
             M365BrokerParameters.ClientId, M365BrokerParameters.Authority, out nint parameters);
@@ -122,11 +122,11 @@ public sealed class MsalRuntimeAbiTests
         }
 
         int releaseErrorResult = error != 0 ? abi.ReleaseError(error) : 0;
-        return new Probe(createError, parameters, scopeError, releaseParametersError, error, status, code, tag,
+        return new AbiProbe(createError, parameters, scopeError, releaseParametersError, error, status, code, tag,
             probeError != 0, size, contextError, context, releaseErrorResult);
     }
 
-    private sealed record Probe(
+    private sealed record AbiProbe(
         nint CreateError,
         nint Parameters,
         nint ScopeError,

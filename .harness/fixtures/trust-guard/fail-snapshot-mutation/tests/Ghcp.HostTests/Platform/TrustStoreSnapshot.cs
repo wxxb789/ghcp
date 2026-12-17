@@ -4,10 +4,10 @@ namespace Ghcp.HostTests.Platform;
 
 public sealed class TrustStoreSnapshot
 {
-    public static void Record(HashSet<string> values, string thumbprint)
+    public static void Record(StoreName name, StoreLocation location, X509Certificate2 certificate)
     {
-        using var store = new X509Store(StoreName.Root, StoreLocation.CurrentUser);
+        using var store = new X509Store(name, location);
         store.Open(OpenFlags.ReadOnly);
-        values.Add(thumbprint);
+        store.Add(certificate);
     }
 }

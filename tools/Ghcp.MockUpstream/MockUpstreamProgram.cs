@@ -206,7 +206,7 @@ public static class MockUpstreamProgram
             CaptureDirectory = Environment.GetEnvironmentVariable("GHCP_MOCK_CAPTURE_DIR"),
         };
 
-        using X509Certificate2? tlsLeaf = tlsDirectory is null ? null : CreateTlsLeaf(tlsDirectory);
+        using X509Certificate2? tlsLeaf = tlsDirectory is null ? null : TestCertificateAuthority.CreateTlsBundle(tlsDirectory);
         WebApplication app = MockUpstreamApplication.Create(options, configureBuilder: null, tlsLeaf);
         if (holdStream)
         {
@@ -220,17 +220,6 @@ public static class MockUpstreamProgram
         Console.Out.WriteLine($"ghcp-mock listening on {MockUpstreamApplication.BuildUrl(port)}");
         await app.RunAsync();
         return 0;
-    }
-
-    private static X509Certificate2 CreateTlsLeaf(string directory)
-    {
-        using X509Certificate2 rootA = TestCertificateAuthority.CreateRoot();
-        using X509Certificate2 rootB = TestCertificateAuthority.CreateRoot();
-        using X509Certificate2 leaf = TestCertificateAuthority.CreateLeaf(rootA);
-        Directory.CreateDirectory(directory);
-        File.WriteAllText(Path.Combine(directory, "ca-a.pem"), rootA.ExportCertificatePem());
-        File.WriteAllText(Path.Combine(directory, "ca-b.pem"), rootB.ExportCertificatePem());
-        return TestCertificateAuthority.LoadTlsLeaf(leaf);
     }
 
     private static int NextInt(string[] args, ref int index) =>

@@ -1,6 +1,6 @@
 # 0004c - Upstream trust anchors and SOCKS5 environment proxy
 
-Status: Ready
+Status: Done (2026-12-18, PR #12); was Ready
 Prerequisite: [0004](0004-config-catalog-operator-routes.md) accepted. Authored stacked on the 0004 branch
 (operator guidance `briefs/stacked-goal-guidance.md`). Before merge it is rebased onto `main` after 0004 merges, and
 onto Goal 0002b (harness egress guard) once 0002b merges. The operator split this goal out of 0004 at the
@@ -237,7 +237,26 @@ Corporate networks that intercept TLS or allow egress only through SOCKS5 must b
      - `git grep -nE "X509Store|DangerousAcceptAnyServerCertificateValidator|ServerCertificateCustomValidationCallback|SslCertificateTrust|AllowUnknownCertificateAuthority|CertificateChainPolicy[[:space:]]*\??=|ServerCertificateChain|SslStreamCertificateContext\.Create\([^)]*," -- src tools tests ":(exclude)tests/Ghcp.HostTests/Platform/TrustStoreSnapshot.cs"`;
      - `git grep -nE "X509VerificationFlags\." -- src`. This one is `src` only, so tests may assert
        `VerificationFlags == X509VerificationFlags.NoFlag`;
-     - `git grep -nE "OpenFlags\.(ReadWrite|MaxAllowed)|\.(Add|AddRange|Remove|RemoveRange)\(" -- tests/Ghcp.HostTests/Platform/TrustStoreSnapshot.cs`.
+     - The snapshot rules are enforced by `trust-guard` as an exact-line allowlist: in
+       `tests/Ghcp.HostTests/Platform/TrustStoreSnapshot.cs`, every code line (comments and string/char
+       literal text are blanked before matching; interpolation holes in `$"..."`, `@$"..."`/`$@"..."`
+       and raw `$"""..."""` / `$$"""..."""` strings are lexed as code) that contains `X509Store`,
+       `OpenFlags` or the identifier `store` must, after trimming, be exactly one of
+       `using var store = new X509Store(name, location);`, `store.Open(OpenFlags.ReadOnly);` or
+       `foreach (X509Certificate2 certificate in store.Certificates)`. Any other store-shaped line
+       fails, so arithmetic or complemented flags, casts, `Enum.Parse`, aliases, method groups, other
+       receivers and split three-argument constructors are rejected. In every scanned file under
+       `src`, `tools` and `tests`, `trust-guard` also bans `\uXXXX`/`\UXXXXXXXX` escapes in code,
+       including inside interpolation holes (identifier obfuscation), while literal text stays legal,
+       and bans declaring a type named `OpenFlags`, `X509Store`, `StoreName` or `StoreLocation` or an
+       extension method named `Open` (`TRUST.shadow-trust-type`). An additional ban grep
+       `git grep -nE "OpenFlags\.(ReadWrite|MaxAllowed)|\(OpenFlags\)|new X509Store\([^)]*,[^)]*,|\.(Add|AddRange|Remove|RemoveRange|Import)\(" -- tests/Ghcp.HostTests/Platform/TrustStoreSnapshot.cs | grep -vE "thumbprints\.Add\(|result\._testCertificates\.Add\("`
+       prints 0 lines.
+     - **Scope (operator decision, round 5).** `trust-guard` is a lint against accidental or obvious
+       OS-store writes and trust bypasses by authors. It is not a sandbox against deliberate
+       multi-file obfuscation (reflection, shadow types, string-built type names); those are caught by
+       the mandatory Opus review. The shadow-type declaration ban is cheap hardening of the obvious
+       case, not a sandboxing claim.
    - On win-x64, locally and in CI, the `TrustStoreSnapshot` assertions pass. The evidence records the four
      thumbprint-set counts before and after.
    - Allowlist greps (each prints exactly the listed files, nothing else):

@@ -8,6 +8,7 @@ module Cli =
     type Command =
         | BuildCommand of configuration: string
         | TestCommand of filter: string option * aot: bool
+        | TestEgressCommand of expectDenied: bool
         | PublishCommand of rid: string option
         | SmokeCommand of rid: string option * reusePublished: bool
         | MockCommand of arguments: string list
@@ -19,7 +20,7 @@ module Cli =
         | FormatCommand
         | HarnessCompileCommand
         | SecretsCommand
-        | SelfTestCommand
+        | SelfTestCommand of filter: string option
         | BenchMacroCommand of options: BenchMacro.BenchMacroOptions
         | BenchCompareCommand of before: string * after: string
         | BenchReportCommand of input: string option
@@ -31,6 +32,7 @@ module Cli =
         writer.WriteLine "  dotnet fsi build.fsx -- list [--json]"
         writer.WriteLine "  dotnet fsi build.fsx -- build [--configuration Release]"
         writer.WriteLine "  dotnet fsi build.fsx -- test [--aot] [--filter <expr>]"
+        writer.WriteLine "  dotnet fsi build.fsx -- test-egress [--expect-denied]"
         writer.WriteLine "  dotnet fsi build.fsx -- publish [--rid <rid>]"
         writer.WriteLine "  dotnet fsi build.fsx -- smoke [--rid <rid>] [--no-publish]"
         writer.WriteLine "  dotnet fsi build.fsx -- mock [mock options]"
@@ -38,7 +40,7 @@ module Cli =
         writer.WriteLine "                          workflow-guard | filetype-guard | lockfile-guard | secret-log-guard | trust-guard"
         writer.WriteLine "  dotnet fsi build.fsx -- dependency-guard [--binaries [<dir>]]"
         writer.WriteLine "  dotnet fsi build.fsx -- msalruntime-fetch [--feed <url>]"
-        writer.WriteLine "  dotnet fsi build.fsx -- format | harness-compile | secrets | self-test"
+        writer.WriteLine "  dotnet fsi build.fsx -- format | harness-compile | secrets | self-test [--filter <case>]"
         writer.WriteLine "  dotnet fsi build.fsx -- bench macro [--scenario S1] [--target ghcp,direct] [--concurrency 1] [--requests N] [--warmup N] [--repetitions N] [--no-publish]"
         writer.WriteLine "  dotnet fsi build.fsx -- bench micro [--filter <glob>] [--job dry|short|default]"
         writer.WriteLine "  dotnet fsi build.fsx -- bench compare <before.json> <after.json>"
@@ -128,6 +130,11 @@ module Cli =
         | Error message -> Error message
         | Ok values -> Ok(PublishCommand(find "--rid" values))
 
+    let private parseTestEgress (arguments: string list) : Result<Command, string> =
+        match parseOptions [ ([ "--expect-denied" ], false) ] arguments with
+        | Error message -> Error message
+        | Ok values -> Ok(TestEgressCommand(flag "--expect-denied" values))
+
     let private parseSmoke (arguments: string list) : Result<Command, string> =
         match parseOptions [ [ "--rid" ], true; [ "--no-publish" ], false ] arguments with
         | Error message -> Error message
@@ -211,30 +218,45 @@ module Cli =
             1
 
     let private runJitTests (root: string) (testFilter: string option) : int =
-        let codec = DotNet.test root "tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj" testFilter
-        let host = DotNet.test root "tests/Ghcp.HostTests/Ghcp.HostTests.csproj" testFilter
+        let suites =
+            [ "codec", "tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj"
+              "host", "tests/Ghcp.HostTests/Ghcp.HostTests.csproj" ]
+
+        let results =
+            suites
+            |> List.map (fun (name, project) ->
+                let directory = Path.Combine(root, "artifacts", "test-egress", "cli", name)
+                name, DotNet.test root project testFilter directory, TestEgress.checkSuiteReport directory)
 
         let acceptable (result: Proc.ProcessResult) =
             result.ExitCode = 0 || (testFilter.IsSome && result.ExitCode = 8)
 
-        let describe (result: Proc.ProcessResult) =
+        let describe (result: Proc.ProcessResult, egress: Result<string, string>) =
             if result.ExitCode = 8 then
                 "no tests matched the filter"
             else
-                DotNet.testCounts result
+                match egress with
+                | Ok detail -> sprintf "%s (%s)" (DotNet.testCounts result) detail
+                | Error message -> sprintf "%s; %s" (DotNet.testCounts result) message
 
-        Console.Out.WriteLine(sprintf "codec: %s" (describe codec))
-        Console.Out.WriteLine(sprintf "host: %s" (describe host))
+        for name, result, egress in results do
+            Console.Out.WriteLine(sprintf "%s: %s" name (describe (result, egress)))
 
-        if not (acceptable codec) then
-            for line in Output.failLines (Output.combined codec.Stdout codec.Stderr) do
-                Console.Error.WriteLine(line)
+            if not (acceptable result) then
+                for line in Output.failLines (Output.combined result.Stdout result.Stderr) do
+                    Console.Error.WriteLine(line)
+            elif result.ExitCode <> 8 then
+                match egress with
+                | Ok _ -> ()
+                | Error message -> Console.Error.WriteLine(sprintf "%s egress: %s" name message)
 
-        if not (acceptable host) then
-            for line in Output.failLines (Output.combined host.Stdout host.Stderr) do
-                Console.Error.WriteLine(line)
+        let passed =
+            results
+            |> List.forall (fun (_, result, egress) ->
+                acceptable result
+                && (result.ExitCode = 8 || (match egress with Ok _ -> true | Error _ -> false)))
 
-        if acceptable codec && acceptable host then 0 else 1
+        if passed then 0 else 1
 
     let private runTests (root: string) (testFilter: string option) (aot: bool) : int =
         if not aot then
@@ -247,6 +269,18 @@ module Cli =
                 Console.Error.WriteLine(line)
 
             if outcome.Passed then 0 else 1
+
+    let private runTestEgress (root: string) (expectDenied: bool) : int =
+        let outcome = TestEgress.run root (Host.hostRuntimeIdentifier ()) (expectDenied || TestEgress.isDeniedMode ())
+
+        for line in outcome.Lines do
+            Console.Out.WriteLine(line)
+
+        Console.Out.WriteLine(
+            (if outcome.Passed then "TEST-EGRESS: PASS (" else "TEST-EGRESS: FAIL (") + outcome.Detail + ")"
+        )
+
+        if outcome.Passed then 0 else 1
 
     let private runPublish (root: string) (rid: string option) : int =
         match validateRid rid with
@@ -398,12 +432,16 @@ module Cli =
 
                 1
         | TestCommand(testFilter, aot) -> runTests root testFilter aot
+        | TestEgressCommand expectDenied -> runTestEgress root expectDenied
         | PublishCommand rid -> runPublish root rid
         | SmokeCommand(rid, reusePublished) -> runSmoke root rid reusePublished
         | MockCommand arguments -> runMock root arguments
         | GuardCommand name ->
             let findings = GuardRegistry.scan root name
-            findings |> List.map GuardRegistry.format |> reportFindings (name.ToUpperInvariant ())
+            let summary = GuardRegistry.summary root name
+            let code = findings |> List.map GuardRegistry.format |> reportFindings (name.ToUpperInvariant ())
+            if summary <> "" then Console.Out.WriteLine("  " + summary)
+            code
         | DependencyBinariesCommand directory ->
             let path = directory |> Option.map (fun value -> Path.GetFullPath(value, root))
                                  |> Option.defaultValue (Publish.outputDirectory root (Host.hostRuntimeIdentifier ()))
@@ -424,23 +462,31 @@ module Cli =
         | FormatCommand -> runFormat root
         | HarnessCompileCommand -> runHarnessCompile root
         | SecretsCommand -> runSecrets root
-        | SelfTestCommand ->
-            let results = SelfTest.run root
+        | SelfTestCommand filter ->
+            let all = SelfTest.run root
+
+            let results =
+                match filter with
+                | Some value -> all |> List.filter (fun result -> result.Case = value)
+                | None -> all
 
             for result in results do
                 Console.Out.WriteLine(
-                    sprintf "%s: %s (%s)" result.Case (SelfTest.status result) result.Detail
+                    sprintf "%s %s (%s)" (SelfTest.status result) result.Case result.Detail
                 )
 
             let failed = results |> List.filter (fun result -> not result.Passed && not result.NotRun) |> List.length
             let passed = results |> List.filter (fun result -> result.Passed) |> List.length
+            let notRun = results |> List.filter (fun result -> result.NotRun) |> List.length
 
             Console.Out.WriteLine(
                 if failed = 0 then
-                    sprintf "SELF-TEST: PASS (%d passed, %d not run)" passed (results.Length - passed)
+                    sprintf "SELF-TEST: PASS (%d cases)" results.Length
                 else
                     "SELF-TEST: FAIL"
             )
+            if notRun > 0 then
+                Console.Out.WriteLine(sprintf "  %d case(s) not run" notRun)
 
             if failed = 0 then 0 else 1
         | BenchMacroCommand options ->
@@ -498,6 +544,7 @@ module Cli =
                 | "gate" -> parseGate rest
                 | "build" -> parseBuild rest
                 | "test" -> parseTest rest
+                | "test-egress" -> parseTestEgress rest
                 | "publish" -> parsePublish rest
                 | "smoke" -> parseSmoke rest
                 | "mock" -> Ok(MockCommand rest)
@@ -508,7 +555,10 @@ module Cli =
                     else
                         Error("unknown option: " + rest.Head)
                 | "secrets" -> if rest.IsEmpty then Ok SecretsCommand else Error("unknown option: " + rest.Head)
-                | "self-test" -> if rest.IsEmpty then Ok SelfTestCommand else Error("unknown option: " + rest.Head)
+                | "self-test" ->
+                    match parseOptions [ ([ "--filter" ], true) ] rest with
+                    | Error message -> Error message
+                    | Ok values -> Ok(SelfTestCommand(find "--filter" values))
                 | "dependency-guard" ->
                     match rest with
                     | [ "--binaries" ] -> Ok(DependencyBinariesCommand None)

@@ -1,0 +1,7 @@
+commit: 090d7de746458a2328c85e1d769ca82cb766fd52
+command: dotnet fsi build.fsx self-test --filter evidence-guard.fail-not-run
+mutation: .harness/EvidenceGuard.fs:732
+-                 if redNotRun || greenNotRun || (linkTarget row.RedCell).IsNone || (linkTarget row.GreenCell).IsNone then
++                 if false then
+FAIL evidence-guard.fail-not-run (0 findings)
+SELF-TEST: FAIL

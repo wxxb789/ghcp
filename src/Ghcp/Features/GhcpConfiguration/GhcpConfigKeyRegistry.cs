@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Ghcp.Kernel.JsonText;
 
 namespace Ghcp.Features.GhcpConfiguration;
 
@@ -128,6 +129,7 @@ public static class GhcpConfigKeyRegistry
     private static ModelFallbackConfig ParseModelFallback(JsonElement value)
     {
         ConfigJson.EnsureObject(value, "modelFallback");
+        ConfigJson.EnsureReadableNames(value, "modelFallback");
         return new ModelFallbackConfig(
             OptionalText(value, "claudeOpus"),
             OptionalText(value, "claudeSonnet"),
@@ -145,6 +147,7 @@ public static class GhcpConfigKeyRegistry
         foreach (JsonElement item in value.EnumerateArray())
         {
             ConfigJson.EnsureObject(item, "responsesApiParameterFilters[]");
+            ConfigJson.EnsureReadableNames(item, "responsesApiParameterFilters[]");
             JsonElement models = ConfigJson.RequiredProperty(item, "models", "responsesApiParameterFilters[]");
             JsonElement parameters = ConfigJson.RequiredProperty(item, "params", "responsesApiParameterFilters[]");
 
@@ -167,6 +170,7 @@ public static class GhcpConfigKeyRegistry
         foreach (JsonElement item in value.EnumerateArray())
         {
             ConfigJson.EnsureObject(item, "modelRewrites[]");
+            ConfigJson.EnsureReadableNames(item, "modelRewrites[]");
             rewrites.Add(new ModelRewrite(
                 ConfigJson.Text(ConfigJson.RequiredProperty(item, "from", "modelRewrites[]"), "modelRewrites[].from"),
                 ConfigJson.Text(ConfigJson.RequiredProperty(item, "to", "modelRewrites[]"), "modelRewrites[].to")));
@@ -182,14 +186,19 @@ public static class GhcpConfigKeyRegistry
 
         foreach (JsonProperty property in value.EnumerateObject())
         {
-            string effort = ConfigJson.Text(property.Value, "modelReasoningEfforts." + property.Name);
+            if (!JsonText.TryReadName(property, out string name))
+            {
+                throw new ConfigFieldException("a modelReasoningEfforts key is not valid UTF-16");
+            }
+
+            string effort = ConfigJson.Text(property.Value, "modelReasoningEfforts." + name);
             if (!ReasoningEfforts.Contains(effort, StringComparer.Ordinal))
             {
                 throw new ConfigFieldException(
-                    $"expected one of {string.Join(", ", ReasoningEfforts)} for modelReasoningEfforts.{property.Name}");
+                    $"expected one of {string.Join(", ", ReasoningEfforts)} for modelReasoningEfforts.{name}");
             }
 
-            efforts[property.Name] = effort;
+            efforts[name] = effort;
         }
 
         return efforts;
@@ -198,15 +207,18 @@ public static class GhcpConfigKeyRegistry
     private static M365Config ParseM365(JsonElement value)
     {
         ConfigJson.EnsureObject(value, "m365");
+        ConfigJson.EnsureReadableNames(value, "m365");
 
         string? account = OptionalText(value, "account");
         string? upn = OptionalText(value, "upn");
-        Uri? endpoint = value.TryGetProperty("endpoint", out JsonElement endpointElement)
-            ? M365EndpointSchema.Parse(endpointElement)
-            : null;
+        JsonElement endpointElement = ConfigJson.OptionalProperty(value, "endpoint");
+        Uri? endpoint = endpointElement.ValueKind == JsonValueKind.Undefined
+            ? null
+            : M365EndpointSchema.Parse(endpointElement);
 
         List<Uri>? endpoints = null;
-        if (value.TryGetProperty("endpoints", out JsonElement endpointsElement))
+        JsonElement endpointsElement = ConfigJson.OptionalProperty(value, "endpoints");
+        if (endpointsElement.ValueKind != JsonValueKind.Undefined)
         {
             if (endpointsElement.ValueKind != JsonValueKind.Array)
             {
@@ -228,9 +240,10 @@ public static class GhcpConfigKeyRegistry
         var extensions = new Dictionary<string, JsonElement>(StringComparer.Ordinal);
         foreach (JsonProperty property in value.EnumerateObject())
         {
-            if (property.Name is not ("account" or "upn" or "endpoint" or "endpoints"))
+            string name = property.Name;
+            if (name is not ("account" or "upn" or "endpoint" or "endpoints"))
             {
-                extensions[property.Name] = property.Value.Clone();
+                extensions[name] = property.Value.Clone();
             }
         }
 
