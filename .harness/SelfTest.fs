@@ -478,6 +478,7 @@ module SelfTest =
                 ()
 
     let private initGitTree (root: string) : unit =
+        writeFixtureFile root ".harness/evidence-legacy.txt" "# no legacy evidence in this history\n"
         runGit root [ "init"; "-q"; "-b"; "main" ] |> ignore
 
     let private commitAll (root: string) (subject: string) : string =
@@ -551,7 +552,7 @@ module SelfTest =
             let baseCommit = commitAll tree "chore: base"
             writeFixtureFile tree ".harness/evidence-frozen.txt" "0044-frozen-head-fixture\n"
             writeFixtureFile tree "docs/evidence/0044-frozen-head-fixture.md"
-                "## Mutation proofs\n\n| Id | Mutation | Test | Red log | Green log | Result |\n|---|---|---|---|---|---|\n| `case` | `.harness/Fixture.fs:1` changes the value | `harness:fixture.case` | [red](mutations/case.red.txt) | [green](mutations/case.green.txt) | red |\n"
+                "## Mutation proofs\n\n| Id | Mutation | Test | Red log | Green log | Result |\n|---|---|---|---|---|---|\n| `case` | `.harness/Fixture.fs:1` changes the value | `harness:fixture.case` | [red](0044-frozen-head-fixture/mutations/case.red.txt) | [green](0044-frozen-head-fixture/mutations/case.green.txt) | red |\n"
             writeFixtureFile tree "docs/evidence/0044-frozen-head-fixture/mutations/case.red.txt"
                 (sprintf "commit: %s\ncommand: dotnet fsi build.fsx self-test\nmutation: .harness/Fixture.fs:1\n- let value = 2\n+ let value = 3\n\nFAIL fixture.case (detail)\nSELF-TEST: FAIL (1 cases)\n" baseCommit)
             writeFixtureFile tree "docs/evidence/0044-frozen-head-fixture/mutations/case.green.txt"
@@ -574,7 +575,7 @@ module SelfTest =
             writeFixtureFile tree "docs/design.md"
                 "# design\n\n| Goal | Title | Status | Prerequisite |\n|---|---|---|---|\n| [0042](../goals/0042-squash-goal.md) | Fixture | Done | none |\n"
             writeFixtureFile tree "docs/evidence/0042-squash-goal.md"
-                "## Mutation proofs\n\n| Id | Mutation | Test | Red log | Green log | Result |\n|---|---|---|---|---|---|\n| `case` | `.harness/Fixture.fs:1` changes the value | `harness:fixture.case` | [red](mutations/case.red.txt) | [green](mutations/case.green.txt) | red |\n"
+                "## Mutation proofs\n\n| Id | Mutation | Test | Red log | Green log | Result |\n|---|---|---|---|---|---|\n| `case` | `.harness/Fixture.fs:1` changes the value | `harness:fixture.case` | [red](0042-squash-goal/mutations/case.red.txt) | [green](0042-squash-goal/mutations/case.green.txt) | red |\n"
             writeFixtureFile tree "docs/evidence/0042-squash-goal/mutations/case.red.txt"
                 (sprintf "commit: %s\ncommand: dotnet fsi build.fsx self-test\nmutation: .harness/Fixture.fs:1\n- let value = 1\n+ let value = 9\n\nFAIL fixture.case (detail)\nSELF-TEST: FAIL (1 cases)\n" logCommit)
             writeFixtureFile tree "docs/evidence/0042-squash-goal/mutations/case.green.txt"
@@ -602,8 +603,8 @@ module SelfTest =
             let baseCommit = commitAll tree "feat: Goal 0041 merged goal (#8)"
             writeFixtureFile tree ".harness/evidence-frozen.txt" "0041-merged-goal\n0042-unmerged-goal\n"
             commitAll tree "docs: freeze list" |> ignore
-            let baseInfo = withEvidenceBase (Some baseCommit) (fun () -> EvidenceGuard.resolveBase tree)
-            let frozen, bootstrap = EvidenceGuard.frozenFor tree baseInfo
+            let baseInfo = withEvidenceBase (Some baseCommit) (fun () -> EvidenceLifecycle.resolveBase tree)
+            let frozen, bootstrap = EvidenceLifecycle.frozenFor tree baseInfo
             let rules = withEvidenceBase (Some baseCommit) (fun () -> evidenceRulesAt tree)
             frozen = [ "0041-merged-goal" ] && bootstrap && rules.IsEmpty,
             sprintf "frozen=[%s] bootstrap=%b rules=[%s]" (String.concat ", " frozen) bootstrap (String.concat ", " rules)
@@ -645,47 +646,6 @@ module SelfTest =
            formatRules missingRules)
           ("evidence-guard.bootstrap", bootstrapPassed, bootstrapDetail) ]
 
-    let private evidenceBaseCases () : (string * bool * string) list =
-        let envTree = evidenceTempTree "base-env"
-        let warnTree = evidenceTempTree "base-warn"
-
-        let envCase =
-            try
-                writeFixtureFile envTree "README.md" "fixture\n"
-                initGitTree envTree
-                let first = commitAll envTree "chore: one"
-                writeFixtureFile envTree "README.md" "fixture two\n"
-                let second = commitAll envTree "chore: two"
-                runGit envTree [ "update-ref"; "refs/remotes/origin/main"; second ] |> ignore
-                let baseInfo = withEvidenceBase (Some first) (fun () -> EvidenceGuard.resolveBase envTree)
-                ("evidence-base.env-wins",
-                 baseInfo.BaseCommit = Some first && baseInfo.MergeBase = Some first && baseInfo.Source = "env" && not baseInfo.Unresolved,
-                 sprintf "base=%A" baseInfo)
-            finally
-                deleteTreeIfPresent envTree
-
-        let warnCase =
-            try
-                writeFixtureFile warnTree "README.md" "fixture\n"
-                initGitTree warnTree
-                commitAll warnTree "chore: trunk" |> ignore
-                runGit warnTree [ "branch"; "-M"; "trunk" ] |> ignore
-                let passed, detail =
-                    withEvidenceBase None (fun () ->
-                        let baseInfo = EvidenceGuard.resolveBase warnTree
-                        let frozen, _ = EvidenceGuard.frozenFor warnTree baseInfo
-                        let summary = EvidenceGuard.summary warnTree
-                        let rules = evidenceRulesAt warnTree
-                        baseInfo.Unresolved && baseInfo.MergeBase.IsNone && frozen.IsEmpty
-                        && summary.Contains("WARN evidence base unresolved; nothing frozen", StringComparison.Ordinal)
-                        && rules.IsEmpty,
-                        summary)
-                ("evidence-base.unset-warn", passed, detail)
-            finally
-                deleteTreeIfPresent warnTree
-
-        [ envCase; warnCase ]
-
     let run (root: string) : SelfTestResult list =
         let results = ResizeArray<SelfTestResult>()
         let locTree = createLocFixtures ()
@@ -702,6 +662,8 @@ module SelfTest =
 
             let namingRules (caseName: string) =
                 NamingGuard.scan (fixtureRoot root "naming" caseName) |> List.map (fun finding -> finding.Rule)
+
+            let evidenceCases = SelfTestEvidence.cases root
 
             let locPass = locRules "pass"
             record "loc.pass" locPass.IsEmpty (formatRules locPass)
@@ -755,7 +717,14 @@ module SelfTest =
                             GuardRegistry.scanTree (fixtureRoot root guard "pass") guard
                             |> List.map (fun finding -> finding.Rule)
 
-                    record (sprintf "%s.pass" guard) rules.IsEmpty (formatRules rules)
+                    let ownedPassCases =
+                        if guard = "evidence-guard" then evidenceCases |> List.filter SelfTestEvidence.provesPass
+                        else []
+                    let errors =
+                        ownedPassCases |> List.choose (fun (name, passed, detail) ->
+                            if passed then None else Some(name + ": " + detail))
+                    record (sprintf "%s.pass" guard) (rules.IsEmpty && errors.IsEmpty)
+                        (String.concat "; " (formatRules rules :: errors))
 
             let binaries = Path.Combine(locTree, "dependency-binaries")
             Directory.CreateDirectory binaries |> ignore
@@ -801,8 +770,7 @@ module SelfTest =
             for caseName, passed, detail in evidenceExtraCases root do
                 record caseName passed detail
 
-            for caseName, passed, detail in evidenceBaseCases () do
-                record caseName passed detail
+            for caseName, passed, detail in evidenceCases do record caseName passed detail
 
             let lines = Repo.lineCount (Path.Combine(root, "build.fsx"))
             record "harness.dispatch-loc" (lines <= 30) (sprintf "build.fsx: %d lines (cap 30)" lines)

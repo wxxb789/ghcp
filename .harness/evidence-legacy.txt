@@ -1,8 +1,8 @@
 # Evidence files written before the 0002c mutation-evidence log format.
 # Listed files are checked only for the absence of a canonical `## Mutation proofs` table.
-0001-walking-skeleton.md
-0002-harness-completion.md
-0003-github-auth-token-lifecycle.md
-0019-m365-broker-chain-winrt.md
-m365-auth-aot-spike.md
-0002b-test-egress-guard.md # rejected under 0002c: MUT.format, MUT.commit-unknown
+0001-walking-skeleton.md # pre-format, merged
+0002-harness-completion.md # pre-format, merged
+0003-github-auth-token-lifecycle.md # pre-format, merged (#6)
+0019-m365-broker-chain-winrt.md # pre-format mutation table, merged (#8)
+m365-auth-aot-spike.md # pre-format spike notes, merged
+0002b-test-egress-guard.md # merged (#11); rejected under 0002c: MUT.format, MUT.commit-unknown

@@ -448,7 +448,6 @@ module WorkflowGuard =
                     | Some jobHeader ->
                         let body = blockAfter jobsSection jobHeader
                         let bodyText = body |> List.map (fun line -> line.Trimmed) |> String.concat "\n"
-
                         let runsOn =
                             body
                             |> List.tryPick (fun line ->
@@ -492,7 +491,6 @@ module WorkflowGuard =
                     | None -> add "WF.guards-full-history" path 1 "no guards job"
                     | Some guardsHeader ->
                         let body = blockAfter jobsSection guardsHeader
-                        let bodyText = body |> List.map (fun line -> line.Trimmed) |> String.concat "\n"
 
                         let checkouts =
                             body
@@ -525,10 +523,36 @@ module WorkflowGuard =
                                 "guards job must set GHCP_EVIDENCE_BASE from github.event.pull_request.base.sha"
 
                         let resolvesBase =
-                            bodyText.Contains("GHCP_EVIDENCE_BASE", StringComparison.Ordinal)
-                            && bodyText.Contains("GITHUB_ENV", StringComparison.Ordinal)
-                            && bodyText.Contains("origin/main", StringComparison.Ordinal)
-                            && bodyText.Contains("HEAD", StringComparison.Ordinal)
+                            body
+                            |> List.tryFind (fun line -> tryKeyValue line.Trimmed = Some("steps", ""))
+                            |> Option.exists (fun steps ->
+                                let stepLines =
+                                    body
+                                    |> List.skipWhile (fun line -> line.Number <= steps.Number)
+                                    |> List.takeWhile (fun line ->
+                                        line.Trimmed = "" || line.Indent > steps.Indent
+                                        || (line.Indent = steps.Indent && line.Trimmed.StartsWith("- ", StringComparison.Ordinal)))
+                                let itemIndent =
+                                    stepLines |> List.tryFind (fun line -> line.Trimmed.StartsWith("- ", StringComparison.Ordinal))
+                                    |> Option.map (fun line -> line.Indent)
+                                stepLines
+                                |> List.filter (fun line ->
+                                    Some line.Indent = itemIndent && line.Trimmed.StartsWith("- ", StringComparison.Ordinal))
+                                |> List.exists (fun item ->
+                                    let window = stepWindow stepLines item
+                                    let first = { item with Indent = item.Indent + 2; Trimmed = listItemContent item.Trimmed }
+                                    first :: window
+                                    |> List.exists (fun line ->
+                                        match tryKeyValue line.Trimmed with
+                                        | Some("run", value) when line.Indent = first.Indent ->
+                                            let script =
+                                                if value.StartsWith("|", StringComparison.Ordinal) || value.StartsWith(">", StringComparison.Ordinal) then
+                                                    blockAfter window line |> List.map (fun source -> source.Trimmed) |> String.concat "\n"
+                                                else value
+                                            [ "GHCP_EVIDENCE_BASE"; "GITHUB_ENV"; "origin/main"; "HEAD" ]
+                                            |> List.forall (fun token -> script.Contains(token, StringComparison.Ordinal))
+                                            |> fun hasTokens -> hasTokens && not (script.Contains("${{", StringComparison.Ordinal))
+                                        | _ -> false)))
 
                         if not resolvesBase then
                             add

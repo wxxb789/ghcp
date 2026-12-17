@@ -42,7 +42,7 @@ This table is the single source; `AGENTS.md` links here and goals name the subse
 | `secret-log-guard` | `[LoggerMessage]` templates and `Log*` calls contain no `token`/`tokens`, `authorization`, `bearer`, `password`, `prompt`, `body` placeholder words (project-wide `const string` templates resolved; only the named counter placeholders allowlisted) | 0002 |
 | `secrets` | `gitleaks dir` over tracked files; `SKIP` locally if gitleaks is absent, required when `CI=true` | 0002 |
 | `egress-guard` | `EGRESS.detector-missing`: every `tests/*/*.csproj` referencing TUnit has a `ProjectReference` to `tests/Ghcp.TestEgress` | 0002b |
-| `evidence-guard` | mutation evidence rules `MUT.*` over `docs/evidence/`, plus the goal-lifecycle check (section "0002c delivery notes"); the pass detail names the merge base, source, canonical table count and red row count, and prints base-resolution and squash-title warnings | 0002c |
+| `evidence-guard` | mutation evidence rules `MUT.*` over `docs/evidence/`, plus the goal-lifecycle check (section "0002c delivery notes"); the detail names the merge base and source, counts canonical tables, red rows and HEAD-line fallbacks, and lists admitted shared signatures | 0002c |
 | `format` | `dotnet format --verify-no-changes` | 0002 |
 | `deprecated-field-guard [--captures <dir>]` | decision 15: fails if any captured upstream request contains a field on its wire's (and target version's) list in `.harness/deprecated-fields.json` (canonical-ir.md section 4). Default mode scans checked-in expected-upstream fixtures, which declare their upstream wire in the file name: `tests/**/Fixtures/**/<case>.out.<wire>.json` and `bench/scenarios/**/upstream.<wire>.json`, `<wire>` = `chat`, `responses` or `messages` (a translated Messages -> Chat case is `.out.chat.json`). `--captures` scans mock capture files, taking the wire from the captured request path (`/chat/completions`, `/responses`, `/v1/messages`). Zero scanned files is a failure, and `self-test` asserts a non-zero count | 0005 (Chat list, both modes), 0006 (Messages list), 0008 (Responses list) |
 | `self-test` | each guard against `.harness/fixtures/<guard>/{pass,fail}/` trees; optional `--filter <case>` runs and prints one exact case (used by evidence mutation logs) | 0001 (loc, naming), 0002 (rest), 0002c (`--filter`, evidence fixtures) |
@@ -375,15 +375,20 @@ Design:
   `[... <n> lines trimmed ...]`. Headers, result lines, failure assertion blocks and the summary are
   never trimmed.
 - Table: `## Mutation proofs` with `| Id | Mutation | Test | Red log | Green log | Result |`.
+  - The log cells link to `<goal>/mutations/<Id>.{red,green}.txt` relative to the evidence file.
+    Only these two columns may link mutation logs in non-legacy evidence.
   - `Test` holds `<Namespace>.<Class>.<Method>`, or `...<Method>(<args>)` exactly as TUnit displays
     a parameterized case, or `harness:<case>`.
   - A row without logs says `not run`.
 - Rules: `MUT.log-missing`, `MUT.log-name`, `MUT.not-run`, `MUT.orphan-log`, `MUT.format`,
   `MUT.single-change`, `MUT.mutation-cell`, `MUT.commit-unknown`, `MUT.old-text` (line `<line>` of
   `git show <commit>:<path>` equals `<old>`), `MUT.header-mismatch`, `MUT.test-name`,
-  `MUT.red-not-failed`, `MUT.green-not-passed`, `MUT.duplicate-output` (signature over the
-  never-trimmed lines), `MUT.size`, `MUT.noncanonical-table`, `MUT.lifecycle`, `MUT.base-unresolved`. Goal 0002c holds the
-  definition table.
+  `MUT.red-not-failed`, `MUT.green-not-passed`, `MUT.duplicate-output`, `MUT.size`,
+  `MUT.noncanonical-table`, `MUT.legacy-entry`, `MUT.lifecycle`, `MUT.base-unresolved`. Goal 0002c
+  holds the definition table. Each cite needs exactly one column-0 result in each run. Red
+  signatures sort normalized result entries (including failure assertions) before appending the
+  summary. A shared signature requires explicit annotations on distinct, otherwise valid
+  single-failure proofs in the same file; it is never admissible for a group run.
 - Frozen goals, listed in `.harness/evidence-frozen.txt` and read at `git merge-base HEAD <base>`,
   skip only the `git show` rules.
   - The base is `GHCP_EVIDENCE_BASE`, else `origin/main`, else `main`. CI sets it to the PR base SHA
@@ -402,15 +407,22 @@ Design:
   with changed lines at HEAD), so its header was renamed to the legacy form
   `| Id | Mutation | Test | Red log | Green log | Result (pre-0002c) |` and its mutations were not
   re-run. Legacy mutation directories are excluded from the orphan and duplicate-output scans.
-- Implementation (`.harness/EvidenceGuard.fs`): log links resolve relative to
-  `docs/evidence/<goal>/`; `git` runs only when `.git` exists at the scanned root and results are
-  cached per process. `self-test` materializes git-history fixtures in the OS temp dir (`pass`,
+  Every legacy entry needs a reason and an already-merged file at the merge base. After bootstrap
+  the list may shrink but cannot gain entries.
+- Implementation: `EvidenceGuard.fs` reads tables and checks rows, `EvidenceLog.fs` parses logs and
+  computes signatures, and `EvidenceLifecycle.fs` resolves history and legacy admission. `git`
+  runs only when `.git` exists at the scanned root. `self-test` materializes history fixtures in the OS temp dir (`pass`,
   `fail-old-text`, `fail-frozen-at-head-only`, `squash-history`, `bootstrap`, `evidence-base.*`)
   and deletes them afterwards. `workflow-guard` adds `WF.guards-full-history`: the `guards` job
   checks out with `fetch-depth: 0`, sets `GHCP_EVIDENCE_BASE` from
   `github.event.pull_request.base.sha` on PRs, and resolves `HEAD` (main push/dispatch) or
-  `origin/main` (other refs) into `$GITHUB_ENV`; fixtures `fail-shallow-guards` and
-  `fail-no-evidence-base`.
+  `origin/main` (other refs) into `$GITHUB_ENV` within one `run:` block. The ref is passed via
+  `env.REF`; the resolver script cannot interpolate a GitHub expression.
+- Migration: 0004 merges first and keeps its canonical evidence. After rebase, re-run only
+  rejected rows with a case-scoped TUnit filter. 0004b, 0004c and 0019a rebase after 0002c,
+  consolidate log links in the canonical table, and re-run rows still rejected by the guard.
+  The [goal contract](../../goals/0002c-mutation-evidence-guard.md#migrating-in-flight-goals)
+  gives the order and the 0004 fallback.
 - Limit: the guard proves each log is consistent, unique and anchored to a real line at a real
   commit, not that the run happened. Reviewers still re-run one row.
 
@@ -453,7 +465,9 @@ every merged goal at its base: `0001`, `0002`, `0003`, `0019`, plus `0002b` once
 | `Smoke.fs` | AOT binary smoke runner |
 | `BenchMacro.fs`, `BenchStatistics.fs`, `BenchCompare.fs`, `BenchReport.fs`, `BenchMicro.fs` | `bench macro` orchestration, bootstrap CIs and floors, `bench compare`, `bench report` rendering, `bench micro` |
 | `TestEgress.fs`, `EgressGuard.fs` | canary run + egress report evaluation, the detector-reference guard (0002b) |
-| `EvidenceGuard.fs` | mutation evidence guard and goal-lifecycle check (0002c) |
+| `EvidenceGuard.fs` | mutation evidence table and row checks (0002c) |
+| `EvidenceLifecycle.fs` | evidence merge base, frozen goals, legacy admission and lifecycle (0002c) |
+| `EvidenceLog.fs` | log format, results, assertion blocks and duplicate signatures (0002c) |
 | `Gate.fs` | check registry, groups, statuses `PASS/FAIL/SKIP` |
 | `Cli.fs` | argument parsing and dispatch |
 

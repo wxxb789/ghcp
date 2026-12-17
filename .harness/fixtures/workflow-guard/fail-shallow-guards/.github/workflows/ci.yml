@@ -26,10 +26,11 @@ jobs:
       - name: Resolve evidence base
         env:
           GHCP_EVIDENCE_BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || '' }}
+          REF: ${{ github.ref }}
         run: |
           if [ -n "${GHCP_EVIDENCE_BASE:-}" ]; then
             echo "GHCP_EVIDENCE_BASE=${GHCP_EVIDENCE_BASE}" >> "$GITHUB_ENV"
-          elif [ "${{ github.ref }}" = "refs/heads/main" ]; then
+          elif [ "$REF" = "refs/heads/main" ]; then
             echo "GHCP_EVIDENCE_BASE=HEAD" >> "$GITHUB_ENV"
           else
             echo "GHCP_EVIDENCE_BASE=origin/main" >> "$GITHUB_ENV"

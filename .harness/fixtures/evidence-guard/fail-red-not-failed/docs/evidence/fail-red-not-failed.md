@@ -2,4 +2,4 @@
 
 | Id | Mutation | Test | Red log | Green log | Result |
 |---|---|---|---|---|---|
-| `case` | `.harness/Fixture.fs:1` changes the value | `Ns.Class.Method` | [red](mutations/case.red.txt) | [green](mutations/case.green.txt) | red |
+| `case` | `.harness/Fixture.fs:1` changes the value | `Ns.Class.Method` | [red](fail-red-not-failed/mutations/case.red.txt) | [green](fail-red-not-failed/mutations/case.green.txt) | red |

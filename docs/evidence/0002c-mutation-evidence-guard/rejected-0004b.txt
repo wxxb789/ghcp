@@ -1,10 +1,34 @@
-converted red logs: 29 (missing green: 0)
-temp tree: Q:\.tools\.temp\ghcp-0004b-converted-b2b3316603ab4e68b33b8593746d5c70
-total findings: 74
-duplicate-output findings: 16
-findings by rule: MUT.duplicate-output=16, MUT.orphan-log=58
-  MUT.duplicate-output docs/evidence/0004b-mutation-logs-rejected/mutations/A2-constant.red.txt:0 same result/summary signature as docs/evidence/0004b-mutation-logs-rejected/mutations/A1-precedence-swap.red.txt
-  MUT.duplicate-output docs/evidence/0004b-mutation-logs-rejected/mutations/A3-status-check.red.txt:0 same result/summary signature as docs/evidence/0004b-mutation-logs-rejected/mutations/A1-precedence-swap.red.txt
-  MUT.duplicate-output docs/evidence/0004b-mutation-logs-rejected/mutations/A4-trim-removed.red.txt:0 same result/summary signature as docs/evidence/0004b-mutation-logs-rejected/mutations/A1-precedence-swap.red.txt
-  MUT.duplicate-output docs/evidence/0004b-mutation-logs-rejected/mutations/A5-first-line-only.red.txt:0 same result/summary signature as docs/evidence/0004b-mutation-logs-rejected/mutations/A1-precedence-swap.red.txt
-  MUT.duplicate-output docs/evidence/0004b-mutation-logs-rejected/mutations/B2-no-read-cap.red.txt:0 same result/summary signature as docs/evidence/0004b-mutation-logs-rejected/mutations/B1-deadline-50s.red.txt
+Goal 0002c r1: F# signature calibration, 2026-12-17
+Algorithm: EvidenceLog.resultSignature, plus EvidenceGuard.scan on a temporary
+canonical projection of the rejected batch. Source result bodies were unchanged.
+
+Rejected 0004b, 29 red bodies, six collision groups:
+A1/A2/A3/A4/A5
+B1/B2/B3/B4/B5
+C1/C2/C3/C4/C5
+D1/D4
+D2/D3
+E1/E2/E4
+
+Without annotations: MUT.duplicate-output=22, MUT.green-not-passed=29, MUT.test-name=9.
+With annotations on every colliding member: the same 22+29+9 findings.
+The 22 duplicate findings cover all 20 group-run members and D2/D3. The sample's
+raw green bodies and synthetic citations do not satisfy the separate acceptance
+rules; D2/D3 is not evidence that annotated valid single failures are rejected.
+fail-shared-signature-group isolates the multiple-failure rule from the other checks.
+
+Honest 0004b, 50 red bodies: C2/I1, C3/I3, D2/D6.
+0004 at 5142f9d: 64 tracked red logs, 0 collisions.
+0004 at 010377081520ee2d1524789a25d7c73897c842fe: 65 tracked red logs, 0 collisions.
+0002c: 20 red logs, 0 collisions. 0002b: 20 red logs, 0 collisions.
+The contract's 65-log count matches the later 0004 head, not the tracked set at 5142f9d.
+
+In-flight: EvidenceGuard.scan on temporary, uncommitted merges with 090d7de plus
+the fix tree's evidence. Non-evidence conflicts used 0002c's working files for
+this scan. No lane files or refs were changed.
+0004b 3372a200b798e15bdb1031b1af29b4bc1b2f2e84: MUT.noncanonical-table=4
+  3 lane-owned, 1 inherited from 0004.
+0004c 594df55bdd33245b4787cd14950b9863771ece32: MUT.noncanonical-table=2
+  1 lane-owned, 1 inherited from 0004.
+0019a 539ff4a07623d37067857644d044e6d33491b07f: MUT.noncanonical-table=4
+  2 lane-owned, 1 inherited from 0004, 1 inherited from 0004c.

@@ -2,4 +2,4 @@
 
 | Id | Mutation | Test | Red log | Green log | Result |
 |---|---|---|---|---|---|
-| `case` | changes the value | `harness:fixture.case` | [red](mutations/case.red.txt) | [green](mutations/case.green.txt) | red |
+| `case` | changes the value | `harness:fixture.case` | [red](fail-mutation-cell/mutations/case.red.txt) | [green](fail-mutation-cell/mutations/case.green.txt) | red |

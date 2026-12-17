@@ -1,3 +1,1 @@
 # Ratcheted files: path<TAB>line count. A listed file may shrink but not grow.
-.harness/EvidenceGuard.fs	998
-.harness/SelfTest.fs	812
