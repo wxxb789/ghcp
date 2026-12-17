@@ -1,162 +1,89 @@
-commit: 83ef7c154a501c7b8cff2dc68f1d8298a1782072
-command: env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 timeout 240 dotnet test tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release -p:RestoreLockedMode=true -- --treenode-filter "/*/*/ConfigCommandTests/VerboseDumpMasksEditorVersionUrlUserInfoOnBothStreams*"
+commit: 6ebaddb007d879fd65dfc1907f6d66ec7c8e7878
+command: env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 timeout 240 dotnet test tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release -p:RestoreLockedMode=true -- --treenode-filter "/*/*/ConfigCommandTests/VerboseDumpMasksEditorVersionUrlUserInfoOnBothStreams*" --output detailed --show-test-results all
 mutation: src/Ghcp/Features/GhcpConfiguration/GhcpOptionsDump.cs:64
 -         return Uri.TryCreate(value, UriKind.Absolute, out Uri? uri) ? MaskUserInfo(uri) : Redacted;
 +         return Uri.TryCreate(value, UriKind.Absolute, out Uri? uri) ? MaskUserInfo(uri) : value;
-
-Running tests from Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
-failed VerboseDumpMasksEditorVersionUrlUserInfoOnBothStreams(/u:SECRETPW@host/x, <redacted>) (770ms)
+Running tests from Q:\.tools\.temp\wt-0004-rerun\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+[... 672 lines trimmed ...]
+passed VerboseDumpMasksEditorVersionUrlUserInfoOnBothStreams(\\host\u:SECRETPW@x, <redacted>) (765ms)
+[... 52 lines trimmed ...]
+passed VerboseDumpMasksEditorVersionUrlUserInfoOnBothStreams(https://h:8443/p, https://h:8443/p) (765ms)
+[... 52 lines trimmed ...]
+passed VerboseDumpMasksEditorVersionUrlUserInfoOnBothStreams(C:\u:SECRETPW@x, <redacted>) (765ms)
+[... 52 lines trimmed ...]
+passed VerboseDumpMasksEditorVersionUrlUserInfoOnBothStreams(https://h/x#SECRETPW, https://h/x#<redacted>) (765ms)
+[... 52 lines trimmed ...]
+passed VerboseDumpMasksEditorVersionUrlUserInfoOnBothStreams(urn:u:SECRETPW, <redacted>) (765ms)
+[... 52 lines trimmed ...]
+passed VerboseDumpMasksEditorVersionUrlUserInfoOnBothStreams(https://u:x@h/x?token=SECRETPW, https://***@h/x?<redacted>) (765ms)
+[... 52 lines trimmed ...]
+passed VerboseDumpMasksEditorVersionUrlUserInfoOnBothStreams(https://editor·test/x, https://editor·test/x) (765ms)
+[... 52 lines trimmed ...]
+passed VerboseDumpMasksEditorVersionUrlUserInfoOnBothStreams(https://u:SECRETPW@editor·test/x, https://***@editor·test/x) (765ms)
+[... 86 lines trimmed ...]
+passed VerboseDumpMasksEditorVersionUrlUserInfoOnBothStreams(user:SECRETPW@proxy·example·com:8080, <redacted>) (765ms)
+[... 66 lines trimmed ...]
+passed VerboseDumpMasksEditorVersionUrlUserInfoOnBothStreams(news:u:SECRETPW@x, <redacted>) (765ms)
+[... 52 lines trimmed ...]
+failed VerboseDumpMasksEditorVersionUrlUserInfoOnBothStreams(https://u:SECRETPW@[bad/a@b, <redacted>) (775ms)
   [Test Failure] AssertionException: Expected to contain "editorVersionUrl=<redacted> (environment)"
-but received "ghcp: debug: port=58892 (command line)
+but received "ghcp: debug: port=63056 (command line)
 ghcp: debug: host=127.0.0.1 (default)
 ghcp: debug: accountType=individual (default)
 ghcp: debug: verbose=true (command line)
 ghcp: debug: upstreamProxyMode=Off (default)
-ghcp: debug: githubApiBaseUrl=http://127.0.0.1:58874/ (command line)
-ghcp: debug: githubBaseUrl=http://127.0.0.1:58874/ (command line)
-ghcp: debug: editorVersionUrl=/u:SECRETPW@host/x (environment)
-ghcp: debug: editorVersionLocalProbe=true (default)
-ghcp: debug: modelFallback.claudeOpus=claude-opus-5.5 (default)
-ghcp: debug: modelFallback.claudeSonnet=claude-sonnet-5.5 (default)
-ghcp: debug: modelFallback.claudeHaiku=claude-haiku-5.5 (default)
-ghcp: debug: githubToken=<set> (command line)
-ghcp: Failed to bind to address http://127.0.0.1:58892: address already in use.
-"
-
-at Assert.That(error).Contains($"editorVersionUrl={expected} (environment)")
-  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
-  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to contain "editorVersionUrl=<redacted> (environment)"
-  but received "ghcp: debug: port=58892 (command line)
-  ghcp: debug: host=127.0.0.1 (default)
-  ghcp: debug: accountType=individual (default)
-  ghcp: debug: verbose=true (command line)
-  ghcp: debug: upstreamProxyMode=Off (default)
-  ghcp: debug: githubApiBaseUrl=http://127.0.0.1:58874/ (command line)
-  ghcp: debug: githubBaseUrl=http://127.0.0.1:58874/ (command line)
-  ghcp: debug: editorVersionUrl=/u:SECRETPW@host/x (environment)
-  ghcp: debug: editorVersionLocalProbe=true (default)
-  ghcp: debug: modelFallback.claudeOpus=claude-opus-5.5 (default)
-  ghcp: debug: modelFallback.claudeSonnet=claude-sonnet-5.5 (default)
-  ghcp: debug: modelFallback.claudeHaiku=claude-haiku-5.5 (default)
-  ghcp: debug: githubToken=<set> (command line)
-  ghcp: Failed to bind to address http://127.0.0.1:58892: address already in use.
-  "
-  
-  at Assert.That(error).Contains($"editorVersionUrl={expected} (environment)")
-    at Ghcp.HostTests.ConfigCommandTests.VerboseDumpMasksEditorVersionUrlUserInfoOnBothStreams(String value, String expected) in Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\ConfigCommandTests.cs:246
-    at Ghcp.HostTests.ConfigCommandTests.VerboseDumpMasksEditorVersionUrlUserInfoOnBothStreams(String value, String expected) in Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\ConfigCommandTests.cs:248
-    at Ghcp.HostTests.ConfigCommandTests.VerboseDumpMasksEditorVersionUrlUserInfoOnBothStreams(String value, String expected) in Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\ConfigCommandTests.cs:248
-       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
-  Standard output
-    info: System.Net.Http.HttpClient.github.LogicalHandler[100]
-          Start processing HTTP request GET http://127.0.0.1:58874/copilot_internal/v2/token
-    info: System.Net.Http.HttpClient.github.ClientHandler[100]
-          Sending HTTP request GET http://127.0.0.1:58874/copilot_internal/v2/token
-    info: System.Net.Http.HttpClient.github.ClientHandler[101]
-          Received HTTP response headers after 187.2025ms - 200
-    info: System.Net.Http.HttpClient.github.LogicalHandler[101]
-          End processing HTTP request after 202.5721ms - 200
-    info: System.Net.Http.HttpClient.copilot.LogicalHandler[100]
-          Start processing HTTP request GET http://127.0.0.1:58874/models
-    info: System.Net.Http.HttpClient.copilot.ClientHandler[100]
-          Sending HTTP request GET http://127.0.0.1:58874/models
-    info: System.Net.Http.HttpClient.copilot.ClientHandler[101]
-          Received HTTP response headers after 9.2571ms - 200
-    info: System.Net.Http.HttpClient.copilot.LogicalHandler[101]
-          End processing HTTP request after 9.3609ms - 200
-    dbug: Microsoft.Extensions.Hosting.Internal.Host[1]
-          Hosting starting
-    dbug: Microsoft.AspNetCore.HostFiltering.HostFilteringMiddleware[7]
-          Middleware configuration started with options: {AllowedHosts = *, AllowEmptyHosts = True, IncludeFailureMessage = True}
-    dbug: Microsoft.AspNetCore.HostFiltering.HostFilteringMiddleware[0]
-          Wildcard detected, all requests with hosts will be allowed.
-    fail: Microsoft.Extensions.Hosting.Internal.Host[11]
-          Hosting failed to start
-          System.IO.IOException: Failed to bind to address http://127.0.0.1:58892: address already in use.
-           ---> Microsoft.AspNetCore.Connections.AddressInUseException: Only one usage of each socket address (protocol/network address/port) is normally permitted.
-           ---> System.Net.Sockets.SocketException (10048): Only one usage of each socket address (protocol/network address/port) is normally permitted.
-             at System.Net.Sockets.Socket.UpdateStatusAfterSocketErrorAndThrowException(SocketError error, Boolean disconnectOnFailure, String callerName)
-             at System.Net.Sockets.Socket.DoBind(EndPoint endPointSnapshot, SocketAddress socketAddress)
-             at System.Net.Sockets.Socket.Bind(EndPoint localEP)
-             at Microsoft.AspNetCore.Server.Kestrel.Transport.Sockets.SocketTransportOptions.CreateDefaultBoundListenSocket(EndPoint endpoint)
-             at Microsoft.AspNetCore.Server.Kestrel.Transport.Sockets.SocketConnectionListener.Bind()
-             Exception_EndOfInnerExceptionStack
-             at Microsoft.AspNetCore.Server.Kestrel.Transport.Sockets.SocketConnectionListener.Bind()
-             at Microsoft.AspNetCore.Server.Kestrel.Transport.Sockets.SocketTransportFactory.BindAsync(EndPoint endpoint, CancellationToken cancellationToken)
-             at Microsoft.AspNetCore.Server.Kestrel.Core.Internal.Infrastructure.TransportManager.BindAsync(EndPoint endPoint, ConnectionDelegate connectionDelegate, EndpointConfig endpointConfig, CancellationToken cancellationToken)
-             at Microsoft.AspNetCore.Server.Kestrel.Core.KestrelServerImpl.<>c__DisplayClass28_0`1.<StartAsync>g__OnBind|0(ListenOptions options, CancellationToken onBindCancellationToken)
-             at Microsoft.AspNetCore.Server.Kestrel.Core.Internal.AddressBinder.BindEndpointAsync(ListenOptions endpoint, AddressBindContext context, CancellationToken cancellationToken)
-             Exception_EndOfInnerExceptionStack
-             at Microsoft.AspNetCore.Server.Kestrel.Core.Internal.AddressBinder.BindEndpointAsync(ListenOptions endpoint, AddressBindContext context, CancellationToken cancellationToken)
-             at Microsoft.AspNetCore.Server.Kestrel.Core.ListenOptions.BindAsync(AddressBindContext context, CancellationToken cancellationToken)
-             at Microsoft.AspNetCore.Server.Kestrel.Core.Internal.AddressBinder.AddressesStrategy.BindAsync(AddressBindContext context, CancellationToken cancellationToken)
-             at Microsoft.AspNetCore.Server.Kestrel.Core.KestrelServerImpl.BindAsync(CancellationToken cancellationToken)
-             at Microsoft.AspNetCore.Server.Kestrel.Core.KestrelServerImpl.StartAsync[TContext](IHttpApplication`1 application, CancellationToken cancellationToken)
-             at Microsoft.AspNetCore.Hosting.GenericWebHostService.StartAsync(CancellationToken cancellationToken)
-             at Microsoft.Extensions.Hosting.Internal.Host.<StartAsync>b__16_1(IHostedService service, CancellationToken token)
-             at Microsoft.Extensions.Hosting.Internal.Host.ForeachService[T](IEnumerable`1 services, CancellationToken token, Boolean concurrent, Boolean abortOnFirstException, List`1 exceptions, Func`3 operation)
-    
-    
-  Error output
-failed VerboseDumpMasksEditorVersionUrlUserInfoOnBothStreams(https://u:SECRETPW@[bad/a@b, <redacted>) (771ms)
-  [Test Failure] AssertionException: Expected to contain "editorVersionUrl=<redacted> (environment)"
-but received "ghcp: debug: port=58902 (command line)
-ghcp: debug: host=127.0.0.1 (default)
-ghcp: debug: accountType=individual (default)
-ghcp: debug: verbose=true (command line)
-ghcp: debug: upstreamProxyMode=Off (default)
-ghcp: debug: githubApiBaseUrl=http://127.0.0.1:58887/ (command line)
-ghcp: debug: githubBaseUrl=http://127.0.0.1:58887/ (command line)
+ghcp: debug: githubApiBaseUrl=http://127.0.0.1:63037/ (command line)
+ghcp: debug: githubBaseUrl=http://127.0.0.1:63037/ (command line)
 ghcp: debug: editorVersionUrl=https://u:SECRETPW@[bad/a@b (environment)
 ghcp: debug: editorVersionLocalProbe=true (default)
 ghcp: debug: modelFallback.claudeOpus=claude-opus-5.5 (default)
 ghcp: debug: modelFallback.claudeSonnet=claude-sonnet-5.5 (default)
 ghcp: debug: modelFallback.claudeHaiku=claude-haiku-5.5 (default)
 ghcp: debug: githubToken=<set> (command line)
-ghcp: Failed to bind to address http://127.0.0.1:58902: address already in use.
+ghcp: Failed to bind to address http://127.0.0.1:63056: address already in use.
 "
 
 at Assert.That(error).Contains($"editorVersionUrl={expected} (environment)")
-  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  from Q:\.tools\.temp\wt-0004-rerun\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
   TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to contain "editorVersionUrl=<redacted> (environment)"
-  but received "ghcp: debug: port=58902 (command line)
+  but received "ghcp: debug: port=63056 (command line)
   ghcp: debug: host=127.0.0.1 (default)
   ghcp: debug: accountType=individual (default)
   ghcp: debug: verbose=true (command line)
   ghcp: debug: upstreamProxyMode=Off (default)
-  ghcp: debug: githubApiBaseUrl=http://127.0.0.1:58887/ (command line)
-  ghcp: debug: githubBaseUrl=http://127.0.0.1:58887/ (command line)
+  ghcp: debug: githubApiBaseUrl=http://127.0.0.1:63037/ (command line)
+  ghcp: debug: githubBaseUrl=http://127.0.0.1:63037/ (command line)
   ghcp: debug: editorVersionUrl=https://u:SECRETPW@[bad/a@b (environment)
   ghcp: debug: editorVersionLocalProbe=true (default)
   ghcp: debug: modelFallback.claudeOpus=claude-opus-5.5 (default)
   ghcp: debug: modelFallback.claudeSonnet=claude-sonnet-5.5 (default)
   ghcp: debug: modelFallback.claudeHaiku=claude-haiku-5.5 (default)
   ghcp: debug: githubToken=<set> (command line)
-  ghcp: Failed to bind to address http://127.0.0.1:58902: address already in use.
+  ghcp: Failed to bind to address http://127.0.0.1:63056: address already in use.
   "
   
   at Assert.That(error).Contains($"editorVersionUrl={expected} (environment)")
-    at Ghcp.HostTests.ConfigCommandTests.VerboseDumpMasksEditorVersionUrlUserInfoOnBothStreams(String value, String expected) in Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\ConfigCommandTests.cs:246
-    at Ghcp.HostTests.ConfigCommandTests.VerboseDumpMasksEditorVersionUrlUserInfoOnBothStreams(String value, String expected) in Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\ConfigCommandTests.cs:248
-    at Ghcp.HostTests.ConfigCommandTests.VerboseDumpMasksEditorVersionUrlUserInfoOnBothStreams(String value, String expected) in Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\ConfigCommandTests.cs:248
+    at Ghcp.HostTests.ConfigCommandTests.VerboseDumpMasksEditorVersionUrlUserInfoOnBothStreams(String value, String expected) in Q:\.tools\.temp\wt-0004-rerun\tests\Ghcp.HostTests\ConfigCommandTests.cs:246
+    at Ghcp.HostTests.ConfigCommandTests.VerboseDumpMasksEditorVersionUrlUserInfoOnBothStreams(String value, String expected) in Q:\.tools\.temp\wt-0004-rerun\tests\Ghcp.HostTests\ConfigCommandTests.cs:248
+    at Ghcp.HostTests.ConfigCommandTests.VerboseDumpMasksEditorVersionUrlUserInfoOnBothStreams(String value, String expected) in Q:\.tools\.temp\wt-0004-rerun\tests\Ghcp.HostTests\ConfigCommandTests.cs:248
        --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
   Standard output
     info: System.Net.Http.HttpClient.github.LogicalHandler[100]
-          Start processing HTTP request GET http://127.0.0.1:58887/copilot_internal/v2/token
+          Start processing HTTP request GET http://127.0.0.1:63037/copilot_internal/v2/token
     info: System.Net.Http.HttpClient.github.ClientHandler[100]
-          Sending HTTP request GET http://127.0.0.1:58887/copilot_internal/v2/token
+          Sending HTTP request GET http://127.0.0.1:63037/copilot_internal/v2/token
     info: System.Net.Http.HttpClient.github.ClientHandler[101]
-          Received HTTP response headers after 187.6773ms - 200
+          Received HTTP response headers after 179.0459ms - 200
     info: System.Net.Http.HttpClient.github.LogicalHandler[101]
-          End processing HTTP request after 202.8166ms - 200
+          End processing HTTP request after 200.0783ms - 200
     info: System.Net.Http.HttpClient.copilot.LogicalHandler[100]
-          Start processing HTTP request GET http://127.0.0.1:58887/models
+          Start processing HTTP request GET http://127.0.0.1:63037/models
     info: System.Net.Http.HttpClient.copilot.ClientHandler[100]
-          Sending HTTP request GET http://127.0.0.1:58887/models
+          Sending HTTP request GET http://127.0.0.1:63037/models
     info: System.Net.Http.HttpClient.copilot.ClientHandler[101]
-          Received HTTP response headers after 9.2262ms - 200
+          Received HTTP response headers after 9.4507ms - 200
     info: System.Net.Http.HttpClient.copilot.LogicalHandler[101]
-          End processing HTTP request after 9.3042ms - 200
+          End processing HTTP request after 9.5775ms - 200
     dbug: Microsoft.Extensions.Hosting.Internal.Host[1]
           Hosting starting
     dbug: Microsoft.AspNetCore.HostFiltering.HostFilteringMiddleware[7]
@@ -165,7 +92,7 @@ at Assert.That(error).Contains($"editorVersionUrl={expected} (environment)")
           Wildcard detected, all requests with hosts will be allowed.
     fail: Microsoft.Extensions.Hosting.Internal.Host[11]
           Hosting failed to start
-          System.IO.IOException: Failed to bind to address http://127.0.0.1:58902: address already in use.
+          System.IO.IOException: Failed to bind to address http://127.0.0.1:63056: address already in use.
            ---> Microsoft.AspNetCore.Connections.AddressInUseException: Only one usage of each socket address (protocol/network address/port) is normally permitted.
            ---> System.Net.Sockets.SocketException (10048): Only one usage of each socket address (protocol/network address/port) is normally permitted.
              at System.Net.Sockets.Socket.UpdateStatusAfterSocketErrorAndThrowException(SocketError error, Boolean disconnectOnFailure, String callerName)
@@ -191,65 +118,158 @@ at Assert.That(error).Contains($"editorVersionUrl={expected} (environment)")
     
     
   Error output
-failed VerboseDumpMasksEditorVersionUrlUserInfoOnBothStreams(@SECRETPW, <redacted>) (771ms)
+failed VerboseDumpMasksEditorVersionUrlUserInfoOnBothStreams(/u:SECRETPW@host/x, <redacted>) (775ms)
   [Test Failure] AssertionException: Expected to contain "editorVersionUrl=<redacted> (environment)"
-but received "ghcp: debug: port=58888 (command line)
+but received "ghcp: debug: port=63053 (command line)
 ghcp: debug: host=127.0.0.1 (default)
 ghcp: debug: accountType=individual (default)
 ghcp: debug: verbose=true (command line)
 ghcp: debug: upstreamProxyMode=Off (default)
-ghcp: debug: githubApiBaseUrl=http://127.0.0.1:58882/ (command line)
-ghcp: debug: githubBaseUrl=http://127.0.0.1:58882/ (command line)
+ghcp: debug: githubApiBaseUrl=http://127.0.0.1:63042/ (command line)
+ghcp: debug: githubBaseUrl=http://127.0.0.1:63042/ (command line)
+ghcp: debug: editorVersionUrl=/u:SECRETPW@host/x (environment)
+ghcp: debug: editorVersionLocalProbe=true (default)
+ghcp: debug: modelFallback.claudeOpus=claude-opus-5.5 (default)
+ghcp: debug: modelFallback.claudeSonnet=claude-sonnet-5.5 (default)
+ghcp: debug: modelFallback.claudeHaiku=claude-haiku-5.5 (default)
+ghcp: debug: githubToken=<set> (command line)
+ghcp: Failed to bind to address http://127.0.0.1:63053: address already in use.
+"
+
+at Assert.That(error).Contains($"editorVersionUrl={expected} (environment)")
+  from Q:\.tools\.temp\wt-0004-rerun\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to contain "editorVersionUrl=<redacted> (environment)"
+  but received "ghcp: debug: port=63053 (command line)
+  ghcp: debug: host=127.0.0.1 (default)
+  ghcp: debug: accountType=individual (default)
+  ghcp: debug: verbose=true (command line)
+  ghcp: debug: upstreamProxyMode=Off (default)
+  ghcp: debug: githubApiBaseUrl=http://127.0.0.1:63042/ (command line)
+  ghcp: debug: githubBaseUrl=http://127.0.0.1:63042/ (command line)
+  ghcp: debug: editorVersionUrl=/u:SECRETPW@host/x (environment)
+  ghcp: debug: editorVersionLocalProbe=true (default)
+  ghcp: debug: modelFallback.claudeOpus=claude-opus-5.5 (default)
+  ghcp: debug: modelFallback.claudeSonnet=claude-sonnet-5.5 (default)
+  ghcp: debug: modelFallback.claudeHaiku=claude-haiku-5.5 (default)
+  ghcp: debug: githubToken=<set> (command line)
+  ghcp: Failed to bind to address http://127.0.0.1:63053: address already in use.
+  "
+  
+  at Assert.That(error).Contains($"editorVersionUrl={expected} (environment)")
+    at Ghcp.HostTests.ConfigCommandTests.VerboseDumpMasksEditorVersionUrlUserInfoOnBothStreams(String value, String expected) in Q:\.tools\.temp\wt-0004-rerun\tests\Ghcp.HostTests\ConfigCommandTests.cs:246
+    at Ghcp.HostTests.ConfigCommandTests.VerboseDumpMasksEditorVersionUrlUserInfoOnBothStreams(String value, String expected) in Q:\.tools\.temp\wt-0004-rerun\tests\Ghcp.HostTests\ConfigCommandTests.cs:248
+    at Ghcp.HostTests.ConfigCommandTests.VerboseDumpMasksEditorVersionUrlUserInfoOnBothStreams(String value, String expected) in Q:\.tools\.temp\wt-0004-rerun\tests\Ghcp.HostTests\ConfigCommandTests.cs:248
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+  Standard output
+    info: System.Net.Http.HttpClient.github.LogicalHandler[100]
+          Start processing HTTP request GET http://127.0.0.1:63042/copilot_internal/v2/token
+    info: System.Net.Http.HttpClient.github.ClientHandler[100]
+          Sending HTTP request GET http://127.0.0.1:63042/copilot_internal/v2/token
+    info: System.Net.Http.HttpClient.github.ClientHandler[101]
+          Received HTTP response headers after 178.792ms - 200
+    info: System.Net.Http.HttpClient.github.LogicalHandler[101]
+          End processing HTTP request after 200.1373ms - 200
+    info: System.Net.Http.HttpClient.copilot.LogicalHandler[100]
+          Start processing HTTP request GET http://127.0.0.1:63042/models
+    info: System.Net.Http.HttpClient.copilot.ClientHandler[100]
+          Sending HTTP request GET http://127.0.0.1:63042/models
+    info: System.Net.Http.HttpClient.copilot.ClientHandler[101]
+          Received HTTP response headers after 9.7752ms - 200
+    info: System.Net.Http.HttpClient.copilot.LogicalHandler[101]
+          End processing HTTP request after 9.8981ms - 200
+    dbug: Microsoft.Extensions.Hosting.Internal.Host[1]
+          Hosting starting
+    dbug: Microsoft.AspNetCore.HostFiltering.HostFilteringMiddleware[7]
+          Middleware configuration started with options: {AllowedHosts = *, AllowEmptyHosts = True, IncludeFailureMessage = True}
+    dbug: Microsoft.AspNetCore.HostFiltering.HostFilteringMiddleware[0]
+          Wildcard detected, all requests with hosts will be allowed.
+    fail: Microsoft.Extensions.Hosting.Internal.Host[11]
+          Hosting failed to start
+          System.IO.IOException: Failed to bind to address http://127.0.0.1:63053: address already in use.
+           ---> Microsoft.AspNetCore.Connections.AddressInUseException: Only one usage of each socket address (protocol/network address/port) is normally permitted.
+           ---> System.Net.Sockets.SocketException (10048): Only one usage of each socket address (protocol/network address/port) is normally permitted.
+             at System.Net.Sockets.Socket.UpdateStatusAfterSocketErrorAndThrowException(SocketError error, Boolean disconnectOnFailure, String callerName)
+             at System.Net.Sockets.Socket.DoBind(EndPoint endPointSnapshot, SocketAddress socketAddress)
+             at System.Net.Sockets.Socket.Bind(EndPoint localEP)
+             at Microsoft.AspNetCore.Server.Kestrel.Transport.Sockets.SocketTransportOptions.CreateDefaultBoundListenSocket(EndPoint endpoint)
+             at Microsoft.AspNetCore.Server.Kestrel.Transport.Sockets.SocketConnectionListener.Bind()
+             Exception_EndOfInnerExceptionStack
+             at Microsoft.AspNetCore.Server.Kestrel.Transport.Sockets.SocketConnectionListener.Bind()
+             at Microsoft.AspNetCore.Server.Kestrel.Transport.Sockets.SocketTransportFactory.BindAsync(EndPoint endpoint, CancellationToken cancellationToken)
+             at Microsoft.AspNetCore.Server.Kestrel.Core.Internal.Infrastructure.TransportManager.BindAsync(EndPoint endPoint, ConnectionDelegate connectionDelegate, EndpointConfig endpointConfig, CancellationToken cancellationToken)
+             at Microsoft.AspNetCore.Server.Kestrel.Core.KestrelServerImpl.<>c__DisplayClass28_0`1.<StartAsync>g__OnBind|0(ListenOptions options, CancellationToken onBindCancellationToken)
+             at Microsoft.AspNetCore.Server.Kestrel.Core.Internal.AddressBinder.BindEndpointAsync(ListenOptions endpoint, AddressBindContext context, CancellationToken cancellationToken)
+             Exception_EndOfInnerExceptionStack
+             at Microsoft.AspNetCore.Server.Kestrel.Core.Internal.AddressBinder.BindEndpointAsync(ListenOptions endpoint, AddressBindContext context, CancellationToken cancellationToken)
+             at Microsoft.AspNetCore.Server.Kestrel.Core.ListenOptions.BindAsync(AddressBindContext context, CancellationToken cancellationToken)
+             at Microsoft.AspNetCore.Server.Kestrel.Core.Internal.AddressBinder.AddressesStrategy.BindAsync(AddressBindContext context, CancellationToken cancellationToken)
+             at Microsoft.AspNetCore.Server.Kestrel.Core.KestrelServerImpl.BindAsync(CancellationToken cancellationToken)
+             at Microsoft.AspNetCore.Server.Kestrel.Core.KestrelServerImpl.StartAsync[TContext](IHttpApplication`1 application, CancellationToken cancellationToken)
+             at Microsoft.AspNetCore.Hosting.GenericWebHostService.StartAsync(CancellationToken cancellationToken)
+             at Microsoft.Extensions.Hosting.Internal.Host.<StartAsync>b__16_1(IHostedService service, CancellationToken token)
+             at Microsoft.Extensions.Hosting.Internal.Host.ForeachService[T](IEnumerable`1 services, CancellationToken token, Boolean concurrent, Boolean abortOnFirstException, List`1 exceptions, Func`3 operation)
+    
+    
+  Error output
+failed VerboseDumpMasksEditorVersionUrlUserInfoOnBothStreams(@SECRETPW, <redacted>) (775ms)
+  [Test Failure] AssertionException: Expected to contain "editorVersionUrl=<redacted> (environment)"
+but received "ghcp: debug: port=63059 (command line)
+ghcp: debug: host=127.0.0.1 (default)
+ghcp: debug: accountType=individual (default)
+ghcp: debug: verbose=true (command line)
+ghcp: debug: upstreamProxyMode=Off (default)
+ghcp: debug: githubApiBaseUrl=http://127.0.0.1:63039/ (command line)
+ghcp: debug: githubBaseUrl=http://127.0.0.1:63039/ (command line)
 ghcp: debug: editorVersionUrl=@SECRETPW (environment)
 ghcp: debug: editorVersionLocalProbe=true (default)
 ghcp: debug: modelFallback.claudeOpus=claude-opus-5.5 (default)
 ghcp: debug: modelFallback.claudeSonnet=claude-sonnet-5.5 (default)
 ghcp: debug: modelFallback.claudeHaiku=claude-haiku-5.5 (default)
 ghcp: debug: githubToken=<set> (command line)
-ghcp: Failed to bind to address http://127.0.0.1:58888: address already in use.
+ghcp: Failed to bind to address http://127.0.0.1:63059: address already in use.
 "
 
 at Assert.That(error).Contains($"editorVersionUrl={expected} (environment)")
-  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  from Q:\.tools\.temp\wt-0004-rerun\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
   TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to contain "editorVersionUrl=<redacted> (environment)"
-  but received "ghcp: debug: port=58888 (command line)
+  but received "ghcp: debug: port=63059 (command line)
   ghcp: debug: host=127.0.0.1 (default)
   ghcp: debug: accountType=individual (default)
   ghcp: debug: verbose=true (command line)
   ghcp: debug: upstreamProxyMode=Off (default)
-  ghcp: debug: githubApiBaseUrl=http://127.0.0.1:58882/ (command line)
-  ghcp: debug: githubBaseUrl=http://127.0.0.1:58882/ (command line)
+  ghcp: debug: githubApiBaseUrl=http://127.0.0.1:63039/ (command line)
+  ghcp: debug: githubBaseUrl=http://127.0.0.1:63039/ (command line)
   ghcp: debug: editorVersionUrl=@SECRETPW (environment)
   ghcp: debug: editorVersionLocalProbe=true (default)
   ghcp: debug: modelFallback.claudeOpus=claude-opus-5.5 (default)
   ghcp: debug: modelFallback.claudeSonnet=claude-sonnet-5.5 (default)
   ghcp: debug: modelFallback.claudeHaiku=claude-haiku-5.5 (default)
   ghcp: debug: githubToken=<set> (command line)
-  ghcp: Failed to bind to address http://127.0.0.1:58888: address already in use.
+  ghcp: Failed to bind to address http://127.0.0.1:63059: address already in use.
   "
   
   at Assert.That(error).Contains($"editorVersionUrl={expected} (environment)")
-    at Ghcp.HostTests.ConfigCommandTests.VerboseDumpMasksEditorVersionUrlUserInfoOnBothStreams(String value, String expected) in Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\ConfigCommandTests.cs:246
-    at Ghcp.HostTests.ConfigCommandTests.VerboseDumpMasksEditorVersionUrlUserInfoOnBothStreams(String value, String expected) in Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\ConfigCommandTests.cs:248
-    at Ghcp.HostTests.ConfigCommandTests.VerboseDumpMasksEditorVersionUrlUserInfoOnBothStreams(String value, String expected) in Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\ConfigCommandTests.cs:248
+    at Ghcp.HostTests.ConfigCommandTests.VerboseDumpMasksEditorVersionUrlUserInfoOnBothStreams(String value, String expected) in Q:\.tools\.temp\wt-0004-rerun\tests\Ghcp.HostTests\ConfigCommandTests.cs:246
+    at Ghcp.HostTests.ConfigCommandTests.VerboseDumpMasksEditorVersionUrlUserInfoOnBothStreams(String value, String expected) in Q:\.tools\.temp\wt-0004-rerun\tests\Ghcp.HostTests\ConfigCommandTests.cs:248
+    at Ghcp.HostTests.ConfigCommandTests.VerboseDumpMasksEditorVersionUrlUserInfoOnBothStreams(String value, String expected) in Q:\.tools\.temp\wt-0004-rerun\tests\Ghcp.HostTests\ConfigCommandTests.cs:248
        --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
   Standard output
     info: System.Net.Http.HttpClient.github.LogicalHandler[100]
-          Start processing HTTP request GET http://127.0.0.1:58882/copilot_internal/v2/token
+          Start processing HTTP request GET http://127.0.0.1:63039/copilot_internal/v2/token
     info: System.Net.Http.HttpClient.github.ClientHandler[100]
-          Sending HTTP request GET http://127.0.0.1:58882/copilot_internal/v2/token
+          Sending HTTP request GET http://127.0.0.1:63039/copilot_internal/v2/token
     info: System.Net.Http.HttpClient.github.ClientHandler[101]
-          Received HTTP response headers after 187.4787ms - 200
+          Received HTTP response headers after 179.0222ms - 200
     info: System.Net.Http.HttpClient.github.LogicalHandler[101]
-          End processing HTTP request after 202.743ms - 200
+          End processing HTTP request after 200.2342ms - 200
     info: System.Net.Http.HttpClient.copilot.LogicalHandler[100]
-          Start processing HTTP request GET http://127.0.0.1:58882/models
+          Start processing HTTP request GET http://127.0.0.1:63039/models
     info: System.Net.Http.HttpClient.copilot.ClientHandler[100]
-          Sending HTTP request GET http://127.0.0.1:58882/models
+          Sending HTTP request GET http://127.0.0.1:63039/models
     info: System.Net.Http.HttpClient.copilot.ClientHandler[101]
-          Received HTTP response headers after 8.9466ms - 200
+          Received HTTP response headers after 9.484ms - 200
     info: System.Net.Http.HttpClient.copilot.LogicalHandler[101]
-          End processing HTTP request after 8.9991ms - 200
+          End processing HTTP request after 9.5821ms - 200
     dbug: Microsoft.Extensions.Hosting.Internal.Host[1]
           Hosting starting
     dbug: Microsoft.AspNetCore.HostFiltering.HostFilteringMiddleware[7]
@@ -258,7 +278,7 @@ at Assert.That(error).Contains($"editorVersionUrl={expected} (environment)")
           Wildcard detected, all requests with hosts will be allowed.
     fail: Microsoft.Extensions.Hosting.Internal.Host[11]
           Hosting failed to start
-          System.IO.IOException: Failed to bind to address http://127.0.0.1:58888: address already in use.
+          System.IO.IOException: Failed to bind to address http://127.0.0.1:63059: address already in use.
            ---> Microsoft.AspNetCore.Connections.AddressInUseException: Only one usage of each socket address (protocol/network address/port) is normally permitted.
            ---> System.Net.Sockets.SocketException (10048): Only one usage of each socket address (protocol/network address/port) is normally permitted.
              at System.Net.Sockets.Socket.UpdateStatusAfterSocketErrorAndThrowException(SocketError error, Boolean disconnectOnFailure, String callerName)
@@ -284,65 +304,65 @@ at Assert.That(error).Contains($"editorVersionUrl={expected} (environment)")
     
     
   Error output
-failed VerboseDumpMasksEditorVersionUrlUserInfoOnBothStreams(https://u:SECRETPW@[bad?q=a@b, <redacted>) (796ms)
+failed VerboseDumpMasksEditorVersionUrlUserInfoOnBothStreams(https://u:SECRETPW@[bad?q=a@b, <redacted>) (775ms)
   [Test Failure] AssertionException: Expected to contain "editorVersionUrl=<redacted> (environment)"
-but received "ghcp: debug: port=58889 (command line)
+but received "ghcp: debug: port=63052 (command line)
 ghcp: debug: host=127.0.0.1 (default)
 ghcp: debug: accountType=individual (default)
 ghcp: debug: verbose=true (command line)
 ghcp: debug: upstreamProxyMode=Off (default)
-ghcp: debug: githubApiBaseUrl=http://127.0.0.1:58885/ (command line)
-ghcp: debug: githubBaseUrl=http://127.0.0.1:58885/ (command line)
+ghcp: debug: githubApiBaseUrl=http://127.0.0.1:63036/ (command line)
+ghcp: debug: githubBaseUrl=http://127.0.0.1:63036/ (command line)
 ghcp: debug: editorVersionUrl=https://u:SECRETPW@[bad?q=a@b (environment)
 ghcp: debug: editorVersionLocalProbe=true (default)
 ghcp: debug: modelFallback.claudeOpus=claude-opus-5.5 (default)
 ghcp: debug: modelFallback.claudeSonnet=claude-sonnet-5.5 (default)
 ghcp: debug: modelFallback.claudeHaiku=claude-haiku-5.5 (default)
 ghcp: debug: githubToken=<set> (command line)
-ghcp: Failed to bind to address http://127.0.0.1:58889: address already in use.
+ghcp: Failed to bind to address http://127.0.0.1:63052: address already in use.
 "
 
 at Assert.That(error).Contains($"editorVersionUrl={expected} (environment)")
-  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  from Q:\.tools\.temp\wt-0004-rerun\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
   TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to contain "editorVersionUrl=<redacted> (environment)"
-  but received "ghcp: debug: port=58889 (command line)
+  but received "ghcp: debug: port=63052 (command line)
   ghcp: debug: host=127.0.0.1 (default)
   ghcp: debug: accountType=individual (default)
   ghcp: debug: verbose=true (command line)
   ghcp: debug: upstreamProxyMode=Off (default)
-  ghcp: debug: githubApiBaseUrl=http://127.0.0.1:58885/ (command line)
-  ghcp: debug: githubBaseUrl=http://127.0.0.1:58885/ (command line)
+  ghcp: debug: githubApiBaseUrl=http://127.0.0.1:63036/ (command line)
+  ghcp: debug: githubBaseUrl=http://127.0.0.1:63036/ (command line)
   ghcp: debug: editorVersionUrl=https://u:SECRETPW@[bad?q=a@b (environment)
   ghcp: debug: editorVersionLocalProbe=true (default)
   ghcp: debug: modelFallback.claudeOpus=claude-opus-5.5 (default)
   ghcp: debug: modelFallback.claudeSonnet=claude-sonnet-5.5 (default)
   ghcp: debug: modelFallback.claudeHaiku=claude-haiku-5.5 (default)
   ghcp: debug: githubToken=<set> (command line)
-  ghcp: Failed to bind to address http://127.0.0.1:58889: address already in use.
+  ghcp: Failed to bind to address http://127.0.0.1:63052: address already in use.
   "
   
   at Assert.That(error).Contains($"editorVersionUrl={expected} (environment)")
-    at Ghcp.HostTests.ConfigCommandTests.VerboseDumpMasksEditorVersionUrlUserInfoOnBothStreams(String value, String expected) in Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\ConfigCommandTests.cs:246
-    at Ghcp.HostTests.ConfigCommandTests.VerboseDumpMasksEditorVersionUrlUserInfoOnBothStreams(String value, String expected) in Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\ConfigCommandTests.cs:248
-    at Ghcp.HostTests.ConfigCommandTests.VerboseDumpMasksEditorVersionUrlUserInfoOnBothStreams(String value, String expected) in Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\ConfigCommandTests.cs:248
+    at Ghcp.HostTests.ConfigCommandTests.VerboseDumpMasksEditorVersionUrlUserInfoOnBothStreams(String value, String expected) in Q:\.tools\.temp\wt-0004-rerun\tests\Ghcp.HostTests\ConfigCommandTests.cs:246
+    at Ghcp.HostTests.ConfigCommandTests.VerboseDumpMasksEditorVersionUrlUserInfoOnBothStreams(String value, String expected) in Q:\.tools\.temp\wt-0004-rerun\tests\Ghcp.HostTests\ConfigCommandTests.cs:248
+    at Ghcp.HostTests.ConfigCommandTests.VerboseDumpMasksEditorVersionUrlUserInfoOnBothStreams(String value, String expected) in Q:\.tools\.temp\wt-0004-rerun\tests\Ghcp.HostTests\ConfigCommandTests.cs:248
        --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
   Standard output
     info: System.Net.Http.HttpClient.github.LogicalHandler[100]
-          Start processing HTTP request GET http://127.0.0.1:58885/copilot_internal/v2/token
+          Start processing HTTP request GET http://127.0.0.1:63036/copilot_internal/v2/token
     info: System.Net.Http.HttpClient.github.ClientHandler[100]
-          Sending HTTP request GET http://127.0.0.1:58885/copilot_internal/v2/token
+          Sending HTTP request GET http://127.0.0.1:63036/copilot_internal/v2/token
     info: System.Net.Http.HttpClient.github.ClientHandler[101]
-          Received HTTP response headers after 187.5617ms - 200
+          Received HTTP response headers after 178.8006ms - 200
     info: System.Net.Http.HttpClient.github.LogicalHandler[101]
-          End processing HTTP request after 202.7662ms - 200
+          End processing HTTP request after 200.1063ms - 200
     info: System.Net.Http.HttpClient.copilot.LogicalHandler[100]
-          Start processing HTTP request GET http://127.0.0.1:58885/models
+          Start processing HTTP request GET http://127.0.0.1:63036/models
     info: System.Net.Http.HttpClient.copilot.ClientHandler[100]
-          Sending HTTP request GET http://127.0.0.1:58885/models
+          Sending HTTP request GET http://127.0.0.1:63036/models
     info: System.Net.Http.HttpClient.copilot.ClientHandler[101]
-          Received HTTP response headers after 9.0324ms - 200
+          Received HTTP response headers after 8.1197ms - 200
     info: System.Net.Http.HttpClient.copilot.LogicalHandler[101]
-          End processing HTTP request after 9.1313ms - 200
+          End processing HTTP request after 8.2257ms - 200
     dbug: Microsoft.Extensions.Hosting.Internal.Host[1]
           Hosting starting
     dbug: Microsoft.AspNetCore.HostFiltering.HostFilteringMiddleware[7]
@@ -351,7 +371,7 @@ at Assert.That(error).Contains($"editorVersionUrl={expected} (environment)")
           Wildcard detected, all requests with hosts will be allowed.
     fail: Microsoft.Extensions.Hosting.Internal.Host[11]
           Hosting failed to start
-          System.IO.IOException: Failed to bind to address http://127.0.0.1:58889: address already in use.
+          System.IO.IOException: Failed to bind to address http://127.0.0.1:63052: address already in use.
            ---> Microsoft.AspNetCore.Connections.AddressInUseException: Only one usage of each socket address (protocol/network address/port) is normally permitted.
            ---> System.Net.Sockets.SocketException (10048): Only one usage of each socket address (protocol/network address/port) is normally permitted.
              at System.Net.Sockets.Socket.UpdateStatusAfterSocketErrorAndThrowException(SocketError error, Boolean disconnectOnFailure, String callerName)
@@ -377,16 +397,12 @@ at Assert.That(error).Contains($"editorVersionUrl={expected} (environment)")
     
     
   Error output
-Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) failed with 4 error(s) [+11/x4/?0] (1s 269ms)
-Exit code: 2
-
-  In process file artifacts produced:
-    - Q:\repos\ghcp-wt\g0004\TestResults\Ghcp.HostTests-windows-net11.0-report.html
-
+passed VerboseDumpMasksEditorVersionUrlUserInfoOnBothStreams(foo:u:SECRETPW@x, <redacted>) (803ms)
+[... 58 lines trimmed ...]
 Test run summary: Failed!
   total: 15
   failed: 4
   succeeded: 11
   skipped: 0
-  duration: 1s 669ms
+  duration: 1s 785ms
 Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes

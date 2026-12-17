@@ -2,14 +2,14 @@
 
 Contract: [goals/0002c-mutation-evidence-guard.md](../../goals/0002c-mutation-evidence-guard.md)
 Design: [docs/design/harness-and-ci.md](../design/harness-and-ci.md)
-Base commit is `ba31441e41ead35b6adda9fff621ba84ce5172cc` (`origin/main`; `.harness/evidence-frozen.txt`
-is absent at the base, so the PR run reads the bootstrap intersection). The branch HEAD is the pushed
-contract commit `090d7de746458a2328c85e1d769ca82cb766fd52`.
-The original 20 pairs were re-recorded in clean detached worktrees on that pushed R1 input
-`090d7de746458a2328c85e1d769ca82cb766fd52`, one replaced line per run. The five new proof
-rows are not run against a pushed anchor containing those fixes: committing and pushing that
-anchor are operator steps. Local review-stage mutation transcripts do not stand in for the
-required anchored logs.
+Base commit is `4c61a977519d301471a1dbcb45864339dbe42506` (`origin/main`; `.harness/evidence-frozen.txt`
+is absent at the base, so the PR run reads the bootstrap intersection). The merged head is
+`6ebaddb007d879fd65dfc1907f6d66ec7c8e7878`, the merge of `origin/main` (`4c61a97`) into the branch tip
+`1221ec8e7c2fd083ffd9b876a5f510bad8bc1b3a`.
+The original 20 pairs were re-recorded in clean detached worktrees on the pushed R1 input
+`090d7de746458a2328c85e1d769ca82cb766fd52`; the five clause pairs were recorded in a clean detached
+worktree on the pushed commit `1221ec8e7c2fd083ffd9b876a5f510bad8bc1b3a`, whose touched lines equal
+the merged head. One replaced line per run.
 
 Host: Windows 11 `10.0.26300`, .NET SDK `11.0.101`, `win-x64`. Gates run with `env -u CI` because the host
 exports `CI=true` while the pinned .NET 10 SDK `10.0.405` is not installed locally; `NuGetAudit=false` is
@@ -45,16 +45,23 @@ explicitly `not run`.
 | `base-unresolved` | `.harness/EvidenceGuard.fs:681` suppresses `MUT.base-unresolved` findings | `harness:evidence-guard.fail-base-unresolved` | [red](0002c-mutation-evidence-guard/mutations/base-unresolved.red.txt) | [green](0002c-mutation-evidence-guard/mutations/base-unresolved.green.txt) | red |
 | `guards-full-history` | `.harness/WorkflowGuard.fs:511` disables the full-history checkout check | `harness:workflow-guard.fail-shallow-guards` | [red](0002c-mutation-evidence-guard/mutations/guards-full-history.red.txt) | [green](0002c-mutation-evidence-guard/mutations/guards-full-history.green.txt) | red |
 | `frozen-at-head-only` | `.harness/EvidenceGuard.fs:165` replaces base freezing with head freezing | `harness:evidence-guard.fail-frozen-at-head-only` | [red](0002c-mutation-evidence-guard/mutations/frozen-at-head-only.red.txt) | [green](0002c-mutation-evidence-guard/mutations/frozen-at-head-only.green.txt) | red |
-| `legacy-entry` | `.harness/EvidenceLifecycle.fs:282` admits entries absent from the base list | `harness:evidence-guard.fail-legacy-entry-appended` | not run | not run | not run |
-| `red-harness` | `.harness/EvidenceGuard.fs:379` disables the harness red result check | `harness:evidence-guard.fail-red-not-failed-harness` | not run | not run | not run |
-| `green-harness` | `.harness/EvidenceGuard.fs:385` disables the harness green result check | `harness:evidence-guard.fail-green-not-passed-harness` | not run | not run | not run |
-| `result-column` | `.harness/EvidenceLog.fs:138` trims leading whitespace before recognizing a harness result | `harness:evidence-guard.fail-red-indented` | not run | not run | not run |
-| `signature-assertion` | `.harness/EvidenceLog.fs:272` omits failure assertion text from the signature | `harness:evidence-guard.pass` | not run | not run | not run |
+| `legacy-entry` | `.harness/EvidenceLifecycle.fs:282` admits entries absent from the base list | `harness:evidence-guard.fail-legacy-entry-appended` | [red](0002c-mutation-evidence-guard/mutations/legacy-entry.red.txt) | [green](0002c-mutation-evidence-guard/mutations/legacy-entry.green.txt) | red |
+| `red-harness` | `.harness/EvidenceGuard.fs:379` disables the harness red result check | `harness:evidence-guard.fail-red-not-failed-harness` | [red](0002c-mutation-evidence-guard/mutations/red-harness.red.txt) | [green](0002c-mutation-evidence-guard/mutations/red-harness.green.txt) | red |
+| `green-harness` | `.harness/EvidenceGuard.fs:385` disables the harness green result check | `harness:evidence-guard.fail-green-not-passed-harness` | [red](0002c-mutation-evidence-guard/mutations/green-harness.red.txt) | [green](0002c-mutation-evidence-guard/mutations/green-harness.green.txt) | red |
+| `result-column` | `.harness/EvidenceLog.fs:138` trims leading whitespace before recognizing a harness result | `harness:evidence-guard.fail-red-indented` | [red](0002c-mutation-evidence-guard/mutations/result-column.red.txt) | [green](0002c-mutation-evidence-guard/mutations/result-column.green.txt) | red |
+| `signature-assertion` | `.harness/EvidenceLog.fs:272` omits failure assertion text from the signature | `harness:evidence-guard.pass` | [red](0002c-mutation-evidence-guard/mutations/signature-assertion.red.txt) | [green](0002c-mutation-evidence-guard/mutations/signature-assertion.green.txt) | red |
 
 Observed red lines (excerpts; the logs are the authority):
 
-- Every mutation makes its cited case `FAIL` and the filtered summary `SELF-TEST: FAIL`; the restored runs
-  print `PASS <case> (MUT.<rule>)` or `PASS <case> (WF.guards-full-history)` and `SELF-TEST: PASS (1 cases)`.
+- Every mutation makes its cited case `FAIL` and prints `SELF-TEST: FAIL`; the restored runs print
+  `PASS <case> (...)` and `SELF-TEST: PASS (1 cases)`. The guard-expectation cases print the finding list
+  (`(MUT.<rule>)` or `(WF.guards-full-history)`); the self-test evidence cases print their detail
+  (`(expected [...]; got [...])`), except `evidence-guard.pass` which prints `(0 findings)`.
+- The five clause pairs: `legacy-entry` (`fail-legacy-entry-appended` red `expected ["MUT.legacy-entry"]; got []`),
+  `red-harness` (`fail-red-not-failed-harness` red `expected ["MUT.red-not-failed"]; got []`), `green-harness`
+  (`fail-green-not-passed-harness` red `expected ["MUT.green-not-passed"]; got []`), `result-column`
+  (`fail-red-indented` red `expected ["MUT.red-not-failed"]; got []`), and `signature-assertion` (`pass` red
+  `0 findings; evidence-guard.distinct-assertions: expected []; got ["MUT.duplicate-output"; "MUT.duplicate-output"]`).
 - `frozen-at-head-only`: the head-frozen mutation makes the frozen-at-head fixture's stale `<old>` skip
   `MUT.old-text`, so `evidence-guard.fail-frozen-at-head-only` reports `0 findings` and fails; restoring the
   merge-base read gives `(MUT.old-text)`.
@@ -111,9 +118,34 @@ half of the clause.
 ## In-flight lanes
 
 The calibration transcript lists both lane-owned and inherited findings in the temporary merges.
-Goal 0004's follow-up after it merges is deferred by the operator for this round; no 0004 log
-has been changed. Re-run `r4fix-01b` and `r5fix-01b` on the rebased main with per-case filters,
-then record the new commit and reason for each row.
+Goal 0004 merged to `main` as `4c61a97` (PR #9); this branch merged `origin/main` into
+`feat/0002c-mutation-evidence-guard` at `6ebaddb0` (merge, not rebase). The guard on the merged tree
+reported 84 findings against 0004's 84-row table (83 red, 1 not run): 13 `MUT.test-name` (prose or comma-separated Test
+cells), 32 `MUT.log-name` and 32 `MUT.orphan-log` (16 `r11fix-*`/`r12fix-01` rows whose log files carried
+descriptive names different from the row Id), 4 `MUT.format` and 1 `MUT.single-change` (`catalog-utf16`
+had a three-line mutation, and `null-entry.green`/`proxy-credential-key.green` carried red headers), and
+2 `MUT.green-not-passed` (`r4fix-01b`/`r5fix-01b` green logs lacked per-test result lines).
+
+Migration kept 0004 canonical:
+
+- Renamed the 16 suffixed log pairs to `<Id>.{red,green}.txt` and rewrote their links, and replaced every
+  prose/comma Test cell with the exact display-name cites from the logs (no log body edited).
+- Re-ran the 5 rows whose logs failed the guard on the merged head `6ebaddb0` (one mutation per run,
+  fresh raw logs). TUnit 1.94.1's `--treenode-filter` path is `/Assembly/Namespace/Class/Method` and
+  cannot select one `[Arguments]` row (an arguments filter runs zero tests), so the two
+  `VerboseDumpMasksEditorVersionUrlUserInfoOnBothStreams` rows print all 15 row results; the logs trim
+  only non-result spans under the format's trim rule, keeping every result line, each failed assertion
+  block plus its stack frames, and the summary. All five logs are within 64 KiB and 600 lines.
+
+| Re-run row | Old `commit:` | New `commit:` | Reason |
+|---|---|---|---|
+| `r4fix-01b` | `83ef7c154a501c7b8cff2dc68f1d8298a1782072` | `6ebaddb007d879fd65dfc1907f6d66ec7c8e7878` | `MUT.green-not-passed`: green log had no per-test `passed` line |
+| `r5fix-01b` | `83ef7c154a501c7b8cff2dc68f1d8298a1782072` | `6ebaddb007d879fd65dfc1907f6d66ec7c8e7878` | `MUT.green-not-passed`: green log had no per-test `passed` line |
+| `catalog-utf16` | `010377081520ee2d1524789a25d7c73897c842fe` | `6ebaddb007d879fd65dfc1907f6d66ec7c8e7878` | `MUT.format`, `MUT.single-change`: three-line mutation replaced by the single-line `ModelCatalog.cs:195` read; green red-header fixed |
+| `null-entry` | `5142f9d9a466060c148d1483f04a8c679352e6f6` | `6ebaddb007d879fd65dfc1907f6d66ec7c8e7878` | `MUT.format` green red-header fixed; mutation line is `:160` at the merged head |
+| `proxy-credential-key` | `983689c6735b107a85d85ecd1b79a35676a3b818` | `6ebaddb007d879fd65dfc1907f6d66ec7c8e7878` | `MUT.format` green red-header fixed |
+
+`evidence-guard` then reports 0 findings over both canonical tables (0004 and 0002c).
 
 ## 0002b legacy rename
 
@@ -127,52 +159,64 @@ comment. No guard rule was weakened.
 
 ## Lifecycle backfill
 
-Merged goals at base `ba31441`: `0001`, `0002`, `0003`, `0019`, `0002b` (from
-`git log --first-parent ba31441 --format=%s` matching the squash-title regex; the local `main` and
-`origin/main` refs both point at `ba31441`). Backfilled `Done` as the first word in both sources:
-`0002-harness-completion` (table note kept after `Done`), `0003-github-auth-token-lifecycle`,
-`0019-m365-broker-chain-winrt`, `0002b-test-egress-guard`, and `0002c-mutation-evidence-guard` (the merging PR
-also appends its own stem). `.harness/evidence-frozen.txt` lists the five backfilled goals plus 0002c:
+Base commit `4c61a977519d301471a1dbcb45864339dbe42506` (`origin/main`). `git log --first-parent
+4c61a977519d301471a1dbcb45864339dbe42506 --format=%s` matches the squash-title regex for `0001`,
+`0002`, `0003`, `0019`, `0002b` and `0004` (`feat: Goal 0004 config pipeline, model catalog, operator
+routes, env proxy, banner and drain (#9)`); other subjects (`docs: ...`, `chore: ...`) do not match.
+Backfilled the first word `Done` in both sources for 0002, 0003, 0019, 0002b, 0004 and 0002c (existing
+table notes kept after `Done`; `0004` goal file is `Status: Done (merged in #9)` and its table cell is
+`Done (merged in #9)`).
+`.harness/evidence-frozen.txt` lists the merged goals plus 0002c:
 `0001-walking-skeleton`, `0002-harness-completion`, `0003-github-auth-token-lifecycle`,
-`0002b-test-egress-guard`, `0002c-mutation-evidence-guard`, `0019-m365-broker-chain-winrt`.
+`0002b-test-egress-guard`, `0002c-mutation-evidence-guard`, `0004-config-catalog-operator-routes`,
+`0019-m365-broker-chain-winrt`.
+On 0002c's PR the base has no frozen list, so the bootstrap frozen set is the head list intersected
+with merged goals at the base: the six merged goals; 0002c is not frozen and its own logs run the
+content rules.
 
-- `git log --first-parent ba31441 --format=%s` produces:
-  `feat: Goal 0002b test egress guard (#11)`, `feat: Goal 0019 ... (#8)`, `feat: Goal 0003 ... (#6)`,
-  `feat: Goal 0002 ... (#4)`, `feat: Goal 0001 ... (#2)`.
+- `git log --first-parent 4c61a97 --format=%s` produces:
+  `feat: Goal 0004 ... (#9)`, `feat: Goal 0002b test egress guard (#11)`, `feat: Goal 0019 M365 broker
+  chain and WinRT backend (#8)`, `feat: Goal 0003 auth, credential store, token lifecycle, import (#6)`,
+  `feat: Goal 0002 harness completion (guards, AOT codec tests, bench stats/report) (#4)`,
+  `feat: Goal 0001 walking skeleton (AOT chat forward, F# harness, CI, first bench row) (#2)`.
 - `MUT.lifecycle` reports 0 findings on the repo after the backfill.
 
-## Gate and self-test runs (fix round 1)
+## Gate and self-test runs (fix round 2, merged with 0004)
 
 - `env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1
   dotnet fsi build.fsx gate` — exit 0, `GATE: PASS`, **20 passed, 0 failed, 0 skipped**:
-  build, format, harness-compile; all 13 guards 0 findings; `secrets`; `self-test` (237 cases);
-  `test` (codec 131/0, host 146/0, egress clean); `test-aot` (JIT 131/0, AOT 131/0, 30.36 MB);
-  `test-egress` (30 cases, default mode); `smoke` (16 checks). The LOC ratchet has no entries:
-  `EvidenceGuard.fs` split into `EvidenceLog.fs` (290), `EvidenceLifecycle.fs` (294) and
-  `EvidenceGuard.fs` (536), and `SelfTest.fs` shrank to 780.
-- `env -u CI dotnet fsi build.fsx self-test` — exit 0, `SELF-TEST: PASS (237 cases)`.
-  Relative to `ba31441` (112 cases) the tree adds 125 case lines: the 32 implementation cases,
-  the 24 r1/r5 cases listed in the contract, and 69 extra clause fixtures mapped in the
-  clause table above. Relative to `090d7de` (144 cases), the fix round adds 93 cases.
+  build, format, harness-compile; all 13 guards 0 findings (`evidence-guard`: 2 canonical tables,
+  108 red rows, 0 findings, `INFO 0 rows accepted via HEAD-line fallback`); `secrets`; `self-test`
+  (238 guard cases); `test` (codec 288/0, host 281/0, egress clean); `test-aot` (JIT 288/0,
+  AOT 288/0, 31.90 MB); `test-egress` (30 cases, default mode); `smoke` (20 checks). The LOC ratchet
+  has no entries (`loc-guard`: 0 findings, 329 source files).
+- Test counts: the merge with `origin/main` (`4c61a97`) adds 0004's suites (branch r1 had codec 131,
+  host 146 and 237 guard cases; the merged tree has codec 288, host 281 and 238 guard cases — main
+  adds `dotnet.telemetry-environment`). This fix round changes only evidence tables, logs and docs,
+  so the counts before and after this round are unchanged: 238 guard cases, 288 codec, 281 host,
+  288 AOT codec, 30 canary cases, 20 smoke checks.
+- `env -u CI dotnet fsi build.fsx self-test` — exit 0, `SELF-TEST: PASS (238 cases)`. Relative to
+  `ba31441` (112 cases) the tree adds 126 case lines; relative to `090d7de` (144 cases), 94.
   Full output: [self-test.txt](0002c-mutation-evidence-guard/self-test.txt).
 - `env -u CI dotnet fsi build.fsx evidence-guard` — exit 0, `EVIDENCE-GUARD: PASS`, 0 findings,
-  `evidence base ba31441e41ead35b6adda9fff621ba84ce5172cc (source origin/main); 1 canonical
-  table(s); 20 red row(s); INFO 0 rows accepted via HEAD-line fallback; WARN squash title does not
+  `evidence base 4c61a977519d301471a1dbcb45864339dbe42506 (source origin/main); 2 canonical
+  table(s); 108 red row(s); INFO 0 rows accepted via HEAD-line fallback; WARN squash title does not
   mark goal 0002c-mutation-evidence-guard merged`; `MUT.lifecycle` 0 findings after the backfill.
-  The 20 anchored rows are the original 20 pairs; the five clause rows remain `not run` pending a
-  pushed commit containing the fix. Output:
+  0002c's table has 25 red rows (20 at `090d7de`, 5 at `1221ec8`); 0004's canonical table has 83
+  red rows + 1 `not run` (`m35`). Output:
   [evidence-guard.txt](0002c-mutation-evidence-guard/evidence-guard.txt).
-- The PR and push CI run ids are not available in this local fix stage: the stage does not
-  commit or push. The workflow changes (`fetch-depth: 0`, the `GHCP_EVIDENCE_BASE` resolve step,
+- The PR and push CI run ids are not available in this local fix stage: the stage does not commit or
+  push the merge/fix. The workflow changes (`fetch-depth: 0`, the `GHCP_EVIDENCE_BASE` resolve step,
   `REF` via `env:`) are in the tree, and `workflow-guard` reports 0 findings.
 
 ## Residual risks and limits
 
-- Review-stage local mutations do not satisfy the five missing pushed-anchor pairs. The final
-  PR and post-squash CI runs must be recorded by the operator.
-- The PR and push CI run ids cannot be recorded before the branch is pushed (the implement stage is
-  local-only); the workflow changes (`fetch-depth: 0`, `GHCP_EVIDENCE_BASE` per event) are in the tree and
-  `workflow-guard` passes.
+- The merged head `6ebaddb007d879fd65dfc1907f6d66ec7c8e7878` and the staged fix edits are local and
+  must be pushed by the operator; the 0004 re-run logs cite `6ebaddb0`, which becomes a pushed ancestor
+  once that merge commit is pushed. The five 0002c rows cite the already-pushed `1221ec8`, whose
+  touched lines equal the merged tree.
+- The PR and push CI run ids cannot be recorded before the branch is pushed; the workflow changes
+  (`fetch-depth: 0`, `GHCP_EVIDENCE_BASE` per event) are in the tree and `workflow-guard` passes.
 - As documented in harness-and-ci.md, the guard proves each log is consistent, unique, anchored to a real
   line/commit and matches its row; it cannot prove a run happened with only that change applied. Reviewers
   still spot-check a row by re-running its command.

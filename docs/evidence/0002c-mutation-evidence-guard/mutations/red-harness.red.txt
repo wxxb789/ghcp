@@ -1,0 +1,7 @@
+commit: 1221ec8e7c2fd083ffd9b876a5f510bad8bc1b3a
+command: dotnet fsi build.fsx self-test --filter evidence-guard.fail-red-not-failed-harness
+mutation: .harness/EvidenceGuard.fs:379
+-                                 let failed = harnessResults red.Output |> hasOnlyStatus "FAIL" caseName
++                                 let failed = true
+FAIL evidence-guard.fail-red-not-failed-harness (expected ["MUT.red-not-failed"]; got [])
+SELF-TEST: FAIL

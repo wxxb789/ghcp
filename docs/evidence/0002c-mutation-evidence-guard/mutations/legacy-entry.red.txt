@@ -1,0 +1,7 @@
+commit: 1221ec8e7c2fd083ffd9b876a5f510bad8bc1b3a
+command: dotnet fsi build.fsx self-test --filter evidence-guard.fail-legacy-entry-appended
+mutation: .harness/EvidenceLifecycle.fs:282
+-                 | Some _, Some prior -> prior.Contains name
++                 | Some _, Some prior -> true
+FAIL evidence-guard.fail-legacy-entry-appended (expected ["MUT.legacy-entry"]; got [])
+SELF-TEST: FAIL
