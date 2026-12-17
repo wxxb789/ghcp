@@ -1,0 +1,6 @@
+commit: 1111111111111111111111111111111111111111
+command: dotnet fsi build.fsx self-test
+restored: .harness/Fixture.fs:2
+
+PASS fixture.case (detail)
+SELF-TEST: PASS (1 cases)

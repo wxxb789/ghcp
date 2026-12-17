@@ -1,6 +1,6 @@
 # 0002b - Test egress guard: in-process detector, canary, offline CI job
 
-Status: Ready
+Status: Done
 Prerequisite: 0003 accepted (merged as `77be7bc`)
 Merge order: 0002b and then [0002c](0002c-mutation-evidence-guard.md) both merge to `main` before the
 next feature goal merges. 0004, 0004b, 0019a and every later lane rebase onto them and must pass their

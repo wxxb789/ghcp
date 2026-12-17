@@ -1,0 +1,7 @@
+commit: 789ae32c119241088623272776d176589de1748d
+command: dotnet fsi build.fsx self-test --filter evidence-guard.fail-mixed-runner-missing-harness
+mutation: .harness/EvidenceLog.fs:265
+-         if problem.IsNone && (buildScriptInvocations command > 0 || hasHarness || not report.Harness.IsEmpty) then
++         if problem.IsNone && (hasHarness || not report.Harness.IsEmpty) then
+FAIL evidence-guard.fail-mixed-runner-missing-harness (expected ["MUT.red-not-failed"]; got [])
+SELF-TEST: FAIL

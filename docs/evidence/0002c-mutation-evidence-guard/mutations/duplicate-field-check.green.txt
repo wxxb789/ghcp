@@ -1,0 +1,5 @@
+commit: 789ae32c119241088623272776d176589de1748d
+command: dotnet fsi build.fsx self-test --filter evidence-guard.fail-duplicate-summary-field
+restored: .harness/EvidenceLog.fs:248
+PASS evidence-guard.fail-duplicate-summary-field (expected ["MUT.green-not-passed"]; got ["MUT.green-not-passed"])
+SELF-TEST: PASS (1 cases)

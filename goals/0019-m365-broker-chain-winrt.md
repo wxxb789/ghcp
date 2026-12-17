@@ -1,6 +1,6 @@
 # 0019 - M365 broker chain, credential core and backend B (WinRT WAM)
 
-Status: Ready
+Status: Done
 Prerequisite: 0003 accepted
 Design: [slice-map](../docs/design/slice-map.md) (`IM365TokenBroker`, `M365BrokerCredential`: chain rules, "Failure classes",
 "Deadlines", "Accounts"; R9), [aot-and-dependencies](../docs/design/aot-and-dependencies.md) ("M365 broker backends": backend B,

@@ -19,7 +19,7 @@ module Cli =
         | FormatCommand
         | HarnessCompileCommand
         | SecretsCommand
-        | SelfTestCommand
+        | SelfTestCommand of filter: string option
         | BenchMacroCommand of options: BenchMacro.BenchMacroOptions
         | BenchCompareCommand of before: string * after: string
         | BenchReportCommand of input: string option
@@ -38,7 +38,7 @@ module Cli =
         writer.WriteLine "  dotnet fsi build.fsx -- <guard>: loc-guard | naming-guard | platform-guard | slice-deps-guard |"
         writer.WriteLine "                          workflow-guard | filetype-guard | lockfile-guard | secret-log-guard"
         writer.WriteLine "  dotnet fsi build.fsx -- dependency-guard [--binaries [<dir>]]"
-        writer.WriteLine "  dotnet fsi build.fsx -- format | harness-compile | secrets | self-test"
+        writer.WriteLine "  dotnet fsi build.fsx -- format | harness-compile | secrets | self-test [--filter <case>]"
         writer.WriteLine "  dotnet fsi build.fsx -- bench macro [--scenario S1] [--target ghcp,direct] [--concurrency 1] [--requests N] [--warmup N] [--repetitions N] [--no-publish]"
         writer.WriteLine "  dotnet fsi build.fsx -- bench micro [--filter <glob>] [--job dry|short|default]"
         writer.WriteLine "  dotnet fsi build.fsx -- bench compare <before.json> <after.json>"
@@ -436,7 +436,10 @@ module Cli =
         | MockCommand arguments -> runMock root arguments
         | GuardCommand name ->
             let findings = GuardRegistry.scan root name
-            findings |> List.map GuardRegistry.format |> reportFindings (name.ToUpperInvariant ())
+            let summary = GuardRegistry.summary root name
+            let code = findings |> List.map GuardRegistry.format |> reportFindings (name.ToUpperInvariant ())
+            if summary <> "" then Console.Out.WriteLine("  " + summary)
+            code
         | DependencyBinariesCommand directory ->
             let path = directory |> Option.map (fun value -> Path.GetFullPath(value, root))
                                  |> Option.defaultValue (Publish.outputDirectory root (Host.hostRuntimeIdentifier ()))
@@ -450,8 +453,13 @@ module Cli =
         | FormatCommand -> runFormat root
         | HarnessCompileCommand -> runHarnessCompile root
         | SecretsCommand -> runSecrets root
-        | SelfTestCommand ->
-            let results = SelfTest.run root
+        | SelfTestCommand filter ->
+            let all = SelfTest.run root
+
+            let results =
+                match filter with
+                | Some value -> all |> List.filter (fun result -> result.Case = value)
+                | None -> all
 
             for result in results do
                 Console.Out.WriteLine(
@@ -534,7 +542,10 @@ module Cli =
                     else
                         Error("unknown option: " + rest.Head)
                 | "secrets" -> if rest.IsEmpty then Ok SecretsCommand else Error("unknown option: " + rest.Head)
-                | "self-test" -> if rest.IsEmpty then Ok SelfTestCommand else Error("unknown option: " + rest.Head)
+                | "self-test" ->
+                    match parseOptions [ ([ "--filter" ], true) ] rest with
+                    | Error message -> Error message
+                    | Ok values -> Ok(SelfTestCommand(find "--filter" values))
                 | "dependency-guard" ->
                     match rest with
                     | [ "--binaries" ] -> Ok(DependencyBinariesCommand None)
