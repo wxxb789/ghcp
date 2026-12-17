@@ -3,6 +3,7 @@ using System.Collections.Concurrent;
 using System.Net;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
+using System.Text;
 using System.Text.Json;
 using Ghcp.Features.GhcpConfiguration;
 using Ghcp.MockUpstream;
@@ -85,6 +86,82 @@ public sealed class ProxyCredentialTests
             Directory.Delete(home, recursive: true);
         }
     }
+
+    /// <summary>
+    /// Two outbound requests resolve their proxy and then ask for its credential. Resolving both schemes
+    /// before either lookup, then running both request paths concurrently, must keep each proxy's own
+    /// credential; a host-only key lets one variable's credential overwrite the other's.
+    /// </summary>
+    [Test]
+    [Timeout(30_000)]
+    public async Task ConcurrentRequestsKeepEachSchemesOwnProxyCredential(CancellationToken ct)
+    {
+        string home = HostFixture.NewTempDirectory("ghcp-proxy-credential-key");
+        try
+        {
+            var environment = new TestHostEnvironment(
+                home,
+                new()
+                {
+                    ["HTTP_PROXY"] = "http://alice:pw@127.0.0.1:18080",
+                    ["HTTPS_PROXY"] = "http://bob:pw@127.0.0.1:18443",
+                });
+            EnvProxy proxy = EnvProxy.Create(environment);
+            var httpDestination = new Uri("http://127.0.0.1:19080/models");
+            var httpsDestination = new Uri("https://127.0.0.1:19443/copilot_internal/v2/token");
+
+            await Assert.That(proxy.GetProxy(httpDestination)!.Authority).IsEqualTo("127.0.0.1:18080");
+            await Assert.That(proxy.GetProxy(httpsDestination)!.Authority).IsEqualTo("127.0.0.1:18443");
+
+            using var barrier = new Barrier(2);
+            Task<bool> http = Task.Run(
+                () => EveryRequestKeepsItsCredential(proxy, httpDestination, "alice", "pw", barrier),
+                ct);
+            Task<bool> https = Task.Run(
+                () => EveryRequestKeepsItsCredential(proxy, httpsDestination, "bob", "pw", barrier),
+                ct);
+
+            await Assert.That(await http).IsTrue();
+            await Assert.That(await https).IsTrue();
+        }
+        finally
+        {
+            Directory.Delete(home, recursive: true);
+        }
+    }
+
+    /// <summary>
+    /// One request path, repeated: select the proxy for the destination, then look its credential up.
+    /// Credentials are compared by hash, so a failure never prints one.
+    /// </summary>
+    private static bool EveryRequestKeepsItsCredential(
+        EnvProxy proxy,
+        Uri destination,
+        string userName,
+        string password,
+        Barrier barrier)
+    {
+        barrier.SignalAndWait();
+        for (int i = 0; i < 256; i++)
+        {
+            Uri? selected = proxy.GetProxy(destination);
+            NetworkCredential? credential = selected is null
+                ? null
+                : proxy.Credentials?.GetCredential(selected, "Basic");
+            if (credential is null || !MatchesCredential(credential, userName, password))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private static bool MatchesCredential(NetworkCredential credential, string userName, string password) =>
+        CryptographicOperations.FixedTimeEquals(Fingerprint(credential.UserName), Fingerprint(userName))
+        && CryptographicOperations.FixedTimeEquals(Fingerprint(credential.Password), Fingerprint(password));
+
+    private static byte[] Fingerprint(string value) => SHA256.HashData(Encoding.UTF8.GetBytes(value));
 
     /// <summary>
     /// The stub records a challenge round-trip as a null header, so the assertion is that its credential

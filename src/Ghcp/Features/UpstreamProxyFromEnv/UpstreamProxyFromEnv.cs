@@ -15,19 +15,21 @@ public sealed class UpstreamProxyFromEnv : IWebProxy
     private readonly ProxyValue? _httpsProxy;
     private readonly ProxyValue? _allProxy;
     private readonly string? _noProxy;
-    private readonly ProxyCredentials _ownedCredentials = new();
+    private readonly ProxyCredentials _ownedCredentials;
     private ICredentials? _credentials;
 
     private UpstreamProxyFromEnv(
         ProxyValue? httpProxy,
         ProxyValue? httpsProxy,
         ProxyValue? allProxy,
-        string? noProxy)
+        string? noProxy,
+        ProxyCredentials ownedCredentials)
     {
         _httpProxy = httpProxy;
         _httpsProxy = httpsProxy;
         _allProxy = allProxy;
         _noProxy = noProxy?.ToLowerInvariant();
+        _ownedCredentials = ownedCredentials;
     }
 
     public ICredentials? Credentials
@@ -40,11 +42,16 @@ public sealed class UpstreamProxyFromEnv : IWebProxy
     {
         ArgumentNullException.ThrowIfNull(environment);
 
+        ProxyValue? httpProxy = Read(environment, "http_proxy");
+        ProxyValue? httpsProxy = Read(environment, "https_proxy");
+        ProxyValue? allProxy = Read(environment, "all_proxy");
+
         return new UpstreamProxyFromEnv(
-            Read(environment, "http_proxy"),
-            Read(environment, "https_proxy"),
-            Read(environment, "all_proxy"),
-            ReadNoProxy(environment));
+            httpProxy,
+            httpsProxy,
+            allProxy,
+            ReadNoProxy(environment),
+            ProxyCredentials.Build(httpProxy, httpsProxy, allProxy));
     }
 
     public Uri? GetProxy(Uri destination)
@@ -68,9 +75,7 @@ public sealed class UpstreamProxyFromEnv : IWebProxy
             return null;
         }
 
-        Uri proxyUri = proxy.Resolve(destination.Scheme);
-        _ownedCredentials.Add(proxyUri, proxy.Credential);
-        return proxyUri;
+        return proxy.Resolve(destination.Scheme);
     }
 
     public bool IsBypassed(Uri host) => GetProxy(host) is null;
@@ -222,20 +227,40 @@ public sealed class UpstreamProxyFromEnv : IWebProxy
             new($"invalid {variableName}: {reason}");
     }
 
+    /// <summary>
+    /// The credential each proxy URI resolves to, built once by <see cref="Create"/>: concurrent requests
+    /// only ever read it, so <see cref="GetProxy"/> never mutates shared state.
+    /// </summary>
     private sealed class ProxyCredentials : ICredentials
     {
-        private readonly Dictionary<string, NetworkCredential> _byAuthority = new(StringComparer.OrdinalIgnoreCase);
+        private readonly Dictionary<string, NetworkCredential> _byAuthority;
 
-        public void Add(Uri proxy, NetworkCredential? credential)
+        private ProxyCredentials(Dictionary<string, NetworkCredential> byAuthority) => _byAuthority = byAuthority;
+
+        public static ProxyCredentials Build(ProxyValue? httpProxy, ProxyValue? httpsProxy, ProxyValue? allProxy)
         {
-            if (credential is not null)
-            {
-                _byAuthority[Authority(proxy)] = credential;
-            }
+            // The proxy a destination scheme resolves to, as GetProxy selects it; a scheme-less value resolves
+            // against that scheme. Two variables naming the exact same proxy URI with different credentials
+            // still share one key (an IWebProxy lookup receives only the proxy URI); the https registration wins.
+            var byAuthority = new Dictionary<string, NetworkCredential>(StringComparer.OrdinalIgnoreCase);
+            Add(byAuthority, httpProxy ?? allProxy, "http");
+            Add(byAuthority, httpsProxy ?? allProxy, "https");
+            return new ProxyCredentials(byAuthority);
         }
 
         public NetworkCredential? GetCredential(Uri uri, string? authType) =>
             _byAuthority.TryGetValue(Authority(uri), out NetworkCredential? credential) ? credential : null;
+
+        private static void Add(
+            Dictionary<string, NetworkCredential> byAuthority,
+            ProxyValue? proxy,
+            string destinationScheme)
+        {
+            if (proxy?.Credential is not null)
+            {
+                byAuthority[Authority(proxy.Resolve(destinationScheme))] = proxy.Credential;
+            }
+        }
 
         // Scheme + effective port: `Uri.Port` resolves the default 80/443, and two proxies on the same host
         // (HTTP_PROXY and HTTPS_PROXY) must never share one credential entry.
