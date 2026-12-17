@@ -182,6 +182,42 @@ public sealed class ModelCatalogTests
     }
 
     [Test, Timeout(10_000)]
+    public async Task ANullCatalogEntryFailsTheLazyPathAndStartup(CancellationToken ct)
+    {
+        var handler = new CatalogHttpHandler((_, _) => Json("""{"data":[null]}"""));
+        ModelCatalogCache lazy = CreateCatalog(handler);
+        ModelCatalogException? lazyError = null;
+        try
+        {
+            await lazy.GetModelsAsync(ct);
+        }
+        catch (ModelCatalogException ex)
+        {
+            lazyError = ex;
+        }
+
+        await Assert.That(lazyError).IsNotNull();
+        await Assert.That(lazyError!.Message).IsEqualTo("the model catalog has a null entry");
+        await Assert.That(lazy.IsLoaded).IsFalse();
+
+        var startupHandler = new CatalogHttpHandler((_, _) => Json("""{"data":[{"id":"m"},null]}"""));
+        ModelCatalogCache startup = CreateCatalog(startupHandler);
+        ModelCatalogException? startupError = null;
+        try
+        {
+            await startup.InitializeAsync(ct);
+        }
+        catch (ModelCatalogException ex)
+        {
+            startupError = ex;
+        }
+
+        await Assert.That(startupError).IsNotNull();
+        await Assert.That(startupError!.Message).IsEqualTo("the model catalog has a null entry");
+        await Assert.That(startup.IsLoaded).IsFalse();
+    }
+
+    [Test, Timeout(10_000)]
     public async Task LookupsUseLastDuplicateAndFirstNormalizedId(CancellationToken ct)
     {
         var handler = new CatalogHttpHandler((_, _) => Json(

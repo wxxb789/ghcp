@@ -156,6 +156,11 @@ public sealed class ModelCatalog
             throw new ModelCatalogException("the model catalog has no data array");
         }
 
+        if (payload.Data.Exists(static model => model is null))
+        {
+            throw new ModelCatalogException("the model catalog has a null entry");
+        }
+
         var byId = new Dictionary<string, CopilotModel>(StringComparer.Ordinal);
         var byNormalizedId = new Dictionary<string, string>(StringComparer.Ordinal);
 

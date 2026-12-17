@@ -18,7 +18,8 @@ public sealed class EnvProxyTests
     public async Task ProxyFromEnvironmentRoutesTheExchangeCatalogAndChatThroughTheStub()
     {
         await using HostMockServer mock = await HostMockServer.StartAsync();
-        await using MockConnectProxy proxy = MockConnectProxy.Start(0, NewProxyLog());
+        using ProxyLogDirectory log = ProxyLogDirectory.Create("ghcp-proxy");
+        await using MockConnectProxy proxy = MockConnectProxy.Start(0, log.Path);
 
         try
         {
@@ -45,7 +46,8 @@ public sealed class EnvProxyTests
     public async Task NoProxyMatchLeavesTheStubLogEmpty()
     {
         await using HostMockServer mock = await HostMockServer.StartAsync();
-        await using MockConnectProxy proxy = MockConnectProxy.Start(0, NewProxyLog());
+        using ProxyLogDirectory log = ProxyLogDirectory.Create("ghcp-proxy");
+        await using MockConnectProxy proxy = MockConnectProxy.Start(0, log.Path);
 
         TestHostEnvironment environment = ProxyEnvironment(
             ("HTTP_PROXY", $"http://127.0.0.1:{proxy.Port}"),
@@ -62,7 +64,8 @@ public sealed class EnvProxyTests
     public async Task ProxyEnvFlagRoutesTheExchangeCatalogAndChatThroughTheStub(CancellationToken ct)
     {
         await using HostMockServer mock = await HostMockServer.StartAsync();
-        await using MockConnectProxy proxy = MockConnectProxy.Start(0, NewProxyLog());
+        using ProxyLogDirectory log = ProxyLogDirectory.Create("ghcp-proxy");
+        await using MockConnectProxy proxy = MockConnectProxy.Start(0, log.Path);
 
         string home = HostFixture.NewTempDirectory("ghcp-envproxy");
         try
@@ -91,7 +94,8 @@ public sealed class EnvProxyTests
     public async Task OffModeNeverReadsTheProxyVariables(CancellationToken ct)
     {
         await using HostMockServer mock = await HostMockServer.StartAsync();
-        await using MockConnectProxy proxy = MockConnectProxy.Start(0, NewProxyLog());
+        using ProxyLogDirectory log = ProxyLogDirectory.Create("ghcp-proxy");
+        await using MockConnectProxy proxy = MockConnectProxy.Start(0, log.Path);
 
         string home = HostFixture.NewTempDirectory("ghcp-envproxy");
         try
@@ -118,9 +122,10 @@ public sealed class EnvProxyTests
     public async Task UserInfoReachesTheStubAsBasicProxyAuthorization()
     {
         await using HostMockServer mock = await HostMockServer.StartAsync();
+        using ProxyLogDirectory log = ProxyLogDirectory.Create("ghcp-proxy");
         await using MockConnectProxy proxy = MockConnectProxy.Start(
             0,
-            NewProxyLog(),
+            log.Path,
             requiredAuthorization: "Basic dTpw");
 
         TestHostEnvironment environment = ProxyEnvironment(
@@ -174,13 +179,6 @@ public sealed class EnvProxyTests
         {
             Directory.Delete(home, recursive: true);
         }
-    }
-
-    private static string NewProxyLog()
-    {
-        string directory = Path.Combine(Path.GetTempPath(), $"ghcp-proxy-{Guid.NewGuid():N}");
-        Directory.CreateDirectory(directory);
-        return Path.Combine(directory, "proxy.jsonl");
     }
 
     private static TestHostEnvironment ProxyEnvironment(params (string Name, string Value)[] vars)

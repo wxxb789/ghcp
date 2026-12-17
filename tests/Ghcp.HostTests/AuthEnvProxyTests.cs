@@ -27,7 +27,8 @@ public sealed class AuthEnvProxyTests
     public async Task AuthRoutesDeviceCodePollingAndUserLookupThroughTheEnvProxy(CancellationToken ct)
     {
         await using DeviceFlowServer server = await DeviceFlowServer.StartAsync();
-        await using MockConnectProxy proxy = MockConnectProxy.Start(0, NewProxyLog());
+        using ProxyLogDirectory log = ProxyLogDirectory.Create("ghcp-authproxy");
+        await using MockConnectProxy proxy = MockConnectProxy.Start(0, log.Path);
 
         (int exitCode, string error) = await RunAuthAsync(
             server,
@@ -51,7 +52,8 @@ public sealed class AuthEnvProxyTests
     public async Task AuthWithoutTheEnvProxySwitchConnectsDirectly(CancellationToken ct)
     {
         await using DeviceFlowServer server = await DeviceFlowServer.StartAsync();
-        await using MockConnectProxy proxy = MockConnectProxy.Start(0, NewProxyLog());
+        using ProxyLogDirectory log = ProxyLogDirectory.Create("ghcp-authproxy");
+        await using MockConnectProxy proxy = MockConnectProxy.Start(0, log.Path);
 
         (int exitCode, string error) = await RunAuthAsync(
             server,
@@ -112,13 +114,6 @@ public sealed class AuthEnvProxyTests
         {
             Directory.Delete(home, recursive: true);
         }
-    }
-
-    private static string NewProxyLog()
-    {
-        string directory = Path.Combine(Path.GetTempPath(), $"ghcp-authproxy-{Guid.NewGuid():N}");
-        Directory.CreateDirectory(directory);
-        return Path.Combine(directory, "proxy.jsonl");
     }
 
     /// <summary>A loopback HTTPS GitHub stand-in for the device flow, its poll and the user lookup.</summary>
