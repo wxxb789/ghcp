@@ -65,6 +65,20 @@ internal static partial class OpenAiChatRequestScanner
     }
 
     internal static ScanStatus Scan(ReadOnlyMemory<byte> body, out OpenAiChatRequestFacts? facts)
+        => ScanCore(body, enforceSchema: true, out facts);
+
+    internal static OpenAiChatRequestFacts ExtractFacts(ReadOnlyMemory<byte> body)
+    {
+        ScanStatus status = ScanCore(body, enforceSchema: false, out OpenAiChatRequestFacts? facts);
+        if (status != ScanStatus.Valid || facts is null)
+        {
+            throw new InvalidOperationException("request body could not be scanned for facts");
+        }
+
+        return facts;
+    }
+
+    private static ScanStatus ScanCore(ReadOnlyMemory<byte> body, bool enforceSchema, out OpenAiChatRequestFacts? facts)
     {
         facts = null;
         var state = new ScanState
@@ -129,21 +143,24 @@ internal static partial class OpenAiChatRequestScanner
                 return ScanStatus.BadRequest;
             }
 
-            if (!state.SchemaValid)
+            if (enforceSchema && !state.SchemaValid)
             {
                 return ScanStatus.SchemaInvalid;
             }
 
-            if (state.Model is null || !state.HasMessages)
+            if (enforceSchema && (state.Model is null || !state.HasMessages))
             {
                 return ScanStatus.SchemaInvalid;
             }
 
-            ValidateDeferredFunctionCall(ref scanner, ref state);
-            ValidateReferences(ref state);
-            if (!state.SchemaValid)
+            if (enforceSchema)
             {
-                return ScanStatus.SchemaInvalid;
+                ValidateDeferredFunctionCall(ref scanner, ref state);
+                ValidateReferences(ref state);
+                if (!state.SchemaValid)
+                {
+                    return ScanStatus.SchemaInvalid;
+                }
             }
 
             facts = BuildFacts(body, scanner.HadBom, ref state);
@@ -431,38 +448,36 @@ internal static partial class OpenAiChatRequestScanner
             ? state.ToolsCount > 0 ? state.ToolsCount - 1 : null
             : state.FunctionsCount > 0 ? state.FunctionsCount - 1 : null;
 
-        return new OpenAiChatRequestFacts
-        {
-            Body = body,
-            Model = state.Model!,
-            GenericFacts = state.GenericFacts,
-            HasMarker = state.Marker is not null,
-            Marker = state.Marker,
-            HasImage = state.HasImage,
-            HasAssistantOrTool = state.HasAssistantOrTool,
-            HadBom = hadBom,
-            FirstSystemOrDeveloperIndex = state.FirstSystemOrDeveloperIndex,
-            LastNonUserIndex = state.LastNonUserIndex,
-            LastToolIndex = lastToolIndex,
-            MaxTokensNonNull = state.MaxTokensNonNull,
-            MaxCompletionTokensNonNull = state.MaxCompletionTokensNonNull,
-            PromptCacheRetentionPresent = state.PromptCacheRetentionPresent,
-            PromptCacheRetentionNonNull = state.PromptCacheRetentionNonNull,
-            FunctionsNonNull = state.FunctionsNonNull,
-            ToolsNonNull = state.ToolsNonNull,
-            FunctionCallNonNull = state.FunctionCallNonNull,
-            ToolChoiceNonNull = state.ToolChoiceNonNull,
-            ThinkingBudgetNonNull = state.ThinkingBudgetNonNull,
-            ThinkingBudgetValue = state.ThinkingBudgetValue,
-            ReasoningEffortNonNull = state.ReasoningEffortNonNull,
-            ReasoningEffort = state.ReasoningEffort,
-            StreamTrue = state.StreamTrue,
-            StreamOptionsNonNull = state.StreamOptionsNonNull,
-            ToolsCount = state.ToolsCount,
-            FunctionsCount = state.FunctionsCount,
-            Messages = messages,
-            LossyEffects = state.LossyEffects,
-        };
+        return new OpenAiChatRequestFacts(
+            body: body,
+            model: state.Model!,
+            genericFacts: state.GenericFacts,
+            hasMarker: state.Marker is not null,
+            marker: state.Marker,
+            hasImage: state.HasImage,
+            hasAssistantOrTool: state.HasAssistantOrTool,
+            hadBom: hadBom,
+            firstSystemOrDeveloperIndex: state.FirstSystemOrDeveloperIndex,
+            lastNonUserIndex: state.LastNonUserIndex,
+            lastToolIndex: lastToolIndex,
+            maxTokensNonNull: state.MaxTokensNonNull,
+            maxCompletionTokensNonNull: state.MaxCompletionTokensNonNull,
+            promptCacheRetentionPresent: state.PromptCacheRetentionPresent,
+            promptCacheRetentionNonNull: state.PromptCacheRetentionNonNull,
+            functionsNonNull: state.FunctionsNonNull,
+            toolsNonNull: state.ToolsNonNull,
+            functionCallNonNull: state.FunctionCallNonNull,
+            toolChoiceNonNull: state.ToolChoiceNonNull,
+            thinkingBudgetNonNull: state.ThinkingBudgetNonNull,
+            thinkingBudgetValue: state.ThinkingBudgetValue,
+            reasoningEffortNonNull: state.ReasoningEffortNonNull,
+            reasoningEffort: state.ReasoningEffort,
+            streamTrue: state.StreamTrue,
+            streamOptionsNonNull: state.StreamOptionsNonNull,
+            toolsCount: state.ToolsCount,
+            functionsCount: state.FunctionsCount,
+            messages: messages,
+            lossyEffects: state.LossyEffects);
     }
 
     private static void AddLossyEffect(ref ScanState state, string effect)

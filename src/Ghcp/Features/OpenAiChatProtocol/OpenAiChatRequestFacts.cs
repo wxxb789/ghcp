@@ -6,67 +6,127 @@ public sealed class OpenAiChatRequestFacts
 {
     private JsonRewriteNode? _root;
 
-    internal ReadOnlyMemory<byte> Body { get; init; }
+    internal OpenAiChatRequestFacts(
+        ReadOnlyMemory<byte> body,
+        string model,
+        RequestFacts genericFacts,
+        bool hasMarker,
+        SubagentMarkerPayload? marker,
+        bool hasImage,
+        bool hasAssistantOrTool,
+        bool hadBom,
+        int? firstSystemOrDeveloperIndex,
+        int? lastNonUserIndex,
+        int? lastToolIndex,
+        bool maxTokensNonNull,
+        bool maxCompletionTokensNonNull,
+        bool promptCacheRetentionPresent,
+        bool promptCacheRetentionNonNull,
+        bool functionsNonNull,
+        bool toolsNonNull,
+        bool functionCallNonNull,
+        bool toolChoiceNonNull,
+        bool thinkingBudgetNonNull,
+        double thinkingBudgetValue,
+        bool reasoningEffortNonNull,
+        string? reasoningEffort,
+        bool streamTrue,
+        bool streamOptionsNonNull,
+        int toolsCount,
+        int functionsCount,
+        MessageFact[]? messages,
+        IReadOnlyList<string>? lossyEffects)
+    {
+        Body = body;
+        Model = model;
+        GenericFacts = genericFacts;
+        HasMarker = hasMarker;
+        Marker = marker;
+        HasImage = hasImage;
+        HasAssistantOrTool = hasAssistantOrTool;
+        HadBom = hadBom;
+        FirstSystemOrDeveloperIndex = firstSystemOrDeveloperIndex;
+        LastNonUserIndex = lastNonUserIndex;
+        LastToolIndex = lastToolIndex;
+        MaxTokensNonNull = maxTokensNonNull;
+        MaxCompletionTokensNonNull = maxCompletionTokensNonNull;
+        PromptCacheRetentionPresent = promptCacheRetentionPresent;
+        PromptCacheRetentionNonNull = promptCacheRetentionNonNull;
+        FunctionsNonNull = functionsNonNull;
+        ToolsNonNull = toolsNonNull;
+        FunctionCallNonNull = functionCallNonNull;
+        ToolChoiceNonNull = toolChoiceNonNull;
+        ThinkingBudgetNonNull = thinkingBudgetNonNull;
+        ThinkingBudgetValue = thinkingBudgetValue;
+        ReasoningEffortNonNull = reasoningEffortNonNull;
+        ReasoningEffort = reasoningEffort;
+        StreamTrue = streamTrue;
+        StreamOptionsNonNull = streamOptionsNonNull;
+        ToolsCount = toolsCount;
+        FunctionsCount = functionsCount;
+        Messages = messages;
+        LossyEffects = lossyEffects;
+    }
+
+    internal ReadOnlyMemory<byte> Body { get; }
 
     public JsonRewriteNode Root => _root ??= JsonRewriteParser.Parse(Body, rejectDuplicateKeys: true).Root!;
 
-    internal void SetDomRoot(JsonRewriteNode root) => _root = root;
+    public string Model { get; }
 
-    public required string Model { get; init; }
+    public RequestFacts GenericFacts { get; }
 
-    public required RequestFacts GenericFacts { get; init; }
+    public bool HasMarker { get; }
 
-    public required bool HasMarker { get; init; }
+    public SubagentMarkerPayload? Marker { get; }
 
-    public SubagentMarkerPayload? Marker { get; init; }
+    public bool HasImage { get; }
 
-    public required bool HasImage { get; init; }
+    public bool HasAssistantOrTool { get; }
 
-    public required bool HasAssistantOrTool { get; init; }
+    public bool HadBom { get; }
 
-    public required bool HadBom { get; init; }
+    public int? FirstSystemOrDeveloperIndex { get; }
 
-    public int? FirstSystemOrDeveloperIndex { get; init; }
+    public int? LastNonUserIndex { get; }
 
-    public int? LastNonUserIndex { get; init; }
+    public int? LastToolIndex { get; }
 
-    public int? LastToolIndex { get; init; }
+    internal bool MaxTokensNonNull { get; }
 
-    internal bool MaxTokensNonNull { get; init; }
+    internal bool MaxCompletionTokensNonNull { get; }
 
-    internal bool MaxCompletionTokensNonNull { get; init; }
+    internal bool PromptCacheRetentionPresent { get; }
 
-    internal bool PromptCacheRetentionPresent { get; init; }
+    internal bool PromptCacheRetentionNonNull { get; }
 
-    internal bool PromptCacheRetentionNonNull { get; init; }
+    internal bool FunctionsNonNull { get; }
 
-    internal bool FunctionsNonNull { get; init; }
+    internal bool ToolsNonNull { get; }
 
-    internal bool ToolsNonNull { get; init; }
+    internal bool FunctionCallNonNull { get; }
 
-    internal bool FunctionCallNonNull { get; init; }
+    internal bool ToolChoiceNonNull { get; }
 
-    internal bool ToolChoiceNonNull { get; init; }
+    internal bool ThinkingBudgetNonNull { get; }
 
-    internal bool ThinkingBudgetNonNull { get; init; }
+    internal double ThinkingBudgetValue { get; }
 
-    internal double ThinkingBudgetValue { get; init; }
+    internal bool ReasoningEffortNonNull { get; }
 
-    internal bool ReasoningEffortNonNull { get; init; }
+    internal string? ReasoningEffort { get; }
 
-    internal string? ReasoningEffort { get; init; }
+    internal bool StreamTrue { get; }
 
-    internal bool StreamTrue { get; init; }
+    internal bool StreamOptionsNonNull { get; }
 
-    internal bool StreamOptionsNonNull { get; init; }
+    internal int ToolsCount { get; }
 
-    internal int ToolsCount { get; init; } = -1;
+    internal int FunctionsCount { get; }
 
-    internal int FunctionsCount { get; init; } = -1;
+    internal MessageFact[]? Messages { get; }
 
-    internal MessageFact[]? Messages { get; init; }
-
-    internal IReadOnlyList<string>? LossyEffects { get; init; }
+    internal IReadOnlyList<string>? LossyEffects { get; }
 
     internal enum MessageRole : byte
     {

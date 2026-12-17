@@ -108,7 +108,6 @@ internal static partial class OpenAiChatRequestScanner
                 }
                 else
                 {
-                    state.SchemaValid = false;
                     scanner.SkipValue(ref reader);
                 }
 
@@ -125,7 +124,6 @@ internal static partial class OpenAiChatRequestScanner
                 }
                 else
                 {
-                    state.SchemaValid = false;
                     scanner.SkipValue(ref reader);
                 }
 
@@ -141,7 +139,6 @@ internal static partial class OpenAiChatRequestScanner
                 }
                 else
                 {
-                    state.SchemaValid = false;
                     scanner.SkipValue(ref reader);
                 }
 
@@ -193,11 +190,6 @@ internal static partial class OpenAiChatRequestScanner
             {
                 scanner.Restore(mark);
                 valid = hasUrl && urlString && (!hasDetail || detailValid);
-                if (!valid)
-                {
-                    state.SchemaValid = false;
-                }
-
                 return;
             }
 
@@ -217,7 +209,6 @@ internal static partial class OpenAiChatRequestScanner
                 urlString = reader.TokenType == JsonTokenType.String;
                 if (!urlString)
                 {
-                    state.SchemaValid = false;
                     scanner.SkipValue(ref reader);
                 }
 
@@ -233,7 +224,6 @@ internal static partial class OpenAiChatRequestScanner
                         || reader.ValueTextEquals("auto"u8));
                 if (!detailValid)
                 {
-                    state.SchemaValid = false;
                     scanner.SkipValue(ref reader);
                 }
 

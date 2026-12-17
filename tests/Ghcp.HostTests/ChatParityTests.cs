@@ -306,6 +306,25 @@ public sealed class ChatParityTests
     }
 
     [Test, Timeout(10_000)]
+    public async Task StreamingImagePartWithExtraNullTextStreamsSse(CancellationToken ct)
+    {
+        await using Harness harness = await Harness.CreateAsync(ct);
+        const string sse = "data: {\"id\":\"x\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"ok\"},\"finish_reason\":null,\"logprobs\":null}]}\n\n";
+        harness.EnqueueRaw(Encoding.UTF8.GetBytes(sse), 200, "text/event-stream");
+        ResponseResult response = await harness.ExecuteAsync(
+            """{"model":"m","messages":[{"role":"user","content":[{"type":"image_url","image_url":{"url":"http://x"},"text":null}]}],"stream":true}""",
+            ct: ct);
+
+        await Assert.That(response.StatusCode).IsEqualTo(200);
+        await Assert.That(response.ContentType).IsEqualTo("text/event-stream");
+        await Assert.That(response.Header("Cache-Control")).IsEqualTo("no-cache");
+        await Assert.That(Encoding.UTF8.GetString(response.Body)).IsEqualTo(sse);
+        CapturedRequest captured = harness.ChatRequests.Single();
+        await Assert.That(captured.BodyText.Contains("\"stream_options\":{\"include_usage\":true}", StringComparison.Ordinal)).IsTrue();
+        await Assert.That(captured.Header("copilot-vision-request")).IsEqualTo("true");
+    }
+
+    [Test, Timeout(10_000)]
     public async Task StreamFramesAreProjectedAndFramedLikeElysia(CancellationToken ct)
     {
         await using Harness harness = await Harness.CreateAsync(ct);

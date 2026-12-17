@@ -11,6 +11,7 @@ public sealed partial class OpenAiChatRequestValidator
 {
     public const int MaximumDetails = 200;
     public const string Context = "openai.chat";
+    public const string LegacyMaxTokensKey = "max_tokens";
 
     private static readonly string[] MessageRoles =
         ["user", "assistant", "system", "tool", "developer", "function"];
@@ -43,7 +44,7 @@ public sealed partial class OpenAiChatRequestValidator
         return ValidateDetailed(body);
     }
 
-    private static OpenAiChatValidationResult ValidateDetailed(ReadOnlyMemory<byte> body)
+    internal static OpenAiChatValidationResult ValidateDetailed(ReadOnlyMemory<byte> body)
     {
         JsonRewriteParseResult parsed = JsonRewriteParser.Parse(body, rejectDuplicateKeys: false);
         if (!parsed.Success)
@@ -67,8 +68,7 @@ public sealed partial class OpenAiChatRequestValidator
                 ProxyError.Validation("Invalid request payload", Context, FormatIssues(issues)));
         }
 
-        OpenAiChatRequestFacts facts = BuildFacts(root, parsed.HadBom);
-        facts.SetDomRoot(root);
+        OpenAiChatRequestFacts facts = OpenAiChatRequestScanner.ExtractFacts(body);
         return OpenAiChatValidationResult.Success(facts);
     }
 
