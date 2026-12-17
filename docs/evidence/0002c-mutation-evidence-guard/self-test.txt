@@ -211,6 +211,9 @@ PASS evidence-guard.fail-summary-count-mismatch (expected ["MUT.red-not-failed"]
 PASS evidence-guard.fail-duplicate-summary-field (expected ["MUT.green-not-passed"]; got ["MUT.green-not-passed"])
 PASS evidence-guard.pass-multirun-complete (expected []; got [])
 PASS evidence-guard.fail-selftest-count-mismatch (expected ["MUT.red-not-failed"]; got ["MUT.red-not-failed"])
+PASS evidence-guard.fail-mixed-runner-missing-harness (expected ["MUT.red-not-failed"]; got ["MUT.red-not-failed"])
+PASS evidence-guard.fail-mixed-runner-missing-tunit (expected ["MUT.green-not-passed"]; got ["MUT.green-not-passed"])
+PASS evidence-guard.pass-mixed-runner-complete (expected []; got [])
 PASS evidence-guard.distinct-assertions (expected []; got [])
 PASS evidence-guard.distinct-paths (expected []; got [])
 PASS evidence-guard.fail-duplicate-output-reordered (expected ["MUT.duplicate-output"; "MUT.duplicate-output"]; got ["MUT.duplicate-output"; "MUT.duplicate-output"])
@@ -249,11 +252,11 @@ PASS evidence-guard.fail-lifecycle-table-case (expected ["MUT.lifecycle"]; got [
 PASS evidence-guard.fail-base-unrelated-history (expected ["MUT.base-unresolved"]; got ["MUT.base-unresolved"])
 PASS workflow-guard.fail-evidence-base-split (["WF.guards-full-history"])
 PASS workflow-guard.fail-evidence-base-interpolated (["WF.guards-full-history"])
-PASS evidence-base.env-wins (base={ BaseCommit = Some "30c2accebabcadd50495a2a8722d05cd2555a4d7"
-  MergeBase = Some "30c2accebabcadd50495a2a8722d05cd2555a4d7"
+PASS evidence-base.env-wins (base={ BaseCommit = Some "42eacd5a2686096c60e31573b74074e37e1ab650"
+  MergeBase = Some "42eacd5a2686096c60e31573b74074e37e1ab650"
   Source = "env"
   EnvError = None
   Unresolved = false })
 PASS evidence-base.unset-warn (WARN evidence base unresolved; nothing frozen; 0 canonical table(s); 0 red row(s); INFO 0 rows accepted via HEAD-line fallback)
 PASS harness.dispatch-loc (build.fsx: 15 lines (cap 30))
-SELF-TEST: PASS (252 cases)
+SELF-TEST: PASS (255 cases)

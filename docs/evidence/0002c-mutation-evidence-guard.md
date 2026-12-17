@@ -53,9 +53,10 @@ explicitly `not run`.
 | `shared-signature-cross-file` | `.harness/EvidenceGuard.fs:486` neuters the same-evidence-file admissibility check (`= 1` -> `>= 1`) | `harness:evidence-guard.fail-shared-signature-cross-file` | [red](0002c-mutation-evidence-guard/mutations/shared-signature-cross-file.red.txt) | [green](0002c-mutation-evidence-guard/mutations/shared-signature-cross-file.green.txt) | red |
 | `shared-signature-other-rule` | `.harness/EvidenceGuard.fs:443` admits rows with other-rule findings into the clean-row set (`findings.Count = before` -> `true`) | `harness:evidence-guard.fail-shared-signature-other-rule` | [red](0002c-mutation-evidence-guard/mutations/shared-signature-other-rule.red.txt) | [green](0002c-mutation-evidence-guard/mutations/shared-signature-other-rule.green.txt) | red |
 | `shared-signature-multi-cite` | `.harness/EvidenceGuard.fs:494` admits a multi-cite row (`[ cite ]` -> `cites`) | `harness:evidence-guard.fail-shared-signature-multi-cite` | [red](0002c-mutation-evidence-guard/mutations/shared-signature-multi-cite.red.txt) | [green](0002c-mutation-evidence-guard/mutations/shared-signature-multi-cite.green.txt) | red |
-| `trim-marker-rejection` | `.harness/EvidenceLog.fs:315` disables the trim-marker detector (`let markerLike ...` -> `let markerLike (_: string) = false`) | `harness:evidence-guard.fail-trim-anywhere` | [red](0002c-mutation-evidence-guard/mutations/trim-marker-rejection.red.txt) | [green](0002c-mutation-evidence-guard/mutations/trim-marker-rejection.green.txt) | red |
-| `duplicate-field-check` | `.harness/EvidenceLog.fs:250` bypasses the summary block completeness/duplicate check (`match blocks \|> List.tryFind ...` -> `match None with`) | `harness:evidence-guard.fail-duplicate-summary-field` | [red](0002c-mutation-evidence-guard/mutations/duplicate-field-check.red.txt) | [green](0002c-mutation-evidence-guard/mutations/duplicate-field-check.green.txt) | red |
-| `summary-count-check` | `.harness/EvidenceLog.fs:271` removes all summary count/status findings (`problem` -> `None`) | `harness:evidence-guard.fail-summary-count-mismatch` | [red](0002c-mutation-evidence-guard/mutations/summary-count-check.red.txt) | [green](0002c-mutation-evidence-guard/mutations/summary-count-check.green.txt) | red |
+| `trim-marker-rejection` | `.harness/EvidenceLog.fs:313` disables the trim-marker detector (`let markerLike ...` -> `let markerLike (_: string) = false`) | `harness:evidence-guard.fail-trim-anywhere` | [red](0002c-mutation-evidence-guard/mutations/trim-marker-rejection.red.txt) | [green](0002c-mutation-evidence-guard/mutations/trim-marker-rejection.green.txt) | red |
+| `duplicate-field-check` | `.harness/EvidenceLog.fs:248` bypasses the summary block completeness/duplicate check (`match blocks \|> List.tryFind ...` -> `match None with`) | `harness:evidence-guard.fail-duplicate-summary-field` | [red](0002c-mutation-evidence-guard/mutations/duplicate-field-check.red.txt) | [green](0002c-mutation-evidence-guard/mutations/duplicate-field-check.green.txt) | red |
+| `summary-count-check` | `.harness/EvidenceLog.fs:269` removes all summary count/status findings (`problem` -> `None`) | `harness:evidence-guard.fail-summary-count-mismatch` | [red](0002c-mutation-evidence-guard/mutations/summary-count-check.red.txt) | [green](0002c-mutation-evidence-guard/mutations/summary-count-check.green.txt) | red |
+| `mixed-runner-count-check` | `.harness/EvidenceLog.fs:265` gates the harness summary check on harness output again (`(buildScriptInvocations command > 0 \|\| hasHarness \|\| not report.Harness.IsEmpty)` -> `(hasHarness \|\| not report.Harness.IsEmpty)`) | `harness:evidence-guard.fail-mixed-runner-missing-harness` | [red](0002c-mutation-evidence-guard/mutations/mixed-runner-count-check.red.txt) | [green](0002c-mutation-evidence-guard/mutations/mixed-runner-count-check.green.txt) | red |
 
 Observed red lines (excerpts; the logs are the authority):
 
@@ -82,6 +83,11 @@ Observed red lines (excerpts; the logs are the authority):
 - `summary-count-check`: returning `None` silently accepts a summary count mismatch, so
   `evidence-guard.fail-summary-count-mismatch` red reports `expected ["MUT.red-not-failed"]; got []` and fails;
   restoring it prints `expected ["MUT.red-not-failed"]; got ["MUT.red-not-failed"]`.
+- `mixed-runner-count-check`: gating the harness summary check on harness output again accepts a
+  mixed-runner red log that omits the failing `build.fsx` output, so
+  `evidence-guard.fail-mixed-runner-missing-harness` red reports
+  `expected ["MUT.red-not-failed"]; got []` and fails; restoring it prints
+  `expected ["MUT.red-not-failed"]; got ["MUT.red-not-failed"]`.
 - `frozen-at-head-only`: the head-frozen mutation makes the frozen-at-head fixture's stale `<old>` skip
   `MUT.old-text`, so `evidence-guard.fail-frozen-at-head-only` reports `0 findings` and fails; restoring the
   merge-base read gives `(MUT.old-text)`.
@@ -129,6 +135,8 @@ half of the clause.
 | `MUT.green-not-passed` | missing or partial green run summary (TUnit fields or harness `SELF-TEST` line; duplicated summary field) | `fail-partial-summary`, `fail-duplicate-summary-field` |
 | `MUT.red-not-failed` | one complete summary per invocation: TUnit/harness summary count mismatch | `fail-summary-count-mismatch`, `fail-selftest-count-mismatch` |
 | `MUT.green-not-passed` | one complete summary per invocation: hidden multi-run (Opus H1) | `fail-multirun-hidden-run`; `pass-multirun-complete` |
+| `MUT.red-not-failed` | one complete summary per invocation: mixed-runner command omits all harness output (Codex P2) | `fail-mixed-runner-missing-harness` |
+| `MUT.green-not-passed` | one complete summary per invocation: mixed-runner command omits all TUnit output (Codex P2) | `fail-mixed-runner-missing-tunit`; `pass-mixed-runner-complete` |
 | `MUT.size` | byte limit, line limit, malformed trim marker | `fail-size-byte-limit`, `fail-size-line-limit`, `fail-size` |
 | `MUT.size` | trim marker anywhere: ANSI-wrapped in assertion block, passing noise, indented after summary, summary block, header | `fail-trim-anywhere`, `fail-trim-anywhere-indented`, `fail-trim-anywhere-summary`, `fail-trim-anywhere-header` |
 | `MUT.duplicate-output` | identical signature; reordered entries; GUID/hex/duration/stack/from normalization; assertions and paths separate | `fail-duplicate-output`, `fail-duplicate-output-{reordered,guids,hex,durations,stack,from}`, `distinct-assertions`, `distinct-paths` |
@@ -234,10 +242,11 @@ content rules.
   (`.harness/EvidenceLog.fs:250`, block completeness/duplicate match bypassed ->
   `fail-duplicate-summary-field` red `expected ["MUT.green-not-passed"]; got []`) and
   `summary-count-check` (`.harness/EvidenceLog.fs:271`, `problem` -> `None` ->
-  `fail-summary-count-mismatch` red `expected ["MUT.red-not-failed"]; got []`), all with
+  `fail-summary-count-mismatch` red `expected ["MUT.red-not-failed"]; got []`), all initially with
   `commit: 7a914dd7b57e66035c0f7489ac2fbfbfd9a7e375` and green re-runs printing `PASS` /
-  `SELF-TEST: PASS (1 cases)`. The 0002c table keeps 31 red rows; 0004 keeps 83 red rows plus 1
-  `not run`.
+  `SELF-TEST: PASS (1 cases)`. Fix round 7 re-recorded all three and added the
+  `mixed-runner-count-check` row on the committed guard+fixture tree (see below); the 0002c table
+  now has 32 red rows and 0004 keeps 83 red rows plus 1 `not run`.
 - `env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1
   dotnet fsi build.fsx self-test` — exit 0, `SELF-TEST: PASS (252 cases)`.
 - `env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1
@@ -281,16 +290,47 @@ content rules.
   push the merge/fix. The workflow changes (`fetch-depth: 0`, the `GHCP_EVIDENCE_BASE` resolve step,
   `REF` via `env:`) are in the tree, and `workflow-guard` reports 0 findings.
 
+## Gate and self-test runs (fix round 7, mixed-runner summary counts)
+
+- Summary checks are now driven by the command's runner invocation counts for both runners
+  (`dotnetTestInvocations command > 0 || hasTunit || not report.Tunit.IsEmpty` and
+  `buildScriptInvocations command > 0 || hasHarness || not report.Harness.IsEmpty`), so a
+  mixed-runner command reports a missing summary even when one runner produced no result or
+  summary lines. New cases: `fail-mixed-runner-missing-harness` (red log omits all harness
+  output -> `MUT.red-not-failed`), `fail-mixed-runner-missing-tunit` (green log omits all TUnit
+  output -> `MUT.green-not-passed`) and `pass-mixed-runner-complete`. Before the fix the two
+  failure cases reported `got []`; after it `self-test` reports `SELF-TEST: PASS (255 cases)`.
+- The four 0002c pairs `trim-marker-rejection` (line 313), `duplicate-field-check` (line 248),
+  `summary-count-check` (line 269) and `mixed-runner-count-check` (line 265) were recorded on
+  commit `789ae32c119241088623272776d176589de1748d`, which contains the guard change and the
+  cited fixtures; each red run had a clean tree apart from the one-line mutation (exit 1), and
+  each green run restored it (exit 0). Full self-test output:
+  [self-test.txt](0002c-mutation-evidence-guard/self-test.txt).
+- `CI=false NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1
+  dotnet fsi build.fsx evidence-guard` — exit 0, `EVIDENCE-GUARD: PASS`, 0 findings, 115 red
+  rows, `INFO 0 rows accepted via HEAD-line fallback`; output:
+  [evidence-guard.txt](0002c-mutation-evidence-guard/evidence-guard.txt).
+- `git add -A` on the fix tree, then `CI=false NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1
+  TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet fsi build.fsx gate` — exit 0, `GATE: PASS`,
+  **20 passed, 0 failed, 0 skipped**: build, format, harness-compile; all 13 guards 0 findings
+  (`evidence-guard`: 2 canonical tables, 115 red rows, 0 findings, `INFO 0 rows accepted via
+  HEAD-line fallback`); `secrets`; `self-test` (255 guard cases); `test` (codec 288/0, host
+  281/0, egress clean); `test-aot` (JIT 288/0, AOT 288/0); `test-egress` (30 cases, default
+  mode); `smoke` (20 checks). `loc-guard`: 0 findings, 329 source files.
+
 ## Residual risks and limits
 
-- The fix-round-6 edits are staged locally and must be committed and pushed by the operator; the
-  ten 0004 re-run logs and the three replacement 0002c logs (`trim-marker-rejection`,
-  `duplicate-field-check`, `summary-count-check`) cite `7a914dd`, which contains the 0004 code
-  unchanged and whose lines 315, 250 and 271 equal the mutated lines. The five r2 clause rows cite
-  the already-pushed `1221ec8`, whose touched lines equal the merged tree; the three
-  shared-signature clause rows cite the pushed head `285a8c5` and ran on the fix-round-3 tree
-  (HEAD `285a8c5` plus the uncommitted fixture and evidence edits), so their `-` lines equal
-  `285a8c5`.
+- The fix-round-7 commits are local and must be pushed by the operator. The four 0002c logs
+  (`trim-marker-rejection`, `duplicate-field-check`, `summary-count-check`,
+  `mixed-runner-count-check`) cite `789ae32c119241088623272776d176589de1748d`, the committed tree
+  that contains the guard change and the cited fixtures; each was recorded on that commit with a
+  clean tree apart from the one-line mutation, and lines 313, 248, 269 and 265 match its
+  `.harness/EvidenceLog.fs`. The ten 0004 re-run logs cite
+  `7a914dd7b57e66035c0f7489ac2fbfbfd9a7e375`, which contains the 0004 code unchanged and whose
+  lines equal the mutated lines. The five r2 clause rows cite the already-pushed `1221ec8`, whose
+  touched lines equal the merged tree; the three shared-signature clause rows cite the pushed
+  head `285a8c5` and ran on the fix-round-3 tree (HEAD `285a8c5` plus the uncommitted fixture and
+  evidence edits), so their `-` lines equal `285a8c5`.
 - The PR and push CI run ids cannot be recorded before the branch is pushed; the workflow changes
   (`fetch-depth: 0`, `GHCP_EVIDENCE_BASE` per event) are in the tree and `workflow-guard` passes.
 - As documented in harness-and-ci.md, the guard proves each log is consistent, unique, anchored to a real
