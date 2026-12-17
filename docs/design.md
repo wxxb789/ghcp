@@ -52,8 +52,9 @@ Every goal in [`goals/`](../goals/) links here. Detail lives in `docs/design/`:
    ghc-proxy, including canonical Base64 token values in `credentials.json`. ghcp is
    **schema-compatible but not file-shared**: it uses its own app dir, and the one-shot
    `ghcp import-ghc-proxy` (Goal 0003) is the bridge. Config errors behave as in ghc-proxy: only
-   invalid `accountRouting`, `m365` or `--port` fail startup; any other invalid value warns and
-   falls back to its default. Intentional deltas are listed in parity-matrix.md and nowhere else.
+   invalid `accountRouting`, `m365` or `--port` fail startup, plus the ghcp-only GitHub base-URL keys
+   (security.md, operator decision 2026-12-16); any other invalid value warns and falls back to its
+   default. Intentional deltas are listed in parity-matrix.md and nowhere else.
 9. **Frontend.** Svelte 5 + Vite (latest stable, pinned), pnpm, ghc-proxy's visual language,
    dark/light toggle; precompressed (br + gzip) assets embedded at build time from
    `artifacts/ui/` with no generated source files; typed client generated from the C# contracts.
@@ -103,7 +104,7 @@ Every goal in [`goals/`](../goals/) links here. Detail lives in `docs/design/`:
 | D8 | Platform tiers and seams | Decisions 2 and 3 above (owner rule) |
 | D9 | Token encoding | Canonical Base64 like ghc-proxy on all OSes; the Windows DPAPI envelope is a documented delta; import decodes first |
 | D10 | ghc-proxy bugs found in audit | Device flow ignoring `slow_down`/`expired_token` is fixed as a deliberate delta (parity-matrix delta table). The former `max_tokens` rename-loss item is moot under decisions 15 and 16 |
-| D11 | Config resilience | Match ghc-proxy: hard-fail only for `accountRouting`, `m365`, `--port` |
+| D11 | Config resilience | Match ghc-proxy: hard-fail only for `accountRouting`, `m365`, `--port`; the ghcp-only GitHub base-URL keys also hard-fail, and a valid `accountRouting` (`start`) or a non-empty `gheDomain` is refused until Goal 0013 (2026-12-16) |
 | D12 | Dashboard headers | Match ghc-proxy exactly: CSP, base headers, `no-store` everywhere, bodyless-mutation rule |
 | D13 | Harness TFM | `.harness` stays `net10.0` for fsion; CI installs the exact .NET 10 SDK pinned in `.harness/dotnet10-sdk.txt` next to the `global.json` SDK |
 | D14 | Protocol versions and GPT-5 (round 3, 2026-12-16) | Owner rules recorded as decisions 15 and 16 |
@@ -157,7 +158,9 @@ accepted; `Provisional` goals are refined against earlier results before activat
 | [0003](../goals/0003-github-auth-token-lifecycle.md) | Platform seams, device-flow auth, credential store, token lifecycle, import | Done | 0002 |
 | [0002b](../goals/0002b-test-egress-guard.md) | Test egress guard: in-process detector, canary, offline CI job | Done (merges before the next feature goal) | 0003 |
 | [0002c](../goals/0002c-mutation-evidence-guard.md) | Mutation evidence guard, goal lifecycle (Done + frozen evidence at merge) | Done | 0002b |
-| [0004](../goals/0004-config-catalog-operator-routes.md) | Config pipeline, model catalog, operator routes | Provisional | 0003 |
+| [0004](../goals/0004-config-catalog-operator-routes.md) | Config pipeline, model catalog, operator routes, env proxy, banner and drain | Done (merged in #9) | 0003 |
+| [0004b](../goals/0004b-editor-version-check-usage.md) | Editor version header and `check-usage` (split from 0004; parallel lane with 0005) | Ready | 0004 (and 0004c for the editor trust clause) |
+| [0004c](../goals/0004c-upstream-trust-socks-proxy.md) | Upstream trust anchors (`extraCaCertsPath`) and SOCKS5 environment proxy (split from 0004) | Ready | 0004 |
 | [0005](../goals/0005-chat-completions-parity.md) | Chat Completions parity: Copilot chat shaping via patch ops | Provisional | 0004 |
 | [0006](../goals/0006-messages-native-passthrough.md) | Native Messages, error dialects | Provisional | 0005 |
 | [0007](../goals/0007-canonical-ir-chat-translation.md) | Canonical IR: Messages <-> Chat, wire selection, field corpus, count_tokens | Provisional | 0006 |

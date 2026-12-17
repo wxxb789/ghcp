@@ -1,0 +1,69 @@
+commit: 83ef7c154a501c7b8cff2dc68f1d8298a1782072
+command: env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 timeout 240 dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release -p:RestoreLockedMode=true -- --treenode-filter "/*/*/ConfigFileReaderTests/*" --output detailed --show-test-results all
+mutation: src/Ghcp/Features/GhcpConfiguration/ConfigFileReader.cs:71
+-                 raw[property.Name] = property.Value;
++                 raw.TryAdd(property.Name, property.Value);
+
+Running tests from Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed MalformedM365TextFailsNamingTheKey (41ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NonObjectTopLevelGivesTheWarning(null) (47ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed MissingFileGivesDefaultsAndNoWarning (39ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NonObjectTopLevelGivesTheWarning([]) (47ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ByteOrderMarkIsStrippedAndTheFileIsParsedNormally (51ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed UnknownKeysGetOneWarningOnlyWhenNothingIsInvalid (56ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed EmptyOrWhitespaceFileGivesDefaultsAndNoWarning(
+	
+) (38ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed EmptyOrWhitespaceFileGivesDefaultsAndNoWarning(   ) (41ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed CommentOrTrailingCommaTakesTheParseFailurePath({"smallModel":"m",}) (41ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NonObjectTopLevelGivesTheWarning("text") (47ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed MalformedAccountRoutingTextFailsNamingTheKey (42ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed Depth1000ParsesAndDepth1100TakesTheParseFailurePath (59ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed LegacyGitHubTokenIsRemovedWithOneWarningThatNeverPrintsIt (28ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed EmptyOrWhitespaceFileGivesDefaultsAndNoWarning() (41ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed InvalidUtf8BecomesReplacementCharacters (51ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed CommentOrTrailingCommaTakesTheParseFailurePath({"smallModel":"m" // comment
+    }) (42ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NonObjectTopLevelGivesTheWarning(42) (47ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+failed DuplicateKeysKeepTheLastValue (79ms)
+  [Test Failure] AssertionException: Expected to be equal to "last"
+but received "first"
+
+at Assert.That(file.SmallModel).IsEqualTo("last")
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to "last"
+  but received "first"
+  
+  at Assert.That(file.SmallModel).IsEqualTo("last")
+    at Ghcp.CodecTests.ConfigFileReaderTests.DuplicateKeysKeepTheLastValue() in Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\ConfigFileReaderTests.cs:81
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) failed with 1 error(s) [+17/x1/?0] (1s 068ms)
+Exit code: 2
+
+  In process file artifacts produced:
+    - Q:\repos\ghcp-wt\g0004\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
+
+Test run summary: Failed!
+  total: 18
+  failed: 1
+  succeeded: 17
+  skipped: 0
+  duration: 1s 475ms
+Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes

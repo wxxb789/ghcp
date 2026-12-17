@@ -15,11 +15,22 @@ StartCommand -> CopilotTokenExchange
 StartCommand -> GhcpConfiguration
 StartCommand -> GitHubTokenStore
 StartCommand -> GitHubDeviceFlow
+StartCommand -> UpstreamProxyFromEnv
+StartCommand -> ModelCatalog
 CopilotTokenExchange -> GhcpConfiguration
 AuthCommand -> GhcpConfiguration
 AuthCommand -> GitHubTokenStore
 AuthCommand -> GitHubDeviceFlow
+AuthCommand -> UpstreamProxyFromEnv
 GhcProxyImport -> GitHubTokenStore
+UsageStatus -> GhcpConfiguration
+UsageStatus -> LoopbackPeerGuard
+# Shared JSON error response writer.
+UsageStatus -> ModelsList
+TokenStatus -> LoopbackPeerGuard
+ModelsList -> ModelCatalog
+UpstreamProxyFromEnv -> GhcpConfiguration
+Health -> ModelCatalog
 M365Command -> M365BrokerCredential
 Any -> UpstreamDispatch
 Any -> CopilotRequestHeaders

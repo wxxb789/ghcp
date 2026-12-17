@@ -1,3 +1,5 @@
+using System.Collections.Concurrent;
+
 namespace Ghcp.MockUpstream;
 
 public sealed class MockControlState
@@ -5,11 +7,16 @@ public sealed class MockControlState
     private readonly object _gate = new();
     private readonly HashSet<string> _activeCopilotTokens = new(StringComparer.Ordinal);
     private readonly string[] _deviceScript;
+    private readonly ConcurrentDictionary<string, int> _pathCounts = new(StringComparer.Ordinal);
     private int _devicePollIndex;
     private int _copilotTokenSequence;
     private int? _errorStatus;
     private int? _tokenStatus;
     private int? _userStatus;
+    private int? _modelsStatus;
+    private string? _modelsBody;
+    private int? _usageStatus;
+    private string? _usageBody;
 
     public MockControlState(
         int? errorStatus,
@@ -58,6 +65,50 @@ public sealed class MockControlState
         }
     }
 
+    public int? ModelsStatus
+    {
+        get
+        {
+            lock (_gate)
+            {
+                return _modelsStatus;
+            }
+        }
+    }
+
+    public string? ModelsBody
+    {
+        get
+        {
+            lock (_gate)
+            {
+                return _modelsBody;
+            }
+        }
+    }
+
+    public int? UsageStatus
+    {
+        get
+        {
+            lock (_gate)
+            {
+                return _usageStatus;
+            }
+        }
+    }
+
+    public string? UsageBody
+    {
+        get
+        {
+            lock (_gate)
+            {
+                return _usageBody;
+            }
+        }
+    }
+
     public void SetErrorStatus(int? errorStatus)
     {
         lock (_gate)
@@ -81,6 +132,42 @@ public sealed class MockControlState
             _userStatus = userStatus;
         }
     }
+
+    public void SetModelsStatus(int? modelsStatus)
+    {
+        lock (_gate)
+        {
+            _modelsStatus = modelsStatus;
+        }
+    }
+
+    public void SetModelsBody(string? modelsBody)
+    {
+        lock (_gate)
+        {
+            _modelsBody = modelsBody;
+        }
+    }
+
+    public void SetUsageStatus(int? usageStatus)
+    {
+        lock (_gate)
+        {
+            _usageStatus = usageStatus;
+        }
+    }
+
+    public void SetUsageBody(string? usageBody)
+    {
+        lock (_gate)
+        {
+            _usageBody = usageBody;
+        }
+    }
+
+    public void IncrementPath(string path) => _pathCounts.AddOrUpdate(path, 1, static (_, count) => count + 1);
+
+    public int GetPathCount(string path) => _pathCounts.TryGetValue(path, out int count) ? count : 0;
 
     public string IssueCopilotToken()
     {

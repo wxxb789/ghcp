@@ -6,7 +6,8 @@ public static class MockUpstreamProgram
         "usage: ghcp-mock --port <p> [--ttfb <ms>] [--inter-event <ms>] [--error-status <code>] "
         + "[--token-status <code>] [--api-base <url>] [--scenarios <dir>] "
         + "[--device-script <steps>] [--device-interval <s>] [--device-expires-in <s>] "
-        + "[--token-refresh-in <s>] [--token-expires-at <unix>] [--omit-endpoints-api]";
+        + "[--token-refresh-in <s>] [--token-expires-at <unix>] [--omit-endpoints-api] "
+        + "[--connect-proxy <port>] [--proxy-log <path>] [--hold-stream]";
 
     public static async Task<int> Main(string[] args)
     {
@@ -23,6 +24,9 @@ public static class MockUpstreamProgram
         int? tokenRefreshIn = null;
         long? tokenExpiresAt = null;
         bool omitEndpointsApi = false;
+        int? connectProxyPort = null;
+        string? proxyLogPath = null;
+        bool holdStream = false;
 
         try
         {
@@ -70,6 +74,15 @@ public static class MockUpstreamProgram
                     case "--omit-endpoints-api":
                         omitEndpointsApi = true;
                         break;
+                    case "--connect-proxy":
+                        connectProxyPort = NextInt(args, ref i);
+                        break;
+                    case "--proxy-log":
+                        proxyLogPath = args[++i];
+                        break;
+                    case "--hold-stream":
+                        holdStream = true;
+                        break;
                     default:
                         Console.Error.WriteLine($"ghcp-mock: unknown option {args[i]}");
                         return 2;
@@ -82,7 +95,7 @@ public static class MockUpstreamProgram
             return 2;
         }
 
-        if (Invalid(port, ttfbMs, interEventMs, errorStatus, tokenStatus) is string problem)
+        if (Invalid(port, ttfbMs, interEventMs, errorStatus, tokenStatus, connectProxyPort) is string problem)
         {
             Console.Error.WriteLine("ghcp-mock: " + problem);
             Console.Error.WriteLine(Usage);
@@ -103,11 +116,23 @@ public static class MockUpstreamProgram
             DeviceCodeExpiresIn = deviceExpiresIn,
             DeviceScript = deviceScript,
             ApiBaseOverride = apiBaseOverride,
+            ConnectProxyPort = connectProxyPort,
+            ProxyLogPath = proxyLogPath,
+            HoldStreamUntilReleased = holdStream,
             ScenariosDirectory = scenariosDirectory,
             CaptureDirectory = Environment.GetEnvironmentVariable("GHCP_MOCK_CAPTURE_DIR"),
         };
 
         WebApplication app = MockUpstreamApplication.Create(options, configureBuilder: null);
+        if (holdStream)
+        {
+            app.MapPost("/__mock/release-stream", (MockStreamGate gate) =>
+            {
+                gate.Release();
+                return Results.NoContent();
+            });
+        }
+
         Console.Out.WriteLine($"ghcp-mock listening on {MockUpstreamApplication.BuildUrl(port)}");
         await app.RunAsync();
         return 0;
@@ -116,7 +141,13 @@ public static class MockUpstreamProgram
     private static int NextInt(string[] args, ref int index) =>
         int.Parse(args[++index], System.Globalization.CultureInfo.InvariantCulture);
 
-    private static string? Invalid(int port, int ttfbMs, int interEventMs, int? errorStatus, int? tokenStatus)
+    private static string? Invalid(
+        int port,
+        int ttfbMs,
+        int interEventMs,
+        int? errorStatus,
+        int? tokenStatus,
+        int? connectProxyPort)
     {
         if (port is < 1 or > 65535)
         {
@@ -141,6 +172,11 @@ public static class MockUpstreamProgram
         if (tokenStatus is int token and (< 100 or > 599))
         {
             return $"--token-status must be an HTTP status code (got {token})";
+        }
+
+        if (connectProxyPort is int proxyPort and (< 1 or > 65535))
+        {
+            return $"--connect-proxy must be a port (got {proxyPort})";
         }
 
         return null;

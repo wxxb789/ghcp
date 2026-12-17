@@ -2,13 +2,22 @@ using Ghcp.Features.ChatCompletions;
 using Ghcp.Features.CopilotTokenExchange;
 using Ghcp.Features.GenerativePipeline;
 using Ghcp.Features.GhcpConfiguration;
+using Ghcp.Features.Health;
+using Ghcp.Features.ModelCatalog;
+using Ghcp.Features.ModelsList;
+using Ghcp.Features.TokenStatus;
 using Ghcp.Features.UpstreamDispatch;
+using Ghcp.Features.UsageStatus;
 using Ghcp.Kernel.UpstreamCredentials;
+using Microsoft.Extensions.Hosting;
+using ModelCatalogCache = Ghcp.Features.ModelCatalog.ModelCatalog;
 
 namespace Ghcp.Hosting;
 
 public static class GhcpApplication
 {
+    public static readonly TimeSpan DefaultShutdownTimeout = TimeSpan.FromSeconds(30);
+
     public static async Task<WebApplication> CreateAsync(
         GhcpRuntimeOptions options,
         Action<WebApplicationBuilder>? configureBuilder,
@@ -22,14 +31,25 @@ public static class GhcpApplication
         CopilotAccountType accountType = CopilotAccountTypeDefaults.ParseOrDefault(
             options.AccountType,
             warning => consoleError.WriteLine("ghcp: warning: " + warning));
+        TimeSpan shutdownTimeout = options.ShutdownTimeout ?? DefaultShutdownTimeout;
 
         WebApplicationBuilder builder = WebApplication.CreateSlimBuilder();
         builder.WebHost.UseUrls(BuildUrl(options.Host, options.Port));
-        builder.Logging.SetMinimumLevel(LogLevel.Warning);
+        builder.Logging.SetMinimumLevel(options.Verbose ? LogLevel.Debug : LogLevel.Warning);
+        builder.Services.Configure<HostOptions>(host => host.ShutdownTimeout = shutdownTimeout);
 
         builder.Services.AddSingleton(timeProvider);
-        CopilotHttpClientSetup.AddGitHubClient(builder.Services, options.PrimaryHandlerFactory);
-        CopilotHttpClientSetup.AddCopilotClient(builder.Services, options.PrimaryHandlerFactory);
+        builder.Services.AddSingleton(options);
+        CopilotHttpClientSetup.AddGitHubClient(
+            builder.Services,
+            options.PrimaryHandlerFactory,
+            options.UpstreamProxy,
+            options.ConfigureSocketsHandler);
+        CopilotHttpClientSetup.AddCopilotClient(
+            builder.Services,
+            options.PrimaryHandlerFactory,
+            options.UpstreamProxy,
+            options.ConfigureSocketsHandler);
         builder.Services.AddSingleton(sp => new CopilotBearerSource(
             options.GitHubApiBaseUrl,
             options.GitHubToken,
@@ -41,8 +61,13 @@ public static class GhcpApplication
             sp.GetRequiredService<ILogger<CopilotBearerSource>>()));
         builder.Services.AddSingleton<IUpstreamBearerSource>(sp => sp.GetRequiredService<CopilotBearerSource>());
         builder.Services.AddSingleton<UpstreamDispatcher>();
+        builder.Services.AddSingleton<ModelCatalogCache>();
         builder.Services.AddSingleton<GenerativePipelineRunner>();
         builder.Services.AddSingleton<ChatCompletionsHandler>();
+        builder.Services.AddSingleton<ModelsListHandler>();
+        builder.Services.AddSingleton<TokenStatusHandler>();
+        builder.Services.AddSingleton<UsageStatusHandler>();
+        builder.Services.AddSingleton<HealthHandler>();
 
         configureBuilder?.Invoke(builder);
         WebApplication app = builder.Build();
@@ -51,6 +76,7 @@ public static class GhcpApplication
         {
             CopilotBearerSource bearerSource = app.Services.GetRequiredService<CopilotBearerSource>();
             await bearerSource.InitializeAsync(cancellationToken);
+            await app.Services.GetRequiredService<ModelCatalogCache>().InitializeAsync(cancellationToken);
         }
         catch
         {
@@ -58,6 +84,14 @@ public static class GhcpApplication
             throw;
         }
 
+        var drainTracker = new ShutdownDrainTracker(shutdownTimeout, timeProvider, consoleError);
+        RegisterShutdownMessages(app, consoleOut, drainTracker);
+        app.Lifetime.ApplicationStopped.Register(drainTracker.Dispose);
+        app.Use(async (context, next) =>
+        {
+            using IDisposable registration = drainTracker.TrackRequest(context);
+            await next(context);
+        });
         GhcpEndpointMap.Map(app);
         return app;
     }
@@ -66,5 +100,17 @@ public static class GhcpApplication
     {
         string formatted = host.Contains(':') && !host.StartsWith('[') ? $"[{host}]" : host;
         return $"http://{formatted}:{port}";
+    }
+
+    private static void RegisterShutdownMessages(
+        WebApplication app,
+        TextWriter consoleOut,
+        ShutdownDrainTracker drainTracker)
+    {
+        app.Lifetime.ApplicationStopping.Register(() =>
+        {
+            drainTracker.MarkStopping();
+            consoleOut.WriteLine("Shutting down gracefully...");
+        });
     }
 }

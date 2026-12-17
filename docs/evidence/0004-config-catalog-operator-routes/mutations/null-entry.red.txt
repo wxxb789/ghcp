@@ -1,0 +1,100 @@
+commit: 5142f9d9a466060c148d1483f04a8c679352e6f6
+command: { env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 timeout 240 dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release -p:RestoreLockedMode=true -- --treenode-filter "/*/*/ModelCatalogTests/ANullCatalogEntryFailsTheLazyPathAndStartup" --output detailed --show-test-results all ; env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 timeout 240 dotnet test tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release -p:RestoreLockedMode=true -- --treenode-filter "/*/*/CatalogNullEntryTests/*" --output detailed --show-test-results all ; }
+mutation: src/Ghcp/Features/ModelCatalog/ModelCatalog.cs:159
+-        if (payload.Data.Exists(static model => model is null))
++        if (payload.Data.Exists(static model => false))
+tree: uncommitted fix-round-7 tree on 5142f9d; the '-' line and the new tests are this round's changes
+
+Running tests from Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+failed ANullCatalogEntryFailsTheLazyPathAndStartup (65ms)
+  [Test Failure] NullReferenceException: Arg_NullReferenceException
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] NullReferenceException: Arg_NullReferenceException
+    at Ghcp.Features.ModelCatalog.ModelCatalog.BuildIndex(CopilotModelsResponse payload) in Q:\repos\ghcp-wt\g0004\src\Ghcp\Features\ModelCatalog\ModelCatalog.cs:169
+    at Ghcp.Features.ModelCatalog.ModelCatalog.LoadAsync(CancellationToken cancellationToken) in Q:\repos\ghcp-wt\g0004\src\Ghcp\Features\ModelCatalog\ModelCatalog.cs:149
+    at Ghcp.Features.ModelCatalog.ModelCatalog.GetModelsAsync(CancellationToken cancellationToken) in Q:\repos\ghcp-wt\g0004\src\Ghcp\Features\ModelCatalog\ModelCatalog.cs:79
+    at Ghcp.CodecTests.ModelCatalogTests.ANullCatalogEntryFailsTheLazyPathAndStartup(CancellationToken ct) in Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\ModelCatalogTests.cs:192
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) failed with 1 error(s) [+0/x1/?0] (885ms)
+Exit code: 2
+
+  In process file artifacts produced:
+    - Q:\repos\ghcp-wt\g0004\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
+
+Test run summary: Failed!
+  total: 1
+  failed: 1
+  succeeded: 0
+  skipped: 0
+  duration: 1s 188ms
+Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes
+Running tests from Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+failed StartupWithANullCatalogEntryExitsOneWithTheReason (386ms)
+  [Test Failure] NullReferenceException: Arg_NullReferenceException
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] NullReferenceException: Arg_NullReferenceException
+    at Ghcp.Features.ModelCatalog.ModelCatalog.BuildIndex(CopilotModelsResponse payload) in Q:\repos\ghcp-wt\g0004\src\Ghcp\Features\ModelCatalog\ModelCatalog.cs:169
+    at Ghcp.Features.ModelCatalog.ModelCatalog.LoadAsync(CancellationToken cancellationToken) in Q:\repos\ghcp-wt\g0004\src\Ghcp\Features\ModelCatalog\ModelCatalog.cs:149
+    at Ghcp.Features.ModelCatalog.ModelCatalog.InitializeAsync(CancellationToken cancellationToken) in Q:\repos\ghcp-wt\g0004\src\Ghcp\Features\ModelCatalog\ModelCatalog.cs:40
+    at Ghcp.Hosting.GhcpApplication.CreateAsync(GhcpRuntimeOptions options, Action`1 configureBuilder, CancellationToken cancellationToken) in Q:\repos\ghcp-wt\g0004\src\Ghcp\Hosting\GhcpApplication.cs:79
+    at Ghcp.Hosting.GhcpApplication.CreateAsync(GhcpRuntimeOptions options, Action`1 configureBuilder, CancellationToken cancellationToken) in Q:\repos\ghcp-wt\g0004\src\Ghcp\Hosting\GhcpApplication.cs:84
+    at Ghcp.Features.StartCommand.StartCommand.RunAsync(StartCommandOptions requested, IPlatformEnvironment environment, TimeProvider timeProvider, TextWriter consoleOut, TextWriter consoleError, CancellationToken cancellationToken) in Q:\repos\ghcp-wt\g0004\src\Ghcp\Features\StartCommand\StartCommand.cs:264
+    at Ghcp.HostTests.CatalogNullEntryTests.StartupWithANullCatalogEntryExitsOneWithTheReason(CancellationToken ct) in Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\CatalogNullEntryTests.cs:34
+    at Ghcp.HostTests.CatalogNullEntryTests.StartupWithANullCatalogEntryExitsOneWithTheReason(CancellationToken ct) in Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\CatalogNullEntryTests.cs:53
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+fail: Microsoft.AspNetCore.Server.Kestrel[13]
+      Connection id "0HNQS3QHPTEG1", Request id "0HNQS3QHPTEG1:00000001": An unhandled exception was thrown by the application.
+      System.NullReferenceException: Arg_NullReferenceException
+         at Ghcp.Features.ModelCatalog.ModelCatalog.BuildIndex(CopilotModelsResponse payload) in Q:\repos\ghcp-wt\g0004\src\Ghcp\Features\ModelCatalog\ModelCatalog.cs:line 169
+         at Ghcp.Features.ModelCatalog.ModelCatalog.LoadAsync(CancellationToken cancellationToken) in Q:\repos\ghcp-wt\g0004\src\Ghcp\Features\ModelCatalog\ModelCatalog.cs:line 149
+         at Ghcp.Features.ModelCatalog.ModelCatalog.GetModelsAsync(CancellationToken cancellationToken) in Q:\repos\ghcp-wt\g0004\src\Ghcp\Features\ModelCatalog\ModelCatalog.cs:line 79
+         at Ghcp.Features.ModelsList.ModelsListHandler.HandleAsync(HttpContext context) in Q:\repos\ghcp-wt\g0004\src\Ghcp\Features\ModelsList\ModelsListHandler.cs:line 21
+         at Microsoft.AspNetCore.Http.Generated.<GeneratedRouteBuilderExtensions_g>F95585CDDA8E6A7481F436196292AC680AA1E88626DA5654F7CAA37E7483F706C__GeneratedRouteBuilderExtensionsCore.<>c__DisplayClass6_0.<<MapGet3>g__RequestHandler|5>d.MoveNext() in Q:\repos\ghcp-wt\g0004\src\Ghcp\obj\Release\net11.0\Microsoft.AspNetCore.Http.RequestDelegateGenerator\Microsoft.AspNetCore.Http.RequestDelegateGenerator.RequestDelegateGenerator\GeneratedRouteBuilderExtensions.g.cs:line 478
+      --- End of stack trace from previous location ---
+         at Ghcp.Hosting.GhcpApplication.<>c__DisplayClass1_0.<<CreateAsync>b__4>d.MoveNext() in Q:\repos\ghcp-wt\g0004\src\Ghcp\Hosting\GhcpApplication.cs:line 93
+      --- End of stack trace from previous location ---
+         at Microsoft.AspNetCore.Server.Kestrel.Core.Internal.Http.HttpProtocol.ProcessRequests[TContext](IHttpApplication`1 application)
+
+failed LazyModelsLoadOfANullEntryGivesTheErrorEnvelope (433ms)
+  [Test Failure] AssertionException: Expected to be equal to "{"error":{"message":"the model catalog has a null entry","type":"error"}}"
+but received ""
+
+at Assert.That(body).IsEqualTo("""{"error":{"message":"the model catalog has a null entry","type":"error"}}""")
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to "{"error":{"message":"the model catalog has a null entry","type":"error"}}"
+  but received ""
+  
+  at Assert.That(body).IsEqualTo("""{"error":{"message":"the model catalog has a null entry","type":"error"}}""")
+    at Ghcp.HostTests.CatalogNullEntryTests.LazyModelsLoadOfANullEntryGivesTheErrorEnvelope(CancellationToken ct) in Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\CatalogNullEntryTests.cs:74
+    at Ghcp.HostTests.CatalogNullEntryTests.LazyModelsLoadOfANullEntryGivesTheErrorEnvelope(CancellationToken ct) in Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\CatalogNullEntryTests.cs:74
+    at Ghcp.HostTests.CatalogNullEntryTests.LazyModelsLoadOfANullEntryGivesTheErrorEnvelope(CancellationToken ct) in Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\CatalogNullEntryTests.cs:74
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+  Standard output
+    fail: Microsoft.AspNetCore.Server.Kestrel[13]
+          Connection id "0HNQS3QHPTEG1", Request id "0HNQS3QHPTEG1:00000001": An unhandled exception was thrown by the application.
+          System.NullReferenceException: Arg_NullReferenceException
+             at Ghcp.Features.ModelCatalog.ModelCatalog.BuildIndex(CopilotModelsResponse payload) in Q:\repos\ghcp-wt\g0004\src\Ghcp\Features\ModelCatalog\ModelCatalog.cs:line 169
+             at Ghcp.Features.ModelCatalog.ModelCatalog.LoadAsync(CancellationToken cancellationToken) in Q:\repos\ghcp-wt\g0004\src\Ghcp\Features\ModelCatalog\ModelCatalog.cs:line 149
+             at Ghcp.Features.ModelCatalog.ModelCatalog.GetModelsAsync(CancellationToken cancellationToken) in Q:\repos\ghcp-wt\g0004\src\Ghcp\Features\ModelCatalog\ModelCatalog.cs:line 79
+             at Ghcp.Features.ModelsList.ModelsListHandler.HandleAsync(HttpContext context) in Q:\repos\ghcp-wt\g0004\src\Ghcp\Features\ModelsList\ModelsListHandler.cs:line 21
+             at Microsoft.AspNetCore.Http.Generated.<GeneratedRouteBuilderExtensions_g>F95585CDDA8E6A7481F436196292AC680AA1E88626DA5654F7CAA37E7483F706C__GeneratedRouteBuilderExtensionsCore.<>c__DisplayClass6_0.<<MapGet3>g__RequestHandler|5>d.MoveNext() in Q:\repos\ghcp-wt\g0004\src\Ghcp\obj\Release\net11.0\Microsoft.AspNetCore.Http.RequestDelegateGenerator\Microsoft.AspNetCore.Http.RequestDelegateGenerator.RequestDelegateGenerator\GeneratedRouteBuilderExtensions.g.cs:line 478
+          --- End of stack trace from previous location ---
+             at Ghcp.Hosting.GhcpApplication.<>c__DisplayClass1_0.<<CreateAsync>b__4>d.MoveNext() in Q:\repos\ghcp-wt\g0004\src\Ghcp\Hosting\GhcpApplication.cs:line 93
+          --- End of stack trace from previous location ---
+             at Microsoft.AspNetCore.Server.Kestrel.Core.Internal.Http.HttpProtocol.ProcessRequests[TContext](IHttpApplication`1 application)
+    
+    
+  Error output
+Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) failed with 2 error(s) [+0/x2/?0] (837ms)
+Exit code: 2
+
+  In process file artifacts produced:
+    - Q:\repos\ghcp-wt\g0004\TestResults\Ghcp.HostTests-windows-net11.0-report.html
+
+Test run summary: Failed!
+  total: 2
+  failed: 2
+  succeeded: 0
+  skipped: 0
+  duration: 1s 253ms
+Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes

@@ -9,4 +9,8 @@ public interface IPlatformEnvironment
     string GetLocalAppDataDirectory();
 
     bool IsInteractiveTerminal { get; }
+
+    bool IsStandardOutputTerminal { get; }
+
+    bool IsWindowsHost { get; }
 }

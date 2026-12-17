@@ -13,7 +13,7 @@ public sealed class GhcProxyImportTests
     [Test, Timeout(10_000)]
     public async Task ImportDecodesReprotectsPreservesUnknownFieldsAndKeepsSourceHashesUnchanged(CancellationToken ct)
     {
-        string root = NewTempDirectory();
+        string root = HostFixture.NewTempDirectory("ghcp-import-test");
         string sourceDir = Path.Combine(root, "ghc-proxy");
         string destDir = Path.Combine(root, "ghcp");
         Directory.CreateDirectory(sourceDir);
@@ -94,7 +94,7 @@ public sealed class GhcProxyImportTests
     [Test, Timeout(10_000)]
     public async Task ImportRefusesInvalidBase64LegacyConfigBackupAndExistingDestWithoutCreatingDestDir(CancellationToken ct)
     {
-        string root = NewTempDirectory();
+        string root = HostFixture.NewTempDirectory("ghcp-import-test");
         try
         {
             string invalidBase64Source = Path.Combine(root, "src-invalid-base64");
@@ -174,9 +174,47 @@ public sealed class GhcProxyImportTests
     }
 
     [Test, Timeout(10_000)]
+    public async Task ALoneSurrogatePropertyNameInSourceConfigUsesTheRawTextFallback(CancellationToken ct)
+    {
+        string root = HostFixture.NewTempDirectory("ghcp-import-surrogate");
+        try
+        {
+            string plainSource = Path.Combine(root, "src-surrogate-key");
+            string plainDest = Path.Combine(root, "dst-surrogate-key");
+            Directory.CreateDirectory(plainSource);
+            await File.WriteAllTextAsync(Path.Combine(plainSource, "credentials.json"),
+                """{"version":1,"activeAccount":"default","accounts":{"default":{"githubToken":"Z2h1X0ZBS0VfMDAwMQ=="}}}""", ct);
+            const string plainConfig = """{"\uD800\uD800\uD800":1,"port":4141}""";
+            await File.WriteAllTextAsync(Path.Combine(plainSource, "config.json"), plainConfig, ct);
+
+            (int plainExit, string plainError) = await RunImportAsync(plainSource, plainDest);
+            await Assert.That(plainExit).IsEqualTo(0);
+            await Assert.That(plainError).IsEqualTo(string.Empty);
+            await Assert.That(await File.ReadAllTextAsync(Path.Combine(plainDest, "config.json"), ct)).IsEqualTo(plainConfig);
+
+            string legacySource = Path.Combine(root, "src-surrogate-legacy");
+            string legacyDest = Path.Combine(root, "dst-surrogate-legacy");
+            Directory.CreateDirectory(legacySource);
+            await File.WriteAllTextAsync(Path.Combine(legacySource, "credentials.json"),
+                """{"version":1,"activeAccount":"default","accounts":{"default":{"githubToken":"Z2h1X0ZBS0VfMDAwMQ=="}}}""", ct);
+            await File.WriteAllTextAsync(Path.Combine(legacySource, "config.json"),
+                """{"\uD800\uD800\uD800":1,"githubToken":"ghu_legacy"}""", ct);
+
+            (int legacyExit, string legacyError) = await RunImportAsync(legacySource, legacyDest);
+            await Assert.That(legacyExit).IsEqualTo(1);
+            await Assert.That(legacyError.Contains("still contains a legacy githubToken", StringComparison.Ordinal)).IsTrue();
+            await Assert.That(Directory.Exists(legacyDest)).IsFalse();
+        }
+        finally
+        {
+            DeleteDirectory(root);
+        }
+    }
+
+    [Test, Timeout(10_000)]
     public async Task ImportRemovesFirstWrittenFileWhenSecondWriteFails(CancellationToken ct)
     {
-        string root = NewTempDirectory();
+        string root = HostFixture.NewTempDirectory("ghcp-import-test");
         string sourceDir = Path.Combine(root, "src");
         string destDir = Path.Combine(root, "dst");
         Directory.CreateDirectory(sourceDir);
@@ -206,7 +244,7 @@ public sealed class GhcProxyImportTests
     [Test, Timeout(10_000)]
     public async Task ImportRemovesFirstWrittenFileWhenSecondWriteIsCanceled(CancellationToken ct)
     {
-        string root = NewTempDirectory();
+        string root = HostFixture.NewTempDirectory("ghcp-import-test");
         string sourceDir = Path.Combine(root, "src");
         string destDir = Path.Combine(root, "dst");
         Directory.CreateDirectory(sourceDir);
@@ -240,13 +278,6 @@ public sealed class GhcProxyImportTests
         using var errWriter = new StringWriter();
         int exit = await GhcProxyImportCommand.RunAsync(src, env, TimeProvider.System, outWriter, errWriter);
         return (exit, errWriter.ToString());
-    }
-
-    private static string NewTempDirectory()
-    {
-        string path = Path.Combine(Path.GetTempPath(), $"ghcp-import-test-{Guid.NewGuid():N}");
-        Directory.CreateDirectory(path);
-        return path;
     }
 
     private static void DeleteDirectory(string path)

@@ -1,3 +1,5 @@
+using System.Net;
+
 namespace Ghcp.Features.GhcpConfiguration;
 
 public sealed class GhcpRuntimeOptions
@@ -18,7 +20,15 @@ public sealed class GhcpRuntimeOptions
 
     public bool ShowToken { get; init; }
 
+    public bool Verbose { get; init; }
+
+    public IWebProxy? UpstreamProxy { get; init; }
+
+    public TimeSpan? ShutdownTimeout { get; init; }
+
     public Func<HttpMessageHandler>? PrimaryHandlerFactory { get; init; }
+
+    public Action<SocketsHttpHandler>? ConfigureSocketsHandler { get; init; }
 
     public TimeProvider? TimeProvider { get; init; }
 

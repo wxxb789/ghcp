@@ -73,6 +73,10 @@ module Publish =
                 if not unexpected.IsEmpty then
                     failwithf "unexpected publish entries for %s: %s" project (String.concat ", " unexpected)
 
+                // An older layout or build may have left entries here; the target must hold exactly
+                // this publish's allowed files, so start it clean.
+                if Directory.Exists output then
+                    Directory.Delete(output, recursive = true)
                 Directory.CreateDirectory output |> ignore
                 for candidate in allowed do
                     let source = Path.Combine(staging, candidate)

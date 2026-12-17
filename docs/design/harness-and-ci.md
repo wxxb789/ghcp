@@ -27,7 +27,7 @@ This table is the single source; `AGENTS.md` links here and goals name the subse
 | `test-egress [--expect-denied]` | runs the `[Explicit]` canary suite `tests/Ghcp.TestEgress.Canary` JIT, then NativeAOT for the host RID: the loopback cases must pass with 0 violations, the TEST-NET-1 `192.0.2.1:9` cases (500 ms timeouts) must fail with exactly 3 attributed violations, a never-stopped test-owned connect activity must produce 1 `pending` violation, a reflection-disposed listener and an early session end must both fail the run, a non-loopback connect that starts after the session seal must fail the whole process (whether it stops or is still running at exit) while a loopback one is allowed, a test cannot seal the session early through the public hook and a result override cannot hide its violation, the lifecycle API must stay internal, failing runs must still leave a report, and the detector self-check must pass (30 cases). Denied mode (`--expect-denied` or `GHCP_TEST_EGRESS_EXPECT_DENIED=1`, set by the `egress-deny` job) also requires `network_unreachable` in under 1 s and a flagged reverse-DNS case (34 cases). `test` and `test --aot` additionally require one clean egress report per suite process (section "Test egress guard") | 0002b |
 | `publish [--rid <rid>]` | `dotnet publish src/Ghcp -c Release -r <rid>` (default host RID); fails on any IL2xxx/IL3xxx; prints size and whether UI assets are embedded | 0001 |
 | `smoke [--rid <rid>] [--no-publish] [--require-ui]` | publishes ghcp + mock, runs the AOT smoke script; `--no-publish` reuses `artifacts/publish/<rid>`; `--require-ui` asserts `/dashboard` is 200 | 0001 (`--require-ui` from 0017) |
-| `mock [--port <p>] [--connect-proxy <p>] [--tls-front <p>]` | runs `Ghcp.MockUpstream`. `--connect-proxy` is a plain HTTP `CONNECT` stub that records each tunnel's target (used to prove `UpstreamProxyMode` routing); `--tls-front` adds the TLS-terminating front with the throwaway CA. With `GHCP_MOCK_CAPTURE_DIR` set (by `test` and `smoke`), every received upstream request is appended to `<dir>/*.jsonl` | 0001 (`--connect-proxy` 0004, `--tls-front` 0022) |
+| `mock [--port <p>] [--connect-proxy <p>] [--proxy-log <path>] [--tls-front <p>]` | runs `Ghcp.MockUpstream`. `--connect-proxy` starts a loopback HTTP proxy stub for `CONNECT` and absolute-form requests; it relays only to loopback targets and records the method and authority in a JSONL log (`--proxy-log` sets its path). `--tls-front` adds the TLS-terminating front with the throwaway CA. With `GHCP_MOCK_CAPTURE_DIR` set (by `test` and `smoke`), every received upstream request is appended to `<dir>/*.jsonl` | 0001 (proxy flags 0004, `--tls-front` 0022) |
 | `gate [--group build\|guards\|tests\|ui\|all] [--json] [--no-publish]` | runs the check registry; `--no-publish` makes its `smoke` check reuse the published binaries; prints `GATE: PASS\|FAIL` | 0001 |
 | `list [--json]` | lists checks and groups | 0001 |
 | `loc-guard` | LOC cap + ratchet (below) | 0001 |
@@ -143,8 +143,9 @@ check, the standalone `<guard>` command and the self-test fixture run share one 
   `contents: write` is allowed only in `release.yml`, and a scalar `write-all` fails; a job-level
   `permissions` block may grant no write scope outside that same per-workflow allowlist, because it
   replaces the workflow grant for that job), `WF.telemetry-env` (the workflow `env` block sets all
-  three dotnet telemetry variables to 1, and no job- or step-level `env` sets any of them to anything
-  else, including through a one-line flow mapping such as `env: { DOTNET_NOLOGO: 0 }`),
+  four dotnet telemetry variables — `DOTNET_CLI_TELEMETRY_OPTOUT`, `TESTINGPLATFORM_TELEMETRY_OPTOUT`,
+  `DOTNET_NOLOGO`, `DOTNET_SKIP_FIRST_TIME_EXPERIENCE` — to 1, and no job- or step-level `env` sets any
+  of them to anything else, including through a one-line flow mapping such as `env: { DOTNET_NOLOGO: 0 }`),
   `WF.tier1-rids` (in `ci.yml` only:
   job id `tier1` matrix exactly win-x64/linux-x64/osx-arm64, so a future `bench.yml`/`release.yml`
   without that job is not a false positive) and `WF.setup-dotnet-pin` (every
@@ -212,6 +213,24 @@ method must be named `<Subject>Tests` (`R7.test-class-name`), and a first-level 
 `tests/<Project>/Fixtures/` must mirror a folder under `src/Ghcp/Features` or `src/Ghcp/Kernel`
 (`R7.fixture-mirror`). Both are pinned by the `fail-test-class-name` / `fail-fixture-mirror` fixtures;
 the real tree reports 0.
+
+## 0004 smoke and mock coverage
+
+Goal 0004 extends the published-binary smoke with a temporary `GHCP_HOME` and upstream URLs on the loopback mock:
+
+- Start with a UTF-8 BOM in `config.json`, an invalid field and an unknown key. The BOM does not prevent parsing,
+  and the invalid-field warning takes precedence over the unknown-key warning. Check the post-bind banner and a
+  successful connection, `/health` fields, both `/models` and `/v1/models`, and loopback `/token` with status 200.
+- Start with invalid `accountRouting` and, separately, a non-empty `gheDomain`. Each exits 1 and names its key.
+- Enable `GHCP_USE_ENV_PROXY=1` and point `HTTP_PROXY` at the mock's `--connect-proxy` port. Chat S1 returns 200
+  and the proxy log records the mock authority. With `NO_PROXY=127.0.0.1:<mock port>`, the proxy log stays empty.
+- Hold an S2 stream, signal shutdown and release the stream. The client receives `data: [DONE]` and ghcp exits 0
+  within 30 s. Linux and macOS exercise SIGINT and SIGTERM; Windows sends `CTRL_BREAK_EVENT` to a child in a new
+  process group.
+
+The mock serves a catalog at `GET /models` and quota data at `GET /copilot_internal/user`. `POST /__mock/control`
+accepts `modelsStatus` and `usageStatus` to inject errors, and `modelsBody` and `usageBody` to override the raw
+response body. `null` clears an override. `modelsDelayGate: true` holds the models response; `false` releases it.
 
 ## 0002b delivery notes: Test egress guard
 
@@ -538,8 +557,8 @@ its own OS runner.
 ## CI workflows
 
 All workflows: `permissions: contents: read` (release adds `contents: write`), env
-`DOTNET_CLI_TELEMETRY_OPTOUT=1`, `TESTINGPLATFORM_TELEMETRY_OPTOUT=1`, `DOTNET_NOLOGO=1`,
-`DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1`,
+`DOTNET_CLI_TELEMETRY_OPTOUT=1`, `TESTINGPLATFORM_TELEMETRY_OPTOUT=1` (Microsoft.Testing.Platform
+ships its own telemetry extension), `DOTNET_NOLOGO=1`, `DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1`,
 actions pinned by full SHA (`actions/checkout`, `actions/setup-dotnet` reading `global.json` plus the exact .NET 10 SDK from `.harness/dotnet10-sdk.txt` for the harness,
 `pnpm/action-setup`, `actions/setup-node`, `actions/upload-artifact`, `actions/download-artifact`,
 `actions/cache`), no secrets except `GITHUB_TOKEN` in release, `concurrency` cancels superseded runs.
