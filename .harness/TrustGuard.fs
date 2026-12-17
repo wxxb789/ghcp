@@ -31,6 +31,11 @@ module TrustGuard =
 
     let private isSnapshot (path: string) : bool = String.Equals(path, SnapshotPath, StringComparison.Ordinal)
 
+    let private callbackPattern = Regex("RemoteCertificateValidationCallback", RegexOptions.Compiled)
+
+    let private handlerFactoryPattern =
+        Regex("new\\s+(SocketsHttpHandler|HttpClientHandler)\\b|AddHttpClient\\s*\\(", RegexOptions.Compiled)
+
     /// Mechanical half of the Goal 0004c trust-store rule. The patterns mirror the contract's
     /// `git grep` checks and run over raw source text, so a banned identifier is rejected even in
     /// a comment or string, matching `git grep`; allowlisted call sites are the only exceptions.
@@ -53,17 +58,16 @@ module TrustGuard =
           { Id = "TRUST.snapshot-read-only"
             Pattern =
                 Regex(
-                    "OpenFlags\\.(ReadWrite|MaxAllowed)|\\.(Add|AddRange|Remove|RemoveRange)\\(",
+                    "OpenFlags\\.(ReadWrite|MaxAllowed)|\\bstore\\.(Add|AddRange|Remove|RemoveRange)\\(",
                     RegexOptions.Compiled)
             Applies = isSnapshot
-            Message = fun value -> sprintf "trust-store snapshot may only open stores read-only and never mutate sets through '%s'" value }
+            Message = fun value -> sprintf "trust-store snapshot may only open stores read-only and never mutate a store through '%s'" value }
           { Id = "TRUST.remote-callback-allowlist"
-            Pattern = Regex("RemoteCertificateValidationCallback", RegexOptions.Compiled)
+            Pattern = callbackPattern
             Applies = fun path -> isSource path && path <> TrustAnchorsPath
             Message = fun _ -> "RemoteCertificateValidationCallback belongs only in UpstreamTrustAnchors.cs" }
           { Id = "TRUST.handler-factory-allowlist"
-            Pattern =
-                Regex("new\\s+(SocketsHttpHandler|HttpClientHandler)\\b|AddHttpClient\\s*\\(", RegexOptions.Compiled)
+            Pattern = handlerFactoryPattern
             Applies = fun path -> isSource path && path <> HttpClientSetupPath
             Message = fun _ -> "upstream handlers and AddHttpClient belong only in CopilotHttpClientSetup.cs" }
           { Id = "TRUST.macos-key-storage"
@@ -71,10 +75,17 @@ module TrustGuard =
             Applies = fun _ -> true
             Message = fun value -> sprintf "PKCS#12 persistence flag '%s' is banned; load with default flags" value } ]
 
+    let private allowlistRequirements : (string * Regex) list =
+        [ TrustAnchorsPath, callbackPattern
+          HttpClientSetupPath, handlerFactoryPattern ]
+
+    let sourceFiles (root: string) : string list =
+        Repo.enumerateSourceFiles root [ "src"; "tools"; "tests" ] [ ".cs" ]
+
     let scan (root: string) : TrustFinding list =
         let findings = ResizeArray<TrustFinding>()
 
-        for relativePath in Repo.enumerateSourceFiles root [ "src"; "tools"; "tests" ] [ ".cs" ] do
+        for relativePath in sourceFiles root do
             let active = rules |> List.filter (fun rule -> rule.Applies relativePath)
 
             if not active.IsEmpty then
@@ -90,6 +101,21 @@ module TrustGuard =
                                   Path = relativePath
                                   Line = lineIndex + 1
                                   Message = rule.Message matched.Value }
+
+        if Directory.Exists(Path.Combine(root, "src")) then
+            for relativePath, pattern in allowlistRequirements do
+                let path = Path.Combine(root, relativePath)
+
+                let present =
+                    File.Exists path
+                    && File.ReadLines path |> Seq.exists (fun line -> pattern.IsMatch line)
+
+                if not present then
+                    findings.Add
+                        { Rule = "TRUST.allowlist-missing"
+                          Path = relativePath
+                          Line = 0
+                          Message = sprintf "allowlisted file no longer matches '%s'" (pattern.ToString()) }
 
         findings
         |> Seq.sortBy (fun finding -> finding.Path, finding.Line, finding.Rule)

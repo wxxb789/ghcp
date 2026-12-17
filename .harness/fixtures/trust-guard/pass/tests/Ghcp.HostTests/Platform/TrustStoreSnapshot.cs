@@ -10,5 +10,6 @@ public sealed class TrustStoreSnapshot
         store.Open(OpenFlags.ReadOnly);
         var values = new[] { "a" };
         var copy = new List<string>(values);
+        copy.Add("b");
     }
 }

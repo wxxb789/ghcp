@@ -1,7 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
 
   <ItemGroup>
-    <InternalsVisibleTo Include="Ghcp.CodecTests" />
     <InternalsVisibleTo Include="Ghcp.HostTests" />
   </ItemGroup>
 

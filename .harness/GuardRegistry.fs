@@ -68,7 +68,7 @@ module GuardRegistry =
         match guard with
         | "loc-guard" -> sprintf "%d source files" (LocGuard.enumerateSourceFiles root |> List.length)
         | "naming-guard" -> sprintf "%d C# files" (NamingGuard.projectFiles root |> List.length)
-        | "trust-guard" -> sprintf "%d C# files" (Repo.enumerateSourceFiles root [ "src"; "tools"; "tests" ] [ ".cs" ] |> List.length)
+        | "trust-guard" -> sprintf "%d C# files" (TrustGuard.sourceFiles root |> List.length)
         | _ -> ""
 
     let format (finding: GuardFinding) : string =

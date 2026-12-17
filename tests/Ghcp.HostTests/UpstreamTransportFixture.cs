@@ -1,6 +1,5 @@
 using System.Globalization;
 using System.Net;
-using System.Net.Sockets;
 using System.Security.Cryptography.X509Certificates;
 using Ghcp.Features.StartCommand;
 using Ghcp.MockUpstream;
@@ -28,12 +27,7 @@ internal sealed class UpstreamTransportFixture : IAsyncDisposable
     {
         if (tls)
         {
-            using X509Certificate2 rootA = TestCertificateAuthority.CreateRoot();
-            using X509Certificate2 rootB = TestCertificateAuthority.CreateRoot();
-            using X509Certificate2 leaf = TestCertificateAuthority.CreateLeaf(rootA, wrongName);
-            _tlsLeaf = TestCertificateAuthority.LoadTlsLeaf(leaf);
-            await File.WriteAllTextAsync(RootA, rootA.ExportCertificatePem(), ct);
-            await File.WriteAllTextAsync(RootB, rootB.ExportCertificatePem(), ct);
+            _tlsLeaf = TestCertificateAuthority.CreateTlsBundle(Home, wrongName);
         }
 
         _mock = MockUpstreamApplication.Create(new MockUpstreamOptions
@@ -65,7 +59,7 @@ internal sealed class UpstreamTransportFixture : IAsyncDisposable
         Func<Task>? beforeChat = null,
         string? upstreamUrl = null)
     {
-        int port = ReserveAndReleasePort();
+        int port = HostFixture.FindFreePort();
         using var output = new StartupSignalWriter();
         using var error = new StringWriter();
         using var lifetime = CancellationTokenSource.CreateLinkedTokenSource(ct);
@@ -115,13 +109,6 @@ internal sealed class UpstreamTransportFixture : IAsyncDisposable
     }
 
     public static string ScenarioFile(string name) => Path.Combine(HostFixture.ScenariosDirectory(), "s1", name);
-
-    public static int ReserveAndReleasePort()
-    {
-        using var listener = new TcpListener(IPAddress.Loopback, 0);
-        listener.Start();
-        return ((IPEndPoint)listener.LocalEndpoint).Port;
-    }
 
     public async ValueTask DisposeAsync()
     {

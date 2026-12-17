@@ -109,6 +109,7 @@ module SelfTest =
           "trust-guard", "fail-snapshot-readwrite", "TRUST.snapshot-read-only"
           "trust-guard", "fail-snapshot-mutation", "TRUST.snapshot-read-only"
           "trust-guard", "fail-callback-allowlist", "TRUST.remote-callback-allowlist"
+          "trust-guard", "fail-allowlist-missing", "TRUST.allowlist-missing"
           "trust-guard", "fail-handler-factory-new", "TRUST.handler-factory-allowlist"
           "trust-guard", "fail-handler-factory-httpclienthandler", "TRUST.handler-factory-allowlist"
           "trust-guard", "fail-handler-factory-add", "TRUST.handler-factory-allowlist"

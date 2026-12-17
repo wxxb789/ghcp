@@ -32,6 +32,17 @@ internal static class TestCertificateAuthority
         }
     }
 
+    public static X509Certificate2 CreateTlsBundle(string directory, bool wrongName = false)
+    {
+        using X509Certificate2 rootA = CreateRoot();
+        using X509Certificate2 rootB = CreateRoot();
+        using X509Certificate2 leaf = CreateLeaf(rootA, wrongName);
+        Directory.CreateDirectory(directory);
+        File.WriteAllText(Path.Combine(directory, "ca-a.pem"), rootA.ExportCertificatePem());
+        File.WriteAllText(Path.Combine(directory, "ca-b.pem"), rootB.ExportCertificatePem());
+        return LoadTlsLeaf(leaf);
+    }
+
     private static X509Certificate2 Create(
         X509Certificate2? issuer, bool ca, bool wrongName = false, bool expired = false, bool clientAuth = false)
     {

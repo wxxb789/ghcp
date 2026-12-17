@@ -37,7 +37,7 @@ green; tier-1 CI on the final pushed head is still external to this worktree.
   `TRUST.remote-callback-allowlist` (only `UpstreamTrustAnchors.cs`),
   `TRUST.handler-factory-allowlist` (only `CopilotHttpClientSetup.cs`), and
   `TRUST.macos-key-storage` (`PersistKeySet`/`MachineKeySet`). Self-test covers one pass tree and
-  18 fail fixtures, including each ban/allowlist alternative.
+  19 fail fixtures, including each ban/allowlist alternative.
 - **SOCKS5 environment proxy.** `socks5`/`socks` (case-insensitive) map to `socks5://host:port`
   with default port 1080; other schemes (`socks4`, `socks4a`, `socks5h`) exit 1 naming the variable
   without user info. User info is percent-decoded and the 255-byte UTF-8 limit is checked on the

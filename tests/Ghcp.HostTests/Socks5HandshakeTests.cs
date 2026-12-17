@@ -46,9 +46,7 @@ public sealed class Socks5HandshakeTests
         MockProxyEntry CreateEntry(string target, byte addressType) => new(
             "SOCKS5", target, null, required is null ? null : "u@", required is null ? null : "p",
             greeting, required is null ? null : "010275400170", addressType);
-        MockProxyEntry[] expectedEntries = mode == "localhost"
-            ? [CreateEntry(authority, 3)]
-            : [CreateEntry(authority, 1)];
+        MockProxyEntry[] expectedEntries = [CreateEntry(authority, mode == "localhost" ? (byte)3 : (byte)1)];
         await Assert.That(proxy.Entries.Distinct().SequenceEqual(expectedEntries)).IsTrue();
 
         foreach (string path in new[] { MockEndpointMap.TokenPath, MockEndpointMap.ModelsPath, MockEndpointMap.ChatPath })

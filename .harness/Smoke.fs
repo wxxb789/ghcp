@@ -33,6 +33,9 @@ module Smoke =
 
     let private streamDone : byte[] = Encoding.UTF8.GetBytes("data: [DONE]\n\n")
     let private timeout = TimeSpan.FromSeconds 30.0
+    let private clearedProxyEnv =
+        [ "http_proxy", None; "HTTP_PROXY", None; "https_proxy", None; "HTTPS_PROXY", None
+          "all_proxy", None; "ALL_PROXY", None; "no_proxy", None; "NO_PROXY", None ]
 
     let private createClient () : HttpClient =
         let handler = new SocketsHttpHandler()
@@ -344,8 +347,8 @@ module Smoke =
                     let checkProxy bypass =
                         File.WriteAllText(proxyLog, "")
                         let proxyEnv =
-                            defaultEnv @ [ "http_proxy", None; "all_proxy", None; "ALL_PROXY", None; "no_proxy", None
-                                           "GHCP_USE_ENV_PROXY", Some "1"; "HTTP_PROXY", Some(localUrl proxyPort); "NO_PROXY", bypass ]
+                            defaultEnv @ clearedProxyEnv @ [ "GHCP_USE_ENV_PROXY", Some "1"
+                                                             "HTTP_PROXY", Some(localUrl proxyPort); "NO_PROXY", bypass ]
                         let port, child = startGhcpWithEnv root ghcpExecutable proxyEnv args
                         withChild child (fun _ ->
                             let chat = post client (localUrl port + "/chat/completions") s1
@@ -384,9 +387,8 @@ module Smoke =
         let secret = "mock-github-token"
         let args url = [ "--github-token"; secret; "--github-api-base-url"; url; "--github-base-url"; url; "--verbose" ]
         let env name =
-            [ "GHCP_HOME", Some(home name); "GHCP_EXTRA_CA_CERTS", None; "GHCP_USE_ENV_PROXY", None
-              "http_proxy", None; "HTTP_PROXY", None; "https_proxy", None; "HTTPS_PROXY", None
-              "all_proxy", None; "ALL_PROXY", None; "no_proxy", None; "NO_PROXY", None ]
+            [ "GHCP_HOME", Some(home name); "GHCP_EXTRA_CA_CERTS", None; "GHCP_USE_ENV_PROXY", None ]
+            @ clearedProxyEnv
         let request = File.ReadAllBytes(scenePath root "s1" "request.json")
         let expected = File.ReadAllBytes(scenePath root "s1" "response.json")
         use client = createClient ()

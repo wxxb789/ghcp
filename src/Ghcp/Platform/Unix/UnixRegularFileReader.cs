@@ -51,7 +51,8 @@ internal static partial class UnixRegularFileReader
     [LibraryImport("System.Native", EntryPoint = "SystemNative_FStat")]
     private static partial int FStat(SafeFileHandle descriptor, out FileStatus status);
 
-    [StructLayout(LayoutKind.Explicit, Size = 120)]
+    // Only Mode at offset 4 is read; the size is deliberately oversized for the private runtime layout.
+    [StructLayout(LayoutKind.Explicit, Size = 256)]
     private struct FileStatus
     {
         [FieldOffset(4)]

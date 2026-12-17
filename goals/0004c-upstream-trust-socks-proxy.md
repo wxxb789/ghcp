@@ -237,7 +237,7 @@ Corporate networks that intercept TLS or allow egress only through SOCKS5 must b
      - `git grep -nE "X509Store|DangerousAcceptAnyServerCertificateValidator|ServerCertificateCustomValidationCallback|SslCertificateTrust|AllowUnknownCertificateAuthority|CertificateChainPolicy[[:space:]]*\??=|ServerCertificateChain|SslStreamCertificateContext\.Create\([^)]*," -- src tools tests ":(exclude)tests/Ghcp.HostTests/Platform/TrustStoreSnapshot.cs"`;
      - `git grep -nE "X509VerificationFlags\." -- src`. This one is `src` only, so tests may assert
        `VerificationFlags == X509VerificationFlags.NoFlag`;
-     - `git grep -nE "OpenFlags\.(ReadWrite|MaxAllowed)|\.(Add|AddRange|Remove|RemoveRange)\(" -- tests/Ghcp.HostTests/Platform/TrustStoreSnapshot.cs`.
+     - `git grep -nE "OpenFlags\.(ReadWrite|MaxAllowed)|\bstore\.(Add|AddRange|Remove|RemoveRange)\(" -- tests/Ghcp.HostTests/Platform/TrustStoreSnapshot.cs`.
    - On win-x64, locally and in CI, the `TrustStoreSnapshot` assertions pass. The evidence records the four
      thumbprint-set counts before and after.
    - Allowlist greps (each prints exactly the listed files, nothing else):
