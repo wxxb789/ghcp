@@ -138,7 +138,7 @@ public sealed class EnvProxyTests
     }
 
     [Test]
-    [Arguments("socks5://u:p@127.0.0.1:1")]
+    [Arguments("socks5h://u:p@127.0.0.1:1")]
     [Arguments("socks4://u:p@h:1")]
     [Arguments("http://u:p@[::bad")]
     [Arguments("::bad")]

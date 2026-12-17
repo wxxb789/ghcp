@@ -61,6 +61,8 @@ public sealed class GhcpConfigFile
 
     public string? GitHubBaseUrl { get; init; }
 
+    public string? ExtraCaCertsPath { get; init; }
+
     public string? EditorVersionUrl { get; init; }
 
     public bool? EditorVersionLocalProbe { get; init; }

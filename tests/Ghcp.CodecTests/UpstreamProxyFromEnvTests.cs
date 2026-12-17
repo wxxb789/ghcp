@@ -107,8 +107,8 @@ public sealed class UpstreamProxyFromEnvTests
     }
 
     [Test]
-    [Arguments("socks5://u:p@127.0.0.1:1")]
-    [Arguments("socks://u:p@127.0.0.1:1")]
+    [Arguments("socks5://u:p@[::bad")]
+    [Arguments("socks5h://u:p@127.0.0.1:1")]
     [Arguments("socks4://u:p@h:1")]
     [Arguments("http://u:p@[::bad")]
     [Arguments("::bad")]
@@ -125,9 +125,7 @@ public sealed class UpstreamProxyFromEnvTests
             error = ex;
         }
 
-        await Assert.That(error).IsNotNull();
-        await Assert.That(error!.Message.Contains("HTTP_PROXY", StringComparison.Ordinal)).IsTrue();
-        await Assert.That(error.Message.Contains("socks", StringComparison.OrdinalIgnoreCase) || error.Message.Contains("invalid", StringComparison.Ordinal)).IsTrue();
+        await Assert.That(error!.Message).StartsWith("invalid HTTP_PROXY: ");
         await Assert.That(error.Message.Contains("u:p", StringComparison.Ordinal)).IsFalse();
         await Assert.That(error.Message.Contains("p@", StringComparison.Ordinal)).IsFalse();
     }

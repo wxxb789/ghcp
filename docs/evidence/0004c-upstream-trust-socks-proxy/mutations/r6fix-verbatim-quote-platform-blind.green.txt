@@ -1,0 +1,5 @@
+commit: 1e3eb00b88cfb04710d3fa311c0c8b1fab71a86d
+command: dotnet fsi build.fsx self-test --filter trust-guard.fail-unicode-escape-verbatim-quote
+restored: .harness/CSharpDeclarations.fs:367
+PASS trust-guard.fail-unicode-escape-verbatim-quote (TRUST.unicode-escape, TRUST.allowlist-missing)
+SELF-TEST: PASS (1 cases)

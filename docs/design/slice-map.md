@@ -102,7 +102,8 @@ src/Ghcp/
     ModelsList/  Health/  TokenStatus/  UsageStatus/ (Goal 0004)
     LoopbackPeerGuard/                 LoopbackPeerGuardFilter (403 endpoint filter, Goal 0004)
     # --- upstream access ---
-    UpstreamDispatch/  UpstreamAdmission/  UpstreamRecovery/  CopilotRequestHeaders/
+    UpstreamDispatch/                  UpstreamDispatcher CopilotHttpClientSetup UpstreamTrustAnchors
+    UpstreamAdmission/  UpstreamRecovery/  CopilotRequestHeaders/
     ModelCatalog/  UpstreamProxyFromEnv/ (Goal 0004)
     RequestRateLimit/  ManualApproval/
     # --- credentials and targets ---

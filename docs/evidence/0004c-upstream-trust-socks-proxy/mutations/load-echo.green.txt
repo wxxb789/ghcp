@@ -1,0 +1,43 @@
+commit: 1e3eb00b88cfb04710d3fa311c0c8b1fab71a86d
+command: NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet test --project tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-restore -- --treenode-filter "/*/Ghcp.CodecTests/UpstreamTrustAnchorsLoaderTests/*" --output detailed --show-test-results all --progress off
+restored: src/Ghcp/Features/UpstreamDispatch/UpstreamTrustAnchors.cs:87
+Running tests from Q:\repos\ghcp-wt\g0004c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RejectsBadBundlesWithOnlyTheSourcePathAndReason(tooLarge, is larger than 1 MiB) (46ms)
+  from Q:\repos\ghcp-wt\g0004c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RejectsBadBundlesWithOnlyTheSourcePathAndReason(truncated, contains an invalid certificate) (46ms)
+  from Q:\repos\ghcp-wt\g0004c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RejectsSpecialFilesWithoutBlocking (46ms)
+  from Q:\repos\ghcp-wt\g0004c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RejectsBadBundlesWithOnlyTheSourcePathAndReason(missing, cannot be read) (43ms)
+  from Q:\repos\ghcp-wt\g0004c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RejectsBadBundlesWithOnlyTheSourcePathAndReason(directory, cannot be read) (44ms)
+  from Q:\repos\ghcp-wt\g0004c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RejectsBadBundlesWithOnlyTheSourcePathAndReason(empty, contains no certificate) (43ms)
+  from Q:\repos\ghcp-wt\g0004c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RejectsBadBundlesWithOnlyTheSourcePathAndReason(relative, is not an absolute path) (43ms)
+  from Q:\repos\ghcp-wt\g0004c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RejectsBadBundlesWithOnlyTheSourcePathAndReason(keyOnly, contains no certificate) (147ms)
+  from Q:\repos\ghcp-wt\g0004c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RejectsBadBundlesWithOnlyTheSourcePathAndReason(malformedThenValid, contains an invalid certificate) (159ms)
+  from Q:\repos\ghcp-wt\g0004c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RejectsBadBundlesWithOnlyTheSourcePathAndReason(invalidDerAfterValid, contains an invalid certificate) (163ms)
+  from Q:\repos\ghcp-wt\g0004c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RejectsBadBundlesWithOnlyTheSourcePathAndReason(der, contains no certificate) (171ms)
+  from Q:\repos\ghcp-wt\g0004c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed AcceptsOnlyCertificatesFromBoundedPemBundles(exactLimit, 1) (187ms)
+  from Q:\repos\ghcp-wt\g0004c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed AcceptsOnlyCertificatesFromBoundedPemBundles(withPrivateKey, 1) (209ms)
+  from Q:\repos\ghcp-wt\g0004c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed AcceptsOnlyCertificatesFromBoundedPemBundles(twoCertificates, 2) (241ms)
+  from Q:\repos\ghcp-wt\g0004c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+Q:\repos\ghcp-wt\g0004c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) passed [+14/x0/?0] (1s 134ms)
+
+  In process file artifacts produced:
+    - Q:\repos\ghcp-wt\g0004c\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
+
+Test run summary: Passed!
+  total: 14
+  failed: 0
+  succeeded: 14
+  skipped: 0
+  duration: 1s 462ms

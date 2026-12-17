@@ -454,8 +454,19 @@ field pins pnpm): `svelte` 5.x, `vite`, `@sveltejs/vite-plugin-svelte`, `typescr
   with `RequestVersionOrLower` (HTTPS negotiates h2 via ALPN, plain-HTTP mock stays 1.1). The
   GitHub token exchange (`github` client) intentionally stays on the HTTP/1.1 default. `HttpCompletionOption.ResponseHeadersRead`
   everywhere. Goal 0004c's optional `extraCaCertsPath` (env `GHCP_EXTRA_CA_CERTS`, PEM bundle) adds trust
-  anchors for upstream TLS through `SslClientAuthenticationOptions.CertificateChainPolicy`
-  (`CustomTrustStore` + system roots); it never disables validation. Overall timeouts come from
+  anchors for upstream TLS through a `RemoteCertificateValidationCallback` on the shared upstream
+  handler: `SslPolicyErrors.None` is accepted as is (OS roots), and exactly
+  `RemoteCertificateChainErrors` is re-validated by an `X509Chain` built from a clone of the platform
+  policy (`chain.ChainPolicy.Clone()`, which keeps serverAuth EKU, revocation and the peer's
+  intermediates), changing only `TrustMode = CustomRootTrust` and `CustomTrustStore = anchors`.
+  Every other error is rejected. Only `CopilotHttpClientSetup` builds upstream handlers. `CertificateChainPolicy` stays null, because a custom-root
+  policy alone would drop the system roots. It never disables validation and never touches an OS store.
+  The bundle reader checks the file type on Unix before opening it and again on the descriptor,
+  using nonblocking open so a FIFO cannot hang startup. The platform reader gets the normalized
+  Unix stat layout from the .NET runtime PAL because no public BCL API exposes the `st_mode`
+  file-type bits (`FileAttributes` exposes only directory/symlink/read-only/hidden and
+  `File.GetUnixFileMode` returns permission bits only); `RegularFileReaderTests` pins the regular,
+  directory, FIFO, device and symlink outcomes on every RID. Overall timeouts come from
   `UpstreamTimeoutPolicy` via linked `CancellationTokenSource`, not `HttpClient.Timeout`.
 - **Zero-copy I/O.** Request bodies via `Request.BodyReader` into `ArrayPool<byte>` buffers (size
   cap from options); responses written to `HttpResponse.BodyWriter`; upstream bodies read with

@@ -1,0 +1,7 @@
+commit: 1e3eb00b88cfb04710d3fa311c0c8b1fab71a86d
+command: dotnet fsi build.fsx self-test --filter trust-guard.fail-snapshot-method-group
+mutation: .harness/fixtures/trust-guard/fail-snapshot-method-group/tests/Ghcp.HostTests/Platform/TrustStoreSnapshot.cs:11
+-         Action<X509Certificate2> add = store.Add;
++         Action<X509Certificate2> add = certificate.Dispose;
+FAIL trust-guard.fail-snapshot-method-group (0 findings)
+SELF-TEST: FAIL

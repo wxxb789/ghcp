@@ -1,0 +1,27 @@
+commit: 1e3eb00b88cfb04710d3fa311c0c8b1fab71a86d
+command: NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet test --project tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release --no-restore -- --treenode-filter "/*/Ghcp.HostTests/UpstreamTrustWiringTests/*" --output detailed --show-test-results all --progress off
+restored: src/Ghcp/Features/UpstreamDispatch/CopilotHttpClientSetup.cs:96
+Running tests from Q:\repos\ghcp-wt\g0004c\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed EveryUsedNameGetsTheSharedPrimaryHandler(start, False) (239ms)
+  from Q:\repos\ghcp-wt\g0004c\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed EveryUsedNameGetsTheSharedPrimaryHandler(auth, False) (239ms)
+  from Q:\repos\ghcp-wt\g0004c\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed EveryUsedNameGetsTheSharedPrimaryHandler(start, True) (303ms)
+  from Q:\repos\ghcp-wt\g0004c\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed EveryUsedNameGetsTheSharedPrimaryHandler(auth, True) (305ms)
+  from Q:\repos\ghcp-wt\g0004c\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed EveryUsedNameGetsTheSharedPrimaryHandler(application, False) (522ms)
+  from Q:\repos\ghcp-wt\g0004c\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed EveryUsedNameGetsTheSharedPrimaryHandler(application, True) (522ms)
+  from Q:\repos\ghcp-wt\g0004c\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+Q:\repos\ghcp-wt\g0004c\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) passed [+6/x0/?0] (961ms)
+
+  In process file artifacts produced:
+    - Q:\repos\ghcp-wt\g0004c\TestResults\Ghcp.HostTests-windows-net11.0-report.html
+
+Test run summary: Passed!
+  total: 6
+  failed: 0
+  succeeded: 6
+  skipped: 0
+  duration: 1s 391ms

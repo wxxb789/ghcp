@@ -1,0 +1,7 @@
+commit: 1e3eb00b88cfb04710d3fa311c0c8b1fab71a86d
+command: dotnet fsi build.fsx self-test --filter trust-guard.fail-snapshot-three-args
+mutation: .harness/fixtures/trust-guard/fail-snapshot-three-args/tests/Ghcp.HostTests/Platform/TrustStoreSnapshot.cs:9
+-         using var store = new X509Store(StoreName.Root, StoreLocation.CurrentUser, OpenFlags.ReadOnly);
++         using var store = new X509Store(name, location);
+FAIL trust-guard.fail-snapshot-three-args (0 findings)
+SELF-TEST: FAIL

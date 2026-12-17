@@ -27,6 +27,7 @@ public static class GhcpOptionsDump
         WriteLine(writer, "upstreamProxyMode", options.UpstreamProxyMode.Value.ToString(), options.UpstreamProxyMode.Source);
         WriteLine(writer, "githubApiBaseUrl", MaskUserInfo(options.GitHubApiBaseUrl.Value), options.GitHubApiBaseUrl.Source);
         WriteLine(writer, "githubBaseUrl", MaskUserInfo(options.GitHubBaseUrl.Value), options.GitHubBaseUrl.Source);
+        WriteLine(writer, "extraCaCertsPath", options.ExtraCaCertsPath.Value ?? "<unset>", options.ExtraCaCertsPath.Source);
         WriteLine(writer, "editorVersionUrl", MaskUserInfo(options.EditorVersionUrl.Value), options.EditorVersionUrl.Source);
         WriteLine(
             writer,

@@ -53,8 +53,9 @@ Every goal in [`goals/`](../goals/) links here. Detail lives in `docs/design/`:
    **schema-compatible but not file-shared**: it uses its own app dir, and the one-shot
    `ghcp import-ghc-proxy` (Goal 0003) is the bridge. Config errors behave as in ghc-proxy: only
    invalid `accountRouting`, `m365` or `--port` fail startup, plus the ghcp-only GitHub base-URL keys
-   (security.md, operator decision 2026-12-16); any other invalid value warns and falls back to its
-   default. Intentional deltas are listed in parity-matrix.md and nowhere else.
+   (security.md, operator decision 2026-12-16) and a bad selected extra CA bundle; any other
+   invalid value warns and falls back to its default. Intentional deltas are listed in
+   parity-matrix.md and nowhere else.
 9. **Frontend.** Svelte 5 + Vite (latest stable, pinned), pnpm, ghc-proxy's visual language,
    dark/light toggle; precompressed (br + gzip) assets embedded at build time from
    `artifacts/ui/` with no generated source files; typed client generated from the C# contracts.
@@ -160,7 +161,7 @@ accepted; `Provisional` goals are refined against earlier results before activat
 | [0002c](../goals/0002c-mutation-evidence-guard.md) | Mutation evidence guard, goal lifecycle (Done + frozen evidence at merge) | Done | 0002b |
 | [0004](../goals/0004-config-catalog-operator-routes.md) | Config pipeline, model catalog, operator routes, env proxy, banner and drain | Done (merged in #9) | 0003 |
 | [0004b](../goals/0004b-editor-version-check-usage.md) | Editor version header and `check-usage` (split from 0004; parallel lane with 0005) | Ready | 0004 (and 0004c for the editor trust clause) |
-| [0004c](../goals/0004c-upstream-trust-socks-proxy.md) | Upstream trust anchors (`extraCaCertsPath`) and SOCKS5 environment proxy (split from 0004) | Ready | 0004 |
+| [0004c](../goals/0004c-upstream-trust-socks-proxy.md) | Upstream trust anchors (`extraCaCertsPath`) and SOCKS5 environment proxy (split from 0004) | Done (2026-12-18, PR #12) | 0004 |
 | [0005](../goals/0005-chat-completions-parity.md) | Chat Completions parity: Copilot chat shaping via patch ops | Done (PR #15) | 0004 (and 0002b/0002c before merge) |
 | [0005b](../goals/0005b-deprecated-field-guard-bench-micro.md) | Deprecated-field guard and chat wire micro benchmark (split from 0005) | Ready | 0005 |
 | [0006](../goals/0006-messages-native-passthrough.md) | Native Messages, error dialects | Provisional | 0005 |

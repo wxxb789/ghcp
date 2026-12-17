@@ -698,7 +698,7 @@ module SelfTest =
             let fixtureMirror = namingRules "fail-fixture-mirror"
             record "naming.fixture-mirror" (List.contains "R7.fixture-mirror" fixtureMirror) (formatRules fixtureMirror)
 
-            for guard, caseName, rule in guardExpectations do
+            for guard, caseName, rule in guardExpectations @ SelfTestTrust.trustExpectations do
                 let rules =
                     if guard = "evidence-guard" then
                         evidenceGuardCaseRules root caseName
@@ -765,6 +765,9 @@ module SelfTest =
             record "dotnet.telemetry-environment" testingTelemetry (sprintf "%A" DotNet.environment)
 
             for caseName, passed, detail in scannerCases root do
+                record caseName passed detail
+
+            for caseName, passed, detail in SelfTestTrust.lexerCases () do
                 record caseName passed detail
 
             for caseName, passed, detail in harnessCompileCases root do

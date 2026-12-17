@@ -1,0 +1,7 @@
+commit: 1e3eb00b88cfb04710d3fa311c0c8b1fab71a86d
+command: dotnet fsi build.fsx self-test --filter trust-guard.fail-shadow-openflags
+mutation: .harness/fixtures/trust-guard/fail-shadow-openflags/src/Ghcp/Features/Probe/OpenFlags.cs:3
+- public sealed class OpenFlags
++ public sealed class ProbeFlags
+FAIL trust-guard.fail-shadow-openflags (TRUST.allowlist-missing)
+SELF-TEST: FAIL
