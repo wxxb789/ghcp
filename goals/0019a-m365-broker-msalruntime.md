@@ -11,7 +11,8 @@ Design: [aot-and-dependencies](../docs/design/aot-and-dependencies.md) ("M365 br
 "Tests"), [slice-map](../docs/design/slice-map.md) (`IM365TokenBroker`, "Failure classes", "Accounts"),
 [security](../docs/design/security.md) ("M365 broker", "Native code supply", "ABI risk"),
 [harness-and-ci](../docs/design/harness-and-ci.md) (`dependency-guard`, `msalruntime-fetch`); D16, D17
-Parity rows: M365 broker credential (backend A), `ghcp m365 install [--json]`, delta `m365-in-process`.
+Parity rows: M365 broker credential (backend A), `ghcp m365 install [--json]`, deltas `m365-in-process` and
+`m365-install-transport` (new, Q3).
 Reference: ghc-proxy `msc-auth/Program.cs` (MSAL parameters only); Microsoft's MIT `MSALRuntime*.h` headers in
 `pymsalruntime-0.15.0a1.tar.gz` `build_resources/` (the only ABI source; evidence "Provenance").
 Evidence: [m365-auth-aot-spike](../docs/evidence/m365-auth-aot-spike.md) (spikes A2, C; "Start-call failure", "Fold test");
@@ -60,6 +61,30 @@ calls its C API directly. 0019 registered `msal` as `UnsupportedM365TokenBroker(
   `AuthenticodeVerifier`, `MsalRuntimeLoader` (path walk, owner/DACL, final-path compare, held handles, absolute load,
   file-id tripwire, throwing resolver). Native calls go through one internal function table that tests replace with a
   fake native layer, as 0019 did for WinRT; the product code above the table is the code under test.
+  - **Extraction bound (zip bomb).** The provisioner inflates the one pinned entry into a counted stream that stops at
+    the pinned entry length + 1 byte. An entry whose declared (`ZipArchiveEntry.Length`) or actual inflated length
+    differs from the pin is refused before any hash is computed, and no file is left behind.
+  - **Absolute load with pinned search flags (P1-4).** `MsalRuntimeLoader` maps the verified file with
+    `[LibraryImport("kernel32.dll", SetLastError = true, StringMarshalling = StringMarshalling.Utf16)]
+    LoadLibraryExW(absolutePath, 0, LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR | LOAD_LIBRARY_SEARCH_SYSTEM32)` (`0x100 |
+    0x800`), called through the function table, and the resolver returns that `HMODULE`. It never calls
+    `NativeLibrary.Load(string)`/`TryLoad(string, ...)`. Verified 2026-12-17 by decoding the IL of
+    `System.Runtime.InteropServices.NativeLibrary.LoadFromPath` in both 11.0.1 CoreLibs on this host
+    (`microsoft.netcore.app.runtime.nativeaot.win-x64/11.0.1/.../System.Private.CoreLib.dll` and
+    `C:\Program Files\dotnet\shared\Microsoft.NETCore.App\11.0.1\System.Private.CoreLib.dll`): `LoadFromPath` passes
+    the constant `8` (`LOAD_WITH_ALTERED_SEARCH_PATH`) to `LoadLibraryHelper`, which calls
+    `Kernel32.LoadLibraryEx(path, 0, flags & 0xFFFFFF00)` and then `(flags & 0xFF)`, so the effective call is
+    `LoadLibraryExW(path, 0, LOAD_WITH_ALTERED_SEARCH_PATH)`. Per the Win32 "Dynamic-link library search order"
+    documentation, that flag resolves the DLL's own static imports with the alternate standard order (DLL dir,
+    System32, Windows, CWD, `PATH`), not with the `SetDefaultDllDirectories` set. The spike C import table (49
+    imports, all in System32 or KnownDLLs) is recorded in the evidence, so today's pinned bytes are not exploitable
+    either way; the flags remove the dependence on that fact.
+  - **AOT interop shape.** The completion callback is a static
+    `[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]` method passed as `delegate* unmanaged[Cdecl]`; the
+    cookie is a `GCHandle` (normal, freed exactly once per CL-1/CL-9). No `Marshal.GetFunctionPointerForDelegate`, no
+    delegate marshalling. `os_char*` parameters use `StringMarshalling.Utf16`. Bindings stay lazy: no `DirectPInvoke`
+    item for `msalruntime`, so binding goes through the resolver. The AOT ABI run (`test --aot`, win-x64) is the
+    proof that the shape works under NativeAOT.
   - Deadlines (30 s call, 120 s interactive), the fetch deadline (120 s), the backoff (10 min) and the
     `RevocationMode` are **internal constructor parameters** with those defaults, like `WinRtM365TokenBroker`.
     `M365BrokerTimeouts` belongs to the `M365BrokerCredential` slice, and `Platform` must not depend on a slice.
@@ -73,6 +98,11 @@ calls its C API directly. 0019 registered `msal` as `UnsupportedM365TokenBroker(
   `NativeLibrary.SetDllImportResolver` for the `Ghcp` assembly. For `msalruntime` it returns the verified handle or
   throws `DllNotFoundException`; for any other name it returns 0 (default probing, which WinRT's `combase` needs).
   `GhcpProgram` stays free of OS checks.
+  - The seam has two idempotent entry points (P1-5), because tests never run `GhcpProgram.Main`, CL-8 forbids
+    `SetDefaultDllDirectories` in the test host, and `SetDllImportResolver` throws when called twice for one
+    assembly: `RegisterResolver()` (once per process, guarded by a static `Interlocked.CompareExchange`; the Load and
+    ABI test rows call it) and `RestrictDllSearch()` (`SetDefaultDllDirectories`; product start and the CL-8 child
+    only). `Main` calls both, `RestrictDllSearch` first. Both are no-ops off Windows (selected once in `Platform/`).
 - **Registration.** `PlatformRegistration.AddWindowsM365` registers `MsalRuntimeM365TokenBroker` as `msal` in place
   of the placeholder. Linux/macOS keep `UnsupportedM365TokenBroker` for both names, unchanged.
 - **Download client `nuget`** (review note 0004c, `:30`). It is built **by the shared handler factory**:
@@ -102,6 +132,9 @@ calls its C API directly. 0019 registered `msal` as `UnsupportedM365TokenBroker(
     `GHCP_EXTRA_CA_CERTS`, loaded with `UpstreamTrustAnchors.LoadAsync`; then `AddUpstreamClients`. New slice row
     `M365Command -> GhcpConfiguration` and `M365Command -> UpstreamProxyFromEnv` (slice-map.md and
     `.harness/slice-dependencies.txt`). `UpstreamDispatch` is already `Any`.
+  - **Parity delta `m365-install-transport` (Q3, new row in parity-matrix.md):** `m365 install` honors
+    `GHCP_USE_ENV_PROXY=1`/`UpstreamProxyMode` and `extraCaCertsPath`/`GHCP_EXTRA_CA_CERTS`, has no `--proxy-env`
+    flag, and has no ghc-proxy equivalent.
   - Exit codes, as `auth`: 0 installed (also when already installed and verified); 1 for an install failure (class
     `Unavailable`, the cause), a refused config value (`GhcpConfigurationException`, `UpstreamTrustConfigurationException`,
     proxy-env-strict) or an I/O error; 2 for a usage or parse error (`GhcpCli`'s one mapping, delta `cli-usage-exit`) or
@@ -109,8 +142,15 @@ calls its C API directly. 0019 registered `msal` as `UnsupportedM365TokenBroker(
     token broker", with no network call. JSON: `{"backend":"msal","installState":{kind,path,version,verified,cause}}`
     on success, 0019's failure object otherwise.
   - The one-line license notice (security.md "M365 broker") is written to stderr by `m365 install`, and logged once
-    through `[LoggerMessage]` by a background install, **before the first request is sent**. If the `IM365TokenBroker`
-    signature has to change for that, slice-map.md changes in the same PR.
+    through `[LoggerMessage]` by a background install, **before the first request is sent**.
+  - **Seam hook (Q4, minimal).** `IM365TokenBroker.InstallAsync` becomes `InstallAsync(Action<string>? notice,
+    CancellationToken cancellationToken)`; nothing else on the seam changes. A backend that downloads invokes `notice`
+    synchronously, exactly once, with the notice line, before its first request is sent, and never when no download
+    happens. (`IProgress<T>` is not used: `Progress<T>` posts asynchronously and would lose the ordering.)
+    `M365BrokerCredential`'s install entry point and `M365BrokerChain`'s background install pass the callback through
+    (stderr writer for `m365 install`, the `[LoggerMessage]` for the background install).
+    `UnsupportedM365TokenBroker` and `WinRtM365TokenBroker` take the parameter and never invoke it. slice-map.md
+    `IM365TokenBroker` is updated in the same PR; the 0019 fakes gain the parameter only.
 - **Install state mapping** (`GetInstallState` / `GetAvailabilityAsync`): not installed and not in backoff ->
   `NotInstalled` / `Installable`; install running -> `Installing` / `Installable`; verified and loaded -> `Installed`
   (path, version `0.20.7`, `Verified = true`) / `Ready`; failed or in backoff -> `Failed` (cause) / `Unavailable`
@@ -121,13 +161,27 @@ calls its C API directly. 0019 registered `msal` as `UnsupportedM365TokenBroker(
 - **`msalruntime-fetch`** harness command (`.harness/`, F#): plain HTTPS GET of the pinned nupkg into git-ignored
   `artifacts/msalruntime/` (a `--feed <url>` override for hosts where `api.nuget.org` fails TLS; never committed),
   verifies the nupkg, file, 4 KiB-prefix and unsigned-image pins for both RIDs, and extracts only the pinned entries.
-  It runs on every OS (hashes only; Authenticode is a Windows test). It is a harness download, not a test.
+  It runs on every OS (hashes only; Authenticode is a Windows test). It is a harness download, not a test. In CI only
+  the windows (win-x64) job runs it (Q2); the `guards` job never runs it and stays offline.
 - **`dependency-guard` content checks** (CL-7), at every `MZ`+`PE\0\0` offset of `ghcp[.exe]`: the SHA-256 of the next
   4 KiB equals a pinned per-RID **prefix hash** (new pin `Prefix4KSha256`; the guard needs no DLL bytes, so it runs on
   every RID without `msalruntime-fetch`), or the rebuilt unsigned image equals the pinned unsigned-image hash; plus the
   UTF-8 string `Microsoft.Identity.Client.NativeInterop.dll`. The guard reads the pins from `MsalRuntimePins.cs`
-  (one source of truth) and fails closed if it cannot parse them. A new source-half rule fails on any **tracked** file
-  (`git ls-files`) whose name matches `msalruntime*` (case-insensitive), with a self-test fixture.
+  (one source of truth) and fails closed if it cannot parse them.
+- **`DEPEND.tracked-native`** (new rule, stays in 0019a under the Q8 cut): fails on any tracked path (`git ls-files`)
+  whose file name matches `msalruntime*` case-insensitively **and** whose extension is not `.cs` or `.md`, and on any
+  tracked `.nupkg` whose file name starts with `microsoft.identity.` (case-insensitive). `MsalRuntime*.cs` and
+  `goals/0019a-m365-broker-msalruntime.md` therefore pass. The self-test builds its fail fixture (a tracked
+  `msalruntime.dll` and a tracked `microsoft.identity.client.nativeinterop.0.20.7.nupkg`, both a few dummy bytes) and
+  its pass fixture (`MsalRuntimeNative.cs`, `msalruntime-notes.md`) in a temp `git init` repo under
+  `Path.GetTempPath()`, runs the rule against that repo, and deletes it; the fixture is never committed.
+- **Package rule widened (P2-9, stays in 0019a).** The source half's package rule bans every `Microsoft.Identity.*`
+  package id (regex `(?<![\w.])Microsoft\.Identity\.[\w.-]+`, so `Microsoft.IdentityModel.*` still passes, as the
+  existing pass fixture requires) in `*proj`, props, targets and lock files. The `.cs` code half keeps
+  `Microsoft.Identity.Client*`. New self-test fail fixture: `Microsoft.Identity.Abstractions` in a project file.
+- **Docs touch-up (Q5).** `goals/0019-m365-broker-chain-winrt.md:64-66` says parse errors exit "System.CommandLine's
+  default, 1, on the 0003 branch". This PR corrects it to exit 2 (`GhcpCli`'s one mapping, delta `cli-usage-exit`),
+  in its own commit whose text uses lower-case "goal".
 - `THIRD_PARTY_NOTICES.md` at the repo root.
 - Mock: `Ghcp.MockUpstream` gains a NuGet feed route (flat-container and v2 paths) serving a package file given by
   option, on both the HTTP port and `--tls-port`, with control knobs for 404/500 on the primary, redirect chains
@@ -140,16 +194,20 @@ calls its C API directly. 0019 registered `msal` as `UnsupportedM365TokenBroker(
    - `dotnet fsi build.fsx gate --json` exits 0 on the Windows implementation host after `msalruntime-fetch`; every
      group passes, and `guards` (including `trust-guard`, `platform-guard`, `naming-guard`, `slice-deps-guard`,
      `dependency-guard`, and 0002b's egress guard after that rebase) reports 0 findings.
-   - The PR CI run on the final pushed head is green on all three tier-1 jobs. The windows job runs `msalruntime-fetch`
-     before `gate --group tests`; the `guards` job runs it before `self-test` (CL-7). Linux/macOS still build,
+   - The PR CI run on the final pushed head is green on all three tier-1 jobs. The `guards` job does **not** run
+     `msalruntime-fetch` and stays offline (Q2); there, `self-test`'s CL-7 case reports `not run (no cache)`, which is
+     never PASS. The windows-latest win-x64 job runs `msalruntime-fetch`, then `dotnet fsi build.fsx self-test` (CL-7
+     must report PASS; with `CI=true` on Windows, `not run` fails the step), then `gate --group tests`. Linux/macOS still build,
      AOT-publish, pass `dependency-guard --binaries` (content check included, no fetch needed) and report `msal`
      `Unavailable` with "M365 requires the Windows token broker". Marking the goal Done before that run is green is a
      failure.
    - `publish` stays 0 IL2xxx/IL3xxx on every RID with `-warnaserror`; every publish dir holds only `ghcp[.exe]` (+ pdb);
      `dependency-guard --binaries` fails if any `msalruntime*` file is present or embedded. linux-x64 and osx-arm64
-     sizes stay within 0.2 MB of the pre-0019 baseline recorded in the 0019 evidence.
-   - **`msalruntime.dll` is never committed or shipped:** `git ls-files | grep -i msalruntime` prints only source files
-     whose names start with `MsalRuntime` (`.cs`), never a `.dll`/`.nupkg`; the tracked-file rule above enforces it.
+     sizes stay within 0.2 MB of the CI publish artifacts of this branch's parent commit after the final rebase (that
+     run id is recorded in the evidence).
+   - **`msalruntime.dll` is never committed or shipped:** `git ls-files | grep -iE 'msalruntime[^/]*$' | grep -viE
+     '\.(cs|md)$'` prints nothing, and `git ls-files | grep -iE '(^|/)microsoft\.identity\.[^/]*\.nupkg$'` prints
+     nothing; `DEPEND.tracked-native` enforces both.
    - The 0019 suites pass unchanged except the two placeholder assertions this goal retires (`M365RegistrationTests`'
      Windows `msal` cause, `Smoke.fs` `m365 backend status`), which now expect `MsalRuntimeM365TokenBroker` /
      `Installable`.
@@ -167,18 +225,26 @@ calls its C API directly. 0019 registered `msal` as `UnsupportedM365TokenBroker(
      skipped elsewhere). Download, trust, proxy and CLI rows are in `tests/Ghcp.HostTests/` (real loopback Kestrel via
      the mock, `OutboundGuard.Configure` on every product handler, `TrustStoreSnapshot` around every TLS class). No
      sleeps: deadlines and backoff run on `FakeTimeProvider`; every test has `[Timeout(10_000)]` or less, except the
-     CL-8 child-process rows (`[Timeout(30_000)]`).
+     CL-8 and decoy child-process rows (`[Timeout(30_000)]`). Every Windows loader, ABI, path-walk and verify test
+     roots its app dir under `Path.GetTempPath()` (the `%LOCALAPPDATA%` chain), never under the repo checkout or
+     `RUNNER_TEMP` (the repo drive `Q:\` is refused by design); the test asserts that root first and fails naming the
+     cause if the walk refuses it.
+   - **Child-process host (CL-8 and the Load decoy).** The CodecTests assembly is re-invoked with a test-only
+     `--ghcp-child <mode>` argument handled before TUnit starts (JIT: `dotnet <Ghcp.CodecTests.dll> --ghcp-child
+     <mode>`; AOT: the AOT test executable with the same argument). The child calls the product seam
+     (`RestrictDllSearch`, `RegisterResolver`, `MsalRuntimeLoader`) and reports through its exit code and stdout. No
+     `ghcp` CLI flag, hidden or otherwise, is added.
 
    | Area | Proof tests (inputs) | Mutation each must catch |
    |---|---|---|
    | Verify (HostTests + CodecTests) | mock serving a synthetic package with test pins, plus the real pinned package from `msalruntime-fetch` served by the mock with the production pins: nupkg SHA-256, file SHA-256, Authenticode + signer policy pass and the file is installed; tampered, truncated, oversized (by `Content-Length` and by a lying length) and wrong-hash downloads are refused and leave no final file; a nupkg pin mismatch (a re-signed package) -> `Unavailable` with cause `nupkg pin mismatch` | nupkg pin check skipped; signer policy skipped |
-   | Authenticode (CodecTests, offline; see "Offline Authenticode") | real: the pinned DLL from the git-ignored fetch cache passes WinVerifyTrust and the policy with `RevocationMode.None`; a temp copy with one flipped byte in `.text` fails (`TRUST_E_BAD_DIGEST`); a catalog-signed `System32` file read in place (no embedded signature) fails. Policy (pure, over the chain extracted from `WTHelper*`, fed self-made chains from `TestCertificateAuthority`): Microsoft-shaped leaf + Code Signing EKU + a root whose subject is "Microsoft Root Certificate Authority 2011" but whose thumbprint differs -> refused; correct-looking chain whose leaf subject is `CN=.NET, O=Microsoft Corporation, ...` -> refused; leaf without Code Signing EKU (serverAuth only) -> refused; a one-element chain -> refused. Result mapping (pure, table over HRESULTs): 0 pass; `CRYPT_E_REVOCATION_OFFLINE`/`CERT_E_REVOCATION_FAILURE` pass with a recorded warning only at install (`RevocationMode.Online`), fail at load; `TRUST_E_NOSIGNATURE`, `TRUST_E_BAD_DIGEST`, `CERT_E_UNTRUSTEDROOT`, `CERT_E_CHAINING`, `TRUST_E_EXPLICIT_DISTRUST` and any other non-zero fail | root thumbprint check removed; leaf subject check removed; revocation-offline accepted at load |
+   | Authenticode (CodecTests, offline; see "Offline Authenticode") | real: the pinned DLL from the git-ignored fetch cache passes WinVerifyTrust and the policy with `RevocationMode.None`; a temp copy with one flipped byte in `.text` fails (`TRUST_E_BAD_DIGEST`); a catalog-signed `System32` file read in place (no embedded signature) fails. Policy (pure, over the chain extracted from `WTHelper*`, fed self-made chains from `TestCertificateAuthority`): Microsoft-shaped leaf + Code Signing EKU + a root whose subject is "Microsoft Root Certificate Authority 2011" but whose thumbprint differs -> refused; correct-looking chain whose leaf subject is `CN=.NET, O=Microsoft Corporation, ...` -> refused; leaf without Code Signing EKU (serverAuth only) -> refused; a one-element chain -> refused. Result mapping (pure, table over HRESULTs): 0 pass; `CRYPT_E_REVOCATION_OFFLINE`/`CERT_E_REVOCATION_FAILURE` pass with a recorded warning at install (`RevocationMode.Online`); `TRUST_E_NOSIGNATURE`, `TRUST_E_BAD_DIGEST`, `CERT_E_UNTRUSTEDROOT`, `CERT_E_CHAINING`, `TRUST_E_EXPLICIT_DISTRUST` and any other non-zero fail. Load flags (pure, over the `WINTRUST_DATA` the verifier builds for the load call): `fdwRevocationChecks = WTD_REVOKE_NONE` and `dwProvFlags` includes `WTD_CACHE_ONLY_URL_RETRIEVAL`; for the install call with `RevocationMode.Online`, `WTD_REVOKE_WHOLECHAIN` | root thumbprint check removed; leaf subject check removed; load verifies with revocation on |
    | Download trust (HostTests) | the `nuget` client against `mock --tls-port` serving a leaf issued by 0004c's `TestCertificateAuthority` root A (leaf only, under `TrustStoreSnapshot`): install succeeds with `GHCP_EXTRA_CA_CERTS=ca-a.pem` and with `extraCaCertsPath` in `config.json`; without either, and with `ca-b.pem`, it fails with a TLS cause, leaves no final file and no `.tmp-*`, and never succeeds with validation disabled | `nuget` client built outside the shared handler factory |
    | Download routing (HostTests) | `GHCP_USE_ENV_PROXY=1` + `HTTPS_PROXY=http://127.0.0.1:<connect-proxy>` routes the TLS download through the CONNECT stub (proxy log holds the mock authority); `ALL_PROXY=socks5://127.0.0.1:<stub>` does the same through SOCKS5; with `UpstreamProxyMode=Off` the proxy log stays empty; primary 404 and primary 500 each fall back to the v2 path; a redirect to `https` loopback (test predicate) is followed, while a redirect to `http`, a 4th redirect, and a host outside the predicate are refused. Pure predicate: `https://globalcdn.nuget.org/...` accepted; `http://www.nuget.org/...`, `https://nuget.org.attacker.test/...`, `https://evilnuget.org/...` refused. Default path (egress rule): the production feed under `OutboundGuard` is blocked by the guard's marker naming `api.nuget.org`, and no connection leaves loopback | `nuget` client built without the proxy; auto-redirect left on; redirect host check removed |
-   | Install races (HostTests, Windows) | two concurrent installers (two provisioner instances, one directory) yield one verified file; a stale `.tmp-*` is cleaned and a locked one kept; a corrupt final file held by another handle is renamed to `.bad-<guid>` or refused, never loaded; only the pinned entry is written (directory listing after install); win-arm64 entry keeps the name `msalruntime_arm64.dll` (pins and extraction table-tested; tier-2, no load); a closed loopback port -> `Unavailable` at once, and a stalled body -> `Unavailable` when the injected fetch deadline (1 s on `FakeTimeProvider`) fires; then 10 min backoff (no request reaches the mock before `FakeTimeProvider` passes 10 min) except via `m365 install`; cancellation mid-body leaves no final file | `Move` with overwrite; whole package extracted; backoff bypassed by the chain's background install |
-   | `m365 install` CLI (HostTests, through `GhcpCli.InvokeAsync` with an injected `IPlatformEnvironment` and `OutboundGuard.Configure`, the broker built with the loopback feed) | success prints the notice line on stderr before the mock logs the first request, then the JSON state, exit 0; a second run reports `Installed` with no request; a failure exits 1 with class `Unavailable`; `m365 install --bogus` exits 2; a bad `GHCP_EXTRA_CA_CERTS` exits 1 naming the variable; a bad proxy value with `GHCP_USE_ENV_PROXY=1` exits 1; Linux/macOS (fake environment not needed: real registration) exits 1 with the unsupported cause and 0 mock requests | notice printed after the download; process environment read instead of the injected one |
+   | Install races (HostTests, Windows) | two concurrent installers (two provisioner instances, one directory) yield one verified file; a stale `.tmp-*` is cleaned and a locked one kept; a corrupt final file held by another handle is renamed to `.bad-<guid>` or refused, never loaded; only the pinned entry is written (directory listing after install); a synthetic package whose pinned entry declares the pinned length but inflates past it (stopped at length + 1, refused), and one whose declared length differs from the pin (refused before inflating), each leave no file; win-arm64 entry keeps the name `msalruntime_arm64.dll` (pins and extraction table-tested; tier-2, no load); a closed loopback port -> `Unavailable` at once, and a stalled body -> `Unavailable` when the injected fetch deadline (1 s on `FakeTimeProvider`) fires; then 10 min backoff (no request reaches the mock before `FakeTimeProvider` passes 10 min) except via `m365 install`; cancellation mid-body leaves no final file | `Move` with overwrite; whole package extracted; backoff bypassed by the chain's background install; length check after full inflate |
+   | `m365 install` CLI (HostTests, through `GhcpCli.InvokeAsync` with an injected `IPlatformEnvironment` and `OutboundGuard.Configure`, the broker built with the loopback feed) | success prints the notice line on stderr before the mock logs the first request (ordering asserted through the seam's `notice` callback: the callback's timestamp/sequence number precedes the mock's first request-log entry), then the JSON state, exit 0; a background install through `M365BrokerChain` logs the notice once before its first request; a second run reports `Installed` with no request; a failure exits 1 with class `Unavailable`; `m365 install --bogus` exits 2; a bad `GHCP_EXTRA_CA_CERTS` exits 1 naming the variable; a bad proxy value with `GHCP_USE_ENV_PROXY=1` exits 1; Linux/macOS (fake environment not needed: real registration) exits 1 with the unsupported cause and 0 mock requests | notice printed after the download; process environment read instead of the injected one |
    | Path walk (CodecTests, Windows) | real temp dirs: a junction anywhere in `<app dir>/native/...` refused; a junction created after the walk (test hook between steps 1 and 3) caught by the final-path compare; a `native` owned by another SID (Administrators; elevated runner) refused, never adopted; a wrong DACL on a user-owned dir repaired; a file-id mismatch after load refused (hook swaps the id). Pure ACE evaluation over SDDL vectors: an ancestor granting `DELETE` or `WRITE_DAC` to another SID on the object refused; `C:\`-shaped (owner TrustedInstaller, INHERIT_ONLY Authenticated Users `0xE0010000`, `CreateDirectories` on the object) passes; the default `%LOCALAPPDATA%` chain passes; a root granting Authenticated Users `Modify` on itself refused; a `GENERIC_ALL` allow ACE is mapped and refused; a deny ACE is ignored. Volume (seam over `GetDriveType`/`GetVolumeInformationByHandleW`): removable, remote, FAT32 refused; `\\?\UNC\...` and `\\host\share\...` app dirs refused | `INHERIT_ONLY_ACE` not skipped; `GENERIC_*` not mapped; final-path compare removed |
-   | Load (CodecTests, Windows) | a decoy `msalruntime.dll` in a temp dir on `PATH` with A not installed is never mapped (loaded-module list) and the resolver throws, never returns 0; a flipped byte in the cached file is refused at load; the cache dir DACL is user + SYSTEM only, protected; the file stays unwritable and undeletable while held; a non-`msalruntime` name still resolves through default probing | resolver returns 0; load-time hash skipped |
+   | Load (CodecTests, Windows) | a decoy `msalruntime.dll` in a temp dir on `PATH` with A not installed is never mapped (loaded-module list) and the resolver throws, never returns 0; a flipped byte in the cached file is refused at load; the cache dir DACL is user + SYSTEM only, protected; the file stays unwritable and undeletable while held; a non-`msalruntime` name still resolves through default probing; `RegisterResolver()` called twice does not throw. Import decoy (child process, `--ghcp-child load-decoy`, `RestrictDllSearch` **not** called so only the loader's flags protect it): a copy of the pinned DLL is installed in a temp app dir; a decoy DLL named like one of `msalruntime.dll`'s imports that is not a KnownDLL (chosen from the spike C import table, recorded in the evidence) is placed in the child's CWD and in a dir on its `PATH`; after the load the decoy is not in the child's loaded-module list | resolver returns 0; load-time hash skipped; loader uses `NativeLibrary.Load(path)` |
    | ABI (CodecTests, Windows, the real pinned DLL loaded through `MsalRuntimeLoader` from a temp app dir; no WAM, no network, no `SignIn*`/`AcquireToken*`/`DiscoverAccounts*`) | `MsalRuntimeSelfCheck` resolves all 33 exports and fails on a renamed one; `Startup`; a valid `CreateAuthParameters` + `SetRequestedScopes` + `ReleaseAuthParameters`; `SetRequestedScopes(0, "x")` returns a local error handle (status 6) decoded via `GetStatus`/`GetErrorCode`/`GetTag`; two-call `GetContext`; `ReleaseError` non-zero; `Shutdown`; `PATH` unchanged after `Startup`. A `Startup` failure fails the test, never skips it | one export dropped from the self-check list |
    | CL-8 (CodecTests, child processes) | per CL-8 below | `SetDefaultDllDirectories` call removed from the start seam |
    | A failure mapping (CodecTests) | every A cell of slice-map.md "Failure classes": `RESPONSE_STATUS` 0-21 one row each, plus 22 and `int.MaxValue`; `GetAccessToken` empty -> `Backend`; not installed -> `Installable`; pin, signature, path, self-check and `Startup` failures -> `Unavailable` with distinct causes | status 19/20 mapped to `InteractionRequired` |
@@ -187,7 +253,8 @@ calls its C API directly. 0019 registered `msal` as `UnsupportedM365TokenBroker(
    | Late completion and abandon (CodecTests) | a late completion after the timeout path finished performs every release (result, async handle, account borrow, parameters, cookie) exactly once, the timeout path none; 4th outstanding abandoned call -> `Unavailable` until restart; with abandoned calls outstanding at host stop, `Shutdown` is skipped | `Shutdown` always called |
    | Deadlines (CodecTests) | CL-6(A) | deadline not armed for `DiscoverAccountsAsync` |
    | Release gate (CodecTests) | fake native layer, barriers: callback invoked synchronously inside the start call before the out-handle returns; callback concurrent with the timeout path's `Cancel`; in each case the async handle is released exactly once and no call (`Cancel` included) receives it after release; CL-1 to CL-5, CL-9 | `callbackDropped` CAS removed; `Cancel(0)` allowed |
-   | `dependency-guard` content (self-test) | fail fixtures: a test binary embedding the pinned win-x64 DLL by its 4 KiB prefix, one by unsigned-image form only, and a real NativeAOT binary that references NativeInterop (CL-7); a tracked `msalruntime.dll` fixture; pass fixture with the bare string `msalruntime` and the UTF-16 URL/notice literals; unparsable pins fail closed; the guard passes on the tree and on every published binary of every tier-1 RID | unsigned-image hash check removed; UTF-16 literal counted; tracked-file rule removed |
+   | `dependency-guard` content (self-test) | fail fixtures: a test binary embedding the pinned win-x64 DLL by its 4 KiB prefix, one by unsigned-image form only, and a real NativeAOT binary that references NativeInterop (CL-7); pass fixture with the bare string `msalruntime` and the UTF-16 URL/notice literals; unparsable pins fail closed; the guard passes on the tree and on every published binary of every tier-1 RID | unsigned-image hash check removed; UTF-16 literal counted |
+   | `dependency-guard` tracked and package rules (self-test; not cut) | temp `git init` repo: tracked `msalruntime.dll` and tracked `microsoft.identity.client.nativeinterop.0.20.7.nupkg` each fail `DEPEND.tracked-native`; tracked `MsalRuntimeNative.cs` and `msalruntime-notes.md` pass; an untracked `msalruntime.dll` in the work tree passes. `Microsoft.Identity.Abstractions` in a project file fails the package rule; the existing `Microsoft.IdentityModel.Tokens` pass fixture still passes; the real tree passes | tracked-file rule removed; `.cs`/`.md` exclusion dropped (real tree fails); package prefix narrowed back to `Microsoft.Identity.Client` |
    | Notice (CodecTests) | `MsalRuntimeNative.cs` starts with the full Microsoft MIT notice and the header source (sdist name and SHA-256); `THIRD_PARTY_NOTICES.md` has the matching entry (one expected text compared with both) | notice text drifted in one place |
 
 2. **Judging artifact.** `gate --json`, the PR CI run id on the final head, `docs/evidence/0019a-m365-broker-msalruntime.md`,
@@ -197,9 +264,13 @@ calls its C API directly. 0019 registered `msal` as `UnsupportedM365TokenBroker(
      test uses the loopback mock feed; the real pinned package reaches tests only as a file in the git-ignored
      `msalruntime-fetch` cache, served by the mock. Only `msalruntime-fetch` (a harness command) reaches nuget.org.
      No test, smoke or CI step calls WAM, a `SignIn*`/`AcquireToken*`/`DiscoverAccounts*` export, or
-     `login.microsoftonline.com`.
+     `login.microsoftonline.com`. The `guards` CI job makes no network call (Q2).
    - **No CryptoAPI network.** Tests pass `RevocationMode.None`; the verifier then sets `WTD_REVOKE_NONE` and
-     `WTD_CACHE_ONLY_URL_RETRIEVAL`, so WinVerifyTrust fetches no CRL, OCSP or AIA. Root auto-update by crypt32 is
+     `WTD_CACHE_ONLY_URL_RETRIEVAL`, so WinVerifyTrust fetches no CRL, OCSP or AIA. **Revocation at load (P1-3):** the
+     load-time verify always uses `WTD_REVOKE_NONE` + `WTD_CACHE_ONLY_URL_RETRIEVAL`, whatever `RevocationMode` is.
+     The bytes are pinned by hash and were revocation-checked at install, so a revocation result never occurs at
+     load; checking revocation there would make A unavailable on every start once the cached CRL expires
+     (`CRYPT_E_REVOCATION_OFFLINE` under cache-only retrieval). Only install honors `RevocationMode.Online`. Root auto-update by crypt32 is
      outside ghcp's control; the evidence records it as a residual risk.
    - **Never write an OS certificate store or keychain.** WinVerifyTrust is read-only; self-made chains stay in memory;
      the TLS mock serves the leaf only; `trust-guard`'s `TRUST.*` rules (banned `X509Store`, `SslStreamCertificateContext`,
@@ -231,17 +302,27 @@ calls its C API directly. 0019 registered `msal` as `UnsupportedM365TokenBroker(
        rewrite it to compile.
      - Mutations that only CI can run (elevated rows on a non-elevated host, other RIDs) use one `mut/0019a-<id>`
        branch per mutation through `gh workflow run ci.yml --ref mut/0019a-<id>`, each deleted afterwards; the run id
-       and the downloaded job log stand in for the local log.
+       and the downloaded job log stand in for the local log. Expected count: **at most one** such branch (a mutation
+       whose only catching test is the elevated "owned by another SID" row, when the implementation host is not
+       elevated; zero on an elevated host), so CI cost stays at one extra `ci.yml` run at most; any further
+       `mut/` branch needs a sentence in the evidence saying why it could not run locally.
+   - From the final PR CI run: the `guards` job log line showing CL-7 `not run (no cache)`, and the windows job log
+     lines showing `msalruntime-fetch` success and CL-7 PASS.
    - The activation-check transcripts below; per-RID sizes before/after; JIT/AOT CodecTests counts per RID; smoke
      output per RID; the `TrustStoreSnapshot` counts before/after for the TLS class; the license statement below.
    - Optional owner-run live transcripts (dated; token length and expiry only): `m365 install`, a silent token through
      A alone (`--auth-backends msal`), through the default chain, and interactive sign-in on A. External, not required.
-   - Design-doc edits with reasons: aot-and-dependencies.md (constructor-injected timeouts and revocation, the shared
-     factory's `nuget` client with `AllowAutoRedirect = false`, the prefix-hash pin, the offline Authenticode test
-     split, `BrokerAbandonment`, the resolver returning 0 for other names); harness-and-ci.md (`msalruntime-fetch
-     --feed`, the guards job running it, the tracked-file rule); slice-map.md and `slice-dependencies.txt` (the two
-     `M365Command` rows, `m365 install` exit codes); security.md (the notice ordering); parity-matrix.md (the `m365
-     install` row Done).
+   - Design-doc edits with reasons: aot-and-dependencies.md (constructor-injected timeouts and revocation; revocation
+     "cache-only at load" -> "none at load" in "Install" step 4 (`:287-288`); the shared factory's `nuget` client with
+     `AllowAutoRedirect = false`; the prefix-hash pin; the extraction length bound; the offline Authenticode test
+     split; `BrokerAbandonment`; the resolver returning 0 for other names; `LoadLibraryExW` with
+     `LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR | LOAD_LIBRARY_SEARCH_SYSTEM32` instead of `NativeLibrary.Load(path)`, with
+     the verified `LOAD_WITH_ALTERED_SEARCH_PATH` fact; the two seam entry points; the AOT callback shape);
+     harness-and-ci.md (`msalruntime-fetch --feed`, run only by the windows job before `self-test`; the guards job
+     stays offline and reports CL-7 `not run`; `DEPEND.tracked-native`; the widened `Microsoft.Identity.*` package
+     rule); slice-map.md and `slice-dependencies.txt` (the two `M365Command` rows, `m365 install` exit codes, the
+     `IM365TokenBroker.InstallAsync` `notice` hook); security.md (the notice ordering); parity-matrix.md (the `m365
+     install` row Done; new delta `m365-install-transport`); goals/0019 (Q5 exit-code text).
 6. **Mergeable alone.** Yes. B stays primary; A only adds a fallback. With A never installed, behavior equals 0019
    except `msal` reporting `Installable` and the chain's background install.
 
@@ -269,8 +350,9 @@ wheel's DLL is MIT but **unsigned** and not the pinned build. None of them may b
 
 ## Activation checks (before work starts)
 
-- Run the offline ABI test once on `windows-latest` through `workflow_dispatch` on a scratch branch. Pass means
-  `Startup` succeeds there; the ABI test then runs on every win-x64 CI job and a `Startup` failure fails it
+- Run a scratch-branch copy of the spike C harness (not committed; the branch is deleted afterwards) once on
+  `windows-latest` through `workflow_dispatch`, because the ABI test does not exist yet. Pass means `Startup` succeeds
+  there; the ABI test then runs on every win-x64 CI job and a `Startup` failure fails it
   (aot-and-dependencies.md "Offline ABI test"). If `Startup` fails on the Server SKU, stop and report to the operator:
   the choice of a client-SKU runner is an operator decision that also changes that design paragraph.
 - CL-9 spike on the pinned DLL: start error with an invalid handle for `DiscoverAccountsAsync`,
@@ -293,19 +375,25 @@ Binding (reviews r4-r6). Fakes run on the fake native layer; "barrier" means a t
 | CL-4 | Never `Cancel(0)`: the deadline is armed only after the start call returns, and `Cancel` is skipped while the published handle is 0; any error handle `Cancel` returns is released | fake `Cancel` returning an error handle: `ReleaseError` called once; a fake that records `Cancel` arguments never sees 0 |
 | CL-5 | Timeout after both other references are gone: the CAS sees 0 and `Cancel` is never called | fake completes and start returns, then the test advances `FakeTimeProvider` past the deadline: `Cancel` count 0, releases once |
 | CL-6(A) | Every awaited C API call has its deadline: `DiscoverAccountsAsync`, `SignInSilentlyAsync` and `AcquireTokenSilentlyAsync` 30 s, `SignInInteractivelyAsync` and `AcquireTokenInteractivelyAsync` 120 s; A's calls count toward 0019's 90 s pass cap | for each start call, a fake that never calls back yields `Timeout` at its deadline (not 1 tick before) with `CancelAsyncOperation` called exactly once on the published handle; an `M365BrokerCredential` over a fake B and the real A on the fake native layer, each call taking 29 s, stops with `Timeout` at 90 s |
-| CL-7 | The fail fixture for `dependency-guard` is generated in a temp dir by `self-test`, restored only from the `msalruntime-fetch` cache (a local folder feed plus the existing global packages; no network), and never tracked, so the source half and `lockfile-guard` never see it. A missing cache fails the self-test case with "run `msalruntime-fetch`" | `dependency-guard` source half passes on the repo while `self-test`'s fail fixture fails the binary half |
-| CL-8 | The `SetDefaultDllDirectories` decoy check runs the control and the call each in its own child process, never in the test host (the setting is process-wide and irreversible, and has no getter) | asserted only through the child processes' observed behavior: the exe-dir and CWD decoys have distinct names (`decoy-exe.dll`, `decoy-cwd.dll`), so the control child loads each by its own bare name and the call child (which runs the product's start seam) gets error 126 for each (N5-5, N6-6) |
+| CL-7 | The fail fixture for `dependency-guard` is generated in a temp dir by `self-test`, restored only from the `msalruntime-fetch` cache (a local folder feed plus the existing global packages; no network), and never tracked, so the source half and `lockfile-guard` never see it. A missing cache reports the case as `not run (no cache)`: a distinct status in text and `--json`, never PASS, and not a gate failure off Windows. On Windows with `CI=true` a missing cache fails the case with "run `msalruntime-fetch`" | `dependency-guard` source half passes on the repo while `self-test`'s fail fixture fails the binary half; a self-test unit over the status function: no cache + not Windows -> `not run`, no cache + Windows + `CI=true` -> fail, cache present -> run |
+| CL-8 | The `SetDefaultDllDirectories` decoy check runs the control and the call each in its own child process, never in the test host (the setting is process-wide and irreversible, and has no getter) | asserted only through the child processes' observed behavior: the exe-dir and CWD decoys have distinct names (`decoy-exe.dll`, `decoy-cwd.dll`), so the control child loads each by its own bare name and the call child (`--ghcp-child cl8-call`, which runs the product's `RestrictDllSearch()`) gets error 126 for each (N5-5, N6-6). Child host: see "Child-process host" above |
 | CL-9 | No callback after a start error, for every start call: the "no callback" behavior is measured only for `SignInSilentlyAsync` and `AcquireTokenSilentlyAsync`; before activation it is verified for `DiscoverAccountsAsync`, `SignInInteractivelyAsync` and `AcquireTokenInteractivelyAsync` on the pinned DLL. Any start call not so verified keeps its cookie (and operation) after the start error until a callback or process exit, never freeing it on a timer; such a callback only releases its result handle and then frees the cookie (N5-2, N6-4) | activation spike recorded in the evidence file (start error with an invalid handle per call, 5 s wait for the callback); fake: an unverified start call errors, then calls back after an arbitrary `FakeTimeProvider` advance: the callback resolves the kept cookie, releases only its result handle, and the cookie is freed exactly once, by that callback |
 
 ## Size and cut line
 
-This is a full ~12 h run and the reconciliation added work (shared-factory client, `m365` composition, mock feed,
-offline Authenticode split, tracked-file rule). The pre-agreed cut, taken only at the midpoint if over budget and
-recorded in design.md's goal table and this file in the same PR:
+This is one PR, a full ~12 h run; the reconciliation and r1 added work (shared-factory client, `m365` composition,
+mock feed, offline Authenticode split, tracked-file and widened package rules, `LoadLibraryExW` loader with an import
+decoy child, seam hook, extraction bound). The pre-agreed cut (Q8) is recorded in design.md's goal table and this file
+in the same PR when taken.
 
+- **Midpoint trigger (measurable):** check once, when 6 h of the run have elapsed or when every proof row above the
+  `dependency-guard` rows has a test that compiles, whichever comes first. Take the cut if, at that check, fewer than
+  half of the proof-table rows (count rows, the CL table excluded) have all their tests green. Record the elapsed
+  time and the green/total row count in the evidence either way.
 - **Cut:** the `dependency-guard` content checks (prefix and unsigned-image hash, NativeInterop module name, CL-7
-  fixture) and the `Prefix4KSha256` pin move to a follow-up goal **0019d** (prerequisite 0019a). The tracked-file rule,
-  the file-name half and the single-file publish check stay here, so "never committed or shipped" stays enforced.
+  fixture and its CI wiring) and the `Prefix4KSha256` pin move to a follow-up goal **0019d** (prerequisite 0019a).
+  `DEPEND.tracked-native`, the widened package rule, the file-name half and the single-file publish check stay here,
+  so "never committed or shipped" stays enforced.
 - Nothing else is cut. If the run still nears its budget, stop and report what is left; never thin a proof row.
 
 ## Refine before activation
