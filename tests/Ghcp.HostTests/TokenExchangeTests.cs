@@ -56,6 +56,29 @@ public sealed class TokenExchangeTests
     }
 
     [Test]
+    [Arguments("""{"token":"\uD800"}""")]
+    [Arguments("""{"token":"mock-copilot-token-0001","endpoints":{"api":"\uD800"}}""")]
+    [Arguments("""{"\uD800\uD800\uD800":1,"token":"mock-copilot-token-0001"}""")]
+    [Arguments("""{"token":"mock-copilot-token-0001","endpoints":{"\uD800\uD800\uD800":1,"api":"https://copilot.api.test"}}""")]
+    public async Task ALoneSurrogateInTheTokenResponseIsAControlledExchangeError(string tokenBody)
+    {
+        (WebApplication mock, TestServer server, _) = await HostFixture.StartMockAsync(tokenBody: tokenBody);
+
+        try
+        {
+            Exception? caught = await CaptureFailureAsync(HostFixture.GhcpOptions(server.CreateHandler));
+
+            await Assert.That(caught).IsNotNull();
+            await Assert.That(caught is CopilotTokenExchangeException).IsTrue();
+            await Assert.That(caught!.Message).IsEqualTo("token exchange failed: response does not carry a valid token");
+        }
+        finally
+        {
+            await HostFixture.StopAsync(mock);
+        }
+    }
+
+    [Test]
     public async Task TokenExchangeOnTheCopilotBaseIsRejected()
     {
         (WebApplication mock, TestServer server, _) = await HostFixture.StartMockAsync();

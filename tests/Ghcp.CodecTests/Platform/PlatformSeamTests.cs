@@ -240,6 +240,11 @@ public sealed partial class PlatformSeamTests
                 await Assert.That(fileSecurity.AreAccessRulesProtected).IsTrue();
                 await Assert.That(HasOnlyCurrentUserAndSystem(fileSecurity)).IsTrue();
 
+                var cleanWarnings = new List<string>();
+                byte[]? cleanRead = await store.ReadAllBytesAsync(filePath, cleanWarnings.Add, CancellationToken.None);
+                await Assert.That(cleanRead!.AsSpan().SequenceEqual(payload)).IsTrue();
+                await Assert.That(cleanWarnings.Count).IsEqualTo(0);
+
                 var everyone = new SecurityIdentifier(WellKnownSidType.WorldSid, null);
                 dirSecurity.SetAccessRuleProtection(isProtected: false, preserveInheritance: true);
                 dirSecurity.AddAccessRule(new FileSystemAccessRule(
@@ -611,5 +616,9 @@ public sealed partial class PlatformSeamTests
         public string GetLocalAppDataDirectory() => _localAppData;
 
         public bool IsInteractiveTerminal => false;
+
+        public bool IsStandardOutputTerminal => false;
+
+        public bool IsWindowsHost => false;
     }
 }

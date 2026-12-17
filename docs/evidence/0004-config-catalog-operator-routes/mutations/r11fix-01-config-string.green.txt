@@ -1,0 +1,71 @@
+commit: 4dfca6a5712a3ca6e8246ffcbd9eebf5c0411a15
+command: env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release -p:RestoreLockedMode=true -- --treenode-filter "/*/*/GhcpConfigResilienceTests/*" --output detailed --show-test-results all
+restored: src/Ghcp/Kernel/JsonText/JsonText.cs:22
+Running tests from Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ALoneSurrogateInARefusedKeyIsTheControlledConfigurationError({"accountRouting":{"baseHostname":"b·localhost","defaultAccount":"a","hostnames":{"x·localhost":"\uD800"}}}, config·json accountRouting is invalid: the string for hostnames·x·localhost is not valid UTF-16) (81ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ALoneSurrogateInAPendingStringWarnsDefaultsItAndKeepsSiblings (82ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ALoneSurrogateInAnObjectKeyWarnsAndKeepsSiblings({"responsesApiParameterFilters":[{"models":["m"],"params":["temperature"],"\uD800":1}]}, responsesApiParameterFilters) (80ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NullIsNotAValidOptionalValue (58ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ALoneSurrogateInAnObjectKeyWarnsAndKeepsSiblings({"modelReasoningEfforts":{"\uD800":"low"}}, modelReasoningEfforts) (79ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ALoneSurrogateInARefusedKeyIsTheControlledConfigurationError({"accountRouting":{"baseHostname":"b·localhost","defaultAccount":"a","hostnames":{"\uD800":"a"}}}, config·json accountRouting is invalid: a hostnames key is not valid UTF-16) (81ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ALoneSurrogateInAUsedStringWarnsDefaultsTheFieldAndKeepsSiblings (79ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed AllInvalidKeysGoIntoOneWarningAndValidFieldsAreKept (81ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed PendingKeysAreListedOnceWithTheirGoals (71ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ALoneSurrogateInARefusedKeyIsTheControlledConfigurationError({"accountRouting":{"baseHostname":"\uD800","defaultAccount":"a"}}, config·json accountRouting is invalid: the string for baseHostname is not valid UTF-16) (67ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ALoneSurrogateInAnObjectKeyWarnsAndKeepsSiblings({"overloadFallbacks":{"\uD800":"m"}}, overloadFallbacks) (79ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed EveryRegistryKeyHasAnOwnerAndTheNamesAreUnique (58ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ParameterFiltersNeedAtLeastOneModelAndOneParam (34ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed EnumValuesAreCaseSensitive (21ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed InvalidBooleanLeavesTheValidSibling (81ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ALoneSurrogateInARefusedKeyIsTheControlledConfigurationError({"accountRouting":{"\uD800":1}}, config·json accountRouting is invalid: unrecognized key that is not valid UTF-16) (107ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ALoneSurrogateInARefusedKeyIsTheControlledConfigurationError({"m365":{"\uD800":1}}, config·json m365 is invalid: a key of m365 is not valid UTF-16) (67ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ALoneSurrogateInARefusedKeyIsTheControlledConfigurationError({"githubApiBaseUrl":"\uD800"}, config·json githubApiBaseUrl is invalid: the string for githubApiBaseUrl is not valid UTF-16) (67ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ALoneSurrogateInARefusedKeyIsTheControlledConfigurationError({"githubBaseUrl":"\uD800"}, config·json githubBaseUrl is invalid: the string for githubBaseUrl is not valid UTF-16) (62ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ALoneSurrogateInARefusedKeyIsTheControlledConfigurationError({"m365":{"endpoint":"\uD800"}}, config·json m365 is invalid: the endpoint URL is not valid UTF-16) (67ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ALoneSurrogateInAnObjectKeyWarnsAndKeepsSiblings({"modelFallback":{"claudeOpus":"x","\uD800":1}}, modelFallback) (80ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed IntegralJsonNumbersAreAccepted({"responsesOfficialEmulatorTtlSeconds":5·0}, 5) (65ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed IntegralJsonNumbersAreAccepted({"responsesOfficialEmulatorTtlSeconds":5e0}, 5) (56ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed PositiveIntegerRulesRejectAndKeepSiblings({"upstreamQueueConcurrency":1·5}, null) (32ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed PositiveIntegerRulesRejectAndKeepSiblings({"upstreamQueueConcurrency":1e400}, null) (35ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed PositiveIntegerRulesRejectAndKeepSiblings({"upstreamQueueConcurrency":9007199254740992}, null) (30ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed PositiveIntegerRulesRejectAndKeepSiblings({"upstreamQueueConcurrency":0,"upstreamQueueMaxRetries":2}, 2) (54ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed EveryTypedKeyRoundTripsIntoItsProperty (79ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) passed [+28/x0/?0] (1s 283ms)
+
+  In process file artifacts produced:
+    - Q:\repos\ghcp-wt\g0004\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
+
+Test run summary: Passed!
+  total: 28
+  failed: 0
+  succeeded: 28
+  skipped: 0
+  duration: 1s 708ms

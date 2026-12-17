@@ -7,6 +7,7 @@ module Proc =
     open System.IO
     open System.Net
     open System.Net.Sockets
+    open System.Runtime.InteropServices
     open System.Text
     open System.Threading
     open System.Threading.Tasks
@@ -31,6 +32,49 @@ module Proc =
           LogPath: string
           DrainTasks: Task list
           Writer: StreamWriter }
+
+    type ShutdownSignal = CtrlBreak | Interrupt | Terminate
+
+    [<DllImport("kernel32.dll", SetLastError = true)>]
+    extern bool private AllocConsole()
+
+    [<DllImport("kernel32.dll", SetLastError = true)>]
+    extern bool private FreeConsole()
+
+    [<DllImport("kernel32.dll", SetLastError = true)>]
+    extern uint32 private GetConsoleProcessList(uint32[] processes, uint32 count)
+
+    [<DllImport("kernel32.dll", SetLastError = true)>]
+    extern bool private GenerateConsoleCtrlEvent(uint32 eventCode, uint32 processGroupId)
+
+    [<DllImport("libc", SetLastError = true)>]
+    extern int private kill(int pid, int signal)
+
+    let withSignalConsole (action: unit -> 'T) : 'T =
+        // A headless runner has no console to share with its new process group.
+        let needsConsole = OperatingSystem.IsWindows() && GetConsoleProcessList(Array.zeroCreate 1, 1u) = 0u
+
+        if needsConsole && not (AllocConsole()) then
+            failwithf "AllocConsole failed (Win32 error %d)" (Marshal.GetLastPInvokeError())
+
+        try
+            action ()
+        finally
+            if needsConsole then
+                FreeConsole() |> ignore
+
+    let sendShutdownSignal (signal: ShutdownSignal) (child: ChildProcess) : bool * string =
+        let pid = child.Process.Id
+        let sent, attempt =
+            match signal with
+            | CtrlBreak -> GenerateConsoleCtrlEvent(1u, uint32 pid), sprintf "GenerateConsoleCtrlEvent(1, %d)" pid
+            | Interrupt -> kill(pid, 2) = 0, sprintf "kill(%d, SIGINT)" pid
+            | Terminate -> kill(pid, 15) = 0, sprintf "kill(%d, SIGTERM)" pid
+
+        if sent then
+            true, attempt + " succeeded"
+        else
+            false, sprintf "%s failed (OS error %d)" attempt (Marshal.GetLastPInvokeError())
 
     let private readBoundedStreamAsync (maxBytes: int) (stream: Stream) : Task<string * bool> =
         if maxBytes <= 0 then
@@ -119,12 +163,14 @@ module Proc =
         proc.WaitForExit()
         proc.ExitCode
 
-    let startBackgroundLogged
+    let startBackgroundObserved
         (root: string)
         (name: string)
         (environment: (string * string option) list)
         (executable: string)
         (arguments: string list)
+        (newProcessGroup: bool)
+        (observe: bool -> string -> unit)
         : ChildProcess =
         let logDirectory = Path.Combine(root, "artifacts", "logs")
         Directory.CreateDirectory logDirectory |> ignore
@@ -136,6 +182,8 @@ module Proc =
         writer.AutoFlush <- true
 
         let info = startInfo executable arguments root true environment
+        if newProcessGroup then
+            info.CreateNewProcessGroup <- true
 
         let proc = new Process()
         proc.StartInfo <- info
@@ -146,19 +194,26 @@ module Proc =
 
         let gate = obj()
 
-        let drain (reader: StreamReader) =
-            Task.Run(fun () ->
-                let mutable line = reader.ReadLine()
+        let drain isStdout (reader: StreamReader) : Task =
+            task {
+                let! first = reader.ReadLineAsync()
+                let mutable line = first
 
                 while not (isNull line) do
                     lock gate (fun () -> writer.WriteLine line)
-                    line <- reader.ReadLine())
+                    observe isStdout line
+                    let! next = reader.ReadLineAsync()
+                    line <- next
+            }
 
         { Name = name
           Process = proc
           LogPath = logPath
-          DrainTasks = [ drain proc.StandardOutput; drain proc.StandardError ]
+          DrainTasks = [ drain true proc.StandardOutput; drain false proc.StandardError ]
           Writer = writer }
+
+    let startBackgroundLogged root name environment executable arguments =
+        startBackgroundObserved root name environment executable arguments false (fun _ _ -> ())
 
     let stopChild (child: ChildProcess) : unit =
         try

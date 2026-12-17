@@ -1,7 +1,7 @@
 # 0019a - M365 backend A (msalruntime C API, on-demand verified download)
 
 Status: Ready
-Prerequisite: 0019 and 0004 accepted (0004 owns `UpstreamProxyMode` and `extraCaCertsPath`)
+Prerequisite: 0019, 0004 and 0004c accepted (0004 owns `UpstreamProxyMode`; 0004c owns `extraCaCertsPath`)
 Design: [aot-and-dependencies](../docs/design/aot-and-dependencies.md) ("M365 broker backends": backend A, "Guards"),
 [slice-map](../docs/design/slice-map.md) (`IM365TokenBroker`, "Failure classes", "Accounts"), [security](../docs/design/security.md)
 ("M365 broker", "Native code supply", "ABI risk"), [harness-and-ci](../docs/design/harness-and-ci.md) (`dependency-guard`,
@@ -27,8 +27,8 @@ calls its C API directly. 0019 already runs the chain against a placeholder `msa
   final-path compare, held handles, absolute load, file-id tripwire, throwing resolver) and
   `SetDefaultDllDirectories` at process start, all per aot-and-dependencies.md "Backend A".
 - Downloads use a named `IHttpClientFactory` client `nuget` (64 MB cap, 120 s timeout, redirect policy) that applies
-  0004's `UpstreamProxyMode` and `extraCaCertsPath` like every other upstream client (aot-and-dependencies.md
-  ".NET practices").
+  0004's `UpstreamProxyMode` and 0004c's `extraCaCertsPath` like every other upstream client
+  (aot-and-dependencies.md ".NET practices").
 - The account cache reuses 0019's shared account-cache gate type for `MSALRUNTIME_ACCOUNT_HANDLE`.
 - `ghcp m365 install [--json] [--auth-backends <list>]` in `M365Command`, through the `M365BrokerCredential` entry
   point, which reads `IM365TokenBroker.InstallAsync`/`GetInstallState` only. It and
@@ -58,7 +58,7 @@ calls its C API directly. 0019 already runs the chain against a placeholder `msa
    | Area | Proof tests (inputs) | Mutation each must catch |
    |---|---|---|
    | Verify | mock serving a synthetic package with test pins, plus the real pinned package from `msalruntime-fetch`: nupkg SHA-256, file SHA-256, Authenticode + signer policy pass; tampered, truncated, oversized and wrong-hash downloads are refused and leave no final file; a nupkg pin mismatch (re-signed package) -> `Unavailable` with that cause; revocation-offline at install accepted with a warning (`RevocationMode` injected) | nupkg pin check skipped; signer policy skipped |
-   | Download trust | the `nuget` client trusts a loopback TLS mock signed by a throwaway CA only with `extraCaCertsPath` set (0004's option), and never with validation disabled | `nuget` client built without the trust-store option |
+   | Download trust | the `nuget` client trusts a loopback TLS mock signed by a throwaway CA only with `extraCaCertsPath` set (0004c's option), and never with validation disabled | `nuget` client built without the trust-store option |
    | Install races | two concurrent installers yield one verified file; a stale `.tmp-*` is cleaned and a locked one kept; a corrupt final file held by another handle is renamed aside or refused, never loaded; only the pinned entry is written; win-arm64 entry keeps the name `msalruntime_arm64.dll`; offline -> `Unavailable` within an injected 1 s timeout, then 10 min backoff except via `m365 install`; `UpstreamProxyMode=Environment` routes the download through the mock `--connect-proxy` | `Move` with overwrite; whole package extracted; `nuget` client built without the proxy handler |
    | Path walk | a junction anywhere in `<app dir>/native/...` refused; a junction created after the walk (hook between steps 1 and 3) caught by the final-path compare; an ancestor granting `DELETE`/`WRITE_DAC` to another SID on the object refused; a `C:\`-shaped ancestor (owner TrustedInstaller, INHERIT_ONLY Authenticated Users `0xE0010000`, `CreateDirectories` on the object) and the default `%LOCALAPPDATA%` chain pass; a root granting Authenticated Users `Modify` on itself refused; a `native` owned by another SID refused, a wrong DACL on a user-owned dir repaired; a non-fixed or non-NTFS/ReFS app dir refused; a file-id mismatch after load refused | `INHERIT_ONLY_ACE` not skipped; final-path compare removed |
    | Load | a decoy `msalruntime.dll` on `PATH` with A not installed is never mapped (loaded-module check) and the resolver throws, never returns 0; a flipped byte in the cached file is refused at load; the cache dir DACL is user + SYSTEM only; the file stays unwritable while held | resolver returns 0; load-time hash skipped |

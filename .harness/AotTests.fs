@@ -46,6 +46,8 @@ module AotTests =
                 if not (File.Exists executable) then
                     fail (sprintf "published AOT test executable missing: %s" executable) []
                 else
+                    // The published test binary carries Microsoft.Testing.Extensions.Telemetry, so it takes the
+                    // same opt-out as the `dotnet test` children.
                     let aotEgress = egressDirectory root "aot"
 
                     if Directory.Exists aotEgress then

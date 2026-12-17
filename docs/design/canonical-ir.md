@@ -34,7 +34,7 @@ client JSON/SSE <-> [inbound adapter: decoder + response encoder + stream encode
 | Copilot shaping | - | one patch-op list per wire, used by passthrough and translated paths alike | 3 shaping styles x paths | **3 patch lists** |
 | Decisions | OpenAI Decisions, System One (2) | Copilot `/v1/decisions`, `/v1/systemone` (2) | 4 | **4** via `DecisionQuestionSet` |
 | Credentials | origins: device flow, `--github-token`, `GHCP_GITHUB_TOKEN`, credentials file, ghc-proxy import (5) -> `GitHubTokenStore` | consumers through `IUpstreamBearerSource`: `CopilotTokenExchanger` (GitHub, GHE), `M365BrokerCredential` (2) | 10 | **7** |
-| Config | sources: CLI, env (incl. legacy names), `config.json` (3) -> `IConfiguration` | one bound `GhcpOptions` tree (source-gen binder + validator) | per-option merges | **3 + 1** |
+| Config | sources: CLI, env (incl. legacy names), `config.json` (3); a per-key `JsonDocument` registry reads strict JSON types instead of using the `IConfiguration` binder | one immutable `GhcpOptions` tree, merged per key with its source recorded; hard-fail file settings exit 1, CLI/env usage errors exit 2 | per-option merges | **3 + 1** |
 | Dashboard | N projections defined once in C# (STJ contracts) -> generated TS client | M views consume the generated client and one poller | per-view fetch code | **N + M** |
 | Platform | concerns: app data dir, credential protection, owner-only files, process/browser launch, editor install probe, M365 token broker (6) | implementations: Windows, Linux, macOS (3); M365 broker: 2 named Windows backends, ordered only by `M365BrokerChain` (D16) | OS checks at call sites | **6 interfaces x 3 OS**, selected once |
 

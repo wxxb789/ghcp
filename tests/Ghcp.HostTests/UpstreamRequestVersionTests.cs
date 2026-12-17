@@ -33,6 +33,8 @@ public sealed class UpstreamRequestVersionTests
 
     private sealed class StaticBearerSource(UpstreamBearer bearer) : IUpstreamBearerSource
     {
+        public string? CurrentToken => bearer.Token;
+
         public ValueTask<UpstreamBearer> GetBearerAsync(CancellationToken cancellationToken) => ValueTask.FromResult(bearer);
 
         public ValueTask<UpstreamBearer?> RefreshAfterUnauthorizedAsync(CancellationToken cancellationToken) => ValueTask.FromResult<UpstreamBearer?>(null);

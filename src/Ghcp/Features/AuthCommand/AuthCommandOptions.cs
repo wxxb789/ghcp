@@ -5,4 +5,5 @@ public sealed record AuthCommandOptions(
     bool ShowToken,
     bool OpenBrowser,
     string? GitHubBaseUrl,
-    string? GitHubApiBaseUrl);
+    string? GitHubApiBaseUrl,
+    bool Verbose = false);

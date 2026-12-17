@@ -8,48 +8,68 @@ public sealed class StartCommandTests
     [Test]
     public async Task ToStringNeverCarriesTheGitHubToken()
     {
-        string text = new StartCommandOptions("127.0.0.1", 4141, "secret-github-token", null).ToString();
+        string text = new StartCommandOptions("127.0.0.1", "4141", "secret-github-token", null).ToString();
 
         await Assert.That(text.Contains("127.0.0.1:4141", StringComparison.Ordinal)).IsTrue();
         await Assert.That(text.Contains("secret-github-token", StringComparison.Ordinal)).IsFalse();
     }
 
     [Test]
-    public async Task PortOutsideTheValidRangeIsRejected()
+    [Arguments(" 8080 ", 8080)]
+    [Arguments("1", 1)]
+    [Arguments("65535", 65535)]
+    public async Task PortParserAcceptsTrimmedDigitsInRange(string raw, int expected)
     {
-        await Assert.That(StartCommand.TryValidateSettings(
-            new StartCommandOptions("127.0.0.1", 0, "token", null), null, null, out _, out _, out _)).IsFalse();
-        await Assert.That(StartCommand.TryValidateSettings(
-            new StartCommandOptions("127.0.0.1", 65536, "token", null), null, null, out _, out _, out _)).IsFalse();
+        await Assert.That(IntegerArguments.TryParse(raw, 1, 65535, out int port)).IsTrue();
+        await Assert.That(port).IsEqualTo(expected);
+    }
+
+    [Test]
+    [Arguments("+80")]
+    [Arguments("80.0")]
+    [Arguments("0x50")]
+    [Arguments("0")]
+    [Arguments("65536")]
+    [Arguments("")]
+    [Arguments("-1")]
+    [Arguments("  ")]
+    public async Task PortParserRejectsEverythingElse(string raw)
+    {
+        await Assert.That(IntegerArguments.TryParse(raw, 1, 65535, out _)).IsFalse();
     }
 
     [Test]
     public async Task NonLoopbackHttpApiBaseIsRejected()
     {
-        bool ok = StartCommand.TryValidateSettings(
-            new StartCommandOptions("127.0.0.1", 4141, "token", "http://api.github.com"),
-            null,
-            null,
-            out _,
-            out _,
-            out string? error);
+        bool ok = GhcpApiBaseUrl.TryCreate("http://api.github.com", "--github-api-base-url", out _, out string? error);
 
         await Assert.That(ok).IsFalse();
         await Assert.That(error).IsNotNull();
+        await Assert.That(error!.Contains("--github-api-base-url", StringComparison.Ordinal)).IsTrue();
     }
 
     [Test]
     public async Task LoopbackHttpAndHttpsApiBasesAreAccepted()
     {
-        await Assert.That(StartCommand.TryValidateSettings(
-            new StartCommandOptions("127.0.0.1", 4141, "token", "http://127.0.0.1:9090"),
-            null, null, out Uri? loopback, out _, out _)).IsTrue();
+        await Assert.That(GhcpApiBaseUrl.TryCreate(
+            "http://127.0.0.1:9090", "label", out Uri? loopback, out _)).IsTrue();
         await Assert.That(loopback!.AbsoluteUri).IsEqualTo("http://127.0.0.1:9090/");
 
-        await Assert.That(StartCommand.TryValidateSettings(
-            new StartCommandOptions("127.0.0.1", 4141, "token", "https://api.github.com"),
-            null, null, out Uri? https, out _, out _)).IsTrue();
+        await Assert.That(GhcpApiBaseUrl.TryCreate(
+            "https://api.github.com", "label", out Uri? https, out _)).IsTrue();
         await Assert.That(https!.AbsoluteUri).IsEqualTo("https://api.github.com/");
+    }
+
+    [Test]
+    public async Task UserInfoIsNeverEchoedInTheErrorMessage()
+    {
+        bool ok = GhcpApiBaseUrl.TryCreate(
+            "https://user:secret@api.github.com", "config.json githubApiBaseUrl", out _, out string? error);
+
+        await Assert.That(ok).IsFalse();
+        await Assert.That(error!.Contains("secret", StringComparison.Ordinal)).IsFalse();
+        await Assert.That(error.Contains("user:secret", StringComparison.Ordinal)).IsFalse();
+        await Assert.That(error.Contains("config.json githubApiBaseUrl", StringComparison.Ordinal)).IsTrue();
     }
 
     [Test]

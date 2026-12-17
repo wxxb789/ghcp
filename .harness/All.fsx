@@ -1,4 +1,7 @@
 // Load order for `build.fsx`: a module may only use modules loaded above it.
+#r "System.IO.FileSystem.AccessControl"
+#r "System.Security.AccessControl"
+#r "System.Security.Principal.Windows"
 #load "Output.fs"
 #load "MsBuild.fs"
 #load "Proc.fs"

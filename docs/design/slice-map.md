@@ -35,7 +35,8 @@ src/Ghcp/
                                        statements; every exe uses a unique `<Project>Program`, e.g. `MockUpstreamProgram`)
   Hosting/
     GhcpApplication.cs                 builds the WebApplication (also used by HostTests)
-    GhcpCli.cs                         root CLI dispatcher (`start`, `auth`, `import-ghc-proxy`, ...)
+    GhcpCli.cs                         root CLI dispatcher (`start`, `auth`, `import-ghc-proxy`, ...); the one place that
+                                       maps every parse/usage error to exit 2 (Goal 0004)
     GhcpEndpointMap.cs                 single route-registration source of truth (root + /v1 aliases)
     GhcpJsonContexts.cs                TypeInfoResolverChain registration of slice contexts
   Platform/                            the ONLY place allowed to branch on OS (platform-guard)
@@ -71,6 +72,11 @@ src/Ghcp/
     JsonRewrite/                       JsonStreamRewriter JsonPatchOperation RequestFacts RequestFactsScanner
     Wire/                              ClientProtocol UpstreamWire IClientProtocolAdapter IUpstreamWireAdapter
     UpstreamCredentials/               IUpstreamBearerSource UpstreamBearer (consumed by UpstreamDispatcher, implemented by CopilotBearerSource & M365)
+    LoopbackPeer/                      LoopbackPeer.IsLoopback(IPAddress?) pure predicate (no I/O; the 403 filter is the
+                                       `LoopbackPeerGuard` Feature slice)
+    JsonText/                          JsonText.TryReadString/TryReadName/TryNameEquals: an STJ lone-surrogate
+                                       unescape becomes the owning slice's controlled error (0004)
+    GhcpVersion/                       informational version shared by the startup banner and /health
     Decisions/                         DecisionQuestionSet (the decisions IR shared by Decisions/SystemOne slices and wires)
   Features/
     # --- client protocol adapters (inbound, M = 3) ---
@@ -88,22 +94,26 @@ src/Ghcp/
     ModelResolution/  ModelRoutingPolicy/
     # --- other API endpoints ---
     Embeddings/  ImagesGenerations/  ImagesEdits/  Decisions/  SystemOne/
-    ModelsList/  Health/  TokenStatus/  UsageStatus/
+    ModelsList/  Health/  TokenStatus/  UsageStatus/ (Goal 0004)
+    LoopbackPeerGuard/                 LoopbackPeerGuardFilter (403 endpoint filter, Goal 0004)
     # --- upstream access ---
-    UpstreamDispatch/  UpstreamAdmission/  UpstreamRecovery/  CopilotRequestHeaders/  ModelCatalog/
+    UpstreamDispatch/  UpstreamAdmission/  UpstreamRecovery/  CopilotRequestHeaders/
+    ModelCatalog/  UpstreamProxyFromEnv/ (Goal 0004)
     RequestRateLimit/  ManualApproval/
     # --- credentials and targets ---
     GitHubTokenStore/  GitHubDeviceFlow/  CopilotTokenExchange/  GitHubEnterpriseDomain/  GhcProxyImport/
     M365Target/  M365TargetGate/  M365BrokerCredential/  AccountRouting/  AccountRegistry/
     # --- configuration ---
-    GhcpConfiguration/                 GhcpOptions GhcpOptionsValidator ConfigFileStore EnvConfigurationAliases
+    GhcpConfiguration/                 GhcpOptions GhcpOptionsResolver GhcpConfigFile GhcpConfigKeyRegistry ConfigFileReader
+                                       DnsHostname AccountRoutingSchema M365EndpointSchema IntegerArguments (0004)
+                                       ConfigFileStore (writer, 0013)
     # --- observability & dashboard ---
     RequestCorrelation/  RequestActivity/  RequestConsoleLog/  LoopbackCors/  DashboardAccessGuard/
     DashboardShell/                    DashboardAssetEndpoint DashboardAssetIndex (built from manifest resource names)
     DashboardOverview/  DashboardRequests/  DashboardModels/  DashboardBehavior/  DashboardAccounts/  DashboardM365/
     # --- CLI commands ---
     StartCommand/  AuthCommand/  M365Command/  CheckUsageCommand/  DebugCommand/  SelfcheckCommand/
-    ClaudeCodeLaunchLine/  UpstreamProxyFromEnv/  FailedPayloadDump/
+    ClaudeCodeLaunchLine/  FailedPayloadDump/
 ```
 
 Type names are indicative; the receiving goal agent may rename, but the rules below hold.
@@ -121,11 +131,15 @@ the single terminal mapping instead of the endpoint writing it directly.
 | Any upstream-calling slice | `UpstreamDispatch`, `CopilotRequestHeaders`, `AccountRouting` (current `RouteTarget`) |
 | `Dashboard*` | read-only snapshot types published by the slice they project |
 | Any slice | `Platform` interfaces (never implementations) |
-| `StartCommand` | `CopilotTokenExchange` (exchange entry point), `GhcpConfiguration` (`GhcpRuntimeOptions`, `GhcpEnvironment`, `GhcpApiBaseUrl`) |
+| `StartCommand` | `CopilotTokenExchange` (exchange entry point), `GhcpConfiguration` (startup options), `UpstreamProxyFromEnv`, `ModelCatalog` |
 | `StartCommand` | `GitHubTokenStore`, `GitHubDeviceFlow` (store origin and device-flow re-auth) |
 | `CopilotTokenExchange` | `GhcpConfiguration` (`GhcpApiBaseUrl`, `GhcpEnvironment`) |
-| `AuthCommand` | `GhcpConfiguration`, `GitHubTokenStore`, `GitHubDeviceFlow` |
+| `AuthCommand` | `GhcpConfiguration`, `GitHubTokenStore`, `GitHubDeviceFlow`, `UpstreamProxyFromEnv` |
 | `GhcProxyImport` | `GitHubTokenStore` |
+| `ModelsList`, `Health` | `ModelCatalog` |
+| `TokenStatus` | `LoopbackPeerGuard` |
+| `UsageStatus` | `GhcpConfiguration`, `LoopbackPeerGuard`, `ModelsList` (shared JSON error response writer) |
+| `UpstreamProxyFromEnv` | `GhcpConfiguration` |
 | `M365Target`, `DashboardM365`, `StartCommand`, `M365Command`, `DebugCommand` (0021) | `M365BrokerCredential` (credential entry point: token, accounts, sign-in, install) |
 
 The table lives in `.harness/slice-dependencies.txt` (landing with 0002, seeded with these rows) and

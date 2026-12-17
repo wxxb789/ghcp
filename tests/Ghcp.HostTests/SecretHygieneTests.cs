@@ -28,7 +28,7 @@ public sealed class SecretHygieneTests
     [Arguments(true)]
     public async Task FullLifecycleNeverLogsTokensAndConsoleOnlyPrintsWithShowToken(bool showToken, CancellationToken ct)
     {
-        string tempDir = NewTempDirectory();
+        string tempDir = HostFixture.NewTempDirectory("ghcp-secrets-test");
         try
         {
             var clock = new FakeTimeProvider(new DateTimeOffset(2026, 12, 16, 0, 0, 0, TimeSpan.Zero));
@@ -77,6 +77,12 @@ public sealed class SecretHygieneTests
                         $"{{\"token\":\"{copilotToken}\",\"expires_at\":{exp},\"refresh_in\":1500,\"endpoints\":{{\"api\":\"https://copilot.api.test\"}}}}"));
                 }
 
+                if (path == "/models")
+                {
+                    return Task.FromResult(JsonResponse(
+                        """{"data":[{"id":"claude-opus-5.5","vendor":"Anthropic","name":"Claude Opus 5.5"}]}"""));
+                }
+
                 string auth = req.Headers.Authorization?.ToString() ?? string.Empty;
                 if (auth == "Bearer " + FakeCopilotToken1)
                 {
@@ -110,8 +116,8 @@ public sealed class SecretHygieneTests
             services.AddSingleton<GitHubDeviceFlowClient>();
             await using ServiceProvider sp = services.BuildServiceProvider();
 
-            string resolvedToken = await StartCommand.ResolveOriginAsync(
-                new StartCommandOptions("127.0.0.1", 4141, null, null, ShowToken: showToken),
+            GitHubTokenOrigin resolvedToken = await StartCommand.ResolveOriginAsync(
+                new StartCommandOptions("127.0.0.1", "4141", null, null, ShowToken: showToken),
                 env,
                 new Uri("https://github.test/"),
                 new Uri("https://github.api.test/"),
@@ -121,13 +127,13 @@ public sealed class SecretHygieneTests
                 startOut,
                 startErr,
                 ct);
-            await Assert.That(resolvedToken).IsEqualTo(FakeGitHubToken);
+            await Assert.That(resolvedToken.Token).IsEqualTo(FakeGitHubToken);
 
             var runtimeOptions = new GhcpRuntimeOptions
             {
                 Host = "127.0.0.1",
                 Port = 4141,
-                GitHubToken = resolvedToken,
+                GitHubToken = resolvedToken.Token,
                 GitHubApiBaseUrl = new Uri("https://github.api.test/"),
                 ShowToken = showToken,
                 PrimaryHandlerFactory = () => handler,
@@ -191,13 +197,6 @@ public sealed class SecretHygieneTests
 
     private static HttpResponseMessage JsonResponse(string json) =>
         new(HttpStatusCode.OK) { Content = new StringContent(json, Encoding.UTF8, "application/json") };
-
-    private static string NewTempDirectory()
-    {
-        string path = Path.Combine(Path.GetTempPath(), $"ghcp-secrets-test-{Guid.NewGuid():N}");
-        Directory.CreateDirectory(path);
-        return path;
-    }
 
     private static void DeleteDirectory(string path)
     {
