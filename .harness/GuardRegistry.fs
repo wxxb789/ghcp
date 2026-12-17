@@ -22,7 +22,8 @@ module GuardRegistry =
           "dependency-guard"
           "secret-log-guard"
           "trust-guard"
-          "egress-guard" ]
+          "egress-guard"
+          "evidence-guard" ]
 
     let private ofNaming (rule: string) (path: string) (line: int) (message: string) : GuardFinding =
         { Rule = rule
@@ -65,6 +66,9 @@ module GuardRegistry =
         | "egress-guard" ->
             EgressGuard.scan root
             |> List.map (fun finding -> ofNaming finding.Rule finding.Path finding.Line finding.Message)
+        | "evidence-guard" ->
+            EvidenceGuard.scan root
+            |> List.map (fun finding -> ofNaming finding.Rule finding.Path finding.Line finding.Message)
         | other -> failwithf "unknown guard: %s (expected one of: %s)" other (String.Join(", ", names))
 
     /// One-line scope note for the gate report, so a zero-finding pass still shows what was scanned.
@@ -74,6 +78,7 @@ module GuardRegistry =
         | "naming-guard" -> sprintf "%d C# files" (NamingGuard.projectFiles root |> List.length)
         | "trust-guard" -> sprintf "%d C# files" (TrustGuard.sourceFiles root |> List.length)
         | "egress-guard" -> sprintf "%d files under tests/" (Repo.enumerateSourceFiles root [ "tests" ] [ ".csproj" ] |> List.length)
+        | "evidence-guard" -> EvidenceGuard.summary root
         | _ -> ""
 
     let format (finding: GuardFinding) : string =

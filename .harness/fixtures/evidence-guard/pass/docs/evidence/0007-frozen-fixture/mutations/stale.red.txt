@@ -1,0 +1,8 @@
+commit: 1111111111111111111111111111111111111111
+command: dotnet fsi build.fsx self-test
+mutation: .harness/Fixture.fs:1
+- let pick value = match value with | Some x -> x | None -> 99
++ let pick value = match value with | Some x -> x | None -> 1
+
+FAIL fixture.stale (detail)
+SELF-TEST: FAIL (1 cases)

@@ -1,0 +1,7 @@
+commit: 789ae32c119241088623272776d176589de1748d
+command: dotnet fsi build.fsx self-test --filter evidence-guard.fail-duplicate-summary-field
+mutation: .harness/EvidenceLog.fs:248
+-                 match blocks |> List.tryFind (fun block -> not block.Complete) with
++                 match None with
+FAIL evidence-guard.fail-duplicate-summary-field (expected ["MUT.green-not-passed"]; got [])
+SELF-TEST: FAIL

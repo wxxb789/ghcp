@@ -1,0 +1,7 @@
+commit: 090d7de746458a2328c85e1d769ca82cb766fd52
+command: dotnet fsi build.fsx self-test --filter evidence-guard.fail-format
+mutation: .harness/EvidenceGuard.fs:763
+-                     | Some parsed when not parsed.FormatErrors.IsEmpty ->
++                     | Some parsed when false ->
+FAIL evidence-guard.fail-format (0 findings)
+SELF-TEST: FAIL

@@ -1,0 +1,7 @@
+commit: 090d7de746458a2328c85e1d769ca82cb766fd52
+command: dotnet fsi build.fsx self-test --filter evidence-guard.fail-base-unresolved
+mutation: .harness/EvidenceGuard.fs:681
+-         | Some message -> findings.Add(finding "MUT.base-unresolved" FrozenRelative 0 message)
++         | Some message -> ()
+FAIL evidence-guard.fail-base-unresolved (0 findings)
+SELF-TEST: FAIL

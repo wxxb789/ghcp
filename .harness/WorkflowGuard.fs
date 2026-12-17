@@ -448,7 +448,6 @@ module WorkflowGuard =
                     | Some jobHeader ->
                         let body = blockAfter jobsSection jobHeader
                         let bodyText = body |> List.map (fun line -> line.Trimmed) |> String.concat "\n"
-
                         let runsOn =
                             body
                             |> List.tryPick (fun line ->
@@ -477,6 +476,90 @@ module WorkflowGuard =
                               "build.fsx gate --group tests" ] do
                             if not (bodyText.Contains(token, StringComparison.Ordinal)) then
                                 add "WF.egress-deny-job" path jobHeader.Number (sprintf "egress-deny does not run %s" token)
+
+                // The evidence guard needs full history and the per-event evidence base (Goal 0002c).
+                match jobs with
+                | None -> ()
+                | Some(_, jobsSection, jobHeaders) ->
+                    match
+                        jobHeaders
+                        |> List.tryFind (fun line ->
+                            match tryKeyValue line.Trimmed with
+                            | Some(key, _) -> key = "guards"
+                            | None -> false)
+                    with
+                    | None -> add "WF.guards-full-history" path 1 "no guards job"
+                    | Some guardsHeader ->
+                        let body = blockAfter jobsSection guardsHeader
+
+                        let checkouts =
+                            body
+                            |> List.filter (fun line ->
+                                match usesValue line with
+                                | Some value -> fst (splitAction value) = "actions/checkout"
+                                | None -> false)
+
+                        let fullHistory =
+                            checkouts
+                            |> List.exists (fun line ->
+                                stepWindow body line
+                                |> windowEntries
+                                |> List.exists (fun (key, value) -> key = "fetch-depth" && unquote value = "0"))
+
+                        if not fullHistory then
+                            add "WF.guards-full-history" path guardsHeader.Number "guards job checkout must set fetch-depth: 0"
+
+                        let setsPullRequestBase =
+                            body
+                            |> List.exists (fun line ->
+                                line.Trimmed.Contains("GHCP_EVIDENCE_BASE", StringComparison.Ordinal)
+                                && line.Trimmed.Contains("github.event.pull_request.base.sha", StringComparison.Ordinal))
+
+                        if not setsPullRequestBase then
+                            add
+                                "WF.guards-full-history"
+                                path
+                                guardsHeader.Number
+                                "guards job must set GHCP_EVIDENCE_BASE from github.event.pull_request.base.sha"
+
+                        let resolvesBase =
+                            body
+                            |> List.tryFind (fun line -> tryKeyValue line.Trimmed = Some("steps", ""))
+                            |> Option.exists (fun steps ->
+                                let stepLines =
+                                    body
+                                    |> List.skipWhile (fun line -> line.Number <= steps.Number)
+                                    |> List.takeWhile (fun line ->
+                                        line.Trimmed = "" || line.Indent > steps.Indent
+                                        || (line.Indent = steps.Indent && line.Trimmed.StartsWith("- ", StringComparison.Ordinal)))
+                                let itemIndent =
+                                    stepLines |> List.tryFind (fun line -> line.Trimmed.StartsWith("- ", StringComparison.Ordinal))
+                                    |> Option.map (fun line -> line.Indent)
+                                stepLines
+                                |> List.filter (fun line ->
+                                    Some line.Indent = itemIndent && line.Trimmed.StartsWith("- ", StringComparison.Ordinal))
+                                |> List.exists (fun item ->
+                                    let window = stepWindow stepLines item
+                                    let first = { item with Indent = item.Indent + 2; Trimmed = listItemContent item.Trimmed }
+                                    first :: window
+                                    |> List.exists (fun line ->
+                                        match tryKeyValue line.Trimmed with
+                                        | Some("run", value) when line.Indent = first.Indent ->
+                                            let script =
+                                                if value.StartsWith("|", StringComparison.Ordinal) || value.StartsWith(">", StringComparison.Ordinal) then
+                                                    blockAfter window line |> List.map (fun source -> source.Trimmed) |> String.concat "\n"
+                                                else value
+                                            [ "GHCP_EVIDENCE_BASE"; "GITHUB_ENV"; "origin/main"; "HEAD" ]
+                                            |> List.forall (fun token -> script.Contains(token, StringComparison.Ordinal))
+                                            |> fun hasTokens -> hasTokens && not (script.Contains("${{", StringComparison.Ordinal))
+                                        | _ -> false)))
+
+                        if not resolvesBase then
+                            add
+                                "WF.guards-full-history"
+                                path
+                                guardsHeader.Number
+                                "guards job needs a run step resolving HEAD or origin/main into GITHUB_ENV"
 
             match pin with
             | None -> ()

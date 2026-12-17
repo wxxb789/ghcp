@@ -1,0 +1,5 @@
+commit: 285a8c570259ee7eab107547489c2be9df957780
+command: dotnet fsi build.fsx self-test --filter evidence-guard.fail-shared-signature-cross-file
+restored: .harness/EvidenceGuard.fs:486
+PASS evidence-guard.fail-shared-signature-cross-file (expected ["MUT.duplicate-output"; "MUT.duplicate-output"]; got ["MUT.duplicate-output"; "MUT.duplicate-output"])
+SELF-TEST: PASS (1 cases)
