@@ -1,6 +1,6 @@
 # 0003 - Platform seams, device-flow auth, credential store, token lifecycle, ghc-proxy import
 
-Status: Ready
+Status: Done
 Prerequisite: 0002 accepted
 Design: [docs/design.md](../docs/design.md) (decisions 3, 8, 14; D9, D10), [slice-map](../docs/design/slice-map.md) (`Platform/`, R9),
 [security](../docs/design/security.md) (token storage, origins), [canonical-ir section 2](../docs/design/canonical-ir.md) (credential M + N)

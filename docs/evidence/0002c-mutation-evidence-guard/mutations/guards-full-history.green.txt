@@ -1,0 +1,6 @@
+commit: 98974478ff2aeed0eb0ac589cc65d9635fbf7e7d
+command: dotnet fsi build.fsx self-test --filter workflow-guard.fail-shallow-guards
+restored: .harness/WorkflowGuard.fs:511
+
+PASS workflow-guard.fail-shallow-guards (WF.guards-full-history)
+SELF-TEST: PASS (1 cases)

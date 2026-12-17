@@ -1,0 +1,10 @@
+converted red logs: 29 (missing green: 0)
+temp tree: Q:\.tools\.temp\ghcp-0004b-converted-b2b3316603ab4e68b33b8593746d5c70
+total findings: 74
+duplicate-output findings: 16
+findings by rule: MUT.duplicate-output=16, MUT.orphan-log=58
+  MUT.duplicate-output docs/evidence/0004b-mutation-logs-rejected/mutations/A2-constant.red.txt:0 same result/summary signature as docs/evidence/0004b-mutation-logs-rejected/mutations/A1-precedence-swap.red.txt
+  MUT.duplicate-output docs/evidence/0004b-mutation-logs-rejected/mutations/A3-status-check.red.txt:0 same result/summary signature as docs/evidence/0004b-mutation-logs-rejected/mutations/A1-precedence-swap.red.txt
+  MUT.duplicate-output docs/evidence/0004b-mutation-logs-rejected/mutations/A4-trim-removed.red.txt:0 same result/summary signature as docs/evidence/0004b-mutation-logs-rejected/mutations/A1-precedence-swap.red.txt
+  MUT.duplicate-output docs/evidence/0004b-mutation-logs-rejected/mutations/A5-first-line-only.red.txt:0 same result/summary signature as docs/evidence/0004b-mutation-logs-rejected/mutations/A1-precedence-swap.red.txt
+  MUT.duplicate-output docs/evidence/0004b-mutation-logs-rejected/mutations/B2-no-read-cap.red.txt:0 same result/summary signature as docs/evidence/0004b-mutation-logs-rejected/mutations/B1-deadline-50s.red.txt

@@ -1,0 +1,8 @@
+commit: 98974478ff2aeed0eb0ac589cc65d9635fbf7e7d
+command: dotnet fsi build.fsx self-test --filter evidence-guard.fail-orphan-log
+mutation: .harness/EvidenceGuard.fs:932
+-                     if not (legacy.Contains legacyKey) && not (cited.Contains relative) then
++                     if false then
+
+FAIL evidence-guard.fail-orphan-log (0 findings)
+SELF-TEST: FAIL

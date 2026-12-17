@@ -1,0 +1,6 @@
+commit: 98974478ff2aeed0eb0ac589cc65d9635fbf7e7d
+command: dotnet fsi build.fsx self-test --filter evidence-guard.fail-frozen-at-head-only
+restored: .harness/EvidenceGuard.fs:165
+
+PASS evidence-guard.fail-frozen-at-head-only (MUT.old-text)
+SELF-TEST: PASS (1 cases)

@@ -275,7 +275,7 @@ round-1 `test-egress` logs end at 14 cases because they predate the three tamper
 are the r5 behaviour. The r5 green run is 24 cases; the three r6 rows are the current behaviour and
 their green run is 30 cases. The earlier logs keep the detail of the run they recorded.
 
-| Id | Mutation | Test | Red log | Green log | Result |
+| Id | Mutation | Test | Red log | Green log | Result (pre-0002c) |
 |---|---|---|---|---|---|
 | `classifier-ipv4` | `tests/Ghcp.TestEgress/EgressClassifier.cs:75` allows every IPv4 | `Ghcp.CodecTests.EgressClassifierTests.ConnectIsViolation(192·0·2·1)` | [red](mutations/classifier-ipv4.red.txt) | [green](mutations/classifier-ipv4.green.txt) | red |
 | `classifier-dns-literal` | `tests/Ghcp.TestEgress/EgressClassifier.cs:87` widens the loopback-literal DNS check to every literal | `Ghcp.CodecTests.EgressClassifierTests.DnsIsViolation(8·8·8·8)` | [red](mutations/classifier-dns-literal.red.txt) | [green](mutations/classifier-dns-literal.green.txt) | red |

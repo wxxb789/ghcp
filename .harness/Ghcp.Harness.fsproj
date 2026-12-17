@@ -34,6 +34,7 @@
     <Compile Include="DependencyGuard.fs" />
     <Compile Include="SecretLogGuard.fs" />
     <Compile Include="EgressGuard.fs" />
+    <Compile Include="EvidenceGuard.fs" />
     <Compile Include="Secrets.fs" />
     <Compile Include="GuardRegistry.fs" />
     <Compile Include="HarnessCompile.fs" />

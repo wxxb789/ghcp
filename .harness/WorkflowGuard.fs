@@ -478,6 +478,65 @@ module WorkflowGuard =
                             if not (bodyText.Contains(token, StringComparison.Ordinal)) then
                                 add "WF.egress-deny-job" path jobHeader.Number (sprintf "egress-deny does not run %s" token)
 
+                // The evidence guard needs full history and the per-event evidence base (Goal 0002c).
+                match jobs with
+                | None -> ()
+                | Some(_, jobsSection, jobHeaders) ->
+                    match
+                        jobHeaders
+                        |> List.tryFind (fun line ->
+                            match tryKeyValue line.Trimmed with
+                            | Some(key, _) -> key = "guards"
+                            | None -> false)
+                    with
+                    | None -> add "WF.guards-full-history" path 1 "no guards job"
+                    | Some guardsHeader ->
+                        let body = blockAfter jobsSection guardsHeader
+                        let bodyText = body |> List.map (fun line -> line.Trimmed) |> String.concat "\n"
+
+                        let checkouts =
+                            body
+                            |> List.filter (fun line ->
+                                match usesValue line with
+                                | Some value -> fst (splitAction value) = "actions/checkout"
+                                | None -> false)
+
+                        let fullHistory =
+                            checkouts
+                            |> List.exists (fun line ->
+                                stepWindow body line
+                                |> windowEntries
+                                |> List.exists (fun (key, value) -> key = "fetch-depth" && unquote value = "0"))
+
+                        if not fullHistory then
+                            add "WF.guards-full-history" path guardsHeader.Number "guards job checkout must set fetch-depth: 0"
+
+                        let setsPullRequestBase =
+                            body
+                            |> List.exists (fun line ->
+                                line.Trimmed.Contains("GHCP_EVIDENCE_BASE", StringComparison.Ordinal)
+                                && line.Trimmed.Contains("github.event.pull_request.base.sha", StringComparison.Ordinal))
+
+                        if not setsPullRequestBase then
+                            add
+                                "WF.guards-full-history"
+                                path
+                                guardsHeader.Number
+                                "guards job must set GHCP_EVIDENCE_BASE from github.event.pull_request.base.sha"
+
+                        let resolvesBase =
+                            bodyText.Contains("GHCP_EVIDENCE_BASE", StringComparison.Ordinal)
+                            && bodyText.Contains("GITHUB_ENV", StringComparison.Ordinal)
+                            && bodyText.Contains("origin/main", StringComparison.Ordinal)
+                            && bodyText.Contains("HEAD", StringComparison.Ordinal)
+
+                        if not resolvesBase then
+                            add
+                                "WF.guards-full-history"
+                                path
+                                guardsHeader.Number
+                                "guards job needs a run step resolving HEAD or origin/main into GITHUB_ENV"
+
             match pin with
             | None -> ()
             | Some pinnedVersion ->

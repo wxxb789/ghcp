@@ -1,0 +1,8 @@
+commit: 98974478ff2aeed0eb0ac589cc65d9635fbf7e7d
+command: dotnet fsi build.fsx self-test --filter evidence-guard.fail-header-mismatch
+mutation: .harness/EvidenceGuard.fs:846
+-                     if commitMismatch || commandMismatch || specMismatch then
++                     if false then
+
+FAIL evidence-guard.fail-header-mismatch (0 findings)
+SELF-TEST: FAIL

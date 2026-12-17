@@ -1,0 +1,8 @@
+commit: 98974478ff2aeed0eb0ac589cc65d9635fbf7e7d
+command: dotnet fsi build.fsx self-test --filter evidence-guard.fail-old-text
+mutation: .harness/EvidenceGuard.fs:814
+-                                             match actual with
++                                             match Some oldLine with
+
+FAIL evidence-guard.fail-old-text (0 findings)
+SELF-TEST: FAIL

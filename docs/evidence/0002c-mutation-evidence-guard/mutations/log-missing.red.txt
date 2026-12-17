@@ -1,0 +1,8 @@
+commit: 98974478ff2aeed0eb0ac589cc65d9635fbf7e7d
+command: dotnet fsi build.fsx self-test --filter evidence-guard.fail-log-missing
+mutation: .harness/EvidenceGuard.fs:755
+-                             elif not (File.Exists fullPath) then
++                             elif false then
+
+FAIL evidence-guard.fail-log-missing (0 findings)
+SELF-TEST: FAIL

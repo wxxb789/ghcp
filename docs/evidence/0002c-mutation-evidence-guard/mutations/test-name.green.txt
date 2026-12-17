@@ -1,0 +1,6 @@
+commit: 98974478ff2aeed0eb0ac589cc65d9635fbf7e7d
+command: dotnet fsi build.fsx self-test --filter evidence-guard.fail-test-name
+restored: .harness/EvidenceGuard.fs:895
+
+PASS evidence-guard.fail-test-name (MUT.test-name)
+SELF-TEST: PASS (1 cases)

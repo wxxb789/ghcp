@@ -1,0 +1,6 @@
+commit: 98974478ff2aeed0eb0ac589cc65d9635fbf7e7d
+command: dotnet fsi build.fsx self-test --filter evidence-guard.fail-base-unresolved
+restored: .harness/EvidenceGuard.fs:681
+
+PASS evidence-guard.fail-base-unresolved (MUT.base-unresolved)
+SELF-TEST: PASS (1 cases)

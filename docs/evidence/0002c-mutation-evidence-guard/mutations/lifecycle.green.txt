@@ -1,0 +1,6 @@
+commit: 98974478ff2aeed0eb0ac589cc65d9635fbf7e7d
+command: dotnet fsi build.fsx self-test --filter evidence-guard.fail-lifecycle
+restored: .harness/EvidenceGuard.fs:644
+
+PASS evidence-guard.fail-lifecycle (MUT.lifecycle)
+SELF-TEST: PASS (1 cases)

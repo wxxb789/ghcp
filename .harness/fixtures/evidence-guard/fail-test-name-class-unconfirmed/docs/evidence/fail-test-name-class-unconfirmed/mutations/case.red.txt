@@ -1,0 +1,14 @@
+commit: 1111111111111111111111111111111111111111
+command: dotnet test tests/Example/ExampleTests.csproj -c Release -- --treenode-filter "/*/*/Class/*" --output detailed
+mutation: .harness/Fixture.fs:1
+- let value = 1
++ let value = 2
+
+failed Method (5ms)
+  [Test Failure] boom
+    at Ns.OtherClass.Method() in C:\src\Fixture.cs:1
+Test run summary: Failed!
+  total: 1
+  failed: 1
+  succeeded: 0
+  skipped: 0

@@ -1,0 +1,6 @@
+commit: 98974478ff2aeed0eb0ac589cc65d9635fbf7e7d
+command: dotnet fsi build.fsx self-test --filter evidence-guard.fail-commit-unknown
+restored: .harness/EvidenceGuard.fs:823
+
+PASS evidence-guard.fail-commit-unknown (MUT.commit-unknown)
+SELF-TEST: PASS (1 cases)

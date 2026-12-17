@@ -17,6 +17,7 @@
 #load "DependencyGuard.fs"
 #load "SecretLogGuard.fs"
 #load "EgressGuard.fs"
+#load "EvidenceGuard.fs"
 #load "Secrets.fs"
 #load "GuardRegistry.fs"
 #load "HarnessCompile.fs"

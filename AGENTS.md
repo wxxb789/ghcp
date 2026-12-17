@@ -77,11 +77,17 @@ bench macro|compare|report|...                      see docs/design/performance.
   `TESTINGPLATFORM_TELEMETRY_OPTOUT=1`.
 - Mutation evidence (0002c, `evidence-guard`):
   - one mutation per run, with `<id>.red.txt` and `<id>.green.txt` committed under
-    `docs/evidence/<goal>/mutations/`;
-  - log headers: `commit:`, `command:`, then `mutation: path:line` with `- old` / `+ new`;
-  - cite tests fully qualified (`Namespace.Class.Method`, with `(args)` exactly as logged for a
-    parameterized case), and only tests that fail in that mutation's own red log;
-  - a mutation without logs is `not run`.
+    `docs/evidence/<goal>/mutations/` (LF, UTF-8, at most 64 KiB / 600 lines; trimming replaces a
+    span with one `[... <n> lines trimmed ...]` marker and never removes headers, result lines,
+    failure assertion blocks or the summary);
+  - log headers: `commit: <40-hex SHA>`, `command: <exact command>`, then red
+    `mutation: <path>:<line>` with `- old` / `+ new` (one physical line replaced by one) or green
+    `restored: <path>:<line>`; the command uses `--output detailed` with a class-scoped
+    `--treenode-filter` for TUnit or prints `PASS|FAIL <case>` for harness checks;
+  - cite tests fully qualified (`Namespace.Class.Method`; for a parameterized case the display text
+    `Method(args)` must match the log character for character — never cite a bare method), and only
+    tests that fail in that mutation's own red log (plus `passed` in the green re-run);
+  - a mutation without logs is `not run` in both log cells and `Result`.
 
   The merging PR makes `Done` the first word of the goal file's `Status:` and of its goal-table
   cell, and appends the goal stem to `.harness/evidence-frozen.txt`.

@@ -1,0 +1,8 @@
+commit: 98974478ff2aeed0eb0ac589cc65d9635fbf7e7d
+command: dotnet fsi build.fsx self-test --filter workflow-guard.fail-shallow-guards
+mutation: .harness/WorkflowGuard.fs:511
+-                         if not fullHistory then
++                         if false then
+
+FAIL workflow-guard.fail-shallow-guards (0 findings)
+SELF-TEST: FAIL

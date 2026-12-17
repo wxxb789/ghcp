@@ -1,0 +1,8 @@
+commit: 98974478ff2aeed0eb0ac589cc65d9635fbf7e7d
+command: dotnet fsi build.fsx self-test --filter evidence-guard.fail-duplicate-output
+mutation: .harness/EvidenceGuard.fs:968
+-                 | Some message -> add "MUT.duplicate-output" relative 0 message
++                 | Some message -> ()
+
+FAIL evidence-guard.fail-duplicate-output (0 findings)
+SELF-TEST: FAIL

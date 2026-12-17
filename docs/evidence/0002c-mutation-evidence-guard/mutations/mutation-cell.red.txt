@@ -1,0 +1,8 @@
+commit: 98974478ff2aeed0eb0ac589cc65d9635fbf7e7d
+command: dotnet fsi build.fsx self-test --filter evidence-guard.fail-mutation-cell
+mutation: .harness/EvidenceGuard.fs:802
+-                             if not (containsToken row.Mutation (sprintf "%s:%d" path line)) then
++                             if false then
+
+FAIL evidence-guard.fail-mutation-cell (0 findings)
+SELF-TEST: FAIL

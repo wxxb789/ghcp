@@ -1,6 +1,6 @@
 # 0002c - Mutation evidence guard
 
-Status: Ready
+Status: Done
 Prerequisite: 0002b accepted
 Merge order: merges to `main` after 0002b and before the next feature goal merges. Mergeable alone.
 Design: [harness-and-ci](../docs/design/harness-and-ci.md) (command list, guard table, "Mutation evidence

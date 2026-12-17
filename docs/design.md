@@ -153,10 +153,10 @@ accepted; `Provisional` goals are refined against earlier results before activat
 | Goal | Title | Status | Prerequisite |
 |---|---|---|---|
 | [0001](../goals/0001-walking-skeleton.md) | Walking skeleton: AOT chat forwarding on 3 RIDs, core harness, first bench row | Done | none |
-| [0002](../goals/0002-harness-completion.md) | Harness completion: all guards, AOT codec tests, bench report | Ready (CI green on `b0e4b41`; done on merge) | 0001 |
-| [0003](../goals/0003-github-auth-token-lifecycle.md) | Platform seams, device-flow auth, credential store, token lifecycle, import | Ready | 0002 |
-| [0002b](../goals/0002b-test-egress-guard.md) | Test egress guard: in-process detector, canary, offline CI job | Ready (merges before the next feature goal) | 0003 |
-| [0002c](../goals/0002c-mutation-evidence-guard.md) | Mutation evidence guard, goal lifecycle (Done + frozen evidence at merge) | Ready (merges before the next feature goal) | 0002b |
+| [0002](../goals/0002-harness-completion.md) | Harness completion: all guards, AOT codec tests, bench report | Done (CI green on `b0e4b41`; done on merge) | 0001 |
+| [0003](../goals/0003-github-auth-token-lifecycle.md) | Platform seams, device-flow auth, credential store, token lifecycle, import | Done | 0002 |
+| [0002b](../goals/0002b-test-egress-guard.md) | Test egress guard: in-process detector, canary, offline CI job | Done (merges before the next feature goal) | 0003 |
+| [0002c](../goals/0002c-mutation-evidence-guard.md) | Mutation evidence guard, goal lifecycle (Done + frozen evidence at merge) | Done | 0002b |
 | [0004](../goals/0004-config-catalog-operator-routes.md) | Config pipeline, model catalog, operator routes | Provisional | 0003 |
 | [0005](../goals/0005-chat-completions-parity.md) | Chat Completions parity: Copilot chat shaping via patch ops | Provisional | 0004 |
 | [0006](../goals/0006-messages-native-passthrough.md) | Native Messages, error dialects | Provisional | 0005 |
@@ -172,7 +172,7 @@ accepted; `Provisional` goals are refined against earlier results before activat
 | [0016](../goals/0016-observability-dashboard-api.md) | Observability, dashboard API, CORS, correlation, contract export | Provisional | 0013 |
 | [0017](../goals/0017-dashboard-ui-foundation.md) | Dashboard UI foundation: embed on all RIDs, shell, Overview, Requests | Provisional | 0016 |
 | [0018](../goals/0018-dashboard-ui-configure-views.md) | Dashboard UI: Accounts, Models, Behavior | Provisional | 0017 |
-| [0019](../goals/0019-m365-broker-chain-winrt.md) | M365 broker chain, credential core, backend B (WinRT WAM), `ghcp m365` CLI ([evidence](evidence/0019-m365-broker-chain-winrt.md)) | Ready | 0003 |
+| [0019](../goals/0019-m365-broker-chain-winrt.md) | M365 broker chain, credential core, backend B (WinRT WAM), `ghcp m365` CLI ([evidence](evidence/0019-m365-broker-chain-winrt.md)) | Done | 0003 |
 | [0019a](../goals/0019a-m365-broker-msalruntime.md) | M365 backend A (msalruntime C API, verified on-demand download), `m365 install` | Ready | 0019, 0004 |
 | [0019b](../goals/0019b-m365-target.md) | M365 gateway route target (gates, traffic, config, API) | Provisional | 0013, 0019 |
 | [0020](../goals/0020-m365-dashboard-panel.md) | M365 dashboard panel | Provisional | 0018, 0019a, 0019b |

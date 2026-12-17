@@ -1,0 +1,8 @@
+commit: 98974478ff2aeed0eb0ac589cc65d9635fbf7e7d
+command: dotnet fsi build.fsx self-test --filter evidence-guard.fail-log-name
+mutation: .harness/EvidenceGuard.fs:752
+-                             if not idValid || not (String.Equals(resolved, expected, ord)) then
++                             if false then
+
+FAIL evidence-guard.fail-log-name (MUT.log-missing)
+SELF-TEST: FAIL
