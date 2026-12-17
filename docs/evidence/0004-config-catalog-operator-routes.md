@@ -6,9 +6,11 @@ fix-round-4, fix-round-5 (accepted r4 and r5 review findings), the integration o
 `ba31441` (Goal 0002b egress guard merged) and fix-round-6 (Codex review on `83ef7c1`: the mutation logs
 move into the repository and `auth` applies the resolved environment proxy) and fix-round-7 (Codex review on
 `5142f9d`: a `null` catalog entry maps to the controlled catalog error, the auth-env-proxy mutation is
-re-run on the committed head, and the proxy tests delete the temp log directories they create) trees. Host:
+re-run on the committed head, and the proxy tests delete the temp log directories they create) and
+fix-round-8 (Opus r9 P2-1 and Codex P2 on `0103770`: a lone-surrogate catalog string maps to the
+controlled catalog error, and proxy credentials are keyed by scheme, host and effective port) trees. Host:
 Windows 11 (win-x64), .NET SDK 11.0.101; Node v26.15.0; Linux container checks in Docker. The counts and
-gate block below are from the fix-round-7 tree.
+gate block below are from the fix-round-8 tree.
 
 ## Cut line (pre-agreed, exercised)
 
@@ -26,8 +28,8 @@ self-contained clauses moved under the pre-agreed cut line. No proof row failed 
 | Check | Command | Exit |
 |---|---|---|
 | Build (Release, warnings as errors) | `NuGetAudit=false dotnet build Ghcp.slnx -c Release` | 0 |
-| JIT CodecTests | `NuGetAudit=false dotnet test tests/Ghcp.CodecTests -c Release` | 0, 262/262 |
-| JIT HostTests | `NuGetAudit=false dotnet test tests/Ghcp.HostTests -c Release` | 0, 264/264 |
+| JIT CodecTests | `NuGetAudit=false dotnet test tests/Ghcp.CodecTests -c Release` | 0, 272/272 |
+| JIT HostTests | `NuGetAudit=false dotnet test tests/Ghcp.HostTests -c Release` | 0, 268/268 |
 | Linux container JIT tests (non-root `1000:1000`) | `dotnet test tests/Ghcp.CodecTests -c Release -p:RestoreLockedMode=true`; `dotnet test tests/Ghcp.HostTests -c Release -p:RestoreLockedMode=true` | not re-run in the apply or fix-round-3 work; last recorded on the pre-apply tree: 0, Codec 185/185; Host 133/133 |
 | Linux container smoke (non-root `1000:1000`) | `dotnet fsi --exec build.fsx smoke --no-publish` | not re-run in the apply or fix-round-3 work; last recorded 0, 17 checks |
 | Harness compile | `CI= NuGetAudit=false dotnet fsi build.fsx -- harness-compile` | 0 (host exports `CI=true`, which demands the pinned .NET 10 SDK 10.0.405; with `CI=` the harness compiles against ref pack 10.0.16 without a download) |
@@ -35,13 +37,15 @@ self-contained clauses moved under the pre-agreed cut line. No proof row failed 
 | Full gate | `CI= NuGetAudit=false dotnet fsi build.fsx gate` | 0, 19/19 checks PASS |
 
 The 0002b egress detector reports 0 violations and 0 pending activities for every suite it now wraps:
-codec 262 tests (`2` loopback connects), host 264 tests (`93` loopback connects), and the AOT codec run
+codec 272 tests (`2` loopback connects), host 268 tests (`107` loopback connects), and the AOT codec run
 (`2` loopback connects), all with `self-check passed`. The canary (`test-egress`) passes 30/30 cases.
 The 28 codec cases from 0002b are its `EgressClassifierTests` (26, parameterized) and `InFlightTrackerTests`
 (2), and the two host cases are `AuthEnvProxyTests`; fix-round-7 adds
 `ModelCatalogTests.ANullCatalogEntryFailsTheLazyPathAndStartup` (codec 262 from 261) and
 `CatalogNullEntryTests` (two host cases with real loopback sockets, host 264 from 262, 93 loopback connects
-from 88).
+from 88). Fix-round-8 adds 10 codec cases (six lone-surrogate parameter rows, one `supported_endpoints`
+row and three credential-key rows; codec 272 from 262) and four host cases (`CatalogInvalidStringTests` 3,
+`ProxyCredentialTests` 1; host 268 from 264, 107 loopback connects from 93).
 
 `CI=` is unset only for the local harness precheck described in AGENTS.md; `NuGetAudit=false` is only in this
 process environment. Nothing in the tree sets either.
@@ -59,8 +63,8 @@ stdout). The Linux smoke's signal cases exercised both `kill(pid, SIGINT)` and `
 PASS build            Release, warnaserror, locked restore
 PASS format           no formatting changes
 PASS harness-compile  harness compiled for net10.0 with no targeting-pack download (SDK 11.0.101; ref pack 10.0.16)
-PASS loc-guard        0 findings, 320 source files
-PASS naming-guard     0 findings, 286 C# files
+PASS loc-guard        0 findings, 323 source files
+PASS naming-guard     0 findings, 289 C# files
 PASS platform-guard   0 findings
 PASS slice-deps-guard 0 findings
 PASS workflow-guard   0 findings
@@ -71,14 +75,14 @@ PASS secret-log-guard 0 findings
 PASS egress-guard     0 findings, 4 files under tests/
 PASS secrets          no leaks (gitleaks)
 PASS self-test        113 guard cases
-PASS test             codec: 262 tests, 0 failed (egress 0 violations, 2 loopback connects); host: 264 tests, 0 failed (egress 0 violations, 93 loopback connects)
-PASS test-aot         JIT 262/0 failed; AOT 262/0 failed (31.82 MB)  -> equal counts, both egress clean
+PASS test             codec: 272 tests, 0 failed (egress 0 violations, 2 loopback connects); host: 268 tests, 0 failed (egress 0 violations, 107 loopback connects)
+PASS test-aot         JIT 272/0 failed; AOT 272/0 failed (31.85 MB)  -> equal counts, both egress clean
 PASS test-egress      30 cases, 0 failed
 PASS smoke            20 smoke checks
 ```
 
 `build`/`format`/`harness-compile`/guards/`test`/`test-aot`/`test-egress`/`smoke` all PASS (19 checks). The JIT
-and AOT CodecTests counts are equal (262). No IL2xxx/IL3xxx warning: `build` is `warnaserror` and `test-aot` passed.
+and AOT CodecTests counts are equal (272). No IL2xxx/IL3xxx warning: `build` is `warnaserror` and `test-aot` passed.
 The run above is the gate with `CI=` unset for the local harness precheck (see the commands table); the
 literal host command `dotnet fsi build.fsx gate` with the host's exported `CI=true` fails only
 `harness-compile` on the missing pinned .NET 10 SDK (host problem, documented in AGENTS.md).
@@ -107,7 +111,8 @@ their green re-run; the raw stdout+stderr pairs are under
 `command:`, `mutation: <path>:<line>`, `- <old>` and `+ <new>`; a green log with `commit:`,
 `command:` and `restored: <path>:<line>`. TUnit renders a parameterized argument's ASCII dots as `·`,
 so the cites below copy that rendering. All 64 round-6 re-run mutations built cleanly and failed in an
-assertion; every restored green run passed, and so did the two fix-round-7 pairs. TUnit runs carry
+assertion; every restored green run passed, and so did the two fix-round-7 pairs and the two fix-round-8
+pairs. TUnit runs carry
 `--output detailed --show-test-results all`; the `r4fix-01b` and `r5fix-01b` pairs are the exception
 (`VerboseDumpMasksEditorVersionUrlUserInfoOnBothStreams` runs 16 parameter rows and prints its dump per
 case, which would exceed the 64 KiB / 600-line log cap), so their red logs carry the `failed <DisplayName>`
@@ -119,7 +124,9 @@ commit that holds its `-` line. The `null-entry` pair carries a `tree:` line: th
 committing, so it ran on the fix-round-7 tree (HEAD `5142f9d` plus the uncommitted guard and tests),
 and the `-` line is the guard this round adds. The proxy tests' temp log directories now come from
 `ProxyLogDirectory`, which deletes them; a snapshot of the temp directory before and after the
-`AuthEnvProxyTests` and `EnvProxyTests` runs shows no new `ghcp-*` directory.
+`AuthEnvProxyTests` and `EnvProxyTests` runs shows no new `ghcp-*` directory. The fix-round-8 pairs carry
+the same `tree:` disclosure on the fix-round-8 tree; the proxy pair's red log shows the three credential-key
+rows failing while the two-stub loopback test stays green in that run, so only the three are cited.
 
 | Id | Mutation | Test | Red log | Green log | Result |
 |---|---|---|---|---|---|
@@ -189,6 +196,8 @@ and the `-` line is the guard this round adds. The proxy tests' temp log directo
 | `r5fix-03` | `src/Ghcp/Features/GhcpConfiguration/GhcpOptionsDump.cs:102` the query text reaches the dump | `Ghcp.HostTests.GhcpOptionsDumpTests.MaskUserInfoNeverLeavesACredentialBehind(https://u:x@h/x?token=SECRETPW, https://***@h/x?<redacted>)` | [red](0004-config-catalog-operator-routes/mutations/r5fix-03.red.txt) | [green](0004-config-catalog-operator-routes/mutations/r5fix-03.green.txt) | red |
 | `auth-env-proxy` | `src/Ghcp/Features/AuthCommand/AuthCommand.cs:179` the auth client registration passes `proxy: null` again | `Ghcp.HostTests.AuthEnvProxyTests.AuthRoutesDeviceCodePollingAndUserLookupThroughTheEnvProxy` | [red](0004-config-catalog-operator-routes/mutations/auth-env-proxy.red.txt) | [green](0004-config-catalog-operator-routes/mutations/auth-env-proxy.green.txt) | red |
 | `null-entry` | `src/Ghcp/Features/ModelCatalog/ModelCatalog.cs:159` the null-entry guard never fires | `Ghcp.CodecTests.ModelCatalogTests.ANullCatalogEntryFailsTheLazyPathAndStartup`, `Ghcp.HostTests.CatalogNullEntryTests.StartupWithANullCatalogEntryExitsOneWithTheReason`, `Ghcp.HostTests.CatalogNullEntryTests.LazyModelsLoadOfANullEntryGivesTheErrorEnvelope` | [red](0004-config-catalog-operator-routes/mutations/null-entry.red.txt) | [green](0004-config-catalog-operator-routes/mutations/null-entry.green.txt) | red |
+| `catalog-utf16` | `src/Ghcp/Features/ModelCatalog/ModelCatalog.cs:174` the catalog string validation is dropped | `Ghcp.CodecTests.ModelCatalogTests.ALoneSurrogateInACatalogStringIsAControlledCatalogError({"data":[{"id":"\uD800"}]}, the model catalog has an id that is not valid UTF-16)`, `Ghcp.CodecTests.ModelCatalogTests.ALoneSurrogateInACatalogStringIsAControlledCatalogError({"data":[{"id":"m","vendor":{"name":"\uD800"}}]}, the model catalog has a vendor that is not valid UTF-16)`, `Ghcp.HostTests.CatalogInvalidStringTests.StartupWithALoneSurrogateIdExitsOneWithTheReason`, `Ghcp.HostTests.CatalogInvalidStringTests.StartupWithALoneSurrogateVendorExitsOneWithTheReason`, `Ghcp.HostTests.CatalogInvalidStringTests.LazyLoadOfALoneSurrogateVendorGivesTheErrorEnvelopeAndIsNotCached` | [red](0004-config-catalog-operator-routes/mutations/catalog-utf16.red.txt) | [green](0004-config-catalog-operator-routes/mutations/catalog-utf16.green.txt) | red |
+| `proxy-credential-key` | `src/Ghcp/Features/UpstreamProxyFromEnv/UpstreamProxyFromEnv.cs:242` proxy credentials are keyed by host only | `Ghcp.CodecTests.UpstreamProxyFromEnvTests.CredentialsDistinguishTheHttpProxyFromTheHttpsProxyAtTheirDefaultPorts`, `Ghcp.CodecTests.UpstreamProxyFromEnvTests.CredentialsDistinguishProxiesBySchemeAndPort`, `Ghcp.CodecTests.UpstreamProxyFromEnvTests.CredentialsDistinguishProxiesOnTwoPortsOfTheSameHost` | [red](0004-config-catalog-operator-routes/mutations/proxy-credential-key.red.txt) | [green](0004-config-catalog-operator-routes/mutations/proxy-credential-key.green.txt) | red |
 
 Not run in this round (explicitly "not run", never claimed red):
 
@@ -222,9 +231,10 @@ The proxy, trust and drain tests use real loopback sockets.
 | IDNA corpus (37 rows, including a leading U+FEFF) and the documented ASCII fallback | `AccountRoutingTests.EveryCorpusRowMatchesOrTakesTheDocumentedAsciiFallback` against `tests/Ghcp.CodecTests/Fixtures/GhcpConfiguration/domain-to-ascii.json`; `AccountRoutingTests.AccountNamesUseTheAsciiWordClassOfNode` |
 | Pending keys / registry ownership | `GhcpConfigResilienceTests.PendingKeysAreListedOnceWithTheirGoals`, `EveryRegistryKeyHasAnOwnerAndTheNamesAreUnique`, `GhcpOptionsResolverTests.PendingKeysWarnOnce`, `ExtraCaCertsPathIsReportedPendingInFileAndEnvironment`, `ConfigCommandTests.PendingKeysPrintOneWarningNamingAllOfThem` |
 | Integers and exit codes through the real parser | `GhcpCliTests` (6 tests: `--port` accepted/rejected, `-p`, `--bogus`, unknown command, missing value, `auth --account -x`) |
-| Catalog and `/models` (exact bytes, dual path, lazy single flight incl. a publish inside the claim window, 10 sequential failures, 429 retry-after, 401 replay, unindexable incl. a `null` entry on both the startup and lazy paths, normalized lookups, API version) | `ModelCatalogTests` (9), `ModelsListProjectionTests` (3), `CatalogNullEntryTests` (2, real loopback mock), `OperatorRoutesTests.ModelsMatchesTheFixtureBytesOnBothPaths`, `LazyModelLoadFailureMapsToTheStatusTable`, `LazyModelLoadPassesTheUpstreamRateLimitStatusAndRetryAfter` |
+| Catalog and `/models` (exact bytes, dual path, lazy single flight incl. a publish inside the claim window, 10 sequential failures, 429 retry-after, 401 replay, unindexable incl. a `null` entry and a lone surrogate in `id`, `vendor`, `name` or `supported_endpoints` on both paths, normalized lookups, API version) | `ModelCatalogTests` (11 methods, 16 cases), `ModelsListProjectionTests` (3), `CatalogNullEntryTests` (2, real loopback mock), `CatalogInvalidStringTests` (3, real loopback mock incl. the uncached retry), `OperatorRoutesTests.ModelsMatchesTheFixtureBytesOnBothPaths`, `LazyModelLoadFailureMapsToTheStatusTable`, `LazyModelLoadPassesTheUpstreamRateLimitStatusAndRetryAfter` |
 | Operator routes (`/`, `/health` before/after, `/token` body non-empty with no extra token exchange, `/usage` loopback matrix, verbatim bytes, invalid JSON, upstream error, transport failure, `/v1` 404) | `OperatorRoutesTests`, `UsageTransportFailureUsesTheErrorEnvelope`, `LazyModelLoadTransportFailureUsesTheErrorEnvelope`, `LoopbackPeerTests` (3) |
 | Env proxy (proxy-from-env table, lowercase, all_proxy, no scheme, `*`, suffixes, `host:port`, whitespace, IPv6, loopback, user info, one stub entry per named client, refusals) | `UpstreamProxyFromEnvTests`, `EnvProxyTests` (real-socket tests incl. Basic proxy auth, `--proxy-env` flag, and Off with `HTTP_PROXY` set) |
+| Proxy credentials per proxy (scheme and effective port part of the key) | `UpstreamProxyFromEnvTests.CredentialsDistinguishTheHttpProxyFromTheHttpsProxyAtTheirDefaultPorts` / `CredentialsDistinguishProxiesBySchemeAndPort` / `CredentialsDistinguishProxiesOnTwoPortsOfTheSameHost`; `ProxyCredentialTests.EachProxyStubReceivesItsOwnProxyAuthorization` (two loopback stubs: the https token exchange carries HTTPS_PROXY's `Proxy-Authorization`, the http catalog and chat carry HTTP_PROXY's) |
 | `auth` on the resolved env proxy | `AuthEnvProxyTests.AuthRoutesDeviceCodePollingAndUserLookupThroughTheEnvProxy` (a loopback CONNECT stub in front of a loopback HTTPS device-flow server: device code, poll and `/user` traverse it with `GHCP_USE_ENV_PROXY=1` + `HTTPS_PROXY`), `AuthEnvProxyTests.AuthWithoutTheEnvProxySwitchConnectsDirectly` (`HTTPS_PROXY` set, switch unset: stub log empty and the same three paths served directly) |
 | Banner (exact SGR bytes, padding, colour rule, before-bind probe, occupied port, store login, trailing-slash endpoint, env/file/legacy fallbacks) | `StartupBannerTests` (8), `BannerDrainTests.BannerAppearsOnlyAfterThePortAcceptsAndNamesTheEndpointAndFallbacks`, `BannerNamesTheStoreLoginAndStripsTheEndpointTrailingSlash`, `BannerUsesFallbackValuesFromEnvironmentAndFile`, `OccupiedPortExitsOneWithNoBanner` |
 | Drain (held S2 completes with `[DONE]`, refuses new connections, cap warns and exits, a client disconnect during the drain never warns, graceful message) | `BannerDrainTests.DrainLetsAHeldStreamFinishWithDone`, `DrainCapWarnsAndStillStops`, `AClientDisconnectDuringDrainDoesNotWarn`; smoke case 4 |
@@ -353,8 +363,9 @@ taken) in the mutation table shows the tests fail without the fix.
 
 ## Design-doc edits
 
-- `parity-matrix.md`: new `routing-idna-ascii` delta; the existing 0004 deltas kept; the config row names the
-  hard-fail base URLs and the 0004c trust cut; `--proxy-env` is http/https in 0004, SOCKS5 in 0004c.
+- `parity-matrix.md`: new `routing-idna-ascii` and `catalog-invalid-utf16` deltas; the existing 0004 deltas
+  kept; the config row names the hard-fail base URLs and the 0004c trust cut; `--proxy-env` is http/https in
+  0004, SOCKS5 in 0004c.
 - `security.md`: GitHub base-URL rule (exit 1 from the file, exit 2 from CLI/env, never fall back, no user info
   echoed), `proxy-from-env` semantics and strict failure, `extraCaCertsPath` marked 0004c.
 - `slice-map.md`: new slices (`ModelsList`, `Health`, `TokenStatus`, `UsageStatus`, `LoopbackPeerGuard`,
@@ -367,10 +378,14 @@ taken) in the mutation table shows the tests fail without the fix.
 ## Residual risks and limits
 
 - Linux JIT tests (last recorded: 185 Codec + 133 Host) and the 17-check smoke, including SIGINT/SIGTERM, ran
-  locally in the non-root container on the pre-apply tree; the apply round and fix rounds 3-7 re-ran the host
-  gate only, the latest being the fix-round-7 tree (262 codec / 264 host JIT, 262 AOT codec, 20-check host
+  locally in the non-root container on the pre-apply tree; the apply round and fix rounds 3-8 re-ran the host
+  gate only, the latest being the fix-round-8 tree (272 codec / 268 host JIT, 272 AOT codec, 20-check host
   smoke). macOS JIT/AOT/smoke runs only in
   CI; this host is win-x64. The guard/format/slice/platform checks are host-independent and run in the gate.
+- Proxy credentials are keyed by scheme, host and effective port. Two variables naming the exact same proxy
+  endpoint with different credentials still share one key: an `IWebProxy` lookup receives only the proxy
+  URI, so that irreducible ambiguity resolves to the last `GetProxy` call. `NO_PROXY` is still per
+  destination, not per proxy.
 - `gate` is the local run recorded here; the PR CI run id is added by the merge step.
 - The branch is not rebased onto 0003 (review P2-7): this fix round is forbidden to commit, rewrite or stash;
   the operator rebases the stacked branch after the prerequisite merges and re-runs CI.

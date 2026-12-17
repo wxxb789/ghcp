@@ -217,6 +217,55 @@ public sealed class ModelCatalogTests
         await Assert.That(startup.IsLoaded).IsFalse();
     }
 
+    [Test]
+    [Timeout(10_000)]
+    [Arguments("""{"data":[{"id":"\uD800"}]}""", "the model catalog has an id that is not valid UTF-16")]
+    [Arguments("""{"data":[{"id":"m","vendor":"\uD800"}]}""", "the model catalog has a vendor that is not valid UTF-16")]
+    [Arguments("""{"data":[{"id":"m","name":"\uDC00"}]}""", "the model catalog has a name that is not valid UTF-16")]
+    [Arguments("""{"data":[{"id":"m","vendor":{"name":"\uD800"}}]}""", "the model catalog has a vendor that is not valid UTF-16")]
+    [Arguments("""{"data":[{"id":"m","name":["\uDC00"]}]}""", "the model catalog has a name that is not valid UTF-16")]
+    [Arguments("""{"data":[{"id":"m","vendor":{"\uD800":1}}]}""", "the model catalog has a vendor that is not valid UTF-16")]
+    public async Task ALoneSurrogateInACatalogStringIsAControlledCatalogError(string body, string expectedMessage, CancellationToken ct)
+    {
+        var handler = new CatalogHttpHandler((_, _) => Json(body));
+        ModelCatalogCache catalog = CreateCatalog(handler);
+        ModelCatalogException? error = null;
+        try
+        {
+            await catalog.GetModelsAsync(ct);
+        }
+        catch (ModelCatalogException ex)
+        {
+            error = ex;
+        }
+
+        await Assert.That(error).IsNotNull();
+        await Assert.That(error!.Message).IsEqualTo(expectedMessage);
+        await Assert.That(catalog.IsLoaded).IsFalse();
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task ALoneSurrogateInSupportedEndpointsIsAControlledCatalogError(CancellationToken ct)
+    {
+        var handler = new CatalogHttpHandler((_, _) =>
+            Json("""{"data":[{"id":"m","supported_endpoints":["\uD800"]}]}"""));
+        ModelCatalogCache catalog = CreateCatalog(handler);
+        ModelCatalogException? error = null;
+        try
+        {
+            await catalog.GetModelsAsync(ct);
+        }
+        catch (ModelCatalogException ex)
+        {
+            error = ex;
+        }
+
+        await Assert.That(error).IsNotNull();
+        await Assert.That(error!.Message.StartsWith("the model catalog is not valid JSON:", StringComparison.Ordinal)).IsTrue();
+        await Assert.That(error.Message.Contains("supported_endpoints", StringComparison.Ordinal)).IsTrue();
+        await Assert.That(catalog.IsLoaded).IsFalse();
+    }
+
     [Test, Timeout(10_000)]
     public async Task LookupsUseLastDuplicateAndFirstNormalizedId(CancellationToken ct)
     {

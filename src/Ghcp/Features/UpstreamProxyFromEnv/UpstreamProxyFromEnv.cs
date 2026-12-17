@@ -237,7 +237,8 @@ public sealed class UpstreamProxyFromEnv : IWebProxy
         public NetworkCredential? GetCredential(Uri uri, string? authType) =>
             _byAuthority.TryGetValue(Authority(uri), out NetworkCredential? credential) ? credential : null;
 
-        private static string Authority(Uri uri) =>
-            uri.IsDefaultPort ? uri.Host : $"{uri.Host}:{uri.Port}";
+        // Scheme + effective port: `Uri.Port` resolves the default 80/443, and two proxies on the same host
+        // (HTTP_PROXY and HTTPS_PROXY) must never share one credential entry.
+        private static string Authority(Uri uri) => $"{uri.Scheme}://{uri.Host}:{uri.Port}";
     }
 }
