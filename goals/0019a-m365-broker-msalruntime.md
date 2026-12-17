@@ -67,8 +67,10 @@ calls its C API directly. 0019 registered `msal` as `UnsupportedM365TokenBroker(
   - **Absolute load with pinned search flags (P1-4).** `MsalRuntimeLoader` maps the verified file with
     `[LibraryImport("kernel32.dll", SetLastError = true, StringMarshalling = StringMarshalling.Utf16)]
     LoadLibraryExW(absolutePath, 0, LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR | LOAD_LIBRARY_SEARCH_SYSTEM32)` (`0x100 |
-    0x800`), called through the function table, and the resolver returns that `HMODULE`. It never calls
-    `NativeLibrary.Load(string)`/`TryLoad(string, ...)`. Verified 2026-12-17 by decoding the IL of
+    0x800` = `0x900`), called through the function table. It never calls `NativeLibrary.Load(string)`/`TryLoad(string,
+    ...)`; the new `platform-guard` rule `R9.native-library-load` fails on `NativeLibrary.Load(` or
+    `NativeLibrary.TryLoad(` in any code (comments excluded) under `src/` (`NativeLibrary.TryGetExport` and
+    `SetDllImportResolver` stay allowed), with a `self-test` fail fixture. Verified 2026-12-17 by decoding the IL of
     `System.Runtime.InteropServices.NativeLibrary.LoadFromPath` in both 11.0.1 CoreLibs on this host
     (`microsoft.netcore.app.runtime.nativeaot.win-x64/11.0.1/.../System.Private.CoreLib.dll` and
     `C:\Program Files\dotnet\shared\Microsoft.NETCore.App\11.0.1\System.Private.CoreLib.dll`): `LoadFromPath` passes
@@ -78,7 +80,15 @@ calls its C API directly. 0019 registered `msal` as `UnsupportedM365TokenBroker(
     documentation, that flag resolves the DLL's own static imports with the alternate standard order (DLL dir,
     System32, Windows, CWD, `PATH`), not with the `SetDefaultDllDirectories` set. The spike C import table (49
     imports, all in System32 or KnownDLLs) is recorded in the evidence, so today's pinned bytes are not exploitable
-    either way; the flags remove the dependence on that fact.
+    either way; the flags remove the dependence on that fact. Because both flag sets resolve every pinned import from
+    System32, no behavioral test on the real DLL can tell them apart; the flags are proven by the fake function table
+    and the guard rule (Load row), not by a decoy.
+  - **Independent module reference per resolver call (F3).** NativeAOT's `FixupModuleCell` binds a cell with
+    `Interlocked.CompareExchange` and calls `FreeLibrary` on the handle of a thread that loses the race. Each resolver
+    invocation for `msalruntime` therefore returns a handle carrying its own module reference:
+    `GetModuleHandleExW(0, <absolute verified path>, out h)` on the already-loaded module, through the function
+    table. A runtime `FreeLibrary` on a lost fixup race is then balanced; the loader's own `LoadLibraryExW` reference
+    is never released for the process lifetime.
   - **AOT interop shape.** The completion callback is a static
     `[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]` method passed as `delegate* unmanaged[Cdecl]`; the
     cookie is a `GCHandle` (normal, freed exactly once per CL-1/CL-9). No `Marshal.GetFunctionPointerForDelegate`, no
@@ -95,8 +105,8 @@ calls its C API directly. 0019 registered `msal` as `UnsupportedM365TokenBroker(
     (`naming-guard` list and aot-and-dependencies.md updated). No second copy.
 - **Process start** (Windows only, through one `Platform/` seam called first in `GhcpProgram.Main`):
   `SetDefaultDllDirectories(LOAD_LIBRARY_SEARCH_SYSTEM32 | LOAD_LIBRARY_SEARCH_USER_DIRS)`, then the single
-  `NativeLibrary.SetDllImportResolver` for the `Ghcp` assembly. For `msalruntime` it returns the verified handle or
-  throws `DllNotFoundException`; for any other name it returns 0 (default probing, which WinRT's `combase` needs).
+  `NativeLibrary.SetDllImportResolver` for the `Ghcp` assembly. For `msalruntime` it returns a new reference to the
+  verified module (`GetModuleHandleExW`, see above) or throws `DllNotFoundException`; for any other name it returns 0 (default probing, which WinRT's `combase` needs).
   `GhcpProgram` stays free of OS checks.
   - The seam has two idempotent entry points (P1-5), because tests never run `GhcpProgram.Main`, CL-8 forbids
     `SetDefaultDllDirectories` in the test host, and `SetDllImportResolver` throws when called twice for one
@@ -204,7 +214,10 @@ calls its C API directly. 0019 registered `msal` as `UnsupportedM365TokenBroker(
    - `publish` stays 0 IL2xxx/IL3xxx on every RID with `-warnaserror`; every publish dir holds only `ghcp[.exe]` (+ pdb);
      `dependency-guard --binaries` fails if any `msalruntime*` file is present or embedded. linux-x64 and osx-arm64
      sizes stay within 0.2 MB of the CI publish artifacts of this branch's parent commit after the final rebase (that
-     run id is recorded in the evidence).
+     run id is recorded in the evidence). `ci.yml` keeps publish artifacts 7 days (`retention-days: 7`): if the
+     parent's artifacts have expired, re-run `ci.yml` via `workflow_dispatch` on the parent commit and record that run
+     id instead (`workflow_dispatch` takes a ref, not a SHA: use `--ref main` if `main` still points at the parent,
+     else a temporary branch at the parent commit, deleted afterwards).
    - **`msalruntime.dll` is never committed or shipped:** `git ls-files | grep -iE 'msalruntime[^/]*$' | grep -viE
      '\.(cs|md)$'` prints nothing, and `git ls-files | grep -iE '(^|/)microsoft\.identity\.[^/]*\.nupkg$'` prints
      nothing; `DEPEND.tracked-native` enforces both.
@@ -225,13 +238,37 @@ calls its C API directly. 0019 registered `msal` as `UnsupportedM365TokenBroker(
      skipped elsewhere). Download, trust, proxy and CLI rows are in `tests/Ghcp.HostTests/` (real loopback Kestrel via
      the mock, `OutboundGuard.Configure` on every product handler, `TrustStoreSnapshot` around every TLS class). No
      sleeps: deadlines and backoff run on `FakeTimeProvider`; every test has `[Timeout(10_000)]` or less, except the
-     CL-8 and decoy child-process rows (`[Timeout(30_000)]`). Every Windows loader, ABI, path-walk and verify test
-     roots its app dir under `Path.GetTempPath()` (the `%LOCALAPPDATA%` chain), never under the repo checkout or
-     `RUNNER_TEMP` (the repo drive `Q:\` is refused by design); the test asserts that root first and fails naming the
-     cause if the walk refuses it.
+     CL-8 and decoy child-process rows (`[Timeout(30_000)]`).
+   - **Windows test app dirs (F2).** Every Windows loader, ABI, path-walk and verify test roots its app dir under
+     `Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Temp", "ghcp-tests",
+     <guid>)`, the default `%LOCALAPPDATA%` chain on every Windows host whatever `TEMP` is. Never under
+     `Path.GetTempPath()` (on the implementation host `TEMP=TMP=Q:\.tools\.temp`, and aot-and-dependencies.md refuses
+     a `Q:\`-shaped root by design), the repo checkout or `RUNNER_TEMP`. The test asserts that root first and fails
+     naming the cause if the walk refuses it. Each test deletes its `<guid>` dir in a `finally` (after releasing every
+     handle the loader holds, which the test owns through the loader instance; a DLL mapped into the test host process
+     cannot be deleted, so a leftover dir is tolerated and swept by age (> 1 day) at the start of the next run, never
+     a failure). The self-test `git init` fixture does no path walk and stays under `Path.GetTempPath()`.
+   - **Download rows' platform and verifier seam (F4).** The HostTests rows that install (Verify, Download trust,
+     Download routing, Install races, `m365 install` success) are `RunOn(OS.Windows)`. Synthetic-package rows inject a
+     test Authenticode verifier through the provisioner's internal constructor (it accepts the synthetic file and
+     records the call; it never touches a store). Only the Verify row's real-package case uses the production verifier
+     and the `msalruntime-fetch` cache; without the cache it fails with "run `msalruntime-fetch`", never skips.
+     Linux/macOS run only the pure predicate rows (redirect-host predicate, pins and extraction table) and the
+     unsupported-CLI cases.
    - **Child-process host (CL-8 and the Load decoy).** The CodecTests assembly is re-invoked with a test-only
-     `--ghcp-child <mode>` argument handled before TUnit starts (JIT: `dotnet <Ghcp.CodecTests.dll> --ghcp-child
-     <mode>`; AOT: the AOT test executable with the same argument). The child calls the product seam
+     `--ghcp-child <mode>` argument handled before the testing platform starts (JIT: `dotnet <Ghcp.CodecTests.dll>
+     --ghcp-child <mode>`; AOT: the AOT test executable with the same argument). Mechanism (F5; property names checked
+     2026-12-17 in `Microsoft.Testing.Platform.MSBuild` 2.5.3 `buildMultiTargeting/Microsoft.Testing.Platform.MSBuild.targets`,
+     the version locked for CodecTests under TUnit 1.94.1, whose `TUnit.Engine.props` sets
+     `IsTestingPlatformApplication=true` and registers its builder hook): `Ghcp.CodecTests.csproj` sets
+     `<GenerateTestingPlatformEntryPoint>false</GenerateTestingPlatformEntryPoint>` and leaves
+     `GenerateTestingPlatformApplicationHelper` at its default (true), so MSBuild still generates the internal
+     `MicrosoftTestingPlatformApplication.RunAsync(string[] args)` helper (which builds the test application and runs
+     the self-registered extensions, TUnit included) but no `Main`. A hand-written `CodecTestsProgram.Main(string[]
+     args)` dispatches `--ghcp-child <mode>` to the child modes and otherwise returns
+     `await MicrosoftTestingPlatformApplication.RunAsync(args)`. Acceptance: under both JIT and `test --aot` the full
+     CodecTests count is unchanged from before the switch (same number of tests discovered and run), and a
+     `--ghcp-child` smoke mode exits with its expected code. The child calls the product seam
      (`RestrictDllSearch`, `RegisterResolver`, `MsalRuntimeLoader`) and reports through its exit code and stdout. No
      `ghcp` CLI flag, hidden or otherwise, is added.
 
@@ -244,7 +281,7 @@ calls its C API directly. 0019 registered `msal` as `UnsupportedM365TokenBroker(
    | Install races (HostTests, Windows) | two concurrent installers (two provisioner instances, one directory) yield one verified file; a stale `.tmp-*` is cleaned and a locked one kept; a corrupt final file held by another handle is renamed to `.bad-<guid>` or refused, never loaded; only the pinned entry is written (directory listing after install); a synthetic package whose pinned entry declares the pinned length but inflates past it (stopped at length + 1, refused), and one whose declared length differs from the pin (refused before inflating), each leave no file; win-arm64 entry keeps the name `msalruntime_arm64.dll` (pins and extraction table-tested; tier-2, no load); a closed loopback port -> `Unavailable` at once, and a stalled body -> `Unavailable` when the injected fetch deadline (1 s on `FakeTimeProvider`) fires; then 10 min backoff (no request reaches the mock before `FakeTimeProvider` passes 10 min) except via `m365 install`; cancellation mid-body leaves no final file | `Move` with overwrite; whole package extracted; backoff bypassed by the chain's background install; length check after full inflate |
    | `m365 install` CLI (HostTests, through `GhcpCli.InvokeAsync` with an injected `IPlatformEnvironment` and `OutboundGuard.Configure`, the broker built with the loopback feed) | success prints the notice line on stderr before the mock logs the first request (ordering asserted through the seam's `notice` callback: the callback's timestamp/sequence number precedes the mock's first request-log entry), then the JSON state, exit 0; a background install through `M365BrokerChain` logs the notice once before its first request; a second run reports `Installed` with no request; a failure exits 1 with class `Unavailable`; `m365 install --bogus` exits 2; a bad `GHCP_EXTRA_CA_CERTS` exits 1 naming the variable; a bad proxy value with `GHCP_USE_ENV_PROXY=1` exits 1; Linux/macOS (fake environment not needed: real registration) exits 1 with the unsupported cause and 0 mock requests | notice printed after the download; process environment read instead of the injected one |
    | Path walk (CodecTests, Windows) | real temp dirs: a junction anywhere in `<app dir>/native/...` refused; a junction created after the walk (test hook between steps 1 and 3) caught by the final-path compare; a `native` owned by another SID (Administrators; elevated runner) refused, never adopted; a wrong DACL on a user-owned dir repaired; a file-id mismatch after load refused (hook swaps the id). Pure ACE evaluation over SDDL vectors: an ancestor granting `DELETE` or `WRITE_DAC` to another SID on the object refused; `C:\`-shaped (owner TrustedInstaller, INHERIT_ONLY Authenticated Users `0xE0010000`, `CreateDirectories` on the object) passes; the default `%LOCALAPPDATA%` chain passes; a root granting Authenticated Users `Modify` on itself refused; a `GENERIC_ALL` allow ACE is mapped and refused; a deny ACE is ignored. Volume (seam over `GetDriveType`/`GetVolumeInformationByHandleW`): removable, remote, FAT32 refused; `\\?\UNC\...` and `\\host\share\...` app dirs refused | `INHERIT_ONLY_ACE` not skipped; `GENERIC_*` not mapped; final-path compare removed |
-   | Load (CodecTests, Windows) | a decoy `msalruntime.dll` in a temp dir on `PATH` with A not installed is never mapped (loaded-module list) and the resolver throws, never returns 0; a flipped byte in the cached file is refused at load; the cache dir DACL is user + SYSTEM only, protected; the file stays unwritable and undeletable while held; a non-`msalruntime` name still resolves through default probing; `RegisterResolver()` called twice does not throw. Import decoy (child process, `--ghcp-child load-decoy`, `RestrictDllSearch` **not** called so only the loader's flags protect it): a copy of the pinned DLL is installed in a temp app dir; a decoy DLL named like one of `msalruntime.dll`'s imports that is not a KnownDLL (chosen from the spike C import table, recorded in the evidence) is placed in the child's CWD and in a dir on its `PATH`; after the load the decoy is not in the child's loaded-module list | resolver returns 0; load-time hash skipped; loader uses `NativeLibrary.Load(path)` |
+   | Load (CodecTests, Windows) | a decoy `msalruntime.dll` in a temp dir on `PATH` with A not installed is never mapped (loaded-module list) and the resolver throws, never returns 0; a flipped byte in the cached file is refused at load; the cache dir DACL is user + SYSTEM only, protected; the file stays unwritable and undeletable while held; a non-`msalruntime` name still resolves through default probing; `RegisterResolver()` called twice does not throw. Loader flags (fake function table): `MsalRuntimeLoader` calls the table's `LoadLibraryExW` exactly once, with the absolute verified path, `hFile = 0` and flags `0x900` (`LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR \| LOAD_LIBRARY_SEARCH_SYSTEM32`), and the production table binds that entry to `kernel32!LoadLibraryExW`; `platform-guard` `R9.native-library-load` passes on the tree and its `self-test` fail fixture (`NativeLibrary.Load(path)` in a `src/Ghcp/Platform/Windows/` file) fails. Module references (real DLL): the resolver called twice returns two handles, each from its own `GetModuleHandleExW` call (fake table records both), and after `FreeLibrary` on one result the module stays loaded (`GetModuleHandleExW` with `GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT` still finds it) and an export call still succeeds. Import decoy (child process, `--ghcp-child load-decoy`, `RestrictDllSearch` **not** called; defense-in-depth against the real DLL, **not** the catcher of the `NativeLibrary.Load` mutation, because both flag sets resolve every pinned import from System32): a copy of the pinned DLL is installed in a temp app dir; a decoy DLL named like one of `msalruntime.dll`'s imports that is not a KnownDLL (chosen from the spike C import table, recorded in the evidence) is placed in the child's CWD and in a dir on its `PATH`; after the load the decoy is not in the child's loaded-module list | resolver returns 0; load-time hash skipped; loader uses `NativeLibrary.Load(path)` (caught by the flags assertion and the guard rule); resolver returns the loader's handle without a new reference |
    | ABI (CodecTests, Windows, the real pinned DLL loaded through `MsalRuntimeLoader` from a temp app dir; no WAM, no network, no `SignIn*`/`AcquireToken*`/`DiscoverAccounts*`) | `MsalRuntimeSelfCheck` resolves all 33 exports and fails on a renamed one; `Startup`; a valid `CreateAuthParameters` + `SetRequestedScopes` + `ReleaseAuthParameters`; `SetRequestedScopes(0, "x")` returns a local error handle (status 6) decoded via `GetStatus`/`GetErrorCode`/`GetTag`; two-call `GetContext`; `ReleaseError` non-zero; `Shutdown`; `PATH` unchanged after `Startup`. A `Startup` failure fails the test, never skips it | one export dropped from the self-check list |
    | CL-8 (CodecTests, child processes) | per CL-8 below | `SetDefaultDllDirectories` call removed from the start seam |
    | A failure mapping (CodecTests) | every A cell of slice-map.md "Failure classes": `RESPONSE_STATUS` 0-21 one row each, plus 22 and `int.MaxValue`; `GetAccessToken` empty -> `Backend`; not installed -> `Installable`; pin, signature, path, self-check and `Startup` failures -> `Unavailable` with distinct causes | status 19/20 mapped to `InteractionRequired` |
@@ -317,10 +354,11 @@ calls its C API directly. 0019 registered `msal` as `UnsupportedM365TokenBroker(
      `AllowAutoRedirect = false`; the prefix-hash pin; the extraction length bound; the offline Authenticode test
      split; `BrokerAbandonment`; the resolver returning 0 for other names; `LoadLibraryExW` with
      `LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR | LOAD_LIBRARY_SEARCH_SYSTEM32` instead of `NativeLibrary.Load(path)`, with
-     the verified `LOAD_WITH_ALTERED_SEARCH_PATH` fact; the two seam entry points; the AOT callback shape);
+     the verified `LOAD_WITH_ALTERED_SEARCH_PATH` fact; the resolver's per-call `GetModuleHandleExW` reference and
+     the NativeAOT fixup-race reason; the two seam entry points; the AOT callback shape);
      harness-and-ci.md (`msalruntime-fetch --feed`, run only by the windows job before `self-test`; the guards job
      stays offline and reports CL-7 `not run`; `DEPEND.tracked-native`; the widened `Microsoft.Identity.*` package
-     rule); slice-map.md and `slice-dependencies.txt` (the two `M365Command` rows, `m365 install` exit codes, the
+     rule; `platform-guard` `R9.native-library-load`; the CodecTests hand-written entry point); slice-map.md and `slice-dependencies.txt` (the two `M365Command` rows, `m365 install` exit codes, the
      `IM365TokenBroker.InstallAsync` `notice` hook); security.md (the notice ordering); parity-matrix.md (the `m365
      install` row Done; new delta `m365-install-transport`); goals/0019 (Q5 exit-code text).
 6. **Mergeable alone.** Yes. B stays primary; A only adds a fallback. With A never installed, behavior equals 0019
@@ -383,7 +421,8 @@ Binding (reviews r4-r6). Fakes run on the fake native layer; "barrier" means a t
 
 This is one PR, a full ~12 h run; the reconciliation and r1 added work (shared-factory client, `m365` composition,
 mock feed, offline Authenticode split, tracked-file and widened package rules, `LoadLibraryExW` loader with an import
-decoy child, seam hook, extraction bound). The pre-agreed cut (Q8) is recorded in design.md's goal table and this file
+decoy child, seam hook, extraction bound); r2 added the loader-flags assertion and `R9.native-library-load`, the
+per-call module reference, and the CodecTests entry point. The pre-agreed cut (Q8) is recorded in design.md's goal table and this file
 in the same PR when taken.
 
 - **Midpoint trigger (measurable):** check once, when 6 h of the run have elapsed or when every proof row above the
