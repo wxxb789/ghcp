@@ -18,6 +18,41 @@ public sealed class ChatParityTests
     private const string DefaultRequestBody = """{"model":"m","messages":[{"role":"user","content":"x"}]}""";
 
     [Test, Timeout(10_000)]
+    [Arguments("""{"model":"m","messages":[{"role":"user","content":"a\ud800"}]}""",
+        """{"model":"m","messages":[{"role":"user","content":"a\ud800"}]}""")]
+    [Arguments("""{"model":"m","messages":[{"role":"user","content":[{"type":"text","text":"a\udc00"}]}]}""",
+        """{"model":"m","messages":[{"role":"user","content":"a\udc00"}]}""")]
+    [Arguments("""{"model":"m","messages":[{"role":"assistant","content":null,"tool_calls":[{"id":"c","type":"function","function":{"name":"f\ud800","arguments":"a\udc00"}}]}]}""",
+        """{"model":"m","messages":[{"role":"assistant","content":null,"tool_calls":[{"id":"c","type":"function","function":{"name":"f\ud800","arguments":"a\udc00"}}],"copilot_cache_control":{"type":"ephemeral"}}]}""")]
+    [Arguments("""{"model":"m\ud800","messages":[{"role":"user","content":"x"}]}""",
+        """{"model":"m\ud800","messages":[{"role":"user","content":"x"}]}""")]
+    [Arguments("""{"model":"m","messages":[{"role":"user","content":"a\ud800<system-reminder>__SUBAGENT_MARKER__{}</system-reminder>"}]}""",
+        """{"model":"m","messages":[{"role":"user","content":"a\ud800"}]}""")]
+    [Arguments("""{"model":"m","messages":[{"role":"user","content":"x<system-reminder>__SUBAGENT_MARKER__{\"ignored\":\"\ud800\"}</system-reminder>"}]}""",
+        """{"model":"m","messages":[{"role":"user","content":"x"}]}""")]
+    public async Task LoneSurrogateEscapesReachUpstreamUnchanged(string input, string expected, CancellationToken ct)
+    {
+        await using Harness harness = await Harness.CreateAsync(ct);
+        harness.EnqueueJson(DefaultResponseJson);
+        await harness.ExecuteAsync(input, ct: ct);
+
+        await Assert.That(harness.ChatRequests.Single().BodyText).IsEqualTo(expected);
+    }
+
+    [Test, Timeout(10_000)]
+    [Arguments(DefaultRequestBody, DefaultRequestBody)]
+    [Arguments("""{"model":"m","messages":[{"role":"user","content":"x"}],"max_tokens":5}""",
+        """{"model":"m","messages":[{"role":"user","content":"x"}],"max_completion_tokens":5}""")]
+    public async Task LeadingUtf8BomIsNotForwarded(string input, string expected, CancellationToken ct)
+    {
+        await using Harness harness = await Harness.CreateAsync(ct);
+        harness.EnqueueJson(DefaultResponseJson);
+        await harness.ExecuteAsync([0xEF, 0xBB, 0xBF, .. Encoding.UTF8.GetBytes(input)], ct: ct);
+
+        await Assert.That(harness.ChatRequests.Single().BodyText).IsEqualTo(expected);
+    }
+
+    [Test, Timeout(10_000)]
     public async Task ValidRequestIsShapedAndCarriesTheNewHeaders(CancellationToken ct)
     {
         await using Harness harness = await Harness.CreateAsync(ct);

@@ -1,7 +1,7 @@
 {
   "contentType": "application/json",
   "kind": "validation",
-  "oracleStatus": 400,
+  "oracleStatus": 200,
   "expectedStatus": 400,
   "sources": [
     "src/ingest/validation/openai-chat.ts:16-146",
@@ -13,23 +13,29 @@
       "id": "chat-validation-current-fields",
       "patch": [
         {
-          "op": "replace",
-          "path": "",
+          "op": "remove",
+          "path": "/model"
+        },
+        {
+          "op": "remove",
+          "path": "/messages"
+        },
+        {
+          "op": "add",
+          "path": "/error",
           "value": {
-            "error": {
-              "message": "Invalid request payload",
-              "type": "invalid_request_error",
-              "param": "openai.chat",
-              "details": [
-                {
-                  "path": [
-                    "max_completion_tokens"
-                  ],
-                  "message": "Invalid input",
-                  "code": "invalid_type"
-                }
-              ]
-            }
+            "message": "Invalid request payload",
+            "type": "invalid_request_error",
+            "param": "openai.chat",
+            "details": [
+              {
+                "path": [
+                  "max_completion_tokens"
+                ],
+                "message": "Invalid input",
+                "code": "invalid_type"
+              }
+            ]
           }
         }
       ]

@@ -56,6 +56,7 @@ public sealed class CopilotChatResponseShaper
 
         PipeReader reader = PipeReader.Create(upstreamStream);
         var frameReader = new SseFrameReader();
+        using var projection = new CopilotChatStreamProjection();
         PipeWriter writer = response.BodyWriter;
         bool unprojectable = false;
 
@@ -65,23 +66,26 @@ public sealed class CopilotChatResponseShaper
             {
                 ReadResult result = await reader.ReadAsync(cancellationToken);
                 ReadOnlySequence<byte> buffer = result.Buffer;
-                var outputs = new List<byte[]>();
+                bool wroteFrame = false;
                 SequencePosition consumedPosition;
                 {
                     var sequenceReader = new SequenceReader<byte>(buffer);
                     while (frameReader.TryRead(ref sequenceReader, out SseFrame frame, result.IsCompleted))
                     {
-                        byte[]? output = ProjectFrame(frame, out bool stop);
-                        if (stop)
+                        if (frame.Data.IsEmpty)
+                        {
+                            continue;
+                        }
+
+                        ReadOnlyMemory<byte> data = frame.Data;
+                        if (!data.Span.SequenceEqual("[DONE]"u8) && !projection.TryProject(frame.Data, out data))
                         {
                             unprojectable = true;
                             break;
                         }
 
-                        if (output is not null)
-                        {
-                            outputs.Add(output);
-                        }
+                        WriteFrame(writer, frame, data.Span);
+                        wroteFrame = true;
                     }
 
                     consumedPosition = buffer.GetPosition(sequenceReader.Consumed);
@@ -89,12 +93,7 @@ public sealed class CopilotChatResponseShaper
 
                 reader.AdvanceTo(consumedPosition, buffer.End);
 
-                foreach (byte[] output in outputs)
-                {
-                    await writer.WriteAsync(output, cancellationToken);
-                }
-
-                if (outputs.Count > 0)
+                if (wroteFrame)
                 {
                     await writer.FlushAsync(cancellationToken);
                 }
@@ -119,71 +118,31 @@ public sealed class CopilotChatResponseShaper
         return unprojectable;
     }
 
-    private static byte[]? ProjectFrame(SseFrame frame, out bool stop)
+    private static void WriteFrame(PipeWriter writer, SseFrame frame, ReadOnlySpan<byte> data)
     {
-        stop = false;
-        if (frame.Data.IsEmpty)
-        {
-            return null;
-        }
-
-        if (frame.Data.Span.SequenceEqual("[DONE]"u8))
-        {
-            return Frame(frame, "data"u8.ToArray(), "[DONE]"u8.ToArray());
-        }
-
-        JsonRewriteParseResult parsed = JsonRewriteParser.Parse(frame.Data, rejectDuplicateKeys: false);
-        if (!parsed.Success || !CopilotChatFrameProjection.TryValidateStreamChunk(parsed.Root!, out _))
-        {
-            stop = true;
-            return null;
-        }
-
-        JsonRewriteResult rewritten = JsonStreamRewriter.RewriteDocument(
-            parsed.Root!,
-            frame.Data,
-            parsed.HadBom,
-            CopilotChatFrameProjection.StreamChunkOps());
-        ReadOnlyMemory<byte> data = rewritten.Body;
-        if (frame.Data.Span.IndexOf((byte)'\n') >= 0)
-        {
-            // Several data: lines are one JSON value; ghc-proxy JSON.stringify always re-emits
-            // a single line, so a multi-line event is never byte-identical.
-            parsed.Root!.Modified = true;
-            data = JsonRewriteSerializer.Serialize(parsed.Root!);
-        }
-
-        return Frame(frame, "data"u8.ToArray(), data.ToArray());
-    }
-
-    private static byte[] Frame(SseFrame frame, byte[] prefix, byte[] data)
-    {
-        var buffer = new ArrayBufferWriter<byte>(data.Length + 48);
         if (frame.Id is not null)
         {
-            Write(buffer, "id: "u8);
-            Write(buffer, Encoding.UTF8.GetBytes(frame.Id));
-            Write(buffer, "\n"u8);
+            writer.Write("id: "u8);
+            WriteText(writer, frame.Id);
+            writer.Write("\n"u8);
         }
 
         if (!string.IsNullOrEmpty(frame.Event))
         {
-            Write(buffer, "event: "u8);
-            Write(buffer, Encoding.UTF8.GetBytes(frame.Event));
-            Write(buffer, "\n"u8);
+            writer.Write("event: "u8);
+            WriteText(writer, frame.Event);
+            writer.Write("\n"u8);
         }
 
-        Write(buffer, prefix);
-        Write(buffer, ": "u8);
-        Write(buffer, data);
-        Write(buffer, "\n\n"u8);
-        return buffer.WrittenSpan.ToArray();
+        writer.Write("data: "u8);
+        writer.Write(data);
+        writer.Write("\n\n"u8);
     }
 
-    private static void Write(ArrayBufferWriter<byte> buffer, ReadOnlySpan<byte> value)
+    private static void WriteText(PipeWriter writer, string value)
     {
-        value.CopyTo(buffer.GetSpan(value.Length));
-        buffer.Advance(value.Length);
+        int length = Encoding.UTF8.GetBytes(value, writer.GetSpan(Encoding.UTF8.GetMaxByteCount(value.Length)));
+        writer.Advance(length);
     }
 
     private static Task WriteErrorAsync(HttpResponse response, string reason, CancellationToken cancellationToken)

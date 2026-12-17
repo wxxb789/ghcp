@@ -18,6 +18,14 @@ public sealed class OpenAiChatRequestValidatorTests
         "legacy-upgrade",
     ];
 
+    private static readonly HashSet<string> StatusChangingRootReplaceIds =
+    [
+        "chat-validation-current-fields",
+        "chat-duplicate-keys",
+        "chat-invalid-utf8",
+        "legacy-upgrade",
+    ];
+
     public static IEnumerable<string> InvalidCaseNames()
     {
         string directory = FixtureJson.FixtureDirectory("OpenAiChatProtocol", "invalid");
@@ -78,13 +86,34 @@ public sealed class OpenAiChatRequestValidatorTests
             }
         }
 
+        using JsonDocument oracle = FixtureJson.ReadDocument(Path.Combine(directory, caseName + ".oracle.json"));
+        int oracleStatus = metaRoot.GetProperty("oracleStatus").GetInt32();
+        int expectedStatus = metaRoot.GetProperty("expectedStatus").GetInt32();
+        int statusImpliedByBody = oracle.RootElement switch
+        {
+            { ValueKind: JsonValueKind.Object } value when value.TryGetProperty("error", out JsonElement envelope)
+                && envelope.ValueKind == JsonValueKind.Object && envelope.GetProperty("type").GetString() == "invalid_request_error" => 400,
+            { ValueKind: JsonValueKind.Object } value when value.TryGetProperty("model", out JsonElement model)
+                && model.ValueKind == JsonValueKind.String && value.TryGetProperty("messages", out JsonElement messages)
+                && messages.ValueKind == JsonValueKind.Array => 200,
+            _ => 0,
+        };
+        await Assert.That(oracleStatus).IsEqualTo(statusImpliedByBody).Because(caseName + " oracle status");
+
         foreach (JsonElement delta in metaRoot.GetProperty("deltas").EnumerateArray())
         {
             string id = delta.GetProperty("id").GetString()!;
             await Assert.That(AllowedDeltaIds.Contains(id)).IsTrue().Because(caseName + " delta " + id);
+            foreach (JsonElement patch in delta.GetProperty("patch").EnumerateArray())
+            {
+                if (patch.GetProperty("path").GetString() == string.Empty)
+                {
+                    await Assert.That(oracleStatus != expectedStatus && StatusChangingRootReplaceIds.Contains(id))
+                        .IsTrue().Because(caseName + " whole-document patch for " + id);
+                }
+            }
         }
 
-        using JsonDocument oracle = FixtureJson.ReadDocument(Path.Combine(directory, caseName + ".oracle.json"));
         JsonElement patched = FixtureJson.ApplyDeltaPatches(oracle.RootElement, metaRoot.GetProperty("deltas"));
         using JsonDocument expectedAgain = JsonDocument.Parse(expectedText);
         await Assert.That(FixtureJson.CanonicalEqual(patched, expectedAgain.RootElement))

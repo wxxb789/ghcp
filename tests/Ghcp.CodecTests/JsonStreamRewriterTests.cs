@@ -85,8 +85,8 @@ public sealed class JsonStreamRewriterTests
     public async Task RemoveAtPathWildcardRemovesAPropertyFromEveryElement(CancellationToken ct)
     {
         await AssertRewrittenAsync(
-            """{"choices":[{"message":{"role":"assistant","tool_calls":null}},{"message":{"role":"assistant","tool_calls":[]}}]}""",
-            """{"choices":[{"message":{"role":"assistant"}},{"message":{"role":"assistant","tool_calls":[]}}]}""",
+            """{"choices":[{"message":{"role":"assistant","tool_calls":null}},{"message":{"role":"assistant","tool_calls":null}},{"message":{"role":"assistant","tool_calls":[]}}]}""",
+            """{"choices":[{"message":{"role":"assistant"}},{"message":{"role":"assistant"}},{"message":{"role":"assistant","tool_calls":[]}}]}""",
             JsonRewriteOp.RemoveAtPath("choices[*].message.tool_calls", JsonPatchPredicate.Null));
     }
 
@@ -346,14 +346,9 @@ public sealed class JsonStreamRewriterTests
         string line = File.ReadLines(path).First(static value => value.StartsWith("data: ", StringComparison.Ordinal));
         string json = line["data: ".Length..];
         byte[] bytes = Encoding.UTF8.GetBytes(json);
-        JsonRewriteParseResult parsed = JsonRewriteParser.Parse(bytes, rejectDuplicateKeys: false);
-        JsonRewriteResult result = JsonStreamRewriter.RewriteDocument(
-            parsed.Root!,
-            bytes,
-            parsed.HadBom,
-            CopilotChatFrameProjection.StreamChunkOps());
-        await Assert.That(result.BodyChanged).IsFalse();
-        await Assert.That(result.Body.Span.SequenceEqual(bytes)).IsTrue();
+        using var projection = new CopilotChatStreamProjection();
+        await Assert.That(projection.TryProject(bytes, out ReadOnlyMemory<byte> result)).IsTrue();
+        await Assert.That(result.Equals(bytes.AsMemory())).IsTrue();
     }
 
     [Test, Timeout(10_000)]
@@ -361,6 +356,13 @@ public sealed class JsonStreamRewriterTests
     {
         string json = "{ \"text\" : \"\\ud800 \\\" \\\\ caf\u00e9 \\u00e9\" }";
         await AssertIdentityAsync(json, JsonRewriteOp.RemoveAtPath("missing"));
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task LoneSurrogateKeyKeepsItsOriginalEscapeWhenSiblingChanges(CancellationToken ct)
+    {
+        JsonRewriteResult result = Apply("""{"q\uD800":"x\udc00","other":1}""", JsonRewriteOp.RemoveAtPath("other"));
+        await Assert.That(Encoding.UTF8.GetString(result.Body.Span)).IsEqualTo("""{"q\uD800":"x\udc00"}""");
     }
 
     [Test, Timeout(10_000)]

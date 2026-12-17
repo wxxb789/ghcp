@@ -1,6 +1,4 @@
-using System.Buffers;
 using System.Text;
-using System.Text.Json;
 
 namespace Ghcp.Kernel.JsonRewrite;
 
@@ -18,16 +16,7 @@ public sealed class JsonRewriteValue
 
     public static JsonRewriteValue FromRawJson(string encoded) => new(Encoding.UTF8.GetBytes(encoded));
 
-    public static JsonRewriteValue Text(string value)
-    {
-        var buffer = new ArrayBufferWriter<byte>(value.Length + 2);
-        using (var writer = new Utf8JsonWriter(buffer))
-        {
-            writer.WriteStringValue(value);
-        }
-
-        return new JsonRewriteValue(buffer.WrittenSpan.ToArray());
-    }
+    public static JsonRewriteValue Text(string value) => new(JsonWireString.Encode(value));
 
     public static JsonRewriteValue Boolean(bool value) => new(Encoding.UTF8.GetBytes(value ? "true" : "false"));
 

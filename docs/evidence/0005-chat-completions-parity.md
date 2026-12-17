@@ -18,7 +18,7 @@ Probe P-V (`X-GitHub-Api-Version`) is deferred to 0006 activation per operator Q
 implementer nor any test contacts Copilot; generative POSTs keep `x-github-api-version: 2025-04-01` and the
 catalog GET keeps `2026-08-01`.
 
-## Commands and results
+## Initial Part A commands and results
 
 | Check | Command | Exit |
 |---|---|---|
@@ -114,19 +114,42 @@ SMOKE: PASS (22 checks)
 ghc-proxy commit `a2ace26`, with the generator scripts (`generate-request-fixtures.ts`,
 `generate-response-fixtures.ts`, `generate-invalid-fixtures.ts`), the Q7 stream probe
 (`stream-probe.ts`, `stream-probe.out.txt`), validation/order probes and `ct-probe.ts` / `ct-probe.out.txt`.
-The generators produced 100 request fixtures, 35 response fixtures, 144 invalid-request fixtures and the S1
+The generators produced 101 request fixtures, 35 response fixtures, 144 invalid-request fixtures and the S1
 `bench/scenarios/s1/upstream.chat.*` oracle files. Every fixture carries `meta.deltas` as RFC 6902 patches
 whose ids are restricted to the seven allowed delta ids; the integrity tests apply the patches and compare
 canonical JSON/SSE. `probes/` also contains `bun-version.txt` and `ghc-proxy-commit.txt`.
 
+## Review round 1 allocation check (F3)
+
+Measured on Windows 11, win-x64, SDK 11.0.101, Release, against the staged product code and the
+unmodified `00871c0` assembly. The local `AllocProbe.csproj` in the OS temp directory runs the
+same 975-byte S1 through validation, plan creation and rewriting with 1,000 warm and 1,000 measured
+iterations (`GC.GetAllocatedBytesForCurrentThread`). It runs the first S2 chunk 1,000 times in one
+warm in-memory stream through `WriteStreamAsync`, measuring `GC.GetTotalAllocatedBytes(true)` and
+dividing by 1,000. S2 includes the SSE reader, framing and writes to a pre-sized sink; input and sink
+storage are excluded. The probe checks that the stream completes with the full expected byte count.
+
+| Scenario | Committed baseline | Review round 1 | Goal 0005b threshold |
+|---|---:|---:|---:|
+| S1 request | 41,472 B/request | 41,432 B/request | <= 4 KB/request (not met) |
+| S2 chunk | 5,057 B/chunk | 2 B/chunk | <= 256 B/chunk (met in this probe) |
+
+The stream-frame path no longer builds a DOM. The request scan and request rewriter still rely on
+the span-backed tree, so F3 and the section A single-pass requirement remain open. These diagnostic
+measurements do not substitute for the 0005b `bench micro --job short` gate or change either threshold.
+
 ## Mutation proofs
 
-One mutation per run on the Part A tree (base HEAD `de74e8b` plus the uncommitted Part A tree; the log `commit:`
-line records that HEAD); raw stdout+stderr pairs are in
+The original Part A logs record base `de74e8b` plus the uncommitted implementation. Review round 1
+re-recorded `rw-identity`, `rw-wildcard-index-0` and `lossy-null-drop-counted` from the committed
+`00871c06a77a0de530330089ff67d4fb29bd640c` tree (`2cd88c7a64e843ed36134a6ac2429786eac16d81`),
+one mutation per run. Untouched legacy logs retain their original headers and were not re-run.
+`rw-remove-wildcard-index-0` uses that committed product with the strengthened test overlaid.
+`surrogate-decode` restores the failing scalar read against the round 1 worktree on top of that head
+(the new tests and fallback are not committed). Raw stdout+stderr pairs are in
 `docs/evidence/0005-chat-completions-parity/mutations/`. Each red log starts with `commit:`, `command:`,
 `mutation: <path>:<line>`, `- <old>` and `+ <new>`; each green log carries `commit:`, `command:` and
-`restored: <path>:<line>`. All 77 mutations built cleanly (no compile-error red logs), each red log has a
-`failed <test>` assertion line, and every restored green run passed. The test column below copies the failing
+`restored: <path>:<line>`. The test column below copies the failing
 test display name from the corresponding red log, prefixed with its project/class.
 
 | Id | Mutation | Test | Red log | Green log | Result |
@@ -149,6 +172,7 @@ test display name from the corresponding red log, prefixed with its project/clas
 | `legacy-upgrade-skipped` | `src/Ghcp/Features/CopilotChatWire/CopilotChatPatchPlan.cs:133` | `Ghcp.CodecTests.ChatLegacyUpgradeTests.FunctionsAndFunctionCallAutoUpgradeToTools` | [red](0005-chat-completions-parity/mutations/legacy-upgrade-skipped.red.txt) | [green](0005-chat-completions-parity/mutations/legacy-upgrade-skipped.green.txt) | red |
 | `lossy-effect-dedup` | `src/Ghcp/Features/CopilotChatWire/CopilotChatPatchPlan.cs:94` | `Ghcp.CodecTests.ChatLegacyUpgradeTests.WildcardEffectsAreRecordedOncePerPathNotPerElement` | [red](0005-chat-completions-parity/mutations/lossy-effect-dedup.red.txt) | [green](0005-chat-completions-parity/mutations/lossy-effect-dedup.green.txt) | red |
 | `lossy-effect-missing` | `src/Ghcp/Features/CopilotChatWire/CopilotChatPatchPlan.cs:339` | `Ghcp.CodecTests.CopilotChatWireRequestTests.RequestFixtureMatchesOracle(tools)` | [red](0005-chat-completions-parity/mutations/lossy-effect-missing.red.txt) | [green](0005-chat-completions-parity/mutations/lossy-effect-missing.green.txt) | red |
+| `lossy-null-drop-counted` | `src/Ghcp/Features/CopilotChatWire/CopilotChatPatchPlan.cs:337` | `Ghcp.CodecTests.CopilotChatWireRequestTests.RequestFixtureMatchesOracle(null-fields)` | [red](0005-chat-completions-parity/mutations/lossy-null-drop-counted.red.txt) | [green](0005-chat-completions-parity/mutations/lossy-null-drop-counted.green.txt) | red |
 | `marker-asst-tc-removed` | `src/Ghcp/Kernel/JsonRewrite/JsonRewriteEngine.cs:337` | `Ghcp.CodecTests.CopilotChatWireRequestTests.RequestFixtureMatchesOracle(asst-null)` | [red](0005-chat-completions-parity/mutations/marker-asst-tc-removed.red.txt) | [green](0005-chat-completions-parity/mutations/marker-asst-tc-removed.green.txt) | red |
 | `marker-falsy-agent` | `src/Ghcp/Features/CopilotRequestHeaders/SubagentMarker.cs:28` | `Ghcp.CodecTests.SubagentMarkerTests.ApplyChoosesAFalsyNonNullAgentIdAndThenSuppressesTheHeader(0)` | [red](0005-chat-completions-parity/mutations/marker-falsy-agent.red.txt) | [green](0005-chat-completions-parity/mutations/marker-falsy-agent.green.txt) | red |
 | `marker-feff` | `src/Ghcp/Kernel/JsonRewrite/SubagentMarkerText.cs:39` | `Ghcp.CodecTests.SubagentMarkerTests.JsWhitespaceSetDiffersFromDotNetAtFeff0085And180E` | [red](0005-chat-completions-parity/mutations/marker-feff.red.txt) | [green](0005-chat-completions-parity/mutations/marker-feff.green.txt) | red |
@@ -188,6 +212,9 @@ test display name from the corresponding red log, prefixed with its project/clas
 | `runner-diagnostics` | `src/Ghcp/Features/GenerativePipeline/GenerativePipelineRunner.cs:205` | `Ghcp.HostTests.ChatParityTests.UpstreamErrorBodyPassesThroughWithDiagnosticHeaders` | [red](0005-chat-completions-parity/mutations/runner-diagnostics.red.txt) | [green](0005-chat-completions-parity/mutations/runner-diagnostics.green.txt) | red |
 | `runner-replay-body` | `src/Ghcp/Features/UpstreamDispatch/UpstreamDispatcher.cs:51` | `Ghcp.HostTests.ChatParityTests.UnauthorizedReplayReusesBytesAndInteractionIdWithANewRequestId` | [red](0005-chat-completions-parity/mutations/runner-replay-body.red.txt) | [green](0005-chat-completions-parity/mutations/runner-replay-body.green.txt) | red |
 | `rw-identity` | `src/Ghcp/Kernel/JsonRewrite/JsonStreamRewriter.cs:42` | `Ghcp.CodecTests.JsonStreamRewriterTests.NoOpIdentityOnS1Request` | [red](0005-chat-completions-parity/mutations/rw-identity.red.txt) | [green](0005-chat-completions-parity/mutations/rw-identity.green.txt) | red |
+| `rw-wildcard-index-0` | `src/Ghcp/Kernel/JsonRewrite/JsonRewriteEngine.cs:117` | `Ghcp.CodecTests.JsonStreamRewriterTests.ProjectObjectDropsKeysAtThreeDepthsThroughWildcards` | [red](0005-chat-completions-parity/mutations/rw-wildcard-index-0.red.txt) | [green](0005-chat-completions-parity/mutations/rw-wildcard-index-0.green.txt) | red |
+| `rw-remove-wildcard-index-0` | `src/Ghcp/Kernel/JsonRewrite/JsonRewriteEngine.cs:618` | `Ghcp.CodecTests.JsonStreamRewriterTests.RemoveAtPathWildcardRemovesAPropertyFromEveryElement` | [red](0005-chat-completions-parity/mutations/rw-remove-wildcard-index-0.red.txt) | [green](0005-chat-completions-parity/mutations/rw-remove-wildcard-index-0.green.txt) | red |
+| `surrogate-decode` | `src/Ghcp/Kernel/JsonRewrite/JsonRewriteNode.cs:218` | `Ghcp.HostTests.ChatParityTests.LoneSurrogateEscapesReachUpstreamUnchanged({"model":"m","messages":[{"role":"user","content":"a\ud800"}]}, {"model":"m","messages":[{"role":"user","content":"a\ud800"}]})` | [red](0005-chat-completions-parity/mutations/surrogate-decode.red.txt) | [green](0005-chat-completions-parity/mutations/surrogate-decode.green.txt) | red |
 | `rw-null-predicate` | `src/Ghcp/Kernel/JsonRewrite/JsonRewriteEngine.cs:663` | `Ghcp.CodecTests.JsonStreamRewriterTests.RemoveAtPathNullPredicateKeepsNonNullValues` | [red](0005-chat-completions-parity/mutations/rw-null-predicate.red.txt) | [green](0005-chat-completions-parity/mutations/rw-null-predicate.green.txt) | red |
 | `rw-producer-output-skip` | `src/Ghcp/Kernel/JsonRewrite/JsonRewriteEngine.cs:12` | `Ghcp.CodecTests.JsonStreamRewriterTests.AnOpRunsOnProducerOutputInListOrder` | [red](0005-chat-completions-parity/mutations/rw-producer-output-skip.red.txt) | [green](0005-chat-completions-parity/mutations/rw-producer-output-skip.green.txt) | red |
 | `rw-producer-output` | `src/Ghcp/Features/CopilotChatWire/CopilotChatPatchPlan.cs:232` | `Ghcp.CodecTests.CopilotChatWireRequestTests.RequestFixtureMatchesOracle(tools)` | [red](0005-chat-completions-parity/mutations/rw-producer-output.red.txt) | [green](0005-chat-completions-parity/mutations/rw-producer-output.green.txt) | red |
@@ -232,7 +259,6 @@ and `bench micro` are in 0005b per the cut line. The `deprecated-field-guard` ca
 
 - Linux-x64/osx-arm64 JIT/AOT/smoke and the three-RID PR CI run are not available on this Windows host; they
   must run on the pushed final head before the goal is marked Done.
-- The `initiator-vision` mutation proves the vision header toggles on `HasImage`; the "image message removed
-  before vision" path is only reachable through validator facts when an image message is rejected/removed by
-  the post-removal filter (the validator accepts image parts, so current fixture set has no removed-image
-  case). No silent behavior delta is introduced; `BuildFacts` computes `HasImage` after the `survives` guard.
+- `vision-before-delete`: not applicable. A valid image part itself counts as content, so its message
+  cannot be removed by the Chat empty/marker-emptied predicate. `initiator-vision` proves only the
+  independent `HasImage` header toggle.

@@ -88,8 +88,8 @@ public static class SubagentMarkerText
 
         try
         {
-            using JsonDocument document = JsonDocument.Parse(text.AsMemory(jsonStart, jsonEnd - jsonStart));
-            if (document.RootElement.ValueKind != JsonValueKind.Object)
+            using JsonDocument? document = ParseMarker(text.AsMemory(jsonStart, jsonEnd - jsonStart));
+            if (document is null || document.RootElement.ValueKind != JsonValueKind.Object)
             {
                 return false;
             }
@@ -102,6 +102,19 @@ public static class SubagentMarkerText
         catch (JsonException)
         {
             return false;
+        }
+    }
+
+    private static JsonDocument? ParseMarker(ReadOnlyMemory<char> json)
+    {
+        try
+        {
+            return JsonDocument.Parse(json);
+        }
+        catch (ArgumentException ex) when (ex.InnerException is System.Text.EncoderFallbackException)
+        {
+            string? escaped = JsonWireString.EscapeUnpairedSurrogates(json.Span);
+            return escaped is null ? null : JsonDocument.Parse(escaped);
         }
     }
 

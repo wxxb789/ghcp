@@ -1,7 +1,7 @@
 {
   "contentType": "application/json",
   "kind": "bad-request",
-  "oracleStatus": 400,
+  "oracleStatus": 200,
   "expectedStatus": 400,
   "sources": [
     "src/ingest/validation/openai-chat.ts:16-146",
@@ -13,13 +13,19 @@
       "id": "chat-duplicate-keys",
       "patch": [
         {
-          "op": "replace",
-          "path": "",
+          "op": "remove",
+          "path": "/model"
+        },
+        {
+          "op": "remove",
+          "path": "/messages"
+        },
+        {
+          "op": "add",
+          "path": "/error",
           "value": {
-            "error": {
-              "message": "Bad Request",
-              "type": "invalid_request_error"
-            }
+            "message": "Bad Request",
+            "type": "invalid_request_error"
           }
         }
       ]

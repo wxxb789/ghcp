@@ -317,7 +317,7 @@ Named producers (`ReplaceSubtree`):
 | `messages_search_result_flatten` | mixed `search_result` tool_result -> one text block |
 | `chat_legacy_functions_to_tools` | `functions[*]` `{name, description, parameters}` -> `tools[*]` `{type:"function", function:{...}}` |
 | `chat_legacy_function_call_to_tool_choice` | `"none"`/`"auto"` kept; `{name}` -> `{type:"function", function:{name}}` |
-| `chat_legacy_function_message` | an assistant message with `function_call` -> `tool_calls:[{id, type:"function", function}]`; a `role:"function"` message -> `role:"tool"` with `tool_call_id`. Ids come from the facts scan (`call_fn_<turn>`, `<turn>` is the zero-based index of the assistant message in the client's `messages` array before removals; function messages pair with the nearest preceding unpaired assistant `function_call`, LIFO) |
+| `chat_legacy_function_message` | an assistant message with `function_call` -> `tool_calls:[{id, type:"function", function}]`; a `role:"function"` message -> `role:"tool"` with `tool_call_id`. Ids come from the facts scan (`call_fn_<turn>`, `<turn>` is the zero-based index of the assistant message in the client's `messages` array before removals; function messages pair with the nearest preceding unpaired assistant `function_call`, LIFO). Synthesized ids are not de-duplicated against client ids. |
 | `messages_output_format_to_output_config` | writes `output_config` with `format` from the recorded `output_format` span, merged with an existing `output_config`'s other keys (an existing `format` wins) |
 | `responses_tool_normalize` | recursive removal of the 13 Copilot-rejected JSON Schema annotations (`$schema`, `$id`, `id`, `title`, `format`, `default`, `example`, `examples`, `deprecated`, `readOnly`, `writeOnly`, `contentEncoding`, `contentMediaType`) from `parameters`; `strict: null` omitted, `true`/`false` kept; optional `apply_patch` custom -> function shim (`useFunctionApplyPatch`) |
 
@@ -517,6 +517,8 @@ content type does not. `stream: false` + an SSE body fails JSON parsing with `50
   `delta` ends the client stream silently there (no further bytes, no `[DONE]`) and records
   `stream_frame_unprojectable`; a non-null primitive `delta` projects to `{}` and continues.
   A no-op projection is byte-identical and keeps upstream key order.
+  Chat's frame projector validates and applies these projection rules on the same forward reader
+  pass, copying preserved JSON as raw spans and writing the re-framed event to the response pipe.
   Response-side projection drops are not counted as `lossy_field_ignored`.
 
 `CopilotMessagesWire`. This list reproduces the native strategy, `sanitize.ts`, `native-messages.ts`

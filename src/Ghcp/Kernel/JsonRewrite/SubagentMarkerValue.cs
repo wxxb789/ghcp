@@ -30,7 +30,7 @@ public readonly record struct SubagentMarkerValue(bool IsPresent, bool IsTruthy,
                 return Absent;
             case JsonValueKind.String:
                 {
-                    string text = value.GetString()!;
+                    string text = JsonWireString.DecodeElement(value);
                     return new SubagentMarkerValue(true, text.Length > 0, text);
                 }
 
@@ -59,7 +59,7 @@ public readonly record struct SubagentMarkerValue(bool IsPresent, bool IsTruthy,
             parts.Add(element.ValueKind switch
             {
                 JsonValueKind.Null or JsonValueKind.Undefined => string.Empty,
-                JsonValueKind.String => element.GetString() ?? string.Empty,
+                JsonValueKind.String => JsonWireString.DecodeElement(element),
                 JsonValueKind.Number => JsNumber(element.TryGetDouble(out double parsed) ? parsed : double.NaN),
                 JsonValueKind.True => "true",
                 JsonValueKind.False => "false",

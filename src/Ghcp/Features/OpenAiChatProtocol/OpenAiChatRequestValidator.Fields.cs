@@ -9,10 +9,10 @@ public sealed partial class OpenAiChatRequestValidator
     private static void ValidateModel(JsonRewriteNode root, List<Issue> issues)
     {
         JsonRewriteNode? node = root.FindProperty("model");
-        ValidateRequiredString(node, ["model"], minimumLength: 1, issues);
+        ValidateNonEmptyString(node, ["model"], issues);
     }
 
-    private static void ValidateRequiredString(JsonRewriteNode? node, IReadOnlyList<object> path, int minimumLength, List<Issue> issues)
+    private static void ValidateNonEmptyString(JsonRewriteNode? node, IReadOnlyList<object> path, List<Issue> issues)
     {
         if (node is null)
         {
@@ -20,15 +20,15 @@ public sealed partial class OpenAiChatRequestValidator
             return;
         }
 
-        if (node.Kind != JsonRewriteNodeKind.StringValue || !node.TryGetString(out string? text))
+        if (node.Kind != JsonRewriteNodeKind.StringValue)
         {
             AddIssue(issues, path, "invalid_type", $"Invalid input: expected string, received {DescribeType(node)}", "string");
             return;
         }
 
-        if (text!.Length < minimumLength)
+        if (node.RawSpan().Span.SequenceEqual("\"\""u8))
         {
-            AddIssue(issues, path, "too_small", $"Too small: expected string to have >={minimumLength} characters");
+            AddIssue(issues, path, "too_small", "Too small: expected string to have >=1 characters");
         }
     }
 
@@ -361,7 +361,7 @@ public sealed partial class OpenAiChatRequestValidator
             return;
         }
 
-        ValidateRequiredString(function.FindProperty("name"), Append(Append(path, "function"), "name"), minimumLength: 1, issues);
+        ValidateNonEmptyString(function.FindProperty("name"), Append(Append(path, "function"), "name"), issues);
         ValidateOptionalString(function.FindProperty("description"), Append(Append(path, "function"), "description"), issues);
         JsonRewriteNode? parameters = function.FindProperty("parameters");
         IReadOnlyList<object> parametersPath = Append(Append(path, "function"), "parameters");
@@ -421,7 +421,7 @@ public sealed partial class OpenAiChatRequestValidator
             return;
         }
 
-        ValidateRequiredString(node.FindProperty("name"), Append(path, "name"), minimumLength: 1, issues);
+        ValidateNonEmptyString(node.FindProperty("name"), Append(path, "name"), issues);
         ValidateOptionalString(node.FindProperty("description"), Append(path, "description"), issues);
         JsonRewriteNode? parameters = node.FindProperty("parameters");
         if (parameters is null)
@@ -479,10 +479,9 @@ public sealed partial class OpenAiChatRequestValidator
             }
             else
             {
-                ValidateRequiredString(
+                ValidateNonEmptyString(
                     function.FindProperty("name"),
                     ["tool_choice", "function", "name"],
-                    minimumLength: 1,
                     objectIssues);
             }
 
@@ -547,7 +546,7 @@ public sealed partial class OpenAiChatRequestValidator
             return;
         }
 
-        ValidateRequiredString(node.FindProperty("name"), ["function_call", "name"], minimumLength: 1, issues);
+        ValidateNonEmptyString(node.FindProperty("name"), ["function_call", "name"], issues);
     }
 
     private static void ValidateUser(JsonRewriteNode root, List<Issue> issues) =>

@@ -84,6 +84,13 @@ public sealed class ChatLegacyUpgradeTests
     }
 
     [Test, Timeout(10_000)]
+    public async Task SynthesizedIdsDoNotReplaceOrDeduplicateClientIds(CancellationToken ct)
+    {
+        (string body, _) = await ShapeAsync("""{"model":"m","messages":[{"role":"assistant","content":null,"tool_calls":[{"id":"call_fn_1","type":"function","function":{"name":"current","arguments":"{}"}}]},{"role":"assistant","content":null,"function_call":{"name":"legacy","arguments":"{}"}},{"role":"function","name":"legacy","content":"result"}]}""");
+        await Assert.That(FixtureJson.CanonicalEqual(body, """{"model":"m","messages":[{"role":"assistant","content":null,"tool_calls":[{"id":"call_fn_1","type":"function","function":{"name":"current","arguments":"{}"}}]},{"role":"assistant","content":null,"tool_calls":[{"id":"call_fn_1","type":"function","function":{"name":"legacy","arguments":"{}"}}]},{"role":"tool","tool_call_id":"call_fn_1","content":"result","copilot_cache_control":{"type":"ephemeral"}}]}""")).IsTrue().Because(body);
+    }
+
+    [Test, Timeout(10_000)]
     public async Task ThreeFunctionCallPairsUseTheirAssistantTurnIndices(CancellationToken ct)
     {
         (string body, _) = await ShapeAsync("""{"model":"m","messages":[{"role":"user","content":"x"},{"role":"assistant","content":null,"function_call":{"name":"f","arguments":"{}"}},{"role":"function","name":"f","content":"r1"},{"role":"user","content":"y"},{"role":"assistant","content":null,"function_call":{"name":"g","arguments":"{}"}},{"role":"function","name":"g","content":"r2"},{"role":"user","content":"z"},{"role":"assistant","content":null,"function_call":{"name":"h","arguments":"{}"}},{"role":"function","name":"h","content":"r3"}]}""");

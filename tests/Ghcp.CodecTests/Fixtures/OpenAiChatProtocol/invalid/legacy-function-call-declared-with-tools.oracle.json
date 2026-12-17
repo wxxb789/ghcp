@@ -1,1 +1,1 @@
-{"error":{"message":"Invalid request payload","type":"invalid_request_error","param":"openai.chat","details":[]}}
+{"model":"m","messages":[{"role":"user","content":"x"}],"tools":[{"type":"function","function":{"name":"f","parameters":{}},"copilot_cache_control":{"type":"ephemeral"}}]}

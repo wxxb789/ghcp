@@ -1,33 +1,33 @@
-commit: de74e8ba95e7e058e2b1f8b4f965bbda5baa5c8d
-command: env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 timeout 240 dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release -p:RestoreLockedMode=true -- --treenode-filter "/*/*/JsonStreamRewriterTests/NoOpIdentityOnS1Request" --output detailed --show-test-results all
+commit: 00871c06a77a0de530330089ff67d4fb29bd640c
+command: dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release -p:RestoreLockedMode=true -- --treenode-filter "/*/Ghcp.CodecTests/JsonStreamRewriterTests/NoOpIdentityOnS1Request" --output detailed --show-test-results all
 mutation: src/Ghcp/Kernel/JsonRewrite/JsonStreamRewriter.cs:42
 -             return new JsonRewriteResult(originalInput, bodyChanged: false, headerMap);
-+             return new JsonRewriteResult(originalInput, bodyChanged: true, headerMap);
++             result.Modified = true; return new JsonRewriteResult(JsonRewriteSerializer.Serialize(result), bodyChanged: false, headerMap);
 
-Running tests from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-failed NoOpIdentityOnS1Request (62ms)
-  [Test Failure] AssertionException: Expected to be false
-but found True
+Running tests from Q:\.tools\.temp\g0005-r1-head-82008bcd-0227-4a0a-9598-cda10423031d\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+failed NoOpIdentityOnS1Request (121ms)
+  [Test Failure] AssertionException: Expected to be true
+but found False
 
-at Assert.That(result.BodyChanged).IsFalse()
-  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be false
-  but found True
+at Assert.That(result.Body.Span.SequenceEqual(bytes)).IsTrue()
+  from Q:\.tools\.temp\g0005-r1-head-82008bcd-0227-4a0a-9598-cda10423031d\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be true
+  but found False
   
-  at Assert.That(result.BodyChanged).IsFalse()
-    at Ghcp.CodecTests.JsonStreamRewriterTests.AssertIdentityAsync(String json, JsonRewriteOp[] ops) in Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\JsonStreamRewriterTests.cs:27
-    at Ghcp.CodecTests.JsonStreamRewriterTests.NoOpIdentityOnS1Request(CancellationToken ct) in Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\JsonStreamRewriterTests.cs:339
+  at Assert.That(result.Body.Span.SequenceEqual(bytes)).IsTrue()
+    at Ghcp.CodecTests.JsonStreamRewriterTests.AssertIdentityAsync(String json, JsonRewriteOp[] ops) in Q:\.tools\.temp\g0005-r1-head-82008bcd-0227-4a0a-9598-cda10423031d\tests\Ghcp.CodecTests\JsonStreamRewriterTests.cs:28
+    at Ghcp.CodecTests.JsonStreamRewriterTests.NoOpIdentityOnS1Request(CancellationToken ct) in Q:\.tools\.temp\g0005-r1-head-82008bcd-0227-4a0a-9598-cda10423031d\tests\Ghcp.CodecTests\JsonStreamRewriterTests.cs:339
        --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
-Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) failed with 1 error(s) [+0/x1/?0] (898ms)
+Q:\.tools\.temp\g0005-r1-head-82008bcd-0227-4a0a-9598-cda10423031d\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) failed with 1 error(s) [+0/x1/?0] (1s 252ms)
 Exit code: 2
 
   In process file artifacts produced:
-    - Q:\repos\ghcp-wt\g0005\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
+    - Q:\.tools\.temp\g0005-r1-head-82008bcd-0227-4a0a-9598-cda10423031d\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
 
 Test run summary: Failed!
   total: 1
   failed: 1
   succeeded: 0
   skipped: 0
-  duration: 1s 285ms
+  duration: 1s 782ms
 Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes

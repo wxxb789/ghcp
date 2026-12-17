@@ -72,7 +72,15 @@ public static class FixtureJson
                 }
 
             case JsonValueKind.String:
-                return string.Equals(left.GetString(), right.GetString(), StringComparison.Ordinal);
+                try
+                {
+                    return string.Equals(left.GetString(), right.GetString(), StringComparison.Ordinal);
+                }
+                catch (InvalidOperationException)
+                {
+                    // The passthrough fixture requires these escapes to be byte-identical.
+                    return left.GetRawText() == right.GetRawText();
+                }
             case JsonValueKind.True:
             case JsonValueKind.False:
             case JsonValueKind.Null:

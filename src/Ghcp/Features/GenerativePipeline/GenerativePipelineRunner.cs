@@ -78,8 +78,8 @@ public sealed class GenerativePipelineRunner
         CopilotChatPatchPlan plan = CopilotChatPatchPlan.Build(chatFacts, resolution, clientContext);
         JsonRewriteResult rewritten = JsonStreamRewriter.RewriteDocument(
             chatFacts.Root,
-            requestBody,
-            chatFacts.HadBom,
+            chatFacts.HadBom ? requestBody[3..] : requestBody,
+            hadBom: false,
             plan.RequestOps,
             chatFacts.GenericFacts);
         bool streamTrue = chatFacts.Root.FindProperty("stream") is { Kind: JsonRewriteNodeKind.True };

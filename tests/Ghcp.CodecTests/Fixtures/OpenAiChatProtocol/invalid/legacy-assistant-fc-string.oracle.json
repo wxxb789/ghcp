@@ -1,1 +1,1 @@
-{"model":"m","messages":[{"role":"assistant","content":null,"function_call":"auto"}]}
+{"model":"m","messages":[{"role":"assistant","content":null,"copilot_cache_control":{"type":"ephemeral"}}]}

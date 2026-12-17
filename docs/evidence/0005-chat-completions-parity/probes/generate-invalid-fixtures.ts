@@ -6,6 +6,11 @@ import path from 'node:path'
 const root = process.argv[2] ?? 'Q:/repos/ghc-proxy'
 const repo = process.argv[3] ?? 'Q:/repos/ghcp-wt/g0005'
 const { parseOpenAIChatPayload } = await import(root + '/src/ingest/validation/openai-chat.ts')
+const { normalizeChatRequestContext } = await import(root + '/src/core/capi/index.ts')
+const { OpenAIChatAdapter } = await import(root + '/src/adapters/openai-chat-adapter.ts')
+const { createServer } = await import(root + '/src/server.ts')
+const server = createServer({ logRequests: false })
+const app = server.app ?? server
 
 const u = c => ({ role: 'user', content: c })
 const base = () => ({ model: 'm', messages: [u('x')] })
@@ -126,7 +131,7 @@ add('tool-choice-name-empty-declared', { ...base(), tools: [{ type: 'function', 
 
 // ghcp validation deltas
 const deltaCases = []
-const addDelta = (name, body, expectedBody, deltaId, oracleOverride) => deltaCases.push({ name, body, expectedBody, deltaId, oracleOverride })
+const addDelta = (name, body, expectedBody, deltaId) => deltaCases.push({ name, body, expectedBody, deltaId })
 const validationError = (details, message = 'Invalid input') => ({
   error: {
     message: 'Invalid request payload',
@@ -178,25 +183,18 @@ addDelta('legacy-function-call-undeclared', { ...base(), function_call: { name: 
 addDelta('legacy-function-call-undeclared-with-functions', { ...base(), functions: [{ name: 'g' }], function_call: { name: 'f' } },
   validationError([[['function_call', 'name'], 'custom', 'function_call.name must reference a declared function']]), 'legacy-upgrade')
 addDelta('legacy-function-call-declared-with-tools', { ...base(), tools: [{ type: 'function', function: { name: 'f', parameters: {} } }], functions: [{ name: 'g' }], function_call: { name: 'g' } },
-  validationError([[['function_call', 'name'], 'custom', 'function_call.name must reference a declared function']]), 'legacy-upgrade',
-  { error: { message: 'Invalid request payload', type: 'invalid_request_error', param: 'openai.chat', details: [] } })
+  validationError([[['function_call', 'name'], 'custom', 'function_call.name must reference a declared function']]), 'legacy-upgrade')
 
 // Fixed messages / raw cases
 const rawCases = []
-const addRaw = (name, raw, kind, oracleBody, expectedBody, deltaId) =>
-  rawCases.push({ name, raw, kind, oracleBody, expectedBody, deltaId })
-addRaw('malformed-not-json', 'not json', 'bad-request', badRequest, badRequest)
-addRaw('malformed-empty', '', 'bad-request', badRequest, badRequest)
-addRaw('malformed-trailing', '{"model":"m","messages":[{"role":"user","content":"x"}]} xx', 'bad-request', badRequest, badRequest)
-addRaw('malformed-comment', '/*c*/{"model":"m","messages":[{"role":"user","content":"x"}]}', 'bad-request', badRequest, badRequest)
-addRaw('duplicate-top-level', '{"model":"","model":"m","messages":[{"role":"user","content":"x"}]}', 'bad-request', null, badRequest, 'chat-duplicate-keys')
-addRaw('duplicate-message', '{"model":"m","messages":[{"role":"user","content":"x","role":"assistant"}]}', 'bad-request', null, badRequest, 'chat-duplicate-keys')
-addRaw('ct-form', JSON.stringify(base()), 'content-type', {
-  error: { message: 'Invalid request payload', type: 'invalid_request_error', param: 'openai.chat', details: [
-    { path: ['model'], message: 'Invalid input: expected string, received undefined', code: 'invalid_type', expected: 'string' },
-    { path: ['messages'], message: 'Invalid input: expected array, received undefined', code: 'invalid_type', expected: 'array' },
-  ] },
-}, validationError([[[], 'invalid_type']]), 'chat-content-type')
+const addRaw = (name, raw, kind, expectedBody, deltaId) => rawCases.push({ name, raw, kind, expectedBody, deltaId })
+addRaw('malformed-not-json', 'not json', 'bad-request', badRequest)
+addRaw('malformed-empty', '', 'bad-request', badRequest)
+addRaw('malformed-trailing', '{"model":"m","messages":[{"role":"user","content":"x"}]} xx', 'bad-request', badRequest)
+addRaw('malformed-comment', '/*c*/{"model":"m","messages":[{"role":"user","content":"x"}]}', 'bad-request', badRequest)
+addRaw('duplicate-top-level', '{"model":"","model":"m","messages":[{"role":"user","content":"x"}]}', 'bad-request', badRequest, 'chat-duplicate-keys')
+addRaw('duplicate-message', '{"model":"m","messages":[{"role":"user","content":"x","role":"assistant"}]}', 'bad-request', badRequest, 'chat-duplicate-keys')
+addRaw('ct-form', JSON.stringify(base()), 'content-type', validationError([[[], 'invalid_type']]), 'chat-content-type')
 
 const contentTypes = {
   'ct-form': 'application/x-www-form-urlencoded',
@@ -207,10 +205,48 @@ fs.mkdirSync(outDir, { recursive: true })
 
 let failures = 0
 let count = 0
+const pointer = key => key.replaceAll('~', '~0').replaceAll('/', '~1')
+function diff(before, after, at = '') {
+  if (JSON.stringify(before) === JSON.stringify(after)) return []
+  if (before && after && typeof before === 'object' && typeof after === 'object' && !Array.isArray(before) && !Array.isArray(after)) {
+    return [
+      ...Object.keys(before).filter(key => !Object.hasOwn(after, key)).map(key => ({ op: 'remove', path: `${at}/${pointer(key)}` })),
+      ...Object.keys(after).flatMap(key => {
+        const child = `${at}/${pointer(key)}`
+        return Object.hasOwn(before, key) ? diff(before[key], after[key], child) : [{ op: 'add', path: child, value: after[key] }]
+      }),
+    ]
+  }
+  return [{ op: 'replace', path: at, value: after }]
+}
+
+function parseOracle(inputText) {
+  let payload
+  try {
+    payload = parseOpenAIChatPayload(JSON.parse(inputText))
+  } catch (error) {
+    if (!error?.body || !error?.status) throw error
+    return { status: error.status, body: error.body }
+  }
+  const requestContext = normalizeChatRequestContext(payload, new Headers())
+  const { payload: body } = new OpenAIChatAdapter().toCapiPlan(payload, { requestContext })
+  return { status: 200, body: JSON.parse(JSON.stringify(body)) }
+}
+
+async function httpErrorOracle(inputText, contentType) {
+  const response = await app.handle(new Request('http://127.0.0.1:4141/chat/completions', {
+    method: 'POST',
+    headers: contentType ? { 'content-type': contentType } : {},
+    body: new TextEncoder().encode(inputText),
+  }))
+  if (response.status !== 400) throw new Error(`Expected a local rejection, got ${response.status}`)
+  return await response.json()
+}
+
 function writeCase(name, inputText, contentType, kind, oracleBody, expectedBody, deltaId, oracleStatus = 400, expectedStatus = 400) {
   const oracleText = JSON.stringify(oracleBody)
   const expectedText = JSON.stringify(expectedBody)
-  const deltas = deltaId ? [{ id: deltaId, patch: [{ op: 'replace', path: '', value: expectedBody }] }] : []
+  const deltas = deltaId ? [{ id: deltaId, patch: diff(oracleBody, expectedBody) }] : []
   const meta = {
     contentType: contentType ?? null,
     kind,
@@ -248,74 +284,44 @@ for (const c of validationCases) {
 }
 
 for (const c of deltaCases) {
-  let oracleBody
-  if (c.oracleOverride) {
-    oracleBody = c.oracleOverride
-  } else {
-    try {
-      oracleBody = parseOpenAIChatPayload(structuredClone(c.body))
-    } catch (error) {
-      oracleBody = error?.body
-    }
-  }
-  writeCase(c.name, JSON.stringify(c.body), 'application/json', 'validation', oracleBody, c.expectedBody, c.deltaId)
+  const inputText = JSON.stringify(c.body)
+  const oracle = parseOracle(inputText)
+  writeCase(c.name, inputText, 'application/json', 'validation', oracle.body, c.expectedBody, c.deltaId, oracle.status)
 }
 
 for (const c of rawCases) {
-  let oracleBody = c.oracleBody
-  if (oracleBody === null) {
-    try {
-      oracleBody = parseOpenAIChatPayload(JSON.parse(c.raw))
-    } catch (error) {
-      oracleBody = error?.body
-    }
-  }
-  writeCase(c.name, c.raw, contentTypes[c.name] ?? 'application/json', c.kind, oracleBody, c.expectedBody, c.deltaId)
+  const contentType = contentTypes[c.name] ?? 'application/json'
+  const oracle = c.deltaId === 'chat-duplicate-keys'
+    ? parseOracle(c.raw)
+    : { status: 400, body: await httpErrorOracle(c.raw, contentType) }
+  writeCase(c.name, c.raw, contentType, c.kind, oracle.body, c.expectedBody, c.deltaId, oracle.status)
 }
 
 // Content-Type fixtures (valid JSON body, invalid/parity responses)
 const ctBase = JSON.stringify(base())
-writeCase('ct-missing', ctBase, null, 'validation', {
-  error: { message: 'Invalid request payload', type: 'invalid_request_error', param: 'openai.chat', details: [
-    { path: [], message: 'Invalid input: expected object, received undefined', code: 'invalid_type', expected: 'object' },
-  ] },
-}, {
+writeCase('ct-missing', ctBase, null, 'validation', await httpErrorOracle(ctBase, null), {
   error: { message: 'Invalid request payload', type: 'invalid_request_error', param: 'openai.chat', details: [
     { path: [], message: 'Invalid input: expected object, received undefined', code: 'invalid_type', expected: 'object' },
   ] },
 }, null)
-writeCase('ct-text', ctBase, 'text/plain', 'validation', {
-  error: { message: 'Invalid request payload', type: 'invalid_request_error', param: 'openai.chat', details: [
-    { path: [], message: 'Invalid input: expected object, received string', code: 'invalid_type', expected: 'object' },
-  ] },
-}, {
+writeCase('ct-text', ctBase, 'text/plain', 'validation', await httpErrorOracle(ctBase, 'text/plain'), {
   error: { message: 'Invalid request payload', type: 'invalid_request_error', param: 'openai.chat', details: [
     { path: [], message: 'Invalid input: expected object, received string', code: 'invalid_type', expected: 'object' },
   ] },
 }, null)
-writeCase('ct-text-malformed', 'not json', 'text/plain', 'validation', {
-  error: { message: 'Invalid request payload', type: 'invalid_request_error', param: 'openai.chat', details: [
-    { path: [], message: 'Invalid input: expected object, received string', code: 'invalid_type', expected: 'object' },
-  ] },
-}, {
+writeCase('ct-text-malformed', 'not json', 'text/plain', 'validation', await httpErrorOracle('not json', 'text/plain'), {
   error: { message: 'Invalid request payload', type: 'invalid_request_error', param: 'openai.chat', details: [
     { path: [], message: 'Invalid input: expected object, received string', code: 'invalid_type', expected: 'object' },
   ] },
 }, null)
-writeCase('ct-missing-malformed', 'not json', null, 'validation', {
-  error: { message: 'Invalid request payload', type: 'invalid_request_error', param: 'openai.chat', details: [
-    { path: [], message: 'Invalid input: expected object, received undefined', code: 'invalid_type', expected: 'object' },
-  ] },
-}, {
+writeCase('ct-missing-malformed', 'not json', null, 'validation', await httpErrorOracle('not json', null), {
   error: { message: 'Invalid request payload', type: 'invalid_request_error', param: 'openai.chat', details: [
     { path: [], message: 'Invalid input: expected object, received undefined', code: 'invalid_type', expected: 'object' },
   ] },
 }, null)
-writeCase('ct-titlecase-invalid', '{"model":"","messages":[{"role":"user","content":"x"}]}', 'Application/JSON', 'validation', {
-  error: { message: 'Invalid request payload', type: 'invalid_request_error', param: 'openai.chat', details: [
-    { path: [], message: 'Invalid input: expected object, received undefined', code: 'invalid_type', expected: 'object' },
-  ] },
-}, validationError([[['model'], 'too_small']]), 'chat-content-type')
+const titleCaseInput = '{"model":"","messages":[{"role":"user","content":"x"}]}'
+writeCase('ct-titlecase-invalid', titleCaseInput, 'Application/JSON', 'validation', await httpErrorOracle(titleCaseInput, 'Application/JSON'),
+  validationError([[['model'], 'too_small']]), 'chat-content-type')
 
 console.log(`generated ${count} invalid fixtures, failures=${failures}`)
 process.exit(failures === 0 ? 0 : 1)

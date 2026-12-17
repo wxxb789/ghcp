@@ -76,16 +76,7 @@ public sealed class JsonRewriteNode
         return FromEncoded(encoded);
     }
 
-    public static byte[] EncodeString(string text)
-    {
-        var buffer = new System.Buffers.ArrayBufferWriter<byte>(Math.Max(16, text.Length + 2));
-        using (var writer = new Utf8JsonWriter(buffer))
-        {
-            writer.WriteStringValue(text);
-        }
-
-        return buffer.WrittenSpan.ToArray();
-    }
+    public static byte[] EncodeString(string text) => JsonWireString.Encode(text);
 
     public JsonRewriteNode? FindProperty(string name)
     {
@@ -224,7 +215,7 @@ public sealed class JsonRewriteNode
 
             value = reader.TokenType switch
             {
-                JsonTokenType.String => reader.GetString(),
+                JsonTokenType.String => JsonWireString.Decode(ref reader),
                 JsonTokenType.Number => Encoding.UTF8.GetString(reader.ValueSpan),
                 JsonTokenType.True => "true",
                 JsonTokenType.False => "false",

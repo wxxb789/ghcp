@@ -15,21 +15,23 @@ bun run generate-invalid-fixtures.ts Q:/repos/ghc-proxy Q:/repos/ghcp-wt/g0005
 
 - `generate-request-fixtures.ts` imports `parseOpenAIChatPayload`,
   `normalizeChatRequestContext` and `OpenAIChatAdapter.toCapiPlan`; applies the handler's
-  `max_output_tokens` default; emits `CopilotChatWire/<case>.{in,oracle,out.chat,meta}.json` (100
+  `max_output_tokens` default; emits `CopilotChatWire/<case>.{in,oracle,out.chat,meta}.json` (101
   cases) and `bench/scenarios/s1/upstream.chat.{json,oracle.json,meta.json}`. Oracle output and
   expected output differ only by the documented deltas in `meta.deltas` (RFC 6902 patches):
   `chat-token-field` and `legacy-upgrade`. The generator treats `functions[*]` items without
   `parameters` by deriving the expected upgraded `tools` entry from the oracle original plus the
   legacy-upgrade delta (the zod schema accepts optional `functions[*].parameters`). Output:
-  `generated 100 request fixtures, failures=0`.
+  `generated 101 request fixtures, failures=0` (including `lone-surrogate`).
 - `generate-response-fixtures.ts` imports `OpenAIChatAdapter.fromCapiResponse`,
   `serializeStreamChunk`, `createChatCompletionsStrategy`, `runStrategy` and `sseAdapter`; emits
   `CopilotChatWire/response/<case>.{upstream,oracle,client}.{json,sse}` and `.meta.json` (35
   cases). `nonstream-nochoices` records oracle SSE `[]` and the `chat-response-no-choices` patch
   to the 500 error body. Output: `generated 35 response fixtures, failures=0`.
-- `generate-invalid-fixtures.ts` imports `parseOpenAIChatPayload` for oracle validation bodies and
-  emits `OpenAiChatProtocol/invalid/<case>.{in,oracle,error,meta}.json` (144 cases), including the
-  ghcp additions and Content-Type deltas. Output: `generated 144 invalid fixtures, failures=0`.
+- `generate-invalid-fixtures.ts` emits 144 cases. It uses `parseOpenAIChatPayload` for validation
+  and `OpenAIChatAdapter.toCapiPlan` for the 22 accepted requests, recording the shaped request with
+  `oracleStatus: 200`. Malformed requests and Content-Type rejections use Elysia `app.handle`.
+  The generated changes are property-level RFC 6902 patches, not root replacements.
+  Output: `generated 144 invalid fixtures, failures=0`.
 
 All oracle fixtures carry `meta.sources` with the ghc-proxy source lines reproduced and
 `meta.deltas` with allowed delta ids only; the CodecTests integrity assertions apply the patches in
@@ -56,6 +58,7 @@ bun run validation-probe.ts Q:/repos/ghc-proxy  # normalized output: validation-
 bun run validate-order-probe.ts Q:/repos/ghc-proxy
 bun run order-probe2.ts Q:/repos/ghc-proxy
 bun run ct-probe.ts Q:/repos/ghc-proxy > ct-probe.out.txt
+bun run bom-probe.ts Q:/repos/ghc-proxy
 ```
 
 - `validation-probe.clean.txt` records every zod rule, union flattening/dedup, `details` ordering
@@ -67,3 +70,6 @@ bun run ct-probe.ts Q:/repos/ghc-proxy > ct-probe.out.txt
   give root `invalid_type`; `Application/JSON` is not parsed (`undefined`);
   `application/x-www-form-urlencoded` is parsed as a form (`model`/`messages` missing);
   `application/json; charset=utf-8` is parsed as JSON.
+- `bom-probe.ts` reaches the empty-model `too_small` issue with a BOM-prefixed request, then
+  shapes a valid BOM-prefixed request as `{"model":"m","messages":[{"role":"user","content":"x"}]}`
+  without a BOM. The probe does not dispatch either request upstream.

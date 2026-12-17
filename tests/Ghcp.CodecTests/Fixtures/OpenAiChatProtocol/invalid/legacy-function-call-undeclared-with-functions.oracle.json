@@ -1,1 +1,1 @@
-{"model":"m","messages":[{"role":"user","content":"x"}],"functions":[{"name":"g"}],"function_call":{"name":"f"}}
+{"model":"m","messages":[{"role":"user","content":"x"}]}

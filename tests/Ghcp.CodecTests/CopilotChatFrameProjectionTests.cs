@@ -41,6 +41,11 @@ public sealed class CopilotChatFrameProjectionTests
         string expectedContentType = root.GetProperty("expectedContentType").GetString()!;
 
         byte[] upstreamBytes = await File.ReadAllBytesAsync(Path.Combine(directory, $"{caseName}.upstream.{upstreamKind}"), ct);
+        if (caseName == "stream-crlf")
+        {
+            await Assert.That(upstreamBytes.AsSpan().IndexOf("\r\n\r\n"u8) >= 0).IsTrue();
+        }
+
         DefaultHttpContext context = CreateContext();
         HttpResponse response = context.Response;
         if (requestStream)
@@ -206,6 +211,19 @@ public sealed class CopilotChatFrameProjectionTests
 
         string actual = Encoding.UTF8.GetString(((MemoryStream)context.Response.Body).ToArray());
         await Assert.That(actual).IsEqualTo("data: {\"id\":\"x\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"a\"},\"finish_reason\":null,\"logprobs\":null}]}\n\n");
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task MultilineProjectionKeepsEscapesAndEmitsOneDataLine(CancellationToken ct)
+    {
+        const string input = "data: {\"choices\":[{\"delta\":{\"role\":\"developer\",\"content\":\"a\\ud800\",\"tool_calls\":[\ndata: {\"function\":{\"arguments\":\"a\\udc00\"}}]},\"extra\":1}]}\n\ndata: [DONE]\n\n";
+        DefaultHttpContext context = CreateContext();
+        await using var upstream = new MemoryStream(Encoding.UTF8.GetBytes(input));
+
+        await CopilotChatResponseShaper.WriteStreamAsync(context.Response, upstream, ct);
+
+        const string expected = "data: {\"choices\":[{\"delta\":{\"content\":\"a\\ud800\",\"tool_calls\":[{\"function\":{\"arguments\":\"a\\udc00\"}}]}}]}\n\ndata: [DONE]\n\n";
+        await Assert.That(Encoding.UTF8.GetString(((MemoryStream)context.Response.Body).ToArray())).IsEqualTo(expected);
     }
 
     [Test, Timeout(10_000)]

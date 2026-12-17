@@ -14,23 +14,16 @@
       "patch": [
         {
           "op": "replace",
-          "path": "",
-          "value": {
-            "error": {
-              "message": "Invalid request payload",
-              "type": "invalid_request_error",
-              "param": "openai.chat",
-              "details": [
-                {
-                  "path": [
-                    "model"
-                  ],
-                  "message": "Invalid input",
-                  "code": "too_small"
-                }
-              ]
+          "path": "/error/details",
+          "value": [
+            {
+              "path": [
+                "model"
+              ],
+              "message": "Invalid input",
+              "code": "too_small"
             }
-          }
+          ]
         }
       ]
     }

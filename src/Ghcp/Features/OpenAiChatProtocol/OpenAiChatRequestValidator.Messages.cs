@@ -103,7 +103,7 @@ public sealed partial class OpenAiChatRequestValidator
         ValidateMessageContent(message, basePath, issues);
         if (role == "function")
         {
-            ValidateRequiredString(message.FindProperty("name"), Append(basePath, "name"), minimumLength: 1, issues);
+            ValidateNonEmptyString(message.FindProperty("name"), Append(basePath, "name"), issues);
         }
         else
         {
@@ -399,7 +399,7 @@ public sealed partial class OpenAiChatRequestValidator
                 continue;
             }
 
-            ValidateRequiredString(function.FindProperty("name"), [.. toolCallPath, "function", "name"], minimumLength: 1, issues);
+            ValidateNonEmptyString(function.FindProperty("name"), [.. toolCallPath, "function", "name"], issues);
             JsonRewriteNode? arguments = function.FindProperty("arguments");
             if (arguments is null || arguments.Kind != JsonRewriteNodeKind.StringValue)
             {
@@ -433,7 +433,7 @@ public sealed partial class OpenAiChatRequestValidator
             return;
         }
 
-        ValidateRequiredString(functionCall.FindProperty("name"), Append(functionCallPath, "name"), minimumLength: 1, issues);
+        ValidateNonEmptyString(functionCall.FindProperty("name"), Append(functionCallPath, "name"), issues);
         JsonRewriteNode? arguments = functionCall.FindProperty("arguments");
         if (arguments is null || arguments.Kind != JsonRewriteNodeKind.StringValue)
         {

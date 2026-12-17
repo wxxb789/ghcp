@@ -43,6 +43,7 @@ add('tool-msg-parts', { model: 'm', messages: [u('x'), asst(null, { tool_calls: 
 add('uid-plan', { model: 'm', messages: [u('x', { name: 'bob', tool_call_id: 'u1', extra: 3 })] })
 add('name-field', { model: 'm', messages: [u('x', { name: 'bob' })] })
 add('tc-extra', { model: 'm', messages: [u('x'), asst(null, { tool_calls: [{ id: 'a', type: 'function', index: 0, function: { name: 'f', arguments: '{}', z: 1 } }] })] })
+add('lone-surrogate', { model: 'm', messages: [u('a\ud800'), asst(null, { tool_calls: [{ id: 'a', type: 'function', function: { name: 'f\ud800', arguments: 'a\udc00' } }] })] })
 add('dev-role', { model: 'm', messages: [{ role: 'developer', content: 'd' }, sys('s'), u('x')] })
 add('dup-sys', { model: 'm', messages: [u('x'), sys('s2'), u('y')] })
 add('agent-turns', { model: 'm', messages: [u('x'), asst('y'), u('z')] })

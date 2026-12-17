@@ -92,7 +92,9 @@ public static class JsonRewriteParser
                             return null;
                         }
 
-                        string name = reader.GetString()!;
+                        int nameStart = (int)reader.TokenStartIndex;
+                        int nameLength = reader.ValueSpan.Length + 2;
+                        string name = JsonWireString.Decode(ref reader);
                         if (seen is not null && !seen.Add(name))
                         {
                             throw new DuplicateKeyException(name);
@@ -109,7 +111,7 @@ public static class JsonRewriteParser
                             return null;
                         }
 
-                        props.Add(new JsonRewriteProperty(name, value));
+                        props.Add(new JsonRewriteProperty(name, value, source.Slice(nameStart, nameLength)));
                     }
 
                     return null;
