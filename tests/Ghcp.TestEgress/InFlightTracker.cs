@@ -32,7 +32,11 @@ public sealed class InFlightTracker
         }
     }
 
-    public void Begin(Activity activity, string test)
+    /// <summary>
+    /// Tracks a started activity. <paramref name="afterSeal"/> marks a start that lands after the report
+    /// was sealed: the pending rule cannot see it, so the exit scan judges it from the live activity.
+    /// </summary>
+    public void Begin(Activity activity, string test, bool afterSeal = false)
     {
         ArgumentNullException.ThrowIfNull(activity);
         ArgumentNullException.ThrowIfNull(test);
@@ -44,7 +48,7 @@ public sealed class InFlightTracker
                 _empty = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
             }
 
-            _inFlight.Add(new Tracked(activity, test, _time.GetTimestamp()));
+            _inFlight.Add(new Tracked(activity, test, afterSeal, _time.GetTimestamp()));
         }
     }
 
@@ -128,5 +132,33 @@ public sealed class InFlightTracker
         return violations;
     }
 
-    private sealed record Tracked(Activity Activity, string Test, long StartedAt);
+    /// <summary>
+    /// The starts that landed after the seal and have not stopped yet, with their live activity: the exit
+    /// scan reads the peer tags the runtime sets on it right after the start callback returns.
+    /// </summary>
+    public IReadOnlyList<SealedActivity> SealedActivities()
+    {
+        SealedActivity[] snapshot;
+
+        lock (_gate)
+        {
+            snapshot =
+            [
+                .. _inFlight
+                    .Where(entry => entry.AfterSeal)
+                    .Select(entry => new SealedActivity(
+                        entry.Activity,
+                        entry.Test,
+                        _time.GetElapsedTime(entry.StartedAt).TotalMilliseconds
+                    )),
+            ];
+        }
+
+        return snapshot;
+    }
+
+    /// <summary>One post-seal start that was still running when a scan read the in-flight set.</summary>
+    public sealed record SealedActivity(Activity Activity, string Test, double ElapsedMs);
+
+    private sealed record Tracked(Activity Activity, string Test, bool AfterSeal, long StartedAt);
 }

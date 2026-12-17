@@ -52,6 +52,21 @@ public static class EgressClassifier
         };
     }
 
+    /// <summary>
+    /// Classifies an activity that is still running (the exit scan). The runtime sets the peer tags on the
+    /// live activity right after the start callback returns, so they are readable at process exit; an
+    /// activity without a target tag is unknown and is never allowed.
+    /// </summary>
+    public static EgressViolation? InFlight(System.Diagnostics.Activity activity, string test, double elapsedMs)
+    {
+        return KindOf(activity) switch
+        {
+            EgressKind.Connect when Tag(activity, "network.peer.address") is null => Unknown(test, elapsedMs),
+            EgressKind.Dns when Tag(activity, "dns.question.name") is null => Unknown(test, elapsedMs),
+            _ => Stopped(activity, test, elapsedMs),
+        };
+    }
+
     /// <summary>A connect is a violation unless it is a unix socket or its peer is a loopback address.</summary>
     public static EgressViolation? Connect(
         string test,
@@ -125,6 +140,9 @@ public static class EgressClassifier
 
         return IPAddress.TryParse(name, out var literal) && IPAddress.IsLoopback(literal);
     }
+
+    private static EgressViolation Unknown(string test, double elapsedMs) =>
+        new(test, EgressKind.Pending, "pending", "unknown, never completed", 0, null, null, elapsedMs);
 
     private static string? Tag(System.Diagnostics.Activity activity, string key)
     {

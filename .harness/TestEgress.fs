@@ -66,6 +66,9 @@ module TestEgress =
     let private lifecycleApiClass = "LifecycleApiCanaryTests"
     let private postSealStartClass = "PostSealStartCanaryTests"
     let private postSealLoopbackClass = "PostSealLoopbackCanaryTests"
+    let private postSealInFlightClass = "PostSealInFlightCanaryTests"
+    let private sessionSealClass = "SessionSealCanaryTests"
+    let private resultOverrideClass = "ResultOverrideCanaryTests"
 
     let private canaryClasses =
         [ loopbackClass
@@ -75,11 +78,17 @@ module TestEgress =
           earlyFinishClass
           lifecycleApiClass
           postSealStartClass
-          postSealLoopbackClass ]
+          postSealLoopbackClass
+          postSealInFlightClass
+          sessionSealClass
+          resultOverrideClass ]
 
     let private pendingMethod = "ConnectActivityIsNeverStopped"
     let private earlyFinishMethod = "EndSessionEarlyCannotHideViolation"
     let private postSealStartMethod = "ConnectAfterSealFailsTheProcess"
+    let private postSealInFlightMethod = "ConnectAfterSealThatNeverStopsFailsTheProcess"
+    let private sessionSealMethod = "AfterSessionRefusesToSealEarly"
+    let private resultOverrideMethod = "OverriddenResultCannotHideViolation"
     let private reverseDnsMethod = "ReverseLookupFails"
     let private postSealLoopbackMarker = "post-seal-loopback.txt"
 
@@ -335,7 +344,10 @@ module TestEgress =
             |> List.filter (fun methodName -> printed invocation testNetClass methodName "tcp 192.0.2.1:9")
 
         let totals = DotNet.summaryTotals (Output.nonEmptyLines invocation.Output)
-        let failedExactly = totals = Some(3, 3)
+
+        // The session-end hook fails the run on every recorded violation too, so TUnit's summary adds
+        // one session entry to the three failing tests.
+        let failedExactly = totals = Some(4, 4)
 
         let deniedFast =
             atTarget
@@ -350,7 +362,7 @@ module TestEgress =
               judge
                   prefix
                   "testnet-flagged"
-                  (invocation.ExitCode <> 0 && atTarget.Length = 3)
+                  (invocation.ExitCode = 10 && atTarget.Length = 3)
                   (sprintf "exit %d, %d connect violations at 192.0.2.1:9" invocation.ExitCode atTarget.Length)
           yield
               judge
@@ -385,7 +397,7 @@ module TestEgress =
         [ judge
               prefix
               "pending-flagged"
-              (invocation.ExitCode <> 0
+              (invocation.ExitCode = 10
                && pending.Length = 1
                && correct.Length = 1
                && printed invocation pendingClass pendingMethod "pending unknown, never completed")
@@ -459,12 +471,15 @@ module TestEgress =
                 && violation.Address = "unknown, never completed")
 
         let totals = DotNet.summaryTotals (Output.nonEmptyLines invocation.Output)
-        let failedExactly = totals = Some(1, 1)
+
+        // The pending violation fails this test through the framework hook, and the session-end hook fails
+        // the run on the same record, so TUnit's summary carries the test and one session entry.
+        let failedExactly = totals = Some(2, 2)
 
         [ judge
               prefix
               "early-finish-flagged"
-              (invocation.ExitCode <> 0
+              (invocation.ExitCode = 10
                && reported
                && pendingDuringSelfCheck.Length = 1
                && failedExactly
@@ -526,6 +541,88 @@ module TestEgress =
                   marker
                   loopback.ReportCount) ]
 
+    let private postSealInFlightCases (prefix: string) (invocation: Invocation) : CanaryCase list =
+        let reported =
+            printed invocation postSealInFlightClass postSealInFlightMethod "tcp 192.0.2.1:9"
+
+        let neverCompleted =
+            invocation.Output.Contains("after session seal, never completed", StringComparison.Ordinal)
+
+        [ judge
+              prefix
+              "post-seal-inflight-fails"
+              (invocation.ExitCode <> 0
+               && reported
+               && neverCompleted
+               && selfCheckPassed invocation
+               && invocation.ReportCount = 1)
+              (sprintf
+                  "exit %d, EGRESS line %b, never-completed message %b, %d reports"
+                  invocation.ExitCode
+                  reported
+                  neverCompleted
+                  invocation.ReportCount) ]
+
+    let private sessionSealCases (prefix: string) (invocation: Invocation) : CanaryCase list =
+        let reported =
+            printed invocation sessionSealClass sessionSealMethod "pending unknown, never completed"
+
+        let pending =
+            violationsOf invocation
+            |> List.filter (fun violation ->
+                violation.Kind = "pending"
+                && violation.Test = identity sessionSealClass sessionSealMethod
+                && violation.Address = "unknown, never completed")
+
+        // The body passes (its manual call throws and is caught); the session-end entry is the failure.
+        let totals = DotNet.summaryTotals (Output.nonEmptyLines invocation.Output)
+
+        [ judge
+              prefix
+              "session-seal-refused"
+              (invocation.ExitCode = 10
+               && reported
+               && pending.Length = 1
+               && totals = Some(2, 1)
+               && selfCheckPassed invocation
+               && invocation.ReportCount = 1)
+              (sprintf
+                  "exit %d, EGRESS line %b, %d pending in report, summary %A, %d reports"
+                  invocation.ExitCode
+                  reported
+                  pending.Length
+                  totals
+                  invocation.ReportCount) ]
+
+    let private resultOverrideCases (prefix: string) (invocation: Invocation) : CanaryCase list =
+        let atTarget =
+            violationsOf invocation
+            |> List.filter (fun violation ->
+                violation.Kind = "connect"
+                && violation.Test = identity resultOverrideClass resultOverrideMethod
+                && violation.Address = "192.0.2.1"
+                && violation.Port = 9)
+
+        let reported = printed invocation resultOverrideClass resultOverrideMethod "tcp 192.0.2.1:9"
+        let totals = DotNet.summaryTotals (Output.nonEmptyLines invocation.Output)
+
+        // The override keeps the test result green; only the session-end entry fails the run.
+        [ judge
+              prefix
+              "result-override-flagged"
+              (invocation.ExitCode = 10
+               && reported
+               && atTarget.Length = 1
+               && totals = Some(2, 1)
+               && selfCheckPassed invocation
+               && invocation.ReportCount = 1)
+              (sprintf
+                  "exit %d, %d violations, summary %A, %d reports"
+                  invocation.ExitCode
+                  atTarget.Length
+                  totals
+                  invocation.ReportCount) ]
+
     let private evaluateMode (mode: string) (invocations: Invocation list) (denied: bool) : CanaryCase list =
         let prefix = "egress." + mode
 
@@ -539,13 +636,32 @@ module TestEgress =
         let lifecycle = find lifecycleApiClass
         let postSealStart = find postSealStartClass
         let postSealLoopback = find postSealLoopbackClass
+        let postSealInFlight = find postSealInFlightClass
+        let sessionSeal = find sessionSealClass
+        let resultOverride = find resultOverrideClass
         let reverseDns = if denied then Some(find reverseDnsClass) else None
 
         let failing =
-            [ testNet; pending; blind; earlyFinish; postSealStart ] @ Option.toList reverseDns
+            [ testNet
+              pending
+              blind
+              earlyFinish
+              postSealStart
+              postSealInFlight
+              sessionSeal
+              resultOverride ]
+            @ Option.toList reverseDns
 
         let healthy =
-            [ find loopbackClass; testNet; pending; earlyFinish; lifecycle; postSealLoopback ]
+            [ find loopbackClass
+              testNet
+              pending
+              earlyFinish
+              lifecycle
+              postSealLoopback
+              postSealInFlight
+              sessionSeal
+              resultOverride ]
             @ Option.toList reverseDns
 
         let markerPath = Path.Combine(postSealLoopback.Directory, postSealLoopbackMarker)
@@ -562,6 +678,9 @@ module TestEgress =
           yield! blindnessCases prefix blind
           yield! earlyFinishCases prefix earlyFinish
           yield! postSealCases prefix postSealStart postSealLoopback marker
+          yield! postSealInFlightCases prefix postSealInFlight
+          yield! sessionSealCases prefix sessionSeal
+          yield! resultOverrideCases prefix resultOverride
           yield! lifecycleApiCases prefix lifecycle
           yield! reportCases prefix failing
           yield! selfCheckCases prefix healthy

@@ -6,8 +6,8 @@ namespace Ghcp.TestEgress.Canary;
 /// <summary>
 /// A TEST-NET-1 connect that starts after the session seal is a violation; the detector must fail the process
 /// at the stop that carries the peer, so the run exits non-zero with the EGRESS line. The attempt comes from a
-/// foreground thread that waits for the report file, so it is provably after the seal and the process cannot
-/// exit before it runs.
+/// foreground thread that waits for the detector's seal signal, so it is provably after the seal and the
+/// process cannot exit before it runs.
 /// </summary>
 public sealed class PostSealStartCanaryTests
 {

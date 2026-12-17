@@ -24,7 +24,7 @@ This table is the single source; `AGENTS.md` links here and goals name the subse
 | `build [--configuration Release]` | `dotnet build Ghcp.slnx` (locked restore, `-warnaserror`) | 0001 |
 | `test [--filter <expr>]` | JIT run of `Ghcp.CodecTests` and `Ghcp.HostTests` | 0001 |
 | `test --aot` | publishes `Ghcp.CodecTests` NativeAOT for the host RID into `artifacts/aot-tests/<rid>/`, runs it, and requires the same `total:` count as the JIT run with zero failures | 0002 |
-| `test-egress [--expect-denied]` | runs the `[Explicit]` canary suite `tests/Ghcp.TestEgress.Canary` JIT, then NativeAOT for the host RID: the loopback cases must pass with 0 violations, the TEST-NET-1 `192.0.2.1:9` cases (500 ms timeouts) must fail with exactly 3 attributed violations, a never-stopped test-owned connect activity must produce 1 `pending` violation, a reflection-disposed listener and an early session end must both fail the run, a non-loopback connect that starts after the session seal must fail the whole process while a loopback one is allowed, the lifecycle API must stay internal, failing runs must still leave a report, and the detector self-check must pass (24 cases). Denied mode (`--expect-denied` or `GHCP_TEST_EGRESS_EXPECT_DENIED=1`, set by the `egress-deny` job) also requires `network_unreachable` in under 1 s and a flagged reverse-DNS case (28 cases). `test` and `test --aot` additionally require one clean egress report per suite process (section "Test egress guard") | 0002b |
+| `test-egress [--expect-denied]` | runs the `[Explicit]` canary suite `tests/Ghcp.TestEgress.Canary` JIT, then NativeAOT for the host RID: the loopback cases must pass with 0 violations, the TEST-NET-1 `192.0.2.1:9` cases (500 ms timeouts) must fail with exactly 3 attributed violations, a never-stopped test-owned connect activity must produce 1 `pending` violation, a reflection-disposed listener and an early session end must both fail the run, a non-loopback connect that starts after the session seal must fail the whole process (whether it stops or is still running at exit) while a loopback one is allowed, a test cannot seal the session early through the public hook and a result override cannot hide its violation, the lifecycle API must stay internal, failing runs must still leave a report, and the detector self-check must pass (30 cases). Denied mode (`--expect-denied` or `GHCP_TEST_EGRESS_EXPECT_DENIED=1`, set by the `egress-deny` job) also requires `network_unreachable` in under 1 s and a flagged reverse-DNS case (34 cases). `test` and `test --aot` additionally require one clean egress report per suite process (section "Test egress guard") | 0002b |
 | `publish [--rid <rid>]` | `dotnet publish src/Ghcp -c Release -r <rid>` (default host RID); fails on any IL2xxx/IL3xxx; prints size and whether UI assets are embedded | 0001 |
 | `smoke [--rid <rid>] [--no-publish] [--require-ui]` | publishes ghcp + mock, runs the AOT smoke script; `--no-publish` reuses `artifacts/publish/<rid>`; `--require-ui` asserts `/dashboard` is 200 | 0001 (`--require-ui` from 0017) |
 | `mock [--port <p>] [--connect-proxy <p>] [--tls-front <p>]` | runs `Ghcp.MockUpstream`. `--connect-proxy` is a plain HTTP `CONNECT` stub that records each tunnel's target (used to prove `UpstreamProxyMode` routing); `--tls-front` adds the TLS-terminating front with the throwaway CA. With `GHCP_MOCK_CAPTURE_DIR` set (by `test` and `smoke`), every received upstream request is appended to `<dir>/*.jsonl` | 0001 (`--connect-proxy` 0004, `--tls-front` 0022) |
@@ -226,7 +226,9 @@ the full table):
   `dns.question.name`. Start tags are empty, and `ActivityStarted` runs in the caller's
   `ExecutionContext`.
 - An IP literal reaches `DnsLookup` only as a reverse (PTR) lookup.
-- A connect still in flight at exit has a start and no stop.
+- A connect still in flight at exit has a start and no stop. The start callback itself sees no tags,
+  but the runtime sets the peer tags on the live activity right after it returns, so a `ProcessExit`
+  sweep can classify an attempt whose stop never arrives.
 
 Design:
 
@@ -243,19 +245,26 @@ Design:
     in `ActivityStarted` identifies them (identity, not snapshot order), and they still count in the
     report counters;
   - the lifecycle entry points (`Start`, `SelfCheckAsync`, `DrainViolations`, `FinishSessionAsync`)
-    are `internal`, and a violation that no after-test hook reported fails every later session-end
-    call;
-  - an attempt that starts after the seal cannot be classified at start (the runtime's start tags are
-    empty), so its stop is classified inside the same lock that seals the report: an allowed peer is
-    ignored, and a non-loopback peer prints the `EGRESS` line to stderr and calls
-    `Environment.FailFast` naming the endpoint and "after session seal". The process dies whatever
-    the session-end path is doing, so it cannot exit 0 over a late attempt;
+    are `internal`, and every recorded violation fails the session, so ending it early or overriding
+    a test result cannot hide one;
+  - a start after the seal is tracked, flagged as post-seal. The start callback runs before the
+    runtime writes the peer tags, so its stop is classified inside the same lock that seals the
+    report: an allowed peer is ignored, and a non-loopback peer prints the `EGRESS` line to stderr
+    and calls `Environment.FailFast` naming the endpoint and "after session seal". A start whose stop
+    never arrives is judged by the `ProcessExit` scan of the still-running flagged entries, which
+    reads the same tags from the live activity; an entry whose target tag has not landed yet is
+    unknown and fails with "after session seal, never completed". The process dies whatever the
+    session-end path is doing, so it cannot exit 0 over a late attempt;
   - `[AfterEvery(Test)]` fails the test that made a violation. A test that calls the public hook from
     its body cannot drain its own violation: the drain requires TUnit's after-test result, which is
     null while the body runs, so the call throws before touching state and the framework's own hook
     still reports it;
-  - `[After(TestSession)]` runs the pending rule, writes the report, then fails every violation that
-    no after-test hook reported.
+  - `[After(TestSession)]` runs the pending rule, writes the report, then fails every violation the
+    session recorded, drained or not, so a result override (`TestContext.Execution.OverrideResult`)
+    or a test-owned after-hook cannot keep a violating test green. The hook takes TUnit's
+    `TestSessionContext` and refuses unless that context is the ambient one and no test is current,
+    so a test that awaits the public method from its body cannot seal the session early and leave a
+    later attempt outside the report.
 
   Every test project references it (`egress-guard`). TUnit's source generator emits the hook
   registration into the referenced library's assembly and TUnit loads it under JIT and NativeAOT
@@ -283,8 +292,9 @@ Design:
   `pending_connects`), written before the session hook throws. `test` and `test --aot` require
   exactly one report per suite, with `self_check: passed` and no violations, so enforcement does not
   depend on how TUnit treats a throwing hook. The written report is the pre-guard snapshot, so the
-  exit code is the authority for anything after the seal: a non-loopback stop kills the process
-  (fail-fast) and a loopback or unix stop is allowed.
+  exit code is the authority for anything after the seal: a non-loopback stop, and a post-seal start
+  that is still running at exit, kill the process (fail-fast), while a loopback or unix peer is
+  allowed.
 - Telemetry: Microsoft.Testing.Platform telemetry runs in-process and would be flagged.
   - `DotNet.fs` and `ci.yml` set `TESTINGPLATFORM_TELEMETRY_OPTOUT=1` next to
     `DOTNET_CLI_TELEMETRY_OPTOUT=1`, and `WF.telemetry-env` requires both.
@@ -298,31 +308,39 @@ Design:
   `test-egress` publishes the canary NativeAOT for the host RID into
   `artifacts/test-egress-canary/<rid>/` with `--no-restore` (the earlier locked solution restore
   placed the ILCompiler packs), runs each class JIT and AOT with a per-class report directory under
-  `artifacts/test-egress/canary/<rid>/`, and judges 24 default cases (28 in denied mode): loopback
+  `artifacts/test-egress/canary/<rid>/`, and judges 30 default cases (34 in denied mode): loopback
   clean, TEST-NET flagged/attributed/test-failed, pending flagged, report-on-failure, self-check,
-  three tamper cases, and two post-seal cases: a reflection-disposed listener must fail with `egress
+  three tamper cases, and three post-seal cases: a reflection-disposed listener must fail with `egress
   detector blind` and `self_check: failed`; an early session end must still fail on the activity
   started through the finalization gate (the report carries it pending, the framework hook prints
   its `EGRESS` line, and the test that called the public hook itself fails); the lifecycle entry
-  points must not be public; a foreground thread that waits for the report file and then connects
-  to `192.0.2.1:9` must kill the process with the `EGRESS` line and an "after session seal" fail-fast
-  message, and the same thread connecting to a loopback listener must exit 0 with a clean report and
-  a marker proving the attempt ran. The gate is a reflection-set one-shot `Func<Task>` the
-  finalization self-check awaits, so the seal window is proved without a sleep. Denied mode adds
-  `denied-fast` (every TEST-NET violation is `network_unreachable` under 1 s) and
-  `reverse-dns-flagged`.
+  points must not be public. A foreground thread waits for the detector's one-shot seal signal (a
+  canary-only reflection seam invoked right after the report is published, so no sleep and no
+  filesystem change notification): a connect to `192.0.2.1:9` must kill the process with the
+  `EGRESS` line and an "after session seal" fail-fast message, a loopback connect must exit 0 with
+  a clean report and a marker proving the attempt ran, and a start that never stops must be killed
+  at process exit with "after session seal, never completed". That last one, and the session-seal
+  proof below, use a test-owned activity instead of a packet, so they hold on every RID and inside
+  the namespace. The gate is a reflection-set one-shot `Func<Task>` the finalization
+  self-check awaits, so the seal window is proved without a sleep. Two more cases cover the public
+  session hook (awaiting it from a test body must refuse, and the test's later attempt must still be
+  reported pending) and `TestContext.Execution.OverrideResult` (the test stays green and the session
+  still fails on its violation). Denied mode adds `denied-fast` (every TEST-NET violation is
+  `network_unreachable` under 1 s) and `reverse-dns-flagged`.
 - Limits:
   - not seen: native code (P/Invoke, WinHTTP, WAM, msalruntime), QUIC/HTTP3 (msquic), child
     processes, unconnected UDP `SendTo`, foreign socket handles;
   - violations from work without a flowing `ExecutionContext` are `<no test context>` and still fail
     the run.
-  - a start after the seal whose stop never arrives has no peer tags, so it cannot be classified;
-    the runtime reports the peer only on stop. A foreground thread that starts and completes after
-    the seal is covered (fail-fast at its stop), and the process-exit case is not visible.
+  - a post-seal start is judged from the tags the runtime puts on the live activity: at its stop, or
+    at process exit when no stop arrives. An activity whose target tag has not landed by the time
+    the exit scan runs is unknown and fails, so the scan is fail-closed; it cannot name a peer that
+    the runtime never tagged.
   - in-process tampering: a test that can run arbitrary code can always subvert an in-process check
     (reflection can dispose the listener or call internal members, and an earlier listener can take
     the sampling, and a test-owned after-test hook can call the public hook in a finished phase).
-    The session-end re-check, the internal lifecycle surface and the tamper canaries narrow it; the
+    The session-end re-check, the internal lifecycle surface, the framework-context guard on both
+    public hooks and the tamper canaries narrow it; the
     kernel-level `egress-deny` job is the backstop.
 
   The Linux `egress-deny` job backstops native code, QUIC and child processes. Windows-only native
