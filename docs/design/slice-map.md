@@ -74,8 +74,8 @@ src/Ghcp/
     UpstreamCredentials/               IUpstreamBearerSource UpstreamBearer (consumed by UpstreamDispatcher, implemented by CopilotBearerSource & M365)
     LoopbackPeer/                      LoopbackPeer.IsLoopback(IPAddress?) pure predicate (no I/O; the 403 filter is the
                                        `LoopbackPeerGuard` Feature slice)
-    JsonText/                          JsonText.TryReadString/TryReadName: an STJ lone-surrogate unescape becomes the
-                                       owning slice's controlled error (0004)
+    JsonText/                          JsonText.TryReadString/TryReadName/TryNameEquals: an STJ lone-surrogate
+                                       unescape becomes the owning slice's controlled error (0004)
     GhcpVersion/                       informational version shared by the startup banner and /health
     Decisions/                         DecisionQuestionSet (the decisions IR shared by Decisions/SystemOne slices and wires)
   Features/

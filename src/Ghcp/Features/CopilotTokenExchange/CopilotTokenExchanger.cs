@@ -183,14 +183,22 @@ public static class CopilotTokenExchanger
 
         while (reader.Read() && reader.TokenType == JsonTokenType.PropertyName)
         {
-            if (reader.ValueTextEquals("token"))
+            if (!JsonText.TryNameEquals(ref reader, "token", out bool isToken)
+                || !JsonText.TryNameEquals(ref reader, "expires_at", out bool isExpiresAt)
+                || !JsonText.TryNameEquals(ref reader, "refresh_in", out bool isRefreshIn)
+                || !JsonText.TryNameEquals(ref reader, "endpoints", out bool isEndpoints))
+            {
+                return null;
+            }
+
+            if (isToken)
             {
                 if (!reader.Read() || !JsonText.TryReadString(ref reader, out token))
                 {
                     return null;
                 }
             }
-            else if (reader.ValueTextEquals("expires_at"))
+            else if (isExpiresAt)
             {
                 if (!reader.Read() || reader.TokenType != JsonTokenType.Number || !TryReadSaturatedInt64(ref reader, out long parsedExpiresAt))
                 {
@@ -199,7 +207,7 @@ public static class CopilotTokenExchanger
 
                 expiresAtUnix = parsedExpiresAt;
             }
-            else if (reader.ValueTextEquals("refresh_in"))
+            else if (isRefreshIn)
             {
                 if (!reader.Read() || reader.TokenType != JsonTokenType.Number || !TryReadSaturatedInt64(ref reader, out long parsedRefreshIn))
                 {
@@ -208,7 +216,7 @@ public static class CopilotTokenExchanger
 
                 refreshIn = parsedRefreshIn;
             }
-            else if (reader.ValueTextEquals("endpoints"))
+            else if (isEndpoints)
             {
                 if (!reader.Read())
                 {
@@ -227,7 +235,12 @@ public static class CopilotTokenExchanger
 
                 while (reader.Read() && reader.TokenType == JsonTokenType.PropertyName)
                 {
-                    if (reader.ValueTextEquals("api"))
+                    if (!JsonText.TryNameEquals(ref reader, "api", out bool isApi))
+                    {
+                        return null;
+                    }
+
+                    if (isApi)
                     {
                         if (!reader.Read())
                         {

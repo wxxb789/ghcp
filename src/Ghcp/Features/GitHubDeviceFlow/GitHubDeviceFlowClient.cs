@@ -439,28 +439,37 @@ public sealed partial class GitHubDeviceFlowClient
 
         while (reader.Read() && reader.TokenType == JsonTokenType.PropertyName)
         {
-            if (reader.ValueTextEquals("device_code"))
+            if (!JsonText.TryNameEquals(ref reader, "device_code", out bool isDeviceCode)
+                || !JsonText.TryNameEquals(ref reader, "user_code", out bool isUserCode)
+                || !JsonText.TryNameEquals(ref reader, "verification_uri", out bool isVerificationUri)
+                || !JsonText.TryNameEquals(ref reader, "expires_in", out bool isExpiresIn)
+                || !JsonText.TryNameEquals(ref reader, "interval", out bool isInterval))
+            {
+                return false;
+            }
+
+            if (isDeviceCode)
             {
                 if (!reader.Read() || !JsonText.TryReadString(ref reader, out deviceCode))
                 {
                     return false;
                 }
             }
-            else if (reader.ValueTextEquals("user_code"))
+            else if (isUserCode)
             {
                 if (!reader.Read() || !JsonText.TryReadString(ref reader, out userCode))
                 {
                     return false;
                 }
             }
-            else if (reader.ValueTextEquals("verification_uri"))
+            else if (isVerificationUri)
             {
                 if (!reader.Read() || !JsonText.TryReadString(ref reader, out verificationUri))
                 {
                     return false;
                 }
             }
-            else if (reader.ValueTextEquals("expires_in"))
+            else if (isExpiresIn)
             {
                 if (!reader.Read() || reader.TokenType != JsonTokenType.Number || !reader.TryGetInt32(out expiresIn) || expiresIn <= 0)
                 {
@@ -469,7 +478,7 @@ public sealed partial class GitHubDeviceFlowClient
 
                 hasExpiresIn = true;
             }
-            else if (reader.ValueTextEquals("interval"))
+            else if (isInterval)
             {
                 if (!reader.Read() || reader.TokenType != JsonTokenType.Number || !reader.TryGetInt32(out interval) || interval < 0)
                 {
@@ -513,7 +522,13 @@ public sealed partial class GitHubDeviceFlowClient
 
             while (reader.Read() && reader.TokenType == JsonTokenType.PropertyName)
             {
-                if (reader.ValueTextEquals("access_token"))
+                if (!JsonText.TryNameEquals(ref reader, "access_token", out bool isAccessToken)
+                    || !JsonText.TryNameEquals(ref reader, "error", out bool isError))
+                {
+                    return new PollParseResult(null, null, Malformed: true);
+                }
+
+                if (isAccessToken)
                 {
                     if (!reader.Read())
                     {
@@ -532,7 +547,7 @@ public sealed partial class GitHubDeviceFlowClient
                         return new PollParseResult(null, null, Malformed: true);
                     }
                 }
-                else if (reader.ValueTextEquals("error"))
+                else if (isError)
                 {
                     if (!reader.Read())
                     {
@@ -586,7 +601,12 @@ public sealed partial class GitHubDeviceFlowClient
 
         while (reader.Read() && reader.TokenType == JsonTokenType.PropertyName)
         {
-            if (reader.ValueTextEquals("login"))
+            if (!JsonText.TryNameEquals(ref reader, "login", out bool isLogin))
+            {
+                return false;
+            }
+
+            if (isLogin)
             {
                 if (!reader.Read() || !JsonText.TryReadString(ref reader, out login))
                 {

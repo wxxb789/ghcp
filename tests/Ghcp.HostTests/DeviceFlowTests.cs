@@ -379,6 +379,59 @@ public sealed class DeviceFlowTests
     }
 
     [Test, Timeout(10_000)]
+    [Arguments("device-code")]
+    [Arguments("poll")]
+    [Arguments("user")]
+    public async Task LoneSurrogatePropertyNameInTheGitHubResponsesIsAControlledError(string flow, CancellationToken ct)
+    {
+        string tempDir = HostFixture.NewTempDirectory("ghcp-device-surrogate-key-" + flow);
+        try
+        {
+            var clock = new FakeTimeProvider(new DateTimeOffset(2026, 12, 16, 0, 0, 0, TimeSpan.Zero));
+            var env = new TestHostEnvironment(tempDir, new() { ["GHCP_HOME"] = tempDir });
+
+            var handler = new DelegateHttpHandler((req, _) => Task.FromResult(req.RequestUri!.AbsolutePath switch
+            {
+                "/login/device/code" => flow == "device-code"
+                    ? JsonResponse("""{"\uD800\uD800\uD800":1,"device_code":"dev-1","user_code":"CODE","verification_uri":"https://github.test/login/device","expires_in":900,"interval":30}""")
+                    : JsonResponse("""{"device_code":"dev-1","user_code":"CODE","verification_uri":"https://github.test/login/device","expires_in":900,"interval":30}"""),
+                "/login/oauth/access_token" => flow switch
+                {
+                    "poll" => JsonResponse("""{"\uD800\uD800\uD800":1,"access_token":"ghu_FAKE_surrogate_key_0001"}"""),
+                    _ => JsonResponse("""{"access_token":"ghu_FAKE_surrogate_key_login_0001"}"""),
+                },
+                "/user" when flow == "user" => JsonResponse("""{"\uD800\uD800\uD800":1,"login":"octocat"}"""),
+                _ => new HttpResponseMessage(HttpStatusCode.NotFound),
+            }));
+
+            using var outWriter = new StringWriter();
+            using var errWriter = new StringWriter();
+            int exit = await AuthCommand.RunAsync(
+                new AuthCommandOptions(null, false, false, GitHubBase.AbsoluteUri, GitHubApiBase.AbsoluteUri),
+                env, clock, outWriter, errWriter, primaryHandlerFactory: () => handler, cancellationToken: ct);
+            await Assert.That(exit).IsEqualTo(1);
+
+            string expected = flow switch
+            {
+                "device-code" => "ghcp: Failed to get device code: response is missing required fields.",
+                "poll" => "ghcp: Device authorization failed: malformed response from GitHub.",
+                _ => "ghcp: Failed to verify GitHub user: response does not contain login.",
+            };
+            using (var reader = new StringReader(errWriter.ToString()))
+            {
+                await Assert.That(reader.ReadLine()).IsEqualTo(expected);
+                await Assert.That(reader.ReadLine()).IsNull();
+            }
+
+            await Assert.That(File.Exists(GitHubTokenStore.CredentialsPath(tempDir))).IsFalse();
+        }
+        finally
+        {
+            DeleteDirectory(tempDir);
+        }
+    }
+
+    [Test, Timeout(10_000)]
     public async Task MalformedJsonPollAndUser401AndDeviceCodeFailureWriteNothing(CancellationToken ct)
     {
         string tempDir = HostFixture.NewTempDirectory("ghcp-device-test");

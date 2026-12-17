@@ -5,8 +5,9 @@ namespace Ghcp.Kernel.JsonText;
 /// <summary>
 /// Reads JSON text without letting a lone UTF-16 surrogate escape as `InvalidOperationException`:
 /// System.Text.Json accepts the escape while parsing and refuses to transcode it on the first unescape
-/// (`JsonElement.GetString`, `JsonProperty.Name`, `Utf8JsonReader.GetString`). Each owner maps a false
-/// result to its own controlled error, so a hostile payload never reaches the process boundary.
+/// (`JsonElement.GetString`, `JsonProperty.Name`, `Utf8JsonReader.GetString`,
+/// `Utf8JsonReader.ValueTextEquals`). Each owner maps a false result to its own controlled error, so a
+/// hostile payload never reaches the process boundary.
 /// </summary>
 public static class JsonText
 {
@@ -57,6 +58,24 @@ public static class JsonText
         try
         {
             name = property.Name;
+            return true;
+        }
+        catch (InvalidOperationException)
+        {
+            return false;
+        }
+    }
+
+    /// <summary>
+    /// False when the current property name cannot be compared with <paramref name="expected"/> because
+    /// its unescaped text is not valid UTF-16. <paramref name="equals"/> is false unless returned true.
+    /// </summary>
+    public static bool TryNameEquals(ref Utf8JsonReader reader, string expected, out bool equals)
+    {
+        equals = false;
+        try
+        {
+            equals = reader.ValueTextEquals(expected);
             return true;
         }
         catch (InvalidOperationException)

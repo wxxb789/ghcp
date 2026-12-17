@@ -242,6 +242,10 @@ public sealed partial class CopilotBearerSource : IUpstreamBearerSource, IAsyncD
         {
             LogOnDemandRefreshFailed(_logger, ex.Message);
         }
+        catch (Exception ex)
+        {
+            LogOnDemandRefreshFailed(_logger, $"unexpected {ex.GetType().Name}");
+        }
         finally
         {
             lock (_gate)
@@ -358,19 +362,29 @@ public sealed partial class CopilotBearerSource : IUpstreamBearerSource, IAsyncD
             }
             catch (CopilotTokenExchangeException ex)
             {
-                TaskCompletionSource? signal = null;
-                lock (_gate)
-                {
-                    if (_scheduleRevision == revision)
-                    {
-                        signal = SetScheduleDelayLocked(FailureRetryDelay);
-                    }
-                }
-
-                signal?.TrySetResult();
+                ScheduleFailureRetry(revision);
                 LogScheduledRefreshFailed(_logger, ex.Message, (int)FailureRetryDelay.TotalSeconds);
             }
+            catch (Exception ex)
+            {
+                ScheduleFailureRetry(revision);
+                LogScheduledRefreshFailed(_logger, $"unexpected {ex.GetType().Name}", (int)FailureRetryDelay.TotalSeconds);
+            }
         }
+    }
+
+    private void ScheduleFailureRetry(long revision)
+    {
+        TaskCompletionSource? signal = null;
+        lock (_gate)
+        {
+            if (_scheduleRevision == revision)
+            {
+                signal = SetScheduleDelayLocked(FailureRetryDelay);
+            }
+        }
+
+        signal?.TrySetResult();
     }
 
     private bool DeadlineReached(long revision)
