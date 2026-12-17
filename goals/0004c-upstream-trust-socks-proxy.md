@@ -237,7 +237,18 @@ Corporate networks that intercept TLS or allow egress only through SOCKS5 must b
      - `git grep -nE "X509Store|DangerousAcceptAnyServerCertificateValidator|ServerCertificateCustomValidationCallback|SslCertificateTrust|AllowUnknownCertificateAuthority|CertificateChainPolicy[[:space:]]*\??=|ServerCertificateChain|SslStreamCertificateContext\.Create\([^)]*," -- src tools tests ":(exclude)tests/Ghcp.HostTests/Platform/TrustStoreSnapshot.cs"`;
      - `git grep -nE "X509VerificationFlags\." -- src`. This one is `src` only, so tests may assert
        `VerificationFlags == X509VerificationFlags.NoFlag`;
-     - `git grep -nE "OpenFlags\.(ReadWrite|MaxAllowed)|\bstore\.(Add|AddRange|Remove|RemoveRange)\(" -- tests/Ghcp.HostTests/Platform/TrustStoreSnapshot.cs`.
+     - The snapshot shape rules are enforced by `trust-guard` (not keyed on a receiver variable name):
+       an `OpenFlags` token may appear only as `OpenFlags.ReadOnly` (so `ReadWrite`, `MaxAllowed`, casts
+       such as `(OpenFlags)1` and `Enum.Parse<OpenFlags>` fail); the three-argument `X509Store(`
+       constructor is banned; `X509Store` may appear only as
+       `using var store = new X509Store(name, location);` (so `new X509Store(...).Add(c)` and any other
+       binding fail); and `.Add(`/`.AddRange(`/`.Remove(`/`.RemoveRange(`/`.Import(` are banned on every
+       receiver except the allowlisted local collections `thumbprints`, `_testCertificates` and
+       `result._testCertificates`. In `src` and the snapshot file, `trust-guard` also bans
+       `\uXXXX`/`\UXXXXXXXX` escapes outside string and char literals (identifier obfuscation). The
+       corresponding ban grep
+       `git grep -nE "OpenFlags\.(ReadWrite|MaxAllowed)|\(OpenFlags\)|new X509Store\([^)]*,[^)]*,|\.(Add|AddRange|Remove|RemoveRange|Import)\(" -- tests/Ghcp.HostTests/Platform/TrustStoreSnapshot.cs | grep -vE "thumbprints\.Add\(|result\._testCertificates\.Add\("`
+       prints 0 lines.
    - On win-x64, locally and in CI, the `TrustStoreSnapshot` assertions pass. The evidence records the four
      thumbprint-set counts before and after.
    - Allowlist greps (each prints exactly the listed files, nothing else):
