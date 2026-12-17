@@ -237,6 +237,12 @@ Design:
     registration check pass, and a disposed listener is caught;
   - the session-end re-check repeats the probe, a loopback connect and a `localhost` lookup before
     writing the report, so a listener that goes blind part-way through a run still fails the session;
+    the in-flight snapshot is read only after that re-check and inside the lock that seals the report,
+    so an activity that starts in between is either classified or reported `pending` and one that
+    starts after the seal is itself a `pending` violation (`error: started_after_report`);
+  - the re-check's own connect and lookup never enter the in-flight set: an `AsyncLocal` marker read
+    in `ActivityStarted` identifies them (identity, not snapshot order), and they still count in the
+    report counters;
   - the lifecycle entry points (`Start`, `SelfCheckAsync`, `DrainViolations`, `FinishSessionAsync`)
     are `internal`, and a violation recorded after the report is written fails the session from the
     second call;
@@ -260,15 +266,19 @@ Design:
   target `unknown, never completed` and the test from the start context. The wait is
   `WaitAsync(250 ms, TimeProvider)`, tested with `FakeTimeProvider`. The 250 ms and 5 s bounds are
   fail-closed infrastructure limits, not test sleeps. The canary proves the rule with a test-owned
-  activity of the same source name that never stops (no packet).
+  activity of the same source name that never stops (no packet). The snapshot is taken after the
+  finalization self-check and under the same lock as the callbacks that feed it, so there is no
+  window between the snapshot and the seal: a start before the seal is completed or pending, a start
+  after it is recorded at start (`error: started_after_report`) and fails the next session-end call.
 - Canary tests catch their expected connect exception and pass without a detector, so only the
   `[AfterEvery(Test)]` hook can fail them, and the failure reason contains the `EGRESS` line.
 - Report: `$GHCP_TEST_EGRESS_DIR/<assembly>-<pid>.json` (`schema_version: 1`, including
   `pending_connects`), written before the session hook throws. `test` and `test --aot` require
   exactly one report per suite, with `self_check: passed` and no violations, so enforcement does not
   depend on how TUnit treats a throwing hook. A violation recorded after the report was written (an
-  early session end) fails the session through the exception and exit code; the written report is
-  the pre-guard snapshot, so the exit code is the authority for that path.
+  early session end, or any activity that starts after the seal) fails the session through the
+  exception and exit code; the written report is the pre-guard snapshot, so the exit code is the
+  authority for that path.
 - Telemetry: Microsoft.Testing.Platform telemetry runs in-process and would be flagged.
   - `DotNet.fs` and `ci.yml` set `TESTINGPLATFORM_TELEMETRY_OPTOUT=1` next to
     `DOTNET_CLI_TELEMETRY_OPTOUT=1`, and `WF.telemetry-env` requires both.
@@ -285,9 +295,12 @@ Design:
   `artifacts/test-egress/canary/<rid>/`, and judges 20 default cases (24 in denied mode): loopback
   clean, TEST-NET flagged/attributed/test-failed, pending flagged, report-on-failure, self-check,
   and three tamper cases: a reflection-disposed listener must fail with `egress detector blind` and
-  `self_check: failed`, an early session end must still fail on the violation recorded after the
-  report, and the lifecycle entry points must not be public. Denied mode adds `denied-fast` (every
-  TEST-NET violation is `network_unreachable` under 1 s) and `reverse-dns-flagged`.
+  `self_check: failed`; an early session end must still fail on the violation recorded after the
+  report, and its report must carry the activity started through the finalization gate, with the
+  hook printing the start-after-seal line; and the lifecycle entry points must not be public. The
+  gate is a reflection-set one-shot `Func<Task>` the finalization self-check awaits, so the seal
+  window is proved without a sleep. Denied mode adds `denied-fast` (every TEST-NET violation is
+  `network_unreachable` under 1 s) and `reverse-dns-flagged`.
 - Limits:
   - not seen: native code (P/Invoke, WinHTTP, WAM, msalruntime), QUIC/HTTP3 (msquic), child
     processes, unconnected UDP `SendTo`, foreign socket handles;

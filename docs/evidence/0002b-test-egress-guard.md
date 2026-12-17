@@ -19,16 +19,18 @@ The round-1 logs (the implementation, generated while it was uncommitted at `f31
 `9f160ca`; the round-2 logs (the r1 hardening, generated while it was uncommitted at `9f160ca`)
 record `6e12ef2`; the regenerated `hook-noop` and `tracker-bound` logs ran against `6e12ef2`. Every
 `MUT.old-text` comparison therefore resolves against a commit that exists and carries the logged
-line.
+line. The two review-r3 logs (`seal-pending-dropped`, `sealed-start-dropped`) were generated with
+the r3 fix uncommitted at `9b16185`, so their header reads `9b16185… (dirty)`; as in round 1, the
+operator replaces ` (dirty)` with the SHA of the fix commit that carries the logged line.
 
 ## Gate runs
 
 | Command | Exit | Result |
 |---|---|---|
-| `env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet fsi build.fsx gate` (final code, human output) | 0 | `GATE: PASS`, 19 passed, 0 failed, 0 skipped (273.20 s): `build`, `format`, `harness-compile`, 10 guards 0 findings (`egress-guard` 4 test projects), `secrets` (`no leaks`), `self-test` (112 guard cases), `test` (codec 131/0, host 146/0, each `egress: 0 violations, 2 loopback connects, 0 pending, self-check passed`), `test-aot` (JIT 131/0, AOT 131/0, 30.34 MB, same egress detail), `test-egress` (20 cases, 0 failed (default mode) [79.58 s]), `smoke` (16 checks) |
+| `env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet fsi build.fsx gate` (review-r3 final code, human output) | 0 | `GATE: PASS`, 19 passed, 0 failed, 0 skipped (187.98 s): `build`, `format`, `harness-compile`, 10 guards 0 findings (`egress-guard` 4 test projects), `secrets` (`no leaks`), `self-test` (112 guard cases), `test` (codec 131/0, host 146/0, each `egress: 0 violations, 2 loopback connects, 0 pending, self-check passed` [12.06 s]), `test-aot` (JIT 131/0, AOT 131/0, 30.34 MB, same egress detail [59.83 s]), `test-egress` (20 cases, 0 failed (default mode) [65.93 s]; `early-finish-flagged` has 1 pending in the report and the after-seal line), `smoke` (16 checks) |
 | `env -u CI dotnet fsi build.fsx self-test` (inside the gate) | 0 | `SELF-TEST: PASS (112 cases)`; the 12 new 0002b cases are the `egress-guard.*`, `egress-report.*`, `workflow-guard.fail-egress-*` and `workflow-guard.fail-testingplatform-telemetry` lines (two of them back the `harness-ignores-violations` and `wf-setpriv` rows below) |
-| `env -u CI dotnet fsi build.fsx test-egress` | 0 | 20 cases, 0 failed (default mode); green logs `recheck-removed.green.txt`, `late-guard-removed.green.txt`, `api-public.green.txt` |
-| Linux `--network none`, non-root: `dotnet fsi build.fsx test-egress --expect-denied` | 0 | 24 cases, 0 failed (denied mode); log: `linux-x64-denied.txt` |
+| `env -u CI dotnet fsi build.fsx test-egress` | 0 | 20 cases, 0 failed (default mode); green logs `seal-pending-dropped.green.txt`, `sealed-start-dropped.green.txt`, plus the round-2 `recheck-removed.green.txt`, `late-guard-removed.green.txt`, `api-public.green.txt` |
+| Linux `--network none`, non-root: `dotnet fsi build.fsx test-egress --expect-denied` (review r3) | 0 | 24 cases, 0 failed (denied mode), JIT and AOT; log: `linux-x64-denied-r3.txt` (the round-1 log is `linux-x64-denied.txt`) |
 
 The Linux run is the non-root `app` user against the same mounted `~/.nuget` cache, in a container
 with no network (only `lo`), so DNS cannot reach the `127.0.0.53` stub and every TEST-NET connect
@@ -58,6 +60,33 @@ fails with `ENETUNREACH`. It exercises the detector, the session-end re-check (i
   can run arbitrary code can always subvert an in-process check; the tamper canaries narrow the
   obvious paths and `egress-deny` is the kernel-level backstop.
 
+## Review-r3 hardening (P1: finalization window)
+
+- The finalization order is now: await the session-end self-check, then, inside the lock that seals
+  the report, read the in-flight set. `OnStarted` and `OnStopped` take the same lock, so a start
+  before the seal is completed or recorded `pending`, and a start after it records a `pending`
+  violation at start (`error: started_after_report`) and keeps the activity tracked so a stop is
+  classified as a late violation too. A violation that lands while the report is being written fails
+  the same call (`ThrowIfLate` after the write); later ones fail the next session-end call. Before
+  this change the snapshot was taken before the awaited self-check, so an attempt that started in
+  that await and never stopped was absent from the snapshot and the session exited clean.
+- The re-check's own loopback connect and `localhost` lookup are excluded by identity: `ObserveAsync`
+  sets an `AsyncLocal` marker around them and `ActivityStarted` returns on it, so they never enter
+  the in-flight set (counters are unchanged). Snapshot order no longer hides them, and the pending
+  rule can never attribute them to the test whose flow ran the early session end.
+  Because the re-check awaits both activities' stops, neither is in flight when the seal reads the
+  set, so the marker's positive effect is not separately observable on this runtime; it removes the
+  multi-activity case (a second lookup, or a stop delivered after the snapshot) from the pending
+  rule, and a marker left set would drop the gate activity, which is the red condition the pending
+  proof asserts.
+- Deterministic proof, no sleeps: `EarlyFinishCanaryTests.EndSessionEarlyCannotHideViolation`
+  installs the detector's one-shot `_finalizeGate` through reflection, the finalization self-check
+  awaits it, and the test starts a test-owned connect on the socket source and releases the gate.
+  The pending rule must record it in the report this call writes; after the seal the test starts a
+  second activity and the next `FinishSessionAsync` call must throw the `started_after_report` line.
+  `early-finish-flagged` now also requires that report entry and that line, so both halves are judged
+  by the gate and not only by the canary's own assertions.
+
 ## Probe and detector behaviour
 
 The goal's activation probe was re-run as the canary and from real test processes:
@@ -76,7 +105,9 @@ The detector is the `ActivityListener` on `Experimental.System.Net.Sockets`,
 `AllDataAndRecorded`; the repo feature switches (`EventSourceSupport=false`,
 `MetricsSupport=false`) do not affect it. Reports are
 `$GHCP_TEST_EGRESS_DIR/<assembly>-<pid>.json`; under the reference mode `<assembly>` is
-`Ghcp.TestEgress`.
+`Ghcp.TestEgress`. The finalization self-check's own connect and lookup are identified by the
+`AsyncLocal` marker in `ActivityStarted` and stay out of the in-flight set; the in-flight snapshot
+is read after that self-check, inside the seal lock.
 
 Hook discovery: TUnit's source generator emits `TUnit_HookRegistration` into the referenced
 `Ghcp.TestEgress` assembly and TUnit loads it under JIT and NativeAOT. The evidence is the
@@ -134,7 +165,9 @@ stdout+stderr under `docs/evidence/0002b-test-egress-guard/mutations/`. TUnit pr
 argument's dots as `·` on the console, so the cited names below copy that rendering. Four of the
 round-1 `test-egress` logs end at 14 cases because they predate the three tamper canaries;
 `hook-noop` was regenerated after review r2 and ends at 20. Their red/green results are otherwise
-unchanged, and the 20-case green run is the gate row above.
+unchanged, and the 20-case green run is the gate row above. From review r3 the
+`early-finish-flagged` detail carries the report's pending count and the start-after-seal line flag;
+the earlier logs keep the detail of the run they recorded.
 
 | Id | Mutation | Test | Red log | Green log | Result |
 |---|---|---|---|---|---|
@@ -151,6 +184,8 @@ unchanged, and the 20-case green run is the gate row above.
 | `recheck-removed` | `tests/Ghcp.TestEgress/TestEgressDetector.cs:194` skips the session-end re-check | `harness:egress.jit.tamper-blind-fails` | [red](mutations/recheck-removed.red.txt) | [green](mutations/recheck-removed.green.txt) | red |
 | `late-guard-removed` | `tests/Ghcp.TestEgress/TestEgressDetector.cs:173` disables the post-report violation guard | `harness:egress.jit.early-finish-flagged` | [red](mutations/late-guard-removed.red.txt) | [green](mutations/late-guard-removed.green.txt) | red |
 | `api-public` | `tests/Ghcp.TestEgress/TestEgressDetector.cs:160` makes `FinishSessionAsync` public | `harness:egress.jit.lifecycle-api-internal` | [red](mutations/api-public.red.txt) | [green](mutations/api-public.green.txt) | red |
+| `seal-pending-dropped` | `tests/Ghcp.TestEgress/TestEgressDetector.cs:210` makes the seal read an empty in-flight set (the pre-fix outcome for the window's activity) | `harness:egress.jit.early-finish-flagged` | [red](mutations/seal-pending-dropped.red.txt) | [green](mutations/seal-pending-dropped.green.txt) | red |
+| `sealed-start-dropped` | `tests/Ghcp.TestEgress/TestEgressDetector.cs:441` discards the start-after-seal violation | `harness:egress.aot.early-finish-flagged` | [red](mutations/sealed-start-dropped.red.txt) | [green](mutations/sealed-start-dropped.green.txt) | red |
 
 Observed red lines (excerpts from the logs; the logs are the authority):
 
@@ -172,6 +207,15 @@ Observed red lines (excerpts from the logs; the logs are the authority):
   reports)`, same for AOT; `TEST-EGRESS: FAIL (20 cases, 2 failed)`.
 - `api-public`: `FAIL egress.jit.lifecycle-api-internal (exit 2, 1 reports)`, same for AOT;
   `TEST-EGRESS: FAIL (20 cases, 2 failed)`.
+- `seal-pending-dropped`: `FAIL egress.jit.pending-flagged (exit 0, 0 pending, 0 attributed)` and
+  `FAIL egress.jit.early-finish-flagged (exit 2, EGRESS line false, 0 pending in report, after-seal
+  line false, 1 reports)`, same for AOT; `TEST-EGRESS: FAIL (20 cases, 4 failed (default mode))`;
+  green `TEST-EGRESS: PASS (20 cases, 0 failed (default mode))`. The window's activity is dropped by
+  the seal and the report is clean for it, which is the pre-fix outcome for that path.
+- `sealed-start-dropped`: `FAIL egress.jit.early-finish-flagged (exit 2, EGRESS line false, 1 pending
+  in report, after-seal line false, 1 reports)`, same for AOT, so the pending half still passes and
+  only the start-after-seal half goes red; `TEST-EGRESS: FAIL (20 cases, 2 failed (default mode))`;
+  green `TEST-EGRESS: PASS (20 cases, 0 failed (default mode))`.
 
 **Log-name note (P1-3).** TUnit 1.94.1 has no console mode that prints
 `Namespace.Class.Method(args)` as one string: `--output detailed`, `--log-level Trace`, the
@@ -193,17 +237,21 @@ coordinates they ran at; the detector file was hardened after them, so four roun
 |---|---|---|---|
 | `classifier-ipv4` | `tests/Ghcp.TestEgress/EgressClassifier.cs:75` | `&& IPAddress.IsLoopback(peer)` | `&& peer.AddressFamily == AddressFamily.InterNetwork` |
 | `classifier-dns-literal` | `tests/Ghcp.TestEgress/EgressClassifier.cs:87` | `if (IsLoopbackName(name))` | `if (IPAddress.TryParse(name, out _))` |
-| `attribution-dropped` | `tests/Ghcp.TestEgress/TestEgressDetector.cs:351` | `var test = CaptureTest();` | `var test = NoTestContext;` |
+| `attribution-dropped` | `tests/Ghcp.TestEgress/TestEgressDetector.cs:434` | `var test = CaptureTest();` | `var test = NoTestContext;` |
 | `hook-noop` | `tests/Ghcp.TestEgress/TestEgressHooks.cs:20` | `if (violations.Count > 0)` | `if (violations.Count < 0)` |
-| `pending-removed` | `tests/Ghcp.TestEgress/TestEgressDetector.cs:165` | `var pending = Tracker.PendingViolations();` | `IReadOnlyList<EgressViolation> pending = [];` |
+| `pending-removed` | `tests/Ghcp.TestEgress/TestEgressDetector.cs:210` | `var pending = Tracker.PendingViolations();` | `IReadOnlyList<EgressViolation> pending = [];` |
 | `tracker-bound` | `tests/Ghcp.TestEgress/InFlightTracker.cs:96` | `catch (TimeoutException)` | `catch (TimeoutException) { lock (_gate) { _inFlight.Clear(); } }` |
 | `report-after-throw` | `tests/Ghcp.TestEgress/TestEgressDetector.cs:235` | `TestEgressReportWriter.Write(report);` | `if (blindDetail is null && unattributed.Length == 0) { TestEgressReportWriter.Write(report); }` |
-| `selfcheck-source` | `tests/Ghcp.TestEgress/TestEgressDetector.cs:60` | `source.Name == EgressClassifier.SocketsSource` | `source.Name == "Experimental.System.Net.Socket"` |
+| `selfcheck-source` | `tests/Ghcp.TestEgress/TestEgressDetector.cs:68` | `source.Name == EgressClassifier.SocketsSource` | `source.Name == "Experimental.System.Net.Socket"` |
 | `harness-ignores-violations` | `.harness/TestEgress.fs:153` | `elif not summary.Violations.IsEmpty then` | `elif summary.Violations.Length < 0 then` |
 | `wf-setpriv` | `.harness/WorkflowGuard.fs:475` | `"setpriv --reuid"` | (removed) |
-| `recheck-removed` | `tests/Ghcp.TestEgress/TestEgressDetector.cs:194` | `var failure = await ObserveAsync(requireDns: true).ConfigureAwait(false);` | `string? failure = null;` |
-| `late-guard-removed` | `tests/Ghcp.TestEgress/TestEgressDetector.cs:173` | `if (late.Length > 0)` | `if (late.Length < 0)` |
-| `api-public` | `tests/Ghcp.TestEgress/TestEgressDetector.cs:160` | `internal static async Task FinishSessionAsync()` | `public static async Task FinishSessionAsync()` |
+| `recheck-removed` | `tests/Ghcp.TestEgress/TestEgressDetector.cs:189` | `var failure = await ObserveAsync(requireDns: true, finalizing: true).ConfigureAwait(false);` | `string? failure = null;` |
+| `late-guard-removed` | `tests/Ghcp.TestEgress/TestEgressDetector.cs:263` | `if (late.Length > 0)` | `if (late.Length < 0)` |
+| `api-public` | `tests/Ghcp.TestEgress/TestEgressDetector.cs:170` | `internal static async Task FinishSessionAsync()` | `public static async Task FinishSessionAsync()` |
+| `sealed-start-dropped` | `tests/Ghcp.TestEgress/TestEgressDetector.cs:441` | `Record(StartedAfterReport(test));` | `_ = StartedAfterReport(test);` |
+
+The `seal-pending-dropped` proof row is the `pending-removed` block (it was run locally for the seal
+assertion, so the operator does not repeat it as a separate branch).
 
 The contract's `mut/0002b` failure control is one of these blocks on a pushed branch: it must turn
 `tier1` linux-x64 and `egress-deny` red. Operator run `49941090496` applied the `classifier-ipv4`
@@ -242,10 +290,11 @@ The temporary file was removed; the final tree has no probe. The real `tier1` li
   native paths (0019/0019a) have no OS-level backstop and rely on their seams being faked.
 - Attribution needs a flowing `ExecutionContext`; work queued with `Unsafe*` APIs or started from
   class/assembly hooks is `<no test context>` and still fails the session.
-- A violation recorded after the report was written (an early session end) fails the session through
-  the exception and exit code. The report already written is the pre-guard snapshot and shows
-  `violations: []` on that path, so the exit code is the authority; `early-finish-flagged` and
-  `late-guard-removed` assert the failure.
+- A violation recorded after the report was written (an early session end, or an activity that starts
+  after the seal) fails the session through the exception and exit code. The report already written
+  is the pre-guard snapshot for that path, so the exit code is the authority; `early-finish-flagged`
+  and `late-guard-removed` assert the failure, and from r3 a start after the seal is recorded at
+  start (`error: started_after_report`) even when it never stops.
 - In-process tampering: a test that can run arbitrary code can dispose the listener by reflection,
   call internal members, or register an earlier listener that takes the sampling. The session-end
   re-check, the internal lifecycle surface and the three tamper canaries narrow it (a disposed

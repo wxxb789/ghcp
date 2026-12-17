@@ -36,6 +36,21 @@ internal static class ExpectedFailure
         );
     }
 
+    public static void AssertMessage(Exception? exception, string fragment)
+    {
+        if (exception is not null && exception.Message.Contains(fragment, StringComparison.Ordinal))
+        {
+            return;
+        }
+
+        throw new InvalidOperationException(
+            "expected an exception containing \""
+                + fragment
+                + "\", got "
+                + (exception?.Message ?? "no exception")
+        );
+    }
+
     public static void AssertDnsFailure(Exception? exception)
     {
         if (exception is SocketException)

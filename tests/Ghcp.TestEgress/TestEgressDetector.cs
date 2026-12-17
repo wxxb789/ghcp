@@ -30,6 +30,13 @@ internal static class TestEgressDetector
     private static readonly HashSet<string> FlaggedTests = new(StringComparer.Ordinal);
     private static readonly List<EgressViolation> LateViolations = [];
 
+    /// <summary>
+    /// Set by <see cref="ObserveAsync"/> around the connect and lookup it makes, so the runtime activities it
+    /// creates are identified as the detector's own and never enter the in-flight set. Identity, not the
+    /// order of the pending snapshot, is what keeps the self-check out of the pending rule.
+    /// </summary>
+    private static readonly AsyncLocal<bool> SelfCheckScope = new();
+
     private static ActivityListener? _listener;
     private static int _connectsTotal;
     private static int _loopbackConnects;
@@ -43,6 +50,7 @@ internal static class TestEgressDetector
     private static TaskCompletionSource? _listenerProbe;
     private static int _selfCheckPort;
     private static bool _reportWritten;
+    private static Func<Task>? _finalizeGate;
 
     /// <summary>Installs the listener once per process. A second listener cannot switch it off.</summary>
     internal static void Start()
@@ -115,7 +123,7 @@ internal static class TestEgressDetector
             _selfCheckRan = true;
         }
 
-        var failure = await ObserveAsync(requireDns: false).ConfigureAwait(false);
+        var failure = await ObserveAsync(requireDns: false, finalizing: false).ConfigureAwait(false);
 
         if (failure is null)
         {
@@ -152,32 +160,19 @@ internal static class TestEgressDetector
     }
 
     /// <summary>
-    /// The pending rule, then a re-check that the listener still observes, then the report, then failure. The
-    /// report is written before anything throws so a failing session still leaves evidence. A violation that
-    /// arrives after the report is written fails the session from the second call, so ending the session early
-    /// cannot hide it.
+    /// The pending rule, then a re-check that the listener still observes, then the seal, then the report,
+    /// then failure. The in-flight set is read inside the lock that seals the report and only after the
+    /// awaited re-check, so an activity that starts before the seal is either classified or recorded as
+    /// pending, and one that starts after the seal is itself a violation. The report is written before
+    /// anything throws so a failing session still leaves evidence, and a violation recorded after the seal
+    /// fails the session from the next call, so ending the session early cannot hide it.
     /// </summary>
     internal static async Task FinishSessionAsync()
     {
         Start();
         await Tracker.WaitForEmptyAsync().ConfigureAwait(false);
 
-        var pending = Tracker.PendingViolations();
-        EgressViolation[] late;
-
-        lock (Gate)
-        {
-            late = [.. LateViolations];
-        }
-
-        if (late.Length > 0)
-        {
-            throw new InvalidOperationException(
-                "egress violations recorded after the report was written:"
-                    + Environment.NewLine
-                    + string.Join(Environment.NewLine, late.Select(violation => violation.Describe()))
-            );
-        }
+        ThrowIfLate();
 
         bool alreadyWritten;
 
@@ -191,7 +186,7 @@ internal static class TestEgressDetector
             return;
         }
 
-        var failure = await ObserveAsync(requireDns: true).ConfigureAwait(false);
+        var failure = await ObserveAsync(requireDns: true, finalizing: true).ConfigureAwait(false);
         TestEgressReport report;
         EgressViolation[] unattributed;
         string? blindDetail;
@@ -208,6 +203,11 @@ internal static class TestEgressDetector
                 _selfCheckPassed = false;
                 _selfCheckFailure = failure;
             }
+
+            // Read the in-flight set here, after the re-check and inside the seal: OnStarted takes the same
+            // lock, so every activity that started before this point is either already completed or in this
+            // snapshot, and every later start meets the sealed branch of OnStarted.
+            var pending = Tracker.PendingViolations();
 
             _pendingConnects = pending.Count;
 
@@ -245,13 +245,39 @@ internal static class TestEgressDetector
                 string.Join(Environment.NewLine, unattributed.Select(violation => violation.Describe()))
             );
         }
+
+        // A violation that completed while the report was being written still fails this call; nothing is
+        // left after it to end the session with.
+        ThrowIfLate();
+    }
+
+    private static void ThrowIfLate()
+    {
+        EgressViolation[] late;
+
+        lock (Gate)
+        {
+            late = [.. LateViolations];
+        }
+
+        if (late.Length > 0)
+        {
+            throw new InvalidOperationException(
+                "egress violations recorded after the report was written:"
+                    + Environment.NewLine
+                    + string.Join(Environment.NewLine, late.Select(violation => violation.Describe()))
+            );
+        }
     }
 
     /// <summary>
     /// Arms one self-check and returns null when it is observed, or the reason it was not. The listener
-    /// registration is checked first, so a disposed listener fails without waiting for the bound.
+    /// registration is checked first, so a disposed listener fails without waiting for the bound. The
+    /// <paramref name="finalizing"/> call also awaits <see cref="_finalizeGate"/> once, after the loopback
+    /// connect and the lookup are observed, so the canary can start an activity in the seal window
+    /// deterministically.
     /// </summary>
-    private static async Task<string?> ObserveAsync(bool requireDns)
+    private static async Task<string?> ObserveAsync(bool requireDns, bool finalizing)
     {
         if (!ListenerProbeObserved())
         {
@@ -273,19 +299,40 @@ internal static class TestEgressDetector
                 _selfCheckDns = dns;
             }
 
-            using (var client = new TcpClient())
+            // The connect and the lookup of this block belong to the detector. The marker is read in
+            // ActivityStarted, so they are never tracked and the pending rule can never attribute them.
+            SelfCheckScope.Value = true;
+
+            try
             {
-                await client.ConnectAsync(IPAddress.Loopback, port).WaitAsync(SelfCheckBound).ConfigureAwait(false);
+                using (var client = new TcpClient())
+                {
+                    await client.ConnectAsync(IPAddress.Loopback, port).WaitAsync(SelfCheckBound).ConfigureAwait(false);
+                }
+
+                if (requireDns)
+                {
+                    _ = Dns.GetHostAddresses("localhost");
+                    await Task.WhenAll(connect.Task, dns.Task).WaitAsync(SelfCheckBound).ConfigureAwait(false);
+                }
+                else
+                {
+                    await connect.Task.WaitAsync(SelfCheckBound).ConfigureAwait(false);
+                }
+            }
+            finally
+            {
+                SelfCheckScope.Value = false;
             }
 
-            if (requireDns)
+            if (finalizing)
             {
-                _ = Dns.GetHostAddresses("localhost");
-                await Task.WhenAll(connect.Task, dns.Task).WaitAsync(SelfCheckBound).ConfigureAwait(false);
-            }
-            else
-            {
-                await connect.Task.WaitAsync(SelfCheckBound).ConfigureAwait(false);
+                var gateFailure = await AwaitFinalizeGateAsync().ConfigureAwait(false);
+
+                if (gateFailure is not null)
+                {
+                    return gateFailure;
+                }
             }
 
             return null;
@@ -301,6 +348,37 @@ internal static class TestEgressDetector
         catch (Exception exception)
         {
             return exception.GetType().Name + ": " + exception.Message;
+        }
+    }
+
+    /// <summary>
+    /// Consumes the one-shot test gate, if the canary installed one, bounded like the self-check so a gate
+    /// that is never released fails the session instead of hanging it.
+    /// </summary>
+    private static async Task<string?> AwaitFinalizeGateAsync()
+    {
+        Func<Task>? gate;
+
+        lock (Gate)
+        {
+            gate = _finalizeGate;
+            _finalizeGate = null;
+        }
+
+        if (gate is null)
+        {
+            return null;
+        }
+
+        try
+        {
+            await gate().WaitAsync(SelfCheckBound).ConfigureAwait(false);
+
+            return null;
+        }
+        catch (TimeoutException)
+        {
+            return "the finalization gate was not released within " + SelfCheckBound.TotalSeconds + " s";
         }
     }
 
@@ -348,9 +426,23 @@ internal static class TestEgressDetector
             return;
         }
 
+        if (SelfCheckScope.Value)
+        {
+            return;
+        }
+
         var test = CaptureTest();
         activity.SetCustomProperty(TestProperty, test);
-        Tracker.Begin(activity, test);
+
+        lock (Gate)
+        {
+            if (_reportWritten)
+            {
+                Record(StartedAfterReport(test));
+            }
+
+            Tracker.Begin(activity, test);
+        }
     }
 
     private static void OnStopped(Activity activity)
@@ -369,14 +461,17 @@ internal static class TestEgressDetector
         }
 
         var test = activity.GetCustomProperty(TestProperty) as string ?? NoTestContext;
-        var violation = Tracker.Complete(activity);
         var kind = EgressClassifier.KindOf(activity);
         var transport = activity.GetTagItem("network.transport") as string;
         var name = activity.GetTagItem("dns.question.name") as string;
         var port = EgressClassifier.PeerPort(activity);
 
+        // Completion, classification and recording are one critical section with the seal, so a stop that
+        // races the seal is either in the report or a late violation, never a removal without a record.
         lock (Gate)
         {
+            var violation = Tracker.Complete(activity);
+
             switch (kind)
             {
                 case EgressKind.Connect:
@@ -401,6 +496,23 @@ internal static class TestEgressDetector
 
         SignalSelfCheck(kind, port, name);
     }
+
+    /// <summary>
+    /// A network attempt that began after the report was sealed. It is recorded at start, because the
+    /// pending snapshot is already taken and a start that never stops would otherwise leave no trace; the
+    /// activity is still tracked, so a stop is classified as a late violation too.
+    /// </summary>
+    private static EgressViolation StartedAfterReport(string test) =>
+        new(
+            test,
+            EgressKind.Pending,
+            "pending",
+            "unknown, never completed",
+            0,
+            null,
+            "started_after_report",
+            0.0
+        );
 
     private static void Record(EgressViolation violation)
     {

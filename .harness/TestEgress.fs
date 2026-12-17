@@ -441,11 +441,37 @@ module TestEgress =
     let private earlyFinishCases (prefix: string) (invocation: Invocation) : CanaryCase list =
         let reported = printed invocation earlyFinishClass earlyFinishMethod "tcp 192.0.2.1:9"
 
+        let pendingDuringSelfCheck =
+            violationsOf invocation
+            |> List.filter (fun violation ->
+                violation.Kind = "pending"
+                && violation.Test = identity earlyFinishClass earlyFinishMethod
+                && violation.Address = "unknown, never completed")
+
+        let afterSeal =
+            invocation.Output.Contains(
+                sprintf
+                    "EGRESS %s -> pending unknown, never completed (started_after_report)"
+                    (identity earlyFinishClass earlyFinishMethod),
+                StringComparison.Ordinal
+            )
+
         [ judge
               prefix
               "early-finish-flagged"
-              (invocation.ExitCode <> 0 && reported && invocation.ReportError.IsNone && invocation.ReportCount = 1)
-              (sprintf "exit %d, EGRESS line %b, %d reports" invocation.ExitCode reported invocation.ReportCount) ]
+              (invocation.ExitCode <> 0
+               && reported
+               && pendingDuringSelfCheck.Length = 1
+               && afterSeal
+               && invocation.ReportError.IsNone
+               && invocation.ReportCount = 1)
+              (sprintf
+                  "exit %d, EGRESS line %b, %d pending in report, after-seal line %b, %d reports"
+                  invocation.ExitCode
+                  reported
+                  pendingDuringSelfCheck.Length
+                  afterSeal
+                  invocation.ReportCount) ]
 
     let private lifecycleApiCases (prefix: string) (invocation: Invocation) : CanaryCase list =
         [ judge
