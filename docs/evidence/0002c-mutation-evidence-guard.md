@@ -54,6 +54,8 @@ explicitly `not run`.
 | `shared-signature-other-rule` | `.harness/EvidenceGuard.fs:443` admits rows with other-rule findings into the clean-row set (`findings.Count = before` -> `true`) | `harness:evidence-guard.fail-shared-signature-other-rule` | [red](0002c-mutation-evidence-guard/mutations/shared-signature-other-rule.red.txt) | [green](0002c-mutation-evidence-guard/mutations/shared-signature-other-rule.green.txt) | red |
 | `shared-signature-multi-cite` | `.harness/EvidenceGuard.fs:494` admits a multi-cite row (`[ cite ]` -> `cites`) | `harness:evidence-guard.fail-shared-signature-multi-cite` | [red](0002c-mutation-evidence-guard/mutations/shared-signature-multi-cite.red.txt) | [green](0002c-mutation-evidence-guard/mutations/shared-signature-multi-cite.green.txt) | red |
 | `trim-position` | `.harness/EvidenceLog.fs:243` disables the protected assertion-block marker scan (`for line in log.Output do` -> `for line in Array.empty<string> do`) | `harness:evidence-guard.fail-trim-inside-assertion` | [red](0002c-mutation-evidence-guard/mutations/trim-position.red.txt) | [green](0002c-mutation-evidence-guard/mutations/trim-position.green.txt) | red |
+| `trim-summary-block` | `.harness/EvidenceLog.fs:161` makes the non-trimmable regions trimmable, including the summary block (`\| _ -> ()` -> `\| _ -> result <- true`) | `harness:evidence-guard.fail-trim-summary-failed-line` | [red](0002c-mutation-evidence-guard/mutations/trim-summary-block.red.txt) | [green](0002c-mutation-evidence-guard/mutations/trim-summary-block.green.txt) | red |
+| `summary-complete-check` | `.harness/EvidenceLog.fs:271` removes the summary completeness and status check (`problem` -> `None`) | `harness:evidence-guard.fail-missing-summary` | [red](0002c-mutation-evidence-guard/mutations/summary-complete-check.red.txt) | [green](0002c-mutation-evidence-guard/mutations/summary-complete-check.green.txt) | red |
 
 Observed red lines (excerpts; the logs are the authority):
 
@@ -73,6 +75,13 @@ Observed red lines (excerpts; the logs are the authority):
 - `trim-position`: the mutation disables only the protected assertion-block marker scan, leaving marker
   spelling and adjacency intact, so `evidence-guard.fail-trim-inside-assertion` red reports
   `expected ["MUT.size"]; got []` and fails; restoring it prints `expected ["MUT.size"]; got ["MUT.size"]`.
+- `trim-summary-block`: making every region trimmable accepts the marker in place of `failed: 1`, so
+  `evidence-guard.fail-trim-summary-failed-line` red reports
+  `expected ["MUT.green-not-passed"; "MUT.size"]; got ["MUT.green-not-passed"]` and fails; restoring it prints
+  `expected ["MUT.green-not-passed"; "MUT.size"]; got ["MUT.green-not-passed"; "MUT.size"]`.
+- `summary-complete-check`: returning `None` silently accepts a missing summary, so
+  `evidence-guard.fail-missing-summary` red reports `expected ["MUT.red-not-failed"]; got []` and fails;
+  restoring it prints `expected ["MUT.red-not-failed"]; got ["MUT.red-not-failed"]`.
 - `frozen-at-head-only`: the head-frozen mutation makes the frozen-at-head fixture's stale `<old>` skip
   `MUT.old-text`, so `evidence-guard.fail-frozen-at-head-only` reports `0 findings` and fails; restoring the
   merge-base read gives `(MUT.old-text)`.
@@ -116,6 +125,8 @@ half of the clause.
 | `MUT.test-name` | class confirmed by filter or stack frame; multiple cites; exact ANSI/duration display | `fail-red-not-failed` (filter), `class-confirmed-by-stack-frame`, `two-cites`, `exact-tunit-name-with-ansi` |
 | `MUT.red-not-failed` | TUnit/harness result missing or wrong; contradictory/duplicate/indented; summary `failed: 0` | `fail-red-not-failed`, `fail-red-not-failed-harness`, `fail-red-{contradictory,duplicate-status,indented,indented-tunit,summary-zero}` |
 | `MUT.green-not-passed` | TUnit/harness result missing or wrong; contradictory/skipped/indented; summary `failed > 0` | `fail-green-not-passed`, `fail-green-not-passed-harness`, `fail-green-{contradictory,skipped-and-passed,indented-harness,indented-tunit}` |
+| `MUT.red-not-failed` | missing or partial red run summary (TUnit fields or harness `SELF-TEST` line; TUnit `failed: 0`) | `fail-missing-summary`, `fail-missing-selftest`, `fail-trim-summary-total` |
+| `MUT.green-not-passed` | missing or partial green run summary (TUnit fields or harness `SELF-TEST` line) | `fail-partial-summary`, `fail-trim-summary-failed-line` |
 | `MUT.duplicate-output` | identical signature; reordered entries; GUID/hex/duration/stack/from normalization; assertions and paths separate | `fail-duplicate-output`, `fail-duplicate-output-{reordered,guids,hex,durations,stack,from}`, `distinct-assertions`, `distinct-paths` |
 | `MUT.duplicate-output` | admissible shared signature positive case; legacy directory excluded from log scans | `shared-signature`; `legacy-excluded-from-log-scans` |
 | `MUT.duplicate-output` | admissible shared signature: every member's row is in the same evidence file | `fail-shared-signature-cross-file` |
@@ -127,6 +138,7 @@ half of the clause.
 | `MUT.legacy-entry` | bootstrap exact list and 0004 fallback; unresolved-base existence and skipped checks | `legacy-bootstrap`, `fail-legacy-bootstrap-{missing,extra}`, `legacy-bootstrap-0004-fallback`, `fail-legacy-bootstrap-0004-reason`, `legacy-unresolved-existing`, `fail-legacy-unresolved-missing` |
 | `MUT.size` | byte limit, line limit, malformed or adjacent trim marker | `fail-size-byte-limit`, `fail-size-line-limit`, `fail-size`, `fail-size-adjacent-markers` |
 | `MUT.size` | trim marker inside a failed result's assertion block (red or green); marker in non-protected passing-test noise allowed | `fail-trim-inside-assertion`, `fail-trim-inside-stack`, `fail-trim-inside-green-assertion`, `pass-trim-outside` |
+| `MUT.size` | trim marker outside trimmable regions: summary block, after summary, header, assertion-message lookalikes; marker in passing noise allowed | `fail-trim-summary-failed-line`, `fail-trim-summary-total`, `fail-trim-after-summary`, `fail-trim-header`, `fail-trim-message-from-lookalike`, `pass-trim-passing-run` |
 | `MUT.noncanonical-table` | noncanonical Mutation header; legacy canonical; heading without table; wrong section; renamed column; stray log links (prose, reference, Test cell, `/mutations/` target); legacy skip | `fail-noncanonical-table`, `fail-noncanonical-{legacy-canonical,heading-only,wrong-section,renamed-column,stray-log-link,reference-link,link-in-test-cell,mutations-link}`, `legacy-excluded-from-log-scans` |
 | `MUT.lifecycle` | sources disagree; `done` case typo; merged not Done; first-word note; Done absent from frozen list; consistent notes; lowercase `goal` not merged | `fail-lifecycle`, `fail-lifecycle-{case,table-case,merged-not-done,done-note,0001-missing}`, `evidence-guard.pass`, `lowercase-goal-not-merged` |
 | `MUT.base-unresolved` | env set unresolvable; no merge base; env wins; unset WARN | `fail-base-unresolved`, `fail-base-unrelated-history`, `evidence-base.env-wins`, `evidence-base.unset-warn` |
@@ -198,6 +210,34 @@ content rules.
   `feat: Goal 0001 walking skeleton (AOT chat forward, F# harness, CI, first bench row) (#2)`.
 - `MUT.lifecycle` reports 0 findings on the repo after the backfill.
 
+## Gate and self-test runs (fix round 5, trim-region allowlist and summaries)
+
+- `git add -A` on the fix tree, then `CI=false NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1
+  TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet fsi build.fsx gate` — exit 0, `GATE: PASS`,
+  **20 passed, 0 failed, 0 skipped**: build, format, harness-compile; all 13 guards 0 findings
+  (`evidence-guard`: 2 canonical tables, 114 red rows, 0 findings, `INFO 0 rows accepted via
+  HEAD-line fallback`); `secrets`; `self-test` (254 guard cases); `test` (codec 288/0, host 281/0,
+  egress clean); `test-aot` (JIT 288/0, AOT 288/0, 31.90 MB); `test-egress` (30 cases, default
+  mode); `smoke` (20 checks). `loc-guard`: 0 findings, 329 source files.
+- This fix round changes trim-marker acceptance to the shared region classifier (build noise,
+  passing noise and run footer trimmable; headers, result lines, failed assertion blocks/stack
+  tails, summary blocks and after-summary protected), makes run summaries complete and fail-closed,
+  and adds nine fixtures: `fail-trim-summary-failed-line`, `fail-trim-summary-total`,
+  `fail-missing-summary`, `fail-partial-summary`, `fail-missing-selftest`, `fail-trim-after-summary`,
+  `fail-trim-header`, `fail-trim-message-from-lookalike`, `pass-trim-passing-run`. All existing
+  pass/fail fixtures stay green (254 guard cases, up from 245).
+- Mutation rows `trim-summary-block` (`.harness/EvidenceLog.fs:161`) and
+  `summary-complete-check` (`.harness/EvidenceLog.fs:271`) were run on the fix tree against HEAD
+  `9f9c054` (uncommitted changes; their `-` lines equal `9f9c054` lines 161 and 271); the 0002c
+  table now has 31 red rows.
+- `dotnet fsi build.fsx evidence-guard` — exit 0, `EVIDENCE-GUARD: PASS`, 0 findings,
+  `evidence base 4c61a977519d301471a1dbcb45864339dbe42506 (source origin/main); 2 canonical
+  table(s); 114 red row(s); INFO 0 rows accepted via HEAD-line fallback; WARN squash title does not
+  mark goal 0002c-mutation-evidence-guard merged`. The committed 0004 and 0002c logs pass the
+  allowlist and complete-summary checks; the 0002b legacy file stays skipped as listed.
+- The PR and push CI run ids are not available in this local fix stage: the stage does not commit
+  or push the fix.
+
 ## Gate and self-test runs (fix round 4, trim-position)
 
 - `git add -A` on the fix tree, then `CI=false NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1
@@ -260,9 +300,11 @@ content rules.
   already-pushed `1221ec8`, whose touched lines equal the merged tree; the three shared-signature
   clause rows cite the pushed head `285a8c5` and ran on the fix-round-3 tree (HEAD `285a8c5` plus the
   uncommitted fixture and evidence edits), so their `-` lines equal `285a8c5`. The fix-round-4
-  edits are staged locally and must be committed and pushed by the operator; the `trim-position`
-  log cites `fc86895`, ran on the fix-round-4 tree (HEAD `fc86895` plus uncommitted changes), and
-  its `-` line equals `fc86895` line 243.
+  and fix-round-5 edits are staged locally and must be committed and pushed by the operator; the
+  `trim-position` log cites `fc86895`, ran on the fix-round-4 tree (HEAD `fc86895` plus
+  uncommitted changes), and its `-` line equals `fc86895` line 243. The `trim-summary-block` and
+  `summary-complete-check` logs cite `9f9c054` and ran on the fix-round-5 tree (HEAD `9f9c054`
+  plus uncommitted changes), so their `-` lines equal `9f9c054` lines 161 and 271.
 - The PR and push CI run ids cannot be recorded before the branch is pushed; the workflow changes
   (`fetch-depth: 0`, `GHCP_EVIDENCE_BASE` per event) are in the tree and `workflow-guard` passes.
 - As documented in harness-and-ci.md, the guard proves each log is consistent, unique, anchored to a real

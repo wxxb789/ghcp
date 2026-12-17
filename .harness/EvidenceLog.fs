@@ -137,61 +137,138 @@ module EvidenceLog =
     let private parseHarnessResult (raw: string) : (string * string) option =
         let matched = harnessResult.Match(DotNet.stripAnsi raw)
         if matched.Success then Some(matched.Groups.[1].Value, matched.Groups.[2].Value) else None
-    let tunitResults (output: string[]) : (string * string) list =
-        output |> Array.choose parseTunitResult |> Array.toList
-    let harnessResults (output: string[]) : (string * string) list =
-        output |> Array.choose parseHarnessResult |> Array.toList
-    let hasOnlyStatus status name results =
-        results |> List.filter (fun (_, candidate) -> candidate = name) = [ (status, name) ]
+    // ---- Shared output region classification ----
+    type OutputRegion =
+        | Prelude | ResultLine | PassingNoise | AssertionBlock
+        | FailedTail | RunFooter | SummaryBlock | AfterSummary
+
+    type TunitSummary =
+        { Total: int option; Failed: int option; Succeeded: int option; Skipped: int option }
+        member this.Complete =
+            this.Total.IsSome && this.Failed.IsSome && this.Succeeded.IsSome && this.Skipped.IsSome
+
+    type SummaryReport = { Tunit: TunitSummary list; Harness: (string * string) list }
 
     let private parseResult line =
         parseTunitResult line |> Option.orElseWith (fun () -> parseHarnessResult line)
 
-    let private isVerdict = regex @"^[A-Z][A-Z0-9-]*: (PASS|FAIL)$"
-    let private isSummaryField = regex @"^\s*(?:total|failed|succeeded|skipped):"
-    let private isSummaryStart line =
-        line = "Test run summary:" || isVerdict line || isSummaryField line
-    let summaryFailed (output: string[]) : int option =
-        let mutable value = None
-        for raw in output do
-            let line = DotNet.stripAnsi(raw).Trim()
-            if line.StartsWith("failed:", ord) then
-                match Int32.TryParse(line.Substring("failed:".Length).Trim()) with
-                | true, parsed -> value <- Some parsed
+    let private isTrimmableRegion (region: OutputRegion) : bool =
+        let allowed =
+            let check () =
+                let mutable result = false
+                match region with
+                | Prelude | PassingNoise | RunFooter -> result <- true
                 | _ -> ()
-        value
-    let filterValue (command: string) : string option =
-        let matched = Regex.Match(command, @"--treenode-filter(?:=|\s+)(?:""([^""]*)""|'([^']*)'|(\S+))")
-        if not matched.Success then None
-        elif matched.Groups.[1].Success then Some matched.Groups.[1].Value
-        elif matched.Groups.[2].Success then Some matched.Groups.[2].Value
-        else Some matched.Groups.[3].Value
-    let filterConfirmsClass (filter: string) (namespaceName: string) (className: string) : bool =
-        let segments = filter.Split('/') |> Array.filter (fun segment -> segment.Length > 0)
-        segments.Length >= 3 && segments.[0] = "*"
-        && String.Equals(segments.[1], namespaceName, ord) && String.Equals(segments.[2], className, ord)
-    let stackFrameConfirms (output: string[]) (namespaceName: string) (className: string) (methodName: string) (display: string) : bool =
-        let needle = sprintf "at %s.%s.%s(" namespaceName className methodName
+                result
+            check ()
+        allowed
+    type private RegionState =
+        | StateBeforeFirstResult | StateAfterPassing | StateAfterFailedBlock | StateAfterFailedTail
+        | StateInRunFooter | StateInSummary | StateAfterSummary
+
+    let private harnessVerdictPattern = Regex(@"^([A-Z][A-Z0-9-]*): (PASS|FAIL)(?: \(\d+ cases\))?$")
+    let private tunitSummaryHeaderPattern = Regex(@"^Test run summary: (?:Passed|Failed)!$")
+    let private summaryFieldPattern = Regex(@"^\s*(?:total|failed|succeeded|passed|skipped):")
+    let private suiteStatusPattern =
+        Regex(@"^\S.*\.dll \([^)]+\) (?:passed|failed with \d+ error\(s\))(?: \[[^\]]*\])? \([^)]*\)$")
+    let private isHarnessVerdictLine (line: string) = harnessVerdictPattern.IsMatch line
+    let private isSummaryLine (line: string) =
+        tunitSummaryHeaderPattern.IsMatch line || summaryFieldPattern.IsMatch line || isHarnessVerdictLine line
+    let private isStackFrameLine (line: string) = regex @"^\s+at .+ in .+:\d+$" line
+    let private isFromLine (line: string) = regex @"^\s+from " line
+    let private isSuiteStatusLine (line: string) = suiteStatusPattern.IsMatch line
+
+    let classifyOutput (output: string[]) : OutputRegion[] =
+        let lines = output |> Array.map DotNet.stripAnsi
+        let regions = Array.zeroCreate lines.Length
+        let mutable state = StateBeforeFirstResult
+        for index = 0 to lines.Length - 1 do
+            let line = lines.[index]
+            let next =
+                match parseResult line with
+                | Some(status, _) ->
+                    ResultLine, (if status = "failed" || status = "FAIL" then StateAfterFailedBlock else StateAfterPassing)
+                | None when isSummaryLine line -> SummaryBlock, StateInSummary
+                | None ->
+                    match state with
+                    | StateBeforeFirstResult -> Prelude, StateBeforeFirstResult
+                    | StateAfterPassing -> PassingNoise, StateAfterPassing
+                    | StateAfterFailedBlock ->
+                        if isStackFrameLine line || isFromLine line then FailedTail, StateAfterFailedTail
+                        else AssertionBlock, StateAfterFailedBlock
+                    | StateAfterFailedTail ->
+                        if isSuiteStatusLine line then RunFooter, StateInRunFooter
+                        else FailedTail, StateAfterFailedTail
+                    | StateInRunFooter -> RunFooter, StateInRunFooter
+                    | StateInSummary | StateAfterSummary ->
+                        // Everything after a summary stays non-trimmable until the next result.
+                        AfterSummary, StateAfterSummary
+            regions.[index] <- fst next
+            state <- snd next
+        regions
+
+    let summaryReport (output: string[]) : SummaryReport =
+        let lines = output |> Array.map DotNet.stripAnsi
+        let regions = classifyOutput output
+        let blocks = ResizeArray<TunitSummary>()
+        let verdicts = ResizeArray<string * string>()
+        let fieldPattern = Regex(@"^\s*(total|failed|succeeded|passed|skipped):\s*(\d+)\s*$")
         let mutable index = 0
-        let mutable found = false
-        while index < output.Length && not found do
-            match parseTunitResult output.[index] with
-            | Some(status, name) when status = "failed" && name = display ->
+        while index < lines.Length do
+            let line = lines.[index]
+            if regions.[index] = SummaryBlock && tunitSummaryHeaderPattern.IsMatch line then
+                let mutable fields = Map.empty
                 let mutable cursor = index + 1
                 let mutable keep = true
-                while cursor < output.Length && keep do
-                    let raw = output.[cursor]
-                    let cleaned = DotNet.stripAnsi raw
-                    let line = cleaned.Trim()
-                    if (parseResult raw).IsSome || isSummaryStart cleaned
-                       || line.StartsWith("Exit code:", ord) then
-                        keep <- false
-                    else
-                        if cleaned.Length > 0 && Char.IsWhiteSpace(cleaned.[0]) && line.StartsWith(needle, ord) then found <- true
-                        cursor <- cursor + 1
-            | _ -> ()
-            index <- index + 1
-        found
+                while cursor < lines.Length && keep do
+                    let matched = fieldPattern.Match lines.[cursor]
+                    match if matched.Success then Int32.TryParse matched.Groups.[2].Value else (false, 0) with
+                    | true, value -> fields <- fields.Add(matched.Groups.[1].Value, value); cursor <- cursor + 1
+                    | false, _ -> keep <- false
+                let pick name = Map.tryFind name fields
+                blocks.Add { Total = pick "total"; Failed = pick "failed"; Succeeded = pick "succeeded" |> Option.orElseWith (fun () -> pick "passed"); Skipped = pick "skipped" }
+                index <- cursor
+            else
+                let matched = harnessVerdictPattern.Match line
+                if regions.[index] = SummaryBlock && matched.Success then
+                    verdicts.Add(matched.Groups.[1].Value, matched.Groups.[2].Value)
+                index <- index + 1
+        { Tunit = List.ofSeq blocks; Harness = List.ofSeq verdicts }
+
+    let summaryProblem (output: string[]) (kind: LogKind) : string option =
+        let lines = output |> Array.map DotNet.stripAnsi
+        let hasTunit = lines |> Array.exists (fun line -> parseTunitResult line |> Option.isSome)
+        let hasHarness = lines |> Array.exists (fun line -> parseHarnessResult line |> Option.isSome)
+        if not hasTunit && not hasHarness then None
+        else
+            let mutable problem : string option = None
+            let report = summaryReport output
+            if hasTunit then
+                match report.Tunit with
+                | [] -> problem <- Some "log has no complete TUnit run summary"
+                | blocks ->
+                    match blocks |> List.tryFind (fun block -> not block.Complete) with
+                    | Some block ->
+                        let missing =
+                            [ if block.Total.IsNone then "total"
+                              if block.Failed.IsNone then "failed"
+                              if block.Succeeded.IsNone then "succeeded"
+                              if block.Skipped.IsNone then "skipped" ]
+                        problem <- Some(sprintf "TUnit run summary is missing: %s" (String.concat ", " missing))
+                    | None ->
+                        let failed = blocks |> List.choose (fun block -> block.Failed)
+                        if kind = Red && List.contains 0 failed then problem <- Some "red summary shows failed: 0"
+                        if kind = Green then
+                            failed |> List.tryFind (fun value -> value > 0)
+                            |> Option.iter (fun value -> problem <- Some(sprintf "green summary shows failed: %d" value))
+            else
+                match report.Harness with
+                | [] -> problem <- Some "log has no SELF-TEST summary line"
+                | verdicts ->
+                    match verdicts |> List.tryFind (fun (_, status) -> status <> (if kind = Red then "FAIL" else "PASS")) with
+                    | Some(name, status) -> problem <- Some(sprintf "harness verdict %s: %s contradicts the log" name status)
+                    | None -> ()
+            problem
     type Cite =
         { Raw: string; Harness: string option; NamespaceName: string option; ClassName: string option
           MethodName: string option; Args: string option; Display: string option; Valid: bool }
@@ -236,36 +313,27 @@ module EvidenceLog =
         else
             let marker = Regex(@"^\[\.\.\. [1-9][0-9]* lines trimmed \.\.\.\]$")
             let markerLike (line: string) = line.Trim().StartsWith("[...", ord) && line.Trim().Contains("lines trimmed", ord)
-            let lines = log.Output |> Array.map DotNet.stripAnsi
-            let results = lines |> Array.map parseResult
+            let headerCount = log.Lines.Length - log.Output.Length
+            let regions = classifyOutput log.Output
             let mutable problem : string option = None
-            let mutable state : int * bool = (-1, false)
-            for line in log.Output do
-                let (index, inProtected) = state
-                let nextIndex = index + 1
-                let clean = lines.[nextIndex]
-                let result = results.[nextIndex]
-                if markerLike line && inProtected && problem.IsNone then
-                    problem <- Some(sprintf "trim marker is inside a failed result's assertion block at output line %d" (nextIndex + 1))
-                let startsProtected =
-                    match result with
-                    | Some(status, _) -> status = "failed" || status = "FAIL"
-                    | None -> false
-                let boundary =
-                    result.IsSome || isSummaryStart clean
-                    || regex @"^\s+(?:at .+ in .+:\d+$|from )" clean
-                let nextProtected =
-                    if startsProtected then true
-                    elif boundary then false
-                    else inProtected
-                state <- (nextIndex, nextProtected)
+            let report message = if problem.IsNone then problem <- Some message
+            for index = 0 to headerCount - 1 do
+                if markerLike log.Lines.[index] then
+                    report (sprintf "trim marker is in the log header at line %d" (index + 1))
             let mutable previousMarker = false
-            for line in log.Output do
+            for index = 0 to log.Output.Length - 1 do
+                let line = log.Output.[index]
                 if markerLike line then
                     if not (marker.IsMatch line) then
-                        if problem.IsNone then problem <- Some(sprintf "malformed trim marker: %s" (line.Trim()))
+                        report (sprintf "malformed trim marker: %s" (line.Trim()))
                     elif previousMarker then
-                        if problem.IsNone then problem <- Some "two trim markers are adjacent; a removed span must be exactly one marker line"
+                        report "two trim markers are adjacent; a removed span must be exactly one marker line"
+                    elif not (isTrimmableRegion regions.[index]) then
+                        match regions.[index] with
+                        | AssertionBlock ->
+                            report (sprintf "trim marker is inside a failed result's assertion block at output line %d" (index + 1))
+                        | region ->
+                            report (sprintf "trim marker is outside a trimmable region (%A) at output line %d" region (index + 1))
                     previousMarker <- true
                 else previousMarker <- false
             problem
@@ -281,9 +349,7 @@ module EvidenceLog =
 
         let lines = output |> Array.map DotNet.stripAnsi
         let results = lines |> Array.map parseResult
-        let assertionBoundary index =
-            results.[index].IsSome || isSummaryStart lines.[index]
-            || regex @"^\s+(?:at .+ in .+:\d+$|from )" lines.[index]
+        let regions = classifyOutput output
         let entries =
             results
             |> Array.mapi (fun index result ->
@@ -293,7 +359,7 @@ module EvidenceLog =
                     else
                         lines.[index + 1..]
                         |> Seq.indexed
-                        |> Seq.takeWhile (fun (offset, _) -> not (assertionBoundary (index + 1 + offset)))
+                        |> Seq.takeWhile (fun (offset, _) -> regions.[index + 1 + offset] = AssertionBlock)
                         |> Seq.map snd
                         |> Seq.filter (fun line ->
                             not (regex @"^\[\.\.\. \d+ lines trimmed \.\.\.\]$" line)
@@ -305,6 +371,59 @@ module EvidenceLog =
             |> Array.sortWith (fun left right -> StringComparer.Ordinal.Compare(left, right))
             |> Array.toList
         let summary =
-            lines |> Array.filter (fun line -> isSummaryField line || isVerdict line)
+            lines
+            |> Array.mapi (fun index line -> index, line)
+            |> Array.filter (fun (index, line) ->
+                regions.[index] = SummaryBlock && (summaryFieldPattern.IsMatch line || isHarnessVerdictLine line))
+            |> Array.map snd
             |> Array.map (fun line -> normalize (line.TrimStart())) |> Array.toList
         entries, summary
+
+    let summaryFailed (output: string[]) : int option =
+        match (summaryReport output).Tunit with
+        | [ block ] when block.Complete -> block.Failed
+        | _ -> None
+
+    let tunitResults (output: string[]) : (string * string) list =
+        output |> Array.choose parseTunitResult |> Array.toList
+
+    let harnessResults (output: string[]) : (string * string) list =
+        output |> Array.choose parseHarnessResult |> Array.toList
+
+    let hasOnlyStatus status name results =
+        results |> List.filter (fun (_, candidate) -> candidate = name) = [ (status, name) ]
+
+    let filterValue (command: string) : string option =
+        let matched = Regex.Match(command, @"--treenode-filter(?:=|\s+)(?:""([^""]*)""|'([^']*)'|(\S+))")
+        if not matched.Success then None
+        elif matched.Groups.[1].Success then Some matched.Groups.[1].Value
+        elif matched.Groups.[2].Success then Some matched.Groups.[2].Value
+        else Some matched.Groups.[3].Value
+
+    let filterConfirmsClass (filter: string) (namespaceName: string) (className: string) : bool =
+        let segments = filter.Split('/') |> Array.filter (fun segment -> segment.Length > 0)
+        segments.Length >= 3 && segments.[0] = "*"
+        && String.Equals(segments.[1], namespaceName, ord) && String.Equals(segments.[2], className, ord)
+
+    let stackFrameConfirms (output: string[]) (namespaceName: string) (className: string) (methodName: string) (display: string) : bool =
+        let needle = sprintf "at %s.%s.%s(" namespaceName className methodName
+        let mutable index = 0
+        let mutable found = false
+        while index < output.Length && not found do
+            match parseTunitResult output.[index] with
+            | Some(status, name) when status = "failed" && name = display ->
+                let mutable cursor = index + 1
+                let mutable keep = true
+                while cursor < output.Length && keep do
+                    let raw = output.[cursor]
+                    let cleaned = DotNet.stripAnsi raw
+                    let line = cleaned.Trim()
+                    if (parseResult raw).IsSome || isSummaryLine cleaned
+                       || line.StartsWith("Exit code:", ord) then
+                        keep <- false
+                    else
+                        if cleaned.Length > 0 && Char.IsWhiteSpace(cleaned.[0]) && line.StartsWith(needle, ord) then found <- true
+                        cursor <- cursor + 1
+            | _ -> ()
+            index <- index + 1
+        found

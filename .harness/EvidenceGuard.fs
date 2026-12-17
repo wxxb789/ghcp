@@ -427,17 +427,17 @@ module EvidenceGuard =
                             | None -> ()
 
                 match redLog with
-                | Some red ->
-                    match summaryFailed red.Output with
-                    | Some 0 -> add "MUT.red-not-failed" red.RelativePath 0 "red summary shows failed: 0"
+                | Some red when red.FormatErrors.IsEmpty ->
+                    match summaryProblem red.Output Red with
+                    | Some message -> add "MUT.red-not-failed" red.RelativePath 0 message
                     | _ -> ()
-                | None -> ()
+                | _ -> ()
                 match greenLog with
-                | Some green ->
-                    match summaryFailed green.Output with
-                    | Some failed when failed > 0 -> add "MUT.green-not-passed" green.RelativePath 0 (sprintf "green summary shows failed: %d" failed)
+                | Some green when green.FormatErrors.IsEmpty ->
+                    match summaryProblem green.Output Green with
+                    | Some message -> add "MUT.green-not-passed" green.RelativePath 0 message
                     | _ -> ()
-                | None -> ()
+                | _ -> ()
 
                 match redLog, greenLog with
                 | Some red, Some green when findings.Count = before &&

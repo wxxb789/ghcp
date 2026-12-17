@@ -1,0 +1,5 @@
+commit: 9f9c05421d868db1574b7347cd476517ac745762
+command: dotnet fsi build.fsx self-test --filter evidence-guard.fail-trim-summary-failed-line
+restored: .harness/EvidenceLog.fs:161
+PASS evidence-guard.fail-trim-summary-failed-line (expected ["MUT.green-not-passed"; "MUT.size"]; got ["MUT.green-not-passed"; "MUT.size"])
+SELF-TEST: PASS (1 cases)

@@ -54,6 +54,15 @@ module SelfTestEvidence =
     let private source = "let one = 1\nlet two = 2\n"
     let private failing = "FAIL fixture.case\n"
     let private passing = "PASS fixture.case\n"
+    let private harnessFail = "SELF-TEST: FAIL\n"
+    let private harnessPass = "SELF-TEST: PASS (1 cases)\n"
+    let private failingLog = failing + harnessFail
+    let private passingLog = passing + harnessPass
+    let private tunitSummary failed total succeeded skipped =
+        sprintf "Test run summary: %s!\n  total: %d\n  failed: %d\n  succeeded: %d\n  skipped: %d\n"
+            (if failed > 0 then "Failed" else "Passed") total failed succeeded skipped
+    let private tunitFailed = tunitSummary 1 1 0 0
+    let private tunitPassed = tunitSummary 0 1 1 0
     let private link id color = sprintf "[%s](sample/mutations/%s.%s.txt)" color id color
     let private row id spec cite red green result =
         sprintf "| %s | %s | %s | %s | %s | %s |\n" id spec cite red green result
@@ -63,8 +72,8 @@ module SelfTestEvidence =
         sprintf "commit: %s\ncommand: %s\nmutation: %s\n- %s\n+ %s\n%s" sha command spec old next output
     let private green spec output = sprintf "commit: %s\ncommand: %s\nrestored: %s\n%s" sha command spec output
     let private spec = path + ":1"
-    let private redLog = red spec "let one = 1" "let one = 9" failing
-    let private greenLog = green spec passing
+    let private redLog = red spec "let one = 1" "let one = 9" failingLog
+    let private greenLog = green spec passingLog
     let private doc = head + table + normalRow "one" spec
     let private setup root document redText greenText =
         write root path source
@@ -102,14 +111,14 @@ module SelfTestEvidence =
               write root path source
               write root markdown
                   (head + table + row "_one" spec "harness:fixture.case" (link "_one" "red") (link "_one" "green") "red")
-              write root (logPath "_one" "red") (red spec "let one = 1" "let one = 9" failing)
-              write root (logPath "_one" "green") (green spec passing)
+              write root (logPath "_one" "red") (red spec "let one = 1" "let one = 9" failingLog)
+              write root (logPath "_one" "green") (green spec passingLog)
               scan root)
           rule "two-cites" []
               (head + table + row "one" spec "harness:fixture.one; harness:fixture.two"
                   (link "one" "red") (link "one" "green") "red")
-              (Some(red spec "let one = 1" "let one = 9" "FAIL fixture.one\nFAIL fixture.two\n"))
-              (Some(green spec "PASS fixture.one\nPASS fixture.two\n"))
+              (Some(red spec "let one = 1" "let one = 9" "FAIL fixture.one\nFAIL fixture.two\nSELF-TEST: FAIL\n"))
+              (Some(green spec "PASS fixture.one\nPASS fixture.two\nSELF-TEST: PASS (2 cases)\n"))
           rule "fail-log-missing-green" [ "MUT.log-missing" ] doc (Some redLog) None
           notRun "fail-not-run-cites-log" (link "one" "red") "not run" "not run"
           notRun "fail-not-run-invalid-result" "not run" "not run" "pending"
@@ -162,7 +171,7 @@ module SelfTestEvidence =
           mismatch "fail-header-mismatch-command" command (command + " --filter case")
           mismatch "fail-header-mismatch-restored" spec (path + ":2")
           size "fail-size-line-limit" (String.replicate 600 "\n")
-          size "fail-size-byte-limit" (String.replicate 65536 "x")
+          size "fail-size-byte-limit" (String.replicate 65536 "x" + "\n")
           size "fail-size-adjacent-markers" "[... 1 lines trimmed ...]\n[... 2 lines trimmed ...]\n"
           editRed "fail-red-not-failed-harness" "MUT.red-not-failed" failing "FAIL fixture.other\n"
           editGreen "fail-green-not-passed-harness" "MUT.green-not-passed" passing "PASS fixture.other\n"
@@ -170,19 +179,32 @@ module SelfTestEvidence =
           editRed "fail-red-indented" "MUT.red-not-failed" failing ("FAIL fixture.other\n  \u001b[31m" + failing)
           editRed "fail-red-duplicate-status" "MUT.red-not-failed" failing (failing + failing)
           editGreen "fail-green-indented-harness" "MUT.green-not-passed" passing ("  " + passing)
-          tunitCase "fail-green-contradictory" [ "MUT.green-not-passed" ] "Ns.Class.Method" "failed Method\n" "passed Method\nfailed Method\n"
-          tunitCase "fail-green-indented-tunit" [ "MUT.green-not-passed" ] "Ns.Class.Method" "failed Method\n" "  passed Method\n"
-          tunitCase "fail-red-indented-tunit" [ "MUT.red-not-failed" ] "Ns.Class.Method" "  failed Method\n" "passed Method\n"
-          tunitCase "fail-green-skipped-and-passed" [ "MUT.green-not-passed" ] "Ns.Class.Method" "failed Method\n" "passed Method\nskipped Method\n"
-          tunitCase "fail-red-summary-zero" [ "MUT.red-not-failed" ] "Ns.Class.Method" "failed Method\n  failed: 0\n" "passed Method\n"
-          tunitCase "fail-test-name-grammar" [ "MUT.test-name" ] "Method" "failed Method\n" "passed Method\n"
+          tunitCase "fail-green-contradictory" [ "MUT.green-not-passed" ] "Ns.Class.Method"
+              ("failed Method (1ms)\n" + tunitFailed)
+              ("passed Method (1ms)\nfailed Method (1ms)\n" + tunitPassed)
+          tunitCase "fail-green-indented-tunit" [ "MUT.green-not-passed" ] "Ns.Class.Method"
+              ("failed Method (1ms)\n" + tunitFailed)
+              ("  passed Method (1ms)\n" + tunitPassed)
+          tunitCase "fail-red-indented-tunit" [ "MUT.red-not-failed" ] "Ns.Class.Method"
+              ("  failed Method (1ms)\n" + tunitFailed)
+              ("passed Method (1ms)\n" + tunitPassed)
+          tunitCase "fail-green-skipped-and-passed" [ "MUT.green-not-passed" ] "Ns.Class.Method"
+              ("failed Method (1ms)\n" + tunitFailed)
+              ("passed Method (1ms)\nskipped Method (1ms)\n" + tunitPassed)
+          tunitCase "fail-red-summary-zero" [ "MUT.red-not-failed" ] "Ns.Class.Method"
+              ("failed Method (1ms)\n" + tunitSummary 0 1 1 0)
+              ("passed Method (1ms)\n" + tunitPassed)
+          tunitCase "fail-test-name-grammar" [ "MUT.test-name" ] "Method"
+              ("failed Method (1ms)\n" + tunitFailed)
+              ("passed Method (1ms)\n" + tunitPassed)
           rule "class-confirmed-by-stack-frame" []
               (head + table + row "one" spec "Ns.Class.Method" (link "one" "red") (link "one" "green") "red")
               (Some((red spec "let one = 1" "let one = 9"
                   "failed Method (1ms)\n  [Test Failure] boom\n    at Ns.Class.Method() in C:\\src\\Fixture.cs:1\nTest run summary: Failed!\n  total: 1\n  failed: 1\n  succeeded: 0\n  skipped: 0\n").Replace(command, "dotnet test tests/Example/ExampleTests.csproj -c Release -- --output detailed")))
               (Some((green spec "passed Method (1ms)\nTest run summary: Passed!\n  total: 1\n  failed: 0\n  succeeded: 1\n  skipped: 0\n").Replace(command, "dotnet test tests/Example/ExampleTests.csproj -c Release -- --output detailed")))
           tunitCase "exact-tunit-name-with-ansi" [] "Ns.Class.Method(a b)"
-              "\u001b[31mfailed Method(a b) (1.1m 2s)\u001b[0m\n  failed: 1\n" "passed Method(a b) (3ms)\n"
+              ("\u001b[31mfailed Method(a b) (1.1m 2s)\u001b[0m\n" + tunitFailed)
+              ("passed Method(a b) (3ms)\n" + tunitPassed)
           tunitCase "fail-trim-inside-assertion" [ "MUT.size" ] "Ns.Class.Method"
               "failed Method (1ms)\n[... 1 lines trimmed ...]\n  [Test Failure] boom\n    at Ns.Class.Method() in C:\\src\\Fixture.cs:1\nTest run summary: Failed!\n  total: 1\n  failed: 1\n  succeeded: 0\n  skipped: 0\n"
               "passed Method (1ms)\nTest run summary: Passed!\n  total: 1\n  failed: 0\n  succeeded: 1\n  skipped: 0\n"
@@ -190,11 +212,35 @@ module SelfTestEvidence =
               "failed Method (1ms)\n  [Test Failure] boom\n[... 1 lines trimmed ...]\n    at Ns.Class.Method() in C:\\src\\Fixture.cs:1\nTest run summary: Failed!\n  total: 1\n  failed: 1\n  succeeded: 0\n  skipped: 0\n"
               "passed Method (1ms)\nTest run summary: Passed!\n  total: 1\n  failed: 0\n  succeeded: 1\n  skipped: 0\n"
           tunitCase "fail-trim-inside-green-assertion" [ "MUT.size" ] "Ns.Class.Method"
-              "failed Method (1ms)\n  [Test Failure] boom\n    at Ns.Class.Method() in C:\\src\\Fixture.cs:1\n"
+              ("failed Method (1ms)\n  [Test Failure] boom\n    at Ns.Class.Method() in C:\\src\\Fixture.cs:1\n" + tunitFailed)
               "passed Method (1ms)\nfailed Other (1ms)\n[... 1 lines trimmed ...]\n  [Test Failure] other boom\n    at Ns.Class.Other() in C:\\src\\Fixture.cs:2\nTest run summary: Passed!\n  total: 2\n  failed: 0\n  succeeded: 2\n  skipped: 0\n"
           tunitCase "pass-trim-outside" [] "Ns.Class.Method"
-              "passed Other (1ms)\n[... 2 lines trimmed ...]\nfailed Method (1ms)\n  [Test Failure] boom\n    at Ns.Class.Method() in C:\\src\\Fixture.cs:1\n"
-              "passed Method (1ms)\n[... 1 lines trimmed ...]\npassed Other (1ms)\nTest run summary: Passed!\n  total: 2\n  failed: 0\n  succeeded: 2\n  skipped: 0\n" ]
+              "passed Other (1ms)\n[... 2 lines trimmed ...]\nfailed Method (1ms)\n  [Test Failure] boom\n    at Ns.Class.Method() in C:\\src\\Fixture.cs:1\nTest run summary: Failed!\n  total: 2\n  failed: 1\n  succeeded: 1\n  skipped: 0\n"
+              "passed Method (1ms)\n[... 1 lines trimmed ...]\npassed Other (1ms)\nTest run summary: Passed!\n  total: 2\n  failed: 0\n  succeeded: 2\n  skipped: 0\n"
+          tunitCase "fail-trim-summary-failed-line" [ "MUT.green-not-passed"; "MUT.size" ] "Ns.Class.Method"
+              ("failed Method (1ms)\n  [Test Failure] boom\n    at Ns.Class.Method() in C:\\src\\Fixture.cs:1\n" + tunitFailed)
+              "passed Method (1ms)\nTest run summary: Failed!\n  total: 1\n[... 1 lines trimmed ...]\n  succeeded: 0\n  skipped: 0\n"
+          tunitCase "fail-trim-summary-total" [ "MUT.red-not-failed"; "MUT.size" ] "Ns.Class.Method"
+              "failed Method (1ms)\n  [Test Failure] boom\n    at Ns.Class.Method() in C:\\src\\Fixture.cs:1\nTest run summary: Failed!\n[... 1 lines trimmed ...]\n  failed: 1\n  succeeded: 0\n  skipped: 0\n"
+              ("passed Method (1ms)\n" + tunitPassed)
+          tunitCase "fail-missing-summary" [ "MUT.red-not-failed" ] "Ns.Class.Method"
+              "failed Method (1ms)\n  [Test Failure] boom\n    at Ns.Class.Method() in C:\\src\\Fixture.cs:1\n"
+              ("passed Method (1ms)\n" + tunitPassed)
+          tunitCase "fail-partial-summary" [ "MUT.green-not-passed" ] "Ns.Class.Method"
+              ("failed Method (1ms)\n  [Test Failure] boom\n    at Ns.Class.Method() in C:\\src\\Fixture.cs:1\n" + tunitFailed)
+              "passed Method (1ms)\nTest run summary: Passed!\n  total: 1\n  failed: 0\n"
+          editRed "fail-missing-selftest" "MUT.red-not-failed" harnessFail ""
+          tunitCase "fail-trim-after-summary" [ "MUT.size" ] "Ns.Class.Method"
+              "failed Method (1ms)\n  [Test Failure] boom\n    at Ns.Class.Method() in C:\\src\\Fixture.cs:1\nTest run summary: Failed!\n  total: 1\n  failed: 1\n  succeeded: 0\n  skipped: 0\n[... 1 lines trimmed ...]\n"
+              ("passed Method (1ms)\n" + tunitPassed)
+          rule "fail-trim-header" [ "MUT.format"; "MUT.size" ] doc
+              (Some(redLog.Replace("command: " + command, "[... 1 lines trimmed ...]"))) (Some greenLog)
+          tunitCase "fail-trim-message-from-lookalike" [ "MUT.size" ] "Ns.Class.Method"
+              "failed Method (1ms)\n  [Test Failure] boom\n  from here\n  at Assert.That(one) in src/Fixture.fs:9\n  total: 999\n[... 1 lines trimmed ...]\n  still assertion text\n    at Ns.Class.Method() in C:\\src\\Fixture.cs:1\nTest run summary: Failed!\n  total: 1\n  failed: 1\n  succeeded: 0\n  skipped: 0\n"
+              ("passed Method (1ms)\n" + tunitPassed)
+          tunitCase "pass-trim-passing-run" [] "Ns.Class.Method"
+              ("failed Method (1ms)\n  [Test Failure] boom\n    at Ns.Class.Method() in C:\\src\\Fixture.cs:1\n" + tunitFailed)
+              "passed Method (1ms)\n[... 1 lines trimmed ...]\npassed Other (1ms)\n[... 1 lines trimmed ...]\nTest run summary: Passed!\n  total: 2\n  failed: 0\n  succeeded: 2\n  skipped: 0\n" ]
 
     let private pair root first second annotate sameMutation =
         let secondSpec = if sameMutation then spec else path + ":2"
@@ -203,7 +249,7 @@ module SelfTestEvidence =
         setup root (head + table + proof "one" spec "two" + proof "two" secondSpec "one")
             (Some(red spec "let one = 1" "let one = 9" first)) (Some greenLog)
         write root (logPath "two" "red") (red secondSpec (if sameMutation then "let one = 1" else "let two = 2") "let replacement = 8" second)
-        write root (logPath "two" "green") (green secondSpec passing)
+        write root (logPath "two" "green") (green secondSpec passingLog)
 
     let private signatureCases () =
         let duplicate = [ "MUT.duplicate-output"; "MUT.duplicate-output" ]
@@ -217,32 +263,36 @@ module SelfTestEvidence =
                      + row "one" spec "harness:fixture.case" (link "one" "red") (link "one" "green") resultOne
                      + row "two" (path + ":2") "harness:fixture.case" (link "two" "red") (link "two" "green") resultTwo)
                 write root (logPath "one" "red") (red spec oldOne "let one = 9" first)
-                write root (logPath "one" "green") (green spec passing)
+                write root (logPath "one" "green") (green spec passingLog)
                 write root (logPath "two" "red") (red (path + ":2") oldTwo "let replacement = 8" second)
-                write root (logPath "two" "green") (green (path + ":2") passing)
+                write root (logPath "two" "green") (green (path + ":2") passingLog)
                 scan root)
         let groupOther = "FAIL fixture.other\nexpected 3\nFAIL fixture.third\nexpected 4\n"
         let groupFirst = failing + "expected 2\n"
         let withAssertion s = failing + s + "\n  at Fixture.Run() in src/Fixture.fs:9\n"
-        [ check "distinct-assertions" [] (withAssertion "at Assert.That(one)") (withAssertion "at Assert.That(two)") false false
-          check "distinct-paths" [] (withAssertion "expected fake.com") (withAssertion "expected fake.cmd::$DATA") false false
-          check "fail-duplicate-output-reordered" duplicate (groupFirst + groupOther) (groupOther + groupFirst) false false
-          check "fail-shared-signature-group" duplicate (groupFirst + groupOther) (groupFirst + groupOther) true false
-          check "fail-shared-signature-same-mutation" duplicate groupFirst groupFirst true true
+        let groupFirstLog = groupFirst + harnessFail
+        let bothGroups = groupFirst + groupOther + harnessFail
+        let withAssertionLog s = withAssertion s + harnessFail
+        [ check "distinct-assertions" [] (withAssertionLog "at Assert.That(one)") (withAssertionLog "at Assert.That(two)") false false
+          check "distinct-paths" [] (withAssertionLog "expected fake.com") (withAssertionLog "expected fake.cmd::$DATA") false false
+          check "fail-duplicate-output-reordered" duplicate bothGroups (groupOther + groupFirst + harnessFail) false false
+          check "fail-shared-signature-group" duplicate bothGroups bothGroups true false
+          check "fail-shared-signature-same-mutation" duplicate groupFirstLog groupFirstLog true true
           check "fail-duplicate-output-guids" duplicate
-              (withAssertion "temp/236db789-44aa-42a2-a8e2-0c79527bcfb6")
-              (withAssertion "temp/baa45a7c-bb77-42c9-ac1b-e785cc5ddb01") false false
+              (withAssertionLog "temp/236db789-44aa-42a2-a8e2-0c79527bcfb6")
+              (withAssertionLog "temp/baa45a7c-bb77-42c9-ac1b-e785cc5ddb01") false false
           check "fail-duplicate-output-hex" duplicate
-              (withAssertion ("value " + String.replicate 32 "b")) (withAssertion ("value " + String.replicate 32 "e")) false false
+              (withAssertionLog ("value " + String.replicate 32 "b")) (withAssertionLog ("value " + String.replicate 32 "e")) false false
           check "fail-duplicate-output-durations" duplicate
-              (withAssertion "expected a (1.2m 3s) [4s]") (withAssertion "expected a (1s 2.3ms) [1.2s]") false false
+              (withAssertionLog "expected a (1.2m 3s) [4s]") (withAssertionLog "expected a (1s 2.3ms) [1.2s]") false false
           check "fail-duplicate-output-stack" duplicate
-              (withAssertion "expected a") (failing + "expected a\n  at Other.Run() in src/Other.fs:10\n") false false
+              (withAssertionLog "expected a") (failing + "expected a\n  at Other.Run() in src/Other.fs:10\n" + harnessFail) false false
           check "fail-duplicate-output-from" duplicate
-              (failing + "expected a\n  from here\nleft\n") (failing + "expected a\n  from there\nright\n") false false
-          customPair "fail-shared-signature-self" duplicate groupFirst groupFirst
+              (failing + "expected a\n  from here\nleft\n" + harnessFail)
+              (failing + "expected a\n  from there\nright\n" + harnessFail) false false
+          customPair "fail-shared-signature-self" duplicate groupFirstLog groupFirstLog
               "red; shared-signature: one" "red; shared-signature: two" "let one = 1" "let two = 2" source
-          customPair "fail-shared-signature-unknown" duplicate groupFirst groupFirst
+          customPair "fail-shared-signature-unknown" duplicate groupFirstLog groupFirstLog
               "red; shared-signature: three" "red; shared-signature: one" "let one = 1" "let two = 2" source
           evidence "fail-shared-signature-cross-file" duplicate (fun root ->
               write root path source
@@ -252,10 +302,10 @@ module SelfTestEvidence =
               write root "docs/evidence/other.md"
                   (head + table
                    + row "two" (path + ":2") "harness:fixture.case" "[red](other/mutations/two.red.txt)" "[green](other/mutations/two.green.txt)" "red; shared-signature: one")
-              write root (logPath "one" "red") (red spec "let one = 1" "let one = 9" groupFirst)
-              write root (logPath "one" "green") (green spec passing)
-              write root "docs/evidence/other/mutations/two.red.txt" (red (path + ":2") "let two = 2" "let replacement = 8" groupFirst)
-              write root "docs/evidence/other/mutations/two.green.txt" (green (path + ":2") passing)
+              write root (logPath "one" "red") (red spec "let one = 1" "let one = 9" groupFirstLog)
+              write root (logPath "one" "green") (green spec passingLog)
+              write root "docs/evidence/other/mutations/two.red.txt" (red (path + ":2") "let two = 2" "let replacement = 8" groupFirstLog)
+              write root "docs/evidence/other/mutations/two.green.txt" (green (path + ":2") passingLog)
               scan root)
           evidence "fail-shared-signature-other-rule"
               [ "MUT.duplicate-output"; "MUT.duplicate-output"; "MUT.green-not-passed" ] (fun root ->
@@ -264,10 +314,10 @@ module SelfTestEvidence =
                   (head + table
                    + row "one" spec "harness:fixture.case" (link "one" "red") (link "one" "green") "red; shared-signature: two"
                    + row "two" (path + ":2") "harness:fixture.case" (link "two" "red") (link "two" "green") "red; shared-signature: one")
-              write root (logPath "one" "red") (red spec "let one = 1" "let one = 9" failing)
-              write root (logPath "one" "green") (green spec passing)
-              write root (logPath "two" "red") (red (path + ":2") "let two = 2" "let replacement = 8" failing)
-              write root (logPath "two" "green") (green (path + ":2") "PASS fixture.other\n")
+              write root (logPath "one" "red") (red spec "let one = 1" "let one = 9" failingLog)
+              write root (logPath "one" "green") (green spec passingLog)
+              write root (logPath "two" "red") (red (path + ":2") "let two = 2" "let replacement = 8" failingLog)
+              write root (logPath "two" "green") (green (path + ":2") ("PASS fixture.other\n" + harnessPass))
               scan root)
           evidence "fail-shared-signature-multi-cite" duplicate (fun root ->
               write root path source
@@ -275,10 +325,10 @@ module SelfTestEvidence =
                   (head + table
                    + row "one" spec "harness:fixture.case; harness:fixture.case" (link "one" "red") (link "one" "green") "red; shared-signature: two"
                    + row "two" (path + ":2") "harness:fixture.case; harness:fixture.case" (link "two" "red") (link "two" "green") "red; shared-signature: one")
-              write root (logPath "one" "red") (red spec "let one = 1" "let one = 9" failing)
-              write root (logPath "one" "green") (green spec passing)
-              write root (logPath "two" "red") (red (path + ":2") "let two = 2" "let replacement = 8" failing)
-              write root (logPath "two" "green") (green (path + ":2") passing)
+              write root (logPath "one" "red") (red spec "let one = 1" "let one = 9" failingLog)
+              write root (logPath "one" "green") (green spec passingLog)
+              write root (logPath "two" "red") (red (path + ":2") "let two = 2" "let replacement = 8" failingLog)
+              write root (logPath "two" "green") (green (path + ":2") passingLog)
               scan root)
           evidence "fail-shared-signature-same-change" duplicate (fun root ->
               write root path "let one = 1\nlet one = 1\n"
@@ -286,10 +336,10 @@ module SelfTestEvidence =
                   (head + table
                    + row "one" spec "harness:fixture.case" (link "one" "red") (link "one" "green") "red; shared-signature: two"
                    + row "two" (path + ":2") "harness:fixture.case" (link "two" "red") (link "two" "green") "red; shared-signature: one")
-              write root (logPath "one" "red") (red spec "let one = 1" "let one = 9" groupFirst)
-              write root (logPath "one" "green") (green spec passing)
-              write root (logPath "two" "red") (red (path + ":2") "let one = 1" "let one = 9" groupFirst)
-              write root (logPath "two" "green") (green (path + ":2") passing)
+              write root (logPath "one" "red") (red spec "let one = 1" "let one = 9" groupFirstLog)
+              write root (logPath "one" "green") (green spec passingLog)
+              write root (logPath "two" "red") (red (path + ":2") "let one = 1" "let one = 9" groupFirstLog)
+              write root (logPath "two" "green") (green (path + ":2") passingLog)
               scan root)
           evidence "fail-shared-signature-tunit-summary" duplicate (fun root ->
               let redOut = "failed Method (1ms)\nTest run summary: Failed!\n  total: 1\n  failed: 2\n  succeeded: 0\n  skipped: 0\n"
@@ -306,7 +356,7 @@ module SelfTestEvidence =
               scan root)
           let case, passed, detail =
               temporary (fun root ->
-                  pair root groupFirst groupFirst true false
+                  pair root groupFirstLog groupFirstLog true false
                   let rules = scan root
                   let entries = (EvidenceGuard.summary root).Split("; ") |> Array.filter (fun value -> value.StartsWith("INFO shared-signature "))
                   "evidence-guard.shared-signature", rules = [] && entries = [| "INFO shared-signature one, two" |],
@@ -467,4 +517,4 @@ module SelfTestEvidence =
         List.contains name
             [ "evidence-guard.canonical-link"; "evidence-guard.distinct-assertions"
               "evidence-guard.shared-signature"; "evidence-guard.legacy-admitted"
-              "evidence-guard.pass-trim-outside" ]
+              "evidence-guard.pass-trim-outside"; "evidence-guard.pass-trim-passing-run" ]

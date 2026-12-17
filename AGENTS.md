@@ -78,8 +78,11 @@ bench macro|compare|report|...                      see docs/design/performance.
 - Mutation evidence (0002c, `evidence-guard`):
   - one mutation per run, with `<id>.red.txt` and `<id>.green.txt` committed under
     `docs/evidence/<goal>/mutations/` (LF, UTF-8, at most 64 KiB / 600 lines; trimming replaces a
-    span with one `[... <n> lines trimmed ...]` marker and never removes headers, result lines,
-    failure assertion blocks or the summary);
+    span with one `[... <n> lines trimmed ...]` marker only inside the trimmable regions defined
+    in goal 0002c: build noise before the first result line, passing noise after a non-failed
+    result line, and the run footer after the suite status line; headers, result lines, failure
+    assertion blocks and stack tails, summary blocks and everything after a summary are never
+    trimmed; red and green logs need a complete run summary);
   - log headers: `commit: <40-hex SHA>`, `command: <exact command>`, then red
     `mutation: <path>:<line>` with `- old` / `+ new` (one physical line replaced by one) or green
     `restored: <path>:<line>`; the command uses `--output detailed` with a class-scoped

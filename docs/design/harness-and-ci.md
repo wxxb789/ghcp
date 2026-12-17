@@ -391,9 +391,19 @@ Design:
   Raw output follows the header, with ANSI stripped. TUnit runs use `--output detailed` and a
   class-scoped `--treenode-filter`.
 - Size: at most 64 KiB and 600 lines. A trimmed span becomes exactly
-  `[... <n> lines trimmed ...]`. Headers, result lines, failure assertion blocks and the summary are
-  never trimmed. A trim marker inside a failed result's assertion block, in either the red or the
-  green log, is rejected as `MUT.size`.
+  `[... <n> lines trimmed ...]`. A trim marker is accepted only in trimmable regions: build noise
+  before the first result line and before any summary line, passing noise after a non-failed
+  result line until the next result or summary line, and the run footer between the runner's suite
+  status line and the `Test run summary:` block. Headers, result lines, failure assertion blocks
+  and their stack tails, summary blocks (headers, fields and harness verdicts) and everything
+  after a summary are never trimmed; a marker anywhere else, including an assertion-message
+  lookalike boundary, is rejected as `MUT.size`.
+- Run summary: every red and green log must contain a complete run summary; a missing or partial
+  summary fails closed as `MUT.red-not-failed` (red) or `MUT.green-not-passed` (green), never
+  treated as zero. TUnit logs need at least one `Test run summary: Passed!`/`Failed!` block with
+  integer `total:`, `failed:`, `succeeded:`/`passed:` and `skipped:` fields, and every block's
+  `failed:` must be above 0 (red) or 0 (green). Harness logs need a harness verdict line
+  (`^[A-Z][A-Z0-9-]*: (PASS|FAIL)( \(\d+ cases\))?$`), `FAIL` on red and `PASS` on green.
 - Table: `## Mutation proofs` with `| Id | Mutation | Test | Red log | Green log | Result |`.
   - The log cells link to `<goal>/mutations/<Id>.{red,green}.txt` relative to the evidence file.
     Only these two columns may link mutation logs in non-legacy evidence.
@@ -408,7 +418,8 @@ Design:
   holds the definition table. Each cite needs exactly one column-0 result in each run. Red
   signatures sort normalized result entries (including failure assertions) before appending the
   summary. A shared signature requires explicit annotations on distinct, otherwise valid
-  single-failure proofs in the same file; it is never admissible for a group run.
+  single-failure proofs in the same file with complete summaries; it is never admissible for a
+  group run.
 - Frozen goals, listed in `.harness/evidence-frozen.txt` and read at `git merge-base HEAD <base>`,
   skip only the `git show` rules.
   - The base is `GHCP_EVIDENCE_BASE`, else `origin/main`, else `main`. CI sets it to the PR base SHA
