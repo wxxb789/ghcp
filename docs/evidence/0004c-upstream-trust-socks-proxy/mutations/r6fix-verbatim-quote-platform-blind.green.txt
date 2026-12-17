@@ -1,7 +1,5 @@
-commit: 594df55bdd33245b4787cd14950b9863771ece32
-command: cd Q:/repos/ghcp-wt/g0004c && CI=false NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet fsi build.fsx platform-guard
+commit: 1e3eb00b88cfb04710d3fa311c0c8b1fab71a86d
+command: dotnet fsi build.fsx self-test --filter trust-guard.fail-unicode-escape-verbatim-quote
 restored: .harness/CSharpDeclarations.fs:367
-tree: captured before commit; content committed as 594df55 (review round 6); `if quotes >= 3 then` -> `if quotes >= 3 && not verbatim then` (probe still at UpstreamDispatcher.cs:10/:12, so the restored guard must report it again)
-
-  R9.os-check-outside-platform src/Ghcp/Features/UpstreamDispatch/UpstreamDispatcher.cs:12 OperatingSystem.IsWindows is an OS check outside a Platform/ folder
-PLATFORM-GUARD: FAIL
+PASS trust-guard.fail-unicode-escape-verbatim-quote (TRUST.unicode-escape, TRUST.allowlist-missing)
+SELF-TEST: PASS (1 cases)

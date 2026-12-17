@@ -1,12 +1,40 @@
-commit: c763170e24ec88e5d9b9b2fbc79418762216dbef
-command: cd Q:/repos/ghcp-wt/g0004c && NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 dotnet test --project tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-restore -- --treenode-filter '/*/*/Socks5ProxyParseTests/*' --progress off
+commit: 1e3eb00b88cfb04710d3fa311c0c8b1fab71a86d
+command: NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet test --project tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-restore -- --treenode-filter "/*/Ghcp.CodecTests/Socks5ProxyParseTests/*" --output detailed --show-test-results all --progress off
 mutation: src/Ghcp/Features/UpstreamProxyFromEnv/UpstreamProxyFromEnv.cs:202
-- bool socks = scheme is "socks5" or "socks";
-+ bool socks = scheme is "socks5" or "socks" or "socks4";
-tree: captured before commit; content committed as c763170 (Goal 0004c implementation)
-
+-             if (!socks && scheme is not ("http" or "https"))
++             if (!socks && scheme is not ("http" or "https" or "socks4"))
 Running tests from Q:\repos\ghcp-wt\g0004c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-failed UnsupportedSchemesAreRejectedWithoutUserInfo(socks4://u:p@h:1) (51ms)
+passed NormalizesProxyWithoutExposingUserInfo(socks5://u:p@h:1, 1, u, p) (36ms)
+  from Q:\repos\ghcp-wt\g0004c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NormalizesProxyWithoutExposingUserInfo(socks5://:p@h:1, 1, null, null) (36ms)
+  from Q:\repos\ghcp-wt\g0004c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed SameProxyAuthorityKeepsCredentialsOfEachVariableSeparate (31ms)
+  from Q:\repos\ghcp-wt\g0004c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NormalizesProxyWithoutExposingUserInfo(socks5://u:@h:1, 1, null, null) (36ms)
+  from Q:\repos\ghcp-wt\g0004c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NormalizesProxyWithoutExposingUserInfo(socks5://h, 1080, null, null) (36ms)
+  from Q:\repos\ghcp-wt\g0004c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed UnsupportedSchemesAreRejectedWithoutUserInfo(socks5h://h:1) (30ms)
+  from Q:\repos\ghcp-wt\g0004c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RejectsDecodedCredentialOver255Bytes(True) (31ms)
+  from Q:\repos\ghcp-wt\g0004c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NormalizesProxyWithoutExposingUserInfo(socks5://u@h:1, 1, null, null) (36ms)
+  from Q:\repos\ghcp-wt\g0004c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NormalizesProxyWithoutExposingUserInfo(socks5://%75:%70@h:1, 1, u, p) (36ms)
+  from Q:\repos\ghcp-wt\g0004c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NoProxyBypassesSocks (31ms)
+  from Q:\repos\ghcp-wt\g0004c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RejectsDecodedCredentialOver255Bytes(False) (31ms)
+  from Q:\repos\ghcp-wt\g0004c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed UnsupportedSchemesAreRejectedWithoutUserInfo(socks4a://h:1) (31ms)
+  from Q:\repos\ghcp-wt\g0004c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed AcceptsEncodedFormLongerThan255WhenDecodedFormIs255 (31ms)
+  from Q:\repos\ghcp-wt\g0004c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NormalizesProxyWithoutExposingUserInfo(socks5://h:1, 1, null, null) (36ms)
+  from Q:\repos\ghcp-wt\g0004c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NormalizesProxyWithoutExposingUserInfo(SOCKS://h:1, 1, null, null) (36ms)
+  from Q:\repos\ghcp-wt\g0004c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+failed UnsupportedSchemesAreRejectedWithoutUserInfo(socks4://u:p@h:1) (54ms)
   [Test Failure] AssertionException: Expected to be equal to "invalid ALL_PROXY: unsupported proxy scheme"
 but received ""
 
@@ -18,7 +46,7 @@ at Assert.That(error?.Message).IsEqualTo("invalid ALL_PROXY: unsupported proxy s
   at Assert.That(error?.Message).IsEqualTo("invalid ALL_PROXY: unsupported proxy scheme")
     at Ghcp.CodecTests.Socks5ProxyParseTests.UnsupportedSchemesAreRejectedWithoutUserInfo(String input, CancellationToken cancellationToken) in /_/tests/Ghcp.CodecTests/Socks5ProxyParseTests.cs:44
        --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
-Q:\repos\ghcp-wt\g0004c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) failed with 1 error(s) [+15/x1/?0] (545ms)
+Q:\repos\ghcp-wt\g0004c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) failed with 1 error(s) [+15/x1/?0] (1s 033ms)
 Exit code: 2
 
   In process file artifacts produced:
@@ -29,5 +57,5 @@ Test run summary: Failed!
   failed: 1
   succeeded: 15
   skipped: 0
-  duration: 836ms
+  duration: 1s 501ms
 Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes

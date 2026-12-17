@@ -1,7 +1,5 @@
-commit: 0bce3b2a08ae2632a4ecbf374a98777be4daa109
-command: cd Q:/repos/ghcp-wt/g0004c && CI=false NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet fsi build.fsx trust-guard
-restored: src/Ghcp/Features/UpstreamDispatch/UpstreamDispatcher.cs:127
-tree: captured before commit; content committed as 0bce3b2 (review round 3); ReviewUnicodeEscapeUse removed
-
-TRUST-GUARD: PASS
-Exit code: 0
+commit: 1e3eb00b88cfb04710d3fa311c0c8b1fab71a86d
+command: dotnet fsi build.fsx self-test --filter trust-guard.fail-unicode-escape
+restored: .harness/fixtures/trust-guard/fail-unicode-escape/src/Ghcp/Features/Probe/Probe.cs:9
+PASS trust-guard.fail-unicode-escape (TRUST.unicode-escape, TRUST.allowlist-missing)
+SELF-TEST: PASS (1 cases)

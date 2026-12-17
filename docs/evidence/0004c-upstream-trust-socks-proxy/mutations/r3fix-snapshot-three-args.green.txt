@@ -1,7 +1,5 @@
-commit: 0bce3b2a08ae2632a4ecbf374a98777be4daa109
-command: cd Q:/repos/ghcp-wt/g0004c && CI=false NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet fsi build.fsx trust-guard
-restored: tests/Ghcp.HostTests/Platform/TrustStoreSnapshot.cs:47
-tree: captured before commit; content committed as 0bce3b2 (review round 3); ReviewMutThreeArgs removed
-
-TRUST-GUARD: PASS
-Exit code: 0
+commit: 1e3eb00b88cfb04710d3fa311c0c8b1fab71a86d
+command: dotnet fsi build.fsx self-test --filter trust-guard.fail-snapshot-three-args
+restored: .harness/fixtures/trust-guard/fail-snapshot-three-args/tests/Ghcp.HostTests/Platform/TrustStoreSnapshot.cs:9
+PASS trust-guard.fail-snapshot-three-args (TRUST.snapshot-allowlist)
+SELF-TEST: PASS (1 cases)

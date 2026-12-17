@@ -1,7 +1,5 @@
-commit: 4e7977a7a28f632c8e4592e3f43eb5b24ffcbb68
-command: cd Q:/repos/ghcp-wt/g0004c && CI=false NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet fsi build.fsx trust-guard
-restored: tests/Ghcp.HostTests/Platform/TrustStoreSnapshot.cs:67
-tree: captured before commit; content committed as 4e7977a (review round 5); ReviewMutVerbatimHole removed
-
-TRUST-GUARD: PASS
-Exit code: 0
+commit: 1e3eb00b88cfb04710d3fa311c0c8b1fab71a86d
+command: dotnet fsi build.fsx self-test --filter trust-guard.fail-snapshot-verbatim-hole
+restored: .harness/fixtures/trust-guard/fail-snapshot-verbatim-hole/tests/Ghcp.HostTests/Platform/TrustStoreSnapshot.cs:9
+PASS trust-guard.fail-snapshot-verbatim-hole (TRUST.snapshot-allowlist)
+SELF-TEST: PASS (1 cases)

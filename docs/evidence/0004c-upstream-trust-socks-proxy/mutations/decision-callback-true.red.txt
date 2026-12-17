@@ -1,12 +1,10 @@
-commit: c763170e24ec88e5d9b9b2fbc79418762216dbef
-command: cd Q:/repos/ghcp-wt/g0004c && NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 dotnet test --project tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-restore -- --treenode-filter '/*/*/UpstreamTrustDecisionTests/*' --progress off
+commit: 1e3eb00b88cfb04710d3fa311c0c8b1fab71a86d
+command: NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet test --project tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-restore -- --filter-uid "Ghcp.CodecTests.UpstreamTrustDecisionTests.1.1.RebuildPreservesPlatformPolicyAndRequiresATrustedChain(System.String, System.String, System.Boolean, System.Net.Security.SslPolicyErrors, System.Boolean, System.Threading.CancellationToken).2.1.0" --output detailed --show-test-results all --progress off
 mutation: src/Ghcp/Features/UpstreamDispatch/UpstreamTrustAnchors.cs:104
-- if (errors == SslPolicyErrors.None)
-+ if (errors == SslPolicyErrors.None || certificate is not null)
-tree: captured before commit; content committed as c763170 (Goal 0004c implementation)
-
+-         if (errors == SslPolicyErrors.None)
++         if (errors == SslPolicyErrors.None || certificate is not null)
 Running tests from Q:\repos\ghcp-wt\g0004c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-failed RebuildPreservesPlatformPolicyAndRequiresATrustedChain(A, A, False, RemoteCertificateNameMismatch, False) (286ms)
+failed RebuildPreservesPlatformPolicyAndRequiresATrustedChain(B, A, False, RemoteCertificateChainErrors, False) (259ms)
   [Test Failure] AssertionException: Expected to be equal to False
 but received True
 
@@ -16,166 +14,18 @@ at Assert.That(UpstreamTrustAnchors.Validate(leaf, chain, errors, anchors)).IsEq
   but received True
   
   at Assert.That(UpstreamTrustAnchors.Validate(leaf, chain, errors, anchors)).IsEqualTo(expected)
-    at Ghcp.CodecTests.UpstreamTrustDecisionTests.RebuildPreservesPlatformPolicyAndRequiresATrustedChain(String leafKind, String bundle, Boolean peerIntermediate, SslPolicyErrors errors, Boolean expected, CancellationToken cancellationToken) in /_/tests/Ghcp.CodecTests/UpstreamTrustDecisionTests.cs:72
+    at Ghcp.CodecTests.UpstreamTrustDecisionTests.RebuildPreservesPlatformPolicyAndRequiresATrustedChain(String leafKind, String bundle, Boolean peerIntermediate, SslPolicyErrors errors, Boolean expected, CancellationToken cancellationToken) in /_/tests/Ghcp.CodecTests/UpstreamTrustDecisionTests.cs:71
        --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
-failed RebuildPreservesPlatformPolicyAndRequiresATrustedChain(clientAuth, A, False, RemoteCertificateChainErrors, False) (286ms)
-  [Test Failure] AssertionException: Expected to be equal to False
-but received True
-
-at Assert.That(UpstreamTrustAnchors.Validate(leaf, chain, errors, anchors)).IsEqualTo(expected)
-  from Q:\repos\ghcp-wt\g0004c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to False
-  but received True
-  
-  at Assert.That(UpstreamTrustAnchors.Validate(leaf, chain, errors, anchors)).IsEqualTo(expected)
-    at Ghcp.CodecTests.UpstreamTrustDecisionTests.RebuildPreservesPlatformPolicyAndRequiresATrustedChain(String leafKind, String bundle, Boolean peerIntermediate, SslPolicyErrors errors, Boolean expected, CancellationToken cancellationToken) in /_/tests/Ghcp.CodecTests/UpstreamTrustDecisionTests.cs:72
-       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
-failed RebuildPreservesPlatformPolicyAndRequiresATrustedChain(expired, A, False, RemoteCertificateChainErrors, False) (342ms)
-  [Test Failure] AssertionException: Expected to be equal to False
-but received True
-
-at Assert.That(UpstreamTrustAnchors.Validate(leaf, chain, errors, anchors)).IsEqualTo(expected)
-  from Q:\repos\ghcp-wt\g0004c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to False
-  but received True
-  
-  at Assert.That(UpstreamTrustAnchors.Validate(leaf, chain, errors, anchors)).IsEqualTo(expected)
-    at Ghcp.CodecTests.UpstreamTrustDecisionTests.RebuildPreservesPlatformPolicyAndRequiresATrustedChain(String leafKind, String bundle, Boolean peerIntermediate, SslPolicyErrors errors, Boolean expected, CancellationToken cancellationToken) in /_/tests/Ghcp.CodecTests/UpstreamTrustDecisionTests.cs:72
-       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
-failed RebuildDisposesTheChainAndItsCertificatesOnBothOutcomes(False) (348ms)
-  [Test Failure] AssertionException: Expected to be equal to False
-but received True
-
-at Assert.That(UpstreamTrustAnchors.Validate(
-                leaf, original, SslPolicyErrors.RemoteCertificateChainErrors, anchors, () => observation)).IsEqualTo(trusted)
-  from Q:\repos\ghcp-wt\g0004c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to False
-  but received True
-  
-  at Assert.That(UpstreamTrustAnchors.Validate(
-                  leaf, original, SslPolicyErrors.RemoteCertificateChainErrors, anchors, () => observation)).IsEqualTo(trusted)
-    at Ghcp.CodecTests.UpstreamTrustDecisionTests.RebuildDisposesTheChainAndItsCertificatesOnBothOutcomes(Boolean trusted, CancellationToken ct) in /_/tests/Ghcp.CodecTests/UpstreamTrustDecisionTests.cs:93
-       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
-failed RebuildPreservesPlatformPolicyAndRequiresATrustedChain(A, A, False, RemoteCertificateNameMismatch, RemoteCertificateChainErrors, False) (371ms)
-  [Test Failure] AssertionException: Expected to be equal to False
-but received True
-
-at Assert.That(UpstreamTrustAnchors.Validate(leaf, chain, errors, anchors)).IsEqualTo(expected)
-  from Q:\repos\ghcp-wt\g0004c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to False
-  but received True
-  
-  at Assert.That(UpstreamTrustAnchors.Validate(leaf, chain, errors, anchors)).IsEqualTo(expected)
-    at Ghcp.CodecTests.UpstreamTrustDecisionTests.RebuildPreservesPlatformPolicyAndRequiresATrustedChain(String leafKind, String bundle, Boolean peerIntermediate, SslPolicyErrors errors, Boolean expected, CancellationToken cancellationToken) in /_/tests/Ghcp.CodecTests/UpstreamTrustDecisionTests.cs:72
-       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
-failed RebuildPreservesPlatformPolicyAndRequiresATrustedChain(A, , False, RemoteCertificateChainErrors, False) (404ms)
-  [Test Failure] AssertionException: Expected to be equal to False
-but received True
-
-at Assert.That(UpstreamTrustAnchors.Validate(leaf, chain, errors, anchors)).IsEqualTo(expected)
-  from Q:\repos\ghcp-wt\g0004c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to False
-  but received True
-  
-  at Assert.That(UpstreamTrustAnchors.Validate(leaf, chain, errors, anchors)).IsEqualTo(expected)
-    at Ghcp.CodecTests.UpstreamTrustDecisionTests.RebuildPreservesPlatformPolicyAndRequiresATrustedChain(String leafKind, String bundle, Boolean peerIntermediate, SslPolicyErrors errors, Boolean expected, CancellationToken cancellationToken) in /_/tests/Ghcp.CodecTests/UpstreamTrustDecisionTests.cs:72
-       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
-failed RebuildPreservesPlatformPolicyAndRequiresATrustedChain(A, A, False, RemoteCertificateNotAvailable, False) (437ms)
-  [Test Failure] AssertionException: Expected to be equal to False
-but received True
-
-at Assert.That(UpstreamTrustAnchors.Validate(leaf, chain, errors, anchors)).IsEqualTo(expected)
-  from Q:\repos\ghcp-wt\g0004c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to False
-  but received True
-  
-  at Assert.That(UpstreamTrustAnchors.Validate(leaf, chain, errors, anchors)).IsEqualTo(expected)
-    at Ghcp.CodecTests.UpstreamTrustDecisionTests.RebuildPreservesPlatformPolicyAndRequiresATrustedChain(String leafKind, String bundle, Boolean peerIntermediate, SslPolicyErrors errors, Boolean expected, CancellationToken cancellationToken) in /_/tests/Ghcp.CodecTests/UpstreamTrustDecisionTests.cs:72
-       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
-failed RebuildPreservesPlatformPolicyAndRequiresATrustedChain(I, A, False, RemoteCertificateChainErrors, False) (464ms)
-  [Test Failure] AssertionException: Expected to be equal to False
-but received True
-
-at Assert.That(UpstreamTrustAnchors.Validate(leaf, chain, errors, anchors)).IsEqualTo(expected)
-  from Q:\repos\ghcp-wt\g0004c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to False
-  but received True
-  
-  at Assert.That(UpstreamTrustAnchors.Validate(leaf, chain, errors, anchors)).IsEqualTo(expected)
-    at Ghcp.CodecTests.UpstreamTrustDecisionTests.RebuildPreservesPlatformPolicyAndRequiresATrustedChain(String leafKind, String bundle, Boolean peerIntermediate, SslPolicyErrors errors, Boolean expected, CancellationToken cancellationToken) in /_/tests/Ghcp.CodecTests/UpstreamTrustDecisionTests.cs:72
-       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
-failed RebuildDisposesTheChainAndItsCertificatesOnBothOutcomes(True) (472ms)
-  [Test Failure] AssertionException: Expected to be 1
-but found 0
-
-at Assert.That(observation.Disposals).IsEqualTo(1)
-  from Q:\repos\ghcp-wt\g0004c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be 1
-  but found 0
-  
-  at Assert.That(observation.Disposals).IsEqualTo(1)
-    at Ghcp.CodecTests.UpstreamTrustDecisionTests.RebuildDisposesTheChainAndItsCertificatesOnBothOutcomes(Boolean trusted, CancellationToken ct) in /_/tests/Ghcp.CodecTests/UpstreamTrustDecisionTests.cs:95
-       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
-failed RebuildPreservesPlatformPolicyAndRequiresATrustedChain(I, I, True, RemoteCertificateChainErrors, False) (486ms)
-  [Test Failure] AssertionException: Expected to be equal to False
-but received True
-
-at Assert.That(UpstreamTrustAnchors.Validate(leaf, chain, errors, anchors)).IsEqualTo(expected)
-  from Q:\repos\ghcp-wt\g0004c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to False
-  but received True
-  
-  at Assert.That(UpstreamTrustAnchors.Validate(leaf, chain, errors, anchors)).IsEqualTo(expected)
-    at Ghcp.CodecTests.UpstreamTrustDecisionTests.RebuildPreservesPlatformPolicyAndRequiresATrustedChain(String leafKind, String bundle, Boolean peerIntermediate, SslPolicyErrors errors, Boolean expected, CancellationToken cancellationToken) in /_/tests/Ghcp.CodecTests/UpstreamTrustDecisionTests.cs:72
-       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
-failed RebuildPreservesPlatformPolicyAndRequiresATrustedChain(B, A, False, RemoteCertificateChainErrors, False) (522ms)
-  [Test Failure] AssertionException: Expected to be equal to False
-but received True
-
-at Assert.That(UpstreamTrustAnchors.Validate(leaf, chain, errors, anchors)).IsEqualTo(expected)
-  from Q:\repos\ghcp-wt\g0004c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to False
-  but received True
-  
-  at Assert.That(UpstreamTrustAnchors.Validate(leaf, chain, errors, anchors)).IsEqualTo(expected)
-    at Ghcp.CodecTests.UpstreamTrustDecisionTests.RebuildPreservesPlatformPolicyAndRequiresATrustedChain(String leafKind, String bundle, Boolean peerIntermediate, SslPolicyErrors errors, Boolean expected, CancellationToken cancellationToken) in /_/tests/Ghcp.CodecTests/UpstreamTrustDecisionTests.cs:72
-       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
-failed RebuildClonesThePlatformPolicyAndChangesOnlyTrustMode(False) (307ms)
-  [Test Failure] AssertionException: Expected to be equal to False
-but received True
-
-at Assert.That(UpstreamTrustAnchors.Validate(
-                leaf, original, SslPolicyErrors.RemoteCertificateChainErrors, anchors, () => observation)).IsEqualTo(trusted)
-  from Q:\repos\ghcp-wt\g0004c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to False
-  but received True
-  
-  at Assert.That(UpstreamTrustAnchors.Validate(
-                  leaf, original, SslPolicyErrors.RemoteCertificateChainErrors, anchors, () => observation)).IsEqualTo(trusted)
-    at Ghcp.CodecTests.UpstreamTrustDecisionTests.RebuildClonesThePlatformPolicyAndChangesOnlyTrustMode(Boolean trusted, CancellationToken ct) in /_/tests/Ghcp.CodecTests/UpstreamTrustDecisionTests.cs:130
-       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
-failed RebuildClonesThePlatformPolicyAndChangesOnlyTrustMode(True) (341ms)
-  [Test Failure] AssertionException: Expected to be 1
-but found 0
-
-at Assert.That(observation.Disposals).IsEqualTo(1)
-  from Q:\repos\ghcp-wt\g0004c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be 1
-  but found 0
-  
-  at Assert.That(observation.Disposals).IsEqualTo(1)
-    at Ghcp.CodecTests.UpstreamTrustDecisionTests.RebuildClonesThePlatformPolicyAndChangesOnlyTrustMode(Boolean trusted, CancellationToken ct) in /_/tests/Ghcp.CodecTests/UpstreamTrustDecisionTests.cs:133
-       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
-Q:\repos\ghcp-wt\g0004c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) failed with 13 error(s) [+7/x13/?0] (1s 177ms)
+Q:\repos\ghcp-wt\g0004c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) failed with 1 error(s) [+0/x1/?0] (1s 215ms)
 Exit code: 2
 
   In process file artifacts produced:
     - Q:\repos\ghcp-wt\g0004c\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
 
 Test run summary: Failed!
-  total: 20
-  failed: 13
-  succeeded: 7
+  total: 1
+  failed: 1
+  succeeded: 0
   skipped: 0
-  duration: 1s 504ms
+  duration: 1s 562ms
 Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes

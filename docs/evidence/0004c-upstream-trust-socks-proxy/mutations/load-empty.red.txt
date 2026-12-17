@@ -1,12 +1,22 @@
-commit: c763170e24ec88e5d9b9b2fbc79418762216dbef
-command: cd Q:/repos/ghcp-wt/g0004c && NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 dotnet test --project tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-restore -- --treenode-filter '/*/*/UpstreamTrustAnchorsLoaderTests/RejectsBadBundlesWithOnlyTheSourcePathAndReason' --progress off
+commit: 1e3eb00b88cfb04710d3fa311c0c8b1fab71a86d
+command: NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet test --project tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-restore -- --treenode-filter "/*/Ghcp.CodecTests/UpstreamTrustAnchorsLoaderTests/*" --output detailed --show-test-results all --progress off
 mutation: src/Ghcp/Features/UpstreamDispatch/UpstreamTrustAnchors.cs:80
-- return certificates.Count > 0
-+ return certificates.Count >= 0
-tree: captured before commit; content committed as c763170 (Goal 0004c implementation)
-
+-             return certificates.Count > 0
++             return certificates.Count >= 0
 Running tests from Q:\repos\ghcp-wt\g0004c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-failed RejectsBadBundlesWithOnlyTheSourcePathAndReason(empty, contains no certificate) (64ms)
+passed RejectsBadBundlesWithOnlyTheSourcePathAndReason(tooLarge, is larger than 1 MiB) (46ms)
+  from Q:\repos\ghcp-wt\g0004c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RejectsBadBundlesWithOnlyTheSourcePathAndReason(directory, cannot be read) (43ms)
+  from Q:\repos\ghcp-wt\g0004c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RejectsBadBundlesWithOnlyTheSourcePathAndReason(truncated, contains an invalid certificate) (46ms)
+  from Q:\repos\ghcp-wt\g0004c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RejectsSpecialFilesWithoutBlocking (45ms)
+  from Q:\repos\ghcp-wt\g0004c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RejectsBadBundlesWithOnlyTheSourcePathAndReason(relative, is not an absolute path) (43ms)
+  from Q:\repos\ghcp-wt\g0004c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RejectsBadBundlesWithOnlyTheSourcePathAndReason(missing, cannot be read) (43ms)
+  from Q:\repos\ghcp-wt\g0004c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+failed RejectsBadBundlesWithOnlyTheSourcePathAndReason(empty, contains no certificate) (66ms)
   [Test Failure] AssertionException: Expected to throw UpstreamTrustConfigurationException
 but no exception was thrown
 
@@ -16,9 +26,9 @@ at Assert.That(action).Throws<UpstreamTrustConfigurationException>()
   but no exception was thrown
   
   at Assert.That(action).Throws<UpstreamTrustConfigurationException>()
-    at Ghcp.CodecTests.UpstreamTrustAnchorsLoaderTests.RejectsBadBundlesWithOnlyTheSourcePathAndReason(String shape, String reason, CancellationToken ct) in /_/tests/Ghcp.CodecTests/UpstreamTrustAnchorsLoaderTests.cs:107
+    at Ghcp.CodecTests.UpstreamTrustAnchorsLoaderTests.RejectsBadBundlesWithOnlyTheSourcePathAndReason(String shape, String reason, CancellationToken ct) in /_/tests/Ghcp.CodecTests/UpstreamTrustAnchorsLoaderTests.cs:106
        --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
-failed RejectsBadBundlesWithOnlyTheSourcePathAndReason(keyOnly, contains no certificate) (87ms)
+failed RejectsBadBundlesWithOnlyTheSourcePathAndReason(der, contains no certificate) (160ms)
   [Test Failure] AssertionException: Expected to throw UpstreamTrustConfigurationException
 but no exception was thrown
 
@@ -28,9 +38,9 @@ at Assert.That(action).Throws<UpstreamTrustConfigurationException>()
   but no exception was thrown
   
   at Assert.That(action).Throws<UpstreamTrustConfigurationException>()
-    at Ghcp.CodecTests.UpstreamTrustAnchorsLoaderTests.RejectsBadBundlesWithOnlyTheSourcePathAndReason(String shape, String reason, CancellationToken ct) in /_/tests/Ghcp.CodecTests/UpstreamTrustAnchorsLoaderTests.cs:107
+    at Ghcp.CodecTests.UpstreamTrustAnchorsLoaderTests.RejectsBadBundlesWithOnlyTheSourcePathAndReason(String shape, String reason, CancellationToken ct) in /_/tests/Ghcp.CodecTests/UpstreamTrustAnchorsLoaderTests.cs:106
        --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
-failed RejectsBadBundlesWithOnlyTheSourcePathAndReason(der, contains no certificate) (127ms)
+failed RejectsBadBundlesWithOnlyTheSourcePathAndReason(keyOnly, contains no certificate) (159ms)
   [Test Failure] AssertionException: Expected to throw UpstreamTrustConfigurationException
 but no exception was thrown
 
@@ -40,18 +50,28 @@ at Assert.That(action).Throws<UpstreamTrustConfigurationException>()
   but no exception was thrown
   
   at Assert.That(action).Throws<UpstreamTrustConfigurationException>()
-    at Ghcp.CodecTests.UpstreamTrustAnchorsLoaderTests.RejectsBadBundlesWithOnlyTheSourcePathAndReason(String shape, String reason, CancellationToken ct) in /_/tests/Ghcp.CodecTests/UpstreamTrustAnchorsLoaderTests.cs:107
+    at Ghcp.CodecTests.UpstreamTrustAnchorsLoaderTests.RejectsBadBundlesWithOnlyTheSourcePathAndReason(String shape, String reason, CancellationToken ct) in /_/tests/Ghcp.CodecTests/UpstreamTrustAnchorsLoaderTests.cs:106
        --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
-Q:\repos\ghcp-wt\g0004c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) failed with 3 error(s) [+7/x3/?0] (609ms)
+passed RejectsBadBundlesWithOnlyTheSourcePathAndReason(malformedThenValid, contains an invalid certificate) (164ms)
+  from Q:\repos\ghcp-wt\g0004c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RejectsBadBundlesWithOnlyTheSourcePathAndReason(invalidDerAfterValid, contains an invalid certificate) (164ms)
+  from Q:\repos\ghcp-wt\g0004c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed AcceptsOnlyCertificatesFromBoundedPemBundles(exactLimit, 1) (176ms)
+  from Q:\repos\ghcp-wt\g0004c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed AcceptsOnlyCertificatesFromBoundedPemBundles(withPrivateKey, 1) (251ms)
+  from Q:\repos\ghcp-wt\g0004c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed AcceptsOnlyCertificatesFromBoundedPemBundles(twoCertificates, 2) (285ms)
+  from Q:\repos\ghcp-wt\g0004c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+Q:\repos\ghcp-wt\g0004c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) failed with 3 error(s) [+11/x3/?0] (1s 201ms)
 Exit code: 2
 
   In process file artifacts produced:
     - Q:\repos\ghcp-wt\g0004c\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
 
 Test run summary: Failed!
-  total: 10
+  total: 14
   failed: 3
-  succeeded: 7
+  succeeded: 11
   skipped: 0
-  duration: 2s 233ms
+  duration: 1s 546ms
 Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes

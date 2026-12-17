@@ -1,9 +1,7 @@
-commit: 594df55bdd33245b4787cd14950b9863771ece32
-command: cd Q:/repos/ghcp-wt/g0004c && CI=false NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet fsi build.fsx platform-guard
-mutation: src/Ghcp/Features/UpstreamDispatch/UpstreamDispatcher.cs:10
-- (none)
-+ Probe: src/Ghcp/Features/UpstreamDispatch/UpstreamDispatcher.cs:10 new `private const string ReviewQuote = @"""";` and :12 new `private static bool ReviewPlatformProbe() => System.OperatingSystem.IsWindows();` (fixed lexer)
-tree: captured before commit; content committed as 594df55 (review round 6)
-
-  R9.os-check-outside-platform src/Ghcp/Features/UpstreamDispatch/UpstreamDispatcher.cs:12 OperatingSystem.IsWindows is an OS check outside a Platform/ folder
-PLATFORM-GUARD: FAIL
+commit: 1e3eb00b88cfb04710d3fa311c0c8b1fab71a86d
+command: dotnet fsi build.fsx self-test --filter platform-guard.fail-os-check
+mutation: .harness/fixtures/platform-guard/fail-os-check/src/Ghcp/Features/ChatCompletions/ChatCompletionsHandler.cs:7
+-     public static string RuntimeLabel() => OperatingSystem.IsWindows() ? "windows" : "other";
++     public static string RuntimeLabel() => "windows";
+FAIL platform-guard.fail-os-check (0 findings)
+SELF-TEST: FAIL

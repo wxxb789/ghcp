@@ -1,10 +1,7 @@
-commit: 4e7977a7a28f632c8e4592e3f43eb5b24ffcbb68
-command: cd Q:/repos/ghcp-wt/g0004c && CI=false NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet fsi build.fsx trust-guard
-mutation: src/Ghcp/Features/UpstreamDispatch/UpstreamDispatcher.cs:127
-- (none)
-+ add ReviewMutUnicodeEscape using $"{new System.Func<int>(() => { using var s = new System.Security.Cryptography.X509Certificates.X509\u0053tore(..., OpenFlags.ReadWrite); s.Add(certificate); return 0; })()}"
-tree: captured before commit; content committed as 4e7977a (review round 5)
-
-  TRUST.unicode-escape src/Ghcp/Features/UpstreamDispatch/UpstreamDispatcher.cs:129 unicode escape sequence '\u0053' obfuscates code; write the identifier literally
-TRUST-GUARD: FAIL
-Exit code: 1
+commit: 1e3eb00b88cfb04710d3fa311c0c8b1fab71a86d
+command: dotnet fsi build.fsx self-test --filter trust-guard.fail-unicode-escape-hole
+mutation: .harness/fixtures/trust-guard/fail-unicode-escape-hole/src/Ghcp/Features/Probe/Probe.cs:9
+-         $"{new Func<int>(() => { using var s = new X509\u0053tore(StoreName.Root, StoreLocation.CurrentUser, OpenFlags.ReadWrite); s.Add(certificate); return 0; })()}";
++         $"{new Func<int>(() => { using var s = new X509Store(StoreName.Root, StoreLocation.CurrentUser, OpenFlags.ReadWrite); s.Add(certificate); return 0; })()}";
+FAIL trust-guard.fail-unicode-escape-hole (TRUST.banned-store-access, TRUST.allowlist-missing)
+SELF-TEST: FAIL

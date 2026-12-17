@@ -1,10 +1,7 @@
-commit: 0bce3b2a08ae2632a4ecbf374a98777be4daa109
-command: cd Q:/repos/ghcp-wt/g0004c && CI=false NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet fsi build.fsx trust-guard
-mutation: tests/Ghcp.HostTests/Platform/TrustStoreSnapshot.cs:47
-- (none)
-+ add internal static void ReviewMutCast() { using var store = new X509Store(StoreName.Root, StoreLocation.CurrentUser); store.Open((OpenFlags)1); }
-tree: captured before commit; content committed as 0bce3b2 (review round 3)
-
-  TRUST.snapshot-read-only tests/Ghcp.HostTests/Platform/TrustStoreSnapshot.cs:50 trust-store snapshot may only use OpenFlags.ReadOnly
-TRUST-GUARD: FAIL
-Exit code: 1
+commit: 1e3eb00b88cfb04710d3fa311c0c8b1fab71a86d
+command: dotnet fsi build.fsx self-test --filter trust-guard.fail-snapshot-openflag-cast
+mutation: .harness/fixtures/trust-guard/fail-snapshot-openflag-cast/tests/Ghcp.HostTests/Platform/TrustStoreSnapshot.cs:10
+-         store.Open((OpenFlags)1);
++         store.Open(OpenFlags.ReadOnly);
+FAIL trust-guard.fail-snapshot-openflag-cast (0 findings)
+SELF-TEST: FAIL

@@ -1,8 +1,7 @@
-commit: 594df55bdd33245b4787cd14950b9863771ece32
-command: cd Q:/repos/ghcp-wt/g0004c && CI=false NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet fsi build.fsx platform-guard
+commit: 1e3eb00b88cfb04710d3fa311c0c8b1fab71a86d
+command: dotnet fsi build.fsx self-test --filter trust-guard.fail-unicode-escape-verbatim-quote
 mutation: .harness/CSharpDeclarations.fs:367
-- `if quotes >= 3 && not verbatim then`
-+ `if quotes >= 3 then` (probe from r6fix-verbatim-quote-platform-guard.txt unchanged)
-tree: captured before commit; content committed as 594df55 (review round 6)
-
-PLATFORM-GUARD: PASS
+-                 if quotes >= 3 && not verbatim then
++                 if quotes >= 3 then
+FAIL trust-guard.fail-unicode-escape-verbatim-quote (TRUST.allowlist-missing)
+SELF-TEST: FAIL

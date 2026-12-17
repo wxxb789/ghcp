@@ -1,17 +1,34 @@
-commit: c763170e24ec88e5d9b9b2fbc79418762216dbef
-command: cd Q:/repos/ghcp-wt/g0004c && NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 dotnet test --project tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release --no-restore -- --treenode-filter '/*/*/UpstreamTrustTlsTests/AuthUsesTheSameTlsTrust' --progress off
-restored: src/Ghcp/Features/AuthCommand/AuthCommand.cs:166-167
-tree: captured before commit; content committed as c763170 (Goal 0004c implementation); loadedAnchors = await UpstreamTrustAnchors.LoadAsync(...) -> loadedAnchors = null
-
+commit: 1e3eb00b88cfb04710d3fa311c0c8b1fab71a86d
+command: NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet test --project tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release --no-restore -- --filter-uid "Ghcp.HostTests.UpstreamTrustTlsTests.1.1.AuthUsesTheSameTlsTrust(System.Boolean, System.Threading.CancellationToken).1.1.0" --output detailed --show-test-results all --progress off
+restored: src/Ghcp/Features/AuthCommand/AuthCommand.cs:150
 Running tests from Q:\repos\ghcp-wt\g0004c\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
-Q:\repos\ghcp-wt\g0004c\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) passed [+2/x0/?0] (1s 117ms)
+warn: Microsoft.AspNetCore.Server.Kestrel[0]
+      Overriding address(es) 'http://127.0.0.1:0'. Binding to endpoints defined via IConfiguration and/or UseKestrel() instead.
+
+Trust store CurrentUser/CertificateAuthority: 110 -> 110; changed: False
+Trust store CurrentUser/Root: 54 -> 54; changed: False
+Trust store LocalMachine/CertificateAuthority: 96 -> 96; changed: False
+Trust store LocalMachine/Root: 54 -> 54; changed: False
+passed AuthUsesTheSameTlsTrust(True) (759ms)
+  from Q:\repos\ghcp-wt\g0004c\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    warn: Microsoft.AspNetCore.Server.Kestrel[0]
+          Overriding address(es) 'http://127.0.0.1:0'. Binding to endpoints defined via IConfiguration and/or UseKestrel() instead.
+    
+    Trust store CurrentUser/CertificateAuthority: 110 -> 110; changed: False
+    Trust store CurrentUser/Root: 54 -> 54; changed: False
+    Trust store LocalMachine/CertificateAuthority: 96 -> 96; changed: False
+    Trust store LocalMachine/Root: 54 -> 54; changed: False
+    
+  Error output
+Q:\repos\ghcp-wt\g0004c\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) passed [+1/x0/?0] (1s 263ms)
 
   In process file artifacts produced:
     - Q:\repos\ghcp-wt\g0004c\TestResults\Ghcp.HostTests-windows-net11.0-report.html
 
 Test run summary: Passed!
-  total: 2
+  total: 1
   failed: 0
-  succeeded: 2
+  succeeded: 1
   skipped: 0
-  duration: 2s 620ms
+  duration: 1s 658ms

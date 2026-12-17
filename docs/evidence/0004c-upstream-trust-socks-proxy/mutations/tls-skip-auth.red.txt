@@ -1,12 +1,17 @@
-commit: c763170e24ec88e5d9b9b2fbc79418762216dbef
-command: cd Q:/repos/ghcp-wt/g0004c && NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 dotnet test --project tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release --no-restore -- --treenode-filter '/*/*/UpstreamTrustTlsTests/AuthUsesTheSameTlsTrust' --progress off
-mutation: src/Ghcp/Features/AuthCommand/AuthCommand.cs:166-167
-- loadedAnchors = await UpstreamTrustAnchors.LoadAsync(...)
-+ loadedAnchors = null
-tree: captured before commit; content committed as c763170 (Goal 0004c implementation)
-
+commit: 1e3eb00b88cfb04710d3fa311c0c8b1fab71a86d
+command: NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet test --project tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release --no-restore -- --filter-uid "Ghcp.HostTests.UpstreamTrustTlsTests.1.1.AuthUsesTheSameTlsTrust(System.Boolean, System.Threading.CancellationToken).1.1.0" --output detailed --show-test-results all --progress off
+mutation: src/Ghcp/Features/AuthCommand/AuthCommand.cs:150
+-                 options.ExtraCaCertsPath.Value, options.ExtraCaCertsPathLabel, cancellationToken);
++                 null, options.ExtraCaCertsPathLabel, cancellationToken);
 Running tests from Q:\repos\ghcp-wt\g0004c\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
-failed AuthUsesTheSameTlsTrust(True) (652ms)
+warn: Microsoft.AspNetCore.Server.Kestrel[0]
+      Overriding address(es) 'http://127.0.0.1:0'. Binding to endpoints defined via IConfiguration and/or UseKestrel() instead.
+
+Trust store CurrentUser/CertificateAuthority: 110 -> 110; changed: False
+Trust store CurrentUser/Root: 54 -> 54; changed: False
+Trust store LocalMachine/CertificateAuthority: 96 -> 96; changed: False
+Trust store LocalMachine/Root: 54 -> 54; changed: False
+failed AuthUsesTheSameTlsTrust(True) (602ms)
   [Test Failure] AssertionException: Expected to be 0
 but found 1
 
@@ -29,16 +34,16 @@ at Assert.That(exit).IsEqualTo(trusted ? 0 : 1)
     Trust store LocalMachine/Root: 54 -> 54; changed: False
     
   Error output
-Q:\repos\ghcp-wt\g0004c\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) failed with 1 error(s) [+1/x1/?0] (1s 077ms)
+Q:\repos\ghcp-wt\g0004c\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) failed with 1 error(s) [+0/x1/?0] (1s 112ms)
 Exit code: 2
 
   In process file artifacts produced:
     - Q:\repos\ghcp-wt\g0004c\TestResults\Ghcp.HostTests-windows-net11.0-report.html
 
 Test run summary: Failed!
-  total: 2
+  total: 1
   failed: 1
-  succeeded: 1
+  succeeded: 0
   skipped: 0
-  duration: 2s 051ms
+  duration: 1s 516ms
 Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes
