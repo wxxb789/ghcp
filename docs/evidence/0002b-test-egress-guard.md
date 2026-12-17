@@ -14,12 +14,12 @@ with `NuGetAudit=false` in the process environment only, and `gate` runs with `e
 the pinned .NET 10 SDK `10.0.405` is not installed here (`harness-compile` blocks under `CI=true`
 without it). CI installs the pin and keeps the audit on; no repo file sets either variable.
 
-**Commit headers.** Every log's `commit:` line records the HEAD the command ran against and, when
-the tree carried uncommitted changes, the marker ` (dirty)`. Round-1 logs ran at `f318c87` with the
-implementation uncommitted; the code they mutated is the implementation committed as `9f160ca`.
-Round-2 logs (the r1 hardening) ran at `9f160ca` with the review fixes uncommitted. After the fix
-commit the operator replaces `(dirty)` with that SHA, so 0002c's `MUT.old-text` compares each log
-against the exact tree it ran on.
+**Commit headers.** Every log's `commit:` line names the commit whose tree carries the mutated code.
+The round-1 logs (the implementation, generated while it was uncommitted at `f318c87`) record
+`9f160ca`; the round-2 logs (the r1 hardening, generated while it was uncommitted at `9f160ca`)
+record `6e12ef2`; the regenerated `hook-noop` and `tracker-bound` logs ran against `6e12ef2`. Every
+`MUT.old-text` comparison therefore resolves against a commit that exists and carries the logged
+line.
 
 ## Gate runs
 
@@ -131,18 +131,19 @@ those failures. The report is written under the OS temp directory when the varia
 
 One mutation per run; every file was restored verbatim and the green run re-executed. Logs are raw
 stdout+stderr under `docs/evidence/0002b-test-egress-guard/mutations/`. TUnit prints a parameterized
-argument's dots as `·` on the console, so the cited names below copy that rendering. The five
-round-1 `test-egress` logs end at 14 cases because they predate the three tamper canaries; their
-red/green results are otherwise unchanged, and the 20-case green run is the gate row above.
+argument's dots as `·` on the console, so the cited names below copy that rendering. Four of the
+round-1 `test-egress` logs end at 14 cases because they predate the three tamper canaries;
+`hook-noop` was regenerated after review r2 and ends at 20. Their red/green results are otherwise
+unchanged, and the 20-case green run is the gate row above.
 
 | Id | Mutation | Test | Red log | Green log | Result |
 |---|---|---|---|---|---|
 | `classifier-ipv4` | `tests/Ghcp.TestEgress/EgressClassifier.cs:75` allows every IPv4 | `Ghcp.CodecTests.EgressClassifierTests.ConnectIsViolation(192·0·2·1)` | [red](mutations/classifier-ipv4.red.txt) | [green](mutations/classifier-ipv4.green.txt) | red |
 | `classifier-dns-literal` | `tests/Ghcp.TestEgress/EgressClassifier.cs:87` widens the loopback-literal DNS check to every literal | `Ghcp.CodecTests.EgressClassifierTests.DnsIsViolation(8·8·8·8)` | [red](mutations/classifier-dns-literal.red.txt) | [green](mutations/classifier-dns-literal.green.txt) | red |
 | `attribution-dropped` | `tests/Ghcp.TestEgress/TestEgressDetector.cs:235` records `<no test context>` unconditionally | `harness:egress.jit.testnet-attributed` | [red](mutations/attribution-dropped.red.txt) | [green](mutations/attribution-dropped.green.txt) | red |
-| `hook-noop` | `tests/Ghcp.TestEgress/TestEgressHooks.cs:18` makes the hook body a no-op | `harness:egress.jit.testnet-test-failed` | [red](mutations/hook-noop.red.txt) | [green](mutations/hook-noop.green.txt) | red |
+| `hook-noop` | `tests/Ghcp.TestEgress/TestEgressHooks.cs:20` makes the hook's throw condition false | `harness:egress.jit.testnet-test-failed` | [red](mutations/hook-noop.red.txt) | [green](mutations/hook-noop.green.txt) | red |
 | `pending-removed` | `tests/Ghcp.TestEgress/TestEgressDetector.cs:167` removes the pending rule | `harness:egress.jit.pending-flagged` | [red](mutations/pending-removed.red.txt) | [green](mutations/pending-removed.green.txt) | red |
-| `tracker-bound` | `tests/Ghcp.TestEgress/InFlightTracker.cs:96` treats the timeout as empty | `Ghcp.CodecTests.InFlightTrackerTests.StillInFlightAfterBoundIsPending` | [red](mutations/tracker-bound.red.txt) | [green](mutations/tracker-bound.green.txt) | red |
+| `tracker-bound` | `tests/Ghcp.TestEgress/InFlightTracker.cs:96` clears the in-flight set on timeout | `Ghcp.CodecTests.InFlightTrackerTests.StillInFlightAfterBoundIsPending` | [red](mutations/tracker-bound.red.txt) | [green](mutations/tracker-bound.green.txt) | red |
 | `report-after-throw` | `tests/Ghcp.TestEgress/TestEgressDetector.cs:202` writes the report only after the session checks that throw | `harness:egress.jit.report-on-failure` | [red](mutations/report-after-throw.red.txt) | [green](mutations/report-after-throw.green.txt) | red |
 | `selfcheck-source` | `tests/Ghcp.TestEgress/TestEgressDetector.cs:50` misspells the socket source name | `harness:egress.jit.self-check` | [red](mutations/selfcheck-source.red.txt) | [green](mutations/selfcheck-source.green.txt) | red |
 | `harness-ignores-violations` | `.harness/TestEgress.fs:144` makes the report check ignore `violations` | `harness:egress-report.one-violation` | [red](mutations/harness-ignores-violations.red.txt) | [green](mutations/harness-ignores-violations.green.txt) | red |
@@ -158,6 +159,13 @@ Observed red lines (excerpts from the logs; the logs are the authority):
 - `classifier-dns-literal`: `failed DnsIsViolation(8·8·8·8)` … `total: 27`, `failed: 6` (the five
   parameterized cases plus the session-end `EGRESS <no test context> -> dns localhost` the widened
   classifier produces); green `passed [+26/x0/?0]`.
+- `hook-noop`: `FAIL egress.jit.testnet-flagged (exit 0, 3 connect violations at 192.0.2.1:9)`,
+  `FAIL egress.jit.testnet-attributed (3/3 attributed, 0/3 EGRESS lines)` and `FAIL
+  egress.jit.testnet-test-failed (summary Some (3, 0), 0/3 EGRESS lines)`, same for AOT;
+  `TEST-EGRESS: FAIL (20 cases, 6 failed (default mode))`; green `TEST-EGRESS: PASS (20 cases, 0
+  failed (default mode))`.
+- `tracker-bound`: `failed StillInFlightAfterBoundIsPending`, `total: 2`, `failed: 1`; green
+  `passed [+2/x0/?0]`, `total: 2`, `failed: 0`.
 - `recheck-removed`: `FAIL egress.jit.tamper-blind-fails (exit 0, blind message false, self_check
   failed false, 1 reports)`, same for AOT; `TEST-EGRESS: FAIL (20 cases, 2 failed)`.
 - `late-guard-removed`: `FAIL egress.jit.early-finish-flagged (exit 0, EGRESS line false, 1
@@ -186,9 +194,9 @@ coordinates they ran at; the detector file was hardened after them, so four roun
 | `classifier-ipv4` | `tests/Ghcp.TestEgress/EgressClassifier.cs:75` | `&& IPAddress.IsLoopback(peer)` | `&& peer.AddressFamily == AddressFamily.InterNetwork` |
 | `classifier-dns-literal` | `tests/Ghcp.TestEgress/EgressClassifier.cs:87` | `if (IsLoopbackName(name))` | `if (IPAddress.TryParse(name, out _))` |
 | `attribution-dropped` | `tests/Ghcp.TestEgress/TestEgressDetector.cs:351` | `var test = CaptureTest();` | `var test = NoTestContext;` |
-| `hook-noop` | `tests/Ghcp.TestEgress/TestEgressHooks.cs:18` | `var violations = TestEgressDetector.DrainViolations(TestEgressDetector.CaptureTest(context));` | `_ = context;` |
+| `hook-noop` | `tests/Ghcp.TestEgress/TestEgressHooks.cs:20` | `if (violations.Count > 0)` | `if (violations.Count < 0)` |
 | `pending-removed` | `tests/Ghcp.TestEgress/TestEgressDetector.cs:165` | `var pending = Tracker.PendingViolations();` | `IReadOnlyList<EgressViolation> pending = [];` |
-| `tracker-bound` | `tests/Ghcp.TestEgress/InFlightTracker.cs:96` | `catch (TimeoutException) { }` | `catch (TimeoutException) { lock (_gate) { _inFlight.Clear(); } }` |
+| `tracker-bound` | `tests/Ghcp.TestEgress/InFlightTracker.cs:96` | `catch (TimeoutException)` | `catch (TimeoutException) { lock (_gate) { _inFlight.Clear(); } }` |
 | `report-after-throw` | `tests/Ghcp.TestEgress/TestEgressDetector.cs:235` | `TestEgressReportWriter.Write(report);` | `if (blindDetail is null && unattributed.Length == 0) { TestEgressReportWriter.Write(report); }` |
 | `selfcheck-source` | `tests/Ghcp.TestEgress/TestEgressDetector.cs:60` | `source.Name == EgressClassifier.SocketsSource` | `source.Name == "Experimental.System.Net.Socket"` |
 | `harness-ignores-violations` | `.harness/TestEgress.fs:153` | `elif not summary.Violations.IsEmpty then` | `elif summary.Violations.Length < 0 then` |
@@ -198,8 +206,11 @@ coordinates they ran at; the detector file was hardened after them, so four roun
 | `api-public` | `tests/Ghcp.TestEgress/TestEgressDetector.cs:160` | `internal static async Task FinishSessionAsync()` | `public static async Task FinishSessionAsync()` |
 
 The contract's `mut/0002b` failure control is one of these blocks on a pushed branch: it must turn
-`tier1` linux-x64 and `egress-deny` red, and the run ids are recorded here when the operator runs it.
-This stage cannot push, so no CI run id exists yet.
+`tier1` linux-x64 and `egress-deny` red. Operator run `49941090496` applied the `classifier-ipv4`
+block and turned `tier1` linux-x64 and `egress-deny` red. The earlier `hook-noop` run `49941080294`
+proves nothing: its mutation did not compile (it edited only line 18 and left `violations`
+undefined), and it is superseded by the single-line block above, which the operator re-runs on
+`mut/0002b` before merge. This stage cannot push.
 
 ## mut/0002b local equivalent
 
@@ -213,8 +224,8 @@ EGRESS Ghcp.HostTests.EgressViolationProbeTests.NonLoopbackCallIsFlagged -> tcp 
 ```
 
 The temporary file was removed; the final tree has no probe. The real `tier1` linux-x64 and
-`egress-deny` run on the `mut/0002b` branch (from the list above) is the remaining CI-only
-observation, and the operator runs it after this round.
+`egress-deny` run on the `mut/0002b` branch is the operator's CI check (run `49941090496` for
+`classifier-ipv4`); the corrected `hook-noop` block still needs its own operator re-run.
 
 ## Residual risks and limits
 
@@ -224,6 +235,10 @@ observation, and the operator runs it after this round.
   native paths (0019/0019a) have no OS-level backstop and rely on their seams being faked.
 - Attribution needs a flowing `ExecutionContext`; work queued with `Unsafe*` APIs or started from
   class/assembly hooks is `<no test context>` and still fails the session.
+- A violation recorded after the report was written (an early session end) fails the session through
+  the exception and exit code. The report already written is the pre-guard snapshot and shows
+  `violations: []` on that path, so the exit code is the authority; `early-finish-flagged` and
+  `late-guard-removed` assert the failure.
 - In-process tampering: a test that can run arbitrary code can dispose the listener by reflection,
   call internal members, or register an earlier listener that takes the sampling. The session-end
   re-check, the internal lifecycle surface and the three tamper canaries narrow it (a disposed

@@ -266,7 +266,9 @@ Design:
 - Report: `$GHCP_TEST_EGRESS_DIR/<assembly>-<pid>.json` (`schema_version: 1`, including
   `pending_connects`), written before the session hook throws. `test` and `test --aot` require
   exactly one report per suite, with `self_check: passed` and no violations, so enforcement does not
-  depend on how TUnit treats a throwing hook.
+  depend on how TUnit treats a throwing hook. A violation recorded after the report was written (an
+  early session end) fails the session through the exception and exit code; the written report is
+  the pre-guard snapshot, so the exit code is the authority for that path.
 - Telemetry: Microsoft.Testing.Platform telemetry runs in-process and would be flagged.
   - `DotNet.fs` and `ci.yml` set `TESTINGPLATFORM_TELEMETRY_OPTOUT=1` next to
     `DOTNET_CLI_TELEMETRY_OPTOUT=1`, and `WF.telemetry-env` requires both.
