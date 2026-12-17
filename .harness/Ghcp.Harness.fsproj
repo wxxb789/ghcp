@@ -50,6 +50,7 @@
     <Compile Include="BenchReport.fs" />
     <Compile Include="BenchMicro.fs" />
     <Compile Include="SelfTestEvidence.fs" />
+    <Compile Include="SelfTestTrust.fs" />
     <Compile Include="SelfTest.fs" />
     <Compile Include="Gate.fs" />
     <Compile Include="Cli.fs" />

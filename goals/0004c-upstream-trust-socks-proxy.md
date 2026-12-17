@@ -1,6 +1,6 @@
 # 0004c - Upstream trust anchors and SOCKS5 environment proxy
 
-Status: Ready
+Status: Done (2026-12-18, PR #12); was Ready
 Prerequisite: [0004](0004-config-catalog-operator-routes.md) accepted. Authored stacked on the 0004 branch
 (operator guidance `briefs/stacked-goal-guidance.md`). Before merge it is rebased onto `main` after 0004 merges, and
 onto Goal 0002b (harness egress guard) once 0002b merges. The operator split this goal out of 0004 at the

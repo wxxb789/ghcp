@@ -262,9 +262,9 @@ All runs used process-local `NuGetAudit=false`, `DOTNET_CLI_TELEMETRY_OPTOUT=1` 
 
 | Command | Exit | Observed result |
 |---|---:|---|
-| `CI=false NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet fsi build.fsx gate` | 0 | `GATE: PASS`, 21 passed / 0 failed / 0 skipped; 0 guard findings across 14 guards (`trust-guard` 0 findings / 307 C# files; `evidence-guard` 0 findings, evidence base `fa6bfe1` (source `origin/main`), 3 canonical tables, 165 red rows, 0 fallback; `loc-guard` 0 findings / 348 source files); JIT codec 341 / host 316, 0 failed; AOT codec 341/0 failed (33.13 MB); `test-egress` 30 cases; smoke 22 checks; `self-test` 307 guard cases |
+| `CI=false NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet fsi build.fsx gate` | 0 | `GATE: PASS`, 21 passed / 0 failed / 0 skipped; 0 guard findings across 14 guards (`trust-guard` 0 findings / 307 C# files; `evidence-guard` 0 findings, evidence base `fa6bfe1` (source `origin/main`), 3 canonical tables, 165 red rows, 0 fallback; `loc-guard` 0 findings / 349 source files); JIT codec 341 / host 316, 0 failed; AOT codec 341/0 failed (33.13 MB); `test-egress` 30 cases; smoke 22 checks; `self-test` 307 guard cases |
 | `dotnet fsi build.fsx evidence-guard` | 0 | `EVIDENCE-GUARD: PASS`, 0 findings; evidence base `fa6bfe1` (`origin/main`), 3 canonical tables, 165 red rows, `INFO 0 rows accepted via HEAD-line fallback` |
-| `dotnet fsi build.fsx loc-guard` | 0 | `LOC-GUARD: PASS`, 0 findings, 348 source files (`.harness/SelfTest.fs` ratcheted at 883 lines) |
+| `dotnet fsi build.fsx loc-guard` | 0 | `LOC-GUARD: PASS`, 0 findings, 349 source files |
 | `NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet fsi build.fsx test --filter "/*/*/UpstreamTrust*/*"` | 0 | codec 34, host 20, 0 failed (54) |
 | `NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet fsi build.fsx test --filter "/*/*/Socks5*/*"` | 0 | codec 16, host 14, 0 failed (30) |
 

@@ -36,6 +36,7 @@
 #load "BenchReport.fs"
 #load "BenchMicro.fs"
 #load "SelfTestEvidence.fs"
+#load "SelfTestTrust.fs"
 #load "SelfTest.fs"
 #load "Gate.fs"
 #load "Cli.fs"

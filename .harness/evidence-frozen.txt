@@ -6,3 +6,4 @@
 0002c-mutation-evidence-guard
 0004-config-catalog-operator-routes
 0019-m365-broker-chain-winrt
+0004c-upstream-trust-socks-proxy
