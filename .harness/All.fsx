@@ -7,6 +7,7 @@
 #load "Proc.fs"
 #load "Repo.fs"
 #load "Host.fs"
+#load "MockCaptures.fs"
 #load "DotNet.fs"
 #load "TestEgress.fs"
 #load "CSharpDeclarations.fs"

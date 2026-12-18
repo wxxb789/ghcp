@@ -17,13 +17,19 @@ module SelfTestDeprecated =
         else
             findings |> List.map (fun finding -> finding.Rule) |> List.distinct |> String.concat ", "
 
-    let private ruleCases : (string * string) list =
-        [ "chat-max-tokens", "fail-rule-chat-max-tokens"
-          "chat-functions", "fail-rule-chat-functions"
-          "chat-function-call", "fail-rule-chat-function-call"
-          "chat-message-function-call", "fail-rule-chat-message-function-call"
-          "chat-function-role", "fail-rule-chat-function-role"
-          "chat-prompt-cache-retention", "fail-rule-chat-prompt-cache-retention" ]
+    let private ruleCases : (string * string * string) list =
+        [ "chat-max-tokens", "fail-rule-chat-max-tokens",
+          "max_tokens is on the chat deprecated-field list (chat-max-tokens); action upgrade -> max_completion_tokens"
+          "chat-functions", "fail-rule-chat-functions",
+          "functions is on the chat deprecated-field list (chat-functions); action upgrade -> tools"
+          "chat-function-call", "fail-rule-chat-function-call",
+          "function_call is on the chat deprecated-field list (chat-function-call); action upgrade -> tool_choice"
+          "chat-message-function-call", "fail-rule-chat-message-function-call",
+          "messages[1].function_call is on the chat deprecated-field list (chat-message-function-call); action upgrade -> tool_calls[0]"
+          "chat-function-role", "fail-rule-chat-function-role",
+          "messages[1].role is on the chat deprecated-field list (chat-function-role); action upgrade -> role: tool with tool_call_id"
+          "chat-prompt-cache-retention", "fail-rule-chat-prompt-cache-retention",
+          "prompt_cache_retention is on the chat deprecated-field list (chat-prompt-cache-retention); action drop+count -> lossy_field_ignored:prompt_cache_retention" ]
 
     let private coverageCase () : string * bool * string =
         let tree = Path.Combine(Path.GetTempPath(), "ghcp-deprecated-coverage-" + Guid.NewGuid().ToString("N"))
@@ -106,15 +112,16 @@ module SelfTestDeprecated =
 
         let ruleResults =
             ruleCases
-            |> List.map (fun (ruleId, caseName) ->
+            |> List.map (fun (ruleId, caseName, expectedMessage) ->
                 let findings = DeprecatedFieldGuard.scan (fixtureRoot root caseName)
 
-                let matched =
-                    findings.Length = 1
-                    && (findings
-                        |> List.forall (fun finding ->
-                            finding.Rule = "DEPRECATED.listed-field"
-                            && finding.Message.Contains("(" + ruleId + ")", StringComparison.Ordinal)))
+                let expected : DeprecatedFieldGuard.DeprecatedFinding =
+                    { Rule = "DEPRECATED.listed-field"
+                      Path = "tests/Ghcp.CodecTests/Fixtures/CopilotChatWire/case.out.chat.json"
+                      Line = 0
+                      Message = expectedMessage }
+
+                let matched = findings = [ expected ]
 
                 (sprintf "deprecated-field-guard.fail-rule-%s" ruleId, matched, describe findings))
 

@@ -21,6 +21,7 @@
     <Compile Include="Proc.fs" />
     <Compile Include="Repo.fs" />
     <Compile Include="Host.fs" />
+    <Compile Include="MockCaptures.fs" />
     <Compile Include="DotNet.fs" />
     <Compile Include="TestEgress.fs" />
     <Compile Include="CSharpDeclarations.fs" />
