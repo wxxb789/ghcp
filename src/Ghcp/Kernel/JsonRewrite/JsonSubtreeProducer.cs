@@ -11,6 +11,7 @@ public enum JsonSubtreeProducer
     ChatLegacyFunctionCallToToolChoice,
     ChatLegacyFunctionMessage,
     MessagesOutputFormatToOutputConfig,
+    MessagesThinkingToAdaptive,
     MessagesSearchResultFlatten,
     ResponsesToolNormalize,
 }

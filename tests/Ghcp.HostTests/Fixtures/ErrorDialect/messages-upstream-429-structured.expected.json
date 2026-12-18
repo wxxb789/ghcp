@@ -1,0 +1,17 @@
+{
+  "status": 429,
+  "contentType": "application/json",
+  "headers": {
+    "retry-after": "7",
+    "x-ratelimit-remaining": "0",
+    "x-github-request-id": "mock-request-id-0001",
+    "x-request-id": "mock-correlation-0001"
+  },
+  "body": "{\"type\":\"error\",\"error\":{\"message\":\"mock upstream error\",\"type\":\"upstream_error\"}}",
+  "deltas": [
+    {
+      "id": "diagnostic-headers",
+      "patch": []
+    }
+  ]
+}

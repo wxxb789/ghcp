@@ -256,6 +256,7 @@ public static class StartCommand
             GitHubApiBaseUrl = options.GitHubApiBaseUrl.Value,
             AccountType = options.AccountType.Value,
             EditorVersion = editorVersion,
+            ModelFallback = options.ModelFallback,
             ShowToken = requested.ShowToken,
             Verbose = options.Verbose.Value,
             UpstreamProxy = proxy,

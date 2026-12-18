@@ -6,11 +6,13 @@ public sealed class PatchOutcome
     public PatchOutcome(
         ReadOnlyMemory<byte> requestBody,
         IReadOnlyDictionary<string, string> headers,
-        IReadOnlyList<string> effects)
+        IReadOnlyList<string> effects,
+        PassthroughDecision decision = default)
     {
         RequestBody = requestBody;
         Headers = headers;
         Effects = effects;
+        Decision = decision;
     }
 
     public ReadOnlyMemory<byte> RequestBody { get; }
@@ -18,4 +20,6 @@ public sealed class PatchOutcome
     public IReadOnlyDictionary<string, string> Headers { get; }
 
     public IReadOnlyList<string> Effects { get; }
+
+    public PassthroughDecision Decision { get; }
 }

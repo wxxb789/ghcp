@@ -1,0 +1,7 @@
+{
+  "status": 200,
+  "contentType": "application/json",
+  "headers": {},
+  "body": "{\"id\":\"chatcmpl-mock\",\"type\":\"message\",\"role\":\"assistant\",\"model\":\"claude-x\",\"content\":[{\"type\":\"text\",\"text\":\"ok\"}],\"stop_reason\":\"end_turn\",\"stop_sequence\":null,\"usage\":{\"input_tokens\":0,\"output_tokens\":0}}",
+  "deltas": []
+}

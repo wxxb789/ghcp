@@ -1,0 +1,7 @@
+{
+  "status": 400,
+  "contentType": "application/json",
+  "headers": {},
+  "body": "{\"error\":{\"message\":\"bad stuff\",\"type\":\"upstream_error\"}}",
+  "deltas": []
+}

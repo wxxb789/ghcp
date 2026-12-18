@@ -1,0 +1,16 @@
+{
+  "status": 500,
+  "contentType": "application/json",
+  "headers": {},
+  "body": "{\"error\":{\"message\":\"\",\"type\":\"error\"}}",
+  "deltas": [
+    {
+      "id": "chat-response-no-choices",
+      "patch": []
+    },
+    {
+      "id": "runtime-error-message",
+      "patch": []
+    }
+  ]
+}

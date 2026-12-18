@@ -166,7 +166,7 @@ internal static class JsonRewriteEngine
         switch (op.Kind)
         {
             case JsonRewriteOpKind.ProjectObject:
-                return ApplyProject(node, op.AllowedKeys!, out changed);
+                return ApplyProject(node, op.AllowedKeys!, op.When, out changed);
             case JsonRewriteOpKind.ReplaceSubtree:
                 {
                     string concretePath = JsonPath.Format(path);
@@ -197,8 +197,18 @@ internal static class JsonRewriteEngine
         }
     }
 
-    private static JsonRewriteNode ApplyProject(JsonRewriteNode node, string[] allowedKeys, out bool changed)
+    private static JsonRewriteNode ApplyProject(
+        JsonRewriteNode node,
+        string[] allowedKeys,
+        JsonPatchPredicate when,
+        out bool changed)
     {
+        if (!JsonRewritePredicates.EvaluateProjectWhen(when, node))
+        {
+            changed = false;
+            return node;
+        }
+
         if (node.Kind != JsonRewriteNodeKind.ObjectValue)
         {
             changed = true;
@@ -247,7 +257,7 @@ internal static class JsonRewriteEngine
             JsonRewriteNode element = node.Elements[index];
             bool remove = useFacts
                 ? facts!.IsArrayElementRemoved(concretePath, op.Predicate, index)
-                : EvaluateArrayPredicate(op.Predicate, element, path);
+                : JsonRewritePredicates.EvaluateArrayPredicate(op.Predicate, element, path);
             if (remove)
             {
                 removed = true;
@@ -266,110 +276,6 @@ internal static class JsonRewriteEngine
 
         changed = removed;
         return node;
-    }
-
-    private static bool EvaluateArrayPredicate(JsonPatchPredicate predicate, JsonRewriteNode element, List<JsonPathSegment> path)
-    {
-        if (predicate != JsonPatchPredicate.SubagentMarkerEmptied)
-        {
-            return false;
-        }
-
-        if (path.Count == 0 || path[^1].IsArray)
-        {
-            return false;
-        }
-
-        string arrayName = path[^1].Property!;
-        if (string.Equals(arrayName, "content", StringComparison.Ordinal))
-        {
-            return IsEmptyTextPart(element);
-        }
-
-        if (string.Equals(arrayName, "messages", StringComparison.Ordinal))
-        {
-            return IsMarkerEmptiedMessage(element);
-        }
-
-        return false;
-    }
-
-    internal static bool IsEmptyTextPart(JsonRewriteNode part)
-    {
-        if (part.Kind != JsonRewriteNodeKind.ObjectValue)
-        {
-            return false;
-        }
-
-        JsonRewriteNode? type = part.FindProperty("type");
-        if (type is null || !type.TryGetString(out string? typeText) || !string.Equals(typeText, "text", StringComparison.Ordinal))
-        {
-            return false;
-        }
-
-        JsonRewriteNode? text = part.FindProperty("text");
-        return text is not null && text.TryGetString(out string? value) && string.IsNullOrEmpty(value);
-    }
-
-    internal static bool IsMarkerEmptiedMessage(JsonRewriteNode message)
-    {
-        if (message.Kind != JsonRewriteNodeKind.ObjectValue)
-        {
-            return false;
-        }
-
-        JsonRewriteNode? toolCalls = message.FindProperty("tool_calls");
-        if (toolCalls is { Kind: JsonRewriteNodeKind.Array, Elements.Count: > 0 })
-        {
-            return false;
-        }
-
-        JsonRewriteNode? roleNode = message.FindProperty("role");
-        string? role = roleNode is not null && roleNode.TryGetString(out string? roleText) ? roleText : null;
-        JsonRewriteNode? content = message.FindProperty("content");
-        if (content is null)
-        {
-            return false;
-        }
-
-        return content.Kind switch
-        {
-            JsonRewriteNodeKind.Null => string.Equals(role, "user", StringComparison.Ordinal),
-            JsonRewriteNodeKind.StringValue => content.TryGetString(out string? text) && string.IsNullOrEmpty(text),
-            JsonRewriteNodeKind.Array => IsEmptiedContentArray(content),
-            _ => false,
-        };
-    }
-
-    private static bool IsEmptiedContentArray(JsonRewriteNode content)
-    {
-        if (content.Elements!.Count == 0)
-        {
-            return true;
-        }
-
-        foreach (JsonRewriteNode element in content.Elements)
-        {
-            if (!IsEmptyTextPart(element))
-            {
-                return false;
-            }
-
-            if (element.Kind == JsonRewriteNodeKind.ObjectValue)
-            {
-                JsonRewriteNode? type = element.FindProperty("type");
-                if (type is null || !type.TryGetString(out string? typeText) || !string.Equals(typeText, "text", StringComparison.Ordinal))
-                {
-                    return false;
-                }
-            }
-            else
-            {
-                return false;
-            }
-        }
-
-        return true;
     }
 
     private static JsonRewriteNode ApplySet(
@@ -531,7 +437,12 @@ internal static class JsonRewriteEngine
                 }
 
                 path.Add(JsonPathSegment.ForProperty(property.Name));
-                bool remove = ShouldRemoveProperty(node, property, op.Predicate, path, facts);
+                bool remove = JsonRewritePredicates.ShouldRemoveProperty(
+                    node,
+                    property,
+                    op.Predicate,
+                    JsonPath.Format(path),
+                    facts);
                 path.RemoveAt(path.Count - 1);
                 if (remove)
                 {
@@ -554,7 +465,7 @@ internal static class JsonRewriteEngine
             {
                 for (int index = node.Elements!.Count - 1; index >= 0; index--)
                 {
-                    if (ShouldRemoveElement(node.Elements[index], op.Predicate, facts))
+                    if (JsonRewritePredicates.ShouldRemoveElement(node.Elements[index], op.Predicate))
                     {
                         node.Elements.RemoveAt(index);
                         removed = true;
@@ -562,7 +473,7 @@ internal static class JsonRewriteEngine
                 }
             }
             else if (last.Index >= 0 && last.Index < node.Elements!.Count
-                && ShouldRemoveElement(node.Elements[last.Index], op.Predicate, facts))
+                && JsonRewritePredicates.ShouldRemoveElement(node.Elements[last.Index], op.Predicate))
             {
                 node.Elements.RemoveAt(last.Index);
                 removed = true;
@@ -646,71 +557,6 @@ internal static class JsonRewriteEngine
 
         changed = any;
         return node;
-    }
-
-    private static bool ShouldRemoveProperty(
-        JsonRewriteNode parent,
-        JsonRewriteProperty property,
-        JsonPatchPredicate predicate,
-        List<JsonPathSegment> path,
-        RequestFacts? facts)
-    {
-        switch (predicate)
-        {
-            case JsonPatchPredicate.None:
-                return true;
-            case JsonPatchPredicate.Null:
-                return property.Value.Kind == JsonRewriteNodeKind.Null;
-            case JsonPatchPredicate.Falsy:
-                return property.Value.IsJsFalsy();
-            case JsonPatchPredicate.CurrentSpellingPresent:
-                return CurrentSpellingPresent(parent, property.Name);
-            case JsonPatchPredicate.ChatEmptyToolCalls:
-                return property.Value is { Kind: JsonRewriteNodeKind.Array, Elements.Count: 0 };
-            case JsonPatchPredicate.ChatDeltaRoleDropped:
-                return property.Value.IsNullOrFalsyStringOrDeveloper();
-            default:
-                if (facts is null)
-                {
-                    return false;
-                }
-
-                return facts.IsPathMarked(JsonPath.Format(path), predicate);
-        }
-    }
-
-    private static bool CurrentSpellingPresent(JsonRewriteNode parent, string propertyName)
-    {
-        string? current = propertyName switch
-        {
-            "max_tokens" => "max_completion_tokens",
-            "functions" => "tools",
-            "function_call" => "tool_choice",
-            "generate_summary" => "summary",
-            "output_format" => "output_config",
-            _ => null,
-        };
-
-        if (current is null)
-        {
-            return false;
-        }
-
-        JsonRewriteNode? currentValue = parent.FindProperty(current);
-        return currentValue is not null && currentValue.Kind != JsonRewriteNodeKind.Null;
-    }
-
-    private static bool ShouldRemoveElement(JsonRewriteNode element, JsonPatchPredicate predicate, RequestFacts? facts)
-    {
-        _ = facts;
-        return predicate switch
-        {
-            JsonPatchPredicate.None => true,
-            JsonPatchPredicate.Null => element.Kind == JsonRewriteNodeKind.Null,
-            JsonPatchPredicate.ChatDeltaRoleDropped => element.IsNullOrFalsyStringOrDeveloper(),
-            JsonPatchPredicate.SubagentMarkerEmptied => IsMarkerEmptiedMessage(element),
-            _ => false,
-        };
     }
 
     private static JsonRewriteNode ApplyRename(

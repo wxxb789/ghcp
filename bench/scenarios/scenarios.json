@@ -18,6 +18,26 @@
       "mode": "stream",
       "request": "s2/request.json",
       "response": "s2/response.sse"
+    },
+    {
+      "id": "S3",
+      "title": "messages non-stream, 200 KB request",
+      "client_protocol": "anthropic-messages",
+      "upstream_wire": "copilot-messages",
+      "mode": "non-stream",
+      "request": "s3/request.json",
+      "response": "s3/response.json",
+      "stage": "pre-parity"
+    },
+    {
+      "id": "S4",
+      "title": "messages stream, 200 events",
+      "client_protocol": "anthropic-messages",
+      "upstream_wire": "copilot-messages",
+      "mode": "stream",
+      "request": "s4/request.json",
+      "response": "s4/response.sse",
+      "stage": "pre-parity"
     }
   ]
 }

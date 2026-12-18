@@ -1,0 +1,8 @@
+{
+  "method": "POST",
+  "path": "/v1/messages",
+  "headers": {
+    "content-type": "application/json"
+  },
+  "body": "{\"model\":\"claude-x\",\"max_tokens\":64,\"messages\":[{\"role\":\"user\",\"content\":\"hi\"}]}"
+}

@@ -1,0 +1,8 @@
+{
+  "method": "POST",
+  "path": "/v1/messages",
+  "headers": {
+    "content-type": "text/plain"
+  },
+  "body": "{\"model\":\"claude-opus-5.5\",\"max_tokens\":64,\"messages\":[{\"role\":\"user\",\"content\":\"hi\"}]}"
+}

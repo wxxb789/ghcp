@@ -152,6 +152,12 @@ per S1 request, <= 256 B per S2 chunk) moved whole to
 | S6 | messages -> responses (translated) | as S3, with reasoning carriers | stream |
 | S7 | responses -> responses (passthrough-patched: store, item stripping, id stabilization) | 20 KB | stream |
 
+S3 and S4 fixtures land with Goal 0006: each directory has `request.json` (200 KB Claude
+Code-shaped), `response.json` (S3) / `response.sse` (S4, 200 events), and
+`upstream.messages.{json,oracle.json,meta.json}` under the section 7 integrity rule. Both rows in
+`scenarios.json` carry `stage: "pre-parity"` until 0022; Messages on a native model is
+passthrough-patched (the `CopilotMessagesWire` plan plus frame re-framing).
+
 Mock settings: `ttfb=0ms, interEvent=0ms` for overhead; `interEvent=5ms` for M2(c). The mock stamps
 a monotonic send timestamp into a designated text field of each event for M2(c); the field is
 excluded from the equivalence comparison.

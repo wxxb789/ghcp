@@ -1,0 +1,8 @@
+{
+  "method": "POST",
+  "path": "/v1/messages",
+  "headers": {
+    "content-type": "application/json"
+  },
+  "body": "{bad"
+}

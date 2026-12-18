@@ -1,0 +1,190 @@
+commit: 622353934d12cd822727bdc851c9f59cb37e7a75
+command: env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet test tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release -p:RestoreLockedMode=true --no-restore -- --treenode-filter "/*/Ghcp.HostTests/ErrorRouteTests/RouteErrorFixtureMatchesExpected" --output detailed --show-test-results all
+restored: src/Ghcp/Features/UpstreamDispatch/UpstreamFailureException.cs:59
+Running tests from Q:\repos\ghcp-wt\g0006\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+passed RouteErrorFixtureMatchesExpected(chat-upstream-400-plain) (592ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed RouteErrorFixtureMatchesExpected(chat-timeout) (588ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed RouteErrorFixtureMatchesExpected(messages-upstream-529-typed) (610ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+Shutting down gracefully...
+passed RouteErrorFixtureMatchesExpected(messages-upstream-429-structured) (610ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed RouteErrorFixtureMatchesExpected(unknown-route-messages-root) (595ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed RouteErrorFixtureMatchesExpected(messages-sonnet45-format-400) (595ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed RouteErrorFixtureMatchesExpected(wrong-method-put-v1-messages) (578ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed RouteErrorFixtureMatchesExpected(messages-upstream-500-plain) (610ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed RouteErrorFixtureMatchesExpected(messages-invalid-json) (595ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed RouteErrorFixtureMatchesExpected(chat-upstream-429-structured) (593ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed RouteErrorFixtureMatchesExpected(unknown-route-v1-nope) (595ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed RouteErrorFixtureMatchesExpected(messages-wrong-content-type) (595ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed RouteErrorFixtureMatchesExpected(messages-missing-max-tokens) (595ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed RouteErrorFixtureMatchesExpected(unknown-route-get-v1-messages) (595ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed RouteErrorFixtureMatchesExpected(chat-invalid-json) (595ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed RouteErrorFixtureMatchesExpected(messages-upstream-429-nonstructured) (610ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed RouteErrorFixtureMatchesExpected(messages-timeout) (605ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed RouteErrorFixtureMatchesExpected(messages-unknown-model-pending) (595ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed RouteErrorFixtureMatchesExpected(chat-response-no-choices) (594ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed RouteErrorFixtureMatchesExpected(messages-stream-true-json-body) (614ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed RouteErrorFixtureMatchesExpected(chat-refused) (600ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed RouteErrorFixtureMatchesExpected(messages-refused) (617ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed RouteErrorFixtureMatchesExpected(messages-upstream-nonjson-200) (617ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed RouteErrorFixtureMatchesExpected(messages-stream-false-sse-body) (600ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed RouteErrorFixtureMatchesExpected(chat-upstream-401-message-body) (609ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+Q:\repos\ghcp-wt\g0006\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) passed [+25/x0/?0] (1s 273ms)
+
+  In process file artifacts produced:
+    - Q:\repos\ghcp-wt\g0006\TestResults\Ghcp.HostTests-windows-net11.0-report.html
+
+Test run summary: Passed!
+  total: 25
+  failed: 0
+  succeeded: 25
+  skipped: 0
+  duration: 1s 639ms

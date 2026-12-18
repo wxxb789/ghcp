@@ -3,6 +3,7 @@ using Ghcp.Features.CopilotTokenExchange;
 using Ghcp.Features.GenerativePipeline;
 using Ghcp.Features.GhcpConfiguration;
 using Ghcp.Features.Health;
+using Ghcp.Features.Messages;
 using Ghcp.Features.ModelCatalog;
 using Ghcp.Features.ModelResolution;
 using Ghcp.Features.ModelsList;
@@ -63,9 +64,12 @@ public static class GhcpApplication
         builder.Services.AddSingleton(
             sp => CopilotUsageClient.FromOptions(options, sp.GetRequiredService<UpstreamDispatcher>()));
         builder.Services.AddSingleton<ModelCatalogCache>();
+        builder.Services.AddSingleton(sp =>
+            sp.GetRequiredService<GhcpRuntimeOptions>().ModelFallback ?? ModelFallbackSelection.CreateDefault());
         builder.Services.AddSingleton<ModelResolver>();
         builder.Services.AddSingleton<GenerativePipelineRunner>();
         builder.Services.AddSingleton<ChatCompletionsHandler>();
+        builder.Services.AddSingleton<MessagesHandler>();
         builder.Services.AddSingleton<ModelsListHandler>();
         builder.Services.AddSingleton<TokenStatusHandler>();
         builder.Services.AddSingleton<UsageStatusHandler>();
@@ -92,7 +96,20 @@ public static class GhcpApplication
         app.Use(async (context, next) =>
         {
             using IDisposable registration = drainTracker.TrackRequest(context);
+            if (IsNonCanonicalGenerativePath(context.Request.Path))
+            {
+                await UnknownRouteEndpoint.WriteNotFoundAsync(context);
+                return;
+            }
+
             await next(context);
+            if (context.Response.StatusCode == StatusCodes.Status405MethodNotAllowed
+                && !context.Response.HasStarted
+                && IsGenerativePath(context.Request.Path))
+            {
+                context.Response.Headers.Remove("allow");
+                await UnknownRouteEndpoint.WriteNotFoundAsync(context);
+            }
         });
         GhcpEndpointMap.Map(app);
         return app;
@@ -103,6 +120,26 @@ public static class GhcpApplication
         string formatted = host.Contains(':') && !host.StartsWith('[') ? $"[{host}]" : host;
         return $"http://{formatted}:{port}";
     }
+
+    private static bool IsGenerativePath(PathString path)
+    {
+        string value = path.Value ?? string.Empty;
+        string normalized = value.Length > 1 && value.EndsWith('/') ? value[..^1] : value;
+        return IsOrdinalGenerativePath(normalized);
+    }
+
+    private static bool IsNonCanonicalGenerativePath(PathString path)
+    {
+        string value = path.Value ?? string.Empty;
+        string normalized = value.Length > 1 && value.EndsWith('/') ? value[..^1] : value;
+        return !IsOrdinalGenerativePath(normalized)
+            && (normalized.Equals("/v1/messages", StringComparison.OrdinalIgnoreCase)
+                || normalized.Equals("/chat/completions", StringComparison.OrdinalIgnoreCase)
+                || normalized.Equals("/v1/chat/completions", StringComparison.OrdinalIgnoreCase));
+    }
+
+    private static bool IsOrdinalGenerativePath(string normalized) =>
+        normalized is "/v1/messages" or "/chat/completions" or "/v1/chat/completions";
 
     private static void RegisterShutdownMessages(
         WebApplication app,

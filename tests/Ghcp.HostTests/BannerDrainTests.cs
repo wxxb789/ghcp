@@ -63,7 +63,7 @@ public sealed class BannerDrainTests
                     "default",
                     mock.Url,
                     $"http://127.0.0.1:{probe.Port}",
-                    new ModelFallbackValues("claude-opus-5.5", "claude-sonnet-5", "claude-haiku-5.5")),
+                    new ModelFallbackValues("claude-opus-5.5", "claude-sonnet-5", "claude-haiku-4.5")),
                 color: false) + "\n" + "Shutting down gracefully..." + Environment.NewLine;
 
             await Assert.That(exitCode).IsEqualTo(0);
@@ -116,7 +116,7 @@ public sealed class BannerDrainTests
                     "mock-user",
                     mock.Url,
                     $"http://127.0.0.1:{probe.Port}",
-                    new ModelFallbackValues("claude-opus-5.5", "claude-sonnet-5", "claude-haiku-5.5")),
+                    new ModelFallbackValues("claude-opus-5.5", "claude-sonnet-5", "claude-haiku-4.5")),
                 color: false) + "\n" + "Shutting down gracefully..." + Environment.NewLine;
 
             await Assert.That(exitCode).IsEqualTo(0);

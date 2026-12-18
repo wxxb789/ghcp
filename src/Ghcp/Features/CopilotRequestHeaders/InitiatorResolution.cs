@@ -1,3 +1,5 @@
+using Ghcp.Kernel.JsonRewrite;
+
 namespace Ghcp.Features.CopilotRequestHeaders;
 
 /// <summary>Resolves `X-Initiator` and the Chat-wire defaulted interaction headers.</summary>
@@ -42,6 +44,93 @@ public static class InitiatorResolution
         }
 
         return headers;
+    }
+
+    public static Dictionary<string, string> BuildMessagesHeaders(
+        CopilotRequestContext context,
+        string? anthropicBetaHeader)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+
+        var headers = new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            ["X-Initiator"] = "agent",
+        };
+
+        AddIfNonEmpty(headers, "X-Interaction-Type", context.InteractionType);
+        AddIfNonEmpty(headers, "X-Agent-Task-Id", context.AgentTaskId);
+        AddIfNonEmpty(headers, "X-Parent-Agent-Id", context.ParentAgentTaskId);
+        AddIfNonEmpty(headers, "X-Client-Session-Id", context.ClientSessionId);
+        AddIfNonEmpty(headers, "X-Interaction-Id", context.InteractionId);
+        AddIfNonEmpty(headers, "X-Client-Machine-Id", context.ClientMachineId);
+
+        if (ProcessAnthropicBetaHeader(anthropicBetaHeader) is { } beta)
+        {
+            headers["anthropic-beta"] = beta;
+        }
+
+        return headers;
+    }
+
+    public static string? ProcessAnthropicBetaHeader(string? rawHeader)
+    {
+        if (string.IsNullOrEmpty(rawHeader))
+        {
+            return null;
+        }
+
+        var filtered = new List<string>();
+        foreach (string rawValue in rawHeader.Split(','))
+        {
+            string value = SubagentMarkerText.TrimEndJs(SubagentMarkerText.TrimStartJs(rawValue));
+            if (value.Length == 0
+                || IsContextBeta(value)
+                || IsMidConversationSystemBeta(value))
+            {
+                continue;
+            }
+
+            filtered.Add(value);
+        }
+
+        return filtered.Count > 0 ? string.Join(',', filtered) : null;
+    }
+
+    private static bool IsContextBeta(string value)
+    {
+        const string prefix = "context-";
+        if (!value.StartsWith(prefix, StringComparison.Ordinal) || value.Length <= prefix.Length + 2)
+        {
+            return false;
+        }
+
+        int index = prefix.Length;
+        int digits = 0;
+        while (index < value.Length && value[index] is >= '0' and <= '9')
+        {
+            index++;
+            digits++;
+        }
+
+        return digits > 0
+            && index + 1 < value.Length
+            && value[index] is 'k' or 'm'
+            && value[index + 1] == '-';
+    }
+
+    private static bool IsMidConversationSystemBeta(string value)
+    {
+        const string prefix = "mid-conversation-system-";
+        if (!value.StartsWith(prefix, StringComparison.Ordinal) || value.Length != prefix.Length + 10)
+        {
+            return false;
+        }
+
+        ReadOnlySpan<char> date = value.AsSpan(prefix.Length);
+        return date[4] == '-' && date[7] == '-'
+            && char.IsAsciiDigit(date[0]) && char.IsAsciiDigit(date[1]) && char.IsAsciiDigit(date[2]) && char.IsAsciiDigit(date[3])
+            && char.IsAsciiDigit(date[5]) && char.IsAsciiDigit(date[6])
+            && char.IsAsciiDigit(date[8]) && char.IsAsciiDigit(date[9]);
     }
 
     private static void AddIfNonEmpty(Dictionary<string, string> headers, string name, string? value)

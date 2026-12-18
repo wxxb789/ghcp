@@ -26,8 +26,8 @@ different wire, which needs all three wires from 0010 and the runner loop from 0
      shaping order (compaction -> phase -> context management -> parameter filters -> output
      floor). Compaction slicing uses `responses_before_latest_compaction`, with the index computed
      after marker removal.
-   - Family fallback applies on Chat, native Messages and Responses paths (D5); a test per path
-     records the delta.
+   - Family fallback turns the 0006 Messages-scoped family step on for Chat and Responses paths
+     (D5); the table and the Messages tests already exist, and a test per path records the delta.
    - Cross-wire overload fallback:
      - a native-Messages request whose source model hits a terminal 529 is re-resolved,
        re-selected onto the fallback model's wire (Responses or Chat), re-encoded from the

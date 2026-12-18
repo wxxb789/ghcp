@@ -16,6 +16,8 @@ public static class MockEndpointMap
 
     public const string ChatPath = "/chat/completions";
 
+    public const string MessagesPath = "/v1/messages";
+
     public const string ModelsPath = "/models";
 
     public const string UsagePath = "/copilot_internal/user";
@@ -46,9 +48,10 @@ public static class MockEndpointMap
         Encoding.UTF8.GetBytes(
             """
             {"data":[
-              {"id":"claude-opus-5.5","vendor":"Anthropic","name":"Claude Opus 5.5","supported_endpoints":["/chat/completions","/v1/messages","/responses"],"capabilities":{"supports":{"tool_calls":true,"vision":true},"limits":{"max_output_tokens":32000}}},
+              {"id":"claude-opus-5.5","vendor":"Anthropic","name":"Claude Opus 5.5","supported_endpoints":["/chat/completions","/v1/messages","/responses"],"capabilities":{"supports":{"tool_calls":true,"vision":true,"adaptive_thinking":true,"structured_outputs":true,"reasoning_effort":["low","medium","high"]},"limits":{"max_output_tokens":32000}}},
               {"id":"claude-sonnet-5","name":"Claude Sonnet 5","supported_endpoints":["/chat/completions"]},
-              {"id":"claude-sonnet-4.5","vendor":null,"name":"Claude Sonnet 4.5","supported_endpoints":[]}
+              {"id":"claude-sonnet-4.5","vendor":null,"name":"Claude Sonnet 4.5","supported_endpoints":["/v1/messages"],"capabilities":{"supports":{"structured_outputs":true}}},
+              {"id":"claude-haiku-4.5","vendor":"Anthropic","name":"Claude Haiku 4.5","supported_endpoints":["/chat/completions","/v1/messages"],"capabilities":{"limits":{"max_output_tokens":32000}}}
             ]}
             """);
 
@@ -76,6 +79,7 @@ public static class MockEndpointMap
         app.MapPost(AccessTokenPath, HandleAccessTokenAsync);
         app.MapGet(UserPath, HandleUserAsync);
         app.MapPost(ChatPath, HandleChatAsync);
+        app.MapPost(MessagesPath, HandleMessagesAsync);
         app.MapGet(ModelsPath, HandleModelsAsync);
         app.MapGet(UsagePath, HandleUsageAsync);
         app.MapGet(EditorVersionPath, HandleEditorVersionAsync);
@@ -441,6 +445,46 @@ public static class MockEndpointMap
         }
 
         await WriteJsonAsync(context, StatusCodes.Status200OK, ModelsBody);
+    }
+
+    private static async Task HandleMessagesAsync(
+        HttpContext context,
+        MockUpstreamOptions options,
+        MockScenarioStore scenarios,
+        MockControlState control,
+        MockCaptureWriter capture,
+        MockStreamGate gate)
+    {
+        byte[] requestBody = await ReadBodyAsync(context.Request, context.RequestAborted);
+        bool credentialsValid = MockCredentials.AcceptsCopilotRequest(context.Request, control.IsCopilotTokenActive);
+        capture.Append(MessagesPath, requestBody, context.Request, credentialsValid);
+        control.IncrementPath(MessagesPath);
+
+        if (control.ErrorStatus is int status)
+        {
+            await WriteErrorAsync(context, status);
+            return;
+        }
+
+        if (!credentialsValid)
+        {
+            await WriteJsonAsync(context, StatusCodes.Status401Unauthorized, UnauthorizedBody);
+            return;
+        }
+
+        if (options.TtfbMs > 0)
+        {
+            await Task.Delay(options.TtfbMs, context.RequestAborted);
+        }
+
+        if (IsStreaming(requestBody))
+        {
+            await WriteSseAsync(context, scenarios.Require("S4").Response, options, gate);
+        }
+        else
+        {
+            await WriteJsonAsync(context, StatusCodes.Status200OK, scenarios.Require("S3").Response);
+        }
     }
 
     private static async Task HandleUsageAsync(

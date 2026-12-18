@@ -13,4 +13,5 @@ public enum JsonPatchPredicate
     ResponsesUnresolvableItem,
     ResponsesBeforeLatestCompaction,
     MessagesUserTextCitations,
+    MessagesCacheControlExtraKeys,
 }

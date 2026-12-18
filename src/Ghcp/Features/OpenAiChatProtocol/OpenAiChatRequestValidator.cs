@@ -27,7 +27,7 @@ public sealed partial class OpenAiChatRequestValidator
         {
             string received = contentType is null ? "undefined" : "string";
             return FailureIssue(
-                new Issue([], "invalid_type", $"Invalid input: expected object, received {received}", "object"));
+                new OpenAiIssue([], "invalid_type", $"Invalid input: expected object, received {received}", "object"));
         }
 
         OpenAiChatRequestScanner.ScanStatus status = OpenAiChatRequestScanner.Scan(body, out OpenAiChatRequestFacts? facts);
@@ -57,10 +57,10 @@ public sealed partial class OpenAiChatRequestValidator
         {
             string received = DescribeType(root);
             return FailureIssue(
-                new Issue([], "invalid_type", $"Invalid input: expected object, received {received}", "object"));
+                new OpenAiIssue([], "invalid_type", $"Invalid input: expected object, received {received}", "object"));
         }
 
-        var issues = new List<Issue>();
+        var issues = new List<OpenAiIssue>();
         ValidateTopLevel(root, issues);
         if (issues.Count > 0)
         {
@@ -84,15 +84,15 @@ public sealed partial class OpenAiChatRequestValidator
         return string.Equals(mediaType, "application/json", StringComparison.OrdinalIgnoreCase);
     }
 
-    private static OpenAiChatValidationResult FailureIssue(Issue issue) =>
+    private static OpenAiChatValidationResult FailureIssue(OpenAiIssue issue) =>
         OpenAiChatValidationResult.Failure(
             ProxyError.Validation("Invalid request payload", Context, FormatIssues([issue])));
 
-    private static List<ProxyErrorDetail> FormatIssues(IReadOnlyList<Issue> issues)
+    private static List<ProxyErrorDetail> FormatIssues(IReadOnlyList<OpenAiIssue> issues)
     {
         var seen = new HashSet<string>(StringComparer.Ordinal);
         var details = new List<ProxyErrorDetail>();
-        foreach (Issue issue in issues)
+        foreach (OpenAiIssue issue in issues)
         {
             string pathKey = FormatPathKey(issue.Path);
             string key = pathKey + "\u001F" + issue.Message + "\u001F" + issue.Code + "\u001F" + issue.Expected;
@@ -138,9 +138,9 @@ public sealed partial class OpenAiChatRequestValidator
             _ => "undefined",
         };
 
-    private sealed class Issue
+    private sealed class OpenAiIssue
     {
-        public Issue(IReadOnlyList<object> path, string code, string message, string? expected = null)
+        public OpenAiIssue(IReadOnlyList<object> path, string code, string message, string? expected = null)
         {
             Path = path;
             Code = code;
@@ -169,14 +169,14 @@ public sealed partial class OpenAiChatRequestValidator
     }
 
     private static void AddIssue(
-        List<Issue> issues,
+        List<OpenAiIssue> issues,
         IReadOnlyList<object> path,
         string code,
         string message,
         string? expected = null) =>
-        issues.Add(new Issue(path, code, message, expected));
+        issues.Add(new OpenAiIssue(path, code, message, expected));
 
-    private static void ValidateTopLevel(JsonRewriteNode root, List<Issue> issues)
+    private static void ValidateTopLevel(JsonRewriteNode root, List<OpenAiIssue> issues)
     {
         ValidateModel(root, issues);
         ValidateMessages(root, issues);

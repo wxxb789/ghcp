@@ -11,7 +11,7 @@ public sealed partial class OpenAiChatRequestValidator
         public HashSet<int> Orphans { get; } = [];
     }
 
-    private static void ValidateMessages(JsonRewriteNode root, List<Issue> issues)
+    private static void ValidateMessages(JsonRewriteNode root, List<OpenAiIssue> issues)
     {
         JsonRewriteNode? node = root.FindProperty("messages");
         if (node is null || node.Kind != JsonRewriteNodeKind.Array)
@@ -83,7 +83,7 @@ public sealed partial class OpenAiChatRequestValidator
         JsonRewriteNode message,
         int index,
         LegacyFunctionPairing pairing,
-        List<Issue> issues)
+        List<OpenAiIssue> issues)
     {
         IReadOnlyList<object> basePath = ["messages", index];
         if (message.Kind != JsonRewriteNodeKind.ObjectValue)
@@ -169,7 +169,7 @@ public sealed partial class OpenAiChatRequestValidator
         }
     }
 
-    private static string? ValidateMessageRole(JsonRewriteNode message, IReadOnlyList<object> basePath, List<Issue> issues)
+    private static string? ValidateMessageRole(JsonRewriteNode message, IReadOnlyList<object> basePath, List<OpenAiIssue> issues)
     {
         JsonRewriteNode? role = message.FindProperty("role");
         if (role is not null && role.Kind == JsonRewriteNodeKind.StringValue
@@ -186,7 +186,7 @@ public sealed partial class OpenAiChatRequestValidator
         return null;
     }
 
-    private static void ValidateMessageContent(JsonRewriteNode message, IReadOnlyList<object> basePath, List<Issue> issues)
+    private static void ValidateMessageContent(JsonRewriteNode message, IReadOnlyList<object> basePath, List<OpenAiIssue> issues)
     {
         IReadOnlyList<object> contentPath = Append(basePath, "content");
         JsonRewriteNode? content = message.FindProperty("content");
@@ -208,7 +208,7 @@ public sealed partial class OpenAiChatRequestValidator
             return;
         }
 
-        var partIssues = new List<Issue>();
+        var partIssues = new List<OpenAiIssue>();
         for (int partIndex = 0; partIndex < content.Elements!.Count; partIndex++)
         {
             ValidateContentPart(content.Elements[partIndex], [.. contentPath, partIndex], partIssues);
@@ -225,7 +225,7 @@ public sealed partial class OpenAiChatRequestValidator
         issues.AddRange(partIssues);
     }
 
-    private static void AddUnionContentTypeIssues(List<Issue> issues, IReadOnlyList<object> contentPath, JsonRewriteNode? content)
+    private static void AddUnionContentTypeIssues(List<OpenAiIssue> issues, IReadOnlyList<object> contentPath, JsonRewriteNode? content)
     {
         string received = DescribeType(content);
         AddIssue(issues, contentPath, "invalid_type", $"Invalid input: expected string, received {received}", "string");
@@ -233,10 +233,10 @@ public sealed partial class OpenAiChatRequestValidator
         AddIssue(issues, contentPath, "invalid_type", $"Invalid input: expected array, received {received}", "array");
     }
 
-    private static void ValidateContentPart(JsonRewriteNode part, IReadOnlyList<object> partPath, List<Issue> issues)
+    private static void ValidateContentPart(JsonRewriteNode part, IReadOnlyList<object> partPath, List<OpenAiIssue> issues)
     {
-        var textIssues = new List<Issue>();
-        var imageIssues = new List<Issue>();
+        var textIssues = new List<OpenAiIssue>();
+        var imageIssues = new List<OpenAiIssue>();
         bool textValid = false;
         bool imageValid = false;
 
@@ -334,7 +334,7 @@ public sealed partial class OpenAiChatRequestValidator
         issues.AddRange(imageIssues);
     }
 
-    private static void ValidateMessageToolCalls(JsonRewriteNode message, IReadOnlyList<object> basePath, List<Issue> issues)
+    private static void ValidateMessageToolCalls(JsonRewriteNode message, IReadOnlyList<object> basePath, List<OpenAiIssue> issues)
     {
         JsonRewriteNode? toolCalls = message.FindProperty("tool_calls");
         if (toolCalls is null)
@@ -413,7 +413,7 @@ public sealed partial class OpenAiChatRequestValidator
         }
     }
 
-    private static void ValidateAssistantFunctionCall(JsonRewriteNode message, IReadOnlyList<object> basePath, List<Issue> issues)
+    private static void ValidateAssistantFunctionCall(JsonRewriteNode message, IReadOnlyList<object> basePath, List<OpenAiIssue> issues)
     {
         JsonRewriteNode? functionCall = message.FindProperty("function_call");
         if (functionCall is null || functionCall.Kind == JsonRewriteNodeKind.Null)

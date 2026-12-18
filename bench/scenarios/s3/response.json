@@ -1,0 +1,1 @@
+{"id":"msg_mock_s3","type":"message","role":"assistant","model":"claude-opus-5.5","content":[{"type":"text","text":"The deterministic messages response for scenario S3."}],"stop_reason":"end_turn","stop_sequence":null,"usage":{"input_tokens":2048,"output_tokens":128}}

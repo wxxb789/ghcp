@@ -1,0 +1,9 @@
+{
+  "status": 429,
+  "contentType": "application/json",
+  "headers": {
+    "retry-after": "7"
+  },
+  "body": "{\"type\":\"error\",\"error\":{\"message\":\"mock upstream error\",\"type\":\"upstream_error\"}}",
+  "deltas": []
+}

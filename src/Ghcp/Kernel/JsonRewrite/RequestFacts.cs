@@ -12,6 +12,12 @@ public sealed class RequestFacts
 
     private Dictionary<(string Path, string Name), string>? _values;
 
+    public OutputConfigFormatState OutputConfigFormat { get; set; }
+
+    public bool OutputConfigFormatStrict { get; set; }
+
+    public bool OutputConfigFormatDescription { get; set; }
+
     public void MarkArrayElementRemoved(string arrayPath, JsonPatchPredicate predicate, int index)
     {
         _arrayRemovals ??= new Dictionary<string, Dictionary<JsonPatchPredicate, HashSet<int>>>(StringComparer.Ordinal);

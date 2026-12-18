@@ -1,0 +1,87 @@
+commit: 622353934d12cd822727bdc851c9f59cb37e7a75
+command: env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release -p:RestoreLockedMode=true --no-restore -- --treenode-filter "/*/Ghcp.CodecTests/ErrorDialectTests/*" --output detailed --show-test-results all
+mutation: src/Ghcp/Features/AnthropicMessagesProtocol/AnthropicErrorEncoder.cs:61
+-             if (root.TryGetProperty("type", out _))
++             if (root.TryGetProperty("type", out JsonElement existing) && existing.ValueKind == JsonValueKind.Undefined)
+Running tests from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed EveryKindEncodesInBothDialects(invalid-404, InvalidRequest, 404, not_found_error) (36ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed DialectForPathMatchesRule(chat, /v1/chat/completions, OpenAi) (21ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed DialectForPathMatchesRule(models, /v1/models, OpenAi) (21ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed AnthropicEncoderFallsBackToEnvelopeForInvalidUpstreamBody (21ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed DialectForPathMatchesRule(count-tokens-trailing, /v1/messages/count_tokens/, Anthropic) (21ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed EveryKindEncodesInBothDialects(internal, Internal, 500, error) (36ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed DialectForPathMatchesRule(root, /, OpenAi) (21ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed DialectForPathMatchesRule(case-sensitive, /V1/MESSAGES, OpenAi) (21ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed DialectForPathMatchesRule(empty, , OpenAi) (21ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed LocalErrorTypeBoundaries (21ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed AnthropicEncoderAddsErrorTypeToUntypedUpstreamObject (21ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed DialectForPathMatchesRule(count-tokens, /v1/messages/count_tokens, Anthropic) (21ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed DialectForPathMatchesRule(messages, /v1/messages, Anthropic) (20ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed DialectForPathMatchesRule(responses, /v1/responses, OpenAi) (21ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed DialectForPathMatchesRule(prefix-only, /v1/messages-x, OpenAi) (20ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed OpenAIEncoderPassesUpstreamBodyThroughVerbatim (20ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed EveryKindEncodesInBothDialects(upstream-other, UpstreamError, 500, upstream_error) (0ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed EveryKindEncodesInBothDialects(timeout, Timeout, 504, timeout_error) (0ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed EveryKindEncodesInBothDialects(local-refusal, LocalRefusal, 400, invalid_request_error) (0ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed EveryKindEncodesInBothDialects(upstream-529, UpstreamError, 529, overloaded_error) (0ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed EveryKindEncodesInBothDialects(queue-full, QueueFull, 429, overloaded_error) (0ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed EveryKindEncodesInBothDialects(not-found, NotFound, 404, not_found_error) (0ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed EveryKindEncodesInBothDialects(translation-failure, TranslationFailure, 502, translation_error) (0ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed DialectForPathMatchesRule(messages-trailing, /v1/messages/, Anthropic) (0ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed EveryKindEncodesInBothDialects(misdirected-host, MisdirectedHost, 400, invalid_request_error) (0ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed EveryKindEncodesInBothDialects(invalid-400, InvalidRequest, 400, invalid_request_error) (0ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed EveryKindEncodesInBothDialects(upstream-429, UpstreamError, 429, rate_limit_error) (0ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+failed AnthropicEncoderPassesTypedUpstreamBodyThroughVerbatim (42ms)
+  [Test Failure] AssertionException: Expected to be true
+but found False
+
+at Assert.That(encoded.SequenceEqual(upstream)).IsTrue()
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be true
+  but found False
+  
+  at Assert.That(encoded.SequenceEqual(upstream)).IsTrue()
+    at Ghcp.CodecTests.ErrorDialectTests.AnthropicEncoderPassesTypedUpstreamBodyThroughVerbatim(CancellationToken ct) in Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\ErrorDialectTests.cs:122
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+passed EncodersOmitAbsentOptionalFields (2ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) failed with 1 error(s) [+28/x1/?0] (948ms)
+Exit code: 2
+
+  In process file artifacts produced:
+    - Q:\repos\ghcp-wt\g0006\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
+
+Test run summary: Failed!
+  total: 29
+  failed: 1
+  succeeded: 28
+  skipped: 0
+  duration: 1s 252ms
+Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes

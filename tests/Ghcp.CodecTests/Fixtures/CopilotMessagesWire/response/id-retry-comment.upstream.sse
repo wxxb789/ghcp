@@ -1,0 +1,5 @@
+: ping
+id: 7
+retry: 50
+data: {"a":1}
+

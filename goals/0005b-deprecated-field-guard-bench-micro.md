@@ -17,20 +17,24 @@ the chat rewrite path, are independent of correctness of the proxy itself and mo
 
 ### B2. `deprecated-field-guard`
 
-- `.harness/DeprecatedFieldGuard.fs` and `.harness/deprecated-fields.json` with the Chat list
-  (canonical-ir.md section 4). Before writing the list, re-check it against the current OpenAI
+- `.harness/DeprecatedFieldGuard.fs` and `.harness/deprecated-fields.json` with the Chat list and
+  the Messages list `messages: ["output_format"]` (added by Goal 0006 when it landed first; the
+  2026-12-17 Anthropic Messages API reference documents only `output_config.format`; the legacy
+  field is an SDK helper argument; canonical-ir.md section 4). Before writing the Chat list,
+  re-check it against the current OpenAI
   reference with a dated citation. Fetched 2026-12-17 by the 0005 author: `functions`,
   `function_call`, `max_tokens`, `prompt_cache_retention` and assistant `function_call` are marked
   deprecated; the `function` message role is not marked deprecated, and `user` is "being replaced"
   but is not marked deprecated (notes Q9).
-- Fixture mode scans `tests/**/Fixtures/**/<case>.out.<wire>.json` and
-  `bench/scenarios/**/upstream.<wire>.json`, never `*.oracle.*`. `--captures` mode scans mock JSONL
+- Fixture mode scans `tests/**/Fixtures/**/<case>.out.<wire>.json` (including
+  `*.out.messages.json`) and `bench/scenarios/**/upstream.<wire>.json` (including
+  `upstream.messages.json`), never `*.oracle.*`. `--captures` mode scans mock JSONL
   captures, taking the wire from the path.
 - Zero scanned files is a finding. The guard is registered in `GuardRegistry` and in gate groups
   `guards` (fixture mode) and `tests` (captures after `test` and `smoke`).
 - `self-test` cases: `pass`; `fail-fixture` (an `out.chat.json` carrying `max_tokens`);
-  `fail-capture` (a captured `/chat/completions` request carrying `functions`); `fail-empty`
-  (no files).
+  `fail-fixture-messages` (an `out.messages.json` carrying `output_format`); `fail-capture` (a
+  captured `/chat/completions` request carrying `functions`); `fail-empty` (no files).
 
 ### B3. `bench micro`
 
@@ -55,7 +59,7 @@ the chat rewrite path, are independent of correctness of the proxy itself and mo
    `deprecated-field-guard --captures artifacts/mock-captures` after `test` and `smoke`, and both
    report 0 findings with a non-zero scanned count.
 2. PR CI is green on all three tier-1 jobs.
-3. `self-test` reports the 4 `deprecated-field-guard` cases.
+3. `self-test` reports the 5 `deprecated-field-guard` cases.
 4. `bench micro --job short` meets the allocation thresholds; the recorded output is in
    `docs/evidence/0005b-deprecated-field-guard-bench-micro.md` with the dated OpenAI deprecation
    citation and mutation logs in `docs/evidence/0005b-deprecated-field-guard-bench-micro/mutations/`.
@@ -65,5 +69,6 @@ the chat rewrite path, are independent of correctness of the proxy itself and mo
 
 - Everything Goal 0005 Part A shipped: passthrough-patched chat shaping, validation, legacy upgrade,
   headers, response shaping, oracle fixtures and its evidence.
-- Other wires' deprecated-field lists (Messages 0006, Responses 0008).
+- Other wires' deprecated-field lists (Responses 0008; the Messages `output_format` row is in scope
+  above because Goal 0006 landed before this goal).
 - `bench macro`/`equivalence`, S1/S2 pre-parity bench rows (0022).

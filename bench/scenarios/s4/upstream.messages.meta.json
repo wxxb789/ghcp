@@ -1,0 +1,49 @@
+{
+  "inboundHeaders": {},
+  "catalog": [
+    {
+      "id": "claude-opus-5.5",
+      "vendor": "Anthropic",
+      "name": "Claude Opus 5.5",
+      "supported_endpoints": [
+        "/chat/completions",
+        "/v1/messages",
+        "/responses"
+      ],
+      "capabilities": {
+        "supports": {
+          "tool_calls": true,
+          "vision": true,
+          "adaptive_thinking": true,
+          "structured_outputs": true,
+          "reasoning_effort": [
+            "low",
+            "medium",
+            "high"
+          ]
+        },
+        "limits": {
+          "max_output_tokens": 32000
+        }
+      }
+    }
+  ],
+  "expectedHeaders": {
+    "X-Initiator": "agent",
+    "X-Interaction-Type": "conversation-subagent",
+    "X-Agent-Task-Id": "bench-agent",
+    "X-Client-Session-Id": "bench-session"
+  },
+  "expectedEffects": [
+    "messages.thinking_blocks_filtered:2",
+    "messages.cache_control_sanitized:3"
+  ],
+  "oracleStatus": 200,
+  "sources": [
+    "src/core/capi/request-context.ts",
+    "src/routes/messages/strategies/native-messages.ts",
+    "src/transform/sanitize.ts",
+    "src/transform/parameter-filter.ts"
+  ],
+  "deltas": []
+}

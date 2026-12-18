@@ -1,0 +1,499 @@
+{
+  "catalogs": {
+    "A": [
+      {
+        "id": "claude-opus-5.5",
+        "supported_endpoints": [
+          "/v1/messages",
+          "/chat/completions"
+        ]
+      },
+      {
+        "id": "claude-sonnet-5.5",
+        "supported_endpoints": [
+          "/v1/messages",
+          "/chat/completions"
+        ]
+      },
+      {
+        "id": "claude-haiku-5.5",
+        "supported_endpoints": [
+          "/v1/messages",
+          "/chat/completions"
+        ]
+      },
+      {
+        "id": "claude-haiku-4.5",
+        "supported_endpoints": [
+          "/v1/messages",
+          "/chat/completions"
+        ]
+      },
+      {
+        "id": "gpt-4.1",
+        "supported_endpoints": [
+          "/chat/completions"
+        ]
+      }
+    ],
+    "B": [
+      {
+        "id": "claude-opus-5.5",
+        "supported_endpoints": [
+          "/v1/messages",
+          "/chat/completions"
+        ]
+      },
+      {
+        "id": "claude-sonnet-5",
+        "supported_endpoints": [
+          "/chat/completions"
+        ]
+      },
+      {
+        "id": "claude-haiku-4.5",
+        "supported_endpoints": [
+          "/v1/messages",
+          "/chat/completions"
+        ]
+      }
+    ],
+    "C": [
+      {
+        "id": "claude-haiku-4.5",
+        "supported_endpoints": [
+          "/v1/messages",
+          "/chat/completions"
+        ]
+      }
+    ]
+  },
+  "rows": [
+    {
+      "catalog": "A",
+      "env": {},
+      "id": "claude-opus-4-1-20250805",
+      "resolved": "claude-opus-5.5",
+      "ghcpRoute": "native",
+      "ghcProxyPath": "/chat/completions",
+      "ghcProxyModel": "claude-opus-5.5",
+      "deltas": [
+        "messages-family-native"
+      ]
+    },
+    {
+      "catalog": "A",
+      "env": {},
+      "id": "claude-opus-5-5-20261101",
+      "resolved": "claude-opus-5.5",
+      "ghcpRoute": "native",
+      "ghcProxyPath": "/chat/completions",
+      "ghcProxyModel": "claude-opus-5.5",
+      "deltas": [
+        "messages-family-native"
+      ]
+    },
+    {
+      "catalog": "A",
+      "env": {},
+      "id": "claude-sonnet-4-5-20250929",
+      "resolved": "claude-sonnet-5.5",
+      "ghcpRoute": "native",
+      "ghcProxyPath": "/chat/completions",
+      "ghcProxyModel": "claude-sonnet-5.5",
+      "deltas": [
+        "messages-family-native"
+      ]
+    },
+    {
+      "catalog": "A",
+      "env": {},
+      "id": "claude-sonnet-5-5-20261101",
+      "resolved": "claude-sonnet-5.5",
+      "ghcpRoute": "native",
+      "ghcProxyPath": "/chat/completions",
+      "ghcProxyModel": "claude-sonnet-5.5",
+      "deltas": [
+        "messages-family-native"
+      ]
+    },
+    {
+      "catalog": "A",
+      "env": {},
+      "id": "claude-haiku-4-5-20251001",
+      "resolved": "claude-haiku-5.5",
+      "ghcpRoute": "native",
+      "ghcProxyPath": "/chat/completions",
+      "ghcProxyModel": "claude-haiku-5.5",
+      "deltas": [
+        "messages-family-native"
+      ]
+    },
+    {
+      "catalog": "A",
+      "env": {},
+      "id": "claude-haiku-5-5-20261101",
+      "resolved": "claude-haiku-5.5",
+      "ghcpRoute": "native",
+      "ghcProxyPath": "/chat/completions",
+      "ghcProxyModel": "claude-haiku-5.5",
+      "deltas": [
+        "messages-family-native"
+      ]
+    },
+    {
+      "catalog": "A",
+      "env": {},
+      "id": "claude-opus-4-1",
+      "resolved": "claude-opus-5.5",
+      "ghcpRoute": "native",
+      "ghcProxyPath": "/chat/completions",
+      "ghcProxyModel": "claude-opus-5.5",
+      "deltas": [
+        "messages-family-native"
+      ]
+    },
+    {
+      "catalog": "A",
+      "env": {},
+      "id": "claude-opus-4.1",
+      "resolved": "claude-opus-5.5",
+      "ghcpRoute": "native",
+      "ghcProxyPath": "/chat/completions",
+      "ghcProxyModel": "claude-opus-5.5",
+      "deltas": [
+        "messages-family-native"
+      ]
+    },
+    {
+      "catalog": "A",
+      "env": {},
+      "id": "claude-opus-",
+      "resolved": "claude-opus-5.5",
+      "ghcpRoute": "native",
+      "ghcProxyPath": "/chat/completions",
+      "ghcProxyModel": "claude-opus-5.5",
+      "deltas": [
+        "messages-family-native"
+      ]
+    },
+    {
+      "catalog": "A",
+      "env": {},
+      "id": "claude-opus-5-5",
+      "resolved": "claude-opus-5.5",
+      "ghcpRoute": "native",
+      "ghcProxyPath": "/v1/messages",
+      "ghcProxyModel": "claude-opus-5.5",
+      "deltas": []
+    },
+    {
+      "catalog": "A",
+      "env": {},
+      "id": "claude-haiku-4-5",
+      "resolved": "claude-haiku-4.5",
+      "ghcpRoute": "native",
+      "ghcProxyPath": "/v1/messages",
+      "ghcProxyModel": "claude-haiku-4.5",
+      "deltas": []
+    },
+    {
+      "catalog": "A",
+      "env": {},
+      "id": "claude-3-5-haiku-20241022",
+      "resolved": "claude-3-5-haiku-20241022",
+      "ghcpRoute": "pending-400",
+      "ghcProxyPath": "/chat/completions",
+      "ghcProxyModel": "claude-3-5-haiku-20241022",
+      "deltas": [
+        "messages-non-native-pending"
+      ]
+    },
+    {
+      "catalog": "A",
+      "env": {},
+      "id": "claude-3-7-sonnet-20250219",
+      "resolved": "claude-3-7-sonnet-20250219",
+      "ghcpRoute": "pending-400",
+      "ghcProxyPath": "/chat/completions",
+      "ghcProxyModel": "claude-3-7-sonnet-20250219",
+      "deltas": [
+        "messages-non-native-pending"
+      ]
+    },
+    {
+      "catalog": "A",
+      "env": {},
+      "id": "Claude-Opus-4-1",
+      "resolved": "Claude-Opus-4-1",
+      "ghcpRoute": "pending-400",
+      "ghcProxyPath": "/chat/completions",
+      "ghcProxyModel": "Claude-Opus-4-1",
+      "deltas": [
+        "messages-non-native-pending"
+      ]
+    },
+    {
+      "catalog": "A",
+      "env": {},
+      "id": "claude-opus",
+      "resolved": "claude-opus",
+      "ghcpRoute": "pending-400",
+      "ghcProxyPath": "/chat/completions",
+      "ghcProxyModel": "claude-opus",
+      "deltas": [
+        "messages-non-native-pending"
+      ]
+    },
+    {
+      "catalog": "A",
+      "env": {},
+      "id": "claude-x",
+      "resolved": "claude-x",
+      "ghcpRoute": "pending-400",
+      "ghcProxyPath": "/chat/completions",
+      "ghcProxyModel": "claude-x",
+      "deltas": [
+        "messages-non-native-pending"
+      ]
+    },
+    {
+      "catalog": "A",
+      "env": {},
+      "id": "gpt-4-1",
+      "resolved": "gpt-4.1",
+      "ghcpRoute": "pending-400",
+      "ghcProxyPath": "/chat/completions",
+      "ghcProxyModel": "gpt-4.1",
+      "deltas": [
+        "messages-non-native-pending"
+      ]
+    },
+    {
+      "catalog": "B",
+      "env": {},
+      "id": "claude-opus-4-1-20250805",
+      "resolved": "claude-opus-5.5",
+      "ghcpRoute": "native",
+      "ghcProxyPath": "/chat/completions",
+      "ghcProxyModel": "claude-opus-5.5",
+      "deltas": [
+        "messages-family-native"
+      ]
+    },
+    {
+      "catalog": "B",
+      "env": {},
+      "id": "claude-opus-5-5-20261101",
+      "resolved": "claude-opus-5.5",
+      "ghcpRoute": "native",
+      "ghcProxyPath": "/chat/completions",
+      "ghcProxyModel": "claude-opus-5.5",
+      "deltas": [
+        "messages-family-native"
+      ]
+    },
+    {
+      "catalog": "B",
+      "env": {},
+      "id": "claude-sonnet-4-5-20250929",
+      "resolved": "claude-sonnet-5",
+      "ghcpRoute": "pending-400",
+      "ghcProxyPath": "/chat/completions",
+      "ghcProxyModel": "claude-sonnet-5",
+      "deltas": [
+        "messages-non-native-pending"
+      ]
+    },
+    {
+      "catalog": "B",
+      "env": {},
+      "id": "claude-sonnet-5-5-20261101",
+      "resolved": "claude-sonnet-5",
+      "ghcpRoute": "pending-400",
+      "ghcProxyPath": "/chat/completions",
+      "ghcProxyModel": "claude-sonnet-5",
+      "deltas": [
+        "messages-non-native-pending"
+      ]
+    },
+    {
+      "catalog": "B",
+      "env": {},
+      "id": "claude-haiku-4-5-20251001",
+      "resolved": "claude-haiku-4.5",
+      "ghcpRoute": "native",
+      "ghcProxyPath": "/chat/completions",
+      "ghcProxyModel": "claude-haiku-4.5",
+      "deltas": [
+        "messages-family-native"
+      ]
+    },
+    {
+      "catalog": "B",
+      "env": {},
+      "id": "claude-haiku-5-5-20261101",
+      "resolved": "claude-haiku-4.5",
+      "ghcpRoute": "native",
+      "ghcProxyPath": "/chat/completions",
+      "ghcProxyModel": "claude-haiku-4.5",
+      "deltas": [
+        "messages-family-native"
+      ]
+    },
+    {
+      "catalog": "B",
+      "env": {},
+      "id": "claude-opus-4-1",
+      "resolved": "claude-opus-5.5",
+      "ghcpRoute": "native",
+      "ghcProxyPath": "/chat/completions",
+      "ghcProxyModel": "claude-opus-5.5",
+      "deltas": [
+        "messages-family-native"
+      ]
+    },
+    {
+      "catalog": "B",
+      "env": {},
+      "id": "claude-opus-4.1",
+      "resolved": "claude-opus-5.5",
+      "ghcpRoute": "native",
+      "ghcProxyPath": "/chat/completions",
+      "ghcProxyModel": "claude-opus-5.5",
+      "deltas": [
+        "messages-family-native"
+      ]
+    },
+    {
+      "catalog": "B",
+      "env": {},
+      "id": "claude-opus-",
+      "resolved": "claude-opus-5.5",
+      "ghcpRoute": "native",
+      "ghcProxyPath": "/chat/completions",
+      "ghcProxyModel": "claude-opus-5.5",
+      "deltas": [
+        "messages-family-native"
+      ]
+    },
+    {
+      "catalog": "B",
+      "env": {},
+      "id": "claude-opus-5-5",
+      "resolved": "claude-opus-5.5",
+      "ghcpRoute": "native",
+      "ghcProxyPath": "/v1/messages",
+      "ghcProxyModel": "claude-opus-5.5",
+      "deltas": []
+    },
+    {
+      "catalog": "B",
+      "env": {},
+      "id": "claude-haiku-4-5",
+      "resolved": "claude-haiku-4.5",
+      "ghcpRoute": "native",
+      "ghcProxyPath": "/v1/messages",
+      "ghcProxyModel": "claude-haiku-4.5",
+      "deltas": []
+    },
+    {
+      "catalog": "B",
+      "env": {},
+      "id": "claude-3-5-haiku-20241022",
+      "resolved": "claude-3-5-haiku-20241022",
+      "ghcpRoute": "pending-400",
+      "ghcProxyPath": "/chat/completions",
+      "ghcProxyModel": "claude-3-5-haiku-20241022",
+      "deltas": [
+        "messages-non-native-pending"
+      ]
+    },
+    {
+      "catalog": "B",
+      "env": {},
+      "id": "claude-3-7-sonnet-20250219",
+      "resolved": "claude-3-7-sonnet-20250219",
+      "ghcpRoute": "pending-400",
+      "ghcProxyPath": "/chat/completions",
+      "ghcProxyModel": "claude-3-7-sonnet-20250219",
+      "deltas": [
+        "messages-non-native-pending"
+      ]
+    },
+    {
+      "catalog": "B",
+      "env": {},
+      "id": "Claude-Opus-4-1",
+      "resolved": "Claude-Opus-4-1",
+      "ghcpRoute": "pending-400",
+      "ghcProxyPath": "/chat/completions",
+      "ghcProxyModel": "Claude-Opus-4-1",
+      "deltas": [
+        "messages-non-native-pending"
+      ]
+    },
+    {
+      "catalog": "B",
+      "env": {},
+      "id": "claude-opus",
+      "resolved": "claude-opus",
+      "ghcpRoute": "pending-400",
+      "ghcProxyPath": "/chat/completions",
+      "ghcProxyModel": "claude-opus",
+      "deltas": [
+        "messages-non-native-pending"
+      ]
+    },
+    {
+      "catalog": "B",
+      "env": {},
+      "id": "claude-x",
+      "resolved": "claude-x",
+      "ghcpRoute": "pending-400",
+      "ghcProxyPath": "/chat/completions",
+      "ghcProxyModel": "claude-x",
+      "deltas": [
+        "messages-non-native-pending"
+      ]
+    },
+    {
+      "catalog": "B",
+      "env": {},
+      "id": "gpt-4-1",
+      "resolved": "gpt-4-1",
+      "ghcpRoute": "pending-400",
+      "ghcProxyPath": "/chat/completions",
+      "ghcProxyModel": "gpt-4-1",
+      "deltas": [
+        "messages-non-native-pending"
+      ]
+    },
+    {
+      "catalog": "A",
+      "env": {
+        "MODEL_FALLBACK_CLAUDE_HAIKU": "custom-haiku-1"
+      },
+      "id": "claude-haiku-4-5-20251001",
+      "resolved": "custom-haiku-1",
+      "ghcpRoute": "pending-400",
+      "ghcProxyPath": "/chat/completions",
+      "ghcProxyModel": "custom-haiku-1",
+      "deltas": [
+        "messages-non-native-pending"
+      ]
+    },
+    {
+      "catalog": "C",
+      "env": {},
+      "id": "claude-opus-4-1",
+      "resolved": "claude-opus-5.5",
+      "ghcpRoute": "pending-400",
+      "ghcProxyPath": "/chat/completions",
+      "ghcProxyModel": "claude-opus-5.5",
+      "deltas": [
+        "messages-non-native-pending"
+      ]
+    }
+  ]
+}

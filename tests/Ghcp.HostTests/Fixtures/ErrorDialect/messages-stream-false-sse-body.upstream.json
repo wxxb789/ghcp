@@ -1,0 +1,7 @@
+{
+  "mode": "response",
+  "status": 200,
+  "contentType": "text/event-stream",
+  "headers": {},
+  "body": "event: message_start\ndata: {}\n\n"
+}

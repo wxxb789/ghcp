@@ -2,15 +2,20 @@
 # Each row is `Consumer -> Dependency`. A consumer of `Any` matches every slice, and a
 # dependency containing one `*` matches a prefix or suffix of a folder name.
 ChatCompletions -> GenerativePipeline
+ChatCompletions -> OpenAiChatProtocol
 Messages -> GenerativePipeline
+Messages -> AnthropicMessagesProtocol
 Responses -> GenerativePipeline
 GenerativePipeline -> *Protocol
 GenerativePipeline -> *Wire
 GenerativePipeline -> WireSelection
 GenerativePipeline -> ModelResolution
 ModelResolution -> ModelCatalog
+ModelResolution -> GhcpConfiguration
 CopilotChatWire -> OpenAiChatProtocol
 CopilotChatWire -> ModelResolution
+CopilotMessagesWire -> AnthropicMessagesProtocol
+CopilotMessagesWire -> ModelResolution
 GenerativePipeline -> ModelRoutingPolicy
 GenerativePipeline -> UpstreamDispatch
 GenerativePipeline -> RequestActivity

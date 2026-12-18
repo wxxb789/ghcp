@@ -1,0 +1,1 @@
+{"model":"claude-opus-5.5","max_tokens":100,"messages":[{"role":"user","content":"x","custom_msg":true}],"metadata":{"user_id":"u","extra":1},"custom_top":{"x":1}}
