@@ -17,6 +17,7 @@ public sealed class MockControlState
     private string? _modelsBody;
     private int? _usageStatus;
     private string? _usageBody;
+    private int? _editorVersionStatus;
 
     public MockControlState(
         int? errorStatus,
@@ -109,6 +110,17 @@ public sealed class MockControlState
         }
     }
 
+    public int? EditorVersionStatus
+    {
+        get
+        {
+            lock (_gate)
+            {
+                return _editorVersionStatus;
+            }
+        }
+    }
+
     public void SetErrorStatus(int? errorStatus)
     {
         lock (_gate)
@@ -165,9 +177,19 @@ public sealed class MockControlState
         }
     }
 
+    public void SetEditorVersionStatus(int? status)
+    {
+        lock (_gate)
+        {
+            _editorVersionStatus = status;
+        }
+    }
+
     public void IncrementPath(string path) => _pathCounts.AddOrUpdate(path, 1, static (_, count) => count + 1);
 
     public int GetPathCount(string path) => _pathCounts.TryGetValue(path, out int count) ? count : 0;
+
+    public void ResetPathCounts() => _pathCounts.Clear();
 
     public string IssueCopilotToken()
     {

@@ -188,7 +188,13 @@ module Gate =
                     if failed.IsEmpty then
                         Pass, sprintf "%d guard cases passed, %d not run" passed (results.Length - passed), allLines
                     else
-                        Fail, sprintf "%d/%d guard case(s) failed" failed.Length results.Length, allLines
+                        Fail,
+                        sprintf
+                            "%d/%d guard case(s) failed: %s"
+                            failed.Length
+                            results.Length
+                            (failed |> List.map (fun result -> result.Case) |> String.concat ", "),
+                        allLines
                 | "secrets" -> runSecrets root
                 | "test" ->
                     let suites =
@@ -203,8 +209,13 @@ module Gate =
 
                     let failureLines =
                         results
-                        |> List.collect (fun (_, result, egress) ->
-                            [ if result.ExitCode <> 0 then
+                        |> List.collect (fun (name, result, egress) ->
+                            let failingTests =
+                                if result.ExitCode <> 0 then DotNet.failedTestNames result else []
+
+                            [ for testName in failingTests do
+                                  yield sprintf "%s failed test: %s" name testName
+                              if result.ExitCode <> 0 then
                                   yield! Output.failLines (Output.combined result.Stdout result.Stderr)
                               match egress with
                               | Ok _ -> ()
@@ -230,13 +241,23 @@ module Gate =
                         let detail =
                             results
                             |> List.map (fun (name, result, egress) ->
+                                let failingTests =
+                                    if result.ExitCode <> 0 then DotNet.failedTestNames result else []
+
+                                let failedSuffix =
+                                    if failingTests.IsEmpty then
+                                        ""
+                                    else
+                                        ", failed tests: " + String.concat ", " failingTests
+
                                 sprintf
-                                    "%s exit %d (%s)"
+                                    "%s exit %d (%s)%s"
                                     name
                                     result.ExitCode
                                     (match egress with
                                      | Ok value -> value
-                                     | Error message -> message))
+                                     | Error message -> message)
+                                    failedSuffix)
                             |> String.concat "; "
 
                         Fail, detail, failureLines
@@ -259,7 +280,13 @@ module Gate =
                     if failed.IsEmpty then
                         Pass, sprintf "%d smoke checks" cases.Length, allLines
                     else
-                        Fail, sprintf "%d/%d smoke check(s) failed" failed.Length cases.Length, allLines
+                        Fail,
+                        sprintf
+                            "%d/%d smoke check(s) failed: %s"
+                            failed.Length
+                            cases.Length
+                            (SmokeSupport.failedCaseDetail cases),
+                        allLines
                 | guard when List.contains guard GuardRegistry.names -> runGuard root guard
                 | other -> Fail, "unknown check: " + other, []
             with ex ->
@@ -306,6 +333,12 @@ module Gate =
             writer.WriteString("status", statusString item.Status)
             writer.WriteString("detail", item.Detail)
             writer.WriteNumber("ms", item.Ms)
+            writer.WriteStartArray("lines")
+
+            for line in item.Lines do
+                writer.WriteStringValue line
+
+            writer.WriteEndArray()
             writer.WriteEndObject()
 
         writer.WriteEndArray()

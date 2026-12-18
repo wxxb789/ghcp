@@ -172,7 +172,9 @@ public sealed class GhcpCliTests
                 Path.Combine(home, "config.json"),
                 """{"accountRouting":{"baseHostname":"base.localhost","defaultAccount":"x"}}""");
 
-            var environment = new TestHostEnvironment(home, new() { ["GHCP_HOME"] = home });
+            var environment = new TestHostEnvironment(
+                home,
+                new() { ["GHCP_HOME"] = home, ["GHCP_EDITOR_VERSION_URL"] = "off" });
             using var output = new StringWriter();
             using var error = new StringWriter();
 

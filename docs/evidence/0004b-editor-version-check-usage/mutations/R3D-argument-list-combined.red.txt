@@ -1,0 +1,31 @@
+commit: 3a67088b9372bcbbba5644bd8185126e860c0829
+command: env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 MSBUILDDISABLENODEREUSE=1 DOTNET_CLI_DO_NOT_USE_MSBUILD_SERVER=1 timeout 300 dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release -p:RestoreLockedMode=true -- --treenode-filter "/*/Ghcp.CodecTests.Platform/ExternalProcessLauncherTests/TheLauncherPassesArgumentsOnlyThroughArgumentListWithoutAShell" --output detailed --show-test-results all
+mutation: src/Ghcp/Platform/ChildProcessRunner.cs:51
+-             startInfo.ArgumentList.Add(argument);
++             startInfo.Arguments = string.Join(' ', arguments);
+Running tests from Q:\repos\ghcp-wt\g0004b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+failed TheLauncherPassesArgumentsOnlyThroughArgumentListWithoutAShell (42ms)
+  [Test Failure] AssertionException: Expected to be equal to (Q:\repos\ghcp-wt\g0004b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.exe, , False, True)
+but received (Q:\repos\ghcp-wt\g0004b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.exe, a b  "quoted" C:\ends with backslash\ %COMSPEC% &|<>^, False, True) (differs at member Item2: expected "" but found "a b  "quoted" C:\ends with backslash\ %COMSPEC% &|<>^")
+
+at Assert.That((info.FileName, info.Arguments, info.UseShellExecute, info.CreateNoWindow)).IsEqualTo((host, string.Empty, false, true))
+  from Q:\repos\ghcp-wt\g0004b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to (Q:\repos\ghcp-wt\g0004b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.exe, , False, True)
+  but received (Q:\repos\ghcp-wt\g0004b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.exe, a b  "quoted" C:\ends with backslash\ %COMSPEC% &|<>^, False, True) (differs at member Item2: expected "" but found "a b  "quoted" C:\ends with backslash\ %COMSPEC% &|<>^")
+  
+  at Assert.That((info.FileName, info.Arguments, info.UseShellExecute, info.CreateNoWindow)).IsEqualTo((host, string.Empty, false, true))
+    at Ghcp.CodecTests.Platform.ExternalProcessLauncherTests.TheLauncherPassesArgumentsOnlyThroughArgumentListWithoutAShell(CancellationToken ct) in Q:\repos\ghcp-wt\g0004b\tests\Ghcp.CodecTests\Platform\ExternalProcessLauncherTests.cs:501
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+Q:\repos\ghcp-wt\g0004b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) failed with 1 error(s) [+0/x1/?0] (872ms)
+Exit code: 2
+
+  In process file artifacts produced:
+    - Q:\repos\ghcp-wt\g0004b\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
+
+Test run summary: Failed!
+  total: 1
+  failed: 1
+  succeeded: 0
+  skipped: 0
+  duration: 1s 190ms
+Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes

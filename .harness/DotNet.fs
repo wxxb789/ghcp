@@ -115,6 +115,37 @@ module DotNet =
         | Some(total, failed) -> sprintf "%d tests, %d failed" total failed
         | _ -> sprintf "exit %d" result.ExitCode
 
+    let private failedTestPattern =
+        Regex(@"^\s*failed\s+(.+?)\s+\(\d[^)]*\)\s*$", RegexOptions.Compiled)
+
+    /// Test names TUnit reports as `failed <name> (<duration>)`, with ANSI colour stripped and duplicates
+    /// dropped in first-seen order. Summary lines such as `failed: 2` and `failed with ...` are not names.
+    let failedTestNamesFromText (text: string) : string list =
+        let seen = System.Collections.Generic.HashSet<string>(StringComparer.Ordinal)
+        let names = ResizeArray<string>()
+
+        for line in Output.nonEmptyLines text do
+            let text = (stripAnsi line).Trim()
+            let matched = failedTestPattern.Match text
+
+            let name =
+                if matched.Success then
+                    Some(matched.Groups.[1].Value.Trim())
+                elif text.StartsWith("failed ", StringComparison.Ordinal) then
+                    let rest = text.Substring("failed ".Length).Trim()
+                    if rest.Length > 0 && not (rest.StartsWith("with ", StringComparison.Ordinal)) then Some rest else None
+                else
+                    None
+
+            match name with
+            | Some value when value.Length > 0 && seen.Add value -> names.Add value
+            | _ -> ()
+
+        List.ofSeq names
+
+    let failedTestNames (result: Proc.ProcessResult) : string list =
+        failedTestNamesFromText (Output.combined result.Stdout result.Stderr)
+
     /// The `total:`/`failed:` pair of the Microsoft.Testing.Platform summary, when the run printed one.
     let testTotals (result: Proc.ProcessResult) : (int * int) option =
         summaryTotals (Output.nonEmptyLines (Output.combined result.Stdout result.Stderr))

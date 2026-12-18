@@ -757,6 +757,10 @@ module SelfTest =
             let partialTotals = DotNet.summaryTotals [| "\u001b[m  total: 14" |]
             record "dotnet.summary-incomplete" (partialTotals = None) (sprintf "%A" partialTotals)
 
+            let failedNames = DotNet.failedTestNamesFromText "\u001b[31mfailed\u001b[m Ns.Class.Method \u001b[90m(1s 538ms)\u001b[m\n  total: 3\nfailed: 1\nfailed Ns.Class.Other(\"a b\") (12ms)\nfailed with 1 error(s)\nfailed Ns.Class.Method (900ms)"
+            record "dotnet.failed-test-names" (failedNames = [ "Ns.Class.Method"; "Ns.Class.Other(\"a b\")" ]) (sprintf "%A" failedNames)
+            let smokeFailure = SmokeSupport.failedCaseDetail [ { Name = "ok"; Passed = true; Detail = "fine" }; { Name = "bad"; Passed = false; Detail = "boom" } ]
+            record "smoke.failed-case-detail" (smokeFailure = "bad (boom)") smokeFailure
             // Microsoft.Testing.Platform ships its own telemetry extension, so the CLI opt-out alone is not
             // enough for the harness's `dotnet test` child processes.
             let testingTelemetry =

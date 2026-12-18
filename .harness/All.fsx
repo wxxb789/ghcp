@@ -30,6 +30,7 @@
 #load "GuardRegistry.fs"
 #load "HarnessCompile.fs"
 #load "Publish.fs"
+#load "SmokeSupport.fs"
 #load "SmokeChat.fs"
 #load "SmokeM365.fs"
 #load "Smoke.fs"

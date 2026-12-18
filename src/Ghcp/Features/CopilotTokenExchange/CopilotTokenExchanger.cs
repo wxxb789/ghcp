@@ -23,6 +23,7 @@ public static class CopilotTokenExchanger
         Uri gitHubApiBaseUrl,
         string gitHubToken,
         CopilotAccountType accountType,
+        string editorVersion,
         IHttpClientFactory httpClientFactory,
         TimeProvider timeProvider,
         CancellationToken cancellationToken,
@@ -30,6 +31,7 @@ public static class CopilotTokenExchanger
     {
         ArgumentNullException.ThrowIfNull(gitHubApiBaseUrl);
         ArgumentException.ThrowIfNullOrEmpty(gitHubToken);
+        ArgumentException.ThrowIfNullOrEmpty(editorVersion);
         ArgumentNullException.ThrowIfNull(httpClientFactory);
         ArgumentNullException.ThrowIfNull(timeProvider);
 
@@ -38,7 +40,7 @@ public static class CopilotTokenExchanger
         using var request = new HttpRequestMessage(
             HttpMethod.Get,
             new Uri(gitHubApiBaseUrl, "copilot_internal/v2/token"));
-        CopilotHeaders.ApplyGitHubApi(request, gitHubToken);
+        CopilotHeaders.ApplyGitHubApi(request, gitHubToken, editorVersion);
 
         using var timeoutCts = new CancellationTokenSource(ExchangeTimeout, timeProvider);
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, timeoutCts.Token);

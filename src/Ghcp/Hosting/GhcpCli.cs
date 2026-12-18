@@ -1,6 +1,7 @@
 using System.CommandLine;
 using System.CommandLine.Parsing;
 using Ghcp.Features.AuthCommand;
+using Ghcp.Features.CheckUsageCommand;
 using Ghcp.Features.GhcProxyImport;
 using Ghcp.Features.M365Command;
 using Ghcp.Features.StartCommand;
@@ -36,6 +37,7 @@ public static class GhcpCli
         var root = new RootCommand("ghcp - GitHub Copilot to OpenAI-compatible local proxy.");
         root.Subcommands.Add(StartCommand.Create(output, error, resolvedEnvironment, configureSocketsHandler));
         root.Subcommands.Add(AuthCommand.Create(output, error, resolvedEnvironment, configureSocketsHandler));
+        root.Subcommands.Add(CheckUsageCommand.Create(output, error, resolvedEnvironment, configureSocketsHandler));
         root.Subcommands.Add(GhcProxyImportCommand.Create(output, error, resolvedEnvironment));
         root.Subcommands.Add(M365Command.Create(
             output: output, error: error, environment: resolvedEnvironment,

@@ -5,11 +5,12 @@ module SmokeM365 =
     open System
     open System.IO
     open System.Text.Json
+    open SmokeSupport
 
     let run (root: string) (rid: string) (executable: string) (add: string -> bool -> string -> unit) : unit =
         let scratch = Directory.CreateTempSubdirectory("ghcp-smoke-m365-")
         let home = Path.Combine(scratch.FullName, "home")
-        let env = [ "GHCP_HOME", Some home ]
+        let env = editorOffEnv @ [ "GHCP_HOME", Some home ]
         let invoke args = Proc.runCapture root env (Some(TimeSpan.FromSeconds 15.0)) executable args
         try
             Directory.CreateDirectory home |> ignore

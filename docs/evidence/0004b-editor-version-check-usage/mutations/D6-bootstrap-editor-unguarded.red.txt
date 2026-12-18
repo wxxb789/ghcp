@@ -1,0 +1,72 @@
+commit: 3a67088b9372bcbbba5644bd8185126e860c0829
+command: env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 MSBUILDDISABLENODEREUSE=1 DOTNET_CLI_DO_NOT_USE_MSBUILD_SERVER=1 timeout 300 dotnet test tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release -p:RestoreLockedMode=true -- --treenode-filter "/*/Ghcp.HostTests/EditorVersionHeaderTests/AStartWithoutAnExplicitEditorUrlResolvesThroughTheGuardAndNeverASocket" --output detailed --show-test-results all
+mutation: src/Ghcp/Features/StartCommand/StartCommand.cs:310
+-             bootstrapPrimaryHandlerFactory,
++             null,
+Running tests from Q:\repos\ghcp-wt\g0004b\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+failed AStartWithoutAnExplicitEditorUrlResolvesThroughTheGuardAndNeverASocket (165ms)
+  [Test Failure] TestExecutionException: Test failed: Expected to be 1
+but found 0
+
+at Assert.That(requests.Count).IsEqualTo(1) | AfterEvery(Test) hook failed: EGRESS Ghcp.HostTests.EditorVersionHeaderTests.AStartWithoutAnExplicitEditorUrlResolvesThroughTheGuardAndNeverASocket -> dns editor.api.test (host_not_found)
+  from Q:\repos\ghcp-wt\g0004b\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] TestExecutionException: Test failed: Expected to be 1
+  but found 0
+  
+  at Assert.That(requests.Count).IsEqualTo(1) | AfterEvery(Test) hook failed: EGRESS Ghcp.HostTests.EditorVersionHeaderTests.AStartWithoutAnExplicitEditorUrlResolvesThroughTheGuardAndNeverASocket -> dns editor.api.test (host_not_found)
+    at TUnit.Engine.TestExecutor.ExecuteAsync(AbstractExecutableTest executableTest, TestInitializer testInitializer, CancellationToken cancellationToken, Nullable`1 testTimeout)
+    at TUnit.Engine.Services.TestExecution.TestCoordinator.ExecuteTestCoreAsync(AbstractExecutableTest test, CancellationToken cancellationToken)
+    at TUnit.Engine.Services.TestExecution.TestCoordinator.ExecuteTestCoreAsync(AbstractExecutableTest test, CancellationToken cancellationToken)
+  --->  AggregateException_ctor_DefaultMessage (Expected to be 1
+  but found 0
+  
+  at Assert.That(requests.Count).IsEqualTo(1)) (AfterEvery(Test) hook failed: EGRESS Ghcp.HostTests.EditorVersionHeaderTests.AStartWithoutAnExplicitEditorUrlResolvesThroughTheGuardAndNeverASocket -> dns editor.api.test (host_not_found))
+  --->  TUnit.Assertions.Exceptions.AssertionException: Expected to be 1
+  but found 0
+  
+  at Assert.That(requests.Count).IsEqualTo(1)
+    at TUnit.Assertions.Core.Assertion`1.ThrowOrAccumulateFailure(AssertionResult result)
+    at TUnit.Assertions.Core.Assertion`1.ExecuteCoreAsync()
+    at Ghcp.HostTests.EditorVersionHeaderTests.AStartWithoutAnExplicitEditorUrlResolvesThroughTheGuardAndNeverASocket(CancellationToken ct) in Q:\repos\ghcp-wt\g0004b\tests\Ghcp.HostTests\EditorVersionHeaderTests.cs:255
+    at TUnit.Core.ExecutableTest`1.InvokeTestAsync(Object instance, CancellationToken cancellationToken)
+    at TUnit.Engine.TestExecutor.ExecuteTestAsync(AbstractExecutableTest executableTest, CancellationToken cancellationToken)
+    at TUnit.Engine.Helpers.TimeoutHelper.ExecuteWithTimeoutCoreAsync(Func`2 taskFactory, TimeSpan timeout, CancellationTokenSource timeoutCts, CancellationToken externalToken, String timeoutMessage, TestContext testContext, Boolean startTimeoutImmediately)
+    at TUnit.Engine.TestExecutor.ExecuteAsync(AbstractExecutableTest executableTest, TestInitializer testInitializer, CancellationToken cancellationToken, Nullable`1 testTimeout)
+failed Unhandled exception - AggregateException: Errors occurred while disposing static properties (AfterTestSession hook failed: egress violations recorded in this session:
+EGRESS Ghcp.HostTests.EditorVersionHeaderTests.AStartWithoutAnExplicitEditorUrlResolvesThroughTheGuardAndNeverASocket -> dns editor.api.test (host_not_found))
+  from Q:\repos\ghcp-wt\g0004b\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  System.AggregateException: Errors occurred while disposing static properties (AfterTestSession hook failed: egress violations recorded in this session:
+  EGRESS Ghcp.HostTests.EditorVersionHeaderTests.AStartWithoutAnExplicitEditorUrlResolvesThroughTheGuardAndNeverASocket -> dns editor.api.test (host_not_found))
+    at TUnit.Engine.Services.StaticPropertyHandler.DisposeStaticPropertiesAsync(List`1 cleanupExceptions, IEnumerable`1 staticProperties)
+    at TUnit.Engine.Scheduling.TestScheduler.RunAfterTestSessionAsync(CancellationToken cancellationToken)
+    at TUnit.Engine.Scheduling.TestScheduler.ScheduleAndExecuteAsync(List`1 testList, CancellationToken cancellationToken)
+    at TUnit.Engine.TestSessionCoordinator.ExecuteTestsCore(List`1 testList, CancellationToken cancellationToken)
+    at TUnit.Engine.TestSessionCoordinator.ExecuteTests(List`1 tests, ITestExecutionFilter filter, IMessageBus messageBus, CancellationToken cancellationToken)
+    at TUnit.Engine.TestSessionCoordinator.ExecuteTests(List`1 tests, ITestExecutionFilter filter, IMessageBus messageBus, CancellationToken cancellationToken)
+    at TUnit.Engine.TestSessionCoordinator.ExecuteTests(List`1 tests, ITestExecutionFilter filter, IMessageBus messageBus, CancellationToken cancellationToken)
+    at TUnit.Engine.Framework.TestRequestHandler.HandleRunRequestAsync(TUnitServiceProvider serviceProvider, RunTestExecutionRequest request, ExecuteRequestContext context, ITestExecutionFilter testExecutionFilter)
+    at TUnit.Engine.Framework.TestRequestHandler.HandleRequestAsync(TestExecutionRequest request, TUnitServiceProvider serviceProvider, ExecuteRequestContext context, ITestExecutionFilter testExecutionFilter)
+    at TUnit.Engine.Framework.TUnitTestFramework.ExecuteRequestAsync(ExecuteRequestContext context)
+  --->  AfterTestSession hook failed: egress violations recorded in this session:
+  EGRESS Ghcp.HostTests.EditorVersionHeaderTests.AStartWithoutAnExplicitEditorUrlResolvesThroughTheGuardAndNeverASocket -> dns editor.api.test (host_not_found)
+  --->  System.InvalidOperationException: egress violations recorded in this session:
+  EGRESS Ghcp.HostTests.EditorVersionHeaderTests.AStartWithoutAnExplicitEditorUrlResolvesThroughTheGuardAndNeverASocket -> dns editor.api.test (host_not_found)
+    at Ghcp.TestEgress.TestEgressDetector.FinishSessionAsync() in Q:\repos\ghcp-wt\g0004b\tests\Ghcp.TestEgress\TestEgressDetector.cs:297
+    at TUnit.Core.Hooks.HookBodyInvoker.InvokeAsync[T](Func`3 body, T context, CancellationToken cancellationToken)
+    at TUnit.Engine.Helpers.HookTimeoutHelper.<CreateTimeoutHookAction>g__CreateTimeoutHookActionAsync|1_0[T](StaticHookMethod`1 hook, T context, Int32 timeoutMs, CancellationToken cancellationToken)
+    at TUnit.Engine.Services.HookExecutor.ExecuteHookWithActivityAsync[TContext](NamedHookDelegate`1 hook, TContext context, CancellationToken cancellationToken)
+    at TUnit.Engine.Services.HookExecutor.ExecuteAfterTestSessionHooksAsync(CancellationToken cancellationToken)
+Test adapter test session failure
+Q:\repos\ghcp-wt\g0004b\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) failed with 2 error(s) [+0/x2/?0] (576ms)
+Exit code: 10
+
+  In process file artifacts produced:
+    - Q:\repos\ghcp-wt\g0004b\TestResults\Ghcp.HostTests-windows-net11.0-report.html
+
+Test run summary: Failed!
+  total: 2
+  failed: 2
+  succeeded: 0
+  skipped: 0
+  duration: 984ms
+Test run completed with non-success exit code: 10. The test adapter reported a test session failure. See: https://aka.ms/testingplatform/exitcodes

@@ -25,13 +25,15 @@ public static class PlatformRegistration
         ICredentialProtector credentialProtector;
         IOwnerOnlyFileStore ownerOnlyFileStore;
         IExternalProcessLauncher externalProcessLauncher;
+        IEditorInstallProbe editorInstallProbe;
 
         if (OperatingSystem.IsWindows())
         {
             appDataLocation = new WindowsAppDataLocation(resolvedEnvironment);
             credentialProtector = new WindowsCredentialProtector();
             ownerOnlyFileStore = new WindowsOwnerOnlyFileStore(resolvedTime);
-            externalProcessLauncher = new WindowsExternalProcessLauncher();
+            externalProcessLauncher = new WindowsExternalProcessLauncher(resolvedTime);
+            editorInstallProbe = new WindowsEditorInstallProbe(resolvedEnvironment);
             AddWindowsM365(services, resolvedTime);
         }
         else if (OperatingSystem.IsMacOS())
@@ -39,7 +41,8 @@ public static class PlatformRegistration
             appDataLocation = new MacOsAppDataLocation(resolvedEnvironment);
             credentialProtector = new UnixCredentialProtector();
             ownerOnlyFileStore = new UnixOwnerOnlyFileStore();
-            externalProcessLauncher = new MacOsExternalProcessLauncher();
+            externalProcessLauncher = new MacOsExternalProcessLauncher(resolvedEnvironment, resolvedTime);
+            editorInstallProbe = new UnixEditorInstallProbe(resolvedEnvironment);
             AddUnsupportedM365(services);
         }
         else if (OperatingSystem.IsLinux())
@@ -47,7 +50,8 @@ public static class PlatformRegistration
             appDataLocation = new LinuxAppDataLocation(resolvedEnvironment);
             credentialProtector = new UnixCredentialProtector();
             ownerOnlyFileStore = new UnixOwnerOnlyFileStore();
-            externalProcessLauncher = new LinuxExternalProcessLauncher();
+            externalProcessLauncher = new LinuxExternalProcessLauncher(resolvedEnvironment, resolvedTime);
+            editorInstallProbe = new UnixEditorInstallProbe(resolvedEnvironment);
             AddUnsupportedM365(services);
         }
         else
@@ -59,6 +63,7 @@ public static class PlatformRegistration
         services.AddSingleton(credentialProtector);
         services.AddSingleton(ownerOnlyFileStore);
         services.AddSingleton(externalProcessLauncher);
+        services.AddSingleton(editorInstallProbe);
 
         return services;
     }

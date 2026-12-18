@@ -1,0 +1,32 @@
+commit: 3a67088b9372bcbbba5644bd8185126e860c0829
+command: env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 MSBUILDDISABLENODEREUSE=1 DOTNET_CLI_DO_NOT_USE_MSBUILD_SERVER=1 timeout 300 dotnet test tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release -p:RestoreLockedMode=true -- --treenode-filter "/*/Ghcp.HostTests/CheckUsageCommandTests/TheUsageRequestCarriesTheResolvedEditorVersion" --output detailed --show-test-results all
+mutation: src/Ghcp/Features/CheckUsageCommand/CheckUsageCommand.cs:181
+-             editorVersion);
++             "1.104.3");
+Running tests from Q:\repos\ghcp-wt\g0004b\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+failed TheUsageRequestCarriesTheResolvedEditorVersion (397ms)
+  [Test Failure] AssertionException: Expected to be equal to "vscode/1.999.888"
+but received "vscode/1.104.3"
+
+at Assert.That(CapturedEditorVersion(captureDirectory, MockEndpointMap.UsagePath)).IsEqualTo("vscode/" + MockEndpointMap.EditorVersion)
+  from Q:\repos\ghcp-wt\g0004b\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to "vscode/1.999.888"
+  but received "vscode/1.104.3"
+  
+  at Assert.That(CapturedEditorVersion(captureDirectory, MockEndpointMap.UsagePath)).IsEqualTo("vscode/" + MockEndpointMap.EditorVersion)
+    at Ghcp.HostTests.CheckUsageCommandTests.TheUsageRequestCarriesTheResolvedEditorVersion(CancellationToken ct) in Q:\repos\ghcp-wt\g0004b\tests\Ghcp.HostTests\CheckUsageCommandTests.cs:139
+    at Ghcp.HostTests.CheckUsageCommandTests.TheUsageRequestCarriesTheResolvedEditorVersion(CancellationToken ct) in Q:\repos\ghcp-wt\g0004b\tests\Ghcp.HostTests\CheckUsageCommandTests.cs:152
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+Q:\repos\ghcp-wt\g0004b\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) failed with 1 error(s) [+0/x1/?0] (1s 153ms)
+Exit code: 2
+
+  In process file artifacts produced:
+    - Q:\repos\ghcp-wt\g0004b\TestResults\Ghcp.HostTests-windows-net11.0-report.html
+
+Test run summary: Failed!
+  total: 1
+  failed: 1
+  succeeded: 0
+  skipped: 0
+  duration: 1s 892ms
+Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes

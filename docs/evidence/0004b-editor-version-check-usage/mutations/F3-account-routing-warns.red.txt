@@ -1,0 +1,39 @@
+commit: 3a67088b9372bcbbba5644bd8185126e860c0829
+command: env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 MSBUILDDISABLENODEREUSE=1 DOTNET_CLI_DO_NOT_USE_MSBUILD_SERVER=1 timeout 300 dotnet test tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release -p:RestoreLockedMode=true -- --treenode-filter "/*/Ghcp.HostTests/ConfigCommandTests/AuthRefusesInvalidAccountRoutingAndFileBaseUrls" --output detailed --show-test-results all
+mutation: src/Ghcp/Features/GhcpConfiguration/ConfigFileReader.cs:93
+-             ParseHardFailKey(raw, "accountRouting", hardFailValues);
++             // ParseHardFailKey(raw, "accountRouting", hardFailValues);
+Running tests from Q:\repos\ghcp-wt\g0004b\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+failed AuthRefusesInvalidAccountRoutingAndFileBaseUrls (198ms)
+  [Test Failure] AssertionException: Expected to contain "config.json accountRouting is invalid"
+but received "ghcp: warning: Repaired overly permissive Windows ACL on C:\Users\lhan\AppData\Local\Temp\ghcp-configcmd-1da83f54648b4b90bb9c9a726cd692f7 (restricted to current user and SYSTEM).
+ghcp: warning: Repaired overly permissive Windows ACL on C:\Users\lhan\AppData\Local\Temp\ghcp-configcmd-1da83f54648b4b90bb9c9a726cd692f7\config.json (restricted to current user and SYSTEM).
+ghcp: warning: config.json has invalid fields: accountRouting: Expected a DNS hostname, received "bad host!". Using defaults for invalid fields.
+ghcp: Failed to get device code: GitHub unreachable.
+"
+
+at Assert.That(routingError).Contains("config.json accountRouting is invalid")
+  from Q:\repos\ghcp-wt\g0004b\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to contain "config.json accountRouting is invalid"
+  but received "ghcp: warning: Repaired overly permissive Windows ACL on C:\Users\lhan\AppData\Local\Temp\ghcp-configcmd-1da83f54648b4b90bb9c9a726cd692f7 (restricted to current user and SYSTEM).
+  ghcp: warning: Repaired overly permissive Windows ACL on C:\Users\lhan\AppData\Local\Temp\ghcp-configcmd-1da83f54648b4b90bb9c9a726cd692f7\config.json (restricted to current user and SYSTEM).
+  ghcp: warning: config.json has invalid fields: accountRouting: Expected a DNS hostname, received "bad host!". Using defaults for invalid fields.
+  ghcp: Failed to get device code: GitHub unreachable.
+  "
+  
+  at Assert.That(routingError).Contains("config.json accountRouting is invalid")
+    at Ghcp.HostTests.ConfigCommandTests.AuthRefusesInvalidAccountRoutingAndFileBaseUrls() in Q:\repos\ghcp-wt\g0004b\tests\Ghcp.HostTests\ConfigCommandTests.cs:131
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+Q:\repos\ghcp-wt\g0004b\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) failed with 1 error(s) [+0/x1/?0] (847ms)
+Exit code: 2
+
+  In process file artifacts produced:
+    - Q:\repos\ghcp-wt\g0004b\TestResults\Ghcp.HostTests-windows-net11.0-report.html
+
+Test run summary: Failed!
+  total: 1
+  failed: 1
+  succeeded: 0
+  skipped: 0
+  duration: 1s 240ms
+Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes
