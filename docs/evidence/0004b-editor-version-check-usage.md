@@ -72,7 +72,10 @@ Linux x64 was also run locally in `mcr.microsoft.com/dotnet/sdk:11.0` as a non-r
 | `B4-no-single-flight` | `src/Ghcp/Features/CopilotRequestHeaders/EditorVersionResolver.cs:61` `_resolution ??=` -> `_resolution =` | `Ghcp.CodecTests.EditorVersionResolverTests.TenConcurrentFirstRequestsResolveOnce` | [red](0004b-editor-version-check-usage/mutations/B4-no-single-flight.red.txt) | [green](0004b-editor-version-check-usage/mutations/B4-no-single-flight.green.txt) | red |
 | `B5-local-off-ignored` | `src/Ghcp/Features/CopilotRequestHeaders/EditorVersionResolver.cs:49` `_localProbeEnabled = localProbeEnabled` -> `true` | `Ghcp.CodecTests.EditorVersionResolverTests.LocalProbeOffKeepsTheRemoteValue` | [red](0004b-editor-version-check-usage/mutations/B5-local-off-ignored.red.txt) | [green](0004b-editor-version-check-usage/mutations/B5-local-off-ignored.green.txt) | red |
 | `C1-windows-code-cmd` | `src/Ghcp/Platform/Windows/WindowsEditorInstallProbe.cs:16` Windows version commands `[]` -> `["code.cmd"]` | `Ghcp.CodecTests.Platform.EditorInstallProbeTests.VersionCommandsAndCandidatesFollowTheOsBranchAndTheInjectedEnvironment` | [red](0004b-editor-version-check-usage/mutations/C1-windows-code-cmd.red.txt) | [green](0004b-editor-version-check-usage/mutations/C1-windows-code-cmd.green.txt) | red |
+| `C1-drains-outside-deadline` | `src/Ghcp/Platform/ChildProcessRunner.cs:87` `.WaitAsync(linked.Token)` -> `.WaitAsync(CancellationToken.None)` | `Ghcp.CodecTests.Platform.ExternalProcessLauncherTests.ABackgroundDescendantHoldingThePipesIsBoundedByTheDeadline` | [red](0004b-editor-version-check-usage/mutations/C1-drains-outside-deadline.red.txt) | [green](0004b-editor-version-check-usage/mutations/C1-drains-outside-deadline.green.txt) | red |
+| `C2-trailing-check-removed` | `src/Ghcp/Features/UsageStatus/CopilotUsage.cs:97` trailing `reader.Read())` check -> `false` | `Ghcp.CodecTests.CheckUsageReportTests.TrailingGarbageOrASecondValueIsRejected` | [red](0004b-editor-version-check-usage/mutations/C2-trailing-check-removed.red.txt) | [green](0004b-editor-version-check-usage/mutations/C2-trailing-check-removed.green.txt) | red |
 | `C3-no-tree-kill` | `src/Ghcp/Platform/ChildProcessRunner.cs:86` `KillTree(process);` commented out | `Ghcp.CodecTests.Platform.ExternalProcessLauncherTests.AChildThatNeverExitsIsKilledAtTheDeadline` | [red](0004b-editor-version-check-usage/mutations/C3-no-tree-kill.red.txt) | [green](0004b-editor-version-check-usage/mutations/C3-no-tree-kill.green.txt) | red; shared-signature: I3-parent-only-kill |
+| `C3-math-round-restored` | `src/Ghcp/Features/CheckUsageCommand/CheckUsageReport.cs:51` `ToFixed1` body -> `Math.Round(value, 1, MidpointRounding.AwayFromZero).ToString("F1", CultureInfo.InvariantCulture)` | `Ghcp.CodecTests.CheckUsageReportTests.ToFixedOneMatchesTheGeneratedBunOracles` | [red](0004b-editor-version-check-usage/mutations/C3-math-round-restored.red.txt) | [green](0004b-editor-version-check-usage/mutations/C3-math-round-restored.green.txt) | red |
 | `C4-cap-doubled` | `src/Ghcp/Platform/ChildProcessRunner.cs:15` stdout cap 64 KiB -> 128 KiB | `Ghcp.CodecTests.Platform.ExternalProcessLauncherTests.StdoutOverSixtyFourKiBIsCapped` | [red](0004b-editor-version-check-usage/mutations/C4-cap-doubled.red.txt) | [green](0004b-editor-version-check-usage/mutations/C4-cap-doubled.green.txt) | red |
 | `C5-drop-x86-root` | `src/Ghcp/Platform/EditorInstallCandidates.cs:15` `PROGRAMFILES(X86)` root removed | `Ghcp.CodecTests.Platform.EditorInstallProbeTests.VersionCommandsAndCandidatesFollowTheOsBranchAndTheInjectedEnvironment` | [red](0004b-editor-version-check-usage/mutations/C5-drop-x86-root.red.txt) | [green](0004b-editor-version-check-usage/mutations/C5-drop-x86-root.green.txt) | red |
 | `D1-header-unknown` | `src/Ghcp/Features/CopilotRequestHeaders/CopilotHeaders.cs:58` header value -> `vscode/unknown` | `Ghcp.HostTests.CheckUsageCommandTests.TheUsageRequestCarriesTheResolvedEditorVersion` | [red](0004b-editor-version-check-usage/mutations/D1-header-unknown.red.txt) | [green](0004b-editor-version-check-usage/mutations/D1-header-unknown.green.txt) | red |
@@ -109,17 +112,17 @@ Linux x64 was also run locally in `mcr.microsoft.com/dotnet/sdk:11.0` as a non-r
 
 | Check | Command | Exit | Result |
 |---|---|---|---|
-| Mutation evidence guard | `env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet fsi build.fsx evidence-guard` | 0 | 0 findings; 4 canonical tables, 208 red rows |
+| Mutation evidence guard | `env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet fsi build.fsx evidence-guard` | 0 | 0 findings; 5 canonical tables, 300 red rows |
 | Full gate | `CI=false NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet fsi build.fsx gate` | 0 | 21/21 checks PASS, `GATE: PASS` |
-| JIT tests (inside full gate) | gate `dotnet test` steps | 0 | CodecTests 402 tests, 0 failed; HostTests 333 tests, 0 failed |
-| NativeAOT tests (inside full gate) | gate AOT step | 0 | 402 tests, 0 failed (33.84 MB) |
-| Smoke (inside full gate) | gate `smoke` step | 0 | 25 smoke checks PASS |
+| JIT tests (inside full gate) | gate `dotnet test` steps | 0 | CodecTests 867 tests, 0 failed; HostTests 379 tests, 0 failed |
+| NativeAOT tests (inside full gate) | gate AOT step | 0 | 867 tests, 0 failed (35.65 MB) |
+| Smoke (inside full gate) | gate `smoke` step | 0 | 27 smoke checks PASS |
 | Linux x64 I6, non-root | `MSYS_NO_PATHCONV=1 docker run --user 1000:1000 ... mcr.microsoft.com/dotnet/sdk:11.0` | 0 (green) | red exits 2, 1 failed; green passes 1 |
 
 `CI` is unset only for the local harness compile: this host exports `CI=true` while the pinned .NET 10
 SDK 10.0.405 is not installed, so `harness-compile` refuses by design; no repo file sets or unsets `CI`.
 `NuGetAudit=false` is only in the process environment. No repo file sets either. The historical r1
-numbers were 233/138 before the 0004 merge; r2 was 240/155; the current merge tree is 402/333.
+numbers were 233/138 before the 0004 merge; r2 was 240/155; the current merge tree is 867/379.
 
 ## Gate (`CI=false ... gate`, exit 0, `GATE: PASS`)
 
@@ -127,8 +130,8 @@ numbers were 233/138 before the 0004 merge; r2 was 240/155; the current merge tr
 PASS  Build solution (Release, warnaserror) (Release, warnaserror, locked restore)
 PASS  dotnet format --verify-no-changes (no formatting changes)
 PASS  Harness compiles for net10.0 without a ref-pack download (SDK 11.0.101; ref pack 10.0.16)
-PASS  LOC cap and ratchet (0 findings, 375 source files)
-PASS  Naming rules R1-R7 (0 findings, 334 C# files)
+PASS  LOC cap and ratchet (0 findings, 452 source files)
+PASS  Naming rules R1-R7 (0 findings, 400 C# files)
 PASS  Platform boundaries (R9) (0 findings)
 PASS  Cross-slice references allowlisted (0 findings)
 PASS  CI workflows: SHA pins, permissions, telemetry, RID set, SDK pin (0 findings)
@@ -136,15 +139,15 @@ PASS  No scripts or build output tracked (0 findings)
 PASS  Lock files, feeds, no IL suppression, no TestHost in codec tests (0 findings)
 PASS  No Microsoft.Identity.Client dependencies (0 findings)
 PASS  No secret words in log templates (0 findings)
-PASS  Upstream trust bans and allowlists (0 findings, 332 C# files)
+PASS  Upstream trust bans and allowlists (0 findings, 398 C# files)
 PASS  Every TUnit test project references the egress detector (0 findings, 4 files under tests/)
-PASS  Mutation evidence guard and goal lifecycle (0 findings; 4 canonical tables; 208 red rows; shared-signature C3-no-tree-kill, I3-parent-only-kill)
+PASS  Mutation evidence guard and goal lifecycle (0 findings; 5 canonical tables; 300 red rows; shared-signature C3-no-tree-kill, I3-parent-only-kill)
 PASS  gitleaks over the tracked tree (no leaks)
 PASS  Guard self-tests (fixtures, scanner, bench compare/report) (307 guard cases)
-PASS  JIT tests (CodecTests, HostTests) (codec: 402 tests, 0 failed; host: 333 tests, 0 failed; egress 0 violations)
-PASS  NativeAOT codec tests (same count as JIT) (JIT 402/0 failed; AOT 402/0 failed (33.84 MB); egress 0 violations)
+PASS  JIT tests (CodecTests, HostTests) (codec: 867 tests, 0 failed; host: 379 tests, 0 failed; egress 0 violations)
+PASS  NativeAOT codec tests (same count as JIT) (JIT 867/0 failed; AOT 867/0 failed (35.65 MB); egress 0 violations)
 PASS  Test egress canary (JIT and NativeAOT) (30 cases, 0 failed (default mode))
-PASS  AOT smoke (publish, forwards, errors) (25 smoke checks)
+PASS  AOT smoke (publish, forwards, errors) (27 smoke checks)
 21 passed, 0 failed, 0 skipped
 GATE: PASS
 ```
@@ -153,14 +156,14 @@ GATE: PASS
 
 | Runner | RID | Codec tests | Failed | Host tests | Failed |
 |---|---|---|---|---|---|
-| JIT | win-x64 | 402 | 0 | 333 | 0 |
-| NativeAOT | win-x64 | 402 | 0 (33.84 MB) | - (HostTests is JIT only by design) | - |
+| JIT | win-x64 | 867 | 0 | 379 | 0 |
+| NativeAOT | win-x64 | 867 | 0 (35.65 MB) | - (HostTests is JIT only by design) | - |
 | JIT (docker, non-root) | linux-x64 | I6 single test: 1 red / 1 green | 0 after restore | not rerun this round (r3 was 155) | - |
 | AOT/smoke, osx-arm64 | - | CI | CI | CI | CI |
 
-## Smoke (published AOT binary, win-x64, 25 checks)
+## Smoke (published AOT binary, win-x64, 27 checks)
 
-The gate's smoke run has 25 checks, including:
+The gate's smoke run has 27 checks, including:
 
 ```text
 PASS Goal 0004b editor version from the mock (exchange and chat carry vscode/1.999.888)
