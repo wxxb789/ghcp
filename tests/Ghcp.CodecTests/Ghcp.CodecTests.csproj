@@ -20,6 +20,9 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\Ghcp\Ghcp.csproj" />
+    <Compile Include="../../tools/Ghcp.MockUpstream/Certificates/TestCertificateAuthority.cs"
+             Link="Certificates/TestCertificateAuthority.cs" />
+    <ProjectReference Include="..\Ghcp.TestEgress\Ghcp.TestEgress.csproj" />
   </ItemGroup>
 
 </Project>

@@ -1,6 +1,6 @@
-using System.Buffers;
 using System.Text;
 using System.Text.Json;
+using Ghcp.Kernel.ProxyErrors;
 
 namespace Ghcp.Features.UpstreamDispatch;
 
@@ -73,6 +73,12 @@ public sealed class UpstreamFailureException : Exception
         {
             return false;
         }
+        catch (InvalidOperationException)
+        {
+            // A lone UTF-16 surrogate in an object key makes TryGetProperty throw on unescape; the
+            // body cannot be confirmed as the `{error:{...}}` shape, so it takes the fallback envelope.
+            return false;
+        }
     }
 
     private static string? ReadRetryAfter(HttpResponseMessage response) =>
@@ -80,19 +86,6 @@ public sealed class UpstreamFailureException : Exception
             ? values.FirstOrDefault()
             : null;
 
-    private static string Fallback(string message, int status)
-    {
-        var buffer = new ArrayBufferWriter<byte>(128);
-        using (var writer = new Utf8JsonWriter(buffer))
-        {
-            writer.WriteStartObject();
-            writer.WriteStartObject("error");
-            writer.WriteString("message", message);
-            writer.WriteString("type", ErrorType(status));
-            writer.WriteEndObject();
-            writer.WriteEndObject();
-        }
-
-        return Encoding.UTF8.GetString(buffer.WrittenSpan);
-    }
+    private static string Fallback(string message, int status) =>
+        Encoding.UTF8.GetString(ProxyErrorBody.Encode(message, ErrorType(status)));
 }

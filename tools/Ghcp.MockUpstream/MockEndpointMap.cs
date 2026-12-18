@@ -37,7 +37,6 @@ public static class MockEndpointMap
     public static byte[] UnauthorizedBody { get; } =
         Encoding.UTF8.GetBytes("""{"message":"mock upstream rejected the credentials"}""");
 
-    /// <summary>Three catalog entries: a full one, one without vendor, one with a dotted id and a null vendor.</summary>
     public static byte[] ModelsBody { get; } =
         Encoding.UTF8.GetBytes(
             """
@@ -87,6 +86,11 @@ public static class MockEndpointMap
         return context.Response.Body.WriteAsync(EditorVersionBody, context.RequestAborted).AsTask();
     }
 
+    private static string BaseUrl(HttpContext context, MockUpstreamOptions options) =>
+        options.Port == 0
+            ? string.Concat(context.Request.Scheme, "://", context.Request.Host)
+            : MockUpstreamApplication.BuildUrl(options.Port);
+
     private static async Task HandleDeviceCodeAsync(
         HttpContext context,
         MockUpstreamOptions options,
@@ -104,7 +108,7 @@ public static class MockEndpointMap
         }
 
         var buffer = new ArrayBufferWriter<byte>(256);
-        string verificationUri = MockUpstreamApplication.BuildUrl(options.Port) + "/login/device";
+        string verificationUri = BaseUrl(context, options) + "/login/device";
         using (var writer = new Utf8JsonWriter(buffer))
         {
             writer.WriteStartObject();
@@ -233,7 +237,9 @@ public static class MockEndpointMap
 
         var buffer = new ArrayBufferWriter<byte>(256);
         string issuedToken = control.IssueCopilotToken();
-        string apiBase = options.ApiBaseOverride ?? MockUpstreamApplication.BuildUrl(options.Port);
+        string apiBase = options.ApiBaseOverride ?? ((context.Request.IsHttps
+            ? $"https://127.0.0.1:{context.Connection.LocalPort}"
+            : BaseUrl(context, options)) + options.ApiBaseSuffix);
         int refreshIn = options.TokenRefreshIn ?? 1500;
         long expiresAt = options.TokenExpiresAt ?? DateTimeOffset.UtcNow.AddSeconds(refreshIn + 300).ToUnixTimeSeconds();
 

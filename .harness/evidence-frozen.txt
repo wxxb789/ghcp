@@ -1,0 +1,10 @@
+# Frozen goal stems, read at the merge base (Goal 0002c).
+0001-walking-skeleton
+0002-harness-completion
+0003-github-auth-token-lifecycle
+0002b-test-egress-guard
+0002c-mutation-evidence-guard
+0004-config-catalog-operator-routes
+0019-m365-broker-chain-winrt
+0004c-upstream-trust-socks-proxy
+0004b-editor-version-check-usage

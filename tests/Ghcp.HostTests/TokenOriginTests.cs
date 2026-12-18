@@ -24,7 +24,7 @@ public sealed class TokenOriginTests
     [Test, Timeout(10_000)]
     public async Task PrecedenceTableFlagOverEnvOverStoreAndGhTokenIgnored(CancellationToken ct)
     {
-        string tempDir = NewTempDirectory();
+        string tempDir = HostFixture.NewTempDirectory("ghcp-origin-test");
         await using LoopbackStub stub = await LoopbackStub.StartAsync();
         Uri githubBase = stub.BaseUri;
         Uri githubApiBase = stub.BaseUri;
@@ -169,7 +169,7 @@ public sealed class TokenOriginTests
     [Test, Timeout(10_000)]
     public async Task NoCredentialOrUser401RunsDeviceFlowAndPersists(CancellationToken ct)
     {
-        string tempDir = NewTempDirectory();
+        string tempDir = HostFixture.NewTempDirectory("ghcp-origin-test");
         try
         {
             var clock = new FakeTimeProvider(new DateTimeOffset(2026, 12, 16, 0, 0, 0, TimeSpan.Zero));
@@ -236,7 +236,7 @@ public sealed class TokenOriginTests
     [Test, Timeout(10_000)]
     public async Task ActiveAccountWithGheDomainIsRefused(CancellationToken ct)
     {
-        string tempDir = NewTempDirectory();
+        string tempDir = HostFixture.NewTempDirectory("ghcp-origin-test");
         try
         {
             var clock = new FakeTimeProvider(new DateTimeOffset(2026, 12, 16, 0, 0, 0, TimeSpan.Zero));
@@ -278,7 +278,7 @@ public sealed class TokenOriginTests
     [Arguments("bad name")]
     public async Task AuthCommandRejectsBadOrReservedAccountNamesWithExitTwoAndNoWrite(string badAccount, CancellationToken ct)
     {
-        string tempDir = NewTempDirectory();
+        string tempDir = HostFixture.NewTempDirectory("ghcp-origin-test");
         try
         {
             var clock = new FakeTimeProvider(new DateTimeOffset(2026, 12, 16, 0, 0, 0, TimeSpan.Zero));
@@ -302,7 +302,7 @@ public sealed class TokenOriginTests
     [Test, Timeout(10_000)]
     public async Task AStoredTokenStartSendsItsIdentityCheckThroughTheBootstrapHandler(CancellationToken ct)
     {
-        string tempDir = NewTempDirectory();
+        string tempDir = HostFixture.NewTempDirectory("ghcp-origin-test");
         var seen = new List<(string Host, string Path, string? Authorization)>();
         try
         {
@@ -337,8 +337,6 @@ public sealed class TokenOriginTests
                 ct,
                 bootstrapPrimaryHandlerFactory: () => new MockBaseGuard(handler));
 
-            // A rejected stored token takes the non-interactive exit-2 path, but only after the identity
-            // call: a bootstrap GitHub client that ignores the injected handler would never reach it.
             await Assert.That(exit).IsEqualTo(2);
             await Assert.That(error.ToString()).Contains("stored GitHub token was rejected");
 
@@ -372,13 +370,6 @@ public sealed class TokenOriginTests
 
     private static HttpResponseMessage JsonResponse(string json) =>
         new(HttpStatusCode.OK) { Content = new StringContent(json, Encoding.UTF8, "application/json") };
-
-    private static string NewTempDirectory()
-    {
-        string path = Path.Combine(Path.GetTempPath(), $"ghcp-origin-test-{Guid.NewGuid():N}");
-        Directory.CreateDirectory(path);
-        return path;
-    }
 
     private sealed class LoopbackStub : IAsyncDisposable
     {

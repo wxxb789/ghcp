@@ -40,16 +40,12 @@ public static class GhcpApplication
 
         builder.Services.AddSingleton(timeProvider);
         builder.Services.AddSingleton(options);
-        CopilotHttpClientSetup.AddGitHubClient(
+        CopilotHttpClientSetup.AddUpstreamClients(
             builder.Services,
             options.PrimaryHandlerFactory,
             options.UpstreamProxy,
-            options.ConfigureSocketsHandler);
-        CopilotHttpClientSetup.AddCopilotClient(
-            builder.Services,
-            options.PrimaryHandlerFactory,
-            options.UpstreamProxy,
-            options.ConfigureSocketsHandler);
+            options.ConfigureSocketsHandler,
+            options.TrustAnchors);
         builder.Services.AddSingleton(sp => new CopilotBearerSource(
             options.GitHubApiBaseUrl,
             options.GitHubToken,
@@ -88,8 +84,9 @@ public static class GhcpApplication
             throw;
         }
 
-        var drainTracker = new ShutdownDrainTracker(shutdownTimeout, consoleError);
+        var drainTracker = new ShutdownDrainTracker(shutdownTimeout, timeProvider, consoleError);
         RegisterShutdownMessages(app, consoleOut, drainTracker);
+        app.Lifetime.ApplicationStopped.Register(drainTracker.Dispose);
         app.Use(async (context, next) =>
         {
             using IDisposable registration = drainTracker.TrackRequest(context);

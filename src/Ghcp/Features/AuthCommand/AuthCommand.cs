@@ -1,4 +1,5 @@
 using System.CommandLine;
+using System.Net;
 using Ghcp.Features.GhcpConfiguration;
 using Ghcp.Features.GitHubDeviceFlow;
 using Ghcp.Features.GitHubTokenStore;
@@ -6,19 +7,12 @@ using Ghcp.Features.UpstreamDispatch;
 using Ghcp.Platform;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using EnvProxy = Ghcp.Features.UpstreamProxyFromEnv.UpstreamProxyFromEnv;
 
 namespace Ghcp.Features.AuthCommand;
 
 public static class AuthCommand
 {
-    public static Command Create() => Create(Console.Out, Console.Error, ProcessPlatformEnvironment.Instance, null);
-
-    public static Command Create(TextWriter consoleOut, TextWriter consoleError) =>
-        Create(consoleOut, consoleError, ProcessPlatformEnvironment.Instance, null);
-
-    public static Command Create(TextWriter consoleOut, TextWriter consoleError, IPlatformEnvironment environment) =>
-        Create(consoleOut, consoleError, environment, null);
-
     public static Command Create(
         TextWriter consoleOut,
         TextWriter consoleError,
@@ -114,40 +108,17 @@ public static class AuthCommand
             normalizedAccount = valid;
         }
 
-        var services = new ServiceCollection();
-        PlatformRegistration.AddGhcpPlatform(services, environment, timeProvider);
-        if (processLauncherOverride is not null)
-        {
-            services.AddSingleton(processLauncherOverride);
-        }
-
-        CopilotHttpClientSetup.AddGitHubClient(
-            services,
-            primaryHandlerFactory,
-            proxy: null,
-            configureSocketsHandler);
-        if (loggerFactoryOverride is not null)
-        {
-            services.AddSingleton(loggerFactoryOverride);
-            services.AddSingleton(typeof(ILogger<>), typeof(Logger<>));
-        }
-        else
-        {
-            services.AddLogging(logging => logging.SetMinimumLevel(
-                requested.Verbose ? LogLevel.Debug : LogLevel.Warning));
-        }
-
-        services.AddSingleton<GitHubTokenStore.GitHubTokenStore>();
-        services.AddSingleton<GitHubDeviceFlowClient>();
-
-        await using ServiceProvider provider = services.BuildServiceProvider();
-
         GhcpOptions options;
         string credentialsPath;
+        IWebProxy? proxy = null;
+        UpstreamTrustAnchors? loadedAnchors;
         try
         {
-            IAppDataLocation location = provider.GetRequiredService<IAppDataLocation>();
-            string appDirectory = location.GetAppDirectory();
+            var platformServices = new ServiceCollection();
+            PlatformRegistration.AddGhcpPlatform(platformServices, environment, timeProvider);
+            await using ServiceProvider platform = platformServices.BuildServiceProvider();
+
+            string appDirectory = platform.GetRequiredService<IAppDataLocation>().GetAppDirectory();
             credentialsPath = GitHubTokenStore.GitHubTokenStore.CredentialsPath(appDirectory);
 
             options = await GhcpOptionsResolver.ResolveAsync(
@@ -158,7 +129,7 @@ public static class AuthCommand
                     GitHubBaseUrl = requested.GitHubBaseUrl,
                 },
                 environment,
-                provider.GetRequiredService<IOwnerOnlyFileStore>(),
+                platform.GetRequiredService<IOwnerOnlyFileStore>(),
                 Path.Combine(appDirectory, "config.json"),
                 warning => consoleError.WriteLine("ghcp: warning: " + warning),
                 cancellationToken);
@@ -167,13 +138,23 @@ public static class AuthCommand
             {
                 throw new GhcpConfigurationException("config.json gheDomain needs Goal 0013");
             }
+
+            // The resolved upstream mode is one setting for every named GitHub client. `auth` has no
+            // --proxy-env flag, so only GHCP_USE_ENV_PROXY can turn it on.
+            if (options.UpstreamProxyMode.Value == UpstreamProxyMode.Environment)
+            {
+                proxy = EnvProxy.Create(environment);
+            }
+
+            loadedAnchors = await UpstreamTrustAnchors.LoadAsync(
+                options.ExtraCaCertsPath.Value, options.ExtraCaCertsPathLabel, cancellationToken);
         }
         catch (GhcpUsageException ex)
         {
             consoleError.WriteLine("ghcp: " + ex.Message);
             return 2;
         }
-        catch (GhcpConfigurationException ex)
+        catch (Exception ex) when (ex is GhcpConfigurationException or UpstreamTrustConfigurationException)
         {
             consoleError.WriteLine("ghcp: " + ex.Message);
             return 1;
@@ -189,6 +170,30 @@ public static class AuthCommand
             return 1;
         }
 
+        using UpstreamTrustAnchors? trustAnchors = loadedAnchors;
+        var services = new ServiceCollection();
+        PlatformRegistration.AddGhcpPlatform(services, environment, timeProvider);
+        if (processLauncherOverride is not null)
+        {
+            services.AddSingleton(processLauncherOverride);
+        }
+
+        if (loggerFactoryOverride is not null)
+        {
+            services.AddSingleton(loggerFactoryOverride);
+            services.AddSingleton(typeof(ILogger<>), typeof(Logger<>));
+        }
+        else
+        {
+            services.AddLogging(logging => logging.SetMinimumLevel(
+                requested.Verbose ? LogLevel.Debug : LogLevel.Warning));
+        }
+
+        services.AddSingleton<GitHubTokenStore.GitHubTokenStore>();
+        services.AddSingleton<GitHubDeviceFlowClient>();
+
+        await using ServiceProvider provider = BuildUpstreamProvider(
+            services, primaryHandlerFactory, proxy, configureSocketsHandler, trustAnchors);
         if (options.Verbose.Value)
         {
             GhcpOptionsDump.Write(options, gitHubTokenPresent: false, GhcpOptionSource.Default, consoleError);
@@ -227,5 +232,17 @@ public static class AuthCommand
             consoleError.WriteLine("ghcp: " + ex.Message);
             return 1;
         }
+    }
+
+    internal static ServiceProvider BuildUpstreamProvider(
+        IServiceCollection services,
+        Func<HttpMessageHandler>? primaryHandlerFactory,
+        IWebProxy? proxy,
+        Action<SocketsHttpHandler>? configureSocketsHandler,
+        UpstreamTrustAnchors? trustAnchors)
+    {
+        CopilotHttpClientSetup.AddUpstreamClients(
+            services, primaryHandlerFactory, proxy, configureSocketsHandler, trustAnchors);
+        return services.BuildServiceProvider();
     }
 }

@@ -1,0 +1,5 @@
+commit: 1e3eb00b88cfb04710d3fa311c0c8b1fab71a86d
+command: dotnet fsi build.fsx self-test --filter trust-guard.fail-unicode-escape-hole
+restored: .harness/fixtures/trust-guard/fail-unicode-escape-hole/src/Ghcp/Features/Probe/Probe.cs:9
+PASS trust-guard.fail-unicode-escape-hole (TRUST.unicode-escape, TRUST.allowlist-missing)
+SELF-TEST: PASS (1 cases)

@@ -1,6 +1,6 @@
 # 0004b - Editor version header and `check-usage`
 
-Status: Ready (implemented on the feat/0004b branch; done on merge with PR CI green)
+Status: Done (PR #10)
 Prerequisite: [0004](0004-config-catalog-operator-routes.md) accepted; the editor-client trust clause and its proof
 rows also require [0004c](0004c-upstream-trust-socks-proxy.md) accepted. All other rows need only 0004. The
 editor-version keys (`editorVersionUrl`, `editorVersionLocalProbe`) live in 0004's config registry, the editor-version

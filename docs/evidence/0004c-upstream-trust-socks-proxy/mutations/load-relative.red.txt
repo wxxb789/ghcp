@@ -1,0 +1,244 @@
+commit: 1e3eb00b88cfb04710d3fa311c0c8b1fab71a86d
+command: NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet test --project tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-restore -- --treenode-filter "/*/Ghcp.CodecTests/UpstreamTrustAnchorsLoaderTests/*" --output detailed --show-test-results all --progress off
+mutation: src/Ghcp/Features/UpstreamDispatch/UpstreamTrustAnchors.cs:27
+-         if (!Path.IsPathFullyQualified(path))
++         if (Path.IsPathFullyQualified(path))
+Running tests from Q:\repos\ghcp-wt\g0004c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+failed RejectsBadBundlesWithOnlyTheSourcePathAndReason(relative, is not an absolute path) (77ms)
+  [Test Failure] AssertionException: Expected to be equal to "config.json extraCaCertsPath is not an absolute path: some/relative.pem"
+but received "config.json extraCaCertsPath cannot be read: some/relative.pem"
+
+at Assert.That(exception!.Message).IsEqualTo($"{source} {reason}: {path}")
+  from Q:\repos\ghcp-wt\g0004c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to "config.json extraCaCertsPath is not an absolute path: some/relative.pem"
+  but received "config.json extraCaCertsPath cannot be read: some/relative.pem"
+  
+  at Assert.That(exception!.Message).IsEqualTo($"{source} {reason}: {path}")
+    at Ghcp.CodecTests.UpstreamTrustAnchorsLoaderTests.RejectsBadBundlesWithOnlyTheSourcePathAndReason(String shape, String reason, CancellationToken ct) in /_/tests/Ghcp.CodecTests/UpstreamTrustAnchorsLoaderTests.cs:108
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed RejectsBadBundlesWithOnlyTheSourcePathAndReason(directory, cannot be read) (77ms)
+  [Test Failure] AssertionException: Expected to be equal to "GHCP_EXTRA_CA_CERTS cannot be read: Q:\.tools\.temp\ghcp-config-bf5848ee3c93442dbd689b1555b7efde"
+but received "GHCP_EXTRA_CA_CERTS is not an absolute path: Q:\.tools\.temp\ghcp-config-bf5848ee3c93442dbd689b1555…" which differs at index 20:
+                        ↓
+   "GHCP_EXTRA_CA_CERTS is not an absolute path: Q:"
+   "GHCP_EXTRA_CA_CERTS cannot be read: Q:\.tools\."
+                        ↑
+
+at Assert.That(exception!.Message).IsEqualTo($"{source} {reason}: {path}")
+  from Q:\repos\ghcp-wt\g0004c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to "GHCP_EXTRA_CA_CERTS cannot be read: Q:\.tools\.temp\ghcp-config-bf5848ee3c93442dbd689b1555b7efde"
+  but received "GHCP_EXTRA_CA_CERTS is not an absolute path: Q:\.tools\.temp\ghcp-config-bf5848ee3c93442dbd689b1555…" which differs at index 20:
+                          ↓
+     "GHCP_EXTRA_CA_CERTS is not an absolute path: Q:"
+     "GHCP_EXTRA_CA_CERTS cannot be read: Q:\.tools\."
+                          ↑
+  
+  at Assert.That(exception!.Message).IsEqualTo($"{source} {reason}: {path}")
+    at Ghcp.CodecTests.UpstreamTrustAnchorsLoaderTests.RejectsBadBundlesWithOnlyTheSourcePathAndReason(String shape, String reason, CancellationToken ct) in /_/tests/Ghcp.CodecTests/UpstreamTrustAnchorsLoaderTests.cs:108
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed RejectsBadBundlesWithOnlyTheSourcePathAndReason(tooLarge, is larger than 1 MiB) (77ms)
+  [Test Failure] AssertionException: Expected to be equal to "GHCP_EXTRA_CA_CERTS is larger than 1 MiB: Q:\.tools\.temp\ghcp-config-1bec36594211496ca516dc22075d1…"
+but received "GHCP_EXTRA_CA_CERTS is not an absolute path: Q:\.tools\.temp\ghcp-config-1bec36594211496ca516dc2207…" which differs at index 23:
+                           ↓
+   "GHCP_EXTRA_CA_CERTS is not an absolute path: Q:\.t"
+   "GHCP_EXTRA_CA_CERTS is larger than 1 MiB: Q:\.tool"
+                           ↑
+
+at Assert.That(exception!.Message).IsEqualTo($"{source} {reason}: {path}")
+  from Q:\repos\ghcp-wt\g0004c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to "GHCP_EXTRA_CA_CERTS is larger than 1 MiB: Q:\.tools\.temp\ghcp-config-1bec36594211496ca516dc22075d1…"
+  but received "GHCP_EXTRA_CA_CERTS is not an absolute path: Q:\.tools\.temp\ghcp-config-1bec36594211496ca516dc2207…" which differs at index 23:
+                             ↓
+     "GHCP_EXTRA_CA_CERTS is not an absolute path: Q:\.t"
+     "GHCP_EXTRA_CA_CERTS is larger than 1 MiB: Q:\.tool"
+                             ↑
+  
+  at Assert.That(exception!.Message).IsEqualTo($"{source} {reason}: {path}")
+    at Ghcp.CodecTests.UpstreamTrustAnchorsLoaderTests.RejectsBadBundlesWithOnlyTheSourcePathAndReason(String shape, String reason, CancellationToken ct) in /_/tests/Ghcp.CodecTests/UpstreamTrustAnchorsLoaderTests.cs:108
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed RejectsSpecialFilesWithoutBlocking (77ms)
+  [Test Failure] AssertionException: Expected to be equal to "GHCP_EXTRA_CA_CERTS cannot be read: \\.\NUL"
+but received "GHCP_EXTRA_CA_CERTS is not an absolute path: \\.\NUL"
+
+at Assert.That(failure!.Message).IsEqualTo($"GHCP_EXTRA_CA_CERTS cannot be read: {path}")
+  from Q:\repos\ghcp-wt\g0004c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to "GHCP_EXTRA_CA_CERTS cannot be read: \\.\NUL"
+  but received "GHCP_EXTRA_CA_CERTS is not an absolute path: \\.\NUL"
+  
+  at Assert.That(failure!.Message).IsEqualTo($"GHCP_EXTRA_CA_CERTS cannot be read: {path}")
+    at Ghcp.CodecTests.UpstreamTrustAnchorsLoaderTests.RejectsSpecialFilesWithoutBlocking(CancellationToken ct) in /_/tests/Ghcp.CodecTests/UpstreamTrustAnchorsLoaderTests.cs:119
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed RejectsBadBundlesWithOnlyTheSourcePathAndReason(truncated, contains an invalid certificate) (77ms)
+  [Test Failure] AssertionException: Expected to be equal to "GHCP_EXTRA_CA_CERTS contains an invalid certificate: Q:\.tools\.temp\ghcp-config-5090a84d374449a788…"
+but received "GHCP_EXTRA_CA_CERTS is not an absolute path: Q:\.tools\.temp\ghcp-config-5090a84d374449a78899b86e2f…" which differs at index 20:
+                        ↓
+   "GHCP_EXTRA_CA_CERTS is not an absolute path: Q:"
+   "GHCP_EXTRA_CA_CERTS contains an invalid certifi"
+                        ↑
+
+at Assert.That(exception!.Message).IsEqualTo($"{source} {reason}: {path}")
+  from Q:\repos\ghcp-wt\g0004c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to "GHCP_EXTRA_CA_CERTS contains an invalid certificate: Q:\.tools\.temp\ghcp-config-5090a84d374449a788…"
+  but received "GHCP_EXTRA_CA_CERTS is not an absolute path: Q:\.tools\.temp\ghcp-config-5090a84d374449a78899b86e2f…" which differs at index 20:
+                          ↓
+     "GHCP_EXTRA_CA_CERTS is not an absolute path: Q:"
+     "GHCP_EXTRA_CA_CERTS contains an invalid certifi"
+                          ↑
+  
+  at Assert.That(exception!.Message).IsEqualTo($"{source} {reason}: {path}")
+    at Ghcp.CodecTests.UpstreamTrustAnchorsLoaderTests.RejectsBadBundlesWithOnlyTheSourcePathAndReason(String shape, String reason, CancellationToken ct) in /_/tests/Ghcp.CodecTests/UpstreamTrustAnchorsLoaderTests.cs:108
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed RejectsBadBundlesWithOnlyTheSourcePathAndReason(empty, contains no certificate) (78ms)
+  [Test Failure] AssertionException: Expected to be equal to "GHCP_EXTRA_CA_CERTS contains no certificate: Q:\.tools\.temp\ghcp-config-a96f8bdec01c43868801d4e88d…"
+but received "GHCP_EXTRA_CA_CERTS is not an absolute path: Q:\.tools\.temp\ghcp-config-a96f8bdec01c43868801d4e88d…" which differs at index 20:
+                        ↓
+   "GHCP_EXTRA_CA_CERTS is not an absolute path: Q:"
+   "GHCP_EXTRA_CA_CERTS contains no certificate: Q:"
+                        ↑
+
+at Assert.That(exception!.Message).IsEqualTo($"{source} {reason}: {path}")
+  from Q:\repos\ghcp-wt\g0004c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to "GHCP_EXTRA_CA_CERTS contains no certificate: Q:\.tools\.temp\ghcp-config-a96f8bdec01c43868801d4e88d…"
+  but received "GHCP_EXTRA_CA_CERTS is not an absolute path: Q:\.tools\.temp\ghcp-config-a96f8bdec01c43868801d4e88d…" which differs at index 20:
+                          ↓
+     "GHCP_EXTRA_CA_CERTS is not an absolute path: Q:"
+     "GHCP_EXTRA_CA_CERTS contains no certificate: Q:"
+                          ↑
+  
+  at Assert.That(exception!.Message).IsEqualTo($"{source} {reason}: {path}")
+    at Ghcp.CodecTests.UpstreamTrustAnchorsLoaderTests.RejectsBadBundlesWithOnlyTheSourcePathAndReason(String shape, String reason, CancellationToken ct) in /_/tests/Ghcp.CodecTests/UpstreamTrustAnchorsLoaderTests.cs:108
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed RejectsBadBundlesWithOnlyTheSourcePathAndReason(missing, cannot be read) (77ms)
+  [Test Failure] AssertionException: Expected to be equal to "GHCP_EXTRA_CA_CERTS cannot be read: Q:\.tools\.temp\ghcp-config-b1030f66981e4bbfa6dc1c905e73ab9e\ca…"
+but received "GHCP_EXTRA_CA_CERTS is not an absolute path: Q:\.tools\.temp\ghcp-config-b1030f66981e4bbfa6dc1c905e…" which differs at index 20:
+                        ↓
+   "GHCP_EXTRA_CA_CERTS is not an absolute path: Q:"
+   "GHCP_EXTRA_CA_CERTS cannot be read: Q:\.tools\."
+                        ↑
+
+at Assert.That(exception!.Message).IsEqualTo($"{source} {reason}: {path}")
+  from Q:\repos\ghcp-wt\g0004c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to "GHCP_EXTRA_CA_CERTS cannot be read: Q:\.tools\.temp\ghcp-config-b1030f66981e4bbfa6dc1c905e73ab9e\ca…"
+  but received "GHCP_EXTRA_CA_CERTS is not an absolute path: Q:\.tools\.temp\ghcp-config-b1030f66981e4bbfa6dc1c905e…" which differs at index 20:
+                          ↓
+     "GHCP_EXTRA_CA_CERTS is not an absolute path: Q:"
+     "GHCP_EXTRA_CA_CERTS cannot be read: Q:\.tools\."
+                          ↑
+  
+  at Assert.That(exception!.Message).IsEqualTo($"{source} {reason}: {path}")
+    at Ghcp.CodecTests.UpstreamTrustAnchorsLoaderTests.RejectsBadBundlesWithOnlyTheSourcePathAndReason(String shape, String reason, CancellationToken ct) in /_/tests/Ghcp.CodecTests/UpstreamTrustAnchorsLoaderTests.cs:108
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed RejectsBadBundlesWithOnlyTheSourcePathAndReason(keyOnly, contains no certificate) (127ms)
+  [Test Failure] AssertionException: Expected to be equal to "GHCP_EXTRA_CA_CERTS contains no certificate: Q:\.tools\.temp\ghcp-config-97ea8364bd1e4affaac28f4b2d…"
+but received "GHCP_EXTRA_CA_CERTS is not an absolute path: Q:\.tools\.temp\ghcp-config-97ea8364bd1e4affaac28f4b2d…" which differs at index 20:
+                        ↓
+   "GHCP_EXTRA_CA_CERTS is not an absolute path: Q:"
+   "GHCP_EXTRA_CA_CERTS contains no certificate: Q:"
+                        ↑
+
+at Assert.That(exception!.Message).IsEqualTo($"{source} {reason}: {path}")
+  from Q:\repos\ghcp-wt\g0004c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to "GHCP_EXTRA_CA_CERTS contains no certificate: Q:\.tools\.temp\ghcp-config-97ea8364bd1e4affaac28f4b2d…"
+  but received "GHCP_EXTRA_CA_CERTS is not an absolute path: Q:\.tools\.temp\ghcp-config-97ea8364bd1e4affaac28f4b2d…" which differs at index 20:
+                          ↓
+     "GHCP_EXTRA_CA_CERTS is not an absolute path: Q:"
+     "GHCP_EXTRA_CA_CERTS contains no certificate: Q:"
+                          ↑
+  
+  at Assert.That(exception!.Message).IsEqualTo($"{source} {reason}: {path}")
+    at Ghcp.CodecTests.UpstreamTrustAnchorsLoaderTests.RejectsBadBundlesWithOnlyTheSourcePathAndReason(String shape, String reason, CancellationToken ct) in /_/tests/Ghcp.CodecTests/UpstreamTrustAnchorsLoaderTests.cs:108
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed RejectsBadBundlesWithOnlyTheSourcePathAndReason(malformedThenValid, contains an invalid certificate) (160ms)
+  [Test Failure] AssertionException: Expected to be equal to "GHCP_EXTRA_CA_CERTS contains an invalid certificate: Q:\.tools\.temp\ghcp-config-f54aed92f62a479c93…"
+but received "GHCP_EXTRA_CA_CERTS is not an absolute path: Q:\.tools\.temp\ghcp-config-f54aed92f62a479c93674a2326…" which differs at index 20:
+                        ↓
+   "GHCP_EXTRA_CA_CERTS is not an absolute path: Q:"
+   "GHCP_EXTRA_CA_CERTS contains an invalid certifi"
+                        ↑
+
+at Assert.That(exception!.Message).IsEqualTo($"{source} {reason}: {path}")
+  from Q:\repos\ghcp-wt\g0004c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to "GHCP_EXTRA_CA_CERTS contains an invalid certificate: Q:\.tools\.temp\ghcp-config-f54aed92f62a479c93…"
+  but received "GHCP_EXTRA_CA_CERTS is not an absolute path: Q:\.tools\.temp\ghcp-config-f54aed92f62a479c93674a2326…" which differs at index 20:
+                          ↓
+     "GHCP_EXTRA_CA_CERTS is not an absolute path: Q:"
+     "GHCP_EXTRA_CA_CERTS contains an invalid certifi"
+                          ↑
+  
+  at Assert.That(exception!.Message).IsEqualTo($"{source} {reason}: {path}")
+    at Ghcp.CodecTests.UpstreamTrustAnchorsLoaderTests.RejectsBadBundlesWithOnlyTheSourcePathAndReason(String shape, String reason, CancellationToken ct) in /_/tests/Ghcp.CodecTests/UpstreamTrustAnchorsLoaderTests.cs:108
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed RejectsBadBundlesWithOnlyTheSourcePathAndReason(invalidDerAfterValid, contains an invalid certificate) (159ms)
+  [Test Failure] AssertionException: Expected to be equal to "GHCP_EXTRA_CA_CERTS contains an invalid certificate: Q:\.tools\.temp\ghcp-config-77b38015d55f40d5b0…"
+but received "GHCP_EXTRA_CA_CERTS is not an absolute path: Q:\.tools\.temp\ghcp-config-77b38015d55f40d5b0bb46b91f…" which differs at index 20:
+                        ↓
+   "GHCP_EXTRA_CA_CERTS is not an absolute path: Q:"
+   "GHCP_EXTRA_CA_CERTS contains an invalid certifi"
+                        ↑
+
+at Assert.That(exception!.Message).IsEqualTo($"{source} {reason}: {path}")
+  from Q:\repos\ghcp-wt\g0004c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to "GHCP_EXTRA_CA_CERTS contains an invalid certificate: Q:\.tools\.temp\ghcp-config-77b38015d55f40d5b0…"
+  but received "GHCP_EXTRA_CA_CERTS is not an absolute path: Q:\.tools\.temp\ghcp-config-77b38015d55f40d5b0bb46b91f…" which differs at index 20:
+                          ↓
+     "GHCP_EXTRA_CA_CERTS is not an absolute path: Q:"
+     "GHCP_EXTRA_CA_CERTS contains an invalid certifi"
+                          ↑
+  
+  at Assert.That(exception!.Message).IsEqualTo($"{source} {reason}: {path}")
+    at Ghcp.CodecTests.UpstreamTrustAnchorsLoaderTests.RejectsBadBundlesWithOnlyTheSourcePathAndReason(String shape, String reason, CancellationToken ct) in /_/tests/Ghcp.CodecTests/UpstreamTrustAnchorsLoaderTests.cs:108
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed RejectsBadBundlesWithOnlyTheSourcePathAndReason(der, contains no certificate) (214ms)
+  [Test Failure] AssertionException: Expected to be equal to "GHCP_EXTRA_CA_CERTS contains no certificate: Q:\.tools\.temp\ghcp-config-6a1f582ba7e049659db5e26ef8…"
+but received "GHCP_EXTRA_CA_CERTS is not an absolute path: Q:\.tools\.temp\ghcp-config-6a1f582ba7e049659db5e26ef8…" which differs at index 20:
+                        ↓
+   "GHCP_EXTRA_CA_CERTS is not an absolute path: Q:"
+   "GHCP_EXTRA_CA_CERTS contains no certificate: Q:"
+                        ↑
+
+at Assert.That(exception!.Message).IsEqualTo($"{source} {reason}: {path}")
+  from Q:\repos\ghcp-wt\g0004c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to "GHCP_EXTRA_CA_CERTS contains no certificate: Q:\.tools\.temp\ghcp-config-6a1f582ba7e049659db5e26ef8…"
+  but received "GHCP_EXTRA_CA_CERTS is not an absolute path: Q:\.tools\.temp\ghcp-config-6a1f582ba7e049659db5e26ef8…" which differs at index 20:
+                          ↓
+     "GHCP_EXTRA_CA_CERTS is not an absolute path: Q:"
+     "GHCP_EXTRA_CA_CERTS contains no certificate: Q:"
+                          ↑
+  
+  at Assert.That(exception!.Message).IsEqualTo($"{source} {reason}: {path}")
+    at Ghcp.CodecTests.UpstreamTrustAnchorsLoaderTests.RejectsBadBundlesWithOnlyTheSourcePathAndReason(String shape, String reason, CancellationToken ct) in /_/tests/Ghcp.CodecTests/UpstreamTrustAnchorsLoaderTests.cs:108
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed AcceptsOnlyCertificatesFromBoundedPemBundles(exactLimit, 1) (220ms)
+  [Test Failure] UpstreamTrustConfigurationException: GHCP_EXTRA_CA_CERTS is not an absolute path: Q:\.tools\.temp\ghcp-config-3230c89ac99f486a8772df74c13a7383\ca.pem
+  from Q:\repos\ghcp-wt\g0004c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] UpstreamTrustConfigurationException: GHCP_EXTRA_CA_CERTS is not an absolute path: Q:\.tools\.temp\ghcp-config-3230c89ac99f486a8772df74c13a7383\ca.pem
+    at Ghcp.Features.UpstreamDispatch.UpstreamTrustAnchors.LoadAsync(String path, String source, CancellationToken cancellationToken) in /_/src/Ghcp/Features/UpstreamDispatch/UpstreamTrustAnchors.cs:29
+    at Ghcp.CodecTests.UpstreamTrustAnchorsLoaderTests.AcceptsOnlyCertificatesFromBoundedPemBundles(String shape, Int32 expectedCount, CancellationToken ct) in /_/tests/Ghcp.CodecTests/UpstreamTrustAnchorsLoaderTests.cs:39
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed AcceptsOnlyCertificatesFromBoundedPemBundles(withPrivateKey, 1) (231ms)
+  [Test Failure] UpstreamTrustConfigurationException: GHCP_EXTRA_CA_CERTS is not an absolute path: Q:\.tools\.temp\ghcp-config-cd05bee2e0d047eaaa420639a83cc4b9\ca.pem
+  from Q:\repos\ghcp-wt\g0004c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] UpstreamTrustConfigurationException: GHCP_EXTRA_CA_CERTS is not an absolute path: Q:\.tools\.temp\ghcp-config-cd05bee2e0d047eaaa420639a83cc4b9\ca.pem
+    at Ghcp.Features.UpstreamDispatch.UpstreamTrustAnchors.LoadAsync(String path, String source, CancellationToken cancellationToken) in /_/src/Ghcp/Features/UpstreamDispatch/UpstreamTrustAnchors.cs:29
+    at Ghcp.CodecTests.UpstreamTrustAnchorsLoaderTests.AcceptsOnlyCertificatesFromBoundedPemBundles(String shape, Int32 expectedCount, CancellationToken ct) in /_/tests/Ghcp.CodecTests/UpstreamTrustAnchorsLoaderTests.cs:39
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed AcceptsOnlyCertificatesFromBoundedPemBundles(twoCertificates, 2) (258ms)
+  [Test Failure] UpstreamTrustConfigurationException: GHCP_EXTRA_CA_CERTS is not an absolute path: Q:\.tools\.temp\ghcp-config-bdb36c8a8deb4c43b56af1592409f075\ca.pem
+  from Q:\repos\ghcp-wt\g0004c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] UpstreamTrustConfigurationException: GHCP_EXTRA_CA_CERTS is not an absolute path: Q:\.tools\.temp\ghcp-config-bdb36c8a8deb4c43b56af1592409f075\ca.pem
+    at Ghcp.Features.UpstreamDispatch.UpstreamTrustAnchors.LoadAsync(String path, String source, CancellationToken cancellationToken) in /_/src/Ghcp/Features/UpstreamDispatch/UpstreamTrustAnchors.cs:29
+    at Ghcp.CodecTests.UpstreamTrustAnchorsLoaderTests.AcceptsOnlyCertificatesFromBoundedPemBundles(String shape, Int32 expectedCount, CancellationToken ct) in /_/tests/Ghcp.CodecTests/UpstreamTrustAnchorsLoaderTests.cs:39
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+Q:\repos\ghcp-wt\g0004c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) failed with 14 error(s) [+0/x14/?0] (1s 143ms)
+Exit code: 2
+
+  In process file artifacts produced:
+    - Q:\repos\ghcp-wt\g0004c\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
+
+Test run summary: Failed!
+  total: 14
+  failed: 14
+  succeeded: 0
+  skipped: 0
+  duration: 1s 490ms
+Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes

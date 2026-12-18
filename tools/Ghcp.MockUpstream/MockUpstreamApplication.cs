@@ -1,3 +1,5 @@
+using System.Net;
+using System.Security.Cryptography.X509Certificates;
 using Microsoft.Extensions.Logging;
 
 namespace Ghcp.MockUpstream;
@@ -6,12 +8,23 @@ public static class MockUpstreamApplication
 {
     public static WebApplication Create(
         MockUpstreamOptions options,
-        Action<WebApplicationBuilder>? configureBuilder)
+        Action<WebApplicationBuilder>? configureBuilder,
+        X509Certificate2? tlsLeaf = null)
     {
         ArgumentNullException.ThrowIfNull(options);
 
         WebApplicationBuilder builder = WebApplication.CreateSlimBuilder();
         builder.WebHost.UseUrls(BuildUrl(options.Port));
+        if (options.TlsPort is int tlsPort)
+        {
+            ArgumentNullException.ThrowIfNull(tlsLeaf);
+            builder.WebHost.ConfigureKestrel(server =>
+            {
+                server.Listen(IPAddress.Loopback, options.Port);
+                server.Listen(IPAddress.Loopback, tlsPort, listener => listener.UseHttps(tlsLeaf));
+            });
+        }
+
         configureBuilder?.Invoke(builder);
         builder.Logging.SetMinimumLevel(LogLevel.Warning);
 
@@ -30,7 +43,7 @@ public static class MockUpstreamApplication
         if (options.ConnectProxyPort is int proxyPort)
         {
             string logPath = options.ProxyLogPath ?? DefaultProxyLogPath(options, proxyPort);
-            proxy = MockConnectProxy.Start(proxyPort, logPath);
+            proxy = MockConnectProxy.Start(proxyPort, logPath, requiredSocksCredentials: options.RequiredSocksCredentials);
             builder.Services.AddSingleton(proxy);
         }
 

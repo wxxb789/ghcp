@@ -1,0 +1,57 @@
+commit: f318c874794e2ddd0e1b08b5f3bef6b0ae6be80f (dirty)
+command: env -u CI GHCP_TEST_EGRESS_DIR="Q:/repos/ghcp-wt/g0002b/artifacts/evidence/mut-0002b/host" NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet test tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release -p:RestoreLockedMode=true
+note: local equivalent of the mut/0002b branch: EgressViolationProbeTests calls TEST-NET-1 and catches every exception, so only the AfterEvery(Test) hook can fail it
+
+Running tests from Q:\repos\ghcp-wt\g0002b\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+failed NonLoopbackCallIsFlagged (550ms)
+  [Test Failure] TestExecutionException: AfterEvery(Test) hook failed: EGRESS Ghcp.HostTests.EgressViolationProbeTests.NonLoopbackCallIsFlagged -> tcp 192.0.2.1:9 (_OTHER)
+  from Q:\repos\ghcp-wt\g0002b\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] TestExecutionException: AfterEvery(Test) hook failed: EGRESS Ghcp.HostTests.EgressViolationProbeTests.NonLoopbackCallIsFlagged -> tcp 192.0.2.1:9 (_OTHER)
+    at TUnit.Engine.TestExecutor.ExecuteAsync(AbstractExecutableTest executableTest, TestInitializer testInitializer, CancellationToken cancellationToken, Nullable`1 testTimeout)
+    at TUnit.Engine.Services.TestExecution.TestCoordinator.ExecuteTestCoreAsync(AbstractExecutableTest test, CancellationToken cancellationToken)
+    at TUnit.Engine.Services.TestExecution.TestCoordinator.ExecuteTestCoreAsync(AbstractExecutableTest test, CancellationToken cancellationToken)
+  --->  AfterEvery(Test) hook failed: EGRESS Ghcp.HostTests.EgressViolationProbeTests.NonLoopbackCallIsFlagged -> tcp 192.0.2.1:9 (_OTHER)
+  --->  System.InvalidOperationException: EGRESS Ghcp.HostTests.EgressViolationProbeTests.NonLoopbackCallIsFlagged -> tcp 192.0.2.1:9 (_OTHER)
+    at Ghcp.TestEgress.TestEgressHooks.AfterTest(TestContext context) in Q:\repos\ghcp-wt\g0002b\tests\Ghcp.TestEgress\TestEgressHooks.cs:22
+    at TUnit.Generated.TUnit_HookRegistration.Ghcp_TestEgress_TestEgressHooks_AfterTest__TestContext_AfterEvery_Test_11560acb_Body(TestContext context, CancellationToken cancellationToken) in Q:\repos\ghcp-wt\g0002b\tests\Ghcp.TestEgress\obj\Release\net11.0\TUnit.Core.SourceGenerator\TUnit.Core.SourceGenerator.Generators.HookMetadataGenerator\Ghcp_TestEgress_TestEgressHooks_725150f0.Hooks.g.cs:128
+    at TUnit.Core.Hooks.HookBodyInvoker.InvokeAsync[T](Func`3 body, T context, CancellationToken cancellationToken)
+    at TUnit.Engine.Helpers.HookTimeoutHelper.<CreateTimeoutHookAction>g__CreateTimeoutHookActionAsync|1_0[T](StaticHookMethod`1 hook, T context, Int32 timeoutMs, CancellationToken cancellationToken)
+    at TUnit.Engine.Services.HookExecutor.ExecuteHookWithActivityAsync[TContext](NamedHookDelegate`1 hook, TContext context, CancellationToken cancellationToken)
+    at TUnit.Engine.Services.HookExecutor.ExecuteAfterTestHooksCoreAsync(AbstractExecutableTest test, Type testClassType, IReadOnlyList`1 afterEveryTestHooks, IReadOnlyList`1 cachedAfterTestHooks, CancellationToken cancellationToken)
+Q:\repos\ghcp-wt\g0002b\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) failed with 1 error(s) [+146/x1/?0] (1s 148ms)
+Exit code: 2
+
+  In process file artifacts produced:
+    - Q:\repos\ghcp-wt\g0002b\TestResults\Ghcp.HostTests-windows-net11.0-report.html
+
+Test run summary: Failed!
+  total: 147
+  failed: 1
+  succeeded: 146
+  skipped: 0
+  duration: 1s 656ms
+Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes
+EXIT=2
+== report
+{
+  "schema_version": 1,
+  "assembly": "Ghcp.TestEgress",
+  "detector": "activity",
+  "self_check": "passed",
+  "connects_total": 2,
+  "loopback_connects": 1,
+  "dns_lookups": 0,
+  "pending_connects": 0,
+  "violations": [
+    {
+      "test": "Ghcp.HostTests.EgressViolationProbeTests.NonLoopbackCallIsFlagged",
+      "kind": "connect",
+      "transport": "tcp",
+      "address": "192.0.2.1",
+      "port": 9,
+      "name": null,
+      "error": "_OTHER",
+      "elapsed_ms": 502.4017
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+commit: 4dfca6a5712a3ca6e8246ffcbd9eebf5c0411a15
+command: env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release -p:RestoreLockedMode=true -- --treenode-filter "/*/*/GhcpConfigResilienceTests/ALoneSurrogateInARefusedKeyIsTheControlledConfigurationError*" --output detailed --show-test-results all
+restored: src/Ghcp/Features/GhcpConfiguration/AccountRoutingSchema.cs:46
+Running tests from Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ALoneSurrogateInARefusedKeyIsTheControlledConfigurationError({"githubApiBaseUrl":"\uD800"}, config·json githubApiBaseUrl is invalid: the string for githubApiBaseUrl is not valid UTF-16) (50ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ALoneSurrogateInARefusedKeyIsTheControlledConfigurationError({"accountRouting":{"baseHostname":"b·localhost","defaultAccount":"a","hostnames":{"x·localhost":"\uD800"}}}, config·json accountRouting is invalid: the string for hostnames·x·localhost is not valid UTF-16) (49ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ALoneSurrogateInARefusedKeyIsTheControlledConfigurationError({"accountRouting":{"baseHostname":"b·localhost","defaultAccount":"a","hostnames":{"\uD800":"a"}}}, config·json accountRouting is invalid: a hostnames key is not valid UTF-16) (50ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ALoneSurrogateInARefusedKeyIsTheControlledConfigurationError({"m365":{"endpoint":"\uD800"}}, config·json m365 is invalid: the endpoint URL is not valid UTF-16) (50ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ALoneSurrogateInARefusedKeyIsTheControlledConfigurationError({"accountRouting":{"baseHostname":"\uD800","defaultAccount":"a"}}, config·json accountRouting is invalid: the string for baseHostname is not valid UTF-16) (49ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ALoneSurrogateInARefusedKeyIsTheControlledConfigurationError({"accountRouting":{"\uD800":1}}, config·json accountRouting is invalid: unrecognized key that is not valid UTF-16) (49ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ALoneSurrogateInARefusedKeyIsTheControlledConfigurationError({"m365":{"\uD800":1}}, config·json m365 is invalid: a key of m365 is not valid UTF-16) (49ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ALoneSurrogateInARefusedKeyIsTheControlledConfigurationError({"githubBaseUrl":"\uD800"}, config·json githubBaseUrl is invalid: the string for githubBaseUrl is not valid UTF-16) (49ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) passed [+8/x0/?0] (935ms)
+
+  In process file artifacts produced:
+    - Q:\repos\ghcp-wt\g0004\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
+
+Test run summary: Passed!
+  total: 8
+  failed: 0
+  succeeded: 8
+  skipped: 0
+  duration: 1s 315ms

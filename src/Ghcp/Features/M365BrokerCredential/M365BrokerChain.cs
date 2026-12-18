@@ -1,0 +1,215 @@
+using System.Collections.Concurrent;
+using Ghcp.Platform;
+
+namespace Ghcp.Features.M365BrokerCredential;
+
+internal sealed class M365BrokerChain(
+    IEnumerable<IM365TokenBroker> backends, TimeProvider time, M365BrokerTimeouts timeouts, CancellationToken stopping)
+{
+    private readonly Dictionary<string, IM365TokenBroker> registered = backends.ToDictionary(
+        backend => backend.Name, StringComparer.Ordinal);
+    private readonly ConcurrentDictionary<string, long> unhealthy = new(StringComparer.Ordinal);
+    private readonly ConcurrentDictionary<string, byte> installing = new(StringComparer.Ordinal);
+
+    internal async Task<IReadOnlyList<M365BackendStatus>> StatusAsync(M365BrokerOptions options, CancellationToken ct)
+    {
+        var states = new List<M365BackendStatus>();
+        foreach (string name in options.AuthBackends)
+        {
+            IM365TokenBroker backend = registered[name];
+            M365BrokerResult<M365BackendAvailability> result = await AvailabilityAsync(backend, ct);
+            M365BackendAvailability? availability = result.Value;
+            M365BackendInstallState install = backend.GetInstallState();
+            states.Add(new(name, availability?.Kind ?? M365AvailabilityKind.Unavailable,
+                (availability?.Cause ?? result.Failure?.Cause) is { } cause ? M365FailureText.Bound(cause) : null,
+                install.Cause is { } installCause ? install with { Cause = M365FailureText.Bound(installCause) } : install));
+        }
+
+        return states;
+    }
+
+    internal Task<M365BrokerResult<IReadOnlyList<M365BrokerAccount>>> AccountsAsync(
+        M365BrokerOptions options, CancellationToken ct) =>
+        RunAsync(options, PassKind.Accounts, ReadAccountsAsync, ct);
+
+    internal Task<M365BrokerResult<M365BrokerToken>> TokenAsync(
+        M365BrokerOptions options, Func<string?> readPin, Action<string> pin, CancellationToken ct) =>
+        RunAsync(options, PassKind.Silent, async (backend, token) =>
+        {
+            string? homeAccountId = readPin();
+            if (homeAccountId is null)
+            {
+                M365BrokerResult<IReadOnlyList<M365BrokerAccount>> accounts = await ReadAccountsAsync(backend, token);
+                if (accounts.Failure is { } failure)
+                {
+                    return M365BrokerResults.Fail<M365BrokerToken>(failure);
+                }
+
+                homeAccountId = M365AccountSelection.Select(accounts.Value!, options)?.HomeAccountId;
+                if (homeAccountId is null)
+                {
+                    return M365BrokerResults.Fail<M365BrokerToken>(M365FailureClass.NoUniqueAccount,
+                        "no unique account on the first ready backend");
+                }
+
+                pin(homeAccountId);
+            }
+
+            M365BrokerResult<M365BrokerToken> result = await M365BrokerDeadline.RunAsync(
+                callback => backend.AcquireSilentAsync(homeAccountId, callback), timeouts.Call, time, token);
+            return WithBackend(result, backend.Name);
+        }, ct);
+
+    internal Task<M365BrokerResult<M365BrokerToken>> SignInAsync(
+        M365BrokerOptions options, Func<string?> readPin, CancellationToken ct) =>
+        RunAsync(options, PassKind.Interactive, async (backend, token) =>
+        {
+            M365BrokerResult<IReadOnlyList<M365BrokerAccount>> accounts = await ReadAccountsAsync(backend, token);
+            if (accounts.Failure is { } failure)
+            {
+                return M365BrokerResults.Fail<M365BrokerToken>(failure);
+            }
+
+            string? homeAccountId = readPin();
+            M365BrokerAccount? selected = homeAccountId is null
+                ? M365AccountSelection.Select(accounts.Value!, options)
+                : accounts.Value!.FirstOrDefault(account => account.HomeAccountId == homeAccountId);
+            string? hint = selected is null && options.Selector is { } selector && selector.Contains('@')
+                ? selector
+                : null;
+            M365BrokerResult<M365BrokerToken> result = await M365BrokerDeadline.RunAsync(
+                callback => backend.SignInAsync(selected, hint, callback), timeouts.SignIn, time, token);
+            return WithBackend(result, backend.Name);
+        }, ct);
+
+    private async Task<M365BrokerResult<T>> RunAsync<T>(
+        M365BrokerOptions options, PassKind mode,
+        Func<IM365TokenBroker, CancellationToken, ValueTask<M365BrokerResult<T>>> operation,
+        CancellationToken cancellationToken) where T : class
+    {
+        using var cap = mode == PassKind.Silent ? new CancellationTokenSource(timeouts.Pass, time) : null;
+        using var pass = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, cap?.Token ?? default, stopping);
+        var entries = new List<M365BackendFailure>();
+        foreach (string name in options.AuthBackends)
+        {
+            if (pass.IsCancellationRequested)
+            {
+                return Fail<T>(entries, cap?.IsCancellationRequested == true
+                    ? M365FailureClass.Timeout : M365FailureClass.Cancelled);
+            }
+
+            if (mode == PassKind.Silent && unhealthy.TryGetValue(name, out long since))
+            {
+                if (time.GetElapsedTime(since) < timeouts.Unhealthy)
+                {
+                    entries.Add(new(name, M365FailureClass.Backend, null, "backend is temporarily unhealthy"));
+                    continue;
+                }
+
+                unhealthy.TryRemove(new KeyValuePair<string, long>(name, since));
+            }
+
+            IM365TokenBroker backend = registered[name];
+            M365BrokerResult<M365BackendAvailability> availability = await AvailabilityAsync(backend, pass.Token);
+            M365BrokerFailure failure;
+            bool called = availability.Value?.Kind == M365AvailabilityKind.Ready;
+            if (called)
+            {
+                M365BrokerResult<T> result = await operation(backend, pass.Token);
+                if (result.Value is not null)
+                {
+                    return result;
+                }
+
+                failure = result.Failure!;
+            }
+            else if (availability.Failure is { } unavailable)
+            {
+                failure = unavailable;
+            }
+            else
+            {
+                M365BackendAvailability state = availability.Value!;
+                if (state.Kind == M365AvailabilityKind.Installable && mode != PassKind.Accounts)
+                {
+                    StartInstall(backend);
+                }
+
+                failure = new(state.Kind == M365AvailabilityKind.Installable
+                    ? M365FailureClass.Installable : M365FailureClass.Unavailable, state.Code,
+                    state.Cause ?? "backend is not available");
+            }
+
+            if (cap?.IsCancellationRequested == true && !cancellationToken.IsCancellationRequested)
+            {
+                failure = new(M365FailureClass.Timeout, null, "broker pass deadline exceeded");
+            }
+
+            entries.Add(new(name, failure.Class, failure.Code, M365FailureText.Bound(failure.Cause)));
+            if (failure.Class is M365FailureClass.Backend or M365FailureClass.Timeout && mode != PassKind.Accounts)
+            {
+                unhealthy[name] = time.GetTimestamp();
+            }
+
+            if ((called && mode is PassKind.Interactive or PassKind.Accounts) ||
+                (mode == PassKind.Interactive && failure.Class is not (M365FailureClass.Unavailable or M365FailureClass.Installable)) ||
+                failure.Class is M365FailureClass.InteractionRequired or M365FailureClass.NoUniqueAccount or M365FailureClass.Cancelled ||
+                pass.IsCancellationRequested)
+            {
+                return Fail<T>(entries, failure.Class);
+            }
+        }
+
+        return Fail<T>(entries, mode == PassKind.Accounts ? M365FailureClass.Unavailable : null);
+    }
+
+    private static M365BrokerResult<T> Fail<T>(List<M365BackendFailure> entries, M365FailureClass? kind = null)
+        where T : class
+    {
+        kind ??= entries.All(entry => entry.Class is M365FailureClass.Unavailable or M365FailureClass.Installable)
+            ? M365FailureClass.Unavailable
+            : entries[^1].Class == M365FailureClass.Timeout ? M365FailureClass.Timeout : M365FailureClass.Backend;
+        return M365BrokerResults.Fail<T>(M365FailureText.Aggregate(kind.Value, entries));
+    }
+
+    private ValueTask<M365BrokerResult<M365BackendAvailability>> AvailabilityAsync(
+        IM365TokenBroker backend, CancellationToken ct) =>
+        M365BrokerDeadline.RunAsync(async token =>
+            M365BrokerResults.Success<M365BackendAvailability>(await backend.GetAvailabilityAsync(token)),
+            timeouts.Call, time, ct);
+
+    private async ValueTask<M365BrokerResult<IReadOnlyList<M365BrokerAccount>>> ReadAccountsAsync(
+        IM365TokenBroker backend, CancellationToken ct)
+    {
+        M365BrokerResult<IReadOnlyList<M365BrokerAccount>> result = await M365BrokerDeadline.RunAsync(
+            backend.ListAccountsAsync, timeouts.Call, time, ct);
+        return result.Value is { } accounts
+            ? M365BrokerResults.Success<IReadOnlyList<M365BrokerAccount>>(M365AccountSelection.Deduplicate(accounts))
+            : result;
+    }
+
+    private void StartInstall(IM365TokenBroker backend)
+    {
+        if (installing.TryAdd(backend.Name, 0))
+        {
+            _ = Task.Run(async () =>
+            {
+                try
+                {
+                    await backend.InstallAsync(stopping);
+                }
+                finally
+                {
+                    installing.TryRemove(backend.Name, out _);
+                }
+            });
+        }
+    }
+
+    private static M365BrokerResult<M365BrokerToken> WithBackend(M365BrokerResult<M365BrokerToken> result, string backend) =>
+        result.Value is { } token
+            ? M365BrokerResults.Success<M365BrokerToken>(new(token.Value, token.ExpiresAt, backend))
+            : result;
+
+    private enum PassKind { Accounts, Silent, Interactive }
+}

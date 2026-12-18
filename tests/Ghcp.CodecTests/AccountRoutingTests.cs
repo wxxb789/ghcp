@@ -12,6 +12,7 @@ public sealed class AccountRoutingTests
     [Arguments("""{"baseHostname":127,"defaultAccount":"x"}""")]
     [Arguments("""{"baseHostname":"a.localhost","defaultAccount":"x","hostnames":{"a.localhost":"y"}}""")]
     [Arguments("""{"baseHostname":"a.localhost","defaultAccount":"x","hostnames":{"A.localhost":"y","a.localhost.":"z"}}""")]
+    [Arguments("""{"baseHostname":"base.localhost","defaultAccount":"x","hostnames":{"A.localhost":"y","a.localhost.":"z"}}""")]
     [Arguments("""{"baseHostname":"127.0.0.1","defaultAccount":"x"}""")]
     [Arguments("""{"baseHostname":"127.1","defaultAccount":"x"}""")]
     [Arguments("""{"baseHostname":"foo.123","defaultAccount":"x"}""")]

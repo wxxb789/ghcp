@@ -30,6 +30,7 @@ packages to nuget.org only (`packageSourceMapping`).
 | `System.Security.Cryptography.ProtectedData` | `Platform/Windows` credential protector | DPAPI CurrentUser envelope for stored token values; thin P/Invoke wrapper, AOT-safe; referenced only by the Windows implementation. |
 | `Microsoft.Extensions.TimeProvider.Testing` | `tests/Ghcp.CodecTests`, `tests/Ghcp.HostTests` (test-only) | `FakeTimeProvider` for deterministic device-flow polling, refresh schedules, retry backoff and expiry tests; never referenced by product code. |
 | `TUnit` | `tests/*` | See test strategy. |
+| `TUnit.Core` | `tests/Ghcp.TestEgress`, `tests/Ghcp.TestEgress.Canary` | Hook attributes and `TestContext` only (the detector never runs tests). Central pin equal to `TUnit` 1.94.1. |
 | `Microsoft.AspNetCore.TestHost` | `tests/Ghcp.HostTests` only | `TestServer` for the in-memory host (JIT only). |
 | `BenchmarkDotNet` | `bench/Ghcp.Benchmarks` | Micro benchmarks (JIT and NativeAOT toolchains); never referenced by product code. |
 
@@ -108,9 +109,10 @@ field pins pnpm): `svelte` 5.x, `vite`, `@sveltejs/vite-plugin-svelte`, `typescr
     computes the pinterface IIDs (WinRT SHA-1 v5 algorithm), and compares them with the constants. Off
     Windows it is skipped and reported as skipped. Excluded by name: `IWebAuthenticationCoreManagerInterop`
     `{F4B8E804-811E-4436-B69C-44CB67B72084}` and its `RequestTokenForWindowAsync` /
-    `RequestTokenWithWebAccountForWindowAsync` slots. That is a classic COM interface from the Windows SDK
-    header `webauthenticationcoremanagerinterop.h` (10.0.26100), not in any winmd. Those constants cite
-    the header, and only the external interactive transcript covers them.
+    `RequestTokenWithWebAccountForWindowAsync` slots. The interface is not in any winmd; it inherits
+    `IInspectable`, so the methods occupy zero-based slots 6 and 7. CodecTests derive the IID and slots
+    from Windows SDK 10.0.26100's `um/WebAuthenticationCoreManagerInterop.h` (or a pinned excerpt)
+    and exercise both function-pointer signatures through the fake WinRT layer.
   - *Ownership and threading* (`WinRtHString`, `WinRtRef` disposable wrappers):
     - ghcp deletes every HSTRING it creates after the call, and deletes out-HSTRINGs after reading them;
     - every out-interface is released by the caller;
@@ -452,8 +454,19 @@ field pins pnpm): `svelte` 5.x, `vite`, `@sveltejs/vite-plugin-svelte`, `typescr
   with `RequestVersionOrLower` (HTTPS negotiates h2 via ALPN, plain-HTTP mock stays 1.1). The
   GitHub token exchange (`github` client) intentionally stays on the HTTP/1.1 default. `HttpCompletionOption.ResponseHeadersRead`
   everywhere. Goal 0004c's optional `extraCaCertsPath` (env `GHCP_EXTRA_CA_CERTS`, PEM bundle) adds trust
-  anchors for upstream TLS through `SslClientAuthenticationOptions.CertificateChainPolicy`
-  (`CustomTrustStore` + system roots); it never disables validation. Overall timeouts come from
+  anchors for upstream TLS through a `RemoteCertificateValidationCallback` on the shared upstream
+  handler: `SslPolicyErrors.None` is accepted as is (OS roots), and exactly
+  `RemoteCertificateChainErrors` is re-validated by an `X509Chain` built from a clone of the platform
+  policy (`chain.ChainPolicy.Clone()`, which keeps serverAuth EKU, revocation and the peer's
+  intermediates), changing only `TrustMode = CustomRootTrust` and `CustomTrustStore = anchors`.
+  Every other error is rejected. Only `CopilotHttpClientSetup` builds upstream handlers. `CertificateChainPolicy` stays null, because a custom-root
+  policy alone would drop the system roots. It never disables validation and never touches an OS store.
+  The bundle reader checks the file type on Unix before opening it and again on the descriptor,
+  using nonblocking open so a FIFO cannot hang startup. The platform reader gets the normalized
+  Unix stat layout from the .NET runtime PAL because no public BCL API exposes the `st_mode`
+  file-type bits (`FileAttributes` exposes only directory/symlink/read-only/hidden and
+  `File.GetUnixFileMode` returns permission bits only); `RegularFileReaderTests` pins the regular,
+  directory, FIFO, device and symlink outcomes on every RID. Overall timeouts come from
   `UpstreamTimeoutPolicy` via linked `CancellationTokenSource`, not `HttpClient.Timeout`.
 - **Zero-copy I/O.** Request bodies via `Request.BodyReader` into `ArrayPool<byte>` buffers (size
   cap from options); responses written to `HttpResponse.BodyWriter`; upstream bodies read with
@@ -487,8 +500,10 @@ xUnit v3 on MTP; only the AOT test run is lost (the AOT binary smoke stays).
 
 | Project | Runs as | Contents | References |
 |---|---|---|---|
-| `tests/Ghcp.CodecTests` | JIT (`test`) and NativeAOT (`test --aot`) | IR codecs, `JsonStreamRewriter` + patch ops, per-wire patch lists, `SseFrameReader`, fidelity/selector, `JsonText` escapes | `Ghcp` (as library), TUnit; **no TestHost** |
-| `tests/Ghcp.HostTests` | JIT only | in-memory host: `GhcpApplication.Create(options)` + `UseTestServer()`, mock upstream in-process via `TestServer.CreateHandler()` as the named clients' primary handler; queue/refresh scenarios with `FakeTimeProvider` | `Ghcp`, `Ghcp.MockUpstream`, TestHost, TUnit |
+| `tests/Ghcp.CodecTests` | JIT (`test`) and NativeAOT (`test --aot`) | IR codecs, `JsonStreamRewriter` + patch ops, per-wire patch lists, `SseFrameReader`, fidelity/selector, `JsonText` escapes; the egress classifier and pending-rule unit tests | `Ghcp` (as library), `Ghcp.TestEgress`, TUnit; **no TestHost** |
+| `tests/Ghcp.HostTests` | JIT only | in-memory host: `GhcpApplication.Create(options)` + `UseTestServer()`, mock upstream in-process via `TestServer.CreateHandler()` as the named clients' primary handler; queue/refresh scenarios with `FakeTimeProvider` | `Ghcp`, `Ghcp.MockUpstream`, `Ghcp.TestEgress`, TestHost, TUnit |
+| `tests/Ghcp.TestEgress` | library, loaded by every test process (JIT and AOT) | process-wide `ActivityListener` detector, `EgressClassifier`, `InFlightTracker` pending rule, TUnit hooks and the JSON report | TUnit.Core only |
+| `tests/Ghcp.TestEgress.Canary` | JIT and NativeAOT via `test-egress`; every test `[Explicit]` | loopback-clean, TEST-NET-1 carve-out, never-stopped connect and denied-mode reverse DNS; proves the detector fires | TUnit, `Ghcp.TestEgress` |
 | harness `smoke` | published binaries per RID | fixed request script against published `ghcp` + mock (chat non-stream + stream, health, models, error statuses, dashboard 200 when UI embedded) | - |
 | `ui` (Vitest) / `ui-e2e` (Playwright) | pnpm | component tests; e2e against the AOT binary + mock | - |
 

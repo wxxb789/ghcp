@@ -29,7 +29,6 @@ public static class GhcpOptionsResolver
             .ReadAsync(configFilePath, warn, cancellationToken);
 
         WritePendingKeysWarning(file, warn);
-        WritePendingEnvironmentWarning(environment, warn);
 
         return new GhcpOptions
         {
@@ -49,7 +48,6 @@ public static class GhcpOptionsResolver
                 file.GitHubApiBaseUrl,
                 "githubApiBaseUrl",
                 GhcpApiBaseUrl.Default,
-                githubBase: false,
                 environment),
             GitHubBaseUrl = ResolveBaseUrl(
                 inputs.GitHubBaseUrl,
@@ -58,9 +56,9 @@ public static class GhcpOptionsResolver
                 file.GitHubBaseUrl,
                 "githubBaseUrl",
                 GhcpApiBaseUrl.DefaultGitHubBase,
-                githubBase: true,
                 environment),
             EditorVersionUrl = ResolveEditorVersionUrl(file, environment, warn),
+            ExtraCaCertsPath = ResolveFallback(environment, GhcpEnvironment.ExtraCaCerts, file.ExtraCaCertsPath),
             EditorVersionLocalProbe = file.EditorVersionLocalProbe is { } probe
                 ? new Sourced<bool>(probe, GhcpOptionSource.ConfigFile)
                 : new Sourced<bool>(true, GhcpOptionSource.Default),
@@ -83,15 +81,6 @@ public static class GhcpOptionsResolver
         if (pending.Count > 0)
         {
             warn($"config.json keys not applied yet: {string.Join(", ", pending)}");
-        }
-    }
-
-    public static void WritePendingEnvironmentWarning(IPlatformEnvironment environment, Action<string> warn)
-    {
-        string? extraCaCerts = environment.GetVariable(GhcpEnvironment.ExtraCaCerts);
-        if (!string.IsNullOrEmpty(extraCaCerts))
-        {
-            warn($"{GhcpEnvironment.ExtraCaCerts} is not applied yet (Goal 0004c); extra trust anchors are ignored.");
         }
     }
 
@@ -159,37 +148,34 @@ public static class GhcpOptionsResolver
         string? fileValue,
         string fileKey,
         string defaultValue,
-        bool githubBase,
         IPlatformEnvironment environment)
     {
         if (cliValue is not null)
         {
-            return new Sourced<Uri>(ParseBaseUrl(cliValue, cliLabel, githubBase, usage: true), GhcpOptionSource.CommandLine);
+            return new Sourced<Uri>(ParseBaseUrl(cliValue, cliLabel, usage: true), GhcpOptionSource.CommandLine);
         }
 
         string? environmentValue = environment.GetVariable(environmentName);
         if (environmentValue is not null)
         {
             return new Sourced<Uri>(
-                ParseBaseUrl(environmentValue, environmentName, githubBase, usage: true),
+                ParseBaseUrl(environmentValue, environmentName, usage: true),
                 GhcpOptionSource.Environment);
         }
 
         if (fileValue is not null)
         {
             return new Sourced<Uri>(
-                ParseBaseUrl(fileValue, "config.json " + fileKey, githubBase, usage: false),
+                ParseBaseUrl(fileValue, "config.json " + fileKey, usage: false),
                 GhcpOptionSource.ConfigFile);
         }
 
-        return new Sourced<Uri>(ParseBaseUrl(defaultValue, "default", githubBase, usage: false), GhcpOptionSource.Default);
+        return new Sourced<Uri>(ParseBaseUrl(defaultValue, "default", usage: false), GhcpOptionSource.Default);
     }
 
-    private static Uri ParseBaseUrl(string text, string label, bool githubBase, bool usage)
+    private static Uri ParseBaseUrl(string text, string label, bool usage)
     {
-        bool ok = githubBase
-            ? GhcpApiBaseUrl.TryCreateGitHubBase(text, label, out Uri? uri, out string? error)
-            : GhcpApiBaseUrl.TryCreate(text, label, out uri, out error);
+        bool ok = GhcpApiBaseUrl.TryCreate(text, label, out Uri? uri, out string? error);
 
         if (ok)
         {

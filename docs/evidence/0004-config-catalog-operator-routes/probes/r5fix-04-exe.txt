@@ -1,0 +1,21 @@
+exe: Q:/repos/ghcp-wt/g0004/artifacts/publish/win-x64/ghcp.exe (win-x64 AOT, final gate publish)
+GHCP_HOME: isolated temp dir; loopback only (--github-api-base-url/--github-base-url http://127.0.0.1:9)
+
+editorVersionUrl | exit | stdout SECRETPW | stderr SECRETPW | dumped line
+C:\u:SECRETPW@x | 1 | 0 | 0 | OK ghcp: debug: editorVersionUrl=<redacted> (environment)
+\\host\u:SECRETPW@x | 1 | 0 | 0 | OK ghcp: debug: editorVersionUrl=<redacted> (environment)
+news:u:SECRETPW@x | 1 | 0 | 0 | OK ghcp: debug: editorVersionUrl=<redacted> (environment)
+foo:u:SECRETPW@x | 1 | 0 | 0 | OK ghcp: debug: editorVersionUrl=<redacted> (environment)
+urn:u:SECRETPW | 1 | 0 | 0 | OK ghcp: debug: editorVersionUrl=<redacted> (environment)
+user:SECRETPW@proxy.example.com:8080 | 1 | 0 | 0 | OK ghcp: debug: editorVersionUrl=<redacted> (environment)
+/u:SECRETPW@host/x | 1 | 0 | 0 | OK ghcp: debug: editorVersionUrl=<redacted> (environment)
+https://u:x@h/x?token=SECRETPW | 1 | 0 | 0 | OK ghcp: debug: editorVersionUrl=https://***@h/x?<redacted> (environment)
+https://h/x#SECRETPW | 1 | 0 | 0 | OK ghcp: debug: editorVersionUrl=https://h/x#<redacted> (environment)
+https://u:SECRETPW@editor.test/x | 1 | 0 | 0 | OK ghcp: debug: editorVersionUrl=https://***@editor.test/x (environment)
+https://h:8443/p | 1 | 0 | 0 | OK ghcp: debug: editorVersionUrl=https://h:8443/p (environment)
+https://u:SECRETPW@[::1]:8443/x | 1 | 0 | 0 | OK ghcp: debug: editorVersionUrl=https://***@[::1]:8443/x (environment)
+https://u:SECRETPW@[bad/a@b | 1 | 0 | 0 | OK ghcp: debug: editorVersionUrl=<redacted> (environment)
+https://u:SECRETPW@[bad?q=a@b | 1 | 0 | 0 | OK ghcp: debug: editorVersionUrl=<redacted> (environment)
+@SECRETPW | 1 | 0 | 0 | OK ghcp: debug: editorVersionUrl=<redacted> (environment)
+
+all 15 rows ok (exit 1, 0 SECRETPW on stdout and stderr, exact dumped line): True

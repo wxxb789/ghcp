@@ -108,23 +108,28 @@ public static class CheckUsageCommand
         }
 
         IWebProxy? proxy = null;
+        UpstreamTrustAnchors? loadedAnchors;
         try
         {
             if (options.UpstreamProxyMode.Value == UpstreamProxyMode.Environment)
             {
                 proxy = EnvProxy.Create(environment);
             }
+
+            loadedAnchors = await UpstreamTrustAnchors.LoadAsync(
+                options.ExtraCaCertsPath.Value, options.ExtraCaCertsPathLabel, cancellationToken);
         }
-        catch (GhcpConfigurationException ex)
+        catch (Exception ex) when (ex is GhcpConfigurationException or UpstreamTrustConfigurationException)
         {
             consoleError.WriteLine("ghcp: " + ex.Message);
             return 1;
         }
 
+        using UpstreamTrustAnchors? trustAnchors = loadedAnchors;
         var services = new ServiceCollection();
         PlatformRegistration.AddGhcpPlatform(services, environment, timeProvider);
-        CopilotHttpClientSetup.AddGitHubClient(services, primaryHandlerFactory, proxy, configureSocketsHandler);
-        CopilotHttpClientSetup.AddEditorVersionClient(services, primaryHandlerFactory, proxy, configureSocketsHandler);
+        CopilotHttpClientSetup.AddUpstreamClients(
+            services, primaryHandlerFactory, proxy, configureSocketsHandler, trustAnchors);
         if (processLauncherOverride is not null)
         {
             services.AddSingleton(processLauncherOverride);

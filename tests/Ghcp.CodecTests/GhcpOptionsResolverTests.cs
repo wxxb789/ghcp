@@ -15,9 +15,10 @@ public sealed class GhcpOptionsResolverTests
         await Assert.That(options.AccountType.Value).IsEqualTo("individual");
         await Assert.That(options.Verbose.Value).IsFalse();
         await Assert.That(options.UpstreamProxyMode.Value).IsEqualTo(UpstreamProxyMode.Off);
-        await Assert.That(options.GitHubApiBaseUrl.Value.AbsoluteUri).IsEqualTo(GhcpApiBaseUrl.Default);
-        await Assert.That(options.GitHubBaseUrl.Value.AbsoluteUri).IsEqualTo(GhcpApiBaseUrl.DefaultGitHubBase);
-        await Assert.That(options.EditorVersionUrl.Value).IsEqualTo(GhcpOptionsResolver.DefaultEditorVersionUrl);
+        await Assert.That(options.GitHubApiBaseUrl.Value.AbsoluteUri).IsEqualTo("https://api.github.com/");
+        await Assert.That(options.GitHubBaseUrl.Value.AbsoluteUri).IsEqualTo("https://github.com/");
+        await Assert.That(options.EditorVersionUrl.Value).IsEqualTo(
+            "https://aur.archlinux.org/cgit/aur.git/plain/PKGBUILD?h=visual-studio-code-bin");
         await Assert.That(options.EditorVersionLocalProbe.Value).IsTrue();
         await Assert.That(options.ModelFallback.ClaudeOpus.Value).IsNull();
         await Assert.That(warnings.Count).IsEqualTo(0);
@@ -223,6 +224,32 @@ public sealed class GhcpOptionsResolverTests
     }
 
     [Test]
+    public async Task ExtraCaCertsPathUsesEnvironmentThenFileWithoutPendingWarning()
+    {
+        const string config = """{"extraCaCertsPath":"/file.pem"}""";
+        (GhcpOptions file, List<string> fileWarnings) = await ResolveAsync(
+            config, vars: [(GhcpEnvironment.ExtraCaCerts, "")]);
+        await Assert.That(fileWarnings.Count).IsEqualTo(0);
+        await Assert.That(file.ExtraCaCertsPath).IsEqualTo(new Sourced<string?>("/file.pem", GhcpOptionSource.ConfigFile));
+
+        (GhcpOptions env, List<string> envWarnings) = await ResolveAsync(
+            config, vars: [(GhcpEnvironment.ExtraCaCerts, "/env.pem")]);
+        await Assert.That(envWarnings.Count).IsEqualTo(0);
+        await Assert.That(env.ExtraCaCertsPath).IsEqualTo(new Sourced<string?>("/env.pem", GhcpOptionSource.Environment));
+    }
+
+    [Test]
+    [Arguments("""{"extraCaCertsPath":5}""")]
+    [Arguments("""{"extraCaCertsPath":""}""")]
+    public async Task InvalidExtraCaCertsFieldWarnsAndFallsBackToNone(string config)
+    {
+        (GhcpOptions options, List<string> warnings) = await ResolveAsync(config);
+        await Assert.That(options.ExtraCaCertsPath.Value).IsNull();
+        await Assert.That(warnings.Count).IsEqualTo(1);
+        await Assert.That(warnings[0]).Contains("extraCaCertsPath");
+    }
+
+    [Test]
     public async Task EditorVersionUrlAcceptsOffHttpsAndLoopbackHttpFromEitherSource()
     {
         (GhcpOptions off, _) = await ResolveAsync(
@@ -276,26 +303,6 @@ public sealed class GhcpOptionsResolverTests
         await Assert.That(error!.Message.Contains(GhcpEnvironment.EditorVersionUrl, StringComparison.Ordinal)).IsTrue();
         await Assert.That(error.Message.Contains("u:p", StringComparison.Ordinal)).IsFalse();
         await Assert.That(error.Message.Contains(value, StringComparison.Ordinal)).IsFalse();
-    }
-
-    [Test]
-    public async Task ExtraCaCertsPathIsReportedPendingInFileAndEnvironment()
-    {
-        (_, List<string> fileWarnings) = await ResolveAsync("""{"extraCaCertsPath":"/secret/ca.pem"}""");
-        await Assert.That(fileWarnings.Count).IsEqualTo(1);
-        await Assert.That(fileWarnings[0]).IsEqualTo("config.json keys not applied yet: extraCaCertsPath (0004c)");
-
-        (_, List<string> envWarnings) = await ResolveAsync(
-            config: null,
-            vars: [(GhcpEnvironment.ExtraCaCerts, "/secret/ca.pem")]);
-        await Assert.That(envWarnings.Count).IsEqualTo(1);
-        await Assert.That(envWarnings[0]).Contains("GHCP_EXTRA_CA_CERTS");
-        await Assert.That(envWarnings[0]).Contains("0004c");
-        await Assert.That(envWarnings[0].Contains("/secret/ca.pem", StringComparison.Ordinal)).IsFalse();
-
-        (_, List<string> invalidWarnings) = await ResolveAsync("""{"extraCaCertsPath":5}""");
-        await Assert.That(invalidWarnings.Count).IsEqualTo(1);
-        await Assert.That(invalidWarnings[0]).Contains("extraCaCertsPath: expected a string");
     }
 
     private static async Task<(GhcpOptions Options, List<string> Warnings)> ResolveAsync(

@@ -1,0 +1,7 @@
+commit: 1e3eb00b88cfb04710d3fa311c0c8b1fab71a86d
+command: dotnet fsi build.fsx self-test --filter trust-guard.fail-snapshot-other-receiver
+mutation: .harness/fixtures/trust-guard/fail-snapshot-other-receiver/tests/Ghcp.HostTests/Platform/TrustStoreSnapshot.cs:11
+-         var s = store;
++         var s = new object();
+FAIL trust-guard.fail-snapshot-other-receiver (0 findings)
+SELF-TEST: FAIL

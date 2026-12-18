@@ -1,0 +1,5 @@
+commit: 1e3eb00b88cfb04710d3fa311c0c8b1fab71a86d
+command: dotnet fsi build.fsx self-test --filter trust-guard.fail-unicode-escape-tests
+restored: .harness/fixtures/trust-guard/fail-unicode-escape-tests/tests/Ghcp.CodecTests/Probe.cs:6
+PASS trust-guard.fail-unicode-escape-tests (TRUST.unicode-escape)
+SELF-TEST: PASS (1 cases)

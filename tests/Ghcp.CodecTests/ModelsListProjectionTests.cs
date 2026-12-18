@@ -9,9 +9,9 @@ public sealed class ModelsListProjectionTests
     private const string CatalogJson =
         """
         {"data":[
-          {"id":"claude-opus-5.5","vendor":"Anthropic","name":"Claude Opus 5.5","supported_endpoints":["/chat/completions","/v1/messages","/responses"],"capabilities":{"supports":{"tool_calls":true,"vision":true}}},
-          {"id":"claude-sonnet-5","name":"Claude Sonnet 5","supported_endpoints":["/chat/completions"]},
-          {"id":"claude-sonnet-4.5","vendor":null,"name":"Claude Sonnet 4.5","supported_endpoints":[]}
+          {"id":"claude-opus-5.5","vendor":"Anthropic","name":"Claude Opus 5.5"},
+          {"id":"claude-sonnet-5","name":"Claude Sonnet 5"},
+          {"id":"claude-sonnet-4.5","vendor":null,"name":"Claude Sonnet 4.5"}
         ]}
         """;
 
@@ -71,11 +71,6 @@ public sealed class ModelsListProjectionTests
             if (entry.TryGetProperty("name", out JsonElement name))
             {
                 model.Name = name.Clone();
-            }
-
-            if (entry.TryGetProperty("supported_endpoints", out JsonElement endpoints))
-            {
-                model.SupportedEndpoints = endpoints.EnumerateArray().Select(e => e.GetString()!).ToList();
             }
 
             models.Add(model);

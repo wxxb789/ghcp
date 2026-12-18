@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Sockets;
 using System.Text;
 using Ghcp.Features.AuthCommand;
+using Ghcp.Features.GhcpConfiguration;
 using Ghcp.Hosting;
 using Ghcp.MockUpstream;
 
@@ -9,10 +10,6 @@ namespace Ghcp.HostTests;
 
 public sealed class ConfigCommandTests
 {
-    // `start` initializes the catalog (and exchanges the token) before it binds, so a test that gets
-    // that far must point the GitHub API at loopback: the default would be a real api.github.com call.
-    private const string LoopbackUpstream = "http://127.0.0.1:1/";
-
     [Test]
     public async Task StartAndAuthRefuseANonEmptyGheDomain()
     {
@@ -56,7 +53,7 @@ public sealed class ConfigCommandTests
     [Test, Timeout(15_000)]
     public async Task AuthIgnoresValidAccountRouting(CancellationToken ct)
     {
-        string home = NewTempDirectory();
+        string home = HostFixture.NewTempDirectory("ghcp-configcmd");
         var requestedPaths = new List<string>();
         try
         {
@@ -123,11 +120,7 @@ public sealed class ConfigCommandTests
             """{"accountRouting":{"baseHostname":"bad host!","defaultAccount":"x"}}""",
             "auth",
             "--account",
-            "work",
-            "--github-base-url",
-            LoopbackUpstream,
-            "--github-api-base-url",
-            LoopbackUpstream);
+            "work");
         (int baseExit, _, string baseError) = await RunAsync(
             """{"githubBaseUrl":"ftp://h"}""",
             "auth",
@@ -214,15 +207,91 @@ public sealed class ConfigCommandTests
     }
 
     [Test]
+    [Arguments("https://editor.test/x", "https://editor.test/x")]
+    [Arguments("https://h:8443/p", "https://h:8443/p")]
+    [Arguments("https://editor.test/x?token=SECRETPW", "https://editor.test/x?<redacted>")]
+    public async Task VerboseDumpMasksEditorVersionUrlOnBothStreams(string value, string expected)
+    {
+        await using HostMockServer mock = await HostMockServer.StartAsync(
+            acceptedGitHubToken: "ghu_FAKE_VERBOSE_SECRET_0003");
+        await using var occupied = new OccupiedPort();
+        (int exitCode, string output, string error) = await RunAsync(
+            null,
+            new Dictionary<string, string>
+            {
+                [GhcpEnvironment.EditorVersionUrl] = value,
+            },
+            "start",
+            "--verbose",
+            "--github-token",
+            "ghu_FAKE_VERBOSE_SECRET_0003",
+            "--port",
+            occupied.Port.ToString(),
+            "--github-api-base-url",
+            mock.Url,
+            "--github-base-url",
+            mock.Url);
+
+        await Assert.That(exitCode).IsEqualTo(1);
+        await Assert.That(error).Contains($"editorVersionUrl={expected} (environment)");
+        await Assert.That(error.Contains("SECRETPW", StringComparison.Ordinal)).IsFalse();
+        await Assert.That(output.Contains("SECRETPW", StringComparison.Ordinal)).IsFalse();
+    }
+
+    [Test]
+    [Arguments("https://u:SECRETPW@editor.test/x")]
+    [Arguments("https://u:SECRETPW@[bad/a@b")]
+    [Arguments("https://u:SECRETPW@[bad?q=a@b")]
+    [Arguments("@SECRETPW")]
+    [Arguments(@"C:\u:SECRETPW@x")]
+    [Arguments(@"\\host\u:SECRETPW@x")]
+    [Arguments("/u:SECRETPW@host/x")]
+    [Arguments("foo:u:SECRETPW@x")]
+    [Arguments("news:u:SECRETPW@x")]
+    [Arguments("urn:u:SECRETPW")]
+    [Arguments("user:SECRETPW@proxy.example.com:8080")]
+    [Arguments("https://u:x@h/x?token=SECRETPW")]
+    [Arguments("https://h/x#SECRETPW")]
+    public async Task InvalidEnvironmentEditorVersionUrlExitsTwoWithoutEchoingTheValue(string value)
+    {
+        await using HostMockServer mock = await HostMockServer.StartAsync(
+            acceptedGitHubToken: "ghu_FAKE_VERBOSE_SECRET_0003");
+        await using var occupied = new OccupiedPort();
+        (int exitCode, string output, string error) = await RunAsync(
+            null,
+            new Dictionary<string, string>
+            {
+                [GhcpEnvironment.EditorVersionUrl] = value,
+            },
+            "start",
+            "--verbose",
+            "--github-token",
+            "ghu_FAKE_VERBOSE_SECRET_0003",
+            "--port",
+            occupied.Port.ToString(),
+            "--github-api-base-url",
+            mock.Url,
+            "--github-base-url",
+            mock.Url);
+
+        await Assert.That(exitCode).IsEqualTo(2);
+        await Assert.That(error).Contains(GhcpEnvironment.EditorVersionUrl + ":");
+        await Assert.That(error.Contains("SECRETPW", StringComparison.Ordinal)).IsFalse();
+        await Assert.That(output.Contains("SECRETPW", StringComparison.Ordinal)).IsFalse();
+    }
+
+    [Test]
     public async Task VerboseDumpTagsTheStoreTokenSource()
     {
         await using HostMockServer mock = await HostMockServer.StartAsync();
         await using var occupied = new OccupiedPort();
-        string home = NewTempDirectory();
+        string home = HostFixture.NewTempDirectory("ghcp-configcmd");
         try
         {
             await HostStoreFixture.WriteStoredCredentialAsync(home, MockCredentials.GitHubToken);
-            var environment = new TestHostEnvironment(home, new() { ["GHCP_HOME"] = home });
+            var environment = new TestHostEnvironment(
+                home,
+                new() { ["GHCP_HOME"] = home, ["GHCP_EDITOR_VERSION_URL"] = "off" });
             using var output = new StringWriter();
             using var error = new StringWriter();
 
@@ -264,11 +333,16 @@ public sealed class ConfigCommandTests
         await Assert.That(error.Contains("gho_FAKE_LEGACY_0001", StringComparison.Ordinal)).IsFalse();
     }
 
+    private static Task<(int ExitCode, string Output, string Error)> RunAsync(
+        string? config,
+        params string[] args) => RunAsync(config, variables: null, args);
+
     private static async Task<(int ExitCode, string Output, string Error)> RunAsync(
         string? config,
+        Dictionary<string, string>? variables,
         params string[] args)
     {
-        string home = NewTempDirectory();
+        string home = HostFixture.NewTempDirectory("ghcp-configcmd");
         try
         {
             if (config is not null)
@@ -276,9 +350,20 @@ public sealed class ConfigCommandTests
                 File.WriteAllText(Path.Combine(home, "config.json"), config);
             }
 
-            var environment = new TestHostEnvironment(
-                home,
-                new() { ["GHCP_HOME"] = home, ["GHCP_EDITOR_VERSION_URL"] = "off" });
+            var values = new Dictionary<string, string>(StringComparer.Ordinal)
+            {
+                ["GHCP_HOME"] = home,
+                ["GHCP_EDITOR_VERSION_URL"] = "off",
+            };
+            if (variables is not null)
+            {
+                foreach ((string name, string value) in variables)
+                {
+                    values[name] = value;
+                }
+            }
+
+            var environment = new TestHostEnvironment(home, values);
             using var output = new StringWriter();
             using var error = new StringWriter();
 
@@ -289,13 +374,6 @@ public sealed class ConfigCommandTests
         {
             Directory.Delete(home, recursive: true);
         }
-    }
-
-    private static string NewTempDirectory()
-    {
-        string directory = Path.Combine(Path.GetTempPath(), $"ghcp-configcmd-{Guid.NewGuid():N}");
-        Directory.CreateDirectory(directory);
-        return directory;
     }
 
     private static HttpResponseMessage Json(string body) =>

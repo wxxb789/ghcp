@@ -1,0 +1,5 @@
+commit: 1e3eb00b88cfb04710d3fa311c0c8b1fab71a86d
+command: dotnet fsi build.fsx self-test --filter trust-guard.fail-extension-open
+restored: .harness/fixtures/trust-guard/fail-extension-open/src/Ghcp/Features/Probe/Probe.cs:5
+PASS trust-guard.fail-extension-open (TRUST.shadow-trust-type, TRUST.allowlist-missing)
+SELF-TEST: PASS (1 cases)

@@ -49,8 +49,9 @@ Windows protected DACL, or missing owner mode bits on Unix. `ghcp debug` reports
   `WebTokenResponse` property. Failures surface only as a failure class, a backend name, a numeric code
   (msalruntime status/error code/tag, or the WAM provider error) and a bounded, token-masked cause. The
   msalruntime error `context` string is never logged (it may contain account data). Usernames appear
-  only in the dashboard account picker (ghc-proxy parity), never in logs. `--show-token` does not apply
-  to M365 tokens.
+  in `ghcp m365 accounts` and the dashboard account picker (ghc-proxy parity), never in logs.
+  `ghcp m365 login` opens the desktop WAM UI and, like `ghcp m365 token`, prints only the serving
+  backend, token length and expiry. `--show-token` does not apply to M365 tokens.
 - ghcp never changes `PATH`. At startup `Platform/Windows` sets
   `SetDefaultDllDirectories(LOAD_LIBRARY_SEARCH_SYSTEM32 | LOAD_LIBRARY_SEARCH_USER_DIRS)`, so
   `msalruntime`'s own bare-name `LoadLibrary*` calls and imports never search the exe directory, the CWD
@@ -172,7 +173,7 @@ Node's `NODE_USE_ENV_PROXY`. With `Environment`, the upstream `SocketsHttpHandle
 `UseProxy = true` with per-URL `proxy-from-env` semantics: lowercase variables take precedence,
 the scheme-specific proxy takes precedence over `ALL_PROXY`, and `NO_PROXY` can bypass either.
 An unparsable proxy value or unsupported scheme fails startup naming the variable, not its value;
-there is no direct fallback. Goal 0004 accepts `http` and `https`; SOCKS5 support lands in 0004c.
+there is no direct fallback. `http` and `https` select HTTP proxying; `socks5` and `socks` select SOCKS5.
 With `Off`, `UseProxy = false` and proxy env vars are ignored.
 
 The override options below are also ghcp-only `config.json` keys of the same name (except
@@ -184,7 +185,7 @@ The override options below are also ghcp-only `config.json` keys of the same nam
 | `githubBaseUrl` (`GHCP_GITHUB_BASE_URL`) | `https://github.com` (or GHE) | same rule; used for device-flow endpoints |
 | `editorVersionUrl` (`GHCP_EDITOR_VERSION_URL`) | ghc-proxy's PKGBUILD URL | `https` URL or `http` to a loopback host; `off` disables the remote lookup. An invalid CLI/env value exits 2 naming the variable; an invalid file value warns and keeps the default key-by-key like other resilient keys. Query is allowed (AUR `PKGBUILD?h=`), user info and fragments are not, and no message echoes the value |
 | `editorVersionLocalProbe` | `true` | JSON boolean (local `code --version` + VS Code `package.json` candidates); a package.json value with a non-printable-ASCII character is skipped, never sent as a header |
-| `extraCaCertsPath` (`GHCP_EXTRA_CA_CERTS`) | none | Goal 0004c: PEM bundle adds trust anchors for every upstream client without replacing system roots or disabling validation. A missing, unreadable or certificate-less file exits 1 naming the key or variable. |
+| `extraCaCertsPath` (`GHCP_EXTRA_CA_CERTS`) | none | Absolute path to a readable regular PEM file, at most 1 MiB. Adds trust anchors for upstream origins without replacing system roots or disabling validation. `start` and `auth` exit 1 on a bad bundle, naming the key or variable. `NODE_EXTRA_CA_CERTS` is not read. |
 | `runtimeStatsEndpoint` (`--runtime-stats`) | off | when on, loopback-only `GET /_ghcp/runtime-stats` (performance.md M4) |
 
 `githubApiBaseUrl` and `githubBaseUrl` carry the GitHub token and device codes, so they are not resilient keys.
@@ -193,9 +194,18 @@ A non-string JSON value or a string that fails these checks is rejected when rea
 naming the file key. An invalid CLI or env value exits 2, naming the flag or variable. Errors never echo user
 info, and invalid values never fall back to another source or to the default host.
 
-All overrides are logged (values only, never secrets) at startup with `--verbose`. M365 endpoints
+All overrides are logged at startup with `--verbose`. A URL is printed from an allowlist of components, never
+from its original text: scheme, `***@` for any user info, the IDN host (bracketed for IPv6), a non-default
+port, the path, and `?<redacted>` or `#<redacted>` for a query or fragment. Only an absolute `http`/`https`
+URL is shown at all: a relative value, a file or UNC path, an opaque scheme (`urn:`, `news:`, `mailto:`) or a
+value that does not parse is printed as `<redacted>` with its source, never echoed even partially. No string
+scan can locate a credential outside a hierarchical authority, so the dump fails closed. M365 endpoints
 keep ghc-proxy's Microsoft-host allowlist (authenticated SSRF defense). Tests never reach the
-internet: every base URL in HostTests and smoke points at the mock.
+internet: every base URL in HostTests and smoke points at the mock. Goal 0002b enforces this in-process (`tests/Ghcp.TestEgress`) and
+with the offline `egress-deny` CI job. The single carve-out is the `[Explicit]` canary suite
+`tests/Ghcp.TestEgress.Canary`: a TCP SYN to TEST-NET-1 `192.0.2.1:9` (RFC 5737, never routed) with a
+500 ms timeout, used to prove that the guard fires. Its reverse-DNS case runs only inside the
+offline job.
 
 ## Repository hygiene
 

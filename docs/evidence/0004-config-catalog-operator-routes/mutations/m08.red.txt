@@ -1,0 +1,144 @@
+commit: 83ef7c154a501c7b8cff2dc68f1d8298a1782072
+command: env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 timeout 240 dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release -p:RestoreLockedMode=true -- --treenode-filter "/*/*/M365ConfigurationTests/*" --output detailed --show-test-results all
+mutation: src/Ghcp/Features/GhcpConfiguration/ConfigFileReader.cs:81
+-             ParseHardFailKey(raw, "m365", hardFailValues);
++             // ParseHardFailKey(raw, "m365", hardFailValues);
+
+Running tests from Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed GheDomainIsKeptForTheCommandRefusal (81ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ValidObjectKeepsUnknownSubKeysAndDeduplicatesEndpoints (96ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+failed InvalidEndpointFailsNamingTheKey("http://loki·delve·office·com/api/v1/llmapi") (117ms)
+  [Test Failure] AssertionException: Expected to not be null
+but received null
+
+at Assert.That(error).IsNotNull()
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to not be null
+  but received null
+  
+  at Assert.That(error).IsNotNull()
+    at Ghcp.CodecTests.M365ConfigurationTests.InvalidEndpointFailsNamingTheKey(String endpoint) in Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\M365ConfigurationTests.cs:22
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed InvalidEndpointFailsNamingTheKey("https://evil·test/api/v1/llmapi") (114ms)
+  [Test Failure] AssertionException: Expected to not be null
+but received null
+
+at Assert.That(error).IsNotNull()
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to not be null
+  but received null
+  
+  at Assert.That(error).IsNotNull()
+    at Ghcp.CodecTests.M365ConfigurationTests.InvalidEndpointFailsNamingTheKey(String endpoint) in Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\M365ConfigurationTests.cs:22
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed InvalidEndpointFailsNamingTheKey("https://xoffice·com/api/v1/llmapi") (114ms)
+  [Test Failure] AssertionException: Expected to not be null
+but received null
+
+at Assert.That(error).IsNotNull()
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to not be null
+  but received null
+  
+  at Assert.That(error).IsNotNull()
+    at Ghcp.CodecTests.M365ConfigurationTests.InvalidEndpointFailsNamingTheKey(String endpoint) in Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\M365ConfigurationTests.cs:22
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed InvalidEndpointFailsNamingTheKey("https://evilmicrosoft·com/api/v1/llmapi") (113ms)
+  [Test Failure] AssertionException: Expected to not be null
+but received null
+
+at Assert.That(error).IsNotNull()
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to not be null
+  but received null
+  
+  at Assert.That(error).IsNotNull()
+    at Ghcp.CodecTests.M365ConfigurationTests.InvalidEndpointFailsNamingTheKey(String endpoint) in Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\M365ConfigurationTests.cs:22
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed InvalidEndpointFailsNamingTheKey("https://microsoft·com·evil·test/api/v1/llmapi") (114ms)
+  [Test Failure] AssertionException: Expected to not be null
+but received null
+
+at Assert.That(error).IsNotNull()
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to not be null
+  but received null
+  
+  at Assert.That(error).IsNotNull()
+    at Ghcp.CodecTests.M365ConfigurationTests.InvalidEndpointFailsNamingTheKey(String endpoint) in Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\M365ConfigurationTests.cs:22
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed InvalidEndpointFailsNamingTheKey("https://notoffice·com/api/v1/llmapi") (114ms)
+  [Test Failure] AssertionException: Expected to not be null
+but received null
+
+at Assert.That(error).IsNotNull()
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to not be null
+  but received null
+  
+  at Assert.That(error).IsNotNull()
+    at Ghcp.CodecTests.M365ConfigurationTests.InvalidEndpointFailsNamingTheKey(String endpoint) in Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\M365ConfigurationTests.cs:22
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed InvalidEndpointFailsNamingTheKey(42) (114ms)
+  [Test Failure] AssertionException: Expected to not be null
+but received null
+
+at Assert.That(error).IsNotNull()
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to not be null
+  but received null
+  
+  at Assert.That(error).IsNotNull()
+    at Ghcp.CodecTests.M365ConfigurationTests.InvalidEndpointFailsNamingTheKey(String endpoint) in Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\M365ConfigurationTests.cs:22
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed InvalidEndpointFailsNamingTheKey("https://loki·delve·office·com/api/v1/llmapi#f") (114ms)
+  [Test Failure] AssertionException: Expected to not be null
+but received null
+
+at Assert.That(error).IsNotNull()
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to not be null
+  but received null
+  
+  at Assert.That(error).IsNotNull()
+    at Ghcp.CodecTests.M365ConfigurationTests.InvalidEndpointFailsNamingTheKey(String endpoint) in Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\M365ConfigurationTests.cs:22
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed InvalidEndpointFailsNamingTheKey("https://loki·delve·office·com/api/v1/llmapi?x=1") (112ms)
+  [Test Failure] AssertionException: Expected to not be null
+but received null
+
+at Assert.That(error).IsNotNull()
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to not be null
+  but received null
+  
+  at Assert.That(error).IsNotNull()
+    at Ghcp.CodecTests.M365ConfigurationTests.InvalidEndpointFailsNamingTheKey(String endpoint) in Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\M365ConfigurationTests.cs:22
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed InvalidEndpointFailsNamingTheKey("https://u:p@loki·delve·office·com/api/v1/llmapi") (113ms)
+  [Test Failure] AssertionException: Expected to not be null
+but received null
+
+at Assert.That(error).IsNotNull()
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to not be null
+  but received null
+  
+  at Assert.That(error).IsNotNull()
+    at Ghcp.CodecTests.M365ConfigurationTests.InvalidEndpointFailsNamingTheKey(String endpoint) in Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\M365ConfigurationTests.cs:22
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+Q:\repos\ghcp-wt\g0004\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) failed with 10 error(s) [+2/x10/?0] (1s 437ms)
+Exit code: 2
+
+  In process file artifacts produced:
+    - Q:\repos\ghcp-wt\g0004\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
+
+Test run summary: Failed!
+  total: 12
+  failed: 10
+  succeeded: 2
+  skipped: 0
+  duration: 2s 025ms
+Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes

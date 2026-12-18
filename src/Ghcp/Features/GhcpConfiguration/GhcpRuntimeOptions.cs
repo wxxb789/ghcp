@@ -1,5 +1,6 @@
 using System.Net;
 using Ghcp.Features.CopilotRequestHeaders;
+using Ghcp.Features.UpstreamDispatch;
 
 namespace Ghcp.Features.GhcpConfiguration;
 
@@ -28,9 +29,9 @@ public sealed class GhcpRuntimeOptions
 
     public IWebProxy? UpstreamProxy { get; init; }
 
-    public TimeSpan? ShutdownTimeout { get; init; }
+    public UpstreamTrustAnchors? TrustAnchors { get; init; }
 
-    public GhcpOptions? Resolved { get; init; }
+    public TimeSpan? ShutdownTimeout { get; init; }
 
     public Func<HttpMessageHandler>? PrimaryHandlerFactory { get; init; }
 

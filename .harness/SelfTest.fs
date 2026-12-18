@@ -53,6 +53,14 @@ module SelfTest =
           "platform-guard", "fail-using-alias", "R9.os-check-outside-platform"
           "platform-guard", "fail-nested-platform", "R9.os-check-outside-platform"
           "platform-guard", "fail-directive", "R9.platform-directive"
+          "platform-guard", "fail-interop", "R9.interop-outside-platform"
+          "platform-guard", "fail-broker-name", "R9.broker-type"
+          "platform-guard", "fail-broker-seam", "R9.broker-seam"
+          "dependency-guard", "fail-project", "DEPEND.prohibited-source"
+          "dependency-guard", "fail-central", "DEPEND.prohibited-source"
+          "dependency-guard", "fail-lock", "DEPEND.prohibited-source"
+          "dependency-guard", "fail-targets", "DEPEND.prohibited-source"
+          "dependency-guard", "fail-csharp", "DEPEND.prohibited-source"
           "slice-deps-guard", "fail-unlisted", "SLICE.unlisted-dependency"
           "slice-deps-guard", "fail-unqualified", "SLICE.unlisted-dependency"
           "slice-deps-guard", "fail-global-using", "SLICE.unlisted-dependency"
@@ -69,6 +77,32 @@ module SelfTest =
           "workflow-guard", "fail-flow-telemetry", "WF.telemetry-env"
           "workflow-guard", "fail-rids", "WF.tier1-rids"
           "workflow-guard", "fail-pin", "WF.setup-dotnet-pin"
+          "workflow-guard", "fail-egress-missing", "WF.egress-deny-job"
+          "workflow-guard", "fail-egress-continue", "WF.egress-deny-job"
+          "workflow-guard", "fail-egress-no-unshare", "WF.egress-deny-job"
+          "workflow-guard", "fail-egress-no-setpriv", "WF.egress-deny-job"
+          "workflow-guard", "fail-testingplatform-telemetry", "WF.telemetry-env"
+          "workflow-guard", "fail-shallow-guards", "WF.guards-full-history"
+          "workflow-guard", "fail-no-evidence-base", "WF.guards-full-history"
+          "egress-guard", "fail-detector-missing", "EGRESS.detector-missing"
+          "evidence-guard", "fail-log-missing", "MUT.log-missing"
+          "evidence-guard", "fail-log-name", "MUT.log-name"
+          "evidence-guard", "fail-not-run", "MUT.not-run"
+          "evidence-guard", "fail-orphan-log", "MUT.orphan-log"
+          "evidence-guard", "fail-format", "MUT.format"
+          "evidence-guard", "fail-single-change", "MUT.single-change"
+          "evidence-guard", "fail-mutation-cell", "MUT.mutation-cell"
+          "evidence-guard", "fail-commit-unknown", "MUT.commit-unknown"
+          "evidence-guard", "fail-old-text", "MUT.old-text"
+          "evidence-guard", "fail-header-mismatch", "MUT.header-mismatch"
+          "evidence-guard", "fail-test-name", "MUT.test-name"
+          "evidence-guard", "fail-red-not-failed", "MUT.red-not-failed"
+          "evidence-guard", "fail-green-not-passed", "MUT.green-not-passed"
+          "evidence-guard", "fail-duplicate-output", "MUT.duplicate-output"
+          "evidence-guard", "fail-size", "MUT.size"
+          "evidence-guard", "fail-noncanonical-table", "MUT.noncanonical-table"
+          "evidence-guard", "fail-lifecycle", "MUT.lifecycle"
+          "evidence-guard", "fail-base-unresolved", "MUT.base-unresolved"
           "filetype-guard", "fail-script", "FT.script"
           "filetype-guard", "fail-output", "FT.generated-directory"
           "lockfile-guard", "fail-missing-lock", "LOCK.missing-lockfile"
@@ -390,6 +424,228 @@ module SelfTest =
            sprintf "%d rows, %d chars" rows.Length rendered.Length)
           ("bench.load-result-file", fst oversizedResult, snd oversizedResult) ]
 
+    /// Each canned report must be rejected: missing, self-check failed, a violation, a pending connect,
+    /// and two reports for one process.
+    let private egressReportCases (root: string) : (string * bool * string) list =
+        let directory = fixtureRoot root "egress-guard" "report"
+
+        let rejects (caseName: string) (fixture: string) : string * bool * string =
+            match TestEgress.evaluateDirectory (Path.Combine(directory, fixture)) with
+            | Error message -> caseName, true, message
+            | Ok summary -> caseName, false, sprintf "accepted report %s" summary.File
+
+        [ rejects "egress-report.missing" "missing"
+          rejects "egress-report.self-check-failed" "self-check-failed"
+          rejects "egress-report.one-violation" "one-violation"
+          rejects "egress-report.one-pending" "one-pending"
+          rejects "egress-report.two-reports" "two-reports" ]
+
+    let private writeFixtureFile (root: string) (relative: string) (content: string) : unit =
+        let path = Path.Combine(root, relative.Replace('/', Path.DirectorySeparatorChar))
+        Directory.CreateDirectory(Repo.parentDirectory path) |> ignore
+        File.WriteAllText(path, content)
+
+    let private runGit (root: string) (arguments: string list) : string =
+        let result = Proc.runCaptureIn root "git" arguments
+
+        if result.ExitCode <> 0 then
+            failwithf "git %s failed (%d): %s" (String.concat " " arguments) result.ExitCode (Output.combined result.Stdout result.Stderr)
+
+        result.Stdout.Trim()
+
+    let private copyDirectory (source: string) (destination: string) : unit =
+        Directory.CreateDirectory destination |> ignore
+
+        for file in Directory.EnumerateFiles(source, "*", SearchOption.AllDirectories) do
+            let target = Path.Combine(destination, Path.GetRelativePath(source, file))
+            Directory.CreateDirectory(Repo.parentDirectory target) |> ignore
+            File.Copy(file, target, true)
+
+    let private evidenceTempTree (label: string) : string =
+        Path.Combine(Path.GetTempPath(), "ghcp-evidence-" + label + "-" + Guid.NewGuid().ToString("N"))
+
+    let private deleteTreeIfPresent (tree: string) : unit =
+        if Directory.Exists tree then
+            try
+                for file in Directory.EnumerateFiles(tree, "*", SearchOption.AllDirectories) do
+                    let attributes = File.GetAttributes file
+
+                    if attributes.HasFlag FileAttributes.ReadOnly then
+                        File.SetAttributes(file, attributes &&& ~~~FileAttributes.ReadOnly)
+
+                Directory.Delete(tree, recursive = true)
+            with _ ->
+                ()
+
+    let private initGitTree (root: string) : unit =
+        writeFixtureFile root ".harness/evidence-legacy.txt" "# no legacy evidence in this history\n"
+        runGit root [ "init"; "-q"; "-b"; "main" ] |> ignore
+
+    let private commitAll (root: string) (subject: string) : string =
+        runGit root [ "add"; "-A" ] |> ignore
+        runGit root [ "-c"; "user.name=fixture"; "-c"; "user.email=fixture@example.invalid"; "commit"; "-q"; "-m"; subject ] |> ignore
+        runGit root [ "rev-parse"; "HEAD" ]
+
+    let private withEvidenceBase (value: string option) (action: unit -> 'a) : 'a =
+        let previous = Environment.GetEnvironmentVariable "GHCP_EVIDENCE_BASE"
+
+        match value with
+        | Some text -> Environment.SetEnvironmentVariable("GHCP_EVIDENCE_BASE", text)
+        | None -> Environment.SetEnvironmentVariable("GHCP_EVIDENCE_BASE", null)
+
+        try action()
+        finally
+            match previous with
+            | null -> Environment.SetEnvironmentVariable("GHCP_EVIDENCE_BASE", null)
+            | text -> Environment.SetEnvironmentVariable("GHCP_EVIDENCE_BASE", text)
+
+    let private evidenceRulesAt (tree: string) : string list =
+        EvidenceGuard.scan tree |> List.map (fun finding -> finding.Rule)
+
+    let private scanEvidenceFixture (root: string) (caseName: string) (subject: string) : string list =
+        let tree = evidenceTempTree caseName
+        try
+            copyDirectory (fixtureRoot root "evidence-guard" caseName) tree
+            initGitTree tree
+            commitAll tree subject |> ignore
+            withEvidenceBase None (fun () -> evidenceRulesAt tree)
+        finally
+            deleteTreeIfPresent tree
+
+    let private scanOldTextFixture (root: string) : string list =
+        let tree = evidenceTempTree "old-text"
+        try
+            copyDirectory (fixtureRoot root "evidence-guard" "fail-old-text") tree
+            initGitTree tree
+            let redPath = Path.Combine(tree, "docs", "evidence", "fail-old-text", "mutations", "old.red.txt")
+            let greenPath = Path.Combine(tree, "docs", "evidence", "fail-old-text", "mutations", "old.green.txt")
+            let redText = File.ReadAllText redPath
+            let greenText = File.ReadAllText greenPath
+            File.Delete redPath
+            File.Delete greenPath
+            let sourceCommit = commitAll tree "chore: source"
+            File.WriteAllText(redPath, redText.Replace("PLACEHOLDER_COMMIT", sourceCommit))
+            File.WriteAllText(greenPath, greenText.Replace("PLACEHOLDER_COMMIT", sourceCommit))
+            commitAll tree "chore: logs" |> ignore
+            withEvidenceBase None (fun () -> evidenceRulesAt tree)
+        finally
+            deleteTreeIfPresent tree
+
+    let private evidenceGuardCaseRules (root: string) (caseName: string) : string list =
+        match caseName with
+        | "fail-base-unresolved" ->
+            withEvidenceBase (Some "no-such-ref")
+                (fun () -> evidenceRulesAt (fixtureRoot root "evidence-guard" caseName))
+        | "fail-old-text" -> scanOldTextFixture root
+        | _ ->
+            withEvidenceBase None (fun () -> evidenceRulesAt (fixtureRoot root "evidence-guard" caseName))
+
+    let private frozenAtHeadRules () : string list =
+        let tree = evidenceTempTree "frozen-head"
+        try
+            writeFixtureFile tree ".harness/Fixture.fs" "let value = 1\n"
+            writeFixtureFile tree ".harness/evidence-frozen.txt" "# base\n"
+            writeFixtureFile tree "goals/0044-frozen-head-fixture.md" "# 0044\n\nStatus: Done\n"
+            writeFixtureFile tree "docs/design.md"
+                "# design\n\n| Goal | Title | Status | Prerequisite |\n|---|---|---|---|\n| [0044](../goals/0044-frozen-head-fixture.md) | Fixture | Done | none |\n"
+            initGitTree tree
+            let baseCommit = commitAll tree "chore: base"
+            writeFixtureFile tree ".harness/evidence-frozen.txt" "0044-frozen-head-fixture\n"
+            writeFixtureFile tree "docs/evidence/0044-frozen-head-fixture.md"
+                "## Mutation proofs\n\n| Id | Mutation | Test | Red log | Green log | Result |\n|---|---|---|---|---|---|\n| `case` | `.harness/Fixture.fs:1` changes the value | `harness:fixture.case` | [red](0044-frozen-head-fixture/mutations/case.red.txt) | [green](0044-frozen-head-fixture/mutations/case.green.txt) | red |\n"
+            writeFixtureFile tree "docs/evidence/0044-frozen-head-fixture/mutations/case.red.txt"
+                (sprintf "commit: %s\ncommand: dotnet fsi build.fsx self-test\nmutation: .harness/Fixture.fs:1\n- let value = 2\n+ let value = 3\n\nFAIL fixture.case (detail)\nSELF-TEST: FAIL (1 cases)\n" baseCommit)
+            writeFixtureFile tree "docs/evidence/0044-frozen-head-fixture/mutations/case.green.txt"
+                (sprintf "commit: %s\ncommand: dotnet fsi build.fsx self-test\nrestored: .harness/Fixture.fs:1\n\nPASS fixture.case (detail)\nSELF-TEST: PASS (1 cases)\n" baseCommit)
+            commitAll tree "chore: head" |> ignore
+            withEvidenceBase (Some baseCommit) (fun () -> evidenceRulesAt tree)
+        finally
+            deleteTreeIfPresent tree
+
+    let private squashHistory () : string list * string list =
+        let tree = evidenceTempTree "squash"
+        try
+            writeFixtureFile tree "README.md" "fixture\n"
+            initGitTree tree
+            let baseCommit = commitAll tree "chore: base"
+            writeFixtureFile tree ".harness/Fixture.fs" "let value = 1\n"
+            let logCommit = commitAll tree "chore: branch log commit"
+            writeFixtureFile tree ".harness/Fixture.fs" "let value = 2\n"
+            writeFixtureFile tree "goals/0042-squash-goal.md" "# 0042\n\nStatus: Done\n"
+            writeFixtureFile tree "docs/design.md"
+                "# design\n\n| Goal | Title | Status | Prerequisite |\n|---|---|---|---|\n| [0042](../goals/0042-squash-goal.md) | Fixture | Done | none |\n"
+            writeFixtureFile tree "docs/evidence/0042-squash-goal.md"
+                "## Mutation proofs\n\n| Id | Mutation | Test | Red log | Green log | Result |\n|---|---|---|---|---|---|\n| `case` | `.harness/Fixture.fs:1` changes the value | `harness:fixture.case` | [red](0042-squash-goal/mutations/case.red.txt) | [green](0042-squash-goal/mutations/case.green.txt) | red |\n"
+            writeFixtureFile tree "docs/evidence/0042-squash-goal/mutations/case.red.txt"
+                (sprintf "commit: %s\ncommand: dotnet fsi build.fsx self-test\nmutation: .harness/Fixture.fs:1\n- let value = 1\n+ let value = 9\n\nFAIL fixture.case (detail)\nSELF-TEST: FAIL (1 cases)\n" logCommit)
+            writeFixtureFile tree "docs/evidence/0042-squash-goal/mutations/case.green.txt"
+                (sprintf "commit: %s\ncommand: dotnet fsi build.fsx self-test\nrestored: .harness/Fixture.fs:1\n\nPASS fixture.case (detail)\nSELF-TEST: PASS (1 cases)\n" logCommit)
+            commitAll tree "chore: branch edit" |> ignore
+            writeFixtureFile tree ".harness/evidence-frozen.txt" "0042-squash-goal\n"
+            runGit tree [ "add"; "-A" ] |> ignore
+            runGit tree [ "reset"; "--soft"; baseCommit ] |> ignore
+            runGit tree [ "-c"; "user.name=fixture"; "-c"; "user.email=fixture@example.invalid"; "commit"; "-q"; "-m"; "feat: Goal 0042 squash goal (#9)" ] |> ignore
+            let squashCommit = runGit tree [ "rev-parse"; "HEAD" ]
+            let withSquash = withEvidenceBase (Some squashCommit) (fun () -> evidenceRulesAt tree)
+            let withParent = withEvidenceBase (Some baseCommit) (fun () -> evidenceRulesAt tree)
+            withSquash, withParent
+        finally
+            deleteTreeIfPresent tree
+
+    let private bootstrapCase () : bool * string =
+        let tree = evidenceTempTree "bootstrap"
+        try
+            writeFixtureFile tree "goals/0041-merged-goal.md" "# 0041\n\nStatus: Done\n"
+            writeFixtureFile tree "goals/0042-unmerged-goal.md" "# 0042\n\nStatus: Done\n"
+            writeFixtureFile tree "docs/design.md"
+                "# design\n\n| Goal | Title | Status | Prerequisite |\n|---|---|---|---|\n| [0041](../goals/0041-merged-goal.md) | Merged | Done | none |\n| [0042](../goals/0042-unmerged-goal.md) | Unmerged | Done | none |\n"
+            initGitTree tree
+            let baseCommit = commitAll tree "feat: Goal 0041 merged goal (#8)"
+            writeFixtureFile tree ".harness/evidence-frozen.txt" "0041-merged-goal\n0042-unmerged-goal\n"
+            commitAll tree "docs: freeze list" |> ignore
+            let baseInfo = withEvidenceBase (Some baseCommit) (fun () -> EvidenceLifecycle.resolveBase tree)
+            let frozen, bootstrap = EvidenceLifecycle.frozenFor tree baseInfo
+            let rules = withEvidenceBase (Some baseCommit) (fun () -> evidenceRulesAt tree)
+            frozen = [ "0041-merged-goal" ] && bootstrap && rules.IsEmpty,
+            sprintf "frozen=[%s] bootstrap=%b rules=[%s]" (String.concat ", " frozen) bootstrap (String.concat ", " rules)
+        finally
+            deleteTreeIfPresent tree
+
+    let private evidenceExtraCases (root: string) : (string * bool * string) list =
+        let staticRules caseName =
+            withEvidenceBase None (fun () -> evidenceRulesAt (fixtureRoot root "evidence-guard" caseName))
+
+        let testNameCase caseName =
+            let rules = staticRules caseName
+            caseName, List.contains "MUT.test-name" rules, formatRules rules
+
+        let frozenRules = frozenAtHeadRules ()
+        let squashSquash, squashParent = squashHistory ()
+        let mergedRules = scanEvidenceFixture root "fail-lifecycle-merged-not-done" "feat: Goal 0042 x (#9)"
+        let doneNoteRules = staticRules "fail-lifecycle-done-note"
+        let missingRules = staticRules "fail-lifecycle-0001-missing"
+        let bootstrapPassed, bootstrapDetail = bootstrapCase ()
+
+        [ testNameCase "fail-test-name-no-args"
+          testNameCase "fail-test-name-args-differ"
+          testNameCase "fail-test-name-class-unconfirmed"
+          ("evidence-guard.fail-frozen-at-head-only",
+           List.contains "MUT.old-text" frozenRules && not (List.contains "MUT.commit-unknown" frozenRules),
+           formatRules frozenRules)
+          ("evidence-guard.squash-history",
+           squashSquash.IsEmpty && List.contains "MUT.commit-unknown" squashParent,
+           sprintf "squash=[%s] parent=[%s]" (formatRules squashSquash) (formatRules squashParent))
+          ("evidence-guard.fail-lifecycle-merged-not-done",
+           List.contains "MUT.lifecycle" mergedRules,
+           formatRules mergedRules)
+          ("evidence-guard.fail-lifecycle-done-note",
+           List.contains "MUT.lifecycle" doneNoteRules,
+           formatRules doneNoteRules)
+          ("evidence-guard.fail-lifecycle-0001-missing",
+           List.contains "MUT.lifecycle" missingRules,
+           formatRules missingRules)
+          ("evidence-guard.bootstrap", bootstrapPassed, bootstrapDetail) ]
+
     let run (root: string) : SelfTestResult list =
         let results = ResizeArray<SelfTestResult>()
         let locTree = createLocFixtures ()
@@ -406,6 +662,8 @@ module SelfTest =
 
             let namingRules (caseName: string) =
                 NamingGuard.scan (fixtureRoot root "naming" caseName) |> List.map (fun finding -> finding.Rule)
+
+            let evidenceCases = SelfTestEvidence.cases root
 
             let locPass = locRules "pass"
             record "loc.pass" locPass.IsEmpty (formatRules locPass)
@@ -440,14 +698,46 @@ module SelfTest =
             let fixtureMirror = namingRules "fail-fixture-mirror"
             record "naming.fixture-mirror" (List.contains "R7.fixture-mirror" fixtureMirror) (formatRules fixtureMirror)
 
-            for guard, caseName, rule in guardExpectations do
-                let rules = GuardRegistry.scanTree (fixtureRoot root guard caseName) guard |> List.map (fun finding -> finding.Rule)
+            for guard, caseName, rule in guardExpectations @ SelfTestTrust.trustExpectations do
+                let rules =
+                    if guard = "evidence-guard" then
+                        evidenceGuardCaseRules root caseName
+                    else
+                        GuardRegistry.scanTree (fixtureRoot root guard caseName) guard
+                        |> List.map (fun finding -> finding.Rule)
+
                 record (sprintf "%s.%s" guard caseName) (List.contains rule rules) (formatRules rules)
 
             for guard in GuardRegistry.names do
                 if guard <> "loc-guard" && guard <> "naming-guard" then
-                    let rules = GuardRegistry.scanTree (fixtureRoot root guard "pass") guard |> List.map (fun finding -> finding.Rule)
-                    record (sprintf "%s.pass" guard) rules.IsEmpty (formatRules rules)
+                    let rules =
+                        if guard = "evidence-guard" then
+                            scanEvidenceFixture root "pass" "chore: evidence fixture"
+                        else
+                            GuardRegistry.scanTree (fixtureRoot root guard "pass") guard
+                            |> List.map (fun finding -> finding.Rule)
+
+                    let ownedPassCases =
+                        if guard = "evidence-guard" then evidenceCases |> List.filter SelfTestEvidence.provesPass
+                        else []
+                    let errors =
+                        ownedPassCases |> List.choose (fun (name, passed, detail) ->
+                            if passed then None else Some(name + ": " + detail))
+                    record (sprintf "%s.pass" guard) (rules.IsEmpty && errors.IsEmpty)
+                        (String.concat "; " (formatRules rules :: errors))
+
+            let binaries = Path.Combine(locTree, "dependency-binaries")
+            Directory.CreateDirectory binaries |> ignore
+            for filename, prohibited in
+                [ "msalruntime.dll", true; "MSALRUNTIME_ARM64.DLL", true
+                  "Microsoft.Identity.Client.dll", true; "Microsoft.IdentityModel.Tokens.dll", false ] do
+                let path = Path.Combine(binaries, filename)
+                File.WriteAllBytes(path, [| 0uy |])
+                let findings = DependencyGuard.binaryFindings binaries
+                record ("dependency-guard.binaries." + filename)
+                    ((findings |> List.map (fun finding -> finding.Path)) = (if prohibited then [ filename ] else []))
+                    (sprintf "%d findings" findings.Length)
+                File.Delete path
 
             // Exactly the lines a GitHub runner prints: SGR colour plus a trailing cursor sequence.
             let coloured =
@@ -465,7 +755,19 @@ module SelfTest =
             let partialTotals = DotNet.summaryTotals [| "\u001b[m  total: 14" |]
             record "dotnet.summary-incomplete" (partialTotals = None) (sprintf "%A" partialTotals)
 
+            // Microsoft.Testing.Platform ships its own telemetry extension, so the CLI opt-out alone is not
+            // enough for the harness's `dotnet test` child processes.
+            let testingTelemetry =
+                DotNet.environment
+                |> List.exists (fun (name, value) ->
+                    name = "TESTINGPLATFORM_TELEMETRY_OPTOUT" && value = Some "1")
+
+            record "dotnet.telemetry-environment" testingTelemetry (sprintf "%A" DotNet.environment)
+
             for caseName, passed, detail in scannerCases root do
+                record caseName passed detail
+
+            for caseName, passed, detail in SelfTestTrust.lexerCases () do
                 record caseName passed detail
 
             for caseName, passed, detail in harnessCompileCases root do
@@ -473,6 +775,14 @@ module SelfTest =
 
             for caseName, passed, detail in benchCases root do
                 record caseName passed detail
+
+            for caseName, passed, detail in egressReportCases root do
+                record caseName passed detail
+
+            for caseName, passed, detail in evidenceExtraCases root do
+                record caseName passed detail
+
+            for caseName, passed, detail in evidenceCases do record caseName passed detail
 
             let lines = Repo.lineCount (Path.Combine(root, "build.fsx"))
             record "harness.dispatch-loc" (lines <= 30) (sprintf "build.fsx: %d lines (cap 30)" lines)

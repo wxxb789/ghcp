@@ -17,8 +17,9 @@ public sealed class EnvProxyTests
     [Test]
     public async Task ProxyFromEnvironmentRoutesTheExchangeCatalogAndChatThroughTheStub()
     {
-        await using RealMock mock = await RealMock.StartAsync();
-        await using MockConnectProxy proxy = MockConnectProxy.Start(0, NewProxyLog());
+        await using HostMockServer mock = await HostMockServer.StartAsync();
+        using ProxyLogDirectory log = ProxyLogDirectory.Create("ghcp-proxy");
+        await using MockConnectProxy proxy = MockConnectProxy.Start(0, log.Path);
 
         try
         {
@@ -35,6 +36,7 @@ public sealed class EnvProxyTests
         }
 
         await Assert.That(proxy.Entries.Any(e => e.Authority == mock.Authority)).IsTrue();
+        await Assert.That(proxy.Entries.Count).IsGreaterThanOrEqualTo(2);
         await Assert.That(mock.Control.GetPathCount(MockEndpointMap.TokenPath)).IsEqualTo(1);
         await Assert.That(mock.Control.GetPathCount(MockEndpointMap.ModelsPath)).IsEqualTo(1);
         await Assert.That(mock.Control.GetPathCount(MockEndpointMap.ChatPath)).IsEqualTo(1);
@@ -43,8 +45,9 @@ public sealed class EnvProxyTests
     [Test]
     public async Task NoProxyMatchLeavesTheStubLogEmpty()
     {
-        await using RealMock mock = await RealMock.StartAsync();
-        await using MockConnectProxy proxy = MockConnectProxy.Start(0, NewProxyLog());
+        await using HostMockServer mock = await HostMockServer.StartAsync();
+        using ProxyLogDirectory log = ProxyLogDirectory.Create("ghcp-proxy");
+        await using MockConnectProxy proxy = MockConnectProxy.Start(0, log.Path);
 
         TestHostEnvironment environment = ProxyEnvironment(
             ("HTTP_PROXY", $"http://127.0.0.1:{proxy.Port}"),
@@ -60,20 +63,22 @@ public sealed class EnvProxyTests
     [Timeout(20_000)]
     public async Task ProxyEnvFlagRoutesTheExchangeCatalogAndChatThroughTheStub(CancellationToken ct)
     {
-        await using RealMock mock = await RealMock.StartAsync();
-        await using MockConnectProxy proxy = MockConnectProxy.Start(0, NewProxyLog());
+        await using HostMockServer mock = await HostMockServer.StartAsync();
+        using ProxyLogDirectory log = ProxyLogDirectory.Create("ghcp-proxy");
+        await using MockConnectProxy proxy = MockConnectProxy.Start(0, log.Path);
 
-        string home = NewTempDirectory();
+        string home = HostFixture.NewTempDirectory("ghcp-envproxy");
         try
         {
             TestHostEnvironment environment = StartProxyEnvironment(
                 home, ("HTTP_PROXY", $"http://127.0.0.1:{proxy.Port}"));
             (int exitCode, string error) = await StartWithBannerAndChatAsync(
-                mock, environment, port: FindFreePort(), proxyEnvFlag: true, ct);
+                mock, environment, proxyEnvFlag: true, ct);
 
             await Assert.That(exitCode).IsEqualTo(0);
             await Assert.That(error).IsEmpty();
             await Assert.That(proxy.Entries.Any(e => e.Authority == mock.Authority)).IsTrue();
+            await Assert.That(proxy.Entries.Count).IsGreaterThanOrEqualTo(2);
             await Assert.That(mock.Control.GetPathCount(MockEndpointMap.TokenPath)).IsEqualTo(1);
             await Assert.That(mock.Control.GetPathCount(MockEndpointMap.ModelsPath)).IsEqualTo(1);
             await Assert.That(mock.Control.GetPathCount(MockEndpointMap.ChatPath)).IsEqualTo(1);
@@ -88,16 +93,17 @@ public sealed class EnvProxyTests
     [Timeout(20_000)]
     public async Task OffModeNeverReadsTheProxyVariables(CancellationToken ct)
     {
-        await using RealMock mock = await RealMock.StartAsync();
-        await using MockConnectProxy proxy = MockConnectProxy.Start(0, NewProxyLog());
+        await using HostMockServer mock = await HostMockServer.StartAsync();
+        using ProxyLogDirectory log = ProxyLogDirectory.Create("ghcp-proxy");
+        await using MockConnectProxy proxy = MockConnectProxy.Start(0, log.Path);
 
-        string home = NewTempDirectory();
+        string home = HostFixture.NewTempDirectory("ghcp-envproxy");
         try
         {
             TestHostEnvironment environment = StartProxyEnvironment(
                 home, ("HTTP_PROXY", $"http://127.0.0.1:{proxy.Port}"));
             (int exitCode, string error) = await StartWithBannerAndChatAsync(
-                mock, environment, port: FindFreePort(), proxyEnvFlag: false, ct);
+                mock, environment, proxyEnvFlag: false, ct);
 
             await Assert.That(exitCode).IsEqualTo(0);
             await Assert.That(error).IsEmpty();
@@ -115,10 +121,11 @@ public sealed class EnvProxyTests
     [Test]
     public async Task UserInfoReachesTheStubAsBasicProxyAuthorization()
     {
-        await using RealMock mock = await RealMock.StartAsync();
+        await using HostMockServer mock = await HostMockServer.StartAsync();
+        using ProxyLogDirectory log = ProxyLogDirectory.Create("ghcp-proxy");
         await using MockConnectProxy proxy = MockConnectProxy.Start(
             0,
-            NewProxyLog(),
+            log.Path,
             requiredAuthorization: "Basic dTpw");
 
         TestHostEnvironment environment = ProxyEnvironment(
@@ -131,13 +138,13 @@ public sealed class EnvProxyTests
     }
 
     [Test]
-    [Arguments("socks5://u:p@127.0.0.1:1")]
+    [Arguments("socks5h://u:p@127.0.0.1:1")]
     [Arguments("socks4://u:p@h:1")]
     [Arguments("http://u:p@[::bad")]
     [Arguments("::bad")]
     public async Task BadProxyVariablesExitOneNamingTheVariableWithoutUserInfo(string value)
     {
-        string home = NewTempDirectory();
+        string home = HostFixture.NewTempDirectory("ghcp-envproxy");
         try
         {
             var host = new TestHostEnvironment(
@@ -175,23 +182,12 @@ public sealed class EnvProxyTests
         }
     }
 
-    private static string NewProxyLog()
-    {
-        string directory = Path.Combine(Path.GetTempPath(), $"ghcp-proxy-{Guid.NewGuid():N}");
-        Directory.CreateDirectory(directory);
-        return Path.Combine(directory, "proxy.jsonl");
-    }
-
-    private static string NewTempDirectory()
-    {
-        string directory = Path.Combine(Path.GetTempPath(), $"ghcp-envproxy-{Guid.NewGuid():N}");
-        Directory.CreateDirectory(directory);
-        return directory;
-    }
-
     private static TestHostEnvironment ProxyEnvironment(params (string Name, string Value)[] vars)
     {
-        var values = new Dictionary<string, string>(StringComparer.Ordinal);
+        var values = new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            ["GHCP_EDITOR_VERSION_URL"] = "off",
+        };
         foreach ((string name, string value) in vars)
         {
             values[name] = value;
@@ -204,7 +200,11 @@ public sealed class EnvProxyTests
         string home,
         params (string Name, string Value)[] vars)
     {
-        var values = new Dictionary<string, string>(StringComparer.Ordinal) { ["GHCP_HOME"] = home };
+        var values = new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            ["GHCP_HOME"] = home,
+            ["GHCP_EDITOR_VERSION_URL"] = "off",
+        };
         foreach ((string name, string value) in vars)
         {
             values[name] = value;
@@ -214,21 +214,22 @@ public sealed class EnvProxyTests
     }
 
     private static async Task<(int ExitCode, string Error)> StartWithBannerAndChatAsync(
-        RealMock mock,
+        HostMockServer mock,
         TestHostEnvironment environment,
-        int port,
         bool proxyEnvFlag,
         CancellationToken ct)
     {
         using var output = new BannerSignalWriter();
         using var error = new StringWriter();
         using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        var bound = new TaskCompletionSource<string>(TaskCreationOptions.RunContinuationsAsynchronously);
         Task<int> run = StartCommand.RunAsync(
-            new StartCommandOptions("127.0.0.1", port.ToString(), MockCredentials.GitHubToken, mock.Url)
+            new StartCommandOptions("127.0.0.1", null, MockCredentials.GitHubToken, mock.Url)
             {
                 GitHubBaseUrl = mock.Url,
                 ProxyEnv = proxyEnvFlag,
                 ConfigureSocketsHandler = OutboundGuard.Configure,
+                BindEphemeralPort = url => bound.TrySetResult(url),
             },
             environment,
             TimeProvider.System,
@@ -242,6 +243,7 @@ public sealed class EnvProxyTests
             throw new InvalidOperationException("start exited before banner: " + await run + " stderr: " + error);
         }
 
+        string url = await bound.Task.WaitAsync(ct);
         using var handler = new SocketsHttpHandler { UseProxy = false };
         using var client = new HttpClient(handler) { Timeout = TimeSpan.FromSeconds(30) };
         byte[] body = await File.ReadAllBytesAsync(
@@ -249,21 +251,12 @@ public sealed class EnvProxyTests
         using var content = new ByteArrayContent(body);
         content.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue("application/json");
         using HttpResponseMessage response = await client.PostAsync(
-            $"http://127.0.0.1:{port}/chat/completions", content, ct);
+            $"{url}/chat/completions", content, ct);
         await Assert.That((int)response.StatusCode).IsEqualTo(200);
 
         cancellation.Cancel();
         int exitCode = await run.WaitAsync(TimeSpan.FromSeconds(15), ct);
         return (exitCode, error.ToString());
-    }
-
-    private static int FindFreePort()
-    {
-        var listener = new System.Net.Sockets.TcpListener(IPAddress.Loopback, 0);
-        listener.Start();
-        int port = ((IPEndPoint)listener.LocalEndpoint).Port;
-        listener.Stop();
-        return port;
     }
 
     private sealed class BannerSignalWriter : TextWriter
@@ -318,59 +311,6 @@ public sealed class EnvProxyTests
         }
     }
 
-    private sealed class RealMock : IAsyncDisposable
-    {
-        private readonly WebApplication _app;
-
-        private RealMock(WebApplication app, string url, MockControlState control)
-        {
-            _app = app;
-            Url = url;
-            Control = control;
-        }
-
-        public string Url { get; }
-
-        public MockControlState Control { get; }
-
-        public string Authority => new Uri(Url).Authority;
-
-        public static async Task<RealMock> StartAsync()
-        {
-            int port = FindFreePort();
-            var options = new MockUpstreamOptions
-            {
-                Port = port,
-                ScenariosDirectory = HostFixture.ScenariosDirectory(),
-            };
-
-            WebApplication app = MockUpstreamApplication.Create(
-                options,
-                builder => builder.WebHost.UseUrls($"http://127.0.0.1:{port}"));
-            await app.StartAsync();
-            string url = $"http://127.0.0.1:{port}";
-            return new RealMock(app, url, app.Services.GetRequiredService<MockControlState>());
-        }
-
-        public async ValueTask DisposeAsync()
-        {
-            await _app.StopAsync();
-            await _app.DisposeAsync();
-        }
-
-        internal static string Address(WebApplication app) =>
-            app.Services.GetRequiredService<IServer>().Features.Get<IServerAddressesFeature>()!.Addresses.First();
-
-        private static int FindFreePort()
-        {
-            var listener = new System.Net.Sockets.TcpListener(IPAddress.Loopback, 0);
-            listener.Start();
-            int port = ((IPEndPoint)listener.LocalEndpoint).Port;
-            listener.Stop();
-            return port;
-        }
-    }
-
     private sealed class RealProduct : IAsyncDisposable
     {
         private readonly WebApplication _app;
@@ -414,9 +354,15 @@ public sealed class EnvProxyTests
 
             await app.StartAsync();
 
+            string url = app.Services
+                .GetRequiredService<IServer>()
+                .Features
+                .Get<IServerAddressesFeature>()!
+                .Addresses
+                .Single();
             var handler = new SocketsHttpHandler { UseProxy = false };
             var client = new HttpClient(handler, disposeHandler: true) { Timeout = TimeSpan.FromSeconds(30) };
-            return new RealProduct(app, client, RealMock.Address(app));
+            return new RealProduct(app, client, url);
         }
 
         public async Task SendChatAsync()

@@ -21,15 +21,7 @@ public sealed class TokenStatusHandler
         using (var writer = new Utf8JsonWriter(buffer))
         {
             writer.WriteStartObject();
-            if (_bearerSource.CurrentToken is { } token)
-            {
-                writer.WriteString("token", token);
-            }
-            else
-            {
-                writer.WriteNull("token");
-            }
-
+            writer.WriteString("token", _bearerSource.CurrentToken);
             writer.WriteEndObject();
         }
 

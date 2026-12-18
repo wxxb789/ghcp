@@ -4,6 +4,7 @@ module Smoke =
 
     open System
     open System.Collections.Concurrent
+    open System.Collections.Generic
     open System.Diagnostics
     open System.IO
     open System.Net
@@ -17,305 +18,11 @@ module Smoke =
     open System.Text.Json
     open System.Threading
     open System.Threading.Tasks
-
-    type SmokeCase =
-        { Name: string
-          Passed: bool
-          Detail: string }
-
-    type private HttpResult =
-        { Status: int
-          Body: byte[]
-          MediaType: string }
-
-    let private mockErrorBody : byte[] =
-        Encoding.UTF8.GetBytes("""{"error":{"message":"mock upstream error","type":"upstream_error"}}""")
-
-    let private streamDone : byte[] = Encoding.UTF8.GetBytes("data: [DONE]\n\n")
-    let private timeout = TimeSpan.FromSeconds 30.0
-
-    let private createClient () : HttpClient =
-        let handler = new SocketsHttpHandler()
-        handler.UseProxy <- false
-        handler.AutomaticDecompression <- DecompressionMethods.All
-        let client = new HttpClient(handler, disposeHandler = true)
-        client.Timeout <- TimeSpan.FromMinutes 5.0
-        client
-
-    let private jsonPost (url: string) (body: byte[]) =
-        let request = new HttpRequestMessage(HttpMethod.Post, url)
-        let content = new ByteArrayContent(body)
-        content.Headers.ContentType <- MediaTypeHeaderValue("application/json")
-        request.Content <- content
-        request
-
-    let private post (client: HttpClient) (url: string) (body: byte[]) : HttpResult =
-        use request = jsonPost url body
-        use response = client.Send(request, HttpCompletionOption.ResponseContentRead)
-        let bytes = response.Content.ReadAsByteArrayAsync().GetAwaiter().GetResult()
-
-        { Status = int response.StatusCode
-          Body = bytes
-          MediaType =
-            match response.Content.Headers.ContentType with
-            | null -> ""
-            | contentType -> defaultArg (Option.ofObj contentType.MediaType) "" }
-
-    let private postControl (client: HttpClient) (url: string) (json: string) : unit =
-        let result = post client url (Encoding.UTF8.GetBytes json)
-
-        if result.Status <> 204 then
-            failwithf "mock control endpoint returned %d" result.Status
-
-    let private truncate (bytes: byte[]) : string =
-        let text = Encoding.UTF8.GetString(bytes)
-
-        if text.Length <= 160 then
-            text
-        else
-            text.Substring(0, 160) + "..."
-
-    let private bytesEqual (left: byte[]) (right: byte[]) : bool = left.AsSpan().SequenceEqual right
-
-    let private endsWithDone (body: byte[]) = body.AsSpan().EndsWith(streamDone.AsSpan())
-
-    let private localUrl port = sprintf "http://127.0.0.1:%d" port
-
-    let private mockStartArgs mockPort =
-        [ "--github-token"; "mock-github-token"
-          "--github-api-base-url"; localUrl mockPort
-          "--github-base-url"; localUrl mockPort ]
-
-    // Every ghcp process runs with the editor-version probe pointed at a loopback value, never the
-    // default AUR URL: `off` unless the case probes the mock.
-    let private editorOffEnv = [ ("GHCP_EDITOR_VERSION_URL", Some "off") ]
-
-    let private editorMockEnv (mockUrl: string) =
-        [ ("GHCP_EDITOR_VERSION_URL", Some(mockUrl + "/__mock/editor-version")) ]
-
-    let private ghcpArguments port arguments = [ "start"; "--port"; string port ] @ arguments
-
-    let private scenePath (root: string) (scenario: string) (fileName: string) : string =
-        Path.Combine(root, "bench", "scenarios", scenario, fileName)
-
-    let private startMock
-        (root: string)
-        (executable: string)
-        (captureDirectory: string)
-        (extraArguments: string list)
-        : int * Proc.ChildProcess =
-        let port = Proc.findFreePort ()
-        let arguments = [ "--port"; string port; "--scenarios"; Path.Combine(root, "bench", "scenarios") ] @ extraArguments
-        port, Proc.startReady root "mock" [ ("GHCP_MOCK_CAPTURE_DIR", Some captureDirectory) ] executable arguments port
-
-    let private startGhcpWithEnv
-        (root: string)
-        (executable: string)
-        (env: (string * string option) list)
-        (arguments: string list)
-        : int * Proc.ChildProcess =
-        let port = Proc.findFreePort ()
-        port, Proc.startReady root "ghcp" (editorOffEnv @ env) executable (ghcpArguments port arguments) port
-
-    let private startGhcp (root: string) (executable: string) (mockPort: int) : int * Proc.ChildProcess =
-        startGhcpWithEnv root executable [] (mockStartArgs mockPort)
-
-    let private countCapturedPaths (captureDirectory: string) (expectedPath: string) : int =
-        if not (Directory.Exists captureDirectory) then
-            0
-        else
-            Directory.GetFiles(captureDirectory, "requests-*.jsonl")
-            |> Array.sumBy (fun file ->
-                File.ReadAllLines file
-                |> Array.filter (fun line ->
-                    if String.IsNullOrWhiteSpace line then
-                        false
-                    else
-                        try
-                            use doc = JsonDocument.Parse line
-                            doc.RootElement.GetProperty("path").GetString() = expectedPath
-                        with _ ->
-                            false)
-                |> Array.length)
-
-    let private require condition detail = if not condition then failwith detail
-
-    let private waitUntil (clock: Stopwatch) (predicate: unit -> bool) =
-        let mutable ready = predicate ()
-        while not ready && clock.Elapsed < timeout do
-            Task.Delay(20).GetAwaiter().GetResult()
-            ready <- predicate ()
-
-        ready && clock.Elapsed < timeout
-
-    let private recordCase (results: ResizeArray<SmokeCase>) name action =
-        let passed, detail =
-            try true, action ()
-            with ex -> false, ex.Message
-
-        results.Add { Name = name; Passed = passed; Detail = detail }
-
-    let private withChild (child: Proc.ChildProcess) action =
-        try action child
-        finally Proc.stopChild child
-
-    let private withObservedGhcp root executable env arguments newGroup action =
-        let port = Proc.findFreePort ()
-        let stdout, stderr = ConcurrentQueue<string>(), ConcurrentQueue<string>()
-        let observe isStdout line = (if isStdout then stdout else stderr).Enqueue line
-        let child = Proc.startBackgroundObserved root "ghcp" env executable (ghcpArguments port arguments) newGroup observe
-        withChild child (fun child -> action port child stdout stderr)
-
-    let private writeConfig home (json: string) bom =
-        let config = Path.Combine(home, "config.json")
-        Directory.CreateDirectory home |> ignore
-        File.WriteAllText(config, json, UTF8Encoding(bom))
-
-        if OperatingSystem.IsWindows() then
-            use identity = WindowsIdentity.GetCurrent()
-            let currentUser = identity.User
-            let systemSid = SecurityIdentifier(WellKnownSidType.LocalSystemSid, null)
-
-            // Reproduce the exact protected DACL the product's WindowsOwnerOnlyFileStore writes:
-            // current user and SYSTEM only. icacls /inheritance:r leaves explicit ACEs copied from an
-            // ancestor without auto-inheritance, which GitHub runners have.
-            let directorySecurity = DirectorySecurity()
-            directorySecurity.SetAccessRuleProtection(true, false)
-            let inheritance = InheritanceFlags.ContainerInherit ||| InheritanceFlags.ObjectInherit
-
-            for sid in [ currentUser; systemSid ] do
-                directorySecurity.AddAccessRule(
-                    FileSystemAccessRule(
-                        sid,
-                        FileSystemRights.FullControl,
-                        inheritance,
-                        PropagationFlags.None,
-                        AccessControlType.Allow))
-
-            FileSystemAclExtensions.SetAccessControl(DirectoryInfo(home), directorySecurity)
-
-            let fileSecurity = FileSecurity()
-            fileSecurity.SetAccessRuleProtection(true, false)
-
-            for sid in [ currentUser; systemSid ] do
-                fileSecurity.AddAccessRule(
-                    FileSystemAccessRule(sid, FileSystemRights.FullControl, AccessControlType.Allow))
-
-            FileSystemAclExtensions.SetAccessControl(FileInfo(config), fileSecurity)
-        else
-            let rw = UnixFileMode.UserRead ||| UnixFileMode.UserWrite
-            File.SetUnixFileMode(home, rw ||| UnixFileMode.UserExecute)
-            File.SetUnixFileMode(config, rw)
-
-    let private get (client: HttpClient) url =
-        use response = client.GetAsync(url: string).GetAwaiter().GetResult()
-        require (response.StatusCode = HttpStatusCode.OK) (sprintf "GET %s returned %d" url (int response.StatusCode))
-        response.Content.ReadAsByteArrayAsync().GetAwaiter().GetResult(), string response.Content.Headers.ContentType
-
-    let private checkOperatorRoutes (client: HttpClient) proxyUrl mockUrl =
-        let rootBody, rootType = get client proxyUrl
-        require (Encoding.UTF8.GetString rootBody = "Server running" && rootType.StartsWith("text/plain", StringComparison.Ordinal)) "unexpected GET / response"
-
-        let healthBody, _ = get client (proxyUrl + "/health")
-        use healthDoc = JsonDocument.Parse healthBody
-        let health = healthDoc.RootElement
-        let version = health.GetProperty("version").GetString()
-        require (health.GetProperty("status").GetString() = "ok"
-                 && health.GetProperty("copilotToken").GetBoolean()
-                 && health.GetProperty("modelsLoaded").GetBoolean()
-                 && not (String.IsNullOrWhiteSpace version)) ("unexpected /health: " + truncate healthBody)
-
-        let modelsBody, _ = get client (proxyUrl + "/models")
-        let v1ModelsBody, _ = get client (proxyUrl + "/v1/models")
-        require (bytesEqual modelsBody v1ModelsBody) "model aliases returned different bytes"
-        use modelsDoc = JsonDocument.Parse modelsBody
-        let models = modelsDoc.RootElement
-        let entries = models.GetProperty("data").EnumerateArray() |> Seq.toArray
-        let ids = entries |> Array.map (fun entry -> entry.GetProperty("id").GetString())
-        require (models.GetProperty("object").GetString() = "list"
-                 && not (models.GetProperty("has_more").GetBoolean())
-                 && ids = [| "claude-opus-5.5"; "claude-sonnet-5"; "claude-sonnet-4.5" |]
-                 && entries.[0].GetProperty("owned_by").GetString() = "Anthropic"
-                 && not (fst (entries.[1].TryGetProperty("owned_by")))
-                 && entries.[2].GetProperty("owned_by").ValueKind = JsonValueKind.Null) ("unexpected models list: " + truncate modelsBody)
-
-        get client (proxyUrl + "/token") |> ignore
-        let usage, usageType = get client (proxyUrl + "/usage")
-        let upstreamUsage, _ = get client (mockUrl + "/copilot_internal/user")
-        require (usageType = "application/json; charset=utf-8" && bytesEqual usage upstreamUsage
-                 && (Encoding.UTF8.GetString usage).Contains("\"overage_count\":1.0", StringComparison.Ordinal)) "usage did not preserve the mock bytes and content type"
-        version
-
-    let private awaitBanner (child: Proc.ChildProcess) (stdout: ConcurrentQueue<string>) =
-        let complete () =
-            stdout.ToArray() |> Array.exists (fun line -> line.StartsWith("    claude-haiku-*", StringComparison.Ordinal))
-
-        let printed = waitUntil (Stopwatch.StartNew()) (fun () -> complete () || child.Process.HasExited)
-        require (printed && complete () && not child.Process.HasExited) (sprintf "no startup banner (log %s)" child.LogPath)
-
-    let private checkBanner (client: HttpClient) mockUrl port (child: Proc.ChildProcess)
-                            (stdout: ConcurrentQueue<string>) (stderr: ConcurrentQueue<string>) =
-        awaitBanner child stdout
-
-        use tcp = new TcpClient()
-        use connectTimeout = new CancellationTokenSource(TimeSpan.FromMilliseconds 250.0)
-        tcp.ConnectAsync(IPAddress.Loopback, port, connectTimeout.Token).AsTask().GetAwaiter().GetResult()
-
-        let proxyUrl = localUrl port
-        let version = checkOperatorRoutes client proxyUrl mockUrl
-        let banner =
-            [| "ghcp v" + version; ""
-               "  Account     default"; "  Endpoint    " + mockUrl; "  Local Proxy " + proxyUrl; ""
-               "  Fallbacks"; "    claude-opus-*    -> claude-opus-5.5"
-               "    claude-sonnet-*  -> claude-sonnet-5"; "    claude-haiku-*   -> claude-haiku-5.5" |]
-
-        let printedBanner = stdout.ToArray() |> Array.take banner.Length
-        require (printedBanner = banner) ("unexpected stdout banner: " + String.Join(" | ", printedBanner))
-        let warnings = stderr.ToArray() |> Array.filter (fun line -> line.Contains("ghcp: warning:", StringComparison.Ordinal))
-        require (warnings.Length = 1 && warnings.[0].Contains("invalid fields", StringComparison.Ordinal)
-                 && warnings.[0].Contains("compactUseSmallModel", StringComparison.Ordinal)
-                 && not (warnings.[0].Contains("unknown fields", StringComparison.Ordinal)))
-            ("unexpected stderr warnings: " + String.Join(" | ", warnings))
-
-        sprintf "one config warning, operator routes OK, TCP connected after banner: %s" (String.Join(" | ", banner |> Array.filter ((<>) "")))
-
-    let private checkDrain root executable args env (client: HttpClient) mockUrl capture signal =
-        Proc.withSignalConsole (fun () ->
-            let newGroup = signal = Proc.CtrlBreak
-            withObservedGhcp root executable env args newGroup (fun port child stdout _ ->
-                awaitBanner child stdout
-                let before = countCapturedPaths capture "/chat/completions"
-                use request = jsonPost (localUrl port + "/chat/completions") (File.ReadAllBytes(scenePath root "s2" "request.json"))
-                use startTimeout = new CancellationTokenSource(timeout)
-                use response = client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, startTimeout.Token).GetAwaiter().GetResult()
-                require (response.StatusCode = HttpStatusCode.OK) (sprintf "held S2 returned %d" (int response.StatusCode))
-                require (waitUntil (Stopwatch.StartNew()) (fun () -> countCapturedPaths capture "/chat/completions" > before)) "mock did not receive S2"
-
-                let clock = Stopwatch.StartNew()
-                use drainTimeout = new CancellationTokenSource(timeout)
-                let body = response.Content.ReadAsByteArrayAsync(drainTimeout.Token)
-                let sent, attempt = Proc.sendShutdownSignal signal child
-                require sent attempt
-
-                try
-                    let shutdownLine = "Shutting down gracefully..."
-                    let stopping = waitUntil clock (fun () -> stdout.ToArray() |> Array.contains shutdownLine)
-                    require stopping (sprintf "no shutdown line on stdout (log %s)" child.LogPath)
-                    require (not body.IsCompleted) "S2 completed before the gate was released"
-                    postControl client (mockUrl + "/__mock/release-stream") "{}"
-                    let received = body.GetAwaiter().GetResult()
-                    require (endsWithDone received) "S2 did not end in data: [DONE]"
-                    child.Process.WaitForExitAsync(drainTimeout.Token).GetAwaiter().GetResult()
-                    let code = child.Process.ExitCode
-                    require (code = 0 && clock.Elapsed < timeout) (sprintf "exit %d after %.2f s" code clock.Elapsed.TotalSeconds)
-                    sprintf "%s; stdout: %s; S2 [DONE]; exit %d in %.2f s" attempt shutdownLine code clock.Elapsed.TotalSeconds
-                with ex ->
-                    failwithf "%s; %s" attempt ex.Message))
+    open SmokeSupport
 
     let private runGoal0004Cases root ghcpExecutable mockExecutable results =
         let scratch = Directory.CreateTempSubdirectory("ghcp-smoke-0004-")
-        let env home = [ "GHCP_HOME", Some home; "GHCP_USE_ENV_PROXY", None; "NO_COLOR", Some "1"
-                         "GHCP_EDITOR_VERSION_URL", Some "off"
+        let env home = [ "GHCP_HOME", Some home; "GHCP_EDITOR_VERSION_URL", Some "off"; "GHCP_USE_ENV_PROXY", None; "NO_COLOR", Some "1"
                          "MODEL_FALLBACK_CLAUDE_OPUS", None; "MODEL_FALLBACK_CLAUDE_SONNET", None; "MODEL_FALLBACK_CLAUDE_HAIKU", None ]
 
         try
@@ -352,8 +59,8 @@ module Smoke =
                     let checkProxy bypass =
                         File.WriteAllText(proxyLog, "")
                         let proxyEnv =
-                            defaultEnv @ [ "http_proxy", None; "all_proxy", None; "ALL_PROXY", None; "no_proxy", None
-                                           "GHCP_USE_ENV_PROXY", Some "1"; "HTTP_PROXY", Some(localUrl proxyPort); "NO_PROXY", bypass ]
+                            defaultEnv @ clearedProxyEnv @ [ "GHCP_USE_ENV_PROXY", Some "1"
+                                                             "HTTP_PROXY", Some(localUrl proxyPort); "NO_PROXY", bypass ]
                         let port, child = startGhcpWithEnv root ghcpExecutable proxyEnv args
                         withChild child (fun _ ->
                             let chat = post client (localUrl port + "/chat/completions") s1
@@ -383,6 +90,70 @@ module Smoke =
                 let detail = outcomes |> List.map snd |> String.concat "; "
                 require (List.forall fst outcomes) detail
                 detail)
+        finally
+            Directory.Delete(scratch.FullName, recursive = true)
+
+    let private runGoal0004cCases root ghcpExecutable mockExecutable results =
+        let scratch = Directory.CreateTempSubdirectory("ghcp-smoke-0004c-")
+        let home name = Path.Combine(scratch.FullName, name)
+        let secret = "mock-github-token"
+        let args url = [ "--github-token"; secret; "--github-api-base-url"; url; "--github-base-url"; url; "--verbose" ]
+        let env name =
+            [ "GHCP_HOME", Some(home name); "GHCP_EDITOR_VERSION_URL", Some "off"
+              "GHCP_EXTRA_CA_CERTS", None; "GHCP_USE_ENV_PROXY", None ]
+            @ clearedProxyEnv
+        let request = File.ReadAllBytes(scenePath root "s1" "request.json")
+        let expected = File.ReadAllBytes(scenePath root "s1" "response.json")
+        use client = createClient ()
+        client.Timeout <- timeout
+        let checkS1 port =
+            let response = post client (localUrl port + "/chat/completions") request
+            require (response.Status = 200 && bytesEqual response.Body expected) (sprintf "S1 status %d or body mismatch" response.Status)
+
+        try
+            recordCase results "Goal 0004c extra CA" (fun () ->
+                let tlsPort = Proc.findFreePort ()
+                let tlsUrl = sprintf "https://127.0.0.1:%d" tlsPort
+                let tlsDir = home "tls"
+                let _, mock = startMock root mockExecutable (home "tls-capture") [ "--tls-port"; string tlsPort; "--tls-dir"; tlsDir ]
+                withChild mock (fun _ ->
+                    let withCa ca = "GHCP_EXTRA_CA_CERTS", ca |> Option.map (fun name -> Path.Combine(tlsDir, name))
+                    let port, ghcp = startGhcpWithEnv root ghcpExecutable (env "trusted" @ [ withCa (Some "ca-a.pem") ]) (args tlsUrl)
+                    withChild ghcp (fun _ -> checkS1 port)
+                    for name, bundle in [ "unset", None; "unrelated", Some "ca-b.pem" ] do
+                        let run = Proc.runCapture root (env name @ [ withCa bundle ]) (Some timeout)
+                                      ghcpExecutable (ghcpArguments (Proc.findFreePort ()) (args tlsUrl))
+                        let output = Output.combined run.Stdout run.Stderr
+                        require (run.ExitCode = 1 && run.Stderr.Contains("TLS validation failed", StringComparison.Ordinal)
+                                 && not (output.Contains("-----BEGIN") || output.Contains secret))
+                            (sprintf "%s CA: exit %d, expected safe TLS validation failure" name run.ExitCode)
+                    "trusted S1 200 (exact body); unset exit 1; unrelated exit 1"))
+
+            recordCase results "Goal 0004c SOCKS5" (fun () ->
+                let proxyLog = home "proxy.jsonl"
+                let proxyPort = Proc.findFreePort ()
+                let mockPort, mock =
+                    startMock root mockExecutable (home "socks-capture")
+                        [ "--connect-proxy"; string proxyPort; "--proxy-log"; proxyLog; "--socks-require-auth"; "u:p" ]
+                withChild mock (fun _ ->
+                    let environment = env "socks" @ [ "GHCP_USE_ENV_PROXY", Some "1"
+                                                      "ALL_PROXY", Some(sprintf "socks5://u:p@127.0.0.1:%d" proxyPort) ]
+                    let port, logPath =
+                        withObservedGhcp root ghcpExecutable environment (args (localUrl mockPort)) false (fun port child _ _ ->
+                            require (Proc.waitForTcp "127.0.0.1" port timeout) "SOCKS5 ghcp did not start"
+                            checkS1 port
+                            port, child.LogPath)
+                    let output = File.ReadAllText logPath
+                    require (not (output.Contains("u:p") || output.Contains("dTpw") || output.Contains secret)) "secret leaked to console"
+                    let authority = sprintf "127.0.0.1:%d" mockPort
+                    let line = File.ReadAllLines proxyLog |> Array.tryFind (fun line ->
+                        use doc = JsonDocument.Parse line
+                        let entry = doc.RootElement
+                        entry.GetProperty("method").GetString() = "SOCKS5"
+                        && entry.GetProperty("authority").GetString() = authority
+                        && entry.GetProperty("socksUser").GetString() = "u")
+                    require line.IsSome "SOCKS5 log did not record authenticated traffic to the mock"
+                    sprintf "S1 200 (exact body) via port %d; %s" port line.Value))
         finally
             Directory.Delete(scratch.FullName, recursive = true)
 
@@ -560,7 +331,7 @@ module Smoke =
                   ("GHCP_GITHUB_BASE_URL", Some mockUrl)
                   ("GHCP_GITHUB_API_BASE_URL", Some mockUrl)
                   ("GHCP_GITHUB_TOKEN", None)
-                  ("GHCP_EDITOR_VERSION_URL", Some "off") ]
+                  yield! editorOffEnv ]
 
             let authRun =
                 Proc.runCapture
@@ -634,7 +405,7 @@ module Smoke =
             let importRun =
                 Proc.runCapture
                     root
-                    [ ("GHCP_HOME", Some importDest); ("GHCP_EDITOR_VERSION_URL", Some "off") ]
+                    (editorOffEnv @ [ ("GHCP_HOME", Some importDest) ])
                     (Some(TimeSpan.FromSeconds 30.0))
                     ghcpExecutable
                     [ "import-ghc-proxy"; "--from"; importSource ]
@@ -679,6 +450,48 @@ module Smoke =
                   Passed = s2.Status = 200 && bytesEqual s2.Body s2Expected && s2.MediaType = "text/event-stream" && doneReceived
                   Detail = sprintf "status %d, %d bytes, [DONE] %b" s2.Status s2.Body.Length doneReceived }
 
+    let private runM365Cases root (rid: string) executable (results: ResizeArray<SmokeCase>) =
+        let invoke args = Proc.runCapture root editorOffEnv (Some(TimeSpan.FromSeconds 15.0)) executable args
+        let add name passed detail = results.Add { Name = name; Passed = passed; Detail = detail }
+        let duplicate = invoke [ "m365"; "status"; "--auth-backends"; "winrt,winrt" ]
+        add "m365 duplicate backend" (duplicate.ExitCode = 2 && duplicate.Stderr.Contains("duplicate backend 'winrt'", StringComparison.Ordinal))
+            (sprintf "exit %d, %s" duplicate.ExitCode (duplicate.Stderr.Trim()))
+
+        let unknown = invoke [ "start"; "--msc-auth-exe"; "x" ]
+        let normalUnknown = invoke [ "start"; "--unknown-x" ]
+        add "m365 removed helper flag"
+            (unknown.ExitCode = normalUnknown.ExitCode && unknown.ExitCode <> 0 && unknown.Stderr.Contains("--msc-auth-exe", StringComparison.Ordinal))
+            (sprintf "exit %d, normal unknown-option exit %d" unknown.ExitCode normalUnknown.ExitCode)
+
+        let status = invoke [ "m365"; "status"; "--json" ]
+        let windows = rid.StartsWith("win-", StringComparison.Ordinal)
+        let unsupported = "M365 requires the Windows token broker"
+        let statusPassed =
+            if status.ExitCode <> 0 then false
+            else
+                try
+                    use document = JsonDocument.Parse status.Stdout
+                    let entries = document.RootElement.EnumerateArray() |> Seq.toArray
+                    let backend (entry: JsonElement) = entry.GetProperty("backend").GetString()
+                    let availability (entry: JsonElement) = entry.GetProperty("availability").GetString()
+                    let cause (entry: JsonElement) = entry.GetProperty("cause").GetString()
+                    entries.Length = 2 && backend entries.[0] = "winrt" && backend entries.[1] = "msal"
+                    && availability entries.[1] = "Unavailable"
+                    && (if windows then
+                            cause entries.[1] = "msal backend not built (Goal 0019a)"
+                            && (availability entries.[0] = "Ready"
+                                || (availability entries.[0] = "Unavailable" && not (String.IsNullOrEmpty(cause entries.[0]))))
+                        else availability entries.[0] = "Unavailable" && (entries |> Array.forall (fun entry -> cause entry = unsupported)))
+                with
+                | :? JsonException | :? InvalidOperationException | :? Collections.Generic.KeyNotFoundException -> false
+        add "m365 backend status" statusPassed (sprintf "exit %d, %s" status.ExitCode (status.Stdout.Trim()))
+
+        if not windows then
+            let token = invoke [ "m365"; "token" ]
+            add "m365 token unavailable off Windows"
+                (token.ExitCode = 1 && token.Stderr.Contains("Unavailable (class 3)", StringComparison.Ordinal))
+                (sprintf "exit %d, %s" token.ExitCode (token.Stderr.Trim()))
+
     let run (root: string) (rid: string) (reusePublished: bool) : SmokeCase list =
         let projects = [ "src/Ghcp/Ghcp.csproj"; "tools/Ghcp.MockUpstream/Ghcp.MockUpstream.csproj" ]
 
@@ -690,6 +503,7 @@ module Smoke =
         let ghcp = artifacts |> List.find (fun artifact -> artifact.Project = "src/Ghcp/Ghcp.csproj")
         let mock = artifacts |> List.find (fun artifact -> artifact.Project = "tools/Ghcp.MockUpstream/Ghcp.MockUpstream.csproj")
         let results = ResizeArray<SmokeCase>()
+        runM365Cases root rid ghcp.Executable results
         let clients = new System.Collections.Generic.List<Proc.ChildProcess>()
         let captureDirectory = Path.Combine(root, "artifacts", "mock-captures")
 
@@ -809,6 +623,7 @@ module Smoke =
             runAuthAndImportCases root ghcp.Executable mock.Executable clients results
             runGoal0004Cases root ghcp.Executable mock.Executable results
             runGoal0004bCases root ghcp.Executable mock.Executable results
+            runGoal0004cCases root ghcp.Executable mock.Executable results
 
             List.ofSeq results
         finally

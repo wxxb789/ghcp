@@ -28,7 +28,7 @@ public sealed class SecretHygieneTests
     [Arguments(true)]
     public async Task FullLifecycleNeverLogsTokensAndConsoleOnlyPrintsWithShowToken(bool showToken, CancellationToken ct)
     {
-        string tempDir = NewTempDirectory();
+        string tempDir = HostFixture.NewTempDirectory("ghcp-secrets-test");
         try
         {
             var clock = new FakeTimeProvider(new DateTimeOffset(2026, 12, 16, 0, 0, 0, TimeSpan.Zero));
@@ -197,13 +197,6 @@ public sealed class SecretHygieneTests
 
     private static HttpResponseMessage JsonResponse(string json) =>
         new(HttpStatusCode.OK) { Content = new StringContent(json, Encoding.UTF8, "application/json") };
-
-    private static string NewTempDirectory()
-    {
-        string path = Path.Combine(Path.GetTempPath(), $"ghcp-secrets-test-{Guid.NewGuid():N}");
-        Directory.CreateDirectory(path);
-        return path;
-    }
 
     private static void DeleteDirectory(string path)
     {

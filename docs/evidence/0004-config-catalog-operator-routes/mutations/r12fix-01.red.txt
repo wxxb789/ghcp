@@ -1,0 +1,149 @@
+commit: 65be5b6c6668ec9d680284f73a65836ce554cd1a
+command: { env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet test tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release -p:RestoreLockedMode=true -- --treenode-filter "/*/*/TokenExchangeTests/ALoneSurrogateInTheTokenResponseIsAControlledExchangeError*" --output detailed --show-test-results all ; env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet test tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release -p:RestoreLockedMode=true -- --treenode-filter "/*/*/DeviceFlowTests/LoneSurrogatePropertyNameInTheGitHubResponsesIsAControlledError*" --output detailed --show-test-results all ; env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet test tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release -p:RestoreLockedMode=true -- --treenode-filter "/*/*/GhcProxyImportTests/ALoneSurrogatePropertyNameInSourceConfigUsesTheRawTextFallback" --output detailed --show-test-results all ; }
+mutation: src/Ghcp/Kernel/JsonText/JsonText.cs:78
+- try { equals = reader.ValueTextEquals(expected); return true; } catch (InvalidOperationException) { return false; }
++ equals = reader.ValueTextEquals(expected); return true;
+Running tests from Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed ALoneSurrogateInTheTokenResponseIsAControlledExchangeError({"token":"\uD800"}) (411ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed ALoneSurrogateInTheTokenResponseIsAControlledExchangeError({"token":"mock-copilot-token-0001","endpoints":{"api":"\uD800"}}) (411ms)
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+failed ALoneSurrogateInTheTokenResponseIsAControlledExchangeError({"token":"mock-copilot-token-0001","endpoints":{"\uD800\uD800\uD800":1,"api":"https://copilot·api·test"}}) (437ms)
+  [Test Failure] AssertionException: Expected to be true
+but found False
+
+at Assert.That(caught is CopilotTokenExchangeException).IsTrue()
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be true
+  but found False
+  
+  at Assert.That(caught is CopilotTokenExchangeException).IsTrue()
+    at Ghcp.HostTests.TokenExchangeTests.ALoneSurrogateInTheTokenResponseIsAControlledExchangeError(String tokenBody) in Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\TokenExchangeTests.cs:72
+    at Ghcp.HostTests.TokenExchangeTests.ALoneSurrogateInTheTokenResponseIsAControlledExchangeError(String tokenBody) in Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\TokenExchangeTests.cs:77
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed ALoneSurrogateInTheTokenResponseIsAControlledExchangeError({"\uD800\uD800\uD800":1,"token":"mock-copilot-token-0001"}) (437ms)
+  [Test Failure] AssertionException: Expected to be true
+but found False
+
+at Assert.That(caught is CopilotTokenExchangeException).IsTrue()
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be true
+  but found False
+  
+  at Assert.That(caught is CopilotTokenExchangeException).IsTrue()
+    at Ghcp.HostTests.TokenExchangeTests.ALoneSurrogateInTheTokenResponseIsAControlledExchangeError(String tokenBody) in Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\TokenExchangeTests.cs:72
+    at Ghcp.HostTests.TokenExchangeTests.ALoneSurrogateInTheTokenResponseIsAControlledExchangeError(String tokenBody) in Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\TokenExchangeTests.cs:77
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) failed with 2 error(s) [+2/x2/?0] (1s 174ms)
+Exit code: 2
+
+  In process file artifacts produced:
+    - Q:\repos\ghcp-wt\g0004\TestResults\Ghcp.HostTests-windows-net11.0-report.html
+
+Test run summary: Failed!
+  total: 4
+  failed: 2
+  succeeded: 2
+  skipped: 0
+  duration: 1s 786ms
+Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes
+Running tests from Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+failed LoneSurrogatePropertyNameInTheGitHubResponsesIsAControlledError(poll) (138ms)
+  [Test Failure] InvalidOperationException: CannotReadInvalidUTF16, 0xD800
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] InvalidOperationException: CannotReadInvalidUTF16, 0xD800
+    at System.Text.Json.ThrowHelper.ThrowInvalidOperationException_ReadInvalidUTF16(Int32 charAsInt)
+    at System.Text.Json.JsonReaderHelper.TryUnescape(ReadOnlySpan`1 source, Span`1 destination, Int32 idx, Int32& written)
+    at System.Text.Json.JsonReaderHelper.UnescapeAndCompare(ReadOnlySpan`1 utf8Source, ReadOnlySpan`1 other)
+    at System.Text.Json.Utf8JsonReader.UnescapeAndCompare(ReadOnlySpan`1 other)
+    at System.Text.Json.Utf8JsonReader.ValueTextEquals(ReadOnlySpan`1 text)
+    at System.Text.Json.Utf8JsonReader.ValueTextEquals(String text)
+    at Ghcp.Kernel.JsonText.JsonText.TryNameEquals(Utf8JsonReader& reader, String expected, Boolean& equals) in Q:\repos\ghcp-wt\g0004\src\Ghcp\Kernel\JsonText\JsonText.cs:76
+    at Ghcp.Features.GitHubDeviceFlow.GitHubDeviceFlowClient.ParsePollBody(Byte[] payload) in Q:\repos\ghcp-wt\g0004\src\Ghcp\Features\GitHubDeviceFlow\GitHubDeviceFlowClient.cs:525
+    at Ghcp.Features.GitHubDeviceFlow.GitHubDeviceFlowClient.PollAccessTokenAsync(Uri githubBaseUrl, DeviceCodeGrant grant, CancellationToken cancellationToken) in Q:\repos\ghcp-wt\g0004\src\Ghcp\Features\GitHubDeviceFlow\GitHubDeviceFlowClient.cs:193
+    at Ghcp.Features.GitHubDeviceFlow.GitHubDeviceFlowClient.AuthorizeAsync(Uri githubBaseUrl, Uri githubApiBaseUrl, Boolean openBrowser, Boolean showToken, TextWriter consoleOut, TextWriter consoleError, CancellationToken cancellationToken) in Q:\repos\ghcp-wt\g0004\src\Ghcp\Features\GitHubDeviceFlow\GitHubDeviceFlowClient.cs:333
+    at Ghcp.Features.AuthCommand.AuthCommand.RunAsync(AuthCommandOptions requested, IPlatformEnvironment environment, TimeProvider timeProvider, TextWriter consoleOut, TextWriter consoleError, Func`1 primaryHandlerFactory, IExternalProcessLauncher processLauncherOverride, ILoggerFactory loggerFactoryOverride, Action`1 configureSocketsHandler, CancellationToken cancellationToken) in Q:\repos\ghcp-wt\g0004\src\Ghcp\Features\AuthCommand\AuthCommand.cs:207
+    at Ghcp.Features.AuthCommand.AuthCommand.RunAsync(AuthCommandOptions requested, IPlatformEnvironment environment, TimeProvider timeProvider, TextWriter consoleOut, TextWriter consoleError, Func`1 primaryHandlerFactory, IExternalProcessLauncher processLauncherOverride, ILoggerFactory loggerFactoryOverride, Action`1 configureSocketsHandler, CancellationToken cancellationToken) in Q:\repos\ghcp-wt\g0004\src\Ghcp\Features\AuthCommand\AuthCommand.cs:233
+    at Ghcp.HostTests.DeviceFlowTests.LoneSurrogatePropertyNameInTheGitHubResponsesIsAControlledError(String flow, CancellationToken ct) in Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\DeviceFlowTests.cs:409
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed LoneSurrogatePropertyNameInTheGitHubResponsesIsAControlledError(user) (138ms)
+  [Test Failure] InvalidOperationException: CannotReadInvalidUTF16, 0xD800
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] InvalidOperationException: CannotReadInvalidUTF16, 0xD800
+    at System.Text.Json.ThrowHelper.ThrowInvalidOperationException_ReadInvalidUTF16(Int32 charAsInt)
+    at System.Text.Json.JsonReaderHelper.TryUnescape(ReadOnlySpan`1 source, Span`1 destination, Int32 idx, Int32& written)
+    at System.Text.Json.JsonReaderHelper.UnescapeAndCompare(ReadOnlySpan`1 utf8Source, ReadOnlySpan`1 other)
+    at System.Text.Json.Utf8JsonReader.UnescapeAndCompare(ReadOnlySpan`1 other)
+    at System.Text.Json.Utf8JsonReader.ValueTextEquals(ReadOnlySpan`1 text)
+    at System.Text.Json.Utf8JsonReader.ValueTextEquals(String text)
+    at Ghcp.Kernel.JsonText.JsonText.TryNameEquals(Utf8JsonReader& reader, String expected, Boolean& equals) in Q:\repos\ghcp-wt\g0004\src\Ghcp\Kernel\JsonText\JsonText.cs:76
+    at Ghcp.Features.GitHubDeviceFlow.GitHubDeviceFlowClient.TryParseUserLogin(Byte[] payload, String& login) in Q:\repos\ghcp-wt\g0004\src\Ghcp\Features\GitHubDeviceFlow\GitHubDeviceFlowClient.cs:604
+    at Ghcp.Features.GitHubDeviceFlow.GitHubDeviceFlowClient.GetUserAsync(Uri githubApiBaseUrl, String githubToken, CancellationToken cancellationToken) in Q:\repos\ghcp-wt\g0004\src\Ghcp\Features\GitHubDeviceFlow\GitHubDeviceFlowClient.cs:276
+    at Ghcp.Features.GitHubDeviceFlow.GitHubDeviceFlowClient.AuthorizeAsync(Uri githubBaseUrl, Uri githubApiBaseUrl, Boolean openBrowser, Boolean showToken, TextWriter consoleOut, TextWriter consoleError, CancellationToken cancellationToken) in Q:\repos\ghcp-wt\g0004\src\Ghcp\Features\GitHubDeviceFlow\GitHubDeviceFlowClient.cs:339
+    at Ghcp.Features.AuthCommand.AuthCommand.RunAsync(AuthCommandOptions requested, IPlatformEnvironment environment, TimeProvider timeProvider, TextWriter consoleOut, TextWriter consoleError, Func`1 primaryHandlerFactory, IExternalProcessLauncher processLauncherOverride, ILoggerFactory loggerFactoryOverride, Action`1 configureSocketsHandler, CancellationToken cancellationToken) in Q:\repos\ghcp-wt\g0004\src\Ghcp\Features\AuthCommand\AuthCommand.cs:207
+    at Ghcp.Features.AuthCommand.AuthCommand.RunAsync(AuthCommandOptions requested, IPlatformEnvironment environment, TimeProvider timeProvider, TextWriter consoleOut, TextWriter consoleError, Func`1 primaryHandlerFactory, IExternalProcessLauncher processLauncherOverride, ILoggerFactory loggerFactoryOverride, Action`1 configureSocketsHandler, CancellationToken cancellationToken) in Q:\repos\ghcp-wt\g0004\src\Ghcp\Features\AuthCommand\AuthCommand.cs:233
+    at Ghcp.HostTests.DeviceFlowTests.LoneSurrogatePropertyNameInTheGitHubResponsesIsAControlledError(String flow, CancellationToken ct) in Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\DeviceFlowTests.cs:409
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed LoneSurrogatePropertyNameInTheGitHubResponsesIsAControlledError(device-code) (138ms)
+  [Test Failure] InvalidOperationException: CannotReadInvalidUTF16, 0xD800
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] InvalidOperationException: CannotReadInvalidUTF16, 0xD800
+    at System.Text.Json.ThrowHelper.ThrowInvalidOperationException_ReadInvalidUTF16(Int32 charAsInt)
+    at System.Text.Json.JsonReaderHelper.TryUnescape(ReadOnlySpan`1 source, Span`1 destination, Int32 idx, Int32& written)
+    at System.Text.Json.JsonReaderHelper.UnescapeAndCompare(ReadOnlySpan`1 utf8Source, ReadOnlySpan`1 other)
+    at System.Text.Json.Utf8JsonReader.UnescapeAndCompare(ReadOnlySpan`1 other)
+    at System.Text.Json.Utf8JsonReader.ValueTextEquals(ReadOnlySpan`1 text)
+    at System.Text.Json.Utf8JsonReader.ValueTextEquals(String text)
+    at Ghcp.Kernel.JsonText.JsonText.TryNameEquals(Utf8JsonReader& reader, String expected, Boolean& equals) in Q:\repos\ghcp-wt\g0004\src\Ghcp\Kernel\JsonText\JsonText.cs:76
+    at Ghcp.Features.GitHubDeviceFlow.GitHubDeviceFlowClient.TryParseDeviceCode(Byte[] payload, DeviceCodeGrant& grant) in Q:\repos\ghcp-wt\g0004\src\Ghcp\Features\GitHubDeviceFlow\GitHubDeviceFlowClient.cs:442
+    at Ghcp.Features.GitHubDeviceFlow.GitHubDeviceFlowClient.RequestDeviceCodeAsync(Uri githubBaseUrl, CancellationToken cancellationToken) in Q:\repos\ghcp-wt\g0004\src\Ghcp\Features\GitHubDeviceFlow\GitHubDeviceFlowClient.cs:74
+    at Ghcp.Features.GitHubDeviceFlow.GitHubDeviceFlowClient.AuthorizeAsync(Uri githubBaseUrl, Uri githubApiBaseUrl, Boolean openBrowser, Boolean showToken, TextWriter consoleOut, TextWriter consoleError, CancellationToken cancellationToken) in Q:\repos\ghcp-wt\g0004\src\Ghcp\Features\GitHubDeviceFlow\GitHubDeviceFlowClient.cs:318
+    at Ghcp.Features.AuthCommand.AuthCommand.RunAsync(AuthCommandOptions requested, IPlatformEnvironment environment, TimeProvider timeProvider, TextWriter consoleOut, TextWriter consoleError, Func`1 primaryHandlerFactory, IExternalProcessLauncher processLauncherOverride, ILoggerFactory loggerFactoryOverride, Action`1 configureSocketsHandler, CancellationToken cancellationToken) in Q:\repos\ghcp-wt\g0004\src\Ghcp\Features\AuthCommand\AuthCommand.cs:207
+    at Ghcp.Features.AuthCommand.AuthCommand.RunAsync(AuthCommandOptions requested, IPlatformEnvironment environment, TimeProvider timeProvider, TextWriter consoleOut, TextWriter consoleError, Func`1 primaryHandlerFactory, IExternalProcessLauncher processLauncherOverride, ILoggerFactory loggerFactoryOverride, Action`1 configureSocketsHandler, CancellationToken cancellationToken) in Q:\repos\ghcp-wt\g0004\src\Ghcp\Features\AuthCommand\AuthCommand.cs:233
+    at Ghcp.HostTests.DeviceFlowTests.LoneSurrogatePropertyNameInTheGitHubResponsesIsAControlledError(String flow, CancellationToken ct) in Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\DeviceFlowTests.cs:409
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) failed with 3 error(s) [+0/x3/?0] (925ms)
+Exit code: 2
+
+  In process file artifacts produced:
+    - Q:\repos\ghcp-wt\g0004\TestResults\Ghcp.HostTests-windows-net11.0-report.html
+
+Test run summary: Failed!
+  total: 3
+  failed: 3
+  succeeded: 0
+  skipped: 0
+  duration: 1s 419ms
+Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes
+Running tests from Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+failed ALoneSurrogatePropertyNameInSourceConfigUsesTheRawTextFallback (60ms)
+  [Test Failure] InvalidOperationException: CannotReadInvalidUTF16, 0xD800
+  from Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] InvalidOperationException: CannotReadInvalidUTF16, 0xD800
+    at System.Text.Json.ThrowHelper.ThrowInvalidOperationException_ReadInvalidUTF16(Int32 charAsInt)
+    at System.Text.Json.JsonReaderHelper.TryUnescape(ReadOnlySpan`1 source, Span`1 destination, Int32 idx, Int32& written)
+    at System.Text.Json.JsonReaderHelper.UnescapeAndCompare(ReadOnlySpan`1 utf8Source, ReadOnlySpan`1 other)
+    at System.Text.Json.Utf8JsonReader.UnescapeAndCompare(ReadOnlySpan`1 other)
+    at System.Text.Json.Utf8JsonReader.ValueTextEquals(ReadOnlySpan`1 text)
+    at System.Text.Json.Utf8JsonReader.ValueTextEquals(String text)
+    at Ghcp.Kernel.JsonText.JsonText.TryNameEquals(Utf8JsonReader& reader, String expected, Boolean& equals) in Q:\repos\ghcp-wt\g0004\src\Ghcp\Kernel\JsonText\JsonText.cs:76
+    at Ghcp.Features.GhcProxyImport.GhcProxyImporter.ConfigContainsLegacyGitHubToken(Byte[] bytes) in Q:\repos\ghcp-wt\g0004\src\Ghcp\Features\GhcProxyImport\GhcProxyImporter.cs:147
+    at Ghcp.Features.GhcProxyImport.GhcProxyImporter.ImportAsync(String sourceDirectory, String destinationDirectory, CancellationToken cancellationToken) in Q:\repos\ghcp-wt\g0004\src\Ghcp\Features\GhcProxyImport\GhcProxyImporter.cs:67
+    at Ghcp.Features.GhcProxyImport.GhcProxyImportCommand.RunAsync(String fromDirectory, IPlatformEnvironment environment, TimeProvider timeProvider, TextWriter consoleOut, TextWriter consoleError, CancellationToken cancellationToken) in Q:\repos\ghcp-wt\g0004\src\Ghcp\Features\GhcProxyImport\GhcProxyImportCommand.cs:68
+    at Ghcp.Features.GhcProxyImport.GhcProxyImportCommand.RunAsync(String fromDirectory, IPlatformEnvironment environment, TimeProvider timeProvider, TextWriter consoleOut, TextWriter consoleError, CancellationToken cancellationToken) in Q:\repos\ghcp-wt\g0004\src\Ghcp\Features\GhcProxyImport\GhcProxyImportCommand.cs:76
+    at Ghcp.HostTests.GhcProxyImportTests.RunImportAsync(String src, String dst) in Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\GhcProxyImportTests.cs:279
+    at Ghcp.HostTests.GhcProxyImportTests.ALoneSurrogatePropertyNameInSourceConfigUsesTheRawTextFallback(CancellationToken ct) in Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\GhcProxyImportTests.cs:190
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+Q:\repos\ghcp-wt\g0004\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) failed with 1 error(s) [+0/x1/?0] (797ms)
+Exit code: 2
+
+  In process file artifacts produced:
+    - Q:\repos\ghcp-wt\g0004\TestResults\Ghcp.HostTests-windows-net11.0-report.html
+
+Test run summary: Failed!
+  total: 1
+  failed: 1
+  succeeded: 0
+  skipped: 0
+  duration: 1s 234ms
+Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes

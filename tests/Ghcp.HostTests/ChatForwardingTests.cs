@@ -89,7 +89,7 @@ public sealed class ChatForwardingTests
     [Test]
     public async Task RequestBytesReachTheUpstreamUnchanged()
     {
-        string captureDirectory = NewTempDirectory();
+        string captureDirectory = HostFixture.NewTempDirectory("ghcp-chat");
 
         try
         {
@@ -122,7 +122,7 @@ public sealed class ChatForwardingTests
     [Test]
     public async Task ExchangeRunsOnceAndEveryUpstreamCallCarriesTheCopilotHeaders()
     {
-        string captureDirectory = NewTempDirectory();
+        string captureDirectory = HostFixture.NewTempDirectory("ghcp-chat");
 
         try
         {
@@ -245,13 +245,6 @@ public sealed class ChatForwardingTests
         }
 
         return entries;
-    }
-
-    private static string NewTempDirectory()
-    {
-        string path = Path.Combine(Path.GetTempPath(), "ghcp-hosttests-" + Guid.NewGuid().ToString("N"));
-        Directory.CreateDirectory(path);
-        return path;
     }
 
     private static void DeleteDirectory(string path)

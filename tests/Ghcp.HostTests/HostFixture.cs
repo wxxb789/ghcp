@@ -1,4 +1,6 @@
+using System.Net;
 using System.Net.Http.Headers;
+using System.Net.Sockets;
 using Ghcp.Features.CopilotRequestHeaders;
 using Ghcp.Features.GhcpConfiguration;
 using Ghcp.Hosting;
@@ -12,6 +14,8 @@ namespace Ghcp.HostTests;
 
 public static class HostFixture
 {
+    private static readonly HashSet<int> HandedOutPorts = [];
+
     public const string GitHubApiHost = "github.api.test";
 
     public const string CopilotApiHost = "copilot.api.test";
@@ -20,6 +24,32 @@ public static class HostFixture
 
     /// <summary>The editor-version URL every HostTest resolves against; the mock serves it.</summary>
     public const string EditorVersionUrl = "https://" + EditorApiHost + "/__mock/editor-version";
+
+    public static int FindFreePort()
+    {
+        lock (HandedOutPorts)
+        {
+            while (true)
+            {
+                var listener = new TcpListener(IPAddress.Loopback, 0);
+                listener.Start();
+                int port = ((IPEndPoint)listener.LocalEndpoint).Port;
+                listener.Stop();
+
+                if (HandedOutPorts.Add(port))
+                {
+                    return port;
+                }
+            }
+        }
+    }
+
+    public static string NewTempDirectory(string prefix)
+    {
+        string directory = Path.Combine(Path.GetTempPath(), $"{prefix}-{Guid.NewGuid():N}");
+        Directory.CreateDirectory(directory);
+        return directory;
+    }
 
     public static string RepoRoot()
     {

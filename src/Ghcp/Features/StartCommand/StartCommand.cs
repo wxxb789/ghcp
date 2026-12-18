@@ -12,6 +12,8 @@ using Ghcp.Features.UpstreamProxyFromEnv;
 using Ghcp.Hosting;
 using Ghcp.Kernel.GhcpVersion;
 using Ghcp.Platform;
+using Microsoft.AspNetCore.Hosting.Server;
+using Microsoft.AspNetCore.Hosting.Server.Features;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using EnvProxy = Ghcp.Features.UpstreamProxyFromEnv.UpstreamProxyFromEnv;
@@ -21,14 +23,6 @@ namespace Ghcp.Features.StartCommand;
 
 public static class StartCommand
 {
-    public static Command Create() => Create(Console.Out, Console.Error, ProcessPlatformEnvironment.Instance, null);
-
-    public static Command Create(TextWriter consoleOut, TextWriter consoleError) =>
-        Create(consoleOut, consoleError, ProcessPlatformEnvironment.Instance, null);
-
-    public static Command Create(TextWriter consoleOut, TextWriter consoleError, IPlatformEnvironment environment) =>
-        Create(consoleOut, consoleError, environment, null);
-
     public static Command Create(
         TextWriter consoleOut,
         TextWriter consoleError,
@@ -182,37 +176,34 @@ public static class StartCommand
         }
 
         IWebProxy? proxy = null;
+        UpstreamTrustAnchors? loadedAnchors;
         try
         {
             if (options.UpstreamProxyMode.Value == UpstreamProxyMode.Environment)
             {
                 proxy = EnvProxy.Create(environment);
             }
+
+            loadedAnchors = await UpstreamTrustAnchors.LoadAsync(
+                options.ExtraCaCertsPath.Value, options.ExtraCaCertsPathLabel, cancellationToken);
         }
-        catch (GhcpConfigurationException ex)
+        catch (Exception ex) when (ex is GhcpConfigurationException or UpstreamTrustConfigurationException)
         {
             consoleError.WriteLine("ghcp: " + ex.Message);
             return 1;
         }
 
+        using UpstreamTrustAnchors? trustAnchors = loadedAnchors;
         WriteExposureWarningIfNeeded(options.Host.Value, consoleError);
 
-        var bootstrapServices = new ServiceCollection();
-        PlatformRegistration.AddGhcpPlatform(bootstrapServices, environment, timeProvider);
-        CopilotHttpClientSetup.AddGitHubClient(
-            bootstrapServices,
-            bootstrapPrimaryHandlerFactory,
+        ServiceCollection bootstrapServices = CreateBootstrapServices(
+            environment,
+            timeProvider,
             proxy,
-            requested.ConfigureSocketsHandler);
-        CopilotHttpClientSetup.AddEditorVersionClient(
-            bootstrapServices,
-            bootstrapPrimaryHandlerFactory,
-            proxy,
-            requested.ConfigureSocketsHandler);
-        bootstrapServices.AddLogging(logging => logging.SetMinimumLevel(
-            options.Verbose.Value ? LogLevel.Debug : LogLevel.Warning));
-        bootstrapServices.AddSingleton<GitHubTokenStore.GitHubTokenStore>();
-        bootstrapServices.AddSingleton<GitHubDeviceFlowClient>();
+            requested.ConfigureSocketsHandler,
+            trustAnchors,
+            options.Verbose.Value,
+            bootstrapPrimaryHandlerFactory);
 
         string editorVersion;
         GitHubTokenOrigin origin;
@@ -253,10 +244,14 @@ public static class StartCommand
                 consoleError);
         }
 
+        // Test seam: an ephemeral bind overrides the resolved port here, after the resolver has validated
+        // --port (0 stays exit 2 at the CLI).
+        int listenPort = requested.BindEphemeralPort is null ? options.Port.Value : 0;
+
         var resolved = new GhcpRuntimeOptions
         {
             Host = options.Host.Value,
-            Port = options.Port.Value,
+            Port = listenPort,
             GitHubToken = origin.Token,
             GitHubApiBaseUrl = options.GitHubApiBaseUrl.Value,
             AccountType = options.AccountType.Value,
@@ -264,8 +259,8 @@ public static class StartCommand
             ShowToken = requested.ShowToken,
             Verbose = options.Verbose.Value,
             UpstreamProxy = proxy,
+            TrustAnchors = trustAnchors,
             ShutdownTimeout = requested.ShutdownTimeout,
-            Resolved = options,
             TimeProvider = timeProvider,
             ConsoleOut = consoleOut,
             ConsoleError = consoleError,
@@ -276,7 +271,14 @@ public static class StartCommand
         {
             await using WebApplication app = await GhcpApplication.CreateAsync(resolved, configureBuilder: null, cancellationToken);
             await app.StartAsync(cancellationToken);
-            WriteBanner(app, options, origin, environment, consoleOut);
+            string localProxy = GhcpApplication.BuildUrl(options.Host.Value, listenPort);
+            if (requested.BindEphemeralPort is { } reportBoundPort)
+            {
+                localProxy = BoundListenUrl(app) ?? localProxy;
+                reportBoundPort(localProxy);
+            }
+
+            WriteBanner(app, options, origin, environment, consoleOut, localProxy);
             await app.WaitForShutdownAsync(cancellationToken);
             return 0;
         }
@@ -292,19 +294,27 @@ public static class StartCommand
         }
     }
 
-    public static void RefuseUnsupportedSettings(GhcpOptions options)
+    internal static ServiceCollection CreateBootstrapServices(
+        IPlatformEnvironment environment,
+        TimeProvider timeProvider,
+        IWebProxy? proxy,
+        Action<SocketsHttpHandler>? configureSocketsHandler,
+        UpstreamTrustAnchors? trustAnchors,
+        bool verbose,
+        Func<HttpMessageHandler>? bootstrapPrimaryHandlerFactory = null)
     {
-        ArgumentNullException.ThrowIfNull(options);
-
-        if (options.File.AccountRouting is not null)
-        {
-            throw new GhcpConfigurationException("accountRouting needs Goal 0013");
-        }
-
-        if (options.File.GheDomain is { } gheDomain && gheDomain.Trim().Length > 0)
-        {
-            throw new GhcpConfigurationException("config.json gheDomain needs Goal 0013");
-        }
+        var services = new ServiceCollection();
+        PlatformRegistration.AddGhcpPlatform(services, environment, timeProvider);
+        CopilotHttpClientSetup.AddUpstreamClients(
+            services,
+            bootstrapPrimaryHandlerFactory,
+            proxy,
+            configureSocketsHandler,
+            trustAnchors);
+        services.AddLogging(logging => logging.SetMinimumLevel(verbose ? LogLevel.Debug : LogLevel.Warning));
+        services.AddSingleton<GitHubTokenStore.GitHubTokenStore>();
+        services.AddSingleton<GitHubDeviceFlowClient>();
+        return services;
     }
 
     /// <summary>Resolves the editor version once, before the first GitHub API call of the process.</summary>
@@ -327,6 +337,21 @@ public static class StartCommand
             timeProvider);
 
         return resolver.ResolveAsync(cancellationToken);
+    }
+
+    public static void RefuseUnsupportedSettings(GhcpOptions options)
+    {
+        ArgumentNullException.ThrowIfNull(options);
+
+        if (options.File.AccountRouting is not null)
+        {
+            throw new GhcpConfigurationException("accountRouting needs Goal 0013");
+        }
+
+        if (options.File.GheDomain is { } gheDomain && gheDomain.Trim().Length > 0)
+        {
+            throw new GhcpConfigurationException("config.json gheDomain needs Goal 0013");
+        }
     }
 
     public static async Task<GitHubTokenOrigin> ResolveOriginAsync(
@@ -448,13 +473,13 @@ public static class StartCommand
         GhcpOptions options,
         GitHubTokenOrigin origin,
         IPlatformEnvironment environment,
-        TextWriter consoleOut)
+        TextWriter consoleOut,
+        string localProxy)
     {
         CopilotBearerSource bearer = app.Services.GetRequiredService<CopilotBearerSource>();
         ModelCatalogCache catalog = app.Services.GetRequiredService<ModelCatalogCache>();
         ModelFallbackValues fallbacks = options.ModelFallback.Resolve(catalog.ModelIdSet);
         string endpoint = (bearer.ApiBase?.AbsoluteUri ?? options.GitHubApiBaseUrl.Value.AbsoluteUri).TrimEnd('/');
-        string localProxy = GhcpApplication.BuildUrl(options.Host.Value, options.Port.Value);
 
         var input = new StartupBannerInput(
             GhcpVersion.Informational,
@@ -471,4 +496,11 @@ public static class StartCommand
 
     private static Action<string> Warning(TextWriter consoleError) =>
         warning => consoleError.WriteLine("ghcp: warning: " + warning);
+
+    private static string? BoundListenUrl(WebApplication app) =>
+        app.Services.GetRequiredService<IServer>()
+            .Features
+            .Get<IServerAddressesFeature>()?
+            .Addresses
+            .FirstOrDefault();
 }

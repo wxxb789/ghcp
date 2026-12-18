@@ -79,81 +79,50 @@ module CSharpDeclarations =
     let private lex (text: string) : Token list =
         let tokens = ResizeArray<Token>()
         let length = text.Length
-        let mutable index = 0
-        let mutable line = 1
+
+        let lineStarts = ResizeArray<int>()
+        lineStarts.Add 0
+
+        for position in 0 .. length - 1 do
+            if text.[position] = '\n' then
+                lineStarts.Add(position + 1)
+
+        let lineAt (position: int) : int =
+            let mutable low = 0
+            let mutable high = lineStarts.Count - 1
+
+            while low < high do
+                let middle = (low + high + 1) / 2
+
+                if lineStarts.[middle] <= position then
+                    low <- middle
+                else
+                    high <- middle - 1
+
+            low + 1
 
         let isIdentifierStart character = Char.IsLetter character || character = '_'
 
         let isIdentifierPart character =
             Char.IsLetterOrDigit character || character = '_'
 
-        let skipRegularString start =
-            let mutable i = start + 1
-            let mutable finished = false
+        let addWord (start: int) (finish: int) =
+            tokens.Add
+                { Kind = Word
+                  Text = text.Substring(start, finish - start)
+                  Line = lineAt start
+                  Start = start
+                  Length = finish - start }
 
-            while not finished && i < length do
-                if text.[i] = '\\' then
-                    i <- i + 2
-                elif text.[i] = '"' then
-                    i <- i + 1
-                    finished <- true
-                else
-                    if text.[i] = '\n' then
-                        line <- line + 1
+        let addSymbol (position: int) =
+            tokens.Add
+                { Kind = Symbol
+                  Text = string text.[position]
+                  Line = lineAt position
+                  Start = position
+                  Length = 1 }
 
-                    i <- i + 1
-
-            i
-
-        let skipVerbatimString start =
-            let mutable i = start + 1
-            let mutable finished = false
-
-            while not finished && i < length do
-                if text.[i] = '\n' then
-                    line <- line + 1
-
-                if text.[i] = '"' then
-                    if i + 1 < length && text.[i + 1] = '"' then
-                        i <- i + 2
-                    else
-                        i <- i + 1
-                        finished <- true
-                else
-                    i <- i + 1
-
-            i
-
-        let skipRawString start =
-            let mutable quotes = 0
-
-            while start + quotes < length && text.[start + quotes] = '"' do
-                quotes <- quotes + 1
-
-            let mutable i = start + quotes
-            let mutable finished = false
-
-            while not finished && i < length do
-                if text.[i] = '\n' then
-                    line <- line + 1
-
-                if text.[i] = '"' then
-                    let mutable run = 0
-
-                    while i + run < length && text.[i + run] = '"' do
-                        run <- run + 1
-
-                    if run >= quotes then
-                        i <- i + quotes
-                        finished <- true
-                    else
-                        i <- i + run
-                else
-                    i <- i + 1
-
-            i
-
-        let quoteCount start =
+        let quoteCount (start: int) =
             let mutable count = 0
 
             while start + count < length && text.[start + count] = '"' do
@@ -161,21 +130,261 @@ module CSharpDeclarations =
 
             count
 
-        while index < length do
-            let character = text.[index]
+        let braceRun (start: int) (character: char) =
+            let mutable count = 0
 
-            let literal start startLine =
+            while start + count < length && text.[start + count] = character do
+                count <- count + 1
+
+            count
+
+        let stringPrefixAt (position: int) : bool =
+            if position >= length then
+                false
+            else
+                match text.[position] with
+                | '"' -> true
+                | '@' ->
+                    position + 1 < length
+                    && (text.[position + 1] = '"'
+                        || (text.[position + 1] = '$'
+                            && position + 2 < length
+                            && text.[position + 2] = '"'))
+                | '$' ->
+                    let mutable i = position
+
+                    while i < length && text.[i] = '$' do
+                        i <- i + 1
+
+                    i < length
+                    && (text.[i] = '"'
+                        || (text.[i] = '@' && i + 1 < length && text.[i + 1] = '"'))
+                | _ -> false
+
+        let skipCharLiteral (start: int) =
+            let mutable i = start + 1
+            let mutable finished = false
+
+            while not finished && i < length do
+                if text.[i] = '\\' then
+                    i <- i + 2
+                elif text.[i] = '\'' then
+                    i <- i + 1
+                    finished <- true
+                elif text.[i] = '\n' then
+                    finished <- true
+                else
+                    i <- i + 1
+
+            i
+
+        let rec scanRegularContent (verbatim: bool) (interpolated: bool) (contentStart: int) : int =
+            let mutable i = contentStart
+            let mutable finished = false
+
+            while not finished && i < length do
+                let character = text.[i]
+
+                if not verbatim && character = '\\' then
+                    i <- min length (i + 2)
+                elif character = '"' then
+                    if verbatim && i + 1 < length && text.[i + 1] = '"' then
+                        i <- i + 2
+                    else
+                        i <- i + 1
+                        finished <- true
+                elif interpolated && character = '{' then
+                    if i + 1 < length && text.[i + 1] = '{' then
+                        i <- i + 2
+                    else
+                        i <- scanHole (i + 1) 1
+                elif interpolated && character = '}' then
+                    if i + 1 < length && text.[i + 1] = '}' then
+                        i <- i + 2
+                    else
+                        i <- i + 1
+                else
+                    i <- i + 1
+
+            i
+
+        and scanRawContent (interpolated: bool) (quotes: int) (dollars: int) (contentStart: int) : int =
+            let mutable i = contentStart
+            let mutable finished = false
+
+            while not finished && i < length do
+                let character = text.[i]
+
+                if character = '"' then
+                    let run = quoteCount i
+
+                    if run >= quotes then
+                        i <- i + quotes
+                        finished <- true
+                    else
+                        i <- i + run
+                elif interpolated && character = '{' then
+                    let run = braceRun i '{'
+
+                    if run >= dollars then
+                        i <- i + run
+                        i <- scanHole i dollars
+                    else
+                        i <- i + run
+                else
+                    i <- i + 1
+
+            i
+
+        and scanHole (start: int) (closeBraces: int) : int =
+            let mutable i = start
+            let mutable depth = 0
+            let mutable finished = false
+
+            while not finished && i < length do
+                let character = text.[i]
+
+                if Char.IsWhiteSpace character then
+                    i <- i + 1
+                elif character = '/' && i + 1 < length && text.[i + 1] = '/' then
+                    while i < length && text.[i] <> '\n' do
+                        i <- i + 1
+                elif character = '/' && i + 1 < length && text.[i + 1] = '*' then
+                    i <- i + 2
+
+                    while i + 1 < length && not (text.[i] = '*' && text.[i + 1] = '/') do
+                        i <- i + 1
+
+                    i <- i + 2
+                elif stringPrefixAt i then
+                    i <- scanString i false
+                elif character = '\'' then
+                    i <- skipCharLiteral i
+                elif character = '@' && i + 1 < length && isIdentifierStart text.[i + 1] then
+                    let wordStart = i + 1
+                    let mutable finish = wordStart
+
+                    while finish < length && isIdentifierPart text.[finish] do
+                        finish <- finish + 1
+
+                    addWord wordStart finish
+                    i <- finish
+                elif isIdentifierStart character then
+                    let mutable finish = i
+
+                    while finish < length && isIdentifierPart text.[finish] do
+                        finish <- finish + 1
+
+                    addWord i finish
+                    i <- finish
+                elif Char.IsDigit character then
+                    let mutable finish = i
+
+                    while finish < length
+                          && (Char.IsLetterOrDigit text.[finish]
+                              || text.[finish] = '_'
+                              || text.[finish] = '.') do
+                        finish <- finish + 1
+
+                    i <- finish
+                elif character = '}' then
+                    let run = braceRun i '}'
+
+                    if depth = 0 && run >= closeBraces then
+                        i <- i + closeBraces
+                        finished <- true
+                    else
+                        if depth > 0 then
+                            depth <- depth - 1
+
+                        addSymbol i
+                        i <- i + 1
+                elif character = '{' || character = '(' || character = '[' then
+                    depth <- depth + 1
+                    addSymbol i
+                    i <- i + 1
+                elif character = ')' || character = ']' then
+                    depth <- max 0 (depth - 1)
+                    addSymbol i
+                    i <- i + 1
+                elif character = ':'
+                     && depth = 0
+                     && not (i + 1 < length && text.[i + 1] = ':')
+                     && not (i > start && text.[i - 1] = ':') then
+                    i <- scanFormat (i + 1) closeBraces
+                    finished <- true
+                else
+                    addSymbol i
+                    i <- i + 1
+
+            i
+
+        and scanFormat (start: int) (closeBraces: int) : int =
+            let mutable i = start
+            let mutable finished = false
+
+            while not finished && i < length do
+                if text.[i] = '}' then
+                    let run = braceRun i '}'
+
+                    if run >= closeBraces then
+                        i <- i + closeBraces
+                        finished <- true
+                    else
+                        i <- i + 1
+                else
+                    i <- i + 1
+
+            i
+
+        and scanString (start: int) (emitLiteral: bool) : int =
+            let mutable i = start
+            let mutable verbatim = false
+            let mutable dollars = 0
+
+            if text.[i] = '@' then
+                verbatim <- true
+                i <- i + 1
+
+                if i < length && text.[i] = '$' then
+                    dollars <- 1
+                    i <- i + 1
+            elif text.[i] = '$' then
+                while i < length && text.[i] = '$' do
+                    dollars <- dollars + 1
+                    i <- i + 1
+
+                if i < length && text.[i] = '@' then
+                    verbatim <- true
+                    i <- i + 1
+
+            let quoteStart = i
+            let quotes = quoteCount quoteStart
+
+            let finish =
+                // C# has no raw-string form behind an `@` prefix: after `@`, `$@` or `@$` the literal is
+                // always a verbatim string, so `@""""` is a quote character, not a raw-string opener.
+                if quotes >= 3 && not verbatim then
+                    scanRawContent (dollars > 0) quotes dollars (quoteStart + quotes)
+                else
+                    scanRegularContent verbatim (dollars > 0) (quoteStart + 1)
+
+            if emitLiteral then
                 tokens.Add
                     { Kind = Literal
                       Text = ""
-                      Line = startLine
+                      Line = lineAt start
                       Start = start
-                      Length = index - start }
+                      Length = finish - start }
 
-            if character = '\n' then
-                line <- line + 1
-                index <- index + 1
-            elif Char.IsWhiteSpace character then
+            finish
+
+        let mutable index = 0
+
+        while index < length do
+            let character = text.[index]
+
+            if Char.IsWhiteSpace character then
                 index <- index + 1
             elif character = '/' && index + 1 < length && text.[index + 1] = '/' then
                 while index < length && text.[index] <> '\n' do
@@ -184,108 +393,42 @@ module CSharpDeclarations =
                 index <- index + 2
 
                 while index + 1 < length && not (text.[index] = '*' && text.[index + 1] = '/') do
-                    if text.[index] = '\n' then
-                        line <- line + 1
-
                     index <- index + 1
 
                 index <- index + 2
-            elif character = '@' && index + 1 < length && text.[index + 1] = '"' then
-                let start = index
-                let startLine = line
-                index <- skipVerbatimString (index + 1)
-                literal start startLine
-            elif character = '@' && index + 2 < length && text.[index + 1] = '$' && text.[index + 2] = '"' then
-                let start = index
-                let startLine = line
-                index <- skipVerbatimString (index + 2)
-                literal start startLine
-            elif character = '$' && index + 1 < length && text.[index + 1] = '"' then
-                let start = index
-                let startLine = line
-
-                if quoteCount (index + 1) >= 3 then
-                    index <- skipRawString (index + 1)
-                else
-                    index <- skipRegularString (index + 1)
-
-                literal start startLine
-            elif character = '$' && index + 2 < length && text.[index + 1] = '@' && text.[index + 2] = '"' then
-                let start = index
-                let startLine = line
-                index <- skipVerbatimString (index + 2)
-                literal start startLine
-            elif character = '"' then
-                let start = index
-                let startLine = line
-
-                if quoteCount index >= 3 then
-                    index <- skipRawString index
-                else
-                    index <- skipRegularString index
-
-                literal start startLine
+            elif stringPrefixAt index then
+                index <- scanString index true
             elif character = '\'' then
-                index <- index + 1
-                let mutable finished = false
-
-                while not finished && index < length do
-                    if text.[index] = '\\' then
-                        index <- index + 2
-                    elif text.[index] = '\'' then
-                        index <- index + 1
-                        finished <- true
-                    else
-                        if text.[index] = '\n' then
-                            finished <- true
-                        else
-                            index <- index + 1
+                index <- skipCharLiteral index
             elif character = '@' && index + 1 < length && isIdentifierStart text.[index + 1] then
-                let start = index + 1
-                let mutable i = start
+                let wordStart = index + 1
+                let mutable finish = wordStart
 
-                while i < length && isIdentifierPart text.[i] do
-                    i <- i + 1
+                while finish < length && isIdentifierPart text.[finish] do
+                    finish <- finish + 1
 
-                tokens.Add
-                    { Kind = Word
-                      Text = text.Substring(start, i - start)
-                      Line = line
-                      Start = start
-                      Length = i - start }
-
-                index <- i
+                addWord wordStart finish
+                index <- finish
             elif isIdentifierStart character then
-                let start = index
-                let mutable i = start
+                let mutable finish = index
 
-                while i < length && isIdentifierPart text.[i] do
-                    i <- i + 1
+                while finish < length && isIdentifierPart text.[finish] do
+                    finish <- finish + 1
 
-                tokens.Add
-                    { Kind = Word
-                      Text = text.Substring(start, i - start)
-                      Line = line
-                      Start = start
-                      Length = i - start }
-
-                index <- i
+                addWord index finish
+                index <- finish
             elif Char.IsDigit character then
-                let mutable i = index
+                let mutable finish = index
 
-                while i < length
-                      && (Char.IsLetterOrDigit text.[i] || text.[i] = '_' || text.[i] = '.') do
-                    i <- i + 1
+                while finish < length
+                      && (Char.IsLetterOrDigit text.[finish]
+                          || text.[finish] = '_'
+                          || text.[finish] = '.') do
+                    finish <- finish + 1
 
-                index <- i
+                index <- finish
             else
-                tokens.Add
-                    { Kind = Symbol
-                      Text = string character
-                      Line = line
-                      Start = index
-                      Length = 1 }
-
+                addSymbol index
                 index <- index + 1
 
         List.ofSeq tokens

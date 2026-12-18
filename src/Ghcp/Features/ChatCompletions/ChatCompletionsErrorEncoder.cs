@@ -16,12 +16,7 @@ public static class ChatCompletionsErrorEncoder
 
         using (var writer = new Utf8JsonWriter(buffer))
         {
-            writer.WriteStartObject();
-            writer.WriteStartObject("error");
-            writer.WriteString("message", error.Message);
-            writer.WriteString("type", "error");
-            writer.WriteEndObject();
-            writer.WriteEndObject();
+            ProxyErrorBody.Write(writer, error.Message, "error");
         }
 
         await context.Response.Body.WriteAsync(buffer.WrittenMemory, context.RequestAborted);

@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using Ghcp.Kernel.JsonText;
 
 namespace Ghcp.Features.GhcpConfiguration;
 
@@ -19,13 +20,6 @@ public static partial class M365EndpointSchema
         "microsoft.com",
     ];
 
-    private static readonly string[] TrustedSuffixes =
-    [
-        ".delve.office.com",
-        ".office.com",
-        ".microsoft.com",
-    ];
-
     public static Uri Parse(JsonElement element)
     {
         if (element.ValueKind != JsonValueKind.String)
@@ -33,8 +27,12 @@ public static partial class M365EndpointSchema
             throw new ConfigFieldException("expected a string endpoint URL");
         }
 
-        string? text = element.GetString();
-        string trimmed = (text ?? string.Empty).Trim();
+        if (!JsonText.TryReadString(element, out string text))
+        {
+            throw new ConfigFieldException("the endpoint URL is not valid UTF-16");
+        }
+
+        string trimmed = text.Trim();
 
         if (trimmed.Length == 0
             || !Uri.TryCreate(trimmed, UriKind.Absolute, out Uri? parsed)
@@ -58,17 +56,10 @@ public static partial class M365EndpointSchema
             normalized = normalized[..^1];
         }
 
-        foreach (string exact in TrustedHosts)
+        foreach (string host in TrustedHosts)
         {
-            if (string.Equals(normalized, exact, StringComparison.Ordinal))
-            {
-                return true;
-            }
-        }
-
-        foreach (string suffix in TrustedSuffixes)
-        {
-            if (normalized.EndsWith(suffix, StringComparison.Ordinal))
+            if (string.Equals(normalized, host, StringComparison.Ordinal)
+                || normalized.EndsWith("." + host, StringComparison.Ordinal))
             {
                 return true;
             }

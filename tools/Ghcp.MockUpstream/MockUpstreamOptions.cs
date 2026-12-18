@@ -2,6 +2,7 @@ namespace Ghcp.MockUpstream;
 
 public sealed record MockUpstreamOptions
 {
+    /// <summary>0 binds an OS-assigned port; endpoints then report the request authority instead of this number.</summary>
     public required int Port { get; init; }
 
     public int TtfbMs { get; init; }
@@ -36,7 +37,14 @@ public sealed record MockUpstreamOptions
 
     public string? ApiBaseOverride { get; init; }
 
+    /// <summary>Appended to the derived api base (ignored when <see cref="ApiBaseOverride"/> is set).</summary>
+    public string ApiBaseSuffix { get; init; } = "";
+
     public int? ConnectProxyPort { get; init; }
+
+    public int? TlsPort { get; init; }
+
+    public string? RequiredSocksCredentials { get; init; }
 
     public string? ProxyLogPath { get; init; }
 

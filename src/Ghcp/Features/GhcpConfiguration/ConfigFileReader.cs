@@ -1,5 +1,6 @@
 using System.Text;
 using System.Text.Json;
+using Ghcp.Kernel.JsonText;
 using Ghcp.Platform;
 
 namespace Ghcp.Features.GhcpConfiguration;
@@ -66,9 +67,21 @@ public sealed class ConfigFileReader
             }
 
             var raw = new Dictionary<string, JsonElement>(StringComparer.Ordinal);
+            bool unreadableName = false;
             foreach (JsonProperty property in root.EnumerateObject())
             {
-                raw[property.Name] = property.Value;
+                if (!JsonText.TryReadName(property, out string name))
+                {
+                    unreadableName = true;
+                    continue;
+                }
+
+                raw[name] = property.Value;
+            }
+
+            if (unreadableName)
+            {
+                warn("config.json contains a key that is not valid UTF-16; the key is ignored.");
             }
 
             if (raw.Remove(LegacyTokenKey))
@@ -76,13 +89,13 @@ public sealed class ConfigFileReader
                 warn("config.json githubToken is ignored (legacy key; it is not a token origin).");
             }
 
-            ValidateHardFailKey(raw, "accountRouting");
-            ValidateHardFailKey(raw, "m365");
-            ValidateFileBaseUrl(raw, "githubApiBaseUrl", githubBase: false);
-            ValidateFileBaseUrl(raw, "githubBaseUrl", githubBase: true);
+            var hardFailValues = new Dictionary<string, object>(StringComparer.Ordinal);
+            ParseHardFailKey(raw, "accountRouting", hardFailValues);
+            ParseHardFailKey(raw, "m365", hardFailValues);
+            ValidateFileBaseUrl(raw, "githubApiBaseUrl");
+            ValidateFileBaseUrl(raw, "githubBaseUrl");
 
             var values = new Dictionary<string, object>(StringComparer.Ordinal);
-            var presentKeys = new List<string>();
             var invalid = new List<string>();
 
             foreach (GhcpConfigKey key in GhcpConfigKeyRegistry.Keys)
@@ -94,8 +107,9 @@ public sealed class ConfigFileReader
 
                 try
                 {
-                    values[key.Name] = key.Parse(element);
-                    presentKeys.Add(key.Name);
+                    values[key.Name] = hardFailValues.TryGetValue(key.Name, out object? parsed)
+                        ? parsed
+                        : key.Parse(element);
                 }
                 catch (ConfigFieldException ex)
                 {
@@ -119,11 +133,14 @@ public sealed class ConfigFileReader
                 }
             }
 
-            return GhcpConfigKeyRegistry.Build(values, presentKeys);
+            return GhcpConfigKeyRegistry.Build(values);
         }
     }
 
-    private static void ValidateHardFailKey(Dictionary<string, JsonElement> raw, string name)
+    private static void ParseHardFailKey(
+        Dictionary<string, JsonElement> raw,
+        string name,
+        Dictionary<string, object> parsedValues)
     {
         if (!raw.TryGetValue(name, out JsonElement element))
         {
@@ -132,7 +149,7 @@ public sealed class ConfigFileReader
 
         try
         {
-            _ = GhcpConfigKeyRegistry.Find(name)!.Parse(element);
+            parsedValues[name] = GhcpConfigKeyRegistry.Find(name)!.Parse(element);
         }
         catch (ConfigFieldException ex)
         {
@@ -140,10 +157,7 @@ public sealed class ConfigFileReader
         }
     }
 
-    private static void ValidateFileBaseUrl(
-        Dictionary<string, JsonElement> raw,
-        string name,
-        bool githubBase)
+    private static void ValidateFileBaseUrl(Dictionary<string, JsonElement> raw, string name)
     {
         if (!raw.TryGetValue(name, out JsonElement element))
         {
@@ -160,11 +174,7 @@ public sealed class ConfigFileReader
             throw new GhcpConfigurationException($"config.json {name} is invalid: {ex.Message}");
         }
 
-        bool ok = githubBase
-            ? GhcpApiBaseUrl.TryCreateGitHubBase(text, "config.json " + name, out _, out string? error)
-            : GhcpApiBaseUrl.TryCreate(text, "config.json " + name, out _, out error);
-
-        if (!ok)
+        if (!GhcpApiBaseUrl.TryCreate(text, "config.json " + name, out _, out string? error))
         {
             throw new GhcpConfigurationException(error!);
         }

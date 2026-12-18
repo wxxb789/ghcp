@@ -24,25 +24,29 @@ This table is the single source; `AGENTS.md` links here and goals name the subse
 | `build [--configuration Release]` | `dotnet build Ghcp.slnx` (locked restore, `-warnaserror`) | 0001 |
 | `test [--filter <expr>]` | JIT run of `Ghcp.CodecTests` and `Ghcp.HostTests` | 0001 |
 | `test --aot` | publishes `Ghcp.CodecTests` NativeAOT for the host RID into `artifacts/aot-tests/<rid>/`, runs it, and requires the same `total:` count as the JIT run with zero failures | 0002 |
+| `test-egress [--expect-denied]` | runs the `[Explicit]` canary suite `tests/Ghcp.TestEgress.Canary` JIT, then NativeAOT for the host RID: the loopback cases must pass with 0 violations, the TEST-NET-1 `192.0.2.1:9` cases (500 ms timeouts) must fail with exactly 3 attributed violations, a never-stopped test-owned connect activity must produce 1 `pending` violation, a reflection-disposed listener and an early session end must both fail the run, a non-loopback connect that starts after the session seal must fail the whole process (whether it stops or is still running at exit) while a loopback one is allowed, a test cannot seal the session early through the public hook and a result override cannot hide its violation, the lifecycle API must stay internal, failing runs must still leave a report, and the detector self-check must pass (30 cases). Denied mode (`--expect-denied` or `GHCP_TEST_EGRESS_EXPECT_DENIED=1`, set by the `egress-deny` job) also requires `network_unreachable` in under 1 s and a flagged reverse-DNS case (34 cases). `test` and `test --aot` additionally require one clean egress report per suite process (section "Test egress guard") | 0002b |
 | `publish [--rid <rid>]` | `dotnet publish src/Ghcp -c Release -r <rid>` (default host RID); fails on any IL2xxx/IL3xxx; prints size and whether UI assets are embedded | 0001 |
 | `smoke [--rid <rid>] [--no-publish] [--require-ui]` | publishes ghcp + mock, runs the AOT smoke script; `--no-publish` reuses `artifacts/publish/<rid>`; `--require-ui` asserts `/dashboard` is 200 | 0001 (`--require-ui` from 0017) |
-| `mock [--port <p>] [--connect-proxy <p>] [--proxy-log <path>] [--tls-front <p>]` | runs `Ghcp.MockUpstream`. `--connect-proxy` starts a loopback HTTP proxy stub for `CONNECT` and absolute-form requests; it relays only to loopback targets and records the method and authority in a JSONL log (`--proxy-log` sets its path). `--tls-front` adds the TLS-terminating front with the throwaway CA. With `GHCP_MOCK_CAPTURE_DIR` set (by `test` and `smoke`), every received upstream request is appended to `<dir>/*.jsonl` | 0001 (proxy flags 0004, `--tls-front` 0022) |
+| `mock [--port <p>] [--connect-proxy <p>] [--proxy-log <path>] [--socks-require-auth <user:pass>] [--tls-port <p> --tls-dir <dir>] [--tls-front <p>]` | runs `Ghcp.MockUpstream`. `--connect-proxy` serves HTTP `CONNECT`/absolute-form and sniffs SOCKS5 on the same loopback listener. The stub relays only to loopback and records the method and authority in JSONL (`--proxy-log` sets the path). `--socks-require-auth` requires RFC 1929 with synthetic credentials. `--tls-port` adds HTTPS with a throwaway leaf and writes only public `ca-a.pem` and `ca-b.pem` to `--tls-dir`. `--tls-front` adds the separate benchmark TLS front. With `GHCP_MOCK_CAPTURE_DIR` set, received upstream requests are appended to `<dir>/*.jsonl` | 0001 (HTTP proxy flags 0004, SOCKS5 and HTTPS 0004c, `--tls-front` 0022) |
 | `gate [--group build\|guards\|tests\|ui\|all] [--json] [--no-publish]` | runs the check registry; `--no-publish` makes its `smoke` check reuse the published binaries; prints `GATE: PASS\|FAIL` | 0001 |
 | `list [--json]` | lists checks and groups | 0001 |
 | `loc-guard` | LOC cap + ratchet (below) | 0001 |
 | `naming-guard` | rules R1-R7 and the R8 ui pass (slice-map.md) | 0001 (R1-R7), 0017 (R8) |
 | `platform-guard` | rule R9: OS checks only under `<project>/Platform/`, including `using static` and `using Os = ...` aliases of the OS APIs; interop (`LibraryImport`, `DllImport`, `NativeLibrary`, `UnmanagedCallersOnly`, function-pointer types) only under `Platform/`; outside `Platform/` only `M365BrokerChain` handles more than one M365 backend, and the backend types are named only in `PlatformRegistration` (test projects exempt) | 0002 (OS checks), 0019 (interop, M365 backend naming) |
 | `slice-deps-guard` | cross-slice reference allowlist (`.harness/slice-dependencies.txt`), including unqualified sibling-slice names and `global using` | 0002 |
-| `workflow-guard` | every `uses:` pinned to a 40-hex SHA with a `# vX.Y.Z` comment; `permissions:` a block granting `contents: read` (`write` only in `release.yml`), with no write scope beyond that allowlist at workflow or job level; telemetry 1 wherever it is set, block or flow mapping; `ci.yml` tier-1 matrix exactly win-x64, linux-x64, osx-arm64; every `actions/setup-dotnet` step sets both `global-json-file: global.json` and `dotnet-version` equal to the exact .NET 10 SDK version in `.harness/dotnet10-sdk.txt` (D13; no wildcard) | 0002 |
+| `workflow-guard` | every `uses:` pinned to a 40-hex SHA with a `# vX.Y.Z` comment; `permissions:` a block granting `contents: read` (`write` only in `release.yml`), with no write scope beyond that allowlist at workflow or job level; telemetry 1 wherever it is set, block or flow mapping; `ci.yml` tier-1 matrix exactly win-x64, linux-x64, osx-arm64; every `actions/setup-dotnet` step sets both `global-json-file: global.json` and `dotnet-version` equal to the exact .NET 10 SDK version in `.harness/dotnet10-sdk.txt` (D13; no wildcard); the `egress-deny` job runs on `ubuntu-24.04`, has no `continue-on-error`, and its `run:` contains `unshare --net`, `setpriv --reuid`, `GHCP_TEST_EGRESS_EXPECT_DENIED=1` and `build.fsx gate --group tests` (`WF.egress-deny-job`); the `guards` job checks out with `fetch-depth: 0` and resolves `GHCP_EVIDENCE_BASE` per event (`WF.guards-full-history`) | 0002 (egress-deny job from 0002b; full-history/base from 0002c) |
 | `filetype-guard` | rejects tracked `*.sh`, `*.ps1`, `*.mjs`, `*.cjs`, `*.js`; rejects tracked `bin/`, `obj/`, `node_modules/`, `artifacts/` | 0002 |
 | `lockfile-guard` | every project has `packages.lock.json`; `pnpm-lock.yaml` present when `ui/` exists; every `nuget.config` (root or nested) names only nuget.org; registry.npmjs.org for `ui/`; no `IL2`/`IL3` in `NoWarn`/`WarningsNotAsErrors` and no `SuppressTrimAnalysisWarnings`/`IlcTreatWarningsAsErrors=false`; `Ghcp.CodecTests` has no TestHost reference, lock entry or `Directory.Build.*` import, and no project references `Ghcp.HostTests` | 0002 |
 | `dependency-guard [--binaries <dir>]` | D17 (aot-and-dependencies.md "Guards"), module `.harness/DependencyGuard.fs`. Source half: no `Microsoft.Identity.Client*` id in any project, props, targets or lock file. Binary half (`--binaries`, default `artifacts/publish/<rid>`): no `msalruntime*` / `Microsoft.Identity.Client*` file, no embedded pinned `msalruntime` (4 KiB prefix or unsigned-image hash), and no UTF-8 `Microsoft.Identity.Client.NativeInterop.dll` module name (fail fixture: a real NativeAOT binary that references NativeInterop, built from a project that `self-test` generates in a temp dir and restores from the `msalruntime-fetch` cache, so the source half and `lockfile-guard` never see it). Self-test fixtures per case, including a pass fixture with the UTF-16 URL/notice | 0019 (source half, file names), 0019a (content checks) |
 | `msalruntime-fetch` | downloads the pinned NativeInterop nupkg once into git-ignored `artifacts/msalruntime/` (honors `--configfile`-style feed override), verifies `MsalRuntimePins` (nupkg, file and unsigned-image hashes), and extracts only the pinned entries. Windows only; required by the Windows CodecTests and by `dependency-guard`'s binary half | 0019a |
 | `secret-log-guard` | `[LoggerMessage]` templates and `Log*` calls contain no `token`/`tokens`, `authorization`, `bearer`, `password`, `prompt`, `body` placeholder words (project-wide `const string` templates resolved; only the named counter placeholders allowlisted) | 0002 |
+| `trust-guard` | Goal 0004c mechanical trust rules over C# sources under `src`, `tools`, `tests`: rule ids `TRUST.banned-store-access` (store/validation APIs and `CertificateChainPolicy` assignments including `??=`; excludes the read-only snapshot), `TRUST.banned-certificate-context` (`SslStreamCertificateContext` everywhere), `TRUST.banned-verification-flags` (`src` only), `TRUST.snapshot-allowlist` (snapshot exact-line allowlist over code-only lines, where comments and string/char literal text are blanked and interpolation holes are lexed as code: lines containing `X509Store`, `OpenFlags` or the identifier `store` must, after trim, be `using var store = new X509Store(name, location);`, `store.Open(OpenFlags.ReadOnly);` or `foreach (X509Certificate2 certificate in store.Certificates)`), `TRUST.unicode-escape` (`\uXXXX`/`\UXXXXXXXX` in code, including interpolation holes, in every scanned file; literal text stays legal), `TRUST.shadow-trust-type` (no declaration of a type named `OpenFlags`, `X509Store`, `StoreName` or `StoreLocation`, or an extension method named `Open`, in any scanned file), `TRUST.remote-callback-allowlist` (callback only in `UpstreamTrustAnchors.cs`), `TRUST.handler-factory-allowlist` (handler construction and `AddHttpClient(` only in `CopilotHttpClientSetup.cs`), `TRUST.macos-key-storage` (`PersistKeySet`/`MachineKeySet` banned). Scope (operator decision): a lint against accidental or obvious OS-store writes and trust bypasses by authors, not a sandbox against deliberate multi-file obfuscation (reflection, shadow types, string-built type names); the mandatory Opus review catches those. The shadow-type declaration ban is cheap hardening of the obvious case | 0004c |
 | `secrets` | `gitleaks dir` over tracked files; `SKIP` locally if gitleaks is absent, required when `CI=true` | 0002 |
+| `egress-guard` | `EGRESS.detector-missing`: every `tests/*/*.csproj` referencing TUnit has a `ProjectReference` to `tests/Ghcp.TestEgress` | 0002b |
+| `evidence-guard` | mutation evidence rules `MUT.*` over `docs/evidence/`, plus the goal-lifecycle check (section "0002c delivery notes"); the detail names the merge base and source, counts canonical tables, red rows and HEAD-line fallbacks, and lists admitted shared signatures | 0002c |
 | `format` | `dotnet format --verify-no-changes` | 0002 |
 | `deprecated-field-guard [--captures <dir>]` | decision 15: fails if any captured upstream request contains a field on its wire's (and target version's) list in `.harness/deprecated-fields.json` (canonical-ir.md section 4). Default mode scans checked-in expected-upstream fixtures, which declare their upstream wire in the file name: `tests/**/Fixtures/**/<case>.out.<wire>.json` and `bench/scenarios/**/upstream.<wire>.json`, `<wire>` = `chat`, `responses` or `messages` (a translated Messages -> Chat case is `.out.chat.json`). `--captures` scans mock capture files, taking the wire from the captured request path (`/chat/completions`, `/responses`, `/v1/messages`). Zero scanned files is a failure, and `self-test` asserts a non-zero count | 0005 (Chat list, both modes), 0006 (Messages list), 0008 (Responses list) |
-| `self-test` | each guard against `.harness/fixtures/<guard>/{pass,fail}/` trees | 0001 (loc, naming), 0002 (rest) |
+| `self-test` | each guard against `.harness/fixtures/<guard>/{pass,fail}/` trees; optional `--filter <case>` runs and prints one exact case (used by evidence mutation logs) | 0001 (loc, naming), 0002 (rest), 0002c (`--filter`, evidence fixtures) |
 | `ui [--check]` | `pnpm install --frozen-lockfile`, `pnpm build`, `pnpm test`, `svelte-check` (0 warnings); precompresses `ui/dist` (Brotli q11 + gzip 9, BCL) into `artifacts/ui/` with `manifest.json` (paths, content types, SHA-256 per file for `selfcheck` integrity; not used for HTTP caching) | 0017 |
 | `ui-contract [--check]` | runs `tools/Ghcp.ContractExport` (net11 child process, `JsonSchemaExporter` over the STJ contexts). It writes the checked-in schema snapshots `contract/dashboard/*.schema.json`, and once `ui/` exists it also runs `pnpm exec json2ts` into `ui/src/lib/contract.generated.ts`. `--check` fails on drift of either output | 0016 (schema snapshots only), 0017 (TS generation) |
 | `ui-e2e` | Playwright (TS in `ui/e2e`, run via pnpm) against the published ghcp + mock, both themes, screenshots as artifacts | 0017 |
@@ -51,7 +55,8 @@ This table is the single source; `AGENTS.md` links here and goals name the subse
 `gate` groups: `build` (build, format, harness-compile), `guards` (all guards, including
 `deprecated-field-guard` in fixture mode, plus `self-test`), `tests` (test, test --aot, smoke, then
 `deprecated-field-guard --captures artifacts/mock-captures`), `ui` (ui, ui-contract --check,
-ui-e2e; only when `ui/` exists). Default `all`. The ubuntu `guards` CI job runs the `guards` group,
+ui-e2e; only when `ui/` exists). Default `all`. From 0002b, `guards` also runs `egress-guard` and
+`tests` also runs `test-egress`; from 0002c, `guards` also runs `evidence-guard`. The ubuntu `guards` CI job runs the `guards` group,
 so a guard that stops rejecting its `fail` fixture fails the PR.
 
 ## 0001 delivery notes
@@ -68,15 +73,20 @@ so a guard that stops rejecting its `fail` fixture fails the PR.
 - `test [--filter <expr>]` forwards the expression to TUnit as `-- --treenode-filter <expr>`
   (for example `/*/*/GhcpApiBaseUrlTests/*`). A project with no matching tests exits 8 and is reported
   as "no tests matched the filter"; only a project that fails for another reason fails `test`.
-- `publish` publishes `ghcp`, `ghcp-mock` and `ghcp-load` for the host RID into
-  `artifacts/publish/<rid>/`, fails on any IL2xxx/IL3xxx line, and prints each binary's size, the
-  `ghcp --version` exit code and whether UI assets are embedded.
+- `publish` publishes `ghcp` for the host RID into `artifacts/publish/<rid>/` and puts the mock/load
+  executables in separate directories under `artifacts/publish-tools/<rid>/`. It fails on any
+  IL2xxx/IL3xxx line, checks banned dependency file names before and after staging, and prints
+  each binary's size, the `ghcp --version` exit code and whether UI assets are embedded. The product
+  directory contains only the executable and optional PDB, without SDK sidecars.
 - `smoke` publishes `ghcp` and `ghcp-mock` (or, with `--no-publish`, reuses them from
-  `artifacts/publish/<rid>/`), starts both on ephemeral loopback ports and asserts the Goal 0001 cases
+  those directories), starts both on ephemeral loopback ports and asserts the Goal 0001 cases
   (a)-(f). Mock error injection uses `POST /__mock/control` with `{"errorStatus": <code>|null}`,
   `--token-status` for a rejected exchange and `--api-base` for a refused upstream. The mock rejects a
   token exchange without `authorization: token mock-github-token` and a chat request without
   `Authorization: Bearer mock-copilot-token-0001` plus `copilot-integration-id: vscode-chat`.
+  M365 smoke checks the CLI grammar and backend status on every RID and the unsupported-token
+  exit on Unix. On Windows it activates the factory and queries its interop interface; it never
+  discovers a provider, enumerates accounts, or calls a token endpoint.
 - `bench macro --scenario S1 --target ghcp,direct [--concurrency N]` publishes all three binaries,
   runs `Ghcp.LoadClient` (warmup then measured window) against the mock and through ghcp, and writes
   `bench/results/<date>-<shortsha>[-dirty]-<host>.json` with `run_kind: "ghcp-only"`,
@@ -92,6 +102,9 @@ so a guard that stops rejecting its `fail` fixture fails the PR.
   the `--token-status 401` mock, which asserts the non-loopback exposure warning on stderr (the call
   site in `StartCommand.RunAsync`, not the warning function in isolation).
 - `mock` publishes the mock binary and runs it with the remaining arguments in the foreground.
+- Goal 0004c smoke adds two loopback cases: S1 succeeds over HTTPS only with the matching CA
+  bundle, and succeeds over SOCKS5 with method 2 while the credentials remain absent from the
+  ghcp console.
 - fsion v0.2.0 is not installed on the implementation host, so only the `dotnet fsi build.fsx` path
   was exercised.
 - `.harness/dotnet10-sdk.txt` is not in the 0001 tree: Goal 0002 owns it together with the
@@ -107,8 +120,9 @@ Registered checks are `build`, `format`, `harness-compile` (group `build`); `loc
 check, the standalone `<guard>` command and the self-test fixture run share one rule implementation.
 
 - `platform-guard` scans `*.cs` under `src/`, `tools/`, `tests/` and `bench/` on
-  `CSharpDeclarations.codeOnly` text (comments, string and char literal contents blanked with offsets
-  kept), so a keyword inside a string never fires and findings keep the original line. OS checks are
+  `CSharpDeclarations.codeOnly` text (comments and string/char literal text blanked, interpolation
+  holes lexed as code, with offsets kept), so a keyword inside a literal never fires but code in an
+  interpolation hole does, and findings keep the original line. OS checks are
   allowed only in `<area>/<Project>/Platform/...` (`src/Ghcp/Platform`, and the same shape at the
   other project roots), so a `Platform/` folder nested inside a feature is not a seam.
   `using static System.OperatingSystem` (or `...RuntimeInformation`) and the alias form
@@ -134,8 +148,9 @@ check, the standalone `<guard>` command and the self-test fixture run share one 
   `contents: write` is allowed only in `release.yml`, and a scalar `write-all` fails; a job-level
   `permissions` block may grant no write scope outside that same per-workflow allowlist, because it
   replaces the workflow grant for that job), `WF.telemetry-env` (the workflow `env` block sets all
-  three dotnet telemetry variables to 1, and no job- or step-level `env` sets any of them to anything
-  else, including through a one-line flow mapping such as `env: { DOTNET_NOLOGO: 0 }`),
+  four dotnet telemetry variables — `DOTNET_CLI_TELEMETRY_OPTOUT`, `TESTINGPLATFORM_TELEMETRY_OPTOUT`,
+  `DOTNET_NOLOGO`, `DOTNET_SKIP_FIRST_TIME_EXPERIENCE` — to 1, and no job- or step-level `env` sets any
+  of them to anything else, including through a one-line flow mapping such as `env: { DOTNET_NOLOGO: 0 }`),
   `WF.tier1-rids` (in `ci.yml` only:
   job id `tier1` matrix exactly win-x64/linux-x64/osx-arm64, so a future `bench.yml`/`release.yml`
   without that job is not a false positive) and `WF.setup-dotnet-pin` (every
@@ -237,6 +252,252 @@ line carries the request's `editor-version` value as `editorVersion`.
   prints the six quota lines from the mock fixture (premium 3/300, chat entitlement 0, completions 750/1000) and
   its own `/copilot_internal/user` request carries `editor-version: vscode/1.999.888`.
 
+## 0002b delivery notes: Test egress guard
+
+Probe (2026-12-17, win-x64, SDK 11.0.101, JIT and NativeAOT, repo feature switches; Goal 0002b has
+the full table):
+
+- The `System.Net.*` EventSources emit nothing, because `EventSourceSupport=false`.
+- The runtime `ActivitySource`s `Experimental.System.Net.Sockets` (`...Sockets.Connect`) and
+  `Experimental.System.Net.NameResolution` (`...DnsLookup`) fire for every TCP, Unix and connected
+  UDP connect (sync, async, APM, SAEA, SocketsHttpHandler) and for every `Dns.*` lookup.
+- Stop tags: `network.peer.address`, `network.peer.port`, `network.transport`, `error.type`,
+  `dns.question.name`. Start tags are empty, and `ActivityStarted` runs in the caller's
+  `ExecutionContext`.
+- An IP literal reaches `DnsLookup` only as a reverse (PTR) lookup.
+- A connect still in flight at exit has a start and no stop. The start callback itself sees no tags,
+  but the runtime sets the peer tags on the live activity right after it returns, so a `ProcessExit`
+  sweep can classify an attempt whose stop never arrives.
+
+Design:
+
+- `tests/Ghcp.TestEgress` (AOT-compatible, `TUnit.Core` only) holds the `ActivityListener`
+  detector, `EgressClassifier` and the TUnit hooks:
+  - the session self-check fails with `egress detector blind` when a loopback connect is not seen;
+  - the listener starts and stops a probe activity on its own source, so another listener cannot make the
+    registration check pass, and a disposed listener is caught;
+  - the session-end re-check repeats the probe, a loopback connect and a `localhost` lookup before
+    writing the report, so a listener that goes blind part-way through a run still fails the session;
+    the in-flight snapshot is read only after that re-check and inside the lock that seals the report,
+    so an activity that starts in between is either classified or reported `pending`;
+  - the re-check's own connect and lookup never enter the in-flight set: an `AsyncLocal` marker read
+    in `ActivityStarted` identifies them (identity, not snapshot order), and they still count in the
+    report counters;
+  - the lifecycle entry points (`Start`, `SelfCheckAsync`, `DrainViolations`, `FinishSessionAsync`)
+    are `internal`, and every recorded violation fails the session, so ending it early or overriding
+    a test result cannot hide one;
+  - a start after the seal is tracked, flagged as post-seal. The start callback runs before the
+    runtime writes the peer tags, so its stop is classified inside the same lock that seals the
+    report: an allowed peer is ignored, and a non-loopback peer prints the `EGRESS` line to stderr
+    and calls `Environment.FailFast` naming the endpoint and "after session seal". A start whose stop
+    never arrives is judged by the `ProcessExit` scan of the still-running flagged entries, which
+    reads the same tags from the live activity; an entry whose target tag has not landed yet is
+    unknown and fails with "after session seal, never completed". The process dies whatever the
+    session-end path is doing, so it cannot exit 0 over a late attempt;
+  - `[AfterEvery(Test)]` fails the test that made a violation. A test that calls the public hook from
+    its body cannot drain its own violation: the drain requires TUnit's after-test result, which is
+    null while the body runs, so the call throws before touching state and the framework's own hook
+    still reports it;
+  - `[After(TestSession)]` runs the pending rule, writes the report, then fails every violation the
+    session recorded, drained or not, so a result override (`TestContext.Execution.OverrideResult`)
+    or a test-owned after-hook cannot keep a violating test green. The hook takes TUnit's
+    `TestSessionContext` and refuses unless that context is the ambient one and no test is current,
+    so a test that awaits the public method from its body cannot seal the session early and leave a
+    later attempt outside the report.
+
+  Every test project references it (`egress-guard`). TUnit's source generator emits the hook
+  registration into the referenced library's assembly and TUnit loads it under JIT and NativeAOT
+  (the reports' `self_check: passed` prove both), so the planned `tests/Directory.Build.targets`
+  fallback is not used. `EGRESS.detector-missing` still accepts that fallback, so a future TUnit
+  change has a documented path.
+- Allowed:
+  - connects with `network.transport=unix`, or to a loopback peer (`IPAddress.IsLoopback`,
+    including v4-mapped);
+  - DNS for `localhost`, `*.localhost` and loopback IP literals.
+
+  Everything else is a violation, including a failed or cancelled connect and any non-loopback
+  literal lookup (PTR). There is no allowlist.
+- Pending rule: activities still in flight 250 ms after session end are `pending` violations, with
+  target `unknown, never completed` and the test from the start context. The wait is
+  `WaitAsync(250 ms, TimeProvider)`, tested with `FakeTimeProvider`. The 250 ms and 5 s bounds are
+  fail-closed infrastructure limits, not test sleeps. The canary proves the rule with a test-owned
+  activity of the same source name that never stops (no packet). The snapshot is taken after the
+  finalization self-check and under the same lock as the callbacks that feed it, so there is no
+  window between the snapshot and the seal: a start before the seal is completed or pending, and a
+  stop after it is classified from its own peer tags in `OnStopped`.
+- Canary tests catch their expected connect exception and pass without a detector, so only the
+  `[AfterEvery(Test)]` hook can fail them, and the failure reason contains the `EGRESS` line.
+- Report: `$GHCP_TEST_EGRESS_DIR/<assembly>-<pid>.json` (`schema_version: 1`, including
+  `pending_connects`), written before the session hook throws. `test` and `test --aot` require
+  exactly one report per suite, with `self_check: passed` and no violations, so enforcement does not
+  depend on how TUnit treats a throwing hook. The written report is the pre-guard snapshot, so the
+  exit code is the authority for anything after the seal: a non-loopback stop, and a post-seal start
+  that is still running at exit, kill the process (fail-fast), while a loopback or unix peer is
+  allowed.
+- Telemetry: Microsoft.Testing.Platform telemetry runs in-process and would be flagged.
+  - `DotNet.fs` and `ci.yml` set `TESTINGPLATFORM_TELEMETRY_OPTOUT=1` next to
+    `DOTNET_CLI_TELEMETRY_OPTOUT=1`, and `WF.telemetry-env` requires both.
+  - A developer running `dotnet test` directly sets it too. A telemetry violation means the guard
+    works; it is not a reason for an allowlist.
+- Canary carve-out: `tests/Ghcp.TestEgress.Canary` (`[Explicit]`, selected per class by
+  `test-egress`) is the only code allowed a non-loopback attempt. That attempt is a TCP SYN to
+  TEST-NET-1 `192.0.2.1:9` with a 500 ms timeout. Its reverse-DNS case runs only in denied mode
+  (`--expect-denied` or `GHCP_TEST_EGRESS_EXPECT_DENIED=1`, which the `egress-deny` step sets so
+  `gate --group tests` runs the canary once).
+  `test-egress` publishes the canary NativeAOT for the host RID into
+  `artifacts/test-egress-canary/<rid>/` with `--no-restore` (the earlier locked solution restore
+  placed the ILCompiler packs), runs each class JIT and AOT with a per-class report directory under
+  `artifacts/test-egress/canary/<rid>/`, and judges 30 default cases (34 in denied mode): loopback
+  clean, TEST-NET flagged/attributed/test-failed, pending flagged, report-on-failure, self-check,
+  three tamper cases, and three post-seal cases: a reflection-disposed listener must fail with `egress
+  detector blind` and `self_check: failed`; an early session end must still fail on the activity
+  started through the finalization gate (the report carries it pending, the framework hook prints
+  its `EGRESS` line, and the test that called the public hook itself fails); the lifecycle entry
+  points must not be public. A foreground thread waits for the detector's one-shot seal signal (a
+  canary-only reflection seam invoked right after the report is published, so no sleep and no
+  filesystem change notification): a connect to `192.0.2.1:9` must kill the process with the
+  `EGRESS` line and an "after session seal" fail-fast message, a loopback connect must exit 0 with
+  a clean report and a marker proving the attempt ran, and a start that never stops must be killed
+  at process exit with "after session seal, never completed". That last one, and the session-seal
+  proof below, use a test-owned activity instead of a packet, so they hold on every RID and inside
+  the namespace. The gate is a reflection-set one-shot `Func<Task>` the finalization
+  self-check awaits, so the seal window is proved without a sleep. Two more cases cover the public
+  session hook (awaiting it from a test body must refuse, and the test's later attempt must still be
+  reported pending) and `TestContext.Execution.OverrideResult` (the test stays green and the session
+  still fails on its violation). Denied mode adds `denied-fast` (every TEST-NET violation is
+  `network_unreachable` under 1 s) and `reverse-dns-flagged`.
+- Limits:
+  - not seen: native code (P/Invoke, WinHTTP, WAM, msalruntime), QUIC/HTTP3 (msquic), child
+    processes, unconnected UDP `SendTo`, foreign socket handles;
+  - violations from work without a flowing `ExecutionContext` are `<no test context>` and still fail
+    the run.
+  - a post-seal start is judged from the tags the runtime puts on the live activity: at its stop, or
+    at process exit when no stop arrives. An activity whose target tag has not landed by the time
+    the exit scan runs is unknown and fails, so the scan is fail-closed; it cannot name a peer that
+    the runtime never tagged.
+  - in-process tampering: a test that can run arbitrary code can always subvert an in-process check
+    (reflection can dispose the listener or call internal members, and an earlier listener can take
+    the sampling, and a test-owned after-test hook can call the public hook in a finished phase).
+    The session-end re-check, the internal lifecycle surface, the framework-context guard on both
+    public hooks and the tamper canaries narrow it; the
+    kernel-level `egress-deny` job is the backstop.
+
+  The Linux `egress-deny` job backstops native code, QUIC and child processes. Windows-only native
+  paths rely on their seams being faked in tests.
+- `egress-deny` uses a network namespace, not iptables.
+  - It captures uid, gid, `PATH`, `HOME` and `DOTNET_ROOT` before `sudo`, runs
+    `sudo unshare --net`, brings `lo` up, then runs `setpriv --reuid/--regid --init-groups` back to
+    the runner user with an explicit environment that includes `DOTNET_NOLOGO`,
+    `DOTNET_SKIP_FIRST_TIME_EXPERIENCE` and both telemetry opt-outs.
+  - The namespace has only `lo`. Connects fail with `ENETUNREACH`, and the `127.0.0.53` resolver
+    stub is unreachable. The runner agent, which runs under the same uid, is untouched.
+  - Restore and publish run beforehand, as the same user with the same `HOME`, so the implicit
+    locked restore inside the namespace is an offline no-op.
+  - `NuGetAudit=false` is set only inside the namespace. Audit stays on in the restore step and in
+    every other job.
+  - `WF.egress-deny-job` requires the job, `ubuntu-24.04`, no `continue-on-error`, `unshare --net`,
+    `setpriv --reuid` and `gate --group tests`.
+
+## 0002c delivery notes: Mutation evidence guard
+
+- Layout: the table is in `docs/evidence/<goal>.md`, the logs in
+  `docs/evidence/<goal>/mutations/<id>.red.txt` and `<id>.green.txt`.
+- Header lines:
+  - `commit: <sha>`;
+  - `command: <exact command>`;
+  - red: `mutation: <path>:<line>`, then `- <old line>` and `+ <new line>`;
+  - green: `restored: <path>:<line>`.
+
+  Raw output follows the header, with ANSI stripped. TUnit runs use `--output detailed` and a
+  class-scoped `--treenode-filter` (or `--filter-uid` to select one parameterized row when a
+  class or method filter would exceed the cap).
+- Size: at most 64 KiB and 600 lines. Logs are complete raw output with no trimming: a
+  `[... <n> lines trimmed ...]`-like marker anywhere (headers, output, ANSI-wrapped or indented
+  included) is `MUT.size`. If a run's output exceeds the cap, narrow the filter and update the
+  command.
+- Run summary: every red and green log must contain one complete run summary per runner
+  invocation in `command:`; a missing, partial, duplicated or mismatched summary fails closed as
+  `MUT.red-not-failed` (red) or `MUT.green-not-passed` (green), never treated as zero or
+  last-wins. TUnit logs need one `Test run summary: Passed!`/`Failed!` block per `dotnet test`
+  invocation, each with integer `total:`, `failed:`, `succeeded:`/`passed:` and `skipped:`
+  fields, each field at most once, and every block's `failed:` must be above 0 (red) or 0
+  (green). Harness logs need one harness verdict line
+  (`^[A-Z][A-Z0-9-]*: (PASS|FAIL)( \(\d+ cases\))?$`) per `build.fsx` invocation, `FAIL` on red
+  and `PASS` on green.
+- Table: `## Mutation proofs` with `| Id | Mutation | Test | Red log | Green log | Result |`.
+  - The log cells link to `<goal>/mutations/<Id>.{red,green}.txt` relative to the evidence file.
+    Only these two columns may link mutation logs in non-legacy evidence.
+  - `Test` holds `<Namespace>.<Class>.<Method>`, or `...<Method>(<args>)` exactly as TUnit displays
+    a parameterized case, or `harness:<case>`.
+  - A row without logs says `not run`.
+- Rules: `MUT.log-missing`, `MUT.log-name`, `MUT.not-run`, `MUT.orphan-log`, `MUT.format`,
+  `MUT.single-change`, `MUT.mutation-cell`, `MUT.commit-unknown`, `MUT.old-text` (line `<line>` of
+  `git show <commit>:<path>` equals `<old>`), `MUT.header-mismatch`, `MUT.test-name`,
+  `MUT.red-not-failed`, `MUT.green-not-passed`, `MUT.duplicate-output`, `MUT.size`,
+  `MUT.noncanonical-table`, `MUT.legacy-entry`, `MUT.lifecycle`, `MUT.base-unresolved`. Goal 0002c
+  holds the definition table. Each cite needs exactly one column-0 result in each run. Red
+  signatures sort normalized result entries (including failure assertions) before appending the
+  summary. A shared signature requires explicit annotations on distinct, otherwise valid
+  single-failure proofs in the same file with complete summaries; it is never admissible for a
+  group run.
+- Frozen goals, listed in `.harness/evidence-frozen.txt` and read at `git merge-base HEAD <base>`,
+  skip only the `git show` rules.
+  - The base is `GHCP_EVIDENCE_BASE`, else `origin/main`, else `main`. CI sets it to the PR base SHA
+    on `pull_request`, to `HEAD` (the squash commit) on push or dispatch on `main`, and to
+    `origin/main` for other refs.
+  - A stem added by the current branch is not frozen on its own PR run, and it is frozen from its
+    squash commit on.
+  - Bootstrap: when the base has no frozen file, which happens only on 0002c's PR, the head's stems
+    that are merged at the base count as frozen.
+  - A set but unresolvable `GHCP_EVIDENCE_BASE` is `MUT.base-unresolved`. An unset one with no `main`
+    freezes nothing and prints `WARN`.
+- Legacy: pre-format evidence files are listed per file in `.harness/evidence-legacy.txt` and must
+  not contain a canonical table. They are 0001, 0002, 0003, 0019 (non-canonical
+  `| Mutation (log) | Run | ...` table), the m365 spike, and 0002b. 0002b's canonical table was
+  rejected under `MUT.format` (short/dirty commit headers) and `MUT.commit-unknown` (pre-rebase SHAs
+  with changed lines at HEAD), so its header was renamed to the legacy form
+  `| Id | Mutation | Test | Red log | Green log | Result (pre-0002c) |` and its mutations were not
+  re-run. Legacy mutation directories are excluded from the orphan and duplicate-output scans.
+  Every legacy entry needs a reason and an already-merged file at the merge base. After bootstrap
+  the list may shrink but cannot gain entries.
+- Implementation: `EvidenceGuard.fs` reads tables and checks rows, `EvidenceLog.fs` parses logs and
+  computes signatures, and `EvidenceLifecycle.fs` resolves history and legacy admission. `git`
+  runs only when `.git` exists at the scanned root. `self-test` materializes history fixtures in the OS temp dir (`pass`,
+  `fail-old-text`, `fail-frozen-at-head-only`, `squash-history`, `bootstrap`, `evidence-base.*`)
+  and deletes them afterwards. `workflow-guard` adds `WF.guards-full-history`: the `guards` job
+  checks out with `fetch-depth: 0`, sets `GHCP_EVIDENCE_BASE` from
+  `github.event.pull_request.base.sha` on PRs, and resolves `HEAD` (main push/dispatch) or
+  `origin/main` (other refs) into `$GITHUB_ENV` within one `run:` block. The ref is passed via
+  `env.REF`; the resolver script cannot interpolate a GitHub expression.
+- Migration: 0004 merges first and keeps its canonical evidence. After rebase, re-run only
+  rejected rows with a case-scoped TUnit filter. 0004b, 0004c and 0019a rebase after 0002c,
+  consolidate log links in the canonical table, and re-run rows still rejected by the guard.
+  The [goal contract](../../goals/0002c-mutation-evidence-guard.md#migrating-in-flight-goals)
+  gives the order and the 0004 fallback.
+- Limit: the guard proves each log is consistent, unique and anchored to a real line at a real
+  commit, not that the log came from the stated command or that the run happened. Reviewers
+  still re-run one row.
+
+## Goal lifecycle (from 0002c)
+
+The PR that merges a goal must, in the same squash commit:
+
+1. set the goal file's `Status:` to `Done`;
+2. set its row in the `docs/design.md` goal table to `Done`;
+3. append its stem to `.harness/evidence-frozen.txt`.
+
+Every goal PR's squash title is `<type>: Goal NNNN <title> (#N)`; `evidence-guard` derives merged goals from it.
+Only the PR that delivers goal NNNN uses `Goal NNNN` after the type; other PRs refer to goals in lower case (`docs: revise goal 0004 ...`). `NNNN` includes a letter suffix (`0002b`, `0019a`). The push run prints `WARN` when the head adds a stem to the frozen list and `HEAD`'s subject does
+not match the regex for that stem.
+
+A status is the first word of the goal-table Status cell and of the goal file's `Status:` value,
+with trailing `(;,.` stripped. A goal is `Done` when that word is exactly `Done`, so a note may
+follow it. `MUT.lifecycle` fails when the three sources disagree, or when the word is `done` in
+another case, or when a merged goal is not `Done` in all three. A goal is merged when
+`git log --first-parent $(git merge-base HEAD <base>)` (the same merge base as the frozen list) has a squash subject `<type>: Goal NNNN... (#N)`. 0002c backfills
+every merged goal at its base: `0001`, `0002`, `0003`, `0019`, plus `0002b` once it lands; the
+0002c merging PR also flips 0002c itself to `Done` and appends its stem.
+
 ## `.harness/` modules
 
 | Module | Role |
@@ -248,13 +509,18 @@ line carries the request's `editor-version` value as `editorVersion`.
 | `Host.fs` | host RID, executable suffix, machine/OS labels, logical core count |
 | `DotNet.fs` | build/test/publish/format, the AOT codec-test publish, locked restore, telemetry off |
 | `MsBuild.fs` | `-nr:false` / `UseSharedCompilation=false` / env guards for child `dotnet` calls |
-| `CSharpDeclarations.fs` | C# lexer + brace-depth-aware declaration extraction (slice-map.md), plus `codeOnly` and `stringLiterals` for the guards |
+| `CSharpDeclarations.fs` | C# lexer + brace-depth-aware declaration extraction (slice-map.md), plus `codeOnly` and `stringLiterals` for the guards; interpolation holes in `$"..."`, `@$"..."`/`$@"..."` and raw `$`-prefixed strings are lexed as code |
 | `GuardRegistry.fs` | guard name -> findings dispatch shared by the gate check, the standalone `<guard>` command and the self-test fixtures |
-| `LocGuard.fs`, `NamingGuard.fs`, `PlatformGuard.fs`, `SliceDepsGuard.fs`, `WorkflowGuard.fs`, `FileTypeGuard.fs`, `LockfileGuard.fs`, `SecretLogGuard.fs`, `Secrets.fs` | guards (one file each) plus the gitleaks runner |
+| `LocGuard.fs`, `NamingGuard.fs`, `PlatformGuard.fs`, `SliceDepsGuard.fs`, `WorkflowGuard.fs`, `FileTypeGuard.fs`, `LockfileGuard.fs`, `SecretLogGuard.fs`, `TrustGuard.fs`, `Secrets.fs` | guards (one file each) plus the gitleaks runner |
 | `HarnessCompile.fs` | net10.0 harness build, SDK pin/ref-pack consistency, ref-pack-download ban |
 | `AotTests.fs` | NativeAOT codec-test publish, run and JIT/AOT count comparison |
+| `SmokeSupport.fs` | shared smoke helpers: child processes, mock control, HTTP checks and config ACLs |
 | `Smoke.fs` | AOT binary smoke runner |
 | `BenchMacro.fs`, `BenchStatistics.fs`, `BenchCompare.fs`, `BenchReport.fs`, `BenchMicro.fs` | `bench macro` orchestration, bootstrap CIs and floors, `bench compare`, `bench report` rendering, `bench micro` |
+| `TestEgress.fs`, `EgressGuard.fs` | canary run + egress report evaluation, the detector-reference guard (0002b) |
+| `EvidenceGuard.fs` | mutation evidence table and row checks (0002c) |
+| `EvidenceLifecycle.fs` | evidence merge base, frozen goals, legacy admission and lifecycle (0002c) |
+| `EvidenceLog.fs` | log format, results, assertion blocks and duplicate signatures (0002c) |
 | `Gate.fs` | check registry, groups, statuses `PASS/FAIL/SKIP` |
 | `Cli.fs` | argument parsing and dispatch |
 
@@ -325,16 +591,15 @@ its own OS runner.
 ## CI workflows
 
 All workflows: `permissions: contents: read` (release adds `contents: write`), env
-`DOTNET_CLI_TELEMETRY_OPTOUT=1`, `TESTINGPLATFORM_TELEMETRY_OPTOUT=1` (the test platform ships its own
-opt-out; without it a test run connects to `dc.services.visualstudio.com`), `DOTNET_NOLOGO=1`,
-`DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1`,
+`DOTNET_CLI_TELEMETRY_OPTOUT=1`, `TESTINGPLATFORM_TELEMETRY_OPTOUT=1` (Microsoft.Testing.Platform
+ships its own telemetry extension), `DOTNET_NOLOGO=1`, `DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1`,
 actions pinned by full SHA (`actions/checkout`, `actions/setup-dotnet` reading `global.json` plus the exact .NET 10 SDK from `.harness/dotnet10-sdk.txt` for the harness,
 `pnpm/action-setup`, `actions/setup-node`, `actions/upload-artifact`, `actions/download-artifact`,
 `actions/cache`), no secrets except `GITHUB_TOKEN` in release, `concurrency` cancels superseded runs.
 
 | Workflow | Trigger | Jobs |
 |---|---|---|
-| `ci.yml` | push to `main`, PRs, `workflow_dispatch` (also used for `mut/*` mutation runs) | `ui` (ubuntu: `build.fsx ui` + `ui-contract --check`, uploads `artifacts/ui`; from 0017) -> `tier1` matrix {windows-latest/win-x64, ubuntu-latest/linux-x64, macos-latest/osx-arm64}: download `artifacts/ui` (once it exists), `gate --group build`, `gate --group tests`, `publish`, `dependency-guard --binaries` (from 0019; from 0019a the windows job runs `msalruntime-fetch` before `gate --group tests` and before it), `smoke --require-ui` (from 0017), upload binary; `guards` (ubuntu: `gate --group guards`, including `dependency-guard`'s source half; from 0019); `tier2` matrix {ubuntu-24.04-arm/linux-arm64, windows-11-arm/win-arm64}: publish + smoke, `continue-on-error: true`; `ui-e2e` (ubuntu, from 0017) on the linux-x64 binary |
+| `ci.yml` | push to `main`, PRs, `workflow_dispatch` (also used for `mut/*` mutation runs) | `ui` (ubuntu: `build.fsx ui` + `ui-contract --check`, uploads `artifacts/ui`; from 0017) -> `tier1` matrix {windows-latest/win-x64, ubuntu-latest/linux-x64, macos-latest/osx-arm64}: download `artifacts/ui` (once it exists), `gate --group build`, `gate --group tests`, `publish`, `dependency-guard --binaries` (from 0019; from 0019a the windows job runs `msalruntime-fetch` before `gate --group tests` and before it), `smoke --require-ui` (from 0017), upload binary; `guards` (ubuntu: `gate --group guards`, including `dependency-guard`'s source half; from 0019); `tier2` matrix {ubuntu-24.04-arm/linux-arm64, windows-11-arm/win-arm64}: publish + smoke, `continue-on-error: true`; `ui-e2e` (ubuntu, from 0017) on the linux-x64 binary; `egress-deny` (ubuntu-24.04, required, from 0002b): restore + publish with network, then `gate --group tests --no-publish` with `GHCP_TEST_EGRESS_EXPECT_DENIED=1` inside `sudo unshare --net` (only `lo` up) as the runner user via `setpriv`. From 0002c the `guards` job checks out with `fetch-depth: 0` and sets `GHCP_EVIDENCE_BASE` |
 | `bench.yml` | `workflow_dispatch` (scenarios, targets, duration) | ubuntu-latest: baseline-setup, macro, equivalence, cold-start, size, report; uploads `bench/results` JSON |
 | `release.yml` (0021) | tag `v*` | rebuild + gate, `ui` once, publish tier-1 (and tier-2 if green) with the same `artifacts/ui`, `dependency-guard --binaries` on every release artifact, smoke each, checksums, GitHub release |
 
@@ -352,6 +617,12 @@ SHA-256) before `gate --group guards --json`, so `secrets` runs there instead of
 runs `gate --group build`, `publish`, `gate --group tests --no-publish` (now including `test-aot`)
 and `bench micro --job dry` (BenchmarkDotNet `Dry`: compile + one invocation per benchmark, no
 assertions). `tier2` keeps `publish` + `smoke --no-publish`.
+
+From 0002c the `guards` job checks out full history (`fetch-depth: 0`) and resolves
+`GHCP_EVIDENCE_BASE`: `github.event.pull_request.base.sha` on `pull_request`, `HEAD` (the squash
+commit, the freeze point) on push/workflow_dispatch on `main`, and `origin/main` on
+workflow_dispatch of another ref. `WF.guards-full-history` requires both the full-history checkout
+and the per-event base resolution.
 
 Embedded-UI build order: `ui` runs once per workflow, and every publish job consumes the same
 artifact, so all RIDs embed byte-identical assets. Before 0017 no UI exists and `smoke` does not
