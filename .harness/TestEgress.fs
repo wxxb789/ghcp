@@ -734,11 +734,20 @@ module TestEgress =
 
                 { Passed = failed.IsEmpty
                   Detail =
-                    sprintf
-                        "%d cases, %d failed (%s)"
-                        cases.Length
-                        failed.Length
-                        (if denied then "denied mode" else "default mode")
+                    if failed.IsEmpty then
+                        sprintf
+                            "%d cases, 0 failed (%s)"
+                            cases.Length
+                            (if denied then "denied mode" else "default mode")
+                    else
+                        sprintf
+                            "%d cases, %d failed (%s): %s"
+                            cases.Length
+                            failed.Length
+                            (if denied then "denied mode" else "default mode")
+                            (failed
+                             |> List.map (fun case -> sprintf "%s (%s)" case.Name case.Detail)
+                             |> String.concat "; ")
                   Lines =
                     cases
                     |> List.map (fun case ->

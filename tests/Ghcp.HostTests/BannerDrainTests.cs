@@ -33,7 +33,9 @@ public sealed class BannerDrainTests
 
         try
         {
-            var environment = new TestHostEnvironment(home, new() { ["GHCP_HOME"] = home });
+            var environment = new TestHostEnvironment(
+                home,
+                new() { ["GHCP_HOME"] = home, ["GHCP_EDITOR_VERSION_URL"] = "off" });
             using var cancellation = new CancellationTokenSource();
             // The configured port is taken: only the seam binding 127.0.0.1:0 can start, which is what
             // closes the probe-release-bind race.
@@ -87,7 +89,9 @@ public sealed class BannerDrainTests
         try
         {
             await HostStoreFixture.WriteStoredCredentialAsync(home, MockCredentials.GitHubToken);
-            var environment = new TestHostEnvironment(home, new() { ["GHCP_HOME"] = home });
+            var environment = new TestHostEnvironment(
+                home,
+                new() { ["GHCP_HOME"] = home, ["GHCP_EDITOR_VERSION_URL"] = "off" });
             using var cancellation = new CancellationTokenSource();
             Task<int> run = StartCommand.RunAsync(
                 new StartCommandOptions("127.0.0.1", null, null, mock.Url, mock.Url)
@@ -144,6 +148,7 @@ public sealed class BannerDrainTests
                 new()
                 {
                     ["GHCP_HOME"] = home,
+                    ["GHCP_EDITOR_VERSION_URL"] = "off",
                     ["MODEL_FALLBACK_CLAUDE_OPUS"] = "env-opus",
                 });
             using var cancellation = new CancellationTokenSource();
@@ -197,7 +202,9 @@ public sealed class BannerDrainTests
 
         try
         {
-            var environment = new TestHostEnvironment(home, new() { ["GHCP_HOME"] = home });
+            var environment = new TestHostEnvironment(
+                home,
+                new() { ["GHCP_HOME"] = home, ["GHCP_EDITOR_VERSION_URL"] = "off" });
             int exitCode = await StartCommand.RunAsync(
                 new StartCommandOptions("127.0.0.1", port.ToString(), MockCredentials.GitHubToken, mock.Url)
                 {
@@ -231,7 +238,9 @@ public sealed class BannerDrainTests
 
         try
         {
-            var environment = new TestHostEnvironment(home, new() { ["GHCP_HOME"] = home });
+            var environment = new TestHostEnvironment(
+                home,
+                new() { ["GHCP_HOME"] = home, ["GHCP_EDITOR_VERSION_URL"] = "off" });
             int exitCode = await StartCommand.RunAsync(
                 new StartCommandOptions("127.0.0.1", null, MockCredentials.GitHubToken, mock.Url)
                 {

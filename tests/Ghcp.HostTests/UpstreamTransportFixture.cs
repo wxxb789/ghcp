@@ -50,6 +50,7 @@ internal sealed class UpstreamTransportFixture : IAsyncDisposable
     public TestHostEnvironment Environment(Dictionary<string, string> variables)
     {
         variables.Add("GHCP_HOME", Home);
+        variables.TryAdd("GHCP_EDITOR_VERSION_URL", "off");
         return new TestHostEnvironment(Home, variables);
     }
 

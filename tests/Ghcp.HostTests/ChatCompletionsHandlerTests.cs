@@ -1,6 +1,7 @@
 using System.Text;
 using System.Text.Json;
 using Ghcp.Features.ChatCompletions;
+using Ghcp.Features.CopilotRequestHeaders;
 using Ghcp.Features.GenerativePipeline;
 using Ghcp.Features.ModelCatalog;
 using Ghcp.Features.ModelResolution;
@@ -35,7 +36,9 @@ public sealed class ChatCompletionsHandlerTests
     private static ChatCompletionsHandler CreateHandler()
     {
         var source = new StaticBearer(new UpstreamBearer(new Uri("http://127.0.0.1:1/"), "test-bearer", DateTimeOffset.UtcNow.AddHours(1)));
-        var dispatcher = new UpstreamDispatcher(new UnreachableHttpClientFactory());
+        var dispatcher = new UpstreamDispatcher(
+            new UnreachableHttpClientFactory(),
+            CopilotHeaders.FallbackEditorVersion);
         var catalog = new ModelCatalog(dispatcher, source);
         return new ChatCompletionsHandler(new GenerativePipelineRunner(dispatcher, source, new ModelResolver(catalog)));
     }

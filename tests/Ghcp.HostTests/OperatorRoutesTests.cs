@@ -1,6 +1,7 @@
 using System.Net;
 using System.Text;
 using System.Text.Json;
+using Ghcp.Features.CopilotRequestHeaders;
 using Ghcp.Features.GhcpConfiguration;
 using Ghcp.Features.Health;
 using Ghcp.Features.ModelCatalog;
@@ -179,7 +180,7 @@ public sealed class OperatorRoutesTests
         {
             Content = new StringContent("""{"data":"nope"}""", Encoding.UTF8, "application/json"),
         });
-        var catalog = new ModelCatalogCache(new UpstreamDispatcher(new HostCatalogFactory(handler)), new OperatorStaticBearer());
+        var catalog = new ModelCatalogCache(new UpstreamDispatcher(new HostCatalogFactory(handler), CopilotHeaders.FallbackEditorVersion), new OperatorStaticBearer());
         var modelsHandler = new ModelsListHandler(catalog);
         var context = new DefaultHttpContext();
         context.Response.Body = new MemoryStream();
@@ -207,7 +208,7 @@ public sealed class OperatorRoutesTests
             response.Headers.TryAddWithoutValidation("retry-after", "11");
             return response;
         });
-        var catalog = new ModelCatalogCache(new UpstreamDispatcher(new HostCatalogFactory(handler)), new OperatorStaticBearer());
+        var catalog = new ModelCatalogCache(new UpstreamDispatcher(new HostCatalogFactory(handler), CopilotHeaders.FallbackEditorVersion), new OperatorStaticBearer());
         var modelsHandler = new ModelsListHandler(catalog);
         var context = new DefaultHttpContext();
         context.Response.Body = new MemoryStream();
@@ -222,13 +223,13 @@ public sealed class OperatorRoutesTests
     public async Task UsageTransportFailureUsesTheErrorEnvelope()
     {
         var handler = new HostCatalogHandler(_ => throw new HttpRequestException("Connection refused (mock)"));
-        var dispatcher = new UpstreamDispatcher(new HostCatalogFactory(handler));
+        var dispatcher = new UpstreamDispatcher(new HostCatalogFactory(handler), CopilotHeaders.FallbackEditorVersion);
         var options = new GhcpRuntimeOptions
         {
             GitHubToken = MockCredentials.GitHubToken,
             GitHubApiBaseUrl = new Uri("https://github.api.test/"),
         };
-        var usageHandler = new UsageStatusHandler(options, dispatcher);
+        var usageHandler = new UsageStatusHandler(CopilotUsageClient.FromOptions(options, dispatcher));
         var context = new DefaultHttpContext();
         context.Response.Body = new MemoryStream();
 
@@ -246,7 +247,7 @@ public sealed class OperatorRoutesTests
     {
         var handler = new HostCatalogHandler(_ => throw new HttpRequestException("Connection refused (mock)"));
         var catalog = new ModelCatalogCache(
-            new UpstreamDispatcher(new HostCatalogFactory(handler)),
+            new UpstreamDispatcher(new HostCatalogFactory(handler), CopilotHeaders.FallbackEditorVersion),
             new OperatorStaticBearer());
         var modelsHandler = new ModelsListHandler(catalog);
         var context = new DefaultHttpContext();
@@ -268,7 +269,7 @@ public sealed class OperatorRoutesTests
         {
             Content = new StringContent("""{"data":[{"id":"m"}]}""", Encoding.UTF8, "application/json"),
         });
-        var catalog = new ModelCatalogCache(new UpstreamDispatcher(new HostCatalogFactory(handler)), new OperatorStaticBearer());
+        var catalog = new ModelCatalogCache(new UpstreamDispatcher(new HostCatalogFactory(handler), CopilotHeaders.FallbackEditorVersion), new OperatorStaticBearer());
         var bearer = new OperatorStaticBearer();
         var health = new HealthHandler(bearer, catalog);
 

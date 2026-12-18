@@ -82,7 +82,9 @@ public sealed class CatalogInvalidStringTests
 
         try
         {
-            var environment = new TestHostEnvironment(home, new() { ["GHCP_HOME"] = home });
+            var environment = new TestHostEnvironment(
+                home,
+                new() { ["GHCP_HOME"] = home, ["GHCP_EDITOR_VERSION_URL"] = "off" });
             int exitCode = await StartCommand.RunAsync(
                 new StartCommandOptions("127.0.0.1", null, MockCredentials.GitHubToken, mock.Url)
                 {

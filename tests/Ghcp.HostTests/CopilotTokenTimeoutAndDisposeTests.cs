@@ -1,5 +1,6 @@
 using System.Net;
 using System.Text;
+using Ghcp.Features.CopilotRequestHeaders;
 using Ghcp.Features.CopilotTokenExchange;
 using Ghcp.Features.UpstreamDispatch;
 using Ghcp.Kernel.UpstreamCredentials;
@@ -37,6 +38,7 @@ public sealed class CopilotTokenTimeoutAndDisposeTests
             GitHubApiBase,
             "ghu_FAKE_github_0001",
             CopilotAccountType.Individual,
+            CopilotHeaders.FallbackEditorVersion,
             sp.GetRequiredService<IHttpClientFactory>(),
             clock,
             CancellationToken.None);
@@ -111,6 +113,7 @@ public sealed class CopilotTokenTimeoutAndDisposeTests
             GitHubApiBase,
             "ghu_FAKE_github_0001",
             CopilotAccountType.Individual,
+            CopilotHeaders.FallbackEditorVersion,
             sp.GetRequiredService<IHttpClientFactory>(),
             timeProvider,
             showToken: false,

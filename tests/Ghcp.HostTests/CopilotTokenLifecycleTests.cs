@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using System.Net;
 using System.Text;
+using Ghcp.Features.CopilotRequestHeaders;
 using Ghcp.Features.CopilotTokenExchange;
 using Ghcp.Features.UpstreamDispatch;
 using Ghcp.Kernel.UpstreamCredentials;
@@ -281,7 +282,7 @@ public sealed class CopilotTokenLifecycleTests
             await YieldAsync();
             await Assert.That(exchanges).IsEqualTo(1);
 
-            var dispatcher = new UpstreamDispatcher(sp.GetRequiredService<IHttpClientFactory>());
+            var dispatcher = new UpstreamDispatcher(sp.GetRequiredService<IHttpClientFactory>(), CopilotHeaders.FallbackEditorVersion);
             using HttpResponseMessage response = await dispatcher.PostAsync(source, "chat/completions", "{}"u8.ToArray(), CancellationToken.None);
 
             await Assert.That((int)response.StatusCode).IsEqualTo(200);
@@ -317,6 +318,7 @@ public sealed class CopilotTokenLifecycleTests
             GitHubApiBase,
             "ghu_FAKE_0001",
             parsed,
+            CopilotHeaders.FallbackEditorVersion,
             sp.GetRequiredService<IHttpClientFactory>(),
             clock,
             CancellationToken.None);
@@ -365,7 +367,7 @@ public sealed class CopilotTokenLifecycleTests
         await using (source)
         {
             await source.InitializeAsync(CancellationToken.None);
-            var dispatcher = new UpstreamDispatcher(sp.GetRequiredService<IHttpClientFactory>());
+            var dispatcher = new UpstreamDispatcher(sp.GetRequiredService<IHttpClientFactory>(), CopilotHeaders.FallbackEditorVersion);
 
             byte[] body = Encoding.UTF8.GetBytes("""{"model":"gpt-4o","messages":[]}""");
             using HttpResponseMessage okResponse = await dispatcher.PostAsync(source, "chat/completions", body, CancellationToken.None);
@@ -426,7 +428,7 @@ public sealed class CopilotTokenLifecycleTests
         await using (source)
         {
             await source.InitializeAsync(ct);
-            var dispatcher = new UpstreamDispatcher(sp.GetRequiredService<IHttpClientFactory>());
+            var dispatcher = new UpstreamDispatcher(sp.GetRequiredService<IHttpClientFactory>(), CopilotHeaders.FallbackEditorVersion);
 
             using HttpResponseMessage r1 = await dispatcher.PostAsync(source, "chat/completions", "{}"u8.ToArray(), ct);
             await Assert.That((int)r1.StatusCode).IsEqualTo(200);
@@ -502,7 +504,7 @@ public sealed class CopilotTokenLifecycleTests
         await using (source)
         {
             await source.InitializeAsync(CancellationToken.None);
-            var dispatcher = new UpstreamDispatcher(sp.GetRequiredService<IHttpClientFactory>());
+            var dispatcher = new UpstreamDispatcher(sp.GetRequiredService<IHttpClientFactory>(), CopilotHeaders.FallbackEditorVersion);
             byte[] body = "{}"u8.ToArray();
 
             Task<HttpResponseMessage[]> allTasks = Task.WhenAll(
@@ -559,7 +561,7 @@ public sealed class CopilotTokenLifecycleTests
         await using (source)
         {
             await source.InitializeAsync(CancellationToken.None);
-            var dispatcher = new UpstreamDispatcher(sp.GetRequiredService<IHttpClientFactory>());
+            var dispatcher = new UpstreamDispatcher(sp.GetRequiredService<IHttpClientFactory>(), CopilotHeaders.FallbackEditorVersion);
 
             using HttpResponseMessage response = await dispatcher.PostAsync(source, "chat/completions", "{}"u8.ToArray(), CancellationToken.None);
             string body = await response.Content.ReadAsStringAsync(ct);
@@ -632,7 +634,7 @@ public sealed class CopilotTokenLifecycleTests
             await source.InitializeAsync(ct);
             await clock.WaitForTimerAsync(TimeSpan.FromSeconds(30), exchange1Sequence);
 
-            var dispatcher = new UpstreamDispatcher(sp.GetRequiredService<IHttpClientFactory>());
+            var dispatcher = new UpstreamDispatcher(sp.GetRequiredService<IHttpClientFactory>(), CopilotHeaders.FallbackEditorVersion);
             clock.Advance(TimeSpan.FromSeconds(26));
 
             using HttpResponseMessage first = await dispatcher.PostAsync(source, "chat/completions", "{}"u8.ToArray(), ct);
@@ -662,7 +664,7 @@ public sealed class CopilotTokenLifecycleTests
         var services = new ServiceCollection();
         CopilotHttpClientSetup.AddCopilotClient(services, () => handler);
         await using ServiceProvider sp = services.BuildServiceProvider();
-        var dispatcher = new UpstreamDispatcher(sp.GetRequiredService<IHttpClientFactory>());
+        var dispatcher = new UpstreamDispatcher(sp.GetRequiredService<IHttpClientFactory>(), CopilotHeaders.FallbackEditorVersion);
 
         await Assert.That(() => dispatcher.PostAsync(
                 new ThrowingRefreshBearerSource(),
@@ -699,6 +701,7 @@ public sealed class CopilotTokenLifecycleTests
             GitHubApiBase,
             "ghu_FAKE_github_0001",
             CopilotAccountType.Individual,
+            CopilotHeaders.FallbackEditorVersion,
             sp.GetRequiredService<IHttpClientFactory>(),
             timeProvider,
             showToken,

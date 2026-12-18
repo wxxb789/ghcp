@@ -4,6 +4,17 @@ namespace Ghcp.Platform.Linux;
 
 public sealed class LinuxExternalProcessLauncher : IExternalProcessLauncher
 {
+    private readonly IPlatformEnvironment _environment;
+    private readonly TimeProvider _timeProvider;
+
+    public LinuxExternalProcessLauncher(IPlatformEnvironment environment, TimeProvider timeProvider)
+    {
+        ArgumentNullException.ThrowIfNull(environment);
+        ArgumentNullException.ThrowIfNull(timeProvider);
+        _environment = environment;
+        _timeProvider = timeProvider;
+    }
+
     public static ProcessStartInfo BuildOpenUrlStartInfo(Uri url)
     {
         OpenUrlValidation.Validate(url);
@@ -24,4 +35,17 @@ public sealed class LinuxExternalProcessLauncher : IExternalProcessLauncher
             throw new InvalidOperationException("Failed to start xdg-open.");
         }
     }
+
+    public Task<ExternalProcessResult> RunAsync(
+        string fileName,
+        IReadOnlyList<string> arguments,
+        TimeSpan deadline,
+        CancellationToken cancellationToken) =>
+        ChildProcessRunner.RunFromPathAsync(
+            _environment,
+            _timeProvider,
+            fileName,
+            arguments,
+            deadline,
+            cancellationToken);
 }
