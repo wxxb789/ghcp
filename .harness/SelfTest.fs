@@ -85,6 +85,7 @@ module SelfTest =
           "workflow-guard", "fail-shallow-guards", "WF.guards-full-history"
           "workflow-guard", "fail-no-evidence-base", "WF.guards-full-history"
           "egress-guard", "fail-detector-missing", "EGRESS.detector-missing"
+          "deprecated-field-guard", "fail-fixture", "DEPRECATED.listed-field"
           "evidence-guard", "fail-log-missing", "MUT.log-missing"
           "evidence-guard", "fail-log-name", "MUT.log-name"
           "evidence-guard", "fail-not-run", "MUT.not-run"
@@ -777,6 +778,9 @@ module SelfTest =
                 record caseName passed detail
 
             for caseName, passed, detail in egressReportCases root do
+                record caseName passed detail
+
+            for caseName, passed, detail in SelfTestDeprecated.cases root do
                 record caseName passed detail
 
             for caseName, passed, detail in evidenceExtraCases root do

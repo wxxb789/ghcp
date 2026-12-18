@@ -38,6 +38,7 @@
     <Compile Include="EvidenceLog.fs" />
     <Compile Include="EvidenceLifecycle.fs" />
     <Compile Include="EvidenceGuard.fs" />
+    <Compile Include="DeprecatedFieldGuard.fs" />
     <Compile Include="Secrets.fs" />
     <Compile Include="GuardRegistry.fs" />
     <Compile Include="HarnessCompile.fs" />
@@ -52,6 +53,7 @@
     <Compile Include="BenchMicro.fs" />
     <Compile Include="SelfTestEvidence.fs" />
     <Compile Include="SelfTestTrust.fs" />
+    <Compile Include="SelfTestDeprecated.fs" />
     <Compile Include="SelfTest.fs" />
     <Compile Include="Gate.fs" />
     <Compile Include="Cli.fs" />

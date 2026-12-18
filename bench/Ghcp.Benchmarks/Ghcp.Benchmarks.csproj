@@ -9,11 +9,31 @@
     <IsPackable>false</IsPackable>
     <IsAotCompatible>false</IsAotCompatible>
     <PublishAot>false</PublishAot>
+    <!-- The product sources are analyzed at net11.0 in Ghcp.csproj; recompiled at net10.0 the recommended
+         analysis level still reports CA1822 for RequestFactsScanner.Finish, so suppress only that rule. -->
+    <NoWarn>$(NoWarn);CA1822</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>
-    <!-- The product is net11.0, so project-reference its codec sources instead. -->
+    <!-- The product is net11.0, so compile the sources each micro row drives instead of
+         referencing the project: the JSON rewrite kernel and the CopilotChatWire plan and
+         projection it applies. These sources must stay net10.0-compatible. -->
+    <Compile Include="../../src/Ghcp/Kernel/JsonRewrite/*.cs" />
+    <Compile Include="../../src/Ghcp/Kernel/ProxyErrors/*.cs" />
     <Compile Include="../../src/Ghcp/Kernel/Sse/*.cs" />
+    <Compile Include="../../src/Ghcp/Features/CopilotChatWire/*.cs" />
+    <Compile Include="../../src/Ghcp/Features/CopilotRequestHeaders/*.cs" />
+    <Compile Include="../../src/Ghcp/Features/ModelCatalog/CopilotModel*.cs" />
+    <Compile Include="../../src/Ghcp/Features/ModelResolution/ModelResolutionResult.cs" />
+    <Compile Include="../../src/Ghcp/Features/OpenAiChatProtocol/*.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- CopilotRequestContext reads IHeaderDictionary/StringValues; the ASP.NET Core shared
+         framework ships with the pinned .NET 10 SDK, so this needs no package and no lock entry. -->
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <!-- The Web SDK the product builds with adds this global using implicitly. -->
+    <Using Include="Microsoft.AspNetCore.Http" />
   </ItemGroup>
 
   <ItemGroup>

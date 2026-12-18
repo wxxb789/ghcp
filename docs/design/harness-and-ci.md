@@ -482,6 +482,33 @@ Design:
   commit, not that the log came from the stated command or that the run happened. Reviewers
   still re-run one row.
 
+## 0005b delivery notes: deprecated-field guard and chat wire micro
+
+`deprecated-field-guard` is registered in `GuardRegistry`, so the gate check, the standalone
+command and the self-test fixtures share one scanner. `.harness/deprecated-fields.json` carries the
+Chat list with the 2026-12-18 OpenAI reference fetch date on every entry and its action
+(`upgrade`, `drop+count`, `400`); the Responses and Messages lists stay empty until their goals, and
+an entry without an id, path or action fails the guard instead of being skipped. The list is
+repository configuration: a fixture tree resolves it through the nearest `Ghcp.slnx`, so the
+self-test exercises the real list rather than a copy that can drift.
+
+- Fixture mode (`guards`) scans `tests/**/Fixtures/**/<case>.out.<wire>.json` and
+  `bench/scenarios/**/upstream.<wire>.json`, derives the wire from the file name and never scans a
+  name containing `.oracle.`; the pass fixture carries an oracle file with `max_tokens` so scanning
+  one would fail the case.
+- Captures mode (`tests`, after `smoke`) scans `artifacts/mock-captures`, takes the wire from the
+  captured request path and ignores every non-generative endpoint. `smoke` deletes and repopulates
+  that directory, so the row sees the published binary's requests. A captured generative request
+  whose body is not JSON is a finding: the guard could not prove it clean.
+- Zero scanned files is `DEPRECATED.no-files` in either mode. `self-test` reports exactly four
+  cases: `pass`, `fail-fixture` (an `out.chat.json` carrying `max_tokens`), `fail-capture` (a
+  captured `/chat/completions` request carrying `functions`) and `fail-empty`.
+
+`bench micro` now reads BenchmarkDotNet's own allocation column from the JSON report each run
+writes and enforces the two Goal 0005b thresholds (`micro.s1-request-allocation`,
+`micro.s2-chunk-allocation`). `--job short` is forwarded to BenchmarkDotNet as `short`; the previous
+`ShortRun` spelling was rejected by its job parser. A `--job dry` run prints the numbers unjudged.
+
 ## Goal lifecycle (from 0002c)
 
 The PR that merges a goal must, in the same squash commit:

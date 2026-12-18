@@ -133,12 +133,19 @@ from them.
   timestamps and no host paths, so two renders are byte-identical. Numbers are never hand-edited.
 
 `bench micro` drives `bench/Ghcp.Benchmarks` through BenchmarkDotNet. That project targets
-**net10.0** and compiles `src/Ghcp/Kernel/Sse/*.cs` directly: BenchmarkDotNet 0.15.8 (the latest
-release) refuses to run its toolchain on a .NET 11 host, and the pinned .NET 10 SDK supplies the same
-runtime and ref pack in CI. `bench micro --aot` (NativeAOT toolchain) lands with 0022.
-Goal 0005 makes S1/S2 passthrough-patched; the `JsonStreamRewriterBenchmarks` micro entry (<= 4 KB
-per S1 request, <= 256 B per S2 chunk) moved whole to
-[0005b](../goals/0005b-deprecated-field-guard-bench-micro.md) under the pre-agreed cut line.
+**net10.0** and compiles the product sources each row drives directly (`src/Ghcp/Kernel/Sse`,
+`src/Ghcp/Kernel/JsonRewrite`, `src/Ghcp/Features/CopilotChatWire` and that slice's fact, header and
+resolution inputs): BenchmarkDotNet 0.15.8 (the latest release) refuses to run its toolchain on a
+.NET 11 host, and the pinned .NET 10 SDK supplies the same runtime and ref pack in CI, so those
+sources must not use net11-only APIs. `bench micro --aot` (NativeAOT toolchain) lands with 0022.
+`JsonStreamRewriterBenchmarks` (Goal 0005b) measures the two passthrough-patched Chat work units with
+`[MemoryDiagnoser]`: the S1 request through the whole `CopilotChatPatchPlan` op list (charging a
+fresh pooled buffer per request, as the runner does) and one S2 chunk through
+`CopilotChatStreamProjection`. `bench micro` enforces <= 4,096 B allocated per S1 request and
+<= 256 B per S2 chunk from BenchmarkDotNet's own `BytesAllocatedPerOperation`, printed as
+`micro.s1-request-allocation` / `micro.s2-chunk-allocation`; a missing row, or a benchmark that
+throws instead of running the rewriter, fails the command. A `--job dry` run reports the numbers but
+judges nothing, because the single cold invocation pays first-call costs.
 
 ## Scenarios (`bench/scenarios/scenarios.json`)
 

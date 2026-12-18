@@ -77,6 +77,9 @@ module Gate =
           { Id = "evidence-guard"
             Title = "Mutation evidence guard and goal lifecycle"
             Group = "guards" }
+          { Id = "deprecated-field-guard"
+            Title = "Deprecated fields absent from expected-upstream fixtures"
+            Group = "guards" }
           { Id = "secrets"
             Title = "gitleaks over the tracked tree"
             Group = "guards" }
@@ -94,6 +97,9 @@ module Gate =
             Group = "tests" }
           { Id = "smoke"
             Title = "AOT smoke (publish, forwards, errors)"
+            Group = "tests" }
+          { Id = "deprecated-field-guard-captures"
+            Title = "Deprecated fields absent from mock captures (deprecated-field-guard --captures artifacts/mock-captures)"
             Group = "tests" } ]
 
     let groups : string list = [ "all"; "build"; "guards"; "tests" ]
@@ -140,6 +146,19 @@ module Gate =
             Pass, "no leaks", []
         else
             Fail, sprintf "gitleaks exited %d" outcome.ExitCode, outcome.Lines |> List.truncate 25
+
+    /// Captures mode: the mock request log the `test` and `smoke` checks leave under `artifacts/`.
+    let private runCaptures (root: string) : CheckStatus * string * string list =
+        let directory = Path.Combine(root, "artifacts", "mock-captures")
+        let scan = DeprecatedFieldGuard.scanCaptures directory
+        let scope = sprintf "%d capture files, %d upstream requests" scan.Files scan.Requests
+
+        if scan.Findings.IsEmpty then
+            Pass, "0 findings, " + scope, []
+        else
+            Fail,
+            sprintf "%d finding(s), %s" scan.Findings.Length scope,
+            scan.Findings |> List.map DeprecatedFieldGuard.format |> List.truncate 25
 
     let private runHarnessCompile (root: string) : CheckStatus * string * string list =
         match HarnessCompile.run root with
@@ -259,6 +278,7 @@ module Gate =
                         Pass, sprintf "%d smoke checks" cases.Length, allLines
                     else
                         Fail, sprintf "%d/%d smoke check(s) failed" failed.Length cases.Length, allLines
+                | "deprecated-field-guard-captures" -> runCaptures root
                 | guard when List.contains guard GuardRegistry.names -> runGuard root guard
                 | other -> Fail, "unknown check: " + other, []
             with ex ->
