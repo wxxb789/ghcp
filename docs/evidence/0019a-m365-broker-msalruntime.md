@@ -293,11 +293,37 @@ windows-only CI fetch, offline guards `not run (no cache)`, `DEPEND.tracked-nati
 No contract file was archived or rewritten; the merge lifecycle now records the goal as Done (PR #13) in the goal file,
 `docs/design.md` and `.harness/evidence-frozen.txt`.
 
+## Review flake fix (2026-12-18)
+
+The operator gate failed once in
+`Ghcp.HostTests.MsalRuntimeInstallTests.InstallCliFailureExitsOneWithUnavailableAndLeavesNoFile` because the
+truncated synthetic body could surface either a body-length mismatch or a raw localized TCP reset message
+(`net_io_readfailure, ...`). `MsalRuntimeDownload` now classifies every transport/body failure of the package
+fetch into one stable, non-localized cause, `could not read package: <kind>` (`length-mismatch`,
+`connection-reset`, `timeout`, `http-status`, `tls`, `connection`, `limit`, `redirect`), keeping the raw
+exception only as the inner exception; the nupkg hash mismatch keeps the contract cause `nupkg pin mismatch`.
+`MsalRuntimeDownloadTests.ClassifierMapsEveryFailureKindToStableCause` covers each kind. The mock's
+`NuGetTruncate` mode now sends the declared `Content-Length`, writes half the body and completes the response
+gracefully (deterministic `ResponseEnded` -> `length-mismatch`); the new `NuGetReset` option aborts the
+connection after the same partial write (deterministic `ConnectionReset` -> `connection-reset`). The CLI rows
+`InstallCliFailureExitsOneWithUnavailableAndLeavesNoFile` and
+`InstallCliResetFailureExitsOneWithUnavailableAndLeavesNoFile` assert their exact causes; the provisioner rows
+assert the exact causes for truncation, reset, TLS and redirect failures. Before the product change the two
+CLI rows failed with raw causes `net_http_invalid_response_premature_eof_bytecount, 91 (ResponseEnded)` and
+`net_http_client_execution_error`.
+
+The 20-run stress of `Ghcp.HostTests.MsalRuntimeInstallTests` (full class) after the fix passed 20/20 runs
+(0 failures; each run `total: 18`, `succeeded: 18`, `failed: 0`, `skipped: 0`). The current-tree gate supersedes
+the earlier round's counts: `CI=false NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1
+TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet fsi build.fsx gate` exited 0 with 21/21 checks passing, 324 self-tests,
+888 CodecTests each in JIT and NativeAOT, 417 HostTests, and 24 smoke checks.
+
 ## Mutation proofs
 
 One mutation per run on merge commit `4bf5f6e7bcb7c97de2b58d5ce098624818f02e06` (the ten `ci1-*` rows on commit
-`3d5058f004545b86cdb53992fc9094673f7c81f8` after the binary-descriptor fix and the `r4-dacl-repair-owner` row on
-commit `e2f9add916682d8e39fe00ddbb667331bc22ea9c` after the DACL repair fix) with a clean tree apart from the
+`3d5058f004545b86cdb53992fc9094673f7c81f8` after the binary-descriptor fix, the `r4-dacl-repair-owner` row on
+commit `e2f9add916682d8e39fe00ddbb667331bc22ea9c` after the DACL repair fix, and the `download-reset-kind` row on
+commit `0ee176c947c4d448d74ac14f1f20ec993eb70bfc` after the download classifier fix) with a clean tree apart from the
 single one-line change recorded in each log header. Each red log is the raw console output of the mutated tree;
 each green log is the restored re-run of the exact same command. TUnit runs use `--output detailed
 --show-test-results all` with a class-scoped `--treenode-filter`; guard and self-test proofs use
@@ -308,6 +334,7 @@ Windows run of that command.
 
 | Id | Mutation | Test | Red log | Green log | Result |
 |---|---|---|---|---|---|
+| `download-reset-kind` | `src/Ghcp/Platform/Windows/MsalRuntimeDownload.cs:72` — Classifier maps connection reset to length-mismatch | `Ghcp.HostTests.MsalRuntimeInstallTests.InstallCliResetFailureExitsOneWithUnavailableAndLeavesNoFile` | [red](0019a-m365-broker-msalruntime/mutations/download-reset-kind.red.txt) | [green](0019a-m365-broker-msalruntime/mutations/download-reset-kind.green.txt) | red |
 | `abandon-shutdown-always` | `src/Ghcp/Platform/Windows/MsalRuntimeM365TokenBroker.cs:304` — Mandate removal drops the abandonment guard so Shutdown is always called | `Ghcp.CodecTests.Platform.MsalRuntimeBrokerTests.FourAbandonedCallsDisableUntilRestartAndSkipShutdownOnDispose` | [red](0019a-m365-broker-msalruntime/mutations/abandon-shutdown-always.red.txt) | [green](0019a-m365-broker-msalruntime/mutations/abandon-shutdown-always.green.txt) | red |
 | `abi-export-drop` | `src/Ghcp/Platform/Windows/MsalRuntimeSelfCheck.cs:35` — Self-check export list drops GetStatus | `Ghcp.CodecTests.Platform.MsalRuntimeAbiTests.RealPinnedDllSelfCheckStartupAuthParametersAndContext` | [red](0019a-m365-broker-msalruntime/mutations/abi-export-drop.red.txt) | [green](0019a-m365-broker-msalruntime/mutations/abi-export-drop.green.txt) | red |
 | `accounts-home-getter` | `src/Ghcp/Platform/Windows/MsalRuntimeM365TokenBroker.Results.cs:91` — HomeAccountId read from the username getter | `Ghcp.CodecTests.Platform.MsalRuntimeBrokerTests.ListsAccountsAndEqualsWinRtAccountShape` | [red](0019a-m365-broker-msalruntime/mutations/accounts-home-getter.red.txt) | [green](0019a-m365-broker-msalruntime/mutations/accounts-home-getter.green.txt) | red |
