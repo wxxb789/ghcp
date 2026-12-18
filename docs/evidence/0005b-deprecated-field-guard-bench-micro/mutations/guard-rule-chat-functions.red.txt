@@ -1,0 +1,7 @@
+commit: cc6f064c208dc80c662ef86f265f287afafbc133
+command: CI=false NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet fsi build.fsx self-test --filter deprecated-field-guard.fail-rule-chat-functions
+mutation: .harness/DeprecatedFieldGuard.fs:152
+-         |> List.filter (fun rule -> rule.Wire = wire)
++         |> List.filter (fun rule -> rule.Wire = wire && rule.Id <> "chat-functions")
+FAIL deprecated-field-guard.fail-rule-chat-functions (0 findings)
+SELF-TEST: FAIL
