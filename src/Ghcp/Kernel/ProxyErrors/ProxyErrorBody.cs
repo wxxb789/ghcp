@@ -3,7 +3,7 @@ using System.Text.Json;
 
 namespace Ghcp.Kernel.ProxyErrors;
 
-/// <summary>ghc-proxy's `{error:{message,type}}` body, shared by every encoder that carries this shape.</summary>
+/// <summary>ghc-proxy's `{error:{message,type,param?,code?,details?}}` body.</summary>
 public static class ProxyErrorBody
 {
     public static void Write(Utf8JsonWriter writer, string message, string type)
@@ -16,12 +16,84 @@ public static class ProxyErrorBody
         writer.WriteEndObject();
     }
 
+    public static void Write(Utf8JsonWriter writer, ProxyError error, string type)
+    {
+        writer.WriteStartObject();
+        writer.WriteStartObject("error");
+        writer.WriteString("message", error.Message);
+        writer.WriteString("type", type);
+        if (error.Param is not null)
+        {
+            writer.WriteString("param", error.Param);
+        }
+
+        if (error.Code is not null)
+        {
+            writer.WriteString("code", error.Code);
+        }
+
+        if (error.Details is { Count: > 0 } details)
+        {
+            writer.WriteStartArray("details");
+            foreach (ProxyErrorDetail detail in details)
+            {
+                writer.WriteStartObject();
+                writer.WriteStartArray("path");
+                foreach (object segment in detail.Path)
+                {
+                    switch (segment)
+                    {
+                        case string name:
+                            writer.WriteStringValue(name);
+                            break;
+                        case int index:
+                            writer.WriteNumberValue(index);
+                            break;
+                        default:
+                            writer.WriteStringValue(segment.ToString());
+                            break;
+                    }
+                }
+
+                writer.WriteEndArray();
+                writer.WriteString("message", detail.Message);
+                if (detail.Code is not null)
+                {
+                    writer.WriteString("code", detail.Code);
+                }
+
+                if (detail.Expected is not null)
+                {
+                    writer.WriteString("expected", detail.Expected);
+                }
+
+                writer.WriteEndObject();
+            }
+
+            writer.WriteEndArray();
+        }
+
+        writer.WriteEndObject();
+        writer.WriteEndObject();
+    }
+
     public static byte[] Encode(string message, string type)
     {
         var buffer = new ArrayBufferWriter<byte>(128);
         using (var writer = new Utf8JsonWriter(buffer))
         {
             Write(writer, message, type);
+        }
+
+        return buffer.WrittenSpan.ToArray();
+    }
+
+    public static byte[] Encode(ProxyError error, string type)
+    {
+        var buffer = new ArrayBufferWriter<byte>(256);
+        using (var writer = new Utf8JsonWriter(buffer))
+        {
+            Write(writer, error, type);
         }
 
         return buffer.WrittenSpan.ToArray();

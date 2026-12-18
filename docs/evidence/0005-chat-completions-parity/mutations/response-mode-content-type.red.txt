@@ -1,0 +1,32 @@
+commit: 52c5e8a2365a79f753a16c891d892187b09a3227
+command: env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet test tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release -p:RestoreLockedMode=true --no-restore -- --treenode-filter "/*/*/ChatParityTests/StreamFalseWithSseBodyGives500TypeError" --output detailed --show-test-results all
+mutation: src/Ghcp/Features/GenerativePipeline/GenerativePipelineRunner.cs:108
+-         if (streamTrue)
++         if (upstreamResponse.Content.Headers.ContentType?.MediaType == "text/event-stream")
+Running tests from Q:\repos\ghcp-wt\g0005\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+failed StreamFalseWithSseBodyGives500TypeError (189ms)
+  [Test Failure] AssertionException: Expected to be 500
+but found 200
+
+at Assert.That(response.StatusCode).IsEqualTo(500)
+  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be 500
+  but found 200
+  
+  at Assert.That(response.StatusCode).IsEqualTo(500)
+    at Ghcp.HostTests.ChatParityTests.StreamFalseWithSseBodyGives500TypeError(CancellationToken ct) in Q:\repos\ghcp-wt\g0005\tests\Ghcp.HostTests\ChatParityTests.cs:287
+    at Ghcp.HostTests.ChatParityTests.StreamFalseWithSseBodyGives500TypeError(CancellationToken ct) in Q:\repos\ghcp-wt\g0005\tests\Ghcp.HostTests\ChatParityTests.cs:291
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+Q:\repos\ghcp-wt\g0005\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) failed with 1 error(s) [+0/x1/?0] (935ms)
+Exit code: 2
+
+  In process file artifacts produced:
+    - Q:\repos\ghcp-wt\g0005\TestResults\Ghcp.HostTests-windows-net11.0-report.html
+
+Test run summary: Failed!
+  total: 1
+  failed: 1
+  succeeded: 0
+  skipped: 0
+  duration: 1s 477ms
+Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes

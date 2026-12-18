@@ -569,7 +569,7 @@ module Smoke =
             with _ ->
                 ()
 
-    let private runChatCases (root: string) (client: HttpClient) (ghcpPort: int) (results: ResizeArray<SmokeCase>) : unit =
+    let private runChatCases (root: string) (client: HttpClient) (ghcpPort: int) (captureDirectory: string) (results: ResizeArray<SmokeCase>) : unit =
         for path in [ "/chat/completions"; "/v1/chat/completions" ] do
             let s1Request = File.ReadAllBytes(scenePath root "s1" "request.json")
             let s1Expected = File.ReadAllBytes(scenePath root "s1" "response.json")
@@ -580,6 +580,13 @@ module Smoke =
                 { Name = "chat-non-stream " + path
                   Passed = s1.Status = 200 && bytesEqual s1.Body s1Expected && s1.MediaType = "application/json"
                   Detail = sprintf "status %d, %d bytes" s1.Status s1.Body.Length }
+
+            let upstreamResult = SmokeChat.s1UpstreamShape root captureDirectory
+
+            results.Add
+                { Name = "S1 upstream shape " + path
+                  Passed = fst upstreamResult
+                  Detail = snd upstreamResult }
 
             let s2Request = File.ReadAllBytes(scenePath root "s2" "request.json")
             let s2Expected = File.ReadAllBytes(scenePath root "s2" "response.sse")
@@ -685,7 +692,7 @@ module Smoke =
                 let ghcpPort, ghcpChild = startGhcp root ghcp.Executable mockPort
                 clients.Add ghcpChild
 
-                runChatCases root stageClient ghcpPort results
+                runChatCases root stageClient ghcpPort captureDirectory results
 
                 let controlUrl = sprintf "http://127.0.0.1:%d/__mock/control" mockPort
                 let s1Request = File.ReadAllBytes(scenePath root "s1" "request.json")

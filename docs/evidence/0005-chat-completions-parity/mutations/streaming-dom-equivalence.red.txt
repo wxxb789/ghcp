@@ -1,0 +1,31 @@
+commit: 52c5e8a2365a79f753a16c891d892187b09a3227
+command: env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release -p:RestoreLockedMode=true --no-restore -- --treenode-filter "/*/Ghcp.CodecTests/CopilotChatWireRequestTests/StreamingPathMatchesDomPathForEveryFixture" --output detailed --show-test-results all
+mutation: src/Ghcp/Kernel/JsonRewrite/JsonRewriteStream.cs:186
+-                     && TryRewriteMarkerString(current, out current);
++                     && false;
+Running tests from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+failed StreamingPathMatchesDomPathForEveryFixture (171ms)
+  [Test Failure] AssertionException: Expected to be equal to True, because agent-false
+but received False
+
+at Assert.That(streaming.BodyChanged).IsEqualTo(dom.BodyChanged).Because("agent-false")
+  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to True, because agent-false
+  but received False
+  
+  at Assert.That(streaming.BodyChanged).IsEqualTo(dom.BodyChanged).Because("agent-false")
+    at Ghcp.CodecTests.CopilotChatWireRequestTests.StreamingPathMatchesDomPathForEveryFixture(CancellationToken ct) in Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\CopilotChatWireRequestTests.cs:149
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) failed with 1 error(s) [+0/x1/?0] (1s 118ms)
+Exit code: 2
+
+  In process file artifacts produced:
+    - Q:\repos\ghcp-wt\g0005\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
+
+Test run summary: Failed!
+  total: 1
+  failed: 1
+  succeeded: 0
+  skipped: 0
+  duration: 1s 539ms
+Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes

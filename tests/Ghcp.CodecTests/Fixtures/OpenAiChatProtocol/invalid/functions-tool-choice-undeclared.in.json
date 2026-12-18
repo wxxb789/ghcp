@@ -1,0 +1,1 @@
+{"model":"m","messages":[{"role":"user","content":"x"}],"functions":[{"name":"legacy"}],"tool_choice":{"type":"function","function":{"name":"missing"}}}

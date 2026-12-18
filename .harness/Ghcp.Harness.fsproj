@@ -44,6 +44,7 @@
     <Compile Include="GuardRegistry.fs" />
     <Compile Include="HarnessCompile.fs" />
     <Compile Include="Publish.fs" />
+    <Compile Include="SmokeChat.fs" />
     <Compile Include="Smoke.fs" />
     <Compile Include="AotTests.fs" />
     <Compile Include="BenchMacro.fs" />

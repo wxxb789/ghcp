@@ -1,0 +1,51 @@
+{
+  "inboundHeaders": {},
+  "catalog": null,
+  "expectedHeaders": {
+    "X-Initiator": "user",
+    "X-Interaction-Type": "conversation-user",
+    "X-Interaction-Id": "<uuid>"
+  },
+  "expectedEffects": [
+    "deprecated_field_upgraded:function_call",
+    "deprecated_field_upgraded:functions"
+  ],
+  "oracleStatus": 200,
+  "sources": [
+    "src/ingest/validation/openai-chat.ts:16-140",
+    "src/ingest/openai-chat.ts:7-17",
+    "src/adapters/openai-chat-adapter.ts:162-198",
+    "src/core/capi/plan-builder.ts:26-348",
+    "src/core/capi/profile.ts:15-111",
+    "src/core/capi/request-context.ts:23-93",
+    "src/routes/chat-completions/handler.ts:40-47"
+  ],
+  "deltas": [
+    {
+      "id": "legacy-upgrade",
+      "patch": [
+        {
+          "op": "add",
+          "path": "/tools",
+          "value": [
+            {
+              "type": "function",
+              "function": {
+                "name": "f",
+                "description": "d"
+              },
+              "copilot_cache_control": {
+                "type": "ephemeral"
+              }
+            }
+          ]
+        },
+        {
+          "op": "add",
+          "path": "/tool_choice",
+          "value": "auto"
+        }
+      ]
+    }
+  ]
+}

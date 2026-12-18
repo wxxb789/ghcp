@@ -1,0 +1,111 @@
+valid-json 500 {"error":{"message":"Copilot token not found","type":"error"}}
+valid-json-params 500 {"error":{"message":"Copilot token not found","type":"error"}}
+[warn] Invalid request payload { context: 'openai.chat',
+  issues:
+   [ { path: '(root)',
+       message: 'Invalid input: expected object, received undefined',
+       code: 'invalid_type',
+       expected: 'object' } ],
+  rawIssues:
+   [ { code: 'invalid_type',
+       path: [],
+       message: 'Invalid input: expected object, received undefined',
+       expected: 'object' } ] }
+valid-upper 400 {"error":{"message":"Invalid request payload","type":"invalid_request_error","param":"openai.chat","details":[{"path":[],"message":"Invalid input: expected object, received undefined","code":"invalid_type","expected":"object"}]}}
+valid-title 500 {"error":{"message":"Copilot token not found","type":"error"}}
+[warn] Invalid request payload { context: 'openai.chat',
+  issues:
+   [ { path: 'model',
+       message: 'Invalid input: expected string, received undefined',
+       code: 'invalid_type',
+       expected: 'string' },
+     { path: 'messages',
+       message: 'Invalid input: expected array, received undefined',
+       code: 'invalid_type',
+       expected: 'array' } ],
+  rawIssues:
+   [ { code: 'invalid_type',
+       path: [Array],
+       message: 'Invalid input: expected string, received undefined',
+       expected: 'string' },
+     { code: 'invalid_type',
+       path: [Array],
+       message: 'Invalid input: expected array, received undefined',
+       expected: 'array' } ] }
+valid-form 400 {"error":{"message":"Invalid request payload","type":"invalid_request_error","param":"openai.chat","details":[{"path":["model"],"message":"Invalid input: expected string, received undefined","code":"invalid_type","expected":"string"},{"path":["messages"],"message":"Invalid input: expected array, received undefined","code":"invalid_type","expected":"array"}]}}
+[warn] Invalid request payload { context: 'openai.chat',
+  issues:
+   [ { path: '(root)',
+       message: 'Invalid input: expected object, received undefined',
+       code: 'invalid_type',
+       expected: 'object' } ],
+  rawIssues:
+   [ { code: 'invalid_type',
+       path: [],
+       message: 'Invalid input: expected object, received undefined',
+       expected: 'object' } ] }
+invalid-upper 400 {"error":{"message":"Invalid request payload","type":"invalid_request_error","param":"openai.chat","details":[{"path":[],"message":"Invalid input: expected object, received undefined","code":"invalid_type","expected":"object"}]}}
+[warn] Invalid request payload { context: 'openai.chat',
+  issues:
+   [ { path: 'model',
+       message: 'Invalid input: expected string, received undefined',
+       code: 'invalid_type',
+       expected: 'string' },
+     { path: 'messages',
+       message: 'Invalid input: expected array, received undefined',
+       code: 'invalid_type',
+       expected: 'array' } ],
+  rawIssues:
+   [ { code: 'invalid_type',
+       path: [Array],
+       message: 'Invalid input: expected string, received undefined',
+       expected: 'string' },
+     { code: 'invalid_type',
+       path: [Array],
+       message: 'Invalid input: expected array, received undefined',
+       expected: 'array' } ] }
+invalid-form 400 {"error":{"message":"Invalid request payload","type":"invalid_request_error","param":"openai.chat","details":[{"path":["model"],"message":"Invalid input: expected string, received undefined","code":"invalid_type","expected":"string"},{"path":["messages"],"message":"Invalid input: expected array, received undefined","code":"invalid_type","expected":"array"}]}}
+[warn] Invalid request payload { context: 'openai.chat',
+  issues:
+   [ { path: '(root)',
+       message: 'Invalid input: expected object, received undefined',
+       code: 'invalid_type',
+       expected: 'object' } ],
+  rawIssues:
+   [ { code: 'invalid_type',
+       path: [],
+       message: 'Invalid input: expected object, received undefined',
+       expected: 'object' } ] }
+valid-missing 400 {"error":{"message":"Invalid request payload","type":"invalid_request_error","param":"openai.chat","details":[{"path":[],"message":"Invalid input: expected object, received undefined","code":"invalid_type","expected":"object"}]}}
+[warn] Invalid request payload { context: 'openai.chat',
+  issues:
+   [ { path: '(root)',
+       message: 'Invalid input: expected object, received string',
+       code: 'invalid_type',
+       expected: 'object' } ],
+  rawIssues:
+   [ { code: 'invalid_type',
+       path: [],
+       message: 'Invalid input: expected object, received string',
+       expected: 'object' } ] }
+valid-text 400 {"error":{"message":"Invalid request payload","type":"invalid_request_error","param":"openai.chat","details":[{"path":[],"message":"Invalid input: expected object, received string","code":"invalid_type","expected":"object"}]}}
+[warn] Invalid request payload { context: 'openai.chat',
+  issues:
+   [ { path: 'model',
+       message: 'Invalid input: expected string, received undefined',
+       code: 'invalid_type',
+       expected: 'string' },
+     { path: 'messages',
+       message: 'Invalid input: expected array, received undefined',
+       code: 'invalid_type',
+       expected: 'array' } ],
+  rawIssues:
+   [ { code: 'invalid_type',
+       path: [Array],
+       message: 'Invalid input: expected string, received undefined',
+       expected: 'string' },
+     { code: 'invalid_type',
+       path: [Array],
+       message: 'Invalid input: expected array, received undefined',
+       expected: 'array' } ] }
+valid-octet 400 {"error":{"message":"Invalid request payload","type":"invalid_request_error","param":"openai.chat","details":[{"path":["model"],"message":"Invalid input: expected string, received undefined","code":"invalid_type","expected":"string"},{"path":["messages"],"message":"Invalid input: expected array, received undefined","code":"invalid_type","expected":"array"}]}}

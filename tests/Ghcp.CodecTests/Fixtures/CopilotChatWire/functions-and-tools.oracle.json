@@ -1,0 +1,1 @@
+{"model":"m","messages":[{"role":"user","content":"x"}],"tools":[{"type":"function","function":{"name":"cur","parameters":{}},"copilot_cache_control":{"type":"ephemeral"}}],"tool_choice":"none"}

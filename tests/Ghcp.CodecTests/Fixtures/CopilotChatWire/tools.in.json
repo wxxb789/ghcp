@@ -1,0 +1,1 @@
+{"model":"m","messages":[{"role":"user","content":"x"}],"tools":[{"type":"function","function":{"name":"f","parameters":{"type":"object"},"strict":true},"extra":1},{"type":"function","function":{"name":"g","description":"d","parameters":{}}}],"tool_choice":{"type":"function","function":{"name":"g","x":1},"y":2},"parallel_tool_calls":true}

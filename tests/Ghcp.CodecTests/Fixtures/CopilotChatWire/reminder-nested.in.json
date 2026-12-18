@@ -1,0 +1,1 @@
+{"model":"m","messages":[{"role":"user","content":"<system-reminder>A</system-reminder> mid <system-reminder> __SUBAGENT_MARKER__{\"session_id\":\"r\"} </system-reminder> end"}]}
