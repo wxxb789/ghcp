@@ -5,14 +5,18 @@ Host: Windows 11 (win-x64), .NET SDK 11.0.101; Bun 1.4.5; ghc-proxy v0.12.6 at
 `a2ace268cae2ffef08ea228d3b350da9bf089b71` (read-only reference at `Q:/repos/ghc-proxy`).
 The implementation commit is `622353934d12cd822727bdc851c9f59cb37e7a75`; the mutation-proof logs in
 `0006-messages-native-passthrough/mutations/` were recorded one per run on that clean commit.
+The review-r1 proof rows (`p-chat-spec-switched`, `p-error-event-synthesized`,
+`g-no-expected-output-format`, `r-stream-cc-ttl-kept`) were recorded one per run on clean commit
+`7bb429eea7e35512a1b7b6833d4f43216735a5cc`.
 
 ## Oracle probes and generators
 
 `probes/README.md` records the exact commands, Bun version, ghc-proxy commit and generator scripts
 (all committed text): 86 Anthropic Messages validation fixtures, 72 CopilotMessagesWire request
-fixtures (RFC 6902 deltas `legacy-upgrade`), 31 response fixtures (`messages-sse-multiline`),
+fixtures (RFC 6902 deltas `legacy-upgrade`), 34 response fixtures (`messages-sse-multiline`,
+`messages-response-bytes`),
 36 `claude-family.oracle.json` rows (17 ids x catalogs A/B + env + catalog C absent-default),
-S3/S4 bench fixtures, and 25 route-level `ErrorDialect` fixtures. The 2026-12-17 Anthropic
+S3/S4 bench fixtures, and 29 route-level `ErrorDialect` fixtures. The 2026-12-17 Anthropic
 Messages API citation for the `output_format` deprecated row and the deferred P-V/P-M fallback are
 in the same README.
 
@@ -26,8 +30,8 @@ in the same README.
 | LOC guard | `dotnet fsi build.fsx -- loc-guard` | 0, 466 files |
 | Slice deps guard | `dotnet fsi build.fsx -- slice-deps-guard` | 0 |
 | Guard group | `CI=false NuGetAudit=false dotnet fsi build.fsx -- gate --group guards --json` | 0 after fixes |
-| CodecTests (JIT) | `dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release -p:RestoreLockedMode=true` | 0, 1186 passed / 0 failed |
-| HostTests (JIT) | `dotnet test tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release -p:RestoreLockedMode=true` | 0, 412 passed / 0 failed |
+| CodecTests (JIT) | `dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release -p:RestoreLockedMode=true` | 0, 1192 passed / 0 failed |
+| HostTests (JIT) | `dotnet test tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release -p:RestoreLockedMode=true` | 0, 422 passed / 0 failed |
 
 ### Filtered counts (JIT, Release)
 
@@ -35,33 +39,46 @@ Every command exited 0 with 0 failed.
 
 | Filter | Project | Passed | Minimum |
 |---|---|---:|---:|
-| `/*/*/CopilotMessagesWire*/*` | `Ghcp.CodecTests` | 76 | 55 |
-| `/*/*/CopilotMessagesFrame*/*` | `Ghcp.CodecTests` | 36 | 15 |
+| `/*/*/CopilotMessagesWire*/*` | `Ghcp.CodecTests` | 77 | 55 |
+| `/*/*/CopilotMessagesFrame*/*` | `Ghcp.CodecTests` | 39 | 15 |
 | `/*/*/AnthropicMessagesRequestValidator*/*` | `Ghcp.CodecTests` | 94 | 45 |
 | `/*/*/MessagesLegacyUpgrade*/*` | `Ghcp.CodecTests` | 12 | 8 |
 | `/*/*/MessagesSubagentMarker*/*` | `Ghcp.CodecTests` | 15 | 12 |
 | `/*/*/PassthroughDecision*/*` | `Ghcp.CodecTests` | 22 | 12 |
 | `/*/*/CopilotModelQuirks*/*` | `Ghcp.CodecTests` | 10 | 6 |
 | `/*/*/ClaudeFamilyResolution*/*` | `Ghcp.CodecTests` | 38 | 37 |
-| `/*/*/ClaudeFamilyRoutingPin*/*` | `Ghcp.CodecTests` | 36 | 34 |
+| `/*/*/ClaudeFamilyRoutingPin*/*` | `Ghcp.CodecTests` | 37 | 34 |
 | `/*/*/ProxyErrorMapping*/*` | `Ghcp.CodecTests` | 19 | 14 |
 | `/*/*/ErrorDialect*/*` | `Ghcp.CodecTests` | 29 | 20 |
-| `/*/*/MessagesParity*/*` | `Ghcp.HostTests` | 24 | 24 |
-| `/*/*/ErrorRoute*/*` | `Ghcp.HostTests` | 26 | 12 |
+| `/*/*/MessagesParity*/*` | `Ghcp.HostTests` | 25 | 24 |
+| `/*/*/ErrorRoute*/*` | `Ghcp.HostTests` | 30 | 12 |
 
 ## ghc-proxy rule -> op -> fixture -> test
 
 | Area | ghc-proxy rule / op | Fixture / scenario | Proof test |
 |---|---|---|---|
 | A. Route + validation | `anthropic-messages.ts:16-321` zod schema, union best-match, duplicate/invalid UTF-8/Content-Type (`Bad Request` / `Invalid request payload`) | `Fixtures/AnthropicMessagesProtocol/invalid/` (86 cases) | `AnthropicMessagesRequestValidatorTests` (94), Host `MessagesParityTests` validation/400 tests |
-| A. Route | `POST /v1/messages` and trailing slash served; `GET`/`PUT` 404 Anthropic dialect; image-only rejected after resolution | `MessagesParityTests` S3/S4, 404, image-only | `MessagesParityTests` (24) |
-| B. Decision/model | Native iff `/v1/messages` and format eligibility (`structured_outputs`, quirks, no `strict`/`description`); pending 400; format 400; family mapping on Messages only | `ModelResolution/claude-family.oracle.json` (36 rows) | `ClaudeFamilyResolutionTests` (38), `ClaudeFamilyRoutingPinTests` (36), `CopilotModelQuirksTests` (10), `PassthroughDecisionTests` (22) |
-| C. Request ops | op 0 legacy upgrade (`output_format` move/merge/null; current wins), op 0a model write-back, op 1 marker strip/emptied, op 2 adaptive thinking + effort, op 3 thinking filter, op 4 output_config, op 5 sampling, op 6 cache_control projection, op 7 clamp, op 8 citations/search flatten; headers/no defaults/no vision/beta strip/no `anthropic-version` | `Fixtures/CopilotMessagesWire/*` (72 cases) | `CopilotMessagesWireRequestTests` (76), `MessagesLegacyUpgradeTests` (12), `MessagesSubagentMarkerTests` (15), Host `MessagesParityTests` captures/headers |
+| A. Route | `POST /v1/messages` and trailing slash served; non-ordinal paths (`/V1/MESSAGES`, `/v1/Messages`, `/v1/messages//`) and `GET`/`PUT` 404 per dialect; image-only rejected after resolution; 401 replay keeps body bytes and headers; client abort mid-stream writes no error frame | `MessagesParityTests` S3/S4, 404, image-only; `MessagesTerminalProofTests` non-ordinal/401/abort | `MessagesParityTests` (25), `MessagesTerminalProofTests` (5) |
+| B. Decision/model | Native iff `/v1/messages` and format eligibility (`structured_outputs`, quirks, no `strict`/`description`); pending 400; format 400; family mapping on Messages only; `ghcProxyPath`/`deltas` on the 36 oracle rows | `ModelResolution/claude-family.oracle.json` (36 rows) | `ClaudeFamilyResolutionTests` (38), `ClaudeFamilyRoutingPinTests` (37, incl. `EveryNativeRowUsingChatPathCarriesFamilyNativeDelta`), `CopilotModelQuirksTests` (10), `PassthroughDecisionTests` (22) |
+| C. Request ops | op 0 legacy upgrade (`output_format` move/merge/null; current wins), op 0a model write-back, op 1 marker strip/emptied, op 2 adaptive thinking + effort, op 3 thinking filter, op 4 output_config, op 5 sampling, op 6 cache_control projection (stream path proven by `r-stream-cc-ttl-kept`), op 7 clamp, op 8 citations/search flatten; headers/no defaults/no vision/beta strip/no `anthropic-version`; no expected `*.out.messages.json` carries `output_format` | `Fixtures/CopilotMessagesWire/*` (72 cases) | `CopilotMessagesWireRequestTests` (77, incl. `NoExpectedMessagesFixtureCarriesOutputFormat`), `MessagesLegacyUpgradeTests` (12), `MessagesSubagentMarkerTests` (15), Host `MessagesParityTests` captures/headers |
 | C. Engine vocabulary | predicate/producer/transform dispatch outside `JsonRewriteEngine.cs`; unknown members throw; facts-marked set empty | unit inputs | `JsonRewriteUnimplementedTests` (5), `CopilotMessagesWireRequestTests` stream=DOM parity |
-| D. Response | non-stream JSON verbatim (`messages-response-bytes`); non-JSON -> 500 Anthropic; `stream:false` + SSE -> 500; `stream:true` + JSON -> 200 empty SSE response; `fetch-event-stream` field rule + Elysia `sse()` framing (multiline delta) | `Fixtures/CopilotMessagesWire/response/` (31 cases) | `CopilotMessagesFrameWriterTests` (36), Host `MessagesParityTests`, `ErrorRouteTests` |
-| E. Errors | full `ProxyErrorKind` list; one terminal mapping (upstream failure status/body/retry-after, timeout 504, connection failure 500, missing bearer, other InvalidOperation generic 500); dialect by `ErrorDialect.ForPath` (one trailing slash normalized), no double wrap; unknown path/wrong method JSON 404 per dialect | `Fixtures/ErrorDialect/` (25 route cases) | `ProxyErrorMappingTests` (19), `ErrorDialectTests` (29), Host `ErrorRouteTests` (26) |
+| D. Response | non-stream JSON verbatim (`messages-response-bytes`); non-JSON -> 500 Anthropic; `stream:false` + SSE -> 500; `stream:true` + JSON -> 200 empty SSE response; `fetch-event-stream` field rule + Elysia `sse()` framing (multiline delta; invalid/empty `retry` and NUL `id` data-less events emit `data: `); Chat keeps `SseFieldRule.Spec`; mid-stream upstream failure ends without an error event | `Fixtures/CopilotMessagesWire/response/` (34 cases) | `CopilotMessagesFrameWriterTests` (39), `CopilotChatFrameProjectionTests` (47, incl. `StreamUsesSpecFieldRuleForChat`), Host `MessagesParityTests` (incl. `MidStreamUpstreamFailureEndsWithoutErrorEvent`), `MessagesTerminalProofTests.ClientAbortMidStreamWritesNoErrorFrameAndLogsNoException` |
+| E. Errors | full `ProxyErrorKind` list; one terminal mapping (upstream failure status/body/retry-after, timeout 504, connection failure 500, missing bearer, other InvalidOperation generic 500); Messages 400/401 plain bodies normalized, 429/529 make one upstream call with queue-synthesized `retry-after` recorded as `queue-pending`; dialect by `ErrorDialect.ForPath` (one trailing slash normalized), no double wrap; unknown path/wrong method JSON 404 per dialect | `Fixtures/ErrorDialect/` (29 route cases) | `ProxyErrorMappingTests` (19), `ErrorDialectTests` (29), Host `ErrorRouteTests` (30), `UpstreamFailureTests.UpstreamErrorStatusBodyAndDiagnosticsAreForwarded` |
 | F. Bench | S3 non-stream 200 KB / S4 stream 200 events; upstream oracle/meta; `stage: pre-parity` | `bench/scenarios/s3`, `s4`, `scenarios.json` | `MessagesParityTests` S3/S4 capture/byte checks, smoke S3/S4 |
-| G. Guard stacking | 0005b not merged -> Messages list `messages: ["output_format"]` and Messages fixture scan added to `goals/0005b-deprecated-field-guard-bench-micro.md`; no Messages expected fixture/capture carries `output_format` | grep + fixture check | `CopilotMessagesWireRequestTests` fixture integrity, `git grep` checks |
+| G. Guard stacking | 0005b not merged -> Messages list `messages: ["output_format"]` and Messages fixture scan added to `goals/0005b-deprecated-field-guard-bench-micro.md`; no Messages expected fixture/capture carries `output_format` (`g-no-expected-output-format` plants one) | grep + fixture check | `CopilotMessagesWireRequestTests.FixtureSetIsCompleteAndUsesAllowedDeltas`, `CopilotMessagesWireRequestTests.NoExpectedMessagesFixtureCarriesOutputFormat`, `git grep` checks |
+
+### Review-r1 proof mapping
+
+The contract's evidence plan mutation list does not add an id for these proof inputs; each is
+mapped in the clause table above and below, with the existing mutation rows that cover its rule.
+No new mutation row was needed for any of them.
+
+| Review-r1 proof | Proof test(s) | Evidence choice |
+|---|---|---|
+| 401 replay keeps body bytes and headers | `Ghcp.HostTests.MessagesTerminalProofTests.UnauthorizedReplayKeepsBodyBytesAndStableHeaders` | clause map only: Headers proof row; header mutations `h-chat-defaults`, `h-vision-sent`, `h-beta-space-join`, `h-empty-beta-kept`, `h-empty-beta-sent`, `h-anthropic-version-forwarded` cover the header rule set |
+| Client abort writes nothing | `Ghcp.HostTests.MessagesTerminalProofTests.ClientAbortMidStreamWritesNoErrorFrameAndLogsNoException` | clause map only: Terminal mapping proof row; no mutation id in the clause map |
+| Messages upstream 400/401 body normalization | `Ghcp.HostTests.ErrorRouteTests.RouteErrorFixtureMatchesExpected(messages-upstream-400-plain)`, `Ghcp.HostTests.ErrorRouteTests.RouteErrorFixtureMatchesExpected(messages-upstream-401-plain)`, `Ghcp.HostTests.UpstreamFailureTests.UpstreamErrorStatusBodyAndDiagnosticsAreForwarded` | clause map only: Error dialects/Terminal mapping rows; covered by `t-upstream-body-copied-raw`, `e-double-wrap`, `e-401-auth-error` |
+| 429/529 make one upstream call | `Ghcp.HostTests.ErrorRouteTests.RouteErrorFixtureMatchesExpected(messages-upstream-429-queue-pending)`, `Ghcp.HostTests.ErrorRouteTests.RouteErrorFixtureMatchesExpected(messages-upstream-529-queue-pending)` | clause map only: Terminal mapping proof row; no retry-count mutation in the clause map |
 
 ## Greps (all 0 matches over the working tree)
 
@@ -75,13 +92,14 @@ Every command exited 0 with 0 failed.
 
 ## Smoke and native-AOT
 
-Full gate: `CI=false NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet fsi build.fsx -- gate --json`
-exited 0 with every check PASS: build, format, harness-compile (SDK 11.0.101, ref pack 10.0.16),
-all 16 guard checks (loc 466 files, naming 415 files, slice-deps, platform, workflow, filetype,
-lockfile, dependency, secret-log, trust 413 files, egress 4 files, evidence-guard 0 findings,
-secrets, 307 self-test cases), JIT CodecTests 1186/0 failed, HostTests 412/0 failed, NativeAOT
-CodecTests 1186/0 failed (36.08 MB, equal JIT/AOT counts; egress 0 violations), test-egress canary
-30 cases/0 failed, and smoke 30 checks PASS on the published win-x64 binaries.
+Full gate: `CI=false NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet fsi build.fsx gate`
+exited 0 (21 passed, 0 failed, 0 skipped): build, format, harness-compile (SDK 11.0.101, ref pack
+10.0.16), all guard checks (loc 473 source files, naming 416 C# files, slice-deps, platform,
+workflow, filetype, lockfile, dependency, secret-log, trust 414 C# files, egress 4 files,
+evidence-guard 0 findings / 323 red rows, gitleaks secrets, 307 self-test cases), JIT CodecTests
+1192/0 failed, HostTests 422/0 failed, NativeAOT CodecTests 1192/0 failed (36.13 MB, equal
+JIT/AOT counts; egress 0 violations), test-egress canary 30 cases/0 failed, and smoke 30 checks
+PASS on the published win-x64 binaries.
 
 Smoke adds S3/S4 `/v1/messages` checks (canonical captured upstream equals
 `s3/upstream.messages.json`, `x-initiator: agent`, no `anthropic-version`/`copilot-vision-request`,
@@ -91,7 +109,9 @@ four entries (tests and smoke updated).
 
 ## Mutation proofs
 
-One mutation per run on clean commit `622353934d12cd822727bdc851c9f59cb37e7a75`; each log is the
+One mutation per run on clean commit `622353934d12cd822727bdc851c9f59cb37e7a75` (all rows except
+the review-r1 rows listed above); the review-r1 rows were recorded one per run on clean commit
+`7bb429eea7e35512a1b7b6833d4f43216735a5cc`. Each log is the
 complete raw `dotnet test --output detailed` stdout+stderr with its `commit:`/`command:` header.
 Logs are linked relative to `docs/evidence`. Rows marked `not run` make no claim and state the
 reason in the Mutation cell.
@@ -116,6 +136,7 @@ reason in the Mutation cell.
 | `r-empty-array-cc-rewritten` | `src/Ghcp/Kernel/JsonRewrite/JsonRewriteMessagesPredicates.cs:39` empty-array cache_control rewritten | `Ghcp.CodecTests.CopilotMessagesWireRequestTests.StreamingPathMatchesDomPathForEveryFixture` | [red](0006-messages-native-passthrough/mutations/r-empty-array-cc-rewritten.red.txt) | [green](0006-messages-native-passthrough/mutations/r-empty-array-cc-rewritten.green.txt) | red |
 | `r-nested-cc-normalized` | `src/Ghcp/Features/CopilotMessagesWire/CopilotMessagesPatchPlan.cs:64` cache_control inside tool_result.content normalized | `Ghcp.CodecTests.CopilotMessagesWireRequestTests.RequestFixtureMatchesOracle(cc-nested-tool-result)` | [red](0006-messages-native-passthrough/mutations/r-nested-cc-normalized.red.txt) | [green](0006-messages-native-passthrough/mutations/r-nested-cc-normalized.green.txt) | red |
 | `r-ttl-kept` | `src/Ghcp/Kernel/JsonRewrite/JsonRewriteMessagesPredicates.cs:47` {ttl} cache_control kept | `Ghcp.CodecTests.CopilotMessagesWireRequestTests.StreamingPathMatchesDomPathForEveryFixture` | [red](0006-messages-native-passthrough/mutations/r-ttl-kept.red.txt) | [green](0006-messages-native-passthrough/mutations/r-ttl-kept.green.txt) | red |
+| `r-stream-cc-ttl-kept` | `src/Ghcp/Kernel/JsonRewrite/JsonRewriteStream.Frames.cs:319` streaming cache_control extra-key predicate disabled ({ttl} kept) | `Ghcp.CodecTests.CopilotMessagesWireRequestTests.StreamingPathMatchesDomPathForEveryFixture; Ghcp.CodecTests.CopilotMessagesWireRequestTests.RequestFixtureMatchesOracle(cc-ttl); Ghcp.CodecTests.CopilotMessagesWireRequestTests.RequestFixtureMatchesOracle(cache); Ghcp.CodecTests.CopilotMessagesWireRequestTests.RequestFixtureMatchesOracle(combo)` | [red](0006-messages-native-passthrough/mutations/r-stream-cc-ttl-kept.red.txt) | [green](0006-messages-native-passthrough/mutations/r-stream-cc-ttl-kept.green.txt) | red |
 | `r-string-cc-dropped` | `src/Ghcp/Kernel/JsonRewrite/JsonRewritePredicates.cs:216` string cache_control dropped | `Ghcp.CodecTests.CopilotMessagesWireRequestTests.StreamingPathMatchesDomPathForEveryFixture` | [red](0006-messages-native-passthrough/mutations/r-string-cc-dropped.red.txt) | [green](0006-messages-native-passthrough/mutations/r-string-cc-dropped.green.txt) | red |
 | `r-marker-after-thinking` | `src/Ghcp/Features/CopilotMessagesWire/CopilotMessagesPatchPlan.cs:193` marker strip runs after the thinking filter | `Ghcp.CodecTests.CopilotMessagesWireRequestTests.RequestFixtureMatchesOracle(thinking-filter-assistant-message)` | [red](0006-messages-native-passthrough/mutations/r-marker-after-thinking.red.txt) | [green](0006-messages-native-passthrough/mutations/r-marker-after-thinking.green.txt) | red |
 | `r-emptied-assistant-after-filter` | `src/Ghcp/Features/CopilotMessagesWire/CopilotMessagesPatchPlan.cs:193` emptied assistant message removed after the thinking filter | `Ghcp.CodecTests.CopilotMessagesWireRequestTests.RequestFixtureMatchesOracle(thinking-filter-assistant-message)` | [red](0006-messages-native-passthrough/mutations/r-emptied-assistant-after-filter.red.txt) | [green](0006-messages-native-passthrough/mutations/r-emptied-assistant-after-filter.green.txt) | red |
@@ -151,11 +172,11 @@ reason in the Mutation cell.
 | `p-one-space-strip` | `src/Ghcp/Kernel/Sse/SseFrameReader.cs:208` one-space strip only (data:  two keeps a space) | `Ghcp.CodecTests.CopilotMessagesFrameWriterTests.ResponseFixtureMatchesWriter(two-space)` | [red](0006-messages-native-passthrough/mutations/p-one-space-strip.red.txt) | [green](0006-messages-native-passthrough/mutations/p-one-space-strip.green.txt) | red |
 | `p-bare-data-emits` | `src/Ghcp/Kernel/Sse/SseFrameReader.cs:174` bare data line emits an event | `Ghcp.CodecTests.CopilotMessagesFrameWriterTests.ResponseFixtureMatchesWriter(bare-data)` | [red](0006-messages-native-passthrough/mutations/p-bare-data-emits.red.txt) | [green](0006-messages-native-passthrough/mutations/p-bare-data-emits.green.txt) | red |
 | `p-empty-event-line` | `src/Ghcp/Features/CopilotMessagesWire/CopilotMessagesFrameWriter.cs:74` empty event: line written | `Ghcp.CodecTests.CopilotMessagesFrameWriterTests.ResponseFixtureMatchesWriter(emptyevent-data)` | [red](0006-messages-native-passthrough/mutations/p-empty-event-line.red.txt) | [green](0006-messages-native-passthrough/mutations/p-empty-event-line.green.txt) | red |
-| `p-chat-spec-switched` | Chat switched to the fetch-event-stream rule — not run: mutation survives: all 46 CopilotChatFrameProjectionTests pass because no committed chat fixture distinguishes SseFieldRule.Spec from FetchEventStream | n/a | not run | not run | not run |
+| `p-chat-spec-switched` | `src/Ghcp/Features/CopilotChatWire/CopilotChatResponseShaper.cs:58` Chat switched to the fetch-event-stream rule | `Ghcp.CodecTests.CopilotChatFrameProjectionTests.StreamUsesSpecFieldRuleForChat` | [red](0006-messages-native-passthrough/mutations/p-chat-spec-switched.red.txt) | [green](0006-messages-native-passthrough/mutations/p-chat-spec-switched.green.txt) | red |
 | `p-whitespace-set` | `src/Ghcp/Kernel/Sse/SseFrameReader.cs:280` whitespace set replaced (U+FEFF not stripped) | `Ghcp.CodecTests.CopilotMessagesFrameWriterTests.ResponseFixtureMatchesWriter(bom-space)` | [red](0006-messages-native-passthrough/mutations/p-whitespace-set.red.txt) | [green](0006-messages-native-passthrough/mutations/p-whitespace-set.green.txt) | red |
 | `p-trailing-event-emitted` | `src/Ghcp/Kernel/Sse/SseFrameReader.cs:84` trailing unterminated event emitted | `Ghcp.CodecTests.CopilotMessagesFrameWriterTests.ResponseFixtureMatchesWriter(trailing-unterminated)` | [red](0006-messages-native-passthrough/mutations/p-trailing-event-emitted.red.txt) | [green](0006-messages-native-passthrough/mutations/p-trailing-event-emitted.green.txt) | red |
 | `p-multiline-single-line` | `src/Ghcp/Features/CopilotMessagesWire/CopilotMessagesFrameWriter.cs:91` multi-line data written on one data: line | `Ghcp.CodecTests.CopilotMessagesFrameWriterTests.ResponseFixtureMatchesWriter(multiline)` | [red](0006-messages-native-passthrough/mutations/p-multiline-single-line.red.txt) | [green](0006-messages-native-passthrough/mutations/p-multiline-single-line.green.txt) | red |
-| `p-error-event-synthesized` | error event synthesized after a mid-stream failure — not run: no test exercises a mid-stream upstream read failure (stream_upstream_failed path), so no mutation can produce a red log | n/a | not run | not run | not run |
+| `p-error-event-synthesized` | `src/Ghcp/Features/GenerativePipeline/GenerativePipelineRunner.cs:300` error event synthesized in the mid-stream catch | `Ghcp.HostTests.MessagesParityTests.MidStreamUpstreamFailureEndsWithoutErrorEvent` | [red](0006-messages-native-passthrough/mutations/p-error-event-synthesized.red.txt) | [green](0006-messages-native-passthrough/mutations/p-error-event-synthesized.green.txt) | red |
 | `e-dialect-by-route` | `src/Ghcp/Kernel/ErrorDialect/ErrorDialect.cs:12` dialect chosen by path prefix instead of exact path | `Ghcp.CodecTests.ErrorDialectTests.DialectForPathMatchesRule(prefix-only, /v1/messages-x, OpenAi)` | [red](0006-messages-native-passthrough/mutations/e-dialect-by-route.red.txt) | [green](0006-messages-native-passthrough/mutations/e-dialect-by-route.green.txt) | red |
 | `e-double-wrap` | `src/Ghcp/Features/AnthropicMessagesProtocol/AnthropicErrorEncoder.cs:61` upstream body already carrying type wrapped again | `Ghcp.CodecTests.ErrorDialectTests.AnthropicEncoderPassesTypedUpstreamBodyThroughVerbatim` | [red](0006-messages-native-passthrough/mutations/e-double-wrap.red.txt) | [green](0006-messages-native-passthrough/mutations/e-double-wrap.green.txt) | red |
 | `e-retry-after-dropped` | `src/Ghcp/Kernel/ProxyErrors/ProxyErrorMapping.cs:40` retry-after dropped from upstream failure | `Ghcp.CodecTests.ProxyErrorMappingTests.UpstreamFailurePreservesStatusBodyAndMessage` | [red](0006-messages-native-passthrough/mutations/e-retry-after-dropped.red.txt) | [green](0006-messages-native-passthrough/mutations/e-retry-after-dropped.green.txt) | red |
@@ -166,6 +187,7 @@ reason in the Mutation cell.
 | `t-wrong-method-405` | `src/Ghcp/Hosting/UnknownRouteEndpoint.cs:38` wrong method 405 kept | `Ghcp.HostTests.ErrorRouteTests.RouteErrorFixtureMatchesExpected(wrong-method-put-v1-messages)` | [red](0006-messages-native-passthrough/mutations/t-wrong-method-405.red.txt) | [green](0006-messages-native-passthrough/mutations/t-wrong-method-405.green.txt) | red |
 | `t-trailing-slash-404` | `src/Ghcp/Hosting/GhcpApplication.cs:95` trailing slash /v1/messages/ returns 404 | `Ghcp.HostTests.MessagesParityTests.S3TrailingSlashReturnsExactBytes` | [red](0006-messages-native-passthrough/mutations/t-trailing-slash-404.red.txt) | [green](0006-messages-native-passthrough/mutations/t-trailing-slash-404.green.txt) | red |
 | `t-upstream-body-copied-raw` | `src/Ghcp/Features/UpstreamDispatch/UpstreamFailureException.cs:49` upstream body copied raw instead of normalized | `Ghcp.HostTests.ErrorRouteTests.RouteErrorFixtureMatchesExpected(chat-upstream-400-plain)` | [red](0006-messages-native-passthrough/mutations/t-upstream-body-copied-raw.red.txt) | [green](0006-messages-native-passthrough/mutations/t-upstream-body-copied-raw.green.txt) | red |
+| `g-no-expected-output-format` | `tests/Ghcp.CodecTests/Fixtures/CopilotMessagesWire/basic.out.messages.json:1` expected Messages fixture carries `output_format` | `Ghcp.CodecTests.CopilotMessagesWireRequestTests.NoExpectedMessagesFixtureCarriesOutputFormat` | [red](0006-messages-native-passthrough/mutations/g-no-expected-output-format.red.txt) | [green](0006-messages-native-passthrough/mutations/g-no-expected-output-format.green.txt) | red |
 | `g-messages-list-ignored` | Messages deprecated-field list ignored — not run: section G (deprecated-field-guard Messages list) did not land in 0006; the guard belongs to 0005b per the stacking rule | n/a | not run | not run | not run |
 | `x-facts-marked-arm` | facts-marked predicate arm made to throw — not run: the facts-marked predicate set is empty by design (no MarkPath caller), so no member exists to exercise and no test fails under the mutation | n/a | not run | not run | not run |
 
@@ -176,6 +198,7 @@ reason in the Mutation cell.
 - `POST /v1/messages/count_tokens` remains 404 in the Anthropic dialect (delta
   `messages-count-tokens-pending`) until 0007.
 - `deprecated-field-guard` itself lands with 0005b; its Messages list row is recorded there.
-- Mutation-proof logs were recorded on `622353934d12cd822727bdc851c9f59cb37e7a75`; the five `not run`
+- Mutation-proof logs were recorded on `622353934d12cd822727bdc851c9f59cb37e7a75` (review-r1 rows on
+  `7bb429eea7e35512a1b7b6833d4f43216735a5cc`); the three `not run`
   rows state their reason in the Mutation table. Goal 0006 status, `docs/design.md` and
   `.harness/evidence-frozen.txt` carry the merge lifecycle.
