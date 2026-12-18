@@ -2,7 +2,7 @@
 
 Status: Provisional
 Activation: refine against accepted earlier goals first.
-Prerequisite: 0007 and 0008 accepted
+Prerequisite: 0007a and 0008 accepted
 Design: [canonical-ir sections 3-6](../docs/design/canonical-ir.md)
 Parity rows: Messages -> Responses translation (+ stream, reasoning/compaction carriers), structured-output routing,
 tool-argument whitespace guard, usage mapping (Responses).

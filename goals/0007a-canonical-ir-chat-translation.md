@@ -1,35 +1,47 @@
-# 0007 - Canonical IR: Messages <-> Chat translation, wire selection, ignored-field corpus, count_tokens
+# 0007a - Canonical IR: Messages <-> Chat translation and wire selection (synthetic fixtures)
 
-Status: Ready (refined 2026-12-18 by Opus; r2 2026-12-19 re-anchored to `main` `a2763737`
-(`a2763737eb3eae0fd5d37dea5a2f3daf9fe44102`); r3 2026-12-19 applies review r1, operator decision Q3 and the
-parsers-only owner rule; r4 2026-12-19 applies review r2 and operator decision Q4; no open operator question)
-Prerequisites: 0006 merged (`main` `a2763737`, "feat: Goal 0006 Messages native passthrough (#16)"). Branch from
-`main`; no stacking. 0008 may still be in review on `feat/0008-responses-passthrough` (see "Stacking"). The corpus
-capture workflow lands first in a separate precursor PR (section H, "Capture").
-Corpus producer: recorded once, in `tests/Ghcp.CodecTests/Fixtures/Corpus/corpus-manifest.json` (`producer`,
-`cliPackage`, `enforcement`); `corpus-guard` parses and checks it, and the evidence quotes it. Any Claude Code version
-is acceptable if it is recorded there (the author host had `2.1.352 (Claude Code)` on 2026-12-19).
+Status: Ready (r12 2026-12-19, Opus).
+- r6 split the r5 contract `0007-canonical-ir-chat-translation.md` into four goals:
+  - this file;
+  - [0007b](0007b-real-request-corpus.md), the recorded corpus;
+  - [0007c](0007c-rewriter-number-hardening.md), now also holding J.3 and J.5-Messages;
+  - [0007d](0007d-count-tokens-tokenizer.md), count_tokens.
+- r7 applies split review r1.
+- History is in the change log. There are no open operator questions.
+Prerequisites: 0006 merged (`main` `a2763737`, `a2763737eb3eae0fd5d37dea5a2f3daf9fe44102`, "feat: Goal 0006 Messages
+native passthrough (#16)"). Branch from `main`; no stacking. 0008 may still be in review on
+`feat/0008-responses-passthrough` (see "Stacking"). This goal does not need the corpus capture workflow, a Claude Code
+install or a Linux sandbox.
+Starting implementation: snapshot `refs/wip/g0007-sol-1` (`eb4bd07`). It is an r5 Part A implementation and has
+not been accepted. The ref exists only in the implementer host's local repository. It already contains most of sections A-E, I and J. The corpus-capture files in it belong to 0007b; the
+split note lists them. The implementer reuses what passes the Done-when below and removes what belongs to 0007b.
+Split from 0007:
+- 0007b: the recorded corpus. Prerequisite 0007a plus the precursor workflow PR.
+- 0007c: Part C hardening plus J.3 and J.5-Messages. Provisional; prerequisite 0007a.
+- 0007d: Part B count_tokens, tokenizer and Chat SSE rule. Provisional; prerequisite 0007a and 0007c. It was
+  formerly the `0007b` stub and was renamed because the corpus goal takes that letter. The text that 0007c and 0007d reference stays in this file under "Deferred
+contract text".
 Expected rebase conflicts (only if 0008 merges first): `GenerativePipelineRunner.cs`, `PassthroughDecision.cs`,
 `GhcpEndpointMap.cs`, `src/Ghcp/Hosting/GhcpApplication.cs`, `MockEndpointMap.cs`, parity-matrix delta table,
 `.harness/slice-dependencies.txt`, `docs/design/slice-map.md`.
 Design: [canonical-ir](../docs/design/canonical-ir.md) (sections 2-7, especially 3 IR outline and buffer ownership, 4
-fidelity rules 1-6, 5 `CopilotChatWire` ops and headers, 6 stream pipeline, 7 test contract); D3, D5 in
-[design.md](../docs/design.md); decisions 5, 6, 7, 15; [aot-and-dependencies](../docs/design/aot-and-dependencies.md)
-(tokenizer row, line 29); [performance](../docs/design/performance.md) (S5, line 151).
+fidelity rules 1-6, 5 `CopilotChatWire` ops and headers, 6 stream pipeline, 7 test contract); D5 in
+[design.md](../docs/design.md); decisions 5, 6, 7, 15; [performance](../docs/design/performance.md) (S5, line 151).
 Parity rows: Messages -> Chat translation (+ stream transducer, tool-argument buffering); path selection (native >
-responses > chat; structured-output rule; unknown model -> chat); usage mapping (Chat); `POST /v1/messages/count_tokens`
-(parity-matrix.md:16).
+responses > chat; structured-output rule; unknown model -> chat); usage mapping (Chat). `POST /v1/messages/count_tokens`
+(parity-matrix.md:16) is 0007d.
 Reference: ghc-proxy `ee0b3d5` (`ee0b3d56de8a8944e9e2e85ae8b0d37c8dafe75f`, read-only working-tree HEAD on 2026-12-19,
 clean `git status --porcelain`), one commit after the v0.12.6 release commit `a2ace26`. Its `src/` delta from
 `a2ace26` is `src/clients/msc-auth.ts` and `src/clients/msc-auth-payload.ts` only, outside this goal's import closure,
 so every line citation below holds at both commits. Every generator records `git -C <ghc-proxy> rev-parse HEAD` and
 an empty `git status --porcelain` in its manifest (`ghcProxyCommit`, `ghcProxyClean`) and refuses to write otherwise;
 `TranslationOracleProvenanceTests` asserts that all manifests carry the same full commit and that the evidence names
-it. If ghc-proxy moves before the implementation starts, the implementer re-pins here with the new `src/` delta.
+it. If ghc-proxy has moved, the generators run against a detached worktree of ghc-proxy at this commit. Re-pinning is
+an operator decision (stop and report).
 Verified 2026-12-18 by the author (code read + Bun 1.4.5 probes `p1-strategy`, `p2-request`, `p3-nonstream`, `p3b`,
 `p4-stream`, `p6-count`, `p7-misc`, OS temp dir, `fetch` stubbed, loopback only), 2026-12-19 (`g7r2probe`: JS number
 and key-order serialization) and by review r1 (`r1.ts`-`r3.ts`, 22 of 23 claims matched; the two mismatches are fixed
-here):
+here). The count_tokens citations serve 0007d:
 - selection: `src/routes/messages/strategy-registry.ts:53-75` (`canUseNativeMessages`, `resolveMessagesStrategyName`:
   image-only -> `unavailable`, native, `/responses` -> responses, else chat), `:173-212` (chat entry: structured-output
   400 `:177-183`, `withTranslationErrors(adapter.toCapiPlan)`), `:214-217` (registration order),
@@ -61,13 +73,18 @@ here):
 
 ## Why
 
-0006 serves Messages natively and answers `400 ... until the Chat and Responses paths exist (Goal 0007)` for every
-other Messages request. ghc-proxy sends those to Copilot `/chat/completions` (or `/responses`) through its Anthropic
-adapter. This goal builds the first cross-protocol path the binding way (decision 5): Anthropic Messages inbound
-adapter -> canonical IR -> `CopilotChatWire` outbound adapter, and back for responses and streams, with wire
-selection as one pure function. It also adds `count_tokens` over the decoded IR with ghc-proxy's Chat-shaped formula
-and the tokenizer (D3), and a recorded Claude Code request corpus that seeds and checks the fidelity lists.
+0006 serves Messages natively. For every other Messages request it answers `400 ... until the Chat and Responses paths
+exist (Goal 0007)`. ghc-proxy sends those requests to Copilot `/chat/completions` (or `/responses`) through its
+Anthropic adapter. This goal builds the first cross-protocol path the binding way (decision 5):
+- Anthropic Messages inbound adapter -> canonical IR -> `CopilotChatWire` outbound adapter;
+- the reverse path for responses and streams;
+- wire selection as one pure function.
 
+Every behavior claim is pinned by an oracle that ghc-proxy generates from synthetic inputs. The goal makes **no claim
+of fidelity to real Claude Code traffic**: the recorded corpus, its capture sandbox, its guard and its minimum counts
+are [0007b](0007b-real-request-corpus.md). This split exists because the r5 contract tied the translation path to a
+capture that could not run. Claude Code 2.1.352 did not start after an `--ignore-scripts` install. 2.1.100 requested
+`GET /` on the capture mock, so the capture aborted with 28 synthetic requests and 0 real ones.
 ## Starting point (`main` `a2763737`)
 
 - `GenerativePipelineRunner.cs` (369 lines) dispatches by client protocol in `ExecuteAsync` (`:47-67`) to
@@ -97,7 +114,7 @@ and the tokenizer (D3), and a recorded Claude Code request corpus that seeds and
   and `BuildMessagesHeaders` (`:49`) hold the header rules; `CopilotRequestContext.Read` (`:23`).
 - `CopilotChatResponseShaper.cs:58` reads Chat streams with `new SseFrameReader()` (`SseFieldRule.Spec`, the default at
   `SseFrameReader.cs:32`). `CopilotChatFrameProjectionTests.StreamUsesSpecFieldRuleForChat` (`:190`) pins Spec on Chat
-  (0006 r1 P1-2); Part B flips it with a ghc-proxy-generated oracle.
+  (0006 r1 P1-2); 0007d flips it with a ghc-proxy-generated oracle; 0007a leaves it unchanged.
 - `ErrorDialect.cs:12` already maps `/v1/messages/count_tokens` to the Anthropic dialect, but no endpoint exists, so
   it answers the Anthropic 404 (delta `messages-count-tokens-pending`, inside the `messages-non-native-pending` row at
   parity-matrix.md:182). `src/Ghcp/Hosting/GhcpApplication.cs:131-142` sends non-ordinal case variants of the three generative paths to
@@ -353,7 +370,7 @@ that passes through `JSON.stringify` depends on JS serialization (section J.4).
   rejected): every key the normalizer drops (`context_management`, `container`, `mcp_servers`, `output_config.*` other
   than `format`/`effort`, top-level `citations`, `metadata.*` other than `user_id`,
   `tool_choice.disable_parallel_tool_use`, block `citations`, `cache_control`, `thinking`/`redacted_thinking` history,
-  `is_error`, ...), plus every further key the corpus (section H) shows. Any decoded field on neither list and not
+  `is_error`, ...), plus every further key a synthetic case (section H) shows; 0007b extends the list from the recorded corpus. Any decoded field on neither list and not
   mapped by the encoder fails a CodecTests completeness check (the decoder's known-field set equals mapped +
   semantic + ignored). The three sets are typed tables in code (no prose list); the test compares them as sets.
 - Legacy `output_format` is upgraded first (0006 op 0) and therefore reaches the chat path as a format, which is the
@@ -386,7 +403,7 @@ that passes through `JSON.stringify` depends on JS serialization (section J.4).
   canonical-ir.md section 4 gets this dated note. The implementer re-fetches the reference before merge and records
   the date; if it is then tagged deprecated, the action is `upgrade` -> `safety_identifier` (named delta).
 - **`DeprecatedFieldFixtureTests`** (CodecTests) parses with STJ every `Fixtures/AnthropicToChat/**/*.out.chat.json`,
-  every corpus `*.out.chat.json` and `bench/scenarios/s5/upstream.chat.json`, and asserts that the root object has no
+  every synthetic corpus `*.out.chat.json` and `bench/scenarios/s5/upstream.chat.json`, and asserts that the root object has no
   `max_tokens` member and that `max_completion_tokens` is present whenever the input had `max_tokens`. 0005b's
   `deprecated-field-guard` (not on `main`; `.harness/deprecated-fields.json` does not exist) supersedes it when it lands.
 - **One implementation of Copilot chat shaping** (decision 6): the thinking profile, cache checkpoints,
@@ -413,231 +430,51 @@ that passes through `JSON.stringify` depends on JS serialization (section J.4).
   selection, tier `translated`, effects. The runner file stays <= 800 lines (protocol partials,
   `GenerativePipelineRunner.<Protocol>.cs`).
 
-### F. `POST /v1/messages/count_tokens` (`MessagesCountTokens` slice; Part B)
 
-- `MessagesCountTokensEndpoint` maps `/v1/messages/count_tokens` and its trailing-slash form; the 0006 validator in
-  count mode (`max_tokens` optional, `param:"anthropic.messages.count_tokens"`); Anthropic dialect; no upstream call.
-  `/v1/messages/count_tokens` joins the ordinal generative path list (`src/Ghcp/Hosting/GhcpApplication.cs:141-142`) so case variants
-  get ghc-proxy's answer. Expected (review r1 probe, regenerated by the implementer with `createServer`):
-  `/V1/MESSAGES/COUNT_TOKENS` and `/v1/messages/count_tokens//` both answer 404
-  `{"error":{"message":"Unknown endpoint. Check the request path.","type":"not_found_error"}}`.
-- Counting over the decoded `ConversationRequest` through the Chat request encoder in token-count mode (no
-  `stream_options`, no `copilot_cache_control`), so there is no second Anthropic counting path; the formula, constants,
-  built-in split, `claude-code`/`mcp__` rule, overheads and factors exactly as pinned; family by `requestedModel`
-  (dash/dot result before family mapping); the model for counting is the Messages-scope resolution, and
-  `Model == null` -> the unknown-model 400. `service_tier` -> the translation 400; a format is counted, not rejected.
-  Every `JSON.stringify` input of the formula goes through the JS serializer (section J.4).
-- **Tokenizer (D3).** First choice `Microsoft.ML.Tokenizers` + `.Data.O200kBase` + `.Data.Cl100kBase` (row exists in
-  aot-and-dependencies.md:29). Gate: 0 IL2xxx/IL3xxx warnings on all three RIDs and token-id equality with
-  `gpt-tokenizer` on the generated corpus oracle. Any AOT warning or mismatch switches to the in-repo `TiktokenRanks`
-  reader over embedded rank files (data, LOC-exempt); no suppression. Loaded lazily on first count. Other encodings
-  fall back to o200k with an effect (existing delta `tokenizer`). The published binary-size delta per RID is
-  recorded (before/after file length of the published executable).
+### H. Synthetic request fixtures (no recorded corpus)
 
-### G. Chat SSE field rule (Part B)
-
-ghc-proxy parses every chat upstream stream with `fetch-event-stream` (`copilot-client.ts:30,263-265`). `CopilotChat`
-switches to `SseFieldRule.FetchEventStream` for both the passthrough (`CopilotChatResponseShaper.cs:58`) and the
-translated path (the rule is per wire), closing the 0006 follow-up (`briefs/follow-ups.md:4`).
-`StreamUsesSpecFieldRuleForChat` is updated, not deleted, to the generated ghc-proxy output and renamed for the new
-rule. Edge cases pinned with generated oracle fixtures through the 0005 chat passthrough and the new decoder:
-`data:  {..}` (whole whitespace run), `data:\u00A0[DONE]`, bare `data` line ignored, ` data:` ignored,
-`data: [DONE] ` with a trailing space (not the done marker in ghc-proxy: `JSON.parse` fails -> unprojectable on
-passthrough, error event on translated), data-less `retry`/`id` events (0006 r1 P3-1). 0005 chat fixtures stay green
-or carry a regenerated oracle.
-
-### H. Corpus (Part A; operator Q1 2026-12-18, Q3 2026-12-19)
-
-**Production.** No human capture. Claude Code runs headless against a loopback-only capture server. Capture is
-Linux-only with enforced no-egress (operator Q3); there is no Windows/macOS or env-var-only path.
-- **Capture server.** `tools/Ghcp.MockUpstream` gains a `--messages-script <file>` mode: it binds `127.0.0.1` only,
-  answers `POST /v1/messages` (stream and non-stream, Anthropic SSE) and `POST /v1/messages/count_tokens` from a
-  committed response script (tool_use turns for the scripted tool steps, then `end_turn` text), and records every
-  request body and path through `MockCaptureWriter`. Every other path answers 404 and is recorded as an unserved
-  request. No upstream, no ghcp in between, so the bodies are the client's own.
-- **Install (separate step, network on).** The pinned CLI is installed while network is available, preferably in the
-  `install` job of a GitHub Actions workflow `.github/workflows/corpus-capture.yml` on `ubuntu-24.04`:
-  `npm install --global --ignore-scripts @anthropic-ai/claude-code@<pinned version>` into a job-local prefix against
-  the default public registry (no registry change is ever committed; this host cannot reach registry.npmjs.org, which
-  is why install runs in Actions). The job writes `cli-install.json` (package name, version, `npm` integrity value of
-  the installed tarball, `claude --version` line) and uploads the prefix plus that file as an artifact. The install
-  job runs `claude --version` from the installed prefix after `--ignore-scripts`; if that fails, the version is
-  unusable and is reported (no install scripts are ever enabled). A host that can reach the registry may run the same
-  step locally as `dotnet fsi build.fsx corpus-capture --install-only`.
-- **Capture (separate step, network denied).** The `capture` job (same workflow, `needs: install`, `ubuntu-24.04`)
-  downloads the artifact, restores and builds the mock with network, then runs
-  `dotnet fsi build.fsx corpus-capture --cli <prefix>/bin/claude --out <dir>` inside a network namespace with only
-  `lo` up, dropped to the runner's non-root uid exactly as the `egress-deny` job does: `sudo unshare --net -- sh -c
-  'ip link set lo up; exec setpriv --reuid=<uid> --regid=<gid> --init-groups -- env -i PATH=<path> HOME=<scratch>
-  ... dotnet fsi build.fsx corpus-capture ...'`, passing `PATH` (with the installed prefix's `bin` and the `node` the
-  CLI needs) the way `ci.yml:130` passes `PATH="$3"`. A local run is equivalent only on Linux with the same `unshare --net` + `setpriv` shape, or in
-  a container started with `--network none` as a non-root user (`--user <uid>:<gid>`), with the mock inside it.
-- **Driver.** `.harness/CorpusCapture.fs` (not part of `gate`) refuses to capture unless all of these hold, each
-  checked through an API, not by parsing command output: `OperatingSystem.IsLinux()` (F# harness code; `platform-guard`
-  scans `.cs` files only), effective uid != 0 (`Environment.IsPrivilegedProcess` is false),
-  `NetworkInterface.GetAllNetworkInterfaces()` lists only loopback interfaces in the `Up` state, and a TCP connect to
-  `192.0.2.1:9` fails within 500 ms. It writes the enforcement record `{method: "unshare-net"|"container-network-none",
-  uid, interfacesUp, egressProbe: {target, result, elapsedMs}}`. It creates a scratch project and a fresh Claude
-  config directory in the OS temp dir with synthetic files only, starts the capture server, and runs each scripted
-  prompt as `claude -p <prompt> --output-format json` with `ANTHROPIC_BASE_URL=http://127.0.0.1:<port>`, a dummy
-  non-secret API key value generated at run time, `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1`, `DISABLE_TELEMETRY=1`,
-  `DISABLE_AUTOUPDATER=1`, and no inherited proxy variables. Any recorded request to a path the script does not serve
-  fails the run and lists the path. It records the exact `claude --version` line and checks that it equals the
-  `cli-install.json` version.
-- **Trigger.** `corpus-capture.yml` is `on: workflow_dispatch` only (input: CLI version), `permissions: contents:
-  read`, and uploads the redacted corpus as an artifact that the implementer commits; it is not a per-PR job and has
-  no `push`/`pull_request` trigger. `workflow-guard` covers it as any workflow (SHA-pinned actions, permissions,
-  telemetry, setup-dotnet pin). The harness command is the same code path for a local Linux run. A skeleton of the
-  workflow lands first in a separate precursor PR (`chore: add corpus capture workflow`), because `workflow_dispatch`
-  is offered only for workflows on the default branch; the real run is then dispatched with `ref: <goal branch>`, so
-  GitHub uses the workflow file and `build.fsx corpus-capture` from the goal branch and the precursor needs only a
-  working skeleton. The goal PR commits the artifact. If the precursor cannot merge first, the capture is a local
-  Linux run with one of the two recorded methods above. Evidence: when `workflowRunId` is non-null, the evidence links
-  the run and its uploaded capture log; when it is null (local run), the evidence includes the driver's full stdout
-  with the four API check results, because `enforcement` is self-reported and `corpus-guard` can only check that it is
-  present and consistent.
-- **Scripted prompts** (committed `tests/Ghcp.CodecTests/Fixtures/Corpus/capture/prompts.json`, non-sensitive text
-  only; the capture server's response script is `Fixtures/Corpus/capture/response-script.json`; both sit inside the
-  `corpus-guard` scan, since prompt text is committed content too) cover at least: plain question;
-  tool use (Read, Write, Edit, Bash, Grep, Glob over the scratch project, single and multi-step); parallel tool calls;
-  tool error results; thinking (`MAX_THINKING_TOKENS` set and an "think hard" prompt); images (a synthetic PNG read
-  through the Read tool and one passed in the prompt); long context (a >= 200 KB synthetic file read in chunks);
-  subagent-style calls (Task/Agent tool spawning a sub-conversation); the model ids Claude Code sends by default
-  (family ids) and explicit `--model` ids from the mock catalog (`claude-sonnet-5` chat-only, `claude-opus-5.5`); the
-  startup and quota probes and any `count_tokens` calls Claude Code makes on its own.
-- **Redaction.** The capture environment is synthetic, so redaction is value substitution, not pattern matching:
-  `HOME` and the Claude config dir point into the scratch temp root; the scratch repo has `user.name=user`,
-  `user.email=user@example.invalid` and no remote; `USER`/`LOGNAME` are `user` in the `env -i` environment. The F#
-  redactor streams each recorded body through `Utf8JsonReader` -> `Utf8JsonWriter`
-  (`JavaScriptEncoder.UnsafeRelaxedJsonEscaping`). Number, literal and untouched string tokens are copied with
-  `WriteRawValue` of their original bytes. Only a string token whose decoded value contains one of the run-time values
-  (scratch root, temp root, real home, real user name, machine name, generated dummy key) is rewritten, by ordinal
-  replacement with `/workspace/project`, `/home/user`, `user`, `host.invalid` or `REDACTED`. A `source.data` leaf of
-  an image block is replaced with the fixed 1x1 PNG. Scratch-repo git SHAs (the driver reads them from the scratch
-  repo through `git rev-list --all`, run as a process whose stdout is a list of SHAs, one per line, validated with
-  `Convert.FromHexString`) are run-time values too and are replaced with one fixed 40-hex value; they are synthetic,
-  and without this the `blob` class (fail-closed) would flag them. The prose step (next bullet) runs in the same pass.
-  The capture-time check parses the redacted output with `JsonDocument` and fails if any decoded string leaf still
-  contains a run-time value; the values are never committed. A redactor unit test asserts that a body with no run-time
-  value and no prose pointer comes out byte-identical. `redactionRules` in the manifest lists: run-time value
-  substitution, image data, scratch git SHAs, prose filler.
-- **Synthetic edge cases** (`tests/Ghcp.CodecTests/Fixtures/Corpus/messages/synthetic/`, produced by
-  `docs/evidence/0007-canonical-ir-chat-translation/probes/generate-synthetic-corpus.ts` under the provenance rule of
-  section I, inputs only): subagent
-  marker variants, compact summary turn, `search_result`/`document`/`tool_reference` blocks, `mcp_tool_use`/
-  `server_tool_use` history, `service_tier`, built-in/toolset tools, `tool_addition`/`tool_removal`,
-  `context_management`, `container`, `mcp_servers`, legacy `output_format`, `metadata.user_id`, `top_k`,
-  `disable_parallel_tool_use`, cache_control on every block kind.
-- **Layout.** Every corpus path is under `tests/Ghcp.CodecTests/Fixtures/Corpus/`: `capture/prompts.json`,
-  `capture/response-script.json`, `capture/scratch-vocabulary.json`, `messages/{claude-code,synthetic}/<case>.json`,
-  `count_tokens/claude-code/<case>.json`
-  (they also feed section F), and `corpus-manifest.json`. No README: the single home of provenance is the manifest:
-  `{ producer, cliPackage: {name, version, integrity}, captureDate, os: "linux", rid, enforcement: {method, uid,
-  interfacesUp, egressProbe}, workflowRunId | null, promptsSha256, redactionRules, prose: [{file, pointer,
-  originalSha256, originalBytes}], counts: {<folder>: n}, files: [{path, sha256}] }`. `workflowRunId` is non-null
-  whenever the workflow path is used.
-- **Corpus guard.** `corpus-guard` (`.harness/CorpusGuard.fs`, registered in `GuardRegistry.fs` and `Gate.fs`, group
-  `guards`) does two things.
-  1. **Manifest check** (operator Q3). It parses `corpus-manifest.json` with STJ and fails
-     (`corpus-guard.manifest`) unless: `producer` is non-empty and contains `cliPackage.version` as a whitespace-
-     separated token of the parsed string; `os` is `linux` and `rid` starts with `linux-`; `enforcement.method` is
-     `unshare-net` or `container-network-none`; `enforcement.uid` is a positive integer; `enforcement.interfacesUp`
-     is exactly `["lo"]`; `enforcement.egressProbe.target` is `192.0.2.1:9` with `result` in {`unreachable`,
-     `timeout`, `refused`}; `promptsSha256` equals the SHA-256 of `capture/prompts.json`; `files` names every file under
-     `Fixtures/Corpus/**/claude-code/` exactly once with a matching sha256 (a hand-edited capture fails); `counts`
-     equals the per-folder file counts; and `prose` is non-empty when any `claude-code/` file has a `system` or
-     `tools` member.
-  2. **Prose check** (operator Q4; `corpus-guard.prose`). For every `claude-code/` file, parsed with `JsonDocument`:
-     every leaf at the prose pointers (defined in "Prose replacement" below) (`/system`, `/system/<i>/text`, `/tools/<i>/description`, and every
-     `description` member under `/tools/<i>/input_schema`) must consist only of the filler sequence (checked by
-     comparing the decoded string with the filler of its own length), must have a `prose` manifest entry with that
-     `file` and `pointer`, and its UTF-8 byte length must equal the entry's `originalBytes`; and every `prose` entry
-     must point at an existing leaf. Any other string leaf in a `claude-code/` file longer than 200 UTF-8 bytes is a
-     finding (`corpus-guard.prose-unlisted`) unless it is filler, equals a string of `capture/prompts.json` or
-     `capture/response-script.json` (parsed with STJ), or is `tool_result` content **whose every token is in the
-     scratch vocabulary**. The driver generates every synthetic scratch file and every scripted Bash command output
-     from `capture/scratch-vocabulary.json` (committed; non-prose words chosen by the generator, plus digits). The token
-     split of the content check is reused; a token is allowed if it is a vocabulary word (ordinal equality), a number
-     (`Double.TryParse`, invariant culture), a path whose segments start with `/workspace/project`, or filler. A
-     `tool_result` leaf over 200 bytes with any other token is a finding (`corpus-guard.prose-tool-result`), because
-     Claude Code injects its own text into tool results (reminders appended to Read results, tool error and denial
-     messages, truncation notices, Task/Agent result wrappers). So client-injected text inside `/messages` and any new
-     prose-carrying member fail closed until the redactor covers them. The redactor applies the same classification
-     inside the sandbox: a user-turn text block that is not a scripted prompt, and a `tool_result` text block that
-     fails the vocabulary test, are prose and get same-length filler with a `prose` entry, so client-injected
-     reminders and wrappers never leave the sandbox.
-  3. **Content check.** It reads every file under `tests/*/Fixtures/Corpus/`. Any file that is not JSON fails
-     (`corpus-guard.non-json`). Every file is parsed with `JsonDocument`,
-     and the walker visits every property name and string leaf with its JSON Pointer, after JSON unescaping, so
-     `\u0040` and `\\Users\\` are seen decoded. Each decoded leaf whose first non-space rune is `{` or `[` and that
-     parses as a JSON object or array with `JsonDocument` is walked recursively (every leaf of the inner document,
-     to any depth), so doubly escaped nested JSON is seen decoded too; the leaf is also scanned as text. Leaves are
-     split into tokens at Unicode whitespace and the delimiters ``"'`()<>[]{},;=|`` by an F# scanner over `Rune`s (no
-     regex); each token is then trimmed of trailing `.`, `:`, `!`, `?`. Every token goes through **all** classifiers
-     (not first match), on the token and on each `@`-split and `:`-split part:
-     1. `Uri.TryCreate(token, UriKind.Absolute)`, and `Uri.TryCreate("ssh://" + token)` when the token has the form
-        `<user>@<host>:<path>` (the scp-style `git@<host>:org/repo` form): when `Uri.Host` is non-empty, the host must
-        be in {`localhost`, loopback literals, `host.invalid`, `example.com|org|net|invalid`}, or the token fails
-        `corpus-guard.host`; `userinfo` must be empty, `user` or `git` with an allowed host. A token with an empty host
-        (for example `TODO:fix` or `corp.net:8080`, which `Uri.TryCreate` accepts with a scheme and no host) is not a
-        host finding; its `:`-split parts are classified (already required). Bare DNS names without a scheme or `@`
-        are not classified; they are covered by the redactor's machine-name substitution and, after Q4, by filler.
-        Self-test plants a token shaped like the capture host's `Environment.MachineName` inside a `tool_result` and
-        asserts the redactor replaces it (`PASS corpus-guard.machine-name`).
-     2. `MailAddress.TryCreate` on the trimmed token: the address must be `user@example.invalid`
-        (`corpus-guard.email`).
-     3. Path segments (split on `/` and `\`, with leading backticks and quotes removed): a segment sequence
-        `[<drive>:] Users <x>`, `home <x>` with `x != user`, or `root` at the start fails (`corpus-guard.home-path`).
-     4. Credentials: a token whose ordinal prefix is in the typed table (Anthropic, OpenAI, GitHub, AWS prefixes, built
-        by concatenation so no credential-shaped literal is committed) fails (`corpus-guard.key-prefix`). So does a
-        token that splits on `.` into three parts that all base64url-decode, where the first part decodes to a JSON
-        object with an `alg` member (`corpus-guard.jwt`). So does any JSON member named `authorization` or `x-api-key`
-        (any case) whose value is not `REDACTED` (`corpus-guard.auth-header`).
-     5. Opaque blobs: a token of 32+ chars that `Convert.TryFromBase64String` or `Convert.FromHexString` accepts fails
-        (`corpus-guard.blob`), unless its JSON Pointer ends in `/source/data` and the decoded bytes are the fixed
-        1x1 PNG.
-
-  No gitleaks (no external binary, no regex rule set). `build.fsx self-test` plants one hit per class in a temp copy
-  of the corpus, one plant per content class JSON-escaped (`\u0040`, `\\Users\\`) to prove decoding, plus the
-  separator plants of review r2 P2-4 (a backtick-quoted home path, a `url=` host, an email followed by `.`, a
-  `git@<host>:` form, a doubly escaped email inside nested JSON), plus one manifest plant per field
-  (`enforcement.method` = `env-flags`, `os` = `windows`, `uid` = 0, `interfacesUp` with `eth0`, `producer` without
-  the version, a capture byte edited), plus prose plants (one system text character changed off the filler, a `prose`
-  entry removed, a 201-byte unlisted string leaf, an `originalBytes` mismatch); each asserts `FAIL`, and the clean tree
-  asserts `PASS corpus-guard.clean`.
-- **Tests replay the committed corpus offline** (no `claude`, no network). `CorpusTests`: each request runs through
-  decode -> select (on a chat-only catalog entry) -> encode and (a) produces 0 unexpected 400s (expected 400s listed
-  per case with the `SemanticFieldList` entry), (b) every dropped field appears as `lossy_field_ignored:<path>` or a
-  named lossy effect, and (c) the encoded upstream body equals the ghc-proxy oracle generated from the same corpus
-  file (section I) modulo listed deltas. Responses-client captures (Codex, `ghc-search`) are 0009/0010's corpus.
-- **Prose replacement (operator decision Q4, 2026-12-19, binding).** ghcp is a public MIT repository and Claude
-  Code's system prompt and tool descriptions are Anthropic-authored proprietary text, so they are never committed
-  (git history is irreversible). Inside the capture step (inside the Linux no-egress sandbox, before anything leaves
-  it), the redactor replaces only the prose:
-  - every string leaf at `/system` (string form) or `/system/<i>/text` (block form), and every
-    `/tools/<i>/description`, is replaced by deterministic filler of the **identical UTF-8 byte length**: the
-    repeated ASCII sequence `ghcp-filler ` truncated to the length, written so the JSON-escaped form adds no escapes
-    (ASCII without `"`, `\` or controls);
-  - JSON shape, block count, block order and `cache_control` placement are unchanged; nothing else is touched.
-  Structural fields stay exactly as captured: tool names, `input_schema` keywords and types, property names,
-  `required` lists, and the message and content block structure (property `description` strings inside
-  `input_schema` are prose; next bullet). Per replaced
-  leaf, the manifest records `{file, pointer, originalSha256, originalBytes}` under `prose` (hashes of the original
-  bytes, never the text). The unredacted capture never leaves the sandbox: the capture step writes only the redacted
-  tree to the job artifact (or, locally, to `--out`), and its scratch root, which held the raw bodies, is deleted
-  before the step exits; the capture log records the deletion. Consequence, accepted: tokenizer-equality strings and
-  count values over these cases are computed on the committed filler, which is what the oracles see.
-- **`input_schema` descriptions.** A property `description` inside `/tools/<i>/input_schema` is also
-  Anthropic-authored prose. It is replaced by the same filler rule (same byte length) and recorded in `prose`; the
-  key and its position stay, so the schema shape (keywords, types, property names, `required`) is unchanged. This is
-  within Q4's "replace only the prose" and outside its structural-field list.
-
+- **What this goal commits.** Synthetic Messages request cases only, under
+  `tests/Ghcp.CodecTests/Fixtures/Corpus/messages/synthetic/`. They are produced by
+  `docs/evidence/0007a-canonical-ir-chat-translation/probes/generate-synthetic-corpus.ts` under the provenance rule
+  of section I: inputs only, and each case is validated through ghc-proxy's `parseAnthropicMessagesPayload` before it
+  is written. Each case has `<case>.json` (request), `<case>.meta.json`, `<case>.oracle.json` and, when the oracle
+  is 2xx, `<case>.out.chat.json`. Cases cover at least:
+  - subagent marker variants and the compact summary turn;
+  - `search_result`, `document` and `tool_reference` blocks;
+  - `mcp_tool_use` and `server_tool_use` history;
+  - `service_tier`, built-in and toolset tools, `tool_addition`/`tool_removal`;
+  - `context_management`, `container`, `mcp_servers`, legacy `output_format`;
+  - `metadata.user_id`, `top_k`, `disable_parallel_tool_use`;
+  - `cache_control` on every block kind.
+  The snapshot holds 28 such cases.
+- **Label.** Every synthetic `meta.json` carries `"source": "synthetic"`. Every test display name that replays these
+  cases includes `synthetic`. The evidence calls them synthetic fixtures. No text in this goal's tests, evidence or
+  design edits claims fidelity to real Claude Code traffic, and no count of recorded requests appears anywhere.
+- **What this goal does not commit** (all of it is [0007b](0007b-real-request-corpus.md)):
+  - any file under `Fixtures/Corpus/**/claude-code/`, `Fixtures/Corpus/count_tokens/` or `Fixtures/Corpus/capture/`;
+  - `corpus-manifest.json`;
+  - `corpus-guard`;
+  - `corpus-capture` and `.github/workflows/corpus-capture.yml`;
+  - the mock's `--messages-script` mode;
+  - `cli-install.json` and any capture log;
+  - a test that asserts a recorded or unique corpus minimum.
+  `SyntheticCorpusLayoutTests` enumerates `Fixtures/Corpus/` and asserts two things: every file is under
+  `messages/synthetic/`, and every `meta.json` there has `source` = `synthetic`. On 0007b's head this test is replaced
+  by that goal's layout rule.
+- **Replay** (offline; no `claude`, no network). `CorpusTests` runs each synthetic request through decode -> select
+  (on a chat-only catalog entry) -> encode, and checks three things:
+  - (a) it produces 0 unexpected 400s; each expected 400 is listed in its `meta.json` with its `SemanticFieldList`
+    entry;
+  - (b) every dropped field appears as `lossy_field_ignored:<path>` or as a named lossy effect;
+  - (c) the encoded upstream body equals the ghc-proxy oracle generated from the same file, modulo listed deltas.
+  Case enumeration is a `MethodDataSource` over the directory. A directory with 0 cases fails the source, so an empty
+  tree cannot pass.
 ### I. Oracle fixtures, provenance, mock, bench
 
 - **Oracles are generated by running ghc-proxy; hand-written oracles are forbidden.** Every oracle file (request,
   response, stream, error bodies with `oracleStatus`, count values, tokenizer ids, the JS-number table, selection rows,
   corpus `out.chat` oracles) is written by a committed generator under
-  `docs/evidence/0007-canonical-ir-chat-translation/probes/` that imports ghc-proxy (or `gpt-tokenizer`, or for the
+  `docs/evidence/0007a-canonical-ir-chat-translation/probes/` that imports ghc-proxy (or `gpt-tokenizer`, or for the
   JS table evaluates `JSON.stringify`/`String` in Bun) and drives it: request cases via `createServer(...).handle(...)`
   with a capturing `fetch`; response/stream cases via `createMessagesViaChatCompletionsStrategy`/
   `AnthropicStreamTranslator` with stubbed upstream bodies; count cases via `handleCountTokensCore` and the route;
@@ -650,7 +487,7 @@ Linux-only with enforced no-egress (operator Q3); there is no Windows/macOS or e
   `probes/<script>.out.txt` for humans; no test reads it. CodecTests `TranslationOracleProvenanceTests` (HostTests twin
   for the HostTests tree) parses every manifest with STJ and asserts: (a) every oracle file under the trees this goal
   creates or edits (`Fixtures/AnthropicToChat/`, `Fixtures/MessagesCountTokens/`, `Fixtures/WireSelection/`,
-  `Fixtures/JsJson/`, `Fixtures/Corpus/**/*.oracle.*`, `Fixtures/ModelResolution/claude-family.oracle.json`, the edited
+  `Fixtures/JsJson/`, `Fixtures/Corpus/messages/synthetic/*.oracle.*`, `Fixtures/ModelResolution/claude-family.oracle.json`, the edited
   `Fixtures/CopilotChatWire/` and `Fixtures/Sse/` cases, `bench/scenarios/s5/`) is named in exactly one manifest with a
   matching sha256, and every manifest carries the same `ghcProxyCommit` with `ghcProxyClean: true`; (b)
   `probes/check-generators.ts`, run by Bun, parses every `probes/generate-*.ts` with the `typescript` compiler API
@@ -676,8 +513,8 @@ Linux-only with enforced no-egress (operator Q3); there is no Windows/macOS or e
   P3-1 applies: no timing-dependent values; a value that cannot be stable is written as `"<present>"` and documented.
   On the final committed head it runs once more against the committed trees, and `probes/regenerate.json` records
   `{ head, ghcProxyCommit, commands, differences: [] }`; `TranslationOracleProvenanceTests` asserts that `differences`
-  is empty and `ghcProxyCommit` equals the manifests' commit (the `head` value is checked by the reviewer against the
-  PR head, like the mutation `commit:` lines).
+  is empty and `ghcProxyCommit` equals the manifests' commit. `evidence-clauses --verify` (Done when 6) also asserts
+  that `head` equals the code commit `C`, so no reviewer comparison remains.
 - Layout: `Fixtures/AnthropicToChat/<case>.{in,oracle,out.chat,meta}.json`,
   `Fixtures/AnthropicToChat/response/<case>.{upstream,oracle,client}.{json,sse}` + `meta.json`,
   `Fixtures/MessagesCountTokens/<case>.{in,oracle,meta}.json`, `Fixtures/WireSelection/<case>.json`,
@@ -688,7 +525,7 @@ Linux-only with enforced no-egress (operator Q3); there is no Windows/macOS or e
   `{event?, data}` lists.
 - Mock: catalog gains a `/responses`-only model and a chat+responses model (for the pending 400), and
   `capabilities.tokenizer` values (`o200k_base`, `cl100k_base`, one unknown); `/chat/completions` scenarios for the S5
-  stream; the `--messages-script` mode of section H.
+  stream. The tokenizer values serve 0007d and are inert here. The `--messages-script` capture mode is 0007b.
 - `bench/scenarios/s5/` (S3 request, chat-shaped `response.sse` with 200 chunks incl. tool-argument fragments and a
   usage-only trailer, `upstream.chat.{json,oracle.json,meta.json}`), `stage: pre-parity`. `bench micro` gains
   `AnthropicDecode`, `ChatEncode`, `ChatSseDecode`, `AnthropicStreamEncode` over S3/S5 (numbers recorded, no
@@ -696,7 +533,8 @@ Linux-only with enforced no-egress (operator Q3); there is no Windows/macOS or e
 
 ### J. Carried review lessons (binding; from 0006 r1-r4, the Neon PR #16 gate, 0008 r1-r2)
 
-1. **Stream-vs-DOM equality at capacity boundaries.** A generated CodecTests matrix
+1. **Stream-vs-DOM equality at capacity boundaries.** (First half = 0007c; 0007a owns only the last sentence, the
+   new request decoder's depth fixtures.) A generated CodecTests matrix
    (`RewriteVocabularyMatrixTests`) runs `JsonStreamRewriter` against the DOM executor at nesting depths 15, 16, 17,
    31, 32, 33, 63, 64, 65 for four shapes (objects; arrays of arrays; alternating starting with an object; alternating
    starting with an array) and for **every** member of `JsonRewriteOpKind`, `JsonPatchPredicate`,
@@ -705,7 +543,8 @@ Linux-only with enforced no-egress (operator Q3); there is no Windows/macOS or e
    `EvaluateArrayPredicate` split (`JsonRewritePredicates.cs:72-86` vs `JsonRewriteStream.Arrays.cs:342-350`) is
    resolved so the matrix passes. The new request decoder gets the same depth set: oracle fixtures with `tool_use.input`,
    `input_schema` and `tool_result` content nested at each depth, decoded and encoded equal to the ghc-proxy oracle.
-2. **"Throws for unimplemented" is tested on every executor.** Every member the contract says throws (JsonRewrite
+2. **"Throws for unimplemented" is tested on every executor.** (0007a: IR encoders and `ConversationStreamEvent`
+   kinds; JsonRewrite vocabulary members are 0007c.) Every member the contract says throws (JsonRewrite
    vocabulary members, IR union members an encoder does not implement yet such as the 0009-deferred ones once
    declared, unknown `ConversationStreamEvent` kinds) has a test that drives **both** the streaming and the DOM path
    (and, for IR encoders, both the non-stream response encoder and the stream encoder). A test that calls only one
@@ -713,26 +552,30 @@ Linux-only with enforced no-egress (operator Q3); there is no Windows/macOS or e
    rewrite vocabulary and for enum-shaped IR members, and for closed-record unions the nested member types listed by
    `source-literal-guard` (Roslyn) into `ir-union-members.json`, which the test parses with STJ and compares with its
    own case list.
-3. **Issue paths are never hardcoded.** Every validation issue path is built by appending to the caller's incoming
+3. **Issue paths are never hardcoded.** (Moved whole to 0007c by the 0007a cut line. On the 0007a head the
+   `issue-path-root` rule carries the 3 baseline sites on its allowlist with reason `0007c`; 0007c removes them.) Every validation issue path is built by appending to the caller's incoming
    path. `ValidateOptionalBoolean` (`.Fields.cs:387-393`) takes a path, as do the two root-field helpers in
    `OpenAiChatRequestValidator.Fields.cs:182,236` that build `[name]` today (correct now, same hazard). Check:
    `source-literal-guard` rule `issue-path-root` (J.10) reports exactly these 3 findings on `a2763737` (baseline in
-   "Starting point"; recorded in the evidence) and 0 on the PR head. Count mode gets generated
+   "Starting point"; recorded in the evidence) and 0 on the 0007c head. Messages mode gets generated invalid fixtures for
+   the same nested paths; count mode (0007d) gets generated
    invalid fixtures for nested paths (system `tool_addition`/`tool_removal` `tool.name`/`server_name`, nested
    `tool_result` content, `messages[i].content[j]` blocks) with `param:"anthropic.messages.count_tokens"`.
 4. **JS number formatting and key-order parity wherever JSON is re-serialized.** One Kernel serializer
    (`Kernel/JsJson/JsJsonWriter.cs` + `JsNumberText.cs`) implements `JSON.stringify` and `String(number)`: shortest
    round-trip digits, JS exponent form (`e+21`, `e-7`), `-0` -> `0`, integer-like keys first ascending, lone
    surrogates escaped, U+2028/2029 raw. Used for `arguments`, `*_tool_result` content, the non-stream `input`
-   re-emit, every count_tokens `JSON.stringify` input, and the three `main` sites (`SubagentMarkerValue.JsNumber`,
-   both `ClampNumber` formatters; 0008's `ResponsesResourceQuery.FormatJsNumber` too if 0008 merged first). Check:
+   re-emit, (0007d) every count_tokens `JSON.stringify` input, and (0007c) the three `main` sites
+   (`SubagentMarkerValue.JsNumber`, both `ClampNumber` formatters; 0008's `ResponsesResourceQuery.FormatJsNumber` too
+   if 0008 merged first). Check:
    `source-literal-guard` rule `number-format` (J.10) reports exactly the 15 baseline findings in 9 members on
-   `a2763737` and, on the PR head, findings only inside the allowlisted members of J.10 (6 members, plus the three
-   JS-number members if Part C is cut, see failure control). Oracle: `Fixtures/JsJson/*.oracle.json` generated by Bun
+   `a2763737` and, on the 0007a head, findings only inside the allowlisted members of J.10 (6 members, plus the three
+   JS-number members with reason `0007c` until 0007c lands). Oracle: `Fixtures/JsJson/*.oracle.json` generated by Bun
    over >= 60 numbers (0, -0, 1, 1.0, 1E2, 0.1+0.2, 5e-7, 1e-7, 1e21, 1e21-1 neighbours, 2^53-1, 2^53, 2^53+1,
    12345678901234567, 123456789012345678901, 1.5e300, -1e300, max/min double, subnormal) and >= 10 key-order
    objects; `JsJsonTests` assert byte equality.
-5. **zod boundary parity, including unsafe integers, no early returns.** Generated validator fixtures (both modes:
+5. **zod boundary parity, including unsafe integers, no early returns.** (Moved whole to 0007c by the 0007a cut line;
+   kept here as the text 0007c references.) Generated validator fixtures (both modes:
    `anthropic.messages` and `anthropic.messages.count_tokens`) for every integer field (`max_tokens`, `top_k`,
    `thinking.budget_tokens`) at 9007199254740991, 9007199254740992, -9007199254740991, -9007199254740992, 1e300,
    -1e300, 0, -0, -1, 1, 1.5, and absent/null; the `details` arrays equal zod's (count and order). No validator returns
@@ -761,11 +604,16 @@ Linux-only with enforced no-egress (operator Q3); there is no Windows/macOS or e
     (hosting below); TypeScript with the `typescript` compiler API run by Bun; Markdown with mdast
     (`mdast-util-from-markdown` + `mdast-util-gfm` + `micromark-extension-gfm`, all present in ghc-proxy's
     `node_modules`, run by Bun in a generator); test results with TRX (`Microsoft.Testing.Extensions.TrxReport`, already
-    in the test lockfiles). No `System.Text.RegularExpressions` reference, no `git grep`/`grep`/`diff` invocation, and no
+    in the test lockfiles). No `System.Text.RegularExpressions` reference, no `git grep`/`grep`/`diff` invocation
+    (exception: `git` commands whose output is NUL-separated structured data or a single object id, namely
+    `git diff --name-only -z`, `git log --format=%H -z`, `git log -1 --format=%s%x00 <sha>` (one NUL-terminated
+    field), `git rev-list` and `git merge-base`; file bytes, namely
+    `git show <rev>:<path>`, which are then parsed; an exit code only, namely `git merge-base --is-ancestor`; or
+    tree setup, namely `git worktree add --detach`), and no
     line or substring scraping in any new file under `.harness/`, `tests/`, `tools/` or
-    `docs/evidence/0007-*/probes/`. Lexical checks are allowed only on values a parser has already produced: ordinal
+    `docs/evidence/0007a-*/probes/`. Lexical checks are allowed only on values a parser has already produced: ordinal
     equality, `StartsWith` or `Contains` against a typed rule table, applied to a JSON string leaf, a Roslyn
-    `Token.ValueText`, a `Uri` component, a `MailAddress`, or a path segment. The one remaining lexical step is
+    `Token.ValueText`, a `Uri` component, a `MailAddress`, or a path segment. The one remaining lexical step (0007b) is
     `corpus-guard`'s split of a decoded JSON string leaf into tokens; it is complete because it runs after JSON
     unescaping over every property name and string leaf the parser yields (numbers and literals cannot carry the
     classes), each class is then decided by a parser (`Uri`, `MailAddress`, base64/hex decoders, JWT header JSON), and
@@ -784,6 +632,13 @@ Linux-only with enforced no-egress (operator Q3); there is no Windows/macOS or e
          build step (needs network for packages, like every other restore in CI). That restore honours the harness
          `--configfile` option and `NuGetAudit` from the environment, exactly like the other restore calls the harness
          makes (AGENTS.md host feed rule; nothing is committed). This is the SDK selected by `global.json`, the same one that builds the product.
+         **Test projects.** For rules whose scope includes `tests/` (`test-timeout`, and the test scan of
+         `removed-symbol`), the guard also runs `dotnet restore --locked-mode` and the same `-getItem`/`-getProperty`
+         query on `tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj` and `tests/Ghcp.HostTests/Ghcp.HostTests.csproj`.
+         Each project becomes its own `CSharpCompilation`, with its generators run as for `src`, so `Timeout` arguments
+         and `Task.Delay` overloads are bound symbols, never syntax guesses. The same restore and query run inside the
+         `a2763737` bootstrap worktree. The evidence records the guard's added runtime, against the 16 s measured for
+         `src` only.
       2. It writes a loader `.fsx` into a fresh OS temp dir with exactly these lines: `#r` of
          `<RoslynTargetsPath>/bincore/Microsoft.CodeAnalysis.dll` and `.../Microsoft.CodeAnalysis.CSharp.dll` (absolute
          paths, emitted as F# string literals through `JsonSerializer.Serialize`), `#r "FSharp.Compiler.Service"`
@@ -864,7 +719,8 @@ Linux-only with enforced no-egress (operator Q3); there is no Windows/macOS or e
         they fail the test build, so a test compilation adds nothing (review r2 deviation 3, simpler alternative taken);
       - `issue-path-root` (scope `Features/*Protocol`): an argument bound to a parameter named `path` whose expression
         is a one-element collection expression or array creation whose element binds to a parameter or local symbol
-        (constants and fields are not findings); 3 now, 0 required;
+        (constants and fields are not findings); 3 now; on the 0007a head exactly those 3, allowlisted with reason
+        `0007c`, and any other site fails; 0 after 0007c;
       - `number-format` (review r2 P2-2, strict): any expression that turns a `double`, `float` or `decimal` value
         (or its nullable form) into text, outside `Kernel/JsJson`:
         - an invocation of `ToString`/`TryFormat` whose receiver has such a type;
@@ -886,7 +742,7 @@ Linux-only with enforced no-egress (operator Q3); there is no Windows/macOS or e
         - `AnthropicMessagesRequestValidator.ValidateNumber(...)`, `OpenAiChatRequestValidator.ValidateNumberValue(...)`
           and `CopilotTokenExchanger.ClampExpiresAt(...)`: zod/ghc-proxy display text (`>={min}`, `<={max}`, clamp
           warning) whose bytes J.5 fixtures pin;
-        - only if Part C is cut: `SubagentMarkerValue.JsNumber(double)`, `JsonRewriteProducers.ClampNumber(...)`,
+        - until 0007c lands: `SubagentMarkerValue.JsNumber(double)`, `JsonRewriteProducers.ClampNumber(...)`,
           `JsonRewriteStream.TryClampNumber(...)`, reason `0007c`.
         Not sinks: `[LoggerMessage]` partial methods (log text, never a response or upstream body; 2 call sites with
         double arguments on `a2763737`, `GenerativePipelineRunner.cs:241,246`). Generated trees (no repo path) are
@@ -907,101 +763,300 @@ Linux-only with enforced no-egress (operator Q3); there is no Windows/macOS or e
 
 ## Activation
 
-- No live Copilot call. Re-read the reference at `ee0b3d5` (header "Reference"); write and run the generators of
-  section I before the matching code; where a generated oracle disagrees with an "Oracle findings" bullet, follow the
-  oracle and update the bullet in the goal file.
-- Section H needs the precursor workflow PR (or a Linux host with `unshare --net` + `setpriv`, or a `--network none`
-  non-root container) and a CLI install step with registry access; every other section can start immediately. The
-  corpus is captured once, early (it seeds `IgnoredFieldList`), and re-captured only if the prompt file changes.
-- The Roslyn, FSharp.Compiler.Service and STJ checks of J.10 are written before the code they check, and their
+- No live Copilot call. Re-read the reference at `ee0b3d5` (header "Reference"). Write and run the generators of
+  section I before the matching code. Where a generated oracle disagrees with an "Oracle findings" bullet, follow the
+  oracle and update the bullet in this file.
+- The Roslyn, FSharp.Compiler.Service and STJ checks of J.10 are written before the code they check. Their
   `a2763737` baselines ("Starting point", including the scoped-file-list sha256 and 0 bind errors) are reproduced
-  first; a rule that does not reproduce its baseline is fixed before any other work relies on it.
-- Operator Q4 is decided (prose filler, section H); capture is not blocked on any open question.
+  first. A rule that does not reproduce its baseline is fixed before any other work relies on it.
+- Start from `refs/wip/g0007-sol-1`. Move the 0007b and 0007c files out (split note).
+- Rename the evidence tree to `docs/evidence/0007a-canonical-ir-chat-translation[.md]`, and re-point every constant
+  that names the old goal or evidence path. On the snapshot these are:
+  - `.harness/EvidenceClauses.fs:13,40`;
+  - `.harness/OracleRegen.fs`;
+  - `tests/Ghcp.CodecTests/EvidenceClausesTests.cs:8`;
+  - `tests/Ghcp.CodecTests/TranslationOracleFiles.cs`;
+  - `probes/parse-mutation-plan.ts:12-13`, which reads `goals/0007-canonical-ir-chat-translation.md`;
+  - `probes/check-generators.ts:16`;
+  - every `probes/*.manifest.json` path.
+  The `oracle-regen --check` run and `TranslationOracleProvenanceTests` fail on any missed constant. Then verify the remaining code against the Done-when
+  below. Nothing from the snapshot counts as evidence until it is re-run on this goal's commits.
 
 ## Stacking
 
-- 0008 is in review on `feat/0008-responses-passthrough` (head `6518bd4` on 2026-12-19); both edit the runner,
-  `PassthroughDecision`, mock, endpoint map, `GhcpApplication` path list and delta table. 0007 owns
-  `RequestBufferLease`, `WireSelector`, the JS serializer and the vocabulary matrix. If 0008 merges first, 0007 rebases,
-  moves the Responses handler onto the lease and its decision into the selector (`OpenAiResponses` ->
-  `CopilotResponses` or its 400s) with 0008's tests unchanged, folds `FormatJsNumber` into `JsNumberText`, adds the
-  Responses validator to the J.5 sweep, and reuses 0008's provenance helper instead of a copy. If 0007 merges first,
-  0008 adopts all of these.
-- 0009 replaces the `messages-responses-pending` 400 with the Responses path, adds the IR members listed as deferred,
-  and adds the round-trip property where both directions of a protocol exist (0010).
+- 0008 is in review on `feat/0008-responses-passthrough` (head `6518bd4` on 2026-12-19). Both goals edit the runner,
+  `PassthroughDecision`, the mock, the endpoint map, the `GhcpApplication` path list and the delta table. 0007a owns
+  `RequestBufferLease`, `WireSelector` and the JS serializer.
+  - If 0008 merges first, 0007a rebases with 0008's tests unchanged. It moves the Responses handler onto the lease and
+    the Responses decision into the selector (`OpenAiResponses` -> `CopilotResponses` or its 400s), folds
+    `FormatJsNumber` into `JsNumberText`, and reuses 0008's provenance helper instead of a copy.
+  - If 0007a merges first, 0008 adopts all of these.
+- 0007b (recorded corpus) builds on 0007a's decoder, selector, encoder, synthetic layout and `CorpusTests`.
+- 0007c (Part C hardening, plus J.3 and J.5-Messages from this split) and 0007d (count_tokens, tokenizer, Chat SSE
+  rule) are independent of 0007b.
+  - 0007c needs 0007a. It consumes `source-literal-guard`, the reason-`0007c` allowlist entries and
+    `Kernel/JsJson/JsNumberText`, all of which 0007a creates.
+  - 0007d needs 0007a and 0007c. Its count-mode fixtures need the J.3 and J.5 validator fixes.
+- 0009 replaces the `messages-responses-pending` 400 with the Responses path and adds the IR members listed as
+  deferred. The round-trip property where both directions of a protocol exist is 0010.
 - 0011 widens `ModelResolutionScope` (D5) and may move family-mapped ids only through a dated quirk entry.
 - 0012 removes `queue-pending`; 0016 records effects.
 
 ## Done when
 
-1. **Observable pass conditions.**
-   - `dotnet fsi build.fsx gate --json` exits 0, every group `pass`, `guards` 0 findings (including `corpus-guard`
-     and `source-literal-guard`; the rule ids and their `a2763737` -> head counts are listed in the evidence); no
-     hand-written file over 800 lines; no new ratchet row.
-   - PR CI green on the final head for win-x64, linux-x64, osx-arm64 (`test`, `test --aot`, `smoke`) + `guards` +
-     `egress-deny`; run id recorded in the evidence.
-   - `dotnet fsi build.fsx self-test` exits 0 and prints `PASS corpus-guard.<class>` for every planted content class
-     (`non-json`, `host`, `email`, `home-path`, `key-prefix`, `jwt`, `auth-header`, `blob`: 8, plus the 2 escaped
-     variants), `PASS corpus-guard.manifest.<field>` for every planted manifest field (>= 6) and
-     `PASS corpus-guard.clean`, the five separator plants, the four prose plants, `PASS corpus-guard.prose-tool-result`
-     (a 201-byte `tool_result` with one non-vocabulary word) and the machine-name plant (P3-3 below);
-     `PASS source-literal-guard.sdk-mismatch`; `PASS source-literal-guard.<rule>`
-     for every rule plus the comment/identifier non-findings, `.empty-scope`, `.parse` (a planted syntax error fails),
-     `.roslyn-behind` (simulated: the SDK's `MaxSupportedLangVersion` reported above the loaded Roslyn's latest in a
-     temp copy), `.unbound` (a planted unbound `x.ToString("R")` fails), `.generator-failed` (a generator that throws
-     fails), and one `number-format.<form>` plant each for `sb.Append(d)`, `$"{d}"` in a new member and `"x" + d`; `PASS parsers-only.<file>` for every new harness, test and tool file plus the
-     planted-regex case.
-   - `test --aot`: JIT and AOT CodecTests counts equal per tier-1 RID; IR, decoders, encoders, selector, lease, JS
-     serializer and the token counter are CodecTests.
-   - Filtered counts (each exits 0 with at least):
-     - `"/*/*/AnthropicToChatRequest*/*"` >= **45** (every request-side matrix row and probe case, plus the J.1 depth
-       cases);
-     - `"/*/*/AnthropicToChatResponse*/*"` >= **18**;
-     - `"/*/*/AnthropicToChatStream*/*"` >= **22**;
-     - `"/*/*/WireSelector*/*"` >= **20** (Messages and Chat clients; every rule branch);
-     - `"/*/*/FidelityLists*/*"` >= **6** (completeness + each list);
-     - `"/*/*/RequestBufferLease*/*"` >= **5**;
-     - `"/*/*/CorpusTests*/*"` >= **50** distinct request bodies (by sha256 of the committed bytes, so repeated quota
-       probes do not inflate the count), of which >= **40** from `claude-code/`;
-     - `"/*/*/TranslationOracleProvenance*/*"` >= **3**;
-     - `"/*/*/DeprecatedFieldFixture*/*"` >= **1** per fixture tree (3) and `"/*/*/PendingTextFixture*/*"` >= **1**;
-     - `"/*/*/MatrixCoverage*/*"` >= **3** (one per matrix table) and `"/*/*/EvidenceClauses*/*"` >= **1**;
-     - `"/*/*/JsJson*/*"` >= **70**;
-     - `"/*/*/ValidatorBoundary*/*"` >= **39** (Messages mode: 13 inputs x 3 fields);
-     - `"/*/*/MessagesTranslatedParity*/*"` (HostTests) >= **16**;
-     - Part B: `"/*/*/MessagesCountTokens*/*"` >= **30** (oracle-equal cases) and HostTests
-       `"/*/*/CountTokensRoute*/*"` >= **8**; `"/*/*/Tokenizer*/*"` >= **6**; `"/*/*/ChatSseFieldRule*/*"` >= **8**;
-       count-mode `ValidatorBoundary` >= **39** (13 x 3);
-     - Part C: `"/*/*/RewriteVocabularyMatrix*/*"` >= **1296** (9 depths x 4 shapes x 36 members at `a2763737`:
-       `JsonRewriteOpKind` 10 + `JsonPatchPredicate` 12 + `JsonSubtreeProducer` 12 + `JsonStringTransform` 2); the test
-       asserts its generated case count equals `9 * 4 * (sum of Enum.GetValues lengths)`, so a new member raises the bar
-       automatically; Chat sibling `ValidatorBoundary` >= **65** (13 x 5 integer fields, J.5).
-   - **Matrix coverage.** `probes/parse-matrix-rows.ts` parses ghc-proxy `docs/anthropic-translation-matrix.md`
-     with mdast + GFM tables and writes `Fixtures/AnthropicToChat/matrix-rows.oracle.json` as
-     `[{table, row, outcome}]`, plus the user `document` row the doc omits (manifest-listed like every oracle). Every
-     fixture `meta.json` names `matrixRow`. `MatrixCoverageTests` parses both with STJ and asserts: every row has at
-     least 1 fixture with the same Exact/Lossy/Unsupported outcome; Lossy fixtures assert an effect counter;
-     Unsupported fixtures assert the 400 and 0 upstream calls. The evidence table is generated from the same JSON.
-   - **Adapter count.** `source-literal-guard` rule `adapter-count` (Roslyn semantic model, no reflection, so
-     `test --aot` stays free of IL2026) counts the non-abstract types in `Features/*Protocol` that implement the inbound
-     adapter interface and those in `Features/*Wire` that implement the outbound wire interface (both interfaces named
-     in canonical-ir.md section 2 by this PR), and asserts exactly one per implemented client protocol (Chat, Messages
-     [, Responses]) and one per implemented wire. `self-test` plants a second adapter and asserts `FAIL`.
-   - `smoke` on every tier-1 RID: existing checks green; S5 posted to `/v1/messages` with a chat-only model: captured
-     upstream body equals `upstream.chat.json` (canonical) and carries `max_completion_tokens`; client Anthropic event
-     list equals the expected one; a `/responses`-only model gets the pending 400; Part B: `count_tokens` on a fixed
-     body returns the oracle number.
-   - **No grep pass conditions.** Each r2 grep is replaced by an analyzer rule with a proven `a2763737` baseline
-     (J.10 and "Starting point"): `chatwire-max-tokens` 0; `pending-text` + `PendingTextFixtureTests` 0 (from 1 + 1);
-     `removed-symbol` 0 (from 5 references); `chat-extension-literal` 0; `gpt5-literal` 0; `issue-path-root` 0 (from
-     3); `number-format` = the allowlisted members only (from 9). The r2 OS-check grep is covered by `platform-guard`
-     in `gate`. No pass condition in this goal uses text matching.
-   - `DeprecatedFieldFixtureTests` (section D) green over every `*.out.chat.json` tree and S5.
-   - Zero IL2xxx/IL3xxx warnings (tokenizer included); the only new packages are the tokenizer ones, each with its
-     aot-and-dependencies row and lockfiles. Roslyn and FCS are the SDK's own copies (J.10 hosting), not packages.
-   - Every test `[Timeout(10_000)]` or less (the vocabulary matrix may use 20 000 like the 0006 depth test), no
-     sleeps, egress 0 violations.
-   - **Test quality (binding).**
+**Shared clauses.** Every item below uses these clauses.
+
+> **Counts (R-COUNTS).** Every filtered-count command is
+> `dotnet test tests/<Project>/<Project>.csproj -c Release -p:RestoreLockedMode=true -- --treenode-filter "<filter>"
+> --report-trx --report-trx-filename <Class>.trx --results-directory artifacts/counts/<project>/<rid>`.
+> - The count is `TestRun/ResultSummary/Counters/@passed`, read with `XDocument` (namespace
+>   `http://microsoft.com/schemas/VisualStudio/TeamTest/2010`) by `.harness/TrxCounters.fs`. Whichever of 0012, 0007a
+>   or 0002d-2 lands first adds that file; the others reuse it.
+> - The item fails on any of these: a missing TRX; a missing `Counters` element; a non-integer attribute;
+>   `@failed` > 0; a count below its threshold; a filter that matches no test (exit code 8, or `@total` = 0).
+>   `dotnet fsi build.fsx trx-counts --trx artifacts/counts --thresholds <thresholds.json> --out <counts.json>` applies
+>   the thresholds and exits 1 on any failure. The output `counts.json` records
+>   `{class, project, rid, total, passed, failed, threshold}`.
+> - **Thresholds are contract literals.** `probes/parse-mutation-plan.ts` already parses this goal file with mdast. It
+>   also extracts the item 3 list as `[{class, project, threshold}]` into `count-thresholds.oracle.json`, which is
+>   manifest-listed. `CountThresholdsTests` (CodecTests, STJ) asserts that the committed `count-thresholds.json`, the
+>   file `trx-counts` reads, equals that oracle entry for entry. A lowered threshold therefore fails, and it is a
+>   mutation row.
+> - Console text is never parsed.
+
+> **Self-test results (R-SELFTEST).** `dotnet fsi build.fsx self-test --json <path>` writes
+> `{schema:1, cases:[{name, status}]}`, with `status` one of `pass|fail|not-run`. The goal adds the option; 0002d-2's
+> `--results <path>` supersedes it.
+> - Each named case is checked by parsing that file with STJ: the case exists and `status = "pass"`.
+> - A `--filter` that matches zero cases exits 1.
+> - Must-fail: on `main` (`a2763737`), `self-test --filter no-such-case` exits 0; on this goal's head it exits 1.
+
+> **Behavior must-fail.** On `main` (`a2763737`) the item 3 filters `AnthropicToChat*`, `WireSelector*`,
+> `RequestBufferLease*` and HostTests `MessagesTranslatedParity*` match 0 tests, so `trx-counts` exits 1. The S5
+> smoke cases of item 4 are absent there too, and `smoke-expected.json` fails on them.
+
+1. **Gate and CI.**
+   - `dotnet fsi build.fsx gate --json` exits 0. In its JSON every check has `status` `pass`, and the `guards` group
+     includes `source-literal-guard`. `loc-guard` passes: no hand-written file over 1,000 lines, and ratcheted files
+     do not grow.
+   - `HarnessBaselineTests` (CodecTests) compares files between `git show <B>:<path>` and the working tree, where `<B>`
+     is `git merge-base HEAD origin/main`. CI fetches `origin/main` with `fetch-depth: 0`. The comparison is always
+     against the PR's own base, so the test never blocks a later goal. When `HEAD` equals `<B>`, which is the case on
+     `main` itself, the test passes trivially.
+     - It parses `.harness/loc-ratchet.txt` as a list of path rows and asserts that it adds no path.
+     - It parses `Directory.Packages.props` with `XDocument` and asserts that every added `PackageVersion` id is in the
+       union of the `docs/evidence/*/allowed-packages.json` files changed between `<B>` and `HEAD`. Those files are
+       found with `git diff --name-only -z` (NUL-split). If no such file changed, as in a non-goal `chore:` PR, the
+       allowlist is empty, so a package can only be added by a PR that commits an `allowed-packages.json`.
+       - For 0007a the file is `[]`.
+       - 0007b's file is `["YamlDotNet"]`.
+     - It also asserts that every added `PackageVersion` id appears in an `aot-and-dependencies.md` row. The rows are
+       read from `probes/aot-rows.json`. A dedicated doc parser, `probes/parse-aot-rows.ts` (mdast + GFM; its only input
+       is `docs/design/aot-and-dependencies.md`, under the `parse-*` checks of section I), writes that file and
+       `parse-aot-rows.manifest.json`. `regenerate.json` and `oracle-regen --check` include it, and
+       `TranslationOracleProvenanceTests` covers it. So no package can be added without a
+       doc row.
+     - It does not check the test-timeout baseline; `source-literal-guard` owns that check (one copy).
+   - The PR CI run on the final head has `conclusion` `success` for every job: win-x64, linux-x64 and osx-arm64
+     (`test`, `test --aot`, `smoke`), `guards` and `egress-deny`. This is read with
+     `gh run view <id> --json jobs,conclusion` and parsed as JSON. The run id is recorded in the evidence.
+   - Zero IL2xxx/IL3xxx warnings (the build treats warnings as errors). No new NuGet package (checked by
+     `HarnessBaselineTests`). Roslyn and FCS are the SDK's own copies (J.10 hosting), not packages.
+   - **Test timeouts and sleeps.** The `source-literal-guard` rule `test-timeout` uses Roslyn over the test
+     compilations.
+     - **Scope.** The whole `tests/` tree, so the scope is never empty and `empty-scope` cannot fire on `main` or on a
+       PR that adds no test.
+     - **Findings.** Each of these is a finding:
+       - a `[Test]` method that has no `Timeout` attribute;
+       - a `[Test]` method whose bound `Timeout` argument is greater than 10,000;
+       - a bound call to `Thread.Sleep`;
+       - a bound call to `Task.Delay`, unless it binds to an overload with a `TimeProvider` parameter, or to the
+         `(Timeout.Infinite, CancellationToken)` form, which blocks until cancelled and does not sleep.
+     - **Frozen baseline (expected counts from review r4's heuristic on `a2763737`; the Roslyn run is authoritative).** The rule's report on `main` has:
+       - **258** `[Test]` methods in 49 files with no `Timeout` attribute at method or class level;
+       - **41** `Timeout` attributes over 10,000 ms, in CodecTests `ChatRequestFactsDifferentialTests`,
+         `ModelCatalogTests` and `JsonStreamRewriterTests`, and in HostTests including `AuthEnvProxyTests`,
+         `BannerDrainTests` x7, `Catalog*` x5, `CheckUsageCommandTests` x9, `EditorVersionHeaderTests` x5,
+         `EnvProxyTests` x2 and `ProxyCredentialTests` x2;
+       - **1** `sleep` finding (`GhcpCliTests.cs:62`, `Task.Delay(TimeSpan.FromSeconds(3), ct)`). The other 4
+         `Task.Delay` sites bind exempt overloads: `EditorVersionResolverTests.cs:174` (`Timeout.Infinite` plus a token)
+         and `M365BrokerCredentialTests.cs:241,246,251` (`TimeProvider`).
+
+       The implementer runs the rule once on `a2763737` and commits its exact report as
+       `docs/evidence/0007a-canonical-ir-chat-translation/test-timeout-baseline.json`: `{schema:1, commit:"a2763737...",
+       entries:[{member, kind}]}`, where `member` is the Roslyn `ToDisplayString()` of the containing member and `kind`
+       is `missing|over|sleep`.
+       - **The Roslyn run is authoritative.** The review r4 numbers (258 missing in 49 files, 41 over, 1 sleep) come from
+         a text heuristic. If the Roslyn counts differ, record both counts and the per-member diff in the evidence, and
+         continue.
+       - **Stop and report** only if `missing` or `over` differs by more than 10%, or if any `sleep` entry other than
+         `GhcpCliTests` appears.
+       - The mechanical bound is the exact-set check against the `a2763737` re-run (below), not these prose numbers.
+
+       That file **is** the rule's `pre-0007a` allowlist. Later PRs cannot grow it: the guard bounds the `HEAD` entries
+       by the copy at the commit that added the file, and by the `<B>` copy. (`evidence-frozen.txt` freezes mutation
+       evidence only, not file content.)
+     - **Fix on touch.** Entries are keyed by `ToDisplayString()`, which includes the parameter list. If a baseline
+       member is renamed or its signature changes, its old entry goes stale. The member then has to comply: a `Timeout`
+       of 10 s or less, and no sleep. Remove-only forbids re-adding it under the new key. To avoid that, keep the
+       signature unchanged. This applies to 0007a's own edits to baseline members: the J.7 pin tests
+       (`ClaudeFamilyRoutingPinTests`, `PassthroughDecisionTests`) and the J.8 `EditorVersionHeaderTests` (15 s, in the
+       baseline). Stale entries are allowed, but the evidence lists them.
+     - **Head rule.** 0 findings outside the baseline file and the reason-tagged entries in `source-literal-rules.json`.
+       Files added in 0007a are never baseline: they must carry `[Timeout(<= 10_000)]` and use no sleep. On the snapshot,
+       `JsJsonTests.cs` (4 `[Test]`, 0 `Timeout`) and `RequestBufferLeaseTests.cs` (7 `[Test]`, 1 `Timeout`) violate this
+       and are fixed in 0007a.
+     - **Remove-only (in `source-literal-guard`, harness, STJ; one copy).** The guard evaluates two bounds:
+       - **Upper bound: the baseline file.** The guard reads `test-timeout-baseline.json` at `HEAD`. Its entries must
+         be a subset of the frozen literal's entries at the commit that first added it. That adding commit must have
+         the subject prefix `feat: Goal 0007a ` and be an ancestor of `HEAD`. The subject is read with
+         `git log -1 --format=%s%x00 <sha>`, and the prefix test is an ordinal `StartsWith` on that one parsed field,
+         the same way `evidence-guard` reads squash subjects; otherwise the entries are bounded by the
+         `a2763737` re-run below. So a delete-and-re-add cannot reset the bound. That commit is found with
+         `git log --diff-filter=A --format=%H -z -- <path>`, NUL-split, and read with `git show`.
+         - **Bootstrap (first PR).** On the 0007a PR the file is new, so the frozen literal is the `HEAD` copy.
+           - The check is that the file's `commit` equals `a2763737eb3eae0fd5d37dea5a2f3daf9fe44102`, and that its
+             entry set **equals** the set the rule reports on that tree.
+           - The guard re-runs the rule over `git worktree add --detach <tmp> a2763737`, with the restore and MSBuild
+             query of J.10 step 1 run in that worktree, for `src` and both test projects.
+           - The bootstrap runs **only when the baseline file is absent at `<B>`**, which is true on the 0007a PR only,
+             and when the adding-commit check falls back. Later `guards` jobs do not pay for it.
+       - **Merge-base bound.** When the file exists at `<B>` (`git merge-base HEAD origin/main`), the `HEAD` entries
+         must also be a subset of the `<B>` entries. If the file is absent at `<B>`, the frozen literal is the only
+         bound.
+       - A reason-tagged entry in `source-literal-rules.json` for this rule must name a goal other than `pre-0007a`.
+     - **Proofs** (self-test plants exercising that same guard code):
+       - `test-timeout.planted-missing`: in an added temp file, a `[Test]` without `Timeout`, expected `FAIL`;
+       - `test-timeout.planted-over`: a `[Timeout(30_000)]`, expected `FAIL`;
+       - `test-timeout.planted-sleep`: a `Thread.Sleep` and a `Task.Delay(TimeSpan)`, expected `FAIL`;
+       - `test-timeout.planted-delay-exempt`: a `Task.Delay(delay, timeProvider, ct)`, expected `pass`;
+       - `test-timeout.baseline-readded`: in a temp history, the baseline file is deleted and then re-added with one
+         extra entry by a commit whose subject is not `feat: Goal 0007a`, expected `FAIL`;
+       - `test-timeout.allowlist-grow`: an entry not in the frozen literal is added to a temp copy of the baseline file,
+         expected `FAIL`;
+       - `test-timeout.baseline-bootstrap`: a temp copy whose baseline `commit` is not `a2763737`, or which contains an
+         entry the `a2763737` run does not report, expected `FAIL`;
+       - `test-timeout.docs-only`: a tree that adds no test file, expected `pass` (the must-fail for the empty-scope
+         regression).
+   - Egress 0 violations, read from the `test-egress` gate check.
+2. **R-SELFTEST cases at `pass`:**
+   - `source-literal-guard.<rule>` for every rule in `.harness/source-literal-rules.json`;
+   - the comment and identifier non-findings;
+   - `.empty-scope`, `.parse`, `.roslyn-behind`, `.unbound`, `.generator-failed`, `.sdk-mismatch`;
+   - `number-format.<form>` for `sb.Append(d)`, `$"{d}"` and `"x" + d`;
+   - `adapter-count.second-adapter`;
+   - `parsers-only.<file>` for every added or modified harness, test and tool file, plus `parsers-only.planted-regex`
+     and `parsers-only.planted-regex-modified` (a regex inserted into a new member of an existing `.harness/*.fs`
+     file in a temp copy, expecting `FAIL`);
+   - `evidence-clauses.path-outside` (item 6);
+   - `self-test.zero-match` (a zero-match filter exits 1).
+
+   **Expected list (contract literal).** `docs/evidence/0007a-canonical-ir-chat-translation/selftest-expected.json` is
+   written by hand from this item and committed. It is never generated from the harness. It holds:
+   - the exact names `source-literal-guard.<id>` for the rule ids `chatwire-max-tokens`, `chat-extension-literal`,
+     `gpt5-literal`, `pending-text`, `removed-symbol`, `issue-path-root`, `number-format`, `adapter-count` and
+     `test-timeout`;
+   - `.comment`, `.identifier`, `.empty-scope`, `.parse`, `.roslyn-behind`, `.unbound`, `.generator-failed`,
+     `.sdk-mismatch` and `.clean`;
+   - the three `number-format.<form>` names, `adapter-count.second-adapter`, `parsers-only.planted-regex`,
+     `parsers-only.planted-regex-modified`, `test-timeout.planted-missing`, `.planted-over`, `.planted-sleep`,
+     `.planted-delay-exempt`, `test-timeout.docs-only`, `test-timeout.allowlist-grow`, `test-timeout.baseline-bootstrap`,
+     `test-timeout.baseline-readded`,
+     `evidence-clauses.path-outside` and `self-test.zero-match`.
+
+   For `parsers-only.<file>`, the expected file set is `git diff --name-only -z --diff-filter=AM <merge-base> C`
+   (NUL-split), restricted to `.harness/`, `tests/` and `tools/`; it is never taken from the harness registry.
+   - Added files are checked whole.
+   - For a **modified** file, the check covers the members it adds or changes. FCS and Roslyn compare the member set
+     at `<merge-base>` with `C`, and only new or changed members are checked.
+   - Existing regex use in untouched members of existing guards is exempt: it is the follow-up named under
+     "Design-doc edits". 0007b uses the same rule.
+
+   `SelfTestCoverageTests` (CodecTests, STJ) asserts that every literal name and every derived `parsers-only` name is
+   present with `pass` in the `selftest.json` from the CI run of commit `C` (item 6). The check is the literal list
+   being a subset of the results. Mutation row: removing one rule from `source-literal-rules.json` makes the test fail.
+
+   `self-test --list-expected` may exist only as a cross-check. No `corpus-guard.*` case exists in this goal.
+3. **Filtered counts (R-COUNTS; CodecTests unless marked; each at least):**
+   - `AnthropicToChatRequest*` **45**: every request-side matrix row and probe case, plus the J.1 depth cases;
+   - `AnthropicToChatResponse*` **18**;
+   - `AnthropicToChatStream*` **22**;
+   - `WireSelector*` **20**: Messages and Chat clients, every rule branch;
+   - `FidelityLists*` **6**: completeness plus each list;
+   - `RequestBufferLease*` **5**;
+   - `CorpusTests` **28**: one per synthetic case. The class also asserts that its case count equals the number of
+     request files in `messages/synthetic/`;
+   - `SyntheticCorpusLayout*` **2**;
+   - `TranslationOracleProvenance*` **3**;
+   - `DeprecatedFieldFixture*` **2**, one per fixture tree: `AnthropicToChat` and synthetic `Corpus` (S5 is covered
+     by the S5 smoke check);
+   - `PendingTextFixture*` **1**;
+   - `MatrixCoverage*` **3**, one per matrix table;
+   - `EvidenceClauses*` **1**;
+   - `SelfTestCoverage*` **1**;
+   - `SmokeExpected*` **1**, `CountThresholds*` **1**, `HarnessBaseline*` **2**;
+   - `MutationPlan*` **1**;
+   - `JsJson*` **70**;
+   - HostTests `MessagesTranslatedParity*` **16**;
+   - HostTests `TranslationOracleProvenanceHost*` **1**.
+
+   **AOT parity.** For every tier-1 RID, the `@total` and `@passed` values from the CodecTests TRX of the JIT run equal
+   those from the TRX that the AOT test executable writes under `test --aot`. If `AotTests.fs` does not yet pass
+   `--report-trx` to that executable, this goal adds it. IR, decoders, encoders, selector, lease and JS serializer
+   tests are all CodecTests.
+4. **Behavior checks (each is a test in item 3 or a smoke case):**
+   - **Matrix coverage.**
+     - `probes/parse-matrix-rows.ts` parses ghc-proxy's `docs/anthropic-translation-matrix.md` with mdast and GFM
+       tables. It writes `Fixtures/AnthropicToChat/matrix-rows.oracle.json` as `[{table, row, outcome}]`, plus the user
+       `document` row the doc omits. Like every oracle, the file is manifest-listed.
+     - Every fixture `meta.json` names `matrixRow`.
+     - `MatrixCoverageTests` parses both files with STJ and asserts:
+       - every row has at least 1 fixture with the same Exact/Lossy/Unsupported outcome;
+       - Lossy fixtures assert an effect counter;
+       - Unsupported fixtures assert the 400 and 0 upstream calls.
+     - The evidence table is generated from the same JSON.
+   - **Adapter count.**
+     - `source-literal-guard` rule `adapter-count` uses the Roslyn semantic model, not reflection. It counts the
+       non-abstract types in `Features/*Protocol` that implement the inbound adapter interface and those in
+       `Features/*Wire` that implement the outbound wire interface. This PR names both interfaces in canonical-ir.md
+       section 2.
+     - It asserts exactly one type per implemented client protocol (Chat, Messages[, Responses]) and exactly one per
+       implemented wire.
+     - The self-test case `adapter-count.second-adapter` (item 2) plants a second adapter.
+   - **Smoke.**
+     - `dotnet fsi build.fsx smoke --json <path>` exits 0 on every tier-1 RID. The goal adds `--json` with the
+       R-SELFTEST shape.
+     - The parsed file has these cases at `pass`:
+       - every name in `docs/evidence/0007a-canonical-ir-chat-translation/smoke-expected.json`. That contract literal
+         is committed by hand: it holds the exact smoke case names of the `a2763737` case table in
+         `.harness/Smoke.fs`/`SmokeChat.fs`, read once and committed, plus the four new cases below.
+         `SmokeExpectedTests` (CodecTests, STJ) asserts that each name is present with `pass` in the parsed smoke JSON
+         from CI;
+       - `s5-messages-chat-only-upstream-body`: the captured upstream body equals `upstream.chat.json` (canonical) and
+         carries `max_completion_tokens`;
+       - `s5-messages-chat-only-client-events`: the client's Anthropic event list equals the expected list;
+       - `messages-responses-only-pending-400`;
+       - `messages-chat-responses-pending-400`.
+   - **Analyzer rules instead of grep.** Each r2 grep is replaced by an analyzer rule with a proven `a2763737` baseline
+     (J.10 and "Starting point"). The rule counts are read from the `source-literal-guard` JSON output (`out.json`)
+     and recorded in the evidence as JSON. Head values:
+
+     | Rule | Head |
+     |---|---|
+     | `chatwire-max-tokens` | 0 |
+     | `pending-text` | 0 (from 1) |
+     | `PendingTextFixtureTests` | 0 (from 1) |
+     | `removed-symbol` | 0 |
+     | `chat-extension-literal` | 0 |
+     | `gpt5-literal` | 0 |
+     | `issue-path-root` | exactly the 3 baseline sites (0007c drives it to 0) |
+     | `number-format` | sites only in allowlisted members |
+
+     The r2 OS-check grep is covered by `platform-guard` with 0 findings in `gate --json`. `platform-guard` is still
+     regex-based on `main`, so the evidence lists it as resting on a guard not yet migrated (audit cross-cutting 4).
+   - `DeprecatedFieldFixtureTests` is green over every `*.out.chat.json` tree and S5.
+5. **Test quality (binding).** One mutation id per right-hand-column entry below, plus one per shared chat member
+   (section D).
 
    | Area | Proof tests (inputs) | Mutation each must catch |
    |---|---|---|
@@ -1011,148 +1066,320 @@ Linux-only with enforced no-egress (operator Q3); there is no Windows/macOS or e
    | Stream | text; thinking then text; tool args before id; parallel lanes; text after tool (stop order); lane never started; usage-only first chunk; trailing usage; multi-choice; finish then content; `[DONE]` only; no `[DONE]` (EOF finalization, `length`); unknown finish; mid-stream error, timeout error, bad JSON frame; client abort; frames split across segments | `message_start` on usage-only chunk; buffered args lost; blocks closed in order; error closes blocks; ping emitted; EOF not finalized |
    | Lease | early dispose -> `ObjectDisposedException` from `ConversationText` read (Release and AOT); dispose once after commit; no handler rents | generation check removed; double dispose; handler still owns buffer |
    | Fidelity lists | completeness; each semantic entry 400 + 0 calls; each ignored entry counted | field silently dropped; semantic entry ignored |
-   | Corpus | every case vs its ghc-proxy oracle; manifest fields; guard self-test per content class and manifest field; redactor identity on a clean body | as Fidelity; corpus oracle byte edited; capture byte edited (manifest sha); guard class removed (self-test case FAIL->PASS); `enforcement.method` check removed; JSON unescaping skipped (escaped plant passes) |
-   | Analyzer guards (J.10) | each `source-literal-guard` rule vs its baseline and a planted hit; comment/identifier non-findings; empty scope; parse, roslyn-behind, unbound and generator-failure plants; each `number-format` form; `parsers-only` planted regex; `adapter-count` planted second adapter | rule matches text instead of syntax (comment plant fails); `issue-path-root` accepts a parameter element; empty-scope check removed (vacuous pathspec passes); `adapter-count` off by one; unbound node skipped instead of reported; generators not run (bind errors reappear); interpolation form dropped from `number-format` |
-   | Prose (Q4) | filler byte length equals `originalBytes`; shape, block count and `cache_control` unchanged; structural fields byte-equal to the raw capture inside the sandbox; prose plants | filler length off by one; `cache_control` dropped from a replaced block; a tool `description` left verbatim; `prose-unlisted` threshold check removed |
+   | Synthetic corpus | every synthetic case vs its ghc-proxy oracle; layout (synthetic only, `source` label) | corpus oracle byte edited; `source` label removed from one `meta.json`; a file planted under `messages/claude-code/` |
+   | Analyzer guards (J.10) | each `source-literal-guard` rule vs its baseline and a planted hit; comment/identifier non-findings; empty scope; parse, roslyn-behind, unbound and generator-failure plants; each `number-format` form; `parsers-only` planted regex; `adapter-count` planted second adapter | rule matches text instead of syntax (comment plant fails); empty-scope check removed (vacuous pathspec passes); `adapter-count` off by one; unbound node skipped instead of reported; generators not run (bind errors reappear); interpolation form dropped from `number-format` |
    | Oracle provenance | each tree vs manifests; each generator | one oracle byte edited by hand (sha mismatch); a generator whose ghc-proxy import is removed; a fixture not named in any manifest |
+   | JS serializer (J.4) | number table; key-order table; surrogates | `"R"` used for integers; integer-like keys not hoisted; exponent written `E+`/`e-07` |
+   | Harness clauses | zero-match self-test filter; count below threshold; TRX with `@failed` > 0; evidence path outside the allowed set; threshold literals; self-test literal list | zero-match filter exits 0; `trx-counts` threshold compare inverted; `@failed` ignored; `evidence-clauses --verify` path check removed; a threshold lowered in `count-thresholds.json`; one rule removed from `source-literal-rules.json` (`SelfTestCoverageTests` red); `test-timeout` rule removed (plant passes); `parsers-only` skips modified files (modified plant passes); baseline subset check removed (grow plant passes); bootstrap re-run skipped (bootstrap plant passes); adding-commit subject check removed (readded plant passes); one finding kind dropped (its `planted-*` case passes); `test-timeout` scope narrowed to added files (docs-only plant goes red) |
+
+   - `probes/parse-mutation-plan.ts` parses this table and the evidence mutation table with mdast + GFM and writes
+     `mutation-plan.json` (`[{area, entry, id, result}]`).
+   - `MutationPlanTests` parses it with STJ and asserts two things: every entry has an id, and every `result` is
+     `caught`.
+   - `not run` is allowed only with a `reason` field. The test counts those entries, and the evidence lists them. A
+     count above 10% of the entries fails the test.
+6. **Evidence.** The evidence is `docs/evidence/0007a-canonical-ir-chat-translation.md` plus its directory, in the
+   0002c canonical layout. `evidence-guard` passes.
+   - **Mutations.**
+     - Mutations are recorded only on committed SHAs, one per run, never on a dirty tree. Every `commit:` line
+       satisfies `git merge-base --is-ancestor <sha> HEAD` (exit code only).
+     - After any rebase or merge of `main`, rows whose commit is no longer an ancestor, or whose mutated line
+       changed, are re-recorded on the new head.
+     - Logs follow AGENTS.md (0002c): `dotnet test ... --treenode-filter "/*/<Namespace>/<Class>/*" --output detailed`
+       for TUnit, and `self-test --filter <case> --json <path>` for harness cases. For a harness case, the red and
+       green status is the parsed `status` of that case, and the JSON file is committed beside the log.
+   - **Clause map.**
+     - `clauses.json` (`[{clause, testFqn | command}]`) covers every Done-when bullet and J.1-J.10.
+     - The CI test steps publish TRX and `selftest.json` as artifacts.
+     - `dotnet fsi build.fsx evidence-clauses --trx <dir>` runs on the artifacts of the CI run for the last code commit
+       `C`. It parses them with `XDocument` and STJ and writes `clauses.check.json`
+       (`{commit: C, runId, entries: [{clause, testFqn, outcome}]}`).
+     - `EvidenceClausesTests` asserts that every clause has at least 1 entry and that every FQN is `Passed`.
+   - **Evidence-only commits after `C`** (replaces r5's reviewer `git diff` check).
+     - `dotnet fsi build.fsx evidence-clauses --verify` exits 0 on the PR head.
+     - It checks that `C` is an ancestor of `HEAD` (exit code of `git merge-base --is-ancestor`).
+     - It runs `git diff --name-only -z C HEAD`, splits the output on NUL, and asserts that every path is under
+       `docs/evidence/`, is `goals/0007a-canonical-ir-chat-translation.md`, is `docs/design.md`, or is
+       `.harness/evidence-frozen.txt`. The comparison uses path segments, with no pattern matching.
+     - The self-test case `evidence-clauses.path-outside` plants a `src/` path and expects exit 1.
+     - This check runs on the PR head before the squash merge; it is not a test in the suite.
+   - **Judging artifact.** The evidence includes:
+     - `gate --json`, `selftest.json`, `counts.json` and the smoke JSON;
+     - the PR CI run id;
+     - `mutations/` and `probes/` (including `*.manifest.json`, `generators.check.json` and `regenerate.json`);
+     - `clauses.json` and `clauses.check.json`;
+     - the analyzer rule baselines and head counts;
+     - the micro-benchmark numbers (recorded, no threshold).
+   - **Merge.** The squash title is `feat: Goal 0007a <title> (#N)`. `Done` becomes the first word of `Status:` and
+     of the goal-table cell. `0007a-canonical-ir-chat-translation` is appended to `.harness/evidence-frozen.txt`.
+7. **Constraints that must hold.** Messages requests for these models are served via Chat:
+   - chat-only models;
+   - unknown models;
+   - family ids whose default is not native-eligible.
+
+   The pending 400 narrows to exact or normalized `/responses` models. Every 0001-0006 smoke case stays green, and
+   0006's native family routing pins are unchanged. `count_tokens` keeps 0006's Anthropic 404, with delta
+   `messages-count-tokens-pending`. Chat keeps `SseFieldRule.Spec`. There is no fidelity claim about real Claude Code
+   requests.
+8. **Failure control.**
+   - **Stop at the start** and report if any of these holds:
+     - ghc-proxy `ee0b3d5` cannot be checked out clean;
+     - the SDK's Roslyn or FCS cannot be hosted as J.10 specifies;
+     - `eb4bd07` (`refs/wip/g0007-sol-1`) cannot be resolved on the implementer host. Publishing it, for example as
+       a branch, is an operator action. The ref is not part of any pass condition.
+
+     After the start, take and record reversible defaults.
+   - If the IR outline cannot express a matrix row without a loss ghc-proxy avoids, change canonical-ir.md in the same
+     PR and say why. Never add a pair-specific shortcut; the `adapter-count` rule fails on one.
+   - The oracle wins. Break from it only for decisions 7 or 15 or for a malformed frame, with a named delta.
+   - If a J.10 analyzer cannot reproduce its `a2763737` baseline, fix the analyzer. Never fall back to a text match.
+   - Rows are never thinned to fit the window. If 0007a overruns, stop and report what is done and what is left.
+   - End with a report that pairs each Done-when item with its evidence (`clauses.check.json` and the JSON files
+     above).
+9. **Size and cut line.**
+   - **Estimate.** From scratch about 15 h:
+     - IR + lease 2.5 h;
+     - decoder 2.5 h;
+     - chat encoder + shared shaping 2 h;
+     - response + stream codecs 3 h;
+     - selector + lists 1.5 h;
+     - generators + provenance 1.5 h;
+     - JS serializer 0.5 h;
+     - analyzers 1 h;
+     - mutations 3 h, with no corpus or prose rows.
+   - **From the snapshot.** The snapshot already holds most of that code, and 551 of 552 of its CodecTests scope pass.
+     So the remaining work is about 10-12 h:
+     - remove the 0007b files;
+     - add the R-COUNTS, R-SELFTEST and smoke JSON plumbing and `evidence-clauses --verify`;
+     - re-run every proof on this goal's commits;
+     - record the mutations;
+     - get CI green.
+   - **Cut line, fixed now** (it is not contingent):
+     - J.3 moves to 0007c: the 3 `issue-path-root` fixes and the nested-path fixtures. The count-mode nested paths go
+       to 0007d.
+     - J.5 for the Messages validator moves to 0007c: the `ValidatorBoundary` 39 Messages-mode cases and the
+       `ValidateInteger` sweep. 0007c then covers J.5 for both validators.
+     - The snapshot's validator edits move with them (split note).
+     - Nothing else moves. If 0007a still overruns, stop and report; do not cut further rows.
+
+## Out of scope
+
+- Messages -> Responses and every Responses member of the IR (0009).
+- Responses <-> Chat, D6 cross-wire reach and the round-trip property (0010).
+- The recorded Claude Code corpus, the capture workflow, `corpus-guard` and the capture mock mode (0007b).
+- count_tokens, the tokenizer and the Chat SSE field rule (0007d).
+- The vocabulary matrix, legacy JS-number sites, J.3 and J.5 (0007c).
+- `modelRewrites`, compact small-model routing, D5 on other scopes and overload fallback (0011, 0012).
+- Queue and retries (0012).
+- `RequestActivity` (0016).
+- `anthropic-version` adoption (0006c).
+- M365 (0019b).
+- `bench macro` and `equivalence` (0022).
+- Retrofitting sha256 manifests onto 0006 fixture trees this goal does not edit.
+## Design-doc edits this goal makes (same PR)
+
+- **canonical-ir.md, section 3.**
+  - The buffer lease check runs in every build (a generation compare), not only in "debug builds".
+  - IR members land per goal (list above).
+  - Add the outline name -> type name mapping table (section A): `Conversation` prefix, unique union member suffixes,
+    `JsonText` -> `ConversationText`, fixture `json-text-escapes` -> `conversation-text-escapes`.
+  - Add `ConversationStopReason.Unmapped`.
+  - `TranslationFailure` row: request side 400 `translation_error` with `code` and no `param`; response side 502
+    `type:"error"` with no `code`.
+  - Add the JS serialization rule for re-serialized JSON (`Kernel/JsJson`).
+- **canonical-ir.md, section 4.**
+  - Restate fidelity rules 1-3 as `WireSelector`, with the Messages order including the 0009 pending step (no interim
+    Chat route).
+  - `SemanticFieldList` and `IgnoredFieldList` are seeded with reasons.
+  - Legacy `output_format` on the chat path is the format 400.
+  - Family ids select on the unmapped id (chat even when the default advertises `/responses`).
+  - The field lists are seeded from ghc-proxy's normalizer and synthetic cases. The recorded Claude Code corpus that
+    extends them is 0007b. canonical-ir.md:215 ("Claude Code, Codex, Cursor and `ghc-search`") is narrowed:
+    Codex/Cursor/`ghc-search` move to 0009/0010.
+  - Add the dated note on Chat `user` (section D).
+- **canonical-ir.md, section 5.** The translated path uses the shared chat shaping members (named). `top_k` is allowed
+  on the translated encoder only. The Chat wire SSE rule is unchanged (0007d changes it).
+- **canonical-ir.md, section 2.** The inbound adapter and outbound wire interface names that `adapter-count`
+  resolves.
+- **canonical-ir.md, sections 6 and 7.**
+  - Anthropic stream encoder rules: no ping, the error event, non-monotonic stops.
+  - The round-trip property moves to 0010.
+  - Fixture families of section I.
+  - The `adapter-count` rule (Roslyn, not reflection).
+  - JSON provenance manifests.
+  - "Throws" is tested on every executor.
+- **parity-matrix.md.**
+  - Rows Messages -> Chat, path selection and usage mapping (Chat) get a status.
+  - Delta `messages-non-native-pending` is renamed and narrowed to `messages-responses-pending`.
+  - New delta `messages-chat-no-choices`.
+  - `legacy-upgrade` notes the chat-path format 400.
+  - `messages-family-native` text: "kept in 0007a; no live test available".
+  - `messages-count-tokens-pending` stays.
+- **slice-map.md and slice-dependencies.**
+  - New: `Kernel/Conversation`, `Kernel/JsJson`, `WireSelection`.
+  - New edges: `CopilotChatWire -> Kernel/Conversation` and `AnthropicMessagesProtocol -> Kernel/Conversation`.
+    Kernel is exempt in `SliceDepsGuard.fs:30`; they are listed for readers.
+  - Existing edge: `GenerativePipeline -> WireSelection`.
+  - Every new edge is named in the PR body (0008 r1 P3-3).
+- **harness-and-ci.md.**
+  - New commands, none of them in `gate`: `oracle-regen --check`, `evidence-clauses --trx|--verify`, `trx-counts`,
+    `self-test --json|--list-expected`, `smoke --json`.
+  - `source-literal-guard` in the guard list, with its child-process analyzer hosting.
+  - `harness-compile` covers `.harness/analyzers/Ghcp.HarnessAnalyzers.fsproj`.
+  - `parsers-only` self-test cases and the parsers-only rule (J.10) for new automation.
+  - CI test steps publish TRX and `selftest.json`.
+  - No corpus rows (0007b).
+- **aot-and-dependencies.md.**
+  - Add a note (not a package row) that the harness analyzers use the SDK-shipped Roslyn
+    (`<RoslynTargetsPath>/bincore`) and FCS (`<sdk>/FSharp`) in a child `dotnet fsi`.
+  - Line 503: `JsonText` escapes -> `ConversationText` escapes.
+- **performance.md.** The S5 files exist.
+- **Retarget references from the stub rename to 0007d** (the split already made these edits; the 0007a PR keeps
+  them):
+  - aot-and-dependencies.md:29 ("verified in Goal 0007d (D3)");
+  - canonical-ir.md:721;
+  - parity-matrix.md:16 and :184;
+  - design.md D3.
+  The 0007a evidence doc says count_tokens is 0007d. goals/0009 now requires 0007a.
+- **design.md.** At merge the goal-table cell for 0007a becomes `Done`.
+- **Follow-ups (`briefs/follow-ups.md`).** Existing regex-based harness guards (15 `.harness/*.fs` files reference
+  `Regex` on `a2763737`) are candidates for parser rewrites under the owner rule. They are not in this goal.
+
+## Deferred contract text (referenced by 0007c and 0007d; not part of 0007a)
+
+The sections below are kept verbatim from r5 so the 0007c and 0007d stubs keep a stable anchor. They are **not**
+0007a scope. When 0007c or 0007d is activated, its owner copies the bullets it needs into its own file and applies
+R-COUNTS and R-SELFTEST to them, as 0007a does.
+
+#### F. `POST /v1/messages/count_tokens` (`MessagesCountTokens` slice; Part B)
+
+- `MessagesCountTokensEndpoint` maps `/v1/messages/count_tokens` and its trailing-slash form; the 0006 validator in
+  count mode (`max_tokens` optional, `param:"anthropic.messages.count_tokens"`); Anthropic dialect; no upstream call.
+  `/v1/messages/count_tokens` joins the ordinal generative path list (`src/Ghcp/Hosting/GhcpApplication.cs:141-142`) so case variants
+  get ghc-proxy's answer. Expected (review r1 probe, regenerated by the implementer with `createServer`):
+  `/V1/MESSAGES/COUNT_TOKENS` and `/v1/messages/count_tokens//` both answer 404
+  `{"error":{"message":"Unknown endpoint. Check the request path.","type":"not_found_error"}}`.
+- Counting over the decoded `ConversationRequest` through the Chat request encoder in token-count mode (no
+  `stream_options`, no `copilot_cache_control`), so there is no second Anthropic counting path; the formula, constants,
+  built-in split, `claude-code`/`mcp__` rule, overheads and factors exactly as pinned; family by `requestedModel`
+  (dash/dot result before family mapping); the model for counting is the Messages-scope resolution, and
+  `Model == null` -> the unknown-model 400. `service_tier` -> the translation 400; a format is counted, not rejected.
+  Every `JSON.stringify` input of the formula goes through the JS serializer (section J.4).
+- **Tokenizer (D3).** First choice `Microsoft.ML.Tokenizers` + `.Data.O200kBase` + `.Data.Cl100kBase` (row exists in
+  aot-and-dependencies.md:29). Gate: 0 IL2xxx/IL3xxx warnings on all three RIDs and token-id equality with
+  `gpt-tokenizer` on the generated corpus oracle. Any AOT warning or mismatch switches to the in-repo `TiktokenRanks`
+  reader over embedded rank files (data, LOC-exempt); no suppression. Loaded lazily on first count. Other encodings
+  fall back to o200k with an effect (existing delta `tokenizer`). The published binary-size delta per RID is
+  recorded (before/after file length of the published executable).
+
+#### G. Chat SSE field rule (Part B)
+
+ghc-proxy parses every chat upstream stream with `fetch-event-stream` (`copilot-client.ts:30,263-265`). `CopilotChat`
+switches to `SseFieldRule.FetchEventStream` for both the passthrough (`CopilotChatResponseShaper.cs:58`) and the
+translated path (the rule is per wire), closing the 0006 follow-up (`briefs/follow-ups.md:4`).
+`StreamUsesSpecFieldRuleForChat` is updated, not deleted, to the generated ghc-proxy output and renamed for the new
+rule. Edge cases pinned with generated oracle fixtures through the 0005 chat passthrough and the new decoder:
+`data:  {..}` (whole whitespace run), `data:\u00A0[DONE]`, bare `data` line ignored, ` data:` ignored,
+`data: [DONE] ` with a trailing space (not the done marker in ghc-proxy: `JSON.parse` fails -> unprojectable on
+passthrough, error event on translated), data-less `retry`/`id` events (0006 r1 P3-1). 0005 chat fixtures stay green
+or carry a regenerated oracle.
+
+#### Part B and Part C Done-when rows (r5)
+
+     - Part B: `"/*/*/MessagesCountTokens*/*"` >= **30** (oracle-equal cases) and HostTests
+       `"/*/*/CountTokensRoute*/*"` >= **8**; `"/*/*/Tokenizer*/*"` >= **6**; `"/*/*/ChatSseFieldRule*/*"` >= **8**;
+       count-mode `ValidatorBoundary` >= **39** (13 x 3);
+     - Part C: `"/*/*/RewriteVocabularyMatrix*/*"` >= **1296** (9 depths x 4 shapes x 36 members at `a2763737`:
+       `JsonRewriteOpKind` 10 + `JsonPatchPredicate` 12 + `JsonSubtreeProducer` 12 + `JsonStringTransform` 2); the test
+       asserts its generated case count equals `9 * 4 * (sum of Enum.GetValues lengths)`, so a new member raises the bar
+       automatically; Chat sibling `ValidatorBoundary` >= **65** (13 x 5 integer fields, J.5).
+
+   | Area | Proof tests (inputs) | Mutation each must catch |
+   |---|---|---|
    | Vocabulary matrix (J.1/J.2; Part C) | every member x depth x shape; throws on both executors | one `EnsurePathCapacity` call removed (array frame); DOM predicate arm deleted; streaming arm made silent for an unimplemented member |
    | JS serializer (J.4) | number table; key-order table; surrogates; (Part C) marker and clamp sites through `JsNumberText` | `"R"` used for integers; integer-like keys not hoisted; exponent written `E+`/`e-07`; (Part C) one legacy site reverted to `ToString("0")` |
    | Validator boundary (J.3/J.5) | nested-path fixtures; unsafe-int set per field and mode; (Part C) Chat sibling set | early return after unsafe `too_small`; nested helper writes `[property]`; (Part C) Chat early return |
    | count_tokens (B) | the 13 probe values + >= 17 more (system blocks, tool_result arrays, search_result, documents, tool_reference rejected, `name` keys, cl100k model, unknown encoding fallback, `service_tier` 400, format counted, unknown model 400, family id counted on default, dash id, trailing slash, case variant path, `messages: []` 400 details, enum/non-string parameter values) | factor by resolved instead of requested model; overhead added with `claude-code` + `mcp__`; `Math.round` replaced by banker's rounding; priming dropped; builtin calibrated before rounding; parameter value stringified with .NET format |
    | Tokenizer (B) | token ids equal `gpt-tokenizer` for o200k and cl100k on the corpus strings; lazy load; fallback effect | wrong encoding selected; eager load |
    | Chat SSE rule (B) | the pinned edges on passthrough and translated | Spec rule kept on Chat |
+   | Validator boundary (J.3, 0007c) | nested-path fixtures | `issue-path-root` accepts a parameter element |
 
-2. **Judging artifact.** `gate --json`, `self-test` output, PR CI run id, `docs/evidence/0007-canonical-ir-chat-translation.md`
-   with `0007-canonical-ir-chat-translation/` (`mutations/`, `probes/` incl. `*.manifest.json`,
-   `generators.check.json` and `regenerate.json`, `clauses.json` + `clauses.check.json`, the capture workflow run id
-   or local enforcement record, `cli-install.json`, the capture log), the committed
-   `Fixtures/Corpus/corpus-manifest.json` (single home of `producer` and `enforcement`), fixture trees, S5 smoke
-   output, micro-benchmark numbers (recorded, no threshold), tokenizer AOT/size record, analyzer rule baselines and
-   head counts, vocabulary-matrix case count (Part C).
-3. **Failure control.**
-   - If the IR outline cannot express a matrix row without a loss ghc-proxy avoids, change canonical-ir.md in the same
-     PR and say why; never a pair-specific shortcut (the adapter-count test fails on one).
-   - Any AOT warning or token mismatch from `Microsoft.ML.Tokenizers` switches to the in-repo rank reader; no
-     suppression.
-   - Oracle wins; break only for decisions 7/15 or a malformed frame, with a named delta.
-   - If `claude -p` cannot run against the capture server (CLI change, auth gate), stop section H and report; do not
-     substitute synthetic requests for the >= 40 recorded ones. If `claude -p` requests any path the script does not
-     serve, the run fails and lists the path. If the driver's enforcement checks fail (not Linux, uid 0, a non-loopback
-     interface up, `192.0.2.1:9` reachable), nothing is recorded; there is no fallback to env-var isolation.
-   - If a J.10 analyzer cannot reproduce its `a2763737` baseline, fix the analyzer; never fall back to a text match.
-   - **Cut line (pre-agreed; review r1 P2-6 accepted with one deviation).** Three parts, each mergeable alone; cut
-     order C, then B.
-     - **Part A** = sections A-E, H, I, and J as follows: J.1 second half (the new request decoder's depth fixtures);
-       J.2 for the IR encoders and `ConversationStreamEvent` kinds; J.3 whole (all three `issue-path-root` sites,
-       including the two in `OpenAiChatRequestValidator`, because `source-literal-guard` requires 0 on the head and the
-       fix is three call sites); J.4 `Kernel/JsJson` (`JsJsonWriter`, `JsNumberText`, the `JsJson` oracle tables) and
-       its use by every new translation and count path; J.5 for the Messages validator; J.6-J.10.
-     - **Part B** = sections F and G (count_tokens incl. its count-mode validator fixtures, tokenizer, Chat SSE rule).
-       Cut target `goals/0007b-count-tokens-tokenizer.md` (Ready, prerequisite 0007).
-     - **Part C** = hardening of code that predates 0007: J.1 first half (`RewriteVocabularyMatrixTests`, 1,296 cases,
-       and the `EvaluateArrayPredicate` stream/DOM fix); J.2 for the `JsonRewrite` vocabulary members; the J.4
-       retrofit of `SubagentMarkerValue.JsNumber`, `JsonRewriteProducers.ClampNumber` and
-       `JsonRewriteStream.TryClampNumber` (and 0008's `FormatJsNumber` if merged); the J.5 Chat (and Responses, if
-       merged) sibling sweep. Cut target `goals/0007c-rewriter-number-hardening.md` (Ready, no prerequisite beyond
-       `main`; may merge before 0007; whichever lands first creates `Kernel/JsJson/JsNumberText`, the other reuses
-       it).
-     - Part A alone leaves `main` compliant: `count_tokens` keeps 0006's Anthropic 404 (delta
-       `messages-count-tokens-pending` stays); Chat keeps `SseFieldRule.Spec` (`StreamUsesSpecFieldRuleForChat`
-       unchanged, follow-up stays listed); if C is cut, the six legacy JS-number call sites (in the three members
-       above) are added to the `number-format` allowlist with reason `0007c`, and 0007c deletes those entries. Rows
-       are never thinned; if Part A overruns, stop and report.
-4. **Out of scope.** Messages -> Responses and every Responses member of the IR (0009); Responses <-> Chat, D6
-   cross-wire reach and the round-trip property (0010); `modelRewrites`, compact small-model routing, D5 on other
-   scopes, overload fallback (0011, 0012); queue and retries (0012); `RequestActivity` (0016); `anthropic-version`
-   adoption (0006c); M365 (0019b); `bench macro`/`equivalence` (0022); retrofitting sha256 manifests onto 0006 fixture
-   trees this goal does not edit.
-5. **Evidence plan** (`docs/evidence/0007-canonical-ir-chat-translation.md`, 0002c canonical layout).
-   - **Mutation evidence only on committed SHAs.** Code and tests are committed first; each mutation is recorded on
-     that clean commit (`commit:` = its SHA, true line numbers), one per run, never batched, never on a dirty tree;
-     evidence is committed after. Every `commit:` in a log must satisfy `git merge-base --is-ancestor <sha> HEAD` on
-     the PR head.
-   - **Re-record after any rebase or merge of `main`.** After a rebase or a merge commit, run `evidence-guard` on the
-     new head; every row whose commit is no longer an ancestor of the head, or whose mutated line differs between
-     its commit and the head, is re-recorded on the new head before review. `probes/regenerate.json` is
-     re-recorded on the final head.
-   - Logs `mutations/<id>.red.txt`/`.green.txt` (LF, UTF-8, <= 64 KiB / 600 lines, complete raw output, one run summary
-     per invocation), headers `commit:`/`command:`/`mutation:` + `- `/`+ ` or `restored:`; command `dotnet test
-     tests/<Project>/<Project>.csproj -c Release -p:RestoreLockedMode=true -- --treenode-filter
-     "/*/<Namespace>/<Class>/*" --output detailed --show-test-results all` (TUnit) or `dotnet fsi build.fsx self-test
-     --filter <case>` printing `PASS|FAIL <case>` (harness); table `| Id | Mutation | Test | Red log | Green log |
-     Result |` with fully qualified names copied from the red log. One id per right-hand-column entry of the
-     test-quality table plus one per shared chat member (section D): `probes/parse-mutation-plan.ts` parses this goal
-     file's test-quality table and the evidence mutation table with mdast + GFM and writes `mutation-plan.json`
-     (`[{area, entry, id, result}]`); `MutationPlanTests` parses it with STJ and asserts every entry has an id and a
-     `Result` other than `not run` unless a reason is given. `evidence-guard` passes.
-   - Matrix row -> fixture -> test table (generated from `matrix-rows.oracle.json`); clause map
-     `0007-canonical-ir-chat-translation/clauses.json` (`[{clause, testFqn | command}]`, J.1-J.10 and every Done-when
-     bullet). The CI test steps publish TRX (`--report-trx`, `Microsoft.Testing.Extensions.TrxReport`, already locked)
-     as run artifacts. `dotnet fsi build.fsx evidence-clauses --trx <dir>` runs on the TRX artifacts of the CI run for
-     the last code commit `C` (the run id is recorded), parses them with `XDocument`, and writes `clauses.check.json`
-     (`{commit: C, runId, entries: [{clause, testFqn, outcome}]}`). The evidence commit(s) after `C` may change only
-     `docs/evidence/**`, `goals/0007-*.md` and `.harness/evidence-frozen.txt`. `EvidenceClausesTests` parses both
-     files with STJ and asserts every clause id has at least 1 entry, every FQN is `Passed`, and `commit` is an
-     ancestor of `HEAD` (`git merge-base --is-ancestor`, exit code only). The reviewer checks that
-     `git diff --name-only C HEAD` stays inside those paths, the same rule as mutation `commit:` lines; there is no
-     "final CI run" input, so committing the evidence does not invalidate it. Corpus summary (counts per kind, expected
-     400s, lossy paths seen, `producer` and `enforcement.method` quoted from the manifest); adapter-count output;
-     probes with commands and manifests; tokenizer AOT/size record; JIT/AOT counts per RID; CI run id.
-   - Merge: squash title `feat: Goal 0007 <title> (#N)`; `Done` first word of `Status:` and the goal-table cell;
-     `0007-canonical-ir-chat-translation` appended to `.harness/evidence-frozen.txt` (0007b/0007c likewise if cut).
-6. **Mergeable alone.** Yes. Every 0001-0006 smoke case stays green; 0006's native family routing pins unchanged.
-   Behavior changes: Messages requests to chat-only/unknown models and to family ids whose default is not
-   native-eligible are served via Chat; the pending 400 narrows to exact/normalized `/responses` models; (Part B)
-   `count_tokens` served, Chat SSE field rule; (Part C) marker and clamp number text becomes JS-exact for >= 16-digit
-   integers and small exponents.
-   Size: Part A about 18 h + 4 h mutation recording (IR + lease 2.5 h, decoder 2.5 h, chat encoder + shared shaping
-   2 h, response + stream codecs 3 h, selector + lists 1.5 h, corpus workflow + server + driver + redaction + guard
-   3.5 h, generators + provenance + mdast/TS checkers 1.5 h, JS serializer 0.5 h, `source-literal-guard` +
-   `parsers-only` 1 h); Part B about 5.5 h (counter 2 h, tokenizer + AOT/size 1.5 h, SSE rule 0.5 h, count-mode boundary
-   fixtures 0.5 h, evidence 1 h); Part C about 4 h. Part A is the long pole; the cut line is expected to be used
-   unless the run is fast.
+#### Part B and Part C items not in the tables above (r5, restored by split review r1 P3-5)
 
-## Design-doc edits this goal makes (same PR)
-
-- **canonical-ir.md section 3:** buffer lease check in every build (generation compare), not "debug builds"; IR
-  members land per goal (list above); outline name -> type name mapping table (section A: `Conversation` prefix,
-  unique union member suffixes; `JsonText` -> `ConversationText`, fixture `json-text-escapes` ->
-  `conversation-text-escapes`); `ConversationStopReason.Unmapped`; `TranslationFailure` row: request 400 `translation_error` + `code`,
-  no `param`; response-side 502 `type:"error"`, no `code`; JS serialization rule for re-serialized JSON (`Kernel/JsJson`).
-- **section 4:** fidelity rules 1-3 restated as `WireSelector` with the Messages order including the 0009 pending
-  step (no interim Chat route); `SemanticFieldList`/`IgnoredFieldList` seeded with reasons; legacy `output_format` on
-  chat = format 400; family ids select on the unmapped id (chat even when the default advertises `/responses`); the
-  corpus is the recorded Claude Code corpus + synthetic cases (canonical-ir.md:215 "Claude Code, Codex, Cursor and
-  `ghc-search`" narrowed; Codex/Cursor/`ghc-search` move to 0009/0010); dated note on Chat `user` (section D).
-- **section 5:** translated path uses the shared chat shaping members (named), `top_k` allowed on the translated
-  encoder only; Chat wire uses `SseFieldRule.FetchEventStream` (Part B).
-- **section 2:** the inbound adapter and outbound wire interface names that `adapter-count` resolves.
-- **section 6/7:** Anthropic stream encoder rules (no ping, error event, non-monotonic stops); the round-trip property
-  moves to 0010; fixture families of section I; adapter-count rule (Roslyn, not reflection); JSON provenance
-  manifests; vocabulary matrix at depth boundaries (Part C); "throws" tested on every executor.
-- **parity-matrix.md:** rows Messages -> Chat, path selection, usage mapping (Chat), `count_tokens` get status;
-  deltas: `messages-non-native-pending` renamed/narrowed to `messages-responses-pending`; new `messages-chat-no-choices`;
-  `legacy-upgrade` notes the chat-path format 400; `messages-count-tokens-pending` removed (Part B);
-  `messages-family-native` text: "kept in 0007; no live test available".
-- **slice-map.md / slice-dependencies:** `Kernel/Conversation`, `Kernel/JsJson`; `WireSelection`;
-  `MessagesCountTokens` (`-> AnthropicMessagesProtocol`, `-> CopilotChatWire`, `-> ModelResolution`,
-  `-> GenerativePipeline` only if it reuses the runner's lease); `CopilotChatWire -> Kernel/Conversation` and
-  `AnthropicMessagesProtocol -> Kernel/Conversation` (Kernel is exempt in `SliceDepsGuard.fs:30`, listed for readers);
-  `GenerativePipeline -> WireSelection` (exists). Every new edge is named in the PR body (0008 r1 P3-3).
-- **harness-and-ci.md:** commands `corpus-capture [--install-only]`, `oracle-regen --check`, `evidence-clauses --trx`
-  (goal 0007, none in `gate`); `corpus-guard` and `source-literal-guard` in the guard list, the latter with its
-  child-process analyzer hosting and `harness-compile` covering `.harness/analyzers/Ghcp.HarnessAnalyzers.fsproj`; `parsers-only` self-test
-  cases; the parsers-only rule (J.10) for new automation; workflow `corpus-capture.yml` (`workflow_dispatch` only,
-  install job with network, capture job in `unshare --net` + `setpriv`); CI test steps publish TRX.
-- **aot-and-dependencies.md:** tokenizer row outcome (package kept or rank reader) with size delta; a note (not a
-  package row) that the harness analyzers use the SDK-shipped Roslyn (`<RoslynTargetsPath>/bincore`) and FCS
-  (`<sdk>/FSharp`) in a child `dotnet fsi`; line 503 `JsonText` escapes ->
-  `ConversationText` escapes.
-- **performance.md:** S5 files exist. **design.md:** 0007 Ready; 0007b/0007c if cut; D3 resolved.
-- **follow-ups (`briefs/follow-ups.md`):** existing regex-based harness guards (15 `.harness/*.fs` files reference
-  `Regex` on `a2763737`) are candidates for parser rewrites under the owner rule; not in this goal.
+- **Part B smoke (0007d).** `count_tokens` on a fixed body returns the oracle number on every tier-1 RID.
+- **Part B AOT parity (0007d).** The token counter is in CodecTests, so the JIT and AOT counts must be equal.
+- **Part B design edits (0007d).**
+  - aot-and-dependencies.md: the tokenizer row outcome (package kept or rank reader) and the size delta.
+  - design.md: D3 resolved.
+  - parity-matrix.md: the `count_tokens` row gets a status, and `messages-count-tokens-pending` is removed.
+  - canonical-ir.md section 5: the Chat wire uses `SseFieldRule.FetchEventStream`.
+  - slice-map.md and slice-dependencies: `MessagesCountTokens` with edges `-> AnthropicMessagesProtocol`,
+    `-> CopilotChatWire` and `-> ModelResolution`, plus `-> GenerativePipeline` only if it reuses the runner's lease.
+  - harness-and-ci.md: none.
+- **Part C (0007c).**
+  - canonical-ir.md sections 6 and 7: the vocabulary matrix at depth boundaries.
+  - `RewriteVocabularyMatrixTests` may use `[Timeout(20_000)]`. Since it is a file 0007c adds, 0007c lists it in the
+    `test-timeout` allowlist of `source-literal-rules.json` with reason `0007c vocabulary matrix`.
 
 ## Change log
+
+- **r12 (2026-12-19, Opus).** Split review r6 (APPROVED). P3: the `git log -1 --format=%s%x00` carve-out, the
+  fix-on-touch rule for renamed baseline members, and the baseline heading reworded.
+- **r11 (2026-12-19, Opus).** Split review r5.
+  - P1-1: the Roslyn run is authoritative, with a 10% tolerance; the count is 1 sleep finding (4 exempt delays).
+  - P2-1: both test projects are restored and queried, at `HEAD` and in the bootstrap.
+  - P2-2: protection by the adding-commit bound, not `evidence-frozen.txt`; new `baseline-readded` plant.
+  - P3: `planted` split into four cases; the bootstrap runs only when the file is absent at `<B>`.
+- **r10 (2026-12-19, Opus).** Split review r4.
+  - P1-1: the frozen `test-timeout-baseline.json` with the measured counts (258 missing, 41 over, 5 delay sites).
+    `JsJsonTests` and `RequestBufferLeaseTests` must be fixed.
+  - P1-2: the frozen literal is the upper bound, plus a bootstrap re-run on `a2763737` for the first PR.
+  - P2-1: the subset check moved into `source-literal-guard`.
+  - P3-1: duplicated egress sentence removed.
+  - P3-2: `parse-aot-rows.ts`, with a manifest, regen and provenance.
+- **r9 (2026-12-19, Opus).** Split review r3.
+  - P1-1, option (a): `test-timeout` covers all of `tests/`, with a per-member `pre-0007a` allowlist that may only
+    shrink, plus must-fail plants.
+  - P3-1: the base is `origin/main`.
+  - P3-2: the allowlist is the union of changed `allowed-packages.json` files, empty otherwise.
+  - P3-3: the `parsers-only.planted-regex-modified` plant.
+- **r8 (2026-12-19, Opus).** Split review r2.
+  - P1-1: `HarnessBaselineTests` compares against the merge-base, uses an `allowed-packages.json` literal, and
+    requires a doc row for every added package.
+  - P2-1: `test-timeout` covers only test files this goal adds; the condition is corrected; the existing over-limit
+    sites are named as out of scope.
+  - P2-2: Stacking prerequisites updated.
+  - P2-3: `parsers-only` uses `--diff-filter=AM`, with member-level checks for modified files.
+- **r7 (2026-12-19, Opus).** Split review r1 (`g0007-split-review-r1.md`).
+  - P1-2: `selftest-expected.json` is a hand-written contract literal, and the `parsers-only` file set comes from
+    `git diff -z`.
+  - P2-2: rename constants listed, and references to 0007d retargeted.
+  - P2-8: `smoke-expected.json` literal.
+  - P2-9: `CountThresholdsTests` ties the thresholds to this file through mdast.
+  - P3-1: header.
+  - P3-3: `HarnessBaselineTests`, plus the `test-timeout` rule.
+  - P3-4: the `git -z` carve-out in J.10.
+  - P3-5 a-d: restored under "Deferred contract text".
+  - P3-8: the snapshot ref is recorded as local to the host (`eb4bd07`).
+  - P3-9: the behavior must-fail is named.
+  - 0007c and 0007d are Provisional, with prerequisites 0007a and 0007a+0007c.
+- **r6 (2026-12-19, Opus).** Split, applying audit R-0007, R-SELFTEST and R-COUNTS and the operator decision
+  (coordinator msg_f5f82fd0f2fd).
+  - **What changed.**
+    - The file is renamed from `0007-...` to `0007a-...`.
+    - Section H is now synthetic fixtures only, labelled `synthetic`, with no fidelity claim about real traffic.
+      Capture, the guard, prose redaction and the 40/50 minimums move to `0007b-real-request-corpus.md`.
+    - Part B moves to `0007d-count-tokens-tokenizer.md`, renamed from the `0007b` stub.
+    - J.3 and J.5-Messages move to 0007c (fixed cut line, about 1.5 h).
+  - **Done-when rewritten.**
+    - Every count comes from TRX `Counters` through `trx-counts`.
+    - Every self-test case comes from `self-test --json`, and a zero-match filter fails.
+    - Smoke cases come from `smoke --json`.
+    - The reviewer-only `git diff` check is replaced by `evidence-clauses --verify`.
+    - The CI result is read from `gh run view --json`.
+    - `platform-guard` is named as still regex-based.
+  - **Starting implementation.** `refs/wip/g0007-sol-1`.
+  - **Reference.** The ghc-proxy re-pin needs an operator decision; the implementer may no longer re-pin.
 
 - **r5 (2026-12-19, Opus).** Review r3 (`g0007-contract-review-r3.md`).
   - r3 P2-1: the analyzer child runs with `WorkingDirectory = <repo root>` so `global.json` picks the MSBuild-reported
@@ -1268,7 +1495,3 @@ Linux-only with enforced no-egress (operator Q3); there is no Windows/macOS or e
 - **r1 (2026-12-18, Opus).** Initial refinement against 0006 at `8147df0`, replacing the Provisional text; open
   questions Q1 (corpus source) and Q2 (Messages for `/responses` models before 0009).
 
-## Implementer notes from the final contract review (r4, non-blocking)
-- Before capture, check the Read tool-result format. Line-number prefixes can make every tool result over 200 bytes
-  fall back to filler. That is safe, but it loses real samples.
-- Record in the corpus manifest how many blocks were replaced in each case.
