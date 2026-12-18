@@ -7,6 +7,7 @@ using Ghcp.Platform.Windows;
 
 namespace Ghcp.CodecTests.Platform;
 
+// Any CodecTests class that starts a real child process must join the "exec-script" key.
 [NotInParallel("exec-script")]
 public sealed class ExternalProcessLauncherTests
 {

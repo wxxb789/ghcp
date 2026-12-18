@@ -11,6 +11,7 @@ namespace Ghcp.CodecTests.Platform;
 /// The editor-version resolution on the current OS: Windows starts no version command and reads
 /// package.json under an injected root; Unix finds a <c>0755</c> <c>code</c> on an injected PATH.
 /// </summary>
+// Any CodecTests class that starts a real child process must join the "exec-script" key.
 [NotInParallel("exec-script")]
 public sealed class EditorVersionPlatformTests
 {

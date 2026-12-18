@@ -3,8 +3,11 @@ using System.Text;
 namespace Ghcp.CodecTests.Platform;
 
 /// <summary>
-/// Writes an executable script without ever holding an open write handle on the final path: a concurrent
-/// fork in this test process could inherit the write fd and make a later execve fail with ETXTBSY.
+/// Writes an executable script atomically. The atomic rename does not prevent ETXTBSY: the temporary and
+/// final paths are the same inode, and another test in the same process that starts a child while the
+/// write fd is open can pass an inherited copy to that child until its exec (O_CLOEXEC closes it only at
+/// exec). The fix that works is <c>[NotInParallel("exec-script")]</c>: any CodecTests class that starts
+/// a real child process must join the "exec-script" key.
 /// </summary>
 internal static class ExecutableScript
 {
