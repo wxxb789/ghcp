@@ -205,8 +205,12 @@ internal sealed partial class JsonRewriteStream : IDisposable
                 throw JsonRewritePredicates.Unsupported(op.When);
 
             case JsonRewriteOpKind.RewriteString:
-                return op.Transform == JsonStringTransform.SubagentMarkerStrip
-                    && TryRewriteMarkerString(current, out current);
+                if (op.Transform != JsonStringTransform.SubagentMarkerStrip)
+                {
+                    throw new NotSupportedException($"The string transform '{op.Transform}' has no implementation.");
+                }
+
+                return TryRewriteMarkerString(current, out current);
 
             case JsonRewriteOpKind.ClampNumber:
                 return TryClampNumber(op, current, out current);
@@ -571,17 +575,18 @@ internal sealed partial class JsonRewriteStream : IDisposable
 
     private void EnsurePathCapacity()
     {
-        if (_depth < _path.Length)
+        if (_depth < _path.Length && _depth < _objectKinds.Length)
         {
             return;
         }
 
-        PathEntry[] larger = ArrayPool<PathEntry>.Shared.Rent(_path.Length * 2);
+        int size = Math.Max(Math.Max(_path.Length, _objectKinds.Length) * 2, _depth + 1);
+        PathEntry[] larger = ArrayPool<PathEntry>.Shared.Rent(size);
         _path.AsSpan(0, _depth).CopyTo(larger);
         ArrayPool<PathEntry>.Shared.Return(_path, clearArray: false);
         _path = larger;
-        byte[] largerKinds = ArrayPool<byte>.Shared.Rent(_objectKinds.Length * 2);
-        _objectKinds.AsSpan(0, _depth).CopyTo(largerKinds);
+        byte[] largerKinds = ArrayPool<byte>.Shared.Rent(size);
+        _objectKinds.AsSpan(0, _objectKinds.Length).CopyTo(largerKinds);
         ArrayPool<byte>.Shared.Return(_objectKinds, clearArray: false);
         _objectKinds = largerKinds;
     }

@@ -93,6 +93,25 @@ public sealed class JsonRewriteUnimplementedTests
     }
 
     [Test, Timeout(10_000)]
+    public async Task UnimplementedStringTransformThrowsOnStreamingRewrite(CancellationToken ct)
+    {
+        NotSupportedException? caught = null;
+        try
+        {
+            _ = JsonStreamRewriter.Rewrite(
+                """{"system":"value"}"""u8.ToArray(),
+                [JsonRewriteOp.RewriteString("system", (JsonStringTransform)99)]);
+        }
+        catch (NotSupportedException ex)
+        {
+            caught = ex;
+        }
+
+        await Assert.That(caught).IsNotNull();
+        await Assert.That(ct.IsCancellationRequested).IsFalse();
+    }
+
+    [Test, Timeout(10_000)]
     public async Task FactsMarkedPredicateSetStartsEmpty(CancellationToken ct)
     {
         foreach (JsonPatchPredicate predicate in Enum.GetValues<JsonPatchPredicate>())

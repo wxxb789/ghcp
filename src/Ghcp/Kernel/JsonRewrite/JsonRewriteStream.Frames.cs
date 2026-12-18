@@ -42,6 +42,7 @@ internal sealed partial class JsonRewriteStream
         int end,
         bool parentAssistantWithToolCalls)
     {
+        EnsurePathCapacity();
         ObjectEntry[] entries = ArrayPool<ObjectEntry>.Shared.Rent(16);
         int count = 0;
         try

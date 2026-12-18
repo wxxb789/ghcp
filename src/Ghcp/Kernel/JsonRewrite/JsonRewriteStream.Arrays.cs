@@ -15,6 +15,7 @@ internal sealed partial class JsonRewriteStream
         bool parentAssistantWithToolCalls)
     {
         _ = parentAssistantWithToolCalls;
+        EnsurePathCapacity();
         _objectKinds[depth] = 0;
         ArrayEntry[] entries = ArrayPool<ArrayEntry>.Shared.Rent(16);
         int count = 0;

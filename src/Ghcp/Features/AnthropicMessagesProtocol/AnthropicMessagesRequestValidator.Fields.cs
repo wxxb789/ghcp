@@ -183,7 +183,10 @@ public sealed partial class AnthropicMessagesRequestValidator
         if (value < -MaximumSafeInteger)
         {
             AddIssue(issues, path, "too_small", "Too small: expected int to be >=-9007199254740991");
-            return;
+            if (!positive && !nonnegative)
+            {
+                return;
+            }
         }
 
         if (positive && value <= 0)
@@ -368,6 +371,7 @@ public sealed partial class AnthropicMessagesRequestValidator
 
     private static void ValidateOptionalString(
         JsonRewriteNode root,
+        IReadOnlyList<object> path,
         string property,
         List<Issue> issues,
         bool minLength1 = false,
@@ -376,7 +380,7 @@ public sealed partial class AnthropicMessagesRequestValidator
         JsonRewriteNode? node = root.FindProperty(property);
         if (node is not null)
         {
-            ValidateString(node, [property], required: false, minLength1, issues, nullable);
+            ValidateString(node, Append(path, property), required: false, minLength1, issues, nullable);
         }
     }
 

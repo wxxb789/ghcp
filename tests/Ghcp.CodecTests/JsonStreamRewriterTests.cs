@@ -433,6 +433,102 @@ public sealed class JsonStreamRewriterTests
         await Assert.That(unchanged.Body.Span.SequenceEqual(body)).IsTrue();
     }
 
+    public static IEnumerable<int> DeepestFrameDepths() => [15, 16, 17, 32, 33, 64];
+
+    [Test, MethodDataSource(nameof(DeepestFrameDepths)), Timeout(20_000)]
+    public async Task StreamingRewriteMatchesDomAcrossObjectFrameDepthBoundaries(int deepestFrameDepth, CancellationToken ct)
+    {
+        int objects = deepestFrameDepth + 1;
+        var json = new StringBuilder();
+        for (int index = 0; index < objects; index++)
+        {
+            json.Append("""{"a":""");
+        }
+
+        json.Append('1');
+        json.Append('}', objects);
+
+        string path = string.Join('.', Enumerable.Repeat("a", objects));
+        JsonRewriteOp[] ops = [JsonRewriteOp.SetAtPath(path, JsonRewriteValue.Text("leaf"))];
+        (JsonDocument stream, JsonDocument dom) = ApplyStreamAndDom(json.ToString(), ops);
+        using (stream)
+        using (dom)
+        {
+            await Assert.That(FixtureJson.CanonicalEqual(dom.RootElement, stream.RootElement))
+                .IsTrue()
+                .Because($"depth {deepestFrameDepth}: dom {dom.RootElement.GetRawText()} stream {stream.RootElement.GetRawText()}");
+
+            JsonElement leaf = stream.RootElement;
+            for (int index = 0; index < objects; index++)
+            {
+                leaf = leaf.GetProperty("a");
+            }
+
+            await Assert.That(leaf.GetString()).IsEqualTo("leaf");
+        }
+
+        await Assert.That(ct.IsCancellationRequested).IsFalse();
+    }
+
+    [Test, Timeout(20_000)]
+    public async Task StreamingRewriteMatchesDomForDeepToolInputSchema(CancellationToken ct)
+    {
+        const int levels = 8;
+        string json = """{"model":"m","tools":[{"name":"t","input_schema":"""
+            + NestedObjectSchema(levels)
+            + """}]}""";
+        var path = new StringBuilder("tools[0].input_schema");
+        for (int index = 0; index < levels; index++)
+        {
+            path.Append(".properties.child");
+        }
+
+        path.Append(".type");
+        JsonRewriteOp[] ops = [JsonRewriteOp.SetAtPath(path.ToString(), JsonRewriteValue.Text("number"))];
+        (JsonDocument stream, JsonDocument dom) = ApplyStreamAndDom(json, ops);
+        using (stream)
+        using (dom)
+        {
+            await Assert.That(FixtureJson.CanonicalEqual(dom.RootElement, stream.RootElement))
+                .IsTrue()
+                .Because($"dom {dom.RootElement.GetRawText()} stream {stream.RootElement.GetRawText()}");
+
+            JsonElement leaf = stream.RootElement.GetProperty("tools")[0].GetProperty("input_schema");
+            for (int index = 0; index < levels; index++)
+            {
+                leaf = leaf.GetProperty("properties").GetProperty("child");
+            }
+
+            await Assert.That(leaf.GetProperty("type").GetString()).IsEqualTo("number");
+        }
+
+        await Assert.That(ct.IsCancellationRequested).IsFalse();
+    }
+
+    private static string NestedObjectSchema(int levels)
+    {
+        var builder = new StringBuilder();
+        for (int index = 0; index < levels; index++)
+        {
+            builder.Append("""{"type":"object","properties":{"child":""");
+        }
+
+        builder.Append("""{"type":"string"}""");
+        builder.Append('}', levels * 2);
+        return builder.ToString();
+    }
+
+    private static (JsonDocument Stream, JsonDocument Dom) ApplyStreamAndDom(string json, JsonRewriteOp[] ops)
+    {
+        byte[] body = Encoding.UTF8.GetBytes(json);
+        JsonRewriteResult streaming = JsonStreamRewriter.Rewrite(body, ops);
+        JsonRewriteNode root = JsonRewriteParser.Parse(body, rejectDuplicateKeys: false).Root!;
+        JsonRewriteResult dom = JsonStreamRewriter.RewriteDocument(root, body, hadBom: false, ops);
+        var options = new JsonDocumentOptions { MaxDepth = 256 };
+        return (JsonDocument.Parse(streaming.Body, options),
+            JsonDocument.Parse(dom.Body, options));
+    }
+
     private static string FindRepoRoot()
     {
         DirectoryInfo? directory = new(AppContext.BaseDirectory);

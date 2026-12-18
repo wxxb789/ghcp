@@ -419,8 +419,8 @@ public sealed partial class AnthropicMessagesRequestValidator
             (tool, toolPath) =>
             {
                 ValidateString(tool.FindProperty("type"), Append(toolPath, "type"), required: true, minLength1: true, issues);
-                ValidateOptionalString(tool, "name", issues, minLength1: true);
-                ValidateOptionalString(tool, "server_name", issues, minLength1: true);
+                ValidateOptionalString(tool, toolPath, "name", issues, minLength1: true);
+                ValidateOptionalString(tool, toolPath, "server_name", issues, minLength1: true);
             });
 
     private static void ValidateToolReferenceBlock(
