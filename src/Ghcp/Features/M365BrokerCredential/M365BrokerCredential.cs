@@ -1,8 +1,9 @@
 using Ghcp.Platform;
+using Microsoft.Extensions.Logging;
 
 namespace Ghcp.Features.M365BrokerCredential;
 
-public sealed class M365BrokerCredential
+public sealed partial class M365BrokerCredential
 {
     private static readonly TimeSpan RefreshSkew = TimeSpan.FromMinutes(5);
     private readonly object sync = new();
@@ -13,17 +14,21 @@ public sealed class M365BrokerCredential
     private Flight? flight;
 
     public M365BrokerCredential(IEnumerable<IM365TokenBroker> backends, M365BrokerOptions options,
-        TimeProvider time, M365BrokerTimeouts? timeouts = null, CancellationToken stopping = default)
+        TimeProvider time, M365BrokerTimeouts? timeouts = null, ILogger? logger = null,
+        CancellationToken stopping = default)
     {
         this.options = options.Snapshot();
         this.time = time;
-        chain = new M365BrokerChain(backends, time, timeouts ?? M365BrokerTimeouts.Default, stopping);
+        chain = new M365BrokerChain(
+            backends, time, timeouts ?? M365BrokerTimeouts.Default, stopping,
+            logger is null ? null : notice => LogInstallNotice(logger, notice));
     }
 
     public string? LastServingBackend { get; private set; }
 
     public static M365BrokerCredential Create(IServiceProvider services, M365BrokerOptions options) =>
-        new(services.GetServices<IM365TokenBroker>(), options, services.GetRequiredService<TimeProvider>());
+        new(services.GetServices<IM365TokenBroker>(), options, services.GetRequiredService<TimeProvider>(),
+            logger: services.GetService<ILogger<M365BrokerCredential>>());
 
     public void UpdateOptions(M365BrokerOptions replacement)
     {
@@ -45,6 +50,10 @@ public sealed class M365BrokerCredential
 
     public Task<M365BrokerResult<IReadOnlyList<M365BrokerAccount>>> AccountsAsync(CancellationToken ct = default) =>
         chain.AccountsAsync(Snapshot().Options, ct);
+
+    public Task<M365BrokerResult<M365BackendInstallState>> InstallAsync(
+        Action<string>? notice, CancellationToken ct = default) =>
+        chain.InstallAsync(notice, ct);
 
     public async Task<M365BrokerResult<M365BrokerToken>> TokenAsync(CancellationToken ct = default)
     {

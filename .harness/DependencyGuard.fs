@@ -3,7 +3,9 @@ namespace Ghcp.Harness
 module DependencyGuard =
 
     open System
+    open System.Buffers.Binary
     open System.IO
+    open System.Text
     open System.Text.Json
     open System.Text.RegularExpressions
     open System.Xml
@@ -18,6 +20,20 @@ module DependencyGuard =
 
     let private identityClientPattern =
         Regex(@"(?<![\w.])Microsoft\.Identity\.Client[\w.-]*", RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant)
+
+    let private identityPackagePattern =
+        Regex(@"(?<![\w.])Microsoft\.Identity\.[\w.-]+", RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant)
+
+    let trackedFindings root =
+        Repo.trackedFiles root
+        |> List.choose (fun path ->
+            let name = Path.GetFileName path
+            let extension = Path.GetExtension(name).ToLowerInvariant()
+            if (prohibited "msalruntime" name && extension <> ".cs" && extension <> ".md")
+               || (prohibited "microsoft.identity." name && extension = ".nupkg") then
+                Some { Rule = "DEPEND.tracked-native"; Path = path; Line = 0; Message = "prohibited tracked native artifact" }
+            else
+                None)
 
     let private sourceFinding path line name =
         { Rule = "DEPEND.prohibited-source"
@@ -43,7 +59,7 @@ module DependencyGuard =
                     seq {
                         if value.ValueKind = JsonValueKind.Object then
                             for property in value.EnumerateObject() do
-                                if identityClient property.Name then
+                                if identityPackagePattern.IsMatch property.Name then
                                     yield sourceFinding path 0 property.Name
                                 yield! scanJson property.Value
                         elif value.ValueKind = JsonValueKind.Array then
@@ -57,20 +73,48 @@ module DependencyGuard =
                 seq {
                     for element in document.Descendants() do
                         for attribute in element.Attributes() do
-                            let matched = identityClientPattern.Match attribute.Value
+                            let matched = identityPackagePattern.Match attribute.Value
                             if matched.Success then
                                 yield sourceFinding path ((attribute :> IXmlLineInfo).LineNumber) matched.Value
                         if not element.HasElements then
-                            let matched = identityClientPattern.Match element.Value
+                            let matched = identityPackagePattern.Match element.Value
                             if matched.Success then
                                 yield sourceFinding path ((element :> IXmlLineInfo).LineNumber) matched.Value
                 } |> Seq.toList)
 
-    let binaryFindings directory =
+    let private nativeInteropModule = Encoding.UTF8.GetBytes "Microsoft.Identity.Client.NativeInterop.dll"
+
+    let private containsPinnedImage (pins: NativeInteropFetch.Pin list) (bytes: byte array) =
+        let prefixes = pins |> List.map (fun pin -> pin.PrefixHash) |> set
+        let unsigned = pins |> List.map (fun pin -> pin.UnsignedHash) |> set
+        let mutable offset = 0
+        let mutable found = false
+        while not found && offset <= bytes.Length - 64 do
+            if bytes.[offset] = 0x4Duy && bytes.[offset + 1] = 0x5Auy then
+                let pe = BinaryPrimitives.ReadInt32LittleEndian(bytes.AsSpan(offset + 60, 4))
+                if pe >= 64 && pe <= bytes.Length - offset - 4
+                   && BinaryPrimitives.ReadUInt32LittleEndian(bytes.AsSpan(offset + pe, 4)) = 0x4550u then
+                    found <-
+                        (offset <= bytes.Length - 4096 && prefixes.Contains(NativeInteropFetch.hash (ReadOnlySpan(bytes, offset, 4096))))
+                        || (NativeInteropFetch.unsignedHash bytes offset |> Option.exists unsigned.Contains)
+            offset <- offset + 1
+        found
+
+    let binaryFindings root directory =
+        let _, _, pins = NativeInteropFetch.readPins root
         Repo.treeFiles directory
         |> List.choose (fun path ->
             let file = Path.GetFileName path
             if prohibited "msalruntime" file || identityClient file then
                 Some { Rule = "DEPEND.prohibited-binary"; Path = path; Line = 0; Message = "prohibited published file name" }
+            elif file = "ghcp" || file = "ghcp.exe" then
+                let bytes = File.ReadAllBytes(Path.Combine(directory, path))
+                let message =
+                    if (ReadOnlySpan bytes).IndexOf(ReadOnlySpan nativeInteropModule) >= 0 then
+                        Some "compiled-in NativeInterop module"
+                    elif containsPinnedImage pins bytes then Some "embedded pinned msalruntime image"
+                    else None
+                message |> Option.map (fun text ->
+                    { Rule = "DEPEND.prohibited-binary"; Path = path; Line = 0; Message = text })
             else
                 None)

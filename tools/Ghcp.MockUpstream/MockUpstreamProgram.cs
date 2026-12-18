@@ -34,6 +34,17 @@ public static class MockUpstreamProgram
         string? requiredSocksCredentials = null;
         string? proxyLogPath = null;
         bool holdStream = false;
+        string? nugetPackagePath = null;
+        int? nugetPrimaryStatus = null;
+        int nugetRedirectCount = 0;
+        string? nugetRedirectScheme = null;
+        string? nugetRedirectHost = null;
+        bool nugetTruncate = false;
+        bool nugetReset = false;
+        int nugetOversizeBytes = 0;
+        bool nugetLyingLength = false;
+        bool nugetStall = false;
+        string? nugetLogPath = null;
 
         try
         {
@@ -99,6 +110,39 @@ public static class MockUpstreamProgram
                     case "--hold-stream":
                         holdStream = true;
                         break;
+                    case "--nuget-package":
+                        nugetPackagePath = args[++i];
+                        break;
+                    case "--nuget-primary-status":
+                        nugetPrimaryStatus = NextInt(args, ref i);
+                        break;
+                    case "--nuget-redirect-count":
+                        nugetRedirectCount = NextInt(args, ref i);
+                        break;
+                    case "--nuget-redirect-scheme":
+                        nugetRedirectScheme = args[++i];
+                        break;
+                    case "--nuget-redirect-host":
+                        nugetRedirectHost = args[++i];
+                        break;
+                    case "--nuget-truncate":
+                        nugetTruncate = true;
+                        break;
+                    case "--nuget-reset":
+                        nugetReset = true;
+                        break;
+                    case "--nuget-oversize-bytes":
+                        nugetOversizeBytes = NextInt(args, ref i);
+                        break;
+                    case "--nuget-lying-length":
+                        nugetLyingLength = true;
+                        break;
+                    case "--nuget-stall":
+                        nugetStall = true;
+                        break;
+                    case "--nuget-log":
+                        nugetLogPath = args[++i];
+                        break;
                     default:
                         Console.Error.WriteLine($"ghcp-mock: unknown option {args[i]}");
                         return 2;
@@ -152,6 +196,17 @@ public static class MockUpstreamProgram
             RequiredSocksCredentials = requiredSocksCredentials,
             ProxyLogPath = proxyLogPath,
             HoldStreamUntilReleased = holdStream,
+            NuGetPackagePath = nugetPackagePath,
+            NuGetPrimaryStatus = nugetPrimaryStatus,
+            NuGetRedirectCount = nugetRedirectCount,
+            NuGetRedirectScheme = nugetRedirectScheme,
+            NuGetRedirectHost = nugetRedirectHost,
+            NuGetTruncate = nugetTruncate,
+            NuGetReset = nugetReset,
+            NuGetOversizeBytes = nugetOversizeBytes,
+            NuGetLyingLength = nugetLyingLength,
+            NuGetStall = nugetStall,
+            NuGetLogPath = nugetLogPath,
             ScenariosDirectory = scenariosDirectory,
             CaptureDirectory = Environment.GetEnvironmentVariable("GHCP_MOCK_CAPTURE_DIR"),
         };

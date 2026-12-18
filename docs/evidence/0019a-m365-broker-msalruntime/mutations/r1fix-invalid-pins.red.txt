@@ -1,0 +1,11 @@
+commit: 4bf5f6e7bcb7c97de2b58d5ce098624818f02e06
+command: env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet fsi build.fsx self-test --filter dependency-guard.CL-7.invalid-pins
+mutation: .harness/DependencyGuard.fs:104
+-         let _, _, pins = NativeInteropFetch.readPins root
++         let _, _, pins = try NativeInteropFetch.readPins root with _ -> "", "", []
+
+
+.harness\Smoke.fs(598,19): info FS3886: This list expression contains a single tuple element. Did you mean to use ';' instead of ',' to separate list elements?
+
+FAIL dependency-guard.CL-7.invalid-pins (accepted)
+SELF-TEST: FAIL

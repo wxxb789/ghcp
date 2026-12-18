@@ -177,15 +177,16 @@ module Gate =
                 | "harness-compile" -> runHarnessCompile root
                 | "self-test" ->
                     let results = SelfTest.run root
-                    let failed = results |> List.filter (fun result -> not result.Passed)
+                    let failed = results |> List.filter (fun result -> not result.Passed && not result.NotRun)
+                    let passed = results |> List.filter (fun result -> result.Passed) |> List.length
 
                     let allLines =
                         results
                         |> List.map (fun result ->
-                            sprintf "%s %s: %s" (if result.Passed then "PASS" else "FAIL") result.Case result.Detail)
+                            sprintf "%s %s (%s)" (SelfTest.status result) result.Case result.Detail)
 
                     if failed.IsEmpty then
-                        Pass, sprintf "%d guard cases" results.Length, allLines
+                        Pass, sprintf "%d guard cases passed, %d not run" passed (results.Length - passed), allLines
                     else
                         Fail,
                         sprintf

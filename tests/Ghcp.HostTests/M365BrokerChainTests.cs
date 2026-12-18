@@ -39,6 +39,7 @@ public sealed class M365BrokerChainTests
 
         await Assert.That((await credential.TokenAsync(ct)).Value?.ServingBackend).IsEqualTo("winrt");
         await Assert.That(a.AvailabilityCalls).IsEqualTo(1);
+        await Assert.That(a.InstallCalls).IsEqualTo(0);
         await Assert.That(a.SilentCalls).IsEqualTo(0);
         await Assert.That(b.AvailabilityCalls).IsEqualTo(1);
         await Assert.That(b.SilentCalls).IsEqualTo(1);

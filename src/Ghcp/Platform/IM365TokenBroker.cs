@@ -9,5 +9,6 @@ public interface IM365TokenBroker
     ValueTask<M365BrokerResult<M365BrokerToken>> SignInAsync(
         M365BrokerAccount? account, string? loginHint, CancellationToken cancellationToken);
     M365BackendInstallState GetInstallState();
-    ValueTask<M365BrokerResult<M365BackendInstallState>> InstallAsync(CancellationToken cancellationToken);
+    ValueTask<M365BrokerResult<M365BackendInstallState>> InstallAsync(
+        Action<string>? notice, CancellationToken cancellationToken);
 }

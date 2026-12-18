@@ -31,7 +31,7 @@ module GuardRegistry =
           Line = line
           Message = message }
 
-    let scan (root: string) (guard: string) : GuardFinding list =
+    let private scanCore (root: string) (guard: string) includeTracked : GuardFinding list =
         match guard with
         | "loc-guard" ->
             LocGuard.scan root
@@ -55,7 +55,7 @@ module GuardRegistry =
             LockfileGuard.scan root
             |> List.map (fun finding -> ofNaming finding.Rule finding.Path finding.Line finding.Message)
         | "dependency-guard" ->
-            DependencyGuard.scan root
+            (DependencyGuard.scan root @ (if includeTracked then DependencyGuard.trackedFindings root else []))
             |> List.map (fun finding -> ofNaming finding.Rule finding.Path finding.Line finding.Message)
         | "secret-log-guard" ->
             SecretLogGuard.scan root
@@ -70,6 +70,8 @@ module GuardRegistry =
             EvidenceGuard.scan root
             |> List.map (fun finding -> ofNaming finding.Rule finding.Path finding.Line finding.Message)
         | other -> failwithf "unknown guard: %s (expected one of: %s)" other (String.Join(", ", names))
+
+    let scan root guard = scanCore root guard true
 
     /// One-line scope note for the gate report, so a zero-finding pass still shows what was scanned.
     let summary (root: string) (guard: string) : string =
@@ -90,4 +92,4 @@ module GuardRegistry =
             FileTypeGuard.scanPaths(Repo.treeFiles root)
             |> List.map (fun finding -> ofNaming finding.Rule finding.Path finding.Line finding.Message)
         else
-            scan root guard
+            scanCore root guard false

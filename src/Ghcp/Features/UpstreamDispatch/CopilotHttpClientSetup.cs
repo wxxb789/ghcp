@@ -1,4 +1,5 @@
 using System.Net;
+using Ghcp.Platform;
 
 namespace Ghcp.Features.UpstreamDispatch;
 
@@ -8,6 +9,7 @@ public static class CopilotHttpClientSetup
 
     public const string GitHubClientName = "github";
 
+    public const string NuGetClientName = "nuget";
     public const string EditorVersionClientName = "editor-version";
 
     public static void AddCopilotClient(IServiceCollection services, Func<HttpMessageHandler>? primaryHandlerFactory) =>
@@ -76,6 +78,13 @@ public static class CopilotHttpClientSetup
     {
         AddGitHubClient(services, primaryHandlerFactory, proxy, configureSocketsHandler, trustAnchors);
         AddCopilotClient(services, primaryHandlerFactory, proxy, configureSocketsHandler, trustAnchors);
+        Add(services, NuGetClientName, client => client.Timeout = TimeSpan.FromSeconds(120),
+            primaryHandlerFactory, proxy, configureSocketsHandler, trustAnchors);
+        services.AddSingleton<MsalRuntimeHttpClient>(provider =>
+        {
+            var factory = provider.GetRequiredService<IHttpClientFactory>();
+            return () => factory.CreateClient(CopilotHttpClientSetup.NuGetClientName);
+        });
         AddEditorVersionClient(services, primaryHandlerFactory, proxy, configureSocketsHandler, trustAnchors);
     }
 
@@ -92,8 +101,36 @@ public static class CopilotHttpClientSetup
         services
             .AddHttpClient(name, configure)
             .ConfigurePrimaryHttpMessageHandler(() =>
-                primaryHandlerFactory?.Invoke() ?? CreateSocketsHandler(proxy, configureSocketsHandler, trustAnchors))
+            {
+                HttpMessageHandler primary = primaryHandlerFactory?.Invoke()
+                    ?? CreateSocketsHandler(proxy, configureSocketsHandler, trustAnchors);
+                if (name == NuGetClientName)
+                {
+                    DisableAutomaticRedirects(primary);
+                }
+
+                return primary;
+            })
             .SetHandlerLifetime(Timeout.InfiniteTimeSpan);
+
+    private static void DisableAutomaticRedirects(HttpMessageHandler handler)
+    {
+        while (handler is DelegatingHandler { InnerHandler: { } inner })
+        {
+            handler = inner;
+        }
+
+        // A custom terminal handler must return redirect responses to the caller unchanged.
+        switch (handler)
+        {
+            case SocketsHttpHandler sockets:
+                sockets.AllowAutoRedirect = false;
+                break;
+            case HttpClientHandler http:
+                http.AllowAutoRedirect = false;
+                break;
+        }
+    }
 
     private static SocketsHttpHandler CreateSocketsHandler(
         IWebProxy? proxy,

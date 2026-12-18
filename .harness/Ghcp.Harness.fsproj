@@ -31,7 +31,9 @@
     <Compile Include="WorkflowGuard.fs" />
     <Compile Include="FileTypeGuard.fs" />
     <Compile Include="LockfileGuard.fs" />
+    <Compile Include="NativeInteropFetch.fs" />
     <Compile Include="DependencyGuard.fs" />
+    <Compile Include="NativeInteropGuardCases.fs" />
     <Compile Include="SecretLogGuard.fs" />
     <Compile Include="TrustGuard.fs" />
     <Compile Include="EgressGuard.fs" />
@@ -44,6 +46,7 @@
     <Compile Include="Publish.fs" />
     <Compile Include="SmokeSupport.fs" />
     <Compile Include="SmokeChat.fs" />
+    <Compile Include="SmokeM365.fs" />
     <Compile Include="Smoke.fs" />
     <Compile Include="AotTests.fs" />
     <Compile Include="BenchMacro.fs" />
@@ -53,6 +56,8 @@
     <Compile Include="BenchMicro.fs" />
     <Compile Include="SelfTestEvidence.fs" />
     <Compile Include="SelfTestTrust.fs" />
+    <Compile Include="SelfTestDependency.fs" />
+    <Compile Include="SelfTestGuardCases.fs" />
     <Compile Include="SelfTest.fs" />
     <Compile Include="Gate.fs" />
     <Compile Include="Cli.fs" />

@@ -86,6 +86,12 @@ jobs:
         run: dotnet fsi build.fsx publish
       - name: Guard published files
         run: dotnet fsi build.fsx dependency-guard --binaries
+      - name: Fetch pinned MSALRuntime test artifacts
+        if: matrix.rid == 'win-x64'
+        run: dotnet fsi build.fsx msalruntime-fetch
+      - name: Guard self-tests with pinned MSALRuntime
+        if: matrix.rid == 'win-x64'
+        run: dotnet fsi build.fsx self-test
       - name: Gate tests
         run: dotnet fsi build.fsx gate --group tests --no-publish
       - name: Bench micro dry run

@@ -4,15 +4,15 @@ namespace Ghcp.Platform.Windows;
 
 internal sealed class BrokerAccountCache(Action<nint>? retain, Action<nint> release) : IDisposable
 {
-    private readonly ConcurrentDictionary<string, Entry> entries = new(StringComparer.Ordinal);
+    private readonly ConcurrentDictionary<string, AccountEntry> entries = new(StringComparer.Ordinal);
 
-    internal Entry? Find(string key) => entries.GetValueOrDefault(key);
+    internal AccountEntry? Find(string key) => entries.GetValueOrDefault(key);
 
     internal void Remember(string key, nint handle)
     {
         // Without a retain operation the caller transfers ownership to the cache.
         retain?.Invoke(handle);
-        var entry = new Entry(handle, retain, release);
+        var entry = new AccountEntry(handle, retain, release);
         while (true)
         {
             if (entries.TryAdd(key, entry))
@@ -38,19 +38,19 @@ internal sealed class BrokerAccountCache(Action<nint>? retain, Action<nint> rele
 
     internal Borrow? TryBorrow(string key) => Find(key)?.TryBorrow();
 
-    internal void Evict(string key, Entry entry, Action? afterMark = null)
+    internal void Evict(string key, AccountEntry entry, Action? afterMark = null)
     {
         if (entry.MarkEvicted())
         {
             afterMark?.Invoke();
-            entries.TryRemove(new KeyValuePair<string, Entry>(key, entry));
+            entries.TryRemove(new KeyValuePair<string, AccountEntry>(key, entry));
             entry.Drop();
         }
     }
 
     internal void RetainOnly(IReadOnlySet<string> keys)
     {
-        foreach ((string key, Entry entry) in entries)
+        foreach ((string key, AccountEntry entry) in entries)
         {
             if (!keys.Contains(key))
             {
@@ -61,13 +61,13 @@ internal sealed class BrokerAccountCache(Action<nint>? retain, Action<nint> rele
 
     public void Dispose()
     {
-        foreach ((string key, Entry entry) in entries)
+        foreach ((string key, AccountEntry entry) in entries)
         {
             Evict(key, entry);
         }
     }
 
-    internal sealed class Entry(nint handle, Action<nint>? retain, Action<nint> release)
+    internal sealed class AccountEntry(nint handle, Action<nint>? retain, Action<nint> release)
     {
         private int count = 1;
         private int evicted;
@@ -110,9 +110,9 @@ internal sealed class BrokerAccountCache(Action<nint>? retain, Action<nint> rele
         }
     }
 
-    internal sealed class Borrow(Entry entry, nint handle, Action<nint>? release) : IDisposable
+    internal sealed class Borrow(AccountEntry entry, nint handle, Action<nint>? release) : IDisposable
     {
-        private Entry? owner = entry;
+        private AccountEntry? owner = entry;
         internal nint Handle { get; } = handle;
 
         public void Dispose()

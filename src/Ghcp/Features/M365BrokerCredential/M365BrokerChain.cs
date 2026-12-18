@@ -4,7 +4,11 @@ using Ghcp.Platform;
 namespace Ghcp.Features.M365BrokerCredential;
 
 internal sealed class M365BrokerChain(
-    IEnumerable<IM365TokenBroker> backends, TimeProvider time, M365BrokerTimeouts timeouts, CancellationToken stopping)
+    IEnumerable<IM365TokenBroker> backends,
+    TimeProvider time,
+    M365BrokerTimeouts timeouts,
+    CancellationToken stopping,
+    Action<string>? installNotice = null)
 {
     private readonly Dictionary<string, IM365TokenBroker> registered = backends.ToDictionary(
         backend => backend.Name, StringComparer.Ordinal);
@@ -31,6 +35,27 @@ internal sealed class M365BrokerChain(
     internal Task<M365BrokerResult<IReadOnlyList<M365BrokerAccount>>> AccountsAsync(
         M365BrokerOptions options, CancellationToken ct) =>
         RunAsync(options, PassKind.Accounts, ReadAccountsAsync, ct);
+
+    internal async Task<M365BrokerResult<M365BackendInstallState>> InstallAsync(
+        Action<string>? notice, CancellationToken ct)
+    {
+        if (!registered.TryGetValue("msal", out IM365TokenBroker? backend))
+        {
+            return M365BrokerResults.Fail<M365BackendInstallState>(
+                M365FailureClass.Unavailable, "msal backend is not registered");
+        }
+
+        if (backend.GetInstallState().Kind == M365InstallKind.NotApplicable)
+        {
+            M365BrokerResult<M365BackendAvailability> availability = await AvailabilityAsync(backend, ct);
+            string cause = availability.Failure?.Cause
+                ?? availability.Value?.Cause
+                ?? "msal installation is not supported on this platform";
+            return M365BrokerResults.Fail<M365BackendInstallState>(M365FailureClass.Unavailable, cause);
+        }
+
+        return await backend.InstallAsync(notice, ct);
+    }
 
     internal Task<M365BrokerResult<M365BrokerToken>> TokenAsync(
         M365BrokerOptions options, Func<string?> readPin, Action<string> pin, CancellationToken ct) =>
@@ -196,7 +221,7 @@ internal sealed class M365BrokerChain(
             {
                 try
                 {
-                    await backend.InstallAsync(stopping);
+                    await backend.InstallAsync(installNotice, stopping);
                 }
                 finally
                 {

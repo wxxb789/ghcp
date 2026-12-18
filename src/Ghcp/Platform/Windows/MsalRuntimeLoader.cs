@@ -1,0 +1,405 @@
+using System.Runtime.InteropServices;
+using System.Runtime.Versioning;
+using System.Security.Cryptography;
+using System.Text;
+
+namespace Ghcp.Platform.Windows;
+
+[SupportedOSPlatform("windows")]
+internal sealed class MsalRuntimeLoader : IDisposable
+{
+    private const uint FileReadAttributes = 0x00000080;
+    private const uint GenericRead = 0x80000000;
+    private const uint ShareRead = 0x00000001;
+    private const uint ShareWrite = 0x00000002;
+    private const uint ShareDelete = 0x00000004;
+    private const uint OpenExisting = 3;
+    private const uint FlagBackupSemantics = 0x02000000;
+    private const uint FlagOpenReparsePoint = 0x00200000;
+    private const uint AttributeDirectory = 0x00000010;
+    private const uint AttributeReparsePoint = 0x00000400;
+    private const uint DriveFixed = 3;
+    private const uint VolumeNameGuid = 1;
+
+    private static string? processVerifiedPath;
+    private readonly MsalRuntimeAbi abi;
+    private readonly Func<nint, string, AuthenticodeVerifier.Outcome> verify;
+    private readonly Action? afterWalk;
+    private readonly Action? afterLoad;
+    private readonly Func<string, string, string?> ancestorCheck;
+    private readonly List<nint> heldHandles = [];
+    private string? verifiedPath;
+    private bool disposed;
+
+    internal MsalRuntimeLoader(
+        MsalRuntimeAbi abi,
+        Func<nint, string, AuthenticodeVerifier.Outcome>? verify = null,
+        Action? afterWalk = null,
+        Action? afterLoad = null,
+        Func<string, string, string?>? ancestorCheck = null)
+    {
+        this.abi = abi;
+        this.verify = verify ?? ((handle, path) =>
+            new AuthenticodeVerifier().Verify(handle, path, AuthenticodeVerifier.RevocationMode.None, load: true));
+        this.afterWalk = afterWalk;
+        this.afterLoad = afterLoad;
+        this.ancestorCheck = ancestorCheck ?? MsalRuntimePathSecurity.CheckAncestor;
+    }
+
+    internal string? VerifiedPath => verifiedPath;
+
+    internal int HeldHandleCount => heldHandles.Count;
+
+    internal static bool IsRuntimeLibraryName(string name) =>
+        string.Equals(name, "msalruntime", StringComparison.OrdinalIgnoreCase)
+        || string.Equals(name, "msalruntime.dll", StringComparison.OrdinalIgnoreCase);
+
+    internal MsalRuntimeModule Load(string absolutePath, string version, MsalRuntimePins.Entry pin)
+    {
+        ObjectDisposedException.ThrowIf(disposed, this);
+        string fullPath = Path.GetFullPath(absolutePath);
+        string? root = Path.GetPathRoot(fullPath);
+        if (string.IsNullOrEmpty(root) || root.Length < 3 || root[1] != ':' || fullPath.StartsWith(@"\\", StringComparison.Ordinal))
+        {
+            throw new InvalidOperationException("MSALRuntime path rejected: non-local native path");
+        }
+
+        if (abi.GetDriveTypeW(root) != DriveFixed)
+        {
+            throw new InvalidOperationException("MSALRuntime path rejected: volume is not a fixed local drive");
+        }
+
+        CheckVolume(fullPath, root);
+        string currentUser = MsalRuntimePathSecurity.CurrentUserSid();
+        string appDirectory = Path.GetFullPath(Path.Combine(fullPath, "..", "..", "..", "..", ".."));
+        string nativeDirectory = Path.Combine(appDirectory, "native");
+        string relativeToRoot = fullPath[root.Length..];
+        string[] segments = relativeToRoot.Split(
+            [Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar], StringSplitOptions.RemoveEmptyEntries);
+        var directories = new List<(string Path, bool Hold)> { (root, false) };
+        string current = root;
+        for (int index = 0; index < segments.Length - 1; index++)
+        {
+            current = Path.Combine(current, segments[index]);
+            bool hold = IsSameOrBelow(current, nativeDirectory);
+            directories.Add((current, hold));
+        }
+
+        if (!IsSameOrBelow(fullPath, nativeDirectory))
+        {
+            throw new InvalidOperationException("MSALRuntime path rejected: native file is outside the native directory");
+        }
+
+        var walked = new List<nint>();
+        nint fileHandle = 0;
+        try
+        {
+            nint nativeDirectoryHandle = 0;
+            foreach ((string directory, bool hold) in directories)
+            {
+                uint share = hold ? ShareRead | ShareWrite : ShareRead | ShareWrite | ShareDelete;
+                nint handle = abi.CreateFileW(
+                    directory, FileReadAttributes, share, 0, OpenExisting,
+                    FlagBackupSemantics | FlagOpenReparsePoint, 0);
+                if (IsInvalidHandle(handle))
+                {
+                    throw new InvalidOperationException($"MSALRuntime path rejected: could not open component {directory}");
+                }
+
+                if (!abi.GetFileInformationByHandle(handle, out MsalRuntimeAbi.ByHandleFileInfo information))
+                {
+                    abi.CloseHandle(handle);
+                    throw new InvalidOperationException($"MSALRuntime path rejected: could not read component {directory}");
+                }
+
+                if ((information.FileAttributes & AttributeReparsePoint) != 0)
+                {
+                    abi.CloseHandle(handle);
+                    throw new InvalidOperationException($"MSALRuntime path rejected: reparse point in native path: {directory}");
+                }
+
+                string? securityError = hold
+                    ? MsalRuntimePathSecurity.CheckAndRepairNativeDirectory(directory, currentUser)
+                    : ancestorCheck(directory, currentUser);
+                if (securityError is not null)
+                {
+                    abi.CloseHandle(handle);
+                    throw new InvalidOperationException(securityError);
+                }
+
+                if (hold)
+                {
+                    walked.Add(handle);
+                    if (string.Equals(directory, nativeDirectory, StringComparison.OrdinalIgnoreCase))
+                    {
+                        nativeDirectoryHandle = handle;
+                    }
+                }
+                else
+                {
+                    abi.CloseHandle(handle);
+                }
+            }
+
+            if (nativeDirectoryHandle == 0)
+            {
+                throw new InvalidOperationException("MSALRuntime path rejected: native directory was not walked");
+            }
+
+            afterWalk?.Invoke();
+
+            fileHandle = abi.CreateFileW(fullPath, GenericRead, ShareRead, 0, OpenExisting, FlagOpenReparsePoint, 0);
+            if (IsInvalidHandle(fileHandle))
+            {
+                fileHandle = 0;
+                throw new InvalidOperationException($"MSALRuntime path rejected: could not open native file {fullPath}");
+            }
+
+            if (!abi.GetFileInformationByHandle(fileHandle, out MsalRuntimeAbi.ByHandleFileInfo fileInformation))
+            {
+                throw new InvalidOperationException("MSALRuntime path rejected: could not read native file identity");
+            }
+
+            if ((fileInformation.FileAttributes & (AttributeReparsePoint | AttributeDirectory)) != 0)
+            {
+                throw new InvalidOperationException("MSALRuntime path rejected: native file is a reparse point or directory");
+            }
+
+            VerifyHash(fileHandle, pin);
+            AuthenticodeVerifier.Outcome verified = verify(fileHandle, fullPath);
+            if (!verified.Passed)
+            {
+                throw new MsalRuntimeImageRejectedException(
+                    "MSALRuntime signature verification failed: " + verified.Cause);
+            }
+
+            VerifyFinalPath(nativeDirectoryHandle, fileHandle, nativeDirectory, fullPath);
+
+            nint module = abi.LoadLibraryExW(
+                fullPath, 0, MsalRuntimeAbi.LoadLibrarySearchDllLoadDir | MsalRuntimeAbi.LoadLibrarySearchSystem32);
+            if (module == 0)
+            {
+                throw new InvalidOperationException("MSALRuntime load failed");
+            }
+
+            afterLoad?.Invoke();
+
+            if (!VerifyModuleIdentity(module, fileInformation))
+            {
+                abi.FreeLibrary(module);
+                throw new InvalidOperationException("MSALRuntime path rejected: loaded module file identity mismatch");
+            }
+
+            verifiedPath = fullPath;
+            Volatile.Write(ref processVerifiedPath, fullPath);
+            heldHandles.AddRange(walked);
+            return new MsalRuntimeModule(module, fullPath, version);
+        }
+        catch
+        {
+            for (int index = walked.Count - 1; index >= 0; index--)
+            {
+                abi.CloseHandle(walked[index]);
+            }
+
+            throw;
+        }
+        finally
+        {
+            if (fileHandle != 0)
+            {
+                abi.CloseHandle(fileHandle);
+            }
+        }
+    }
+
+    internal nint ResolveLibrary(string libraryName)
+    {
+        if (!IsRuntimeLibraryName(libraryName))
+        {
+            return 0;
+        }
+
+        return ResolveWith(abi, verifiedPath)
+            ?? throw new DllNotFoundException("msalruntime is not installed or verified.");
+    }
+
+    internal static nint ResolveForProcess(string libraryName)
+    {
+        if (!IsRuntimeLibraryName(libraryName))
+        {
+            return 0;
+        }
+
+        return ResolveWith(MsalRuntimeNative.Instance, Volatile.Read(ref processVerifiedPath))
+            ?? throw new DllNotFoundException("msalruntime is not installed or verified.");
+    }
+
+    private static nint? ResolveWith(MsalRuntimeAbi abi, string? path)
+    {
+        if (path is null || !abi.GetModuleHandleExW(0, path, out nint module) || module == 0)
+        {
+            return null;
+        }
+
+        return module;
+    }
+
+    private void CheckVolume(string fullPath, string root)
+    {
+        nint volumeHandle = abi.CreateFileW(
+            root, 0, ShareRead | ShareWrite | ShareDelete, 0, OpenExisting, FlagBackupSemantics, 0);
+        if (IsInvalidHandle(volumeHandle))
+        {
+            throw new InvalidOperationException("MSALRuntime path rejected: cannot open volume root");
+        }
+
+        try
+        {
+            unsafe
+            {
+                char* name = stackalloc char[64];
+                if (!abi.GetVolumeInformationByHandleW(volumeHandle, null, 0, out _, out _, out _, name, 64))
+                {
+                    throw new InvalidOperationException("MSALRuntime path rejected: cannot query volume file system");
+                }
+
+                string fileSystem = new string(name);
+                if (!fileSystem.Equals("NTFS", StringComparison.OrdinalIgnoreCase)
+                    && !fileSystem.Equals("ReFS", StringComparison.OrdinalIgnoreCase))
+                {
+                    throw new InvalidOperationException($"MSALRuntime path rejected: unsupported file system {fileSystem}");
+                }
+            }
+        }
+        finally
+        {
+            abi.CloseHandle(volumeHandle);
+        }
+    }
+
+    private static void VerifyHash(nint fileHandle, MsalRuntimePins.Entry pin)
+    {
+        using var safe = new SafeFileHandleFactory(fileHandle);
+        using var stream = new FileStream(safe.Handle, FileAccess.Read, bufferSize: 64 * 1024, isAsync: false);
+        using IncrementalHash hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        byte[] buffer = new byte[64 * 1024];
+        int read;
+        while ((read = stream.Read(buffer, 0, buffer.Length)) > 0)
+        {
+            hash.AppendData(buffer, 0, read);
+        }
+
+        if (!Convert.ToHexStringLower(hash.GetHashAndReset()).Equals(pin.FileSha256, StringComparison.Ordinal))
+        {
+            throw new MsalRuntimeImageRejectedException("MSALRuntime image pin mismatch");
+        }
+    }
+
+    private void VerifyFinalPath(nint nativeDirectoryHandle, nint fileHandle, string nativeDirectory, string fullPath)
+    {
+        string nativeFinal = FinalPath(nativeDirectoryHandle);
+        string fileFinal = FinalPath(fileHandle);
+        string relative = Path.GetRelativePath(nativeDirectory, fullPath).Replace('/', '\\');
+        string expected = nativeFinal.TrimEnd('\\') + "\\" + relative;
+        if (!string.Equals(fileFinal, expected, StringComparison.OrdinalIgnoreCase))
+        {
+            throw new InvalidOperationException("MSALRuntime path rejected: final path mismatch");
+        }
+    }
+
+    private string FinalPath(nint handle)
+    {
+        unsafe
+        {
+            var buffer = new char[32768];
+            fixed (char* pointer = buffer)
+            {
+                uint length = abi.GetFinalPathNameByHandleW(handle, pointer, (uint)buffer.Length, VolumeNameGuid);
+                if (length == 0 || length >= buffer.Length)
+                {
+                    throw new InvalidOperationException("MSALRuntime path rejected: final path unavailable");
+                }
+
+                return new string(pointer, 0, (int)length);
+            }
+        }
+    }
+
+    private bool VerifyModuleIdentity(nint module, MsalRuntimeAbi.ByHandleFileInfo held)
+    {
+        unsafe
+        {
+            var buffer = new char[32768];
+            fixed (char* pointer = buffer)
+            {
+                uint length = abi.GetModuleFileNameW(module, pointer, (uint)buffer.Length);
+                if (length == 0 || length >= buffer.Length)
+                {
+                    return false;
+                }
+
+                string modulePath = new string(pointer, 0, (int)length);
+                nint moduleFile = abi.CreateFileW(
+                    modulePath, FileReadAttributes, ShareRead | ShareWrite | ShareDelete, 0, OpenExisting, 0, 0);
+                if (IsInvalidHandle(moduleFile))
+                {
+                    return false;
+                }
+
+                try
+                {
+                    if (!abi.GetFileInformationByHandle(moduleFile, out MsalRuntimeAbi.ByHandleFileInfo loaded))
+                    {
+                        return false;
+                    }
+
+                    return loaded.VolumeSerialNumber == held.VolumeSerialNumber
+                        && loaded.FileIndex == held.FileIndex;
+                }
+                finally
+                {
+                    abi.CloseHandle(moduleFile);
+                }
+            }
+        }
+    }
+
+    private static bool IsSameOrBelow(string path, string root)
+    {
+        string normalizedPath = Path.GetFullPath(path);
+        string normalizedRoot = Path.GetFullPath(root);
+        return normalizedPath.Equals(normalizedRoot, StringComparison.OrdinalIgnoreCase)
+            || normalizedPath.StartsWith(normalizedRoot.TrimEnd('\\') + "\\", StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static bool IsInvalidHandle(nint handle) => handle == 0 || handle == -1;
+
+    public void Dispose()
+    {
+        if (disposed)
+        {
+            return;
+        }
+
+        disposed = true;
+        for (int index = heldHandles.Count - 1; index >= 0; index--)
+        {
+            abi.CloseHandle(heldHandles[index]);
+        }
+
+        heldHandles.Clear();
+    }
+
+    private sealed class SafeFileHandleFactory : IDisposable
+    {
+        internal SafeFileHandleFactory(nint handle)
+        {
+            Handle = new Microsoft.Win32.SafeHandles.SafeFileHandle(handle, ownsHandle: false);
+        }
+
+        internal Microsoft.Win32.SafeHandles.SafeFileHandle Handle { get; }
+
+        public void Dispose() => Handle.Dispose();
+    }
+}

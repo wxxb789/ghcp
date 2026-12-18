@@ -11,7 +11,7 @@ public sealed class BrokerAccountCacheTests
         int releases = 0;
         using var cache = new BrokerAccountCache(null, _ => releases++);
         cache.Remember("id", 1);
-        BrokerAccountCache.Entry entry = cache.Find("id")!;
+        BrokerAccountCache.AccountEntry entry = cache.Find("id")!;
         using BrokerAccountCache.Borrow borrowed = entry.TryBorrow()!;
         cache.Evict("id", entry);
         await Assert.That(releases).IsEqualTo(0);
@@ -36,7 +36,7 @@ public sealed class BrokerAccountCacheTests
         using var arrived = new ManualResetEventSlim();
         using var proceed = new ManualResetEventSlim();
         cache.Remember("id", 1);
-        BrokerAccountCache.Entry entry = cache.Find("id")!;
+        BrokerAccountCache.AccountEntry entry = cache.Find("id")!;
         Task<BrokerAccountCache.Borrow?> attempt = Task.Run(() =>
         {
             if (!afterCas)
@@ -79,7 +79,7 @@ public sealed class BrokerAccountCacheTests
         int releases = 0;
         using var cache = new BrokerAccountCache(_ => { }, _ => Interlocked.Increment(ref releases));
         cache.Remember("id", 1);
-        BrokerAccountCache.Entry old = cache.Find("id")!;
+        BrokerAccountCache.AccountEntry old = cache.Find("id")!;
         using BrokerAccountCache.Borrow? borrowed = old.TryBorrow();
         using var toEvict = new Barrier(3);
         Task first = Task.Run(Evict, ct);
@@ -116,7 +116,7 @@ public sealed class BrokerAccountCacheTests
         using var marked = new ManualResetEventSlim();
         using var proceed = new ManualResetEventSlim();
         cache.Remember("id", 1);
-        BrokerAccountCache.Entry old = cache.Find("id")!;
+        BrokerAccountCache.AccountEntry old = cache.Find("id")!;
         Task evict = Task.Run(() => cache.Evict("id", old, () =>
         {
             marked.Set();

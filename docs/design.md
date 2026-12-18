@@ -179,7 +179,7 @@ accepted; `Provisional` goals are refined against earlier results before activat
 | [0017](../goals/0017-dashboard-ui-foundation.md) | Dashboard UI foundation: embed on all RIDs, shell, Overview, Requests | Provisional | 0016 |
 | [0018](../goals/0018-dashboard-ui-configure-views.md) | Dashboard UI: Accounts, Models, Behavior | Provisional | 0017 |
 | [0019](../goals/0019-m365-broker-chain-winrt.md) | M365 broker chain, credential core, backend B (WinRT WAM), `ghcp m365` CLI ([evidence](evidence/0019-m365-broker-chain-winrt.md)) | Done | 0003 |
-| [0019a](../goals/0019a-m365-broker-msalruntime.md) | M365 backend A (msalruntime C API, verified on-demand download), `m365 install` | Ready | 0019, 0004 |
+| [0019a](../goals/0019a-m365-broker-msalruntime.md) | M365 backend A (msalruntime C API, verified on-demand download), `m365 install` ([evidence](evidence/0019a-m365-broker-msalruntime.md)) | Done (PR #13) | 0019, 0004 |
 | [0019b](../goals/0019b-m365-target.md) | M365 gateway route target (gates, traffic, config, API) | Provisional | 0013, 0019 |
 | [0020](../goals/0020-m365-dashboard-panel.md) | M365 dashboard panel | Provisional | 0018, 0019a, 0019b |
 | [0021](../goals/0021-cli-ops-distribution.md) | CLI completeness and release distribution | Provisional | 0013, 0019a |

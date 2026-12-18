@@ -26,6 +26,11 @@ public static class MockEndpointMap
 
     public const string ControlPath = "/__mock/control";
 
+    public const string NuGetFlatContainerPattern = "/v3-flatcontainer/{**path}";
+
+    public const string NuGetV2Pattern = "/api/v2/package/{**path}";
+
+    public const string NuGetRedirectPattern = "/__mock/nuget/redirect/{remaining:int}";
     /// <summary>The version the mock's PKGBUILD advertises; smoke and HostTests assert `vscode/<this>`.</summary>
     public const string EditorVersion = "1.999.888";
 
@@ -79,6 +84,113 @@ public static class MockEndpointMap
         app.MapGet(UsagePath, HandleUsageAsync);
         app.MapGet(EditorVersionPath, HandleEditorVersionAsync);
         app.MapPost(ControlPath, HandleControlAsync);
+        app.MapGet(NuGetFlatContainerPattern, HandleNuGetPrimaryAsync);
+        app.MapGet(NuGetV2Pattern, HandleNuGetV2Async);
+        app.MapGet(NuGetRedirectPattern, HandleNuGetRedirectAsync);
+    }
+
+    private static async Task HandleNuGetPrimaryAsync(
+        HttpContext context, MockNuGetFeed feed, MockUpstreamOptions options)
+    {
+        feed.Record(context);
+        if (options.NuGetRedirectCount > 0)
+        {
+            string scheme = options.NuGetRedirectScheme ?? "https";
+            string host = options.NuGetRedirectHost ?? context.Request.Host.Value ?? "127.0.0.1";
+            context.Response.StatusCode = StatusCodes.Status302Found;
+            context.Response.Headers.Location = $"{scheme}://{host}{MockNuGetFeed.RedirectPrefix}{options.NuGetRedirectCount - 1}";
+            return;
+        }
+
+        if (options.NuGetPrimaryStatus is int status)
+        {
+            await WriteJsonAsync(context, status, UpstreamErrorBody);
+            return;
+        }
+
+        await ServeNuGetPackageAsync(context, feed, options, truncated: false);
+    }
+
+    private static async Task HandleNuGetRedirectAsync(
+        HttpContext context, int remaining, MockNuGetFeed feed, MockUpstreamOptions options)
+    {
+        feed.Record(context);
+        if (remaining > 0)
+        {
+            string scheme = options.NuGetRedirectScheme ?? context.Request.Scheme;
+            string host = options.NuGetRedirectHost ?? context.Request.Host.Value ?? "127.0.0.1";
+            context.Response.StatusCode = StatusCodes.Status302Found;
+            context.Response.Headers.Location = $"{scheme}://{host}{MockNuGetFeed.RedirectPrefix}{remaining - 1}";
+            return;
+        }
+
+        await ServeNuGetPackageAsync(context, feed, options, truncated: false);
+    }
+
+    private static Task HandleNuGetV2Async(
+        HttpContext context, MockNuGetFeed feed, MockUpstreamOptions options)
+    {
+        feed.Record(context);
+        return ServeNuGetPackageAsync(context, feed, options, truncated: false);
+    }
+
+    private static async Task ServeNuGetPackageAsync(
+        HttpContext context, MockNuGetFeed feed, MockUpstreamOptions options, bool truncated)
+    {
+        byte[]? package = feed.Package();
+        if (package is null)
+        {
+            await WriteJsonAsync(context, StatusCodes.Status404NotFound, UpstreamErrorBody);
+            return;
+        }
+
+        byte[] body = package;
+        if (options.NuGetOversizeBytes > 0)
+        {
+            body = new byte[package.Length + options.NuGetOversizeBytes];
+            Buffer.BlockCopy(package, 0, body, 0, package.Length);
+        }
+
+        context.Response.StatusCode = StatusCodes.Status200OK;
+        context.Response.ContentType = "application/octet-stream";
+        if (!options.NuGetLyingLength)
+        {
+            context.Response.ContentLength = body.Length;
+        }
+        else
+        {
+            context.Response.ContentLength = package.Length;
+        }
+
+        if (options.NuGetStall)
+        {
+            await context.Response.Body.WriteAsync(body.AsMemory(0, 1), context.RequestAborted);
+            await context.Response.Body.FlushAsync(context.RequestAborted);
+            var stopped = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            await using CancellationTokenRegistration registration =
+                context.RequestAborted.Register(() => stopped.TrySetResult());
+            await stopped.Task;
+            return;
+        }
+
+        if (options.NuGetTruncate || truncated)
+        {
+            int half = body.Length / 2;
+            await context.Response.Body.WriteAsync(body.AsMemory(0, half), context.RequestAborted);
+            await context.Response.Body.FlushAsync(context.RequestAborted);
+            return;
+        }
+
+        if (options.NuGetReset)
+        {
+            int half = body.Length / 2;
+            await context.Response.Body.WriteAsync(body.AsMemory(0, half), context.RequestAborted);
+            await context.Response.Body.FlushAsync(context.RequestAborted);
+            context.Abort();
+            return;
+        }
+
+        await context.Response.Body.WriteAsync(body, context.RequestAborted);
     }
 
     private static Task HandleEditorVersionAsync(HttpContext context, MockControlState control)

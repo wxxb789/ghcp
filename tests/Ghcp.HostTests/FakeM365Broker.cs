@@ -66,7 +66,8 @@ internal sealed class FakeM365Broker(string name, TimeProvider time) : IM365Toke
     public M365BackendInstallState GetInstallState() =>
         new(Availability.Kind == M365AvailabilityKind.Installable ? M365InstallKind.NotInstalled : M365InstallKind.NotApplicable);
 
-    public ValueTask<M365BrokerResult<M365BackendInstallState>> InstallAsync(CancellationToken cancellationToken)
+    public ValueTask<M365BrokerResult<M365BackendInstallState>> InstallAsync(
+        Action<string>? notice, CancellationToken cancellationToken)
     {
         Interlocked.Increment(ref installCalls);
         return Install?.Invoke(cancellationToken)

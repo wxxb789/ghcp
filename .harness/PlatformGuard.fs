@@ -33,6 +33,9 @@ module PlatformGuard =
     let private interopPattern =
         Regex(@"\b(?:LibraryImport|DllImport|NativeLibrary|UnmanagedCallersOnly)(?:Attribute)?\b|\bdelegate\s*\*", RegexOptions.Compiled)
 
+    let private nativeLoadPattern =
+        Regex(@"\bNativeLibrary\s*\.\s*(?:Try)?Load\s*\(|\busing\s+static\s+(?:global::\s*)?System\s*\.\s*Runtime\s*\.\s*InteropServices\s*\.\s*NativeLibrary\s*;", RegexOptions.Compiled)
+
     let private concreteBrokerPattern =
         Regex(@"\b(?:WinRtM365TokenBroker|MsalRuntimeM365TokenBroker)\b", RegexOptions.Compiled)
 
@@ -83,6 +86,9 @@ module PlatformGuard =
 
             let test = relativePath.StartsWith("tests/", StringComparison.Ordinal)
             let filename = Path.GetFileNameWithoutExtension relativePath
+            if relativePath.StartsWith("src/", StringComparison.Ordinal) then
+                check nativeLoadPattern "R9.native-library-load" "Native loads must use an explicit platform loader with pinned search flags"
+
             if not test && relativePath <> "src/Ghcp/Platform/PlatformRegistration.cs"
                && not (isPlatformFile relativePath && concreteBrokerPattern.IsMatch filename) then
                 check concreteBrokerPattern "R9.broker-type" "Concrete token broker names belong in PlatformRegistration"
