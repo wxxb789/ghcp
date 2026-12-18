@@ -1,0 +1,409 @@
+commit: 730fea4b10ed211a196c14c2fed0c53ff3a3c136
+command: CI=false NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet fsi build.fsx bench micro --job short
+mutation: src/Ghcp/Kernel/JsonRewrite/JsonStreamRewriter.cs:37
+-         ReadOnlySpan<byte> span = input.Span;
++         ReadOnlySpan<byte> span = new byte[input.Length + 4096];
+// Validating benchmarks:
+// ***** BenchmarkRunner: Start   *****
+// ***** Found 3 benchmark(s) in total *****
+// ***** Building 1 exe(s) in Parallel: Start   *****
+// start dotnet  restore --nodeReuse:false /p:UseSharedCompilation=false /p:Deterministic=true /p:Optimize=true /p:ArtifactsPath="Q:\repos\ghcp-wt\g0005b\bench\Ghcp.Benchmarks\bin\Release\net10.0\Ghcp.Benchmarks-ShortRun-1/" /p:OutDir="Q:\repos\ghcp-wt\g0005b\bench\Ghcp.Benchmarks\bin\Release\net10.0\Ghcp.Benchmarks-ShortRun-1\bin\Release\net10.0/" /p:OutputPath="Q:\repos\ghcp-wt\g0005b\bench\Ghcp.Benchmarks\bin\Release\net10.0\Ghcp.Benchmarks-ShortRun-1\bin\Release\net10.0/" /p:PublishDir="Q:\repos\ghcp-wt\g0005b\bench\Ghcp.Benchmarks\bin\Release\net10.0\Ghcp.Benchmarks-ShortRun-1\publish/" in Q:\repos\ghcp-wt\g0005b\bench\Ghcp.Benchmarks\bin\Release\net10.0\Ghcp.Benchmarks-ShortRun-1
+// command took 1.65 sec and exited with 0
+// start dotnet  build -c Release --no-restore --nodeReuse:false /p:UseSharedCompilation=false /p:Deterministic=true /p:Optimize=true /p:ArtifactsPath="Q:\repos\ghcp-wt\g0005b\bench\Ghcp.Benchmarks\bin\Release\net10.0\Ghcp.Benchmarks-ShortRun-1/" /p:OutDir="Q:\repos\ghcp-wt\g0005b\bench\Ghcp.Benchmarks\bin\Release\net10.0\Ghcp.Benchmarks-ShortRun-1\bin\Release\net10.0/" /p:OutputPath="Q:\repos\ghcp-wt\g0005b\bench\Ghcp.Benchmarks\bin\Release\net10.0\Ghcp.Benchmarks-ShortRun-1\bin\Release\net10.0/" /p:PublishDir="Q:\repos\ghcp-wt\g0005b\bench\Ghcp.Benchmarks\bin\Release\net10.0\Ghcp.Benchmarks-ShortRun-1\publish/" --output "Q:\repos\ghcp-wt\g0005b\bench\Ghcp.Benchmarks\bin\Release\net10.0\Ghcp.Benchmarks-ShortRun-1\bin\Release\net10.0/" in Q:\repos\ghcp-wt\g0005b\bench\Ghcp.Benchmarks\bin\Release\net10.0\Ghcp.Benchmarks-ShortRun-1
+// command took 7.07 sec and exited with 0
+// ***** Done, took 00:00:08 (8.85 sec)   *****
+// Found 2 benchmarks:
+//   JsonStreamRewriterBenchmarks.S1RequestThroughFullPlan: ShortRun(IterationCount=3, LaunchCount=1, WarmupCount=3)
+//   JsonStreamRewriterBenchmarks.S2ChunkProjection: ShortRun(IterationCount=3, LaunchCount=1, WarmupCount=3)
+
+Setup power plan (GUID: 8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c FriendlyName: High performance)
+// **************************
+// Benchmark: JsonStreamRewriterBenchmarks.S1RequestThroughFullPlan: ShortRun(IterationCount=3, LaunchCount=1, WarmupCount=3)
+// *** Execute ***
+// Launch: 1 / 1
+// Execute: dotnet Ghcp.Benchmarks-ShortRun-1.dll --anonymousPipes 636 624 --benchmarkName Ghcp.Benchmarks.JsonStreamRewriterBenchmarks.S1RequestThroughFullPlan --job ShortRun --benchmarkId 0 in Q:\repos\ghcp-wt\g0005b\bench\Ghcp.Benchmarks\bin\Release\net10.0\Ghcp.Benchmarks-ShortRun-1\bin\Release\net10.0
+// BeforeAnythingElse
+
+// Benchmark Process Environment Information:
+// BenchmarkDotNet v0.15.8
+// Runtime=.NET 10.0.16 (10.0.16, 10.0.1626.57010), X64 RyuJIT x86-64-v3
+// GC=Concurrent Workstation
+// HardwareIntrinsics=AVX2+BMI1+BMI2+F16C+FMA+LZCNT+MOVBE,AVX,SSE3+SSSE3+SSE4.1+SSE4.2+POPCNT,X86Base+SSE+SSE2,AES+PCLMUL VectorSize=256
+// Job: ShortRun(IterationCount=3, LaunchCount=1, WarmupCount=3)
+
+OverheadJitting  1: 1 op, 300800.00 ns, 300.8000 us/op
+WorkloadJitting  1: 1 op, 20613800.00 ns, 20.6138 ms/op
+
+OverheadJitting  2: 16 op, 435700.00 ns, 27.2313 us/op
+WorkloadJitting  2: 16 op, 3532700.00 ns, 220.7938 us/op
+
+WorkloadPilot    1: 16 op, 3264500.00 ns, 204.0313 us/op
+WorkloadPilot    2: 32 op, 6590700.00 ns, 205.9594 us/op
+WorkloadPilot    3: 64 op, 12655400.00 ns, 197.7406 us/op
+WorkloadPilot    4: 128 op, 24462000.00 ns, 191.1094 us/op
+WorkloadPilot    5: 256 op, 47957400.00 ns, 187.3336 us/op
+WorkloadPilot    6: 512 op, 96315900.00 ns, 188.1170 us/op
+WorkloadPilot    7: 1024 op, 179117600.00 ns, 174.9195 us/op
+WorkloadPilot    8: 2048 op, 194543200.00 ns, 94.9918 us/op
+WorkloadPilot    9: 4096 op, 103295700.00 ns, 25.2187 us/op
+WorkloadPilot   10: 8192 op, 174064800.00 ns, 21.2481 us/op
+WorkloadPilot   11: 16384 op, 270143400.00 ns, 16.4882 us/op
+WorkloadPilot   12: 32768 op, 545016900.00 ns, 16.6326 us/op
+
+OverheadWarmup   1: 32768 op, 104200.00 ns, 3.1799 ns/op
+OverheadWarmup   2: 32768 op, 70700.00 ns, 2.1576 ns/op
+OverheadWarmup   3: 32768 op, 77300.00 ns, 2.3590 ns/op
+OverheadWarmup   4: 32768 op, 71700.00 ns, 2.1881 ns/op
+OverheadWarmup   5: 32768 op, 75600.00 ns, 2.3071 ns/op
+OverheadWarmup   6: 32768 op, 75100.00 ns, 2.2919 ns/op
+
+OverheadActual   1: 32768 op, 75700.00 ns, 2.3102 ns/op
+OverheadActual   2: 32768 op, 71000.00 ns, 2.1667 ns/op
+OverheadActual   3: 32768 op, 76100.00 ns, 2.3224 ns/op
+OverheadActual   4: 32768 op, 71200.00 ns, 2.1729 ns/op
+OverheadActual   5: 32768 op, 77500.00 ns, 2.3651 ns/op
+OverheadActual   6: 32768 op, 71100.00 ns, 2.1698 ns/op
+OverheadActual   7: 32768 op, 75500.00 ns, 2.3041 ns/op
+OverheadActual   8: 32768 op, 85300.00 ns, 2.6031 ns/op
+OverheadActual   9: 32768 op, 75800.00 ns, 2.3132 ns/op
+OverheadActual  10: 32768 op, 71200.00 ns, 2.1729 ns/op
+OverheadActual  11: 32768 op, 75800.00 ns, 2.3132 ns/op
+OverheadActual  12: 32768 op, 71200.00 ns, 2.1729 ns/op
+OverheadActual  13: 32768 op, 75600.00 ns, 2.3071 ns/op
+OverheadActual  14: 32768 op, 124900.00 ns, 3.8116 ns/op
+OverheadActual  15: 32768 op, 86000.00 ns, 2.6245 ns/op
+
+WorkloadWarmup   1: 32768 op, 547655200.00 ns, 16.7131 us/op
+WorkloadWarmup   2: 32768 op, 547817500.00 ns, 16.7181 us/op
+WorkloadWarmup   3: 32768 op, 543739300.00 ns, 16.5936 us/op
+
+// BeforeActualRun
+WorkloadActual   1: 32768 op, 543217900.00 ns, 16.5777 us/op
+WorkloadActual   2: 32768 op, 537982100.00 ns, 16.4179 us/op
+WorkloadActual   3: 32768 op, 538335000.00 ns, 16.4287 us/op
+
+// AfterActualRun
+WorkloadResult   1: 32768 op, 543142200.00 ns, 16.5754 us/op
+WorkloadResult   2: 32768 op, 537906400.00 ns, 16.4156 us/op
+WorkloadResult   3: 32768 op, 538259300.00 ns, 16.4264 us/op
+// GC:  10 0 0 180617216 32768
+// Threading:  0 0 32768
+
+// AfterAll
+// Benchmark Process 29112 has exited with code 0.
+
+Mean = 16.472 us, StdErr = 0.052 us (0.31%), N = 3, StdDev = 0.089 us
+Min = 16.416 us, Q1 = 16.421 us, Median = 16.426 us, Q3 = 16.501 us, Max = 16.575 us
+IQR = 0.080 us, LowerFence = 16.301 us, UpperFence = 16.621 us
+ConfidenceInterval = [14.843 us; 18.102 us] (CI 99.9%), Margin = 1.629 us (9.89% of Mean)
+Skewness = 0.38, Kurtosis = 0.67, MValue = 2
+
+// ** Remained 2 (66.7 %) benchmark(s) to run. Estimated finish 2026-12-18 15:44 (0h 0m from now) **
+Setup power plan (GUID: 8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c FriendlyName: High performance)
+// **************************
+// Benchmark: JsonStreamRewriterBenchmarks.S2ChunkProjection: ShortRun(IterationCount=3, LaunchCount=1, WarmupCount=3)
+// *** Execute ***
+// Launch: 1 / 1
+// Execute: dotnet Ghcp.Benchmarks-ShortRun-1.dll --anonymousPipes 2264 2424 --benchmarkName Ghcp.Benchmarks.JsonStreamRewriterBenchmarks.S2ChunkProjection --job ShortRun --benchmarkId 1 in Q:\repos\ghcp-wt\g0005b\bench\Ghcp.Benchmarks\bin\Release\net10.0\Ghcp.Benchmarks-ShortRun-1\bin\Release\net10.0
+// BeforeAnythingElse
+
+// Benchmark Process Environment Information:
+// BenchmarkDotNet v0.15.8
+// Runtime=.NET 10.0.16 (10.0.16, 10.0.1626.57010), X64 RyuJIT x86-64-v3
+// GC=Concurrent Workstation
+// HardwareIntrinsics=AVX2+BMI1+BMI2+F16C+FMA+LZCNT+MOVBE,AVX,SSE3+SSSE3+SSE4.1+SSE4.2+POPCNT,X86Base+SSE+SSE2,AES+PCLMUL VectorSize=256
+// Job: ShortRun(IterationCount=3, LaunchCount=1, WarmupCount=3)
+
+OverheadJitting  1: 1 op, 272300.00 ns, 272.3000 us/op
+WorkloadJitting  1: 1 op, 7934000.00 ns, 7.9340 ms/op
+
+OverheadJitting  2: 16 op, 412700.00 ns, 25.7938 us/op
+WorkloadJitting  2: 16 op, 651900.00 ns, 40.7438 us/op
+
+WorkloadPilot    1: 16 op, 187700.00 ns, 11.7313 us/op
+WorkloadPilot    2: 32 op, 279900.00 ns, 8.7469 us/op
+WorkloadPilot    3: 64 op, 582000.00 ns, 9.0938 us/op
+WorkloadPilot    4: 128 op, 1735600.00 ns, 13.5594 us/op
+WorkloadPilot    5: 256 op, 2197700.00 ns, 8.5848 us/op
+WorkloadPilot    6: 512 op, 4470500.00 ns, 8.7314 us/op
+WorkloadPilot    7: 1024 op, 8656100.00 ns, 8.4532 us/op
+WorkloadPilot    8: 2048 op, 17267800.00 ns, 8.4315 us/op
+WorkloadPilot    9: 4096 op, 33998500.00 ns, 8.3004 us/op
+WorkloadPilot   10: 8192 op, 69335100.00 ns, 8.4638 us/op
+WorkloadPilot   11: 16384 op, 166481500.00 ns, 10.1612 us/op
+WorkloadPilot   12: 32768 op, 176843600.00 ns, 5.3968 us/op
+WorkloadPilot   13: 65536 op, 93168800.00 ns, 1.4216 us/op
+WorkloadPilot   14: 131072 op, 182155900.00 ns, 1.3897 us/op
+WorkloadPilot   15: 262144 op, 331289600.00 ns, 1.2638 us/op
+WorkloadPilot   16: 524288 op, 670871300.00 ns, 1.2796 us/op
+
+OverheadWarmup   1: 524288 op, 1195600.00 ns, 2.2804 ns/op
+OverheadWarmup   2: 524288 op, 1216900.00 ns, 2.3211 ns/op
+OverheadWarmup   3: 524288 op, 1217000.00 ns, 2.3212 ns/op
+OverheadWarmup   4: 524288 op, 1243300.00 ns, 2.3714 ns/op
+OverheadWarmup   5: 524288 op, 1230900.00 ns, 2.3478 ns/op
+OverheadWarmup   6: 524288 op, 1230600.00 ns, 2.3472 ns/op
+OverheadWarmup   7: 524288 op, 1195100.00 ns, 2.2795 ns/op
+OverheadWarmup   8: 524288 op, 1215500.00 ns, 2.3184 ns/op
+OverheadWarmup   9: 524288 op, 1213200.00 ns, 2.3140 ns/op
+
+OverheadActual   1: 524288 op, 1193400.00 ns, 2.2762 ns/op
+OverheadActual   2: 524288 op, 1218300.00 ns, 2.3237 ns/op
+OverheadActual   3: 524288 op, 1220100.00 ns, 2.3272 ns/op
+OverheadActual   4: 524288 op, 1265200.00 ns, 2.4132 ns/op
+OverheadActual   5: 524288 op, 1214200.00 ns, 2.3159 ns/op
+OverheadActual   6: 524288 op, 1233700.00 ns, 2.3531 ns/op
+OverheadActual   7: 524288 op, 1231000.00 ns, 2.3479 ns/op
+OverheadActual   8: 524288 op, 1247300.00 ns, 2.3790 ns/op
+OverheadActual   9: 524288 op, 1211300.00 ns, 2.3104 ns/op
+OverheadActual  10: 524288 op, 1193500.00 ns, 2.2764 ns/op
+OverheadActual  11: 524288 op, 1212000.00 ns, 2.3117 ns/op
+OverheadActual  12: 524288 op, 1217700.00 ns, 2.3226 ns/op
+OverheadActual  13: 524288 op, 1229500.00 ns, 2.3451 ns/op
+OverheadActual  14: 524288 op, 1193400.00 ns, 2.2762 ns/op
+OverheadActual  15: 524288 op, 1229700.00 ns, 2.3455 ns/op
+
+WorkloadWarmup   1: 524288 op, 668462600.00 ns, 1.2750 us/op
+WorkloadWarmup   2: 524288 op, 666830700.00 ns, 1.2719 us/op
+WorkloadWarmup   3: 524288 op, 673243200.00 ns, 1.2841 us/op
+
+// BeforeActualRun
+WorkloadActual   1: 524288 op, 665858900.00 ns, 1.2700 us/op
+WorkloadActual   2: 524288 op, 670490600.00 ns, 1.2789 us/op
+WorkloadActual   3: 524288 op, 672652700.00 ns, 1.2830 us/op
+
+// AfterActualRun
+WorkloadResult   1: 524288 op, 664640600.00 ns, 1.2677 us/op
+WorkloadResult   2: 524288 op, 669272300.00 ns, 1.2765 us/op
+WorkloadResult   3: 524288 op, 671434400.00 ns, 1.2807 us/op
+// GC:  0 0 0 0 524288
+// Threading:  0 0 524288
+
+// AfterAll
+// Benchmark Process 41148 has exited with code 0.
+
+Mean = 1.275 us, StdErr = 0.004 us (0.30%), N = 3, StdDev = 0.007 us
+Min = 1.268 us, Q1 = 1.272 us, Median = 1.277 us, Q3 = 1.279 us, Max = 1.281 us
+IQR = 0.006 us, LowerFence = 1.262 us, UpperFence = 1.288 us
+ConfidenceInterval = [1.154 us; 1.396 us] (CI 99.9%), Margin = 0.121 us (9.47% of Mean)
+Skewness = -0.22, Kurtosis = 0.67, MValue = 2
+
+// ** Remained 1 (33.3 %) benchmark(s) to run. Estimated finish 2026-12-18 15:44 (0h 0m from now) **
+Successfully reverted power plan (GUID: 8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c FriendlyName: High performance)
+// ***** BenchmarkRunner: Finish  *****
+
+// * Export *
+  BenchmarkDotNet.Artifacts\results\Ghcp.Benchmarks.JsonStreamRewriterBenchmarks-report.csv
+  BenchmarkDotNet.Artifacts\results\Ghcp.Benchmarks.JsonStreamRewriterBenchmarks-report-github.md
+  BenchmarkDotNet.Artifacts\results\Ghcp.Benchmarks.JsonStreamRewriterBenchmarks-report.html
+  BenchmarkDotNet.Artifacts\results\Ghcp.Benchmarks.JsonStreamRewriterBenchmarks-report-full-compressed.json
+
+// * Detailed results *
+JsonStreamRewriterBenchmarks.S1RequestThroughFullPlan: ShortRun(IterationCount=3, LaunchCount=1, WarmupCount=3)
+Runtime = .NET 10.0.16 (10.0.16, 10.0.1626.57010), X64 RyuJIT x86-64-v3; GC = Concurrent Workstation
+Mean = 16.472 us, StdErr = 0.052 us (0.31%), N = 3, StdDev = 0.089 us
+Min = 16.416 us, Q1 = 16.421 us, Median = 16.426 us, Q3 = 16.501 us, Max = 16.575 us
+IQR = 0.080 us, LowerFence = 16.301 us, UpperFence = 16.621 us
+ConfidenceInterval = [14.843 us; 18.102 us] (CI 99.9%), Margin = 1.629 us (9.89% of Mean)
+Skewness = 0.38, Kurtosis = 0.67, MValue = 2
+-------------------- Histogram --------------------
+[16.414 us ; 16.577 us) | @@@
+---------------------------------------------------
+
+JsonStreamRewriterBenchmarks.S2ChunkProjection: ShortRun(IterationCount=3, LaunchCount=1, WarmupCount=3)
+Runtime = .NET 10.0.16 (10.0.16, 10.0.1626.57010), X64 RyuJIT x86-64-v3; GC = Concurrent Workstation
+Mean = 1.275 us, StdErr = 0.004 us (0.30%), N = 3, StdDev = 0.007 us
+Min = 1.268 us, Q1 = 1.272 us, Median = 1.277 us, Q3 = 1.279 us, Max = 1.281 us
+IQR = 0.006 us, LowerFence = 1.262 us, UpperFence = 1.288 us
+ConfidenceInterval = [1.154 us; 1.396 us] (CI 99.9%), Margin = 0.121 us (9.47% of Mean)
+Skewness = -0.22, Kurtosis = 0.67, MValue = 2
+-------------------- Histogram --------------------
+[1.262 us ; 1.287 us) | @@@
+---------------------------------------------------
+
+// * Summary *
+
+BenchmarkDotNet v0.15.8, Windows 11 (10.0.26300.10191) (Hyper-V)
+AMD EPYC 7763 2.44GHz, 1 CPU, 16 logical and 8 physical cores
+.NET SDK 11.0.101
+  [Host]   : .NET 10.0.16 (10.0.16, 10.0.1626.57010), X64 RyuJIT x86-64-v3
+  ShortRun : .NET 10.0.16 (10.0.16, 10.0.1626.57010), X64 RyuJIT x86-64-v3
+
+Job=ShortRun  IterationCount=3  LaunchCount=1  
+WarmupCount=3  
+
+| Method                   | Mean      | Error     | StdDev    | Gen0   | Allocated |
+|------------------------- |----------:|----------:|----------:|-------:|----------:|
+| S1RequestThroughFullPlan | 16.472 us | 1.6293 us | 0.0893 us | 0.3052 |    5512 B |
+| S2ChunkProjection        |  1.275 us | 0.1208 us | 0.0066 us |      - |         - |
+
+// * Warnings *
+Environment
+  Summary -> Benchmark was executed on the virtual machine with Hyper-V hypervisor. Virtualization can affect the measurement result.
+
+// * Legends *
+  Mean      : Arithmetic mean of all measurements
+  Error     : Half of 99.9% confidence interval
+  StdDev    : Standard deviation of all measurements
+  Gen0      : GC Generation 0 collects per 1000 operations
+  Allocated : Allocated memory per single operation (managed only, inclusive, 1KB = 1024B)
+  1 us      : 1 Microsecond (0.000001 sec)
+
+// * Diagnostic Output - MemoryDiagnoser *
+
+
+// ***** BenchmarkRunner: End *****
+Run time: 00:00:13 (13.41 sec), executed benchmarks: 2
+
+// Found 1 benchmarks:
+//   SseFrameReaderBenchmarks.ParseWholePayload: ShortRun(IterationCount=3, LaunchCount=1, WarmupCount=3)
+
+Setup power plan (GUID: 8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c FriendlyName: High performance)
+// **************************
+// Benchmark: SseFrameReaderBenchmarks.ParseWholePayload: ShortRun(IterationCount=3, LaunchCount=1, WarmupCount=3)
+// *** Execute ***
+// Launch: 1 / 1
+// Execute: dotnet Ghcp.Benchmarks-ShortRun-1.dll --anonymousPipes 1468 1816 --benchmarkName Ghcp.Benchmarks.SseFrameReaderBenchmarks.ParseWholePayload --job ShortRun --benchmarkId 2 in Q:\repos\ghcp-wt\g0005b\bench\Ghcp.Benchmarks\bin\Release\net10.0\Ghcp.Benchmarks-ShortRun-1\bin\Release\net10.0
+// BeforeAnythingElse
+
+// Benchmark Process Environment Information:
+// BenchmarkDotNet v0.15.8
+// Runtime=.NET 10.0.16 (10.0.16, 10.0.1626.57010), X64 RyuJIT x86-64-v3
+// GC=Concurrent Workstation
+// HardwareIntrinsics=AVX2+BMI1+BMI2+F16C+FMA+LZCNT+MOVBE,AVX,SSE3+SSSE3+SSE4.1+SSE4.2+POPCNT,X86Base+SSE+SSE2,AES+PCLMUL VectorSize=256
+// Job: ShortRun(IterationCount=3, LaunchCount=1, WarmupCount=3)
+
+OverheadJitting  1: 1 op, 313500.00 ns, 313.5000 us/op
+WorkloadJitting  1: 1 op, 5812900.00 ns, 5.8129 ms/op
+
+OverheadJitting  2: 16 op, 427100.00 ns, 26.6938 us/op
+WorkloadJitting  2: 16 op, 2541000.00 ns, 158.8125 us/op
+
+WorkloadPilot    1: 16 op, 2081100.00 ns, 130.0688 us/op
+WorkloadPilot    2: 32 op, 4307700.00 ns, 134.6156 us/op
+WorkloadPilot    3: 64 op, 8317200.00 ns, 129.9563 us/op
+WorkloadPilot    4: 128 op, 16209000.00 ns, 126.6328 us/op
+WorkloadPilot    5: 256 op, 34915000.00 ns, 136.3867 us/op
+WorkloadPilot    6: 512 op, 63819100.00 ns, 124.6467 us/op
+WorkloadPilot    7: 1024 op, 164730300.00 ns, 160.8694 us/op
+WorkloadPilot    8: 2048 op, 222208300.00 ns, 108.5001 us/op
+WorkloadPilot    9: 4096 op, 88741100.00 ns, 21.6653 us/op
+WorkloadPilot   10: 8192 op, 167408400.00 ns, 20.4356 us/op
+WorkloadPilot   11: 16384 op, 323843400.00 ns, 19.7658 us/op
+WorkloadPilot   12: 32768 op, 670333300.00 ns, 20.4569 us/op
+
+OverheadWarmup   1: 32768 op, 80600.00 ns, 2.4597 ns/op
+OverheadWarmup   2: 32768 op, 81900.00 ns, 2.4994 ns/op
+OverheadWarmup   3: 32768 op, 85100.00 ns, 2.5970 ns/op
+OverheadWarmup   4: 32768 op, 81000.00 ns, 2.4719 ns/op
+OverheadWarmup   5: 32768 op, 81800.00 ns, 2.4963 ns/op
+OverheadWarmup   6: 32768 op, 80700.00 ns, 2.4628 ns/op
+
+OverheadActual   1: 32768 op, 81400.00 ns, 2.4841 ns/op
+OverheadActual   2: 32768 op, 81200.00 ns, 2.4780 ns/op
+OverheadActual   3: 32768 op, 81500.00 ns, 2.4872 ns/op
+OverheadActual   4: 32768 op, 81300.00 ns, 2.4811 ns/op
+OverheadActual   5: 32768 op, 81400.00 ns, 2.4841 ns/op
+OverheadActual   6: 32768 op, 82700.00 ns, 2.5238 ns/op
+OverheadActual   7: 32768 op, 103000.00 ns, 3.1433 ns/op
+OverheadActual   8: 32768 op, 81000.00 ns, 2.4719 ns/op
+OverheadActual   9: 32768 op, 81000.00 ns, 2.4719 ns/op
+OverheadActual  10: 32768 op, 81600.00 ns, 2.4902 ns/op
+OverheadActual  11: 32768 op, 96600.00 ns, 2.9480 ns/op
+OverheadActual  12: 32768 op, 98800.00 ns, 3.0151 ns/op
+OverheadActual  13: 32768 op, 96500.00 ns, 2.9449 ns/op
+OverheadActual  14: 32768 op, 81000.00 ns, 2.4719 ns/op
+OverheadActual  15: 32768 op, 97900.00 ns, 2.9877 ns/op
+OverheadActual  16: 32768 op, 81300.00 ns, 2.4811 ns/op
+OverheadActual  17: 32768 op, 82800.00 ns, 2.5269 ns/op
+OverheadActual  18: 32768 op, 82600.00 ns, 2.5208 ns/op
+OverheadActual  19: 32768 op, 80800.00 ns, 2.4658 ns/op
+OverheadActual  20: 32768 op, 81000.00 ns, 2.4719 ns/op
+
+WorkloadWarmup   1: 32768 op, 655373100.00 ns, 20.0004 us/op
+WorkloadWarmup   2: 32768 op, 660414800.00 ns, 20.1543 us/op
+WorkloadWarmup   3: 32768 op, 653039500.00 ns, 19.9292 us/op
+
+// BeforeActualRun
+WorkloadActual   1: 32768 op, 671888000.00 ns, 20.5044 us/op
+WorkloadActual   2: 32768 op, 652768500.00 ns, 19.9209 us/op
+WorkloadActual   3: 32768 op, 666183500.00 ns, 20.3303 us/op
+
+// AfterActualRun
+WorkloadResult   1: 32768 op, 671806550.00 ns, 20.5019 us/op
+WorkloadResult   2: 32768 op, 652687050.00 ns, 19.9184 us/op
+WorkloadResult   3: 32768 op, 666102050.00 ns, 20.3278 us/op
+// GC:  7 0 0 133431296 32768
+// Threading:  0 0 32768
+
+// AfterAll
+// Benchmark Process 35632 has exited with code 0.
+
+Mean = 20.249 us, StdErr = 0.173 us (0.85%), N = 3, StdDev = 0.300 us
+Min = 19.918 us, Q1 = 20.123 us, Median = 20.328 us, Q3 = 20.415 us, Max = 20.502 us
+IQR = 0.292 us, LowerFence = 19.686 us, UpperFence = 20.852 us
+ConfidenceInterval = [14.785 us; 25.714 us] (CI 99.9%), Margin = 5.465 us (26.99% of Mean)
+Skewness = -0.24, Kurtosis = 0.67, MValue = 2
+
+// ** Remained 0 (0.0 %) benchmark(s) to run. Estimated finish 2026-12-18 15:44 (0h 0m from now) **
+Successfully reverted power plan (GUID: 8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c FriendlyName: High performance)
+// ***** BenchmarkRunner: Finish  *****
+
+// * Export *
+  BenchmarkDotNet.Artifacts\results\Ghcp.Benchmarks.SseFrameReaderBenchmarks-report.csv
+  BenchmarkDotNet.Artifacts\results\Ghcp.Benchmarks.SseFrameReaderBenchmarks-report-github.md
+  BenchmarkDotNet.Artifacts\results\Ghcp.Benchmarks.SseFrameReaderBenchmarks-report.html
+  BenchmarkDotNet.Artifacts\results\Ghcp.Benchmarks.SseFrameReaderBenchmarks-report-full-compressed.json
+
+// * Detailed results *
+SseFrameReaderBenchmarks.ParseWholePayload: ShortRun(IterationCount=3, LaunchCount=1, WarmupCount=3)
+Runtime = .NET 10.0.16 (10.0.16, 10.0.1626.57010), X64 RyuJIT x86-64-v3; GC = Concurrent Workstation
+Mean = 20.249 us, StdErr = 0.173 us (0.85%), N = 3, StdDev = 0.300 us
+Min = 19.918 us, Q1 = 20.123 us, Median = 20.328 us, Q3 = 20.415 us, Max = 20.502 us
+IQR = 0.292 us, LowerFence = 19.686 us, UpperFence = 20.852 us
+ConfidenceInterval = [14.785 us; 25.714 us] (CI 99.9%), Margin = 5.465 us (26.99% of Mean)
+Skewness = -0.24, Kurtosis = 0.67, MValue = 2
+-------------------- Histogram --------------------
+[19.646 us ; 20.142 us) | @
+[20.142 us ; 20.775 us) | @@
+---------------------------------------------------
+
+// * Summary *
+
+BenchmarkDotNet v0.15.8, Windows 11 (10.0.26300.10191) (Hyper-V)
+AMD EPYC 7763 2.44GHz, 1 CPU, 16 logical and 8 physical cores
+.NET SDK 11.0.101
+  [Host]   : .NET 10.0.16 (10.0.16, 10.0.1626.57010), X64 RyuJIT x86-64-v3
+  ShortRun : .NET 10.0.16 (10.0.16, 10.0.1626.57010), X64 RyuJIT x86-64-v3
+
+Job=ShortRun  IterationCount=3  LaunchCount=1  
+WarmupCount=3  
+
+| Method            | Mean     | Error    | StdDev   | Gen0   | Allocated |
+|------------------ |---------:|---------:|---------:|-------:|----------:|
+| ParseWholePayload | 20.25 us | 5.465 us | 0.300 us | 0.2136 |   3.98 KB |
+
+// * Warnings *
+Environment
+  Summary -> Benchmark was executed on the virtual machine with Hyper-V hypervisor. Virtualization can affect the measurement result.
+
+// * Legends *
+  Mean      : Arithmetic mean of all measurements
+  Error     : Half of 99.9% confidence interval
+  StdDev    : Standard deviation of all measurements
+  Gen0      : GC Generation 0 collects per 1000 operations
+  Allocated : Allocated memory per single operation (managed only, inclusive, 1KB = 1024B)
+  1 us      : 1 Microsecond (0.000001 sec)
+
+// * Diagnostic Output - MemoryDiagnoser *
+
+
+// ***** BenchmarkRunner: End *****
+Run time: 00:00:07 (7.29 sec), executed benchmarks: 1
+
+Global total time: 00:00:30 (30.4 sec), executed benchmarks: 3
+// * Artifacts cleanup *
+Artifacts cleanup is finished
+FAIL micro.s1-request-allocation (5512 B > 4096 B)
+PASS micro.s2-chunk-allocation (0 B <= 256 B)
+BENCH-MICRO: FAIL
