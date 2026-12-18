@@ -50,7 +50,7 @@ public sealed class ExternalProcessLauncherTests
             }
             finally
             {
-                Directory.Delete(directory, recursive: true);
+                CleanupDirectory(directory);
             }
         }
     }
@@ -137,7 +137,7 @@ public sealed class ExternalProcessLauncherTests
         }
         finally
         {
-            Directory.Delete(directory, recursive: true);
+            CleanupDirectory(directory);
         }
     }
 
@@ -192,7 +192,7 @@ public sealed class ExternalProcessLauncherTests
         }
         finally
         {
-            Directory.Delete(directory, recursive: true);
+            CleanupDirectory(directory);
         }
     }
 
@@ -342,7 +342,7 @@ public sealed class ExternalProcessLauncherTests
         }
         finally
         {
-            Directory.Delete(directory, recursive: true);
+            CleanupDirectory(directory);
         }
     }
 
@@ -407,7 +407,7 @@ public sealed class ExternalProcessLauncherTests
         }
         finally
         {
-            Directory.Delete(directory, recursive: true);
+            CleanupDirectory(directory);
         }
     }
 
@@ -452,7 +452,7 @@ public sealed class ExternalProcessLauncherTests
         }
         finally
         {
-            Directory.Delete(directory, recursive: true);
+            CleanupDirectory(directory);
         }
     }
 
@@ -504,7 +504,7 @@ public sealed class ExternalProcessLauncherTests
         }
         finally
         {
-            Directory.Delete(directory, recursive: true);
+            CleanupDirectory(directory);
         }
     }
 
@@ -549,7 +549,7 @@ public sealed class ExternalProcessLauncherTests
         }
         finally
         {
-            Directory.Delete(directory, recursive: true);
+            CleanupDirectory(directory);
         }
     }
 
@@ -581,7 +581,7 @@ public sealed class ExternalProcessLauncherTests
         }
         finally
         {
-            Directory.Delete(directory, recursive: true);
+            CleanupDirectory(directory);
         }
     }
 
@@ -618,7 +618,7 @@ public sealed class ExternalProcessLauncherTests
         }
         finally
         {
-            Directory.Delete(directory, recursive: true);
+            CleanupDirectory(directory);
         }
     }
 
@@ -641,12 +641,15 @@ public sealed class ExternalProcessLauncherTests
         return directory;
     }
 
-    private static void CleanupDirectory(string directory, string pidFile)
+    private static void CleanupDirectory(string directory, string? pidFile = null)
     {
         Process? descendant = null;
+        var deadline = Stopwatch.StartNew();
         try
         {
-            if (File.Exists(pidFile) && int.TryParse(File.ReadAllText(pidFile).Trim(), out int pid))
+            if (pidFile is not null
+                && File.Exists(pidFile)
+                && int.TryParse(File.ReadAllText(pidFile).Trim(), out int pid))
             {
                 try
                 {
@@ -672,9 +675,18 @@ public sealed class ExternalProcessLauncherTests
                 catch (Win32Exception)
                 {
                 }
+
+                if (!descendant.HasExited)
+                {
+                    int remaining = RemainingMilliseconds(deadline);
+                    if (remaining > 0)
+                    {
+                        descendant.WaitForExit(remaining);
+                    }
+                }
             }
 
-            for (int attempt = 0; attempt < 20; attempt++)
+            while (true)
             {
                 try
                 {
@@ -685,11 +697,16 @@ public sealed class ExternalProcessLauncherTests
 
                     return;
                 }
-                catch (IOException) when (attempt < 19 && descendant is not null)
+                catch (IOException exception) when (IsSharingViolation(exception)
+                    && RemainingMilliseconds(deadline) > 0)
                 {
-                    if (!descendant.HasExited)
+                    if (descendant is not null && !descendant.HasExited)
                     {
-                        descendant.WaitForExit(250);
+                        descendant.WaitForExit(RemainingMilliseconds(deadline));
+                    }
+                    else
+                    {
+                        Thread.Yield();
                     }
                 }
             }
@@ -699,6 +716,12 @@ public sealed class ExternalProcessLauncherTests
             descendant?.Dispose();
         }
     }
+
+    private static int RemainingMilliseconds(Stopwatch deadline) =>
+        (int)Math.Max(0, 5000 - deadline.ElapsedMilliseconds);
+
+    private static bool IsSharingViolation(IOException exception) =>
+        exception.HResult is unchecked((int)0x80070020) or unchecked((int)0x80070021);
 
     private static async Task AssertRefusedOnWindowsAsync(IExternalProcessLauncher launcher, string fileName)
     {

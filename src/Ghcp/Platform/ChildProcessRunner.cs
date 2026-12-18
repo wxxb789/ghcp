@@ -74,26 +74,33 @@ public static class ChildProcessRunner
 
         using var deadlineSource = new CancellationTokenSource(deadline, timeProvider);
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(deadlineSource.Token, cancellationToken);
+        using var drains = new CancellationTokenSource();
 
         var standardOutput = new StringBuilder();
-        Task stdoutTask = ReadCappedAsync(process.StandardOutput, standardOutput, linked.Token);
-        Task stderrTask = DrainAsync(process.StandardError, linked.Token);
+        Task stdoutTask = ReadCappedAsync(process.StandardOutput, standardOutput, drains.Token);
+        Task stderrTask = DrainAsync(process.StandardError, drains.Token);
+        Task waitForExit = process.WaitForExitAsync(CancellationToken.None);
         try
         {
-            await Task.WhenAll(
-                    process.WaitForExitAsync(linked.Token),
-                    stdoutTask,
-                    stderrTask)
+            await Task.WhenAll(waitForExit, stdoutTask, stderrTask)
                 .WaitAsync(linked.Token)
                 .ConfigureAwait(false);
         }
         catch (OperationCanceledException)
         {
-            linked.Cancel();
             KillTree(process);
-            if (!process.HasExited)
+            if (waitForExit.IsCompletedSuccessfully)
             {
-                await process.WaitForExitAsync(CancellationToken.None).ConfigureAwait(false);
+                // The parent had already exited; cancel the reads so a descendant that outlives
+                // the deadline cannot keep the call waiting.
+                drains.Cancel();
+            }
+            else
+            {
+                // Kill returns before descendants stop. Their inherited pipes reach EOF only once
+                // the killed tree has exited, so wait for both the root and the drains.
+                await waitForExit.ConfigureAwait(false);
+                await Task.WhenAll(stdoutTask, stderrTask).ConfigureAwait(false);
             }
 
             if (cancellationToken.IsCancellationRequested)
