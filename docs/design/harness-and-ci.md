@@ -494,8 +494,8 @@ self-test exercises the real list rather than a copy that can drift.
 
 - Fixture mode (`guards`) scans `tests/**/Fixtures/**/<case>.out.<wire>.json` and
   `bench/scenarios/**/upstream.<wire>.json`, derives the wire from the file name and never scans a
-  name containing `.oracle.`; the pass fixture carries an oracle file with `max_tokens` so scanning
-  one would fail the case.
+  name containing `.oracle.`; the pass fixture carries an oracle file with `max_tokens` whose name
+  also declares its wire, so scanning an oracle instead of trusting the exclusion fails the case.
 - Captures mode (`tests`, after `smoke`) scans `artifacts/mock-captures`, takes the wire from the
   captured request path and ignores every non-generative endpoint. `smoke` deletes and repopulates
   that directory, so the row sees the published binary's requests. A captured generative request
