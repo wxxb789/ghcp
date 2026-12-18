@@ -1,0 +1,5 @@
+{"path":"/chat/completions?api-version=1","body":"{\"model\":\"m\",\"messages\":[{\"role\":\"user\",\"content\":\"hello\"}],\"max_tokens\":64}"}
+{"path":"/responses","body":"{}"}
+{"path":"/v1/messages","body":"{}"}
+{"path":"/chat/completions"}
+{"path":"/chat/completions","body":"{x"}

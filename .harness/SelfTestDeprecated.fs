@@ -91,6 +91,35 @@ module SelfTestDeprecated =
                 with _ ->
                     ()
 
+    let private expectedListInvalid (message: string) : DeprecatedFieldGuard.DeprecatedFinding =
+        { Rule = "DEPRECATED.list-invalid"
+          Path = ".harness/deprecated-fields.json"
+          Line = 0
+          Message = message }
+
+    let private formatFindings (findings: DeprecatedFieldGuard.DeprecatedFinding list) : string =
+        if findings.IsEmpty then
+            "0 findings"
+        else
+            findings |> List.map DeprecatedFieldGuard.format |> String.concat "; "
+
+    let private listCase
+        (root: string)
+        (listName: string)
+        (files: int)
+        (requests: int)
+        (expected: DeprecatedFieldGuard.DeprecatedFinding list)
+        (caseName: string)
+        : string * bool * string =
+        let scan =
+            DeprecatedFieldGuard.scanCapturesWith
+                (Path.Combine(fixtureRoot root "lists", listName))
+                (fixtureRoot root "fail-list-responses")
+
+        (caseName,
+         scan.Files = files && scan.Requests = requests && scan.Findings = expected,
+         sprintf "%d files, %d requests, %s" scan.Files scan.Requests (formatFindings scan.Findings))
+
     let cases (root: string) : (string * bool * string) list =
         let captures = DeprecatedFieldGuard.scanCaptures (fixtureRoot root "fail-capture")
 
@@ -145,6 +174,132 @@ module SelfTestDeprecated =
                 Line = 0
                 Message = "messages[1].function_call is on the chat deprecated-field list (chat-message-function-call); action upgrade -> tool_calls[0]" } ]
 
+        let maxTokensMessage =
+            "max_tokens is on the chat deprecated-field list (chat-max-tokens); action upgrade -> max_completion_tokens"
+
+        let listCases : (string * bool * string) list =
+            let captureDir = fixtureRoot root "fail-list-responses"
+
+            let responsesRule : DeprecatedFieldGuard.DeprecatedFinding =
+                { Rule = "DEPRECATED.listed-field"
+                  Path = "requests-1.jsonl"
+                  Line = 0
+                  Message = "legacy is on the responses deprecated-field list (r); action 400" }
+
+            let malformed =
+                DeprecatedFieldGuard.scanCapturesWith
+                    (Path.Combine(fixtureRoot root "lists", "L7-malformed.json"))
+                    captureDir
+
+            let malformedMatched =
+                malformed.Files = 0
+                && malformed.Requests = 0
+                && match malformed.Findings with
+                   | [ finding ] ->
+                       finding.Rule = "DEPRECATED.list-invalid"
+                       && finding.Path = ".harness/deprecated-fields.json"
+                       && finding.Line = 0
+                       && not (String.IsNullOrWhiteSpace finding.Message)
+                   | _ -> false
+
+            let missing =
+                DeprecatedFieldGuard.scanCapturesWith
+                    (Path.Combine(fixtureRoot root "lists", "does-not-exist.json"))
+                    captureDir
+
+            let expectedMissing : DeprecatedFieldGuard.DeprecatedFinding =
+                { Rule = "DEPRECATED.list-missing"
+                  Path = ".harness/deprecated-fields.json"
+                  Line = 0
+                  Message = "the per-wire deprecated-field list is missing, so no field was checked" }
+
+            [ listCase root "L1-entry-no-action.json" 0 0 [ expectedListInvalid "a chat entry has no id, path or action" ]
+                  "deprecated-field-guard.list-entry-invalid"
+              listCase root "L2-wire-missing.json" 0 0 [ expectedListInvalid "wires.messages is missing or is not an array" ]
+                  "deprecated-field-guard.list-wire-missing"
+              listCase root "L3-all-empty.json" 0 0 [ expectedListInvalid "the list has no entries, so no field was checked" ]
+                  "deprecated-field-guard.list-no-entries"
+              listCase root "L4-responses-rule.json" 1 1 [ responsesRule ]
+                  "deprecated-field-guard.list-responses-rule"
+              listCase root "L5-wires-not-object.json" 0 0 [ expectedListInvalid "wires is missing or is not an object" ]
+                  "deprecated-field-guard.list-wires-not-object"
+              listCase root "L6-wire-not-array.json" 0 0 [ expectedListInvalid "wires.chat is missing or is not an array" ]
+                  "deprecated-field-guard.list-wire-not-array"
+              "deprecated-field-guard.list-malformed",
+              malformedMatched,
+              sprintf "%d files, %d requests, %s" malformed.Files malformed.Requests (formatFindings malformed.Findings)
+              "deprecated-field-guard.list-missing",
+              missing.Files = 0 && missing.Requests = 0 && missing.Findings = [ expectedMissing ],
+              sprintf "%d files, %d requests, %s" missing.Files missing.Requests (formatFindings missing.Findings) ]
+
+        let benchFindings = DeprecatedFieldGuard.scan (fixtureRoot root "fail-bench-scenario")
+
+        let expectedBench : DeprecatedFieldGuard.DeprecatedFinding list =
+            [ { Rule = "DEPRECATED.listed-field"
+                Path = "bench/scenarios/s9/upstream.chat.json"
+                Line = 0
+                Message = maxTokensMessage } ]
+
+        let fileInvalid = DeprecatedFieldGuard.scan (fixtureRoot root "fail-file-invalid")
+
+        let fileInvalidMatched =
+            match fileInvalid with
+            | [ finding ] ->
+                finding.Rule = "DEPRECATED.file-invalid"
+                && finding.Path = "tests/Ghcp.CodecTests/Fixtures/CopilotChatWire/case.out.chat.json"
+                && finding.Line = 0
+                && finding.Message.StartsWith("expected-upstream file is not a JSON document: ", StringComparison.Ordinal)
+            | _ -> false
+
+        let mixed = DeprecatedFieldGuard.scanCaptures (fixtureRoot root "fail-capture-mixed")
+
+        let expectedMixed :
+            DeprecatedFieldGuard.DeprecatedFinding list =
+            [ { Rule = "DEPRECATED.listed-field"
+                Path = "requests-2.jsonl"
+                Line = 0
+                Message = maxTokensMessage }
+              { Rule = "DEPRECATED.listed-field"
+                Path = "requests-1.jsonl"
+                Line = 0
+                Message = maxTokensMessage }
+              { Rule = "DEPRECATED.capture-body"
+                Path = "requests-1.jsonl"
+                Line = 4
+                Message = "a chat request was captured without a body, so it could not be checked" } ]
+
+        let mixedMatched =
+            mixed.Files = 2
+            && mixed.Requests = 6
+            && match mixed.Findings with
+               | [ first; second; third; fourth ] ->
+                   [ first; second; third ] = expectedMixed
+                   && fourth.Rule = "DEPRECATED.capture-body"
+                   && fourth.Path = "requests-1.jsonl"
+                   && fourth.Line = 5
+                   && fourth.Message.StartsWith("a captured chat request body is not JSON: ", StringComparison.Ordinal)
+               | _ -> false
+
+        let captureEmptyRoot = fixtureRoot root "fail-empty"
+        let emptyCaptures = DeprecatedFieldGuard.scanCaptures captureEmptyRoot
+
+        let expectedEmptyCapture : DeprecatedFieldGuard.DeprecatedFinding list =
+            [ { Rule = "DEPRECATED.no-files"
+                Path = captureEmptyRoot.Replace('\\', '/')
+                Line = 0
+                Message = "scanned no files, so the guard proved nothing" } ]
+
+        let missingDirectory = Path.Combine(captureEmptyRoot, "no-such-directory")
+        let missingCaptures = DeprecatedFieldGuard.scanCaptures missingDirectory
+
+        let expectedMissingCapture : DeprecatedFieldGuard.DeprecatedFinding list =
+            [ { Rule = "DEPRECATED.no-files"
+                Path = missingDirectory.Replace('\\', '/')
+                Line = 0
+                Message = "scanned no files, so the guard proved nothing" } ]
+
+        let messagesCaptures = DeprecatedFieldGuard.scanCaptures (fixtureRoot root "fail-capture-messages")
+
         [ yield!
               [ ("deprecated-field-guard.fail-capture",
                  captureMatched,
@@ -160,5 +315,36 @@ module SelfTestDeprecated =
               ("deprecated-field-guard.fail-two-fields",
                twoFields = expectedTwoFields,
                sprintf "%d findings: %s" twoFields.Length (describe twoFields))
+          yield! listCases
+          yield
+              ("deprecated-field-guard.fail-bench-scenario",
+               benchFindings = expectedBench,
+               formatFindings benchFindings)
+          yield
+              ("deprecated-field-guard.fail-file-invalid",
+               fileInvalidMatched,
+               formatFindings fileInvalid)
+          yield
+              ("deprecated-field-guard.fail-capture-mixed",
+               mixedMatched,
+               sprintf "%d files, %d requests, %s" mixed.Files mixed.Requests (formatFindings mixed.Findings))
+          yield
+              ("deprecated-field-guard.fail-capture-empty",
+               emptyCaptures.Files = 0
+               && emptyCaptures.Requests = 0
+               && emptyCaptures.Findings = expectedEmptyCapture,
+               sprintf "%d files, %d requests, %s" emptyCaptures.Files emptyCaptures.Requests (formatFindings emptyCaptures.Findings))
+          yield
+              ("deprecated-field-guard.fail-capture-missing-dir",
+               missingCaptures.Files = 0
+               && missingCaptures.Requests = 0
+               && missingCaptures.Findings = expectedMissingCapture,
+               sprintf "%d files, %d requests, %s" missingCaptures.Files missingCaptures.Requests (formatFindings missingCaptures.Findings))
+          yield
+              ("deprecated-field-guard.fail-capture-messages",
+               messagesCaptures.Files = 1
+               && messagesCaptures.Requests = 1
+               && messagesCaptures.Findings.IsEmpty,
+               sprintf "%d files, %d requests, %s" messagesCaptures.Files messagesCaptures.Requests (formatFindings messagesCaptures.Findings))
           yield coverageCase ()
           yield listOutsideRepoCase () ]

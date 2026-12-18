@@ -55,9 +55,7 @@ module DeprecatedFieldGuard =
         | true, value when value.ValueKind = JsonValueKind.String -> Some(value.GetString())
         | _ -> None
 
-    let private readList () : Result<DeprecatedRule list, DeprecatedFinding> =
-        let path = listPath ()
-
+    let private readListFrom (path: string) : Result<DeprecatedRule list, DeprecatedFinding> =
         if not (File.Exists path) then
             Error
                 { Rule = "DEPRECATED.list-missing"
@@ -98,6 +96,9 @@ module DeprecatedFieldGuard =
                 | None -> Ok(List.ofSeq rules)
             with ex ->
                 Error(invalid ex.Message)
+
+    let private readList () : Result<DeprecatedRule list, DeprecatedFinding> =
+        readListFrom (listPath ())
 
     /// Splits a rule path into property names and `*` array wildcards: `a[*].b` becomes `["a"; "*"; "b"]`.
     let rec private expandSegment (segment: string) : string list =
@@ -242,10 +243,11 @@ module DeprecatedFieldGuard =
         else
             None
 
-    /// Captures mode: the mock's JSONL request log, one record per line. A record on a generative path
-    /// whose body is not JSON is a finding: the guard could not prove that request clean.
-    let scanCaptures (directory: string) : CaptureScan =
-        match readList () with
+    let private scanCapturesFrom
+        (rulesResult: Result<DeprecatedRule list, DeprecatedFinding>)
+        (directory: string)
+        : CaptureScan =
+        match rulesResult with
         | Error finding -> { Files = 0; Requests = 0; Findings = [ finding ] }
         | Ok rules ->
             let files =
@@ -316,6 +318,15 @@ module DeprecatedFieldGuard =
             { Files = files.Length
               Requests = requests
               Findings = List.ofSeq findings }
+
+    /// Captures mode: the mock's JSONL request log, one record per line. A record on a generative path
+    /// whose body is not JSON is a finding: the guard could not prove that request clean.
+    let scanCaptures (directory: string) : CaptureScan =
+        scanCapturesFrom (readList ()) directory
+
+    /// Captures mode with an explicit deprecated-field list, so self-test can exercise list validation.
+    let scanCapturesWith (listFile: string) (directory: string) : CaptureScan =
+        scanCapturesFrom (readListFrom listFile) directory
 
     let summary (root: string) : string =
         sprintf "%d expected-upstream files" (fixtureFiles root |> List.length)
