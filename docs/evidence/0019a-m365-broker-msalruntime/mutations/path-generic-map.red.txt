@@ -1,10 +1,10 @@
-commit: 4bf5f6e7bcb7c97de2b58d5ce098624818f02e06
+commit: 32a52a63a6d48e685f880e7cf2f33c8d597d1245
 command: env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-restore -- --treenode-filter "/*/Ghcp.CodecTests.Platform/MsalRuntimeLoaderTests/PureSddlAncestorVectorsAndGenericMappingAndInheritOnly*" --output detailed --show-test-results all --progress off
-mutation: src/Ghcp/Platform/Windows/MsalRuntimePathSecurity.cs:169
+mutation: src/Ghcp/Platform/Windows/MsalRuntimePathSecurity.cs:111
 -     internal static uint MapGeneric(uint rights)
 +     internal static uint MapGeneric(uint rights) => rights; private static uint MapGenericOld(uint rights)
 Running tests from Q:\repos\ghcp-wt\g0019a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-failed PureSddlAncestorVectorsAndGenericMappingAndInheritOnly (43ms)
+failed PureSddlAncestorVectorsAndGenericMappingAndInheritOnly (49ms)
   [Test Failure] AssertionException: Expected to be false
 but found True
 
@@ -16,9 +16,9 @@ at Assert.That(MsalRuntimePathSecurity.IsAncestorSafe(
   
   at Assert.That(MsalRuntimePathSecurity.IsAncestorSafe(
               "O:SYG:SYD:PAI(A;;GA;;;AU)", current)).IsFalse()
-    at Ghcp.CodecTests.Platform.MsalRuntimeLoaderTests.PureSddlAncestorVectorsAndGenericMappingAndInheritOnly(CancellationToken ct) in Q:\repos\ghcp-wt\g0019a\tests\Ghcp.CodecTests\Platform\MsalRuntimeLoaderTests.cs:301
+    at Ghcp.CodecTests.Platform.MsalRuntimeLoaderTests.PureSddlAncestorVectorsAndGenericMappingAndInheritOnly(CancellationToken ct) in Q:\repos\ghcp-wt\g0019a\tests\Ghcp.CodecTests\Platform\MsalRuntimeLoaderTests.cs:455
        --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
-Q:\repos\ghcp-wt\g0019a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) failed with 1 error(s) [+0/x1/?0] (831ms)
+Q:\repos\ghcp-wt\g0019a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) failed with 1 error(s) [+0/x1/?0] (1s 137ms)
 Exit code: 2
 
   In process file artifacts produced:
@@ -29,5 +29,5 @@ Test run summary: Failed!
   failed: 1
   succeeded: 0
   skipped: 0
-  duration: 1s 139ms
+  duration: 1s 540ms
 Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes

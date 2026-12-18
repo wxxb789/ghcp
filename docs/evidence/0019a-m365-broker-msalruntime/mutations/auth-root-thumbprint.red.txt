@@ -1,10 +1,10 @@
-commit: 4bf5f6e7bcb7c97de2b58d5ce098624818f02e06
+commit: 32a52a63a6d48e685f880e7cf2f33c8d597d1245
 command: env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-restore -- --treenode-filter "/*/Ghcp.CodecTests.Platform/AuthenticodeTests/SignerPolicyRejectsWrongRootWrongSubjectMissingEkuAndSingleElement*" --output detailed --show-test-results all --progress off
-mutation: src/Ghcp/Platform/Windows/AuthenticodeVerifier.cs:94
+mutation: src/Ghcp/Platform/Windows/AuthenticodeVerifier.cs:99
 -         if (!string.Equals(root.Thumbprint, RootThumbprint, StringComparison.OrdinalIgnoreCase))
 +         if (root.Thumbprint is null)
 Running tests from Q:\repos\ghcp-wt\g0019a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-failed SignerPolicyRejectsWrongRootWrongSubjectMissingEkuAndSingleElement (263ms)
+failed SignerPolicyRejectsWrongRootWrongSubjectMissingEkuAndSingleElement (386ms)
   [Test Failure] AssertionException: Expected to contain "root certificate is not Microsoft Root Certificate Authority 2011"
 but value was null
 
@@ -16,7 +16,7 @@ at Assert.That(AuthenticodeVerifier.CheckPolicy([microsoftSubjectLeaf, root])).C
   at Assert.That(AuthenticodeVerifier.CheckPolicy([microsoftSubjectLeaf, root])).Contains("root certificate is not Microsoft Root Certificate Authority 2011")
     at Ghcp.CodecTests.Platform.AuthenticodeTests.SignerPolicyRejectsWrongRootWrongSubjectMissingEkuAndSingleElement(CancellationToken ct) in Q:\repos\ghcp-wt\g0019a\tests\Ghcp.CodecTests\Platform\AuthenticodeTests.cs:72
        --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
-Q:\repos\ghcp-wt\g0019a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) failed with 1 error(s) [+0/x1/?0] (1s 081ms)
+Q:\repos\ghcp-wt\g0019a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) failed with 1 error(s) [+0/x1/?0] (1s 557ms)
 Exit code: 2
 
   In process file artifacts produced:
@@ -27,5 +27,5 @@ Test run summary: Failed!
   failed: 1
   succeeded: 0
   skipped: 0
-  duration: 1s 403ms
+  duration: 2s 022ms
 Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes

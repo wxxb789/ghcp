@@ -1,10 +1,10 @@
-commit: 4bf5f6e7bcb7c97de2b58d5ce098624818f02e06
+commit: 32a52a63a6d48e685f880e7cf2f33c8d597d1245
 command: env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet test tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release --no-restore -- --treenode-filter "/*/Ghcp.HostTests/MsalRuntimeProvisionerTests/TwoConcurrentInstallersYieldOneVerifiedFile*" --output detailed --show-test-results all --progress off
-mutation: src/Ghcp/Platform/Windows/MsalRuntimeProvisioner.cs:280
+mutation: src/Ghcp/Platform/Windows/MsalRuntimeProvisioner.cs:292
 -                     File.Move(imageTemp, finalPath, overwrite: false);
 +                     File.Move(imageTemp, finalPath, overwrite: true);
 Running tests from Q:\repos\ghcp-wt\g0019a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
-failed TwoConcurrentInstallersYieldOneVerifiedFile (482ms)
+failed TwoConcurrentInstallersYieldOneVerifiedFile (563ms)
   [Test Failure] AssertionException: Expected to contain "image pin mismatch"
 but received "UnauthorizedAccess_IODenied_NoPathName"
 
@@ -14,11 +14,11 @@ at Assert.That(loser.Cause).Contains("image pin mismatch")
   but received "UnauthorizedAccess_IODenied_NoPathName"
   
   at Assert.That(loser.Cause).Contains("image pin mismatch")
-    at Ghcp.HostTests.MsalRuntimeProvisionerTests.TwoConcurrentInstallersYieldOneVerifiedFile(CancellationToken ct) in Q:\repos\ghcp-wt\g0019a\tests\Ghcp.HostTests\MsalRuntimeProvisionerTests.cs:281
-    at Ghcp.HostTests.MsalRuntimeProvisionerTests.TwoConcurrentInstallersYieldOneVerifiedFile(CancellationToken ct) in Q:\repos\ghcp-wt\g0019a\tests\Ghcp.HostTests\MsalRuntimeProvisionerTests.cs:291
-    at Ghcp.HostTests.MsalRuntimeProvisionerTests.TwoConcurrentInstallersYieldOneVerifiedFile(CancellationToken ct) in Q:\repos\ghcp-wt\g0019a\tests\Ghcp.HostTests\MsalRuntimeProvisionerTests.cs:291
+    at Ghcp.HostTests.MsalRuntimeProvisionerTests.TwoConcurrentInstallersYieldOneVerifiedFile(CancellationToken ct) in Q:\repos\ghcp-wt\g0019a\tests\Ghcp.HostTests\MsalRuntimeProvisionerTests.cs:292
+    at Ghcp.HostTests.MsalRuntimeProvisionerTests.TwoConcurrentInstallersYieldOneVerifiedFile(CancellationToken ct) in Q:\repos\ghcp-wt\g0019a\tests\Ghcp.HostTests\MsalRuntimeProvisionerTests.cs:302
+    at Ghcp.HostTests.MsalRuntimeProvisionerTests.TwoConcurrentInstallersYieldOneVerifiedFile(CancellationToken ct) in Q:\repos\ghcp-wt\g0019a\tests\Ghcp.HostTests\MsalRuntimeProvisionerTests.cs:302
        --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
-Q:\repos\ghcp-wt\g0019a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) failed with 1 error(s) [+0/x1/?0] (884ms)
+Q:\repos\ghcp-wt\g0019a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) failed with 1 error(s) [+0/x1/?0] (1s 065ms)
 Exit code: 2
 
   In process file artifacts produced:
@@ -29,5 +29,5 @@ Test run summary: Failed!
   failed: 1
   succeeded: 0
   skipped: 0
-  duration: 1s 854ms
+  duration: 1s 511ms
 Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes

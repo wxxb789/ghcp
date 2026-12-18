@@ -1,10 +1,10 @@
-commit: 4bf5f6e7bcb7c97de2b58d5ce098624818f02e06
+commit: 32a52a63a6d48e685f880e7cf2f33c8d597d1245
 command: env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet test tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release --no-restore -- --treenode-filter "/*/Ghcp.HostTests/MsalRuntimeInstallPolicyTests/ConcurrentInstallerDoesNotDeletePeersClosedPackage*" --output detailed --show-test-results all --progress off
-mutation: src/Ghcp/Platform/Windows/MsalRuntimeProvisioner.cs:486
+mutation: src/Ghcp/Platform/Windows/MsalRuntimeProvisioner.cs:492
 -                 if (!IsAbandonedTemporaryFile(path))
 +                 if (path.Length < 0 && !IsAbandonedTemporaryFile(path))
 Running tests from Q:\repos\ghcp-wt\g0019a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
-failed ConcurrentInstallerDoesNotDeletePeersClosedPackage (422ms)
+failed ConcurrentInstallerDoesNotDeletePeersClosedPackage (606ms)
   [Test Failure] AssertionException: Expected to be equal to (True, Installed, Installed, msalruntime.dll)
 but received (False, Installed, Installed, msalruntime.dll) (differs at member Item1: expected True but found False)
 
@@ -16,10 +16,10 @@ at Assert.That((peerPackagePresent, firstResult.Value?.Kind, other.Value?.Kind, 
   
   at Assert.That((peerPackagePresent, firstResult.Value?.Kind, other.Value?.Kind, remaining)).IsEqualTo((true, (M365InstallKind?)M365InstallKind.Installed,
                   (M365InstallKind?)M365InstallKind.Installed, "msalruntime.dll"))
-    at Ghcp.HostTests.MsalRuntimeInstallPolicyTests.ConcurrentInstallerDoesNotDeletePeersClosedPackage(CancellationToken ct) in Q:\repos\ghcp-wt\g0019a\tests\Ghcp.HostTests\MsalRuntimeInstallPolicyTests.cs:108
-    at Ghcp.HostTests.MsalRuntimeInstallPolicyTests.ConcurrentInstallerDoesNotDeletePeersClosedPackage(CancellationToken ct) in Q:\repos\ghcp-wt\g0019a\tests\Ghcp.HostTests\MsalRuntimeInstallPolicyTests.cs:108
+    at Ghcp.HostTests.MsalRuntimeInstallPolicyTests.ConcurrentInstallerDoesNotDeletePeersClosedPackage(CancellationToken ct) in Q:\repos\ghcp-wt\g0019a\tests\Ghcp.HostTests\MsalRuntimeInstallPolicyTests.cs:110
+    at Ghcp.HostTests.MsalRuntimeInstallPolicyTests.ConcurrentInstallerDoesNotDeletePeersClosedPackage(CancellationToken ct) in Q:\repos\ghcp-wt\g0019a\tests\Ghcp.HostTests\MsalRuntimeInstallPolicyTests.cs:110
        --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
-Q:\repos\ghcp-wt\g0019a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) failed with 1 error(s) [+0/x1/?0] (800ms)
+Q:\repos\ghcp-wt\g0019a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) failed with 1 error(s) [+0/x1/?0] (1s 119ms)
 Exit code: 2
 
   In process file artifacts produced:
@@ -30,5 +30,5 @@ Test run summary: Failed!
   failed: 1
   succeeded: 0
   skipped: 0
-  duration: 1s 175ms
+  duration: 1s 553ms
 Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes
