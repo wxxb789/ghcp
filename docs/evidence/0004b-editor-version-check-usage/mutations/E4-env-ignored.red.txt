@@ -1,0 +1,31 @@
+commit: 3a67088b9372bcbbba5644bd8185126e860c0829
+command: env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 MSBUILDDISABLENODEREUSE=1 DOTNET_CLI_DO_NOT_USE_MSBUILD_SERVER=1 timeout 300 dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release -p:RestoreLockedMode=true -- --treenode-filter "/*/Ghcp.CodecTests/GhcpOptionsResolverTests/EditorVersionUrlAndProbeFollowTheirSources" --output detailed --show-test-results all
+mutation: src/Ghcp/Features/GhcpConfiguration/GhcpOptionsResolver.cs:194
+-         if (!string.IsNullOrEmpty(environmentValue))
++         if (!string.IsNullOrEmpty(environmentValue) && false)
+Running tests from Q:\repos\ghcp-wt\g0004b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+failed EditorVersionUrlAndProbeFollowTheirSources (75ms)
+  [Test Failure] AssertionException: Expected to be equal to "https://env.test/version"
+but received "https://file.test/version"
+
+at Assert.That(options.EditorVersionUrl.Value).IsEqualTo("https://env.test/version")
+  from Q:\repos\ghcp-wt\g0004b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to "https://env.test/version"
+  but received "https://file.test/version"
+  
+  at Assert.That(options.EditorVersionUrl.Value).IsEqualTo("https://env.test/version")
+    at Ghcp.CodecTests.GhcpOptionsResolverTests.EditorVersionUrlAndProbeFollowTheirSources() in Q:\repos\ghcp-wt\g0004b\tests\Ghcp.CodecTests\GhcpOptionsResolverTests.cs:170
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+Q:\repos\ghcp-wt\g0004b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) failed with 1 error(s) [+0/x1/?0] (905ms)
+Exit code: 2
+
+  In process file artifacts produced:
+    - Q:\repos\ghcp-wt\g0004b\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
+
+Test run summary: Failed!
+  total: 1
+  failed: 1
+  succeeded: 0
+  skipped: 0
+  duration: 1s 241ms
+Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes

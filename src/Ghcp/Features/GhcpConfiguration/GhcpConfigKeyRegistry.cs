@@ -115,8 +115,8 @@ public static class GhcpConfigKeyRegistry
         // ghcp-only keys (parity-matrix.md, security.md).
         new("githubApiBaseUrl", "0004", true, value => ConfigJson.Text(value, "githubApiBaseUrl")),
         new("githubBaseUrl", "0004", true, value => ConfigJson.Text(value, "githubBaseUrl")),
-        new("editorVersionUrl", "0004b", false, value => ConfigJson.Text(value, "editorVersionUrl")),
-        new("editorVersionLocalProbe", "0004b", false, value => ConfigJson.Bool(value, "editorVersionLocalProbe")),
+        new("editorVersionUrl", "0004b", true, value => ConfigJson.Text(value, "editorVersionUrl")),
+        new("editorVersionLocalProbe", "0004b", true, value => ConfigJson.Bool(value, "editorVersionLocalProbe")),
         new("extraCaCertsPath", "0004c", true, ParseExtraCaCertsPath),
     ];
 

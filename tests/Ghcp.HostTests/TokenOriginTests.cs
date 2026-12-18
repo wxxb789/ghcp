@@ -116,7 +116,12 @@ public sealed class TokenOriginTests
                 {
                     ConfigureSocketsHandler = OutboundGuard.Configure,
                 },
-                ghOnlyEnv, clock, exitOut, exitErr, CancellationToken.None);
+                ghOnlyEnv,
+                clock,
+                exitOut,
+                exitErr,
+                CancellationToken.None,
+                bootstrapPrimaryHandlerFactory: () => handler);
             await Assert.That(exitCode).IsEqualTo(2);
             string exitMessage = exitErr.ToString();
             await Assert.That(exitMessage.Contains("--github-token", StringComparison.Ordinal)).IsTrue();
@@ -287,6 +292,64 @@ public sealed class TokenOriginTests
 
             await Assert.That(exit).IsEqualTo(2);
             await Assert.That(File.Exists(GitHubTokenStore.CredentialsPath(tempDir))).IsFalse();
+        }
+        finally
+        {
+            DeleteDirectory(tempDir);
+        }
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task AStoredTokenStartSendsItsIdentityCheckThroughTheBootstrapHandler(CancellationToken ct)
+    {
+        string tempDir = HostFixture.NewTempDirectory("ghcp-origin-test");
+        var seen = new List<(string Host, string Path, string? Authorization)>();
+        try
+        {
+            await HostStoreFixture.WriteStoredCredentialAsync(tempDir, "ghu_FAKE_bootstrap_0001");
+            var environment = new TestHostEnvironment(
+                tempDir,
+                new() { ["GHCP_HOME"] = tempDir, ["GHCP_EDITOR_VERSION_URL"] = "off" });
+            var handler = new DelegateHttpHandler((request, _) =>
+            {
+                lock (seen)
+                {
+                    seen.Add((
+                        request.RequestUri!.Host,
+                        request.RequestUri.AbsolutePath,
+                        request.Headers.Authorization?.ToString()));
+                }
+
+                return Task.FromResult(new HttpResponseMessage(HttpStatusCode.Unauthorized));
+            });
+
+            using var output = new StringWriter();
+            using var error = new StringWriter();
+            int exit = await StartCommand.RunAsync(
+                new StartCommandOptions("127.0.0.1", "4141", null, "https://github.api.test/")
+                {
+                    ConfigureSocketsHandler = OutboundGuard.Configure,
+                },
+                environment,
+                TimeProvider.System,
+                output,
+                error,
+                ct,
+                bootstrapPrimaryHandlerFactory: () => new MockBaseGuard(handler));
+
+            await Assert.That(exit).IsEqualTo(2);
+            await Assert.That(error.ToString()).Contains("stored GitHub token was rejected");
+
+            List<(string Host, string Path, string? Authorization)> requests;
+            lock (seen)
+            {
+                requests = [.. seen];
+            }
+
+            await Assert.That(requests.Count).IsEqualTo(1);
+            await Assert.That(requests[0].Host).IsEqualTo(HostFixture.GitHubApiHost);
+            await Assert.That(requests[0].Path).IsEqualTo("/user");
+            await Assert.That(requests[0].Authorization ?? string.Empty).Contains("ghu_FAKE_bootstrap_0001");
         }
         finally
         {

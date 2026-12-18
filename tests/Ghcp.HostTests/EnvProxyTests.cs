@@ -154,6 +154,7 @@ public sealed class EnvProxyTests
                     ["GHCP_HOME"] = home,
                     ["GHCP_USE_ENV_PROXY"] = "1",
                     ["HTTP_PROXY"] = value,
+                    ["GHCP_EDITOR_VERSION_URL"] = "off",
                 });
             using var output = new StringWriter();
             using var error = new StringWriter();
@@ -183,7 +184,10 @@ public sealed class EnvProxyTests
 
     private static TestHostEnvironment ProxyEnvironment(params (string Name, string Value)[] vars)
     {
-        var values = new Dictionary<string, string>(StringComparer.Ordinal);
+        var values = new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            ["GHCP_EDITOR_VERSION_URL"] = "off",
+        };
         foreach ((string name, string value) in vars)
         {
             values[name] = value;
@@ -196,7 +200,11 @@ public sealed class EnvProxyTests
         string home,
         params (string Name, string Value)[] vars)
     {
-        var values = new Dictionary<string, string>(StringComparer.Ordinal) { ["GHCP_HOME"] = home };
+        var values = new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            ["GHCP_HOME"] = home,
+            ["GHCP_EDITOR_VERSION_URL"] = "off",
+        };
         foreach ((string name, string value) in vars)
         {
             values[name] = value;

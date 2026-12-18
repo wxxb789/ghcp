@@ -264,6 +264,62 @@ public sealed class GhcpOptionsResolverTests
         await Assert.That(warnings[0]).Contains("extraCaCertsPath");
     }
 
+    [Test]
+    public async Task EditorVersionUrlAcceptsOffHttpsAndLoopbackHttpFromEitherSource()
+    {
+        (GhcpOptions off, _) = await ResolveAsync(
+            config: null,
+            vars: [(GhcpEnvironment.EditorVersionUrl, "off")]);
+        await Assert.That(off.EditorVersionUrl.Value).IsEqualTo("off");
+        await Assert.That(off.EditorVersionUrl.Source).IsEqualTo(GhcpOptionSource.Environment);
+
+        (GhcpOptions file, _) = await ResolveAsync(
+            """{"editorVersionUrl":"http://127.0.0.1:9/PKGBUILD?h=x"}""");
+        await Assert.That(file.EditorVersionUrl.Value).IsEqualTo("http://127.0.0.1:9/PKGBUILD?h=x");
+        await Assert.That(file.EditorVersionUrl.Source).IsEqualTo(GhcpOptionSource.ConfigFile);
+
+        (GhcpOptions environment, _) = await ResolveAsync(
+            """{"editorVersionUrl":"https://file.test/version"}""",
+            vars: [(GhcpEnvironment.EditorVersionUrl, "https://env.test/version")]);
+        await Assert.That(environment.EditorVersionUrl.Value).IsEqualTo("https://env.test/version");
+    }
+
+    [Test]
+    public async Task AnInvalidFileEditorVersionUrlWarnsAndUsesTheDefaultWithoutEchoingIt()
+    {
+        (GhcpOptions options, List<string> warnings) = await ResolveAsync(
+            """{"editorVersionUrl":"https://u:p@example.test/"}""");
+
+        await Assert.That(options.EditorVersionUrl.Value).IsEqualTo(GhcpOptionsResolver.DefaultEditorVersionUrl);
+        await Assert.That(options.EditorVersionUrl.Source).IsEqualTo(GhcpOptionSource.Default);
+        await Assert.That(warnings.Count).IsEqualTo(1);
+        await Assert.That(warnings[0]).IsEqualTo("config.json editorVersionUrl is invalid; using the default");
+        await Assert.That(warnings[0].Contains("u:p", StringComparison.Ordinal)).IsFalse();
+    }
+
+    [Test]
+    [Arguments("http://example.test/")]
+    [Arguments("ftp://example.test/")]
+    [Arguments("not a url")]
+    [Arguments("https://u:p@example.test/")]
+    public async Task AnInvalidEnvironmentEditorVersionUrlExitsTwoNamingTheVariable(string value)
+    {
+        GhcpUsageException? error = null;
+        try
+        {
+            await ResolveAsync(config: null, vars: [(GhcpEnvironment.EditorVersionUrl, value)]);
+        }
+        catch (GhcpUsageException ex)
+        {
+            error = ex;
+        }
+
+        await Assert.That(error).IsNotNull();
+        await Assert.That(error!.Message.Contains(GhcpEnvironment.EditorVersionUrl, StringComparison.Ordinal)).IsTrue();
+        await Assert.That(error.Message.Contains("u:p", StringComparison.Ordinal)).IsFalse();
+        await Assert.That(error.Message.Contains(value, StringComparison.Ordinal)).IsFalse();
+    }
+
     private static async Task<(GhcpOptions Options, List<string> Warnings)> ResolveAsync(
         string? config,
         (string Name, string Value)[]? vars = null,

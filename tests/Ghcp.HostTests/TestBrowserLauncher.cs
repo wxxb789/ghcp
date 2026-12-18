@@ -17,4 +17,11 @@ public sealed class TestBrowserLauncher : IExternalProcessLauncher
             throw ThrowOnOpen;
         }
     }
+
+    public Task<ExternalProcessResult> RunAsync(
+        string fileName,
+        IReadOnlyList<string> arguments,
+        TimeSpan deadline,
+        CancellationToken cancellationToken) =>
+        throw new NotSupportedException("the browser test double never runs a child process");
 }

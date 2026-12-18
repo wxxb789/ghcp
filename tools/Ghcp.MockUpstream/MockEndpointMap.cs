@@ -20,7 +20,16 @@ public static class MockEndpointMap
 
     public const string UsagePath = "/copilot_internal/user";
 
+    public const string EditorVersionPath = "/__mock/editor-version";
+
     public const string ControlPath = "/__mock/control";
+
+    /// <summary>The version the mock's PKGBUILD advertises; smoke and HostTests assert `vscode/<this>`.</summary>
+    public const string EditorVersion = "1.999.888";
+
+    public static byte[] EditorVersionBody { get; } =
+        Encoding.UTF8.GetBytes(
+            "# Maintainer: ghcp mock\npkgname=visual-studio-code-bin\npkgver=" + EditorVersion + "\npkgrel=1\n");
 
     public static byte[] UpstreamErrorBody { get; } =
         Encoding.UTF8.GetBytes("""{"error":{"message":"mock upstream error","type":"upstream_error"}}""");
@@ -39,11 +48,12 @@ public static class MockEndpointMap
             """);
 
     /// <summary>A usage fixture (types/github.ts:41-52) whose `overage_count` is written as `1.0` and whose
-    /// whitespace and key order prove the verbatim relay.</summary>
+    /// whitespace and key order prove the verbatim relay. Three snapshots: premium 3/300 used, chat
+    /// entitlement 0, completions 750/1000 used.</summary>
     public static byte[] UsageBody { get; } =
         Encoding.UTF8.GetBytes(
             """
-            {"access_type_sku":"copilot_individual","analytics_tracking_id":"mock-tracking-id","assigned_date":"2026-01-02","can_signup_for_limited":false,"chat_enabled":true,"copilot_plan":"individual","organization_login_list":[],"organization_list":[],"quota_reset_date":"2026-02-01","quota_snapshots":{"chat":{"entitlement":300,"overage_count":1.0,"overage_permitted":false,"percent_remaining":99.5,"quota_id":"chat","quota_remaining":299,"remaining":299,"unlimited":true}}}
+            {"access_type_sku":"copilot_individual","analytics_tracking_id":"mock-tracking-id","assigned_date":"2026-01-02","can_signup_for_limited":false,"chat_enabled":true,"copilot_plan":"individual","organization_login_list":[],"organization_list":[],"quota_reset_date":"2026-02-01","quota_snapshots":{"chat":{"entitlement":0,"overage_count":1.0,"overage_permitted":false,"percent_remaining":100,"quota_id":"chat","quota_remaining":0,"remaining":0,"unlimited":false},"completions":{"entitlement":1000,"overage_count":0,"overage_permitted":false,"percent_remaining":25,"quota_id":"completions","quota_remaining":250,"remaining":250,"unlimited":false},"premium_interactions":{"entitlement":300,"overage_count":0,"overage_permitted":false,"percent_remaining":99,"quota_id":"premium_interactions","quota_remaining":297,"remaining":297,"unlimited":false}}}
             """);
 
     public static (string Name, string Value)[] ErrorHeaders { get; } =
@@ -63,7 +73,17 @@ public static class MockEndpointMap
         app.MapPost(ChatPath, HandleChatAsync);
         app.MapGet(ModelsPath, HandleModelsAsync);
         app.MapGet(UsagePath, HandleUsageAsync);
+        app.MapGet(EditorVersionPath, HandleEditorVersionAsync);
         app.MapPost(ControlPath, HandleControlAsync);
+    }
+
+    private static Task HandleEditorVersionAsync(HttpContext context, MockControlState control)
+    {
+        control.IncrementPath(EditorVersionPath);
+        int status = control.EditorVersionStatus ?? StatusCodes.Status200OK;
+        context.Response.StatusCode = status;
+        context.Response.ContentType = "text/plain";
+        return context.Response.Body.WriteAsync(EditorVersionBody, context.RequestAborted).AsTask();
     }
 
     private static string BaseUrl(HttpContext context, MockUpstreamOptions options) =>
@@ -379,6 +399,14 @@ public static class MockEndpointMap
             if (root.TryGetProperty("usageBody", out JsonElement usageBodyProp))
             {
                 control.SetUsageBody(usageBodyProp.ValueKind == JsonValueKind.String ? usageBodyProp.GetString() : null);
+            }
+
+            if (root.TryGetProperty("editorVersionStatus", out JsonElement editorVersionStatusProp))
+            {
+                control.SetEditorVersionStatus(
+                    editorVersionStatusProp.ValueKind == JsonValueKind.Number
+                        ? editorVersionStatusProp.GetInt32()
+                        : null);
             }
 
             if (root.TryGetProperty("modelsDelayGate", out JsonElement modelsGateProp))

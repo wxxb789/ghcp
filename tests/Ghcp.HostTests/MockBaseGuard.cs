@@ -19,6 +19,11 @@ public sealed class MockBaseGuard : DelegatingHandler
         "/login/oauth/access_token",
     ];
 
+    private static readonly string[] EditorPaths =
+    [
+        "/__mock/editor-version",
+    ];
+
     public MockBaseGuard(HttpMessageHandler innerHandler)
         : base(innerHandler)
     {
@@ -31,7 +36,9 @@ public sealed class MockBaseGuard : DelegatingHandler
         Uri uri = request.RequestUri!;
         string expectedHost = GitHubApiPaths.Contains(uri.AbsolutePath, StringComparer.Ordinal)
             ? HostFixture.GitHubApiHost
-            : HostFixture.CopilotApiHost;
+            : EditorPaths.Contains(uri.AbsolutePath, StringComparer.Ordinal)
+                ? HostFixture.EditorApiHost
+                : HostFixture.CopilotApiHost;
 
         if (!string.Equals(uri.Host, expectedHost, StringComparison.Ordinal))
         {

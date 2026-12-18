@@ -1,6 +1,6 @@
 # 0004b - Editor version header and `check-usage`
 
-Status: Ready
+Status: Done (PR #10)
 Prerequisite: [0004](0004-config-catalog-operator-routes.md) accepted; the editor-client trust clause and its proof
 rows also require [0004c](0004c-upstream-trust-socks-proxy.md) accepted. All other rows need only 0004. The
 editor-version keys (`editorVersionUrl`, `editorVersionLocalProbe`) live in 0004's config registry, the editor-version
@@ -41,7 +41,8 @@ the quota summary.
   2. The `package.json` candidates, in ghc-proxy's order and as the same list on every OS (`vscode-client.ts:99-133`).
      The Windows roots come from `LOCALAPPDATA`, `PROGRAMFILES` and `PROGRAMFILES(X86)` via `IPlatformEnvironment`.
      The first readable file with a non-empty string `version` wins, and malformed JSON is skipped. ghcp also skips
-     a value with control characters, to rule out header injection; no realistic install has one.
+     a value with any non-printable-ASCII character: control characters are a header-injection risk and any
+     non-ASCII value would make `HttpClient` reject the header on every request. No realistic install has one.
 - An invalid `GHCP_EDITOR_VERSION_URL` (not `off`, not `https`, not `http` to loopback) exits 2 naming the
   variable. An invalid file value warns and uses the default, as a resilient key. User info is never printed.
 - `editorVersionUrl=off` skips the remote probe, and `editorVersionLocalProbe=false` skips the local one. With both
@@ -60,10 +61,15 @@ the quota summary.
     none of ghc-proxy's candidates match. ghcp keeps the parity list unchanged.
 - **Platform** (`src/Ghcp/Platform/`, the only OS branch):
   - `IEditorInstallProbe.VersionCommands` is empty on Windows and is `code`, `code-insiders` on Linux and macOS.
-  - `IExternalProcessLauncher.RunAsync(fileName, args, deadline, ct)` resolves a bare name against `PATH` read through
-    `IPlatformEnvironment`. It starts the absolute path with `UseShellExecute=false`, no window and stdin closed,
-    captures stdout capped at 64 KiB, and kills the process tree on deadline or cancellation. On Windows it refuses a
-    `.cmd` or `.bat` path (`ArgumentException`), so no batch file is ever spawned.
+  - `IExternalProcessLauncher.RunAsync(fileName, args, deadline, ct)` starts the target with
+    `UseShellExecute=false`, no window and stdin closed, passes arguments only through `ArgumentList`, captures
+    stdout capped at 64 KiB, and kills the process tree on deadline or cancellation. On Unix it resolves a bare
+    name against `PATH` read through `IPlatformEnvironment`; the hit must carry an execute bit, as `execvp`
+    requires, and a non-executable hit is skipped. On Windows it never searches `PATH`: a request starts only when
+    (a) `fileName` has no `"`, no control character (`< 0x20` or U+007F), and no `%`, `^`, `&`, `|`, `<` or `>`,
+    (b) it is a fully qualified drive path outside UNC/device namespaces, and (c) it names an existing regular
+    `.exe` file (ordinal-ignore-case) with no trailing dot/space and no `:` after the drive letter. Every other
+    request is refused with `ArgumentException` before any process starts, so no batch file is ever spawned.
 
 ### `check-usage` (`CheckUsageCommand`, `check-usage.ts`)
 
@@ -86,9 +92,10 @@ the quota summary.
 
 ### Tests never leave loopback
 
-- The HostTests fixture and the harness smoke environment set `GHCP_EDITOR_VERSION_URL` to the mock, or to `off`,
-  for every case. A test that asserts a header value also turns the local probe off or injects its candidates,
-  because hosted runners can have VS Code installed.
+- Every HostTests environment defaults `GHCP_EDITOR_VERSION_URL` to the mock; a case that must not probe at all
+  sets `off`, and the harness smoke environment sets one of the two for every ghcp process it starts. A test that
+  asserts a header value also turns the local probe off or injects its candidates, because hosted runners can have
+  VS Code installed.
 - `MockBaseGuard`, or an equivalent handler, wraps every named client, editor-version included. A request to a
   non-loopback host other than the mock's virtual hosts fails the test.
 
@@ -113,7 +120,8 @@ the quota summary.
      asserts that OS's branch, and is never skipped:
      - Unix: `RunAsync` runs a temp `0755` script found through an injected `PATH` and reads its version.
      - Windows: `RunAsync` runs `%SystemRoot%\System32\cmd.exe /d /c echo 1.2.3` by absolute path, and refuses a
-       temp `fake.cmd`.
+       temp `fake.cmd`, unsafe names, relative/UNC/device paths and a directory named `folder.exe`; a renamed
+       batch `x.exe` never writes its marker.
      - Every OS: a child that never exits is killed once a `FakeTimeProvider` passes the deadline; stdout over
        64 KiB is capped; `IEditorInstallProbe` returns the exact ordered command list (empty on Windows) and
        candidate list, with the Windows roots taken from an injected env.
@@ -131,7 +139,7 @@ the quota summary.
    | Local | stdout with a banner line before the version; a non-semver first line (`1.2`); a command timing out at 3 s, then the next command; malformed `package.json` skipped; `version` of `""`, a number, or text with a control character skipped; Windows roots read from env (`PROGRAMFILES(X86)` included) | trim removed; first-line-only parsing; candidate order changed |
    | Windows parity | on Windows, resolution starts no process (launcher spy records 0 calls) and reads `package.json` | `code.cmd` added to the Windows list |
    | Header | the captured token exchange, `/usage` and chat carry `editor-version: vscode/<resolved>`; `auth` carries none | header still `unknown`; value captured before resolution |
-   | `check-usage` | full fixture gives the exact lines; absent snapshot gives `N/A`; entitlement 0 gives `0.0%`; fractional percentages are formatted invariantly under a `de-DE` current culture; upstream 500 exits 1; non-interactive with no origin exits 2; a valid `accountRouting` is ignored | percent computed from the wrong field; culture-sensitive formatting; failure exits 0 |
+   | `check-usage` | full fixture gives the exact lines; its own `/copilot_internal/user` request carries `editor-version: vscode/<resolved>`; absent snapshot gives `N/A`; entitlement 0 gives `0.0%`; fractional percentages are formatted invariantly under a `de-DE` current culture; upstream 500 exits 1; an invalid usage body exits 1; non-interactive with no origin exits 2; a valid `accountRouting` is ignored | percent computed from the wrong field; culture-sensitive formatting; constant version passed to the dispatcher; failure or parse failure exits 0 |
    | Loopback only | a HostTest started without an explicit editor URL hits the guard, not the network | the fixture left using the AUR default URL; guard removed from the editor client |
    | Remote URL input | invalid env URL exits 2 naming the variable; invalid file URL warns and uses the default; `https://u:p@h/` is never printed | env value silently ignored; user info echoed |
    | `check-usage` edges | the six probed rounding inputs give the Node strings; device flow persists the credential; a stored GHE account and a config `gheDomain` each exit 1; an invalid `accountRouting` exits 1 | `ToString("F1")` midpoint differing from `toFixed`; no persist |

@@ -18,7 +18,12 @@ public sealed class TestHostEnvironment : IPlatformEnvironment
         bool isWindowsHost = false)
     {
         _home = home;
-        _vars = vars ?? new Dictionary<string, string>(StringComparer.Ordinal);
+        _vars = vars is null
+            ? new Dictionary<string, string>(StringComparer.Ordinal)
+            : new Dictionary<string, string>(vars, StringComparer.Ordinal);
+        // Every HostTest runs the editor-version probe against the fixture host, never the product's
+        // AUR default; a case that must not probe at all sets `GHCP_EDITOR_VERSION_URL=off`.
+        _vars.TryAdd("GHCP_EDITOR_VERSION_URL", HostFixture.EditorVersionUrl);
         _isInteractiveTerminal = isInteractiveTerminal;
         _isStandardOutputTerminal = isStandardOutputTerminal;
         _isWindowsHost = isWindowsHost;

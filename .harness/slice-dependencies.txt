@@ -35,6 +35,14 @@ ModelsList -> ModelCatalog
 UpstreamProxyFromEnv -> GhcpConfiguration
 Health -> ModelCatalog
 M365Command -> M365BrokerCredential
+# `check-usage` reuses 0004's fetch, origin resolution and proxy switch.
+CheckUsageCommand -> GhcpConfiguration
+CheckUsageCommand -> GitHubTokenStore
+CheckUsageCommand -> GitHubDeviceFlow
+CheckUsageCommand -> StartCommand
+CheckUsageCommand -> UpstreamProxyFromEnv
+CheckUsageCommand -> UsageStatus
+CopilotRequestHeaders -> GhcpConfiguration
 Any -> UpstreamDispatch
 Any -> CopilotRequestHeaders
 Any -> AccountRouting

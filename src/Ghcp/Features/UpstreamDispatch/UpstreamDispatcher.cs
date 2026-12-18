@@ -8,11 +8,14 @@ namespace Ghcp.Features.UpstreamDispatch;
 public sealed class UpstreamDispatcher
 {
     private readonly IHttpClientFactory _httpClientFactory;
+    private readonly string _editorVersion;
 
-    public UpstreamDispatcher(IHttpClientFactory httpClientFactory)
+    public UpstreamDispatcher(IHttpClientFactory httpClientFactory, string editorVersion)
     {
         ArgumentNullException.ThrowIfNull(httpClientFactory);
+        ArgumentException.ThrowIfNullOrEmpty(editorVersion);
         _httpClientFactory = httpClientFactory;
+        _editorVersion = editorVersion;
     }
 
     public Task<HttpResponseMessage> PostAsync(
@@ -66,7 +69,7 @@ public sealed class UpstreamDispatcher
         ArgumentException.ThrowIfNullOrEmpty(gitHubToken);
 
         using var request = new HttpRequestMessage(HttpMethod.Get, new Uri(gitHubApiBaseUrl, relativePath));
-        CopilotHeaders.ApplyGitHubApi(request, gitHubToken);
+        CopilotHeaders.ApplyGitHubApi(request, gitHubToken, _editorVersion);
 
         HttpClient client = _httpClientFactory.CreateClient(CopilotHttpClientSetup.GitHubClientName);
         return await client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
@@ -122,7 +125,7 @@ public sealed class UpstreamDispatcher
         }
 
         CopilotHttpVersion.Apply(request);
-        CopilotHeaders.Apply(request, bearer.Token, apiVersion, headers);
+        CopilotHeaders.Apply(request, bearer.Token, _editorVersion, apiVersion, headers);
 
         HttpClient client = _httpClientFactory.CreateClient(CopilotHttpClientSetup.ClientName);
         return await client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken);

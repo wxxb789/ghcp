@@ -3,6 +3,7 @@ using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
 using Ghcp.Features.ChatCompletions;
+using Ghcp.Features.CopilotRequestHeaders;
 using Ghcp.Features.GenerativePipeline;
 using Ghcp.Features.ModelCatalog;
 using Ghcp.Features.ModelResolution;
@@ -594,7 +595,7 @@ public sealed class ChatParityTests
         public static async Task<Harness> CreateAsync(CancellationToken ct)
         {
             var harness = new Harness();
-            var dispatcher = new UpstreamDispatcher(harness);
+            var dispatcher = new UpstreamDispatcher(harness, CopilotHeaders.FallbackEditorVersion);
             var catalog = new ModelCatalog(dispatcher, harness);
             await catalog.InitializeAsync(ct);
             harness.Handler = new ChatCompletionsHandler(new GenerativePipelineRunner(dispatcher, harness, new ModelResolver(catalog)));
