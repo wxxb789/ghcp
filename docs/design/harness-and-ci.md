@@ -237,6 +237,25 @@ The mock serves a catalog at `GET /models` and quota data at `GET /copilot_inter
 accepts `modelsStatus` and `usageStatus` to inject errors, and `modelsBody` and `usageBody` to override the raw
 response body. `null` clears an override. `modelsDelayGate: true` holds the models response; `false` releases it.
 
+## 0004b smoke and mock coverage
+
+Every ghcp process the smoke starts runs with `GHCP_EDITOR_VERSION_URL` set to `off` or to the mock's
+`GET /__mock/editor-version`, so no case fetches the default AUR URL. The mock serves PKGBUILD text with
+`pkgver=1.999.888`; `POST /__mock/control` `editorVersionStatus` sets its status, and every captured request
+line carries the request's `editor-version` value as `editorVersion`.
+
+- With `GHCP_EDITOR_VERSION_URL` on the mock and `editorVersionLocalProbe:false`, chat S1 returns 200 and the
+  captured token exchange and chat carry `editor-version: vscode/1.999.888`.
+- With the remote probe `off` and a temp `package.json` under an injected `LOCALAPPDATA` (Windows) or a `0755`
+  `code` script on an injected `PATH` (Unix), the captured chat carries `editor-version: vscode/9.8.7`.
+- `ghcp check-usage` (GitHub token and API base on the mock, editor URL on the mock, local probe off) exits 0,
+  prints the six quota lines from the mock fixture (premium 3/300, chat entitlement 0, completions 750/1000) and
+  its own `/copilot_internal/user` request carries `editor-version: vscode/1.999.888`.
+- Smoke waits for every mock listener it will connect to (the plain port plus `--tls-port` and
+  `--connect-proxy`) before starting ghcp, and a readiness probe stops as soon as its child exits, naming the
+  exit code and log path. `gate --json` adds a `lines` array to each check (`schema_version` stays 1), and the
+  failure `detail` names failing smoke cases with their details and the failed test names.
+
 ## 0005 smoke and mock coverage
 
 Goal 0005 moves `/chat/completions` (root and `/v1`) to the passthrough-patched tier. The published
@@ -542,6 +561,7 @@ every merged goal at its base: `0001`, `0002`, `0003`, `0019`, plus `0002b` once
 | `LocGuard.fs`, `NamingGuard.fs`, `PlatformGuard.fs`, `SliceDepsGuard.fs`, `WorkflowGuard.fs`, `FileTypeGuard.fs`, `LockfileGuard.fs`, `SecretLogGuard.fs`, `TrustGuard.fs`, `Secrets.fs` | guards (one file each) plus the gitleaks runner |
 | `HarnessCompile.fs` | net10.0 harness build, SDK pin/ref-pack consistency, ref-pack-download ban |
 | `AotTests.fs` | NativeAOT codec-test publish, run and JIT/AOT count comparison |
+| `SmokeSupport.fs` | shared smoke helpers: child processes, mock control, HTTP checks and config ACLs |
 | `Smoke.fs` | AOT binary smoke runner |
 | `SmokeChat.fs` | Goal 0005/0006 smoke helpers: captured upstream chat/Messages request readback, canonical JSON comparison and S1/S3/S4 upstream-shape assertions |
 | `BenchMacro.fs`, `BenchStatistics.fs`, `BenchCompare.fs`, `BenchReport.fs`, `BenchMicro.fs` | `bench macro` orchestration, bootstrap CIs and floors, `bench compare`, `bench report` rendering, `bench micro` |

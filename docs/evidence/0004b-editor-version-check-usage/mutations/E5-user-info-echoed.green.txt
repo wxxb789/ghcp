@@ -1,0 +1,23 @@
+commit: 3a67088b9372bcbbba5644bd8185126e860c0829
+command: env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 MSBUILDDISABLENODEREUSE=1 DOTNET_CLI_DO_NOT_USE_MSBUILD_SERVER=1 timeout 300 dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release -p:RestoreLockedMode=true -- --treenode-filter "/*/Ghcp.CodecTests/GhcpOptionsResolverTests/AnInvalidEnvironmentEditorVersionUrlExitsTwoNamingTheVariable" --output detailed --show-test-results all
+restored: src/Ghcp/Features/GhcpConfiguration/GhcpOptionsResolver.cs:198
+Running tests from Q:\repos\ghcp-wt\g0004b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed AnInvalidEnvironmentEditorVersionUrlExitsTwoNamingTheVariable(ftp://example·test/) (45ms)
+  from Q:\repos\ghcp-wt\g0004b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed AnInvalidEnvironmentEditorVersionUrlExitsTwoNamingTheVariable(http://example·test/) (45ms)
+  from Q:\repos\ghcp-wt\g0004b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed AnInvalidEnvironmentEditorVersionUrlExitsTwoNamingTheVariable(https://u:p@example·test/) (45ms)
+  from Q:\repos\ghcp-wt\g0004b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed AnInvalidEnvironmentEditorVersionUrlExitsTwoNamingTheVariable(not a url) (45ms)
+  from Q:\repos\ghcp-wt\g0004b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+Q:\repos\ghcp-wt\g0004b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) passed [+4/x0/?0] (895ms)
+
+  In process file artifacts produced:
+    - Q:\repos\ghcp-wt\g0004b\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
+
+Test run summary: Passed!
+  total: 4
+  failed: 0
+  succeeded: 4
+  skipped: 0
+  duration: 1s 224ms

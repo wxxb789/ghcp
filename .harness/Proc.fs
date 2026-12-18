@@ -370,11 +370,16 @@ module Proc =
         finally
             listener.Stop()
 
-    let waitForTcp (host: string) (port: int) (timeout: TimeSpan) : bool =
+    let waitForTcpUntilStopped
+        (host: string)
+        (port: int)
+        (timeout: TimeSpan)
+        (stopped: unit -> bool)
+        : bool =
         let deadline = DateTime.UtcNow + timeout
         let mutable ready = false
 
-        while not ready && DateTime.UtcNow < deadline do
+        while not ready && DateTime.UtcNow < deadline && not (stopped ()) do
             try
                 use client = new TcpClient()
                 let connect = client.ConnectAsync(host, port)
@@ -389,6 +394,9 @@ module Proc =
 
         ready
 
+    let waitForTcp (host: string) (port: int) (timeout: TimeSpan) : bool =
+        waitForTcpUntilStopped host port timeout (fun () -> false)
+
     let startReady
         (root: string)
         (name: string)
@@ -399,8 +407,11 @@ module Proc =
         : ChildProcess =
         let child = startBackgroundLogged root name environment executable arguments
 
-        if not (waitForTcp "127.0.0.1" port (TimeSpan.FromSeconds 30.0)) then
+        if not (waitForTcpUntilStopped "127.0.0.1" port (TimeSpan.FromSeconds 30.0) (fun () -> child.Process.HasExited)) then
+            let exited = child.Process.HasExited
+            let exitCode = if exited then child.Process.ExitCode else 0
             stopChild child
-            failwithf "process did not become ready: %s on port %d (log %s)" executable port child.LogPath
+            let status = if exited then sprintf " (exited %d)" exitCode else ""
+            failwithf "process did not become ready: %s on port %d%s (log %s)" executable port status child.LogPath
 
         child

@@ -1,6 +1,7 @@
 using System.CommandLine;
 using System.Net;
 using System.Net.Sockets;
+using Ghcp.Features.CopilotRequestHeaders;
 using Ghcp.Features.CopilotTokenExchange;
 using Ghcp.Features.GhcpConfiguration;
 using Ghcp.Features.GitHubDeviceFlow;
@@ -120,7 +121,8 @@ public static class StartCommand
         TimeProvider timeProvider,
         TextWriter consoleOut,
         TextWriter consoleError,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        Func<HttpMessageHandler>? bootstrapPrimaryHandlerFactory = null)
     {
         ArgumentNullException.ThrowIfNull(requested);
         ArgumentNullException.ThrowIfNull(environment);
@@ -195,12 +197,20 @@ public static class StartCommand
         WriteExposureWarningIfNeeded(options.Host.Value, consoleError);
 
         ServiceCollection bootstrapServices = CreateBootstrapServices(
-            environment, timeProvider, proxy, requested.ConfigureSocketsHandler, trustAnchors, options.Verbose.Value);
+            environment,
+            timeProvider,
+            proxy,
+            requested.ConfigureSocketsHandler,
+            trustAnchors,
+            options.Verbose.Value,
+            bootstrapPrimaryHandlerFactory);
 
+        string editorVersion;
         GitHubTokenOrigin origin;
         try
         {
             await using ServiceProvider provider = bootstrapServices.BuildServiceProvider();
+            editorVersion = await ResolveEditorVersionAsync(options, provider, timeProvider, cancellationToken);
             origin = await ResolveOriginAsync(
                 requested,
                 environment,
@@ -245,6 +255,7 @@ public static class StartCommand
             GitHubToken = origin.Token,
             GitHubApiBaseUrl = options.GitHubApiBaseUrl.Value,
             AccountType = options.AccountType.Value,
+            EditorVersion = editorVersion,
             ModelFallback = options.ModelFallback,
             ShowToken = requested.ShowToken,
             Verbose = options.Verbose.Value,
@@ -290,15 +301,43 @@ public static class StartCommand
         IWebProxy? proxy,
         Action<SocketsHttpHandler>? configureSocketsHandler,
         UpstreamTrustAnchors? trustAnchors,
-        bool verbose)
+        bool verbose,
+        Func<HttpMessageHandler>? bootstrapPrimaryHandlerFactory = null)
     {
         var services = new ServiceCollection();
         PlatformRegistration.AddGhcpPlatform(services, environment, timeProvider);
-        CopilotHttpClientSetup.AddUpstreamClients(services, null, proxy, configureSocketsHandler, trustAnchors);
+        CopilotHttpClientSetup.AddUpstreamClients(
+            services,
+            bootstrapPrimaryHandlerFactory,
+            proxy,
+            configureSocketsHandler,
+            trustAnchors);
         services.AddLogging(logging => logging.SetMinimumLevel(verbose ? LogLevel.Debug : LogLevel.Warning));
         services.AddSingleton<GitHubTokenStore.GitHubTokenStore>();
         services.AddSingleton<GitHubDeviceFlowClient>();
         return services;
+    }
+
+    /// <summary>Resolves the editor version once, before the first GitHub API call of the process.</summary>
+    public static Task<string> ResolveEditorVersionAsync(
+        GhcpOptions options,
+        IServiceProvider provider,
+        TimeProvider timeProvider,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(options);
+        ArgumentNullException.ThrowIfNull(provider);
+        ArgumentNullException.ThrowIfNull(timeProvider);
+
+        var resolver = new EditorVersionResolver(
+            options.EditorVersionUrl.Value,
+            options.EditorVersionLocalProbe.Value,
+            provider.GetRequiredService<IHttpClientFactory>(),
+            provider.GetRequiredService<IEditorInstallProbe>(),
+            provider.GetRequiredService<IExternalProcessLauncher>(),
+            timeProvider);
+
+        return resolver.ResolveAsync(cancellationToken);
     }
 
     public static void RefuseUnsupportedSettings(GhcpOptions options)

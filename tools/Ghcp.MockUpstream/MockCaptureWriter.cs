@@ -16,6 +16,8 @@ public sealed class MockCaptureWriter
 
     public const string CredentialsValidKey = "credentialsValid";
 
+    public const string EditorVersionKey = "editorVersion";
+
     private static readonly Encoding Utf8 = new UTF8Encoding(encoderShouldEmitUTF8Identifier: false);
 
     private readonly string? _path;
@@ -65,6 +67,9 @@ public sealed class MockCaptureWriter
 
             writer.WriteEndObject();
             writer.WriteBoolean(CredentialsValidKey, credentialsValid);
+
+            string editorVersion = request.Headers["editor-version"].ToString();
+            writer.WriteString(EditorVersionKey, string.IsNullOrEmpty(editorVersion) ? null : editorVersion);
             writer.WriteEndObject();
         }
 

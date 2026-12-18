@@ -1,4 +1,5 @@
 using System.Net;
+using Ghcp.Features.CopilotRequestHeaders;
 using Ghcp.Features.UpstreamDispatch;
 using Ghcp.Kernel.UpstreamCredentials;
 using Microsoft.Extensions.DependencyInjection;
@@ -17,7 +18,9 @@ public sealed class UpstreamRequestVersionTests
         CopilotHttpClientSetup.AddCopilotClient(services, () => handler);
 
         await using ServiceProvider provider = services.BuildServiceProvider();
-        var dispatcher = new UpstreamDispatcher(provider.GetRequiredService<IHttpClientFactory>());
+        var dispatcher = new UpstreamDispatcher(
+            provider.GetRequiredService<IHttpClientFactory>(),
+            CopilotHeaders.FallbackEditorVersion);
         var source = new StaticBearerSource(new UpstreamBearer(new Uri("https://copilot.api.test/"), "bearer-token", DateTimeOffset.UtcNow.AddHours(1)));
 
         using HttpResponseMessage response = await dispatcher.PostAsync(

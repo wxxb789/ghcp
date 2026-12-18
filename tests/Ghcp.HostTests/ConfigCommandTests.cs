@@ -61,7 +61,9 @@ public sealed class ConfigCommandTests
                 Path.Combine(home, "config.json"),
                 """{"accountRouting":{"baseHostname":"base.localhost","defaultAccount":"default"}}""");
 
-            var environment = new TestHostEnvironment(home, new() { ["GHCP_HOME"] = home });
+            var environment = new TestHostEnvironment(
+                home,
+                new() { ["GHCP_HOME"] = home, ["GHCP_EDITOR_VERSION_URL"] = "off" });
             using var output = new StringWriter();
             using var error = new StringWriter();
 
@@ -205,22 +207,10 @@ public sealed class ConfigCommandTests
     }
 
     [Test]
-    [Arguments("https://u:SECRETPW@editor.test/x", "https://***@editor.test/x")]
-    [Arguments("https://u:SECRETPW@[bad/a@b", "<redacted>")]
-    [Arguments("https://u:SECRETPW@[bad?q=a@b", "<redacted>")]
-    [Arguments("@SECRETPW", "<redacted>")]
     [Arguments("https://editor.test/x", "https://editor.test/x")]
-    [Arguments(@"C:\u:SECRETPW@x", "<redacted>")]
-    [Arguments(@"\\host\u:SECRETPW@x", "<redacted>")]
-    [Arguments("/u:SECRETPW@host/x", "<redacted>")]
-    [Arguments("foo:u:SECRETPW@x", "<redacted>")]
-    [Arguments("news:u:SECRETPW@x", "<redacted>")]
-    [Arguments("urn:u:SECRETPW", "<redacted>")]
-    [Arguments("user:SECRETPW@proxy.example.com:8080", "<redacted>")]
-    [Arguments("https://u:x@h/x?token=SECRETPW", "https://***@h/x?<redacted>")]
-    [Arguments("https://h/x#SECRETPW", "https://h/x#<redacted>")]
     [Arguments("https://h:8443/p", "https://h:8443/p")]
-    public async Task VerboseDumpMasksEditorVersionUrlUserInfoOnBothStreams(string value, string expected)
+    [Arguments("https://editor.test/x?token=SECRETPW", "https://editor.test/x?<redacted>")]
+    public async Task VerboseDumpMasksEditorVersionUrlOnBothStreams(string value, string expected)
     {
         await using HostMockServer mock = await HostMockServer.StartAsync(
             acceptedGitHubToken: "ghu_FAKE_VERBOSE_SECRET_0003");
@@ -249,6 +239,48 @@ public sealed class ConfigCommandTests
     }
 
     [Test]
+    [Arguments("https://u:SECRETPW@editor.test/x")]
+    [Arguments("https://u:SECRETPW@[bad/a@b")]
+    [Arguments("https://u:SECRETPW@[bad?q=a@b")]
+    [Arguments("@SECRETPW")]
+    [Arguments(@"C:\u:SECRETPW@x")]
+    [Arguments(@"\\host\u:SECRETPW@x")]
+    [Arguments("/u:SECRETPW@host/x")]
+    [Arguments("foo:u:SECRETPW@x")]
+    [Arguments("news:u:SECRETPW@x")]
+    [Arguments("urn:u:SECRETPW")]
+    [Arguments("user:SECRETPW@proxy.example.com:8080")]
+    [Arguments("https://u:x@h/x?token=SECRETPW")]
+    [Arguments("https://h/x#SECRETPW")]
+    public async Task InvalidEnvironmentEditorVersionUrlExitsTwoWithoutEchoingTheValue(string value)
+    {
+        await using HostMockServer mock = await HostMockServer.StartAsync(
+            acceptedGitHubToken: "ghu_FAKE_VERBOSE_SECRET_0003");
+        await using var occupied = new OccupiedPort();
+        (int exitCode, string output, string error) = await RunAsync(
+            null,
+            new Dictionary<string, string>
+            {
+                [GhcpEnvironment.EditorVersionUrl] = value,
+            },
+            "start",
+            "--verbose",
+            "--github-token",
+            "ghu_FAKE_VERBOSE_SECRET_0003",
+            "--port",
+            occupied.Port.ToString(),
+            "--github-api-base-url",
+            mock.Url,
+            "--github-base-url",
+            mock.Url);
+
+        await Assert.That(exitCode).IsEqualTo(2);
+        await Assert.That(error).Contains(GhcpEnvironment.EditorVersionUrl + ":");
+        await Assert.That(error.Contains("SECRETPW", StringComparison.Ordinal)).IsFalse();
+        await Assert.That(output.Contains("SECRETPW", StringComparison.Ordinal)).IsFalse();
+    }
+
+    [Test]
     public async Task VerboseDumpTagsTheStoreTokenSource()
     {
         await using HostMockServer mock = await HostMockServer.StartAsync();
@@ -257,7 +289,9 @@ public sealed class ConfigCommandTests
         try
         {
             await HostStoreFixture.WriteStoredCredentialAsync(home, MockCredentials.GitHubToken);
-            var environment = new TestHostEnvironment(home, new() { ["GHCP_HOME"] = home });
+            var environment = new TestHostEnvironment(
+                home,
+                new() { ["GHCP_HOME"] = home, ["GHCP_EDITOR_VERSION_URL"] = "off" });
             using var output = new StringWriter();
             using var error = new StringWriter();
 
@@ -316,7 +350,11 @@ public sealed class ConfigCommandTests
                 File.WriteAllText(Path.Combine(home, "config.json"), config);
             }
 
-            var values = new Dictionary<string, string>(StringComparer.Ordinal) { ["GHCP_HOME"] = home };
+            var values = new Dictionary<string, string>(StringComparer.Ordinal)
+            {
+                ["GHCP_HOME"] = home,
+                ["GHCP_EDITOR_VERSION_URL"] = "off",
+            };
             if (variables is not null)
             {
                 foreach ((string name, string value) in variables)

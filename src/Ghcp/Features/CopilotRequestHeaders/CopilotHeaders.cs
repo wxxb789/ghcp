@@ -4,6 +4,9 @@ namespace Ghcp.Features.CopilotRequestHeaders;
 
 public static class CopilotHeaders
 {
+    /// <summary>ghc-proxy's constant when neither the remote nor the local probe yields a version.</summary>
+    public const string FallbackEditorVersion = "1.104.3";
+
     private const string CopilotVersion = "0.26.7";
     private const string EditorPluginVersion = "copilot-chat/" + CopilotVersion;
     private const string UserAgent = "GitHubCopilotChat/" + CopilotVersion;
@@ -14,13 +17,14 @@ public static class CopilotHeaders
     public static void Apply(
         HttpRequestMessage request,
         string bearerToken,
+        string editorVersion,
         string? apiVersion = null,
         IReadOnlyDictionary<string, string>? requestHeaders = null)
     {
         HttpRequestHeaders headers = request.Headers;
         headers.TryAddWithoutValidation("Authorization", "Bearer " + bearerToken);
         headers.TryAddWithoutValidation("copilot-integration-id", "vscode-chat");
-        ApplyClientIdentity(headers, apiVersion);
+        ApplyClientIdentity(headers, editorVersion, apiVersion);
         headers.TryAddWithoutValidation("openai-intent", "conversation-panel");
         headers.TryAddWithoutValidation("x-request-id", Guid.NewGuid().ToString());
         if (requestHeaders is not null)
@@ -33,11 +37,11 @@ public static class CopilotHeaders
         }
     }
 
-    public static void ApplyGitHubApi(HttpRequestMessage request, string githubToken)
+    public static void ApplyGitHubApi(HttpRequestMessage request, string githubToken, string editorVersion)
     {
         ApplyGitHubStandard(request);
         request.Headers.TryAddWithoutValidation("authorization", "token " + githubToken);
-        ApplyClientIdentity(request.Headers);
+        ApplyClientIdentity(request.Headers, editorVersion);
     }
 
     public static void ApplyGitHubStandard(HttpRequestMessage request)
@@ -53,9 +57,14 @@ public static class CopilotHeaders
         request.Headers.TryAddWithoutValidation("user-agent", UserAgent);
     }
 
-    private static void ApplyClientIdentity(HttpRequestHeaders headers, string? apiVersion = null)
+    private static void ApplyClientIdentity(
+        HttpRequestHeaders headers,
+        string editorVersion,
+        string? apiVersion = null)
     {
-        headers.TryAddWithoutValidation("editor-version", "vscode/unknown");
+        ArgumentException.ThrowIfNullOrEmpty(editorVersion);
+
+        headers.TryAddWithoutValidation("editor-version", "vscode/" + editorVersion);
         headers.TryAddWithoutValidation("editor-plugin-version", EditorPluginVersion);
         headers.TryAddWithoutValidation("user-agent", UserAgent);
         headers.TryAddWithoutValidation("x-github-api-version", apiVersion ?? ApiVersion);

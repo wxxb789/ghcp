@@ -1,6 +1,7 @@
 using System.Net;
 using System.Text;
 using System.Text.Json;
+using Ghcp.Features.CopilotRequestHeaders;
 using Ghcp.Features.ModelCatalog;
 using Ghcp.Features.ModelResolution;
 using Ghcp.Features.UpstreamDispatch;
@@ -31,7 +32,9 @@ public sealed class ModelResolutionTests
         {
             Content = new StringContent(CatalogJson, Encoding.UTF8, "application/json"),
         });
-        var catalog = new ModelCatalog(new UpstreamDispatcher(new CatalogHttpClientFactory(handler)), new CatalogBearerSource());
+        var catalog = new ModelCatalog(
+            new UpstreamDispatcher(new CatalogHttpClientFactory(handler), CopilotHeaders.FallbackEditorVersion),
+            new CatalogBearerSource());
         if (initialize)
         {
             await catalog.InitializeAsync(ct);

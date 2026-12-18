@@ -1,0 +1,25 @@
+commit: 3a67088b9372bcbbba5644bd8185126e860c0829
+command: env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 MSBUILDDISABLENODEREUSE=1 DOTNET_CLI_DO_NOT_USE_MSBUILD_SERVER=1 timeout 300 dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release -p:RestoreLockedMode=true -- --treenode-filter "/*/Ghcp.CodecTests.Platform/ExternalProcessLauncherTests/AChildThatNeverExitsIsKilledAtTheDeadline" --output detailed --show-test-results all
+mutation: src/Ghcp/Platform/ChildProcessRunner.cs:195
+-             process.Kill(entireProcessTree: true);
++             process.Kill(entireProcessTree: false);
+Running tests from Q:\repos\ghcp-wt\g0004b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+failed AChildThatNeverExitsIsKilledAtTheDeadline (5s 170ms)
+  [Test Failure] TimeoutException: Arg_TimeoutException
+  from Q:\repos\ghcp-wt\g0004b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] TimeoutException: Arg_TimeoutException
+    at Ghcp.CodecTests.Platform.ExternalProcessLauncherTests.AChildThatNeverExitsIsKilledAtTheDeadline(CancellationToken ct) in Q:\repos\ghcp-wt\g0004b\tests\Ghcp.CodecTests\Platform\ExternalProcessLauncherTests.cs:197
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+Q:\repos\ghcp-wt\g0004b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) failed with 1 error(s) [+0/x1/?0] (11s 020ms)
+Exit code: 2
+
+  In process file artifacts produced:
+    - Q:\repos\ghcp-wt\g0004b\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
+
+Test run summary: Failed!
+  total: 1
+  failed: 1
+  succeeded: 0
+  skipped: 0
+  duration: 11s 478ms
+Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes

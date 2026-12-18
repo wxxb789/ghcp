@@ -272,7 +272,7 @@ public sealed class CopilotMessagesWireRequestTests
         {
             Content = new StringContent(modelsJson, Encoding.UTF8, "application/json"),
         });
-        var catalogModel = new ModelCatalog(new UpstreamDispatcher(new CatalogHttpClientFactory(handler)), new CatalogBearerSource());
+        var catalogModel = new ModelCatalog(new UpstreamDispatcher(new CatalogHttpClientFactory(handler), CopilotHeaders.FallbackEditorVersion), new CatalogBearerSource());
         await catalogModel.InitializeAsync(ct);
         return new ModelResolver(catalogModel);
     }

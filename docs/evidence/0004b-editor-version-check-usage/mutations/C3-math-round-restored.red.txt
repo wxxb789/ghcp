@@ -1,0 +1,41 @@
+commit: b16d5af0e639ac833fcef61177f15c654dc81ca3
+command: env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 MSBUILDDISABLENODEREUSE=1 DOTNET_CLI_DO_NOT_USE_MSBUILD_SERVER=1 timeout 300 dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release -p:RestoreLockedMode=true -- --treenode-filter "/*/Ghcp.CodecTests/CheckUsageReportTests/ToFixedOneMatchesTheGeneratedBunOracles" --output detailed --show-test-results all
+mutation: src/Ghcp/Features/CheckUsageCommand/CheckUsageReport.cs:51
+-     public static string ToFixed1(double value) => FormatToFixed1(value);
++     public static string ToFixed1(double value) => Math.Round(value, 1, MidpointRounding.AwayFromZero).ToString("F1", CultureInfo.InvariantCulture);
+Running tests from Q:\repos\ghcp-wt\g0004b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+failed ToFixedOneMatchesTheGeneratedBunOracles (50ms)
+  [Test Failure] AssertionException: Expected to be equal to ""
+but found multiline string with differences starting at line 1:
+- 1: 
++ 1: bits:8000000000000000: actual '-0.0' expected '0.0'
++ 2: 1e+21: actual '1000000000000000000000.0' expected '1e+21'
++ 3: -1e+21: actual '-1000000000000000000000.0' expected '-1e+21'
+  ... and 8 more differences
+
+at Assert.That(string.Join('\n', mismatches)).IsEqualTo(string.Empty)
+  from Q:\repos\ghcp-wt\g0004b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to ""
+  but found multiline string with differences starting at line 1:
+  - 1: 
+  + 1: bits:8000000000000000: actual '-0.0' expected '0.0'
+  + 2: 1e+21: actual '1000000000000000000000.0' expected '1e+21'
+  + 3: -1e+21: actual '-1000000000000000000000.0' expected '-1e+21'
+    ... and 8 more differences
+  
+  at Assert.That(string.Join('\n', mismatches)).IsEqualTo(string.Empty)
+    at Ghcp.CodecTests.CheckUsageReportTests.ToFixedOneMatchesTheGeneratedBunOracles() in Q:\repos\ghcp-wt\g0004b\tests\Ghcp.CodecTests\CheckUsageReportTests.cs:166
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+Q:\repos\ghcp-wt\g0004b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) failed with 1 error(s) [+0/x1/?0] (872ms)
+Exit code: 2
+
+  In process file artifacts produced:
+    - Q:\repos\ghcp-wt\g0004b\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
+
+Test run summary: Failed!
+  total: 1
+  failed: 1
+  succeeded: 0
+  skipped: 0
+  duration: 1s 176ms
+Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes

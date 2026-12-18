@@ -1,6 +1,7 @@
 using System.Net;
 using System.Text;
 using System.Text.Json;
+using Ghcp.Features.CopilotRequestHeaders;
 using Ghcp.Features.GhcpConfiguration;
 using Ghcp.Features.ModelCatalog;
 using Ghcp.Features.ModelResolution;
@@ -119,7 +120,7 @@ public sealed class ClaudeFamilyResolutionTests
         {
             Content = new StringContent(modelsJson, Encoding.UTF8, "application/json"),
         });
-        var modelCatalog = new ModelCatalog(new UpstreamDispatcher(new CatalogHttpClientFactory(handler)), new CatalogBearerSource());
+        var modelCatalog = new ModelCatalog(new UpstreamDispatcher(new CatalogHttpClientFactory(handler), CopilotHeaders.FallbackEditorVersion), new CatalogBearerSource());
         await modelCatalog.InitializeAsync(ct);
         ModelFallbackSelection selection = ModelFallbackSelection.CreateDefault();
         if (env.ValueKind == JsonValueKind.Object && env.TryGetProperty("MODEL_FALLBACK_CLAUDE_HAIKU", out JsonElement haiku))

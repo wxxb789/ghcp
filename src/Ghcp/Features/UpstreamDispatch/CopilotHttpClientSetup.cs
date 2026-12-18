@@ -8,6 +8,8 @@ public static class CopilotHttpClientSetup
 
     public const string GitHubClientName = "github";
 
+    public const string EditorVersionClientName = "editor-version";
+
     public static void AddCopilotClient(IServiceCollection services, Func<HttpMessageHandler>? primaryHandlerFactory) =>
         AddCopilotClient(services, primaryHandlerFactory, proxy: null, configureSocketsHandler: null);
 
@@ -26,6 +28,22 @@ public static class CopilotHttpClientSetup
                 client.DefaultRequestVersion = CopilotHttpVersion.Version;
                 client.DefaultVersionPolicy = CopilotHttpVersion.VersionPolicy;
             },
+            primaryHandlerFactory,
+            proxy,
+            configureSocketsHandler,
+            trustAnchors);
+
+    // The editor-version probe owns its own 5 s deadline, so the client itself never times out.
+    public static void AddEditorVersionClient(
+        IServiceCollection services,
+        Func<HttpMessageHandler>? primaryHandlerFactory,
+        IWebProxy? proxy,
+        Action<SocketsHttpHandler>? configureSocketsHandler = null,
+        UpstreamTrustAnchors? trustAnchors = null) =>
+        Add(
+            services,
+            EditorVersionClientName,
+            client => client.Timeout = Timeout.InfiniteTimeSpan,
             primaryHandlerFactory,
             proxy,
             configureSocketsHandler,
@@ -58,6 +76,7 @@ public static class CopilotHttpClientSetup
     {
         AddGitHubClient(services, primaryHandlerFactory, proxy, configureSocketsHandler, trustAnchors);
         AddCopilotClient(services, primaryHandlerFactory, proxy, configureSocketsHandler, trustAnchors);
+        AddEditorVersionClient(services, primaryHandlerFactory, proxy, configureSocketsHandler, trustAnchors);
     }
 
     // Handler lifetime is infinite so the connection pool owns recycling (PooledConnectionLifetime); the

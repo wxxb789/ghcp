@@ -183,8 +183,8 @@ The override options below are also ghcp-only `config.json` keys of the same nam
 |---|---|---|
 | `githubApiBaseUrl` (`GHCP_GITHUB_API_BASE_URL`) | `https://api.github.com` (or GHE `https://api.<domain>`) | `https` URL, or `http` on a loopback address |
 | `githubBaseUrl` (`GHCP_GITHUB_BASE_URL`) | `https://github.com` (or GHE) | same rule; used for device-flow endpoints |
-| `editorVersionUrl` (`GHCP_EDITOR_VERSION_URL`) | ghc-proxy's PKGBUILD URL | Goal 0004b: `https` URL or `http` to a loopback host; `off` disables the remote lookup |
-| `editorVersionLocalProbe` | `true` | JSON boolean (local `code --version` + VS Code `package.json` candidates) |
+| `editorVersionUrl` (`GHCP_EDITOR_VERSION_URL`) | ghc-proxy's PKGBUILD URL | `https` URL or `http` to a loopback host; `off` disables the remote lookup. An invalid CLI/env value exits 2 naming the variable; an invalid file value warns and keeps the default key-by-key like other resilient keys. Query is allowed (AUR `PKGBUILD?h=`), user info and fragments are not, and no message echoes the value |
+| `editorVersionLocalProbe` | `true` | JSON boolean (local `code --version` + VS Code `package.json` candidates); a package.json value with a non-printable-ASCII character is skipped, never sent as a header |
 | `extraCaCertsPath` (`GHCP_EXTRA_CA_CERTS`) | none | Absolute path to a readable regular PEM file, at most 1 MiB. Adds trust anchors for upstream origins without replacing system roots or disabling validation. `start` and `auth` exit 1 on a bad bundle, naming the key or variable. `NODE_EXTRA_CA_CERTS` is not read. |
 | `runtimeStatsEndpoint` (`--runtime-stats`) | off | when on, loopback-only `GET /_ghcp/runtime-stats` (performance.md M4) |
 

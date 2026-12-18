@@ -180,7 +180,7 @@ public sealed class MessagesSubagentMarkerTests
         {
             Content = new StringContent(CatalogJson, Encoding.UTF8, "application/json"),
         });
-        var catalog = new ModelCatalog(new UpstreamDispatcher(new CatalogHttpClientFactory(handler)), new CatalogBearerSource());
+        var catalog = new ModelCatalog(new UpstreamDispatcher(new CatalogHttpClientFactory(handler), CopilotHeaders.FallbackEditorVersion), new CatalogBearerSource());
         await catalog.InitializeAsync(CancellationToken.None);
         var resolver = new ModelResolver(catalog);
         ModelResolutionResult resolution = resolver.Resolve(facts.Model, ModelResolutionScope.Messages);

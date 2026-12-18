@@ -1,0 +1,30 @@
+commit: 3a67088b9372bcbbba5644bd8185126e860c0829
+command: MSYS_NO_PATHCONV=1 docker run --rm --user 1000:1000 --tmpfs /nuget-home:uid=1000,gid=1000 --tmpfs /work:uid=1000,gid=1000,exec -v "Q:/repos/ghcp-wt/g0004b:/src:ro" -v "Q:/.tools/.nuget/packages:/nuget:ro" -w /work -e NUGET_PACKAGES=/nuget -e DOTNET_CLI_TELEMETRY_OPTOUT=1 -e NuGetAudit=false -e HOME=/nuget-home -e TMPDIR=/var/tmp mcr.microsoft.com/dotnet/sdk:11.0 bash -lc "cd /src && tar --exclude=bin --exclude=obj --exclude=TestResults --exclude=artifacts -cf - . | (cd /work && tar xf -) && cd /work && dotnet restore tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj --locked-mode --ignore-failed-sources >/dev/null && dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-restore -- --treenode-filter '/*/Ghcp.CodecTests.Platform/ExternalProcessLauncherTests/BareNamesAreResolvedOnlyOnUnixAndWindowsRequireAFullyQualifiedPath' --output detailed --show-test-results all"
+mutation: src/Ghcp/Platform/ChildProcessRunner.cs:128
+-                 if (File.Exists(candidate) && HasExecuteBit(candidate))
++                 if (File.Exists(candidate))
+Running tests from /work/tests/Ghcp.CodecTests/bin/Release/net11.0/Ghcp.CodecTests.dll (net11.0|x64)
+failed BareNamesAreResolvedOnlyOnUnixAndWindowsRequireAFullyQualifiedPath (38ms)
+  [Test Failure] Win32Exception: ErrorStartingProcess, /var/tmp/ghcp-launcher-0adebc1436994932b226eff5853f5ba7/first/code, /work/tests/Ghcp.CodecTests/bin/Release/net11.0, Permission denied
+  from /work/tests/Ghcp.CodecTests/bin/Release/net11.0/Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] Win32Exception: ErrorStartingProcess, /var/tmp/ghcp-launcher-0adebc1436994932b226eff5853f5ba7/first/code, /work/tests/Ghcp.CodecTests/bin/Release/net11.0, Permission denied
+    at Microsoft.Win32.SafeHandles.SafeProcessHandle.ForkAndExecProcess(ProcessStartInfo startInfo, String resolvedFilename, String[] argv, IDictionary`2 env, String cwd, Boolean setCredentials, UInt32 userId, UInt32 groupId, UInt32[] groups, SafeFileHandle stdinHandle, SafeFileHandle stdoutHandle, SafeFileHandle stderrHandle, Boolean usesTerminal, SafeHandle[] inheritedHandles, Holder& waitStateHolder, Boolean throwOnNoExec)
+    at Microsoft.Win32.SafeHandles.SafeProcessHandle.StartCore(ProcessStartInfo startInfo, SafeFileHandle stdinHandle, SafeFileHandle stdoutHandle, SafeFileHandle stderrHandle, SafeHandle[] inheritedHandles, Holder& waitStateHolder)
+    at System.Diagnostics.Process.Start()
+    at Ghcp.Platform.ChildProcessRunner.RunAsync(ProcessStartInfo startInfo, TimeProvider timeProvider, TimeSpan deadline, CancellationToken cancellationToken) in /work/src/Ghcp/Platform/ChildProcessRunner.cs:67
+    at Ghcp.Platform.ChildProcessRunner.RunFromPathAsync(IPlatformEnvironment environment, TimeProvider timeProvider, String fileName, IReadOnlyList`1 arguments, TimeSpan deadline, CancellationToken cancellationToken) in /work/src/Ghcp/Platform/ChildProcessRunner.cs:31
+    at Ghcp.CodecTests.Platform.ExternalProcessLauncherTests.BareNamesAreResolvedOnlyOnUnixAndWindowsRequireAFullyQualifiedPath(CancellationToken ct) in /work/tests/Ghcp.CodecTests/Platform/ExternalProcessLauncherTests.cs:255
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+/work/tests/Ghcp.CodecTests/bin/Release/net11.0/Ghcp.CodecTests.dll (net11.0|x64) failed with 1 error(s) [+0/x1/?0] (934ms)
+Exit code: 2
+
+  In process file artifacts produced:
+    - /work/TestResults/Ghcp.CodecTests-linux-net11.0-report.html
+
+Test run summary: Failed!
+  total: 1
+  failed: 1
+  succeeded: 0
+  skipped: 0
+  duration: 1s 332ms
+Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes

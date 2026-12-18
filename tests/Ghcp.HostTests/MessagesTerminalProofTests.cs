@@ -1,6 +1,7 @@
 using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
+using Ghcp.Features.CopilotRequestHeaders;
 using Ghcp.Features.GenerativePipeline;
 using Ghcp.Features.Messages;
 using Ghcp.Features.ModelCatalog;
@@ -160,7 +161,7 @@ public sealed class MessagesTerminalProofTests
             },
             _ => throw new InvalidOperationException("unexpected upstream request"),
         });
-        var dispatcher = new UpstreamDispatcher(new HostCatalogFactory(upstream));
+        var dispatcher = new UpstreamDispatcher(new HostCatalogFactory(upstream), CopilotHeaders.FallbackEditorVersion);
         var bearer = new StaticMessagesBearer();
         var catalog = new ModelCatalog(dispatcher, bearer);
         await catalog.InitializeAsync(ct);
