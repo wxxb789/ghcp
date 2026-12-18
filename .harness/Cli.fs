@@ -14,7 +14,7 @@ module Cli =
         | MockCommand of arguments: string list
         | GateCommand of group: string option * asJson: bool * reusePublished: bool
         | ListCommand of asJson: bool
-        | GuardCommand of name: string
+        | GuardCommand of name: string * captures: string option
         | DependencyBinariesCommand of directory: string option
         | FormatCommand
         | HarnessCompileCommand
@@ -37,6 +37,7 @@ module Cli =
         writer.WriteLine "  dotnet fsi build.fsx -- mock [mock options]"
         writer.WriteLine "  dotnet fsi build.fsx -- <guard>: loc-guard | naming-guard | platform-guard | slice-deps-guard |"
         writer.WriteLine "                          workflow-guard | filetype-guard | lockfile-guard | secret-log-guard | trust-guard"
+        writer.WriteLine "  dotnet fsi build.fsx -- deprecated-field-guard [--captures <dir>]"
         writer.WriteLine "  dotnet fsi build.fsx -- dependency-guard [--binaries [<dir>]]"
         writer.WriteLine "  dotnet fsi build.fsx -- format | harness-compile | secrets | self-test [--filter <case>]"
         writer.WriteLine "  dotnet fsi build.fsx -- bench macro [--scenario S1] [--target ghcp,direct] [--concurrency 1] [--requests N] [--warmup N] [--repetitions N] [--no-publish]"
@@ -434,12 +435,24 @@ module Cli =
         | PublishCommand rid -> runPublish root rid
         | SmokeCommand(rid, reusePublished) -> runSmoke root rid reusePublished
         | MockCommand arguments -> runMock root arguments
-        | GuardCommand name ->
-            let findings = GuardRegistry.scan root name
-            let summary = GuardRegistry.summary root name
-            let code = findings |> List.map GuardRegistry.format |> reportFindings (name.ToUpperInvariant ())
-            if summary <> "" then Console.Out.WriteLine("  " + summary)
-            code
+        | GuardCommand(name, captures) ->
+            match captures with
+            | None ->
+                let findings = GuardRegistry.scan root name
+                let summary = GuardRegistry.summary root name
+                let code = findings |> List.map GuardRegistry.format |> reportFindings (name.ToUpperInvariant ())
+                if summary <> "" then Console.Out.WriteLine("  " + summary)
+                code
+            | Some directory ->
+                let scan = DeprecatedFieldGuard.scanCaptures (Path.GetFullPath(directory, root))
+
+                let code =
+                    scan.Findings
+                    |> List.map DeprecatedFieldGuard.format
+                    |> reportFindings "DEPRECATED-FIELD-GUARD (captures)"
+
+                Console.Out.WriteLine(sprintf "  %d capture files, %d upstream requests" scan.Files scan.Requests)
+                code
         | DependencyBinariesCommand directory ->
             let path = directory |> Option.map (fun value -> Path.GetFullPath(value, root))
                                  |> Option.defaultValue (Publish.outputDirectory root (Host.hostRuntimeIdentifier ()))
@@ -521,9 +534,16 @@ module Cli =
 
             let guardCommand guard =
                 if rest.IsEmpty then
-                    Ok(GuardCommand guard)
+                    Ok(GuardCommand(guard, None))
                 else
                     Error("unknown option: " + rest.Head)
+
+            let capturesCommand guard =
+                match rest with
+                | [] -> Ok(GuardCommand(guard, None))
+                | [ "--captures"; directory ] -> Ok(GuardCommand(guard, Some directory))
+                | "--captures" :: _ -> Error("missing value for --captures")
+                | other :: _ -> Error("unknown option: " + other)
 
             let parsed =
                 match name with
@@ -551,6 +571,7 @@ module Cli =
                     | [ "--binaries" ] -> Ok(DependencyBinariesCommand None)
                     | [ "--binaries"; directory ] -> Ok(DependencyBinariesCommand(Some directory))
                     | _ -> guardCommand name
+                | "deprecated-field-guard" -> capturesCommand name
                 | guard when List.contains guard GuardRegistry.names -> guardCommand guard
                 | "bench" -> parseBench rest
                 | _ -> Error("unknown command: " + name)

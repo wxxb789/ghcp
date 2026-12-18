@@ -1,4 +1,4 @@
-using Ghcp.Features.CopilotRequestHeaders;
+using Ghcp.Features.StartCommand;
 using Ghcp.Platform;
 using Ghcp.Platform.Linux;
 using Ghcp.Platform.MacOs;

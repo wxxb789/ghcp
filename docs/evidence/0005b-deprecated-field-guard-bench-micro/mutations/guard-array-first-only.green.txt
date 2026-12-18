@@ -1,0 +1,7 @@
+commit: a168662b46f018bf8f90185bd31abe70d41650aa
+command: CI=false NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet fsi build.fsx self-test --filter deprecated-field-guard.fail-rule-chat-message-function-call; CI=false NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet fsi build.fsx self-test --filter deprecated-field-guard.fail-rule-chat-function-role
+restored: .harness/DeprecatedFieldGuard.fs:124
+PASS deprecated-field-guard.fail-rule-chat-message-function-call (DEPRECATED.listed-field)
+SELF-TEST: PASS (1 cases)
+PASS deprecated-field-guard.fail-rule-chat-function-role (DEPRECATED.listed-field)
+SELF-TEST: PASS (1 cases)

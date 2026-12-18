@@ -77,6 +77,9 @@ module Gate =
           { Id = "evidence-guard"
             Title = "Mutation evidence guard and goal lifecycle"
             Group = "guards" }
+          { Id = "deprecated-field-guard"
+            Title = "Deprecated fields absent from expected-upstream fixtures"
+            Group = "guards" }
           { Id = "secrets"
             Title = "gitleaks over the tracked tree"
             Group = "guards" }
@@ -94,6 +97,9 @@ module Gate =
             Group = "tests" }
           { Id = "smoke"
             Title = "AOT smoke (publish, forwards, errors)"
+            Group = "tests" }
+          { Id = "deprecated-field-guard-captures"
+            Title = "Deprecated fields absent from mock captures (deprecated-field-guard --captures artifacts/mock-captures)"
             Group = "tests" } ]
 
     let groups : string list = [ "all"; "build"; "guards"; "tests" ]
@@ -140,6 +146,25 @@ module Gate =
             Pass, "no leaks", []
         else
             Fail, sprintf "gitleaks exited %d" outcome.ExitCode, outcome.Lines |> List.truncate 25
+
+    /// Captures mode: the mock request log the `test` and `smoke` checks leave under `artifacts/`.
+    let private runCaptures (root: string) : CheckStatus * string * string list =
+        let directory = MockCaptures.directory root
+        let scan = DeprecatedFieldGuard.scanCaptures directory
+        let missingSources = MockCaptures.missingSources root
+        let coverage = MockCaptures.coverageDetail root
+        let scope = sprintf "%d capture files, %d upstream requests (%s)" scan.Files scan.Requests coverage
+
+        if not scan.Findings.IsEmpty then
+            Fail,
+            sprintf "%d finding(s), %s" scan.Findings.Length scope,
+            scan.Findings |> List.map DeprecatedFieldGuard.format |> List.truncate 25
+        elif not missingSources.IsEmpty then
+            Fail,
+            sprintf "captures below count threshold (%s missing >= 1 file): %s" (String.concat ", " missingSources) scope,
+            [ sprintf "expected >= 1 capture file under %s and %s" (MockCaptures.testDirectory root) (MockCaptures.smokeDirectory root) ]
+        else
+            Pass, "0 findings, " + scope, []
 
     let private runHarnessCompile (root: string) : CheckStatus * string * string list =
         match HarnessCompile.run root with
@@ -286,6 +311,7 @@ module Gate =
                             cases.Length
                             (SmokeSupport.failedCaseDetail cases),
                         allLines
+                | "deprecated-field-guard-captures" -> runCaptures root
                 | guard when List.contains guard GuardRegistry.names -> runGuard root guard
                 | other -> Fail, "unknown check: " + other, []
             with ex ->

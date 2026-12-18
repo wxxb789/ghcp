@@ -1,11 +1,12 @@
 using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using Ghcp.Features.CopilotRequestHeaders;
 using Ghcp.Features.GhcpConfiguration;
 using Ghcp.Features.UpstreamDispatch;
 using Ghcp.Platform;
 
-namespace Ghcp.Features.CopilotRequestHeaders;
+namespace Ghcp.Features.StartCommand;
 
 /// <summary>
 /// Resolves the editor version the way ghc-proxy v0.12.6 does (<c>src/clients/vscode-client.ts</c>): the

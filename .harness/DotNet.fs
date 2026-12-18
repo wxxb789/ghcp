@@ -53,6 +53,13 @@ module DotNet =
 
         Directory.CreateDirectory egressDirectory |> ignore
 
+        let captureDirectory = MockCaptures.suiteDirectory root project
+
+        if Directory.Exists captureDirectory then
+            Directory.Delete(captureDirectory, recursive = true)
+
+        Directory.CreateDirectory captureDirectory |> ignore
+
         let arguments =
             [ "test"; project; "-c"; "Release"; "-p:RestoreLockedMode=true" ]
             @ (match filter with
@@ -63,7 +70,7 @@ module DotNet =
         Proc.runCapture
             root
             (environment
-             @ [ ("GHCP_MOCK_CAPTURE_DIR", Some(Path.Combine(root, "artifacts", "mock-captures")))
+             @ [ ("GHCP_MOCK_CAPTURE_DIR", Some captureDirectory)
                  ("GHCP_TEST_EGRESS_DIR", Some egressDirectory) ])
             (Some(TimeSpan.FromMinutes 20.0))
             "dotnet"

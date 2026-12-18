@@ -1,0 +1,7 @@
+commit: cc6f064c208dc80c662ef86f265f287afafbc133
+command: CI=false NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet fsi build.fsx self-test --filter deprecated-field-guard.list-outside-repo
+mutation: .harness/DeprecatedFieldGuard.fs:248
+-         match readList () with
++         match (let p = Path.Combine(directory, ".harness", "deprecated-fields.json") in if File.Exists p then readList () else Error(invalid "the deprecated-field list is missing under the captures directory")) with
+FAIL deprecated-field-guard.list-outside-repo (0 files, 0 requests, DEPRECATED.list-invalid)
+SELF-TEST: FAIL

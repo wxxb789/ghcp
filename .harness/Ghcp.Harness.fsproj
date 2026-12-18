@@ -21,6 +21,7 @@
     <Compile Include="Proc.fs" />
     <Compile Include="Repo.fs" />
     <Compile Include="Host.fs" />
+    <Compile Include="MockCaptures.fs" />
     <Compile Include="DotNet.fs" />
     <Compile Include="TestEgress.fs" />
     <Compile Include="CSharpDeclarations.fs" />
@@ -38,6 +39,7 @@
     <Compile Include="EvidenceLog.fs" />
     <Compile Include="EvidenceLifecycle.fs" />
     <Compile Include="EvidenceGuard.fs" />
+    <Compile Include="DeprecatedFieldGuard.fs" />
     <Compile Include="Secrets.fs" />
     <Compile Include="GuardRegistry.fs" />
     <Compile Include="HarnessCompile.fs" />
@@ -53,6 +55,8 @@
     <Compile Include="BenchMicro.fs" />
     <Compile Include="SelfTestEvidence.fs" />
     <Compile Include="SelfTestTrust.fs" />
+    <Compile Include="SelfTestDeprecated.fs" />
+    <Compile Include="SelfTestBench.fs" />
     <Compile Include="SelfTest.fs" />
     <Compile Include="Gate.fs" />
     <Compile Include="Cli.fs" />

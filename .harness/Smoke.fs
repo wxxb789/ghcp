@@ -514,7 +514,7 @@ module Smoke =
         let results = ResizeArray<SmokeCase>()
         runM365Cases root rid ghcp.Executable results
         let clients = new System.Collections.Generic.List<Proc.ChildProcess>()
-        let captureDirectory = Path.Combine(root, "artifacts", "mock-captures")
+        let captureDirectory = MockCaptures.smokeDirectory root
 
         if Directory.Exists captureDirectory then
             Directory.Delete(captureDirectory, recursive = true)
