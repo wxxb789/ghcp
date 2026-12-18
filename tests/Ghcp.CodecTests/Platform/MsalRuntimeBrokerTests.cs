@@ -483,6 +483,141 @@ public sealed class MsalRuntimeBrokerTests
         await Assert.That(abi.DoubleReleases).IsEqualTo(0);
     }
 
+    [Test, Timeout(10_000)]
+    public async Task CancelWhileStartPendingThenDisposeDefersShutdownUntilCallbackCompletes(CancellationToken ct)
+    {
+        var abi = new FakeMsalRuntimeAbi();
+        var provisioner = new FakeMsalRuntimeProvisioner();
+        var clock = new FakeTimeProvider();
+        StartScript script = abi.Script(StartKind.DiscoverAccounts);
+        script.Hold = true;
+        using var entered = new ManualResetEventSlim();
+        using var release = new ManualResetEventSlim();
+        script.Entered = entered;
+        script.Release = release;
+        using var cancellation = new CancellationTokenSource();
+        using var broker = NewBroker(abi, provisioner, clock);
+        Task<M365BrokerResult<IReadOnlyList<M365BrokerAccount>>> running =
+            Task.Run(async () => await broker.ListAccountsAsync(cancellation.Token), ct);
+        await Task.Run(() => entered.Wait(ct), ct);
+        cancellation.Cancel();
+        broker.Dispose();
+        await Assert.That(abi.ShutdownCalls).IsEqualTo(0);
+        release.Set();
+        M365BrokerResult<IReadOnlyList<M365BrokerAccount>> result = await running.WaitAsync(ct);
+        await Assert.That(result.Failure?.Class).IsEqualTo(M365FailureClass.Cancelled);
+        await Assert.That(abi.ShutdownCalls).IsEqualTo(0);
+        abi.CompletePending(StartKind.DiscoverAccounts);
+        await Assert.That(abi.ShutdownCalls).IsEqualTo(1);
+        await Assert.That(provisioner.Disposed).IsTrue();
+        await Assert.That(abi.DoubleReleases).IsEqualTo(0);
+        await Assert.That(abi.LiveAccounts).IsEqualTo(0);
+        await Assert.That(abi.LiveResults).IsEqualTo(0);
+        await Assert.That(string.Join(",", abi.Calls)).IsEqualTo(
+            "startup,start:DiscoverAccounts,cancel,get-home,get-home,get-user,get-user,get-env,get-env," +
+            "release-discover-result,release-async-handle,release-account,shutdown");
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task DeadlineDuringDiscoverDecodeDefersAccountReleaseUntilCallbackReturns(CancellationToken ct)
+    {
+        var abi = new FakeMsalRuntimeAbi
+        {
+            Accounts =
+            [
+                new TestAccount("oid.one", "one@example.test", "env.one"),
+                new TestAccount("oid.two", "two@example.test", "env.two"),
+            ],
+        };
+        var clock = new FakeTimeProvider();
+        abi.Script(StartKind.DiscoverAccounts).Hold = true;
+        var pendingAdded = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        abi.PendingAdded = () => pendingAdded.TrySetResult();
+        var userEntered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        using var userRelease = new ManualResetEventSlim();
+        int userCalls = 0;
+        abi.GetUserNameHook = _ =>
+        {
+            if (Interlocked.Increment(ref userCalls) == 1)
+            {
+                userEntered.TrySetResult();
+                userRelease.Wait(ct);
+            }
+        };
+        using var broker = NewBroker(abi, new FakeMsalRuntimeProvisioner(), clock);
+        Task<M365BrokerResult<IReadOnlyList<M365BrokerAccount>>> running = broker.ListAccountsAsync(ct).AsTask();
+        await pendingAdded.Task.WaitAsync(ct);
+        Task callback = Task.Run(() => abi.CompletePending(StartKind.DiscoverAccounts), ct);
+        await userEntered.Task.WaitAsync(ct);
+        clock.Advance(Call);
+        M365BrokerResult<IReadOnlyList<M365BrokerAccount>> result = await running.WaitAsync(ct);
+        await Assert.That(result.Failure?.Class).IsEqualTo(M365FailureClass.Timeout);
+        await Assert.That(abi.ReleaseAccountCalls).IsEqualTo(0);
+        await Assert.That(abi.LiveAccounts).IsEqualTo(1);
+        await Assert.That(abi.Calls.Contains("release-account")).IsFalse();
+        userRelease.Set();
+        await callback.WaitAsync(ct);
+        await Assert.That(abi.ReleaseAccountCalls).IsEqualTo(2);
+        await Assert.That(abi.LiveAccounts).IsEqualTo(0);
+        await Assert.That(abi.DoubleReleases).IsEqualTo(0);
+        await Assert.That(abi.LiveResults).IsEqualTo(0);
+        await Assert.That(abi.LiveAsyncHandles).IsEqualTo(0);
+        await Assert.That(string.Join(",", abi.Calls)).IsEqualTo(
+            "startup,start:DiscoverAccounts,get-home,get-home,get-user,cancel,get-user,get-env,get-env," +
+            "get-home,get-home,get-user,get-user,get-env,get-env,release-discover-result,release-async-handle," +
+            "release-account,release-account");
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task InlineCallbackInsideStartThenDisposeDefersShutdownWithoutDeadlock(CancellationToken ct)
+    {
+        var abi = new FakeMsalRuntimeAbi();
+        var provisioner = new FakeMsalRuntimeProvisioner();
+        using var broker = NewBroker(abi, provisioner, new FakeTimeProvider());
+        bool disposedInCallback = false;
+        int shutdownDuringDispose = -1;
+        abi.GetEnvironmentHook = () =>
+        {
+            if (!disposedInCallback)
+            {
+                disposedInCallback = true;
+                broker.Dispose();
+                shutdownDuringDispose = abi.ShutdownCalls;
+                abi.RecordCall("dispose-returned");
+            }
+        };
+        M365BrokerResult<IReadOnlyList<M365BrokerAccount>> result = await broker.ListAccountsAsync(ct);
+        await Assert.That(disposedInCallback).IsTrue();
+        await Assert.That(shutdownDuringDispose).IsEqualTo(0);
+        await Assert.That(result.Failure?.Class).IsEqualTo(M365FailureClass.Unavailable);
+        await Assert.That(result.Failure?.Cause).Contains("broker disposed");
+        await Assert.That(abi.ShutdownCalls).IsEqualTo(1);
+        await Assert.That(provisioner.Disposed).IsTrue();
+        await Assert.That(abi.ReleaseAccountCalls).IsEqualTo(1);
+        await Assert.That(abi.DoubleReleases).IsEqualTo(0);
+        await Assert.That(abi.LiveAccounts).IsEqualTo(0);
+        await Assert.That(string.Join(",", abi.Calls)).IsEqualTo(
+            "startup,start:DiscoverAccounts,get-home,get-home,get-user,get-user,get-env,dispose-returned," +
+            "get-env,release-discover-result,release-async-handle,release-account,shutdown");
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task DisposeWithNothingPendingShutsDownImmediately(CancellationToken ct)
+    {
+        var abi = new FakeMsalRuntimeAbi();
+        var provisioner = new FakeMsalRuntimeProvisioner();
+        using var broker = NewBroker(abi, provisioner, new FakeTimeProvider());
+        M365BackendAvailability state = await broker.GetAvailabilityAsync(ct);
+        await Assert.That(state.Kind).IsEqualTo(M365AvailabilityKind.Ready);
+        await Assert.That(abi.ShutdownCalls).IsEqualTo(0);
+        broker.Dispose();
+        await Assert.That(abi.ShutdownCalls).IsEqualTo(1);
+        await Assert.That(provisioner.Disposed).IsTrue();
+        broker.Dispose();
+        await Assert.That(abi.ShutdownCalls).IsEqualTo(1);
+        await Assert.That(string.Join(",", abi.Calls)).IsEqualTo("startup,shutdown");
+    }
+
     private sealed class TimerObservingClock : FakeTimeProvider
     {
         private readonly object gate = new();

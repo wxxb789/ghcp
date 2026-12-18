@@ -77,7 +77,6 @@ internal sealed partial class MsalRuntimeM365TokenBroker
                 if (atError != 0)
                 {
                     M365BrokerFailure failure = ReadError(atError);
-                    batch.Dispose();
                     return M365BrokerResults.Fail<AccountBatch>(failure);
                 }
 
@@ -91,7 +90,6 @@ internal sealed partial class MsalRuntimeM365TokenBroker
                     account, (target, buffer, size) => abi.GetHomeAccountId(target, buffer, size));
                 if (home.Failure is { } homeFailure)
                 {
-                    batch.Dispose();
                     return M365BrokerResults.Fail<AccountBatch>(homeFailure);
                 }
 
@@ -99,7 +97,6 @@ internal sealed partial class MsalRuntimeM365TokenBroker
                     account, (target, buffer, size) => abi.GetUserName(target, buffer, size));
                 if (user.Failure is { } userFailure)
                 {
-                    batch.Dispose();
                     return M365BrokerResults.Fail<AccountBatch>(userFailure);
                 }
 
@@ -107,7 +104,6 @@ internal sealed partial class MsalRuntimeM365TokenBroker
                     account, (target, buffer, size) => abi.GetEnvironment(target, buffer, size));
                 if (environment.Failure is { } environmentFailure)
                 {
-                    batch.Dispose();
                     return M365BrokerResults.Fail<AccountBatch>(environmentFailure);
                 }
 

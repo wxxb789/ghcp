@@ -16,11 +16,14 @@ internal sealed partial class MsalRuntimeM365TokenBroker : IM365TokenBroker, IDi
     private readonly BrokerAccountCache accounts;
     private readonly BrokerAbandonment abandonment = new();
     private readonly object cacheSync = new();
-    private readonly object startupSync = new();
+    private readonly object lifetimeSync = new();
     private long ignoredAccounts;
     private bool started;
     private string? startupFailure;
-    private bool disposed;
+    private int activeOperations;
+    private bool admissionClosed;
+    private bool shutdownDone;
+    private int disposed;
 
     internal MsalRuntimeM365TokenBroker(IAppDataLocation location, Func<HttpClient> clientFactory, TimeProvider time)
         : this(
@@ -93,25 +96,38 @@ internal sealed partial class MsalRuntimeM365TokenBroker : IM365TokenBroker, IDi
                 M365AvailabilityKind.Unavailable, "MSALRuntime abandoned operation limit reached; restart ghcp");
         }
 
+        OperationAdmission? admission = TryAdmitOperation();
+        if (admission is null)
+        {
+            return new M365BackendAvailability(M365AvailabilityKind.Unavailable, "MSALRuntime broker disposed");
+        }
+
         try
         {
-            cancellationToken.ThrowIfCancellationRequested();
-            M365BrokerResult<MsalRuntimeModule> ready = await EnsureStartedAsync(cancellationToken);
-            if (ready.Failure is { } failure)
+            try
             {
-                return new M365BackendAvailability(
-                    failure.Class == M365FailureClass.Installable
-                        ? M365AvailabilityKind.Installable
-                        : M365AvailabilityKind.Unavailable,
-                    failure.Cause,
-                    failure.Code);
-            }
+                cancellationToken.ThrowIfCancellationRequested();
+                M365BrokerResult<MsalRuntimeModule> ready = await EnsureStartedAsync(cancellationToken);
+                if (ready.Failure is { } failure)
+                {
+                    return new M365BackendAvailability(
+                        failure.Class == M365FailureClass.Installable
+                            ? M365AvailabilityKind.Installable
+                            : M365AvailabilityKind.Unavailable,
+                        failure.Cause,
+                        failure.Code);
+                }
 
-            return new M365BackendAvailability(M365AvailabilityKind.Ready);
+                return new M365BackendAvailability(M365AvailabilityKind.Ready);
+            }
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+            {
+                return new M365BackendAvailability(M365AvailabilityKind.Unavailable, "MSALRuntime availability cancelled");
+            }
         }
-        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        finally
         {
-            return new M365BackendAvailability(M365AvailabilityKind.Unavailable, "MSALRuntime availability cancelled");
+            admission.Release();
         }
     }
 
@@ -130,22 +146,32 @@ internal sealed partial class MsalRuntimeM365TokenBroker : IM365TokenBroker, IDi
                 M365FailureClass.Unavailable, "MSALRuntime abandoned operation limit reached; restart ghcp");
         }
 
-        M365BrokerResult<MsalRuntimeModule> ready = await EnsureStartedAsync(cancellationToken);
-        if (ready.Failure is { } failure)
+        OperationAdmission? admission = TryAdmitOperation();
+        if (admission is null)
         {
-            return M365BrokerResults.Fail<IReadOnlyList<M365BrokerAccount>>(failure);
+            return M365BrokerResults.Fail<IReadOnlyList<M365BrokerAccount>>(
+                M365FailureClass.Unavailable, "MSALRuntime broker disposed");
         }
 
-        var batch = new AccountBatch(DiscardAccount);
         try
         {
+            M365BrokerResult<MsalRuntimeModule> ready = await EnsureStartedAsync(cancellationToken);
+            if (ready.Failure is { } failure)
+            {
+                return M365BrokerResults.Fail<IReadOnlyList<M365BrokerAccount>>(failure);
+            }
+
+            var batch = new AccountBatch(DiscardAccount);
             var operation = new MsalRuntimeOperation<AccountBatch>(
                 abi, abandonment,
                 ReadDiscoverError,
                 result => ReadDiscoverResult(result, batch),
                 ReleaseDiscoverAccountsResult,
                 static () => { },
-                keepStartErrorCookie);
+                keepStartErrorCookie,
+                batch.Dispose,
+                admission.Release);
+            admission.Retain();
             M365BrokerResult<AccountBatch> result = await operation.RunAsync(
                 cookie =>
                 {
@@ -161,46 +187,52 @@ internal sealed partial class MsalRuntimeM365TokenBroker : IM365TokenBroker, IDi
                 return M365BrokerResults.Fail<IReadOnlyList<M365BrokerAccount>>(discoveredFailure);
             }
 
+            using AccountBatch discovered = result.Value!;
+            M365BrokerResult<IReadOnlyList<M365BrokerAccount>> outcome;
             lock (cacheSync)
             {
-                if (disposed)
+                if (Volatile.Read(ref disposed) != 0)
                 {
-                    return M365BrokerResults.Fail<IReadOnlyList<M365BrokerAccount>>(
+                    outcome = M365BrokerResults.Fail<IReadOnlyList<M365BrokerAccount>>(
                         M365FailureClass.Unavailable, "MSALRuntime broker disposed");
                 }
-
-                var keys = new HashSet<string>(StringComparer.Ordinal);
-                var mapped = new List<M365BrokerAccount>();
-                for (int index = 0; index < batch.Count; index++)
+                else
                 {
-                    M365BrokerAccount account = batch.AccountAt(index);
-                    if (string.IsNullOrEmpty(account.HomeAccountId) || !keys.Add(account.HomeAccountId))
+                    var keys = new HashSet<string>(StringComparer.Ordinal);
+                    var mapped = new List<M365BrokerAccount>();
+                    for (int index = 0; index < discovered.Count; index++)
                     {
-                        continue;
+                        M365BrokerAccount account = discovered.AccountAt(index);
+                        if (string.IsNullOrEmpty(account.HomeAccountId) || !keys.Add(account.HomeAccountId))
+                        {
+                            continue;
+                        }
+
+                        if (accounts.Find(account.HomeAccountId) is { } old)
+                        {
+                            accounts.Evict(account.HomeAccountId, old);
+                        }
+
+                        nint handle = discovered.Take(index);
+                        if (handle == 0)
+                        {
+                            continue;
+                        }
+
+                        accounts.Remember(account.HomeAccountId, handle);
+                        mapped.Add(account);
                     }
 
-                    if (accounts.Find(account.HomeAccountId) is { } old)
-                    {
-                        accounts.Evict(account.HomeAccountId, old);
-                    }
-
-                    nint handle = batch.Take(index);
-                    if (handle == 0)
-                    {
-                        continue;
-                    }
-
-                    accounts.Remember(account.HomeAccountId, handle);
-                    mapped.Add(account);
+                    accounts.RetainOnly(keys);
+                    outcome = M365BrokerResults.Success<IReadOnlyList<M365BrokerAccount>>(mapped);
                 }
-
-                accounts.RetainOnly(keys);
-                return M365BrokerResults.Success<IReadOnlyList<M365BrokerAccount>>(mapped);
             }
+
+            return outcome;
         }
         finally
         {
-            batch.Dispose();
+            admission.Release();
         }
     }
 
@@ -213,33 +245,47 @@ internal sealed partial class MsalRuntimeM365TokenBroker : IM365TokenBroker, IDi
                 M365FailureClass.Unavailable, "MSALRuntime abandoned operation limit reached; restart ghcp");
         }
 
-        M365BrokerResult<MsalRuntimeModule> ready = await EnsureStartedAsync(cancellationToken);
-        if (ready.Failure is { } failure)
+        OperationAdmission? admission = TryAdmitOperation();
+        if (admission is null)
         {
-            return M365BrokerResults.Fail<M365BrokerToken>(failure);
+            return M365BrokerResults.Fail<M365BrokerToken>(
+                M365FailureClass.Unavailable, "MSALRuntime broker disposed");
         }
 
-        BrokerAccountCache.AccountEntry? entry = accounts.Find(homeAccountId);
-        BrokerAccountCache.Borrow? borrow = accounts.TryBorrow(homeAccountId);
-        if (borrow is null)
+        try
         {
-            M365BrokerResult<IReadOnlyList<M365BrokerAccount>> listed = await ListAccountsAsync(cancellationToken);
-            if (listed.Failure is { } listedFailure)
+            M365BrokerResult<MsalRuntimeModule> ready = await EnsureStartedAsync(cancellationToken);
+            if (ready.Failure is { } failure)
             {
-                return M365BrokerResults.Fail<M365BrokerToken>(listedFailure);
+                return M365BrokerResults.Fail<M365BrokerToken>(failure);
             }
 
-            entry = accounts.Find(homeAccountId);
-            borrow = accounts.TryBorrow(homeAccountId);
+            BrokerAccountCache.AccountEntry? entry = accounts.Find(homeAccountId);
+            BrokerAccountCache.Borrow? borrow = accounts.TryBorrow(homeAccountId);
             if (borrow is null)
             {
-                return M365BrokerResults.Fail<M365BrokerToken>(
-                    M365FailureClass.NoUniqueAccount, "pinned account not found");
-            }
-        }
+                M365BrokerResult<IReadOnlyList<M365BrokerAccount>> listed = await ListAccountsAsync(cancellationToken);
+                if (listed.Failure is { } listedFailure)
+                {
+                    return M365BrokerResults.Fail<M365BrokerToken>(listedFailure);
+                }
 
-        return await ExecuteTokenAsync(
-            borrow, entry, homeAccountId, interactive: false, loginHint: null, cancellationToken);
+                entry = accounts.Find(homeAccountId);
+                borrow = accounts.TryBorrow(homeAccountId);
+                if (borrow is null)
+                {
+                    return M365BrokerResults.Fail<M365BrokerToken>(
+                        M365FailureClass.NoUniqueAccount, "pinned account not found");
+                }
+            }
+
+            return await ExecuteTokenAsync(
+                admission, borrow, entry, homeAccountId, interactive: false, loginHint: null, cancellationToken);
+        }
+        finally
+        {
+            admission.Release();
+        }
     }
 
     public async ValueTask<M365BrokerResult<M365BrokerToken>> SignInAsync(
@@ -251,67 +297,131 @@ internal sealed partial class MsalRuntimeM365TokenBroker : IM365TokenBroker, IDi
                 M365FailureClass.Unavailable, "MSALRuntime abandoned operation limit reached; restart ghcp");
         }
 
-        M365BrokerResult<MsalRuntimeModule> ready = await EnsureStartedAsync(cancellationToken);
-        if (ready.Failure is { } failure)
+        OperationAdmission? admission = TryAdmitOperation();
+        if (admission is null)
         {
-            return M365BrokerResults.Fail<M365BrokerToken>(failure);
+            return M365BrokerResults.Fail<M365BrokerToken>(
+                M365FailureClass.Unavailable, "MSALRuntime broker disposed");
         }
 
-        if (account is null)
+        try
         {
-            return await ExecuteTokenAsync(
-                borrow: null, entry: null, homeAccountId: null, interactive: true, loginHint, cancellationToken);
-        }
-
-        string homeAccountId = account.HomeAccountId;
-        BrokerAccountCache.AccountEntry? entry = accounts.Find(homeAccountId);
-        BrokerAccountCache.Borrow? borrow = accounts.TryBorrow(homeAccountId);
-        if (borrow is null)
-        {
-            M365BrokerResult<IReadOnlyList<M365BrokerAccount>> listed = await ListAccountsAsync(cancellationToken);
-            if (listed.Failure is { } listedFailure)
+            M365BrokerResult<MsalRuntimeModule> ready = await EnsureStartedAsync(cancellationToken);
+            if (ready.Failure is { } failure)
             {
-                return M365BrokerResults.Fail<M365BrokerToken>(listedFailure);
+                return M365BrokerResults.Fail<M365BrokerToken>(failure);
             }
 
-            entry = accounts.Find(homeAccountId);
-            borrow = accounts.TryBorrow(homeAccountId);
+            if (account is null)
+            {
+                return await ExecuteTokenAsync(
+                    admission, borrow: null, entry: null, homeAccountId: null, interactive: true, loginHint,
+                    cancellationToken);
+            }
+
+            string homeAccountId = account.HomeAccountId;
+            BrokerAccountCache.AccountEntry? entry = accounts.Find(homeAccountId);
+            BrokerAccountCache.Borrow? borrow = accounts.TryBorrow(homeAccountId);
             if (borrow is null)
             {
-                return M365BrokerResults.Fail<M365BrokerToken>(
-                    M365FailureClass.NoUniqueAccount, "pinned account not found");
-            }
-        }
+                M365BrokerResult<IReadOnlyList<M365BrokerAccount>> listed = await ListAccountsAsync(cancellationToken);
+                if (listed.Failure is { } listedFailure)
+                {
+                    return M365BrokerResults.Fail<M365BrokerToken>(listedFailure);
+                }
 
-        return await ExecuteTokenAsync(
-            borrow, entry, homeAccountId, interactive: true, loginHint: null, cancellationToken);
+                entry = accounts.Find(homeAccountId);
+                borrow = accounts.TryBorrow(homeAccountId);
+                if (borrow is null)
+                {
+                    return M365BrokerResults.Fail<M365BrokerToken>(
+                        M365FailureClass.NoUniqueAccount, "pinned account not found");
+                }
+            }
+
+            return await ExecuteTokenAsync(
+                admission, borrow, entry, homeAccountId, interactive: true, loginHint: null, cancellationToken);
+        }
+        finally
+        {
+            admission.Release();
+        }
     }
 
     public void Dispose()
     {
-        lock (cacheSync)
+        bool shutdown;
+        lock (lifetimeSync)
         {
-            if (disposed)
+            if (disposed != 0)
             {
                 return;
             }
 
-            disposed = true;
-            accounts.Dispose();
+            disposed = 1;
+            admissionClosed = true;
+            lock (cacheSync)
+            {
+                accounts.Dispose();
+            }
+
+            provisioner.Dispose();
+            shutdown = ShutdownAllowed;
+            if (shutdown)
+            {
+                shutdownDone = true;
+            }
         }
 
-        provisioner.Dispose();
-        if (Volatile.Read(ref started) && abandonment.Outstanding == 0)
+        if (shutdown)
         {
-            try
+            ShutdownNative();
+        }
+    }
+
+    private bool ShutdownAllowed => admissionClosed && activeOperations == 0 && started && !shutdownDone;
+
+    private OperationAdmission? TryAdmitOperation()
+    {
+        lock (lifetimeSync)
+        {
+            if (admissionClosed)
             {
-                abi.Shutdown();
-            }
-            catch (Exception)
-            {
+                return null;
             }
 
-            started = false;
+            activeOperations++;
+            return new OperationAdmission(this);
+        }
+    }
+
+    private void ReleaseAdmission()
+    {
+        bool shutdown;
+        lock (lifetimeSync)
+        {
+            activeOperations--;
+            shutdown = ShutdownAllowed;
+            if (shutdown)
+            {
+                shutdownDone = true;
+            }
+        }
+
+        if (shutdown)
+        {
+            ShutdownNative();
+        }
+    }
+
+    private void ShutdownNative()
+    {
+        try
+        {
+            abi.Shutdown();
+        }
+        catch (Exception)
+        {
         }
     }
 
@@ -323,9 +433,9 @@ internal sealed partial class MsalRuntimeM365TokenBroker : IM365TokenBroker, IDi
             return M365BrokerResults.Fail<MsalRuntimeModule>(failure);
         }
 
-        lock (startupSync)
+        lock (lifetimeSync)
         {
-            if (disposed)
+            if (disposed != 0)
             {
                 return M365BrokerResults.Fail<MsalRuntimeModule>(M365FailureClass.Unavailable, "MSALRuntime broker disposed");
             }
@@ -363,6 +473,7 @@ internal sealed partial class MsalRuntimeM365TokenBroker : IM365TokenBroker, IDi
     }
 
     private async ValueTask<M365BrokerResult<M365BrokerToken>> ExecuteTokenAsync(
+        OperationAdmission admission,
         BrokerAccountCache.Borrow? borrow,
         BrokerAccountCache.AccountEntry? entry,
         string? homeAccountId,
@@ -414,7 +525,9 @@ internal sealed partial class MsalRuntimeM365TokenBroker : IM365TokenBroker, IDi
                 ReleaseParameters(parameters);
                 borrow?.Dispose();
             },
-            keepStartErrorCookie);
+            keepStartErrorCookie,
+            releaseAdmission: admission.Release);
+        admission.Retain();
 
         M365BrokerResult<M365BrokerToken> result = await operation.RunAsync(
             cookie =>
@@ -525,6 +638,21 @@ internal sealed partial class MsalRuntimeM365TokenBroker : IM365TokenBroker, IDi
     private static string NewCorrelationId() => Guid.NewGuid().ToString("D");
 
     private unsafe delegate nint StringGetter(nint target, char* buffer, int* bufferSize);
+
+    private sealed class OperationAdmission(MsalRuntimeM365TokenBroker broker)
+    {
+        private int references = 1;
+
+        internal void Retain() => Interlocked.Increment(ref references);
+
+        internal void Release()
+        {
+            if (Interlocked.Decrement(ref references) == 0)
+            {
+                broker.ReleaseAdmission();
+            }
+        }
+    }
 
     private sealed class AccountBatch(Action<nint> discard) : IDisposable
     {

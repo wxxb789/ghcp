@@ -8,6 +8,8 @@ internal static unsafe class MsalRuntimeCompletion
     internal interface ITarget
     {
         void OnComplete(nint result);
+
+        void OnCallbackReturned();
     }
 
     internal static nint CallbackPointer => (nint)(delegate* unmanaged[Cdecl]<nint, nint, void>)&OnComplete;
@@ -24,6 +26,7 @@ internal static unsafe class MsalRuntimeCompletion
         if (handle.Target is ITarget target)
         {
             target.OnComplete(result);
+            target.OnCallbackReturned();
         }
     }
 }

@@ -377,6 +377,7 @@ internal sealed partial class FakeMsalRuntimeAbi : MsalRuntimeAbi
         nint callbackData,
         out nint asyncHandle)
     {
+        RecordCall("start:" + kind);
         StartScript script = scripts[kind];
         lock (sync)
         {
@@ -449,11 +450,16 @@ internal sealed partial class FakeMsalRuntimeAbi : MsalRuntimeAbi
 
     internal override nint Startup()
     {
+        RecordCall("startup");
         Interlocked.Increment(ref startupCalls);
         return StartupErrorStatus is int status ? NewError(status, 0, 0, Context) : 0;
     }
 
-    internal override void Shutdown() => Interlocked.Increment(ref shutdownCalls);
+    internal override void Shutdown()
+    {
+        RecordCall("shutdown");
+        Interlocked.Increment(ref shutdownCalls);
+    }
 
     internal override void SetIsPiiEnabled(int enabled)
     {
@@ -498,6 +504,7 @@ internal sealed partial class FakeMsalRuntimeAbi : MsalRuntimeAbi
 
     internal override nint ReleaseAuthParameters(nint authParameters)
     {
+        RecordCall("release-auth-parameters");
         Interlocked.Increment(ref releaseAuthParametersCalls);
         if (!Remove(parameters, authParameters))
         {
@@ -573,6 +580,7 @@ internal sealed partial class FakeMsalRuntimeAbi : MsalRuntimeAbi
 
     internal override nint ReleaseDiscoverAccountsResult(nint result)
     {
+        RecordCall("release-discover-result");
         Interlocked.Increment(ref releaseDiscoverResultCalls);
         lock (sync)
         {
@@ -628,6 +636,7 @@ internal sealed partial class FakeMsalRuntimeAbi : MsalRuntimeAbi
 
     internal override nint ReleaseAsyncHandle(nint asyncHandle)
     {
+        RecordCall("release-async-handle");
         Interlocked.Increment(ref releaseAsyncHandleCalls);
         if (!Remove(asyncHandles, asyncHandle))
         {
@@ -640,6 +649,7 @@ internal sealed partial class FakeMsalRuntimeAbi : MsalRuntimeAbi
 
     internal override nint CancelAsyncOperation(nint asyncHandle)
     {
+        RecordCall("cancel");
         Interlocked.Increment(ref cancelCalls);
         if (asyncHandle == 0)
         {
@@ -700,6 +710,7 @@ internal sealed partial class FakeMsalRuntimeAbi : MsalRuntimeAbi
 
     internal override nint ReleaseAuthResult(nint authResult)
     {
+        RecordCall("release-auth-result");
         Interlocked.Increment(ref releaseAuthResultCalls);
         lock (sync)
         {
@@ -715,34 +726,9 @@ internal sealed partial class FakeMsalRuntimeAbi : MsalRuntimeAbi
         return ErrorOrSuccess(ReleaseAuthResultErrorStatus, 0, 0, Context);
     }
 
-    internal override unsafe nint GetHomeAccountId(nint account, char* homeAccountId, int* bufferSize) =>
-        CopyAccountString(account, homeAccountId, bufferSize, static item => item.HomeAccountId);
-
-    internal override unsafe nint GetUserName(nint account, char* userName, int* bufferSize) =>
-        CopyAccountString(account, userName, bufferSize, static item => item.UserName);
-
-    internal override unsafe nint GetEnvironment(nint account, char* environment, int* bufferSize) =>
-        CopyAccountString(account, environment, bufferSize, static item => item.Environment);
-
-    private unsafe nint CopyAccountString(
-        nint account, char* buffer, int* size, Func<TestAccount, string> select)
-    {
-        TestAccount value;
-        lock (sync)
-        {
-            if (!accountValues.TryGetValue(account, out TestAccount? found))
-            {
-                return NewError(6, 0, 0, Context);
-            }
-
-            value = found;
-        }
-
-        return CopyString(select(value), buffer, size);
-    }
-
     internal override nint ReleaseAccount(nint account)
     {
+        RecordCall("release-account");
         Interlocked.Increment(ref releaseAccountCalls);
         lock (sync)
         {

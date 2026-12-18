@@ -12,18 +12,20 @@ internal sealed class MsalRuntimeOperation<T> : MsalRuntimeCompletion.ITarget wh
     private readonly Action<nint> releaseRawResult;
     private readonly Action releaseInputs;
     private readonly bool keepStartErrorCookie;
+    private readonly Action? releaseRejected;
+    private readonly Action? releaseAdmission;
     private readonly TaskCompletionSource<M365BrokerResult<T>> completion =
         new(TaskCreationOptions.RunContinuationsAsynchronously);
     private readonly object sync = new();
     private int count = 2;
     private int callbackDropped;
     private int callbackClaimed;
-    private int callbackRan;
     private int cookieFreed;
     private int cookieKept;
     private int resourcesReleased;
     private int abandoned;
     private nint asyncHandle;
+    private nint rawResult;
     private GCHandle cookie;
     private M365BrokerResult<T>? startFailure;
     private M365BrokerResult<T>? outcome;
@@ -35,7 +37,9 @@ internal sealed class MsalRuntimeOperation<T> : MsalRuntimeCompletion.ITarget wh
         Func<nint, M365BrokerResult<T>> readResult,
         Action<nint> releaseRawResult,
         Action releaseInputs,
-        bool keepStartErrorCookie)
+        bool keepStartErrorCookie,
+        Action? releaseRejected = null,
+        Action? releaseAdmission = null)
     {
         this.abi = abi;
         this.abandonment = abandonment;
@@ -44,6 +48,8 @@ internal sealed class MsalRuntimeOperation<T> : MsalRuntimeCompletion.ITarget wh
         this.releaseRawResult = releaseRawResult;
         this.releaseInputs = releaseInputs;
         this.keepStartErrorCookie = keepStartErrorCookie;
+        this.releaseRejected = releaseRejected;
+        this.releaseAdmission = releaseAdmission;
     }
 
     internal async ValueTask<M365BrokerResult<T>> RunAsync(
@@ -100,21 +106,8 @@ internal sealed class MsalRuntimeOperation<T> : MsalRuntimeCompletion.ITarget wh
             if (keepStartErrorCookie)
             {
                 Volatile.Write(ref cookieKept, 1);
-                lock (sync)
-                {
-                    if (outcome?.Value is IDisposable early)
-                    {
-                        early.Dispose();
-                        outcome = null;
-                    }
-                }
-
                 ReleaseResources(includeCookie: false);
-                if (Volatile.Read(ref callbackRan) != 0)
-                {
-                    FreeCookie();
-                }
-
+                Drop();
                 return failure;
             }
 
@@ -145,15 +138,13 @@ internal sealed class MsalRuntimeOperation<T> : MsalRuntimeCompletion.ITarget wh
             return;
         }
 
-        Volatile.Write(ref callbackRan, 1);
+        lock (sync)
+        {
+            rawResult = result;
+        }
+
         if (Volatile.Read(ref cookieKept) != 0)
         {
-            if (result != 0)
-            {
-                releaseRawResult(result);
-            }
-
-            FreeCookie();
             return;
         }
 
@@ -169,28 +160,13 @@ internal sealed class MsalRuntimeOperation<T> : MsalRuntimeCompletion.ITarget wh
             decoded = M365BrokerResults.Fail<T>(M365FailureClass.Backend, "MSALRuntime completion could not be read");
         }
 
-        if (result != 0)
-        {
-            releaseRawResult(result);
-        }
-
         lock (sync)
         {
-            if (startFailure is not null)
-            {
-                if (decoded.Value is IDisposable early)
-                {
-                    early.Dispose();
-                }
-            }
-            else
-            {
-                outcome = decoded;
-            }
+            outcome = decoded;
         }
-
-        DropCallback();
     }
+
+    public void OnCallbackReturned() => DropCallback();
 
     private M365BrokerResult<T> Abandon(M365FailureClass reason, string message)
     {
@@ -256,7 +232,23 @@ internal sealed class MsalRuntimeOperation<T> : MsalRuntimeCompletion.ITarget wh
     {
         if (Interlocked.Exchange(ref callbackDropped, 1) == 0)
         {
+            ReleaseRawResult();
             Drop();
+        }
+    }
+
+    private void ReleaseRawResult()
+    {
+        nint result;
+        lock (sync)
+        {
+            result = rawResult;
+            rawResult = 0;
+        }
+
+        if (result != 0)
+        {
+            releaseRawResult(result);
         }
     }
 
@@ -268,28 +260,43 @@ internal sealed class MsalRuntimeOperation<T> : MsalRuntimeCompletion.ITarget wh
         }
 
         ReleaseResources(includeCookie: true);
+        IDisposable? lateResource = null;
+        bool abandonedNow;
+        bool rejected;
         lock (sync)
         {
-            if (Volatile.Read(ref abandoned) != 0)
+            abandonedNow = Volatile.Read(ref abandoned) != 0;
+            M365BrokerResult<T> result = startFailure ?? outcome
+                ?? M365BrokerResults.Fail<T>(M365FailureClass.Backend, "MSALRuntime completion produced no result");
+            rejected = abandonedNow || startFailure is not null || result.Value is null;
+            if (rejected && outcome?.Value is IDisposable resource)
             {
-                if (outcome?.Value is IDisposable late)
-                {
-                    late.Dispose();
-                }
+                lateResource = resource;
+            }
 
+            if (abandonedNow)
+            {
                 abandonment.Ended();
             }
             else
             {
-                if (startFailure is not null && outcome?.Value is IDisposable early)
-                {
-                    early.Dispose();
-                }
-
-                completion.TrySetResult(startFailure ?? outcome
-                    ?? M365BrokerResults.Fail<T>(M365FailureClass.Backend, "MSALRuntime completion produced no result"));
+                completion.TrySetResult(result);
             }
         }
+
+        if (rejected)
+        {
+            if (lateResource is not null)
+            {
+                lateResource.Dispose();
+            }
+            else
+            {
+                releaseRejected?.Invoke();
+            }
+        }
+
+        releaseAdmission?.Invoke();
     }
 
     private void ReleaseResources(bool includeCookie)
