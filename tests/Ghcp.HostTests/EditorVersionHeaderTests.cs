@@ -49,7 +49,7 @@ public sealed class EditorVersionHeaderTests
             using HttpResponseMessage usage = await client.GetAsync("/usage", ct);
             await Assert.That((int)usage.StatusCode).IsEqualTo(200);
 
-            List<CapturedRequest> requests = ReadCapture(captureDirectory);
+            List<EditorVersionCapturedRequest> requests = ReadCapture(captureDirectory);
             foreach (string path in new[]
             {
                 MockEndpointMap.TokenPath,
@@ -57,7 +57,7 @@ public sealed class EditorVersionHeaderTests
                 MockEndpointMap.ChatPath,
             })
             {
-                CapturedRequest request = requests.Single(entry => entry.Path == path);
+                EditorVersionCapturedRequest request = requests.Single(entry => entry.Path == path);
                 await Assert.That(request.EditorVersion).IsEqualTo("vscode/1.2.3");
             }
         }
@@ -272,7 +272,7 @@ public sealed class EditorVersionHeaderTests
         return path;
     }
 
-    private sealed record CapturedRequest(string Path, string? EditorVersion);
+    private sealed record EditorVersionCapturedRequest(string Path, string? EditorVersion);
 
     private sealed class RecordingHandler : HttpMessageHandler
     {
@@ -305,9 +305,9 @@ public sealed class EditorVersionHeaderTests
         }
     }
 
-    private static List<CapturedRequest> ReadCapture(string captureDirectory)
+    private static List<EditorVersionCapturedRequest> ReadCapture(string captureDirectory)
     {
-        var requests = new List<CapturedRequest>();
+        var requests = new List<EditorVersionCapturedRequest>();
 
         foreach (string file in Directory.GetFiles(captureDirectory, "*.jsonl"))
         {
@@ -315,7 +315,7 @@ public sealed class EditorVersionHeaderTests
             {
                 using JsonDocument document = JsonDocument.Parse(line);
                 JsonElement root = document.RootElement;
-                requests.Add(new CapturedRequest(
+                requests.Add(new EditorVersionCapturedRequest(
                     root.GetProperty(MockCaptureWriter.PathKey).GetString()!,
                     root.GetProperty(MockCaptureWriter.EditorVersionKey).GetString()));
             }
