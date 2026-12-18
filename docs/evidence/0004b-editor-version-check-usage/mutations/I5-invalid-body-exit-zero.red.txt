@@ -1,0 +1,32 @@
+commit: 3a67088b9372bcbbba5644bd8185126e860c0829
+command: env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 MSBUILDDISABLENODEREUSE=1 DOTNET_CLI_DO_NOT_USE_MSBUILD_SERVER=1 timeout 300 dotnet test tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release -p:RestoreLockedMode=true -- --treenode-filter "/*/Ghcp.HostTests/CheckUsageCommandTests/AnInvalidUsageBodyExitsOneWithoutPrintingQuotas" --output detailed --show-test-results all
+mutation: src/Ghcp/Features/CheckUsageCommand/CheckUsageCommand.cs:197
+-                 return 1;
++                 return 0;
+Running tests from Q:\repos\ghcp-wt\g0004b\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+failed AnInvalidUsageBodyExitsOneWithoutPrintingQuotas (283ms)
+  [Test Failure] AssertionException: Expected to be 1
+but found 0
+
+at Assert.That(exit).IsEqualTo(1)
+  from Q:\repos\ghcp-wt\g0004b\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be 1
+  but found 0
+  
+  at Assert.That(exit).IsEqualTo(1)
+    at Ghcp.HostTests.CheckUsageCommandTests.AnInvalidUsageBodyExitsOneWithoutPrintingQuotas(CancellationToken ct) in Q:\repos\ghcp-wt\g0004b\tests\Ghcp.HostTests\CheckUsageCommandTests.cs:108
+    at Ghcp.HostTests.CheckUsageCommandTests.AnInvalidUsageBodyExitsOneWithoutPrintingQuotas(CancellationToken ct) in Q:\repos\ghcp-wt\g0004b\tests\Ghcp.HostTests\CheckUsageCommandTests.cs:115
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+Q:\repos\ghcp-wt\g0004b\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) failed with 1 error(s) [+0/x1/?0] (944ms)
+Exit code: 2
+
+  In process file artifacts produced:
+    - Q:\repos\ghcp-wt\g0004b\TestResults\Ghcp.HostTests-windows-net11.0-report.html
+
+Test run summary: Failed!
+  total: 1
+  failed: 1
+  succeeded: 0
+  skipped: 0
+  duration: 1s 333ms
+Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes

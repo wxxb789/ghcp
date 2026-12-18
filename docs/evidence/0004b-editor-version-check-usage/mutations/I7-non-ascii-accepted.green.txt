@@ -1,0 +1,19 @@
+commit: 3a67088b9372bcbbba5644bd8185126e860c0829
+command: env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 MSBUILDDISABLENODEREUSE=1 DOTNET_CLI_DO_NOT_USE_MSBUILD_SERVER=1 timeout 300 dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release -p:RestoreLockedMode=true -- --treenode-filter "/*/Ghcp.CodecTests/EditorVersionResolverTests/APackageJsonVersionWithANonAsciiCharacterIsSkipped" --output detailed --show-test-results all
+restored: src/Ghcp/Features/CopilotRequestHeaders/EditorVersionResolver.cs:208
+Running tests from Q:\repos\ghcp-wt\g0004b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed APackageJsonVersionWithANonAsciiCharacterIsSkipped("1·2·3 ") (50ms)
+  from Q:\repos\ghcp-wt\g0004b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed APackageJsonVersionWithANonAsciiCharacterIsSkipped("1·2·3é") (50ms)
+  from Q:\repos\ghcp-wt\g0004b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+Q:\repos\ghcp-wt\g0004b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) passed [+2/x0/?0] (964ms)
+
+  In process file artifacts produced:
+    - Q:\repos\ghcp-wt\g0004b\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
+
+Test run summary: Passed!
+  total: 2
+  failed: 0
+  succeeded: 2
+  skipped: 0
+  duration: 1s 323ms

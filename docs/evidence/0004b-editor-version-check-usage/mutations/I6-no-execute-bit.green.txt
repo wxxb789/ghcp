@@ -1,0 +1,17 @@
+commit: 3a67088b9372bcbbba5644bd8185126e860c0829
+command: MSYS_NO_PATHCONV=1 docker run --rm --user 1000:1000 --tmpfs /nuget-home:uid=1000,gid=1000 --tmpfs /work:uid=1000,gid=1000,exec -v "Q:/repos/ghcp-wt/g0004b:/src:ro" -v "Q:/.tools/.nuget/packages:/nuget:ro" -w /work -e NUGET_PACKAGES=/nuget -e DOTNET_CLI_TELEMETRY_OPTOUT=1 -e NuGetAudit=false -e HOME=/nuget-home -e TMPDIR=/var/tmp mcr.microsoft.com/dotnet/sdk:11.0 bash -lc "cd /src && tar --exclude=bin --exclude=obj --exclude=TestResults --exclude=artifacts -cf - . | (cd /work && tar xf -) && cd /work && dotnet restore tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj --locked-mode --ignore-failed-sources >/dev/null && dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-restore -- --treenode-filter '/*/Ghcp.CodecTests.Platform/ExternalProcessLauncherTests/BareNamesAreResolvedOnlyOnUnixAndWindowsRequireAFullyQualifiedPath' --output detailed --show-test-results all"
+restored: src/Ghcp/Platform/ChildProcessRunner.cs:128
+Running tests from /work/tests/Ghcp.CodecTests/bin/Release/net11.0/Ghcp.CodecTests.dll (net11.0|x64)
+passed BareNamesAreResolvedOnlyOnUnixAndWindowsRequireAFullyQualifiedPath (39ms)
+  from /work/tests/Ghcp.CodecTests/bin/Release/net11.0/Ghcp.CodecTests.dll (net11.0|x64)
+/work/tests/Ghcp.CodecTests/bin/Release/net11.0/Ghcp.CodecTests.dll (net11.0|x64) passed [+1/x0/?0] (988ms)
+
+  In process file artifacts produced:
+    - /work/TestResults/Ghcp.CodecTests-linux-net11.0-report.html
+
+Test run summary: Passed!
+  total: 1
+  failed: 0
+  succeeded: 1
+  skipped: 0
+  duration: 1s 434ms
