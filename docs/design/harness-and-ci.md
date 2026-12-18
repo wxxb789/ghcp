@@ -251,6 +251,10 @@ line carries the request's `editor-version` value as `editorVersion`.
 - `ghcp check-usage` (GitHub token and API base on the mock, editor URL on the mock, local probe off) exits 0,
   prints the six quota lines from the mock fixture (premium 3/300, chat entitlement 0, completions 750/1000) and
   its own `/copilot_internal/user` request carries `editor-version: vscode/1.999.888`.
+- Smoke waits for every mock listener it will connect to (the plain port plus `--tls-port` and
+  `--connect-proxy`) before starting ghcp, and a readiness probe stops as soon as its child exits, naming the
+  exit code and log path. `gate --json` adds a `lines` array to each check (`schema_version` stays 1), and the
+  failure `detail` names failing smoke cases with their details and the failed test names.
 
 ## 0005 smoke and mock coverage
 

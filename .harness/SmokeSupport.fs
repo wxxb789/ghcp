@@ -109,7 +109,29 @@ module SmokeSupport =
         : int * Proc.ChildProcess =
         let port = Proc.findFreePort ()
         let arguments = [ "--port"; string port; "--scenarios"; Path.Combine(root, "bench", "scenarios") ] @ extraArguments
-        port, Proc.startReady root "mock" [ ("GHCP_MOCK_CAPTURE_DIR", Some captureDirectory) ] executable arguments port
+        let child =
+            Proc.startReady root "mock" [ ("GHCP_MOCK_CAPTURE_DIR", Some captureDirectory) ] executable arguments port
+
+        let portArgument flag =
+            arguments
+            |> List.tryFindIndex ((=) flag)
+            |> Option.bind (fun index -> arguments |> List.tryItem (index + 1))
+            |> Option.bind (fun text ->
+                match Int32.TryParse text with
+                | true, value -> Some value
+                | _ -> None)
+
+        let extraPorts = [ portArgument "--tls-port"; portArgument "--connect-proxy" ] |> List.choose id
+
+        for extraPort in extraPorts do
+            if not (Proc.waitForTcpUntilStopped "127.0.0.1" extraPort timeout (fun () -> child.Process.HasExited)) then
+                let exited = child.Process.HasExited
+                let exitCode = if exited then child.Process.ExitCode else 0
+                Proc.stopChild child
+                let status = if exited then sprintf " (exited %d)" exitCode else ""
+                failwithf "mock port %d did not become ready%s (log %s)" extraPort status child.LogPath
+
+        port, child
 
     let startGhcpWithEnv
         (root: string)
@@ -157,6 +179,14 @@ module SmokeSupport =
             with ex -> false, ex.Message
 
         results.Add { Name = name; Passed = passed; Detail = detail }
+
+    /// Names and details of the failed cases, for the check detail so a failing run is actionable even
+    /// when lines are truncated.
+    let failedCaseDetail (cases: SmokeCase list) : string =
+        cases
+        |> List.filter (fun case -> not case.Passed)
+        |> List.map (fun case -> sprintf "%s (%s)" case.Name case.Detail)
+        |> String.concat "; "
 
     let withChild (child: Proc.ChildProcess) action =
         try action child

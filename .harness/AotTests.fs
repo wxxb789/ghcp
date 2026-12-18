@@ -78,6 +78,12 @@ module AotTests =
                     let egressClean =
                         egress |> List.forall (fun (_, result) -> match result with Ok _ -> true | Error _ -> false)
 
+                    let jitFailedNames =
+                        if jit.ExitCode <> 0 then DotNet.failedTestNames jit else []
+
+                    let aotFailedNames =
+                        if aot.ExitCode <> 0 then DotNet.failedTestNames aot else []
+
                     match DotNet.testTotals jit, DotNet.testTotals aot with
                     | Some(jitTotal, jitFailed), Some(aotTotal, aotFailed) ->
                         let passed =
@@ -97,18 +103,29 @@ module AotTests =
                                 (Publish.megabytes (FileInfo(executable).Length) |> sprintf "%.2f MB")
                                 (String.concat "; " egressLines)
 
+                        let failedNames =
+                            [ if not jitFailedNames.IsEmpty then
+                                  yield "JIT failed tests: " + String.concat ", " jitFailedNames
+                              if not aotFailedNames.IsEmpty then
+                                  yield "AOT failed tests: " + String.concat ", " aotFailedNames ]
+                            |> String.concat "; "
+
                         { Passed = passed
-                          Detail = detail
+                          Detail = if failedNames = "" then detail else detail + "; " + failedNames
                           Lines =
                             if passed then
                                 []
                             else
-                                Output.failLines (Output.combined aot.Stdout aot.Stderr)
-                                @ (egress
-                                   |> List.choose (fun (_, result) ->
-                                       match result with
-                                       | Ok _ -> None
-                                       | Error message -> Some message)) }
+                                [ for testName in jitFailedNames do
+                                      yield "JIT failed test: " + testName
+                                  for testName in aotFailedNames do
+                                      yield "AOT failed test: " + testName
+                                  yield! Output.failLines (Output.combined jit.Stdout jit.Stderr)
+                                  yield! Output.failLines (Output.combined aot.Stdout aot.Stderr)
+                                  for _, result in egress do
+                                      match result with
+                                      | Ok _ -> ()
+                                      | Error message -> yield message ] }
                     | _ ->
                         fail
                             "the JIT or AOT run printed no `total:`/`failed:` summary"

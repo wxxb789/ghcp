@@ -203,6 +203,7 @@ public sealed class ExternalProcessLauncherTests
         IExternalProcessLauncher launcher = CurrentLauncher(new ConfigPlatformEnvironment(), clock);
         string directory = NewTempDirectory();
         string pidFile = Path.Combine(directory, "child.pid");
+        Exception? bodyFailure = null;
 
         try
         {
@@ -217,11 +218,24 @@ public sealed class ExternalProcessLauncherTests
                 ? (Path.Combine(Environment.SystemDirectory, "cmd.exe"), new[] { "/d", "/c", script })
                 : ("/bin/sh", new[] { script });
 
-            ExecutableScript.Write(
-                script,
-                windows
-                    ? "@echo off\r\nstart /b \"\" \"%SystemRoot%\\System32\\cmd.exe\" /d /c \"ping -n 2 127.0.0.1 >nul & echo ready>%~sdp0ready & ping -n 6 127.0.0.1 >nul\"\r\nexit /b 0\r\n"
-                    : $"#!/bin/sh\ncd '{directory}'\n(\n  sleep 1\n  echo ready > ready\n  sleep 5\n) &\necho $! > '{pidFile}'\nexit 0\n");
+            if (windows)
+            {
+                // cmd cannot report its own PID, so the descendant is PowerShell: it records its PID
+                // before signalling readiness, which lets the test own its lifetime after the deadline.
+                string descendantScript = Path.Combine(directory, "background.ps1");
+                File.WriteAllText(
+                    descendantScript,
+                    "$pidPath = $args[0]\n$readyPath = $args[1]\n[System.IO.File]::WriteAllText($pidPath, [string]$PID)\n[System.IO.File]::WriteAllText($readyPath, \"ready\")\nStart-Sleep -Seconds 5\n");
+                ExecutableScript.Write(
+                    script,
+                    "@echo off\r\nstart /b \"\" \"%SystemRoot%\\System32\\WindowsPowerShell\\v1.0\\powershell.exe\" -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \"%~sdp0background.ps1\" \"%~sdp0child.pid\" \"%~sdp0ready\"\r\nexit /b 0\r\n");
+            }
+            else
+            {
+                ExecutableScript.Write(
+                    script,
+                    $"#!/bin/sh\ncd '{directory}'\n(\n  sleep 1\n  echo ready > ready\n  sleep 5\n) &\necho $! > '{pidFile}'\nexit 0\n");
+            }
 
             using var watcher = new FileSystemWatcher(directory);
             var ready = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -247,24 +261,21 @@ public sealed class ExternalProcessLauncherTests
 
             await Assert.That((result.TimedOut, result.ExitCode)).IsEqualTo((true, 0));
         }
+        catch (Exception exception)
+        {
+            bodyFailure = exception;
+            throw;
+        }
         finally
         {
-            if (!OperatingSystem.IsWindows() && File.Exists(pidFile)
-                && int.TryParse(File.ReadAllText(pidFile).Trim(), out int pid))
+            try
             {
-                try
-                {
-                    Process.GetProcessById(pid).Kill();
-                }
-                catch (ArgumentException)
-                {
-                }
-                catch (InvalidOperationException)
-                {
-                }
+                CleanupDirectory(directory, pidFile);
             }
-
-            Directory.Delete(directory, recursive: true);
+            catch (Exception) when (bodyFailure is not null)
+            {
+                // A cleanup failure must never mask the assertion that already failed.
+            }
         }
     }
 
@@ -628,6 +639,65 @@ public sealed class ExternalProcessLauncherTests
         string directory = Path.Combine(Path.GetTempPath(), "ghcp-launcher-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(directory);
         return directory;
+    }
+
+    private static void CleanupDirectory(string directory, string pidFile)
+    {
+        Process? descendant = null;
+        try
+        {
+            if (File.Exists(pidFile) && int.TryParse(File.ReadAllText(pidFile).Trim(), out int pid))
+            {
+                try
+                {
+                    descendant = Process.GetProcessById(pid);
+                }
+                catch (ArgumentException)
+                {
+                }
+                catch (InvalidOperationException)
+                {
+                }
+            }
+
+            if (descendant is not null)
+            {
+                try
+                {
+                    descendant.Kill(entireProcessTree: true);
+                }
+                catch (InvalidOperationException)
+                {
+                }
+                catch (Win32Exception)
+                {
+                }
+            }
+
+            for (int attempt = 0; attempt < 20; attempt++)
+            {
+                try
+                {
+                    if (Directory.Exists(directory))
+                    {
+                        Directory.Delete(directory, recursive: true);
+                    }
+
+                    return;
+                }
+                catch (IOException) when (attempt < 19 && descendant is not null)
+                {
+                    if (!descendant.HasExited)
+                    {
+                        descendant.WaitForExit(250);
+                    }
+                }
+            }
+        }
+        finally
+        {
+            descendant?.Dispose();
+        }
     }
 
     private static async Task AssertRefusedOnWindowsAsync(IExternalProcessLauncher launcher, string fileName)

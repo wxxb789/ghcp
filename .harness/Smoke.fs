@@ -140,7 +140,9 @@ module Smoke =
                                                       "ALL_PROXY", Some(sprintf "socks5://u:p@127.0.0.1:%d" proxyPort) ]
                     let port, logPath =
                         withObservedGhcp root ghcpExecutable environment (args (localUrl mockPort)) false (fun port child _ _ ->
-                            require (Proc.waitForTcp "127.0.0.1" port timeout) "SOCKS5 ghcp did not start"
+                            require
+                                (Proc.waitForTcpUntilStopped "127.0.0.1" port timeout (fun () -> child.Process.HasExited))
+                                (sprintf "SOCKS5 ghcp did not start (log %s)" child.LogPath)
                             checkS1 port
                             port, child.LogPath)
                     let output = File.ReadAllText logPath
