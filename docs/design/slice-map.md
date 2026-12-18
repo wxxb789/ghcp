@@ -46,7 +46,8 @@ src/Ghcp/
     IExternalProcessLauncher.cs        open URL in browser; run a child process with timeout (code --version):
                                        Unix PATH resolution through IPlatformEnvironment (execute bit), Windows
                                        validated fully qualified regular .exe path with no PATH search, 64 KiB
-                                       stdout cap, process-tree kill at the deadline, ArgumentList only (0004b)
+                                       stdout cap, process-tree kill at the deadline, bounded 2 s kill grace
+                                       (returns by deadline + 2 s), ArgumentList only (0004b)
     IEditorInstallProbe.cs             ordered version commands (empty on Windows) and the VS Code package.json
                                        candidates, one parity list on every OS (0004b)
     IM365TokenBroker.cs                one M365 auth backend (D16): Name, GetAvailabilityAsync (Ready | Installable |
