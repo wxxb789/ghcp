@@ -8,11 +8,15 @@ The implementation commit is `622353934d12cd822727bdc851c9f59cb37e7a75`; the mut
 The review-r1 proof rows (`p-chat-spec-switched`, `p-error-event-synthesized`,
 `g-no-expected-output-format`, `r-stream-cc-ttl-kept`) were recorded one per run on clean commit
 `7bb429eea7e35512a1b7b6833d4f43216735a5cc`.
+The merge-gate review rows (`n-tool-path-root`, `n-stream-rewritestring-noop`,
+`n-depth-buffer-no-grow`, `n-integer-early-return`) were recorded one per run on clean commit
+`a6f8300a35f4f35c31c2558114abc5bca1798f10`.
 
 ## Oracle probes and generators
 
 `probes/README.md` records the exact commands, Bun version, ghc-proxy commit and generator scripts
-(all committed text): 86 Anthropic Messages validation fixtures, 72 CopilotMessagesWire request
+(all committed text): 92 Anthropic Messages validation fixtures (86 original plus 6 merge-gate
+review cases), 72 CopilotMessagesWire request
 fixtures (RFC 6902 deltas `legacy-upgrade`), 34 response fixtures (`messages-sse-multiline`,
 `messages-response-bytes`),
 36 `claude-family.oracle.json` rows (17 ids x catalogs A/B + env + catalog C absent-default),
@@ -26,12 +30,12 @@ in the same README.
 |---|---|---|
 | Build | `CI=false NuGetAudit=false dotnet fsi build.fsx -- build` | 0 |
 | Harness compile | `CI=false NuGetAudit=false dotnet fsi build.fsx -- harness-compile` | 0 |
-| Naming guard | `dotnet fsi build.fsx -- naming-guard` | 0, 415 files |
-| LOC guard | `dotnet fsi build.fsx -- loc-guard` | 0, 466 files |
+| Naming guard | `dotnet fsi build.fsx -- naming-guard` | 0, 442 files |
+| LOC guard | `dotnet fsi build.fsx -- loc-guard` | 0, 500 files |
 | Slice deps guard | `dotnet fsi build.fsx -- slice-deps-guard` | 0 |
 | Guard group | `CI=false NuGetAudit=false dotnet fsi build.fsx -- gate --group guards --json` | 0 after fixes |
-| CodecTests (JIT) | `dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release -p:RestoreLockedMode=true` | 0, 1192 passed / 0 failed |
-| HostTests (JIT) | `dotnet test tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release -p:RestoreLockedMode=true` | 0, 422 passed / 0 failed |
+| CodecTests (JIT) | `dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release -p:RestoreLockedMode=true` | 0, 1271 passed / 0 failed |
+| HostTests (JIT) | `dotnet test tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release -p:RestoreLockedMode=true` | 0, 439 passed / 0 failed |
 
 ### Filtered counts (JIT, Release)
 
@@ -41,7 +45,7 @@ Every command exited 0 with 0 failed.
 |---|---|---:|---:|
 | `/*/*/CopilotMessagesWire*/*` | `Ghcp.CodecTests` | 77 | 55 |
 | `/*/*/CopilotMessagesFrame*/*` | `Ghcp.CodecTests` | 39 | 15 |
-| `/*/*/AnthropicMessagesRequestValidator*/*` | `Ghcp.CodecTests` | 94 | 45 |
+| `/*/*/AnthropicMessagesRequestValidator*/*` | `Ghcp.CodecTests` | 100 | 45 |
 | `/*/*/MessagesLegacyUpgrade*/*` | `Ghcp.CodecTests` | 12 | 8 |
 | `/*/*/MessagesSubagentMarker*/*` | `Ghcp.CodecTests` | 15 | 12 |
 | `/*/*/PassthroughDecision*/*` | `Ghcp.CodecTests` | 22 | 12 |
@@ -57,11 +61,11 @@ Every command exited 0 with 0 failed.
 
 | Area | ghc-proxy rule / op | Fixture / scenario | Proof test |
 |---|---|---|---|
-| A. Route + validation | `anthropic-messages.ts:16-321` zod schema, union best-match, duplicate/invalid UTF-8/Content-Type (`Bad Request` / `Invalid request payload`) | `Fixtures/AnthropicMessagesProtocol/invalid/` (86 cases) | `AnthropicMessagesRequestValidatorTests` (94), Host `MessagesParityTests` validation/400 tests |
+| A. Route + validation | `anthropic-messages.ts:16-321` zod schema, union best-match, duplicate/invalid UTF-8/Content-Type (`Bad Request` / `Invalid request payload`); `tool_addition`/`tool_removal` `tool.name`/`tool.server_name` issues carry the full messages path (`n-tool-path-root`); integer `too_small` below the safe-integer floor keeps the positive/nonnegative detail (`n-integer-early-return`) | `Fixtures/AnthropicMessagesProtocol/invalid/` (92 cases) | `AnthropicMessagesRequestValidatorTests` (100), Host `MessagesParityTests` validation/400 tests |
 | A. Route | `POST /v1/messages` and trailing slash served; non-ordinal paths (`/V1/MESSAGES`, `/v1/Messages`, `/v1/messages//`) and `GET`/`PUT` 404 per dialect; image-only rejected after resolution; 401 replay keeps body bytes and headers; client abort mid-stream writes no error frame | `MessagesParityTests` S3/S4, 404, image-only; `MessagesTerminalProofTests` non-ordinal/401/abort | `MessagesParityTests` (25), `MessagesTerminalProofTests` (5) |
 | B. Decision/model | Native iff `/v1/messages` and format eligibility (`structured_outputs`, quirks, no `strict`/`description`); pending 400; format 400; family mapping on Messages only; `ghcProxyPath`/`deltas` on the 36 oracle rows | `ModelResolution/claude-family.oracle.json` (36 rows) | `ClaudeFamilyResolutionTests` (38), `ClaudeFamilyRoutingPinTests` (37, incl. `EveryNativeRowUsingChatPathCarriesFamilyNativeDelta`), `CopilotModelQuirksTests` (10), `PassthroughDecisionTests` (22) |
 | C. Request ops | op 0 legacy upgrade (`output_format` move/merge/null; current wins), op 0a model write-back, op 1 marker strip/emptied, op 2 adaptive thinking + effort, op 3 thinking filter, op 4 output_config, op 5 sampling, op 6 cache_control projection (stream path proven by `r-stream-cc-ttl-kept`), op 7 clamp, op 8 citations/search flatten; headers/no defaults/no vision/beta strip/no `anthropic-version`; no expected `*.out.messages.json` carries `output_format` | `Fixtures/CopilotMessagesWire/*` (72 cases) | `CopilotMessagesWireRequestTests` (77, incl. `NoExpectedMessagesFixtureCarriesOutputFormat`), `MessagesLegacyUpgradeTests` (12), `MessagesSubagentMarkerTests` (15), Host `MessagesParityTests` captures/headers |
-| C. Engine vocabulary | predicate/producer/transform dispatch outside `JsonRewriteEngine.cs`; unknown members throw; facts-marked set empty | unit inputs | `JsonRewriteUnimplementedTests` (5), `CopilotMessagesWireRequestTests` stream=DOM parity |
+| C. Engine vocabulary | predicate/producer/transform dispatch outside `JsonRewriteEngine.cs`; unknown members throw, including the streaming `RewriteString` path (`n-stream-rewritestring-noop`); streaming depth buffers match the DOM path across object-frame boundaries and deep tool input schemas (`n-depth-buffer-no-grow`); facts-marked set empty | unit inputs | `JsonRewriteUnimplementedTests` (6), `JsonStreamRewriterTests` (54), `CopilotMessagesWireRequestTests` stream=DOM parity |
 | D. Response | non-stream JSON verbatim (`messages-response-bytes`); non-JSON -> 500 Anthropic; `stream:false` + SSE -> 500; `stream:true` + JSON -> 200 empty SSE response; `fetch-event-stream` field rule + Elysia `sse()` framing (multiline delta; invalid/empty `retry` and NUL `id` data-less events emit `data: `); Chat keeps `SseFieldRule.Spec`; mid-stream upstream failure ends without an error event | `Fixtures/CopilotMessagesWire/response/` (34 cases) | `CopilotMessagesFrameWriterTests` (39), `CopilotChatFrameProjectionTests` (47, incl. `StreamUsesSpecFieldRuleForChat`), Host `MessagesParityTests` (incl. `MidStreamUpstreamFailureEndsWithoutErrorEvent`), `MessagesTerminalProofTests.ClientAbortMidStreamWritesNoErrorFrameAndLogsNoException` |
 | E. Errors | full `ProxyErrorKind` list; one terminal mapping (upstream failure status/body/retry-after, timeout 504, connection failure 500, missing bearer, other InvalidOperation generic 500); Messages 400/401 plain bodies normalized, 429/529 make one upstream call with queue-synthesized `retry-after` recorded as `queue-pending`; dialect by `ErrorDialect.ForPath` (one trailing slash normalized), no double wrap; unknown path/wrong method JSON 404 per dialect | `Fixtures/ErrorDialect/` (29 route cases) | `ProxyErrorMappingTests` (19), `ErrorDialectTests` (29), Host `ErrorRouteTests` (30), `UpstreamFailureTests.UpstreamErrorStatusBodyAndDiagnosticsAreForwarded` |
 | F. Bench | S3 non-stream 200 KB / S4 stream 200 events; upstream oracle/meta; `stage: pre-parity` | `bench/scenarios/s3`, `s4`, `scenarios.json` | `MessagesParityTests` S3/S4 capture/byte checks, smoke S3/S4 |
@@ -94,11 +98,11 @@ No new mutation row was needed for any of them.
 
 Full gate: `CI=false NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet fsi build.fsx gate`
 exited 0 (21 passed, 0 failed, 0 skipped): build, format, harness-compile (SDK 11.0.101, ref pack
-10.0.16), all guard checks (loc 473 source files, naming 416 C# files, slice-deps, platform,
-workflow, filetype, lockfile, dependency, secret-log, trust 414 C# files, egress 4 files,
-evidence-guard 0 findings / 323 red rows, gitleaks secrets, 307 self-test cases), JIT CodecTests
-1192/0 failed, HostTests 422/0 failed, NativeAOT CodecTests 1192/0 failed (36.13 MB, equal
-JIT/AOT counts; egress 0 violations), test-egress canary 30 cases/0 failed, and smoke 30 checks
+10.0.16), all guard checks (loc 500 source files, naming 442 C# files, slice-deps, platform,
+workflow, filetype, lockfile, dependency, secret-log, trust 440 C# files, egress 4 files,
+evidence-guard 0 findings / 373 red rows, gitleaks secrets, 309 self-test cases), JIT CodecTests
+1271/0 failed, HostTests 439/0 failed, NativeAOT CodecTests 1271/0 failed (36.99 MB, equal
+JIT/AOT counts; egress 0 violations), test-egress canary 30 cases/0 failed, and smoke 33 checks
 PASS on the published win-x64 binaries.
 
 Smoke adds S3/S4 `/v1/messages` checks (canonical captured upstream equals
@@ -111,7 +115,8 @@ four entries (tests and smoke updated).
 
 One mutation per run on clean commit `622353934d12cd822727bdc851c9f59cb37e7a75` (all rows except
 the review-r1 rows listed above); the review-r1 rows were recorded one per run on clean commit
-`7bb429eea7e35512a1b7b6833d4f43216735a5cc`. Each log is the
+`7bb429eea7e35512a1b7b6833d4f43216735a5cc`; the merge-gate review rows were recorded one per run
+on clean commit `a6f8300a35f4f35c31c2558114abc5bca1798f10`. Each log is the
 complete raw `dotnet test --output detailed` stdout+stderr with its `commit:`/`command:` header.
 Logs are linked relative to `docs/evidence`. Rows marked `not run` make no claim and state the
 reason in the Mutation cell.
@@ -188,6 +193,10 @@ reason in the Mutation cell.
 | `t-trailing-slash-404` | `src/Ghcp/Hosting/GhcpApplication.cs:95` trailing slash /v1/messages/ returns 404 | `Ghcp.HostTests.MessagesParityTests.S3TrailingSlashReturnsExactBytes` | [red](0006-messages-native-passthrough/mutations/t-trailing-slash-404.red.txt) | [green](0006-messages-native-passthrough/mutations/t-trailing-slash-404.green.txt) | red |
 | `t-upstream-body-copied-raw` | `src/Ghcp/Features/UpstreamDispatch/UpstreamFailureException.cs:49` upstream body copied raw instead of normalized | `Ghcp.HostTests.ErrorRouteTests.RouteErrorFixtureMatchesExpected(chat-upstream-400-plain)` | [red](0006-messages-native-passthrough/mutations/t-upstream-body-copied-raw.red.txt) | [green](0006-messages-native-passthrough/mutations/t-upstream-body-copied-raw.green.txt) | red |
 | `g-no-expected-output-format` | `tests/Ghcp.CodecTests/Fixtures/CopilotMessagesWire/basic.out.messages.json:1` expected Messages fixture carries `output_format` | `Ghcp.CodecTests.CopilotMessagesWireRequestTests.NoExpectedMessagesFixtureCarriesOutputFormat` | [red](0006-messages-native-passthrough/mutations/g-no-expected-output-format.red.txt) | [green](0006-messages-native-passthrough/mutations/g-no-expected-output-format.green.txt) | red |
+| `n-tool-path-root` | `src/Ghcp/Features/AnthropicMessagesProtocol/AnthropicMessagesRequestValidator.Fields.cs:383` `tool_addition`/`tool_removal` name/server_name issue path reset to the bare property | `Ghcp.CodecTests.AnthropicMessagesRequestValidatorTests.InvalidFixtureMatchesOracleAndExpected(system-tool-addition-name-empty); Ghcp.CodecTests.AnthropicMessagesRequestValidatorTests.InvalidFixtureMatchesOracleAndExpected(system-tool-addition-server-name-empty); Ghcp.CodecTests.AnthropicMessagesRequestValidatorTests.InvalidFixtureMatchesOracleAndExpected(system-tool-removal-name-empty); Ghcp.CodecTests.AnthropicMessagesRequestValidatorTests.InvalidFixtureMatchesOracleAndExpected(system-tool-removal-server-name-empty)` | [red](0006-messages-native-passthrough/mutations/n-tool-path-root.red.txt) | [green](0006-messages-native-passthrough/mutations/n-tool-path-root.green.txt) | red |
+| `n-stream-rewritestring-noop` | `src/Ghcp/Kernel/JsonRewrite/JsonRewriteStream.cs:210` unimplemented streaming `RewriteString` transform returns false instead of throwing | `Ghcp.CodecTests.JsonRewriteUnimplementedTests.UnimplementedStringTransformThrowsOnStreamingRewrite` | [red](0006-messages-native-passthrough/mutations/n-stream-rewritestring-noop.red.txt) | [green](0006-messages-native-passthrough/mutations/n-stream-rewritestring-noop.green.txt) | red |
+| `n-depth-buffer-no-grow` | `src/Ghcp/Kernel/JsonRewrite/JsonRewriteStream.cs:583` depth-buffer growth removed (`size` unchanged at the current depth; red log narrowed with `--filter-uid` to stay under 64 KiB: depth 15 passes, depths 16/64 and deep tool schema fail) | `Ghcp.CodecTests.JsonStreamRewriterTests.StreamingRewriteMatchesDomAcrossObjectFrameDepthBoundaries(16); Ghcp.CodecTests.JsonStreamRewriterTests.StreamingRewriteMatchesDomAcrossObjectFrameDepthBoundaries(64); Ghcp.CodecTests.JsonStreamRewriterTests.StreamingRewriteMatchesDomForDeepToolInputSchema` | [red](0006-messages-native-passthrough/mutations/n-depth-buffer-no-grow.red.txt) | [green](0006-messages-native-passthrough/mutations/n-depth-buffer-no-grow.green.txt) | red |
+| `n-integer-early-return` | `src/Ghcp/Features/AnthropicMessagesProtocol/AnthropicMessagesRequestValidator.Fields.cs:186` early return dropped the positive/nonnegative `too_small` detail below the safe-integer floor | `Ghcp.CodecTests.AnthropicMessagesRequestValidatorTests.InvalidFixtureMatchesOracleAndExpected(max-tokens-too-small-safe-int); Ghcp.CodecTests.AnthropicMessagesRequestValidatorTests.InvalidFixtureMatchesOracleAndExpected(thinking-budget-too-small-safe-int)` | [red](0006-messages-native-passthrough/mutations/n-integer-early-return.red.txt) | [green](0006-messages-native-passthrough/mutations/n-integer-early-return.green.txt) | red |
 | `g-messages-list-ignored` | Messages deprecated-field list ignored — not run: section G (deprecated-field-guard Messages list) did not land in 0006; the guard belongs to 0005b per the stacking rule | n/a | not run | not run | not run |
 | `x-facts-marked-arm` | facts-marked predicate arm made to throw — not run: the facts-marked predicate set is empty by design (no MarkPath caller), so no member exists to exercise and no test fails under the mutation | n/a | not run | not run | not run |
 
@@ -199,6 +208,7 @@ reason in the Mutation cell.
   `messages-count-tokens-pending`) until 0007.
 - `deprecated-field-guard` itself lands with 0005b; its Messages list row is recorded there.
 - Mutation-proof logs were recorded on `622353934d12cd822727bdc851c9f59cb37e7a75` (review-r1 rows on
-  `7bb429eea7e35512a1b7b6833d4f43216735a5cc`); the three `not run`
+  `7bb429eea7e35512a1b7b6833d4f43216735a5cc`, merge-gate review rows on
+  `a6f8300a35f4f35c31c2558114abc5bca1798f10`); the three `not run`
   rows state their reason in the Mutation table. Goal 0006 status, `docs/design.md` and
   `.harness/evidence-frozen.txt` carry the merge lifecycle.
