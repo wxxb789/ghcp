@@ -1,0 +1,165 @@
+commit: 622353934d12cd822727bdc851c9f59cb37e7a75
+command: env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release -p:RestoreLockedMode=true --no-restore -- --treenode-filter "/*/Ghcp.CodecTests/CopilotMessagesFrameWriterTests/*" --output detailed --show-test-results all
+mutation: src/Ghcp/Kernel/Sse/SseFrameReader.cs:195
+-                 _id = Encoding.UTF8.GetString(value);
++                 _id = Encoding.UTF8.GetString(value); AppendData(value);
+Running tests from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ResponseFixtureMatchesWriter(leading-space-field) (53ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ResponseFixtureMatchesWriter(multiline-empty-line) (53ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ResponseFixtureMatchesWriter(json-array) (5ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ResponseFixtureMatchesWriter(tab) (52ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ResponseFixtureMatchesWriter(zwsp-kept) (53ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ResponseFixtureMatchesWriter(two-space) (52ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ResponseFixtureMatchesWriter(unterminated) (46ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ResponseFixtureMatchesWriter(unicode-event) (53ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed FormatFrameSplitsTrailingNewlineIntoEmptyDataLine (29ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ResponseFixtureMatchesWriter(json-number-format) (3ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ResponseFixtureMatchesWriter(multiline) (53ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ResponseFixtureMatchesWriter(trailing-unterminated) (53ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ResponseFixtureMatchesWriter(nel-kept) (53ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ResponseFixtureMatchesWriter(trailing-spaces) (53ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed FixtureSetIsCompleteAndCoversProtocolEdges (46ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ResponseFixtureMatchesWriter(no-space) (53ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed FormatFrameEncodesUnicodeEventName (29ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ResponseFixtureMatchesWriter(bare-data) (65ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ResponseFixtureMatchesWriter(empty-stream) (31ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ResponseFixtureMatchesWriter(nbsp) (65ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ResponseFixtureMatchesWriter(event-trailing-space) (32ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ResponseFixtureMatchesWriter(basic) (21ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ResponseFixtureMatchesWriter(emptyevent-data) (28ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ResponseFixtureMatchesWriter(bom-space) (25ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ResponseFixtureMatchesWriter(dataless-event) (29ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ResponseFixtureMatchesWriter(cr-only) (23ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ResponseFixtureMatchesWriter(emptyevent-dataless) (31ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ResponseFixtureMatchesWriter(metadata-only) (21ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ResponseFixtureMatchesWriter(dataless-retry) (29ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ResponseFixtureMatchesWriter(crlf) (26ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed FormatFrameDoesNotSplitCarriageReturn (1ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ResponseFixtureMatchesWriter(json-no-type) (1ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ResponseFixtureMatchesWriter(json-basic) (1ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+failed ResponseFixtureMatchesWriter(dataless-id) (65ms)
+  [Test Failure] AssertionException: Expected to be equal to "data: 
+
+", because dataless-id: actual [(id=null, event=null, data=9)] expected [(id=null, event=null, data=)]
+but found multiline string with differences starting at line 1:
+- 1: data: 
++ 1: data: 9
+  2: 
+  3:
+
+at Assert.That(actual).IsEqualTo(expectedClient).Because("dataless-id: actual [(id=null, event=null, data=9)] expected [(id=null, event=null, data=)]")
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to "data: 
+  
+  ", because dataless-id: actual [(id=null, event=null, data=9)] expected [(id=null, event=null, data=)]
+  but found multiline string with differences starting at line 1:
+  - 1: data: 
+  + 1: data: 9
+    2: 
+    3:
+  
+  at Assert.That(actual).IsEqualTo(expectedClient).Because("dataless-id: actual [(id=null, event=null, data=9)] expected [(id=null, event=null, data=)]")
+    at Ghcp.CodecTests.CopilotMessagesFrameWriterTests.ResponseFixtureMatchesWriter(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\CopilotMessagesFrameWriterTests.cs:44
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed PipeWriterMatchesFormatFrameForEachResponseFixture (33ms)
+  [Test Failure] AssertionException: Expected to be equal to "data: 
+
+", because dataless-id
+but found multiline string with differences starting at line 1:
+- 1: data: 
++ 1: data: 9
+  2: 
+  3:
+
+at Assert.That(ReadAndFormatViaPipe(Encoding.UTF8.GetBytes(upstreamSse))).IsEqualTo(expectedClient).Because("dataless-id")
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to "data: 
+  
+  ", because dataless-id
+  but found multiline string with differences starting at line 1:
+  - 1: data: 
+  + 1: data: 9
+    2: 
+    3:
+  
+  at Assert.That(ReadAndFormatViaPipe(Encoding.UTF8.GetBytes(upstreamSse))).IsEqualTo(expectedClient).Because("dataless-id")
+    at Ghcp.CodecTests.CopilotMessagesFrameWriterTests.PipeWriterMatchesFormatFrameForEachResponseFixture(CancellationToken ct) in Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\CopilotMessagesFrameWriterTests.cs:142
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed ResponseFixtureMatchesWriter(id-retry-comment) (75ms)
+  [Test Failure] AssertionException: Expected to be equal to "data: {"a":1}
+
+", because id-retry-comment: actual [(id=null, event=null, data=7
+{"a":1})] expected [(id=null, event=null, data={"a":1})]
+but found multiline string with differences starting at line 1:
+- 1: data: {"a":1}
++ 1: data: 7
+- 2: 
++ 2: data: {"a":1}
+  3: 
++ 4:
+
+at Assert.That(actual).IsEqualTo(expectedClient).Because("id-retry-comment: actual [(id=null, event=null, data=7
+{"a":1})] expected [(id=null, event=null, data={"a":1})]")
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to "data: {"a":1}
+  
+  ", because id-retry-comment: actual [(id=null, event=null, data=7
+  {"a":1})] expected [(id=null, event=null, data={"a":1})]
+  but found multiline string with differences starting at line 1:
+  - 1: data: {"a":1}
+  + 1: data: 7
+  - 2: 
+  + 2: data: {"a":1}
+    3: 
+  + 4:
+  
+  at Assert.That(actual).IsEqualTo(expectedClient).Because("id-retry-comment: actual [(id=null, event=null, data=7
+  {"a":1})] expected [(id=null, event=null, data={"a":1})]")
+    at Ghcp.CodecTests.CopilotMessagesFrameWriterTests.ResponseFixtureMatchesWriter(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\CopilotMessagesFrameWriterTests.cs:44
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) failed with 3 error(s) [+33/x3/?0] (927ms)
+Exit code: 2
+
+  In process file artifacts produced:
+    - Q:\repos\ghcp-wt\g0006\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
+
+Test run summary: Failed!
+  total: 36
+  failed: 3
+  succeeded: 33
+  skipped: 0
+  duration: 1s 232ms
+Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes

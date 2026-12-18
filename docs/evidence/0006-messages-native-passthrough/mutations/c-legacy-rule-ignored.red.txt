@@ -1,0 +1,135 @@
+commit: 622353934d12cd822727bdc851c9f59cb37e7a75
+command: env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release -p:RestoreLockedMode=true --no-restore -- --treenode-filter "/*/Ghcp.CodecTests/ClaudeFamilyResolutionTests/*" --output detailed --show-test-results all
+mutation: src/Ghcp/Features/GhcpConfiguration/ModelFallbackSelection.cs:55
+-             ? legacy
++             ? current
+Running tests from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed OracleRowResolvesAsGhcProxy(23) (128ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed OracleRowResolvesAsGhcProxy(12) (79ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed OracleRowResolvesAsGhcProxy(28) (128ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed OracleRowResolvesAsGhcProxy(27) (128ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed OracleRowResolvesAsGhcProxy(4) (81ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed OracleRowResolvesAsGhcProxy(30) (128ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed OracleRowResolvesAsGhcProxy(34) (128ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed OracleRowResolvesAsGhcProxy(31) (128ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ChatScopeSkipsFamilyMapping (82ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed OracleRowResolvesAsGhcProxy(32) (128ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed OracleRowResolvesAsGhcProxy(6) (83ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed OracleRowResolvesAsGhcProxy(1) (85ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed OracleRowResolvesAsGhcProxy(10) (80ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed OracleRowResolvesAsGhcProxy(18) (128ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed OracleRowResolvesAsGhcProxy(17) (78ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed OracleRowResolvesAsGhcProxy(5) (83ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed OracleRowResolvesAsGhcProxy(35) (128ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed OracleRowResolvesAsGhcProxy(2) (85ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed OracleRowResolvesAsGhcProxy(11) (78ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed OracleRowResolvesAsGhcProxy(25) (128ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed OracleRowResolvesAsGhcProxy(8) (80ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed OracleRowResolvesAsGhcProxy(0) (127ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed OracleRowResolvesAsGhcProxy(3) (84ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed OracleRowResolvesAsGhcProxy(33) (128ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed OracleRowResolvesAsGhcProxy(29) (127ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed OracleRowResolvesAsGhcProxy(7) (81ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed OracleRowResolvesAsGhcProxy(26) (127ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed OracleRowResolvesAsGhcProxy(24) (128ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+failed OracleRowResolvesAsGhcProxy(20) (103ms)
+  [Test Failure] AssertionException: Expected to be equal to "claude-sonnet-5", because B claude-sonnet-5-5-20261101 -> claude-sonnet-5.5 expected claude-sonnet-5
+but received "claude-sonnet-5.5"
+
+at Assert.That(result.ResolvedModel).IsEqualTo(expectedResolved).Because("B claude-sonnet-5-5-20261101 -> claude-sonnet-5.5 expected claude-sonnet-5")
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to "claude-sonnet-5", because B claude-sonnet-5-5-20261101 -> claude-sonnet-5.5 expected claude-sonnet-5
+  but received "claude-sonnet-5.5"
+  
+  at Assert.That(result.ResolvedModel).IsEqualTo(expectedResolved).Because("B claude-sonnet-5-5-20261101 -> claude-sonnet-5.5 expected claude-sonnet-5")
+    at Ghcp.CodecTests.ClaudeFamilyResolutionTests.OracleRowResolvesAsGhcProxy(Int32 rowIndex, CancellationToken ct) in Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\ClaudeFamilyResolutionTests.cs:37
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed OracleRowResolvesAsGhcProxy(22) (146ms)
+  [Test Failure] AssertionException: Expected to be equal to "claude-haiku-4.5", because B claude-haiku-5-5-20261101 -> claude-haiku-5.5 expected claude-haiku-4.5
+but received "claude-haiku-5.5"
+
+at Assert.That(result.ResolvedModel).IsEqualTo(expectedResolved).Because("B claude-haiku-5-5-20261101 -> claude-haiku-5.5 expected claude-haiku-4.5")
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to "claude-haiku-4.5", because B claude-haiku-5-5-20261101 -> claude-haiku-5.5 expected claude-haiku-4.5
+  but received "claude-haiku-5.5"
+  
+  at Assert.That(result.ResolvedModel).IsEqualTo(expectedResolved).Because("B claude-haiku-5-5-20261101 -> claude-haiku-5.5 expected claude-haiku-4.5")
+    at Ghcp.CodecTests.ClaudeFamilyResolutionTests.OracleRowResolvesAsGhcProxy(Int32 rowIndex, CancellationToken ct) in Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\ClaudeFamilyResolutionTests.cs:37
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed OracleRowResolvesAsGhcProxy(21) (146ms)
+  [Test Failure] AssertionException: Expected to be equal to "claude-haiku-4.5", because B claude-haiku-4-5-20251001 -> claude-haiku-5.5 expected claude-haiku-4.5
+but received "claude-haiku-5.5"
+
+at Assert.That(result.ResolvedModel).IsEqualTo(expectedResolved).Because("B claude-haiku-4-5-20251001 -> claude-haiku-5.5 expected claude-haiku-4.5")
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to "claude-haiku-4.5", because B claude-haiku-4-5-20251001 -> claude-haiku-5.5 expected claude-haiku-4.5
+  but received "claude-haiku-5.5"
+  
+  at Assert.That(result.ResolvedModel).IsEqualTo(expectedResolved).Because("B claude-haiku-4-5-20251001 -> claude-haiku-5.5 expected claude-haiku-4.5")
+    at Ghcp.CodecTests.ClaudeFamilyResolutionTests.OracleRowResolvesAsGhcProxy(Int32 rowIndex, CancellationToken ct) in Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\ClaudeFamilyResolutionTests.cs:37
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed OracleRowResolvesAsGhcProxy(19) (102ms)
+  [Test Failure] AssertionException: Expected to be equal to "claude-sonnet-5", because B claude-sonnet-4-5-20250929 -> claude-sonnet-5.5 expected claude-sonnet-5
+but received "claude-sonnet-5.5"
+
+at Assert.That(result.ResolvedModel).IsEqualTo(expectedResolved).Because("B claude-sonnet-4-5-20250929 -> claude-sonnet-5.5 expected claude-sonnet-5")
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to "claude-sonnet-5", because B claude-sonnet-4-5-20250929 -> claude-sonnet-5.5 expected claude-sonnet-5
+  but received "claude-sonnet-5.5"
+  
+  at Assert.That(result.ResolvedModel).IsEqualTo(expectedResolved).Because("B claude-sonnet-4-5-20250929 -> claude-sonnet-5.5 expected claude-sonnet-5")
+    at Ghcp.CodecTests.ClaudeFamilyResolutionTests.OracleRowResolvesAsGhcProxy(Int32 rowIndex, CancellationToken ct) in Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\ClaudeFamilyResolutionTests.cs:37
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+passed OracleRowResolvesAsGhcProxy(14) (1ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed OracleRowResolvesAsGhcProxy(16) (1ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed OracleRowResolvesAsGhcProxy(9) (1ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed OracleRowResolvesAsGhcProxy(13) (1ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed OracleRowResolvesAsGhcProxy(15) (1ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed FixtureHasEveryCatalogRowPlusEnvAndAbsentDefault (7ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) failed with 4 error(s) [+34/x4/?0] (1s 126ms)
+Exit code: 2
+
+  In process file artifacts produced:
+    - Q:\repos\ghcp-wt\g0006\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
+
+Test run summary: Failed!
+  total: 38
+  failed: 4
+  succeeded: 34
+  skipped: 0
+  duration: 1s 478ms
+Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes

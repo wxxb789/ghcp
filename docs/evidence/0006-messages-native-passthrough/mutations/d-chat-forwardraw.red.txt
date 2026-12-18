@@ -1,0 +1,83 @@
+commit: 622353934d12cd822727bdc851c9f59cb37e7a75
+command: env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release -p:RestoreLockedMode=true --no-restore -- --treenode-filter "/*/Ghcp.CodecTests/PassthroughDecisionTests/*" --output detailed --show-test-results all
+mutation: src/Ghcp/Features/GenerativePipeline/PassthroughDecision.cs:43
+-                 : new PassthroughDecision(PassthroughTier.Translated, clientProtocol, chatWire);
++                 : ForForwardRaw(clientProtocol, chatWire);
+Running tests from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed FormatWithoutStructuredOutputsIsRejectedFormat400 (39ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ModelWithResponsesEndpointIsPendingEvenWithFormat (38ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed UnknownModelStillUsesPassthroughPatched (38ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NativeEligibleModelWithFormatIsPatched (38ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ChatClientAndWireWithKnownModelIsPatched (1ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ForwardRawKeepsChatProtocolAndCopilotChatWire (41ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed EmptyCandidatesDefaultToCopilotChat (38ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed FormatOnResponsesOnlyModelIsRejectedPending (38ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NativeModelWithoutFormatIsPatched (39ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ImageOnlyModelIsStillPatchedSoTheRunnerRejectsIt (1ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ChatOnlyModelIsRejectedPending (38ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NullFormatIsTreatedAsAbsent (38ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed DescriptionFormatIsRejectedFormat400 (38ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed UnknownModelWithoutFormatIsRejectedPending (38ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed StrictFormatIsRejectedFormat400 (39ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed MessagesClientOnChatWireIsTranslatedWithoutRejection (1ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed UnknownModelWithFormatGetsFormat400 (38ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed EmptyCandidatesForMessagesDefaultToCopilotMessages (38ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed StreamAndNonStreamBothStayPatchedForChat (1ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NonChatClientOnCopilotChatIsTranslated (41ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+failed ForwardRawNeverChosenForGenerativeClients (17ms)
+  [Test Failure] AssertionException: Expected to not be equal to ForwardRaw
+but received ForwardRaw
+
+at Assert.That(chat.Tier).IsNotEqualTo(PassthroughTier.ForwardRaw)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to not be equal to ForwardRaw
+  but received ForwardRaw
+  
+  at Assert.That(chat.Tier).IsNotEqualTo(PassthroughTier.ForwardRaw)
+    at Ghcp.CodecTests.PassthroughDecisionTests.ForwardRawNeverChosenForGenerativeClients(CancellationToken ct) in Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\PassthroughDecisionTests.cs:323
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed NonChatWireUsesTranslated (61ms)
+  [Test Failure] AssertionException: Expected to be equal to Translated
+but received ForwardRaw
+
+at Assert.That(decision.Tier).IsEqualTo(PassthroughTier.Translated)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to Translated
+  but received ForwardRaw
+  
+  at Assert.That(decision.Tier).IsEqualTo(PassthroughTier.Translated)
+    at Ghcp.CodecTests.PassthroughDecisionTests.NonChatWireUsesTranslated(CancellationToken ct) in Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\PassthroughDecisionTests.cs:110
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) failed with 2 error(s) [+20/x2/?0] (918ms)
+Exit code: 2
+
+  In process file artifacts produced:
+    - Q:\repos\ghcp-wt\g0006\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
+
+Test run summary: Failed!
+  total: 22
+  failed: 2
+  succeeded: 20
+  skipped: 0
+  duration: 1s 220ms
+Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes

@@ -1,0 +1,31 @@
+commit: 622353934d12cd822727bdc851c9f59cb37e7a75
+command: env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release -p:RestoreLockedMode=true --no-restore -- --filter-uid "Ghcp.CodecTests.AnthropicMessagesRequestValidatorTests.1.1.InvalidFixtureMatchesOracleAndExpected(System.String, System.Threading.CancellationToken).1.27.0" --output detailed --show-test-results all
+mutation: src/Ghcp/Features/AnthropicMessagesProtocol/AnthropicMessagesRequestValidator.cs:159
+-             Aborted = code is "invalid_type" or "invalid_value";
++             Aborted = code is "invalid_type" or "invalid_value" or "too_small";
+Running tests from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+failed InvalidFixtureMatchesOracleAndExpected(order-refine-runs-nonabort) (58ms)
+  [Test Failure] AssertionException: Expected to be true, because order-refine-runs-nonabort: actual {"error":{"message":"Invalid request payload","type":"invalid_request_error","param":"anthropic.messages","details":[{"path":["model"],"message":"Too small: expected string to have \u003E=1 characters","code":"too_small"},{"path":["temperature"],"message":"Too big: expected number to be \u003C=2","code":"too_big"}]}} expected {"error":{"message":"Invalid request payload","type":"invalid_request_error","param":"anthropic.messages","details":[{"path":["model"],"message":"Too small: expected string to have >=1 characters","code":"too_small"},{"path":["temperature"],"message":"Too big: expected number to be <=2","code":"too_big"},{"path":["tool_choice","name"],"message":"tool_choice.name must reference a declared tool","code":"custom"}]}}
+but found False
+
+at Assert.That(FixtureJson.CanonicalEqual(actual, expected)).IsTrue().Because("order-refine-runs-nonabort: actual {"error":{"message":"Invalid request payload","type":"invalid_request_error","param":"anthropic.messages","details":[{"path":["model"],"message":"Too small: expected string to have \u003E=1 characters","code":"too_small"},{"path":["temperature"],"message":"Too big: expected number to be \u003C=2","code":"too_big"}]}} expected {"error":{"message":"Invalid request payload","type":"invalid_request_error","param":"anthropic.messages","details":[{"path":["model"],"message":"Too small: expected string to have >=1 characters","code":"too_small"},{"path":["temperature"],"message":"Too big: expected number to be <=2","code":"too_big"},{"path":["tool_choice","name"],"message":"tool_choice.name must reference a declared tool","code":"custom"}]}}")
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be true, because order-refine-runs-nonabort: actual {"error":{"message":"Invalid request payload","type":"invalid_request_error","param":"anthropic.messages","details":[{"path":["model"],"message":"Too small: expected string to have \u003E=1 characters","code":"too_small"},{"path":["temperature"],"message":"Too big: expected number to be \u003C=2","code":"too_big"}]}} expected {"error":{"message":"Invalid request payload","type":"invalid_request_error","param":"anthropic.messages","details":[{"path":["model"],"message":"Too small: expected string to have >=1 characters","code":"too_small"},{"path":["temperature"],"message":"Too big: expected number to be <=2","code":"too_big"},{"path":["tool_choice","name"],"message":"tool_choice.name must reference a declared tool","code":"custom"}]}}
+  but found False
+  
+  at Assert.That(FixtureJson.CanonicalEqual(actual, expected)).IsTrue().Because("order-refine-runs-nonabort: actual {"error":{"message":"Invalid request payload","type":"invalid_request_error","param":"anthropic.messages","details":[{"path":["model"],"message":"Too small: expected string to have \u003E=1 characters","code":"too_small"},{"path":["temperature"],"message":"Too big: expected number to be \u003C=2","code":"too_big"}]}} expected {"error":{"message":"Invalid request payload","type":"invalid_request_error","param":"anthropic.messages","details":[{"path":["model"],"message":"Too small: expected string to have >=1 characters","code":"too_small"},{"path":["temperature"],"message":"Too big: expected number to be <=2","code":"too_big"},{"path":["tool_choice","name"],"message":"tool_choice.name must reference a declared tool","code":"custom"}]}}")
+    at Ghcp.CodecTests.AnthropicMessagesRequestValidatorTests.InvalidFixtureMatchesOracleAndExpected(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\AnthropicMessagesRequestValidatorTests.cs:44
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) failed with 1 error(s) [+0/x1/?0] (896ms)
+Exit code: 2
+
+  In process file artifacts produced:
+    - Q:\repos\ghcp-wt\g0006\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
+
+Test run summary: Failed!
+  total: 1
+  failed: 1
+  succeeded: 0
+  skipped: 0
+  duration: 1s 206ms
+Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes

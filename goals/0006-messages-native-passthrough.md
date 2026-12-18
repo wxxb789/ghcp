@@ -1,6 +1,6 @@
 # 0006 - Native Messages passthrough, Messages ingest validation, error dialects and terminal mapping
 
-Status: Ready (refined 2026-12-17; contract reviews r1, r2 and r3 check approved by Opus; operator Q2=B and messages-family-native accepted 2026-12-18)
+Status: Done (PR pending); was Ready (refined 2026-12-17; contract reviews r1, r2 and r3 check approved by Opus; operator Q2=B and messages-family-native accepted 2026-12-18)
 Prerequisites: 0005 (Part A) and 0002c merged to `main` (both merged: 0002c fa6bfe1, 0005 a7a9701; 0004c 73a0fd6).
 Branch from `main` after both merge. Not stacked on 0004b/0004c.
 Expected rebase conflicts: `GenerativePipelineRunner.cs` (0005b does not touch it; 0004b touches `CopilotHeaders.cs`),

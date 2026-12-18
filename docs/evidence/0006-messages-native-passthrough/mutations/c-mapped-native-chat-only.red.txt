@@ -1,0 +1,239 @@
+commit: 622353934d12cd822727bdc851c9f59cb37e7a75
+command: env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release -p:RestoreLockedMode=true --no-restore -- --treenode-filter "/*/Ghcp.CodecTests/ClaudeFamilyRoutingPinTests/RoutingMatchesGhcpRouteExpectation" --output detailed --show-test-results all
+mutation: src/Ghcp/Features/GenerativePipeline/PassthroughDecision.cs:71
+-             && profile.SupportsEndpoint("/v1/messages")
++             && profile is not null
+Running tests from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RoutingMatchesGhcpRouteExpectation(0) (129ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RoutingMatchesGhcpRouteExpectation(24) (128ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RoutingMatchesGhcpRouteExpectation(27) (128ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RoutingMatchesGhcpRouteExpectation(5) (95ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RoutingMatchesGhcpRouteExpectation(17) (98ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RoutingMatchesGhcpRouteExpectation(26) (128ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RoutingMatchesGhcpRouteExpectation(6) (94ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RoutingMatchesGhcpRouteExpectation(2) (96ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RoutingMatchesGhcpRouteExpectation(3) (97ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RoutingMatchesGhcpRouteExpectation(10) (94ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RoutingMatchesGhcpRouteExpectation(23) (129ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RoutingMatchesGhcpRouteExpectation(18) (128ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RoutingMatchesGhcpRouteExpectation(9) (94ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RoutingMatchesGhcpRouteExpectation(25) (128ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RoutingMatchesGhcpRouteExpectation(22) (128ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RoutingMatchesGhcpRouteExpectation(4) (97ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RoutingMatchesGhcpRouteExpectation(1) (97ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RoutingMatchesGhcpRouteExpectation(21) (128ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RoutingMatchesGhcpRouteExpectation(7) (94ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+failed RoutingMatchesGhcpRouteExpectation(15) (115ms)
+  [Test Failure] AssertionException: Expected to be equal to Translated, because A claude-x
+but received PassthroughPatched
+
+at Assert.That(decision.Tier).IsEqualTo(PassthroughTier.Translated).Because("A claude-x")
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to Translated, because A claude-x
+  but received PassthroughPatched
+  
+  at Assert.That(decision.Tier).IsEqualTo(PassthroughTier.Translated).Because("A claude-x")
+    at Ghcp.CodecTests.ClaudeFamilyRoutingPinTests.RoutingMatchesGhcpRouteExpectation(Int32 rowIndex, CancellationToken ct) in Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\ClaudeFamilyRoutingPinTests.cs:56
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed RoutingMatchesGhcpRouteExpectation(32) (145ms)
+  [Test Failure] AssertionException: Expected to be equal to Translated, because B claude-x
+but received PassthroughPatched
+
+at Assert.That(decision.Tier).IsEqualTo(PassthroughTier.Translated).Because("B claude-x")
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to Translated, because B claude-x
+  but received PassthroughPatched
+  
+  at Assert.That(decision.Tier).IsEqualTo(PassthroughTier.Translated).Because("B claude-x")
+    at Ghcp.CodecTests.ClaudeFamilyRoutingPinTests.RoutingMatchesGhcpRouteExpectation(Int32 rowIndex, CancellationToken ct) in Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\ClaudeFamilyRoutingPinTests.cs:56
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed RoutingMatchesGhcpRouteExpectation(13) (109ms)
+  [Test Failure] AssertionException: Expected to be equal to Translated, because A Claude-Opus-4-1
+but received PassthroughPatched
+
+at Assert.That(decision.Tier).IsEqualTo(PassthroughTier.Translated).Because("A Claude-Opus-4-1")
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to Translated, because A Claude-Opus-4-1
+  but received PassthroughPatched
+  
+  at Assert.That(decision.Tier).IsEqualTo(PassthroughTier.Translated).Because("A Claude-Opus-4-1")
+    at Ghcp.CodecTests.ClaudeFamilyRoutingPinTests.RoutingMatchesGhcpRouteExpectation(Int32 rowIndex, CancellationToken ct) in Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\ClaudeFamilyRoutingPinTests.cs:56
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed RoutingMatchesGhcpRouteExpectation(31) (145ms)
+  [Test Failure] AssertionException: Expected to be equal to Translated, because B claude-opus
+but received PassthroughPatched
+
+at Assert.That(decision.Tier).IsEqualTo(PassthroughTier.Translated).Because("B claude-opus")
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to Translated, because B claude-opus
+  but received PassthroughPatched
+  
+  at Assert.That(decision.Tier).IsEqualTo(PassthroughTier.Translated).Because("B claude-opus")
+    at Ghcp.CodecTests.ClaudeFamilyRoutingPinTests.RoutingMatchesGhcpRouteExpectation(Int32 rowIndex, CancellationToken ct) in Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\ClaudeFamilyRoutingPinTests.cs:56
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed RoutingMatchesGhcpRouteExpectation(12) (110ms)
+  [Test Failure] AssertionException: Expected to be equal to Translated, because A claude-3-7-sonnet-20250219
+but received PassthroughPatched
+
+at Assert.That(decision.Tier).IsEqualTo(PassthroughTier.Translated).Because("A claude-3-7-sonnet-20250219")
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to Translated, because A claude-3-7-sonnet-20250219
+  but received PassthroughPatched
+  
+  at Assert.That(decision.Tier).IsEqualTo(PassthroughTier.Translated).Because("A claude-3-7-sonnet-20250219")
+    at Ghcp.CodecTests.ClaudeFamilyRoutingPinTests.RoutingMatchesGhcpRouteExpectation(Int32 rowIndex, CancellationToken ct) in Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\ClaudeFamilyRoutingPinTests.cs:56
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed RoutingMatchesGhcpRouteExpectation(11) (110ms)
+  [Test Failure] AssertionException: Expected to be equal to Translated, because A claude-3-5-haiku-20241022
+but received PassthroughPatched
+
+at Assert.That(decision.Tier).IsEqualTo(PassthroughTier.Translated).Because("A claude-3-5-haiku-20241022")
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to Translated, because A claude-3-5-haiku-20241022
+  but received PassthroughPatched
+  
+  at Assert.That(decision.Tier).IsEqualTo(PassthroughTier.Translated).Because("A claude-3-5-haiku-20241022")
+    at Ghcp.CodecTests.ClaudeFamilyRoutingPinTests.RoutingMatchesGhcpRouteExpectation(Int32 rowIndex, CancellationToken ct) in Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\ClaudeFamilyRoutingPinTests.cs:56
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed RoutingMatchesGhcpRouteExpectation(33) (145ms)
+  [Test Failure] AssertionException: Expected to be equal to Translated, because B gpt-4-1
+but received PassthroughPatched
+
+at Assert.That(decision.Tier).IsEqualTo(PassthroughTier.Translated).Because("B gpt-4-1")
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to Translated, because B gpt-4-1
+  but received PassthroughPatched
+  
+  at Assert.That(decision.Tier).IsEqualTo(PassthroughTier.Translated).Because("B gpt-4-1")
+    at Ghcp.CodecTests.ClaudeFamilyRoutingPinTests.RoutingMatchesGhcpRouteExpectation(Int32 rowIndex, CancellationToken ct) in Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\ClaudeFamilyRoutingPinTests.cs:56
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed RoutingMatchesGhcpRouteExpectation(16) (112ms)
+  [Test Failure] AssertionException: Expected to be equal to Translated, because A gpt-4-1
+but received PassthroughPatched
+
+at Assert.That(decision.Tier).IsEqualTo(PassthroughTier.Translated).Because("A gpt-4-1")
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to Translated, because A gpt-4-1
+  but received PassthroughPatched
+  
+  at Assert.That(decision.Tier).IsEqualTo(PassthroughTier.Translated).Because("A gpt-4-1")
+    at Ghcp.CodecTests.ClaudeFamilyRoutingPinTests.RoutingMatchesGhcpRouteExpectation(Int32 rowIndex, CancellationToken ct) in Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\ClaudeFamilyRoutingPinTests.cs:56
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed RoutingMatchesGhcpRouteExpectation(30) (145ms)
+  [Test Failure] AssertionException: Expected to be equal to Translated, because B Claude-Opus-4-1
+but received PassthroughPatched
+
+at Assert.That(decision.Tier).IsEqualTo(PassthroughTier.Translated).Because("B Claude-Opus-4-1")
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to Translated, because B Claude-Opus-4-1
+  but received PassthroughPatched
+  
+  at Assert.That(decision.Tier).IsEqualTo(PassthroughTier.Translated).Because("B Claude-Opus-4-1")
+    at Ghcp.CodecTests.ClaudeFamilyRoutingPinTests.RoutingMatchesGhcpRouteExpectation(Int32 rowIndex, CancellationToken ct) in Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\ClaudeFamilyRoutingPinTests.cs:56
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed RoutingMatchesGhcpRouteExpectation(20) (145ms)
+  [Test Failure] AssertionException: Expected to be equal to Translated, because B claude-sonnet-5-5-20261101
+but received PassthroughPatched
+
+at Assert.That(decision.Tier).IsEqualTo(PassthroughTier.Translated).Because("B claude-sonnet-5-5-20261101")
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to Translated, because B claude-sonnet-5-5-20261101
+  but received PassthroughPatched
+  
+  at Assert.That(decision.Tier).IsEqualTo(PassthroughTier.Translated).Because("B claude-sonnet-5-5-20261101")
+    at Ghcp.CodecTests.ClaudeFamilyRoutingPinTests.RoutingMatchesGhcpRouteExpectation(Int32 rowIndex, CancellationToken ct) in Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\ClaudeFamilyRoutingPinTests.cs:56
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed RoutingMatchesGhcpRouteExpectation(29) (145ms)
+  [Test Failure] AssertionException: Expected to be equal to Translated, because B claude-3-7-sonnet-20250219
+but received PassthroughPatched
+
+at Assert.That(decision.Tier).IsEqualTo(PassthroughTier.Translated).Because("B claude-3-7-sonnet-20250219")
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to Translated, because B claude-3-7-sonnet-20250219
+  but received PassthroughPatched
+  
+  at Assert.That(decision.Tier).IsEqualTo(PassthroughTier.Translated).Because("B claude-3-7-sonnet-20250219")
+    at Ghcp.CodecTests.ClaudeFamilyRoutingPinTests.RoutingMatchesGhcpRouteExpectation(Int32 rowIndex, CancellationToken ct) in Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\ClaudeFamilyRoutingPinTests.cs:56
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed RoutingMatchesGhcpRouteExpectation(19) (145ms)
+  [Test Failure] AssertionException: Expected to be equal to Translated, because B claude-sonnet-4-5-20250929
+but received PassthroughPatched
+
+at Assert.That(decision.Tier).IsEqualTo(PassthroughTier.Translated).Because("B claude-sonnet-4-5-20250929")
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to Translated, because B claude-sonnet-4-5-20250929
+  but received PassthroughPatched
+  
+  at Assert.That(decision.Tier).IsEqualTo(PassthroughTier.Translated).Because("B claude-sonnet-4-5-20250929")
+    at Ghcp.CodecTests.ClaudeFamilyRoutingPinTests.RoutingMatchesGhcpRouteExpectation(Int32 rowIndex, CancellationToken ct) in Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\ClaudeFamilyRoutingPinTests.cs:56
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed RoutingMatchesGhcpRouteExpectation(28) (145ms)
+  [Test Failure] AssertionException: Expected to be equal to Translated, because B claude-3-5-haiku-20241022
+but received PassthroughPatched
+
+at Assert.That(decision.Tier).IsEqualTo(PassthroughTier.Translated).Because("B claude-3-5-haiku-20241022")
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to Translated, because B claude-3-5-haiku-20241022
+  but received PassthroughPatched
+  
+  at Assert.That(decision.Tier).IsEqualTo(PassthroughTier.Translated).Because("B claude-3-5-haiku-20241022")
+    at Ghcp.CodecTests.ClaudeFamilyRoutingPinTests.RoutingMatchesGhcpRouteExpectation(Int32 rowIndex, CancellationToken ct) in Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\ClaudeFamilyRoutingPinTests.cs:56
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+passed RoutingMatchesGhcpRouteExpectation(8) (1ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+failed RoutingMatchesGhcpRouteExpectation(34) (1ms)
+  [Test Failure] AssertionException: Expected to be equal to Translated, because A claude-haiku-4-5-20251001
+but received PassthroughPatched
+
+at Assert.That(decision.Tier).IsEqualTo(PassthroughTier.Translated).Because("A claude-haiku-4-5-20251001")
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to Translated, because A claude-haiku-4-5-20251001
+  but received PassthroughPatched
+  
+  at Assert.That(decision.Tier).IsEqualTo(PassthroughTier.Translated).Because("A claude-haiku-4-5-20251001")
+    at Ghcp.CodecTests.ClaudeFamilyRoutingPinTests.RoutingMatchesGhcpRouteExpectation(Int32 rowIndex, CancellationToken ct) in Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\ClaudeFamilyRoutingPinTests.cs:56
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed RoutingMatchesGhcpRouteExpectation(14) (1ms)
+  [Test Failure] AssertionException: Expected to be equal to Translated, because A claude-opus
+but received PassthroughPatched
+
+at Assert.That(decision.Tier).IsEqualTo(PassthroughTier.Translated).Because("A claude-opus")
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to Translated, because A claude-opus
+  but received PassthroughPatched
+  
+  at Assert.That(decision.Tier).IsEqualTo(PassthroughTier.Translated).Because("A claude-opus")
+    at Ghcp.CodecTests.ClaudeFamilyRoutingPinTests.RoutingMatchesGhcpRouteExpectation(Int32 rowIndex, CancellationToken ct) in Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\ClaudeFamilyRoutingPinTests.cs:56
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) failed with 15 error(s) [+20/x15/?0] (1s 050ms)
+Exit code: 2
+
+  In process file artifacts produced:
+    - Q:\repos\ghcp-wt\g0006\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
+
+Test run summary: Failed!
+  total: 35
+  failed: 15
+  succeeded: 20
+  skipped: 0
+  duration: 1s 347ms
+Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes
