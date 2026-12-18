@@ -240,6 +240,107 @@ public sealed class MsalRuntimeLoaderTests
     }
 
     [Test, RunOn(OS.Windows), Timeout(30_000)]
+    public async Task WrongDaclGrantingUserOnlyModifyIsRepaired(CancellationToken ct)
+    {
+        string appDirectory = MsalRuntimeTestSupport.NewAppDirectory();
+        try
+        {
+            string fullPath = MsalRuntimeTestSupport.InstallPinnedImage(appDirectory);
+            string native = Path.Combine(appDirectory, "native");
+            var user = new SecurityIdentifier(MsalRuntimePathSecurity.CurrentUserSid());
+            var everyone = new SecurityIdentifier(WellKnownSidType.WorldSid, null);
+            var system = new SecurityIdentifier(MsalRuntimePathSecurity.SystemSid);
+            const InheritanceFlags inheritance = InheritanceFlags.ContainerInherit | InheritanceFlags.ObjectInherit;
+            var security = new DirectorySecurity();
+            security.SetAccessRuleProtection(isProtected: true, preserveInheritance: false);
+            security.AddAccessRule(new FileSystemAccessRule(
+                user, FileSystemRights.Modify, inheritance, PropagationFlags.None, AccessControlType.Allow));
+            security.AddAccessRule(new FileSystemAccessRule(
+                everyone, FileSystemRights.Modify, inheritance, PropagationFlags.None, AccessControlType.Allow));
+            security.AddAccessRule(new FileSystemAccessRule(
+                system, FileSystemRights.FullControl, inheritance, PropagationFlags.None, AccessControlType.Allow));
+            new DirectoryInfo(native).SetAccessControl(security);
+            await Assert.That(MsalRuntimeTestSupport.IsProtectedUserSystemDacl(native)).IsFalse();
+
+            var abi = new LoaderTestAbi { FakeLoadLibrary = true };
+            using var loader = new MsalRuntimeLoader(abi, (_, _) => Pass);
+            MsalRuntimeModule module = loader.Load(fullPath, MsalRuntimePins.Version, MsalRuntimePins.X64);
+
+            await Assert.That(module.Handle).IsEqualTo(abi.FakeModule);
+            DirectorySecurity repaired = new DirectoryInfo(native).GetAccessControl(
+                AccessControlSections.Owner | AccessControlSections.Access);
+            await Assert.That(repaired.GetOwner(typeof(SecurityIdentifier))).IsEqualTo(user);
+            await Assert.That(repaired.AreAccessRulesProtected).IsTrue();
+            string[] actual = repaired.GetAccessRules(true, true, typeof(SecurityIdentifier))
+                .Cast<FileSystemAccessRule>()
+                .Select(rule =>
+                    $"{((SecurityIdentifier)rule.IdentityReference).Value}|{rule.AccessControlType}|{rule.FileSystemRights}|{rule.InheritanceFlags}|{rule.PropagationFlags}")
+                .Order(StringComparer.Ordinal)
+                .ToArray();
+            string[] expected = new[]
+            {
+                $"{user.Value}|{AccessControlType.Allow}|{FileSystemRights.FullControl}|{inheritance}|{PropagationFlags.None}",
+                $"{system.Value}|{AccessControlType.Allow}|{FileSystemRights.FullControl}|{inheritance}|{PropagationFlags.None}",
+            }.Order(StringComparer.Ordinal).ToArray();
+            await Assert.That(actual.SequenceEqual(expected)).IsTrue();
+            await Assert.That(MsalRuntimeTestSupport.IsProtectedUserSystemDacl(
+                Path.Combine(native, "msalruntime", MsalRuntimePins.Version, "win-x64"))).IsTrue();
+        }
+        finally
+        {
+            MsalRuntimeTestSupport.DeleteAppDirectory(appDirectory);
+        }
+    }
+
+    [Test, RunOn(OS.Windows), Timeout(30_000)]
+    public async Task DaclRepairFailureReportsCouldNotSecureNativeDirectory(CancellationToken ct)
+    {
+        string appDirectory = MsalRuntimeTestSupport.NewAppDirectory();
+        try
+        {
+            string fullPath = MsalRuntimeTestSupport.InstallPinnedImage(appDirectory);
+            string native = Path.Combine(appDirectory, "native");
+            var user = new SecurityIdentifier(MsalRuntimePathSecurity.CurrentUserSid());
+            var everyone = new SecurityIdentifier(WellKnownSidType.WorldSid, null);
+            var system = new SecurityIdentifier(MsalRuntimePathSecurity.SystemSid);
+            var ownerRights = new SecurityIdentifier("S-1-3-4");
+            const InheritanceFlags inheritance = InheritanceFlags.ContainerInherit | InheritanceFlags.ObjectInherit;
+            var security = new DirectorySecurity();
+            security.SetAccessRuleProtection(isProtected: true, preserveInheritance: false);
+            security.AddAccessRule(new FileSystemAccessRule(
+                ownerRights, FileSystemRights.Modify, inheritance, PropagationFlags.None, AccessControlType.Allow));
+            security.AddAccessRule(new FileSystemAccessRule(
+                user, FileSystemRights.Modify, inheritance, PropagationFlags.None, AccessControlType.Allow));
+            security.AddAccessRule(new FileSystemAccessRule(
+                everyone, FileSystemRights.Modify, inheritance, PropagationFlags.None, AccessControlType.Allow));
+            security.AddAccessRule(new FileSystemAccessRule(
+                system, FileSystemRights.FullControl, inheritance, PropagationFlags.None, AccessControlType.Allow));
+            new DirectoryInfo(native).SetAccessControl(security);
+
+            var abi = new LoaderTestAbi { FakeLoadLibrary = true };
+            using var loader = new MsalRuntimeLoader(abi, (_, _) => Pass);
+            InvalidOperationException? error = null;
+            try
+            {
+                _ = loader.Load(fullPath, MsalRuntimePins.Version, MsalRuntimePins.X64);
+            }
+            catch (InvalidOperationException ex)
+            {
+                error = ex;
+            }
+
+            await Assert.That(error).IsNotNull();
+            await Assert.That(error!.Message)
+                .IsEqualTo($"MSALRuntime path rejected: could not secure native directory: {native}");
+            await Assert.That(abi.LoadLibraryCalls.Count).IsEqualTo(0);
+        }
+        finally
+        {
+            MsalRuntimeTestSupport.DeleteAppDirectory(appDirectory);
+        }
+    }
+
+    [Test, RunOn(OS.Windows), Timeout(30_000)]
     public async Task NativeDirectoryOwnedByAnotherSidIsRefusedNeverAdopted(CancellationToken ct)
     {
         bool elevated = new WindowsPrincipal(WindowsIdentity.GetCurrent())

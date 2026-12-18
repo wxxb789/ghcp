@@ -204,31 +204,45 @@ internal static class MsalRuntimePathSecurity
     internal static string? CheckAndRepairNativeDirectory(string path, string currentUserSid)
     {
         var user = new SecurityIdentifier(currentUserSid);
-        RawSecurityDescriptor descriptor = ReadDirectoryDescriptor(path);
-        if (descriptor.Owner is null || descriptor.Owner != user)
+        string failure = $"MSALRuntime path rejected: could not secure native directory: {path}";
+        try
         {
-            string owner = descriptor.Owner is { } ownerSid ? DescribeSid(ownerSid) : "missing";
-            return $"MSALRuntime path rejected: native directory is owned by another principal: " +
-                $"owner={owner} current={DescribeSid(user)} path={path}";
-        }
+            RawSecurityDescriptor descriptor = ReadDirectoryDescriptor(path);
+            if (descriptor.Owner is null || descriptor.Owner != user)
+            {
+                string owner = descriptor.Owner is { } ownerSid ? DescribeSid(ownerSid) : "missing";
+                return $"MSALRuntime path rejected: native directory is owned by another principal: " +
+                    $"owner={owner} current={DescribeSid(user)} path={path}";
+            }
 
-        if (!IsNativeDirectoryTrusted(descriptor, user))
-        {
-            ApplyProtectedDirectoryDacl(path, user);
-            descriptor = ReadDirectoryDescriptor(path);
             if (!IsNativeDirectoryTrusted(descriptor, user))
             {
-                return $"MSALRuntime path rejected: could not secure native directory: {path}";
+                ApplyProtectedDirectoryDacl(path, user);
+                descriptor = ReadDirectoryDescriptor(path);
+                if (!IsNativeDirectoryTrusted(descriptor, user))
+                {
+                    return failure;
+                }
             }
-        }
 
-        return null;
+            return null;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or PrivilegeNotHeldException)
+        {
+            return failure;
+        }
     }
 
     internal static DirectorySecurity BuildProtectedDirectorySecurity(SecurityIdentifier user)
     {
-        var security = new DirectorySecurity();
+        DirectorySecurity security = BuildProtectedDirectoryDacl(user);
         security.SetOwner(user);
+        return security;
+    }
+
+    private static DirectorySecurity BuildProtectedDirectoryDacl(SecurityIdentifier user)
+    {
+        var security = new DirectorySecurity();
         security.SetAccessRuleProtection(isProtected: true, preserveInheritance: false);
         const InheritanceFlags inheritance = InheritanceFlags.ContainerInherit | InheritanceFlags.ObjectInherit;
         security.AddAccessRule(new FileSystemAccessRule(
@@ -245,7 +259,7 @@ internal static class MsalRuntimePathSecurity
 
     internal static void ApplyProtectedDirectoryDacl(string path, SecurityIdentifier user)
     {
-        new DirectoryInfo(path).SetAccessControl(BuildProtectedDirectorySecurity(user));
+        new DirectoryInfo(path).SetAccessControl(BuildProtectedDirectoryDacl(user));
     }
 
     internal static bool IsReparsePoint(string path)
