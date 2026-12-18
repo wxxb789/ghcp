@@ -94,8 +94,16 @@ module SelfTestDeprecated =
     let cases (root: string) : (string * bool * string) list =
         let captures = DeprecatedFieldGuard.scanCaptures (fixtureRoot root "fail-capture")
 
-        let captureRules =
-            captures.Findings |> List.map (fun finding -> finding.Rule)
+        let expectedCaptureFinding : DeprecatedFieldGuard.DeprecatedFinding =
+            { Rule = "DEPRECATED.listed-field"
+              Path = "requests-1-00000000000000000000000000000001.jsonl"
+              Line = 0
+              Message = "functions is on the chat deprecated-field list (chat-functions); action upgrade -> tools" }
+
+        let captureMatched =
+            captures.Files = 2
+            && captures.Requests = 2
+            && captures.Findings = [ expectedCaptureFinding ]
 
         let recordScan = DeprecatedFieldGuard.scanCaptures (fixtureRoot root "fail-capture-record")
 
@@ -125,9 +133,21 @@ module SelfTestDeprecated =
 
                 (sprintf "deprecated-field-guard.fail-rule-%s" ruleId, matched, describe findings))
 
+        let twoFields = DeprecatedFieldGuard.scan (fixtureRoot root "fail-two-fields")
+
+        let expectedTwoFields : DeprecatedFieldGuard.DeprecatedFinding list =
+            [ { Rule = "DEPRECATED.listed-field"
+                Path = "tests/Ghcp.CodecTests/Fixtures/CopilotChatWire/case.out.chat.json"
+                Line = 0
+                Message = "max_tokens is on the chat deprecated-field list (chat-max-tokens); action upgrade -> max_completion_tokens" }
+              { Rule = "DEPRECATED.listed-field"
+                Path = "tests/Ghcp.CodecTests/Fixtures/CopilotChatWire/case.out.chat.json"
+                Line = 0
+                Message = "messages[1].function_call is on the chat deprecated-field list (chat-message-function-call); action upgrade -> tool_calls[0]" } ]
+
         [ yield!
               [ ("deprecated-field-guard.fail-capture",
-                 List.contains "DEPRECATED.listed-field" captureRules,
+                 captureMatched,
                  sprintf "%d files, %d requests, %s" captures.Files captures.Requests (describe captures.Findings))
                 ("deprecated-field-guard.fail-empty",
                  List.contains "DEPRECATED.no-files" empty,
@@ -136,5 +156,9 @@ module SelfTestDeprecated =
                  recordMatches,
                  sprintf "%d files, %d requests, %s" recordScan.Files recordScan.Requests (describe recordScan.Findings)) ]
           yield! ruleResults
+          yield
+              ("deprecated-field-guard.fail-two-fields",
+               twoFields = expectedTwoFields,
+               sprintf "%d findings: %s" twoFields.Length (describe twoFields))
           yield coverageCase ()
           yield listOutsideRepoCase () ]
