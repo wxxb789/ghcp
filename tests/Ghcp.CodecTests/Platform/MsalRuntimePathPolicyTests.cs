@@ -145,6 +145,28 @@ public sealed class MsalRuntimePathPolicyTests
     }
 
     [Test, RunOn(OS.Windows), Timeout(10_000)]
+    public async Task NativeDirectoryRequiresFullControlAndInheritanceOnEveryAllowedAce(CancellationToken ct)
+    {
+        SecurityIdentifier la = LocalAdministrator();
+        string user = la.Value;
+        string system = MsalRuntimePathSecurity.SystemSid;
+        string prefix = $"O:{user}G:SYD:PAI";
+        bool Trusted(string userAce) =>
+            MsalRuntimePathSecurity.IsNativeDirectoryTrusted(
+                $"{prefix}{userAce}(A;OICI;FA;;;{system})", user);
+
+        await Assert.That(Trusted($"(A;OICI;FA;;;{user})")).IsTrue();
+        await Assert.That(Trusted($"(A;OICI;GA;;;{user})")).IsTrue();
+        await Assert.That(Trusted($"(A;OICI;0x00120089;;;{user})")).IsFalse();
+        await Assert.That(Trusted($"(A;OICI;0x001301BF;;;{user})")).IsFalse();
+        await Assert.That(Trusted($"(A;;FA;;;{user})")).IsFalse();
+        await Assert.That(Trusted($"(A;OICIIO;FA;;;{user})")).IsFalse();
+        await Assert.That(Trusted($"(A;OICINP;FA;;;{user})")).IsFalse();
+        await Assert.That(MsalRuntimePathSecurity.IsNativeDirectoryTrusted(
+            $"{prefix}(A;OICI;FA;;;{user})(A;OICI;0x001301BF;;;{system})", user)).IsFalse();
+    }
+
+    [Test, RunOn(OS.Windows), Timeout(10_000)]
     public async Task ProtectedDirectorySecuritySetsOwnerToCurrentUser(CancellationToken ct)
     {
         SecurityIdentifier la = LocalAdministrator();

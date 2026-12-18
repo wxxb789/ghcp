@@ -1,9 +1,11 @@
+using System.CommandLine;
 using System.Net;
 using System.Reflection;
 using System.Security.Cryptography.X509Certificates;
 using System.Text.RegularExpressions;
 using Ghcp.Features.AuthCommand;
 using Ghcp.Features.GhcpConfiguration;
+using Ghcp.Features.M365Command;
 using Ghcp.Features.StartCommand;
 using Ghcp.Features.UpstreamDispatch;
 using Ghcp.Hosting;
@@ -38,6 +40,8 @@ public sealed class UpstreamTrustWiringTests
     [Arguments("application", true)]
     [Arguments("auth", false)]
     [Arguments("auth", true)]
+    [Arguments("m365", false)]
+    [Arguments("m365", true)]
     [Timeout(10_000)]
     public async Task EveryUsedNameGetsTheSharedPrimaryHandler(string registration, bool trusted, CancellationToken ct)
     {
@@ -66,6 +70,11 @@ public sealed class UpstreamTrustWiringTests
             }, configureBuilder: null, ct);
             await CheckHandlersAsync(app.Services, names, trusted);
         }
+        else if (registration == "m365")
+        {
+            await using ServiceProvider provider = await M365CompositionProviderAsync(fixture, trusted, ct);
+            await CheckHandlersAsync(provider, names, trusted);
+        }
         else
         {
             await using ServiceProvider provider = registration == "start"
@@ -74,6 +83,38 @@ public sealed class UpstreamTrustWiringTests
                 : AuthCommand.BuildUpstreamProvider(new ServiceCollection().AddLogging(), null, null, OutboundGuard.Configure, anchors);
             await CheckHandlersAsync(provider, names, trusted);
         }
+    }
+
+    private static async Task<ServiceProvider> M365CompositionProviderAsync(
+        UpstreamTransportFixture fixture, bool trusted, CancellationToken ct)
+    {
+        var services = new ServiceCollection();
+        var variables = new Dictionary<string, string>(StringComparer.Ordinal);
+        if (trusted)
+        {
+            variables["GHCP_EXTRA_CA_CERTS"] = fixture.RootA;
+        }
+
+        using var output = new StringWriter();
+        using var error = new StringWriter();
+        var root = new RootCommand();
+        root.Subcommands.Add(M365Command.Create(
+            credentialFactory: null,
+            output,
+            error,
+            fixture.Environment(variables),
+            OutboundGuard.Configure,
+            captured =>
+            {
+                foreach (ServiceDescriptor descriptor in captured)
+                {
+                    ((IList<ServiceDescriptor>)services).Add(descriptor);
+                }
+            }));
+        int exit = await root.Parse(["m365", "status", "--json"])
+            .InvokeAsync(new InvocationConfiguration(), ct).WaitAsync(ct);
+        await Assert.That((exit, error.ToString())).IsEqualTo((0, ""));
+        return services.BuildServiceProvider();
     }
 
     private static string[] ScanClientNames()

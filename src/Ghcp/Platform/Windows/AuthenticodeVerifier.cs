@@ -69,6 +69,11 @@ internal sealed partial class AuthenticodeVerifier
         return new Outcome(false, false, $"signature verification failed (0x{hr:X8})", hr);
     }
 
+    internal static Outcome Conclude(Outcome mapped, Outcome? policy) =>
+        !mapped.Passed ? mapped
+        : policy is { Passed: false } failure ? failure
+        : mapped;
+
     internal static string? CheckPolicy(IReadOnlyList<X509Certificate2> chain)
     {
         if (chain.Count < 2)
@@ -133,11 +138,8 @@ internal sealed partial class AuthenticodeVerifier
 
                 Guid action = GenericVerifyV2;
                 int hr = NativeWinVerifyTrust(new nint(-1), &action, (nint)(&data));
-                Outcome? policyFailure = null;
-                if (hr == 0)
-                {
-                    policyFailure = ReadChainAndCheck(data.StateData);
-                }
+                Outcome mapped = MapResult(hr, mode, load);
+                Outcome? policy = mapped.Passed ? ReadChainAndCheck(data.StateData) : null;
 
                 if (data.StateData != 0)
                 {
@@ -151,17 +153,7 @@ internal sealed partial class AuthenticodeVerifier
                     }
                 }
 
-                if (hr != 0)
-                {
-                    return MapResult(hr, mode, load);
-                }
-
-                if (policyFailure is { Passed: false } failure)
-                {
-                    return failure;
-                }
-
-                return policyFailure ?? new Outcome(true, false, null);
+                return Conclude(mapped, policy);
             }
         }
     }

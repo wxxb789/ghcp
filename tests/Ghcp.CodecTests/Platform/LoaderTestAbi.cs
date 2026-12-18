@@ -8,6 +8,7 @@ internal sealed class LoaderTestAbi : MsalRuntimeAbi
 {
     internal bool FakeLoadLibrary { get; set; }
     internal bool FakeDirectoryHandles { get; set; }
+    internal bool FailLoadLibrary { get; set; }
     internal uint? DriveTypeOverride { get; set; }
     internal string? FileSystemOverride { get; set; }
     internal string? FakeNativeFinalPath { get; set; }
@@ -17,6 +18,7 @@ internal sealed class LoaderTestAbi : MsalRuntimeAbi
     internal List<(uint Flags, string Name)> ModuleHandleCalls { get; } = [];
     internal List<string> FreeLibraryCalls { get; } = [];
     internal int CloseFakeCalls { get; private set; }
+    internal int LiveFakeHandles => fakeDirectoryHandles.Count;
     private readonly Dictionary<nint, string> fakeDirectoryHandles = new();
     private long nextFake = 0x700000;
     private string? lastLoadedPath;
@@ -107,6 +109,11 @@ internal sealed class LoaderTestAbi : MsalRuntimeAbi
     internal override nint LoadLibraryExW(string path, nint file, uint flags)
     {
         LoadLibraryCalls.Add((path, file, flags));
+        if (FailLoadLibrary)
+        {
+            return 0;
+        }
+
         if (FakeLoadLibrary)
         {
             lastLoadedPath = path;

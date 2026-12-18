@@ -293,6 +293,57 @@ public sealed class MsalRuntimeLoaderTests
     }
 
     [Test, RunOn(OS.Windows), Timeout(30_000)]
+    public async Task ProtectedDaclGrantingModifyOnlyIsRepairedToFullControl(CancellationToken ct)
+    {
+        string appDirectory = MsalRuntimeTestSupport.NewAppDirectory();
+        try
+        {
+            string fullPath = MsalRuntimeTestSupport.InstallPinnedImage(appDirectory);
+            string native = Path.Combine(appDirectory, "native");
+            var user = new SecurityIdentifier(MsalRuntimePathSecurity.CurrentUserSid());
+            var system = new SecurityIdentifier(MsalRuntimePathSecurity.SystemSid);
+            const InheritanceFlags inheritance = InheritanceFlags.ContainerInherit | InheritanceFlags.ObjectInherit;
+            var security = new DirectorySecurity();
+            security.SetAccessRuleProtection(isProtected: true, preserveInheritance: false);
+            security.AddAccessRule(new FileSystemAccessRule(
+                user, FileSystemRights.Modify, inheritance, PropagationFlags.None, AccessControlType.Allow));
+            security.AddAccessRule(new FileSystemAccessRule(
+                system, FileSystemRights.FullControl, inheritance, PropagationFlags.None, AccessControlType.Allow));
+            new DirectoryInfo(native).SetAccessControl(security);
+            FileSystemAccessRule userBefore = new DirectoryInfo(native)
+                .GetAccessControl(AccessControlSections.Access)
+                .GetAccessRules(true, true, typeof(SecurityIdentifier))
+                .Cast<FileSystemAccessRule>()
+                .Single(rule => (SecurityIdentifier)rule.IdentityReference == user);
+            await Assert.That((uint)userBefore.FileSystemRights & 0x001F01FFu).IsNotEqualTo(0x001F01FFu);
+
+            var abi = new LoaderTestAbi { FakeLoadLibrary = true };
+            using var loader = new MsalRuntimeLoader(abi, (_, _) => Pass);
+            MsalRuntimeModule module = loader.Load(fullPath, MsalRuntimePins.Version, MsalRuntimePins.X64);
+
+            await Assert.That(module.Handle).IsEqualTo(abi.FakeModule);
+            string[] after = new[]
+            {
+                $"{user.Value}|{AccessControlType.Allow}|{FileSystemRights.FullControl}|{inheritance}|{PropagationFlags.None}",
+                $"{system.Value}|{AccessControlType.Allow}|{FileSystemRights.FullControl}|{inheritance}|{PropagationFlags.None}",
+            }.Order(StringComparer.Ordinal).ToArray();
+            await Assert.That(DaclRules(native).Order(StringComparer.Ordinal).SequenceEqual(after)).IsTrue();
+        }
+        finally
+        {
+            MsalRuntimeTestSupport.DeleteAppDirectory(appDirectory);
+        }
+    }
+
+    private static string[] DaclRules(string path) =>
+        new DirectoryInfo(path).GetAccessControl(AccessControlSections.Owner | AccessControlSections.Access)
+            .GetAccessRules(true, true, typeof(SecurityIdentifier))
+            .Cast<FileSystemAccessRule>()
+            .Select(rule =>
+                $"{((SecurityIdentifier)rule.IdentityReference).Value}|{rule.AccessControlType}|{rule.FileSystemRights}|{rule.InheritanceFlags}|{rule.PropagationFlags}")
+            .ToArray();
+
+    [Test, RunOn(OS.Windows), Timeout(30_000)]
     public async Task DaclRepairFailureReportsCouldNotSecureNativeDirectory(CancellationToken ct)
     {
         string appDirectory = MsalRuntimeTestSupport.NewAppDirectory();

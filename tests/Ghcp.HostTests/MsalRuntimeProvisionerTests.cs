@@ -408,7 +408,7 @@ public sealed class MsalRuntimeProvisionerTests
                 appDirectory, Path.GetRelativePath(appDirectory, finalDirectory));
             byte[] corrupt = [9, 8, 7, 6];
             await File.WriteAllBytesAsync(provisioner.FinalPath, corrupt, ct);
-            using (var held = new FileStream(provisioner.FinalPath, FileMode.Open, FileAccess.ReadWrite, FileShare.ReadWrite))
+            using (var held = new FileStream(provisioner.FinalPath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
             {
                 M365BrokerResult<M365BackendInstallState> refused = await provisioner.InstallAsync(null, ct);
                 await Assert.That(refused.Failure?.Class).IsEqualTo(M365FailureClass.Unavailable);

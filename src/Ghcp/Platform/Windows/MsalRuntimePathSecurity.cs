@@ -16,6 +16,8 @@ internal static class MsalRuntimePathSecurity
     private const uint WriteOwnerRight = 0x00080000;
     private const uint FileDeleteChildRight = 0x00000040;
     private const uint DangerousRights = DeleteRight | WriteDacRight | WriteOwnerRight | FileDeleteChildRight;
+    private const uint FullControlRights = 0x001F01FF;
+    private const AceFlags RequiredInheritance = AceFlags.ContainerInherit | AceFlags.ObjectInherit;
 
     private static readonly SecurityIdentifier SystemSidValue = new(SystemSid);
     private static readonly SecurityIdentifier AdministratorsSidValue = new(AdministratorsSid);
@@ -159,6 +161,15 @@ internal static class MsalRuntimePathSecurity
             if (generic is not (CommonAce or ObjectAce)
                 || generic is not QualifiedAce qualified
                 || qualified.AceQualifier != AceQualifier.AccessAllowed)
+            {
+                return false;
+            }
+
+            AceFlags flags = generic.AceFlags;
+            if ((flags & AceFlags.InheritOnly) != 0
+                || (flags & RequiredInheritance) != RequiredInheritance
+                || (flags & AceFlags.NoPropagateInherit) != 0
+                || (MapGeneric((uint)qualified.AccessMask) & FullControlRights) != FullControlRights)
             {
                 return false;
             }

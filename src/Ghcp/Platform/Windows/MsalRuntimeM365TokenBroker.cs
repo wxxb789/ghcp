@@ -261,7 +261,7 @@ internal sealed partial class MsalRuntimeM365TokenBroker : IM365TokenBroker, IDi
             }
 
             BrokerAccountCache.AccountEntry? entry = accounts.Find(homeAccountId);
-            BrokerAccountCache.Borrow? borrow = accounts.TryBorrow(homeAccountId);
+            BrokerAccountCache.Borrow? borrow = entry?.TryBorrow();
             if (borrow is null)
             {
                 M365BrokerResult<IReadOnlyList<M365BrokerAccount>> listed = await ListAccountsAsync(cancellationToken);
@@ -271,7 +271,7 @@ internal sealed partial class MsalRuntimeM365TokenBroker : IM365TokenBroker, IDi
                 }
 
                 entry = accounts.Find(homeAccountId);
-                borrow = accounts.TryBorrow(homeAccountId);
+                borrow = entry?.TryBorrow();
                 if (borrow is null)
                 {
                     return M365BrokerResults.Fail<M365BrokerToken>(
@@ -321,7 +321,7 @@ internal sealed partial class MsalRuntimeM365TokenBroker : IM365TokenBroker, IDi
 
             string homeAccountId = account.HomeAccountId;
             BrokerAccountCache.AccountEntry? entry = accounts.Find(homeAccountId);
-            BrokerAccountCache.Borrow? borrow = accounts.TryBorrow(homeAccountId);
+            BrokerAccountCache.Borrow? borrow = entry?.TryBorrow();
             if (borrow is null)
             {
                 M365BrokerResult<IReadOnlyList<M365BrokerAccount>> listed = await ListAccountsAsync(cancellationToken);
@@ -331,7 +331,7 @@ internal sealed partial class MsalRuntimeM365TokenBroker : IM365TokenBroker, IDi
                 }
 
                 entry = accounts.Find(homeAccountId);
-                borrow = accounts.TryBorrow(homeAccountId);
+                borrow = entry?.TryBorrow();
                 if (borrow is null)
                 {
                     return M365BrokerResults.Fail<M365BrokerToken>(

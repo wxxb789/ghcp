@@ -197,13 +197,10 @@ The source/allowlist checks on the current worktree found `new SocketsHttpHandle
 and no `Ghcp.Features` reference under `src/Ghcp/Platform`. The unstaged tracked-file check did not see two newly
 added harness files; the review-round gate above is the authoritative baseline for that check.
 
-**CI status / residual:** no commit or push was performed by this implement stage, so there is no final-head PR CI
-run id. Therefore the `guards` job's CL-7 `not run (no cache)` log line, the windows-latest job's
-`msalruntime-fetch` + CL-7 PASS lines, the linux-x64/osx-arm64/tier-2 `publish` + `dependency-guard --binaries` +
-`smoke` records, and the final-head `git ls-files` checks remain **pending CI**. NativeAOT cannot cross-OS compile
-on this Windows host; only win-x64 publish/binary-guard/smoke were observed locally. At the implementation baseline the goal remained **Ready**
-(implemented; merge/CI green pending), not yet Done; the merge lifecycle in this branch marks it **Done** (PR #13). No live owner broker token/sign-in transcript was run; that is an
-external optional check.
+**CI status / residual:** the operator records the final-head CI run id, the per-RID sizes and the CI log
+excerpts from that run before merge; this file carries no run id. NativeAOT cannot cross-OS compile
+on this Windows host, so only win-x64 publish/binary-guard/smoke were observed locally. No live owner broker
+token/sign-in transcript was run; that is an external optional check.
 
 ## Contract proof rows
 

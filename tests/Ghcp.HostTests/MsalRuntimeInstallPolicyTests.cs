@@ -112,6 +112,148 @@ public sealed class MsalRuntimeInstallPolicyTests
                 (M365InstallKind?)M365InstallKind.Installed, "msalruntime.dll"));
     }
 
+    [Test, RunOn(OS.Windows), Timeout(10_000)]
+    [Arguments("path")]
+    [Arguments("acl")]
+    [Arguments("load")]
+    [Arguments("share")]
+    public async Task AcquireKeepsThePinnedImageWhenLoadingFailsForANonCorruptionReason(
+        string failure, CancellationToken ct)
+    {
+        await using var fixture = new InstallFixture();
+        await fixture.StartAsync(ct);
+        bool unloadable = false;
+        using MsalRuntimeProvisioner provisioner = fixture.Create(
+            (_, _, _, _) => new AuthenticodeVerifier.Outcome(true, false, null),
+            (path, _) =>
+            {
+                if (unloadable)
+                {
+                    throw LoadFailure(failure);
+                }
+
+                return new MsalRuntimeModule(0x9001, path, MsalRuntimePins.Version);
+            });
+        byte[] image = SyntheticMsalPackage.DefaultImage();
+        Directory.CreateDirectory(Path.GetDirectoryName(provisioner.FinalPath)!);
+        await File.WriteAllBytesAsync(provisioner.FinalPath, image, ct);
+        unloadable = true;
+        using FileStream? held = failure == "share"
+            ? new FileStream(provisioner.FinalPath, FileMode.Open, FileAccess.ReadWrite, FileShare.ReadWrite)
+            : null;
+
+        M365BrokerResult<MsalRuntimeModule> result = await provisioner.AcquireModuleAsync(ct);
+
+        await Assert.That(result.Failure?.Class).IsEqualTo(M365FailureClass.Unavailable);
+        if (failure == "share")
+        {
+            await Assert.That(result.Failure!.Cause).Contains("could not read native file");
+        }
+
+        held?.Dispose();
+        await Assert.That(File.Exists(provisioner.FinalPath)).IsTrue();
+        await Assert.That((await File.ReadAllBytesAsync(provisioner.FinalPath, ct)).SequenceEqual(image)).IsTrue();
+    }
+
+    [Test, RunOn(OS.Windows), Timeout(10_000)]
+    [Arguments("hash")]
+    [Arguments("signature")]
+    public async Task AcquireDeletesThePinnedImageOnlyWhenItsHashOrSignatureFails(
+        string failure, CancellationToken ct)
+    {
+        await using var fixture = new InstallFixture();
+        await fixture.StartAsync(ct);
+        using MsalRuntimeProvisioner provisioner = fixture.Create(
+            failure == "signature"
+                ? (path, _, _, _) => Path.GetFileName(path) == "msalruntime.dll"
+                    ? new AuthenticodeVerifier.Outcome(false, false, "policy refused test signature")
+                    : new AuthenticodeVerifier.Outcome(true, false, null)
+                : (_, _, _, _) => new AuthenticodeVerifier.Outcome(true, false, null));
+        Directory.CreateDirectory(Path.GetDirectoryName(provisioner.FinalPath)!);
+        byte[] image = failure == "hash" ? [9, 8, 7, 6] : SyntheticMsalPackage.DefaultImage();
+        await File.WriteAllBytesAsync(provisioner.FinalPath, image, ct);
+
+        M365BrokerResult<MsalRuntimeModule> result = await provisioner.AcquireModuleAsync(ct);
+
+        await Assert.That(result.Failure?.Class).IsEqualTo(M365FailureClass.Unavailable);
+        await Assert.That(File.Exists(provisioner.FinalPath)).IsFalse();
+    }
+
+    [Test, RunOn(OS.Windows), Timeout(10_000)]
+    [Arguments("path")]
+    [Arguments("acl")]
+    [Arguments("load")]
+    [Arguments("share")]
+    public async Task InstallKeepsThePinnedImageWhenLoadingFailsForANonCorruptionReason(
+        string failure, CancellationToken ct)
+    {
+        await using var fixture = new InstallFixture();
+        await fixture.StartAsync(ct);
+        using MsalRuntimeProvisioner provisioner = fixture.Create(
+            (_, _, _, _) => new AuthenticodeVerifier.Outcome(true, false, null),
+            (_, _) => throw LoadFailure(failure));
+        byte[] image = SyntheticMsalPackage.DefaultImage();
+        Directory.CreateDirectory(Path.GetDirectoryName(provisioner.FinalPath)!);
+        await File.WriteAllBytesAsync(provisioner.FinalPath, image, ct);
+        using FileStream? held = failure == "share"
+            ? new FileStream(provisioner.FinalPath, FileMode.Open, FileAccess.ReadWrite, FileShare.ReadWrite)
+            : null;
+
+        M365BrokerResult<M365BackendInstallState> result = await provisioner.InstallAsync(null, ct);
+
+        await Assert.That(result.Failure?.Class).IsEqualTo(M365FailureClass.Unavailable);
+        if (failure == "share")
+        {
+            await Assert.That(result.Failure!.Cause).Contains("could not read native file");
+        }
+
+        held?.Dispose();
+        await Assert.That(File.Exists(provisioner.FinalPath)).IsTrue();
+        await Assert.That((await File.ReadAllBytesAsync(provisioner.FinalPath, ct)).SequenceEqual(image)).IsTrue();
+    }
+
+    [Test, RunOn(OS.Windows), Timeout(10_000)]
+    [Arguments("hash")]
+    [Arguments("signature")]
+    public async Task InstallReplacesThePinnedImageOnlyWhenItsHashOrSignatureFails(
+        string failure, CancellationToken ct)
+    {
+        await using var fixture = new InstallFixture();
+        await fixture.StartAsync(ct);
+        int rejections = 0;
+        using MsalRuntimeProvisioner provisioner = fixture.Create(
+            failure == "signature"
+                ? (path, _, _, _) => Path.GetFileName(path) == "msalruntime.dll"
+                    ? Reject()
+                    : new AuthenticodeVerifier.Outcome(true, false, null)
+                : (_, _, _, _) => new AuthenticodeVerifier.Outcome(true, false, null));
+        Directory.CreateDirectory(Path.GetDirectoryName(provisioner.FinalPath)!);
+        byte[] image = failure == "hash" ? [9, 8, 7, 6] : SyntheticMsalPackage.DefaultImage();
+        await File.WriteAllBytesAsync(provisioner.FinalPath, image, ct);
+
+        M365BrokerResult<M365BackendInstallState> result = await provisioner.InstallAsync(null, ct);
+
+        await Assert.That((result.Failure, result.Value?.Kind))
+            .IsEqualTo(((M365BrokerFailure?)null, (M365InstallKind?)M365InstallKind.Installed));
+        await Assert.That(rejections).IsEqualTo(failure == "signature" ? 1 : 0);
+        await Assert.That((await File.ReadAllBytesAsync(provisioner.FinalPath, ct))
+            .SequenceEqual(SyntheticMsalPackage.DefaultImage())).IsTrue();
+
+        AuthenticodeVerifier.Outcome Reject()
+        {
+            rejections++;
+            return new AuthenticodeVerifier.Outcome(false, false, "policy refused test signature");
+        }
+    }
+
+    private static Exception LoadFailure(string failure) => failure switch
+    {
+        "path" => new InvalidOperationException("MSALRuntime path rejected: native file is outside the native directory"),
+        "acl" => new UnauthorizedAccessException("MSALRuntime path rejected: could not open component"),
+        "load" => new InvalidOperationException("MSALRuntime load failed"),
+        _ => throw new ArgumentOutOfRangeException(nameof(failure)),
+    };
+
     private sealed class InstallFixture : IAsyncDisposable
     {
         private readonly NuGetMockFixture mock = new();
@@ -137,7 +279,8 @@ public sealed class MsalRuntimeInstallPolicyTests
         }
 
         internal MsalRuntimeProvisioner Create(
-            Func<string, nint, AuthenticodeVerifier.RevocationMode, bool, AuthenticodeVerifier.Outcome> verifier) =>
+            Func<string, nint, AuthenticodeVerifier.RevocationMode, bool, AuthenticodeVerifier.Outcome> verifier,
+            Func<string, MsalRuntimePins.Entry, MsalRuntimeModule>? loaderFactory = null) =>
             new(directory, () => clients.GetRequiredService<MsalRuntimeHttpClient>()(), TimeProvider.System,
                 pin: package.Pin,
                 revocation: AuthenticodeVerifier.RevocationMode.Online,
@@ -145,7 +288,8 @@ public sealed class MsalRuntimeInstallPolicyTests
                 fallbackFeed: new Uri(mock.FeedUrl(true)),
                 packageSha256: package.Hash,
                 verifier: verifier,
-                loaderFactory: (path, _) => new MsalRuntimeModule(0x9001, path, MsalRuntimePins.Version));
+                loaderFactory: loaderFactory
+                    ?? ((path, _) => new MsalRuntimeModule(0x9001, path, MsalRuntimePins.Version)));
 
         public async ValueTask DisposeAsync()
         {

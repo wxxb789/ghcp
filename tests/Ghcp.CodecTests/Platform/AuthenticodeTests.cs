@@ -142,6 +142,33 @@ public sealed class AuthenticodeTests
     }
 
     [Test, RunOn(OS.Windows), Timeout(10_000)]
+    public async Task OfflineRevocationWarningStillRequiresTheSignerPolicy(CancellationToken ct)
+    {
+        AuthenticodeVerifier.Outcome offline = AuthenticodeVerifier.MapResult(
+            AuthenticodeVerifier.CryptERevocationOffline, AuthenticodeVerifier.RevocationMode.Online, load: false);
+        await Assert.That((offline.Passed, offline.Warning)).IsEqualTo((true, true));
+
+        var wrongSigner = new AuthenticodeVerifier.Outcome(
+            false, false, "leaf subject is not Microsoft Corporation");
+        AuthenticodeVerifier.Outcome refused = AuthenticodeVerifier.Conclude(offline, wrongSigner);
+        await Assert.That((refused.Passed, refused.Warning, refused.Cause, refused.Code))
+            .IsEqualTo((false, false, "leaf subject is not Microsoft Corporation", (int?)null));
+
+        var rightSigner = new AuthenticodeVerifier.Outcome(true, false, null);
+        AuthenticodeVerifier.Outcome accepted = AuthenticodeVerifier.Conclude(offline, rightSigner);
+        await Assert.That((accepted.Passed, accepted.Warning, accepted.Cause, accepted.Code))
+            .IsEqualTo((true, true, "revocation could not be checked",
+                (int?)AuthenticodeVerifier.CryptERevocationOffline));
+
+        foreach (int failure in new[] { unchecked((int)0x80096010), unchecked((int)0x800B0109) })
+        {
+            AuthenticodeVerifier.Outcome hard = AuthenticodeVerifier.MapResult(
+                failure, AuthenticodeVerifier.RevocationMode.Online, load: false);
+            await Assert.That(AuthenticodeVerifier.Conclude(hard, rightSigner)).IsEqualTo(hard);
+        }
+    }
+
+    [Test, RunOn(OS.Windows), Timeout(10_000)]
     public async Task TrustFlagsUseNoRevocationAtLoadAndWholeChainAtOnlineInstall(CancellationToken ct)
     {
         (int noneChecks, uint cacheFlags) = AuthenticodeVerifier.FlagsFor(

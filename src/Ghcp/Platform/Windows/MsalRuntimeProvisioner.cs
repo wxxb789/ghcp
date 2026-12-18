@@ -135,7 +135,11 @@ internal sealed class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
             string cause = ex.Message;
-            RemoveCorruptFile(finalPath);
+            if (ex is MsalRuntimeImageRejectedException)
+            {
+                RemoveCorruptFile(finalPath);
+            }
+
             SetFailure(cause);
             return M365BrokerResults.Fail<MsalRuntimeModule>(M365FailureClass.Unavailable, cause);
         }
@@ -228,6 +232,13 @@ internal sealed class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
                 }
                 catch (Exception ex) when (ex is not OperationCanceledException)
                 {
+                    if (ex is not MsalRuntimeImageRejectedException)
+                    {
+                        SetFailure(ex.Message);
+                        return M365BrokerResults.Fail<M365BackendInstallState>(
+                            M365FailureClass.Unavailable, ex.Message);
+                    }
+
                     if (!RemoveCorruptFile(finalPath))
                     {
                         string locked = $"corrupt native file cannot be removed: {finalPath}";
@@ -345,7 +356,7 @@ internal sealed class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
             AuthenticodeVerifier.Outcome outcome = verifier(path, handle, revocation, load);
             if (!outcome.Passed)
             {
-                throw new InvalidOperationException("signature verification failed: " + outcome.Cause);
+                throw new MsalRuntimeImageRejectedException("signature verification failed: " + outcome.Cause);
             }
 
             return outcome;
@@ -392,7 +403,7 @@ internal sealed class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
 
             if (!Convert.ToHexStringLower(hash.GetHashAndReset()).Equals(pin.FileSha256, StringComparison.Ordinal))
             {
-                throw new InvalidOperationException("MSALRuntime image pin mismatch");
+                throw new MsalRuntimeImageRejectedException("MSALRuntime image pin mismatch");
             }
         }
         catch (IOException ex)
