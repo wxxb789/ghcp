@@ -14,6 +14,14 @@ public static class ChildProcessRunner
     /// <summary>Captured stdout cap (the probe parses one line; a status stream must not grow without bound).</summary>
     public const int MaximumStdoutBytes = 64 * 1024;
 
+    /// <summary>
+    /// Upper bound on the post-kill wait for the root and the inherited pipes. <see cref="Process.Kill(bool)"/>
+    /// returns before the tree is gone, and a descendant that escaped the parent-PID walk keeps the inherited
+    /// pipes open for its whole lifetime. A run therefore returns by <c>deadline + KillGrace</c>, and by
+    /// <c>caller cancellation + KillGrace</c>.
+    /// </summary>
+    public static readonly TimeSpan KillGrace = TimeSpan.FromSeconds(2);
+
     internal static async Task<ExternalProcessResult> RunFromPathAsync(
         IPlatformEnvironment environment,
         TimeProvider timeProvider,
@@ -88,27 +96,38 @@ public static class ChildProcessRunner
         }
         catch (OperationCanceledException)
         {
+            // Kill returns before the tree is gone (and on Windows the root is dead by the time it
+            // does), so whether the root was running at the deadline must be read before the kill.
+            bool rootWasRunning = !waitForExit.IsCompleted;
             KillTree(process);
-            if (waitForExit.IsCompletedSuccessfully)
+            if (rootWasRunning)
             {
-                // The parent had already exited; cancel the reads so a descendant that outlives
-                // the deadline cannot keep the call waiting.
-                drains.Cancel();
+                // The killed tree releases the inherited pipes as it exits; wait for that, but bounded:
+                // an orphaned descendant outside the kill holds the pipes for its whole lifetime.
+                try
+                {
+                    await Task.WhenAll(waitForExit, stdoutTask, stderrTask)
+                        .WaitAsync(KillGrace, timeProvider, CancellationToken.None)
+                        .ConfigureAwait(false);
+                }
+                catch (TimeoutException)
+                {
+                }
             }
-            else
-            {
-                // Kill returns before descendants stop. Their inherited pipes reach EOF only once
-                // the killed tree has exited, so wait for both the root and the drains.
-                await waitForExit.ConfigureAwait(false);
-                await Task.WhenAll(stdoutTask, stderrTask).ConfigureAwait(false);
-            }
+
+            // Abandon reads that are still blocked on a descendant which outlived the kill; the
+            // disposed process streams fault them and both drains swallow that.
+            drains.Cancel();
 
             if (cancellationToken.IsCancellationRequested)
             {
                 throw;
             }
 
-            return new ExternalProcessResult(Snapshot(standardOutput), process.ExitCode, TimedOut: true);
+            return new ExternalProcessResult(
+                Snapshot(standardOutput),
+                waitForExit.IsCompletedSuccessfully ? process.ExitCode : -1,
+                TimedOut: true);
         }
 
         return new ExternalProcessResult(Snapshot(standardOutput), process.ExitCode, TimedOut: false);

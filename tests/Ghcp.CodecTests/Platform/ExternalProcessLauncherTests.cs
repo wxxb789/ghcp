@@ -196,70 +196,28 @@ public sealed class ExternalProcessLauncherTests
         }
     }
 
-    [Test, Timeout(10_000)]
+    [Test, Timeout(20_000)]
     public async Task ABackgroundDescendantHoldingThePipesIsBoundedByTheDeadline(CancellationToken ct)
     {
         var clock = new TimerObservingFakeTimeProvider();
         IExternalProcessLauncher launcher = CurrentLauncher(new ConfigPlatformEnvironment(), clock);
-        string directory = NewTempDirectory();
-        string pidFile = Path.Combine(directory, "child.pid");
+        OrphanTree? tree = null;
         Exception? bodyFailure = null;
 
         try
         {
-            // The script backgrounds a descendant that inherits stdout/stderr, writes the marker and exits.
-            // WaitForExitAsync then completes, but the drains block on the descendant until the deadline.
-            // The descendant writes the marker only after the parent has exited, so advancing the clock
-            // cannot race with WaitForExitAsync.
-            string marker = Path.Combine(directory, "ready");
-            bool windows = OperatingSystem.IsWindows();
-            string script = Path.Combine(directory, windows ? "background.cmd" : "background.sh");
-            (string fileName, string[] arguments) = windows
-                ? (Path.Combine(Environment.SystemDirectory, "cmd.exe"), new[] { "/d", "/c", script })
-                : ("/bin/sh", new[] { script });
+            // The root exits before the deadline and leaves an orphaned descendant that inherited
+            // stdout/stderr. WaitForExitAsync completes, but the drains block on the descendant. The
+            // descendant writes its marker only after its intermediate parent has exited, so the tree
+            // walk cannot find it and advancing the clock cannot race with WaitForExitAsync.
+            tree = OrphanTree.Create(NewTempDirectory(), rootOutlivesDeadline: false);
+            await tree.StartAsync(launcher, TimeSpan.FromSeconds(3), ct);
 
-            if (windows)
-            {
-                // cmd cannot report its own PID, so the descendant is PowerShell: it records its PID
-                // before signalling readiness, which lets the test own its lifetime after the deadline.
-                string descendantScript = Path.Combine(directory, "background.ps1");
-                File.WriteAllText(
-                    descendantScript,
-                    "$pidPath = $args[0]\n$readyPath = $args[1]\n[System.IO.File]::WriteAllText($pidPath, [string]$PID)\n[System.IO.File]::WriteAllText($readyPath, \"ready\")\nStart-Sleep -Seconds 5\n");
-                ExecutableScript.Write(
-                    script,
-                    "@echo off\r\nstart /b \"\" \"%SystemRoot%\\System32\\WindowsPowerShell\\v1.0\\powershell.exe\" -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \"%~sdp0background.ps1\" \"%~sdp0child.pid\" \"%~sdp0ready\"\r\nexit /b 0\r\n");
-            }
-            else
-            {
-                ExecutableScript.Write(
-                    script,
-                    $"#!/bin/sh\ncd '{directory}'\n(\n  sleep 1\n  echo ready > ready\n  sleep 5\n) &\necho $! > '{pidFile}'\nexit 0\n");
-            }
-
-            using var watcher = new FileSystemWatcher(directory);
-            var ready = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-            watcher.Created += (_, args) =>
-            {
-                if (string.Equals(args.Name, Path.GetFileName(marker), StringComparison.Ordinal))
-                {
-                    ready.TrySetResult();
-                }
-            };
-            watcher.EnableRaisingEvents = true;
-
-            Task<ExternalProcessResult> run = launcher.RunAsync(
-                fileName,
-                arguments,
-                TimeSpan.FromSeconds(3),
-                ct);
-            await Assert.That(clock.CreatedTimerCount).IsGreaterThan(0);
-
-            await ready.Task.WaitAsync(TimeSpan.FromSeconds(5), ct);
             clock.Advance(TimeSpan.FromSeconds(3));
-            ExternalProcessResult result = await run.WaitAsync(TimeSpan.FromSeconds(2), ct);
+            ExternalProcessResult result = await tree.Run.WaitAsync(TimeSpan.FromSeconds(5), ct);
 
             await Assert.That((result.TimedOut, result.ExitCode)).IsEqualTo((true, 0));
+            await Assert.That(tree.DescendantExited).IsFalse();
         }
         catch (Exception exception)
         {
@@ -268,13 +226,95 @@ public sealed class ExternalProcessLauncherTests
         }
         finally
         {
-            try
+            if (tree is not null)
             {
-                CleanupDirectory(directory, pidFile);
+                await StopAfterBodyAsync(tree, bodyFailure);
             }
-            catch (Exception) when (bodyFailure is not null)
+        }
+    }
+
+    [Test, Timeout(20_000)]
+    public async Task ATimedOutCallWaitsForTheKilledTreesPipes(CancellationToken ct)
+    {
+        var clock = new TimerObservingFakeTimeProvider();
+        IExternalProcessLauncher launcher = CurrentLauncher(new ConfigPlatformEnvironment(), clock);
+        OrphanTree? tree = null;
+        Exception? bodyFailure = null;
+
+        try
+        {
+            // The root is still running at the deadline, so the call kills it. The descendant that
+            // escaped the kill still holds the inherited pipes: the call must keep waiting for them
+            // instead of cancelling the drains and returning at the kill.
+            tree = OrphanTree.Create(NewTempDirectory(), rootOutlivesDeadline: true);
+            await tree.StartAsync(launcher, TimeSpan.FromSeconds(3), ct);
+
+            long sequence = clock.TimerSequence;
+            clock.Advance(TimeSpan.FromSeconds(3));
+
+            Task grace = clock.WaitForTimerAsync(ChildProcessRunner.KillGrace, sequence);
+            Task first = await Task.WhenAny(grace, tree.Run).WaitAsync(TimeSpan.FromSeconds(10), ct);
+            await Assert.That(ReferenceEquals(first, grace)).IsTrue()
+                .Because("the timed-out call must wait for the killed tree's pipes, not cancel them at the kill");
+            await Assert.That(tree.Run.IsCompleted).IsFalse();
+
+            await tree.ReleaseAsync(ct);
+            ExternalProcessResult result = await tree.Run.WaitAsync(TimeSpan.FromSeconds(5), ct);
+
+            await Assert.That(result.TimedOut).IsTrue();
+        }
+        catch (Exception exception)
+        {
+            bodyFailure = exception;
+            throw;
+        }
+        finally
+        {
+            if (tree is not null)
             {
-                // A cleanup failure must never mask the assertion that already failed.
+                await StopAfterBodyAsync(tree, bodyFailure);
+            }
+        }
+    }
+
+    [Test, Timeout(20_000)]
+    public async Task AnOrphanHoldingThePipesIsAbandonedAfterTheKillGrace(CancellationToken ct)
+    {
+        var clock = new TimerObservingFakeTimeProvider();
+        IExternalProcessLauncher launcher = CurrentLauncher(new ConfigPlatformEnvironment(), clock);
+        OrphanTree? tree = null;
+        Exception? bodyFailure = null;
+
+        try
+        {
+            // The orphan never releases the pipes. The call must give up at deadline + KillGrace
+            // instead of waiting for a descendant that the parent-PID walk cannot find.
+            tree = OrphanTree.Create(NewTempDirectory(), rootOutlivesDeadline: true);
+            await tree.StartAsync(launcher, TimeSpan.FromSeconds(3), ct);
+
+            long sequence = clock.TimerSequence;
+            clock.Advance(TimeSpan.FromSeconds(3));
+
+            Task grace = clock.WaitForTimerAsync(ChildProcessRunner.KillGrace, sequence);
+            Task first = await Task.WhenAny(grace, tree.Run).WaitAsync(TimeSpan.FromSeconds(10), ct);
+            await Assert.That(ReferenceEquals(first, grace)).IsTrue();
+
+            clock.Advance(ChildProcessRunner.KillGrace);
+            ExternalProcessResult result = await tree.Run.WaitAsync(TimeSpan.FromSeconds(5), ct);
+
+            await Assert.That(result.TimedOut).IsTrue();
+            await Assert.That(tree.DescendantExited).IsFalse();
+        }
+        catch (Exception exception)
+        {
+            bodyFailure = exception;
+            throw;
+        }
+        finally
+        {
+            if (tree is not null)
+            {
+                await StopAfterBodyAsync(tree, bodyFailure);
             }
         }
     }
@@ -641,79 +681,40 @@ public sealed class ExternalProcessLauncherTests
         return directory;
     }
 
-    private static void CleanupDirectory(string directory, string? pidFile = null)
+    private static async Task StopAfterBodyAsync(OrphanTree tree, Exception? bodyFailure)
     {
-        Process? descendant = null;
-        var deadline = Stopwatch.StartNew();
         try
         {
-            if (pidFile is not null
-                && File.Exists(pidFile)
-                && int.TryParse(File.ReadAllText(pidFile).Trim(), out int pid))
-            {
-                try
-                {
-                    descendant = Process.GetProcessById(pid);
-                }
-                catch (ArgumentException)
-                {
-                }
-                catch (InvalidOperationException)
-                {
-                }
-            }
-
-            if (descendant is not null)
-            {
-                try
-                {
-                    descendant.Kill(entireProcessTree: true);
-                }
-                catch (InvalidOperationException)
-                {
-                }
-                catch (Win32Exception)
-                {
-                }
-
-                if (!descendant.HasExited)
-                {
-                    int remaining = RemainingMilliseconds(deadline);
-                    if (remaining > 0)
-                    {
-                        descendant.WaitForExit(remaining);
-                    }
-                }
-            }
-
-            while (true)
-            {
-                try
-                {
-                    if (Directory.Exists(directory))
-                    {
-                        Directory.Delete(directory, recursive: true);
-                    }
-
-                    return;
-                }
-                catch (IOException exception) when (IsSharingViolation(exception)
-                    && RemainingMilliseconds(deadline) > 0)
-                {
-                    if (descendant is not null && !descendant.HasExited)
-                    {
-                        descendant.WaitForExit(RemainingMilliseconds(deadline));
-                    }
-                    else
-                    {
-                        Thread.Yield();
-                    }
-                }
-            }
+            await tree.StopAsync();
+            CleanupDirectory(tree.Directory);
         }
-        finally
+        catch (Exception) when (bodyFailure is not null)
         {
-            descendant?.Dispose();
+            // A cleanup failure must never mask the assertion that already failed.
+        }
+    }
+
+    private static void CleanupDirectory(string directory)
+    {
+        var deadline = Stopwatch.StartNew();
+        while (true)
+        {
+            try
+            {
+                if (Directory.Exists(directory))
+                {
+                    Directory.Delete(directory, recursive: true);
+                }
+
+                return;
+            }
+            catch (IOException exception) when (IsSharingViolation(exception)
+                && RemainingMilliseconds(deadline) > 0)
+            {
+                // A child that was just killed can still hold a handle inside the directory for a
+                // moment. Block briefly instead of spinning; the cleanup deadline bounds the retry.
+                Thread.Sleep(Math.Min(RemainingMilliseconds(deadline), 10));
+            }
         }
     }
 
