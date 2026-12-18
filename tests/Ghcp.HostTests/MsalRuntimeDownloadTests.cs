@@ -10,7 +10,6 @@ using Microsoft.AspNetCore.Hosting.Server;
 using Microsoft.AspNetCore.Hosting.Server.Features;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Time.Testing;
 
 namespace Ghcp.HostTests;
 
@@ -111,12 +110,15 @@ public sealed class MsalRuntimeDownloadTests
         await mock.StartAsync(ct);
         using ServiceProvider provider = CreateServices();
         using HttpClient client = provider.GetRequiredService<MsalRuntimeHttpClient>()();
-        var clock = new FakeTimeProvider();
-        var fetch = new MsalRuntimeDownload(client, clock, Origin(mock), timeout: TimeSpan.FromSeconds(1));
+        var clock = new ObservingFakeTimeProvider(DateTimeOffset.UnixEpoch);
+        TimeSpan timeout = TimeSpan.FromSeconds(1);
+        var fetch = new MsalRuntimeDownload(client, clock, Origin(mock), timeout: timeout);
         using var body = new MemoryStream();
         using var cancelled = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        long sequence = clock.TimerSequence;
         Task pending = fetch.FetchAsync(body, notice: null, cancelled.Token);
         await started.Task.WaitAsync(ct);
+        await clock.WaitForTimerAsync(timeout, sequence).WaitAsync(ct);
         if (cancel)
         {
             await cancelled.CancelAsync();
@@ -124,12 +126,45 @@ public sealed class MsalRuntimeDownloadTests
         }
         else
         {
-            clock.Advance(TimeSpan.FromSeconds(1) - TimeSpan.FromTicks(1));
+            clock.Advance(timeout - TimeSpan.FromTicks(1));
             await Assert.That(pending.IsCompleted).IsFalse();
             clock.Advance(TimeSpan.FromTicks(1));
             var error = await Assert.That(async () => await pending).Throws<MsalRuntimeDownloadException>();
             await Assert.That(error!.Message).IsEqualTo("could not read package: timeout");
         }
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task DeadlineAbortEndingTheStalledResponseIsClassifiedAsTimeout(CancellationToken ct)
+    {
+        var stalled = new ResponseEndedOnCancellationStream();
+        using var client = new HttpClient(new StalledResponseHandler(stalled));
+        var clock = new ObservingFakeTimeProvider(DateTimeOffset.UnixEpoch);
+        TimeSpan timeout = TimeSpan.FromSeconds(1);
+        var fetch = new MsalRuntimeDownload(client, clock, new Uri("http://127.0.0.1/package"), timeout: timeout);
+        long sequence = clock.TimerSequence;
+        Task pending = fetch.FetchAsync(Stream.Null, notice: null, ct);
+        await stalled.ReadStarted.WaitAsync(ct);
+        await clock.WaitForTimerAsync(timeout, sequence).WaitAsync(ct);
+        clock.Advance(timeout);
+        var error = await Assert.That(async () => await pending).Throws<MsalRuntimeDownloadException>();
+        await Assert.That(error!.Message).IsEqualTo("could not read package: timeout");
+        await Assert.That(Chain(error).OfType<HttpIOException>()
+            .Any(item => item.HttpRequestError == HttpRequestError.ResponseEnded)).IsTrue();
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task CallerCancellationEndingTheStalledResponseIsReportedAsCancellation(CancellationToken ct)
+    {
+        var stalled = new ResponseEndedOnCancellationStream();
+        using var client = new HttpClient(new StalledResponseHandler(stalled));
+        var fetch = new MsalRuntimeDownload(
+            client, new ObservingFakeTimeProvider(DateTimeOffset.UnixEpoch), new Uri("http://127.0.0.1/package"));
+        using var cancelled = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        Task pending = fetch.FetchAsync(Stream.Null, notice: null, cancelled.Token);
+        await stalled.ReadStarted.WaitAsync(ct);
+        await cancelled.CancelAsync();
+        await Assert.That(async () => await pending).Throws<OperationCanceledException>();
     }
 
     [Test, Timeout(10_000)]
@@ -182,4 +217,58 @@ public sealed class MsalRuntimeDownloadTests
 
     private static Uri Origin(WebApplication mock) =>
         new(mock.Services.GetRequiredService<IServer>().Features.Get<IServerAddressesFeature>()!.Addresses.Single());
+
+    private sealed class StalledResponseHandler(Stream body) : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(
+            HttpRequestMessage request, CancellationToken cancellationToken) =>
+            Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = new StreamContent(body) });
+    }
+
+    private sealed class ResponseEndedOnCancellationStream : Stream
+    {
+        private readonly TaskCompletionSource readStarted =
+            new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        internal Task ReadStarted => readStarted.Task;
+
+        public override bool CanRead => true;
+
+        public override bool CanSeek => false;
+
+        public override bool CanWrite => false;
+
+        public override long Length => throw new NotSupportedException();
+
+        public override long Position
+        {
+            get => throw new NotSupportedException();
+            set => throw new NotSupportedException();
+        }
+
+        public override async ValueTask<int> ReadAsync(
+            Memory<byte> buffer, CancellationToken cancellationToken = default)
+        {
+            readStarted.TrySetResult();
+            var stopped = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            using (cancellationToken.Register(() => stopped.TrySetResult()))
+            {
+                await stopped.Task.ConfigureAwait(false);
+            }
+
+            throw new HttpIOException(HttpRequestError.ResponseEnded, "stalled response ended on abort");
+        }
+
+        public override int Read(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+
+        public override void Flush()
+        {
+        }
+
+        public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
+
+        public override void SetLength(long value) => throw new NotSupportedException();
+
+        public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+    }
 }

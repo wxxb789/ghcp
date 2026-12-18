@@ -455,7 +455,7 @@ public sealed class MsalRuntimeProvisionerTests
                 closedPort = ((IPEndPoint)listener.LocalEndpoint).Port;
             }
 
-            var clock = new FakeTimeProvider();
+            var clock = new ObservingFakeTimeProvider(DateTimeOffset.UnixEpoch);
             MsalRuntimeProvisioner Create(Uri primary, Uri fallback, TimeSpan? fetchTimeout = null) => new(
                 appDirectory,
                 () => clients.GetRequiredService<MsalRuntimeHttpClient>()(),
@@ -481,8 +481,10 @@ public sealed class MsalRuntimeProvisionerTests
             using var stalled = Create(new Uri(mock.FeedUrl(false)), new Uri(mock.FeedUrl(true)));
             var requested = new TaskCompletionSource<MockNuGetRequest>(TaskCreationOptions.RunContinuationsAsynchronously);
             mock.Feed.Recorded += request => requested.TrySetResult(request);
+            long sequence = clock.TimerSequence;
             Task<M365BrokerResult<M365BackendInstallState>> stalledTask = stalled.InstallAsync(null, ct).AsTask();
             await requested.Task.WaitAsync(ct);
+            await clock.WaitForTimerAsync(TimeSpan.FromSeconds(1), sequence).WaitAsync(ct);
             clock.Advance(TimeSpan.FromSeconds(1));
             M365BrokerResult<M365BackendInstallState> timedOut = await stalledTask.WaitAsync(ct);
             await Assert.That(timedOut.Failure?.Class).IsEqualTo(M365FailureClass.Unavailable);

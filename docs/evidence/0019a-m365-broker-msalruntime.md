@@ -318,6 +318,29 @@ the earlier round's counts: `CI=false NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTO
 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet fsi build.fsx gate` exited 0 with 21/21 checks passing, 324 self-tests,
 888 CodecTests each in JIT and NativeAOT, 417 HostTests, and 24 smoke checks.
 
+## CI flake fix: deadline classification (2026-12-18)
+
+The linux-x64 gate on PR #13 head `a435b99` failed once in
+`Ghcp.HostTests.MsalRuntimeDownloadTests.StalledBodyObservesDeadlineAndCallerCancellation(False)`. Reproduced on
+Linux (`mcr.microsoft.com/dotnet/sdk:11.0`, non-root, pinned cores) before any change: 2 of 60 full `Ghcp.HostTests`
+runs and 15 of 1800 class-scoped runs failed the same row, with the stalled body's abort surfacing
+`could not read package: length-mismatch` or `connection-reset` instead of `timeout`. The deadline had fired; the
+transport symptom of the abort won the classification race. This was not a lost `FakeTimeProvider` advance: the
+failing runs completed in ~150 ms, and `CancellationTokenSource(delay, provider)` registers its timer at construction.
+
+`MsalRuntimeDownload.FetchAsync` now classifies any failure observed after the deadline token fires as
+`could not read package: timeout` (inner exception kept), and any failure observed after caller cancellation as
+`OperationCanceledException` carrying the caller token, so an abort-induced `ResponseEnded`/reset symptom is no
+longer misreported as a download failure. The deterministic rows
+`DeadlineAbortEndingTheStalledResponseIsClassifiedAsTimeout` and
+`CallerCancellationEndingTheStalledResponseIsReportedAsCancellation` drive a stalled response that throws
+`HttpIOException(ResponseEnded)` on cancellation; both failed before the product change (wrapped as
+`length-mismatch`) and pass after it. The stalled-body row and its 0019a siblings (provisioner, broker, operation)
+now wait for the `ObservingFakeTimeProvider`/`TimerObservingClock` timer registration before advancing the clock.
+
+After the fix: 1800 class-scoped Linux runs and 600 more on the final tree passed with 0 failures; the final
+`Ghcp.HostTests` Linux run was `total: 436`, `succeeded: 397`, `failed: 0`, `skipped: 39`.
+
 ## Mutation proofs
 
 One mutation per run on merge commit `4bf5f6e7bcb7c97de2b58d5ce098624818f02e06` (the ten `ci1-*` rows on commit

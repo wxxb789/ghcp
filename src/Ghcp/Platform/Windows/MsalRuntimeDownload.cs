@@ -126,6 +126,14 @@ internal sealed class MsalRuntimeDownload(
         {
             throw;
         }
+        catch (Exception ex) when (cancellationToken.IsCancellationRequested)
+        {
+            throw new OperationCanceledException("MSALRuntime fetch cancelled.", ex, cancellationToken);
+        }
+        catch (Exception ex) when (deadline.IsCancellationRequested)
+        {
+            throw new MsalRuntimeDownloadException(FailurePrefix + KindTimeout, ex);
+        }
         catch (MsalRuntimeDownloadException)
         {
             throw;

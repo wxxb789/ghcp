@@ -231,7 +231,7 @@ public sealed class MsalRuntimeBrokerTests
     {
         var abi = new FakeMsalRuntimeAbi();
         var provisioner = new FakeMsalRuntimeProvisioner();
-        var clock = new FakeTimeProvider();
+        var clock = new TimerObservingClock();
         const string home = "oid.tenant";
         int shutdownCalls;
         using (var broker = NewBroker(abi, provisioner, clock))
@@ -257,8 +257,10 @@ public sealed class MsalRuntimeBrokerTests
             int parametersBefore = abi.ReleaseAuthParametersCalls;
             int asyncBefore = abi.ReleaseAsyncHandleCalls;
             int resultsBefore = abi.ReleaseAuthResultCalls;
+            long sequence = clock.TimerSequence;
             Task<M365BrokerResult<M365BrokerToken>> pending = broker.AcquireSilentAsync(home, ct).AsTask();
             await pendingAdded.Task.WaitAsync(ct);
+            await clock.WaitForTimerAsync(Call, sequence).WaitAsync(ct);
             nint cookie = abi.PendingCookie(StartKind.AcquireTokenSilently);
             clock.Advance(Call);
             M365BrokerResult<M365BrokerToken> timedOut = await pending.WaitAsync(ct);
@@ -315,13 +317,15 @@ public sealed class MsalRuntimeBrokerTests
     public async Task DiscoverAccountsDeadlineIsThirtySecondsAndCancelsPublishedHandle(CancellationToken ct)
     {
         var abi = new FakeMsalRuntimeAbi();
-        var clock = new FakeTimeProvider();
+        var clock = new TimerObservingClock();
         abi.Script(StartKind.DiscoverAccounts).Hold = true;
         var pendingAdded = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         abi.PendingAdded = () => pendingAdded.TrySetResult();
         using var broker = NewBroker(abi, new FakeMsalRuntimeProvisioner(), clock);
+        long sequence = clock.TimerSequence;
         Task<M365BrokerResult<IReadOnlyList<M365BrokerAccount>>> running = broker.ListAccountsAsync(ct).AsTask();
         await pendingAdded.Task.WaitAsync(ct);
+        await clock.WaitForTimerAsync(Call, sequence).WaitAsync(ct);
         nint handle = abi.PendingHandle(StartKind.DiscoverAccounts);
         nint cookie = abi.PendingCookie(StartKind.DiscoverAccounts);
         clock.Advance(Call - TimeSpan.FromTicks(1));
@@ -348,15 +352,17 @@ public sealed class MsalRuntimeBrokerTests
     public async Task AcquireTokenSilentlyDeadlineIsThirtySecondsAndCancelsPublishedHandle(CancellationToken ct)
     {
         var abi = new FakeMsalRuntimeAbi();
-        var clock = new FakeTimeProvider();
+        var clock = new TimerObservingClock();
         using var broker = NewBroker(abi, new FakeMsalRuntimeProvisioner(), clock);
         await broker.ListAccountsAsync(ct);
         int asyncBaseline = abi.ReleaseAsyncHandleCalls;
         abi.Script(StartKind.AcquireTokenSilently).Hold = true;
         var pendingAdded = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         abi.PendingAdded = () => pendingAdded.TrySetResult();
+        long sequence = clock.TimerSequence;
         Task<M365BrokerResult<M365BrokerToken>> running = broker.AcquireSilentAsync("oid.tenant", ct).AsTask();
         await pendingAdded.Task.WaitAsync(ct);
+        await clock.WaitForTimerAsync(Call, sequence).WaitAsync(ct);
         nint cookie = abi.PendingCookie(StartKind.AcquireTokenSilently);
         clock.Advance(Call - TimeSpan.FromTicks(1));
         await Assert.That(running.IsCompleted).IsFalse();
@@ -379,13 +385,15 @@ public sealed class MsalRuntimeBrokerTests
     public async Task SignInInteractivelyDeadlineIsOneHundredTwentySecondsAndCancels(CancellationToken ct)
     {
         var abi = new FakeMsalRuntimeAbi();
-        var clock = new FakeTimeProvider();
+        var clock = new TimerObservingClock();
         abi.Script(StartKind.SignInInteractively).Hold = true;
         var pendingAdded = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         abi.PendingAdded = () => pendingAdded.TrySetResult();
         using var broker = NewBroker(abi, new FakeMsalRuntimeProvisioner(), clock);
+        long sequence = clock.TimerSequence;
         Task<M365BrokerResult<M365BrokerToken>> running = broker.SignInAsync(null, "hint@example.test", ct).AsTask();
         await pendingAdded.Task.WaitAsync(ct);
+        await clock.WaitForTimerAsync(SignIn, sequence).WaitAsync(ct);
         nint cookie = abi.PendingCookie(StartKind.SignInInteractively);
         clock.Advance(SignIn - TimeSpan.FromTicks(1));
         await Assert.That(running.IsCompleted).IsFalse();
@@ -407,15 +415,17 @@ public sealed class MsalRuntimeBrokerTests
     public async Task AcquireTokenInteractivelyDeadlineIsOneHundredTwentySecondsAndCancels(CancellationToken ct)
     {
         var abi = new FakeMsalRuntimeAbi();
-        var clock = new FakeTimeProvider();
+        var clock = new TimerObservingClock();
         using var broker = NewBroker(abi, new FakeMsalRuntimeProvisioner(), clock);
         M365BrokerAccount account = (await broker.ListAccountsAsync(ct)).Value!.Single();
         int asyncBaseline = abi.ReleaseAsyncHandleCalls;
         abi.Script(StartKind.AcquireTokenInteractively).Hold = true;
         var pendingAdded = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         abi.PendingAdded = () => pendingAdded.TrySetResult();
+        long sequence = clock.TimerSequence;
         Task<M365BrokerResult<M365BrokerToken>> running = broker.SignInAsync(account, null, ct).AsTask();
         await pendingAdded.Task.WaitAsync(ct);
+        await clock.WaitForTimerAsync(SignIn, sequence).WaitAsync(ct);
         nint cookie = abi.PendingCookie(StartKind.AcquireTokenInteractively);
         clock.Advance(SignIn - TimeSpan.FromTicks(1));
         await Assert.That(running.IsCompleted).IsFalse();
@@ -475,7 +485,7 @@ public sealed class MsalRuntimeBrokerTests
     public async Task FourAbandonedCallsDisableUntilRestartAndSkipShutdownOnDispose(CancellationToken ct)
     {
         var abi = new FakeMsalRuntimeAbi();
-        var clock = new FakeTimeProvider();
+        var clock = new TimerObservingClock();
         var provisioner = new FakeMsalRuntimeProvisioner();
         abi.Script(StartKind.DiscoverAccounts).Hold = true;
         using (var broker = NewBroker(abi, provisioner, clock))
@@ -484,8 +494,10 @@ public sealed class MsalRuntimeBrokerTests
             {
                 var pendingAdded = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
                 abi.PendingAdded = () => pendingAdded.TrySetResult();
+                long sequence = clock.TimerSequence;
                 Task<M365BrokerResult<IReadOnlyList<M365BrokerAccount>>> running = broker.ListAccountsAsync(ct).AsTask();
                 await pendingAdded.Task.WaitAsync(ct);
+                await clock.WaitForTimerAsync(Call, sequence).WaitAsync(ct);
                 clock.Advance(Call);
                 M365BrokerResult<IReadOnlyList<M365BrokerAccount>> result = await running.WaitAsync(ct);
                 await Assert.That(result.Failure?.Class).IsEqualTo(M365FailureClass.Timeout);
@@ -591,7 +603,7 @@ public sealed class MsalRuntimeBrokerTests
                 new TestAccount("oid.two", "two@example.test", "env.two"),
             ],
         };
-        var clock = new FakeTimeProvider();
+        var clock = new TimerObservingClock();
         abi.Script(StartKind.DiscoverAccounts).Hold = true;
         var pendingAdded = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         abi.PendingAdded = () => pendingAdded.TrySetResult();
@@ -607,8 +619,10 @@ public sealed class MsalRuntimeBrokerTests
             }
         };
         using var broker = NewBroker(abi, new FakeMsalRuntimeProvisioner(), clock);
+        long sequence = clock.TimerSequence;
         Task<M365BrokerResult<IReadOnlyList<M365BrokerAccount>>> running = broker.ListAccountsAsync(ct).AsTask();
         await pendingAdded.Task.WaitAsync(ct);
+        await clock.WaitForTimerAsync(Call, sequence).WaitAsync(ct);
         Task callback = Task.Run(() => abi.CompletePending(StartKind.DiscoverAccounts), ct);
         await userEntered.Task.WaitAsync(ct);
         clock.Advance(Call);

@@ -92,6 +92,7 @@ public sealed class MsalRuntimeOperationTests
         harness.Abi.CancelRelease = () => cancelRelease.Wait();
         Task<M365BrokerResult<string>> running = harness.Run(ct);
         await pendingAdded.Task.WaitAsync(ct);
+        await harness.Clock.WaitForTimerAsync(Timeout).WaitAsync(ct);
         Task advance = Task.Run(() => harness.Clock.Advance(Timeout), ct);
         await cancelEntered.Task.WaitAsync(ct);
         nint callback = harness.Abi.PendingCallback(harness.Kind);
