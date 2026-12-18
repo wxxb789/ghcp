@@ -1,5 +1,5 @@
-commit: 9fac670a103b725aa61c3117e5d09b15bfefdd4d
+commit: e1029e1dbeb0fc4283aced94e94988fe5a813657
 command: CI=false NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet fsi build.fsx self-test --filter deprecated-field-guard.pass
-restored: .harness/DeprecatedFieldGuard.fs:158
+restored: .harness/DeprecatedFieldGuard.fs:169
 PASS deprecated-field-guard.pass (0 findings)
 SELF-TEST: PASS (1 cases)

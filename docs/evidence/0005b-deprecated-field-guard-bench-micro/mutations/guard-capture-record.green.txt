@@ -1,5 +1,5 @@
-commit: cc6f064c208dc80c662ef86f265f287afafbc133
+commit: e1029e1dbeb0fc4283aced94e94988fe5a813657
 command: CI=false NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet fsi build.fsx self-test --filter deprecated-field-guard.fail-capture-record
-restored: .harness/DeprecatedFieldGuard.fs:277
+restored: .harness/DeprecatedFieldGuard.fs:279
 PASS deprecated-field-guard.fail-capture-record (1 files, 0 requests, DEPRECATED.capture-record)
 SELF-TEST: PASS (1 cases)

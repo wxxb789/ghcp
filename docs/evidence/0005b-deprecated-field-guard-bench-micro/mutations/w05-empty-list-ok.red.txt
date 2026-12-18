@@ -1,0 +1,7 @@
+commit: e1029e1dbeb0fc4283aced94e94988fe5a813657
+command: CI=false NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet fsi build.fsx self-test --filter deprecated-field-guard.list-no-entries
+mutation: .harness/DeprecatedFieldGuard.fs:95
+-                 | None when rules.Count = 0 -> Error(invalid "the list has no entries, so no field was checked")
++                 | None when false -> Error(invalid "the list has no entries, so no field was checked")
+FAIL deprecated-field-guard.list-no-entries (1 files, 1 requests, 0 findings)
+SELF-TEST: FAIL

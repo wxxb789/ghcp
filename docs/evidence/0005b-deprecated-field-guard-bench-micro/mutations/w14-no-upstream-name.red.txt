@@ -1,0 +1,7 @@
+commit: e1029e1dbeb0fc4283aced94e94988fe5a813657
+command: CI=false NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet fsi build.fsx self-test --filter deprecated-field-guard.fail-bench-scenario
+mutation: .harness/DeprecatedFieldGuard.fs:175
+-                 || name = "upstream." + wire + ".json")
++                 || false)
+FAIL deprecated-field-guard.fail-bench-scenario (DEPRECATED.no-files tests/**/Fixtures/**/*.out.<wire>.json; bench/scenarios/**/upstream.<wire>.json:0 scanned no files, so the guard proved nothing)
+SELF-TEST: FAIL

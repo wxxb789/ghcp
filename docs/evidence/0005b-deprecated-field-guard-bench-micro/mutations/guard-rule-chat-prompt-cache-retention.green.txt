@@ -1,5 +1,5 @@
-commit: cc6f064c208dc80c662ef86f265f287afafbc133
+commit: e1029e1dbeb0fc4283aced94e94988fe5a813657
 command: CI=false NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet fsi build.fsx self-test --filter deprecated-field-guard.fail-rule-chat-prompt-cache-retention
-restored: .harness/DeprecatedFieldGuard.fs:152
+restored: .harness/DeprecatedFieldGuard.fs:153
 PASS deprecated-field-guard.fail-rule-chat-prompt-cache-retention (DEPRECATED.listed-field)
 SELF-TEST: PASS (1 cases)

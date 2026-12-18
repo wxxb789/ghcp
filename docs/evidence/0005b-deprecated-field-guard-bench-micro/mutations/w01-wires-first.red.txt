@@ -1,0 +1,7 @@
+commit: e1029e1dbeb0fc4283aced94e94988fe5a813657
+command: CI=false NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet fsi build.fsx self-test --filter deprecated-field-guard.list-wire-missing
+mutation: .harness/DeprecatedFieldGuard.fs:76
+-                     for wire in wires do
++                     for wire in List.truncate 1 wires do
+FAIL deprecated-field-guard.list-wire-missing (1 files, 1 requests, 0 findings)
+SELF-TEST: FAIL

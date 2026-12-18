@@ -1,0 +1,7 @@
+commit: e1029e1dbeb0fc4283aced94e94988fe5a813657
+command: CI=false NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet fsi build.fsx self-test --filter deprecated-field-guard.fail-file-invalid
+mutation: .harness/DeprecatedFieldGuard.fs:205
+-             use document = JsonDocument.Parse(File.ReadAllText(Path.Combine(root, relativePath)))
++             use document = (try JsonDocument.Parse(File.ReadAllText(Path.Combine(root, relativePath))) with _ -> JsonDocument.Parse "{}")
+FAIL deprecated-field-guard.fail-file-invalid (0 findings)
+SELF-TEST: FAIL

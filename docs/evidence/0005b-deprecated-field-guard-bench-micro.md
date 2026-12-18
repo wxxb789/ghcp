@@ -11,7 +11,11 @@ cores). Fix round 1 is committed as `cc6f064c208dc80c662ef86f265f287afafbc133` o
 commit. Fix round 2 is committed as `a168662b46f018bf8f90185bd31abe70d41650aa`; `guard-array-first-only`
 was recorded on that commit. Fix round 3 is committed as `aa1d67788ad1ce02bcad8fc5fd236216413bd4a2`;
 the three evidence-round mutation rows were recorded on that commit, and the gate block below was
-refreshed on the evidence tree (uncommitted log and doc additions).
+refreshed on the evidence tree (uncommitted log and doc additions). Fix round 4 is committed as
+`e1029e1dbeb0fc4283aced94e94988fe5a813657`; the fifteen guard rows were re-recorded there because
+the guard refactor moved their target lines, the fourteen weakening rows (`w01`-`w30`) were recorded
+on that commit, and the gate block below was refreshed on the evidence tree (uncommitted log and doc
+additions).
 
 ## OpenAI deprecation citation
 
@@ -48,8 +52,9 @@ at least one file from each source).
 | Captures, empty directory | `dotnet fsi build.fsx deprecated-field-guard --captures .harness/fixtures/deprecated-field-guard/fail-empty` | exit 1, `DEPRECATED.no-files` |
 
 `self-test` reports the four contract cases plus one planted fail case per listed rule, the
-malformed-record case, the two-fields case, the captures coverage case and the captures-outside-repository case (327
-cases in total):
+malformed-record case, the two-fields case, the list-validation cases, the bench-scenario and
+unreadable-fixture scope cases, the mixed/empty/missing-directory/messages capture cases, the
+captures coverage case and the captures-outside-repository case (341 cases in total):
 
 ```text
 PASS deprecated-field-guard.fail-fixture (DEPRECATED.listed-field)
@@ -64,9 +69,21 @@ PASS deprecated-field-guard.fail-rule-chat-message-function-call (DEPRECATED.lis
 PASS deprecated-field-guard.fail-rule-chat-function-role (DEPRECATED.listed-field)
 PASS deprecated-field-guard.fail-rule-chat-prompt-cache-retention (DEPRECATED.listed-field)
 PASS deprecated-field-guard.fail-two-fields (2 findings: DEPRECATED.listed-field)
+PASS deprecated-field-guard.list-entry-invalid (0 files, 0 requests, DEPRECATED.list-invalid .harness/deprecated-fields.json:0 a chat entry has no id, path or action)
+PASS deprecated-field-guard.list-wire-missing (0 files, 0 requests, DEPRECATED.list-invalid .harness/deprecated-fields.json:0 wires.messages is missing or is not an array)
+PASS deprecated-field-guard.list-no-entries (0 files, 0 requests, DEPRECATED.list-invalid .harness/deprecated-fields.json:0 the list has no entries, so no field was checked)
+PASS deprecated-field-guard.list-responses-rule (1 files, 1 requests, DEPRECATED.listed-field requests-1.jsonl:0 legacy is on the responses deprecated-field list (r); action 400)
+PASS deprecated-field-guard.list-wires-not-object (0 files, 0 requests, DEPRECATED.list-invalid .harness/deprecated-fields.json:0 wires is missing or is not an object)
+PASS deprecated-field-guard.list-wire-not-array (0 files, 0 requests, DEPRECATED.list-invalid .harness/deprecated-fields.json:0 wires.chat is missing or is not an array)
+PASS deprecated-field-guard.list-malformed (0 files, 0 requests, DEPRECATED.list-invalid .harness/deprecated-fields.json:0 't' is an invalid start of a property name. Expected a '"'. LineNumber: 0 | BytePositionInLine: 1.)
+PASS deprecated-field-guard.list-missing (0 files, 0 requests, DEPRECATED.list-missing .harness/deprecated-fields.json:0 the per-wire deprecated-field list is missing, so no field was checked)
+PASS deprecated-field-guard.fail-bench-scenario (DEPRECATED.listed-field bench/scenarios/s9/upstream.chat.json:0 max_tokens is on the chat deprecated-field list (chat-max-tokens); action upgrade -> max_completion_tokens)
+PASS deprecated-field-guard.fail-file-invalid (DEPRECATED.file-invalid tests/Ghcp.CodecTests/Fixtures/CopilotChatWire/case.out.chat.json:0 expected-upstream file is not a JSON document: 't' is an invalid start of a property name. Expected a '"'. LineNumber: 0 | BytePositionInLine: 1.)
+PASS deprecated-field-guard.fail-capture-mixed (2 files, 6 requests, DEPRECATED.listed-field requests-2.jsonl:0 max_tokens is on the chat deprecated-field list (chat-max-tokens); action upgrade -> max_completion_tokens; DEPRECATED.listed-field requests-1.jsonl:0 max_tokens is on the chat deprecated-field list (chat-max-tokens); action upgrade -> max_completion_tokens; DEPRECATED.capture-body requests-1.jsonl:4 a chat request was captured without a body, so it could not be checked; DEPRECATED.capture-body requests-1.jsonl:5 a captured chat request body is not JSON: 'x' is an invalid start of a property name. Expected a '"'. LineNumber: 0 | BytePositionInLine: 1.)
+PASS deprecated-field-guard.fail-capture-messages (1 files, 1 requests, 0 findings)
 PASS deprecated-field-guard.captures-coverage (after test missing=[smoke]; after both missing=[]; test 1 capture files >= 1, smoke 1 capture files >= 1)
 PASS deprecated-field-guard.list-outside-repo (1 files, 1 requests, DEPRECATED.listed-field)
-SELF-TEST: PASS (327 cases)
+SELF-TEST: PASS (341 cases)
 ```
 
 The `pass` tree holds a clean `out.chat.json`, the S1 scenario pair whose oracle carries `max_tokens` and
@@ -83,7 +100,16 @@ so a matcher that skips any rule fails its case; the nested fixtures stay out of
 `fail-capture-record` carries a valid first line and a malformed second line and requires
 `DEPRECATED.capture-record` at line 2. The list always resolves from the harness repository root, so
 `list-outside-repo` points captures mode at a temp directory outside the repository and still gets
-the `chat-max-tokens` finding.
+the `chat-max-tokens` finding. The r4 fixtures cover the list-validation paths (`lists/L1-entry-no-action.json`
+through `lists/L7-malformed.json` and a missing list; L4 with `fail-list-responses` proves a non-chat
+`responses` rule is read and its `/responses` capture routed), `fail-bench-scenario` (one
+`bench/scenarios/s9/upstream.chat.json` listed-field file beside ignored `tests/.../Cases` and
+`.../Fixtures/.../bin` copies), `fail-file-invalid` (`{truncated` under `tests/**/Fixtures/**`),
+`fail-capture-mixed` (five-line `requests-1.jsonl` with a query-string chat path, `/responses`,
+`/v1/messages`, a missing body and an invalid body, plus nested `nested/suite/requests-2.jsonl`;
+expects 2 files, 6 requests and the exact four findings), `fail-capture-messages` (`/models`
+ignored, `/messages` routed), and `fail-empty` as an empty captures directory and a missing
+directory, both requiring `DEPRECATED.no-files`.
 
 ## Part B3 - `bench micro`
 
@@ -120,40 +146,43 @@ cold invocation pays first-call costs. A `--filter` that leaves no threshold row
 `SKIP <case> (filtered out)` for each row, then `FAIL micro.filter-empty` and exits 1; a partial filter
 prints `SKIP` for the omitted row and judges the measured one.
 
-## Gate (`gate --json`, exit 0)
+## Gate (`gate`, exit 0)
 
-Command: `CI=false NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet fsi build.fsx gate --json`
-on `aa1d67788ad1ce02bcad8fc5fd236216413bd4a2` plus the evidence-round log and doc additions
+Command: `CI=false NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet fsi build.fsx gate`
+on `e1029e1dbeb0fc4283aced94e94988fe5a813657` plus the evidence-round log and doc additions
 (uncommitted).
 
 ```text
-PASS build | Release, warnaserror, locked restore
-PASS format | no formatting changes
-PASS harness-compile | harness compiled for net10.0 with no targeting-pack download (SDK 11.0.101 (pinned .NET 10 SDK 10.0.405 is not installed on this host); ref pack 10.0.16)
-PASS loc-guard | 0 findings, 457 source files
-PASS naming-guard | 0 findings, 401 C# files
-PASS platform-guard | 0 findings
-PASS slice-deps-guard | 0 findings
-PASS workflow-guard | 0 findings
-PASS filetype-guard | 0 findings
-PASS lockfile-guard | 0 findings
-PASS dependency-guard | 0 findings
-PASS secret-log-guard | 0 findings
-PASS trust-guard | 0 findings, 398 C# files
-PASS egress-guard | 0 findings, 4 files under tests/
-PASS evidence-guard | 0 findings, evidence base fcdd0d46c1e3adf811e495cef3c4ce84c6afb9c8 (source origin/main, ref a2763737eb3eae0fd5d37dea5a2f3daf9fe44102); 6 canonical table(s); 320 red row(s); INFO 0 rows accepted via HEAD-line fallback; INFO shared-signature C3-no-tree-kill, I3-parent-only-kill; INFO shared-signature guard-accepts-listed, guard-fixture-first-file-only
-PASS deprecated-field-guard | 0 findings, 112 expected-upstream files
-PASS secrets | no leaks
-PASS self-test | 327 guard cases
-PASS test | codec: 867 tests, 0 failed (egress: 0 violations, 2 loopback connects, 0 pending, self-check passed); host: 379 tests, 0 failed (egress: 0 violations, 149 loopback connects, 0 pending, self-check passed)
-PASS test-aot | JIT 867 tests/0 failed; AOT 867 tests/0 failed (35.65 MB); jit egress: 0 violations, 2 loopback connects, 0 pending, self-check passed; aot egress: 0 violations, 2 loopback connects, 0 pending, self-check passed
-PASS test-egress | 30 cases, 0 failed (default mode)
-PASS smoke | 27 smoke checks
-PASS deprecated-field-guard-captures | 0 findings, 34 capture files, 15 upstream requests (test 31 capture files >= 1, smoke 3 capture files >= 1)
+PASS  Build solution (Release, warnaserror) (Release, warnaserror, locked restore) [41.43s]
+PASS  dotnet format --verify-no-changes (no formatting changes) [40.44s]
+PASS  Harness compiles for net10.0 without a ref-pack download (harness compiled for net10.0 with no targeting-pack download (SDK 11.0.101 (pinned .NET 10 SDK 10.0.405 is not installed on this host); ref pack 10.0.16)) [9.19s]
+PASS  LOC cap and ratchet (0 findings, 457 source files) [0.24s]
+PASS  Naming rules R1-R7 (0 findings, 401 C# files) [0.41s]
+PASS  Platform boundaries (R9) (0 findings) [0.21s]
+PASS  Cross-slice references allowlisted (0 findings) [2.35s]
+PASS  CI workflows: SHA pins, permissions, telemetry, RID set, SDK pin (0 findings) [0.04s]
+PASS  No scripts or build output tracked (0 findings) [0.07s]
+PASS  Lock files, feeds, no IL suppression, no TestHost in codec tests (0 findings) [0.19s]
+PASS  No Microsoft.Identity.Client dependencies (0 findings) [0.20s]
+PASS  No secret words in log templates (0 findings) [0.30s]
+PASS  Upstream trust bans and allowlists (0 findings, 398 C# files) [0.44s]
+PASS  Every TUnit test project references the egress detector (0 findings, 4 files under tests/) [0.03s]
+PASS  Mutation evidence guard and goal lifecycle (0 findings, evidence base fcdd0d46c1e3adf811e495cef3c4ce84c6afb9c8 (source origin/main, ref a2763737eb3eae0fd5d37dea5a2f3daf9fe44102); 6 canonical table(s); 334 red row(s); INFO 0 rows accepted via HEAD-line fallback; INFO shared-signature C3-no-tree-kill, I3-parent-only-kill; INFO shared-signature guard-accepts-listed, guard-fixture-first-file-only; INFO shared-signature w01-wires-first, w04-wire-missing-ignored; INFO shared-signature w14-no-upstream-name, w15-no-bench-tree; INFO shared-signature w21-responses-off, w22-messages-off) [1.84s]
+PASS  Deprecated fields absent from expected-upstream fixtures (0 findings, 112 expected-upstream files) [0.10s]
+PASS  gitleaks over the tracked tree (no leaks) [7.22s]
+PASS  Guard self-tests (fixtures, scanner, bench compare/report) (341 guard cases) [30.54s]
+PASS  JIT tests (CodecTests, HostTests) (codec: 867 tests, 0 failed (egress: 0 violations, 2 loopback connects, 0 pending, self-check passed); host: 379 tests, 0 failed (egress: 0 violations, 149 loopback connects, 0 pending, self-check passed)) [25.75s]
+PASS  NativeAOT codec tests (same count as JIT) (JIT 867 tests/0 failed; AOT 867 tests/0 failed (35.65 MB); jit egress: 0 violations, 2 loopback connects, 0 pending, self-check passed; aot egress: 0 violations, 2 loopback connects, 0 pending, self-check passed) [113.96s]
+PASS  Test egress canary (JIT and NativeAOT) (30 cases, 0 failed (default mode)) [96.83s]
+PASS  AOT smoke (publish, forwards, errors) (27 smoke checks) [70.41s]
+PASS  Deprecated fields absent from mock captures (deprecated-field-guard --captures artifacts/mock-captures) (0 findings, 34 capture files, 15 upstream requests (test 31 capture files >= 1, smoke 3 capture files >= 1)) [0.01s]
+
+23 passed, 0 failed, 0 skipped
+GATE: PASS
 ```
 
-`gate --json` returned `"ok": true` with `"partial": []`; the captures row ran after `test`,
-`test-aot`, `test-egress` and `smoke`. `test` writes under `artifacts/mock-captures/test/<suite>` and
+`gate` exited 0 with every group passing; the captures row ran after `test`, `test-aot`,
+`test-egress` and `smoke`. `test` writes under `artifacts/mock-captures/test/<suite>` and
 `smoke` owns `artifacts/mock-captures/smoke` (clearing only its own subdirectory), so the check scans
 both sources and fails unless each contributed at least one file.
 
@@ -168,32 +197,48 @@ successor `9fac670a` (`guard-scans-oracle`, which needs the oracle-shaped pass f
 `cc6f064c` (the eleven fix-round rows: six `guard-rule-chat-*`, `guard-captures-coverage`,
 `guard-capture-record`, `guard-list-outside-repo`, `micro-filter-empty` and `micro-filter-subset`),
 on `a168662` (`guard-array-first-only`), and on `aa1d6778` (`guard-fixture-first-file-only`,
-`guard-capture-first-file-only` and `guard-first-finding-only`). The guard rows and the two micro filter rows run
-`self-test --filter <case>` so the red log fails exactly the cited case(s); the two original
-benchmark rows run `bench micro --job short`, whose harness verdict is `BENCH-MICRO`.
+`guard-capture-first-file-only` and `guard-first-finding-only`). On `e1029e1` the fourteen r4
+weakening rows (`w01`-`w30`) were recorded, and the fifteen guard rows whose target lines moved in
+the r4 refactor were re-recorded. The guard rows and the two micro filter rows run
+`self-test --filter <case>` so the red log fails exactly the cited case(s); the two original benchmark
+rows run `bench micro --job short`, whose harness verdict is `BENCH-MICRO`.
 
 | Id | Mutation | Test | Red log | Green log | Result |
 |---|---|---|---|---|---|
-| `guard-accepts-listed` | `.harness/DeprecatedFieldGuard.fs:147` | `harness:deprecated-field-guard.fail-fixture` | [red](0005b-deprecated-field-guard-bench-micro/mutations/guard-accepts-listed.red.txt) | [green](0005b-deprecated-field-guard-bench-micro/mutations/guard-accepts-listed.green.txt) | red; shared-signature: guard-fixture-first-file-only |
-| `guard-zero-files` | `.harness/DeprecatedFieldGuard.fs:217` | `harness:deprecated-field-guard.fail-empty` | [red](0005b-deprecated-field-guard-bench-micro/mutations/guard-zero-files.red.txt) | [green](0005b-deprecated-field-guard-bench-micro/mutations/guard-zero-files.green.txt) | red |
-| `guard-scans-oracle` | `.harness/DeprecatedFieldGuard.fs:158` | `harness:deprecated-field-guard.pass` | [red](0005b-deprecated-field-guard-bench-micro/mutations/guard-scans-oracle.red.txt) | [green](0005b-deprecated-field-guard-bench-micro/mutations/guard-scans-oracle.green.txt) | red |
+| `guard-accepts-listed` | `.harness/DeprecatedFieldGuard.fs:158` | `harness:deprecated-field-guard.fail-fixture` | [red](0005b-deprecated-field-guard-bench-micro/mutations/guard-accepts-listed.red.txt) | [green](0005b-deprecated-field-guard-bench-micro/mutations/guard-accepts-listed.green.txt) | red; shared-signature: guard-fixture-first-file-only |
+| `guard-zero-files` | `.harness/DeprecatedFieldGuard.fs:228` | `harness:deprecated-field-guard.fail-empty` | [red](0005b-deprecated-field-guard-bench-micro/mutations/guard-zero-files.red.txt) | [green](0005b-deprecated-field-guard-bench-micro/mutations/guard-zero-files.green.txt) | red |
+| `guard-scans-oracle` | `.harness/DeprecatedFieldGuard.fs:169` | `harness:deprecated-field-guard.pass` | [red](0005b-deprecated-field-guard-bench-micro/mutations/guard-scans-oracle.red.txt) | [green](0005b-deprecated-field-guard-bench-micro/mutations/guard-scans-oracle.green.txt) | red |
 | `micro-s1-allocates` | `src/Ghcp/Kernel/JsonRewrite/JsonStreamRewriter.cs:37` | `harness:micro.s1-request-allocation` | [red](0005b-deprecated-field-guard-bench-micro/mutations/micro-s1-allocates.red.txt) | [green](0005b-deprecated-field-guard-bench-micro/mutations/micro-s1-allocates.green.txt) | red |
 | `micro-skips-rewriter` | `bench/Ghcp.Benchmarks/JsonStreamRewriterBenchmarks.cs:65` | `harness:micro.s1-request-allocation` | [red](0005b-deprecated-field-guard-bench-micro/mutations/micro-skips-rewriter.red.txt) | [green](0005b-deprecated-field-guard-bench-micro/mutations/micro-skips-rewriter.green.txt) | red |
-| `guard-rule-chat-max-tokens` | `.harness/DeprecatedFieldGuard.fs:152` | `harness:deprecated-field-guard.fail-rule-chat-max-tokens` | [red](0005b-deprecated-field-guard-bench-micro/mutations/guard-rule-chat-max-tokens.red.txt) | [green](0005b-deprecated-field-guard-bench-micro/mutations/guard-rule-chat-max-tokens.green.txt) | red |
-| `guard-rule-chat-functions` | `.harness/DeprecatedFieldGuard.fs:152` | `harness:deprecated-field-guard.fail-rule-chat-functions` | [red](0005b-deprecated-field-guard-bench-micro/mutations/guard-rule-chat-functions.red.txt) | [green](0005b-deprecated-field-guard-bench-micro/mutations/guard-rule-chat-functions.green.txt) | red |
-| `guard-rule-chat-function-call` | `.harness/DeprecatedFieldGuard.fs:152` | `harness:deprecated-field-guard.fail-rule-chat-function-call` | [red](0005b-deprecated-field-guard-bench-micro/mutations/guard-rule-chat-function-call.red.txt) | [green](0005b-deprecated-field-guard-bench-micro/mutations/guard-rule-chat-function-call.green.txt) | red |
-| `guard-rule-chat-message-function-call` | `.harness/DeprecatedFieldGuard.fs:152` | `harness:deprecated-field-guard.fail-rule-chat-message-function-call` | [red](0005b-deprecated-field-guard-bench-micro/mutations/guard-rule-chat-message-function-call.red.txt) | [green](0005b-deprecated-field-guard-bench-micro/mutations/guard-rule-chat-message-function-call.green.txt) | red |
-| `guard-rule-chat-function-role` | `.harness/DeprecatedFieldGuard.fs:158` | `harness:deprecated-field-guard.fail-rule-chat-function-role` | [red](0005b-deprecated-field-guard-bench-micro/mutations/guard-rule-chat-function-role.red.txt) | [green](0005b-deprecated-field-guard-bench-micro/mutations/guard-rule-chat-function-role.green.txt) | red |
-| `guard-rule-chat-prompt-cache-retention` | `.harness/DeprecatedFieldGuard.fs:152` | `harness:deprecated-field-guard.fail-rule-chat-prompt-cache-retention` | [red](0005b-deprecated-field-guard-bench-micro/mutations/guard-rule-chat-prompt-cache-retention.red.txt) | [green](0005b-deprecated-field-guard-bench-micro/mutations/guard-rule-chat-prompt-cache-retention.green.txt) | red |
+| `guard-rule-chat-max-tokens` | `.harness/DeprecatedFieldGuard.fs:153` | `harness:deprecated-field-guard.fail-rule-chat-max-tokens` | [red](0005b-deprecated-field-guard-bench-micro/mutations/guard-rule-chat-max-tokens.red.txt) | [green](0005b-deprecated-field-guard-bench-micro/mutations/guard-rule-chat-max-tokens.green.txt) | red |
+| `guard-rule-chat-functions` | `.harness/DeprecatedFieldGuard.fs:153` | `harness:deprecated-field-guard.fail-rule-chat-functions` | [red](0005b-deprecated-field-guard-bench-micro/mutations/guard-rule-chat-functions.red.txt) | [green](0005b-deprecated-field-guard-bench-micro/mutations/guard-rule-chat-functions.green.txt) | red |
+| `guard-rule-chat-function-call` | `.harness/DeprecatedFieldGuard.fs:153` | `harness:deprecated-field-guard.fail-rule-chat-function-call` | [red](0005b-deprecated-field-guard-bench-micro/mutations/guard-rule-chat-function-call.red.txt) | [green](0005b-deprecated-field-guard-bench-micro/mutations/guard-rule-chat-function-call.green.txt) | red |
+| `guard-rule-chat-message-function-call` | `.harness/DeprecatedFieldGuard.fs:153` | `harness:deprecated-field-guard.fail-rule-chat-message-function-call` | [red](0005b-deprecated-field-guard-bench-micro/mutations/guard-rule-chat-message-function-call.red.txt) | [green](0005b-deprecated-field-guard-bench-micro/mutations/guard-rule-chat-message-function-call.green.txt) | red |
+| `guard-rule-chat-function-role` | `.harness/DeprecatedFieldGuard.fs:159` | `harness:deprecated-field-guard.fail-rule-chat-function-role` | [red](0005b-deprecated-field-guard-bench-micro/mutations/guard-rule-chat-function-role.red.txt) | [green](0005b-deprecated-field-guard-bench-micro/mutations/guard-rule-chat-function-role.green.txt) | red |
+| `guard-rule-chat-prompt-cache-retention` | `.harness/DeprecatedFieldGuard.fs:153` | `harness:deprecated-field-guard.fail-rule-chat-prompt-cache-retention` | [red](0005b-deprecated-field-guard-bench-micro/mutations/guard-rule-chat-prompt-cache-retention.red.txt) | [green](0005b-deprecated-field-guard-bench-micro/mutations/guard-rule-chat-prompt-cache-retention.green.txt) | red |
 | `guard-captures-coverage` | `.harness/DotNet.fs:29` | `harness:deprecated-field-guard.captures-coverage` | [red](0005b-deprecated-field-guard-bench-micro/mutations/guard-captures-coverage.red.txt) | [green](0005b-deprecated-field-guard-bench-micro/mutations/guard-captures-coverage.green.txt) | red |
-| `guard-capture-record` | `.harness/DeprecatedFieldGuard.fs:277` | `harness:deprecated-field-guard.fail-capture-record` | [red](0005b-deprecated-field-guard-bench-micro/mutations/guard-capture-record.red.txt) | [green](0005b-deprecated-field-guard-bench-micro/mutations/guard-capture-record.green.txt) | red |
-| `guard-list-outside-repo` | `.harness/DeprecatedFieldGuard.fs:248` | `harness:deprecated-field-guard.list-outside-repo` | [red](0005b-deprecated-field-guard-bench-micro/mutations/guard-list-outside-repo.red.txt) | [green](0005b-deprecated-field-guard-bench-micro/mutations/guard-list-outside-repo.green.txt) | red |
+| `guard-capture-record` | `.harness/DeprecatedFieldGuard.fs:279` | `harness:deprecated-field-guard.fail-capture-record` | [red](0005b-deprecated-field-guard-bench-micro/mutations/guard-capture-record.red.txt) | [green](0005b-deprecated-field-guard-bench-micro/mutations/guard-capture-record.green.txt) | red |
+| `guard-list-outside-repo` | `.harness/DeprecatedFieldGuard.fs:325` | `harness:deprecated-field-guard.list-outside-repo` | [red](0005b-deprecated-field-guard-bench-micro/mutations/guard-list-outside-repo.red.txt) | [green](0005b-deprecated-field-guard-bench-micro/mutations/guard-list-outside-repo.green.txt) | red |
 | `micro-filter-empty` | `.harness/BenchMicro.fs:129` | `harness:bench.micro-filter-empty` | [red](0005b-deprecated-field-guard-bench-micro/mutations/micro-filter-empty.red.txt) | [green](0005b-deprecated-field-guard-bench-micro/mutations/micro-filter-empty.green.txt) | red |
 | `micro-filter-subset` | `.harness/BenchMicro.fs:127` | `harness:bench.micro-filter-subset` | [red](0005b-deprecated-field-guard-bench-micro/mutations/micro-filter-subset.red.txt) | [green](0005b-deprecated-field-guard-bench-micro/mutations/micro-filter-subset.green.txt) | red |
-| `guard-array-first-only` | `.harness/DeprecatedFieldGuard.fs:124` | `harness:deprecated-field-guard.fail-rule-chat-message-function-call`; `harness:deprecated-field-guard.fail-rule-chat-function-role` | [red](0005b-deprecated-field-guard-bench-micro/mutations/guard-array-first-only.red.txt) | [green](0005b-deprecated-field-guard-bench-micro/mutations/guard-array-first-only.green.txt) | red |
-| `guard-fixture-first-file-only` | `.harness/DeprecatedFieldGuard.fs:229` | `harness:deprecated-field-guard.fail-fixture` | [red](0005b-deprecated-field-guard-bench-micro/mutations/guard-fixture-first-file-only.red.txt) | [green](0005b-deprecated-field-guard-bench-micro/mutations/guard-fixture-first-file-only.green.txt) | red; shared-signature: guard-accepts-listed |
-| `guard-capture-first-file-only` | `.harness/DeprecatedFieldGuard.fs:265` | `harness:deprecated-field-guard.fail-capture` | [red](0005b-deprecated-field-guard-bench-micro/mutations/guard-capture-first-file-only.red.txt) | [green](0005b-deprecated-field-guard-bench-micro/mutations/guard-capture-first-file-only.green.txt) | red |
-| `guard-first-finding-only` | `.harness/DeprecatedFieldGuard.fs:163` | `harness:deprecated-field-guard.fail-two-fields` | [red](0005b-deprecated-field-guard-bench-micro/mutations/guard-first-finding-only.red.txt) | [green](0005b-deprecated-field-guard-bench-micro/mutations/guard-first-finding-only.green.txt) | red |
+| `guard-array-first-only` | `.harness/DeprecatedFieldGuard.fs:125` | `harness:deprecated-field-guard.fail-rule-chat-message-function-call`; `harness:deprecated-field-guard.fail-rule-chat-function-role` | [red](0005b-deprecated-field-guard-bench-micro/mutations/guard-array-first-only.red.txt) | [green](0005b-deprecated-field-guard-bench-micro/mutations/guard-array-first-only.green.txt) | red |
+| `guard-fixture-first-file-only` | `.harness/DeprecatedFieldGuard.fs:230` | `harness:deprecated-field-guard.fail-fixture` | [red](0005b-deprecated-field-guard-bench-micro/mutations/guard-fixture-first-file-only.red.txt) | [green](0005b-deprecated-field-guard-bench-micro/mutations/guard-fixture-first-file-only.green.txt) | red; shared-signature: guard-accepts-listed |
+| `guard-capture-first-file-only` | `.harness/DeprecatedFieldGuard.fs:267` | `harness:deprecated-field-guard.fail-capture` | [red](0005b-deprecated-field-guard-bench-micro/mutations/guard-capture-first-file-only.red.txt) | [green](0005b-deprecated-field-guard-bench-micro/mutations/guard-capture-first-file-only.green.txt) | red |
+| `guard-first-finding-only` | `.harness/DeprecatedFieldGuard.fs:164` | `harness:deprecated-field-guard.fail-two-fields` | [red](0005b-deprecated-field-guard-bench-micro/mutations/guard-first-finding-only.red.txt) | [green](0005b-deprecated-field-guard-bench-micro/mutations/guard-first-finding-only.green.txt) | red |
+| `w01-wires-first` | `.harness/DeprecatedFieldGuard.fs:76` | `harness:deprecated-field-guard.list-wire-missing` | [red](0005b-deprecated-field-guard-bench-micro/mutations/w01-wires-first.red.txt) | [green](0005b-deprecated-field-guard-bench-micro/mutations/w01-wires-first.green.txt) | red; shared-signature: w04-wire-missing-ignored |
+| `w03-entry-invalid-ignored` | `.harness/DeprecatedFieldGuard.fs:89` | `harness:deprecated-field-guard.list-entry-invalid` | [red](0005b-deprecated-field-guard-bench-micro/mutations/w03-entry-invalid-ignored.red.txt) | [green](0005b-deprecated-field-guard-bench-micro/mutations/w03-entry-invalid-ignored.green.txt) | red |
+| `w04-wire-missing-ignored` | `.harness/DeprecatedFieldGuard.fs:90` | `harness:deprecated-field-guard.list-wire-missing` | [red](0005b-deprecated-field-guard-bench-micro/mutations/w04-wire-missing-ignored.red.txt) | [green](0005b-deprecated-field-guard-bench-micro/mutations/w04-wire-missing-ignored.green.txt) | red; shared-signature: w01-wires-first |
+| `w05-empty-list-ok` | `.harness/DeprecatedFieldGuard.fs:95` | `harness:deprecated-field-guard.list-no-entries` | [red](0005b-deprecated-field-guard-bench-micro/mutations/w05-empty-list-ok.red.txt) | [green](0005b-deprecated-field-guard-bench-micro/mutations/w05-empty-list-ok.green.txt) | red |
+| `w14-no-upstream-name` | `.harness/DeprecatedFieldGuard.fs:175` | `harness:deprecated-field-guard.fail-bench-scenario` | [red](0005b-deprecated-field-guard-bench-micro/mutations/w14-no-upstream-name.red.txt) | [green](0005b-deprecated-field-guard-bench-micro/mutations/w14-no-upstream-name.green.txt) | red; shared-signature: w15-no-bench-tree |
+| `w15-no-bench-tree` | `.harness/DeprecatedFieldGuard.fs:196` | `harness:deprecated-field-guard.fail-bench-scenario` | [red](0005b-deprecated-field-guard-bench-micro/mutations/w15-no-bench-tree.red.txt) | [green](0005b-deprecated-field-guard-bench-micro/mutations/w15-no-bench-tree.green.txt) | red; shared-signature: w14-no-upstream-name |
+| `w16b-file-invalid-swallow` | `.harness/DeprecatedFieldGuard.fs:205` | `harness:deprecated-field-guard.fail-file-invalid` | [red](0005b-deprecated-field-guard-bench-micro/mutations/w16b-file-invalid-swallow.red.txt) | [green](0005b-deprecated-field-guard-bench-micro/mutations/w16b-file-invalid-swallow.green.txt) | red |
+| `w19-query-not-stripped` | `.harness/DeprecatedFieldGuard.fs:235` | `harness:deprecated-field-guard.fail-capture-mixed` | [red](0005b-deprecated-field-guard-bench-micro/mutations/w19-query-not-stripped.red.txt) | [green](0005b-deprecated-field-guard-bench-micro/mutations/w19-query-not-stripped.green.txt) | red |
+| `w21-responses-off` | `.harness/DeprecatedFieldGuard.fs:239` | `harness:deprecated-field-guard.fail-capture-mixed` | [red](0005b-deprecated-field-guard-bench-micro/mutations/w21-responses-off.red.txt) | [green](0005b-deprecated-field-guard-bench-micro/mutations/w21-responses-off.green.txt) | red; shared-signature: w22-messages-off |
+| `w22-messages-off` | `.harness/DeprecatedFieldGuard.fs:241` | `harness:deprecated-field-guard.fail-capture-mixed` | [red](0005b-deprecated-field-guard-bench-micro/mutations/w22-messages-off.red.txt) | [green](0005b-deprecated-field-guard-bench-micro/mutations/w22-messages-off.green.txt) | red; shared-signature: w21-responses-off |
+| `w23-captures-top-only` | `.harness/DeprecatedFieldGuard.fs:255` | `harness:deprecated-field-guard.fail-capture-mixed` | [red](0005b-deprecated-field-guard-bench-micro/mutations/w23-captures-top-only.red.txt) | [green](0005b-deprecated-field-guard-bench-micro/mutations/w23-captures-top-only.green.txt) | red |
+| `w24-captures-empty-ok` | `.harness/DeprecatedFieldGuard.fs:264` | `harness:deprecated-field-guard.fail-capture-empty` | [red](0005b-deprecated-field-guard-bench-micro/mutations/w24-captures-empty-ok.red.txt) | [green](0005b-deprecated-field-guard-bench-micro/mutations/w24-captures-empty-ok.green.txt) | red |
+| `w29-body-missing-silent` | `.harness/DeprecatedFieldGuard.fs:302` | `harness:deprecated-field-guard.fail-capture-mixed` | [red](0005b-deprecated-field-guard-bench-micro/mutations/w29-body-missing-silent.red.txt) | [green](0005b-deprecated-field-guard-bench-micro/mutations/w29-body-missing-silent.green.txt) | red |
+| `w30-body-invalid-silent` | `.harness/DeprecatedFieldGuard.fs:312` | `harness:deprecated-field-guard.fail-capture-mixed` | [red](0005b-deprecated-field-guard-bench-micro/mutations/w30-body-invalid-silent.red.txt) | [green](0005b-deprecated-field-guard-bench-micro/mutations/w30-body-invalid-silent.green.txt) | red |
 
 What each pair shows:
 
@@ -235,6 +280,33 @@ What each pair shows:
   `FAIL deprecated-field-guard.fail-capture (2 files, 1 requests, 0 findings)`.
 - `guard-first-finding-only` truncates the matcher's findings list to the first finding per document, so
   `fail-two-fields` reports `FAIL deprecated-field-guard.fail-two-fields (1 findings: DEPRECATED.listed-field)`.
+- `w01-wires-first` truncates the wire loop to its first wire, so `list-wire-missing` no longer
+  reports `DEPRECATED.list-invalid` and fails with `1 files, 1 requests, 0 findings`.
+- `w03-entry-invalid-ignored` swallows an entry with no id, path or action, so `list-entry-invalid`
+  fails with `1 files, 1 requests, 0 findings`.
+- `w04-wire-missing-ignored` swallows a missing or non-array wire, so `list-wire-missing` fails with
+  `1 files, 1 requests, 0 findings`.
+- `w05-empty-list-ok` accepts a list with no entries, so `list-no-entries` fails with
+  `1 files, 1 requests, 0 findings`.
+- `w14-no-upstream-name` drops the `upstream.<wire>.json` fixture-name match, so `fail-bench-scenario`
+  reports `DEPRECATED.no-files` instead of the bench scenario finding.
+- `w15-no-bench-tree` omits `bench/scenarios` from fixture scope, so `fail-bench-scenario` reports
+  `DEPRECATED.no-files`.
+- `w16b-file-invalid-swallow` replaces an unparsable expected-upstream fixture with `{}`, so
+  `fail-file-invalid` reports `0 findings` instead of `DEPRECATED.file-invalid`.
+- `w19-query-not-stripped` stops stripping the query string, so the mixed capture's
+  `/chat/completions?api-version=1` record is not routed: `5 requests` and its listed field is missed.
+- `w21-responses-off` stops routing `/responses`, so `fail-capture-mixed` counts `5 requests`.
+- `w22-messages-off` stops routing `/v1/messages` and `/messages`, so `fail-capture-mixed` counts
+  `5 requests`.
+- `w23-captures-top-only` scans only the top captures directory, so nested `requests-2.jsonl` is
+  missed and `fail-capture-mixed` reports `1 files, 5 requests`.
+- `w24-captures-empty-ok` drops the empty-directory finding, so `fail-capture-empty` reports
+  `0 files, 0 requests, 0 findings`.
+- `w29-body-missing-silent` swallows a captured request with no body, so `fail-capture-mixed` loses
+  the line-4 `DEPRECATED.capture-body` finding.
+- `w30-body-invalid-silent` swallows a captured body that is not JSON, so `fail-capture-mixed` loses
+  the line-5 `DEPRECATED.capture-body` finding.
 
 ## Clause to evidence
 
@@ -244,7 +316,7 @@ What each pair shows:
 | Fixture mode scope, wire from the file name, zero files is a finding | `deprecated-field-guard` gate row (112 files), `guard-zero-files` pair |
 | Captures mode, wire from the request path, run after `test` and `smoke` | `deprecated-field-guard-captures` gate row (34 files, 15 requests; test 31, smoke 3, threshold >= 1 each), `fail-capture` case, `guard-captures-coverage` pair, CLI captures rows above |
 | Registered in `GuardRegistry` and both gate groups | `GuardRegistry.names`, `gate --json` rows for `deprecated-field-guard` (guards) and `deprecated-field-guard-captures` (tests) |
-| Four contract `self-test` cases plus per-rule, malformed-record and list/coverage cases | the `PASS deprecated-field-guard.*` lines above |
+| Four contract `self-test` cases plus per-rule, malformed-record, list-validation, scope and coverage cases | the `PASS deprecated-field-guard.*` lines above |
 | Every listed Chat rule enforced, including `messages[*].function_call` and `messages[*].role=function` | `fail-rule-*` fixtures and self-test cases; `guard-rule-chat-*` mutation pairs; visible in `self-test` output above |
 | `*` array wildcards match every element, not only the first | `fail-rule-chat-message-function-call` and `fail-rule-chat-function-role` nested fixtures; `guard-array-first-only` pair (both cases fail with `0 findings`) |
 | Every expected-upstream fixture file is scanned, not only the first | `fail-fixture` clean-first/dirty-second tree; `guard-fixture-first-file-only` pair (`fail-fixture` fails with `0 findings`) |
@@ -252,11 +324,17 @@ What each pair shows:
 | Every finding in a document is reported, not only the first | `fail-two-fields` fixture and exact two-finding self-test assertion; `guard-first-finding-only` pair |
 | Malformed capture JSONL is reported with file and line | `fail-capture-record` fixture and self-test; `guard-capture-record` pair; `DEPRECATED.capture-record` |
 | Captures list resolves from the harness repository root | `deprecated-field-guard.list-outside-repo` self-test and `guard-list-outside-repo` pair |
+| List validation: missing/empty/malformed list, invalid entries, missing/non-array wires | `list-entry-invalid`, `list-wire-missing`, `list-no-entries`, `list-responses-rule`, `list-wires-not-object`, `list-wire-not-array`, `list-malformed` and `list-missing` self-test cases; `w01-wires-first`, `w03-entry-invalid-ignored`, `w04-wire-missing-ignored`, `w05-empty-list-ok` pairs |
+| Non-chat wire rules are read and routed from the request path | `list-responses-rule` (L4 with `fail-list-responses`, expects `legacy is on the responses deprecated-field list`); `fail-capture-messages` (`/messages` routed, `/models` ignored) |
+| Fixture scope includes `bench/scenarios/**/upstream.<wire>.json`; unreadable expected-upstream fixture is a finding | `fail-bench-scenario` and `fail-file-invalid` self-tests; `w14-no-upstream-name`, `w15-no-bench-tree`, `w16b-file-invalid-swallow` pairs |
+| Capture path matching strips the query and routes `/responses` and `/messages` | `fail-capture-mixed` (`/chat/completions?api-version=1`, `/responses`, `/v1/messages`; exact 2 files, 6 requests) and `fail-capture-messages`; `w19-query-not-stripped`, `w21-responses-off`, `w22-messages-off` pairs |
+| Captures mode scans nested directories and reports an empty or missing directory | `fail-capture-mixed` nested `requests-2.jsonl` (exact 2 files); `fail-capture-empty` and `fail-capture-missing-dir` self-tests; `w23-captures-top-only` and `w24-captures-empty-ok` pairs |
+| Missing or non-JSON captured request body is reported | `fail-capture-mixed` line-4/line-5 `DEPRECATED.capture-body` findings and exact four-finding assertion; `w29-body-missing-silent` and `w30-body-invalid-silent` pairs |
 | Empty `bench micro --filter` fails instead of passing | `micro.filter-empty` line; `bench.micro-filter-empty` and `bench.micro-filter-subset` self-tests and pairs |
 | Micro entry: S1 through the full plan, one S2 chunk, `[MemoryDiagnoser]`, sources compiled at net10.0 | `JsonStreamRewriterBenchmarks.cs`, `bench/Ghcp.Benchmarks.csproj`, recorded short run |
 | Thresholds <= 4 KB per S1 request, <= 256 B per S2 chunk | `PASS micro.s1-request-allocation (416 B <= 4096 B)`, `PASS micro.s2-chunk-allocation (0 B <= 256 B)`, `micro-s1-allocates` pair |
 | Path skips the rewriter is caught | `micro-skips-rewriter` pair |
-| `gate --json` exit 0, every group pass, non-zero scanned counts | gate block above, `"ok": true`, `"partial": []` |
+| `gate` exit 0, every group pass, non-zero scanned counts | gate block above (`23 passed, 0 failed, 0 skipped`, `GATE: PASS`) |
 
 ## Limits
 

@@ -1,0 +1,5 @@
+commit: e1029e1dbeb0fc4283aced94e94988fe5a813657
+command: CI=false NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet fsi build.fsx self-test --filter deprecated-field-guard.fail-file-invalid
+restored: .harness/DeprecatedFieldGuard.fs:205
+PASS deprecated-field-guard.fail-file-invalid (DEPRECATED.file-invalid tests/Ghcp.CodecTests/Fixtures/CopilotChatWire/case.out.chat.json:0 expected-upstream file is not a JSON document: 't' is an invalid start of a property name. Expected a '"'. LineNumber: 0 | BytePositionInLine: 1.)
+SELF-TEST: PASS (1 cases)
