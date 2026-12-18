@@ -10,12 +10,36 @@ public sealed class UpstreamFailureTests
     [Arguments(429)]
     public async Task UpstreamErrorStatusBodyAndDiagnosticsAreForwarded(int status)
     {
-        await using TestApp app = await HostFixture.StartAsync(errorStatus: status);
+        await using TestApp app = await HostFixture.StartAsync(wrapPrimary: inner =>
+        {
+            var invoker = new HttpMessageInvoker(inner, disposeHandler: false);
+            return new DelegateHttpHandler(async (message, cancellationToken) =>
+            {
+                if (message.RequestUri?.AbsolutePath == "/chat/completions")
+                {
+                    var response = new HttpResponseMessage((System.Net.HttpStatusCode)status)
+                    {
+                        Content = new StringContent("  plain boom  ", System.Text.Encoding.UTF8, "text/plain"),
+                    };
+                    foreach ((string name, string value) in MockEndpointMap.ErrorHeaders)
+                    {
+                        response.Headers.TryAddWithoutValidation(name, value);
+                    }
+
+                    return response;
+                }
+
+                return await invoker.SendAsync(message, cancellationToken);
+            });
+        });
         using HttpResponseMessage response = await PostS1Async(app);
         byte[] body = await response.Content.ReadAsByteArrayAsync();
+        string expectedType = status == 429 ? "rate_limit_error" : "upstream_error";
+        string expectedBody = $"{{\"error\":{{\"message\":\"plain boom\",\"type\":\"{expectedType}\"}}}}";
 
         await Assert.That((int)response.StatusCode).IsEqualTo(status);
-        await Assert.That(body.AsSpan().SequenceEqual(MockEndpointMap.UpstreamErrorBody)).IsTrue();
+        await Assert.That(System.Text.Encoding.UTF8.GetString(body)).IsEqualTo(expectedBody);
+        await Assert.That(body.AsSpan().SequenceEqual(MockEndpointMap.UpstreamErrorBody)).IsFalse();
         await Assert.That(MockEndpointMap.ErrorHeaders.Length).IsGreaterThan(0);
 
         foreach ((string name, string value) in MockEndpointMap.ErrorHeaders)

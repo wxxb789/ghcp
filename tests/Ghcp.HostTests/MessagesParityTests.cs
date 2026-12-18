@@ -531,6 +531,38 @@ public sealed class MessagesParityTests
         await Assert.That(ct.IsCancellationRequested).IsFalse();
     }
 
+    [Test, Timeout(10_000)]
+    public async Task MidStreamUpstreamFailureEndsWithoutErrorEvent(CancellationToken ct)
+    {
+        const string firstFrame = "event: a\ndata: {\"x\":1}\n\n";
+        await using TestApp app = await HostFixture.StartAsync(wrapPrimary: inner =>
+        {
+            var invoker = new HttpMessageInvoker(inner, disposeHandler: false);
+            return new DelegateHttpHandler(async (message, cancellationToken) =>
+            {
+                if (message.RequestUri?.AbsolutePath == "/v1/messages")
+                {
+                    var content = new StreamingContent(new FaultingReadStream(Encoding.UTF8.GetBytes(firstFrame)));
+                    content.Headers.ContentType = new MediaTypeHeaderValue("text/event-stream");
+                    return new HttpResponseMessage(System.Net.HttpStatusCode.OK) { Content = content };
+                }
+
+                return await invoker.SendAsync(message, cancellationToken);
+            });
+        });
+
+        const string streamRequest = """{"model":"claude-opus-5.5","max_tokens":64,"stream":true,"messages":[{"role":"user","content":"hi"}]}""";
+        using HttpResponseMessage response = await PostMessagesAsync(app.Client, "/v1/messages", streamRequest);
+        byte[] body = await response.Content.ReadAsByteArrayAsync(ct);
+
+        await Assert.That((int)response.StatusCode).IsEqualTo(200)
+            .Because($"{response.StatusCode} {Encoding.UTF8.GetString(body)}");
+        await Assert.That(body.AsSpan().SequenceEqual(Encoding.UTF8.GetBytes(firstFrame))).IsTrue()
+            .Because(Encoding.UTF8.GetString(body));
+        await Assert.That(Encoding.UTF8.GetString(body).Contains("event: error", StringComparison.Ordinal)).IsFalse();
+        await Assert.That(ct.IsCancellationRequested).IsFalse();
+    }
+
     private static async Task<byte[]> ReadFirstFrameAsync(Stream stream, CancellationToken ct)
     {
         using var collected = new MemoryStream();
@@ -552,6 +584,81 @@ public sealed class MessagesParityTests
                     return bytes[..(index + 2)];
                 }
             }
+        }
+    }
+
+    private sealed class FaultingReadStream(byte[] first) : Stream
+    {
+        private int _offset;
+
+        public override bool CanRead => true;
+
+        public override bool CanSeek => false;
+
+        public override bool CanWrite => false;
+
+        public override long Length => throw new NotSupportedException();
+
+        public override long Position
+        {
+            get => throw new NotSupportedException();
+            set => throw new NotSupportedException();
+        }
+
+        public override int Read(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+
+        public override ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default)
+        {
+            int remaining = first.Length - _offset;
+            if (remaining <= 0)
+            {
+                return ValueTask.FromException<int>(new IOException("upstream stream failed"));
+            }
+
+            int count = Math.Min(remaining, buffer.Length);
+            first.AsSpan(_offset, count).CopyTo(buffer.Span);
+            _offset += count;
+            return ValueTask.FromResult(count);
+        }
+
+        public override Task<int> ReadAsync(byte[] buffer, int offset, int count, CancellationToken cancellationToken) =>
+            ReadAsync(buffer.AsMemory(offset, count), cancellationToken).AsTask();
+
+        public override void Flush()
+        {
+        }
+
+        public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
+
+        public override void SetLength(long value) => throw new NotSupportedException();
+
+        public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+    }
+
+    private sealed class StreamingContent(Stream stream) : HttpContent
+    {
+        protected override Task<Stream> CreateContentReadStreamAsync() => Task.FromResult(stream);
+
+        protected override Task<Stream> CreateContentReadStreamAsync(CancellationToken cancellationToken) =>
+            Task.FromResult(stream);
+
+        protected override Task SerializeToStreamAsync(Stream target, System.Net.TransportContext? context) =>
+            throw new NotSupportedException();
+
+        protected override bool TryComputeLength(out long length)
+        {
+            length = 0;
+            return false;
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing)
+            {
+                stream.Dispose();
+            }
+
+            base.Dispose(disposing);
         }
     }
 

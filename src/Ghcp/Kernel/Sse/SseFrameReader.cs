@@ -191,13 +191,21 @@ public sealed class SseFrameReader : IDisposable
                 _event = Encoding.UTF8.GetString(value);
                 _present = true;
                 break;
-            case 2 when field.IsNext("id"u8) && value.PositionOf((byte)0) is null:
-                _id = Encoding.UTF8.GetString(value);
+            case 2 when field.IsNext("id"u8):
                 _present = true;
+                if (value.PositionOf((byte)0) is null)
+                {
+                    _id = Encoding.UTF8.GetString(value);
+                }
+
                 break;
-            case 5 when field.IsNext("retry"u8) && TryParseRetry(value, out int retry):
-                _retry = retry;
+            case 5 when field.IsNext("retry"u8):
                 _present = true;
+                if (TryParseRetry(value, out int retry))
+                {
+                    _retry = retry;
+                }
+
                 break;
         }
     }

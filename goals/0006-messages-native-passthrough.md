@@ -741,6 +741,8 @@ op 4's removal arm natively. Any test pinning the catalog bytes is updated in th
      test names copied from its red log. A mutation without a red log is `not run`; a mutation that does not
      compile is not evidence. Every right-hand-column entry above gets its own id (about 72 in Part A, 9 in
      Part B). `evidence-guard` must pass.
+   - The `x-facts-marked-arm` row stays `not run` while the facts-marked predicate set is empty; it activates
+     with the first `MarkPath` caller that adds a member to that set (section C).
    - The merging PR's squash title is `feat: Goal 0006 <title> (#N)`. It makes `Done` the first word of this file's
      `Status:` and of the design.md goal-table cell, and appends `0006-messages-native-passthrough` to
      `.harness/evidence-frozen.txt`. If the cut line is used, 0006b's PR does the same for its own stem.

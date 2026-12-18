@@ -3,10 +3,5 @@
   "contentType": "application/json",
   "headers": {},
   "body": "{\"type\":\"error\",\"error\":{\"message\":\"fetch failed\",\"type\":\"error\"}}",
-  "deltas": [
-    {
-      "id": "runtime-error-message",
-      "patch": []
-    }
-  ]
+  "deltas": []
 }

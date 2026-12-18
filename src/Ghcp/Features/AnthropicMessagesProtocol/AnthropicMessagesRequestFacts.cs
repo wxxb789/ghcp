@@ -458,20 +458,7 @@ public sealed class AnthropicMessagesRequestFacts
             return false;
         }
 
-        if (cacheControl.Kind == JsonRewriteNodeKind.ObjectValue)
-        {
-            foreach (JsonRewriteProperty property in cacheControl.Properties!)
-            {
-                if (!string.Equals(property.Name, "type", StringComparison.Ordinal))
-                {
-                    return true;
-                }
-            }
-
-            return false;
-        }
-
-        return cacheControl.Kind == JsonRewriteNodeKind.Array && cacheControl.Elements!.Count > 0;
+        return JsonRewriteMessagesPredicates.HasCacheControlExtraKeys(cacheControl);
     }
 
     private static bool IsPlaceholderThinking(JsonRewriteNode block)

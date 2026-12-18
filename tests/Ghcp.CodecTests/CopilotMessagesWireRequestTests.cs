@@ -124,6 +124,25 @@ public sealed class CopilotMessagesWireRequestTests
     }
 
     [Test, Timeout(10_000)]
+    public async Task NoExpectedMessagesFixtureCarriesOutputFormat(CancellationToken ct)
+    {
+        string directory = FixtureJson.FixtureDirectory("CopilotMessagesWire");
+        string scenarios = Path.Combine(FindRepoRoot(), "bench", "scenarios");
+        IEnumerable<string> files = Directory.GetFiles(directory, "*.out.messages.json")
+            .Concat(Directory.GetFiles(scenarios, "upstream.messages.json", SearchOption.AllDirectories));
+        int scanned = 0;
+        foreach (string file in files.Order(StringComparer.Ordinal))
+        {
+            using JsonDocument document = JsonDocument.Parse(await File.ReadAllBytesAsync(file, ct));
+            await Assert.That(ContainsProperty(document.RootElement, "output_format")).IsFalse().Because(file);
+            scanned++;
+        }
+
+        await Assert.That(scanned).IsGreaterThanOrEqualTo(72);
+        await Assert.That(ct.IsCancellationRequested).IsFalse();
+    }
+
+    [Test, Timeout(10_000)]
     public async Task StreamingPathMatchesDomPathForEveryFixture(CancellationToken ct)
     {
         string directory = FixtureJson.FixtureDirectory("CopilotMessagesWire");
@@ -256,5 +275,25 @@ public sealed class CopilotMessagesWireRequestTests
         var catalogModel = new ModelCatalog(new UpstreamDispatcher(new CatalogHttpClientFactory(handler)), new CatalogBearerSource());
         await catalogModel.InitializeAsync(ct);
         return new ModelResolver(catalogModel);
+    }
+
+    private static bool ContainsProperty(JsonElement element, string name) =>
+        element.ValueKind switch
+        {
+            JsonValueKind.Object => element.EnumerateObject().Any(property =>
+                property.Name == name || ContainsProperty(property.Value, name)),
+            JsonValueKind.Array => element.EnumerateArray().Any(item => ContainsProperty(item, name)),
+            _ => false,
+        };
+
+    private static string FindRepoRoot()
+    {
+        DirectoryInfo? directory = new(AppContext.BaseDirectory);
+        while (directory is not null && !File.Exists(Path.Combine(directory.FullName, "Ghcp.slnx")))
+        {
+            directory = directory.Parent;
+        }
+
+        return directory?.FullName ?? throw new InvalidOperationException("repository root not found");
     }
 }

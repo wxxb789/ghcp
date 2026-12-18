@@ -32,6 +32,11 @@ public sealed class ClaudeFamilyRoutingPinTests
         string catalogName = row.GetProperty("catalog").GetString()!;
         string id = row.GetProperty("id").GetString()!;
         string expectedRoute = row.GetProperty("ghcpRoute").GetString()!;
+        string ghcProxyPath = row.GetProperty("ghcProxyPath").GetString()!;
+        string ghcProxyModel = row.GetProperty("ghcProxyModel").GetString()!;
+        string[] deltas = row.GetProperty("deltas").EnumerateArray()
+            .Select(static item => item.GetString()!)
+            .ToArray();
         ModelResolver resolver = await ClaudeFamilyResolutionTests.CreateResolverAsync(
             document.RootElement,
             catalogName,
@@ -59,6 +64,45 @@ public sealed class ClaudeFamilyRoutingPinTests
             await Assert.That(decision.Rejection.Param).IsEqualTo("model").Because($"{catalogName} {id}");
         }
 
+        await Assert.That(ghcProxyModel).IsEqualTo(row.GetProperty("resolved").GetString())
+            .Because($"{catalogName} {id} ghc-proxy upstream model");
+        string? expectedDelta = ghcProxyPath == "/chat/completions"
+            ? expectedRoute == "native" ? "messages-family-native" : "messages-non-native-pending"
+            : null;
+        if (expectedDelta is null)
+        {
+            await Assert.That(deltas.Length).IsEqualTo(0).Because($"{catalogName} {id} {ghcProxyPath}");
+        }
+        else
+        {
+            await Assert.That(deltas).Contains(expectedDelta).Because($"{catalogName} {id} {ghcProxyPath}");
+        }
+
+        await Assert.That(ct.IsCancellationRequested).IsFalse();
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task EveryNativeRowUsingChatPathCarriesFamilyNativeDelta(CancellationToken ct)
+    {
+        using JsonDocument document = FixtureJson.ReadDocument(OraclePath);
+        int nativeFamilyRows = 0;
+        foreach (JsonElement row in document.RootElement.GetProperty("rows").EnumerateArray())
+        {
+            if (row.GetProperty("ghcpRoute").GetString() != "native"
+                || row.GetProperty("ghcProxyPath").GetString() != "/chat/completions")
+            {
+                continue;
+            }
+
+            string[] deltas = row.GetProperty("deltas").EnumerateArray()
+                .Select(static item => item.GetString()!)
+                .ToArray();
+            await Assert.That(deltas).Contains("messages-family-native")
+                .Because($"{row.GetProperty("catalog").GetString()} {row.GetProperty("id").GetString()}");
+            nativeFamilyRows++;
+        }
+
+        await Assert.That(nativeFamilyRows).IsGreaterThan(0);
         await Assert.That(ct.IsCancellationRequested).IsFalse();
     }
 

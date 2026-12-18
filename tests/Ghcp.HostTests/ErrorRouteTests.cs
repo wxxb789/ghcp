@@ -52,6 +52,7 @@ public sealed class ErrorRouteTests
             upstream.TryGetProperty("contentType", out JsonElement contentProp) ? contentProp.GetString() : null,
             ReadStringMap(upstream, "headers"),
             upstream.TryGetProperty("body", out JsonElement bodyProp) ? bodyProp.GetString() : null);
+        int upstreamCalls = 0;
 
         await using TestApp app = await HostFixture.StartAsync(
             wrapPrimary: inner =>
@@ -66,6 +67,7 @@ public sealed class ErrorRouteTests
                         return await invoker.SendAsync(message, cancellationToken);
                     }
 
+                    Interlocked.Increment(ref upstreamCalls);
                     switch (upstreamState.Mode)
                     {
                         case "timeout":
@@ -125,6 +127,10 @@ public sealed class ErrorRouteTests
         string actualText = Encoding.UTF8.GetString(actualBytes);
         int expectedStatus = expected.GetProperty("status").GetInt32();
         await Assert.That((int)response.StatusCode).IsEqualTo(expectedStatus).Because(caseName + ": " + actualText);
+        if (expectedStatus is 429 or 529)
+        {
+            await Assert.That(upstreamCalls).IsEqualTo(1).Because($"{caseName}: upstream calls");
+        }
 
         string? expectedContentType = expected.TryGetProperty("contentType", out JsonElement expectedContentTypeProperty)
             ? expectedContentTypeProperty.GetString()
@@ -142,6 +148,13 @@ public sealed class ErrorRouteTests
 
         string expectedText = expected.GetProperty("body").GetString()!;
         List<string> deltaIds = ReadDeltaIds(expected);
+        if (deltaIds.Contains("queue-pending"))
+        {
+            Dictionary<string, string> oracleHeaders = ReadStringMap(oracle, "headers");
+            await Assert.That(oracleHeaders.ContainsKey("retry-after")).IsTrue().Because($"{caseName}: oracle retry-after");
+            await Assert.That(ReadStringMap(expected, "headers").ContainsKey("retry-after")).IsFalse()
+                .Because($"{caseName}: expected drops retry-after");
+        }
         bool runtimeMessage = deltaIds.Contains("runtime-error-message");
         bool noChoices = deltaIds.Contains("chat-response-no-choices");
         if (expectedText.Length == 0)

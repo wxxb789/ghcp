@@ -8,5 +8,10 @@
     "x-request-id": "mock-correlation-0001"
   },
   "body": "{\"type\":\"error\",\"error\":{\"message\":\"mock upstream error\",\"type\":\"upstream_error\"}}",
-  "deltas": []
+  "deltas": [
+    {
+      "id": "diagnostic-headers",
+      "patch": []
+    }
+  ]
 }

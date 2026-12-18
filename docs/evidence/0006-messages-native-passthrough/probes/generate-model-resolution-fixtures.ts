@@ -1,6 +1,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
-import { modelCache } from 'file:///Q:/repos/ghc-proxy/src/state/model-cache.ts'
+import { createServer } from 'file:///Q:/repos/ghc-proxy/src/server.ts'
+import { authStore, modelCache } from 'file:///Q:/repos/ghc-proxy/src/state/index.ts'
 import { rewriteModel } from 'file:///Q:/repos/ghc-proxy/src/transform/model-rewrite.ts'
 import { getModelFallbackConfig, resolveModel } from 'file:///Q:/repos/ghc-proxy/src/lib/model-resolver.ts'
 
@@ -97,43 +98,123 @@ function routeFor(ghcp) {
   return ghcp.model.supported_endpoints.includes('/v1/messages') ? 'native' : 'pending-400'
 }
 
+function routeDeltas(ghcProxyPath, ghcpRoute) {
+  if (ghcProxyPath !== '/chat/completions') return []
+  return [ghcpRoute === 'native' ? 'messages-family-native' : 'messages-non-native-pending']
+}
+
+authStore.copilotToken = 'fixture-copilot-token'
+authStore.copilotTokenExpiresAt = Date.now() + 60 * 60 * 1000
+authStore.copilotTokenLastRefreshAt = Date.now()
+authStore.copilotTokenLastRefreshSucceeded = true
+authStore.accountType = 'individual'
+authStore.manualApprove = false
+authStore.rateLimitSeconds = undefined
+authStore.rateLimitWait = false
+authStore.upstream = 'github'
+
+const realFetch = globalThis.fetch
+
+async function ghcProxyRoute(id, catalog, env) {
+  const saved = { ...process.env }
+  for (const key of Object.keys(process.env)) if (key.startsWith('MODEL_FALLBACK_CLAUDE_')) delete process.env[key]
+  if (env) Object.assign(process.env, env)
+  modelCache.cacheModels({
+    data: catalog.map((model) => ({ ...model, capabilities: { limits: {} } })),
+  })
+  const captured = { path: null, model: null }
+  globalThis.fetch = async (input, init) => {
+    const request = new Request(input, init)
+    const requestPath = new URL(request.url).pathname
+    if (captured.path === null) {
+      captured.path = requestPath
+    }
+    if (request.method !== 'GET') {
+      try {
+        const text = await request.text()
+        if (text) {
+          captured.model = JSON.parse(text).model ?? null
+        }
+      } catch {
+        captured.model = null
+      }
+    }
+    const body = requestPath === '/v1/messages'
+      ? JSON.stringify({
+          id: 'msg_fixture',
+          type: 'message',
+          role: 'assistant',
+          model: id,
+          content: [],
+          stop_reason: 'end_turn',
+          stop_sequence: null,
+          usage: { input_tokens: 0, output_tokens: 0 },
+        })
+      : JSON.stringify({
+          id: 'chatcmpl_fixture',
+          object: 'chat.completion',
+          created: 1,
+          model: id,
+          choices: [{ index: 0, finish_reason: 'stop', message: { role: 'assistant', content: 'ok' } }],
+        })
+    return new Response(body, {
+      status: 200,
+      headers: { 'content-type': 'application/json' },
+    })
+  }
+  try {
+    const app = createServer({ logRequests: false })
+    const request = new Request('http://localhost/v1/messages', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        model: id,
+        max_tokens: 64,
+        messages: [{ role: 'user', content: 'hi' }],
+      }),
+    })
+    const response = await app.handle(request)
+    const responseBody = await response.text()
+    if (captured.path === null) {
+      throw new Error(`ghc-proxy made no upstream request for ${id} (status ${response.status} ${responseBody})`)
+    }
+    return captured
+  } finally {
+    globalThis.fetch = realFetch
+    process.env = saved
+  }
+}
+
+async function makeRow(catalogName, id, env) {
+  const catalog = catalogs[catalogName]
+  const resolved = oracleResolve(id, catalog, env)
+  const ghcpRoute = routeFor(ghcpResolve(id, catalog, env))
+  const proxy = await ghcProxyRoute(id, catalog, env)
+  return {
+    catalog: catalogName,
+    env,
+    id,
+    resolved,
+    ghcpRoute,
+    ghcProxyPath: proxy.path,
+    ghcProxyModel: proxy.model,
+    deltas: routeDeltas(proxy.path, ghcpRoute),
+  }
+}
+
 const rows = []
 for (const catalogName of ['A', 'B']) {
   const catalog = catalogs[catalogName]
   for (const id of ids) {
-    const ghcp = ghcpResolve(id, catalog, {})
-    rows.push({
-      catalog: catalogName,
-      env: {},
-      id,
-      resolved: oracleResolve(id, catalog, {}),
-      ghcpRoute: routeFor(ghcp),
-    })
+    rows.push(await makeRow(catalogName, id, {}))
   }
 }
 {
   const env = { MODEL_FALLBACK_CLAUDE_HAIKU: 'custom-haiku-1' }
-  const catalog = catalogA
-  const id = 'claude-haiku-4-5-20251001'
-  rows.push({
-    catalog: 'A',
-    env,
-    id,
-    resolved: oracleResolve(id, catalog, env),
-    ghcpRoute: routeFor(ghcpResolve(id, catalog, env)),
-  })
+  rows.push(await makeRow('A', 'claude-haiku-4-5-20251001', env))
 }
 {
-  const env = {}
-  const catalog = catalogC
-  const id = 'claude-opus-4-1'
-  rows.push({
-    catalog: 'C',
-    env,
-    id,
-    resolved: oracleResolve(id, catalog, env),
-    ghcpRoute: routeFor(ghcpResolve(id, catalog, env)),
-  })
+  rows.push(await makeRow('C', 'claude-opus-4-1', {}))
 }
 
 const dir = 'Q:/repos/ghcp-wt/g0006/tests/Ghcp.CodecTests/Fixtures/ModelResolution'
@@ -148,4 +229,15 @@ const payload = {
 }
 fs.writeFileSync(path.join(dir, 'claude-family.oracle.json'), JSON.stringify(payload, null, 2) + '\n')
 console.log('wrote', rows.length)
-for (const row of rows) console.log(row.catalog, row.id, '->', row.resolved, row.ghcpRoute)
+for (const row of rows) {
+  console.log(
+    row.catalog,
+    row.id,
+    '->',
+    row.resolved,
+    row.ghcpRoute,
+    row.ghcProxyPath,
+    row.ghcProxyModel,
+    row.deltas.join(','),
+  )
+}

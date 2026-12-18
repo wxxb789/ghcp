@@ -102,7 +102,21 @@ module Smoke =
         : int * Proc.ChildProcess =
         let port = Proc.findFreePort ()
         let arguments = [ "--port"; string port; "--scenarios"; Path.Combine(root, "bench", "scenarios") ] @ extraArguments
-        port, Proc.startReady root "mock" [ ("GHCP_MOCK_CAPTURE_DIR", Some captureDirectory) ] executable arguments port
+        let child = Proc.startReady root "mock" [ ("GHCP_MOCK_CAPTURE_DIR", Some captureDirectory) ] executable arguments port
+
+        let rec tlsPortOf arguments =
+            match arguments with
+            | "--tls-port" :: value :: _ -> Some(int value)
+            | _ :: rest -> tlsPortOf rest
+            | [] -> None
+
+        match tlsPortOf extraArguments with
+        | Some tlsPort when not (Proc.waitForTcp "127.0.0.1" tlsPort (TimeSpan.FromSeconds 30.0)) ->
+            Proc.stopChild child
+            failwithf "mock TLS listener did not become ready on port %d (log %s)" tlsPort child.LogPath
+        | _ -> ()
+
+        port, child
 
     let private startGhcpWithEnv
         (root: string)

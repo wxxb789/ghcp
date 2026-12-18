@@ -1,37 +1,37 @@
 wrote 36
-A claude-opus-4-1-20250805 -> claude-opus-5.5 native
-A claude-opus-5-5-20261101 -> claude-opus-5.5 native
-A claude-sonnet-4-5-20250929 -> claude-sonnet-5.5 native
-A claude-sonnet-5-5-20261101 -> claude-sonnet-5.5 native
-A claude-haiku-4-5-20251001 -> claude-haiku-5.5 native
-A claude-haiku-5-5-20261101 -> claude-haiku-5.5 native
-A claude-opus-4-1 -> claude-opus-5.5 native
-A claude-opus-4.1 -> claude-opus-5.5 native
-A claude-opus- -> claude-opus-5.5 native
-A claude-opus-5-5 -> claude-opus-5.5 native
-A claude-haiku-4-5 -> claude-haiku-4.5 native
-A claude-3-5-haiku-20241022 -> claude-3-5-haiku-20241022 pending-400
-A claude-3-7-sonnet-20250219 -> claude-3-7-sonnet-20250219 pending-400
-A Claude-Opus-4-1 -> Claude-Opus-4-1 pending-400
-A claude-opus -> claude-opus pending-400
-A claude-x -> claude-x pending-400
-A gpt-4-1 -> gpt-4.1 pending-400
-B claude-opus-4-1-20250805 -> claude-opus-5.5 native
-B claude-opus-5-5-20261101 -> claude-opus-5.5 native
-B claude-sonnet-4-5-20250929 -> claude-sonnet-5 pending-400
-B claude-sonnet-5-5-20261101 -> claude-sonnet-5 pending-400
-B claude-haiku-4-5-20251001 -> claude-haiku-4.5 native
-B claude-haiku-5-5-20261101 -> claude-haiku-4.5 native
-B claude-opus-4-1 -> claude-opus-5.5 native
-B claude-opus-4.1 -> claude-opus-5.5 native
-B claude-opus- -> claude-opus-5.5 native
-B claude-opus-5-5 -> claude-opus-5.5 native
-B claude-haiku-4-5 -> claude-haiku-4.5 native
-B claude-3-5-haiku-20241022 -> claude-3-5-haiku-20241022 pending-400
-B claude-3-7-sonnet-20250219 -> claude-3-7-sonnet-20250219 pending-400
-B Claude-Opus-4-1 -> Claude-Opus-4-1 pending-400
-B claude-opus -> claude-opus pending-400
-B claude-x -> claude-x pending-400
-B gpt-4-1 -> gpt-4-1 pending-400
-A claude-haiku-4-5-20251001 -> custom-haiku-1 pending-400
-C claude-opus-4-1 -> claude-opus-5.5 pending-400
+A claude-opus-4-1-20250805 -> claude-opus-5.5 native /chat/completions claude-opus-5.5 messages-family-native
+A claude-opus-5-5-20261101 -> claude-opus-5.5 native /chat/completions claude-opus-5.5 messages-family-native
+A claude-sonnet-4-5-20250929 -> claude-sonnet-5.5 native /chat/completions claude-sonnet-5.5 messages-family-native
+A claude-sonnet-5-5-20261101 -> claude-sonnet-5.5 native /chat/completions claude-sonnet-5.5 messages-family-native
+A claude-haiku-4-5-20251001 -> claude-haiku-5.5 native /chat/completions claude-haiku-5.5 messages-family-native
+A claude-haiku-5-5-20261101 -> claude-haiku-5.5 native /chat/completions claude-haiku-5.5 messages-family-native
+A claude-opus-4-1 -> claude-opus-5.5 native /chat/completions claude-opus-5.5 messages-family-native
+A claude-opus-4.1 -> claude-opus-5.5 native /chat/completions claude-opus-5.5 messages-family-native
+A claude-opus- -> claude-opus-5.5 native /chat/completions claude-opus-5.5 messages-family-native
+A claude-opus-5-5 -> claude-opus-5.5 native /v1/messages claude-opus-5.5 
+A claude-haiku-4-5 -> claude-haiku-4.5 native /v1/messages claude-haiku-4.5 
+A claude-3-5-haiku-20241022 -> claude-3-5-haiku-20241022 pending-400 /chat/completions claude-3-5-haiku-20241022 messages-non-native-pending
+A claude-3-7-sonnet-20250219 -> claude-3-7-sonnet-20250219 pending-400 /chat/completions claude-3-7-sonnet-20250219 messages-non-native-pending
+A Claude-Opus-4-1 -> Claude-Opus-4-1 pending-400 /chat/completions Claude-Opus-4-1 messages-non-native-pending
+A claude-opus -> claude-opus pending-400 /chat/completions claude-opus messages-non-native-pending
+A claude-x -> claude-x pending-400 /chat/completions claude-x messages-non-native-pending
+A gpt-4-1 -> gpt-4.1 pending-400 /chat/completions gpt-4.1 messages-non-native-pending
+B claude-opus-4-1-20250805 -> claude-opus-5.5 native /chat/completions claude-opus-5.5 messages-family-native
+B claude-opus-5-5-20261101 -> claude-opus-5.5 native /chat/completions claude-opus-5.5 messages-family-native
+B claude-sonnet-4-5-20250929 -> claude-sonnet-5 pending-400 /chat/completions claude-sonnet-5 messages-non-native-pending
+B claude-sonnet-5-5-20261101 -> claude-sonnet-5 pending-400 /chat/completions claude-sonnet-5 messages-non-native-pending
+B claude-haiku-4-5-20251001 -> claude-haiku-4.5 native /chat/completions claude-haiku-4.5 messages-family-native
+B claude-haiku-5-5-20261101 -> claude-haiku-4.5 native /chat/completions claude-haiku-4.5 messages-family-native
+B claude-opus-4-1 -> claude-opus-5.5 native /chat/completions claude-opus-5.5 messages-family-native
+B claude-opus-4.1 -> claude-opus-5.5 native /chat/completions claude-opus-5.5 messages-family-native
+B claude-opus- -> claude-opus-5.5 native /chat/completions claude-opus-5.5 messages-family-native
+B claude-opus-5-5 -> claude-opus-5.5 native /v1/messages claude-opus-5.5 
+B claude-haiku-4-5 -> claude-haiku-4.5 native /v1/messages claude-haiku-4.5 
+B claude-3-5-haiku-20241022 -> claude-3-5-haiku-20241022 pending-400 /chat/completions claude-3-5-haiku-20241022 messages-non-native-pending
+B claude-3-7-sonnet-20250219 -> claude-3-7-sonnet-20250219 pending-400 /chat/completions claude-3-7-sonnet-20250219 messages-non-native-pending
+B Claude-Opus-4-1 -> Claude-Opus-4-1 pending-400 /chat/completions Claude-Opus-4-1 messages-non-native-pending
+B claude-opus -> claude-opus pending-400 /chat/completions claude-opus messages-non-native-pending
+B claude-x -> claude-x pending-400 /chat/completions claude-x messages-non-native-pending
+B gpt-4-1 -> gpt-4-1 pending-400 /chat/completions gpt-4-1 messages-non-native-pending
+A claude-haiku-4-5-20251001 -> custom-haiku-1 pending-400 /chat/completions custom-haiku-1 messages-non-native-pending
+C claude-opus-4-1 -> claude-opus-5.5 pending-400 /chat/completions claude-opus-5.5 messages-non-native-pending

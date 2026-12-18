@@ -10,12 +10,12 @@
 
 ```text
 cd Q:/repos/ghc-proxy
-bun C:/Users/lhan/AppData/Local/Temp/g0006-gen-invalid.mjs
-bun C:/Users/lhan/AppData/Local/Temp/g0006-gen-requests.mjs
-bun C:/Users/lhan/AppData/Local/Temp/g0006-gen-responses.mjs
-bun C:/Users/lhan/AppData/Local/Temp/g0006-gen-family.mjs
-bun C:/Users/lhan/AppData/Local/Temp/g0006-gen-bench.mjs
-bun C:/Users/lhan/AppData/Local/Temp/g0006-gen-errorroute.mjs
+bun Q:/repos/ghcp-wt/g0006/docs/evidence/0006-messages-native-passthrough/probes/generate-invalid-fixtures.ts
+bun Q:/repos/ghcp-wt/g0006/docs/evidence/0006-messages-native-passthrough/probes/generate-request-fixtures.ts
+bun Q:/repos/ghcp-wt/g0006/docs/evidence/0006-messages-native-passthrough/probes/generate-response-fixtures.ts
+bun Q:/repos/ghcp-wt/g0006/docs/evidence/0006-messages-native-passthrough/probes/generate-model-resolution-fixtures.ts
+bun Q:/repos/ghcp-wt/g0006/docs/evidence/0006-messages-native-passthrough/probes/generate-bench-scenarios.ts
+bun Q:/repos/ghcp-wt/g0006/docs/evidence/0006-messages-native-passthrough/probes/generate-error-route-fixtures.ts
 ```
 
 The scratch originals are copied verbatim here as `generate-invalid-fixtures.ts`,
@@ -33,23 +33,30 @@ The scratch originals are copied verbatim here as `generate-invalid-fixtures.ts`
   `clampMessagesOutputTokens` and `sanitizeNativeMessagesPayloadForCopilot`, and emits 72 request
   cases under `tests/Ghcp.CodecTests/Fixtures/CopilotMessagesWire/` plus their oracle/expected
   bodies and RFC 6902 deltas. Recorded output: `generate-request-fixtures.out.txt`.
-- `generate-response-fixtures.ts` emits 31 response fixtures under
+- `generate-response-fixtures.ts` runs ghc-proxy's `createNativeMessagesStrategy` + `runStrategy` +
+  `sseAdapter` (with a stubbed upstream) and emits 34 response fixtures under
   `Fixtures/CopilotMessagesWire/response/` covering the `fetch-event-stream` field rule, Elysia
-  `sse()` re-framing, multiline data, CR/CRLF, unterminated frames, non-stream JSON and
-  `stream:true`/`false` response modes. Recorded output: `generate-response-fixtures.out.txt`.
+  `sse()` re-framing, dataless invalid/empty `retry` and NUL `id` events, multiline data, CR/CRLF,
+  unterminated frames, non-stream JSON (`messages-response-bytes`) and `stream:true`/`false`
+  response modes. Recorded output: `generate-response-fixtures.out.txt`.
 - `generate-model-resolution-fixtures.ts` runs the ghc-proxy chain `rewriteModel` then
   `resolveModel(..., getModelFallbackConfig(...))` over catalogs A, B and C for 17 ids plus the
-  `MODEL_FALLBACK_CLAUDE_HAIKU` env case (36 rows), writing
+  `MODEL_FALLBACK_CLAUDE_HAIKU` env case (36 rows), then sends every row through `createServer`
+  with `globalThis.fetch` stubbed to record `ghcProxyPath`, `ghcProxyModel` and the route deltas
+  (`messages-family-native` / `messages-non-native-pending`), writing
   `tests/Ghcp.CodecTests/Fixtures/ModelResolution/claude-family.oracle.json`. Recorded output:
   `generate-model-resolution-fixtures.out.txt`.
 - `generate-bench-scenarios.ts` emits `bench/scenarios/s3` and `s4` (204800-byte Claude Code-shaped
   request, `response.json`, 200-event `response.sse`, `upstream.messages.{json,oracle.json,meta.json}`)
   and updates `scenarios.json` with S3/S4 `stage: "pre-parity"`. Recorded output:
   `generate-bench-scenarios.out.txt`.
-- `generate-error-route-fixtures.ts` emits the 25 route-level fixtures under
-  `tests/Ghcp.HostTests/Fixtures/ErrorDialect/` from the `throwUpstreamError` / `toErrorResponse`
-  rules and the local error table; expected bodies apply the documented `runtime-error-message`,
-  `messages-non-native-pending` and `chat-response-no-choices` deltas. Recorded output:
+- `generate-error-route-fixtures.ts` runs every route case through ghc-proxy's
+  `createServer(...).handle(new Request(...))` with `globalThis.fetch` stubbed (direct
+  `throwUpstreamError` + `toErrorResponse` for the 429/529 structured cases, and
+  `configureUpstreamRequestQueue({ maxRetries: 0 })` route cases for `queue-pending`) and emits 29
+  route-level fixtures under `tests/Ghcp.HostTests/Fixtures/ErrorDialect/`; expected bodies carry
+  the documented `runtime-error-message`, `messages-non-native-pending`, `chat-response-no-choices`,
+  `diagnostic-headers` and `queue-pending` deltas. Recorded output:
   `generate-error-route-fixtures.out.txt`.
 
 ## Anthropic citation for the Messages deprecated-field row

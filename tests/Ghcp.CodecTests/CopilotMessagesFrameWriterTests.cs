@@ -31,6 +31,16 @@ public sealed class CopilotMessagesFrameWriterTests
             byte[] client = await File.ReadAllBytesAsync(Path.Combine(directory, caseName + ".client.json"), ct);
             await Assert.That(client.SequenceEqual(upstream)).IsTrue().Because(caseName);
             await Assert.That(meta.RootElement.GetProperty("expectedContentType").GetString()).IsEqualTo("application/json");
+            string jsonOracle = await File.ReadAllTextAsync(Path.Combine(directory, caseName + ".oracle.json"), ct);
+            JsonElement jsonPatchedOracle = FixtureJson.ApplyDeltaPatches(
+                JsonElement.Parse(jsonOracle),
+                meta.RootElement.GetProperty("deltas"));
+            await Assert.That(FixtureJson.CanonicalEqual(jsonPatchedOracle, JsonElement.Parse(Encoding.UTF8.GetString(client))))
+                .IsTrue().Because(caseName);
+            bool bytesDiffer = !string.Equals(jsonOracle, Encoding.UTF8.GetString(client), StringComparison.Ordinal);
+            bool hasDelta = meta.RootElement.GetProperty("deltas").EnumerateArray()
+                .Any(static delta => delta.GetProperty("id").GetString() == "messages-response-bytes");
+            await Assert.That(hasDelta).IsEqualTo(bytesDiffer).Because(caseName);
             return;
         }
 
@@ -58,7 +68,7 @@ public sealed class CopilotMessagesFrameWriterTests
         List<string> names = ResponseCaseNames().ToList();
         await Assert.That(names.Count).IsGreaterThanOrEqualTo(15);
         string directory = Path.Combine(FixtureJson.FixtureDirectory("CopilotMessagesWire"), "response");
-        var allowedDeltas = new HashSet<string>(StringComparer.Ordinal) { "messages-sse-multiline" };
+        var allowedDeltas = new HashSet<string>(StringComparer.Ordinal) { "messages-sse-multiline", "messages-response-bytes" };
         int sseCases = 0;
         int jsonCases = 0;
         bool multiline = false;
