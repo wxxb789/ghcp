@@ -50,7 +50,7 @@ public sealed class ExternalProcessLauncherTests
             }
             finally
             {
-                CleanupDirectory(directory);
+                Directory.Delete(directory, recursive: true);
             }
         }
     }
@@ -137,7 +137,7 @@ public sealed class ExternalProcessLauncherTests
         }
         finally
         {
-            CleanupDirectory(directory);
+            Directory.Delete(directory, recursive: true);
         }
     }
 
@@ -192,7 +192,7 @@ public sealed class ExternalProcessLauncherTests
         }
         finally
         {
-            CleanupDirectory(directory);
+            Directory.Delete(directory, recursive: true);
         }
     }
 
@@ -382,7 +382,7 @@ public sealed class ExternalProcessLauncherTests
         }
         finally
         {
-            CleanupDirectory(directory);
+            Directory.Delete(directory, recursive: true);
         }
     }
 
@@ -447,7 +447,7 @@ public sealed class ExternalProcessLauncherTests
         }
         finally
         {
-            CleanupDirectory(directory);
+            Directory.Delete(directory, recursive: true);
         }
     }
 
@@ -492,7 +492,7 @@ public sealed class ExternalProcessLauncherTests
         }
         finally
         {
-            CleanupDirectory(directory);
+            Directory.Delete(directory, recursive: true);
         }
     }
 
@@ -544,7 +544,7 @@ public sealed class ExternalProcessLauncherTests
         }
         finally
         {
-            CleanupDirectory(directory);
+            Directory.Delete(directory, recursive: true);
         }
     }
 
@@ -589,7 +589,7 @@ public sealed class ExternalProcessLauncherTests
         }
         finally
         {
-            CleanupDirectory(directory);
+            Directory.Delete(directory, recursive: true);
         }
     }
 
@@ -621,7 +621,7 @@ public sealed class ExternalProcessLauncherTests
         }
         finally
         {
-            CleanupDirectory(directory);
+            Directory.Delete(directory, recursive: true);
         }
     }
 
@@ -658,7 +658,7 @@ public sealed class ExternalProcessLauncherTests
         }
         finally
         {
-            CleanupDirectory(directory);
+            Directory.Delete(directory, recursive: true);
         }
     }
 
@@ -686,43 +686,13 @@ public sealed class ExternalProcessLauncherTests
         try
         {
             await tree.StopAsync();
-            CleanupDirectory(tree.Directory);
+            Directory.Delete(tree.Directory, recursive: true);
         }
         catch (Exception) when (bodyFailure is not null)
         {
             // A cleanup failure must never mask the assertion that already failed.
         }
     }
-
-    private static void CleanupDirectory(string directory)
-    {
-        var deadline = Stopwatch.StartNew();
-        while (true)
-        {
-            try
-            {
-                if (Directory.Exists(directory))
-                {
-                    Directory.Delete(directory, recursive: true);
-                }
-
-                return;
-            }
-            catch (IOException exception) when (IsSharingViolation(exception)
-                && RemainingMilliseconds(deadline) > 0)
-            {
-                // A child that was just killed can still hold a handle inside the directory for a
-                // moment. Block briefly instead of spinning; the cleanup deadline bounds the retry.
-                Thread.Sleep(Math.Min(RemainingMilliseconds(deadline), 10));
-            }
-        }
-    }
-
-    private static int RemainingMilliseconds(Stopwatch deadline) =>
-        (int)Math.Max(0, 5000 - deadline.ElapsedMilliseconds);
-
-    private static bool IsSharingViolation(IOException exception) =>
-        exception.HResult is unchecked((int)0x80070020) or unchecked((int)0x80070021);
 
     private static async Task AssertRefusedOnWindowsAsync(IExternalProcessLauncher launcher, string fileName)
     {

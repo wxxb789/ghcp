@@ -115,8 +115,8 @@ public static class ChildProcessRunner
                 }
             }
 
-            // Abandon reads that are still blocked on a descendant which outlived the kill; the
-            // disposed process streams fault them and both drains swallow that.
+            // Abandon reads still blocked on a descendant that outlived the kill: cancelling their
+            // token completes both drains, which swallow cancellation and disposed-stream errors.
             drains.Cancel();
 
             if (cancellationToken.IsCancellationRequested)

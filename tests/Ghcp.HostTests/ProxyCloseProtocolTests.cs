@@ -12,7 +12,7 @@ public sealed class ProxyCloseProtocolTests
         await using MockConnectProxy proxy = MockConnectProxy.Start(0, log.Path, requiredAuthorization: "Bearer mock");
         using HttpClient client = ClientThrough(proxy);
 
-        HttpResponseMessage response = await client.GetAsync("http://127.0.0.1:9/", ct);
+        using HttpResponseMessage response = await client.GetAsync("http://127.0.0.1:9/", ct);
 
         await Assert.That(response.StatusCode).IsEqualTo(HttpStatusCode.ProxyAuthenticationRequired);
         await Assert.That(response.Headers.ConnectionClose).IsTrue();
@@ -25,7 +25,7 @@ public sealed class ProxyCloseProtocolTests
         await using MockConnectProxy proxy = MockConnectProxy.Start(0, log.Path);
         using HttpClient client = ClientThrough(proxy);
 
-        HttpResponseMessage response = await client.GetAsync("http://example.invalid/", ct);
+        using HttpResponseMessage response = await client.GetAsync("http://example.invalid/", ct);
 
         await Assert.That(response.StatusCode).IsEqualTo(HttpStatusCode.BadGateway);
         await Assert.That(response.Headers.ConnectionClose).IsTrue();
