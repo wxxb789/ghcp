@@ -11,7 +11,11 @@ public static class CopilotHeaders
 
     // Mirrors ghc-proxy v0.12.5 src/clients/api-config.ts copilotHeaders (read 2026-12-16).
     // Copilot-side shaping and its dated probe land with Goal 0005.
-    public static void Apply(HttpRequestMessage request, string bearerToken, string? apiVersion = null)
+    public static void Apply(
+        HttpRequestMessage request,
+        string bearerToken,
+        string? apiVersion = null,
+        IReadOnlyDictionary<string, string>? requestHeaders = null)
     {
         HttpRequestHeaders headers = request.Headers;
         headers.TryAddWithoutValidation("Authorization", "Bearer " + bearerToken);
@@ -19,6 +23,14 @@ public static class CopilotHeaders
         ApplyClientIdentity(headers, apiVersion);
         headers.TryAddWithoutValidation("openai-intent", "conversation-panel");
         headers.TryAddWithoutValidation("x-request-id", Guid.NewGuid().ToString());
+        if (requestHeaders is not null)
+        {
+            foreach ((string name, string value) in requestHeaders)
+            {
+                headers.Remove(name);
+                headers.TryAddWithoutValidation(name, value);
+            }
+        }
     }
 
     public static void ApplyGitHubApi(HttpRequestMessage request, string githubToken)

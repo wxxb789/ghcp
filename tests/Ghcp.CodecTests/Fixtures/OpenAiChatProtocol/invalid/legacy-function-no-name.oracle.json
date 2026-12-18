@@ -1,0 +1,1 @@
+{"error":{"message":"Invalid request payload","type":"invalid_request_error","param":"openai.chat","details":[{"path":["messages",1,"role"],"message":"Invalid option: expected one of \"user\"|\"assistant\"|\"system\"|\"tool\"|\"developer\"","code":"invalid_value"}]}}

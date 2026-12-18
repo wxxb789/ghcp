@@ -1,0 +1,21 @@
+commit: 52c5e8a2365a79f753a16c891d892187b09a3227
+command: env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release -p:RestoreLockedMode=true --no-restore -- --treenode-filter "/*/*/GhcpOptionsResolverTests/DeletedTokenShimKeyWarnsOnceAndIsNotPending" --output detailed --show-test-results all
+restored: src/Ghcp/Features/GhcpConfiguration/GhcpConfigKeyRegistry.cs:97
+Running tests from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed DeletedTokenShimKeyWarnsOnceAndIsNotPending({"chatCompletionsUseMaxCompletionTokens":["x"]}) (63ms)
+  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed DeletedTokenShimKeyWarnsOnceAndIsNotPending({"chatCompletionsUseMaxCompletionTokens":[]}) (64ms)
+  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed DeletedTokenShimKeyWarnsOnceAndIsNotPending({"chatCompletionsUseMaxCompletionTokens":"bad"}) (63ms)
+  from Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+Q:\repos\ghcp-wt\g0005\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) passed [+3/x0/?0] (870ms)
+
+  In process file artifacts produced:
+    - Q:\repos\ghcp-wt\g0005\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
+
+Test run summary: Passed!
+  total: 3
+  failed: 0
+  succeeded: 3
+  skipped: 0
+  duration: 1s 189ms

@@ -1,0 +1,1 @@
+{"model":"m","messages":[{"role":"user","content":"a __SUBAGENT_MARKER__{\"session_id\":\"first\"} b"},{"role":"user","content":"c __SUBAGENT_MARKER__{\"session_id\":\"second\"} d"}]}

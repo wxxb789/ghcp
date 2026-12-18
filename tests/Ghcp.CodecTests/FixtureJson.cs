@@ -1,0 +1,412 @@
+using System.Globalization;
+using System.Text;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+
+namespace Ghcp.CodecTests;
+
+/// <summary>Canonical JSON, RFC 6902 patches, SSE event lists and fixture paths for the 0005 oracle fixtures.</summary>
+public static class FixtureJson
+{
+    public static string FixtureDirectory(params string[] parts) =>
+        Path.Combine([AppContext.BaseDirectory, "Fixtures", .. parts]);
+
+    public static JsonDocument ReadDocument(string path) =>
+        JsonDocument.Parse(File.ReadAllText(path));
+
+    public static bool CanonicalEqual(JsonElement left, JsonElement right)
+    {
+        if (left.ValueKind != right.ValueKind)
+        {
+            return false;
+        }
+
+        switch (left.ValueKind)
+        {
+            case JsonValueKind.Object:
+                {
+                    var leftProperties = left.EnumerateObject().ToDictionary(property => property.Name, property => property.Value, StringComparer.Ordinal);
+                    var rightProperties = right.EnumerateObject().ToDictionary(property => property.Name, property => property.Value, StringComparer.Ordinal);
+                    if (leftProperties.Count != rightProperties.Count)
+                    {
+                        return false;
+                    }
+
+                    foreach ((string name, JsonElement value) in leftProperties)
+                    {
+                        if (!rightProperties.TryGetValue(name, out JsonElement other) || !CanonicalEqual(value, other))
+                        {
+                            return false;
+                        }
+                    }
+
+                    return true;
+                }
+
+            case JsonValueKind.Array:
+                {
+                    if (left.GetArrayLength() != right.GetArrayLength())
+                    {
+                        return false;
+                    }
+
+                    for (int index = 0; index < left.GetArrayLength(); index++)
+                    {
+                        if (!CanonicalEqual(left[index], right[index]))
+                        {
+                            return false;
+                        }
+                    }
+
+                    return true;
+                }
+
+            case JsonValueKind.Number:
+                {
+                    if (!left.TryGetDouble(out double leftNumber) || !right.TryGetDouble(out double rightNumber))
+                    {
+                        return string.Equals(left.GetRawText(), right.GetRawText(), StringComparison.Ordinal);
+                    }
+
+                    return leftNumber.Equals(rightNumber) || leftNumber == rightNumber;
+                }
+
+            case JsonValueKind.String:
+                try
+                {
+                    return string.Equals(left.GetString(), right.GetString(), StringComparison.Ordinal);
+                }
+                catch (InvalidOperationException)
+                {
+                    // The passthrough fixture requires these escapes to be byte-identical.
+                    return left.GetRawText() == right.GetRawText();
+                }
+            case JsonValueKind.True:
+            case JsonValueKind.False:
+            case JsonValueKind.Null:
+                return true;
+            default:
+                return false;
+        }
+    }
+
+    public static bool CanonicalEqual(string leftJson, string rightJson)
+    {
+        using JsonDocument left = JsonDocument.Parse(leftJson);
+        using JsonDocument right = JsonDocument.Parse(rightJson);
+        return CanonicalEqual(left.RootElement, right.RootElement);
+    }
+
+    public static string CanonicalText(JsonElement element) =>
+        CanonicalNodeText(JsonNode.Parse(element.GetRawText())!);
+
+    public static string CanonicalText(string json) =>
+        CanonicalNodeText(JsonNode.Parse(json)!);
+
+    private static string CanonicalNodeText(JsonNode node)
+    {
+        if (node is JsonObject obj)
+        {
+            var sorted = obj.OrderBy(pair => pair.Key, StringComparer.Ordinal).ToList();
+            return "{" + string.Join(",", sorted.Select(pair => "\"" + pair.Key.Replace("\\", "\\\\", StringComparison.Ordinal).Replace("\"", "\\\"", StringComparison.Ordinal) + "\":" + (pair.Value is null ? "null" : CanonicalNodeText(pair.Value)))) + "}";
+        }
+
+        if (node is JsonArray array)
+        {
+            return "[" + string.Join(",", array.Select(item => item is null ? "null" : CanonicalNodeText(item))) + "]";
+        }
+
+        if (node is JsonValue value && value.TryGetValue(out JsonElement element))
+        {
+            if (element.ValueKind == JsonValueKind.Number && element.TryGetDouble(out double number))
+            {
+                if (number == 0)
+                {
+                    return "0";
+                }
+
+                return number.ToString("R", CultureInfo.InvariantCulture);
+            }
+
+            return element.GetRawText();
+        }
+
+        return node.ToJsonString();
+    }
+
+    public static JsonElement ApplyPatches(JsonElement document, JsonElement patches)
+    {
+        JsonNode? node = JsonNode.Parse(document.GetRawText());
+        foreach (JsonElement patch in patches.EnumerateArray())
+        {
+            string op = patch.GetProperty("op").GetString()!;
+            string path = patch.GetProperty("path").GetString()!;
+            string[] segments = ParsePointer(path);
+            if (segments.Length == 0)
+            {
+                if (op is not ("add" or "replace"))
+                {
+                    throw new InvalidOperationException($"unsupported root patch op {op}");
+                }
+
+                node = JsonNode.Parse(patch.GetProperty("value").GetRawText());
+                continue;
+            }
+
+            JsonNode parent = node!;
+            for (int index = 0; index < segments.Length - 1; index++)
+            {
+                parent = segments[index] == "-" || (parent is JsonArray array && int.TryParse(segments[index], out int arrayIndex) && array is not null)
+                    ? (parent is JsonArray arr ? arr[int.Parse(segments[index], CultureInfo.InvariantCulture)]! : throw new InvalidOperationException("bad path"))
+                    : parent[segments[index]] ?? throw new InvalidOperationException("missing path " + path);
+            }
+
+            string last = segments[^1];
+            if (parent is JsonObject obj)
+            {
+                if (op == "remove")
+                {
+                    obj.Remove(last);
+                }
+                else
+                {
+                    obj[last] = JsonNode.Parse(patch.GetProperty("value").GetRawText());
+                }
+            }
+            else if (parent is JsonArray jsonArray)
+            {
+                if (last == "-")
+                {
+                    if (op == "remove")
+                    {
+                        throw new InvalidOperationException("cannot remove - index");
+                    }
+
+                    jsonArray.Add(JsonNode.Parse(patch.GetProperty("value").GetRawText()));
+                }
+                else
+                {
+                    int index = int.Parse(last, CultureInfo.InvariantCulture);
+                    if (op == "add")
+                    {
+                        jsonArray.Insert(index, JsonNode.Parse(patch.GetProperty("value").GetRawText()));
+                    }
+                    else if (op == "remove")
+                    {
+                        jsonArray.RemoveAt(index);
+                    }
+                    else
+                    {
+                        jsonArray[index] = JsonNode.Parse(patch.GetProperty("value").GetRawText());
+                    }
+                }
+            }
+            else
+            {
+                throw new InvalidOperationException($"cannot apply {op} to non-container at {path}");
+            }
+        }
+
+        using JsonDocument result = JsonDocument.Parse(node is null ? "null" : node.ToJsonString());
+        return result.RootElement.Clone();
+    }
+
+    public static JsonElement ApplyDeltaPatches(JsonElement document, JsonElement deltas)
+    {
+        JsonElement current = document;
+        foreach (JsonElement delta in deltas.EnumerateArray())
+        {
+            current = ApplyPatches(current, delta.GetProperty("patch"));
+        }
+
+        return current;
+    }
+
+    private static string[] ParsePointer(string path)
+    {
+        if (string.IsNullOrEmpty(path))
+        {
+            return [];
+        }
+
+        if (path[0] != '/')
+        {
+            throw new InvalidOperationException("bad JSON pointer " + path);
+        }
+
+        return path[1..]
+            .Split('/')
+            .Select(segment => segment.Replace("~1", "/", StringComparison.Ordinal).Replace("~0", "~", StringComparison.Ordinal))
+            .ToArray();
+    }
+
+    public static List<(string? Id, string? Event, string Data)> ParseSse(string text)
+    {
+        var events = new List<(string? Id, string? Event, string Data)>();
+        string? id = null;
+        string? eventName = null;
+        var dataLines = new List<string>();
+        using var reader = new StringReader(text);
+        while (true)
+        {
+            string? line = reader.ReadLine();
+            if (line is null)
+            {
+                if (dataLines.Count > 0 || id is not null || eventName is not null)
+                {
+                    events.Add((id, eventName, string.Join('\n', dataLines)));
+                }
+
+                break;
+            }
+
+            if (line.Length == 0)
+            {
+                if (dataLines.Count > 0)
+                {
+                    events.Add((id, eventName, string.Join('\n', dataLines)));
+                }
+
+                id = null;
+                eventName = null;
+                dataLines.Clear();
+                continue;
+            }
+
+            if (line[0] == ':')
+            {
+                continue;
+            }
+
+            int colon = line.IndexOf(':');
+            string field = colon >= 0 ? line[..colon] : line;
+            string value = colon >= 0 ? line[(colon + 1)..] : string.Empty;
+            if (value.StartsWith(' '))
+            {
+                value = value[1..];
+            }
+
+            if (field == "id")
+            {
+                id = value;
+            }
+            else if (field == "event")
+            {
+                eventName = value;
+            }
+            else if (field == "data")
+            {
+                dataLines.Add(value);
+            }
+        }
+
+        return events;
+    }
+
+    public static bool SseEqual(string left, string right)
+    {
+        List<(string? Id, string? Event, string Data)> leftEvents = ParseSse(left);
+        List<(string? Id, string? Event, string Data)> rightEvents = ParseSse(right);
+        if (leftEvents.Count != rightEvents.Count)
+        {
+            return false;
+        }
+
+        for (int index = 0; index < leftEvents.Count; index++)
+        {
+            if (!string.Equals(leftEvents[index].Id, rightEvents[index].Id, StringComparison.Ordinal)
+                || !string.Equals(leftEvents[index].Event, rightEvents[index].Event, StringComparison.Ordinal))
+            {
+                return false;
+            }
+
+            string leftData = leftEvents[index].Data;
+            string rightData = rightEvents[index].Data;
+            if (TryParseJson(leftData, out JsonDocument? leftDocument))
+            {
+                using (leftDocument)
+                {
+                    if (TryParseJson(rightData, out JsonDocument? rightDocument))
+                    {
+                        using (rightDocument)
+                        {
+                            if (CanonicalEqual(leftDocument.RootElement, rightDocument.RootElement))
+                            {
+                                continue;
+                            }
+                        }
+                    }
+                }
+            }
+
+            if (!string.Equals(leftData, rightData, StringComparison.Ordinal))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    public static string DescribeSse(string text) =>
+        "[" + string.Join(", ", ParseSse(text).Select(item => $"(id={item.Id ?? "null"}, event={item.Event ?? "null"}, data={item.Data})")) + "]";
+
+    public static JsonElement SseToJson(string text)
+    {
+        using var stream = new MemoryStream();
+        using (var writer = new Utf8JsonWriter(stream))
+        {
+            writer.WriteStartArray();
+            foreach ((string? id, string? eventName, string data) in ParseSse(text))
+            {
+                writer.WriteStartObject();
+                if (id is not null)
+                {
+                    writer.WriteString("id", id);
+                }
+
+                if (eventName is not null)
+                {
+                    writer.WriteString("event", eventName);
+                }
+
+                writer.WritePropertyName("data");
+                if (TryParseJson(data, out JsonDocument? parsed))
+                {
+                    using (parsed)
+                    {
+                        writer.WriteRawValue(data, skipInputValidation: true);
+                    }
+                }
+                else
+                {
+                    writer.WriteStringValue(data);
+                }
+
+                writer.WriteEndObject();
+            }
+
+            writer.WriteEndArray();
+        }
+
+        using JsonDocument document = JsonDocument.Parse(stream.ToArray());
+        return document.RootElement.Clone();
+    }
+
+    private static bool TryParseJson(string text, [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out JsonDocument? document)
+    {
+        try
+        {
+            document = JsonDocument.Parse(text);
+            return true;
+        }
+        catch (JsonException)
+        {
+            document = null;
+            return false;
+        }
+    }
+
+    public static string EscapeForMessage(string text) =>
+        text.Replace("\r", "\\r", StringComparison.Ordinal).Replace("\n", "\\n", StringComparison.Ordinal);
+}

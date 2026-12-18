@@ -1,0 +1,10 @@
+stream-json-body SSE []
+stream-json-body-noct SSE []
+nonstream-sse-body THROW SyntaxError "JSON Parse error: Unexpected identifier \"data\""
+nonstream-nochoices SSE []
+stream-unprojectable-nonjson SSE ["data: {\"id\":\"x\",\"choices\":[{\"index\":0,\"finish_reason\":null,\"logprobs\":null,\"delta\":{\"content\":\"ok\"}}]}\n\n"]
+stream-unprojectable-nochoices SSE ["data: {\"id\":\"x\",\"choices\":[{\"index\":0,\"finish_reason\":null,\"logprobs\":null,\"delta\":{\"content\":\"ok\"}}]}\n\n"]
+stream-unprojectable-deltanull SSE ["data: {\"id\":\"x\",\"choices\":[{\"index\":0,\"finish_reason\":null,\"logprobs\":null,\"delta\":{\"content\":\"ok\"}}]}\n\n"]
+stream-delta-primitive SSE ["data: {\"id\":\"x\",\"choices\":[{\"index\":0,\"finish_reason\":null,\"logprobs\":null,\"delta\":{}}]}\n\n","data: {\"id\":\"x\",\"choices\":[{\"index\":0,\"finish_reason\":null,\"logprobs\":null,\"delta\":{\"content\":\"ok\"}}]}\n\n","data: [DONE]\n\n"]
+stream-multidata SSE ["data: {\"id\":\"x\",\"choices\":[{\"index\":0,\"finish_reason\":null,\"logprobs\":null,\"delta\":{\"content\":\"ok\"}}]}\n\n","data: [DONE]\n\n"]
+stream-meta SSE ["id: 7\nevent: message\ndata: {\"id\":\"x\",\"choices\":[{\"index\":0,\"finish_reason\":null,\"logprobs\":null,\"delta\":{\"content\":\"ok\",\"reasoning_text\":\"r\",\"tool_calls\":null}}]}\n\n","data: [DONE]\n\n"]

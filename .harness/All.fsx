@@ -28,6 +28,7 @@
 #load "GuardRegistry.fs"
 #load "HarnessCompile.fs"
 #load "Publish.fs"
+#load "SmokeChat.fs"
 #load "Smoke.fs"
 #load "AotTests.fs"
 #load "BenchMacro.fs"

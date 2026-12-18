@@ -1,0 +1,1 @@
+{"model":"m","messages":[{"role":"user","content":""},{"role":"user","content":"z","tool_call_id":"t"},{"role":"assistant","content":"ok"}]}

@@ -87,7 +87,7 @@ public sealed class ChatForwardingTests
     }
 
     [Test]
-    public async Task RequestBytesReachTheUpstreamUnchanged()
+    public async Task RequestBytesReachTheUpstreamShaped()
     {
         string captureDirectory = HostFixture.NewTempDirectory("ghcp-chat");
 
@@ -110,8 +110,19 @@ public sealed class ChatForwardingTests
                 }
             }
 
+            byte[] expected = await File.ReadAllBytesAsync(Path.Combine(app.ScenariosDirectory, "s1", "upstream.chat.json"));
+
             await Assert.That(bodies.Count).IsEqualTo(1);
-            await Assert.That(bodies[0]).IsEqualTo(Encoding.UTF8.GetString(requestBytes));
+            using JsonDocument actualDocument = JsonDocument.Parse(bodies[0]);
+            using JsonDocument expectedDocument = JsonDocument.Parse(expected);
+            await Assert.That(CanonicalEqual(actualDocument.RootElement, expectedDocument.RootElement))
+                .IsTrue()
+                .Because($"actual {bodies[0]} expected {Encoding.UTF8.GetString(expected)}");
+
+            CaptureEntry chat = ReadCapture(captureDirectory).Single(entry => entry.Path == MockEndpointMap.ChatPath);
+            await Assert.That(chat.HeaderValues["x-initiator"]).IsEqualTo("agent");
+            await Assert.That(chat.HeaderValues["x-interaction-type"]).IsEqualTo("conversation-agent");
+            await Assert.That(chat.Headers.Contains("x-interaction-id")).IsTrue();
         }
         finally
         {
@@ -216,7 +227,7 @@ public sealed class ChatForwardingTests
         return 0;
     }
 
-    private sealed record CaptureEntry(string Path, string Body, bool CredentialsValid, HashSet<string> Headers);
+    private sealed record CaptureEntry(string Path, string Body, bool CredentialsValid, HashSet<string> Headers, Dictionary<string, string> HeaderValues);
 
     private static List<CaptureEntry> ReadCapture(string captureDirectory)
     {
@@ -230,17 +241,27 @@ public sealed class ChatForwardingTests
                 JsonElement root = document.RootElement;
 
                 var headers = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                var headerValues = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
 
                 foreach (JsonElement header in root.GetProperty(MockCaptureWriter.HeadersKey).EnumerateArray())
                 {
                     headers.Add(header.GetString()!);
                 }
 
+                if (root.TryGetProperty(MockCaptureWriter.HeaderValuesKey, out JsonElement values))
+                {
+                    foreach (JsonProperty property in values.EnumerateObject())
+                    {
+                        headerValues[property.Name] = property.Value.GetString()!;
+                    }
+                }
+
                 entries.Add(new CaptureEntry(
                     root.GetProperty(MockCaptureWriter.PathKey).GetString()!,
                     root.GetProperty(MockCaptureWriter.BodyKey).GetString()!,
                     root.GetProperty(MockCaptureWriter.CredentialsValidKey).GetBoolean(),
-                    headers));
+                    headers,
+                    headerValues));
             }
         }
 
@@ -253,6 +274,41 @@ public sealed class ChatForwardingTests
         {
             Directory.Delete(path, recursive: true);
         }
+    }
+
+    private static bool CanonicalEqual(JsonElement left, JsonElement right)
+    {
+        if (left.ValueKind != right.ValueKind)
+        {
+            return false;
+        }
+
+        if (left.ValueKind == JsonValueKind.Object)
+        {
+            Dictionary<string, JsonElement> leftProperties = left.EnumerateObject().ToDictionary(property => property.Name, property => property.Value, StringComparer.Ordinal);
+            Dictionary<string, JsonElement> rightProperties = right.EnumerateObject().ToDictionary(property => property.Name, property => property.Value, StringComparer.Ordinal);
+            return leftProperties.Count == rightProperties.Count
+                && leftProperties.All(pair => rightProperties.TryGetValue(pair.Key, out JsonElement other) && CanonicalEqual(pair.Value, other));
+        }
+
+        if (left.ValueKind == JsonValueKind.Array)
+        {
+            return left.GetArrayLength() == right.GetArrayLength()
+                && left.EnumerateArray().Zip(right.EnumerateArray()).All(pair => CanonicalEqual(pair.First, pair.Second));
+        }
+
+        if (left.ValueKind == JsonValueKind.Number)
+        {
+            return left.TryGetDouble(out double leftNumber) && right.TryGetDouble(out double rightNumber)
+                && (leftNumber == rightNumber || leftNumber.Equals(rightNumber));
+        }
+
+        if (left.ValueKind == JsonValueKind.String)
+        {
+            return left.GetString() == right.GetString();
+        }
+
+        return true;
     }
 
 }

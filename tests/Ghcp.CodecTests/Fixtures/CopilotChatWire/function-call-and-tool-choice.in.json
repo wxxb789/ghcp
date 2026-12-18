@@ -1,0 +1,1 @@
+{"model":"m","messages":[{"role":"user","content":"x"}],"functions":[{"name":"f"}],"function_call":{"name":"zz"},"tools":[{"type":"function","function":{"name":"cur","parameters":{}}}],"tool_choice":{"type":"function","function":{"name":"cur"}}}

@@ -1,0 +1,33 @@
+{
+  "contentType": "application/json",
+  "kind": "validation",
+  "oracleStatus": 400,
+  "expectedStatus": 400,
+  "sources": [
+    "src/ingest/validation/openai-chat.ts:16-146",
+    "src/ingest/validation/shared.ts:122-229",
+    "src/server.ts:129-212"
+  ],
+  "deltas": [
+    {
+      "id": "legacy-upgrade",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/error/details",
+          "value": [
+            {
+              "path": [
+                "messages",
+                1,
+                "name"
+              ],
+              "message": "Invalid input",
+              "code": "invalid_type"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

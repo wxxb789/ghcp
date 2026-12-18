@@ -136,6 +136,9 @@ from them.
 **net10.0** and compiles `src/Ghcp/Kernel/Sse/*.cs` directly: BenchmarkDotNet 0.15.8 (the latest
 release) refuses to run its toolchain on a .NET 11 host, and the pinned .NET 10 SDK supplies the same
 runtime and ref pack in CI. `bench micro --aot` (NativeAOT toolchain) lands with 0022.
+Goal 0005 makes S1/S2 passthrough-patched; the `JsonStreamRewriterBenchmarks` micro entry (<= 4 KB
+per S1 request, <= 256 B per S2 chunk) moved whole to
+[0005b](../goals/0005b-deprecated-field-guard-bench-micro.md) under the pre-agreed cut line.
 
 ## Scenarios (`bench/scenarios/scenarios.json`)
 

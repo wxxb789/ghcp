@@ -1,0 +1,1 @@
+{"error":{"message":"Invalid request payload","type":"invalid_request_error","param":"openai.chat","details":[{"path":["function_call","name"],"message":"Invalid input","code":"too_small"},{"path":["function_call","name"],"message":"function_call.name must reference a declared function","code":"custom"}]}}

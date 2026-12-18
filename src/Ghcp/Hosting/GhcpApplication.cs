@@ -4,6 +4,7 @@ using Ghcp.Features.GenerativePipeline;
 using Ghcp.Features.GhcpConfiguration;
 using Ghcp.Features.Health;
 using Ghcp.Features.ModelCatalog;
+using Ghcp.Features.ModelResolution;
 using Ghcp.Features.ModelsList;
 using Ghcp.Features.TokenStatus;
 using Ghcp.Features.UpstreamDispatch;
@@ -58,6 +59,7 @@ public static class GhcpApplication
         builder.Services.AddSingleton<IUpstreamBearerSource>(sp => sp.GetRequiredService<CopilotBearerSource>());
         builder.Services.AddSingleton<UpstreamDispatcher>();
         builder.Services.AddSingleton<ModelCatalogCache>();
+        builder.Services.AddSingleton<ModelResolver>();
         builder.Services.AddSingleton<GenerativePipelineRunner>();
         builder.Services.AddSingleton<ChatCompletionsHandler>();
         builder.Services.AddSingleton<ModelsListHandler>();

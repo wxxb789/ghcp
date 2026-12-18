@@ -95,7 +95,7 @@ public static class GhcpConfigKeyRegistry
         new("responsesApiContextManagementModels", "0011", false, value => ConfigJson.TextArray(value, what: "responsesApiContextManagementModels")),
         new("responsesApiParameterFilters", "0011", false, ParseParameterFilters),
         new("responsesApiParameterFiltersReplaceDefault", "0011", false, value => ConfigJson.Bool(value, "responsesApiParameterFiltersReplaceDefault")),
-        new("chatCompletionsUseMaxCompletionTokens", "0005", false, value => ConfigJson.TextArray(value, what: "chatCompletionsUseMaxCompletionTokens")),
+        new("chatCompletionsUseMaxCompletionTokens", "0005", true, ParseIgnoredTokenArray),
         new("responsesOfficialEmulator", "0015", false, value => ConfigJson.Bool(value, "responsesOfficialEmulator")),
         new("responsesChatCompletionsFallback", "0010", false, value => ConfigJson.Bool(value, "responsesChatCompletionsFallback")),
         new("acceptToolReference", "0011", false, value => ConfigJson.Bool(value, "acceptToolReference")),
@@ -134,6 +134,29 @@ public static class GhcpConfigKeyRegistry
             OptionalText(value, "claudeOpus"),
             OptionalText(value, "claudeSonnet"),
             OptionalText(value, "claudeHaiku"));
+    }
+
+    // The GPT-5 token-field shim was removed (decision 16); the key is accepted with any JSON shape,
+    // ignored, and warned once by the resolver.
+    private static List<string> ParseIgnoredTokenArray(JsonElement value)
+    {
+        if (value.ValueKind != JsonValueKind.Array)
+        {
+            return [];
+        }
+
+        var items = new List<string>();
+        foreach (JsonElement item in value.EnumerateArray())
+        {
+            if (item.ValueKind != JsonValueKind.String)
+            {
+                return [];
+            }
+
+            items.Add(item.GetString()!);
+        }
+
+        return items;
     }
 
     private static List<ResponsesApiParameterFilter> ParseParameterFilters(JsonElement value)

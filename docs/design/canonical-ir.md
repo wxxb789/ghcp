@@ -131,7 +131,7 @@ ghc-proxy's `function-call-stream-guard.ts`) runs inside wire decoders and turns
 `signature-codec` and `cm1#` compaction carrier; carriers encode into Anthropic `signature`
 strings with a versioned prefix and decode back to Responses `reasoning`/`compaction` items.
 
-**ProxyError**: `Kind`, `HttpStatus`, `Message`, `Param?`, `Code?`, `RetryAfter?`, and
+**ProxyError**: `Kind`, `HttpStatus`, `Message`, `Param?`, `Code?`, `Details?`, `RetryAfter?`, and
 `UpstreamBody?` (sanitized, never logged raw). The table below is the complete kind -> status ->
 `type` mapping. It matches ghc-proxy (`src/lib/error.ts`, `error-dialect.ts`, `server.ts`,
 `routes/middleware/loopback-guard.ts`).
@@ -228,7 +228,7 @@ ships the candidate if the probe accepts it and the fallback otherwise, and reco
 
 | Wire / target | Version signal | Candidate | Fallback (ghc-proxy) | Probe at |
 |---|---|---|---|---|
-| Chat, Responses, Messages on Copilot | `X-GitHub-Api-Version` (all generative calls) | try `2026-08-01` (the newest value ghc-proxy already sends Copilot, on the models API), then `2025-04-01` | `2025-04-01` (`api-config.ts:20`); models listing `2026-08-01` | 0005 |
+| Chat, Responses, Messages on Copilot | `X-GitHub-Api-Version` (all generative calls) | deferred: probe P-V moves to 0006 activation (operator Q2, 2026-12-17); generative POSTs stay on `2025-04-01`, models listing on `2026-08-01` | `2025-04-01` (`api-config.ts:20`); models listing `2026-08-01` | 0006 activation |
 | Chat, Responses (OpenAI bodies) | none: unversioned, current field names only | - | - | - |
 | Messages on Copilot | `anthropic-version` | `2026-10-21` | header not sent | 0006 |
 | Messages on M365 | `anthropic-version` | `2026-10-21` | `2023-06-01` (`m365-upstream.ts:17`) | 0019b |
@@ -309,7 +309,7 @@ Named producers (`ReplaceSubtree`):
 
 | Producer | Behavior |
 |---|---|
-| `chat_message_content_normalize` | `""`/`[]` -> `null`; a one-element text array -> string |
+| `chat_message_content_normalize` | empty text parts are removed first; an all-text array with exactly one surviving part becomes that string, more than one stays `{type,text}`, a mixed array is projected; `""`/`[]` -> `null` only on an assistant message that keeps non-empty `tool_calls` (all other emptied messages are removed by op 9) |
 | `chat_stop_to_array` | string -> `[string]` |
 | `chat_tool_choice_normalize` | `required`/`none`/`auto` kept, other strings -> `auto`; an object keeps only `function.name` |
 | `chat_tool_normalize` | `{type:"function", function:{name, description, parameters}}`; drops `strict` and extras |
@@ -317,7 +317,7 @@ Named producers (`ReplaceSubtree`):
 | `messages_search_result_flatten` | mixed `search_result` tool_result -> one text block |
 | `chat_legacy_functions_to_tools` | `functions[*]` `{name, description, parameters}` -> `tools[*]` `{type:"function", function:{...}}` |
 | `chat_legacy_function_call_to_tool_choice` | `"none"`/`"auto"` kept; `{name}` -> `{type:"function", function:{name}}` |
-| `chat_legacy_function_message` | an assistant message with `function_call` -> `tool_calls:[{id, type:"function", function}]`; a `role:"function"` message -> `role:"tool"` with `tool_call_id`. Ids come from the facts scan (`call_fn_<turn>`, pairing each function message with the preceding call) |
+| `chat_legacy_function_message` | an assistant message with `function_call` -> `tool_calls:[{id, type:"function", function}]`; a `role:"function"` message -> `role:"tool"` with `tool_call_id`. Ids come from the facts scan (`call_fn_<turn>`, `<turn>` is the zero-based index of the assistant message in the client's `messages` array before removals; function messages pair with the nearest preceding unpaired assistant `function_call`, LIFO). Synthesized ids are not de-duplicated against client ids. |
 | `messages_output_format_to_output_config` | writes `output_config` with `format` from the recorded `output_format` span, merged with an existing `output_config`'s other keys (an existing `format` wins) |
 | `responses_tool_normalize` | recursive removal of the 13 Copilot-rejected JSON Schema annotations (`$schema`, `$id`, `id`, `title`, `format`, `default`, `example`, `examples`, `deprecated`, `readOnly`, `writeOnly`, `contentEncoding`, `contentMediaType`) from `parameters`; `strict: null` omitted, `true`/`false` kept; optional `apply_patch` custom -> function shim (`useFunctionApplyPatch`) |
 
@@ -327,11 +327,13 @@ Named predicates (`RemoveArrayElementsWhere`, or `RemoveAtPath ... when <predica
 |---|---|
 | `messages_placeholder_thinking` | thinking blocks that are only placeholders or encoded Responses state |
 | `responses_unresolvable_item` | `item_reference` items and orphan `function_call_output` items |
-| `subagent_marker_emptied` | elements whose text is empty after marker stripping: Chat messages (unless they carry `tool_calls`), Chat content parts, Messages messages and content blocks, `system` blocks, Responses `input` items and their content parts |
+| `subagent_marker_emptied` | elements whose text is empty after marker stripping, plus originally-empty Chat content (`""`, `[]`, all-`""` text parts) and `user` messages with `content: null`: Chat messages (unless they carry non-empty `tool_calls`), Chat content parts, Messages messages and content blocks, `system` blocks, Responses `input` items and their content parts |
 | `responses_before_latest_compaction` | `input` items before the latest compaction item (`responsesApiAutoCompactInput`) |
 | `messages_user_text_citations` | (`RemoveAtPath when`) non-empty `citations` on a `text` block in a `user` message, directly or inside a `search_result` block |
-| `current_spelling_present` | (`RemoveAtPath when`) a deprecated key whose current spelling is also present in the same object |
+| `current_spelling_present` | (`RemoveAtPath when`) a deprecated key whose current spelling is also present and non-null in the same object |
 | `chat_empty_tool_calls` | (`RemoveAtPath when`) assistant `tool_calls` arrays of length 0 |
+| `chat_delta_role_dropped` | (`RemoveAtPath when`) a stream `delta.role` that is `null`, `false`, `0`, `""` or `"developer"` (arrays, objects, `true` and other strings are truthy and kept) |
+| `falsy` | (`RemoveAtPath when`) a JavaScript-falsy JSON value: `null`, `false`, `0` or `""`; arrays (including `[]`) and objects are truthy |
 
 Named transforms (`RewriteString`): `subagent_marker_strip`.
 
@@ -404,6 +406,8 @@ before that, they surface through the decision/outcome object returned to the ca
 Request ops:
 
 0. Legacy upgrade (section 4, decision 15), first so later ops see current names only:
+   "Present" means present and non-null; the current spelling wins and the losing legacy field is
+   removed and counted as `deprecated_field_upgraded:<field>`.
    - `RemoveAtPath max_tokens when current_spelling_present`, else
      `RenameKey max_tokens -> max_completion_tokens`;
    - the same pair for `functions -> tools` and `function_call -> tool_choice`, each followed by
@@ -411,37 +415,60 @@ Request ops:
      `chat_legacy_function_call_to_tool_choice`;
    - `ReplaceSubtree chat_legacy_function_message` on each message the scan marked;
    - `RemoveAtPath prompt_cache_retention` (`drop+count`).
+   Validation accepts `role: "function"` (`name` length >= 1, the shared content rule) and an
+   assistant `function_call` `{name >= 1, arguments: string}`; a `function` message with no
+   preceding unpaired assistant `function_call` is `400 invalid_request_error`, `param:
+   "openai.chat"`, custom message `function messages require a preceding assistant function_call`,
+   path `["messages", i]` (decision 7). A non-null assistant `tool_calls` wins over `function_call`
+   even when it is `[]`.
 1. `ProjectObject` at the top level to the CAPI key set: `model`, `messages`,
    `max_completion_tokens`, `stop`, `stream`, `temperature`, `top_p`, `user`, `tools`,
    `tool_choice`, `n`, `frequency_penalty`, `presence_penalty`, `logit_bias`, `logprobs`,
    `response_format`, `seed`, `reasoning_effort`, `thinking_budget`, `stream_options`. Then
    `RemoveAtPath <key>` (only when `null`) for every key except `model`, `messages`, `temperature`
    and `top_p`, which keep an explicit `null` (ghc-proxy `buildCompletionOptions` `!= null` filters).
+   `stop: []` and `tools: []` are kept as sent; `stream: null` is removed.
 2. Per message: `ProjectObject` to `role`, `content`, `tool_calls`, `tool_call_id`;
-   `RemoveAtPath tool_calls when chat_empty_tool_calls`; `chat_message_content_normalize`.
+   `tool_call_id` is kept only on `tool` messages and `tool_calls` only on `assistant` messages
+   (elsewhere dropped and counted as `lossy_field_ignored:messages[*].tool_call_id` /
+   `messages[*].tool_calls`); `RemoveAtPath tool_calls when chat_empty_tool_calls`;
+   `chat_message_content_normalize`.
    Per content part: `ProjectObject messages[*].content[*]` to `type`, `text`, `image_url`, and
    `messages[*].content[*].image_url` to `url`, `detail` (ghc-proxy `asContentPart`).
 3. Per assistant `tool_calls[*]`: `ProjectObject` to `id`, `type`, `function.{name, arguments}`.
-4. `chat_stop_to_array`, `chat_tool_normalize` on `tools[*]`, `chat_tool_choice_normalize`.
+4. `chat_stop_to_array`, `chat_tool_normalize` on `tools[*]`, `chat_tool_choice_normalize`, and
+   `ProjectObject response_format` to `type` (extra keys dropped and counted).
 5. Thinking profile:
    - `thinking_budget` maps to `SetAtPath reasoning_effort`: an explicit `reasoning_effort` wins,
      otherwise <= 8000 -> `low`, <= 24000 -> `medium`, else `high`.
-   - The Claude profile keeps `thinking_budget`; other profiles get `RemoveAtPath thinking_budget`.
+   - Profile is `claude` when the resolved model id starts with `claude`, else `base`; the Claude
+     profile keeps `thinking_budget`, other profiles get `RemoveAtPath thinking_budget`. Without
+     a `thinking_budget`, a client `reasoning_effort` passes unchanged.
 6. `SetAtPath stream_options = {include_usage: true}` only when `stream == true`; otherwise
-   `RemoveAtPath stream_options`.
+   `RemoveAtPath stream_options`. A non-null client `stream_options` that is replaced or removed is
+   counted as `lossy_field_ignored:stream_options`; the client's value never survives.
 7. `SetAtPath copilot_cache_control = {type: "ephemeral"}` on the first system/developer message,
-   the last tool and the last non-user message.
+   the last tool (when `tools` is non-empty after upgrade), and the last non-user message.
+   Positions are computed over the post-removal, post-upgrade sequence; when one message satisfies
+   two reasons the key is still written once.
 8. `SetAtPath max_completion_tokens` from the catalog's `max_output_tokens` when absent. ghc-proxy
    sends this default as `max_tokens`; ghcp always uses the current name (delta, tag
-   `bytes: upstream`).
-9. `RewriteString subagent_marker_strip` on message text, then
-   `RemoveArrayElementsWhere subagent_marker_emptied` on `messages[*].content` and `messages`.
+   `bytes: upstream`). `0` is a value, not a gap; the effect is
+   `chat.max_completion_tokens_defaulted`.
+9. `RewriteString subagent_marker_strip` on every message string content and `content[*].text`
+   part (only the first marker per text; the first marker in document order supplies the context),
+   `ReplaceSubtree messages[*].content` with `chat_message_content_normalize` again (a single
+   surviving text part collapses, and an emptied assistant with `tool_calls` becomes `null`), then
+   `RemoveArrayElementsWhere subagent_marker_emptied` on `messages[*].content` and `messages`
+   (empty text parts, messages emptied per op 2, and `user` messages with `content: null`).
+   All removals, positional indices, initiator/vision inputs are computed over the post-removal,
+   post-upgrade sequence.
 
 Headers (shared `InitiatorResolution`, used by all three wires):
 
 - Interaction type, in precedence order:
   1. a subagent marker found in the payload yields `conversation-subagent` when the
-     `X-Interaction-Type` header is absent or is `conversation-user`;
+     `X-Interaction-Type` header is absent, `""`, or `conversation-user`;
   2. otherwise the header value;
   3. otherwise, per wire: on every Chat-wire request (passthrough and every translated encode into
      Chat) `conversation-agent` when the inferred initiator is `agent`, else `conversation-user`,
@@ -449,17 +476,50 @@ Headers (shared `InitiatorResolution`, used by all three wires):
      `buildCapiRequestContext`); on Messages and Responses, none (they pass the raw context).
   The marker also supplies `X-Agent-Task-Id` (marker `agent_id`, else `session_id`) and
   `X-Client-Session-Id` (`x-session-id` header, else marker `session_id`) when those headers are
-  absent (ghc-proxy `withSubagentMarker`).
+  absent (ghc-proxy `withSubagentMarker`). Every header fallback follows JavaScript `??`: a
+  header sent with an empty value suppresses its fallback and is then not sent. A marker value
+  that is present but falsy (`0`, `false`, `""`) is chosen by `??`, so there is no fallback to
+  `session_id`, and the header is not sent. Non-string marker values are stringified with
+  JavaScript `String(v)`.
 - `X-Initiator`: `conversation-agent`, `conversation-subagent`, `conversation-background` ->
   `agent`; `conversation-user` -> `user`; with no interaction type, the wire's turn inference (Chat:
-  `agent` if any assistant/tool message exists, else `user`).
-- `copilot-vision-request: true` when any message has an image part.
+  `agent` if any post-removal message has role `assistant` or `tool`; upgraded `function` messages
+  count as `tool`; else `user`). An explicit client `X-Interaction-Type: ""` suppresses the
+  defaulted header and keeps turn inference.
+- Sent headers: `X-Initiator`, `X-Interaction-Type` (when non-empty), `X-Agent-Task-Id`,
+  `X-Parent-Agent-Id`, `X-Client-Session-Id`, `X-Interaction-Id`, `X-Client-Machine-Id` (each when
+  non-empty), plus `copilot-vision-request: true` when any post-removal message has an `image_url`
+  part.
 - The header profile.
 
-Frame/response ops: `ProjectObject` on every response and chunk to `id`, `object`, `created`,
-`model`, `system_fingerprint`, `usage`, `choices[*].{index, finish_reason, logprobs}`, plus
-`message.{role, content, tool_calls}` or `delta.{role, content, reasoning_text, tool_calls}`.
-`RemoveAtPath delta.role` when it is `developer`.
+Response handling. The request's post-patch `stream == true` selects SSE handling; the upstream
+content type does not. `stream: false` + an SSE body fails JSON parsing with `500` (`type: "error"`);
+`stream: true` + a JSON body yields `200 text/event-stream` with an empty body and no `[DONE]`.
+
+- Non-stream: `ProjectObject` to `id`, `object`, `created`, `model`, `system_fingerprint`, `usage`,
+  `choices[*].{index, finish_reason, logprobs, message}`, `message.{role, content, tool_calls}`,
+  then `RemoveAtPath message.tool_calls when falsy` (`null`, `false`, `0`, `""` are dropped; `[]`
+  is kept). `message.role` is never dropped (even `developer`); `reasoning_text` is dropped. A 2xx
+  body that is not JSON, whose `choices` is absent or not an array of objects, or whose choice has
+  no `message`/`message: null` gives `500 {"error":{"message":<reason>,"type":"error"}}`; a body
+  without `choices` is a delta (`chat-response-no-choices`) because ghc-proxy answers `200` empty.
+  Client `Content-Type: application/json`.
+- Stream: each SSE event with non-empty `data` is handled once. `data: [DONE]` passes through.
+  Several `data:` lines in one event are joined with `\n`, parsed as one JSON value, and re-emitted
+  as one `data:` line (such an event is never byte-identical). Other data gets `ProjectObject` to
+  the chunk allowlist (`id`, `object`, `created`, `model`, `system_fingerprint`, `usage`,
+  `choices[*].{index, finish_reason, logprobs, delta}`, `delta.{role, content, reasoning_text,
+  tool_calls}`) and `RemoveAtPath delta.role when chat_delta_role_dropped`. Output framing follows
+  Elysia `sse()`: `id: <id>\n` when present, `event: <event>\n` when present, `data: <json>\n\n`;
+  comments and `retry:` lines are not forwarded, empty-`data` events are skipped; client headers
+  are `Content-Type: text/event-stream` and `Cache-Control: no-cache`. An event whose `data` is
+  not JSON, is not an object, has no `choices` array, or has a non-object choice or a missing/null
+  `delta` ends the client stream silently there (no further bytes, no `[DONE]`) and records
+  `stream_frame_unprojectable`; a non-null primitive `delta` projects to `{}` and continues.
+  A no-op projection is byte-identical and keeps upstream key order.
+  Chat's frame projector validates and applies these projection rules on the same forward reader
+  pass, copying preserved JSON as raw spans and writing the re-framed event to the response pipe.
+  Response-side projection drops are not counted as `lossy_field_ignored`.
 
 `CopilotMessagesWire`. This list reproduces the native strategy, `sanitize.ts`, `native-messages.ts`
 and `createMessages`.
@@ -568,6 +628,21 @@ terminal event, as in ghc-proxy.
 - Fixtures: `tests/Ghcp.CodecTests/Fixtures/<Slice>/<case>.{in,out}.json|sse`. An `out` file that
   is an upstream request names its wire: `<case>.out.<wire>.json` (`chat`, `responses`,
   `messages`), which `deprecated-field-guard` relies on.
+- Oracle fixtures (Goal 0005): request cases live under `Fixtures/CopilotChatWire/<case>.in.json`,
+  `<case>.oracle.json`, `<case>.out.chat.json`, `<case>.meta.json`; response cases under
+  `Fixtures/CopilotChatWire/response/<case>.upstream.{json,sse}`, `.oracle.{json,sse}`,
+  `.client.{json,sse}`, `.meta.json`; validation cases under
+  `Fixtures/OpenAiChatProtocol/invalid/<case>.in.json`, `.oracle.json`, `.error.json`,
+  `.meta.json`. `meta` records inbound headers, the catalog entry, expected upstream headers (with
+  per-request ids normalized), expected effects, source lines and
+  `deltas: [{id, patch}]`. `patch` is an RFC 6902 patch from the oracle output to the expected file
+  (`out.chat.json`, `client.*`, or `error.json`), and the integrity test applies the patches in
+  order, requires canonical equality (sorted keys, canonical numbers), and allows only the delta
+  ids named in parity-matrix.md. An SSE file is compared as a list of events `{id?, event?, data}`
+  with `data` parsed. Validation details are compared as an ordered list of `(path, code)` plus
+  the verbatim message for `custom` entries; non-custom zod message text is not asserted. The same
+  integrity rule covers `bench/scenarios/s1/upstream.chat.{json,oracle.json,meta.json}`.
+  `deprecated-field-guard` never scans `*.oracle.*` files (the oracle writes `max_tokens`).
 - Round-trip property: for each protocol P, `encode_P(decode_P(x))` is JSON-equivalent to `x`
   for the "exact" fixture set.
 - Cross-protocol tests are generated, not hand-written per pair: the same canonical scenarios
