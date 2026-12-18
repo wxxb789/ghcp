@@ -1,0 +1,18 @@
+commit: 00871c06a77a0de530330089ff67d4fb29bd640c
+command: dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release -p:RestoreLockedMode=true -- --treenode-filter "/*/Ghcp.CodecTests/JsonStreamRewriterTests/ProjectObjectDropsKeysAtThreeDepthsThroughWildcards" --output detailed --show-test-results all
+restored: src/Ghcp/Kernel/JsonRewrite/JsonRewriteEngine.cs:117
+
+Running tests from Q:\.tools\.temp\g0005-r1-head-82008bcd-0227-4a0a-9598-cda10423031d\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ProjectObjectDropsKeysAtThreeDepthsThroughWildcards (89ms)
+  from Q:\.tools\.temp\g0005-r1-head-82008bcd-0227-4a0a-9598-cda10423031d\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+Q:\.tools\.temp\g0005-r1-head-82008bcd-0227-4a0a-9598-cda10423031d\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) passed [+1/x0/?0] (1s 105ms)
+
+  In process file artifacts produced:
+    - Q:\.tools\.temp\g0005-r1-head-82008bcd-0227-4a0a-9598-cda10423031d\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
+
+Test run summary: Passed!
+  total: 1
+  failed: 0
+  succeeded: 1
+  skipped: 0
+  duration: 1s 486ms

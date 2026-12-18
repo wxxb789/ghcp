@@ -56,11 +56,15 @@ public sealed class ChatCompletionsHandler
                 }
             }
 
-            await _runner.ExecuteAsync(
+            _ = await _runner.ExecuteAsync(
                 context,
                 ClientProtocol.OpenAiChat,
                 buffer.AsMemory(0, length),
                 context.RequestAborted);
+        }
+        catch (ProxyErrorException ex)
+        {
+            await WriteFailureAsync(context, ex.Error);
         }
         catch (BadHttpRequestException ex)
         {

@@ -8,6 +8,9 @@ GenerativePipeline -> *Protocol
 GenerativePipeline -> *Wire
 GenerativePipeline -> WireSelection
 GenerativePipeline -> ModelResolution
+ModelResolution -> ModelCatalog
+CopilotChatWire -> OpenAiChatProtocol
+CopilotChatWire -> ModelResolution
 GenerativePipeline -> ModelRoutingPolicy
 GenerativePipeline -> UpstreamDispatch
 GenerativePipeline -> RequestActivity

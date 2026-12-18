@@ -1,0 +1,117 @@
+{
+  "inboundHeaders": {},
+  "catalog": null,
+  "expectedHeaders": {
+    "X-Initiator": "agent",
+    "X-Interaction-Type": "conversation-agent",
+    "X-Interaction-Id": "<uuid>"
+  },
+  "expectedEffects": [
+    "deprecated_field_upgraded:messages[*].function_call",
+    "deprecated_field_upgraded:messages[*].role"
+  ],
+  "oracleStatus": 400,
+  "sources": [
+    "src/ingest/validation/openai-chat.ts:16-140",
+    "src/ingest/openai-chat.ts:7-17",
+    "src/adapters/openai-chat-adapter.ts:162-198",
+    "src/core/capi/plan-builder.ts:26-348",
+    "src/core/capi/profile.ts:15-111",
+    "src/core/capi/request-context.ts:23-93",
+    "src/routes/chat-completions/handler.ts:40-47"
+  ],
+  "deltas": [
+    {
+      "id": "legacy-upgrade",
+      "patch": [
+        {
+          "op": "remove",
+          "path": "/error"
+        },
+        {
+          "op": "add",
+          "path": "/model",
+          "value": "m"
+        },
+        {
+          "op": "add",
+          "path": "/messages",
+          "value": [
+            {
+              "role": "user",
+              "content": "x"
+            },
+            {
+              "role": "assistant",
+              "content": null,
+              "tool_calls": [
+                {
+                  "id": "call_fn_1",
+                  "type": "function",
+                  "function": {
+                    "name": "f",
+                    "arguments": "{}"
+                  }
+                }
+              ]
+            },
+            {
+              "role": "tool",
+              "tool_call_id": "call_fn_1",
+              "content": "r1"
+            },
+            {
+              "role": "user",
+              "content": "y"
+            },
+            {
+              "role": "assistant",
+              "content": null,
+              "tool_calls": [
+                {
+                  "id": "call_fn_4",
+                  "type": "function",
+                  "function": {
+                    "name": "g",
+                    "arguments": "{}"
+                  }
+                }
+              ]
+            },
+            {
+              "role": "tool",
+              "tool_call_id": "call_fn_4",
+              "content": "r2"
+            },
+            {
+              "role": "user",
+              "content": "z"
+            },
+            {
+              "role": "assistant",
+              "content": null,
+              "tool_calls": [
+                {
+                  "id": "call_fn_7",
+                  "type": "function",
+                  "function": {
+                    "name": "h",
+                    "arguments": "{}"
+                  }
+                }
+              ]
+            },
+            {
+              "role": "tool",
+              "tool_call_id": "call_fn_7",
+              "content": "r3",
+              "copilot_cache_control": {
+                "type": "ephemeral"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

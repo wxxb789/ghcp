@@ -1,0 +1,49 @@
+{
+  "contentType": "application/json",
+  "kind": "validation",
+  "oracleStatus": 200,
+  "expectedStatus": 400,
+  "sources": [
+    "src/ingest/validation/openai-chat.ts:16-146",
+    "src/ingest/validation/shared.ts:122-229",
+    "src/server.ts:129-212"
+  ],
+  "deltas": [
+    {
+      "id": "legacy-upgrade",
+      "patch": [
+        {
+          "op": "remove",
+          "path": "/model"
+        },
+        {
+          "op": "remove",
+          "path": "/messages"
+        },
+        {
+          "op": "remove",
+          "path": "/tools"
+        },
+        {
+          "op": "add",
+          "path": "/error",
+          "value": {
+            "message": "Invalid request payload",
+            "type": "invalid_request_error",
+            "param": "openai.chat",
+            "details": [
+              {
+                "path": [
+                  "function_call",
+                  "name"
+                ],
+                "message": "function_call.name must reference a declared function",
+                "code": "custom"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

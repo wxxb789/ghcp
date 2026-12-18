@@ -18,7 +18,8 @@ public static class CopilotHeaders
         HttpRequestMessage request,
         string bearerToken,
         string editorVersion,
-        string? apiVersion = null)
+        string? apiVersion = null,
+        IReadOnlyDictionary<string, string>? requestHeaders = null)
     {
         HttpRequestHeaders headers = request.Headers;
         headers.TryAddWithoutValidation("Authorization", "Bearer " + bearerToken);
@@ -26,6 +27,14 @@ public static class CopilotHeaders
         ApplyClientIdentity(headers, editorVersion, apiVersion);
         headers.TryAddWithoutValidation("openai-intent", "conversation-panel");
         headers.TryAddWithoutValidation("x-request-id", Guid.NewGuid().ToString());
+        if (requestHeaders is not null)
+        {
+            foreach ((string name, string value) in requestHeaders)
+            {
+                headers.Remove(name);
+                headers.TryAddWithoutValidation(name, value);
+            }
+        }
     }
 
     public static void ApplyGitHubApi(HttpRequestMessage request, string githubToken, string editorVersion)

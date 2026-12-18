@@ -41,7 +41,7 @@ public static class MockEndpointMap
         Encoding.UTF8.GetBytes(
             """
             {"data":[
-              {"id":"claude-opus-5.5","vendor":"Anthropic","name":"Claude Opus 5.5","supported_endpoints":["/chat/completions","/v1/messages","/responses"],"capabilities":{"supports":{"tool_calls":true,"vision":true}}},
+              {"id":"claude-opus-5.5","vendor":"Anthropic","name":"Claude Opus 5.5","supported_endpoints":["/chat/completions","/v1/messages","/responses"],"capabilities":{"supports":{"tool_calls":true,"vision":true},"limits":{"max_output_tokens":32000}}},
               {"id":"claude-sonnet-5","name":"Claude Sonnet 5","supported_endpoints":["/chat/completions"]},
               {"id":"claude-sonnet-4.5","vendor":null,"name":"Claude Sonnet 4.5","supported_endpoints":[]}
             ]}

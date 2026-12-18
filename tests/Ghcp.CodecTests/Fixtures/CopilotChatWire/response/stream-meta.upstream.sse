@@ -1,0 +1,10 @@
+id: 7
+event: message
+: comment
+retry: 5
+data: {"id":"x","object":"chat.completion.chunk","created":1,"model":"m","choices":[{"index":0,"delta":{"role":"developer","content":"ok","reasoning_text":"r","tool_calls":null},"finish_reason":null,"logprobs":null}]}
+
+data:
+
+data: [DONE]
+

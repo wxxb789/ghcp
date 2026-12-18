@@ -1,0 +1,1 @@
+{"model":"m","messages":[{"role":"system","content":"sys"},{"role":"user","content":"<system-reminder>\n__SUBAGENT_MARKER__{\"session_id\":\"s1\",\"agent_id\":\"a1\",\"agent_type\":\"t\"}\n</system-reminder>"}]}

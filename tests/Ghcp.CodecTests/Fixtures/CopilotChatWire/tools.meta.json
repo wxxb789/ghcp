@@ -1,0 +1,25 @@
+{
+  "inboundHeaders": {},
+  "catalog": null,
+  "expectedHeaders": {
+    "X-Initiator": "user",
+    "X-Interaction-Type": "conversation-user",
+    "X-Interaction-Id": "<uuid>"
+  },
+  "expectedEffects": [
+    "lossy_field_ignored:parallel_tool_calls",
+    "lossy_field_ignored:tools[*].extra",
+    "lossy_field_ignored:tools[*].function.strict"
+  ],
+  "oracleStatus": 200,
+  "sources": [
+    "src/ingest/validation/openai-chat.ts:16-140",
+    "src/ingest/openai-chat.ts:7-17",
+    "src/adapters/openai-chat-adapter.ts:162-198",
+    "src/core/capi/plan-builder.ts:26-348",
+    "src/core/capi/profile.ts:15-111",
+    "src/core/capi/request-context.ts:23-93",
+    "src/routes/chat-completions/handler.ts:40-47"
+  ],
+  "deltas": []
+}

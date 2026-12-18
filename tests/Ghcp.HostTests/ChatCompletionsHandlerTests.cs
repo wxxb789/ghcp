@@ -3,6 +3,8 @@ using System.Text.Json;
 using Ghcp.Features.ChatCompletions;
 using Ghcp.Features.CopilotRequestHeaders;
 using Ghcp.Features.GenerativePipeline;
+using Ghcp.Features.ModelCatalog;
+using Ghcp.Features.ModelResolution;
 using Ghcp.Features.UpstreamDispatch;
 using Ghcp.Kernel.UpstreamCredentials;
 using Microsoft.AspNetCore.Http;
@@ -27,7 +29,7 @@ public sealed class ChatCompletionsHandlerTests
         using JsonDocument document = JsonDocument.Parse(payload);
         JsonElement error = document.RootElement.GetProperty("error");
 
-        await Assert.That(error.GetProperty("type").GetString()).IsEqualTo("error");
+        await Assert.That(error.GetProperty("type").GetString()).IsEqualTo("invalid_request_error");
         await Assert.That(error.GetProperty("message").GetString()).IsEqualTo("request body too large");
     }
 
@@ -37,7 +39,8 @@ public sealed class ChatCompletionsHandlerTests
         var dispatcher = new UpstreamDispatcher(
             new UnreachableHttpClientFactory(),
             CopilotHeaders.FallbackEditorVersion);
-        return new ChatCompletionsHandler(new GenerativePipelineRunner(dispatcher, source));
+        var catalog = new ModelCatalog(dispatcher, source);
+        return new ChatCompletionsHandler(new GenerativePipelineRunner(dispatcher, source, new ModelResolver(catalog)));
     }
 
     private sealed class StaticBearer(UpstreamBearer bearer) : IUpstreamBearerSource

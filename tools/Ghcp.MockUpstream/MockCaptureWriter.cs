@@ -12,6 +12,8 @@ public sealed class MockCaptureWriter
 
     public const string HeadersKey = "headers";
 
+    public const string HeaderValuesKey = "headerValues";
+
     public const string CredentialsValidKey = "credentialsValid";
 
     public const string EditorVersionKey = "editorVersion";
@@ -54,6 +56,16 @@ public sealed class MockCaptureWriter
             }
 
             writer.WriteEndArray();
+            writer.WriteStartObject(HeaderValuesKey);
+            foreach (string name in new[] { "x-initiator", "x-interaction-type" })
+            {
+                if (request.Headers.TryGetValue(name, out Microsoft.Extensions.Primitives.StringValues values) && values.Count > 0)
+                {
+                    writer.WriteString(name, values.ToString());
+                }
+            }
+
+            writer.WriteEndObject();
             writer.WriteBoolean(CredentialsValidKey, credentialsValid);
 
             string editorVersion = request.Headers["editor-version"].ToString();

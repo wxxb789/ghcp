@@ -1,0 +1,1 @@
+{"error":{"message":"Invalid request payload","type":"invalid_request_error","param":"openai.chat","details":[{"path":["logit_bias","a"],"message":"Invalid string: must match pattern /^\\d+$/","code":"invalid_format"}]}}
