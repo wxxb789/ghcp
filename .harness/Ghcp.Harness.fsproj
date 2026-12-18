@@ -45,6 +45,7 @@
     <Compile Include="HarnessCompile.fs" />
     <Compile Include="Publish.fs" />
     <Compile Include="SmokeChat.fs" />
+    <Compile Include="SmokeM365.fs" />
     <Compile Include="Smoke.fs" />
     <Compile Include="AotTests.fs" />
     <Compile Include="BenchMacro.fs" />

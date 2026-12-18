@@ -20,7 +20,7 @@ public sealed class MsalRuntimeOperationTests
     [Arguments(false)]
     public async Task StartErrorReleasesOnceImmediatelyForBothAsyncHandleShapes(bool nonZeroHandle, CancellationToken ct)
     {
-        var harness = new Harness(StartKind.AcquireTokenSilently);
+        var harness = new OperationHarness(StartKind.AcquireTokenSilently);
         harness.Abi.Script(harness.Kind).ErrorStatus = 6;
         harness.Abi.Script(harness.Kind).AsyncHandleZero = !nonZeroHandle;
         M365BrokerResult<string> result = await harness.Run(ct);
@@ -40,7 +40,7 @@ public sealed class MsalRuntimeOperationTests
     [Test, RunOn(OS.Windows), Timeout(10_000)]
     public async Task InlineCallbackThenStartErrorReturnsStartErrorAndNeverDropsBelowZero(CancellationToken ct)
     {
-        var harness = new Harness(StartKind.AcquireTokenSilently);
+        var harness = new OperationHarness(StartKind.AcquireTokenSilently);
         StartScript script = harness.Abi.Script(harness.Kind);
         script.ErrorStatus = 6;
         script.InlineOnError = true;
@@ -62,7 +62,7 @@ public sealed class MsalRuntimeOperationTests
     [Test, RunOn(OS.Windows), Timeout(10_000)]
     public async Task CallbackInvokedSynchronouslyInsideStartReleasesOnceAfterStartReturns(CancellationToken ct)
     {
-        var harness = new Harness(StartKind.AcquireTokenSilently);
+        var harness = new OperationHarness(StartKind.AcquireTokenSilently);
         M365BrokerResult<string> result = await harness.Run(ct);
         await Assert.That(result.Value).IsEqualTo("ok");
         await Assert.That(harness.ReleaseRawResultCalls).IsEqualTo(1);
@@ -79,7 +79,7 @@ public sealed class MsalRuntimeOperationTests
     [Test, RunOn(OS.Windows), Timeout(10_000)]
     public async Task CallbackConcurrentWithBlockedCancelReleasesOnceByTimeoutPath(CancellationToken ct)
     {
-        var harness = new Harness(StartKind.AcquireTokenSilently);
+        var harness = new OperationHarness(StartKind.AcquireTokenSilently);
         harness.Abi.Script(harness.Kind).Hold = true;
         var pendingAdded = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var cancelEntered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -113,7 +113,7 @@ public sealed class MsalRuntimeOperationTests
     [Test, RunOn(OS.Windows), Timeout(10_000)]
     public async Task TimeoutSkipsCancelWhenPublishedHandleIsZeroAndReleasesLateOnce(CancellationToken ct)
     {
-        var harness = new Harness(StartKind.AcquireTokenSilently);
+        var harness = new OperationHarness(StartKind.AcquireTokenSilently);
         harness.Abi.Script(harness.Kind).Hold = true;
         harness.Abi.Script(harness.Kind).AsyncHandleZero = true;
         Task<M365BrokerResult<string>> result = harness.Run(ct);
@@ -137,7 +137,7 @@ public sealed class MsalRuntimeOperationTests
     [Test, RunOn(OS.Windows), Timeout(10_000)]
     public async Task CancelErrorHandleIsReleasedExactlyOnceAndCancelNeverSeesZero(CancellationToken ct)
     {
-        var harness = new Harness(StartKind.AcquireTokenSilently);
+        var harness = new OperationHarness(StartKind.AcquireTokenSilently);
         harness.Abi.Script(harness.Kind).Hold = true;
         harness.Abi.CancelReturnErrorStatus = 6;
         Task<M365BrokerResult<string>> running = harness.Run(ct);
@@ -156,7 +156,7 @@ public sealed class MsalRuntimeOperationTests
     [Test, RunOn(OS.Windows), Timeout(10_000)]
     public async Task TimeoutAfterBothReferencesAreGoneNeverCallsCancel(CancellationToken ct)
     {
-        var harness = new Harness(StartKind.AcquireTokenSilently);
+        var harness = new OperationHarness(StartKind.AcquireTokenSilently);
         M365BrokerResult<string> result = await harness.Run(ct);
         await Assert.That(result.Value).IsEqualTo("ok");
         harness.Clock.Advance(Timeout + Timeout);
@@ -171,7 +171,7 @@ public sealed class MsalRuntimeOperationTests
     [Test, RunOn(OS.Windows), Timeout(10_000)]
     public async Task DeadlineIsArmedAfterTheStartCallReturns(CancellationToken ct)
     {
-        var harness = new Harness(StartKind.AcquireTokenSilently);
+        var harness = new OperationHarness(StartKind.AcquireTokenSilently);
         StartScript script = harness.Abi.Script(harness.Kind);
         script.Hold = true;
         using var entered = new ManualResetEventSlim();
@@ -198,7 +198,7 @@ public sealed class MsalRuntimeOperationTests
     [Test, RunOn(OS.Windows), Timeout(10_000)]
     public async Task UnverifiedStartErrorKeepsCookieUntilLateCallbackFreesIt(CancellationToken ct)
     {
-        var harness = new Harness(StartKind.AcquireTokenSilently) { KeepStartErrorCookie = true };
+        var harness = new OperationHarness(StartKind.AcquireTokenSilently) { KeepStartErrorCookie = true };
         harness.Abi.Script(harness.Kind).ErrorStatus = 6;
         harness.Abi.Script(harness.Kind).Hold = true;
         M365BrokerResult<string> result = await harness.Run(ct);
@@ -222,7 +222,7 @@ public sealed class MsalRuntimeOperationTests
     [Test, RunOn(OS.Windows), Timeout(10_000)]
     public async Task OperationDeadlineCoversSignInSilentlyAsync(CancellationToken ct)
     {
-        var harness = new Harness(StartKind.SignInSilently);
+        var harness = new OperationHarness(StartKind.SignInSilently);
         harness.Abi.Script(harness.Kind).Hold = true;
         Task<M365BrokerResult<string>> running = harness.Run(ct);
         harness.Clock.Advance(Timeout - TimeSpan.FromTicks(1));
@@ -256,7 +256,7 @@ public sealed class MsalRuntimeOperationTests
     [Test, Timeout(10_000)]
     public async Task ThrowingStartReleasesInputsWithoutPassingAnErrorHandleToNative(CancellationToken ct)
     {
-        var harness = new Harness(StartKind.AcquireTokenSilently) { ThrowOnStart = true };
+        var harness = new OperationHarness(StartKind.AcquireTokenSilently) { ThrowOnStart = true };
         M365BrokerResult<string> result = await harness.Run(ct);
         await Assert.That((result.Failure?.Class, result.Failure?.Cause, result.Value,
                 harness.Abi.GetStatusCalls, harness.Abi.ErrorReleaseAttempts, harness.Abi.ReleaseAsyncHandleCalls,
@@ -265,9 +265,9 @@ public sealed class MsalRuntimeOperationTests
                 "MSALRuntime start call failed: EntryPointNotFoundException", (string?)null, 0, 0, 0, 1, 0, 0));
     }
 
-    private sealed class Harness
+    private sealed class OperationHarness
     {
-        internal Harness(StartKind kind)
+        internal OperationHarness(StartKind kind)
         {
             Kind = kind;
         }

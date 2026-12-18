@@ -529,6 +529,7 @@ every merged goal at its base: `0001`, `0002`, `0003`, `0019`, plus `0002b` once
 | `AotTests.fs` | NativeAOT codec-test publish, run and JIT/AOT count comparison |
 | `Smoke.fs` | AOT binary smoke runner |
 | `SmokeChat.fs` | Goal 0005 smoke helpers: captured upstream chat request readback, canonical JSON comparison and S1 upstream-shape assertion |
+| `SmokeM365.fs` | Goal 0019a M365 smoke checks: status/install/token CLI cases run before the binary smoke scenario loop |
 | `BenchMacro.fs`, `BenchStatistics.fs`, `BenchCompare.fs`, `BenchReport.fs`, `BenchMicro.fs` | `bench macro` orchestration, bootstrap CIs and floors, `bench compare`, `bench report` rendering, `bench micro` |
 | `TestEgress.fs`, `EgressGuard.fs` | canary run + egress report evaluation, the detector-reference guard (0002b) |
 | `EvidenceGuard.fs` | mutation evidence table and row checks (0002c) |
