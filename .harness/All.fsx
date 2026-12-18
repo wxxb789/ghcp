@@ -43,6 +43,7 @@
 #load "SelfTestEvidence.fs"
 #load "SelfTestTrust.fs"
 #load "SelfTestDependency.fs"
+#load "SelfTestGuardCases.fs"
 #load "SelfTest.fs"
 #load "Gate.fs"
 #load "Cli.fs"

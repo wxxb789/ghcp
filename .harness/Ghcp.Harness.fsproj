@@ -57,6 +57,7 @@
     <Compile Include="SelfTestEvidence.fs" />
     <Compile Include="SelfTestTrust.fs" />
     <Compile Include="SelfTestDependency.fs" />
+    <Compile Include="SelfTestGuardCases.fs" />
     <Compile Include="SelfTest.fs" />
     <Compile Include="Gate.fs" />
     <Compile Include="Cli.fs" />

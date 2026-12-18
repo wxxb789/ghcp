@@ -29,6 +29,7 @@ internal sealed class MsalRuntimeOperation<T> : MsalRuntimeCompletion.ITarget wh
     private GCHandle cookie;
     private M365BrokerResult<T>? startFailure;
     private M365BrokerResult<T>? outcome;
+    private M365BrokerResult<T>? committed;
 
     internal MsalRuntimeOperation(
         MsalRuntimeAbi abi,
@@ -181,9 +182,12 @@ internal sealed class MsalRuntimeOperation<T> : MsalRuntimeCompletion.ITarget wh
     {
         lock (sync)
         {
-            if (completion.Task.IsCompletedSuccessfully)
+            // The last reference commits its outcome under this lock before it releases admission, so
+            // a deadline that fires while that release is still in flight returns the received result
+            // instead of abandoning it. `completion` is published later, after the release.
+            if (committed is { } committedOutcome)
             {
-                return completion.Task.Result;
+                return committedOutcome;
             }
 
             if (Interlocked.Exchange(ref abandoned, 1) == 0)
@@ -304,6 +308,10 @@ internal sealed class MsalRuntimeOperation<T> : MsalRuntimeCompletion.ITarget wh
             if (abandonedNow)
             {
                 abandonment.Ended();
+            }
+            else
+            {
+                committed = result;
             }
         }
 

@@ -176,6 +176,79 @@ public sealed class MsalRuntimeOperationTests
     }
 
     [Test, RunOn(OS.Windows), Timeout(10_000)]
+    public async Task DeadlineInAdmissionWindowReturnsCallbackSuccessAndNeverCountsAbandonment(CancellationToken ct)
+    {
+        var harness = new OperationHarness(StartKind.AcquireTokenSilently);
+        harness.Abi.Script(harness.Kind).Hold = true;
+        var pendingAdded = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        harness.Abi.PendingAdded = () => pendingAdded.TrySetResult();
+        Task<M365BrokerResult<string>>? running = null;
+        harness.ReleaseAdmissionHook = () =>
+        {
+            // The callback already decoded the success; fire the deadline here, in the window
+            // between its last admission release and the publish. The committed outcome must win
+            // over the timeout path's Abandon.
+            Task.Run(() => harness.Clock.Advance(Timeout), ct).GetAwaiter().GetResult();
+            running!.GetAwaiter().GetResult();
+        };
+
+        running = harness.Run(ct);
+        await pendingAdded.Task.WaitAsync(ct);
+        harness.Abi.CompletePending(harness.Kind);
+        M365BrokerResult<string> result = await running.WaitAsync(ct);
+
+        await Assert.That(result.Value).IsEqualTo("ok");
+        await Assert.That(result.Failure).IsNull();
+        await Assert.That(harness.Abandonment.Outstanding).IsEqualTo(0);
+        await Assert.That(harness.Abi.CancelCalls).IsEqualTo(0);
+        await Assert.That(harness.ReleaseAdmissionCalls).IsEqualTo(1);
+        await Assert.That(harness.ReleaseInputsCalls).IsEqualTo(1);
+        await Assert.That(harness.ReleaseRawResultCalls).IsEqualTo(1);
+        await Assert.That(harness.Count).IsEqualTo(0);
+        await Assert.That(IsCookieHeld(harness.Cookie)).IsFalse();
+        await Assert.That(harness.Abi.DoubleReleases).IsEqualTo(0);
+        await Assert.That(harness.Abi.LiveResults).IsEqualTo(0);
+        harness.Abi.AssertNoCallbackViolations();
+    }
+
+    [Test, RunOn(OS.Windows), Timeout(10_000)]
+    public async Task DeadlineInAdmissionWindowReturnsDiscoverBatchInsteadOfLeakingIt(CancellationToken ct)
+    {
+        var batch = new TrackedBatch();
+        var harness = new BatchOperationHarness(batch);
+        harness.Abi.Script(harness.Kind).Hold = true;
+        var pendingAdded = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        harness.Abi.PendingAdded = () => pendingAdded.TrySetResult();
+        Task<M365BrokerResult<TrackedBatch>>? running = null;
+        harness.ReleaseAdmissionHook = () =>
+        {
+            // Same window as the string case, with the discover batch: the caller owns the decoded
+            // value, so a Timeout here would drop it without a Dispose (the account handles leak).
+            Task.Run(() => harness.Clock.Advance(Timeout), ct).GetAwaiter().GetResult();
+            running!.GetAwaiter().GetResult();
+        };
+
+        running = harness.Run(ct);
+        await pendingAdded.Task.WaitAsync(ct);
+        harness.Abi.CompletePending(harness.Kind);
+        M365BrokerResult<TrackedBatch> result = await running.WaitAsync(ct);
+
+        await Assert.That(ReferenceEquals(result.Value, batch)).IsTrue();
+        await Assert.That(batch.DisposeCalls).IsEqualTo(0);
+        await Assert.That(harness.Abandonment.Outstanding).IsEqualTo(0);
+        await Assert.That(harness.Abi.CancelCalls).IsEqualTo(0);
+        await Assert.That(harness.ReleaseAdmissionCalls).IsEqualTo(1);
+        await Assert.That(harness.ReleaseInputsCalls).IsEqualTo(1);
+        await Assert.That(harness.Count).IsEqualTo(0);
+        await Assert.That(IsCookieHeld(harness.Cookie)).IsFalse();
+        result.Value!.Dispose();
+        await Assert.That(batch.DisposeCalls).IsEqualTo(1);
+        await Assert.That(harness.Abi.DoubleReleases).IsEqualTo(0);
+        await Assert.That(harness.Abi.LiveResults).IsEqualTo(0);
+        harness.Abi.AssertNoCallbackViolations();
+    }
+
+    [Test, RunOn(OS.Windows), Timeout(10_000)]
     public async Task DeadlineIsArmedAfterTheStartCallReturns(CancellationToken ct)
     {
         var harness = new OperationHarness(StartKind.AcquireTokenSilently);
@@ -309,35 +382,58 @@ public sealed class MsalRuntimeOperationTests
         harness.Abi.AssertNoCallbackViolations();
     }
 
-    private sealed class OperationHarness
+    private sealed class OperationHarness : OperationHarnessCore<string>
     {
         internal OperationHarness(StartKind kind)
+            : base(kind, static _ => M365BrokerResults.Success("ok"))
+        {
+        }
+    }
+
+    private sealed class TrackedBatch : IDisposable
+    {
+        internal int DisposeCalls { get; private set; }
+
+        public void Dispose() => DisposeCalls++;
+    }
+
+    private sealed class BatchOperationHarness(TrackedBatch batch)
+        : OperationHarnessCore<TrackedBatch>(
+            StartKind.DiscoverAccounts, _ => M365BrokerResults.Success(batch));
+
+    private abstract class OperationHarnessCore<T>
+        where T : class
+    {
+        internal OperationHarnessCore(StartKind kind, Func<nint, M365BrokerResult<T>> readResult)
         {
             Kind = kind;
+            ReadResult = readResult;
         }
 
         internal FakeMsalRuntimeAbi Abi { get; } = new();
         internal ObservingClock Clock { get; } = new();
         internal BrokerAbandonment Abandonment { get; } = new();
         internal StartKind Kind { get; }
+        internal Func<nint, M365BrokerResult<T>> ReadResult { get; }
         internal bool KeepStartErrorCookie { get; init; }
         internal bool ThrowOnStart { get; init; }
         internal bool ThrowOnReleaseInputs { get; init; }
-        internal Func<nint, M365BrokerResult<string>>? ReadErrorHook { get; init; }
+        internal Func<nint, M365BrokerResult<T>>? ReadErrorHook { get; init; }
+        internal Action? ReleaseAdmissionHook { get; set; }
         internal nint Cookie { get; private set; }
         internal int ReleaseInputsCalls { get; private set; }
         internal int ReleaseRawResultCalls { get; private set; }
         internal int ReleaseAdmissionCalls { get; private set; }
-        private MsalRuntimeOperation<string>? Operation { get; set; }
+        private MsalRuntimeOperation<T>? Operation { get; set; }
 
         internal int Count =>
-            Operation is null ? -1 : (int)typeof(MsalRuntimeOperation<string>)
+            Operation is null ? -1 : (int)typeof(MsalRuntimeOperation<T>)
                 .GetField("count", BindingFlags.Instance | BindingFlags.NonPublic)!
                 .GetValue(Operation)!;
 
-        internal Task<M365BrokerResult<string>> Run(CancellationToken ct)
+        internal Task<M365BrokerResult<T>> Run(CancellationToken ct)
         {
-            Operation = new MsalRuntimeOperation<string>(
+            Operation = new MsalRuntimeOperation<T>(
                 Abi,
                 Abandonment,
                 errorHandle =>
@@ -353,13 +449,15 @@ public sealed class MsalRuntimeOperationTests
                         _ = Abi.GetStatus(errorHandle, &status);
                     }
                     _ = Abi.ReleaseError(errorHandle);
-                    return M365BrokerResults.Fail<string>(M365FailureClass.Backend, "mapped");
+                    return M365BrokerResults.Fail<T>(M365FailureClass.Backend, "mapped");
                 },
-                _ => M365BrokerResults.Success("ok"),
+                ReadResult,
                 resultHandle =>
                 {
                     ReleaseRawResultCalls++;
-                    _ = Abi.ReleaseAuthResult(resultHandle);
+                    _ = Kind == StartKind.DiscoverAccounts
+                        ? Abi.ReleaseDiscoverAccountsResult(resultHandle)
+                        : Abi.ReleaseAuthResult(resultHandle);
                 },
                 () =>
                 {
@@ -370,7 +468,11 @@ public sealed class MsalRuntimeOperationTests
                     }
                 },
                 KeepStartErrorCookie,
-                releaseAdmission: () => ReleaseAdmissionCalls++);
+                releaseAdmission: () =>
+                {
+                    ReleaseAdmissionCalls++;
+                    ReleaseAdmissionHook?.Invoke();
+                });
             return Operation.RunAsync(
                 cookie =>
                 {
@@ -402,6 +504,13 @@ public sealed class MsalRuntimeOperationTests
                     {
                         nint error = Abi.SignInSilentlyAsync(
                             0, "correlation", MsalRuntimeCompletion.CallbackPointer, cookie, out nint asyncHandle);
+                        return (error, asyncHandle);
+                    }
+
+                case StartKind.DiscoverAccounts:
+                    {
+                        nint error = Abi.DiscoverAccountsAsync(
+                            "client", "correlation", MsalRuntimeCompletion.CallbackPointer, cookie, out nint asyncHandle);
                         return (error, asyncHandle);
                     }
 

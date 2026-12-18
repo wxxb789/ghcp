@@ -244,6 +244,13 @@ field pins pnpm): `svelte` 5.x, `vite`, `@sveltejs/vite-plugin-svelte`, `typescr
     - On deadline, ghcp requests cancel as above and returns `Timeout`. A completion that fires after the
       timeout path has finished owns the result and does every release; in the concurrent case the
       releases happen exactly once, by whichever party reaches 0.
+    - The party that drops the last reference commits its outcome under the operation lock before it
+      releases admission, and `Abandon` prefers that committed outcome over `Timeout`; `completion` is
+      published after the admission release. A deadline that fires while that release is still in
+      flight therefore returns the received result, counts no abandonment and leaves a decoded value
+      (the discover batch) with the caller. The callback's release may still be in flight after the
+      caller returns; if it is last after a concurrent `Dispose`, it runs on the callback thread and
+      skips `Shutdown`, the safe direction above. Start-error and keep-cookie publishing are unchanged.
     - Outstanding abandoned operations are counted through the shared `BrokerAbandonment` (renamed
       from `WinRtAbandonment`, with no second copy). At 4, A is `Unavailable` until restart.
     - At host stop, `Shutdown` is called once when no operation is outstanding and the last admission
