@@ -7,6 +7,7 @@ using Ghcp.Platform.Windows;
 
 namespace Ghcp.CodecTests.Platform;
 
+[NotInParallel("exec-script")]
 public sealed class ExternalProcessLauncherTests
 {
     [Test]
@@ -34,10 +35,7 @@ public sealed class ExternalProcessLauncherTests
             try
             {
                 string script = Path.Combine(directory, "code");
-                File.WriteAllText(script, "#!/bin/sh\necho 1.149.1\n");
-                File.SetUnixFileMode(
-                    script,
-                    UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+                ExecutableScript.Write(script, "#!/bin/sh\necho 1.149.1\n");
                 environment.Vars["PATH"] = directory;
 
                 ExternalProcessResult result = await launcher.RunAsync(
@@ -125,10 +123,7 @@ public sealed class ExternalProcessLauncherTests
             }
             else
             {
-                File.WriteAllText(batch, "#!/bin/sh\necho 5.5.5\n");
-                File.SetUnixFileMode(
-                    batch,
-                    UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+                ExecutableScript.Write(batch, "#!/bin/sh\necho 5.5.5\n");
 
                 ExternalProcessResult result = await launcher.RunAsync(
                     batch,
@@ -164,15 +159,11 @@ public sealed class ExternalProcessLauncherTests
                 ? (Path.Combine(Environment.SystemDirectory, "cmd.exe"), new[] { "/d", "/c", script })
                 : ("/bin/sh", new[] { script });
 
-            File.WriteAllText(
+            ExecutableScript.Write(
                 script,
                 windows
                     ? $"@echo off\r\nstart /b ping -n 60 127.0.0.1\r\necho ready>\"{marker}\"\r\nping -n 60 127.0.0.1\r\n"
                     : $"#!/bin/sh\nsleep 30 &\necho ready > '{marker}'\nsleep 30\n");
-            if (!windows)
-            {
-                File.SetUnixFileMode(script, UnixFileMode.UserRead | UnixFileMode.UserExecute);
-            }
 
             using var watcher = new FileSystemWatcher(directory);
             var ready = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -245,10 +236,7 @@ public sealed class ExternalProcessLauncherTests
 
             File.WriteAllText(Path.Combine(notExecutable, "code"), "#!/bin/sh\necho 1.0.0\n");
             string script = Path.Combine(executable, "code");
-            File.WriteAllText(script, "#!/bin/sh\necho 9.8.7\n");
-            File.SetUnixFileMode(
-                script,
-                UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+            ExecutableScript.Write(script, "#!/bin/sh\necho 9.8.7\n");
 
             // execvp skips a PATH hit it may not execute instead of failing the lookup.
             environment.Vars["PATH"] = notExecutable + Path.PathSeparator + executable;
@@ -324,10 +312,7 @@ public sealed class ExternalProcessLauncherTests
             // Unix has no Windows character policy: a 0755 script whose name has shell
             // metacharacters runs directly and its arguments are not shell-expanded.
             string script = Path.Combine(directory, "code&echo");
-            File.WriteAllText(script, "#!/bin/sh\nprintf '%s\\n' \"$1\" \"$2\"\n");
-            File.SetUnixFileMode(
-                script,
-                UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+            ExecutableScript.Write(script, "#!/bin/sh\nprintf '%s\\n' \"$1\" \"$2\"\n");
             IExternalProcessLauncher unixLauncher = CurrentLauncher(new ConfigPlatformEnvironment(), TimeProvider.System);
             ExternalProcessResult result = await unixLauncher.RunAsync(
                 script,
@@ -374,10 +359,7 @@ public sealed class ExternalProcessLauncherTests
         try
         {
             string script = Path.Combine(directory, "code");
-            File.WriteAllText(script, "#!/bin/sh\necho 1.2.3\n");
-            File.SetUnixFileMode(
-                script,
-                UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+            ExecutableScript.Write(script, "#!/bin/sh\necho 1.2.3\n");
             var environment = new ConfigPlatformEnvironment();
             environment.Vars["PATH"] = directory;
             ExternalProcessResult result = await CurrentLauncher(environment, TimeProvider.System)
@@ -431,10 +413,7 @@ public sealed class ExternalProcessLauncherTests
 
             // Unix does not require an .exe extension: any executable script by absolute path runs.
             string script = Path.Combine(directory, "code");
-            File.WriteAllText(script, "#!/bin/sh\necho 5.5.5\n");
-            File.SetUnixFileMode(
-                script,
-                UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+            ExecutableScript.Write(script, "#!/bin/sh\necho 5.5.5\n");
             ExternalProcessResult result = await CurrentLauncher(new ConfigPlatformEnvironment(), TimeProvider.System)
                 .RunAsync(script, [], TimeSpan.FromSeconds(30), ct);
             await Assert.That(result.StandardOutput.Trim()).IsEqualTo("5.5.5");
@@ -453,10 +432,14 @@ public sealed class ExternalProcessLauncherTests
         {
             string file = Path.Combine(directory, "x.exe");
             string marker = Path.Combine(directory, "ran");
+            ExecutableScript.Write(
+                file,
+                OperatingSystem.IsWindows()
+                    ? $"@echo off\r\necho ran > \"{marker}\"\r\n"
+                    : "#!/bin/sh\necho 9.9.9\n");
 
             if (OperatingSystem.IsWindows())
             {
-                File.WriteAllText(file, $"@echo off\r\necho ran > \"{marker}\"\r\n");
                 var launcher = new WindowsExternalProcessLauncher(TimeProvider.System);
                 int? nativeError = null;
                 try
@@ -476,10 +459,6 @@ public sealed class ExternalProcessLauncherTests
             }
 
             // Unix has no extension policy: a script named x.exe runs through its shebang.
-            File.WriteAllText(file, "#!/bin/sh\necho 9.9.9\n");
-            File.SetUnixFileMode(
-                file,
-                UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
             ExternalProcessResult result = await CurrentLauncher(new ConfigPlatformEnvironment(), TimeProvider.System)
                 .RunAsync(file, [], TimeSpan.FromSeconds(30), ct);
             await Assert.That(result.StandardOutput.Trim()).IsEqualTo("9.9.9");
@@ -510,10 +489,7 @@ public sealed class ExternalProcessLauncherTests
         try
         {
             string script = Path.Combine(directory, "args");
-            File.WriteAllText(script, "#!/bin/sh\nprintf '%s\\n' \"$1\" \"$2\" \"$3\"\n");
-            File.SetUnixFileMode(
-                script,
-                UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+            ExecutableScript.Write(script, "#!/bin/sh\nprintf '%s\\n' \"$1\" \"$2\" \"$3\"\n");
             string[] arguments = ["a b", "$HOME", "&|<>^"];
             ExternalProcessResult result = await CurrentLauncher(new ConfigPlatformEnvironment(), TimeProvider.System)
                 .RunAsync(script, arguments, TimeSpan.FromSeconds(30), ct);

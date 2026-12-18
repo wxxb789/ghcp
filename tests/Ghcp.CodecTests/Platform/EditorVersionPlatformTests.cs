@@ -11,6 +11,7 @@ namespace Ghcp.CodecTests.Platform;
 /// The editor-version resolution on the current OS: Windows starts no version command and reads
 /// package.json under an injected root; Unix finds a <c>0755</c> <c>code</c> on an injected PATH.
 /// </summary>
+[NotInParallel("exec-script")]
 public sealed class EditorVersionPlatformTests
 {
     [Test, Timeout(10_000)]
@@ -53,10 +54,7 @@ public sealed class EditorVersionPlatformTests
             else
             {
                 string script = Path.Combine(directory, "code");
-                File.WriteAllText(script, "#!/bin/sh\necho 9.8.7\n");
-                File.SetUnixFileMode(
-                    script,
-                    UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+                ExecutableScript.Write(script, "#!/bin/sh\necho 9.8.7\n");
                 environment.Vars["PATH"] = directory;
 
                 IExternalProcessLauncher launcher = OperatingSystem.IsMacOS()
