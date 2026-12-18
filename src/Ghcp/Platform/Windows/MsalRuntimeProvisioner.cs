@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Runtime.Versioning;
 using System.Security.Cryptography;
+using System.Security.Principal;
 
 namespace Ghcp.Platform.Windows;
 
@@ -436,6 +437,7 @@ internal sealed class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
                 Path.GetDirectoryName(FinalPath)!,
             ];
             string currentUser = MsalRuntimePathSecurity.CurrentUserSid();
+            var user = new SecurityIdentifier(currentUser);
             foreach (string directory in chain)
             {
                 if (MsalRuntimePathSecurity.IsReparsePoint(directory))
@@ -445,22 +447,15 @@ internal sealed class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
 
                 if (Directory.Exists(directory))
                 {
-                    string sddl = MsalRuntimePathSecurity.ReadDirectorySddl(directory);
-                    MsalRuntimePathSecurity.Descriptor descriptor = MsalRuntimePathSecurity.ParseSddl(sddl);
-                    if (!string.Equals(descriptor.Owner, currentUser, StringComparison.OrdinalIgnoreCase))
+                    string? error = MsalRuntimePathSecurity.CheckAndRepairNativeDirectory(directory, currentUser);
+                    if (error is not null)
                     {
-                        return $"MSALRuntime path rejected: native directory is owned by another principal: {directory}";
-                    }
-
-                    if (!MsalRuntimePathSecurity.IsNativeDirectoryTrusted(sddl, currentUser))
-                    {
-                        MsalRuntimePathSecurity.ApplyProtectedDirectoryDacl(directory, currentUser);
+                        return error;
                     }
                 }
                 else
                 {
-                    Directory.CreateDirectory(directory);
-                    MsalRuntimePathSecurity.ApplyProtectedDirectoryDacl(directory, currentUser);
+                    MsalRuntimePathSecurity.CreateProtectedDirectory(directory, user);
                 }
             }
 

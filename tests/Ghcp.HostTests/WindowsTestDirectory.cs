@@ -1,3 +1,7 @@
+using System.Runtime.Versioning;
+using System.Security.Principal;
+using Ghcp.Platform.Windows;
+
 namespace Ghcp.HostTests;
 
 internal static class WindowsTestDirectory
@@ -38,6 +42,24 @@ internal static class WindowsTestDirectory
 
         string directory = Path.Combine(root, Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(directory);
+        return directory;
+    }
+
+    [SupportedOSPlatform("windows")]
+    internal static string CreateProtectedTree(string root, string relativePath)
+    {
+        var user = new SecurityIdentifier(MsalRuntimePathSecurity.CurrentUserSid());
+        string directory = root;
+        foreach (string segment in relativePath.Split(
+            [Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar], StringSplitOptions.RemoveEmptyEntries))
+        {
+            directory = Path.Combine(directory, segment);
+            if (!Directory.Exists(directory))
+            {
+                MsalRuntimePathSecurity.CreateProtectedDirectory(directory, user);
+            }
+        }
+
         return directory;
     }
 

@@ -342,13 +342,24 @@ field pins pnpm): `svelte` 5.x, `vite`, `@sveltejs/vite-plugin-svelte`, `typescr
        `FILE_ATTRIBUTE_REPARSE_POINT` (junction, symlink, mount point). Hold the directory handles from
        `<app dir>/native` downward without delete share, so those directories cannot be renamed or
        replaced while held.
-    2. **Owner and DACL.** Every component from the volume root down to `<app dir>`, and every component
-       below it, must be owned by the current user, SYSTEM, Administrators or TrustedInstaller. No
-       ancestor may grant `DELETE`, `WRITE_DAC`, `WRITE_OWNER` or `FILE_DELETE_CHILD` to any other
-       principal; otherwise A is refused, because such a principal could swap a component during the walk.
+    2. **Owner and DACL.** Descriptors are read in binary form
+       (`DirectorySecurity.GetSecurityDescriptorBinaryForm()` -> `RawSecurityDescriptor`); owner and
+       trustees are `SecurityIdentifier` values compared by value, never SDDL text aliases. Every
+       component from the volume root down to `<app dir>`, and every component below it, must be owned by
+       the current user, SYSTEM, BUILTIN\Administrators or TrustedInstaller (so `LA`, the machine's
+       RID-500 local Administrator, passes only when it is the current user). A NULL DACL
+       (`D:NO_ACCESS_CONTROL`, no `DiscretionaryAcl`) is refused (A1). No ancestor may grant `DELETE`,
+       `WRITE_DAC`, `WRITE_OWNER` or `FILE_DELETE_CHILD` to any other principal; otherwise A is
+       refused, because such a principal could swap a component during the walk.
        **ACE evaluation (R3-6)** looks only at rights that apply to the object itself:
        - skip ACEs with `INHERIT_ONLY_ACE`;
-       - skip deny ACEs, which can only reduce rights;
+       - skip deny ACEs (including callback/object deny), which can only reduce rights;
+       - reject any ACE that is not a `CommonAce`/`ObjectAce` with an allow or deny qualifier
+         (`CustomAce`, `CompoundAce`, audit/alarm ACE in a DACL; A5, fail closed), while callback allow
+         counts as allow;
+       - evaluate `OWNER RIGHTS` (`S-1-3-4`) as the owner; an effective (non-`INHERIT_ONLY`)
+         `CREATOR OWNER` (`S-1-3-0`) or `CREATOR GROUP` (`S-1-3-1`) ACE fails closed, while the normal
+         inherit-only placeholder is skipped (A6);
        - map `GENERIC_*` bits through `FILE_GENERIC_MAPPING` before testing;
        - test allow ACEs whose SID is not the current user, SYSTEM, Administrators or TrustedInstaller.
 
@@ -356,8 +367,17 @@ field pins pnpm): `svelte` 5.x, `vite`, `@sveltejs/vite-plugin-svelte`, `typescr
        does not count, and the default `C:\Users\<u>\AppData\Local` chain passes (verified on this host).
        A root that grants Authenticated Users `Modify` on itself (seen on a non-system drive, `Q:\`) is
        refused by design. `native` and below must be owned by the current user, with exactly the
-       protected user + SYSTEM DACL. A pre-existing `native` with another owner is refused (A
-       `Unavailable`, cause names the path), never adopted. A wrong DACL on a user-owned dir is repaired.
+       protected user + SYSTEM DACL. New cache directories are created with
+       `DirectoryInfo.Create(DirectorySecurity)` (`FileSystemAclExtensions.Create`) using owner = current
+       user, protected DACL, user + SYSTEM `FullControl` `OICI`, so an elevated administrator's default
+       `BUILTIN\Administrators` owner never applies. A pre-existing `native` with another owner
+       (including `BA`/SYSTEM) is refused (A `Unavailable`, cause names the path), never adopted. A wrong
+       DACL on a user-owned dir is repaired. Rejections name the check id, path and (for untrusted
+       owners/trustees) the SID with a static kind label, e.g. `owner-untrusted`,
+       `ace-dangerous-rights trustee=... (builtin-users) mask=0x...` or `null-dacl`; the current-user SID
+       is printed only on the native owner mismatch. `Domain Admins` (`S-1-5-21-*-512`) is not trusted; a
+       domain profile that grants it dangerous rights is refused with a message naming its SID (known
+       limitation, owner decision 2026-12-18).
     3. **File.** Open the DLL with `FileShare.Read` (no write or delete share). Run checks 2-4 on that
        handle. Then call `GetFinalPathNameByHandleW(file, VOLUME_NAME_GUID)` and compare it,
        case-insensitively, with `GetFinalPathNameByHandleW(nativeDirHandle, VOLUME_NAME_GUID)` plus the

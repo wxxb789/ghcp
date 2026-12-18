@@ -33,7 +33,9 @@ public sealed class MsalRuntimeInstallPolicyTests
         });
         if (scenario != "collision")
         {
-            Directory.CreateDirectory(Path.GetDirectoryName(provisioner.FinalPath)!);
+            WindowsTestDirectory.CreateProtectedTree(
+                fixture.Directory,
+                Path.GetRelativePath(fixture.Directory, Path.GetDirectoryName(provisioner.FinalPath)!));
             await File.WriteAllBytesAsync(provisioner.FinalPath, SyntheticMsalPackage.DefaultImage(), ct);
         }
 
@@ -116,6 +118,8 @@ public sealed class MsalRuntimeInstallPolicyTests
         private readonly (byte[] Package, MsalRuntimePins.Entry Pin, string Hash) package = SyntheticMsalPackage.Create();
         private readonly string directory = WindowsTestDirectory.New();
         private ServiceProvider clients = null!;
+
+        internal string Directory => directory;
 
         internal async Task StartAsync(CancellationToken ct)
         {

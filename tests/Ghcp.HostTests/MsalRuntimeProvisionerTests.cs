@@ -322,7 +322,8 @@ public sealed class MsalRuntimeProvisionerTests
                 verifier: (_, _, _, _) => new AuthenticodeVerifier.Outcome(true, false, null),
                 loaderFactory: (path, _) => new MsalRuntimeModule(0x9001, path, MsalRuntimePins.Version));
             string finalDirectory = Path.GetDirectoryName(provisioner.FinalPath)!;
-            Directory.CreateDirectory(finalDirectory);
+            WindowsTestDirectory.CreateProtectedTree(
+                appDirectory, Path.GetRelativePath(appDirectory, finalDirectory));
             string stale = Path.Combine(finalDirectory, ".tmp-stale");
             string lockedPath = Path.Combine(finalDirectory, ".tmp-locked");
             string recent = Path.Combine(finalDirectory, ".tmp-recent");
@@ -392,7 +393,8 @@ public sealed class MsalRuntimeProvisionerTests
                 });
             using var provisioner = Create();
             string finalDirectory = Path.GetDirectoryName(provisioner.FinalPath)!;
-            Directory.CreateDirectory(finalDirectory);
+            WindowsTestDirectory.CreateProtectedTree(
+                appDirectory, Path.GetRelativePath(appDirectory, finalDirectory));
             byte[] corrupt = [9, 8, 7, 6];
             await File.WriteAllBytesAsync(provisioner.FinalPath, corrupt, ct);
             using (var held = new FileStream(provisioner.FinalPath, FileMode.Open, FileAccess.ReadWrite, FileShare.ReadWrite))

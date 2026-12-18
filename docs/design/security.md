@@ -84,7 +84,11 @@ Windows protected DACL, or missing owner mode bits on Unix. `ghcp debug` reports
     chain to Microsoft Root Certificate Authority 2011.
   - Cache dir: owner = current user, protected DACL (current user + SYSTEM, inheritance removed). A
     pre-existing `native` dir owned by another principal is refused, never adopted, and a wrong DACL on
-    a user-owned dir is repaired.
+    a user-owned dir is repaired. Descriptors are read in binary form and SIDs compared by value rather
+    than through SDDL text aliases; new cache directories are created with the protected owner
+    descriptor (owner = current user), never an elevated administrator's `BUILTIN\Administrators`
+    default. Known limitation (owner decision 2026-12-18): `Domain Admins` (`S-1-5-21-*-512`) is not
+    trusted; an ancestor granting it dangerous rights is refused, naming its SID.
   - TOCTOU, at every load:
     - Walk every path component from the volume root and refuse any reparse point (junction, symlink,
       mount point), and check owners.

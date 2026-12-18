@@ -1,7 +1,9 @@
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
+using System.Security.AccessControl;
 using System.Security.Cryptography;
+using System.Security.Principal;
 using Ghcp.Platform.Windows;
 
 namespace Ghcp.CodecTests.Platform;
@@ -96,12 +98,22 @@ internal static class MsalRuntimeTestSupport
         }
     }
 
+    [SupportedOSPlatform("windows")]
     internal static string InstallPinnedImage(string appDirectory, string rid = "win-x64")
     {
         MsalRuntimePins.Entry pin = rid == "win-arm64" ? MsalRuntimePins.Arm64 : MsalRuntimePins.X64;
-        string finalPath = Path.Combine(
-            appDirectory, "native", "msalruntime", MsalRuntimePins.Version, pin.Rid, Path.GetFileName(pin.ZipPath));
-        Directory.CreateDirectory(Path.GetDirectoryName(finalPath)!);
+        var user = new SecurityIdentifier(MsalRuntimePathSecurity.CurrentUserSid());
+        string directory = appDirectory;
+        foreach (string segment in new[] { "native", "msalruntime", MsalRuntimePins.Version, pin.Rid })
+        {
+            directory = Path.Combine(directory, segment);
+            if (!Directory.Exists(directory))
+            {
+                MsalRuntimePathSecurity.CreateProtectedDirectory(directory, user);
+            }
+        }
+
+        string finalPath = Path.Combine(directory, Path.GetFileName(pin.ZipPath));
         File.Copy(CachedImage(rid), finalPath, overwrite: true);
         return finalPath;
     }
@@ -138,8 +150,9 @@ internal static class MsalRuntimeTestSupport
     [SupportedOSPlatform("windows")]
     internal static bool IsProtectedUserSystemDacl(string path)
     {
-        string sddl = MsalRuntimePathSecurity.ReadDirectorySddl(path);
-        return MsalRuntimePathSecurity.IsNativeDirectoryTrusted(sddl, MsalRuntimePathSecurity.CurrentUserSid());
+        RawSecurityDescriptor descriptor = MsalRuntimePathSecurity.ReadDirectoryDescriptor(path);
+        var user = new SecurityIdentifier(MsalRuntimePathSecurity.CurrentUserSid());
+        return MsalRuntimePathSecurity.IsNativeDirectoryTrusted(descriptor, user);
     }
 
     internal static bool IsGCHandleHeld(nint pointer)

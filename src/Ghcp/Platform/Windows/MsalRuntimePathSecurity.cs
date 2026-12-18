@@ -17,45 +17,14 @@ internal static class MsalRuntimePathSecurity
     private const uint FileDeleteChildRight = 0x00000040;
     private const uint DangerousRights = DeleteRight | WriteDacRight | WriteOwnerRight | FileDeleteChildRight;
 
-    private static readonly Dictionary<string, string> Aliases = new(StringComparer.Ordinal)
-    {
-        ["SY"] = SystemSid,
-        ["TI"] = TrustedInstallerSid,
-        ["BA"] = AdministratorsSid,
-        ["AU"] = "S-1-5-11",
-        ["WD"] = "S-1-1-0",
-        ["BU"] = "S-1-5-32-545",
-        ["CO"] = "S-1-3-0",
-        ["LS"] = "S-1-5-19",
-        ["NS"] = "S-1-5-20",
-        ["IU"] = "S-1-5-4",
-        ["SU"] = "S-1-5-6",
-        ["ED"] = "S-1-5-9",
-        ["AN"] = "S-1-5-7",
-        ["AC"] = "S-1-15-2-1",
-    };
+    private static readonly SecurityIdentifier SystemSidValue = new(SystemSid);
+    private static readonly SecurityIdentifier AdministratorsSidValue = new(AdministratorsSid);
+    private static readonly SecurityIdentifier TrustedInstallerSidValue = new(TrustedInstallerSid);
+    private static readonly SecurityIdentifier OwnerRightsSidValue = new("S-1-3-4");
+    private static readonly SecurityIdentifier CreatorOwnerSidValue = new("S-1-3-0");
+    private static readonly SecurityIdentifier CreatorGroupSidValue = new("S-1-3-1");
 
-    private static readonly Dictionary<string, uint> RightsCodes = new(StringComparer.Ordinal)
-    {
-        ["FA"] = 0x001F01FF,
-        ["FR"] = 0x00120089,
-        ["FW"] = 0x00120116,
-        ["FX"] = 0x001200A0,
-        ["GA"] = 0x10000000,
-        ["GR"] = 0x80000000,
-        ["GW"] = 0x40000000,
-        ["GX"] = 0x20000000,
-        ["SD"] = DeleteRight,
-        ["WD"] = WriteDacRight,
-        ["WO"] = WriteOwnerRight,
-        ["DC"] = FileDeleteChildRight,
-        ["RC"] = 0x00020000,
-        ["WP"] = 0x00000010,
-    };
-
-    internal sealed record Ace(string Type, string Flags, uint Mask, string Sid);
-
-    internal sealed record Descriptor(string? Owner, bool DaclProtected, IReadOnlyList<Ace> Aces);
+    internal sealed record Rejection(string Check, SecurityIdentifier? Sid, uint Mask);
 
     internal static string CurrentUserSid()
     {
@@ -63,107 +32,78 @@ internal static class MsalRuntimePathSecurity
         return identity.User?.Value ?? throw new InvalidOperationException("Could not resolve current user SID.");
     }
 
-    internal static string ReadDirectorySddl(string path)
+    internal static RawSecurityDescriptor ReadDirectoryDescriptor(string path)
     {
         DirectorySecurity security = new DirectoryInfo(path).GetAccessControl(
             AccessControlSections.Owner | AccessControlSections.Access);
-        return security.GetSecurityDescriptorSddlForm(AccessControlSections.Owner | AccessControlSections.Access);
+        return new RawSecurityDescriptor(security.GetSecurityDescriptorBinaryForm(), 0);
     }
 
-    internal static Descriptor ParseSddl(string sddl)
+    internal static Rejection? EvaluateAncestor(RawSecurityDescriptor descriptor, SecurityIdentifier user)
     {
-        int ownerStart = sddl.IndexOf("O:", StringComparison.Ordinal);
-        int daclStart = sddl.IndexOf("D:", StringComparison.Ordinal);
-        string? owner = null;
-        if (ownerStart >= 0)
+        RawAcl? acl = descriptor.DiscretionaryAcl;
+        if (acl is null)
         {
-            int start = ownerStart + 2;
-            int end = start;
-            while (end < sddl.Length
-                && !(end + 1 < sddl.Length && sddl[end] is 'G' or 'D' or 'S' && sddl[end + 1] == ':'))
-            {
-                end++;
-            }
-
-            owner = NormalizeSid(sddl[start..end]);
+            return new Rejection("null-dacl", null, 0);
         }
 
-        var aces = new List<Ace>();
-        bool daclProtected = false;
-        if (daclStart >= 0)
+        SecurityIdentifier? owner = descriptor.Owner;
+        if (owner is null)
         {
-            int index = daclStart + 2;
-            while (index < sddl.Length && sddl[index] != '(' && sddl[index] != 'O' && sddl[index] != 'G')
-            {
-                daclProtected |= sddl[index] == 'P';
-                index++;
-            }
-
-            while (index < sddl.Length)
-            {
-                int open = sddl.IndexOf('(', index);
-                if (open < 0)
-                {
-                    break;
-                }
-
-                int close = sddl.IndexOf(')', open);
-                if (close < 0)
-                {
-                    break;
-                }
-
-                string body = sddl[(open + 1)..close];
-                string[] fields = body.Split(';');
-                if (fields.Length >= 6)
-                {
-                    string type = fields[0];
-                    string flags = fields[1];
-                    uint mask = ParseRights(fields[2]);
-                    string sid = NormalizeSid(fields[^1]);
-                    aces.Add(new Ace(type, flags, mask, sid));
-                }
-
-                index = close + 1;
-            }
+            return new Rejection("owner-missing", null, 0);
         }
 
-        return new Descriptor(owner, daclProtected, aces);
-    }
-
-    internal static string NormalizeSid(string sid)
-    {
-        string trimmed = sid.Trim();
-        return Aliases.TryGetValue(trimmed, out string? mapped) ? mapped : trimmed;
-    }
-
-    internal static uint ParseRights(string value)
-    {
-        string text = value.Trim();
-        if (text.StartsWith("0x", StringComparison.OrdinalIgnoreCase)
-            && uint.TryParse(text[2..], System.Globalization.NumberStyles.HexNumber,
-                System.Globalization.CultureInfo.InvariantCulture, out uint parsed))
+        if (!IsTrusted(owner, user))
         {
-            return parsed;
+            return new Rejection("owner-untrusted", owner, 0);
         }
 
-        uint rights = 0;
-        for (int index = 0; index + 1 < text.Length; index += 2)
+        for (int index = 0; index < acl.Count; index++)
         {
-            string code = text.Substring(index, 2);
-            if (RightsCodes.TryGetValue(code, out uint mapped))
+            GenericAce generic = acl[index];
+            if ((generic.AceFlags & AceFlags.InheritOnly) != 0)
             {
-                rights |= mapped;
+                continue;
+            }
+
+            if (generic is not (CommonAce or ObjectAce) || generic is not QualifiedAce qualified)
+            {
+                return new Rejection("ace-unknown", null, 0);
+            }
+
+            if (qualified.AceQualifier == AceQualifier.AccessDenied)
+            {
+                continue;
+            }
+
+            if (qualified.AceQualifier != AceQualifier.AccessAllowed)
+            {
+                return new Rejection("ace-unknown", null, 0);
+            }
+
+            SecurityIdentifier trustee = qualified.SecurityIdentifier;
+            if (trustee == OwnerRightsSidValue)
+            {
+                trustee = owner;
+            }
+            else if (trustee == CreatorOwnerSidValue || trustee == CreatorGroupSidValue)
+            {
+                return new Rejection("ace-dangerous-rights", trustee, MapGeneric((uint)qualified.AccessMask));
+            }
+
+            if (IsTrusted(trustee, user))
+            {
+                continue;
+            }
+
+            uint rights = MapGeneric((uint)qualified.AccessMask);
+            if ((rights & DangerousRights) != 0)
+            {
+                return new Rejection("ace-dangerous-rights", trustee, rights);
             }
         }
 
-        if (rights == 0 && uint.TryParse(text, System.Globalization.NumberStyles.None,
-                System.Globalization.CultureInfo.InvariantCulture, out uint decimalValue))
-        {
-            rights = decimalValue;
-        }
-
-        return rights;
+        return null;
     }
 
     internal static uint MapGeneric(uint rights)
@@ -192,74 +132,43 @@ internal static class MsalRuntimePathSecurity
         return mapped;
     }
 
-    internal static bool IsAllowedOwner(string owner, string currentUserSid) =>
-        string.Equals(owner, currentUserSid, StringComparison.OrdinalIgnoreCase)
-        || string.Equals(owner, SystemSid, StringComparison.OrdinalIgnoreCase)
-        || string.Equals(owner, AdministratorsSid, StringComparison.OrdinalIgnoreCase)
-        || string.Equals(owner, TrustedInstallerSid, StringComparison.OrdinalIgnoreCase);
+    internal static bool IsAncestorSafe(string sddl, string currentUserSid) =>
+        EvaluateAncestor(new RawSecurityDescriptor(sddl), new SecurityIdentifier(currentUserSid)) is null;
 
-    internal static bool IsAncestorSafe(string sddl, string currentUserSid)
+    internal static bool IsNativeDirectoryTrusted(string sddl, string currentUserSid) =>
+        IsNativeDirectoryTrusted(new RawSecurityDescriptor(sddl), new SecurityIdentifier(currentUserSid));
+
+    internal static bool IsNativeDirectoryTrusted(RawSecurityDescriptor descriptor, SecurityIdentifier user)
     {
-        Descriptor descriptor = ParseSddl(sddl);
-        if (descriptor.Owner is null || !IsAllowedOwner(descriptor.Owner, currentUserSid))
+        RawAcl? acl = descriptor.DiscretionaryAcl;
+        if (acl is null || descriptor.Owner != user)
         {
             return false;
         }
 
-        var allowed = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
-        {
-            currentUserSid, SystemSid, AdministratorsSid, TrustedInstallerSid,
-        };
-
-        foreach (Ace ace in descriptor.Aces)
-        {
-            if (!IsAllowAce(ace) || ace.Flags.Contains("IO", StringComparison.Ordinal))
-            {
-                continue;
-            }
-
-            uint rights = MapGeneric(ace.Mask);
-            if (allowed.Contains(ace.Sid))
-            {
-                continue;
-            }
-
-            if ((rights & DangerousRights) != 0)
-            {
-                return false;
-            }
-        }
-
-        return true;
-    }
-
-    internal static bool IsNativeDirectoryTrusted(string sddl, string currentUserSid)
-    {
-        Descriptor descriptor = ParseSddl(sddl);
-        if (!string.Equals(descriptor.Owner, currentUserSid, StringComparison.OrdinalIgnoreCase))
-        {
-            return false;
-        }
-
-        if (!descriptor.DaclProtected)
+        if ((descriptor.ControlFlags & ControlFlags.DiscretionaryAclProtected) == 0)
         {
             return false;
         }
 
         bool hasUser = false;
         bool hasSystem = false;
-        foreach (Ace ace in descriptor.Aces)
+        for (int index = 0; index < acl.Count; index++)
         {
-            if (!IsAllowAce(ace))
+            GenericAce generic = acl[index];
+            if (generic is not (CommonAce or ObjectAce)
+                || generic is not QualifiedAce qualified
+                || qualified.AceQualifier != AceQualifier.AccessAllowed)
             {
                 return false;
             }
 
-            if (string.Equals(ace.Sid, currentUserSid, StringComparison.OrdinalIgnoreCase))
+            SecurityIdentifier trustee = qualified.SecurityIdentifier;
+            if (trustee == user)
             {
                 hasUser = true;
             }
-            else if (string.Equals(ace.Sid, SystemSid, StringComparison.OrdinalIgnoreCase))
+            else if (trustee == SystemSidValue)
             {
                 hasSystem = true;
             }
@@ -272,28 +181,42 @@ internal static class MsalRuntimePathSecurity
         return hasUser && hasSystem;
     }
 
+    internal static string FormatAncestorRejection(string path, Rejection rejection)
+    {
+        string detail = rejection.Check switch
+        {
+            "owner-untrusted" when rejection.Sid is not null =>
+                $" owner={DescribeSid(rejection.Sid)}",
+            "ace-dangerous-rights" when rejection.Sid is not null =>
+                $" trustee={DescribeSid(rejection.Sid)} mask=0x{rejection.Mask:X8}",
+            _ => string.Empty,
+        };
+        return $"MSALRuntime path rejected: ancestor {path}: {rejection.Check}{detail}";
+    }
+
     internal static string? CheckAncestor(string path, string currentUserSid)
     {
-        string sddl = ReadDirectorySddl(path);
-        return IsAncestorSafe(sddl, currentUserSid)
-            ? null
-            : $"MSALRuntime path rejected: untrusted owner or permissions on {path}";
+        RawSecurityDescriptor descriptor = ReadDirectoryDescriptor(path);
+        Rejection? rejection = EvaluateAncestor(descriptor, new SecurityIdentifier(currentUserSid));
+        return rejection is null ? null : FormatAncestorRejection(path, rejection);
     }
 
     internal static string? CheckAndRepairNativeDirectory(string path, string currentUserSid)
     {
-        string sddl = ReadDirectorySddl(path);
-        Descriptor descriptor = ParseSddl(sddl);
-        if (!string.Equals(descriptor.Owner, currentUserSid, StringComparison.OrdinalIgnoreCase))
+        var user = new SecurityIdentifier(currentUserSid);
+        RawSecurityDescriptor descriptor = ReadDirectoryDescriptor(path);
+        if (descriptor.Owner is null || descriptor.Owner != user)
         {
-            return $"MSALRuntime path rejected: native directory is owned by another principal: {path}";
+            string owner = descriptor.Owner is { } ownerSid ? DescribeSid(ownerSid) : "missing";
+            return $"MSALRuntime path rejected: native directory is owned by another principal: " +
+                $"owner={owner} current={DescribeSid(user)} path={path}";
         }
 
-        if (!IsNativeDirectoryTrusted(sddl, currentUserSid))
+        if (!IsNativeDirectoryTrusted(descriptor, user))
         {
-            ApplyProtectedDirectoryDacl(path, currentUserSid);
-            string repaired = ReadDirectorySddl(path);
-            if (!IsNativeDirectoryTrusted(repaired, currentUserSid))
+            ApplyProtectedDirectoryDacl(path, user);
+            descriptor = ReadDirectoryDescriptor(path);
+            if (!IsNativeDirectoryTrusted(descriptor, user))
             {
                 return $"MSALRuntime path rejected: could not secure native directory: {path}";
             }
@@ -302,18 +225,27 @@ internal static class MsalRuntimePathSecurity
         return null;
     }
 
-    internal static void ApplyProtectedDirectoryDacl(string path, string currentUserSid)
+    internal static DirectorySecurity BuildProtectedDirectorySecurity(SecurityIdentifier user)
     {
         var security = new DirectorySecurity();
+        security.SetOwner(user);
         security.SetAccessRuleProtection(isProtected: true, preserveInheritance: false);
-        var user = new SecurityIdentifier(currentUserSid);
-        var system = new SecurityIdentifier(SystemSid);
         const InheritanceFlags inheritance = InheritanceFlags.ContainerInherit | InheritanceFlags.ObjectInherit;
         security.AddAccessRule(new FileSystemAccessRule(
             user, FileSystemRights.FullControl, inheritance, PropagationFlags.None, AccessControlType.Allow));
         security.AddAccessRule(new FileSystemAccessRule(
-            system, FileSystemRights.FullControl, inheritance, PropagationFlags.None, AccessControlType.Allow));
-        new DirectoryInfo(path).SetAccessControl(security);
+            SystemSidValue, FileSystemRights.FullControl, inheritance, PropagationFlags.None, AccessControlType.Allow));
+        return security;
+    }
+
+    internal static void CreateProtectedDirectory(string path, SecurityIdentifier user)
+    {
+        new DirectoryInfo(path).Create(BuildProtectedDirectorySecurity(user));
+    }
+
+    internal static void ApplyProtectedDirectoryDacl(string path, SecurityIdentifier user)
+    {
+        new DirectoryInfo(path).SetAccessControl(BuildProtectedDirectorySecurity(user));
     }
 
     internal static bool IsReparsePoint(string path)
@@ -333,7 +265,45 @@ internal static class MsalRuntimePathSecurity
         }
     }
 
-    private static bool IsAllowAce(Ace ace) =>
-        ace.Type.Equals("A", StringComparison.OrdinalIgnoreCase)
-        || ace.Type.Equals("OA", StringComparison.OrdinalIgnoreCase);
+    private static bool IsTrusted(SecurityIdentifier sid, SecurityIdentifier user) =>
+        sid == user
+        || sid == SystemSidValue
+        || sid == AdministratorsSidValue
+        || sid == TrustedInstallerSidValue;
+
+    private static string DescribeSid(SecurityIdentifier sid) =>
+        $"{sid.Value} ({DescribeKind(sid.Value)})";
+
+    private static string DescribeKind(string sid)
+    {
+        if (string.Equals(sid, SystemSid, StringComparison.OrdinalIgnoreCase))
+        {
+            return "system";
+        }
+
+        if (string.Equals(sid, AdministratorsSid, StringComparison.OrdinalIgnoreCase))
+        {
+            return "builtin-administrators";
+        }
+
+        if (string.Equals(sid, TrustedInstallerSid, StringComparison.OrdinalIgnoreCase))
+        {
+            return "trusted-installer";
+        }
+
+        return sid.ToUpperInvariant() switch
+        {
+            "S-1-1-0" => "everyone",
+            "S-1-5-11" => "authenticated-users",
+            "S-1-5-32-545" => "builtin-users",
+            "S-1-5-4" => "interactive",
+            "S-1-3-0" => "creator-owner",
+            "S-1-3-1" => "creator-group",
+            "S-1-3-4" => "owner-rights",
+            _ when sid.StartsWith("S-1-15-", StringComparison.OrdinalIgnoreCase) => "app-package",
+            _ when sid.StartsWith("S-1-5-80-", StringComparison.OrdinalIgnoreCase) => "service",
+            _ when sid.StartsWith("S-1-5-21-", StringComparison.OrdinalIgnoreCase) => "local-or-domain-account",
+            _ => "other",
+        };
+    }
 }

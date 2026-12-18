@@ -123,7 +123,8 @@ public sealed class MsalRuntimeLoaderTests
             File.Copy(MsalRuntimeTestSupport.CachedImage(),
                 Path.Combine(targetNative, "msalruntime", MsalRuntimePins.Version, "win-x64", "msalruntime.dll"));
             string native = Path.Combine(appDirectory, "native");
-            Directory.CreateDirectory(native);
+            MsalRuntimePathSecurity.CreateProtectedDirectory(
+                native, new SecurityIdentifier(MsalRuntimePathSecurity.CurrentUserSid()));
             junction = Path.Combine(native, "msalruntime");
             MsalRuntimeTestSupport.CreateJunction(junction, Path.Combine(targetNative, "msalruntime"));
             string fullPath = Path.Combine(junction, MsalRuntimePins.Version, "win-x64", "msalruntime.dll");
@@ -295,7 +296,8 @@ public sealed class MsalRuntimeLoaderTests
         await Assert.That(MsalRuntimePathSecurity.IsAncestorSafe(
             "O:SYG:SYD:PAI(A;;0x00040000;;;AU)", current)).IsFalse();
         await Assert.That(MsalRuntimePathSecurity.IsAncestorSafe(
-            "O:TIG:SYD:PAI(A;IO;0xE0010000;;;AU)(A;;0x4;;;AU)", current)).IsTrue();
+            $"O:{MsalRuntimePathSecurity.TrustedInstallerSid}G:SYD:PAI(A;IO;0xE0010000;;;AU)(A;;0x4;;;AU)",
+            current)).IsTrue();
         await Assert.That(MsalRuntimePathSecurity.IsAncestorSafe(
             "O:SYG:SYD:PAI(A;;0x001301BF;;;AU)", current)).IsFalse();
         await Assert.That(MsalRuntimePathSecurity.IsAncestorSafe(
