@@ -97,22 +97,31 @@ internal sealed class MsalRuntimeOperation<T> : MsalRuntimeCompletion.ITarget wh
 
         if (startError != 0)
         {
-            M365BrokerResult<T> failure = readError(startError);
-            lock (sync)
+            bool keepCookie = keepStartErrorCookie;
+            try
             {
-                startFailure = failure;
-            }
+                M365BrokerResult<T> failure = readError(startError);
+                lock (sync)
+                {
+                    startFailure = failure;
+                }
 
-            if (keepStartErrorCookie)
+                if (keepCookie)
+                {
+                    Volatile.Write(ref cookieKept, 1);
+                    ReleaseResources(includeCookie: false);
+                    return failure;
+                }
+            }
+            finally
             {
-                Volatile.Write(ref cookieKept, 1);
-                ReleaseResources(includeCookie: false);
                 Drop();
-                return failure;
+                if (!keepCookie)
+                {
+                    DropCallback();
+                }
             }
 
-            Drop();
-            DropCallback();
             return await completion.Task;
         }
 
@@ -232,8 +241,14 @@ internal sealed class MsalRuntimeOperation<T> : MsalRuntimeCompletion.ITarget wh
     {
         if (Interlocked.Exchange(ref callbackDropped, 1) == 0)
         {
-            ReleaseRawResult();
-            Drop();
+            try
+            {
+                ReleaseRawResult();
+            }
+            finally
+            {
+                Drop();
+            }
         }
     }
 
@@ -259,14 +274,26 @@ internal sealed class MsalRuntimeOperation<T> : MsalRuntimeCompletion.ITarget wh
             return;
         }
 
-        ReleaseResources(includeCookie: true);
+        try
+        {
+            ReleaseResources(includeCookie: true);
+        }
+        finally
+        {
+            FinishDrop();
+        }
+    }
+
+    private void FinishDrop()
+    {
         IDisposable? lateResource = null;
         bool abandonedNow;
         bool rejected;
+        M365BrokerResult<T> result;
         lock (sync)
         {
             abandonedNow = Volatile.Read(ref abandoned) != 0;
-            M365BrokerResult<T> result = startFailure ?? outcome
+            result = startFailure ?? outcome
                 ?? M365BrokerResults.Fail<T>(M365FailureClass.Backend, "MSALRuntime completion produced no result");
             rejected = abandonedNow || startFailure is not null || result.Value is null;
             if (rejected && outcome?.Value is IDisposable resource)
@@ -278,51 +305,76 @@ internal sealed class MsalRuntimeOperation<T> : MsalRuntimeCompletion.ITarget wh
             {
                 abandonment.Ended();
             }
-            else
-            {
-                completion.TrySetResult(result);
-            }
         }
 
-        if (rejected)
+        try
         {
-            if (lateResource is not null)
+            if (rejected)
             {
-                lateResource.Dispose();
-            }
-            else
-            {
-                releaseRejected?.Invoke();
+                if (lateResource is not null)
+                {
+                    lateResource.Dispose();
+                }
+                else
+                {
+                    releaseRejected?.Invoke();
+                }
             }
         }
-
-        releaseAdmission?.Invoke();
+        finally
+        {
+            try
+            {
+                releaseAdmission?.Invoke();
+            }
+            finally
+            {
+                if (!abandonedNow)
+                {
+                    completion.TrySetResult(result);
+                }
+            }
+        }
     }
 
     private void ReleaseResources(bool includeCookie)
     {
         if (Interlocked.Exchange(ref resourcesReleased, 1) == 0)
         {
-            nint handle;
-            lock (sync)
+            try
             {
-                handle = asyncHandle;
-                asyncHandle = 0;
-            }
-
-            if (handle != 0)
-            {
-                nint releaseError = abi.ReleaseAsyncHandle(handle);
-                if (releaseError != 0)
+                nint handle;
+                lock (sync)
                 {
-                    _ = abi.ReleaseError(releaseError);
+                    handle = asyncHandle;
+                    asyncHandle = 0;
+                }
+
+                if (handle != 0)
+                {
+                    nint releaseError = abi.ReleaseAsyncHandle(handle);
+                    if (releaseError != 0)
+                    {
+                        _ = abi.ReleaseError(releaseError);
+                    }
                 }
             }
-
-            releaseInputs();
+            finally
+            {
+                try
+                {
+                    releaseInputs();
+                }
+                finally
+                {
+                    if (includeCookie)
+                    {
+                        FreeCookie();
+                    }
+                }
+            }
         }
-
-        if (includeCookie)
+        else if (includeCookie)
         {
             FreeCookie();
         }

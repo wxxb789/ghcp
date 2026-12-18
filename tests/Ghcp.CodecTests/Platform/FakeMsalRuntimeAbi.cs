@@ -256,7 +256,7 @@ internal sealed partial class FakeMsalRuntimeAbi : MsalRuntimeAbi
             throw new InvalidOperationException("No callback.");
         }
 
-        ((delegate* unmanaged[Cdecl]<nint, nint, void>)callback)(result, callbackData);
+        InvokeTracked(callback, callbackData, result);
     }
 
     private static void Invoke(nint callback, nint callbackData, nint result)
@@ -269,8 +269,8 @@ internal sealed partial class FakeMsalRuntimeAbi : MsalRuntimeAbi
         InvokeDirect(callback, callbackData, result);
     }
 
-    private static unsafe void InvokeDirect(nint callback, nint callbackData, nint result) =>
-        ((delegate* unmanaged[Cdecl]<nint, nint, void>)callback)(result, callbackData);
+    private static void InvokeDirect(nint callback, nint callbackData, nint result) =>
+        InvokeTracked(callback, callbackData, result);
 
     internal nint PendingCookie(StartKind kind)
     {
@@ -457,6 +457,11 @@ internal sealed partial class FakeMsalRuntimeAbi : MsalRuntimeAbi
 
     internal override void Shutdown()
     {
+        if (RecordShutdownInCallback())
+        {
+            return;
+        }
+
         RecordCall("shutdown");
         Interlocked.Increment(ref shutdownCalls);
     }

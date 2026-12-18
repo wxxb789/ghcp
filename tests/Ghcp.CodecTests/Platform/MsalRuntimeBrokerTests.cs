@@ -1,3 +1,4 @@
+using System.Reflection;
 using System.Runtime.Versioning;
 using Ghcp.Features.M365BrokerCredential;
 using Ghcp.Platform;
@@ -22,6 +23,11 @@ public sealed class MsalRuntimeBrokerTests
         bool keepStartErrorCookie = false) =>
         new(abi, provisioner, time, Call, SignIn, keepStartErrorCookie);
 
+    private static bool ShutdownDone(MsalRuntimeM365TokenBroker broker) =>
+        (bool)typeof(MsalRuntimeM365TokenBroker)
+            .GetField("shutdownDone", BindingFlags.Instance | BindingFlags.NonPublic)!
+            .GetValue(broker)!;
+
     [Test, Timeout(10_000)]
     public async Task AvailabilityStartsOnceAndDisposeShutsDownOnce(CancellationToken ct)
     {
@@ -41,6 +47,7 @@ public sealed class MsalRuntimeBrokerTests
         await Assert.That(provisioner.Disposed).IsTrue();
         await Assert.That(abi.DoubleReleases).IsEqualTo(0);
         await Assert.That(abi.LiveErrors).IsEqualTo(0);
+        abi.AssertNoCallbackViolations();
     }
 
     [Test, Timeout(10_000)]
@@ -54,6 +61,7 @@ public sealed class MsalRuntimeBrokerTests
         await Assert.That(state.Kind).IsEqualTo(M365AvailabilityKind.Unavailable);
         await Assert.That(state.Cause).Contains("self-check failed: missing export MSALRUNTIME_GetContext");
         await Assert.That(abi.StartupCalls).IsEqualTo(0);
+        abi.AssertNoCallbackViolations();
     }
 
     [Test, Timeout(10_000)]
@@ -73,6 +81,7 @@ public sealed class MsalRuntimeBrokerTests
 
         await Assert.That(abi.ShutdownCalls).IsEqualTo(0);
         await Assert.That(abi.LiveErrors).IsEqualTo(0);
+        abi.AssertNoCallbackViolations();
     }
 
     [Test, Timeout(10_000)]
@@ -92,6 +101,7 @@ public sealed class MsalRuntimeBrokerTests
             await Assert.That(broker.GetInstallState().Kind).IsEqualTo(M365InstallKind.NotInstalled);
             await Assert.That(Directory.Exists(Path.Combine(appDirectory, "native"))).IsFalse();
             await Assert.That(abi.StartupCalls).IsEqualTo(0);
+            abi.AssertNoCallbackViolations();
         }
         finally
         {
@@ -129,6 +139,7 @@ public sealed class MsalRuntimeBrokerTests
         await Assert.That(abi.ReleaseDiscoverResultCalls).IsEqualTo(1);
         await Assert.That(abi.DoubleReleases).IsEqualTo(0);
         await Assert.That(abi.LiveAccounts).IsEqualTo(1);
+        abi.AssertNoCallbackViolations();
     }
 
     [Test, Timeout(10_000)]
@@ -150,6 +161,7 @@ public sealed class MsalRuntimeBrokerTests
         await Assert.That(abi.LiveErrors).IsEqualTo(0);
         await Assert.That(abi.LiveResults).IsEqualTo(0);
         await Assert.That(abi.LiveAsyncHandles).IsEqualTo(0);
+        abi.AssertNoCallbackViolations();
     }
 
     [Test, Timeout(10_000)]
@@ -164,6 +176,7 @@ public sealed class MsalRuntimeBrokerTests
         await Assert.That(abi.LastInteractiveAccount).IsEqualTo(accountHandle);
         await Assert.That(abi.LastHint).IsNull();
         await Assert.That(abi.CancelCalls).IsEqualTo(0);
+        abi.AssertNoCallbackViolations();
     }
 
     [Test, Timeout(10_000)]
@@ -175,6 +188,7 @@ public sealed class MsalRuntimeBrokerTests
         await Assert.That(result.Failure).IsNull();
         await Assert.That(abi.LastHint).IsEqualTo("user@example.test");
         await Assert.That(abi.LastWindow).IsEqualTo(0);
+        abi.AssertNoCallbackViolations();
     }
 
     [Test, Timeout(10_000)]
@@ -196,6 +210,7 @@ public sealed class MsalRuntimeBrokerTests
             await Assert.That(abi.LiveErrors).IsEqualTo(0);
             await Assert.That(abi.LiveResults).IsEqualTo(0);
             await Assert.That(abi.LiveAsyncHandles).IsEqualTo(0);
+            abi.AssertNoCallbackViolations();
         }
     }
 
@@ -208,6 +223,7 @@ public sealed class MsalRuntimeBrokerTests
         M365BrokerResult<M365BrokerToken> result = await broker.AcquireSilentAsync(abi.Accounts[0].HomeAccountId, ct);
         await Assert.That(result.Failure?.Class).IsEqualTo(M365FailureClass.Backend);
         await Assert.That(result.Failure?.Cause).Contains("empty token");
+        abi.AssertNoCallbackViolations();
     }
 
     [Test, Timeout(10_000)]
@@ -292,6 +308,7 @@ public sealed class MsalRuntimeBrokerTests
         await Assert.That(shutdownCalls).IsEqualTo(1);
         await Assert.That(abi.ReleaseAccountCalls).IsEqualTo(3);
         await Assert.That(abi.DoubleReleases).IsEqualTo(0);
+        abi.AssertNoCallbackViolations();
     }
 
     [Test, Timeout(10_000)]
@@ -324,6 +341,7 @@ public sealed class MsalRuntimeBrokerTests
         await Assert.That(abi.LiveErrors).IsEqualTo(0);
         await Assert.That(abi.LiveAccounts).IsEqualTo(0);
         await Assert.That(abi.LiveResults).IsEqualTo(0);
+        abi.AssertNoCallbackViolations();
     }
 
     [Test, Timeout(10_000)]
@@ -354,6 +372,7 @@ public sealed class MsalRuntimeBrokerTests
         await Assert.That(MsalRuntimeTestSupport.IsGCHandleHeld(cookie)).IsFalse();
         await Assert.That(abi.LiveErrors).IsEqualTo(0);
         await Assert.That(abi.LiveResults).IsEqualTo(0);
+        abi.AssertNoCallbackViolations();
     }
 
     [Test, Timeout(10_000)]
@@ -381,6 +400,7 @@ public sealed class MsalRuntimeBrokerTests
         await Assert.That(abi.DoubleReleases).IsEqualTo(0);
         await Assert.That(MsalRuntimeTestSupport.IsGCHandleHeld(cookie)).IsFalse();
         await Assert.That(abi.LiveErrors).IsEqualTo(0);
+        abi.AssertNoCallbackViolations();
     }
 
     [Test, Timeout(10_000)]
@@ -410,6 +430,7 @@ public sealed class MsalRuntimeBrokerTests
         await Assert.That(abi.DoubleReleases).IsEqualTo(0);
         await Assert.That(MsalRuntimeTestSupport.IsGCHandleHeld(cookie)).IsFalse();
         await Assert.That(abi.LiveErrors).IsEqualTo(0);
+        abi.AssertNoCallbackViolations();
     }
 
     [Test, Timeout(10_000)]
@@ -447,6 +468,7 @@ public sealed class MsalRuntimeBrokerTests
         await Assert.That(abi.CancelCalls).IsEqualTo(1);
         abi.CompletePending(StartKind.DiscoverAccounts);
         await Assert.That(abi.DoubleReleases).IsEqualTo(0);
+        abi.AssertNoCallbackViolations();
     }
 
     [Test, Timeout(10_000)]
@@ -481,10 +503,12 @@ public sealed class MsalRuntimeBrokerTests
         await Assert.That(provisioner.Disposed).IsTrue();
         await Assert.That(abi.ShutdownCalls).IsEqualTo(0);
         await Assert.That(abi.DoubleReleases).IsEqualTo(0);
+        abi.AssertNoCallbackViolations();
     }
 
     [Test, Timeout(10_000)]
-    public async Task CancelWhileStartPendingThenDisposeDefersShutdownUntilCallbackCompletes(CancellationToken ct)
+    public async Task CancelWhileStartPendingThenDisposeSkipsShutdownWhenCallbackReleasesLastAdmission(
+        CancellationToken ct)
     {
         var abi = new FakeMsalRuntimeAbi();
         var provisioner = new FakeMsalRuntimeProvisioner();
@@ -508,14 +532,52 @@ public sealed class MsalRuntimeBrokerTests
         await Assert.That(result.Failure?.Class).IsEqualTo(M365FailureClass.Cancelled);
         await Assert.That(abi.ShutdownCalls).IsEqualTo(0);
         abi.CompletePending(StartKind.DiscoverAccounts);
-        await Assert.That(abi.ShutdownCalls).IsEqualTo(1);
+        abi.RecordCall("callback-returned");
+        await Assert.That(abi.ShutdownCalls).IsEqualTo(0);
+        await Assert.That(abi.Calls.Contains("shutdown")).IsFalse();
+        await Assert.That(ShutdownDone(broker)).IsTrue();
+        broker.Dispose();
+        await Assert.That(abi.ShutdownCalls).IsEqualTo(0);
         await Assert.That(provisioner.Disposed).IsTrue();
         await Assert.That(abi.DoubleReleases).IsEqualTo(0);
         await Assert.That(abi.LiveAccounts).IsEqualTo(0);
         await Assert.That(abi.LiveResults).IsEqualTo(0);
         await Assert.That(string.Join(",", abi.Calls)).IsEqualTo(
             "startup,start:DiscoverAccounts,cancel,get-home,get-home,get-user,get-user,get-env,get-env," +
+            "release-discover-result,release-async-handle,release-account,callback-returned");
+        abi.AssertNoCallbackViolations();
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task DisposeWhileCallerAwaitsCompletesAndShutsDownOnceOnCallerThread(CancellationToken ct)
+    {
+        var abi = new FakeMsalRuntimeAbi();
+        var provisioner = new FakeMsalRuntimeProvisioner();
+        var clock = new FakeTimeProvider();
+        abi.Script(StartKind.DiscoverAccounts).Hold = true;
+        var pendingAdded = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        abi.PendingAdded = () => pendingAdded.TrySetResult();
+        using var broker = NewBroker(abi, provisioner, clock);
+        Task<M365BrokerResult<IReadOnlyList<M365BrokerAccount>>> running = broker.ListAccountsAsync(ct).AsTask();
+        await pendingAdded.Task.WaitAsync(ct);
+        broker.Dispose();
+        await Assert.That(abi.ShutdownCalls).IsEqualTo(0);
+        await Assert.That(running.IsCompleted).IsFalse();
+        abi.CompletePending(StartKind.DiscoverAccounts);
+        M365BrokerResult<IReadOnlyList<M365BrokerAccount>> result = await running.WaitAsync(ct);
+        await Assert.That(result.Failure?.Class).IsEqualTo(M365FailureClass.Unavailable);
+        await Assert.That(result.Failure?.Cause).Contains("broker disposed");
+        await Assert.That(abi.ShutdownCalls).IsEqualTo(1);
+        await Assert.That(abi.ShutdownInCallbackCalls).IsEqualTo(0);
+        await Assert.That(ShutdownDone(broker)).IsTrue();
+        await Assert.That(provisioner.Disposed).IsTrue();
+        await Assert.That(abi.DoubleReleases).IsEqualTo(0);
+        await Assert.That(abi.LiveAccounts).IsEqualTo(0);
+        await Assert.That(abi.LiveResults).IsEqualTo(0);
+        await Assert.That(string.Join(",", abi.Calls)).IsEqualTo(
+            "startup,start:DiscoverAccounts,get-home,get-home,get-user,get-user,get-env,get-env," +
             "release-discover-result,release-async-handle,release-account,shutdown");
+        abi.AssertNoCallbackViolations();
     }
 
     [Test, Timeout(10_000)]
@@ -566,6 +628,7 @@ public sealed class MsalRuntimeBrokerTests
             "startup,start:DiscoverAccounts,get-home,get-home,get-user,cancel,get-user,get-env,get-env," +
             "get-home,get-home,get-user,get-user,get-env,get-env,release-discover-result,release-async-handle," +
             "release-account,release-account");
+        abi.AssertNoCallbackViolations();
     }
 
     [Test, Timeout(10_000)]
@@ -599,6 +662,7 @@ public sealed class MsalRuntimeBrokerTests
         await Assert.That(string.Join(",", abi.Calls)).IsEqualTo(
             "startup,start:DiscoverAccounts,get-home,get-home,get-user,get-user,get-env,dispose-returned," +
             "get-env,release-discover-result,release-async-handle,release-account,shutdown");
+        abi.AssertNoCallbackViolations();
     }
 
     [Test, Timeout(10_000)]
@@ -616,6 +680,32 @@ public sealed class MsalRuntimeBrokerTests
         broker.Dispose();
         await Assert.That(abi.ShutdownCalls).IsEqualTo(1);
         await Assert.That(string.Join(",", abi.Calls)).IsEqualTo("startup,shutdown");
+        abi.AssertNoCallbackViolations();
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task KeepStartErrorCookieNeverShutsDownEvenAfterLateCallback(CancellationToken ct)
+    {
+        var abi = new FakeMsalRuntimeAbi();
+        var provisioner = new FakeMsalRuntimeProvisioner();
+        abi.Script(StartKind.DiscoverAccounts).ErrorStatus = 6;
+        abi.Script(StartKind.DiscoverAccounts).Hold = true;
+        using var broker = NewBroker(abi, provisioner, new FakeTimeProvider(), keepStartErrorCookie: true);
+        M365BrokerResult<IReadOnlyList<M365BrokerAccount>> result = await broker.ListAccountsAsync(ct);
+        await Assert.That(result.Failure?.Class).IsEqualTo(M365FailureClass.Backend);
+        broker.Dispose();
+        await Assert.That(abi.ShutdownCalls).IsEqualTo(0);
+        abi.CompletePending(StartKind.DiscoverAccounts);
+        await Assert.That(abi.ShutdownCalls).IsEqualTo(0);
+        await Assert.That(abi.ShutdownInCallbackCalls).IsEqualTo(0);
+        await Assert.That(ShutdownDone(broker)).IsTrue();
+        await Assert.That(abi.DoubleReleases).IsEqualTo(0);
+        await Assert.That(abi.LiveAccounts).IsEqualTo(0);
+        await Assert.That(abi.LiveResults).IsEqualTo(0);
+        await Assert.That(abi.LiveAsyncHandles).IsEqualTo(0);
+        await Assert.That(string.Join(",", abi.Calls)).IsEqualTo(
+            "startup,start:DiscoverAccounts,release-async-handle,release-discover-result");
+        abi.AssertNoCallbackViolations();
     }
 
     private sealed class TimerObservingClock : FakeTimeProvider

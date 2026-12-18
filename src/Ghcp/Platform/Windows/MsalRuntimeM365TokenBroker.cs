@@ -366,11 +366,7 @@ internal sealed partial class MsalRuntimeM365TokenBroker : IM365TokenBroker, IDi
             }
 
             provisioner.Dispose();
-            shutdown = ShutdownAllowed;
-            if (shutdown)
-            {
-                shutdownDone = true;
-            }
+            shutdown = TakeShutdown();
         }
 
         if (shutdown)
@@ -380,6 +376,17 @@ internal sealed partial class MsalRuntimeM365TokenBroker : IM365TokenBroker, IDi
     }
 
     private bool ShutdownAllowed => admissionClosed && activeOperations == 0 && started && !shutdownDone;
+
+    private bool TakeShutdown()
+    {
+        if (!ShutdownAllowed)
+        {
+            return false;
+        }
+
+        shutdownDone = true;
+        return !MsalRuntimeCompletion.InCallback;
+    }
 
     private OperationAdmission? TryAdmitOperation()
     {
@@ -401,11 +408,7 @@ internal sealed partial class MsalRuntimeM365TokenBroker : IM365TokenBroker, IDi
         lock (lifetimeSync)
         {
             activeOperations--;
-            shutdown = ShutdownAllowed;
-            if (shutdown)
-            {
-                shutdownDone = true;
-            }
+            shutdown = TakeShutdown();
         }
 
         if (shutdown)

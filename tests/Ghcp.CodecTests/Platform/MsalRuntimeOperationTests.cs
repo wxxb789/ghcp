@@ -35,6 +35,7 @@ public sealed class MsalRuntimeOperationTests
         await Assert.That(harness.Abi.LiveErrors).IsEqualTo(0);
         await Assert.That(IsCookieHeld(harness.Cookie)).IsFalse();
         await Assert.That(harness.Count).IsEqualTo(0);
+        harness.Abi.AssertNoCallbackViolations();
     }
 
     [Test, RunOn(OS.Windows), Timeout(10_000)]
@@ -57,6 +58,7 @@ public sealed class MsalRuntimeOperationTests
         await Assert.That(harness.Abi.LiveAsyncHandles).IsEqualTo(0);
         await Assert.That(harness.Count).IsEqualTo(0);
         await Assert.That(IsCookieHeld(harness.Cookie)).IsFalse();
+        harness.Abi.AssertNoCallbackViolations();
     }
 
     [Test, RunOn(OS.Windows), Timeout(10_000)]
@@ -74,6 +76,7 @@ public sealed class MsalRuntimeOperationTests
         await Assert.That(harness.Abi.LiveAsyncHandles).IsEqualTo(0);
         await Assert.That(IsCookieHeld(harness.Cookie)).IsFalse();
         await Assert.That(harness.Count).IsEqualTo(0);
+        harness.Abi.AssertNoCallbackViolations();
     }
 
     [Test, RunOn(OS.Windows), Timeout(10_000)]
@@ -108,6 +111,7 @@ public sealed class MsalRuntimeOperationTests
         await Assert.That(harness.Abandonment.Outstanding).IsEqualTo(0);
         await Assert.That(IsCookieHeld(harness.Cookie)).IsFalse();
         await Assert.That(harness.Count).IsEqualTo(0);
+        harness.Abi.AssertNoCallbackViolations();
     }
 
     [Test, RunOn(OS.Windows), Timeout(10_000)]
@@ -132,6 +136,7 @@ public sealed class MsalRuntimeOperationTests
         await Assert.That(harness.Abi.DoubleReleases).IsEqualTo(0);
         await Assert.That(harness.Abandonment.Outstanding).IsEqualTo(0);
         await Assert.That(IsCookieHeld(harness.Cookie)).IsFalse();
+        harness.Abi.AssertNoCallbackViolations();
     }
 
     [Test, RunOn(OS.Windows), Timeout(10_000)]
@@ -151,6 +156,7 @@ public sealed class MsalRuntimeOperationTests
         harness.Abi.CompletePending(harness.Kind);
         await Assert.That(harness.Abi.DoubleReleases).IsEqualTo(0);
         await Assert.That(harness.Abandonment.Outstanding).IsEqualTo(0);
+        harness.Abi.AssertNoCallbackViolations();
     }
 
     [Test, RunOn(OS.Windows), Timeout(10_000)]
@@ -166,6 +172,7 @@ public sealed class MsalRuntimeOperationTests
         await Assert.That(harness.Abi.DoubleReleases).IsEqualTo(0);
         await Assert.That(IsCookieHeld(harness.Cookie)).IsFalse();
         await Assert.That(harness.Count).IsEqualTo(0);
+        harness.Abi.AssertNoCallbackViolations();
     }
 
     [Test, RunOn(OS.Windows), Timeout(10_000)]
@@ -193,6 +200,7 @@ public sealed class MsalRuntimeOperationTests
         harness.Abi.CompletePending(harness.Kind);
         await Assert.That(harness.Abandonment.Outstanding).IsEqualTo(0);
         await Assert.That(IsCookieHeld(harness.Cookie)).IsFalse();
+        harness.Abi.AssertNoCallbackViolations();
     }
 
     [Test, RunOn(OS.Windows), Timeout(10_000)]
@@ -217,6 +225,7 @@ public sealed class MsalRuntimeOperationTests
         await Assert.That(harness.Abi.LiveErrors).IsEqualTo(0);
         await Assert.That(harness.Abi.LiveResults).IsEqualTo(0);
         await Assert.That(IsCookieHeld(harness.Cookie)).IsFalse();
+        harness.Abi.AssertNoCallbackViolations();
     }
 
     [Test, RunOn(OS.Windows), Timeout(10_000)]
@@ -234,6 +243,7 @@ public sealed class MsalRuntimeOperationTests
         await Assert.That(harness.Abi.CancelZeroCalls).IsEqualTo(0);
         harness.Abi.CompletePending(harness.Kind);
         await Assert.That(harness.Abandonment.Outstanding).IsEqualTo(0);
+        harness.Abi.AssertNoCallbackViolations();
     }
 
     private static bool IsCookieHeld(nint cookie)
@@ -263,6 +273,40 @@ public sealed class MsalRuntimeOperationTests
                 harness.ReleaseInputsCalls, harness.Count, harness.Abandonment.Outstanding))
             .IsEqualTo(((M365FailureClass?)M365FailureClass.Backend,
                 "MSALRuntime start call failed: EntryPointNotFoundException", (string?)null, 0, 0, 0, 1, 0, 0));
+        harness.Abi.AssertNoCallbackViolations();
+    }
+
+    [Test, RunOn(OS.Windows), Timeout(10_000)]
+    public async Task ThrowingReadErrorStillDropsBothReferencesAndReleasesAdmission(CancellationToken ct)
+    {
+        var harness = new OperationHarness(StartKind.AcquireTokenSilently)
+        {
+            ReadErrorHook = _ => throw new InvalidOperationException("read error failed"),
+        };
+        harness.Abi.Script(harness.Kind).ErrorStatus = 6;
+        await Assert.That(async () => await harness.Run(ct)).Throws<InvalidOperationException>();
+        await Assert.That(harness.Count).IsEqualTo(0);
+        await Assert.That(harness.ReleaseAdmissionCalls).IsEqualTo(1);
+        await Assert.That(harness.ReleaseInputsCalls).IsEqualTo(1);
+        await Assert.That(harness.Abi.ReleaseAsyncHandleCalls).IsEqualTo(1);
+        await Assert.That(harness.Abi.DoubleReleases).IsEqualTo(0);
+        await Assert.That(IsCookieHeld(harness.Cookie)).IsFalse();
+        harness.Abi.AssertNoCallbackViolations();
+    }
+
+    [Test, RunOn(OS.Windows), Timeout(10_000)]
+    public async Task ThrowingReleaseInputsStillReleasesAdmissionAndFreesCookie(CancellationToken ct)
+    {
+        var harness = new OperationHarness(StartKind.AcquireTokenSilently) { ThrowOnReleaseInputs = true };
+        harness.Abi.Script(harness.Kind).ErrorStatus = 6;
+        await Assert.That(async () => await harness.Run(ct)).Throws<InvalidOperationException>();
+        await Assert.That(harness.Count).IsEqualTo(0);
+        await Assert.That(harness.ReleaseAdmissionCalls).IsEqualTo(1);
+        await Assert.That(harness.ReleaseInputsCalls).IsEqualTo(1);
+        await Assert.That(harness.Abi.ReleaseAsyncHandleCalls).IsEqualTo(1);
+        await Assert.That(harness.Abi.DoubleReleases).IsEqualTo(0);
+        await Assert.That(IsCookieHeld(harness.Cookie)).IsFalse();
+        harness.Abi.AssertNoCallbackViolations();
     }
 
     private sealed class OperationHarness
@@ -278,9 +322,12 @@ public sealed class MsalRuntimeOperationTests
         internal StartKind Kind { get; }
         internal bool KeepStartErrorCookie { get; init; }
         internal bool ThrowOnStart { get; init; }
+        internal bool ThrowOnReleaseInputs { get; init; }
+        internal Func<nint, M365BrokerResult<string>>? ReadErrorHook { get; init; }
         internal nint Cookie { get; private set; }
         internal int ReleaseInputsCalls { get; private set; }
         internal int ReleaseRawResultCalls { get; private set; }
+        internal int ReleaseAdmissionCalls { get; private set; }
         private MsalRuntimeOperation<string>? Operation { get; set; }
 
         internal int Count =>
@@ -295,6 +342,11 @@ public sealed class MsalRuntimeOperationTests
                 Abandonment,
                 errorHandle =>
                 {
+                    if (ReadErrorHook is not null)
+                    {
+                        return ReadErrorHook(errorHandle);
+                    }
+
                     unsafe
                     {
                         int status;
@@ -309,8 +361,16 @@ public sealed class MsalRuntimeOperationTests
                     ReleaseRawResultCalls++;
                     _ = Abi.ReleaseAuthResult(resultHandle);
                 },
-                () => ReleaseInputsCalls++,
-                KeepStartErrorCookie);
+                () =>
+                {
+                    ReleaseInputsCalls++;
+                    if (ThrowOnReleaseInputs)
+                    {
+                        throw new InvalidOperationException("release inputs failed");
+                    }
+                },
+                KeepStartErrorCookie,
+                releaseAdmission: () => ReleaseAdmissionCalls++);
             return Operation.RunAsync(
                 cookie =>
                 {

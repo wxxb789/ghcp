@@ -5,6 +5,9 @@ namespace Ghcp.Platform.Windows;
 
 internal static unsafe class MsalRuntimeCompletion
 {
+    [ThreadStatic]
+    private static int callbackDepth;
+
     internal interface ITarget
     {
         void OnComplete(nint result);
@@ -13,6 +16,8 @@ internal static unsafe class MsalRuntimeCompletion
     }
 
     internal static nint CallbackPointer => (nint)(delegate* unmanaged[Cdecl]<nint, nint, void>)&OnComplete;
+
+    internal static bool InCallback => callbackDepth > 0;
 
     [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
     private static void OnComplete(nint result, nint cookie)
@@ -25,8 +30,22 @@ internal static unsafe class MsalRuntimeCompletion
         var handle = GCHandle.FromIntPtr(cookie);
         if (handle.Target is ITarget target)
         {
-            target.OnComplete(result);
-            target.OnCallbackReturned();
+            callbackDepth++;
+            try
+            {
+                try
+                {
+                    target.OnComplete(result);
+                }
+                finally
+                {
+                    target.OnCallbackReturned();
+                }
+            }
+            finally
+            {
+                callbackDepth--;
+            }
         }
     }
 }

@@ -222,7 +222,9 @@ injectable (`M365BrokerTimeouts`). On expiry the chain:
    gate"). A cached account is only borrowed and stays owned by the backend's account cache;
 3. returns `Timeout`, releases the single flight, and marks the backend unhealthy (rule 5);
 4. counts the call as abandoned until its completion fires. At 4 outstanding abandoned calls, the backend
-   is `Unavailable` until restart. With any outstanding at host stop, A skips `Shutdown`.
+   is `Unavailable` until restart. At host stop, A calls `Shutdown` once when nothing is outstanding and
+   the last admission release is on a caller or `Dispose` thread; with any call outstanding, or when the
+   last release is the late callback's, A skips `Shutdown` (process exit reclaims).
 
 A native call that never returns cannot hold a request: every native wait is an awaited completion,
 never a blocked thread.

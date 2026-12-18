@@ -1,18 +1,68 @@
 using System.Collections.Concurrent;
+using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
 
 namespace Ghcp.CodecTests.Platform;
 
 internal sealed partial class FakeMsalRuntimeAbi
 {
+    [ThreadStatic]
+    private static int callbackDepth;
+
     private readonly ConcurrentQueue<string> callLog = new();
+    private readonly ConcurrentQueue<string> callbackViolations = new();
+    private int shutdownInCallbackCalls;
 
     internal IReadOnlyList<string> Calls => callLog.ToArray();
+
+    internal static bool InCallback => callbackDepth > 0;
+
+    internal int ShutdownInCallbackCalls => Volatile.Read(ref shutdownInCallbackCalls);
+
+    internal int CallbackViolations => callbackViolations.Count;
 
     internal Action<nint>? GetUserNameHook { get; set; }
 
     internal Action? GetEnvironmentHook { get; set; }
 
     internal void RecordCall(string call) => callLog.Enqueue(call);
+
+    internal void AssertNoCallbackViolations()
+    {
+        if (!callbackViolations.IsEmpty)
+        {
+            throw new InvalidOperationException(
+                "Forbidden native API called inside the completion callback: " +
+                string.Join(", ", callbackViolations));
+        }
+    }
+
+    private static unsafe void InvokeTracked(nint callback, nint callbackData, nint result)
+    {
+        callbackDepth++;
+        try
+        {
+            ((delegate* unmanaged[Cdecl]<nint, nint, void>)callback)(result, callbackData);
+        }
+        finally
+        {
+            callbackDepth--;
+        }
+    }
+
+    private bool RecordShutdownInCallback()
+    {
+        if (callbackDepth == 0)
+        {
+            return false;
+        }
+
+        RecordCall("shutdown-INSIDE-native-callback");
+        callbackViolations.Enqueue("shutdown");
+        Interlocked.Increment(ref shutdownInCallbackCalls);
+        Interlocked.Increment(ref shutdownCalls);
+        return true;
+    }
 
     internal override unsafe nint GetHomeAccountId(nint account, char* homeAccountId, int* bufferSize)
     {

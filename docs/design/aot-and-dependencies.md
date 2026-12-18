@@ -229,7 +229,10 @@ field pins pnpm): `svelte` 5.x, `vite`, `@sveltejs/vite-plugin-svelte`, `typescr
         stored result handle and publishes the mapped error; on a start success, whichever of
         start-return and `OnComplete` runs second publishes the stored outcome. It frees the cookie at
         once except for a start call not yet verified under 0019a CL-9, which keeps the cookie until a
-        callback or process exit (N6-4). It maps the error immediately, never
+        callback or process exit (N6-4). With `keepStartErrorCookie=true`, that retained callback
+        reference also keeps the operation admitted until its callback arrives, so this configuration
+        never calls `Shutdown` (a missing callback pins admission; a late callback's last release is
+        skipped on the callback thread). It maps the error immediately, never
         waits for a callback, arms no deadline and never counts as abandoned. This is the measured
         behavior of the pinned DLL, not a header contract (the headers say nothing): with an invalid
         handle, `SignInSilentlyAsync` and `AcquireTokenSilentlyAsync` return status 6 **and** a non-zero
@@ -243,8 +246,11 @@ field pins pnpm): `svelte` 5.x, `vite`, `@sveltejs/vite-plugin-svelte`, `typescr
       releases happen exactly once, by whichever party reaches 0.
     - Outstanding abandoned operations are counted through the shared `BrokerAbandonment` (renamed
       from `WinRtAbandonment`, with no second copy). At 4, A is `Unavailable` until restart.
-    - At host stop, `Shutdown` is called only when no operation is outstanding; otherwise it is skipped
-      and process exit reclaims the memory.
+    - At host stop, `Shutdown` is called once when no operation is outstanding and the last admission
+      release runs on a caller or `Dispose` thread. With any operation outstanding, or when the last
+      release is on the native completion-callback thread (an abandoned operation whose late callback
+      is the last holder), the release marks shutdown done and skips `Shutdown`; process exit reclaims
+      the memory. A release inside any native callback never calls `Shutdown`.
   - *ABI-stability risk.* The C API is published only as headers inside a Python interop package; it has
     no stability promise. The headers were last published in an sdist at 0.15.0a1 (2024-03); later
     releases are wheels only. The pinned DLL is 0.20.7, so the declarations are checked against the
