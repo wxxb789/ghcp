@@ -107,7 +107,7 @@ src/Ghcp/
     LoopbackPeerGuard/                 LoopbackPeerGuardFilter (403 endpoint filter, Goal 0004)
     # --- upstream access ---
     UpstreamDispatch/                  UpstreamDispatcher CopilotHttpClientSetup UpstreamTrustAnchors
-    UpstreamAdmission/  UpstreamRecovery/  CopilotRequestHeaders/ (EditorVersionResolver, 0004b)
+    UpstreamAdmission/  UpstreamRecovery/  CopilotRequestHeaders/
     ModelCatalog/  UpstreamProxyFromEnv/ (Goal 0004)
     RequestRateLimit/  ManualApproval/
     # --- credentials and targets ---
@@ -124,6 +124,7 @@ src/Ghcp/
     # --- CLI commands ---
     StartCommand/  AuthCommand/  M365Command/  CheckUsageCommand/  DebugCommand/  SelfcheckCommand/
     ClaudeCodeLaunchLine/  FailedPayloadDump/
+    # StartCommand also owns the start-only editor-version probe (EditorVersionResolver, 0004b).
 ```
 
 Type names are indicative; the receiving goal agent may rename, but the rules below hold.
@@ -138,13 +139,13 @@ the single terminal mapping instead of the endpoint writing it directly.
 |---|---|
 | `ChatCompletions`, `Messages`, `Responses` | `GenerativePipeline` (runner entry point only) |
 | `GenerativePipeline` | `*Protocol` and `*Wire` adapters via `Kernel/Wire` interfaces, `WireSelection`, `ModelResolution`, `ModelRoutingPolicy`, `UpstreamDispatch`, `RequestActivity` |
-| `CopilotChatWire` | `OpenAiChatProtocol`, `ModelResolution`, `CopilotRequestHeaders` (shared header profile and `InitiatorResolution`), `Kernel/JsonRewrite` |
+| `CopilotChatWire` | `OpenAiChatProtocol`, `ModelResolution`, `CopilotRequestHeaders` (shared header profile: `CopilotRequestContext`, `SubagentMarker`, `InitiatorResolution`), `Kernel/JsonRewrite` |
 | `ModelResolution` | `ModelCatalog` |
 | Any upstream-calling slice | `UpstreamDispatch`, `CopilotRequestHeaders`, `AccountRouting` (current `RouteTarget`) |
 | `Dashboard*` | read-only snapshot types published by the slice they project |
 | Any slice | `Platform` interfaces (never implementations) |
 | `StartCommand` | `CopilotTokenExchange` (exchange entry point), `GhcpConfiguration` (startup options), `UpstreamProxyFromEnv`, `ModelCatalog` |
-| `StartCommand` | `GitHubTokenStore`, `GitHubDeviceFlow` (store origin and device-flow re-auth) |
+| `StartCommand` | `GitHubTokenStore`, `GitHubDeviceFlow` (store origin and device-flow re-auth); `CopilotRequestHeaders` (editor-version fallback constant) |
 | `CopilotTokenExchange` | `GhcpConfiguration` (`GhcpApiBaseUrl`, `GhcpEnvironment`) |
 | `AuthCommand` | `GhcpConfiguration`, `GitHubTokenStore`, `GitHubDeviceFlow`, `UpstreamProxyFromEnv` |
 | `GhcProxyImport` | `GitHubTokenStore` |
@@ -152,7 +153,6 @@ the single terminal mapping instead of the endpoint writing it directly.
 | `TokenStatus` | `LoopbackPeerGuard` |
 | `UsageStatus` | `GhcpConfiguration`, `LoopbackPeerGuard`, `ModelsList` (shared JSON error response writer) |
 | `CheckUsageCommand` | `GhcpConfiguration`, `GitHubTokenStore`, `GitHubDeviceFlow`, `StartCommand` (origin + editor version), `UpstreamProxyFromEnv`, `UsageStatus` |
-| `CopilotRequestHeaders` | `GhcpConfiguration` (`EditorVersionUrlSetting`); `UpstreamDispatch` for the named clients |
 | `UpstreamProxyFromEnv` | `GhcpConfiguration` |
 | `M365Target`, `DashboardM365`, `StartCommand`, `M365Command`, `DebugCommand` (0021) | `M365BrokerCredential` (credential entry point: token, accounts, sign-in, install) |
 

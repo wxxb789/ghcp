@@ -15,9 +15,11 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <!-- The product is net11.0, so compile the sources each micro row drives instead of
-         referencing the project: the JSON rewrite kernel and the CopilotChatWire plan and
-         projection it applies. These sources must stay net10.0-compatible. -->
+    <!-- No ProjectReference: BenchmarkDotNet has no .NET 11 runtime moniker, so the benchmark host
+         must stay net10.0, and a net10.0 project cannot reference the net11.0 product (NU1201).
+         Compile the sources each micro row drives instead, whole folders per measured slice. These
+         sources must stay net10.0-compatible and host-free (no Platform, GhcpConfiguration or
+         UpstreamDispatch); see docs/design/performance.md. -->
     <Compile Include="../../src/Ghcp/Kernel/JsonRewrite/*.cs" />
     <Compile Include="../../src/Ghcp/Kernel/ProxyErrors/*.cs" />
     <Compile Include="../../src/Ghcp/Kernel/Sse/*.cs" />

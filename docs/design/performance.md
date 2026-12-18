@@ -133,11 +133,20 @@ from them.
   timestamps and no host paths, so two renders are byte-identical. Numbers are never hand-edited.
 
 `bench micro` drives `bench/Ghcp.Benchmarks` through BenchmarkDotNet. That project targets
-**net10.0** and compiles the product sources each row drives directly (`src/Ghcp/Kernel/Sse`,
-`src/Ghcp/Kernel/JsonRewrite`, `src/Ghcp/Features/CopilotChatWire` and that slice's fact, header and
-resolution inputs): BenchmarkDotNet 0.15.8 (the latest release) refuses to run its toolchain on a
-.NET 11 host, and the pinned .NET 10 SDK supplies the same runtime and ref pack in CI, so those
-sources must not use net11-only APIs. `bench micro --aot` (NativeAOT toolchain) lands with 0022.
+**net10.0** and compiles the product sources each row drives directly, folder by folder
+(`src/Ghcp/Kernel/Sse`, `src/Ghcp/Kernel/JsonRewrite`, `src/Ghcp/Features/CopilotChatWire` and that
+slice's fact, header and resolution inputs), so a file added to a measured slice joins the set without
+an edit. A `ProjectReference` to `src/Ghcp` is not available: BenchmarkDotNet 0.15.8 (the latest
+release) has no .NET 11 runtime moniker (`RuntimeMoniker` stops at `Net90`), so a benchmark host on
+.NET 11 dies in its SDK validator with `GetRuntimeVersion not implemented for NotRecognized`; a
+net10.0 project cannot reference the net11.0 product (`NU1201`); and multi-targeting the product at
+net10.0 would put that constraint on host code (ASP.NET 11 hosting, the Windows WinRT broker) and
+refetch its NuGet graph for a target nothing ships.
+The pinned .NET 10 SDK supplies the same runtime and ref pack in CI. The compiled set is therefore the
+contract: every file it picks up must be net10-safe and host-free — nothing it compiles may reach
+`Platform`, `GhcpConfiguration` or `UpstreamDispatch`. Host probing that feeds a measured slice stays
+in the command slice that runs it (`EditorVersionResolver` in `StartCommand`), so a change to the
+probe cannot break the benchmark. `bench micro --aot` (NativeAOT toolchain) lands with 0022.
 `JsonStreamRewriterBenchmarks` (Goal 0005b) measures the two passthrough-patched Chat work units with
 `[MemoryDiagnoser]`: the S1 request through the whole `CopilotChatPatchPlan` op list (charging a
 fresh pooled buffer per request, as the runner does) and one S2 chunk through

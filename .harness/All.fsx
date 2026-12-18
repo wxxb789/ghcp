@@ -41,6 +41,7 @@
 #load "SelfTestEvidence.fs"
 #load "SelfTestTrust.fs"
 #load "SelfTestDeprecated.fs"
+#load "SelfTestBench.fs"
 #load "SelfTest.fs"
 #load "Gate.fs"
 #load "Cli.fs"
