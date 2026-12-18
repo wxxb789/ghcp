@@ -72,34 +72,39 @@ public static class ChildProcessRunner
         // Closed stdin matches execFile: a child that prompts must see EOF, not a console handle.
         process.StandardInput.Close();
 
-        Task<string> standardOutput = ReadCappedAsync(process.StandardOutput);
-        Task standardError = DrainAsync(process.StandardError);
-
         using var deadlineSource = new CancellationTokenSource(deadline, timeProvider);
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(deadlineSource.Token, cancellationToken);
+
+        var standardOutput = new StringBuilder();
+        Task stdoutTask = ReadCappedAsync(process.StandardOutput, standardOutput, linked.Token);
+        Task stderrTask = DrainAsync(process.StandardError, linked.Token);
         try
         {
-            await process.WaitForExitAsync(linked.Token).ConfigureAwait(false);
+            await Task.WhenAll(
+                    process.WaitForExitAsync(linked.Token),
+                    stdoutTask,
+                    stderrTask)
+                .WaitAsync(linked.Token)
+                .ConfigureAwait(false);
         }
         catch (OperationCanceledException)
         {
+            linked.Cancel();
             KillTree(process);
-            await process.WaitForExitAsync(CancellationToken.None).ConfigureAwait(false);
-            string partialOutput = await standardOutput.ConfigureAwait(false);
-            await standardError.ConfigureAwait(false);
+            if (!process.HasExited)
+            {
+                await process.WaitForExitAsync(CancellationToken.None).ConfigureAwait(false);
+            }
 
             if (cancellationToken.IsCancellationRequested)
             {
                 throw;
             }
 
-            return new ExternalProcessResult(partialOutput, process.ExitCode, TimedOut: true);
+            return new ExternalProcessResult(Snapshot(standardOutput), process.ExitCode, TimedOut: true);
         }
 
-        string output = await standardOutput.ConfigureAwait(false);
-        await standardError.ConfigureAwait(false);
-
-        return new ExternalProcessResult(output, process.ExitCode, TimedOut: false);
+        return new ExternalProcessResult(Snapshot(standardOutput), process.ExitCode, TimedOut: false);
     }
 
     private static string ResolveExecutable(
@@ -156,35 +161,56 @@ public static class ChildProcessRunner
         return (mode & (UnixFileMode.UserExecute | UnixFileMode.GroupExecute | UnixFileMode.OtherExecute)) != 0;
     }
 
-    private static async Task<string> ReadCappedAsync(StreamReader reader)
+    private static async Task ReadCappedAsync(
+        StreamReader reader,
+        StringBuilder builder,
+        CancellationToken cancellationToken)
     {
-        var builder = new StringBuilder();
         var buffer = new char[8192];
-
-        while (true)
+        try
         {
-            int read = await reader.ReadAsync(buffer.AsMemory()).ConfigureAwait(false);
-            if (read == 0)
+            while (true)
             {
-                break;
-            }
+                int read = await reader.ReadAsync(buffer.AsMemory(), cancellationToken).ConfigureAwait(false);
+                if (read == 0)
+                {
+                    break;
+                }
 
-            int available = MaximumStdoutBytes - builder.Length;
-            if (available > 0)
-            {
-                builder.Append(buffer, 0, Math.Min(read, available));
+                lock (builder)
+                {
+                    int available = MaximumStdoutBytes - builder.Length;
+                    if (available > 0)
+                    {
+                        builder.Append(buffer, 0, Math.Min(read, available));
+                    }
+                }
             }
         }
-
-        return builder.ToString();
+        catch (Exception exception) when (exception is OperationCanceledException or IOException or ObjectDisposedException)
+        {
+        }
     }
 
-    private static async Task DrainAsync(StreamReader reader)
+    private static async Task DrainAsync(StreamReader reader, CancellationToken cancellationToken)
     {
         var buffer = new char[8192];
-
-        while (await reader.ReadAsync(buffer.AsMemory()).ConfigureAwait(false) > 0)
+        try
         {
+            while (await reader.ReadAsync(buffer.AsMemory(), cancellationToken).ConfigureAwait(false) > 0)
+            {
+            }
+        }
+        catch (Exception exception) when (exception is OperationCanceledException or IOException or ObjectDisposedException)
+        {
+        }
+    }
+
+    private static string Snapshot(StringBuilder builder)
+    {
+        lock (builder)
+        {
+            return builder.ToString();
         }
     }
 

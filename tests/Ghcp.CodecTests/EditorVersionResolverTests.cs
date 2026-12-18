@@ -293,7 +293,7 @@ public sealed class EditorVersionResolverTests
     {
         var launcher = new EditorVersionLauncherDouble(fileName => Task.FromResult(
             fileName == "code"
-                ? new ExternalProcessResult("1.2.3\n", -1, TimedOut: true)
+                ? new ExternalProcessResult("1.2.3\n", 0, TimedOut: true)
                 : new ExternalProcessResult("2.0.0\n", 0, TimedOut: false)));
 
         var resolver = CreateResolver(

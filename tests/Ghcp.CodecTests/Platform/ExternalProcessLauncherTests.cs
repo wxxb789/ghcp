@@ -196,6 +196,78 @@ public sealed class ExternalProcessLauncherTests
         }
     }
 
+    [Test, Timeout(10_000)]
+    public async Task ABackgroundDescendantHoldingThePipesIsBoundedByTheDeadline(CancellationToken ct)
+    {
+        var clock = new TimerObservingFakeTimeProvider();
+        IExternalProcessLauncher launcher = CurrentLauncher(new ConfigPlatformEnvironment(), clock);
+        string directory = NewTempDirectory();
+        string pidFile = Path.Combine(directory, "child.pid");
+
+        try
+        {
+            // The script backgrounds a descendant that inherits stdout/stderr, writes the marker and exits.
+            // WaitForExitAsync then completes, but the drains block on the descendant until the deadline.
+            // The descendant writes the marker only after the parent has exited, so advancing the clock
+            // cannot race with WaitForExitAsync.
+            string marker = Path.Combine(directory, "ready");
+            bool windows = OperatingSystem.IsWindows();
+            string script = Path.Combine(directory, windows ? "background.cmd" : "background.sh");
+            (string fileName, string[] arguments) = windows
+                ? (Path.Combine(Environment.SystemDirectory, "cmd.exe"), new[] { "/d", "/c", script })
+                : ("/bin/sh", new[] { script });
+
+            ExecutableScript.Write(
+                script,
+                windows
+                    ? "@echo off\r\nstart /b \"\" \"%SystemRoot%\\System32\\cmd.exe\" /d /c \"ping -n 2 127.0.0.1 >nul & echo ready>%~sdp0ready & ping -n 6 127.0.0.1 >nul\"\r\nexit /b 0\r\n"
+                    : $"#!/bin/sh\ncd '{directory}'\n(\n  sleep 1\n  echo ready > ready\n  sleep 5\n) &\necho $! > '{pidFile}'\nexit 0\n");
+
+            using var watcher = new FileSystemWatcher(directory);
+            var ready = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            watcher.Created += (_, args) =>
+            {
+                if (string.Equals(args.Name, Path.GetFileName(marker), StringComparison.Ordinal))
+                {
+                    ready.TrySetResult();
+                }
+            };
+            watcher.EnableRaisingEvents = true;
+
+            Task<ExternalProcessResult> run = launcher.RunAsync(
+                fileName,
+                arguments,
+                TimeSpan.FromSeconds(3),
+                ct);
+            await Assert.That(clock.CreatedTimerCount).IsGreaterThan(0);
+
+            await ready.Task.WaitAsync(TimeSpan.FromSeconds(5), ct);
+            clock.Advance(TimeSpan.FromSeconds(3));
+            ExternalProcessResult result = await run.WaitAsync(TimeSpan.FromSeconds(2), ct);
+
+            await Assert.That((result.TimedOut, result.ExitCode)).IsEqualTo((true, 0));
+        }
+        finally
+        {
+            if (!OperatingSystem.IsWindows() && File.Exists(pidFile)
+                && int.TryParse(File.ReadAllText(pidFile).Trim(), out int pid))
+            {
+                try
+                {
+                    Process.GetProcessById(pid).Kill();
+                }
+                catch (ArgumentException)
+                {
+                }
+                catch (InvalidOperationException)
+                {
+                }
+            }
+
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
     [Test]
     public async Task ARealChildExitCodeIsReported(CancellationToken ct)
     {

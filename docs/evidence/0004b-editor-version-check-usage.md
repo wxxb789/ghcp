@@ -187,7 +187,11 @@ The remaining checks cover the existing chat, passthrough, auth, config, proxy, 
 - **`toFixed(1)` vs `ToString("F1")`**: a net11.0 console with `InvariantGlobalization=true` gave
   `1.25 -> "1.2"`, `0.05 -> "0.1"`, `0.15 -> "0.1"`, `0.35 -> "0.3"`, `2.45 -> "2.5"`,
   `99.95 -> "100.0"`, `0.25 -> "0.2"`. JavaScript gives `"1.3"` and `"0.3"` for the two midpoints, so
-  `CheckUsageReport.ToFixed1` rounds the double half away from zero first; all six probed inputs match.
+  `CheckUsageReport.ToFixed1` implements ECMA-262 `Number.prototype.toFixed(1)` from the exact IEEE-754
+  mantissa/exponent (`BigInteger`). A Bun 1.4.5 oracle fixture (`tests/Ghcp.CodecTests/Fixtures/CheckUsageCommand/to-fixed-1.tsv`)
+  with 3,246 values (0.05..99.95 step 0.05, negatives, `-0`, 0, 100, tiny and `>= 1e21`) matches byte-for-byte.
+  `Math.Round(value, 1, AwayFromZero)` matched the six probed inputs and the sub-1e21 rows, but differed on `-0`
+  and the `1e21` exponent switch; it is no longer used.
 - **Invariant globalization**: `CultureInfo.GetCultureInfo("de-DE")` throws `CultureNotFoundException`
   in this repo (Directory.Build.props sets `InvariantGlobalization=true`), so the culture test uses a
   comma-decimal `NumberFormatInfo` clone of the invariant culture when de-DE is unavailable.
@@ -257,8 +261,9 @@ The remaining checks cover the existing chat, passthrough, auth, config, proxy, 
   Windows-only platform mutations (C1, C5, R3*) are proven on win-x64; I6 is proven on linux-x64; the
   macOS branch is covered by the same tests in CI.
 - The real AUR fetch and a real VS Code install are external manual checks, never required or in CI.
-- The `toFixed` implementation matches the six probed inputs and JS semantics for non-negative values;
-  quota values are small and non-negative, and JS `toFixed`'s exponent switch at 1e21 is not replicated.
+- `CheckUsageReport.ToFixed1` implements ECMA-262 `Number.prototype.toFixed(1)` from the exact IEEE-754
+  mantissa/exponent, including negatives, `-0`, non-finite inputs and the exponent switch at `1e21`, with
+  invariant formatting; its 3,246-row Bun oracle fixture matches byte-for-byte and no known divergence remains.
 - On Unix, `IExternalProcessLauncher.RunAsync` resolves bare names against `PATH` without `PATHEXT`
   expansion. On Windows it never searches `PATH` and accepts only a fully qualified existing regular
   `.exe` drive path with no command-metacharacter/control character, trailing dot/space or stream

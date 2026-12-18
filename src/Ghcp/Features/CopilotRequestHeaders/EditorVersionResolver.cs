@@ -139,7 +139,7 @@ public sealed partial class EditorVersionResolver
                 CommandDeadline,
                 CancellationToken.None).ConfigureAwait(false);
 
-            return result.ExitCode == 0 ? ExtractVersion(result.StandardOutput) : null;
+            return !result.TimedOut && result.ExitCode == 0 ? ExtractVersion(result.StandardOutput) : null;
         }
         catch (Exception)
         {

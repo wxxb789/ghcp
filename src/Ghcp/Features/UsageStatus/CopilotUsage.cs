@@ -92,7 +92,9 @@ public sealed record CopilotUsage(
                 }
             }
 
-            if (!sawSnapshots)
+            if (!sawSnapshots
+                || reader.TokenType != JsonTokenType.EndObject
+                || reader.Read())
             {
                 return false;
             }

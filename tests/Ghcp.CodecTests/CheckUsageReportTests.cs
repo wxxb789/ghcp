@@ -105,6 +105,67 @@ public sealed class CheckUsageReportTests
         await Assert.That(usage).IsNull();
     }
 
+    [Test]
+    public async Task TrailingGarbageOrASecondValueIsRejected()
+    {
+        string[] bodies = [FullUsage + "garbage", FullUsage + "{}", FullUsage + " null", FullUsage + "[]"];
+        string results = string.Join(
+            '\n',
+            bodies.Select(body => CopilotUsage.TryParse(Encoding.UTF8.GetBytes(body), out CopilotUsage? usage)
+                ? $"accepted:{usage!.Plan}"
+                : "rejected"));
+
+        await Assert.That(results).IsEqualTo("rejected\nrejected\nrejected\nrejected");
+    }
+
+    [Test]
+    public async Task TrailingWhitespaceAfterTheRootObjectIsAccepted()
+    {
+        string body = FullUsage + " \t\r\n";
+        await Assert.That(CopilotUsage.TryParse(Encoding.UTF8.GetBytes(body), out CopilotUsage? usage)).IsTrue();
+        await Assert.That((usage!.Plan, usage.ResetDate, usage.Premium?.Entitlement, usage.Completions?.Remaining))
+            .IsEqualTo(("individual", "2026-02-01", 300d, 250d));
+    }
+
+    [Test]
+    public async Task ToFixedOneMatchesTheGeneratedBunOracles()
+    {
+        string[] lines = File.ReadAllLines(FixtureJson.FixtureDirectory("CheckUsageCommand", "to-fixed-1.tsv"));
+        var mismatches = new List<string>();
+        int checkedCount = 0;
+
+        foreach (string line in lines)
+        {
+            if (line.Length == 0 || line[0] == '#')
+            {
+                continue;
+            }
+
+            string[] fields = line.Split('\t');
+            if (fields.Length != 2)
+            {
+                mismatches.Add($"malformed fixture line: {line}");
+                continue;
+            }
+
+            string input = fields[0];
+            string expected = fields[1];
+            double value = input.StartsWith("bits:", StringComparison.Ordinal)
+                ? BitConverter.Int64BitsToDouble(long.Parse(input["bits:".Length..], NumberStyles.HexNumber, CultureInfo.InvariantCulture))
+                : double.Parse(input, CultureInfo.InvariantCulture);
+
+            checkedCount++;
+            string actual = CheckUsageReport.ToFixed1(value);
+            if (!string.Equals(actual, expected, StringComparison.Ordinal))
+            {
+                mismatches.Add($"{input}: actual '{actual}' expected '{expected}'");
+            }
+        }
+
+        await Assert.That(checkedCount).IsGreaterThanOrEqualTo(2000);
+        await Assert.That(string.Join('\n', mismatches)).IsEqualTo(string.Empty);
+    }
+
     private static CultureInfo CommaDecimalCulture()
     {
         try
