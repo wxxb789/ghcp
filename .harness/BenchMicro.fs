@@ -76,8 +76,11 @@ module BenchMicro =
 
         readings |> Seq.map (fun pair -> pair.Key, pair.Value) |> Map.ofSeq
 
-    let private verdict (jobName: string option) (filter: string option) (directory: string) : int =
-        let measured = allocations directory
+    type Verdict =
+        { Lines: string list
+          ExitCode: int }
+
+    let judge (jobName: string option) (filter: string option) (measured: Map<string, int>) : Verdict =
         let enforced = jobName <> Some "dry"
 
         let wholeSuite =
@@ -86,39 +89,66 @@ module BenchMicro =
             | Some value -> String.IsNullOrWhiteSpace value || value.Trim() = "*"
 
         let mutable failed = 0
+        let mutable measuredThresholds = 0
+        let lines = ResizeArray<string>()
+
+        let write line = lines.Add line
 
         for threshold in thresholds do
             match Map.tryFind threshold.Benchmark measured with
-            | Some bytes when enforced ->
-                let withinLimit = bytes <= threshold.LimitBytes
-
-                if not withinLimit then
-                    failed <- failed + 1
-
-                Console.Out.WriteLine(
-                    sprintf
-                        "%s %s (%d B %s %d B)"
-                        (if withinLimit then "PASS" else "FAIL")
-                        threshold.Case
-                        bytes
-                        (if withinLimit then "<=" else ">")
-                        threshold.LimitBytes
-                )
             | Some bytes ->
-                Console.Out.WriteLine(
-                    sprintf "  %s: %d B (dry job: thresholds are enforced with --job short)" threshold.Case bytes
-                )
-            | None when enforced && wholeSuite ->
-                failed <- failed + 1
-                Console.Out.WriteLine(sprintf "FAIL %s (no allocation row for %s)" threshold.Case threshold.Benchmark)
-            | None -> ()
+                measuredThresholds <- measuredThresholds + 1
+
+                if enforced then
+                    let withinLimit = bytes <= threshold.LimitBytes
+
+                    if not withinLimit then
+                        failed <- failed + 1
+
+                    write (
+                        sprintf
+                            "%s %s (%d B %s %d B)"
+                            (if withinLimit then "PASS" else "FAIL")
+                            threshold.Case
+                            bytes
+                            (if withinLimit then "<=" else ">")
+                            threshold.LimitBytes
+                    )
+                else
+                    write (
+                        sprintf "  %s: %d B (dry job: thresholds are enforced with --job short)" threshold.Case bytes
+                    )
+            | None when wholeSuite ->
+                if enforced then
+                    failed <- failed + 1
+                    write (sprintf "FAIL %s (no allocation row for %s)" threshold.Case threshold.Benchmark)
+                else
+                    write (sprintf "SKIP %s (no allocation row)" threshold.Case)
+            | None -> write (sprintf "SKIP %s (filtered out)" threshold.Case)
+
+        if measuredThresholds = 0 then
+            failed <- failed + 1
+            write (
+                match filter with
+                | Some value -> sprintf "FAIL micro.filter-empty (no threshold benchmark row matched filter '%s')" value
+                | None -> "FAIL micro.filter-empty (no threshold benchmark row was reported)"
+            )
 
         if failed = 0 then
-            Console.Out.WriteLine "BENCH-MICRO: PASS"
-            0
+            write "BENCH-MICRO: PASS"
         else
-            Console.Out.WriteLine "BENCH-MICRO: FAIL"
-            1
+            write "BENCH-MICRO: FAIL"
+
+        { Lines = List.ofSeq lines
+          ExitCode = if failed = 0 then 0 else 1 }
+
+    let private verdict (jobName: string option) (filter: string option) (directory: string) : int =
+        let outcome = judge jobName filter (allocations directory)
+
+        for line in outcome.Lines do
+            Console.Out.WriteLine line
+
+        outcome.ExitCode
 
     /// Runs the BenchmarkDotNet suite from the repo root and forwards its exit code.
     let run (root: string) (filter: string option) (job: string option) : int =

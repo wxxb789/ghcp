@@ -6,7 +6,9 @@ Branch `feat/0005b-deprecated-field-guard-bench-micro`, base and `origin/main`
 `9fac670a103b725aa61c3117e5d09b15bfefdd4d`, so `guard-scans-oracle` is recorded on that commit and
 every other row on `730fea4b`. Host: Windows 11 (win-x64), .NET SDK 11.0.101, benchmark rows on the
 pinned .NET 10.0.16 runtime with BenchmarkDotNet 0.15.8 (AMD EPYC 7763, Hyper-V guest, 16 logical
-cores).
+cores). Fix round 1 applies on top of `b62775768d1d6489910f5beb7e74522618e48f5e` in the working
+tree (not committed in this round); the gate block below was refreshed on that tree and the pending
+mutation rows are listed at the end of the mutation table for the evidence round to record.
 
 ## OpenAI deprecation citation
 
@@ -30,33 +32,51 @@ and the Chat wire upgrades it.
 `.harness/deprecated-fields.json` carries the five cited Chat entries plus the section 4 `role` row, each
 with `id`, `path`, `value` (only for the role row), `action` and `mapping`; the Responses and Messages
 arrays are empty until 0006 and 0008. Fixture mode scanned **112** expected-upstream files with 0
-findings; captures mode after `smoke` scanned **3** capture files / **6** upstream requests with 0
-findings.
+findings; captures mode after `test` and `smoke` scanned **34** capture files / **15** upstream
+requests with 0 findings (**31** under `test/Ghcp.HostTests`, **3** under `smoke`; the gate requires
+at least one file from each source).
 
 | Mode | Command | Result |
 |---|---|---|
 | Fixture (`guards`) | gate check `deprecated-field-guard` | PASS, 0 findings, 112 expected-upstream files |
-| Captures (`tests`, last) | gate check `deprecated-field-guard-captures` (`--captures artifacts/mock-captures`) | PASS, 0 findings, 3 capture files, 6 upstream requests |
+| Captures (`tests`, last) | gate check `deprecated-field-guard-captures` (`--captures artifacts/mock-captures`) | PASS, 0 findings, 34 capture files, 15 upstream requests (test 31 >= 1, smoke 3 >= 1) |
 | Standalone | `dotnet fsi build.fsx deprecated-field-guard` | exit 0, `DEPRECATED-FIELD-GUARD: PASS`, 112 files |
 | Captures, failing input | `dotnet fsi build.fsx deprecated-field-guard --captures .harness/fixtures/deprecated-field-guard/fail-capture` | exit 1, `DEPRECATED.listed-field ... functions is on the chat deprecated-field list` |
 | Captures, empty directory | `dotnet fsi build.fsx deprecated-field-guard --captures .harness/fixtures/deprecated-field-guard/fail-empty` | exit 1, `DEPRECATED.no-files` |
 
-`self-test` reports exactly the four contract cases (311 cases in total, same count as before the
-fixtures landed):
+`self-test` reports the four contract cases plus one planted fail case per listed rule, the
+malformed-record case, the captures coverage case and the captures-outside-repository case (326
+cases in total):
 
 ```text
 PASS deprecated-field-guard.fail-fixture (DEPRECATED.listed-field)
 PASS deprecated-field-guard.pass (0 findings)
 PASS deprecated-field-guard.fail-capture (1 files, 1 requests, DEPRECATED.listed-field)
 PASS deprecated-field-guard.fail-empty (DEPRECATED.no-files)
-SELF-TEST: PASS (311 cases)
+PASS deprecated-field-guard.fail-capture-record (1 files, 0 requests, DEPRECATED.capture-record)
+PASS deprecated-field-guard.fail-rule-chat-max-tokens (DEPRECATED.listed-field)
+PASS deprecated-field-guard.fail-rule-chat-functions (DEPRECATED.listed-field)
+PASS deprecated-field-guard.fail-rule-chat-function-call (DEPRECATED.listed-field)
+PASS deprecated-field-guard.fail-rule-chat-message-function-call (DEPRECATED.listed-field)
+PASS deprecated-field-guard.fail-rule-chat-function-role (DEPRECATED.listed-field)
+PASS deprecated-field-guard.fail-rule-chat-prompt-cache-retention (DEPRECATED.listed-field)
+PASS deprecated-field-guard.captures-coverage (after test missing=[smoke]; after both missing=[]; test 1 capture files >= 1, smoke 1 capture files >= 1)
+PASS deprecated-field-guard.list-outside-repo (1 files, 1 requests, DEPRECATED.listed-field)
+SELF-TEST: PASS (326 cases)
 ```
 
 The `pass` tree holds a clean `out.chat.json`, the S1 scenario pair whose oracle carries `max_tokens` and
 `prompt_cache_retention`, and `legacy.oracle.out.chat.json`, whose name declares a wire *and* carries
 `.oracle.`: the exclusion has to win or that file's `max_tokens` fails the case. `fail-fixture` is an
 `out.chat.json` carrying `max_tokens`, `fail-capture` is a captured `/chat/completions` request whose body
-carries `functions`, and `fail-empty` has no fixture tree at all.
+carries `functions`, and `fail-empty` has no fixture tree at all. Each `fail-rule-*` case plants
+exactly one listed field in its own `out.chat.json` (max_tokens, functions, top-level function_call,
+nested assistant `messages[*].function_call`, `messages[*].role: "function"`, prompt_cache_retention)
+so a matcher that skips any rule fails its case; the nested fixtures stay out of the `pass` tree.
+`fail-capture-record` carries a valid first line and a malformed second line and requires
+`DEPRECATED.capture-record` at line 2. The list always resolves from the harness repository root, so
+`list-outside-repo` points captures mode at a temp directory outside the repository and still gets
+the `chat-max-tokens` finding.
 
 ## Part B3 - `bench micro`
 
@@ -89,19 +109,21 @@ exit 0
 
 The second table in the same run (`SseFrameReaderBenchmarks.ParseWholePayload`, 3.98 KB) has no
 threshold. `--job dry` (what PR CI runs) prints the same allocation numbers unjudged, because the single
-cold invocation pays first-call costs.
+cold invocation pays first-call costs. A `--filter` that leaves no threshold row prints
+`SKIP <case> (filtered out)` for each row, then `FAIL micro.filter-empty` and exits 1; a partial filter
+prints `SKIP` for the omitted row and judges the measured one.
 
 ## Gate (`gate --json`, exit 0)
 
 Command: `CI=false NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet fsi build.fsx gate --json`
-on `730fea4b`, clean tree, 361 s.
+on `b627757` plus the fix-round 1 working tree (uncommitted).
 
 ```text
 PASS build | Release, warnaserror, locked restore
 PASS format | no formatting changes
 PASS harness-compile | harness compiled for net10.0 with no targeting-pack download (SDK 11.0.101 (pinned .NET 10 SDK 10.0.405 is not installed on this host); ref pack 10.0.16)
-PASS loc-guard | 0 findings, 428 source files
-PASS naming-guard | 0 findings, 375 C# files
+PASS loc-guard | 0 findings, 456 source files
+PASS naming-guard | 0 findings, 401 C# files
 PASS platform-guard | 0 findings
 PASS slice-deps-guard | 0 findings
 PASS workflow-guard | 0 findings
@@ -109,21 +131,23 @@ PASS filetype-guard | 0 findings
 PASS lockfile-guard | 0 findings
 PASS dependency-guard | 0 findings
 PASS secret-log-guard | 0 findings
-PASS trust-guard | 0 findings, 372 C# files
+PASS trust-guard | 0 findings, 398 C# files
 PASS egress-guard | 0 findings, 4 files under tests/
-PASS evidence-guard | 0 findings, evidence base a7a9701b53b060216f95a1e8c55d05a1fa04dd0c (source origin/main); 4 canonical table(s); 254 red row(s); INFO 0 rows accepted via HEAD-line fallback
+PASS evidence-guard | 0 findings, evidence base fcdd0d46c1e3adf811e495cef3c4ce84c6afb9c8 (source origin/main); 6 canonical table(s); 305 red row(s); INFO 0 rows accepted via HEAD-line fallback; INFO shared-signature C3-no-tree-kill, I3-parent-only-kill
 PASS deprecated-field-guard | 0 findings, 112 expected-upstream files
 PASS secrets | no leaks
-PASS self-test | 311 guard cases
-PASS test | codec: 802 tests, 0 failed (egress: 0 violations, 2 loopback connects, 0 pending, self-check passed); host: 362 tests, 0 failed (egress: 0 violations, 173 loopback connects, 0 pending, self-check passed)
-PASS test-aot | JIT 802 tests/0 failed; AOT 802 tests/0 failed (34.81 MB); jit egress: 0 violations, 2 loopback connects, 0 pending, self-check passed; aot egress: 0 violations, 2 loopback connects, 0 pending, self-check passed
+PASS self-test | 326 guard cases
+PASS test | codec: 867 tests, 0 failed (egress: 0 violations, 2 loopback connects, 0 pending, self-check passed); host: 379 tests, 0 failed (egress: 0 violations, 149 loopback connects, 0 pending, self-check passed)
+PASS test-aot | JIT 867 tests/0 failed; AOT 867 tests/0 failed (35.65 MB); jit egress: 0 violations, 2 loopback connects, 0 pending, self-check passed; aot egress: 0 violations, 2 loopback connects, 0 pending, self-check passed
 PASS test-egress | 30 cases, 0 failed (default mode)
-PASS smoke | 24 smoke checks
-PASS deprecated-field-guard-captures | 0 findings, 3 capture files, 6 upstream requests
+PASS smoke | 27 smoke checks
+PASS deprecated-field-guard-captures | 0 findings, 34 capture files, 15 upstream requests (test 31 capture files >= 1, smoke 3 capture files >= 1)
 ```
 
 `gate --json` returned `"ok": true` with `"partial": []`; the captures row ran after `test`,
-`test-aot`, `test-egress` and `smoke`, and `smoke` is what repopulates `artifacts/mock-captures`.
+`test-aot`, `test-egress` and `smoke`. `test` writes under `artifacts/mock-captures/test/<suite>` and
+`smoke` owns `artifacts/mock-captures/smoke` (clearing only its own subdirectory), so the check scans
+both sources and fails unless each contributed at least one file.
 
 ## Mutation proofs
 
@@ -143,6 +167,17 @@ run `self-test --filter <case>` so the red log fails exactly the cited case; the
 | `guard-scans-oracle` | `.harness/DeprecatedFieldGuard.fs:158` | `harness:deprecated-field-guard.pass` | [red](0005b-deprecated-field-guard-bench-micro/mutations/guard-scans-oracle.red.txt) | [green](0005b-deprecated-field-guard-bench-micro/mutations/guard-scans-oracle.green.txt) | red |
 | `micro-s1-allocates` | `src/Ghcp/Kernel/JsonRewrite/JsonStreamRewriter.cs:37` | `harness:micro.s1-request-allocation` | [red](0005b-deprecated-field-guard-bench-micro/mutations/micro-s1-allocates.red.txt) | [green](0005b-deprecated-field-guard-bench-micro/mutations/micro-s1-allocates.green.txt) | red |
 | `micro-skips-rewriter` | `bench/Ghcp.Benchmarks/JsonStreamRewriterBenchmarks.cs:65` | `harness:micro.s1-request-allocation` | [red](0005b-deprecated-field-guard-bench-micro/mutations/micro-skips-rewriter.red.txt) | [green](0005b-deprecated-field-guard-bench-micro/mutations/micro-skips-rewriter.green.txt) | red |
+| `guard-rule-chat-max-tokens` | pending: disable the `chat-max-tokens` rule match | `harness:deprecated-field-guard.fail-rule-chat-max-tokens` | not run | not run | not run |
+| `guard-rule-chat-functions` | pending: disable the `chat-functions` rule match | `harness:deprecated-field-guard.fail-rule-chat-functions` | not run | not run | not run |
+| `guard-rule-chat-function-call` | pending: disable the `chat-function-call` rule match | `harness:deprecated-field-guard.fail-rule-chat-function-call` | not run | not run | not run |
+| `guard-rule-chat-message-function-call` | pending: disable the `chat-message-function-call` rule match | `harness:deprecated-field-guard.fail-rule-chat-message-function-call` | not run | not run | not run |
+| `guard-rule-chat-function-role` | pending: disable the `chat-function-role` value predicate | `harness:deprecated-field-guard.fail-rule-chat-function-role` | not run | not run | not run |
+| `guard-rule-chat-prompt-cache-retention` | pending: disable the `chat-prompt-cache-retention` rule match | `harness:deprecated-field-guard.fail-rule-chat-prompt-cache-retention` | not run | not run | not run |
+| `guard-captures-coverage` | pending: stop treating a missing test/smoke source as a coverage failure | `harness:deprecated-field-guard.captures-coverage` | not run | not run | not run |
+| `guard-capture-record` | pending: restore the silent skip of malformed JSONL records | `harness:deprecated-field-guard.fail-capture-record` | not run | not run | not run |
+| `guard-list-outside-repo` | pending: resolve the list from the captures directory instead of the repository root | `harness:deprecated-field-guard.list-outside-repo` | not run | not run | not run |
+| `micro-filter-empty` | pending: let an empty threshold match pass | `harness:bench.micro-filter-empty` | not run | not run | not run |
+| `micro-filter-subset` | pending: drop the `SKIP` line for filtered-out threshold rows | `harness:bench.micro-filter-subset` | not run | not run | not run |
 
 What each pair shows:
 
@@ -159,15 +194,24 @@ What each pair shows:
   the benchmark's own check throws, BenchmarkDotNet drops the row and the harness reports
   `FAIL micro.s1-request-allocation (no allocation row for ...)`.
 
+Rows marked `not run` are the fix-round 1 mutation rows the evidence round must record after
+committing this tree; no new mutation logs were recorded in this round. They cover each of the six
+planted rule cases, the captures coverage threshold, the malformed-record finding, the repository-root
+list resolution, and the empty/partial bench micro filter verdicts.
+
 ## Clause to evidence
 
 | Clause | Evidence |
 |---|---|
 | Guard files, Chat list with a dated reference re-check, oracle files never scanned | `.harness/deprecated-fields.json` (`source.fetched` 2026-12-18), `guard-scans-oracle` pair, `pass` fixture |
 | Fixture mode scope, wire from the file name, zero files is a finding | `deprecated-field-guard` gate row (112 files), `guard-zero-files` pair |
-| Captures mode, wire from the request path, run after `test` and `smoke` | `deprecated-field-guard-captures` gate row (3 files, 6 requests), `fail-capture` case, CLI captures rows above |
+| Captures mode, wire from the request path, run after `test` and `smoke` | `deprecated-field-guard-captures` gate row (34 files, 15 requests; test 31, smoke 3, threshold >= 1 each), `fail-capture` case, CLI captures rows above |
 | Registered in `GuardRegistry` and both gate groups | `GuardRegistry.names`, `gate --json` rows for `deprecated-field-guard` (guards) and `deprecated-field-guard-captures` (tests) |
-| Four `self-test` cases | the four `PASS deprecated-field-guard.*` lines above |
+| Four contract `self-test` cases plus per-rule, malformed-record and list/coverage cases | the `PASS deprecated-field-guard.*` lines above |
+| Every listed Chat rule enforced, including `messages[*].function_call` and `messages[*].role=function` | `fail-rule-*` fixtures and self-test cases; visible in `self-test` output above |
+| Malformed capture JSONL is reported with file and line | `fail-capture-record` fixture and self-test; `DEPRECATED.capture-record` |
+| Captures list resolves from the harness repository root | `deprecated-field-guard.list-outside-repo` self-test |
+| Empty `bench micro --filter` fails instead of passing | `micro.filter-empty` line; `bench.micro-filter-empty` and `bench.micro-filter-subset` self-tests |
 | Micro entry: S1 through the full plan, one S2 chunk, `[MemoryDiagnoser]`, sources compiled at net10.0 | `JsonStreamRewriterBenchmarks.cs`, `bench/Ghcp.Benchmarks.csproj`, recorded short run |
 | Thresholds <= 4 KB per S1 request, <= 256 B per S2 chunk | `PASS micro.s1-request-allocation (416 B <= 4096 B)`, `PASS micro.s2-chunk-allocation (0 B <= 256 B)`, `micro-s1-allocates` pair |
 | Path skips the rewriter is caught | `micro-skips-rewriter` pair |

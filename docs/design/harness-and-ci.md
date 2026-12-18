@@ -271,8 +271,8 @@ the scenario bodies) and adds two checks per chat path:
   non-secret header names (`headerValues`); the token and authorization values are never captured.
 
 The mock catalog gives `claude-opus-5.5` `capabilities.limits.max_output_tokens = 32000` for the
-default `max_completion_tokens` path. The `deprecated-field-guard` row, its four `self-test` cases
-and the `bench micro` entry belong to
+default `max_completion_tokens` path. The `deprecated-field-guard` row, its `self-test` cases and
+the `bench micro` entry belong to
 [0005b](../goals/0005b-deprecated-field-guard-bench-micro.md) under the pre-agreed cut line.
 
 ## 0002b delivery notes: Test egress guard
@@ -508,25 +508,36 @@ command and the self-test fixtures share one scanner. `.harness/deprecated-field
 Chat list with the 2026-12-18 OpenAI reference fetch date on every entry and its action
 (`upgrade`, `drop+count`, `400`); the Responses and Messages lists stay empty until their goals, and
 an entry without an id, path or action fails the guard instead of being skipped. The list is
-repository configuration: a fixture tree resolves it through the nearest `Ghcp.slnx`, so the
-self-test exercises the real list rather than a copy that can drift.
+repository configuration and resolves from the harness repository root (`Repo.repoRoot`), so a
+captures directory outside the repository still validates against the real list and the self-test
+exercises it rather than a copy that can drift. Paths support array wildcards (`messages[*].role`)
+and value predicates (the `role: "function"` rule).
 
 - Fixture mode (`guards`) scans `tests/**/Fixtures/**/<case>.out.<wire>.json` and
   `bench/scenarios/**/upstream.<wire>.json`, derives the wire from the file name and never scans a
   name containing `.oracle.`; the pass fixture carries an oracle file with `max_tokens` whose name
   also declares its wire, so scanning an oracle instead of trusting the exclusion fails the case.
-- Captures mode (`tests`, after `smoke`) scans `artifacts/mock-captures`, takes the wire from the
-  captured request path and ignores every non-generative endpoint. `smoke` deletes and repopulates
-  that directory, so the row sees the published binary's requests. A captured generative request
-  whose body is not JSON is a finding: the guard could not prove it clean.
-- Zero scanned files is `DEPRECATED.no-files` in either mode. `self-test` reports exactly four
-  cases: `pass`, `fail-fixture` (an `out.chat.json` carrying `max_tokens`), `fail-capture` (a
-  captured `/chat/completions` request carrying `functions`) and `fail-empty`.
+- Captures mode (`tests`, after `smoke`) scans `artifacts/mock-captures` recursively, takes the wire
+  from the captured request path and ignores every non-generative endpoint. `test` writes under
+  `artifacts/mock-captures/test/<suite>` and `smoke` owns `artifacts/mock-captures/smoke` (it clears
+  only its own subdirectory), so the row sees both the test suites' requests and the published
+  binary's requests. The gate detail reports per-source counts and the check fails unless both
+  `test` and `smoke` left at least one capture file. A malformed JSONL record is
+  `DEPRECATED.capture-record` with the file name and line number; a captured generative request
+  whose body is not JSON is `DEPRECATED.capture-body` with the same location: the guard could not
+  prove it clean.
+- Zero scanned files is `DEPRECATED.no-files` in either mode. `self-test` reports the four contract
+  cases (`pass`, `fail-fixture` with `max_tokens`, `fail-capture` with `functions`, `fail-empty`),
+  one planted fail case per listed rule (all six, including the nested message `function_call` and
+  `role: "function"` rows), the malformed-record case, the per-source captures coverage case and
+  the captures-outside-the-repository list-resolution case.
 
 `bench micro` now reads BenchmarkDotNet's own allocation column from the JSON report each run
 writes and enforces the two Goal 0005b thresholds (`micro.s1-request-allocation`,
 `micro.s2-chunk-allocation`). `--job short` is forwarded to BenchmarkDotNet as `short`; the previous
 `ShortRun` spelling was rejected by its job parser. A `--job dry` run prints the numbers unjudged.
+A `--filter` that removes every threshold row fails with `micro.filter-empty` instead of passing
+an empty verdict; a partial filter prints `SKIP <case> (filtered out)` for each removed row.
 
 ## Goal lifecycle (from 0002c)
 

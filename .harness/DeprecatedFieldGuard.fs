@@ -45,23 +45,18 @@ module DeprecatedFieldGuard =
           Line = 0
           Message = message }
 
-    /// The list is repository configuration, not per-tree data, so a self-test fixture tree resolves to
-    /// the canonical file through the repository root that contains it.
-    let private listPath (root: string) : string =
-        let repositoryRoot =
-            match Repo.tryFindRootFrom root with
-            | Some found -> found
-            | None -> root
-
-        Path.Combine(repositoryRoot, ".harness", "deprecated-fields.json")
+    /// The list is repository configuration, not per-tree data, so it always resolves from the harness
+    /// repository root. A captures directory outside the repository still checks against the real list.
+    let private listPath () : string =
+        Path.Combine(Repo.repoRoot (), ".harness", "deprecated-fields.json")
 
     let private stringProperty (element: JsonElement) (name: string) : string option =
         match element.TryGetProperty name with
         | true, value when value.ValueKind = JsonValueKind.String -> Some(value.GetString())
         | _ -> None
 
-    let private readList (root: string) : Result<DeprecatedRule list, DeprecatedFinding> =
-        let path = listPath root
+    let private readList () : Result<DeprecatedRule list, DeprecatedFinding> =
+        let path = listPath ()
 
         if not (File.Exists path) then
             Error
@@ -104,7 +99,22 @@ module DeprecatedFieldGuard =
             with ex ->
                 Error(invalid ex.Message)
 
-    /// `<field>` and `<object>[*].<field>`; `*` matches every element of an array.
+    /// Splits a rule path into property names and `*` array wildcards: `a[*].b` becomes `["a"; "*"; "b"]`.
+    let rec private expandSegment (segment: string) : string list =
+        if segment.EndsWith("[*]", StringComparison.Ordinal) then
+            let head = segment.Substring(0, segment.Length - 3)
+            let prefix = if head.Length = 0 then [] else expandSegment head
+            prefix @ [ "*" ]
+        elif segment.Length = 0 then
+            []
+        else
+            [ segment ]
+
+    let private pathSegments (path: string) : string list =
+        path.Split('.') |> Seq.collect expandSegment |> List.ofSeq
+
+    /// `<field>` and `<object>[*].<field>` (including repeated `[*]` segments); `*` matches every element
+    /// of an array.
     let rec private walk (element: JsonElement) (segments: string list) (prefix: string) : (string * JsonElement) list =
         match segments with
         | [] -> [ (prefix, element) ]
@@ -141,7 +151,7 @@ module DeprecatedFieldGuard =
         rules
         |> List.filter (fun rule -> rule.Wire = wire)
         |> List.collect (fun rule ->
-            walk root (rule.Path.Split('.') |> List.ofArray) ""
+            walk root (pathSegments rule.Path) ""
             |> List.filter (fun (_, value) ->
                 match rule.Value with
                 | None -> true
@@ -208,7 +218,7 @@ module DeprecatedFieldGuard =
 
     /// Default mode: every checked-in expected-upstream fixture.
     let scan (root: string) : DeprecatedFinding list =
-        match readList root with
+        match readList () with
         | Error finding -> [ finding ]
         | Ok rules ->
             let files = fixtureFiles root
@@ -235,7 +245,7 @@ module DeprecatedFieldGuard =
     /// Captures mode: the mock's JSONL request log, one record per line. A record on a generative path
     /// whose body is not JSON is a finding: the guard could not prove that request clean.
     let scanCaptures (directory: string) : CaptureScan =
-        match readList directory with
+        match readList () with
         | Error finding -> { Files = 0; Requests = 0; Findings = [ finding ] }
         | Ok rules ->
             let files =
@@ -255,10 +265,29 @@ module DeprecatedFieldGuard =
             for file in files do
                 let name = Path.GetFileName file
 
-                for line in File.ReadAllLines file do
+                let lines = File.ReadAllLines file
+
+                for index = 0 to lines.Length - 1 do
+                    let line = lines.[index]
+                    let lineNumber = index + 1
+
                     if not (String.IsNullOrWhiteSpace line) then
-                        try
-                            use record = JsonDocument.Parse line
+                        let record =
+                            try
+                                Some(JsonDocument.Parse line)
+                            with ex ->
+                                findings.Add
+                                    { Rule = "DEPRECATED.capture-record"
+                                      Path = name
+                                      Line = lineNumber
+                                      Message = sprintf "a captured request record is not JSON: %s" ex.Message }
+
+                                None
+
+                        match record with
+                        | None -> ()
+                        | Some parsedRecord ->
+                            use record = parsedRecord
                             let requestPath = stringProperty record.RootElement "path"
 
                             match requestPath |> Option.bind wireOfRequestPath with
@@ -271,7 +300,7 @@ module DeprecatedFieldGuard =
                                     findings.Add
                                         { Rule = "DEPRECATED.capture-body"
                                           Path = name
-                                          Line = 0
+                                          Line = lineNumber
                                           Message = sprintf "a %s request was captured without a body, so it could not be checked" wire }
                                 | Some body ->
                                     try
@@ -281,10 +310,8 @@ module DeprecatedFieldGuard =
                                         findings.Add
                                             { Rule = "DEPRECATED.capture-body"
                                               Path = name
-                                              Line = 0
+                                              Line = lineNumber
                                               Message = sprintf "a captured %s request body is not JSON: %s" wire ex.Message }
-                        with _ ->
-                            ()
 
             { Files = files.Length
               Requests = requests

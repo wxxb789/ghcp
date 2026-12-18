@@ -149,16 +149,22 @@ module Gate =
 
     /// Captures mode: the mock request log the `test` and `smoke` checks leave under `artifacts/`.
     let private runCaptures (root: string) : CheckStatus * string * string list =
-        let directory = Path.Combine(root, "artifacts", "mock-captures")
+        let directory = MockCaptures.directory root
         let scan = DeprecatedFieldGuard.scanCaptures directory
-        let scope = sprintf "%d capture files, %d upstream requests" scan.Files scan.Requests
+        let missingSources = MockCaptures.missingSources root
+        let coverage = MockCaptures.coverageDetail root
+        let scope = sprintf "%d capture files, %d upstream requests (%s)" scan.Files scan.Requests coverage
 
-        if scan.Findings.IsEmpty then
-            Pass, "0 findings, " + scope, []
-        else
+        if not scan.Findings.IsEmpty then
             Fail,
             sprintf "%d finding(s), %s" scan.Findings.Length scope,
             scan.Findings |> List.map DeprecatedFieldGuard.format |> List.truncate 25
+        elif not missingSources.IsEmpty then
+            Fail,
+            sprintf "captures below count threshold (%s missing >= 1 file): %s" (String.concat ", " missingSources) scope,
+            [ sprintf "expected >= 1 capture file under %s and %s" (MockCaptures.testDirectory root) (MockCaptures.smokeDirectory root) ]
+        else
+            Pass, "0 findings, " + scope, []
 
     let private runHarnessCompile (root: string) : CheckStatus * string * string list =
         match HarnessCompile.run root with

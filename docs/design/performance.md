@@ -137,7 +137,7 @@ from them.
 (`src/Ghcp/Kernel/Sse`, `src/Ghcp/Kernel/JsonRewrite`, `src/Ghcp/Features/CopilotChatWire` and that
 slice's fact, header and resolution inputs), so a file added to a measured slice joins the set without
 an edit. A `ProjectReference` to `src/Ghcp` is not available: BenchmarkDotNet 0.15.8 (the latest
-release) has no .NET 11 runtime moniker (`RuntimeMoniker` stops at `Net90`), so a benchmark host on
+release) has no .NET 11 runtime moniker (`RuntimeMoniker` stops at `Net10_0`), so a benchmark host on
 .NET 11 dies in its SDK validator with `GetRuntimeVersion not implemented for NotRecognized`; a
 net10.0 project cannot reference the net11.0 product (`NU1201`); and multi-targeting the product at
 net10.0 would put that constraint on host code (ASP.NET 11 hosting, the Windows WinRT broker) and
@@ -154,7 +154,9 @@ fresh pooled buffer per request, as the runner does) and one S2 chunk through
 <= 256 B per S2 chunk from BenchmarkDotNet's own `BytesAllocatedPerOperation`, printed as
 `micro.s1-request-allocation` / `micro.s2-chunk-allocation`; a missing row, or a benchmark that
 throws instead of running the rewriter, fails the command. A `--job dry` run reports the numbers but
-judges nothing, because the single cold invocation pays first-call costs.
+judges nothing, because the single cold invocation pays first-call costs. A `--filter` that leaves no
+threshold row fails instead of passing an empty verdict; a partial filter prints
+`SKIP <case> (filtered out)` for the other threshold row.
 
 ## Scenarios (`bench/scenarios/scenarios.json`)
 

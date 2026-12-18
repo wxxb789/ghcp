@@ -129,6 +129,35 @@ module SelfTestBench =
                 if Directory.Exists directory then
                     Directory.Delete(directory, recursive = true)
 
+        let s1Threshold =
+            BenchMicro.thresholds
+            |> List.find (fun threshold -> threshold.Case = "micro.s1-request-allocation")
+
+        let s2Threshold =
+            BenchMicro.thresholds
+            |> List.find (fun threshold -> threshold.Case = "micro.s2-chunk-allocation")
+
+        let microFilterEmpty =
+            BenchMicro.judge (Some "short") (Some "*NoSuchBenchmark*") Map.empty
+
+        let microFilterSubset =
+            BenchMicro.judge (Some "short") (Some "*S1*") (Map.empty.Add(s1Threshold.Benchmark, 100))
+
+        let microOverLimit =
+            BenchMicro.judge
+                None
+                None
+                (Map.ofList
+                    [ s1Threshold.Benchmark, s1Threshold.LimitBytes + 1
+                      s2Threshold.Benchmark, 0 ])
+
+        let microMissingRow =
+            BenchMicro.judge None None (Map.empty.Add(s2Threshold.Benchmark, 0))
+
+        let contains (outcome: BenchMicro.Verdict) (line: string) = List.contains line outcome.Lines
+
+        let summary (outcome: BenchMicro.Verdict) = String.concat " | " outcome.Lines
+
         [ ("bench.compare-regression",
            regression.Regression
            && lastLine regression.Lines = "compare: regression"
@@ -167,4 +196,31 @@ module SelfTestBench =
            rendered = BenchReport.render rows
            && rendered.Contains("bench/results/", StringComparison.Ordinal),
            sprintf "%d rows, %d chars" rows.Length rendered.Length)
-          ("bench.load-result-file", fst oversizedResult, snd oversizedResult) ]
+          ("bench.load-result-file", fst oversizedResult, snd oversizedResult)
+          ("bench.micro-filter-empty",
+           microFilterEmpty.ExitCode = 1
+           && contains microFilterEmpty "SKIP micro.s1-request-allocation (filtered out)"
+           && contains microFilterEmpty "SKIP micro.s2-chunk-allocation (filtered out)"
+           && (microFilterEmpty.Lines
+               |> List.exists (fun line -> line.StartsWith("FAIL micro.filter-empty ", StringComparison.Ordinal)))
+           && contains microFilterEmpty "BENCH-MICRO: FAIL",
+           summary microFilterEmpty)
+          ("bench.micro-filter-subset",
+           microFilterSubset.ExitCode = 0
+           && contains microFilterSubset "PASS micro.s1-request-allocation (100 B <= 4096 B)"
+           && contains microFilterSubset "SKIP micro.s2-chunk-allocation (filtered out)"
+           && contains microFilterSubset "BENCH-MICRO: PASS",
+           summary microFilterSubset)
+          ("bench.micro-over-limit",
+           microOverLimit.ExitCode = 1
+           && contains microOverLimit "FAIL micro.s1-request-allocation (4097 B > 4096 B)"
+           && contains microOverLimit "PASS micro.s2-chunk-allocation (0 B <= 256 B)"
+           && contains microOverLimit "BENCH-MICRO: FAIL",
+           summary microOverLimit)
+          ("bench.micro-missing-row",
+           microMissingRow.ExitCode = 1
+           && contains microMissingRow
+               "FAIL micro.s1-request-allocation (no allocation row for Ghcp.Benchmarks.JsonStreamRewriterBenchmarks.S1RequestThroughFullPlan)"
+           && contains microMissingRow "PASS micro.s2-chunk-allocation (0 B <= 256 B)"
+           && contains microMissingRow "BENCH-MICRO: FAIL",
+           summary microMissingRow) ]
