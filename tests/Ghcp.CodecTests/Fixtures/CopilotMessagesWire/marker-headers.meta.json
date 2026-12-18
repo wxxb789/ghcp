@@ -1,0 +1,120 @@
+{
+  "inboundHeaders": {
+    "x-interaction-type": "conversation-user",
+    "x-client-session-id": ""
+  },
+  "catalog": [
+    {
+      "id": "claude-opus-5.5",
+      "vendor": "Anthropic",
+      "name": "Claude Opus 5.5",
+      "supported_endpoints": [
+        "/chat/completions",
+        "/v1/messages",
+        "/responses"
+      ],
+      "capabilities": {
+        "supports": {
+          "adaptive_thinking": true,
+          "structured_outputs": true,
+          "reasoning_effort": [
+            "low",
+            "medium",
+            "high"
+          ]
+        },
+        "limits": {
+          "max_output_tokens": 32000
+        }
+      }
+    },
+    {
+      "id": "claude-sonnet-5.5",
+      "vendor": "Anthropic",
+      "name": "Claude Sonnet 5.5",
+      "supported_endpoints": [
+        "/chat/completions",
+        "/v1/messages"
+      ],
+      "capabilities": {
+        "supports": {
+          "structured_outputs": true,
+          "reasoning_effort": [
+            "low",
+            "medium"
+          ]
+        },
+        "limits": {
+          "max_output_tokens": 16000
+        }
+      }
+    },
+    {
+      "id": "claude-haiku-5.5",
+      "vendor": "Anthropic",
+      "name": "Claude Haiku 5.5",
+      "supported_endpoints": [
+        "/chat/completions",
+        "/v1/messages"
+      ],
+      "capabilities": {
+        "supports": {},
+        "limits": {}
+      }
+    },
+    {
+      "id": "claude-haiku-4.5",
+      "vendor": "Anthropic",
+      "name": "Claude Haiku 4.5",
+      "supported_endpoints": [
+        "/chat/completions",
+        "/v1/messages"
+      ],
+      "capabilities": {
+        "limits": {
+          "max_output_tokens": 32000
+        }
+      }
+    },
+    {
+      "id": "claude-sonnet-4.5",
+      "vendor": null,
+      "name": "Claude Sonnet 4.5",
+      "supported_endpoints": [
+        "/v1/messages"
+      ],
+      "capabilities": {
+        "supports": {
+          "structured_outputs": true
+        },
+        "limits": {}
+      }
+    },
+    {
+      "id": "gpt-4.1",
+      "vendor": "OpenAI",
+      "name": "GPT 4.1",
+      "supported_endpoints": [
+        "/chat/completions"
+      ],
+      "capabilities": {
+        "supports": {},
+        "limits": {}
+      }
+    }
+  ],
+  "acceptToolReference": false,
+  "expectedHeaders": {
+    "X-Initiator": "agent",
+    "X-Interaction-Type": "conversation-subagent",
+    "X-Agent-Task-Id": "agent-1"
+  },
+  "expectedEffects": [],
+  "oracleStatus": 200,
+  "sources": [
+    "src/routes/messages/strategy-registry.ts:96-137",
+    "src/routes/messages/strategies/native-messages.ts:28-125",
+    "src/core/capi/request-context.ts:70-79"
+  ],
+  "deltas": []
+}

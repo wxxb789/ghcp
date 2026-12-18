@@ -10,9 +10,44 @@ internal static class JsonRewriteProducers
         JsonRewriteNode? parent,
         RequestFacts? facts,
         string concretePath) =>
-        Produce(producer, node, IsAssistantWithToolCalls(parent), facts, concretePath);
+        ProduceCore(
+            producer,
+            node,
+            IsAssistantWithToolCalls(parent),
+            JsonRewriteMessagesProducers.IsToolResultBlock(parent),
+            parent,
+            facts,
+            concretePath);
 
     internal static JsonRewriteNode Produce(
+        JsonSubtreeProducer producer,
+        JsonRewriteNode node,
+        bool parentAssistantWithToolCalls,
+        RequestFacts? facts,
+        string concretePath,
+        bool parentIsToolResultBlock = false) =>
+        IsMessagesProducer(producer)
+            ? JsonRewriteMessagesProducers.Produce(producer, node, parent: null, parentIsToolResultBlock, facts)
+            : ProduceChat(producer, node, parentAssistantWithToolCalls, facts, concretePath);
+
+    private static bool IsMessagesProducer(JsonSubtreeProducer producer) =>
+        producer is JsonSubtreeProducer.MessagesOutputFormatToOutputConfig
+            or JsonSubtreeProducer.MessagesThinkingToAdaptive
+            or JsonSubtreeProducer.MessagesSearchResultFlatten;
+
+    private static JsonRewriteNode ProduceCore(
+        JsonSubtreeProducer producer,
+        JsonRewriteNode node,
+        bool parentAssistantWithToolCalls,
+        bool parentIsToolResultBlock,
+        JsonRewriteNode? parent,
+        RequestFacts? facts,
+        string concretePath) =>
+        IsMessagesProducer(producer)
+            ? JsonRewriteMessagesProducers.Produce(producer, node, parent, parentIsToolResultBlock, facts)
+            : ProduceChat(producer, node, parentAssistantWithToolCalls, facts, concretePath);
+
+    private static JsonRewriteNode ProduceChat(
         JsonSubtreeProducer producer,
         JsonRewriteNode node,
         bool parentAssistantWithToolCalls,
@@ -27,7 +62,7 @@ internal static class JsonRewriteProducers
             JsonSubtreeProducer.ChatLegacyFunctionsToTools => ChatLegacyFunctionsToTools(node),
             JsonSubtreeProducer.ChatLegacyFunctionCallToToolChoice => ChatLegacyFunctionCallToToolChoice(node),
             JsonSubtreeProducer.ChatLegacyFunctionMessage => ChatLegacyFunctionMessage(node, facts, concretePath),
-            _ => node,
+            _ => throw new NotSupportedException($"The subtree producer '{producer}' has no implementation."),
         };
 
     private static JsonRewriteNode ChatMessageContentNormalize(JsonRewriteNode node, bool assistantWithToolCalls)
@@ -386,7 +421,12 @@ internal static class JsonRewriteProducers
 
     public static JsonRewriteNode? RewriteString(JsonRewriteNode node, JsonStringTransform transform)
     {
-        if (transform != JsonStringTransform.SubagentMarkerStrip || node.Kind != JsonRewriteNodeKind.StringValue)
+        if (transform != JsonStringTransform.SubagentMarkerStrip)
+        {
+            throw new NotSupportedException($"The string transform '{transform}' has no implementation.");
+        }
+
+        if (node.Kind != JsonRewriteNodeKind.StringValue)
         {
             return null;
         }

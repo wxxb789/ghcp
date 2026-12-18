@@ -67,13 +67,16 @@ src/Ghcp/
   Kernel/                              shared kernel: small, named, no behavior buckets
     Conversation/                      canonical IR (canonical-ir.md section 3)
     Fidelity/                          FieldFidelity FidelityTable TranslationIssue SemanticFieldList
-    ProxyErrors/                       ProxyError ProxyErrorKind ProxyErrorException
-    Sse/                               SseFrameReader SseFrameWriter SseFrame
+    ProxyErrors/                       ProxyError ProxyErrorKind ProxyErrorException ProxyErrorBody ProxyErrorMapping
+                                       ProxyErrorDetail
+    ErrorDialect/                      ErrorDialect ErrorDialectKind (maps a request path to the error envelope)
+    Sse/                               SseFrameReader SseFrameWriter SseFrame SseFieldRule
     JsonRewrite/                       JsonStreamRewriter JsonRewriteOp JsonPath JsonRewriteParser JsonRewriteNode
-                                       JsonRewriteEngine RequestFacts RequestFactsScanner SubagentMarkerText
+                                       JsonRewriteEngine JsonRewritePredicates JsonRewriteProducers JsonRewriteMessagesProducers
+                                       RequestFacts RequestFactsScanner SubagentMarkerText
                                        SubagentMarkerPayload SubagentMarkerValue
     Wire/                              ClientProtocol UpstreamWire IClientProtocolAdapter IUpstreamWireAdapter
-    UpstreamCredentials/               IUpstreamBearerSource UpstreamBearer (consumed by UpstreamDispatcher, implemented by CopilotBearerSource & M365)
+    UpstreamCredentials/               IUpstreamBearerSource UpstreamBearer CopilotBearerUnavailableException (consumed by UpstreamDispatcher, implemented by CopilotBearerSource & M365)
     LoopbackPeer/                      LoopbackPeer.IsLoopback(IPAddress?) pure predicate (no I/O; the 403 filter is the
                                        `LoopbackPeerGuard` Feature slice)
     JsonText/                          JsonText.TryReadString/TryReadName/TryNameEquals: an STJ lone-surrogate
@@ -85,10 +88,14 @@ src/Ghcp/
     OpenAiChatProtocol/  OpenAiResponsesProtocol/  AnthropicMessagesProtocol/
         <Protocol>RequestDecoder <Protocol>ResponseEncoder <Protocol>StreamEncoder <Protocol>ErrorEncoder
         OpenAiChatProtocol: OpenAiChatRequestValidator OpenAiChatRequestFacts OpenAiChatValidationResult
+        OpenAiChatProtocol: OpenAiErrorEncoder (moved from ChatCompletions in 0006)
+        AnthropicMessagesProtocol: AnthropicMessagesRequestValidator AnthropicMessagesRequestFacts
+                                   AnthropicMessagesValidationResult AnthropicErrorEncoder
     # --- upstream wire adapters (outbound, N = 3) + non-generative wires ---
     CopilotChatWire/  CopilotResponsesWire/  CopilotMessagesWire/
         Copilot<Wire>RequestEncoder ...ResponseDecoder ...SseDecoder ...PatchList (request + frame ops)
         CopilotChatWire: CopilotChatPatchPlan CopilotChatFrameProjection CopilotChatResponseShaper
+        CopilotMessagesWire: CopilotMessagesPatchPlan CopilotMessagesFrameWriter
     CopilotDecisionsWire/  CopilotSystemOneWire/
     # --- generative HTTP endpoints (thin: map -> GenerativePipeline) ---
     ChatCompletions/  Messages/  MessagesCountTokens/  Responses/  ResponsesResources/  ResponsesEmulator/
@@ -96,7 +103,9 @@ src/Ghcp/
     GenerativePipeline/                GenerativePipelineRunner PassthroughDecision PatchOutcome PatchedForwarder TranslatedExchange
     WireSelection/                     WireSelector WireCandidate CopilotFidelityTable
     ModelResolution/  ModelRoutingPolicy/
-        ModelResolution: ModelResolver ModelResolutionResult (exact id, then dash/dot correction)
+        ModelResolution: ModelResolver ModelResolutionResult ModelResolutionScope ModelResolutionReason
+                         ModelProfile CopilotModelQuirks ClaudeFamilyTable ClaudeFamily
+                         (exact id, dash/dot, then the Messages-scoped family step)
     # --- other API endpoints ---
     Embeddings/  ImagesGenerations/  ImagesEdits/  Decisions/  SystemOne/
     ModelsList/  Health/  TokenStatus/  UsageStatus/ (Goal 0004)
@@ -124,9 +133,9 @@ src/Ghcp/
 
 Type names are indicative; the receiving goal agent may rename, but the rules below hold.
 
-`ChatCompletionsErrorEncoder` (0001) still lives in the `ChatCompletions` slice. It is the OpenAI chat
-`<Protocol>ErrorEncoder`, and it moves to `OpenAiChatProtocol` when Goal 0006 puts error encoding behind
-the single terminal mapping instead of the endpoint writing it directly.
+`OpenAiErrorEncoder` (formerly `ChatCompletionsErrorEncoder`, moved to `OpenAiChatProtocol` in 0006)
+is the OpenAI chat `<Protocol>ErrorEncoder`; both dialects are written behind the single terminal
+mapping (`ProxyErrorMapping` + `ErrorDialect.ForPath`).
 
 ### Allowed cross-slice dependencies
 
@@ -135,7 +144,9 @@ the single terminal mapping instead of the endpoint writing it directly.
 | `ChatCompletions`, `Messages`, `Responses` | `GenerativePipeline` (runner entry point only) |
 | `GenerativePipeline` | `*Protocol` and `*Wire` adapters via `Kernel/Wire` interfaces, `WireSelection`, `ModelResolution`, `ModelRoutingPolicy`, `UpstreamDispatch`, `RequestActivity` |
 | `CopilotChatWire` | `OpenAiChatProtocol`, `ModelResolution`, `CopilotRequestHeaders` (shared header profile and `InitiatorResolution`), `Kernel/JsonRewrite` |
-| `ModelResolution` | `ModelCatalog` |
+| `CopilotMessagesWire` | `AnthropicMessagesProtocol`, `ModelResolution`, `CopilotRequestHeaders`, `Kernel/JsonRewrite` |
+| `ModelResolution` | `ModelCatalog`, `GhcpConfiguration` (family defaults) |
+| `Hosting` | all slices for the endpoint map and the unknown-route fallback |
 | Any upstream-calling slice | `UpstreamDispatch`, `CopilotRequestHeaders`, `AccountRouting` (current `RouteTarget`) |
 | `Dashboard*` | read-only snapshot types published by the slice they project |
 | Any slice | `Platform` interfaces (never implementations) |

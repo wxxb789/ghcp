@@ -165,6 +165,7 @@ accepted; `Provisional` goals are refined against earlier results before activat
 | [0005](../goals/0005-chat-completions-parity.md) | Chat Completions parity: Copilot chat shaping via patch ops | Done (PR #15) | 0004 (and 0002b/0002c before merge) |
 | [0005b](../goals/0005b-deprecated-field-guard-bench-micro.md) | Deprecated-field guard and chat wire micro benchmark (split from 0005) | Ready | 0005 |
 | [0006](../goals/0006-messages-native-passthrough.md) | Native Messages, error dialects | Ready | 0005 |
+| 0006c (version adoption; Goal 0006 Activation note Q1; goal not yet written) | Adopt `anthropic-version` 2026-10-21 after probes P-M/P-V and add the three request-side changes | Provisional | 0006 |
 | [0007](../goals/0007-canonical-ir-chat-translation.md) | Canonical IR: Messages <-> Chat, wire selection, field corpus, count_tokens | Provisional | 0006 |
 | [0008](../goals/0008-responses-passthrough.md) | Responses passthrough, resources, request shaping, built-in tools | Provisional | 0005 |
 | [0009](../goals/0009-messages-responses-translation.md) | Messages <-> Responses via IR, carriers, stream guards | Provisional | 0007, 0008 |

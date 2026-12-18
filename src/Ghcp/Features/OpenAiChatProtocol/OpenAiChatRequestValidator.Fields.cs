@@ -6,13 +6,13 @@ public sealed partial class OpenAiChatRequestValidator
 {
     private const double MaximumSafeInteger = 9_007_199_254_740_991d;
 
-    private static void ValidateModel(JsonRewriteNode root, List<Issue> issues)
+    private static void ValidateModel(JsonRewriteNode root, List<OpenAiIssue> issues)
     {
         JsonRewriteNode? node = root.FindProperty("model");
         ValidateNonEmptyString(node, ["model"], issues);
     }
 
-    private static void ValidateNonEmptyString(JsonRewriteNode? node, IReadOnlyList<object> path, List<Issue> issues)
+    private static void ValidateNonEmptyString(JsonRewriteNode? node, IReadOnlyList<object> path, List<OpenAiIssue> issues)
     {
         if (node is null)
         {
@@ -32,7 +32,7 @@ public sealed partial class OpenAiChatRequestValidator
         }
     }
 
-    private static void ValidateOptionalString(JsonRewriteNode? node, IReadOnlyList<object> path, List<Issue> issues)
+    private static void ValidateOptionalString(JsonRewriteNode? node, IReadOnlyList<object> path, List<OpenAiIssue> issues)
     {
         if (node is null)
         {
@@ -45,7 +45,7 @@ public sealed partial class OpenAiChatRequestValidator
         }
     }
 
-    private static void ValidateNullableString(JsonRewriteNode? node, IReadOnlyList<object> path, List<Issue> issues)
+    private static void ValidateNullableString(JsonRewriteNode? node, IReadOnlyList<object> path, List<OpenAiIssue> issues)
     {
         if (node is null || node.Kind == JsonRewriteNodeKind.Null)
         {
@@ -58,7 +58,7 @@ public sealed partial class OpenAiChatRequestValidator
         }
     }
 
-    private static void ValidateNullableBoolean(JsonRewriteNode? node, IReadOnlyList<object> path, List<Issue> issues)
+    private static void ValidateNullableBoolean(JsonRewriteNode? node, IReadOnlyList<object> path, List<OpenAiIssue> issues)
     {
         if (node is null || node.Kind == JsonRewriteNodeKind.Null)
         {
@@ -76,7 +76,7 @@ public sealed partial class OpenAiChatRequestValidator
         IReadOnlyList<object> path,
         double? minimum,
         double? maximum,
-        List<Issue> issues)
+        List<OpenAiIssue> issues)
     {
         if (node is null || node.Kind == JsonRewriteNodeKind.Null)
         {
@@ -91,7 +91,7 @@ public sealed partial class OpenAiChatRequestValidator
         IReadOnlyList<object> path,
         double? minimum,
         double? maximum,
-        List<Issue> issues)
+        List<OpenAiIssue> issues)
     {
         if (node.Kind != JsonRewriteNodeKind.Number || !node.TryGetNumber(out double value) || !double.IsFinite(value))
         {
@@ -116,7 +116,7 @@ public sealed partial class OpenAiChatRequestValidator
         bool nullable,
         int? minimum,
         bool positive,
-        List<Issue> issues)
+        List<OpenAiIssue> issues)
     {
         if (node is null || (nullable && node.Kind == JsonRewriteNodeKind.Null))
         {
@@ -172,16 +172,16 @@ public sealed partial class OpenAiChatRequestValidator
         }
     }
 
-    private static void ValidateTemperature(JsonRewriteNode root, List<Issue> issues) =>
+    private static void ValidateTemperature(JsonRewriteNode root, List<OpenAiIssue> issues) =>
         ValidateNullableNumber(root.FindProperty("temperature"), ["temperature"], 0, 2, issues);
 
-    private static void ValidateTopP(JsonRewriteNode root, List<Issue> issues) =>
+    private static void ValidateTopP(JsonRewriteNode root, List<OpenAiIssue> issues) =>
         ValidateNullableNumber(root.FindProperty("top_p"), ["top_p"], 0, 1, issues);
 
-    private static void ValidateMaxTokens(JsonRewriteNode root, List<Issue> issues, string name) =>
+    private static void ValidateMaxTokens(JsonRewriteNode root, List<OpenAiIssue> issues, string name) =>
         ValidateInteger(root.FindProperty(name), [name], nullable: true, minimum: 0, positive: false, issues);
 
-    private static void ValidateStop(JsonRewriteNode root, List<Issue> issues)
+    private static void ValidateStop(JsonRewriteNode root, List<OpenAiIssue> issues)
     {
         JsonRewriteNode? node = root.FindProperty("stop");
         if (node is null || node.Kind == JsonRewriteNodeKind.Null)
@@ -197,14 +197,14 @@ public sealed partial class OpenAiChatRequestValidator
         if (node.Kind == JsonRewriteNodeKind.Array)
         {
             bool hasInvalidElement = false;
-            var elementIssues = new List<Issue>();
+            var elementIssues = new List<OpenAiIssue>();
             for (int index = 0; index < node.Elements!.Count; index++)
             {
                 JsonRewriteNode element = node.Elements[index];
                 if (element.Kind != JsonRewriteNodeKind.StringValue)
                 {
                     hasInvalidElement = true;
-                    elementIssues.Add(new Issue(
+                    elementIssues.Add(new OpenAiIssue(
                         ["stop", index],
                         "invalid_type",
                         $"Invalid input: expected string, received {DescribeType(element)}",
@@ -226,16 +226,16 @@ public sealed partial class OpenAiChatRequestValidator
         AddIssue(issues, ["stop"], "invalid_type", $"Invalid input: expected array, received {received}", "array");
     }
 
-    private static void ValidateN(JsonRewriteNode root, List<Issue> issues) =>
+    private static void ValidateN(JsonRewriteNode root, List<OpenAiIssue> issues) =>
         ValidateInteger(root.FindProperty("n"), ["n"], nullable: true, minimum: null, positive: true, issues);
 
-    private static void ValidateStream(JsonRewriteNode root, List<Issue> issues) =>
+    private static void ValidateStream(JsonRewriteNode root, List<OpenAiIssue> issues) =>
         ValidateNullableBoolean(root.FindProperty("stream"), ["stream"], issues);
 
-    private static void ValidatePenalty(JsonRewriteNode root, List<Issue> issues, string name) =>
+    private static void ValidatePenalty(JsonRewriteNode root, List<OpenAiIssue> issues, string name) =>
         ValidateNullableNumber(root.FindProperty(name), [name], -2, 2, issues);
 
-    private static void ValidateLogitBias(JsonRewriteNode root, List<Issue> issues)
+    private static void ValidateLogitBias(JsonRewriteNode root, List<OpenAiIssue> issues)
     {
         JsonRewriteNode? node = root.FindProperty("logit_bias");
         if (node is null || node.Kind == JsonRewriteNodeKind.Null)
@@ -283,10 +283,10 @@ public sealed partial class OpenAiChatRequestValidator
         return true;
     }
 
-    private static void ValidateLogprobs(JsonRewriteNode root, List<Issue> issues) =>
+    private static void ValidateLogprobs(JsonRewriteNode root, List<OpenAiIssue> issues) =>
         ValidateNullableBoolean(root.FindProperty("logprobs"), ["logprobs"], issues);
 
-    private static void ValidateResponseFormat(JsonRewriteNode root, List<Issue> issues)
+    private static void ValidateResponseFormat(JsonRewriteNode root, List<OpenAiIssue> issues)
     {
         JsonRewriteNode? node = root.FindProperty("response_format");
         if (node is null || node.Kind == JsonRewriteNodeKind.Null)
@@ -312,10 +312,10 @@ public sealed partial class OpenAiChatRequestValidator
         }
     }
 
-    private static void ValidateSeed(JsonRewriteNode root, List<Issue> issues) =>
+    private static void ValidateSeed(JsonRewriteNode root, List<OpenAiIssue> issues) =>
         ValidateInteger(root.FindProperty("seed"), ["seed"], nullable: true, minimum: null, positive: false, issues);
 
-    private static void ValidateTools(JsonRewriteNode root, List<Issue> issues)
+    private static void ValidateTools(JsonRewriteNode root, List<OpenAiIssue> issues)
     {
         JsonRewriteNode? node = root.FindProperty("tools");
         if (node is null || node.Kind == JsonRewriteNodeKind.Null)
@@ -335,7 +335,7 @@ public sealed partial class OpenAiChatRequestValidator
         }
     }
 
-    private static void ValidateToolSchema(JsonRewriteNode node, IReadOnlyList<object> path, List<Issue> issues)
+    private static void ValidateToolSchema(JsonRewriteNode node, IReadOnlyList<object> path, List<OpenAiIssue> issues)
     {
         if (node.Kind != JsonRewriteNodeKind.ObjectValue)
         {
@@ -379,7 +379,7 @@ public sealed partial class OpenAiChatRequestValidator
         ValidateObjectSchemaType(parameters, parametersPath, issues);
     }
 
-    private static void ValidateObjectSchemaType(JsonRewriteNode parameters, IReadOnlyList<object> path, List<Issue> issues)
+    private static void ValidateObjectSchemaType(JsonRewriteNode parameters, IReadOnlyList<object> path, List<OpenAiIssue> issues)
     {
         JsonRewriteNode? type = parameters.FindProperty("type");
         if (type is null)
@@ -393,7 +393,7 @@ public sealed partial class OpenAiChatRequestValidator
         }
     }
 
-    private static void ValidateFunctions(JsonRewriteNode root, List<Issue> issues)
+    private static void ValidateFunctions(JsonRewriteNode root, List<OpenAiIssue> issues)
     {
         JsonRewriteNode? node = root.FindProperty("functions");
         if (node is null || node.Kind == JsonRewriteNodeKind.Null)
@@ -413,7 +413,7 @@ public sealed partial class OpenAiChatRequestValidator
         }
     }
 
-    private static void ValidateLegacyFunction(JsonRewriteNode node, IReadOnlyList<object> path, List<Issue> issues)
+    private static void ValidateLegacyFunction(JsonRewriteNode node, IReadOnlyList<object> path, List<OpenAiIssue> issues)
     {
         if (node.Kind != JsonRewriteNodeKind.ObjectValue)
         {
@@ -444,7 +444,7 @@ public sealed partial class OpenAiChatRequestValidator
         ValidateObjectSchemaType(parameters, parametersPath, issues);
     }
 
-    private static void ValidateToolChoice(JsonRewriteNode root, List<Issue> issues)
+    private static void ValidateToolChoice(JsonRewriteNode root, List<OpenAiIssue> issues)
     {
         JsonRewriteNode? node = root.FindProperty("tool_choice");
         if (node is null || node.Kind == JsonRewriteNodeKind.Null)
@@ -460,7 +460,7 @@ public sealed partial class OpenAiChatRequestValidator
 
         if (node.Kind == JsonRewriteNodeKind.ObjectValue)
         {
-            var objectIssues = new List<Issue>();
+            var objectIssues = new List<OpenAiIssue>();
             JsonRewriteNode? type = node.FindProperty("type");
             if (type is null || type.Kind != JsonRewriteNodeKind.StringValue || !type.TryGetString(out string? typeText) || typeText != "function")
             {
@@ -507,7 +507,7 @@ public sealed partial class OpenAiChatRequestValidator
         string received = DescribeType(node);
         AddIssue(issues, ["tool_choice"], "invalid_type", $"Invalid input: expected object, received {received}", "object");
 
-        static void AddLiteralChoiceIssues(List<Issue> target, JsonRewriteNode ignored)
+        static void AddLiteralChoiceIssues(List<OpenAiIssue> target, JsonRewriteNode ignored)
         {
             _ = ignored;
             AddIssue(target, ["tool_choice"], "invalid_value", "Invalid input: expected \"none\"");
@@ -516,7 +516,7 @@ public sealed partial class OpenAiChatRequestValidator
         }
     }
 
-    private static void ValidateFunctionCall(JsonRewriteNode root, List<Issue> issues)
+    private static void ValidateFunctionCall(JsonRewriteNode root, List<OpenAiIssue> issues)
     {
         JsonRewriteNode? node = root.FindProperty("function_call");
         if (node is null || node.Kind == JsonRewriteNodeKind.Null)
@@ -549,10 +549,10 @@ public sealed partial class OpenAiChatRequestValidator
         ValidateNonEmptyString(node.FindProperty("name"), ["function_call", "name"], issues);
     }
 
-    private static void ValidateUser(JsonRewriteNode root, List<Issue> issues) =>
+    private static void ValidateUser(JsonRewriteNode root, List<OpenAiIssue> issues) =>
         ValidateNullableString(root.FindProperty("user"), ["user"], issues);
 
-    private static void ValidateReasoningEffort(JsonRewriteNode root, List<Issue> issues)
+    private static void ValidateReasoningEffort(JsonRewriteNode root, List<OpenAiIssue> issues)
     {
         JsonRewriteNode? node = root.FindProperty("reasoning_effort");
         if (node is null || node.Kind == JsonRewriteNodeKind.Null)
@@ -571,13 +571,13 @@ public sealed partial class OpenAiChatRequestValidator
         }
     }
 
-    private static void ValidateThinkingBudget(JsonRewriteNode root, List<Issue> issues) =>
+    private static void ValidateThinkingBudget(JsonRewriteNode root, List<OpenAiIssue> issues) =>
         ValidateInteger(root.FindProperty("thinking_budget"), ["thinking_budget"], nullable: true, minimum: null, positive: true, issues);
 
     private static bool DeclaresTool(JsonRewriteNode root, string? name) =>
         EffectiveToolDeclarations.Declares(root, name);
 
-    private static void ValidateFunctionCallReference(JsonRewriteNode root, List<Issue> issues)
+    private static void ValidateFunctionCallReference(JsonRewriteNode root, List<OpenAiIssue> issues)
     {
         JsonRewriteNode? functionCall = root.FindProperty("function_call");
         if (functionCall is null || functionCall.Kind != JsonRewriteNodeKind.ObjectValue)
@@ -606,7 +606,7 @@ public sealed partial class OpenAiChatRequestValidator
         }
     }
 
-    private static void ValidateToolChoiceReference(JsonRewriteNode root, List<Issue> issues)
+    private static void ValidateToolChoiceReference(JsonRewriteNode root, List<OpenAiIssue> issues)
     {
         JsonRewriteNode? toolChoice = root.FindProperty("tool_choice");
         if (toolChoice is null || toolChoice.Kind != JsonRewriteNodeKind.ObjectValue)

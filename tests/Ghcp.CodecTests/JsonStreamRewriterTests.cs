@@ -198,7 +198,7 @@ public sealed class JsonStreamRewriterTests
         await AssertRewrittenAsync(
             """{"model":"m","messages":[],"extra":1,"nested":{"a":1}}""",
             """{"model":"m","messages":[]}""",
-            JsonRewriteOp.ProjectObject(string.Empty, "model", "messages"));
+            JsonRewriteOp.ProjectObject(string.Empty, ["model", "messages"]));
     }
 
     [Test, Timeout(10_000)]
@@ -207,9 +207,9 @@ public sealed class JsonStreamRewriterTests
         await AssertRewrittenAsync(
             """{"choices":[{"index":0,"extra_choice":1,"message":{"role":"assistant","content":"x","reasoning_text":"t","extra":2}},{"index":1,"message":{"role":"user","content":null,"extra":3}}]}""",
             """{"choices":[{"index":0,"message":{"role":"assistant","content":"x"}},{"index":1,"message":{"role":"user","content":null}}]}""",
-            JsonRewriteOp.ProjectObject(string.Empty, "choices"),
-            JsonRewriteOp.ProjectObject("choices[*]", "index", "message"),
-            JsonRewriteOp.ProjectObject("choices[*].message", "role", "content"));
+            JsonRewriteOp.ProjectObject(string.Empty, ["choices"]),
+            JsonRewriteOp.ProjectObject("choices[*]", ["index", "message"]),
+            JsonRewriteOp.ProjectObject("choices[*].message", ["role", "content"]));
     }
 
     [Test, Timeout(10_000)]
@@ -218,7 +218,7 @@ public sealed class JsonStreamRewriterTests
         await AssertRewrittenAsync(
             """{"choices":[{"delta":5},{"delta":{"content":"a","extra":1}}]}""",
             """{"choices":[{"delta":{}},{"delta":{"content":"a"}}]}""",
-            JsonRewriteOp.ProjectObject("choices[*].delta", "role", "content"));
+            JsonRewriteOp.ProjectObject("choices[*].delta", ["role", "content"]));
     }
 
     [Test, Timeout(10_000)]
@@ -238,7 +238,7 @@ public sealed class JsonStreamRewriterTests
             """{"tools":[{"type":"function","function":{"name":"f"}}]}""",
             JsonRewriteOp.RenameKey("functions", "tools"),
             JsonRewriteOp.ReplaceSubtree("tools", JsonSubtreeProducer.ChatLegacyFunctionsToTools),
-            JsonRewriteOp.ProjectObject("tools[*].function", "name"));
+            JsonRewriteOp.ProjectObject("tools[*].function", ["name"]));
     }
 
     [Test, Timeout(10_000)]

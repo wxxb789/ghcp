@@ -18,14 +18,21 @@ public sealed class SseFrameReader : IDisposable
     private const byte LineFeed = (byte)'\n';
     private const byte CarriageReturn = (byte)'\r';
 
+    private readonly SseFieldRule _rule;
     private byte[]? _buffer;
     private int _dataLength;
     private string? _event;
     private string? _id;
     private int? _retry;
     private bool _hasData;
+    private bool _present;
     private bool _atStart = true;
     private bool _disposed;
+
+    public SseFrameReader(SseFieldRule rule = SseFieldRule.Spec)
+    {
+        _rule = rule;
+    }
 
     /// <summary>
     /// Returns the next dispatched frame, advancing <paramref name="reader"/> past the lines it consumed.
@@ -60,9 +67,13 @@ public sealed class SseFrameReader : IDisposable
                 continue;
             }
 
-            if (_hasData)
+            bool dispatch = _rule == SseFieldRule.FetchEventStream ? _present : _hasData;
+            if (dispatch)
             {
-                frame = new SseFrame(_event, _id, _retry, _buffer.AsMemory(0, _dataLength));
+                ReadOnlyMemory<byte> data = _buffer is { } payload && _dataLength > 0
+                    ? payload.AsMemory(0, _dataLength)
+                    : ReadOnlyMemory<byte>.Empty;
+                frame = new SseFrame(_event, _id, _retry, data);
                 ResetFrame();
                 return true;
             }
@@ -114,6 +125,12 @@ public sealed class SseFrameReader : IDisposable
 
     private void Apply(ReadOnlySequence<byte> line)
     {
+        if (_rule == SseFieldRule.FetchEventStream)
+        {
+            ApplyFetch(line);
+            return;
+        }
+
         SequenceReader<byte> fields = new(line);
         ReadOnlySequence<byte> value = default;
         if (fields.TryReadTo(out ReadOnlySequence<byte> name, (byte)':'))
@@ -147,6 +164,147 @@ public sealed class SseFrameReader : IDisposable
                 _retry = retry;
                 break;
         }
+    }
+
+    private void ApplyFetch(ReadOnlySequence<byte> line)
+    {
+        SequenceReader<byte> fields = new(line);
+        if (!fields.TryReadTo(out ReadOnlySequence<byte> name, (byte)':'))
+        {
+            return;
+        }
+
+        if (name.IsEmpty)
+        {
+            return;
+        }
+
+        ReadOnlySequence<byte> value = StripLeadingJsWhitespace(fields.UnreadSequence);
+        SequenceReader<byte> field = new(name);
+        switch (name.Length)
+        {
+            case 4 when field.IsNext("data"u8):
+                AppendData(value);
+                _present = true;
+                break;
+            case 5 when field.IsNext("event"u8):
+                _event = Encoding.UTF8.GetString(value);
+                _present = true;
+                break;
+            case 2 when field.IsNext("id"u8) && value.PositionOf((byte)0) is null:
+                _id = Encoding.UTF8.GetString(value);
+                _present = true;
+                break;
+            case 5 when field.IsNext("retry"u8) && TryParseRetry(value, out int retry):
+                _retry = retry;
+                _present = true;
+                break;
+        }
+    }
+
+    private static ReadOnlySequence<byte> StripLeadingJsWhitespace(ReadOnlySequence<byte> value)
+    {
+        SequenceReader<byte> reader = new(value);
+        while (TryReadJsWhitespace(ref reader))
+        {
+        }
+
+        return value.Slice(reader.Position);
+    }
+
+    // JS \s literal table (ES2015+ WhiteSpace + LineTerminator): TAB, LF, VT, FF, CR, SP, NBSP,
+    // OGHAM SPACE MARK, EN QUAD..HAIR SPACE, LINE/PARAGRAPH SEPARATOR, NARROW NBSP, MEDIUM MATHEMATICAL
+    // SPACE, IDEOGRAPHIC SPACE, BOM. Deliberately not char.IsWhiteSpace/Regex \s (those include U+0085
+    // and exclude U+FEFF on .NET).
+    private static bool TryReadJsWhitespace(ref SequenceReader<byte> reader)
+    {
+        if (!reader.TryPeek(0, out byte first))
+        {
+            return false;
+        }
+
+        if (first is >= 0x09 and <= 0x0D or 0x20)
+        {
+            reader.Advance(1);
+            return true;
+        }
+
+        if (first == 0xC2)
+        {
+            return Match(ref reader, 0xC2, 0xA0);
+        }
+
+        if (first == 0xE1)
+        {
+            return Match(ref reader, 0xE1, 0x9A, 0x80);
+        }
+
+        if (first == 0xE2)
+        {
+            if (!reader.TryPeek(1, out byte second))
+            {
+                return false;
+            }
+
+            if (second == 0x80)
+            {
+                if (!reader.TryPeek(2, out byte third))
+                {
+                    return false;
+                }
+
+                if ((third is >= 0x80 and <= 0x8A) || third is 0xA8 or 0xA9 or 0xAF)
+                {
+                    reader.Advance(3);
+                    return true;
+                }
+
+                return false;
+            }
+
+            if (second == 0x81)
+            {
+                return Match(ref reader, 0xE2, 0x81, 0x9F);
+            }
+
+            return false;
+        }
+
+        if (first == 0xE3)
+        {
+            return Match(ref reader, 0xE3, 0x80, 0x80);
+        }
+
+        if (first == 0xEF)
+        {
+            return Match(ref reader, 0xEF, 0xBB, 0xBF);
+        }
+
+        return false;
+    }
+
+    private static bool Match(ref SequenceReader<byte> reader, byte b0, byte b1)
+    {
+        if (!reader.TryPeek(0, out byte p0) || p0 != b0 || !reader.TryPeek(1, out byte p1) || p1 != b1)
+        {
+            return false;
+        }
+
+        reader.Advance(2);
+        return true;
+    }
+
+    private static bool Match(ref SequenceReader<byte> reader, byte b0, byte b1, byte b2)
+    {
+        if (!reader.TryPeek(0, out byte p0) || p0 != b0
+            || !reader.TryPeek(1, out byte p1) || p1 != b1
+            || !reader.TryPeek(2, out byte p2) || p2 != b2)
+        {
+            return false;
+        }
+
+        reader.Advance(3);
+        return true;
     }
 
     private void AppendData(ReadOnlySequence<byte> value)
@@ -213,5 +371,6 @@ public sealed class SseFrameReader : IDisposable
         _id = null;
         _retry = null;
         _hasData = false;
+        _present = false;
     }
 }

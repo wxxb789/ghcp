@@ -1,0 +1,8 @@
+{
+  "method": "POST",
+  "path": "/chat/completions",
+  "headers": {
+    "content-type": "application/json"
+  },
+  "body": "{bad"
+}

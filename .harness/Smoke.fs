@@ -230,10 +230,11 @@ module Smoke =
         let ids = entries |> Array.map (fun entry -> entry.GetProperty("id").GetString())
         require (models.GetProperty("object").GetString() = "list"
                  && not (models.GetProperty("has_more").GetBoolean())
-                 && ids = [| "claude-opus-5.5"; "claude-sonnet-5"; "claude-sonnet-4.5" |]
+                 && ids = [| "claude-opus-5.5"; "claude-sonnet-5"; "claude-sonnet-4.5"; "claude-haiku-4.5" |]
                  && entries.[0].GetProperty("owned_by").GetString() = "Anthropic"
                  && not (fst (entries.[1].TryGetProperty("owned_by")))
-                 && entries.[2].GetProperty("owned_by").ValueKind = JsonValueKind.Null) ("unexpected models list: " + truncate modelsBody)
+                 && entries.[2].GetProperty("owned_by").ValueKind = JsonValueKind.Null
+                 && entries.[3].GetProperty("owned_by").GetString() = "Anthropic") ("unexpected models list: " + truncate modelsBody)
 
         get client (proxyUrl + "/token") |> ignore
         let usage, usageType = get client (proxyUrl + "/usage")
@@ -263,7 +264,7 @@ module Smoke =
             [| "ghcp v" + version; ""
                "  Account     default"; "  Endpoint    " + mockUrl; "  Local Proxy " + proxyUrl; ""
                "  Fallbacks"; "    claude-opus-*    -> claude-opus-5.5"
-               "    claude-sonnet-*  -> claude-sonnet-5"; "    claude-haiku-*   -> claude-haiku-5.5" |]
+               "    claude-sonnet-*  -> claude-sonnet-5"; "    claude-haiku-*   -> claude-haiku-4.5" |]
 
         let printedBanner = stdout.ToArray() |> Array.take banner.Length
         require (printedBanner = banner) ("unexpected stdout banner: " + String.Join(" | ", printedBanner))
@@ -671,6 +672,12 @@ module Smoke =
                 clients.Add ghcpChild
 
                 runChatCases root stageClient ghcpPort captureDirectory results
+                SmokeChat.runMessagesCases
+                    root
+                    stageClient
+                    ghcpPort
+                    captureDirectory
+                    (fun name passed detail -> results.Add { Name = name; Passed = passed; Detail = detail })
 
                 let controlUrl = sprintf "http://127.0.0.1:%d/__mock/control" mockPort
                 let s1Request = File.ReadAllBytes(scenePath root "s1" "request.json")

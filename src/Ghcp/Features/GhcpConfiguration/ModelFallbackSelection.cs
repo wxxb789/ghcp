@@ -19,6 +19,14 @@ public sealed class ModelFallbackSelection
 
     public required Sourced<string?> ClaudeHaiku { get; init; }
 
+    public static ModelFallbackSelection CreateDefault() =>
+        new()
+        {
+            ClaudeOpus = new(null, GhcpOptionSource.Default),
+            ClaudeSonnet = new(null, GhcpOptionSource.Default),
+            ClaudeHaiku = new(null, GhcpOptionSource.Default),
+        };
+
     /// <summary>
     /// model-resolver.ts:31-52: a default is replaced by its legacy name when the catalog lacks the current
     /// default and holds the legacy one. Configured values are never rewritten.

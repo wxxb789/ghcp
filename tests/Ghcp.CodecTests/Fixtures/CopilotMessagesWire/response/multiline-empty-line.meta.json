@@ -1,0 +1,22 @@
+{
+  "requestStream": true,
+  "upstreamKind": "sse",
+  "clientStatus": 200,
+  "expectedContentType": "text/event-stream",
+  "sources": [
+    "src/routes/messages/strategies/native-messages.ts:129-134",
+    "src/lib/sse-adapter.ts:18-26"
+  ],
+  "deltas": [
+    {
+      "id": "messages-sse-multiline",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/0/data",
+          "value": "a\n\nb"
+        }
+      ]
+    }
+  ]
+}

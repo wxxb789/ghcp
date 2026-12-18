@@ -70,6 +70,7 @@ public static class HostFixture
             Port = 4141,
             GitHubToken = MockCredentials.GitHubToken,
             GitHubApiBaseUrl = gitHubApiBaseUrl,
+            ModelFallback = ModelFallbackSelection.CreateDefault(),
             PrimaryHandlerFactory = () => new MockBaseGuard(primaryHandler()),
         };
 
@@ -87,7 +88,8 @@ public static class HostFixture
         string? captureDirectory = null,
         string? tokenBody = null,
         bool holdStream = false,
-        string? apiBaseOverride = null)
+        string? apiBaseOverride = null,
+        string? modelsBody = null)
     {
         var options = new MockUpstreamOptions
         {
@@ -103,6 +105,11 @@ public static class HostFixture
 
         WebApplication app = MockUpstreamApplication.Create(options, builder => builder.WebHost.UseTestServer());
         await app.StartAsync();
+        if (modelsBody is not null)
+        {
+            app.Services.GetRequiredService<MockControlState>().SetModelsBody(modelsBody);
+        }
+
         TestServer server = (TestServer)app.Services.GetRequiredService<IServer>();
         return (app, server, app.Services.GetRequiredService<MockStreamGate>());
     }
@@ -111,19 +118,27 @@ public static class HostFixture
         int? errorStatus = null,
         bool refuseChat = false,
         string? captureDirectory = null,
-        bool holdStream = false)
+        bool holdStream = false,
+        string? modelsBody = null,
+        Func<HttpMessageHandler, HttpMessageHandler>? wrapPrimary = null)
     {
         (WebApplication mockApp, TestServer mockServer, MockStreamGate gate) = await StartMockAsync(
             tokenStatus: null,
             errorStatus: errorStatus,
             captureDirectory: captureDirectory,
-            holdStream: holdStream);
+            holdStream: holdStream,
+            modelsBody: modelsBody);
 
         try
         {
             Func<HttpMessageHandler> primaryHandler = refuseChat
                 ? () => new RefusedChatHandler(mockServer.CreateHandler())
                 : mockServer.CreateHandler;
+            if (wrapPrimary is not null)
+            {
+                Func<HttpMessageHandler> inner = primaryHandler;
+                primaryHandler = () => wrapPrimary(inner());
+            }
 
             WebApplication ghcp = await GhcpApplication.CreateAsync(
                 GhcpOptions(primaryHandler),

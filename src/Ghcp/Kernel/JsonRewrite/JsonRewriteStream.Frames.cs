@@ -11,6 +11,7 @@ internal sealed partial class JsonRewriteStream
         Other,
         Messages,
         Content,
+        System,
     }
 
     private struct ObjectEntry
@@ -46,6 +47,20 @@ internal sealed partial class JsonRewriteStream
         try
         {
             CollectObjectEntries(value, ref entries, ref count, start, depth);
+            byte objectKind = 0;
+            for (int index = 0; index < count; index++)
+            {
+                ObjectEntry candidate = entries[index];
+                if (EntryNameEquals(candidate, "type")
+                    && (StringTokenEquals(candidate.Value, "tool_result"u8)
+                        || StringTokenEquals(candidate.Value, "mcp_tool_result"u8)))
+                {
+                    objectKind = 1;
+                    break;
+                }
+            }
+
+            _objectKinds[depth] = objectKind;
             ApplyObjectStructuralOps(ref entries, ref count, depth, start, end, ref changed);
 
             bool roleAssistant = false;
@@ -198,7 +213,10 @@ internal sealed partial class JsonRewriteStream
             {
                 if (op.Kind == JsonRewriteOpKind.ProjectObject)
                 {
-                    ApplyProjectObject(entries, ref count, op.AllowedKeys!, ref changed);
+                    if (ShouldProjectObject(entries, count, op.When))
+                    {
+                        ApplyProjectObject(entries, ref count, op.AllowedKeys!, ref changed);
+                    }
                 }
 
                 continue;
@@ -289,6 +307,27 @@ internal sealed partial class JsonRewriteStream
         }
     }
 
+    private static bool ShouldProjectObject(ObjectEntry[] entries, int count, JsonPatchPredicate when)
+    {
+        switch (when)
+        {
+            case JsonPatchPredicate.None:
+                return true;
+            case JsonPatchPredicate.MessagesCacheControlExtraKeys:
+                for (int index = 0; index < count; index++)
+                {
+                    if (!EntryNameEquals(entries[index], "type"))
+                    {
+                        return true;
+                    }
+                }
+
+                return false;
+            default:
+                throw JsonRewritePredicates.Unsupported(when);
+        }
+    }
+
     private void ApplyRemoveObjectProperty(
         ObjectEntry[] entries,
         ref int count,
@@ -331,7 +370,24 @@ internal sealed partial class JsonRewriteStream
                 return entry.Kind == JsonTokenType.Null;
             case JsonPatchPredicate.CurrentSpellingPresent:
                 {
-                    string? current = CurrentSpellingFor(CurrentEntryName(entry));
+                    string? propertyName = CurrentEntryName(entry);
+                    if (string.Equals(propertyName, "output_format", StringComparison.Ordinal))
+                    {
+                        int currentIndex = FindEntry(entries, count, "output_config");
+                        if (currentIndex < 0)
+                        {
+                            return false;
+                        }
+
+                        ReadOnlyMemory<byte> outputConfig = CurrentEntryValue(
+                            entries[currentIndex],
+                            depth + 1,
+                            opIndex,
+                            ref changed);
+                        return HasNestedOutputConfigFormat(outputConfig);
+                    }
+
+                    string? current = CurrentSpellingFor(propertyName);
                     if (current is null)
                     {
                         return false;
@@ -339,6 +395,11 @@ internal sealed partial class JsonRewriteStream
 
                     int sibling = FindEntry(entries, count, current);
                     return sibling >= 0 && entries[sibling].Kind != JsonTokenType.Null;
+                }
+            case JsonPatchPredicate.SubagentMarkerEmptied:
+                {
+                    ReadOnlyMemory<byte> current = CurrentEntryValue(entry, depth + 1, opIndex, ref changed);
+                    return IsMarkerEmptiedSystemRaw(current);
                 }
             case JsonPatchPredicate.ChatEmptyToolCalls:
                 {
@@ -357,15 +418,38 @@ internal sealed partial class JsonRewriteStream
                 }
             default:
                 {
-                    if (_facts is null)
+                    if (!JsonRewritePredicates.IsFactsMarked(predicate))
                     {
-                        return false;
+                        throw JsonRewritePredicates.Unsupported(predicate);
                     }
 
                     string path = BuildConcretePathForProperty(entry);
-                    return _facts.IsPathMarked(path, predicate);
+                    return _facts is not null && _facts.IsPathMarked(path, predicate);
                 }
         }
+    }
+
+    private static bool HasNestedOutputConfigFormat(ReadOnlyMemory<byte> value)
+    {
+        JsonRewriteParseResult parsed = JsonRewriteParser.Parse(value, rejectDuplicateKeys: false);
+        if (!parsed.Success)
+        {
+            return false;
+        }
+
+        JsonRewriteNode root = parsed.Root!;
+        if (root.Kind != JsonRewriteNodeKind.ObjectValue)
+        {
+            return false;
+        }
+
+        return root.FindProperty("format") is { Kind: not JsonRewriteNodeKind.Null };
+    }
+
+    private static bool IsMarkerEmptiedSystemRaw(ReadOnlyMemory<byte> value)
+    {
+        JsonRewriteParseResult parsed = JsonRewriteParser.Parse(value, rejectDuplicateKeys: false);
+        return parsed.Success && JsonRewritePredicates.IsMarkerEmptiedSystemProperty(parsed.Root!);
     }
 
     private ReadOnlyMemory<byte> CurrentEntryValue(
@@ -374,7 +458,7 @@ internal sealed partial class JsonRewriteStream
         int opIndex,
         ref bool changed)
     {
-        if (entry.StartOp >= opIndex || !HasRelevantOpBetween(entry.Kind, childDepth, entry.StartOp, opIndex))
+        if (entry.StartOp >= opIndex)
         {
             return entry.Value;
         }
@@ -382,6 +466,11 @@ internal sealed partial class JsonRewriteStream
         PushProperty(entry.RawName, entry.Name ?? entry.DecodedName);
         try
         {
+            if (!HasRelevantOpBetween(entry.Kind, childDepth, entry.StartOp, opIndex))
+            {
+                return entry.Value;
+            }
+
             return Materialize(entry.Value, childDepth, entry.StartOp, opIndex, parentAssistantWithToolCalls: false, ref changed);
         }
         finally
@@ -572,7 +661,6 @@ internal sealed partial class JsonRewriteStream
             "functions" => "tools",
             "function_call" => "tool_choice",
             "generate_summary" => "summary",
-            "output_format" => "output_config",
             _ => null,
         };
 

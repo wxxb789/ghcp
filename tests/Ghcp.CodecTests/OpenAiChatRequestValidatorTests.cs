@@ -1,7 +1,6 @@
 using System.Buffers;
 using System.Text;
 using System.Text.Json;
-using Ghcp.Features.ChatCompletions;
 using Ghcp.Features.OpenAiChatProtocol;
 using Ghcp.Kernel.ProxyErrors;
 
@@ -57,11 +56,11 @@ public sealed class OpenAiChatRequestValidatorTests
         await Assert.That(error.HttpStatus).IsEqualTo(metaRoot.GetProperty("expectedStatus").GetInt32());
         JsonElement expectedError = expectedBody.GetProperty("error");
         await Assert.That(error.Message).IsEqualTo(expectedError.GetProperty("message").GetString()!);
-        await Assert.That(ChatCompletionsErrorEncoder.LocalErrorType(error.HttpStatus)).IsEqualTo(expectedError.GetProperty("type").GetString()!);
+        await Assert.That(OpenAiErrorEncoder.LocalErrorType(error.HttpStatus)).IsEqualTo(expectedError.GetProperty("type").GetString()!);
 
         if (kind == "bad-request")
         {
-            byte[] encoded = ProxyErrorBody.Encode(error, ChatCompletionsErrorEncoder.LocalErrorType(error.HttpStatus));
+            byte[] encoded = ProxyErrorBody.Encode(error, OpenAiErrorEncoder.LocalErrorType(error.HttpStatus));
             string actual = Encoding.UTF8.GetString(encoded);
             await Assert.That(actual).IsEqualTo(expectedText.TrimEnd('\n'));
             await Assert.That(actual).IsEqualTo("""{"error":{"message":"Bad Request","type":"invalid_request_error"}}""");
@@ -127,7 +126,7 @@ public sealed class OpenAiChatRequestValidatorTests
         byte[] body = [.. "{\"model\":\"m\",\"messages\":[{\"role\":\"user\",\"content\":\""u8, 0xFF, .. "\"}]}"u8];
         OpenAiChatValidationResult result = OpenAiChatRequestValidator.Validate(body, "application/json");
         await Assert.That(result.Error is not null).IsTrue();
-        byte[] encoded = ProxyErrorBody.Encode(result.Error!, ChatCompletionsErrorEncoder.LocalErrorType(result.Error!.HttpStatus));
+        byte[] encoded = ProxyErrorBody.Encode(result.Error!, OpenAiErrorEncoder.LocalErrorType(result.Error!.HttpStatus));
         await Assert.That(Encoding.UTF8.GetString(encoded)).IsEqualTo("""{"error":{"message":"Bad Request","type":"invalid_request_error"}}""");
         await Assert.That(ct.IsCancellationRequested).IsFalse();
     }

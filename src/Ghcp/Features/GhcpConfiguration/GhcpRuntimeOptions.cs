@@ -35,6 +35,8 @@ public sealed class GhcpRuntimeOptions
 
     public TimeProvider? TimeProvider { get; init; }
 
+    public ModelFallbackSelection? ModelFallback { get; init; }
+
     public TextWriter? ConsoleOut { get; init; }
 
     public TextWriter? ConsoleError { get; init; }

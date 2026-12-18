@@ -94,6 +94,7 @@ escapes, raw non-ASCII, and frames split across pipe segments.
 | Field | Type / notes |
 |---|---|
 | `RequestedModel` | string as sent; `ResolvedModel` set by `ModelResolver` |
+| `ModelResolver` | exact catalog id, else dash/dot normalized, else `ClaudeFamilyTable` prefix -> family default (Messages scope in 0006; all generative scopes after 0011); `ModelResolutionResult.Reason` is `Exact`, `Normalized` or `Family` |
 | `Instructions` | `ConversationPart[]` (system / developer; Responses `instructions`) with `CacheHint?` |
 | `Turns` | `ConversationTurn[]`: `Role` (User, Assistant, Tool), `Parts` |
 | `ConversationPart` (closed union) | `Text{JsonText, Citations?}`, `Image{url or base64 + media type, detail}`, `Document{source, title}`, `SearchResult{source,title,content}`, `ToolCall{CallId, Name, ArgumentsJson, Kind: Function/Custom/Builtin}`, `ToolResult{CallId, Parts, IsError}`, `Reasoning{SummaryText?, Opaque: OpaqueCarrier?}`, `Compaction{OpaqueCarrier}`, `Refusal{JsonText}`, `ToolAddition/ToolRemoval/ToolReference{Name}`; any part may carry `CacheHint` |
@@ -150,8 +151,12 @@ strings with a versioned prefix and decode back to Responses `reasoning`/`compac
 
 Each kind is encoded in the OpenAI dialect `{error:{message,type,param,code}}` or the Anthropic
 dialect `{type:"error",error:{type,message}}`, and stream errors use each protocol's error event.
-The dialect is chosen from the request path (`isMessagesPath`). The status-code table in
-parity-matrix.md is binding.
+The dialect is chosen by path only through `ErrorDialect.ForPath(PathString)` — equal to
+`isMessagesPath(normalizeRequestPathname(path))` (one trailing slash normalized;
+`/v1/messages` and `/v1/messages/count_tokens` are Anthropic, every other path OpenAI) — and the
+Anthropic encoder prepends top-level `"type":"error"` only when the body does not already carry a
+top-level `type` key (so a typed upstream error is not double-wrapped). `upstreamErrorType` covers
+401/403 explicitly (`upstream_error`). The status-code table in parity-matrix.md is binding.
 
 ## 4. Wire selection and fidelity
 
@@ -186,6 +191,8 @@ facts are kept separate, and the selector consults both.
    - `{type, schema, name}` is `Exact` after the `name` reduction patch (ghc-proxy
      `reduceOutputFormatForNativeMessages`).
    - A format carrying `description` or `strict` is `Unsupported`.
+   - `format: null` is absent when gating the decision (the wire validator rejects it with
+     `invalid_type`; the decision treats a direct `null` input as absent).
    - Native Messages is ineligible for any structured output when the model lacks
      `structured_outputs`, is in `MODELS_BLOCKING_NATIVE_STRUCTURED_OUTPUT`, or is in
      `MODELS_REJECTING_OUTPUT_CONFIG` (ghc-proxy `supportsOutputConfig`: op 3 of
@@ -228,12 +235,12 @@ ships the candidate if the probe accepts it and the fallback otherwise, and reco
 
 | Wire / target | Version signal | Candidate | Fallback (ghc-proxy) | Probe at |
 |---|---|---|---|---|
-| Chat, Responses, Messages on Copilot | `X-GitHub-Api-Version` (all generative calls) | deferred: probe P-V moves to 0006 activation (operator Q2, 2026-12-17); generative POSTs stay on `2025-04-01`, models listing on `2026-08-01` | `2025-04-01` (`api-config.ts:20`); models listing `2026-08-01` | 0006 activation |
+| Chat, Responses, Messages on Copilot | `X-GitHub-Api-Version` (all generative calls) | deferred (0006, 2026-12-17), fallback in effect: probe P-V is deferred by operator Q2; generative POSTs stay on `2025-04-01`, models listing on `2026-08-01` | `2025-04-01` (`api-config.ts:20`); models listing `2026-08-01` | 0006c (after probe) |
 | Chat, Responses (OpenAI bodies) | none: unversioned, current field names only | - | - | - |
-| Messages on Copilot | `anthropic-version` | `2026-10-21` | header not sent | 0006 |
+| Messages on Copilot | `anthropic-version` | `2026-10-21` | deferred (0006, 2026-12-17), fallback in effect: no header is sent | 0006c (after probe P-M) |
 | Messages on M365 | `anthropic-version` | `2026-10-21` | `2023-06-01` (`m365-upstream.ts:17`) | 0019b |
 | Messages, Responses on M365 | `X-Llm-Api-Version` | newest value the M365 gateway documents at activation | `2026-10-16` (`m365-upstream.ts:18`) | 0019b |
-| Messages (either target), per request | `anthropic-version` fallback | - | a request with a `document` block in an `assistant` turn is sent with the target's fallback version, and the `2026-10-21` actions below do not apply to it | 0006 / 0019b |
+| Messages (either target), per request | `anthropic-version` fallback | - | deferred (0006, 2026-12-17), fallback in effect: no `2026-10-21` actions run; the document-version fallback arrives with 0006c / 0019b | 0006c / 0019b |
 
 An inbound client `anthropic-version` is accepted with any value and never forwarded (ghc-proxy
 forwards only `anthropic-beta`); the body is upgraded to current names as for every client.
@@ -275,7 +282,7 @@ action:
 | Responses | MCP tool `connector_id` (`tools[*]` with `type: "mcp"`) | 400 | deprecated "for models released after September 1, 2026" in favor of `server_url`/`tunnel_id`, which address a different thing, so no equivalent; semantic (selects the server). Goal 0008 re-checks at activation whether Copilot needs it | forwarded (delta `deprecated-dropped`) |
 | Responses | `prompt_cache_retention` | drop+count | "Use `prompt_cache_options.ttl` instead", but retention is a maximum and `ttl` a minimum, so not equivalent; Copilot does not need it | forwarded (delta `deprecated-dropped`) |
 | Responses | `prompt` (saved prompts, shut down 2026-11-30) | 400 | semantic: it carries the instructions | forwarded (delta `deprecated-dropped`) |
-| Messages | top-level `output_format` (structured-outputs beta) | upgrade | `output_config.format`, merged into an existing `output_config`; an existing `output_config.format` wins | forwarded |
+| Messages | top-level `output_format` (structured-outputs beta) | upgrade | `output_config.format`, merged into an existing `output_config`; an existing `output_config.format` wins. Citation (fetched 2026-12-17): the Anthropic Messages API reference (`platform.claude.com/docs/en/api/messages/create`) documents only `output_config.format`; `output_format` is absent from the API and survives only as an SDK helper argument that sends it as `output_config.format` (structured-outputs page) | forwarded |
 | Messages (target on `2026-10-21` only) | `temperature`, `top_p`, `top_k` | drop+count | removed in that version, no equivalent | forwarded |
 | Messages (target on `2026-10-21` only) | non-empty `citations` on `user` text blocks, direct or inside `search_result` | drop+count | rejected in that version, no equivalent | forwarded |
 
@@ -298,7 +305,7 @@ transform is a design change.
 | `SetAtPath(path, value)` | insert or replace a value (constant or computed from `RequestFacts`) |
 | `RemoveAtPath(path, when?)` | remove a property / element; `when` is optional: `null` (only when the value is `null`) or a predicate id from the table below |
 | `RenameKey(path, newName)` | move a value to a sibling key, keeping the value |
-| `ProjectObject(path, allowedKeys)` | keep only listed keys of the object(s) at `path` (wildcard array segments allowed) |
+| `ProjectObject(path, allowedKeys, when?)` | keep only listed keys of the object(s) at `path` (wildcard array segments allowed); `when` is an optional predicate so the projection applies only to matching values |
 | `RemoveArrayElementsWhere(path, predicateId)` | remove elements whose index the facts scan marked |
 | `ReplaceSubtree(path, producerId)` | replace a subtree with bytes produced from the buffered original subtree and any other subtree span the facts scan recorded (the request buffer is contiguous, so this stays one forward pass) |
 | `RewriteString(path, transformId)` | rewrite a string value |
@@ -325,9 +332,10 @@ Named predicates (`RemoveArrayElementsWhere`, or `RemoveAtPath ... when <predica
 
 | Predicate | Matches |
 |---|---|
-| `messages_placeholder_thinking` | thinking blocks that are only placeholders or encoded Responses state |
+| `messages_placeholder_thinking` | assistant array-content `thinking` blocks that are placeholders or encoded Responses state: keep only when `thinking` is a non-empty string other than `Thinking...` and `signature` is a non-empty string with no `@` and no `cm1#` prefix; an assistant message emptied by this filter is kept with `content: []` |
+| `messages_cache_control_extra_keys` | (`ProjectObject when`) a truthy `cache_control` object that has a key other than `type` (JS truthiness and `Object.keys`: `{ttl}` matched, string and `[]` kept, non-empty array matched) |
 | `responses_unresolvable_item` | `item_reference` items and orphan `function_call_output` items |
-| `subagent_marker_emptied` | elements whose text is empty after marker stripping, plus originally-empty Chat content (`""`, `[]`, all-`""` text parts) and `user` messages with `content: null`: Chat messages (unless they carry non-empty `tool_calls`), Chat content parts, Messages messages and content blocks, `system` blocks, Responses `input` items and their content parts |
+| `subagent_marker_emptied` | elements whose text is empty after marker stripping, plus originally-empty Chat content (`""`, `[]`, all-`""` text parts) and `user` messages with `content: null`: Chat messages (unless they carry non-empty `tool_calls`), Chat content parts, Messages messages and content blocks, `system` blocks, Responses `input` items and their content parts. Messages order: the thinking filter runs after the marker strip, and an assistant message emptied by the thinking filter is kept with `content: []` |
 | `responses_before_latest_compaction` | `input` items before the latest compaction item (`responsesApiAutoCompactInput`) |
 | `messages_user_text_citations` | (`RemoveAtPath when`) non-empty `citations` on a `text` block in a `user` message, directly or inside a `search_result` block |
 | `current_spelling_present` | (`RemoveAtPath when`) a deprecated key whose current spelling is also present and non-null in the same object |
@@ -335,7 +343,13 @@ Named predicates (`RemoveArrayElementsWhere`, or `RemoveAtPath ... when <predica
 | `chat_delta_role_dropped` | (`RemoveAtPath when`) a stream `delta.role` that is `null`, `false`, `0`, `""` or `"developer"` (arrays, objects, `true` and other strings are truthy and kept) |
 | `falsy` | (`RemoveAtPath when`) a JavaScript-falsy JSON value: `null`, `false`, `0` or `""`; arrays (including `[]`) and objects are truthy |
 
-Named transforms (`RewriteString`): `subagent_marker_strip`.
+Named transforms (`RewriteString`): `subagent_marker_strip` only; `RewriteString` has no model-aware
+transform (a computed value such as the effort clamp is a plan-time `SetAtPath`). Unlisted
+predicate/producer/transform members, and the additional vocabulary members added by later goals,
+throw `NotSupportedException` from their dispatch default arms; predicate/producer dispatch lives
+outside `JsonRewriteEngine.cs` (`JsonRewritePredicates.cs` plus per-family files) with one declared
+facts-marked predicate set (initially empty; a member joins it in the PR that adds its `MarkPath`
+caller).
 
 **Ops on producer output.** An op whose path lies inside a `ReplaceSubtree` target (or a key that
 `RenameKey` moved into place) is applied to the producer's buffered output, in list order. Examples:
@@ -522,44 +536,89 @@ content type does not. `stream: false` + an SSE body fails JSON parsing with `50
   Response-side projection drops are not counted as `lossy_field_ignored`.
 
 `CopilotMessagesWire`. This list reproduces the native strategy, `sanitize.ts`, `native-messages.ts`
-and `createMessages`.
+and `createMessages` in ghc-proxy's order (goal 0006).
 
 Request ops:
 
-0. Legacy upgrade (decision 15), first: `ReplaceSubtree messages_output_format_to_output_config`
-   (on `output_config` when present, else on `output_format` after
-   `RenameKey output_format -> output_config`), then `RemoveAtPath output_format` if it remains.
-   On a `2026-10-21` target only, `RemoveAtPath temperature|top_p|top_k` (`drop+count`). Because
-   the facts scan already reported the format as `output_config.format`, section 4 gates and op 3
-   apply to it (a legacy `name` is stripped; `MODELS_REJECTING_OUTPUT_CONFIG` models are not
-   native). `max_tokens` is the current Messages name and is kept.
-1. `RemoveArrayElementsWhere messages_placeholder_thinking`.
-2. When the model advertises adaptive thinking: `messages_thinking_to_adaptive`, plus a computed
-   `SetAtPath output_config.effort` from `budget_tokens` (>= 24000 high, >= 8000 medium, else low)
-   unless the caller set one.
-3. `output_config`:
-   - removed entirely for the `MODELS_REJECTING_OUTPUT_CONFIG` quirk set;
-   - otherwise a null/no-op effort is removed and an unsupported effort is replaced by the
-     highest advertised;
-   - `RemoveAtPath output_config.format.name`.
-4. `RemoveAtPath top_p` when `temperature` is also present.
-5. `ClampNumber max_tokens <= limits.max_output_tokens`.
-6. `RemoveAtPath citations`; `messages_search_result_flatten` on mixed tool results.
-7. `ProjectObject cache_control -> {type}` at exactly `system[*]`, `messages[*]`,
-   `messages[*].content[*]` and `tools[*]`. Blocks nested in `tool_result.content` keep their
-   `cache_control` unchanged (ghc-proxy `sanitizeCacheControl`).
-8. `RewriteString subagent_marker_strip`, then `RemoveArrayElementsWhere subagent_marker_emptied`
-   on `system`, `messages[*].content` and `messages`, and `RemoveAtPath system` if that empties it.
+0. **Legacy upgrade (decision 15), first.** `output_format` present and non-null:
+   - no `output_config`: `ReplaceSubtree messages_output_format_to_output_config` (producer writes
+     `output_config: {format: <output_format>}` from the recorded raw span) then
+     `RemoveAtPath output_format`. `RenameKey output_format -> output_config` alone is wrong
+     because the format sits under `format`;
+   - `output_config` present without a non-null `format`: the producer merges `format` into the
+     existing object, keeping its other keys, then `RemoveAtPath output_format`;
+   - `output_config.format` present and non-null: it wins and
+     `RemoveAtPath output_format when current_spelling_present` removes the legacy copy
+     (`current_spelling_present` checks the nested `output_config.format` spelling; design edit).
+   Effect `deprecated_field_upgraded:output_format`; a `null` `output_format` is removed and
+   counted `lossy_field_ignored:output_format`. The scanner reports the effective format as
+   `output_config.format`, so section B eligibility, op 4 and format reduction see it. No
+   `2026-10-21` target actions run (version table: Copilot stays on no header).
+0a. **Model write-back.** `SetAtPath model <ResolvedModel>` when the resolved id differs from the
+   sent one (same op as `CopilotChatPatchPlan`; family-mapped ids use the same path). No effect is
+   counted; `ModelResolutionResult.Reason` carries the trace.
+1. **Marker strip and emptied removal.** `RewriteString subagent_marker_strip` on `system`,
+   `system[*].text`, string `messages[*].content` and `messages[*].content[*].text`; then
+   `RemoveArrayElementsWhere subagent_marker_emptied` on `system`, `messages[*].content` and
+   `messages`, and `RemoveAtPath system` when emptied. Emptied text blocks, messages whose content
+   becomes `""` or `[]`, originally-empty messages of any role (system role included), and an
+   emptied or empty `system` are removed. The first marker in document order supplies the context.
+2. **Adaptive thinking.** Only when `thinking.type == "enabled"` and the model advertises
+   `adaptive_thinking`: `ReplaceSubtree thinking messages_thinking_to_adaptive` (`{type:"adaptive"}`).
+   When `output_config.effort` is null or absent and `SupportsOutputConfig`, a plan-time
+   `SetAtPath output_config.effort` derives `high` (`budget_tokens >= 24000`), `medium`
+   (`>= 8000`) or `low`, creating `output_config` if needed. Effect `messages.thinking_adapted`.
+3. **Thinking filter.** `RemoveArrayElementsWhere messages[*].content messages_placeholder_thinking`
+   (assistant array content only; keep rule on the predicate row). Effect
+   `messages.thinking_blocks_filtered:<n>`; an assistant message emptied by this op is kept with
+   `content: []`.
+4. **`output_config`.** (`sanitizeOutputConfig` then `reduceOutputFormatForNativeMessages`)
+   - `RemoveAtPath output_config` when the model is in `RejectingOutputConfig`;
+   - `effort` null or absent: remove `output_config` when it has no non-null `format`; otherwise
+     remove only `output_config.effort` if present;
+   - otherwise an unadvertised `effort` is replaced by the highest-ranked advertised one through a
+     plan-time `SetAtPath output_config.effort <value>` (no new `RewriteString` member);
+   - `RemoveAtPath output_config.format.name` (remaining `type`, `schema` kept; eligibility already
+     excluded `description`/`strict`). Effects `messages.output_config_sanitized`,
+     `messages.output_format_reduced`.
+5. **Exclusive sampling.** `RemoveAtPath top_p` when `temperature` is present (any value). Effect
+   `messages.sampling_filtered`; the runner logs one `[LoggerMessage]` warning with the two numeric
+   values.
+6. **`cache_control`.** `ProjectObject <path>.cache_control -> {type}` at exactly `system[*]`,
+   `messages[*]`, `messages[*].content[*]` and `tools[*]` with `when =
+   messages_cache_control_extra_keys` (truthy object with a key other than `type`); blocks nested in
+   `tool_result.content` are untouched. Effect `messages.cache_control_sanitized:<n>`.
+7. **Output clamp.** `ClampNumber max_tokens max: limits.max_output_tokens` when the limit is a
+   number. Effect `messages.output_tokens_lowered`; warning log as op 5.
+8. **Native sanitizer.** `RemoveAtPath citations` (top level, any value; counted
+   `lossy_field_ignored:citations`), then
+   `ReplaceSubtree messages[*].content[*].content messages_search_result_flatten` on user and
+   assistant `tool_result`/`mcp_tool_result` blocks whose array content mixes `search_result` with
+   another type (count `lossy_search_result_flattened`; raw fallback text per 0005).
 
-Headers:
+Headers (`InitiatorResolution.BuildMessagesHeaders`): `X-Initiator: agent` always; there are no Chat
+defaults (`X-Interaction-Type` and `X-Interaction-Id` are sent only from the client/marker);
+`X-Agent-Task-Id`, `X-Parent-Agent-Id`, `X-Client-Session-Id`, `X-Client-Machine-Id` follow the
+shared absent-vs-empty rules; no `copilot-vision-request`; `anthropic-beta` is split on `,`,
+trimmed, empty entries dropped, `context-<n>[km]-*` and `mid-conversation-system-YYYY-MM-DD`
+removed and survivors joined with `,` (no header when empty); no `anthropic-version` (deferred, no
+header sent; an inbound client `anthropic-version` or `x-api-key` is never forwarded); static
+`x-github-api-version: 2025-04-01` profile header.
 
-- `X-Initiator: agent`, always (ghc-proxy hardcodes it for `/v1/messages`). The marker still
-  supplies `X-Interaction-Type`, `X-Agent-Task-Id` and `X-Client-Session-Id` as above.
-- `HeaderRemove`/`HeaderSet anthropic-beta` with unsupported betas stripped.
-- `anthropic-version` per the version table in section 4 (client value never forwarded).
-- The header profile.
+Response handling: `stream:false` + non-JSON 2xx body -> `500 type:"error"`; any non-stream JSON
+value is copied verbatim when it parses (delta `messages-response-bytes`); `stream:true` + JSON
+body -> `200 text/event-stream` (`Cache-Control: no-cache`) with an empty body; `stream:false` + SSE
+body -> `500 JSON parse error`. Non-2xx upstream responses go through the shared terminal mapping
+(`UpstreamFailureException` / `ProxyErrorMapping`, diagnostics copied) in both dialects.
 
-Frame ops: none (events forwarded raw).
+Frame ops: none (no per-frame JSON patch). Frames are parsed with the `fetch-event-stream` field
+rule (`SseFieldRule.FetchEventStream`: field value starts after the colon and whole leading JS `\s`
+run is stripped, trailing whitespace kept, colon-less lines ignored, exact field names, comments
+skipped, multiple `data:` lines joined with `\n`) and re-framed per Elysia `sse()`: only `event`
+and `data` are kept (`id`/`retry` dropped), data-less events emit `data: \n\n`, an empty/falsy
+`event` emits no `event:` line, and each `data` line is written as its own `data: ` line (one data
+line per original line, delta `messages-sse-multiline`). A mid-stream upstream read error ends the
+stream after the frames already sent, with no error event.
 
 `CopilotResponsesWire`.
 
@@ -643,6 +702,18 @@ terminal event, as in ghc-proxy.
   the verbatim message for `custom` entries; non-custom zod message text is not asserted. The same
   integrity rule covers `bench/scenarios/s1/upstream.chat.{json,oracle.json,meta.json}`.
   `deprecated-field-guard` never scans `*.oracle.*` files (the oracle writes `max_tokens`).
+- Messages oracle fixtures (Goal 0006) follow the same layout under
+  `Fixtures/CopilotMessagesWire/<case>.in.json`, `.oracle.json`, `.out.messages.json`,
+  `.meta.json`; response cases under `Fixtures/CopilotMessagesWire/response/`; validation cases
+  under `Fixtures/AnthropicMessagesProtocol/invalid/`; route-level error cases under
+  `tests/Ghcp.HostTests/Fixtures/ErrorDialect/<case>.{request,upstream,oracle,expected}.json`; model
+  resolution under `Fixtures/ModelResolution/claude-family.oracle.json`. No Messages expected
+  upstream fixture or capture carries `output_format` (`*.out.messages.json`,
+  `bench/scenarios/**/upstream.messages.json`); the same integrity rule covers
+  `bench/scenarios/s3|s4/upstream.messages.{json,oracle.json,meta.json}`. SSE files compared as
+  event lists omit `id` (neither side forwards one); `messages-sse-multiline` is the listed delta.
+  Route-level error fixtures assert status, dialect, `type` and non-empty `message` for runtime
+  exception text (delta `runtime-error-message`).
 - Round-trip property: for each protocol P, `encode_P(decode_P(x))` is JSON-equivalent to `x`
   for the "exact" fixture set.
 - Cross-protocol tests are generated, not hand-written per pair: the same canonical scenarios

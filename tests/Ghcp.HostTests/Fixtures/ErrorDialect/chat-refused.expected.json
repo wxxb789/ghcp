@@ -1,0 +1,12 @@
+{
+  "status": 500,
+  "contentType": "application/json",
+  "headers": {},
+  "body": "{\"error\":{\"message\":\"\",\"type\":\"error\"}}",
+  "deltas": [
+    {
+      "id": "runtime-error-message",
+      "patch": []
+    }
+  ]
+}

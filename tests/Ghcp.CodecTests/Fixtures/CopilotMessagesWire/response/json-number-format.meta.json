@@ -1,0 +1,11 @@
+{
+  "requestStream": false,
+  "upstreamKind": "json",
+  "clientStatus": 200,
+  "expectedContentType": "application/json",
+  "sources": [
+    "src/routes/messages/strategies/native-messages.ts:114-125",
+    "src/lib/execution-strategy.ts:31-144"
+  ],
+  "deltas": []
+}

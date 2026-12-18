@@ -79,26 +79,26 @@ public sealed class CopilotChatPatchPlan
     private static readonly JsonRewriteOp[] NullRemovalOps =
         NullableRemovedKeys.Select(static key => JsonRewriteOp.RemoveAtPath(key, JsonPatchPredicate.Null)).ToArray();
     private static readonly JsonRewriteOp ProjectMessages =
-        JsonRewriteOp.ProjectObject("messages[*]", "role", "content", "tool_calls", "tool_call_id");
+        JsonRewriteOp.ProjectObject("messages[*]", ["role", "content", "tool_calls", "tool_call_id"]);
     private static readonly JsonRewriteOp RemoveEmptyToolCalls =
         JsonRewriteOp.RemoveAtPath("messages[*].tool_calls", JsonPatchPredicate.ChatEmptyToolCalls);
     private static readonly JsonRewriteOp ReplaceContentNormalize =
         JsonRewriteOp.ReplaceSubtree("messages[*].content", JsonSubtreeProducer.ChatMessageContentNormalize);
     private static readonly JsonRewriteOp ProjectContentParts =
-        JsonRewriteOp.ProjectObject("messages[*].content[*]", "type", "text", "image_url");
+        JsonRewriteOp.ProjectObject("messages[*].content[*]", ["type", "text", "image_url"]);
     private static readonly JsonRewriteOp ProjectImageUrl =
-        JsonRewriteOp.ProjectObject("messages[*].content[*].image_url", "url", "detail");
+        JsonRewriteOp.ProjectObject("messages[*].content[*].image_url", ["url", "detail"]);
     private static readonly JsonRewriteOp ProjectToolCalls =
-        JsonRewriteOp.ProjectObject("messages[*].tool_calls[*]", "id", "type", "function");
+        JsonRewriteOp.ProjectObject("messages[*].tool_calls[*]", ["id", "type", "function"]);
     private static readonly JsonRewriteOp ProjectToolCallFunction =
-        JsonRewriteOp.ProjectObject("messages[*].tool_calls[*].function", "name", "arguments");
+        JsonRewriteOp.ProjectObject("messages[*].tool_calls[*].function", ["name", "arguments"]);
     private static readonly JsonRewriteOp ReplaceStop =
         JsonRewriteOp.ReplaceSubtree("stop", JsonSubtreeProducer.ChatStopToArray);
     private static readonly JsonRewriteOp ReplaceTools =
         JsonRewriteOp.ReplaceSubtree("tools[*]", JsonSubtreeProducer.ChatToolNormalize);
     private static readonly JsonRewriteOp ReplaceToolChoice =
         JsonRewriteOp.ReplaceSubtree("tool_choice", JsonSubtreeProducer.ChatToolChoiceNormalize);
-    private static readonly JsonRewriteOp ProjectResponseFormat = JsonRewriteOp.ProjectObject("response_format", "type");
+    private static readonly JsonRewriteOp ProjectResponseFormat = JsonRewriteOp.ProjectObject("response_format", ["type"]);
     private static readonly JsonRewriteOp RemoveThinkingBudget = JsonRewriteOp.RemoveAtPath("thinking_budget");
     private static readonly JsonRewriteOp SetStreamOptions =
         JsonRewriteOp.SetAtPath("stream_options", StreamIncludeUsageValue);

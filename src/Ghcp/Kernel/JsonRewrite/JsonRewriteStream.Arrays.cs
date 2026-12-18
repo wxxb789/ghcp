@@ -15,6 +15,7 @@ internal sealed partial class JsonRewriteStream
         bool parentAssistantWithToolCalls)
     {
         _ = parentAssistantWithToolCalls;
+        _objectKinds[depth] = 0;
         ArrayEntry[] entries = ArrayPool<ArrayEntry>.Shared.Rent(16);
         int count = 0;
         try
@@ -30,6 +31,10 @@ internal sealed partial class JsonRewriteStream
                 else if (PathEntryNameEquals(_path[depth - 1], "content"))
                 {
                     target = ArrayTarget.Content;
+                }
+                else if (PathEntryNameEquals(_path[depth - 1], "system"))
+                {
+                    target = ArrayTarget.System;
                 }
             }
 
@@ -340,7 +345,10 @@ internal sealed partial class JsonRewriteStream
             JsonPatchPredicate.Falsy => IsJsFalsyRaw(current),
             JsonPatchPredicate.ChatDeltaRoleDropped => IsNullOrFalsyStringOrDeveloperRaw(current),
             JsonPatchPredicate.SubagentMarkerEmptied => EvaluateMarkerEmptiedDom(target, current),
-            _ => _facts is not null && _facts.IsArrayElementRemoved(arrayPath, predicate, entry.OriginalIndex),
+            JsonPatchPredicate.MessagesPlaceholderThinking => EvaluatePlaceholderThinkingDom(current),
+            _ when JsonRewritePredicates.IsFactsMarked(predicate) =>
+                _facts is not null && _facts.IsArrayElementRemoved(arrayPath, predicate, entry.OriginalIndex),
+            _ => throw JsonRewritePredicates.Unsupported(predicate),
         };
     }
 
@@ -389,7 +397,7 @@ internal sealed partial class JsonRewriteStream
             return false;
         }
 
-        if (target == ArrayTarget.Content)
+        if (target is ArrayTarget.Content or ArrayTarget.System)
         {
             var reader = new Utf8JsonReader(value.Span, ReaderOptions);
             if (!reader.Read() || reader.TokenType != JsonTokenType.StartObject)
@@ -471,10 +479,16 @@ internal sealed partial class JsonRewriteStream
 
         return target switch
         {
-            ArrayTarget.Messages => JsonRewriteEngine.IsMarkerEmptiedMessage(parsed.Root!),
-            ArrayTarget.Content => JsonRewriteEngine.IsEmptyTextPart(parsed.Root!),
+            ArrayTarget.Messages => JsonRewritePredicates.IsMarkerEmptiedMessage(parsed.Root!),
+            ArrayTarget.Content or ArrayTarget.System => JsonRewritePredicates.IsEmptyTextPart(parsed.Root!),
             _ => false,
         };
+    }
+
+    private static bool EvaluatePlaceholderThinkingDom(ReadOnlyMemory<byte> value)
+    {
+        JsonRewriteParseResult parsed = JsonRewriteParser.Parse(value, rejectDuplicateKeys: false);
+        return parsed.Success && JsonRewriteMessagesPredicates.IsPlaceholderThinking(parsed.Root!);
     }
 
     private static bool IsJsFalsyRaw(ReadOnlyMemory<byte> value)

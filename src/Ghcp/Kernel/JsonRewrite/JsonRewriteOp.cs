@@ -21,6 +21,8 @@ public sealed class JsonRewriteOp
 
     public string[]? AllowedKeys { get; private init; }
 
+    public JsonPatchPredicate When { get; private init; }
+
     public JsonSubtreeProducer Producer { get; private init; }
 
     public JsonStringTransform Transform { get; private init; }
@@ -42,8 +44,11 @@ public sealed class JsonRewriteOp
     public static JsonRewriteOp RenameKey(string path, string newName) =>
         new(JsonRewriteOpKind.RenameKey, JsonPath.Parse(path)) { NewName = newName };
 
-    public static JsonRewriteOp ProjectObject(string path, params string[] allowedKeys) =>
-        new(JsonRewriteOpKind.ProjectObject, JsonPath.Parse(path)) { AllowedKeys = allowedKeys };
+    public static JsonRewriteOp ProjectObject(
+        string path,
+        string[] allowedKeys,
+        JsonPatchPredicate when = JsonPatchPredicate.None) =>
+        new(JsonRewriteOpKind.ProjectObject, JsonPath.Parse(path)) { AllowedKeys = allowedKeys, When = when };
 
     public static JsonRewriteOp RemoveArrayElementsWhere(string path, JsonPatchPredicate predicate) =>
         new(JsonRewriteOpKind.RemoveArrayElementsWhere, JsonPath.Parse(path)) { Predicate = predicate };

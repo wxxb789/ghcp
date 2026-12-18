@@ -180,7 +180,7 @@ public sealed partial class CopilotBearerSource : IUpstreamBearerSource, IAsyncD
     {
         lock (_gate)
         {
-            return _current ?? throw new InvalidOperationException("the Copilot bearer source is not initialized");
+            return _current ?? throw new CopilotBearerUnavailableException("Copilot token not found");
         }
     }
 

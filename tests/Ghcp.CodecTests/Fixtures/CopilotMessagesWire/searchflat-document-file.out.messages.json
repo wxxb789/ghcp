@@ -1,0 +1,1 @@
+{"model":"claude-opus-5.5","max_tokens":100,"messages":[{"role":"user","content":[{"type":"tool_result","tool_use_id":"tu-1","content":[{"type":"text","text":"[search result]\nTitle: Title\nSource: src\nContent:\nbody part\n\n[document: application/pdf]\n\n[document: file_1]"}]}]}]}

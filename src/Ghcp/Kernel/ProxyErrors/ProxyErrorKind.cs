@@ -2,6 +2,13 @@ namespace Ghcp.Kernel.ProxyErrors;
 
 public enum ProxyErrorKind
 {
-    Internal,
     InvalidRequest,
+    LocalRefusal,
+    MisdirectedHost,
+    NotFound,
+    QueueFull,
+    Timeout,
+    TranslationFailure,
+    UpstreamError,
+    Internal,
 }

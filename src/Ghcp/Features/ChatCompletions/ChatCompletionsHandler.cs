@@ -1,6 +1,7 @@
 using System.Buffers;
 using System.IO.Pipelines;
 using Ghcp.Features.GenerativePipeline;
+using Ghcp.Features.OpenAiChatProtocol;
 using Ghcp.Kernel.ProxyErrors;
 using Ghcp.Kernel.Wire;
 
@@ -62,17 +63,25 @@ public sealed class ChatCompletionsHandler
                 buffer.AsMemory(0, length),
                 context.RequestAborted);
         }
-        catch (ProxyErrorException ex)
+        catch (OperationCanceledException) when (context.RequestAborted.IsCancellationRequested)
         {
-            await WriteFailureAsync(context, ex.Error);
+            // Client abort: the connection is gone; write nothing.
         }
-        catch (BadHttpRequestException ex)
+        catch (Exception ex)
         {
-            await WriteFailureAsync(context, ProxyError.InvalidRequest(ex.StatusCode, ex.Message));
-        }
-        catch (Exception ex) when (ex is HttpRequestException or IOException)
-        {
-            await WriteFailureAsync(context, ProxyError.Internal(ex.Message));
+            ProxyError? error = ProxyErrorMapping.Map(ex, context.RequestAborted.IsCancellationRequested);
+            if (error is null)
+            {
+                return;
+            }
+
+            if (context.Response.HasStarted)
+            {
+                context.Abort();
+                return;
+            }
+
+            await OpenAiErrorEncoder.WriteAsync(context, error);
         }
         finally
         {
@@ -83,14 +92,4 @@ public sealed class ChatCompletionsHandler
         }
     }
 
-    private static async Task WriteFailureAsync(HttpContext context, ProxyError error)
-    {
-        if (context.Response.HasStarted)
-        {
-            context.Abort();
-            return;
-        }
-
-        await ChatCompletionsErrorEncoder.WriteAsync(context, error);
-    }
 }

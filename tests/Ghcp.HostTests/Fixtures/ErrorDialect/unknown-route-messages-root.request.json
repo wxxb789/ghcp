@@ -1,0 +1,8 @@
+{
+  "method": "GET",
+  "path": "/messages",
+  "headers": {
+    "content-type": "application/json"
+  },
+  "body": null
+}
