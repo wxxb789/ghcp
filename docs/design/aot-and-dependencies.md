@@ -289,6 +289,10 @@ field pins pnpm): `svelte` 5.x, `vite`, `@sveltejs/vite-plugin-svelte`, `typescr
     stops at the pinned length + 1: an entry whose declared `ZipArchiveEntry.Length` or actual inflated
     length differs from the pin is refused before/without a hash, and no file is left behind. Nothing
     else from the package (managed assemblies, other runtimes) is written to disk.
+    Every transport or body failure of the package fetch is classified into one stable,
+    non-localized cause, `could not read package: <kind>` (`length-mismatch`, `connection-reset`,
+    `timeout`, `http-status`, `tls`, `connection`, `limit`, `redirect`), with the raw exception kept
+    only as the inner exception; the nupkg hash mismatch keeps the cause `nupkg pin mismatch`.
   - *Verify*:
     1. The nupkg SHA-256 pin.
     2. The extracted file's SHA-256 pin.

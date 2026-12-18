@@ -63,7 +63,7 @@ public sealed class MsalRuntimeInstallTests
             }
             else
             {
-                AssertUnavailable(run.Output, "SSL", "certificate", "TLS");
+                AssertUnavailable(run.Output, "could not read package: tls");
                 await AssertNoArtifacts(FinalPath(home, pin));
                 await Assert.That(mock.Feed.Snapshot().Count).IsEqualTo(0);
             }
@@ -131,7 +131,32 @@ public sealed class MsalRuntimeInstallTests
                 packageHash, trustNotice: true, ct: ct);
 
             await Assert.That(run.Exit).IsEqualTo(1);
-            AssertUnavailable(run.Output, "length mismatch", "truncated", "could not read", "net_http");
+            AssertUnavailable(run.Output, "could not read package: length-mismatch");
+            await Assert.That(run.Notices.Count).IsEqualTo(1);
+            await Assert.That(run.Notices[0].Sequence).IsEqualTo(0);
+            await AssertNoArtifacts(FinalPath(home, pin));
+        }
+        finally
+        {
+            WindowsTestDirectory.Delete(home);
+        }
+    }
+
+    [Test, RunOn(OS.Windows), Timeout(10_000)]
+    public async Task InstallCliResetFailureExitsOneWithUnavailableAndLeavesNoFile(CancellationToken ct)
+    {
+        await using var mock = new NuGetMockFixture();
+        (MsalRuntimePins.Entry pin, string packageHash) = await StartSyntheticAsync(
+            mock, tls: false, reset: true, ct: ct);
+        string home = WindowsTestDirectory.New();
+        try
+        {
+            InstallRun run = await RunInstallAsync(
+                home, new Dictionary<string, string>(StringComparer.Ordinal), mock, tls: false, pin,
+                packageHash, trustNotice: true, ct: ct);
+
+            await Assert.That(run.Exit).IsEqualTo(1);
+            AssertUnavailable(run.Output, "could not read package: connection-reset");
             await Assert.That(run.Notices.Count).IsEqualTo(1);
             await Assert.That(run.Notices[0].Sequence).IsEqualTo(0);
             await AssertNoArtifacts(FinalPath(home, pin));
@@ -332,7 +357,7 @@ public sealed class MsalRuntimeInstallTests
             else
             {
                 await Assert.That(run.Exit).IsEqualTo(1);
-                AssertUnavailable(run.Output, "redirect refused");
+                AssertUnavailable(run.Output, "could not read package: redirect");
                 await AssertNoArtifacts(FinalPath(home, pin));
                 if (scenario == "fourth")
                 {
@@ -410,6 +435,7 @@ public sealed class MsalRuntimeInstallTests
         string? redirectScheme = null,
         string? redirectHost = null,
         bool truncate = false,
+        bool reset = false,
         CancellationToken ct = default)
     {
         (byte[] package, MsalRuntimePins.Entry pin, string hash) = SyntheticMsalPackage.Create();
@@ -425,6 +451,7 @@ public sealed class MsalRuntimeInstallTests
             NuGetRedirectScheme = redirectScheme,
             NuGetRedirectHost = redirectHost,
             NuGetTruncate = truncate,
+            NuGetReset = reset,
         }, tls: tls, ct: ct);
         return (pin, hash);
     }
@@ -511,7 +538,7 @@ public sealed class MsalRuntimeInstallTests
         }
     }
 
-    private static void AssertUnavailable(string output, params string[] causeHints)
+    private static void AssertUnavailable(string output, string expectedCause)
     {
         using JsonDocument document = JsonDocument.Parse(output);
         JsonElement root = document.RootElement;
@@ -521,9 +548,10 @@ public sealed class MsalRuntimeInstallTests
         }
 
         string cause = root.GetProperty("cause").GetString() ?? "";
-        if (!causeHints.Any(hint => cause.Contains(hint, StringComparison.OrdinalIgnoreCase)))
+        if (!string.Equals(cause, expectedCause, StringComparison.Ordinal))
         {
-            throw new InvalidOperationException("unexpected failure cause: " + output);
+            throw new InvalidOperationException(
+                $"unexpected failure cause: expected '{expectedCause}', got '{cause}': {output}");
         }
     }
 

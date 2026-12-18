@@ -1,4 +1,6 @@
 using System.Net;
+using System.Net.Sockets;
+using System.Security.Authentication;
 using System.Security.Cryptography;
 
 namespace Ghcp.Platform.Windows;
@@ -13,24 +15,101 @@ internal sealed class MsalRuntimeDownload(
     string packageHash = MsalRuntimePins.PackageSha256,
     int limit = 64 * 1024 * 1024)
 {
+    internal const string FailurePrefix = "could not read package: ";
+    internal const string KindLengthMismatch = "length-mismatch";
+    internal const string KindConnectionReset = "connection-reset";
+    internal const string KindTimeout = "timeout";
+    internal const string KindHttpStatus = "http-status";
+    internal const string KindTls = "tls";
+    internal const string KindConnection = "connection";
+    internal const string KindLimit = "limit";
+    internal const string KindRedirect = "redirect";
+
     internal static bool IsNuGetRedirect(Uri uri) =>
         uri.IsAbsoluteUri && uri.Scheme == Uri.UriSchemeHttps &&
         (uri.IdnHost.Equals("nuget.org", StringComparison.OrdinalIgnoreCase) ||
             uri.IdnHost.EndsWith(".nuget.org", StringComparison.OrdinalIgnoreCase));
+
+    internal static string Classify(Exception exception)
+    {
+        bool reset = false;
+        bool ended = false;
+        bool tls = false;
+        bool timeout = false;
+        bool status = false;
+        for (Exception? current = exception; current is not null; current = current.InnerException)
+        {
+            if (current is SocketException
+                {
+                    SocketErrorCode: SocketError.ConnectionReset or SocketError.ConnectionAborted
+                })
+            {
+                reset = true;
+            }
+            else if (current is HttpRequestException request)
+            {
+                ended |= request.HttpRequestError == HttpRequestError.ResponseEnded;
+                tls |= request.HttpRequestError == HttpRequestError.SecureConnectionError;
+                status |= request.StatusCode is not null;
+            }
+            else if (current is HttpIOException io)
+            {
+                ended |= io.HttpRequestError == HttpRequestError.ResponseEnded;
+                tls |= io.HttpRequestError == HttpRequestError.SecureConnectionError;
+            }
+            else if (current is AuthenticationException)
+            {
+                tls = true;
+            }
+            else if (current is TimeoutException or OperationCanceledException)
+            {
+                timeout = true;
+            }
+        }
+
+        if (reset)
+        {
+            return KindConnectionReset;
+        }
+
+        if (ended)
+        {
+            return KindLengthMismatch;
+        }
+
+        if (tls)
+        {
+            return KindTls;
+        }
+
+        if (timeout)
+        {
+            return KindTimeout;
+        }
+
+        if (status)
+        {
+            return KindHttpStatus;
+        }
+
+        return KindConnection;
+    }
+
+    internal static string Describe(Exception exception) => FailurePrefix + Classify(exception);
 
     internal async Task FetchAsync(Stream destination, Action<string>? notice, CancellationToken cancellationToken)
     {
         using var deadline = new CancellationTokenSource(timeout ?? TimeSpan.FromSeconds(120), timeProvider);
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(deadline.Token, cancellationToken);
         CancellationToken token = linked.Token;
-        token.ThrowIfCancellationRequested();
-        notice?.Invoke(
-            "ghcp fetches Microsoft.Identity.Client.NativeInterop " + MsalRuntimePins.Version +
-            " from nuget.org under the Microsoft Software License Terms: https://www.nuget.org/packages/" +
-            "Microsoft.Identity.Client.NativeInterop/" + MsalRuntimePins.Version + "/License");
-
         try
         {
+            token.ThrowIfCancellationRequested();
+            notice?.Invoke(
+                "ghcp fetches Microsoft.Identity.Client.NativeInterop " + MsalRuntimePins.Version +
+                " from nuget.org under the Microsoft Software License Terms: https://www.nuget.org/packages/" +
+                "Microsoft.Identity.Client.NativeInterop/" + MsalRuntimePins.Version + "/License");
+
             using HttpResponseMessage primary = await RequestAsync(primaryFeed ?? new Uri(MsalRuntimePins.PrimaryFeed), token);
             if (primary.StatusCode == HttpStatusCode.NotFound || (int)primary.StatusCode >= 500)
             {
@@ -43,9 +122,21 @@ internal sealed class MsalRuntimeDownload(
                 await CopyAndVerifyAsync(primary, destination, token);
             }
         }
-        catch (OperationCanceledException ex) when (deadline.IsCancellationRequested && !cancellationToken.IsCancellationRequested)
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
-            throw new TimeoutException("MSALRuntime fetch deadline expired.", ex);
+            throw;
+        }
+        catch (MsalRuntimeDownloadException)
+        {
+            throw;
+        }
+        catch (InvalidDataException)
+        {
+            throw;
+        }
+        catch (Exception ex)
+        {
+            throw new MsalRuntimeDownloadException(Describe(ex), ex);
         }
     }
 
@@ -67,7 +158,7 @@ internal sealed class MsalRuntimeDownload(
                     !Uri.TryCreate(uri, location, out Uri? next) || next.Scheme != Uri.UriSchemeHttps ||
                     !(allowedRedirect ?? IsNuGetRedirect)(next))
                 {
-                    throw new InvalidDataException("MSALRuntime feed redirect refused.");
+                    throw new MsalRuntimeDownloadException(FailurePrefix + KindRedirect);
                 }
 
                 uri = next;
@@ -81,7 +172,7 @@ internal sealed class MsalRuntimeDownload(
         long? length = response.Content.Headers.ContentLength;
         if (length > limit)
         {
-            throw new InvalidDataException("MSALRuntime package exceeds the download limit.");
+            throw new MsalRuntimeDownloadException(FailurePrefix + KindLimit);
         }
 
         using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
@@ -100,7 +191,7 @@ internal sealed class MsalRuntimeDownload(
             long remaining = limit - total;
             if (remaining < 0)
             {
-                throw new InvalidDataException("MSALRuntime package exceeds the download limit.");
+                throw new MsalRuntimeDownloadException(FailurePrefix + KindLimit);
             }
 
             int accepted = (int)Math.Min(read, remaining);
@@ -114,18 +205,18 @@ internal sealed class MsalRuntimeDownload(
             total += read;
             if (total > limit)
             {
-                throw new InvalidDataException("MSALRuntime package exceeds the download limit.");
+                throw new MsalRuntimeDownloadException(FailurePrefix + KindLimit);
             }
         }
 
         if (length.HasValue && total != length)
         {
-            throw new InvalidDataException("MSALRuntime package length mismatch.");
+            throw new MsalRuntimeDownloadException(FailurePrefix + KindLengthMismatch);
         }
 
         if (written != total)
         {
-            throw new InvalidDataException("MSALRuntime package exceeds the download limit.");
+            throw new MsalRuntimeDownloadException(FailurePrefix + KindLimit);
         }
 
         if (Convert.ToHexStringLower(hash.GetHashAndReset()) != packageHash)

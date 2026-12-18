@@ -1,4 +1,5 @@
 using System.Net;
+using System.Security.Authentication;
 using System.Security.Cryptography;
 using Ghcp.Features.UpstreamDispatch;
 using Ghcp.Platform;
@@ -22,8 +23,11 @@ public sealed class MsalRuntimeDownloadTests
         using HttpClient client = provider.GetRequiredService<MsalRuntimeHttpClient>()();
         var fetch = new MsalRuntimeDownload(client, TimeProvider.System);
         using var body = new MemoryStream();
-        var error = await Assert.That(async () => await fetch.FetchAsync(body, notice: null, ct)).Throws<HttpRequestException>();
-        await Assert.That(error!.Message).Contains(OutboundGuard.Marker + ": api.nuget.org:443");
+        var error = await Assert.That(async () => await fetch.FetchAsync(body, notice: null, ct))
+            .Throws<MsalRuntimeDownloadException>();
+        await Assert.That(error!.Message).IsEqualTo("could not read package: connection");
+        await Assert.That(Chain(error!).Any(item =>
+            item.Message.Contains(OutboundGuard.Marker + ": api.nuget.org:443", StringComparison.Ordinal))).IsTrue();
         await Assert.That(body.Length).IsEqualTo(0);
     }
 
@@ -81,8 +85,9 @@ public sealed class MsalRuntimeDownloadTests
         using HttpClient client = provider.GetRequiredService<MsalRuntimeHttpClient>()();
         var fetch = new MsalRuntimeDownload(client, TimeProvider.System, Origin(mock), limit: 4);
         using var body = new MemoryStream();
-        var error = await Assert.That(async () => await fetch.FetchAsync(body, notice: null, ct)).Throws<InvalidDataException>();
-        await Assert.That(error!.Message).IsEqualTo("MSALRuntime package exceeds the download limit.");
+        var error = await Assert.That(async () => await fetch.FetchAsync(body, notice: null, ct))
+            .Throws<MsalRuntimeDownloadException>();
+        await Assert.That(error!.Message).IsEqualTo("could not read package: limit");
         await Assert.That(body.Length).IsEqualTo(declared ? 0L : 4L);
     }
 
@@ -122,7 +127,42 @@ public sealed class MsalRuntimeDownloadTests
             clock.Advance(TimeSpan.FromSeconds(1) - TimeSpan.FromTicks(1));
             await Assert.That(pending.IsCompleted).IsFalse();
             clock.Advance(TimeSpan.FromTicks(1));
-            await Assert.That(async () => await pending).Throws<TimeoutException>();
+            var error = await Assert.That(async () => await pending).Throws<MsalRuntimeDownloadException>();
+            await Assert.That(error!.Message).IsEqualTo("could not read package: timeout");
+        }
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task ClassifierMapsEveryFailureKindToStableCause(CancellationToken ct)
+    {
+        (Exception Exception, string Kind)[] cases =
+        [
+            (new HttpIOException(HttpRequestError.ResponseEnded, "raw localized"), "length-mismatch"),
+            (new HttpRequestException("raw", new HttpIOException(HttpRequestError.ResponseEnded, "raw")), "length-mismatch"),
+            (new IOException("raw", new System.Net.Sockets.SocketException(
+                (int)System.Net.Sockets.SocketError.ConnectionReset)), "connection-reset"),
+            (new HttpRequestException("raw", new IOException("raw", new System.Net.Sockets.SocketException(
+                (int)System.Net.Sockets.SocketError.ConnectionAborted))), "connection-reset"),
+            (new TimeoutException("raw"), "timeout"),
+            (new OperationCanceledException("raw"), "timeout"),
+            (new HttpRequestException("raw", null, HttpStatusCode.ServiceUnavailable), "http-status"),
+            (new HttpRequestException("raw", new AuthenticationException("raw")), "tls"),
+            (new HttpRequestException("raw", new System.Net.Sockets.SocketException(
+                (int)System.Net.Sockets.SocketError.ConnectionRefused)), "connection"),
+        ];
+        foreach ((Exception exception, string kind) in cases)
+        {
+            ct.ThrowIfCancellationRequested();
+            await Assert.That(MsalRuntimeDownload.Classify(exception)).IsEqualTo(kind);
+            await Assert.That(MsalRuntimeDownload.Describe(exception)).IsEqualTo("could not read package: " + kind);
+        }
+    }
+
+    private static IEnumerable<Exception> Chain(Exception exception)
+    {
+        for (Exception? current = exception; current is not null; current = current.InnerException)
+        {
+            yield return current;
         }
     }
 

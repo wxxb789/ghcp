@@ -164,6 +164,14 @@ public static class MockEndpointMap
             int half = body.Length / 2;
             await context.Response.Body.WriteAsync(body.AsMemory(0, half), context.RequestAborted);
             await context.Response.Body.FlushAsync(context.RequestAborted);
+            return;
+        }
+
+        if (options.NuGetReset)
+        {
+            int half = body.Length / 2;
+            await context.Response.Body.WriteAsync(body.AsMemory(0, half), context.RequestAborted);
+            await context.Response.Body.FlushAsync(context.RequestAborted);
             context.Abort();
             return;
         }

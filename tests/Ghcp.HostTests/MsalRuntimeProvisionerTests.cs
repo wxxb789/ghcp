@@ -140,6 +140,7 @@ public sealed class MsalRuntimeProvisionerTests
     [Arguments("image-hash")]
     [Arguments("signature")]
     [Arguments("truncated")]
+    [Arguments("reset")]
     [Arguments("oversize")]
     [Arguments("lying-length")]
     public async Task RefusedDownloadsAndVerificationLeaveNoFinalOrTempFile(string scenario, CancellationToken ct)
@@ -159,6 +160,7 @@ public sealed class MsalRuntimeProvisionerTests
             ScenariosDirectory = HostFixture.ScenariosDirectory(),
             NuGetPackagePath = packagePath,
             NuGetTruncate = scenario == "truncated",
+            NuGetReset = scenario == "reset",
             NuGetOversizeBytes = scenario is "oversize" or "lying-length" ? 1 : 0,
             NuGetLyingLength = scenario == "lying-length",
         };
@@ -192,15 +194,24 @@ public sealed class MsalRuntimeProvisionerTests
 
             if (scenario == "nupkg-hash")
             {
-                await Assert.That(result.Failure!.Cause).Contains("nupkg pin mismatch");
+                await Assert.That(result.Failure!.Cause).IsEqualTo("nupkg pin mismatch");
             }
             else if (scenario == "image-hash")
             {
-                await Assert.That(result.Failure!.Cause).Contains("image pin mismatch");
+                await Assert.That(result.Failure!.Cause).IsEqualTo("Native image pin mismatch.");
             }
             else if (scenario == "signature")
             {
-                await Assert.That(result.Failure!.Cause).Contains("policy refused test signature");
+                await Assert.That(result.Failure!.Cause)
+                    .IsEqualTo("signature verification failed: policy refused test signature");
+            }
+            else if (scenario == "truncated")
+            {
+                await Assert.That(result.Failure!.Cause).IsEqualTo("could not read package: length-mismatch");
+            }
+            else if (scenario == "reset")
+            {
+                await Assert.That(result.Failure!.Cause).IsEqualTo("could not read package: connection-reset");
             }
         }
         finally
@@ -464,6 +475,7 @@ public sealed class MsalRuntimeProvisionerTests
             Task<M365BrokerResult<M365BackendInstallState>> closedTask = closed.InstallAsync(null, ct).AsTask();
             M365BrokerResult<M365BackendInstallState> closedResult = await closedTask.WaitAsync(ct);
             await Assert.That(closedResult.Failure?.Class).IsEqualTo(M365FailureClass.Unavailable);
+            await Assert.That(closedResult.Failure!.Cause).IsEqualTo("could not read package: connection");
             await Assert.That(File.Exists(closed.FinalPath)).IsFalse();
 
             using var stalled = Create(new Uri(mock.FeedUrl(false)), new Uri(mock.FeedUrl(true)));
@@ -474,7 +486,7 @@ public sealed class MsalRuntimeProvisionerTests
             clock.Advance(TimeSpan.FromSeconds(1));
             M365BrokerResult<M365BackendInstallState> timedOut = await stalledTask.WaitAsync(ct);
             await Assert.That(timedOut.Failure?.Class).IsEqualTo(M365FailureClass.Unavailable);
-            await Assert.That(timedOut.Failure!.Cause).Contains("fetch deadline expired");
+            await Assert.That(timedOut.Failure!.Cause).IsEqualTo("could not read package: timeout");
             await Assert.That(File.Exists(stalled.FinalPath)).IsFalse();
             long sequenceAfterFailure = mock.Feed.CurrentSequence;
             M365BrokerResult<MsalRuntimeModule> acquired = await stalled.AcquireModuleAsync(ct);

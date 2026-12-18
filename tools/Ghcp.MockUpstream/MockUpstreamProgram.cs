@@ -40,6 +40,7 @@ public static class MockUpstreamProgram
         string? nugetRedirectScheme = null;
         string? nugetRedirectHost = null;
         bool nugetTruncate = false;
+        bool nugetReset = false;
         int nugetOversizeBytes = 0;
         bool nugetLyingLength = false;
         bool nugetStall = false;
@@ -127,6 +128,9 @@ public static class MockUpstreamProgram
                     case "--nuget-truncate":
                         nugetTruncate = true;
                         break;
+                    case "--nuget-reset":
+                        nugetReset = true;
+                        break;
                     case "--nuget-oversize-bytes":
                         nugetOversizeBytes = NextInt(args, ref i);
                         break;
@@ -198,6 +202,7 @@ public static class MockUpstreamProgram
             NuGetRedirectScheme = nugetRedirectScheme,
             NuGetRedirectHost = nugetRedirectHost,
             NuGetTruncate = nugetTruncate,
+            NuGetReset = nugetReset,
             NuGetOversizeBytes = nugetOversizeBytes,
             NuGetLyingLength = nugetLyingLength,
             NuGetStall = nugetStall,

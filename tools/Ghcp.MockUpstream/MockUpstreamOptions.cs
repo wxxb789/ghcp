@@ -60,6 +60,8 @@ public sealed record MockUpstreamOptions
 
     public bool NuGetTruncate { get; init; }
 
+    public bool NuGetReset { get; init; }
+
     public int NuGetOversizeBytes { get; init; }
 
     public bool NuGetLyingLength { get; init; }
