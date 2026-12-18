@@ -1,19 +1,24 @@
+using System.Buffers;
 using System.IO.Pipelines;
 using System.Net.Http.Headers;
+using Ghcp.Features.AnthropicMessagesProtocol;
 using Ghcp.Features.CopilotChatWire;
+using Ghcp.Features.CopilotMessagesWire;
 using Ghcp.Features.CopilotRequestHeaders;
 using Ghcp.Features.ModelResolution;
 using Ghcp.Features.OpenAiChatProtocol;
 using Ghcp.Features.UpstreamDispatch;
 using Ghcp.Kernel.JsonRewrite;
 using Ghcp.Kernel.ProxyErrors;
+using Ghcp.Kernel.Sse;
 using Ghcp.Kernel.UpstreamCredentials;
 using Ghcp.Kernel.Wire;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Primitives;
 
 namespace Ghcp.Features.GenerativePipeline;
 
-public sealed class GenerativePipelineRunner
+public sealed partial class GenerativePipelineRunner
 {
     private const string ImageOnlyMessage =
         "This model only supports Images. Use /v1/images/generations or /v1/images/edits.";
@@ -21,11 +26,13 @@ public sealed class GenerativePipelineRunner
     private readonly UpstreamDispatcher _dispatcher;
     private readonly IUpstreamBearerSource _bearerSource;
     private readonly ModelResolver _modelResolver;
+    private readonly ILogger<GenerativePipelineRunner>? _logger;
 
     public GenerativePipelineRunner(
         UpstreamDispatcher dispatcher,
         IUpstreamBearerSource bearerSource,
-        ModelResolver modelResolver)
+        ModelResolver modelResolver,
+        ILogger<GenerativePipelineRunner>? logger = null)
     {
         ArgumentNullException.ThrowIfNull(dispatcher);
         ArgumentNullException.ThrowIfNull(bearerSource);
@@ -34,6 +41,7 @@ public sealed class GenerativePipelineRunner
         _dispatcher = dispatcher;
         _bearerSource = bearerSource;
         _modelResolver = modelResolver;
+        _logger = logger;
     }
 
     public async Task<PatchOutcome> ExecuteAsync(
@@ -44,17 +52,25 @@ public sealed class GenerativePipelineRunner
     {
         ArgumentNullException.ThrowIfNull(context);
 
-        PassthroughDecision decision = PassthroughDecision.Decide(
-            clientProtocol,
-            [UpstreamWire.CopilotChat],
-            new RequestFacts(),
-            profile: null);
-
-        if (decision.Tier != PassthroughTier.PassthroughPatched)
+        if (clientProtocol == ClientProtocol.OpenAiChat)
         {
-            return await ForwardRawAsync(context, decision, requestBody, cancellationToken);
+            return await ExecuteChatAsync(context, requestBody, cancellationToken);
         }
 
+        if (clientProtocol == ClientProtocol.AnthropicMessages)
+        {
+            return await ExecuteMessagesAsync(context, requestBody, cancellationToken);
+        }
+
+        throw new ProxyErrorException(
+            new ProxyError(ProxyErrorKind.InvalidRequest, 400, "Unsupported client protocol"));
+    }
+
+    private async Task<PatchOutcome> ExecuteChatAsync(
+        HttpContext context,
+        ReadOnlyMemory<byte> requestBody,
+        CancellationToken cancellationToken)
+    {
         OpenAiChatValidationResult validation = OpenAiChatRequestValidator.Validate(
             requestBody,
             context.Request.ContentType);
@@ -63,49 +79,48 @@ public sealed class GenerativePipelineRunner
             throw new ProxyErrorException(error);
         }
 
-        OpenAiChatRequestFacts chatFacts = validation.Facts!;
-        ModelResolutionResult resolution = _modelResolver.Resolve(chatFacts.Model);
-        if (ModelResolver.IsImageOnly(resolution.Model))
-        {
-            throw new ProxyErrorException(new ProxyError(
-                ProxyErrorKind.InvalidRequest,
-                400,
-                ImageOnlyMessage,
-                Param: "model"));
-        }
+        OpenAiChatRequestFacts facts = validation.Facts!;
+        ModelResolutionResult resolution = _modelResolver.Resolve(facts.Model);
+        RejectImageOnly(resolution);
 
+        var profile = new ModelProfile(resolution.Model);
+        PassthroughDecision decision = PassthroughDecision.Decide(
+            ClientProtocol.OpenAiChat,
+            [UpstreamWire.CopilotChat],
+            facts.GenericFacts,
+            profile);
         CopilotRequestContext clientContext = CopilotRequestContext.Read(context.Request.Headers);
-        CopilotChatPatchPlan plan = CopilotChatPatchPlan.Build(chatFacts, resolution, clientContext);
-        ReadOnlyMemory<byte> bodyWithoutBom = chatFacts.HadBom ? requestBody[3..] : requestBody;
+        CopilotChatPatchPlan plan = CopilotChatPatchPlan.Build(facts, resolution, clientContext);
+        ReadOnlyMemory<byte> bodyWithoutBom = facts.HadBom ? requestBody[3..] : requestBody;
         using var output = new JsonRewriteBuffer(Math.Max(256, bodyWithoutBom.Length + 64));
         JsonRewriteResult rewritten = JsonStreamRewriter.RewriteInto(
             bodyWithoutBom,
             plan.RequestOps,
-            chatFacts.GenericFacts,
+            facts.GenericFacts,
             headers: null,
             output);
         ReadOnlyMemory<byte> requestBodyForDispatch = rewritten.Body;
         byte[]? ownedBody = rewritten.BodyChanged ? rewritten.Body.ToArray() : null;
-        bool streamTrue = chatFacts.StreamTrue;
 
+        HttpResponse response = context.Response;
         using HttpResponseMessage upstreamResponse = await _dispatcher.PostAsync(
             _bearerSource,
             PathFor(decision.Wire),
             requestBodyForDispatch,
             cancellationToken,
             plan.Headers);
-
-        HttpResponse response = context.Response;
         CopyDiagnosticHeaders(upstreamResponse, response);
 
-        var effects = new List<string>(plan.Effects);
         if (!upstreamResponse.IsSuccessStatusCode)
         {
-            await CopyRawResponseAsync(upstreamResponse, response, cancellationToken);
-            return new PatchOutcome(ownedBody ?? rewritten.Body, plan.Headers, effects);
+            throw await UpstreamFailureException.FromResponseAsync(
+                "Failed to create chat completions",
+                upstreamResponse,
+                cancellationToken);
         }
 
-        if (streamTrue)
+        var effects = new List<string>(plan.Effects);
+        if (facts.StreamTrue)
         {
             await using Stream upstreamStream = await upstreamResponse.Content.ReadAsStreamAsync(cancellationToken);
             bool unprojectable = await CopilotChatResponseShaper.WriteStreamAsync(response, upstreamStream, cancellationToken);
@@ -120,67 +135,199 @@ public sealed class GenerativePipelineRunner
             await CopilotChatResponseShaper.WriteNonStreamAsync(response, upstreamBody, cancellationToken);
         }
 
-        return new PatchOutcome(ownedBody ?? rewritten.Body, plan.Headers, effects);
+        return new PatchOutcome(ownedBody ?? rewritten.Body, plan.Headers, effects, decision);
+    }
+
+    private async Task<PatchOutcome> ExecuteMessagesAsync(
+        HttpContext context,
+        ReadOnlyMemory<byte> requestBody,
+        CancellationToken cancellationToken)
+    {
+        AnthropicMessagesValidationResult validation = AnthropicMessagesRequestValidator.Validate(
+            requestBody,
+            context.Request.ContentType,
+            acceptToolReference: false);
+        if (validation.Error is { } error)
+        {
+            throw new ProxyErrorException(error);
+        }
+
+        AnthropicMessagesRequestFacts facts = validation.Facts!;
+        ModelResolutionResult resolution = _modelResolver.Resolve(facts.Model, ModelResolutionScope.Messages);
+        RejectImageOnly(resolution);
+
+        var profile = new ModelProfile(resolution.Model);
+        PassthroughDecision decision = PassthroughDecision.Decide(
+            ClientProtocol.AnthropicMessages,
+            [UpstreamWire.CopilotMessages],
+            facts.GenericFacts,
+            profile);
+        if (decision.Rejection is { } rejection)
+        {
+            throw new ProxyErrorException(rejection);
+        }
+
+        string? betaHeader = context.Request.Headers.TryGetValue("anthropic-beta", out StringValues betaValues)
+            ? betaValues.ToString()
+            : null;
+        CopilotRequestContext clientContext = CopilotRequestContext.Read(context.Request.Headers);
+        CopilotMessagesPatchPlan plan = CopilotMessagesPatchPlan.Build(
+            facts,
+            resolution,
+            profile,
+            clientContext,
+            betaHeader);
+        LogPlanWarnings(plan);
+
+        ReadOnlyMemory<byte> bodyWithoutBom = facts.HadBom ? requestBody[3..] : requestBody;
+        using var output = new JsonRewriteBuffer(Math.Max(256, bodyWithoutBom.Length + 64));
+        JsonRewriteResult rewritten = JsonStreamRewriter.RewriteInto(
+            bodyWithoutBom,
+            plan.RequestOps,
+            facts.GenericFacts,
+            headers: null,
+            output);
+        ReadOnlyMemory<byte> requestBodyForDispatch = rewritten.Body;
+        byte[]? ownedBody = rewritten.BodyChanged ? rewritten.Body.ToArray() : null;
+
+        HttpResponse response = context.Response;
+        using HttpResponseMessage upstreamResponse = await _dispatcher.PostAsync(
+            _bearerSource,
+            PathFor(decision.Wire),
+            requestBodyForDispatch,
+            cancellationToken,
+            plan.Headers);
+        CopyDiagnosticHeaders(upstreamResponse, response);
+
+        if (!upstreamResponse.IsSuccessStatusCode)
+        {
+            throw await UpstreamFailureException.FromResponseAsync(
+                "Failed to create messages",
+                upstreamResponse,
+                cancellationToken);
+        }
+
+        var effects = new List<string>(plan.Effects);
+        if (facts.StreamTrue)
+        {
+            await WriteMessagesStreamAsync(upstreamResponse, response, effects, cancellationToken);
+        }
+        else
+        {
+            byte[] upstreamBody = await upstreamResponse.Content.ReadAsByteArrayAsync(cancellationToken);
+            JsonRewriteParseResult parsed = JsonRewriteParser.Parse(upstreamBody, rejectDuplicateKeys: false);
+            if (!parsed.Success)
+            {
+                throw new ProxyErrorException(ProxyError.Internal("upstream response body is not valid JSON"));
+            }
+
+            response.StatusCode = 200;
+            response.ContentType = "application/json";
+            await response.Body.WriteAsync(upstreamBody, cancellationToken);
+        }
+
+        return new PatchOutcome(ownedBody ?? rewritten.Body, plan.Headers, effects, decision);
+    }
+
+    private void LogPlanWarnings(CopilotMessagesPatchPlan plan)
+    {
+        if (_logger is null)
+        {
+            return;
+        }
+
+        if (plan.SamplingTemperature is { } temperature && plan.SamplingTopP is { } topP)
+        {
+            LogSamplingFiltered(_logger, topP, temperature);
+        }
+
+        if (plan.ClampedMaxTokensRequested is { } requested && plan.ClampedMaxTokensLimit is { } limit)
+        {
+            LogMaxTokensClamped(_logger, requested, limit);
+        }
+    }
+
+    private static void RejectImageOnly(ModelResolutionResult resolution)
+    {
+        if (ModelResolver.IsImageOnly(resolution.Model))
+        {
+            throw new ProxyErrorException(new ProxyError(
+                ProxyErrorKind.InvalidRequest,
+                400,
+                ImageOnlyMessage,
+                Param: "model"));
+        }
     }
 
     private static string PathFor(UpstreamWire wire) =>
         wire switch
         {
             UpstreamWire.CopilotChat => "chat/completions",
+            UpstreamWire.CopilotMessages => "v1/messages",
             _ => throw new NotSupportedException($"upstream wire {wire} is not implemented"),
         };
 
-    private async Task<PatchOutcome> ForwardRawAsync(
-        HttpContext context,
-        PassthroughDecision decision,
-        ReadOnlyMemory<byte> requestBody,
-        CancellationToken cancellationToken)
-    {
-        using HttpResponseMessage upstreamResponse = await _dispatcher.PostAsync(
-            _bearerSource,
-            PathFor(decision.Wire),
-            requestBody,
-            cancellationToken);
-
-        await CopyRawResponseAsync(upstreamResponse, context.Response, cancellationToken);
-        return new PatchOutcome(requestBody, new Dictionary<string, string>(), []);
-    }
-
-    private static async Task CopyRawResponseAsync(
+    private static async Task WriteMessagesStreamAsync(
         HttpResponseMessage upstreamResponse,
         HttpResponse response,
+        List<string> effects,
         CancellationToken cancellationToken)
     {
-        response.StatusCode = (int)upstreamResponse.StatusCode;
-
-        if (upstreamResponse.Content.Headers.ContentType is MediaTypeHeaderValue contentType)
-        {
-            response.ContentType = contentType.ToString();
-        }
-
         await using Stream upstreamStream = await upstreamResponse.Content.ReadAsStreamAsync(cancellationToken);
+        response.StatusCode = 200;
+        response.ContentType = "text/event-stream";
+        response.Headers.CacheControl = "no-cache";
+
         PipeReader reader = PipeReader.Create(upstreamStream);
         PipeWriter writer = response.BodyWriter;
+        var frameReader = new SseFrameReader(SseFieldRule.FetchEventStream);
 
         try
         {
             while (true)
             {
-                ReadResult result = await reader.ReadAsync(cancellationToken);
-
-                if (!result.Buffer.IsEmpty)
+                ReadResult result;
+                try
                 {
-                    foreach (ReadOnlyMemory<byte> segment in result.Buffer)
+                    result = await reader.ReadAsync(cancellationToken);
+                }
+                catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+                {
+                    return;
+                }
+                catch (Exception)
+                {
+                    effects.Add("stream_upstream_failed");
+                    return;
+                }
+
+                ReadOnlySequence<byte> buffer = result.Buffer;
+                bool wroteFrame = false;
+                SequencePosition consumedPosition;
+                {
+                    var sequenceReader = new SequenceReader<byte>(buffer);
+                    while (frameReader.TryRead(ref sequenceReader, out SseFrame frame, result.IsCompleted))
                     {
-                        await writer.WriteAsync(segment, cancellationToken);
+                        CopilotMessagesFrameWriter.WriteFrame(writer, frame);
+                        wroteFrame = true;
                     }
 
+                    consumedPosition = buffer.GetPosition(sequenceReader.Consumed);
+                }
+
+                reader.AdvanceTo(consumedPosition, buffer.End);
+
+                if (wroteFrame)
+                {
                     await writer.FlushAsync(cancellationToken);
                 }
 
-                reader.AdvanceTo(result.Buffer.End);
-
                 if (result.IsCompleted)
+                {
+                    break;
+                }
+
+                if (cancellationToken.IsCancellationRequested)
                 {
                     break;
                 }
@@ -188,19 +335,28 @@ public sealed class GenerativePipelineRunner
         }
         finally
         {
+            frameReader.Dispose();
             await reader.CompleteAsync();
         }
     }
 
-    // ghcp forwards upstream diagnostics on every response; ghc-proxy copies only retry-after and only on
-    // errors and sets its own x-request-id (server.ts:295). Recorded as delta chat-diagnostic-headers.
+    // ghcp forwards upstream diagnostics on every response; ghc-proxy copies only retry-after and only
+    // on errors and sets its own x-request-id (server.ts:295). Recorded as delta diagnostic-headers.
     private static void CopyDiagnosticHeaders(HttpResponseMessage upstreamResponse, HttpResponse response)
     {
         foreach (KeyValuePair<string, IEnumerable<string>> header in upstreamResponse.Headers)
         {
             if (IsDiagnosticHeader(header.Key))
             {
-                response.Headers[header.Key] = new StringValues([.. header.Value]);
+                response.Headers[header.Key] = new StringValues(header.Value.ToArray());
+            }
+        }
+
+        foreach (KeyValuePair<string, IEnumerable<string>> header in upstreamResponse.Content.Headers)
+        {
+            if (IsDiagnosticHeader(header.Key))
+            {
+                response.Headers[header.Key] = new StringValues(header.Value.ToArray());
             }
         }
     }

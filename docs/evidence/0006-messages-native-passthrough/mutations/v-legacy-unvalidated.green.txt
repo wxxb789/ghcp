@@ -1,0 +1,39 @@
+commit: 622353934d12cd822727bdc851c9f59cb37e7a75
+command: env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release -p:RestoreLockedMode=true --no-restore -- --treenode-filter "/*/Ghcp.CodecTests/MessagesLegacyUpgradeTests/*" --output detailed --show-test-results all
+restored: src/Ghcp/Features/AnthropicMessagesProtocol/AnthropicMessagesRequestValidator.Blocks.cs:690
+Running tests from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NonStrictLegacyFormatIsRejectedWith400 (60ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NullCurrentFormatIsRejectedWith400EvenWithLegacyFormat (60ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed DescriptionInLegacyFormatIsAcceptedByValidatorThenRejectedByDecision (142ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed StrictLegacyFormatOnNonNativeModelGetsFormat400 (141ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed LegacyNullLeavesExistingOutputConfigUntouched (170ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ExistingOutputConfigEffortIsPreserved (170ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NullLegacyFormatIsRemovedAndCountedLossy (171ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed LegacyFormatSurvivesDerivedThinkingEffort (170ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed StrictLegacyFormatMovesIntoOutputConfig (170ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NameOnEligibleLegacyFormatIsRemovedBeforeUpstream (170ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed CurrentFormatWinsAndLegacyCopyIsRemoved (170ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed StreamingAndDomLegacyUpgradeAgree (176ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) passed [+12/x0/?0] (1s 045ms)
+
+  In process file artifacts produced:
+    - Q:\repos\ghcp-wt\g0006\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
+
+Test run summary: Passed!
+  total: 12
+  failed: 0
+  succeeded: 12
+  skipped: 0
+  duration: 1s 371ms

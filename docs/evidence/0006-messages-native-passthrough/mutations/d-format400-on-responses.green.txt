@@ -1,0 +1,59 @@
+commit: 622353934d12cd822727bdc851c9f59cb37e7a75
+command: env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release -p:RestoreLockedMode=true --no-restore -- --treenode-filter "/*/Ghcp.CodecTests/PassthroughDecisionTests/*" --output detailed --show-test-results all
+restored: src/Ghcp/Features/GenerativePipeline/PassthroughDecision.cs:86
+Running tests from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed UnknownModelWithFormatGetsFormat400 (45ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed UnknownModelWithoutFormatIsRejectedPending (46ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NonChatWireUsesTranslated (45ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed DescriptionFormatIsRejectedFormat400 (46ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed StreamAndNonStreamBothStayPatchedForChat (1ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ChatOnlyModelIsRejectedPending (46ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed StrictFormatIsRejectedFormat400 (46ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed MessagesClientOnChatWireIsTranslatedWithoutRejection (1ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NullFormatIsTreatedAsAbsent (45ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ChatClientAndWireWithKnownModelIsPatched (1ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NativeEligibleModelWithFormatIsPatched (45ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed FormatOnResponsesOnlyModelIsRejectedPending (46ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed UnknownModelStillUsesPassthroughPatched (2ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed EmptyCandidatesDefaultToCopilotChat (45ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ModelWithResponsesEndpointIsPendingEvenWithFormat (45ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ImageOnlyModelIsStillPatchedSoTheRunnerRejectsIt (46ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NonChatClientOnCopilotChatIsTranslated (46ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NativeModelWithoutFormatIsPatched (45ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed FormatWithoutStructuredOutputsIsRejectedFormat400 (45ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed EmptyCandidatesForMessagesDefaultToCopilotMessages (45ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ForwardRawNeverChosenForGenerativeClients (1ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ForwardRawKeepsChatProtocolAndCopilotChatWire (47ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) passed [+22/x0/?0] (998ms)
+
+  In process file artifacts produced:
+    - Q:\repos\ghcp-wt\g0006\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
+
+Test run summary: Passed!
+  total: 22
+  failed: 0
+  succeeded: 22
+  skipped: 0
+  duration: 1s 349ms

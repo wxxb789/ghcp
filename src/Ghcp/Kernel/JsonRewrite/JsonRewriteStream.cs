@@ -26,6 +26,7 @@ internal sealed partial class JsonRewriteStream : IDisposable
     private readonly IReadOnlyList<JsonRewriteOp> _ops;
     private readonly RequestFacts? _facts;
     private PathEntry[] _path;
+    private byte[] _objectKinds;
     private int _depth;
 
     public JsonRewriteStream(ReadOnlyMemory<byte> input, IReadOnlyList<JsonRewriteOp> ops, RequestFacts? facts)
@@ -34,9 +35,14 @@ internal sealed partial class JsonRewriteStream : IDisposable
         _ops = ops;
         _facts = facts;
         _path = ArrayPool<PathEntry>.Shared.Rent(16);
+        _objectKinds = ArrayPool<byte>.Shared.Rent(16);
     }
 
-    public void Dispose() => ArrayPool<PathEntry>.Shared.Return(_path, clearArray: false);
+    public void Dispose()
+    {
+        ArrayPool<PathEntry>.Shared.Return(_path, clearArray: false);
+        ArrayPool<byte>.Shared.Return(_objectKinds, clearArray: false);
+    }
 
     public bool Execute(JsonRewriteBuffer output, bool hadBom)
     {
@@ -178,12 +184,33 @@ internal sealed partial class JsonRewriteStream : IDisposable
                 }
 
             case JsonRewriteOpKind.ProjectObject:
-                current = EmptyObjectBytes;
-                return true;
+                if (op.When == JsonPatchPredicate.None)
+                {
+                    current = EmptyObjectBytes;
+                    return true;
+                }
+
+                if (op.When == JsonPatchPredicate.MessagesCacheControlExtraKeys)
+                {
+                    if (ReadFirstTokenKind(current.Span) == JsonTokenType.StartArray
+                        && ArrayElementCount(current) > 0)
+                    {
+                        current = EmptyObjectBytes;
+                        return true;
+                    }
+
+                    return false;
+                }
+
+                throw JsonRewritePredicates.Unsupported(op.When);
 
             case JsonRewriteOpKind.RewriteString:
-                return op.Transform == JsonStringTransform.SubagentMarkerStrip
-                    && TryRewriteMarkerString(current, out current);
+                if (op.Transform != JsonStringTransform.SubagentMarkerStrip)
+                {
+                    throw new NotSupportedException($"The string transform '{op.Transform}' has no implementation.");
+                }
+
+                return TryRewriteMarkerString(current, out current);
 
             case JsonRewriteOpKind.ClampNumber:
                 return TryClampNumber(op, current, out current);
@@ -303,12 +330,14 @@ internal sealed partial class JsonRewriteStream : IDisposable
         string concretePath = producer == JsonSubtreeProducer.ChatLegacyFunctionMessage
             ? BuildConcretePath()
             : string.Empty;
+        bool parentIsToolResultBlock = depth > 0 && _objectKinds[depth - 1] != 0;
         JsonRewriteNode produced = JsonRewriteProducers.Produce(
             producer,
             node,
             parentAssistantWithToolCalls,
             _facts,
-            concretePath);
+            concretePath,
+            parentIsToolResultBlock);
         if (ReferenceEquals(produced, node))
         {
             return false;
@@ -546,15 +575,20 @@ internal sealed partial class JsonRewriteStream : IDisposable
 
     private void EnsurePathCapacity()
     {
-        if (_depth < _path.Length)
+        if (_depth < _path.Length && _depth < _objectKinds.Length)
         {
             return;
         }
 
-        PathEntry[] larger = ArrayPool<PathEntry>.Shared.Rent(_path.Length * 2);
+        int size = Math.Max(Math.Max(_path.Length, _objectKinds.Length) * 2, _depth + 1);
+        PathEntry[] larger = ArrayPool<PathEntry>.Shared.Rent(size);
         _path.AsSpan(0, _depth).CopyTo(larger);
         ArrayPool<PathEntry>.Shared.Return(_path, clearArray: false);
         _path = larger;
+        byte[] largerKinds = ArrayPool<byte>.Shared.Rent(size);
+        _objectKinds.AsSpan(0, _objectKinds.Length).CopyTo(largerKinds);
+        ArrayPool<byte>.Shared.Return(_objectKinds, clearArray: false);
+        _objectKinds = largerKinds;
     }
 
     private void PushProperty(ReadOnlyMemory<byte> rawName, string? name)

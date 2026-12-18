@@ -1,0 +1,7 @@
+{
+  "status": 401,
+  "contentType": "application/json",
+  "headers": {},
+  "body": "{\"error\":{\"message\":\"{\\\"message\\\":\\\"nope\\\"}\",\"type\":\"upstream_error\"}}",
+  "deltas": []
+}

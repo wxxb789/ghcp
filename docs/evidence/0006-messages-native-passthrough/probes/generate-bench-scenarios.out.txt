@@ -1,0 +1,8 @@
+s3 request bytes 204800 upstream bytes 204502 effects [ "messages.thinking_blocks_filtered:2",
+  "messages.cache_control_sanitized:3"
+]
+s4 request bytes 204800 upstream bytes 204502 effects [ "messages.thinking_blocks_filtered:2",
+  "messages.cache_control_sanitized:3"
+]
+s3 response.json 269 s4 response.sse 26757 events 200
+scenarios updated

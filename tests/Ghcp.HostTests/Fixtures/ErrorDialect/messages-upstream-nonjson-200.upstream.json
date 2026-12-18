@@ -1,0 +1,7 @@
+{
+  "mode": "response",
+  "status": 200,
+  "contentType": "text/plain",
+  "headers": {},
+  "body": "not json"
+}

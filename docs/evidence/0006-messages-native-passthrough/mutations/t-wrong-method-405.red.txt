@@ -1,0 +1,238 @@
+commit: 622353934d12cd822727bdc851c9f59cb37e7a75
+command: env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet test tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release -p:RestoreLockedMode=true --no-restore -- --treenode-filter "/*/Ghcp.HostTests/ErrorRouteTests/RouteErrorFixtureMatchesExpected" --output detailed --show-test-results all
+mutation: src/Ghcp/Hosting/UnknownRouteEndpoint.cs:38
+-         context.Response.StatusCode = 404;
++         context.Response.StatusCode = context.Request.Method == "POST" ? 404 : 405;
+Running tests from Q:\repos\ghcp-wt\g0006\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+passed RouteErrorFixtureMatchesExpected(messages-sonnet45-format-400) (594ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+passed RouteErrorFixtureMatchesExpected(messages-invalid-json) (594ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed RouteErrorFixtureMatchesExpected(messages-unknown-model-pending) (594ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed RouteErrorFixtureMatchesExpected(chat-invalid-json) (594ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed RouteErrorFixtureMatchesExpected(messages-wrong-content-type) (595ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed RouteErrorFixtureMatchesExpected(messages-missing-max-tokens) (595ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+Shutting down gracefully...
+passed RouteErrorFixtureMatchesExpected(chat-timeout) (597ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed RouteErrorFixtureMatchesExpected(messages-timeout) (617ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+failed RouteErrorFixtureMatchesExpected(unknown-route-messages-root) (606ms)
+  [Test Failure] AssertionException: Expected to be 404, because unknown-route-messages-root: {"error":{"message":"Unknown endpoint. Check the request path.","type":"not_found_error"}}
+but found 405
+
+at Assert.That((int)response.StatusCode).IsEqualTo(expectedStatus).Because("unknown-route-messages-root: {"error":{"message":"Unknown endpoint. Check the request path.","type":"not_found_error"}}")
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be 404, because unknown-route-messages-root: {"error":{"message":"Unknown endpoint. Check the request path.","type":"not_found_error"}}
+  but found 405
+  
+  at Assert.That((int)response.StatusCode).IsEqualTo(expectedStatus).Because("unknown-route-messages-root: {"error":{"message":"Unknown endpoint. Check the request path.","type":"not_found_error"}}")
+    at Ghcp.HostTests.ErrorRouteTests.RouteErrorFixtureMatchesExpected(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0006\tests\Ghcp.HostTests\ErrorRouteTests.cs:127
+    at Ghcp.HostTests.ErrorRouteTests.RouteErrorFixtureMatchesExpected(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0006\tests\Ghcp.HostTests\ErrorRouteTests.cs:188
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+failed RouteErrorFixtureMatchesExpected(unknown-route-get-v1-messages) (606ms)
+  [Test Failure] AssertionException: Expected to be 404, because unknown-route-get-v1-messages: {"type":"error","error":{"message":"Unknown endpoint. Check the request path.","type":"not_found_error"}}
+but found 405
+
+at Assert.That((int)response.StatusCode).IsEqualTo(expectedStatus).Because("unknown-route-get-v1-messages: {"type":"error","error":{"message":"Unknown endpoint. Check the request path.","type":"not_found_error"}}")
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be 404, because unknown-route-get-v1-messages: {"type":"error","error":{"message":"Unknown endpoint. Check the request path.","type":"not_found_error"}}
+  but found 405
+  
+  at Assert.That((int)response.StatusCode).IsEqualTo(expectedStatus).Because("unknown-route-get-v1-messages: {"type":"error","error":{"message":"Unknown endpoint. Check the request path.","type":"not_found_error"}}")
+    at Ghcp.HostTests.ErrorRouteTests.RouteErrorFixtureMatchesExpected(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0006\tests\Ghcp.HostTests\ErrorRouteTests.cs:127
+    at Ghcp.HostTests.ErrorRouteTests.RouteErrorFixtureMatchesExpected(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0006\tests\Ghcp.HostTests\ErrorRouteTests.cs:188
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+failed RouteErrorFixtureMatchesExpected(wrong-method-put-v1-messages) (587ms)
+  [Test Failure] AssertionException: Expected to be 404, because wrong-method-put-v1-messages: {"type":"error","error":{"message":"Unknown endpoint. Check the request path.","type":"not_found_error"}}
+but found 405
+
+at Assert.That((int)response.StatusCode).IsEqualTo(expectedStatus).Because("wrong-method-put-v1-messages: {"type":"error","error":{"message":"Unknown endpoint. Check the request path.","type":"not_found_error"}}")
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be 404, because wrong-method-put-v1-messages: {"type":"error","error":{"message":"Unknown endpoint. Check the request path.","type":"not_found_error"}}
+  but found 405
+  
+  at Assert.That((int)response.StatusCode).IsEqualTo(expectedStatus).Because("wrong-method-put-v1-messages: {"type":"error","error":{"message":"Unknown endpoint. Check the request path.","type":"not_found_error"}}")
+    at Ghcp.HostTests.ErrorRouteTests.RouteErrorFixtureMatchesExpected(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0006\tests\Ghcp.HostTests\ErrorRouteTests.cs:127
+    at Ghcp.HostTests.ErrorRouteTests.RouteErrorFixtureMatchesExpected(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0006\tests\Ghcp.HostTests\ErrorRouteTests.cs:188
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+failed RouteErrorFixtureMatchesExpected(unknown-route-v1-nope) (606ms)
+  [Test Failure] AssertionException: Expected to be 404, because unknown-route-v1-nope: {"error":{"message":"Unknown endpoint. Check the request path.","type":"not_found_error"}}
+but found 405
+
+at Assert.That((int)response.StatusCode).IsEqualTo(expectedStatus).Because("unknown-route-v1-nope: {"error":{"message":"Unknown endpoint. Check the request path.","type":"not_found_error"}}")
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be 404, because unknown-route-v1-nope: {"error":{"message":"Unknown endpoint. Check the request path.","type":"not_found_error"}}
+  but found 405
+  
+  at Assert.That((int)response.StatusCode).IsEqualTo(expectedStatus).Because("unknown-route-v1-nope: {"error":{"message":"Unknown endpoint. Check the request path.","type":"not_found_error"}}")
+    at Ghcp.HostTests.ErrorRouteTests.RouteErrorFixtureMatchesExpected(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0006\tests\Ghcp.HostTests\ErrorRouteTests.cs:127
+    at Ghcp.HostTests.ErrorRouteTests.RouteErrorFixtureMatchesExpected(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0006\tests\Ghcp.HostTests\ErrorRouteTests.cs:188
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+Shutting down gracefully...
+passed RouteErrorFixtureMatchesExpected(chat-upstream-400-plain) (602ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed RouteErrorFixtureMatchesExpected(chat-upstream-429-structured) (603ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed RouteErrorFixtureMatchesExpected(messages-upstream-429-nonstructured) (622ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed RouteErrorFixtureMatchesExpected(messages-upstream-529-typed) (622ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed RouteErrorFixtureMatchesExpected(messages-upstream-429-structured) (622ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed RouteErrorFixtureMatchesExpected(messages-upstream-500-plain) (622ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed RouteErrorFixtureMatchesExpected(chat-response-no-choices) (604ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed RouteErrorFixtureMatchesExpected(messages-stream-true-json-body) (626ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed RouteErrorFixtureMatchesExpected(messages-stream-false-sse-body) (610ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed RouteErrorFixtureMatchesExpected(messages-upstream-nonjson-200) (629ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed RouteErrorFixtureMatchesExpected(chat-refused) (610ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed RouteErrorFixtureMatchesExpected(messages-refused) (629ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed RouteErrorFixtureMatchesExpected(chat-upstream-401-message-body) (618ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+Q:\repos\ghcp-wt\g0006\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) failed with 4 error(s) [+21/x4/?0] (1s 312ms)
+Exit code: 2
+
+  In process file artifacts produced:
+    - Q:\repos\ghcp-wt\g0006\TestResults\Ghcp.HostTests-windows-net11.0-report.html
+
+Test run summary: Failed!
+  total: 25
+  failed: 4
+  succeeded: 21
+  skipped: 0
+  duration: 1s 686ms
+Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes

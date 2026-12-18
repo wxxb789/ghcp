@@ -1,0 +1,190 @@
+commit: 7bb429eea7e35512a1b7b6833d4f43216735a5cc
+command: env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet test tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release -p:RestoreLockedMode=true --no-restore -- --treenode-filter "/*/Ghcp.HostTests/MessagesParityTests/*" --output detailed --show-test-results all
+restored: src/Ghcp/Features/GenerativePipeline/GenerativePipelineRunner.cs:300
+Running tests from Q:\repos\ghcp-wt\g0006\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+passed MissingMaxTokensReturnsValidationDetailsInAnthropicDialect (619ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed UnknownAndChatOnlyModelsReturnPending400 (619ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed InvalidJsonReturns400AnthropicDialect (619ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed DatedSonnetIdResolvesToChatOnlyPending400 (619ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed DuplicateKeysReturn400AnthropicDialect (619ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed Sonnet45FormatIsRejectedWithFormat400 (619ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed ImageOnlyModelRejectedAfterResolution (618ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed GetAndPutMessagesReturn404AnthropicDialect (619ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+passed WrongContentTypeReturns400AnthropicDialect (619ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+Shutting down gracefully...
+passed OpusStructuredFormatStaysNative (680ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed MessagesWithoutClientInteractionHeadersHasNoDefaults (681ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+Shutting down gracefully...
+Shutting down gracefully...
+passed VisionBlockNeverSendsCopilotVisionHeader (681ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed LegacyOutputFormatIsUpgradedBeforeDispatch (681ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed DatedHaikuIdResolvesToNativeAndRemovesOutputConfig (584ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed MessagesForwardsClientHeadersAndStripsAnthropicOnlyOnes (682ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed MarkerInBodyStripsAndSetsSubagentHeaders (682ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+Shutting down gracefully...
+passed DatedOpusIdResolvesToNativeCatalogModel (682ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+Shutting down gracefully...
+passed S3TrailingSlashReturnsExactBytes (588ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed S3QueryStringIsServed (586ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed MidStreamUpstreamFailureEndsWithoutErrorEvent (586ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed S3NonStreamReturnsExactBytes (687ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+Shutting down gracefully...
+passed S4FirstFrameArrivesBeforeUpstreamFinishes (595ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+Shutting down gracefully...
+passed S4StreamReturnsExactSseBytesWithNoCache (601ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+Shutting down gracefully...
+Shutting down gracefully...
+passed S4CapturedUpstreamMatchesScenario (616ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed S3CapturedUpstreamMatchesScenario (614ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+Q:\repos\ghcp-wt\g0006\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) passed [+25/x0/?0] (1s 391ms)
+
+  In process file artifacts produced:
+    - Q:\repos\ghcp-wt\g0006\TestResults\Ghcp.HostTests-windows-net11.0-report.html
+
+Test run summary: Passed!
+  total: 25
+  failed: 0
+  succeeded: 25
+  skipped: 0
+  duration: 2s 667ms

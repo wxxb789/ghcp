@@ -1,0 +1,1 @@
+{"error":{"message":"Invalid request payload","type":"invalid_request_error","param":"anthropic.messages","details":[{"path":["metadata"],"message":"Invalid input: expected object, received null","code":"invalid_type","expected":"object"}]}}

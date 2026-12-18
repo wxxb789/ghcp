@@ -19,6 +19,20 @@ public static class ProxyErrorBody
     public static void Write(Utf8JsonWriter writer, ProxyError error, string type)
     {
         writer.WriteStartObject();
+        WritePayload(writer, error, type);
+        writer.WriteEndObject();
+    }
+
+    public static void WriteAnthropic(Utf8JsonWriter writer, ProxyError error, string type)
+    {
+        writer.WriteStartObject();
+        writer.WriteString("type", "error");
+        WritePayload(writer, error, type);
+        writer.WriteEndObject();
+    }
+
+    private static void WritePayload(Utf8JsonWriter writer, ProxyError error, string type)
+    {
         writer.WriteStartObject("error");
         writer.WriteString("message", error.Message);
         writer.WriteString("type", type);
@@ -74,7 +88,6 @@ public static class ProxyErrorBody
         }
 
         writer.WriteEndObject();
-        writer.WriteEndObject();
     }
 
     public static byte[] Encode(string message, string type)
@@ -98,4 +111,37 @@ public static class ProxyErrorBody
 
         return buffer.WrittenSpan.ToArray();
     }
+
+    public static string LocalErrorType(int status)
+    {
+        if (status == 404)
+        {
+            return "not_found_error";
+        }
+
+        if (status is >= 400 and < 500)
+        {
+            return "invalid_request_error";
+        }
+
+        return "error";
+    }
+
+    public static string TypeFor(ProxyError error) =>
+        error.Kind switch
+        {
+            ProxyErrorKind.NotFound => "not_found_error",
+            ProxyErrorKind.QueueFull => "overloaded_error",
+            ProxyErrorKind.Timeout => "timeout_error",
+            ProxyErrorKind.TranslationFailure => "translation_error",
+            ProxyErrorKind.LocalRefusal or ProxyErrorKind.MisdirectedHost => "invalid_request_error",
+            ProxyErrorKind.UpstreamError => error.HttpStatus switch
+            {
+                429 => "rate_limit_error",
+                529 => "overloaded_error",
+                _ => "upstream_error",
+            },
+            ProxyErrorKind.InvalidRequest => LocalErrorType(error.HttpStatus),
+            _ => "error",
+        };
 }

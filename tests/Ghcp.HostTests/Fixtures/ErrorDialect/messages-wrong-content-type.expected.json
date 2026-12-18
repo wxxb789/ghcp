@@ -1,0 +1,7 @@
+{
+  "status": 400,
+  "contentType": "application/json",
+  "headers": {},
+  "body": "{\"type\":\"error\",\"error\":{\"message\":\"Invalid request payload\",\"type\":\"invalid_request_error\",\"param\":\"anthropic.messages\",\"details\":[{\"path\":[],\"message\":\"Invalid input: expected object, received string\",\"code\":\"invalid_type\",\"expected\":\"object\"}]}}",
+  "deltas": []
+}

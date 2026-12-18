@@ -3,3 +3,4 @@
 *.ico binary
 tests/Ghcp.CodecTests/Fixtures/Sse/*.sse -text
 tests/Ghcp.CodecTests/Fixtures/CopilotChatWire/response/*.sse -text whitespace=cr-at-eol
+tests/Ghcp.CodecTests/Fixtures/CopilotMessagesWire/response/*.sse -text whitespace=cr-at-eol

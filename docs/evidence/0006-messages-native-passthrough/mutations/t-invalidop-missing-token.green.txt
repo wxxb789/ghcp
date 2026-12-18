@@ -1,0 +1,53 @@
+commit: 622353934d12cd822727bdc851c9f59cb37e7a75
+command: env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release -p:RestoreLockedMode=true --no-restore -- --treenode-filter "/*/Ghcp.CodecTests/ProxyErrorMappingTests/*" --output detailed --show-test-results all
+restored: src/Ghcp/Kernel/ProxyErrors/ProxyErrorMapping.cs:49
+Running tests from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed UpstreamFailurePreservesStatusBodyAndMessage (13ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed AggregateExceptionContainingTimeoutMapsTo504 (40ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ProxyErrorExceptionReturnsItsError (39ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed UpstreamFailureNonStructuredTextBecomesFallbackMessage (42ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed SocketTimeoutMapsTo504 (40ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed UpstreamFailureWithoutMessageUsesFailureMessage (41ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ClientAbortedOperationCanceledReturnsNull (39ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed OperationCanceledWithoutClientAbortMapsTo504 (40ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed IsTimeoutLikeReportsNestedAndRejectsDeepAggregates (11ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed IOExceptionUsesItsMessageAsInternalError (42ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed HttpRequestExceptionUsesItsMessageAsInternalError (42ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ClientAbortedNonCanceledExceptionStillMaps (42ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed BadHttpRequestMapsToInvalidRequestWithItsStatus (42ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed BearerUnavailableMapsToMissingToken (41ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed UnknownExceptionMapsToFixedInternalMessage (43ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NullExceptionThrowsArgumentNullException (39ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed TimeoutExceptionMapsTo504 (42ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed HttpRequestExceptionWrappingSocketTimeoutMapsTo504 (39ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NonTimeoutSocketExceptionUsesItsMessageAsInternalError (42ms)
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) passed [+19/x0/?0] (976ms)
+
+  In process file artifacts produced:
+    - Q:\repos\ghcp-wt\g0006\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
+
+Test run summary: Passed!
+  total: 19
+  failed: 0
+  succeeded: 19
+  skipped: 0
+  duration: 1s 315ms

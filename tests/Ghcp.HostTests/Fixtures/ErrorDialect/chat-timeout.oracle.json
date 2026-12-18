@@ -1,0 +1,7 @@
+{
+  "status": 504,
+  "contentType": "application/json",
+  "headers": {},
+  "body": "{\"error\":{\"message\":\"Upstream request timed out before a response was received.\",\"type\":\"timeout_error\"}}",
+  "deltas": []
+}

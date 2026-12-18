@@ -1,0 +1,8 @@
+{
+  "method": "POST",
+  "path": "/v1/messages",
+  "headers": {
+    "content-type": "application/json"
+  },
+  "body": "{\"model\":\"claude-sonnet-4.5\",\"max_tokens\":64,\"output_config\":{\"format\":{\"type\":\"json_schema\",\"schema\":{},\"name\":\"n\"}},\"messages\":[{\"role\":\"user\",\"content\":\"hi\"}]}"
+}

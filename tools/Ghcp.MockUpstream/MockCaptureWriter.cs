@@ -57,7 +57,7 @@ public sealed class MockCaptureWriter
 
             writer.WriteEndArray();
             writer.WriteStartObject(HeaderValuesKey);
-            foreach (string name in new[] { "x-initiator", "x-interaction-type" })
+            foreach (string name in new[] { "x-initiator", "x-interaction-type", "anthropic-beta" })
             {
                 if (request.Headers.TryGetValue(name, out Microsoft.Extensions.Primitives.StringValues values) && values.Count > 0)
                 {

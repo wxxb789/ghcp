@@ -1,0 +1,7 @@
+{
+  "mode": "response",
+  "status": 500,
+  "contentType": "text/plain",
+  "headers": {},
+  "body": "  plain boom  "
+}

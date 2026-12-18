@@ -1,0 +1,31 @@
+commit: 622353934d12cd822727bdc851c9f59cb37e7a75
+command: env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release -p:RestoreLockedMode=true --no-restore -- --treenode-filter "/*/Ghcp.CodecTests/CopilotMessagesWireRequestTests/StreamingPathMatchesDomPathForEveryFixture" --output detailed --show-test-results all
+mutation: src/Ghcp/Kernel/JsonRewrite/JsonRewritePredicates.cs:216
+-             JsonPatchPredicate.MessagesCacheControlExtraKeys => JsonRewriteMessagesPredicates.HasCacheControlExtraKeys(node),
++             JsonPatchPredicate.MessagesCacheControlExtraKeys => true,
+Running tests from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+failed StreamingPathMatchesDomPathForEveryFixture (241ms)
+  [Test Failure] AssertionException: Expected to be equal to True, because cc-empty-array
+but received False
+
+at Assert.That(streaming.BodyChanged).IsEqualTo(dom.BodyChanged).Because("cc-empty-array")
+  from Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to True, because cc-empty-array
+  but received False
+  
+  at Assert.That(streaming.BodyChanged).IsEqualTo(dom.BodyChanged).Because("cc-empty-array")
+    at Ghcp.CodecTests.CopilotMessagesWireRequestTests.StreamingPathMatchesDomPathForEveryFixture(CancellationToken ct) in Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\CopilotMessagesWireRequestTests.cs:163
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+Q:\repos\ghcp-wt\g0006\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) failed with 1 error(s) [+0/x1/?0] (1s 135ms)
+Exit code: 2
+
+  In process file artifacts produced:
+    - Q:\repos\ghcp-wt\g0006\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
+
+Test run summary: Failed!
+  total: 1
+  failed: 1
+  succeeded: 0
+  skipped: 0
+  duration: 1s 563ms
+Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes

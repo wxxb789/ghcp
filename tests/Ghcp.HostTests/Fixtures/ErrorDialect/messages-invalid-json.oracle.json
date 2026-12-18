@@ -1,0 +1,7 @@
+{
+  "status": 400,
+  "contentType": "application/json",
+  "headers": {},
+  "body": "{\"type\":\"error\",\"error\":{\"message\":\"Bad Request\",\"type\":\"invalid_request_error\"}}",
+  "deltas": []
+}

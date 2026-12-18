@@ -1,0 +1,7 @@
+{
+  "mode": "response",
+  "status": 200,
+  "contentType": "application/json",
+  "headers": {},
+  "body": "{\"id\":\"chatcmpl-mock\",\"object\":\"chat.completion\",\"created\":1,\"model\":\"claude-x\",\"choices\":[{\"index\":0,\"finish_reason\":\"stop\",\"message\":{\"role\":\"assistant\",\"content\":\"ok\"}}]}"
+}

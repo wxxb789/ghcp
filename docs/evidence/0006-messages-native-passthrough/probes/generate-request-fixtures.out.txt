@@ -1,0 +1,7 @@
+[warn] Dropped top_p=0.9: Copilot rejects temperature and top_p together on /v1/messages. Keeping temperature=0.5.
+[warn] Dropped top_p=0: Copilot rejects temperature and top_p together on /v1/messages. Keeping temperature=0.
+[warn] Dropped top_p=0: Copilot rejects temperature and top_p together on /v1/messages. Keeping temperature=0.5.
+[warn] Lowered max_tokens from 64001 to 32000, the ceiling claude-opus-5.5 advertises. Copilot rejects a higher value outright on /v1/messages.
+[warn] Dropped top_p=0.8: Copilot rejects temperature and top_p together on /v1/messages. Keeping temperature=0.2.
+[warn] Lowered max_tokens from 40000 to 32000, the ceiling claude-opus-5.5 advertises. Copilot rejects a higher value outright on /v1/messages.
+wrote 72

@@ -11,7 +11,8 @@ public sealed class ModelsListProjectionTests
         {"data":[
           {"id":"claude-opus-5.5","vendor":"Anthropic","name":"Claude Opus 5.5"},
           {"id":"claude-sonnet-5","name":"Claude Sonnet 5"},
-          {"id":"claude-sonnet-4.5","vendor":null,"name":"Claude Sonnet 4.5"}
+          {"id":"claude-sonnet-4.5","vendor":null,"name":"Claude Sonnet 4.5"},
+          {"id":"claude-haiku-4.5","vendor":"Anthropic","name":"Claude Haiku 4.5"}
         ]}
         """;
 

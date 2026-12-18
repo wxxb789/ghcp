@@ -9,3 +9,4 @@
 0004c-upstream-trust-socks-proxy
 0005-chat-completions-parity
 0004b-editor-version-check-usage
+0006-messages-native-passthrough

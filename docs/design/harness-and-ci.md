@@ -275,6 +275,30 @@ default `max_completion_tokens` path. The `deprecated-field-guard` row, its four
 and the `bench micro` entry belong to
 [0005b](../goals/0005b-deprecated-field-guard-bench-micro.md) under the pre-agreed cut line.
 
+## 0006 smoke and mock coverage
+
+Goal 0006 adds `POST /v1/messages` to the mock and extends the published-binary smoke:
+
+- The mock serves `/v1/messages` with the same capture, error-injection and stream-gate machinery
+  as `/chat/completions`: S3 (non-stream, 200 KB Claude Code-shaped request: 30 tools, 40 turns,
+  cache_control + ttl, thinking blocks, one subagent marker) returns `s3/response.json`; S4
+  (`stream: true`, same request shape) returns `s4/response.sse` (200 events). The catalog gains
+  the capability flags for `claude-opus-5.5`, `claude-sonnet-4.5` (rejecting output-config quirk,
+  `/v1/messages` + structured outputs), and `claude-haiku-4.5` (legacy haiku fallback target);
+  `claude-sonnet-5` stays chat-only, so dated sonnet ids pin the pending 400. Capture header values
+  allowlist adds `anthropic-beta` (non-secret) alongside `x-initiator` and `x-interaction-type`.
+- Smoke posts S3 and S4 to `/v1/messages`: S3 returns the exact `response.json` bytes with
+  `application/json`; S4 returns the exact `response.sse` bytes with `text/event-stream` and
+  `Cache-Control: no-cache`. The canonicalized mock-captured upstream body equals
+  `bench/scenarios/s3/upstream.messages.json` (S4 checked against its own fixture), and the captured
+  headers report `x-initiator: agent`, no `anthropic-version` and no `copilot-vision-request`.
+- `GET /v1/messages` returns `404` in the Anthropic dialect (`type:"error"`, `not_found_error`);
+  `GET /v1/nope` returns `404` in the OpenAI dialect (`error.not_found_error`, no top-level type).
+- The smoke banner/models expectations follow the new mock catalog: the haiku fallback prints
+  `claude-haiku-4.5` (legacy catalog rule) and `/models` lists the fourth entry.
+- Host `ErrorRouteTests` drives the route-level error cases through `ErrorDialect` fixtures;
+  `MessagesParityTests` covers S3/S4, captures, headers, family routing and validation errors.
+
 ## 0002b delivery notes: Test egress guard
 
 Probe (2026-12-17, win-x64, SDK 11.0.101, JIT and NativeAOT, repo feature switches; Goal 0002b has
@@ -539,7 +563,7 @@ every merged goal at its base: `0001`, `0002`, `0003`, `0019`, plus `0002b` once
 | `AotTests.fs` | NativeAOT codec-test publish, run and JIT/AOT count comparison |
 | `SmokeSupport.fs` | shared smoke helpers: child processes, mock control, HTTP checks and config ACLs |
 | `Smoke.fs` | AOT binary smoke runner |
-| `SmokeChat.fs` | Goal 0005 smoke helpers: captured upstream chat request readback, canonical JSON comparison and S1 upstream-shape assertion |
+| `SmokeChat.fs` | Goal 0005/0006 smoke helpers: captured upstream chat/Messages request readback, canonical JSON comparison and S1/S3/S4 upstream-shape assertions |
 | `BenchMacro.fs`, `BenchStatistics.fs`, `BenchCompare.fs`, `BenchReport.fs`, `BenchMicro.fs` | `bench macro` orchestration, bootstrap CIs and floors, `bench compare`, `bench report` rendering, `bench micro` |
 | `TestEgress.fs`, `EgressGuard.fs` | canary run + egress report evaluation, the detector-reference guard (0002b) |
 | `EvidenceGuard.fs` | mutation evidence table and row checks (0002c) |
