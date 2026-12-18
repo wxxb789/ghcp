@@ -9,8 +9,9 @@ pinned .NET 10.0.16 runtime with BenchmarkDotNet 0.15.8 (AMD EPYC 7763, Hyper-V 
 cores). Fix round 1 is committed as `cc6f064c208dc80c662ef86f265f287afafbc133` on top of
 `b62775768d1d6489910f5beb7e74522618e48f5e`; the eleven fix-round mutation rows were recorded on that
 commit. Fix round 2 is committed as `a168662b46f018bf8f90185bd31abe70d41650aa`; `guard-array-first-only`
-was recorded on that commit, and the gate block below was refreshed on the evidence tree
-(uncommitted log and doc additions).
+was recorded on that commit. Fix round 3 is committed as `aa1d67788ad1ce02bcad8fc5fd236216413bd4a2`;
+the three evidence-round mutation rows were recorded on that commit, and the gate block below was
+refreshed on the evidence tree (uncommitted log and doc additions).
 
 ## OpenAI deprecation citation
 
@@ -47,13 +48,13 @@ at least one file from each source).
 | Captures, empty directory | `dotnet fsi build.fsx deprecated-field-guard --captures .harness/fixtures/deprecated-field-guard/fail-empty` | exit 1, `DEPRECATED.no-files` |
 
 `self-test` reports the four contract cases plus one planted fail case per listed rule, the
-malformed-record case, the captures coverage case and the captures-outside-repository case (326
+malformed-record case, the two-fields case, the captures coverage case and the captures-outside-repository case (327
 cases in total):
 
 ```text
 PASS deprecated-field-guard.fail-fixture (DEPRECATED.listed-field)
 PASS deprecated-field-guard.pass (0 findings)
-PASS deprecated-field-guard.fail-capture (1 files, 1 requests, DEPRECATED.listed-field)
+PASS deprecated-field-guard.fail-capture (2 files, 2 requests, DEPRECATED.listed-field)
 PASS deprecated-field-guard.fail-empty (DEPRECATED.no-files)
 PASS deprecated-field-guard.fail-capture-record (1 files, 0 requests, DEPRECATED.capture-record)
 PASS deprecated-field-guard.fail-rule-chat-max-tokens (DEPRECATED.listed-field)
@@ -62,16 +63,20 @@ PASS deprecated-field-guard.fail-rule-chat-function-call (DEPRECATED.listed-fiel
 PASS deprecated-field-guard.fail-rule-chat-message-function-call (DEPRECATED.listed-field)
 PASS deprecated-field-guard.fail-rule-chat-function-role (DEPRECATED.listed-field)
 PASS deprecated-field-guard.fail-rule-chat-prompt-cache-retention (DEPRECATED.listed-field)
+PASS deprecated-field-guard.fail-two-fields (2 findings: DEPRECATED.listed-field)
 PASS deprecated-field-guard.captures-coverage (after test missing=[smoke]; after both missing=[]; test 1 capture files >= 1, smoke 1 capture files >= 1)
 PASS deprecated-field-guard.list-outside-repo (1 files, 1 requests, DEPRECATED.listed-field)
-SELF-TEST: PASS (326 cases)
+SELF-TEST: PASS (327 cases)
 ```
 
 The `pass` tree holds a clean `out.chat.json`, the S1 scenario pair whose oracle carries `max_tokens` and
 `prompt_cache_retention`, and `legacy.oracle.out.chat.json`, whose name declares a wire *and* carries
 `.oracle.`: the exclusion has to win or that file's `max_tokens` fails the case. `fail-fixture` is an
-`out.chat.json` carrying `max_tokens`, `fail-capture` is a captured `/chat/completions` request whose body
-carries `functions`, and `fail-empty` has no fixture tree at all. Each `fail-rule-*` case plants
+`a-clean.out.chat.json` sorted before `legacy.out.chat.json` carrying `max_tokens`, `fail-capture` holds a
+clean `requests-0-...jsonl` sorted before `requests-1-...jsonl` whose `/chat/completions` body carries
+`functions` and requires the exact 2 files, 2 requests and one finding, `fail-two-fields` carries
+`max_tokens` and a nested assistant `messages[1].function_call` and requires both findings in order, and
+`fail-empty` has no fixture tree at all. Each `fail-rule-*` case plants
 exactly one listed field in its own `out.chat.json` (max_tokens, functions, top-level function_call,
 nested assistant `messages[*].function_call`, `messages[*].role: "function"`, prompt_cache_retention)
 so a matcher that skips any rule fails its case; the nested fixtures stay out of the `pass` tree.
@@ -118,7 +123,7 @@ prints `SKIP` for the omitted row and judges the measured one.
 ## Gate (`gate --json`, exit 0)
 
 Command: `CI=false NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet fsi build.fsx gate --json`
-on `a168662b46f018bf8f90185bd31abe70d41650aa` plus the evidence-round log and doc additions
+on `aa1d67788ad1ce02bcad8fc5fd236216413bd4a2` plus the evidence-round log and doc additions
 (uncommitted).
 
 ```text
@@ -136,10 +141,10 @@ PASS dependency-guard | 0 findings
 PASS secret-log-guard | 0 findings
 PASS trust-guard | 0 findings, 398 C# files
 PASS egress-guard | 0 findings, 4 files under tests/
-PASS evidence-guard | 0 findings, evidence base fcdd0d46c1e3adf811e495cef3c4ce84c6afb9c8 (source origin/main); 6 canonical table(s); 317 red row(s); INFO 0 rows accepted via HEAD-line fallback; INFO shared-signature C3-no-tree-kill, I3-parent-only-kill
+PASS evidence-guard | 0 findings, evidence base fcdd0d46c1e3adf811e495cef3c4ce84c6afb9c8 (source origin/main, ref a2763737eb3eae0fd5d37dea5a2f3daf9fe44102); 6 canonical table(s); 320 red row(s); INFO 0 rows accepted via HEAD-line fallback; INFO shared-signature C3-no-tree-kill, I3-parent-only-kill; INFO shared-signature guard-accepts-listed, guard-fixture-first-file-only
 PASS deprecated-field-guard | 0 findings, 112 expected-upstream files
 PASS secrets | no leaks
-PASS self-test | 326 guard cases
+PASS self-test | 327 guard cases
 PASS test | codec: 867 tests, 0 failed (egress: 0 violations, 2 loopback connects, 0 pending, self-check passed); host: 379 tests, 0 failed (egress: 0 violations, 149 loopback connects, 0 pending, self-check passed)
 PASS test-aot | JIT 867 tests/0 failed; AOT 867 tests/0 failed (35.65 MB); jit egress: 0 violations, 2 loopback connects, 0 pending, self-check passed; aot egress: 0 violations, 2 loopback connects, 0 pending, self-check passed
 PASS test-egress | 30 cases, 0 failed (default mode)
@@ -162,13 +167,14 @@ One mutation per run on a committed tree, logs under
 successor `9fac670a` (`guard-scans-oracle`, which needs the oracle-shaped pass fixture), on
 `cc6f064c` (the eleven fix-round rows: six `guard-rule-chat-*`, `guard-captures-coverage`,
 `guard-capture-record`, `guard-list-outside-repo`, `micro-filter-empty` and `micro-filter-subset`),
-and on `a168662` (`guard-array-first-only`). The guard rows and the two micro filter rows run
+on `a168662` (`guard-array-first-only`), and on `aa1d6778` (`guard-fixture-first-file-only`,
+`guard-capture-first-file-only` and `guard-first-finding-only`). The guard rows and the two micro filter rows run
 `self-test --filter <case>` so the red log fails exactly the cited case(s); the two original
 benchmark rows run `bench micro --job short`, whose harness verdict is `BENCH-MICRO`.
 
 | Id | Mutation | Test | Red log | Green log | Result |
 |---|---|---|---|---|---|
-| `guard-accepts-listed` | `.harness/DeprecatedFieldGuard.fs:147` | `harness:deprecated-field-guard.fail-fixture` | [red](0005b-deprecated-field-guard-bench-micro/mutations/guard-accepts-listed.red.txt) | [green](0005b-deprecated-field-guard-bench-micro/mutations/guard-accepts-listed.green.txt) | red |
+| `guard-accepts-listed` | `.harness/DeprecatedFieldGuard.fs:147` | `harness:deprecated-field-guard.fail-fixture` | [red](0005b-deprecated-field-guard-bench-micro/mutations/guard-accepts-listed.red.txt) | [green](0005b-deprecated-field-guard-bench-micro/mutations/guard-accepts-listed.green.txt) | red; shared-signature: guard-fixture-first-file-only |
 | `guard-zero-files` | `.harness/DeprecatedFieldGuard.fs:217` | `harness:deprecated-field-guard.fail-empty` | [red](0005b-deprecated-field-guard-bench-micro/mutations/guard-zero-files.red.txt) | [green](0005b-deprecated-field-guard-bench-micro/mutations/guard-zero-files.green.txt) | red |
 | `guard-scans-oracle` | `.harness/DeprecatedFieldGuard.fs:158` | `harness:deprecated-field-guard.pass` | [red](0005b-deprecated-field-guard-bench-micro/mutations/guard-scans-oracle.red.txt) | [green](0005b-deprecated-field-guard-bench-micro/mutations/guard-scans-oracle.green.txt) | red |
 | `micro-s1-allocates` | `src/Ghcp/Kernel/JsonRewrite/JsonStreamRewriter.cs:37` | `harness:micro.s1-request-allocation` | [red](0005b-deprecated-field-guard-bench-micro/mutations/micro-s1-allocates.red.txt) | [green](0005b-deprecated-field-guard-bench-micro/mutations/micro-s1-allocates.green.txt) | red |
@@ -185,6 +191,9 @@ benchmark rows run `bench micro --job short`, whose harness verdict is `BENCH-MI
 | `micro-filter-empty` | `.harness/BenchMicro.fs:129` | `harness:bench.micro-filter-empty` | [red](0005b-deprecated-field-guard-bench-micro/mutations/micro-filter-empty.red.txt) | [green](0005b-deprecated-field-guard-bench-micro/mutations/micro-filter-empty.green.txt) | red |
 | `micro-filter-subset` | `.harness/BenchMicro.fs:127` | `harness:bench.micro-filter-subset` | [red](0005b-deprecated-field-guard-bench-micro/mutations/micro-filter-subset.red.txt) | [green](0005b-deprecated-field-guard-bench-micro/mutations/micro-filter-subset.green.txt) | red |
 | `guard-array-first-only` | `.harness/DeprecatedFieldGuard.fs:124` | `harness:deprecated-field-guard.fail-rule-chat-message-function-call`; `harness:deprecated-field-guard.fail-rule-chat-function-role` | [red](0005b-deprecated-field-guard-bench-micro/mutations/guard-array-first-only.red.txt) | [green](0005b-deprecated-field-guard-bench-micro/mutations/guard-array-first-only.green.txt) | red |
+| `guard-fixture-first-file-only` | `.harness/DeprecatedFieldGuard.fs:229` | `harness:deprecated-field-guard.fail-fixture` | [red](0005b-deprecated-field-guard-bench-micro/mutations/guard-fixture-first-file-only.red.txt) | [green](0005b-deprecated-field-guard-bench-micro/mutations/guard-fixture-first-file-only.green.txt) | red; shared-signature: guard-accepts-listed |
+| `guard-capture-first-file-only` | `.harness/DeprecatedFieldGuard.fs:265` | `harness:deprecated-field-guard.fail-capture` | [red](0005b-deprecated-field-guard-bench-micro/mutations/guard-capture-first-file-only.red.txt) | [green](0005b-deprecated-field-guard-bench-micro/mutations/guard-capture-first-file-only.green.txt) | red |
+| `guard-first-finding-only` | `.harness/DeprecatedFieldGuard.fs:163` | `harness:deprecated-field-guard.fail-two-fields` | [red](0005b-deprecated-field-guard-bench-micro/mutations/guard-first-finding-only.red.txt) | [green](0005b-deprecated-field-guard-bench-micro/mutations/guard-first-finding-only.green.txt) | red |
 
 What each pair shows:
 
@@ -218,6 +227,14 @@ What each pair shows:
 - `guard-array-first-only` truncates the `*` array walk to its first element, so both nested-rule
   fixtures (`messages[1].function_call` and `messages[1].role`) report
   `FAIL deprecated-field-guard.fail-rule-<rule> (0 findings)`.
+- `guard-fixture-first-file-only` truncates fixture-mode file enumeration to its first file, so
+  `fail-fixture` scans only the clean `a-clean.out.chat.json`:
+  `FAIL deprecated-field-guard.fail-fixture (0 findings)`.
+- `guard-capture-first-file-only` truncates captures-mode file enumeration to its first file, so
+  `fail-capture` scans only the clean `requests-0-...jsonl`:
+  `FAIL deprecated-field-guard.fail-capture (2 files, 1 requests, 0 findings)`.
+- `guard-first-finding-only` truncates the matcher's findings list to the first finding per document, so
+  `fail-two-fields` reports `FAIL deprecated-field-guard.fail-two-fields (1 findings: DEPRECATED.listed-field)`.
 
 ## Clause to evidence
 
@@ -230,6 +247,9 @@ What each pair shows:
 | Four contract `self-test` cases plus per-rule, malformed-record and list/coverage cases | the `PASS deprecated-field-guard.*` lines above |
 | Every listed Chat rule enforced, including `messages[*].function_call` and `messages[*].role=function` | `fail-rule-*` fixtures and self-test cases; `guard-rule-chat-*` mutation pairs; visible in `self-test` output above |
 | `*` array wildcards match every element, not only the first | `fail-rule-chat-message-function-call` and `fail-rule-chat-function-role` nested fixtures; `guard-array-first-only` pair (both cases fail with `0 findings`) |
+| Every expected-upstream fixture file is scanned, not only the first | `fail-fixture` clean-first/dirty-second tree; `guard-fixture-first-file-only` pair (`fail-fixture` fails with `0 findings`) |
+| Every capture file is scanned, not only the first | `fail-capture` clean-first/dirty-second two-file fixture and exact `2 files, 2 requests` assertion; `guard-capture-first-file-only` pair |
+| Every finding in a document is reported, not only the first | `fail-two-fields` fixture and exact two-finding self-test assertion; `guard-first-finding-only` pair |
 | Malformed capture JSONL is reported with file and line | `fail-capture-record` fixture and self-test; `guard-capture-record` pair; `DEPRECATED.capture-record` |
 | Captures list resolves from the harness repository root | `deprecated-field-guard.list-outside-repo` self-test and `guard-list-outside-repo` pair |
 | Empty `bench micro --filter` fails instead of passing | `micro.filter-empty` line; `bench.micro-filter-empty` and `bench.micro-filter-subset` self-tests and pairs |

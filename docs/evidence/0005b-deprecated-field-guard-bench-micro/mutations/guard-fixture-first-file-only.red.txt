@@ -1,0 +1,7 @@
+commit: aa1d67788ad1ce02bcad8fc5fd236216413bd4a2
+command: CI=false NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet fsi build.fsx self-test --filter deprecated-field-guard.fail-fixture
+mutation: .harness/DeprecatedFieldGuard.fs:229
+-                 files |> List.collect (fun (wire, relative) -> fileFindings rules wire root relative)
++                 files |> List.truncate 1 |> List.collect (fun (wire, relative) -> fileFindings rules wire root relative)
+FAIL deprecated-field-guard.fail-fixture (0 findings)
+SELF-TEST: FAIL
