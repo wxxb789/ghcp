@@ -171,6 +171,86 @@ public sealed class ChatLegacyUpgradeTests
     }
 
     [Test, Timeout(10_000)]
+    public async Task ScannerAcceptsNamedToolChoiceReferencingUpgradedFunctions(CancellationToken ct)
+    {
+        const string json = """{"model":"m","messages":[{"role":"user","content":"x"}],"functions":[{"name":"f","parameters":{}}],"tool_choice":{"type":"function","function":{"name":"f"}}}""";
+        OpenAiChatRequestScanner.ScanStatus status = OpenAiChatRequestScanner.Scan(Encoding.UTF8.GetBytes(json), out OpenAiChatRequestFacts? facts);
+        await Assert.That(status).IsEqualTo(OpenAiChatRequestScanner.ScanStatus.Valid);
+        await Assert.That(facts!.FunctionsNonNull).IsTrue();
+        await Assert.That(ct.IsCancellationRequested).IsFalse();
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task DetailedValidatorAcceptsNamedToolChoiceReferencingUpgradedFunctions(CancellationToken ct)
+    {
+        const string json = """{"model":"m","messages":[{"role":"user","content":"x"}],"functions":[{"name":"f","parameters":{}}],"tool_choice":{"type":"function","function":{"name":"f"}}}""";
+        OpenAiChatValidationResult detailed = OpenAiChatRequestValidator.ValidateDetailed(Encoding.UTF8.GetBytes(json));
+        await Assert.That(detailed.Error is null).IsTrue().Because(detailed.Error?.Message ?? "");
+        await Assert.That(detailed.Facts!.FunctionsNonNull).IsTrue();
+        await Assert.That(ct.IsCancellationRequested).IsFalse();
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task NamedToolChoiceReferencesUpgradedFunctionsInShapedBody(CancellationToken ct)
+    {
+        (string body, CopilotChatPatchPlan plan) = await ShapeAsync("""{"model":"m","messages":[{"role":"user","content":"x"}],"functions":[{"name":"f","parameters":{}}],"tool_choice":{"type":"function","function":{"name":"f"}}}""");
+        await Assert.That(FixtureJson.CanonicalEqual(body, """{"model":"m","messages":[{"role":"user","content":"x"}],"tools":[{"type":"function","function":{"name":"f","parameters":{}},"copilot_cache_control":{"type":"ephemeral"}}],"tool_choice":{"type":"function","function":{"name":"f"}}}""")).IsTrue().Because(body);
+        await Assert.That(plan.Effects.Contains("deprecated_field_upgraded:functions")).IsTrue();
+        await Assert.That(ct.IsCancellationRequested).IsFalse();
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task NamedToolChoiceWithNullToolsStillUpgradesFunctions(CancellationToken ct)
+    {
+        (string body, _) = await ShapeAsync("""{"model":"m","messages":[{"role":"user","content":"x"}],"tools":null,"functions":[{"name":"f","parameters":{}}],"tool_choice":{"type":"function","function":{"name":"f"}}}""");
+        await Assert.That(FixtureJson.CanonicalEqual(body, """{"model":"m","messages":[{"role":"user","content":"x"}],"tools":[{"type":"function","function":{"name":"f","parameters":{}},"copilot_cache_control":{"type":"ephemeral"}}],"tool_choice":{"type":"function","function":{"name":"f"}}}""")).IsTrue().Because(body);
+        await Assert.That(ct.IsCancellationRequested).IsFalse();
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task NamedToolChoiceRejectsWhenToolsWinAndNameOnlyInFunctions(CancellationToken ct)
+    {
+        const string json = """{"model":"m","messages":[{"role":"user","content":"x"}],"tools":[{"type":"function","function":{"name":"cur","parameters":{}}}],"functions":[{"name":"legacy"}],"tool_choice":{"type":"function","function":{"name":"legacy"}}}""";
+        OpenAiChatRequestScanner.ScanStatus status = OpenAiChatRequestScanner.Scan(Encoding.UTF8.GetBytes(json), out _);
+        await Assert.That(status).IsEqualTo(OpenAiChatRequestScanner.ScanStatus.SchemaInvalid);
+        OpenAiChatValidationResult result = await ValidateAsync(json);
+        ProxyErrorDetail detail = result.Error!.Details!.Single();
+        await Assert.That(detail.Code).IsEqualTo("custom");
+        await Assert.That(detail.Message).IsEqualTo("tool_choice.function.name must reference a declared tool");
+        await Assert.That(ct.IsCancellationRequested).IsFalse();
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task NamedToolChoiceRejectsWhenNoEffectiveDeclarationMatches(CancellationToken ct)
+    {
+        string[] inputs =
+        [
+            """{"model":"m","messages":[{"role":"user","content":"x"}],"tools":[{"type":"function","function":{"name":"cur","parameters":{}}}],"functions":[{"name":"legacy"}],"tool_choice":{"type":"function","function":{"name":"missing"}}}""",
+            """{"model":"m","messages":[{"role":"user","content":"x"}],"functions":[{"name":"legacy"}],"tool_choice":{"type":"function","function":{"name":"missing"}}}""",
+            """{"model":"m","messages":[{"role":"user","content":"x"}],"tools":[],"functions":[{"name":"legacy"}],"tool_choice":{"type":"function","function":{"name":"legacy"}}}""",
+        ];
+        foreach (string json in inputs)
+        {
+            OpenAiChatRequestScanner.ScanStatus status = OpenAiChatRequestScanner.Scan(Encoding.UTF8.GetBytes(json), out _);
+            await Assert.That(status).IsEqualTo(OpenAiChatRequestScanner.ScanStatus.SchemaInvalid).Because(json);
+            OpenAiChatValidationResult result = await ValidateAsync(json);
+            ProxyErrorDetail detail = result.Error!.Details!.Single();
+            await Assert.That(detail.Code).IsEqualTo("custom").Because(json);
+            await Assert.That(detail.Message).IsEqualTo("tool_choice.function.name must reference a declared tool").Because(json);
+        }
+
+        await Assert.That(ct.IsCancellationRequested).IsFalse();
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task NullToolChoiceDoesNotSuppressFunctionCallUpgrade(CancellationToken ct)
+    {
+        (string body, _) = await ShapeAsync("""{"model":"m","messages":[{"role":"user","content":"x"}],"functions":[{"name":"f","parameters":{}}],"tool_choice":null,"function_call":{"name":"f"}}""");
+        await Assert.That(FixtureJson.CanonicalEqual(body, """{"model":"m","messages":[{"role":"user","content":"x"}],"tools":[{"type":"function","function":{"name":"f","parameters":{}},"copilot_cache_control":{"type":"ephemeral"}}],"tool_choice":{"type":"function","function":{"name":"f"}}}""")).IsTrue().Because(body);
+        await Assert.That(ct.IsCancellationRequested).IsFalse();
+    }
+
+    [Test, Timeout(10_000)]
     public async Task FunctionCallReferenceIsIgnoredWhenToolChoiceIsPresent(CancellationToken ct)
     {
         OpenAiChatValidationResult result = await ValidateAsync("""{"model":"m","messages":[{"role":"user","content":"x"}],"tools":[{"type":"function","function":{"name":"cur","parameters":{}}}],"tool_choice":{"type":"function","function":{"name":"cur"}},"function_call":{"name":"zz"}}""");

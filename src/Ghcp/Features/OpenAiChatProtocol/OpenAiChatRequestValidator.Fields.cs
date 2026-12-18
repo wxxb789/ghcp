@@ -574,34 +574,8 @@ public sealed partial class OpenAiChatRequestValidator
     private static void ValidateThinkingBudget(JsonRewriteNode root, List<Issue> issues) =>
         ValidateInteger(root.FindProperty("thinking_budget"), ["thinking_budget"], nullable: true, minimum: null, positive: true, issues);
 
-    private static void ValidateToolChoiceReference(JsonRewriteNode root, List<Issue> issues)
-    {
-        JsonRewriteNode? toolChoice = root.FindProperty("tool_choice");
-        if (toolChoice is null || toolChoice.Kind != JsonRewriteNodeKind.ObjectValue)
-        {
-            return;
-        }
-
-        JsonRewriteNode? function = toolChoice.FindProperty("function");
-        if (function is null)
-        {
-            return;
-        }
-
-        string? name = function.FindProperty("name") is { Kind: JsonRewriteNodeKind.StringValue } nameNode
-            && nameNode.TryGetString(out string? text)
-                ? text
-                : null;
-
-        if (!ToolListHasFunction(root.FindProperty("tools"), "tools", name))
-        {
-            AddIssue(
-                issues,
-                ["tool_choice", "function", "name"],
-                "custom",
-                "tool_choice.function.name must reference a declared tool");
-        }
-    }
+    private static bool DeclaresTool(JsonRewriteNode root, string? name) =>
+        EffectiveToolDeclarations.Declares(root, name);
 
     private static void ValidateFunctionCallReference(JsonRewriteNode root, List<Issue> issues)
     {
@@ -622,12 +596,7 @@ public sealed partial class OpenAiChatRequestValidator
                 ? text
                 : null;
 
-        JsonRewriteNode? tools = root.FindProperty("tools");
-        bool declared = tools is not null && tools.Kind != JsonRewriteNodeKind.Null
-            ? ToolListHasFunction(tools, "tools", name)
-            : LegacyFunctionListHasFunction(root.FindProperty("functions"), name);
-
-        if (!declared)
+        if (!DeclaresTool(root, name))
         {
             AddIssue(
                 issues,
@@ -637,51 +606,34 @@ public sealed partial class OpenAiChatRequestValidator
         }
     }
 
-    private static bool ToolListHasFunction(JsonRewriteNode? list, string kind, string? name)
+    private static void ValidateToolChoiceReference(JsonRewriteNode root, List<Issue> issues)
     {
-        if (list is null || list.Kind != JsonRewriteNodeKind.Array)
+        JsonRewriteNode? toolChoice = root.FindProperty("tool_choice");
+        if (toolChoice is null || toolChoice.Kind != JsonRewriteNodeKind.ObjectValue)
         {
-            return false;
+            return;
         }
 
-        foreach (JsonRewriteNode tool in list.Elements!)
+        JsonRewriteNode? function = toolChoice.FindProperty("function");
+        if (function is null)
         {
-            if (tool.Kind != JsonRewriteNodeKind.ObjectValue)
-            {
-                continue;
-            }
-
-            JsonRewriteNode? nameNode = kind == "tools"
-                ? tool.FindProperty("function")?.FindProperty("name")
-                : tool.FindProperty("name");
-            if (nameNode is { Kind: JsonRewriteNodeKind.StringValue } && nameNode.TryGetString(out string? candidate)
-                && string.Equals(candidate, name, StringComparison.Ordinal))
-            {
-                return true;
-            }
+            return;
         }
 
-        return false;
-    }
+        string? name = function.FindProperty("name") is { Kind: JsonRewriteNodeKind.StringValue } nameNode
+            && nameNode.TryGetString(out string? text)
+                ? text
+                : null;
 
-    private static bool LegacyFunctionListHasFunction(JsonRewriteNode? list, string? name)
-    {
-        if (list is null || list.Kind != JsonRewriteNodeKind.Array)
+        bool declared = DeclaresTool(root, name);
+
+        if (!declared)
         {
-            return false;
+            AddIssue(
+                issues,
+                ["tool_choice", "function", "name"],
+                "custom",
+                "tool_choice.function.name must reference a declared tool");
         }
-
-        foreach (JsonRewriteNode function in list.Elements!)
-        {
-            if (function.Kind == JsonRewriteNodeKind.ObjectValue
-                && function.FindProperty("name") is { Kind: JsonRewriteNodeKind.StringValue } nameNode
-                && nameNode.TryGetString(out string? candidate)
-                && string.Equals(candidate, name, StringComparison.Ordinal))
-            {
-                return true;
-            }
-        }
-
-        return false;
     }
 }

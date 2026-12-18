@@ -444,9 +444,13 @@ internal static partial class OpenAiChatRequestScanner
         OpenAiChatRequestFacts.MessageFact[] messages = state.MessageRent is { } rent
             ? rent.AsSpan(0, state.MessageCount).ToArray()
             : [];
-        int? lastToolIndex = state.ToolsCount >= 0
-            ? state.ToolsCount > 0 ? state.ToolsCount - 1 : null
-            : state.FunctionsCount > 0 ? state.FunctionsCount - 1 : null;
+        int effectiveToolCount = EffectiveToolDeclarations.Resolve(state.ToolsNonNull, state.FunctionsNonNull) switch
+        {
+            EffectiveToolDeclarations.Source.Tools => state.ToolsCount,
+            EffectiveToolDeclarations.Source.Functions => state.FunctionsCount,
+            _ => -1,
+        };
+        int? lastToolIndex = effectiveToolCount > 0 ? effectiveToolCount - 1 : null;
 
         return new OpenAiChatRequestFacts(
             body: body,

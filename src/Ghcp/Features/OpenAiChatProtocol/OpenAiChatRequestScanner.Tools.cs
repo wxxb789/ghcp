@@ -495,9 +495,11 @@ internal static partial class OpenAiChatRequestScanner
 
     private static void ValidateReferences(ref ScanState state)
     {
+        EffectiveToolDeclarations.Source declarations = EffectiveToolDeclarations.Resolve(state.ToolsNonNull, state.FunctionsNonNull);
         if (state.ToolChoiceIsObject)
         {
-            if (!state.ToolChoiceIsValidObject || !Declared(state.ToolNames, state.ToolChoiceObjectName))
+            if (!state.ToolChoiceIsValidObject
+                || !EffectiveToolDeclarations.Declares(declarations, state.ToolNames, state.FunctionNames, state.ToolChoiceObjectName))
             {
                 state.SchemaValid = false;
             }
@@ -505,31 +507,11 @@ internal static partial class OpenAiChatRequestScanner
 
         if (state.FunctionCallIsObject && !state.ToolChoiceNonNull)
         {
-            bool declared = state.ToolsNonNull
-                ? Declared(state.ToolNames, state.FunctionCallObjectName)
-                : Declared(state.FunctionNames, state.FunctionCallObjectName);
-            if (!state.FunctionCallObjectValid || !declared)
+            if (!state.FunctionCallObjectValid
+                || !EffectiveToolDeclarations.Declares(declarations, state.ToolNames, state.FunctionNames, state.FunctionCallObjectName))
             {
                 state.SchemaValid = false;
             }
         }
-    }
-
-    private static bool Declared(List<string>? names, string? name)
-    {
-        if (names is null || name is null)
-        {
-            return false;
-        }
-
-        foreach (string candidate in names)
-        {
-            if (string.Equals(candidate, name, StringComparison.Ordinal))
-            {
-                return true;
-            }
-        }
-
-        return false;
     }
 }

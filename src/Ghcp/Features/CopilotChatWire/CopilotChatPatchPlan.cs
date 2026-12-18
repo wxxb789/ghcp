@@ -175,7 +175,7 @@ public sealed class CopilotChatPatchPlan
         if (facts.FunctionsNonNull)
         {
             AddEffect("deprecated_field_upgraded:functions");
-            if (facts.ToolsNonNull)
+            if (EffectiveToolDeclarations.Resolve(facts.ToolsNonNull, facts.FunctionsNonNull) == EffectiveToolDeclarations.Source.Tools)
             {
                 ops.Add(RemoveFunctions);
             }

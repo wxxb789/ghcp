@@ -214,6 +214,19 @@ public sealed class ChatParityTests
     }
 
     [Test, Timeout(10_000)]
+    public async Task LegacyFunctionsSatisfyNamedToolChoiceReference(CancellationToken ct)
+    {
+        await using Harness harness = await Harness.CreateAsync(ct);
+        harness.EnqueueJson(DefaultResponseJson);
+        ResponseResult response = await harness.ExecuteAsync("""{"model":"m","messages":[{"role":"user","content":"x"}],"functions":[{"name":"f","parameters":{}}],"tool_choice":{"type":"function","function":{"name":"f"}}}""", ct: ct);
+
+        await Assert.That(response.StatusCode).IsEqualTo(200);
+        CapturedRequest captured = harness.ChatRequests.Single();
+        await Assert.That(captured.BodyText).IsEqualTo("""{"model":"m","messages":[{"role":"user","content":"x"}],"tools":[{"type":"function","function":{"name":"f","parameters":{}},"copilot_cache_control":{"type":"ephemeral"}}],"tool_choice":{"type":"function","function":{"name":"f"}}}""");
+        await Assert.That(captured.Header("X-Initiator")).IsEqualTo("user");
+    }
+
+    [Test, Timeout(10_000)]
     public async Task NonStreamResponseProjectsExtraKeysAndKeepsDeveloperRole(CancellationToken ct)
     {
         await using Harness harness = await Harness.CreateAsync(ct);

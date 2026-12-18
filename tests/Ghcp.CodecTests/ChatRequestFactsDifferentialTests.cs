@@ -19,7 +19,7 @@ public sealed class ChatRequestFactsDifferentialTests
             cases++;
         }
 
-        await Assert.That(cases).IsGreaterThanOrEqualTo(108);
+        await Assert.That(cases).IsGreaterThanOrEqualTo(111);
         await Assert.That(ct.IsCancellationRequested).IsFalse();
     }
 
@@ -46,7 +46,7 @@ public sealed class ChatRequestFactsDifferentialTests
             cases++;
         }
 
-        await Assert.That(cases).IsGreaterThanOrEqualTo(500);
+        await Assert.That(cases).IsGreaterThanOrEqualTo(700);
         await Assert.That(accepted).IsGreaterThan(400);
         await Assert.That(rejected).IsGreaterThan(50);
         await Assert.That(ct.IsCancellationRequested).IsFalse();
@@ -655,6 +655,49 @@ public sealed class ChatRequestFactsDifferentialTests
             }
 
             yield return Map([.. rootFields]);
+        }
+
+        string[] toolsF = [Field("tools", Arr(Map(Field("type", "\"function\""), Field("function", Map(Field("name", "\"f\""), Field("parameters", "{}"))))))];
+        string[] functionsF = [Field("functions", Arr(Map(Field("name", "\"f\""), Field("parameters", "{}"))))];
+        string[] toolsCurAndFunctionsLegacy =
+        [
+            Field("tools", Arr(Map(Field("type", "\"function\""), Field("function", Map(Field("name", "\"cur\""), Field("parameters", "{}")))))),
+            Field("functions", Arr(Map(Field("name", "\"legacy\"")))),
+        ];
+        string[] toolsNullAndFunctionsF = [Field("tools", "null"), .. functionsF];
+        string[] toolsEmptyAndFunctionsF = [Field("tools", "[]"), .. functionsF];
+        string[] functionsEmpty = [Field("functions", "[]")];
+        string[] functionsLegacy = [Field("functions", Arr(Map(Field("name", "\"legacy\""))))];
+        string[][] declarations = [[], toolsF, functionsF, toolsCurAndFunctionsLegacy, toolsNullAndFunctionsF, toolsEmptyAndFunctionsF, functionsEmpty, functionsLegacy];
+        string[][] references =
+        [
+            [],
+            [Field("tool_choice", "\"auto\"")],
+            [Field("tool_choice", Map(Field("type", "\"function\""), Field("function", Map(Field("name", "\"f\"")))))],
+            [Field("tool_choice", Map(Field("type", "\"function\""), Field("function", Map(Field("name", "\"legacy\"")))))],
+            [Field("tool_choice", Map(Field("type", "\"function\""), Field("function", Map(Field("name", "\"missing\"")))))],
+            [Field("function_call", "\"auto\"")],
+            [Field("function_call", "\"none\"")],
+            [Field("function_call", Map(Field("name", "\"f\"")))],
+            [Field("function_call", Map(Field("name", "\"missing\"")))],
+            [Field("tool_choice", Map(Field("type", "\"function\""), Field("function", Map(Field("name", "\"f\""))))), Field("function_call", Map(Field("name", "\"missing\"")))],
+            [Field("tool_choice", "\"none\""), Field("function_call", Map(Field("name", "\"missing\"")))],
+            [Field("tool_choice", "null"), Field("function_call", Map(Field("name", "\"f\"")))],
+            [Field("tool_choice", "null"), Field("function_call", Map(Field("name", "\"missing\"")))],
+        ];
+        foreach (string[] declaration in declarations)
+        {
+            foreach (string[] reference in references)
+            {
+                var fields = new List<string>
+                {
+                    Field("model", "\"m\""),
+                    Field("messages", Arr(Map(Field("role", "\"user\""), Field("content", "\"x\"")))),
+                };
+                fields.AddRange(declaration);
+                fields.AddRange(reference);
+                yield return Map([.. fields]);
+            }
         }
     }
 }
