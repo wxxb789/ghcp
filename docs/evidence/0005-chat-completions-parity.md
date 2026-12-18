@@ -20,19 +20,19 @@ Probe P-V (`X-GitHub-Api-Version`) is deferred to 0006 activation per operator Q
 implementer nor any test contacts Copilot; generative POSTs keep `x-github-api-version: 2025-04-01` and the
 catalog GET keeps `2026-08-01`.
 
-## Initial Part A commands and results
+## Part A commands and results (fix round 2 final gate)
 
 | Check | Command | Exit |
 |---|---|---|
 | Full gate | `env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet fsi build.fsx gate --json` | 0 |
 | Build (Release, warnaserror, locked restore) | same gate, `build` check | 0 |
 | Format | same gate, `format` check | 0, no formatting changes |
-| JIT CodecTests | same gate, `test` check | 0, 707/707 |
-| JIT HostTests | same gate, `test` check | 0, 308/308 |
-| JIT vs AOT CodecTests | same gate, `test-aot` check | 0, JIT 707 / AOT 707, both 0 failed, 707 equal |
-| Egress | gate `test`, `test-aot`, `test-egress` | 0 violations (codec 2 loopback connects, host 93, AOT 2); self-check passed |
-| Smoke (published win-x64 binary) | same gate, `smoke` check | 0, 22 checks |
-| Guards | gate `guards` | 0 findings each; `self-test` 113 cases; secrets no leaks |
+| JIT CodecTests | same gate, `test` check | 0, 802/802 |
+| JIT HostTests | same gate, `test` check | 0, 362/362 |
+| JIT vs AOT CodecTests | same gate, `test-aot` check | 0, JIT 802 / AOT 802, both 0 failed, 802 equal |
+| Egress | gate `test`, `test-aot`, `test-egress` | 0 violations (codec 2 loopback connects, host 173, AOT 2); self-check passed |
+| Smoke (published win-x64 binary) | same gate, `smoke` check | 0, 24 checks |
+| Guards | gate `guards` | 0 findings each; `self-test` 307 cases; secrets no leaks |
 
 ### Filtered counts (JIT, release, `--no-build`)
 
@@ -41,17 +41,17 @@ All commands exited 0. Thresholds are from `goals/0005-chat-completions-parity.m
 | Filter | Project | Passed | Minimum |
 |---|---|---:|---:|
 | `/*/*/JsonStreamRewriter*/*` | `Ghcp.CodecTests` | 47 | 30 |
-| `/*/*/CopilotChatWire*/*` | `Ghcp.CodecTests` | 111 | 70 |
+| `/*/*/CopilotChatWire*/*` | `Ghcp.CodecTests` | 114 | 70 |
 | `/*/*/CopilotChatFrame*/*` | `Ghcp.CodecTests` | 46 | 20 |
-| `/*/*/OpenAiChatRequestValidator*/*` | `Ghcp.CodecTests` | 149 | 50 |
-| `/*/*/ChatLegacyUpgrade*/*` | `Ghcp.CodecTests` | 18 | 12 |
+| `/*/*/OpenAiChatRequestValidator*/*` | `Ghcp.CodecTests` | 152 | 50 |
+| `/*/*/ChatLegacyUpgrade*/*` | `Ghcp.CodecTests` | 25 | 12 |
 | `/*/*/SubagentMarker*/*` | `Ghcp.CodecTests` | 24 | 18 |
 | `/*/*/InitiatorResolution*/*` | `Ghcp.CodecTests` | 26 | 18 |
 | `/*/*/ModelResolution*/*` | `Ghcp.CodecTests` | 14 | 8 |
 | `/*/*/PassthroughDecision*/*` | `Ghcp.CodecTests` | 8 | 4 |
-| `/*/*/ChatParity*/*` | `Ghcp.HostTests` | 44 | 24 |
+| `/*/*/ChatParity*/*` | `Ghcp.HostTests` | 46 | 24 |
 
-JIT/AOT per RID on this host: win-x64, JIT 707/0 failed, AOT 707/0 failed (33.33 MB). Tier-1 linux-x64/osx-arm64
+JIT/AOT per RID on this host: win-x64, JIT 802/0 failed, AOT 802/0 failed (34.81 MB). Tier-1 linux-x64/osx-arm64
 and Linux/macOS smoke are verified by PR CI on the pushed head (not run on this Windows host).
 
 ### Gate block (`gate --json`, exit 0)
@@ -60,8 +60,8 @@ and Linux/macOS smoke are verified by PR CI on the pushed head (not run on this 
 PASS build            Release, warnaserror, locked restore
 PASS format           no formatting changes
 PASS harness-compile  harness compiled for net10.0 with no targeting-pack download (SDK 11.0.101 (pinned .NET 10 SDK 10.0.405 is not installed on this host); ref pack 10.0.16)
-PASS loc-guard        0 findings, 394 source files
-PASS naming-guard     0 findings, 350 C# files
+PASS loc-guard        0 findings, 425 source files
+PASS naming-guard     0 findings, 374 C# files
 PASS platform-guard   0 findings
 PASS slice-deps-guard 0 findings
 PASS workflow-guard   0 findings
@@ -71,18 +71,18 @@ PASS dependency-guard 0 findings
 PASS secret-log-guard 0 findings
 PASS egress-guard     0 findings, 4 files under tests/
 PASS secrets          no leaks
-PASS self-test        113 guard cases
-PASS test             codec: 707 tests, 0 failed (egress: 0 violations, 2 loopback connects, 0 pending, self-check passed); host: 308 tests, 0 failed (egress: 0 violations, 93 loopback connects, 0 pending, self-check passed)
-PASS test-aot         JIT 707 tests/0 failed; AOT 707 tests/0 failed (33.33 MB); jit egress: 0 violations, 2 loopback connects, 0 pending, self-check passed; aot egress: 0 violations, 2 loopback connects, 0 pending, self-check passed
+PASS self-test        307 guard cases
+PASS test             codec: 802 tests, 0 failed (egress: 0 violations, 2 loopback connects, 0 pending, self-check passed); host: 362 tests, 0 failed (egress: 0 violations, 173 loopback connects, 0 pending, self-check passed)
+PASS test-aot         JIT 802 tests/0 failed; AOT 802 tests/0 failed (34.81 MB); jit egress: 0 violations, 2 loopback connects, 0 pending, self-check passed; aot egress: 0 violations, 2 loopback connects, 0 pending, self-check passed
 PASS test-egress      30 cases, 0 failed (default mode)
-PASS smoke            22 smoke checks
+PASS smoke            24 smoke checks
 ```
 
 `CI` is unset only for the local harness precheck (the host exports `CI=true`, which demands the pinned .NET 10
 SDK); `NuGetAudit=false` is only a host environment setting (nuget.org is not reachable from this host). No
 harness command sets either. The smoke binary was published by the gate at the final source tree.
 
-### Smoke output (`smoke --no-publish`, exit 0, 22 checks)
+### Smoke output (`smoke --no-publish`, exit 0, 24 checks)
 
 ```text
 PASS m365 duplicate backend (exit 2, ghcp: --auth-backends contains duplicate backend 'winrt'.)
@@ -107,7 +107,9 @@ PASS Goal 0004 BOM config, operator routes and banner (one config warning, opera
 PASS Goal 0004 config hard failures (accountRouting exit 1; gheDomain exit 1)
 PASS Goal 0004 env proxy and NO_PROXY (S1 200 via 127.0.0.1:... (2 proxy entries); S1 200 with NO_PROXY (0 proxy entries))
 PASS Goal 0004 held S2 graceful drain (GenerateConsoleCtrlEvent(1, <pid>) succeeded; stdout: Shutting down gracefully...; S2 [DONE]; exit 0 in 0.04 s)
-SMOKE: PASS (22 checks)
+PASS Goal 0004c extra CA (trusted S1 200 (exact body); unset exit 1; unrelated exit 1)
+PASS Goal 0004c SOCKS5 (S1 200 (exact body) via port 61753; {"method":"SOCKS5","authority":"127.0.0.1:61750","socksUser":"u","socksPassword":"p","greetingHex":"05020002","authenticationHex":"0101750170","addressType":1})
+SMOKE: PASS (24 checks)
 ```
 
 ## Probes and oracle fixtures
@@ -116,10 +118,38 @@ SMOKE: PASS (22 checks)
 ghc-proxy commit `a2ace26`, with the generator scripts (`generate-request-fixtures.ts`,
 `generate-response-fixtures.ts`, `generate-invalid-fixtures.ts`), the Q7 stream probe
 (`stream-probe.ts`, `stream-probe.out.txt`), validation/order probes and `ct-probe.ts` / `ct-probe.out.txt`.
-The generators produced 108 request fixtures, 35 response fixtures, 144 invalid-request fixtures and the S1
+The generators produced 111 request fixtures, 35 response fixtures, 147 invalid-request fixtures and the S1
 `bench/scenarios/s1/upstream.chat.*` oracle files. Every fixture carries `meta.deltas` as RFC 6902 patches
 whose ids are restricted to the seven allowed delta ids; the integrity tests apply the patches and compare
 canonical JSON/SSE. `probes/` also contains `bun-version.txt` and `ghc-proxy-commit.txt`.
+
+## Fix round 2: effective tool declarations (Codex P1)
+
+`OpenAiChatRequestValidator.Fields.cs` and the fast scanner previously resolved a named `tool_choice`
+only against `tools`, while `CopilotChatPatchPlan` upgrades non-null `functions` into `tools` when
+`tools` is absent or null. A request with legacy `functions` and a current named `tool_choice` was
+therefore answered `400` even though op 0 makes the reference valid (design decision 15). The
+single resolver `EffectiveToolDeclarations` now implements the op 0 rule once (`tools` when present
+and non-null, else upgraded `functions`) and is shared by the scanner, the detailed validator and
+`CopilotChatPatchPlan`; the scanner and validator use it for both `tool_choice` and `function_call`
+references, and the scanner uses it for the last-tool checkpoint index.
+
+The oracle generator was extended and re-run with ghc-proxy `a2ace26` / Bun 1.4.5 to pin the five
+requested cases (oracles generated by `parseOpenAIChatPayload` + `OpenAIChatAdapter.toCapiPlan`):
+
+| Case | Input | ghc-proxy oracle | ghcp expected | Fixture |
+|---|---|---|---|---|
+| a | `functions` + named `tool_choice` | 400 `tool_choice.function.name must reference a declared tool` | 200, upgraded `tools` + `tool_choice` + cache checkpoint | `CopilotChatWire/functions-tool-choice-named` (`legacy-upgrade`) |
+| b | `functions` + `function_call:{"name":"f"}` | 200 `{model,messages}` (legacy fields ignored) | 200, upgraded `tools` + `tool_choice` + cache checkpoint | existing `CopilotChatWire/functions-named` (`legacy-upgrade`) |
+| c | `tools` + `functions`, name only in `functions` | 400 custom reference error | 400 custom reference error | `invalid/tool-choice-only-in-functions-with-tools` (`deltas: []`) |
+| d | name absent from both | 400 custom reference error | 400 custom reference error | `invalid/tool-choice-undeclared-with-tools-and-functions`, `invalid/functions-tool-choice-undeclared` (`deltas: []`) |
+| e | `tools: null` + `functions` + named `tool_choice` | 400 custom reference error | 200, upgraded `tools` replaces null + `tool_choice` + cache checkpoint | `CopilotChatWire/functions-tool-choice-named-tools-null` (`legacy-upgrade`) |
+
+The sibling `tool_choice: null` + `function_call:{"name":"f"}` case is pinned by
+`CopilotChatWire/functions-tool-choice-null-function-call` (`legacy-upgrade`). The deterministic
+differential corpus grew from 600 to 704 cases (`600` random plus `8 x 13` legacy
+declaration/reference combinations) so the scanner, detailed validator and full validation path
+must agree on accept/reject and facts for every combination.
 
 ## Review round 1 allocation check (F3) and fix round 1b
 
@@ -145,7 +175,7 @@ verbatim and applying the patch vocabulary. `OpenAiChatRequestFacts.Root` lazily
 only for the streaming-vs-DOM equivalence reference; the product request path never reads it.
 The S1 probe breakdown is validate 288 B, plan 1,896 B, rewrite 280 B (new pooled buffer per
 iteration, matching the runner), full 2,504 B/request. The S1 output equals the DOM-path output
-exactly on all 108 request fixtures and the 200-request deterministic generated removal corpus
+exactly on all 111 request fixtures and the 200-request deterministic generated removal corpus
 (`StreamingPathMatchesDomPathForEveryFixture`). These
 diagnostic measurements do not substitute for the 0005b `bench micro --job short` gate or change
 either threshold.
@@ -157,7 +187,10 @@ The logs record one mutation per run on a committed tree. `rw-identity`, `rw-wil
 rows were re-run on merge commit `52c5e8a2365a79f753a16c891d892187b09a3227` (`origin/main`
 `fa6bfe147fe66b1d01aa536b16a2c717aebf248d` merged into the goal branch) with the same product
 changes and strengthened tests. `facts-stream-true` and `scanner-null-text-image` were recorded on
-`7c3422ff4276096d341902f7149c9f7b70440af5` after unifying fallback facts with the scanner path. Raw stdout+stderr pairs are in
+`7c3422ff4276096d341902f7149c9f7b70440af5` after unifying fallback facts with the scanner path.
+The two fix-round-2 rows (`scanner-reference-ignores-functions` and `validator-reference-ignores-functions`)
+were recorded on clean committed head `a926ef9e058aaa2585d8f8aebfe4320415c1fd47`, where the fix code and
+its tests already exist. Raw stdout+stderr pairs are in
 `docs/evidence/0005-chat-completions-parity/mutations/`. Each red log starts with `commit:`,
 `command:`, `mutation: <path>:<line>`, `- <old>` and `+ <new>`; each green log carries `commit:`,
 `command:` and `restored: <path>:<line>`. Each red log fails only its cited test and each green log
@@ -253,22 +286,24 @@ corresponding red log, prefixed with its project/class.
 | `n2-test-dom-path` | `tests/Ghcp.CodecTests/ChatLegacyUpgradeTests.cs:25` | `Ghcp.CodecTests.ChatLegacyUpgradeTests.AssistantFunctionCallAndFunctionMessagePairIntoCallFnId` | [red](0005-chat-completions-parity/mutations/n2-test-dom-path.red.txt) | [green](0005-chat-completions-parity/mutations/n2-test-dom-path.green.txt) | red |
 | `facts-stream-true` | `src/Ghcp/Features/OpenAiChatProtocol/OpenAiChatRequestScanner.cs:475` | `Ghcp.HostTests.ChatParityTests.StreamingImagePartWithExtraNullTextStreamsSse` | [red](0005-chat-completions-parity/mutations/facts-stream-true.red.txt) | [green](0005-chat-completions-parity/mutations/facts-stream-true.green.txt) | red |
 | `scanner-null-text-image` | `src/Ghcp/Features/OpenAiChatProtocol/OpenAiChatRequestScanner.Content.cs:127` | `Ghcp.CodecTests.ChatRequestFactsDifferentialTests.StreamingImagePartWithNullTextIsAcceptedAndFactsEqual` | [red](0005-chat-completions-parity/mutations/scanner-null-text-image.red.txt) | [green](0005-chat-completions-parity/mutations/scanner-null-text-image.green.txt) | red |
+| `scanner-reference-ignores-functions` | `src/Ghcp/Features/OpenAiChatProtocol/OpenAiChatRequestScanner.cs:350` | `Ghcp.CodecTests.ChatLegacyUpgradeTests.ScannerAcceptsNamedToolChoiceReferencingUpgradedFunctions` | [red](0005-chat-completions-parity/mutations/scanner-reference-ignores-functions.red.txt) | [green](0005-chat-completions-parity/mutations/scanner-reference-ignores-functions.green.txt) | red |
+| `validator-reference-ignores-functions` | `src/Ghcp/Features/OpenAiChatProtocol/OpenAiChatRequestValidator.Fields.cs:630` | `Ghcp.CodecTests.ChatLegacyUpgradeTests.DetailedValidatorAcceptsNamedToolChoiceReferencingUpgradedFunctions` | [red](0005-chat-completions-parity/mutations/validator-reference-ignores-functions.red.txt) | [green](0005-chat-completions-parity/mutations/validator-reference-ignores-functions.green.txt) | red |
 
 ## Rule -> op -> fixture -> test coverage (sections B-E)
 
 | Rule (sections B-E) | Op / implementation | Fixture family | Tests |
 |---|---|---|---|
-| Op 0 legacy fields: `max_tokens` rename/current-wins/`0`, `prompt_cache_retention` drop+count, `functions`/`function_call`/assistant `function_call`+`function` pairing with `call_fn_<turn>` and orphan 400 | `CopilotChatPatchPlan` op 0, `ChatLegacyFunctionsToTools`, `ChatLegacyFunctionCallToToolChoice`, `ChatLegacyFunctionMessage`, validator pairing | `CopilotChatWire/{max-tokens-alone,max-tokens-zero,both-present-current-wins,mct-null-max-tokens,prompt-cache-retention,functions-*,function-call-*,assistant-function-call-*}.json`; `OpenAiChatProtocol/invalid/legacy-*` | `CopilotChatWireRequestTests` (111), `ChatLegacyUpgradeTests` (18), `FixtureSetIsCompleteAndUsesAllowedDeltas` |
-| Op 1 allowlist + null removal (`temperature`/`top_p` retained, `stop: []`/`tools: []` kept, `stream: null` removed), op 2 message projection/content normalization (`""`/`[]`/parts/emptied), `tool_calls` only assistant and `tool_call_id` only tool, op 3 `tool_calls` projection | `Allowlist`, `NullableRemovedKeys`, `ChatMessageContentNormalize`, `JsonRewriteEngine` projector | `CopilotChatWire/{null-fields,user-null,user-empty-arr,sys-empty,sys-null,tool-empty,tool-null,asst-empty-no-tc,asst-tc-empty,asst-null,parts,parts-one-empty,parts-one-empty-text,img-nodetail,two-text,tool-msg-parts,uid-plan,name-field,tc-extra,stop-str,tools,tools-empty}.json` | `RequestFixtureMatchesOracle` (108 cases), `JsonStreamRewriterTests` (47) |
-| Op 4 stop/tools/tool_choice/response_format producers; op 5 Claude/base thinking profile; op 6 stream_options replacement/removal + lossy count; op 7 cache checkpoints over post-removal sequence; op 8 catalog `max_output_tokens` default (not `0`, not `max_tokens`); op 9 marker strip/emptied removal (including U+0085/U+FEFF/U+180E) | `ChatStopToArray`, `ChatToolNormalize`, `ChatToolChoiceNormalize`, `ProjectObject response_format`, profile block, stream options block, checkpoint block, max-token block, marker ops/predicates | `CopilotChatWire/{effort-explicit,budget-base,budget-24001,budget-only-null-effort,effort-only,stream-false-opts,stream-options-null,stream-true-options,dup-sys,tools-last-checkpoint,default-from-catalog,mct-with-catalog,max-tokens-with-catalog,explicit-zero-kept,model-dashdot,marker-*.json}` | `RequestFixtureMatchesOracle`, `SubagentMarkerTests` (24), `ChatLegacyUpgradeTests` (17), `CopilotChatFrameProjectionTests` (45) |
+| Op 0 legacy fields: `max_tokens` rename/current-wins/`0`, `prompt_cache_retention` drop+count, `functions`/`function_call`/assistant `function_call`+`function` pairing with `call_fn_<turn>` and orphan 400, shared effective tool declarations for `tool_choice`/`function_call` references | `CopilotChatPatchPlan` op 0, `EffectiveToolDeclarations`, `ChatLegacyFunctionsToTools`, `ChatLegacyFunctionCallToToolChoice`, `ChatLegacyFunctionMessage`, validator pairing | `CopilotChatWire/{max-tokens-alone,max-tokens-zero,both-present-current-wins,mct-null-max-tokens,prompt-cache-retention,functions-*,function-call-*,assistant-function-call-*}.json`; `OpenAiChatProtocol/invalid/legacy-*`, `invalid/{tool-choice-only-in-functions-with-tools,tool-choice-undeclared-with-tools-and-functions,functions-tool-choice-undeclared}` | `CopilotChatWireRequestTests` (114), `ChatLegacyUpgradeTests` (25), `FixtureSetIsCompleteAndUsesAllowedDeltas` |
+| Op 1 allowlist + null removal (`temperature`/`top_p` retained, `stop: []`/`tools: []` kept, `stream: null` removed), op 2 message projection/content normalization (`""`/`[]`/parts/emptied), `tool_calls` only assistant and `tool_call_id` only tool, op 3 `tool_calls` projection | `Allowlist`, `NullableRemovedKeys`, `ChatMessageContentNormalize`, `JsonRewriteEngine` projector | `CopilotChatWire/{null-fields,user-null,user-empty-arr,sys-empty,sys-null,tool-empty,tool-null,asst-empty-no-tc,asst-tc-empty,asst-null,parts,parts-one-empty,parts-one-empty-text,img-nodetail,two-text,tool-msg-parts,uid-plan,name-field,tc-extra,stop-str,tools,tools-empty}.json` | `RequestFixtureMatchesOracle` (111 cases), `JsonStreamRewriterTests` (47) |
+| Op 4 stop/tools/tool_choice/response_format producers; op 5 Claude/base thinking profile; op 6 stream_options replacement/removal + lossy count; op 7 cache checkpoints over post-removal sequence; op 8 catalog `max_output_tokens` default (not `0`, not `max_tokens`); op 9 marker strip/emptied removal (including U+0085/U+FEFF/U+180E) | `ChatStopToArray`, `ChatToolNormalize`, `ChatToolChoiceNormalize`, `ProjectObject response_format`, profile block, stream options block, checkpoint block, max-token block, marker ops/predicates | `CopilotChatWire/{effort-explicit,budget-base,budget-24001,budget-only-null-effort,effort-only,stream-false-opts,stream-options-null,stream-true-options,dup-sys,tools-last-checkpoint,default-from-catalog,mct-with-catalog,max-tokens-with-catalog,explicit-zero-kept,model-dashdot,marker-*.json}` | `RequestFixtureMatchesOracle`, `SubagentMarkerTests` (24), `ChatLegacyUpgradeTests` (25), `CopilotChatFrameProjectionTests` (45) |
 | Model resolution (exact, `.`<->`-`, unknown unchanged, loaded catalog only) and image-only 400 with exact message before dispatch | `ModelResolver.Resolve`, `IsImageOnly`, canonical `ModelResolution` slice | request `model-dashdot`, unknown model, `image-only` Host harness catalog | `ModelResolutionTests` (14), `HostTests.ChatParityTests.DashDotModelIdIsResolvedInTheRequestBody` / `ImageOnlyModelIsRejectedBeforeAnyUpstreamCall` |
-| Validation: every zod rule, legacy function/function_call acceptance, details order/dedup/truncation, integer domain (`2^53`, `-0`, `1.0`, `1.5`, `1e400`), duplicate keys, invalid UTF-8, malformed JSON, BOM, Content-Type matrix, local error types/param/details | `OpenAiChatRequestValidator.*`, `RequestFactsScanner`, `ProxyErrorBody`, `ChatCompletionsErrorEncoder` | `OpenAiChatProtocol/invalid/*` (144 cases); Host malformed/duplicate/UTF-8/content-type tests | `OpenAiChatRequestValidatorTests` (149), `ProxyErrorBodyTests`, Host `ChatParityTests` validation/error tests |
-| Headers: absent-vs-empty `??` fallbacks, marker interaction type/agent-task/session/machine forwarding, initiator inference, defaults, 401 replay bytes/interaction-id/new x-request-id, vision flag, `x-github-api-version: 2025-04-01` | `CopilotRequestContext`, `SubagentMarker.Apply`, `InitiatorResolution.BuildChatHeaders`, `CopilotHeaders`, `UpstreamDispatcher` replay | `CopilotChatWire/{hdr-*,marker-header-*,empty-*,agent0,...}` meta inbound/expected headers; Host capture tests | `InitiatorResolutionTests` (26), `SubagentMarkerTests` (24), `CopilotChatWireRequestTests` (111), Host `ChatParityTests` (44) |
-| Response: mode by post-patch `stream`, non-stream projection (developer kept, `reasoning_text` dropped, falsy `tool_calls` omitted/`[]` kept), no-choices 500 delta, malformed/unindexable 500, stream framing/id/event/comments/empty data/multi-data/`[DONE]`, unprojectable stop without `[DONE]`, primitive delta -> `{}` continue, no-op bytes | `CopilotChatResponseShaper`, `CopilotChatFrameProjection`, `JsonStreamRewriter` no-op fast path, runner mode branch | `CopilotChatWire/response/*` (35 cases); Host parity response tests | `CopilotChatFrameProjectionTests` (46), Host `ChatParityTests` (44), `JsonStreamRewriterTests` (47) |
+| Validation: every zod rule, legacy function/function_call acceptance, effective tool declarations for `tool_choice`/`function_call` references, details order/dedup/truncation, integer domain (`2^53`, `-0`, `1.0`, `1.5`, `1e400`), duplicate keys, invalid UTF-8, malformed JSON, BOM, Content-Type matrix, local error types/param/details | `OpenAiChatRequestValidator.*`, `RequestFactsScanner`, `EffectiveToolDeclarations`, `ProxyErrorBody`, `ChatCompletionsErrorEncoder` | `OpenAiChatProtocol/invalid/*` (147 cases); Host malformed/duplicate/UTF-8/content-type tests | `OpenAiChatRequestValidatorTests` (152), `ProxyErrorBodyTests`, Host `ChatParityTests` validation/error tests |
+| Headers: absent-vs-empty `??` fallbacks, marker interaction type/agent-task/session/machine forwarding, initiator inference, defaults, 401 replay bytes/interaction-id/new x-request-id, vision flag, `x-github-api-version: 2025-04-01` | `CopilotRequestContext`, `SubagentMarker.Apply`, `InitiatorResolution.BuildChatHeaders`, `CopilotHeaders`, `UpstreamDispatcher` replay | `CopilotChatWire/{hdr-*,marker-header-*,empty-*,agent0,...}` meta inbound/expected headers; Host capture tests | `InitiatorResolutionTests` (26), `SubagentMarkerTests` (24), `CopilotChatWireRequestTests` (114), Host `ChatParityTests` (46) |
+| Response: mode by post-patch `stream`, non-stream projection (developer kept, `reasoning_text` dropped, falsy `tool_calls` omitted/`[]` kept), no-choices 500 delta, malformed/unindexable 500, stream framing/id/event/comments/empty data/multi-data/`[DONE]`, unprojectable stop without `[DONE]`, primitive delta -> `{}` continue, no-op bytes | `CopilotChatResponseShaper`, `CopilotChatFrameProjection`, `JsonStreamRewriter` no-op fast path, runner mode branch | `CopilotChatWire/response/*` (35 cases); Host parity response tests | `CopilotChatFrameProjectionTests` (46), Host `ChatParityTests` (46), `JsonStreamRewriterTests` (47) |
 | Config: `chatCompletionsUseMaxCompletionTokens` ignored with exactly one warning, not pending, any JSON shape | `GhcpConfigKeyRegistry.ParseIgnoredTokenArray`, `GhcpOptionsResolver.WritePendingKeysWarning` | `GhcpOptionsResolverTests` config cases | `GhcpOptionsResolverTests` (15) |
-| Pipeline decision and passthrough tier: chat client + chat wire always `PassthroughPatched` (unknown/image/stream included), never `ForwardRaw`; runner scans/validates/plans/rewrites/dispatches/replays; diagnostics comment corrected to `chat-diagnostic-headers` | `PassthroughDecision`, `GenerativePipelineRunner`, `PatchOutcome`, `UpstreamDispatcher` | S1/S2 scenarios, Host `/chat/completions` and `/v1/chat/completions`, 429/upstream error/connection failure | `PassthroughDecisionTests` (8), Host `ChatParityTests` (44), `ChatForwardingTests`, smoke S1/S2 |
-| Output framing / S1 upstream smoke: S1 upstream canonical equals `bench/scenarios/s1/upstream.chat.json` (checkpoints on system + assistant), captured headers `x-initiator: agent`, `x-interaction-type: conversation-agent`; S1/S2 client bytes unchanged | `CopilotChatPatchPlan` + `JsonStreamRewriter` + runner; `.harness/Smoke.fs` | `bench/scenarios/s1/upstream.chat.{json,oracle.json,meta.json}`, `bench/scenarios/s2/response.sse`, `request.json` | `CopilotChatWireRequestTests.FixtureSetIsCompleteAndUsesAllowedDeltas`, `JsonStreamRewriterTests.NoOpIdentityOnS1Request`, smoke 22 checks |
-| Section A single-pass request path: one read-only scan for validation+facts, one reader->writer pass into a pooled buffer, no DOM on the request path; output equals DOM path on every fixture; S1 allocations <= 4 KB | `RequestFactsScanner`, `OpenAiChatRequestScanner`, `CopilotChatPatchPlan`, `JsonStreamRewriter.RewriteInto`, `JsonRewriteStream`, `JsonRewriteBuffer` | all 108 `CopilotChatWire/*.in.json` fixtures, the 200-request deterministic generated removal corpus, `bench/scenarios/s1/request.json` | `StreamingPathMatchesDomPathForEveryFixture`, `S1RequestPathAllocatesUnderFourKilobytes`; mutations `streaming-dom-equivalence`, `s1-allocations`, `n1-compacted-index`, `n2-test-dom-path` |
+| Pipeline decision and passthrough tier: chat client + chat wire always `PassthroughPatched` (unknown/image/stream included), never `ForwardRaw`; runner scans/validates/plans/rewrites/dispatches/replays; diagnostics comment corrected to `chat-diagnostic-headers` | `PassthroughDecision`, `GenerativePipelineRunner`, `PatchOutcome`, `UpstreamDispatcher` | S1/S2 scenarios, Host `/chat/completions` and `/v1/chat/completions`, 429/upstream error/connection failure | `PassthroughDecisionTests` (8), Host `ChatParityTests` (46), `ChatForwardingTests`, smoke S1/S2 |
+| Output framing / S1 upstream smoke: S1 upstream canonical equals `bench/scenarios/s1/upstream.chat.json` (checkpoints on system + assistant), captured headers `x-initiator: agent`, `x-interaction-type: conversation-agent`; S1/S2 client bytes unchanged | `CopilotChatPatchPlan` + `JsonStreamRewriter` + runner; `.harness/Smoke.fs` | `bench/scenarios/s1/upstream.chat.{json,oracle.json,meta.json}`, `bench/scenarios/s2/response.sse`, `request.json` | `CopilotChatWireRequestTests.FixtureSetIsCompleteAndUsesAllowedDeltas`, `JsonStreamRewriterTests.NoOpIdentityOnS1Request`, smoke 24 checks |
+| Section A single-pass request path: one read-only scan for validation+facts, one reader->writer pass into a pooled buffer, no DOM on the request path; output equals DOM path on every fixture; S1 allocations <= 4 KB | `RequestFactsScanner`, `OpenAiChatRequestScanner`, `CopilotChatPatchPlan`, `JsonStreamRewriter.RewriteInto`, `JsonRewriteStream`, `JsonRewriteBuffer` | all 111 `CopilotChatWire/*.in.json` fixtures, the 200-request deterministic generated removal corpus, `bench/scenarios/s1/request.json` | `StreamingPathMatchesDomPathForEveryFixture`, `S1RequestPathAllocatesUnderFourKilobytes`; mutations `streaming-dom-equivalence`, `s1-allocations`, `n1-compacted-index`, `n2-test-dom-path` |
 
 `OpenAiChatProtocol` has no OS-specific code, no reflection-based JSON and no new package; `deprecated-field-guard`
 and `bench micro` are in 0005b per the cut line. The `deprecated-field-guard` captures/fixture rows, the

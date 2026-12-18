@@ -85,6 +85,9 @@ add('tools-last-checkpoint', { model: 'm', messages: [u('x')], tools: [{ type: '
 add('functions-auto', { model: 'm', messages: [u('x')], functions: [{ name: 'f', parameters: {} }], function_call: 'auto' })
 add('functions-none', { model: 'm', messages: [u('x')], functions: [{ name: 'f' }], function_call: 'none' })
 add('functions-named', { model: 'm', messages: [u('x')], functions: [{ name: 'f', description: 'd', parameters: { type: 'object' } }, { name: 'g' }], function_call: { name: 'f' } })
+add('functions-tool-choice-named', { model: 'm', messages: [u('x')], functions: [{ name: 'f', parameters: {} }], tool_choice: { type: 'function', function: { name: 'f' } } })
+add('functions-tool-choice-named-tools-null', { model: 'm', messages: [u('x')], tools: null, functions: [{ name: 'f', parameters: {} }], tool_choice: { type: 'function', function: { name: 'f' } } })
+add('functions-tool-choice-null-function-call', { model: 'm', messages: [u('x')], functions: [{ name: 'f', parameters: {} }], tool_choice: null, function_call: { name: 'f' } })
 add('functions-and-tools', { model: 'm', messages: [u('x')], functions: [{ name: 'legacy' }], tools: [{ type: 'function', function: { name: 'cur', parameters: {} } }], function_call: 'auto', tool_choice: 'none' })
 add('function-call-and-tool-choice', { model: 'm', messages: [u('x')], functions: [{ name: 'f' }], function_call: { name: 'zz' }, tools: [{ type: 'function', function: { name: 'cur', parameters: {} } }], tool_choice: { type: 'function', function: { name: 'cur' } } })
 add('tool-choice-function-call-undeclared', { model: 'm', messages: [u('x')], tools: [{ type: 'function', function: { name: 'cur', parameters: {} } }], tool_choice: { type: 'function', function: { name: 'cur' } }, function_call: { name: 'zz' } })
@@ -189,6 +192,7 @@ function upgradeToCurrentBody(body) {
 
   const functions = body.functions
   const tools = body.tools
+  const hasFunctions = functions !== undefined && functions !== null
   if (functions !== undefined && functions !== null) {
     if (tools !== undefined && tools !== null) {
       delete current.functions
@@ -207,10 +211,11 @@ function upgradeToCurrentBody(body) {
     delete current.functions
   }
 
-  if (tools === null) delete current.tools
+  if (tools === null && !hasFunctions) delete current.tools
 
   const fc = body.function_call
   const tc = body.tool_choice
+  const hasFunctionCall = fc !== undefined && fc !== null
   if (fc !== undefined && fc !== null) {
     if (tc !== undefined && tc !== null) {
       delete current.function_call
@@ -224,7 +229,7 @@ function upgradeToCurrentBody(body) {
     delete current.function_call
   }
 
-  if (tc === null) delete current.tool_choice
+  if (tc === null && !hasFunctionCall) delete current.tool_choice
 
   const messages = Array.isArray(body.messages) ? body.messages : []
   const pending = []

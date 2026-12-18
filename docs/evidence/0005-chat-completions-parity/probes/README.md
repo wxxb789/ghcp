@@ -15,24 +15,30 @@ bun run generate-invalid-fixtures.ts Q:/repos/ghc-proxy Q:/repos/ghcp-wt/g0005
 
 - `generate-request-fixtures.ts` imports `parseOpenAIChatPayload`,
   `normalizeChatRequestContext` and `OpenAIChatAdapter.toCapiPlan`; applies the handler's
-  `max_output_tokens` default; emits `CopilotChatWire/<case>.{in,oracle,out.chat,meta}.json` (108
-  cases, including the removal-before-indexed-op cases) and
+  `max_output_tokens` default; emits `CopilotChatWire/<case>.{in,oracle,out.chat,meta}.json` (111
+  cases, including the removal-before-indexed-op cases and the legacy reference additions
+  `functions-tool-choice-named`, `functions-tool-choice-named-tools-null` and
+  `functions-tool-choice-null-function-call`; `tools`/`tool_choice: null` count as absent per op 0)
+  and
   `bench/scenarios/s1/upstream.chat.{json,oracle.json,meta.json}`. Oracle output and
   expected output differ only by the documented deltas in `meta.deltas` (RFC 6902 patches):
   `chat-token-field` and `legacy-upgrade`. The generator treats `functions[*]` items without
   `parameters` by deriving the expected upgraded `tools` entry from the oracle original plus the
   legacy-upgrade delta (the zod schema accepts optional `functions[*].parameters`). Output:
-  `generated 108 request fixtures, failures=0` (including `lone-surrogate`).
+  `generated 111 request fixtures, failures=0` (including `lone-surrogate`).
 - `generate-response-fixtures.ts` imports `OpenAIChatAdapter.fromCapiResponse`,
   `serializeStreamChunk`, `createChatCompletionsStrategy`, `runStrategy` and `sseAdapter`; emits
   `CopilotChatWire/response/<case>.{upstream,oracle,client}.{json,sse}` and `.meta.json` (35
   cases). `nonstream-nochoices` records oracle SSE `[]` and the `chat-response-no-choices` patch
   to the 500 error body. Output: `generated 35 response fixtures, failures=0`.
-- `generate-invalid-fixtures.ts` emits 144 cases. It uses `parseOpenAIChatPayload` for validation
+- `generate-invalid-fixtures.ts` emits 147 cases. It uses `parseOpenAIChatPayload` for validation
   and `OpenAIChatAdapter.toCapiPlan` for the 22 accepted requests, recording the shaped request with
   `oracleStatus: 200`. Malformed requests and Content-Type rejections use Elysia `app.handle`.
   The generated changes are property-level RFC 6902 patches, not root replacements.
-  Output: `generated 144 invalid fixtures, failures=0`.
+  The legacy-reference additions (`tool-choice-only-in-functions-with-tools`,
+  `tool-choice-undeclared-with-tools-and-functions`, `functions-tool-choice-undeclared`) pin the
+  effective-declaration rejections where ghc-proxy also rejects.
+  Output: `generated 147 invalid fixtures, failures=0`.
 
 All oracle fixtures carry `meta.sources` with the ghc-proxy source lines reproduced and
 `meta.deltas` with allowed delta ids only; the CodecTests integrity assertions apply the patches in

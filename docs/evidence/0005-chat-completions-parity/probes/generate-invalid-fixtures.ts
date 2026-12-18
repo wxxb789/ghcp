@@ -184,6 +184,12 @@ addDelta('legacy-function-call-undeclared-with-functions', { ...base(), function
   validationError([[['function_call', 'name'], 'custom', 'function_call.name must reference a declared function']]), 'legacy-upgrade')
 addDelta('legacy-function-call-declared-with-tools', { ...base(), tools: [{ type: 'function', function: { name: 'f', parameters: {} } }], functions: [{ name: 'g' }], function_call: { name: 'g' } },
   validationError([[['function_call', 'name'], 'custom', 'function_call.name must reference a declared function']]), 'legacy-upgrade')
+addDelta('tool-choice-only-in-functions-with-tools', { ...base(), tools: [{ type: 'function', function: { name: 'cur', parameters: {} } }], functions: [{ name: 'legacy' }], tool_choice: { type: 'function', function: { name: 'legacy' } } },
+  validationError([[['tool_choice', 'function', 'name'], 'custom', 'tool_choice.function.name must reference a declared tool']]), null)
+addDelta('tool-choice-undeclared-with-tools-and-functions', { ...base(), tools: [{ type: 'function', function: { name: 'cur', parameters: {} } }], functions: [{ name: 'legacy' }], tool_choice: { type: 'function', function: { name: 'missing' } } },
+  validationError([[['tool_choice', 'function', 'name'], 'custom', 'tool_choice.function.name must reference a declared tool']]), null)
+addDelta('functions-tool-choice-undeclared', { ...base(), functions: [{ name: 'legacy' }], tool_choice: { type: 'function', function: { name: 'missing' } } },
+  validationError([[['tool_choice', 'function', 'name'], 'custom', 'tool_choice.function.name must reference a declared tool']]), null)
 
 // Fixed messages / raw cases
 const rawCases = []
