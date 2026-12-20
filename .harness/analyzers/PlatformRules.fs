@@ -1,10 +1,12 @@
 namespace Ghcp.Harness
 
-open System
+open System.Collections.Generic
 open System.IO
 open Microsoft.CodeAnalysis
 open Microsoft.CodeAnalysis.CSharp
 open Microsoft.CodeAnalysis.CSharp.Syntax
+open Microsoft.CodeAnalysis.Operations
+open Microsoft.CodeAnalysis.Text
 
 module PlatformRules =
 
@@ -18,7 +20,8 @@ module PlatformRules =
 
     let private brokerTypes = set [ "WinRtM365TokenBroker"; "MsalRuntimeM365TokenBroker" ]
 
-    let private brokerFileNames = set [ "WinRtM365TokenBroker"; "MsalRuntimeM365TokenBroker" ]
+    [<Literal>]
+    let private Interop = "System.Runtime.InteropServices"
 
     [<Literal>]
     let private PlatformRegistration = "src/Ghcp/Platform/PlatformRegistration.cs"
@@ -29,173 +32,138 @@ module PlatformRules =
     [<Literal>]
     let private M365BrokerCredential = "src/Ghcp/Features/M365BrokerCredential/M365BrokerCredential.cs"
 
-    let private containingTypeName (symbol: ISymbol) : string =
-        if isNull symbol.ContainingType then
-            ""
-        else
-            symbol.ContainingType.ToDisplayString(SymbolDisplayFormat.CSharpErrorMessageFormat)
+    let private isNamed (ns: string) (name: string) (symbol: INamedTypeSymbol) =
+        not (isNull symbol) && symbol.Name = name && symbol.ContainingNamespace.ToDisplayString() = ns
 
-    let private isTypeNamed (name: string) (symbol: ISymbol) : bool =
-        match symbol with
-        | :? ITypeSymbol as symbolType ->
-            match symbolType with
-            | :? INamedTypeSymbol as named -> String.Equals(named.Name, name, StringComparison.Ordinal)
-            | _ -> false
-        | _ -> false
+    let private startsWithIs (symbol: ISymbol) =
+        ParsedText.startsWith(ParsedText.ofSyntaxValueText symbol, RuleTable.is)
 
-    let private isBrokerType (symbol: ISymbol) : bool =
-        brokerTypes.Contains symbol.Name || isTypeNamed "WinRtM365TokenBroker" symbol || isTypeNamed "MsalRuntimeM365TokenBroker" symbol
+    let private checkDirectives (root: SyntaxNode) report =
+        for trivia in root.DescendantTrivia(descendIntoTrivia = true) do
+            let condition, node =
+                match trivia.GetStructure() with
+                | :? IfDirectiveTriviaSyntax as directive -> directive.Condition, directive :> SyntaxNode
+                | :? ElifDirectiveTriviaSyntax as directive -> directive.Condition, directive :> SyntaxNode
+                | _ -> null, null
 
-    let private isPlatformRegistration (path: string) =
-        String.Equals(path, PlatformRegistration, StringComparison.Ordinal)
-
-    let private isTests (file: FilePlan) =
-        String.Equals(file.Area, "tests", StringComparison.Ordinal)
-
-    let private startsWithIs (name: string) : bool =
-        match Identifier.words name with
-        | head :: _ -> String.Equals(head, "is", StringComparison.Ordinal)
-        | [] -> false
-
-    let private checkDirectives (source: ScanSource) (findings: ResizeArray<RuleFinding>) : unit =
-        for trivia in source.Tree.GetRoot().DescendantTrivia(descendIntoTrivia = true) do
-            match trivia.GetStructure() with
-            | :? IfDirectiveTriviaSyntax as directive ->
-                for token in directive.Condition.DescendantTokens() do
+            if not (isNull condition) then
+                for token in condition.DescendantTokens() do
                     if token.IsKind(SyntaxKind.IdentifierToken) && osSymbols.Contains token.ValueText then
-                        findings.Add
-                            { Rule = "R9.platform-directive"
-                              Path = source.File.RelativePath
-                              Line = RuleLocation.lineOfNode directive
-                              Message = sprintf "conditional compilation on %s outside a Platform/ folder" token.ValueText }
-            | :? ElifDirectiveTriviaSyntax as directive ->
-                for token in directive.Condition.DescendantTokens() do
-                    if token.IsKind(SyntaxKind.IdentifierToken) && osSymbols.Contains token.ValueText then
-                        findings.Add
-                            { Rule = "R9.platform-directive"
-                              Path = source.File.RelativePath
-                              Line = RuleLocation.lineOfNode directive
-                              Message = sprintf "conditional compilation on %s outside a Platform/ folder" token.ValueText }
-            | _ -> ()
+                        report
+                            "R9.platform-directive"
+                            node
+                            (sprintf "conditional compilation on %s outside a Platform/ folder" token.ValueText)
 
-    let private checkInterop (source: ScanSource) (findings: ResizeArray<RuleFinding>) : unit =
+    let private checkSource (source: ScanSource) (findings: ResizeArray<RuleFinding>) =
+        let file = source.File
+        let path = file.RelativePath
+        let root = source.Tree.GetRoot()
         let model = source.SemanticModel
+        let platformFile = file.IsPlatformFile
+        let testFile = file.Area = "tests"
+        let checkConcrete = not testFile && path <> PlatformRegistration && not (platformFile && brokerTypes.Contains(Path.GetFileNameWithoutExtension path))
+        let checkSeam = not testFile && not platformFile && path <> M365BrokerChain && path <> M365BrokerCredential
+        let reported = HashSet<string * TextSpan>()
 
-        for node in source.Tree.GetRoot().DescendantNodes() do
-            match node with
-            | :? AttributeSyntax as attribute ->
-                let symbolType = model.GetTypeInfo(attribute).Type
+        let report rule (node: SyntaxNode) message =
+            if reported.Add((rule, node.Span)) then
+                findings.Add { Rule = rule; Path = path; Line = RuleLocation.lineOfNode node; Message = message }
 
-                let name =
-                    match symbolType with
-                    | :? INamedTypeSymbol as named -> named.Name
-                    | _ -> ""
+        let checkNativeLibrary node (symbol: INamedTypeSymbol) =
+            if not platformFile && isNamed Interop "NativeLibrary" symbol then
+                report "R9.interop-outside-platform" node "NativeLibrary belongs under Platform/"
 
-                if interopAttributes.Contains name then
-                    findings.Add
-                        { Rule = "R9.interop-outside-platform"
-                          Path = source.File.RelativePath
-                          Line = RuleLocation.lineOfNode attribute
-                          Message = sprintf "native interop attribute '%s' belongs under Platform/" name }
-            | :? FunctionPointerTypeSyntax as pointer ->
-                findings.Add
-                    { Rule = "R9.interop-outside-platform"
-                      Path = source.File.RelativePath
-                      Line = RuleLocation.lineOfNode pointer
-                      Message = "native interop function pointer belongs under Platform/" }
-            | :? SimpleNameSyntax as simpleName ->
-                let symbol = model.GetSymbolInfo(simpleName).Symbol
+        let rec checkBroker node (symbol: ITypeSymbol) =
+            match symbol with
+            | :? INamedTypeSymbol as named ->
+                if checkConcrete && brokerTypes.Contains named.Name then
+                    report
+                        "R9.broker-type"
+                        node
+                        (sprintf "concrete token broker type '%s' belongs in PlatformRegistration" named.Name)
 
-                if not (isNull symbol) then
-                    if
-                        String.Equals(containingTypeName symbol, "System.Runtime.InteropServices.NativeLibrary", StringComparison.Ordinal)
-                    then
-                        findings.Add
-                            { Rule = "R9.interop-outside-platform"
-                              Path = source.File.RelativePath
-                              Line = RuleLocation.lineOfNode simpleName
-                              Message = "NativeLibrary belongs under Platform/" }
+                if checkSeam && named.Name = "IM365TokenBroker" then
+                    report "R9.broker-seam" node "only the M365 credential slice consumes token brokers"
+
+                for argument in named.TypeArguments do
+                    checkBroker node argument
+            | :? IArrayTypeSymbol as array -> checkBroker node array.ElementType
             | _ -> ()
 
-    let run (set: CompilationSet) (plan: ScanPlan) : RuleFinding list =
+        let rec checkSymbol node (symbol: ISymbol) =
+            match symbol with
+            | null -> ()
+            | :? IAliasSymbol as alias -> checkSymbol node alias.Target
+            | _ ->
+                let containing = symbol.ContainingType
+
+                if not platformFile then
+                    if isNamed "System" "OperatingSystem" containing && startsWithIs symbol then
+                        report
+                            "R9.os-check-outside-platform"
+                            node
+                            (sprintf "OperatingSystem.%s is an OS check outside a Platform/ folder" symbol.Name)
+                    elif isNamed Interop "RuntimeInformation" containing && runtimeInformationMembers.Contains symbol.Name then
+                        report
+                            "R9.os-check-outside-platform"
+                            node
+                            (sprintf "RuntimeInformation.%s is an OS check outside a Platform/ folder" symbol.Name)
+                    elif isNamed "System" "Environment" containing && symbol.Name = "OSVersion" then
+                        report "R9.os-check-outside-platform" node "Environment.OSVersion is an OS check outside a Platform/ folder"
+
+                    checkNativeLibrary node containing
+
+                    match symbol with
+                    | :? INamedTypeSymbol as named -> checkNativeLibrary node named
+                    | _ -> ()
+
+                if checkConcrete || checkSeam then
+                    checkBroker node containing
+
+                    match symbol with
+                    | :? ITypeSymbol as symbolType -> checkBroker node symbolType
+                    | _ -> ()
+
+        if not platformFile then
+            checkDirectives root report
+
+        for node in root.DescendantNodes() do
+            match node with
+            | :? AttributeSyntax as attribute when not platformFile ->
+                match model.GetTypeInfo(attribute).Type with
+                | :? INamedTypeSymbol as named
+                    when named.ContainingNamespace.ToDisplayString() = Interop && interopAttributes.Contains named.Name ->
+                    report
+                        "R9.interop-outside-platform"
+                        attribute
+                        (sprintf "native interop attribute '%s' belongs under Platform/" named.Name)
+                | _ -> ()
+            | :? FunctionPointerTypeSyntax as pointer when not platformFile ->
+                report "R9.interop-outside-platform" pointer "native interop function pointer belongs under Platform/"
+            | :? SimpleNameSyntax as name ->
+                let info = model.GetSymbolInfo(name)
+
+                if not (isNull info.Symbol) then
+                    checkSymbol name info.Symbol
+                else
+                    match name with
+                    | :? IdentifierNameSyntax as identifier -> checkSymbol name (model.GetAliasInfo(identifier))
+                    | _ -> ()
+
+                    for candidate in info.CandidateSymbols do
+                        checkSymbol name candidate
+            | _ -> ()
+
+        if checkConcrete || checkSeam then
+            for operation in RuleOperations.all source do
+                match operation with
+                | :? IVariableDeclaratorOperation as declarator -> checkBroker operation.Syntax declarator.Symbol.Type
+                | _ -> checkBroker operation.Syntax operation.Type
+
+    let run (set: CompilationSet) (_plan: ScanPlan) : RuleFinding list =
         let findings = ResizeArray<RuleFinding>()
 
         for source in set.Sources do
-            let file = source.File
-            let path = file.RelativePath
-            let model = source.SemanticModel
-            let platformFile = file.IsPlatformFile
-            let testPath = isTests file
-            let fileName = Path.GetFileNameWithoutExtension path
-
-            if not platformFile then
-                checkDirectives source findings
-                checkInterop source findings
-
-            let report rule line message =
-                findings.Add
-                    { Rule = rule
-                      Path = path
-                      Line = line
-                      Message = message }
-
-            for node in source.Tree.GetRoot().DescendantNodes() do
-                match node with
-                | :? SimpleNameSyntax as simpleName ->
-                    let symbol = model.GetSymbolInfo(simpleName).Symbol
-
-                    if not (isNull symbol) then
-                        let line = RuleLocation.lineOfNode simpleName
-                        let containing = containingTypeName symbol
-
-                        if not platformFile then
-                            if
-                                String.Equals(containing, "System.OperatingSystem", StringComparison.Ordinal)
-                                && startsWithIs symbol.Name
-                            then
-                                report
-                                    "R9.os-check-outside-platform"
-                                    line
-                                    (sprintf "%s.%s is an OS check outside a Platform/ folder" containing symbol.Name)
-
-                            if
-                                String.Equals(containing, "System.Runtime.InteropServices.RuntimeInformation", StringComparison.Ordinal)
-                                && runtimeInformationMembers.Contains symbol.Name
-                            then
-                                report
-                                    "R9.os-check-outside-platform"
-                                    line
-                                    (sprintf "RuntimeInformation.%s is an OS check outside a Platform/ folder" symbol.Name)
-
-                            if
-                                String.Equals(containing, "System.Environment", StringComparison.Ordinal)
-                                && String.Equals(symbol.Name, "OSVersion", StringComparison.Ordinal)
-                            then
-                                report
-                                    "R9.os-check-outside-platform"
-                                    line
-                                    "Environment.OSVersion is an OS check outside a Platform/ folder"
-
-                        if
-                            not testPath
-                            && not (isPlatformRegistration path)
-                            && not (platformFile && brokerFileNames.Contains fileName)
-                            && isBrokerType symbol
-                        then
-                            report
-                                "R9.broker-type"
-                                line
-                                (sprintf "concrete token broker type '%s' belongs in PlatformRegistration" symbol.Name)
-
-                        if
-                            not testPath
-                            && not platformFile
-                            && not (String.Equals(path, M365BrokerChain, StringComparison.Ordinal))
-                            && not (String.Equals(path, M365BrokerCredential, StringComparison.Ordinal))
-                            && (String.Equals(symbol.Name, "IM365TokenBroker", StringComparison.Ordinal)
-                                || isTypeNamed "IM365TokenBroker" symbol)
-                        then
-                            report "R9.broker-seam" line "only the M365 credential slice consumes token brokers"
-                | _ -> ()
+            checkSource source findings
 
         findings |> Seq.sortBy (fun finding -> finding.Path, finding.Line, finding.Rule) |> Seq.toList

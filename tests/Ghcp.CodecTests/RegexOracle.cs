@@ -22,7 +22,7 @@ internal static class RegexOracle
 
     public const string GitHubAccountNamePattern = "GitHubAccountName.Pattern";
 
-    public const string GitHubTokenCodecBase64Pattern = "GitHubTokenCodec.Base64Pattern";
+    private const string GitHubTokenCodecBase64Pattern = "GitHubTokenCodec.Base64Pattern";
 
     public static async Task VerifyBoolAsync(
         string patternName,
@@ -108,29 +108,64 @@ internal static class RegexOracle
         await Assert.That(string.Join('\n', mismatches)).IsEqualTo(string.Empty);
     }
 
-    private static JsonDocument Load()
+    public static async Task VerifyBase64Async(Func<string, bool> isCanonical, Func<string, string?> decode)
     {
-        DirectoryInfo? directory = new(AppContext.BaseDirectory);
-        while (directory is not null)
+        using JsonDocument oracle = Load();
+        JsonElement root = oracle.RootElement;
+        (string[] inputs, JsonElement regexMatches) = ReadCases(root, GitHubTokenCodecBase64Pattern);
+        JsonElement base64 = root.GetProperty("base64");
+        var nonCanonicalMatches = new HashSet<string>(StringComparer.Ordinal);
+        foreach (JsonElement input in base64.GetProperty("nonCanonicalMatches").EnumerateArray())
         {
-            string candidate = Path.Combine(directory.FullName, "probes", "regex-oracle.json");
-            if (File.Exists(candidate))
-            {
-                JsonDocument document = JsonDocument.Parse(File.ReadAllText(candidate));
-                if (document.RootElement.GetProperty("schema").GetInt32() != 1)
-                {
-                    document.Dispose();
-                    throw new InvalidOperationException("probes/regex-oracle.json must use schema 1");
-                }
-
-                return document;
-            }
-
-            directory = directory.Parent;
+            nonCanonicalMatches.Add(input.GetString()!);
         }
 
-        throw new FileNotFoundException(
-            "probes/regex-oracle.json was not found above " + AppContext.BaseDirectory);
+        JsonElement decoderMatches = base64.GetProperty("decoderMatches");
+        var mismatches = new List<string>();
+
+        for (int i = 0; i < inputs.Length; i++)
+        {
+            Check(inputs[i], regexMatches[i].GetBoolean());
+        }
+
+        foreach (JsonElement sample in base64.GetProperty("extensions").EnumerateArray())
+        {
+            Check(sample.GetProperty("input").GetString()!, sample.GetProperty("regexMatch").GetBoolean());
+        }
+
+        await Assert.That(inputs.Length).IsGreaterThan(8000);
+        await Assert.That(string.Join('\n', mismatches)).IsEqualTo(string.Empty);
+
+        void Check(string input, bool regexMatch)
+        {
+            // The original regex checks the alphabet and padding shape, not the padding bits.
+            bool canonicalExpected = regexMatch && !nonCanonicalMatches.Contains(input);
+            if (isCanonical(input) != canonicalExpected)
+            {
+                mismatches.Add($"Base64 syntax for \"{Show(input)}\": expected canonical={canonicalExpected} (regex={regexMatch})");
+            }
+
+            // The original full decoder also rejects empty tokens, invalid UTF-8 and trimmed whitespace.
+            string? expectedToken = decoderMatches.TryGetProperty(input, out JsonElement token) ? token.GetString() : null;
+            string? actualToken = decode(input);
+            if (!string.Equals(actualToken, expectedToken, StringComparison.Ordinal))
+            {
+                mismatches.Add($"Base64 decoder for \"{Show(input)}\": actual \"{Show(actualToken)}\", expected \"{Show(expectedToken)}\"");
+            }
+        }
+    }
+
+    private static JsonDocument Load()
+    {
+        using FileStream stream = File.OpenRead(Path.Combine(AppContext.BaseDirectory, "regex-oracle.json"));
+        JsonDocument document = JsonDocument.Parse(stream);
+        if (document.RootElement.GetProperty("schema").GetInt32() != 1)
+        {
+            document.Dispose();
+            throw new InvalidOperationException("regex-oracle.json must use schema 1");
+        }
+
+        return document;
     }
 
     private static (string[] Inputs, JsonElement Expected) ReadCases(JsonElement root, string patternName)

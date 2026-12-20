@@ -2,9 +2,8 @@ namespace Ghcp.Harness
 
 module DependencyGuard =
 
-    open System
     open System.IO
-    open System.Text.Json
+    open System
 
     type Finding =
         { Rule: string
@@ -12,31 +11,14 @@ module DependencyGuard =
           Line: int
           Message: string }
 
-    let private prefixRule (prefix: string) : RuleText =
-        RuleText.ofRuleTable
-            { Rule = "DEPEND.prohibited-binary"
-              Value = prefix }
-
-    let private startsWithPrefix (prefix: string) (text: string) : bool =
-        let parsed =
-            ParsedText.ofJsonString (JsonSerializer.SerializeToElement text)
-
-        ParsedText.startsWith (parsed, prefixRule prefix)
-
-    let private normalizedHead (fileName: string) : string =
-        Identifier.words fileName |> List.tryHead |> Option.defaultValue ""
-
     let binaryFindings (directory: string) : Finding list =
-        Repo.treeFiles directory
-        |> List.choose (fun path ->
-            let file = Path.GetFileName path
-            let normalized = normalizedHead file
+        let options = EnumerationOptions(RecurseSubdirectories = true, MatchCasing = MatchCasing.CaseInsensitive, AttributesToSkip = enum<FileAttributes> 0)
 
-            if startsWithPrefix "msalruntime" normalized || startsWithPrefix "microsoft.identity.client" normalized then
-                Some
-                    { Rule = "DEPEND.prohibited-binary"
-                      Path = path
-                      Line = 0
-                      Message = "prohibited published file name" }
-            else
-                None)
+        [ for pattern in [ "msalruntime*"; "microsoft.identity.client*" ] do
+              for path in Directory.EnumerateFiles(directory, pattern, options) do
+                  yield
+                      { Rule = "DEPEND.prohibited-binary"
+                        Path = PathText.relative (RepoPath.wrap directory) (RepoPath.wrap path)
+                        Line = 0
+                        Message = "prohibited published file name" } ]
+        |> List.sortBy _.Path

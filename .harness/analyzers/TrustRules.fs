@@ -6,6 +6,7 @@ open Microsoft.CodeAnalysis
 open Microsoft.CodeAnalysis.CSharp
 open Microsoft.CodeAnalysis.CSharp.Syntax
 open Microsoft.CodeAnalysis.Operations
+open Microsoft.CodeAnalysis.Text
 
 module TrustRules =
 
@@ -18,494 +19,431 @@ module TrustRules =
     [<Literal>]
     let private HttpClientSetupPath = "src/Ghcp/Features/UpstreamDispatch/CopilotHttpClientSetup.cs"
 
-    let private bannedNameLiterals : RuleText list =
-        [ "X509Store"
-          "SslStreamCertificateContext"
-          "X509VerificationFlags"
-          "RemoteCertificateValidationCallback"
-          "ServerCertificateCustomValidationCallback"
-          "DangerousAcceptAnyServerCertificateValidator"
-          "PersistKeySet"
-          "MachineKeySet" ]
-        |> List.map (fun value ->
-            RuleText.ofRuleTable
-                { Rule = "TRUST.banned-name-literal"
-                  Value = value })
+    [<Literal>]
+    let private X509 = "System.Security.Cryptography.X509Certificates"
 
-    let private isSnapshot (path: string) =
-        String.Equals(path, SnapshotPath, StringComparison.Ordinal)
+    [<Literal>]
+    let private Ssl = "System.Net.Security"
 
-    let private isTrustAnchors (path: string) =
-        String.Equals(path, TrustAnchorsPath, StringComparison.Ordinal)
+    [<Literal>]
+    let private Http = "System.Net.Http"
 
-    let private isHttpClientSetup (path: string) =
-        String.Equals(path, HttpClientSetupPath, StringComparison.Ordinal)
-
-    let private isSource (file: FilePlan) =
-        String.Equals(file.Area, "src", StringComparison.Ordinal)
-
-    let private isTests (file: FilePlan) =
-        String.Equals(file.Area, "tests", StringComparison.Ordinal)
-
-    let private typeName (symbolType: ITypeSymbol) : string =
-        if isNull symbolType then
-            ""
-        else
-            symbolType.ToDisplayString(SymbolDisplayFormat.CSharpErrorMessageFormat)
-
-    let private namespaceName (symbolType: ITypeSymbol) : string =
-        match symbolType with
-        | :? INamedTypeSymbol as named when not (isNull named.ContainingNamespace) ->
-            named.ContainingNamespace.ToDisplayString()
-        | _ -> ""
-
-    let private isNamedType (ns: string) (name: string) (symbolType: ITypeSymbol) : bool =
+    let private namedType ns name (symbolType: ITypeSymbol) =
         match symbolType with
         | :? INamedTypeSymbol as named ->
-            String.Equals(named.Name, name, StringComparison.Ordinal)
-            && String.Equals(namespaceName named, ns, StringComparison.Ordinal)
+            named.Name = name && named.ContainingNamespace.ToDisplayString() = ns
         | _ -> false
 
-    let private isX509StoreType (symbolType: ITypeSymbol) =
-        isNamedType "System.Security.Cryptography.X509Certificates" "X509Store" symbolType
+    let private isStore (symbol: ITypeSymbol) = namedType X509 "X509Store" symbol
+    let private isOpenFlags (symbol: ITypeSymbol) = namedType X509 "OpenFlags" symbol
 
-    let private isOpenFlagsType (symbolType: ITypeSymbol) =
-        isNamedType "System.Security.Cryptography.X509Certificates" "OpenFlags" symbolType
+    let private isHandler (symbolType: ITypeSymbol) =
+        namedType Http "SocketsHttpHandler" symbolType || namedType Http "HttpClientHandler" symbolType
 
-    let private isX509VerificationFlagsType (symbolType: ITypeSymbol) =
-        isNamedType "System.Security.Cryptography.X509Certificates" "X509VerificationFlags" symbolType
-
-    let private isHandlerType (symbolType: ITypeSymbol) =
-        isNamedType "System.Net.Http" "SocketsHttpHandler" symbolType
-        || isNamedType "System.Net.Http" "HttpClientHandler" symbolType
-
-    let private isHttpClientSetupField (operation: IOperation) : bool =
-        match operation with
-        | :? IFieldReferenceOperation as field ->
-            field.Field.IsConst
-            && not (isNull field.Field.ContainingType)
-            && String.Equals(
-                field.Field.ContainingType.ToDisplayString(SymbolDisplayFormat.CSharpErrorMessageFormat),
-                "Ghcp.Features.UpstreamDispatch.CopilotHttpClientSetup",
-                StringComparison.Ordinal
-            )
-        | _ -> false
-
-    let rec private assignmentTargetName (operation: IOperation) : string option =
-        match operation with
-        | :? IPropertyReferenceOperation as property -> Some property.Property.Name
-        | :? IFieldReferenceOperation as field -> Some field.Field.Name
-        | :? IDynamicMemberReferenceOperation as dynamicMember -> Some dynamicMember.MemberName
-        | :? IConversionOperation as conversion -> assignmentTargetName conversion.Operand
-        | :? IParenthesizedOperation as parenthesized -> assignmentTargetName parenthesized.Operand
-        | _ -> None
-
-    let private isChainPolicyTarget (name: string) =
-        String.Equals(name, "CertificateChainPolicy", StringComparison.Ordinal)
-        || String.Equals(name, "ServerCertificateChain", StringComparison.Ordinal)
+    let private isCallback = namedType Ssl "RemoteCertificateValidationCallback"
 
     let private storeMutationNames = set [ "Open"; "Add"; "AddRange"; "Remove"; "RemoveRange" ]
+    let private shadowTypes = set [ "OpenFlags"; "X509Store"; "StoreName"; "StoreLocation" ]
 
-    let private parseTemplateStatement (text: string) : StatementSyntax =
-        let source = sprintf "class __GhcpTemplate { void M() { %s } }" text
-        let tree = CSharpSyntaxTree.ParseText(source)
+    let private parseStatement text = SyntaxFactory.ParseStatement(text)
 
-        let methodNode =
-            tree.GetRoot().DescendantNodes()
-            |> Seq.find (fun node -> node :? MethodDeclarationSyntax)
-            :?> MethodDeclarationSyntax
-
-        methodNode.Body.Statements
-        |> Seq.head
-
-    let private templateUsing =
-        parseTemplateStatement "using var store = new X509Store(name, location);"
-
-    let private templateOpen =
-        parseTemplateStatement "store.Open(OpenFlags.ReadOnly);"
+    let private templateUsing = parseStatement "using var store = new X509Store(name, location);"
+    let private templateOpen = parseStatement "store.Open(OpenFlags.ReadOnly);"
 
     let private templateForEach =
-        parseTemplateStatement "foreach (X509Certificate2 certificate in store.Certificates) { }"
-        :?> ForEachStatementSyntax
+        parseStatement "foreach (X509Certificate2 certificate in store.Certificates) { }" :?> ForEachStatementSyntax
 
-    let private referencesStoreOrFlag (model: SemanticModel) (statement: StatementSyntax) : bool =
-        let mutable found = false
+    let private nearestStatement (node: SyntaxNode) =
+        node.AncestorsAndSelf()
+        |> Seq.tryPick (function :? StatementSyntax as statement -> Some statement | _ -> None)
 
-        for node in statement.DescendantNodesAndSelf() do
-            if not found then
-                let nearestStatement =
-                    node.Ancestors()
-                    |> Seq.filter (fun ancestor -> ancestor :? StatementSyntax)
-                    |> Seq.tryHead
+    let rec private unwrap (operation: IOperation) =
+        match operation with
+        | :? IConversionOperation as conversion when conversion.IsImplicit || conversion.Conversion.IsIdentity ->
+            unwrap conversion.Operand
+        | :? IParenthesizedOperation as parenthesized -> unwrap parenthesized.Operand
+        | _ -> operation
 
-                let belongsToStatement =
-                    match nearestStatement with
-                    | None -> true
-                    | Some value -> obj.ReferenceEquals(value, statement)
-
-                if belongsToStatement then
-                    match node with
-                    | :? IdentifierNameSyntax as identifier ->
-                        if String.Equals(identifier.Identifier.ValueText, "store", StringComparison.Ordinal) then
-                            found <- true
-                        else
-                            let symbol = model.GetSymbolInfo(identifier).Symbol
-
-                            if not (isNull symbol) then
-                                let symbolType =
-                                    match symbol with
-                                    | :? ITypeSymbol as value -> value
-                                    | _ -> symbol.ContainingType
-
-                                if
-                                    (not (isNull symbolType)
-                                     && (isX509StoreType symbolType || isOpenFlagsType symbolType))
-                                    || String.Equals(symbol.Name, "store", StringComparison.Ordinal)
-                                then
-                                    found <- true
-                    | _ -> ()
-
-        found
-
-    let private forEachHeaderMatches (actual: ForEachStatementSyntax) : bool =
-        SyntaxFactory.AreEquivalent(actual.Type :> SyntaxNode, templateForEach.Type :> SyntaxNode)
-        && String.Equals(actual.Identifier.ValueText, templateForEach.Identifier.ValueText, StringComparison.Ordinal)
-        && SyntaxFactory.AreEquivalent(actual.Expression :> SyntaxNode, templateForEach.Expression :> SyntaxNode)
-
-    let private checkSnapshot (source: ScanSource) (findings: ResizeArray<RuleFinding>) : unit =
+    let private snapshotTemplates (source: ScanSource) =
         let model = source.SemanticModel
-        let root = source.Tree.GetRoot()
-        let visitStatement (statement: StatementSyntax) =
-            let hasNestedStatement =
-                statement.DescendantNodes()
-                |> Seq.exists (fun node -> not (obj.ReferenceEquals(node, statement)) && node :? StatementSyntax)
+        let statements = source.Tree.GetRoot().DescendantNodes() |> Seq.choose (function
+            | :? StatementSyntax as statement -> Some statement
+            | _ -> None)
+        let locals = HashSet<ISymbol>(SymbolEqualityComparer.Default)
+        let allowed = HashSet<TextSpan>()
 
-            if not hasNestedStatement then
-                if referencesStoreOrFlag model statement then
-                    let allowed =
-                        match statement with
-                        | :? LocalDeclarationStatementSyntax -> SyntaxFactory.AreEquivalent(statement, templateUsing)
-                        | :? ExpressionStatementSyntax -> SyntaxFactory.AreEquivalent(statement, templateOpen)
-                        | :? ForEachStatementSyntax as forEach -> forEachHeaderMatches forEach
-                        | _ -> false
+        let isApprovedStore (operation: IOperation) =
+            match unwrap operation with
+            | :? ILocalReferenceOperation as local -> locals.Contains local.Local
+            | _ -> false
 
-                    if not allowed then
-                        findings.Add
-                            { Rule = "TRUST.snapshot-allowlist"
-                              Path = source.File.RelativePath
-                              Line = RuleLocation.lineOfNode statement
-                              Message =
-                                "trust-store snapshot may use a store only as the three allowlisted statements" }
-            elif statement :? ForEachStatementSyntax then
-                let forEach = statement :?> ForEachStatementSyntax
-
-                if referencesStoreOrFlag model statement && not (forEachHeaderMatches forEach) then
-                    findings.Add
-                        { Rule = "TRUST.snapshot-allowlist"
-                          Path = source.File.RelativePath
-                          Line = RuleLocation.lineOfNode statement
-                          Message = "trust-store snapshot foreach header is not the allowlisted form" }
-
-        for statement in root.DescendantNodes() do
+        for statement in statements do
             match statement with
-            | :? StatementSyntax as value -> visitStatement value
+            | :? LocalDeclarationStatementSyntax as declaration when SyntaxFactory.AreEquivalent(statement, templateUsing) ->
+                let variable = declaration.Declaration.Variables.[0]
+
+                match model.GetDeclaredSymbol(variable), model.GetOperation(variable.Initializer.Value) with
+                | (:? ILocalSymbol as local), (:? IObjectCreationOperation as creation) when isStore creation.Type ->
+                    locals.Add local |> ignore
+                    allowed.Add statement.Span |> ignore
+                | _ -> ()
+            | :? ExpressionStatementSyntax as expression when SyntaxFactory.AreEquivalent(statement, templateOpen) ->
+                match model.GetOperation(expression.Expression) with
+                | :? IInvocationOperation as invocation
+                    when isStore invocation.TargetMethod.ContainingType && isApprovedStore invocation.Instance ->
+                    match unwrap invocation.Arguments.[0].Value with
+                    | :? IFieldReferenceOperation as field when isOpenFlags field.Field.ContainingType ->
+                        allowed.Add statement.Span |> ignore
+                    | _ -> ()
+                | _ -> ()
+            | :? ForEachStatementSyntax as loop
+                when SyntaxFactory.AreEquivalent(loop.Type, templateForEach.Type)
+                     && loop.Identifier.ValueText = templateForEach.Identifier.ValueText
+                     && SyntaxFactory.AreEquivalent(loop.Expression, templateForEach.Expression)
+                     && namedType X509 "X509Certificate2" (model.GetTypeInfo(loop.Type).Type) ->
+                match model.GetOperation(loop.Expression) with
+                | :? IPropertyReferenceOperation as property
+                    when isStore property.Property.ContainingType && isApprovedStore property.Instance ->
+                    allowed.Add statement.Span |> ignore
+                | _ -> ()
             | _ -> ()
 
-    let private checkDeclarationNames (source: ScanSource) (findings: ResizeArray<RuleFinding>) : unit =
-        let shadowTypes = set [ "OpenFlags"; "X509Store"; "StoreName"; "StoreLocation" ]
+        allowed
+
+    let rec private mentionsStore (symbol: ISymbol) =
+        match symbol with
+        | null -> false
+        | :? IAliasSymbol as alias -> mentionsStore alias.Target
+        | :? ITypeSymbol as symbolType -> isStore symbolType || isOpenFlags symbolType
+        | :? ILocalSymbol as local -> local.Name = "store" || isStore local.Type || isOpenFlags local.Type
+        | :? IFieldSymbol as field ->
+            isStore field.ContainingType || isOpenFlags field.ContainingType || isStore field.Type || isOpenFlags field.Type
+        | :? IPropertySymbol as property ->
+            isStore property.ContainingType || isStore property.Type || isOpenFlags property.Type
+        | :? IParameterSymbol as parameter -> isStore parameter.Type || isOpenFlags parameter.Type
+        | _ -> isStore symbol.ContainingType || isOpenFlags symbol.ContainingType
+
+    let private checkSnapshot (source: ScanSource) (allowed: HashSet<TextSpan>) report =
+        let model = source.SemanticModel
+        let reported = HashSet<TextSpan>()
+
+        for node in source.Tree.GetRoot().DescendantNodes() do
+            let forbiddenReference =
+                match node with
+                | :? SimpleNameSyntax as name -> mentionsStore (model.GetSymbolInfo(name).Symbol)
+                | :? VariableDeclaratorSyntax as variable -> mentionsStore (model.GetDeclaredSymbol(variable))
+                | :? SingleVariableDesignationSyntax as variable -> mentionsStore (model.GetDeclaredSymbol(variable))
+                | :? ImplicitObjectCreationExpressionSyntax as creation -> isStore (model.GetTypeInfo(creation).Type)
+                | _ -> false
+
+            if forbiddenReference then
+                let owner =
+                    match nearestStatement node with
+                    | Some statement -> statement :> SyntaxNode
+                    | None -> node
+
+                if not (allowed.Contains owner.Span) && reported.Add owner.Span then
+                    report
+                        "TRUST.snapshot-allowlist"
+                        (RuleLocation.lineOfNode owner)
+                        "trust-store snapshot may use a store only in the three allowlisted statements"
+
+    let private checkDeclarationNames (source: ScanSource) report =
         let model = source.SemanticModel
 
         for node in source.Tree.GetRoot().DescendantNodes() do
+            let declaredType =
+                match node with
+                | :? BaseTypeDeclarationSyntax as declaration -> model.GetDeclaredSymbol(declaration)
+                | :? DelegateDeclarationSyntax as declaration -> model.GetDeclaredSymbol(declaration)
+                | _ -> null
+
+            if not (isNull declaredType) && shadowTypes.Contains declaredType.Name then
+                report
+                    "TRUST.shadow-trust-type"
+                    (RuleLocation.lineOfNode node)
+                    (sprintf "declaring trust-store type '%s' shadows the BCL type" declaredType.Name)
+
             match node with
-            | :? BaseTypeDeclarationSyntax as declaration ->
+            | :? MethodDeclarationSyntax as declaration ->
                 let symbol = model.GetDeclaredSymbol(declaration)
 
-                if not (isNull symbol) && shadowTypes.Contains symbol.Name then
-                    findings.Add
-                        { Rule = "TRUST.shadow-trust-type"
-                          Path = source.File.RelativePath
-                          Line = RuleLocation.lineOfNode declaration
-                          Message = sprintf "declaring trust-store type '%s' shadows the BCL type" symbol.Name }
-            | :? MethodDeclarationSyntax as methodDeclaration ->
-                let symbol = model.GetDeclaredSymbol(methodDeclaration)
-
-                if
-                    not (isNull symbol)
-                    && symbol.IsExtensionMethod
-                    && String.Equals(symbol.Name, "Open", StringComparison.Ordinal)
-                then
-                    findings.Add
-                        { Rule = "TRUST.shadow-trust-type"
-                          Path = source.File.RelativePath
-                          Line = RuleLocation.lineOfNode methodDeclaration
-                          Message = "extension method named 'Open' is banned by trust-guard" }
+                if not (isNull symbol) && symbol.IsExtensionMethod && symbol.Name = "Open" then
+                    report
+                        "TRUST.shadow-trust-type"
+                        (RuleLocation.lineOfNode node)
+                        "extension method named 'Open' is banned by trust-guard"
             | _ -> ()
 
-    let private checkTokens (source: ScanSource) (findings: ResizeArray<RuleFinding>) : unit =
+    let private checkTokens (source: ScanSource) report =
         for token in source.Tree.GetRoot().DescendantTokens() do
-            let isIdentifierOrKeyword =
-                token.IsKind(SyntaxKind.IdentifierToken) || SyntaxFacts.IsKeywordKind(token.Kind())
+            let isIdentifierOrKeyword = token.IsKind(SyntaxKind.IdentifierToken) || SyntaxFacts.IsKeywordKind(token.Kind())
 
-            if isIdentifierOrKeyword && not (String.Equals(token.Text, token.ValueText, StringComparison.Ordinal)) then
-                findings.Add
-                    { Rule = "TRUST.unicode-escape"
-                      Path = source.File.RelativePath
-                      Line = RuleLocation.lineOfToken token
-                      Message = sprintf "token '%s' decodes to '%s' via an escape or prefix" token.Text token.ValueText }
+            if isIdentifierOrKeyword && token.Text <> token.ValueText then
+                report
+                    "TRUST.unicode-escape"
+                    (RuleLocation.lineOfToken token)
+                    (sprintf "token '%s' decodes to '%s' via an escape or prefix" token.Text token.ValueText)
 
-            let isStringLike =
-                token.IsKind(SyntaxKind.StringLiteralToken)
-                || token.IsKind(SyntaxKind.InterpolatedStringTextToken)
-                || token.IsKind(SyntaxKind.Utf8StringLiteralToken)
-
-            if isStringLike then
+            if RuleOperations.isStringToken token then
                 let literal = ParsedText.ofSyntaxValueText token
 
-                for banned in bannedNameLiterals do
-                    if ParsedText.contains (literal, banned) then
-                        findings.Add
-                            { Rule = "TRUST.banned-name-literal"
-                              Path = source.File.RelativePath
-                              Line = RuleLocation.lineOfToken token
-                              Message =
-                                sprintf "string literal names banned trust API '%s'" (RuleText.value banned) }
+                for name, banned in RuleTable.trustBannedNames do
+                    if ParsedText.contains(literal, banned) then
+                        report
+                            "TRUST.banned-name-literal"
+                            (RuleLocation.lineOfToken token)
+                            (sprintf "string literal names banned trust API '%s'" name)
 
-    let private checkSymbols (source: ScanSource) (findings: ResizeArray<RuleFinding>) : unit =
+    let private checkSymbols (source: ScanSource) report =
         let model = source.SemanticModel
-        let path = source.File.RelativePath
-        let inSnapshot = isSnapshot path
-
-        let report rule line message =
-            findings.Add
-                { Rule = rule
-                  Path = path
-                  Line = line
-                  Message = message }
+        let isSource = source.File.Area = "src"
+        let mutable hasRemoteCallback = false
+        let mutable hasHandlerReference = false
 
         for node in source.Tree.GetRoot().DescendantNodes() do
             match node with
-            | :? SimpleNameSyntax as simpleName ->
-                let info = model.GetSymbolInfo(simpleName)
-                let symbol = info.Symbol
+            | :? SimpleNameSyntax as name ->
+                let symbol = model.GetSymbolInfo(name).Symbol
 
                 if not (isNull symbol) then
                     let symbolType =
                         match symbol with
                         | :? ITypeSymbol as symbolType -> symbolType
-                        | _ -> symbol.ContainingType
+                        | _ -> symbol.ContainingType :> ITypeSymbol
 
-                    let line = RuleLocation.lineOfNode simpleName
+                    let line = RuleLocation.lineOfNode name
 
-                    if isNamedType "System.Net.Security" "SslStreamCertificateContext" symbolType then
+                    if isHandler symbolType then
+                        hasHandlerReference <- true
+
+                    if namedType Ssl "SslStreamCertificateContext" symbolType then
                         report "TRUST.banned-certificate-context" line "banned server certificate context type 'SslStreamCertificateContext'"
 
-                    if
-                        isNamedType "System.Net.Security" "SslCertificateTrust" symbolType
-                        || String.Equals(symbol.Name, "SslCertificateTrust", StringComparison.Ordinal)
-                    then
-                        report "TRUST.banned-store-access" line "banned certificate-store or validation API 'SslCertificateTrust'"
+                    let isVerificationFlag = namedType X509 "X509VerificationFlags" symbol.ContainingType
+                    let isCertificateTrust =
+                        namedType Ssl "SslCertificateTrust" symbolType
+                        || match symbol with
+                           | :? IPropertySymbol as property -> namedType Ssl "SslCertificateTrust" property.Type
+                           | _ -> false
 
                     if
-                        (not inSnapshot)
-                        && (String.Equals(symbol.Name, "DangerousAcceptAnyServerCertificateValidator", StringComparison.Ordinal)
-                            || String.Equals(symbol.Name, "ServerCertificateCustomValidationCallback", StringComparison.Ordinal)
-                            || String.Equals(symbol.Name, "AllowUnknownCertificateAuthority", StringComparison.Ordinal))
+                        isCertificateTrust
+                        || (isVerificationFlag && symbol.Name = "AllowUnknownCertificateAuthority")
+                        || (namedType Http "HttpClientHandler" symbol.ContainingType
+                            && (symbol.Name = "DangerousAcceptAnyServerCertificateValidator"
+                                || symbol.Name = "ServerCertificateCustomValidationCallback"))
                     then
                         report
                             "TRUST.banned-store-access"
                             line
                             (sprintf "banned certificate-store or validation API '%s'" symbol.Name)
 
-                    if isX509VerificationFlagsType (symbol.ContainingType) && isSource source.File then
+                    if isVerificationFlag && isSource then
                         report "TRUST.banned-verification-flags" line "banned verification-flag override"
 
                     if
-                        String.Equals(symbol.Name, "PersistKeySet", StringComparison.Ordinal)
-                        || String.Equals(symbol.Name, "MachineKeySet", StringComparison.Ordinal)
+                        namedType X509 "X509KeyStorageFlags" symbol.ContainingType
+                        && (symbol.Name = "PersistKeySet" || symbol.Name = "MachineKeySet")
                     then
                         report
                             "TRUST.macos-key-storage"
                             line
                             (sprintf "PKCS#12 persistence flag '%s' is banned; load with default flags" symbol.Name)
 
-                    if
-                        isSource source.File
-                        && not (isTrustAnchors path)
-                        && (String.Equals(symbol.Name, "RemoteCertificateValidationCallback", StringComparison.Ordinal)
-                            || isNamedType "System.Net.Security" "RemoteCertificateValidationCallback" symbolType)
-                    then
-                        report
-                            "TRUST.remote-callback-allowlist"
-                            line
-                            "RemoteCertificateValidationCallback belongs only in UpstreamTrustAnchors.cs"
+                    let callbackReference =
+                        isCallback symbolType
+                        || match symbol with
+                           | :? IPropertySymbol as property ->
+                               property.Name = "RemoteCertificateValidationCallback" && isCallback property.Type
+                           | _ -> false
+
+                    if callbackReference then
+                        hasRemoteCallback <- true
+
+                        if isSource && source.File.RelativePath <> TrustAnchorsPath then
+                            report
+                                "TRUST.remote-callback-allowlist"
+                                line
+                                "RemoteCertificateValidationCallback belongs only in UpstreamTrustAnchors.cs"
             | _ -> ()
 
-    let private checkOperations (source: ScanSource) (findings: ResizeArray<RuleFinding>) : unit =
-        let model = source.SemanticModel
+        hasRemoteCallback, hasHandlerReference
+
+    let private isHttpClientSetupField (operation: IOperation) =
+        match unwrap operation with
+        | :? IFieldReferenceOperation as field ->
+            field.Field.IsConst && namedType "Ghcp.Features.UpstreamDispatch" "CopilotHttpClientSetup" field.Field.ContainingType
+        | _ -> false
+
+    let private isAddHttpClient (method: IMethodSymbol) =
+        method.Name = "AddHttpClient"
+        && namedType "Microsoft.Extensions.DependencyInjection" "HttpClientFactoryServiceCollectionExtensions" method.ContainingType
+
+    let private factoryCreateClient (source: ScanSource) (method: IMethodSymbol) =
+        if method.Name <> "CreateClient" then
+            false
+        elif namedType Http "IHttpClientFactory" method.ContainingType || namedType Http "HttpClientFactoryExtensions" method.ContainingType then
+            true
+        else
+            match source.Compilation.GetTypeByMetadataName("System.Net.Http.IHttpClientFactory") with
+            | null -> false
+            | factory ->
+                factory.GetMembers("CreateClient")
+                |> Seq.exists (fun memberSymbol ->
+                    let implementation = method.ContainingType.FindImplementationForInterfaceMember memberSymbol
+                    SymbolEqualityComparer.Default.Equals(implementation, method.OriginalDefinition))
+
+    let private chainPolicyAssignment (operation: IOperation) =
+        match unwrap operation with
+        | :? IPropertyReferenceOperation as property
+            when namedType X509 "X509ChainPolicy" property.Property.ContainingType
+                 || (property.Property.Name = "CertificateChainPolicy"
+                     && namedType Ssl "SslClientAuthenticationOptions" property.Property.ContainingType)
+                 || (property.Property.Name = "ServerCertificateChain"
+                     && namedType Ssl "SslServerAuthenticationOptions" property.Property.ContainingType) ->
+            Some property.Property.Name
+        | :? IDynamicMemberReferenceOperation as dynamicMember
+            when dynamicMember.MemberName = "CertificateChainPolicy" || dynamicMember.MemberName = "ServerCertificateChain" ->
+            // A late-bound version of either guarded assignment has no property symbol to check.
+            Some dynamicMember.MemberName
+        | _ -> None
+
+    let private policyAssignments =
+        let assignment text = (parseStatement text :?> ExpressionStatementSyntax).Expression
+
+        let testSetup receiver =
+            [ assignment (sprintf "%s.ChainPolicy.RevocationMode = X509RevocationMode.NoCheck;" receiver)
+              assignment (sprintf "%s.ChainPolicy.DisableCertificateDownloads = true;" receiver) ]
+
+        [ "Validate", [ assignment "rebuilt.ChainPolicy.TrustMode = X509ChainTrustMode.CustomRootTrust;" ]
+          "RebuildPreservesPlatformPolicyAndRequiresATrustedChain", testSetup "chain"
+          "RebuildDisposesTheChainAndItsCertificatesOnBothOutcomes", testSetup "original"
+          "RebuildClonesThePlatformPolicyAndChangesOnlyTrustMode",
+          assignment "original.ChainPolicy.RevocationFlag = X509RevocationFlag.EntireChain;" :: testSetup "original" ]
+        |> Map.ofList
+
+    let private isAllowedPolicyAssignment (source: ScanSource) (assignment: IAssignmentOperation) =
+        // The validator selects only custom roots; the narrowly scoped test setup exercises policy cloning.
         let path = source.File.RelativePath
-        let inSnapshot = isSnapshot path
 
-        let report rule line message =
-            findings.Add
-                { Rule = rule
-                  Path = path
-                  Line = line
-                  Message = message }
+        if path <> TrustAnchorsPath && path <> "tests/Ghcp.CodecTests/UpstreamTrustDecisionTests.cs" then
+            false
+        else
+            match source.SemanticModel.GetEnclosingSymbol(assignment.Syntax.SpanStart) with
+            | :? IMethodSymbol as method
+                when (path = TrustAnchorsPath && method.Name = "Validate"
+                      && namedType "Ghcp.Features.UpstreamDispatch" "UpstreamTrustAnchors" method.ContainingType)
+                     || (path <> TrustAnchorsPath && method.Name <> "Validate"
+                         && namedType "Ghcp.CodecTests" "UpstreamTrustDecisionTests" method.ContainingType) ->
+                match policyAssignments.TryFind method.Name with
+                | Some forms -> forms |> List.exists (fun form -> SyntaxFactory.AreEquivalent(assignment.Syntax, form))
+                | None -> false
+            | _ -> false
 
-        let inspectOperation (operation: IOperation option) =
+    let private checkOperations (source: ScanSource) (snapshot: HashSet<TextSpan> option) report =
+        let isSource = source.File.Area = "src"
+        let path = source.File.RelativePath
+        let handlerAllowed = not isSource || path = HttpClientSetupPath
+        let mutable hasHandlerFactory = false
+
+        let snapshotAllows (operation: IOperation) =
+            snapshot
+            |> Option.exists (fun allowed ->
+                nearestStatement operation.Syntax
+                |> Option.exists (fun statement -> allowed.Contains statement.Span))
+
+        let reportOperation rule (operation: IOperation) message =
+            report rule (RuleLocation.lineOfNode operation.Syntax) message
+
+        for operation in RuleOperations.all source do
             match operation with
-            | None -> ()
-            | Some op ->
-                match op with
-                | :? IObjectCreationOperation as creation ->
-                    let line = RuleLocation.lineOfNode creation.Syntax
+            | :? IObjectCreationOperation as creation ->
+                if isStore creation.Type && not (snapshotAllows operation) then
+                    reportOperation "TRUST.banned-store-access" operation "constructing X509Store is banned outside the snapshot template"
+                elif isHandler creation.Type then
+                    hasHandlerFactory <- true
 
-                    if isX509StoreType creation.Type && not inSnapshot then
-                        report "TRUST.banned-store-access" line "constructing X509Store is banned outside the snapshot"
-                    elif isHandlerType creation.Type && isSource source.File && not (isHttpClientSetup path) then
-                        report
+                    if not handlerAllowed then
+                        reportOperation
                             "TRUST.handler-factory-allowlist"
-                            line
-                            (sprintf "upstream handlers and AddHttpClient belong only in CopilotHttpClientSetup.cs (found %s)" (typeName creation.Type))
+                            operation
+                            (sprintf "upstream handlers belong only in CopilotHttpClientSetup.cs (found %s)" creation.Type.Name)
+            | :? IInvocationOperation as invocation ->
+                let target = invocation.TargetMethod
 
-                | :? IInvocationOperation as invocation ->
-                    let line = RuleLocation.lineOfNode invocation.Syntax
-                    let target = invocation.TargetMethod
+                if isStore target.ContainingType && storeMutationNames.Contains target.Name && not (snapshotAllows operation) then
+                    reportOperation
+                        "TRUST.banned-store-access"
+                        operation
+                        (sprintf "invoking X509Store.%s is banned outside the snapshot template" target.Name)
 
-                    if
-                        not inSnapshot
-                        && target.MethodKind <> MethodKind.DelegateInvoke
-                        && not (isNull target.ContainingType)
-                        && isX509StoreType target.ContainingType
-                        && storeMutationNames.Contains target.Name
-                    then
-                        report
-                            "TRUST.banned-store-access"
-                            line
-                            (sprintf "invoking X509Store.%s is banned outside the snapshot" target.Name)
+                if isAddHttpClient target then
+                    hasHandlerFactory <- true
 
-                    if
-                        String.Equals(target.Name, "AddHttpClient", StringComparison.Ordinal)
-                        && isSource source.File
-                        && not (isHttpClientSetup path)
-                    then
-                        report
-                            "TRUST.handler-factory-allowlist"
-                            line
-                            "AddHttpClient belongs only in CopilotHttpClientSetup.cs"
+                    if not handlerAllowed then
+                        reportOperation "TRUST.handler-factory-allowlist" operation "AddHttpClient belongs only in CopilotHttpClientSetup.cs"
 
-                    if
-                        String.Equals(target.Name, "CreateClient", StringComparison.Ordinal)
-                        && not (isTests source.File)
-                        && invocation.Arguments.Length > 0
-                        && not (isHttpClientSetupField invocation.Arguments.[0].Value)
-                    then
-                        report
+                if source.File.Area <> "tests" && factoryCreateClient source target then
+                    let namedArgument =
+                        invocation.Arguments
+                        |> Seq.tryFind (fun argument ->
+                            not argument.IsImplicit && not (isNull argument.Parameter)
+                            && argument.Parameter.Type.SpecialType = SpecialType.System_String)
+
+                    if not (namedArgument |> Option.exists (fun argument -> isHttpClientSetupField argument.Value)) then
+                        reportOperation
                             "TRUST.create-client-constant"
-                            line
-                            "CreateClient name must be a const field of CopilotHttpClientSetup"
-
-                | :? IAssignmentOperation as assignment ->
-                    match assignmentTargetName assignment.Target with
-                    | Some name when isChainPolicyTarget name ->
-                        report
-                            "TRUST.banned-store-access"
-                            (RuleLocation.lineOfNode assignment.Syntax)
-                            (sprintf "assignment to '%s' is banned outside the snapshot" name)
-                    | _ -> ()
-
+                            operation
+                            "IHttpClientFactory.CreateClient requires a name from a const field of CopilotHttpClientSetup"
+            | :? IAssignmentOperation as assignment ->
+                match chainPolicyAssignment assignment.Target with
+                | Some name when not (isAllowedPolicyAssignment source assignment) ->
+                    reportOperation "TRUST.banned-store-access" operation (sprintf "assignment to '%s' is banned" name)
                 | _ -> ()
-
-        for node in source.Tree.GetRoot().DescendantNodes() do
-            match node with
-            | :? ObjectCreationExpressionSyntax
-            | :? InvocationExpressionSyntax
-            | :? AssignmentExpressionSyntax ->
-                inspectOperation (Option.ofObj (model.GetOperation(node)))
             | _ -> ()
 
-    let private symbolNamesIn (source: ScanSource) : HashSet<string> =
-        let names = HashSet<string>(StringComparer.Ordinal)
-        let model = source.SemanticModel
-
-        for node in source.Tree.GetRoot().DescendantNodes() do
-            match node with
-            | :? SimpleNameSyntax as simpleName ->
-                let symbol = model.GetSymbolInfo(simpleName).Symbol
-
-                if not (isNull symbol) then
-                    names.Add symbol.Name |> ignore
-
-                    if not (isNull symbol.ContainingType) then
-                        names.Add symbol.ContainingType.Name |> ignore
-            | _ -> ()
-
-        names
+        hasHandlerFactory
 
     let run (set: CompilationSet) (plan: ScanPlan) : RuleFinding list =
         let findings = ResizeArray<RuleFinding>()
 
-        let allowlistPresent (relativePath: string) =
-            set.Sources
-            |> List.exists (fun source -> String.Equals(source.File.RelativePath, relativePath, StringComparison.Ordinal))
+        let report path rule line message =
+            findings.Add { Rule = rule; Path = path; Line = line; Message = message }
 
-        let sourceFor (relativePath: string) =
-            set.Sources
-            |> List.tryFind (fun source -> String.Equals(source.File.RelativePath, relativePath, StringComparison.Ordinal))
+        let mutable seenTrustAnchors = false
+        let mutable seenHttpClientSetup = false
+        let mutable hasRemoteCallback = false
+        let mutable hasHandlerFactory = false
 
         for source in set.Sources do
-            checkTokens source findings
+            let path = source.File.RelativePath
+            let emit = report path
+            let snapshot =
+                if path = SnapshotPath then Some(snapshotTemplates source) else None
 
-            if isSnapshot source.File.RelativePath then
-                checkSnapshot source findings
-            else
-                checkSymbols source findings
-                checkOperations source findings
+            checkTokens source emit
+            checkDeclarationNames source emit
+            snapshot |> Option.iter (fun allowed -> checkSnapshot source allowed emit)
 
-            checkDeclarationNames source findings
+            let callback, handler = checkSymbols source emit
+            let factory = checkOperations source snapshot emit
 
-        if plan.FixtureMode then
-            ()
-        else
-            ()
+            if path = TrustAnchorsPath then
+                seenTrustAnchors <- true
+                hasRemoteCallback <- hasRemoteCallback || callback
+            elif path = HttpClientSetupPath then
+                seenHttpClientSetup <- true
+                hasHandlerFactory <- hasHandlerFactory || handler || factory
 
-        let hasSourceArea = System.IO.Directory.Exists(System.IO.Path.Combine(plan.ScanRoot, "src"))
+        if System.IO.Directory.Exists(System.IO.Path.Combine(plan.ScanRoot, "src")) then
+            let require path seen present =
+                if not seen then
+                    report path "TRUST.allowlist-missing" 0 "allowlisted file is missing"
+                elif not present then
+                    report path "TRUST.allowlist-missing" 0 "allowlisted file contains no code reference to the allowlisted symbol"
 
-        if hasSourceArea then
-            let checkAllowlist (relativePath: string) (names: string list) =
-                if not (allowlistPresent relativePath) then
-                    findings.Add
-                        { Rule = "TRUST.allowlist-missing"
-                          Path = relativePath
-                          Line = 0
-                          Message = "allowlisted file is missing" }
-                else
-                    match sourceFor relativePath with
-                    | None -> ()
-                    | Some source ->
-                        let namesPresent = symbolNamesIn source
-
-                        let hasCreation =
-                            source.Tree.GetRoot().DescendantNodes()
-                            |> Seq.exists (fun node ->
-                                match node with
-                                | :? ObjectCreationExpressionSyntax as creation ->
-                                    match source.SemanticModel.GetTypeInfo(creation).Type with
-                                    | null -> false
-                                    | symbolType -> isHandlerType symbolType
-                                | _ -> false)
-
-                        let present =
-                            hasCreation || names |> List.exists namesPresent.Contains
-
-                        if not present then
-                            findings.Add
-                                { Rule = "TRUST.allowlist-missing"
-                                  Path = relativePath
-                                  Line = 0
-                                  Message = "allowlisted file contains no code reference to the allowlisted symbol" }
-
-            checkAllowlist TrustAnchorsPath [ "RemoteCertificateValidationCallback" ]
-            checkAllowlist HttpClientSetupPath [ "AddHttpClient"; "SocketsHttpHandler"; "HttpClientHandler" ]
+            require TrustAnchorsPath seenTrustAnchors hasRemoteCallback
+            require HttpClientSetupPath seenHttpClientSetup hasHandlerFactory
 
         findings |> Seq.sortBy (fun finding -> finding.Path, finding.Line, finding.Rule) |> Seq.toList

@@ -40,92 +40,6 @@ module SelfTest =
         write "fail-ratchet/src/Grow.cs" 821 "loc-guard fixture grow"
         ratchet "fail-ratchet/.harness/loc-ratchet.txt" [ "src/Grow.cs\t820\n" ]
         tree
-    /// Guard -> failing fixture case -> the rule id that case must produce.
-    let private guardExpectations : (string * string * string) list =
-        [ "platform-guard", "fail-os-check", "R9.os-check-outside-platform"
-          "platform-guard", "fail-static-import", "R9.os-check-outside-platform"
-          "platform-guard", "fail-using-alias", "R9.os-check-outside-platform"
-          "platform-guard", "fail-nested-platform", "R9.os-check-outside-platform"
-          "platform-guard", "fail-directive", "R9.platform-directive"
-          "platform-guard", "fail-interop", "R9.interop-outside-platform"
-          "platform-guard", "fail-broker-name", "R9.broker-type"
-          "platform-guard", "fail-broker-seam", "R9.broker-seam"
-          "dependency-guard", "fail-project", "DEPEND.prohibited-source"
-          "dependency-guard", "fail-central", "DEPEND.prohibited-source"
-          "dependency-guard", "fail-lock", "DEPEND.prohibited-source"
-          "dependency-guard", "fail-targets", "DEPEND.prohibited-source"
-          "dependency-guard", "fail-csharp", "DEPEND.prohibited-source"
-          "slice-deps-guard", "fail-unlisted", "SLICE.unlisted-dependency"
-          "slice-deps-guard", "fail-unqualified", "SLICE.unlisted-dependency"
-          "slice-deps-guard", "fail-global-using", "SLICE.unlisted-dependency"
-          "workflow-guard", "fail-unpinned", "WF.action-unpinned"
-          "workflow-guard", "fail-quoted-uses", "WF.action-unpinned"
-          "workflow-guard", "fail-yaml-unpinned", "WF.action-unpinned"
-          "workflow-guard", "fail-permissions", "WF.permissions-missing"
-          "workflow-guard", "fail-write-all", "WF.permissions-missing"
-          "workflow-guard", "fail-contents-write", "WF.permissions-missing"
-          "workflow-guard", "fail-job-permissions", "WF.permissions-missing"
-          "workflow-guard", "fail-job-write-all", "WF.permissions-missing"
-          "workflow-guard", "fail-telemetry", "WF.telemetry-env"
-          "workflow-guard", "fail-job-telemetry", "WF.telemetry-env"
-          "workflow-guard", "fail-flow-telemetry", "WF.telemetry-env"
-          "workflow-guard", "fail-rids", "WF.tier1-rids"
-          "workflow-guard", "fail-pin", "WF.setup-dotnet-pin"
-          "workflow-guard", "fail-egress-missing", "WF.egress-deny-job"
-          "workflow-guard", "fail-egress-continue", "WF.egress-deny-job"
-          "workflow-guard", "fail-egress-no-unshare", "WF.egress-deny-job"
-          "workflow-guard", "fail-egress-no-setpriv", "WF.egress-deny-job"
-          "workflow-guard", "fail-testingplatform-telemetry", "WF.telemetry-env"
-          "workflow-guard", "fail-shallow-guards", "WF.guards-full-history"
-          "workflow-guard", "fail-no-evidence-base", "WF.guards-full-history"
-          "egress-guard", "fail-detector-missing", "EGRESS.detector-missing"
-          "evidence-guard", "fail-log-missing", "MUT.log-missing"
-          "evidence-guard", "fail-log-name", "MUT.log-name"
-          "evidence-guard", "fail-not-run", "MUT.not-run"
-          "evidence-guard", "fail-orphan-log", "MUT.orphan-log"
-          "evidence-guard", "fail-format", "MUT.format"
-          "evidence-guard", "fail-single-change", "MUT.single-change"
-          "evidence-guard", "fail-mutation-cell", "MUT.mutation-cell"
-          "evidence-guard", "fail-commit-unknown", "MUT.commit-unknown"
-          "evidence-guard", "fail-old-text", "MUT.old-text"
-          "evidence-guard", "fail-header-mismatch", "MUT.header-mismatch"
-          "evidence-guard", "fail-test-name", "MUT.test-name"
-          "evidence-guard", "fail-red-not-failed", "MUT.red-not-failed"
-          "evidence-guard", "fail-green-not-passed", "MUT.green-not-passed"
-          "evidence-guard", "fail-duplicate-output", "MUT.duplicate-output"
-          "evidence-guard", "fail-size", "MUT.size"
-          "evidence-guard", "fail-noncanonical-table", "MUT.noncanonical-table"
-          "evidence-guard", "fail-lifecycle", "MUT.lifecycle"
-          "evidence-guard", "fail-base-unresolved", "MUT.base-unresolved"
-          "filetype-guard", "fail-script", "FT.script"
-          "filetype-guard", "fail-output", "FT.generated-directory"
-          "lockfile-guard", "fail-missing-lock", "LOCK.missing-lockfile"
-          "lockfile-guard", "fail-feed", "LOCK.feed"
-          "lockfile-guard", "fail-il-nowarn", "LOCK.il-nowarn"
-          "lockfile-guard", "fail-testhost", "LOCK.testhost-codec"
-          "lockfile-guard", "fail-project-reference", "LOCK.testhost-codec"
-          "lockfile-guard", "fail-testhost-lock", "LOCK.testhost-codec"
-          "lockfile-guard", "fail-testhost-props", "LOCK.testhost-codec"
-          "lockfile-guard", "fail-nested-feed", "LOCK.feed"
-          "lockfile-guard", "fail-trim-suppression", "LOCK.il-nowarn"
-          "lockfile-guard", "fail-ui-lock", "LOCK.ui-lockfile"
-          "secret-log-guard", "fail-token", "SECRETLOG.banned-placeholder"
-          "secret-log-guard", "fail-body", "SECRETLOG.banned-placeholder"
-          "secret-log-guard", "fail-const-template", "SECRETLOG.banned-placeholder"
-          "secret-log-guard", "fail-const-other-class", "SECRETLOG.banned-placeholder"
-          "secret-log-guard", "fail-access-tokens", "SECRETLOG.banned-placeholder"
-          "secret-log-guard", "fail-authorization-bytes", "SECRETLOG.banned-placeholder"
-          "banned-api", "regex-ctor", "RS0030"
-          "banned-api", "generated-regex", "RS0030"
-          "banned-api", "char-isdigit", "RS0030"
-          "banned-api", "log-extension", "RS0030"
-          "banned", "suppression-pragma", "BANNED.suppression"
-          "banned", "suppression-assembly", "BANNED.suppression"
-          "banned", "suppression-editorconfig", "BANNED.suppression"
-          "banned", "suppression-nowarn", "BANNED.suppression"
-          "banned", "justification-missing", "BANNED.justification"
-          "banned", "symbols-unresolved", "BANNED.symbols"
-          "banned", "symbols-removed", "BANNED.symbols" ]
     let private kindName (kind: DeclarationKind) : string =
         match kind with
         | Class -> "class"
@@ -647,15 +561,25 @@ module SelfTest =
            formatRules missingRules)
           ("evidence-guard.bootstrap", bootstrapPassed, bootstrapDetail) ]
 
-    let run (root: string) : SelfTestResult list =
+    let private locCapName = "loc.cap"
+
+    let private catalog =
+        locCapName :: (SelfTestMore.primitiveCaseNames @ SelfTestScrape.primitiveCaseNames @ SelfTestCli.caseNames)
+
+    let configureCatalog () = AnalyzerHost.setSelfTestCases catalog
+
+    let runFiltered (root: string) (filter: string option) : SelfTestResult list =
+        configureCatalog ()
         let results = ResizeArray<SelfTestResult>()
         let locTree = createLocFixtures ()
+        let selected name = filter |> Option.forall ((=) name)
 
         let record case passed detail =
-            results.Add
-                { Case = case
-                  Passed = passed
-                  Detail = detail }
+            if selected case then
+                results.Add
+                    { Case = case
+                      Passed = passed
+                      Detail = detail }
 
         try
             let locRules (caseName: string) =
@@ -669,7 +593,7 @@ module SelfTest =
             let locPass = locRules "pass"
             record "loc.pass" locPass.IsEmpty (formatRules locPass)
             let locCap = locRules "fail-cap"
-            record "loc.cap" (List.contains "LOC.cap" locCap) (formatRules locCap)
+            record locCapName (List.contains "LOC.cap" locCap) (formatRules locCap)
             let locRatchet = locRules "fail-ratchet"
             record "loc.ratchet-grow" (List.contains "LOC.ratchet-grow" locRatchet) (formatRules locRatchet)
             let namingPass = namingRules "pass"
@@ -693,24 +617,27 @@ module SelfTest =
             let fixtureMirror = namingRules "fail-fixture-mirror"
             record "naming.fixture-mirror" (List.contains "R7.fixture-mirror" fixtureMirror) (formatRules fixtureMirror)
 
-            for guard, caseName, rule in guardExpectations @ SelfTestTrust.trustExpectations do
-                let rules =
-                    if guard = "evidence-guard" then
-                        evidenceGuardCaseRules root caseName
-                    else
-                        GuardRegistry.scanTree (fixtureRoot root guard caseName) guard
-                        |> List.map (fun finding -> finding.Rule)
+            for guard, caseName, rule in SelfTestGuardCases.expectations @ SelfTestTrust.trustExpectations do
+                let name = sprintf "%s.%s" guard caseName
+                if selected name then
+                    let rules =
+                        if guard = "evidence-guard" then
+                            evidenceGuardCaseRules root caseName
+                        else
+                            GuardRegistry.scanTree (fixtureRoot root guard caseName) guard
+                            |> List.map (fun finding -> finding.Rule)
 
-                record (sprintf "%s.%s" guard caseName) (List.contains rule rules) (formatRules rules)
+                    record name (List.contains rule rules) (formatRules rules)
 
             for guard in GuardRegistry.names do
-                if guard <> "loc-guard" && guard <> "naming-guard" then
-                    let rules =
+                let name = sprintf "%s.pass" guard
+                if guard <> "loc-guard" && guard <> "naming-guard" && selected name then
+                    let findings =
                         if guard = "evidence-guard" then
                             scanEvidenceFixture root "pass" "chore: evidence fixture"
                         else
                             GuardRegistry.scanTree (fixtureRoot root guard "pass") guard
-                            |> List.map (fun finding -> finding.Rule)
+                            |> List.map GuardRegistry.format
 
                     let ownedPassCases =
                         if guard = "evidence-guard" then evidenceCases |> List.filter SelfTestEvidence.provesPass
@@ -718,13 +645,14 @@ module SelfTest =
                     let errors =
                         ownedPassCases |> List.choose (fun (name, passed, detail) ->
                             if passed then None else Some(name + ": " + detail))
-                    record (sprintf "%s.pass" guard) (rules.IsEmpty && errors.IsEmpty)
-                        (String.concat "; " (formatRules rules :: errors))
+                    record name (findings.IsEmpty && errors.IsEmpty)
+                        (String.concat "; " (formatRules findings :: errors))
 
             let binaries = Path.Combine(locTree, "dependency-binaries")
             Directory.CreateDirectory binaries |> ignore
             for filename, prohibited in
                 [ "msalruntime.dll", true; "MSALRUNTIME_ARM64.DLL", true
+                  "MSALRuntime.dll", true; "MsalRuntime.dll", true
                   "Microsoft.Identity.Client.dll", true; "Microsoft.IdentityModel.Tokens.dll", false ] do
                 let path = Path.Combine(binaries, filename)
                 File.WriteAllBytes(path, [| 0uy |])
@@ -782,7 +710,7 @@ module SelfTest =
             for caseName, passed, detail in evidenceExtraCases root do
                 record caseName passed detail
 
-            for caseName, passed, detail in SelfTestMore.cases root do
+            for caseName, passed, detail in SelfTestMore.cases root filter do
                 record caseName passed detail
 
             for caseName, passed, detail in SelfTestScrape.cases root do
@@ -790,11 +718,26 @@ module SelfTest =
 
             for caseName, passed, detail in SelfTestHost.cases root do
                 record caseName passed detail
+            for caseName, passed, detail in SelfTestSecurity.cases root do
+                record caseName passed detail
+            for caseName, passed, detail in SelfTestBanned.cases root do
+                record caseName passed detail
+            for caseName, passed, detail in SelfTestCli.cases root filter do
+                record caseName passed detail
             for caseName, passed, detail in evidenceCases do record caseName passed detail
 
             let lines = Repo.lineCount (Path.Combine(root, "build.fsx"))
             record "harness.dispatch-loc" (lines <= 30) (sprintf "build.fsx: %d lines (cap 30)" lines)
+
+            if filter.IsNone then
+                let counts = results |> Seq.countBy _.Case |> Map.ofSeq
+                let invalid = catalog |> List.filter (fun name -> counts.TryFind name <> Some 1)
+                if not invalid.IsEmpty then
+                    failwithf "self-test cases required by the primitive catalog must be registered exactly once: %A" invalid
+
             List.ofSeq results
         finally
             if Directory.Exists locTree then
                 Directory.Delete(locTree, recursive = true)
+
+    let run (root: string) = runFiltered root None

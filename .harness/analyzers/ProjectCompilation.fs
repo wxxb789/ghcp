@@ -6,18 +6,23 @@ open System.Collections.Immutable
 open System.IO
 open System.Reflection
 open System.Runtime.Loader
+open System.Text
 open System.Text.Json
 open Microsoft.CodeAnalysis
 open Microsoft.CodeAnalysis.CSharp
 open Microsoft.CodeAnalysis.Diagnostics
+open Microsoft.CodeAnalysis.Text
 
 type ProjectPlan =
     { RelativePath: string
       FullPath: string
+      Configuration: string
+      Rid: string
       Properties: Map<string, JsonElement>
       CompileFiles: (string * string * bool) list
-      References: (string * string option * string) list
+      References: (string * string option * string * ImmutableArray<string>) list
       Analyzers: string list
+      AdditionalFiles: string list
       EditorConfigFiles: string list }
 
 type FilePlan =
@@ -33,7 +38,8 @@ type FSharpProjectPlan =
       FullPath: string
       CompileFiles: string list
       References: string list
-      Defines: string list }
+      Defines: string list
+      OtherOptions: string list }
 
 type ScanPlan =
     { RepoRoot: string
@@ -43,8 +49,12 @@ type ScanPlan =
       Projects: ProjectPlan list
       Files: FilePlan list
       Evaluations: JsonElement list
-      BannedBaseLines: string list
-      FSharpProjects: FSharpProjectPlan list }
+      BannedBaseLines: Map<string, string>
+      ScrapeBase: Map<string, string>
+      FSharpProjects: FSharpProjectPlan list
+      LoaderPath: string
+      LoaderReferences: string list
+      SelfTestCases: string list }
 
 type FixtureOverride =
     { ProjectRelativePath: string
@@ -65,179 +75,103 @@ type CompilationSet =
 
 module ProjectCompilation =
 
-    type private OptionsMap(options: ImmutableDictionary<string, string>) =
-        inherit AnalyzerConfigOptions()
+    let private pathComparer =
+        if OperatingSystem.IsWindows() || OperatingSystem.IsMacOS() then StringComparer.OrdinalIgnoreCase
+        else StringComparer.Ordinal
 
-        override _.TryGetValue(key: string, value: byref<string>) : bool =
-            match options.TryGetValue key with
-            | true, found ->
-                value <- found
-                true
-            | _ -> false
+    let private propertyString name (project: ProjectPlan) =
+        project.Properties.[name].GetString()
 
-    type private OptionsProvider(configSet: AnalyzerConfigSet option) =
-        inherit AnalyzerConfigOptionsProvider()
+    let private propertyText name (project: ProjectPlan) =
+        project.Properties.TryFind name |> Option.map ParsedText.ofJsonString
 
-        let empty = ImmutableDictionary<string, string>.Empty
-
-        override _.GetOptions(_tree: SyntaxTree) : AnalyzerConfigOptions =
-            match configSet with
-            | Some set ->
-                let result = set.GetOptionsForSourcePath _tree.FilePath
-                OptionsMap(result.AnalyzerOptions) :> AnalyzerConfigOptions
-            | None -> OptionsMap(empty) :> AnalyzerConfigOptions
-
-        override _.GetOptions(_text: AdditionalText) : AnalyzerConfigOptions =
-            OptionsMap(empty) :> AnalyzerConfigOptions
-
-        override _.GlobalOptions =
-            match configSet with
-            | Some set -> OptionsMap(set.GlobalConfigOptions.AnalyzerOptions) :> AnalyzerConfigOptions
-            | None -> OptionsMap(empty) :> AnalyzerConfigOptions
-
-    let private propertyString (name: string) (project: ProjectPlan) : string option =
-        match project.Properties.TryFind name with
-        | Some value when value.ValueKind = JsonValueKind.String -> Some(value.GetString())
-        | _ -> None
-
-    let private propertyText (name: string) (project: ProjectPlan) : ParsedText option =
-        project.Properties.TryFind name
-        |> Option.map ParsedText.ofJsonString
-
-    let private propertyItems (name: string) (project: ProjectPlan) : string list =
+    let private propertyItems name project =
         match propertyText name project with
         | Some text -> MsBuildList.items text
         | None -> []
 
-    let private propertyBool (name: string) (project: ProjectPlan) : bool =
-        match propertyText name project with
-        | Some value ->
-            String.Equals(value.Text, "true", StringComparison.OrdinalIgnoreCase)
-            || String.Equals(value.Text, "enable", StringComparison.OrdinalIgnoreCase)
-        | None -> false
+    let private propertyBool name project =
+        String.Equals(propertyString name project, "true", StringComparison.OrdinalIgnoreCase)
 
-    let private toStringList (items: string list) : string list =
-        items |> List.filter (fun item -> item.Length > 0)
-
-    let parseOptions (project: ProjectPlan) : CSharpParseOptions =
-        let langVersion =
-            match propertyString "LangVersion" project with
-            | Some value ->
-                let mutable parsed = LanguageVersion.Default
-
-                if LanguageVersionFacts.TryParse(value, &parsed) then
-                    parsed
-                else
-                    LanguageVersion.Latest
-            | None -> LanguageVersion.Default
-
-        let defines = propertyItems "DefineConstants" project
-
-        let mutable features = ImmutableDictionary<string, string>.Empty
-
-        match propertyString "InterceptorsPreviewNamespaces" project with
-        | Some value when value.Length > 0 ->
-            features <-
-                features
-                    .Add("InterceptorsNamespaces", value)
-                    .Add("InterceptorsPreviewNamespaces", value)
-        | _ -> ()
-
-        CSharpParseOptions(langVersion)
-            .WithPreprocessorSymbols(defines |> List.toArray)
+    let parseOptions (project: ProjectPlan) =
+        let requested = propertyString "LangVersion" project
+        let mutable version = LanguageVersion.Default
+        if requested.Length > 0 && not (LanguageVersionFacts.TryParse(requested, &version)) then
+            failwithf "invalid MSBuild LangVersion: %s" requested
+        let features = propertyString "Features" project
+        let interceptors =
+            [ propertyString "InterceptorsNamespaces" project; propertyString "InterceptorsPreviewNamespaces" project ]
+            |> List.filter (String.IsNullOrEmpty >> not)
+            |> String.concat ";"
+        let switches = [ if features.Length > 0 then yield "/features:" + features ]
+        let parsed = CSharpCommandLineParser.Default.Parse(switches, Path.GetDirectoryName project.FullPath, null, null)
+        let enabled = Dictionary<string, string>(parsed.ParseOptions.Features, StringComparer.Ordinal)
+        if interceptors.Length > 0 then enabled.["InterceptorsNamespaces"] <- interceptors
+        CSharpParseOptions(version)
+            .WithPreprocessorSymbols(propertyItems "DefineConstants" project)
             .WithDocumentationMode(DocumentationMode.Parse)
-            .WithFeatures(features)
+            .WithFeatures(enabled)
 
-    let private nullableOptions (project: ProjectPlan) : NullableContextOptions =
-        match propertyText "Nullable" project with
-        | Some value ->
-            if String.Equals(value.Text, "enable", StringComparison.OrdinalIgnoreCase) then
-                NullableContextOptions.Enable
-            elif String.Equals(value.Text, "warnings", StringComparison.OrdinalIgnoreCase) then
-                NullableContextOptions.Warnings
-            elif String.Equals(value.Text, "annotations", StringComparison.OrdinalIgnoreCase) then
-                NullableContextOptions.Annotations
-            else
-                NullableContextOptions.Disable
-        | None -> NullableContextOptions.Disable
+    let diagnosticsConfiguration (project: ProjectPlan) =
+        propertyBool "TreatWarningsAsErrors" project,
+        propertyItems "WarningsAsErrors" project,
+        propertyItems "NoWarn" project
 
-    let diagnosticsConfiguration (project: ProjectPlan) : bool * string list * string list =
-        let treatWarningsAsErrors = propertyBool "TreatWarningsAsErrors" project
-        let warningsAsErrors = propertyItems "WarningsAsErrors" project |> toStringList
-        let noWarn = propertyItems "NoWarn" project |> toStringList
-        treatWarningsAsErrors, warningsAsErrors, noWarn
-
-    let compileOptions (project: ProjectPlan) : CSharpCompilationOptions =
-        let treatWarningsAsErrors, warningsAsErrors, noWarn = diagnosticsConfiguration project
+    let private compileOptions fixture (project: ProjectPlan) =
+        let all, warningsAsErrors, noWarn = diagnosticsConfiguration project
+        let nullable =
+            match propertyString "Nullable" project with
+            | value when String.Equals(value, "enable", StringComparison.OrdinalIgnoreCase) -> NullableContextOptions.Enable
+            | value when String.Equals(value, "warnings", StringComparison.OrdinalIgnoreCase) -> NullableContextOptions.Warnings
+            | value when String.Equals(value, "annotations", StringComparison.OrdinalIgnoreCase) -> NullableContextOptions.Annotations
+            | _ -> NullableContextOptions.Disable
         let specific = Dictionary<string, ReportDiagnostic>(StringComparer.OrdinalIgnoreCase)
-
-        let expandIds (ids: string list) : string list =
-            [ for id in ids do
-                  yield id
-
-                  let mutable number = 0
-
-                  if Int32.TryParse(id, &number) then
-                      yield "CS" + id
-                      yield "BC" + id ]
-
-        for id in expandIds noWarn do
-            specific.[id] <- ReportDiagnostic.Suppress
-
-        for id in expandIds warningsAsErrors do
-            specific.[id] <- ReportDiagnostic.Error
-
-        CSharpCompilationOptions(
-            OutputKind.DynamicallyLinkedLibrary,
-            generalDiagnosticOption =
-                (if treatWarningsAsErrors then
-                     ReportDiagnostic.Error
-                 else
-                     ReportDiagnostic.Default),
+        let setDiagnostics severity ids =
+            for id: string in ids do
+                match Int32.TryParse id with
+                | true, number -> specific.[sprintf "CS%04d" number] <- severity
+                | _ -> specific.[id] <- severity
+        setDiagnostics ReportDiagnostic.Error warningsAsErrors
+        setDiagnostics ReportDiagnostic.Warn (propertyItems "WarningsNotAsErrors" project)
+        setDiagnostics ReportDiagnostic.Suppress noWarn
+        let kind =
+            if fixture then OutputKind.DynamicallyLinkedLibrary
+            else
+                match propertyString "OutputType" project with
+                | "Exe" -> OutputKind.ConsoleApplication
+                | "WinExe" -> OutputKind.WindowsApplication
+                | "Module" -> OutputKind.NetModule
+                | _ -> OutputKind.DynamicallyLinkedLibrary
+        CSharpCompilationOptions(kind,
+            generalDiagnosticOption = (if all then ReportDiagnostic.Error else ReportDiagnostic.Default),
             specificDiagnosticOptions = specific,
-            nullableContextOptions = nullableOptions project,
-            allowUnsafe = propertyBool "AllowUnsafeBlocks" project
-        )
+            nullableContextOptions = nullable,
+            allowUnsafe = propertyBool "AllowUnsafeBlocks" project)
 
-    let parseProject (element: JsonElement) : ProjectPlan =
-        let relativePath = JsonRead.stringOr "relativePath" "" element
-        let fullPath = JsonRead.stringOr "fullPath" "" element
-        let properties = JsonRead.objectProperties "properties" element |> Map.ofList
+    let private referenceAliases (item: JsonElement) =
+        match JsonRead.tryProperty "aliases" item with
+        | Some value -> ImmutableArray.CreateRange(MsBuildList.items (ParsedText.ofJsonString value))
+        | None -> ImmutableArray<string>.Empty
 
-        let compileFiles =
-            JsonRead.arrayProperty "compile" element
-            |> List.choose (fun item ->
-                match JsonRead.stringProperty "fullPath" item, JsonRead.stringProperty "relativePath" item with
-                | Some full, Some relative -> Some(full, relative, JsonRead.boolOr "generated" false item)
-                | _ -> None)
+    let private parseProject (element: JsonElement) : ProjectPlan =
+        let string name = element.GetProperty(name: string).GetString()
+        { RelativePath = string "relativePath"
+          FullPath = string "fullPath"
+          Configuration = string "configuration"
+          Rid = string "rid"
+          Properties = JsonRead.objectProperties "properties" element |> Map.ofList
+          CompileFiles =
+            [ for item in element.GetProperty("compile").EnumerateArray() ->
+                  item.GetProperty("fullPath").GetString(), item.GetProperty("relativePath").GetString(), item.GetProperty("generated").GetBoolean() ]
+          References =
+            [ for item in element.GetProperty("references").EnumerateArray() ->
+                  item.GetProperty("path").GetString(), JsonRead.stringProperty "project" item,
+                  item.GetProperty("referenceSourceTarget").GetString(), referenceAliases item ]
+          Analyzers = JsonRead.stringArray "analyzers" element
+          AdditionalFiles = JsonRead.stringArray "additionalFiles" element
+          EditorConfigFiles = JsonRead.stringArray "editorConfigFiles" element }
 
-        let references =
-            JsonRead.arrayProperty "references" element
-            |> List.map (fun item ->
-                let path = JsonRead.stringOr "path" "" item
-                let project = JsonRead.stringProperty "project" item
-                let sourceTarget = JsonRead.stringOr "referenceSourceTarget" "" item
-                path, project, sourceTarget)
-
-        let analyzers = JsonRead.stringArray "analyzers" element
-
-        let editorConfigFiles =
-            JsonRead.stringArray "editorConfigFiles" element
-            |> List.map (fun entry ->
-                if Path.IsPathRooted entry then
-                    entry
-                else
-                    Path.GetFullPath(Path.Combine(Path.GetDirectoryName fullPath, entry)))
-
-        { RelativePath = relativePath
-          FullPath = fullPath
-          Properties = properties
-          CompileFiles = compileFiles
-          References = references
-          Analyzers = analyzers
-          EditorConfigFiles = editorConfigFiles }
-
-    let parseFile (element: JsonElement) : FilePlan =
+    let private parseFile (element: JsonElement) : FilePlan =
         { FullPath = JsonRead.stringOr "fullPath" "" element
           RelativePath = JsonRead.stringOr "relativePath" "" element
           Area = JsonRead.stringOr "area" "" element
@@ -253,7 +187,8 @@ module ProjectCompilation =
           Projects = JsonRead.arrayProperty "projects" element |> List.map parseProject
           Files = JsonRead.arrayProperty "files" element |> List.map parseFile
           Evaluations = JsonRead.arrayProperty "evaluations" element
-          BannedBaseLines = JsonRead.stringArray "bannedBaseLines" element
+          BannedBaseLines = JsonRead.objectProperties "bannedBaseLines" element |> List.map (fun (name, value) -> name, value.GetString()) |> Map.ofList
+          ScrapeBase = JsonRead.objectProperties "scrapeBase" element |> List.map (fun (name, value) -> name, value.GetString()) |> Map.ofList
           FSharpProjects =
             JsonRead.arrayProperty "fsharpProjects" element
             |> List.map (fun item ->
@@ -261,476 +196,263 @@ module ProjectCompilation =
                   FullPath = JsonRead.stringOr "fullPath" "" item
                   CompileFiles = JsonRead.stringArray "compileFiles" item
                   References = JsonRead.stringArray "references" item
-                  Defines = JsonRead.stringArray "defines" item }) }
+                  Defines = JsonRead.stringArray "defines" item
+                  OtherOptions = JsonRead.stringArray "otherOptions" item })
+          LoaderPath = JsonRead.stringOr "loaderPath" "" element
+          LoaderReferences = JsonRead.stringArray "loaderReferences" element
+          SelfTestCases = JsonRead.stringArray "selfTestCases" element }
 
-    /// Dependency order: a referenced project compiles before the project referencing it.
-    let orderProjects (projects: ProjectPlan list) : ProjectPlan list =
-        let byFullPath = Dictionary<string, ProjectPlan>(StringComparer.Ordinal)
+    type private ConfigOptions(options: ImmutableDictionary<string, string>) =
+        inherit AnalyzerConfigOptions()
+        override _.TryGetValue(key, value: byref<string>) = options.TryGetValue(key, &value)
 
-        for project in projects do
-            byFullPath.[project.FullPath] <- project
+    type private ConfigProvider(set: AnalyzerConfigSet) =
+        inherit AnalyzerConfigOptionsProvider()
+        member private _.ForPath path = ConfigOptions(set.GetOptionsForSourcePath(path).AnalyzerOptions) :> AnalyzerConfigOptions
+        override this.GetOptions(tree: SyntaxTree) = this.ForPath tree.FilePath
+        override this.GetOptions(text: AdditionalText) = this.ForPath text.Path
+        override _.GlobalOptions = ConfigOptions(set.GlobalConfigOptions.AnalyzerOptions) :> AnalyzerConfigOptions
 
-        let visited = HashSet<string>(StringComparer.Ordinal)
-        let active = HashSet<string>(StringComparer.Ordinal)
-        let ordered = ResizeArray<ProjectPlan>()
+    type private ProjectAdditionalText(path: string) =
+        inherit AdditionalText()
+        override _.Path = path
+        override _.GetText(_cancellationToken: System.Threading.CancellationToken) = SourceText.From(File.ReadAllText path, Encoding.UTF8)
 
-        let rec visit (project: ProjectPlan) =
-            if visited.Add project.FullPath then
-                if active.Add project.FullPath then
-                    for _, referenceProject, _ in project.References do
-                        match referenceProject with
-                        | Some path ->
-                            match byFullPath.TryGetValue path with
-                            | true, referenced -> visit referenced
-                            | _ -> ()
-                        | None -> ()
-
-                    active.Remove project.FullPath |> ignore
-                    ordered.Add project
-
-        for project in projects do
-            visit project
-
-        List.ofSeq ordered
-
-    type private AnalyzerLoadContext(directory: string) =
+    type private AnalyzerLoadContext(directory, resolve: AssemblyLoadContext -> AssemblyName -> Assembly) =
         inherit AssemblyLoadContext("ghcp-analyzers:" + directory, false)
+        override this.Load(name) = resolve this name
 
-        override _.Load(name: AssemblyName) : Assembly =
-            if String.Equals(name.Name, "Microsoft.CodeAnalysis", StringComparison.OrdinalIgnoreCase)
-               || String.Equals(name.Name, "Microsoft.CodeAnalysis.CSharp", StringComparison.OrdinalIgnoreCase)
-               || String.Equals(name.Name, "System.Collections.Immutable", StringComparison.OrdinalIgnoreCase) then
-                null
-            else
-                let candidate = Path.Combine(directory, name.Name + ".dll")
+    let private contexts = Dictionary<string, AnalyzerLoadContext>(pathComparer)
 
-                if File.Exists candidate then
-                    base.LoadFromAssemblyPath candidate
-                else
-                    null
+    let private loadAnalyzerDirectory (assemblyPath: string) : Assembly =
+        let fullPath = Path.GetFullPath assemblyPath
+        let directory = Path.GetDirectoryName fullPath
+        let context =
+            match contexts.TryGetValue directory with
+            | true, context -> context
+            | _ ->
+                let resolve (loadContext: AssemblyLoadContext) (name: AssemblyName) =
+                    if String.Equals(name.Name, "Microsoft.CodeAnalysis", StringComparison.OrdinalIgnoreCase) then typeof<Compilation>.Assembly
+                    elif String.Equals(name.Name, "Microsoft.CodeAnalysis.CSharp", StringComparison.OrdinalIgnoreCase) then typeof<CSharpCompilation>.Assembly
+                    else
+                        let candidate = Path.Combine(directory, name.Name + ".dll")
+                        if File.Exists candidate then loadContext.LoadFromAssemblyPath candidate else null
+                let context = AnalyzerLoadContext(directory, resolve)
+                contexts.Add(directory, context)
+                context
+        context.LoadFromAssemblyPath fullPath
 
-    let loadAnalyzerDirectory (directory: string) (assemblyPath: string) : Assembly * Type list =
-        try
-            if File.Exists assemblyPath then
-                let context = AnalyzerLoadContext(directory)
-                let assembly = context.LoadFromAssemblyPath(Path.GetFullPath assemblyPath)
+    let private analyzerLoader =
+        { new IAnalyzerAssemblyLoader with
+            member _.AddDependencyLocation(_path) = ()
+            member _.LoadFromPath(path) = loadAnalyzerDirectory path }
 
-                let types =
-                    try
-                        assembly.GetTypes()
-                    with :? ReflectionTypeLoadException as ex ->
-                        ex.Types |> Array.filter (fun item -> not (isNull item))
+    let analyzerReference path = AnalyzerFileReference(Path.GetFullPath path, analyzerLoader)
 
-                assembly, List.ofArray types
-            else
-                null, []
-        with _ ->
-            null, []
+    let private analyzerCache = Dictionary<string, ISourceGenerator list * DiagnosticSuppressor list * string list>(pathComparer)
+    let private metadataCache = Dictionary<string, PortableExecutableReference>(pathComparer)
 
-    let private generatorCache = Dictionary<string, ISourceGenerator list>(StringComparer.Ordinal)
-    let private suppressorCache = Dictionary<string, DiagnosticSuppressor list>(StringComparer.Ordinal)
-    let private metadataReferenceCache = Dictionary<string, MetadataReference>(StringComparer.Ordinal)
-    let private compilationCache = Dictionary<string, CSharpCompilation * ImmutableArray<Diagnostic>>(StringComparer.Ordinal)
-
-    let private loadGenerators (analyzerPaths: string list) : ISourceGenerator list =
-        let result = ResizeArray<ISourceGenerator>()
-        let directories =
-            analyzerPaths
-            |> List.map Path.GetDirectoryName
-            |> List.distinct
-
-        for directory in directories do
-            let assemblies =
-                analyzerPaths
-                |> List.filter (fun path -> String.Equals(Path.GetDirectoryName path, directory, StringComparison.Ordinal))
-
-            for assemblyPath in assemblies do
-                match generatorCache.TryGetValue assemblyPath with
-                | true, cached ->
-                    for generator in cached do
-                        result.Add generator
-                | _ ->
-                    let loaded = ResizeArray<ISourceGenerator>()
-
-                    try
-                        let _, types = loadAnalyzerDirectory directory assemblyPath
-
-                        for candidate in types do
-                            if not candidate.IsAbstract && not candidate.IsInterface then
-                                try
-                                    if typeof<IIncrementalGenerator>.IsAssignableFrom candidate then
-                                        let instance = Activator.CreateInstance(candidate) :?> IIncrementalGenerator
-                                        loaded.Add(instance.AsSourceGenerator())
-                                    elif typeof<ISourceGenerator>.IsAssignableFrom candidate then
-                                        let instance = Activator.CreateInstance(candidate) :?> ISourceGenerator
-                                        loaded.Add instance
-                                with _ ->
-                                    ()
-                    with _ ->
-                        ()
-
-                    generatorCache.[assemblyPath] <- List.ofSeq loaded
-
-                    for generator in loaded do
-                        result.Add generator
-
-        List.ofSeq result
-
-    let private loadSuppressors (analyzerPaths: string list) : DiagnosticSuppressor list =
-        let result = ResizeArray<DiagnosticSuppressor>()
-        let directories =
-            analyzerPaths
-            |> List.map Path.GetDirectoryName
-            |> List.distinct
-
-        for directory in directories do
-            let assemblies =
-                analyzerPaths
-                |> List.filter (fun path -> String.Equals(Path.GetDirectoryName path, directory, StringComparison.Ordinal))
-
-            for assemblyPath in assemblies do
-                match suppressorCache.TryGetValue assemblyPath with
-                | true, cached ->
-                    for suppressor in cached do
-                        result.Add suppressor
-                | _ ->
-                    let loaded = ResizeArray<DiagnosticSuppressor>()
-
-                    try
-                        let _, types = loadAnalyzerDirectory directory assemblyPath
-
-                        for candidate in types do
-                            if not candidate.IsAbstract && not candidate.IsInterface then
-                                try
-                                    if typeof<DiagnosticSuppressor>.IsAssignableFrom candidate then
-                                        let instance = Activator.CreateInstance(candidate) :?> DiagnosticSuppressor
-                                        loaded.Add instance
-                                with _ ->
-                                    ()
-                    with _ ->
-                        ()
-
-                    suppressorCache.[assemblyPath] <- List.ofSeq loaded
-
-                    for suppressor in loaded do
-                        result.Add suppressor
-
-        List.ofSeq result
-
-    let private metadataReference (referencePath: string) : Result<MetadataReference, string> =
-        let fullPath = Path.GetFullPath referencePath
-
-        match metadataReferenceCache.TryGetValue fullPath with
-        | true, reference -> Ok reference
+    let private analyzerComponents path =
+        match analyzerCache.TryGetValue path with
+        | true, value -> value
         | _ ->
-            try
-                let reference = MetadataReference.CreateFromFile fullPath
-                metadataReferenceCache.[fullPath] <- reference
-                Ok reference
-            with ex ->
-                Error ex.Message
-
-    let private diagnosticPath
-        (project: ProjectPlan)
-        (pathMap: Dictionary<string, string>)
-        (diagnostic: Diagnostic)
-        : string * int =
-        let span = diagnostic.Location.GetLineSpan()
-        let path = span.Path
-
-        let mapped =
-            if String.IsNullOrEmpty path then
-                project.RelativePath
-            elif pathMap.ContainsKey path then
-                pathMap.[path]
-            elif Path.IsPathRooted path then
-                match pathMap.TryGetValue(Path.GetFullPath path) with
-                | true, relative -> relative
-                | _ -> project.RelativePath
-            else
-                project.RelativePath
-
-        let line =
-            if span.StartLinePosition.Line >= 0 then
-                span.StartLinePosition.Line + 1
-            else
-                0
-
-        mapped, line
-
-    let buildCompilations
-        (plan: ScanPlan)
-        (overrides: FixtureOverride list)
-        (includeDiagnostics: bool)
-        : CompilationSet =
-        let findings = ResizeArray<RuleFinding>()
-        let ordered = orderProjects plan.Projects
-        let cacheKeyPrefix =
-            if plan.FixtureMode then
-                ""
-            else
-                String.Join("\n", ordered |> List.map (fun project -> project.FullPath)) + "\n"
-
-        let compiled = Dictionary<string, CSharpCompilation>(StringComparer.Ordinal)
-        let results = ResizeArray<ProjectPlan * CSharpCompilation * ImmutableArray<Diagnostic>>()
-
-        let pathMap = Dictionary<string, string>(StringComparer.Ordinal)
-
-        for file in plan.Files do
-            pathMap.[Path.GetFullPath file.FullPath] <- file.RelativePath
-
-        let overrideByProject =
-            overrides
-            |> List.groupBy (fun item -> item.ProjectRelativePath)
-            |> List.map (fun (project, items) -> project, items)
-            |> Map.ofList
-
-        let emitDiagnostics (project: ProjectPlan) (diagnostics: ImmutableArray<Diagnostic>) =
-            if includeDiagnostics then
-                let treatWarningsAsErrors, warningsAsErrors, noWarn = diagnosticsConfiguration project
-                let warningIds = HashSet<string>(warningsAsErrors, StringComparer.OrdinalIgnoreCase)
-                let suppressed = HashSet<string>(noWarn, StringComparer.OrdinalIgnoreCase)
-
-                let report (diagnostic: Diagnostic) =
-                    let id = diagnostic.Id
-                    let isSuppressed = suppressed.Contains id
-
-                    let severity =
-                        if diagnostic.IsSuppressed || isSuppressed then
-                            DiagnosticSeverity.Hidden
-                        elif diagnostic.Severity = DiagnosticSeverity.Error then
-                            DiagnosticSeverity.Error
-                        elif diagnostic.Severity = DiagnosticSeverity.Warning && (warningIds.Contains id || treatWarningsAsErrors) then
-                            DiagnosticSeverity.Error
-                        else
-                            diagnostic.Severity
-
-                    if severity = DiagnosticSeverity.Error then
-                        let path, line = diagnosticPath project pathMap diagnostic
-
-                        findings.Add
-                            { Rule = "SCAN.compilation-error"
-                              Path = path
-                              Line = line
-                              Message = sprintf "%s: %s" id (diagnostic.GetMessage()) }
-
-                for diagnostic in diagnostics do
-                    report diagnostic
-
-        for project in ordered do
-            let parseOptions = parseOptions project
-            let overridesForProject = overrideByProject.TryFind project.RelativePath |> Option.defaultValue []
-            let cacheKey = cacheKeyPrefix + project.FullPath
-
-            let cached =
-                if plan.FixtureMode || not overridesForProject.IsEmpty then
-                    None
+            let failures = ResizeArray<string>()
+            let generators, suppressors =
+                if not (File.Exists path) then
+                    failures.Add "file does not exist"
+                    [], []
                 else
-                    match compilationCache.TryGetValue cacheKey with
-                    | true, value -> Some value
-                    | _ -> None
+                    let reference = analyzerReference path
+                    reference.AnalyzerLoadFailed.Add(fun failure -> failures.Add failure.Message)
+                    let generators = reference.GetGenerators(LanguageNames.CSharp) |> Seq.toList
+                    let suppressors =
+                        [ for analyzer in reference.GetAnalyzers(LanguageNames.CSharp) do
+                              match analyzer with
+                              | :? DiagnosticSuppressor as suppressor -> yield suppressor
+                              | _ -> () ]
+                    generators, suppressors
+            let result = generators, suppressors, List.ofSeq failures
+            analyzerCache.Add(path, result)
+            result
 
-            match cached with
-            | Some(finalCompilation, effectiveDiagnostics) ->
-                compiled.[project.FullPath] <- finalCompilation
-                results.Add(project, finalCompilation, effectiveDiagnostics)
-                emitDiagnostics project effectiveDiagnostics
-            | None ->
-                let analyzerConfigs = List<AnalyzerConfig>()
+    let private metadataReference path (aliases: ImmutableArray<string>) : MetadataReference =
+        let reference =
+            match metadataCache.TryGetValue path with
+            | true, reference -> reference
+            | _ ->
+                let reference = MetadataReference.CreateFromFile path
+                metadataCache.Add(path, reference)
+                reference
+        if aliases.IsEmpty then reference :> MetadataReference
+        else reference.WithAliases aliases :> MetadataReference
 
-                for editorConfigPath in project.EditorConfigFiles do
-                    if File.Exists editorConfigPath then
-                        try
-                            analyzerConfigs.Add(AnalyzerConfig.Parse(File.ReadAllText editorConfigPath, editorConfigPath))
-                        with _ ->
-                            ()
+    type private CompiledProject =
+        { Compilation: CSharpCompilation
+          OriginalTrees: SyntaxTree list
+          Diagnostics: ImmutableArray<Diagnostic>
+          GeneratorDiagnostics: ImmutableArray<Diagnostic>
+          Findings: RuleFinding list }
 
-                let configSet =
-                    if analyzerConfigs.Count > 0 then
-                        Some(AnalyzerConfigSet.Create(analyzerConfigs))
-                    else
-                        None
+    let private compilationCache = Dictionary<string, CompiledProject>(pathComparer)
 
-                let optionsProvider = OptionsProvider(configSet)
+    let private buildProject (project: ProjectPlan) (fixtureFiles: FixtureOverride list) (dependencies: Dictionary<string, CSharpCompilation>) =
+        let failures = ResizeArray<RuleFinding>()
+        let report rule path message = failures.Add { Rule = rule; Path = path; Line = 0; Message = message }
+        let parse = parseOptions project
+        let fixture = not fixtureFiles.IsEmpty
+        let originalTrees = ResizeArray<SyntaxTree>()
+        let trees = ResizeArray<SyntaxTree>()
+        let visited = HashSet<string>(pathComparer)
+        for path, relative, generated in project.CompileFiles do
+            if not (File.Exists path) then
+                report "SCAN.compilation-error" relative (sprintf "Compile item is missing in %s" project.RelativePath)
+            elif (not fixture || generated) && visited.Add path then
+                let tree = CSharpSyntaxTree.ParseText(File.ReadAllText path, parse, path, Encoding.UTF8)
+                trees.Add tree
+                if not generated then originalTrees.Add tree
+        for item in fixtureFiles do
+            if visited.Add item.FullPath then
+                let tree = CSharpSyntaxTree.ParseText(item.Text, parse, item.FullPath, Encoding.UTF8)
+                originalTrees.Add tree
+                trees.Add tree
 
-                let replacedRelativePaths =
-                    overridesForProject
-                    |> List.map (fun item -> item.RelativePath)
-                    |> Set.ofList
+        let references = ResizeArray<MetadataReference>()
+        for path, sourceProject, kind, aliases in project.References do
+            if kind = "ProjectReference" then
+                match sourceProject with
+                | None -> report "SCAN.host" project.RelativePath (sprintf "ProjectReference '%s' lacks MSBuildSourceProjectFile" path)
+                | Some source ->
+                    match dependencies.TryGetValue source with
+                    | true, dependency -> references.Add(dependency.ToMetadataReference(aliases = aliases))
+                    | _ -> report "SCAN.host" project.RelativePath (sprintf "project reference '%s' has no scanned compilation" source)
+            else
+                try references.Add(metadataReference path aliases)
+                with ex -> report "SCAN.host" project.RelativePath (sprintf "metadata reference '%s' failed to load: %s" path ex.Message)
 
-                let trees = ResizeArray<SyntaxTree>()
-                let seenTreePaths = HashSet<string>(StringComparer.Ordinal)
+        let configs =
+            [ for path in project.EditorConfigFiles do
+                  if File.Exists path then yield AnalyzerConfig.Parse(File.ReadAllText path, path)
+                  else report "SCAN.host" project.RelativePath (sprintf "EditorConfigFiles item is missing: %s" path) ]
+        let optionsProvider = ConfigProvider(AnalyzerConfigSet.Create configs)
+        let additional =
+            [ for path in project.AdditionalFiles do
+                  if File.Exists path then yield ProjectAdditionalText(path) :> AdditionalText
+                  else report "SCAN.host" project.RelativePath (sprintf "AdditionalFiles item is missing: %s" path) ]
+        let options = compileOptions fixture project
+        // Capture raw generator diagnostics before project warning filters can hide them.
+        let generatorOptions = options.WithGeneralDiagnosticOption(ReportDiagnostic.Default)
+                                      .WithSpecificDiagnosticOptions(ImmutableDictionary<string, ReportDiagnostic>.Empty)
+        let compilation = CSharpCompilation.Create(propertyString "AssemblyName" project, trees, references, generatorOptions)
+        let generators = ResizeArray<ISourceGenerator>()
+        let suppressors = ResizeArray<DiagnosticAnalyzer>()
+        for path in project.Analyzers |> List.distinct do
+            let sources, activeSuppressors, errors = analyzerComponents path
+            generators.AddRange sources
+            for suppressor in activeSuppressors do suppressors.Add suppressor
+            for message in errors do
+                report "SCAN.host" project.RelativePath (sprintf "analyzer '%s' failed to load: %s" path message)
 
-                for compileFullPath, compileRelativePath, generated in project.CompileFiles do
-                    let includeTree =
-                        if plan.FixtureMode then
-                            generated
-                        else
-                            not (replacedRelativePaths.Contains compileRelativePath)
+        let generated, generatorDiagnostics =
+            if generators.Count = 0 then compilation, ImmutableArray<Diagnostic>.Empty
+            else
+                let driver = CSharpGeneratorDriver.Create(generators, additional, parse, optionsProvider)
+                let mutable updated = null
+                let mutable diagnostics = ImmutableArray<Diagnostic>.Empty
+                let run = driver.RunGeneratorsAndUpdateCompilation(compilation, &updated, &diagnostics)
+                let raw = run.GetRunResult().Diagnostics
+                updated :?> CSharpCompilation, raw.AddRange diagnostics
+        let final = generated.WithOptions options
+        let diagnostics =
+            if suppressors.Count = 0 then final.GetDiagnostics()
+            else
+                let analyzerOptions = AnalyzerOptions(ImmutableArray.CreateRange additional, optionsProvider)
+                let withAnalyzers = CompilationWithAnalyzers(final, ImmutableArray.CreateRange suppressors, analyzerOptions)
+                withAnalyzers.GetAllDiagnosticsAsync().GetAwaiter().GetResult()
+        { Compilation = final
+          OriginalTrees = List.ofSeq originalTrees
+          Diagnostics = diagnostics
+          GeneratorDiagnostics = generatorDiagnostics
+          Findings = List.ofSeq failures }
 
-                    if includeTree then
-                        if File.Exists compileFullPath && not (seenTreePaths.Contains compileFullPath) then
-                            let text = File.ReadAllText compileFullPath
-                            let tree = CSharpSyntaxTree.ParseText(text, parseOptions, compileFullPath)
-                            trees.Add tree
-                            seenTreePaths.Add compileFullPath |> ignore
-
-                for item in overridesForProject do
-                    let tree = CSharpSyntaxTree.ParseText(item.Text, parseOptions, item.FullPath)
-                    trees.Add tree
-                    seenTreePaths.Add item.FullPath |> ignore
-                    pathMap.[Path.GetFullPath item.FullPath] <- item.RelativePath
-
-                let references = ResizeArray<MetadataReference>()
-
-                for referencePath, projectPath, _ in project.References do
-                    match projectPath with
-                    | Some sourceProject ->
-                        match compiled.TryGetValue sourceProject with
-                        | true, dependency -> references.Add(dependency.ToMetadataReference())
-                        | _ ->
-                            findings.Add
-                                { Rule = "SCAN.host"
-                                  Path = project.RelativePath
-                                  Line = 0
-                                  Message =
-                                    sprintf "project reference '%s' has no scanned compilation" sourceProject }
-                    | None ->
-                        if File.Exists referencePath then
-                            match metadataReference referencePath with
-                            | Ok reference -> references.Add reference
-                            | Error message ->
-                                findings.Add
-                                    { Rule = "SCAN.host"
-                                      Path = project.RelativePath
-                                      Line = 0
-                                      Message = sprintf "metadata reference '%s' failed to load: %s" referencePath message }
-                        else
-                            findings.Add
-                                { Rule = "SCAN.host"
-                                  Path = project.RelativePath
-                                  Line = 0
-                                  Message = sprintf "metadata reference '%s' does not exist" referencePath }
-
-                let compilation =
-                    CSharpCompilation.Create(
-                        Path.GetFileNameWithoutExtension project.FullPath,
-                        trees,
-                        references,
-                        compileOptions project
-                    )
-
-                let generators =
-                    if plan.FixtureMode && overridesForProject.IsEmpty then
-                        []
-                    else
-                        loadGenerators project.Analyzers
-
-                let finalCompilation, generatorDiagnostics =
-                    if generators.IsEmpty then
-                        compilation, ImmutableArray<Diagnostic>.Empty
-                    else
-                        try
-                            let driver =
-                                CSharpGeneratorDriver.Create(
-                                    generators,
-                                    Seq.empty,
-                                    parseOptions,
-                                    optionsProvider
-                                )
-
-                            let mutable updated : Compilation = compilation
-                            let mutable diagnostics : ImmutableArray<Diagnostic> = ImmutableArray<Diagnostic>.Empty
-                            let driverResult = driver.RunGeneratorsAndUpdateCompilation(compilation, &updated, &diagnostics)
-                            ignore driverResult
-                            updated :?> CSharpCompilation, diagnostics
-                        with ex ->
-                            findings.Add
-                                { Rule = "SCAN.host"
-                                  Path = project.RelativePath
-                                  Line = 0
-                                  Message = sprintf "generator driver failed: %s" ex.Message }
-                            compilation, ImmutableArray<Diagnostic>.Empty
-
-                let needEffectiveDiagnostics = includeDiagnostics || not plan.FixtureMode
-
-                let suppressors =
-                    if needEffectiveDiagnostics && not (project.Analyzers.IsEmpty) then
-                        loadSuppressors project.Analyzers
-                    else
-                        []
-
-                let compilationDiagnostics =
-                    if suppressors.IsEmpty then
-                        finalCompilation.GetDiagnostics()
-                    else
-                        try
-                            let analyzers = suppressors |> Seq.cast<DiagnosticAnalyzer> |> ImmutableArray.CreateRange
-
-                            let analyzerOptions =
-                                AnalyzerOptions(ImmutableArray<AdditionalText>.Empty, optionsProvider)
-
-                            let withAnalyzers =
-                                CompilationWithAnalyzers(finalCompilation, analyzers, analyzerOptions)
-
-                            withAnalyzers.GetAllDiagnosticsAsync().GetAwaiter().GetResult()
-                        with ex ->
-                            findings.Add
-                                { Rule = "SCAN.host"
-                                  Path = project.RelativePath
-                                  Line = 0
-                                  Message = sprintf "diagnostic suppressor failed: %s" ex.Message }
-                            finalCompilation.GetDiagnostics()
-
-                let effectiveDiagnostics =
-                    if generatorDiagnostics.IsEmpty then
-                        compilationDiagnostics
-                    else
-                        let combined = ImmutableArray.CreateBuilder<Diagnostic>()
-                        combined.AddRange(compilationDiagnostics)
-                        combined.AddRange(generatorDiagnostics)
-                        combined.ToImmutable()
-
-                compiled.[project.FullPath] <- finalCompilation
-                results.Add(project, finalCompilation, effectiveDiagnostics)
-
-                if not plan.FixtureMode && overridesForProject.IsEmpty then
-                    compilationCache.[cacheKey] <- (finalCompilation, effectiveDiagnostics)
-
-                emitDiagnostics project effectiveDiagnostics
-
+    let buildCompilations (plan: ScanPlan) (overrides: FixtureOverride list) : CompilationSet =
+        let findings = ResizeArray<RuleFinding>()
+        let results = ResizeArray<ProjectPlan * CSharpCompilation * ImmutableArray<Diagnostic>>()
         let sources = ResizeArray<ScanSource>()
+        let files = Dictionary<string, FilePlan>(pathComparer)
+        let diagnosticPaths = Dictionary<string, string>(pathComparer)
+        let fixtureByProject =
+            overrides |> List.groupBy (fun item -> item.ProjectRelativePath) |> Map.ofList
+        for file in plan.Files do
+            files.[file.FullPath] <- file
+            diagnosticPaths.[file.FullPath] <- file.RelativePath
+        for project in plan.Projects do
+            for path, relative, _ in project.CompileFiles do diagnosticPaths.[path] <- relative
 
-        for project, compilation, _ in results do
-            for tree in compilation.SyntaxTrees do
-                let normalized = Path.GetFullPath tree.FilePath
+        let emit (project: ProjectPlan) (diagnostic: Diagnostic) =
+            let span = diagnostic.Location.GetLineSpan()
+            let path =
+                if not span.IsValid || String.IsNullOrEmpty span.Path then
+                    project.RelativePath
+                else
+                    match diagnosticPaths.TryGetValue span.Path with
+                    | true, value -> value
+                    | _ -> project.RelativePath
+            findings.Add
+                { Rule = "SCAN.compilation-error"; Path = path; Line = RuleLocation.lineOfLocation diagnostic.Location
+                  Message = sprintf "%s: %s" diagnostic.Id (diagnostic.GetMessage()) }
 
-                match plan.Files |> List.tryFind (fun file -> String.Equals(Path.GetFullPath file.FullPath, normalized, StringComparison.Ordinal)) with
-                | Some file ->
-                    let model = compilation.GetSemanticModel(tree, true)
+        for (configuration, rid), projects in plan.Projects |> List.groupBy (fun project -> project.Configuration, project.Rid) do
+            let compiled = Dictionary<string, CSharpCompilation>(pathComparer)
+            let affected = HashSet<string>(pathComparer)
+            for project in projects do
+                try
+                    let fixture = fixtureByProject.TryFind project.RelativePath |> Option.defaultValue []
+                    let usesFixture =
+                        not fixture.IsEmpty
+                        || (project.References |> List.exists (fun (_, dependency, kind, _) ->
+                            kind = "ProjectReference" && Option.exists affected.Contains dependency))
+                    let cacheKey = String.Join("\u0000", [ plan.RepoRoot; configuration; rid; project.FullPath ])
+                    let built =
+                        if usesFixture then
+                            affected.Add project.FullPath |> ignore
+                            buildProject project fixture compiled
+                        else
+                            match compilationCache.TryGetValue cacheKey with
+                            | true, cached -> cached
+                            | _ ->
+                                let value = buildProject project [] compiled
+                                compilationCache.Add(cacheKey, value)
+                                value
+                    compiled.Add(project.FullPath, built.Compilation)
+                    results.Add(project, built.Compilation, built.Diagnostics)
+                    findings.AddRange built.Findings
+                    for diagnostic in built.Diagnostics do
+                        if diagnostic.Severity = DiagnosticSeverity.Error || diagnostic.Id = "AD0001" || diagnostic.Id = "AD0002" then emit project diagnostic
+                    for diagnostic in built.GeneratorDiagnostics do
+                        if diagnostic.Severity >= DiagnosticSeverity.Warning then emit project diagnostic
+                    for tree in built.OriginalTrees do
+                        match files.TryGetValue tree.FilePath with
+                        | true, file ->
+                            sources.Add
+                                { File = file; Tree = tree; Compilation = built.Compilation
+                                  SemanticModel = built.Compilation.GetSemanticModel(tree, true) }
+                        | _ -> ()
+                with ex ->
+                    findings.Add { Rule = "SCAN.host"; Path = project.RelativePath; Line = 0; Message = ex.Message }
 
-                    sources.Add
-                        { File = file
-                          Tree = tree
-                          Compilation = compilation
-                          SemanticModel = model }
-                | None -> ()
+        if not plan.FixtureMode then
+            let covered = HashSet<string>(sources |> Seq.map (fun source -> source.File.FullPath), pathComparer)
+            for file in plan.Files do
+                if file.Kind = "cs" && not (covered.Contains file.FullPath) then
+                    findings.Add
+                        { Rule = "SCAN.host"; Path = file.RelativePath; Line = 0
+                          Message = "no scanned project compiles this source in the build matrix" }
+        { Projects = List.ofSeq results; Sources = List.ofSeq sources; Findings = List.ofSeq findings }
 
-        { Projects = List.ofSeq results
-          Sources = List.ofSeq sources
-          Findings = List.ofSeq findings }
+    let symbolFullName (symbol: ISymbol) = symbol.ToDisplayString(SymbolDisplayFormat.CSharpErrorMessageFormat)
 
-    let symbolFullName (symbol: ISymbol) : string =
-        symbol.ToDisplayString(SymbolDisplayFormat.CSharpErrorMessageFormat)
+    let containingTypeName (symbol: ISymbol) =
+        if isNull symbol.ContainingType then "" else symbolFullName symbol.ContainingType
 
-    let containingTypeName (symbol: ISymbol) : string =
-        if isNull symbol.ContainingType then
-            ""
-        else
-            symbol.ContainingType.ToDisplayString(SymbolDisplayFormat.CSharpErrorMessageFormat)
-
-    let typeDisplayName (symbolType: ITypeSymbol) : string =
-        if isNull symbolType then
-            ""
-        else
-            symbolType.ToDisplayString(SymbolDisplayFormat.CSharpErrorMessageFormat)
+    let typeDisplayName (symbolType: ITypeSymbol) =
+        if isNull symbolType then "" else symbolFullName symbolType

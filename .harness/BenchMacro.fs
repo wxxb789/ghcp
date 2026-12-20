@@ -168,7 +168,7 @@ module BenchMacro =
                     root
                     "mock"
                     []
-                    mockExecutable
+                    (Proc.publishedExecutable root mockExecutable)
                     [ "--port"; string mockPort; "--ttfb"; "0"; "--inter-event"; "0"; "--scenarios"; Path.Combine(root, "bench", "scenarios") ]
                     mockPort
 
@@ -218,7 +218,7 @@ module BenchMacro =
                         root
                         "ghcp"
                         []
-                        ghcpExecutable
+                        (Proc.publishedExecutable root ghcpExecutable)
                         [ "start"
                           "--port"
                           string ghcpPort

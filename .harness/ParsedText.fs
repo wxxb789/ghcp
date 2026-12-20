@@ -74,17 +74,37 @@ module GitZOutput =
 [<Struct>]
 type RuleText = private RuleText of string
 
-/// One record of a typed rule table under `.harness/analyzers/Rules*.fs`.
+/// An entry in the closed lexical rule table.
 type RuleTableEntry =
-    { Rule: string
-      Value: string }
+    private RuleTableEntry of string
 
 module RuleText =
-    let ofRuleTable (entry: RuleTableEntry) : RuleText = RuleText entry.Value
+    let ofRuleTable (RuleTableEntry value) : RuleText = RuleText value
 
-    let value (rule: RuleText) : string =
-        let (RuleText value) = rule
-        value
+module RuleTable =
+    let private entry value = RuleText.ofRuleTable (RuleTableEntry value)
+
+    let dot = entry "."
+    let space = entry " "
+    let goalStatusLabel = entry "Status:"
+    let goalStatusDone = entry "Done"
+    let microsoft = entry "Microsoft"
+    let identity = entry "Identity"
+    let client = entry "Client"
+    let is = entry "Is"
+    let trueValue = entry "true"
+    let falseValue = entry "false"
+    let enable = entry "enable"
+    let warnings = entry "warnings"
+    let annotations = entry "annotations"
+    let one = entry "one"
+    let two = entry "two"
+
+    let trustBannedNames =
+        [ "X509Store"; "SslStreamCertificateContext"; "X509VerificationFlags"
+          "RemoteCertificateValidationCallback"; "ServerCertificateCustomValidationCallback"
+          "DangerousAcceptAnyServerCertificateValidator"; "PersistKeySet"; "MachineKeySet" ]
+        |> List.map (fun name -> name, entry name)
 
 /// A secret planted by a smoke fixture, accepted as the second operand of `ParsedText.*`.
 [<Struct>]
@@ -92,10 +112,6 @@ type SecretValue = private SecretValue of string
 
 module SecretValue =
     let ofPlantedFixture (value: string) : SecretValue = SecretValue value
-
-    let value (secret: SecretValue) : string =
-        let (SecretValue value) = secret
-        value
 
 /// A parsed text leaf. Only the factories in this file and in the analyzer companion can construct it.
 [<Struct>]
@@ -105,37 +121,50 @@ type ParsedText =
 
     member private this.Raw = let (ParsedText value) = this in value
 
-    static member equals (value: ParsedText, expected: RuleText) : bool =
-        String.Equals(value.Raw, RuleText.value expected, StringComparison.Ordinal)
+    static member equals (value: ParsedText, RuleText expected) : bool =
+        String.Equals(value.Raw, expected, StringComparison.Ordinal)
 
-    static member equals (value: ParsedText, secret: SecretValue) : bool =
-        String.Equals(value.Raw, SecretValue.value secret, StringComparison.Ordinal)
+    static member equals (value: ParsedText, RuleText expected, comparison: StringComparison) : bool =
+        if comparison = StringComparison.OrdinalIgnoreCase then
+            String.Equals(value.Raw, expected, StringComparison.OrdinalIgnoreCase)
+        else
+            String.Equals(value.Raw, expected, StringComparison.Ordinal)
 
-    static member startsWith (value: ParsedText, expected: RuleText) : bool =
-        value.Raw.StartsWith(RuleText.value expected, StringComparison.Ordinal)
+    static member equals (value: ParsedText, SecretValue secret) : bool =
+        String.Equals(value.Raw, secret, StringComparison.Ordinal)
 
-    static member startsWith (value: ParsedText, secret: SecretValue) : bool =
-        value.Raw.StartsWith(SecretValue.value secret, StringComparison.Ordinal)
+    static member startsWith (value: ParsedText, RuleText expected) : bool =
+        value.Raw.StartsWith(expected, StringComparison.Ordinal)
 
-    static member contains (value: ParsedText, expected: RuleText) : bool =
-        value.Raw.Contains(RuleText.value expected, StringComparison.Ordinal)
+    static member startsWith (value: ParsedText, RuleText expected, comparison: StringComparison) : bool =
+        if comparison = StringComparison.OrdinalIgnoreCase then
+            value.Raw.StartsWith(expected, StringComparison.OrdinalIgnoreCase)
+        else
+            value.Raw.StartsWith(expected, StringComparison.Ordinal)
 
-    static member contains (value: ParsedText, secret: SecretValue) : bool =
-        value.Raw.Contains(SecretValue.value secret, StringComparison.Ordinal)
+    static member startsWith (value: ParsedText, SecretValue secret) : bool =
+        value.Raw.StartsWith(secret, StringComparison.Ordinal)
 
-    static member tokens (value: ParsedText, separator: RuleText) : ParsedText list =
-        value.Raw.Split([| RuleText.value separator |], StringSplitOptions.None)
+    static member contains (value: ParsedText, RuleText expected) : bool =
+        value.Raw.Contains(expected, StringComparison.Ordinal)
+
+    static member contains (value: ParsedText, SecretValue secret) : bool =
+        value.Raw.Contains(secret, StringComparison.Ordinal)
+
+    static member tokens (value: ParsedText, RuleText separator) : ParsedText list =
+        value.Raw.Split([| separator |], StringSplitOptions.None)
         |> Array.map ParsedText
         |> Array.toList
 
-    member internal this.Text = this.Raw
+    static member ofJsonString (element: JsonElement) : ParsedText =
+        ParsedText(element.GetString() |> Option.ofObj |> Option.defaultValue "")
+
+    static member ofJsonString (property: JsonProperty) : ParsedText = ParsedText property.Name
 
 module ParsedText =
     /// The one string -> ParsedText entry point for package-typed analyzer factories.
     module Unsafe =
         let wrap (value: string) : ParsedText = ParsedText value
-
-    let ofJsonString (element: JsonElement) : ParsedText = ParsedText(element.GetString() |> Option.ofObj |> Option.defaultValue "")
 
     let ofXmlValue (node: XObject) : ParsedText =
         let text =
@@ -167,7 +196,7 @@ module ParsedText =
 
         let pieces =
             if pieces.Length > 0 && String.IsNullOrEmpty(pieces.[pieces.Length - 1]) then
-                pieces.[0 .. pieces.Length - 2]
+                Array.truncate (pieces.Length - 1) pieces
             else
                 pieces
 
@@ -192,9 +221,26 @@ module MsBuildList =
 
     /// MSBuild item-list grammar from an evaluated or raw `NoWarn`/`WarningsNotAsErrors` value:
     /// `;`, `,`, space, tab, CR and LF separate items; empty pieces are dropped and each piece is trimmed.
-    let items (value: ParsedText) : string list =
-        value.Text.Split(
+    let items (ParsedText value) : string list =
+        value.Split(
             [| ';'; ','; ' '; '\t'; '\r'; '\n' |],
             StringSplitOptions.RemoveEmptyEntries ||| StringSplitOptions.TrimEntries
         )
         |> Array.toList
+
+module GoalStatus =
+    /// The first space-separated word, without punctuation stripping.
+    let firstWord (ParsedText status) : string =
+        status.Split(' ').[0]
+
+module SquashTitle =
+    let private kinds = set [ "feat:"; "fix:"; "docs:"; "chore:"; "refactor:"; "test:"; "perf:" ]
+
+    /// Parse `<type>: Goal <id> <title> (#N)` using exact conventional types and goal IDs.
+    let parse (goalIds: string list) (ParsedText title) : string option =
+        let pieces = title.Split(' ')
+
+        if pieces.Length >= 4 && kinds.Contains pieces.[0] && pieces.[1] = "Goal" && List.contains pieces.[2] goalIds then
+            Some pieces.[2]
+        else
+            None

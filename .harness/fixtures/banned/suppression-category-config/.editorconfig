@@ -1,0 +1,2 @@
+[*.cs]
+dotnet_analyzer_diagnostic.category-APIDESIGN.severity = none

@@ -39,13 +39,24 @@ implemented surfaces, self-test cases, probes and gate runs are recordable from 
 `Ghcp.CodecTests.Platform.WinRtAbiTests.ReadInterop`; `scrape-guard` carries the temporary schedule
 until `0002e` and `0002f`.
 
-Known limit of this working tree: `LoggerMessage.Define*` could not be listed in `BannedSymbols.txt`
-because the SDK logging source generator emits calls to those APIs in generated `.g.cs` files and
-`BannedApiAnalyzers` analyzes generated trees; listing them makes every Release/test build fail with
-RS0030 on generated code. `T:LoggerExtensions` and `ILogger.Log` remain banned, and production
-contains 0 hand-written regex/logger-extension uses.
+`LoggerMessage.Define` and `DefineScope` are checked by symbol on the original `Compile` trees.
+The pinned `BannedApiAnalyzers` also checks generated trees, so those methods are not listed in its
+manifests: the SDK logging generator uses them in its output. The `logger-define` and `logger-generated`
+fixtures distinguish the handwritten and generated cases. Both manifests still ban `LoggerExtensions`
+and `ILogger.Log` and are compared independently with the evidence merge base.
 
 ## Bypasses
 
 M1-M7 fixture overlays exist under `.harness/fixtures/` for egress, lockfile, trust and the
 corresponding bypass cases in the self-test; bypasses 1-7 are exercised by the `bypass.*` cases.
+
+The review repair changes these existing fixture inputs (paths relative to `.harness/fixtures/`):
+
+| Fixture | Change |
+|---|---|
+| `trust-guard/fail-allowlist-missing` | Adds `// RemoteCertificateValidationCallback` where the code reference is deliberately absent. |
+| `dependency-guard/fail-csharp` | Replaces the string-only probe with `using Microsoft.Identity.Clientx;` and supplies a bound namespace in `ClientMarker.cs`. |
+| `banned/symbols-removed` | Replaces the combined base-list fixture with a per-manifest base file. |
+| `egress-guard/pass` | Adds the detector project to the fixture so the existing backslash reference resolves to a real project. |
+| `lockfile-guard/pass` | Removes the unrelated `IsAotCompatible` flag from the synthetic codec project so the no-package lockfile matches the project under locked restore. |
+| `lockfile-guard/pass-nowarn-sdk-il2121` | Adds the MSBuild properties that control SDK injection (`PublishTrimmed` and `_TrimmerShowRedundantSuppressions`) to the classifier input. |

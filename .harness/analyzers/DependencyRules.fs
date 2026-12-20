@@ -14,98 +14,92 @@ module DependencyRules =
     [<Literal>]
     let private RuleId = "DEPEND.prohibited-source"
 
-    let private dotRule = RuleText.ofRuleTable { Rule = "dependency"; Value = "." }
-
-    let private isClientPrefix (value: string) : bool =
-        match Identifier.words value with
-        | head :: _ -> String.Equals(head, "client", StringComparison.Ordinal)
-        | [] -> false
-
-    let private hasProhibitedSegments (segments: string list) : bool =
+    let private hasProhibitedSegments (segments: ParsedText list) =
         let rec walk values =
             match values with
-            | first :: second :: third :: rest ->
-                if
-                    String.Equals(first, "Microsoft", StringComparison.OrdinalIgnoreCase)
-                    && String.Equals(second, "Identity", StringComparison.OrdinalIgnoreCase)
-                    && isClientPrefix third
-                then
-                    true
-                else
-                    walk (second :: third :: rest)
+            | first :: (second :: third :: _ as tail) ->
+                (ParsedText.equals(first, RuleTable.microsoft, StringComparison.OrdinalIgnoreCase)
+                 && ParsedText.equals(second, RuleTable.identity, StringComparison.OrdinalIgnoreCase)
+                 && ParsedText.startsWith(third, RuleTable.client, StringComparison.OrdinalIgnoreCase))
+                || walk tail
             | _ -> false
 
         walk segments
 
-    let rec private simpleNameTokens (name: NameSyntax) : SyntaxToken list =
-        match name with
-        | :? QualifiedNameSyntax as qualified -> simpleNameTokens qualified.Left @ [ qualified.Right.Identifier ]
-        | :? AliasQualifiedNameSyntax as alias -> [ alias.Name.Identifier ]
-        | :? SimpleNameSyntax as simple -> [ simple.Identifier ]
+    let rec private nameSegments (node: SyntaxNode) tail =
+        match node with
+        | :? QualifiedNameSyntax as qualified -> nameSegments qualified.Left (nameSegments qualified.Right tail)
+        | :? MemberAccessExpressionSyntax as access -> nameSegments access.Expression (nameSegments access.Name tail)
+        | :? AliasQualifiedNameSyntax as alias -> nameSegments alias.Name tail
+        | :? SimpleNameSyntax as simple -> ParsedText.ofSyntaxValueText simple.Identifier :: tail
         | _ -> []
 
-    let private tokensAreProhibited (tokens: SyntaxToken list) : bool =
-        let segments = tokens |> List.map (fun token -> token.ValueText)
-        hasProhibitedSegments segments
+    let rec private symbolNamespaceSegments (symbol: ISymbol) =
+        let rec collect (namespaceSymbol: INamespaceSymbol) tail =
+            if isNull namespaceSymbol || namespaceSymbol.IsGlobalNamespace then
+                tail
+            else
+                collect namespaceSymbol.ContainingNamespace (ParsedText.ofSyntaxValueText(namespaceSymbol :> ISymbol) :: tail)
 
-    let private textSegments (text: ParsedText) : string list =
-        ParsedText.tokens (text, dotRule) |> List.map (fun segment -> segment.Text)
+        match symbol with
+        | null -> []
+        | :? IAliasSymbol as alias -> symbolNamespaceSegments alias.Target
+        | :? INamespaceSymbol as namespaceSymbol -> collect namespaceSymbol []
+        | _ -> collect symbol.ContainingNamespace []
 
-    let private checkCSharp (source: ScanSource) (findings: ResizeArray<RuleFinding>) : unit =
+    let rec private referencesProhibitedNamespace (model: SemanticModel) (node: SyntaxNode) =
+        let info = model.GetSymbolInfo(node)
+        let isProhibited symbol = hasProhibitedSegments (symbolNamespaceSegments symbol)
+
+        if isProhibited info.Symbol || (info.CandidateSymbols |> Seq.exists isProhibited) then
+            true
+        else
+            match node with
+            | :? IdentifierNameSyntax as identifier -> isProhibited (model.GetAliasInfo(identifier))
+            | :? MemberAccessExpressionSyntax as access -> referencesProhibitedNamespace model access.Expression
+            | _ -> false
+
+    let private textSegments (text: ParsedText) = ParsedText.tokens(text, RuleTable.dot)
+
+    let private checkCSharp (source: ScanSource) (findings: ResizeArray<RuleFinding>) =
         let root = source.Tree.GetRoot()
+        let model = source.SemanticModel
+
+        let report line message =
+            findings.Add { Rule = RuleId; Path = source.File.RelativePath; Line = line; Message = message }
+
+        let checkReference (node: SyntaxNode) name kind =
+            if hasProhibitedSegments (nameSegments name []) || referencesProhibitedNamespace model name then
+                report (RuleLocation.lineOfNode node) (sprintf "prohibited Microsoft.Identity.Client* %s" kind)
 
         for node in root.DescendantNodes() do
             match node with
-            | :? UsingDirectiveSyntax as usingDirective ->
-                match usingDirective.Name with
-                | null -> ()
-                | name ->
-                    if tokensAreProhibited (simpleNameTokens name) then
-                        findings.Add
-                            { Rule = RuleId
-                              Path = source.File.RelativePath
-                              Line = RuleLocation.lineOfNode usingDirective
-                              Message = "prohibited Microsoft.Identity.Client* using directive" }
-            | :? QualifiedNameSyntax as qualified ->
-                match qualified.Parent with
-                | :? QualifiedNameSyntax -> ()
-                | :? UsingDirectiveSyntax -> ()
-                | _ ->
-                    if tokensAreProhibited (simpleNameTokens qualified) then
-                        findings.Add
-                            { Rule = RuleId
-                              Path = source.File.RelativePath
-                              Line = RuleLocation.lineOfNode qualified
-                              Message = "prohibited Microsoft.Identity.Client* reference" }
-            | :? AliasQualifiedNameSyntax as alias ->
-                match alias.Parent with
-                | :? QualifiedNameSyntax -> ()
-                | _ ->
-                    if tokensAreProhibited (simpleNameTokens alias) then
-                        findings.Add
-                            { Rule = RuleId
-                              Path = source.File.RelativePath
-                              Line = RuleLocation.lineOfNode alias
-                              Message = "prohibited Microsoft.Identity.Client* reference" }
+            | :? UsingDirectiveSyntax as directive when not (isNull directive.Name) ->
+                checkReference directive directive.Name "using directive"
+            | :? BaseNamespaceDeclarationSyntax as declaration ->
+                if hasProhibitedSegments (symbolNamespaceSegments (model.GetDeclaredSymbol declaration)) then
+                    report (RuleLocation.lineOfNode declaration) "prohibited Microsoft.Identity.Client* namespace"
+            | :? NameSyntax
+            | :? MemberAccessExpressionSyntax
+            | :? MemberBindingExpressionSyntax ->
+                match node.Parent with
+                | :? QualifiedNameSyntax
+                | :? AliasQualifiedNameSyntax
+                | :? MemberAccessExpressionSyntax
+                | :? MemberBindingExpressionSyntax
+                | :? UsingDirectiveSyntax
+                | :? BaseNamespaceDeclarationSyntax -> ()
+                | _ -> checkReference node node "reference"
             | _ -> ()
 
         for token in root.DescendantTokens() do
-            let isStringLiteral =
-                token.IsKind(SyntaxKind.StringLiteralToken)
-                || token.IsKind(SyntaxKind.Utf8StringLiteralToken)
-                || token.IsKind(SyntaxKind.InterpolatedStringTextToken)
-
-            if isStringLiteral then
+            if RuleOperations.isStringToken token then
                 let segments = textSegments (ParsedText.ofSyntaxValueText token)
 
                 if hasProhibitedSegments segments then
-                    findings.Add
-                        { Rule = RuleId
-                          Path = source.File.RelativePath
-                          Line = RuleLocation.lineOfToken token
-                          Message = "prohibited Microsoft.Identity.Client* literal" }
+                    report (RuleLocation.lineOfToken token) "prohibited Microsoft.Identity.Client* literal"
 
-    let private checkXml (file: FilePlan) (findings: ResizeArray<RuleFinding>) : unit =
+    let private checkXml (file: FilePlan) (findings: ResizeArray<RuleFinding>) =
         if File.Exists file.FullPath then
             let document = XDocument.Load(file.FullPath, LoadOptions.SetLineInfo)
 
@@ -131,7 +125,7 @@ module DependencyRules =
                 if not element.HasElements then
                     checkValue element
 
-    let private checkLock (file: FilePlan) (findings: ResizeArray<RuleFinding>) : unit =
+    let private checkLock (file: FilePlan) (findings: ResizeArray<RuleFinding>) =
         if File.Exists file.FullPath then
             use stream = File.OpenRead file.FullPath
             use document = JsonDocument.Parse stream
@@ -140,10 +134,7 @@ module DependencyRules =
                 match element.ValueKind with
                 | JsonValueKind.Object ->
                     for property in element.EnumerateObject() do
-                        let segments =
-                            JsonSerializer.SerializeToElement(property.Name)
-                            |> ParsedText.ofJsonString
-                            |> textSegments
+                        let segments = textSegments (ParsedText.ofJsonString property)
 
                         if hasProhibitedSegments segments then
                             findings.Add
@@ -164,13 +155,13 @@ module DependencyRules =
         let findings = ResizeArray<RuleFinding>()
 
         for source in set.Sources do
-            if String.Equals(source.File.Kind, "cs", StringComparison.Ordinal) then
+            if source.File.Kind = "cs" then
                 checkCSharp source findings
 
         for file in plan.Files do
-            if String.Equals(file.Kind, "xml", StringComparison.Ordinal) then
+            if file.Kind = "xml" then
                 checkXml file findings
-            elif String.Equals(file.Kind, "lock", StringComparison.Ordinal) then
+            elif file.Kind = "lock" then
                 checkLock file findings
 
         findings |> Seq.sortBy (fun finding -> finding.Path, finding.Line, finding.Rule) |> Seq.toList

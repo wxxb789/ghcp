@@ -3,414 +3,263 @@ namespace Ghcp.Harness
 open System
 open System.Collections.Generic
 open System.IO
-open System.Text.Json
+open System.Xml
 open Markdig
+open Markdig.Extensions.Tables
 open Markdig.Syntax
 open Markdig.Syntax.Inlines
 open ScrapeModel
 
 module ScrapeChecks =
-    let checkListFormat (root: string) (waivers: WaiverEntry list) (findings: ResizeArray<RuleFinding>) : unit =
-        let harness = Path.Combine(root, ".harness")
+    let private designPath = "docs/design/harness-and-ci.md"
+    let private pipeline = MarkdownPipelineBuilder().UsePipeTables().Build()
 
+    let private fromMarkdown path = Markdown.Parse(File.ReadAllText path, pipeline)
+
+    let private descendants<'T when 'T :> MarkdownObject> (node: MarkdownObject) = MarkdownObjectExtensions.Descendants<'T>(node)
+
+    let private headingIsParserRule (heading: HeadingBlock) =
+        heading.Level = 2 && not (isNull heading.Inline)
+        && (match heading.Inline.FirstChild with
+            | :? LiteralInline as literal -> isNull literal.NextSibling && literal.Content.ToString() = "Parser rule (0002d)"
+            | _ -> false)
+
+    // Markdig separates raw HTML from text, code and comments. Only an actual parsed anchor's id counts.
+    let private readAnchor (html: string) =
+        try
+            use source = new StringReader(html)
+            use reader = XmlReader.Create(source, XmlReaderSettings(ConformanceLevel = ConformanceLevel.Fragment, DtdProcessing = DtdProcessing.Prohibit))
+            if reader.MoveToContent() = XmlNodeType.Element && reader.Name = "a" then
+                reader.GetAttribute "id" |> Option.ofObj
+            else None
+        with :? XmlException -> None
+
+    let private blockAnchors (block: MarkdownObject) =
+        seq {
+            match block with
+            | :? HtmlBlock as html ->
+                let ids = ResizeArray<string>()
+                try
+                    use source = new StringReader(html.Lines.ToString())
+                    use reader = XmlReader.Create(source, XmlReaderSettings(ConformanceLevel = ConformanceLevel.Fragment, DtdProcessing = DtdProcessing.Prohibit))
+                    while reader.Read() do
+                        if reader.NodeType = XmlNodeType.Element && reader.Name = "a" then
+                            reader.GetAttribute "id" |> Option.ofObj |> Option.iter ids.Add
+                with :? XmlException -> ids.Clear()
+                yield! ids
+            | _ -> ()
+            let inlineRoot =
+                match block with
+                | :? LeafBlock as leaf when not (isNull leaf.Inline) -> leaf.Inline :> MarkdownObject
+                | _ -> block
+            for html in descendants<HtmlInline> inlineRoot do
+                yield! Option.toList (readAnchor html.Tag)
+        }
+
+    let private goalFiles root goalId =
+        let directory = Path.Combine(root, "goals")
+        if not (Directory.Exists directory) then Seq.empty
+        else
+            Directory.EnumerateFiles(directory, goalId + "-*.md", EnumerationOptions(MatchCasing = MatchCasing.CaseSensitive))
+
+    let private goalExists root goalId =
+        goalId <> "" && Microsoft.CodeAnalysis.CSharp.SyntaxFacts.IsValidIdentifier("Goal" + goalId)
+        && (goalFiles root goalId |> Seq.isEmpty |> not)
+
+    let private isGoalDone root goalId =
+        goalFiles root goalId
+        |> Seq.exists (fun file ->
+            fromMarkdown file
+            |> Seq.exists (function
+                | :? ParagraphBlock as paragraph when not (isNull paragraph.Inline) ->
+                    descendants<LiteralInline> paragraph.Inline
+                    |> Seq.tryHead
+                    |> Option.exists (fun literal ->
+                        match ParsedText.tokens(ParsedText.ofMarkdigLiteral literal, RuleTable.space) with
+                        | label :: status :: _ -> ParsedText.equals(label, RuleTable.goalStatusLabel) && ParsedText.equals(status, RuleTable.goalStatusDone)
+                        | _ -> false)
+                | _ -> false))
+
+    let checkListFormat (root: string) (waivers: WaiverEntry list) (findings: ResizeArray<RuleFinding>) =
+        let harness = Path.Combine(root, ".harness")
         if Directory.Exists harness then
             for file in Directory.EnumerateFiles(harness, "*.txt") do
                 let name = Path.GetFileName file
-                let relative = Path.Combine(".harness", name).Replace('\\', '/')
-                let waived =
-                    waivers
-                    |> List.exists (fun item ->
-                        item.Kind = "temporary"
-                        && item.Channel = Some "list-format"
-                        && item.File = Some relative)
-                let lines = File.ReadAllText file |> fun text -> text.Split('\n')
+                let relative = ".harness/" + name
+                let waived = waivers |> List.exists (fun item -> item.Kind = "temporary" && item.Channel = Some "list-format" && item.File = Some relative)
+                let validEntry =
+                    match name with
+                    | "dotnet10-sdk.txt" -> Some(fun (piece: string) -> match Version.TryParse piece with true, version -> version.ToString() = piece | _ -> false)
+                    | "evidence-frozen.txt" -> Some(fun piece -> Path.GetFileName(piece) = piece && File.Exists(Path.Combine(root, "goals", piece + ".md")))
+                    | _ -> None
+                if not waived then
+                    match validEntry with
+                    | None -> report findings "SCRAPE.list-format" relative 1 "file is not a supported exact list format and carries no waiver"
+                    | Some valid ->
+                        for number, piece in HarnessList.read (HarnessList.file root relative) |> List.indexed do
+                            if not (valid piece) then report findings "SCRAPE.list-format" relative (number + 1) (sprintf "invalid exact list entry '%s'" piece)
 
-                if waived then
-                    ()
-                elif String.Equals(name, "dotnet10-sdk.txt", StringComparison.Ordinal) then
-                    for index, raw in Array.indexed lines do
-                        let piece = raw.Trim()
+    type private DocRows =
+        { Rows: Map<string, (int * Set<string>) list>
+          Anchors: Set<string> }
 
-                        if piece.Length > 0 then
-                            match Version.TryParse(piece) with
-                            | true, version when String.Equals(version.ToString(), piece, StringComparison.Ordinal) -> ()
-                            | _ ->
-                                findings.Add
-                                    { Rule = "SCRAPE.list-format"
-                                      Path = relative
-                                      Line = index + 1
-                                      Message = sprintf "invalid SDK version entry '%s'" piece }
-                elif String.Equals(name, "evidence-frozen.txt", StringComparison.Ordinal) then
-                    for index, raw in Array.indexed lines do
-                        let piece = raw.Trim()
-
-                        if piece.Length > 0 then
-                            if piece.StartsWith("#", StringComparison.Ordinal) then
-                                findings.Add
-                                    { Rule = "SCRAPE.list-format"
-                                      Path = relative
-                                      Line = index + 1
-                                      Message = "list files hold no comment lines" }
-                            elif not (File.Exists(Path.Combine(root, "goals", piece + ".md"))) then
-                                findings.Add
-                                    { Rule = "SCRAPE.list-format"
-                                      Path = relative
-                                      Line = index + 1
-                                      Message = sprintf "frozen goal '%s' has no goal file" piece }
-                else
-                    findings.Add
-                        { Rule = "SCRAPE.list-format"
-                          Path = relative
-                          Line = 1
-                          Message = "list file is not a supported exact list format and carries no waiver" }
-
-    let checkRuleDocs (root: string) (primitives: PrimitiveEntry list) (findings: ResizeArray<RuleFinding>) : unit =
+    let private readRuleDocs (root: string) (fixture: bool) findings =
         let agentsPath = Path.Combine(root, "AGENTS.md")
-        let designPath = Path.Combine(root, "docs", "design", "harness-and-ci.md")
-
-        if File.Exists agentsPath then
-            let text = File.ReadAllText agentsPath
-            let pipeline = MarkdownPipelineBuilder().UsePipeTables().Build()
-            let document = Markdown.Parse(text, pipeline)
-            let root : MarkdownObject = document
-
+        let fullDesignPath = Path.Combine(root, designPath)
+        if File.Exists agentsPath || not fixture then
             let hasLink =
-                MarkdownObjectExtensions.Descendants<LinkInline>(root)
-                |> Seq.exists (fun link ->
-                    let url = link.Url
-                    not (isNull url) && url.Contains("harness-and-ci.md#parser-rule", StringComparison.Ordinal))
+                File.Exists agentsPath
+                && (fromMarkdown agentsPath |> descendants<LinkInline> |> Seq.exists (fun link -> not link.IsImage && link.Url = "docs/design/harness-and-ci.md#parser-rule"))
+            if not hasLink then report findings "SCRAPE.rule-doc" "AGENTS.md" 0 "AGENTS.md must link docs/design/harness-and-ci.md#parser-rule"
 
-            if not hasLink then
-                findings.Add
-                    { Rule = "SCRAPE.rule-doc"
-                      Path = "AGENTS.md"
-                      Line = 0
-                      Message = "AGENTS.md must link docs/design/harness-and-ci.md#parser-rule" }
-
-        if File.Exists designPath then
-            let text = File.ReadAllText designPath
-            let pipeline = MarkdownPipelineBuilder().UsePipeTables().Build()
-            let document = Markdown.Parse(text, pipeline)
-            let root : MarkdownObject = document
-            let rows = HashSet<string>(StringComparer.Ordinal)
-            let sectionStart = text.IndexOf("## Parser rule", StringComparison.Ordinal)
-            let sectionEnd =
-                if sectionStart < 0 then
-                    -1
-                else
-                    let nextHeading = text.IndexOf("\n## ", sectionStart + 1, StringComparison.Ordinal)
-                    if nextHeading < 0 then text.Length else nextHeading
-
-            if sectionStart >= 0 then
-                for row in MarkdownObjectExtensions.Descendants<Markdig.Extensions.Tables.TableRow>(root) do
-                    let offset = row.Span.Start
-
-                    if offset >= sectionStart && offset < sectionEnd then
-                        let cells =
-                            MarkdownObjectExtensions.Descendants<Markdig.Extensions.Tables.TableCell>(row :> MarkdownObject)
-                            |> Seq.toList
-
-                        match cells with
-                        | cell :: _ ->
-                            for code in MarkdownObjectExtensions.Descendants<CodeInline>(cell :> MarkdownObject) do
-                                let name = code.Content
-
-                                if
-                                    name.Contains(".", StringComparison.Ordinal)
-                                    && not (name.Contains("/", StringComparison.Ordinal))
-                                    && not (name.EndsWith(".fs", StringComparison.Ordinal))
-                                    && not (name.EndsWith(".fsx", StringComparison.Ordinal))
-                                    && not (name.EndsWith(".md", StringComparison.Ordinal))
-                                    && not (name.EndsWith(".json", StringComparison.Ordinal))
-                                    && not (name.EndsWith(".txt", StringComparison.Ordinal))
-                                then
-                                    rows.Add name |> ignore
-                        | [] -> ()
-
-            for primitive in primitives do
-                if not (rows.Contains primitive.Binding) then
-                    findings.Add
-                        { Rule = "SCRAPE.primitive-doc"
-                          Path = "docs/design/harness-and-ci.md"
-                          Line = 0
-                          Message = sprintf "primitive %s has no parser-rule table row" primitive.Binding }
-
-                    findings.Add
-                        { Rule = "SCRAPE.primitive-new"
-                          Path = "docs/design/harness-and-ci.md"
-                          Line = 0
-                          Message = sprintf "primitive %s has no documented parser-rule row" primitive.Binding }
-
-            for row in rows do
-                if not (primitives |> List.exists (fun primitive -> String.Equals(primitive.Binding, row, StringComparison.Ordinal))) then
-                    findings.Add
-                        { Rule = "SCRAPE.primitive-removed-doc"
-                          Path = "docs/design/harness-and-ci.md"
-                          Line = 0
-                          Message = sprintf "parser-rule row %s has no primitive entry" row }
-
-    let parsePrimitiveElement (root: JsonElement) : PrimitiveEntry list =
-        [ for item in jsonArray "primitives" root do
-              { Binding = JsonRead.stringOr "binding" "" item
-                Signature = JsonRead.stringOr "signature" "" item
-                Callers = JsonRead.stringArray "callers" item
-                Kind = JsonRead.stringOr "kind" "" item
-                Delimiters = JsonRead.stringArray "delimiters" item
-                Reason = JsonRead.stringOr "reason" "" item
-                Decision = JsonRead.stringOr "decision" "" item
-                MustFail = JsonRead.stringProperty "mustFail" item } ]
-
-    let parseWaiverElement (root: JsonElement) : WaiverEntry list =
-        [ for item in jsonArray "waivers" root do
-              let uses =
-                  match JsonRead.tryProperty "uses" item with
-                  | Some value when value.ValueKind = JsonValueKind.Object ->
-                      [ for property in value.EnumerateObject() do
-                            let count =
-                                if property.Value.ValueKind = JsonValueKind.Number then
-                                    match property.Value.TryGetInt32() with
-                                    | true, parsed -> parsed
-                                    | _ -> 0
-                                else
-                                    0
-
-                            yield property.Name, count ]
-                  | _ -> []
-
-              { Module = JsonRead.stringOr "module" "" item
-                Kind = JsonRead.stringOr "kind" "" item
-                Channel = JsonRead.stringProperty "channel" item
-                File = JsonRead.stringProperty "file" item
-                Member = JsonRead.stringProperty "member" item
-                Until = JsonRead.stringOr "until" "" item
-                Reason = JsonRead.stringOr "reason" "" item
-                Decision = JsonRead.stringOr "decision" "" item
-                Uses = uses } ]
-
-    let baseDocument (root: string) (name: string) : string option =
-        let local = Path.Combine(root, ".harness", "base", name)
-
-        if File.Exists local then
-            Some(File.ReadAllText local)
+        if not (File.Exists fullDesignPath) then
+            if not fixture then report findings "SCRAPE.rule-doc" designPath 0 "parser-rule design document is missing"
+            None
         else
-            match Environment.GetEnvironmentVariable "GHCP_EVIDENCE_BASE" with
-            | null
-            | "" -> None
-            | baseRef ->
-                try
-                    let info = Diagnostics.ProcessStartInfo("git")
-                    info.WorkingDirectory <- root
-                    info.RedirectStandardOutput <- true
-                    info.RedirectStandardError <- true
-                    info.UseShellExecute <- false
-                    info.ArgumentList.Add "show"
-                    info.ArgumentList.Add(baseRef + ":.harness/" + name)
-                    use child = Diagnostics.Process.Start info
+            let section =
+                fromMarkdown fullDesignPath
+                |> Seq.skipWhile (function :? HeadingBlock as heading -> not (headingIsParserRule heading) | _ -> true)
+                |> Seq.indexed
+                |> Seq.takeWhile (function 0, _ -> true | _, (:? HeadingBlock as heading) -> heading.Level > 2 | _ -> true)
+                |> Seq.map snd
+                |> Seq.toList
+            if section.IsEmpty then report findings "SCRAPE.rule-doc" designPath 0 "parser-rule heading is missing"
 
-                    if isNull child then
-                        None
-                    else
-                        let text = child.StandardOutput.ReadToEnd()
+            let rows =
+                [ for block in section do
+                      match block with
+                      | :? Table as table when table.Count > 0 ->
+                          match table.[0] with
+                          | :? TableRow as header when header.IsHeader && header.Count > 0 &&
+                                                         (descendants<LiteralInline> header.[0] |> Seq.map (fun text -> text.Content.ToString()) |> Seq.toList) = ["Primitive"] ->
+                              for row in table |> descendants<TableRow> do
+                                  if not row.IsHeader && row.Count > 0 then
+                                      match descendants<CodeInline> row.[0] |> Seq.toList with
+                                      | [code] -> yield code.Content, (row.Line + 1, blockAnchors row |> Set.ofSeq)
+                                      | _ -> report findings "SCRAPE.primitive-doc" designPath (row.Line + 1) "primitive row must name exactly one binding in its first cell"
+                          | _ -> ()
+                      | _ -> () ]
+                |> List.groupBy fst
+                |> List.map (fun (name, entries) -> name, List.map snd entries)
+                |> Map.ofList
+            let anchors = section |> Seq.collect blockAnchors |> Seq.toList
+            if not section.IsEmpty && not (List.contains "parser-rule" anchors) then
+                report findings "SCRAPE.rule-doc" designPath 0 "parser-rule heading has no parser-rule anchor"
+            for anchor, count in List.countBy id anchors do
+                if count > 1 then report findings "SCRAPE.primitive-doc" designPath 0 (sprintf "parser-rule section repeats anchor %s" anchor)
+            Some { Rows = rows; Anchors = Set.ofList anchors }
 
-                        if child.WaitForExit(5000) && child.ExitCode = 0 then Some text else None
-                with _ ->
-                    None
+    let private waiverKey (waiver: WaiverEntry) = waiver.Module, waiver.Channel, waiver.File, waiver.Member
 
-    let waiverKey (waiver: WaiverEntry) : string * string * string * string =
-        waiver.Module,
-        Option.defaultValue "" waiver.Channel,
-        Option.defaultValue "" waiver.File,
-        Option.defaultValue "" waiver.Member
+    let runChecks root (plan: ScanPlan) (primitives: PrimitiveEntry list) (planned: PlannedEntry list) (waivers: WaiverEntry list) findings =
+        let emit rule path message = report findings rule path 0 message
+        let readBase path property parser = registry findings "SCAN.host" path property parser (Map.tryFind (Path.GetFileName path) plan.ScrapeBase)
+        let basePrimitives = readBase primitivePath "primitives" parsePrimitive
+        let basePlanned = readBase plannedPath "planned" parsePlanned
+        let baseWaivers = readBase waiverPath "waivers" parseWaiver
+        let docs = readRuleDocs root plan.FixtureMode findings
+        let caseNames = Set.ofList plan.SelfTestCases
 
-    let runChecks
-        (root: string)
-        (plan: ScanPlan)
-        (primitives: PrimitiveEntry list)
-        (planned: (string * string * string list) list)
-        (waivers: WaiverEntry list)
-        (findings: ResizeArray<RuleFinding>)
-        (uses: UseRecord list)
-        : unit =
-        let basePrimitives =
-            baseDocument root "parser-primitives.json"
-            |> Option.map (fun text ->
-                use doc = JsonDocument.Parse text
-                parsePrimitiveElement doc.RootElement)
+        let anchors = docs |> Option.map (fun doc -> doc.Anchors)
+        let validReason reason decision =
+            not (String.IsNullOrWhiteSpace reason || String.IsNullOrWhiteSpace decision)
+            && (anchors |> Option.forall (Set.contains decision))
 
-        let baseWaivers =
-            baseDocument root "scrape-waivers.json"
-            |> Option.map (fun text ->
-                use doc = JsonDocument.Parse text
-                parseWaiverElement doc.RootElement)
+        let rejectDuplicate rule path key items =
+            for name, count in List.countBy key items do
+                if count > 1 then emit rule path (sprintf "duplicate registry entry %A" name)
+        rejectDuplicate "SCRAPE.primitive-new" primitivePath (fun (e: PrimitiveEntry) -> e.Binding) primitives
+        rejectDuplicate "SCRAPE.primitive-planned" plannedPath (fun (e: PlannedEntry) -> e.Binding) planned
+        rejectDuplicate "SCRAPE.waiver-new" waiverPath waiverKey waivers
 
-        let plannedBindings = planned |> List.map (fun (binding, _, _) -> binding) |> Set.ofList
-        let designPath = Path.Combine(root, "docs", "design", "harness-and-ci.md")
-        let designText = if File.Exists designPath then File.ReadAllText designPath else ""
+        if basePrimitives.IsNone && not plan.FixtureMode then
+            let producers, exact = primitives |> List.partition (fun p -> p.Kind = "producer")
+            if producers.Length > 11 || exact.Length > 21 then
+                emit "SCRAPE.primitive-new" primitivePath "initial producer or exact/path primitive cap exceeded"
 
-        let hasAnchor (anchor: string) =
-            String.IsNullOrEmpty designText
-            || designText.Contains("id=\"" + anchor + "\"", StringComparison.Ordinal)
-            || designText.Contains("id='" + anchor + "'", StringComparison.Ordinal)
+        let documented (entry: PrimitiveEntry) =
+            match docs with
+            | None when plan.FixtureMode -> true
+            | None -> false
+            | Some doc ->
+                match doc.Rows.TryFind entry.Binding with
+                | Some [_, rowAnchors] -> rowAnchors.Contains entry.Decision
+                | _ -> false
 
-        for primitive in primitives do
-            if String.IsNullOrWhiteSpace primitive.Reason || String.IsNullOrWhiteSpace primitive.Decision then
-                findings.Add
-                    { Rule = "SCRAPE.waiver-reason"
-                      Path = primitivePath
-                      Line = 0
-                      Message = sprintf "primitive %s lacks a reason or decision anchor" primitive.Binding }
-            elif not (hasAnchor primitive.Decision) then
-                findings.Add
-                    { Rule = "SCRAPE.waiver-reason"
-                      Path = primitivePath
-                      Line = 0
-                      Message = sprintf "primitive %s decision '%s' names no parser-rule anchor" primitive.Binding primitive.Decision }
-
-            if primitive.MustFail.IsNone || String.IsNullOrWhiteSpace (Option.defaultValue "" primitive.MustFail) then
-                findings.Add
-                    { Rule = "SCRAPE.primitive-new"
-                      Path = primitivePath
-                      Line = 0
-                      Message = sprintf "primitive %s has no mustFail self-test case" primitive.Binding }
-
-            match basePrimitives with
-            | Some baseEntries ->
-                if not (baseEntries |> List.exists (fun entry -> String.Equals(entry.Binding, primitive.Binding, StringComparison.Ordinal))) then
-                    if not (plannedBindings.Contains primitive.Binding) then
-                        findings.Add
-                            { Rule = "SCRAPE.primitive-new"
-                              Path = primitivePath
-                              Line = 0
-                              Message = sprintf "primitive %s is absent from the reviewed base and is not planned" primitive.Binding }
-
-                    match planned |> List.tryFind (fun (binding, _, _) -> String.Equals(binding, primitive.Binding, StringComparison.Ordinal)) with
-                    | Some(_, goal, _) when not (goal = "0002e" || goal = "0002f") || isGoalDone root goal ->
-                        findings.Add
-                            { Rule = "SCRAPE.primitive-new"
-                              Path = plannedPath
-                              Line = 0
-                              Message = sprintf "primitive %s is planned for an invalid or completed lane %s" primitive.Binding goal }
-                    | _ -> ()
-
-                match baseEntries |> List.tryFind (fun entry -> String.Equals(entry.Binding, primitive.Binding, StringComparison.Ordinal)) with
-                | Some baseEntry ->
-                    let plannedCallers =
-                        planned
-                        |> List.tryFind (fun (binding, _, _) -> String.Equals(binding, primitive.Binding, StringComparison.Ordinal))
-                        |> Option.map (fun (_, _, callers) -> callers)
-                        |> Option.defaultValue []
-                    let addedCallers =
-                        primitive.Callers
-                        |> List.filter (fun caller ->
-                            not (List.contains caller baseEntry.Callers)
-                            && not (List.contains caller plannedCallers))
-
-                    if
-                        not addedCallers.IsEmpty
-                        || primitive.Signature <> baseEntry.Signature
-                        || primitive.Kind <> baseEntry.Kind
-                        || primitive.Delimiters <> baseEntry.Delimiters
-                    then
-                        findings.Add
-                            { Rule = "SCRAPE.primitive-widened"
-                              Path = primitivePath
-                              Line = 0
-                              Message = sprintf "primitive %s widened beyond its reviewed base entry" primitive.Binding }
-                | None -> ()
-            | None ->
-                ()
-
-        for binding, goal, _ in planned do
-            if not (goalExists root goal) || isGoalDone root goal then
-                findings.Add
-                    { Rule = "SCRAPE.primitive-planned"
-                      Path = plannedPath
-                      Line = 0
-                      Message = sprintf "planned primitive %s names an unknown or completed goal %s" binding goal }
-
-        for waiver in waivers do
-            if String.IsNullOrWhiteSpace waiver.Reason || String.IsNullOrWhiteSpace waiver.Decision then
-                findings.Add
-                    { Rule = "SCRAPE.waiver-reason"
-                      Path = waiverPath
-                      Line = 0
-                      Message = "temporary waiver lacks a reason or decision anchor" }
-            elif not (hasAnchor waiver.Decision) then
-                findings.Add
-                    { Rule = "SCRAPE.waiver-reason"
-                      Path = waiverPath
-                      Line = 0
-                      Message = sprintf "waiver decision '%s' names no parser-rule anchor" waiver.Decision }
-
-            if String.IsNullOrWhiteSpace waiver.Until || not (goalExists root waiver.Until) then
-                findings.Add
-                    { Rule = "SCRAPE.waiver-until"
-                      Path = waiverPath
-                      Line = 0
-                      Message = sprintf "%s waiver names no existing goal %s" waiver.Module waiver.Until }
-            elif isGoalDone root waiver.Until then
-                findings.Add
-                    { Rule = "SCRAPE.waiver-expired"
-                      Path = waiverPath
-                      Line = 0
-                      Message = sprintf "%s waiver is expired because goal %s is Done" waiver.Module waiver.Until }
-
-            match baseWaivers with
-            | Some baseEntries ->
-                let key = waiverKey waiver
-
-                match baseEntries |> List.tryFind (fun entry -> waiverKey entry = key) with
-                | None ->
-                    findings.Add
-                        { Rule = "SCRAPE.waiver-new"
-                          Path = waiverPath
-                          Line = 0
-                          Message = sprintf "waiver for %s is absent from the base" waiver.Module }
-                | Some baseEntry ->
-                    if baseEntry.Until <> waiver.Until then
-                        findings.Add
-                            { Rule = "SCRAPE.waiver-until"
-                              Path = waiverPath
-                              Line = 0
-                              Message = sprintf "waiver for %s retargets until %s from %s" waiver.Module waiver.Until baseEntry.Until }
-
-                    for api, budget in waiver.Uses do
-                        let baseBudget = baseEntry.Uses |> List.tryFind (fun (name, _) -> name = api) |> Option.map snd
-
-                        if baseBudget.IsSome && budget > baseBudget.Value then
-                            findings.Add
-                                { Rule = "SCRAPE.waiver-grew"
-                                  Path = waiverPath
-                                  Line = 0
-                                  Message = sprintf "waiver for %s raises %s from %d to %d" waiver.Module api baseBudget.Value budget }
+        for entry in primitives do
+            let binding = entry.Binding
+            let previous = basePrimitives |> Option.bind (List.tryFind (fun previous -> previous.Binding = binding))
+            let authorized = basePlanned |> Option.bind (List.tryFind (fun candidate -> candidate.Binding = binding))
+            let hasCase = entry.MustFail |> Option.exists caseNames.Contains
+            let hasRow = documented entry
+            if entry.Kind <> "exact" && entry.Kind <> "path" && entry.Kind <> "producer" then
+                emit "SCRAPE.primitive-new" primitivePath (sprintf "primitive %s names an unknown kind" binding)
+            if not (validReason entry.Reason entry.Decision) || not hasRow then
+                emit "SCRAPE.waiver-reason" primitivePath (sprintf "primitive %s lacks a reason or its decision names no parser-rule row anchor" binding)
+            if not hasRow then emit "SCRAPE.primitive-doc" designPath (sprintf "primitive %s must have exactly one parser-rule row with its decision anchor" binding)
+            if not hasCase then emit "SCRAPE.primitive-new" primitivePath (sprintf "primitive %s names no registered mustFail self-test case" binding)
+            match previous with
+            | Some old ->
+                let addedCallers = Set.difference (Set.ofList entry.Callers) (Set.ofList old.Callers)
+                let allowedCallers = authorized |> Option.map (fun x -> Set.ofList x.AddCallers) |> Option.defaultValue Set.empty
+                let changedDelimiters = entry.Delimiters <> old.Delimiters
+                let allowedDelimiters = authorized |> Option.bind (fun x -> x.Delimiters) = Some entry.Delimiters
+                if not (Set.isSubset addedCallers allowedCallers) || (changedDelimiters && not allowedDelimiters)
+                   || entry.Signature <> old.Signature || entry.Kind <> old.Kind then
+                    emit "SCRAPE.primitive-widened" primitivePath (sprintf "primitive %s widened beyond its reviewed base entry" binding)
+                elif (not addedCallers.IsEmpty || changedDelimiters) && (planned |> List.exists (fun p -> p.Binding = binding)) then
+                    emit "SCRAPE.primitive-planned" plannedPath (sprintf "applied planned entry for %s must be removed" binding)
+            | None when basePrimitives.IsSome ->
+                if not (authorized |> Option.exists (fun item -> item.AddCallers.IsEmpty && (item.Goal = "0002e" || item.Goal = "0002f") && goalExists root item.Goal)) || not hasRow || not hasCase then
+                    emit "SCRAPE.primitive-new" primitivePath (sprintf "primitive %s has no reviewed planned addition, doc row or registered mustFail case" binding)
+                elif planned |> List.exists (fun p -> p.Binding = binding) then
+                    emit "SCRAPE.primitive-planned" plannedPath (sprintf "applied planned entry for %s must be removed" binding)
+            | None when not hasRow -> emit "SCRAPE.primitive-new" designPath (sprintf "primitive %s has no documented parser-rule row" binding)
             | None -> ()
 
-            if waiver.Channel = Some "list-format" then
-                match waiver.File with
-                | Some file when not (File.Exists(Path.Combine(root, file))) ->
-                    findings.Add
-                        { Rule = "SCRAPE.waiver-stale"
-                          Path = waiverPath
-                          Line = 0
-                          Message = sprintf "list-format waiver for %s names a missing file" file }
-                | _ -> ()
+        match docs with
+        | Some doc ->
+            for KeyValue(binding, rows) in doc.Rows do
+                if not (primitives |> List.exists (fun entry -> entry.Binding = binding)) then
+                    for line, _ in rows do report findings "SCRAPE.primitive-removed-doc" designPath line (sprintf "parser-rule row %s has no primitive entry" binding)
+        | None -> ()
 
-        for record in uses do
-            match record.Primitive, record.Range with
-            | Some binding, Some(startLine, endLine) when record.Api.StartsWith("System.Text.RegularExpressions", StringComparison.Ordinal) ->
-                let path = Path.Combine(root, record.Path)
+        for entry in planned do
+            if (entry.Goal <> "0002e" && entry.Goal <> "0002f") || not (goalExists root entry.Goal) || isGoalDone root entry.Goal then
+                emit "SCRAPE.primitive-planned" plannedPath (sprintf "planned primitive %s names an unknown or completed goal %s" entry.Binding entry.Goal)
+            if (basePrimitives.IsSome || basePlanned.IsSome) && not (basePlanned |> Option.exists (List.contains entry)) then
+                emit "SCRAPE.primitive-planned" plannedPath (sprintf "planned entry for %s grows beyond the reviewed base" entry.Binding)
 
-                if File.Exists path then
-                    let lines = File.ReadAllLines path
-                    let hasComment =
-                        [ max 0 (startLine - 1) .. min (lines.Length - 1) (endLine - 1) ]
-                        |> List.exists (fun index -> lines.[index].Contains("//", StringComparison.Ordinal))
-
-                    if not hasComment then
-                        findings.Add
-                            { Rule = "SCRAPE.regex-comment"
-                              Path = record.Path
-                              Line = record.Line
-                              Message = sprintf "primitive %s uses regex without a comment explaining why" binding }
-            | _ -> ()
-
+        for waiver in waivers do
+            let label =
+                match waiver.Channel with
+                | Some "list-format" -> defaultArg waiver.File "list-format"
+                | Some "rs0030" -> defaultArg waiver.Member "rs0030"
+                | _ -> waiver.Module
+            let validKey =
+                match waiver.Channel with
+                | None -> waiver.Module <> "" && waiver.File.IsNone && waiver.Member.IsNone
+                | Some "list-format" -> waiver.Module = "" && (waiver.File |> Option.exists (fun f -> f = ".harness/" + Path.GetFileName f)) && waiver.Member.IsNone && waiver.Uses.IsEmpty
+                | Some "rs0030" -> waiver.Module = "" && waiver.File.IsNone && (waiver.Member |> Option.exists (String.IsNullOrWhiteSpace >> not)) && waiver.Uses.IsEmpty
+                | _ -> false
+            if waiver.Kind <> "temporary" || not validKey || not (validReason waiver.Reason waiver.Decision) then
+                emit "SCRAPE.waiver-reason" waiverPath (sprintf "waiver for %s lacks a valid entry, reason or parser-rule decision anchor" label)
+            if not (goalExists root waiver.Until) then
+                emit "SCRAPE.waiver-until" waiverPath (sprintf "waiver for %s names no existing goal %s" label waiver.Until)
+            elif isGoalDone root waiver.Until then
+                emit "SCRAPE.waiver-expired" waiverPath (sprintf "waiver for %s is expired because goal %s is Done" label waiver.Until)
+            match baseWaivers with
+            | Some previous ->
+                match previous |> List.tryFind (fun entry -> waiverKey entry = waiverKey waiver) with
+                | None -> emit "SCRAPE.waiver-new" waiverPath (sprintf "waiver for %s is absent from the base" label)
+                | Some old ->
+                    if old.Until <> waiver.Until then emit "SCRAPE.waiver-until" waiverPath (sprintf "waiver for %s retargets until %s from %s" label waiver.Until old.Until)
+                    for KeyValue(api, budget) in waiver.Uses do
+                        match old.Uses.TryFind api with
+                        | None -> emit "SCRAPE.waiver-new" waiverPath (sprintf "waiver for %s adds API %s absent from the base" label api)
+                        | Some previousBudget when budget > previousBudget ->
+                            emit "SCRAPE.waiver-grew" waiverPath (sprintf "waiver for %s raises %s from %d to %d" label api previousBudget budget)
+                        | _ -> ()
+            | None -> ()
+            if waiver.Channel = Some "list-format" && not (waiver.File |> Option.exists (fun file -> File.Exists(Path.Combine(root, file)))) then
+                emit "SCRAPE.waiver-stale" waiverPath (sprintf "list-format waiver for %s names a missing file" label)

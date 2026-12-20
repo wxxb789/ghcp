@@ -105,5 +105,23 @@ module GuardRegistry =
         if guard = "filetype-guard" then
             FileTypeGuard.scanPaths(Repo.treeFiles root)
             |> List.map (fun finding -> ofNaming finding.Rule finding.Path finding.Line finding.Message)
+        elif guard = "lockfile-guard" then
+            // Restore must not create assets inside the committed input tree. The isolated tree uses
+            // the same SDK pin as the real gate, not whichever SDK happens to be installed globally.
+            let temp = IO.Directory.CreateTempSubdirectory("ghcp-lockfile-fixture-").FullName
+
+            try
+                for path in Repo.treeFiles root do
+                    let target = IO.Path.Combine(temp, path)
+                    IO.Directory.CreateDirectory(Repo.parentDirectory target) |> ignore
+                    IO.File.Copy(IO.Path.Combine(root, path), target)
+
+                let sdk = IO.Path.Combine(temp, "global.json")
+                if not (IO.File.Exists sdk) then
+                    IO.File.Copy(IO.Path.Combine(Repo.repoRoot (), "global.json"), sdk)
+
+                scan temp guard
+            finally
+                IO.Directory.Delete(temp, recursive = true)
         else
             scan root guard

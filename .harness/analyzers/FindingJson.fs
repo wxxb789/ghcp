@@ -15,6 +15,8 @@ type RuleFinding =
 type HostInfo =
     { Roslyn: string
       RoslynPath: string
+      RoslynCSharp: string
+      RoslynCSharpPath: string
       Fcs: string
       FcsPath: string
       Sdk: string
@@ -82,6 +84,8 @@ module JsonWrite =
         writer.WriteStartObject("host")
         writer.WriteString("roslyn", host.Roslyn)
         writer.WriteString("roslynPath", host.RoslynPath)
+        writer.WriteString("roslynCSharp", host.RoslynCSharp)
+        writer.WriteString("roslynCSharpPath", host.RoslynCSharpPath)
         writer.WriteString("fcs", host.Fcs)
         writer.WriteString("fcsPath", host.FcsPath)
         writer.WriteString("sdk", host.Sdk)
@@ -123,7 +127,7 @@ module RuleLocation =
     let lineOfLocation (location: Location) : int =
         let span = location.GetLineSpan()
 
-        if span.StartLinePosition.Line >= 0 then
+        if span.IsValid then
             span.StartLinePosition.Line + 1
         else
             0

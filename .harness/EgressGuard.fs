@@ -3,9 +3,9 @@ namespace Ghcp.Harness
 module EgressGuard =
 
     open System
+    open System.Collections.Generic
     open System.IO
-    open System.Xml
-    open System.Xml.Linq
+    open AnalyzerHostSupport
 
     type EgressFinding =
         { Rule: string
@@ -13,122 +13,84 @@ module EgressGuard =
           Line: int
           Message: string }
 
-    [<Literal>]
-    let private DetectorProject = "tests/Ghcp.TestEgress/Ghcp.TestEgress.csproj"
-
-    [<Literal>]
-    let private TUnitPackage = "TUnit"
-
-    let private pathComparison =
-        if OperatingSystem.IsWindows() || OperatingSystem.IsMacOS() then
-            StringComparison.OrdinalIgnoreCase
-        else
-            StringComparison.Ordinal
-
-    let private elementIs (name: string) (element: XElement) : bool =
-        String.Equals(element.Name.LocalName, name, StringComparison.OrdinalIgnoreCase)
-
-    let private attributeValue (element: XElement) (name: string) : string option =
-        element.Attributes()
-        |> Seq.tryFind (fun attribute ->
-            String.Equals(attribute.Name.LocalName, name, StringComparison.OrdinalIgnoreCase))
-        |> Option.map (fun attribute -> attribute.Value)
-
-    let private lineOf (node: XObject) : int =
-        match node with
-        | :? XElement as element ->
-            let info = element :> IXmlLineInfo
-            if info.HasLineInfo() then info.LineNumber else 0
-        | :? XAttribute as attribute ->
-            let info = attribute :> IXmlLineInfo
-            if info.HasLineInfo() then info.LineNumber else 0
-        | _ -> 0
-
-    let private loadXml (path: string) : XDocument option =
-        try
-            Some(XDocument.Load(path, LoadOptions.SetLineInfo))
-        with _ ->
-            None
-
-    let private resolvePath (baseDirectory: string) (includeValue: string) : string option =
-        try
-            Some(Path.GetFullPath(Path.Combine(baseDirectory, includeValue)))
-        with _ ->
-            None
-
-    /// The hook-discovery fallback compiles the detector sources into every test project instead of
-    /// referencing the project: a `Compile` item in `tests/Directory.Build.targets` resolving under
-    /// `tests/Ghcp.TestEgress/` satisfies the rule.
-    let private fallbackApplies (root: string) : bool =
-        let path = Path.Combine(root, "tests", "Directory.Build.targets")
-
-        if not (File.Exists path) then
-            false
-        else
-            match loadXml path with
-            | None -> false
-            | Some document ->
-                let targetsDirectory = Path.GetFullPath(Path.Combine(root, "tests"))
-                let detectorDirectory = Path.GetFullPath(Path.Combine(root, "tests", "Ghcp.TestEgress"))
-
-                document.Descendants()
-                |> Seq.exists (fun element ->
-                    elementIs "Compile" element
-                    && match attributeValue element "Include" with
-                       | Some includeValue ->
-                           match resolvePath targetsDirectory includeValue with
-                           | Some resolved ->
-                               PathText.isUnder (RepoPath.wrap detectorDirectory) (RepoPath.wrap resolved)
-                           | None -> false
-                       | None -> false)
-
-    let private referencesDetector (root: string) (document: XDocument) (projectDirectory: string) : bool =
-        let detectorFull = Path.GetFullPath(Path.Combine(root, "tests", "Ghcp.TestEgress", "Ghcp.TestEgress.csproj"))
-
-        document.Descendants()
-        |> Seq.exists (fun element ->
-            elementIs "ProjectReference" element
-            && match attributeValue element "Include" with
-               | Some includeValue ->
-                   match resolvePath projectDirectory includeValue with
-                   | Some resolved -> String.Equals(resolved, detectorFull, pathComparison)
-                   | None -> false
-               | None -> false)
-
-    let private tunitReference (document: XDocument) : XElement option =
-        document.Descendants()
-        |> Seq.tryFind (fun element ->
-            elementIs "PackageReference" element
-            && match attributeValue element "Include" with
-               | Some identity -> String.Equals(identity, TUnitPackage, StringComparison.OrdinalIgnoreCase)
-               | None -> false)
+    let private detectorProject = "tests/Ghcp.TestEgress/Ghcp.TestEgress.csproj"
 
     let scan (root: string) : EgressFinding list =
         let root = Path.GetFullPath root
-        let findings = ResizeArray<EgressFinding>()
-        let fallback = fallbackApplies root
+        let fixture = Repo.tryFindRootFrom root <> Some root
+        let evaluate = if fixture then evaluateMsBuildWithoutRestore else evaluateMsBuild
+        let pathComparer =
+            if OperatingSystem.IsWindows() || OperatingSystem.IsMacOS() then StringComparer.OrdinalIgnoreCase
+            else StringComparer.Ordinal
+        let detector = Path.GetFullPath(detectorProject, root)
+        let detectorDirectory = Path.GetDirectoryName detector
+        let targets = Path.Combine(root, "tests", "Directory.Build.targets")
+        let detectorInputs = Dictionary<(string * string) list, Result<MsBuildItem list, string>>()
+
+        let requiredFor globals =
+            match detectorInputs.TryGetValue globals with
+            | true, cached -> cached
+            | _ ->
+                let required =
+                    evaluate root detectorProject globals [] [ "Compile" ]
+                    |> Result.map (fun inputs -> inputs.Items.["Compile"])
+                detectorInputs.Add(globals, required)
+                required
+
+        let fallbackApplies (globals: (string * string) list) (compile: MsBuildItem list) =
+            if not (File.Exists targets && File.Exists detector) then
+                Ok false
+            else
+                requiredFor globals
+                |> Result.map (fun required ->
+                    let actual = HashSet<string>(pathComparer)
+
+                    for item in compile do
+                        match item.FullPath, item.DefiningProjectFullPath with
+                        | Some path, Some definingProject when pathComparer.Equals(definingProject, targets) ->
+                            actual.Add path |> ignore
+                        | _ -> ()
+
+                    not required.IsEmpty
+                    && (required |> List.forall (fun item ->
+                        match item.FullPath with
+                        | Some path ->
+                            PathText.isUnder (RepoPath.wrap detectorDirectory) (RepoPath.wrap path)
+                            && File.Exists path && actual.Contains path
+                        | None -> false)))
+
         let projects = Repo.enumerateSourceFiles root [ "tests" ] [ ".csproj" ]
 
-        for relativePath in projects do
-            if not (String.Equals(relativePath, DetectorProject, StringComparison.OrdinalIgnoreCase)) then
-                let fullPath = Path.Combine(root, relativePath)
+        [ for path in projects do
+              if not (pathComparer.Equals(Path.GetFullPath(path, root), detector)) then
+                  let errors = ResizeArray<string>()
+                  let missing = ResizeArray<string>()
 
-                match loadXml fullPath with
-                | None -> ()
-                | Some document ->
-                    match tunitReference document with
-                    | Some element ->
-                        let projectDirectory = Repo.parentDirectory fullPath
+                  for configuration, rid in tier1Matrix do
+                      let globals = [ "Configuration", configuration; "RuntimeIdentifier", rid ]
+                      let context = configuration + "/" + rid
+                      match evaluate root path globals [] [ "PackageReference"; "ProjectReference"; "Compile" ] with
+                      | Error reason -> errors.Add(context + ": " + reason)
+                      | Ok evaluation ->
+                          let isTUnit (item: MsBuildItem) = String.Equals(item.Identity, "TUnit", StringComparison.OrdinalIgnoreCase)
+                          if evaluation.Items.["PackageReference"] |> List.exists isTUnit then
+                              let hasReference =
+                                  File.Exists detector
+                                  && (evaluation.Items.["ProjectReference"] |> List.exists (fun item ->
+                                      let buildsOutput =
+                                          item.ReferenceOutputAssembly
+                                          |> Option.forall (fun value -> not (String.Equals(value, "false", StringComparison.OrdinalIgnoreCase)))
+                                      buildsOutput && (item.FullPath |> Option.exists (fun fullPath -> pathComparer.Equals(fullPath, detector)))))
 
-                        if not fallback && not (referencesDetector root document projectDirectory) then
-                            findings.Add
-                                { Rule = "EGRESS.detector-missing"
-                                  Path = relativePath
-                                  Line = lineOf element
-                                  Message =
-                                    "test project references TUnit but not tests/Ghcp.TestEgress, so the detector hooks never load" }
-                    | None -> ()
+                              if not hasReference then
+                                  match fallbackApplies globals evaluation.Items.["Compile"] with
+                                  | Ok true -> ()
+                                  | Ok false -> missing.Add context
+                                  | Error reason -> errors.Add(context + ": " + reason)
 
-        findings
-        |> Seq.sortBy (fun finding -> finding.Path, finding.Line)
-        |> Seq.toList
+                  if errors.Count > 0 then
+                      yield { Rule = "SCAN.host"; Path = path; Line = 0; Message = String.Join("; ", errors) }
+                  if missing.Count > 0 then
+                      yield
+                          { Rule = "EGRESS.detector-missing"; Path = path; Line = 0
+                            Message = "TUnit project does not reference or compile the detector in " + String.Join(", ", missing) } ]

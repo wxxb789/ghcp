@@ -27,7 +27,7 @@ module Cli =
         | SelfTestCommand of filter: string option * json: string option
         | ScanHostCommand of json: string option
         | ScrapeGuardCommand of baseline: bool * asJson: bool
-        | ScanParityCommand of oldPath: string * newPath: string
+        | ScanParityCommand of oldPath: string * newPath: string * reconciliation: string option * oldRoot: string option * json: string option
         | BenchMacroCommand of options: BenchMacro.BenchMacroOptions
         | BenchCompareCommand of before: string * after: string
         | BenchReportCommand of input: string option
@@ -45,10 +45,10 @@ module Cli =
         writer.WriteLine "  dotnet fsi build.fsx -- <guard>: loc-guard | naming-guard | platform-guard | slice-deps-guard |"
         writer.WriteLine "                          workflow-guard | filetype-guard | lockfile-guard | secret-log-guard | trust-guard"
         writer.WriteLine "  dotnet fsi build.fsx -- dependency-guard [--binaries [<dir>]]"
-        writer.WriteLine "  dotnet fsi build.fsx -- scan-host [--json <path>]"
+        writer.WriteLine "  dotnet fsi build.fsx -- scan-host [--json <path>] [--configfile <path>]"
         writer.WriteLine "  dotnet fsi build.fsx -- scrape-guard [--baseline] [--json]"
-        writer.WriteLine "  dotnet fsi build.fsx -- scan-parity --old <json> --new <json>"
-        writer.WriteLine "  dotnet fsi build.fsx -- format | harness-compile | secrets | self-test [--filter <case>]"
+        writer.WriteLine "  dotnet fsi build.fsx -- scan-parity --old <json> --new <json> [--reconcile <json>] [--old-root <dir>] [--json <path>]"
+        writer.WriteLine "  dotnet fsi build.fsx -- format | harness-compile | secrets | self-test [--filter <case>] [--json <path>]"
         writer.WriteLine "  dotnet fsi build.fsx -- bench macro [--scenario S1] [--target ghcp,direct] [--concurrency 1] [--requests N] [--warmup N] [--repetitions N] [--no-publish]"
         writer.WriteLine "  dotnet fsi build.fsx -- bench micro [--filter <glob>] [--job dry|short|default]"
         writer.WriteLine "  dotnet fsi build.fsx -- bench compare <before.json> <after.json>"
@@ -82,6 +82,8 @@ module Cli =
                 | Some(canonical, false) -> collect (Map.add canonical "" values) tail
                 | Some(canonical, true) ->
                     match tail with
+                    | value :: _ when name = "--filter" && String.IsNullOrWhiteSpace value ->
+                        Error "--filter must be nonblank"
                     | value :: tail' -> collect (Map.add canonical value values) tail'
                     | [] -> Error("missing value for " + name)
 
@@ -227,58 +229,40 @@ module Cli =
         let suites =
             [ "codec", "tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj"
               "host", "tests/Ghcp.HostTests/Ghcp.HostTests.csproj" ]
+        let egressRoot = Path.Combine(root, "artifacts", "test-egress", "cli", Guid.NewGuid().ToString("N"))
 
         let results =
             suites
             |> List.map (fun (name, project) ->
-                let directory = Path.Combine(root, "artifacts", "test-egress", "cli", name)
-                name, DotNet.test root project testFilter directory, TestEgress.checkSuiteReport directory)
+                let directory = Path.Combine(egressRoot, name)
+                let result = DotNet.test root project testFilter directory
+                name, directory, result, FilterOutcome.suite testFilter result)
 
-        let acceptable (result: Proc.ProcessResult) =
-            result.ExitCode = 0 || result.ExitCode = 8
+        match testFilter with
+        | Some value when results |> List.forall (fun (_, _, _, outcome) -> outcome = FilterOutcome.SuiteUnmatched) ->
+            for name, _, _, _ in results do
+                Console.Error.WriteLine(sprintf "%s: no tests matched the filter" name)
+            FilterOutcome.unmatched value
+        | _ ->
+            let mutable passed = true
 
-        let describe (result: Proc.ProcessResult, egress: Result<string, string>) =
-            if result.ExitCode = 8 then
-                "no tests matched the filter"
-            else
-                match egress with
-                | Ok detail -> sprintf "%s (%s)" (DotNet.testCounts result) detail
-                | Error message -> sprintf "%s; %s" (DotNet.testCounts result) message
+            for name, directory, result, outcome in results do
+                if outcome = FilterOutcome.SuiteUnmatched then
+                    Console.Out.WriteLine(sprintf "%s: no tests matched the filter" name)
+                else
+                    match TestEgress.checkSuiteReport directory with
+                    | Ok detail -> Console.Out.WriteLine(sprintf "%s: %s (%s)" name (DotNet.testCounts result) detail)
+                    | Error message ->
+                        passed <- false
+                        Console.Out.WriteLine(sprintf "%s: %s; %s" name (DotNet.testCounts result) message)
+                        if outcome = FilterOutcome.SuitePassed then Console.Error.WriteLine(sprintf "%s egress: %s" name message)
 
-        for name, result, egress in results do
-            Console.Out.WriteLine(sprintf "%s: %s" name (describe (result, egress)))
+                    if outcome = FilterOutcome.SuiteFailed then
+                        passed <- false
+                        for line in Output.failLines (Output.combined result.Stdout result.Stderr) do
+                            Console.Error.WriteLine(line)
 
-            if not (acceptable result) then
-                for line in Output.failLines (Output.combined result.Stdout result.Stderr) do
-                    Console.Error.WriteLine(line)
-            elif result.ExitCode <> 8 then
-                match egress with
-                | Ok _ -> ()
-                | Error message -> Console.Error.WriteLine(sprintf "%s egress: %s" name message)
-
-        let passed =
-            results
-            |> List.forall (fun (_, result, egress) ->
-                result.ExitCode = 0
-                && (match egress with Ok _ -> true | Error _ -> false))
-
-        let allUnmatched =
-            testFilter.IsSome
-            && results
-               |> List.forall (fun (_, result, _) -> result.ExitCode = 8)
-
-        if allUnmatched then
-            Console.Out.WriteLine(FilterOutcome.line (Option.defaultValue "" testFilter))
-            1
-        else
-            let mixedPassed =
-                results
-                |> List.forall (fun (_, result, egress) ->
-                    (result.ExitCode = 0
-                     && (match egress with Ok _ -> true | Error _ -> false))
-                    || result.ExitCode = 8)
-
-            if passed || mixedPassed then 0 else 1
+            if passed then 0 else 1
     let private runTests (root: string) (testFilter: string option) (aot: bool) : int =
         if not aot then
             runJitTests root testFilter
@@ -474,6 +458,8 @@ module Cli =
                     writer.WriteStartObject("host")
                     writer.WriteString("roslyn", host.Roslyn)
                     writer.WriteString("roslynPath", host.RoslynPath)
+                    writer.WriteString("roslynCSharp", host.RoslynCSharp)
+                    writer.WriteString("roslynCSharpPath", host.RoslynCSharpPath)
                     writer.WriteString("fcs", host.Fcs)
                     writer.WriteString("fcsPath", host.FcsPath)
                     writer.WriteString("sdk", host.Sdk)
@@ -506,73 +492,6 @@ module Cli =
         else
             Console.Out.WriteLine("SCAN-HOST: FAIL")
             1
-
-    let private runScanParity (root: string) (oldPath: string) (newPath: string) : int =
-        let resolve (path: string) = if Path.IsPathRooted path then path else Path.Combine(root, path)
-
-        let readFindings (path: string) =
-            use document = System.Text.Json.JsonDocument.Parse(File.ReadAllText(resolve path))
-            let rootElement : System.Text.Json.JsonElement = document.RootElement
-            let mutable wrong = None
-
-            let findings =
-                match rootElement.TryGetProperty "findings" with
-                | true, value when value.ValueKind = System.Text.Json.JsonValueKind.Array ->
-                    [ for (item: System.Text.Json.JsonElement) in value.EnumerateArray() do
-                          let text (name: string) =
-                              match item.TryGetProperty(name) with
-                              | true, p when p.ValueKind = System.Text.Json.JsonValueKind.String -> p.GetString()
-                              | _ -> ""
-
-                          let line =
-                              match item.TryGetProperty("line") with
-                              | true, p when p.ValueKind = System.Text.Json.JsonValueKind.Number ->
-                                  match p.TryGetInt32() with
-                                  | true, v -> v
-                                  | _ -> 0
-                              | _ -> 0
-
-                          yield (text "rule", text "path", line) ]
-                | _ ->
-                    wrong <- Some "missing findings array"
-                    []
-
-            findings, wrong
-
-        let oldFindings, oldError = readFindings oldPath
-        let newFindings, newError = readFindings newPath
-
-        let multiset (items: (string * string * int) list) =
-            items |> List.countBy id |> Map.ofList
-
-        match oldError, newError with
-        | Some message, _ ->
-            Console.Error.WriteLine("scan-parity old: " + message)
-            2
-        | _, Some message ->
-            Console.Error.WriteLine("scan-parity new: " + message)
-            2
-        | None, None ->
-            let oldCounts = multiset oldFindings
-            let newCounts = multiset newFindings
-            let missing = ResizeArray<string>()
-
-            for KeyValue(key, count) in oldCounts do
-                let found = newCounts.TryFind key |> Option.defaultValue 0
-
-                if found < count then
-                    let rule, path, line = key
-                    missing.Add(sprintf "%s %s:%d" rule path line)
-
-            for item in missing do
-                Console.Out.WriteLine("missing: " + item)
-
-            if missing.Count = 0 then
-                Console.Out.WriteLine("SCAN-PARITY: PASS")
-                0
-            else
-                Console.Out.WriteLine("SCAN-PARITY: FAIL")
-                1
 
     let private runBenchReport (root: string) (input: string option) : int =
         try
@@ -626,22 +545,15 @@ module Cli =
         | HarnessCompileCommand -> runHarnessCompile root
         | SecretsCommand -> runSecrets root
         | SelfTestCommand(filter, jsonPath) ->
-            let all = SelfTest.run root
-
-            let results =
-                match filter with
-                | Some value -> all |> List.filter (fun result -> result.Case = value)
-                | None -> all
+            let results = SelfTest.runFiltered root filter
 
             match jsonPath with
             | Some path -> writeSelfTestJson path results
             | None -> ()
 
-            if filter.IsSome && FilterOutcome.exitFor results.Length filter = Some 1 then
-                Console.Out.WriteLine(FilterOutcome.line (Option.defaultValue "" filter))
-                1
-            else
-
+            match filter with
+            | Some value when results.IsEmpty -> FilterOutcome.unmatched value
+            | _ ->
                 for result in results do
                     Console.Out.WriteLine(
                         sprintf "%s %s (%s)" (if result.Passed then "PASS" else "FAIL") result.Case result.Detail
@@ -692,13 +604,12 @@ module Cli =
                     for finding in findings do
                         Console.Out.WriteLine(sprintf "%s %s:%d %s" finding.Rule finding.Path finding.Line finding.Message)
 
-                if findings.IsEmpty then
-                    Console.Out.WriteLine("SCRAPE-GUARD: PASS")
-                    0
-                else
-                    Console.Out.WriteLine("SCRAPE-GUARD: FAIL")
-                    1
-        | ScanParityCommand(oldPath, newPath) -> runScanParity root oldPath newPath
+                if not asJson then
+                    Console.Out.WriteLine(if findings.IsEmpty then "SCRAPE-GUARD: PASS" else "SCRAPE-GUARD: FAIL")
+
+                if findings.IsEmpty then 0 else 1
+        | ScanParityCommand(oldPath, newPath, reconciliation, oldRoot, jsonPath) ->
+            ScanParity.run Console.Out Console.Error root oldPath newPath reconciliation oldRoot jsonPath
         | BenchMacroCommand options ->
             try
                 let outcome = BenchMacro.run root options
@@ -717,7 +628,7 @@ module Cli =
 
     let main (argv: string array) : int =
         let withoutScript =
-            if argv.Length > 0 && argv.[0].EndsWith(".fsx", StringComparison.OrdinalIgnoreCase) then
+            if argv.Length > 0 && String.Equals(Path.GetExtension argv.[0], ".fsx", StringComparison.OrdinalIgnoreCase) then
                 argv.[1..]
             else
                 argv
@@ -735,12 +646,21 @@ module Cli =
             usage Console.Error
             2
 
-        if arguments.Length = 0 then
+        let rec extractConfigFile (current: string option) remaining reversed =
+            match remaining with
+            | "--configfile" :: path :: tail when current.IsNone && not (String.IsNullOrWhiteSpace path) ->
+                extractConfigFile (Some(Path.GetFullPath path)) tail reversed
+            | "--configfile" :: _ -> Error "--configfile expects exactly one nonblank path"
+            | argument :: tail -> extractConfigFile current tail (argument :: reversed)
+            | [] -> Ok(current, List.rev reversed)
+
+        match extractConfigFile None (Array.toList arguments) [] with
+        | Error message -> fail message
+        | Ok(_, []) ->
             usage Console.Error
             2
-        else
-            let name = arguments.[0].ToLowerInvariant()
-            let rest = arguments.[1..] |> Array.toList
+        | Ok(configFile, commandName :: rest) ->
+            let name = commandName.ToLowerInvariant()
 
             let guardCommand guard =
                 if rest.IsEmpty then
@@ -778,11 +698,12 @@ module Cli =
                     | Error message -> Error message
                     | Ok values -> Ok(ScrapeGuardCommand(flag "--baseline" values, flag "--json" values))
                 | "scan-parity" ->
-                    match parseOptions [ [ "--old" ], true; [ "--new" ], true ] rest with
+                    match parseOptions [ [ "--old" ], true; [ "--new" ], true; [ "--reconcile" ], true; [ "--old-root" ], true; [ "--json" ], true ] rest with
                     | Error message -> Error message
                     | Ok values ->
                         match find "--old" values, find "--new" values with
-                        | Some oldPath, Some newPath -> Ok(ScanParityCommand(oldPath, newPath))
+                        | Some oldPath, Some newPath ->
+                            Ok(ScanParityCommand(oldPath, newPath, find "--reconcile" values, find "--old-root" values, find "--json" values))
                         | _ -> Error "scan-parity requires --old <json> and --new <json>"
                 | "dependency-guard" ->
                     match rest with
@@ -795,4 +716,7 @@ module Cli =
 
             match parsed with
             | Error message -> fail message
-            | Ok command -> runCommand root command
+            | Ok command ->
+                AnalyzerHost.beginInvocation configFile
+                SelfTest.configureCatalog ()
+                runCommand root command

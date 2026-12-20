@@ -14,6 +14,8 @@ type HostFinding =
 type HostIdentity =
     { Roslyn: string
       RoslynPath: string
+      RoslynCSharp: string
+      RoslynCSharpPath: string
       Fcs: string
       FcsPath: string
       Sdk: string

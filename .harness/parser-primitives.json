@@ -5,26 +5,29 @@
       "binding": "PathText.isUnder",
       "signature": "RepoPath -> RepoPath -> bool",
       "callers": [
-        "EgressGuard.fallbackApplies",
-        "LockfileGuard.isDirectoryApplyingToCodec"
+        "AnalyzerHostSupport.queryRidNeutralProject",
+        "AnalyzerHostSupport.readInputs",
+        "EgressGuard.scan",
+        "LockfileGuard.isDirectoryApplyingToCodec",
+        "ScrapeRules.filesAndUses",
+        "ScrapeRules.parseFile",
+        "SelfTestMore.cases"
       ],
       "kind": "path",
       "reason": "Path.GetRelativePath plus first-segment check; path algebra only.",
-      "decision": "parser-rule-parity",
+      "decision": "primitive-PathText.isUnder",
       "mustFail": "pathtext.windows-separator"
     },
     {
       "binding": "PathText.segments",
       "signature": "RepoPath -> string list",
       "callers": [
-        "AnalyzerHostSupport.firstSegment",
-        "AnalyzerHostSupport.parseMsBuildJson",
         "AnalyzerHostSupport.segments",
         "SelfTestMore.cases"
       ],
       "kind": "path",
       "reason": "Split a repository path on the single fixed '/' delimiter; every piece is compared exactly.",
-      "decision": "parser-rule-parity",
+      "decision": "primitive-PathText.segments",
       "mustFail": "pathtext.windows-separator"
     },
     {
@@ -32,11 +35,12 @@
       "signature": "RepoPath -> RepoPath -> string",
       "callers": [
         "AnalyzerHostSupport.relativePath",
+        "DependencyGuard.binaryFindings",
         "SelfTestMore.cases"
       ],
       "kind": "path",
       "reason": "Path.GetRelativePath with separator normalization to '/'. ",
-      "decision": "parser-rule-parity",
+      "decision": "primitive-PathText.relative",
       "mustFail": "pathtext.windows-separator"
     },
     {
@@ -44,7 +48,7 @@
       "signature": "ProcCapture -> ParsedText list",
       "callers": [
         "LineText.single",
-        "SelfTestMore.cases"
+        "SelfTestMore.lineCase"
       ],
       "kind": "exact",
       "delimiters": [
@@ -52,43 +56,50 @@
         "\n"
       ],
       "reason": "Captured process output lines split only on CRLF/LF with trailing empty piece dropped.",
-      "decision": "parser-rule-parity",
+      "decision": "primitive-LineText.lines",
       "mustFail": "linetext.crlf"
     },
     {
       "binding": "LineText.single",
       "signature": "ProcCapture -> ParsedText",
-      "callers": [],
+      "callers": [
+        "SelfTestMore.lineCase"
+      ],
       "kind": "exact",
       "reason": "Requires exactly one captured line.",
-      "decision": "parser-rule-parity",
+      "decision": "primitive-LineText.single",
       "mustFail": "linetext.crlf"
     },
     {
       "binding": "HarnessList.read",
       "signature": "HarnessListFile -> string list",
       "callers": [
-        "AnalyzerHost.runScanWithIdentity"
+        "HarnessCompile.pinVersion",
+        "ScrapeChecks.checkListFormat"
       ],
       "kind": "exact",
       "delimiters": [
+        "\r\n",
         "\n"
       ],
       "reason": "One exact list entry per non-empty line.",
-      "decision": "parser-rule-parity",
+      "decision": "primitive-HarnessList.read",
       "mustFail": "scrape.list-format"
     },
     {
       "binding": "GitZ.records",
       "signature": "GitZOutput -> RepoPath list",
-      "callers": [],
+      "callers": [
+        "AnalyzerHost.readBase",
+        "SelfTestScrape.gitZCase"
+      ],
       "kind": "exact",
       "delimiters": [
         "\u0000"
       ],
       "reason": "NUL-delimited git -z records are exact path entries.",
-      "decision": "parser-rule-parity",
-      "mustFail": "scrape.list-format"
+      "decision": "primitive-GitZ.records",
+      "mustFail": "scrape.git-z-records"
     },
     {
       "binding": "MsBuildList.items",
@@ -96,11 +107,11 @@
       "callers": [
         "AnalyzerHostSupport.queryFSharpProject",
         "BannedRules.checkSuppressions",
-        "LockfileGuard.attributeItems",
+        "LockfileGuard.classifyProperties",
         "LockfileGuard.elementSingleItem",
         "LockfileGuard.inspectRawBuildDocument",
-        "LockfileGuard.parseEvaluatedProperties",
-        "ProjectCompilation.propertyItems"
+        "ProjectCompilation.propertyItems",
+        "ProjectCompilation.referenceAliases"
       ],
       "kind": "exact",
       "delimiters": [
@@ -112,43 +123,43 @@
         "\n"
       ],
       "reason": "MSBuild item-list separators split into exact items consumed by membership or BCL parser.",
-      "decision": "parser-rule-parity",
+      "decision": "primitive-MsBuildList.items",
       "mustFail": "lockfile-guard.fail-nowarn-multiline"
     },
     {
       "binding": "GoalStatus.firstWord",
       "signature": "ParsedText -> string",
-      "callers": [],
+      "callers": [
+        "SelfTestMore.primitiveCases"
+      ],
       "kind": "exact",
       "delimiters": [
         " "
       ],
       "reason": "First space-separated word of the Status value, no punctuation stripping.",
-      "decision": "parser-rule-parity",
-      "mustFail": "evidence-guard.fail-lifecycle-done-note"
+      "decision": "primitive-GoalStatus.firstWord",
+      "mustFail": "scrape.goal-status-punctuation"
     },
     {
       "binding": "SquashTitle.parse",
       "signature": "string list -> ParsedText -> string option",
-      "callers": [],
+      "callers": [
+        "SelfTestMore.primitiveCases"
+      ],
       "kind": "exact",
       "delimiters": [
         " "
       ],
       "reason": "Space-separated conventional commit title pieces checked against closed sets.",
-      "decision": "parser-rule-parity",
-      "mustFail": "evidence-guard.squash-history"
+      "decision": "primitive-SquashTitle.parse",
+      "mustFail": "scrape.squash-title-exact-id"
     },
     {
       "binding": "Identifier.words",
       "signature": "string -> string list",
       "callers": [
-        "DependencyGuard.binaryFindings",
-        "DependencyGuard.normalizedHead",
-        "DependencyRules.isClientPrefix",
         "Host.machineLabel",
         "Identifier.hasSuffix",
-        "PlatformRules.startsWithIs",
         "SecretLogRules.bannedWord"
       ],
       "kind": "exact",
@@ -156,7 +167,7 @@
         "_"
       ],
       "reason": "JsonNamingPolicy.SnakeCaseLower then split on single '_' delimiter.",
-      "decision": "parser-rule-parity",
+      "decision": "primitive-Identifier.words",
       "mustFail": "secret-log-guard.fail-acronym-token"
     },
     {
@@ -165,7 +176,7 @@
       "callers": [],
       "kind": "exact",
       "reason": "Last snake_case word compared exactly.",
-      "decision": "parser-rule-parity",
+      "decision": "primitive-Identifier.hasSuffix",
       "mustFail": "secret-log-guard.fail-acronym-token"
     },
     {
@@ -174,7 +185,7 @@
       "callers": [],
       "kind": "exact",
       "reason": "List.truncate whole lines, never characters.",
-      "decision": "parser-rule-parity",
+      "decision": "primitive-Display.truncate",
       "mustFail": "cli.zero-match-filter"
     },
     {
@@ -186,7 +197,7 @@
         ","
       ],
       "reason": "Split a comma-separated option list, trimmed and dropping empty pieces.",
-      "decision": "parser-rule-parity",
+      "decision": "primitive-Cli.splitList",
       "mustFail": "cli.zero-match-filter"
     },
     {
@@ -194,90 +205,95 @@
       "signature": "string -> int",
       "callers": [
         "LocGuard.scan",
-        "SelfTest.run"
+        "SelfTest.runFiltered"
       ],
       "kind": "exact",
       "delimiters": [
         "\n"
       ],
       "reason": "Count newline-delimited pieces minus a trailing empty piece.",
-      "decision": "parser-rule-parity",
-      "mustFail": "loc-guard.cap"
+      "decision": "primitive-Repo.lineCount",
+      "mustFail": "loc.cap"
     },
     {
       "binding": "ParsedText.equals",
       "signature": "ParsedText * RuleText -> bool",
-      "callers": [],
+      "callers": [
+        "DependencyRules.hasProhibitedSegments",
+        "LockfileGuard.classifyProperties",
+        "ScrapeChecks.isGoalDone",
+        "SelfTestMore.lineCase"
+      ],
       "kind": "exact",
       "reason": "Ordinal exact equality on a typed parser leaf and typed rule value.",
-      "decision": "parser-rule-parity",
+      "decision": "primitive-ParsedText.equals",
       "mustFail": "trust-guard.fail-banned-name-literal"
     },
     {
       "binding": "ParsedText.startsWith",
       "signature": "ParsedText * RuleText -> bool",
       "callers": [
-        "DependencyGuard.startsWithPrefix"
+        "DependencyRules.hasProhibitedSegments",
+        "PlatformRules.startsWithIs"
       ],
       "kind": "exact",
       "reason": "Ordinal prefix check on a typed parser leaf and typed rule value.",
-      "decision": "parser-rule-parity",
+      "decision": "primitive-ParsedText.startsWith",
       "mustFail": "trust-guard.fail-banned-name-literal"
     },
     {
       "binding": "ParsedText.contains",
       "signature": "ParsedText * RuleText -> bool",
       "callers": [
-        "AnalyzerHostSupport.loadProjectNodes",
         "TrustRules.checkTokens"
       ],
       "kind": "exact",
       "reason": "Ordinal substring check on a typed parser leaf and typed rule value.",
-      "decision": "parser-rule-parity",
+      "decision": "primitive-ParsedText.contains",
       "mustFail": "trust-guard.fail-banned-name-literal"
     },
     {
       "binding": "ParsedText.tokens",
       "signature": "ParsedText * RuleText -> ParsedText list",
       "callers": [
-        "DependencyRules.textSegments"
+        "DependencyRules.textSegments",
+        "ScrapeChecks.isGoalDone"
       ],
       "kind": "exact",
       "reason": "Split a typed parser leaf on one typed fixed delimiter.",
-      "decision": "parser-rule-parity",
+      "decision": "primitive-ParsedText.tokens",
       "mustFail": "trust-guard.fail-banned-name-literal"
     },
     {
       "binding": "ParsedText.ofJsonString",
       "signature": "JsonElement -> ParsedText",
       "callers": [
+        "AnalyzerHostSupport.evaluate",
         "AnalyzerHostSupport.queryFSharpProject",
         "BannedRules.checkSuppressions",
-        "DependencyGuard.binaryFindings",
-        "DependencyGuard.startsWithPrefix",
         "DependencyRules.checkLock",
-        "LockfileGuard.parseEvaluatedProperties",
-        "ProjectCompilation.propertyText"
+        "LockfileGuard.classifyEvaluatedProperties",
+        "ProjectCompilation.propertyText",
+        "ProjectCompilation.referenceAliases",
+        "SelfTestMore.primitiveCases"
       ],
       "kind": "producer",
       "reason": "Single STJ leaf producer.",
-      "decision": "parser-rule-parity",
+      "decision": "primitive-ParsedText.ofJsonString",
       "mustFail": "scrape.parsedtext-mint"
     },
     {
       "binding": "ParsedText.ofXmlValue",
       "signature": "XObject -> ParsedText",
       "callers": [
-        "AnalyzerHostSupport.loadProjectNodes",
         "BannedRules.checkSuppressions",
         "DependencyRules.checkXml",
-        "LockfileGuard.attributeItems",
         "LockfileGuard.elementSingleItem",
         "LockfileGuard.inspectRawBuildDocument"
       ],
       "kind": "producer",
       "reason": "Single XDocument leaf producer.",
-      "decision": "parser-rule-parity",
+      "decision": "primitive-ParsedText.ofXmlValue",
       "mustFail": "scrape.parsedtext-mint"
     },
     {
@@ -286,7 +302,7 @@
       "callers": [],
       "kind": "producer",
       "reason": "Single Uri component producer.",
-      "decision": "parser-rule-parity",
+      "decision": "primitive-ParsedText.ofUriComponent",
       "mustFail": "scrape.parsedtext-mint"
     },
     {
@@ -295,7 +311,7 @@
       "callers": [],
       "kind": "producer",
       "reason": "Single SSE data leaf producer.",
-      "decision": "parser-rule-parity",
+      "decision": "primitive-ParsedText.ofSseData",
       "mustFail": "scrape.parsedtext-mint"
     },
     {
@@ -304,7 +320,7 @@
       "callers": [],
       "kind": "producer",
       "reason": "Single HTTP response header producer.",
-      "decision": "parser-rule-parity",
+      "decision": "primitive-ParsedText.ofHeaderValue",
       "mustFail": "scrape.parsedtext-mint"
     },
     {
@@ -315,29 +331,37 @@
       ],
       "kind": "producer",
       "reason": "Captured process output line producer.",
-      "decision": "parser-rule-parity",
+      "decision": "primitive-ParsedText.ofCapturedLine",
       "mustFail": "scrape.parsedtext-mint",
       "delimiters": [
-        "\\r\\n",
-        "\\n"
+        "\r\n",
+        "\n"
       ]
     },
     {
       "binding": "ParsedText.ofSyntaxValueText",
       "signature": "SyntaxToken -> ParsedText",
-      "callers": [],
+      "callers": [
+        "DependencyRules.checkCSharp",
+        "DependencyRules.nameSegments",
+        "DependencyRules.symbolNamespaceSegments",
+        "PlatformRules.startsWithIs",
+        "TrustRules.checkTokens"
+      ],
       "kind": "producer",
       "reason": "Roslyn token value-text producer.",
-      "decision": "parser-rule-parity",
+      "decision": "primitive-ParsedText.ofSyntaxValueText",
       "mustFail": "scrape.parsedtext-mint"
     },
     {
       "binding": "ParsedText.ofMarkdigLiteral",
       "signature": "LiteralInline -> ParsedText",
-      "callers": [],
+      "callers": [
+        "ScrapeChecks.isGoalDone"
+      ],
       "kind": "producer",
       "reason": "Markdig literal inline content producer.",
-      "decision": "parser-rule-parity",
+      "decision": "primitive-ParsedText.ofMarkdigLiteral",
       "mustFail": "scrape.parsedtext-mint"
     },
     {
@@ -349,23 +373,18 @@
       ],
       "kind": "producer",
       "reason": "Private constructor bridge called only by package-typed factories.",
-      "decision": "parser-rule-parity",
+      "decision": "primitive-ParsedText.Unsafe.wrap",
       "mustFail": "scrape.parsedtext-mint"
     },
     {
       "binding": "RuleText.ofRuleTable",
       "signature": "RuleTableEntry -> RuleText",
       "callers": [
-        "AnalyzerHostSupport.loadProjectNodes",
-        "DependencyGuard.binaryFindings",
-        "DependencyGuard.prefixRule",
-        "DependencyGuard.startsWithPrefix",
-        "DependencyRules.dotRule",
-        "TrustRules.bannedNameLiterals"
+        "RuleTable.entry"
       ],
       "kind": "producer",
       "reason": "Typed rule-table constructor for lexical values.",
-      "decision": "parser-rule-parity",
+      "decision": "primitive-RuleText.ofRuleTable",
       "mustFail": "scrape.parsedtext-mint"
     },
     {
@@ -374,7 +393,7 @@
       "callers": [],
       "kind": "producer",
       "reason": "Planted secret fixture constructor.",
-      "decision": "parser-rule-parity",
+      "decision": "primitive-SecretValue.ofPlantedFixture",
       "mustFail": "scrape.parsedtext-mint"
     }
   ]

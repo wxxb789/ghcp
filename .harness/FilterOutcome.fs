@@ -1,8 +1,17 @@
 namespace Ghcp.Harness
 
 module FilterOutcome =
-    let line (filter: string) : string =
-        sprintf "0 cases matched filter '%s'" filter
+    type SuiteOutcome =
+        | SuitePassed
+        | SuiteUnmatched
+        | SuiteFailed
 
-    let exitFor (matched: int) (filter: string option) : int option =
-        if filter.IsSome && matched = 0 then Some 1 else None
+    let suite (filter: string option) (capture: ProcCapture) : SuiteOutcome =
+        match capture.ExitCode with
+        | 0 -> SuitePassed
+        | 8 when filter.IsSome -> SuiteUnmatched
+        | _ -> SuiteFailed
+
+    let unmatched (filter: string) : int =
+        System.Console.Out.WriteLine(sprintf "0 cases matched filter '%s'" filter)
+        1

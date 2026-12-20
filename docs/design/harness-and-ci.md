@@ -49,7 +49,7 @@ This table is the single source; `AGENTS.md` links here and goals name the subse
 | `self-test` | each guard against `.harness/fixtures/<guard>/{pass,fail}/` trees; optional `--filter <case>` runs and prints one exact case (used by evidence mutation logs) | 0001 (loc, naming), 0002 (rest), 0002c (`--filter`, evidence fixtures) |
 | `scan-host [--json <path>]` | runs the analyzer host on `src/Ghcp` and writes `{schema:1, rid, host, findings}` on every tier-1 RID | 0002d |
 | `scrape-guard [--baseline] [--json]` | FCS typed-tree meta-guard: banned scraping APIs, process rules, hash directives, primitives, docs, list format and waiver ratchet; `--baseline` lowers counts only | 0002d |
-| `scan-parity --old <json> --new <json>` | compares `(rule, path, line)` finding multisets from two scan JSON files | 0002d |
+| `scan-parity --old <json> --new <json> [--reconcile <file> --old-root <dir>] [--json <file>]` | compares finding multisets, verifies moved lines and comment-only exceptions, and can write the reconciliation as JSON | 0002d |
 | `ui [--check]` | `pnpm install --frozen-lockfile`, `pnpm build`, `pnpm test`, `svelte-check` (0 warnings); precompresses `ui/dist` (Brotli q11 + gzip 9, BCL) into `artifacts/ui/` with `manifest.json` (paths, content types, SHA-256 per file for `selfcheck` integrity; not used for HTTP caching) | 0017 |
 | `ui-contract [--check]` | runs `tools/Ghcp.ContractExport` (net11 child process, `JsonSchemaExporter` over the STJ contexts). It writes the checked-in schema snapshots `contract/dashboard/*.schema.json`, and once `ui/` exists it also runs `pnpm exec json2ts` into `ui/src/lib/contract.generated.ts`. `--check` fails on drift of either output | 0016 (schema snapshots only), 0017 (TS generation) |
 | `ui-e2e` | Playwright (TS in `ui/e2e`, run via pnpm) against the published ghcp + mock, both themes, screenshots as artifacts | 0017 |
@@ -701,46 +701,54 @@ through `.harness/parser-primitives-planned.json` plus a must-fail self-test cas
 
 | Primitive | Kind | Why it is trivially complete |
 |---|---|---|
-| `PathText.isUnder` | path | `Path.GetRelativePath` + first-segment `..` test; no string interpretation. |
-| `PathText.segments` | path | fixed `/` split of a repository path. |
-| `PathText.relative` | path | `Path.GetRelativePath` with separators normalized to `/`. |
-| `LineText.lines` | exact | fixed CRLF/LF split of captured output with trailing empty dropped. |
-| `LineText.single` | exact | requires exactly one captured line. |
-| `HarnessList.read` | exact | one exact list entry per non-empty `\n` line. |
-| `GitZ.records` | exact | NUL-delimited `git ls-files -z` records. |
-| `MsBuildList.items` | exact | MSBuild item-list separators `;`, `,`, space, tab, CR, LF. |
-| `GoalStatus.firstWord` | exact | first space-separated word of the Status value. |
-| `SquashTitle.parse` | exact | space-separated conventional commit title pieces against closed sets. |
-| `Identifier.words` | exact | `SnakeCaseLower` then fixed `_` split. |
-| `Identifier.hasSuffix` | exact | last word equals the suffix. |
-| `Display.truncate` | exact | `List.truncate` whole lines. |
-| `Cli.splitList` | exact | fixed comma split, trimmed, empty dropped. |
-| `Repo.lineCount` | exact | count `\n` pieces minus a trailing empty piece. |
-| `ParsedText.equals` | exact | ordinal equality on typed parser leaves and rule values. |
-| `ParsedText.startsWith` | exact | ordinal prefix on typed parser leaves and rule values. |
-| `ParsedText.contains` | exact | ordinal substring on typed parser leaves and rule values. |
-| `ParsedText.tokens` | exact | fixed delimiter split on a typed parser leaf. |
-| `ParsedText.ofJsonString` | producer | STJ leaf producer. |
-| `ParsedText.ofXmlValue` | producer | XDocument leaf producer. |
-| `ParsedText.ofUriComponent` | producer | Uri component producer. |
-| `ParsedText.ofSseData` | producer | SSE data leaf producer. |
-| `ParsedText.ofHeaderValue` | producer | HTTP response header producer. |
-| `ParsedText.ofCapturedLine` | producer | captured process line producer. |
-| `ParsedText.ofSyntaxValueText` | producer | Roslyn token value-text producer. |
-| `ParsedText.ofMarkdigLiteral` | producer | Markdig literal content producer. |
-| `ParsedText.Unsafe.wrap` | producer | private constructor bridge used only by package factories. |
-| `RuleText.ofRuleTable` | producer | typed rule-table constructor. |
-| `SecretValue.ofPlantedFixture` | producer | planted smoke secret constructor. |
+| `PathText.isUnder` <a id="primitive-PathText.isUnder"></a> | path | `Path.GetRelativePath` + first-segment `..` test; no string interpretation. |
+| `PathText.segments` <a id="primitive-PathText.segments"></a> | path | fixed `/` split of a repository path. |
+| `PathText.relative` <a id="primitive-PathText.relative"></a> | path | `Path.GetRelativePath` with separators normalized to `/`. |
+| `LineText.lines` <a id="primitive-LineText.lines"></a> | exact | fixed CRLF/LF split of captured output with trailing empty dropped. |
+| `LineText.single` <a id="primitive-LineText.single"></a> | exact | requires exactly one captured line. |
+| `HarnessList.read` <a id="primitive-HarnessList.read"></a> | exact | one exact list entry per non-empty CRLF/LF line. |
+| `GitZ.records` <a id="primitive-GitZ.records"></a> | exact | NUL-delimited `git ls-files -z` records. |
+| `MsBuildList.items` <a id="primitive-MsBuildList.items"></a> | exact | MSBuild item-list separators `;`, `,`, space, tab, CR, LF. |
+| `GoalStatus.firstWord` <a id="primitive-GoalStatus.firstWord"></a> | exact | first space-separated word of the Status value. |
+| `SquashTitle.parse` <a id="primitive-SquashTitle.parse"></a> | exact | space-separated conventional commit title pieces against closed sets. |
+| `Identifier.words` <a id="primitive-Identifier.words"></a> | exact | `SnakeCaseLower` then fixed `_` split. |
+| `Identifier.hasSuffix` <a id="primitive-Identifier.hasSuffix"></a> | exact | last word equals the suffix. |
+| `Display.truncate` <a id="primitive-Display.truncate"></a> | exact | `List.truncate` whole lines. |
+| `Cli.splitList` <a id="primitive-Cli.splitList"></a> | exact | fixed comma split, trimmed, empty dropped. |
+| `Repo.lineCount` <a id="primitive-Repo.lineCount"></a> | exact | count `\n` pieces minus a trailing empty piece. |
+| `ParsedText.equals` <a id="primitive-ParsedText.equals"></a> | exact | ordinal equality on typed parser leaves and rule values. |
+| `ParsedText.startsWith` <a id="primitive-ParsedText.startsWith"></a> | exact | ordinal prefix on typed parser leaves and rule values. |
+| `ParsedText.contains` <a id="primitive-ParsedText.contains"></a> | exact | ordinal substring on typed parser leaves and rule values. |
+| `ParsedText.tokens` <a id="primitive-ParsedText.tokens"></a> | exact | fixed delimiter split on a typed parser leaf. |
+| `ParsedText.ofJsonString` <a id="primitive-ParsedText.ofJsonString"></a> | producer | STJ string-value or property-name leaf producer. |
+| `ParsedText.ofXmlValue` <a id="primitive-ParsedText.ofXmlValue"></a> | producer | XDocument leaf producer. |
+| `ParsedText.ofUriComponent` <a id="primitive-ParsedText.ofUriComponent"></a> | producer | Uri component producer. |
+| `ParsedText.ofSseData` <a id="primitive-ParsedText.ofSseData"></a> | producer | SSE data leaf producer. |
+| `ParsedText.ofHeaderValue` <a id="primitive-ParsedText.ofHeaderValue"></a> | producer | HTTP response header producer. |
+| `ParsedText.ofCapturedLine` <a id="primitive-ParsedText.ofCapturedLine"></a> | producer | captured process line producer. |
+| `ParsedText.ofSyntaxValueText` <a id="primitive-ParsedText.ofSyntaxValueText"></a> | producer | Roslyn token value-text or symbol-name leaf producer. |
+| `ParsedText.ofMarkdigLiteral` <a id="primitive-ParsedText.ofMarkdigLiteral"></a> | producer | Markdig literal content producer. |
+| `ParsedText.Unsafe.wrap` <a id="primitive-ParsedText.Unsafe.wrap"></a> | producer | private constructor bridge used only by package factories. |
+| `RuleText.ofRuleTable` <a id="primitive-RuleText.ofRuleTable"></a> | producer | typed rule-table constructor. |
+| `SecretValue.ofPlantedFixture` <a id="primitive-SecretValue.ofPlantedFixture"></a> | producer | planted smoke secret constructor. |
 
 The analyzer host restores and queries each project with MSBuild (`dotnet restore --locked-mode`,
 `dotnet msbuild ... -getItem:Compile,ReferencePathWithRefAssemblies,Analyzer,EditorConfigFiles`),
 compiles through Roslyn `CSharpCompilation` with in-memory `CompilationReference`s in dependency order,
 runs `CSharpGeneratorDriver`, and runs diagnostic suppressors through `CompilationWithAnalyzers`.
-The child runs inside the selected SDK so Roslyn and FCS are the SDK's own copies. `scrub-guard` style
-waivers are per-module, per-API counts in `.harness/scrape-waivers.json`; `scrape-guard` parses the FCS
+MSBuild's `BeforeCompile` hooks provide generated inputs such as the test platform entry point without
+running `CoreCompile`. The host identifies intermediate generated inputs using MSBuild's normalized
+`IntermediateAssembly.FullPath`, not the raw `IntermediateOutputPath` property.
+The child runs inside the selected SDK so both Roslyn assemblies and FCS are the SDK's own copies.
+Waivers are per-module, per-API counts in `.harness/scrape-waivers.json`; `scrape-guard` parses the FCS
 typed tree, rejects scraping APIs, process shells/grep, unchecked F# files and bad hash directives, and
 checks primitive bodies, callers, signatures, docs, list format and waiver reasons.
 
+`scan-parity` reconciliations use schema 1 with a `reconciliations` array. Each entry identifies an old
+finding by `rule`, `path`, and `line`; give it either a `newLine` with an unmatched finding of the same
+rule and path, or `reason: "inside a comment"` with the old source tree supplied by `--old-root`.
+Roslyn must confirm the old line contains only comment trivia, not any code. Unmatched old findings
+or invalid exceptions fail the command.
 
 **Temporary waiver schedule and ratchet.** `.harness/scrape-waivers.json` holds per-module per-API use
 counts with `until` goals; `scrape-guard` compares counts to the base (`SCRAPE.waiver-grew`,

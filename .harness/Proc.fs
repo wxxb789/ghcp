@@ -158,6 +158,31 @@ module Proc =
         proc.WaitForExit()
         proc.ExitCode
 
+    let private shippedRids = set [ "win-x64"; "linux-x64"; "osx-arm64"; "win-arm64"; "linux-arm64" ]
+
+    /// Validates a runtime-selected product path before forwarding it to a launcher.
+    let publishedExecutable (root: string) (executable: string) : string =
+        let root = Path.GetFullPath root
+        let path = Path.GetFullPath(executable, root)
+        let parent = Directory.GetParent path
+        let suffix = if OperatingSystem.IsWindows() then ".exe" else ""
+        let comparison =
+            if OperatingSystem.IsWindows() || OperatingSystem.IsMacOS() then StringComparison.OrdinalIgnoreCase
+            else StringComparison.Ordinal
+
+        let isExpected expected = String.Equals(path, expected, comparison)
+        let valid =
+            not (isNull parent)
+            && (if shippedRids.Contains parent.Name then
+                    isExpected (Path.Combine(root, "artifacts", "publish", parent.Name, "ghcp" + suffix))
+                elif not (isNull parent.Parent) && shippedRids.Contains parent.Parent.Name then
+                    [ "ghcp-mock"; "ghcp-load" ]
+                    |> List.exists (fun name ->
+                        isExpected (Path.Combine(root, "artifacts", "publish-tools", parent.Parent.Name, name, name + suffix)))
+                else false)
+
+        if valid then path else invalidArg (nameof executable) "expected a published ghcp product or tool under artifacts"
+
     let startBackgroundObserved
         (root: string)
         (name: string)

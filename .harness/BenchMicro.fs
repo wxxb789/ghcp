@@ -24,10 +24,7 @@ module BenchMicro =
             Console.Error.WriteLine("bench micro: " + message)
             2
         | Ok jobName ->
-            let filterArgument =
-                filter
-                |> Option.filter (fun value -> not (String.IsNullOrWhiteSpace value))
-                |> Option.defaultValue "*"
+            let artifacts = Path.Combine(root, "artifacts", "bench-micro", Guid.NewGuid().ToString("N"))
 
             let arguments =
                 [ "run"
@@ -36,8 +33,10 @@ module BenchMicro =
                   "-c"
                   "Release"
                   "--"
+                  "--artifacts"
+                  artifacts
                   "--filter"
-                  filterArgument ]
+                  Option.defaultValue "*" filter ]
                 @ (match jobName with
                    | Some name -> [ "--job"; name ]
                    | None -> [])
@@ -52,28 +51,20 @@ module BenchMicro =
                     "dotnet"
                     arguments
 
-            if not (String.IsNullOrEmpty result.Stdout) then
-                Console.Out.Write result.Stdout
-
             if not (String.IsNullOrEmpty result.Stderr) then
                 Console.Error.Write result.Stderr
 
-            if
-                result.ExitCode = 0
-                && filter.IsSome
-                && not (String.IsNullOrWhiteSpace filter.Value)
-            then
-                let resultsDirectory = Path.Combine(root, "BenchmarkDotNet.Artifacts", "results")
-                let hasReport =
-                    Directory.Exists resultsDirectory
-                    && (Directory.EnumerateFiles(resultsDirectory, "*-report-full-compressed.json", SearchOption.AllDirectories)
-                        |> Seq.isEmpty
-                        |> not)
+            let resultsDirectory = Path.Combine(artifacts, "results")
+            let hasReport () =
+                Directory.Exists resultsDirectory
+                && (Directory.EnumerateFiles(resultsDirectory, "*-report-full-compressed.json")
+                    |> Seq.isEmpty
+                    |> not)
 
-                if not hasReport then
-                    Console.Out.WriteLine(sprintf "0 cases matched filter '%s'" filter.Value)
-                    1
-                else
-                    result.ExitCode
-            else
+            match filter with
+            | Some value when result.ExitCode = 0 && not (hasReport ()) ->
+                Console.Error.Write result.Stdout
+                FilterOutcome.unmatched value
+            | _ ->
+                Console.Out.Write result.Stdout
                 result.ExitCode

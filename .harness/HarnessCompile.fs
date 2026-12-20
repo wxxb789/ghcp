@@ -5,7 +5,7 @@ module HarnessCompile =
     open System
     open System.IO
     open System.Text.Json
-    open System.Text.RegularExpressions
+    open System.Xml.Linq
 
     [<Literal>]
     let HarnessProject = ".harness/Ghcp.Harness.fsproj"
@@ -43,12 +43,11 @@ module HarnessCompile =
         if not (File.Exists path) then
             None
         else
-            match
-                File.ReadAllLines path
-                |> Array.map (fun line -> line.Trim())
-                |> Array.filter (fun line -> line <> "")
-            with
-            | [| version |] when Regex.IsMatch(version, @"^\d+\.\d+\.\d+$") -> Some version
+            match HarnessList.read (HarnessList.file root ".harness/dotnet10-sdk.txt") with
+            | [ version ] ->
+                match Version.TryParse version with
+                | true, parsed when parsed.Build >= 0 && parsed.Revision = -1 && parsed.ToString() = version -> Some version
+                | _ -> None
             | _ -> None
 
     let isCi () : bool =
@@ -56,41 +55,14 @@ module HarnessCompile =
         | null -> false
         | value -> value.Equals("true", StringComparison.OrdinalIgnoreCase)
 
-    /// `dotnet --list-sdks` reports `<version> [<directory above sdk>]` per line.
-    let installedSdks (root: string) : (string * string) list =
-        let result = Proc.runCaptureIn root "dotnet" [ "--list-sdks" ]
-
-        if result.ExitCode <> 0 then
-            failwithf "dotnet --list-sdks exited %d: %s" result.ExitCode result.Stderr
-
-        Output.nonEmptyLines result.Stdout
-        |> Array.choose (fun line ->
-            let trimmed = line.Trim()
-            let openBracket = trimmed.IndexOf '['
-            let closeBracket = trimmed.LastIndexOf ']'
-
-            if openBracket <= 0 || closeBracket <= openBracket then
-                None
-            else
-                let version = trimmed.Substring(0, openBracket).Trim()
-                let sdkRoot = trimmed.Substring(openBracket + 1, closeBracket - openBracket - 1)
-                Some(version, Path.Combine(sdkRoot, version)))
-        |> Array.toList
-
     /// The `Microsoft.NETCore.App.Ref` version an SDK expects for a target framework, from its bundled
-    /// `KnownFrameworkReference` table (attribute order is fixed by the SDK).
+    /// `KnownFrameworkReference` table.
     let expectedRefPackVersion (bundledVersionsProps: string) (targetFramework: string) : string option =
-        let pattern =
-            sprintf
-                "<KnownFrameworkReference[^>]*?Include=\"Microsoft\\.NETCore\\.App\"[^>]*?TargetFramework=\"%s\"[^>]*?TargetingPackVersion=\"([^\"]+)\""
-                (Regex.Escape targetFramework)
-
-        let matched = Regex.Match(bundledVersionsProps, pattern)
-
-        if matched.Success then
-            Some matched.Groups.[1].Value
-        else
-            None
+        let document = XDocument.Parse bundledVersionsProps
+        let attribute name (element: XElement) = element.Attribute(XName.Get name) |> Option.ofObj |> Option.map (fun value -> value.Value)
+        document.Descendants(XName.Get "KnownFrameworkReference")
+        |> Seq.filter (fun item -> attribute "Include" item = Some "Microsoft.NETCore.App" && attribute "TargetFramework" item = Some targetFramework)
+        |> Seq.tryPick (attribute "TargetingPackVersion")
 
     /// Names of targeting packs the restore asked to download: ref packs are `PackageDownload`s and are
     /// never in the lock file, so a download means the pinned SDK does not match the selected one.
@@ -108,7 +80,7 @@ module HarnessCompile =
                             | true, name when name.ValueKind = JsonValueKind.String ->
                                 match name.GetString() with
                                 | null -> ()
-                                | value when value.Contains("Microsoft.NETCore.App.Ref", StringComparison.Ordinal) -> found.Add value
+                                | value when String.Equals(value, "Microsoft.NETCore.App.Ref", StringComparison.OrdinalIgnoreCase) -> found.Add value
                                 | _ -> ()
                             | _ -> ()
                     else
@@ -121,28 +93,36 @@ module HarnessCompile =
         walk document.RootElement
         List.ofSeq found
 
-    let private loadPattern = Regex(@"^#load ""(?<file>[^""]+)""", RegexOptions.Multiline)
-    let private compilePattern = Regex(@"<Compile Include=""(?<file>[^""]+)""")
+    let private projectCompiles (project: string) : string list =
+        [ for item in (XDocument.Parse project).Descendants(XName.Get "Compile") do
+              match item.Attribute(XName.Get "Include") with
+              | null -> ()
+              | attribute -> yield attribute.Value ]
 
-    let manifestLoads (manifest: string) : string list =
-        [ for matched in loadPattern.Matches manifest -> matched.Groups.["file"].Value ]
-
-    let projectCompiles (project: string) : string list =
-        [ for matched in compilePattern.Matches project -> matched.Groups.["file"].Value ]
+    let private loadDrift manifest project (loads: string list) (compiles: string list) =
+        if loads = compiles then []
+        else
+            let missing =
+                [ for file in loads do
+                      if not (List.contains file compiles) then
+                          yield sprintf "%s loads %s but %s does not compile it" manifest file project
+                  for file in compiles do
+                      if not (List.contains file loads) then
+                          yield sprintf "%s compiles %s but %s does not load it" project file manifest ]
+            if missing.IsEmpty then [ sprintf "%s and %s list files in a different order" manifest project ] else missing
 
     /// The manifest and the net10.0 project must carry the same files in the same order; either one
     /// alone would let the other drift out of the compile proof.
     let manifestDrift (manifest: string) (project: string) : string list =
-        let loads = manifestLoads manifest
-        let compiles = projectCompiles project
-
-        [ for file in loads do
-              if not (List.contains file compiles) then
-                  yield sprintf "%s loads %s but %s does not compile it" Manifest file HarnessProject
-
-          for file in compiles do
-              if not (List.contains file loads) then
-                  yield sprintf "%s compiles %s but %s does not load it" HarnessProject file Manifest ]
+        let directory = Directory.CreateTempSubdirectory("ghcp-manifest-")
+        try
+            let script = Path.Combine(directory.FullName, "All.fsx")
+            File.WriteAllText(script, manifest)
+            match AnalyzerHost.readManifestLoads (Repo.repoRoot ()) script with
+            | Ok loaded -> loadDrift Manifest HarnessProject loaded (projectCompiles project)
+            | Error message -> failwith message
+        finally
+            directory.Delete(true)
 
     let missingPackLines (pin: string) : string list =
         [ sprintf
@@ -211,29 +191,44 @@ module HarnessCompile =
             )
 
     let private tryBuild (root: string) : HarnessCompileOutcome =
-        let drift =
-            manifestDrift
-                (File.ReadAllText(Path.Combine(root, Manifest)))
-                (File.ReadAllText(Path.Combine(root, HarnessProject)))
+        let analyzerProject = AnalyzerHostSupport.AnalyzersProject
+        let compilePaths project =
+            match AnalyzerHostSupport.evaluateMsBuild root project [ ("Configuration", "Release") ] [] [ "Compile" ] with
+            | Error message -> failwith message
+            | Ok value ->
+                value.Items.["Compile"] |> List.map (fun item ->
+                    item.FullPath |> Option.defaultWith (fun () -> failwithf "Compile %s has no FullPath in %s" item.Identity project))
+        let manifestPath = Path.Combine(root, Manifest)
+        let loaded =
+            match AnalyzerHost.readManifestLoads root manifestPath with
+            | Ok loads -> loads |> List.map (AnalyzerHostSupport.normalizeMsBuildPath (Path.GetDirectoryName manifestPath))
+            | Error message -> failwith message
+        let loaderLoads =
+            match AnalyzerHost.readLoaderLoads root with
+            | Ok loads -> loads
+            | Error message -> failwith message
+        let mainDrift = loadDrift Manifest HarnessProject loaded (compilePaths HarnessProject)
+        let loaderDrift = loadDrift "analyzer loader" analyzerProject loaderLoads (compilePaths analyzerProject)
+        match mainDrift @ loaderDrift with
+        | _ :: _ as drift -> Failed("harness compile and load lists differ", drift)
+        | [] ->
+            let buildProject project =
+                let result = Proc.runCapture root DotNet.environment (Some(TimeSpan.FromMinutes 10.0)) "dotnet"
+                                 [ "build"; project; "-c"; "Release"; "--no-restore"; "-warnaserror" ]
+                if result.ExitCode = 0 then None
+                else Some(Failed(sprintf "dotnet build %s exited %d" project result.ExitCode,
+                                 Output.failLines (Output.combined result.Stdout result.Stderr)))
 
-        if not drift.IsEmpty then
-            Failed(".harness/All.fsx and .harness/Ghcp.Harness.fsproj list different files", drift)
-        else
-            let build = DotNet.buildHarness root HarnessProject
-
-            if build.ExitCode <> 0 then
-                Failed(
-                    sprintf "dotnet build %s exited %d" HarnessProject build.ExitCode,
-                    Output.failLines (Output.combined build.Stdout build.Stderr)
-                )
-            else
+            match buildProject HarnessProject |> Option.orElseWith (fun () -> buildProject analyzerProject) with
+            | Some failure -> failure
+            | None ->
                 let assets = Path.Combine(root, ".harness", "obj", "project.assets.json")
 
                 if not (File.Exists assets) then
                     Failed("`.harness/obj/project.assets.json` is missing after the build", [])
                 else
                     match refPackDownloadFailure (refPackDownloadsFrom (File.ReadAllText assets)) with
-                    | None -> Compiled "harness compiled for net10.0 with no targeting-pack download"
+                    | None -> Compiled "net10.0 harness and net11.0 analyzer harness compiled with no net10.0 targeting-pack download"
                     | Some failure ->
                         Failed(
                             failure,
@@ -257,54 +252,33 @@ module HarnessCompile =
                 | Blocked(detail, lines) -> Failed(detail, lines)
                 | Ready detail -> Compiled detail
             | Some pin ->
-                let sdks = installedSdks root
-                let selected = Proc.runCaptureIn root "dotnet" [ "--version" ]
-
-                let selectedVersion =
-                    if selected.ExitCode <> 0 || selected.Stdout.Trim() = "" then
-                        None
-                    else
-                        Some(selected.Stdout.Trim())
-
-                let selectedDirectory =
-                    selectedVersion
-                    |> Option.bind (fun version -> sdks |> List.tryFind (fun (candidate, _) -> candidate = version))
-                    |> Option.map snd
-
-                let selectedPack =
-                    selectedDirectory
-                    |> Option.bind (fun directory ->
-                        expectedRefPackVersion
-                            (File.ReadAllText(Path.Combine(directory, "Microsoft.NETCoreSdk.BundledVersions.props")))
-                            TargetFramework)
-
-                // `dotnet --list-sdks` prints `<version> [<dotnet root>/sdk]`, so the pack root is two
-                // directories above the selected SDK directory.
+                let selectedVersion, selectedDirectory =
+                    match AnalyzerHostSupport.dotnetSdk root with
+                    | Ok(value, directory) when not (String.IsNullOrWhiteSpace value) && Directory.Exists directory -> value, directory
+                    | Ok _ -> failwith "MSBuild did not report the selected SDK"
+                    | Error message -> failwith message
+                let packVersion directory =
+                    expectedRefPackVersion
+                        (File.ReadAllText(Path.Combine(directory, "Microsoft.NETCoreSdk.BundledVersions.props")))
+                        TargetFramework
+                let selectedPack = packVersion selectedDirectory
+                let sdkRoot = Repo.parentDirectory selectedDirectory
                 let packPresent =
-                    match selectedDirectory, selectedPack with
-                    | Some directory, Some expected ->
-                        let dotnetRoot = Repo.parentDirectory(Repo.parentDirectory directory)
-                        Directory.Exists(Path.Combine(dotnetRoot, "packs", "Microsoft.NETCore.App.Ref", expected))
+                    match selectedPack with
+                    | Some expected -> Directory.Exists(Path.Combine(Repo.parentDirectory sdkRoot, "packs", "Microsoft.NETCore.App.Ref", expected))
                     | _ -> false
-
-                let pinnedDirectory =
-                    sdks |> List.tryFind (fun (version, _) -> version = pin) |> Option.map snd
-
-                let pinnedPack =
-                    pinnedDirectory
-                    |> Option.bind (fun directory ->
-                        expectedRefPackVersion
-                            (File.ReadAllText(Path.Combine(directory, "Microsoft.NETCoreSdk.BundledVersions.props")))
-                            TargetFramework)
+                let pinnedDirectory = Path.Combine(sdkRoot, pin)
+                let pinnedInstalled = Directory.Exists pinnedDirectory
+                let pinnedPack = if pinnedInstalled then packVersion pinnedDirectory else None
 
                 match
                     precheck
                         { Pin = Some pin
                           Ci = isCi ()
-                          SelectedVersion = selectedVersion
+                          SelectedVersion = Some selectedVersion
                           SelectedPack = selectedPack
                           PackPresent = packPresent
-                          PinnedInstalled = pinnedDirectory.IsSome
+                          PinnedInstalled = pinnedInstalled
                           PinnedPack = pinnedPack }
                 with
                 | Blocked(detail, lines) -> Failed(detail, lines)

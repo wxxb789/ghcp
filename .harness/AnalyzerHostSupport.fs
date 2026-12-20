@@ -2,28 +2,26 @@ namespace Ghcp.Harness
 
 open System
 open System.Collections.Generic
-open System.Diagnostics
 open System.IO
-open System.Runtime.InteropServices
-open System.Text
 open System.Text.Json
-open System.Threading.Tasks
-open System.Xml.Linq
 
 type ProjectQuery =
     { FullPath: string
       RelativePath: string
+      Configuration: string
+      Rid: string
       Properties: Map<string, string>
       CompileFiles: (string * string * bool) list
-      References: (string * string option * string) list
+      ProjectReferences: string list
+      References: (string * string option * string * string option) list
       Analyzers: string list
+      AdditionalFiles: string list
       EditorConfigFiles: string list }
 
 type ProjectNode =
     { FullPath: string
       RelativePath: string
-      DirectoryRelative: string
-      References: string list }
+      DirectoryRelative: string }
 
 type HostFilePlan =
     { FullPath: string
@@ -38,18 +36,18 @@ type HostFSharpProject =
       FullPath: string
       CompileFiles: string list
       References: string list
-      Defines: string list }
+      Defines: string list
+      OtherOptions: string list }
 
-type HostPlan =
-    { RepoRoot: string
-      ScanRoot: string
-      Guard: string
-      FixtureMode: bool
-      Projects: ProjectQuery list
-      Files: HostFilePlan list
-      Evaluations: (string * string * string) list
-      BannedBaseLines: string list
-      FSharpProjects: HostFSharpProject list }
+type MsBuildItem =
+    { Identity: string
+      FullPath: string option
+      DefiningProjectFullPath: string option
+      ReferenceOutputAssembly: string option }
+
+type MsBuildEvaluation =
+    { Properties: Map<string, ParsedText>
+      Items: Map<string, MsBuildItem list> }
 
 module AnalyzerHostSupport =
 
@@ -59,706 +57,437 @@ module AnalyzerHostSupport =
     [<Literal>]
     let HarnessProject = ".harness/Ghcp.Harness.fsproj"
 
-    [<Literal>]
-    let MarkdigLibrary = "Markdig/0.41.3"
+    let tier1Matrix =
+        [ for configuration in [ "Debug"; "Release" ] do
+              for rid in [ "win-x64"; "linux-x64"; "osx-arm64" ] do
+                  configuration, rid ]
 
-    let restored = Dictionary<string, Result<unit, string>>(StringComparer.Ordinal)
-    let queries = Dictionary<string, Result<ProjectQuery, string>>(StringComparer.Ordinal)
-    let projectNodesCache = Dictionary<string, ProjectNode list>(StringComparer.Ordinal)
-    let harnessRestored = Dictionary<string, HostFinding list>(StringComparer.Ordinal)
-    let evalCache = Dictionary<string, Result<Map<string, string>, string>>(StringComparer.Ordinal)
-    let evalItemCache = Dictionary<string, Result<(string * string) list, string>>(StringComparer.Ordinal)
-    let fsharpProjectCache = Dictionary<string, Result<HostFSharpProject, string>>(StringComparer.Ordinal)
-
-    type ServerState =
-        { Process: Process
-          Writer: StreamWriter
-          Reader: StreamReader
-          Errors: StringBuilder
-          ErrorTask: Task }
-
-    let servers = Dictionary<string, ServerState>(StringComparer.Ordinal)
-
-    let stopServer (root: string) =
-        match servers.TryGetValue root with
-        | true, state ->
-            servers.Remove root |> ignore
-
-            try
-                if not state.Process.HasExited then
-                    state.Process.Kill(true)
-
-                state.Process.Dispose()
-            with _ -> ()
-        | _ -> ()
-
-    do
-        AppDomain.CurrentDomain.ProcessExit.Add(fun _ ->
-            for key in List.ofSeq servers.Keys do
-                stopServer key)
-
-    let pathComparison =
+    let pathComparer =
         if OperatingSystem.IsWindows() || OperatingSystem.IsMacOS() then
-            StringComparison.OrdinalIgnoreCase
+            StringComparer.OrdinalIgnoreCase
         else
-            StringComparison.Ordinal
+            StringComparer.Ordinal
 
-    let samePath (left: string) (right: string) : bool =
-        String.Equals(Path.GetFullPath left, Path.GetFullPath right, pathComparison)
+    let samePath (left: string) (right: string) =
+        pathComparer.Equals(Path.GetFullPath left, Path.GetFullPath right)
 
-    let isScrapeGuard (guard: string) : bool =
-        String.Equals(guard, "scrape-guard", StringComparison.Ordinal)
-        || String.Equals(guard, "scrape-guard-baseline", StringComparison.Ordinal)
+    /// FullPath metadata has already been interpreted according to MSBuild's path rules.
+    let normalizeMsBuildPath (baseDir: string) (value: string) =
+        Path.GetFullPath(value, Path.GetFullPath baseDir)
 
-    let relativePath (root: string) (fullPath: string) : string =
+    let relativePath (root: string) (fullPath: string) =
         PathText.relative (RepoPath.wrap root) (RepoPath.wrap (Path.GetFullPath fullPath))
 
-    let firstSegment (relativePath: string) : string =
-        match PathText.segments (RepoPath.wrap relativePath) with
+    let segments (relativePath: string) = PathText.segments (RepoPath.wrap relativePath)
+
+    let firstSegment (relativePath: string) =
+        match segments relativePath with
         | head :: _ -> head
         | [] -> ""
 
-    let segments (relativePath: string) : string list =
-        PathText.segments (RepoPath.wrap relativePath)
-
-    let isPlatformFile (relativePath: string) : bool =
-        let areas = set [ "src"; "tools"; "tests"; "bench" ]
-
+    let isPlatformFile (relativePath: string) =
         match segments relativePath with
         | area :: _project :: third :: _ ->
-            areas.Contains area && String.Equals(third, "Platform", StringComparison.Ordinal)
+            Set.contains area (set [ "src"; "tools"; "tests"; "bench" ]) && pathComparer.Equals(third, "Platform")
         | _ -> false
 
-    let isUnderSegments (directorySegments: string list) (fileSegments: string list) : bool =
-        let rec prefix left right =
+    let private isUnderSegments (prefix: string list) (path: string list) =
+        let rec under left right =
             match left, right with
             | [], _ -> true
-            | x :: xs, y :: ys -> String.Equals(x, y, StringComparison.Ordinal) && prefix xs ys
+            | x :: xs, y :: ys when pathComparer.Equals(x, y) -> under xs ys
             | _ -> false
+        under prefix path
 
-        prefix directorySegments fileSegments
+    let isScrapeGuard guard = guard = "scrape-guard" || guard = "scrape-guard-baseline"
 
-    let readRestoreResult (root: string) (relativePath: string) (fullPath: string) : Result<unit, string> =
+    let private restored = Dictionary<string, Result<unit, string>>(pathComparer)
+    let private queries = Dictionary<string, Result<ProjectQuery, string>>(pathComparer)
+    let private runtimeIdentifiers = Dictionary<string, Result<Set<string>, string>>(pathComparer)
+    let private neutralRidInputs = Dictionary<string, Result<ProjectQuery, string>>(pathComparer)
+    let private neutralGraphInputs = Dictionary<string, Result<Map<string, string> list list, string>>(pathComparer)
+    let private fsharpQueries = Dictionary<string, Result<HostFSharpProject, string>>(pathComparer)
+    let private sdkInputs = Dictionary<string, Result<string * string * string * string, string>>(pathComparer)
+    let mutable private restoreConfigFile = None
+
+    let setRestoreConfigFile (path: string option) =
+        restoreConfigFile <- Option.map (fun value -> Path.GetFullPath value) path
+        restored.Clear()
+        queries.Clear()
+        runtimeIdentifiers.Clear()
+        neutralRidInputs.Clear()
+        neutralGraphInputs.Clear()
+        fsharpQueries.Clear()
+        sdkInputs.Clear()
+
+    let ensureRestored (root: string) (relativePath: string) : Result<unit, string> =
+        let fullPath = normalizeMsBuildPath root relativePath
         match restored.TryGetValue fullPath with
         | true, cached -> cached
         | _ ->
             let result =
-                Proc.runCapture
-                    root
-                    DotNet.environment
-                    (Some(TimeSpan.FromMinutes 10.0))
-                    "dotnet"
-                    [ "restore"; fullPath; "--locked-mode" ]
-
+                Proc.runCapture root DotNet.environment (Some(TimeSpan.FromMinutes 10.0)) "dotnet"
+                    ([ "restore"; fullPath; "--locked-mode" ]
+                     @ (restoreConfigFile |> Option.map (fun path -> [ "--configfile"; path ]) |> Option.defaultValue []))
             let outcome =
-                if result.ExitCode = 0 then
-                    Ok()
-                else
-                    let detail = Output.combined result.Stdout result.Stderr
-                    Error(sprintf "SCAN.restore %s exit %d: %s" relativePath result.ExitCode detail)
-
+                if result.ExitCode = 0 then Ok()
+                else Error(sprintf "SCAN.restore %s exit %d: %s" relativePath result.ExitCode (Output.combined result.Stdout result.Stderr))
             restored.[fullPath] <- outcome
             outcome
 
-    let ensureRestored (root: string) (relativePath: string) : Result<unit, string> =
-        let fullPath = Path.GetFullPath(Path.Combine(root, relativePath))
-        readRestoreResult root relativePath fullPath
+    let finding rule path message : HostFinding = { Rule = rule; Path = path; Line = 0; Message = message }
 
-    let ensureHarnessRestored (root: string) : HostFinding list =
-        match harnessRestored.TryGetValue root with
-        | true, cached -> cached
-        | _ ->
-            let findings = ResizeArray<HostFinding>()
+    let ensureHarnessRestored root =
+        [ for relative in [ AnalyzersProject; HarnessProject ] do
+              match ensureRestored root relative with
+              | Ok() -> ()
+              | Error message -> yield finding "SCAN.restore" relative message ]
 
-            for relativePath in [ AnalyzersProject; HarnessProject ] do
-                let fullPath = Path.GetFullPath(Path.Combine(root, relativePath))
-
-                let outcome =
-                    if not (File.Exists fullPath) then
-                        Error(sprintf "SCAN.restore %s missing" relativePath)
-                    else
-                        readRestoreResult root relativePath fullPath
-
-                match outcome with
-                | Error message ->
-                    findings.Add
-                        { Rule = "SCAN.restore"
-                          Path = relativePath
-                          Line = 0
-                          Message = message }
-                | Ok() -> ()
-
-            let cached = List.ofSeq findings
-            harnessRestored.[root] <- cached
-            cached
-
-    let parseMsBuildJson (root: string) (projectFullPath: string) (json: string) : ProjectQuery =
-        use document = JsonDocument.Parse json
-        let rootElement = document.RootElement
-        let relative = relativePath root projectFullPath
-
-        let propertyMap =
-            match rootElement.TryGetProperty "Properties" with
-            | true, properties when properties.ValueKind = JsonValueKind.Object ->
-                [ for property in properties.EnumerateObject() do
-                      let value =
-                          if property.Value.ValueKind = JsonValueKind.String then
-                              property.Value.GetString()
-                          else
-                              ""
-
-                      yield property.Name, value ]
-                |> Map.ofList
-            | _ -> Map.empty
-
-        let items (name: string) : JsonElement list =
-            match rootElement.TryGetProperty "Items" with
-            | true, allItems when allItems.ValueKind = JsonValueKind.Object ->
-                match allItems.TryGetProperty name with
-                | true, values when values.ValueKind = JsonValueKind.Array ->
-                    [ for value in values.EnumerateArray() -> value ]
-                | _ -> []
-            | _ -> []
-
-        let stringOfItem (item: JsonElement) (name: string) : string =
-            match item.TryGetProperty name with
-            | true, value when value.ValueKind = JsonValueKind.String -> value.GetString()
-            | _ -> ""
-
-        let fullPathOfItem (item: JsonElement) : string =
-            let full = stringOfItem item "FullPath"
-
-            if String.IsNullOrEmpty full then
-                stringOfItem item "Identity"
-            else
-                full
-
-        let compileItems =
-            items "Compile"
-            |> List.choose (fun item ->
-                let full = fullPathOfItem item
-
-                if String.IsNullOrEmpty full then
-                    None
-                else
-                    let relative = relativePath root full
-                    let generated = PathText.segments (RepoPath.wrap relative) |> List.contains "obj"
-                    Some(full, relative, generated))
-
-        let references =
-            items "ReferencePathWithRefAssemblies"
-            |> List.map (fun item ->
-                let path = fullPathOfItem item
-                let sourceTarget = stringOfItem item "ReferenceSourceTarget"
-                let projectPath = stringOfItem item "MSBuildSourceProjectFile"
-
-                let projectReference =
-                    if String.Equals(sourceTarget, "ProjectReference", StringComparison.Ordinal) && not (String.IsNullOrEmpty projectPath) then
-                        Some(Path.GetFullPath projectPath)
-                    else
-                        None
-
-                path, projectReference, sourceTarget)
-
-        let analyzers =
-            items "Analyzer"
-            |> List.map fullPathOfItem
-            |> List.filter (fun path -> not (String.IsNullOrEmpty path))
-
-        let editorConfigs =
-            items "EditorConfigFiles"
-            |> List.map (fun item -> stringOfItem item "Identity")
-            |> List.filter (fun path -> not (String.IsNullOrEmpty path))
-
-        { FullPath = projectFullPath
-          RelativePath = relative
-          Properties = propertyMap
-          CompileFiles = compileItems
-          References = references
-          Analyzers = analyzers
-          EditorConfigFiles = editorConfigs }
-
-    let queryArguments (projectFullPath: string) : string list =
-        [ "msbuild"
-          projectFullPath
-          "-nologo"
-          "-nr:false"
-          "-t:GenerateAssemblyInfo;ResolveReferences;FindReferenceAssembliesForReferences;GenerateGlobalUsings;GenerateMSBuildEditorConfigFile"
-          "-getItem:Compile,ReferencePathWithRefAssemblies,Analyzer,EditorConfigFiles"
-          "-getProperty:DefineConstants,LangVersion,MaxSupportedLangVersion,Features,InterceptorsPreviewNamespaces,Nullable,AllowUnsafeBlocks,TreatWarningsAsErrors,WarningsAsErrors,NoWarn,RoslynTargetsPath,NETCoreSdkVersion"
-          "-p:BuildProjectReferences=false" ]
-
-    let runMsBuildQuery (root: string) (projectFullPath: string) : Result<string, string> =
+    let private msbuild
+        (root: string) (project: string) (globals: (string * string) list) (targets: string list)
+        (properties: string list) (items: string list) (read: JsonElement -> 'T) : Result<'T, string> =
+        let fullPath = normalizeMsBuildPath root project
         let result =
-            Proc.runCapture
-                root
-                DotNet.environment
-                (Some(TimeSpan.FromMinutes 5.0))
-                "dotnet"
-                (queryArguments projectFullPath)
-
-        if result.ExitCode <> 0 then
-            Error(sprintf "msbuild query exited %d: %s" result.ExitCode (Output.combined result.Stdout result.Stderr))
+            Proc.runCaptureBounded (32 * 1024 * 1024) root DotNet.environment (Some(TimeSpan.FromMinutes 5.0)) "dotnet"
+                [ yield "msbuild"
+                  yield fullPath
+                  yield "-nologo"
+                  yield "-nr:false"
+                  for name, value in globals do yield "-p:" + name + "=" + value
+                  if not targets.IsEmpty then yield "-t:" + String.Join(";", targets)
+                  if not properties.IsEmpty then yield "-getProperty:" + String.Join(",", properties)
+                  // A lone property query otherwise prints plain text rather than JSON.
+                  if items.IsEmpty && properties.Length = 1 then yield "-getItem:ProjectReference"
+                  elif not items.IsEmpty then yield "-getItem:" + String.Join(",", items) ]
+        if result.ExitCode <> 0 || result.Truncated then
+            Error(sprintf "MSBuild query for %s (%A) exited %d: %s" project globals result.ExitCode (Output.combined result.Stdout result.Stderr))
         else
-            Ok result.Stdout
+            try
+                use document = JsonDocument.Parse result.Stdout
+                Ok(read document.RootElement)
+            with ex -> Error(sprintf "MSBuild JSON for %s (%A): %s" project globals ex.Message)
 
-    let queryProject (root: string) (projectFullPath: string) : Result<ProjectQuery, string> =
-        match queries.TryGetValue projectFullPath with
+    let private property (document: JsonElement) name =
+        let value = document.GetProperty("Properties").GetProperty(name: string)
+        if value.ValueKind <> JsonValueKind.String then failwithf "property %s must be a string" name
+        value
+
+    let private items (document: JsonElement) name =
+        document.GetProperty("Items").GetProperty(name: string).EnumerateArray()
+
+    let private requiredString (item: JsonElement) name =
+        match HostJson.stringProperty name item with
+        | Some value when not (String.IsNullOrWhiteSpace value) -> value
+        | _ -> failwithf "MSBuild item is missing %s metadata" name
+
+    let private itemPath directory item name = requiredString item name |> normalizeMsBuildPath directory
+
+    let private optionalPath directory name item =
+        HostJson.stringProperty name item
+        |> Option.filter (String.IsNullOrWhiteSpace >> not)
+        |> Option.map (normalizeMsBuildPath directory)
+
+    let private validateAssets directory document =
+        let value = (property document "ProjectAssetsFile").GetString()
+        if String.IsNullOrWhiteSpace value || not (File.Exists(normalizeMsBuildPath directory value)) then
+            failwithf "restored ProjectAssetsFile is missing: %s" value
+
+    let private evaluate restore root projectRelative globals properties itemNames =
+        let directory = Path.GetDirectoryName(normalizeMsBuildPath root projectRelative)
+        let requested =
+            if restore && not (List.contains "ProjectAssetsFile" properties) then "ProjectAssetsFile" :: properties
+            else properties
+        let ready = if restore then ensureRestored root projectRelative else Ok()
+        ready
+        |> Result.bind (fun () ->
+            msbuild root projectRelative globals [] requested itemNames (fun document ->
+                if restore then validateAssets directory document
+                { Properties =
+                    [ for name in properties -> name, ParsedText.ofJsonString(property document name) ] |> Map.ofList
+                  Items =
+                    [ for name in itemNames do
+                          let entries =
+                              [ for item in items document name ->
+                                    { Identity = requiredString item "Identity"
+                                      FullPath = optionalPath directory "FullPath" item
+                                      DefiningProjectFullPath = optionalPath directory "DefiningProjectFullPath" item
+                                      ReferenceOutputAssembly = HostJson.stringProperty "ReferenceOutputAssembly" item } ]
+                          yield name, entries ]
+                    |> Map.ofList }))
+
+    let evaluateMsBuild root projectRelative globals properties itemNames =
+        evaluate true root projectRelative globals properties itemNames
+
+    let evaluateMsBuildWithoutRestore root projectRelative globals properties itemNames =
+        evaluate false root projectRelative globals properties itemNames
+
+    let evaluateSuppressionProperties root project configuration rid =
+        ensureRestored root project
+        |> Result.bind (fun () ->
+            msbuild root project [ "Configuration", configuration; "RuntimeIdentifier", rid ] []
+                [ "NoWarn"; "WarningsNotAsErrors"; "ProjectAssetsFile" ] [] (fun document ->
+                    validateAssets (Path.GetDirectoryName(normalizeMsBuildPath root project)) document
+                    property document "NoWarn" |> ignore
+                    property document "WarningsNotAsErrors" |> ignore
+                    document.GetProperty("Properties").Clone()))
+
+    let private queryProperties =
+        [ "DefineConstants"; "LangVersion"; "MaxSupportedLangVersion"; "Features"; "InterceptorsNamespaces"; "InterceptorsPreviewNamespaces"
+          "Nullable"; "AllowUnsafeBlocks"; "TreatWarningsAsErrors"; "WarningsAsErrors"; "WarningsNotAsErrors"; "NoWarn"
+          "RoslynTargetsPath"; "NETCoreSdkVersion"; "ProjectAssetsFile"; "AssemblyName"; "OutputType" ]
+
+    let private queryItems =
+        [ "Compile"; "IntermediateAssembly"; "ReferencePathWithRefAssemblies"; "_ResolvedProjectReferencePaths"; "ProjectReference"; "Analyzer"; "AdditionalFiles"; "EditorConfigFiles" ]
+
+    // BeforeCompile also collects inputs declared by imported packages, such as MTP's generated
+    // test executable entry point. It does not invoke CoreCompile or build project references.
+    let private generatedInputsTargets =
+        [ "GenerateAssemblyInfo"; "GenerateGlobalUsings"; "GenerateMSBuildEditorConfigFile"; "BeforeCompile" ]
+
+    let private readInputs (root: string) (directory: string) (document: JsonElement) =
+        validateAssets directory document
+        let properties = [ for name in queryProperties -> name, (property document name).GetString() ] |> Map.ofList
+        // On Unix the raw IntermediateOutputPath can contain MSBuild's Windows separators.
+        // The evaluated item's FullPath uses the same path rules as Compile.FullPath.
+        let mutable assembly = items document "IntermediateAssembly"
+        if not (assembly.MoveNext()) then failwith "no evaluated IntermediateAssembly item"
+        let intermediate = Path.GetDirectoryName(itemPath directory assembly.Current "FullPath")
+        if assembly.MoveNext() then failwith "multiple evaluated IntermediateAssembly items"
+        let compile =
+            [ for item in items document "Compile" do
+                  let full = itemPath directory item "FullPath"
+                  let generated = PathText.isUnder (RepoPath.wrap intermediate) (RepoPath.wrap full)
+                  yield full, relativePath root full, generated ]
+        properties, compile
+
+    let private parseMsBuildJson root fullPath configuration rid (document: JsonElement) =
+        let directory = Path.GetDirectoryName(fullPath: string)
+        let properties, compile = readInputs root directory document
+        let resolved =
+            [ for item in items document "ReferencePathWithRefAssemblies" do
+                  yield itemPath directory item "FullPath",
+                        optionalPath directory "MSBuildSourceProjectFile" item,
+                        HostJson.stringOr "ReferenceSourceTarget" "" item,
+                        HostJson.stringProperty "Aliases" item ]
+        let projectReferences = HashSet<string>(pathComparer)
+        for _, project, kind, _ in resolved do
+            if kind = "ProjectReference" then project |> Option.iter (fun path -> projectReferences.Add path |> ignore)
+        // ResolveAssemblyReference can omit an unbuilt project DLL. GetTargetPath still gives the
+        // owning project, so references remain in memory on a clean checkout as well as after a build.
+        let unbuilt =
+            [ for item in items document "_ResolvedProjectReferencePaths" do
+                  let project = itemPath directory item "MSBuildSourceProjectFile"
+                  if projectReferences.Add project then
+                      yield itemPath directory item "FullPath", Some project, "ProjectReference", HostJson.stringProperty "Aliases" item ]
+        let paths name = [ for item in items document name -> itemPath directory item "FullPath" ]
+        { FullPath = fullPath
+          RelativePath = relativePath root fullPath
+          Configuration = configuration
+          Rid = rid
+          Properties = properties
+          CompileFiles = compile
+          ProjectReferences = paths "ProjectReference"
+          References = resolved @ unbuilt
+          Analyzers = paths "Analyzer"
+          AdditionalFiles = paths "AdditionalFiles"
+          EditorConfigFiles = paths "EditorConfigFiles" }
+
+    let private restoredRuntimeIdentifiers root fullPath =
+        match runtimeIdentifiers.TryGetValue fullPath with
         | true, cached -> cached
         | _ ->
-            let outcome =
-                match ensureRestored root (relativePath root projectFullPath) with
-                | Error message -> Error message
-                | Ok() ->
-                    match runMsBuildQuery root projectFullPath with
-                    | Error message -> Error message
-                    | Ok json ->
-                        try
-                            Ok(parseMsBuildJson root projectFullPath json)
-                        with ex ->
-                            Error(sprintf "msbuild JSON parse failed: %s" ex.Message)
+            let relative = relativePath root fullPath
+            let directory = Path.GetDirectoryName(fullPath: string)
+            let result =
+                ensureRestored root relative
+                |> Result.bind (fun () ->
+                    msbuild root relative [] [] [ "ProjectAssetsFile"; "TargetFramework" ] [] (fun document ->
+                        validateAssets directory document
+                        let path = (property document "ProjectAssetsFile").GetString() |> normalizeMsBuildPath directory
+                        let framework = (property document "TargetFramework").GetString()
+                        use assets = JsonDocument.Parse(File.ReadAllText path)
+                        let targets = assets.RootElement.GetProperty("targets")
+                        if not (targets.TryGetProperty framework |> fst) then
+                            failwithf "restored assets have no %s target" framework
+                        [ for _, rid in tier1Matrix do
+                              if targets.TryGetProperty(framework + "/" + rid) |> fst then yield rid ]
+                        |> Set.ofList))
+            runtimeIdentifiers.[fullPath] <- result
+            result
 
-            queries.[projectFullPath] <- outcome
-            outcome
-
-    let queryFSharpProject (root: string) (relativePath: string) : Result<HostFSharpProject, string> =
-        let fullPath = Path.GetFullPath(Path.Combine(root, relativePath))
-
-        match fsharpProjectCache.TryGetValue fullPath with
+    let private queryProjectWithRid root configuration rid fullPath =
+        let key = String.Join("\u0000", [ fullPath; configuration; rid ])
+        match queries.TryGetValue key with
         | true, cached -> cached
         | _ ->
-            let outcome =
-                match ensureRestored root relativePath with
-                | Error message -> Error message
-                | Ok() ->
-                    let result =
-                        Proc.runCapture
-                            root
-                            DotNet.environment
-                            (Some(TimeSpan.FromMinutes 5.0))
-                            "dotnet"
-                            [ "msbuild"
-                              fullPath
-                              "-nologo"
-                              "-nr:false"
-                              "-t:ResolveAssemblyReferences"
-                              "-getItem:Compile,ReferencePath"
-                              "-getProperty:DefineConstants" ]
+            let relative = relativePath root fullPath
+            let result =
+                msbuild root relative
+                    [ yield "BuildProjectReferences", "false"
+                      yield "Configuration", configuration
+                      if rid <> "" then yield "RuntimeIdentifier", rid ]
+                    ("ResolveReferences" :: "FindReferenceAssembliesForReferences" :: generatedInputsTargets)
+                    queryProperties queryItems (parseMsBuildJson root fullPath configuration rid)
+            queries.[key] <- result
+            result
 
-                    if result.ExitCode <> 0 then
-                        Error(sprintf "msbuild F# query exited %d: %s" result.ExitCode (Output.combined result.Stdout result.Stderr))
-                    else
-                        try
-                            use document = JsonDocument.Parse result.Stdout
-                            let rootElement = document.RootElement
-
-                            let items (name: string) =
-                                match rootElement.TryGetProperty "Items" with
-                                | true, all when all.ValueKind = JsonValueKind.Object ->
-                                    match all.TryGetProperty name with
-                                    | true, values when values.ValueKind = JsonValueKind.Array ->
-                                        [ for item in values.EnumerateArray() do
-                                              if item.ValueKind = JsonValueKind.Object then
-                                                  let full =
-                                                      match item.TryGetProperty "FullPath" with
-                                                      | true, value when value.ValueKind = JsonValueKind.String -> value.GetString()
-                                                      | _ ->
-                                                          match item.TryGetProperty "Identity" with
-                                                          | true, value when value.ValueKind = JsonValueKind.String -> value.GetString()
-                                                          | _ -> ""
-
-                                                  if not (String.IsNullOrEmpty full) then
-                                                      yield full ]
-                                    | _ -> []
-                                | _ -> []
-
-                            let property (name: string) =
-                                match rootElement.TryGetProperty "Properties" with
-                                | true, props when props.ValueKind = JsonValueKind.Object ->
-                                    match props.TryGetProperty name with
-                                    | true, value when value.ValueKind = JsonValueKind.String -> value.GetString()
-                                    | _ -> ""
-                                | _ -> ""
-
-                            let defines =
-                                property "DefineConstants"
-                                |> fun value -> MsBuildList.items (ParsedText.ofJsonString (JsonSerializer.SerializeToElement value))
-
-                            Ok
-                                { RelativePath = relativePath
-                                  FullPath = fullPath
-                                  CompileFiles = items "Compile"
-                                  References = items "ReferencePath"
-                                  Defines = defines }
-                        with ex ->
-                            Error(sprintf "msbuild F# JSON parse failed: %s" ex.Message)
-
-            fsharpProjectCache.[fullPath] <- outcome
-            outcome
-
-    let loadProjectNodes (root: string) : ProjectNode list =
-        match projectNodesCache.TryGetValue root with
+    let private queryRidNeutralProject root configuration rid fullPath (neutral: ProjectQuery) =
+        let key = String.Join("\u0000", [ fullPath; configuration; rid ])
+        match neutralRidInputs.TryGetValue key with
         | true, cached -> cached
         | _ ->
-            let propertyMarker =
-                RuleText.ofRuleTable
-                    { Rule = "msbuild-property"
-                      Value = "$(" }
+            let directory = Path.GetDirectoryName(fullPath: string)
+            let graphItems = [ "ProjectReference"; "PackageReference"; "FrameworkReference"; "Reference"; "Analyzer" ]
+            let fileTimes = set [ "CreatedTime"; "ModifiedTime"; "AccessedTime" ]
+            let graph (document: JsonElement) =
+                [ for name in graphItems ->
+                      [ for item in items document name ->
+                            // MSBuild populates these timestamps on demand, even for an unchanged item.
+                            // Compare compiler/restore metadata, not filesystem observations or JSON key order.
+                            [ for metadata in item.EnumerateObject() do
+                                  if not (fileTimes.Contains metadata.Name) then
+                                      yield metadata.Name, metadata.Value.GetString() ]
+                            |> Map.ofList ] ]
+            let globals = [ "BuildProjectReferences", "false"; "Configuration", configuration ]
+            let baselineKey = String.Join("\u0000", [ fullPath; configuration ])
+            let baseline =
+                match neutralGraphInputs.TryGetValue baselineKey with
+                | true, value -> value
+                | _ ->
+                    let value = msbuild root fullPath globals [] [] graphItems graph
+                    neutralGraphInputs.[baselineKey] <- value
+                    value
+            let result =
+                baseline
+                |> Result.bind (fun expected ->
+                    // This project is restored without a RID. Resolve its references once in that
+                    // real graph, then evaluate the RID-specific compiler inputs without asking
+                    // BeforeCompile to resolve a nonexistent RID target in project.assets.json.
+                    let ridInputs = ("RuntimeIdentifier", rid) :: ("SkipResolvePackageAssets", "true") :: globals
+                    msbuild root fullPath ridInputs generatedInputsTargets queryProperties
+                        (graphItems @ [ "Compile"; "IntermediateAssembly"; "EditorConfigFiles"; "AdditionalFiles" ]) (fun document ->
+                            let properties, compile = readInputs root directory document
+                            if graph document <> expected || not (samePath properties.["ProjectAssetsFile"] neutral.Properties.["ProjectAssetsFile"]) then
+                                failwith "RID changes resolved input dependencies but this project has no restored RID target"
+                            let paths name = [ for item in items document name -> itemPath directory item "FullPath" ]
+                            let generatedConfigPaths = HashSet<string>(paths "EditorConfigFiles", pathComparer)
+                            // Keep the SDK global analyzers' configurations added by ResolveReferences as well.
+                            for path in neutral.EditorConfigFiles do
+                                if not (PathText.isUnder (RepoPath.wrap (Path.GetDirectoryName(normalizeMsBuildPath directory neutral.Properties.["ProjectAssetsFile"]))) (RepoPath.wrap path)) then
+                                    generatedConfigPaths.Add path |> ignore
+                            { neutral with Rid = rid; Properties = properties; CompileFiles = compile
+                                           EditorConfigFiles = List.ofSeq generatedConfigPaths; AdditionalFiles = paths "AdditionalFiles" }))
+            neutralRidInputs.[key] <- result
+            result
 
-            let nodes =
-                Repo.enumerateSourceFiles root [] [ ".csproj" ]
-                |> List.choose (fun relative ->
-                    let fullPath = Path.GetFullPath(Path.Combine(root, relative))
+    let queryProject root configuration rid fullPath =
+        restoredRuntimeIdentifiers root fullPath
+        |> Result.bind (fun identifiers ->
+            if rid = "" || identifiers.Contains rid then queryProjectWithRid root configuration rid fullPath
+            else
+                queryProjectWithRid root configuration "" fullPath
+                |> Result.bind (queryRidNeutralProject root configuration rid fullPath))
 
-                    if not (File.Exists fullPath) then
-                        None
-                    else
-                        let directory = Path.GetDirectoryName fullPath
+    let queryFSharpProject root relative =
+        let fullPath = normalizeMsBuildPath root relative
+        match fsharpQueries.TryGetValue fullPath with
+        | true, cached -> cached
+        | _ ->
+            let directory = Path.GetDirectoryName fullPath
+            let result =
+                ensureRestored root relative
+                |> Result.bind (fun () ->
+                    msbuild root relative [] [ "ResolveAssemblyReferences" ]
+                        [ "ProjectAssetsFile"; "DefineConstants"; "LangVersion"; "TargetFramework" ] [ "Compile"; "ReferencePath" ]
+                        (fun document ->
+                            validateAssets directory document
+                            let paths name = [ for item in items document name -> itemPath directory item "FullPath" ]
+                            let version = (property document "LangVersion").GetString()
+                            { RelativePath = relative
+                              FullPath = fullPath
+                              CompileFiles = paths "Compile"
+                              References = paths "ReferencePath"
+                              Defines = MsBuildList.items (ParsedText.ofJsonString(property document "DefineConstants"))
+                              OtherOptions = [ if version.Length > 0 then yield "--langversion:" + version ] }))
+            fsharpQueries.[fullPath] <- result
+            result
 
-                        let references =
-                            try
-                                let document = XDocument.Load(fullPath)
+    let analyzerSdk root =
+        match sdkInputs.TryGetValue root with
+        | true, value -> value
+        | _ ->
+            let result =
+                ensureRestored root AnalyzersProject
+                |> Result.bind (fun () ->
+                    msbuild root AnalyzersProject [] [] [ "RoslynTargetsPath"; "NETCoreSdkVersion"; "ProjectAssetsFile"; "TargetFramework" ] []
+                        (fun document ->
+                            let read name = (property document name).GetString()
+                            validateAssets (Path.GetDirectoryName(normalizeMsBuildPath root AnalyzersProject)) document
+                            read "RoslynTargetsPath", read "NETCoreSdkVersion", read "ProjectAssetsFile", read "TargetFramework"))
+            sdkInputs.[root] <- result
+            result
 
-                                [ for element in document.Descendants() do
-                                      if String.Equals(element.Name.LocalName, "ProjectReference", StringComparison.Ordinal) then
-                                          match element.Attribute(XName.Get "Include") with
-                                          | null -> ()
-                                          | attribute ->
-                                              let referencePath = attribute.Value
+    let dotnetSdk root =
+        msbuild root HarnessProject [] [] [ "MSBuildSDKsPath"; "NETCoreSdkVersion" ] [] (fun document ->
+            let sdks = (property document "MSBuildSDKsPath").GetString() |> Path.TrimEndingDirectorySeparator
+            let version = (property document "NETCoreSdkVersion").GetString()
+            version, Path.GetDirectoryName sdks)
 
-                                              if
-                                                  not (String.IsNullOrEmpty referencePath)
-                                                  && not (ParsedText.contains (ParsedText.ofXmlValue attribute, propertyMarker))
-                                              then
-                                                  yield Path.GetFullPath(Path.Combine(directory, referencePath)) ]
-                            with _ ->
-                                []
+    let loadProjectNodes root =
+        Repo.enumerateSourceFiles root [] [ ".csproj" ]
+        |> List.map (fun relative ->
+            let full = normalizeMsBuildPath root relative
+            { FullPath = full; RelativePath = relative; DirectoryRelative = relativePath root (Path.GetDirectoryName full) })
 
-                        Some
-                            { FullPath = fullPath
-                              RelativePath = relative
-                              DirectoryRelative = relativePath root directory
-                              References = references })
-
-            projectNodesCache.[root] <- nodes
-            nodes
-
-    let closureOf (nodes: ProjectNode list) (roots: string list) : ProjectNode list =
-        let byPath = Dictionary<string, ProjectNode>(StringComparer.Ordinal)
-
-        for node in nodes do
-            byPath.[node.FullPath] <- node
-
-        let visited = HashSet<string>(StringComparer.Ordinal)
-        let result = ResizeArray<ProjectNode>()
-
-        let rec visit (fullPath: string) =
-            if visited.Add fullPath then
-                match byPath.TryGetValue fullPath with
-                | true, node ->
-                    for reference in node.References do
-                        visit reference
-
-                    result.Add node
-                | _ -> ()
-
-        for root in roots do
-            visit root
-
-        List.ofSeq result
-
-    let orderNodes (nodes: ProjectNode list) : ProjectNode list =
-        let byPath = Dictionary<string, ProjectNode>(StringComparer.Ordinal)
-
-        for node in nodes do
-            byPath.[node.FullPath] <- node
-
-        let visited = HashSet<string>(StringComparer.Ordinal)
-        let result = ResizeArray<ProjectNode>()
-
-        let rec visit (node: ProjectNode) =
-            if visited.Add node.FullPath then
-                for reference in node.References do
-                    match byPath.TryGetValue reference with
-                    | true, dependency -> visit dependency
-                    | _ -> ()
-
-                result.Add node
-
-        for node in nodes do
-            visit node
-
-        List.ofSeq result
-
-    let ownerOf (nodes: ProjectNode list) (relative: string) : ProjectNode option =
-        let fileSegments = segments relative
-
-        nodes
-        |> List.filter (fun node -> isUnderSegments (segments node.DirectoryRelative) fileSegments)
-        |> List.sortByDescending (fun node -> (segments node.DirectoryRelative).Length)
-        |> List.tryHead
-
-    let kindOf (relative: string) : string option =
+    let private kindOf (relative: string) =
         let extension = Path.GetExtension relative
-        let fileName = Path.GetFileName relative
+        let hasExtension candidate = String.Equals(extension, candidate, StringComparison.OrdinalIgnoreCase)
+        let hasName candidate = String.Equals(Path.GetFileName relative, candidate, StringComparison.OrdinalIgnoreCase)
+        if hasExtension ".cs" then Some "cs"
+        elif hasExtension ".fs" then Some "fs"
+        elif hasExtension ".fsx" then Some "fsx"
+        elif hasName "packages.lock.json" then Some "lock"
+        elif List.exists hasExtension [ ".csproj"; ".fsproj"; ".props"; ".targets" ] then Some "xml"
+        elif hasExtension ".globalconfig" || hasName ".editorconfig" then Some "editorconfig"
+        else None
 
-        if String.Equals(extension, ".cs", StringComparison.OrdinalIgnoreCase) then
-            Some "cs"
-        elif String.Equals(extension, ".fs", StringComparison.OrdinalIgnoreCase) then
-            Some "fs"
-        elif String.Equals(extension, ".fsx", StringComparison.OrdinalIgnoreCase) then
-            Some "fsx"
-        elif String.Equals(fileName, "packages.lock.json", StringComparison.OrdinalIgnoreCase) then
-            Some "lock"
-        elif
-            String.Equals(extension, ".csproj", StringComparison.OrdinalIgnoreCase)
-            || String.Equals(extension, ".fsproj", StringComparison.OrdinalIgnoreCase)
-            || String.Equals(extension, ".props", StringComparison.OrdinalIgnoreCase)
-            || String.Equals(extension, ".targets", StringComparison.OrdinalIgnoreCase)
-        then
-            Some "xml"
-        else
-            None
+    let private sourceAreas = [ "src"; "tools"; "tests"; "bench" ]
 
-    let inAreas (areas: string list) (relative: string) : bool =
-        let area = firstSegment relative
-        areas |> List.exists (fun item -> String.Equals(item, area, StringComparison.Ordinal))
-
-    let includeForGuard (guard: string) (relative: string) (kind: string) : bool =
+    let includeForGuard guard relative kind =
         match guard with
-        | "trust-guard" ->
-            String.Equals(kind, "cs", StringComparison.Ordinal)
-            && inAreas [ "src"; "tools"; "tests" ] relative
-        | "platform-guard"
-        | "secret-log-guard" ->
-            String.Equals(kind, "cs", StringComparison.Ordinal)
-            && inAreas [ "src"; "tools"; "tests"; "bench" ] relative
-        | "dependency-guard" -> true
-        | "banned"
-        | "banned-api" -> String.Equals(kind, "cs", StringComparison.Ordinal)
-        | guard when isScrapeGuard guard ->
-            String.Equals(kind, "fs", StringComparison.Ordinal)
-            || String.Equals(kind, "fsx", StringComparison.Ordinal)
-        | "scan-host" ->
-            isUnderSegments [ "src"; "Ghcp" ] (segments relative)
-            && (String.Equals(kind, "cs", StringComparison.Ordinal) || String.Equals(kind, "xml", StringComparison.Ordinal) || String.Equals(kind, "lock", StringComparison.Ordinal))
+        | "trust-guard" -> kind = "cs" && List.contains (firstSegment relative) [ "src"; "tools"; "tests" ]
+        | "platform-guard" | "secret-log-guard" -> kind = "cs" && List.contains (firstSegment relative) sourceAreas
+        | "dependency-guard" -> kind = "cs" || kind = "xml" || kind = "lock"
+        | "banned" | "banned-api" -> kind = "cs" || kind = "xml" || kind = "editorconfig"
+        | guard when isScrapeGuard guard -> kind = "fs" || kind = "fsx"
+        | "scan-host" -> kind = "cs" && isUnderSegments [ "src"; "Ghcp" ] (segments relative)
         | _ -> false
 
-    let readFilePlan (root: string) (scanRoot: string) (nodes: ProjectNode list) (relative: string) : HostFilePlan option =
-        match kindOf relative with
-        | None -> None
-        | Some kind ->
-            let fullPath = Path.Combine(scanRoot, relative)
-
-            if not (File.Exists fullPath) then
-                None
-            else
-                let owner =
-                    if String.Equals(kind, "cs", StringComparison.Ordinal) then
-                        ownerOf nodes relative |> Option.map (fun node -> node.RelativePath)
-                    else
-                        None
-
-                Some
-                    { FullPath = Path.GetFullPath fullPath
-                      RelativePath = relative
-                      Area = firstSegment relative
-                      Kind = kind
-                      Owner = owner
-                      IsPlatformFile = isPlatformFile relative }
-
-    let buildFilePlans
-        (root: string)
-        (scanRoot: string)
-        (fixtureMode: bool)
-        (nodes: ProjectNode list)
-        (guard: string)
-        : HostFilePlan list =
+    let buildFilePlans root scanRoot fixtureMode (nodes: ProjectNode list) guard =
         let relatives =
-            if fixtureMode then
-                Repo.treeFiles scanRoot
-            else
-                let areas =
-                    match guard with
-                    | "trust-guard" -> [ "src"; "tools"; "tests" ]
-                    | "platform-guard"
-                    | "secret-log-guard"
-                    | "banned"
-                    | "banned-api" -> [ "src"; "tools"; "tests"; "bench" ]
-                    | "dependency-guard" -> []
-                    | "scan-host" -> [ "src/Ghcp" ]
-                    | guard when isScrapeGuard guard -> []
-                    | _ -> []
+            if fixtureMode then Repo.treeFiles scanRoot
+            elif isScrapeGuard guard then
+                Repo.committableFiles root
+                |> List.filter (fun relative ->
+                    not (isUnderSegments [ ".harness"; "fixtures" ] (segments relative))
+                    && File.Exists(normalizeMsBuildPath root relative))
+            else Repo.enumerateSourceFiles root [] [ ".cs"; ".csproj"; ".fsproj"; ".props"; ".targets"; "packages.lock.json"; ".editorconfig"; ".globalconfig" ]
+        [ for relative in relatives do
+              match kindOf relative with
+              | Some kind when includeForGuard guard relative kind ->
+                  let owner =
+                      if kind <> "cs" then None
+                      else
+                          let parts = segments relative
+                          nodes
+                          |> List.choose (fun node ->
+                              let directory = segments node.DirectoryRelative
+                              if isUnderSegments directory parts then Some(directory.Length, node.RelativePath) else None)
+                          |> List.sortByDescending fst
+                          |> List.tryHead
+                          |> Option.map snd
+                  yield { FullPath = normalizeMsBuildPath scanRoot relative; RelativePath = relative
+                          Area = firstSegment relative; Kind = kind; Owner = owner; IsPlatformFile = isPlatformFile relative }
+              | _ -> () ]
 
-                Repo.enumerateSourceFiles
-                    root
-                    areas
-                    [ ".cs"; ".fs"; ".fsx"; ".csproj"; ".fsproj"; ".props"; ".targets"; "packages.lock.json" ]
-
-        relatives
-        |> List.choose (fun relative ->
-            match kindOf relative with
-            | Some kind when includeForGuard guard relative kind -> readFilePlan root scanRoot nodes relative
-            | _ -> None)
-
-    let scopeRootsForGuard (guard: string) : string list =
-        match guard with
-        | "trust-guard" -> [ "src"; "tools"; "tests" ]
-        | "dependency-guard" -> []
-        | _ -> [ "src"; "tools"; "tests"; "bench" ]
-
-    let ensureFiles (root: string) (guard: string) : HostFilePlan list =
-        let nodes = loadProjectNodes root
-        buildFilePlans root root false nodes guard
-
-    let evaluatedProperties (root: string) (projectRelative: string) : Result<Map<string, string>, string> =
-        let key = projectRelative + "|props"
-
-        match evalCache.TryGetValue key with
-        | true, cached -> cached
-        | _ ->
-            let projectFullPath = Path.GetFullPath(Path.Combine(root, projectRelative))
-
-            let outcome =
-                match ensureRestored root projectRelative with
-                | Error message -> Error message
-                | Ok() ->
-                    let mutable merged = Map.empty
-                    let mutable failure = None
-                    let ridList = [ "win-x64"; "linux-x64"; "osx-arm64" ]
-                    let configurations = [ "Debug"; "Release" ]
-
-                    for configuration in configurations do
-                        for rid in ridList do
-                            let evalKey = sprintf "%s|props|%s|%s" projectRelative configuration rid
-
-                            match evalCache.TryGetValue evalKey with
-                            | true, cached ->
-                                match cached with
-                                | Ok values -> merged <- values
-                                | Error message -> failure <- Some message
-                            | _ ->
-                                match ensureRestored root projectRelative with
-                                | Error message -> failure <- Some message
-                                | Ok() ->
-                                    let result =
-                                        Proc.runCapture
-                                            root
-                                            DotNet.environment
-                                            (Some(TimeSpan.FromMinutes 5.0))
-                                            "dotnet"
-                                            [ "msbuild"
-                                              projectFullPath
-                                              "-nologo"
-                                              "-nr:false"
-                                              "-p:Configuration=" + configuration
-                                              "-p:RuntimeIdentifier=" + rid
-                                              "-getProperty:NoWarn,WarningsNotAsErrors,SuppressTrimAnalysisWarnings,IlcTreatWarningsAsErrors" ]
-
-                                    if result.ExitCode <> 0 then
-                                        failure <-
-                                            Some(
-                                                sprintf
-                                                    "msbuild evaluation exited %d: %s"
-                                                    result.ExitCode
-                                                    (Output.combined result.Stdout result.Stderr)
-                                            )
-                                    else
-                                        try
-                                            use document = JsonDocument.Parse result.Stdout
-
-                                            let values =
-                                                match document.RootElement.TryGetProperty "Properties" with
-                                                | true, properties when properties.ValueKind = JsonValueKind.Object ->
-                                                    [ for property in properties.EnumerateObject() do
-                                                          let value =
-                                                              if property.Value.ValueKind = JsonValueKind.String then
-                                                                  property.Value.GetString()
-                                                              else
-                                                                  ""
-
-                                                          yield property.Name, value ]
-                                                    |> Map.ofList
-                                                | _ -> Map.empty
-
-                                            evalCache.[evalKey] <- Ok values
-                                            merged <- values
-                                        with ex -> failure <- Some ex.Message
-
-                    match failure with
-                    | Some message -> Error message
-                    | None ->
-                        evalCache.[key] <- Ok merged
-                        Ok merged
-
-            match outcome with
-            | Error message ->
-                evalCache.[key] <- Error message
-                Error message
-            | Ok values ->
-                evalCache.[key] <- Ok values
-                Ok values
-
-    let evaluatedItems
-        (root: string)
-        (projectRelative: string)
-        : Result<(string * string) list, string> =
-        let key = projectRelative + "|items"
-
-        match evalItemCache.TryGetValue key with
-        | true, cached -> cached
-        | _ ->
-            let projectFullPath = Path.GetFullPath(Path.Combine(root, projectRelative))
-
-            let outcome =
-                match ensureRestored root projectRelative with
-                | Error message -> Error message
-                | Ok() ->
-                    let result =
-                        Proc.runCapture
-                            root
-                            DotNet.environment
-                            (Some(TimeSpan.FromMinutes 5.0))
-                            "dotnet"
-                            [ "msbuild"
-                              projectFullPath
-                              "-nologo"
-                              "-nr:false"
-                              "-getItem:PackageReference,ProjectReference,Compile" ]
-
-                    if result.ExitCode <> 0 then
-                        Error(sprintf "msbuild evaluation exited %d: %s" result.ExitCode (Output.combined result.Stdout result.Stderr))
-                    else
-                        try
-                            use document = JsonDocument.Parse result.Stdout
-
-                            let items =
-                                match document.RootElement.TryGetProperty "Items" with
-                                | true, allItems when allItems.ValueKind = JsonValueKind.Object ->
-                                    [ for itemGroup in allItems.EnumerateObject() do
-                                          if itemGroup.Value.ValueKind = JsonValueKind.Array then
-                                              for item in itemGroup.Value.EnumerateArray() do
-                                                  let identity =
-                                                      match item.TryGetProperty "Identity" with
-                                                      | true, value when value.ValueKind = JsonValueKind.String -> value.GetString()
-                                                      | _ -> ""
-
-                                                  let fullPath =
-                                                      match item.TryGetProperty "FullPath" with
-                                                      | true, value when value.ValueKind = JsonValueKind.String -> value.GetString()
-                                                      | _ -> ""
-
-                                                  if not (String.IsNullOrEmpty identity) then
-                                                      yield itemGroup.Name, identity
-
-                                                  if not (String.IsNullOrEmpty fullPath) then
-                                                      yield itemGroup.Name, fullPath ]
-                                | _ -> []
-
-                            Ok items
-                        with ex ->
-                            Error ex.Message
-
-            evalItemCache.[key] <- outcome
-            outcome
-
+    let ensureFiles root guard = buildFilePlans root root false [] guard

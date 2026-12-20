@@ -14,5 +14,5 @@ module HarnessList =
 
     /// One exact entry per non-empty line, in file order.
     let read (source: HarnessListFile) : string list =
-        (File.ReadAllText(HarnessListFile.value source)).Split('\n', StringSplitOptions.RemoveEmptyEntries)
+        (File.ReadAllText(HarnessListFile.value source)).Split([| "\r\n"; "\n" |], StringSplitOptions.RemoveEmptyEntries)
         |> Array.toList

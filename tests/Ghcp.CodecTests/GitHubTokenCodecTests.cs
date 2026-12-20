@@ -72,6 +72,8 @@ public sealed class GitHubTokenCodecTests
         await RegexOracle.VerifyBoolAsync(RegexOracle.GitHubAccountNamePattern, GitHubAccountName.IsValidName);
 
     [Test]
-    public async Task Base64PatternMatchesRegexOracle() =>
-        await RegexOracle.VerifyBoolAsync(RegexOracle.GitHubTokenCodecBase64Pattern, GitHubTokenCodec.IsCanonicalBase64);
+    public async Task Base64PatternAndDecoderMatchRegexOracle() =>
+        await RegexOracle.VerifyBase64Async(
+            GitHubTokenCodec.IsCanonicalBase64,
+            input => GitHubTokenCodec.TryDecodeCanonical(input, out string token) ? token : null);
 }

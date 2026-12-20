@@ -3,6 +3,8 @@
     "NoWarn": "1701;1702;IL2121",
     "WarningsNotAsErrors": "",
     "SuppressTrimAnalysisWarnings": "false",
-    "IlcTreatWarningsAsErrors": "true"
+    "IlcTreatWarningsAsErrors": "true",
+    "PublishTrimmed": "true",
+    "_TrimmerShowRedundantSuppressions": ""
   }
 }

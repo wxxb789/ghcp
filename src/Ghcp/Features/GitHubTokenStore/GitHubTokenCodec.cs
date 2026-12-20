@@ -62,8 +62,14 @@ public static class GitHubTokenCodec
 
     private static bool TryDecodeCanonicalBase64(string encoded, out byte[] buffer, out int written)
     {
-        buffer = new byte[(encoded.Length / 4 + 1) * 3];
         written = 0;
+        if (encoded.Length % 4 != 0)
+        {
+            buffer = Array.Empty<byte>();
+            return false;
+        }
+
+        buffer = new byte[encoded.Length / 4 * 3];
         return Convert.TryFromBase64String(encoded, buffer, out written)
             && string.Equals(Convert.ToBase64String(buffer, 0, written), encoded, StringComparison.Ordinal);
     }

@@ -2,7 +2,6 @@ namespace Ghcp.Harness
 
 open System
 open System.IO
-open System.Text.Json
 
 module FixtureCompilation =
 
@@ -14,14 +13,11 @@ module FixtureCompilation =
             |> List.choose (fun file ->
                 match file.Owner with
                 | Some owner when String.Equals(file.Kind, "cs", System.StringComparison.Ordinal) ->
-                    if File.Exists file.FullPath then
-                        Some
-                            { ProjectRelativePath = owner
-                              FullPath = file.FullPath
-                              RelativePath = file.RelativePath
-                              Text = File.ReadAllText file.FullPath }
-                    else
-                        None
+                    Some
+                        { ProjectRelativePath = owner
+                          FullPath = file.FullPath
+                          RelativePath = file.RelativePath
+                          Text = File.ReadAllText file.FullPath }
                 | _ -> None)
 
     let private ownerFindings (plan: ScanPlan) : RuleFinding list =
@@ -39,6 +35,6 @@ module FixtureCompilation =
 
     let compile (plan: ScanPlan) : CompilationSet =
         let overrides = readOverrides plan
-        let result = ProjectCompilation.buildCompilations plan overrides true
+        let result = ProjectCompilation.buildCompilations plan overrides
         let missingOwners = ownerFindings plan
         { result with Findings = missingOwners @ result.Findings }
