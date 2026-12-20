@@ -1,0 +1,301 @@
+[
+  {
+    "op": "dispatch",
+    "id": "r00",
+    "model": "gpt-4.1",
+    "retryClass": "EffectFree",
+    "outcomes": [
+      {
+        "status": 529
+      },
+      {
+        "status": 200
+      },
+      {
+        "status": 200
+      }
+    ]
+  },
+  {
+    "op": "release",
+    "id": "r00"
+  },
+  {
+    "op": "dispatch",
+    "id": "r01",
+    "model": "gpt-4.1-mini",
+    "retryClass": "None",
+    "outcomes": [
+      {
+        "status": 529,
+        "retryAfter": "0"
+      },
+      {
+        "error": "timeout"
+      },
+      {
+        "status": 200
+      }
+    ]
+  },
+  {
+    "op": "advance",
+    "ms": 4191
+  },
+  {
+    "op": "dispatch",
+    "id": "r02",
+    "model": "gpt-4.1-mini",
+    "retryClass": "None",
+    "outcomes": [
+      {
+        "error": "dns"
+      },
+      {
+        "status": 200
+      },
+      {
+        "status": 200
+      }
+    ]
+  },
+  {
+    "op": "release",
+    "id": "r02"
+  },
+  {
+    "op": "dispatch",
+    "id": "r03",
+    "model": "gpt-4.1",
+    "retryClass": "None",
+    "outcomes": [
+      {
+        "status": 200
+      },
+      {
+        "status": 529,
+        "retryAfter": "0"
+      },
+      {
+        "status": 200
+      }
+    ]
+  },
+  {
+    "op": "dispatch",
+    "id": "r04",
+    "model": "gpt-4.1-mini",
+    "retryClass": "Capacity",
+    "outcomes": [
+      {
+        "status": 200
+      },
+      {
+        "error": "dns"
+      },
+      {
+        "status": 200
+      }
+    ]
+  },
+  {
+    "op": "abort",
+    "id": "r01"
+  },
+  {
+    "op": "dispatch",
+    "id": "r05",
+    "model": "gpt-4.1",
+    "retryClass": "Capacity",
+    "outcomes": [
+      {
+        "status": 529,
+        "retryAfter": "0"
+      },
+      {
+        "status": 200
+      },
+      {
+        "status": 200
+      }
+    ]
+  },
+  {
+    "op": "snapshot"
+  },
+  {
+    "op": "dispatch",
+    "id": "r06",
+    "model": "gpt-4.1",
+    "retryClass": "None",
+    "outcomes": [
+      {
+        "status": 200
+      },
+      {
+        "status": 529,
+        "retryAfter": "0"
+      },
+      {
+        "status": 200
+      }
+    ]
+  },
+  {
+    "op": "snapshot"
+  },
+  {
+    "op": "dispatch",
+    "id": "r07",
+    "model": "gpt-4.1-mini",
+    "retryClass": "None",
+    "outcomes": [
+      {
+        "status": 529
+      },
+      {
+        "status": 429
+      },
+      {
+        "status": 200
+      }
+    ]
+  },
+  {
+    "op": "snapshot"
+  },
+  {
+    "op": "dispatch",
+    "id": "r08",
+    "model": "gpt-4.1",
+    "retryClass": "EffectFree",
+    "outcomes": [
+      {
+        "status": 200
+      },
+      {
+        "status": 200
+      },
+      {
+        "status": 200
+      }
+    ]
+  },
+  {
+    "op": "dispatch",
+    "id": "r09",
+    "model": "gpt-4.1",
+    "retryClass": "None",
+    "outcomes": [
+      {
+        "error": "dns"
+      },
+      {
+        "status": 429,
+        "retryAfter": "1.5"
+      },
+      {
+        "status": 200
+      }
+    ]
+  },
+  {
+    "op": "dispatch",
+    "id": "r10",
+    "model": "gpt-4.1",
+    "retryClass": "Capacity",
+    "outcomes": [
+      {
+        "status": 200
+      },
+      {
+        "error": "timeout"
+      },
+      {
+        "status": 200
+      }
+    ]
+  },
+  {
+    "op": "abort",
+    "id": "r08"
+  },
+  {
+    "op": "dispatch",
+    "id": "r11",
+    "model": "gpt-4.1",
+    "retryClass": "Capacity",
+    "outcomes": [
+      {
+        "status": 529,
+        "retryAfter": "0"
+      },
+      {
+        "status": 529,
+        "retryAfter": "0"
+      },
+      {
+        "status": 200
+      }
+    ]
+  },
+  {
+    "op": "release",
+    "id": "r04"
+  },
+  {
+    "op": "release",
+    "id": "r00"
+  },
+  {
+    "op": "release",
+    "id": "r01"
+  },
+  {
+    "op": "release",
+    "id": "r02"
+  },
+  {
+    "op": "release",
+    "id": "r03"
+  },
+  {
+    "op": "release",
+    "id": "r04"
+  },
+  {
+    "op": "release",
+    "id": "r05"
+  },
+  {
+    "op": "release",
+    "id": "r06"
+  },
+  {
+    "op": "release",
+    "id": "r07"
+  },
+  {
+    "op": "release",
+    "id": "r08"
+  },
+  {
+    "op": "release",
+    "id": "r09"
+  },
+  {
+    "op": "release",
+    "id": "r10"
+  },
+  {
+    "op": "release",
+    "id": "r11"
+  },
+  {
+    "op": "advance",
+    "ms": 125000
+  },
+  {
+    "op": "snapshot"
+  }
+]

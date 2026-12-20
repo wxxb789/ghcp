@@ -1,0 +1,389 @@
+{
+ "R1": {
+  "chat429x2": {
+   "status": 429,
+   "headers": {
+    "content-type": "application/json;charset=utf-8",
+    "retry-after": "0"
+   },
+   "body": "{\"error\":{\"message\":\"rl\"}}",
+   "upstream": [
+    "/chat/completions#gpt-4.1",
+    "/chat/completions#gpt-4.1"
+   ],
+   "leftover": 0
+  },
+  "chat429then200": {
+   "status": 200,
+   "headers": {
+    "content-type": "application/json;charset=utf-8"
+   },
+   "body": "{\"id\":\"c1\",\"object\":\"chat.completion\",\"model\":\"gpt-4.1\",\"choices\":[{\"index\":0,\"finish_reason\":\"stop\",\"message\":{\"role\":\"assistant\",\"content\":\"ok\"}}]}",
+   "upstream": [
+    "/chat/completions#gpt-4.1",
+    "/chat/completions#gpt-4.1"
+   ],
+   "leftover": 0
+  },
+  "msgs529x2": {
+   "status": 529,
+   "headers": {
+    "content-type": "application/json;charset=utf-8",
+    "retry-after": "0"
+   },
+   "body": "{\"type\":\"error\",\"error\":{\"type\":\"overloaded_error\",\"message\":\"busy\"}}",
+   "upstream": [
+    "/v1/messages#claude-opus-5.5",
+    "/v1/messages#claude-opus-5.5"
+   ],
+   "leftover": 0
+  },
+  "chat500": {
+   "status": 500,
+   "headers": {
+    "content-type": "application/json;charset=utf-8"
+   },
+   "body": "{\"error\":{\"message\":\"boom\"}}",
+   "upstream": [
+    "/chat/completions#gpt-4.1"
+   ],
+   "leftover": 0
+  },
+  "chat503": {
+   "status": 503,
+   "headers": {
+    "content-type": "application/json;charset=utf-8"
+   },
+   "body": "{\"error\":{\"message\":\"Failed to create chat completions\",\"type\":\"upstream_error\"}}",
+   "upstream": [
+    "/chat/completions#gpt-4.1"
+   ],
+   "leftover": 0
+  },
+  "chat429hdr0": {
+   "status": 429,
+   "headers": {
+    "content-type": "application/json;charset=utf-8",
+    "retry-after": "0"
+   },
+   "body": "{\"error\":{\"message\":\"Failed to create chat completions\",\"type\":\"rate_limit_error\"}}",
+   "upstream": [
+    "/chat/completions#gpt-4.1",
+    "/chat/completions#gpt-4.1"
+   ],
+   "leftover": 0
+  }
+ },
+ "R2": {
+  "chat429@0.0004": "0",
+  "msgs529@0.0004": "0",
+  "chat429@0.5": "0",
+  "msgs529@0.5": "0",
+  "chat429@0.75": "0",
+  "msgs529@0.75": "0",
+  "chat429@0.9995": "0",
+  "msgs529@0.9995": "0"
+ },
+ "R3": {
+  "chatFallbackOk": {
+   "status": 200,
+   "headers": {
+    "content-type": "application/json;charset=utf-8"
+   },
+   "body": "{\"id\":\"c1\",\"object\":\"chat.completion\",\"model\":\"gpt-4.1-mini\",\"choices\":[{\"index\":0,\"finish_reason\":\"stop\",\"message\":{\"role\":\"assistant\",\"content\":\"ok\"}}]}",
+   "upstream": [
+    "/chat/completions#gpt-4.1",
+    "/chat/completions#gpt-4.1",
+    "/chat/completions#gpt-4.1-mini"
+   ],
+   "leftover": 0
+  },
+  "chatFallbackFails529": {
+   "status": 529,
+   "headers": {
+    "content-type": "application/json;charset=utf-8",
+    "retry-after": "0"
+   },
+   "body": "{\"error\":{\"message\":\"tgt busy\"}}",
+   "upstream": [
+    "/chat/completions#gpt-4.1",
+    "/chat/completions#gpt-4.1",
+    "/chat/completions#gpt-4.1-mini"
+   ],
+   "leftover": 0
+  },
+  "chatFallback429NoFallback": {
+   "status": 429,
+   "headers": {
+    "content-type": "application/json;charset=utf-8",
+    "retry-after": "0"
+   },
+   "body": "{\"error\":{\"message\":\"Failed to create chat completions\",\"type\":\"rate_limit_error\"}}",
+   "upstream": [
+    "/chat/completions#gpt-4.1",
+    "/chat/completions#gpt-4.1"
+   ],
+   "leftover": 0
+  },
+  "ineligibleTools": {
+   "status": 529,
+   "headers": {
+    "content-type": "application/json;charset=utf-8",
+    "retry-after": "0"
+   },
+   "body": "{\"error\":{\"message\":\"Failed to create chat completions\",\"type\":\"overloaded_error\"}}",
+   "upstream": [
+    "/chat/completions#gpt-4.1",
+    "/chat/completions#gpt-4.1"
+   ],
+   "leftover": 0
+  },
+  "unknownTarget": {
+   "status": 529,
+   "headers": {
+    "content-type": "application/json;charset=utf-8",
+    "retry-after": "0"
+   },
+   "body": "{\"error\":{\"message\":\"Failed to create chat completions\",\"type\":\"overloaded_error\"}}",
+   "upstream": [
+    "/chat/completions#gpt-4.1",
+    "/chat/completions#gpt-4.1"
+   ],
+   "leftover": 0
+  },
+  "chatFallbackStream": {
+   "status": 200,
+   "headers": {
+    "content-type": "text/event-stream"
+   },
+   "body": "data: {\"id\":\"c\",\"object\":\"chat.completion.chunk\",\"model\":\"gpt-4.1-mini\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"x\"}}]}\n\ndata: [DONE]\n\n",
+   "upstream": [
+    "/chat/completions#gpt-4.1",
+    "/chat/completions#gpt-4.1",
+    "/chat/completions#gpt-4.1-mini"
+   ],
+   "leftover": 0
+  },
+  "cooledSourceFirst": {
+   "status": 200,
+   "headers": {
+    "content-type": "application/json;charset=utf-8"
+   },
+   "body": "{\"id\":\"c1\",\"object\":\"chat.completion\",\"model\":\"gpt-4.1-mini\",\"choices\":[{\"index\":0,\"finish_reason\":\"stop\",\"message\":{\"role\":\"assistant\",\"content\":\"ok\"}}]}",
+   "upstream": [
+    "/chat/completions#gpt-4.1",
+    "/chat/completions#gpt-4.1-mini"
+   ],
+   "leftover": 0
+  },
+  "cooledSourceSecond": {
+   "status": 200,
+   "headers": {
+    "content-type": "application/json;charset=utf-8"
+   },
+   "body": "{\"id\":\"c1\",\"object\":\"chat.completion\",\"model\":\"gpt-4.1-mini\",\"choices\":[{\"index\":0,\"finish_reason\":\"stop\",\"message\":{\"role\":\"assistant\",\"content\":\"ok\"}}]}",
+   "upstream": [
+    "/chat/completions#gpt-4.1-mini"
+   ],
+   "leftover": 0
+  },
+  "cooledSourceNoFallback": {
+   "status": 500,
+   "headers": {
+    "content-type": "application/json;charset=utf-8"
+   },
+   "body": "{\"error\":{\"message\":\"unexpected upstream call\",\"type\":\"error\"}}",
+   "upstream": [
+    "/chat/completions#gpt-4.1"
+   ],
+   "leftover": 0
+  }
+ },
+ "R4": {
+  "msgsFallbackOk": {
+   "status": 200,
+   "headers": {
+    "content-type": "application/json;charset=utf-8"
+   },
+   "body": "{\"id\":\"m1\",\"type\":\"message\",\"role\":\"assistant\",\"model\":\"claude-sonnet-4.5\",\"content\":[{\"type\":\"text\",\"text\":\"ok\"}],\"stop_reason\":\"end_turn\",\"usage\":{\"input_tokens\":1,\"output_tokens\":1}}",
+   "upstream": [
+    "/v1/messages#claude-opus-5.5",
+    "/v1/messages#claude-opus-5.5",
+    "/v1/messages#claude-sonnet-4.5"
+   ],
+   "leftover": 0
+  },
+  "msgsFallbackStream": {
+   "status": 200,
+   "headers": {
+    "content-type": "text/event-stream"
+   },
+   "body": "event: message_start\ndata: {\"type\":\"message_start\",\"message\":{\"id\":\"m\",\"type\":\"message\",\"role\":\"assistant\",\"model\":\"claude-sonnet-4.5\",\"content\":[],\"usage\":{\"input_tokens\":1,\"output_tokens\":0}}}\n\nevent: message_stop\ndata: {\"type\":\"message_stop\"}\n\n",
+   "upstream": [
+    "/v1/messages#claude-opus-5.5",
+    "/v1/messages#claude-opus-5.5",
+    "/v1/messages#claude-sonnet-4.5"
+   ],
+   "leftover": 0
+  }
+ },
+ "R5": {
+  "chatTimeout": {
+   "status": 504,
+   "headers": {
+    "content-type": "application/json;charset=utf-8"
+   },
+   "body": "{\"error\":{\"message\":\"Upstream request timed out before a response was received.\",\"type\":\"timeout_error\"}}",
+   "upstream": [
+    "/chat/completions#gpt-4.1"
+   ],
+   "leftover": 0
+  },
+  "msgsTimeout": {
+   "status": 504,
+   "headers": {
+    "content-type": "application/json;charset=utf-8"
+   },
+   "body": "{\"type\":\"error\",\"error\":{\"message\":\"Upstream request timed out before a response was received.\",\"type\":\"timeout_error\"}}",
+   "upstream": [
+    "/v1/messages#claude-opus-5.5"
+   ],
+   "leftover": 0
+  },
+  "chatRefusedTwice": {
+   "status": 500,
+   "headers": {
+    "content-type": "application/json;charset=utf-8"
+   },
+   "body": "{\"error\":{\"message\":\"fetch failed\",\"type\":\"error\"}}",
+   "upstream": [
+    "/chat/completions#gpt-4.1",
+    "/chat/completions#gpt-4.1"
+   ],
+   "leftover": 0
+  },
+  "msgsRefusedOnce": {
+   "status": 200,
+   "headers": {
+    "content-type": "application/json;charset=utf-8"
+   },
+   "body": "{\"id\":\"m1\",\"type\":\"message\",\"role\":\"assistant\",\"model\":\"claude-opus-5.5\",\"content\":[{\"type\":\"text\",\"text\":\"ok\"}],\"stop_reason\":\"end_turn\",\"usage\":{\"input_tokens\":1,\"output_tokens\":1}}",
+   "upstream": [
+    "/v1/messages#claude-opus-5.5",
+    "/v1/messages#claude-opus-5.5"
+   ],
+   "leftover": 0
+  }
+ },
+ "R6": {
+  "first": {
+   "status": 200,
+   "headers": {
+    "content-type": "application/json;charset=utf-8"
+   },
+   "body": "{\"id\":\"c1\",\"object\":\"chat.completion\",\"model\":\"gpt-4.1\",\"choices\":[{\"index\":0,\"finish_reason\":\"stop\",\"message\":{\"role\":\"assistant\",\"content\":\"ok\"}}]}",
+   "upstream": [
+    "/chat/completions#gpt-4.1"
+   ],
+   "leftover": 0
+  },
+  "secondChat": {
+   "status": 429,
+   "headers": {
+    "content-type": "application/json;charset=utf-8"
+   },
+   "body": "{\"error\":{\"message\":\"Rate limit exceeded\",\"type\":\"rate_limit_error\"}}",
+   "upstream": [],
+   "leftover": 0
+  },
+  "secondMsgs": {
+   "status": 429,
+   "headers": {
+    "content-type": "application/json;charset=utf-8"
+   },
+   "body": "{\"type\":\"error\",\"error\":{\"message\":\"Rate limit exceeded\",\"type\":\"rate_limit_error\"}}",
+   "upstream": [],
+   "leftover": 0
+  },
+  "modelsGet": {
+   "status": 429,
+   "body": "{\"error\":{\"message\":\"Rate limit exceeded\",\"type\":\"rate_limit_error\"}}",
+   "upstream": 0
+  },
+  "health": {
+   "status": 200
+  },
+  "countTokens": {
+   "status": 429,
+   "headers": {
+    "content-type": "application/json;charset=utf-8"
+   },
+   "body": "{\"type\":\"error\",\"error\":{\"message\":\"Rate limit exceeded\",\"type\":\"rate_limit_error\"}}",
+   "upstream": [],
+   "leftover": 0
+  }
+ },
+ "R7": {
+  "denyChat": {
+   "status": 403,
+   "headers": {
+    "content-type": "application/json;charset=utf-8"
+   },
+   "body": "{\"error\":{\"message\":\"Request rejected\",\"type\":\"forbidden\"}}",
+   "upstream": [],
+   "leftover": 0
+  },
+  "denyMsgs": {
+   "status": 403,
+   "headers": {
+    "content-type": "application/json;charset=utf-8"
+   },
+   "body": "{\"type\":\"error\",\"error\":{\"message\":\"Request rejected\",\"type\":\"forbidden\"}}",
+   "upstream": [],
+   "leftover": 0
+  },
+  "approveChat": {
+   "status": 200,
+   "headers": {
+    "content-type": "application/json;charset=utf-8"
+   },
+   "body": "{\"id\":\"c1\",\"object\":\"chat.completion\",\"model\":\"gpt-4.1\",\"choices\":[{\"index\":0,\"finish_reason\":\"stop\",\"message\":{\"role\":\"assistant\",\"content\":\"ok\"}}]}",
+   "upstream": [
+    "/chat/completions#gpt-4.1"
+   ],
+   "leftover": 0
+  },
+  "cancelSymbol": {
+   "status": 200,
+   "headers": {
+    "content-type": "application/json;charset=utf-8"
+   },
+   "body": "{\"id\":\"c1\",\"object\":\"chat.completion\",\"model\":\"gpt-4.1\",\"choices\":[{\"index\":0,\"finish_reason\":\"stop\",\"message\":{\"role\":\"assistant\",\"content\":\"ok\"}}]}",
+   "upstream": [
+    "/chat/completions#gpt-4.1"
+   ],
+   "leftover": 0
+  },
+  "undefinedAnswer": {
+   "status": 403,
+   "headers": {
+    "content-type": "application/json;charset=utf-8"
+   },
+   "body": "{\"error\":{\"message\":\"Request rejected\",\"type\":\"forbidden\"}}",
+   "upstream": [],
+   "leftover": 0
+  },
+  "prompts": [
+   "Accept incoming request?|confirm",
+   "Accept incoming request?|confirm",
+   "Accept incoming request?|confirm",
+   "Accept incoming request?|confirm",
+   "Accept incoming request?|confirm",
+   "ORDER"
+  ],
+  "rateLimitedSkipsPrompt": {
+   "status": 429,
+   "promptsDuringBoth": 1
+  }
+ }
+}

@@ -1,0 +1,82 @@
+using System.Text;
+using System.Text.Json;
+using Ghcp.Features.AnthropicMessagesProtocol;
+using Ghcp.Features.GenerativePipeline;
+using Ghcp.Features.ModelCatalog;
+using Ghcp.Features.ModelResolution;
+using Ghcp.Features.OpenAiChatProtocol;
+using Ghcp.Features.OpenAiResponsesProtocol;
+using Ghcp.Kernel.JsonRewrite;
+
+namespace Ghcp.CodecTests;
+
+public sealed class OverloadFallbackEligibilityTests
+{
+    private static readonly JsonElement Oracle = ReadOracle();
+
+    public static IEnumerable<(string Protocol, int RequestIndex, string RequestName, string Target)> Cases()
+    {
+        foreach (JsonProperty protocol in Oracle.GetProperty("eligibility").EnumerateObject())
+        {
+            int index = 0;
+            foreach (JsonElement request in protocol.Value.EnumerateArray())
+            {
+                foreach (JsonProperty result in request.GetProperty("results").EnumerateObject())
+                {
+                    yield return (protocol.Name, index, request.GetProperty("name").GetString()!, result.Name);
+                }
+
+                index++;
+            }
+        }
+    }
+
+    [Test, MethodDataSource(nameof(Cases)), Timeout(10_000)]
+    public async Task AdvertisedModelCapabilitiesGateRequestedFeatures(
+        string protocol, int requestIndex, string requestName, string target, CancellationToken ct)
+    {
+        ct.ThrowIfCancellationRequested();
+        JsonElement row = Oracle.GetProperty("eligibility").GetProperty(protocol)[requestIndex];
+        JsonElement outcome = row.GetProperty("results").GetProperty(target);
+        string? expected = outcome.GetProperty("reason").GetString();
+        // Goal 0012 intentionally leaves Messages translation to goal 0011.
+        if (expected is null && protocol == "messages" && outcome.GetProperty("strategy").GetString() != "native-messages")
+        {
+            expected = "cross-wire-pending";
+        }
+
+        var profile = new ModelProfile(Oracle.GetProperty("targets").GetProperty(target)
+            .Deserialize(CopilotModelsJsonContext.Default.CopilotModel)!);
+        byte[] body = Encoding.UTF8.GetBytes(row.GetProperty("request").GetRawText());
+        string? actual = Rejection(protocol, body, profile);
+        await Assert.That(actual).IsEqualTo(expected).Because($"{protocol}/{requestName}/{target}");
+    }
+
+    private static string? Rejection(string protocol, ReadOnlyMemory<byte> body, ModelProfile profile)
+    {
+        // The reference tables exercise the fallback facts directly, including some schema-only
+        // differences from the staged Chat validator, e.g. response_format.type = text.
+        if (protocol == "chat")
+        {
+            return OverloadFallbackEligibility.Rejection(OpenAiChatRequestScanner.ExtractFacts(body), profile);
+        }
+
+        JsonRewriteParseResult parsed = JsonRewriteParser.Parse(body, rejectDuplicateKeys: true);
+        return protocol switch
+        {
+            "messages" => OverloadFallbackEligibility.Rejection(
+                AnthropicMessagesRequestFacts.Create(body, parsed.Root!, parsed.HadBom), profile),
+            "responses" => OverloadFallbackEligibility.Rejection(
+                OpenAiResponsesRequestScanner.Scan(body, parsed.Root!, parsed.HadBom, inputTokensMode: false, useFunctionApplyPatch: true),
+                profile),
+            _ => throw new InvalidOperationException($"Unknown fixture protocol: {protocol}"),
+        };
+    }
+
+    private static JsonElement ReadOracle()
+    {
+        string path = Path.Combine(FixtureJson.FixtureDirectory("GenerativePipeline"), "OverloadFallback", "eligibility.oracle.json");
+        using JsonDocument document = FixtureJson.ReadDocument(path);
+        return document.RootElement.Clone();
+    }
+}

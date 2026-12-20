@@ -7,14 +7,19 @@ using Ghcp.Features.Messages;
 using Ghcp.Features.ModelCatalog;
 using Ghcp.Features.ModelResolution;
 using Ghcp.Features.ModelsList;
+using Ghcp.Features.RequestGuard;
 using Ghcp.Features.Responses;
 using Ghcp.Features.ResponsesResources;
 using Ghcp.Features.TokenStatus;
+using Ghcp.Features.UpstreamAdmission;
 using Ghcp.Features.UpstreamDispatch;
+using Ghcp.Features.UpstreamRecovery;
 using Ghcp.Features.UsageStatus;
+using Ghcp.Kernel.InboundGuard;
 using Ghcp.Kernel.RequestTargetPath;
 using Ghcp.Kernel.UpstreamCredentials;
 using Ghcp.Kernel.Wire;
+using Ghcp.Platform;
 using Microsoft.AspNetCore.Http.Features;
 using Microsoft.Extensions.Hosting;
 using ModelCatalogCache = Ghcp.Features.ModelCatalog.ModelCatalog;
@@ -42,11 +47,19 @@ public static class GhcpApplication
 
         WebApplicationBuilder builder = WebApplication.CreateSlimBuilder();
         builder.WebHost.UseUrls(BuildUrl(options.Host, options.Port));
+        if (options.IdleTimeoutSeconds is int idleTimeout)
+        {
+            builder.WebHost.ConfigureKestrel(server => server.Limits.KeepAliveTimeout = idleTimeout == 0
+                ? Timeout.InfiniteTimeSpan
+                : TimeSpan.FromSeconds(idleTimeout));
+        }
+
         builder.Logging.SetMinimumLevel(options.Verbose ? LogLevel.Debug : LogLevel.Warning);
         builder.Services.Configure<HostOptions>(host => host.ShutdownTimeout = shutdownTimeout);
 
         builder.Services.AddSingleton(timeProvider);
         builder.Services.AddSingleton(options);
+        AddRequestGuard(builder.Services, options);
         CopilotHttpClientSetup.AddUpstreamClients(
             builder.Services,
             options.PrimaryHandlerFactory,
@@ -64,9 +77,25 @@ public static class GhcpApplication
             consoleOut,
             sp.GetRequiredService<ILogger<CopilotBearerSource>>()));
         builder.Services.AddSingleton<IUpstreamBearerSource>(sp => sp.GetRequiredService<CopilotBearerSource>());
-        builder.Services.AddSingleton(
-            sp => new UpstreamDispatcher(sp.GetRequiredService<IHttpClientFactory>(), options.EditorVersion));
+        builder.Services.AddSingleton(sp => new UpstreamAdmissionQueue(
+            timeProvider,
+            options.UpstreamQueueConcurrency,
+            observer: sp.GetService<IUpstreamAdmissionObserver>()));
+        builder.Services.AddSingleton(sp => new UpstreamDispatcher(
+            sp.GetRequiredService<IHttpClientFactory>(),
+            options.EditorVersion,
+            timeProvider,
+            sp.GetRequiredService<UpstreamAdmissionQueue>(),
+            new UpstreamRecoveryOptions(
+                options.UpstreamQueueMaxRetries,
+                TimeSpan.FromSeconds(options.UpstreamRecoveryBudgetSeconds),
+                ConfiguredDuration(options.UpstreamQueueBaseDelaySeconds),
+                ConfiguredDuration(options.UpstreamQueueMaxDelaySeconds),
+                options.UpstreamJitter),
+            ConfiguredDuration(options.UpstreamTimeoutSeconds),
+            sp.GetRequiredService<ILogger<UpstreamDispatcher>>()));
         builder.Services.AddSingleton(new ResponsesShapingOptions(options.UseFunctionApplyPatch));
+        builder.Services.AddSingleton(options.OverloadFallbacks);
         builder.Services.AddSingleton(
             sp => CopilotUsageClient.FromOptions(options, sp.GetRequiredService<UpstreamDispatcher>()));
         builder.Services.AddSingleton<ModelCatalogCache>();
@@ -126,6 +155,32 @@ public static class GhcpApplication
         GhcpEndpointMap.Map(app);
         return app;
     }
+
+    private static void AddRequestGuard(IServiceCollection services, GhcpRuntimeOptions options)
+    {
+        if (options.Manual)
+        {
+            PlatformRegistration.AddGhcpApprovalConsole(services);
+        }
+
+        if (options.RateLimitSeconds > 0 || options.Manual)
+        {
+            services.AddSingleton<IRequestGuard>(sp => new RequestGuardChain(
+                options.RateLimitSeconds > 0 ? new RequestRateLimiter(
+                    options.RateLimitSeconds,
+                    options.Wait,
+                    sp.GetRequiredService<TimeProvider>(),
+                    sp.GetRequiredService<ILogger<RequestRateLimiter>>()) : null,
+                options.Manual ? new ManualApprovalGate(
+                    sp.GetRequiredService<IApprovalConsole>(),
+                    sp.GetRequiredService<ILogger<ManualApprovalGate>>()) : null));
+        }
+    }
+
+    private static TimeSpan ConfiguredDuration(long seconds) =>
+        seconds > TimeSpan.MaxValue.Ticks / TimeSpan.TicksPerSecond
+            ? TimeSpan.MaxValue
+            : TimeSpan.FromTicks(seconds * TimeSpan.TicksPerSecond);
 
     public static string BuildUrl(string host, int port)
     {

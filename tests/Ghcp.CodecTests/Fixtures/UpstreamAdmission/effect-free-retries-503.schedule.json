@@ -1,0 +1,38 @@
+[
+  {
+    "op": "dispatch",
+    "id": "call",
+    "model": "gpt-4.1",
+    "retryClass": "EffectFree",
+    "outcomes": [
+      {
+        "status": 503
+      },
+      {
+        "status": 200
+      }
+    ]
+  },
+  {
+    "op": "snapshot"
+  },
+  {
+    "op": "advance",
+    "ms": 1000
+  },
+  {
+    "op": "advance",
+    "ms": 1000
+  },
+  {
+    "op": "advance",
+    "ms": 1000
+  },
+  {
+    "op": "release",
+    "id": "call"
+  },
+  {
+    "op": "snapshot"
+  }
+]

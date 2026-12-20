@@ -16,10 +16,14 @@ public sealed class ResponsesStreamFramePipeline
     private readonly ResponsesStreamIdentityPatch _identity = new();
     private readonly ResponsesTerminalObserver _observer = new();
 
-    public void WriteFrame(PipeWriter writer, in SseFrame frame)
+    public void WriteFrame(
+        PipeWriter writer,
+        in SseFrame frame,
+        Func<ReadOnlyMemory<byte>, ReadOnlyMemory<byte>>? rewriteData = null)
     {
         ArgumentNullException.ThrowIfNull(writer);
         ReadOnlyMemory<byte> data = SanitizeData(frame.Data);
+        data = rewriteData?.Invoke(data) ?? data;
         ResponsesFrameFacts facts = ResponsesFrameScanner.Scan(data, out ResponsesFrameEdits edits);
         bool hasIdentityDrift = _identity.Apply(facts, frame.Event, ref edits);
         _observer.Observe(facts);

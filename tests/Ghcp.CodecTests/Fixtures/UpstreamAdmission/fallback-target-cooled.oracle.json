@@ -1,0 +1,50 @@
+[
+  [
+    {
+      "kind": "grant",
+      "t": 0,
+      "id": "seed",
+      "attempt": 1,
+      "sequence": 1
+    },
+    {
+      "kind": "fetch",
+      "t": 0,
+      "id": "seed",
+      "attempt": 1,
+      "rid": "rid#1",
+      "bearer": "Bearer schedule-token",
+      "body": "{\"input\":\"seed\"}"
+    },
+    {
+      "kind": "settle",
+      "t": 0,
+      "id": "seed",
+      "attempt": 1,
+      "status": 529,
+      "retryAfter": "7",
+      "body": "{\"error\":{\"message\":\"upstream 529\",\"type\":\"fixture_error\"}}"
+    }
+  ],
+  [
+    {
+      "kind": "settle",
+      "t": 0,
+      "id": "fallback",
+      "attempt": 0,
+      "error": "fallback-cooldown"
+    }
+  ],
+  [
+    {
+      "kind": "snapshot",
+      "t": 0,
+      "active": 0,
+      "concurrency": 1,
+      "pending": 0,
+      "maxPending": 1000,
+      "accountCooldown": false,
+      "modelCooldowns": 1
+    }
+  ]
+]

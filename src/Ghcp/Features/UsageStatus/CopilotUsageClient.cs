@@ -35,4 +35,7 @@ public sealed class CopilotUsageClient
 
     public Task<HttpResponseMessage> GetAsync(CancellationToken cancellationToken) =>
         _dispatcher.GetGitHubAsync(_gitHubApiBaseUrl, UsagePath, _gitHubToken, cancellationToken);
+
+    internal UpstreamTimeoutPolicy CreateTimeout(CancellationToken cancellationToken) =>
+        _dispatcher.CreateTimeout(cancellationToken);
 }

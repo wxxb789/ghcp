@@ -55,16 +55,16 @@ public sealed class GhcpCliTests
 
             bool sent = HostSignals.SendShutdownSignal(process);
             await Assert.That(sent).IsTrue();
-            await product.ShutdownLine.Task.WaitAsync(TimeSpan.FromSeconds(10), ct);
+            await product.ShutdownLine.Task.WaitAsync(TimeSpan.FromSeconds(10), TimeProvider.System, ct);
 
             // A separate process has no injectable clock: hold the stream past System.CommandLine's
             // 2 s default termination timeout so only the configured 35 s budget lets it finish.
-            await Task.Delay(TimeSpan.FromSeconds(3), ct);
+            await Task.Delay(TimeSpan.FromSeconds(3), TimeProvider.System, ct);
 
             mock.Gate.Release();
 
-            string finished = await responseBody.WaitAsync(TimeSpan.FromSeconds(10), ct);
-            await process.WaitForExitAsync(ct).WaitAsync(TimeSpan.FromSeconds(10), ct);
+            string finished = await responseBody.WaitAsync(TimeSpan.FromSeconds(10), TimeProvider.System, ct);
+            await process.WaitForExitAsync(ct).WaitAsync(TimeSpan.FromSeconds(10), TimeProvider.System, ct);
             process.WaitForExit();
 
             await Assert.That(finished.EndsWith("data: [DONE]\n\n", StringComparison.Ordinal)).IsTrue();
@@ -245,7 +245,7 @@ public sealed class GhcpCliTests
             try
             {
                 Task first = await Task.WhenAny(bannerReady.Task, process.WaitForExitAsync(ct))
-                    .WaitAsync(TimeSpan.FromSeconds(15), ct);
+                    .WaitAsync(TimeSpan.FromSeconds(15), TimeProvider.System, ct);
                 if (ReferenceEquals(first, bannerReady.Task))
                 {
                     return new RunningProduct(process, port, stdout, stderr, shutdownLine);

@@ -220,7 +220,7 @@ public sealed class GhcpOptionsResolverTests
 
         await Assert.That(warnings.Count).IsEqualTo(1);
         await Assert.That(warnings[0]).IsEqualTo(
-            "config.json keys not applied yet: modelRewrites (0011), upstreamQueueConcurrency (0012)");
+            "config.json keys not applied yet: modelRewrites (0011)");
     }
 
     [Test]

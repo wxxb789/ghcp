@@ -7,17 +7,6 @@ namespace Ghcp.CodecTests;
 
 public sealed class CopilotChatFrameProjectionTests
 {
-    private static readonly HashSet<string> AllowedDeltaIds =
-    [
-        "chat-token-field",
-        "legacy-upgrade",
-        "chat-validation-current-fields",
-        "chat-duplicate-keys",
-        "chat-invalid-utf8",
-        "chat-content-type",
-        "chat-response-no-choices",
-    ];
-
     public static IEnumerable<string> ResponseCaseNames()
     {
         string directory = FixtureJson.FixtureDirectory("CopilotChatWire", "response");
@@ -93,7 +82,7 @@ public sealed class CopilotChatFrameProjectionTests
         foreach (JsonElement delta in root.GetProperty("deltas").EnumerateArray())
         {
             string id = delta.GetProperty("id").GetString()!;
-            await Assert.That(AllowedDeltaIds.Contains(id)).IsTrue();
+            await Assert.That(DeltaIds.ChatFrames.Contains(id)).IsTrue();
         }
 
         JsonElement patched = FixtureJson.ApplyDeltaPatches(oracleValue, root.GetProperty("deltas"));

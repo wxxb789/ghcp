@@ -21,6 +21,11 @@ public static class ProxyErrorMapping
     {
         ArgumentNullException.ThrowIfNull(exception);
 
+        if (exception is TerminalCapacityException { InnerException: { } source })
+        {
+            exception = source;
+        }
+
         if (clientAborted && exception is OperationCanceledException)
         {
             return null;

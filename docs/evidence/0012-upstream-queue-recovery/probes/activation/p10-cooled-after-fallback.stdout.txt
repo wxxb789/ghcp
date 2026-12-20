@@ -1,0 +1,63 @@
+{
+ "first": {
+  "status": 200,
+  "body": "{\"id\":\"x\",\"object\":\"chat.completion\",\"model\":\"gpt-4.1-mini\",\"choices\":[]}",
+  "retryAfter": null,
+  "calls": [
+   "gpt-4.1",
+   "gpt-4.1-mini"
+  ],
+  "snap": {
+   "active": 0,
+   "concurrency": 10,
+   "pending": 0,
+   "maxPending": 1000,
+   "accountCooldown": false,
+   "modelCooldowns": 1
+  }
+ },
+ "second": {
+  "status": 200,
+  "body": "{\"id\":\"x\",\"object\":\"chat.completion\",\"model\":\"gpt-4.1-mini\",\"choices\":[]}",
+  "retryAfter": null,
+  "calls": [
+   "gpt-4.1-mini"
+  ],
+  "snap": {
+   "active": 0,
+   "concurrency": 10,
+   "pending": 0,
+   "maxPending": 1000,
+   "accountCooldown": false,
+   "modelCooldowns": 1
+  }
+ },
+ "thirdNoFallback": {
+  "status": 504,
+  "body": "{\"error\":{\"message\":\"Upstream request timed out before a response was received.\",\"type\":\"timeout_error\"}}",
+  "retryAfter": null,
+  "calls": [],
+  "snap": {
+   "active": 0,
+   "concurrency": 10,
+   "pending": 0,
+   "maxPending": 1000,
+   "accountCooldown": false,
+   "modelCooldowns": 1
+  }
+ },
+ "fourthEmptyMap": {
+  "status": 504,
+  "body": "{\"error\":{\"message\":\"Upstream request timed out before a response was received.\",\"type\":\"timeout_error\"}}",
+  "retryAfter": null,
+  "calls": [],
+  "snap": {
+   "active": 0,
+   "concurrency": 10,
+   "pending": 0,
+   "maxPending": 1000,
+   "accountCooldown": false,
+   "modelCooldowns": 1
+  }
+ }
+}

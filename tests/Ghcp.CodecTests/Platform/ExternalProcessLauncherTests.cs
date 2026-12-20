@@ -200,7 +200,7 @@ public sealed class ExternalProcessLauncherTests
             {
                 if (!File.Exists(readyPath))
                 {
-                    await ready.Task.WaitAsync(TimeSpan.FromSeconds(10), ct);
+                    await ready.Task.WaitAsync(TimeSpan.FromSeconds(10), TimeProvider.System, ct);
                 }
             }
             catch (TimeoutException) when (File.Exists(readyPath))
@@ -220,7 +220,7 @@ public sealed class ExternalProcessLauncherTests
             }
 
             clock.Advance(TimeSpan.FromSeconds(3));
-            ExternalProcessResult result = await run.WaitAsync(TimeSpan.FromSeconds(5), ct);
+            ExternalProcessResult result = await run.WaitAsync(TimeSpan.FromSeconds(5), TimeProvider.System, ct);
             await Assert.That(result.TimedOut).IsTrue();
         }
         catch (Exception exception)
@@ -250,7 +250,7 @@ public sealed class ExternalProcessLauncherTests
 
                     long sequence = clock.TimerSequence;
                     stop.Cancel();
-                    using var bound = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+                    using var bound = new CancellationTokenSource(TimeSpan.FromSeconds(5), TimeProvider.System);
                     Task grace = clock.WaitForTimerAsync(ChildProcessRunner.KillGrace, sequence);
                     if (await Task.WhenAny(run, grace).WaitAsync(bound.Token) == grace)
                     {
@@ -271,7 +271,7 @@ public sealed class ExternalProcessLauncherTests
                     if (root is not null)
                     {
                         // Pipe EOF and launcher completion need not mean the OS closed the file.
-                        using var bound = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+                        using var bound = new CancellationTokenSource(TimeSpan.FromSeconds(5), TimeProvider.System);
                         await root.WaitForExitAsync(bound.Token);
                     }
                 }
@@ -293,7 +293,7 @@ public sealed class ExternalProcessLauncherTests
 
             long sequence = clock.TimerSequence;
             clock.Advance(TimeSpan.FromSeconds(3));
-            ExternalProcessResult result = await tree.Run.WaitAsync(TimeSpan.FromSeconds(5), ct);
+            ExternalProcessResult result = await tree.Run.WaitAsync(TimeSpan.FromSeconds(5), TimeProvider.System, ct);
 
             await Assert.That((result.TimedOut, result.ExitCode)).IsEqualTo((true, 0));
             await Assert.That(clock.TimerSequence).IsEqualTo(sequence);
@@ -319,7 +319,7 @@ public sealed class ExternalProcessLauncherTests
             // Only the orphan can write this line, and only after the killed root has exited.
             await rootExit;
             await tree.ReleaseAsync(ct);
-            ExternalProcessResult result = await tree.Run.WaitAsync(TimeSpan.FromSeconds(5), ct);
+            ExternalProcessResult result = await tree.Run.WaitAsync(TimeSpan.FromSeconds(5), TimeProvider.System, ct);
 
             await Assert.That(result.TimedOut).IsTrue();
             await Assert.That(result.StandardOutput.Trim()).IsEqualTo(OrphanTree.ReleaseOutput);
@@ -342,11 +342,11 @@ public sealed class ExternalProcessLauncherTests
             clock.Advance(TimeSpan.FromSeconds(3));
 
             Task grace = clock.WaitForTimerAsync(ChildProcessRunner.KillGrace, sequence);
-            Task first = await Task.WhenAny(grace, tree.Run).WaitAsync(TimeSpan.FromSeconds(10), ct);
+            Task first = await Task.WhenAny(grace, tree.Run).WaitAsync(TimeSpan.FromSeconds(10), TimeProvider.System, ct);
             await Assert.That(ReferenceEquals(first, grace)).IsTrue();
 
             clock.Advance(ChildProcessRunner.KillGrace);
-            ExternalProcessResult result = await tree.Run.WaitAsync(TimeSpan.FromSeconds(5), ct);
+            ExternalProcessResult result = await tree.Run.WaitAsync(TimeSpan.FromSeconds(5), TimeProvider.System, ct);
 
             await Assert.That(result.TimedOut).IsTrue();
             await Assert.That(tree.DescendantExited).IsFalse();
@@ -368,7 +368,7 @@ public sealed class ExternalProcessLauncherTests
                 .Throws<OperationCanceledException>();
             await Assert.That(File.Exists(Path.Combine(tree.Directory, "holder.pid"))).IsTrue();
             await Assert.That(File.Exists(Path.Combine(tree.Directory, "ready"))).IsFalse();
-            await Task.WhenAny(tree.Run).WaitAsync(TimeSpan.FromSeconds(5), ct);
+            await Task.WhenAny(tree.Run).WaitAsync(TimeSpan.FromSeconds(5), TimeProvider.System, ct);
             await Assert.That(tree.Run.IsCanceled).IsTrue();
             await Assert.That(tree.DescendantExited).IsFalse();
             stoppedTree = tree;

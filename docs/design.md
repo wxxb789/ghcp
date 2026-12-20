@@ -98,7 +98,7 @@ Every goal in [`goals/`](../goals/) links here. Detail lives in `docs/design/`:
 | D1 | Daemon/background mode | Drop (absent in ghc-proxy); P2 candidate, no goal |
 | D2 | M365 `msc-auth` helper | Superseded by D15 (the earlier default kept the helper external) |
 | D3 | Tokenizer AOT | Verified in 0007d, where `count_tokens` lands; fallback is an in-repo rank reader |
-| D4 | `--manual` approval | P1, kept (Goal 0012) |
+| D4 | `--manual` approval | P1, kept (Goal 0012); redirected input and EOF reject (Q3), and prompts are FIFO and abortable (Q4) |
 | D5 | Claude-family fallback | Unified across all generative paths; deliberate behavior delta (ghc-proxy applies it only where the chat adapter builds a plan) |
 | D6 | Chat clients -> Responses-only models | On by default; capability delta |
 | D7 | Dashboard visuals | Keep ghc-proxy's visual language; dark/light toggle required |
@@ -119,12 +119,14 @@ Every goal in [`goals/`](../goals/) links here. Detail lives in `docs/design/`:
 Kestrel -> HostnameTargetSelector (account) -> slice endpoint (e.g. MessagesEndpoint)
   -> GenerativePipelineRunner (sole owner of RequestBufferLease on every tier, disposed at end of
      exchange; overload model fallback loop)
-     -> RequestFactsScanner (one Utf8JsonReader pass) -> ModelResolver (rewrite/fallback/compact)
+     -> JSON syntax check -> RequestGuard (rate limit, then approval, only when enabled)
+     -> schema validation + RequestFactsScanner -> ModelResolver (rewrite/fallback/compact)
      -> WireSelector (feature x wire x ModelProfile) -> PassthroughDecision
           passthrough: JsonStreamRewriter(patch ops) -> UpstreamDispatcher -> frame copy (+ frame patches/observers)
           translate:   inbound decoder -> ConversationRequest -> outbound encoder (+ same patch ops)
                        -> UpstreamDispatcher -> wire SSE decoder -> ConversationStreamEvent -> client encoder
-     <- terminal 529 before commit: re-run resolution/selection/encoding for the fallback model (one hop)
+     UpstreamDispatcher -> UpstreamAdmissionQueue -> upstream attempt; recovery can re-enter admission
+     <- terminal 529 before commit: re-run resolution/selection/encoding for the fallback model (one same-wire hop in 0012)
   -> RequestActivityRecorder (metadata only)
 ```
 
@@ -133,10 +135,11 @@ borrows the `ReadOnlyMemory<byte>`. Goal 0007 introduces `RequestBufferLease` an
 rent once, dispose once after response commit and after the overload-fallback hop, if any. Goals
 0007 and 0012 already rely on this invariant; only its landing goal changes.
 
-`UpstreamDispatcher` owns the per-target admission queue, cooldowns, recovery budget, same-model
-retries (replaying the encoded bytes), 401 refresh-and-retry and timeouts. It sits below every
-slice, so transport recovery exists once. Overload *model* fallback re-encodes, so it lives one
-layer up in the runner (canonical-ir.md section 5).
+`UpstreamDispatcher` coordinates the per-target admission queue, cooldowns, recovery budget,
+same-model retries (replaying the encoded bytes), and 401 refresh-and-replay. An admission slot
+stays with an exchange until the body ends or the exchange is aborted or disposed. The runner
+owns the total upstream deadline across both models, including body streaming. Overload *model*
+fallback re-encodes, so it lives one layer up in the runner (canonical-ir.md section 5).
 
 ## Glossary deltas vs ghc-proxy
 

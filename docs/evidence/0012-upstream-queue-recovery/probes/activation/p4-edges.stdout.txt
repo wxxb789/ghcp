@@ -1,0 +1,149 @@
+{
+ "E1": {
+  "snapshot": {
+   "active": 1,
+   "concurrency": 1,
+   "pending": 1,
+   "maxPending": 1,
+   "accountCooldown": false,
+   "modelCooldowns": 0
+  },
+  "chat": {
+   "status": 503,
+   "retryAfter": null,
+   "body": "{\"error\":{\"message\":\"Upstream queue full\",\"type\":\"overloaded_error\"}}"
+  },
+  "msgs": {
+   "status": 503,
+   "retryAfter": null,
+   "body": "{\"type\":\"error\",\"error\":{\"message\":\"Upstream queue full\",\"type\":\"overloaded_error\"}}"
+  },
+  "abortedHolder": {
+   "status": 504,
+   "retryAfter": null,
+   "body": "{\"error\":{\"message\":\"Upstream request timed out before a response was received.\",\"type\":\"timeout_error\"}}"
+  },
+  "abortedWaiter": {
+   "status": 504,
+   "retryAfter": null,
+   "body": "{\"error\":{\"message\":\"Upstream request timed out before a response was received.\",\"type\":\"timeout_error\"}}"
+  },
+  "aborts": [
+   "gpt-4.1:AbortError"
+  ],
+  "snapshotAfterAbort": {
+   "active": 0,
+   "concurrency": 1,
+   "pending": 0,
+   "maxPending": 1,
+   "accountCooldown": false,
+   "modelCooldowns": 0
+  }
+ },
+ "E2": {
+  "coolMini": {
+   "status": 200,
+   "retryAfter": null,
+   "body": "{\"id\":\"x\",\"object\":\"chat.completion\",\"model\":\"gpt-4.1\",\"choices\":[]}",
+   "upstream": [
+    "/chat/completions#gpt-4.1-mini",
+    "/chat/completions#gpt-4.1"
+   ]
+  },
+  "sourceThenCooledTarget": {
+   "status": 529,
+   "retryAfter": "1",
+   "body": "{\"error\":{\"message\":\"src\"}}",
+   "upstream": [
+    "/chat/completions#gpt-4.1"
+   ]
+  }
+ },
+ "E3": {
+  "malformedFirst": {
+   "status": 400,
+   "retryAfter": null,
+   "body": "{\"error\":{\"message\":\"Bad Request\",\"type\":\"invalid_request_error\"}}"
+  },
+  "validAfterMalformed": {
+   "status": 400,
+   "retryAfter": null,
+   "body": "{\"error\":{\"message\":\"Invalid request payload\",\"type\":\"invalid_request_error\",\"param\":\"openai.chat\",\"details\":[{\"path\":[\"messages\"],\"message\":\"Invalid input: expected array, received string\",\"code\":\"invalid_type\",\"expected\":\"array\"}]}}"
+  },
+  "thirdAnything": {
+   "status": 400,
+   "retryAfter": null,
+   "body": "{\"error\":{\"message\":\"Bad Request\",\"type\":\"invalid_request_error\"}}"
+  },
+  "manualMalformed": {
+   "status": 400,
+   "retryAfter": null,
+   "body": "{\"error\":{\"message\":\"Bad Request\",\"type\":\"invalid_request_error\"}}"
+  },
+  "promptsAfterMalformed": 0,
+  "manualInvalid": {
+   "status": 403,
+   "retryAfter": null,
+   "body": "{\"error\":{\"message\":\"Request rejected\",\"type\":\"forbidden\"}}"
+  },
+  "promptsAfterInvalid": 1
+ },
+ "E4": {
+  "stampsMsRounded": [
+   1000,
+   1000,
+   2000
+  ],
+  "upstream": 3
+ },
+ "E5": {
+  "midStream": {
+   "status": 200,
+   "retryAfter": null,
+   "body": "data: {\"id\":\"a\",\"object\":\"chat.completion.chunk\",\"model\":\"gpt-4.1\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"1\"}}]}\n\ndata: {\"id\":\"a\",\"object\":\"chat.completion.chunk\",\"model\":\"gpt-4.1\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"2\"}}]}\n\n"
+  },
+  "whileQueued": {
+   "status": 500,
+   "retryAfter": null,
+   "body": "{\"error\":{\"message\":\"unexpected upstream call\",\"type\":\"error\"}}"
+  },
+  "upstream": [
+   "/chat/completions#gpt-4.1",
+   "/chat/completions#gpt-4.1"
+  ],
+  "aborts": [
+   "gpt-4.1:AbortError"
+  ],
+  "beforeHeaders": {
+   "status": 504,
+   "retryAfter": null,
+   "body": "{\"type\":\"error\",\"error\":{\"message\":\"Upstream request timed out before a response was received.\",\"type\":\"timeout_error\"}}"
+  },
+  "beforeHeadersAborts": [
+   "claude-opus-5.5:AbortError"
+  ],
+  "zeroDisables": {
+   "status": 200,
+   "retryAfter": null,
+   "body": "{\"id\":\"x\",\"object\":\"chat.completion\",\"model\":\"gpt-4.1\",\"choices\":[]}"
+  }
+ },
+ "E6": {
+  "result": {
+   "status": 504,
+   "retryAfter": null,
+   "body": "{\"error\":{\"message\":\"Upstream request timed out before a response was received.\",\"type\":\"timeout_error\"}}"
+  },
+  "aborts": [
+   "gpt-4.1:AbortError"
+  ],
+  "snapshot": {
+   "active": 0,
+   "concurrency": 10,
+   "pending": 0,
+   "maxPending": 1000,
+   "accountCooldown": false,
+   "modelCooldowns": 1
+  }
+ }
+}

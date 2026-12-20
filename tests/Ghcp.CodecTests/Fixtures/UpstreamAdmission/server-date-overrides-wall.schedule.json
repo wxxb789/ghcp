@@ -1,0 +1,40 @@
+[
+  {
+    "op": "dispatch",
+    "id": "call",
+    "model": "gpt-4.1",
+    "retryClass": "Capacity",
+    "outcomes": [
+      {
+        "status": 429,
+        "retryAfter": "Fri, 18 Dec 2026 00:00:02 GMT",
+        "date": "Fri, 18 Dec 2026 00:00:00 GMT"
+      },
+      {
+        "status": 200
+      }
+    ]
+  },
+  {
+    "op": "snapshot"
+  },
+  {
+    "op": "advance",
+    "ms": 1000
+  },
+  {
+    "op": "advance",
+    "ms": 1000
+  },
+  {
+    "op": "advance",
+    "ms": 1000
+  },
+  {
+    "op": "release",
+    "id": "call"
+  },
+  {
+    "op": "snapshot"
+  }
+]

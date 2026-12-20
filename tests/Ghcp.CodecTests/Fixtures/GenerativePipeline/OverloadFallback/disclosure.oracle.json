@@ -1,0 +1,83 @@
+{
+  "target": "claude-sonnet-4.5",
+  "disclosures": [
+    {
+      "name": "json-all-paths",
+      "stream": false,
+      "input": "{\"model\":\"stale\",\"message\":{\"model\":\"stale\"},\"response\":{\"model\":\"stale\"},\"private\":{\"model\":\"private\"}}",
+      "expected": "{\"model\":\"claude-sonnet-4.5\",\"message\":{\"model\":\"claude-sonnet-4.5\"},\"response\":{\"model\":\"claude-sonnet-4.5\"},\"private\":{\"model\":\"private\"}}"
+    },
+    {
+      "name": "json-non-string-paths",
+      "stream": false,
+      "input": "{\"model\":null,\"message\":{\"model\":17},\"response\":{\"model\":[\"stale\"]}}",
+      "expected": "{\"model\":null,\"message\":{\"model\":17},\"response\":{\"model\":[\"stale\"]}}"
+    },
+    {
+      "name": "json-escaped-key",
+      "stream": false,
+      "input": "{\"mo\\u0064el\":\"stale\"}",
+      "expected": "{\"model\":\"claude-sonnet-4.5\"}"
+    },
+    {
+      "name": "json-array-root",
+      "stream": false,
+      "input": "[{\"model\":\"stale\"}]",
+      "expected": "[{\"model\":\"stale\"}]"
+    },
+    {
+      "name": "sse-chat-chunk",
+      "stream": true,
+      "input": "{\"object\":\"chat.completion.chunk\",\"model\":\"stale\",\"choices\":[]}",
+      "expected": "{\"object\":\"chat.completion.chunk\",\"model\":\"claude-sonnet-4.5\",\"choices\":[]}"
+    },
+    {
+      "name": "sse-message-start",
+      "stream": true,
+      "input": "{\"type\":\"message_start\",\"message\":{\"model\":\"stale\",\"id\":\"m\"}}",
+      "expected": "{\"type\":\"message_start\",\"message\":{\"model\":\"claude-sonnet-4.5\",\"id\":\"m\"}}"
+    },
+    {
+      "name": "sse-response-created",
+      "stream": true,
+      "input": "{\"type\":\"response.created\",\"response\":{\"model\":\"stale\",\"id\":\"r\"}}",
+      "expected": "{\"type\":\"response.created\",\"response\":{\"model\":\"claude-sonnet-4.5\",\"id\":\"r\"}}"
+    },
+    {
+      "name": "sse-model-free",
+      "stream": true,
+      "input": "{\"type\" : \"message_stop\" }",
+      "expected": "{\"type\" : \"message_stop\" }"
+    },
+    {
+      "name": "sse-unrelated-binding",
+      "stream": true,
+      "input": "{ \"other\" : {\"model\":\"private\"} }",
+      "expected": "{ \"other\" : {\"model\":\"private\"} }"
+    },
+    {
+      "name": "sse-invalid-json",
+      "stream": true,
+      "input": "{\"model\":",
+      "expected": "{\"model\":"
+    },
+    {
+      "name": "sse-non-object",
+      "stream": true,
+      "input": "[ {\"model\":\"stale\"} ]",
+      "expected": "[ {\"model\":\"stale\"} ]"
+    },
+    {
+      "name": "sse-non-string",
+      "stream": true,
+      "input": "{ \"model\" : false }",
+      "expected": "{ \"model\" : false }"
+    },
+    {
+      "name": "sse-done",
+      "stream": true,
+      "input": "[DONE]",
+      "expected": "[DONE]"
+    }
+  ]
+}

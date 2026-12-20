@@ -1,6 +1,7 @@
 using System.Net;
 using Ghcp.Features.CopilotRequestHeaders;
 using Ghcp.Features.UpstreamDispatch;
+using Ghcp.Kernel.Wire;
 
 namespace Ghcp.Features.GhcpConfiguration;
 
@@ -9,6 +10,20 @@ public sealed class GhcpRuntimeOptions
     public const string DefaultHost = "127.0.0.1";
 
     public const int DefaultPort = 4141;
+
+    public const int DefaultUpstreamQueueConcurrency = 10;
+
+    public const int DefaultUpstreamQueueMaxRetries = 1;
+
+    public const int DefaultUpstreamRecoveryBudgetSeconds = 60;
+
+    public const int DefaultUpstreamQueueBaseDelaySeconds = 2;
+
+    public const int DefaultUpstreamQueueMaxDelaySeconds = 60;
+
+    public const int DefaultUpstreamTimeoutSeconds = 1800;
+
+    public const int DefaultIdleTimeoutSeconds = 120;
 
     public string Host { get; init; } = DefaultHost;
 
@@ -42,6 +57,30 @@ public sealed class GhcpRuntimeOptions
     public ModelFallbackSelection? ModelFallback { get; init; }
 
     public bool UseFunctionApplyPatch { get; init; } = true;
+
+    public long UpstreamQueueConcurrency { get; init; } = DefaultUpstreamQueueConcurrency;
+
+    public int UpstreamQueueMaxRetries { get; init; } = DefaultUpstreamQueueMaxRetries;
+
+    public int UpstreamRecoveryBudgetSeconds { get; init; } = DefaultUpstreamRecoveryBudgetSeconds;
+
+    public long UpstreamQueueBaseDelaySeconds { get; init; } = DefaultUpstreamQueueBaseDelaySeconds;
+
+    public long UpstreamQueueMaxDelaySeconds { get; init; } = DefaultUpstreamQueueMaxDelaySeconds;
+
+    public long UpstreamTimeoutSeconds { get; init; } = DefaultUpstreamTimeoutSeconds;
+
+    public Func<double>? UpstreamJitter { get; init; }
+
+    public OverloadFallbackMap OverloadFallbacks { get; init; } = OverloadFallbackMap.Empty;
+
+    public int? IdleTimeoutSeconds { get; init; } = DefaultIdleTimeoutSeconds;
+
+    public long RateLimitSeconds { get; init; }
+
+    public bool Wait { get; init; }
+
+    public bool Manual { get; init; }
 
     public TextWriter? ConsoleOut { get; init; }
 

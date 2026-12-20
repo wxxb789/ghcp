@@ -1,0 +1,147 @@
+{
+ "configPath": "Q:/.tools/.temp/g12probe/home/.local/share/ghc-proxy/config.json",
+ "U1": {
+  "undefinedInterval": [
+   "ok",
+   "ok"
+  ],
+  "noWait": [
+   "ok",
+   "429:{\"error\":{\"message\":\"Rate limit exceeded\",\"type\":\"rate_limit_error\"}}"
+  ],
+  "noWaitWarn": [
+   "Rate limit exceeded. Need to wait 10 more seconds."
+  ],
+  "noWaitAt9999": "429:{\"error\":{\"message\":\"Rate limit exceeded\",\"type\":\"rate_limit_error\"}}",
+  "noWaitAt10000": "ok",
+  "waitMode": [
+   "ok",
+   "ok",
+   "ok"
+  ],
+  "waitModeWaits": [
+   10000,
+   20000
+  ],
+  "waitWarn": [
+   "Rate limit reached. Waiting 10 seconds before proceeding...",
+   "Rate limit reached. Waiting 20 seconds before proceeding..."
+  ],
+  "waitModeLater": "ok",
+  "waitModeLaterWaits": [
+   25500
+  ],
+  "zeroInterval": [
+   "ok",
+   "ok",
+   "ok"
+  ],
+  "ceilMessage": "429:{\"error\":{\"message\":\"Rate limit exceeded\",\"type\":\"rate_limit_error\"}}",
+  "ceilWarn": [
+   "Rate limit exceeded. Need to wait 10 more seconds."
+  ]
+ },
+ "U2": {
+  "\"5\"[0,max]": 5,
+  "\"0\"[0,max]": 0,
+  "\" 7 \"[0,max]": 7,
+  "\"-1\"[0,max]": null,
+  "\"1.5\"[0,max]": null,
+  "\"abc\"[0,max]": null,
+  "\"\"[0,max]": null,
+  "\"1e3\"[0,max]": null,
+  "\"0\"[1,max]": null,
+  "\"3\"[0,2]": null,
+  "\"2\"[0,2]": 2,
+  "\"121\"[1,120]": null,
+  "\"9007199254740993\"[0,max]": null,
+  "\"+5\"[0,max]": null,
+  "\"0x10\"[0,max]": null,
+  "warns": [
+   "Invalid --rate-limit value \"-1\". Rate limiting disabled.",
+   "Invalid --rate-limit value \"1.5\". Rate limiting disabled.",
+   "Invalid --rate-limit value \"abc\". Rate limiting disabled.",
+   "Invalid --rate-limit value \"\". Rate limiting disabled.",
+   "Invalid --rate-limit value \"1e3\". Rate limiting disabled.",
+   "Invalid --rate-limit value \"0\". Rate limiting disabled.",
+   "Invalid --rate-limit value \"3\". Rate limiting disabled.",
+   "Invalid --rate-limit value \"121\". Rate limiting disabled.",
+   "Invalid --rate-limit value \"9007199254740993\". Rate limiting disabled.",
+   "Invalid --rate-limit value \"+5\". Rate limiting disabled.",
+   "Invalid --rate-limit value \"0x10\". Rate limiting disabled."
+  ]
+ },
+ "U3": {
+  "mixed": {
+   "overloadFallbacks": {
+    "a": "b",
+    "c": "d"
+   },
+   "queue": {
+    "r": null,
+    "c": null,
+    "b": null,
+    "bd": null,
+    "md": null
+   },
+   "err": null,
+   "warns": [
+    "config.json contains invalid overloadFallbacks entries: e, f, <blank>, j, h, i. Ignoring those entries."
+   ]
+  },
+  "notObject": {
+   "overloadFallbacks": null,
+   "queue": {
+    "r": null,
+    "c": null,
+    "b": null,
+    "bd": null,
+    "md": null
+   },
+   "err": null,
+   "warns": [
+    "config.json has invalid fields:"
+   ]
+  },
+  "nonString": {
+   "overloadFallbacks": null,
+   "queue": {
+    "r": null,
+    "c": null,
+    "b": null,
+    "bd": null,
+    "md": null
+   },
+   "err": null,
+   "warns": [
+    "config.json has invalid fields:"
+   ]
+  },
+  "queueBad": {
+   "overloadFallbacks": null,
+   "queue": {
+    "r": null,
+    "c": null,
+    "b": null,
+    "bd": null,
+    "md": null
+   },
+   "err": null,
+   "warns": [
+    "config.json has invalid fields:"
+   ]
+  },
+  "queueGood": {
+   "overloadFallbacks": null,
+   "queue": {
+    "r": 2,
+    "c": 3,
+    "b": 1,
+    "bd": 0,
+    "md": 1
+   },
+   "err": null,
+   "warns": []
+  }
+ }
+}

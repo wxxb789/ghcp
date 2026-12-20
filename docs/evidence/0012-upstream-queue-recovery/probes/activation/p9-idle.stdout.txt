@@ -1,0 +1,15 @@
+{
+ "silentConnection": {
+  "closedAfterMs": 4002,
+  "bytes": 0
+ },
+ "keepAliveAfterResponse": {
+  "closedAfterMs": 4001,
+  "bytes": 262
+ },
+ "pendingEmbeddings": {
+  "closedAfterMs": 12000,
+  "bytes": 0
+ },
+ "note": "closedAfterMs 12000 = still open at probe deadline"
+}

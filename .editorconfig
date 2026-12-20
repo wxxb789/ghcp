@@ -18,6 +18,10 @@ trim_trailing_whitespace = false
 csharp_style_namespace_declarations = file_scoped:error
 csharp_using_directive_placement = outside_namespace:error
 dotnet_sort_system_directives_first = true
+dotnet_diagnostic.RS0030.severity = error
 csharp_style_var_for_built_in_types = true:suggestion
 csharp_style_var_when_type_is_apparent = true:suggestion
 dotnet_style_readonly_field = true:warning
+
+[src/Ghcp/Features/UpstreamAdmission/UpstreamAdmissionQueue.cs]
+dotnet_code_quality.CA1711.allowed_suffixes = Queue

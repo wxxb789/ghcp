@@ -1,0 +1,11 @@
+{
+  "mode": "response",
+  "status": 529,
+  "body": "{\"type\":\"error\",\"error\":{\"message\":\"busy\",\"type\":\"overloaded_error\"}}",
+  "headers": {
+    "x-request-id": "fixture-upstream-request",
+    "x-github-request-id": "fixture-upstream-github",
+    "x-ratelimit-remaining": "0"
+  },
+  "contentType": "application/json"
+}

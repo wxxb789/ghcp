@@ -1,82 +1,467 @@
+using System.Globalization;
 using System.Net;
 using System.Net.Http.Headers;
+using System.Net.Sockets;
+using System.Runtime.ExceptionServices;
 using Ghcp.Features.CopilotRequestHeaders;
+using Ghcp.Features.UpstreamAdmission;
+using Ghcp.Features.UpstreamRecovery;
 using Ghcp.Kernel.ProxyErrors;
 using Ghcp.Kernel.UpstreamCredentials;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace Ghcp.Features.UpstreamDispatch;
 
-public sealed class UpstreamDispatcher
+public sealed partial class UpstreamDispatcher
 {
     private readonly IHttpClientFactory _httpClientFactory;
     private readonly string _editorVersion;
+    private readonly TimeProvider _clock;
+    private readonly UpstreamAdmissionQueue _admission;
+    private readonly UpstreamRecoveryOptions _policy;
+    private readonly TimeSpan _upstreamTimeout;
+    private readonly ILogger<UpstreamDispatcher> _logger;
 
-    public UpstreamDispatcher(IHttpClientFactory httpClientFactory, string editorVersion)
+    public UpstreamDispatcher(
+        IHttpClientFactory httpClientFactory,
+        string editorVersion,
+        TimeProvider? timeProvider = null,
+        UpstreamAdmissionQueue? admission = null,
+        UpstreamRecoveryOptions? recovery = null,
+        TimeSpan? upstreamTimeout = null,
+        ILogger<UpstreamDispatcher>? logger = null)
     {
         ArgumentNullException.ThrowIfNull(httpClientFactory);
         ArgumentException.ThrowIfNullOrEmpty(editorVersion);
         _httpClientFactory = httpClientFactory;
         _editorVersion = editorVersion;
+        _clock = timeProvider ?? TimeProvider.System;
+        _admission = admission ?? new UpstreamAdmissionQueue(_clock);
+        _policy = recovery ?? new UpstreamRecoveryOptions();
+        _upstreamTimeout = upstreamTimeout ?? TimeSpan.FromMinutes(30);
+        _logger = logger ?? NullLogger<UpstreamDispatcher>.Instance;
     }
 
-    public Task<HttpResponseMessage> PostAsync(
+    public UpstreamTimeoutPolicy CreateTimeout(CancellationToken cancellationToken) =>
+        new(_clock, _upstreamTimeout, cancellationToken);
+
+    public UpstreamRecoveryRecord CreateRecovery(string? sourceModel, List<string>? effects = null) =>
+        new(sourceModel, _policy.MaxRetries, effects);
+
+    public Task<UpstreamExchange> PostAsync(
         IUpstreamBearerSource bearerSource,
         string relativePath,
         ReadOnlyMemory<byte> body,
         CancellationToken cancellationToken,
-        IReadOnlyDictionary<string, string>? headers = null) =>
-        SendWithReplayAsync(bearerSource, HttpMethod.Post, relativePath, body, apiVersion: null, headers, cancellationToken);
+        IReadOnlyDictionary<string, string>? headers = null,
+        UpstreamRetryClass retryClass = UpstreamRetryClass.Capacity) =>
+        SendAsync(new UpstreamAttempt(bearerSource, HttpMethod.Post, relativePath, body, headers, retryClass), cancellationToken);
 
-    /// <summary>Copilot GET (the model catalog): same bearer, same single 401 replay, optional API version.</summary>
-    public Task<HttpResponseMessage> GetAsync(
+    public Task<UpstreamExchange> GetAsync(
         IUpstreamBearerSource bearerSource,
         string relativePath,
         string? apiVersion,
         CancellationToken cancellationToken) =>
-        SendWithReplayAsync(bearerSource, HttpMethod.Get, relativePath, body: null, apiVersion, headers: null, cancellationToken);
+        SendAsync(new UpstreamAttempt(bearerSource, HttpMethod.Get, relativePath, null, null,
+            UpstreamRetryClass.EffectFree, ApiVersion: apiVersion, DefaultError: "Failed to get models"), cancellationToken);
 
-    /// <summary>Copilot GET with the request header profile (Responses resource routes).</summary>
-    public Task<HttpResponseMessage> GetResourceAsync(
+    public Task<UpstreamExchange> GetResourceAsync(
         IUpstreamBearerSource bearerSource,
         string relativePath,
         IReadOnlyDictionary<string, string> headers,
         CancellationToken cancellationToken) =>
-        SendWithReplayAsync(bearerSource, HttpMethod.Get, relativePath, body: null, apiVersion: null, headers, cancellationToken);
+        SendAsync(new UpstreamAttempt(bearerSource, HttpMethod.Get, relativePath, null, headers,
+            UpstreamRetryClass.EffectFree, DefaultError: "Failed to get response"), cancellationToken);
 
-    /// <summary>Copilot DELETE with the request header profile (Responses resource routes).</summary>
-    public Task<HttpResponseMessage> DeleteResourceAsync(
+    public Task<UpstreamExchange> DeleteResourceAsync(
         IUpstreamBearerSource bearerSource,
         string relativePath,
         IReadOnlyDictionary<string, string> headers,
         CancellationToken cancellationToken) =>
-        SendWithReplayAsync(bearerSource, HttpMethod.Delete, relativePath, body: null, apiVersion: null, headers, cancellationToken);
+        SendAsync(new UpstreamAttempt(bearerSource, HttpMethod.Delete, relativePath, null, headers,
+            UpstreamRetryClass.None, DefaultError: "Failed to delete response"), cancellationToken);
 
-    private async Task<HttpResponseMessage> SendWithReplayAsync(
-        IUpstreamBearerSource bearerSource,
-        HttpMethod method,
-        string relativePath,
-        ReadOnlyMemory<byte>? body,
-        string? apiVersion,
-        IReadOnlyDictionary<string, string>? headers,
-        CancellationToken cancellationToken)
+    public async Task<UpstreamExchange> SendAsync(UpstreamAttempt attempt, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(bearerSource);
-        ValidateRequestHeaders(headers);
+        ArgumentNullException.ThrowIfNull(attempt.BearerSource);
+        ValidateRequestHeaders(attempt.Headers);
+        UpstreamTimeoutPolicy? ownedTimeout = attempt.Timeout is null ? CreateTimeout(cancellationToken) : null;
+        CancellationToken token = (attempt.Timeout ?? ownedTimeout!).Token;
+        UpstreamRecoveryRecord recovery = attempt.Recovery ?? CreateRecovery(attempt.EffectiveModel);
+        recovery.SourceModel ??= attempt.EffectiveModel;
+        try
+        {
+            token.ThrowIfCancellationRequested();
+            UpstreamExchange exchange = await DispatchAsync(attempt, recovery, ownedTimeout, token);
+            ownedTimeout = null; // Ownership passes to the exchange, including through its body read.
+            return exchange;
+        }
+        catch (Exception error) when (token.IsCancellationRequested && IsCanceledTransportFailure(error))
+        {
+            if (!cancellationToken.IsCancellationRequested)
+            {
+                recovery.RecordDeadlineExhausted();
+            }
 
-        UpstreamBearer bearer = await bearerSource.GetBearerAsync(cancellationToken);
-        HttpResponseMessage response = await SendOnceAsync(bearer, method, relativePath, body, apiVersion, headers, cancellationToken);
+            if (error is OperationCanceledException)
+            {
+                throw;
+            }
 
-        return await ReplayOnceAsync(bearerSource, response, cancellationToken)
-            ? await SendOnceAsync(
-                await bearerSource.GetBearerAsync(cancellationToken),
-                method,
-                relativePath,
-                body,
-                apiVersion,
-                headers,
-                cancellationToken)
-            : response;
+            // Some handlers report an aborted network read as an IO error instead of cancellation.
+            CancellationToken canceled = cancellationToken.IsCancellationRequested ? cancellationToken : token;
+            throw new OperationCanceledException(error.Message, error, canceled);
+        }
+        finally
+        {
+            ownedTimeout?.Dispose();
+        }
     }
+
+    private async Task<UpstreamExchange> DispatchAsync(
+        UpstreamAttempt attempt,
+        UpstreamRecoveryRecord recovery,
+        UpstreamTimeoutPolicy? ownedTimeout,
+        CancellationToken token)
+    {
+        UpstreamBearer bearer = await attempt.BearerSource.GetBearerAsync(token);
+        Uri uri = new(bearer.ApiBase, attempt.Path);
+        string requestId = Guid.NewGuid().ToString();
+        bool refreshAttempted = false;
+        bool offerModelCooldown = attempt.OfferLocalModelCooldown;
+        Exception? lastConnectionError = null;
+        Exception? AdmitRecovery(AdmissionRecovery info) =>
+            OnAdmissionRecovery(info, attempt, recovery, lastConnectionError);
+
+        while (true)
+        {
+            token.ThrowIfCancellationRequested();
+            if (IsExpired(recovery))
+            {
+                ExceptionDispatchInfo.Throw(BudgetFailure(recovery, lastConnectionError));
+            }
+
+            AdmissionLease lease = await _admission.AcquireAsync(new AdmissionRequest(
+                attempt.EffectiveModel, _policy.RecoveryBudget, recovery.Deadline,
+                attempt.FallbackAttempt, offerModelCooldown, AdmitRecovery), token);
+            offerModelCooldown = false;
+            HttpResponseMessage? response = null;
+            bool transferred = false;
+            try
+            {
+                if (lease.WaitDuration > TimeSpan.Zero)
+                {
+                    recovery.AddEffect("recovery.queued");
+                }
+
+                token.ThrowIfCancellationRequested();
+                UpstreamTimeoutPolicy? fetchBudget = null;
+                if (recovery.Deadline is { } deadline)
+                {
+                    TimeSpan remaining = _clock.GetElapsedTime(_clock.GetTimestamp(), deadline);
+                    if (remaining <= TimeSpan.Zero)
+                    {
+                        ExceptionDispatchInfo.Throw(BudgetFailure(recovery, lastConnectionError));
+                    }
+
+                    fetchBudget = new UpstreamTimeoutPolicy(_clock, remaining, token);
+                }
+
+                try
+                {
+                    using (fetchBudget)
+                    {
+                        response = await SendOnceAsync(attempt, recovery, bearer, uri, requestId, fetchBudget?.Token ?? token);
+                    }
+                }
+                catch (Exception error)
+                {
+                    if (IsCanceledTransportFailure(error))
+                    {
+                        token.ThrowIfCancellationRequested();
+                    }
+
+                    if (fetchBudget?.Token.IsCancellationRequested == true || IsExpired(recovery))
+                    {
+                        ExceptionDispatchInfo.Throw(BudgetFailure(recovery, lastConnectionError));
+                    }
+
+                    if (attempt.RetryClass == UpstreamRetryClass.None || ConnectionEstablishmentClassifier.Classify(error) is null)
+                    {
+                        throw;
+                    }
+
+                    lease.Release();
+                    StartRecovery(recovery);
+                    if (recovery.RetryCount >= recovery.RetryLimit)
+                    {
+                        throw;
+                    }
+
+                    lastConnectionError = error;
+                    long delay = Backoff(recovery);
+                    RecordRetry(recovery);
+                    await WaitForRetryAsync(delay, recovery, lastConnectionError, token);
+                    continue;
+                }
+
+                token.ThrowIfCancellationRequested();
+                if (IsExpired(recovery))
+                {
+                    ExceptionDispatchInfo.Throw(BudgetFailure(recovery, lastConnectionError));
+                }
+
+                lastConnectionError = null;
+                if (response.IsSuccessStatusCode)
+                {
+                    var exchange = new UpstreamExchange(response, lease, ownedTimeout, token);
+                    transferred = true;
+                    return exchange;
+                }
+
+                if (response.StatusCode == HttpStatusCode.Unauthorized && !refreshAttempted)
+                {
+                    lease.Release();
+                    refreshAttempted = true;
+                    if (await attempt.BearerSource.RefreshAfterUnauthorizedAsync(token) is { } refreshed)
+                    {
+                        bearer = refreshed;
+                        uri = new Uri(bearer.ApiBase, attempt.Path);
+                        requestId = Guid.NewGuid().ToString();
+                        offerModelCooldown = attempt.OfferLocalModelCooldown;
+                        continue;
+                    }
+
+                    token.ThrowIfCancellationRequested();
+                }
+
+                int status = (int)response.StatusCode;
+                bool capacity = UpstreamRecoveryPolicy.IsCapacity(status);
+                bool canReplay = UpstreamAttempt.CanReplayStatus(attempt.RetryClass, status);
+                long delayMs = 0;
+                string? retryAfter = null;
+                string? sourceRetryAfter = null;
+                bool hasServerDelay = false;
+                if (capacity || canReplay)
+                {
+                    StartRecovery(recovery);
+                    sourceRetryAfter = Header(response, "retry-after");
+                    hasServerDelay = TryGetServerDelay(response, sourceRetryAfter, out long serverDelay);
+                    if (hasServerDelay)
+                    {
+                        delayMs = serverDelay;
+                        retryAfter = sourceRetryAfter;
+                    }
+                    else
+                    {
+                        delayMs = Backoff(recovery);
+                    }
+
+                    if (capacity)
+                    {
+                        retryAfter ??= RetryAfterValue.Format(delayMs);
+                        InstallCooldown(recovery, status, attempt.EffectiveModel, delayMs);
+                        recovery.PublicError = (status, retryAfter);
+                    }
+                    else
+                    {
+                        recovery.PublicError = (status, null);
+                    }
+                }
+
+                bool serverDelayDoesNotFit = canReplay && hasServerDelay
+                    && delayMs >= RemainingMilliseconds(recovery);
+                if (serverDelayDoesNotFit)
+                {
+                    recovery.AddEffect("recovery.budget_exhausted");
+                }
+
+                if (!canReplay || recovery.RetryCount >= recovery.RetryLimit || serverDelayDoesNotFit)
+                {
+                    if (capacity && retryAfter != sourceRetryAfter)
+                    {
+                        response.Headers.Remove("retry-after");
+                        response.Headers.TryAddWithoutValidation("retry-after", retryAfter);
+                    }
+
+                    UpstreamFailureException failure = await UpstreamFailureException.FromResponseAsync(
+                        attempt.DefaultError ?? "Upstream request failed", response, token, recovery);
+                    token.ThrowIfCancellationRequested();
+                    throw status == 529 ? new TerminalCapacityException(failure, recovery) : failure;
+                }
+
+                response.Dispose();
+                response = null;
+                lease.Release();
+                RecordRetry(recovery);
+                if (_logger.IsEnabled(LogLevel.Warning))
+                {
+                    LogRetry(_logger, StatusLabel(status), attempt.Method.Method, uri.AbsolutePath,
+                        FormatDuration(delayMs), recovery.RetryCount, recovery.RetryLimit);
+                }
+
+                await WaitForRetryAsync(delayMs, recovery, null, token);
+            }
+            finally
+            {
+                if (!transferred)
+                {
+                    try
+                    {
+                        response?.Dispose();
+                    }
+                    finally
+                    {
+                        lease.Release();
+                    }
+                }
+            }
+        }
+    }
+
+    private Exception? OnAdmissionRecovery(
+        AdmissionRecovery info, UpstreamAttempt attempt, UpstreamRecoveryRecord recovery, Exception? lastConnectionError)
+    {
+        if (info.Decision == AdmissionRecoveryDecision.DeadlineExpired)
+        {
+            return BudgetFailure(recovery, lastConnectionError);
+        }
+
+        int status = info.Scope == CooldownScope.Account ? 429 : 529;
+        string retryAfter = RetryAfterValue.Format((long)Math.Ceiling(info.RemainingCooldown.TotalMilliseconds));
+        if (info.Decision == AdmissionRecoveryDecision.FallbackCooldown)
+        {
+            return UpstreamRecoveryErrors.LocalCapacity(status, retryAfter);
+        }
+
+        recovery.Start(info.Timestamp, info.RecoveryDeadline);
+        if (info.CooldownDeadline is { } cooldownDeadline && info.Scope is { } scope)
+        {
+            RememberCooldown(recovery, scope, attempt.EffectiveModel, cooldownDeadline);
+        }
+
+        recovery.PublicError = (status, retryAfter);
+        return info.Decision switch
+        {
+            AdmissionRecoveryDecision.OfferModelCooldown => LocalCapacityFailure(recovery),
+            AdmissionRecoveryDecision.CooldownBeyondBudget => BudgetFailure(recovery, null),
+            _ => null,
+        };
+    }
+
+    private void StartRecovery(UpstreamRecoveryRecord recovery)
+    {
+        if (recovery.Deadline is null)
+        {
+            long now = _clock.GetTimestamp();
+            long budget = long.CreateSaturating(Math.Ceiling(_policy.RecoveryBudget.TotalSeconds * _clock.TimestampFrequency));
+            recovery.Start(now, now > long.MaxValue - budget ? long.MaxValue : now + budget);
+        }
+    }
+
+    private bool IsExpired(UpstreamRecoveryRecord recovery) =>
+        recovery.Deadline is { } deadline && _clock.GetTimestamp() >= deadline;
+
+    private double RemainingMilliseconds(UpstreamRecoveryRecord recovery) => recovery.Deadline is { } deadline
+        ? Math.Max(0, _clock.GetElapsedTime(_clock.GetTimestamp(), deadline).TotalMilliseconds)
+        : _policy.RecoveryBudget.TotalMilliseconds;
+
+    private long Backoff(UpstreamRecoveryRecord recovery) =>
+        UpstreamRecoveryPolicy.BackoffMilliseconds(_policy, recovery.RetryCount, RemainingMilliseconds(recovery));
+
+    private async Task WaitForRetryAsync(long delayMs, UpstreamRecoveryRecord recovery, Exception? cause, CancellationToken token)
+    {
+        if (delayMs > RemainingMilliseconds(recovery))
+        {
+            ExceptionDispatchInfo.Throw(BudgetFailure(recovery, cause));
+        }
+
+        if (delayMs == 0)
+        {
+            // Task.Delay(0) completes inline. A due-now retry is registered behind
+            // timers already due at this timestamp, just like the reference queue.
+            token.ThrowIfCancellationRequested();
+            var ready = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            using ITimer timer = _clock.CreateTimer(static state => ((TaskCompletionSource)state!).TrySetResult(),
+                ready, TimeSpan.Zero, Timeout.InfiniteTimeSpan);
+            using CancellationTokenRegistration cancellation = token.UnsafeRegister(
+                static (state, canceled) => ((TaskCompletionSource)state!).TrySetCanceled(canceled), ready);
+            await ready.Task;
+        }
+        else
+        {
+            await Task.Delay(TimeSpan.FromMilliseconds(delayMs), _clock, token);
+        }
+    }
+
+    private static void RecordRetry(UpstreamRecoveryRecord recovery)
+    {
+        recovery.RetryCount++;
+        recovery.AddEffect("recovery.retry");
+    }
+
+    private void InstallCooldown(UpstreamRecoveryRecord recovery, int status, string? model, long delayMs)
+    {
+        CooldownScope scope = status == 429 ? CooldownScope.Account
+            : string.IsNullOrEmpty(model) ? CooldownScope.Request : CooldownScope.Model;
+        TimeSpan delay = delayMs > TimeSpan.MaxValue.Ticks / TimeSpan.TicksPerMillisecond
+            ? TimeSpan.MaxValue : TimeSpan.FromMilliseconds(delayMs);
+        long cooldownDeadline = _admission.InstallCooldown(scope, model, delay);
+        RememberCooldown(recovery, scope, model, cooldownDeadline);
+        recovery.AddEffect("recovery.cooldown");
+    }
+
+    private static void RememberCooldown(UpstreamRecoveryRecord recovery, CooldownScope scope, string? model, long deadline) =>
+        recovery.SetCooldown(scope, deadline, scope == CooldownScope.Model ? model : null);
+
+    private Exception BudgetFailure(UpstreamRecoveryRecord recovery, Exception? cause)
+    {
+        recovery.RecordDeadlineExhausted();
+        return recovery.FallbackFetchStarted ? UpstreamRecoveryErrors.LocalCapacity(504)
+            : cause ?? LocalCapacityFailure(recovery);
+    }
+
+    private Exception LocalCapacityFailure(UpstreamRecoveryRecord recovery)
+    {
+        (int status, string? retryAfter) = recovery.PublicError ?? (504, null);
+        if (retryAfter is null && recovery.Cooldown is { } cooldown && recovery.Deadline is { } deadline)
+        {
+            long ms = (long)Math.Ceiling(_clock.GetElapsedTime(deadline, cooldown.Deadline).TotalMilliseconds);
+            retryAfter = RetryAfterValue.Format(ms);
+        }
+
+        ProxyErrorException local = UpstreamRecoveryErrors.FromPreviousStatus(status, retryAfter);
+        return status == 529 ? new TerminalCapacityException(local, recovery) : local;
+    }
+
+    private static string? Header(HttpResponseMessage response, string name) =>
+        response.Headers.NonValidated.TryGetValues(name, out HeaderStringValues values) ? values.ToString() : null;
+
+    private bool TryGetServerDelay(HttpResponseMessage response, string? retryAfter, out long delay)
+    {
+        if (retryAfter is null)
+        {
+            delay = 0;
+            return false;
+        }
+
+        long reference = RetryAfterValue.ParseUpstreamDate(Header(response, "date")) ?? _clock.GetUtcNow().ToUnixTimeMilliseconds();
+        return RetryAfterValue.TryParse(retryAfter, reference, out delay);
+    }
+
+    private static bool IsCanceledTransportFailure(Exception error) =>
+        error is OperationCanceledException or HttpRequestException or SocketException or IOException;
+
+    private static string StatusLabel(int status) => status switch
+    {
+        429 => "rate limited (429)",
+        529 => "overloaded (529)",
+        _ => status.ToString(CultureInfo.InvariantCulture),
+    };
+
+    private static string FormatDuration(long ms) => ms < 1000
+        ? string.Create(CultureInfo.InvariantCulture, $"{ms}ms")
+        : string.Create(CultureInfo.InvariantCulture, $"{(ms + 500) / 1000}s");
 
     private static void ValidateRequestHeaders(IReadOnlyDictionary<string, string>? headers)
     {
@@ -110,7 +495,7 @@ public sealed class UpstreamDispatcher
         return false;
     }
 
-    /// <summary>GitHub GET with the GitHub header profile (no Copilot bearer, no replay).</summary>
+    /// <summary>GitHub GET with the GitHub header profile (no Copilot bearer or admission).</summary>
     public async Task<HttpResponseMessage> GetGitHubAsync(
         Uri gitHubApiBaseUrl,
         string relativePath,
@@ -127,67 +512,40 @@ public sealed class UpstreamDispatcher
         return await client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
     }
 
-    private static async Task<bool> ReplayOnceAsync(
-        IUpstreamBearerSource bearerSource,
-        HttpResponseMessage response,
-        CancellationToken cancellationToken)
-    {
-        if (response.StatusCode != HttpStatusCode.Unauthorized || cancellationToken.IsCancellationRequested)
-        {
-            return false;
-        }
-
-        UpstreamBearer? refreshed;
-        try
-        {
-            refreshed = await bearerSource.RefreshAfterUnauthorizedAsync(cancellationToken);
-        }
-        catch
-        {
-            response.Dispose();
-            throw;
-        }
-
-        if (refreshed is null)
-        {
-            return false;
-        }
-
-        response.Dispose();
-        return true;
-    }
-
     private async Task<HttpResponseMessage> SendOnceAsync(
+        UpstreamAttempt attempt,
+        UpstreamRecoveryRecord recovery,
         UpstreamBearer bearer,
-        HttpMethod method,
-        string relativePath,
-        ReadOnlyMemory<byte>? body,
-        string? apiVersion,
-        IReadOnlyDictionary<string, string>? headers,
+        Uri uri,
+        string requestId,
         CancellationToken cancellationToken)
     {
-        using var request = new HttpRequestMessage(
-            method,
-            new Uri(bearer.ApiBase, relativePath));
-
-        if (body is { } content)
+        using var request = new HttpRequestMessage(attempt.Method, uri);
+        if (attempt.Body is { } body)
         {
-            var requestContent = new ReadOnlyMemoryContent(content);
-            requestContent.Headers.ContentType = new MediaTypeHeaderValue("application/json");
-            request.Content = requestContent;
+            var content = new ReadOnlyMemoryContent(body);
+            content.Headers.ContentType = new MediaTypeHeaderValue("application/json");
+            request.Content = content;
         }
-        else if (headers is not null
-            && headers.TryGetValue("content-type", out string? contentType))
+        else if (attempt.Headers is not null && attempt.Headers.TryGetValue("content-type", out string? contentType))
         {
-            var requestContent = new ByteArrayContent([]);
-            requestContent.Headers.ContentType = MediaTypeHeaderValue.Parse(contentType);
-            request.Content = requestContent;
+            var content = new ByteArrayContent([]);
+            content.Headers.ContentType = MediaTypeHeaderValue.Parse(contentType);
+            request.Content = content;
         }
 
         CopilotHttpVersion.Apply(request);
-        CopilotHeaders.Apply(request, bearer.Token, _editorVersion, apiVersion, headers);
-
+        CopilotHeaders.Apply(request, bearer.Token, _editorVersion, requestId, attempt.ApiVersion, attempt.Headers);
         HttpClient client = _httpClientFactory.CreateClient(CopilotHttpClientSetup.ClientName);
+        cancellationToken.ThrowIfCancellationRequested();
+        if (attempt.FallbackAttempt)
+        {
+            recovery.FallbackFetchStarted = true;
+        }
+
         return await client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
     }
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Upstream {Status}; retrying {Method} {Path} in {Duration} (attempt {Attempt}/{Limit})", EventName = "UpstreamRetry")]
+    private static partial void LogRetry(ILogger logger, string status, string method, string path, string duration, int attempt, int limit);
 }

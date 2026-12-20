@@ -1,0 +1,34 @@
+{
+  "status": 529,
+  "contentType": "application/json",
+  "headers": {
+    "retry-after": "1",
+    "x-request-id": "fixture-upstream-request",
+    "x-github-request-id": "fixture-upstream-github",
+    "x-ratelimit-remaining": "0"
+  },
+  "body": "{\"error\":{\"message\":\"busy\",\"type\":\"overloaded_error\"}}",
+  "upstreamCalls": 2,
+  "deltas": [
+    {
+      "id": "diagnostic-headers",
+      "patch": [
+        {
+          "op": "add",
+          "path": "/headers/x-request-id",
+          "value": "fixture-upstream-request"
+        },
+        {
+          "op": "add",
+          "path": "/headers/x-github-request-id",
+          "value": "fixture-upstream-github"
+        },
+        {
+          "op": "add",
+          "path": "/headers/x-ratelimit-remaining",
+          "value": "0"
+        }
+      ]
+    }
+  ]
+}

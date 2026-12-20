@@ -58,6 +58,10 @@ internal static partial class OpenAiChatRequestScanner
         public double ThinkingBudgetValue;
         public bool ReasoningEffortNonNull;
         public string? ReasoningEffort;
+        public bool ReasoningEffortRequested;
+        public bool ParallelToolCalls;
+        public bool StructuredOutputRequested;
+        public bool FallbackVision;
         public bool StreamTrue;
         public bool StreamOptionsNonNull;
         public int ToolsCount;
@@ -379,6 +383,7 @@ internal static partial class OpenAiChatRequestScanner
         {
             ReadNext(ref reader);
             state.ReasoningEffortNonNull = reader.TokenType != JsonTokenType.Null;
+            state.ReasoningEffortRequested = reader.TokenType != JsonTokenType.String || !reader.ValueTextEquals("none"u8);
             ValidateReasoningEffort(ref scanner, ref reader, ref state);
             return;
         }
@@ -423,6 +428,11 @@ internal static partial class OpenAiChatRequestScanner
 
         string name = JsonWireString.Decode(ref reader);
         ReadNext(ref reader);
+        if (name == "parallel_tool_calls")
+        {
+            state.ParallelToolCalls = reader.TokenType == JsonTokenType.True;
+        }
+
         if (reader.TokenType != JsonTokenType.Null)
         {
             AddLossyEffect(ref state, "lossy_field_ignored:" + name);
@@ -481,7 +491,13 @@ internal static partial class OpenAiChatRequestScanner
             toolsCount: state.ToolsCount,
             functionsCount: state.FunctionsCount,
             messages: messages,
-            lossyEffects: state.LossyEffects);
+            lossyEffects: state.LossyEffects)
+        {
+            ReasoningEffortRequested = state.ReasoningEffortRequested,
+            ParallelToolCalls = state.ParallelToolCalls,
+            StructuredOutputRequested = state.StructuredOutputRequested,
+            FallbackVision = state.HasImage || state.FallbackVision,
+        };
     }
 
     private static void AddLossyEffect(ref ScanState state, string effect)

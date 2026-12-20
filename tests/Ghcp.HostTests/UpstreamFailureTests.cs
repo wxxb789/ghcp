@@ -1,14 +1,16 @@
 using Ghcp.Features.UpstreamDispatch;
 using Ghcp.MockUpstream;
+using Microsoft.Extensions.Time.Testing;
 
 namespace Ghcp.HostTests;
 
+[Timeout(10_000)]
 public sealed class UpstreamFailureTests
 {
-    [Test]
+    [Test, Timeout(10_000)]
     [Arguments(500)]
     [Arguments(429)]
-    public async Task UpstreamErrorStatusBodyAndDiagnosticsAreForwarded(int status)
+    public async Task UpstreamErrorStatusBodyAndDiagnosticsAreForwarded(int status, CancellationToken ct)
     {
         await using TestApp app = await HostFixture.StartAsync(wrapPrimary: inner =>
         {
@@ -31,9 +33,9 @@ public sealed class UpstreamFailureTests
 
                 return await invoker.SendAsync(message, cancellationToken);
             });
-        });
-        using HttpResponseMessage response = await PostS1Async(app);
-        byte[] body = await response.Content.ReadAsByteArrayAsync();
+        }, timeProvider: new FakeTimeProvider(), upstreamQueueMaxRetries: status == 429 ? 0 : 1);
+        using HttpResponseMessage response = await PostS1Async(app, ct);
+        byte[] body = await response.Content.ReadAsByteArrayAsync(ct);
         string expectedType = status == 429 ? "rate_limit_error" : "upstream_error";
         string expectedBody = $"{{\"error\":{{\"message\":\"plain boom\",\"type\":\"{expectedType}\"}}}}";
 
@@ -49,11 +51,17 @@ public sealed class UpstreamFailureTests
     }
 
     [Test]
-    public async Task RefusedUpstreamConnectionBecomesInternalError()
+    public async Task RefusedUpstreamConnectionBecomesInternalError(CancellationToken ct)
     {
-        await using TestApp app = await HostFixture.StartAsync(refuseChat: true);
-        using HttpResponseMessage response = await PostS1Async(app);
-        string body = await response.Content.ReadAsStringAsync();
+        var clock = new ObservingFakeTimeProvider(DateTimeOffset.UnixEpoch);
+        await using TestApp app = await HostFixture.StartAsync(refuseChat: true, timeProvider: clock, jitter: static () => 0.5);
+        long checkpoint = clock.TimerSequence;
+        Task<HttpResponseMessage> pending = PostS1Async(app, ct);
+        TimeSpan delay = TimeSpan.FromSeconds(1);
+        await clock.WaitForTimerAsync(delay, checkpoint).WaitAsync(ct);
+        clock.Advance(delay);
+        using HttpResponseMessage response = await pending;
+        string body = await response.Content.ReadAsStringAsync(ct);
 
         await Assert.That((int)response.StatusCode).IsEqualTo(500);
 
@@ -65,7 +73,7 @@ public sealed class UpstreamFailureTests
     }
 
     [Test]
-    public async Task ALoneSurrogateObjectNameInTheUpstreamErrorBodyTakesTheFallbackEnvelope()
+    public async Task ALoneSurrogateObjectNameInTheUpstreamErrorBodyTakesTheFallbackEnvelope(CancellationToken ct)
     {
         const string rawBody = """{"\uD800":1}""";
         using var response = new HttpResponseMessage(System.Net.HttpStatusCode.BadGateway)
@@ -76,7 +84,7 @@ public sealed class UpstreamFailureTests
         UpstreamFailureException failure = await UpstreamFailureException.FromResponseAsync(
             "Failed to get usage",
             response,
-            CancellationToken.None);
+            ct);
 
         await Assert.That(failure.StatusCode).IsEqualTo(502);
         using var document = System.Text.Json.JsonDocument.Parse(failure.Body);
@@ -92,9 +100,9 @@ public sealed class UpstreamFailureTests
             : string.Empty;
     }
 
-    private static async Task<HttpResponseMessage> PostS1Async(TestApp app)
+    private static async Task<HttpResponseMessage> PostS1Async(TestApp app, CancellationToken ct)
     {
-        byte[] requestBytes = await File.ReadAllBytesAsync(Path.Combine(app.ScenariosDirectory, "s1", "request.json"));
-        return await HostFixture.PostChatAsync(app.Client, "/chat/completions", requestBytes);
+        byte[] requestBytes = await File.ReadAllBytesAsync(Path.Combine(app.ScenariosDirectory, "s1", "request.json"), ct);
+        return await HostFixture.PostChatAsync(app.Client, "/chat/completions", requestBytes).WaitAsync(ct);
     }
 }

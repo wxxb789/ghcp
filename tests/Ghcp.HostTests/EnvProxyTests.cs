@@ -255,7 +255,7 @@ public sealed class EnvProxyTests
         await Assert.That((int)response.StatusCode).IsEqualTo(200);
 
         cancellation.Cancel();
-        int exitCode = await run.WaitAsync(TimeSpan.FromSeconds(15), ct);
+        int exitCode = await run.WaitAsync(TimeSpan.FromSeconds(15), TimeProvider.System, ct);
         return (exitCode, error.ToString());
     }
 

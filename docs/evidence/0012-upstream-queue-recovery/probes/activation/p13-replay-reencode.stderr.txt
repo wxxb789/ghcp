@@ -1,0 +1,27 @@
+[error] Upstream error: { status: 529,
+  statusText: '',
+  url: '',
+  body:
+   { error: { message: 'Failed to create chat completions', type: 'overloaded_error' } },
+  rawBody: '<empty>',
+  headers: { 'retry-after': '0' } }
+[error] Upstream error: { status: 529,
+  statusText: '',
+  url: '',
+  body:
+   { error: { message: 'Failed to create chat completions', type: 'overloaded_error' } },
+  rawBody: '<empty>',
+  headers: { 'retry-after': '0' } }
+[error] Upstream error: { status: 529,
+  statusText: '',
+  url: '',
+  body:
+   { error: { message: 'Failed to create chat completions', type: 'overloaded_error' } },
+  rawBody: '<empty>',
+  headers: { 'retry-after': '0' } }
+[error] Upstream error: { status: 529,
+  statusText: '',
+  url: '',
+  body: { error: { message: 'Failed to create messages', type: 'overloaded_error' } },
+  rawBody: '<empty>',
+  headers: { 'retry-after': '0' } }

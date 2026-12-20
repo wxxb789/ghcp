@@ -1,0 +1,70 @@
+{
+ "sharedDeadline": {
+  "status": 504,
+  "body": "{\"error\":{\"message\":\"Upstream request timed out before a response was received.\",\"type\":\"timeout_error\"}}",
+  "at": 4250,
+  "calls": [
+   "gpt-4.1@1250",
+   "gpt-4.1@2250",
+   "gpt-4.1-mini@2250"
+  ]
+ },
+ "responsesEligibility": {
+  "plain": {
+   "responsesFull": "ok",
+   "chatOnly": "unsupported-endpoint",
+   "responsesNoStructured": "ok",
+   "responsesNoTools": "ok",
+   "responsesNoVision": "ok",
+   "responsesNoEffort": "ok"
+  },
+  "tools": {
+   "responsesFull": "ok",
+   "chatOnly": "unsupported-endpoint",
+   "responsesNoStructured": "ok",
+   "responsesNoTools": "unsupported-tools",
+   "responsesNoVision": "ok",
+   "responsesNoEffort": "ok"
+  },
+  "vision": {
+   "responsesFull": "ok",
+   "chatOnly": "unsupported-endpoint",
+   "responsesNoStructured": "ok",
+   "responsesNoTools": "ok",
+   "responsesNoVision": "unsupported-vision",
+   "responsesNoEffort": "ok"
+  },
+  "effort": {
+   "responsesFull": "ok",
+   "chatOnly": "unsupported-endpoint",
+   "responsesNoStructured": "ok",
+   "responsesNoTools": "ok",
+   "responsesNoVision": "ok",
+   "responsesNoEffort": "unsupported-reasoning"
+  },
+  "effortNone": {
+   "responsesFull": "ok",
+   "chatOnly": "unsupported-endpoint",
+   "responsesNoStructured": "ok",
+   "responsesNoTools": "ok",
+   "responsesNoVision": "ok",
+   "responsesNoEffort": "ok"
+  },
+  "jsonSchema": {
+   "responsesFull": "ok",
+   "chatOnly": "unsupported-endpoint",
+   "responsesNoStructured": "unsupported-structured-output",
+   "responsesNoTools": "ok",
+   "responsesNoVision": "ok",
+   "responsesNoEffort": "ok"
+  },
+  "jsonObject": {
+   "responsesFull": "ok",
+   "chatOnly": "unsupported-endpoint",
+   "responsesNoStructured": "unsupported-structured-output",
+   "responsesNoTools": "ok",
+   "responsesNoVision": "ok",
+   "responsesNoEffort": "ok"
+  }
+ }
+}

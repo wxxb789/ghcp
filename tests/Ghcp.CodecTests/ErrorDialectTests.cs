@@ -19,7 +19,12 @@ public sealed class ErrorDialectTests
         yield return ("local-refusal", ProxyErrorKind.LocalRefusal, 400, "invalid_request_error");
         yield return ("misdirected-host", ProxyErrorKind.MisdirectedHost, 400, "invalid_request_error");
         yield return ("not-found", ProxyErrorKind.NotFound, 404, "not_found_error");
-        yield return ("queue-full", ProxyErrorKind.QueueFull, 429, "overloaded_error");
+        yield return ("queue-full", ProxyErrorKind.QueueFull, 503, "overloaded_error");
+        yield return ("local-account-cooldown", ProxyErrorKind.LocalCapacity, 429, "rate_limit_error");
+        yield return ("local-model-cooldown", ProxyErrorKind.LocalCapacity, 529, "overloaded_error");
+        yield return ("local-recovery-timeout", ProxyErrorKind.LocalCapacity, 504, "timeout_error");
+        yield return ("rate-limited", ProxyErrorKind.RateLimited, 429, "rate_limit_error");
+        yield return ("approval-rejected", ProxyErrorKind.ApprovalRejected, 403, "forbidden");
         yield return ("timeout", ProxyErrorKind.Timeout, 504, "timeout_error");
         yield return ("translation-failure-request", ProxyErrorKind.TranslationFailure, 400, "translation_error");
         yield return ("translation-failure-response", ProxyErrorKind.TranslationFailure, 502, "error");

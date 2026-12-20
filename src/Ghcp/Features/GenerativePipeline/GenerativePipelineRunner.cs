@@ -2,15 +2,24 @@ using System.IO.Pipelines;
 using Ghcp.Features.AnthropicMessagesProtocol;
 using Ghcp.Features.CopilotChatWire;
 using Ghcp.Features.CopilotMessagesWire;
+using Ghcp.Features.CopilotRequestHeaders;
+using Ghcp.Features.CopilotResponsesWire;
 using Ghcp.Features.ModelResolution;
 using Ghcp.Features.OpenAiChatProtocol;
+using Ghcp.Features.OpenAiResponsesProtocol;
 using Ghcp.Features.UpstreamDispatch;
+using Ghcp.Features.UpstreamRecovery;
+using Ghcp.Features.WireSelection;
 using Ghcp.Kernel.Conversation;
+using Ghcp.Kernel.ErrorDialect;
+using Ghcp.Kernel.InboundGuard;
+using Ghcp.Kernel.JsonRewrite;
 using Ghcp.Kernel.ProxyErrors;
 using Ghcp.Kernel.UpstreamCredentials;
 using Ghcp.Kernel.Wire;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Primitives;
+using SelectedWire = Ghcp.Features.WireSelection.WireSelection;
 
 namespace Ghcp.Features.GenerativePipeline;
 
@@ -25,6 +34,8 @@ public sealed partial class GenerativePipelineRunner
     private readonly IUpstreamBearerSource _bearerSource;
     private readonly ModelResolver _modelResolver;
     private readonly ILogger<GenerativePipelineRunner>? _logger;
+    private readonly IRequestGuard? _guard;
+    private readonly OverloadFallbackMap _overloadFallbacks;
     private readonly bool _useFunctionApplyPatch;
 
     public GenerativePipelineRunner(
@@ -32,7 +43,9 @@ public sealed partial class GenerativePipelineRunner
         IUpstreamBearerSource bearerSource,
         ModelResolver modelResolver,
         ILogger<GenerativePipelineRunner>? logger = null,
-        ResponsesShapingOptions? shapingOptions = null)
+        ResponsesShapingOptions? shapingOptions = null,
+        IRequestGuard? guard = null,
+        OverloadFallbackMap? overloadFallbacks = null)
     {
         ArgumentNullException.ThrowIfNull(dispatcher);
         ArgumentNullException.ThrowIfNull(bearerSource);
@@ -42,6 +55,8 @@ public sealed partial class GenerativePipelineRunner
         _bearerSource = bearerSource;
         _modelResolver = modelResolver;
         _logger = logger;
+        _guard = guard;
+        _overloadFallbacks = overloadFallbacks ?? OverloadFallbackMap.Empty;
         _useFunctionApplyPatch = shapingOptions?.UseFunctionApplyPatch ?? true;
     }
 
@@ -63,24 +78,7 @@ public sealed partial class GenerativePipelineRunner
         try
         {
             lease = await readLease(context.Request.BodyReader, cancellationToken);
-            PatchOutcome outcome;
-            if (clientProtocol == ChatClient.Protocol)
-            {
-                outcome = await ExecuteChatAsync(context, lease, cancellationToken);
-            }
-            else if (clientProtocol == MessagesClient.Protocol)
-            {
-                outcome = await ExecuteMessagesAsync(context, lease, cancellationToken);
-            }
-            else if (clientProtocol == ClientProtocol.OpenAiResponses)
-            {
-                outcome = await ExecuteResponsesAsync(context, lease, cancellationToken);
-            }
-            else
-            {
-                throw new ProxyErrorException(ProxyError.InvalidRequest(400, "Unsupported client protocol"));
-            }
-
+            PatchOutcome outcome = await ExecuteWithLeaseAsync(context, clientProtocol, lease, cancellationToken);
             if (!cancellationToken.IsCancellationRequested)
             {
                 await context.Response.StartAsync(cancellationToken);
@@ -93,17 +91,21 @@ public sealed partial class GenerativePipelineRunner
             ProxyError? error = ProxyErrorMapping.Map(ex, cancellationToken.IsCancellationRequested);
             if (error is not null)
             {
-                if (context.Response.HasStarted)
+                if (!context.Response.HasStarted)
                 {
-                    context.Abort();
-                }
-                else if (clientProtocol == MessagesClient.Protocol)
-                {
-                    await AnthropicErrorEncoder.WriteAsync(context, error);
+                    UpstreamFailureException.CopyDiagnosticHeaders(ex, context.Response);
+                    if (clientProtocol == ClientProtocol.AnthropicMessages)
+                    {
+                        await AnthropicErrorEncoder.WriteAsync(context, error);
+                    }
+                    else
+                    {
+                        await OpenAiErrorEncoder.WriteAsync(context, error);
+                    }
                 }
                 else
                 {
-                    await OpenAiErrorEncoder.WriteAsync(context, error);
+                    context.Abort();
                 }
             }
 
@@ -115,23 +117,395 @@ public sealed partial class GenerativePipelineRunner
         }
     }
 
-    // ghcp forwards upstream diagnostics on every response; ghc-proxy copies only retry-after and only
-    // on errors and sets its own x-request-id (server.ts:295). Recorded as delta diagnostic-headers.
-    private static void CopyDiagnosticHeaders(HttpResponseMessage upstreamResponse, HttpResponse response)
+    private async Task<PatchOutcome> ExecuteWithLeaseAsync(
+        HttpContext context,
+        ClientProtocol clientProtocol,
+        RequestBufferLease lease,
+        CancellationToken cancellationToken)
     {
-        foreach (KeyValuePair<string, IEnumerable<string>> header in upstreamResponse.Headers)
+        ReadOnlyMemory<byte> requestBody = lease.Memory;
+        string? contentType = context.Request.ContentType;
+        JsonRewriteParseResult? parsed = null;
+        if (_guard is not null)
+        {
+            parsed = ParseSyntax(clientProtocol, requestBody, contentType);
+            if (parsed is { Success: false })
+            {
+                throw new ProxyErrorException(ProxyError.InvalidRequest(400, "Bad Request"));
+            }
+
+            ErrorDialectKind dialect = clientProtocol == ClientProtocol.AnthropicMessages
+                ? ErrorDialectKind.Anthropic
+                : ErrorDialectKind.OpenAi;
+            await _guard.AcquireAsync(dialect, cancellationToken);
+        }
+
+        cancellationToken.ThrowIfCancellationRequested();
+        using UpstreamTimeoutPolicy timeout = _dispatcher.CreateTimeout(cancellationToken);
+        GenerationRequest request = ValidateRequest(clientProtocol, requestBody, contentType, parsed);
+        ModelResolutionResult source = _modelResolver.Resolve(request.Model, request.ResolutionScope);
+        CopilotRequestContext clientContext = CopilotRequestContext.Read(context.Request.Headers);
+        GenerationPlan plan = Prepare(request, source, context, clientContext, lease);
+        bool offerLocalModelCooldown = FindFallbackTarget(
+            source.ResolvedModel,
+            request,
+            plan.Selection.Decision.Wire) is not null;
+        var effects = new List<string>();
+        UpstreamRecoveryRecord recovery = _dispatcher.CreateRecovery(source.ResolvedModel, effects);
+        using var output = new JsonRewriteBuffer(Math.Max(256, request.Body.Length + 64));
+        ReadOnlyMemory<byte> body = Encode(request, plan, output);
+        UpstreamExchange exchange;
+        OverloadFallback? fallback = null;
+        HttpResponse response = context.Response;
+        try
+        {
+            try
+            {
+                exchange = await DispatchAsync(
+                    request,
+                    plan,
+                    source.ResolvedModel,
+                    body,
+                    recovery,
+                    timeout,
+                    cancellationToken,
+                    offerLocalModelCooldown: offerLocalModelCooldown);
+            }
+            catch (TerminalCapacityException error) when (error.IsTerminalCapacity529)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                if (error.Recovery.SourceModel is not { } sourceId
+                    || FindFallbackTarget(sourceId, request, plan.Selection.Decision.Wire) is not { } target
+                    || !error.TryClaimFallback())
+                {
+                    throw;
+                }
+
+                var served = await TryDispatchFallbackAsync(
+                    request,
+                    target,
+                    context,
+                    clientContext,
+                    lease,
+                    output,
+                    error.Recovery,
+                    timeout,
+                    cancellationToken);
+                if (served is not { } hop)
+                {
+                    throw;
+                }
+
+                (exchange, plan) = hop;
+                fallback = new OverloadFallback(sourceId, target.ResolvedModel);
+            }
+        }
+        catch (Exception error) when (!cancellationToken.IsCancellationRequested)
+        {
+            UpstreamFailureException.CopyDiagnosticHeaders(error, response);
+            throw;
+        }
+
+        PatchTerminal terminal;
+        using (exchange)
+        {
+            effects.InsertRange(0, plan.Effects);
+            OverloadFallbackModelDisclosure? disclosure = fallback is null ? null : new(fallback.Target);
+            CopyDiagnosticHeaders(exchange.Response, response);
+            terminal = request.Stream
+                ? await WriteGenerationStreamAsync(
+                    clientProtocol,
+                    plan.Output,
+                    exchange,
+                    response,
+                    effects,
+                    disclosure,
+                    cancellationToken)
+                : await WriteGenerationJsonAsync(
+                    clientProtocol,
+                    plan.Output,
+                    exchange,
+                    response,
+                    effects,
+                    disclosure,
+                    cancellationToken);
+        }
+
+        return new PatchOutcome(plan.Headers, effects, plan.Selection)
+        {
+            Terminal = terminal,
+            OverloadFallback = fallback,
+        };
+    }
+
+    private static JsonRewriteParseResult? ParseSyntax(
+        ClientProtocol protocol,
+        ReadOnlyMemory<byte> body,
+        string? contentType) => protocol switch
+        {
+            ClientProtocol.OpenAiChat => OpenAiChatRequestValidator.ParseSyntax(body, contentType),
+            ClientProtocol.AnthropicMessages => AnthropicMessagesRequestValidator.ParseSyntax(body, contentType),
+            ClientProtocol.OpenAiResponses => OpenAiResponsesRequestValidator.ParseSyntax(body, contentType),
+            _ => throw UnsupportedProtocol(),
+        };
+
+    private GenerationRequest ValidateRequest(
+        ClientProtocol protocol,
+        ReadOnlyMemory<byte> body,
+        string? contentType,
+        JsonRewriteParseResult? parsed)
+    {
+        switch (protocol)
+        {
+            case ClientProtocol.OpenAiChat:
+                OpenAiChatValidationResult chat = _guard is null
+                    ? OpenAiChatRequestValidator.Validate(body, contentType)
+                    : OpenAiChatRequestValidator.ValidateSchema(body, contentType, parsed);
+                if (chat.Error is { } chatError)
+                {
+                    throw new ProxyErrorException(chatError);
+                }
+
+                OpenAiChatRequestFacts chatFacts = chat.Facts!;
+                return new(
+                    chatFacts,
+                    chatFacts.Model,
+                    chatFacts.GenericFacts,
+                    WithoutBom(body, chatFacts.HadBom),
+                    chatFacts.StreamTrue,
+                    ModelResolutionScope.Chat,
+                    protocol);
+            case ClientProtocol.AnthropicMessages:
+                AnthropicMessagesValidationResult messages = _guard is null
+                    ? AnthropicMessagesRequestValidator.Validate(body, contentType, acceptToolReference: false)
+                    : AnthropicMessagesRequestValidator.ValidateSchema(body, contentType, parsed, acceptToolReference: false);
+                if (messages.Error is { } messagesError)
+                {
+                    throw new ProxyErrorException(messagesError);
+                }
+
+                AnthropicMessagesRequestFacts messagesFacts = messages.Facts!;
+                return new(
+                    messagesFacts,
+                    messagesFacts.Model,
+                    messagesFacts.GenericFacts,
+                    WithoutBom(body, messagesFacts.HadBom),
+                    messagesFacts.StreamTrue,
+                    ModelResolutionScope.Messages,
+                    protocol);
+            case ClientProtocol.OpenAiResponses:
+                OpenAiResponsesValidationResult responses = _guard is null
+                    ? OpenAiResponsesRequestValidator.Validate(body, contentType, _useFunctionApplyPatch)
+                    : OpenAiResponsesRequestValidator.ValidateSchema(body, contentType, parsed, _useFunctionApplyPatch);
+                if (responses.Error is { } responsesError)
+                {
+                    throw new ProxyErrorException(responsesError);
+                }
+
+                OpenAiResponsesRequestFacts responsesFacts = responses.Facts!;
+                return new(
+                    responsesFacts,
+                    responsesFacts.Model,
+                    responsesFacts.GenericFacts,
+                    WithoutBom(body, responsesFacts.HadBom),
+                    responsesFacts.StreamTrue,
+                    ModelResolutionScope.Responses,
+                    protocol);
+            default:
+                throw UnsupportedProtocol();
+        }
+    }
+
+    private GenerationPlan Prepare(
+        GenerationRequest request,
+        ModelResolutionResult resolution,
+        HttpContext context,
+        CopilotRequestContext clientContext,
+        RequestBufferLease lease)
+    {
+        var profile = new ModelProfile(resolution.Model, resolution.Reason);
+        SelectedWire selection = WireSelector.Select(request.Protocol, request.Facts, profile);
+        switch (request.ProtocolFacts)
+        {
+            case OpenAiChatRequestFacts chatFacts:
+                if (selection.Rejection is { } chatRejection)
+                {
+                    throw new ProxyErrorException(chatRejection);
+                }
+
+                CopilotChatPatchPlan chat = ChatWire.BuildPassthrough(chatFacts, resolution, clientContext);
+                return new(
+                    chat.RequestOps,
+                    chat.Headers,
+                    chat.Effects,
+                    selection,
+                    "Failed to create chat completions",
+                    GenerationOutput.Passthrough,
+                    null);
+            case AnthropicMessagesRequestFacts messagesFacts:
+                if (selection.Rejection is { } messagesRejection)
+                {
+                    throw new ProxyErrorException(messagesRejection);
+                }
+
+                if (selection.Decision.Tier == PassthroughTier.Translated)
+                {
+                    ConversationRequest decoded;
+                    CopilotChatEncodedRequest encoded;
+                    try
+                    {
+                        decoded = MessagesClient.Decode(
+                            lease,
+                            messagesFacts,
+                            resolution.ResolvedModel,
+                            clientContext);
+                        encoded = ChatWire.Encode(decoded);
+                    }
+                    catch (ConversationTranslationException exception)
+                    {
+                        throw new ProxyErrorException(MessagesClient.MapTranslationFailure(exception));
+                    }
+
+                    return new(
+                        [],
+                        encoded.Headers,
+                        encoded.Effects,
+                        selection,
+                        "Failed to create chat completions",
+                        GenerationOutput.TranslatedMessages,
+                        encoded.Body);
+                }
+
+                string? beta = context.Request.Headers.TryGetValue("anthropic-beta", out StringValues betaValues)
+                    ? betaValues.ToString()
+                    : null;
+                CopilotMessagesPatchPlan messages = MessagesWire.BuildPassthrough(
+                    messagesFacts,
+                    resolution,
+                    profile,
+                    clientContext,
+                    beta);
+                LogPlanWarnings(messages);
+                return new(
+                    messages.RequestOps,
+                    messages.Headers,
+                    messages.Effects,
+                    selection,
+                    "Failed to create messages",
+                    GenerationOutput.Passthrough,
+                    null);
+            case OpenAiResponsesRequestFacts responsesFacts:
+                CopilotResponsesPatchPlan responses = CopilotResponsesPatchPlan.Build(
+                    responsesFacts,
+                    resolution,
+                    profile,
+                    clientContext);
+                if (selection.Rejection is { } responsesRejection)
+                {
+                    throw new ProxyErrorException(responsesRejection);
+                }
+
+                return new(
+                    responses.RequestOps,
+                    responses.Headers,
+                    responses.Effects,
+                    selection,
+                    "Failed to create responses",
+                    GenerationOutput.Passthrough,
+                    null);
+            default:
+                throw UnsupportedProtocol();
+        }
+    }
+
+    private static ReadOnlyMemory<byte> Encode(
+        GenerationRequest request,
+        GenerationPlan plan,
+        JsonRewriteBuffer output) =>
+        plan.PreEncodedBody ?? JsonStreamRewriter.RewriteInto(
+            request.Body,
+            plan.Ops,
+            request.Facts,
+            headers: null,
+            output).Body;
+
+    private Task<UpstreamExchange> DispatchAsync(
+        GenerationRequest request,
+        GenerationPlan plan,
+        string model,
+        ReadOnlyMemory<byte> body,
+        UpstreamRecoveryRecord recovery,
+        UpstreamTimeoutPolicy timeout,
+        CancellationToken cancellationToken,
+        bool offerLocalModelCooldown = false,
+        bool fallbackAttempt = false) =>
+        _dispatcher.SendAsync(
+            new UpstreamAttempt(
+                _bearerSource,
+                HttpMethod.Post,
+                PathFor(plan.Selection.Decision.Wire),
+                body,
+                plan.Headers,
+                UpstreamRetryClass.Capacity,
+                EffectiveModel: model,
+                Recovery: recovery,
+                Timeout: timeout,
+                FallbackAttempt: fallbackAttempt,
+                OfferLocalModelCooldown: offerLocalModelCooldown,
+                DefaultError: plan.DefaultError),
+            cancellationToken);
+
+    private void LogPlanWarnings(CopilotMessagesPatchPlan plan)
+    {
+        if (_logger is null)
+        {
+            return;
+        }
+
+        if (plan.SamplingTemperature is { } temperature && plan.SamplingTopP is { } topP)
+        {
+            LogSamplingFiltered(_logger, topP, temperature);
+        }
+
+        if (plan.ClampedMaxTokensRequested is { } requested && plan.ClampedMaxTokensLimit is { } limit)
+        {
+            LogMaxTokensClamped(_logger, requested, limit);
+        }
+    }
+
+    private static ProxyErrorException UnsupportedProtocol() =>
+        new(ProxyError.InvalidRequest(400, "Unsupported client protocol"));
+
+    private static ReadOnlyMemory<byte> WithoutBom(ReadOnlyMemory<byte> body, bool hadBom) => hadBom ? body[3..] : body;
+
+    private static string PathFor(UpstreamWire wire) => wire switch
+    {
+        UpstreamWire.CopilotChat => ChatWire.Path,
+        UpstreamWire.CopilotMessages => MessagesWire.Path,
+        UpstreamWire.CopilotResponses => "responses",
+        _ => throw new NotSupportedException($"upstream wire {wire} is not implemented"),
+    };
+
+    // ghcp retains upstream diagnostics on both successful and failed exchanges (delta diagnostic-headers).
+    private static void CopyDiagnosticHeaders(HttpResponseMessage upstream, HttpResponse response)
+    {
+        foreach (var header in upstream.Headers.NonValidated)
         {
             if (IsDiagnosticHeader(header.Key))
             {
-                response.Headers[header.Key] = new StringValues(header.Value.ToArray());
+                response.Headers[header.Key] = header.Value.Count == 1
+                    ? new StringValues(header.Value.ToString())
+                    : new StringValues(header.Value.ToArray());
             }
         }
 
-        foreach (KeyValuePair<string, IEnumerable<string>> header in upstreamResponse.Content.Headers)
+        foreach (var header in upstream.Content.Headers.NonValidated)
         {
             if (IsDiagnosticHeader(header.Key))
             {
-                response.Headers[header.Key] = new StringValues(header.Value.ToArray());
+                response.Headers[header.Key] = header.Value.Count == 1
+                    ? new StringValues(header.Value.ToString())
+                    : new StringValues(header.Value.ToArray());
             }
         }
     }
@@ -141,4 +515,28 @@ public sealed partial class GenerativePipelineRunner
         || name.Equals("x-github-request-id", StringComparison.OrdinalIgnoreCase)
         || name.Equals("x-request-id", StringComparison.OrdinalIgnoreCase)
         || name.StartsWith("x-ratelimit-", StringComparison.OrdinalIgnoreCase);
+
+    private enum GenerationOutput : byte
+    {
+        Passthrough,
+        TranslatedMessages,
+    }
+
+    private readonly record struct GenerationRequest(
+        object ProtocolFacts,
+        string Model,
+        RequestFacts Facts,
+        ReadOnlyMemory<byte> Body,
+        bool Stream,
+        ModelResolutionScope ResolutionScope,
+        ClientProtocol Protocol);
+
+    private readonly record struct GenerationPlan(
+        IReadOnlyList<JsonRewriteOp> Ops,
+        IReadOnlyDictionary<string, string> Headers,
+        IReadOnlyList<string> Effects,
+        SelectedWire Selection,
+        string DefaultError,
+        GenerationOutput Output,
+        ReadOnlyMemory<byte>? PreEncodedBody);
 }

@@ -1,0 +1,57 @@
+using System.Diagnostics.CodeAnalysis;
+using System.Reflection;
+using TUnit.Core;
+
+namespace Ghcp.CodecTests;
+
+public sealed class CodecTestTimeoutPolicyTests
+{
+    [Test, Timeout(10_000)]
+    public async Task Goal0012CasesHaveExplicitBoundedTimeouts(CancellationToken ct)
+    {
+        ct.ThrowIfCancellationRequested();
+        var violations = new List<string>();
+        Inspect(typeof(AdmissionStressTests), violations);
+        Inspect(typeof(UpstreamAdmissionQueueTests), violations);
+        Inspect(typeof(UpstreamAdmissionScheduleTests), violations);
+        Inspect(typeof(RetryAfterValueTests), violations);
+        Inspect(typeof(UpstreamRecoveryPolicyTests), violations);
+        Inspect(typeof(UpstreamRecoveryClientTimeoutTests), violations);
+        Inspect(typeof(OverloadFallbackEligibilityTests), violations);
+        Inspect(typeof(OverloadFallbackDisclosureTests), violations);
+        Inspect(typeof(RequestRateLimiterTests), violations);
+        Inspect(typeof(ManualApprovalTests), violations);
+        Inspect(typeof(OracleProvenanceTests), violations);
+        Inspect(typeof(DeltaRegistryTests), violations);
+        Inspect(typeof(ErrorDialectTests), violations);
+        Inspect(typeof(ModelCatalogTests), violations);
+        Inspect(typeof(CopilotChatWireRequestTests), violations);
+        Inspect(typeof(CopilotChatFrameProjectionTests), violations);
+        Inspect(typeof(OpenAiChatRequestValidatorTests), violations);
+        Inspect(typeof(CopilotMessagesWireRequestTests), violations);
+        Inspect(typeof(CopilotResponsesWireRequestTests), violations);
+
+        await Assert.That(violations).IsEmpty();
+    }
+
+    private static void Inspect(
+        [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicMethods)] Type type,
+        List<string> violations)
+    {
+        TimeSpan? classTimeout = type.GetCustomAttribute<TimeoutAttribute>()?.Timeout;
+        TimeSpan maximum = TimeSpan.FromSeconds(10);
+        foreach (MethodInfo method in type.GetMethods())
+        {
+            if (!method.IsDefined(typeof(TestAttribute)))
+            {
+                continue;
+            }
+
+            TimeSpan? timeout = method.GetCustomAttribute<TimeoutAttribute>()?.Timeout ?? classTimeout;
+            if (timeout is null || timeout <= TimeSpan.Zero || timeout > maximum)
+            {
+                violations.Add($"{type.Name}.{method.Name}: timeout must be at most 10 seconds");
+            }
+        }
+    }
+}

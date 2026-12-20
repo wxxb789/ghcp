@@ -1,0 +1,381 @@
+{
+ "chat": {
+  "plain": {
+   "full": "ok",
+   "noTools": "ok",
+   "noParallel": "ok",
+   "streamFalse": "ok",
+   "streamAbsent": "ok",
+   "noVision": "ok",
+   "noEffort": "ok",
+   "noEffortNoAdaptive": "ok",
+   "noStructured": "ok",
+   "chatOnly": "ok",
+   "messagesOnly": "ok"
+  },
+  "tools": {
+   "full": "ok",
+   "noTools": "unsupported-tools",
+   "noParallel": "ok",
+   "streamFalse": "ok",
+   "streamAbsent": "ok",
+   "noVision": "ok",
+   "noEffort": "ok",
+   "noEffortNoAdaptive": "ok",
+   "noStructured": "ok",
+   "chatOnly": "ok",
+   "messagesOnly": "ok"
+  },
+  "emptyTools": {
+   "full": "ok",
+   "noTools": "ok",
+   "noParallel": "ok",
+   "streamFalse": "ok",
+   "streamAbsent": "ok",
+   "noVision": "ok",
+   "noEffort": "ok",
+   "noEffortNoAdaptive": "ok",
+   "noStructured": "ok",
+   "chatOnly": "ok",
+   "messagesOnly": "ok"
+  },
+  "parallel": {
+   "full": "ok",
+   "noTools": "ok",
+   "noParallel": "unsupported-parallel-tools",
+   "streamFalse": "ok",
+   "streamAbsent": "ok",
+   "noVision": "ok",
+   "noEffort": "ok",
+   "noEffortNoAdaptive": "ok",
+   "noStructured": "ok",
+   "chatOnly": "ok",
+   "messagesOnly": "ok"
+  },
+  "stream": {
+   "full": "ok",
+   "noTools": "ok",
+   "noParallel": "ok",
+   "streamFalse": "unsupported-streaming",
+   "streamAbsent": "ok",
+   "noVision": "ok",
+   "noEffort": "ok",
+   "noEffortNoAdaptive": "ok",
+   "noStructured": "ok",
+   "chatOnly": "ok",
+   "messagesOnly": "ok"
+  },
+  "vision": {
+   "full": "ok",
+   "noTools": "ok",
+   "noParallel": "ok",
+   "streamFalse": "ok",
+   "streamAbsent": "ok",
+   "noVision": "unsupported-vision",
+   "noEffort": "ok",
+   "noEffortNoAdaptive": "ok",
+   "noStructured": "ok",
+   "chatOnly": "ok",
+   "messagesOnly": "ok"
+  },
+  "effortNone": {
+   "full": "ok",
+   "noTools": "ok",
+   "noParallel": "ok",
+   "streamFalse": "ok",
+   "streamAbsent": "ok",
+   "noVision": "ok",
+   "noEffort": "ok",
+   "noEffortNoAdaptive": "ok",
+   "noStructured": "ok",
+   "chatOnly": "ok",
+   "messagesOnly": "ok"
+  },
+  "effortLow": {
+   "full": "ok",
+   "noTools": "ok",
+   "noParallel": "ok",
+   "streamFalse": "ok",
+   "streamAbsent": "ok",
+   "noVision": "ok",
+   "noEffort": "unsupported-reasoning",
+   "noEffortNoAdaptive": "unsupported-reasoning",
+   "noStructured": "ok",
+   "chatOnly": "ok",
+   "messagesOnly": "ok"
+  },
+  "effortNull": {
+   "full": "ok",
+   "noTools": "ok",
+   "noParallel": "ok",
+   "streamFalse": "ok",
+   "streamAbsent": "ok",
+   "noVision": "ok",
+   "noEffort": "unsupported-reasoning",
+   "noEffortNoAdaptive": "unsupported-reasoning",
+   "noStructured": "ok",
+   "chatOnly": "ok",
+   "messagesOnly": "ok"
+  },
+  "thinkingBudget": {
+   "full": "ok",
+   "noTools": "ok",
+   "noParallel": "ok",
+   "streamFalse": "ok",
+   "streamAbsent": "ok",
+   "noVision": "ok",
+   "noEffort": "ok",
+   "noEffortNoAdaptive": "unsupported-thinking",
+   "noStructured": "ok",
+   "chatOnly": "ok",
+   "messagesOnly": "ok"
+  },
+  "jsonSchema": {
+   "full": "ok",
+   "noTools": "ok",
+   "noParallel": "ok",
+   "streamFalse": "ok",
+   "streamAbsent": "ok",
+   "noVision": "ok",
+   "noEffort": "ok",
+   "noEffortNoAdaptive": "ok",
+   "noStructured": "unsupported-structured-output",
+   "chatOnly": "ok",
+   "messagesOnly": "ok"
+  },
+  "jsonObject": {
+   "full": "ok",
+   "noTools": "ok",
+   "noParallel": "ok",
+   "streamFalse": "ok",
+   "streamAbsent": "ok",
+   "noVision": "ok",
+   "noEffort": "ok",
+   "noEffortNoAdaptive": "ok",
+   "noStructured": "unsupported-structured-output",
+   "chatOnly": "ok",
+   "messagesOnly": "ok"
+  },
+  "textFormat": {
+   "full": "ok",
+   "noTools": "ok",
+   "noParallel": "ok",
+   "streamFalse": "ok",
+   "streamAbsent": "ok",
+   "noVision": "ok",
+   "noEffort": "ok",
+   "noEffortNoAdaptive": "ok",
+   "noStructured": "ok",
+   "chatOnly": "ok",
+   "messagesOnly": "ok"
+  }
+ },
+ "messages": {
+  "plain": {
+   "full": "ok",
+   "noTools": "ok",
+   "noParallel": "ok",
+   "streamFalse": "ok",
+   "streamAbsent": "ok",
+   "noVision": "ok",
+   "noEffort": "ok",
+   "noEffortNoAdaptive": "ok",
+   "noStructured": "ok",
+   "chatOnly": "ok",
+   "messagesOnly": "ok"
+  },
+  "tools": {
+   "full": "ok",
+   "noTools": "unsupported-tools",
+   "noParallel": "unsupported-parallel-tools",
+   "streamFalse": "ok",
+   "streamAbsent": "ok",
+   "noVision": "ok",
+   "noEffort": "ok",
+   "noEffortNoAdaptive": "ok",
+   "noStructured": "ok",
+   "chatOnly": "ok",
+   "messagesOnly": "ok"
+  },
+  "stream": {
+   "full": "ok",
+   "noTools": "ok",
+   "noParallel": "ok",
+   "streamFalse": "unsupported-streaming",
+   "streamAbsent": "ok",
+   "noVision": "ok",
+   "noEffort": "ok",
+   "noEffortNoAdaptive": "ok",
+   "noStructured": "ok",
+   "chatOnly": "ok",
+   "messagesOnly": "ok"
+  },
+  "vision": {
+   "full": "ok",
+   "noTools": "ok",
+   "noParallel": "ok",
+   "streamFalse": "ok",
+   "streamAbsent": "ok",
+   "noVision": "unsupported-vision",
+   "noEffort": "ok",
+   "noEffortNoAdaptive": "ok",
+   "noStructured": "ok",
+   "chatOnly": "ok",
+   "messagesOnly": "ok"
+  },
+  "visionNested": {
+   "full": "ok",
+   "noTools": "ok",
+   "noParallel": "ok",
+   "streamFalse": "ok",
+   "streamAbsent": "ok",
+   "noVision": "unsupported-vision",
+   "noEffort": "ok",
+   "noEffortNoAdaptive": "ok",
+   "noStructured": "ok",
+   "chatOnly": "ok",
+   "messagesOnly": "ok"
+  },
+  "effortHigh": {
+   "full": "ok",
+   "noTools": "ok",
+   "noParallel": "ok",
+   "streamFalse": "ok",
+   "streamAbsent": "ok",
+   "noVision": "ok",
+   "noEffort": "unsupported-reasoning",
+   "noEffortNoAdaptive": "unsupported-reasoning",
+   "noStructured": "ok",
+   "chatOnly": "ok",
+   "messagesOnly": "ok"
+  },
+  "thinkingEnabled": {
+   "full": "ok",
+   "noTools": "ok",
+   "noParallel": "ok",
+   "streamFalse": "ok",
+   "streamAbsent": "ok",
+   "noVision": "ok",
+   "noEffort": "ok",
+   "noEffortNoAdaptive": "unsupported-thinking",
+   "noStructured": "ok",
+   "chatOnly": "ok",
+   "messagesOnly": "ok"
+  },
+  "thinkingAdaptive": {
+   "full": "ok",
+   "noTools": "ok",
+   "noParallel": "ok",
+   "streamFalse": "ok",
+   "streamAbsent": "ok",
+   "noVision": "ok",
+   "noEffort": "ok",
+   "noEffortNoAdaptive": "unsupported-thinking",
+   "noStructured": "ok",
+   "chatOnly": "ok",
+   "messagesOnly": "ok"
+  },
+  "thinkingDisabled": {
+   "full": "ok",
+   "noTools": "ok",
+   "noParallel": "ok",
+   "streamFalse": "ok",
+   "streamAbsent": "ok",
+   "noVision": "ok",
+   "noEffort": "ok",
+   "noEffortNoAdaptive": "ok",
+   "noStructured": "ok",
+   "chatOnly": "ok",
+   "messagesOnly": "ok"
+  },
+  "outputFormat": {
+   "full": "ok",
+   "noTools": "ok",
+   "noParallel": "ok",
+   "streamFalse": "ok",
+   "streamAbsent": "ok",
+   "noVision": "ok",
+   "noEffort": "ok",
+   "noEffortNoAdaptive": "ok",
+   "noStructured": "unsupported-structured-output",
+   "chatOnly": "unsupported-structured-output",
+   "messagesOnly": "ok"
+  }
+ },
+ "budget": {
+  "retryFetchHangs429": {
+   "calls": 2,
+   "name": "HTTPError",
+   "status": 429,
+   "body": {
+    "error": {
+     "message": "The upstream account is temporarily rate limited.",
+     "type": "rate_limit_error"
+    }
+   },
+   "retryAfter": "1"
+  },
+  "retryFetchHangs529": {
+   "calls": 2,
+   "name": "TerminalUpstreamRecoveryError",
+   "status": 529,
+   "body": {
+    "error": {
+     "message": "The selected upstream model is temporarily overloaded.",
+     "type": "overloaded_error"
+    }
+   },
+   "retryAfter": "1"
+  },
+  "refusedThenHang": {
+   "calls": 2,
+   "name": "TypeError",
+   "message": "fetch failed",
+   "code": "ECONNREFUSED"
+  },
+  "accountCooledBeyondBudget": {
+   "name": "HTTPError",
+   "status": 429,
+   "body": {
+    "error": {
+     "message": "The upstream account is temporarily rate limited.",
+     "type": "rate_limit_error"
+    }
+   },
+   "retryAfter": "30"
+  },
+  "accountCooledBeyondBudgetLater": {
+   "name": "HTTPError",
+   "status": 429,
+   "body": {
+    "error": {
+     "message": "The upstream account is temporarily rate limited.",
+     "type": "rate_limit_error"
+    }
+   },
+   "retryAfter": "29"
+  },
+  "cooledWaitersDoNotBlockEligible": {
+   "snapBefore": {
+    "active": 0,
+    "concurrency": 2,
+    "pending": 1,
+    "maxPending": 1,
+    "accountCooldown": false,
+    "modelCooldowns": 1
+   },
+   "y": 200,
+   "zCooledWhenDepthFull": {
+    "name": "HTTPError",
+    "status": 503,
+    "body": {
+     "error": {
+      "message": "Upstream queue full",
+      "type": "overloaded_error"
+     }
+    },
+    "retryAfter": null
+   }
+  }
+ }
+}

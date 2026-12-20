@@ -1,0 +1,149 @@
+[
+  [
+    {
+      "kind": "grant",
+      "t": 0,
+      "id": "seed",
+      "attempt": 1,
+      "sequence": 1
+    },
+    {
+      "kind": "fetch",
+      "t": 0,
+      "id": "seed",
+      "attempt": 1,
+      "rid": "rid#1",
+      "bearer": "Bearer schedule-token",
+      "body": "{\"input\":\"seed\"}"
+    },
+    {
+      "kind": "settle",
+      "t": 0,
+      "id": "seed",
+      "attempt": 1,
+      "status": 529,
+      "retryAfter": "5",
+      "body": "{\"error\":{\"message\":\"upstream 529\",\"type\":\"fixture_error\"}}"
+    }
+  ],
+  [],
+  [],
+  [
+    {
+      "kind": "settle",
+      "t": 0,
+      "id": "rejected",
+      "attempt": 0,
+      "status": 503,
+      "retryAfter": null,
+      "body": "{\"error\":{\"message\":\"Upstream queue full\",\"type\":\"overloaded_error\"}}"
+    }
+  ],
+  [
+    {
+      "kind": "grant",
+      "t": 0,
+      "id": "eligible",
+      "attempt": 1,
+      "sequence": 2
+    },
+    {
+      "kind": "fetch",
+      "t": 0,
+      "id": "eligible",
+      "attempt": 1,
+      "rid": "rid#2",
+      "bearer": "Bearer schedule-token",
+      "body": "{\"input\":\"eligible\"}"
+    },
+    {
+      "kind": "settle",
+      "t": 0,
+      "id": "eligible",
+      "attempt": 1,
+      "status": 200,
+      "retryAfter": null,
+      "body": "{\"ok\":true}"
+    }
+  ],
+  [
+    {
+      "kind": "snapshot",
+      "t": 0,
+      "active": 1,
+      "concurrency": 1,
+      "pending": 2,
+      "maxPending": 2,
+      "accountCooldown": false,
+      "modelCooldowns": 1
+    }
+  ],
+  [],
+  [
+    {
+      "kind": "grant",
+      "t": 5000,
+      "id": "x1",
+      "attempt": 1,
+      "sequence": 3
+    },
+    {
+      "kind": "fetch",
+      "t": 5000,
+      "id": "x1",
+      "attempt": 1,
+      "rid": "rid#3",
+      "bearer": "Bearer schedule-token",
+      "body": "{\"input\":\"x1\"}"
+    },
+    {
+      "kind": "settle",
+      "t": 5000,
+      "id": "x1",
+      "attempt": 1,
+      "status": 200,
+      "retryAfter": null,
+      "body": "{\"ok\":true}"
+    }
+  ],
+  [
+    {
+      "kind": "grant",
+      "t": 5000,
+      "id": "x2",
+      "attempt": 1,
+      "sequence": 4
+    },
+    {
+      "kind": "fetch",
+      "t": 5000,
+      "id": "x2",
+      "attempt": 1,
+      "rid": "rid#4",
+      "bearer": "Bearer schedule-token",
+      "body": "{\"input\":\"x2\"}"
+    },
+    {
+      "kind": "settle",
+      "t": 5000,
+      "id": "x2",
+      "attempt": 1,
+      "status": 200,
+      "retryAfter": null,
+      "body": "{\"ok\":true}"
+    }
+  ],
+  [],
+  [
+    {
+      "kind": "snapshot",
+      "t": 5000,
+      "active": 0,
+      "concurrency": 1,
+      "pending": 0,
+      "maxPending": 2,
+      "accountCooldown": false,
+      "modelCooldowns": 0
+    }
+  ]
+]

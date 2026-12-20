@@ -1,0 +1,39 @@
+[
+  {
+    "op": "dispatch",
+    "id": "hold",
+    "model": "gpt-4.1",
+    "retryClass": "Capacity",
+    "outcomes": [
+      {
+        "status": 200
+      }
+    ]
+  },
+  {
+    "op": "dispatch",
+    "id": "next",
+    "model": "gpt-4.1",
+    "retryClass": "Capacity",
+    "outcomes": [
+      {
+        "status": 200
+      }
+    ]
+  },
+  {
+    "op": "abort",
+    "id": "hold"
+  },
+  {
+    "op": "release",
+    "id": "hold"
+  },
+  {
+    "op": "release",
+    "id": "next"
+  },
+  {
+    "op": "snapshot"
+  }
+]

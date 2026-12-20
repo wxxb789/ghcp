@@ -1,0 +1,8 @@
+[?25l
+❯ Accept incoming request?
+● Yes / ○ No
+
+[1A
+[?25h[999D[4A[1B[J✔ Accept incoming request?
+No
+{"result":"rejected","status":403,"body":{"error":{"message":"Request rejected","type":"forbidden"}}}

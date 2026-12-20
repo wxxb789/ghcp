@@ -1,0 +1,4 @@
+[
+  {"path":"tests/Ghcp.CodecTests/Fixtures/UpstreamRecovery/meta.json","sha256":"bf9399b312825b173ce8b3a12c1d5be6e81608ea3578a4eb06b60319367c8a6a"},
+  {"path":"tests/Ghcp.CodecTests/Fixtures/UpstreamRecovery/policy.oracle.json","sha256":"92adf006df22ca2eebd00e7e52a7355fd9dd5ad0b36dbb148b8d4b1e148fe5ee"}
+]

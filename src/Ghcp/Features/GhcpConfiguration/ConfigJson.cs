@@ -6,8 +6,6 @@ namespace Ghcp.Features.GhcpConfiguration;
 /// <summary>Strict JSON-type helpers mirroring the zod schemas of ghc-proxy's config.ts.</summary>
 public static class ConfigJson
 {
-    private const double MaximumSafeInteger = 9_007_199_254_740_991d;
-
     public static string Text(JsonElement value, string what = "value")
     {
         if (value.ValueKind != JsonValueKind.String)
@@ -33,25 +31,30 @@ public static class ConfigJson
         return value.ValueKind == JsonValueKind.True;
     }
 
-    public static int Number(JsonElement value, int minimum, int maximum, string what = "value")
+    public static int Number(JsonElement value, int minimum, int maximum, string what = "value") =>
+        (int)Integer(value, minimum, maximum, what);
+
+    internal static long SafeInteger(JsonElement value, long minimum, string what) =>
+        Integer(value, minimum, IntegerArguments.MaximumSafeInteger, what);
+
+    private static long Integer(JsonElement value, long minimum, long maximum, string what)
     {
         if (value.ValueKind != JsonValueKind.Number || !value.TryGetDouble(out double number))
         {
             throw new ConfigFieldException($"expected an integer for {what}");
         }
 
-        if (!double.IsFinite(number) || Math.Floor(number) != number || Math.Abs(number) > MaximumSafeInteger)
+        if (!double.IsFinite(number) || Math.Floor(number) != number || Math.Abs(number) > IntegerArguments.MaximumSafeInteger)
         {
             throw new ConfigFieldException($"expected an integer for {what}");
         }
 
-        double integer = Math.Truncate(number);
-        if (integer < minimum || integer > maximum)
+        if (number < minimum || number > maximum)
         {
             throw new ConfigFieldException(DescribeRange(minimum, maximum, what));
         }
 
-        return (int)integer;
+        return (long)number;
     }
 
     public static IReadOnlyList<string> TextArray(JsonElement value, int minimumLength = 0, string what = "value")
@@ -136,7 +139,7 @@ public static class ConfigJson
         }
     }
 
-    private static string DescribeRange(int minimum, int maximum, string what)
+    private static string DescribeRange(long minimum, long maximum, string what)
     {
         if (minimum == 0 && maximum == 0)
         {

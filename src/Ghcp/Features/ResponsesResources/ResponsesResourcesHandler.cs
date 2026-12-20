@@ -4,6 +4,8 @@ using Ghcp.Features.CopilotResponsesWire;
 using Ghcp.Features.OpenAiChatProtocol;
 using Ghcp.Features.OpenAiResponsesProtocol;
 using Ghcp.Features.UpstreamDispatch;
+using Ghcp.Kernel.ErrorDialect;
+using Ghcp.Kernel.InboundGuard;
 using Ghcp.Kernel.JsonRewrite;
 using Ghcp.Kernel.ProxyErrors;
 using Ghcp.Kernel.RequestTargetPath;
@@ -22,26 +24,38 @@ public sealed class ResponsesResourcesHandler
     private readonly UpstreamDispatcher _dispatcher;
     private readonly IUpstreamBearerSource _bearerSource;
     private readonly bool _useFunctionApplyPatch;
+    private readonly IRequestGuard? _guard;
 
     public ResponsesResourcesHandler(
         UpstreamDispatcher dispatcher,
         IUpstreamBearerSource bearerSource,
-        ResponsesShapingOptions? shapingOptions = null)
+        ResponsesShapingOptions? shapingOptions = null,
+        IRequestGuard? guard = null)
     {
         ArgumentNullException.ThrowIfNull(dispatcher);
         ArgumentNullException.ThrowIfNull(bearerSource);
         _dispatcher = dispatcher;
         _bearerSource = bearerSource;
         _useFunctionApplyPatch = shapingOptions?.UseFunctionApplyPatch ?? true;
+        _guard = guard;
     }
 
     public Task HandleInputTokensAsync(HttpContext context) =>
         RunAsync(context, async () =>
         {
             byte[] body = await ReadBodyAsync(context);
-            OpenAiResponsesValidationResult validation = OpenAiResponsesRequestValidator.Validate(
+            string? contentType = context.Request.ContentType;
+            JsonRewriteParseResult? parsed = OpenAiResponsesRequestValidator.ParseSyntax(body, contentType);
+            if (parsed is { Success: false })
+            {
+                throw new ProxyErrorException(ProxyError.InvalidRequest(400, "Bad Request"));
+            }
+
+            await AcquireGuardAsync(context);
+            OpenAiResponsesValidationResult validation = OpenAiResponsesRequestValidator.ValidateSchema(
                 body,
-                context.Request.ContentType,
+                contentType,
+                parsed,
                 _useFunctionApplyPatch,
                 inputTokensMode: true);
             if (validation.Error is { } error)
@@ -59,29 +73,17 @@ public sealed class ResponsesResourcesHandler
                 facts.GenericFacts,
                 headers: null,
                 output);
-            byte[] requestBody = rewritten.BodyChanged
-                ? rewritten.Body.ToArray()
-                : bodyWithoutBom.ToArray();
-
             CopilotRequestContext clientContext = CopilotRequestContext.Read(context.Request.Headers);
             CopilotRequestContext normalizedContext = SubagentMarker.Apply(clientContext, facts.Marker);
             Dictionary<string, string> headers = InitiatorResolution.BuildResponsesContextHeaders(normalizedContext);
-            using HttpResponseMessage upstream = await _dispatcher.PostAsync(
-                _bearerSource,
-                "responses/input_tokens",
-                requestBody,
-                context.RequestAborted,
-                headers);
-            await CopyUpstreamJsonAsync(
-                upstream,
-                context.Response,
-                "Failed to create response input tokens",
-                context.RequestAborted);
+            await DispatchAsync(context, HttpMethod.Post, "responses/input_tokens", headers,
+                rewritten.Body, UpstreamRetryClass.EffectFree, "Failed to create response input tokens");
         });
 
     public Task HandleRetrieveAsync(HttpContext context) =>
         RunAsync(context, async () =>
         {
+            await AcquireGuardAsync(context);
             string id = ResolveResponseId(context, inputItems: false);
             ResponsesResourceQuery query = ResponsesResourceQuery.ParseRetrieve(context.Request.QueryString.Value);
             if (query.Error is { } error)
@@ -96,22 +98,14 @@ public sealed class ResponsesResourcesHandler
                 relativePath += "?" + queryString;
             }
 
-            Dictionary<string, string> headers = BuildResourceHeaders(context);
-            using HttpResponseMessage upstream = await _dispatcher.GetResourceAsync(
-                _bearerSource,
-                relativePath,
-                headers,
-                context.RequestAborted);
-            await CopyUpstreamJsonAsync(
-                upstream,
-                context.Response,
-                "Failed to get response",
-                context.RequestAborted);
+            await DispatchAsync(context, HttpMethod.Get, relativePath, BuildResourceHeaders(context),
+                null, UpstreamRetryClass.EffectFree, "Failed to get response");
         });
 
     public Task HandleInputItemsAsync(HttpContext context) =>
         RunAsync(context, async () =>
         {
+            await AcquireGuardAsync(context);
             string id = ResolveResponseId(context, inputItems: true);
             ResponsesResourceQuery query = ResponsesResourceQuery.ParseInputItems(context.Request.QueryString.Value);
             if (query.Error is { } error)
@@ -126,36 +120,48 @@ public sealed class ResponsesResourcesHandler
                 relativePath += "?" + queryString;
             }
 
-            Dictionary<string, string> headers = BuildResourceHeaders(context);
-            using HttpResponseMessage upstream = await _dispatcher.GetResourceAsync(
-                _bearerSource,
-                relativePath,
-                headers,
-                context.RequestAborted);
-            await CopyUpstreamJsonAsync(
-                upstream,
-                context.Response,
-                "Failed to get response input items",
-                context.RequestAborted);
+            await DispatchAsync(context, HttpMethod.Get, relativePath, BuildResourceHeaders(context),
+                null, UpstreamRetryClass.EffectFree, "Failed to get response input items");
         });
 
     public Task HandleDeleteAsync(HttpContext context) =>
         RunAsync(context, async () =>
         {
+            await AcquireGuardAsync(context);
             string id = ResolveResponseId(context, inputItems: false);
             string relativePath = "responses/" + ResponsesResourceQuery.EncodeComponent(id);
-            Dictionary<string, string> headers = BuildResourceHeaders(context);
-            using HttpResponseMessage upstream = await _dispatcher.DeleteResourceAsync(
-                _bearerSource,
-                relativePath,
-                headers,
-                context.RequestAborted);
-            await CopyUpstreamJsonAsync(
-                upstream,
-                context.Response,
-                "Failed to delete response",
-                context.RequestAborted);
+            await DispatchAsync(context, HttpMethod.Delete, relativePath, BuildResourceHeaders(context),
+                null, UpstreamRetryClass.None, "Failed to delete response");
         });
+
+    private ValueTask AcquireGuardAsync(HttpContext context) =>
+        _guard?.AcquireAsync(ErrorDialectKind.OpenAi, context.RequestAborted) ?? ValueTask.CompletedTask;
+
+    private async Task DispatchAsync(
+        HttpContext context,
+        HttpMethod method,
+        string relativePath,
+        IReadOnlyDictionary<string, string> headers,
+        ReadOnlyMemory<byte>? body,
+        UpstreamRetryClass retryClass,
+        string defaultError)
+    {
+        await using UpstreamExchange exchange = await _dispatcher.SendAsync(
+            new UpstreamAttempt(_bearerSource, method, relativePath, body, headers, retryClass, DefaultError: defaultError),
+            context.RequestAborted);
+        byte[] payload = await exchange.Response.Content.ReadAsByteArrayAsync(exchange.Token);
+        JsonRewriteParseResult parsed = JsonRewriteParser.Parse(payload, rejectDuplicateKeys: false);
+        if (!parsed.Success)
+        {
+            throw new ProxyErrorException(ProxyError.Internal("upstream response body is not valid JSON"));
+        }
+
+        HttpResponse response = context.Response;
+        CopyDiagnosticHeaders(exchange.Response, response);
+        response.StatusCode = 200;
+        response.ContentType = "application/json";
+        await response.Body.WriteAsync(payload, context.RequestAborted);
+    }
 
     private static Dictionary<string, string> BuildResourceHeaders(HttpContext context)
     {
@@ -239,14 +245,9 @@ public sealed class ResponsesResourcesHandler
         {
             await action();
         }
-        catch (OperationCanceledException) when (context.RequestAborted.IsCancellationRequested)
-        {
-            // Client abort: the connection is gone; write nothing.
-        }
         catch (Exception ex)
         {
-            ProxyError? error = ProxyErrorMapping.Map(ex, context.RequestAborted.IsCancellationRequested);
-            if (error is null)
+            if (context.RequestAborted.IsCancellationRequested)
             {
                 return;
             }
@@ -257,7 +258,8 @@ public sealed class ResponsesResourcesHandler
                 return;
             }
 
-            await OpenAiErrorEncoder.WriteAsync(context, error);
+            UpstreamFailureException.CopyDiagnosticHeaders(ex, context.Response);
+            await OpenAiErrorEncoder.WriteAsync(context, ProxyErrorMapping.Map(ex)!);
         }
     }
 
@@ -306,45 +308,25 @@ public sealed class ResponsesResourcesHandler
         }
     }
 
-    private static async Task CopyUpstreamJsonAsync(
-        HttpResponseMessage upstream,
-        HttpResponse response,
-        string defaultError,
-        CancellationToken cancellationToken)
-    {
-        CopyDiagnosticHeaders(upstream, response);
-        if (!upstream.IsSuccessStatusCode)
-        {
-            throw await UpstreamFailureException.FromResponseAsync(defaultError, upstream, cancellationToken);
-        }
-
-        byte[] body = await upstream.Content.ReadAsByteArrayAsync(cancellationToken);
-        JsonRewriteParseResult parsed = JsonRewriteParser.Parse(body, rejectDuplicateKeys: false);
-        if (!parsed.Success)
-        {
-            throw new ProxyErrorException(ProxyError.Internal("upstream response body is not valid JSON"));
-        }
-
-        response.StatusCode = 200;
-        response.ContentType = "application/json";
-        await response.Body.WriteAsync(body, cancellationToken);
-    }
-
     private static void CopyDiagnosticHeaders(HttpResponseMessage upstreamResponse, HttpResponse response)
     {
-        foreach (KeyValuePair<string, IEnumerable<string>> header in upstreamResponse.Headers)
+        foreach (var header in upstreamResponse.Headers.NonValidated)
         {
             if (IsDiagnosticHeader(header.Key))
             {
-                response.Headers[header.Key] = new StringValues(header.Value.ToArray());
+                response.Headers[header.Key] = header.Value.Count == 1
+                    ? new StringValues(header.Value.ToString())
+                    : new StringValues(header.Value.ToArray());
             }
         }
 
-        foreach (KeyValuePair<string, IEnumerable<string>> header in upstreamResponse.Content.Headers)
+        foreach (var header in upstreamResponse.Content.Headers.NonValidated)
         {
             if (IsDiagnosticHeader(header.Key))
             {
-                response.Headers[header.Key] = new StringValues(header.Value.ToArray());
+                response.Headers[header.Key] = header.Value.Count == 1
+                    ? new StringValues(header.Value.ToString())
+                    : new StringValues(header.Value.ToArray());
             }
         }
     }

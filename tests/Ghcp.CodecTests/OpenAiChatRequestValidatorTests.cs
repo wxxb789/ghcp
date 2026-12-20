@@ -8,15 +8,6 @@ namespace Ghcp.CodecTests;
 
 public sealed class OpenAiChatRequestValidatorTests
 {
-    private static readonly HashSet<string> AllowedDeltaIds =
-    [
-        "chat-validation-current-fields",
-        "chat-duplicate-keys",
-        "chat-invalid-utf8",
-        "chat-content-type",
-        "legacy-upgrade",
-    ];
-
     private static readonly HashSet<string> StatusChangingRootReplaceIds =
     [
         "chat-validation-current-fields",
@@ -102,7 +93,7 @@ public sealed class OpenAiChatRequestValidatorTests
         foreach (JsonElement delta in metaRoot.GetProperty("deltas").EnumerateArray())
         {
             string id = delta.GetProperty("id").GetString()!;
-            await Assert.That(AllowedDeltaIds.Contains(id)).IsTrue().Because(caseName + " delta " + id);
+            await Assert.That(DeltaIds.ChatValidator.Contains(id)).IsTrue().Because(caseName + " delta " + id);
             foreach (JsonElement patch in delta.GetProperty("patch").EnumerateArray())
             {
                 if (patch.GetProperty("path").GetString() == string.Empty)

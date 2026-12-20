@@ -18,6 +18,7 @@ public static class CopilotHeaders
         HttpRequestMessage request,
         string bearerToken,
         string editorVersion,
+        string requestId,
         string? apiVersion = null,
         IReadOnlyDictionary<string, string>? requestHeaders = null)
     {
@@ -26,7 +27,7 @@ public static class CopilotHeaders
         headers.TryAddWithoutValidation("copilot-integration-id", "vscode-chat");
         ApplyClientIdentity(headers, editorVersion, apiVersion);
         headers.TryAddWithoutValidation("openai-intent", "conversation-panel");
-        headers.TryAddWithoutValidation("x-request-id", Guid.NewGuid().ToString());
+        headers.TryAddWithoutValidation("x-request-id", requestId);
         if (requestHeaders is not null)
         {
             foreach ((string name, string value) in requestHeaders)

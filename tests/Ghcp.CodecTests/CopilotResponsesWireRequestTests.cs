@@ -18,21 +18,6 @@ namespace Ghcp.CodecTests;
 
 public sealed class CopilotResponsesWireRequestTests
 {
-    private static readonly HashSet<string> AllowedDeltaIds =
-    [
-        "legacy-upgrade",
-        "deprecated-dropped",
-        "responses-schema-annotation-scope",
-        "responses-duplicate-keys",
-        "responses-invalid-utf8",
-        "responses-content-type",
-        "responses-response-bytes",
-        "responses-sse-multiline",
-        "diagnostic-headers",
-        "queue-pending",
-        "runtime-error-message",
-    ];
-
     public static IEnumerable<string> CaseNames()
     {
         string directory = FixtureJson.FixtureDirectory("CopilotResponsesWire");
@@ -175,7 +160,7 @@ public sealed class CopilotResponsesWireRequestTests
             foreach (JsonElement delta in meta.RootElement.GetProperty("deltas").EnumerateArray())
             {
                 string id = delta.GetProperty("id").GetString()!;
-                await Assert.That(AllowedDeltaIds.Contains(id)).IsTrue().Because($"{caseName}: {id}");
+                await Assert.That(DeltaIds.ResponsesWire.Contains(id)).IsTrue().Because($"{caseName}: {id}");
             }
 
             await Assert.That(File.Exists(Path.Combine(directory, caseName + ".in.json"))).IsTrue();
@@ -192,7 +177,7 @@ public sealed class CopilotResponsesWireRequestTests
     [Test, Timeout(10_000)]
     public async Task S7UpstreamFixtureMatchesOracleDeltasMetadataHeadersAndEffects(CancellationToken ct)
     {
-        string directory = Path.Combine(ResponsesOracleProvenanceTests.FindRepoRoot(), "bench", "scenarios", "s7");
+        string directory = Path.Combine(OracleProvenanceTests.FindRepoRoot(), "bench", "scenarios", "s7");
         byte[] requestBody = await File.ReadAllBytesAsync(Path.Combine(directory, "request.json"), ct);
         using JsonDocument meta = FixtureJson.ReadDocument(
             Path.Combine(directory, "upstream.responses.meta.json"));
@@ -251,7 +236,7 @@ public sealed class CopilotResponsesWireRequestTests
         foreach (JsonElement delta in metaRoot.GetProperty("deltas").EnumerateArray())
         {
             string id = delta.GetProperty("id").GetString()!;
-            await Assert.That(AllowedDeltaIds.Contains(id)).IsTrue().Because(id);
+            await Assert.That(DeltaIds.ResponsesWire.Contains(id)).IsTrue().Because(id);
         }
 
         JsonElement patchedOracle = FixtureJson.ApplyDeltaPatches(

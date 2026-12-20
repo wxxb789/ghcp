@@ -1,0 +1,237 @@
+[
+  [
+    {
+      "kind": "grant",
+      "t": 0,
+      "id": "r00",
+      "attempt": 1,
+      "sequence": 1
+    },
+    {
+      "kind": "fetch",
+      "t": 0,
+      "id": "r00",
+      "attempt": 1,
+      "rid": "rid#1",
+      "bearer": "Bearer schedule-token",
+      "body": "{\"input\":\"r00\"}"
+    },
+    {
+      "kind": "settle",
+      "t": 0,
+      "id": "r00",
+      "attempt": 1,
+      "error": "timeout"
+    }
+  ],
+  [],
+  [
+    {
+      "kind": "grant",
+      "t": 0,
+      "id": "r01",
+      "attempt": 1,
+      "sequence": 2
+    },
+    {
+      "kind": "fetch",
+      "t": 0,
+      "id": "r01",
+      "attempt": 1,
+      "rid": "rid#2",
+      "bearer": "Bearer schedule-token",
+      "body": "{\"input\":\"r01\"}"
+    },
+    {
+      "kind": "settle",
+      "t": 0,
+      "id": "r01",
+      "attempt": 1,
+      "error": "reset"
+    }
+  ],
+  [
+    {
+      "kind": "snapshot",
+      "t": 0,
+      "active": 0,
+      "concurrency": 3,
+      "pending": 0,
+      "maxPending": 5,
+      "accountCooldown": false,
+      "modelCooldowns": 0
+    }
+  ],
+  [
+    {
+      "kind": "grant",
+      "t": 0,
+      "id": "r02",
+      "attempt": 1,
+      "sequence": 3
+    },
+    {
+      "kind": "fetch",
+      "t": 0,
+      "id": "r02",
+      "attempt": 1,
+      "rid": "rid#3",
+      "bearer": "Bearer schedule-token",
+      "body": "{\"input\":\"r02\"}"
+    }
+  ],
+  [],
+  [
+    {
+      "kind": "grant",
+      "t": 0,
+      "id": "r03",
+      "attempt": 1,
+      "sequence": 4
+    },
+    {
+      "kind": "fetch",
+      "t": 0,
+      "id": "r03",
+      "attempt": 1,
+      "rid": "rid#4",
+      "bearer": "Bearer schedule-token",
+      "body": "{\"input\":\"r03\"}"
+    },
+    {
+      "kind": "settle",
+      "t": 0,
+      "id": "r03",
+      "attempt": 1,
+      "status": 200,
+      "retryAfter": null,
+      "body": "{\"ok\":true}"
+    }
+  ],
+  [
+    {
+      "kind": "grant",
+      "t": 500,
+      "id": "r02",
+      "attempt": 2,
+      "sequence": 5
+    },
+    {
+      "kind": "fetch",
+      "t": 500,
+      "id": "r02",
+      "attempt": 2,
+      "rid": "rid#3",
+      "bearer": "Bearer schedule-token",
+      "body": "{\"input\":\"r02\"}"
+    },
+    {
+      "kind": "settle",
+      "t": 500,
+      "id": "r02",
+      "attempt": 2,
+      "error": "timeout"
+    }
+  ],
+  [
+    {
+      "kind": "grant",
+      "t": 3382,
+      "id": "r04",
+      "attempt": 1,
+      "sequence": 6
+    },
+    {
+      "kind": "fetch",
+      "t": 3382,
+      "id": "r04",
+      "attempt": 1,
+      "rid": "rid#5",
+      "bearer": "Bearer schedule-token",
+      "body": "{\"input\":\"r04\"}"
+    },
+    {
+      "kind": "settle",
+      "t": 3382,
+      "id": "r04",
+      "attempt": 1,
+      "error": "timeout"
+    }
+  ],
+  [],
+  [
+    {
+      "kind": "grant",
+      "t": 3382,
+      "id": "r05",
+      "attempt": 1,
+      "sequence": 7
+    },
+    {
+      "kind": "fetch",
+      "t": 3382,
+      "id": "r05",
+      "attempt": 1,
+      "rid": "rid#6",
+      "bearer": "Bearer schedule-token",
+      "body": "{\"input\":\"r05\"}"
+    },
+    {
+      "kind": "settle",
+      "t": 3382,
+      "id": "r05",
+      "attempt": 1,
+      "status": 200,
+      "retryAfter": null,
+      "body": "{\"ok\":true}"
+    }
+  ],
+  [],
+  [
+    {
+      "kind": "grant",
+      "t": 3382,
+      "id": "r06",
+      "attempt": 1,
+      "sequence": 8
+    },
+    {
+      "kind": "fetch",
+      "t": 3382,
+      "id": "r06",
+      "attempt": 1,
+      "rid": "rid#7",
+      "bearer": "Bearer schedule-token",
+      "body": "{\"input\":\"r06\"}"
+    },
+    {
+      "kind": "settle",
+      "t": 3382,
+      "id": "r06",
+      "attempt": 1,
+      "status": 502,
+      "retryAfter": null,
+      "body": "{\"error\":{\"message\":\"upstream 502\",\"type\":\"fixture_error\"}}"
+    }
+  ],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [
+    {
+      "kind": "snapshot",
+      "t": 128382,
+      "active": 0,
+      "concurrency": 3,
+      "pending": 0,
+      "maxPending": 5,
+      "accountCooldown": false,
+      "modelCooldowns": 0
+    }
+  ]
+]

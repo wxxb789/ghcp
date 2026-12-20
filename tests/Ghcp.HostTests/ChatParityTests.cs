@@ -8,11 +8,14 @@ using Ghcp.Features.GenerativePipeline;
 using Ghcp.Features.ModelCatalog;
 using Ghcp.Features.ModelResolution;
 using Ghcp.Features.UpstreamDispatch;
+using Ghcp.Features.UpstreamRecovery;
 using Ghcp.Kernel.UpstreamCredentials;
 using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.Time.Testing;
 
 namespace Ghcp.HostTests;
 
+[Timeout(10_000)]
 public sealed class ChatParityTests
 {
     private const string DefaultResponseJson = """{"id":"x","object":"chat.completion","created":1,"model":"m","choices":[{"index":0,"finish_reason":"stop","logprobs":null,"message":{"role":"assistant","content":"ok"}}]}""";
@@ -595,7 +598,9 @@ public sealed class ChatParityTests
         public static async Task<Harness> CreateAsync(CancellationToken ct)
         {
             var harness = new Harness();
-            var dispatcher = new UpstreamDispatcher(harness, CopilotHeaders.FallbackEditorVersion);
+            var dispatcher = new UpstreamDispatcher(
+                harness, CopilotHeaders.FallbackEditorVersion, new FakeTimeProvider(),
+                recovery: new UpstreamRecoveryOptions(maxRetries: 0));
             var catalog = new ModelCatalog(dispatcher, harness);
             await catalog.InitializeAsync(ct);
             harness.Handler = new ChatCompletionsHandler(new GenerativePipelineRunner(dispatcher, harness, new ModelResolver(catalog)));

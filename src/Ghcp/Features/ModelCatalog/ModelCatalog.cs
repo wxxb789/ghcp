@@ -122,25 +122,20 @@ public sealed class ModelCatalog
 
     private async Task<Index> LoadAsync(CancellationToken cancellationToken)
     {
-        using HttpResponseMessage response = await _dispatcher.GetAsync(
+        await using UpstreamExchange exchange = await _dispatcher.GetAsync(
             _bearerSource,
             "models",
             ModelsApiVersion,
             cancellationToken);
 
-        if (!response.IsSuccessStatusCode)
-        {
-            throw await UpstreamFailureException.FromResponseAsync("Failed to get models", response, cancellationToken);
-        }
-
         CopilotModelsResponse? payload;
         try
         {
-            await using Stream stream = await response.Content.ReadAsStreamAsync(cancellationToken);
+            await using Stream stream = await exchange.Response.Content.ReadAsStreamAsync(exchange.Token);
             payload = await JsonSerializer.DeserializeAsync(
                 stream,
                 CopilotModelsJsonContext.Default.CopilotModelsResponse,
-                cancellationToken);
+                exchange.Token);
         }
         catch (JsonException ex)
         {

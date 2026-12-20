@@ -132,6 +132,14 @@ public static class ProxyErrorBody
         {
             ProxyErrorKind.NotFound => "not_found_error",
             ProxyErrorKind.QueueFull => "overloaded_error",
+            ProxyErrorKind.LocalCapacity => error.HttpStatus switch
+            {
+                429 => "rate_limit_error",
+                529 => "overloaded_error",
+                _ => "timeout_error",
+            },
+            ProxyErrorKind.RateLimited => "rate_limit_error",
+            ProxyErrorKind.ApprovalRejected => "forbidden",
             ProxyErrorKind.Timeout => "timeout_error",
             ProxyErrorKind.TranslationFailure => error.HttpStatus >= 500 ? "error" : "translation_error",
             ProxyErrorKind.LocalRefusal or ProxyErrorKind.MisdirectedHost => "invalid_request_error",

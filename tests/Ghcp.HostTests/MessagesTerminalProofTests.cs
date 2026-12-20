@@ -182,9 +182,9 @@ public sealed class MessagesTerminalProofTests
         context.Response.Body = new MemoryStream();
 
         Task handling = handler.HandleAsync(context);
-        await blocked.Task.WaitAsync(TimeSpan.FromSeconds(5), ct);
+        await blocked.Task.WaitAsync(TimeSpan.FromSeconds(5), TimeProvider.System, ct);
         await cancellation.CancelAsync();
-        await handling.WaitAsync(TimeSpan.FromSeconds(5), ct);
+        await handling.WaitAsync(TimeSpan.FromSeconds(5), TimeProvider.System, ct);
 
         byte[] written = ((MemoryStream)context.Response.Body).ToArray();
         await Assert.That(written.AsSpan().SequenceEqual(firstFrame)).IsTrue()

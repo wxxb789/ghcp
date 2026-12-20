@@ -1,0 +1,87 @@
+using Ghcp.Kernel.ProxyErrors;
+using Microsoft.Extensions.Logging.Abstractions;
+
+namespace Ghcp.Features.RequestGuard;
+
+public sealed partial class RequestRateLimiter
+{
+    private const long MaximumTimerMilliseconds = uint.MaxValue - 1;
+
+    private readonly Lock _sync = new();
+    private readonly Int128 _interval;
+    private readonly bool _wait;
+    private readonly TimeProvider _timeProvider;
+    private readonly long _frequency;
+    private readonly ILogger<RequestRateLimiter> _logger;
+    private Int128 _nextSlot;
+
+    public RequestRateLimiter(
+        long intervalSeconds,
+        bool wait,
+        TimeProvider? timeProvider = null,
+        ILogger<RequestRateLimiter>? logger = null)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(intervalSeconds);
+        _wait = wait;
+        _timeProvider = timeProvider ?? TimeProvider.System;
+        _frequency = _timeProvider.TimestampFrequency;
+        _interval = (Int128)intervalSeconds * _frequency;
+        _nextSlot = _timeProvider.GetTimestamp();
+        _logger = logger ?? NullLogger<RequestRateLimiter>.Instance;
+    }
+
+    public ValueTask AcquireAsync(CancellationToken cancellationToken)
+    {
+        if (_interval == 0)
+        {
+            return ValueTask.CompletedTask;
+        }
+
+        cancellationToken.ThrowIfCancellationRequested();
+        Int128 slot;
+        Int128 remaining;
+        lock (_sync)
+        {
+            long now = _timeProvider.GetTimestamp();
+            if (now >= _nextSlot)
+            {
+                _nextSlot = now + _interval;
+                return ValueTask.CompletedTask;
+            }
+
+            slot = _nextSlot;
+            remaining = slot - now;
+            if (_wait)
+            {
+                _nextSlot += _interval;
+            }
+        }
+
+        long seconds = long.CreateSaturating((remaining - 1) / _frequency + 1);
+        if (!_wait)
+        {
+            WarnRateLimitExceeded(_logger, seconds);
+            throw new ProxyErrorException(new ProxyError(ProxyErrorKind.RateLimited, 429, "Rate limit exceeded"));
+        }
+
+        WarnRateLimitWait(_logger, seconds);
+        return WaitForSlotAsync(slot, cancellationToken);
+    }
+
+    private async ValueTask WaitForSlotAsync(Int128 slot, CancellationToken cancellationToken)
+    {
+        // A valid interval can exceed the platform timer limit. Always measure against the reserved slot.
+        Int128 maximumTimerTicks = (Int128)MaximumTimerMilliseconds * _frequency / 1000;
+        Int128 remaining;
+        while ((remaining = slot - _timeProvider.GetTimestamp()) > 0)
+        {
+            long milliseconds = remaining > maximumTimerTicks
+                ? MaximumTimerMilliseconds
+                : (long)((remaining * 1000 - 1) / _frequency + 1);
+            await Task.Delay(TimeSpan.FromMilliseconds(milliseconds), _timeProvider, cancellationToken);
+        }
+
+        cancellationToken.ThrowIfCancellationRequested();
+        DebugRateLimitWaitCompleted(_logger);
+    }
+}

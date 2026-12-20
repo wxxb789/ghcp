@@ -56,7 +56,7 @@ public sealed class BannerDrainTests
             await Assert.That(probe.Port.HasValue).IsTrue();
             cancellation.Cancel();
 
-            int exitCode = await run.WaitAsync(TimeSpan.FromSeconds(20), ct);
+            int exitCode = await run.WaitAsync(TimeSpan.FromSeconds(20), TimeProvider.System, ct);
             string expectedBanner = StartupBanner.Render(
                 new StartupBannerInput(
                     GhcpVersion.Informational,
@@ -109,7 +109,7 @@ public sealed class BannerDrainTests
             await Assert.That(probe.Port.HasValue).IsTrue();
             cancellation.Cancel();
 
-            int exitCode = await run.WaitAsync(TimeSpan.FromSeconds(20), ct);
+            int exitCode = await run.WaitAsync(TimeSpan.FromSeconds(20), TimeProvider.System, ct);
             string expectedBanner = StartupBanner.Render(
                 new StartupBannerInput(
                     GhcpVersion.Informational,
@@ -169,7 +169,7 @@ public sealed class BannerDrainTests
             await Assert.That(probe.Port.HasValue).IsTrue();
             cancellation.Cancel();
 
-            int exitCode = await run.WaitAsync(TimeSpan.FromSeconds(20), ct);
+            int exitCode = await run.WaitAsync(TimeSpan.FromSeconds(20), TimeProvider.System, ct);
             string expectedBanner = StartupBanner.Render(
                 new StartupBannerInput(
                     GhcpVersion.Informational,
@@ -283,14 +283,14 @@ public sealed class BannerDrainTests
 
         product.App.Lifetime.StopApplication();
         Task stopTask = product.App.WaitForShutdownAsync(ct);
-        await output.Ready.WaitAsync(TimeSpan.FromSeconds(10), ct);
+        await output.Ready.WaitAsync(TimeSpan.FromSeconds(10), TimeProvider.System, ct);
         await Assert.That(bodyTask.IsCompleted).IsFalse();
         await Assert.That(await RefusesNewConnectionsAsync(product.Port, ct)).IsTrue();
 
         mock.Gate.Release();
 
-        string body = await bodyTask.WaitAsync(TimeSpan.FromSeconds(15), ct);
-        await stopTask.WaitAsync(TimeSpan.FromSeconds(15), ct);
+        string body = await bodyTask.WaitAsync(TimeSpan.FromSeconds(15), TimeProvider.System, ct);
+        await stopTask.WaitAsync(TimeSpan.FromSeconds(15), TimeProvider.System, ct);
 
         await Assert.That((int)response.StatusCode).IsEqualTo(200);
         await Assert.That(body.EndsWith("data: [DONE]\n\n", StringComparison.Ordinal)).IsTrue();
@@ -315,8 +315,8 @@ public sealed class BannerDrainTests
         product.App.Lifetime.StopApplication();
         Task stopTask = product.App.WaitForShutdownAsync(ct);
         clock.Advance(TimeSpan.FromMilliseconds(600));
-        await output.Ready.WaitAsync(TimeSpan.FromSeconds(10), ct);
-        await stopTask.WaitAsync(TimeSpan.FromSeconds(15), ct);
+        await output.Ready.WaitAsync(TimeSpan.FromSeconds(10), TimeProvider.System, ct);
+        await stopTask.WaitAsync(TimeSpan.FromSeconds(15), TimeProvider.System, ct);
 
         await Assert.That(output.Text).Contains("Shutting down gracefully...");
         await Assert.That(error.ToString()).Contains("shutdown timed out");
@@ -372,15 +372,15 @@ public sealed class BannerDrainTests
 
     private static async Task<bool> RefusesNewConnectionsAsync(int port, CancellationToken ct)
     {
-        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
-        timeout.CancelAfter(TimeSpan.FromSeconds(5));
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(5), TimeProvider.System);
+        using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(ct, timeout.Token);
 
-        while (!timeout.IsCancellationRequested)
+        while (!cancellation.IsCancellationRequested)
         {
             using var client = new TcpClient();
             try
             {
-                await client.ConnectAsync(IPAddress.Loopback, port, timeout.Token);
+                await client.ConnectAsync(IPAddress.Loopback, port, cancellation.Token);
             }
             catch (SocketException)
             {

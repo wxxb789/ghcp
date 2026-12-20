@@ -196,7 +196,8 @@ public sealed class ChatForwardingTests
 
         while (true)
         {
-            int read = await stream.ReadAsync(buffer).AsTask().WaitAsync(TimeSpan.FromSeconds(5));
+            int read = await stream.ReadAsync(buffer).AsTask()
+                .WaitAsync(TimeSpan.FromSeconds(5), TimeProvider.System, CancellationToken.None);
 
             if (read == 0)
             {

@@ -8,6 +8,8 @@ public sealed class MockControlState
     private readonly HashSet<string> _activeCopilotTokens = new(StringComparer.Ordinal);
     private readonly string[] _deviceScript;
     private readonly ConcurrentDictionary<string, int> _pathCounts = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, Queue<MockScriptStep>> _scripts = new(StringComparer.Ordinal);
+    private readonly ConcurrentDictionary<string, MockScriptGate> _scriptGates = new(StringComparer.Ordinal);
     private int _devicePollIndex;
     private int _copilotTokenSequence;
     private int? _errorStatus;
@@ -190,6 +192,76 @@ public sealed class MockControlState
     public int GetPathCount(string path) => _pathCounts.TryGetValue(path, out int count) ? count : 0;
 
     public void ResetPathCounts() => _pathCounts.Clear();
+
+    public void SetScript(string path, params MockScriptStep[] steps)
+    {
+        lock (_gate)
+        {
+            SetScriptLocked(path, steps);
+        }
+    }
+
+    internal void SetScripts(IReadOnlyDictionary<string, MockScriptStep[]> scripts)
+    {
+        lock (_gate)
+        {
+            foreach ((string path, MockScriptStep[] steps) in scripts)
+            {
+                SetScriptLocked(path, steps);
+            }
+        }
+    }
+
+    private void SetScriptLocked(string path, MockScriptStep[] steps)
+    {
+        if (steps.Length == 0)
+        {
+            _scripts.Remove(path);
+        }
+        else
+        {
+            _scripts[path] = new Queue<MockScriptStep>(steps);
+        }
+    }
+
+    public MockScriptGate ScriptGate(string name) => _scriptGates.GetOrAdd(name, static _ => new MockScriptGate());
+
+    /// <summary>Consumes a refused connection before an in-process request reaches the mock HTTP server.</summary>
+    public bool TryRefuseScriptStep(string path)
+    {
+        lock (_gate)
+        {
+            if (!_scripts.TryGetValue(path, out Queue<MockScriptStep>? queue)
+                || queue.Peek() is not { Refuse: true, Gate: null, AfterBodyGate: null })
+            {
+                return false;
+            }
+
+            TakeScriptStepLocked(path, queue);
+            return true;
+        }
+    }
+
+    internal MockScriptStep? TakeScriptStep(string path)
+    {
+        lock (_gate)
+        {
+            return _scripts.TryGetValue(path, out Queue<MockScriptStep>? queue)
+                ? TakeScriptStepLocked(path, queue)
+                : null;
+        }
+    }
+
+    private MockScriptStep TakeScriptStepLocked(string path, Queue<MockScriptStep> steps)
+    {
+        MockScriptStep step = steps.Dequeue();
+        if (steps.Count == 0)
+        {
+            _scripts.Remove(path);
+        }
+
+        return step;
+    }
 
     public string IssueCopilotToken()
     {

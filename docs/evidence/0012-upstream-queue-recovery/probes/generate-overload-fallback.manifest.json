@@ -1,0 +1,5 @@
+[
+  {"path":"tests/Ghcp.CodecTests/Fixtures/GenerativePipeline/OverloadFallback/disclosure.oracle.json","sha256":"6b58ee6bd712d96ca9366f0138123c166d1dfeb736cfb3f926915fd86a8f0fc6"},
+  {"path":"tests/Ghcp.CodecTests/Fixtures/GenerativePipeline/OverloadFallback/eligibility.oracle.json","sha256":"a00adb4d72ed47d8c43d9d9ee899a34ae27c004ea555d04beb1b1cc709cab8a2"},
+  {"path":"tests/Ghcp.CodecTests/Fixtures/GenerativePipeline/OverloadFallback/meta.json","sha256":"e9a96fa96ff00ca624272319af474ff9bcf7bc5d48ff016834430eacf3b9f953"}
+]

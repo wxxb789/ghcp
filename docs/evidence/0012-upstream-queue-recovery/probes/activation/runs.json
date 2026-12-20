@@ -1,0 +1,208 @@
+{
+  "bun": "1.5.0",
+  "reference": "a2ace26",
+  "checkout": "ee0b3d56de8a8944e9e2e85ae8b0d37c8dafe75f",
+  "checkoutDelta": "Only the M365 modules differ under src/ from the pinned reference; these probes exercise GitHub Copilot and local routes.",
+  "runs": [
+    {
+      "cwd": "Q:/.tools/.temp/g12probe",
+      "command": "bun \"p1-queue-core.ts\" </dev/null >\"goal0012-activation/p1-queue-core.stdout.txt\" 2>\"goal0012-activation/p1-queue-core.stderr.txt\"",
+      "script": "p1-queue-core.ts",
+      "stdout": "p1-queue-core.stdout.txt",
+      "stderr": "p1-queue-core.stderr.txt",
+      "exit": 0
+    },
+    {
+      "cwd": "Q:/.tools/.temp/g12probe",
+      "command": "bun \"p2-route.ts\" </dev/null >\"goal0012-activation/p2-route.stdout.txt\" 2>\"goal0012-activation/p2-route.stderr.txt\"",
+      "script": "p2-route.ts",
+      "stdout": "p2-route.stdout.txt",
+      "stderr": null,
+      "exit": 0
+    },
+    {
+      "cwd": "Q:/.tools/.temp/g12probe",
+      "command": "bun \"p3-cooled.ts\" </dev/null >\"goal0012-activation/p3-cooled.stdout.txt\" 2>\"goal0012-activation/p3-cooled.stderr.txt\"",
+      "script": "p3-cooled.ts",
+      "stdout": "p3-cooled.stdout.txt",
+      "stderr": null,
+      "exit": 0
+    },
+    {
+      "cwd": "Q:/.tools/.temp/g12probe",
+      "command": "bun \"p4-edges.ts\" </dev/null >\"goal0012-activation/p4-edges.stdout.txt\" 2>\"goal0012-activation/p4-edges.stderr.txt\"",
+      "script": "p4-edges.ts",
+      "stdout": "p4-edges.stdout.txt",
+      "stderr": null,
+      "exit": 0
+    },
+    {
+      "cwd": "Q:/.tools/.temp/g12probe",
+      "command": "bun \"p5-units.ts\" </dev/null >\"goal0012-activation/p5-units.stdout.txt\" 2>\"goal0012-activation/p5-units.stderr.txt\"",
+      "script": "p5-units.ts",
+      "stdout": "p5-units.stdout.txt",
+      "stderr": null,
+      "exit": 0
+    },
+    {
+      "cwd": "Q:/.tools/.temp/g12probe",
+      "command": "bun \"p6-fallback-units.ts\" </dev/null >\"goal0012-activation/p6-fallback-units.stdout.txt\" 2>\"goal0012-activation/p6-fallback-units.stderr.txt\"",
+      "script": "p6-fallback-units.ts",
+      "stdout": "p6-fallback-units.stdout.txt",
+      "stderr": null,
+      "exit": 0
+    },
+    {
+      "cwd": "Q:/.tools/.temp/g12probe",
+      "command": "bun \"p7-timeout-queue.ts\" </dev/null >\"goal0012-activation/p7-timeout-queue.stdout.txt\" 2>\"goal0012-activation/p7-timeout-queue.stderr.txt\"",
+      "script": "p7-timeout-queue.ts",
+      "stdout": "p7-timeout-queue.stdout.txt",
+      "stderr": null,
+      "exit": 0
+    },
+    {
+      "cwd": "Q:/.tools/.temp/g12probe",
+      "command": "bun \"p8-idle-401-guard.ts\" </dev/null >\"goal0012-activation/p8-idle-401-guard.stdout.txt\" 2>\"goal0012-activation/p8-idle-401-guard.stderr.txt\"",
+      "script": "p8-idle-401-guard.ts",
+      "stdout": "p8-idle-401-guard.stdout.txt",
+      "stderr": null,
+      "exit": 0
+    },
+    {
+      "cwd": "Q:/.tools/.temp/g12probe",
+      "command": "bun \"p9-idle.ts\" </dev/null >\"goal0012-activation/p9-idle.stdout.txt\" 2>\"goal0012-activation/p9-idle.stderr.txt\"",
+      "script": "p9-idle.ts",
+      "stdout": "p9-idle.stdout.txt",
+      "stderr": null,
+      "exit": 0
+    },
+    {
+      "cwd": "Q:/.tools/.temp/g12probe",
+      "command": "bun \"p10-cooled-after-fallback.ts\" </dev/null >\"goal0012-activation/p10-cooled-after-fallback.stdout.txt\" 2>\"goal0012-activation/p10-cooled-after-fallback.stderr.txt\"",
+      "script": "p10-cooled-after-fallback.ts",
+      "stdout": "p10-cooled-after-fallback.stdout.txt",
+      "stderr": null,
+      "exit": 0
+    },
+    {
+      "cwd": "Q:/.tools/.temp/g12probe",
+      "command": "bun \"p11-virtual.ts\" </dev/null >\"goal0012-activation/p11-virtual.stdout.txt\" 2>\"goal0012-activation/p11-virtual.stderr.txt\"",
+      "script": "p11-virtual.ts",
+      "stdout": "p11-virtual.stdout.txt",
+      "stderr": null,
+      "exit": 0
+    },
+    {
+      "cwd": "Q:/.tools/.temp/g12probe",
+      "command": "bun \"p12-idle-bounds.ts\" </dev/null >\"goal0012-activation/p12-idle-bounds.stdout.txt\" 2>\"goal0012-activation/p12-idle-bounds.stderr.txt\"",
+      "script": "p12-idle-bounds.ts",
+      "stdout": "p12-idle-bounds.stdout.txt",
+      "stderr": null,
+      "exit": 0
+    },
+    {
+      "cwd": "Q:/.tools/.temp/g12probe",
+      "command": "bun \"p13-replay-reencode.ts\" </dev/null >\"goal0012-activation/p13-replay-reencode.stdout.txt\" 2>\"goal0012-activation/p13-replay-reencode.stderr.txt\"",
+      "script": "p13-replay-reencode.ts",
+      "stdout": "p13-replay-reencode.stdout.txt",
+      "stderr": "p13-replay-reencode.stderr.txt",
+      "exit": 0
+    },
+    {
+      "cwd": "Q:/.tools/.temp/g12probe",
+      "command": "bun \"p14-deadline-responses.ts\" </dev/null >\"goal0012-activation/p14-deadline-responses.stdout.txt\" 2>\"goal0012-activation/p14-deadline-responses.stderr.txt\"",
+      "script": "p14-deadline-responses.ts",
+      "stdout": "p14-deadline-responses.stdout.txt",
+      "stderr": null,
+      "exit": 0
+    },
+    {
+      "cwd": "Q:/.tools/.temp/g12probe",
+      "command": "bun \"p15-idle-default.ts\" </dev/null >\"goal0012-activation/p15-idle-default.stdout.txt\" 2>\"goal0012-activation/p15-idle-default.stderr.txt\"",
+      "script": "p15-idle-default.ts",
+      "stdout": "p15-idle-default.stdout.txt",
+      "stderr": null,
+      "exit": 0
+    },
+    {
+      "cwd": "Q:/.tools/.temp/g12probe",
+      "command": "bun \"p16-prompt-eof.ts\" </dev/null >\"goal0012-activation/p16-prompt-eof.stdout.txt\" 2>\"goal0012-activation/p16-prompt-eof.stderr.txt\"",
+      "script": "p16-prompt-eof.ts",
+      "stdout": "p16-prompt-eof.stdout.txt",
+      "stderr": null,
+      "exit": 0
+    },
+    {
+      "cwd": "Q:/.tools/.temp/g12review",
+      "command": "bun \"rq.ts\" </dev/null >\"goal0012-activation/rq.stdout.txt\" 2>\"goal0012-activation/rq.stderr.txt\"",
+      "script": "rq.ts",
+      "stdout": "rq.stdout.txt",
+      "stderr": null,
+      "exit": 0
+    },
+    {
+      "cwd": "Q:/.tools/.temp/g12review",
+      "command": "bun \"rq2.ts\" </dev/null >\"goal0012-activation/rq2.stdout.txt\" 2>\"goal0012-activation/rq2.stderr.txt\"",
+      "script": "rq2.ts",
+      "stdout": "rq2.stdout.txt",
+      "stderr": null,
+      "exit": 0
+    },
+    {
+      "cwd": "Q:/.tools/.temp/g12review",
+      "command": "bun \"rq3.ts\" </dev/null >\"goal0012-activation/rq3.stdout.txt\" 2>\"goal0012-activation/rq3.stderr.txt\"",
+      "script": "rq3.ts",
+      "stdout": "rq3.stdout.txt",
+      "stderr": null,
+      "exit": 0
+    },
+    {
+      "cwd": "Q:/.tools/.temp/g12review",
+      "command": "bun \"p2-timed.ts\" </dev/null >\"goal0012-activation/p2-timed.stdout.txt\" 2>\"goal0012-activation/p2-timed.stderr.txt\"",
+      "script": "p2-timed.ts",
+      "stdout": "p2-timed.stdout.txt",
+      "stderr": null,
+      "exit": 0
+    },
+    {
+      "cwd": "Q:/.tools/.temp/g12review",
+      "command": "printf '%b' '\\033' | bun p16cancel.ts >\"goal0012-activation/p16cancel-esc.stdout.txt\" 2>\"goal0012-activation/p16cancel-esc.stderr.txt\"",
+      "script": "p16cancel.ts",
+      "stdout": "p16cancel-esc.stdout.txt",
+      "stderr": null,
+      "exit": 0
+    },
+    {
+      "cwd": "Q:/.tools/.temp/g12review",
+      "command": "printf '%b' '\\003' | bun p16cancel.ts >\"goal0012-activation/p16cancel-ctrl-c.stdout.txt\" 2>\"goal0012-activation/p16cancel-ctrl-c.stderr.txt\"",
+      "script": "p16cancel.ts",
+      "stdout": "p16cancel-ctrl-c.stdout.txt",
+      "stderr": null,
+      "exit": 0
+    },
+    {
+      "cwd": "Q:/.tools/.temp/g12review",
+      "command": "printf '%b' 'y' | bun p16cancel.ts >\"goal0012-activation/p16cancel-yes.stdout.txt\" 2>\"goal0012-activation/p16cancel-yes.stderr.txt\"",
+      "script": "p16cancel.ts",
+      "stdout": "p16cancel-yes.stdout.txt",
+      "stderr": null,
+      "exit": 0
+    },
+    {
+      "cwd": "Q:/.tools/.temp/g12review",
+      "command": "printf '%b' 'n' | bun p16cancel.ts >\"goal0012-activation/p16cancel-no.stdout.txt\" 2>\"goal0012-activation/p16cancel-no.stderr.txt\"",
+      "script": "p16cancel.ts",
+      "stdout": "p16cancel-no.stdout.txt",
+      "stderr": null,
+      "exit": 0
+    },
+    {
+      "cwd": "Q:/.tools/.temp/g12review",
+      "command": "printf '%b' '\\r' | bun p16cancel.ts >\"goal0012-activation/p16cancel-enter.stdout.txt\" 2>\"goal0012-activation/p16cancel-enter.stderr.txt\"",
+      "script": "p16cancel.ts",
+      "stdout": "p16cancel-enter.stdout.txt",
+      "stderr": null,
+      "exit": 0
+    }
+  ]
+}

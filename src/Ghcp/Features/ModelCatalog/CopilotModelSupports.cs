@@ -11,6 +11,18 @@ public sealed class CopilotModelSupports
     [JsonPropertyName("adaptive_thinking")]
     public bool? AdaptiveThinking { get; set; }
 
+    [JsonPropertyName("tool_calls")]
+    public bool? ToolCalls { get; set; }
+
+    [JsonPropertyName("parallel_tool_calls")]
+    public bool? ParallelToolCalls { get; set; }
+
+    [JsonPropertyName("streaming")]
+    public bool? Streaming { get; set; }
+
+    [JsonPropertyName("vision")]
+    public bool? Vision { get; set; }
+
     [JsonPropertyName("structured_outputs")]
     public bool? StructuredOutputs { get; set; }
 

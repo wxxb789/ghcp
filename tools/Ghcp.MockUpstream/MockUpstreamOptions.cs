@@ -19,6 +19,8 @@ public sealed record MockUpstreamOptions
 
     public long? TokenExpiresAt { get; init; }
 
+    public TimeProvider? TimeProvider { get; init; }
+
     public bool OmitEndpointsApi { get; init; }
 
     public int DeviceCodeInterval { get; init; } = 5;

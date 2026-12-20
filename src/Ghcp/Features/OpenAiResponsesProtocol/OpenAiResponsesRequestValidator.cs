@@ -57,10 +57,21 @@ public sealed partial class OpenAiResponsesRequestValidator
         ReadOnlyMemory<byte> body,
         string? contentType,
         bool useFunctionApplyPatch,
+        bool inputTokensMode = false) =>
+        ValidateSchema(body, contentType, ParseSyntax(body, contentType), useFunctionApplyPatch, inputTokensMode);
+
+    internal static JsonRewriteParseResult? ParseSyntax(ReadOnlyMemory<byte> body, string? contentType) =>
+        IsJsonContentType(contentType) ? JsonRewriteParser.Parse(body, rejectDuplicateKeys: true) : null;
+
+    internal static OpenAiResponsesValidationResult ValidateSchema(
+        ReadOnlyMemory<byte> body,
+        string? contentType,
+        JsonRewriteParseResult? parsed,
+        bool useFunctionApplyPatch,
         bool inputTokensMode = false)
     {
         string context = inputTokensMode ? InputTokensContext : CreateContext;
-        if (!IsJsonContentType(contentType))
+        if (parsed is null)
         {
             string received = contentType is null ? "undefined" : "string";
             return FailureIssue(
@@ -71,7 +82,6 @@ public sealed partial class OpenAiResponsesRequestValidator
                 "object");
         }
 
-        JsonRewriteParseResult parsed = JsonRewriteParser.Parse(body, rejectDuplicateKeys: true);
         if (!parsed.Success)
         {
             return OpenAiResponsesValidationResult.Failure(ProxyError.InvalidRequest(400, "Bad Request"));

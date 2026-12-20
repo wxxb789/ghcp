@@ -1,0 +1,194 @@
+{
+  "meta": {
+    "random": 0.5,
+    "maxRetries": 0,
+    "virtualClock": true,
+    "startTime": "2026-12-19T00:00:00.000Z"
+  },
+  "decisions": [
+    {
+      "id": "yes",
+      "status": 200
+    },
+    {
+      "id": "capital-yes",
+      "status": 200
+    },
+    {
+      "id": "no",
+      "status": 403,
+      "body": {
+        "error": {
+          "message": "Request rejected",
+          "type": "forbidden"
+        }
+      }
+    },
+    {
+      "id": "capital-no",
+      "status": 403,
+      "body": {
+        "error": {
+          "message": "Request rejected",
+          "type": "forbidden"
+        }
+      }
+    },
+    {
+      "id": "enter",
+      "status": 200
+    },
+    {
+      "id": "left",
+      "status": 403,
+      "body": {
+        "error": {
+          "message": "Request rejected",
+          "type": "forbidden"
+        }
+      }
+    },
+    {
+      "id": "right",
+      "status": 403,
+      "body": {
+        "error": {
+          "message": "Request rejected",
+          "type": "forbidden"
+        }
+      }
+    },
+    {
+      "id": "up",
+      "status": 403,
+      "body": {
+        "error": {
+          "message": "Request rejected",
+          "type": "forbidden"
+        }
+      }
+    },
+    {
+      "id": "down",
+      "status": 403,
+      "body": {
+        "error": {
+          "message": "Request rejected",
+          "type": "forbidden"
+        }
+      }
+    },
+    {
+      "id": "h",
+      "status": 403,
+      "body": {
+        "error": {
+          "message": "Request rejected",
+          "type": "forbidden"
+        }
+      }
+    },
+    {
+      "id": "j",
+      "status": 403,
+      "body": {
+        "error": {
+          "message": "Request rejected",
+          "type": "forbidden"
+        }
+      }
+    },
+    {
+      "id": "k",
+      "status": 403,
+      "body": {
+        "error": {
+          "message": "Request rejected",
+          "type": "forbidden"
+        }
+      }
+    },
+    {
+      "id": "l",
+      "status": 403,
+      "body": {
+        "error": {
+          "message": "Request rejected",
+          "type": "forbidden"
+        }
+      }
+    },
+    {
+      "id": "capital-h",
+      "status": 403,
+      "body": {
+        "error": {
+          "message": "Request rejected",
+          "type": "forbidden"
+        }
+      }
+    },
+    {
+      "id": "capital-j",
+      "status": 403,
+      "body": {
+        "error": {
+          "message": "Request rejected",
+          "type": "forbidden"
+        }
+      }
+    },
+    {
+      "id": "capital-k",
+      "status": 403,
+      "body": {
+        "error": {
+          "message": "Request rejected",
+          "type": "forbidden"
+        }
+      }
+    },
+    {
+      "id": "capital-l",
+      "status": 403,
+      "body": {
+        "error": {
+          "message": "Request rejected",
+          "type": "forbidden"
+        }
+      }
+    },
+    {
+      "id": "twice",
+      "status": 200
+    },
+    {
+      "id": "ignored-x",
+      "status": 200
+    },
+    {
+      "id": "ignored-tab",
+      "status": 200
+    },
+    {
+      "id": "escape",
+      "status": 403,
+      "body": {
+        "error": {
+          "message": "Request rejected",
+          "type": "forbidden"
+        }
+      }
+    },
+    {
+      "id": "control-c",
+      "status": 403,
+      "body": {
+        "error": {
+          "message": "Request rejected",
+          "type": "forbidden"
+        }
+      }
+    }
+  ]
+}

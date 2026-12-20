@@ -2,6 +2,7 @@ using System.Text;
 using System.Text.Json;
 using Ghcp.Features.ModelsList;
 using Ghcp.Features.UpstreamDispatch;
+using Ghcp.Kernel.ProxyErrors;
 
 namespace Ghcp.Features.UsageStatus;
 
@@ -22,21 +23,28 @@ public sealed class UsageStatusHandler
 
     public async Task HandleAsync(HttpContext context)
     {
-        CancellationToken cancellationToken = context.RequestAborted;
-        HttpResponseMessage response;
+        using UpstreamTimeoutPolicy timeout = _usage.CreateTimeout(context.RequestAborted);
         try
         {
-            response = await _usage.GetAsync(cancellationToken);
+            using HttpResponseMessage response = await _usage.GetAsync(timeout.Token);
+            await HandleResponseAsync(context, response, timeout.Token);
         }
-        catch (Exception ex) when (ex is HttpRequestException or IOException)
+        catch (Exception ex)
         {
-            await ModelsListProjection.WriteErrorAsync(context, 500, ex.Message, "error", retryAfter: null);
-            return;
-        }
+            if (context.RequestAborted.IsCancellationRequested)
+            {
+                return;
+            }
 
-        using (response)
-        {
-            await HandleResponseAsync(context, response, cancellationToken);
+            if (context.Response.HasStarted)
+            {
+                context.Abort();
+                return;
+            }
+
+            ProxyError error = ProxyErrorMapping.Map(ex)!;
+            await ModelsListProjection.WriteErrorAsync(
+                context, error.HttpStatus, error.Message, ProxyErrorBody.TypeFor(error), error.RetryAfter);
         }
     }
 
@@ -59,17 +67,7 @@ public sealed class UsageStatusHandler
             return;
         }
 
-        byte[] body;
-        try
-        {
-            body = await response.Content.ReadAsByteArrayAsync(cancellationToken);
-        }
-        catch (Exception ex) when (ex is HttpRequestException or IOException)
-        {
-            await ModelsListProjection.WriteErrorAsync(context, 500, ex.Message, "error", retryAfter: null);
-            return;
-        }
-
+        byte[] body = await response.Content.ReadAsByteArrayAsync(cancellationToken);
         if (!IsValidJson(body))
         {
             await ModelsListProjection.WriteErrorAsync(
@@ -84,7 +82,7 @@ public sealed class UsageStatusHandler
         string contentType = response.Content.Headers.ContentType?.ToString() ?? "application/json";
         context.Response.StatusCode = StatusCodes.Status200OK;
         context.Response.ContentType = contentType;
-        await context.Response.Body.WriteAsync(body, cancellationToken);
+        await context.Response.Body.WriteAsync(body, context.RequestAborted);
     }
 
     private static bool IsValidJson(byte[] body)

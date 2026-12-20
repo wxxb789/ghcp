@@ -116,6 +116,14 @@ public sealed class OpenAiChatRequestFacts
 
     internal string? ReasoningEffort { get; }
 
+    internal bool ReasoningEffortRequested { get; init; }
+
+    internal bool ParallelToolCalls { get; init; }
+
+    internal bool StructuredOutputRequested { get; init; }
+
+    internal bool FallbackVision { get; init; }
+
     internal bool StreamTrue { get; }
 
     internal bool StreamOptionsNonNull { get; }

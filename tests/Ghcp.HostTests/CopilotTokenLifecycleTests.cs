@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using System.Net;
 using System.Text;
+using System.Text.Json;
 using Ghcp.Features.CopilotRequestHeaders;
 using Ghcp.Features.CopilotTokenExchange;
 using Ghcp.Features.UpstreamDispatch;
@@ -282,10 +283,10 @@ public sealed class CopilotTokenLifecycleTests
             await YieldAsync();
             await Assert.That(exchanges).IsEqualTo(1);
 
-            var dispatcher = new UpstreamDispatcher(sp.GetRequiredService<IHttpClientFactory>(), CopilotHeaders.FallbackEditorVersion);
-            using HttpResponseMessage response = await dispatcher.PostAsync(source, "chat/completions", "{}"u8.ToArray(), CancellationToken.None);
+            var dispatcher = new UpstreamDispatcher(sp.GetRequiredService<IHttpClientFactory>(), CopilotHeaders.FallbackEditorVersion, clock);
+            await using UpstreamExchange exchange = await dispatcher.PostAsync(source, "chat/completions", "{}"u8.ToArray(), CancellationToken.None);
 
-            await Assert.That((int)response.StatusCode).IsEqualTo(200);
+            await Assert.That((int)exchange.Response.StatusCode).IsEqualTo(200);
             await Assert.That(exchanges).IsEqualTo(2);
             await Assert.That(observedChatAuth).IsEqualTo("Bearer mock-copilot-token-0002");
         }
@@ -367,11 +368,11 @@ public sealed class CopilotTokenLifecycleTests
         await using (source)
         {
             await source.InitializeAsync(CancellationToken.None);
-            var dispatcher = new UpstreamDispatcher(sp.GetRequiredService<IHttpClientFactory>(), CopilotHeaders.FallbackEditorVersion);
+            var dispatcher = new UpstreamDispatcher(sp.GetRequiredService<IHttpClientFactory>(), CopilotHeaders.FallbackEditorVersion, clock);
 
             byte[] body = Encoding.UTF8.GetBytes("""{"model":"gpt-4o","messages":[]}""");
-            using HttpResponseMessage okResponse = await dispatcher.PostAsync(source, "chat/completions", body, CancellationToken.None);
-            await Assert.That((int)okResponse.StatusCode).IsEqualTo(200);
+            await using UpstreamExchange ok = await dispatcher.PostAsync(source, "chat/completions", body, ct);
+            await Assert.That((int)ok.Response.StatusCode).IsEqualTo(200);
             await Assert.That(exchanges).IsEqualTo(2);
             await Assert.That(chatCalls).IsEqualTo(2);
             await Assert.That(receivedBodies.Count).IsEqualTo(2);
@@ -379,9 +380,7 @@ public sealed class CopilotTokenLifecycleTests
 
             clock.Advance(TimeSpan.FromSeconds(6));
             rejectAllTokens = true;
-            using HttpResponseMessage final401 = await dispatcher.PostAsync(source, "chat/completions", body, CancellationToken.None);
-            await Assert.That((int)final401.StatusCode).IsEqualTo(401);
-            await Assert.That(await final401.Content.ReadAsStringAsync(ct)).IsEqualTo("""{"error":"replay-401"}""");
+            await AssertUnauthorizedAsync(dispatcher, source, body, """{"error":"replay-401"}""", ct);
             await Assert.That(exchanges).IsEqualTo(3);
             await Assert.That(chatCalls).IsEqualTo(4);
         }
@@ -428,20 +427,20 @@ public sealed class CopilotTokenLifecycleTests
         await using (source)
         {
             await source.InitializeAsync(ct);
-            var dispatcher = new UpstreamDispatcher(sp.GetRequiredService<IHttpClientFactory>(), CopilotHeaders.FallbackEditorVersion);
+            var dispatcher = new UpstreamDispatcher(sp.GetRequiredService<IHttpClientFactory>(), CopilotHeaders.FallbackEditorVersion, clock);
 
-            using HttpResponseMessage r1 = await dispatcher.PostAsync(source, "chat/completions", "{}"u8.ToArray(), ct);
-            await Assert.That((int)r1.StatusCode).IsEqualTo(200);
+            await using UpstreamExchange r1 = await dispatcher.PostAsync(source, "chat/completions", "{}"u8.ToArray(), ct);
+            await Assert.That((int)r1.Response.StatusCode).IsEqualTo(200);
             await Assert.That(exchanges).IsEqualTo(2);
 
             clock.Advance(withinCooldownAdvance);
-            using HttpResponseMessage r2 = await dispatcher.PostAsync(source, "chat/completions", "{}"u8.ToArray(), ct);
-            await Assert.That((int)r2.StatusCode).IsEqualTo(200);
+            await using UpstreamExchange r2 = await dispatcher.PostAsync(source, "chat/completions", "{}"u8.ToArray(), ct);
+            await Assert.That((int)r2.Response.StatusCode).IsEqualTo(200);
             await Assert.That(exchanges).IsEqualTo(2);
 
             clock.Advance(cooldownExpiryAdvance);
-            using HttpResponseMessage r3 = await dispatcher.PostAsync(source, "chat/completions", "{}"u8.ToArray(), ct);
-            await Assert.That((int)r3.StatusCode).IsEqualTo(200);
+            await using UpstreamExchange r3 = await dispatcher.PostAsync(source, "chat/completions", "{}"u8.ToArray(), ct);
+            await Assert.That((int)r3.Response.StatusCode).IsEqualTo(200);
             await Assert.That(exchanges).IsEqualTo(3);
             await Assert.That((await source.GetBearerAsync(ct)).Token).IsEqualTo("mock-copilot-token-0003");
         }
@@ -504,22 +503,24 @@ public sealed class CopilotTokenLifecycleTests
         await using (source)
         {
             await source.InitializeAsync(CancellationToken.None);
-            var dispatcher = new UpstreamDispatcher(sp.GetRequiredService<IHttpClientFactory>(), CopilotHeaders.FallbackEditorVersion);
+            var dispatcher = new UpstreamDispatcher(sp.GetRequiredService<IHttpClientFactory>(), CopilotHeaders.FallbackEditorVersion, clock);
             byte[] body = "{}"u8.ToArray();
 
-            Task<HttpResponseMessage[]> allTasks = Task.WhenAll(
-                Enumerable.Range(0, 10).Select(_ => dispatcher.PostAsync(source, "chat/completions", body, CancellationToken.None)));
+            Task<UpstreamExchange[]> allTasks = Task.WhenAll(
+                Enumerable.Range(0, 10).Select(_ => dispatcher.PostAsync(source, "chat/completions", body, ct)));
 
             // Deterministically wait until all 10 callers have entered RefreshOnDemandCoreAsync while the single refresh is in flight.
             await allTenInRefresh.Task.WaitAsync(ct);
             refreshGate.TrySetResult();
 
-            HttpResponseMessage[] responses = await allTasks;
+            UpstreamExchange[] exchangesCompleted = await allTasks;
 
-            foreach (HttpResponseMessage r in responses)
+            foreach (UpstreamExchange exchange in exchangesCompleted)
             {
-                await Assert.That((int)r.StatusCode).IsEqualTo(200);
-                r.Dispose();
+                await using (exchange)
+                {
+                    await Assert.That((int)exchange.Response.StatusCode).IsEqualTo(200);
+                }
             }
 
             await Assert.That(exchanges).IsEqualTo(2);
@@ -561,12 +562,9 @@ public sealed class CopilotTokenLifecycleTests
         await using (source)
         {
             await source.InitializeAsync(CancellationToken.None);
-            var dispatcher = new UpstreamDispatcher(sp.GetRequiredService<IHttpClientFactory>(), CopilotHeaders.FallbackEditorVersion);
+            var dispatcher = new UpstreamDispatcher(sp.GetRequiredService<IHttpClientFactory>(), CopilotHeaders.FallbackEditorVersion, clock);
 
-            using HttpResponseMessage response = await dispatcher.PostAsync(source, "chat/completions", "{}"u8.ToArray(), CancellationToken.None);
-            string body = await response.Content.ReadAsStringAsync(ct);
-            await Assert.That((int)response.StatusCode).IsEqualTo(401);
-            await Assert.That(body).IsEqualTo("""{"original":"401-body"}""");
+            await AssertUnauthorizedAsync(dispatcher, source, "{}"u8.ToArray(), """{"original":"401-body"}""", ct);
             await Assert.That(exchanges).IsEqualTo(2);
             await Assert.That(chatCalls).IsEqualTo(1);
         }
@@ -634,12 +632,10 @@ public sealed class CopilotTokenLifecycleTests
             await source.InitializeAsync(ct);
             await clock.WaitForTimerAsync(TimeSpan.FromSeconds(30), exchange1Sequence);
 
-            var dispatcher = new UpstreamDispatcher(sp.GetRequiredService<IHttpClientFactory>(), CopilotHeaders.FallbackEditorVersion);
+            var dispatcher = new UpstreamDispatcher(sp.GetRequiredService<IHttpClientFactory>(), CopilotHeaders.FallbackEditorVersion, clock);
             clock.Advance(TimeSpan.FromSeconds(26));
 
-            using HttpResponseMessage first = await dispatcher.PostAsync(source, "chat/completions", "{}"u8.ToArray(), ct);
-            await Assert.That((int)first.StatusCode).IsEqualTo(401);
-            await Assert.That(await first.Content.ReadAsStringAsync(ct)).IsEqualTo("""{"original":"first-401"}""");
+            await AssertUnauthorizedAsync(dispatcher, source, "{}"u8.ToArray(), """{"original":"first-401"}""", ct);
             await Assert.That(Volatile.Read(ref exchanges)).IsEqualTo(2);
 
             clock.Advance(TimeSpan.FromSeconds(4));
@@ -647,9 +643,7 @@ public sealed class CopilotTokenLifecycleTests
             await WaitUntilAsync(async () => (await source.GetBearerAsync(ct)).Token == "mock-copilot-token-0003", ct);
             await Assert.That(Volatile.Read(ref exchanges)).IsEqualTo(3);
 
-            using HttpResponseMessage second = await dispatcher.PostAsync(source, "chat/completions", "{}"u8.ToArray(), ct);
-            await Assert.That((int)second.StatusCode).IsEqualTo(401);
-            await Assert.That(await second.Content.ReadAsStringAsync(ct)).IsEqualTo("""{"original":"second-401"}""");
+            await AssertUnauthorizedAsync(dispatcher, source, "{}"u8.ToArray(), """{"original":"second-401"}""", ct);
             await Assert.That(Volatile.Read(ref chatCalls)).IsEqualTo(2);
             await Assert.That(Volatile.Read(ref exchanges)).IsEqualTo(3);
         }
@@ -664,7 +658,7 @@ public sealed class CopilotTokenLifecycleTests
         var services = new ServiceCollection();
         CopilotHttpClientSetup.AddCopilotClient(services, () => handler);
         await using ServiceProvider sp = services.BuildServiceProvider();
-        var dispatcher = new UpstreamDispatcher(sp.GetRequiredService<IHttpClientFactory>(), CopilotHeaders.FallbackEditorVersion);
+        var dispatcher = new UpstreamDispatcher(sp.GetRequiredService<IHttpClientFactory>(), CopilotHeaders.FallbackEditorVersion, new FakeTimeProvider());
 
         await Assert.That(() => dispatcher.PostAsync(
                 new ThrowingRefreshBearerSource(),
@@ -673,6 +667,26 @@ public sealed class CopilotTokenLifecycleTests
                 ct))
             .Throws<InvalidOperationException>();
         await Assert.That(content.IsDisposed).IsTrue();
+    }
+
+    private static async Task AssertUnauthorizedAsync(
+        UpstreamDispatcher dispatcher,
+        IUpstreamBearerSource source,
+        byte[] body,
+        string expectedMessage,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            await using UpstreamExchange exchange = await dispatcher.PostAsync(source, "chat/completions", body, cancellationToken);
+            throw new InvalidOperationException($"Expected terminal 401, got {exchange.Response.StatusCode}.");
+        }
+        catch (UpstreamFailureException failure)
+        {
+            await Assert.That(failure.StatusCode).IsEqualTo(401);
+            using JsonDocument payload = JsonDocument.Parse(failure.Body);
+            await Assert.That(payload.RootElement.GetProperty("error").GetProperty("message").GetString()).IsEqualTo(expectedMessage);
+        }
     }
 
     private static (CopilotBearerSource Source, ServiceProvider Provider) CreateSource(

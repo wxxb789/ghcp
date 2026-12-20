@@ -1,4 +1,5 @@
 using System.Buffers;
+using System.Diagnostics.CodeAnalysis;
 using System.IO.Pipelines;
 using System.Text;
 using Ghcp.Kernel.JsonRewrite;
@@ -10,6 +11,8 @@ namespace Ghcp.Features.CopilotChatWire;
 /// <summary>Response handling for the chat passthrough-patched tier (canonical-ir.md section 5, section E).</summary>
 public sealed class CopilotChatResponseShaper
 {
+    private static readonly StreamPipeReaderOptions UpstreamReaderOptions = new(leaveOpen: true);
+
     public static async Task<bool> WriteNonStreamAsync(
         HttpResponse response,
         ReadOnlyMemory<byte> upstreamBody,
@@ -17,35 +20,57 @@ public sealed class CopilotChatResponseShaper
     {
         ArgumentNullException.ThrowIfNull(response);
 
+        if (!TryShapeNonStream(upstreamBody, out ReadOnlyMemory<byte> body, out string? error))
+        {
+            await WriteErrorAsync(response, error, cancellationToken);
+            return false;
+        }
+
+        response.StatusCode = 200;
+        response.ContentType = "application/json";
+        await response.Body.WriteAsync(body, cancellationToken);
+        return true;
+    }
+
+    internal static bool TryShapeNonStream(
+        ReadOnlyMemory<byte> upstreamBody,
+        out ReadOnlyMemory<byte> body,
+        [NotNullWhen(false)] out string? error)
+    {
         JsonRewriteParseResult parsed = JsonRewriteParser.Parse(upstreamBody, rejectDuplicateKeys: false);
+        body = default;
         if (!parsed.Success)
         {
-            await WriteErrorAsync(response, "upstream response body is not valid JSON", cancellationToken);
+            error = "upstream response body is not valid JSON";
             return false;
         }
 
         if (!CopilotChatFrameProjection.TryValidateNonStream(parsed.Root!, out string reason))
         {
-            await WriteErrorAsync(response, reason, cancellationToken);
+            error = reason;
             return false;
         }
 
-        JsonRewriteResult rewritten = JsonStreamRewriter.RewriteDocument(
+        body = JsonStreamRewriter.RewriteDocument(
             parsed.Root!,
             upstreamBody,
             parsed.HadBom,
-            CopilotChatFrameProjection.NonStreamOps());
-
-        response.StatusCode = 200;
-        response.ContentType = "application/json";
-        await response.Body.WriteAsync(rewritten.Body, cancellationToken);
+            CopilotChatFrameProjection.NonStreamOps()).Body;
+        error = null;
         return true;
     }
 
-    public static async Task<bool> WriteStreamAsync(
+    public static Task<bool> WriteStreamAsync(
         HttpResponse response,
         Stream upstreamStream,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken) =>
+        WriteStreamAsync(response, upstreamStream, rewriteData: null, cancellationToken);
+
+    internal static async Task<bool> WriteStreamAsync(
+        HttpResponse response,
+        Stream upstreamStream,
+        Func<ReadOnlyMemory<byte>, ReadOnlyMemory<byte>>? rewriteData,
+        CancellationToken upstreamToken)
     {
         ArgumentNullException.ThrowIfNull(response);
         ArgumentNullException.ThrowIfNull(upstreamStream);
@@ -54,7 +79,8 @@ public sealed class CopilotChatResponseShaper
         response.ContentType = "text/event-stream";
         response.Headers.CacheControl = "no-cache";
 
-        PipeReader reader = PipeReader.Create(upstreamStream);
+        CancellationToken clientAbort = response.HttpContext.RequestAborted;
+        PipeReader reader = PipeReader.Create(upstreamStream, UpstreamReaderOptions);
         var frameReader = new SseFrameReader();
         using var projection = new CopilotChatStreamProjection();
         PipeWriter writer = response.BodyWriter;
@@ -64,7 +90,14 @@ public sealed class CopilotChatResponseShaper
         {
             while (true)
             {
-                ReadResult result = await reader.ReadAsync(cancellationToken);
+                ReadResult result = await reader.ReadAsync(upstreamToken);
+                if (result.IsCanceled || clientAbort.IsCancellationRequested)
+                {
+                    reader.AdvanceTo(result.Buffer.Start, result.Buffer.End);
+                    upstreamToken.ThrowIfCancellationRequested();
+                    break;
+                }
+
                 ReadOnlySequence<byte> buffer = result.Buffer;
                 bool wroteFrame = false;
                 SequencePosition consumedPosition;
@@ -84,7 +117,7 @@ public sealed class CopilotChatResponseShaper
                             break;
                         }
 
-                        WriteFrame(writer, frame, data.Span);
+                        WriteFrame(writer, frame, (rewriteData?.Invoke(data) ?? data).Span);
                         wroteFrame = true;
                     }
 
@@ -95,7 +128,12 @@ public sealed class CopilotChatResponseShaper
 
                 if (wroteFrame)
                 {
-                    await writer.FlushAsync(cancellationToken);
+                    FlushResult flush = await writer.FlushAsync(clientAbort);
+                    if (flush.IsCanceled || flush.IsCompleted)
+                    {
+                        upstreamToken.ThrowIfCancellationRequested();
+                        break;
+                    }
                 }
 
                 if (unprojectable || result.IsCompleted)
@@ -103,10 +141,12 @@ public sealed class CopilotChatResponseShaper
                     break;
                 }
 
-                if (response.HttpContext.RequestAborted.IsCancellationRequested)
+                if (clientAbort.IsCancellationRequested)
                 {
                     break;
                 }
+
+                upstreamToken.ThrowIfCancellationRequested();
             }
         }
         finally
@@ -145,7 +185,7 @@ public sealed class CopilotChatResponseShaper
         writer.Advance(length);
     }
 
-    private static Task WriteErrorAsync(HttpResponse response, string reason, CancellationToken cancellationToken)
+    internal static Task WriteErrorAsync(HttpResponse response, string reason, CancellationToken cancellationToken)
     {
         byte[] body = ProxyErrorBody.Encode(reason, "error");
         response.StatusCode = 500;

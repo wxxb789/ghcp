@@ -171,7 +171,7 @@ public sealed class EditorVersionResolverTests
         var clock = new TimerObservingFakeTimeProvider();
         var handler = new EditorVersionDelegateHandler(async (_, cancellationToken) =>
         {
-            await Task.Delay(Timeout.Infinite, cancellationToken);
+            await Task.Delay(Timeout.InfiniteTimeSpan, clock, cancellationToken);
             throw new InvalidOperationException("unreachable");
         });
         var resolver = CreateResolver(

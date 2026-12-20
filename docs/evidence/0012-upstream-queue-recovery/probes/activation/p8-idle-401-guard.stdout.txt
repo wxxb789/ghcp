@@ -1,0 +1,47 @@
+{
+ "b401then429": {
+  "status": 200,
+  "body": "{\"id\":\"x\",\"object\":\"chat.completion\",\"model\":\"gpt-4.1\",\"choices\":[]}",
+  "calls": [
+   "POST api.githubcopilot.com/chat/completions",
+   "GET api.github.com/copilot_internal/v2/token",
+   "POST api.githubcopilot.com/chat/completions",
+   "POST api.githubcopilot.com/chat/completions"
+  ],
+  "leftover": 0
+ },
+ "b429then401": {
+  "status": 200,
+  "body": "",
+  "calls": [
+   "POST api.githubcopilot.com/chat/completions",
+   "POST api.githubcopilot.com/chat/completions",
+   "POST api.githubcopilot.com/chat/completions"
+  ],
+  "leftover": 1
+ },
+ "cGuardOrder": {
+  "invalidFirst": 400,
+  "validSecond": 429,
+  "validSecondBody": "{\"error\":{\"message\":\"Rate limit exceeded\",\"type\":\"rate_limit_error\"}}",
+  "unknownPath": 404,
+  "wrongMethod": 404,
+  "upstream": 0
+ },
+ "aIdle": {
+  "embeddings": {
+   "label": "embeddings",
+   "error": "AbortError:20",
+   "ms": 20002
+  },
+  "chat": {
+   "label": "chat",
+   "error": "AbortError:20",
+   "ms": 20002
+  },
+  "upstream": [
+   "POST api.githubcopilot.com/embeddings",
+   "POST api.githubcopilot.com/chat/completions"
+  ]
+ }
+}

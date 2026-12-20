@@ -185,7 +185,8 @@ public sealed class ResponsesParityTests
             await using Stream stream = await response.Content.ReadAsStreamAsync(ct);
             var collected = new MemoryStream();
             var buffer = new byte[4096];
-            int read = await stream.ReadAsync(buffer, 0, buffer.Length, ct).WaitAsync(TimeSpan.FromSeconds(5), ct);
+            int read = await stream.ReadAsync(buffer, 0, buffer.Length, ct)
+                .WaitAsync(TimeSpan.FromSeconds(5), TimeProvider.System, ct);
             await Assert.That(read).IsGreaterThan(0);
             collected.Write(buffer, 0, read);
             app.Gate.Release();
