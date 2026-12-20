@@ -1,5 +1,4 @@
 using System.Text.Json;
-using System.Text.RegularExpressions;
 using Ghcp.Kernel.JsonText;
 
 namespace Ghcp.Features.GhcpConfiguration;
@@ -8,7 +7,7 @@ namespace Ghcp.Features.GhcpConfiguration;
 /// ghc-proxy's m365EndpointSchema: https on a Microsoft-owned host, no credentials, query or fragment,
 /// trailing slashes removed.
 /// </summary>
-public static partial class M365EndpointSchema
+public static class M365EndpointSchema
 {
     private const string Requirement =
         "M365 endpoints must use HTTPS on a Microsoft host without credentials, a query, or a fragment.";
@@ -45,7 +44,7 @@ public static partial class M365EndpointSchema
             throw new ConfigFieldException(Requirement);
         }
 
-        return new Uri(TrailingSlashes().Replace(trimmed, string.Empty), UriKind.Absolute);
+        return new Uri(RemoveTrailingSlashes(trimmed), UriKind.Absolute);
     }
 
     public static bool IsTrustedHost(string hostname)
@@ -68,6 +67,13 @@ public static partial class M365EndpointSchema
         return false;
     }
 
-    [GeneratedRegex(@"/+$", RegexOptions.CultureInvariant)]
-    private static partial Regex TrailingSlashes();
+    internal static string RemoveTrailingSlashes(string value)
+    {
+        if (value.Length > 0 && value[^1] == '\n')
+        {
+            return value[..^1].TrimEnd('/') + "\n";
+        }
+
+        return value.TrimEnd('/');
+    }
 }

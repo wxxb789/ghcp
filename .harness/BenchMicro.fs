@@ -3,6 +3,7 @@ namespace Ghcp.Harness
 module BenchMicro =
 
     open System
+    open System.IO
 
     let private project = "bench/Ghcp.Benchmarks/Ghcp.Benchmarks.csproj"
 
@@ -57,4 +58,22 @@ module BenchMicro =
             if not (String.IsNullOrEmpty result.Stderr) then
                 Console.Error.Write result.Stderr
 
-            result.ExitCode
+            if
+                result.ExitCode = 0
+                && filter.IsSome
+                && not (String.IsNullOrWhiteSpace filter.Value)
+            then
+                let resultsDirectory = Path.Combine(root, "BenchmarkDotNet.Artifacts", "results")
+                let hasReport =
+                    Directory.Exists resultsDirectory
+                    && (Directory.EnumerateFiles(resultsDirectory, "*-report-full-compressed.json", SearchOption.AllDirectories)
+                        |> Seq.isEmpty
+                        |> not)
+
+                if not hasReport then
+                    Console.Out.WriteLine(sprintf "0 cases matched filter '%s'" filter.Value)
+                    1
+                else
+                    result.ExitCode
+            else
+                result.ExitCode

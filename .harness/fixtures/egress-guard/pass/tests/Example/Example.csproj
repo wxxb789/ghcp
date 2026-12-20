@@ -6,7 +6,7 @@
 
   <ItemGroup>
     <PackageReference Include="TUnit" />
-    <ProjectReference Include="..\..\..\Ghcp.TestEgress\Ghcp.TestEgress.csproj" />
+    <ProjectReference Include="..\Ghcp.TestEgress\Ghcp.TestEgress.csproj" />
   </ItemGroup>
 
 </Project>

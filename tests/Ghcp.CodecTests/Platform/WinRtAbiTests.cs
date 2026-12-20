@@ -78,6 +78,7 @@ public sealed class WinRtAbiTests
         }
     }
 
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("ApiDesign", "RS0030", Justification = "temporary until 0002f: WinRT interop header parse moves to ast-grep")]
     private static (Guid Iid, int WithoutAccount, int WithAccount) ReadInterop(string header)
     {
         string iid = Regex.Match(header,
@@ -112,9 +113,9 @@ public sealed class WinRtAbiTests
     private static string RuntimeClass(MetadataReader reader, string name)
     {
         TypeDefinition type = Find(reader, name);
-        InterfaceImplementation @default = type.GetInterfaceImplementations().Select(reader.GetInterfaceImplementation)
+        InterfaceImplementation implementationDefault = type.GetInterfaceImplementations().Select(reader.GetInterfaceImplementation)
             .Single(implementation => implementation.GetCustomAttributes().Any(handle => AttributeName(reader, handle) == "DefaultAttribute"));
-        EntityHandle interfaceHandle = @default.Interface;
+        EntityHandle interfaceHandle = implementationDefault.Interface;
         TypeDefinition contract = interfaceHandle.Kind == HandleKind.TypeDefinition
             ? reader.GetTypeDefinition((TypeDefinitionHandle)interfaceHandle)
             : Find(reader, reader.GetString(reader.GetTypeReference((TypeReferenceHandle)interfaceHandle).Name));

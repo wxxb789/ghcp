@@ -13,7 +13,6 @@ module SelfTest =
         { Case: string
           Passed: bool
           Detail: string }
-
     let private fixtureRoot (root: string) (guard: string) (case: string) : string =
         Path.Combine(root, ".harness", "fixtures", guard, case)
 
@@ -22,21 +21,17 @@ module SelfTest =
             "0 findings"
         else
             String.Join(", ", rules |> List.distinct)
-
     /// LocGuard only needs line counts, so its size fixtures are generated instead of committed.
     let private createLocFixtures () : string =
         let tree = Path.Combine(Path.GetTempPath(), "ghcp-selftest-" + Guid.NewGuid().ToString("N"))
-
         let write (relative: string) (lines: int) (prefix: string) =
             let path = Path.Combine(tree, relative)
             Directory.CreateDirectory(Repo.parentDirectory path) |> ignore
             File.WriteAllText(path, String.init lines (fun index -> sprintf "// %s line %04d\n" prefix (index + 1)))
-
         let ratchet (relative: string) (entries: string list) =
             let path = Path.Combine(tree, relative)
             Directory.CreateDirectory(Repo.parentDirectory path) |> ignore
             File.WriteAllText(path, String.concat "" entries)
-
         write "pass/src/Big.cs" 1000 "loc-guard fixture big"
         write "pass/src/Ratcheted.cs" 840 "loc-guard fixture ratcheted"
         write "pass/src/Small.cs" 5 "loc-guard fixture small"
@@ -45,7 +40,6 @@ module SelfTest =
         write "fail-ratchet/src/Grow.cs" 821 "loc-guard fixture grow"
         ratchet "fail-ratchet/.harness/loc-ratchet.txt" [ "src/Grow.cs\t820\n" ]
         tree
-
     /// Guard -> failing fixture case -> the rule id that case must produce.
     let private guardExpectations : (string * string * string) list =
         [ "platform-guard", "fail-os-check", "R9.os-check-outside-platform"
@@ -121,8 +115,17 @@ module SelfTest =
           "secret-log-guard", "fail-const-other-class", "SECRETLOG.banned-placeholder"
           "secret-log-guard", "fail-access-tokens", "SECRETLOG.banned-placeholder"
           "secret-log-guard", "fail-authorization-bytes", "SECRETLOG.banned-placeholder"
-          "secret-log-guard", "fail-prompt", "SECRETLOG.banned-placeholder" ]
-
+          "banned-api", "regex-ctor", "RS0030"
+          "banned-api", "generated-regex", "RS0030"
+          "banned-api", "char-isdigit", "RS0030"
+          "banned-api", "log-extension", "RS0030"
+          "banned", "suppression-pragma", "BANNED.suppression"
+          "banned", "suppression-assembly", "BANNED.suppression"
+          "banned", "suppression-editorconfig", "BANNED.suppression"
+          "banned", "suppression-nowarn", "BANNED.suppression"
+          "banned", "justification-missing", "BANNED.justification"
+          "banned", "symbols-unresolved", "BANNED.symbols"
+          "banned", "symbols-removed", "BANNED.symbols" ]
     let private kindName (kind: DeclarationKind) : string =
         match kind with
         | Class -> "class"
@@ -133,7 +136,6 @@ module SelfTest =
         | RecordClass -> "record-class"
         | RecordStruct -> "record-struct"
         | Delegate -> "delegate"
-
     /// `namespace <name>` plus one `Name<TAB>kind<TAB>top|nested<TAB>partial|plain` line per declaration.
     let private describe (declarations: FileDeclarations) : string list =
         [ yield "namespace " + defaultArg declarations.Namespace "-"
@@ -151,7 +153,6 @@ module SelfTest =
         let directory = fixtureRoot root "scanner" ""
         let mismatches = ResizeArray<string>()
         let mutable files = 0
-
         for file in Directory.EnumerateFiles(directory, "*.cs") |> Seq.sortBy Path.GetFileName do
             files <- files + 1
             let expected = File.ReadAllLines(Path.ChangeExtension(file, ".expected")) |> List.ofArray
@@ -667,22 +668,16 @@ module SelfTest =
 
             let locPass = locRules "pass"
             record "loc.pass" locPass.IsEmpty (formatRules locPass)
-
             let locCap = locRules "fail-cap"
             record "loc.cap" (List.contains "LOC.cap" locCap) (formatRules locCap)
-
             let locRatchet = locRules "fail-ratchet"
             record "loc.ratchet-grow" (List.contains "LOC.ratchet-grow" locRatchet) (formatRules locRatchet)
-
             let namingPass = namingRules "pass"
             record "naming.pass" namingPass.IsEmpty (formatRules namingPass)
-
             let duplicate = namingRules "fail-duplicate"
             record "naming.duplicate-type" (List.contains "R2.duplicate-type" duplicate) (formatRules duplicate)
-
             let suffix = namingRules "fail-suffix"
             record "naming.banned-suffix" (List.contains "R3.banned-suffix" suffix) (formatRules suffix)
-
             let folder = namingRules "fail-folder"
             record "naming.banned-folder" (List.contains "R4.banned-folder" folder) (formatRules folder)
 
@@ -787,6 +782,14 @@ module SelfTest =
             for caseName, passed, detail in evidenceExtraCases root do
                 record caseName passed detail
 
+            for caseName, passed, detail in SelfTestMore.cases root do
+                record caseName passed detail
+
+            for caseName, passed, detail in SelfTestScrape.cases root do
+                record caseName passed detail
+
+            for caseName, passed, detail in SelfTestHost.cases root do
+                record caseName passed detail
             for caseName, passed, detail in evidenceCases do record caseName passed detail
 
             let lines = Repo.lineCount (Path.Combine(root, "build.fsx"))

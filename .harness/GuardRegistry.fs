@@ -23,13 +23,21 @@ module GuardRegistry =
           "secret-log-guard"
           "trust-guard"
           "egress-guard"
-          "evidence-guard" ]
+          "evidence-guard"
+          "scrape-guard"
+          "banned-api" ]
 
     let private ofNaming (rule: string) (path: string) (line: int) (message: string) : GuardFinding =
         { Rule = rule
           Path = path
           Line = line
           Message = message }
+
+    let private ofHost (finding: HostFinding) : GuardFinding =
+        { Rule = finding.Rule
+          Path = finding.Path
+          Line = finding.Line
+          Message = finding.Message }
 
     let scan (root: string) (guard: string) : GuardFinding list =
         match guard with
@@ -40,8 +48,8 @@ module GuardRegistry =
             NamingGuard.scan root
             |> List.map (fun finding -> ofNaming finding.Rule finding.Path finding.Line finding.Message)
         | "platform-guard" ->
-            PlatformGuard.scan root
-            |> List.map (fun finding -> ofNaming finding.Rule finding.Path finding.Line finding.Message)
+            AnalyzerHost.scan root "platform-guard"
+            |> List.map ofHost
         | "slice-deps-guard" ->
             SliceDepsGuard.scan root
             |> List.map (fun finding -> ofNaming finding.Rule finding.Path finding.Line finding.Message)
@@ -55,17 +63,19 @@ module GuardRegistry =
             LockfileGuard.scan root
             |> List.map (fun finding -> ofNaming finding.Rule finding.Path finding.Line finding.Message)
         | "dependency-guard" ->
-            DependencyGuard.scan root
-            |> List.map (fun finding -> ofNaming finding.Rule finding.Path finding.Line finding.Message)
+            AnalyzerHost.scan root "dependency-guard" |> List.map ofHost
         | "secret-log-guard" ->
-            SecretLogGuard.scan root
-            |> List.map (fun finding -> ofNaming finding.Rule finding.Path finding.Line finding.Message)
+            AnalyzerHost.scan root "secret-log-guard" |> List.map ofHost
         | "trust-guard" ->
-            TrustGuard.scan root
-            |> List.map (fun finding -> ofNaming finding.Rule finding.Path finding.Line finding.Message)
+            AnalyzerHost.scan root "trust-guard" |> List.map ofHost
         | "egress-guard" ->
             EgressGuard.scan root
             |> List.map (fun finding -> ofNaming finding.Rule finding.Path finding.Line finding.Message)
+        | "scrape-guard" ->
+            AnalyzerHost.scan root "scrape-guard" |> List.map ofHost
+        | "banned"
+        | "banned-api" ->
+            AnalyzerHost.scan root guard |> List.map ofHost
         | "evidence-guard" ->
             EvidenceGuard.scan root
             |> List.map (fun finding -> ofNaming finding.Rule finding.Path finding.Line finding.Message)
@@ -76,8 +86,14 @@ module GuardRegistry =
         match guard with
         | "loc-guard" -> sprintf "%d source files" (LocGuard.enumerateSourceFiles root |> List.length)
         | "naming-guard" -> sprintf "%d C# files" (NamingGuard.projectFiles root |> List.length)
-        | "trust-guard" -> sprintf "%d C# files" (TrustGuard.sourceFiles root |> List.length)
+        | "trust-guard" -> AnalyzerHost.summary root "trust-guard"
+        | "platform-guard" -> AnalyzerHost.summary root "platform-guard"
+        | "secret-log-guard" -> AnalyzerHost.summary root "secret-log-guard"
+        | "dependency-guard" -> AnalyzerHost.summary root "dependency-guard"
         | "egress-guard" -> sprintf "%d files under tests/" (Repo.enumerateSourceFiles root [ "tests" ] [ ".csproj" ] |> List.length)
+        | "scrape-guard" -> "F# harness sources"
+        | "banned"
+        | "banned-api" -> "banned API suppressions and symbols"
         | "evidence-guard" -> EvidenceGuard.summary root
         | _ -> ""
 

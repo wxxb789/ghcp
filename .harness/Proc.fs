@@ -19,12 +19,7 @@ module Proc =
     let private pipeDrainTimeout = TimeSpan.FromSeconds 5.0
     let private utf8 = UTF8Encoding(false)
 
-    type ProcessResult =
-        { ExitCode: int
-          Stdout: string
-          Stderr: string
-          TimedOut: bool
-          Truncated: bool }
+    type ProcessResult = ProcCapture
 
     type ChildProcess =
         { Name: string
@@ -295,11 +290,7 @@ module Proc =
             let stdout, outTrunc = drainCaptured stdoutTask
             let stderr, errTrunc = drainCaptured stderrTask
 
-            { ExitCode = -1
-              Stdout = stdout
-              Stderr = stderr
-              TimedOut = true
-              Truncated = outTrunc || errTrunc }
+            ProcCapture.create -1 stdout stderr true (outTrunc || errTrunc)
         else
             let drained =
                 try
@@ -316,11 +307,7 @@ module Proc =
             let stdout, outTrunc = drainCaptured stdoutTask
             let stderr, errTrunc = drainCaptured stderrTask
 
-            { ExitCode = proc.ExitCode
-              Stdout = stdout
-              Stderr = stderr
-              TimedOut = false
-              Truncated = outTrunc || errTrunc }
+            ProcCapture.create proc.ExitCode stdout stderr false (outTrunc || errTrunc)
 
     let runCaptureBounded
         (maxCaptureBytes: int)

@@ -1,0 +1,6 @@
+{
+  "schema": 1,
+  "status": "not-recorded",
+  "reason": "D11 requires a base worktree scan from a committed base; this worktree is intentionally uncommitted and no old/new pair was fabricated.",
+  "new_findings": "see self-test-head.json"
+}

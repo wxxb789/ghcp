@@ -51,7 +51,11 @@ bench macro|compare|report|...                      see docs/design/performance.
 - Upstream requests use only the latest protocol field names (Chat `max_completion_tokens`, never
   `max_tokens`); deprecated inbound fields are upgraded, never rejected for being old
   (`deprecated-field-guard`). No GPT-5-only shims (design.md decisions 15, 16).
-- Automation is F# only (`build.fsx` <= 30 LOC + `.harness/*.fs`). No `.sh`, `.ps1`, `.mjs`, `.js`.
+- Every guard, checker and verification step uses a real parser or analyzer; no regex or string
+  scraping outside the typed primitives list. `scrape-guard` enforces this; see
+  [docs/design/harness-and-ci.md#parser-rule](docs/design/harness-and-ci.md#parser-rule).
+- Automation is F# only (`build.fsx` <= 30 LOC + `.harness/*.fs` + `.harness/analyzers/*.fs`). No
+  `.sh`, `.ps1`, `.mjs`, `.js`.
 - Packages: central versions in `Directory.Packages.props`, lockfiles committed, nuget.org only.
   Prefer BCL; new packages need a row in `docs/design/aot-and-dependencies.md`.
 - A host that cannot reach `api.nuget.org` passes a local, git-ignored NuGet config with the V2 endpoint

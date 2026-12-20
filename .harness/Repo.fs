@@ -67,18 +67,17 @@ module Repo =
         |> Seq.sort
         |> Seq.toList
 
+    /// The same selection as `enumerateSourceFiles`, as nominal repository paths for `PathText`.
+    let enumeratePaths (root: string) (areas: string list) (extensions: string list) : RepoPath list =
+        enumerateSourceFiles root areas extensions |> List.map RepoPath.wrap
+
     let lineCount (path: string) : int =
-        let text = File.ReadAllText path
-        let mutable count = 0
+        let pieces = (File.ReadAllText path).Split([| '\n' |], StringSplitOptions.None)
 
-        for character in text do
-            if character = '\n' then
-                count <- count + 1
-
-        if text.Length > 0 && not (text.EndsWith('\n')) then
-            count + 1
+        if pieces.Length > 0 && String.IsNullOrEmpty(pieces.[pieces.Length - 1]) then
+            pieces.Length - 1
         else
-            count
+            pieces.Length
 
     /// The directory containing a path. Fails for a filesystem root, where `Path.GetDirectoryName` is null.
     let parentDirectory (path: string) : string =

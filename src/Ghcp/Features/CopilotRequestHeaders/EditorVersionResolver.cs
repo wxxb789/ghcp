@@ -1,6 +1,5 @@
 using System.Text;
 using System.Text.Json;
-using System.Text.RegularExpressions;
 using Ghcp.Features.GhcpConfiguration;
 using Ghcp.Features.UpstreamDispatch;
 using Ghcp.Platform;
@@ -13,7 +12,7 @@ namespace Ghcp.Features.CopilotRequestHeaders;
 /// which wins over <see cref="CopilotHeaders.FallbackEditorVersion"/>. The result is resolved once per
 /// process (a single flight: concurrent first callers share one probe pair).
 /// </summary>
-public sealed partial class EditorVersionResolver
+public sealed class EditorVersionResolver
 {
     public static readonly TimeSpan RemoteDeadline = TimeSpan.FromSeconds(5);
 
@@ -73,10 +72,77 @@ public sealed partial class EditorVersionResolver
         foreach (string line in standardOutput.Split('\n'))
         {
             string trimmed = line.Trim();
-            if (SemverRegex().IsMatch(trimmed))
+            if (IsSemver(trimmed))
             {
                 return trimmed;
             }
+        }
+
+        return null;
+    }
+
+    internal static bool IsSemver(string value)
+    {
+        ReadOnlySpan<char> span = value;
+        if (span.Length > 0 && span[^1] == '\n')
+        {
+            span = span[..^1];
+        }
+
+        int index = 0;
+        for (int run = 0; run < 3; run++)
+        {
+            int start = index;
+            while (index < span.Length && char.IsAsciiDigit(span[index]))
+            {
+                index++;
+            }
+
+            if (index == start)
+            {
+                return false;
+            }
+
+            if (run < 2)
+            {
+                if (index >= span.Length || span[index] != '.')
+                {
+                    return false;
+                }
+
+                index++;
+            }
+        }
+
+        return index == span.Length;
+    }
+
+    internal static string? ExtractPkgver(string body)
+    {
+        ArgumentNullException.ThrowIfNull(body);
+
+        int position = 0;
+        while (position <= body.Length - 7)
+        {
+            int index = body.IndexOf("pkgver=", position, StringComparison.Ordinal);
+            if (index < 0)
+            {
+                return null;
+            }
+
+            int start = index + 7;
+            int end = start;
+            while (end < body.Length && (char.IsAsciiDigit(body[end]) || body[end] == '.'))
+            {
+                end++;
+            }
+
+            if (end > start)
+            {
+                return body[start..end];
+            }
+
+            position = index + 1;
         }
 
         return null;
@@ -106,8 +172,7 @@ public sealed partial class EditorVersionResolver
             // ghc-proxy reads the body whatever the status (vscode-client.ts:53-73).
             byte[] body = await ReadCappedAsync(response.Content, MaximumRemoteBodyBytes, deadline.Token)
                 .ConfigureAwait(false);
-            Match match = PkgverRegex().Match(Encoding.UTF8.GetString(body));
-            return match.Success ? match.Groups[1].Value : null;
+            return ExtractPkgver(Encoding.UTF8.GetString(body));
         }
         catch (Exception)
         {
@@ -239,9 +304,4 @@ public sealed partial class EditorVersionResolver
         return collected.ToArray();
     }
 
-    [GeneratedRegex(@"pkgver=([0-9.]+)", RegexOptions.CultureInvariant)]
-    private static partial Regex PkgverRegex();
-
-    [GeneratedRegex(@"^\d+\.\d+\.\d+$", RegexOptions.CultureInvariant)]
-    private static partial Regex SemverRegex();
 }

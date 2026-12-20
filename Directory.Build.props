@@ -19,4 +19,12 @@
     <AnalysisLevel>latest-recommended</AnalysisLevel>
     <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
   </PropertyGroup>
+
+  <ItemGroup Condition="'$(MSBuildProjectExtension)' == '.csproj'">
+    <PackageReference Include="Microsoft.CodeAnalysis.BannedApiAnalyzers" PrivateAssets="all" />
+    <AdditionalFiles Include="$(MSBuildThisFileDirectory)tests/BannedSymbols.txt"
+                     Condition="Exists('$(MSBuildProjectDirectory)\..\BannedSymbols.txt')" />
+    <AdditionalFiles Include="$(MSBuildThisFileDirectory)BannedSymbols.txt"
+                     Condition="!Exists('$(MSBuildProjectDirectory)\..\BannedSymbols.txt')" />
+  </ItemGroup>
 </Project>

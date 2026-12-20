@@ -1,0 +1,177 @@
+using System.Text.Json;
+
+namespace Ghcp.CodecTests;
+
+internal static class RegexOracle
+{
+    public const string PkgverRegex = "EditorVersionResolver.PkgverRegex";
+
+    public const string SemverRegex = "EditorVersionResolver.SemverRegex";
+
+    public const string AccountRoutingNamePattern = "AccountRoutingName.Pattern";
+
+    public const string DnsHostnameDigitsOnly = "DnsHostname.DigitsOnly";
+
+    public const string DnsHostnameHexNumber = "DnsHostname.HexNumber";
+
+    public const string DnsHostnameLabel = "DnsHostname.Label";
+
+    public const string IntegerArgumentsDigitsOnly = "IntegerArguments.DigitsOnly";
+
+    public const string M365EndpointSchemaTrailingSlashes = "M365EndpointSchema.TrailingSlashes";
+
+    public const string GitHubAccountNamePattern = "GitHubAccountName.Pattern";
+
+    public const string GitHubTokenCodecBase64Pattern = "GitHubTokenCodec.Base64Pattern";
+
+    public static async Task VerifyBoolAsync(
+        string patternName,
+        Func<string, bool> validator,
+        Func<string, bool, bool>? expectedTransform = null)
+    {
+        using JsonDocument oracle = Load();
+        (string[] inputs, JsonElement expected) = ReadCases(oracle.RootElement, patternName);
+        var mismatches = new List<string>();
+        int checkedCount = 0;
+
+        for (int i = 0; i < inputs.Length; i++)
+        {
+            string input = inputs[i];
+            bool expectedValue = expected[i].GetBoolean();
+            if (expectedTransform is not null)
+            {
+                expectedValue = expectedTransform(input, expectedValue);
+            }
+
+            bool actual = validator(input);
+            checkedCount++;
+            if (actual != expectedValue)
+            {
+                mismatches.Add($"{patternName} input \"{Show(input)}\": actual {actual}, expected {expectedValue}");
+            }
+        }
+
+        await Assert.That(checkedCount).IsEqualTo(inputs.Length);
+        await Assert.That(checkedCount).IsGreaterThan(8000);
+        await Assert.That(string.Join('\n', mismatches)).IsEqualTo(string.Empty);
+    }
+
+    public static async Task VerifyGroup1Async(string patternName, Func<string, string?> validator)
+    {
+        using JsonDocument oracle = Load();
+        (string[] inputs, JsonElement expected) = ReadCases(oracle.RootElement, patternName);
+        var mismatches = new List<string>();
+        int checkedCount = 0;
+
+        for (int i = 0; i < inputs.Length; i++)
+        {
+            string input = inputs[i];
+            string? expectedValue = expected[i].ValueKind == JsonValueKind.Null
+                ? null
+                : expected[i].GetString();
+            string? actual = validator(input);
+            checkedCount++;
+            if (!string.Equals(actual, expectedValue, StringComparison.Ordinal))
+            {
+                mismatches.Add(
+                    $"{patternName} input \"{Show(input)}\": actual \"{Show(actual)}\", expected \"{Show(expectedValue)}\"");
+            }
+        }
+
+        await Assert.That(checkedCount).IsEqualTo(inputs.Length);
+        await Assert.That(checkedCount).IsGreaterThan(8000);
+        await Assert.That(string.Join('\n', mismatches)).IsEqualTo(string.Empty);
+    }
+
+    public static async Task VerifyReplacementAsync(string patternName, Func<string, string> validator)
+    {
+        using JsonDocument oracle = Load();
+        (string[] inputs, JsonElement expected) = ReadCases(oracle.RootElement, patternName);
+        var mismatches = new List<string>();
+        int checkedCount = 0;
+
+        for (int i = 0; i < inputs.Length; i++)
+        {
+            string input = inputs[i];
+            string expectedValue = expected[i].GetString()!;
+            string actual = validator(input);
+            checkedCount++;
+            if (!string.Equals(actual, expectedValue, StringComparison.Ordinal))
+            {
+                mismatches.Add(
+                    $"{patternName} input \"{Show(input)}\": actual \"{Show(actual)}\", expected \"{Show(expectedValue)}\"");
+            }
+        }
+
+        await Assert.That(checkedCount).IsEqualTo(inputs.Length);
+        await Assert.That(checkedCount).IsGreaterThan(8000);
+        await Assert.That(string.Join('\n', mismatches)).IsEqualTo(string.Empty);
+    }
+
+    private static JsonDocument Load()
+    {
+        DirectoryInfo? directory = new(AppContext.BaseDirectory);
+        while (directory is not null)
+        {
+            string candidate = Path.Combine(directory.FullName, "probes", "regex-oracle.json");
+            if (File.Exists(candidate))
+            {
+                JsonDocument document = JsonDocument.Parse(File.ReadAllText(candidate));
+                if (document.RootElement.GetProperty("schema").GetInt32() != 1)
+                {
+                    document.Dispose();
+                    throw new InvalidOperationException("probes/regex-oracle.json must use schema 1");
+                }
+
+                return document;
+            }
+
+            directory = directory.Parent;
+        }
+
+        throw new FileNotFoundException(
+            "probes/regex-oracle.json was not found above " + AppContext.BaseDirectory);
+    }
+
+    private static (string[] Inputs, JsonElement Expected) ReadCases(JsonElement root, string patternName)
+    {
+        JsonElement inputsElement = root.GetProperty("inputs");
+        JsonElement? pattern = null;
+
+        foreach (JsonElement candidate in root.GetProperty("patterns").EnumerateArray())
+        {
+            if (string.Equals(candidate.GetProperty("name").GetString(), patternName, StringComparison.Ordinal))
+            {
+                pattern = candidate;
+                break;
+            }
+        }
+
+        if (pattern is null)
+        {
+            throw new InvalidOperationException("regex-oracle.json has no pattern " + patternName);
+        }
+
+        JsonElement expected = pattern.Value.GetProperty("expected");
+        if (expected.GetArrayLength() != inputsElement.GetArrayLength())
+        {
+            throw new InvalidOperationException(
+                $"regex-oracle.json pattern {patternName} expected count {expected.GetArrayLength()} does not match input count {inputsElement.GetArrayLength()}");
+        }
+
+        string[] inputs = new string[inputsElement.GetArrayLength()];
+        int index = 0;
+        foreach (JsonElement input in inputsElement.EnumerateArray())
+        {
+            inputs[index++] = input.GetString()!;
+        }
+
+        return (inputs, expected);
+    }
+
+    private static string Show(string? value) => value is null
+        ? "null"
+        : value.Replace("\\", "\\\\", StringComparison.Ordinal)
+            .Replace("\n", "\\n", StringComparison.Ordinal)
+            .Replace("\r", "\\r", StringComparison.Ordinal);
+}

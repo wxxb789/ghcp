@@ -50,7 +50,15 @@ module SelfTestTrust =
 
     let lexerCases () : (string * bool * string) list =
         let squash (value: string) : string =
-            String(value |> Seq.filter (fun character -> not (Char.IsWhiteSpace character)) |> Seq.toArray)
+            let chars =
+                System.Linq.Enumerable.ToArray(
+                    System.Linq.Enumerable.Where(
+                        value,
+                        System.Func<char, bool>(fun character -> not (Char.IsWhiteSpace character))
+                    )
+                )
+
+            String(chars)
 
         let check (label: string) (source: string) (expected: string) : string * bool * string =
             let actual = CSharpDeclarations.codeOnly source |> squash

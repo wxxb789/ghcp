@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "planned": [
+    { "binding": "ParsedText.ofYamlScalar", "goal": "0002f" },
+    { "binding": "ParsedText.Unsafe.wrap", "goal": "0002f", "addCallers": ["ParsedText.ofYamlScalar"] }
+  ]
+}

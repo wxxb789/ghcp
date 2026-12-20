@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "goal": "0002d-parser-rule-security-guards",
+  "note": "Uncommitted implementation worktree; mutation logs require committed clean SHAs and are not fabricated here.",
+  "items": [
+    {"id":"D1","command":"dotnet fsi build.fsx gate --json","expectExit":0,"evidence":"docs/evidence/0002d-parser-rule-security-guards.md#gates"},
+    {"id":"D2","command":"CI on the PR head","expectExit":0,"evidence":"pending PR CI"},
+    {"id":"D3","command":"gh run download <run> -p 'scan-host-*'","expectExit":0,"evidence":"probes/p1-host.json"},
+    {"id":"D4","command":"must-fail overlays M1-M7","expectExit":1,"evidence":"docs/evidence/0002d-parser-rule-security-guards.md#bypasses"},
+    {"id":"D5","command":"self-test --json","expectExit":0,"evidence":"self-test-head.json"},
+    {"id":"D6","command":"dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release -- --treenode-filter \"/*/Ghcp.CodecTests/EditorVersionResolverTests/*\" --output detailed","expectExit":0,"evidence":"probes/d6-editor-version.log"},
+    {"id":"D7","command":"gate guards (scrape-guard, banned-api)","expectExit":0,"evidence":"docs/evidence/0002d-parser-rule-security-guards.md#gates"},
+    {"id":"D8","command":"codec oracle tests","expectExit":0,"evidence":"probes/regex-oracle.json"},
+    {"id":"D9","command":"dotnet fsi build.fsx scrape-guard --json","expectExit":0,"evidence":".harness/scrape-waivers.json"},
+    {"id":"D10","command":"dotnet fsi build.fsx scrape-guard --json","expectExit":0,"evidence":".harness/parser-primitives.json"},
+    {"id":"D11","command":"dotnet fsi build.fsx scan-parity --old <json> --new <json>","expectExit":0,"evidence":"parity.json"},
+    {"id":"D12","command":"dotnet fsi build.fsx self-test --json <p>","expectExit":0,"evidence":"self-test-head.json"},
+    {"id":"D13","command":"dotnet fsi build.fsx test --aot","expectExit":0,"evidence":"gate tests log"},
+    {"id":"D14","command":"gh run view <id> --json jobs","expectExit":0,"evidence":"pending PR CI"},
+    {"id":"D15","command":"loc-guard","expectExit":0,"evidence":"gate guards log"},
+    {"id":"D16","command":"dotnet fsi build.fsx self-test --filter no-such-case","expectExit":1,"evidence":"probes/zero-match.log"}
+  ]
+}

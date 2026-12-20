@@ -6,7 +6,7 @@ public sealed class TrustStoreSnapshot
 {
     private readonly List<string> _testCertificates = [];
 
-    public static void Capture(StoreName name, StoreLocation location)
+    public void Capture(StoreName name, StoreLocation location)
     {
         using var store = new X509Store(name, location);
         store.Open(OpenFlags.ReadOnly);
@@ -19,5 +19,6 @@ public sealed class TrustStoreSnapshot
         result._testCertificates.Add("b");
         const string escapedText = "\u0053";
         const char tab = '\u0009';
+        _testCertificates.Add(escapedText + tab);
     }
 }

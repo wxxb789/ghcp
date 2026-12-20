@@ -1,14 +1,10 @@
 using System.Text;
-using System.Text.RegularExpressions;
 
 namespace Ghcp.Features.GitHubTokenStore;
 
-public static partial class GitHubTokenCodec
+public static class GitHubTokenCodec
 {
     private static readonly UTF8Encoding StrictUtf8 = new(encoderShouldEmitUTF8Identifier: false, throwOnInvalidBytes: true);
-
-    [GeneratedRegex("\\A(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?\\z", RegexOptions.CultureInvariant)]
-    private static partial Regex Base64Pattern();
 
     public static string EncodeCanonical(string token)
     {
@@ -38,17 +34,7 @@ public static partial class GitHubTokenCodec
     {
         token = string.Empty;
 
-        if (string.IsNullOrEmpty(encoded) || !Base64Pattern().IsMatch(encoded))
-        {
-            return false;
-        }
-
-        byte[] bytes;
-        try
-        {
-            bytes = Convert.FromBase64String(encoded);
-        }
-        catch (FormatException)
+        if (string.IsNullOrEmpty(encoded) || !TryDecodeCanonicalBase64(encoded, out byte[] bytes, out int written))
         {
             return false;
         }
@@ -56,7 +42,7 @@ public static partial class GitHubTokenCodec
         string decoded;
         try
         {
-            decoded = StrictUtf8.GetString(bytes);
+            decoded = StrictUtf8.GetString(bytes, 0, written);
         }
         catch (DecoderFallbackException)
         {
@@ -68,13 +54,18 @@ public static partial class GitHubTokenCodec
             return false;
         }
 
-        if (!string.Equals(Convert.ToBase64String(StrictUtf8.GetBytes(decoded)), encoded, StringComparison.Ordinal))
-        {
-            return false;
-        }
-
         token = decoded;
         return true;
+    }
+
+    internal static bool IsCanonicalBase64(string encoded) => TryDecodeCanonicalBase64(encoded, out _, out _);
+
+    private static bool TryDecodeCanonicalBase64(string encoded, out byte[] buffer, out int written)
+    {
+        buffer = new byte[(encoded.Length / 4 + 1) * 3];
+        written = 0;
+        return Convert.TryFromBase64String(encoded, buffer, out written)
+            && string.Equals(Convert.ToBase64String(buffer, 0, written), encoded, StringComparison.Ordinal);
     }
 
     /// <summary>

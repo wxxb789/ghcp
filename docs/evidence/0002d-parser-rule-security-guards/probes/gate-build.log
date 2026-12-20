@@ -1,0 +1,17 @@
+
+== Build solution (Release, warnaserror)
+
+== dotnet format --verify-no-changes
+
+== Harness compiles for net10.0 without a ref-pack download
+
+PASS  Build solution (Release, warnaserror) (Release, warnaserror, locked restore) [29.78s]
+PASS  dotnet format --verify-no-changes (no formatting changes) [33.32s]
+PASS  Harness compiles for net10.0 without a ref-pack download (harness compiled for net10.0 with no targeting-pack download (SDK 11.0.101 (pinned .NET 10 SDK 10.0.405 is not installed on this host); ref pack 10.0.16)) [8.80s]
+
+Timing (slowest first):
+  33.32s  format
+  29.78s  build
+  8.80s  harness-compile
+3 passed, 0 failed, 0 skipped
+GATE: PASS

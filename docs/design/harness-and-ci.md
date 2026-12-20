@@ -32,21 +32,24 @@ This table is the single source; `AGENTS.md` links here and goals name the subse
 | `list [--json]` | lists checks and groups | 0001 |
 | `loc-guard` | LOC cap + ratchet (below) | 0001 |
 | `naming-guard` | rules R1-R7 and the R8 ui pass (slice-map.md) | 0001 (R1-R7), 0017 (R8) |
-| `platform-guard` | rule R9: OS checks only under `<project>/Platform/`, including `using static` and `using Os = ...` aliases of the OS APIs; interop (`LibraryImport`, `DllImport`, `NativeLibrary`, `UnmanagedCallersOnly`, function-pointer types) only under `Platform/`; outside `Platform/` only `M365BrokerChain` handles more than one M365 backend, and the backend types are named only in `PlatformRegistration` (test projects exempt) | 0002 (OS checks), 0019 (interop, M365 backend naming) |
+| `platform-guard` | rule R9: OS checks only under `<project>/Platform/`, including `using static` and `using Os = ...` aliases of the OS APIs; interop (`LibraryImport`, `DllImport`, `NativeLibrary`, `UnmanagedCallersOnly`, function-pointer types) only under `Platform/`; outside `Platform/` only `M365BrokerChain` handles more than one M365 backend, and the backend types are named only in `PlatformRegistration` (test projects exempt) 0002d: Roslyn semantic model; `R9.os-check-outside-platform`, `R9.platform-directive`, `R9.interop-outside-platform`, `R9.broker-type`, `R9.broker-seam`. | 0002 (OS checks), 0019 (interop, M365 backend naming) |
 | `slice-deps-guard` | cross-slice reference allowlist (`.harness/slice-dependencies.txt`), including unqualified sibling-slice names and `global using` | 0002 |
 | `workflow-guard` | every `uses:` pinned to a 40-hex SHA with a `# vX.Y.Z` comment; `permissions:` a block granting `contents: read` (`write` only in `release.yml`), with no write scope beyond that allowlist at workflow or job level; telemetry 1 wherever it is set, block or flow mapping; `ci.yml` tier-1 matrix exactly win-x64, linux-x64, osx-arm64; every `actions/setup-dotnet` step sets both `global-json-file: global.json` and `dotnet-version` equal to the exact .NET 10 SDK version in `.harness/dotnet10-sdk.txt` (D13; no wildcard); the `egress-deny` job runs on `ubuntu-24.04`, has no `continue-on-error`, and its `run:` contains `unshare --net`, `setpriv --reuid`, `GHCP_TEST_EGRESS_EXPECT_DENIED=1` and `build.fsx gate --group tests` (`WF.egress-deny-job`); the `guards` job checks out with `fetch-depth: 0` and resolves `GHCP_EVIDENCE_BASE` per event (`WF.guards-full-history`) | 0002 (egress-deny job from 0002b; full-history/base from 0002c) |
 | `filetype-guard` | rejects tracked `*.sh`, `*.ps1`, `*.mjs`, `*.cjs`, `*.js`; rejects tracked `bin/`, `obj/`, `node_modules/`, `artifacts/` | 0002 |
-| `lockfile-guard` | every project has `packages.lock.json`; `pnpm-lock.yaml` present when `ui/` exists; every `nuget.config` (root or nested) names only nuget.org; registry.npmjs.org for `ui/`; no `IL2`/`IL3` in `NoWarn`/`WarningsNotAsErrors` and no `SuppressTrimAnalysisWarnings`/`IlcTreatWarningsAsErrors=false`; `Ghcp.CodecTests` has no TestHost reference, lock entry or `Directory.Build.*` import, and no project references `Ghcp.HostTests` | 0002 |
-| `dependency-guard [--binaries <dir>]` | D17 (aot-and-dependencies.md "Guards"), module `.harness/DependencyGuard.fs`. Source half: no `Microsoft.Identity.Client*` id in any project, props, targets or lock file. Binary half (`--binaries`, default `artifacts/publish/<rid>`): no `msalruntime*` / `Microsoft.Identity.Client*` file, no embedded pinned `msalruntime` (4 KiB prefix or unsigned-image hash), and no UTF-8 `Microsoft.Identity.Client.NativeInterop.dll` module name (fail fixture: a real NativeAOT binary that references NativeInterop, built from a project that `self-test` generates in a temp dir and restores from the `msalruntime-fetch` cache, so the source half and `lockfile-guard` never see it). Self-test fixtures per case, including a pass fixture with the UTF-16 URL/notice | 0019 (source half, file names), 0019a (content checks) |
+| `lockfile-guard` | every project has `packages.lock.json`; `pnpm-lock.yaml` present when `ui/` exists; every `nuget.config` (root or nested) names only nuget.org; registry.npmjs.org for `ui/`; no `IL2`/`IL3` in `NoWarn`/`WarningsNotAsErrors` and no `SuppressTrimAnalysisWarnings`/`IlcTreatWarningsAsErrors=false`; `Ghcp.CodecTests` has no TestHost reference, lock entry or `Directory.Build.*` import, and no project references `Ghcp.HostTests` 0002d: `XDocument` with line info and evaluated MSBuild `-getProperty` values; `LOCK.feed`, `LOCK.il-nowarn` raw+evaluated with the single SDK `IL2121` exemption, `LOCK.unrestored`, `LOCK.testhost-codec`. | 0002 |
+| `dependency-guard [--binaries <dir>]` | D17 (aot-and-dependencies.md "Guards"), module `.harness/DependencyGuard.fs`. Source half: no `Microsoft.Identity.Client*` id in any project, props, targets or lock file. Binary half (`--binaries`, default `artifacts/publish/<rid>`): no `msalruntime*` / `Microsoft.Identity.Client*` file, no embedded pinned `msalruntime` (4 KiB prefix or unsigned-image hash), and no UTF-8 `Microsoft.Identity.Client.NativeInterop.dll` module name (fail fixture: a real NativeAOT binary that references NativeInterop, built from a project that `self-test` generates in a temp dir and restores from the `msalruntime-fetch` cache, so the source half and `lockfile-guard` never see it). Self-test fixtures per case, including a pass fixture with the UTF-16 URL/notice 0002d: Roslyn source model, `XDocument` XML values and STJ lock-file ids for the source half (binary half unchanged). | 0019 (source half, file names), 0019a (content checks) |
 | `msalruntime-fetch` | downloads the pinned NativeInterop nupkg once into git-ignored `artifacts/msalruntime/` (honors `--configfile`-style feed override), verifies `MsalRuntimePins` (nupkg, file and unsigned-image hashes), and extracts only the pinned entries. Windows only; required by the Windows CodecTests and by `dependency-guard`'s binary half | 0019a |
-| `secret-log-guard` | `[LoggerMessage]` templates and `Log*` calls contain no `token`/`tokens`, `authorization`, `bearer`, `password`, `prompt`, `body` placeholder words (project-wide `const string` templates resolved; only the named counter placeholders allowlisted) | 0002 |
-| `trust-guard` | Goal 0004c mechanical trust rules over C# sources under `src`, `tools`, `tests`: rule ids `TRUST.banned-store-access` (store/validation APIs and `CertificateChainPolicy` assignments including `??=`; excludes the read-only snapshot), `TRUST.banned-certificate-context` (`SslStreamCertificateContext` everywhere), `TRUST.banned-verification-flags` (`src` only), `TRUST.snapshot-allowlist` (snapshot exact-line allowlist over code-only lines, where comments and string/char literal text are blanked and interpolation holes are lexed as code: lines containing `X509Store`, `OpenFlags` or the identifier `store` must, after trim, be `using var store = new X509Store(name, location);`, `store.Open(OpenFlags.ReadOnly);` or `foreach (X509Certificate2 certificate in store.Certificates)`), `TRUST.unicode-escape` (`\uXXXX`/`\UXXXXXXXX` in code, including interpolation holes, in every scanned file; literal text stays legal), `TRUST.shadow-trust-type` (no declaration of a type named `OpenFlags`, `X509Store`, `StoreName` or `StoreLocation`, or an extension method named `Open`, in any scanned file), `TRUST.remote-callback-allowlist` (callback only in `UpstreamTrustAnchors.cs`), `TRUST.handler-factory-allowlist` (handler construction and `AddHttpClient(` only in `CopilotHttpClientSetup.cs`), `TRUST.macos-key-storage` (`PersistKeySet`/`MachineKeySet` banned). Scope (operator decision): a lint against accidental or obvious OS-store writes and trust bypasses by authors, not a sandbox against deliberate multi-file obfuscation (reflection, shadow types, string-built type names); the mandatory Opus review catches those. The shadow-type declaration ban is cheap hardening of the obvious case | 0004c |
+| `secret-log-guard` | `[LoggerMessage]` templates and `Log*` calls contain no `token`/`tokens`, `authorization`, `bearer`, `password`, `prompt`, `body` placeholder words (project-wide `const string` templates resolved; only the named counter placeholders allowlisted) 0002d: Roslyn semantic model over `LoggerMessageAttribute` parameters using `Identifier.words` (`SnakeCaseLower`) and the counter sequences; logging members are banned by `BannedApiAnalyzers`. | 0002 |
+| `trust-guard` | Goal 0004c mechanical trust rules over C# sources under `src`, `tools`, `tests`: rule ids `TRUST.banned-store-access` (store/validation APIs and `CertificateChainPolicy` assignments including `??=`; excludes the read-only snapshot), `TRUST.banned-certificate-context` (`SslStreamCertificateContext` everywhere), `TRUST.banned-verification-flags` (`src` only), `TRUST.snapshot-allowlist` (snapshot exact-line allowlist over code-only lines, where comments and string/char literal text are blanked and interpolation holes are lexed as code: lines containing `X509Store`, `OpenFlags` or the identifier `store` must, after trim, be `using var store = new X509Store(name, location);`, `store.Open(OpenFlags.ReadOnly);` or `foreach (X509Certificate2 certificate in store.Certificates)`), `TRUST.unicode-escape` (`\uXXXX`/`\UXXXXXXXX` in code, including interpolation holes, in every scanned file; literal text stays legal), `TRUST.shadow-trust-type` (no declaration of a type named `OpenFlags`, `X509Store`, `StoreName` or `StoreLocation`, or an extension method named `Open`, in any scanned file), `TRUST.remote-callback-allowlist` (callback only in `UpstreamTrustAnchors.cs`), `TRUST.handler-factory-allowlist` (handler construction and `AddHttpClient(` only in `CopilotHttpClientSetup.cs`), `TRUST.macos-key-storage` (`PersistKeySet`/`MachineKeySet` banned). Scope (operator decision): a lint against accidental or obvious OS-store writes and trust bypasses by authors, not a sandbox against deliberate multi-file obfuscation (reflection, shadow types, string-built type names); the mandatory Opus review catches those. The shadow-type declaration ban is cheap hardening of the obvious case 0002d: Roslyn semantic model plus `TRUST.banned-name-literal` and `TRUST.create-client-constant`. | 0004c |
 | `secrets` | `gitleaks dir` over tracked files; `SKIP` locally if gitleaks is absent, required when `CI=true` | 0002 |
-| `egress-guard` | `EGRESS.detector-missing`: every `tests/*/*.csproj` referencing TUnit has a `ProjectReference` to `tests/Ghcp.TestEgress` | 0002b |
+| `egress-guard` | `EGRESS.detector-missing`: every `tests/*/*.csproj` referencing TUnit has a `ProjectReference` to `tests/Ghcp.TestEgress` 0002d: `XDocument` project items (any quoting) and evaluated fallback `Compile` item in `tests/Directory.Build.targets`. | 0002b |
 | `evidence-guard` | mutation evidence rules `MUT.*` over `docs/evidence/`, plus the goal-lifecycle check (section "0002c delivery notes"); the detail names the merge base and source, counts canonical tables, red rows and HEAD-line fallbacks, and lists admitted shared signatures | 0002c |
 | `format` | `dotnet format --verify-no-changes` | 0002 |
 | `deprecated-field-guard [--captures <dir>]` | decision 15: fails if any captured upstream request contains a field on its wire's (and target version's) list in `.harness/deprecated-fields.json` (canonical-ir.md section 4). Default mode scans checked-in expected-upstream fixtures, which declare their upstream wire in the file name: `tests/**/Fixtures/**/<case>.out.<wire>.json` and `bench/scenarios/**/upstream.<wire>.json`, `<wire>` = `chat`, `responses` or `messages` (a translated Messages -> Chat case is `.out.chat.json`). `--captures` scans mock capture files, taking the wire from the captured request path (`/chat/completions`, `/responses`, `/v1/messages`). Zero scanned files is a failure, and `self-test` asserts a non-zero count | 0005b (Chat list, both modes), 0006 (Messages list), 0008 (Responses list) |
 | `self-test` | each guard against `.harness/fixtures/<guard>/{pass,fail}/` trees; optional `--filter <case>` runs and prints one exact case (used by evidence mutation logs) | 0001 (loc, naming), 0002 (rest), 0002c (`--filter`, evidence fixtures) |
+| `scan-host [--json <path>]` | runs the analyzer host on `src/Ghcp` and writes `{schema:1, rid, host, findings}` on every tier-1 RID | 0002d |
+| `scrape-guard [--baseline] [--json]` | FCS typed-tree meta-guard: banned scraping APIs, process rules, hash directives, primitives, docs, list format and waiver ratchet; `--baseline` lowers counts only | 0002d |
+| `scan-parity --old <json> --new <json>` | compares `(rule, path, line)` finding multisets from two scan JSON files | 0002d |
 | `ui [--check]` | `pnpm install --frozen-lockfile`, `pnpm build`, `pnpm test`, `svelte-check` (0 warnings); precompresses `ui/dist` (Brotli q11 + gzip 9, BCL) into `artifacts/ui/` with `manifest.json` (paths, content types, SHA-256 per file for `selfcheck` integrity; not used for HTTP caching) | 0017 |
 | `ui-contract [--check]` | runs `tools/Ghcp.ContractExport` (net11 child process, `JsonSchemaExporter` over the STJ contexts). It writes the checked-in schema snapshots `contract/dashboard/*.schema.json`, and once `ui/` exists it also runs `pnpm exec json2ts` into `ui/src/lib/contract.generated.ts`. `--check` fails on drift of either output | 0016 (schema snapshots only), 0017 (TS generation) |
 | `ui-e2e` | Playwright (TS in `ui/e2e`, run via pnpm) against the published ghcp + mock, both themes, screenshots as artifacts | 0017 |
@@ -570,6 +573,11 @@ every merged goal at its base: `0001`, `0002`, `0003`, `0019`, plus `0002b` once
 | `EvidenceLifecycle.fs` | evidence merge base, frozen goals, legacy admission and lifecycle (0002c) |
 | `EvidenceLog.fs` | log format, results, assertion blocks and duplicate signatures (0002c) |
 | `Gate.fs` | check registry, groups, statuses `PASS/FAIL/SKIP` |
+| `HostTypes.fs` | shared `HostFinding` / `HostIdentity` / JSON reader types |
+| `AnalyzerHostSupport.fs` | MSBuild query, project graph, file plans, evaluated properties/items and restore cache |
+| `RoslynSupport.fs` | shared `latest < supported` language-version comparison |
+| `FilterOutcome.fs` | zero-match filter message/exit policy |
+| `SelfTestMore.fs`, `SelfTestScrape.fs`, `SelfTestHost.fs`, `SelfTestTrust.fs`, `SelfTestEvidence.fs` | self-test case modules |
 | `Cli.fs` | argument parsing and dispatch |
 
 Later goals add `Ui.fs`/`UiContract.fs`/`UiE2e.fs` (0016-0017), `DeprecatedFieldGuard.fs` (0005) and
@@ -675,3 +683,110 @@ and the per-event base resolution.
 Embedded-UI build order: `ui` runs once per workflow, and every publish job consumes the same
 artifact, so all RIDs embed byte-identical assets. Before 0017 no UI exists and `smoke` does not
 pass `--require-ui`.
+
+## Parser rule (0002d)
+
+<a id="parser-rule"></a>
+<a id="parser-rule-parity"></a>
+<a id="waiver-schedule"></a>
+
+Guards, checkers, validators and verification steps are built on real parsers or analyzers: the SDK's
+Roslyn for C#, the SDK's FSharp.Compiler.Service for F#, ast-grep for non-C# structural patterns,
+XDocument/JsonDocument/STJ/Markdig for structured files and Markdown, and structured tool output.
+Mutation evidence is read from TRX/JSON/SARIF/binlog/`git -z`, never from console text. String work is
+allowed only inside the closed primitive list at `.harness/parser-primitives.json` (exact equality,
+path algebra, split on one fixed delimiter, typed producers) or for a temporary, ratcheted waiver in
+`.harness/scrape-waivers.json`. Every primitive has one row here and one doc row; the list grows only
+through `.harness/parser-primitives-planned.json` plus a must-fail self-test case.
+
+| Primitive | Kind | Why it is trivially complete |
+|---|---|---|
+| `PathText.isUnder` | path | `Path.GetRelativePath` + first-segment `..` test; no string interpretation. |
+| `PathText.segments` | path | fixed `/` split of a repository path. |
+| `PathText.relative` | path | `Path.GetRelativePath` with separators normalized to `/`. |
+| `LineText.lines` | exact | fixed CRLF/LF split of captured output with trailing empty dropped. |
+| `LineText.single` | exact | requires exactly one captured line. |
+| `HarnessList.read` | exact | one exact list entry per non-empty `\n` line. |
+| `GitZ.records` | exact | NUL-delimited `git ls-files -z` records. |
+| `MsBuildList.items` | exact | MSBuild item-list separators `;`, `,`, space, tab, CR, LF. |
+| `GoalStatus.firstWord` | exact | first space-separated word of the Status value. |
+| `SquashTitle.parse` | exact | space-separated conventional commit title pieces against closed sets. |
+| `Identifier.words` | exact | `SnakeCaseLower` then fixed `_` split. |
+| `Identifier.hasSuffix` | exact | last word equals the suffix. |
+| `Display.truncate` | exact | `List.truncate` whole lines. |
+| `Cli.splitList` | exact | fixed comma split, trimmed, empty dropped. |
+| `Repo.lineCount` | exact | count `\n` pieces minus a trailing empty piece. |
+| `ParsedText.equals` | exact | ordinal equality on typed parser leaves and rule values. |
+| `ParsedText.startsWith` | exact | ordinal prefix on typed parser leaves and rule values. |
+| `ParsedText.contains` | exact | ordinal substring on typed parser leaves and rule values. |
+| `ParsedText.tokens` | exact | fixed delimiter split on a typed parser leaf. |
+| `ParsedText.ofJsonString` | producer | STJ leaf producer. |
+| `ParsedText.ofXmlValue` | producer | XDocument leaf producer. |
+| `ParsedText.ofUriComponent` | producer | Uri component producer. |
+| `ParsedText.ofSseData` | producer | SSE data leaf producer. |
+| `ParsedText.ofHeaderValue` | producer | HTTP response header producer. |
+| `ParsedText.ofCapturedLine` | producer | captured process line producer. |
+| `ParsedText.ofSyntaxValueText` | producer | Roslyn token value-text producer. |
+| `ParsedText.ofMarkdigLiteral` | producer | Markdig literal content producer. |
+| `ParsedText.Unsafe.wrap` | producer | private constructor bridge used only by package factories. |
+| `RuleText.ofRuleTable` | producer | typed rule-table constructor. |
+| `SecretValue.ofPlantedFixture` | producer | planted smoke secret constructor. |
+
+The analyzer host restores and queries each project with MSBuild (`dotnet restore --locked-mode`,
+`dotnet msbuild ... -getItem:Compile,ReferencePathWithRefAssemblies,Analyzer,EditorConfigFiles`),
+compiles through Roslyn `CSharpCompilation` with in-memory `CompilationReference`s in dependency order,
+runs `CSharpGeneratorDriver`, and runs diagnostic suppressors through `CompilationWithAnalyzers`.
+The child runs inside the selected SDK so Roslyn and FCS are the SDK's own copies. `scrub-guard` style
+waivers are per-module, per-API counts in `.harness/scrape-waivers.json`; `scrape-guard` parses the FCS
+typed tree, rejects scraping APIs, process shells/grep, unchecked F# files and bad hash directives, and
+checks primitive bodies, callers, signatures, docs, list format and waiver reasons.
+
+
+**Temporary waiver schedule and ratchet.** `.harness/scrape-waivers.json` holds per-module per-API use
+counts with `until` goals; `scrape-guard` compares counts to the base (`SCRAPE.waiver-grew`,
+`-new`, `-until`, `-expired`, `-stale`, `-slack`). Schedule: `EvidenceGuard`, `EvidenceLog`,
+`EvidenceLifecycle`, `DotNet`, `TestEgress`, `AotTests`, `SelfTestEvidence` until `0002e`; `NamingGuard`,
+`SliceDepsGuard`, `CSharpDeclarations`, `WorkflowGuard`, `HarnessCompile`, `Publish`, `Smoke`,
+`SmokeSupport`, `SmokeChat`, `LocGuard`, `Repo`, `Output`, `SelfTest`, `FileTypeGuard`, `Cli`,
+`BenchReport`, `BenchMacro`, `BenchMicro`, `MsBuild`, `Proc`, `LockfileGuard` (`.npmrc` half), the
+three `list-format` entries (`loc-ratchet.txt`, `slice-dependencies.txt`, `evidence-legacy.txt`) and
+the one RS0030 entry (`Ghcp.CodecTests.Platform.WinRtAbiTests.ReadInterop`) until `0002f`. Zero
+waivers remain after 0002f. Rule ids: `SCAN.host`, `SCAN.restore`, `SCAN.sdk-mismatch`,
+`SCAN.compilation-error`, `SCAN.inactive-code`, `SCAN.roslyn-behind`, `SCAN.fixture-owner`; `SCRAPE.use`,
+`process`, `unchecked-file`, `hash-directive`, `primitive-signature`, `primitive-caller`,
+`primitive-body`, `primitive-new`, `primitive-planned`, `primitive-widened`, `primitive-removed-doc`,
+`primitive-doc`, `list-format`, `regex-comment`, `rule-doc`, `waiver-reason`, `waiver-grew`,
+`waiver-new`, `waiver-until`, `waiver-expired`, `waiver-stale`, `waiver-slack`; `BANNED.suppression`,
+`BANNED.justification`, `BANNED.symbols`. Stated limits: a conditional element under a property
+indirection false in every queried configuration is not seen; fixture files must compile under the
+owning project settings; `.npmrc` stays on its temporary waiver until 0002f.
+
+### Worker guidance (paste verbatim)
+
+```text
+- Parsers only: Roslyn for C#, FCS for F#, XDocument/JsonDocument/STJ for structured files, Markdig for Markdown, ast-grep for other languages.
+- Never add Regex, Split, Contains, IndexOf, StartsWith/EndsWith, Substring or char loops over source text, logs or tool output.
+- String work is legal only in a named primitive from .harness/parser-primitives.json (or a ratcheted waiver with a reason and decision anchor).
+- New primitive: add doc row + must-fail self-test case + planned entry; never widen callers/delimiters without review.
+- Process calls only through Proc.* with a compile-time constant executable from dotnet/git/gitleaks/ast-grep/product binaries; no shells, grep, rg, sed, awk, jq.
+- F# files must be Compile items of the harness projects (or build.fsx/.harness/All.fsx); no unlisted files or ad-hoc #r paths.
+- Scanner/rule output is structured JSON/SARIF/TRX/binlog/git -z; never scrape console layout.
+- Zero-match filters fail; never accept MTP exit code 8 as success.
+```
+
+### `.harness/analyzers/` modules
+
+| Module | Purpose |
+|---|---|
+| `HostMain.fs` | Child entry point, response JSON and guard dispatch. |
+| `ProjectCompilation.fs` | MSBuild JSON to Roslyn compilations + generators + suppressors. |
+| `FixtureCompilation.fs` | Fixture tree overlay compilation and owner check. |
+| `FindingJson.fs` | Shared finding JSON types and line helpers. |
+| `TrustRules.fs` | Trust semantic rules. |
+| `PlatformRules.fs` | Platform boundary semantic rules. |
+| `SecretLogRules.fs` | LoggerMessage parameter word rules. |
+| `DependencyRules.fs` | Dependency source XML/JSON/C# rules. |
+| `BannedRules.fs` | Banned API suppressions, symbols and fixture analyzer run. |
+| `ScrapeModel.fs` | FCS/typed-tree helpers, primitive and waiver records, hash directives. |
+| `ScrapeChecks.fs` | Markdig doc checks, list-format validation, primitive/waiver ratchet checks. |
+| `ScrapeRules.fs` | FCS typed-tree meta-guard and waiver ratchet. |

@@ -5,6 +5,11 @@ module Cli =
     open System
     open System.IO
 
+    /// A comma-separated option list, trimmed with empty entries dropped.
+    let splitList (text: string) : string list =
+        text.Split([| ',' |], StringSplitOptions.RemoveEmptyEntries ||| StringSplitOptions.TrimEntries)
+        |> Array.toList
+
     type Command =
         | BuildCommand of configuration: string
         | TestCommand of filter: string option * aot: bool
@@ -19,12 +24,14 @@ module Cli =
         | FormatCommand
         | HarnessCompileCommand
         | SecretsCommand
-        | SelfTestCommand of filter: string option
+        | SelfTestCommand of filter: string option * json: string option
+        | ScanHostCommand of json: string option
+        | ScrapeGuardCommand of baseline: bool * asJson: bool
+        | ScanParityCommand of oldPath: string * newPath: string
         | BenchMacroCommand of options: BenchMacro.BenchMacroOptions
         | BenchCompareCommand of before: string * after: string
         | BenchReportCommand of input: string option
         | BenchMicroCommand of filter: string option * job: string option
-
     let usage (writer: TextWriter) : unit =
         writer.WriteLine "Usage:"
         writer.WriteLine "  dotnet fsi build.fsx -- gate [--group build|guards|tests|all] [--json] [--no-publish]"
@@ -38,12 +45,14 @@ module Cli =
         writer.WriteLine "  dotnet fsi build.fsx -- <guard>: loc-guard | naming-guard | platform-guard | slice-deps-guard |"
         writer.WriteLine "                          workflow-guard | filetype-guard | lockfile-guard | secret-log-guard | trust-guard"
         writer.WriteLine "  dotnet fsi build.fsx -- dependency-guard [--binaries [<dir>]]"
+        writer.WriteLine "  dotnet fsi build.fsx -- scan-host [--json <path>]"
+        writer.WriteLine "  dotnet fsi build.fsx -- scrape-guard [--baseline] [--json]"
+        writer.WriteLine "  dotnet fsi build.fsx -- scan-parity --old <json> --new <json>"
         writer.WriteLine "  dotnet fsi build.fsx -- format | harness-compile | secrets | self-test [--filter <case>]"
         writer.WriteLine "  dotnet fsi build.fsx -- bench macro [--scenario S1] [--target ghcp,direct] [--concurrency 1] [--requests N] [--warmup N] [--repetitions N] [--no-publish]"
         writer.WriteLine "  dotnet fsi build.fsx -- bench micro [--filter <glob>] [--job dry|short|default]"
         writer.WriteLine "  dotnet fsi build.fsx -- bench compare <before.json> <after.json>"
         writer.WriteLine "  dotnet fsi build.fsx -- bench report [--input <file>]"
-
     let private validateRid (rid: string option) : Result<string, string> =
         let host = Host.hostRuntimeIdentifier ()
 
@@ -54,7 +63,6 @@ module Cli =
                 Ok value
             else
                 Error(sprintf "--rid %s does not match the host RID %s; NativeAOT does not cross-compile" value host)
-
     /// Folds `--flag [value]` arguments into a map keyed by each option's canonical (first) name.
     let private parseOptions
         (specs: (string list * bool) list)
@@ -227,7 +235,7 @@ module Cli =
                 name, DotNet.test root project testFilter directory, TestEgress.checkSuiteReport directory)
 
         let acceptable (result: Proc.ProcessResult) =
-            result.ExitCode = 0 || (testFilter.IsSome && result.ExitCode = 8)
+            result.ExitCode = 0 || result.ExitCode = 8
 
         let describe (result: Proc.ProcessResult, egress: Result<string, string>) =
             if result.ExitCode = 8 then
@@ -251,14 +259,32 @@ module Cli =
         let passed =
             results
             |> List.forall (fun (_, result, egress) ->
-                acceptable result
-                && (result.ExitCode = 8 || (match egress with Ok _ -> true | Error _ -> false)))
+                result.ExitCode = 0
+                && (match egress with Ok _ -> true | Error _ -> false))
 
-        if passed then 0 else 1
+        let allUnmatched =
+            testFilter.IsSome
+            && results
+               |> List.forall (fun (_, result, _) -> result.ExitCode = 8)
 
+        if allUnmatched then
+            Console.Out.WriteLine(FilterOutcome.line (Option.defaultValue "" testFilter))
+            1
+        else
+            let mixedPassed =
+                results
+                |> List.forall (fun (_, result, egress) ->
+                    (result.ExitCode = 0
+                     && (match egress with Ok _ -> true | Error _ -> false))
+                    || result.ExitCode = 8)
+
+            if passed || mixedPassed then 0 else 1
     let private runTests (root: string) (testFilter: string option) (aot: bool) : int =
         if not aot then
             runJitTests root testFilter
+        elif testFilter.IsSome then
+            Console.Error.WriteLine("error: test --aot does not support --filter")
+            2
         else
             let outcome = AotTests.run root (Host.hostRuntimeIdentifier ())
             Console.Out.WriteLine(outcome.Detail)
@@ -402,6 +428,152 @@ module Cli =
             Console.Error.WriteLine("bench compare failed: " + ex.Message)
             2
 
+    let private writeSelfTestJson (path: string) (results: SelfTest.SelfTestResult list) : unit =
+        let json =
+            use stream = new MemoryStream()
+
+            do
+                use writer = new System.Text.Json.Utf8JsonWriter(stream)
+                writer.WriteStartObject()
+                writer.WriteNumber("schema", 1)
+                writer.WriteStartArray("cases")
+
+                for result in results do
+                    writer.WriteStartObject()
+                    writer.WriteString("name", result.Case)
+                    writer.WriteBoolean("passed", result.Passed)
+                    writer.WriteString("rule", "")
+                    writer.WriteString("detail", result.Detail)
+                    writer.WriteEndObject()
+
+                writer.WriteEndArray()
+                writer.WriteEndObject()
+
+            System.Text.Encoding.UTF8.GetString(stream.ToArray())
+
+        let fullPath = if Path.IsPathRooted path then path else Path.GetFullPath(path)
+        Directory.CreateDirectory(Repo.parentDirectory fullPath) |> ignore
+        File.WriteAllText(fullPath, json)
+
+    let private runScanHost (root: string) (jsonPath: string option) : int =
+        let findings, host = AnalyzerHost.scanHost root
+
+        match jsonPath with
+        | Some path ->
+            let fullPath = if Path.IsPathRooted path then path else Path.Combine(root, path)
+            Directory.CreateDirectory(Repo.parentDirectory fullPath) |> ignore
+
+            let json =
+                use stream = new MemoryStream()
+
+                do
+                    use writer = new System.Text.Json.Utf8JsonWriter(stream)
+                    writer.WriteStartObject()
+                    writer.WriteNumber("schema", 1)
+                    writer.WriteString("rid", Host.hostRuntimeIdentifier ())
+                    writer.WriteStartObject("host")
+                    writer.WriteString("roslyn", host.Roslyn)
+                    writer.WriteString("roslynPath", host.RoslynPath)
+                    writer.WriteString("fcs", host.Fcs)
+                    writer.WriteString("fcsPath", host.FcsPath)
+                    writer.WriteString("sdk", host.Sdk)
+                    writer.WriteString("runtimeDir", host.RuntimeDir)
+                    writer.WriteEndObject()
+                    writer.WriteStartArray("findings")
+
+                    for finding in findings do
+                        writer.WriteStartObject()
+                        writer.WriteString("rule", finding.Rule)
+                        writer.WriteString("path", finding.Path)
+                        writer.WriteNumber("line", finding.Line)
+                        writer.WriteString("message", finding.Message)
+                        writer.WriteEndObject()
+
+                    writer.WriteEndArray()
+                    writer.WriteEndObject()
+
+                System.Text.Encoding.UTF8.GetString(stream.ToArray())
+
+            File.WriteAllText(fullPath, json)
+        | None -> ()
+
+        for finding in findings do
+            Console.Out.WriteLine(sprintf "%s %s:%d %s" finding.Rule finding.Path finding.Line finding.Message)
+
+        if findings.IsEmpty then
+            Console.Out.WriteLine("SCAN-HOST: PASS")
+            0
+        else
+            Console.Out.WriteLine("SCAN-HOST: FAIL")
+            1
+
+    let private runScanParity (root: string) (oldPath: string) (newPath: string) : int =
+        let resolve (path: string) = if Path.IsPathRooted path then path else Path.Combine(root, path)
+
+        let readFindings (path: string) =
+            use document = System.Text.Json.JsonDocument.Parse(File.ReadAllText(resolve path))
+            let rootElement : System.Text.Json.JsonElement = document.RootElement
+            let mutable wrong = None
+
+            let findings =
+                match rootElement.TryGetProperty "findings" with
+                | true, value when value.ValueKind = System.Text.Json.JsonValueKind.Array ->
+                    [ for (item: System.Text.Json.JsonElement) in value.EnumerateArray() do
+                          let text (name: string) =
+                              match item.TryGetProperty(name) with
+                              | true, p when p.ValueKind = System.Text.Json.JsonValueKind.String -> p.GetString()
+                              | _ -> ""
+
+                          let line =
+                              match item.TryGetProperty("line") with
+                              | true, p when p.ValueKind = System.Text.Json.JsonValueKind.Number ->
+                                  match p.TryGetInt32() with
+                                  | true, v -> v
+                                  | _ -> 0
+                              | _ -> 0
+
+                          yield (text "rule", text "path", line) ]
+                | _ ->
+                    wrong <- Some "missing findings array"
+                    []
+
+            findings, wrong
+
+        let oldFindings, oldError = readFindings oldPath
+        let newFindings, newError = readFindings newPath
+
+        let multiset (items: (string * string * int) list) =
+            items |> List.countBy id |> Map.ofList
+
+        match oldError, newError with
+        | Some message, _ ->
+            Console.Error.WriteLine("scan-parity old: " + message)
+            2
+        | _, Some message ->
+            Console.Error.WriteLine("scan-parity new: " + message)
+            2
+        | None, None ->
+            let oldCounts = multiset oldFindings
+            let newCounts = multiset newFindings
+            let missing = ResizeArray<string>()
+
+            for KeyValue(key, count) in oldCounts do
+                let found = newCounts.TryFind key |> Option.defaultValue 0
+
+                if found < count then
+                    let rule, path, line = key
+                    missing.Add(sprintf "%s %s:%d" rule path line)
+
+            for item in missing do
+                Console.Out.WriteLine("missing: " + item)
+
+            if missing.Count = 0 then
+                Console.Out.WriteLine("SCAN-PARITY: PASS")
+                0
+            else
+                Console.Out.WriteLine("SCAN-PARITY: FAIL")
+                1
+
     let private runBenchReport (root: string) (input: string option) : int =
         try
             let path = BenchReport.write root (input |> Option.toList)
@@ -453,7 +625,7 @@ module Cli =
         | FormatCommand -> runFormat root
         | HarnessCompileCommand -> runHarnessCompile root
         | SecretsCommand -> runSecrets root
-        | SelfTestCommand filter ->
+        | SelfTestCommand(filter, jsonPath) ->
             let all = SelfTest.run root
 
             let results =
@@ -461,21 +633,72 @@ module Cli =
                 | Some value -> all |> List.filter (fun result -> result.Case = value)
                 | None -> all
 
-            for result in results do
+            match jsonPath with
+            | Some path -> writeSelfTestJson path results
+            | None -> ()
+
+            if filter.IsSome && FilterOutcome.exitFor results.Length filter = Some 1 then
+                Console.Out.WriteLine(FilterOutcome.line (Option.defaultValue "" filter))
+                1
+            else
+
+                for result in results do
+                    Console.Out.WriteLine(
+                        sprintf "%s %s (%s)" (if result.Passed then "PASS" else "FAIL") result.Case result.Detail
+                    )
+
+                let failed = results |> List.filter (fun result -> not result.Passed) |> List.length
+
                 Console.Out.WriteLine(
-                    sprintf "%s %s (%s)" (if result.Passed then "PASS" else "FAIL") result.Case result.Detail
+                    if failed = 0 then
+                        sprintf "SELF-TEST: PASS (%d cases)" results.Length
+                    else
+                        "SELF-TEST: FAIL"
                 )
 
-            let failed = results |> List.filter (fun result -> not result.Passed) |> List.length
+                if failed = 0 then 0 else 1
+        | ScanHostCommand jsonPath -> runScanHost root jsonPath
+        | ScrapeGuardCommand(baseline, asJson) ->
+            if baseline then
+                AnalyzerHost.scrapeBaseline root
+            else
+                let findings = AnalyzerHost.scan root "scrape-guard"
 
-            Console.Out.WriteLine(
-                if failed = 0 then
-                    sprintf "SELF-TEST: PASS (%d cases)" results.Length
+                if asJson then
+                    let json =
+                        use stream = new MemoryStream()
+
+                        do
+                            use writer = new System.Text.Json.Utf8JsonWriter(stream)
+                            writer.WriteStartObject()
+                            writer.WriteNumber("schema", 1)
+                            writer.WriteStartArray("findings")
+
+                            for finding in findings do
+                                writer.WriteStartObject()
+                                writer.WriteString("rule", finding.Rule)
+                                writer.WriteString("path", finding.Path)
+                                writer.WriteNumber("line", finding.Line)
+                                writer.WriteString("message", finding.Message)
+                                writer.WriteEndObject()
+
+                            writer.WriteEndArray()
+                            writer.WriteEndObject()
+
+                        System.Text.Encoding.UTF8.GetString(stream.ToArray())
+
+                    Console.Out.WriteLine(json)
                 else
-                    "SELF-TEST: FAIL"
-            )
+                    for finding in findings do
+                        Console.Out.WriteLine(sprintf "%s %s:%d %s" finding.Rule finding.Path finding.Line finding.Message)
 
-            if failed = 0 then 0 else 1
+                if findings.IsEmpty then
+                    Console.Out.WriteLine("SCRAPE-GUARD: PASS")
+                    0
+                else
+                    Console.Out.WriteLine("SCRAPE-GUARD: FAIL")
+                    1
+        | ScanParityCommand(oldPath, newPath) -> runScanParity root oldPath newPath
         | BenchMacroCommand options ->
             try
                 let outcome = BenchMacro.run root options
@@ -543,9 +766,24 @@ module Cli =
                         Error("unknown option: " + rest.Head)
                 | "secrets" -> if rest.IsEmpty then Ok SecretsCommand else Error("unknown option: " + rest.Head)
                 | "self-test" ->
-                    match parseOptions [ ([ "--filter" ], true) ] rest with
+                    match parseOptions [ [ "--filter" ], true; [ "--json" ], true ] rest with
                     | Error message -> Error message
-                    | Ok values -> Ok(SelfTestCommand(find "--filter" values))
+                    | Ok values -> Ok(SelfTestCommand(find "--filter" values, find "--json" values))
+                | "scan-host" ->
+                    match parseOptions [ ([ "--json" ], true) ] rest with
+                    | Error message -> Error message
+                    | Ok values -> Ok(ScanHostCommand(find "--json" values))
+                | "scrape-guard" ->
+                    match parseOptions [ [ "--baseline" ], false; [ "--json" ], false ] rest with
+                    | Error message -> Error message
+                    | Ok values -> Ok(ScrapeGuardCommand(flag "--baseline" values, flag "--json" values))
+                | "scan-parity" ->
+                    match parseOptions [ [ "--old" ], true; [ "--new" ], true ] rest with
+                    | Error message -> Error message
+                    | Ok values ->
+                        match find "--old" values, find "--new" values with
+                        | Some oldPath, Some newPath -> Ok(ScanParityCommand(oldPath, newPath))
+                        | _ -> Error "scan-parity requires --old <json> and --new <json>"
                 | "dependency-guard" ->
                     match rest with
                     | [ "--binaries" ] -> Ok(DependencyBinariesCommand None)

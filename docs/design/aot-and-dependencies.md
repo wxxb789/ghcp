@@ -33,14 +33,22 @@ packages to nuget.org only (`packageSourceMapping`).
 | `TUnit.Core` | `tests/Ghcp.TestEgress`, `tests/Ghcp.TestEgress.Canary` | Hook attributes and `TestContext` only (the detector never runs tests). Central pin equal to `TUnit` 1.94.1. |
 | `Microsoft.AspNetCore.TestHost` | `tests/Ghcp.HostTests` only | `TestServer` for the in-memory host (JIT only). |
 | `BenchmarkDotNet` | `bench/Ghcp.Benchmarks` | Micro benchmarks (JIT and NativeAOT toolchains); never referenced by product code. |
+| `Markdig` | `.harness/analyzers/Ghcp.HarnessAnalyzers.fsproj` (analyzer child only) | Markdown parser for `SCRAPE.primitive-doc`, `SCRAPE.rule-doc` and the parser-rule tables; never referenced by product code. |
+| `Microsoft.CodeAnalysis.BannedApiAnalyzers` | every C# project via `Directory.Build.props` (`PrivateAssets=all`) | Enforces `BannedSymbols.txt` (production) and `tests/BannedSymbols.txt` (tests) with RS0030; build-time analyzer only, never shipped. |
+
+The analyzer host uses the selected SDK's own copies of Roslyn (`<RoslynTargetsPath>/bincore/Microsoft.CodeAnalysis*.dll`)
+and FSharp.Compiler.Service (`<sdk>/FSharp/FSharp.Compiler.Service.dll`); neither is a NuGet package.
+`Markdig` is the only third-party parser package linked by the analyzer project.
 
 Not used: Newtonsoft.Json, MediatR, AutoMapper, Polly (recovery semantics are bespoke and
 specified), Serilog, FluentValidation, YARP (passthrough needs patch ops and SSE frame patches; a
 dedicated forwarder is a few hundred lines), any `Microsoft.Identity.Client*` package (MSAL.NET,
 `.Broker`, `.NativeInterop`, `.Extensions.Msal`: the M365 backends call WAM and `msalruntime` directly,
-so ghcp ships no non-MIT code, D17; `dependency-guard` enforces this). No third-party analyzers initially: SDK `Microsoft.CodeAnalysis.NetAnalyzers`
-with `AnalysisLevel=latest-recommended`, `EnforceCodeStyleInBuild=true` and `.editorconfig`
-severities.
+so ghcp ships no non-MIT code, D17; `dependency-guard` enforces this), runtime `Regex` in product code
+(all ten `[GeneratedRegex]` members are BCL validators; `BannedApiAnalyzers` keeps them out). No
+third-party analyzers initially: SDK `Microsoft.CodeAnalysis.NetAnalyzers` with
+`AnalysisLevel=latest-recommended`, `EnforceCodeStyleInBuild=true` and `.editorconfig` severities,
+plus `Microsoft.CodeAnalysis.BannedApiAnalyzers` from 0002d.
 
 Frontend (`ui/package.json`, pnpm, exact versions, `pnpm-lock.yaml` checked in, `packageManager`
 field pins pnpm): `svelte` 5.x, `vite`, `@sveltejs/vite-plugin-svelte`, `typescript`,

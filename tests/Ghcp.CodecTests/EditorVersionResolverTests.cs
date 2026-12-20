@@ -273,6 +273,27 @@ public sealed class EditorVersionResolverTests
     }
 
     [Test]
+    public async Task PkgverExtractionMatchesRegexOracle() =>
+        await RegexOracle.VerifyGroup1Async(RegexOracle.PkgverRegex, EditorVersionResolver.ExtractPkgver);
+
+    [Test]
+    public async Task SemverValidationMatchesRegexOracleExceptNonAsciiDigits() =>
+        await RegexOracle.VerifyBoolAsync(
+            RegexOracle.SemverRegex,
+            EditorVersionResolver.IsSemver,
+            (input, expected) => expected && !ContainsNonAscii(input));
+
+    [Test]
+    [Arguments("١.٢.٣")]
+    [Arguments("１.２.３")]
+    [Arguments("1.2")]
+    public async Task RejectsNonAsciiDigitVersions(string version)
+    {
+        await Assert.That(EditorVersionResolver.ExtractVersion(version)).IsNull();
+        await Assert.That(EditorVersionResolver.IsSemver(version)).IsFalse();
+    }
+
+    [Test]
     public async Task ANonZeroExitCodeContributesNoVersion()
     {
         var launcher = new EditorVersionLauncherDouble(fileName => Task.FromResult(
@@ -397,6 +418,19 @@ public sealed class EditorVersionResolverTests
         {
             Content = new StringContent(pkgver is null ? "<html>no version</html>" : "pkgver=" + pkgver),
         }));
+
+    private static bool ContainsNonAscii(string value)
+    {
+        foreach (char c in value)
+        {
+            if (c >= 0x80)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
 
     private static EditorVersionLauncherDouble CommandResponds(string stdout) =>
         new(_ => Task.FromResult(new ExternalProcessResult(stdout, 0, TimedOut: false)));

@@ -1,15 +1,15 @@
-using System.Text.RegularExpressions;
+using System.Buffers;
 
 namespace Ghcp.Features.GitHubTokenStore;
 
-public static partial class GitHubAccountName
+public static class GitHubAccountName
 {
     public const string Default = "default";
 
     public const string ReservedM365 = "m365";
 
-    [GeneratedRegex("^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$", RegexOptions.CultureInvariant)]
-    private static partial Regex Pattern();
+    private static readonly SearchValues<char> NameCharacters =
+        SearchValues.Create("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_.-");
 
     public static bool TryNormalize(string raw, out string accountName, out string? error)
     {
@@ -23,7 +23,7 @@ public static partial class GitHubAccountName
         }
 
         string trimmed = raw.Trim();
-        if (!Pattern().IsMatch(trimmed))
+        if (!IsValidName(trimmed))
         {
             error = $"Expected an account name containing only letters, numbers, dot, underscore, or hyphen, received \"{raw}\".";
             return false;
@@ -36,6 +36,30 @@ public static partial class GitHubAccountName
         }
 
         accountName = trimmed;
+        return true;
+    }
+
+    internal static bool IsValidName(string value)
+    {
+        ReadOnlySpan<char> span = value;
+        if (span.Length > 0 && span[^1] == '\n')
+        {
+            span = span[..^1];
+        }
+
+        if (span.Length is < 1 or > 64 || !char.IsAsciiLetterOrDigit(span[0]))
+        {
+            return false;
+        }
+
+        for (int i = 1; i < span.Length; i++)
+        {
+            if (!NameCharacters.Contains(span[i]))
+            {
+                return false;
+            }
+        }
+
         return true;
     }
 }
