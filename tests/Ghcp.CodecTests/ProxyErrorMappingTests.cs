@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Sockets;
 using System.Text;
+using System.Text.Json;
 using Ghcp.Features.UpstreamDispatch;
 using Ghcp.Kernel.ProxyErrors;
 using Ghcp.Kernel.UpstreamCredentials;
@@ -80,6 +81,71 @@ public sealed class ProxyErrorMappingTests
     }
 
     [Test, Timeout(10_000)]
+    public async Task UpstreamFailurePreservesKnownStatusWhenErrorBodyTimesOut(CancellationToken ct)
+    {
+        var response = new HttpResponseMessage(HttpStatusCode.TooManyRequests)
+        {
+            Content = new FaultingHttpContent(_ => Task.FromException(new TimeoutException("body timeout"))),
+        };
+        response.Headers.TryAddWithoutValidation("retry-after", "9");
+
+        UpstreamFailureException failure = await UpstreamFailureException.FromResponseAsync(
+            "default failure",
+            response,
+            CancellationToken.None);
+        ProxyError? mapped = ProxyErrorMapping.Map(failure);
+
+        await Assert.That(failure.StatusCode).IsEqualTo(429);
+        await Assert.That(failure.RetryAfter).IsEqualTo("9");
+        await Assert.That(mapped!.Kind).IsEqualTo(ProxyErrorKind.UpstreamError);
+        await Assert.That(mapped.HttpStatus).IsEqualTo(429);
+        await Assert.That(mapped.RetryAfter).IsEqualTo("9");
+        using JsonDocument body = JsonDocument.Parse(failure.Body);
+        await Assert.That(body.RootElement.GetProperty("error").GetProperty("message").GetString())
+            .IsEqualTo("default failure");
+        await Assert.That(body.RootElement.GetProperty("error").GetProperty("type").GetString())
+            .IsEqualTo("rate_limit_error");
+        await Assert.That(ct.IsCancellationRequested).IsFalse();
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task UpstreamFailurePropagatesCallerCancellationWhileReadingErrorBody(CancellationToken ct)
+    {
+        using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        cts.Cancel();
+        var response = new HttpResponseMessage(HttpStatusCode.TooManyRequests)
+        {
+            Content = new FaultingHttpContent(token => Task.FromCanceled(token)),
+        };
+        OperationCanceledException? canceled = null;
+        try
+        {
+            _ = await UpstreamFailureException.FromResponseAsync("default failure", response, cts.Token);
+        }
+        catch (OperationCanceledException exception)
+        {
+            canceled = exception;
+        }
+
+        await Assert.That(canceled).IsNotNull();
+    }
+
+    private sealed class FaultingHttpContent(Func<CancellationToken, Task> serialize) : HttpContent
+    {
+        protected override Task SerializeToStreamAsync(Stream stream, TransportContext? context) =>
+            serialize(CancellationToken.None);
+
+        protected override Task SerializeToStreamAsync(Stream stream, TransportContext? context, CancellationToken cancellationToken) =>
+            serialize(cancellationToken);
+
+        protected override bool TryComputeLength(out long length)
+        {
+            length = 0;
+            return false;
+        }
+    }
+
+    [Test, Timeout(10_000)]
     public async Task TimeoutExceptionMapsTo504(CancellationToken ct)
     {
         ProxyError? mapped = ProxyErrorMapping.Map(new TimeoutException("slow"));
@@ -134,6 +200,17 @@ public sealed class ProxyErrorMappingTests
         ProxyError? mapped = ProxyErrorMapping.Map(exception);
         await Assert.That(mapped!.Kind).IsEqualTo(ProxyErrorKind.Timeout);
         await Assert.That(mapped.HttpStatus).IsEqualTo(504);
+        await Assert.That(ct.IsCancellationRequested).IsFalse();
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task IOExceptionWrappingSocketTimeoutMapsTo504(CancellationToken ct)
+    {
+        var exception = new IOException("read failed", new SocketException((int)SocketError.TimedOut));
+        ProxyError? mapped = ProxyErrorMapping.Map(exception);
+        await Assert.That(mapped!.Kind).IsEqualTo(ProxyErrorKind.Timeout);
+        await Assert.That(mapped.HttpStatus).IsEqualTo(504);
+        await Assert.That(mapped.Message).IsEqualTo(ProxyErrorMapping.TimeoutMessage);
         await Assert.That(ct.IsCancellationRequested).IsFalse();
     }
 

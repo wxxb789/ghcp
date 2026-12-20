@@ -13,7 +13,8 @@ public static class CopilotChatResponseDecoder
     {
         try
         {
-            ChatResponseEnvelope envelope = ReadEnvelope(ConversationJson.BorrowFrame(body));
+            ReadOnlyMemory<byte> payload = body.Span.StartsWith("\uFEFF"u8) ? body[3..] : body;
+            ChatResponseEnvelope envelope = ReadEnvelope(ConversationJson.BorrowFrame(payload));
             if (envelope.ChoiceCount is null or 0)
             {
                 // Goal 0007's messages-chat-no-choices delta only changes the absent-key case.
@@ -33,12 +34,12 @@ public static class CopilotChatResponseDecoder
             ConversationStopReason stop = ConversationStopReason.Unmapped;
             while (reader.Read() && reader.TokenType == JsonTokenType.PropertyName)
             {
-                if (reader.ValueTextEquals("message"u8))
+                if (TextEquals(ref reader, "message"u8))
                 {
                     reader.Read();
                     message = envelope.Choice.ReadValue(ref reader);
                 }
-                else if (reader.ValueTextEquals("finish_reason"u8))
+                else if (TextEquals(ref reader, "finish_reason"u8))
                 {
                     reader.Read();
                     stop = ReadStopReason(ref reader, streaming: false);
@@ -71,17 +72,17 @@ public static class CopilotChatResponseDecoder
         ConversationJson tools = default;
         while (reader.Read() && reader.TokenType == JsonTokenType.PropertyName)
         {
-            if (reader.ValueTextEquals("reasoning_text"u8))
+            if (TextEquals(ref reader, "reasoning_text"u8))
             {
                 reader.Read();
                 reasoning = ReadNullableText(message, ref reader);
             }
-            else if (reader.ValueTextEquals("content"u8))
+            else if (TextEquals(ref reader, "content"u8))
             {
                 reader.Read();
                 content = message.ReadValue(ref reader);
             }
-            else if (reader.ValueTextEquals("tool_calls"u8))
+            else if (TextEquals(ref reader, "tool_calls"u8))
             {
                 reader.Read();
                 tools = message.ReadValue(ref reader);
@@ -137,17 +138,17 @@ public static class CopilotChatResponseDecoder
             ConversationJson image = default;
             while (reader.Read() && reader.TokenType == JsonTokenType.PropertyName)
             {
-                if (reader.ValueTextEquals("type"u8))
+                if (TextEquals(ref reader, "type"u8))
                 {
                     reader.Read();
                     type = ReadText(content, ref reader);
                 }
-                else if (reader.ValueTextEquals("text"u8))
+                else if (TextEquals(ref reader, "text"u8))
                 {
                     reader.Read();
                     text = ReadText(content, ref reader);
                 }
-                else if (reader.ValueTextEquals("image_url"u8))
+                else if (TextEquals(ref reader, "image_url"u8))
                 {
                     reader.Read();
                     image = content.ReadValue(ref reader);
@@ -174,7 +175,7 @@ public static class CopilotChatResponseDecoder
         ConversationText url = default;
         while (reader.Read() && reader.TokenType == JsonTokenType.PropertyName)
         {
-            if (reader.ValueTextEquals("url"u8))
+            if (TextEquals(ref reader, "url"u8))
             {
                 reader.Read();
                 url = ReadText(image, ref reader);
@@ -227,12 +228,12 @@ public static class CopilotChatResponseDecoder
             ConversationJson function = default;
             while (reader.Read() && reader.TokenType == JsonTokenType.PropertyName)
             {
-                if (reader.ValueTextEquals("id"u8))
+                if (TextEquals(ref reader, "id"u8))
                 {
                     reader.Read();
                     id = ReadText(tools, ref reader);
                 }
-                else if (reader.ValueTextEquals("function"u8))
+                else if (TextEquals(ref reader, "function"u8))
                 {
                     reader.Read();
                     function = tools.ReadValue(ref reader);
@@ -255,12 +256,12 @@ public static class CopilotChatResponseDecoder
         ConversationText arguments = default;
         while (reader.Read() && reader.TokenType == JsonTokenType.PropertyName)
         {
-            if (reader.ValueTextEquals("name"u8))
+            if (TextEquals(ref reader, "name"u8))
             {
                 reader.Read();
                 name = ReadText(function, ref reader);
             }
-            else if (reader.ValueTextEquals("arguments"u8))
+            else if (TextEquals(ref reader, "arguments"u8))
             {
                 reader.Read();
                 if (reader.TokenType == JsonTokenType.String)

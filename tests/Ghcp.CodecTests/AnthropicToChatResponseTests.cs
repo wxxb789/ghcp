@@ -110,6 +110,36 @@ public sealed class AnthropicToChatResponseTests
     }
 
     [Test, Timeout(10_000)]
+    public async Task NonStreamResponseStripsOneLeadingUtf8Bom(CancellationToken ct)
+    {
+        byte[] body = Encoding.UTF8.GetBytes(
+            """{"id":"x","model":"m","choices":[{"index":0,"message":{"role":"assistant","content":"hi"},"finish_reason":"stop"}]}""");
+        byte[] withBom = [0xEF, 0xBB, 0xBF, .. body];
+        ConversationResponse response = CopilotChatResponseDecoder.Decode(withBom, []);
+
+        await Assert.That(response.Id.Decode()).IsEqualTo("x");
+        await Assert.That(response.ServedModel.Decode()).IsEqualTo("m");
+        await Assert.That(response.StopReason).IsEqualTo(ConversationStopReason.EndTurn);
+        await Assert.That(response.Output.Length).IsEqualTo(1);
+        await Assert.That(((ConversationPart.TextPart)response.Output[0]).Text.Decode()).IsEqualTo("hi");
+
+        byte[] withTwoBoms = [0xEF, 0xBB, 0xBF, 0xEF, 0xBB, 0xBF, .. body];
+        ProxyErrorException? failure = null;
+        try
+        {
+            _ = CopilotChatResponseDecoder.Decode(withTwoBoms, []);
+        }
+        catch (ProxyErrorException exception)
+        {
+            failure = exception;
+        }
+
+        await Assert.That(failure).IsNotNull();
+        await Assert.That(failure!.Error.HttpStatus).IsEqualTo(500);
+        await Assert.That(ct.IsCancellationRequested).IsFalse();
+    }
+
+    [Test, Timeout(10_000)]
     public async Task UsageCacheReadPreservesMissingNullAndZero(CancellationToken ct)
     {
         string[] cases =

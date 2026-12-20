@@ -72,6 +72,7 @@ add('empty-assistant-content', { messages: [assistant({ type: 'redacted_thinking
 add('mcp-tool-use', { messages: [assistant(call({ q: 1 }, { type: 'mcp_tool_use', server_name: 'fixture' }))] }, { effects: { [ignored('messages[*].content[*].server_name')]: 1 } })
 add('tool-result-image-vision', { messages: [user(result([image]))] })
 add('document-reference', { messages: [user(result([document({ type: 'file', file_id: 'fixture-file' })]))] }, { effects: { lossy_document_flattened: 1 } })
+add('document-empty-source', { messages: [user(document({ type: '' })), user(document({})), user(result([document({ type: 'file', url: '', file_id: 'fixture-file' })]))] }, { effects: { lossy_document_flattened: 3 } })
 add('search-empty-after-trim', { messages: [user(search([text(' ')]))] }, { effects: { lossy_search_result_flattened: 1 } })
 add('marker-system', { system: `${marker}\nwork` }, { requestHeaders: { 'x-session-id': 'root-session' } })
 add('interaction-override', { messages: [assistant(text('prior')), ...baseline.messages] }, { requestHeaders: { 'x-interaction-type': 'conversation-user', 'x-interaction-id': 'fixture-interaction', 'x-agent-task-id': 'agent', 'x-parent-agent-id': 'parent', 'x-client-session-id': 'session', 'x-client-machine-id': 'machine', 'anthropic-beta': 'fixture-beta', 'anthropic-version': 'fixture-version' } })
@@ -93,6 +94,13 @@ const rawArgumentCase = JSON.stringify(argumentCase).replace('"input":{}', `"inp
 add('tool-arguments-js-serialization', {}, { raw: rawArgumentCase })
 add('tool-input-proto-key', {}, {
   raw: '{"model":"claude-sonnet-5","max_tokens":32,"messages":[{"role":"assistant","content":[{"type":"tool_use","id":"call-1","name":"lookup","input":{"__proto__":{"poison":true},"a":1,"nested":{"__proto__":{"keep":true},"b":2}}}]}],"tools":[{"name":"lookup","input_schema":{"type":"object","__proto__":{"poison":true},"properties":{"q":{"type":"string"}}}}]}',
+})
+const surrogateToken = `"${String.fromCharCode(92)}ud800"`
+add('tool-input-surrogate-key', {}, {
+  raw: `{"model":"claude-sonnet-5","max_tokens":32,"messages":[{"role":"assistant","content":[{"type":"tool_use","id":"call-1","name":"lookup","input":{${surrogateToken}:1}}]}],"tools":[{"name":"lookup","input_schema":{"type":"object",${surrogateToken}:2}}]}`,
+})
+add('tool-input-surrogate-proto-key', {}, {
+  raw: `{"model":"claude-sonnet-5","max_tokens":32,"messages":[{"role":"assistant","content":[{"type":"tool_use","id":"call-1","name":"lookup","input":{${surrogateToken}:1,"__proto__":{"poison":true},"a":2}}]}],"tools":[{"name":"lookup","input_schema":{"type":"object","__proto__":{"poison":true},${surrogateToken}:3,"properties":{"q":{"type":"string"}}}}]}`,
 })
 add('tool-schema-precision', {}, {
   raw: '{"model":"claude-sonnet-5","max_tokens":32,"messages":[{"role":"user","content":"hello"}],"tools":[{"name":"lookup","description":"fixture lookup","input_schema":{"type":"object","properties":{"limit":{"type":"integer","maximum":9007199254740993},"factor":{"multipleOf":1e2}}}}]}',

@@ -292,6 +292,38 @@
       "sha256": "fbcc9a87cbb3f7df4d1d5d5cca5499f16e33693075144e13906ba59d5a455c13"
     },
     {
+      "path": "tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/response/surrogate-unknown-property.upstream.json",
+      "sha256": "e1ea271c6df445775072f76bfa23853d5558fd5c9019ceed654f0b5289d2dc17"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/response/surrogate-unknown-property.oracle.json",
+      "sha256": "2a2a7ff9a0d4b1357a98021308cc98c47beede1f10c713a0e56ad7a2a0d7c680"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/response/surrogate-unknown-property.client.json",
+      "sha256": "2a2a7ff9a0d4b1357a98021308cc98c47beede1f10c713a0e56ad7a2a0d7c680"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/response/surrogate-unknown-property.meta.json",
+      "sha256": "fbcc9a87cbb3f7df4d1d5d5cca5499f16e33693075144e13906ba59d5a455c13"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/response/surrogate-finish-reason.upstream.json",
+      "sha256": "080081a42f1facb735a869a190831cb744cc6b36ecf76de659f71d00effa42ac"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/response/surrogate-finish-reason.oracle.json",
+      "sha256": "243269b54e8b00f7253b34bf92fb9ce7560066df8a80857192782f1002a0fc09"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/response/surrogate-finish-reason.client.json",
+      "sha256": "243269b54e8b00f7253b34bf92fb9ce7560066df8a80857192782f1002a0fc09"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/response/surrogate-finish-reason.meta.json",
+      "sha256": "fbcc9a87cbb3f7df4d1d5d5cca5499f16e33693075144e13906ba59d5a455c13"
+    },
+    {
       "path": "tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/response/usage-cached.upstream.json",
       "sha256": "7a8d15e59d9c1529c5c6a1dfe68d66b2c00b13c33e946d45bc864cb9b9cd2cd7"
     },
@@ -434,6 +466,22 @@
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/response/stream-tool-args-before-id.meta.json",
       "sha256": "18350df0de6a158a6e7751ba43e73de94c6235bd7ea7272bf9630edbbb47ee37"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/response/stream-tool-missing-index.upstream.sse",
+      "sha256": "f750f57293de1d28ed78bbc63bc815a24e9105a3bac96f06b0c23cc21fa184bc"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/response/stream-tool-missing-index.oracle.sse",
+      "sha256": "246796178bd157430cb5a2ad6b1c1b2bb2269b2afac50803b15ecc627a61c128"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/response/stream-tool-missing-index.client.sse",
+      "sha256": "246796178bd157430cb5a2ad6b1c1b2bb2269b2afac50803b15ecc627a61c128"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/response/stream-tool-missing-index.meta.json",
+      "sha256": "a9e59be96da903c70aa48d91e60e528baef8b50fd8eb9176407b63950fbe2a91"
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/response/stream-parallel-lanes.upstream.sse",
@@ -673,6 +721,38 @@
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/response/stream-unknown-finish.meta.json",
+      "sha256": "a9e59be96da903c70aa48d91e60e528baef8b50fd8eb9176407b63950fbe2a91"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/response/stream-surrogate-unknown-property.upstream.sse",
+      "sha256": "264266c837190e3b0c5b18966ff4d22d89f60b2542c749b006d0cd343a6f9b81"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/response/stream-surrogate-unknown-property.oracle.sse",
+      "sha256": "e36384aaf48c70ee782008c6d230c26058a569b2cf7ca4b5be561fe1274e0144"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/response/stream-surrogate-unknown-property.client.sse",
+      "sha256": "e36384aaf48c70ee782008c6d230c26058a569b2cf7ca4b5be561fe1274e0144"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/response/stream-surrogate-unknown-property.meta.json",
+      "sha256": "a9e59be96da903c70aa48d91e60e528baef8b50fd8eb9176407b63950fbe2a91"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/response/stream-surrogate-finish-reason.upstream.sse",
+      "sha256": "0a2bf82533aa00f97e20484bcb549a85560cf756911a0d19f4fcbc5b20fbdbc1"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/response/stream-surrogate-finish-reason.oracle.sse",
+      "sha256": "63ddb16e96a2fdcc00d659140266092974a217320c62db183c0e2ab5012fcb55"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/response/stream-surrogate-finish-reason.client.sse",
+      "sha256": "63ddb16e96a2fdcc00d659140266092974a217320c62db183c0e2ab5012fcb55"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/response/stream-surrogate-finish-reason.meta.json",
       "sha256": "a9e59be96da903c70aa48d91e60e528baef8b50fd8eb9176407b63950fbe2a91"
     },
     {

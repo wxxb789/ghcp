@@ -1,0 +1,1 @@
+{"id":"chatcmpl-fixture","type":"message","role":"assistant","model":"fixture-upstream","content":[{"type":"text","text":"text"}],"stop_sequence":null,"usage":{"input_tokens":0,"output_tokens":0}}

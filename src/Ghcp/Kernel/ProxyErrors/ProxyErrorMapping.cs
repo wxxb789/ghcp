@@ -92,9 +92,9 @@ public static class ProxyErrorMapping
                 return false;
         }
 
-        if (exception is HttpRequestException && exception.InnerException is { } innerException)
+        if (exception is HttpRequestException or IOException)
         {
-            return IsTimeoutLike(innerException, depth + 1);
+            return exception.InnerException is { } innerException && IsTimeoutLike(innerException, depth + 1);
         }
 
         return false;

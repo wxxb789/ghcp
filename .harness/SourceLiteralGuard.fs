@@ -183,7 +183,7 @@ module SourceLiteralGuard =
     let private validateTimeoutBaseline root =
         let working = File.ReadAllText(Path.Combine(root, baselinePath)) |> readTimeoutBaseline
         let head = baselineBlob root "HEAD"
-        let baseRevision = AnalyzerHost.evidenceBase root
+        let baseRevision = AnalyzerHost.originMergeBase root
         let baseLiteral = baselineBlob root baseRevision
         let frozen =
             if baseLiteral.IsNone then None
@@ -265,7 +265,7 @@ module SourceLiteralGuard =
                 findings.AddRange(checkUnionFixture root result)
                 try Some(validateTimeoutBaseline root)
                 with
-                | :? IOException | :? JsonException | :? InvalidOperationException | :? KeyNotFoundException as ex ->
+                | :? IOException | :? JsonException | :? InvalidOperationException | :? KeyNotFoundException | :? MalformedLineException as ex ->
                     findings.Add(failure "test-timeout-baseline" baselinePath ex.Message)
                     None
         let allowances =
@@ -305,7 +305,7 @@ module SourceLiteralGuard =
             report
         | Ok(result, sdkPlant) ->
             let output, guardFindings, allowances = inspectOutput root result
-            if sdkPlant.IsSome then
+            if Option.isSome sdkPlant then
                 output["Cases"] <- JsonSerializer.SerializeToNode(
                     [| for name, passed, detail in plantCases result sdkPlant -> {| Name = name; Passed = passed; Detail = detail |} |])
             output["Schema"] <- JsonValue.Create 1

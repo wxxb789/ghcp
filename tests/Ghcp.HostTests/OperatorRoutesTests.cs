@@ -164,6 +164,19 @@ public sealed class OperatorRoutesTests
         await Assert.That((int)v1.StatusCode).IsEqualTo(200);
         using JsonDocument list = JsonDocument.Parse(rootBytes);
         await Assert.That(list.RootElement.GetProperty("object").GetString()).IsEqualTo("list");
+        await Assert.That(list.RootElement.GetProperty("has_more").GetBoolean()).IsFalse();
+        string[] ids = list.RootElement.GetProperty("data").EnumerateArray()
+            .Select(item => item.GetProperty("id").GetString()!).ToArray();
+        string[] expected =
+        [
+            "claude-opus-5.5",
+            "claude-sonnet-5",
+            "claude-sonnet-4.5",
+            "claude-haiku-4.5",
+            "mock-responses-only",
+            "mock-chat-responses",
+        ];
+        await Assert.That(ids.SequenceEqual(expected)).IsTrue();
         await Assert.That(v1Bytes.AsSpan().SequenceEqual(rootBytes)).IsTrue();
     }
 

@@ -69,6 +69,28 @@ public sealed class SseFrameReaderTests
         await AssertFixtureAsync("empty-data", chunkSize: int.MaxValue);
     }
 
+    [Test, Timeout(10_000)]
+    public async Task FetchEventStreamDoesNotInsertNewlineAfterEmptyData(CancellationToken ct)
+    {
+        byte[] payload = Encoding.UTF8.GetBytes("data:\ndata: [DONE]\n\n");
+
+        string Read(SseFieldRule rule)
+        {
+            using SseFrameReader reader = new(rule);
+            var sequence = new SequenceReader<byte>(new ReadOnlySequence<byte>(payload));
+            return reader.TryRead(ref sequence, out SseFrame frame, isFinalBlock: true)
+                ? Encoding.UTF8.GetString(frame.Data.Span)
+                : "<none>";
+        }
+
+        string fetch = Read(SseFieldRule.FetchEventStream);
+        string spec = Read(SseFieldRule.Spec);
+
+        await Assert.That(fetch).IsEqualTo("[DONE]");
+        await Assert.That(spec).IsEqualTo("\n[DONE]");
+        await Assert.That(ct.IsCancellationRequested).IsFalse();
+    }
+
     [Test]
     public async Task DispatchesTheLastEventWhenTheStreamEndsWithCrCr()
     {

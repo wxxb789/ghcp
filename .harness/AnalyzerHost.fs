@@ -339,20 +339,28 @@ module AnalyzerHost =
         if result.Truncated then failwith "Git output was truncated"
         result
 
-    let evidenceBase root =
-        let resolve reference =
-            let result = Proc.runCaptureIn root "git" [ "rev-parse"; "--verify"; "--end-of-options"; reference + "^{commit}" ] |> checkedGit
-            if result.ExitCode = 0 then Output.nonEmptyLines result.Stdout |> Array.exactlyOne |> Some else None
+    let private resolveCommit root reference =
+        let result = Proc.runCaptureIn root "git" [ "rev-parse"; "--verify"; "--end-of-options"; reference + "^{commit}" ] |> checkedGit
+        if result.ExitCode = 0 then Output.nonEmptyLines result.Stdout |> Array.exactlyOne |> Some else None
+
+    let private mergeBase root commit =
+        let result = Proc.runCaptureIn root "git" [ "merge-base"; "--end-of-options"; "HEAD"; commit ] |> checkedGit
+        if result.ExitCode <> 0 then failwithf "could not resolve merge base: %s" result.Stderr
+        Output.nonEmptyLines result.Stdout |> Array.exactlyOne
+
+    let originMergeBase root =
+        match resolveCommit root "origin/main" with
+        | Some commit -> mergeBase root commit
+        | None -> failwith "could not resolve origin/main to a commit"
+
+    let private evidenceBase root =
         let configured = Environment.GetEnvironmentVariable "GHCP_EVIDENCE_BASE"
         let commit =
-            if String.IsNullOrWhiteSpace configured then resolve "origin/main" |> Option.orElseWith (fun () -> resolve "main")
-            else resolve configured
+            if String.IsNullOrWhiteSpace configured then resolveCommit root "origin/main" |> Option.orElseWith (fun () -> resolveCommit root "main")
+            else resolveCommit root configured
         match commit with
         | None -> failwith "could not resolve GHCP_EVIDENCE_BASE, origin/main or main to an evidence commit"
-        | Some commit ->
-            let result = Proc.runCaptureIn root "git" [ "merge-base"; "--end-of-options"; "HEAD"; commit ] |> checkedGit
-            if result.ExitCode <> 0 then failwithf "could not resolve evidence merge base: %s" result.Stderr
-            Output.nonEmptyLines result.Stdout |> Array.exactlyOne
+        | Some commit -> mergeBase root commit
 
     let private readBase root revision (paths: string list) =
         let listed = Proc.runCaptureIn root "git" [ "ls-tree"; "-r"; "-z"; "--name-only"; "--end-of-options"; revision ] |> checkedGit

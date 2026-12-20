@@ -28,23 +28,23 @@ internal static class CopilotChatResponseFields
         int? choiceCount = null;
         while (reader.Read() && reader.TokenType == JsonTokenType.PropertyName)
         {
-            if (reader.ValueTextEquals("choices"u8))
+            if (TextEquals(ref reader, "choices"u8))
             {
                 reader.Read();
                 choice = ReadChoice(body, ref reader, out int count);
                 choiceCount = count;
             }
-            else if (reader.ValueTextEquals("id"u8))
+            else if (TextEquals(ref reader, "id"u8))
             {
                 reader.Read();
                 id = ReadText(body, ref reader);
             }
-            else if (reader.ValueTextEquals("model"u8))
+            else if (TextEquals(ref reader, "model"u8))
             {
                 reader.Read();
                 model = ReadText(body, ref reader);
             }
-            else if (reader.ValueTextEquals("usage"u8))
+            else if (TextEquals(ref reader, "usage"u8))
             {
                 reader.Read();
                 usage = ReadUsage(ref reader);
@@ -77,11 +77,32 @@ internal static class CopilotChatResponseFields
 
         Require(reader.TokenType == JsonTokenType.String);
         return reader.ValueSpan.IsEmpty && streaming ? ConversationStopReason.None
-            : reader.ValueTextEquals("stop"u8) ? ConversationStopReason.EndTurn
-            : reader.ValueTextEquals("length"u8) ? ConversationStopReason.MaxTokens
-            : reader.ValueTextEquals("tool_calls"u8) ? ConversationStopReason.ToolUse
-            : reader.ValueTextEquals("content_filter"u8) ? ConversationStopReason.ContentFilter
+            : TextEquals(ref reader, "stop"u8) ? ConversationStopReason.EndTurn
+            : TextEquals(ref reader, "length"u8) ? ConversationStopReason.MaxTokens
+            : TextEquals(ref reader, "tool_calls"u8) ? ConversationStopReason.ToolUse
+            : TextEquals(ref reader, "content_filter"u8) ? ConversationStopReason.ContentFilter
             : ConversationStopReason.Unmapped;
+    }
+
+    /// <summary>
+    /// Surrogate-safe <see cref="Utf8JsonReader.ValueTextEquals(ReadOnlySpan{byte})"/> for known field
+    /// names: an escaped unpaired UTF-16 surrogate cannot match an ASCII name and must not throw.
+    /// </summary>
+    public static bool TextEquals(ref Utf8JsonReader reader, ReadOnlySpan<byte> utf8Text)
+    {
+        if (!reader.ValueIsEscaped)
+        {
+            return reader.ValueSpan.SequenceEqual(utf8Text);
+        }
+
+        try
+        {
+            return reader.ValueTextEquals(utf8Text);
+        }
+        catch (InvalidOperationException)
+        {
+            return false;
+        }
     }
 
     public static void Require(bool condition)
@@ -105,7 +126,7 @@ internal static class CopilotChatResponseFields
             double index = double.NaN;
             while (reader.Read() && reader.TokenType == JsonTokenType.PropertyName)
             {
-                if (reader.ValueTextEquals("index"u8))
+                if (TextEquals(ref reader, "index"u8))
                 {
                     reader.Read();
                     index = reader.TokenType == JsonTokenType.Number ? reader.GetDouble() : double.NaN;
@@ -142,17 +163,17 @@ internal static class CopilotChatResponseFields
         bool cachedPresent = false;
         while (reader.Read() && reader.TokenType == JsonTokenType.PropertyName)
         {
-            if (reader.ValueTextEquals("prompt_tokens"u8))
+            if (TextEquals(ref reader, "prompt_tokens"u8))
             {
                 reader.Read();
                 prompt = ReadNumber(ref reader);
             }
-            else if (reader.ValueTextEquals("completion_tokens"u8))
+            else if (TextEquals(ref reader, "completion_tokens"u8))
             {
                 reader.Read();
                 completion = ReadNumber(ref reader);
             }
-            else if (reader.ValueTextEquals("prompt_tokens_details"u8))
+            else if (TextEquals(ref reader, "prompt_tokens_details"u8))
             {
                 reader.Read();
                 (cachedPresent, cached) = ReadCachedTokens(ref reader);
@@ -181,7 +202,7 @@ internal static class CopilotChatResponseFields
         double? cached = null;
         while (reader.Read() && reader.TokenType == JsonTokenType.PropertyName)
         {
-            if (reader.ValueTextEquals("cached_tokens"u8))
+            if (TextEquals(ref reader, "cached_tokens"u8))
             {
                 reader.Read();
                 present = true;

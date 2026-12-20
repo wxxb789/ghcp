@@ -3,6 +3,7 @@ using System.Globalization;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Ghcp.Kernel.JsonRewrite;
 
 namespace Ghcp.CodecTests;
 
@@ -28,8 +29,19 @@ public static class FixtureJson
         {
             case JsonValueKind.Object:
                 {
-                    var leftProperties = left.EnumerateObject().ToDictionary(property => property.Name, property => property.Value, StringComparer.Ordinal);
-                    var rightProperties = right.EnumerateObject().ToDictionary(property => property.Name, property => property.Value, StringComparer.Ordinal);
+                    Dictionary<string, JsonElement> leftProperties;
+                    Dictionary<string, JsonElement> rightProperties;
+                    try
+                    {
+                        leftProperties = left.EnumerateObject().ToDictionary(property => property.Name, property => property.Value, StringComparer.Ordinal);
+                        rightProperties = right.EnumerateObject().ToDictionary(property => property.Name, property => property.Value, StringComparer.Ordinal);
+                    }
+                    catch (InvalidOperationException)
+                    {
+                        // An escaped unpaired surrogate in a property name cannot be materialized as UTF-16 by JsonDocument.
+                        return CanonicalObjectEqual(left, right);
+                    }
+
                     if (leftProperties.Count != rightProperties.Count)
                     {
                         return false;
@@ -91,6 +103,59 @@ public static class FixtureJson
             default:
                 return false;
         }
+    }
+
+    private static bool CanonicalObjectEqual(JsonElement left, JsonElement right)
+    {
+        Dictionary<string, string> leftMembers = ReadObjectMembers(left);
+        Dictionary<string, string> rightMembers = ReadObjectMembers(right);
+        if (leftMembers.Count != rightMembers.Count)
+        {
+            return false;
+        }
+
+        foreach ((string name, string raw) in leftMembers)
+        {
+            if (!rightMembers.TryGetValue(name, out string? otherRaw))
+            {
+                return false;
+            }
+
+            using JsonDocument leftValue = JsonDocument.Parse(raw, FixtureDepth);
+            using JsonDocument rightValue = JsonDocument.Parse(otherRaw, FixtureDepth);
+            if (!CanonicalEqual(leftValue.RootElement, rightValue.RootElement))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private static Dictionary<string, string> ReadObjectMembers(JsonElement element)
+    {
+        byte[] json = Encoding.UTF8.GetBytes(element.GetRawText());
+        var reader = new Utf8JsonReader(json, new JsonReaderOptions { MaxDepth = FixtureDepth.MaxDepth });
+        if (!reader.Read() || reader.TokenType != JsonTokenType.StartObject)
+        {
+            throw new InvalidOperationException("Expected a JSON object.");
+        }
+
+        var members = new Dictionary<string, string>(StringComparer.Ordinal);
+        while (reader.Read() && reader.TokenType == JsonTokenType.PropertyName)
+        {
+            string name = JsonWireString.Decode(ref reader);
+            reader.Read();
+            int start = (int)reader.TokenStartIndex;
+            reader.Skip();
+            int end = (int)reader.BytesConsumed;
+            if (!members.TryAdd(name, Encoding.UTF8.GetString(json, start, end - start)))
+            {
+                throw new InvalidOperationException("Duplicate JSON property name.");
+            }
+        }
+
+        return members;
     }
 
     public static bool CanonicalEqual(string leftJson, string rightJson)

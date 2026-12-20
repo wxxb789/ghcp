@@ -269,13 +269,10 @@ public static partial class AnthropicMessagesRequestDecoder
                 }
             }
 
-            ConversationText type = NonEmpty(sourceType) ?? ConversationText.FromOwned("unknown");
+            ConversationText type = sourceType ?? ConversationText.FromOwned("unknown");
             ConversationText? text = type.Decode() switch { "text" => data, "content" => content, _ => null };
-            return (type, text, NonEmpty(url) ?? NonEmpty(file) ?? NonEmpty(mediaType));
+            return (type, text, url ?? file ?? mediaType);
         }
-
-        private static ConversationText? NonEmpty(ConversationText? value) =>
-            value is { IsEmpty: false } present ? present : null;
 
         // Zod's jsonObjectSchema rebuilds a validated object, dropping an own `__proto__` key at
         // the object's top level while leaving nested unknown values untouched.
@@ -297,7 +294,7 @@ public static partial class AnthropicMessagesRequestDecoder
             bool found = false;
             while (reader.Read() && reader.TokenType == JsonTokenType.PropertyName)
             {
-                found |= reader.GetString() == "__proto__";
+                found |= JsonWireString.Decode(ref reader) == "__proto__";
                 reader.Read();
                 reader.Skip();
             }
@@ -315,7 +312,7 @@ public static partial class AnthropicMessagesRequestDecoder
             while (reader.Read() && reader.TokenType == JsonTokenType.PropertyName)
             {
                 int nameStart = checked((int)reader.TokenStartIndex);
-                bool skip = reader.GetString() == "__proto__";
+                bool skip = JsonWireString.Decode(ref reader) == "__proto__";
                 int nameEnd = JsonStringEnd(span, nameStart);
                 reader.Read();
                 int valueStart = checked((int)reader.TokenStartIndex);

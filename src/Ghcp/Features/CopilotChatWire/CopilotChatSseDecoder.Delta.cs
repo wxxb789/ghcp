@@ -14,12 +14,12 @@ public sealed partial class CopilotChatSseDecoder
         ConversationStopReason stop = ConversationStopReason.None;
         while (reader.Read() && reader.TokenType == JsonTokenType.PropertyName)
         {
-            if (reader.ValueTextEquals("delta"u8))
+            if (TextEquals(ref reader, "delta"u8))
             {
                 reader.Read();
                 payload = choice.ReadValue(ref reader);
             }
-            else if (reader.ValueTextEquals("finish_reason"u8))
+            else if (TextEquals(ref reader, "finish_reason"u8))
             {
                 reader.Read();
                 stop = ReadStopReason(ref reader, streaming: true);
@@ -37,17 +37,17 @@ public sealed partial class CopilotChatSseDecoder
         List<ChatToolDelta>? tools = null;
         while (reader.Read() && reader.TokenType == JsonTokenType.PropertyName)
         {
-            if (reader.ValueTextEquals("reasoning_text"u8))
+            if (TextEquals(ref reader, "reasoning_text"u8))
             {
                 reader.Read();
                 reasoning = ReadNullableText(payload, ref reader);
             }
-            else if (reader.ValueTextEquals("content"u8))
+            else if (TextEquals(ref reader, "content"u8))
             {
                 reader.Read();
                 text = ReadNullableText(payload, ref reader);
             }
-            else if (reader.ValueTextEquals("tool_calls"u8))
+            else if (TextEquals(ref reader, "tool_calls"u8))
             {
                 reader.Read();
                 tools = ReadToolDeltas(payload, ref reader);
@@ -73,13 +73,13 @@ public sealed partial class CopilotChatSseDecoder
         while (reader.Read() && reader.TokenType != JsonTokenType.EndArray)
         {
             Require(reader.TokenType == JsonTokenType.StartObject);
-            int index = 0;
+            int? index = null;
             ConversationText id = default;
             ConversationText name = default;
             ConversationText arguments = default;
             while (reader.Read() && reader.TokenType == JsonTokenType.PropertyName)
             {
-                if (reader.ValueTextEquals("index"u8))
+                if (TextEquals(ref reader, "index"u8))
                 {
                     reader.Read();
                     if (reader.TokenType != JsonTokenType.Number
@@ -94,12 +94,12 @@ public sealed partial class CopilotChatSseDecoder
 
                     index = (int)lane;
                 }
-                else if (reader.ValueTextEquals("id"u8))
+                else if (TextEquals(ref reader, "id"u8))
                 {
                     reader.Read();
                     id = ReadNullableText(payload, ref reader) ?? default;
                 }
-                else if (reader.ValueTextEquals("function"u8))
+                else if (TextEquals(ref reader, "function"u8))
                 {
                     reader.Read();
                     (name, arguments) = ReadToolFunction(payload, ref reader);
@@ -128,12 +128,12 @@ public sealed partial class CopilotChatSseDecoder
         ConversationText arguments = default;
         while (reader.Read() && reader.TokenType == JsonTokenType.PropertyName)
         {
-            if (reader.ValueTextEquals("name"u8))
+            if (TextEquals(ref reader, "name"u8))
             {
                 reader.Read();
                 name = ReadNullableText(payload, ref reader) ?? default;
             }
-            else if (reader.ValueTextEquals("arguments"u8))
+            else if (TextEquals(ref reader, "arguments"u8))
             {
                 reader.Read();
                 arguments = ReadNullableText(payload, ref reader) ?? default;
@@ -150,5 +150,5 @@ public sealed partial class CopilotChatSseDecoder
     private readonly record struct ChatStreamDelta(
         ConversationText? Reasoning, ConversationText? Content, List<ChatToolDelta>? Tools, ConversationStopReason StopReason);
 
-    private readonly record struct ChatToolDelta(int Lane, ConversationText Id, ConversationText Name, ConversationText Arguments);
+    private readonly record struct ChatToolDelta(int? Lane, ConversationText Id, ConversationText Name, ConversationText Arguments);
 }

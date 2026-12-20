@@ -178,18 +178,53 @@ public sealed class AnthropicToChatRequestTests
     [Test, Timeout(10_000)]
     public async Task DocumentSourceEmptyStringsUseFallbacks(CancellationToken ct)
     {
-        const string body = """
-            {"model":"claude-sonnet-5","max_tokens":16,"messages":[{"role":"user","content":[{"type":"document","source":{"type":""}},{"type":"tool_result","tool_use_id":"call-1","content":[{"type":"document","source":{"type":"file","url":"","file_id":"file-1"}}]},{"type":"text","text":"after"}]}]}
-            """;
+        const string name = "document-empty-source";
+        using JsonDocument oracle = FixtureJson.ReadDocument(Path.Combine(DirectoryPath, name + ".oracle.json"));
+        string body = await File.ReadAllTextAsync(Path.Combine(DirectoryPath, name + ".in.json"), ct);
         var (encoded, error, _) = await EncodeInlineAsync(body, ct);
 
         await Assert.That(error).IsNull();
         using JsonDocument result = JsonDocument.Parse(encoded!.Body);
-        JsonElement user = result.RootElement.GetProperty("messages")[0];
-        await Assert.That(user.GetProperty("content").GetString()).IsEqualTo("[document attachment omitted: unknown]");
-        JsonElement tool = result.RootElement.GetProperty("messages").EnumerateArray()
-            .Single(message => message.GetProperty("role").GetString() == "tool");
-        await Assert.That(tool.GetProperty("content").GetString()).IsEqualTo("[document: file-1]");
+        JsonElement[] expected = oracle.RootElement.GetProperty("messages").EnumerateArray().ToArray();
+        JsonElement[] actual = result.RootElement.GetProperty("messages").EnumerateArray().ToArray();
+        await Assert.That(actual.Length).IsEqualTo(expected.Length);
+        for (int index = 0; index < expected.Length; index++)
+        {
+            await Assert.That(actual[index].GetProperty("content").GetString())
+                .IsEqualTo(expected[index].GetProperty("content").GetString());
+        }
+
+        await Assert.That(actual[0].GetProperty("content").GetString()).IsEqualTo("[document attachment omitted: ]");
+        await Assert.That(actual[1].GetProperty("content").GetString()).IsEqualTo("[document attachment omitted: unknown]");
+        await Assert.That(actual[2].GetProperty("content").GetString()).IsEqualTo("[document: ]");
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task OutputFormatSchemaToleratesLoneSurrogatePropertyNames(CancellationToken ct)
+    {
+        const string body = """{"model":"claude-sonnet-5","max_tokens":32,"messages":[{"role":"user","content":"hello"}],"output_config":{"format":{"type":"json_schema","schema":{"type":"object","\ud800":1,"__proto__":{"poison":true},"a":2}}}}""";
+        using var stream = new MemoryStream(Encoding.UTF8.GetBytes(body), writable: false);
+        PipeReader pipe = PipeReader.Create(stream, new StreamPipeReaderOptions(leaveOpen: true));
+        try
+        {
+            using RequestBufferLease lease = await RequestBufferLease.ReadAsync(pipe, ct);
+            AnthropicMessagesRequestFacts facts = AnthropicMessagesRequestValidator.Validate(lease.Memory, "application/json").Facts
+                ?? throw new InvalidDataException("A Messages request with an output format schema must validate.");
+            ConversationRequest request = AnthropicMessagesRequestDecoder.Decode(
+                lease,
+                facts,
+                facts.Model,
+                new CopilotRequestContext());
+            var format = (ConversationOutputFormat.JsonSchemaFormat)request.OutputFormat!;
+            string schema = Encoding.UTF8.GetString(format.Schema.Span);
+            await Assert.That(schema.Contains("\"\\ud800\":1", StringComparison.Ordinal)).IsTrue();
+            await Assert.That(schema.Contains("__proto__", StringComparison.Ordinal)).IsFalse();
+            await Assert.That(schema.Contains("\"a\":2", StringComparison.Ordinal)).IsTrue();
+        }
+        finally
+        {
+            await pipe.CompleteAsync();
+        }
     }
 
     [Test, Timeout(10_000)]

@@ -37,7 +37,8 @@ public sealed class UpstreamFailureException : Exception
         {
             rawText = await response.Content.ReadAsStringAsync(cancellationToken);
         }
-        catch (Exception ex) when (ex is HttpRequestException or IOException or ObjectDisposedException)
+        catch (Exception ex) when (!cancellationToken.IsCancellationRequested
+            && ex is HttpRequestException or IOException or ObjectDisposedException or TimeoutException or OperationCanceledException)
         {
             rawText = string.Empty;
         }

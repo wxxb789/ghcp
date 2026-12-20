@@ -120,6 +120,7 @@ jobs:
         run: dotnet fsi build.fsx egress-guard
       - name: Verify merge tree (PR head includes current base)
         if: github.event_name == 'pull_request'
+        shell: bash
         env:
           BASE_REF: ${{ github.base_ref }}
         run: |
@@ -230,9 +231,9 @@ jobs:
               DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 \
               DOTNET_NOLOGO=1 DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1 \
               GHCP_TEST_EGRESS_EXPECT_DENIED=1 \
-              GHCP_CI_CODE_COMMIT="$6" GITHUB_RUN_ID="$7" GITHUB_RUN_ATTEMPT="$8" GITHUB_ACTIONS="$9" \
+              GHCP_CI_CODE_COMMIT="$6" GITHUB_RUN_ID="$7" GITHUB_RUN_ATTEMPT="$8" GITHUB_ACTIONS="$9" GITHUB_JOB="${10}" \
               dotnet fsi build.fsx gate --group tests --no-publish --json
-          ' sh "$uid" "$gid" "$path" "$home" "$root" "$GHCP_CI_CODE_COMMIT" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$GITHUB_ACTIONS"
+          ' sh "$uid" "$gid" "$path" "$home" "$root" "$GHCP_CI_CODE_COMMIT" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$GITHUB_ACTIONS" "$GITHUB_JOB"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:

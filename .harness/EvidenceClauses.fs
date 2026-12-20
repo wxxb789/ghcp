@@ -9,11 +9,9 @@ module EvidenceClauses =
     open System.Runtime.InteropServices
     open System.Text.Json
     open System.Xml
-    open System.Xml.Linq
 
     let private originFile = "ci-run.json"
     let private trxFile = "tests.trx"
-    let private trxNs = TrxCounters.ns
     let private pinnedReference = "ee0b3d56de8a8944e9e2e85ae8b0d37c8dafe75f"
     let private expectedSuites = [ "test/codec"; "test/host"; "test-aot/jit"; "test-aot/aot" ]
 
@@ -166,6 +164,17 @@ module EvidenceClauses =
                 if not (List.contains rid TrxCounters.tier1Rids) then
                     invalid "test host RID %s is not a tier 1 RID" rid
 
+                let job =
+                    match Environment.GetEnvironmentVariable "GITHUB_JOB" with
+                    | value when not (String.IsNullOrWhiteSpace value) -> value
+                    | _ -> invalid "GITHUB_JOB is not set for CI test report %s" directory
+
+                if job <> "tier1" && job <> "egress-deny" then
+                    invalid "unexpected GITHUB_JOB %s for CI test report %s" job directory
+
+                if job = "egress-deny" && rid <> "linux-x64" then
+                    invalid "egress-deny CI test report has RID %s" rid
+
                 let suite =
                     let baseDirectory = Path.Combine(root, "artifacts", "test-trx")
                     Path.GetRelativePath(baseDirectory, directory).Replace('\\', '/')
@@ -178,6 +187,7 @@ module EvidenceClauses =
                     {| commit = commit
                        runId = runId
                        runAttempt = attempt
+                       job = job
                        rid = rid
                        suite = suite |}
             elif result.ExitCode = 0 then
@@ -226,55 +236,23 @@ module EvidenceClauses =
             | [] -> invalid "the clause map does not name any test FQNs"
             | tests -> tests
 
-    let private xmlAttribute (element: XElement) name =
-        let attribute = element.Attribute(XName.Get name)
-
-        if isNull attribute || String.IsNullOrWhiteSpace attribute.Value then
-            invalid "TRX %s has no %s attribute" element.Name.LocalName name
-
-        attribute.Value
-
-    let private xmlChild (element: XElement) name =
-        let child = element.Element(trxNs + name)
-        if isNull child then invalid "TRX %s has no %s element" element.Name.LocalName name
-        child
-
     let private readTrx (path: string) (project: string) (add: string -> string -> unit) =
-        let root = TrxCounters.readTestRun path
-        let counters = TrxCounters.read path
+        let report = TrxCounters.readReport path
+        let counters = report.Counters
 
         if counters.Failed <> 0 || counters.Passed <> counters.Total || counters.Total <= 0 then
             invalid "%s is not a fully passing report" path
 
-        let definitions = Dictionary<string, string>(StringComparer.Ordinal)
+        if report.Executed.Length = 0 then invalid "%s has no UnitTestResults" path
 
-        for definition in (xmlChild root "TestDefinitions").Elements(trxNs + "UnitTest") do
-            let method = xmlChild definition "TestMethod"
-            let className = xmlAttribute method "className"
+        for result in report.Executed do
+            if not (result.ClassName.StartsWith(project + ".", StringComparison.Ordinal)) then
+                invalid "%s has class %s outside project %s" path result.ClassName project
 
-            if not (className.StartsWith(project + ".", StringComparison.Ordinal)) then
-                invalid "%s has class %s outside project %s" path className project
+            let fqn = result.ClassName + "." + result.MethodName
 
-            let fqn = className + "." + xmlAttribute method "name"
-
-            if not (definitions.TryAdd(xmlAttribute definition "id", fqn)) then
-                invalid "%s has duplicate UnitTest ids" path
-
-        let results = (xmlChild root "Results").Elements(trxNs + "UnitTestResult")
-        let mutable executed = false
-
-        for result in results do
-            let id = xmlAttribute result "testId"
-
-            match definitions.TryGetValue id with
-            | true, fqn ->
-                let outcome = xmlAttribute result "outcome"
-                if outcome <> "Passed" then invalid "%s has a non-Passed result %s (%s)" path fqn outcome
-                executed <- true
-                add fqn outcome
-            | _ -> invalid "%s has a result without a matching UnitTest definition: %s" path id
-
-        if not executed then invalid "%s has no UnitTestResults" path
+            if result.Outcome <> "Passed" then invalid "%s has a non-Passed result %s (%s)" path fqn result.Outcome
+            add fqn result.Outcome
 
     let private readOrigin (trxPath: string) =
         let path = Path.Combine(Path.GetDirectoryName trxPath, originFile)
@@ -284,10 +262,12 @@ module EvidenceClauses =
         let commit = jsonString row "commit" |> Option.defaultWith (fun () -> invalid "%s has no commit" path)
         let runId = row.GetProperty("runId").GetInt64()
         let attempt = row.GetProperty("runAttempt").GetInt64()
+        let job = jsonString row "job" |> Option.defaultWith (fun () -> invalid "%s has no job" path)
         let rid = jsonString row "rid" |> Option.defaultWith (fun () -> invalid "%s has no rid" path)
         let suite = jsonString row "suite" |> Option.defaultWith (fun () -> invalid "%s has no suite" path)
         if not (sha40 commit) || runId <= 0L || attempt <= 0L then invalid "%s has invalid CI provenance" path
-        commit, runId, attempt, rid, suite
+        if job <> "tier1" && job <> "egress-deny" then invalid "%s belongs to unexpected CI job %s" path job
+        commit, runId, attempt, job, rid, suite
 
     let run root trxDirectory =
         try
@@ -308,43 +288,46 @@ module EvidenceClauses =
 
             let reports =
                 [ for path in files do
-                      let commit, runId, attempt, rid, suite = readOrigin path
+                      let commit, runId, attempt, job, rid, suite = readOrigin path
 
                       if not (List.contains rid TrxCounters.tier1Rids) then
                           invalid "%s belongs to unexpected RID %s" path rid
 
+                      if job = "egress-deny" && rid <> "linux-x64" then
+                          invalid "%s belongs to unexpected egress-deny RID %s" path rid
+
                       if not (Map.containsKey suite suiteProjects) then
                           invalid "%s belongs to unexpected suite %s" path suite
 
-                      yield path, commit, runId, attempt, rid, suite ]
+                      yield path, commit, runId, attempt, job, rid, suite ]
 
             let commit, runId, attempt =
                 match reports with
-                | (_, commit, runId, attempt, _, _) :: _ -> commit, runId, attempt
+                | (_, commit, runId, attempt, _, _, _) :: _ -> commit, runId, attempt
                 | [] -> invalid "no TRX reports in %s" trxDirectory
 
-            for path, reportCommit, reportRun, reportAttempt, _, _ in reports do
+            for path, reportCommit, reportRun, reportAttempt, _, _, _ in reports do
                 if (reportCommit, reportRun, reportAttempt) <> (commit, runId, attempt) then
                     invalid "%s belongs to a different CI commit, run or attempt" path
 
             requireEvidenceOnlyCommits root commit
 
-            let pairs = reports |> List.map (fun (_, _, _, _, rid, suite) -> rid, suite)
+            let pairs = reports |> List.map (fun (_, _, _, _, job, rid, suite) -> job, rid, suite)
             let seen = Set.ofList pairs
 
             if seen.Count <> pairs.Length then
-                invalid "%d TRX reports contain duplicate RID/suite pairs" (pairs.Length - seen.Count)
+                invalid "%d TRX reports contain duplicate job/RID/suite triples" (pairs.Length - seen.Count)
 
             let missing =
                 [ for rid in TrxCounters.tier1Rids do
                       for suite in expectedSuites do
-                          if not (seen.Contains((rid, suite))) then
+                          if not (seen.Contains(("tier1", rid, suite))) then
                               yield sprintf "%s %s" rid suite ]
 
             if not missing.IsEmpty then
                 invalid "missing expected CI reports: %s" (String.concat ", " missing)
 
-            for path, _, _, _, _, suite in reports do
+            for path, _, _, _, _, _, suite in reports do
                 readTrx path suiteProjects[suite] add
 
             let selfTests = Directory.GetFiles(trxDirectory, "selftest.json", SearchOption.AllDirectories)

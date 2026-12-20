@@ -378,7 +378,7 @@ module ScrapeBody =
         let evidencePaths = context.FilePath = ".harness/EvidenceClauses.fs"
         let fixtureGit = context.FilePath = ".harness/SelfTest.fs" || context.FilePath = ".harness/SelfTestEvidence.fs"
                          || (evidencePaths && context.CurrentBinding = "EvidenceClauses.pathProof")
-        let timeoutHistory = context.FilePath = ".harness/SourceLiteralGuard.fs"
+        let timeoutBaseline binding = context.FilePath = ".harness/SourceLiteralGuard.fs" && context.CurrentBinding = binding
         let operand = function UnresolvedTail -> false | _ -> true
         let approved = function
             | [Literal "ls-files"; Literal "-z"]
@@ -400,9 +400,10 @@ module ScrapeBody =
             | [Literal "log"; Literal "-1"; Literal "--format=%s"; Literal "HEAD"] -> true
             | [Literal "ls-tree"; Literal "-r"; Literal "-z"; Literal "--name-only"; Literal "--end-of-options"; rev] -> operand rev
             | [Literal "log"; Literal "--full-history"; Literal "--topo-order"; Literal "--reverse"; Literal "--diff-filter=A"
-               Literal "--format=%H%x00%s"; Literal "-z"; Literal "HEAD"; Literal "--"; Literal "docs/evidence/0007a-canonical-ir-chat-translation/test-timeout-baseline.json"] -> timeoutHistory
+               Literal "--format=%H%x00%s"; Literal "-z"; Literal "HEAD"; Literal "--"; Literal "docs/evidence/0007a-canonical-ir-chat-translation/test-timeout-baseline.json"] ->
+                timeoutBaseline "SourceLiteralGuard.baselineAdditions"
             | [Literal "worktree"; Literal "add"; Literal "--detach"; tree; Literal "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102"]
-            | [Literal "worktree"; Literal "remove"; Literal "--force"; tree] -> timeoutHistory && operand tree
+            | [Literal "worktree"; Literal "remove"; Literal "--force"; tree] -> timeoutBaseline "SourceLiteralGuard.withBootstrap" && operand tree
             | [Literal "diff"; Literal "--quiet"; Literal "--no-renames"; Literal "--ignore-submodules=none"; Literal "--end-of-options"
                commit; head; Literal "--"; Literal "."; Literal ":(top,exclude,glob)goals/0007a-canonical-ir-chat-translation.m[d]"
                Literal ":(top,exclude,glob)docs/design.m[d]"; Literal ":(top,exclude,glob).harness/evidence-frozen.tx[t]"

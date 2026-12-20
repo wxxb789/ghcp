@@ -31,7 +31,7 @@
   {
     "file": "generate-request.ts",
     "kind": "reference",
-    "sha256": "450e38adb2a09aaa312830a08c3c30ef2585642eb03a2d7b88c589f4bd3e059d",
+    "sha256": "c19af42fbe15cd0846e019b5fdedab59a4546d56195e585b0f9be2cabb78af4d",
     "imports": [
       "./oracle-run",
       "./reference-server",
@@ -42,6 +42,7 @@
       "JSON.parse",
       "JSON.stringify",
       "Object.fromEntries",
+      "String.fromCharCode",
       "add",
       "assistant",
       "call",
@@ -78,7 +79,7 @@
   {
     "file": "generate-response.ts",
     "kind": "reference",
-    "sha256": "938db22020a718faf536b89e2377dbe9fe45b5b9733b04c648bb4ed7777d4c05",
+    "sha256": "4bebd12a86c10f029e67245c178c242b6f6593aac19a67ab2aaeb10056ffb04c",
     "imports": [
       "./oracle-run",
       "./reference-server",
@@ -97,6 +98,7 @@
       "JSON.stringify",
       "MIMEType",
       "Response",
+      "String.fromCharCode",
       "adapter.toCapiPlan",
       "call",
       "choice",
@@ -132,6 +134,7 @@
       "streamRow",
       "tool",
       "toolDelta",
+      "toolNoIndex",
       "usage"
     ],
     "inputs": []

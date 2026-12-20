@@ -10,6 +10,7 @@ namespace Ghcp.Features.CopilotChatWire;
 public sealed partial class CopilotChatSseDecoder(Action<string>? addEffect = null)
 {
     private Dictionary<int, ChatToolLane>? _tools;
+    private ChatToolLane? _unindexedTool;
     private List<ChatToolLane>? _openTools;
     private ConversationTokenUsage? _usage;
     private ConversationStopReason _stopReason;
@@ -180,12 +181,7 @@ public sealed partial class CopilotChatSseDecoder(Action<string>? addEffect = nu
 
     private void AppendTool(ChatToolDelta tool, Action<ConversationStreamEvent> emit)
     {
-        var tools = _tools ??= [];
-        if (!tools.TryGetValue(tool.Lane, out ChatToolLane? lane))
-        {
-            lane = new ChatToolLane();
-            tools.Add(tool.Lane, lane);
-        }
+        ChatToolLane lane = GetToolLane(tool);
 
         if (lane.Closed)
         {
@@ -235,6 +231,23 @@ public sealed partial class CopilotChatSseDecoder(Action<string>? addEffect = nu
         {
             emit(new ConversationStreamEvent.ToolArgumentsDeltaEvent(index, tool.Arguments));
         }
+    }
+
+    private ChatToolLane GetToolLane(ChatToolDelta tool)
+    {
+        if (tool.Lane is { } index)
+        {
+            var tools = _tools ??= [];
+            if (!tools.TryGetValue(index, out ChatToolLane? lane))
+            {
+                lane = new ChatToolLane();
+                tools.Add(index, lane);
+            }
+
+            return lane;
+        }
+
+        return _unindexedTool ??= new ChatToolLane();
     }
 
     private sealed class ChatToolLane

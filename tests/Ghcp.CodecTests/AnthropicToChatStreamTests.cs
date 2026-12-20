@@ -1,4 +1,5 @@
 using System.Buffers;
+using System.Net.Sockets;
 using System.Text;
 using System.Text.Json;
 using System.Text.Unicode;
@@ -89,6 +90,53 @@ public sealed class AnthropicToChatStreamTests
         JsonElement error = body.GetProperty("error");
         await Assert.That(error.GetProperty("type").GetString()).IsEqualTo("api_error");
         await Assert.That(error.GetProperty("message").GetString()).IsEqualTo(message);
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task FailureOpeningTheBodyWithIOExceptionWrappedSocketTimeoutWritesTimeoutError(CancellationToken ct)
+    {
+        var failure = new IOException("read failed", new SocketException((int)SocketError.TimedOut));
+        var output = new ArrayBufferWriter<byte>();
+        using var encoder = new AnthropicMessagesStreamEncoder(output);
+        bool failed = await CopilotChatSseDecoder.DecodeAsync(
+            _ => Task.FromException<Stream>(failure),
+            encoder.Write,
+            _ => ValueTask.CompletedTask,
+            ct);
+        List<TranslatedStreamFixtureEvent> events = ReadEvents(output.WrittenMemory);
+
+        await Assert.That(failed).IsTrue();
+        await Assert.That(events.Count).IsEqualTo(1);
+        await Assert.That(events[0].Event).IsEqualTo("error");
+        await Assert.That(events[0].Data.GetProperty("error").GetProperty("message").GetString())
+            .IsEqualTo("Upstream streaming request timed out. Please retry.");
+        await Assert.That(ct.IsCancellationRequested).IsFalse();
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task EmptyDataLineBeforeDoneCompletesCleanly(CancellationToken ct)
+    {
+        string sse =
+            "data: {\"id\":\"c\",\"model\":\"m\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"hi\"}}]}\n\n"
+            + "data:\n"
+            + "data: [DONE]\n\n";
+        var output = new ArrayBufferWriter<byte>();
+        using (var encoder = new AnthropicMessagesStreamEncoder(output))
+        using (var stream = new MemoryStream(Encoding.UTF8.GetBytes(sse), writable: false))
+        {
+            bool failed = await CopilotChatSseDecoder.DecodeAsync(
+                _ => Task.FromResult<Stream>(stream),
+                encoder.Write,
+                _ => ValueTask.CompletedTask,
+                ct);
+            await Assert.That(failed).IsFalse();
+        }
+
+        List<TranslatedStreamFixtureEvent> events = ReadEvents(output.WrittenMemory);
+        await Assert.That(events.Any(item => item.Event == "error")).IsFalse();
+        await Assert.That(events.Any(item => item.Event == "message_delta")).IsTrue();
+        await Assert.That(events[^1].Event).IsEqualTo("message_stop");
+        await Assert.That(ct.IsCancellationRequested).IsFalse();
     }
 
     [Test, Timeout(10_000)]

@@ -143,6 +143,10 @@ wrote tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/document-reference.in.json
 wrote tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/document-reference.oracle.json
 wrote tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/document-reference.out.chat.json
 wrote tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/document-reference.meta.json
+wrote tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/document-empty-source.in.json
+wrote tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/document-empty-source.oracle.json
+wrote tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/document-empty-source.out.chat.json
+wrote tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/document-empty-source.meta.json
 wrote tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/search-empty-after-trim.in.json
 wrote tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/search-empty-after-trim.oracle.json
 wrote tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/search-empty-after-trim.out.chat.json
@@ -223,6 +227,14 @@ wrote tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/tool-input-proto-key.in.jso
 wrote tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/tool-input-proto-key.oracle.json
 wrote tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/tool-input-proto-key.out.chat.json
 wrote tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/tool-input-proto-key.meta.json
+wrote tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/tool-input-surrogate-key.in.json
+wrote tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/tool-input-surrogate-key.oracle.json
+wrote tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/tool-input-surrogate-key.out.chat.json
+wrote tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/tool-input-surrogate-key.meta.json
+wrote tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/tool-input-surrogate-proto-key.in.json
+wrote tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/tool-input-surrogate-proto-key.oracle.json
+wrote tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/tool-input-surrogate-proto-key.out.chat.json
+wrote tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/tool-input-surrogate-proto-key.meta.json
 wrote tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/tool-schema-precision.in.json
 wrote tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/tool-schema-precision.oracle.json
 wrote tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/tool-schema-precision.out.chat.json

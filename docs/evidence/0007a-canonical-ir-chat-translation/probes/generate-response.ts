@@ -23,6 +23,8 @@ const done = 'data: [DONE]\n\n'
 const delta = (delta: object, finish_reason: string | null = null, index = 0) => ({ index, delta, finish_reason })
 const chunk = (choices: object[], usage?: object) => frame({ id: 'chatcmpl-fixture', model: 'fixture-upstream', choices, usage })
 const toolDelta = (index: number, args?: string, id?: string, name?: string) => delta({ tool_calls: [{ index, id, type: 'function', function: { name, arguments: args } }] })
+const toolNoIndex = (args?: string, id?: string, name?: string) => delta({ tool_calls: [{ ...(id ? { id } : {}), type: 'function', function: { ...(name ? { name } : {}), ...(args ? { arguments: args } : {}) } }] })
+const loneSurrogate = String.fromCharCode(0xd800) + '1'
 function nestedIgnored() {
   let value: unknown = 0
   for (let index = 0; index < 72; index++) value = [value]
@@ -108,6 +110,8 @@ await response('stop-refusal', reply([choice('filtered', 'content_filter')]), { 
 await response('stop-length', reply([choice('limit', 'length')]))
 await response('stop-null', reply([choice('unfinished', null)]))
 await response('stop-unmapped', reply([choice('other', 'novel_reason')]))
+await response('surrogate-unknown-property', { ...reply([choice('text')]), [loneSurrogate]: 1 })
+await response('surrogate-finish-reason', reply([choice('text', loneSurrogate)]))
 await response('usage-cached', reply([choice('cache hit')], usage(11, 3, 5)), { matrixRow: responseRow('usage.cached_tokens') })
 await response('usage-zero-cache', reply([choice('no hit')], usage(11, 3, 0)))
 await response('usage-without-cache-field', reply([choice('not reported')], usage(11, 3)))
@@ -118,6 +122,7 @@ await response('upstream-non-2xx', { error: { type: 'rate_limit_error', message:
 await stream('stream-text', chunk([delta({ content: 'first' })]) + chunk([delta({ content: ' second' }, 'stop')]) + done, { matrixRow: streamRow('Text deltas') })
 await stream('stream-thinking-before-text', chunk([delta({ reasoning_text: 'thinking', content: 'reply' }, 'stop')]) + done, { matrixRow: streamRow('Thinking deltas') })
 await stream('stream-tool-args-before-id', chunk([toolDelta(0, '{"x":')]) + chunk([toolDelta(0, ' 4', 'call-1')]) + chunk([toolDelta(0, '}', undefined, 'lookup')]) + chunk([delta({}, 'tool_calls')]) + done, { matrixRow: streamRow('Sequential tool call deltas') })
+await stream('stream-tool-missing-index', chunk([toolNoIndex('{"a":', 'call-1')]) + chunk([toolNoIndex('1}', undefined, 'lookup')]) + chunk([toolDelta(0, '{"b":2}', 'call-0', 'other')]) + chunk([delta({}, 'tool_calls')]) + done)
 await stream('stream-parallel-lanes', chunk([toolDelta(1, '{', 'call-b', 'second')]) + chunk([toolDelta(0, '{', 'call-a', 'first')]) + chunk([delta({ tool_calls: [{ index: 0, function: { arguments: '"a":1}' } }, { index: 1, function: { arguments: '"b":2}' } }] }, 'tool_calls')]) + done, { matrixRow: streamRow('Interleaved tool call deltas across indexes') })
 await stream('stream-text-after-tool', chunk([delta({ content: 'before' })]) + chunk([toolDelta(0, '{}', 'call-1', 'lookup')]) + chunk([delta({ content: 'after' })]) + chunk([toolDelta(1, '{}', 'call-2', 'echo')]) + done, { defaultStop: true })
 await stream('stream-tool-delta-closes-unstarted-text', chunk([delta({ content: 'a' })]) + chunk([toolDelta(0, undefined, 'call-1')]) + chunk([delta({ content: 'b' })]) + chunk([toolDelta(0, '{}', undefined, 'lookup')]) + chunk([delta({}, 'tool_calls')]) + done)
@@ -133,6 +138,8 @@ await stream('stream-done-only', done)
 await stream('stream-eof', chunk([delta({ content: 'ends on EOF' }, 'length')]))
 await stream('stream-default-stop', chunk([delta({ content: 'default' })]) + done, { matrixRow: streamRow('[DONE] without final finish chunk', 'Lossy'), defaultStop: true })
 await stream('stream-unknown-finish', chunk([delta({ content: 'other' }, 'other')]) + done)
+await stream('stream-surrogate-unknown-property', frame({ id: 'chatcmpl-fixture', model: 'fixture-upstream', choices: [delta({ content: 'text' }, 'stop')], [loneSurrogate]: 1 }) + done)
+await stream('stream-surrogate-finish-reason', chunk([delta({ content: 'text' }, loneSurrogate)]) + done)
 await stream('stream-mid-error', chunk([delta({ content: 'partial' })]), { failureKind: 'exception' })
 await stream('stream-timeout', chunk([delta({ content: 'partial' })]), { failureKind: 'timeout' })
 await stream('stream-client-abort', chunk([delta({ content: 'partial' })]), { failureKind: 'client-abort' })
