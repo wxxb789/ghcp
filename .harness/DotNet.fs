@@ -4,11 +4,8 @@ module DotNet =
 
     open System
     open System.Collections.Concurrent
-    open System.Collections.Generic
     open System.IO
     open System.Text.RegularExpressions
-    open System.Xml
-    open System.Xml.Linq
 
     let environment : (string * string option) list =
         [ "DOTNET_CLI_TELEMETRY_OPTOUT", Some "1"
@@ -48,7 +45,7 @@ module DotNet =
         if OperatingSystem.IsWindows() || OperatingSystem.IsMacOS() then StringComparer.OrdinalIgnoreCase
         else StringComparer.Ordinal
     let private restoreConfigs = ConcurrentDictionary<string, Lazy<Result<RestorePolicy.Config, RestorePolicy.Finding list>>>(pathComparer)
-    let private restorePreflight = ConcurrentDictionary<string, Lazy<Result<HashSet<string> * RestorePolicy.Graph, RestorePolicy.Finding list>>>(pathComparer)
+    let private restorePreflight = ConcurrentDictionary<string, Lazy<Result<RestorePolicy.Graph option, RestorePolicy.Finding list>>>(pathComparer)
     let private fixturePreflight = ConcurrentDictionary<struct (string * (string * string) list), Lazy<RestorePolicy.Finding list>>()
     let private restoreGraphs = ConcurrentDictionary<struct (string * string * string option), Lazy<Result<RestorePolicy.Graph, RestorePolicy.Finding list>>>()
 
@@ -71,33 +68,20 @@ module DotNet =
         | Error findings -> Error findings
         | Ok config ->
             let projects = Repo.enumerateSourceFiles root [] [ ".csproj"; ".fsproj" ]
-            let paths = HashSet<string>(projects |> Seq.map (fun path -> Path.GetFullPath(path, root)), pathComparer)
             match projects with
-            | [] -> Ok(paths, RestorePolicy.combineGraphs [])
-            | target :: _ as projects ->
-                let cells =
-                    matrix
-                    |> List.map (fun (configuration, rid) -> async {
-                        match RestorePolicy.checkGraph root environment target projects (Some configuration) (Some rid) config with
-                        | Ok graph -> return Ok graph
-                        | Error findings ->
-                            let label = if rid = "" then configuration + "/neutral" else configuration + "/" + rid
-                            return Error(findings |> List.map (fun finding -> { finding with Message = label + ": " + finding.Message })) })
-                let results = Async.Parallel(cells, maxDegreeOfParallelism = min 4 Environment.ProcessorCount) |> Async.RunSynchronously
-                match results |> Array.tryPick (function Error findings -> Some findings | Ok _ -> None) with
-                | Some findings -> Error findings
-                | None -> Ok(paths, results |> Array.choose (function Ok graph -> Some graph | Error _ -> None) |> Array.toList |> RestorePolicy.combineGraphs)
+            | [] -> Ok None
+            | target :: _ -> RestorePolicy.checkMatrix root environment target projects matrix config
 
     let private findingsOnly = function
         | Ok _ -> []
         | Error findings -> findings
 
-    /// Check the whole restore set before starting a gate or loading an analyzer. Cache the
-    /// complete decision for the invocation (including a refusal), shared by all guard callers.
-    let restorePolicyFindings (root: string) : RestorePolicy.Finding list =
-        let root = normalizeRoot root
+    let private preflight root =
         restorePreflight.GetOrAdd(root, fun root -> lazy (checkAllRestoreInputs root MsBuild.securityMatrix)).Value
-        |> findingsOnly
+
+    /// Share the restore policy decision and approved analyzer graph for the invocation.
+    let restorePolicyFindings (root: string) : RestorePolicy.Finding list =
+        preflight (normalizeRoot root) |> findingsOnly
 
     /// A synthetic fixture can select only the configurations it exercises. This cache never
     /// authorizes a real restore; checkedRestore uses the full preflight or a target-specific graph.
@@ -109,17 +93,10 @@ module DotNet =
     let private rejected findings =
         ProcCapture.create 1 "" (String.Join(Environment.NewLine, List.map RestorePolicy.format findings)) false false
 
-    let private solutionCovered root path (projects: HashSet<string>) =
-        if not (pathComparer.Equals(path, Path.Combine(root, Repo.SolutionFileName))) then false
-        else
-            try
-                use reader = XmlReader.Create(path, XmlReaderSettings(DtdProcessing = DtdProcessing.Prohibit))
-                let solution = XDocument.Load reader
-                let entries = solution.Descendants(XName.Get "Project") |> Seq.toArray
-                entries.Length > 0 && (entries |> Array.forall (fun entry ->
-                    let value = entry.Attribute(XName.Get "Path")
-                    not (isNull value) && projects.Contains(Path.GetFullPath(value.Value, root))))
-            with :? IOException | :? XmlException | :? UnauthorizedAccessException | :? ArgumentException -> false
+    let private restoreGraph root timeout graph =
+        match RestorePolicy.restore root environment timeout graph with
+        | Ok result -> result
+        | Error findings -> rejected findings
 
     let private checkedGraph root fullPath configuration config =
         let checkTarget () =
@@ -127,13 +104,7 @@ module DotNet =
                 RestorePolicy.checkGraph root environment (Path.GetRelativePath(root, fullPath)) [] configuration None config)).Value
 
         match restorePreflight.TryGetValue root with
-        | true, preflight ->
-            match preflight.Value with
-            | Error findings -> Error findings
-            | Ok(projects, graph) when
-                (configuration.IsNone || configuration = Some "Debug" || configuration = Some "Release")
-                && (projects.Contains fullPath || solutionCovered root fullPath projects) -> Ok graph
-            | Ok _ -> checkTarget ()
+        | true, checkedInputs -> checkedInputs.Value |> Result.bind (fun _ -> checkTarget ())
         | _ -> checkTarget ()
 
     let private checkedRestore (root: string) target configuration timeout : Proc.ProcessResult =
@@ -146,25 +117,20 @@ module DotNet =
             | Error findings -> rejected findings
             | Ok config ->
                 match checkedGraph root fullPath configuration config with
-                | Ok graph -> run root timeout (RestorePolicy.restoreArguments fullPath configuration config graph)
+                | Ok graph -> restoreGraph root timeout graph
                 | Error findings -> rejected findings
 
     let restoreProject (root: string) (project: string) : Proc.ProcessResult =
         checkedRestore root project None (TimeSpan.FromMinutes 10.0)
 
     let restoreAnalyzerInputs (root: string) : (string * Proc.ProcessResult) list =
-        match restorePolicyFindings root with
-        | [] ->
-            let rec restoreInOrder = function
-                | [] -> []
-                | (path, timeout) :: remaining ->
-                    let result = checkedRestore root path None timeout
-                    (path, result) :: (if result.ExitCode = 0 then restoreInOrder remaining else [])
-            restoreInOrder
-                [ Repo.SolutionFileName, TimeSpan.FromMinutes 15.0
-                  ".harness/analyzers/Ghcp.HarnessAnalyzers.fsproj", TimeSpan.FromMinutes 10.0
-                  (".harness/Ghcp.Harness.fsproj", TimeSpan.FromMinutes 10.0) ]
-        | findings -> [ (Repo.SolutionFileName, rejected findings) ]
+        let root = normalizeRoot root
+        let result =
+            match preflight root with
+            | Ok(Some graph) -> restoreGraph root (TimeSpan.FromMinutes 15.0) graph
+            | Ok None -> rejected [ { Rule = "SCAN.restore"; Path = Repo.SolutionFileName; Line = 0; Message = "no approved analyzer restore graph" } ]
+            | Error findings -> rejected findings
+        [ (Repo.SolutionFileName, result) ]
 
     /// Make implicit restore explicit so a refused feed never reaches a build, test or run.
     let runWithRestore root env timeout target configuration arguments : Proc.ProcessResult =

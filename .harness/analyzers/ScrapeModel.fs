@@ -156,6 +156,7 @@ module ScrapeModel =
 
     let private signatureNames =
         Map.ofList [ "System.Uri", "Uri"; "System.UriComponents", "UriComponents"; "System.StringComparison", "StringComparison"
+                     "System.Reflection.AssemblyName", "AssemblyName"
                      "System.Text.Json.JsonElement", "JsonElement"; "System.Text.Json.JsonProperty", "JsonProperty"
                      "System.Xml.Linq.XObject", "XObject"; "System.Net.Http.Headers.HttpResponseHeaders", "HttpResponseHeaders"
                      "System.Net.ServerSentEvents.SseItem`1", "SseItem"; "Markdig.Syntax.Inlines.LiteralInline", "LiteralInline"
@@ -202,6 +203,7 @@ module ScrapeModel =
         || (match binding, entry.Signature, actual with
             | ("ParsedText.equals" | "ParsedText.startsWith" | "ParsedText.contains"), "ParsedText * RuleText -> bool", "ParsedText * SecretValue -> bool"
             | ("ParsedText.equals" | "ParsedText.startsWith"), "ParsedText * RuleText -> bool", "ParsedText * RuleText * StringComparison -> bool"
+            | "ParsedText.startsWith", "ParsedText * RuleText -> bool", "AssemblyName * RuleText * StringComparison -> bool"
             | "ParsedText.ofJsonString", "JsonElement -> ParsedText", "JsonProperty -> ParsedText"
             | "ParsedText.ofSyntaxValueText", "SyntaxToken -> ParsedText", "ISymbol -> ParsedText" -> true
             | "ParsedText.tokens", "ParsedText * RuleText -> ParsedText list", "ParsedText * MsBuildItemSeparators -> ParsedText list" -> true
@@ -288,7 +290,7 @@ module ScrapeModel =
             Some("System.Text.StringBuilder." + name)
         elif owner = "System.IO.File" && fileLineReaders.Contains name then
             Some("System.IO.File." + name)
-        elif (nameIs "ReadLine" || nameIs "ReadLineAsync") && (typedReader () || (m.ImplementedAbstractSignatures |> Seq.exists (fun s -> derivesFrom "System.IO.TextReader" s.DeclaringType))) then
+        elif (nameIs "ReadLine" || nameIs "ReadLineAsync") && typedReader () then
             Some("System.IO.TextReader." + name)
         elif owner = "System.String" && (nameIs "Compare" || nameIs "CompareOrdinal") && (memberArgs m |> Seq.exists (fun argument -> typeName argument.Type = "System.Int32")) then
             Some("System.String." + name)

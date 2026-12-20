@@ -1,5 +1,15 @@
 <Project>
   <ItemGroup Condition="'$(Configuration)' == 'NotABuildConfiguration'">
     <PackageReference Include="Microsoft.Identity.Client" />
+    <Reference Include="WindowsPathFixture">
+      <HintPath>..\vendor\Microsoft.Identity.Client.dll</HintPath>
+    </Reference>
+    <Reference Include="UnixPathFixture">
+      <AssemblyPath>../vendor/Microsoft.Identity.Client.Extensions.Msal.exe</AssemblyPath>
+    </Reference>
+    <Reference Include="&quot;MiCroSoft.IdenTity.ClienT.Fixture&quot;, Version=1.0.0.0" />
+    <Reference Include="AllowedPathFixture">
+      <HintPath>../vendor\Microsoft.IdentityModel.Client.dll</HintPath>
+    </Reference>
   </ItemGroup>
 </Project>

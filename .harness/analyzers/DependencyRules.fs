@@ -3,6 +3,7 @@ namespace Ghcp.Harness
 open System
 open System.Collections.Generic
 open System.IO
+open System.Reflection
 open System.Text.Json
 open System.Xml
 open System.Xml.Linq
@@ -114,10 +115,31 @@ module DependencyRules =
         if File.Exists file.FullPath then
             let document = XDocument.Load(file.FullPath, LoadOptions.SetLineInfo)
 
-            let checkValue (node: XObject) =
-                let items = ParsedText.tokens(ParsedText.ofXmlValue node, MsBuildItemSeparators)
+            let hasProhibitedReferenceIdentity (node: XObject) =
+                match node with
+                | :? XAttribute as attribute
+                    when String.Equals(attribute.Name.LocalName, "Include", StringComparison.OrdinalIgnoreCase)
+                         && String.Equals(attribute.Parent.Name.LocalName, "Reference", StringComparison.OrdinalIgnoreCase) ->
+                    try
+                        let identity = AssemblyName(attribute.Value)
+                        ParsedText.startsWith(identity, RuleTable.identityClientAssembly, StringComparison.OrdinalIgnoreCase)
+                    with
+                    | :? ArgumentException
+                    | :? FileLoadException -> false
+                | _ -> false
 
-                if items |> List.exists (textSegments >> hasProhibitedSegments) then
+            let hasProhibitedPathOrId item =
+                // Project paths can use either separator regardless of the scanner's OS.
+                // The final dotted extension (.dll or .exe) is outside the name prefix.
+                ParsedText.tokens(item, RuleTable.forwardSlash)
+                |> List.exists (fun segment ->
+                    ParsedText.tokens(segment, RuleTable.backslash)
+                    |> List.exists (textSegments >> hasProhibitedSegments))
+
+            let checkValue (node: XObject) =
+                if hasProhibitedReferenceIdentity node
+                   || (ParsedText.tokens(ParsedText.ofXmlValue node, MsBuildItemSeparators)
+                       |> List.exists hasProhibitedPathOrId) then
                     let line =
                         match box node with
                         | :? IXmlLineInfo as info when info.HasLineInfo() -> info.LineNumber

@@ -312,7 +312,8 @@ module TrustRules =
                 factory.GetMembers("CreateClient")
                 |> Seq.exists (fun memberSymbol ->
                     let implementation = method.ContainingType.FindImplementationForInterfaceMember memberSymbol
-                    SymbolEqualityComparer.Default.Equals(implementation, method.OriginalDefinition))
+                    not (isNull implementation)
+                    && SymbolEqualityComparer.Default.Equals(implementation.OriginalDefinition, method.OriginalDefinition))
 
     let rec private policyCollection (operation: IOperation) =
         let rec conditionalReceiver (operation: IOperation) =

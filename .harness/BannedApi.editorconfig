@@ -1,4 +1,3 @@
-# These SDK generators implement logging with the low-level API banned for handwritten sources.
 [/Microsoft.Extensions.Logging.Generators/Microsoft.Extensions.Logging.Generators.LoggerMessageGenerator/LoggerMessage.g.cs]
 dotnet_banned_api_analyzer.exclude_generated_code = true
 

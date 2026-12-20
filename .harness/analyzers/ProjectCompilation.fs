@@ -120,12 +120,21 @@ module ProjectCompilation =
 
     let private compileOptions fixture (project: ProjectPlan) =
         let all, warningsAsErrors, noWarn = diagnosticsConfiguration project
+        // The SDK translates AnalysisLevel/TFM into WarningLevel before invoking Csc.
+        let warningLevel =
+            match propertyString "WarningLevel" project with
+            | "" -> 4
+            | value ->
+                match Int32.TryParse value with
+                | true, level when level >= 0 -> level
+                | _ -> failwithf "invalid MSBuild WarningLevel: %s" value
         let nullable =
             match propertyString "Nullable" project with
             | value when String.Equals(value, "enable", StringComparison.OrdinalIgnoreCase) -> NullableContextOptions.Enable
             | value when String.Equals(value, "warnings", StringComparison.OrdinalIgnoreCase) -> NullableContextOptions.Warnings
             | value when String.Equals(value, "annotations", StringComparison.OrdinalIgnoreCase) -> NullableContextOptions.Annotations
-            | _ -> NullableContextOptions.Disable
+            | value when value = "" || String.Equals(value, "disable", StringComparison.OrdinalIgnoreCase) -> NullableContextOptions.Disable
+            | value -> failwithf "invalid MSBuild Nullable: %s" value
         let specific = Dictionary<string, ReportDiagnostic>(StringComparer.OrdinalIgnoreCase)
         let setDiagnostics severity ids =
             for id: string in ids do
@@ -144,9 +153,11 @@ module ProjectCompilation =
                 | "Module" -> OutputKind.NetModule
                 | _ -> OutputKind.DynamicallyLinkedLibrary
         CSharpCompilationOptions(kind,
+            warningLevel = warningLevel,
             generalDiagnosticOption = (if all then ReportDiagnostic.Error else ReportDiagnostic.Default),
             specificDiagnosticOptions = specific,
             nullableContextOptions = nullable,
+            checkOverflow = propertyBool "CheckForOverflowUnderflow" project,
             allowUnsafe = propertyBool "AllowUnsafeBlocks" project)
 
     let private referenceAliases (item: JsonElement) =
@@ -311,6 +322,7 @@ module ProjectCompilation =
           CompileOptions: CSharpCompilationOptions
           Sources: (string * string * bool * string option) list
           FixtureSources: (string * string) list
+          ReferenceResolution: string * string
           References: ReferenceInput list
           Analyzers: string list
           AdditionalFiles: (string * string option) list
@@ -332,6 +344,7 @@ module ProjectCompilation =
           Sources =
             [ for path, relative, generated in project.CompileFiles -> path, relative, generated, read path ]
           FixtureSources = [ for item in fixture -> item.FullPath, item.Text ]
+          ReferenceResolution = propertyString "AssemblySearchPaths" project, propertyString "GhcpResolvedReferencePaths" project
           References =
             [ for path, fromProject, kind, aliases in project.References do
                   if kind = "ProjectReference" then
@@ -484,7 +497,8 @@ module ProjectCompilation =
                             | true, cached -> cached
                             | _ ->
                                 let value = buildProject project input
-                                compilationCache.Add(input, value)
+                                // An unresolved reference or missing input is not evidence for cross-cell reuse.
+                                if value.Findings.IsEmpty then compilationCache.Add(input, value)
                                 value
                     compiled.Add(project.FullPath, built.Compilation)
                     results.Add(project, built.Compilation, built.Diagnostics)

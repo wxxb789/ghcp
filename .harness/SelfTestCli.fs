@@ -118,21 +118,26 @@ let missingCode, missingOutput, missingError =
     invoke [| "self-test"; "--filter"; "no-such-case"; "--json"; "missing.json" |]
 let selectedCode, _, selectedError =
     invoke [| "self-test"; "--filter"; "dotnet.summary-plain"; "--json"; "selected.json" |]
-let selectedCases path =
-    use document = JsonDocument.Parse(File.ReadAllText(path: string))
+let ruleCode, ruleOutput, ruleError =
+    invoke [| "self-test"; "--json"; "--filter"; "loc.cap" |]
+let blankPathCode, blankPathOutput, _ = invoke [| "self-test"; "--json"; "" |]
+let selectedCases (json: string) =
+    use document = JsonDocument.Parse json
     [ for item in document.RootElement.GetProperty("cases").EnumerateArray() ->
-          item.GetProperty("name").GetString(), item.GetProperty("passed").GetBoolean() ]
+          item.GetProperty("name").GetString(), item.GetProperty("passed").GetBoolean(), item.GetProperty("rule").GetString() ]
 let missing = missingCode = 1 && missingError = "" &&
               missingOutput = "0 cases matched filter 'no-such-case'" + Environment.NewLine &&
-              selectedCases "missing.json" = []
-let selected = selectedCode = 0 && selectedError = "" && selectedCases "selected.json" = [ "dotnet.summary-plain", true ]
+              selectedCases (File.ReadAllText "missing.json") = []
+let selected = selectedCode = 0 && selectedError = "" && selectedCases (File.ReadAllText "selected.json") = [ "dotnet.summary-plain", true, "" ]
+let ruleBearing = ruleCode = 0 && ruleError = "" && selectedCases ruleOutput = [ "loc.cap", true, "LOC.cap" ]
 if not (missing && selected) then Console.Error.WriteLine "self-test evaluated work outside its selection"
-exit (if errors.IsEmpty && not wroteArtifacts && missing && selected then 0 else 1)
+if not ruleBearing then Console.Error.WriteLine "self-test JSON did not carry the selected guard rule"
+exit (if errors.IsEmpty && not wroteArtifacts && missing && selected && ruleBearing && blankPathCode = 2 && blankPathOutput = "" then 0 else 1)
             """)
 
             let result = Proc.runCapture temp DotNet.environment (Some(TimeSpan.FromMinutes 2.0)) "dotnet" [ "fsi"; "--quiet"; driver ]
             result.ExitCode = 0,
-            (if result.ExitCode = 0 then "blank filters were rejected; exact and unmatched self-test filters did not evaluate unrelated fixtures"
+            (if result.ExitCode = 0 then "blank filters were rejected; selected self-tests preserved rule metadata without evaluating unrelated fixtures"
              else sprintf "isolated CLI driver exited %d: %s" result.ExitCode result.Stderr))
 
     let private suiteExitEight (root: string) : bool * string =
@@ -237,6 +242,16 @@ exit (if errors.IsEmpty && not wroteArtifacts && missing && selected then 0 else
 
         accepted && rejected, sprintf "valid move: %s; reused or mismatched destination: %s" acceptedDetail rejectedDetail
 
+    let private overlappingMovesCase root =
+        parity root
+            """{"findings":[{"rule":"M","path":"Source.cs","line":3},{"rule":"M","path":"Source.cs","line":5},{"rule":"F","path":"Old.csproj","line":0}]}"""
+            """{"findings":[{"rule":"M","path":"Source.cs","line":5},{"rule":"M","path":"Source.cs","line":7},{"rule":"F","path":"New.csproj","line":0}]}"""
+            (Some """{"schema":1,"reconciliations":[{"rule":"M","path":"Source.cs","line":3,"newLine":5},{"rule":"M","path":"Source.cs","line":5,"newLine":7},{"rule":"F","path":"Old.csproj","line":0,"newPath":"New.csproj","newLine":0}]}""")
+            (fun exit result ->
+                let entries = result.GetProperty "reconciliations"
+                exit = 0 && result.GetProperty("missing").GetArrayLength() = 0
+                && [ for entry in entries.EnumerateArray() -> entry.GetProperty("newLine").GetInt32() ] = [ 5; 7; 0 ])
+
     let private implementations =
         [ caseName, true, zeroMatch
           "cli.blank-filter", false, isolatedFilters
@@ -244,7 +259,8 @@ exit (if errors.IsEmpty && not wroteArtifacts && missing && selected then 0 else
           "scan-parity.reconciled", false, reconciledCase
           "scan-parity.missing", false, missingCase
           "scan-parity.invalid-reconciliation", false, invalidCase
-          "scan-parity.cross-file-move", false, crossFileMoveCase ]
+          "scan-parity.cross-file-move", false, crossFileMoveCase
+          "scan-parity.overlapping-and-file-level-moves", false, overlappingMovesCase ]
 
     let caseNames = implementations |> List.map (fun (name, _, _) -> name)
     let productCaseNames = implementations |> List.choose (fun (name, productProcess, _) -> if productProcess then Some name else None)

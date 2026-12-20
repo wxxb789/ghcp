@@ -66,19 +66,12 @@ module ScrapeChecks =
         goalId <> "" && Microsoft.CodeAnalysis.CSharp.SyntaxFacts.IsValidIdentifier("Goal" + goalId)
         && (goalFiles root goalId |> Seq.isEmpty |> not)
 
-    let private isGoalDone root goalId =
-        goalFiles root goalId
-        |> Seq.exists (fun file ->
-            fromMarkdown file
-            |> Seq.exists (function
-                | :? ParagraphBlock as paragraph when not (isNull paragraph.Inline) ->
-                    descendants<LiteralInline> paragraph.Inline
-                    |> Seq.tryHead
-                    |> Option.exists (fun literal ->
-                        match ParsedText.tokens(ParsedText.ofMarkdigLiteral literal, RuleTable.space) with
-                        | label :: status :: _ -> ParsedText.equals(label, RuleTable.goalStatusLabel) && ParsedText.equals(status, RuleTable.goalStatusDone)
-                        | _ -> false)
-                | _ -> false))
+    let private goalStatus root goalId =
+        if not (goalExists root goalId) then Error "goal does not exist"
+        else
+            match goalFiles root goalId |> Seq.toList with
+            | [ file ] -> GoalStatus.read file |> Result.map snd
+            | _ -> Error "goal ID is ambiguous"
 
     let checkListFormat (root: string) (waivers: WaiverEntry list) (findings: ResizeArray<RuleFinding>) =
         let harness = Path.Combine(root, ".harness")
@@ -191,7 +184,8 @@ module ScrapeChecks =
             let previous = basePrimitives |> Option.bind (List.tryFind (fun previous -> previous.Binding = binding))
             let authorized =
                 basePlanned |> Option.defaultValue [] |> List.filter (fun candidate ->
-                    candidate.Binding = binding && (candidate.Goal = "0002e" || candidate.Goal = "0002f") && goalExists root candidate.Goal)
+                    candidate.Binding = binding && (candidate.Goal = "0002e" || candidate.Goal = "0002f")
+                    && (match goalStatus root candidate.Goal with Ok status -> status <> "Done" | Error _ -> false))
             let requireRemoved applied =
                 for appliedEntry in List.filter applied authorized do
                     if List.contains appliedEntry planned then
@@ -231,8 +225,9 @@ module ScrapeChecks =
         | None -> ()
 
         for entry in planned do
-            if (entry.Goal <> "0002e" && entry.Goal <> "0002f") || not (goalExists root entry.Goal) || isGoalDone root entry.Goal then
-                emit "SCRAPE.primitive-planned" plannedPath (sprintf "planned primitive %s names an unknown or completed goal %s" entry.Binding entry.Goal)
+            match goalStatus root entry.Goal with
+            | Ok status when (entry.Goal = "0002e" || entry.Goal = "0002f") && status <> "Done" -> ()
+            | _ -> emit "SCRAPE.primitive-planned" plannedPath (sprintf "planned primitive %s names an unknown or completed goal %s" entry.Binding entry.Goal)
             if (basePrimitives.IsSome || basePlanned.IsSome) && not (basePlanned |> Option.exists (List.contains entry)) then
                 emit "SCRAPE.primitive-planned" plannedPath (sprintf "planned entry for %s grows beyond the reviewed base" entry.Binding)
 
@@ -254,10 +249,10 @@ module ScrapeChecks =
                 | _ -> false
             if waiver.Kind <> "temporary" || not validKey || not (validReason waiver.Reason waiver.Decision) then
                 emit "SCRAPE.waiver-reason" waiverPath (sprintf "waiver for %s lacks a valid entry, reason or parser-rule decision anchor" label)
-            if not (goalExists root waiver.Until) then
-                emit "SCRAPE.waiver-until" waiverPath (sprintf "waiver for %s names no existing goal %s" label waiver.Until)
-            elif isGoalDone root waiver.Until then
-                emit "SCRAPE.waiver-expired" waiverPath (sprintf "waiver for %s is expired because goal %s is Done" label waiver.Until)
+            match goalStatus root waiver.Until with
+            | Error message -> emit "SCRAPE.waiver-until" waiverPath (sprintf "waiver for %s has invalid goal %s: %s" label waiver.Until message)
+            | Ok "Done" -> emit "SCRAPE.waiver-expired" waiverPath (sprintf "waiver for %s is expired because goal %s is Done" label waiver.Until)
+            | Ok _ -> ()
             match baseWaivers with
             | Some previous ->
                 match previous |> List.tryFind (fun entry -> waiverKey entry = waiverKey waiver) with

@@ -2,9 +2,30 @@
   <PropertyGroup>
     <TargetFramework>net11.0</TargetFramework>
   </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)' == 'Wave4' Or '$(Configuration)' == 'Wave7'">
+    <WarningLevel Condition="'$(Configuration)' == 'Wave4'">4</WarningLevel>
+    <WarningLevel Condition="'$(Configuration)' == 'Wave7'">7</WarningLevel>
+    <IntermediateOutputPath>obj/WarningProbe/</IntermediateOutputPath>
+    <DisableImplicitConfigurationDefines>true</DisableImplicitConfigurationDefines>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <GenerateMSBuildEditorConfigFile>false</GenerateMSBuildEditorConfigFile>
+    <ImplicitUsings>disable</ImplicitUsings>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)' == 'ReferenceResolution'">
+    <ProbeAssemblyDirectory>refs/neutral</ProbeAssemblyDirectory>
+    <ProbeAssemblyDirectory Condition="'$(RuntimeIdentifier)' == 'linux-x64'">refs/linux</ProbeAssemblyDirectory>
+    <ProbeAssemblyDirectory Condition="'$(RuntimeIdentifier)' == 'osx-arm64'">refs/missing</ProbeAssemblyDirectory>
+    <AssemblySearchPaths>{HintPathFromItem};{TargetFrameworkDirectory};$(ProbeAssemblyDirectory);{RawFileName}</AssemblySearchPaths>
+  </PropertyGroup>
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <Compile Remove="HandwrittenComment.cs;HandwrittenSuffix.g.cs;HandwrittenAttribute.cs"
              Condition="'$(IncludeHandwritten)' != 'true'" />
+    <Compile Remove="Probe.cs" Condition="'$(Configuration)' == 'Wave4' Or '$(Configuration)' == 'Wave7'" />
+    <Reference Include="Microsoft.CodeAnalysis" Condition="'$(Configuration)' == 'ReferenceResolution'" />
   </ItemGroup>
+  <Target Name="TamperGeneratedConfig" AfterTargets="CoreCompile" Condition="'$(Configuration)' == 'TamperFinal'">
+    <WriteLinesToFile File="$(_GhcpBannedApiConfig)" Overwrite="true"
+                      Lines="is_global = true;dotnet_diagnostic.RS0030.severity = none" />
+  </Target>
 </Project>

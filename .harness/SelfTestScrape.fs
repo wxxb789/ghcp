@@ -47,7 +47,7 @@ module SelfTestScrape =
     let private cleanCheck findings =
         not (anyRule findings "SCAN.host" || anyRule findings "SCAN.compilation-error" || anyRule findings "SCRAPE.unchecked-file")
 
-    let private useCases (root: string) : (string * Lazy<bool * string>) list =
+    let private useCases (root: string) : (string * string list * Lazy<bool * string>) list =
         let findings = lazy (
             let path = makeRoot root
             emptyConfigs path
@@ -174,13 +174,13 @@ module ToLower =
               "wrapper-function", "wrapper_function.fs" ]
 
         [ for caseName, fileName in cases do
-              yield "scrape.use." + caseName, lazy (cleanCheck findings.Value && anyRuleFile findings.Value fileName "SCRAPE.use", fileName)
-          yield "scrape.use-tolowerinvariant", lazy (cleanCheck findings.Value && anyRuleFile findings.Value "tolower.fs" "SCRAPE.use", "tolower.fs")
-          yield "scrape.use.byte-source-flow", lazy (
+              yield "scrape.use." + caseName, [ "SCRAPE.use" ], lazy (cleanCheck findings.Value && anyRuleFile findings.Value fileName "SCRAPE.use", fileName)
+          yield "scrape.use-tolowerinvariant", [ "SCRAPE.use" ], lazy (cleanCheck findings.Value && anyRuleFile findings.Value "tolower.fs" "SCRAPE.use", "tolower.fs")
+          yield "scrape.use.byte-source-flow", [ "SCRAPE.use" ], lazy (
               let hasByteSource path = findings.Value |> List.exists (fun f -> f.Rule = "SCRAPE.use" && f.Path = path && f.Message = "use of System.IO.File.ReadAllBytes is not approved")
               cleanCheck findings.Value && hasByteSource "bytes_source.fs" && not (hasByteSource "bytes_parser.fs"), "byte source counted only when it feeds a banned byte operation") ]
 
-    let private processCases (root: string) : (string * Lazy<bool * string>) list =
+    let private processCases (root: string) : (string * string list * Lazy<bool * string>) list =
         let findings = lazy (
             let path = makeRoot root
             emptyConfigs path
@@ -229,14 +229,14 @@ module ProcGitIndirect =
                              "scrape.process-git-capture", "proc_git_capture.fs"
                              "scrape.process-git-equals-option", "proc_git_equals.fs"
                              "scrape.process-git-unresolved-args", "proc_git_indirect.fs" ] ->
-              name, lazy (cleanCheck findings.Value && anyRuleFile findings.Value file "SCRAPE.process", file) ]
+              name, [ "SCRAPE.process" ], lazy (cleanCheck findings.Value && anyRuleFile findings.Value file "SCRAPE.process", file) ]
 
-    let private hashCases (root: string) : (string * Lazy<bool * string>) list =
+    let private hashCases (root: string) : (string * string list * Lazy<bool * string>) list =
         [ for caseName, directive in
               [ "scrape.hash-directive", "#r \"nuget: Unapproved.Reference\""
                 "scrape.hash-directive-relative", "#r \"unapproved.dll\""
                 "scrape.hash-directive-search-path", "#I \"outside\"" ] do
-              yield caseName, lazy (
+              yield caseName, [ "SCRAPE.hash-directive" ], lazy (
                   let path = makeRoot root
                   emptyConfigs path
                   if caseName = "scrape.hash-directive-relative" then
@@ -259,7 +259,7 @@ module ProcGitIndirect =
         let findings = scan path
         anyRuleFile findings "broken.fs" "SCAN.compilation-error", "unbound typed expression"
 
-    let private primitiveCases (root: string) : (string * Lazy<bool * string>) list =
+    let private primitiveCases (root: string) : (string * string list * Lazy<bool * string>) list =
         let findings = lazy (
             let path = makeRoot root
             write path ".harness/parser-primitives.json" """{
@@ -281,21 +281,21 @@ module ProcGitIndirect =
     {"binding":"PathText.newNoMustFail","signature":"unit -> unit","callers":[],"kind":"exact","reason":"probe","decision":"parser-rule-parity"},
     {"binding":"PathText.newBogusCase","signature":"unit -> unit","callers":[],"kind":"exact","reason":"probe","decision":"parser-rule-parity","mustFail":"scrape.case-does-not-exist"},
     {"binding":"PathText.newLane","signature":"unit -> unit","callers":[],"kind":"exact","reason":"probe","decision":"parser-rule-parity","mustFail":"scrape.list-format"},
-    {"binding":"ParsedText.ofSyntaxValueText","signature":"SyntaxToken -> ParsedText","callers":["LeafProbe.mint"],"kind":"producer","reason":"probe","decision":"parser-rule-parity","mustFail":"probe"},
-    {"binding":"ParsedText.Unsafe.wrap","signature":"string -> ParsedText","callers":["ParsedText.ofSyntaxValueText","TrustRules.scan","PathText.closure"],"kind":"producer","reason":"probe","decision":"parser-rule-parity","mustFail":"probe"}
+    {"binding":"ParsedText.ofSyntaxValueText","signature":"SyntaxToken -> ParsedText","callers":["manufactured.fs:Ghcp.Harness.LeafProbe.mint"],"kind":"producer","reason":"probe","decision":"parser-rule-parity","mustFail":"probe"},
+    {"binding":"ParsedText.Unsafe.wrap","signature":"string -> ParsedText","callers":[".harness/ParsedText.fs:Ghcp.Harness.Producers::Ghcp.Harness.ParsedText.ofSyntaxValueText","global_spoof.fs:Ghcp.Harness.TrustRules.scan","primitives.fs:Ghcp.Harness.PathText.closure","approved_file.fs:Ghcp.Harness.FileScopeProbe.mint"],"kind":"producer","reason":"probe","decision":"parser-rule-parity","mustFail":"probe"}
   ]
 }"""
-            write path ".harness/parser-primitives-planned.json" """{"schema":1,"planned":[{"binding":"ParsedText.Unsafe.wrap","goal":"0002f","addCallers":["TrustRules.scan","PathText.closure"]},{"binding":"PathText.newBogusCase","goal":"0002f"}]}"""
+            write path ".harness/parser-primitives-planned.json" """{"schema":1,"planned":[{"binding":"ParsedText.Unsafe.wrap","goal":"0002f","addCallers":["global_spoof.fs:Ghcp.Harness.TrustRules.scan","primitives.fs:Ghcp.Harness.PathText.closure","approved_file.fs:Ghcp.Harness.FileScopeProbe.mint"]},{"binding":"PathText.newBogusCase","goal":"0002f"}]}"""
             write path ".harness/base/parser-primitives-planned.json" """{"schema":1,"planned":[{"binding":"PathText.newBogusCase","goal":"0002f"}]}"""
             write path "goals/0002f-probe.md" "# Probe\n\nStatus: Ready\n"
             write path ".harness/scrape-waivers.json" """{"schema":1,"waivers":[]}"""
             write path ".harness/base/parser-primitives.json" """{
   "schema": 1,
   "primitives": [
-    {"binding":"ParsedText.Unsafe.wrap","signature":"string -> ParsedText","callers":["ParsedText.ofSyntaxValueText"],"kind":"producer","reason":"base","decision":"parser-rule-parity","mustFail":"probe"}
+    {"binding":"ParsedText.Unsafe.wrap","signature":"string -> ParsedText","callers":[".harness/ParsedText.fs:Ghcp.Harness.Producers::Ghcp.Harness.ParsedText.ofSyntaxValueText"],"kind":"producer","reason":"base","decision":"parser-rule-parity","mustFail":"probe"}
   ]
 }"""
-            write path "00_ParsedText.fs" """namespace Ghcp.Harness
+            write path ".harness/ParsedText.fs" """namespace Ghcp.Harness
 type ParsedText = private ParsedText of string
 module ParsedText =
     module Unsafe =
@@ -304,6 +304,28 @@ module ParsedText =
 module Producers =
     type ParsedText with
         static member ofSyntaxValueText (token: Microsoft.CodeAnalysis.SyntaxToken) = ParsedText.Unsafe.wrap token.ValueText
+module UnlistedProducers =
+    type ParsedText with
+        static member ofSyntaxValueText (symbol: Microsoft.CodeAnalysis.ISymbol) = ParsedText.Unsafe.wrap symbol.Name
+
+type ProcCapture = private { StdoutValue: string }
+module ProcCapture =
+    let create stdout = { StdoutValue = stdout }
+type GitZOutput = private GitZOutput of string
+module GitZOutput =
+    let fromCapture (capture: ProcCapture) = GitZOutput capture.StdoutValue
+module UnlistedWrapperProducer =
+    let record stdout = { StdoutValue = stdout }
+    let union stdout = GitZOutput stdout
+"""
+            write path "unapproved_file.fs" """namespace Ghcp.Harness
+module FileScopeProbe =
+    let mint value = ParsedText.Unsafe.wrap value
+"""
+            write path "unlisted_capture.fs" """namespace Ghcp.Harness
+module UnlistedCapture =
+    let recordFromValue value = ProcCapture.create value
+    let unionFromCapture = GitZOutput.fromCapture
 """
             write path "primitives.fs" """namespace Ghcp.Harness
 module PathText =
@@ -362,36 +384,52 @@ module ReflectionProbe =
         let body = at "SCRAPE.primitive-body"
         let noCommentOnValid () = not (at "SCRAPE.regex-comment" 7 || at "SCRAPE.regex-comment" 8)
         let expected rule message = findings.Value |> List.exists (fun finding -> finding.Rule = rule && finding.Message = message)
+        let messages rule path =
+            findings.Value |> List.choose (fun f -> if f.Rule = rule && f.Path = path then Some f.Message else None)
         let splitOptions () =
             cleanCheck findings.Value
             && (findings.Value |> List.filter (fun f -> f.Rule = "SCRAPE.primitive-body" && f.Path = "split_options.fs" && f.Line <= 6)
                 |> List.map (fun f -> f.Line, f.Message)) =
                [ (5, "primitive OptionProbe.badOptions: multi-delimiter char[] Split requires RemoveEmptyEntries ||| TrimEntries") ]
-        [ "scrape.primitive-signature", lazy (at "SCRAPE.primitive-signature" 12, "wrong result type")
-          "scrape.primitive-caller", lazy (inFile "SCRAPE.primitive-caller" "extension.fs", "extension member caller")
-          "scrape.primitive-body-contains", lazy (body 3, "Contains")
-          "scrape.primitive-body-substring", lazy (body 4, "Substring")
-          "scrape.primitive-body-regex", lazy (body 5, "Regex")
-          "scrape.primitive-body-split-interpret", lazy (body 9, "split piece length used as new data instead of exact equality")
-          "scrape.primitive-body-split-literal", lazy (body 10, "delimiter alias is not a literal array")
-          "scrape.primitive-body-split-options", lazy (splitOptions (), "only the declared multi-character delimiter call with incorrect options is rejected")
-          "scrape.primitive-body-split-count", lazy (cleanCheck findings.Value && (findings.Value |> List.exists (fun f -> f.Rule = "SCRAPE.primitive-body" && f.Path = "split_options.fs" && f.Line = 7)), "count overload is not a complete split")
-          "scrape.primitive-body-linq", lazy (cleanCheck findings.Value && (findings.Value |> List.exists (fun f -> f.Rule = "SCRAPE.primitive-body" && f.Path = "split_options.fs" && f.Line = 8)), "arbitrary text enumeration is not a primitive operation")
-          "scrape.primitive-body-join", lazy (body 11, "join outside path conversion")
-          "scrape.primitive-body-closure", lazy (body 13, "returned function over nominal parser leaf")
-          "scrape.regex-comment", lazy (at "SCRAPE.regex-comment" 5 && noCommentOnValid (), "code trivia rather than a // inside a regex string")
-          mintCase, lazy (inFile "SCRAPE.primitive-caller" "mint.fs", "direct mint")
-          "scrape.parsedtext-mint-function-value", lazy (inFile "SCRAPE.primitive-caller" "firstclass.fs", "first-class mint")
-          "scrape.parsedtext-mint-global-caller", lazy (inFile "SCRAPE.primitive-caller" "global_spoof.fs", "global module cannot impersonate a Ghcp.Harness caller")
-          "scrape.parsedtext-mint-reflection", lazy (inFile "SCRAPE.use" "reflection.fs", "protected parser leaf constructor metadata")
-          "scrape.parsedtext-mint-manufactured-leaf", lazy (inFile "SCRAPE.use" "manufactured.fs" && not (anyRuleFile findings.Value "manufactured.fs" "SCRAPE.primitive-caller"), "approved caller must not pass a program-created leaf")
-          "scrape.primitive-widened-callers", lazy (expected "SCRAPE.primitive-widened" "primitive ParsedText.Unsafe.wrap widened beyond its reviewed base entry", "same-PR planned entry cannot authorize widened callers")
-          "scrape.primitive-planned", lazy (expected "SCRAPE.primitive-planned" "planned entry for ParsedText.Unsafe.wrap grows beyond the reviewed base", "same-PR planned file growth")
-          "scrape.primitive-new-no-mustfail", lazy (expected "SCRAPE.primitive-new" "primitive PathText.newNoMustFail names no registered mustFail self-test case", "missing mustFail")
-          "scrape.primitive-new-lane", lazy (expected "SCRAPE.primitive-new" "primitive PathText.newLane has no reviewed planned addition, doc row or registered mustFail case", "unlisted primitive")
-          "scrape.primitive-mustfail-unknown", lazy (expected "SCRAPE.primitive-new" "primitive PathText.newBogusCase names no registered mustFail self-test case", "planned binding names an unregistered mustFail case") ]
+        [ "scrape.primitive-signature", [ "SCRAPE.primitive-signature" ], lazy (at "SCRAPE.primitive-signature" 12, "wrong result type")
+          "scrape.primitive-caller", [ "SCRAPE.primitive-caller" ], lazy (inFile "SCRAPE.primitive-caller" "extension.fs", "extension member caller")
+          "scrape.primitive-body-contains", [ "SCRAPE.primitive-body" ], lazy (body 3, "Contains")
+          "scrape.primitive-body-substring", [ "SCRAPE.primitive-body" ], lazy (body 4, "Substring")
+          "scrape.primitive-body-regex", [ "SCRAPE.primitive-body" ], lazy (body 5, "Regex")
+          "scrape.primitive-body-split-interpret", [ "SCRAPE.primitive-body" ], lazy (body 9, "split piece length used as new data instead of exact equality")
+          "scrape.primitive-body-split-literal", [ "SCRAPE.primitive-body" ], lazy (body 10, "delimiter alias is not a literal array")
+          "scrape.primitive-body-split-options", [ "SCRAPE.primitive-body" ], lazy (splitOptions (), "only the declared multi-character delimiter call with incorrect options is rejected")
+          "scrape.primitive-body-split-count", [ "SCRAPE.primitive-body" ], lazy (cleanCheck findings.Value && (findings.Value |> List.exists (fun f -> f.Rule = "SCRAPE.primitive-body" && f.Path = "split_options.fs" && f.Line = 7)), "count overload is not a complete split")
+          "scrape.primitive-body-linq", [ "SCRAPE.primitive-body" ], lazy (cleanCheck findings.Value && (findings.Value |> List.exists (fun f -> f.Rule = "SCRAPE.primitive-body" && f.Path = "split_options.fs" && f.Line = 8)), "arbitrary text enumeration is not a primitive operation")
+          "scrape.primitive-body-join", [ "SCRAPE.primitive-body" ], lazy (body 11, "join outside path conversion")
+          "scrape.primitive-body-closure", [ "SCRAPE.primitive-body" ], lazy (body 13, "returned function over nominal parser leaf")
+          "scrape.regex-comment", [ "SCRAPE.regex-comment" ], lazy (at "SCRAPE.regex-comment" 5 && noCommentOnValid (), "code trivia rather than a // inside a regex string")
+          mintCase, [ "SCRAPE.primitive-caller" ], lazy (inFile "SCRAPE.primitive-caller" "mint.fs", "direct mint")
+          "scrape.parsedtext-mint-function-value", [ "SCRAPE.primitive-caller" ], lazy (inFile "SCRAPE.primitive-caller" "firstclass.fs", "first-class mint")
+          "scrape.parsedtext-mint-global-caller", [ "SCRAPE.primitive-caller" ], lazy (inFile "SCRAPE.primitive-caller" "global_spoof.fs", "global module cannot impersonate a Ghcp.Harness caller")
+          "scrape.primitive-caller-file-scope", [ "SCRAPE.primitive-caller" ], lazy (inFile "SCRAPE.primitive-caller" "unapproved_file.fs", "the same module and binding in a different file are not authorized")
+          "scrape.primitive-caller-module-scope", [ "SCRAPE.primitive-caller" ], lazy (
+              cleanCheck findings.Value && messages "SCRAPE.primitive-caller" ".harness/ParsedText.fs" =
+                  [ "primitive ParsedText.Unsafe.wrap called from unlisted caller .harness/ParsedText.fs:Ghcp.Harness.UnlistedProducers::Ghcp.Harness.ParsedText.ofSyntaxValueText" ],
+              "only the approved extension module may call the bridge, even when file and apparent target agree")
+          "scrape.capture-wrapper-constructors", [ "SCRAPE.use" ], lazy (
+              cleanCheck findings.Value
+              && (messages "SCRAPE.use" ".harness/ParsedText.fs" |> List.sort) =
+                  [ "Ghcp.Harness.GitZOutput constructed outside its producer"; "Ghcp.Harness.ProcCapture constructed outside its producer" ],
+              "only the producer in the defining file may construct the private record or union")
+          "scrape.capture-wrapper-factories", [ "SCRAPE.use" ], lazy (
+              cleanCheck findings.Value && (messages "SCRAPE.use" "unlisted_capture.fs" |> List.sort) =
+                  [ "unapproved parsed text provenance operation GitZOutput.fromCapture"; "unapproved parsed text provenance operation ProcCapture.create" ],
+              "untrusted factory references cannot create capture wrappers")
+          "scrape.parsedtext-mint-reflection", [ "SCRAPE.use" ], lazy (inFile "SCRAPE.use" "reflection.fs", "protected parser leaf constructor metadata")
+          "scrape.parsedtext-mint-manufactured-leaf", [ "SCRAPE.use" ], lazy (inFile "SCRAPE.use" "manufactured.fs" && not (anyRuleFile findings.Value "manufactured.fs" "SCRAPE.primitive-caller"), "approved caller must not pass a program-created leaf")
+          "scrape.primitive-widened-callers", [ "SCRAPE.primitive-widened" ], lazy (expected "SCRAPE.primitive-widened" "primitive ParsedText.Unsafe.wrap widened beyond its reviewed base entry", "same-PR planned entry cannot authorize widened callers")
+          "scrape.primitive-planned", [ "SCRAPE.primitive-planned" ], lazy (expected "SCRAPE.primitive-planned" "planned entry for ParsedText.Unsafe.wrap grows beyond the reviewed base", "same-PR planned file growth")
+          "scrape.primitive-new-no-mustfail", [ "SCRAPE.primitive-new" ], lazy (expected "SCRAPE.primitive-new" "primitive PathText.newNoMustFail names no registered mustFail self-test case", "missing mustFail")
+          "scrape.primitive-new-lane", [ "SCRAPE.primitive-new" ], lazy (expected "SCRAPE.primitive-new" "primitive PathText.newLane has no reviewed planned addition, doc row or registered mustFail case", "unlisted primitive")
+          "scrape.primitive-mustfail-unknown", [ "SCRAPE.primitive-new" ], lazy (expected "SCRAPE.primitive-new" "primitive PathText.newBogusCase names no registered mustFail self-test case", "planned binding names an unregistered mustFail case") ]
 
-    let private docsCases (root: string) : (string * Lazy<bool * string>) list =
+    let private docsCases (root: string) : (string * string list * Lazy<bool * string>) list =
         let findings = lazy (
             let path = makeRoot root
             write path ".harness/parser-primitives.json" """{
@@ -423,14 +461,14 @@ module ReflectionProbe =
 """
             scan path)
         let has rule = anyRule findings.Value rule
-        [ "scrape.rule-doc", lazy (has "SCRAPE.rule-doc", "rule-doc")
-          "scrape.primitive-doc", lazy (has "SCRAPE.primitive-doc", "primitive-doc")
-          "scrape.primitive-removed-doc", lazy (has "SCRAPE.primitive-removed-doc", "orphan table row in parser-rule")
-          "scrape.primitive-new-no-doc", lazy (findings.Value |> List.exists (fun f -> f.Rule = "SCRAPE.primitive-new" && f.Path = "docs/design/harness-and-ci.md"), "no matching parser-rule row")
-          listCase, lazy (anyRuleFile findings.Value "rogue.txt" "SCRAPE.list-format" &&
+        [ "scrape.rule-doc", [ "SCRAPE.rule-doc" ], lazy (has "SCRAPE.rule-doc", "rule-doc")
+          "scrape.primitive-doc", [ "SCRAPE.primitive-doc" ], lazy (has "SCRAPE.primitive-doc", "primitive-doc")
+          "scrape.primitive-removed-doc", [ "SCRAPE.primitive-removed-doc" ], lazy (has "SCRAPE.primitive-removed-doc", "orphan table row in parser-rule")
+          "scrape.primitive-new-no-doc", [ "SCRAPE.primitive-new" ], lazy (findings.Value |> List.exists (fun f -> f.Rule = "SCRAPE.primitive-new" && f.Path = "docs/design/harness-and-ci.md"), "no matching parser-rule row")
+          listCase, [ "SCRAPE.list-format" ], lazy (anyRuleFile findings.Value "rogue.txt" "SCRAPE.list-format" &&
                     (findings.Value |> List.filter (fun f -> f.Rule = "SCRAPE.list-format" && f.Path = ".harness/dotnet10-sdk.txt") |> List.map _.Line) = [2], "unknown list and CRLF validity") ]
 
-    let private waiverCases (root: string) : (string * Lazy<bool * string>) list =
+    let private waiverCases (root: string) : (string * string list * Lazy<bool * string>) list =
         let findings = lazy (
             let path = makeRoot root
             write path ".harness/parser-primitives.json" """{"schema":1,"primitives":[]}"""
@@ -441,14 +479,16 @@ module ReflectionProbe =
     {"file":"BadReason.fs","kind":"temporary","until":"0002","reason":"","decision":"parser-rule-parity","uses":{"System.String.Contains":0}},
     {"file":"BadUntil.fs","kind":"temporary","until":"9999","reason":"probe","decision":"parser-rule-parity","uses":{"System.String.Contains":0}},
     {"file":"DoneModule.fs","kind":"temporary","until":"0001","reason":"probe","decision":"parser-rule-parity","uses":{"System.String.Contains":0}},
+    {"file":"UnknownStatus.fs","kind":"temporary","until":"0003","reason":"probe","decision":"parser-rule-parity","uses":{"System.String.Contains":0}},
     {"file":"StaleModule.fs","kind":"temporary","until":"0002","reason":"probe","decision":"parser-rule-parity","uses":{"System.String.Contains":1}},
     {"file":"Grown.fs","kind":"temporary","until":"0002","reason":"probe","decision":"parser-rule-parity","uses":{"System.String.Contains":1,"System.String.Trim":0}},
     {"file":"a/Same.fs","kind":"temporary","until":"0002","reason":"probe","decision":"parser-rule-parity","uses":{"System.String.Contains":1}},
     {"file":"Scoped.fs","binding":"Scoped.first","kind":"temporary","until":"0002","reason":"probe","decision":"parser-rule-parity","uses":{"System.String.Contains":1}}
   ]
 }"""
-            write path "goals/0001-done.md" "# Done\n\nStatus: Done\n"
+            write path "goals/0001-done.md" "# Done\n\nStatus:  Done\n"
             write path "goals/0002-open.md" "# Open\n\nStatus: Ready\n"
+            write path "goals/0003-invalid.md" "# Invalid\n\nStatus: Finished\n"
             write path ".harness/base/scrape-waivers.json" """{"schema":1,"waivers":[{"file":"Grown.fs","kind":"temporary","until":"0002","reason":"probe","decision":"parser-rule-parity","uses":{"System.String.Contains":1}}]}"""
             write path "Grown.fs" """module Grown
 let first (value: string) = value.Contains("a")
@@ -467,20 +507,23 @@ module Scoped =
 """
             scan path)
         let has rule = anyRule findings.Value rule
-        [ "scrape.waiver-reason", lazy (has "SCRAPE.waiver-reason", "reason")
-          "scrape.waiver-until", lazy (has "SCRAPE.waiver-until", "until")
-          "scrape.waiver-expired", lazy (has "SCRAPE.waiver-expired", "expired")
-          "scrape.waiver-stale", lazy (has "SCRAPE.waiver-stale", "stale")
-          "scrape.waiver-grew", lazy (has "SCRAPE.waiver-grew", "grew")
-          "scrape.waiver-new", lazy (has "SCRAPE.waiver-new", "new")
-          "scrape.waiver-new-api", lazy (findings.Value |> List.exists (fun f -> f.Rule = "SCRAPE.waiver-new" && f.Message = "waiver for Grown.fs adds API System.String.Trim absent from the base"), "new API in an existing waiver")
-          "scrape.waiver-file-scope", lazy (
+        [ "scrape.waiver-reason", [ "SCRAPE.waiver-reason" ], lazy (has "SCRAPE.waiver-reason", "reason")
+          "scrape.waiver-until", [ "SCRAPE.waiver-until" ], lazy (has "SCRAPE.waiver-until", "until")
+          "scrape.waiver-unknown-status", [ "SCRAPE.waiver-until" ], lazy (
+              findings.Value |> List.exists (fun f -> f.Rule = "SCRAPE.waiver-until" && f.Message = "waiver for UnknownStatus.fs has invalid goal 0003: unrecognized goal status 'Finished'"),
+              "a waiver cannot rely on an unrecognized goal status")
+          "scrape.waiver-expired", [ "SCRAPE.waiver-expired" ], lazy (has "SCRAPE.waiver-expired", "expired")
+          "scrape.waiver-stale", [ "SCRAPE.waiver-stale" ], lazy (has "SCRAPE.waiver-stale", "stale")
+          "scrape.waiver-grew", [ "SCRAPE.waiver-grew" ], lazy (has "SCRAPE.waiver-grew", "grew")
+          "scrape.waiver-new", [ "SCRAPE.waiver-new" ], lazy (has "SCRAPE.waiver-new", "new")
+          "scrape.waiver-new-api", [ "SCRAPE.waiver-new" ], lazy (findings.Value |> List.exists (fun f -> f.Rule = "SCRAPE.waiver-new" && f.Message = "waiver for Grown.fs adds API System.String.Trim absent from the base"), "new API in an existing waiver")
+          "scrape.waiver-file-scope", [ "SCRAPE.use" ], lazy (
               let hasUse path = findings.Value |> List.exists (fun f -> f.Rule = "SCRAPE.use" && f.Path = path)
               cleanCheck findings.Value && hasUse "b/Same.fs" && not (hasUse "a/Same.fs"), "waiver must not apply to a different same-named file")
-          "scrape.waiver-binding-scope", lazy (
+          "scrape.waiver-binding-scope", [ "SCRAPE.use" ], lazy (
               let lines = findings.Value |> List.choose (fun f -> if f.Rule = "SCRAPE.use" && f.Path = "Scoped.fs" then Some f.Line else None)
               cleanCheck findings.Value && lines = [ 4 ], "use outside the approved binding must fail in the same file")
-          "scrape.waiver-slack", lazy (findings.Value |> List.exists (fun f -> f.Rule = "SCRAPE.waiver-slack" && f.Message = "Grown.fs uses System.String.Trim 0 times but waiver records 0"), "zero-count API is slack") ]
+          "scrape.waiver-slack", [ "SCRAPE.waiver-slack" ], lazy (findings.Value |> List.exists (fun f -> f.Rule = "SCRAPE.waiver-slack" && f.Message = "Grown.fs uses System.String.Trim 0 times but waiver records 0"), "zero-count API is slack") ]
 
     let private seedCase root priorScan =
         let findings = priorScan |> Option.defaultWith (fun () -> GuardRegistry.scan root "scrape-guard")
@@ -492,9 +535,9 @@ module Scoped =
         let records = GitZ.records (GitZOutput.fromCapture capture) |> List.map RepoPath.value
         records = ["space file.fs"; "line\nfile.fs"], "NUL records preserve both spaces and newlines in paths"
 
-    let cases (root: string) priorScan : (string * Lazy<bool * string>) list =
+    let cases (root: string) priorScan : (string * string list * Lazy<bool * string>) list =
         useCases root @ processCases root @ hashCases root @ primitiveCases root @ docsCases root @ waiverCases root
-        @ [ "scrape.use.script", lazy (scriptCase root)
-            "scrape.fcs-bind-error", lazy (bindErrorCase root)
-            "scrape.primitive-body-seed", lazy (seedCase root priorScan)
-            gitZCaseName, lazy (gitZCase ()) ]
+        @ [ "scrape.use.script", [ "SCRAPE.use" ], lazy (scriptCase root)
+            "scrape.fcs-bind-error", [ "SCAN.compilation-error" ], lazy (bindErrorCase root)
+            "scrape.primitive-body-seed", [], lazy (seedCase root priorScan)
+            gitZCaseName, [], lazy (gitZCase ()) ]

@@ -480,9 +480,7 @@ module AnalyzerHost =
                                 (sdkFindings @ projectFindings @ suppressions @ rules |> List.distinct), Some identity
         with ex -> [ hostFinding ex.Message ], None
 
-    /// Exercise the same membership check as the scrape guard, without type-checking unrelated
-    /// projects or starting a second FSI host for an isolated probe.
-    let checkFSharpInputs root files projects =
+    let private checkInputs root scanRoot guard csharp files fsharp =
         match analyzerSdk root with
         | Error message -> [ hostFinding message ]
         | Ok(roslyn, version, assets, framework) ->
@@ -490,10 +488,15 @@ module AnalyzerHost =
             | Error message -> [ hostFinding message ]
             | Ok sdk ->
                 let server = getServer root sdk assets framework
-                let plan = writePlanJson root root "scrape-inputs" false [] files Map.empty Map.empty projects [] server.LoaderPath server.LoaderReferences
+                let plan = writePlanJson scanRoot scanRoot guard false csharp files Map.empty Map.empty fsharp [] server.LoaderPath server.LoaderReferences
                 match runServerRequest root server plan with
                 | Ok(findings, identity) -> checkSdk AnalyzersProject roslyn version identity @ findings
                 | Error findings -> findings
+
+    /// Exercise the actual analyzer inputs without evaluating unrelated projects or starting another host.
+    let checkFSharpInputs root files projects = checkInputs root root "scrape-inputs" [] files projects
+
+    let checkCSharpInputs root scanRoot guard projects = checkInputs root scanRoot guard projects [] []
 
     let private runScanWithIdentity (root: string) (guard: string) =
         try

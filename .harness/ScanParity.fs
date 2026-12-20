@@ -54,8 +54,8 @@ module ScanParity =
                       let newLine = line.GetInt32()
                       let newPath = if hasNewPath then str "newPath" item else oldSite.Path
                       let newSite = { oldSite with Path = newPath; Line = newLine }
-                      if newLine <= 0 || newSite = oldSite then
-                          raise (JsonException "'newLine' must be positive and the destination must differ from the old site")
+                      if newLine < 0 || newSite = oldSite then
+                          raise (JsonException "'newLine' must be nonnegative and the destination must differ from the old site")
                       yield Moved(oldSite, newSite)
                   | (false, _), (true, reason), (false, _) when reason.GetString() = "inside a comment" && oldSite.Line > 0 ->
                       yield Comment oldSite
@@ -170,8 +170,7 @@ module ScanParity =
         try
             let oldFindings = findings (resolve oldPath)
             let unmatchedNew = counts (findings (resolve newPath))
-            let oldGaps = oldFindings |> List.filter (take unmatchedNew >> not)
-            let unmatchedOld = counts oldGaps
+            let unmatchedOld = counts oldFindings
             let entries = reconcilePath |> Option.map (resolve >> reconciliations) |> Option.defaultValue []
             let commentLines =
                 entries
@@ -207,7 +206,7 @@ module ScanParity =
                         | Moved(_, target) -> errors.Add(sprintf "%s: no unmatched new finding at %s" (show item) (show target))
                         | Comment _ -> errors.Add(sprintf "%s: old line is not wholly inside parsed C# comment trivia" (show item))
 
-            let missing = oldGaps |> List.filter (take unmatchedOld)
+            let missing = oldFindings |> List.filter (fun item -> take unmatchedOld item && not (take unmatchedNew item))
             let accepted = List.ofSeq accepted
             let errors = List.ofSeq errors
             jsonPath |> Option.iter (fun path -> writeReport (resolve path) accepted missing errors)

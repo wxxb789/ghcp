@@ -3,6 +3,7 @@ namespace Ghcp.Harness
 open System
 open System.Net.Http.Headers
 open System.Net.ServerSentEvents
+open System.Reflection
 open System.Text.Json
 open System.Xml.Linq
 
@@ -62,8 +63,6 @@ module HarnessListFile =
 type GitZOutput = private GitZOutput of string
 
 module GitZOutput =
-    let internal wrap (value: string) : GitZOutput = GitZOutput value
-
     let internal fromCapture (capture: ProcCapture) : GitZOutput = GitZOutput capture.Stdout
 
     let internal value (output: GitZOutput) : string =
@@ -85,12 +84,13 @@ module RuleTable =
     let private entry value = RuleText.ofRuleTable (RuleTableEntry value)
 
     let dot = entry "."
+    let forwardSlash = entry "/"
+    let backslash = entry "\\"
     let space = entry " "
-    let goalStatusLabel = entry "Status:"
-    let goalStatusDone = entry "Done"
     let microsoft = entry "Microsoft"
     let identity = entry "Identity"
     let client = entry "Client"
+    let identityClientAssembly = entry "Microsoft.Identity.Client"
     let is = entry "Is"
     let trueValue = entry "true"
     let falseValue = entry "false"
@@ -144,6 +144,12 @@ type ParsedText =
             value.Raw.StartsWith(expected, StringComparison.OrdinalIgnoreCase)
         else
             value.Raw.StartsWith(expected, StringComparison.Ordinal)
+
+    static member startsWith (identity: AssemblyName, RuleText expected, comparison: StringComparison) : bool =
+        if comparison = StringComparison.OrdinalIgnoreCase then
+            identity.Name.StartsWith(expected, StringComparison.OrdinalIgnoreCase)
+        else
+            identity.Name.StartsWith(expected, StringComparison.Ordinal)
 
     static member startsWith (value: ParsedText, SecretValue secret) : bool =
         value.Raw.StartsWith(secret, StringComparison.Ordinal)
@@ -237,9 +243,33 @@ module MsBuildList =
         |> Array.toList
 
 module GoalStatus =
-    /// The first space-separated word, without punctuation stripping.
+    /// The first whitespace-separated word, without punctuation stripping.
     let firstWord (ParsedText status) : string =
-        status.Split(' ').[0]
+        let words = status.Split([| ' '; '\t' |], StringSplitOptions.RemoveEmptyEntries ||| StringSplitOptions.TrimEntries)
+        if words.Length = 0 then "" else words.[0]
+
+    /// The canonical goal preamble is a title followed by a blank line and a Status field.
+    let read (path: string) : Result<int * string, string> =
+        if not (IO.File.Exists path) then Error "goal file is missing"
+        else
+            use parser = new Microsoft.VisualBasic.FileIO.TextFieldParser(path)
+            parser.TrimWhiteSpace <- false
+            parser.HasFieldsEnclosedInQuotes <- false
+            parser.SetDelimiters(" ", "\t")
+            let title = parser.ReadFields()
+            if isNull title || title.Length < 2 || title.[0] <> "#" || parser.ReadLine() <> "" then
+                Error "goal metadata must follow the title and a blank line"
+            else
+                parser.SetDelimiters(":")
+                let line = parser.LineNumber
+                match parser.ReadFields() with
+                | fields when not (isNull fields) && fields.Length >= 2 && fields.[0] = "Status" ->
+                    let value = if fields.Length = 2 then fields.[1] else String.Join(":", fields, 1, fields.Length - 1)
+                    let status = firstWord (ParsedText value)
+                    match status with
+                    | "Done" | "Ready" | "Blocked" | "Provisional" -> Ok(int line, status)
+                    | _ -> Error(sprintf "unrecognized goal status '%s'" status)
+                | _ -> Error "goal metadata is missing a Status: field"
 
 module SquashTitle =
     let private kinds = set [ "feat:"; "fix:"; "docs:"; "chore:"; "refactor:"; "test:"; "perf:" ]

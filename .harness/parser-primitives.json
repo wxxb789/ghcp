@@ -5,15 +5,15 @@
       "binding": "PathText.isUnder",
       "signature": "RepoPath -> RepoPath -> bool",
       "callers": [
-        "AnalyzerHostSupport.captureGeneratedInputs",
-        "AnalyzerHostSupport.queryRidNeutralProject",
-        "AnalyzerHostSupport.readInputs",
-        "EgressGuard.scanMatrix",
-        "LockfileGuard.isDirectoryApplyingToCodec",
-        "RestorePolicy.under",
-        "ScrapeRules.filesAndUses",
-        "ScrapeRules.parseFile",
-        "SelfTestMore.cases"
+        ".harness/AnalyzerHostSupport.fs:Ghcp.Harness.AnalyzerHostSupport.captureGeneratedInputs",
+        ".harness/AnalyzerHostSupport.fs:Ghcp.Harness.AnalyzerHostSupport.queryRidNeutralProject",
+        ".harness/AnalyzerHostSupport.fs:Ghcp.Harness.AnalyzerHostSupport.readInputs",
+        ".harness/EgressGuard.fs:Ghcp.Harness.EgressGuard.scanMatrix",
+        ".harness/LockfileGuard.fs:Ghcp.Harness.LockfileGuard.isDirectoryApplyingToCodec",
+        ".harness/RestorePolicy.fs:Ghcp.Harness.RestorePolicy.under",
+        ".harness/analyzers/ScrapeRules.fs:Ghcp.Harness.ScrapeRules.filesAndUses",
+        ".harness/analyzers/ScrapeRules.fs:Ghcp.Harness.ScrapeRules.parseFile",
+        ".harness/SelfTestMore.fs:Ghcp.Harness.SelfTestMore.cases"
       ],
       "kind": "path",
       "reason": "Path.GetRelativePath plus first-segment check; path algebra only.",
@@ -24,8 +24,8 @@
       "binding": "PathText.segments",
       "signature": "RepoPath -> string list",
       "callers": [
-        "AnalyzerHostSupport.segments",
-        "SelfTestMore.cases"
+        ".harness/AnalyzerHostSupport.fs:Ghcp.Harness.AnalyzerHostSupport.segments",
+        ".harness/SelfTestMore.fs:Ghcp.Harness.SelfTestMore.cases"
       ],
       "kind": "path",
       "reason": "Split a repository path on the single fixed '/' delimiter; every piece is compared exactly.",
@@ -36,10 +36,10 @@
       "binding": "PathText.relative",
       "signature": "RepoPath -> RepoPath -> string",
       "callers": [
-        "AnalyzerHostSupport.relativePath",
-        "DependencyGuard.binaryFindings",
-        "RestorePolicy.relative",
-        "SelfTestMore.cases"
+        ".harness/AnalyzerHostSupport.fs:Ghcp.Harness.AnalyzerHostSupport.relativePath",
+        ".harness/DependencyGuard.fs:Ghcp.Harness.DependencyGuard.binaryFindings",
+        ".harness/RestorePolicy.fs:Ghcp.Harness.RestorePolicy.relative",
+        ".harness/SelfTestMore.fs:Ghcp.Harness.SelfTestMore.cases"
       ],
       "kind": "path",
       "reason": "Path.GetRelativePath with separator normalization to '/'. ",
@@ -50,8 +50,8 @@
       "binding": "LineText.lines",
       "signature": "ProcCapture -> ParsedText list",
       "callers": [
-        "LineText.single",
-        "SelfTestMore.lineCase"
+        ".harness/LineText.fs:Ghcp.Harness.LineText.single",
+        ".harness/SelfTestMore.fs:Ghcp.Harness.SelfTestMore.lineCase"
       ],
       "kind": "exact",
       "delimiters": [
@@ -66,7 +66,7 @@
       "binding": "LineText.single",
       "signature": "ProcCapture -> ParsedText",
       "callers": [
-        "SelfTestMore.lineCase"
+        ".harness/SelfTestMore.fs:Ghcp.Harness.SelfTestMore.lineCase"
       ],
       "kind": "exact",
       "reason": "Requires exactly one captured line.",
@@ -77,8 +77,8 @@
       "binding": "HarnessList.read",
       "signature": "HarnessListFile -> string list",
       "callers": [
-        "HarnessCompile.pinVersion",
-        "ScrapeChecks.checkListFormat"
+        ".harness/HarnessCompile.fs:Ghcp.Harness.HarnessCompile.pinVersion",
+        ".harness/analyzers/ScrapeChecks.fs:Ghcp.Harness.ScrapeChecks.checkListFormat"
       ],
       "kind": "exact",
       "delimiters": [
@@ -93,8 +93,8 @@
       "binding": "GitZ.records",
       "signature": "GitZOutput -> RepoPath list",
       "callers": [
-        "AnalyzerHost.readBase",
-        "SelfTestScrape.gitZCase"
+        ".harness/AnalyzerHost.fs:Ghcp.Harness.AnalyzerHost.readBase",
+        ".harness/SelfTestScrape.fs:Ghcp.Harness.SelfTestScrape.gitZCase"
       ],
       "kind": "exact",
       "delimiters": [
@@ -108,15 +108,15 @@
       "binding": "MsBuildList.items",
       "signature": "ParsedText -> string list",
       "callers": [
-        "AnalyzerHostSupport.evaluatedBannedSuppressions",
-        "AnalyzerHostSupport.queryFSharpProject",
-        "BannedRules.checkSuppressions",
-        "LockfileGuard.canTestSdkAppend",
-        "LockfileGuard.classifyProperties",
-        "LockfileGuard.elementSingleItem",
-        "LockfileGuard.inspectRawBuildDocument",
-        "ProjectCompilation.propertyItems",
-        "ProjectCompilation.referenceAliases"
+        ".harness/AnalyzerHostSupport.fs:Ghcp.Harness.AnalyzerHostSupport.evaluatedBannedSuppressions",
+        ".harness/AnalyzerHostSupport.fs:Ghcp.Harness.AnalyzerHostSupport.queryFSharpProject",
+        ".harness/analyzers/BannedRules.fs:Ghcp.Harness.BannedRules.checkSuppressions",
+        ".harness/LockfileGuard.fs:Ghcp.Harness.LockfileGuard.canTestSdkAppend",
+        ".harness/LockfileGuard.fs:Ghcp.Harness.LockfileGuard.classifyProperties",
+        ".harness/LockfileGuard.fs:Ghcp.Harness.LockfileGuard.elementSingleItem",
+        ".harness/LockfileGuard.fs:Ghcp.Harness.LockfileGuard.inspectRawBuildDocument",
+        ".harness/analyzers/ProjectCompilation.fs:Ghcp.Harness.ProjectCompilation.propertyItems",
+        ".harness/analyzers/ProjectCompilation.fs:Ghcp.Harness.ProjectCompilation.referenceAliases"
       ],
       "kind": "exact",
       "delimiters": [
@@ -135,13 +135,14 @@
       "binding": "GoalStatus.firstWord",
       "signature": "ParsedText -> string",
       "callers": [
-        "SelfTestMore.primitiveCases"
+        ".harness/ParsedText.fs:Ghcp.Harness.GoalStatus.read",
+        ".harness/SelfTestMore.fs:Ghcp.Harness.SelfTestMore.primitiveCases"
       ],
       "kind": "exact",
       "delimiters": [
-        " "
+        " ", "\t"
       ],
-      "reason": "First space-separated word of the Status value, no punctuation stripping.",
+      "reason": "First whitespace-separated word of the parsed Status value, no punctuation stripping.",
       "decision": "primitive-GoalStatus.firstWord",
       "mustFail": "scrape.goal-status-punctuation"
     },
@@ -149,7 +150,7 @@
       "binding": "SquashTitle.parse",
       "signature": "string list -> ParsedText -> string option",
       "callers": [
-        "SelfTestMore.primitiveCases"
+        ".harness/SelfTestMore.fs:Ghcp.Harness.SelfTestMore.primitiveCases"
       ],
       "kind": "exact",
       "delimiters": [
@@ -163,9 +164,9 @@
       "binding": "Identifier.words",
       "signature": "string -> string list",
       "callers": [
-        "Host.machineLabel",
-        "Identifier.hasSuffix",
-        "SecretLogRules.bannedWord"
+        ".harness/Host.fs:Ghcp.Harness.Host.machineLabel",
+        ".harness/ParsedText.fs:Ghcp.Harness.Identifier.hasSuffix",
+        ".harness/analyzers/SecretLogRules.fs:Ghcp.Harness.SecretLogRules.bannedWord"
       ],
       "kind": "exact",
       "delimiters": [
@@ -209,8 +210,8 @@
       "binding": "Repo.lineCount",
       "signature": "string -> int",
       "callers": [
-        "LocGuard.scan",
-        "SelfTest.verdictCases"
+        ".harness/LocGuard.fs:Ghcp.Harness.LocGuard.scan",
+        ".harness/SelfTest.fs:Ghcp.Harness.SelfTest.verdictCases"
       ],
       "kind": "exact",
       "delimiters": [
@@ -224,11 +225,10 @@
       "binding": "ParsedText.equals",
       "signature": "ParsedText * RuleText -> bool",
       "callers": [
-        "DependencyRules.hasProhibitedSegments",
-        "LockfileGuard.canTestSdkAppend",
-        "LockfileGuard.classifyProperties",
-        "ScrapeChecks.isGoalDone",
-        "SelfTestMore.lineCase"
+        ".harness/analyzers/DependencyRules.fs:Ghcp.Harness.DependencyRules.hasProhibitedSegments",
+        ".harness/LockfileGuard.fs:Ghcp.Harness.LockfileGuard.canTestSdkAppend",
+        ".harness/LockfileGuard.fs:Ghcp.Harness.LockfileGuard.classifyProperties",
+        ".harness/SelfTestMore.fs:Ghcp.Harness.SelfTestMore.lineCase"
       ],
       "kind": "exact",
       "reason": "Ordinal exact equality on a typed parser leaf and typed rule value.",
@@ -239,8 +239,9 @@
       "binding": "ParsedText.startsWith",
       "signature": "ParsedText * RuleText -> bool",
       "callers": [
-        "DependencyRules.hasProhibitedSegments",
-        "PlatformRules.startsWithIs"
+        ".harness/analyzers/DependencyRules.fs:Ghcp.Harness.DependencyRules.checkXml",
+        ".harness/analyzers/DependencyRules.fs:Ghcp.Harness.DependencyRules.hasProhibitedSegments",
+        ".harness/analyzers/PlatformRules.fs:Ghcp.Harness.PlatformRules.startsWithIs"
       ],
       "kind": "exact",
       "reason": "Ordinal prefix check on a typed parser leaf and typed rule value.",
@@ -251,7 +252,7 @@
       "binding": "ParsedText.contains",
       "signature": "ParsedText * RuleText -> bool",
       "callers": [
-        "TrustRules.checkTokens"
+        ".harness/analyzers/TrustRules.fs:Ghcp.Harness.TrustRules.checkTokens"
       ],
       "kind": "exact",
       "reason": "Ordinal substring check on a typed parser leaf and typed rule value.",
@@ -262,9 +263,8 @@
       "binding": "ParsedText.tokens",
       "signature": "ParsedText * RuleText -> ParsedText list",
       "callers": [
-        "DependencyRules.checkXml",
-        "DependencyRules.textSegments",
-        "ScrapeChecks.isGoalDone"
+        ".harness/analyzers/DependencyRules.fs:Ghcp.Harness.DependencyRules.checkXml",
+        ".harness/analyzers/DependencyRules.fs:Ghcp.Harness.DependencyRules.textSegments"
       ],
       "kind": "exact",
       "delimiters": [";"],
@@ -276,14 +276,14 @@
       "binding": "ParsedText.ofJsonString",
       "signature": "JsonElement -> ParsedText",
       "callers": [
-        "AnalyzerHostSupport.evaluate",
-        "AnalyzerHostSupport.queryFSharpProject",
-        "BannedRules.checkSuppressions",
-        "DependencyRules.checkLock",
-        "LockfileGuard.classifyEvaluatedProperties",
-        "ProjectCompilation.propertyText",
-        "ProjectCompilation.referenceAliases",
-        "SelfTestMore.primitiveCases"
+        ".harness/AnalyzerHostSupport.fs:Ghcp.Harness.AnalyzerHostSupport.evaluate",
+        ".harness/AnalyzerHostSupport.fs:Ghcp.Harness.AnalyzerHostSupport.queryFSharpProject",
+        ".harness/analyzers/BannedRules.fs:Ghcp.Harness.BannedRules.checkSuppressions",
+        ".harness/analyzers/DependencyRules.fs:Ghcp.Harness.DependencyRules.checkLock",
+        ".harness/LockfileGuard.fs:Ghcp.Harness.LockfileGuard.classifyEvaluatedProperties",
+        ".harness/analyzers/ProjectCompilation.fs:Ghcp.Harness.ProjectCompilation.propertyText",
+        ".harness/analyzers/ProjectCompilation.fs:Ghcp.Harness.ProjectCompilation.referenceAliases",
+        ".harness/SelfTestMore.fs:Ghcp.Harness.SelfTestMore.primitiveCases"
       ],
       "kind": "producer",
       "reason": "Single STJ leaf producer.",
@@ -294,10 +294,10 @@
       "binding": "ParsedText.ofXmlValue",
       "signature": "XObject -> ParsedText",
       "callers": [
-        "BannedRules.checkSuppressions",
-        "DependencyRules.checkXml",
-        "LockfileGuard.elementSingleItem",
-        "LockfileGuard.inspectRawBuildDocument"
+        ".harness/analyzers/BannedRules.fs:Ghcp.Harness.BannedRules.checkSuppressions",
+        ".harness/analyzers/DependencyRules.fs:Ghcp.Harness.DependencyRules.checkXml",
+        ".harness/LockfileGuard.fs:Ghcp.Harness.LockfileGuard.elementSingleItem",
+        ".harness/LockfileGuard.fs:Ghcp.Harness.LockfileGuard.inspectRawBuildDocument"
       ],
       "kind": "producer",
       "reason": "Single XDocument leaf producer.",
@@ -335,7 +335,7 @@
       "binding": "ParsedText.ofCapturedLine",
       "signature": "ProcCapture -> ParsedText list",
       "callers": [
-        "LineText.lines"
+        ".harness/LineText.fs:Ghcp.Harness.LineText.lines"
       ],
       "kind": "producer",
       "reason": "Captured process output line producer.",
@@ -350,11 +350,11 @@
       "binding": "ParsedText.ofSyntaxValueText",
       "signature": "SyntaxToken -> ParsedText",
       "callers": [
-        "DependencyRules.checkCSharp",
-        "DependencyRules.nameSegments",
-        "DependencyRules.symbolNamespaceSegments",
-        "PlatformRules.startsWithIs",
-        "TrustRules.checkTokens"
+        ".harness/analyzers/DependencyRules.fs:Ghcp.Harness.DependencyRules.checkCSharp",
+        ".harness/analyzers/DependencyRules.fs:Ghcp.Harness.DependencyRules.nameSegments",
+        ".harness/analyzers/DependencyRules.fs:Ghcp.Harness.DependencyRules.symbolNamespaceSegments",
+        ".harness/analyzers/PlatformRules.fs:Ghcp.Harness.PlatformRules.startsWithIs",
+        ".harness/analyzers/TrustRules.fs:Ghcp.Harness.TrustRules.checkTokens"
       ],
       "kind": "producer",
       "reason": "Roslyn token value-text producer.",
@@ -364,9 +364,7 @@
     {
       "binding": "ParsedText.ofMarkdigLiteral",
       "signature": "LiteralInline -> ParsedText",
-      "callers": [
-        "ScrapeChecks.isGoalDone"
-      ],
+      "callers": [],
       "kind": "producer",
       "reason": "Markdig literal inline content producer.",
       "decision": "primitive-ParsedText.ofMarkdigLiteral",
@@ -376,8 +374,8 @@
       "binding": "ParsedText.Unsafe.wrap",
       "signature": "string -> ParsedText",
       "callers": [
-        "ParsedText.ofSyntaxValueText",
-        "ParsedText.ofMarkdigLiteral"
+        ".harness/analyzers/ParsedTextProducers.fs:Ghcp.Harness.ParsedTextProducers::Ghcp.Harness.ParsedText.ofSyntaxValueText",
+        ".harness/analyzers/ParsedTextProducers.fs:Ghcp.Harness.ParsedTextProducers::Ghcp.Harness.ParsedText.ofMarkdigLiteral"
       ],
       "kind": "producer",
       "reason": "Private constructor bridge called only by package-typed factories.",
@@ -388,7 +386,7 @@
       "binding": "RuleText.ofRuleTable",
       "signature": "RuleTableEntry -> RuleText",
       "callers": [
-        "RuleTable.entry"
+        ".harness/ParsedText.fs:Ghcp.Harness.RuleTable.entry"
       ],
       "kind": "producer",
       "reason": "Typed rule-table constructor for lexical values.",

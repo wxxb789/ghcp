@@ -44,8 +44,8 @@ module SelfTestMore =
             |> List.map (fun (finding: EgressGuard.EgressFinding) -> finding.Rule, finding.Path) |> Set.ofList)
         let expected project rule = rule, sprintf "tests/%s/%s.csproj" project project
         [ for project, rule in egressExpected do
-              yield egressName project, lazy (detected.Value.Contains(expected project rule), sprintf "%A" detected.Value)
-          yield egressValidName, lazy (
+              yield egressName project, [ rule ], lazy (detected.Value.Contains(expected project rule), sprintf "%A" detected.Value)
+          yield egressValidName, [], lazy (
               detected.Value = (egressExpected |> List.map (fun (project, rule) -> expected project rule) |> Set.ofList),
               sprintf "%A" detected.Value) ]
 
@@ -131,7 +131,7 @@ module SelfTestMore =
         finally
             directory.Delete(true)
 
-    let cases (root: string) : (string * Lazy<bool * string>) list =
+    let cases (root: string) : (string * string list * Lazy<bool * string>) list =
         let pathCase () =
             let pathRoot = Path.Combine(Path.GetTempPath(), "ghcp-pathtext-root")
             let pathFile = Path.Combine(pathRoot, "src", "a.cs")
@@ -146,52 +146,52 @@ module SelfTestMore =
             sprintf """{"Properties":{"NoWarn":"%s","WarningsNotAsErrors":"%s","SuppressTrimAnalysisWarnings":"","IlcTreatWarningsAsErrors":"","PublishTrimmed":"true","_TrimmerShowRedundantSuppressions":"%s"}}""" ilwarn warningOptOut showRedundant
         let withoutSdk = evaluated "1701;1702" "" "true"
         let rejectIl2121 name document baseline =
-            name, lazy (
+            name, [ "LOCK.il-nowarn" ], lazy (
                 let hits = LockfileGuard.classifyEvaluatedProperties document false (Some baseline)
                 hits = [ "LOCK.il-nowarn" ], sprintf "%A" hits)
 
-        let run name check = name, lazy (let _, passed, detail = check () in passed, detail)
-        let rule name guard tree expected = run name (fun () -> expectRule root name guard tree expected)
+        let run name ruleIds check = name, ruleIds, lazy (let _, passed, detail = check () in passed, detail)
+        let rule name guard tree expected = run name [ expected ] (fun () -> expectRule root name guard tree expected)
         let lowerCaseName = "lockfile-guard.fail-nowarn-lowercase"
         let lowercase = lazy (
             let _, passed, detail = expectBothWarningChecks root lowerCaseName "fail-nowarn-lowercase"
             passed, detail)
 
-        [ yield lineName, lazy (lineCase ())
-          yield pathName, lazy (pathCase ())
-          yield "lockfile-guard.pass-nowarn-sdk-il2121", lazy (
+        [ yield lineName, [], lazy (lineCase ())
+          yield pathName, [], lazy (pathCase ())
+          yield "lockfile-guard.pass-nowarn-sdk-il2121", [], lazy (
               let json = File.ReadAllText(Path.Combine(fixture root "lockfile-guard" "pass-nowarn-sdk-il2121", "msbuild.json"))
               let hits = LockfileGuard.classifyEvaluatedProperties json false (Some withoutSdk)
               hits.IsEmpty, String.Join(", ", hits))
-          yield "scrape.process-published-ghcp", lazy (publishedLaunchCase root)
+          yield "scrape.process-published-ghcp", [], lazy (publishedLaunchCase root)
           yield rejectIl2121 "lockfile-guard.fail-il2121-warnings-not-as-errors" (evaluated "1701;1702;IL2121" "il2121" "") withoutSdk
           yield rejectIl2121 "lockfile-guard.fail-il2121-bare-number" (evaluated "1701;1702;2121" "" "") withoutSdk
           yield rejectIl2121 "lockfile-guard.fail-il2121-duplicate" (evaluated "1701;1702;IL2121;IL2121" "" "") withoutSdk
           yield rejectIl2121 "lockfile-guard.fail-il2121-not-sdk" (evaluated "1701;1702;IL2121" "" "true") withoutSdk
           yield rejectIl2121 "lockfile-guard.fail-il2121-lowercase" (evaluated "1701;1702;il2121" "" "") withoutSdk
           yield rejectIl2121 "lockfile-guard.fail-il2121-no-append" (evaluated "1701;1702;IL2121" "" "") (evaluated "1701;1702;IL2121" "" "true")
-          yield! primitiveCases ()
+          for name, check in primitiveCases () do yield name, [], check
           yield rule "bypass.egress-guard/fail-single-quote-tunit" "egress-guard" "fail-single-quote-tunit" "EGRESS.detector-missing"
-          yield "egress-guard.real-rid-neutral-clean", lazy (cleanRidNeutralEgress root)
+          yield "egress-guard.real-rid-neutral-clean", [ "EGRESS.detector-missing" ], lazy (cleanRidNeutralEgress root)
           yield rule "bypass.lockfile-guard/fail-feed-single-quote" "lockfile-guard" "fail-feed-single-quote" "LOCK.feed"
           yield rule "bypass.lockfile-guard/fail-feed-commented-block" "lockfile-guard" "fail-feed-commented-block" "LOCK.feed"
           yield rule "bypass.lockfile-guard/fail-nowarn-entity" "lockfile-guard" "fail-nowarn-entity" "LOCK.il-nowarn"
           yield rule "bypass.lockfile-guard/fail-nowarn-indirection" "lockfile-guard" "fail-nowarn-indirection" "LOCK.il-nowarn"
-          yield "bypass.lockfile-guard/fail-nowarn-lowercase", lowercase
-          yield lowerCaseName, lowercase
+          yield "bypass.lockfile-guard/fail-nowarn-lowercase", [ "LOCK.il-nowarn" ], lowercase
+          yield lowerCaseName, [ "LOCK.il-nowarn" ], lowercase
           yield rule "lockfile-guard.fail-feed-no-clear" "lockfile-guard" "fail-feed-no-clear" "LOCK.feed"
           yield rule "lockfile-guard.fail-feed-source-mapping" "lockfile-guard" "fail-feed-source-mapping" "LOCK.feed"
           yield rule "lockfile-guard.fail-feed-restore-indirection" "lockfile-guard" "fail-feed-restore-indirection" "LOCK.feed"
           yield rule "lockfile-guard.fail-feed-config-path" "lockfile-guard" "fail-feed-config-path" "LOCK.feed"
           yield rule "lockfile-guard.fail-nowarn-il2121-raw" "lockfile-guard" "fail-nowarn-il2121-raw" "LOCK.il-nowarn"
           yield rule "lockfile-guard.fail-nowarn-il2121-indirection" "lockfile-guard" "fail-nowarn-il2121-indirection" "LOCK.il-nowarn"
-          yield run multilineName (fun () -> expectBothWarningChecks root multilineName "fail-nowarn-multiline")
+          yield run multilineName [ "LOCK.il-nowarn" ] (fun () -> expectBothWarningChecks root multilineName "fail-nowarn-multiline")
           yield rule "lockfile-guard.fail-msbuild-import" "lockfile-guard" "fail-unrestored" "LOCK.unrestored"
-          yield "lockfile-guard.fail-unrestored", lazy (unrestoredCase root)
+          yield "lockfile-guard.fail-unrestored", [ "LOCK.unrestored"; "SCAN.restore" ], lazy (unrestoredCase root)
           yield rule "lockfile-guard.fail-feed-missing-sources" "lockfile-guard" "fail-feed-missing-sources" "LOCK.feed"
           yield rule "lockfile-guard.fail-feed-url-delimiter" "lockfile-guard" "fail-feed-url-delimiter" "LOCK.feed"
           yield rule "trust-guard.fail-create-client-literal" "trust-guard" "fail-create-client-literal" "TRUST.create-client-constant"
           yield rule trustName "trust-guard" "fail-banned-name-literal" "TRUST.banned-name-literal"
-          yield run "secret-log-guard.pass-acronym" (fun () -> expectPass root "secret-log-guard.pass-acronym" "secret-log-guard" "pass-acronym")
+          yield run "secret-log-guard.pass-acronym" [] (fun () -> expectPass root "secret-log-guard.pass-acronym" "secret-log-guard" "pass-acronym")
           yield rule secretName "secret-log-guard" "fail-acronym-token" "SECRETLOG.banned-placeholder"
           yield! egressCases root ]

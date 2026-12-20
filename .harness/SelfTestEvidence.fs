@@ -39,7 +39,7 @@ module SelfTestEvidence =
         EvidenceGuard.scan root |> List.map (fun finding -> finding.Rule) |> List.sort
 
     let private evidence name expected action =
-        "evidence-guard." + name, lazy (
+        "evidence-guard." + name, List.distinct expected, lazy (
             let actual = temporary action
             actual = List.sort expected, sprintf "expected %A; got %A" expected actual)
 
@@ -388,7 +388,7 @@ module SelfTestEvidence =
               write root (logPath "two" "red") ((red (path + ":2") "let two = 2" "let replacement = 8" redOut).Replace(command, tunit))
               write root (logPath "two" "green") ((green (path + ":2") greenOut).Replace(command, tunit))
               scan root)
-          "evidence-guard.shared-signature", lazy (
+          "evidence-guard.shared-signature", [], lazy (
               temporary (fun root ->
                   pair root groupFirstLog groupFirstLog true false
                   let rules = scan root
@@ -422,7 +422,7 @@ module SelfTestEvidence =
                 for filename, id in all do
                     write root ("docs/evidence/" + filename) "# Pre-format evidence\n"
                     let stem = Path.GetFileNameWithoutExtension filename
-                    write root ("goals/" + filename) "Status: Done\n"
+                    write root ("goals/" + filename) "# Fixture goal\n\nStatus: Done\n"
                     commit root (sprintf "feat: Goal %s fixture (#1)" id) |> ignore
                     File.AppendAllText(Path.Combine(root, ".harness/evidence-frozen.txt"), stem + "\n")
                 write root "docs/evidence/m365-auth-aot-spike.md" "# Legacy spike\n"
@@ -475,16 +475,17 @@ module SelfTestEvidence =
           bootstrapLegacyWith "fail-legacy-bootstrap-0004-reason" [ "MUT.legacy-entry" ] true (fun _ -> "fixture") id
           evidence "lowercase-goal-not-merged" [] (fun root ->
               write root legacy "# closed\n"
-              write root "goals/0042-x.md" "Status: Ready\n"
+              write root "goals/0042-x.md" "# Fixture goal\n\nStatus: Ready\n"
               write root "docs/design.md" "# design\n\n| Goal | Status |\n|---|---|\n| [0042](../goals/0042-x.md) | Ready |\n"
               init root
               let head = commit root "feat: goal 0042 x (#9)"
               Environment.SetEnvironmentVariable("GHCP_EVIDENCE_BASE", head)
               scan root)
           evidence "fail-lifecycle-case" [ "MUT.lifecycle" ] (fun root ->
-              write root "goals/0042-x.md" "Status: done (note)\n"
+              write root "goals/0042-x.md" "# Fixture goal\n\nStatus: done (note)\n"
               scan root)
           evidence "fail-lifecycle-table-case" [ "MUT.lifecycle" ] (fun root ->
+              write root "goals/0042-x.md" "# Fixture goal\n\nStatus: Ready\n"
               write root "docs/design.md" "| Goal | Status |\n|---|---|\n| [42](../goals/0042-x.md) | done |\n"
               scan root)
           evidence "fail-base-unrelated-history" [ "MUT.base-unresolved" ] (fun root ->
@@ -501,7 +502,7 @@ module SelfTestEvidence =
         let path = ".github/workflows/ci.yml"
         let fixture = lazy (File.ReadAllText(Path.Combine(root, ".harness/fixtures/workflow-guard/pass", path)).Replace("\r\n", "\n"))
         let check name (before: string) (after: string) =
-            "workflow-guard." + name, lazy (
+            "workflow-guard." + name, [ "WF.guards-full-history" ], lazy (
                 temporary (fun tree ->
                     write tree path (fixture.Value.Replace(before, after))
                     let pin = ".harness/dotnet10-sdk.txt"
@@ -513,7 +514,7 @@ module SelfTestEvidence =
           check "fail-evidence-base-interpolated" "\"$REF\"" "\"${{ github.ref }}\"" ]
 
     let private evidenceBaseCases () =
-        [ "evidence-base.env-wins", lazy (
+        [ "evidence-base.env-wins", [], lazy (
             temporary (fun root ->
                 write root "README.md" "fixture\n"
                 init root
@@ -525,7 +526,7 @@ module SelfTestEvidence =
                 let baseInfo = EvidenceLifecycle.resolveBase root
                 baseInfo.BaseCommit = Some first && baseInfo.MergeBase = Some first && baseInfo.Source = "env" && not baseInfo.Unresolved,
                 sprintf "base=%A" baseInfo))
-          "evidence-base.unset-warn", lazy (
+          "evidence-base.unset-warn", [], lazy (
             temporary (fun root ->
                 write root "README.md" "fixture\n"
                 init root

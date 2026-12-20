@@ -12,7 +12,10 @@ module SelfTest =
     type SelfTestResult =
         { Case: string
           Passed: bool
+          Rules: string list
           Detail: string }
+
+        member this.Rule = this.Rules |> List.tryHead |> Option.defaultValue ""
     let private fixtureRoot (root: string) (guard: string) (case: string) : string =
         Path.Combine(root, ".harness", "fixtures", guard, case)
 
@@ -509,22 +512,22 @@ module SelfTest =
             withEvidenceBase None (fun () -> evidenceRulesAt (fixtureRoot root "evidence-guard" caseName))
 
         let testNameCase caseName =
-            caseName, lazy (
+            caseName, [ "MUT.test-name" ], lazy (
                 let rules = staticRules caseName
                 List.contains "MUT.test-name" rules, formatRules rules)
 
         let lifecycle name rule readRules =
-            name, lazy (
+            name, [ rule ], lazy (
                 let rules = readRules ()
                 List.contains rule rules, formatRules rules)
 
         [ testNameCase "fail-test-name-no-args"
           testNameCase "fail-test-name-args-differ"
           testNameCase "fail-test-name-class-unconfirmed"
-          "evidence-guard.fail-frozen-at-head-only", lazy (
+          "evidence-guard.fail-frozen-at-head-only", [ "MUT.old-text" ], lazy (
               let rules = frozenAtHeadRules ()
               List.contains "MUT.old-text" rules && not (List.contains "MUT.commit-unknown" rules), formatRules rules)
-          "evidence-guard.squash-history", lazy (
+          "evidence-guard.squash-history", [ "MUT.commit-unknown" ], lazy (
               let squash, parent = squashHistory ()
               squash.IsEmpty && List.contains "MUT.commit-unknown" parent,
               sprintf "squash=[%s] parent=[%s]" (formatRules squash) (formatRules parent))
@@ -532,7 +535,23 @@ module SelfTest =
               scanEvidenceFixture root "fail-lifecycle-merged-not-done" "feat: Goal 0042 x (#9)")
           lifecycle "evidence-guard.fail-lifecycle-done-note" "MUT.lifecycle" (fun () -> staticRules "fail-lifecycle-done-note")
           lifecycle "evidence-guard.fail-lifecycle-0001-missing" "MUT.lifecycle" (fun () -> staticRules "fail-lifecycle-0001-missing")
-          "evidence-guard.bootstrap", lazy (bootstrapCase ()) ]
+          "evidence-guard.bootstrap", [], lazy (bootstrapCase ())
+          "evidence-guard.goal-status", [ "MUT.lifecycle" ], lazy (
+              let tree = evidenceTempTree "status"
+              let stem = "0041-status"
+              let goal = "goals/0041-status.md"
+              try
+                  let check text tableStatus frozen =
+                      writeFixtureFile tree goal text
+                      let findings = EvidenceLifecycle.lifecycleFindings tree [ (stem, tableStatus, 1) ] frozen []
+                      findings |> List.map _.Rule
+                  let doneWithSpaces = check "# Status\n\nStatus:  Done\n" "Done" [ stem ]
+                  let unknown = check "# Status\n\nStatus: Finished\n" "Ready" []
+                  let missing = check "# Status\n\nPriority: high\n" "Ready" []
+                  doneWithSpaces.IsEmpty && unknown = [ "MUT.lifecycle" ] && missing = [ "MUT.lifecycle" ],
+                  sprintf "Done=%A, unknown=%A, missing=%A" doneWithSpaces unknown missing
+              finally
+                  deleteTreeIfPresent tree) ]
 
     let private locCapName = "loc.cap"
 
@@ -541,7 +560,7 @@ module SelfTest =
 
     let configureCatalog () = AnalyzerHost.setSelfTestCases catalog
 
-    let private primaryCases root (locTree: Lazy<string>) (evidenceCases: (string * Lazy<bool * string>) list) =
+    let private primaryCases root (locTree: Lazy<string>) evidenceCases =
         let locRules caseName =
             LocGuard.scan (Path.Combine(locTree.Value, caseName)) |> List.map _.Rule
 
@@ -549,7 +568,7 @@ module SelfTest =
             NamingGuard.scan (fixtureRoot root "naming" caseName) |> List.map _.Rule
 
         let inspect name scan expected =
-            name, lazy (
+            name, Option.toList expected, lazy (
                 let rules = scan ()
                 let passed = match expected with Some rule -> List.contains rule rules | None -> rules.IsEmpty
                 passed, formatRules rules)
@@ -575,13 +594,13 @@ module SelfTest =
               yield inspect (sprintf "%s.%s" guard caseName) scan (Some rule)
           for guard in GuardRegistry.names do
               if guard <> "loc-guard" && guard <> "naming-guard" then
-                  yield guard + ".pass", lazy (
+                  yield guard + ".pass", [], lazy (
                       let findings =
                           if guard = "evidence-guard" then scanEvidenceFixture root "pass" "chore: evidence fixture"
                           else GuardRegistry.scanTree (fixtureRoot root guard "pass") guard |> List.map GuardRegistry.format
                       let errors =
                           [ if guard = "evidence-guard" then
-                                for name, check in evidenceCases do
+                                for name, _, (check: Lazy<bool * string>) in evidenceCases do
                                     if SelfTestEvidence.provesPass name then
                                         let passed, detail = check.Value
                                         if not passed then yield name + ": " + detail ]
@@ -628,26 +647,30 @@ module SelfTest =
         configureCatalog ()
         let locTree = lazy (createLocFixtures ())
         let evidenceCases = SelfTestEvidence.cases root
+        let withoutRules cases = cases |> List.map (fun (name, check) -> name, [], check)
         let cases =
             primaryCases root locTree evidenceCases
-            @ binaryCases () @ verdictCases root @ scannerCases root @ SelfTestTrust.lexerCases ()
-            @ harnessCompileCases root @ benchCases root @ egressReportCases root @ evidenceExtraCases root
-            @ SelfTestMore.cases root @ SelfTestScrape.cases root priorScrapeScan @ SelfTestHost.cases root
-            @ SelfTestSecurity.cases root @ SelfTestBanned.cases root @ SelfTestCli.cases root includeProductProcesses
-            @ evidenceCases
+            @ withoutRules (binaryCases () @ verdictCases root @ scannerCases root @ SelfTestTrust.lexerCases ()
+                @ harnessCompileCases root @ benchCases root @ egressReportCases root)
+            @ evidenceExtraCases root
+            @ SelfTestMore.cases root
+            @ SelfTestScrape.cases root priorScrapeScan
+            @ withoutRules (SelfTestHost.cases root)
+            @ SelfTestSecurity.cases root @ SelfTestBanned.cases root
+            @ withoutRules (SelfTestCli.cases root includeProductProcesses) @ evidenceCases
 
         if filter.IsNone then
-            let counts = cases |> List.countBy fst |> Map.ofList
+            let counts = cases |> List.countBy (fun (name, _, _) -> name) |> Map.ofList
             let required = if includeProductProcesses then catalog else List.except SelfTestCli.productCaseNames catalog
             let invalid = required |> List.filter (fun name -> counts.TryFind name <> Some 1)
             if not invalid.IsEmpty then
                 failwithf "self-test cases required by the primitive catalog must be registered exactly once: %A" invalid
 
         try
-            [ for name, check in cases do
+            [ for name, rules, check in cases do
                   if filter |> Option.forall ((=) name) then
                       let passed, detail = check.Value
-                      yield { Case = name; Passed = passed; Detail = detail } ]
+                      yield { Case = name; Passed = passed; Rules = rules; Detail = detail } ]
         finally
             if locTree.IsValueCreated then Directory.Delete(locTree.Value, recursive = true)
 

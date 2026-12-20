@@ -177,9 +177,9 @@ module AnalyzerHostSupport =
 
     let ensureHarnessRestored root = restoreRepo root
 
-    let private msbuild
+    let private msbuildWithSwitches
         (root: string) (project: string) (globals: (string * string) list) (targets: string list)
-        (properties: string list) (items: string list) (read: JsonElement -> 'T) : Result<'T, string> =
+        (properties: string list) (items: string list) switches (read: JsonElement -> 'T) : Result<'T, string> =
         let fullPath = normalizeMsBuildPath root project
         let result =
             Proc.runCaptureBounded (32 * 1024 * 1024) root DotNet.environment (Some(TimeSpan.FromMinutes 5.0)) "dotnet"
@@ -187,6 +187,7 @@ module AnalyzerHostSupport =
                   yield fullPath
                   yield "-nologo"
                   yield "-nr:false"
+                  yield! switches
                   for name, value in globals do yield "-p:" + name + "=" + value
                   if not targets.IsEmpty then yield "-t:" + String.Join(";", targets)
                   if not properties.IsEmpty then yield "-getProperty:" + String.Join(",", properties)
@@ -200,6 +201,9 @@ module AnalyzerHostSupport =
                 use document = JsonDocument.Parse result.Stdout
                 Ok(read document.RootElement)
             with ex -> Error(sprintf "MSBuild JSON for %s (%A): %s" project globals ex.Message)
+
+    let private msbuild root project globals targets properties items read =
+        msbuildWithSwitches root project globals targets properties items [] read
 
     let private property (document: JsonElement) name =
         let value = document.GetProperty("Properties").GetProperty(name: string)
@@ -288,19 +292,25 @@ module AnalyzerHostSupport =
 
     let private queryProperties =
         [ "DefineConstants"; "LangVersion"; "MaxSupportedLangVersion"; "Features"; "InterceptorsNamespaces"; "InterceptorsPreviewNamespaces"
-          "Nullable"; "AllowUnsafeBlocks"; "TreatWarningsAsErrors"; "WarningsAsErrors"; "WarningsNotAsErrors"; "NoWarn"
+          "Nullable"; "AllowUnsafeBlocks"; "CheckForOverflowUnderflow"; "TreatWarningsAsErrors"; "WarningsAsErrors"; "WarningsNotAsErrors"; "NoWarn"
           "RunAnalyzers"; "RunAnalyzersDuringBuild"; "_SkipAnalyzers"; "CodeAnalysisRuleSet"; "ResolvedCodeAnalysisRuleSet"
-          "MSBuildAllProjects"; "WarningLevel"
+          "MSBuildAllProjects"; "WarningLevel"; "AnalysisLevel"; "AssemblySearchPaths"; "RuntimeIdentifier"; "TargetFramework"
+          "GhcpCompilerIntermediateDirectory"; "GhcpCompilerGeneratedDirectory"; "GhcpScanUsedPortableAssets"
           "RoslynTargetsPath"; "NETCoreSdkVersion"; "ProjectAssetsFile"; "AssemblyName"; "OutputType" ]
 
     let private queryItems =
-        [ "Compile"; "IntermediateAssembly"; "ReferencePathWithRefAssemblies"; "_ResolvedProjectReferencePaths"; "ProjectReference"; "Analyzer"; "AdditionalFiles"; "EditorConfigFiles" ]
+        [ "Compile"; "IntermediateAssembly"; "ReferencePath"; "ReferencePathWithRefAssemblies"; "_ResolvedProjectReferencePaths"; "ProjectReference"; "Analyzer"; "AdditionalFiles"; "EditorConfigFiles" ]
 
-    // BeforeCompile also collects inputs declared by imported packages, such as MTP's generated
-    // test executable entry point. It does not invoke CoreCompile or build project references.
-    let private generatedInputsTargets =
-        [ "GenerateAssemblyInfo"; "GenerateGlobalUsings"; "GenerateMSBuildEditorConfigFile"; "BeforeCompile"
-          "ResolveCodeAnalysisRuleSet"; "_ComputeSkipAnalyzers" ]
+    // BeforeCompile collects imported package inputs (including MTP's test entry point).
+    // CoreCompile with SkipCompilerExecution runs the same final input/config targets as a build, not csc.
+    let private compilationTargets =
+        [ "ResolveReferences"; "FindReferenceAssembliesForReferences"; "GenerateAssemblyInfo"; "GenerateGlobalUsings"
+          "GenerateMSBuildEditorConfigFile"; "BeforeCompile"; "ResolveCodeAnalysisRuleSet"; "CoreCompile" ]
+
+    let private compilationGlobals configuration rid =
+        [ "BuildProjectReferences", "false"; "SkipCompilerExecution", "true"; "GhcpScanCompilerInputs", "true"
+          "ResolveAssemblyReferencesSilent", "false"
+          "Configuration", configuration; "RuntimeIdentifier", rid ]
 
     let private readInputs (root: string) (directory: string) (document: JsonElement) =
         validateAssets directory document
@@ -353,7 +363,10 @@ module AnalyzerHostSupport =
           RelativePath = relativePath root fullPath
           Configuration = configuration
           Rid = rid
-          Properties = properties
+          Properties =
+            properties
+            |> Map.add "GhcpResolvedReferencePaths" (JsonSerializer.Serialize(paths "ReferencePath"))
+            |> Map.add "GhcpCompilerOutputDirectory" intermediate
           CompileFiles = compile
           ProjectReferences = paths "ProjectReference"
           References = resolved @ unbuilt
@@ -366,82 +379,69 @@ module AnalyzerHostSupport =
         cached runtimeIdentifiers (key root fullPath []) (fun () ->
             let relative = relativePath root fullPath
             let directory = Path.GetDirectoryName(fullPath: string)
-            let result =
-                ensureRestored root relative
-                |> Result.bind (fun () ->
-                    msbuild root relative [] [] [ "ProjectAssetsFile"; "TargetFramework" ] [] (fun document ->
-                        validateAssets directory document
-                        let path = (property document "ProjectAssetsFile").GetString() |> normalizeMsBuildPath directory
-                        let framework = (property document "TargetFramework").GetString()
-                        use assets = JsonDocument.Parse(File.ReadAllText path)
-                        let targets = assets.RootElement.GetProperty("targets")
-                        if not (targets.TryGetProperty framework |> fst) then
-                            failwithf "restored assets have no %s target" framework
-                        [ for rid in MsBuild.securityRids do
-                              if targets.TryGetProperty(framework + "/" + rid) |> fst then yield rid ]
-                        |> Set.ofList))
-            result)
+            msbuild root relative [] [] [ "ProjectAssetsFile"; "TargetFramework" ] [] (fun document ->
+                validateAssets directory document
+                let path = (property document "ProjectAssetsFile").GetString() |> normalizeMsBuildPath directory
+                let framework = (property document "TargetFramework").GetString()
+                use assets = JsonDocument.Parse(File.ReadAllText path)
+                let targets = assets.RootElement.GetProperty("targets")
+                if not (targets.TryGetProperty framework |> fst) then
+                    failwithf "restored assets have no %s target" framework
+                [ for rid in MsBuild.securityRids do
+                      if targets.TryGetProperty(framework + "/" + rid) |> fst then yield rid ]
+                |> Set.ofList))
 
     let private queryProjectWithRid root configuration rid fullPath =
         cached queries (key root fullPath [ configuration; rid ]) (fun () ->
-            let relative = relativePath root fullPath
-            let result =
-                msbuild root relative
-                    [ "BuildProjectReferences", "false"; "Configuration", configuration; "RuntimeIdentifier", rid ]
-                    ("ResolveReferences" :: "FindReferenceAssembliesForReferences" :: generatedInputsTargets)
-                    queryProperties queryItems (parseMsBuildJson root fullPath configuration rid)
-            result)
+            msbuildWithSwitches root fullPath (compilationGlobals configuration rid) compilationTargets queryProperties queryItems
+                [ "-warnAsError:MSB3245,MSB3246,MSB3277" ] (parseMsBuildJson root fullPath configuration rid))
 
     let private queryRidNeutralProject root configuration rid fullPath (neutral: ProjectQuery) =
         cached neutralRidInputs (key root fullPath [ configuration; rid ]) (fun () ->
             let directory = Path.GetDirectoryName(fullPath: string)
-            let graphItems = [ "ProjectReference"; "PackageReference"; "FrameworkReference"; "Reference"; "Analyzer" ]
-            let fileTimes = set [ "CreatedTime"; "ModifiedTime"; "AccessedTime" ]
-            let graph (document: JsonElement) =
-                [ for name in graphItems ->
+            let graphItems =
+                [ "ProjectReference"; "PackageReference"; "FrameworkReference"; "PackageVersion"; "GlobalPackageReference"; "PackageDownload" ]
+            let snapshotItems = List.map (fun name -> "_GhcpRestore" + name) graphItems
+            let incidentalMetadata =
+                set [ "CreatedTime"; "ModifiedTime"; "AccessedTime"; "DefiningProjectFullPath"; "DefiningProjectDirectory"
+                      "DefiningProjectName"; "DefiningProjectExtension" ]
+            let graph names (document: JsonElement) =
+                [ for name in names ->
                       [ for item in items document name ->
-                            // MSBuild populates these timestamps on demand, even for an unchanged item.
-                            // Compare compiler/restore metadata, not filesystem observations or JSON key order.
+                            // Snapshot copies have different provenance; neither that nor timestamps affect restore.
                             [ for metadata in item.EnumerateObject() do
-                                  if not (fileTimes.Contains metadata.Name) then
+                                  if not (incidentalMetadata.Contains metadata.Name) then
                                       yield metadata.Name, metadata.Value.GetString() ]
                             |> Map.ofList ] ]
-            let globals = [ "BuildProjectReferences", "false"; "Configuration", configuration ]
             let baseline =
                 cached neutralGraphInputs (key root fullPath [ configuration ]) (fun () ->
-                    msbuild root fullPath globals [] [] graphItems graph)
-            let result =
-                baseline
-                |> Result.bind (fun expected ->
-                    // This project is restored without a RID. Resolve its references once in that
-                    // real graph, then evaluate the RID-specific compiler inputs without asking
-                    // BeforeCompile to resolve a nonexistent RID target in project.assets.json.
-                    let ridInputs = ("RuntimeIdentifier", rid) :: ("SkipResolvePackageAssets", "true") :: globals
-                    msbuild root fullPath ridInputs generatedInputsTargets queryProperties
-                        (graphItems @ [ "Compile"; "IntermediateAssembly"; "EditorConfigFiles"; "AdditionalFiles" ]) (fun document ->
-                            let properties, compile, intermediate = readInputs root directory document
-                            if graph document <> expected || not (samePath properties.["ProjectAssetsFile"] neutral.Properties.["ProjectAssetsFile"]) then
-                                failwith "RID changes resolved input dependencies but this project has no restored RID target"
-                            let paths name = [ for item in items document name -> itemPath directory item "FullPath" ]
-                            let generatedConfigPaths = HashSet<string>(paths "EditorConfigFiles", pathComparer)
-                            // Keep the SDK global analyzers' configurations added by ResolveReferences as well.
-                            for path in neutral.EditorConfigFiles do
-                                if not (PathText.isUnder (RepoPath.wrap (Path.GetDirectoryName(normalizeMsBuildPath directory neutral.Properties.["ProjectAssetsFile"]))) (RepoPath.wrap path)) then
-                                    generatedConfigPaths.Add path |> ignore
-                            let configs = List.ofSeq generatedConfigPaths
-                            let additional = paths "AdditionalFiles"
-                            { neutral with Rid = rid; Properties = properties; CompileFiles = compile
-                                           EditorConfigFiles = configs; AdditionalFiles = additional
-                                           Snapshots = captureGeneratedInputs intermediate compile additional configs }))
-            result)
+                    msbuild root fullPath (compilationGlobals configuration "") [] [] graphItems (graph graphItems))
+            baseline
+            |> Result.bind (fun expected ->
+                let globals = ("GhcpScanRidNeutralAssets", "true") :: compilationGlobals configuration rid
+                msbuildWithSwitches root fullPath globals ("GhcpCaptureRidNeutralInputs" :: compilationTargets) queryProperties
+                    (queryItems @ snapshotItems) [ "-warnAsError:MSB3245,MSB3246,MSB3277" ] (fun document ->
+                        let propertyValue name = (property document name).GetString()
+                        if propertyValue "GhcpScanUsedPortableAssets" <> "true" || propertyValue "RuntimeIdentifier" <> rid then
+                            failwith "RID-neutral asset selection did not restore the requested RID before reference resolution"
+                        if graph snapshotItems document <> expected
+                           || propertyValue "TargetFramework" <> neutral.Properties.["TargetFramework"]
+                           || not (samePath (normalizeMsBuildPath directory (propertyValue "ProjectAssetsFile"))
+                                        (normalizeMsBuildPath directory neutral.Properties.["ProjectAssetsFile"])) then
+                            failwith "RID changes restore inputs but this project has no restored RID target"
+                        parseMsBuildJson root fullPath configuration rid document)))
 
-    let queryProject root configuration rid fullPath =
+    let queryRestoredProject root configuration rid fullPath =
         restoredRuntimeIdentifiers root fullPath
         |> Result.bind (fun identifiers ->
             if rid = "" || identifiers.Contains rid then queryProjectWithRid root configuration rid fullPath
             else
                 queryProjectWithRid root configuration "" fullPath
                 |> Result.bind (queryRidNeutralProject root configuration rid fullPath))
+
+    let queryProject root configuration rid fullPath =
+        ensureRestored root (relativePath root fullPath)
+        |> Result.bind (fun () -> queryRestoredProject root configuration rid fullPath)
 
     let queryFSharpProject root relative configuration extraGlobals =
         let fullPath = normalizeMsBuildPath root relative

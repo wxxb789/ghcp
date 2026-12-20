@@ -1,15 +1,24 @@
 <Project>
+  <Import Project=".harness/RidNeutralAssets.targets" Condition="'$(GhcpScanRidNeutralAssets)' == 'true'" />
+
   <Target Name="GhcpConfigureBannedApiAnalysis" BeforeTargets="CoreCompile"
           Condition="'$(MSBuildProjectExtension)' == '.csproj'">
-    <!-- Roslyn roots generated trees in /generatedfilesout, or in the directory of /out. -->
+    <!-- Roslyn roots generated trees in /generatedfilesout, or in the directory of /out.
+         Only the SDK intermediate tree may carry the two narrow generator exemptions. -->
     <PropertyGroup>
-      <_GhcpGeneratorRoot Condition="'$(CompilerGeneratedFilesOutputPath)' != ''">$([MSBuild]::NormalizePath('$(MSBuildProjectDirectory)', '$(CompilerGeneratedFilesOutputPath)'))</_GhcpGeneratorRoot>
+      <_GhcpIntermediateDirectory>$([MSBuild]::NormalizeDirectory('$(MSBuildProjectDirectory)', '$(IntermediateOutputPath)'))</_GhcpIntermediateDirectory>
       <_GhcpCompilerOutput>@(IntermediateAssembly->'%(FullPath)')</_GhcpCompilerOutput>
-      <_GhcpGeneratorRoot Condition="'$(_GhcpGeneratorRoot)' == ''">$([System.IO.Path]::GetDirectoryName('$(_GhcpCompilerOutput)'))</_GhcpGeneratorRoot>
+      <_GhcpCompilerOutputDirectory>$([MSBuild]::NormalizeDirectory($([System.IO.Path]::GetDirectoryName('$(_GhcpCompilerOutput)'))))</_GhcpCompilerOutputDirectory>
+      <_GhcpEmittedDirectory>$([MSBuild]::NormalizeDirectory('$(_GhcpIntermediateDirectory)', 'generated'))</_GhcpEmittedDirectory>
+      <_GhcpGeneratorRoot Condition="'$(CompilerGeneratedFilesOutputPath)' != ''">$([MSBuild]::NormalizeDirectory('$(MSBuildProjectDirectory)', '$(CompilerGeneratedFilesOutputPath)'))</_GhcpGeneratorRoot>
+      <_GhcpGeneratorRoot Condition="'$(CompilerGeneratedFilesOutputPath)' == ''">$(_GhcpCompilerOutputDirectory)</_GhcpGeneratorRoot>
       <_GhcpLoggerOutput>$([MSBuild]::NormalizePath('$(_GhcpGeneratorRoot)', 'Microsoft.Extensions.Logging.Generators', 'Microsoft.Extensions.Logging.Generators.LoggerMessageGenerator', 'LoggerMessage.g.cs'))</_GhcpLoggerOutput>
       <_GhcpRequestDelegateOutput>$([MSBuild]::NormalizePath('$(_GhcpGeneratorRoot)', 'Microsoft.AspNetCore.Http.RequestDelegateGenerator', 'Microsoft.AspNetCore.Http.RequestDelegateGenerator.RequestDelegateGenerator', 'GeneratedRouteBuilderExtensions.g.cs'))</_GhcpRequestDelegateOutput>
       <_GhcpBannedApiConfig>$([MSBuild]::NormalizePath('$(_GhcpGeneratorRoot)', 'Ghcp.BannedApi.editorconfig'))</_GhcpBannedApiConfig>
     </PropertyGroup>
+    <Error Condition="'$(_GhcpCompilerOutputDirectory)' != '$(_GhcpIntermediateDirectory)' Or
+           ('$(CompilerGeneratedFilesOutputPath)' != '' And '$(_GhcpGeneratorRoot)' != '$(_GhcpEmittedDirectory)')"
+           Code="RS0030" Text="SDK generator exemptions require the standard intermediate output directories." />
     <ItemGroup>
       <!-- Never exempt a file supplied as an explicit compiler input, even a copy of the generator output. -->
       <_GhcpExemptCompileInput Include="@(Compile)" Condition="'%(Compile.FullPath)' == '$(_GhcpLoggerOutput)' Or '%(Compile.FullPath)' == '$(_GhcpRequestDelegateOutput)'" />
@@ -20,5 +29,12 @@
            Text="Compile inputs cannot use an exempt SDK generator output path: @(_GhcpExemptCompileInput)" />
     <Copy SourceFiles="$(MSBuildThisFileDirectory).harness/BannedApi.editorconfig"
           DestinationFiles="$(_GhcpBannedApiConfig)" SkipUnchangedFiles="true" />
+  </Target>
+
+  <Target Name="GhcpCaptureCompilerPaths" AfterTargets="CoreCompile" Condition="'$(GhcpScanCompilerInputs)' == 'true'">
+    <PropertyGroup>
+      <GhcpCompilerIntermediateDirectory>$([MSBuild]::NormalizeDirectory('$(MSBuildProjectDirectory)', '$(IntermediateOutputPath)'))</GhcpCompilerIntermediateDirectory>
+      <GhcpCompilerGeneratedDirectory Condition="'$(CompilerGeneratedFilesOutputPath)' != ''">$([MSBuild]::NormalizeDirectory('$(MSBuildProjectDirectory)', '$(CompilerGeneratedFilesOutputPath)'))</GhcpCompilerGeneratedDirectory>
+    </PropertyGroup>
   </Target>
 </Project>

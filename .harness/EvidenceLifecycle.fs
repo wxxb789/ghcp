@@ -176,15 +176,6 @@ module EvidenceLifecycle =
                     word <- word.Substring(0, word.Length - 1)
                 word
 
-    let goalFileStatus (root: string) (stem: string) : (int * string) option =
-        let path = Path.Combine(root, "goals", stem + ".md")
-        if not (File.Exists path) then None
-        else
-            File.ReadAllLines path
-            |> Array.mapi (fun index line -> index + 1, line)
-            |> Array.tryPick (fun (lineNumber, line) ->
-                if line.StartsWith("Status: ", ord) then Some(lineNumber, line.Substring("Status: ".Length)) else None)
-
     let lifecycleFindings (root: string) tableRows (headStems: string list) (mergedIds: string list) : EvidenceFinding list =
         let findings = ResizeArray<EvidenceFinding>()
         let tableMap = Dictionary<string, string * int>()
@@ -207,13 +198,15 @@ module EvidenceLifecycle =
 
         for stem in stems do
             let tableEntry = match tableMap.TryGetValue stem with | true, value -> Some value | _ -> None
-            let fileEntry = goalFileStatus root stem
+            let goalPath = "goals/" + stem + ".md"
+            let fileEntry = GoalStatus.read (Path.Combine(root, goalPath))
             let tableWord = match tableEntry with Some(status, _) -> firstStatusWord status | None -> ""
-            let fileWord = match fileEntry with Some(_, value) -> firstStatusWord value | None -> ""
             match tableEntry with Some(_, line) -> checkTypo stem "goal-table" "docs/design.md" line tableWord | None -> ()
-            match fileEntry with Some(line, _) -> checkTypo stem "goal-file" ("goals/" + stem + ".md") line fileWord | None -> ()
+            match fileEntry with
+            | Error message -> findings.Add(finding "MUT.lifecycle" goalPath 0 message)
+            | Ok _ -> ()
             let tableDone = tableWord = "Done"
-            let fileDone = fileWord = "Done"
+            let fileDone = match fileEntry with Ok(_, "Done") -> true | _ -> false
             let frozen = headSet.Contains stem
             if not (tableDone = fileDone && fileDone = frozen) then
                 let path, line =
@@ -221,8 +214,8 @@ module EvidenceLifecycle =
                     | Some(_, rowLine) -> "docs/design.md", rowLine
                     | None ->
                         match fileEntry with
-                        | Some(fileLine, _) -> "goals/" + stem + ".md", fileLine
-                        | None -> FrozenRelative, 0
+                        | Ok(fileLine, _) -> goalPath, fileLine
+                        | Error _ -> FrozenRelative, 0
                 findings.Add(finding "MUT.lifecycle" path line
                     (sprintf "goal %s disagrees: goal-table Done=%b, goal-file Done=%b, frozen=%b" stem tableDone fileDone frozen))
             let id = stemId stem

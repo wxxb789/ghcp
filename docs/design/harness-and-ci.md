@@ -46,7 +46,7 @@ This table is the single source; `AGENTS.md` links here and goals name the subse
 | `evidence-guard` | mutation evidence rules `MUT.*` over `docs/evidence/`, plus the goal-lifecycle check (section "0002c delivery notes"); the detail names the merge base and source, counts canonical tables, red rows and HEAD-line fallbacks, and lists admitted shared signatures | 0002c |
 | `format` | `dotnet format --verify-no-changes` | 0002 |
 | `deprecated-field-guard [--captures <dir>]` | decision 15: fails if any captured upstream request contains a field on its wire's (and target version's) list in `.harness/deprecated-fields.json` (canonical-ir.md section 4). Default mode scans checked-in expected-upstream fixtures, which declare their upstream wire in the file name: `tests/**/Fixtures/**/<case>.out.<wire>.json` and `bench/scenarios/**/upstream.<wire>.json`, `<wire>` = `chat`, `responses` or `messages` (a translated Messages -> Chat case is `.out.chat.json`). `--captures` scans mock capture files, taking the wire from the captured request path (`/chat/completions`, `/responses`, `/v1/messages`). Zero scanned files is a failure, and `self-test` asserts a non-zero count | 0005b (Chat list, both modes), 0006 (Messages list), 0008 (Responses list) |
-| `self-test` | each guard against `.harness/fixtures/<guard>/{pass,fail}/` trees; optional `--filter <case>` runs and prints one exact case (used by evidence mutation logs) | 0001 (loc, naming), 0002 (rest), 0002c (`--filter`, evidence fixtures) |
+| `self-test` | each guard against `.harness/fixtures/<guard>/{pass,fail}/` trees; `--filter <case>` runs one exact case; `--json [<path>]` writes structured results (stdout if no path), with `rule` and `rules` for guard-rule expectations | 0001 (loc, naming), 0002 (rest), 0002c (`--filter`, evidence fixtures), 0002d (JSON) |
 | `scan-host [--json <path>]` | runs the analyzer host on `src/Ghcp` and writes `{schema:1, rid, host, findings}` on every tier-1 RID | 0002d |
 | `scrape-guard [--baseline] [--json]` | FCS typed-tree meta-guard: banned scraping APIs, process rules, hash directives, primitives, docs, list format and waiver ratchet; `--baseline` lowers counts only | 0002d |
 | `scan-parity --old <json> --new <json> [--reconcile <file> --old-root <dir>] [--json <file>]` | compares finding multisets from gate or standalone guard JSON, verifies relocated findings and comment-only exceptions, and can write the reconciliation as JSON | 0002d |
@@ -540,10 +540,11 @@ Every goal PR's squash title is `<type>: Goal NNNN <title> (#N)`; `evidence-guar
 Only the PR that delivers goal NNNN uses `Goal NNNN` after the type; other PRs refer to goals in lower case (`docs: revise goal 0004 ...`). `NNNN` includes a letter suffix (`0002b`, `0019a`). The push run prints `WARN` when the head adds a stem to the frozen list and `HEAD`'s subject does
 not match the regex for that stem.
 
-A status is the first word of the goal-table Status cell and of the goal file's `Status:` value,
-with trailing `(;,.` stripped. A goal is `Done` when that word is exactly `Done`, so a note may
-follow it. `MUT.lifecycle` fails when the three sources disagree, or when the word is `done` in
-another case, or when a merged goal is not `Done` in all three. A goal is merged when
+The goal file starts with a title, a blank line and a `Status:` field. Both `evidence-guard` and
+`scrape-guard` read its first whitespace-delimited word and require `Done`, `Ready`, `Blocked` or
+`Provisional` exactly. A note may follow the word. `MUT.lifecycle` also fails when the goal file,
+goal table and frozen list disagree about `Done`, or when a merged goal is not `Done` in all three.
+A goal is merged when
 `git log --first-parent $(git merge-base HEAD <base>)` (the same merge base as the frozen list) has a squash subject `<type>: Goal NNNN... (#N)`. 0002c backfills
 every merged goal at its base: `0001`, `0002`, `0003`, `0019`, plus `0002b` once it lands; the
 0002c merging PR also flips 0002c itself to `Done` and appends its stem.
@@ -680,6 +681,11 @@ commit, the freeze point) on push/workflow_dispatch on `main`, and `origin/main`
 workflow_dispatch of another ref. `WF.guards-full-history` requires both the full-history checkout
 and the per-event base resolution.
 
+For the analyzer host, the restore preflight checks all configuration/RID cells and retains the
+approved portable Debug graph for the complete analyzer input set. NuGet consumes that graph,
+without another MSBuild evaluation, using a private config generated from the approved sources.
+The harness checks the emitted assets, dependency specification and restore cache before using them.
+
 Embedded-UI build order: `ui` runs once per workflow, and every publish job consumes the same
 artifact, so all RIDs embed byte-identical assets. Before 0017 no UI exists and `smoke` does not
 pass `--require-ui`.
@@ -709,7 +715,7 @@ through `.harness/parser-primitives-planned.json` plus a must-fail self-test cas
 | `HarnessList.read` <a id="primitive-HarnessList.read"></a> | exact | one exact list entry per non-empty CRLF/LF line. |
 | `GitZ.records` <a id="primitive-GitZ.records"></a> | exact | NUL-delimited `git ls-files -z` records. |
 | `MsBuildList.items` <a id="primitive-MsBuildList.items"></a> | exact | MSBuild item-list separators `;`, `,`, space, tab, CR, LF. |
-| `GoalStatus.firstWord` <a id="primitive-GoalStatus.firstWord"></a> | exact | first space-separated word of the Status value. |
+| `GoalStatus.firstWord` <a id="primitive-GoalStatus.firstWord"></a> | exact | first word of the parsed Status field after spaces or tabs; exact membership in the four lifecycle states, without punctuation stripping. |
 | `SquashTitle.parse` <a id="primitive-SquashTitle.parse"></a> | exact | space-separated conventional commit title pieces against closed sets. |
 | `Identifier.words` <a id="primitive-Identifier.words"></a> | exact | `SnakeCaseLower` then fixed `_` split. |
 | `Identifier.hasSuffix` <a id="primitive-Identifier.hasSuffix"></a> | exact | last word equals the suffix. |

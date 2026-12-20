@@ -223,6 +223,19 @@ module BannedRules =
             }
         enumerate scanRoot ""
 
+    let private generatedExclusion = "dotnet_banned_api_analyzer.exclude_generated_code"
+    let private bannedConfigName = "Ghcp.BannedApi.editorconfig"
+    let private bannedConfigTemplate = ".harness/BannedApi.editorconfig"
+
+    let private approvedGeneratorOutputs =
+        [ "Microsoft.Extensions.Logging.Generators", "Microsoft.Extensions.Logging.Generators.LoggerMessageGenerator", "LoggerMessage.g.cs"
+          "Microsoft.AspNetCore.Http.RequestDelegateGenerator", "Microsoft.AspNetCore.Http.RequestDelegateGenerator.RequestDelegateGenerator", "GeneratedRouteBuilderExtensions.g.cs" ]
+
+    let private excludesGeneratedCode (options: AnalyzerConfigOptionsResult) =
+        match options.AnalyzerOptions.TryGetValue generatedExclusion with
+        | true, value -> Boolean.TryParse value = (true, true)
+        | false, _ -> false
+
     let private configSuppresses (options: AnalyzerConfigOptionsResult) =
         let broadSetting key =
             match options.AnalyzerOptions.TryGetValue key with
@@ -231,15 +244,32 @@ module BannedRules =
                 |> List.exists (fun severity -> equalIgnoreCase severity value)
             | false, _ -> false
 
-        let excludesGeneratedCode =
-            match options.AnalyzerOptions.TryGetValue "dotnet_banned_api_analyzer.exclude_generated_code" with
-            | true, value -> Boolean.TryParse value = (true, true)
-            | false, _ -> false
-
-        excludesGeneratedCode
+        excludesGeneratedCode options
         || (options.TreeOptions.Keys |> Seq.exists (equalIgnoreCase Rs0030))
         || broadSetting "dotnet_analyzer_diagnostic.category-apidesign.severity"
         || broadSetting "dotnet_analyzer_diagnostic.severity"
+
+    let private generatorPaths root =
+        approvedGeneratorOutputs |> List.map (fun (assembly, generator, file) -> Path.Combine(root, assembly, generator, file))
+
+    let private approvedConfigLines =
+        approvedGeneratorOutputs
+        |> List.map (fun (assembly, generator, file) ->
+            "[/" + assembly + "/" + generator + "/" + file + "]\n" + generatedExclusion + " = true")
+        |> fun sections -> SourceText.From(String.Join("\n\n", sections) + "\n").Lines
+        |> Seq.map (fun line -> line.ToString())
+        |> Seq.toList
+
+    let private isApprovedConfig path (contents: string) =
+        // Roslyn's section list is internal. Require the closed template as exact lines (either line ending),
+        // then verify with Roslyn that the two selectors apply to their intended paths and are not global.
+        let lines = SourceText.From(contents).Lines |> Seq.map (fun line -> line.ToString()) |> Seq.toList
+        if lines <> approvedConfigLines then false
+        else
+            let options = AnalyzerConfigSet.Create([ AnalyzerConfig.Parse(contents, path) ])
+            not (configSuppresses options.GlobalConfigOptions)
+            && (generatorPaths (Path.GetDirectoryName(path: string))
+                |> List.forall (options.GetOptionsForSourcePath >> excludesGeneratedCode))
 
     let private checkEditorConfigs (plan: ScanPlan) (fixtureInputs: (string * string) list) findings =
         let inspect paths configPath (contents: string) relative =
@@ -272,17 +302,54 @@ module BannedRules =
                     let value = if File.Exists path then Some(File.ReadAllText path) else None
                     disk.Add(path, value)
                     value
+            let template = Path.Combine(plan.ScanRoot, ".harness", "BannedApi.editorconfig")
+            match readFile template with
+            | Some contents when isApprovedConfig template contents -> ()
+            | _ -> suppression findings bannedConfigTemplate 0 "template must contain only the exact SDK generator exemptions"
+            let samePath (left: string) (right: string) = ProjectCompilation.pathComparer.Equals(left, right)
+            let validated = Dictionary<string * string, bool>()
+            let approvedFinal path contents =
+                let key = path, contents
+                match validated.TryGetValue key with
+                | true, result -> result
+                | false, _ ->
+                    let result = isApprovedConfig path contents
+                    validated.Add(key, result)
+                    result
             let sourcePathsByConfig = Dictionary<string * string, HashSet<string>>()
             for project in plan.Projects do
                 let paths = [ for full, _, _ in project.CompileFiles -> full ]
+                let value name = project.Properties.[name].GetString() |> Path.TrimEndingDirectorySeparator
+                let intermediate = value "GhcpCompilerIntermediateDirectory"
+                let compilerOutput = value "GhcpCompilerOutputDirectory"
+                let emitted = value "GhcpCompilerGeneratedDirectory"
+                let generatorRoot = if emitted = "" then compilerOutput else emitted
+                let exemptPaths = generatorPaths generatorRoot
+                let expected = Path.Combine(generatorRoot, bannedConfigName)
+                let report message =
+                    suppression findings project.RelativePath 0 (sprintf "%s (%s/%s)" message project.Configuration project.Rid)
+                if intermediate = "" || not (samePath intermediate compilerOutput)
+                   || (emitted <> "" && not (samePath emitted (Path.Combine(intermediate, "generated")))) then
+                    report "SDK generator exemptions are not rooted in the compiler intermediate output"
+                if paths |> List.exists (fun path -> exemptPaths |> List.exists (samePath path)) then
+                    report "an explicit Compile input matches an exempt SDK generator path"
+                match project.EditorConfigFiles |> List.filter (samePath expected) with
+                | [ path ] ->
+                    match ProjectCompilation.readInput project readFile path with
+                    | Some contents when approvedFinal path contents -> ()
+                    | _ -> report "final compiler analyzer config must contain only the exact SDK generator exemptions"
+                | _ -> report "expected exactly one SDK generator analyzer config in the compiler output tree"
                 for configPath in project.EditorConfigFiles do
-                    match ProjectCompilation.readInput project readFile configPath with
-                    | Some contents ->
-                        let key = configPath, contents
-                        match sourcePathsByConfig.TryGetValue key with
-                        | true, existing -> existing.UnionWith paths
-                        | false, _ -> sourcePathsByConfig.Add(key, HashSet(paths, ProjectCompilation.pathComparer))
-                    | None -> () // ProjectCompilation reports the missing input.
+                    if not (samePath configPath expected) then
+                        if samePath configPath template || equalIgnoreCase bannedConfigName (Path.GetFileName configPath) then
+                            report "SDK generator exemption config is an unexpected compiler input"
+                        match ProjectCompilation.readInput project readFile configPath with
+                        | Some contents ->
+                            let key = configPath, contents
+                            match sourcePathsByConfig.TryGetValue key with
+                            | true, existing -> existing.UnionWith paths
+                            | false, _ -> sourcePathsByConfig.Add(key, HashSet(paths, ProjectCompilation.pathComparer))
+                        | None -> () // ProjectCompilation reports the missing input.
 
             for KeyValue((path, contents), sourcePaths) in sourcePathsByConfig do
                 inspect sourcePaths path contents (Path.GetRelativePath(plan.ScanRoot, path))
@@ -398,8 +465,7 @@ module BannedRules =
                     | true, value -> value = ReportDiagnostic.Error || (value = ReportDiagnostic.Warn && allErrors)
                     | false, _ -> allErrors || rules.GeneralDiagnosticOption = ReportDiagnostic.Error
                 | None -> allErrors
-        let warningLevel = option "WarningLevel"
-        if not isError || Int32.TryParse warningLevel = (true, 0) then
+        if not isError || options.WarningLevel = 0 then
             report "RS0030 must be an error"
 
     let private loadBannedAnalyzers (paths: string list) =

@@ -36,9 +36,17 @@ internal static class TrustOperations
 
     internal static object? EscapePolicyCollection(X509ChainPolicy? policy) => policy?.ExtraStore;
     internal static int ReadPolicyCollection(X509ChainPolicy policy) => policy.ApplicationPolicy.Count;
+    internal static HttpClient GenericFactoryClient(string name) => new GenericFactory<int>().CreateClient(name);
+    internal static System.Func<string, HttpClient> GenericFactoryMethod() => new GenericFactory<int>().CreateClient;
+    internal static HttpClient GenericFactoryConstant() => new GenericFactory<int>().CreateClient(UpstreamDispatch.CopilotHttpClientSetup.ClientName);
 
     private sealed class LocalClientFactory
     {
         internal string CreateClient(string name) => name;
+    }
+
+    private sealed class GenericFactory<T> : IHttpClientFactory
+    {
+        public HttpClient CreateClient(string name) => throw new System.NotSupportedException();
     }
 }
