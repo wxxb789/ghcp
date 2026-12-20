@@ -1,0 +1,4 @@
+data: {"id":"chatcmpl-fixture","model":"fixture-upstream","choices":[{"index":0,"delta":{"content":"nested ignored"},"finish_reason":"stop"}],"ignored_extension":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[0]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]}
+
+data: [DONE]
+

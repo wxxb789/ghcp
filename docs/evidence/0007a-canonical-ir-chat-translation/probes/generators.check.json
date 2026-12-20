@@ -31,7 +31,7 @@
   {
     "file": "generate-request.ts",
     "kind": "reference",
-    "sha256": "6140c9966d1eb8ff7ed1d063015637a9425eb07a5d83d9122f9a75cef7408f55",
+    "sha256": "450e38adb2a09aaa312830a08c3c30ef2585642eb03a2d7b88c589f4bd3e059d",
     "imports": [
       "./oracle-run",
       "./reference-server",
@@ -50,10 +50,14 @@
       "createServer",
       "document",
       "exchange",
+      "expected.replace",
       "headerNames.map",
       "ignored",
       "matrix",
+      "meta.replace",
       "oracle",
+      "rawNumbers.entries",
+      "rawNumbers.map",
       "replacement",
       "result",
       "row",
@@ -74,7 +78,7 @@
   {
     "file": "generate-response.ts",
     "kind": "reference",
-    "sha256": "743992cb7806d6b89785aedd9a54da047b2bc00b87a489e55f4e22be8a490317",
+    "sha256": "938db22020a718faf536b89e2377dbe9fe45b5b9733b04c648bb4ed7777d4c05",
     "imports": [
       "./oracle-run",
       "./reference-server",
@@ -108,6 +112,7 @@
       "frame",
       "image",
       "input",
+      "nestedIgnored",
       "normalized",
       "oracle",
       "replacement",
@@ -298,7 +303,7 @@
   {
     "file": "parse-mutation-plan.ts",
     "kind": "markdown",
-    "sha256": "ab45d2aca8d9bad9605efeef137f3cdf886766f4d5996fdad2e675eaafa75b20",
+    "sha256": "932aba49276bf716ccd90fc87390425abe0c4b5fe71141228cecdfcc17cbcc5c",
     "imports": [
       "./markdown-ast",
       "./oracle-run",
@@ -350,6 +355,7 @@
       "section",
       "seen.add",
       "seen.has",
+      "sharedResult.test",
       "tables",
       "text"
     ],

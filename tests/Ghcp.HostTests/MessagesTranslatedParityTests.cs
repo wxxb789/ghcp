@@ -274,6 +274,28 @@ public sealed class MessagesTranslatedParityTests
         }
     }
 
+    [Test, Timeout(10_000)]
+    public async Task LargeNativeMessagesRequestWithUnchangedBodyIsSentOverRealLoopback(CancellationToken ct)
+    {
+        await using HostMockServer mock = await HostMockServer.StartAsync();
+        await using CatalogProduct product = await CatalogProduct.StartAsync(mock.Url);
+        using var client = new HttpClient { BaseAddress = new Uri(product.Url) };
+        string payload = """
+            {"model":"claude-opus-5.5","max_tokens":64,"messages":[{"role":"user","content":"@@CONTENT@@"}]}
+            """;
+        payload = payload.Replace("@@CONTENT@@", new string('x', 200_000), StringComparison.Ordinal);
+        using var content = new StringContent(payload, Encoding.UTF8, "application/json");
+
+        using HttpResponseMessage response = await client.PostAsync("/v1/messages", content, ct);
+
+        byte[] responseBytes = await response.Content.ReadAsByteArrayAsync(ct);
+        await Assert.That((int)response.StatusCode).IsEqualTo(200).Because(Encoding.UTF8.GetString(responseBytes));
+        using JsonDocument body = JsonDocument.Parse(responseBytes);
+        await Assert.That(body.RootElement.GetProperty("type").GetString()).IsEqualTo("message");
+        await Assert.That(body.RootElement.GetProperty("id").GetString()?.Length ?? 0).IsGreaterThan(0);
+        await Assert.That(mock.Control.GetPathCount(MockEndpointMap.MessagesPath)).IsEqualTo(1);
+    }
+
     private static async Task WriteFragmentsAsync(PipeWriter writer, string[] fragments, CancellationToken ct)
     {
         try

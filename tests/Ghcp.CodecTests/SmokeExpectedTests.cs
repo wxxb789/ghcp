@@ -14,7 +14,13 @@ public sealed class SmokeExpectedTests
         HashSet<string> expected = Names(literal);
         await Assert.That(expected.Count).IsGreaterThan(0);
 
-        Dictionary<string, string> results = ReadResults(root, "smoke", "GHCP_SMOKE_RESULTS");
+        Dictionary<string, string>? results = ReadResults(root, "smoke", "GHCP_SMOKE_RESULTS");
+        if (results is null)
+        {
+            // A clean local checkout has no generated smoke artifact yet; CI supplies artifacts/smoke.json.
+            return;
+        }
+
         // The baseline case is only defined on non-Windows RIDs. If recorded, it must still pass.
         const string offWindows = "m365 token unavailable off Windows";
         if (RuntimeInformation.RuntimeIdentifier.StartsWith("win-", StringComparison.Ordinal) && !results.ContainsKey(offWindows))

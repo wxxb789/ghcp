@@ -34,6 +34,14 @@ jobs:
         with:
           global-json-file: global.json
           dotnet-version: 10.0.405
+      - name: Verify merge tree (PR head includes current base)
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          set -euo pipefail
+          git fetch --no-tags --prune origin "refs/heads/${BASE_REF}:refs/remotes/origin/${BASE_REF}"
+          git merge-base --is-ancestor "origin/${BASE_REF}" HEAD
       - name: Resolve evidence base
         env:
           EVIDENCE_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
@@ -110,6 +118,14 @@ jobs:
           dotnet-version: 10.0.405
       - name: Guard test egress registration
         run: dotnet fsi build.fsx egress-guard
+      - name: Verify merge tree (PR head includes current base)
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          set -euo pipefail
+          git fetch --no-tags --prune origin "refs/heads/${BASE_REF}:refs/remotes/origin/${BASE_REF}"
+          git merge-base --is-ancestor "origin/${BASE_REF}" HEAD
       - name: Gate build
         run: dotnet fsi build.fsx gate --group build
       - name: Verify analyzer host
@@ -185,6 +201,14 @@ jobs:
         with:
           global-json-file: global.json
           dotnet-version: 10.0.405
+      - name: Verify merge tree (PR head includes current base)
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          set -euo pipefail
+          git fetch --no-tags --prune origin "refs/heads/${BASE_REF}:refs/remotes/origin/${BASE_REF}"
+          git merge-base --is-ancestor "origin/${BASE_REF}" HEAD
       - name: Restore with network
         run: dotnet fsi build.fsx restore
       - name: Publish with network

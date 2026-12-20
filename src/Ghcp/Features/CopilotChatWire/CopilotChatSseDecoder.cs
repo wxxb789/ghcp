@@ -81,6 +81,9 @@ public sealed partial class CopilotChatSseDecoder(Action<string>? addEffect = nu
 
         if (delta.Tools is { Count: > 0 } tools)
         {
+            // The reference closes the open text/thinking block before every tool delta batch,
+            // even when the lane has not started yet or is already closed.
+            CloseTextBlock(emit);
             foreach (ChatToolDelta tool in tools)
             {
                 AppendTool(tool, emit);
@@ -214,7 +217,6 @@ public sealed partial class CopilotChatSseDecoder(Action<string>? addEffect = nu
                 return;
             }
 
-            CloseTextBlock(emit);
             index = _nextIndex++;
             lane.OutputIndex = index;
             (_openTools ??= []).Add(lane);

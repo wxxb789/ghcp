@@ -4,6 +4,7 @@ using Ghcp.Features.ModelResolution;
 using Ghcp.Features.OpenAiChatProtocol;
 using Ghcp.Features.UpstreamDispatch;
 using Ghcp.Features.WireSelection;
+using Ghcp.Kernel.Conversation;
 using Ghcp.Kernel.JsonRewrite;
 using Ghcp.Kernel.ProxyErrors;
 using SelectedWire = Ghcp.Features.WireSelection.WireSelection;
@@ -14,9 +15,10 @@ public sealed partial class GenerativePipelineRunner
 {
     private async Task<PatchOutcome> ExecuteChatAsync(
         HttpContext context,
-        ReadOnlyMemory<byte> requestBody,
+        RequestBufferLease lease,
         CancellationToken cancellationToken)
     {
+        ReadOnlyMemory<byte> requestBody = lease.Memory;
         OpenAiChatValidationResult validation = ChatClient.Validate(
             requestBody,
             context.Request.ContentType);
@@ -44,11 +46,14 @@ public sealed partial class GenerativePipelineRunner
             facts.GenericFacts,
             headers: null,
             output);
+        ReadOnlyMemory<byte> transportBody = rewritten.BodyChanged
+            ? rewritten.Body
+            : lease.TransportMemory(facts.HadBom ? 3 : 0);
         HttpResponse response = context.Response;
         using HttpResponseMessage upstreamResponse = await _dispatcher.PostAsync(
             _bearerSource,
             ChatWire.Path,
-            rewritten.Body,
+            transportBody,
             cancellationToken,
             plan.Headers);
         CopyDiagnosticHeaders(upstreamResponse, response);

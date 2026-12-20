@@ -9,6 +9,7 @@ internal static class CopilotChatResponseFields
 {
     public const string MultipleChoicesEffect = "lossy_multiple_choices_ignored";
     public const string ContentFilterEffect = "lossy_content_filter_mapped_to_refusal";
+    public static readonly JsonReaderOptions ReaderOptions = new() { MaxDepth = 1024 };
 
     public static ChatResponseEnvelope ReadEnvelope(ConversationJson body)
     {
@@ -17,7 +18,7 @@ internal static class CopilotChatResponseFields
             throw new JsonException("Invalid UTF-8 in upstream Chat response.");
         }
 
-        var reader = new Utf8JsonReader(body.Span);
+        var reader = new Utf8JsonReader(body.Span, ReaderOptions);
         Require(reader.Read() && reader.TokenType == JsonTokenType.StartObject);
 
         ConversationText id = default;

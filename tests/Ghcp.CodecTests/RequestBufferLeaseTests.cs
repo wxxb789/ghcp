@@ -1,5 +1,6 @@
 using System.Buffers;
 using System.IO.Pipelines;
+using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.Json;
 using Ghcp.Features.AnthropicMessagesProtocol;
@@ -161,6 +162,27 @@ public sealed class RequestBufferLeaseTests
         using RequestBufferLease replacement = await RentAsync("\"second\""u8.ToArray(), ct);
         await Assert.That(ReadText(replacement.Borrow()).Decode()).IsEqualTo("second");
         await Assert.That(() => stale.Decode()).Throws<ObjectDisposedException>();
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task TransportMemoryIsArrayBackedAndPinnableWhileLeaseIsAlive(CancellationToken ct)
+    {
+        using RequestBufferLease lease = await RentAsync(" {\"nested\":true} "u8.ToArray(), ct);
+        ReadOnlyMemory<byte> transport = lease.TransportMemory(1);
+
+        await Assert.That(transport.Length).IsEqualTo(lease.Memory.Length - 1);
+        await Assert.That(MemoryMarshal.TryGetArray(transport, out ArraySegment<byte> segment)).IsTrue();
+        await Assert.That(segment.Offset).IsEqualTo(1);
+        using (MemoryHandle pin = transport.Pin())
+        {
+            _ = pin;
+        }
+        await Assert.That(transport.Span.SequenceEqual("{\"nested\":true} "u8)).IsTrue();
+        await Assert.That(() => lease.TransportMemory(-1)).Throws<ArgumentOutOfRangeException>();
+        await Assert.That(() => lease.TransportMemory(lease.Memory.Length + 1)).Throws<ArgumentOutOfRangeException>();
+
+        lease.Dispose();
+        await Assert.That(() => lease.TransportMemory(0)).Throws<ObjectDisposedException>();
     }
 
     private static async Task<RequestBufferLease> RentAsync(byte[] body, CancellationToken ct, int segmentSize = int.MaxValue)

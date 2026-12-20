@@ -18,7 +18,7 @@ internal static class TranslationEvidenceGit
 
     internal static async Task<string[]> AddedOrModifiedPaths(string root, string baseline, CancellationToken ct)
     {
-        string paths = await Read(root, ct, "diff", "--name-only", "-z", "--diff-filter=AM", baseline, "HEAD", "--");
+        string paths = await Read(root, ct, "diff", "--name-only", "-z", "--diff-filter=AM", "--no-renames", baseline, "HEAD", "--");
         return paths.Split('\0', StringSplitOptions.RemoveEmptyEntries);
     }
 

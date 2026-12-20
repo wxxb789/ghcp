@@ -8,7 +8,7 @@ public sealed partial class CopilotChatSseDecoder
 {
     private static ChatStreamDelta ReadDelta(ConversationJson choice)
     {
-        var reader = new Utf8JsonReader(choice.Span);
+        var reader = new Utf8JsonReader(choice.Span, ReaderOptions);
         reader.Read();
         ConversationJson payload = default;
         ConversationStopReason stop = ConversationStopReason.None;
@@ -30,7 +30,7 @@ public sealed partial class CopilotChatSseDecoder
             }
         }
 
-        reader = new Utf8JsonReader(payload.Span);
+        reader = new Utf8JsonReader(payload.Span, ReaderOptions);
         Require(reader.Read() && reader.TokenType == JsonTokenType.StartObject);
         ConversationText? text = null;
         ConversationText? reasoning = null;

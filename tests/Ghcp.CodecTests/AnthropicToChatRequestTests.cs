@@ -20,6 +20,7 @@ public sealed class AnthropicToChatRequestTests
         "chat-token-field", "legacy-upgrade", "lossy-counted", "messages-chat-no-choices",
         "messages-responses-pending", "messages-family-native", "messages-duplicate-keys", "messages-invalid-utf8",
         "messages-content-type", "diagnostic-headers", "queue-pending", "runtime-error-message", "tokenizer",
+        "messages-schema-precision",
     ];
 
     internal static string DirectoryPath => FixtureJson.FixtureDirectory("AnthropicToChat");
@@ -150,6 +151,62 @@ public sealed class AnthropicToChatRequestTests
         string actual = Encoding.UTF8.GetString(encoded!.Body.Span);
         await Assert.That(actual.Contains("\"maximum\":9007199254740993", StringComparison.Ordinal)).IsTrue();
         await Assert.That(actual.Contains("\"multipleOf\":1e2", StringComparison.Ordinal)).IsTrue();
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task NestedSchemaPrecisionMatchesPinnedOracle(CancellationToken ct)
+    {
+        const string name = "tool-schema-precision";
+        using JsonDocument oracle = FixtureJson.ReadDocument(Path.Combine(DirectoryPath, name + ".oracle.json"));
+        JsonElement oracleMaximum = oracle.RootElement.GetProperty("tools")[0].GetProperty("function")
+            .GetProperty("parameters").GetProperty("properties").GetProperty("limit").GetProperty("maximum");
+        await Assert.That(oracleMaximum.GetRawText()).IsEqualTo("9007199254740992");
+
+        string body = await File.ReadAllTextAsync(Path.Combine(DirectoryPath, name + ".in.json"), ct);
+        var (encoded, error, _) = await EncodeInlineAsync(body, ct);
+        await Assert.That(error).IsNull();
+        string actual = Encoding.UTF8.GetString(encoded!.Body.Span);
+        await Assert.That(actual.Contains("\"maximum\":9007199254740993", StringComparison.Ordinal)).IsTrue();
+        await Assert.That(actual.Contains("\"multipleOf\":1e2", StringComparison.Ordinal)).IsTrue();
+
+        using JsonDocument expected = FixtureJson.ReadDocument(Path.Combine(DirectoryPath, name + ".out.chat.json"));
+        JsonElement expectedMaximum = expected.RootElement.GetProperty("tools")[0].GetProperty("function")
+            .GetProperty("parameters").GetProperty("properties").GetProperty("limit").GetProperty("maximum");
+        await Assert.That(expectedMaximum.GetRawText()).IsEqualTo("9007199254740993");
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task DocumentSourceEmptyStringsUseFallbacks(CancellationToken ct)
+    {
+        const string body = """
+            {"model":"claude-sonnet-5","max_tokens":16,"messages":[{"role":"user","content":[{"type":"document","source":{"type":""}},{"type":"tool_result","tool_use_id":"call-1","content":[{"type":"document","source":{"type":"file","url":"","file_id":"file-1"}}]},{"type":"text","text":"after"}]}]}
+            """;
+        var (encoded, error, _) = await EncodeInlineAsync(body, ct);
+
+        await Assert.That(error).IsNull();
+        using JsonDocument result = JsonDocument.Parse(encoded!.Body);
+        JsonElement user = result.RootElement.GetProperty("messages")[0];
+        await Assert.That(user.GetProperty("content").GetString()).IsEqualTo("[document attachment omitted: unknown]");
+        JsonElement tool = result.RootElement.GetProperty("messages").EnumerateArray()
+            .Single(message => message.GetProperty("role").GetString() == "tool");
+        await Assert.That(tool.GetProperty("content").GetString()).IsEqualTo("[document: file-1]");
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task EmptyTextBlockRecordsCacheAndCitationLosses(CancellationToken ct)
+    {
+        const string body = """
+            {"model":"claude-sonnet-5","max_tokens":16,"messages":[{"role":"user","content":[{"type":"text","text":"","cache_control":{"type":"ephemeral"},"citations":[]},{"type":"text","text":"kept"}]}]}
+            """;
+        var (encoded, error, _) = await EncodeInlineAsync(body, ct);
+
+        await Assert.That(error).IsNull();
+        using JsonDocument result = JsonDocument.Parse(encoded!.Body);
+        await Assert.That(result.RootElement.GetProperty("messages")[0].GetProperty("content").GetString()).IsEqualTo("kept");
+        await Assert.That(encoded.Effects.Count(effect => effect == "lossy_field_ignored:messages[*].content[*].cache_control"))
+            .IsEqualTo(1);
+        await Assert.That(encoded.Effects.Count(effect => effect == "lossy_field_ignored:messages[*].content[*].citations"))
+            .IsEqualTo(1);
     }
 
     [Test, Timeout(10_000)]

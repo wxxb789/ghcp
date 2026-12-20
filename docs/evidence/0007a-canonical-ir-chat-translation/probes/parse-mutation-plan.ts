@@ -51,6 +51,7 @@ if (process.argv.includes('--print-table')) {
     evidenceRows.set(id, { entry, red, green, result })
   }
   const reason = section(evidence, 'Mutation proof limits').filter(node => node.type === 'paragraph').map(text).join(' ').trim()
+  const sharedResult = /^red; shared-signature: [A-Za-z0-9][A-Za-z0-9._-]{0,39}$/
   const plan = planned.map(({ area, entry, id }) => {
     const evidenceRow = evidenceRows.get(id)
     if (!evidenceRow || evidenceRow.entry !== entry || !evidenceRow.result) throw new Error(`Missing or incorrect evidence row ${id}: ${entry}`)
@@ -61,7 +62,9 @@ if (process.argv.includes('--print-table')) {
     }
     if (!evidenceRow.red || !evidenceRow.green || evidenceRow.red === 'not run' || evidenceRow.green === 'not run')
       throw new Error(`Mutation ${id} has no red/green logs`)
-    return { area, entry, id, result: evidenceRow.result }
+    if (evidenceRow.result !== 'red' && !sharedResult.test(evidenceRow.result))
+      throw new Error(`Mutation ${id} has an unsupported evidence result: ${evidenceRow.result}`)
+    return { area, entry, id, result: 'caught' }
   })
   if (evidenceRows.size) throw new Error(`Unplanned mutation evidence ids: ${[...evidenceRows.keys()].join(', ')}`)
   run.json(`${probes}/mutation-plan.json`, plan)

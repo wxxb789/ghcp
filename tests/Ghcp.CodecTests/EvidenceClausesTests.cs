@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using System.Text.Json;
 
 namespace Ghcp.CodecTests;
@@ -111,7 +110,6 @@ public sealed class EvidenceClausesTests
 
         await Assert.That(string.Join(",", mappedTests.Except(checkedTests).Order())).IsEqualTo("");
         await Assert.That(string.Join(",", checkedTests.Except(mappedTests).Order())).IsEqualTo("");
-        await Assert.That(await GitExitCode(root, ct, "merge-base", "--is-ancestor", commit, "HEAD")).IsEqualTo(0);
     }
 
     private static JsonDocument LoadJson(string path)
@@ -133,16 +131,4 @@ public sealed class EvidenceClausesTests
         throw new DirectoryNotFoundException("Expected the test binary to run inside the Ghcp checkout.");
     }
 
-    private static async Task<int> GitExitCode(string root, CancellationToken ct, params string[] arguments)
-    {
-        ProcessStartInfo start = new("git") { WorkingDirectory = root, UseShellExecute = false };
-        foreach (string argument in arguments)
-        {
-            start.ArgumentList.Add(argument);
-        }
-
-        using Process child = Process.Start(start) ?? throw new InvalidOperationException("Could not start git.");
-        await child.WaitForExitAsync(ct);
-        return child.ExitCode;
-    }
 }

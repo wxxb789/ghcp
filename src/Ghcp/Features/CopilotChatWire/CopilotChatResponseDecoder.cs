@@ -27,7 +27,7 @@ public static class CopilotChatResponseDecoder
                 effects.Add(MultipleChoicesEffect);
             }
 
-            var reader = new Utf8JsonReader(envelope.Choice.Span);
+            var reader = new Utf8JsonReader(envelope.Choice.Span, ReaderOptions);
             reader.Read();
             ConversationJson message = default;
             ConversationStopReason stop = ConversationStopReason.Unmapped;
@@ -64,7 +64,7 @@ public static class CopilotChatResponseDecoder
 
     private static ConversationPart[] ReadMessage(ConversationJson message)
     {
-        var reader = new Utf8JsonReader(message.Span);
+        var reader = new Utf8JsonReader(message.Span, ReaderOptions);
         Require(reader.Read() && reader.TokenType == JsonTokenType.StartObject);
         ConversationText? reasoning = null;
         ConversationJson content = default;
@@ -110,7 +110,7 @@ public static class CopilotChatResponseDecoder
             return;
         }
 
-        var reader = new Utf8JsonReader(content.Span);
+        var reader = new Utf8JsonReader(content.Span, ReaderOptions);
         Require(reader.Read());
         if (reader.TokenType == JsonTokenType.Null)
         {
@@ -169,7 +169,7 @@ public static class CopilotChatResponseDecoder
 
     private static ConversationPart.ImagePart ReadImage(ConversationJson image)
     {
-        var reader = new Utf8JsonReader(image.Span);
+        var reader = new Utf8JsonReader(image.Span, ReaderOptions);
         Require(reader.Read() && reader.TokenType == JsonTokenType.StartObject);
         ConversationText url = default;
         while (reader.Read() && reader.TokenType == JsonTokenType.PropertyName)
@@ -212,7 +212,7 @@ public static class CopilotChatResponseDecoder
             return;
         }
 
-        var reader = new Utf8JsonReader(tools.Span);
+        var reader = new Utf8JsonReader(tools.Span, ReaderOptions);
         Require(reader.Read());
         if (reader.TokenType == JsonTokenType.Null)
         {
@@ -249,7 +249,7 @@ public static class CopilotChatResponseDecoder
 
     private static ConversationPart.ToolCallPart ReadToolCall(ConversationText id, ConversationJson function)
     {
-        var reader = new Utf8JsonReader(function.Span);
+        var reader = new Utf8JsonReader(function.Span, ReaderOptions);
         Require(reader.Read() && reader.TokenType == JsonTokenType.StartObject);
         ConversationText name = default;
         ConversationText arguments = default;

@@ -6,9 +6,11 @@ reference is read-only. Recorded cases, validator hardening, and token counting 
 
 ## Implementation choices
 
-- Keep a single Messages validation parse. Read only the model and effective format to select a
-  potential route before semantic validation; surface wire rejection only after validation succeeds.
-  This lets the translated Chat path decode tool references without enabling them on native Messages.
+- Keep a single Messages validation parse. Validation runs once before wire selection, with
+  `acceptToolReference` defaulting to `false` until configured opt-in lands in Goal 0011; a request
+  carrying `tool_reference` is rejected with 400 before dispatch. The successful `tool-reference`
+  fixture passes the opt-in directly to the validator and pins codec coverage only: no HTTP route
+  enables it yet.
 - The runner owns the request lease through response commitment (including errors and empty 2xx
   responses). An outcome contains selection, upstream headers and effects, not request bytes that
   could outlive the lease. The codec contracts carry the borrowed text and raw subtrees explicitly.

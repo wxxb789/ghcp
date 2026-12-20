@@ -10,12 +10,25 @@ internal static class TranslationEvidenceCases
     internal static HashSet<string> Names(JsonDocument document) => document.RootElement.EnumerateArray()
         .Select(item => ReadName(item)).ToHashSet(StringComparer.Ordinal);
 
-    internal static Dictionary<string, string> ReadResults(string root, string kind, string variable)
+    internal static Dictionary<string, string>? ReadResults(string root, string kind, string variable)
     {
         string? path = Environment.GetEnvironmentVariable(variable);
         if (path is null)
         {
-            path = Path.Combine(root, "artifacts", kind + ".json");
+            string artifact = Path.Combine(root, "artifacts", kind + ".json");
+            string committed = EvidencePath(root, kind + ".json");
+            if (File.Exists(artifact))
+            {
+                path = artifact;
+            }
+            else if (File.Exists(committed))
+            {
+                path = committed;
+            }
+            else
+            {
+                return null;
+            }
         }
         else if (!Path.IsPathFullyQualified(path))
         {

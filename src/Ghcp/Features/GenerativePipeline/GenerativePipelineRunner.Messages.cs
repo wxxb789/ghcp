@@ -72,11 +72,14 @@ public sealed partial class GenerativePipelineRunner
             facts.GenericFacts,
             headers: null,
             output);
+        ReadOnlyMemory<byte> transportBody = rewritten.BodyChanged
+            ? rewritten.Body
+            : lease.TransportMemory(facts.HadBom ? 3 : 0);
         HttpResponse response = context.Response;
         using HttpResponseMessage upstreamResponse = await _dispatcher.PostAsync(
             _bearerSource,
             MessagesWire.Path,
-            rewritten.Body,
+            transportBody,
             cancellationToken,
             plan.Headers);
         CopyDiagnosticHeaders(upstreamResponse, response);

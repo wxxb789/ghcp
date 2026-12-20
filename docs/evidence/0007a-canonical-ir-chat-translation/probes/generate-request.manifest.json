@@ -888,6 +888,38 @@
       "sha256": "77d1dfd7d13a578e3bf85dd64033abc69d7969499d8e97fd929acd6c52d64b22"
     },
     {
+      "path": "tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/tool-input-proto-key.in.json",
+      "sha256": "831a0012b58111c7557e575f990e3644e1d981e7dd7c859390f9996b230c9efc"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/tool-input-proto-key.oracle.json",
+      "sha256": "3d34fe2d20564c0c929430e1f83b93536312d1a0a018cbb6579409914bfc1a33"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/tool-input-proto-key.out.chat.json",
+      "sha256": "58d982771826f7df2c14f3338c4e920642206bfabd2915d32d0c9742b85d3e7e"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/tool-input-proto-key.meta.json",
+      "sha256": "77d1dfd7d13a578e3bf85dd64033abc69d7969499d8e97fd929acd6c52d64b22"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/tool-schema-precision.in.json",
+      "sha256": "cabf00c0e9b2d8152aeacdec37e7bd54c0c98492b49a352f99467f63e0710927"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/tool-schema-precision.oracle.json",
+      "sha256": "ff15a32323e81e33548cafc6fec7132a8f06e63b08371d0e6836a2fe3f4a0833"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/tool-schema-precision.out.chat.json",
+      "sha256": "4b06012de18db7d2089af7a559151ee54e390e541ce2efdc93d64b2027f7477a"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/tool-schema-precision.meta.json",
+      "sha256": "9a0e80db70566815e63a81d5d0cbb58f34c36faa01fe81afc249a49f2226148f"
+    },
+    {
       "path": "tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/depth-15-object.in.json",
       "sha256": "5dae3d3119ae357589b464bb7feb6e9d6042417a080ed40ee318d901980f19ed"
     },

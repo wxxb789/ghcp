@@ -97,7 +97,7 @@ module SourceRules =
             else ancestors (Path.GetDirectoryName directory) (Path.GetFileName directory :: names)
         ancestors (Path.GetDirectoryName(path: string)) []
 
-    let hasSuffix (suffix: string) (value: string) = value.EndsWith(suffix, StringComparison.Ordinal)
+    let private hasSuffix (suffix: string) (value: string) = value.EndsWith(suffix, StringComparison.Ordinal)
 
     let private featureSlice path =
         match directoryParts path with
@@ -295,10 +295,10 @@ module SourceRules =
         let bindings = ResizeArray<Finding>()
         let instances = Dictionary<string * string, HashSet<ISymbol>>()
         let seen = HashSet<ISymbol>(SymbolEqualityComparer.Default)
+        let adapterTypes = rule.Values |> Array.map compilation.GetTypeByMetadataName
 
         for path, (tree: SyntaxTree) in trees do
             let model = compilation.GetSemanticModel(tree, ignoreAccessibility = false)
-            let adapterTypes = rule.Values |> Array.map compilation.GetTypeByMetadataName
             for node in tree.GetRoot().DescendantNodes() do
                 match node with
                 | :? TypeDeclarationSyntax as declaration ->

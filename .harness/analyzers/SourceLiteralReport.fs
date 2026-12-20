@@ -23,8 +23,10 @@ module SourceLiteralReport =
                     container.GetTypeMembers()
                     |> Seq.filter (fun memberType ->
                         memberType.IsRecord && not memberType.IsAbstract &&
+                            // The packed stream-event struct declares its typed alternatives as
+                            // nested record structs, not descendants of the packed representation.
                             (SymbolEqualityComparer.Default.Equals(memberType.BaseType, container) ||
-                             (container.Name = "ConversationStreamEvent" && SourceRules.hasSuffix "Event" memberType.Name)))
+                             (container.Name = "ConversationStreamEvent" && memberType.TypeKind = TypeKind.Struct)))
                     |> Seq.map (fun memberType -> memberType.Name)
                     |> Seq.sort
                     |> Seq.toArray

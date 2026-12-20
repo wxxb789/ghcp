@@ -540,7 +540,7 @@ module AnalyzerHost =
                                 [ for project in projects do
                                       if inScope project.RelativePath then
                                           for full, relative, generated in project.CompileFiles do
-                                              if not generated && (testProject relative || firstSegment relative = "src") && seen.Add full then
+                                              if not generated && (testProject relative || includeForGuard "scan-host" relative "cs") && seen.Add full then
                                                   yield { FullPath = full; RelativePath = relative; Area = firstSegment relative
                                                           Kind = "cs"; Owner = Some project.RelativePath; IsPlatformFile = isPlatformFile relative } ]
                             let response =

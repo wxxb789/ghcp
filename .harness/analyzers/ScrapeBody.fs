@@ -387,6 +387,8 @@ module ScrapeBody =
             | [Literal "rev-parse"; Literal "--short"; Literal "HEAD"]
             | [Literal "rev-parse"; Literal "--show-toplevel"]
             | [Literal "status"; Literal "--porcelain"; Literal "--untracked-files=no"] -> true
+            | [Literal "status"; Literal "--porcelain"; Literal "-z"] ->
+                context.FilePath = ".harness/OracleRegen.fs" && context.CurrentBinding = "OracleRegen.isClean"
             | [Literal "check-ignore"; Literal "--quiet"; Literal "--"; path] -> operand path
             | [Literal "rev-parse"; Literal "--verify"; Literal "--end-of-options"; rev]
             | [Literal "merge-base"; Literal "--end-of-options"; Literal "HEAD"; rev]

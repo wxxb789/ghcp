@@ -397,16 +397,18 @@ module ProjectCompilation =
           AdditionalFiles = [ for path in project.AdditionalFiles -> path, read path ]
           EditorConfigs = [ for path in project.EditorConfigFiles -> path, read path ] }
 
-    let runGenerators (compilation: CSharpCompilation) (parse: CSharpParseOptions) additional optionsProvider driverOptions
+    let runGenerators (compilation: CSharpCompilation) (parse: CSharpParseOptions) (additional: ImmutableArray<AdditionalText>)
+                      (optionsProvider: AnalyzerConfigOptionsProvider) (driverOptions: GeneratorDriverOptions)
                       (generators: ISourceGenerator seq) =
         let driver = CSharpGeneratorDriver.Create(generators, additional, parse, optionsProvider, driverOptions)
         let mutable updated = null
         let mutable diagnostics = ImmutableArray<Diagnostic>.Empty
         let run = driver.RunGeneratorsAndUpdateCompilation(compilation, &updated, &diagnostics)
-        updated :?> CSharpCompilation, run.GetRunResult().Diagnostics.AddRange diagnostics
+        let generatorDiagnostics = run.GetRunResult().Diagnostics.AddRange diagnostics |> Seq.distinct |> ImmutableArray.CreateRange
+        updated :?> CSharpCompilation, generatorDiagnostics
 
     let generatorFailures diagnostics =
-        diagnostics |> Seq.filter (fun (diagnostic: Diagnostic) -> diagnostic.Severity >= DiagnosticSeverity.Warning) |> Seq.distinct
+        diagnostics |> Seq.filter (fun (diagnostic: Diagnostic) -> diagnostic.Severity >= DiagnosticSeverity.Warning)
 
     let parseErrors (compilation: CSharpCompilation) =
         compilation.GetParseDiagnostics() |> Seq.filter (fun diagnostic -> diagnostic.Severity = DiagnosticSeverity.Error)
@@ -487,8 +489,8 @@ module ProjectCompilation =
           Diagnostics = diagnostics
           GeneratorDiagnostics = generatorDiagnostics
           Metrics = { Compile = project.CompileFiles.Length; Analyzers = input.Analyzers.Length
-                      Generators = generators.Count; GeneratedTrees = generated.SyntaxTrees.Length - trees.Count
-                      GeneratorDiagnostics = generatorDiagnostics |> Seq.distinct |> Seq.length }
+                      Generators = generators.Count; GeneratedTrees = (generated.SyntaxTrees |> Seq.length) - trees.Count
+                      GeneratorDiagnostics = generatorDiagnostics.Length }
           Findings = List.ofSeq failures }
 
     let private cachedProject project input =

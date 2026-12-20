@@ -23,6 +23,11 @@ const done = 'data: [DONE]\n\n'
 const delta = (delta: object, finish_reason: string | null = null, index = 0) => ({ index, delta, finish_reason })
 const chunk = (choices: object[], usage?: object) => frame({ id: 'chatcmpl-fixture', model: 'fixture-upstream', choices, usage })
 const toolDelta = (index: number, args?: string, id?: string, name?: string) => delta({ tool_calls: [{ index, id, type: 'function', function: { name, arguments: args } }] })
+function nestedIgnored() {
+  let value: unknown = 0
+  for (let index = 0; index < 72; index++) value = [value]
+  return value
+}
 
 type Options = {
   matrixRow?: MatrixRow, effects?: Record<string, number>, failureKind?: 'exception' | 'timeout' | 'client-abort',
@@ -107,6 +112,7 @@ await response('usage-cached', reply([choice('cache hit')], usage(11, 3, 5)), { 
 await response('usage-zero-cache', reply([choice('no hit')], usage(11, 3, 0)))
 await response('usage-without-cache-field', reply([choice('not reported')], usage(11, 3)))
 await response('usage-missing', reply([choice('not reported')]), { matrixRow: responseRow('Missing usage') })
+await response('deep-ignored-extension', { ...reply([choice('nested ignored')]), ignored_extension: nestedIgnored() })
 await response('upstream-non-2xx', { error: { type: 'rate_limit_error', message: 'fixture upstream rejected' } }, { upstreamStatus: 400, requestStream: true })
 
 await stream('stream-text', chunk([delta({ content: 'first' })]) + chunk([delta({ content: ' second' }, 'stop')]) + done, { matrixRow: streamRow('Text deltas') })
@@ -114,6 +120,10 @@ await stream('stream-thinking-before-text', chunk([delta({ reasoning_text: 'thin
 await stream('stream-tool-args-before-id', chunk([toolDelta(0, '{"x":')]) + chunk([toolDelta(0, ' 4', 'call-1')]) + chunk([toolDelta(0, '}', undefined, 'lookup')]) + chunk([delta({}, 'tool_calls')]) + done, { matrixRow: streamRow('Sequential tool call deltas') })
 await stream('stream-parallel-lanes', chunk([toolDelta(1, '{', 'call-b', 'second')]) + chunk([toolDelta(0, '{', 'call-a', 'first')]) + chunk([delta({ tool_calls: [{ index: 0, function: { arguments: '"a":1}' } }, { index: 1, function: { arguments: '"b":2}' } }] }, 'tool_calls')]) + done, { matrixRow: streamRow('Interleaved tool call deltas across indexes') })
 await stream('stream-text-after-tool', chunk([delta({ content: 'before' })]) + chunk([toolDelta(0, '{}', 'call-1', 'lookup')]) + chunk([delta({ content: 'after' })]) + chunk([toolDelta(1, '{}', 'call-2', 'echo')]) + done, { defaultStop: true })
+await stream('stream-tool-delta-closes-unstarted-text', chunk([delta({ content: 'a' })]) + chunk([toolDelta(0, undefined, 'call-1')]) + chunk([delta({ content: 'b' })]) + chunk([toolDelta(0, '{}', undefined, 'lookup')]) + chunk([delta({}, 'tool_calls')]) + done)
+await stream('stream-tool-delta-closes-started-text', chunk([delta({ content: 'a' })]) + chunk([toolDelta(0, '{}', 'call-1', 'lookup')]) + chunk([delta({ content: 'b' })]) + chunk([toolDelta(0, 'more')]) + chunk([delta({}, 'tool_calls')]) + done)
+await stream('stream-tool-delta-closes-closed-lane', chunk([delta({ content: 'before' })]) + chunk([toolDelta(0, '{}', 'call-1', 'lookup')]) + chunk([delta({}, 'tool_calls')]) + chunk([delta({ content: 'after' })]) + chunk([toolDelta(0, 'more')]) + chunk([delta({ content: 'tail' })]) + chunk([delta({}, 'stop')]) + done)
+await stream('stream-deep-ignored-extension', frame({ id: 'chatcmpl-fixture', model: 'fixture-upstream', choices: [delta({ content: 'nested ignored' }, 'stop')], ignored_extension: nestedIgnored() }) + done)
 await stream('stream-lane-never-started', chunk([toolDelta(0, '{', 'call-1')]) + chunk([delta({ content: 'continue' })]) + done, { defaultStop: true })
 await stream('stream-usage-only-first', chunk([], usage(91, 4, 17)) + chunk([delta({ content: 'first' })]) + done, { defaultStop: true })
 await stream('stream-first-and-trailing-usage', chunk([delta({ content: 'text' }, 'stop')], usage(91, 17, 7)) + chunk([], usage(93, 18, 8)) + done)

@@ -251,7 +251,7 @@ public static partial class AnthropicMessagesRequestDecoder
                             description = ReadText();
                             break;
                         case "input_schema":
-                            schema = ReadRaw();
+                            schema = FilterValidatedObject(ReadRaw());
                             break;
                         case "strict" when _reader.TokenType is JsonTokenType.True or JsonTokenType.False:
                             strict = _reader.GetBoolean();
@@ -366,7 +366,7 @@ public static partial class AnthropicMessagesRequestDecoder
                 switch (property)
                 {
                     case "schema":
-                        schema = ReadRaw();
+                        schema = FilterValidatedObject(ReadRaw());
                         break;
                     case "name":
                         name = ReadText();

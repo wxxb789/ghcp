@@ -1,3 +1,4 @@
+using System.Buffers;
 using System.Text;
 using System.Text.Json;
 using Ghcp.Kernel.Conversation;
@@ -41,7 +42,22 @@ public static partial class AnthropicMessagesRequestDecoder
             if (type == "text")
             {
                 ConversationText text = ReadTextBlock(path, stripMarkers, out ConversationJson? cache, out ConversationJson? citations);
-                return stripMarkers && text.IsEmpty ? null : new ConversationPart.TextPart(text) { CacheHint = cache, Citations = citations };
+                if (stripMarkers && text.IsEmpty)
+                {
+                    if (cache is { } cacheValue)
+                    {
+                        AddExtension(path + ".cache_control", cacheValue);
+                    }
+
+                    if (citations is { } citationsValue)
+                    {
+                        AddExtension(path + ".citations", citationsValue);
+                    }
+
+                    return null;
+                }
+
+                return new ConversationPart.TextPart(text) { CacheHint = cache, Citations = citations };
             }
 
             bool call = type is "tool_use" or "server_tool_use" or "mcp_tool_use";
@@ -109,7 +125,7 @@ public static partial class AnthropicMessagesRequestDecoder
                         name = ReadText();
                         break;
                     case "input" when call:
-                        rawInput = ReadRaw();
+                        rawInput = FilterValidatedObject(ReadRaw());
                         break;
                     case "is_error" when result || serverResult:
                         isError = _reader.GetBoolean();
@@ -253,9 +269,101 @@ public static partial class AnthropicMessagesRequestDecoder
                 }
             }
 
-            ConversationText type = sourceType ?? ConversationText.FromOwned("unknown");
+            ConversationText type = NonEmpty(sourceType) ?? ConversationText.FromOwned("unknown");
             ConversationText? text = type.Decode() switch { "text" => data, "content" => content, _ => null };
-            return (type, text, url ?? file ?? mediaType);
+            return (type, text, NonEmpty(url) ?? NonEmpty(file) ?? NonEmpty(mediaType));
+        }
+
+        private static ConversationText? NonEmpty(ConversationText? value) =>
+            value is { IsEmpty: false } present ? present : null;
+
+        // Zod's jsonObjectSchema rebuilds a validated object, dropping an own `__proto__` key at
+        // the object's top level while leaving nested unknown values untouched.
+        private static ConversationJson FilterValidatedObject(ConversationJson raw)
+        {
+            ReadOnlySpan<byte> span = raw.Span;
+            if (span.IndexOf("proto"u8) < 0 && span.IndexOf("\\u"u8) < 0)
+            {
+                return raw;
+            }
+
+            var options = new JsonReaderOptions { MaxDepth = 1024 };
+            var reader = new Utf8JsonReader(span, options);
+            if (!reader.Read() || reader.TokenType != JsonTokenType.StartObject)
+            {
+                return raw;
+            }
+
+            bool found = false;
+            while (reader.Read() && reader.TokenType == JsonTokenType.PropertyName)
+            {
+                found |= reader.GetString() == "__proto__";
+                reader.Read();
+                reader.Skip();
+            }
+
+            if (!found)
+            {
+                return raw;
+            }
+
+            var output = new ArrayBufferWriter<byte>();
+            AppendBytes(output, "{"u8);
+            reader = new Utf8JsonReader(span, options);
+            reader.Read();
+            bool first = true;
+            while (reader.Read() && reader.TokenType == JsonTokenType.PropertyName)
+            {
+                int nameStart = checked((int)reader.TokenStartIndex);
+                bool skip = reader.GetString() == "__proto__";
+                int nameEnd = JsonStringEnd(span, nameStart);
+                reader.Read();
+                int valueStart = checked((int)reader.TokenStartIndex);
+                reader.Skip();
+                int valueEnd = checked((int)reader.BytesConsumed);
+                if (skip)
+                {
+                    continue;
+                }
+
+                if (!first)
+                {
+                    AppendBytes(output, ","u8);
+                }
+
+                AppendBytes(output, span[nameStart..nameEnd]);
+                AppendBytes(output, ":"u8);
+                AppendBytes(output, span[valueStart..valueEnd]);
+                first = false;
+            }
+
+            AppendBytes(output, "}"u8);
+            return ConversationJson.FromOwned(output.WrittenMemory.ToArray());
+        }
+
+        private static void AppendBytes(ArrayBufferWriter<byte> output, ReadOnlySpan<byte> bytes)
+        {
+            bytes.CopyTo(output.GetSpan(bytes.Length));
+            output.Advance(bytes.Length);
+        }
+
+        private static int JsonStringEnd(ReadOnlySpan<byte> span, int start)
+        {
+            int index = start + 1;
+            while (index < span.Length)
+            {
+                byte value = span[index++];
+                if (value == (byte)'\\')
+                {
+                    index++;
+                }
+                else if (value == (byte)'"')
+                {
+                    return index;
+                }
+            }
+
+            throw new JsonException("Unterminated JSON property name.");
         }
 
         private ConversationText ReadDocumentContent()

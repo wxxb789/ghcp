@@ -219,6 +219,14 @@ wrote tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/tool-arguments-js-serializa
 wrote tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/tool-arguments-js-serialization.oracle.json
 wrote tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/tool-arguments-js-serialization.out.chat.json
 wrote tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/tool-arguments-js-serialization.meta.json
+wrote tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/tool-input-proto-key.in.json
+wrote tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/tool-input-proto-key.oracle.json
+wrote tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/tool-input-proto-key.out.chat.json
+wrote tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/tool-input-proto-key.meta.json
+wrote tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/tool-schema-precision.in.json
+wrote tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/tool-schema-precision.oracle.json
+wrote tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/tool-schema-precision.out.chat.json
+wrote tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/tool-schema-precision.meta.json
 wrote tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/depth-15-object.in.json
 wrote tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/depth-15-object.oracle.json
 wrote tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/depth-15-object.out.chat.json

@@ -58,7 +58,7 @@ public sealed partial class GenerativePipelineRunner
             PatchOutcome outcome;
             if (clientProtocol == ChatClient.Protocol)
             {
-                outcome = await ExecuteChatAsync(context, lease.Memory, cancellationToken);
+                outcome = await ExecuteChatAsync(context, lease, cancellationToken);
             }
             else if (clientProtocol == MessagesClient.Protocol)
             {

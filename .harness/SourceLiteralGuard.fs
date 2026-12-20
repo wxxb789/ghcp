@@ -287,31 +287,40 @@ module SourceLiteralGuard =
         output["GuardFindings"] <- JsonSerializer.SerializeToNode(findings.ToArray())
         output, findings.ToArray(), allowances
 
-    let private audit root configFile parserFiles =
-        let clock = Diagnostics.Stopwatch.StartNew()
+    let private unavailable findings = { Findings = hostFindings findings; Summary = "analyzer host unavailable" }
+
+    let private plantCases (result: JsonElement) sdkPlant =
+        [| for case in result.GetProperty("Cases").EnumerateArray() do
+               yield str "Name" case, case.GetProperty("Passed").GetBoolean(), str "Detail" case
+           match sdkPlant with
+           | Some (passed, detail) -> yield prefix + "sdk-mismatch", passed, detail
+           | None -> () |]
+
+    let private audit root (clock: Diagnostics.Stopwatch) analysis =
         let artifact = Path.Combine(root, ArtifactPath)
-        match runChild root root configFile parserFiles with
-        | Error problem ->
-            writeJson artifact {| Schema = 1; GuardFindings = [| problem |]; ElapsedSeconds = clock.Elapsed.TotalSeconds |}
-            { Findings = [| problem |]; Summary = "analyzer child unavailable" }, [||]
-        | Ok document ->
-            use document = document
-            let result = document.RootElement
-            let output, guardFindings, allowances = inspectOutput root configFile result
+        match analysis with
+        | Error findings ->
+            let report = unavailable findings
+            writeJson artifact {| Schema = 1; GuardFindings = report.Findings; ElapsedSeconds = clock.Elapsed.TotalSeconds |}
+            report
+        | Ok(result, sdkPlant) ->
+            let output, guardFindings, allowances = inspectOutput root result
+            if sdkPlant.IsSome then
+                output["Cases"] <- JsonSerializer.SerializeToNode(
+                    [| for name, passed, detail in plantCases result sdkPlant -> {| Name = name; Passed = passed; Detail = detail |} |])
             output["Schema"] <- JsonValue.Create 1
             output["ElapsedSeconds"] <- JsonValue.Create clock.Elapsed.TotalSeconds
             writeJson artifact output
             let parsed = report allowances result
-            let cases =
-                [| for case in result.GetProperty("Cases").EnumerateArray() ->
-                       str "Name" case, case.GetProperty("Passed").GetBoolean(), str "Detail" case |]
-            { parsed with Findings = Array.append parsed.Findings guardFindings }, cases
+            { parsed with Findings = Array.append parsed.Findings guardFindings }
 
-    let inspect root configFile = audit root configFile None |> fst
+    let inspect root =
+        let clock = Diagnostics.Stopwatch.StartNew()
+        audit root clock (AnalyzerHost.inspectSourceLiteral root root false)
 
     let summary report = report.Summary
 
-    let writeUnions root configFile =
+    let writeUnions root =
         let write (parsed: Report) (result: JsonElement) =
             let node = result.GetProperty "Unions"
             if parsed.Findings |> Array.exists (fun finding ->
@@ -325,50 +334,42 @@ module SourceLiteralGuard =
                 // STJ emits the ordered object; retain the repository's LF convention on all hosts.
                 File.WriteAllText(path, JsonSerializer.Serialize(node, JsonSerializerOptions(WriteIndented = true, NewLine = "\n")) + "\n")
                 [||]
-        match runChild root root configFile None with
-        | Error finding -> { Findings = [| finding |]; Summary = "analyzer child unavailable" }
-        | Ok document ->
-            use document = document
-            let result = document.RootElement
+        match AnalyzerHost.inspectSourceLiteral root root false with
+        | Error findings -> unavailable findings
+        | Ok(result, _) ->
             let parsed = report None result
             let additional = write parsed result
             { parsed with Findings = Array.append parsed.Findings additional }
 
-    let private parserFiles root =
-        let areas = [ "--"; ".harness"; "tests"; "tools" ]
-        let baseline = mergeBase root
-        // Use the NUL-delimited path records, never a textual diff. Include local untracked additions.
-        let changed = gitOutput root ([ "diff"; "--name-only"; "-z"; "--diff-filter=AM"; "--no-renames"; baseline ] @ areas) |> nulFields
-        let untracked = gitOutput root ([ "ls-files"; "-z"; "--others"; "--exclude-standard" ] @ areas) |> nulFields
-        let oldPaths = gitOutput root ([ "ls-tree"; "-r"; "--name-only"; "-z"; baseline ] @ areas) |> nulFields |> Set.ofArray
-        let files = Dictionary<string, string>(StringComparer.Ordinal)
-        for path in Array.append changed untracked |> Array.distinct |> Array.sort do
-            if File.Exists(Path.Combine(root, path)) then
-                let before =
-                    match Path.GetExtension path with
-                    | ".fs" | ".fsi" | ".fsx" | ".cs" when oldPaths.Contains path -> gitOutput root [ "show"; baseline + ":" + path ]
-                    | _ -> null
-                files.Add(path, before)
-        files
+    let private plantNames =
+        [ for name in [ "sdk-mismatch"; "roslyn-behind"; "generator-failed"; "parse"; "adapter-count"; "test-timeout"
+                        "chatwire-max-tokens"; "chat-extension-literal"; "gpt5-literal"; "gpt5-identifier"; "pending-text"
+                        "removed-symbol"; "issue-path-root"; "issue-path-root.array"; "issue-path-root.constant"; "comment"
+                        "identifier"; "empty-scope"; "empty-witness"; "unbound"; "number-format" ] do yield prefix + name
+          yield "adapter-count.second-adapter"
+          for form in [ "append"; "interpolation"; "concatenation"; "format"; "convert"; "receiver"; "nullable"; "boxing" ] do
+              yield "number-format." + form
+          for name in [ "planted-missing"; "planted-over"; "planted-sleep"; "planted-delay-exempt"; "docs-only" ] do
+              yield "test-timeout." + name ]
 
-    let selfTests root configFile =
-        let files = parserFiles root
-        let audit, plants = audit root configFile (Some files)
-        let detail =
-            if audit.Findings.Length = 0 then audit.Summary
-            else audit.Findings |> Array.map (fun f -> sprintf "%s %s:%d %s" f.Rule f.Path f.Line f.Message) |> String.concat "; "
-        let project = XDocument.Load(Path.Combine(root, AnalyzerProject))
-        let lockless = LockfileGuard.sdkAnalyzerLockExemption AnalyzerProject project
-        project.Root.Add(XElement(XName.Get "ItemGroup", XElement(XName.Get "PackageReference", XAttribute(XName.Get "Include", "Plant"))))
-        let packageRequiresLock = not (LockfileGuard.sdkAnalyzerLockExemption AnalyzerProject project)
-        let aligned = analyzerCompileDrift project |> List.isEmpty
-        let first = project.Descendants(XName.Get "Compile") |> Seq.head
-        let last = project.Descendants(XName.Get "Compile") |> Seq.last
-        first.Remove()
-        last.AddAfterSelf first
-        let catchesReorder = analyzerCompileDrift project |> List.isEmpty |> not
-        [ yield prefix + "clean", audit.Findings.Length = 0, detail
-          yield "harness-compile.analyzer-lockfile", lockless && packageRequiresLock, "only the SDK-only analyzer project is lockfile-free"
-          yield "harness-compile.analyzer-manifest-drift", aligned && catchesReorder, "compile items must match the child loader list in order"
-          yield! baselinePlants ()
-          yield! plants ]
+    let private detail (report: Report) =
+        if report.Findings.Length = 0 then report.Summary
+        else report.Findings |> Array.map (fun finding -> sprintf "%s %s:%d %s" finding.Rule finding.Path finding.Line finding.Message) |> String.concat "; "
+
+    let selfTests root : (string * Lazy<bool * string>) list =
+        let analysis = lazy (AnalyzerHost.inspectSourceLiteral root root true)
+        let plants = lazy (
+            match analysis.Value with
+            | Error findings -> Error (detail (unavailable findings))
+            | Ok(result, sdkPlant) ->
+                Ok(plantCases result sdkPlant |> Array.map (fun (name, passed, detail) -> name, (passed, detail)) |> Map.ofArray))
+        [ yield prefix + "clean", lazy (
+              let clock = Diagnostics.Stopwatch.StartNew()
+              let report = audit root clock analysis.Value
+              report.Findings.Length = 0, detail report)
+          for name, passed, detail in baselinePlants () do yield name, lazy (passed, detail)
+          for name in plantNames do
+              yield name, lazy (
+                  match plants.Value with
+                  | Error message -> false, message
+                  | Ok outcomes -> outcomes.TryFind name |> Option.defaultValue (false, "analyzer did not report the planted case")) ]

@@ -6,6 +6,7 @@ module EvidenceClauses =
     open System.Collections.Generic
     open System.Globalization
     open System.IO
+    open System.Runtime.InteropServices
     open System.Text.Json
     open System.Xml
     open System.Xml.Linq
@@ -13,6 +14,15 @@ module EvidenceClauses =
     let private originFile = "ci-run.json"
     let private trxFile = "tests.trx"
     let private trxNs = TrxCounters.ns
+    let private pinnedReference = "ee0b3d56de8a8944e9e2e85ae8b0d37c8dafe75f"
+    let private expectedSuites = [ "test/codec"; "test/host"; "test-aot/jit"; "test-aot/aot" ]
+
+    let private suiteProjects =
+        Map.ofList
+            [ "test/codec", "Ghcp.CodecTests"
+              "test/host", "Ghcp.HostTests"
+              "test-aot/jit", "Ghcp.CodecTests"
+              "test-aot/aot", "Ghcp.CodecTests" ]
 
     let trxSwitches = [ "--report-trx"; "--report-trx-filename"; trxFile ]
 
@@ -68,6 +78,52 @@ module EvidenceClauses =
                 Error(sprintf "non-evidence path since the CI code commit: %A" "src/forbidden.cs")
         "evidence-clauses.path-outside", passed, "permitted evidence paths with embedded newline pass; the additional src/ path fails"
 
+    let private jsonString (row: JsonElement) (key: string) =
+        match row.TryGetProperty key with
+        | false, _ -> None
+        | true, value when value.ValueKind = JsonValueKind.String && not (String.IsNullOrWhiteSpace(value.GetString())) ->
+            Some(value.GetString())
+        | _ -> invalid "%s must be a non-empty JSON string" key
+
+    type private RegenerateReport =
+        { Head: string
+          GhcProxyCommit: string
+          Committed: bool
+          Differences: int }
+
+    let private regenerateReport (row: JsonElement) =
+        { Head = (jsonString row "head" |> Option.defaultValue "")
+          GhcProxyCommit = (jsonString row "ghcProxyCommit" |> Option.defaultValue "")
+          Committed = row.GetProperty("committed").GetBoolean()
+          Differences = row.GetProperty("differences").GetArrayLength() }
+
+    let private regenerateErrors (commit: string) (report: RegenerateReport) =
+        [ if not (sha40 commit) then yield "code commit is not a full SHA"
+          if report.Head <> commit then yield sprintf "head %s does not match code commit %s" report.Head commit
+          if not report.Committed then yield "committed is not true (dirty or uncommitted tree)"
+          if report.GhcProxyCommit <> pinnedReference then yield sprintf "ghcProxyCommit %s does not match %s" report.GhcProxyCommit pinnedReference
+          if report.Differences <> 0 then yield sprintf "differences lists %d entries" report.Differences ]
+
+    let private parseRegenerate (text: string) =
+        use document = JsonDocument.Parse text
+        regenerateReport document.RootElement
+
+    let regenerateProof () =
+        let commit = "1111111111111111111111111111111111111111"
+        let other = "2222222222222222222222222222222222222222"
+
+        let document head committed differences =
+            let entries = if differences then "[\"fixture\"]" else "[]"
+            sprintf """{"head":"%s","ghcProxyCommit":"%s","committed":%b,"differences":%s}""" head pinnedReference committed entries
+
+        let passes text = regenerateErrors commit (parseRegenerate text) |> List.isEmpty
+        let valid = document commit true false
+        let mismatchedHead = document other true false
+        let uncommitted = document commit false false
+        let differences = document commit true true
+        let passed = passes valid && not (passes mismatchedHead) && not (passes uncommitted) && not (passes differences)
+        "evidence-clauses.regenerate", passed, "regenerate head, committed, pinned reference and empty differences are enforced"
+
     let private writeJson path value =
         File.WriteAllText(path, JsonSerializer.Serialize(value, JsonSerializerOptions(WriteIndented = true)) + "\n")
 
@@ -105,26 +161,47 @@ module EvidenceClauses =
                 if git root [ "merge-base"; "--is-ancestor"; "HEAD"; commit ] <> 0 then
                     invalid "test checkout does not match CI code commit %s" commit
 
-                writeJson (Path.Combine(directory, originFile)) {| commit = commit; runId = runId; runAttempt = attempt |}
+                let rid = RuntimeInformation.RuntimeIdentifier
+
+                if not (List.contains rid TrxCounters.tier1Rids) then
+                    invalid "test host RID %s is not a tier 1 RID" rid
+
+                let suite =
+                    let baseDirectory = Path.Combine(root, "artifacts", "test-trx")
+                    Path.GetRelativePath(baseDirectory, directory).Replace('\\', '/')
+
+                if not (List.contains suite expectedSuites) then
+                    invalid "test report suite %s is not one of %A" suite expectedSuites
+
+                writeJson
+                    (Path.Combine(directory, originFile))
+                    {| commit = commit
+                       runId = runId
+                       runAttempt = attempt
+                       rid = rid
+                       suite = suite |}
             elif result.ExitCode = 0 then
                 invalid "successful CI test run did not publish TRX: %s" directory
 
         result
 
-    let private jsonString (row: JsonElement) (key: string) =
-        match row.TryGetProperty key with
-        | false, _ -> None
-        | true, value when value.ValueKind = JsonValueKind.String && not (String.IsNullOrWhiteSpace(value.GetString())) ->
-            Some(value.GetString())
-        | _ -> invalid "%s must be a non-empty JSON string" key
-
     let verify root =
         try
-            let path = Path.Combine(CaseResults.evidenceDirectory root, "clauses.check.json")
+            let evidenceDirectory = CaseResults.evidenceDirectory root
+            let path = Path.Combine(evidenceDirectory, "clauses.check.json")
             use stream = File.OpenRead path
             use doc = JsonDocument.Parse stream
             let commit = jsonString doc.RootElement "commit" |> Option.defaultWith (fun () -> invalid "%s has no commit" path)
             requireEvidenceOnlyCommits root commit
+
+            let regeneratePath = Path.Combine(evidenceDirectory, "probes", "regenerate.json")
+            use regenerateStream = File.OpenRead regeneratePath
+            use regenerateDocument = JsonDocument.Parse regenerateStream
+            let report = regenerateReport regenerateDocument.RootElement
+            match regenerateErrors commit report with
+            | [] -> ()
+            | errors -> invalid "probes/regenerate.json: %s" (String.concat "; " errors)
+
             printfn "PASS evidence-clauses: only evidence paths have changed since %s" commit
             0
         with
@@ -162,13 +239,23 @@ module EvidenceClauses =
         if isNull child then invalid "TRX %s has no %s element" element.Name.LocalName name
         child
 
-    let private readTrx (path: string) (add: string -> string -> unit) =
+    let private readTrx (path: string) (project: string) (add: string -> string -> unit) =
         let root = TrxCounters.readTestRun path
+        let counters = TrxCounters.read path
+
+        if counters.Failed <> 0 || counters.Passed <> counters.Total || counters.Total <= 0 then
+            invalid "%s is not a fully passing report" path
+
         let definitions = Dictionary<string, string>(StringComparer.Ordinal)
 
         for definition in (xmlChild root "TestDefinitions").Elements(trxNs + "UnitTest") do
             let method = xmlChild definition "TestMethod"
-            let fqn = xmlAttribute method "className" + "." + xmlAttribute method "name"
+            let className = xmlAttribute method "className"
+
+            if not (className.StartsWith(project + ".", StringComparison.Ordinal)) then
+                invalid "%s has class %s outside project %s" path className project
+
+            let fqn = className + "." + xmlAttribute method "name"
 
             if not (definitions.TryAdd(xmlAttribute definition "id", fqn)) then
                 invalid "%s has duplicate UnitTest ids" path
@@ -181,8 +268,10 @@ module EvidenceClauses =
 
             match definitions.TryGetValue id with
             | true, fqn ->
+                let outcome = xmlAttribute result "outcome"
+                if outcome <> "Passed" then invalid "%s has a non-Passed result %s (%s)" path fqn outcome
                 executed <- true
-                add fqn (xmlAttribute result "outcome")
+                add fqn outcome
             | _ -> invalid "%s has a result without a matching UnitTest definition: %s" path id
 
         if not executed then invalid "%s has no UnitTestResults" path
@@ -195,8 +284,10 @@ module EvidenceClauses =
         let commit = jsonString row "commit" |> Option.defaultWith (fun () -> invalid "%s has no commit" path)
         let runId = row.GetProperty("runId").GetInt64()
         let attempt = row.GetProperty("runAttempt").GetInt64()
+        let rid = jsonString row "rid" |> Option.defaultWith (fun () -> invalid "%s has no rid" path)
+        let suite = jsonString row "suite" |> Option.defaultWith (fun () -> invalid "%s has no suite" path)
         if not (sha40 commit) || runId <= 0L || attempt <= 0L then invalid "%s has invalid CI provenance" path
-        commit, runId, attempt
+        commit, runId, attempt, rid, suite
 
     let run root trxDirectory =
         try
@@ -215,19 +306,51 @@ module EvidenceClauses =
             let files = Directory.GetFiles(trxDirectory, "*.trx", SearchOption.AllDirectories) |> Array.sort
             if files.Length = 0 then invalid "no TRX files in %s" trxDirectory
 
-            let commit, runId, attempt = readOrigin files[0]
+            let reports =
+                [ for path in files do
+                      let commit, runId, attempt, rid, suite = readOrigin path
+
+                      if not (List.contains rid TrxCounters.tier1Rids) then
+                          invalid "%s belongs to unexpected RID %s" path rid
+
+                      if not (Map.containsKey suite suiteProjects) then
+                          invalid "%s belongs to unexpected suite %s" path suite
+
+                      yield path, commit, runId, attempt, rid, suite ]
+
+            let commit, runId, attempt =
+                match reports with
+                | (_, commit, runId, attempt, _, _) :: _ -> commit, runId, attempt
+                | [] -> invalid "no TRX reports in %s" trxDirectory
+
+            for path, reportCommit, reportRun, reportAttempt, _, _ in reports do
+                if (reportCommit, reportRun, reportAttempt) <> (commit, runId, attempt) then
+                    invalid "%s belongs to a different CI commit, run or attempt" path
+
             requireEvidenceOnlyCommits root commit
+
+            let pairs = reports |> List.map (fun (_, _, _, _, rid, suite) -> rid, suite)
+            let seen = Set.ofList pairs
+
+            if seen.Count <> pairs.Length then
+                invalid "%d TRX reports contain duplicate RID/suite pairs" (pairs.Length - seen.Count)
+
+            let missing =
+                [ for rid in TrxCounters.tier1Rids do
+                      for suite in expectedSuites do
+                          if not (seen.Contains((rid, suite))) then
+                              yield sprintf "%s %s" rid suite ]
+
+            if not missing.IsEmpty then
+                invalid "missing expected CI reports: %s" (String.concat ", " missing)
+
+            for path, _, _, _, _, suite in reports do
+                readTrx path suiteProjects[suite] add
 
             let selfTests = Directory.GetFiles(trxDirectory, "selftest.json", SearchOption.AllDirectories)
             if selfTests.Length = 0 then invalid "no selftest.json from CI run %d in %s" runId trxDirectory
             for path in selfTests do
                 CaseResults.verifySelfTests root path
-
-            for path in files do
-                if readOrigin path <> (commit, runId, attempt) then
-                    invalid "%s belongs to a different CI commit, run or attempt" path
-
-                readTrx path add
 
             let unresolved =
                 [ for clause, fqn in plan do

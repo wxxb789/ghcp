@@ -36,6 +36,21 @@ public sealed class RequestBufferLease : IDisposable
     /// <summary>Borrow the body with generation checks inherited by its slices.</summary>
     public ConversationJson Borrow() => new(Memory, this, ActiveGeneration);
 
+    /// <summary>
+    /// Array-backed body view for one HTTP transport send, valid only while the lease is alive.
+    /// IR consumers must use <see cref="Memory"/> or <see cref="Borrow"/> for generation checks.
+    /// </summary>
+    internal ReadOnlyMemory<byte> TransportMemory(int offset = 0)
+    {
+        CheckGeneration(ActiveGeneration);
+        if ((uint)offset > (uint)_length)
+        {
+            throw new ArgumentOutOfRangeException(nameof(offset));
+        }
+
+        return _buffer!.AsMemory(offset, _length - offset);
+    }
+
     /// <summary>Consume the body without taking ownership of the pipe reader.</summary>
     public static async ValueTask<RequestBufferLease> ReadAsync(
         PipeReader reader, CancellationToken cancellationToken = default)

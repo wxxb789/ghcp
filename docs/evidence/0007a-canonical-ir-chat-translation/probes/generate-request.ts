@@ -26,6 +26,7 @@ const ignored = (path: string) => `lossy_field_ignored:${path}`
 type CaseOptions = {
   matrixRow?: MatrixRow, effects?: Record<string, number>, requestHeaders?: Record<string, string>,
   acceptToolReference?: boolean, status?: number, legacy?: boolean, raw?: string,
+  rawNumbers?: { id: string, path: string, value: string, expectedBefore: string, expectedAfter: string }[],
 }
 const cases: { name: string, body: object, options: CaseOptions }[] = []
 function add(name: string, body: object, options: CaseOptions = {}) { cases.push({ name, body: { ...baseline, ...body }, options }) }
@@ -90,6 +91,19 @@ const rawArguments = '{"b":1.0,"2":2,"1":3,"01":4,"zero":-0,"exp":1E2,"sub":5e-7
 const argumentCase = { ...baseline, messages: [assistant(call({}))] }
 const rawArgumentCase = JSON.stringify(argumentCase).replace('"input":{}', `"input":${rawArguments}`)
 add('tool-arguments-js-serialization', {}, { raw: rawArgumentCase })
+add('tool-input-proto-key', {}, {
+  raw: '{"model":"claude-sonnet-5","max_tokens":32,"messages":[{"role":"assistant","content":[{"type":"tool_use","id":"call-1","name":"lookup","input":{"__proto__":{"poison":true},"a":1,"nested":{"__proto__":{"keep":true},"b":2}}}]}],"tools":[{"name":"lookup","input_schema":{"type":"object","__proto__":{"poison":true},"properties":{"q":{"type":"string"}}}}]}',
+})
+add('tool-schema-precision', {}, {
+  raw: '{"model":"claude-sonnet-5","max_tokens":32,"messages":[{"role":"user","content":"hello"}],"tools":[{"name":"lookup","description":"fixture lookup","input_schema":{"type":"object","properties":{"limit":{"type":"integer","maximum":9007199254740993},"factor":{"multipleOf":1e2}}}}]}',
+  rawNumbers: [{
+    id: 'messages-schema-precision',
+    path: '/tools/0/function/parameters/properties/limit/maximum',
+    value: '9007199254740993',
+    expectedBefore: '"maximum": 9007199254740992',
+    expectedAfter: '"maximum": 9007199254740993',
+  }],
+})
 for (const depth of [15, 16, 17, 31, 32, 33, 63, 64, 65]) {
   for (const shape of ['object', 'array', 'alternate-object', 'alternate-array']) {
     let node: unknown = 'leaf'
@@ -113,18 +127,34 @@ for (const { name, body, options } of cases) {
   const upgraded = options.legacy ? await exchange({ ...baseline, output_config: { format } }) : undefined
   const base = `${requestFixtures}/${name}`
   const bodyPatch = dispatch && !upgraded ? chatTokenPatch(oracleBody) : undefined
-  const deltas = upgraded ? [replacement('legacy-upgrade', JSON.parse(upgraded.body))] : bodyPatch?.deltas ?? []
+  const rawNumbers = options.rawNumbers ?? []
+  const rawDeltas = rawNumbers.map((entry, index) => ({
+    id: entry.id,
+    patch: [{ op: 'replace' as const, path: entry.path, value: `@@RAW_NUMBER_${index}@@` }],
+  }))
+  const deltas = [
+    ...(upgraded ? [replacement('legacy-upgrade', JSON.parse(upgraded.body))] : bodyPatch?.deltas ?? []),
+    ...rawDeltas,
+  ]
   const upstreamHeaders = Object.fromEntries(headerNames.map(key => {
     const value = dispatch?.headers.get(key) ?? null
     return [key, value !== null && ((key === 'x-interaction-id' && !requestHeaders[key]) || key === 'editor-version') ? '<present>' : value]
   }))
   run.write(`${base}.in.json`, `${input}\n`)
   run.json(`${base}.oracle.json`, oracleBody)
-  if (bodyPatch) run.json(`${base}.out.chat.json`, bodyPatch.expected)
-  run.json(`${base}.meta.json`, {
+  if (bodyPatch) {
+    let expected = JSON.stringify(bodyPatch.expected, null, 2) + '\n'
+    for (const entry of rawNumbers) expected = expected.replace(entry.expectedBefore, entry.expectedAfter)
+    run.write(`${base}.out.chat.json`, expected)
+  }
+  let meta = JSON.stringify({
     oracleStatus: outcome.status, expectedStatus: upgraded?.status ?? outcome.status, upstreamCalls: upgraded ? 0 : outcome.dispatches.length,
     matrixRow: options.matrixRow, deltas, effects: options.effects ?? {}, requestHeaders, upstreamHeaders,
     ...(options.acceptToolReference ? { acceptToolReference: true } : {}),
-  })
+  }, null, 2) + '\n'
+  for (const [index, entry] of rawNumbers.entries()) {
+    meta = meta.replace(JSON.stringify(`@@RAW_NUMBER_${index}@@`), entry.value)
+  }
+  run.write(`${base}.meta.json`, meta)
 }
 run.finish()
