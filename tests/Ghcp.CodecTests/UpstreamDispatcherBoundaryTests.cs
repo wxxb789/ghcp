@@ -1,6 +1,5 @@
 using System.Net;
 using System.Net.Sockets;
-using System.Security.Authentication;
 using System.Text;
 using Ghcp.Features.CopilotRequestHeaders;
 using Ghcp.Features.UpstreamAdmission;
@@ -44,29 +43,52 @@ public sealed class UpstreamDispatcherBoundaryTests
     }
 
     [Test, Timeout(10_000)]
-    [Arguments(HttpRequestError.SecureConnectionError)]
-    [Arguments(HttpRequestError.Unknown)]
-    public async Task NonretryableTransportFailureIsNotReplacedAtRecoveryCutoff(HttpRequestError kind, CancellationToken ct)
+    [Arguments(false, true, false)]
+    [Arguments(false, true, true)]
+    [Arguments(true, true, false)]
+    [Arguments(true, false, false)]
+    public async Task ConnectionResetYieldsToExpiredDeadlines(bool subMillisecond, bool expires, bool totalDeadlineExpires, CancellationToken ct)
     {
         var clock = new FakeTimeProvider();
-        var original = new HttpRequestException(kind, "nonretryable failure",
-            kind == HttpRequestError.SecureConnectionError ? new AuthenticationException("certificate rejected") : null);
+        var reset = new HttpRequestException(HttpRequestError.ConnectionError, "connection reset",
+            new SocketException((int)SocketError.ConnectionReset));
+        TimeSpan remaining = subMillisecond ? TimeSpan.FromTicks(TimeSpan.TicksPerMillisecond / 2) : Budget;
         using var dispatch = new DispatchFixture(clock, _ =>
         {
-            clock.Advance(Budget);
-            return Task.FromException<HttpResponseMessage>(original);
-        });
-        dispatch.StartRecovery();
+            if (expires)
+            {
+                clock.Advance(remaining);
+            }
 
-        var failure = await Assert.ThrowsAsync<HttpRequestException>(async () => (await dispatch.SendAsync(ct)).Dispose());
-        await Assert.That(ReferenceEquals(failure, original)).IsTrue();
-        await Assert.That(dispatch.Effects.Contains(BudgetExhausted)).IsFalse();
+            return Task.FromException<HttpResponseMessage>(reset);
+        }, upstreamTimeout: totalDeadlineExpires ? Budget : 2 * Budget);
+        dispatch.StartRecovery();
+        dispatch.Recovery.PublicError = (429, "2");
+        clock.Advance(Budget - remaining);
+
+        if (!expires)
+        {
+            var failure = await Assert.ThrowsAsync<HttpRequestException>(async () => (await dispatch.SendAsync(ct)).Dispose());
+            await Assert.That(ReferenceEquals(failure, reset)).IsTrue();
+        }
+        else if (totalDeadlineExpires)
+        {
+            await Assert.ThrowsAsync<OperationCanceledException>(async () => (await dispatch.SendAsync(ct)).Dispose());
+        }
+        else
+        {
+            var failure = await Assert.ThrowsAsync<ProxyErrorException>(async () => (await dispatch.SendAsync(ct)).Dispose());
+            await Assert.That(failure!.Error.HttpStatus).IsEqualTo(429);
+            await Assert.That(failure.Error.RetryAfter).IsEqualTo("2");
+        }
+
+        await Assert.That(dispatch.Effects.Contains(BudgetExhausted)).IsEqualTo(expires);
     }
 
     [Test, Timeout(10_000)]
     [Arguments(false)]
     [Arguments(true)]
-    public async Task IndependentTransportCancellationAtRecoveryCutoffIsNotRecoveryCancellation(bool transportTimedOut, CancellationToken ct)
+    public async Task TransportCancellationAtRecoveryCutoffPreservesPriorOutcome(bool transportTimedOut, CancellationToken ct)
     {
         var clock = new FakeTimeProvider();
         var original = new TaskCanceledException("transport canceled", transportTimedOut ? new TimeoutException() : null);
@@ -77,15 +99,15 @@ public sealed class UpstreamDispatcherBoundaryTests
         });
         dispatch.StartRecovery();
 
-        var failure = await Assert.ThrowsAsync<TaskCanceledException>(async () => (await dispatch.SendAsync(ct)).Dispose());
-        await Assert.That(ReferenceEquals(failure!.GetBaseException(), original.GetBaseException())).IsTrue();
-        await Assert.That(dispatch.Effects.Contains(BudgetExhausted)).IsFalse();
+        var failure = await Assert.ThrowsAsync<ProxyErrorException>(async () => (await dispatch.SendAsync(ct)).Dispose());
+        await Assert.That(failure!.Error.HttpStatus).IsEqualTo(504);
+        await Assert.That(dispatch.Effects.Contains(BudgetExhausted)).IsTrue();
     }
 
     [Test, Timeout(10_000)]
     [Arguments(false)]
     [Arguments(true)]
-    public async Task LastEstablishmentFailureSurfacesWhenRetryReachesRecoveryCutoff(bool retryReturnsHeaders, CancellationToken ct)
+    public async Task PriorEstablishmentFailureSurfacesWhenRetryReachesRecoveryCutoff(bool retryReturnsHeaders, CancellationToken ct)
     {
         var clock = new TimerClock();
         HttpRequestException first = Refused("first refusal");
@@ -119,7 +141,7 @@ public sealed class UpstreamDispatcherBoundaryTests
         }
 
         var failure = await Assert.ThrowsAsync<HttpRequestException>(async () => (await pending.WaitAsync(ct)).Dispose());
-        await Assert.That(ReferenceEquals(failure, retryReturnsHeaders ? first : latest)).IsTrue();
+        await Assert.That(ReferenceEquals(failure, first)).IsTrue();
         await Assert.That(dispatch.Effects.Contains(BudgetExhausted)).IsTrue();
         await Assert.That(calls).IsEqualTo(2);
     }

@@ -317,7 +317,8 @@ error. The generated virtual-clock oracle pins the wait-then-dispatch behavior.
   - offer a local model cooldown;
   - acquire;
   - send with the recovery deadline linked once recovery has started;
-  - classify a connection failure;
+  - on send failure, honor the total upstream deadline first, then the recovery deadline or its linked timer;
+    only then classify the independent failure for connection recovery;
   - classify the status: install the cooldown and the public error, decide whether to replay, check the budget fit;
   - commit, or discard the body, release, back off with `TimeProvider`-based `Task.Delay`, and loop.
 - On commit of a capacity status, the client-visible `retry-after` is ensured as pinned. An existing equal value is
@@ -335,10 +336,10 @@ error. The generated virtual-clock oracle pins the wait-then-dispatch behavior.
   - it is linked with `HttpContext.RequestAborted`;
   - it is not `HttpClient.Timeout`;
   - 0 disables it.
-  Deadline cancellation before headers maps to `504 timeout_error`. After commit it ends the body read like any
-  mid-stream failure (no error event, effect `stream_upstream_failed`). A client abort is distinguished from it by
-  `RequestAborted.IsCancellationRequested`. On abort: no response is written, no error log, and the slot or waiter is
-  released.
+  Deadline cancellation before headers maps to `504 timeout_error`, except for an undispatched fallback (section D).
+  After commit it ends the body read like any mid-stream failure (no error event, effect `stream_upstream_failed`).
+  A client abort takes precedence and is distinguished by `RequestAborted.IsCancellationRequested`. On abort: no
+  response is written, no error log, and the slot or waiter is released.
 - Terminal failures, as exceptions the runner and the terminal mapping recognize:
   - `UpstreamFailureException` (now carrying the record) for committed non-2xx responses;
   - a local capacity error for status 429, 529 or 504, with the pinned messages and `retry-after`, thrown as
@@ -384,8 +385,10 @@ error. The generated virtual-clock oracle pins the wait-then-dispatch behavior.
   `parallel_tool_calls === true`, `stream === true`, vision part (recursive `image|image_url|input_image`),
   reasoning-effort requested, thinking, structured-output format. They are evaluated against `ModelProfile`. There is
   no second parse.
-- Outcomes. A rejection, a cooled target or a failure before the fallback fetch rethrows the **source** error. A
-  failure of the fallback fetch returns the **target** error. A client abort propagates.
+- Outcomes. A rejection, a cooled target or any failure before the fallback fetch rethrows the **source** error.
+  This includes expiration of the shared upstream deadline while the fallback is still queued. Once dispatched, the
+  fallback returns the **target** outcome; expiration of the shared deadline before headers then maps to
+  `504 timeout_error`. A client abort always propagates instead of committing either error.
 - Disclosure. On success the client sees the target id.
   - Non-stream JSON: `SetAtPath model`, `message.model`, `response.model`, only where present as strings. This goes
     through `JsonStreamRewriter`, canonical-equal (deltas `*-response-bytes`).
@@ -630,9 +633,27 @@ error. The generated virtual-clock oracle pins the wait-then-dispatch behavior.
   that throws `HttpRequestException(SocketException(ConnectionRefused))`; `RefusedChatHandler` is generalized. Captures
   record `x-request-id` and the body sha256 per call. The pinned catalog bytes are updated in the same PR if models are
   added.
-- **Bench.** `bench macro --scenario S1 --target ghcp --repetitions 5 --concurrency 1,32` is run on `main` (before) and
-  on the final head (after), with `upstreamQueueConcurrency` >= 32 (performance.md rule 5). `bench compare before.json
-  after.json` exits 0.
+- **Bench.** Publish separately from `main` (before) and the final head (after). In each checkout, with its own
+  absolute scratch `GHCP_HOME`, run these two S1 commands serially against the binaries from that checkout:
+  ```sh
+  dotnet fsi build.fsx -- publish
+  dotnet fsi build.fsx -- bench macro --scenario S1 --target ghcp,direct --concurrency 1 --requests 10000 --warmup 1000 --repetitions 5 --no-publish
+  dotnet fsi build.fsx -- bench macro --scenario S1 --target ghcp,direct --concurrency 32 --requests 10000 --warmup 1000 --repetitions 5 --no-publish
+  ```
+  Pin the upstream limit to 32 at both client concurrencies where supported (performance.md rule 5): the server
+  `start` option is `--upstream-queue-concurrency 32`, but `bench macro` does not forward it. Put
+  `{"upstreamQueueConcurrency":32}` in the after run's `$GHCP_HOME/config.json` instead. Use an empty `GHCP_HOME`
+  before the queue exists and record that the setting is not applicable. Use the same environment otherwise;
+  set `GHCP_EDITOR_VERSION_URL=off` for both to keep the run on loopback.
+  After each successful macro run, copy the JSON at its printed `result:` path before running the next workload;
+  the generated name does not include concurrency. Save the four files in
+  `docs/evidence/0012-upstream-queue-recovery/bench/` as `s1-before-c1.json`, `s1-after-c1.json`,
+  `s1-before-c32.json`, and `s1-after-c32.json` respectively. `bench macro` has no output-file flag.
+  From the final checkout, run both independent comparisons and save their output and exit codes; both must exit 0:
+  ```sh
+  dotnet fsi build.fsx -- bench compare docs/evidence/0012-upstream-queue-recovery/bench/s1-before-c1.json docs/evidence/0012-upstream-queue-recovery/bench/s1-after-c1.json
+  dotnet fsi build.fsx -- bench compare docs/evidence/0012-upstream-queue-recovery/bench/s1-before-c32.json docs/evidence/0012-upstream-queue-recovery/bench/s1-after-c32.json
+  ```
 
 ## Activation
 
@@ -822,7 +843,7 @@ error. The generated virtual-clock oracle pins the wait-then-dispatch behavior.
    - `gate --json`;
    - the PR CI run id on the final head;
    - `docs/evidence/0012-upstream-queue-recovery.md` with `0012-upstream-queue-recovery/` (`mutations/`, `probes/`);
-   - the fixture trees, the smoke output, and the two `bench macro` result files with the `bench compare` output.
+   - the fixture trees, the smoke output, and the four S1 `bench macro` result files with both `bench compare` outputs.
 3. **Failure control.**
    - A rule that cannot be tested deterministically is redesigned until it can. Admission and recovery expose
      observers and an injected `TimeProvider`/jitter for exactly this reason. No test samples elapsed time.

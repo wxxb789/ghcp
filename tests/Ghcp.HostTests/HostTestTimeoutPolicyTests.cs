@@ -27,6 +27,14 @@ public sealed class HostTestTimeoutPolicyTests
         typeof(CopilotTokenLifecycleTests),
         typeof(SecretHygieneTests),
         typeof(UpstreamRequestVersionTests),
+        typeof(BannerDrainTests),
+        typeof(ChatForwardingTests),
+        typeof(ConfigCommandTests),
+        typeof(EnvProxyTests),
+        typeof(GhcpCliTests),
+        typeof(MessagesParityTests),
+        typeof(MessagesTerminalProofTests),
+        typeof(ResponsesParityTests),
     ];
 
     internal static bool MustInjectTimeProvider(string sourcePath) =>
@@ -35,15 +43,16 @@ public sealed class HostTestTimeoutPolicyTests
     [Test, Timeout(10_000)]
     public async Task ChangedHostProofTestsHaveFiniteBounds(CancellationToken ct)
     {
+        TimeSpan maximum = TimeSpan.FromSeconds(10);
         foreach (Type type in NewRouteTests.Concat(OtherChangedTests))
         {
+            TimeSpan? classTimeout = type.GetCustomAttribute<TimeoutAttribute>()?.Timeout;
             foreach (MethodInfo method in type.GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.Static)
                          .Where(static method => method.IsDefined(typeof(TestAttribute), inherit: false)))
             {
                 ct.ThrowIfCancellationRequested();
-                IEnumerable<CustomAttributeData> attributes = method.CustomAttributes.Concat(type.CustomAttributes);
-                bool bounded = attributes.Any(static attribute => attribute.AttributeType == typeof(TimeoutAttribute)
-                    && attribute.ConstructorArguments[0].Value is int milliseconds && milliseconds is > 0 and <= 10_000);
+                TimeSpan? timeout = method.GetCustomAttribute<TimeoutAttribute>()?.Timeout ?? classTimeout;
+                bool bounded = timeout is { } value && value > TimeSpan.Zero && value <= maximum;
                 await Assert.That(bounded).IsTrue().Because($"{type.Name}.{method.Name} needs a timeout of at most 10,000 ms");
             }
         }

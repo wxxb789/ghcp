@@ -82,7 +82,11 @@ public sealed partial class GenerativePipelineRunner
         catch (Exception error) when (error is FallbackCooldownException || !recovery.FallbackFetchStarted)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            timeout.Token.ThrowIfCancellationRequested();
+            if (recovery.FallbackFetchStarted)
+            {
+                timeout.Token.ThrowIfCancellationRequested();
+            }
+
             // An ineligible, cooled, or otherwise undispatched fallback does not replace the source error.
             return null;
         }

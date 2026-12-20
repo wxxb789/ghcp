@@ -149,7 +149,7 @@ public sealed class UpstreamTimeoutTests
     }
 
     [Test, Timeout(10_000)]
-    public async Task SharedDeadlineWhileFallbackIsQueuedReturnsTimeoutNotSourceError(CancellationToken ct)
+    public async Task SharedDeadlineWhileFallbackIsQueuedPreservesSourceError(CancellationToken ct)
     {
         ObservingFakeTimeProvider clock = Clock();
         var fallbackQueued = new AdmissionSignal(static e => e.Kind == AdmissionEventKind.Queued && e.EffectiveModel == Target);
@@ -159,7 +159,7 @@ public sealed class UpstreamTimeoutTests
                 builder.Services.AddSingleton<IUpstreamAdmissionObserver>(fallbackQueued));
         UpstreamAdmissionQueue queue = app.Services.GetRequiredService<UpstreamAdmissionQueue>();
         MockScriptGate source = app.Control.ScriptGate("hold-source-capacity-response");
-        app.Control.SetScript(MockEndpointMap.ChatPath, Capacity() with { Gate = "hold-source-capacity-response" });
+        app.Control.SetScript(MockEndpointMap.ChatPath, Capacity(retryAfter: "30") with { Gate = "hold-source-capacity-response" });
         Task<HttpResponseMessage> pending = PostAsync(app, ChatPath, ct);
         try
         {
@@ -173,7 +173,7 @@ public sealed class UpstreamTimeoutTests
 
             clock.Advance(TimeSpan.FromSeconds(2));
             using HttpResponseMessage response = await pending.WaitAsync(ct);
-            await ErrorAsync(response, 504, "timeout_error", TimeoutMessage, ct);
+            await ErrorAsync(response, 529, "overloaded_error", "source busy", ct, retryAfter: "30");
             await Assert.That(queue.Snapshot().Pending).IsEqualTo(0);
             await Assert.That(queue.Snapshot().Active).IsEqualTo(1);
 

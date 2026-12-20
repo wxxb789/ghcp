@@ -11,13 +11,14 @@ namespace Ghcp.HostTests;
 
 public sealed class GhcpCliTests
 {
-    [Test]
-    public async Task TheCliTerminationBudgetExceedsTheDrainCap()
+    [Test, Timeout(10_000)]
+    public async Task TheCliTerminationBudgetExceedsTheDrainCap(CancellationToken ct)
     {
+        ct.ThrowIfCancellationRequested();
         await Assert.That(GhcpCli.ProcessTerminationTimeout).IsGreaterThan(GhcpApplication.DefaultShutdownTimeout);
     }
 
-    [Test, Timeout(30_000)]
+    [Test, Timeout(10_000)]
     [NotInParallel]
     public async Task ParserTerminationCannotCutTheThirtySecondDrain(CancellationToken ct)
     {
@@ -55,7 +56,7 @@ public sealed class GhcpCliTests
 
             bool sent = HostSignals.SendShutdownSignal(process);
             await Assert.That(sent).IsTrue();
-            await product.ShutdownLine.Task.WaitAsync(TimeSpan.FromSeconds(10), TimeProvider.System, ct);
+            await product.ShutdownLine.Task.WaitAsync(ct);
 
             // A separate process has no injectable clock: hold the stream past System.CommandLine's
             // 2 s default termination timeout so only the configured 35 s budget lets it finish.
@@ -63,8 +64,8 @@ public sealed class GhcpCliTests
 
             mock.Gate.Release();
 
-            string finished = await responseBody.WaitAsync(TimeSpan.FromSeconds(10), TimeProvider.System, ct);
-            await process.WaitForExitAsync(ct).WaitAsync(TimeSpan.FromSeconds(10), TimeProvider.System, ct);
+            string finished = await responseBody.WaitAsync(ct);
+            await process.WaitForExitAsync(ct);
             process.WaitForExit();
 
             await Assert.That(finished.EndsWith("data: [DONE]\n\n", StringComparison.Ordinal)).IsTrue();
@@ -114,55 +115,55 @@ public sealed class GhcpCliTests
         }
     }
 
-    [Test]
-    [Arguments("start", "--bogus")]
+    [Test, Timeout(10_000)]
+    [Arguments("start --bogus")]
     [Arguments("nosuchcmd")]
-    [Arguments("start", "--port")]
-    [Arguments("auth", "--account", "-x")]
-    public async Task ParseErrorsExitTwoAndKeepTheMessageOnStderr(params string[] args)
+    [Arguments("start --port")]
+    [Arguments("auth --account -x")]
+    public async Task ParseErrorsExitTwoAndKeepTheMessageOnStderr(string arguments, CancellationToken ct)
     {
-        (int exitCode, _, string error) = await InvokeAsync(args);
+        (int exitCode, _, string error) = await InvokeAsync(ct, arguments.Split(' '));
 
         await Assert.That(exitCode).IsEqualTo(2);
         await Assert.That(error).IsNotEmpty();
     }
 
-    [Test]
+    [Test, Timeout(10_000)]
     [Arguments("+80")]
     [Arguments("80.0")]
     [Arguments("0x50")]
     [Arguments("0")]
     [Arguments("65536")]
     [Arguments("")]
-    public async Task InvalidPortValuesExitTwoNamingTheRawValue(string raw)
+    public async Task InvalidPortValuesExitTwoNamingTheRawValue(string raw, CancellationToken ct)
     {
-        (int exitCode, _, string error) = await InvokeAsync("start", "--port", raw);
+        (int exitCode, _, string error) = await InvokeAsync(ct, "start", "--port", raw);
 
         await Assert.That(exitCode).IsEqualTo(2);
         await Assert.That(error).Contains("Invalid --port value \"" + raw + "\"");
     }
 
-    [Test]
+    [Test, Timeout(10_000)]
     [Arguments(" 8080 ")]
     [Arguments("1")]
-    public async Task AcceptedPortValuesReachTheHandler(string raw)
+    public async Task AcceptedPortValuesReachTheHandler(string raw, CancellationToken ct)
     {
-        (int exitCode, _, string error) = await InvokeAsync("start", "--port", raw);
+        (int exitCode, _, string error) = await InvokeAsync(ct, "start", "--port", raw);
 
         await Assert.That(exitCode).IsEqualTo(1);
         await Assert.That(error).Contains("accountRouting needs Goal 0013");
     }
 
-    [Test]
-    public async Task ShortPortAliasIsAccepted()
+    [Test, Timeout(10_000)]
+    public async Task ShortPortAliasIsAccepted(CancellationToken ct)
     {
-        (int exitCode, _, string error) = await InvokeAsync("start", "-p", "1");
+        (int exitCode, _, string error) = await InvokeAsync(ct, "start", "-p", "1");
 
         await Assert.That(exitCode).IsEqualTo(1);
         await Assert.That(error).Contains("accountRouting needs Goal 0013");
     }
 
-    private static async Task<(int ExitCode, string Output, string Error)> InvokeAsync(params string[] args)
+    private static async Task<(int ExitCode, string Output, string Error)> InvokeAsync(CancellationToken ct, params string[] args)
     {
         string home = Path.Combine(Path.GetTempPath(), $"ghcp-cli-{Guid.NewGuid():N}");
         Directory.CreateDirectory(home);
@@ -170,7 +171,7 @@ public sealed class GhcpCliTests
         {
             await File.WriteAllTextAsync(
                 Path.Combine(home, "config.json"),
-                """{"accountRouting":{"baseHostname":"base.localhost","defaultAccount":"x"}}""");
+                """{"accountRouting":{"baseHostname":"base.localhost","defaultAccount":"x"}}""", ct);
 
             var environment = new TestHostEnvironment(
                 home,
@@ -178,7 +179,7 @@ public sealed class GhcpCliTests
             using var output = new StringWriter();
             using var error = new StringWriter();
 
-            int exitCode = await GhcpCli.InvokeAsync(args, output, error, environment, OutboundGuard.Configure);
+            int exitCode = await GhcpCli.InvokeAsync(args, output, error, environment, OutboundGuard.Configure).WaitAsync(ct);
             return (exitCode, output.ToString(), error.ToString());
         }
         finally
@@ -245,7 +246,7 @@ public sealed class GhcpCliTests
             try
             {
                 Task first = await Task.WhenAny(bannerReady.Task, process.WaitForExitAsync(ct))
-                    .WaitAsync(TimeSpan.FromSeconds(15), TimeProvider.System, ct);
+                    .WaitAsync(ct);
                 if (ReferenceEquals(first, bannerReady.Task))
                 {
                     return new RunningProduct(process, port, stdout, stderr, shutdownLine);

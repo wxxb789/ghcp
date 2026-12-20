@@ -3,7 +3,6 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Sockets;
 using System.Runtime.ExceptionServices;
-using System.Security.Authentication;
 using Ghcp.Features.CopilotRequestHeaders;
 using Ghcp.Features.UpstreamAdmission;
 using Ghcp.Features.UpstreamRecovery;
@@ -179,29 +178,25 @@ public sealed partial class UpstreamDispatcher
                         response = await SendOnceAsync(attempt, recovery, bearer, uri, requestId, fetchToken);
                     }
                 }
-                catch (Exception error)
+                catch (Exception failure)
                 {
-                    Exception failure = UnwrapTransportFailure(error, fetchToken);
-                    if (IsCanceledTransportFailure(failure))
+                    bool recoveryExpired = fetchToken.IsCancellationRequested || IsExpired(recovery);
+                    token.ThrowIfCancellationRequested();
+                    if (recoveryExpired)
                     {
-                        token.ThrowIfCancellationRequested();
-                        if (fetchBudget is not null && fetchToken.IsCancellationRequested
-                            && (failure is not OperationCanceledException canceled || canceled.CancellationToken == fetchToken))
-                        {
-                            ExceptionDispatchInfo.Throw(BudgetFailure(recovery, lastConnectionError));
-                        }
+                        ExceptionDispatchInfo.Throw(BudgetFailure(recovery, lastConnectionError));
                     }
 
                     if (attempt.RetryClass == UpstreamRetryClass.None || ConnectionEstablishmentClassifier.Classify(failure) is null)
                     {
-                        ExceptionDispatchInfo.Throw(failure);
+                        throw;
                     }
 
                     lease.Release();
                     StartRecovery(recovery);
                     if (recovery.RetryCount >= recovery.RetryLimit)
                     {
-                        ExceptionDispatchInfo.Throw(failure);
+                        throw;
                     }
 
                     lastConnectionError = failure;
@@ -456,24 +451,6 @@ public sealed partial class UpstreamDispatcher
 
         long reference = RetryAfterValue.ParseUpstreamDate(Header(response, "date")) ?? _clock.GetUtcNow().ToUnixTimeMilliseconds();
         return RetryAfterValue.TryParse(retryAfter, reference, out delay);
-    }
-
-    private static Exception UnwrapTransportFailure(Exception error, CancellationToken token)
-    {
-        if (!token.IsCancellationRequested || error is not OperationCanceledException cancellation || cancellation.CancellationToken != token)
-        {
-            return error;
-        }
-
-        // HttpClient can relabel a real transport error as cancellation if the token fired concurrently.
-        Exception cause = error;
-        while (cause is OperationCanceledException { InnerException: { } inner })
-        {
-            cause = inner;
-        }
-
-        return cause is HttpRequestException or SocketException or IOException or AuthenticationException
-            && !IsCanceledTransportFailure(cause) ? cause : error;
     }
 
     private static bool IsCanceledTransportFailure(Exception error) => error switch
