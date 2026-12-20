@@ -1,0 +1,49 @@
+{
+  "model": "claude-sonnet-5",
+  "messages": [
+    {
+      "role": "assistant",
+      "content": "next",
+      "tool_calls": [
+        {
+          "id": "call-1",
+          "type": "function",
+          "function": {
+            "name": "lookup",
+            "arguments": "{\"query\":\"fixture\"}"
+          }
+        },
+        {
+          "id": "call-1",
+          "type": "function",
+          "function": {
+            "name": "lookup",
+            "arguments": "{\"query\":\"fixture\"}"
+          }
+        },
+        {
+          "id": "call-1",
+          "type": "function",
+          "function": {
+            "name": "lookup",
+            "arguments": "{\"query\":\"fixture\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call-1",
+      "content": "synthetic result"
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call-1",
+      "content": "{\"result\":3}",
+      "copilot_cache_control": {
+        "type": "ephemeral"
+      }
+    }
+  ],
+  "max_tokens": 32
+}

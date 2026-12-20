@@ -52,6 +52,9 @@
     <Compile Include="ScrapeChecks.fs" />
     <Compile Include="ScrapeRules.fs" />
     <Compile Include="ScanParityRules.fs" />
+    <Compile Include="SourceRules.fs" />
+    <Compile Include="Plants.fs" />
+    <Compile Include="SourceLiteralReport.fs" />
     <Compile Include="HostMain.fs" />
   </ItemGroup>
 

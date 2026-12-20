@@ -1,0 +1,62 @@
+{
+  "model": "claude-sonnet-5",
+  "messages": [
+    {
+      "role": "system",
+      "content": [
+        {
+          "type": "text",
+          "text": "first system"
+        },
+        {
+          "type": "text",
+          "text": "second system"
+        }
+      ],
+      "copilot_cache_control": {
+        "type": "ephemeral"
+      }
+    },
+    {
+      "role": "system",
+      "content": "late system"
+    },
+    {
+      "role": "assistant",
+      "content": "reply",
+      "copilot_cache_control": {
+        "type": "ephemeral"
+      }
+    },
+    {
+      "role": "user",
+      "content": "question"
+    }
+  ],
+  "tools": [
+    {
+      "type": "function",
+      "function": {
+        "name": "lookup",
+        "description": "fixture lookup",
+        "parameters": {
+          "type": "object"
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "second",
+        "description": "fixture lookup",
+        "parameters": {
+          "type": "object"
+        }
+      },
+      "copilot_cache_control": {
+        "type": "ephemeral"
+      }
+    }
+  ],
+  "max_completion_tokens": 32
+}

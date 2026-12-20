@@ -3,6 +3,7 @@ using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
 using Ghcp.Features.GenerativePipeline;
+using Ghcp.Features.WireSelection;
 using Ghcp.Kernel.Wire;
 using Ghcp.MockUpstream;
 using Microsoft.AspNetCore.Http;
@@ -68,18 +69,17 @@ public sealed class ResponsesParityTests
         context.Request.Method = "POST";
         context.Request.Path = "/v1/responses";
         context.Request.ContentType = "application/json";
+        using var requestBody = new MemoryStream(request);
+        context.Request.Body = requestBody;
         context.RequestAborted = ct;
         context.Response.Body = new MemoryStream();
 
-        PatchOutcome outcome = await runner.ExecuteAsync(
-            context,
-            ClientProtocol.OpenAiResponses,
-            request,
-            ct);
+        PatchOutcome outcome = await runner.ExecuteAsync(context, ClientProtocol.OpenAiResponses, ct)
+            ?? throw new InvalidOperationException("Responses did not produce an outcome.");
 
-        await Assert.That(outcome.Decision.Tier).IsEqualTo(PassthroughTier.PassthroughPatched);
-        await Assert.That(outcome.Decision.Wire).IsEqualTo(UpstreamWire.CopilotResponses);
-        await Assert.That(outcome.Decision.ClientProtocol).IsEqualTo(ClientProtocol.OpenAiResponses);
+        await Assert.That(outcome.Selection.Decision.Tier).IsEqualTo(PassthroughTier.PassthroughPatched);
+        await Assert.That(outcome.Selection.Decision.Wire).IsEqualTo(UpstreamWire.CopilotResponses);
+        await Assert.That(outcome.Selection.Decision.ClientProtocol).IsEqualTo(ClientProtocol.OpenAiResponses);
         await Assert.That(outcome.Terminal).IsEqualTo(PatchTerminal.None);
         await Assert.That(context.Response.StatusCode).IsEqualTo(200);
         await Assert.That(ct.IsCancellationRequested).IsFalse();

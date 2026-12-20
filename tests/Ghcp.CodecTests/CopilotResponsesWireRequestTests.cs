@@ -3,12 +3,12 @@ using System.Text;
 using System.Text.Json;
 using Ghcp.Features.CopilotRequestHeaders;
 using Ghcp.Features.CopilotResponsesWire;
-using Ghcp.Features.GenerativePipeline;
 using Ghcp.Features.ModelCatalog;
 using Ghcp.Features.ModelResolution;
 using Ghcp.Features.OpenAiChatProtocol;
 using Ghcp.Features.OpenAiResponsesProtocol;
 using Ghcp.Features.UpstreamDispatch;
+using Ghcp.Features.WireSelection;
 using Ghcp.Kernel.JsonRewrite;
 using Ghcp.Kernel.ProxyErrors;
 using Ghcp.Kernel.Wire;
@@ -59,22 +59,21 @@ public sealed class CopilotResponsesWireRequestTests
         OpenAiResponsesRequestFacts facts = validation.Facts!;
         ModelResolver resolver = await CreateResolverAsync(meta.RootElement, ct);
         ModelResolutionResult resolution = resolver.Resolve(facts.Model, ModelResolutionScope.Responses);
-        var profile = new ModelProfile(resolution.Model);
+        var profile = new ModelProfile(resolution.Model, resolution.Reason);
         Dictionary<string, string> inbound = ReadHeaders(meta.RootElement.GetProperty("inboundHeaders"));
         CopilotRequestContext context = CopilotRequestContext.Read(BuildHeaderDictionary(inbound));
 
         if (oracleStatus != 200)
         {
-            PassthroughDecision decision = PassthroughDecision.Decide(
+            WireSelection selection = WireSelector.Select(
                 ClientProtocol.OpenAiResponses,
-                [UpstreamWire.CopilotResponses],
                 facts.GenericFacts,
                 profile);
             ProxyErrorException? rejection = null;
             try
             {
                 _ = CopilotResponsesPatchPlan.Build(facts, resolution, profile, context);
-                if (decision.Rejection is { } error)
+                if (selection.Rejection is { } error)
                 {
                     throw new ProxyErrorException(error);
                 }

@@ -1,0 +1,10 @@
+{
+  "source": "synthetic",
+  "oracleStatus": 400,
+  "expectedStatus": 400,
+  "upstreamCalls": 0,
+  "deltas": [],
+  "effects": {},
+  "acceptToolReference": false,
+  "semanticField": "messages[*].content[*].definition"
+}

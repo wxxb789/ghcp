@@ -1,0 +1,18 @@
+{
+  "head": "ac40b8776e16e5aec57956aedac6dccc7bdd3704",
+  "ghcProxyCommit": "ee0b3d56de8a8944e9e2e85ae8b0d37c8dafe75f",
+  "committed": false,
+  "commands": [
+    "bun docs/evidence/0007a-canonical-ir-chat-translation/probes/generate-synthetic-corpus.ts",
+    "bun docs/evidence/0007a-canonical-ir-chat-translation/probes/generate-js-json.ts",
+    "bun docs/evidence/0007a-canonical-ir-chat-translation/probes/generate-request.ts",
+    "bun docs/evidence/0007a-canonical-ir-chat-translation/probes/generate-response.ts",
+    "bun docs/evidence/0007a-canonical-ir-chat-translation/probes/generate-s5.ts",
+    "bun docs/evidence/0007a-canonical-ir-chat-translation/probes/generate-selection.ts",
+    "bun docs/evidence/0007a-canonical-ir-chat-translation/probes/parse-aot-rows.ts",
+    "bun docs/evidence/0007a-canonical-ir-chat-translation/probes/parse-matrix-rows.ts",
+    "bun docs/evidence/0007a-canonical-ir-chat-translation/probes/parse-mutation-plan.ts",
+    "bun docs/evidence/0007a-canonical-ir-chat-translation/probes/check-generators.ts"
+  ],
+  "differences": []
+}

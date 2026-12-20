@@ -1,0 +1,2 @@
+wrote tests/Ghcp.CodecTests/Fixtures/JsJson/numbers.oracle.json
+wrote tests/Ghcp.CodecTests/Fixtures/JsJson/keys.oracle.json

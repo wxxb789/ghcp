@@ -1,0 +1,17 @@
+{
+  "oracleStatus": 200,
+  "expectedStatus": 200,
+  "oracleContentType": "application/json",
+  "contentType": "application/json",
+  "upstreamContentType": "application/json",
+  "requestStream": false,
+  "upstreamStatus": 200,
+  "failureKind": null,
+  "matrixRow": {
+    "table": "OpenAI Response -> Anthropic Response",
+    "row": "usage.cached_tokens",
+    "outcome": "Exact"
+  },
+  "deltas": [],
+  "effects": {}
+}

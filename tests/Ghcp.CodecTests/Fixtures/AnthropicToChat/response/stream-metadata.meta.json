@@ -1,0 +1,14 @@
+{
+  "oracleStatus": 200,
+  "expectedStatus": 200,
+  "oracleContentType": "text/event-stream",
+  "contentType": "text/event-stream",
+  "upstreamContentType": "text/event-stream",
+  "requestStream": true,
+  "upstreamStatus": 200,
+  "failureKind": null,
+  "deltas": [],
+  "effects": {
+    "lossy_missing_finish_defaulted": 1
+  }
+}

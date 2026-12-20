@@ -721,3 +721,22 @@ module SelfTest =
     let runFiltered (root: string) splitList (filter: string option) = runCases root splitList filter true None
 
     let runGuards (root: string) splitList priorScrapeScan = runCases root splitList None false priorScrapeScan
+
+    let formatJson (results: SelfTestResult list) =
+        HostJson.encode (fun writer ->
+            writer.WriteStartObject()
+            writer.WriteNumber("schema", 1)
+            writer.WriteStartArray("cases")
+            for result in results do
+                writer.WriteStartObject()
+                writer.WriteString("name", result.Case)
+                writer.WriteBoolean("passed", result.Passed)
+                writer.WriteString("rule", result.Rule)
+                writer.WriteNumber("ms", result.Ms)
+                writer.WriteStartArray("rules")
+                for rule in result.Rules do writer.WriteStringValue rule
+                writer.WriteEndArray()
+                writer.WriteString("detail", result.Detail)
+                writer.WriteEndObject()
+            writer.WriteEndArray()
+            writer.WriteEndObject())

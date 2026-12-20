@@ -1,7 +1,6 @@
 using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
-using Ghcp.Features.GenerativePipeline;
 using Ghcp.MockUpstream;
 
 namespace Ghcp.HostTests;
@@ -297,7 +296,7 @@ public sealed class MessagesParityTests
     }
 
     [Test, Timeout(10_000)]
-    public async Task DatedSonnetIdResolvesToChatOnlyPending400(CancellationToken ct)
+    public async Task DatedSonnetIdResolvesToChatOnlyModel(CancellationToken ct)
     {
         string capture = HostFixture.NewTempDirectory("ghcp-messages-dated-sonnet");
         try
@@ -305,13 +304,14 @@ public sealed class MessagesParityTests
             await using TestApp app = await HostFixture.StartAsync(captureDirectory: capture);
             const string body = """{"model":"claude-sonnet-4-5-20250929","max_tokens":64,"messages":[{"role":"user","content":"hi"}]}""";
             using HttpResponseMessage response = await PostMessagesAsync(app.Client, "/v1/messages", body);
-            await Assert.That((int)response.StatusCode).IsEqualTo(400);
-            using JsonDocument error = await ReadJsonAsync(response);
-            await Assert.That(error.RootElement.GetProperty("type").GetString()).IsEqualTo("error");
-            await Assert.That(error.RootElement.GetProperty("error").GetProperty("param").GetString()).IsEqualTo("model");
-            await Assert.That(error.RootElement.GetProperty("error").GetProperty("message").GetString())
-                .IsEqualTo(PassthroughDecision.NonNativePendingMessage);
-            await Assert.That(ReadCapture(capture).Any(entry => entry.Path == MockEndpointMap.MessagesPath)).IsFalse();
+            await Assert.That((int)response.StatusCode).IsEqualTo(200);
+            using JsonDocument clientBody = await ReadJsonAsync(response);
+            await Assert.That(clientBody.RootElement.GetProperty("type").GetString()).IsEqualTo("message");
+            List<MessagesCaptureEntry> calls = ReadCapture(capture);
+            MessagesCaptureEntry chat = calls.Single(entry => entry.Path == MockEndpointMap.ChatPath);
+            using JsonDocument upstreamBody = JsonDocument.Parse(chat.Body);
+            await Assert.That(upstreamBody.RootElement.GetProperty("model").GetString()).IsEqualTo("claude-sonnet-5");
+            await Assert.That(calls.Any(entry => entry.Path == MockEndpointMap.MessagesPath)).IsFalse();
         }
         finally
         {
@@ -322,7 +322,7 @@ public sealed class MessagesParityTests
     }
 
     [Test, Timeout(10_000)]
-    public async Task UnknownAndChatOnlyModelsReturnPending400(CancellationToken ct)
+    public async Task UnknownAndChatOnlyModelsUseChatWire(CancellationToken ct)
     {
         await using TestApp app = await HostFixture.StartAsync();
         using HttpResponseMessage unknown = await PostMessagesAsync(
@@ -333,14 +333,12 @@ public sealed class MessagesParityTests
             app.Client,
             "/v1/messages",
             """{"model":"claude-sonnet-5","max_tokens":64,"messages":[{"role":"user","content":"hi"}]}""");
-        await Assert.That((int)unknown.StatusCode).IsEqualTo(400);
-        await Assert.That((int)chatOnly.StatusCode).IsEqualTo(400);
+        await Assert.That((int)unknown.StatusCode).IsEqualTo(200);
+        await Assert.That((int)chatOnly.StatusCode).IsEqualTo(200);
         using JsonDocument unknownBody = await ReadJsonAsync(unknown);
         using JsonDocument chatBody = await ReadJsonAsync(chatOnly);
-        await Assert.That(unknownBody.RootElement.GetProperty("error").GetProperty("type").GetString()).IsEqualTo("invalid_request_error");
-        await Assert.That(unknownBody.RootElement.GetProperty("error").GetProperty("param").GetString()).IsEqualTo("model");
-        await Assert.That(chatBody.RootElement.GetProperty("error").GetProperty("message").GetString())
-            .IsEqualTo(PassthroughDecision.NonNativePendingMessage);
+        await Assert.That(unknownBody.RootElement.GetProperty("type").GetString()).IsEqualTo("message");
+        await Assert.That(chatBody.RootElement.GetProperty("type").GetString()).IsEqualTo("message");
         await Assert.That(ct.IsCancellationRequested).IsFalse();
     }
 
@@ -355,7 +353,8 @@ public sealed class MessagesParityTests
         JsonElement inner = error.RootElement.GetProperty("error");
         await Assert.That(inner.GetProperty("param").GetString()).IsEqualTo("output_config.format");
         await Assert.That(inner.GetProperty("code").GetString()).IsEqualTo("unsupported_output_config_format");
-        await Assert.That(inner.GetProperty("message").GetString()).IsEqualTo(PassthroughDecision.FormatNotSupportedMessage);
+        await Assert.That(inner.GetProperty("message").GetString()).IsEqualTo(
+            "Anthropic output_config.format requires a model whose native Messages endpoint accepts output_config, or Responses endpoint support.");
         await Assert.That(ct.IsCancellationRequested).IsFalse();
     }
 

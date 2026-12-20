@@ -1,0 +1,203 @@
+using System.Text.Json;
+using Ghcp.Kernel.Conversation;
+
+namespace Ghcp.Features.CopilotChatWire;
+
+/// <summary>Fields shared by the Chat response and chunk decoders, independent of client protocol.</summary>
+internal static class CopilotChatResponseFields
+{
+    public const string MultipleChoicesEffect = "lossy_multiple_choices_ignored";
+    public const string ContentFilterEffect = "lossy_content_filter_mapped_to_refusal";
+
+    public static ChatResponseEnvelope ReadEnvelope(ConversationJson body)
+    {
+        var reader = new Utf8JsonReader(body.Span);
+        Require(reader.Read() && reader.TokenType == JsonTokenType.StartObject);
+
+        ConversationText id = default;
+        ConversationText model = default;
+        ConversationTokenUsage? usage = null;
+        ConversationJson choice = default;
+        int? choiceCount = null;
+        while (reader.Read() && reader.TokenType == JsonTokenType.PropertyName)
+        {
+            if (reader.ValueTextEquals("choices"u8))
+            {
+                reader.Read();
+                choice = ReadChoice(body, ref reader, out int count);
+                choiceCount = count;
+            }
+            else if (reader.ValueTextEquals("id"u8))
+            {
+                reader.Read();
+                id = ReadText(body, ref reader);
+            }
+            else if (reader.ValueTextEquals("model"u8))
+            {
+                reader.Read();
+                model = ReadText(body, ref reader);
+            }
+            else if (reader.ValueTextEquals("usage"u8))
+            {
+                reader.Read();
+                usage = ReadUsage(ref reader);
+            }
+            else
+            {
+                reader.Skip();
+            }
+        }
+
+        Require(reader.TokenType == JsonTokenType.EndObject && !reader.Read());
+        return new ChatResponseEnvelope(id, model, choice, choiceCount, usage);
+    }
+
+    public static ConversationText ReadText(ConversationJson source, ref Utf8JsonReader reader)
+    {
+        Require(reader.TokenType == JsonTokenType.String);
+        return ConversationText.FromToken(source, ref reader);
+    }
+
+    public static ConversationText? ReadNullableText(ConversationJson source, ref Utf8JsonReader reader) =>
+        reader.TokenType == JsonTokenType.Null ? null : ReadText(source, ref reader);
+
+    public static ConversationStopReason ReadStopReason(ref Utf8JsonReader reader, bool streaming)
+    {
+        if (reader.TokenType == JsonTokenType.Null)
+        {
+            return ConversationStopReason.None;
+        }
+
+        Require(reader.TokenType == JsonTokenType.String);
+        return reader.ValueSpan.IsEmpty && streaming ? ConversationStopReason.None
+            : reader.ValueTextEquals("stop"u8) ? ConversationStopReason.EndTurn
+            : reader.ValueTextEquals("length"u8) ? ConversationStopReason.MaxTokens
+            : reader.ValueTextEquals("tool_calls"u8) ? ConversationStopReason.ToolUse
+            : reader.ValueTextEquals("content_filter"u8) ? ConversationStopReason.ContentFilter
+            : ConversationStopReason.Unmapped;
+    }
+
+    public static void Require(bool condition)
+    {
+        if (!condition)
+        {
+            throw new JsonException("Invalid upstream Chat Completions response.");
+        }
+    }
+
+    private static ConversationJson ReadChoice(ConversationJson source, ref Utf8JsonReader reader, out int count)
+    {
+        Require(reader.TokenType == JsonTokenType.StartArray);
+        count = 0;
+        double lowest = double.NaN;
+        ConversationJson selected = default;
+        while (reader.Read() && reader.TokenType != JsonTokenType.EndArray)
+        {
+            Require(reader.TokenType == JsonTokenType.StartObject);
+            int start = (int)reader.TokenStartIndex;
+            double index = double.NaN;
+            while (reader.Read() && reader.TokenType == JsonTokenType.PropertyName)
+            {
+                if (reader.ValueTextEquals("index"u8))
+                {
+                    reader.Read();
+                    index = reader.TokenType == JsonTokenType.Number ? reader.GetDouble() : double.NaN;
+                    reader.Skip();
+                }
+                else
+                {
+                    reader.Skip();
+                }
+            }
+
+            // Ties retain their input order, as in the pinned stable choice sort.
+            if (count++ == 0 || index < lowest)
+            {
+                lowest = index;
+                selected = source.Slice(start, (int)reader.BytesConsumed - start);
+            }
+        }
+
+        return selected;
+    }
+
+    private static ConversationTokenUsage? ReadUsage(ref Utf8JsonReader reader)
+    {
+        if (reader.TokenType == JsonTokenType.Null)
+        {
+            return null;
+        }
+
+        Require(reader.TokenType == JsonTokenType.StartObject);
+        double? prompt = null;
+        double? completion = null;
+        double? cached = null;
+        while (reader.Read() && reader.TokenType == JsonTokenType.PropertyName)
+        {
+            if (reader.ValueTextEquals("prompt_tokens"u8))
+            {
+                reader.Read();
+                prompt = ReadNumber(ref reader);
+            }
+            else if (reader.ValueTextEquals("completion_tokens"u8))
+            {
+                reader.Read();
+                completion = ReadNumber(ref reader);
+            }
+            else if (reader.ValueTextEquals("prompt_tokens_details"u8))
+            {
+                reader.Read();
+                cached = ReadCachedTokens(ref reader);
+            }
+            else
+            {
+                reader.Skip();
+            }
+        }
+
+        return new ConversationTokenUsage((prompt ?? 0) - (cached ?? 0), completion, cached);
+    }
+
+    private static double? ReadCachedTokens(ref Utf8JsonReader reader)
+    {
+        if (reader.TokenType == JsonTokenType.Null)
+        {
+            return null;
+        }
+
+        Require(reader.TokenType == JsonTokenType.StartObject);
+        double? cached = null;
+        while (reader.Read() && reader.TokenType == JsonTokenType.PropertyName)
+        {
+            if (reader.ValueTextEquals("cached_tokens"u8))
+            {
+                reader.Read();
+                cached = ReadNumber(ref reader);
+            }
+            else
+            {
+                reader.Skip();
+            }
+        }
+
+        return cached;
+    }
+
+    private static double? ReadNumber(ref Utf8JsonReader reader)
+    {
+        if (reader.TokenType == JsonTokenType.Null)
+        {
+            return null;
+        }
+
+        Require(reader.TokenType == JsonTokenType.Number);
+        return reader.GetDouble();
+    }
+
+    public readonly record struct ChatResponseEnvelope(
+        ConversationText Id,
+        ConversationText Model,
+        ConversationJson Choice,
+        int? ChoiceCount,
+        ConversationTokenUsage? Usage);
+}

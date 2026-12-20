@@ -1,0 +1,11 @@
+{
+  "ghcProxyCommit": "ee0b3d56de8a8944e9e2e85ae8b0d37c8dafe75f",
+  "ghcProxyClean": true,
+  "bunVersion": "1.4.5",
+  "files": [
+    {
+      "path": "docs/evidence/0007a-canonical-ir-chat-translation/probes/aot-rows.json",
+      "sha256": "455600fb7f86312ae86162e51058f8824c135739254704b30011e86c4e45e2f6"
+    }
+  ]
+}

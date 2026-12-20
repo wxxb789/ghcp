@@ -1,0 +1,22 @@
+{
+  "model": "claude-sonnet-5",
+  "messages": [
+    {
+      "role": "user",
+      "content": "before"
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call-1",
+      "content": "wire error",
+      "copilot_cache_control": {
+        "type": "ephemeral"
+      }
+    },
+    {
+      "role": "user",
+      "content": "after"
+    }
+  ],
+  "max_completion_tokens": 32
+}

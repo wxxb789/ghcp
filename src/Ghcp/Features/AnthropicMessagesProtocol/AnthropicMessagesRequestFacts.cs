@@ -137,12 +137,37 @@ public sealed class AnthropicMessagesRequestFacts
 
     public int SearchResultFlattenedCount { get; }
 
+    internal static RequestFacts ReadSelectionFacts(JsonRewriteNode root)
+    {
+        JsonRewriteNode? format = ReadEffectiveFormat(
+            root.FindProperty(AnthropicMessagesRequestValidator.LegacyOutputFormatKey),
+            root.FindProperty("output_config")?.FindProperty("format"));
+        return new RequestFacts
+        {
+            OutputConfigFormat = format switch
+            {
+                null => OutputConfigFormatState.Absent,
+                { Kind: JsonRewriteNodeKind.Null } => OutputConfigFormatState.Null,
+                _ => OutputConfigFormatState.Present,
+            },
+            OutputConfigFormatStrict = format?.FindProperty("strict") is not null,
+            OutputConfigFormatDescription = format?.FindProperty("description") is not null,
+        };
+    }
+
+    private static JsonRewriteNode? ReadEffectiveFormat(JsonRewriteNode? legacy, JsonRewriteNode? current) =>
+        current is { Kind: not JsonRewriteNodeKind.Null } ? current
+        : legacy is { Kind: not JsonRewriteNodeKind.Null } ? legacy
+        : current;
+
     internal static AnthropicMessagesRequestFacts Create(
         ReadOnlyMemory<byte> body,
         JsonRewriteNode root,
-        bool hadBom)
+        bool hadBom,
+        RequestFacts genericFacts,
+        string? routedModel)
     {
-        string model = GetString(root, "model") ?? string.Empty;
+        string model = routedModel ?? GetString(root, "model") ?? string.Empty;
         bool streamTrue = root.FindProperty("stream") is { Kind: JsonRewriteNodeKind.True };
 
         JsonRewriteNode? legacy = root.FindProperty(AnthropicMessagesRequestValidator.LegacyOutputFormatKey);
@@ -155,23 +180,7 @@ public sealed class AnthropicMessagesRequestFacts
         JsonRewriteNode? configFormat = configPresent ? config!.FindProperty("format") : null;
         bool configFormatPresent = configFormat is not null && configFormat.Kind != JsonRewriteNodeKind.Null;
 
-        JsonRewriteNode? effectiveFormat = configFormatPresent
-            ? configFormat
-            : legacyNonNull
-                ? legacy
-                : configFormat is { Kind: JsonRewriteNodeKind.Null }
-                    ? configFormat
-                    : null;
-
-        OutputConfigFormatState effectiveState = effectiveFormat switch
-        {
-            null => OutputConfigFormatState.Absent,
-            { Kind: JsonRewriteNodeKind.Null } => OutputConfigFormatState.Null,
-            _ => OutputConfigFormatState.Present,
-        };
-        bool strictPresent = effectiveFormat?.FindProperty("strict") is not null;
-        bool descriptionPresent = effectiveFormat?.FindProperty("description") is not null;
-        bool namePresent = effectiveFormat?.FindProperty("name") is not null;
+        bool namePresent = ReadEffectiveFormat(legacy, configFormat)?.FindProperty("name") is not null;
         bool effectiveConfigPresent = legacyNonNull || configPresent;
         JsonRewriteNode? effortNode = configPresent ? config!.FindProperty("effort") : null;
 
@@ -209,12 +218,6 @@ public sealed class AnthropicMessagesRequestFacts
             ref searchFlattened);
         ScanTools(root.FindProperty("tools"), ref cacheSanitized);
 
-        var genericFacts = new RequestFacts
-        {
-            OutputConfigFormat = effectiveState,
-            OutputConfigFormatStrict = strictPresent,
-            OutputConfigFormatDescription = descriptionPresent,
-        };
         if (legacyNonNull)
         {
             genericFacts.SetValue(
@@ -243,9 +246,9 @@ public sealed class AnthropicMessagesRequestFacts
             legacyNull,
             configPresent,
             configFormatPresent,
-            effectiveState,
-            strictPresent,
-            descriptionPresent,
+            genericFacts.OutputConfigFormat,
+            genericFacts.OutputConfigFormatStrict,
+            genericFacts.OutputConfigFormatDescription,
             namePresent,
             effectiveConfigPresent,
             effortNode is not null,

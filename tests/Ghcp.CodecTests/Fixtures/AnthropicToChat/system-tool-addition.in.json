@@ -1,0 +1,1 @@
+{"model":"claude-sonnet-5","max_tokens":32,"messages":[{"role":"system","content":[{"type":"tool_addition","tool":{"type":"custom","name":"lookup"}}]},{"role":"user","content":"hello"}],"tools":[{"name":"lookup","description":"fixture lookup","input_schema":{"type":"object"}}]}

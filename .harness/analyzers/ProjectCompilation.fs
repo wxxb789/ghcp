@@ -71,10 +71,19 @@ type ScanSource =
       Compilation: CSharpCompilation
       SemanticModel: SemanticModel }
 
+[<Struct>]
+type CompilerMetrics =
+    { Compile: int
+      Analyzers: int
+      Generators: int
+      GeneratedTrees: int
+      GeneratorDiagnostics: int }
+
 type CompilationSet =
     { Projects: (ProjectPlan * CSharpCompilation * ImmutableArray<Diagnostic>) list
       Sources: ScanSource list
       AdditionalFiles: Dictionary<CSharpCompilation, ImmutableArray<AdditionalText>>
+      Metrics: Dictionary<CSharpCompilation, CompilerMetrics>
       Findings: RuleFinding list }
 
 module ProjectCompilation =
@@ -85,6 +94,20 @@ module ProjectCompilation =
 
     let private propertyString name (project: ProjectPlan) =
         project.Properties.[name].GetString()
+
+    let roslynBehindFindings projects =
+        let latest = LanguageVersionFacts.MapSpecifiedToEffectiveVersion LanguageVersion.Latest
+        let latestText = LanguageVersionFacts.ToDisplayString latest
+        let hasLatest, latestVersion = Version.TryParse latestText
+        [ for project: ProjectPlan in projects do
+              let maximum = project.Properties.TryFind "MaxSupportedLangVersion" |> Option.bind (fun value ->
+                  if value.ValueKind = JsonValueKind.String then Some(value.GetString()) else None)
+              let report rule message = { Rule = rule; Path = project.RelativePath; Line = 0; Message = message }
+              match maximum |> Option.map (fun value -> Version.TryParse(value: string)) with
+              | Some(true, limit) when hasLatest ->
+                  if RoslynSupport.behind latestVersion limit then
+                      yield report "SCAN.roslyn-behind" (sprintf "Roslyn latest is C# %s but the project supports %O" latestText limit)
+              | _ -> yield report "SCAN.host" (sprintf "missing or invalid C# language version; Roslyn latest %s, MSBuild maximum %A" latestText maximum) ]
 
     let private propertyText name (project: ProjectPlan) =
         project.Properties.TryFind name |> Option.map ParsedText.ofJsonString
@@ -315,6 +338,7 @@ module ProjectCompilation =
           AdditionalFiles: ImmutableArray<AdditionalText>
           Diagnostics: ImmutableArray<Diagnostic>
           GeneratorDiagnostics: ImmutableArray<Diagnostic>
+          Metrics: CompilerMetrics
           Findings: RuleFinding list }
 
     type private ReferenceInput =
@@ -372,6 +396,20 @@ module ProjectCompilation =
           Analyzers = List.distinct project.Analyzers
           AdditionalFiles = [ for path in project.AdditionalFiles -> path, read path ]
           EditorConfigs = [ for path in project.EditorConfigFiles -> path, read path ] }
+
+    let runGenerators (compilation: CSharpCompilation) (parse: CSharpParseOptions) additional optionsProvider driverOptions
+                      (generators: ISourceGenerator seq) =
+        let driver = CSharpGeneratorDriver.Create(generators, additional, parse, optionsProvider, driverOptions)
+        let mutable updated = null
+        let mutable diagnostics = ImmutableArray<Diagnostic>.Empty
+        let run = driver.RunGeneratorsAndUpdateCompilation(compilation, &updated, &diagnostics)
+        updated :?> CSharpCompilation, run.GetRunResult().Diagnostics.AddRange diagnostics
+
+    let generatorFailures diagnostics =
+        diagnostics |> Seq.filter (fun (diagnostic: Diagnostic) -> diagnostic.Severity >= DiagnosticSeverity.Warning) |> Seq.distinct
+
+    let parseErrors (compilation: CSharpCompilation) =
+        compilation.GetParseDiagnostics() |> Seq.filter (fun diagnostic -> diagnostic.Severity = DiagnosticSeverity.Error)
 
     let private buildProject (project: ProjectPlan) (input: CompilationInput) =
         let failures = ResizeArray<RuleFinding>()
@@ -435,12 +473,7 @@ module ProjectCompilation =
             if generators.Count = 0 then compilation, ImmutableArray<Diagnostic>.Empty
             else
                 let driverOptions = GeneratorDriverOptions(baseDirectory = input.GeneratorRoot)
-                let driver = CSharpGeneratorDriver.Create(generators, additional, parse, optionsProvider, driverOptions)
-                let mutable updated = null
-                let mutable diagnostics = ImmutableArray<Diagnostic>.Empty
-                let run = driver.RunGeneratorsAndUpdateCompilation(compilation, &updated, &diagnostics)
-                let raw = run.GetRunResult().Diagnostics
-                updated :?> CSharpCompilation, raw.AddRange diagnostics
+                runGenerators compilation parse additional optionsProvider driverOptions generators
         let final = generated.WithOptions options
         let diagnostics =
             if suppressors.Count = 0 then final.GetDiagnostics()
@@ -453,6 +486,9 @@ module ProjectCompilation =
           AdditionalFiles = additional
           Diagnostics = diagnostics
           GeneratorDiagnostics = generatorDiagnostics
+          Metrics = { Compile = project.CompileFiles.Length; Analyzers = input.Analyzers.Length
+                      Generators = generators.Count; GeneratedTrees = generated.SyntaxTrees.Length - trees.Count
+                      GeneratorDiagnostics = generatorDiagnostics |> Seq.distinct |> Seq.length }
           Findings = List.ofSeq failures }
 
     let private cachedProject project input =
@@ -518,7 +554,7 @@ module ProjectCompilation =
         for project in plan.Projects do
             for path, relative, _ in project.CompileFiles do diagnosticPaths.[path] <- relative
 
-        let emit (project: ProjectPlan) (diagnostic: Diagnostic) =
+        let emit rule (project: ProjectPlan) (diagnostic: Diagnostic) =
             let span = diagnostic.Location.GetLineSpan()
             let path =
                 if not span.IsValid || String.IsNullOrEmpty span.Path then
@@ -528,9 +564,11 @@ module ProjectCompilation =
                     | true, value -> value
                     | _ -> project.RelativePath
             findings.Add
-                { Rule = "SCAN.compilation-error"; Path = path; Line = RuleLocation.lineOfLocation diagnostic.Location
+                { Rule = rule; Path = path; Line = RuleLocation.lineOfLocation diagnostic.Location
                   Message = sprintf "%s: %s" diagnostic.Id (diagnostic.GetMessage()) }
 
+        let sourceLiteral = plan.Guard = "source-literal-guard"
+        let metrics = Dictionary<CSharpCompilation, CompilerMetrics>()
         let additionalFiles = Dictionary<CSharpCompilation, ImmutableArray<AdditionalText>>()
         let cells =
             plan.Projects
@@ -548,10 +586,20 @@ module ProjectCompilation =
                         results.Add(project, built.Compilation, built.Diagnostics)
                         if additionalFiles.TryAdd(built.Compilation, built.AdditionalFiles) then
                             findings.AddRange built.Findings
+                            let rule defaultRule = if sourceLiteral then defaultRule else "SCAN.compilation-error"
+                            let parsed =
+                                if sourceLiteral then
+                                    metrics.Add(built.Compilation, built.Metrics)
+                                    let errors = HashSet<Diagnostic>(parseErrors built.Compilation)
+                                    for diagnostic in errors do emit "SCAN.parse" project diagnostic
+                                    Some errors
+                                else None
                             for diagnostic in built.Diagnostics do
-                                if diagnostic.Severity = DiagnosticSeverity.Error || diagnostic.Id = "AD0001" || diagnostic.Id = "AD0002" then emit project diagnostic
-                            for diagnostic in built.GeneratorDiagnostics do
-                                if diagnostic.Severity >= DiagnosticSeverity.Warning then emit project diagnostic
+                                if (diagnostic.Severity = DiagnosticSeverity.Error || diagnostic.Id = "AD0001" || diagnostic.Id = "AD0002")
+                                   && not (parsed |> Option.exists (fun errors -> errors.Contains diagnostic)) then
+                                    emit (rule "SCAN.unbound") project diagnostic
+                            for diagnostic in generatorFailures built.GeneratorDiagnostics do
+                                emit (rule "SCAN.generator-failed") project diagnostic
                             for tree, model in built.OriginalTrees do
                                 match files.TryGetValue tree.FilePath with
                                 | true, file ->
@@ -569,7 +617,7 @@ module ProjectCompilation =
                         { Rule = "SCAN.host"; Path = file.RelativePath; Line = 0
                           Message = "no scanned project compiles this source in the build matrix" }
         { Projects = List.ofSeq results; Sources = List.ofSeq sources
-          AdditionalFiles = additionalFiles; Findings = List.ofSeq findings }
+          AdditionalFiles = additionalFiles; Metrics = metrics; Findings = List.ofSeq findings }
 
     let symbolFullName (symbol: ISymbol) = symbol.ToDisplayString(SymbolDisplayFormat.CSharpErrorMessageFormat)
 

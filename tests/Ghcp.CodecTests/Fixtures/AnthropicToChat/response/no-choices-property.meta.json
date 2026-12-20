@@ -1,0 +1,29 @@
+{
+  "oracleStatus": 200,
+  "expectedStatus": 500,
+  "oracleContentType": "text/event-stream",
+  "contentType": "application/json",
+  "upstreamContentType": "application/json",
+  "requestStream": false,
+  "upstreamStatus": 200,
+  "failureKind": null,
+  "deltas": [
+    {
+      "id": "messages-chat-no-choices",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "",
+          "value": {
+            "type": "error",
+            "error": {
+              "type": "error",
+              "message": "Upstream response contained no choices"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "effects": {}
+}

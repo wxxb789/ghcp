@@ -96,9 +96,9 @@ public sealed class ClaudeFamilyResolutionTests
                 catalogBRows++;
             }
 
-            string env = row.GetProperty("env").GetRawText();
-            envCase |= env.Contains("MODEL_FALLBACK_CLAUDE_HAIKU", StringComparison.Ordinal);
-            absentDefaultCase |= catalogName == "C" && row.GetProperty("ghcpRoute").GetString() == "pending-400";
+            JsonElement env = row.GetProperty("env");
+            envCase |= env.ValueKind == JsonValueKind.Object && env.TryGetProperty("MODEL_FALLBACK_CLAUDE_HAIKU", out _);
+            absentDefaultCase |= catalogName == "C" && row.GetProperty("ghcProxyPath").GetString() == "/chat/completions";
         }
 
         await Assert.That(catalogARows).IsGreaterThanOrEqualTo(17);
@@ -108,13 +108,15 @@ public sealed class ClaudeFamilyResolutionTests
         await Assert.That(ct.IsCancellationRequested).IsFalse();
     }
 
-    internal static async Task<ModelResolver> CreateResolverAsync(
+    internal static Task<ModelResolver> CreateResolverAsync(
         JsonElement fixtureRoot,
         string catalogName,
         JsonElement env,
-        CancellationToken ct)
+        CancellationToken ct) =>
+        CreateResolverAsync(fixtureRoot.GetProperty("catalogs").GetProperty(catalogName), env, ct);
+
+    internal static async Task<ModelResolver> CreateResolverAsync(JsonElement catalog, JsonElement env, CancellationToken ct)
     {
-        JsonElement catalog = fixtureRoot.GetProperty("catalogs").GetProperty(catalogName);
         string modelsJson = "{\"data\":" + catalog.GetRawText() + "}";
         var handler = new CatalogHttpHandler((_, _) => new HttpResponseMessage(HttpStatusCode.OK)
         {

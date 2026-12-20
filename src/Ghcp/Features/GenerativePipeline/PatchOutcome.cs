@@ -1,29 +1,13 @@
 using Ghcp.Kernel.Wire;
+using SelectedWire = Ghcp.Features.WireSelection.WireSelection;
 
 namespace Ghcp.Features.GenerativePipeline;
 
-/// <summary>The passthrough-patched result handed to the caller: rewritten request, upstream headers and effects.</summary>
-public sealed class PatchOutcome
+/// <summary>The wire selection, upstream headers, and effects; no data borrowed from the request lease escapes.</summary>
+public sealed record PatchOutcome(
+    IReadOnlyDictionary<string, string> Headers,
+    IReadOnlyList<string> Effects,
+    SelectedWire Selection)
 {
-    public PatchOutcome(
-        ReadOnlyMemory<byte> requestBody,
-        IReadOnlyDictionary<string, string> headers,
-        IReadOnlyList<string> effects,
-        PassthroughDecision decision = default)
-    {
-        RequestBody = requestBody;
-        Headers = headers;
-        Effects = effects;
-        Decision = decision;
-    }
-
-    public ReadOnlyMemory<byte> RequestBody { get; }
-
-    public IReadOnlyDictionary<string, string> Headers { get; }
-
-    public IReadOnlyList<string> Effects { get; }
-
-    public PassthroughDecision Decision { get; }
-
     public PatchTerminal Terminal { get; init; }
 }

@@ -1,0 +1,17 @@
+{
+  "oracleStatus": 502,
+  "expectedStatus": 502,
+  "oracleContentType": "application/json",
+  "contentType": "application/json",
+  "upstreamContentType": "application/json",
+  "requestStream": false,
+  "upstreamStatus": 200,
+  "failureKind": null,
+  "matrixRow": {
+    "table": "OpenAI Response -> Anthropic Response",
+    "row": "Malformed tool call JSON",
+    "outcome": "Unsupported"
+  },
+  "deltas": [],
+  "effects": {}
+}

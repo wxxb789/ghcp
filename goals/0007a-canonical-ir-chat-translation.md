@@ -674,14 +674,9 @@ that passes through `JSON.stringify` depends on JS serialization (section J.4).
          versions and paths, and the CI evidence records both paths per RID). `self-test` plants a wrong
          `RoslynTargetsPath` in the MSBuild JSON (pointing at another directory) and asserts
          `FAIL source-literal-guard.sdk-mismatch`.
-    - **`parsers-only` check.** `self-test` gains `PASS parsers-only.<file>` for every harness, test and tool file this
-      PR adds: F# files are parsed with the SDK's FSharp.Compiler.Service in the analyzer child
-      (`FSharpChecker.ParseFile`; no package) and fail on any
-      `open`/long identifier that resolves to `System.Text.RegularExpressions` or a `Process` start of `grep`/`git
-      grep`/`diff`; C# files are parsed with Roslyn and fail on any `IdentifierNameSyntax` `RegularExpressions`. Proven
-      against today: the Roslyn form finds exactly 7 `src` files and 2 `tests` files
-      (`UpstreamTrustWiringTests.cs`, `WinRtAbiTests.cs`) and 0 `tools` files on `a2763737`; only files new in this PR
-      are in scope, so the baseline is 0. A planted `Regex.IsMatch` in a temp copy asserts `FAIL`.
+    - **Parser rule on rebase.** Goal [0002d](0002d-parser-rule-security-guards.md) subsumes `parsers-only` with its
+      canonical `scrape-guard` for F# and `banned-api` for C#. Use the shared SDK analyzer host and its registered
+      `scrape.*` proofs. The guard must report no findings and no new or grown waivers.
     - **`source-literal-guard`** (`.harness/SourceLiteralGuard.fs` + `.harness/analyzers/*.fs`, group `guards`) builds
       one `CSharpCompilation` from the MSBuild-reported inputs (all `Compile` items including
       `Ghcp.GlobalUsings.g.cs`, all `ReferencePathWithRefAssemblies`, `DefineConstants`, `Features`,
@@ -825,9 +820,9 @@ that passes through `JSON.stringify` depends on JS serialization (section J.4).
 > - Console text is never parsed.
 
 > **Self-test results (R-SELFTEST).** `dotnet fsi build.fsx self-test --json <path>` writes
-> `{schema:1, cases:[{name, status}]}`, with `status` one of `pass|fail|not-run`. The goal adds the option; 0002d-2's
-> `--results <path>` supersedes it.
-> - Each named case is checked by parsing that file with STJ: the case exists and `status = "pass"`.
+> the canonical 0002d `{schema:1, cases:[{name, passed, ...}]}`. The guards job records the SHA-256 of those
+> exact bytes in `selftest.ci-run.json` with the code commit, workflow run, and attempt.
+> - Each named case is checked by parsing the digest-verified JSON with STJ: the case exists and `passed = true`.
 > - A `--filter` that matches zero cases exits 1.
 > - Must-fail: on `main` (`a2763737`), `self-test --filter no-such-case` exits 0; on this goal's head it exits 1.
 
@@ -945,9 +940,7 @@ that passes through `JSON.stringify` depends on JS serialization (section J.4).
    - `.empty-scope`, `.parse`, `.roslyn-behind`, `.unbound`, `.generator-failed`, `.sdk-mismatch`;
    - `number-format.<form>` for `sb.Append(d)`, `$"{d}"` and `"x" + d`;
    - `adapter-count.second-adapter`;
-   - `parsers-only.<file>` for every added or modified harness, test and tool file, plus `parsers-only.planted-regex`
-     and `parsers-only.planted-regex-modified` (a regex inserted into a new member of an existing `.harness/*.fs`
-     file in a temp copy, expecting `FAIL`);
+   - `scrape.waiver-grew` (extra banned use in an existing waived file) and `scrape.primitive-body-seed`;
    - `evidence-clauses.path-outside` (item 6);
    - `self-test.zero-match` (a zero-match filter exits 1).
 
@@ -958,22 +951,14 @@ that passes through `JSON.stringify` depends on JS serialization (section J.4).
      `test-timeout`;
    - `.comment`, `.identifier`, `.empty-scope`, `.parse`, `.roslyn-behind`, `.unbound`, `.generator-failed`,
      `.sdk-mismatch` and `.clean`;
-   - the three `number-format.<form>` names, `adapter-count.second-adapter`, `parsers-only.planted-regex`,
-     `parsers-only.planted-regex-modified`, `test-timeout.planted-missing`, `.planted-over`, `.planted-sleep`,
+   - the three `number-format.<form>` names, `adapter-count.second-adapter`, `scrape.waiver-grew`,
+     `scrape.primitive-body-seed`, `test-timeout.planted-missing`, `.planted-over`, `.planted-sleep`,
      `.planted-delay-exempt`, `test-timeout.docs-only`, `test-timeout.allowlist-grow`, `test-timeout.baseline-bootstrap`,
      `test-timeout.baseline-readded`,
      `evidence-clauses.path-outside` and `self-test.zero-match`.
 
-   For `parsers-only.<file>`, the expected file set is `git diff --name-only -z --diff-filter=AM <merge-base> C`
-   (NUL-split), restricted to `.harness/`, `tests/` and `tools/`; it is never taken from the harness registry.
-   - Added files are checked whole.
-   - For a **modified** file, the check covers the members it adds or changes. FCS and Roslyn compare the member set
-     at `<merge-base>` with `C`, and only new or changed members are checked.
-   - Existing regex use in untouched members of existing guards is exempt: it is the follow-up named under
-     "Design-doc edits". 0007b uses the same rule.
-
-   `SelfTestCoverageTests` (CodecTests, STJ) asserts that every literal name and every derived `parsers-only` name is
-   present with `pass` in the `selftest.json` from the CI run of commit `C` (item 6). The check is the literal list
+   `SelfTestCoverageTests` (CodecTests, STJ) asserts that every literal name is present with `passed = true` in the
+   `selftest.json` from the CI run of commit `C` (item 6). The check is the literal list
    being a subset of the results. Mutation row: removing one rule from `source-literal-rules.json` makes the test fail.
 
    `self-test --list-expected` may exist only as a cross-check. No `corpus-guard.*` case exists in this goal.
@@ -1024,8 +1009,8 @@ that passes through `JSON.stringify` depends on JS serialization (section J.4).
        implemented wire.
      - The self-test case `adapter-count.second-adapter` (item 2) plants a second adapter.
    - **Smoke.**
-     - `dotnet fsi build.fsx smoke --json <path>` exits 0 on every tier-1 RID. The goal adds `--json` with the
-       R-SELFTEST shape.
+     - `dotnet fsi build.fsx smoke --json <path>` exits 0 on every tier-1 RID. It writes the same JSON shape as
+       `smoke --json` on stdout: `{schema_version, ok, checks:[{name, status, detail}]}`.
      - The parsed file has these cases at `pass`:
        - every name in `docs/evidence/0007a-canonical-ir-chat-translation/smoke-expected.json`. That contract literal
          is committed by hand: it holds the exact smoke case names of the `a2763737` case table in
@@ -1067,7 +1052,7 @@ that passes through `JSON.stringify` depends on JS serialization (section J.4).
    | Lease | early dispose -> `ObjectDisposedException` from `ConversationText` read (Release and AOT); dispose once after commit; no handler rents | generation check removed; double dispose; handler still owns buffer |
    | Fidelity lists | completeness; each semantic entry 400 + 0 calls; each ignored entry counted | field silently dropped; semantic entry ignored |
    | Synthetic corpus | every synthetic case vs its ghc-proxy oracle; layout (synthetic only, `source` label) | corpus oracle byte edited; `source` label removed from one `meta.json`; a file planted under `messages/claude-code/` |
-   | Analyzer guards (J.10) | each `source-literal-guard` rule vs its baseline and a planted hit; comment/identifier non-findings; empty scope; parse, roslyn-behind, unbound and generator-failure plants; each `number-format` form; `parsers-only` planted regex; `adapter-count` planted second adapter | rule matches text instead of syntax (comment plant fails); empty-scope check removed (vacuous pathspec passes); `adapter-count` off by one; unbound node skipped instead of reported; generators not run (bind errors reappear); interpolation form dropped from `number-format` |
+   | Analyzer guards (J.10) | each `source-literal-guard` rule vs its baseline and a planted hit; comment/identifier non-findings; empty scope; parse, roslyn-behind, unbound and generator-failure plants; each `number-format` form; `scrape-guard` waiver-growth plant; `adapter-count` planted second adapter | rule matches text instead of syntax (comment plant fails); empty-scope check removed (vacuous pathspec passes); `adapter-count` off by one; unbound node skipped instead of reported; generators not run (bind errors reappear); interpolation form dropped from `number-format` |
    | Oracle provenance | each tree vs manifests; each generator | one oracle byte edited by hand (sha mismatch); a generator whose ghc-proxy import is removed; a fixture not named in any manifest |
    | JS serializer (J.4) | number table; key-order table; surrogates | `"R"` used for integers; integer-like keys not hoisted; exponent written `E+`/`e-07` |
    | Harness clauses | zero-match self-test filter; count below threshold; TRX with `@failed` > 0; evidence path outside the allowed set; threshold literals; self-test literal list | zero-match filter exits 0; `trx-counts` threshold compare inverted; `@failed` ignored; `evidence-clauses --verify` path check removed; a threshold lowered in `count-thresholds.json`; one rule removed from `source-literal-rules.json` (`SelfTestCoverageTests` red); `test-timeout` rule removed (plant passes); `parsers-only` skips modified files (modified plant passes); baseline subset check removed (grow plant passes); bootstrap re-run skipped (bootstrap plant passes); adding-commit subject check removed (readded plant passes); one finding kind dropped (its `planted-*` case passes); `test-timeout` scope narrowed to added files (docs-only plant goes red) |
@@ -1226,7 +1211,7 @@ that passes through `JSON.stringify` depends on JS serialization (section J.4).
     `self-test --json|--list-expected`, `smoke --json`.
   - `source-literal-guard` in the guard list, with its child-process analyzer hosting.
   - `harness-compile` covers `.harness/analyzers/Ghcp.HarnessAnalyzers.fsproj`.
-  - `parsers-only` self-test cases and the parsers-only rule (J.10) for new automation.
+  - The 0002d parser rule applies to new automation; its `scrape-guard` subsumes `parsers-only`.
   - CI test steps publish TRX and `selftest.json`.
   - No corpus rows (0007b).
 - **aot-and-dependencies.md.**

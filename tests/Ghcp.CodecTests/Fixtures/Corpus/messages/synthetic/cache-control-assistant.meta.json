@@ -1,0 +1,29 @@
+{
+  "source": "synthetic",
+  "oracleStatus": 200,
+  "expectedStatus": 200,
+  "upstreamCalls": 1,
+  "deltas": [
+    {
+      "id": "chat-token-field",
+      "patch": [
+        {
+          "op": "remove",
+          "path": "/max_tokens"
+        },
+        {
+          "op": "add",
+          "path": "/max_completion_tokens",
+          "value": 32
+        }
+      ]
+    }
+  ],
+  "effects": {
+    "lossy_field_ignored:messages[*].content[*].cache_control": 8,
+    "lossy_field_ignored:messages[*].content[*].server_name": 1,
+    "lossy_thinking_omitted_from_prompt": 2,
+    "lossy_server_tool_result_stringified": 1
+  },
+  "acceptToolReference": false
+}

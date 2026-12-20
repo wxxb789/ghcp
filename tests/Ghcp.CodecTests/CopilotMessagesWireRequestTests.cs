@@ -20,7 +20,7 @@ public sealed class CopilotMessagesWireRequestTests
         "messages-duplicate-keys",
         "messages-invalid-utf8",
         "messages-content-type",
-        "messages-non-native-pending",
+        "messages-responses-pending",
         "messages-response-bytes",
         "messages-sse-multiline",
         "messages-family-native",

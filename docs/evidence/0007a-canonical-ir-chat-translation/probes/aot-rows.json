@@ -1,0 +1,13 @@
+[
+  "BenchmarkDotNet",
+  "Microsoft.AspNetCore.App",
+  "Microsoft.AspNetCore.TestHost",
+  "Microsoft.Extensions.TimeProvider.Testing",
+  "Microsoft.ML.Tokenizers",
+  "Microsoft.ML.Tokenizers.Data.Cl100kBase",
+  "Microsoft.ML.Tokenizers.Data.O200kBase",
+  "System.CommandLine",
+  "System.Security.Cryptography.ProtectedData",
+  "TUnit",
+  "TUnit.Core"
+]

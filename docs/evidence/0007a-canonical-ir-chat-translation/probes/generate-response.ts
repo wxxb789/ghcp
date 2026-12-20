@@ -1,0 +1,137 @@
+import { MIMEType } from 'node:util'
+import { oracle, requestFixtures } from './oracle-run'
+import { baseline, finiteReply, jsonType, replacement, responseTable, row, serverHarness, sseType, streamTable } from './reference-server'
+import type { MatrixRow } from './reference-server'
+
+const run = oracle(import.meta.url)
+// The reference location is configurable; load it only after entering the sandbox.
+const { createServer } = await import(run.ghcProxy('src/server.ts'))
+const { createMessagesViaChatCompletionsStrategy } = await import(run.ghcProxy('src/routes/messages/strategies/chat-completions.ts'))
+const { AnthropicMessagesAdapter } = await import(run.ghcProxy('src/adapters/anthropic-messages-adapter.ts'))
+const { runStrategy } = await import(run.ghcProxy('src/lib/execution-strategy.ts'))
+const { events } = await import(run.module('fetch-event-stream'))
+const exchange = await serverHarness(run, () => createServer({ logRequests: false }))
+
+const choice = (content: unknown, finish_reason: string | null = 'stop', extras: object = {}, index = 0) => ({ index, message: { role: 'assistant', content, ...extras }, finish_reason })
+const reply = (choices: object[], usage?: object) => ({ ...finiteReply, choices, usage })
+const usage = (prompt_tokens: number, completion_tokens: number, cached_tokens?: number) => ({ prompt_tokens, completion_tokens, ...(cached_tokens === undefined ? {} : { prompt_tokens_details: { cached_tokens } }) })
+const tool = (args: string) => ({ id: 'tool-1', type: 'function', function: { name: 'lookup', arguments: args } })
+const call = (args: string) => ({ tool_calls: [tool(args)] })
+const image = (url: string) => [{ type: 'image_url', image_url: { url } }]
+const frame = (value: unknown) => `data: ${JSON.stringify(value)}\n\n`
+const done = 'data: [DONE]\n\n'
+const delta = (delta: object, finish_reason: string | null = null, index = 0) => ({ index, delta, finish_reason })
+const chunk = (choices: object[], usage?: object) => frame({ id: 'chatcmpl-fixture', model: 'fixture-upstream', choices, usage })
+const toolDelta = (index: number, args?: string, id?: string, name?: string) => delta({ tool_calls: [{ index, id, type: 'function', function: { name, arguments: args } }] })
+
+type Options = {
+  matrixRow?: MatrixRow, effects?: Record<string, number>, failureKind?: 'exception' | 'timeout' | 'client-abort',
+  upstreamStatus?: number, expectedStatus?: number, requestStream?: boolean, defaultStop?: boolean,
+}
+function normalized(type: string | null) {
+  if (type === null) return null
+  const mediaType = new MIMEType(type)
+  return mediaType.essence
+}
+
+// Use the strategy runner directly for read failures so the failure happens only after the supplied frames have been consumed.
+async function failedStream(wire: string, failure: NonNullable<Options['failureKind']>) {
+  const client = new AbortController()
+  const upstream = new AbortController()
+  async function* input() {
+    yield* events(new Response(wire, { headers: { 'content-type': sseType } }))
+    if (failure === 'client-abort') client.abort()
+    throw failure === 'timeout' ? new DOMException('fixture timeout', 'TimeoutError') : new Error('fixture read failure')
+  }
+  const adapter = new AnthropicMessagesAdapter()
+  const plan = adapter.toCapiPlan({ ...baseline, stream: true })
+  const strategy = createMessagesViaChatCompletionsStrategy({ createChatCompletions: async () => input() }, adapter, plan, upstream.signal)
+  const result = await runStrategy(strategy, { signal: upstream.signal, clientSignal: client.signal, cleanup() {} })
+  if (result.kind !== 'stream') throw new Error('Stream was not recognized')
+  let body = ''
+  for await (const event of result.generator) body += `event: ${event.event}\ndata: ${event.data}\n\n`
+  return { status: 200, contentType: sseType, body }
+}
+
+async function save(name: string, wire: string, upstreamContentType: string, options: Options = {}) {
+  const requestStream = options.requestStream ?? upstreamContentType === sseType
+  const outcome = options.failureKind
+    ? await failedStream(wire, options.failureKind)
+    : await exchange({ ...baseline, stream: requestStream }, {
+        upstream: () => new Response(wire, { status: options.upstreamStatus ?? 200, headers: { 'content-type': upstreamContentType } }),
+      })
+  const oracleContentType = normalized(outcome.contentType)
+  const base = `${requestFixtures}/response/${name}`
+  const expectedStatus = options.expectedStatus ?? outcome.status
+  const expectedContentType = name === 'no-choices-property' ? jsonType : oracleContentType
+  const expectedBody = name === 'no-choices-property'
+    ? { type: 'error', error: { type: 'error', message: 'Upstream response contained no choices' } }
+    : undefined
+  const deltas = expectedBody === undefined ? [] : [replacement('messages-chat-no-choices', expectedBody)]
+  const extension = (contentType: string | null) => contentType === jsonType ? 'json' : 'sse'
+  run.write(`${base}.upstream.${extension(upstreamContentType)}`, wire)
+  run.write(`${base}.oracle.${extension(oracleContentType)}`, outcome.body)
+  run.write(`${base}.client.${extension(expectedContentType)}`, expectedBody === undefined ? outcome.body : JSON.stringify(expectedBody))
+  run.json(`${base}.meta.json`, {
+    oracleStatus: outcome.status, expectedStatus, oracleContentType, contentType: expectedContentType,
+    upstreamContentType, requestStream, upstreamStatus: options.upstreamStatus ?? 200,
+    failureKind: options.failureKind ?? null, matrixRow: options.matrixRow, deltas,
+    effects: { ...(options.defaultStop ? { lossy_missing_finish_defaulted: 1 } : {}), ...options.effects },
+  })
+}
+
+function response(name: string, value: unknown, options?: Options) { return save(name, JSON.stringify(value), jsonType, options) }
+function stream(name: string, wire: string, options?: Options) { return save(name, wire, sseType, options) }
+const responseRow = (feature: string, outcome: 'Exact' | 'Lossy' | 'Unsupported' = 'Exact') => row(responseTable, feature, outcome)
+const streamRow = (feature: string, outcome: 'Exact' | 'Lossy' | 'Unsupported' = 'Exact') => row(streamTable, feature, outcome)
+
+await response('text-response', reply([choice('The answer')]), { matrixRow: responseRow('Single-choice text response') })
+await response('full-message', reply([choice('Result', 'tool_calls', { reasoning_text: 'private analysis', ...call('{"query":"fixture"}') })], usage(14, 8, 3)), { matrixRow: responseRow('Single-choice tool call response') })
+await response('lowest-choice-wins', reply([choice('later', 'stop', {}, 7), choice('earlier', 'length', {}, 2)]), { matrixRow: responseRow('Multiple choices', 'Lossy'), effects: { lossy_multiple_choices_ignored: 1 } })
+await response('empty-text', reply([choice('')]))
+await response('null-content', reply([choice(null)]))
+await response('bad-tool-arguments', reply([choice(null, 'tool_calls', call('{broken'))]), { matrixRow: responseRow('Malformed tool call JSON', 'Unsupported') })
+await response('empty-tool-arguments', reply([choice(null, 'tool_calls', call(''))]))
+await response('array-tool-arguments', reply([choice(null, 'tool_calls', call('[1]'))]))
+await response('js-tool-arguments', reply([choice(null, 'tool_calls', call('{"b":1E2,"2":2,"1":3,"zero":-0,"sub":5e-7,"long":12345678901234567,"surrogate":"\\ud800","raw":"\u2028\u2029"}'))]))
+await response('data-image', reply([choice([{ type: 'text', text: 'caption' }, ...image('data:image/png;base64,iVBORw0KGgo=')])]))
+await response('http-image', reply([choice(image('https://example.invalid/image'))]))
+await response('unsupported-image-media-type', reply([choice(image('data:image/svg+xml;base64,YQ=='))]))
+await response('zero-choices', reply([]))
+await response('no-choices-property', { id: 'bad-upstream' }, { expectedStatus: 500 })
+await response('stop-refusal', reply([choice('filtered', 'content_filter')]), { matrixRow: responseRow('finish_reason: content_filter', 'Lossy'), effects: { lossy_content_filter_mapped_to_refusal: 1 } })
+await response('stop-length', reply([choice('limit', 'length')]))
+await response('stop-null', reply([choice('unfinished', null)]))
+await response('stop-unmapped', reply([choice('other', 'novel_reason')]))
+await response('usage-cached', reply([choice('cache hit')], usage(11, 3, 5)), { matrixRow: responseRow('usage.cached_tokens') })
+await response('usage-zero-cache', reply([choice('no hit')], usage(11, 3, 0)))
+await response('usage-without-cache-field', reply([choice('not reported')], usage(11, 3)))
+await response('usage-missing', reply([choice('not reported')]), { matrixRow: responseRow('Missing usage') })
+await response('upstream-non-2xx', { error: { type: 'rate_limit_error', message: 'fixture upstream rejected' } }, { upstreamStatus: 400, requestStream: true })
+
+await stream('stream-text', chunk([delta({ content: 'first' })]) + chunk([delta({ content: ' second' }, 'stop')]) + done, { matrixRow: streamRow('Text deltas') })
+await stream('stream-thinking-before-text', chunk([delta({ reasoning_text: 'thinking', content: 'reply' }, 'stop')]) + done, { matrixRow: streamRow('Thinking deltas') })
+await stream('stream-tool-args-before-id', chunk([toolDelta(0, '{"x":')]) + chunk([toolDelta(0, ' 4', 'call-1')]) + chunk([toolDelta(0, '}', undefined, 'lookup')]) + chunk([delta({}, 'tool_calls')]) + done, { matrixRow: streamRow('Sequential tool call deltas') })
+await stream('stream-parallel-lanes', chunk([toolDelta(1, '{', 'call-b', 'second')]) + chunk([toolDelta(0, '{', 'call-a', 'first')]) + chunk([delta({ tool_calls: [{ index: 0, function: { arguments: '"a":1}' } }, { index: 1, function: { arguments: '"b":2}' } }] }, 'tool_calls')]) + done, { matrixRow: streamRow('Interleaved tool call deltas across indexes') })
+await stream('stream-text-after-tool', chunk([delta({ content: 'before' })]) + chunk([toolDelta(0, '{}', 'call-1', 'lookup')]) + chunk([delta({ content: 'after' })]) + chunk([toolDelta(1, '{}', 'call-2', 'echo')]) + done, { defaultStop: true })
+await stream('stream-lane-never-started', chunk([toolDelta(0, '{', 'call-1')]) + chunk([delta({ content: 'continue' })]) + done, { defaultStop: true })
+await stream('stream-usage-only-first', chunk([], usage(91, 4, 17)) + chunk([delta({ content: 'first' })]) + done, { defaultStop: true })
+await stream('stream-first-and-trailing-usage', chunk([delta({ content: 'text' }, 'stop')], usage(91, 17, 7)) + chunk([], usage(93, 18, 8)) + done)
+await stream('stream-lowest-choice', chunk([delta({ content: 'later' }, 'length', 5), delta({ content: 'earlier' }, 'stop', 2)]) + done, { effects: { lossy_multiple_choices_ignored: 1 } })
+await stream('stream-after-finish', chunk([delta({ content: 'before' }, 'stop')]) + chunk([delta({ content: 'after' })]) + done)
+await stream('stream-done-only', done)
+await stream('stream-eof', chunk([delta({ content: 'ends on EOF' }, 'length')]))
+await stream('stream-default-stop', chunk([delta({ content: 'default' })]) + done, { matrixRow: streamRow('[DONE] without final finish chunk', 'Lossy'), defaultStop: true })
+await stream('stream-unknown-finish', chunk([delta({ content: 'other' }, 'other')]) + done)
+await stream('stream-mid-error', chunk([delta({ content: 'partial' })]), { failureKind: 'exception' })
+await stream('stream-timeout', chunk([delta({ content: 'partial' })]), { failureKind: 'timeout' })
+await stream('stream-client-abort', chunk([delta({ content: 'partial' })]), { failureKind: 'client-abort' })
+await stream('stream-bad-json', chunk([delta({ content: 'partial' })]) + 'data: broken\n\n' + done)
+await stream('stream-metadata', ': ignore\nid: 4\nevent: update\n' + chunk([delta({ content: 'text' })]) + 'retry: 12\n\n' + done, { defaultStop: true })
+await stream('stream-crlf', (chunk([delta({ content: 'text' })]) + done).replaceAll('\n', '\r\n'), { defaultStop: true })
+await stream('stream-content-after-done-ignored', chunk([delta({ content: 'included' })]) + done + chunk([delta({ content: 'ignored' })]), { defaultStop: true })
+await stream('stream-js-whitespace-done', chunk([delta({ content: 'included' })]) + 'data:\u00a0[DONE]\n\n' + chunk([delta({ content: 'ignored' })]), { defaultStop: true })
+await stream('conversation-text-escapes', chunk([delta({ reasoning_text: '\uD800\u0001', content: 'caf\u00e9 🚀 " \\ \u2028\u2029' })]) + chunk([toolDelta(3, '{"s":"\\ud800"}', 'call-1', 'lookup')]) + done, { defaultStop: true })
+await stream('stream-content-filter', chunk([delta({ content: 'partial' }, 'content_filter')]) + done, { effects: { lossy_content_filter_mapped_to_refusal: 1 } })
+await response('stream-json-body', finiteReply, { requestStream: true })
+run.finish()

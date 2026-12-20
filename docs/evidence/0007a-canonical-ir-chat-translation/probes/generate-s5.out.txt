@@ -1,0 +1,6 @@
+wrote bench/scenarios/s5/request.json
+wrote bench/scenarios/s5/response.sse
+wrote bench/scenarios/s5/client.messages.sse
+wrote bench/scenarios/s5/upstream.chat.oracle.json
+wrote bench/scenarios/s5/upstream.chat.json
+wrote bench/scenarios/s5/upstream.chat.meta.json

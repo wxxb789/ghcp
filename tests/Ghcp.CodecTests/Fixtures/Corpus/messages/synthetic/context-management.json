@@ -1,0 +1,17 @@
+{
+  "model": "claude-sonnet-5",
+  "max_tokens": 32,
+  "messages": [
+    {
+      "role": "user",
+      "content": "hello"
+    }
+  ],
+  "context_management": {
+    "edits": [
+      {
+        "type": "fixture"
+      }
+    ]
+  }
+}

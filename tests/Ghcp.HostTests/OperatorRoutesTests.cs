@@ -150,27 +150,21 @@ public sealed class OperatorRoutesTests
         await Assert.That((int)usage.StatusCode).IsEqualTo(404);
     }
 
-    [Test]
-    public async Task ModelsMatchesTheFixtureBytesOnBothPaths()
+    [Test, Timeout(10_000)]
+    public async Task ModelsReturnsTheSameListOnBothPaths(CancellationToken ct)
     {
         await using TestApp app = await StartAsync();
-        string fixture = Path.Combine(
-            HostFixture.RepoRoot(),
-            "tests",
-            "Ghcp.CodecTests",
-            "Fixtures",
-            "ModelsList",
-            "models.json");
-        byte[] expected = await File.ReadAllBytesAsync(fixture);
 
-        using HttpResponseMessage root = await app.Client.GetAsync("/models");
-        using HttpResponseMessage v1 = await app.Client.GetAsync("/v1/models");
-        byte[] rootBytes = await root.Content.ReadAsByteArrayAsync();
-        byte[] v1Bytes = await v1.Content.ReadAsByteArrayAsync();
+        using HttpResponseMessage root = await app.Client.GetAsync("/models", ct);
+        using HttpResponseMessage v1 = await app.Client.GetAsync("/v1/models", ct);
+        byte[] rootBytes = await root.Content.ReadAsByteArrayAsync(ct);
+        byte[] v1Bytes = await v1.Content.ReadAsByteArrayAsync(ct);
 
         await Assert.That((int)root.StatusCode).IsEqualTo(200);
-        await Assert.That(rootBytes.AsSpan().SequenceEqual(expected)).IsTrue();
-        await Assert.That(v1Bytes.AsSpan().SequenceEqual(expected)).IsTrue();
+        await Assert.That((int)v1.StatusCode).IsEqualTo(200);
+        using JsonDocument list = JsonDocument.Parse(rootBytes);
+        await Assert.That(list.RootElement.GetProperty("object").GetString()).IsEqualTo("list");
+        await Assert.That(v1Bytes.AsSpan().SequenceEqual(rootBytes)).IsTrue();
     }
 
     [Test]

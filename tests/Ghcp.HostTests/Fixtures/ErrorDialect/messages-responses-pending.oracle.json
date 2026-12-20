@@ -1,0 +1,7 @@
+{
+  "status": 200,
+  "contentType": "application/json",
+  "headers": {},
+  "body": "{\"id\":\"resp-fixture\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[],\"model\":\"mock-responses-only\",\"stop_reason\":\"end_turn\",\"stop_sequence\":null,\"usage\":{\"input_tokens\":0,\"output_tokens\":0}}",
+  "deltas": []
+}

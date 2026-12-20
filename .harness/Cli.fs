@@ -16,7 +16,7 @@ module Cli =
         | TestCommand of filter: string option * aot: bool
         | TestEgressCommand of expectDenied: bool
         | PublishCommand of rid: string option
-        | SmokeCommand of rid: string option * reusePublished: bool * asJson: bool
+        | SmokeCommand of rid: string option * reusePublished: bool * json: string option option
         | MockCommand of arguments: string list
         | GateCommand of group: string option * json: string option option * reusePublished: bool
         | ListCommand of asJson: bool
@@ -27,6 +27,12 @@ module Cli =
         | HarnessCompileCommand
         | SecretsCommand
         | SelfTestCommand of filter: string option * json: string option option
+        | ListExpectedSelfTestsCommand
+        | WriteIrUnionsCommand
+        | OracleRegenCommand
+        | EvidenceClausesCommand of trxDirectory: string
+        | VerifyEvidenceClausesCommand
+        | TrxCountsCommand of trxDirectory: string * thresholdsPath: string * outputPath: string
         | ScanHostCommand of json: string option
         | ScrapeBaselineCommand
         | ScanParityCommand of oldPath: string * newPath: string * reconciliation: string option * oldRoot: string option * json: string option
@@ -43,7 +49,7 @@ module Cli =
         writer.WriteLine "  dotnet fsi build.fsx -- test [--aot] [--filter <expr>]"
         writer.WriteLine "  dotnet fsi build.fsx -- test-egress [--expect-denied]"
         writer.WriteLine "  dotnet fsi build.fsx -- publish [--rid <rid>]"
-        writer.WriteLine "  dotnet fsi build.fsx -- smoke [--rid <rid>] [--no-publish] [--json]"
+        writer.WriteLine "  dotnet fsi build.fsx -- smoke [--rid <rid>] [--no-publish] [--json [<path>]]"
         writer.WriteLine "  dotnet fsi build.fsx -- mock [mock options]"
         writer.WriteLine "  dotnet fsi build.fsx -- <guard>: loc-guard | naming-guard | platform-guard | slice-deps-guard |"
         writer.WriteLine "                          workflow-guard | filetype-guard | lockfile-guard | secret-log-guard | trust-guard"
@@ -54,6 +60,9 @@ module Cli =
         writer.WriteLine "  dotnet fsi build.fsx -- scrape-guard [--baseline | --json [<path>]]"
         writer.WriteLine "  dotnet fsi build.fsx -- scan-parity --old <json> --new <json> [--reconcile <json>] [--old-root <dir>] [--json <path>]"
         writer.WriteLine "  dotnet fsi build.fsx -- format | harness-compile | secrets | self-test [--filter <case>] [--json [<path>]]"
+        writer.WriteLine "  dotnet fsi build.fsx -- self-test --list-expected | source-literal-guard [--write-unions]"
+        writer.WriteLine "  dotnet fsi build.fsx -- oracle-regen --check | evidence-clauses (--trx <dir> | --verify)"
+        writer.WriteLine "  dotnet fsi build.fsx -- trx-counts --trx <dir> --thresholds <path> --out <path>"
         writer.WriteLine "  dotnet fsi build.fsx -- bench macro [--scenario S1] [--target ghcp,direct] [--concurrency 1] [--requests N] [--warmup N] [--repetitions N] [--no-publish]"
         writer.WriteLine "  dotnet fsi build.fsx -- bench micro [--filter <glob>] [--job dry|short|default]"
         writer.WriteLine "  dotnet fsi build.fsx -- bench compare <before.json> <after.json>"
@@ -172,9 +181,24 @@ module Cli =
         | Ok values -> Ok(TestEgressCommand(flag "--expect-denied" values))
 
     let private parseSmoke (arguments: string list) : Result<Command, string> =
-        match parseOptions [ [ "--rid" ], true; [ "--no-publish" ], false; [ "--json" ], false ] arguments with
-        | Error message -> Error message
-        | Ok values -> Ok(SmokeCommand(find "--rid" values, flag "--no-publish" values, flag "--json" values))
+        let rec options rid json reuse = function
+            | "--rid" :: value :: tail when not (String.IsNullOrWhiteSpace value) -> options (Some value) json reuse tail
+            | ["--rid"] -> Error "missing value for --rid"
+            | "--no-publish" :: tail -> options rid json true tail
+            | "--json" :: _ when Option.isSome json -> Error "--json may only appear once"
+            | "--json" :: ("--rid" | "--no-publish") :: _ as args -> options rid (Some None) reuse args.Tail
+            | "--json" :: value :: tail when not (String.IsNullOrWhiteSpace value) -> options rid (Some(Some value)) reuse tail
+            | ["--json"] -> options rid (Some None) reuse []
+            | unknown :: _ -> Error("unknown option: " + unknown)
+            | [] -> Ok(SmokeCommand(rid, reuse, json))
+        options None None false arguments
+
+    let private parseTrxCounts arguments =
+        parseOptions [ [ "--trx" ], true; [ "--thresholds" ], true; [ "--out" ], true ] arguments
+        |> Result.bind (fun values ->
+            match find "--trx" values, find "--thresholds" values, find "--out" values with
+            | Some directory, Some thresholds, Some output -> Ok(TrxCountsCommand(directory, thresholds, output))
+            | _ -> Error "trx-counts requires --trx <dir>, --thresholds <path> and --out <path>")
 
     let private parseBenchMacro (arguments: string list) : Result<Command, string> =
         let specs =
@@ -349,7 +373,7 @@ module Cli =
                 Console.Error.WriteLine("publish failed: " + ex.Message)
                 1
 
-    let private runSmoke (root: string) (rid: string option) (reusePublished: bool) (asJson: bool) : int =
+    let private runSmoke (root: string) (rid: string option) (reusePublished: bool) json : int =
         match validateRid rid with
         | Error message ->
             Console.Error.WriteLine("error: " + message)
@@ -359,9 +383,9 @@ module Cli =
                 let captureRun = MockCaptures.createRun root
                 let cases = Smoke.run root resolvedRid reusePublished (MockCaptures.smokeDirectory captureRun)
 
-                if asJson then
-                    Console.Out.WriteLine(SmokeSupport.formatJson cases)
-                else
+                match json with
+                | Some path -> GuardRegistry.writeJson root path (SmokeSupport.formatJson cases)
+                | None ->
                     for case in cases do
                         Console.Out.WriteLine(
                             sprintf "%s %s (%s)" (if case.Passed then "PASS" else "FAIL") case.Name case.Detail
@@ -447,27 +471,6 @@ module Cli =
         with ex ->
             Console.Error.WriteLine("bench compare failed: " + ex.Message)
             2
-
-    let private selfTestJson (results: SelfTest.SelfTestResult list) : string =
-        HostJson.encode (fun writer ->
-            writer.WriteStartObject()
-            writer.WriteNumber("schema", 1)
-            writer.WriteStartArray("cases")
-
-            for result in results do
-                writer.WriteStartObject()
-                writer.WriteString("name", result.Case)
-                writer.WriteBoolean("passed", result.Passed)
-                writer.WriteString("rule", result.Rule)
-                writer.WriteNumber("ms", result.Ms)
-                writer.WriteStartArray("rules")
-                for rule in result.Rules do writer.WriteStringValue rule
-                writer.WriteEndArray()
-                writer.WriteString("detail", result.Detail)
-                writer.WriteEndObject()
-
-            writer.WriteEndArray()
-            writer.WriteEndObject())
 
     let private runScanHost (root: string) (jsonPath: string option) : int =
         let findings, host = AnalyzerHost.scanHost root
@@ -555,16 +558,15 @@ module Cli =
         | TestCommand(testFilter, aot) -> runTests root testFilter aot
         | TestEgressCommand expectDenied -> runTestEgress root expectDenied
         | PublishCommand rid -> runPublish root rid
-        | SmokeCommand(rid, reusePublished, asJson) -> runSmoke root rid reusePublished asJson
+        | SmokeCommand(rid, reusePublished, json) -> runSmoke root rid reusePublished json
         | MockCommand arguments -> runMock root arguments
         | GuardCommand(name, json) ->
-            let findings = GuardRegistry.scan root name
+            let findings, summary = GuardRegistry.evaluate root name
             match json with
             | Some path ->
                 GuardRegistry.writeJson root path (GuardRegistry.formatJson findings)
                 if findings.IsEmpty then 0 else 1
             | None ->
-                let summary = GuardRegistry.summary root name
                 let code = findings |> List.map GuardRegistry.format |> reportFindings (name.ToUpperInvariant ())
                 if summary <> "" then Console.Out.WriteLine("  " + summary)
                 code
@@ -611,7 +613,7 @@ module Cli =
         | SelfTestCommand(filter, jsonPath) ->
             let results = SelfTest.runFiltered root splitList filter
 
-            jsonPath |> Option.iter (fun path -> GuardRegistry.writeJson root path (selfTestJson results))
+            jsonPath |> Option.iter (fun path -> GuardRegistry.writeJson root path (SelfTest.formatJson results))
 
             let failed = results |> List.filter (fun result -> not result.Passed) |> List.length
             match jsonPath, filter with
@@ -631,6 +633,14 @@ module Cli =
                 )
 
                 if failed = 0 then 0 else 1
+        | ListExpectedSelfTestsCommand ->
+            CaseResults.listExpectedSelfTests root
+            0
+        | WriteIrUnionsCommand -> SourceLiteralGuard.writeUnions root
+        | OracleRegenCommand -> OracleRegen.run root [| "--check" |]
+        | EvidenceClausesCommand directory -> EvidenceClauses.run root directory
+        | VerifyEvidenceClausesCommand -> EvidenceClauses.verify root
+        | TrxCountsCommand(directory, thresholds, output) -> TrxCounters.run directory thresholds output
         | ScanHostCommand jsonPath -> runScanHost root jsonPath
         | ScrapeBaselineCommand -> AnalyzerHost.scrapeBaseline root
         | ScanParityCommand(oldPath, newPath, reconciliation, oldRoot, jsonPath) ->
@@ -718,7 +728,16 @@ module Cli =
                     else
                         Error("unknown option: " + rest.Head)
                 | "secrets" -> if rest.IsEmpty then Ok SecretsCommand else Error("unknown option: " + rest.Head)
+                | "self-test" when rest = [ "--list-expected" ] -> Ok ListExpectedSelfTestsCommand
                 | "self-test" -> parseSelfTest rest
+                | "source-literal-guard" when rest = [ "--write-unions" ] -> Ok WriteIrUnionsCommand
+                | "oracle-regen" when rest = [ "--check" ] -> Ok OracleRegenCommand
+                | "evidence-clauses" ->
+                    match rest with
+                    | [ "--trx"; directory ] -> Ok(EvidenceClausesCommand directory)
+                    | [ "--verify" ] -> Ok VerifyEvidenceClausesCommand
+                    | _ -> Error "evidence-clauses requires --trx <dir> or --verify"
+                | "trx-counts" -> parseTrxCounts rest
                 | "scan-host" ->
                     match parseOptions [ ([ "--json" ], true) ] rest with
                     | Error message -> Error message

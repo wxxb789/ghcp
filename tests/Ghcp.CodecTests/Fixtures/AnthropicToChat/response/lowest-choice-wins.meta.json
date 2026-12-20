@@ -1,0 +1,19 @@
+{
+  "oracleStatus": 200,
+  "expectedStatus": 200,
+  "oracleContentType": "application/json",
+  "contentType": "application/json",
+  "upstreamContentType": "application/json",
+  "requestStream": false,
+  "upstreamStatus": 200,
+  "failureKind": null,
+  "matrixRow": {
+    "table": "OpenAI Response -> Anthropic Response",
+    "row": "Multiple choices",
+    "outcome": "Lossy"
+  },
+  "deltas": [],
+  "effects": {
+    "lossy_multiple_choices_ignored": 1
+  }
+}

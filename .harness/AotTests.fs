@@ -56,13 +56,16 @@ module AotTests =
 
                     Directory.CreateDirectory aotEgress |> ignore
 
+                    let reportDirectory = EvidenceClauses.prepareReportDirectory root aotEgress
+
                     let aot =
                         Proc.runCapture
                             output
                             (DotNet.environment @ [ ("GHCP_TEST_EGRESS_DIR", Some aotEgress) ])
                             (Some(TimeSpan.FromMinutes 20.0))
                             executable
-                            []
+                            ([ "--results-directory"; reportDirectory ] @ EvidenceClauses.trxSwitches)
+                        |> EvidenceClauses.recordReportOrigin root reportDirectory
 
                     let egress =
                         [ "jit", jitEgress; "aot", aotEgress ]
@@ -85,22 +88,26 @@ module AotTests =
                     let aotFailedNames =
                         if aot.ExitCode <> 0 then DotNet.failedTestNames aot else []
 
-                    match DotNet.testTotals jit, DotNet.testTotals aot with
-                    | Some(jitTotal, jitFailed), Some(aotTotal, aotFailed) ->
+                    match EvidenceClauses.readCounters root jitEgress, EvidenceClauses.readCounters root aotEgress with
+                    | Ok jitCounts, Ok aotCounts ->
                         let passed =
-                            jitFailed = 0
-                            && aotFailed = 0
-                            && aotTotal = jitTotal
+                            jitCounts.Total > 0
+                            && jitCounts.Passed > 0
+                            && aotCounts.Total = jitCounts.Total
+                            && aotCounts.Passed = jitCounts.Passed
+                            && jit.ExitCode = 0
                             && aot.ExitCode = 0
                             && egressClean
 
                         let detail =
                             sprintf
-                                "JIT %d tests/%d failed; AOT %d tests/%d failed (%s); %s"
-                                jitTotal
-                                jitFailed
-                                aotTotal
-                                aotFailed
+                                "JIT %d tests/%d passed/%d failed; AOT %d tests/%d passed/%d failed (%s); %s"
+                                jitCounts.Total
+                                jitCounts.Passed
+                                jitCounts.Failed
+                                aotCounts.Total
+                                aotCounts.Passed
+                                aotCounts.Failed
                                 (Publish.megabytes (FileInfo(executable).Length) |> sprintf "%.2f MB")
                                 (String.concat "; " egressLines)
 
@@ -127,7 +134,9 @@ module AotTests =
                                       match result with
                                       | Ok _ -> ()
                                       | Error message -> yield message ] }
-                    | _ ->
+                    | Error message, _
+                    | _, Error message ->
                         fail
-                            "the JIT or AOT run printed no `total:`/`failed:` summary"
-                            (Output.failLines (Output.combined aot.Stdout aot.Stderr))
+                            ("could not read JIT/AOT TRX counters: " + message)
+                            (Output.failLines (Output.combined jit.Stdout jit.Stderr)
+                             @ Output.failLines (Output.combined aot.Stdout aot.Stderr))

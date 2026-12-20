@@ -1,0 +1,36 @@
+{
+  "ConversationOutputFormat": [
+    "JsonObjectFormat",
+    "JsonSchemaFormat",
+    "TextFormat"
+  ],
+  "ConversationPart": [
+    "DocumentPart",
+    "ImagePart",
+    "ReasoningPart",
+    "SearchResultPart",
+    "TextPart",
+    "ToolAdditionPart",
+    "ToolCallPart",
+    "ToolReferencePart",
+    "ToolRemovalPart",
+    "ToolResultPart"
+  ],
+  "ConversationStreamEvent": [
+    "CitationAddedEvent",
+    "KeepAliveEvent",
+    "PartCompletedEvent",
+    "PartStartedEvent",
+    "ReasoningDeltaEvent",
+    "ResponseCompletedEvent",
+    "ResponseStartedEvent",
+    "StreamFailedEvent",
+    "TextDeltaEvent",
+    "ToolArgumentsDeltaEvent",
+    "UsageUpdatedEvent"
+  ],
+  "ConversationToolDeclaration": [
+    "BuiltinTool",
+    "FunctionTool"
+  ]
+}

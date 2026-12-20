@@ -4,6 +4,7 @@ using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
 using Ghcp.Features.GenerativePipeline;
+using Ghcp.Features.WireSelection;
 using Ghcp.Kernel.Wire;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.Features;
@@ -282,19 +283,18 @@ public sealed class ResponsesParityResponseTests
         context.Request.Method = "POST";
         context.Request.Path = "/v1/responses";
         context.Request.ContentType = "application/json";
+        using var requestBody = new MemoryStream(Encoding.UTF8.GetBytes("""{"model":"gpt-4.1","input":"hi","stream":true}"""));
+        context.Request.Body = requestBody;
         context.RequestAborted = ct;
         context.Response.Body = new MemoryStream();
 
-        PatchOutcome outcome = await runner.ExecuteAsync(
-            context,
-            ClientProtocol.OpenAiResponses,
-            Encoding.UTF8.GetBytes("""{"model":"gpt-4.1","input":"hi","stream":true}"""),
-            ct);
+        PatchOutcome outcome = await runner.ExecuteAsync(context, ClientProtocol.OpenAiResponses, ct)
+            ?? throw new InvalidOperationException("Responses did not produce an outcome.");
 
         await Assert.That(calls).IsEqualTo(1);
         await Assert.That(outcome.Terminal).IsEqualTo(PatchTerminal.None);
         await Assert.That(outcome.Effects.Contains("stream_upstream_failed")).IsTrue();
-        await Assert.That(outcome.Decision.Tier).IsEqualTo(PassthroughTier.PassthroughPatched);
+        await Assert.That(outcome.Selection.Decision.Tier).IsEqualTo(PassthroughTier.PassthroughPatched);
         string written = Encoding.UTF8.GetString(((MemoryStream)context.Response.Body).ToArray());
         await Assert.That(written).IsEqualTo(firstFrame);
         await Assert.That(ct.IsCancellationRequested).IsFalse();
@@ -312,14 +312,13 @@ public sealed class ResponsesParityResponseTests
         context.Request.Method = "POST";
         context.Request.Path = "/v1/responses";
         context.Request.ContentType = "application/json";
+        using var requestBody = new MemoryStream(Encoding.UTF8.GetBytes("""{"model":"gpt-4.1","input":"hi","stream":true}"""));
+        context.Request.Body = requestBody;
         context.RequestAborted = ct;
         context.Response.Body = new MemoryStream();
 
-        PatchOutcome outcome = await runner.ExecuteAsync(
-            context,
-            ClientProtocol.OpenAiResponses,
-            Encoding.UTF8.GetBytes("""{"model":"gpt-4.1","input":"hi","stream":true}"""),
-            ct);
+        PatchOutcome outcome = await runner.ExecuteAsync(context, ClientProtocol.OpenAiResponses, ct)
+            ?? throw new InvalidOperationException("Responses did not produce an outcome.");
 
         await Assert.That(outcome.Terminal).IsEqualTo(PatchTerminal.ResponseStreamEof);
         await Assert.That(outcome.Effects.Contains("stream_upstream_failed")).IsFalse();
@@ -345,14 +344,13 @@ public sealed class ResponsesParityResponseTests
         context.Request.Method = "POST";
         context.Request.Path = "/v1/responses";
         context.Request.ContentType = "application/json";
+        using var requestBody = new MemoryStream(Encoding.UTF8.GetBytes("""{"model":"gpt-4.1","input":"hi","stream":true}"""));
+        context.Request.Body = requestBody;
         context.RequestAborted = abort.Token;
         context.Response.Body = new MemoryStream();
 
-        PatchOutcome outcome = await runner.ExecuteAsync(
-            context,
-            ClientProtocol.OpenAiResponses,
-            Encoding.UTF8.GetBytes("""{"model":"gpt-4.1","input":"hi","stream":true}"""),
-            abort.Token);
+        PatchOutcome outcome = await runner.ExecuteAsync(context, ClientProtocol.OpenAiResponses, abort.Token)
+            ?? throw new InvalidOperationException("Responses did not produce an outcome.");
 
         await Assert.That(abort.IsCancellationRequested).IsTrue();
         await Assert.That(outcome.Terminal).IsEqualTo(PatchTerminal.None);
@@ -378,15 +376,14 @@ public sealed class ResponsesParityResponseTests
             context.Request.Method = "POST";
             context.Request.Path = "/v1/responses";
             context.Request.ContentType = "application/json";
+            using var requestBody = new MemoryStream(Encoding.UTF8.GetBytes("""{"model":"gpt-4.1","input":"hi","stream":true}"""));
+            context.Request.Body = requestBody;
             context.RequestAborted = ct;
             var feature = new FixedFlushResponseBodyFeature(new FixedFlushWriter(canceled));
             context.Features.Set<IHttpResponseBodyFeature>(feature);
 
-            PatchOutcome outcome = await runner.ExecuteAsync(
-                context,
-                ClientProtocol.OpenAiResponses,
-                Encoding.UTF8.GetBytes("""{"model":"gpt-4.1","input":"hi","stream":true}"""),
-                ct);
+            PatchOutcome outcome = await runner.ExecuteAsync(context, ClientProtocol.OpenAiResponses, ct)
+                ?? throw new InvalidOperationException("Responses did not produce an outcome.");
 
             await Assert.That(outcome.Terminal).IsEqualTo(PatchTerminal.None).Because($"canceled={canceled}");
             await Assert.That(stream.SecondReadStarted).IsFalse().Because($"canceled={canceled}");

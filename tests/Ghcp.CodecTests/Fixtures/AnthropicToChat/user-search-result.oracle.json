@@ -1,0 +1,10 @@
+{
+  "model": "claude-sonnet-5",
+  "messages": [
+    {
+      "role": "user",
+      "content": "[search result]\nTitle: fixture-title\nSource: fixture-source\nContent:\nfirst\nlast"
+    }
+  ],
+  "max_tokens": 32
+}

@@ -5,10 +5,12 @@ using Ghcp.Features.CopilotResponsesWire;
 using Ghcp.Features.ModelResolution;
 using Ghcp.Features.OpenAiResponsesProtocol;
 using Ghcp.Features.UpstreamDispatch;
+using Ghcp.Features.WireSelection;
 using Ghcp.Kernel.JsonRewrite;
 using Ghcp.Kernel.ProxyErrors;
 using Ghcp.Kernel.Sse;
 using Ghcp.Kernel.Wire;
+using SelectedWire = Ghcp.Features.WireSelection.WireSelection;
 
 namespace Ghcp.Features.GenerativePipeline;
 
@@ -30,10 +32,9 @@ public sealed partial class GenerativePipelineRunner
 
         OpenAiResponsesRequestFacts facts = validation.Facts!;
         ModelResolutionResult resolution = _modelResolver.Resolve(facts.Model, ModelResolutionScope.Responses);
-        var profile = new ModelProfile(resolution.Model);
-        PassthroughDecision decision = PassthroughDecision.Decide(
+        var profile = new ModelProfile(resolution.Model, resolution.Reason);
+        SelectedWire selection = WireSelector.Select(
             ClientProtocol.OpenAiResponses,
-            [UpstreamWire.CopilotResponses],
             facts.GenericFacts,
             profile);
         CopilotRequestContext clientContext = CopilotRequestContext.Read(context.Request.Headers);
@@ -42,7 +43,7 @@ public sealed partial class GenerativePipelineRunner
             resolution,
             profile,
             clientContext);
-        if (decision.Rejection is { } rejection)
+        if (selection.Rejection is { } rejection)
         {
             throw new ProxyErrorException(rejection);
         }
@@ -55,14 +56,12 @@ public sealed partial class GenerativePipelineRunner
             facts.GenericFacts,
             headers: null,
             output);
-        ReadOnlyMemory<byte> requestBodyForDispatch = rewritten.Body;
-        byte[]? ownedBody = rewritten.BodyChanged ? rewritten.Body.ToArray() : null;
 
         HttpResponse response = context.Response;
         using HttpResponseMessage upstreamResponse = await _dispatcher.PostAsync(
             _bearerSource,
-            PathFor(decision.Wire),
-            requestBodyForDispatch,
+            "responses",
+            rewritten.Body,
             cancellationToken,
             plan.Headers);
         CopyDiagnosticHeaders(upstreamResponse, response);
@@ -96,7 +95,7 @@ public sealed partial class GenerativePipelineRunner
             terminal = ResponsesTerminalObserver.ObserveNonStream(parsed.Root);
         }
 
-        return new PatchOutcome(ownedBody ?? rewritten.Body, plan.Headers, effects, decision)
+        return new PatchOutcome(plan.Headers, effects, selection)
         {
             Terminal = terminal,
         };

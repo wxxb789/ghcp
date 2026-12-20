@@ -1,0 +1,15 @@
+{
+  "ghcProxyCommit": "ee0b3d56de8a8944e9e2e85ae8b0d37c8dafe75f",
+  "ghcProxyClean": true,
+  "bunVersion": "1.4.5",
+  "files": [
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/JsJson/numbers.oracle.json",
+      "sha256": "4a971a686456fc3ab3a6a306863ba3b8f24d5cfe87d1e2a214747e2309bdefde"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/JsJson/keys.oracle.json",
+      "sha256": "0953be4b9216959cc7be073467bb18910e80acae85d17773f31a8957b2330827"
+    }
+  ]
+}

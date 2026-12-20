@@ -1,0 +1,16 @@
+{
+  "model": "claude-sonnet-5",
+  "max_tokens": 32,
+  "messages": [
+    {
+      "role": "user",
+      "content": "hello"
+    }
+  ],
+  "output_format": {
+    "type": "json_schema",
+    "schema": {
+      "type": "object"
+    }
+  }
+}

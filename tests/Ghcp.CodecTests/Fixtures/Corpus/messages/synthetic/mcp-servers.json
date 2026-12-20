@@ -1,0 +1,17 @@
+{
+  "model": "claude-sonnet-5",
+  "max_tokens": 32,
+  "messages": [
+    {
+      "role": "user",
+      "content": "hello"
+    }
+  ],
+  "mcp_servers": [
+    {
+      "name": "synthetic",
+      "type": "url",
+      "url": "https://example.invalid/mcp"
+    }
+  ]
+}

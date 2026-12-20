@@ -1,0 +1,101 @@
+using System.Buffers;
+using System.IO.Pipelines;
+
+namespace Ghcp.Kernel.Conversation;
+
+/// <summary>Single owner of the rented, contiguous request body for one exchange.</summary>
+public sealed class RequestBufferLease : IDisposable
+{
+    private const int InitialBufferSize = 16 * 1024;
+    private const int ActiveGeneration = 1;
+
+    private byte[]? _buffer;
+    private readonly int _length;
+    private int _generation = ActiveGeneration;
+
+    private RequestBufferLease(byte[] buffer, int length)
+    {
+        _buffer = buffer;
+        _length = length;
+    }
+
+    /// <summary>Borrowed until disposal. Use <see cref="Borrow"/> for retained, checked slices.</summary>
+    public ReadOnlyMemory<byte> Memory
+    {
+        get
+        {
+            CheckGeneration(ActiveGeneration);
+            return _buffer.AsMemory(0, _length);
+        }
+    }
+
+    /// <summary>Borrow the body with generation checks inherited by its slices.</summary>
+    public ConversationJson Borrow() => new(Memory, this, ActiveGeneration);
+
+    /// <summary>Consume the body without taking ownership of the pipe reader.</summary>
+    public static async ValueTask<RequestBufferLease> ReadAsync(
+        PipeReader reader, CancellationToken cancellationToken = default)
+    {
+        byte[]? buffer = ArrayPool<byte>.Shared.Rent(InitialBufferSize);
+        int length = 0;
+        try
+        {
+            while (true)
+            {
+                ReadResult result = await reader.ReadAsync(cancellationToken);
+                ReadOnlySequence<byte> sequence = result.Buffer;
+                if (result.IsCanceled)
+                {
+                    reader.AdvanceTo(sequence.Start);
+                    throw new OperationCanceledException(cancellationToken);
+                }
+
+                try
+                {
+                    int required = checked(length + (int)sequence.Length);
+                    if (required > buffer.Length)
+                    {
+                        int capacity = Math.Max(required, (int)Math.Min((long)buffer.Length * 2, Array.MaxLength));
+                        byte[] larger = ArrayPool<byte>.Shared.Rent(capacity);
+                        buffer.AsSpan(0, length).CopyTo(larger);
+                        ArrayPool<byte>.Shared.Return(buffer, clearArray: true);
+                        buffer = larger;
+                    }
+
+                    sequence.CopyTo(buffer.AsSpan(length));
+                    length = required;
+                }
+                finally
+                {
+                    reader.AdvanceTo(sequence.End);
+                }
+
+                if (result.IsCompleted)
+                {
+                    var lease = new RequestBufferLease(buffer, length);
+                    buffer = null;
+                    return lease;
+                }
+            }
+        }
+        finally
+        {
+            if (buffer is not null)
+            {
+                ArrayPool<byte>.Shared.Return(buffer, clearArray: true);
+            }
+        }
+    }
+
+    public void Dispose()
+    {
+        if (Interlocked.Exchange(ref _generation, ActiveGeneration + 1) == ActiveGeneration)
+        {
+            ArrayPool<byte>.Shared.Return(_buffer!, clearArray: true);
+            _buffer = null;
+        }
+    }
+
+    internal void CheckGeneration(int generation) =>
+        ObjectDisposedException.ThrowIf(Volatile.Read(ref _generation) != generation, this);
+}

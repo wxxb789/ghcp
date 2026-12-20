@@ -1,0 +1,278 @@
+using System.IO.Pipelines;
+using System.Net;
+using System.Text;
+using System.Text.Json;
+using Ghcp.Features.GenerativePipeline;
+using Ghcp.Hosting;
+using Ghcp.Kernel.Wire;
+using Ghcp.MockUpstream;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Http.Features;
+using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace Ghcp.HostTests;
+
+public sealed class MessagesTranslatedParityTests
+{
+    private const string ChatResponse = """{"id":"completion","model":"served","choices":[{"index":0,"message":{"role":"assistant","content":"answer"},"finish_reason":"stop"}],"usage":{"prompt_tokens":12,"completion_tokens":3,"prompt_tokens_details":{"cached_tokens":2}}}""";
+    private const string NativeResponse = """{"type":"message","id":"native","content":[]}""";
+
+    private static JsonDocument ReadSelectionOracle() => JsonDocument.Parse(File.ReadAllBytes(Path.Combine(
+        HostFixture.RepoRoot(), "tests", "Ghcp.CodecTests", "Fixtures", "WireSelection", "messages.oracle.json")));
+
+    public static IEnumerable<int> RouteRows()
+    {
+        using JsonDocument oracle = ReadSelectionOracle();
+        for (int index = 0; index < oracle.RootElement.GetArrayLength(); index++)
+        {
+            yield return index;
+        }
+    }
+
+    [Test, MethodDataSource(nameof(RouteRows)), Timeout(10_000)]
+    public async Task SelectionDispatchesOnTheExpectedWireOrRejectsBeforeDispatch(int index, CancellationToken ct)
+    {
+        using JsonDocument oracle = ReadSelectionOracle();
+        JsonElement row = oracle.RootElement[index];
+        string? wire = row.GetProperty("ghcProxyPath").GetString();
+        JsonElement error = row.GetProperty("oracleBody");
+        foreach (JsonElement delta in row.GetProperty("deltas").EnumerateArray())
+        {
+            switch (delta.GetProperty("id").GetString())
+            {
+                case "messages-family-native":
+                    wire = "/v1/messages";
+                    break;
+                case "messages-responses-pending":
+                    error = delta.GetProperty("patch")[0].GetProperty("value");
+                    break;
+            }
+        }
+
+        int calls = 0;
+        string? actualPath = null;
+        string? capturedBody = null;
+        string? capturedInitiator = null;
+        await using TestApp app = await HostFixture.StartAsync(
+            modelsBody: "{\"data\":" + row.GetProperty("catalog").GetRawText() + "}",
+            wrapPrimary: inner => new DelegateHttpHandler(async (request, token) =>
+            {
+                string? path = request.RequestUri?.AbsolutePath;
+                if (path is not (MockEndpointMap.ChatPath or MockEndpointMap.MessagesPath or "/responses"))
+                {
+                    using var invoker = new HttpMessageInvoker(inner, disposeHandler: false);
+                    return await invoker.SendAsync(request, token);
+                }
+
+                Interlocked.Increment(ref calls);
+                actualPath = path;
+                capturedBody = await request.Content!.ReadAsStringAsync(token);
+                capturedInitiator = request.Headers.GetValues("X-Initiator").Single();
+                return JsonResponse(HttpStatusCode.OK, path == MockEndpointMap.MessagesPath ? NativeResponse : ChatResponse);
+            }));
+
+        using var content = new StringContent(row.GetProperty("input").GetRawText(), Encoding.UTF8, "application/json");
+        using HttpResponseMessage response = await app.Client.PostAsync("/v1/messages", content, ct);
+        int status = row.GetProperty("expectedStatus").GetInt32();
+        string description = row.GetProperty("name").GetString()!;
+        await Assert.That((int)response.StatusCode).IsEqualTo(status).Because(description);
+        using JsonDocument body = JsonDocument.Parse(await response.Content.ReadAsByteArrayAsync(ct));
+        if (status != 200)
+        {
+            await Assert.That(calls).IsEqualTo(0).Because(description);
+            await Assert.That(JsonElement.DeepEquals(body.RootElement, error)).IsTrue().Because(description);
+            return;
+        }
+
+        await Assert.That(calls).IsEqualTo(1).Because(description);
+        await Assert.That(actualPath).IsEqualTo(wire).Because(description);
+        using JsonDocument upstream = JsonDocument.Parse(capturedBody!);
+        await Assert.That(upstream.RootElement.GetProperty("model").GetString()).IsEqualTo(row.GetProperty("ghcProxyModel").GetString());
+        if (wire == "/chat/completions")
+        {
+            await Assert.That(upstream.RootElement.TryGetProperty("max_tokens", out _)).IsFalse();
+            await Assert.That(upstream.RootElement.GetProperty("max_completion_tokens").GetInt32())
+                .IsEqualTo(row.GetProperty("input").GetProperty("max_tokens").GetInt32());
+            await Assert.That(capturedInitiator).IsEqualTo("user");
+            await Assert.That(body.RootElement.GetProperty("id").GetString()).IsEqualTo("completion");
+            await Assert.That(body.RootElement.GetProperty("type").GetString()).IsEqualTo("message");
+            await Assert.That(body.RootElement.GetProperty("content")[0].GetProperty("text").GetString()).IsEqualTo("answer");
+            await Assert.That(body.RootElement.GetProperty("usage").GetProperty("input_tokens").GetInt32()).IsEqualTo(10);
+        }
+        else
+        {
+            await Assert.That(capturedInitiator).IsEqualTo("agent");
+            await Assert.That(body.RootElement.GetProperty("id").GetString()).IsEqualTo("native");
+        }
+    }
+
+    [Test, Arguments("service-tier"), Arguments("built-in"), Arguments("tool-addition-definition"),
+     Arguments("format-before-tier"), Arguments("legacy-format"), Timeout(10_000)]
+    public async Task RejectedTranslationNeverCallsChat(string name, CancellationToken ct)
+    {
+        int calls = 0;
+        await using TestApp app = await HostFixture.StartAsync(wrapPrimary: inner => new DelegateHttpHandler(async (request, token) =>
+        {
+            if (request.RequestUri?.AbsolutePath is MockEndpointMap.ChatPath or MockEndpointMap.MessagesPath)
+            {
+                Interlocked.Increment(ref calls);
+            }
+
+            using var invoker = new HttpMessageInvoker(inner, disposeHandler: false);
+            return await invoker.SendAsync(request, token);
+        }));
+        string fixture = Path.Combine(HostFixture.RepoRoot(), "tests", "Ghcp.CodecTests", "Fixtures", "AnthropicToChat", name);
+        using JsonDocument oracle = JsonDocument.Parse(await File.ReadAllBytesAsync(fixture + ".oracle.json", ct));
+        using JsonDocument meta = JsonDocument.Parse(await File.ReadAllBytesAsync(fixture + ".meta.json", ct));
+        JsonElement expected = oracle.RootElement;
+        foreach (JsonElement delta in meta.RootElement.GetProperty("deltas").EnumerateArray())
+        {
+            if (delta.GetProperty("id").GetString() == "legacy-upgrade")
+            {
+                expected = delta.GetProperty("patch")[0].GetProperty("value");
+            }
+        }
+
+        using var request = new StringContent(await File.ReadAllTextAsync(fixture + ".in.json", ct), Encoding.UTF8, "application/json");
+        using HttpResponseMessage response = await app.Client.PostAsync("/v1/messages", request, ct);
+        using JsonDocument body = JsonDocument.Parse(await response.Content.ReadAsByteArrayAsync(ct));
+        await Assert.That((int)response.StatusCode).IsEqualTo(400);
+        await Assert.That(JsonElement.DeepEquals(body.RootElement, expected)).IsTrue();
+        await Assert.That(calls).IsEqualTo(0);
+    }
+
+    [Test, Arguments("rate-limit", 429, "rate_limit_error", "Failed to create chat completions"),
+     Arguments("overloaded", 529, "overloaded_error", "Failed to create chat completions"),
+     Arguments("timeout", 504, "timeout_error", "Upstream request timed out before a response was received."),
+     Arguments("connection", 500, "error", "Connection refused (test)"), Timeout(10_000)]
+    public async Task StreamingRequestWithUpstreamErrorReturnsJsonAndDoesNotRetry(
+        string failure, int status, string type, string message, CancellationToken ct)
+    {
+        int calls = 0;
+        await using TestApp app = await HostFixture.StartAsync(wrapPrimary: inner => new DelegateHttpHandler(async (request, token) =>
+        {
+            if (request.RequestUri?.AbsolutePath == MockEndpointMap.ChatPath)
+            {
+                Interlocked.Increment(ref calls);
+                return failure switch
+                {
+                    "timeout" => throw new TimeoutException(),
+                    "connection" => throw new HttpRequestException("Connection refused (test)"),
+                    _ => JsonResponse((HttpStatusCode)status, string.Empty),
+                };
+            }
+
+            using var invoker = new HttpMessageInvoker(inner, disposeHandler: false);
+            return await invoker.SendAsync(request, token);
+        }));
+        using var content = new StringContent(
+            """{"model":"claude-sonnet-5","stream":true,"max_tokens":64,"messages":[{"role":"user","content":"hi"}]}""",
+            Encoding.UTF8, "application/json");
+        using HttpResponseMessage response = await app.Client.PostAsync("/v1/messages", content, ct);
+        await Assert.That((int)response.StatusCode).IsEqualTo(status);
+        await Assert.That(response.Content.Headers.ContentType?.MediaType).IsEqualTo("application/json");
+        await Assert.That(calls).IsEqualTo(1);
+        using JsonDocument body = JsonDocument.Parse(await response.Content.ReadAsByteArrayAsync(ct));
+        await Assert.That(body.RootElement.GetProperty("type").GetString()).IsEqualTo("error");
+        JsonElement error = body.RootElement.GetProperty("error");
+        await Assert.That(error.GetProperty("type").GetString()).IsEqualTo(type);
+        await Assert.That(error.GetProperty("message").GetString()).IsEqualTo(message);
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task RunnerConsumesFragmentedRequestAndCommitsWithoutTheHandler(CancellationToken ct)
+    {
+        (WebApplication mock, TestServer upstream, _) = await HostFixture.StartMockAsync();
+        try
+        {
+            string? captured = null;
+            using var forwarding = new HttpMessageInvoker(upstream.CreateHandler());
+            await using WebApplication ghcp = await GhcpApplication.CreateAsync(
+                HostFixture.GhcpOptions(() => new DelegateHttpHandler(async (request, token) =>
+                {
+                    if (request.RequestUri?.AbsolutePath == MockEndpointMap.ChatPath)
+                    {
+                        captured = await request.Content!.ReadAsStringAsync(token);
+                        return JsonResponse(HttpStatusCode.OK, ChatResponse);
+                    }
+
+                    return await forwarding.SendAsync(request, token);
+                })),
+                builder => builder.WebHost.UseTestServer(), ct);
+            await ghcp.StartAsync(ct);
+
+            var pipe = new Pipe(new PipeOptions(pauseWriterThreshold: 1, resumeWriterThreshold: 1));
+            using var response = new MemoryStream();
+            var commit = new ResponseCommit(response);
+            var context = new DefaultHttpContext { RequestServices = ghcp.Services };
+            context.Request.Method = HttpMethods.Post;
+            context.Request.Path = "/v1/messages";
+            context.Request.ContentType = "application/json";
+            context.Features.Set<IRequestBodyPipeFeature>(new FragmentedMessagesBody(pipe.Reader));
+            context.Features.Set<IHttpResponseBodyFeature>(commit);
+
+            string[] fragments = ["{\"model\":\"claude-sonnet-5\",\"max_tokens\":0,", "\"messages\":[{\"role\":\"user\",\"content\":\"fragment", "ed request\"}]}"];
+            Task producer = WriteFragmentsAsync(pipe.Writer, fragments, ct);
+            try
+            {
+                var runner = ghcp.Services.GetRequiredService<GenerativePipelineRunner>();
+                await runner.ExecuteAsync(context, ClientProtocol.AnthropicMessages, ct);
+                await Assert.That(context.Response.StatusCode).IsEqualTo(200);
+                await Assert.That(commit.CommittedLength).IsGreaterThan(0);
+                await Assert.That(commit.CommittedLength).IsEqualTo(response.Length);
+                using JsonDocument sent = JsonDocument.Parse(captured!);
+                await Assert.That(sent.RootElement.GetProperty("max_completion_tokens").GetInt32()).IsEqualTo(0);
+                await Assert.That(sent.RootElement.GetProperty("messages")[0].GetProperty("content").GetString()).IsEqualTo("fragmented request");
+                using JsonDocument received = JsonDocument.Parse(response.ToArray());
+                await Assert.That(received.RootElement.GetProperty("content")[0].GetProperty("text").GetString()).IsEqualTo("answer");
+            }
+            finally
+            {
+                await pipe.Reader.CompleteAsync();
+                await producer;
+            }
+        }
+        finally
+        {
+            await HostFixture.StopAsync(mock);
+        }
+    }
+
+    private static async Task WriteFragmentsAsync(PipeWriter writer, string[] fragments, CancellationToken ct)
+    {
+        try
+        {
+            foreach (string fragment in fragments)
+            {
+                FlushResult result = await writer.WriteAsync(Encoding.UTF8.GetBytes(fragment), ct);
+                if (result.IsCompleted || result.IsCanceled)
+                {
+                    break;
+                }
+            }
+        }
+        finally
+        {
+            await writer.CompleteAsync();
+        }
+    }
+
+    private sealed record FragmentedMessagesBody(PipeReader Reader) : IRequestBodyPipeFeature;
+
+    private sealed class ResponseCommit(Stream body) : StreamResponseBodyFeature(body)
+    {
+        public long CommittedLength { get; private set; }
+
+        public override async Task StartAsync(CancellationToken cancellationToken = default)
+        {
+            await base.StartAsync(cancellationToken);
+            CommittedLength = Stream.Length;
+        }
+    }
+
+    private static HttpResponseMessage JsonResponse(HttpStatusCode status, string body) =>
+        new(status) { Content = new StringContent(body, Encoding.UTF8, "application/json") };
+}

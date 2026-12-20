@@ -1,0 +1,13 @@
+{
+  "model": "claude-sonnet-5",
+  "messages": [
+    {
+      "role": "system",
+      "content": "[tool removed: synthetic/lookup]",
+      "copilot_cache_control": {
+        "type": "ephemeral"
+      }
+    }
+  ],
+  "max_tokens": 32
+}

@@ -1,0 +1,223 @@
+using System.Buffers;
+using System.Text.Json;
+using Ghcp.Features.WireSelection;
+using Ghcp.Kernel.Conversation;
+using Ghcp.Kernel.JsJson;
+
+namespace Ghcp.Features.CopilotChatWire;
+
+/// <summary>Projects a borrowed conversation into an owned Chat request and upstream context.</summary>
+public static partial class CopilotChatRequestEncoder
+{
+    internal static IReadOnlySet<AnthropicRequestField> MappedFields { get; } = new HashSet<AnthropicRequestField>
+    {
+        AnthropicRequestField.Model,
+        AnthropicRequestField.Messages,
+        AnthropicRequestField.System,
+        AnthropicRequestField.MaxOutputTokens,
+        AnthropicRequestField.StopSequences,
+        AnthropicRequestField.Streaming,
+        AnthropicRequestField.Temperature,
+        AnthropicRequestField.TopP,
+        AnthropicRequestField.TopK,
+        AnthropicRequestField.UserId,
+        AnthropicRequestField.FunctionTool,
+        AnthropicRequestField.ToolChoice,
+        AnthropicRequestField.ReasoningMode,
+        AnthropicRequestField.ReasoningBudget,
+        AnthropicRequestField.ReasoningEffort,
+        AnthropicRequestField.Text,
+        AnthropicRequestField.Image,
+        AnthropicRequestField.ToolCall,
+        AnthropicRequestField.ToolResult,
+    };
+
+    public static CopilotChatEncodedRequest Encode(ConversationRequest request)
+    {
+        SemanticFieldList.RequireChatTranslation(request);
+
+        var effects = new List<string>(request.Extensions.Fields.Length);
+        foreach (ConversationExtension extension in request.Extensions.Fields)
+        {
+            effects.Add(IgnoredFieldList.ExtensionEffect(extension.Path));
+        }
+
+        if (request.Metadata.ContextManagement is not null)
+        {
+            effects.Add(IgnoredFieldList.Effect(AnthropicRequestField.ContextManagement, "context_management"));
+        }
+
+        List<ChatProjectedMessage> messages = ProjectMessages(
+            request, effects, out int? firstSystem, out int? lastNonUser, out bool hasAssistantOrTool);
+        CopilotChatRequestShaping.ChatCacheCheckpoints checkpoints = CopilotChatRequestShaping.CacheCheckpoints(
+            firstSystem, request.Tools is { Length: > 0 } tools ? tools.Length - 1 : null, lastNonUser);
+
+        var output = new ArrayBufferWriter<byte>();
+        // A tool schema may reach the validator's 1024-level limit. The wrapper can
+        // add a level; raw values are already validated and need no second parse.
+        using var writer = new Utf8JsonWriter(output);
+        writer.WriteStartObject();
+        writer.WritePropertyName("model");
+        JsJsonWriter.WriteString(writer, request.ResolvedModel);
+        writer.WriteStartArray("messages");
+        bool hasImage = false;
+        for (int index = 0; index < messages.Count; index++)
+        {
+            hasImage |= WriteMessage(writer, messages[index], checkpoints.OnMessage(index), effects);
+        }
+
+        writer.WriteEndArray();
+        WriteNumber(writer, "max_completion_tokens", request.Generation.MaxOutputTokens);
+        if (request.Generation.StopSequences is { } stop)
+        {
+            writer.WriteStartArray("stop");
+            foreach (ConversationText reason in stop)
+            {
+                reason.WriteTo(writer);
+            }
+
+            writer.WriteEndArray();
+        }
+
+        if (request.Streaming.Stream is { } stream)
+        {
+            writer.WriteBoolean("stream", stream);
+        }
+
+        WriteNumber(writer, "temperature", request.Generation.Temperature);
+        WriteNumber(writer, "top_p", request.Generation.TopP);
+        WriteNumber(writer, "top_k", request.Generation.TopK);
+        WriteOptionalText(writer, "user", request.Metadata.User);
+        if (request.Tools is { } declarations)
+        {
+            WriteTools(writer, declarations, checkpoints);
+        }
+
+        if (request.ToolChoice is { } choice)
+        {
+            WriteToolChoice(writer, choice);
+        }
+
+        WriteReasoning(writer, request, effects);
+        if (CopilotChatRequestShaping.StreamOptions(request.Streaming.Stream) is { } streamOptions)
+        {
+            WriteShapingValue(writer, CopilotChatRequestShaping.StreamOptionsKey, streamOptions);
+        }
+
+        writer.WriteEndObject();
+        writer.Flush();
+        return new CopilotChatEncodedRequest(
+            output.WrittenMemory,
+            CopilotChatRequestShaping.Headers(request.ClientContext, hasAssistantOrTool, hasImage),
+            effects);
+    }
+
+    private static void WriteTools(
+        Utf8JsonWriter writer,
+        ConversationToolDeclaration[] declarations,
+        CopilotChatRequestShaping.ChatCacheCheckpoints checkpoints)
+    {
+        writer.WriteStartArray("tools");
+        for (int index = 0; index < declarations.Length; index++)
+        {
+            var tool = (ConversationToolDeclaration.FunctionTool)declarations[index];
+            writer.WriteStartObject();
+            writer.WriteString("type", "function");
+            writer.WriteStartObject("function");
+            WriteText(writer, "name", tool.Name);
+            WriteOptionalText(writer, "description", tool.Description);
+            writer.WritePropertyName("parameters");
+            JsJsonWriter.WriteValue(writer, tool.ParametersSchema.Span);
+            writer.WriteEndObject();
+            if (checkpoints.OnTool(index))
+            {
+                WriteShapingValue(writer, CopilotChatRequestShaping.CacheControlKey, CopilotChatRequestShaping.CacheControl);
+            }
+
+            writer.WriteEndObject();
+        }
+
+        writer.WriteEndArray();
+    }
+
+    private static void WriteToolChoice(Utf8JsonWriter writer, ConversationToolChoice choice)
+    {
+        if (choice.Kind == ConversationToolChoiceKind.Named)
+        {
+            writer.WriteStartObject("tool_choice");
+            writer.WriteString("type", "function");
+            writer.WriteStartObject("function");
+            WriteText(writer, "name", choice.Name!.Value);
+            writer.WriteEndObject();
+            writer.WriteEndObject();
+            return;
+        }
+
+        writer.WriteString("tool_choice", choice.Kind switch
+        {
+            ConversationToolChoiceKind.Auto => "auto",
+            ConversationToolChoiceKind.None => "none",
+            ConversationToolChoiceKind.Required => "required",
+            _ => throw new ArgumentOutOfRangeException(nameof(choice)),
+        });
+    }
+
+    private static void WriteReasoning(Utf8JsonWriter writer, ConversationRequest request, List<string> effects)
+    {
+        ConversationReasoning reasoning = request.Reasoning;
+        if (reasoning.Mode == ConversationReasoningMode.Disabled)
+        {
+            if (reasoning.Effort is not null)
+            {
+                effects.Add(IgnoredFieldList.Effect(AnthropicRequestField.DisabledReasoningEffort, "output_config.effort"));
+            }
+
+            return;
+        }
+
+        double? budget = reasoning.BudgetTokens;
+        if (reasoning.Mode == ConversationReasoningMode.Adaptive)
+        {
+            effects.Add(IgnoredFieldList.Effect(AnthropicRequestField.AdaptiveReasoningBudget));
+            budget = 24000;
+        }
+
+        (string? effort, double? wireBudget) = CopilotChatRequestShaping.ThinkingProfile(
+            request.ResolvedModel, budget, reasoning.Effort?.Decode());
+        if (effort is not null)
+        {
+            writer.WriteString(CopilotChatRequestShaping.ReasoningEffortKey, effort);
+        }
+
+        WriteNumber(writer, CopilotChatRequestShaping.ThinkingBudgetKey, wireBudget);
+    }
+
+    private static void WriteNumber(Utf8JsonWriter writer, string property, double? value)
+    {
+        if (value is { } number)
+        {
+            writer.WritePropertyName(property);
+            JsJsonWriter.WriteNumber(writer, number);
+        }
+    }
+
+    private static void WriteText(Utf8JsonWriter writer, string property, ConversationText text)
+    {
+        writer.WritePropertyName(property);
+        text.WriteTo(writer);
+    }
+
+    private static void WriteOptionalText(Utf8JsonWriter writer, string property, ConversationText? text)
+    {
+        if (text is { } value)
+        {
+            WriteText(writer, property, value);
+        }
+    }
+
+    private static void WriteShapingValue(Utf8JsonWriter writer, string property, Kernel.JsonRewrite.JsonRewriteValue value)
+    {
+        writer.WritePropertyName(property);
+        writer.WriteRawValue(value.Encoded, skipInputValidation: true);
+    }
+}

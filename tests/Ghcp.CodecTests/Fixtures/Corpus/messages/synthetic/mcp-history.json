@@ -1,0 +1,25 @@
+{
+  "model": "claude-sonnet-5",
+  "max_tokens": 32,
+  "messages": [
+    {
+      "role": "assistant",
+      "content": [
+        {
+          "type": "mcp_tool_use",
+          "id": "call-1",
+          "name": "lookup",
+          "input": {
+            "query": "fixture"
+          },
+          "server_name": "synthetic"
+        },
+        {
+          "type": "mcp_tool_result",
+          "tool_use_id": "call-1",
+          "content": "synthetic result"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,187 @@
+[
+  {
+    "table": "Anthropic Request -> OpenAI Request",
+    "row": "System text",
+    "outcome": "Exact"
+  },
+  {
+    "table": "Anthropic Request -> OpenAI Request",
+    "row": "User text",
+    "outcome": "Exact"
+  },
+  {
+    "table": "Anthropic Request -> OpenAI Request",
+    "row": "User image",
+    "outcome": "Exact"
+  },
+  {
+    "table": "Anthropic Request -> OpenAI Request",
+    "row": "User tool_result",
+    "outcome": "Exact"
+  },
+  {
+    "table": "Anthropic Request -> OpenAI Request",
+    "row": "tool_result.is_error",
+    "outcome": "Lossy"
+  },
+  {
+    "table": "Anthropic Request -> OpenAI Request",
+    "row": "User search_result",
+    "outcome": "Lossy"
+  },
+  {
+    "table": "Anthropic Request -> OpenAI Request",
+    "row": "tool_result search_result content",
+    "outcome": "Lossy"
+  },
+  {
+    "table": "Anthropic Request -> OpenAI Request",
+    "row": "tool_result tool_reference content",
+    "outcome": "Lossy"
+  },
+  {
+    "table": "Anthropic Request -> OpenAI Request",
+    "row": "tool_result document content",
+    "outcome": "Lossy"
+  },
+  {
+    "table": "Anthropic Request -> OpenAI Request",
+    "row": "System tool_addition",
+    "outcome": "Lossy"
+  },
+  {
+    "table": "Anthropic Request -> OpenAI Request",
+    "row": "System tool_removal",
+    "outcome": "Lossy"
+  },
+  {
+    "table": "Anthropic Request -> OpenAI Request",
+    "row": "Assistant text",
+    "outcome": "Exact"
+  },
+  {
+    "table": "Anthropic Request -> OpenAI Request",
+    "row": "Assistant tool_use",
+    "outcome": "Exact"
+  },
+  {
+    "table": "Anthropic Request -> OpenAI Request",
+    "row": "Assistant server tool result (for example advisor_tool_result)",
+    "outcome": "Lossy"
+  },
+  {
+    "table": "Anthropic Request -> OpenAI Request",
+    "row": "Assistant thinking history",
+    "outcome": "Lossy"
+  },
+  {
+    "table": "Anthropic Request -> OpenAI Request",
+    "row": "Assistant text/tool_use/text interleaving",
+    "outcome": "Lossy"
+  },
+  {
+    "table": "Anthropic Request -> OpenAI Request",
+    "row": "thinking.enabled",
+    "outcome": "Exact"
+  },
+  {
+    "table": "Anthropic Request -> OpenAI Request",
+    "row": "thinking.adaptive",
+    "outcome": "Lossy"
+  },
+  {
+    "table": "Anthropic Request -> OpenAI Request",
+    "row": "thinking.disabled",
+    "outcome": "Exact"
+  },
+  {
+    "table": "Anthropic Request -> OpenAI Request",
+    "row": "output_config.effort",
+    "outcome": "Exact"
+  },
+  {
+    "table": "Anthropic Request -> OpenAI Request",
+    "row": "top_k",
+    "outcome": "Exact"
+  },
+  {
+    "table": "Anthropic Request -> OpenAI Request",
+    "row": "service_tier",
+    "outcome": "Unsupported"
+  },
+  {
+    "table": "Anthropic Request -> OpenAI Request",
+    "row": "Function tools",
+    "outcome": "Exact"
+  },
+  {
+    "table": "Anthropic Request -> OpenAI Request",
+    "row": "Anthropic built-ins and client toolsets",
+    "outcome": "Unsupported"
+  },
+  {
+    "table": "OpenAI Response -> Anthropic Response",
+    "row": "Single-choice text response",
+    "outcome": "Exact"
+  },
+  {
+    "table": "OpenAI Response -> Anthropic Response",
+    "row": "Single-choice tool call response",
+    "outcome": "Exact"
+  },
+  {
+    "table": "OpenAI Response -> Anthropic Response",
+    "row": "Multiple choices",
+    "outcome": "Lossy"
+  },
+  {
+    "table": "OpenAI Response -> Anthropic Response",
+    "row": "Malformed tool call JSON",
+    "outcome": "Unsupported"
+  },
+  {
+    "table": "OpenAI Response -> Anthropic Response",
+    "row": "finish_reason: content_filter",
+    "outcome": "Lossy"
+  },
+  {
+    "table": "OpenAI Response -> Anthropic Response",
+    "row": "usage.cached_tokens",
+    "outcome": "Exact"
+  },
+  {
+    "table": "OpenAI Response -> Anthropic Response",
+    "row": "Missing usage",
+    "outcome": "Exact"
+  },
+  {
+    "table": "OpenAI Stream -> Anthropic Stream",
+    "row": "Text deltas",
+    "outcome": "Exact"
+  },
+  {
+    "table": "OpenAI Stream -> Anthropic Stream",
+    "row": "Thinking deltas",
+    "outcome": "Exact"
+  },
+  {
+    "table": "OpenAI Stream -> Anthropic Stream",
+    "row": "Sequential tool call deltas",
+    "outcome": "Exact"
+  },
+  {
+    "table": "OpenAI Stream -> Anthropic Stream",
+    "row": "Interleaved tool call deltas across indexes",
+    "outcome": "Exact"
+  },
+  {
+    "table": "OpenAI Stream -> Anthropic Stream",
+    "row": "[DONE] without final finish chunk",
+    "outcome": "Lossy"
+  },
+  {
+    "table": "Anthropic Request -> OpenAI Request",
+    "row": "User document",
+    "outcome": "Lossy"
+  }
+]

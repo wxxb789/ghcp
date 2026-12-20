@@ -70,8 +70,8 @@ src/Ghcp/
                                        implementations when behavior is identical; still selected in `PlatformRegistration`)
     PlatformRegistration.cs            selects implementations once at startup
   Kernel/                              shared kernel: small, named, no behavior buckets
-    Conversation/                      canonical IR (canonical-ir.md section 3)
-    Fidelity/                          FieldFidelity FidelityTable TranslationIssue SemanticFieldList
+    Conversation/                      canonical IR, adapter interfaces and RequestBufferLease (canonical-ir.md section 3)
+    JsJson/                            JsJsonWriter and JsNumberText for JS-exact re-serialization
     ProxyErrors/                       ProxyError ProxyErrorKind ProxyErrorException ProxyErrorBody ProxyErrorMapping
                                        ProxyErrorDetail
     ErrorDialect/                      ErrorDialect ErrorDialectKind (maps a request path to the error envelope)
@@ -80,7 +80,7 @@ src/Ghcp/
                                        JsonRewriteEngine JsonRewritePredicates JsonRewriteProducers JsonRewriteMessagesProducers
                                        RequestFacts RequestFactsScanner SubagentMarkerText
                                        SubagentMarkerPayload SubagentMarkerValue
-    Wire/                              ClientProtocol UpstreamWire IClientProtocolAdapter IUpstreamWireAdapter
+    Wire/                              ClientProtocol UpstreamWire
     UpstreamCredentials/               IUpstreamBearerSource UpstreamBearer CopilotBearerUnavailableException (consumed by UpstreamDispatcher, implemented by CopilotBearerSource & M365)
     LoopbackPeer/                      LoopbackPeer.IsLoopback(IPAddress?) pure predicate (no I/O; the 403 filter is the
                                        `LoopbackPeerGuard` Feature slice)
@@ -92,21 +92,25 @@ src/Ghcp/
     # --- client protocol adapters (inbound, M = 3) ---
     OpenAiChatProtocol/  OpenAiResponsesProtocol/  AnthropicMessagesProtocol/
         <Protocol>RequestDecoder <Protocol>ResponseEncoder <Protocol>StreamEncoder <Protocol>ErrorEncoder
-        OpenAiChatProtocol: OpenAiChatRequestValidator OpenAiChatRequestFacts OpenAiChatValidationResult
+        OpenAiChatProtocol: OpenAiChatAdapter OpenAiChatRequestValidator OpenAiChatRequestFacts OpenAiChatValidationResult
         OpenAiChatProtocol: OpenAiErrorEncoder (moved from ChatCompletions in 0006)
         AnthropicMessagesProtocol: AnthropicMessagesRequestValidator AnthropicMessagesRequestFacts
                                    AnthropicMessagesValidationResult AnthropicErrorEncoder
+                                   AnthropicMessagesAdapter AnthropicMessagesRequestDecoder
+                                   AnthropicMessagesResponseEncoder AnthropicMessagesStreamEncoder
     # --- upstream wire adapters (outbound, N = 3) + non-generative wires ---
     CopilotChatWire/  CopilotResponsesWire/  CopilotMessagesWire/
         Copilot<Wire>RequestEncoder ...ResponseDecoder ...SseDecoder ...PatchList (request + frame ops)
         CopilotChatWire: CopilotChatPatchPlan CopilotChatFrameProjection CopilotChatResponseShaper
-        CopilotMessagesWire: CopilotMessagesPatchPlan CopilotMessagesFrameWriter
+                         CopilotChatAdapter CopilotChatRequestEncoder CopilotChatResponseDecoder CopilotChatSseDecoder
+        CopilotMessagesWire: CopilotMessagesAdapter CopilotMessagesPatchPlan CopilotMessagesFrameWriter
     CopilotDecisionsWire/  CopilotSystemOneWire/
     # --- generative HTTP endpoints (thin: map -> GenerativePipeline) ---
     ChatCompletions/  Messages/  MessagesCountTokens/  Responses/  ResponsesResources/  ResponsesEmulator/
     # --- generative pipeline (one implementation for all three generative routes) ---
-    GenerativePipeline/                GenerativePipelineRunner PassthroughDecision PatchOutcome PatchedForwarder TranslatedExchange
-    WireSelection/                     WireSelector WireCandidate CopilotFidelityTable
+    GenerativePipeline/                GenerativePipelineRunner PatchOutcome, owns the request lease for all tiers
+    WireSelection/                     WireSelector WireSelection PassthroughDecision CopilotFidelityTable
+                                       SemanticFieldList IgnoredFieldList
     ModelResolution/  ModelRoutingPolicy/
         ModelResolution: ModelResolver ModelResolutionResult ModelResolutionScope ModelResolutionReason
                          ModelProfile CopilotModelQuirks ClaudeFamilyTable ClaudeFamily
@@ -300,7 +304,7 @@ releases the flight and signals the broker call.
 | R4 Banned folder names under `src/`, `tools/`, `tests/`: `Common`, `Shared`, `Helpers`, `Utils`, `Services`, `Managers`, `Misc`, `Core`. | `naming-guard` |
 | R5 Slice folders are PascalCase and unique; namespace == folder path (`Ghcp.Features.Messages`). | `naming-guard` |
 | R6 HTTP slices expose `<Slice>Endpoint` (static `Map(IEndpointRouteBuilder)`) and, when logic exists, `<Slice>Handler`. | `naming-guard` (endpoint presence for folders referenced in `GhcpEndpointMap`) |
-| R7 Test classes are `<Subject>Tests`; fixture folders mirror slice names in both `Ghcp.CodecTests` and `Ghcp.HostTests`; `Ghcp.CodecTests` may not reference `Microsoft.AspNetCore.TestHost`. | `naming-guard` + `lockfile-guard` |
+| R7 Test classes are `<Subject>Tests`; fixture folders mirror slice names in both test projects except the exact `Ghcp.CodecTests/Fixtures/AnthropicToChat` and `Ghcp.CodecTests/Fixtures/Corpus` roots, which span adapters. `Ghcp.CodecTests` may not reference `Microsoft.AspNetCore.TestHost`. | `naming-guard` + `lockfile-guard` |
 | R8 Svelte/TS: one component per file, PascalCase component names unique across `ui/src`. | `naming-guard` (ui pass) |
 | R9 `OperatingSystem.Is*`, `RuntimeInformation.IsOSPlatform`, `RuntimeInformation.OSDescription` branching and `#if WINDOWS`-style symbols appear only under a `Platform/` folder (one per project). Interop (`LibraryImport`, `DllImport`, `NativeLibrary`, `UnmanagedCallersOnly`, `delegate* unmanaged`) appears only under `Platform/` (D16, D17). No `Microsoft.Identity.Client*` namespace appears anywhere (`dependency-guard`). | `platform-guard` |
 

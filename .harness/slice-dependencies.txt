@@ -6,7 +6,6 @@ ChatCompletions -> OpenAiChatProtocol
 Messages -> GenerativePipeline
 Messages -> AnthropicMessagesProtocol
 Responses -> GenerativePipeline
-Responses -> OpenAiChatProtocol
 ResponsesResources -> OpenAiResponsesProtocol
 ResponsesResources -> CopilotResponsesWire
 ResponsesResources -> OpenAiChatProtocol
@@ -14,10 +13,13 @@ GenerativePipeline -> *Protocol
 GenerativePipeline -> *Wire
 GenerativePipeline -> WireSelection
 GenerativePipeline -> ModelResolution
+WireSelection -> ModelResolution
+AnthropicMessagesProtocol -> WireSelection
 ModelResolution -> ModelCatalog
 ModelResolution -> GhcpConfiguration
 CopilotChatWire -> OpenAiChatProtocol
 CopilotChatWire -> ModelResolution
+CopilotChatWire -> WireSelection
 CopilotMessagesWire -> AnthropicMessagesProtocol
 CopilotMessagesWire -> ModelResolution
 CopilotResponsesWire -> OpenAiResponsesProtocol
