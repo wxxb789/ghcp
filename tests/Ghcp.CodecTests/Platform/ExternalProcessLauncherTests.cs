@@ -208,8 +208,8 @@ public sealed class ExternalProcessLauncherTests
         {
             // The root exits before the deadline and leaves an orphaned descendant that inherited
             // stdout/stderr. WaitForExitAsync completes, but the drains block on the descendant. The
-            // descendant writes its marker only after its intermediate parent has exited, so the tree
-            // walk cannot find it and advancing the clock cannot race with WaitForExitAsync.
+            // descendant writes its marker only after its intermediate parent and the root have exited,
+            // so the tree walk cannot find it and advancing the clock cannot race with WaitForExitAsync.
             tree = OrphanTree.Create(NewTempDirectory(), rootOutlivesDeadline: false);
             await tree.StartAsync(launcher, TimeSpan.FromSeconds(3), ct);
 

@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.Diagnostics;
 using System.Globalization;
 using Ghcp.Platform;
@@ -9,13 +10,15 @@ namespace Ghcp.CodecTests.Platform;
 /// therefore escapes the parent-PID walk: its parent is already gone when the root is killed. The holder
 /// keeps the root's stdout/stderr handles open and leaves them only when the test creates the release file.
 /// The root writes its marker only after the intermediate has exited, and the holder writes its readiness
-/// marker only after seeing that marker, so a test never depends on timing. The done marker is written
-/// after the holder released the pipes, and the holder's process exit bounds the cleanup that follows.
+/// marker only after seeing that marker and, when the root exits before the deadline, the root process is
+/// gone, so a test never depends on timing. The done marker is written after the holder released the pipes,
+/// and the holder's process exit bounds the cleanup that follows.
 /// </summary>
 internal sealed class OrphanTree : IAsyncDisposable
 {
     private const string ReadyFile = "ready";
     private const string ParentExitedFile = "parent-exited";
+    private const string RootPidFile = "root.pid";
     private const string HolderPidFile = "holder.pid";
     private const string ReleaseFile = "release";
     private const string DoneFile = "done";
@@ -73,7 +76,15 @@ internal sealed class OrphanTree : IAsyncDisposable
     public async Task StartAsync(IExternalProcessLauncher launcher, TimeSpan deadline, CancellationToken ct)
     {
         _run = launcher.RunAsync(_fileName, _arguments, deadline, ct);
-        await _ready.Task.WaitAsync(TimeSpan.FromSeconds(10), ct);
+        try
+        {
+            await _ready.Task.WaitAsync(TimeSpan.FromSeconds(10), ct);
+        }
+        catch
+        {
+            await KillHolderAsync();
+            throw;
+        }
     }
 
     public async Task ReleaseAsync(CancellationToken ct)
@@ -120,7 +131,11 @@ internal sealed class OrphanTree : IAsyncDisposable
             return;
         }
 
-        int pid = int.Parse(File.ReadAllText(pidPath), NumberStyles.None, CultureInfo.InvariantCulture);
+        if (!int.TryParse(File.ReadAllText(pidPath), NumberStyles.None, CultureInfo.InvariantCulture, out int pid))
+        {
+            throw new InvalidOperationException($"'{pidPath}' does not contain a process id");
+        }
+
         Process holder;
         try
         {
@@ -151,18 +166,90 @@ internal sealed class OrphanTree : IAsyncDisposable
         }
     }
 
+    private async Task KillHolderAsync()
+    {
+        string pidPath = Path.Combine(Directory, HolderPidFile);
+        if (!File.Exists(pidPath)
+            || !int.TryParse(File.ReadAllText(pidPath), NumberStyles.None, CultureInfo.InvariantCulture, out int pid))
+        {
+            return;
+        }
+
+        Process holder;
+        try
+        {
+            holder = Process.GetProcessById(pid);
+        }
+        catch (ArgumentException)
+        {
+            return;
+        }
+        catch (InvalidOperationException)
+        {
+            return;
+        }
+
+        using (holder)
+        {
+            try
+            {
+                holder.Kill(entireProcessTree: true);
+            }
+            catch (Win32Exception)
+            {
+                return;
+            }
+            catch (InvalidOperationException)
+            {
+                return;
+            }
+
+            using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+            try
+            {
+                await holder.WaitForExitAsync(timeout.Token);
+            }
+            catch (OperationCanceledException)
+            {
+            }
+            catch (InvalidOperationException)
+            {
+            }
+        }
+    }
+
     private static void WriteWindowsScripts(string holder, string intermediate, string root, bool rootOutlivesDeadline)
     {
-        ExecutableScript.Write(holder, string.Join("\r\n",
-        [
+        var holderLines = new List<string>
+        {
             "$directory = $PSScriptRoot",
             $"[System.IO.File]::WriteAllText((Join-Path $directory '{HolderPidFile}'), [string]$PID)",
-            $"while (-not [System.IO.File]::Exists((Join-Path $directory '{ParentExitedFile}'))) {{ Start-Sleep -Milliseconds 20 }}",
+            $"while (-not [System.IO.File]::Exists((Join-Path $directory '{ParentExitedFile}'))) {{",
+            $"    if ([System.IO.File]::Exists((Join-Path $directory '{LeaveFile}')) -or [System.IO.File]::Exists((Join-Path $directory '{ReleaseFile}'))) {{ exit 0 }}",
+            "    Start-Sleep -Milliseconds 20",
+            "}",
+        };
+        if (!rootOutlivesDeadline)
+        {
+            holderLines.AddRange(
+            [
+                $"$rootPid = [int][System.IO.File]::ReadAllText((Join-Path $directory '{RootPidFile}'))",
+                "try {",
+                "    $root = [System.Diagnostics.Process]::GetProcessById($rootPid)",
+                "    if (-not $root.WaitForExit(10000)) { exit 1 }",
+                "    $root.Dispose()",
+                "} catch [System.ArgumentException] { }",
+            ]);
+        }
+
+        holderLines.AddRange(
+        [
             $"[System.IO.File]::WriteAllText((Join-Path $directory '{ReadyFile}'), 'ready')",
             $"while (-not [System.IO.File]::Exists((Join-Path $directory '{ReleaseFile}'))) {{ Start-Sleep -Milliseconds 20 }}",
             $"[System.IO.File]::WriteAllText((Join-Path $directory '{DoneFile}'), 'done')",
             "",
-        ]));
+        ]);
+        ExecutableScript.Write(holder, string.Join("\r\n", holderLines));
         ExecutableScript.Write(intermediate, string.Join("\r\n",
         [
             "@echo off",
@@ -185,6 +272,8 @@ internal sealed class OrphanTree : IAsyncDisposable
             : string.Join("\r\n",
             [
                 "@echo off",
+                "set \"DIRECTORY=%~sdp0\"",
+                "\"%SystemRoot%\\System32\\WindowsPowerShell\\v1.0\\powershell.exe\" -NoProfile -NonInteractive -Command \"$p = (Get-CimInstance Win32_Process -Filter ('ProcessId=' + $PID)).ParentProcessId; [System.IO.File]::WriteAllText((Join-Path $env:DIRECTORY 'root.pid'), [string]$p)\"",
                 "start /wait /b \"\" cmd /d /c \"%~sdp0intermediate.cmd\"",
                 $"echo root>\"%~sdp0{ParentExitedFile}\"",
                 "exit /b 0",
@@ -194,17 +283,39 @@ internal sealed class OrphanTree : IAsyncDisposable
 
     private static void WriteUnixScripts(string holder, string intermediate, string root, bool rootOutlivesDeadline)
     {
-        ExecutableScript.Write(holder, string.Join("\n",
-        [
+        var holderLines = new List<string>
+        {
             "#!/bin/sh",
             "directory=$(dirname \"$0\")",
             $"printf '%s' \"$$\" > \"$directory/{HolderPidFile}\"",
-            $"while [ ! -f \"$directory/{ParentExitedFile}\" ]; do sleep 0.02; done",
+            $"while [ ! -f \"$directory/{ParentExitedFile}\" ]; do",
+            $"    if [ -f \"$directory/{LeaveFile}\" ] || [ -f \"$directory/{ReleaseFile}\" ]; then exit 0; fi",
+            "    sleep 0.02",
+            "done",
+        };
+        if (!rootOutlivesDeadline)
+        {
+            holderLines.AddRange(
+            [
+                $"rootpid=$(cat \"$directory/{RootPidFile}\")",
+                "attempts=0",
+                "while kill -0 \"$rootpid\" 2>/dev/null; do",
+                $"    if [ -f \"$directory/{LeaveFile}\" ] || [ -f \"$directory/{ReleaseFile}\" ]; then exit 0; fi",
+                "    attempts=$((attempts + 1))",
+                "    if [ \"$attempts\" -ge 500 ]; then exit 1; fi",
+                "    sleep 0.02",
+                "done",
+            ]);
+        }
+
+        holderLines.AddRange(
+        [
             $"echo ready > \"$directory/{ReadyFile}\"",
             $"while [ ! -f \"$directory/{ReleaseFile}\" ]; do sleep 0.2; done",
             $"echo done > \"$directory/{DoneFile}\"",
             "",
-        ]));
+        ]);
+        ExecutableScript.Write(holder, string.Join("\n", holderLines));
         ExecutableScript.Write(intermediate, string.Join("\n",
         [
             "#!/bin/sh",
@@ -227,6 +338,7 @@ internal sealed class OrphanTree : IAsyncDisposable
             [
                 "#!/bin/sh",
                 "directory=$(dirname \"$0\")",
+                $"printf '%s' \"$$\" > \"$directory/{RootPidFile}\"",
                 "\"$directory/intermediate.sh\"",
                 $"echo root > \"$directory/{ParentExitedFile}\"",
                 "exit 0",
