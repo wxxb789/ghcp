@@ -2,6 +2,7 @@ using System.Text;
 using System.Text.Json;
 using Ghcp.Features.GenerativePipeline;
 using Ghcp.Features.UpstreamAdmission;
+using Ghcp.Features.UpstreamRecovery;
 using Ghcp.Kernel.Wire;
 using Ghcp.MockUpstream;
 using Microsoft.AspNetCore.Http;
@@ -216,12 +217,15 @@ public sealed class OverloadFallbackRouteTests
     }
 
     [Test, Timeout(10_000)]
-    public async Task CooledSourceWithoutFallbackWaitsThenDispatchesOnce(CancellationToken ct)
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task CooledSourceWithoutUsableFallbackWaitsThenDispatchesOnce(bool imageOnlyFallback, CancellationToken ct)
     {
         ObservingFakeTimeProvider clock = Clock();
         var queued = new AdmissionSignal(static e => e.Kind == AdmissionEventKind.Queued && e.EffectiveModel == Source);
         await using TestApp app = await HostFixture.StartAsync(timeProvider: clock, jitter: static () => 0,
-            upstreamQueueMaxRetries: 0, modelsBody: Catalog, configureBuilder: builder =>
+            upstreamQueueMaxRetries: 0, modelsBody: Catalog, overloadFallbacks: imageOnlyFallback ? Fallback(Source, "image-only") : null,
+            configureBuilder: builder =>
                 builder.Services.AddSingleton<IUpstreamAdmissionObserver>(queued));
         UpstreamAdmissionQueue queue = app.Services.GetRequiredService<UpstreamAdmissionQueue>();
         app.Control.SetScript(MockEndpointMap.ChatPath, Capacity(retryAfter: "30"), new MockScriptStep(Body: ChatJson));
@@ -237,6 +241,74 @@ public sealed class OverloadFallbackRouteTests
         clock.Advance(TimeSpan.FromMilliseconds(1));
         using HttpResponseMessage response = await waiting.WaitAsync(ct);
         await Assert.That((int)response.StatusCode).IsEqualTo(200);
+        await Assert.That(app.Control.GetPathCount(MockEndpointMap.ChatPath)).IsEqualTo(2);
+    }
+
+    [Test, Timeout(10_000)]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task FallbackReadmissionCooldownPreservesSourceUnlessClientAborts(bool abortOnRejection, CancellationToken ct)
+    {
+        ObservingFakeTimeProvider clock = Clock();
+        using var abort = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        var rejected = new AdmissionSignal(e =>
+        {
+            if (e.Kind != AdmissionEventKind.Rejected || e.EffectiveModel != Target)
+            {
+                return false;
+            }
+
+            if (abortOnRejection)
+            {
+                abort.Cancel();
+            }
+
+            return true;
+        });
+        await using TestApp app = await HostFixture.StartAsync(timeProvider: clock, modelsBody: Catalog,
+            upstreamQueueMaxRetries: 0, overloadFallbacks: Fallback(), configureBuilder: builder =>
+                builder.Services.AddSingleton<IUpstreamAdmissionObserver>(rejected));
+        MockScriptGate refresh = app.Control.ScriptGate("fallback-refresh");
+        app.Control.SetScript(MockEndpointMap.TokenPath, new MockScriptStep(Gate: "fallback-refresh"));
+        app.Control.SetScript(MockEndpointMap.ChatPath, Capacity(retryAfter: "7"), Capacity(401), new MockScriptStep(Body: ChatJson));
+        Task<HttpResponseMessage>? request = null;
+        Task<PatchOutcome?>? execution = null;
+        if (abortOnRejection)
+        {
+            GenerativePipelineRunner runner = app.Services.GetRequiredService<GenerativePipelineRunner>();
+            var context = new DefaultHttpContext { RequestAborted = abort.Token };
+            context.Request.ContentType = "application/json";
+            context.Request.Body = new MemoryStream(Encoding.UTF8.GetBytes(Chat()));
+            execution = runner.ExecuteAsync(context, ClientProtocol.OpenAiChat, abort.Token);
+        }
+        else
+        {
+            request = PostAsync(app, ChatPath, ct);
+        }
+
+        try
+        {
+            await refresh.Entered.WaitAsync(ct);
+            var queue = app.Services.GetRequiredService<UpstreamAdmissionQueue>();
+            queue.InstallCooldown(CooldownScope.Model, Target, TimeSpan.FromSeconds(30));
+        }
+        finally
+        {
+            refresh.Release();
+        }
+
+        await rejected.Event.WaitAsync(ct);
+        if (execution is not null)
+        {
+            var cancellation = await Assert.ThrowsAsync<OperationCanceledException>(() => execution.WaitAsync(ct));
+            await Assert.That(cancellation!.CancellationToken).IsEqualTo(abort.Token);
+        }
+        else
+        {
+            using HttpResponseMessage response = await request!.WaitAsync(ct);
+            await ErrorAsync(response, 529, "overloaded_error", "source busy", ct, retryAfter: "7");
+        }
+
         await Assert.That(app.Control.GetPathCount(MockEndpointMap.ChatPath)).IsEqualTo(2);
     }
 

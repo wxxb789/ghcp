@@ -27,6 +27,7 @@ internal static class RecoveryRouteProbe
           {"id":"claude-sonnet-4.5","vendor":"Anthropic","supported_endpoints":["/v1/messages"],"capabilities":{"supports":{"tool_calls":true,"streaming":true},"limits":{"max_output_tokens":8000}}},
           {"id":"thin-responses","supported_endpoints":["/responses"],"capabilities":{"supports":{"streaming":false,"structured_outputs":false,"vision":false,"tool_calls":false}}},
           {"id":"chat-only","supported_endpoints":["/chat/completions"],"capabilities":{"supports":{"streaming":false,"structured_outputs":false,"vision":false,"tool_calls":false}}},
+          {"id":"image-only","supported_endpoints":["/v1/images/generations"]},
           {"id":"unroutable","supported_endpoints":[],"capabilities":{"supports":{}}}
         ]}
         """;

@@ -185,7 +185,7 @@ public sealed class QueueConfigTests
     [Arguments("rate-limit", "0x10", "Rate limiting disabled.")]
     [Arguments("rate-limit", "9007199254740992", "Rate limiting disabled.")]
     [Arguments("rate-limit", "9007199254740993", "Rate limiting disabled.")]
-    [Arguments("idle-timeout", "abc", "Falling back to Bun default.")]
+    [Arguments("idle-timeout", "abc", "Falling back to Kestrel default.")]
     [Arguments("upstream-timeout", "-1", "Falling back to default (1800s).")]
     [Arguments("upstream-timeout", "9007199254740992", "Falling back to default (1800s).")]
     [Arguments("upstream-queue-concurrency", "0", "Using default upstream queue concurrency.")]

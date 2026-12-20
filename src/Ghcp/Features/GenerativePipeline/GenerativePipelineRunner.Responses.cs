@@ -75,7 +75,7 @@ public sealed partial class GenerativePipelineRunner
                 {
                     try
                     {
-                        FlushResult flush = await writer.FlushAsync(clientAbort);
+                        FlushResult flush = await writer.FlushAsync(token);
                         if (flush.IsCanceled || flush.IsCompleted)
                         {
                             downstreamEnded = true;
@@ -83,9 +83,10 @@ public sealed partial class GenerativePipelineRunner
                             break;
                         }
                     }
-                    catch (OperationCanceledException) when (clientAbort.IsCancellationRequested)
+                    catch (OperationCanceledException) when (token.IsCancellationRequested)
                     {
-                        downstreamEnded = true;
+                        downstreamEnded = clientAbort.IsCancellationRequested;
+                        upstreamFailed = !downstreamEnded;
                         break;
                     }
                 }

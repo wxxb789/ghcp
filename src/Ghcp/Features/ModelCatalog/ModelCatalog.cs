@@ -44,17 +44,24 @@ public sealed class ModelCatalog
 
     public async Task<IReadOnlyList<CopilotModel>> GetModelsAsync(CancellationToken cancellationToken)
     {
+        if (Models is { Count: > 0 } cachedModels)
+        {
+            return cachedModels;
+        }
+
+        using UpstreamTimeoutPolicy timeout = _dispatcher.CreateTimeout(cancellationToken);
         while (true)
         {
-            if (HasData())
+            timeout.Token.ThrowIfCancellationRequested();
+            if (Models is { Count: > 0 } models)
             {
-                return Models!;
+                return models;
             }
 
             Task? pending = Volatile.Read(ref _pending);
             if (pending is not null)
             {
-                await pending.WaitAsync(cancellationToken);
+                await pending.WaitAsync(timeout.Token);
                 continue;
             }
 
@@ -68,16 +75,16 @@ public sealed class ModelCatalog
 
             // Another loader may have published between the check above and this claim (ghc-proxy's
             // cacheModels has no such window: it checks and registers the load without an await).
-            if (HasData())
+            if (Models is { Count: > 0 } publishedModels)
             {
                 Volatile.Write(ref _pending, null);
                 completion.TrySetResult();
-                return Models!;
+                return publishedModels;
             }
 
             try
             {
-                Index index = await LoadAsync(cancellationToken);
+                Index index = await LoadAsync(cancellationToken, timeout);
                 Volatile.Write(ref _index, index);
                 return index.Models;
             }
@@ -114,19 +121,10 @@ public sealed class ModelCatalog
         return model.SupportedEndpoints?.Contains(endpoint, StringComparer.Ordinal) == true;
     }
 
-    private bool HasData()
-    {
-        Index? index = Volatile.Read(ref _index);
-        return index is not null && index.Models.Count > 0;
-    }
-
-    private async Task<Index> LoadAsync(CancellationToken cancellationToken)
+    private async Task<Index> LoadAsync(CancellationToken cancellationToken, UpstreamTimeoutPolicy? timeout = null)
     {
         await using UpstreamExchange exchange = await _dispatcher.GetAsync(
-            _bearerSource,
-            "models",
-            ModelsApiVersion,
-            cancellationToken);
+            _bearerSource, "models", ModelsApiVersion, cancellationToken, timeout);
 
         CopilotModelsResponse? payload;
         try

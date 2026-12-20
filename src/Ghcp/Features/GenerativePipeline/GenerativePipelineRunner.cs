@@ -429,6 +429,9 @@ public sealed partial class GenerativePipelineRunner
             headers: null,
             output).Body;
 
+    private static bool RejectsImageOnlyModel(ClientProtocol protocol, ModelResolutionResult resolution) =>
+        protocol != ClientProtocol.OpenAiResponses && ModelResolver.IsImageOnly(resolution.Model);
+
     private Task<UpstreamExchange> DispatchAsync(
         GenerationRequest request,
         GenerationPlan plan,

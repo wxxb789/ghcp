@@ -188,7 +188,7 @@ public static class GhcpOptionsResolver
 
         if (!IntegerArguments.TryParseSafe(raw, out long seconds))
         {
-            ConfigurationWarningLogger.InvalidNumericOption(logger, "idle-timeout", raw, "Falling back to Bun default.");
+            ConfigurationWarningLogger.InvalidNumericOption(logger, "idle-timeout", raw, "Falling back to Kestrel default.");
             return new Sourced<int?>(null, GhcpOptionSource.Default);
         }
 

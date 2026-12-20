@@ -44,7 +44,7 @@ public sealed class ManualApprovalTests
         using JsonDocument oracle = await RequestGuardOracle.OpenAsync("manual-approval", ct);
         JsonElement expected = oracle.RootElement.GetProperty("decisions").EnumerateArray()
             .Single(candidate => candidate.GetProperty("id").GetString() == id);
-        var console = new ScriptedConsole(ct);
+        var console = new ScriptedConsole();
         foreach (char key in keys)
         {
             console.Send(Input(key));
@@ -61,7 +61,7 @@ public sealed class ManualApprovalTests
     [Test, Timeout(10_000)]
     public async Task WinPtyControlCRejectsWithoutModifierFlags(CancellationToken ct)
     {
-        var console = new ScriptedConsole(ct);
+        var console = new ScriptedConsole();
         var gate = new ManualApprovalGate(console);
         console.Send(ApprovalInput.Key((ConsoleKey)3, '\u0003'));
         console.Send(Input('\r'));
@@ -75,7 +75,7 @@ public sealed class ManualApprovalTests
     [Test, Timeout(10_000)]
     public async Task SpaceDoesNotSubmitOrMoveSelection(CancellationToken ct)
     {
-        var console = new ScriptedConsole(ct);
+        var console = new ScriptedConsole();
         var gate = new ManualApprovalGate(console);
         console.Send(ApprovalInput.Key(ConsoleKey.Spacebar, ' '));
         Task approval = gate.AcquireAsync(ct).AsTask();
@@ -88,7 +88,7 @@ public sealed class ManualApprovalTests
     [Test, Timeout(10_000)]
     public async Task EarlyEofRejectsEveryRequestAndWarnsOnce(CancellationToken ct)
     {
-        var console = new ScriptedConsole(ct);
+        var console = new ScriptedConsole();
         var logger = new RequestGuardTestLogger<ManualApprovalGate>();
         var gate = new ManualApprovalGate(console, logger);
         console.Send(ApprovalInput.EndOfInput);
@@ -109,7 +109,7 @@ public sealed class ManualApprovalTests
     [Test, Timeout(10_000)]
     public async Task PendingPromptsFollowRequestOrderAndRemoveAnAbortedWaiter(CancellationToken ct)
     {
-        var console = new ScriptedConsole(ct);
+        var console = new ScriptedConsole();
         var gate = new ManualApprovalGate(console);
         using var aborted = new CancellationTokenSource();
 
@@ -133,24 +133,51 @@ public sealed class ManualApprovalTests
     }
 
     [Test, Timeout(10_000)]
-    public async Task ActiveAbortDoesNotGiveItsAnswerToTheNextRequest(CancellationToken ct)
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task ActiveAbortHandsOffWithoutAnAnswerAndDiscardsBufferedKeys(bool staleAnswer, CancellationToken ct)
     {
-        var console = new ScriptedConsole(ct);
+        var clock = new ApprovalPollClock();
+        var keys = new ConcurrentQueue<ConsoleKeyInfo>();
+        var modes = new List<bool>();
+        bool mode = false;
+        using var output = new StringWriter();
+        var console = new BclApprovalConsole(
+            clock,
+            () => false,
+            () => mode,
+            value =>
+            {
+                mode = value;
+                modes.Add(value);
+            },
+            () => !keys.IsEmpty,
+            () => keys.TryDequeue(out ConsoleKeyInfo key) ? key : throw new InvalidOperationException("No key available."),
+            output);
         var gate = new ManualApprovalGate(console);
-        using var aborted = new CancellationTokenSource();
+        using var aborted = CancellationTokenSource.CreateLinkedTokenSource(ct);
         Task first = gate.AcquireAsync(aborted.Token).AsTask();
+        await clock.Polls.ReadAsync(ct);
         Task next = gate.AcquireAsync(ct).AsTask();
+        await Assert.That(output.ToString()).IsEqualTo(Initial);
+        if (staleAnswer)
+        {
+            keys.Enqueue(Input('y').KeyInfo);
+        }
+
         aborted.Cancel();
 
         var cancellation = await Assert.ThrowsAsync<OperationCanceledException>(() => first.WaitAsync(ct));
         await Assert.That(cancellation!.CancellationToken).IsEqualTo(aborted.Token);
-        await Assert.That(console.Prompts.SequenceEqual([Initial])).IsTrue();
-        console.Send(Input('y'));
-        console.Send(Input('n'));
+        Task<TimeSpan> nextPoll = clock.Polls.ReadAsync(ct).AsTask();
+        await Assert.That(ReferenceEquals(await Task.WhenAny(next, nextPoll), nextPoll)).IsTrue();
+        await Assert.That(output.ToString()).IsEqualTo(Initial + output.NewLine + Initial);
 
+        keys.Enqueue(Input('n').KeyInfo);
+        clock.Advance(await nextPoll);
         var refused = await Assert.ThrowsAsync<ProxyErrorException>(() => next.WaitAsync(ct));
         await Assert.That(refused!.Error.HttpStatus).IsEqualTo(403);
-        await Assert.That(console.Prompts.SequenceEqual([Initial, Initial])).IsTrue();
+        await Assert.That(modes.SequenceEqual([true, false, true, false])).IsTrue();
     }
 
     [Test, Timeout(10_000)]
@@ -159,12 +186,19 @@ public sealed class ManualApprovalTests
     public async Task ConsoleRestoresControlCModeAfterReadingCancel(bool previousMode, CancellationToken ct)
     {
         bool mode = previousMode;
+        bool keyAvailable = true;
         using var output = new StringWriter();
         var console = new BclApprovalConsole(
+            new FakeTimeProvider(),
             () => false,
             () => mode,
             value => mode = value,
-            () => mode ? Input('\u0003').KeyInfo : Input('y').KeyInfo,
+            () => keyAvailable,
+            () =>
+            {
+                keyAvailable = false;
+                return mode ? Input('\u0003').KeyInfo : Input('y').KeyInfo;
+            },
             output);
 
         var gate = new ManualApprovalGate(console);
@@ -176,13 +210,63 @@ public sealed class ManualApprovalTests
     }
 
     [Test, Timeout(10_000)]
+    [Arguments('\0')]
+    [Arguments('\u0004')]
+    public async Task KeylessConsoleEofIsNotAnIgnoredKey(char character, CancellationToken ct)
+    {
+        bool keyAvailable = true;
+        var console = new BclApprovalConsole(
+            new FakeTimeProvider(),
+            () => false,
+            () => false,
+            _ => { },
+            () => keyAvailable,
+            () =>
+            {
+                keyAvailable = false;
+                return new ConsoleKeyInfo(character, 0, false, false, false);
+            },
+            TextWriter.Null);
+
+        using IApprovalPrompt prompt = console.OpenPrompt();
+        ApprovalInput input = await prompt.ReadAsync(ct);
+
+        await Assert.That(input.Kind).IsEqualTo(ApprovalInputKind.EndOfInput);
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task DetachedConsoleRejectsApprovalEvenIfControlCModeCannotBeRestored(CancellationToken ct)
+    {
+        var console = new BclApprovalConsole(
+            new FakeTimeProvider(),
+            () => false,
+            () => false,
+            mode =>
+            {
+                if (!mode)
+                {
+                    throw new IOException("Terminal detached before restoring its mode.");
+                }
+            },
+            () => throw new IOException("Terminal detached before reading a key."),
+            () => throw new InvalidOperationException("No key available."),
+            TextWriter.Null);
+
+        var gate = new ManualApprovalGate(console);
+        var refused = await Assert.ThrowsAsync<ProxyErrorException>(() => gate.AcquireAsync(ct).AsTask());
+        await Assert.That(refused!.Error.HttpStatus).IsEqualTo(403);
+    }
+
+    [Test, Timeout(10_000)]
     public async Task RedirectedStdinRejectsWithoutEnteringRawMode(CancellationToken ct)
     {
         using var output = new StringWriter();
         var console = new BclApprovalConsole(
+            new FakeTimeProvider(),
             () => true,
             () => throw new InvalidOperationException("redirected input has no raw mode"),
             _ => throw new InvalidOperationException("redirected input has no raw mode"),
+            () => throw new InvalidOperationException("redirected input must not be polled"),
             () => throw new InvalidOperationException("redirected input must not be read"),
             output);
 
@@ -196,7 +280,7 @@ public sealed class ManualApprovalTests
     [Test, Timeout(10_000)]
     public async Task RateLimitedRequestDoesNotPrompt(CancellationToken ct)
     {
-        var console = new ScriptedConsole(ct);
+        var console = new ScriptedConsole();
         var limiter = new RequestRateLimiter(10, wait: false, new FakeTimeProvider());
         var chain = new RequestGuardChain(limiter, new ManualApprovalGate(console));
         console.Send(Input('n'));
@@ -224,7 +308,21 @@ public sealed class ManualApprovalTests
         _ => ApprovalInput.Key((ConsoleKey)char.ToUpperInvariant(key), key),
     };
 
-    private sealed class ScriptedConsole(CancellationToken testToken) : IApprovalConsole, IApprovalPrompt
+    private sealed class ApprovalPollClock : FakeTimeProvider
+    {
+        private readonly Channel<TimeSpan> _polls = Channel.CreateUnbounded<TimeSpan>();
+
+        internal ChannelReader<TimeSpan> Polls => _polls.Reader;
+
+        public override ITimer CreateTimer(TimerCallback callback, object? state, TimeSpan dueTime, TimeSpan period)
+        {
+            ITimer timer = base.CreateTimer(callback, state, dueTime, period);
+            _polls.Writer.TryWrite(dueTime);
+            return timer;
+        }
+    }
+
+    private sealed class ScriptedConsole : IApprovalConsole, IApprovalPrompt
     {
         private readonly Channel<ApprovalInput> _inputs = Channel.CreateUnbounded<ApprovalInput>();
         private int _open;
@@ -243,7 +341,7 @@ public sealed class ManualApprovalTests
 
         public void Prompt(string text) => Prompts.Enqueue(text);
 
-        public ValueTask<ApprovalInput> ReadAsync() => _inputs.Reader.ReadAsync(testToken);
+        public ValueTask<ApprovalInput> ReadAsync(CancellationToken cancellationToken) => _inputs.Reader.ReadAsync(cancellationToken);
 
         public void Dispose() => Volatile.Write(ref _open, 0);
 

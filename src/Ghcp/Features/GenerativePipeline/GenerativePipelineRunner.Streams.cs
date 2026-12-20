@@ -245,7 +245,7 @@ public sealed partial class GenerativePipelineRunner
                 reader.AdvanceTo(consumed, buffer.End);
                 if (wroteFrame)
                 {
-                    FlushResult flush = await writer.FlushAsync(clientAbort);
+                    FlushResult flush = await writer.FlushAsync(token);
                     if (flush.IsCanceled || flush.IsCompleted)
                     {
                         token.ThrowIfCancellationRequested();

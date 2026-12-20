@@ -2,32 +2,42 @@ namespace Ghcp.Platform;
 
 public sealed class BclApprovalConsole : IApprovalConsole
 {
+    private static readonly TimeSpan PollInterval = TimeSpan.FromMilliseconds(25);
+
+    private readonly TimeProvider _timeProvider;
     private readonly Func<bool> _inputRedirected;
     private readonly Func<bool> _getControlCMode;
     private readonly Action<bool> _setControlCMode;
+    private readonly Func<bool> _keyAvailable;
     private readonly Func<ConsoleKeyInfo> _readKey;
     private readonly TextWriter _output;
 
-    public BclApprovalConsole()
+    public BclApprovalConsole(TimeProvider timeProvider)
         : this(
+            timeProvider,
             static () => Console.IsInputRedirected,
             static () => Console.TreatControlCAsInput,
             static value => Console.TreatControlCAsInput = value,
+            static () => Console.KeyAvailable,
             static () => Console.ReadKey(intercept: true),
             Console.Error)
     {
     }
 
     internal BclApprovalConsole(
+        TimeProvider timeProvider,
         Func<bool> inputRedirected,
         Func<bool> getControlCMode,
         Action<bool> setControlCMode,
+        Func<bool> keyAvailable,
         Func<ConsoleKeyInfo> readKey,
         TextWriter output)
     {
+        _timeProvider = timeProvider;
         _inputRedirected = inputRedirected;
         _getControlCMode = getControlCMode;
         _setControlCMode = setControlCMode;
+        _keyAvailable = keyAvailable;
         _readKey = readKey;
         _output = output;
     }
@@ -51,12 +61,19 @@ public sealed class BclApprovalConsole : IApprovalConsole
         }
     }
 
-    private ApprovalInput ReadInput()
+    private ApprovalInput? TryReadInput()
     {
         try
         {
+            // This is the only stdin reader. Do not start ReadKey without a key ready.
+            if (!_keyAvailable())
+            {
+                return null;
+            }
+
             ConsoleKeyInfo key = _readKey();
-            return key.Equals(default(ConsoleKeyInfo))
+            // Unix ReadKey can report terminal EOF with a keyless EOT character.
+            return key.Equals(default(ConsoleKeyInfo)) || (key.Key == 0 && key.KeyChar == '\u0004' && key.Modifiers == 0)
                 ? ApprovalInput.EndOfInput
                 : new ApprovalInput(ApprovalInputKind.Key, key);
         }
@@ -70,6 +87,7 @@ public sealed class BclApprovalConsole : IApprovalConsole
     {
         internal static readonly TerminalPrompt Closed = new(null, false);
 
+        private bool _endOfInput;
         private int _width;
 
         public void Prompt(string text)
@@ -95,9 +113,25 @@ public sealed class BclApprovalConsole : IApprovalConsole
             _width = text.Length;
         }
 
-        public ValueTask<ApprovalInput> ReadAsync() => console is null
-            ? ValueTask.FromResult(ApprovalInput.EndOfInput)
-            : new ValueTask<ApprovalInput>(Task.Run(console.ReadInput));
+        public async ValueTask<ApprovalInput> ReadAsync(CancellationToken cancellationToken)
+        {
+            while (true)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                if (console is null)
+                {
+                    return ApprovalInput.EndOfInput;
+                }
+
+                if (console.TryReadInput() is { } input)
+                {
+                    _endOfInput = input.Kind == ApprovalInputKind.EndOfInput;
+                    return input;
+                }
+
+                await Task.Delay(PollInterval, console._timeProvider, cancellationToken);
+            }
+        }
 
         public void Dispose()
         {
@@ -106,7 +140,25 @@ public sealed class BclApprovalConsole : IApprovalConsole
                 return;
             }
 
-            console._setControlCMode(previousMode);
+            try
+            {
+                // Discard only buffered keys; never wait for an answer to a closed prompt.
+                while (!_endOfInput && console.TryReadInput() is { Kind: ApprovalInputKind.Key })
+                {
+                }
+            }
+            finally
+            {
+                try
+                {
+                    console._setControlCMode(previousMode);
+                }
+                catch (Exception error) when (error is IOException or InvalidOperationException)
+                {
+                    // The terminal may have detached while this prompt was open.
+                }
+            }
+
             if (_width != 0)
             {
                 console._output.WriteLine();

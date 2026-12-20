@@ -4,5 +4,6 @@ public interface IApprovalPrompt : IDisposable
 {
     void Prompt(string text);
 
-    ValueTask<ApprovalInput> ReadAsync();
+    // Cancellation must end the read before the prompt can be disposed and handed over.
+    ValueTask<ApprovalInput> ReadAsync(CancellationToken cancellationToken);
 }

@@ -31,6 +31,11 @@ public sealed partial class GenerativePipelineRunner
             return null;
         }
 
+        if (RejectsImageOnlyModel(request.Protocol, resolution))
+        {
+            return null;
+        }
+
         var profile = new ModelProfile(resolution.Model, resolution.Reason);
         string? rejection = request.ProtocolFacts switch
         {
@@ -74,8 +79,10 @@ public sealed partial class GenerativePipelineRunner
                 fallbackAttempt: true);
             return (exchange, plan);
         }
-        catch (Exception) when (!recovery.FallbackFetchStarted && !timeout.Token.IsCancellationRequested)
+        catch (Exception error) when (error is FallbackCooldownException || !recovery.FallbackFetchStarted)
         {
+            cancellationToken.ThrowIfCancellationRequested();
+            timeout.Token.ThrowIfCancellationRequested();
             // An ineligible, cooled, or otherwise undispatched fallback does not replace the source error.
             return null;
         }

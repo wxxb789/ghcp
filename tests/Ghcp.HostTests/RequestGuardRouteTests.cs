@@ -193,7 +193,11 @@ public sealed class RequestGuardRouteTests
 
         public void Prompt(string text) => Prompts.Add(text);
 
-        public ValueTask<ApprovalInput> ReadAsync() => ValueTask.FromResult(_inputs.Dequeue());
+        public ValueTask<ApprovalInput> ReadAsync(CancellationToken cancellationToken)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            return ValueTask.FromResult(_inputs.Dequeue());
+        }
 
         public void Dispose() { }
     }

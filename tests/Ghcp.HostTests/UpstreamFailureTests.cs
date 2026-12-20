@@ -1,6 +1,7 @@
 using Ghcp.Features.UpstreamDispatch;
 using Ghcp.MockUpstream;
 using Microsoft.Extensions.Time.Testing;
+using static Ghcp.HostTests.RecoveryRouteProbe;
 
 namespace Ghcp.HostTests;
 
@@ -48,6 +49,30 @@ public sealed class UpstreamFailureTests
         {
             await Assert.That(HeaderValue(response, name)).IsEqualTo(value);
         }
+    }
+
+    [Test]
+    [Arguments(ChatPath, "{bad")]
+    [Arguments(ChatPath, "{}")]
+    [Arguments(MessagesPath, "{bad")]
+    [Arguments(ResponsesPath, "{bad")]
+    [Arguments("/v1/responses/resp_bad", "{bad")]
+    public async Task InvalidSuccessfulBodyKeepsSelectedUpstreamDiagnostics(string route, string body, CancellationToken ct)
+    {
+        bool resource = route == "/v1/responses/resp_bad";
+        await using TestApp app = await HostFixture.StartAsync(timeProvider: Clock(), modelsBody: Catalog);
+        Dictionary<string, string> headers = Headers("x-request-id", "invalid-body-request");
+        headers["x-github-request-id"] = "invalid-body-github-request";
+        headers["x-ratelimit-remaining"] = "5";
+        headers["x-private-upstream"] = "do not forward";
+        app.Control.SetScript(resource ? route[3..] : WirePath(route), new MockScriptStep(Headers: headers, Body: body));
+        using HttpResponseMessage response = resource ? await SendAsync(app, HttpMethod.Get, route, null, ct)
+            : await PostAsync(app, route, ct);
+        await Assert.That((int)response.StatusCode).IsEqualTo(500);
+        await Assert.That(HeaderValue(response, "x-request-id")).IsEqualTo("invalid-body-request");
+        await Assert.That(HeaderValue(response, "x-github-request-id")).IsEqualTo("invalid-body-github-request");
+        await Assert.That(HeaderValue(response, "x-ratelimit-remaining")).IsEqualTo("5");
+        await Assert.That(response.Headers.Contains("x-private-upstream")).IsFalse();
     }
 
     [Test]

@@ -60,11 +60,20 @@ public sealed class CopilotChatResponseShaper
         return true;
     }
 
-    public static Task<bool> WriteStreamAsync(
+    public static async Task<bool> WriteStreamAsync(
         HttpResponse response,
         Stream upstreamStream,
-        CancellationToken cancellationToken) =>
-        WriteStreamAsync(response, upstreamStream, rewriteData: null, cancellationToken);
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(response);
+        CancellationToken clientAbort = response.HttpContext.RequestAborted;
+        using CancellationTokenSource? linked = clientAbort.CanBeCanceled && cancellationToken.CanBeCanceled
+            && clientAbort != cancellationToken
+            ? CancellationTokenSource.CreateLinkedTokenSource(clientAbort, cancellationToken)
+            : null;
+        return await WriteStreamAsync(response, upstreamStream, rewriteData: null,
+            linked?.Token ?? (cancellationToken.CanBeCanceled ? cancellationToken : clientAbort));
+    }
 
     internal static async Task<bool> WriteStreamAsync(
         HttpResponse response,
@@ -128,7 +137,7 @@ public sealed class CopilotChatResponseShaper
 
                 if (wroteFrame)
                 {
-                    FlushResult flush = await writer.FlushAsync(clientAbort);
+                    FlushResult flush = await writer.FlushAsync(upstreamToken);
                     if (flush.IsCanceled || flush.IsCompleted)
                     {
                         upstreamToken.ThrowIfCancellationRequested();

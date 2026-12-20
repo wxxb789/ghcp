@@ -149,6 +149,8 @@ public sealed class ResponsesResourcesHandler
         await using UpstreamExchange exchange = await _dispatcher.SendAsync(
             new UpstreamAttempt(_bearerSource, method, relativePath, body, headers, retryClass, DefaultError: defaultError),
             context.RequestAborted);
+        HttpResponse response = context.Response;
+        CopyDiagnosticHeaders(exchange.Response, response);
         byte[] payload = await exchange.Response.Content.ReadAsByteArrayAsync(exchange.Token);
         JsonRewriteParseResult parsed = JsonRewriteParser.Parse(payload, rejectDuplicateKeys: false);
         if (!parsed.Success)
@@ -156,8 +158,6 @@ public sealed class ResponsesResourcesHandler
             throw new ProxyErrorException(ProxyError.Internal("upstream response body is not valid JSON"));
         }
 
-        HttpResponse response = context.Response;
-        CopyDiagnosticHeaders(exchange.Response, response);
         response.StatusCode = 200;
         response.ContentType = "application/json";
         await response.Body.WriteAsync(payload, context.RequestAborted);

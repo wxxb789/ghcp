@@ -193,18 +193,15 @@ public sealed class UpstreamAdmissionScheduleTests
             {
                 Event("settle", request)["error"] = "abort";
             }
+            catch (FallbackCooldownException)
+            {
+                Event("settle", request)["error"] = "fallback-cooldown";
+            }
             catch (Exception error) when (error is ProxyErrorException or UpstreamFailureException or TerminalCapacityException)
             {
                 ProxyError mapped = ProxyErrorMapping.Map(error)!;
-                if (fallback && request.Attempt == 0 && mapped.Kind == ProxyErrorKind.LocalCapacity && mapped.HttpStatus is 429 or 529)
-                {
-                    Event("settle", request)["error"] = "fallback-cooldown";
-                }
-                else
-                {
-                    Settle(request, mapped.HttpStatus, mapped.RetryAfter,
-                        Encoding.UTF8.GetString(mapped.UpstreamBody ?? ProxyErrorBody.Encode(mapped, ProxyErrorBody.TypeFor(mapped))));
-                }
+                Settle(request, mapped.HttpStatus, mapped.RetryAfter,
+                    Encoding.UTF8.GetString(mapped.UpstreamBody ?? ProxyErrorBody.Encode(mapped, ProxyErrorBody.TypeFor(mapped))));
             }
             catch (HttpRequestException error) when (error.InnerException is SocketException)
             {

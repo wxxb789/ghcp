@@ -17,8 +17,7 @@ public sealed partial class ManualApprovalGate(IApprovalConsole console, ILogger
     public async ValueTask AcquireAsync(CancellationToken cancellationToken)
     {
         await EnterAsync(cancellationToken);
-        // The request can abort, but an open console read still owns its answer. Do not send that answer to the next request.
-        bool approved = await ConfirmAndReleaseAsync(cancellationToken).WaitAsync(cancellationToken);
+        bool approved = await ConfirmAndReleaseAsync(cancellationToken);
         cancellationToken.ThrowIfCancellationRequested();
         if (!approved)
         {
@@ -63,7 +62,7 @@ public sealed partial class ManualApprovalGate(IApprovalConsole console, ILogger
         await waiter.Value.Task;
     }
 
-    private async Task<bool> ConfirmAndReleaseAsync(CancellationToken cancellationToken)
+    private async ValueTask<bool> ConfirmAndReleaseAsync(CancellationToken cancellationToken)
     {
         try
         {
@@ -73,7 +72,7 @@ public sealed partial class ManualApprovalGate(IApprovalConsole console, ILogger
             bool selectedYes = true;
             while (true)
             {
-                ApprovalInput input = await prompt.ReadAsync();
+                ApprovalInput input = await prompt.ReadAsync(cancellationToken);
                 cancellationToken.ThrowIfCancellationRequested();
                 if (input.Kind == ApprovalInputKind.EndOfInput)
                 {
