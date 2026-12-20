@@ -83,13 +83,15 @@ public sealed class UpstreamDispatcherBoundaryTests
     }
 
     [Test, Timeout(10_000)]
-    public async Task LatestEstablishmentFailureSurfacesWhenBudgetExpiresBeforeAnotherRetry(CancellationToken ct)
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task LastEstablishmentFailureSurfacesWhenRetryReachesRecoveryCutoff(bool retryReturnsHeaders, CancellationToken ct)
     {
         var clock = new TimerClock();
         HttpRequestException first = Refused("first refusal");
         HttpRequestException latest = Refused("latest refusal");
         var secondFetch = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        var pendingFailure = new TaskCompletionSource<HttpResponseMessage>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var pendingResponse = new TaskCompletionSource<HttpResponseMessage>(TaskCreationOptions.RunContinuationsAsynchronously);
         int calls = 0;
         using var dispatch = new DispatchFixture(clock, _ =>
         {
@@ -99,7 +101,7 @@ public sealed class UpstreamDispatcherBoundaryTests
             }
 
             secondFetch.TrySetResult();
-            return pendingFailure.Task.WaitAsync(ct);
+            return pendingResponse.Task.WaitAsync(ct);
         }, new UpstreamRecoveryOptions(2, Budget, Budget, jitter: static () => 0.5));
 
         Task<UpstreamExchange> pending = dispatch.SendAsync(ct);
@@ -107,9 +109,17 @@ public sealed class UpstreamDispatcherBoundaryTests
         clock.Advance(Budget / 2);
         await secondFetch.Task.WaitAsync(ct);
         clock.Advance(Budget / 2);
-        pendingFailure.SetException(latest);
+        if (retryReturnsHeaders)
+        {
+            pendingResponse.SetResult(Response(HttpStatusCode.OK));
+        }
+        else
+        {
+            pendingResponse.SetException(latest);
+        }
+
         var failure = await Assert.ThrowsAsync<HttpRequestException>(async () => (await pending.WaitAsync(ct)).Dispose());
-        await Assert.That(ReferenceEquals(failure, latest)).IsTrue();
+        await Assert.That(ReferenceEquals(failure, retryReturnsHeaders ? first : latest)).IsTrue();
         await Assert.That(dispatch.Effects.Contains(BudgetExhausted)).IsTrue();
         await Assert.That(calls).IsEqualTo(2);
     }
@@ -117,15 +127,18 @@ public sealed class UpstreamDispatcherBoundaryTests
     [Test, Timeout(10_000)]
     [Arguments(false)]
     [Arguments(true)]
-    public async Task RecoveryCutoffAllowsSuccessButTotalDeadlineStillWins(bool totalDeadlineExpires, CancellationToken ct)
+    public async Task SuccessHeadersAtRecoveryCutoffAreRejectedButTotalDeadlineStillWins(bool totalDeadlineExpires, CancellationToken ct)
     {
         var clock = new FakeTimeProvider();
+        // On the recovery-only path, the fetch timer is rounded up and is not yet canceled at the cutoff.
+        TimeSpan remaining = totalDeadlineExpires ? Budget : TimeSpan.FromTicks(TimeSpan.TicksPerMillisecond / 2);
         using var dispatch = new DispatchFixture(clock, _ =>
         {
-            clock.Advance(Budget);
-            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent("committed") });
+            clock.Advance(remaining);
+            return Task.FromResult(Response(HttpStatusCode.OK));
         }, upstreamTimeout: totalDeadlineExpires ? Budget : 2 * Budget);
         dispatch.StartRecovery();
+        clock.Advance(Budget - remaining);
 
         if (totalDeadlineExpires)
         {
@@ -133,30 +146,41 @@ public sealed class UpstreamDispatcherBoundaryTests
         }
         else
         {
-            using UpstreamExchange exchange = await dispatch.SendAsync(ct);
-            await Assert.That(await exchange.Response.Content.ReadAsStringAsync(exchange.Token)).IsEqualTo("committed");
-            await Assert.That(dispatch.Effects.Contains(BudgetExhausted)).IsFalse();
+            var failure = await Assert.ThrowsAsync<ProxyErrorException>(async () => (await dispatch.SendAsync(ct)).Dispose());
+            await Assert.That(failure!.Error.HttpStatus).IsEqualTo(504);
         }
+
+        await Assert.That(dispatch.Effects.Contains(BudgetExhausted)).IsTrue();
     }
 
     [Test, Timeout(10_000)]
     [Arguments(HttpStatusCode.BadRequest, false)]
-    [Arguments(HttpStatusCode.ServiceUnavailable, true)]
-    public async Task NonSuccessHeadersAtRecoveryCutoffPreserveStatusAndBody(HttpStatusCode status, bool replayWouldOtherwiseBeAllowed, CancellationToken ct)
+    [Arguments(HttpStatusCode.TooManyRequests, false)]
+    [Arguments(HttpStatusCode.Unauthorized, false)]
+    [Arguments(HttpStatusCode.OK, true)]
+    public async Task HeadersAtRecoveryCutoffDoNotReplacePriorRecoveryOutcome(HttpStatusCode status, bool fallback, CancellationToken ct)
     {
         var clock = new FakeTimeProvider();
+        int refreshes = 0;
+        var bearer = new TestBearer(_ =>
+        {
+            refreshes++;
+            return ValueTask.FromResult<UpstreamBearer?>(null);
+        });
         using var dispatch = new DispatchFixture(clock, _ =>
         {
             clock.Advance(Budget);
             return Task.FromResult(Response(status));
         });
         dispatch.StartRecovery();
+        dispatch.Recovery.PublicError = fallback ? (529, "2") : (429, "2");
 
-        var failure = await Assert.ThrowsAsync<UpstreamFailureException>(async () => (await dispatch.SendAsync(ct)).Dispose());
-        await Assert.That(failure!.StatusCode).IsEqualTo((int)status);
-        await Assert.That(failure.Body).IsEqualTo(ErrorBody);
-        await Assert.That(dispatch.Effects.Contains(BudgetExhausted)).IsEqualTo(replayWouldOtherwiseBeAllowed);
+        var failure = await Assert.ThrowsAsync<ProxyErrorException>(async () => (await dispatch.SendAsync(ct, bearer, fallback)).Dispose());
+        await Assert.That(failure!.Error.HttpStatus).IsEqualTo(fallback ? 504 : 429);
+        await Assert.That(failure.Error.RetryAfter).IsEqualTo(fallback ? null : "2");
+        await Assert.That(dispatch.Effects.Contains(BudgetExhausted)).IsTrue();
         await Assert.That(dispatch.Recovery.RetryCount).IsEqualTo(0);
+        await Assert.That(refreshes).IsEqualTo(0);
     }
 
     [Test, Timeout(10_000)]
@@ -203,19 +227,21 @@ public sealed class UpstreamDispatcherBoundaryTests
     }
 
     [Test, Timeout(10_000)]
-    public async Task UnauthorizedIsReadAndDisposedUnderLeaseBeforeRefreshAndBodySurvivesMissingReplacement(CancellationToken ct)
+    public async Task MissingReplacementPreservesUnauthorizedBodyWithoutHoldingLeaseDuringRefresh(CancellationToken ct)
     {
         var clock = new FakeTimeProvider();
         using var admission = new UpstreamAdmissionQueue(clock, concurrency: 1);
         var content = new ObservedErrorContent(admission);
         int refreshes = 0;
-        var bearer = new TestBearer(() =>
+        var bearer = new TestBearer(_ =>
         {
             refreshes++;
-            if (content.ActiveAtDispose is null || admission.Snapshot().Active != 0)
+            if (content.ActiveAtRead is not null || content.ActiveAtDispose is not null || admission.Snapshot().Active != 0)
             {
-                throw new InvalidOperationException("Refresh began before disposal and lease release.");
+                throw new InvalidOperationException("Refresh must start after lease release and before reading or disposing the response.");
             }
+
+            return ValueTask.FromResult<UpstreamBearer?>(null);
         });
         using var dispatch = new DispatchFixture(clock, _ => Task.FromResult(
             new HttpResponseMessage(HttpStatusCode.Unauthorized) { Content = content }), admission: admission);
@@ -223,10 +249,97 @@ public sealed class UpstreamDispatcherBoundaryTests
         var failure = await Assert.ThrowsAsync<UpstreamFailureException>(async () => (await dispatch.SendAsync(ct, bearer)).Dispose());
         await Assert.That(failure!.StatusCode).IsEqualTo(401);
         await Assert.That(failure.Body).IsEqualTo(ErrorBody);
-        await Assert.That(content.ActiveAtRead).IsEqualTo(1);
-        await Assert.That(content.ActiveAtDispose).IsEqualTo(1);
+        await Assert.That(content.ActiveAtRead).IsEqualTo(0);
+        await Assert.That(content.ActiveAtDispose).IsEqualTo(0);
         await Assert.That(refreshes).IsEqualTo(1);
         await Assert.That(dispatch.Recovery.RetryCount).IsEqualTo(0);
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task StalledUnauthorizedBodyDoesNotBlockRefreshOrQueuedAdmission(CancellationToken ct)
+    {
+        var clock = new FakeTimeProvider();
+        using var admission = new UpstreamAdmissionQueue(clock, concurrency: 1);
+        var bodyGate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var content = new ObservedErrorContent(admission, bodyGate.Task);
+        var headers = new TaskCompletionSource<HttpResponseMessage>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var refreshStarted = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var refresh = new TaskCompletionSource<UpstreamBearer?>(TaskCreationOptions.RunContinuationsAsynchronously);
+        int calls = 0;
+        using var dispatch = new DispatchFixture(clock, token => Interlocked.Increment(ref calls) switch
+        {
+            1 => headers.Task.WaitAsync(token),
+            2 => Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent("queued") }),
+            3 => Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent("replayed") }),
+            _ => throw new InvalidOperationException("Unexpected upstream send."),
+        }, admission: admission);
+        var bearer = new TestBearer(token =>
+        {
+            refreshStarted.SetResult();
+            return new ValueTask<UpstreamBearer?>(refresh.Task.WaitAsync(token));
+        });
+
+        Task<UpstreamExchange> original = dispatch.SendAsync(ct, bearer);
+        Task<UpstreamExchange> queued = dispatch.SendAsync(ct, recovery: new UpstreamRecoveryRecord(null, 1, null));
+        try
+        {
+            await Assert.That(admission.Snapshot().Pending).IsEqualTo(1);
+            headers.SetResult(new HttpResponseMessage(HttpStatusCode.Unauthorized) { Content = content });
+            Task first = await Task.WhenAny(refreshStarted.Task, content.ReadStarted).WaitAsync(ct);
+            await Assert.That(ReferenceEquals(first, refreshStarted.Task)).IsTrue();
+            await Assert.That(admission.Snapshot().Pending).IsEqualTo(0);
+            using (UpstreamExchange exchange = await queued.WaitAsync(ct))
+            {
+                await Assert.That(await exchange.Response.Content.ReadAsStringAsync(exchange.Token)).IsEqualTo("queued");
+            }
+
+            refresh.SetResult(TestBearer.Replacement);
+            using UpstreamExchange replay = await original.WaitAsync(ct);
+            await Assert.That(await replay.Response.Content.ReadAsStringAsync(replay.Token)).IsEqualTo("replayed");
+            await Assert.That(content.ReadStarted.IsCompleted).IsFalse();
+            await Assert.That(content.ActiveAtDispose.HasValue).IsTrue();
+            await Assert.That(dispatch.Recovery.RetryCount).IsEqualTo(0);
+            await Assert.That(calls).IsEqualTo(3);
+        }
+        finally
+        {
+            bodyGate.TrySetResult();
+            refresh.TrySetCanceled(CancellationToken.None);
+        }
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task SuccessfulRefreshAtRateLimitRecoveryCutoffDoesNotResend(CancellationToken ct)
+    {
+        var clock = new TimerClock();
+        int calls = 0;
+        using var dispatch = new DispatchFixture(clock, _ =>
+        {
+            if (++calls == 1)
+            {
+                HttpResponseMessage limited = Response(HttpStatusCode.TooManyRequests);
+                limited.Headers.TryAddWithoutValidation("retry-after", "0.5");
+                return Task.FromResult(limited);
+            }
+
+            return Task.FromResult(Response(HttpStatusCode.Unauthorized));
+        }, new UpstreamRecoveryOptions(1, Budget));
+        var bearer = new TestBearer(_ =>
+        {
+            clock.Advance(Budget / 2);
+            return ValueTask.FromResult<UpstreamBearer?>(TestBearer.Replacement);
+        });
+
+        Task<UpstreamExchange> pending = dispatch.SendAsync(ct, bearer);
+        await clock.FirstTimer.WaitAsync(ct);
+        clock.Advance(Budget / 2);
+
+        var failure = await Assert.ThrowsAsync<ProxyErrorException>(async () => (await pending.WaitAsync(ct)).Dispose());
+        await Assert.That(failure!.Error.HttpStatus).IsEqualTo(429);
+        await Assert.That(failure.Error.RetryAfter).IsEqualTo("0.5");
+        await Assert.That(dispatch.Effects.Contains(BudgetExhausted)).IsTrue();
+        await Assert.That(dispatch.Recovery.RetryCount).IsEqualTo(1);
+        await Assert.That(calls).IsEqualTo(2);
     }
 
     private static HttpRequestException Refused(string message) =>
@@ -259,9 +372,10 @@ public sealed class UpstreamDispatcherBoundaryTests
             Recovery.Start(now, now + _clock.TimestampFrequency);
         }
 
-        public Task<UpstreamExchange> SendAsync(CancellationToken ct, TestBearer? bearer = null) =>
+        public Task<UpstreamExchange> SendAsync(CancellationToken ct, TestBearer? bearer = null, bool fallback = false,
+            UpstreamRecoveryRecord? recovery = null) =>
             _dispatcher.SendAsync(new UpstreamAttempt(bearer ?? new TestBearer(), HttpMethod.Get, "/test",
-                null, null, UpstreamRetryClass.EffectFree, Recovery: Recovery), ct);
+                null, null, UpstreamRetryClass.EffectFree, Recovery: recovery ?? Recovery, FallbackAttempt: fallback), ct);
 
         public HttpClient CreateClient(string name) => _client;
 
@@ -274,30 +388,37 @@ public sealed class UpstreamDispatcherBoundaryTests
             send(cancellationToken);
     }
 
-    private sealed class TestBearer(Action? refresh = null) : IUpstreamBearerSource
+    private sealed class TestBearer(Func<CancellationToken, ValueTask<UpstreamBearer?>>? refresh = null) : IUpstreamBearerSource
     {
+        private static readonly Uri ApiBase = new("http://127.0.0.1/");
+        public static UpstreamBearer Replacement { get; } = new(ApiBase, "refreshed-bearer", DateTimeOffset.MaxValue);
         public string CurrentToken => "test-bearer";
 
         public ValueTask<UpstreamBearer> GetBearerAsync(CancellationToken cancellationToken) =>
-            ValueTask.FromResult(new UpstreamBearer(new Uri("http://127.0.0.1/"), CurrentToken, DateTimeOffset.MaxValue));
+            ValueTask.FromResult(new UpstreamBearer(ApiBase, CurrentToken, DateTimeOffset.MaxValue));
 
-        public ValueTask<UpstreamBearer?> RefreshAfterUnauthorizedAsync(CancellationToken cancellationToken)
-        {
-            refresh?.Invoke();
-            return ValueTask.FromResult<UpstreamBearer?>(null);
-        }
+        public ValueTask<UpstreamBearer?> RefreshAfterUnauthorizedAsync(CancellationToken cancellationToken) =>
+            refresh?.Invoke(cancellationToken) ?? ValueTask.FromResult<UpstreamBearer?>(null);
     }
 
-    private sealed class ObservedErrorContent(UpstreamAdmissionQueue admission) : HttpContent
+    private sealed class ObservedErrorContent(UpstreamAdmissionQueue admission, Task? bodyGate = null) : HttpContent
     {
         private readonly byte[] _body = Encoding.UTF8.GetBytes(ErrorBody);
+        private readonly TaskCompletionSource _readStarted = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        public Task ReadStarted => _readStarted.Task;
         public int? ActiveAtRead { get; private set; }
         public int? ActiveAtDispose { get; private set; }
 
-        protected override Task SerializeToStreamAsync(Stream stream, TransportContext? context)
+        protected override async Task SerializeToStreamAsync(Stream stream, TransportContext? context)
         {
             ActiveAtRead = admission.Snapshot().Active;
-            return stream.WriteAsync(_body).AsTask();
+            _readStarted.TrySetResult();
+            if (bodyGate is not null)
+            {
+                await bodyGate;
+            }
+
+            await stream.WriteAsync(_body);
         }
 
         protected override bool TryComputeLength(out long length)

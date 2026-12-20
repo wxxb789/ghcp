@@ -8,7 +8,8 @@
       {
         "status": 200
       }
-    ]
+    ],
+    "stream": true
   },
   {
     "op": "dispatch",
@@ -22,8 +23,15 @@
     ]
   },
   {
+    "op": "snapshot"
+  },
+  {
     "op": "abort",
-    "id": "hold"
+    "id": "hold",
+    "expectGrant": "next"
+  },
+  {
+    "op": "snapshot"
   },
   {
     "op": "release",

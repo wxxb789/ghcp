@@ -5,12 +5,19 @@ using System.Text;
 using System.Text.Json;
 using Ghcp.Features.CopilotChatWire;
 using Ghcp.Features.GenerativePipeline;
+using Ghcp.Features.GhcpConfiguration;
 using Ghcp.Features.ModelsList;
 using Ghcp.Features.UpstreamAdmission;
+using Ghcp.Hosting;
 using Ghcp.Kernel.Wire;
 using Ghcp.MockUpstream;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Hosting.Server;
+using Microsoft.AspNetCore.Hosting.Server.Features;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.Features;
+using Microsoft.AspNetCore.Server.Kestrel.Core;
 using Microsoft.Extensions.DependencyInjection;
 using static Ghcp.HostTests.RecoveryRouteProbe;
 
@@ -241,6 +248,7 @@ public sealed class UpstreamTimeoutTests
         UpstreamAdmissionQueue queue = app.Services.GetRequiredService<UpstreamAdmissionQueue>();
         Task<PatchOutcome?> pending = runner.ExecuteAsync(context, protocol, ct);
         await writer.Blocked.WaitAsync(ct);
+        await Assert.That(writer.FlushToken).IsEqualTo(ct);
         await Assert.That(writer.CommittedFrame).IsEqualTo(firstFrame);
         await Assert.That(queue.Snapshot().Active).IsEqualTo(1);
 
@@ -257,6 +265,100 @@ public sealed class UpstreamTimeoutTests
     }
 
     [Test, Timeout(10_000)]
+    [Arguments(ChatPath)]
+    [Arguments(MessagesPath)]
+    [Arguments(ResponsesPath)]
+    public async Task TotalDeadlineUnderKestrelFlowControlEndsWithCleanEof(string route, CancellationToken ct)
+    {
+        const int streamWindow = 65_535;
+        ObservingFakeTimeProvider clock = Clock();
+        string firstFrame = TextFrame(route, "first");
+        string blockedFrame = TextFrame(route, new string('x', 2 * streamWindow));
+        await using HostMockServer mock = await HostMockServer.StartAsync();
+        mock.Control.SetModelsBody(Catalog);
+        MockScriptGate gate = mock.Control.ScriptGate("hold-after-backpressured-frame");
+        mock.Control.SetScript(WirePath(route), new MockScriptStep(Headers: Headers("Content-Type", "text/event-stream"),
+            Body: firstFrame + blockedFrame, AfterBodyGate: "hold-after-backpressured-frame"));
+
+        var pendingFlush = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var pipelineReturned = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+        await using WebApplication app = await GhcpApplication.CreateAsync(new GhcpRuntimeOptions
+        {
+            Port = 0,
+            GitHubToken = MockCredentials.GitHubToken,
+            GitHubApiBaseUrl = new Uri(mock.Url),
+            TimeProvider = clock,
+            UpstreamTimeoutSeconds = 3,
+            UpstreamQueueConcurrency = 1,
+            ConsoleOut = TextWriter.Null,
+            ConsoleError = TextWriter.Null,
+            ConfigureSocketsHandler = handler =>
+            {
+                OutboundGuard.Configure(handler);
+                // Don't let HttpClient drain the unfinished upstream response on disposal.
+                handler.ResponseDrainTimeout = TimeSpan.Zero;
+            },
+        }, builder => builder.WebHost.ConfigureKestrel(server =>
+        {
+            server.Listen(IPAddress.Loopback, 0, listen => listen.Protocols = HttpProtocols.Http2);
+            server.Limits.MinResponseDataRate = null;
+        }), ct);
+
+        app.Use(async (context, next) =>
+        {
+            var body = context.Features.GetRequiredFeature<IHttpResponseBodyFeature>();
+            context.Features.Set<IHttpResponseBodyFeature>(new ObservedBodyFeature(body, pendingFlush));
+            try
+            {
+                await next(context);
+                pipelineReturned.TrySetResult(!context.RequestAborted.IsCancellationRequested);
+            }
+            finally
+            {
+                context.Features.Set(body);
+            }
+        });
+
+        await app.StartAsync(ct);
+        string address = app.Services.GetRequiredService<IServer>().Features.Get<IServerAddressesFeature>()!.Addresses.Single();
+        var handler = new SocketsHttpHandler { UseProxy = false, InitialHttp2StreamWindowSize = streamWindow };
+        OutboundGuard.Configure(handler);
+        using var client = new HttpClient(handler) { BaseAddress = new Uri(address) };
+        using var request = new HttpRequestMessage(HttpMethod.Post, route)
+        {
+            Version = HttpVersion.Version20,
+            VersionPolicy = HttpVersionPolicy.RequestVersionExact,
+            Content = new StringContent(BodyFor(route, ",\"stream\":true"), Encoding.UTF8, "application/json"),
+        };
+
+        try
+        {
+            using HttpResponseMessage response = await client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, ct);
+            await Assert.That(response.StatusCode).IsEqualTo(HttpStatusCode.OK);
+            using var reader = new StreamReader(await response.Content.ReadAsStreamAsync(ct));
+            await Assert.That(await ReadFrameAsync(reader, ct)).IsEqualTo(firstFrame);
+            await Assert.That(await pendingFlush.Task.WaitAsync(ct)).IsTrue();
+            await gate.Entered.WaitAsync(ct);
+            UpstreamAdmissionQueue queue = app.Services.GetRequiredService<UpstreamAdmissionQueue>();
+            await Assert.That(queue.Snapshot().Active).IsEqualTo(1);
+
+            // Withhold HTTP/2 window updates by not consuming the second frame. The producer
+            // must unwind and dispose the exchange while Kestrel still holds unsent bytes.
+            clock.Advance(TimeSpan.FromSeconds(3));
+            await Assert.That(await pipelineReturned.Task.WaitAsync(ct)).IsTrue();
+            await gate.Cancelled.WaitAsync(ct);
+            await Assert.That(queue.Snapshot().Active).IsEqualTo(0);
+
+            // Reading again grants credit to transmit the already-buffered frame and END_STREAM.
+            await Assert.That(await reader.ReadToEndAsync(ct)).IsEqualTo(blockedFrame);
+        }
+        finally
+        {
+            gate.Release();
+        }
+    }
+
+    [Test, Timeout(10_000)]
     [Arguments(false)]
     [Arguments(true)]
     public async Task StandaloneChatWriterStillCancelsBlockedFlushOnClientAbort(bool separateUpstreamToken, CancellationToken ct)
@@ -270,9 +372,17 @@ public sealed class UpstreamTimeoutTests
         Task<bool> pending = CopilotChatResponseShaper.WriteStreamAsync(context.Response, upstream,
             separateUpstreamToken ? ct : CancellationToken.None);
         await writer.Blocked.WaitAsync(ct);
+        await Assert.That(writer.FlushToken).IsEqualTo(clientAbort.Token);
         clientAbort.Cancel();
-        await Assert.ThrowsAsync<TaskCanceledException>(() => pending.WaitAsync(ct));
-        await Assert.That(ct.IsCancellationRequested).IsFalse();
+        try
+        {
+            await pending.WaitAsync(ct);
+        }
+        catch (OperationCanceledException) when (!ct.IsCancellationRequested)
+        {
+        }
+
+        await Assert.That(pending.IsCanceled).IsTrue();
     }
 
     [Test, Timeout(10_000)]
@@ -342,6 +452,16 @@ public sealed class UpstreamTimeoutTests
         }
     }
 
+    private static string TextFrame(string route, string text) => route switch
+    {
+        ChatPath => $$$"""data: {"choices":[{"index":0,"delta":{"content":"{{{text}}}"}}]}""" + "\n\n",
+        MessagesPath => "event: content_block_delta\n"
+            + $$$"""data: {"type":"content_block_delta","index":0,"delta":{"type":"text_delta","text":"{{{text}}}"}}""" + "\n\n",
+        ResponsesPath => "event: response.output_text.delta\n"
+            + $$$"""data: {"type":"response.output_text.delta","delta":"{{{text}}}"}""" + "\n\n",
+        _ => throw new ArgumentException($"Unknown generative route: {route}", nameof(route)),
+    };
+
     private sealed class FrameStream(byte[] frame) : MemoryStream([.. frame, .. frame])
     {
         public override ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default) =>
@@ -360,6 +480,7 @@ public sealed class UpstreamTimeoutTests
         private readonly TaskCompletionSource<FlushResult> _flush = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
         public Task Blocked => _blocked.Task;
+        public CancellationToken FlushToken { get; private set; }
         public int Flushes { get; private set; }
         public string? CommittedFrame { get; private set; }
         public string BufferedFrames => Encoding.UTF8.GetString(_buffer.WrittenSpan);
@@ -367,7 +488,7 @@ public sealed class UpstreamTimeoutTests
         public override void Advance(int bytes) => _buffer.Advance(bytes);
         public override Memory<byte> GetMemory(int sizeHint = 0) => _buffer.GetMemory(sizeHint);
         public override Span<byte> GetSpan(int sizeHint = 0) => _buffer.GetSpan(sizeHint);
-        public override void CancelPendingFlush() => throw new NotSupportedException();
+        public override void CancelPendingFlush() => _flush.TrySetResult(new FlushResult(isCanceled: true, isCompleted: false));
         public override void Complete(Exception? exception = null) { }
 
         public override async ValueTask<FlushResult> FlushAsync(CancellationToken cancellationToken = default)
@@ -378,8 +499,43 @@ public sealed class UpstreamTimeoutTests
                 return new FlushResult(isCanceled: false, isCompleted: false);
             }
 
+            FlushToken = cancellationToken;
             _blocked.TrySetResult();
             return await _flush.Task.WaitAsync(cancellationToken);
+        }
+    }
+
+    private sealed class ObservedBodyFeature(IHttpResponseBodyFeature inner, TaskCompletionSource<bool> pendingFlush)
+        : IHttpResponseBodyFeature
+    {
+        public Stream Stream => inner.Stream;
+        public PipeWriter Writer { get; } = new ObservedWriter(inner.Writer, pendingFlush);
+        public void DisableBuffering() => inner.DisableBuffering();
+        public Task StartAsync(CancellationToken cancellationToken = default) => inner.StartAsync(cancellationToken);
+        public Task CompleteAsync() => inner.CompleteAsync();
+        public Task SendFileAsync(string path, long offset, long? count, CancellationToken cancellationToken = default) =>
+            inner.SendFileAsync(path, offset, count, cancellationToken);
+    }
+
+    private sealed class ObservedWriter(PipeWriter inner, TaskCompletionSource<bool> pendingFlush) : PipeWriter
+    {
+        private int _flushes;
+
+        public override void Advance(int bytes) => inner.Advance(bytes);
+        public override Memory<byte> GetMemory(int sizeHint = 0) => inner.GetMemory(sizeHint);
+        public override Span<byte> GetSpan(int sizeHint = 0) => inner.GetSpan(sizeHint);
+        public override void CancelPendingFlush() => inner.CancelPendingFlush();
+        public override void Complete(Exception? exception = null) => inner.Complete(exception);
+
+        public override ValueTask<FlushResult> FlushAsync(CancellationToken cancellationToken = default)
+        {
+            ValueTask<FlushResult> flush = inner.FlushAsync(cancellationToken);
+            if (++_flushes == 2)
+            {
+                pendingFlush.TrySetResult(!flush.IsCompleted);
+            }
+
+            return flush;
         }
     }
 

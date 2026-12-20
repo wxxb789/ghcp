@@ -124,6 +124,8 @@ public sealed class OpenAiChatRequestFacts
 
     internal bool FallbackVision { get; init; }
 
+    internal int EffectiveToolCount { get; init; }
+
     internal bool StreamTrue { get; }
 
     internal bool StreamOptionsNonNull { get; }

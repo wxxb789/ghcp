@@ -75,7 +75,7 @@ public sealed partial class GenerativePipelineRunner
                 {
                     try
                     {
-                        FlushResult flush = await writer.FlushAsync(token);
+                        FlushResult flush = await SseOutput.FlushAsync(writer, clientAbort, token);
                         if (flush.IsCanceled || flush.IsCompleted)
                         {
                             downstreamEnded = true;

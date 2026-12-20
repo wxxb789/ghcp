@@ -218,6 +218,11 @@ public sealed partial class UpstreamDispatcher
                 }
 
                 token.ThrowIfCancellationRequested();
+                if (IsExpired(recovery))
+                {
+                    ExceptionDispatchInfo.Throw(BudgetFailure(recovery, lastConnectionError));
+                }
+
                 lastConnectionError = null;
                 if (response.IsSuccessStatusCode)
                 {
@@ -226,32 +231,21 @@ public sealed partial class UpstreamDispatcher
                     return exchange;
                 }
 
-                if (response.StatusCode == HttpStatusCode.Unauthorized && !refreshAttempted && !IsExpired(recovery))
+                if (response.StatusCode == HttpStatusCode.Unauthorized && !refreshAttempted)
                 {
-                    UpstreamFailureException unauthorized = await UpstreamFailureException.FromResponseAsync(
-                        defaultError, response, token, recovery);
-                    response.Dispose();
-                    response = null;
+                    // Do not wait for the unauthorized body or hold admission during refresh.
                     lease.Release();
-                    token.ThrowIfCancellationRequested();
-                    if (IsExpired(recovery))
-                    {
-                        throw unauthorized;
-                    }
-
                     refreshAttempted = true;
                     UpstreamBearer? replacement = await attempt.BearerSource.RefreshAfterUnauthorizedAsync(token);
                     token.ThrowIfCancellationRequested();
-                    if (replacement is not { } refreshed || IsExpired(recovery))
+                    if (replacement is { } refreshed)
                     {
-                        throw unauthorized;
+                        bearer = refreshed;
+                        uri = new Uri(bearer.ApiBase, attempt.Path);
+                        requestId = Guid.NewGuid().ToString();
+                        offerModelCooldown = attempt.OfferLocalModelCooldown;
+                        continue;
                     }
-
-                    bearer = refreshed;
-                    uri = new Uri(bearer.ApiBase, attempt.Path);
-                    requestId = Guid.NewGuid().ToString();
-                    offerModelCooldown = attempt.OfferLocalModelCooldown;
-                    continue;
                 }
 
                 int status = (int)response.StatusCode;

@@ -12,7 +12,7 @@ internal static class OverloadFallbackEligibility
     public static string? Rejection(OpenAiChatRequestFacts request, ModelProfile target) =>
         CheckCapabilities(
             target,
-            tools: request.ToolsCount > 0,
+            tools: request.EffectiveToolCount > 0,
             parallelTools: request.ParallelToolCalls,
             stream: request.StreamTrue,
             vision: request.FallbackVision,

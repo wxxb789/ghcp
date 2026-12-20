@@ -52,6 +52,23 @@ public sealed class OverloadFallbackEligibilityTests
         await Assert.That(actual).IsEqualTo(expected).Because($"{protocol}/{requestName}/{target}");
     }
 
+    [Test, Timeout(10_000)]
+    [Arguments("\"functions\":[{\"name\":\"lookup\"}]", true)]
+    [Arguments("\"functions\":[{\"name\":\"lookup\"}],\"tools\":null", true)]
+    [Arguments("\"functions\":[{\"name\":\"lookup\"}],\"tools\":[]", false)]
+    [Arguments("\"functions\":[],\"tools\":[{\"type\":\"function\",\"function\":{\"name\":\"lookup\"}}]", true)]
+    public async Task ChatFallbackChecksToolsAfterLegacyUpgrade(string declarations, bool hasTools, CancellationToken ct)
+    {
+        ct.ThrowIfCancellationRequested();
+        var profile = new ModelProfile(Oracle.GetProperty("targets").GetProperty("noTools")
+            .Deserialize(CopilotModelsJsonContext.Default.CopilotModel)!);
+        byte[] body = Encoding.UTF8.GetBytes($$"""
+            {"model":"gpt-4.1","messages":[{"role":"user","content":"hi"}],{{declarations}}}
+            """);
+
+        await Assert.That(Rejection("chat", body, profile)).IsEqualTo(hasTools ? "unsupported-tools" : null);
+    }
+
     private static string? Rejection(string protocol, ReadOnlyMemory<byte> body, ModelProfile profile)
     {
         // The reference tables exercise the fallback facts directly, including some schema-only

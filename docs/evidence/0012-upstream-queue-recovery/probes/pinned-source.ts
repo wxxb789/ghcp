@@ -13,12 +13,16 @@ const git = (...args: string[]) => {
 // the reference checkout, but load changed source files from the pinned blobs.
 const changed = new Set(git('diff', '--name-only', '-z', pin, '--', 'src').toString().split('\0').filter(Boolean))
 if (changed.size) {
+  // Bun 1.4.5 requires every matching onLoad callback to return a result.
+  const names = [...changed].map(name => name.slice('src/'.length).split('/')
+    .map(segment => segment.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('[/\\\\]'))
+  const filter = new RegExp(`[/\\\\]ghc-proxy[/\\\\]src[/\\\\](?:${names.join('|')})$`)
   Bun.plugin({
     name: 'ghc-proxy-pinned-source',
     setup(builder) {
-      builder.onLoad({ filter: /[/\\]ghc-proxy[/\\]src[/\\].+\.ts$/ }, ({ path }) => {
+      builder.onLoad({ filter }, ({ path }) => {
         const name = relative(ghcProxy, path).replaceAll('\\', '/')
-        if (changed.has(name)) return { contents: git('show', `${pin}:${name}`), loader: 'ts' }
+        return { contents: git('show', `${pin}:${name}`), loader: 'ts' }
       })
     },
   })

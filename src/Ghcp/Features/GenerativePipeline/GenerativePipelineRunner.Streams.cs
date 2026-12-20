@@ -104,14 +104,12 @@ public sealed partial class GenerativePipelineRunner
             {
                 case ClientProtocol.OpenAiChat:
                     if (await CopilotChatResponseShaper.WriteStreamAsync(
-                        response,
-                        upstream,
-                        disclosure is null ? null : disclosure.RewriteData,
-                        token))
+                            response, upstream, disclosure is null ? null : disclosure.RewriteData, token, clientAbort))
                     {
                         effects.Add("stream_frame_unprojectable");
                     }
 
+                    token.ThrowIfCancellationRequested();
                     break;
                 case ClientProtocol.AnthropicMessages:
                     await WriteMessagesStreamAsync(upstream, response, effects, disclosure, token, clientAbort);
@@ -245,8 +243,8 @@ public sealed partial class GenerativePipelineRunner
                 reader.AdvanceTo(consumed, buffer.End);
                 if (wroteFrame)
                 {
-                    FlushResult flush = await writer.FlushAsync(token);
-                    if (flush.IsCanceled || flush.IsCompleted)
+                    FlushResult flush = await SseOutput.FlushAsync(writer, clientAbort, token);
+                    if (flush.IsCanceled || flush.IsCompleted || token.IsCancellationRequested)
                     {
                         token.ThrowIfCancellationRequested();
                         return;

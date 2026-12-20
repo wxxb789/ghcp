@@ -1,1 +1,1 @@
-{"script":"generate-route-fixtures.ts","bun":"1.5.0","ghcProxy":"a2ace268cae2ffef08ea228d3b350da9bf089b71","files":210}
+{"script":"generate-route-fixtures.ts","bun":"1.4.5","ghcProxy":"a2ace268cae2ffef08ea228d3b350da9bf089b71","files":210}

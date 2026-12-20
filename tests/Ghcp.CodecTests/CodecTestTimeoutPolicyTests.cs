@@ -17,6 +17,7 @@ public sealed class CodecTestTimeoutPolicyTests
         Inspect(typeof(RetryAfterValueTests), violations);
         Inspect(typeof(UpstreamRecoveryPolicyTests), violations);
         Inspect(typeof(UpstreamRecoveryClientTimeoutTests), violations);
+        Inspect(typeof(UpstreamDispatcherBoundaryTests), violations);
         Inspect(typeof(OverloadFallbackEligibilityTests), violations);
         Inspect(typeof(OverloadFallbackDisclosureTests), violations);
         Inspect(typeof(RequestRateLimiterTests), violations);

@@ -203,6 +203,15 @@ check, the standalone `<guard>` command and the self-test fixture run share one 
   `artifacts/aot-tests/<rid>/`, runs the binary, and compares `@total` and `@passed` from the JIT and AOT TRX counters,
   with zero failures. `Ghcp.CodecTests` declares `RuntimeIdentifiers` = the five shipped RIDs so the
   committed lock file carries every RID graph and the `--no-restore` publish works.
+- `test --aot` and Goal 0012 filtered-count evidence require a completed, nonempty TRX run in
+  which every test passed and `ResultSummary/Counters` agrees with the individual test results.
+  A missing, malformed, or incomplete report fails rather than falling back to console output.
+  `DotNet.summaryTotals` and `DotNet.failedTestNames` remain for `Gate.fs` and `TestEgress.fs`.
+- Goal 0012 builds with `Microsoft.CodeAnalysis.BannedApiAnalyzers` (`RS0030` is an error), enforcing
+  `TimeProvider`-based deadlines, clocks and waits in the product and explicit clock selection in
+  CodecTests and HostTests. Retry waits use fake time. The published smoke exercises a replayed
+  429 with identical request bytes, one-hop model fallback and the local rate limit using the
+  mock's per-path FIFO response scripts.
 - `bench micro [--filter <glob>] [--job dry|short|default]` runs
   `dotnet run --project bench/Ghcp.Benchmarks -c Release -p:RestoreLockedMode=true -- ...`
   (`dry` -> BenchmarkDotNet `Dry`) with `DotNet.environment` (telemetry opt-outs and nologo), and

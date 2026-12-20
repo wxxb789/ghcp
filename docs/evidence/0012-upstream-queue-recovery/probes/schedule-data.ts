@@ -1,8 +1,8 @@
 export type Outcome = { status: number, retryAfter?: string, date?: string }
   | { error: 'refused' | 'dns' | 'reset' | 'timeout' | 'hang' }
 export type RetryClass = 'None' | 'Capacity' | 'EffectFree'
-export type Dispatch = { op: 'dispatch', id: string, model?: string, retryClass: RetryClass, outcomes: Outcome[], fallbackAttempt?: boolean }
-export type Step = Dispatch | { op: 'release' | 'abort', id: string } | { op: 'advance', ms: number } | { op: 'snapshot' }
+export type Dispatch = { op: 'dispatch', id: string, model?: string, retryClass: RetryClass, outcomes: Outcome[], fallbackAttempt?: boolean, stream?: true }
+export type Step = Dispatch | { op: 'release', id: string } | { op: 'abort', id: string, expectGrant?: string } | { op: 'advance', ms: number } | { op: 'snapshot' }
 export type Options = {
   concurrency: number, maxQueueDepth: number, maxRetries: number, recoveryBudgetMs: number,
   baseDelayMs: number, maxDelayMs: number, random: number, seed?: number,
@@ -41,7 +41,8 @@ export function designed() {
     schedule('request-cooldown-without-effective-model', [d('seed', [cap(529)], null), d('same', [ok], null), d('other', [ok], y), s, r('same'), r('other')], { maxRetries: 0 }),
     schedule('abort-queued', [d('hold'), d('abort'), d('next'), b('abort'), s, r('hold'), r('next')]),
     schedule('abort-active-fetch', [d('hold', [failure('hang')]), d('next'), b('hold'), s, r('next')]),
-    schedule('abort-active-exchange', [d('hold'), d('next'), b('hold'), r('hold'), r('next')]),
+    schedule('abort-active-exchange', [{ ...d('hold'), stream: true }, d('next'), s,
+      { op: 'abort', id: 'hold', expectGrant: 'next' }, s, r('hold'), r('next')]),
     schedule('release-idempotent', [d('hold'), d('next'), d('third'), r('hold'), r('hold'), s, r('next'), r('third')]),
     schedule('cooldown-installed-before-release', [d('seed', [cap(429, '1')]), d('competing', [ok], y), a(999), s, a(1), r('competing')], { maxRetries: 0 }),
     schedule('budget-expiry-while-queued', [d('seed', [cap(529, '1')]), d('holder', [ok], y), d('deadline'), s, a(999), s, a(1), r('holder')], { recoveryBudgetMs: 1000, maxRetries: 0 }),

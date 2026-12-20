@@ -95,7 +95,8 @@ public sealed class UpstreamAdmissionScheduleTests
                 {
                     case "dispatch":
                         string id = step.GetProperty("id").GetString()!;
-                        var request = new Running(id, step.GetProperty("outcomes"), _clock.GetUtcNow().AddHours(1));
+                        var request = new Running(id, step.GetProperty("outcomes"), _clock.GetUtcNow().AddHours(1),
+                            step.TryGetProperty("stream", out JsonElement stream) && stream.GetBoolean());
                         _requests.Add(id, request);
                         request.Dispatch = _scheduler.Start(() => DispatchAsync(step, request));
                         break;
@@ -169,8 +170,9 @@ public sealed class UpstreamAdmissionScheduleTests
         {
             _dispatching.Value = request;
             bool fallback = step.TryGetProperty("fallbackAttempt", out JsonElement flag) && flag.GetBoolean();
+            string payload = request.Streams ? $$"""{"input":"{{request.Id}}","stream":true}""" : $$"""{"input":"{{request.Id}}"}""";
             var attempt = new UpstreamAttempt(request, HttpMethod.Post, SchedulePath + request.Id,
-                Encoding.UTF8.GetBytes($$"""{"input":"{{request.Id}}"}"""), null,
+                Encoding.UTF8.GetBytes(payload), null,
                 Enum.Parse<UpstreamRetryClass>(step.GetProperty("retryClass").GetString()!),
                 step.TryGetProperty("model", out JsonElement model) ? model.GetString() : null,
                 FallbackAttempt: fallback, DefaultError: "Schedule fetch failed");
@@ -181,7 +183,7 @@ public sealed class UpstreamAdmissionScheduleTests
                 // Reading exactly one prefix without observing EOF keeps the admission slot held.
                 Stream body = await exchange.Response.Content.ReadAsStreamAsync(exchange.Token);
                 request.Body = body;
-                byte[] bytes = new byte[Success.Length];
+                byte[] bytes = new byte[request.SuccessBody.Length];
                 await body.ReadExactlyAsync(bytes, exchange.Token);
                 Settle(request, (int)exchange.Response.StatusCode, Header(exchange.Response.Headers, "retry-after"), Encoding.UTF8.GetString(bytes));
                 if (request.ReleaseRequested)
@@ -273,8 +275,9 @@ public sealed class UpstreamAdmissionScheduleTests
             }
 
             int status = outcome.GetProperty("status").GetInt32();
-            string body = status == 200 ? Success : string.Create(CultureInfo.InvariantCulture, $$$"""{"error":{"message":"upstream {{{status}}}","type":"fixture_error"}}""");
-            var response = new HttpResponseMessage((HttpStatusCode)status) { Content = new ScriptedContent(_scheduler, body) };
+            string body = status == 200 ? request.SuccessBody : string.Create(CultureInfo.InvariantCulture, $$$"""{"error":{"message":"upstream {{{status}}}","type":"fixture_error"}}""");
+            string mediaType = status == 200 && request.Streams ? "text/event-stream" : "application/json";
+            var response = new HttpResponseMessage((HttpStatusCode)status) { Content = new ScriptedContent(_scheduler, body, mediaType) };
             if (outcome.TryGetProperty("retryAfter", out JsonElement retryAfter))
             {
                 response.Headers.TryAddWithoutValidation("retry-after", retryAfter.GetString());
@@ -349,11 +352,11 @@ public sealed class UpstreamAdmissionScheduleTests
             private readonly DeterministicTaskScheduler _scheduler;
             private readonly byte[] _body;
 
-            public ScriptedContent(DeterministicTaskScheduler scheduler, string body)
+            public ScriptedContent(DeterministicTaskScheduler scheduler, string body, string mediaType)
             {
                 _scheduler = scheduler;
                 _body = Encoding.UTF8.GetBytes(body);
-                Headers.ContentType = new("application/json");
+                Headers.ContentType = new(mediaType);
             }
 
             protected override Task SerializeToStreamAsync(Stream stream, TransportContext? context) =>
@@ -376,11 +379,13 @@ public sealed class UpstreamAdmissionScheduleTests
             }
         }
 
-        private sealed class Running(string id, JsonElement outcomes, DateTimeOffset expires) : IUpstreamBearerSource
+        private sealed class Running(string id, JsonElement outcomes, DateTimeOffset expires, bool streams) : IUpstreamBearerSource
         {
             private static readonly Uri Api = new("http://127.0.0.1/");
             public string Id { get; } = id;
             public JsonElement Outcomes { get; } = outcomes;
+            public bool Streams { get; } = streams;
+            public string SuccessBody => Streams ? "data: " + Success + "\n\n" : Success;
             public CancellationTokenSource Abort { get; } = new();
             public int Attempt { get; set; }
             public UpstreamExchange? Exchange { get; set; }

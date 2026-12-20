@@ -33,6 +33,7 @@ globalThis.fetch = (async (input, init) => {
 
 type Event = { kind: string, t: number, id?: string, attempt?: number, sequence?: number, [key: string]: unknown }
 type Running = { abort: AbortController, attempt: number, release: () => void, released: boolean, settled: boolean }
+const sse = (data: string) => `data: ${data}\n\n`
 function normalized(events: Event[]) {
   const ordinal = (x = '', y = '') => x < y ? -1 : Number(x !== y)
   return events.sort((a, b) => a.kind === 'grant' && b.kind === 'grant' ? a.sequence! - b.sequence!
@@ -107,23 +108,55 @@ for (const schedule of [...designed(), ...Array.from({ length: 200 }, (_, i) => 
           const headers = new Headers({ 'content-type': 'application/json' })
           if (outcome.retryAfter !== undefined) headers.set('retry-after', outcome.retryAfter)
           if (outcome.date !== undefined) headers.set('date', outcome.date)
+          if (op.stream && outcome.status === 200) {
+            headers.set('content-type', 'text/event-stream')
+            const body = new ReadableStream({ start(controller) {
+              controller.enqueue(new TextEncoder().encode(sse(successBody)))
+              // Leave the body open: abort must release the lease without EOF.
+            } })
+            return new Response(body, { headers })
+          }
           return new Response(outcome.status === 200 ? successBody : errorBody(outcome.status), { status: outcome.status, headers })
         }) as typeof fetch
         const client = new CopilotClient({ copilotToken: 'schedule-token', githubToken: 'schedule-github-token' }, { upstream: 'github', accountType: 'individual' }, {
           fetch: fetcher, requestQueue: queue, recovery, fallbackAttempt: op.fallbackAttempt,
         })
-        // Use the client transport seam, before the JSON/stream route wrappers consume the body.
-        const transport = client as unknown as { request(path: string, message: string, opts: object): Promise<{ response: Response, release(): void }> }
-        void transport.request(`/schedule/${op.id}`, 'Schedule fetch failed', {
-          method: 'POST', body: requestBody(op.id), effectiveModel: op.model,
-          retryable: op.retryClass === 'Capacity' ? 'capacity' : op.retryClass === 'EffectFree', signal: abort.signal,
-        }).then(async ({ response, release }) => {
-          const body = await response.text()
-          record('settle', { id: op.id, attempt: state.attempt, status: response.status, retryAfter: response.headers.get('retry-after'), body })
+        const path = `/schedule/${op.id}`
+        const message = 'Schedule fetch failed'
+        const transport = client as unknown as {
+          request(path: string, message: string, opts: object): Promise<{ response: Response, release(): void }>
+          requestStreamable(path: string, payload: object, message: string, opts: object): Promise<AsyncGenerator<{ data: string }>>
+        }
+        async function settle() {
+          if (op.stream) {
+            // Go through ghc-proxy's SSE parser and withRelease lifecycle. Do not
+            // attach a fixture-owned release hook to this stream's abort signal.
+            const stream = await transport.requestStreamable(path, { input: op.id, stream: true }, message,
+              { effectiveModel: op.model, signal: abort.signal })
+            const first = await stream.next()
+            if (first.done) throw new Error(`Missing first SSE event: ${schedule.name}/${op.id}`)
+            record('settle', { id: op.id, attempt: state.attempt, status: 200, retryAfter: null, body: sse(first.value.data) })
+            state.release = () => { void stream.return(undefined) }
+          } else {
+            const { response, release } = await transport.request(path, message, {
+              method: 'POST', body: requestBody(op.id), effectiveModel: op.model,
+              retryable: op.retryClass === 'Capacity' ? 'capacity' : op.retryClass === 'EffectFree', signal: abort.signal,
+            })
+            const body = await response.text()
+            record('settle', { id: op.id, attempt: state.attempt, status: response.status, retryAfter: response.headers.get('retry-after'), body })
+            // Raw transport schedules delay release artificially even after consuming
+            // the body. Mirror cancellation of that fixture-owned hold only.
+            state.release = () => {
+              abort.signal.removeEventListener('abort', state.release)
+              release()
+            }
+            if (abort.signal.aborted) state.release()
+            else abort.signal.addEventListener('abort', state.release, { once: true })
+          }
           state.settled = true
-          state.release = release
-          if (state.released) release()
-        }, error => {
+          if (state.released) state.release()
+        }
+        void settle().catch(error => {
           const common = { id: op.id, attempt: state.attempt }
           if (error instanceof HTTPError) {
             record('settle', { ...common, status: error.status, retryAfter: error.headers.get('retry-after'), body: JSON.stringify(error.body) })
@@ -136,8 +169,7 @@ for (const schedule of [...designed(), ...Array.from({ length: 200 }, (_, i) => 
         })
         break
       }
-      case 'abort': requests.get(op.id)!.abort.abort();
-      // Aborting a released or committed request is idempotent.
+      case 'abort': requests.get(op.id)!.abort.abort(); break
       case 'release': {
         const state = requests.get(op.id)!
         state.released = true
@@ -149,6 +181,9 @@ for (const schedule of [...designed(), ...Array.from({ length: 200 }, (_, i) => 
     await quiesce()
     await v.advance(0)
     if (op.op === 'snapshot') record('snapshot', queue.snapshot())
+    if (op.op === 'abort' && op.expectGrant && !events.some(e => e.kind === 'grant' && e.id === op.expectGrant)) {
+      throw new Error(`${schedule.name}: abort did not grant ${op.expectGrant} before explicit release`)
+    }
     log.push(normalized(events))
   }
   const state = queue.snapshot()

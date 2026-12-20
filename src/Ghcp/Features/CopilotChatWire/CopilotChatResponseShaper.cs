@@ -71,15 +71,18 @@ public sealed class CopilotChatResponseShaper
             && clientAbort != cancellationToken
             ? CancellationTokenSource.CreateLinkedTokenSource(clientAbort, cancellationToken)
             : null;
-        return await WriteStreamAsync(response, upstreamStream, rewriteData: null,
-            linked?.Token ?? (cancellationToken.CanBeCanceled ? cancellationToken : clientAbort));
+        CancellationToken upstreamToken = linked?.Token ?? (cancellationToken.CanBeCanceled ? cancellationToken : clientAbort);
+        bool unprojectable = await WriteStreamAsync(response, upstreamStream, rewriteData: null, upstreamToken, clientAbort);
+        upstreamToken.ThrowIfCancellationRequested();
+        return unprojectable;
     }
 
     internal static async Task<bool> WriteStreamAsync(
         HttpResponse response,
         Stream upstreamStream,
         Func<ReadOnlyMemory<byte>, ReadOnlyMemory<byte>>? rewriteData,
-        CancellationToken upstreamToken)
+        CancellationToken upstreamToken,
+        CancellationToken clientAbort)
     {
         ArgumentNullException.ThrowIfNull(response);
         ArgumentNullException.ThrowIfNull(upstreamStream);
@@ -88,7 +91,6 @@ public sealed class CopilotChatResponseShaper
         response.ContentType = "text/event-stream";
         response.Headers.CacheControl = "no-cache";
 
-        CancellationToken clientAbort = response.HttpContext.RequestAborted;
         PipeReader reader = PipeReader.Create(upstreamStream, UpstreamReaderOptions);
         var frameReader = new SseFrameReader();
         using var projection = new CopilotChatStreamProjection();
@@ -137,10 +139,9 @@ public sealed class CopilotChatResponseShaper
 
                 if (wroteFrame)
                 {
-                    FlushResult flush = await writer.FlushAsync(upstreamToken);
-                    if (flush.IsCanceled || flush.IsCompleted)
+                    FlushResult flush = await SseOutput.FlushAsync(writer, clientAbort, upstreamToken);
+                    if (flush.IsCanceled || flush.IsCompleted || upstreamToken.IsCancellationRequested)
                     {
-                        upstreamToken.ThrowIfCancellationRequested();
                         break;
                     }
                 }

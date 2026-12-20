@@ -497,6 +497,7 @@ internal static partial class OpenAiChatRequestScanner
             ParallelToolCalls = state.ParallelToolCalls,
             StructuredOutputRequested = state.StructuredOutputRequested,
             FallbackVision = state.HasImage || state.FallbackVision,
+            EffectiveToolCount = effectiveToolCount,
         };
     }
 
