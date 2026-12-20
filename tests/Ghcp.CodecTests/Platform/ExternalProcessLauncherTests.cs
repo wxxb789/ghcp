@@ -240,7 +240,7 @@ public sealed class ExternalProcessLauncherTests
         var clock = new TimerObservingFakeTimeProvider();
         IExternalProcessLauncher launcher = CurrentLauncher(new ConfigPlatformEnvironment(), clock);
 
-        await InOrphanTreeAsync(rootOutlivesDeadline: false, async tree =>
+        await InOrphanTreeAsync(rootOutlivesDeadline: false, clock, async tree =>
         {
             // Readiness proves the root exited, not that the launcher's async exit notification ran.
             // The remaining orphan holds the pipes; only the initial deadline should be needed.
@@ -262,7 +262,7 @@ public sealed class ExternalProcessLauncherTests
         var clock = new TimerObservingFakeTimeProvider();
         IExternalProcessLauncher launcher = CurrentLauncher(new ConfigPlatformEnvironment(), clock);
 
-        await InOrphanTreeAsync(rootOutlivesDeadline: true, async tree =>
+        await InOrphanTreeAsync(rootOutlivesDeadline: true, clock, async tree =>
         {
             // The root is still running at the deadline, so the call kills it. The descendant that
             // escaped the kill still holds the inherited pipes: the call must keep waiting for them
@@ -291,7 +291,7 @@ public sealed class ExternalProcessLauncherTests
         var clock = new TimerObservingFakeTimeProvider();
         IExternalProcessLauncher launcher = CurrentLauncher(new ConfigPlatformEnvironment(), clock);
 
-        await InOrphanTreeAsync(rootOutlivesDeadline: true, async tree =>
+        await InOrphanTreeAsync(rootOutlivesDeadline: true, clock, async tree =>
         {
             // The orphan never releases the pipes. After killing the root, the call must give up
             // when KillGrace expires rather than waiting for the unreachable descendant.
@@ -319,15 +319,18 @@ public sealed class ExternalProcessLauncherTests
         var clock = new TimerObservingFakeTimeProvider();
         IExternalProcessLauncher launcher = CurrentLauncher(new ConfigPlatformEnvironment(), clock);
         Task<ExternalProcessResult>? run = null;
+        string? directory = null;
 
-        await InOrphanTreeAsync(rootOutlivesDeadline: true, async tree =>
+        await InOrphanTreeAsync(rootOutlivesDeadline: true, clock, async tree =>
         {
             await Assert.That(async () => await tree.StartAsync(launcher, TimeSpan.FromSeconds(3), new CancellationToken(true)))
                 .Throws<OperationCanceledException>();
             run = tree.Run;
+            directory = tree.Directory;
         });
 
-        await Assert.That(run is { IsCompletedSuccessfully: true }).IsTrue();
+        await Assert.That(run is { IsCanceled: true }).IsTrue();
+        await Assert.That(Directory.Exists(directory)).IsFalse();
     }
 
     [Test]
@@ -681,14 +684,14 @@ public sealed class ExternalProcessLauncherTests
         return directory;
     }
 
-    private static async Task InOrphanTreeAsync(bool rootOutlivesDeadline, Func<OrphanTree, Task> body)
+    private static async Task InOrphanTreeAsync(bool rootOutlivesDeadline, TimerObservingFakeTimeProvider clock, Func<OrphanTree, Task> body)
     {
         string directory = NewTempDirectory();
         OrphanTree? tree = null;
         Exception? bodyFailure = null;
         try
         {
-            tree = OrphanTree.Create(directory, rootOutlivesDeadline);
+            tree = OrphanTree.Create(directory, rootOutlivesDeadline, clock);
             await body(tree);
         }
         catch (Exception exception)
@@ -723,19 +726,35 @@ public sealed class ExternalProcessLauncherTests
 
     private static async Task CleanupAsync(string directory, Exception? bodyFailure, Func<Task>? stop = null)
     {
+        Exception? stopFailure = null;
         try
         {
             if (stop is not null)
             {
                 await stop();
             }
-
-            await DeleteDirectoryAsync(directory);
         }
-        catch (Exception exception) when (bodyFailure is not null)
+        catch (Exception exception)
         {
-            // A cleanup failure must never mask the assertion that already failed.
-            bodyFailure.Data["DirectoryCleanupFailure"] = exception;
+            stopFailure = exception;
+            if (bodyFailure is null)
+            {
+                throw;
+            }
+
+            bodyFailure.Data["ProcessCleanupFailure"] = exception;
+        }
+        finally
+        {
+            try
+            {
+                await DeleteDirectoryAsync(directory);
+            }
+            catch (Exception exception) when ((bodyFailure ?? stopFailure) is not null)
+            {
+                // A deletion failure must never mask an earlier test or process cleanup failure.
+                (bodyFailure ?? stopFailure)!.Data["DirectoryCleanupFailure"] = exception;
+            }
         }
     }
 

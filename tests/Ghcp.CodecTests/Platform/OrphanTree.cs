@@ -1,4 +1,3 @@
-using System.ComponentModel;
 using System.Diagnostics;
 using System.Globalization;
 using Ghcp.Platform;
@@ -22,21 +21,24 @@ internal sealed class OrphanTree : IAsyncDisposable
     private const int StartupSeconds = 10;
     private const int SafetySeconds = 45;
     private static readonly TimeSpan WaitTimeout = TimeSpan.FromSeconds(StartupSeconds);
+    private static readonly TimeSpan CooperativeStopTimeout = TimeSpan.FromSeconds(1);
 
     private readonly FileSystemWatcher _watcher;
     private readonly TaskCompletionSource _ready = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private readonly TaskCompletionSource _done = new(TaskCreationOptions.RunContinuationsAsynchronously);
-    private readonly TaskCompletionSource _rootPid = new(TaskCreationOptions.RunContinuationsAsynchronously);
-    private readonly TaskCompletionSource _holderPid = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private readonly string _fileName;
     private readonly string[] _arguments;
+    private readonly TimerObservingFakeTimeProvider _clock;
+    private CancellationTokenSource? _launcherCts;
     private Task<ExternalProcessResult>? _run;
+    private Process? _windowsHolder;
 
-    private OrphanTree(string directory, string fileName, string[] arguments)
+    private OrphanTree(string directory, string fileName, string[] arguments, TimerObservingFakeTimeProvider clock)
     {
         Directory = directory;
         _fileName = fileName;
         _arguments = arguments;
+        _clock = clock;
         _watcher = new FileSystemWatcher(directory) { NotifyFilter = NotifyFilters.FileName };
         _watcher.Created += OnMarker;
         _watcher.Renamed += OnMarker;
@@ -49,28 +51,32 @@ internal sealed class OrphanTree : IAsyncDisposable
 
     public bool DescendantExited => MarkerExists(DoneFile, _done);
 
-    public static OrphanTree Create(string directory, bool rootOutlivesDeadline)
+    public static OrphanTree Create(string directory, bool rootOutlivesDeadline, TimerObservingFakeTimeProvider clock)
     {
         if (OperatingSystem.IsWindows())
         {
             string root = Path.Combine(directory, "root.ps1");
             WriteWindowsScripts(directory, root, rootOutlivesDeadline);
             string powershell = Path.Combine(Environment.SystemDirectory, "WindowsPowerShell", "v1.0", "powershell.exe");
-            return new OrphanTree(directory, powershell, ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", root]);
+            return new OrphanTree(directory, powershell, ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", root], clock);
         }
 
         string unixRoot = Path.Combine(directory, "root.sh");
         WriteUnixScripts(directory, unixRoot, rootOutlivesDeadline);
-        return new OrphanTree(directory, "/bin/sh", [unixRoot]);
+        return new OrphanTree(directory, "/bin/sh", [unixRoot], clock);
     }
 
     public async Task StartAsync(IExternalProcessLauncher launcher, TimeSpan deadline, CancellationToken ct)
     {
-        // Only readiness is cancellable by the test body. Running the scripts until StopAsync's
-        // markers (or the deadline after readiness) lets the intermediate finish the PID handoff.
-        _run = launcher.RunAsync(_fileName, _arguments, deadline, CancellationToken.None);
+        DateTime startedAt = TimeProvider.System.GetUtcNow().UtcDateTime;
+        _launcherCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        _run = launcher.RunAsync(_fileName, _arguments, deadline, _launcherCts.Token);
         ct.ThrowIfCancellationRequested();
         await WaitForMarkerAsync(ReadyFile, _ready, ct);
+        if (OperatingSystem.IsWindows())
+        {
+            _windowsHolder = OpenWindowsHolder(startedAt);
+        }
     }
 
     public async Task ReleaseAsync(CancellationToken ct)
@@ -81,27 +87,29 @@ internal sealed class OrphanTree : IAsyncDisposable
 
     public async Task StopAsync()
     {
+        using FileSystemWatcher watcher = _watcher;
+        using Process? holder = _windowsHolder;
+        using CancellationTokenSource? launcherCts = _launcherCts;
+        if (_run is not { } run || launcherCts is null)
+        {
+            return;
+        }
+
         try
         {
-            if (_run is not { } run)
-            {
-                return;
-            }
-
-            try
-            {
-                File.WriteAllText(Path.Combine(Directory, LeaveFile), string.Empty);
-                File.WriteAllText(Path.Combine(Directory, ReleaseFile), string.Empty);
-                await Task.WhenAll(StopRootAsync(), StopHolderAsync());
-            }
-            finally
-            {
-                await run.WaitAsync(WaitTimeout);
-            }
+            File.WriteAllText(Path.Combine(Directory, LeaveFile), string.Empty);
+            File.WriteAllText(Path.Combine(Directory, ReleaseFile), string.Empty);
         }
         finally
         {
-            _watcher.Dispose();
+            try
+            {
+                await StopRunAsync(run, launcherCts);
+            }
+            finally
+            {
+                await WaitForHolderAsync(holder);
+            }
         }
     }
 
@@ -113,8 +121,6 @@ internal sealed class OrphanTree : IAsyncDisposable
         {
             ReadyFile => _ready,
             DoneFile => _done,
-            RootPidFile => _rootPid,
-            HolderPidFile => _holderPid,
             _ => null,
         };
         signal?.TrySetResult();
@@ -156,10 +162,9 @@ internal sealed class OrphanTree : IAsyncDisposable
         }
     }
 
-    private async Task<Process?> OpenPublishedProcessAsync(string name, TaskCompletionSource signal)
+    private Process OpenWindowsHolder(DateTime startedAt)
     {
-        await WaitForMarkerAsync(name, signal);
-        string path = Path.Combine(Directory, name);
+        string path = Path.Combine(Directory, HolderPidFile);
         // The watcher can report the rename before Windows has closed the rename handle.
         using var reader = new StreamReader(File.Open(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete));
         if (!int.TryParse(reader.ReadToEnd().AsSpan().Trim(), NumberStyles.None, CultureInfo.InvariantCulture, out int pid) || pid <= 0)
@@ -167,85 +172,71 @@ internal sealed class OrphanTree : IAsyncDisposable
             throw new InvalidOperationException($"'{path}' does not contain a process id");
         }
 
+        Process holder = Process.GetProcessById(pid);
         try
         {
-            return Process.GetProcessById(pid);
+            // Pin this process before release, while the ready holder is still waiting for us.
+            _ = holder.SafeHandle;
+            if (holder.HasExited || holder.StartTime.ToUniversalTime() < startedAt.AddSeconds(-2)
+                || !holder.ProcessName.Equals("powershell", StringComparison.OrdinalIgnoreCase))
+            {
+                throw new InvalidOperationException("the published process is not the Windows holder");
+            }
+
+            return holder;
         }
-        catch (ArgumentException)
+        catch
         {
-            // The PID was published, but its process has already exited.
-            return null;
+            holder.Dispose();
+            throw;
         }
     }
 
-    private async Task StopRootAsync()
+    private async Task StopRunAsync(Task<ExternalProcessResult> run, CancellationTokenSource launcherCts)
     {
-        using Process? root = await OpenPublishedProcessAsync(RootPidFile, _rootPid);
-        if (root is not null && !await TryWaitForExitAsync(root))
+        try
         {
-            throw new TimeoutException($"root process {root.Id} did not exit");
-        }
+            try
+            {
+                await run.WaitAsync(CooperativeStopTimeout);
+                return;
+            }
+            catch (TimeoutException)
+            {
+            }
 
-        // A successful marker is proof that the root joined the intermediate before exiting.
-        if (!File.Exists(Path.Combine(Directory, ParentExitedFile)))
+            if (!run.IsCompleted)
+            {
+                launcherCts.Cancel();
+
+                // Cancellation can enter the kill grace even if readiness never advanced the fake clock.
+                Task grace = _clock.WaitForTimerAsync(ChildProcessRunner.KillGrace);
+                if (await Task.WhenAny(run, grace).WaitAsync(WaitTimeout) == grace)
+                {
+                    _clock.Advance(ChildProcessRunner.KillGrace);
+                }
+            }
+
+            await run.WaitAsync(WaitTimeout);
+        }
+        catch (OperationCanceledException) when (launcherCts.IsCancellationRequested)
         {
-            throw new InvalidOperationException("the root did not confirm the intermediate process exited");
+            // The linked token stopped the launcher as intended.
         }
     }
 
-    private async Task StopHolderAsync()
+    private async Task WaitForHolderAsync(Process? windowsHolder)
     {
-        using Process? holder = await OpenPublishedProcessAsync(HolderPidFile, _holderPid);
-        if (holder is null)
+        if (!MarkerExists(ReadyFile, _ready))
         {
             return;
         }
 
-        if (MarkerExists(ReadyFile, _ready))
+        await WaitForMarkerAsync(DoneFile, _done);
+        if (windowsHolder is not null)
         {
-            try
-            {
-                await WaitForMarkerAsync(DoneFile, _done);
-                if (await TryWaitForExitAsync(holder))
-                {
-                    return;
-                }
-            }
-            catch (TimeoutException)
-            {
-                // The holder did not acknowledge release. Kill it below if it is still running.
-            }
-        }
-
-        try
-        {
-            if (!holder.HasExited)
-            {
-                holder.Kill(entireProcessTree: true);
-            }
-        }
-        catch (Exception exception) when (exception is (InvalidOperationException or Win32Exception) && holder.HasExited)
-        {
-            // It exited between the check and the kill.
-        }
-
-        if (!await TryWaitForExitAsync(holder))
-        {
-            throw new TimeoutException($"holder process {holder.Id} did not exit after the kill");
-        }
-    }
-
-    private static async Task<bool> TryWaitForExitAsync(Process process)
-    {
-        using var timeout = new CancellationTokenSource(WaitTimeout);
-        try
-        {
-            await process.WaitForExitAsync(timeout.Token);
-            return true;
-        }
-        catch (OperationCanceledException) when (timeout.IsCancellationRequested)
-        {
-            return false;
+            using var timeout = new CancellationTokenSource(WaitTimeout);
+            await windowsHolder.WaitForExitAsync(timeout.Token);
         }
     }
 
@@ -299,12 +290,13 @@ internal sealed class OrphanTree : IAsyncDisposable
 
         ExecutableScript.Write(Path.Combine(directory, "holder.ps1"), $$"""
             {{preamble}}
-            if (-not (Wait-Until {{StartupSeconds}} { (Test-Marker '{{ParentExitedFile}}') -or (Test-Marker '{{ReleaseFile}}') })) { exit 1 }
-            if (Test-Marker '{{ReleaseFile}}') { exit 0 }
+            function Released { (Test-Marker '{{ReleaseFile}}') -or -not [System.IO.Directory]::Exists($PSScriptRoot) }
+            if (-not (Wait-Until {{StartupSeconds}} { (Test-Marker '{{ParentExitedFile}}') -or (Released) })) { exit 1 }
+            if (Released) { exit 0 }
             {{waitForRootExit}}
-            if (Test-Marker '{{ReleaseFile}}') { exit 0 }
+            if (Released) { exit 0 }
             Set-Marker '{{ReadyFile}}'
-            if (-not (Wait-Until {{SafetySeconds}} { Test-Marker '{{ReleaseFile}}' })) { exit 1 }
+            if (-not (Wait-Until {{SafetySeconds}} { Released })) { exit 1 }
             Set-Marker '{{DoneFile}}'
             """);
         ExecutableScript.Write(Path.Combine(directory, "intermediate.ps1"), $$"""
@@ -381,7 +373,7 @@ internal sealed class OrphanTree : IAsyncDisposable
         ExecutableScript.Write(Path.Combine(directory, "holder.sh"), $$"""
             {{preamble}}
             {{wait}}
-            released() { [ -f "$directory/{{ReleaseFile}}" ]; }
+            released() { [ -f "$directory/{{ReleaseFile}}" ] || [ ! -d "$directory" ]; }
             parent_exited_or_released() { [ -f "$directory/{{ParentExitedFile}}" ] || released; }
             wait_until {{StartupSeconds}} parent_exited_or_released || exit 1
             if released; then exit 0; fi
@@ -389,18 +381,15 @@ internal sealed class OrphanTree : IAsyncDisposable
             if released; then exit 0; fi
             : > "$directory/{{ReadyFile}}"
             wait_until {{SafetySeconds}} released || exit 1
+            # A zombie can keep its PID, but cannot hold the pipes or touch the directory.
+            exec >/dev/null 2>&1
             : > "$directory/{{DoneFile}}"
 
             """);
-        ExecutableScript.Write(Path.Combine(directory, "intermediate.sh"), $$"""
-            {{preamble}}
-            {{publish}}
+        ExecutableScript.Write(Path.Combine(directory, "intermediate.sh"), $"""
+            {preamble}
             exec "$directory/holder.sh" &
-            holder_pid=$!
-            if publish_pid '{{HolderPidFile}}' "$holder_pid"; then exit 0; fi
-            kill -KILL "$holder_pid" 2>/dev/null || :
-            wait "$holder_pid" || :
-            exit 1
+            exit 0
 
             """);
         string waitForLeave = rootOutlivesDeadline ? $$"""
