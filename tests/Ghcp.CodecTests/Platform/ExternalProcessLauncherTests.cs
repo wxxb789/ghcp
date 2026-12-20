@@ -32,8 +32,7 @@ public sealed class ExternalProcessLauncherTests
         }
         else
         {
-            string directory = NewTempDirectory();
-            try
+            await InTempDirectoryAsync(async directory =>
             {
                 string script = Path.Combine(directory, "code");
                 ExecutableScript.Write(script, "#!/bin/sh\necho 1.149.1\n");
@@ -47,11 +46,7 @@ public sealed class ExternalProcessLauncherTests
 
                 await Assert.That(result.ExitCode).IsEqualTo(0);
                 await Assert.That(result.StandardOutput.Trim()).IsEqualTo("1.149.1");
-            }
-            finally
-            {
-                Directory.Delete(directory, recursive: true);
-            }
+            });
         }
     }
 
@@ -60,9 +55,8 @@ public sealed class ExternalProcessLauncherTests
     {
         var environment = new ConfigPlatformEnvironment();
         IExternalProcessLauncher launcher = CurrentLauncher(environment, TimeProvider.System);
-        string directory = NewTempDirectory();
 
-        try
+        await InTempDirectoryAsync(async directory =>
         {
             string batch = Path.Combine(directory, "fake.cmd");
 
@@ -134,11 +128,7 @@ public sealed class ExternalProcessLauncherTests
 
                 await Assert.That(result.StandardOutput.Trim()).IsEqualTo("5.5.5");
             }
-        }
-        finally
-        {
-            Directory.Delete(directory, recursive: true);
-        }
+        });
     }
 
     [Test, Timeout(10_000)]
@@ -147,6 +137,9 @@ public sealed class ExternalProcessLauncherTests
         var clock = new TimerObservingFakeTimeProvider();
         IExternalProcessLauncher launcher = CurrentLauncher(new ConfigPlatformEnvironment(), clock);
         string directory = NewTempDirectory();
+        using var stop = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        Task<ExternalProcessResult>? run = null;
+        Exception? bodyFailure = null;
 
         try
         {
@@ -155,16 +148,33 @@ public sealed class ExternalProcessLauncherTests
             // kill leaves the grandchild holding the pipe, so the read never sees EOF.
             string marker = Path.Combine(directory, "ready");
             bool windows = OperatingSystem.IsWindows();
-            string script = Path.Combine(directory, windows ? "tree.cmd" : "tree.sh");
+            string script = Path.Combine(directory, windows ? "tree.ps1" : "tree.sh");
             (string fileName, string[] arguments) = windows
-                ? (Path.Combine(Environment.SystemDirectory, "cmd.exe"), new[] { "/d", "/c", script })
+                ? (Path.Combine(Environment.SystemDirectory, @"WindowsPowerShell\v1.0\powershell.exe"),
+                    new[] { "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", script })
                 : ("/bin/sh", new[] { script });
 
             ExecutableScript.Write(
                 script,
                 windows
-                    ? $"@echo off\r\nstart /b ping -n 60 127.0.0.1\r\necho ready>\"{marker}\"\r\nping -n 60 127.0.0.1\r\n"
-                    : $"#!/bin/sh\nsleep 30 &\necho ready > '{marker}'\nsleep 30\n");
+                    ? """
+                        $ErrorActionPreference = 'Stop'
+                        $start = New-Object System.Diagnostics.ProcessStartInfo
+                        $start.FileName = Join-Path ([Environment]::SystemDirectory) 'ping.exe'
+                        $start.Arguments = '-n 30 127.0.0.1'
+                        $start.UseShellExecute = $false
+                        $start.RedirectStandardInput = $true
+                        $child = [System.Diagnostics.Process]::Start($start)
+                        $child.StandardInput.Close()
+                        [IO.File]::WriteAllText((Join-Path $PSScriptRoot 'ready'), '')
+                        $child.WaitForExit()
+                        """
+                    : """
+                        #!/bin/sh
+                        sleep 30 &
+                        echo ready > "${0%/*}/ready"
+                        wait
+                        """);
 
             using var watcher = new FileSystemWatcher(directory);
             var ready = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -177,11 +187,11 @@ public sealed class ExternalProcessLauncherTests
             };
             watcher.EnableRaisingEvents = true;
 
-            Task<ExternalProcessResult> run = launcher.RunAsync(
+            run = launcher.RunAsync(
                 fileName,
                 arguments,
                 TimeSpan.FromSeconds(3),
-                ct);
+                stop.Token);
             await Assert.That(clock.CreatedTimerCount).IsGreaterThan(0);
 
             await ready.Task.WaitAsync(TimeSpan.FromSeconds(10), ct);
@@ -190,9 +200,37 @@ public sealed class ExternalProcessLauncherTests
 
             await Assert.That(result.TimedOut).IsTrue();
         }
+        catch (Exception exception)
+        {
+            bodyFailure = exception;
+            throw;
+        }
         finally
         {
-            Directory.Delete(directory, recursive: true);
+            await CleanupAsync(directory, bodyFailure, async () =>
+            {
+                if (run is null || run.IsCompleted)
+                {
+                    return;
+                }
+
+                stop.Cancel();
+                using var bound = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+                Task grace = clock.WaitForTimerAsync(ChildProcessRunner.KillGrace);
+                if (await Task.WhenAny(run, grace).WaitAsync(bound.Token) == grace)
+                {
+                    clock.Advance(ChildProcessRunner.KillGrace);
+                }
+
+                try
+                {
+                    await run.WaitAsync(bound.Token);
+                }
+                catch (OperationCanceledException) when (run.IsCanceled)
+                {
+                    // This observes cancellation of the launcher, not of the cleanup wait.
+                }
+            });
         }
     }
 
@@ -201,36 +239,21 @@ public sealed class ExternalProcessLauncherTests
     {
         var clock = new TimerObservingFakeTimeProvider();
         IExternalProcessLauncher launcher = CurrentLauncher(new ConfigPlatformEnvironment(), clock);
-        OrphanTree? tree = null;
-        Exception? bodyFailure = null;
 
-        try
+        await InOrphanTreeAsync(rootOutlivesDeadline: false, async tree =>
         {
-            // The root exits before the deadline and leaves an orphaned descendant that inherited
-            // stdout/stderr. WaitForExitAsync completes, but the drains block on the descendant. The
-            // descendant writes its marker only after its intermediate parent and the root have exited,
-            // so the tree walk cannot find it and advancing the clock cannot race with WaitForExitAsync.
-            tree = OrphanTree.Create(NewTempDirectory(), rootOutlivesDeadline: false);
+            // Readiness proves the root exited, not that the launcher's async exit notification ran.
+            // The remaining orphan holds the pipes; only the initial deadline should be needed.
             await tree.StartAsync(launcher, TimeSpan.FromSeconds(3), ct);
 
+            long sequence = clock.TimerSequence;
             clock.Advance(TimeSpan.FromSeconds(3));
             ExternalProcessResult result = await tree.Run.WaitAsync(TimeSpan.FromSeconds(5), ct);
 
             await Assert.That((result.TimedOut, result.ExitCode)).IsEqualTo((true, 0));
+            await Assert.That(clock.TimerSequence).IsEqualTo(sequence);
             await Assert.That(tree.DescendantExited).IsFalse();
-        }
-        catch (Exception exception)
-        {
-            bodyFailure = exception;
-            throw;
-        }
-        finally
-        {
-            if (tree is not null)
-            {
-                await StopAfterBodyAsync(tree, bodyFailure);
-            }
-        }
+        });
     }
 
     [Test, Timeout(20_000)]
@@ -238,15 +261,12 @@ public sealed class ExternalProcessLauncherTests
     {
         var clock = new TimerObservingFakeTimeProvider();
         IExternalProcessLauncher launcher = CurrentLauncher(new ConfigPlatformEnvironment(), clock);
-        OrphanTree? tree = null;
-        Exception? bodyFailure = null;
 
-        try
+        await InOrphanTreeAsync(rootOutlivesDeadline: true, async tree =>
         {
             // The root is still running at the deadline, so the call kills it. The descendant that
             // escaped the kill still holds the inherited pipes: the call must keep waiting for them
             // instead of cancelling the drains and returning at the kill.
-            tree = OrphanTree.Create(NewTempDirectory(), rootOutlivesDeadline: true);
             await tree.StartAsync(launcher, TimeSpan.FromSeconds(3), ct);
 
             long sequence = clock.TimerSequence;
@@ -262,19 +282,7 @@ public sealed class ExternalProcessLauncherTests
             ExternalProcessResult result = await tree.Run.WaitAsync(TimeSpan.FromSeconds(5), ct);
 
             await Assert.That(result.TimedOut).IsTrue();
-        }
-        catch (Exception exception)
-        {
-            bodyFailure = exception;
-            throw;
-        }
-        finally
-        {
-            if (tree is not null)
-            {
-                await StopAfterBodyAsync(tree, bodyFailure);
-            }
-        }
+        });
     }
 
     [Test, Timeout(20_000)]
@@ -282,14 +290,11 @@ public sealed class ExternalProcessLauncherTests
     {
         var clock = new TimerObservingFakeTimeProvider();
         IExternalProcessLauncher launcher = CurrentLauncher(new ConfigPlatformEnvironment(), clock);
-        OrphanTree? tree = null;
-        Exception? bodyFailure = null;
 
-        try
+        await InOrphanTreeAsync(rootOutlivesDeadline: true, async tree =>
         {
-            // The orphan never releases the pipes. The call must give up at deadline + KillGrace
-            // instead of waiting for a descendant that the parent-PID walk cannot find.
-            tree = OrphanTree.Create(NewTempDirectory(), rootOutlivesDeadline: true);
+            // The orphan never releases the pipes. After killing the root, the call must give up
+            // when KillGrace expires rather than waiting for the unreachable descendant.
             await tree.StartAsync(launcher, TimeSpan.FromSeconds(3), ct);
 
             long sequence = clock.TimerSequence;
@@ -304,19 +309,48 @@ public sealed class ExternalProcessLauncherTests
 
             await Assert.That(result.TimedOut).IsTrue();
             await Assert.That(tree.DescendantExited).IsFalse();
-        }
-        catch (Exception exception)
+        });
+    }
+
+    [Test, Timeout(20_000)]
+    public async Task CancellingReadinessStillStopsTheOrphanTree(CancellationToken ct)
+    {
+        ct.ThrowIfCancellationRequested();
+        var clock = new TimerObservingFakeTimeProvider();
+        IExternalProcessLauncher launcher = CurrentLauncher(new ConfigPlatformEnvironment(), clock);
+        Task<ExternalProcessResult>? run = null;
+
+        await InOrphanTreeAsync(rootOutlivesDeadline: true, async tree =>
         {
-            bodyFailure = exception;
-            throw;
-        }
-        finally
+            await Assert.That(async () => await tree.StartAsync(launcher, TimeSpan.FromSeconds(3), new CancellationToken(true)))
+                .Throws<OperationCanceledException>();
+            run = tree.Run;
+        });
+
+        await Assert.That(run is { IsCompletedSuccessfully: true }).IsTrue();
+    }
+
+    [Test]
+    public async Task WindowsScriptDirectoryCleanupWaitsForAFileHandleToClose()
+    {
+        if (!OperatingSystem.IsWindows())
         {
-            if (tree is not null)
+            return;
+        }
+
+        await InTempDirectoryAsync(async directory =>
+        {
+            string scripts = Directory.CreateDirectory(Path.Combine(directory, "scripts")).FullName;
+            Task delete;
+            using (File.Create(Path.Combine(scripts, "in-use.cmd")))
             {
-                await StopAfterBodyAsync(tree, bodyFailure);
+                // The first attempt happens before DeleteDirectoryAsync yields to wait for the OS.
+                delete = DeleteDirectoryAsync(scripts);
             }
-        }
+
+            await delete;
+            await Assert.That(Directory.Exists(scripts)).IsFalse();
+        });
     }
 
     [Test]
@@ -350,8 +384,7 @@ public sealed class ExternalProcessLauncherTests
             return;
         }
 
-        string directory = NewTempDirectory();
-        try
+        await InTempDirectoryAsync(async directory =>
         {
             string notExecutable = Path.Combine(directory, "first");
             string executable = Path.Combine(directory, "second");
@@ -379,18 +412,13 @@ public sealed class ExternalProcessLauncherTests
                     TimeSpan.FromSeconds(30),
                     ct))
                 .Throws<FileNotFoundException>();
-        }
-        finally
-        {
-            Directory.Delete(directory, recursive: true);
-        }
+        });
     }
 
     [Test]
     public async Task WindowsRefusesUnsafeFileNameCharactersBeforeStartingAnything(CancellationToken ct)
     {
-        string directory = NewTempDirectory();
-        try
+        await InTempDirectoryAsync(async directory =>
         {
             if (OperatingSystem.IsWindows())
             {
@@ -405,7 +433,7 @@ public sealed class ExternalProcessLauncherTests
 
                 // These characters are legal in NTFS names. The files exist, so without rule (a)
                 // rules (b) and (c) would accept them and Process.Start would fail only on the PE load.
-                foreach (char character in new[] { '%', '^', '&', '\x7f' })
+                foreach (char character in "%^&\x7f")
                 {
                     string file = Path.Combine(directory, $"name{character}.exe");
                     File.WriteAllText(file, string.Empty);
@@ -413,8 +441,8 @@ public sealed class ExternalProcessLauncherTests
                 }
 
                 string separator = Path.DirectorySeparatorChar.ToString();
-                foreach (string name in new[]
-                {
+                string[] names =
+                [
                     "%COMSPEC%",
                     "fake|pipe.exe",
                     "fake<in.exe",
@@ -422,7 +450,8 @@ public sealed class ExternalProcessLauncherTests
                     "fake\0.exe",
                     "fake\t.exe",
                     "fake\n.exe",
-                })
+                ];
+                foreach (string name in names)
                 {
                     await AssertRefusedOnWindowsAsync(
                         windowsLauncher,
@@ -444,11 +473,7 @@ public sealed class ExternalProcessLauncherTests
                 TimeSpan.FromSeconds(30),
                 ct);
             await Assert.That((result.ExitCode, result.StandardOutput)).IsEqualTo((0, "a b\n&|<>^%\n"));
-        }
-        finally
-        {
-            Directory.Delete(directory, recursive: true);
-        }
+        });
     }
 
     [Test]
@@ -479,8 +504,7 @@ public sealed class ExternalProcessLauncherTests
             return;
         }
 
-        string directory = NewTempDirectory();
-        try
+        await InTempDirectoryAsync(async directory =>
         {
             string script = Path.Combine(directory, "code");
             ExecutableScript.Write(script, "#!/bin/sh\necho 1.2.3\n");
@@ -489,18 +513,13 @@ public sealed class ExternalProcessLauncherTests
             ExternalProcessResult result = await CurrentLauncher(environment, TimeProvider.System)
                 .RunAsync("code", ["--version"], TimeSpan.FromSeconds(30), ct);
             await Assert.That(result.StandardOutput.Trim()).IsEqualTo("1.2.3");
-        }
-        finally
-        {
-            Directory.Delete(directory, recursive: true);
-        }
+        });
     }
 
     [Test]
     public async Task WindowsRequiresAnExistingRegularExeWithoutStreamsOrTrailingCharacters(CancellationToken ct)
     {
-        string directory = NewTempDirectory();
-        try
+        await InTempDirectoryAsync(async directory =>
         {
             if (OperatingSystem.IsWindows())
             {
@@ -541,18 +560,13 @@ public sealed class ExternalProcessLauncherTests
             ExternalProcessResult result = await CurrentLauncher(new ConfigPlatformEnvironment(), TimeProvider.System)
                 .RunAsync(script, [], TimeSpan.FromSeconds(30), ct);
             await Assert.That(result.StandardOutput.Trim()).IsEqualTo("5.5.5");
-        }
-        finally
-        {
-            Directory.Delete(directory, recursive: true);
-        }
+        });
     }
 
     [Test]
     public async Task WindowsNeverExecutesBatchContentRenamedToExe(CancellationToken ct)
     {
-        string directory = NewTempDirectory();
-        try
+        await InTempDirectoryAsync(async directory =>
         {
             string file = Path.Combine(directory, "x.exe");
             string marker = Path.Combine(directory, "ran");
@@ -586,11 +600,7 @@ public sealed class ExternalProcessLauncherTests
             ExternalProcessResult result = await CurrentLauncher(new ConfigPlatformEnvironment(), TimeProvider.System)
                 .RunAsync(file, [], TimeSpan.FromSeconds(30), ct);
             await Assert.That(result.StandardOutput.Trim()).IsEqualTo("9.9.9");
-        }
-        finally
-        {
-            Directory.Delete(directory, recursive: true);
-        }
+        });
     }
 
     [Test]
@@ -609,8 +619,7 @@ public sealed class ExternalProcessLauncherTests
             return;
         }
 
-        string directory = NewTempDirectory();
-        try
+        await InTempDirectoryAsync(async directory =>
         {
             string script = Path.Combine(directory, "args");
             ExecutableScript.Write(script, "#!/bin/sh\nprintf '%s\\n' \"$1\" \"$2\" \"$3\"\n");
@@ -618,11 +627,7 @@ public sealed class ExternalProcessLauncherTests
             ExternalProcessResult result = await CurrentLauncher(new ConfigPlatformEnvironment(), TimeProvider.System)
                 .RunAsync(script, arguments, TimeSpan.FromSeconds(30), ct);
             await Assert.That(result.StandardOutput).IsEqualTo("a b\n$HOME\n&|<>^\n");
-        }
-        finally
-        {
-            Directory.Delete(directory, recursive: true);
-        }
+        });
     }
 
     [Test]
@@ -639,9 +644,8 @@ public sealed class ExternalProcessLauncherTests
     public async Task StdoutOverSixtyFourKiBIsCapped(CancellationToken ct)
     {
         IExternalProcessLauncher launcher = CurrentLauncher(new ConfigPlatformEnvironment(), TimeProvider.System);
-        string directory = NewTempDirectory();
 
-        try
+        await InTempDirectoryAsync(async directory =>
         {
             string big = Path.Combine(directory, "big.txt");
             File.WriteAllText(big, new string('x', 100 * 1024));
@@ -655,11 +659,7 @@ public sealed class ExternalProcessLauncherTests
                 : await launcher.RunAsync("/bin/cat", [big], TimeSpan.FromSeconds(30), ct);
 
             await Assert.That(result.StandardOutput.Length).IsEqualTo(ChildProcessRunner.MaximumStdoutBytes);
-        }
-        finally
-        {
-            Directory.Delete(directory, recursive: true);
-        }
+        });
     }
 
     private static IExternalProcessLauncher CurrentLauncher(IPlatformEnvironment environment, TimeProvider timeProvider)
@@ -681,16 +681,82 @@ public sealed class ExternalProcessLauncherTests
         return directory;
     }
 
-    private static async Task StopAfterBodyAsync(OrphanTree tree, Exception? bodyFailure)
+    private static async Task InOrphanTreeAsync(bool rootOutlivesDeadline, Func<OrphanTree, Task> body)
+    {
+        string directory = NewTempDirectory();
+        OrphanTree? tree = null;
+        Exception? bodyFailure = null;
+        try
+        {
+            tree = OrphanTree.Create(directory, rootOutlivesDeadline);
+            await body(tree);
+        }
+        catch (Exception exception)
+        {
+            bodyFailure = exception;
+            throw;
+        }
+        finally
+        {
+            await CleanupAsync(directory, bodyFailure, tree is null ? null : tree.StopAsync);
+        }
+    }
+
+    private static async Task InTempDirectoryAsync(Func<string, Task> body)
+    {
+        string directory = NewTempDirectory();
+        Exception? bodyFailure = null;
+        try
+        {
+            await body(directory);
+        }
+        catch (Exception exception)
+        {
+            bodyFailure = exception;
+            throw;
+        }
+        finally
+        {
+            await CleanupAsync(directory, bodyFailure);
+        }
+    }
+
+    private static async Task CleanupAsync(string directory, Exception? bodyFailure, Func<Task>? stop = null)
     {
         try
         {
-            await tree.StopAsync();
-            Directory.Delete(tree.Directory, recursive: true);
+            if (stop is not null)
+            {
+                await stop();
+            }
+
+            await DeleteDirectoryAsync(directory);
         }
-        catch (Exception) when (bodyFailure is not null)
+        catch (Exception exception) when (bodyFailure is not null)
         {
             // A cleanup failure must never mask the assertion that already failed.
+            bodyFailure.Data["DirectoryCleanupFailure"] = exception;
+        }
+    }
+
+    private static async Task DeleteDirectoryAsync(string directory)
+    {
+        const int sharingViolation = unchecked((int)0x80070020);
+        const int lockViolation = unchecked((int)0x80070021);
+        using var bound = new CancellationTokenSource(TimeSpan.FromSeconds(2));
+        while (true)
+        {
+            try
+            {
+                Directory.Delete(directory, recursive: true);
+                return;
+            }
+            catch (IOException exception) when (OperatingSystem.IsWindows()
+                && exception.HResult is sharingViolation or lockViolation && !bound.IsCancellationRequested)
+            {
+                // Pipe EOF can precede the OS releasing the last script file handle.
+                await Task.Delay(TimeSpan.FromMilliseconds(25));
+            }
         }
     }
 
