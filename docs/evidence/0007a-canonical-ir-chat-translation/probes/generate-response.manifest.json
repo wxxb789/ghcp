@@ -116,6 +116,38 @@
       "sha256": "d2dacb6372148f3a20ce10355ef38bb42a362712af39e3e559015507eca2b493"
     },
     {
+      "path": "tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/response/null-tool-arguments.upstream.json",
+      "sha256": "543f0a71a6a0a865743dc66a9ce0404b61d6bb0ea7194c2b3f24049652def5c1"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/response/null-tool-arguments.oracle.json",
+      "sha256": "3c17ec8f4175f0cf7bf9604901788d3338ba87b2d02cb788a809e5d7577e97da"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/response/null-tool-arguments.client.json",
+      "sha256": "3c17ec8f4175f0cf7bf9604901788d3338ba87b2d02cb788a809e5d7577e97da"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/response/null-tool-arguments.meta.json",
+      "sha256": "fbcc9a87cbb3f7df4d1d5d5cca5499f16e33693075144e13906ba59d5a455c13"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/response/missing-tool-arguments.upstream.json",
+      "sha256": "bf744bd21d7fe39eb76211326256d5749f6cb3b058b5ad69f713ab2fc972f637"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/response/missing-tool-arguments.oracle.json",
+      "sha256": "28f0831b8d6831a711d4f83add5bbc280de59467c90b4ced487ecf88c45aa3cd"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/response/missing-tool-arguments.client.json",
+      "sha256": "28f0831b8d6831a711d4f83add5bbc280de59467c90b4ced487ecf88c45aa3cd"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/response/missing-tool-arguments.meta.json",
+      "sha256": "d2dacb6372148f3a20ce10355ef38bb42a362712af39e3e559015507eca2b493"
+    },
+    {
       "path": "tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/response/array-tool-arguments.upstream.json",
       "sha256": "899e43e37ea32cc8a714eace3b44c656841ca667539cc14b80850fed45180c4e"
     },
@@ -420,6 +452,22 @@
       "sha256": "f133a856e3078527216e76e703ba2fdba2ed00a79b820ab52b93884dc3b4c9ae"
     },
     {
+      "path": "tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/response/invalid-utf8-text.upstream.json",
+      "sha256": "8cd99aaae29e3f9d3c2f15ce4c9d3987675c4375a129e2d8d1b011f78a73e391"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/response/invalid-utf8-text.oracle.json",
+      "sha256": "9e1775655b92ab0118ff4b01812dc4133782de4546adaefd6507fecd8b5f5506"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/response/invalid-utf8-text.client.json",
+      "sha256": "9e1775655b92ab0118ff4b01812dc4133782de4546adaefd6507fecd8b5f5506"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/response/invalid-utf8-text.meta.json",
+      "sha256": "fbcc9a87cbb3f7df4d1d5d5cca5499f16e33693075144e13906ba59d5a455c13"
+    },
+    {
       "path": "tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/response/stream-text.upstream.sse",
       "sha256": "3b4e724df4ec04ecb8327ad70b01a3e84468fcf1b36e1dbe9186e789c1bc9238"
     },
@@ -481,6 +529,22 @@
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/response/stream-tool-missing-index.meta.json",
+      "sha256": "a9e59be96da903c70aa48d91e60e528baef8b50fd8eb9176407b63950fbe2a91"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/response/stream-tool-index-kinds.upstream.sse",
+      "sha256": "d8af7e80cd99448f879c038dd1e79f97c7b36f64afdfbd3779156207709f96d7"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/response/stream-tool-index-kinds.oracle.sse",
+      "sha256": "3c59723fbe09c7bc9ecb3daa9684c9946e579f3c0f297250bfd6d704afeb6010"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/response/stream-tool-index-kinds.client.sse",
+      "sha256": "3c59723fbe09c7bc9ecb3daa9684c9946e579f3c0f297250bfd6d704afeb6010"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/response/stream-tool-index-kinds.meta.json",
       "sha256": "a9e59be96da903c70aa48d91e60e528baef8b50fd8eb9176407b63950fbe2a91"
     },
     {
@@ -850,6 +914,22 @@
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/response/stream-crlf.meta.json",
       "sha256": "19299f9621f3b5e6d1d20253fcd563904b3e8e1ca08a7f4d7c22c4e4d9296e4d"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/response/stream-invalid-utf8.upstream.sse",
+      "sha256": "1a1137cd776514415d8c4664d30bcdbf862ea5f0a4f4dc82bf0b260edea825cf"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/response/stream-invalid-utf8.oracle.sse",
+      "sha256": "b66b981745de9ac47774c0c9f86adf4843b21de6390574586fc6d91306cd3978"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/response/stream-invalid-utf8.client.sse",
+      "sha256": "b66b981745de9ac47774c0c9f86adf4843b21de6390574586fc6d91306cd3978"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/response/stream-invalid-utf8.meta.json",
+      "sha256": "a9e59be96da903c70aa48d91e60e528baef8b50fd8eb9176407b63950fbe2a91"
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/response/stream-content-after-done-ignored.upstream.sse",

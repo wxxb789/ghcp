@@ -9,11 +9,14 @@ namespace Ghcp.Features.CopilotChatWire;
 /// <summary>Decodes a finite Chat response onto the canonical conversation boundary.</summary>
 public static class CopilotChatResponseDecoder
 {
+    private static readonly byte[] NullArguments = "null"u8.ToArray();
+
     public static ConversationResponse Decode(ReadOnlyMemory<byte> body, List<string> effects)
     {
         try
         {
             ReadOnlyMemory<byte> payload = body.Span.StartsWith("\uFEFF"u8) ? body[3..] : body;
+            payload = EnsureValidUtf8(payload);
             ChatResponseEnvelope envelope = ReadEnvelope(ConversationJson.BorrowFrame(payload));
             if (envelope.ChoiceCount is null or 0)
             {
@@ -254,6 +257,7 @@ public static class CopilotChatResponseDecoder
         Require(reader.Read() && reader.TokenType == JsonTokenType.StartObject);
         ConversationText name = default;
         ConversationText arguments = default;
+        bool argumentsNull = false;
         while (reader.Read() && reader.TokenType == JsonTokenType.PropertyName)
         {
             if (TextEquals(ref reader, "name"u8))
@@ -267,6 +271,12 @@ public static class CopilotChatResponseDecoder
                 if (reader.TokenType == JsonTokenType.String)
                 {
                     arguments = ReadText(function, ref reader);
+                    argumentsNull = false;
+                }
+                else if (reader.TokenType == JsonTokenType.Null)
+                {
+                    arguments = default;
+                    argumentsNull = true;
                 }
                 else
                 {
@@ -277,6 +287,11 @@ public static class CopilotChatResponseDecoder
             {
                 reader.Skip();
             }
+        }
+
+        if (argumentsNull)
+        {
+            return new ConversationPart.ToolCallPart(id, name, ConversationJson.FromOwned(NullArguments));
         }
 
         try

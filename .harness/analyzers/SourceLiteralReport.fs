@@ -2,7 +2,6 @@ namespace Ghcp.Harness
 
 open System
 open System.Collections.Generic
-open System.IO
 open Microsoft.CodeAnalysis
 open Microsoft.CodeAnalysis.CSharp
 
@@ -35,7 +34,7 @@ module SourceLiteralReport =
 
     let run (plan: ScanPlan) (compiled: CompilationSet) (host: HostInfo) plants =
         let root = plan.ScanRoot
-        let rules = SourceRules.read (Path.Combine(plan.RepoRoot, ".harness", "source-literal-rules.json"))
+        let rules = SourceRules.read plan.RepoRoot
         let productRules, testRules = rules |> Array.partition (fun rule -> rule.Scope <> SourceRules.Tests)
         let trees =
             compiled.Sources

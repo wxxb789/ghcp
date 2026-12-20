@@ -1,0 +1,1 @@
+{"id":"chatcmpl-fixture","model":"fixture-upstream","choices":[{"index":0,"message":{"role":"assistant","content":null,"tool_calls":[{"id":"tool-1","type":"function","function":{"name":"lookup"}}]},"finish_reason":"tool_calls"}]}

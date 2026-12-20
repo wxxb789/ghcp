@@ -79,7 +79,7 @@
   {
     "file": "generate-response.ts",
     "kind": "reference",
-    "sha256": "4bebd12a86c10f029e67245c178c242b6f6593aac19a67ab2aaeb10056ffb04c",
+    "sha256": "a6bf90134fef9739192475c25d73d578efd6f0e135d21ed0be84acb1b2a198bb",
     "imports": [
       "./oracle-run",
       "./reference-server",
@@ -99,6 +99,8 @@
       "MIMEType",
       "Response",
       "String.fromCharCode",
+      "TextEncoder",
+      "Uint8Array",
       "adapter.toCapiPlan",
       "call",
       "choice",
@@ -107,6 +109,7 @@
       "createMessagesViaChatCompletionsStrategy",
       "createServer",
       "delta",
+      "encoder.encode",
       "events",
       "exchange",
       "extension",
@@ -135,6 +138,7 @@
       "tool",
       "toolDelta",
       "toolNoIndex",
+      "toolNullIndex",
       "usage"
     ],
     "inputs": []

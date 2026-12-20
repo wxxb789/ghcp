@@ -11,6 +11,7 @@ public sealed partial class CopilotChatSseDecoder(Action<string>? addEffect = nu
 {
     private Dictionary<int, ChatToolLane>? _tools;
     private ChatToolLane? _unindexedTool;
+    private ChatToolLane? _nullIndexedTool;
     private List<ChatToolLane>? _openTools;
     private ConversationTokenUsage? _usage;
     private ConversationStopReason _stopReason;
@@ -34,6 +35,7 @@ public sealed partial class CopilotChatSseDecoder(Action<string>? addEffect = nu
             return false;
         }
 
+        data = EnsureValidUtf8(data);
         ChatResponseEnvelope header;
         ChatStreamDelta delta = default;
         try
@@ -235,19 +237,24 @@ public sealed partial class CopilotChatSseDecoder(Action<string>? addEffect = nu
 
     private ChatToolLane GetToolLane(ChatToolDelta tool)
     {
-        if (tool.Lane is { } index)
+        return tool.Lane.Kind switch
         {
-            var tools = _tools ??= [];
-            if (!tools.TryGetValue(index, out ChatToolLane? lane))
-            {
-                lane = new ChatToolLane();
-                tools.Add(index, lane);
-            }
+            ToolLaneKind.Indexed => GetIndexedToolLane(tool.Lane.Index),
+            ToolLaneKind.Null => _nullIndexedTool ??= new ChatToolLane(),
+            _ => _unindexedTool ??= new ChatToolLane(),
+        };
+    }
 
-            return lane;
+    private ChatToolLane GetIndexedToolLane(int index)
+    {
+        var tools = _tools ??= [];
+        if (!tools.TryGetValue(index, out ChatToolLane? lane))
+        {
+            lane = new ChatToolLane();
+            tools.Add(index, lane);
         }
 
-        return _unindexedTool ??= new ChatToolLane();
+        return lane;
     }
 
     private sealed class ChatToolLane

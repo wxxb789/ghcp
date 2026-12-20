@@ -12,6 +12,16 @@ public sealed class AnthropicToChatResponseTests
 {
     public static IEnumerable<string> NonStreamCases() => AnthropicToChatResponseFixture.Names(stream: false);
 
+    public static IEnumerable<string> AllCases() => AnthropicToChatResponseFixture.AllNames();
+
+    [Test, MethodDataSource(nameof(AllCases)), Timeout(10_000)]
+    public async Task OracleDeltasMatchClientExpectation(string name, CancellationToken ct)
+    {
+        using JsonDocument metadata = AnthropicToChatResponseFixture.ReadMetadata(name);
+        await AnthropicToChatResponseFixture.AssertOracleDeltasMatchClientAsync(name, metadata.RootElement);
+        await Assert.That(ct.IsCancellationRequested).IsFalse();
+    }
+
     [Test, MethodDataSource(nameof(NonStreamCases)), Timeout(10_000)]
     public async Task NonStreamMatchesPinnedResponse(string name, CancellationToken ct)
     {
@@ -35,7 +45,7 @@ public sealed class AnthropicToChatResponseTests
             ProxyErrorBody.WriteAnthropic(writer, error, ProxyErrorBody.TypeFor(error));
         }
 
-        using JsonDocument expectedDocument = JsonDocument.Parse(AnthropicToChatResponseFixture.ReadExpected(name, sse: false));
+        using JsonDocument expectedDocument = JsonDocument.Parse(AnthropicToChatResponseFixture.ReadExpected(name, metadata));
         using JsonDocument actualDocument = JsonDocument.Parse(output.WrittenMemory);
         JsonElement expected = expectedDocument.RootElement;
         JsonElement actual = actualDocument.RootElement;
@@ -84,7 +94,7 @@ public sealed class AnthropicToChatResponseTests
     }
 
     [Test, Timeout(10_000)]
-    public async Task InvalidUtf8NonStreamResponseFailsThroughTheProxyErrorPath(CancellationToken ct)
+    public async Task InvalidUtf8NonStreamResponseUsesReplacementCharacter(CancellationToken ct)
     {
         byte[] body =
         [
@@ -93,19 +103,12 @@ public sealed class AnthropicToChatResponseTests
             0x28,
             .. Encoding.UTF8.GetBytes(""" "},"finish_reason":"stop"}]}"""),
         ];
-        ProxyErrorException? failure = null;
-        try
-        {
-            _ = CopilotChatResponseDecoder.Decode(body, []);
-        }
-        catch (ProxyErrorException exception)
-        {
-            failure = exception;
-        }
-
-        await Assert.That(failure).IsNotNull();
-        await Assert.That(failure!.Error.HttpStatus).IsEqualTo(500);
-        await Assert.That(failure.Error.Message).IsEqualTo("Invalid upstream Chat Completions response.");
+        ConversationResponse response = CopilotChatResponseDecoder.Decode(body, []);
+        var output = new ArrayBufferWriter<byte>();
+        AnthropicMessagesResponseEncoder.Write(output, response);
+        using JsonDocument client = JsonDocument.Parse(output.WrittenMemory);
+        await Assert.That(client.RootElement.GetProperty("content")[0].GetProperty("text").GetString())
+            .IsEqualTo("bad\uFFFD( ");
         await Assert.That(ct.IsCancellationRequested).IsFalse();
     }
 

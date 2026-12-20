@@ -35,7 +35,7 @@ public sealed class AnthropicToChatStreamTests
             requestAbort.Token,
             effects.Add);
 
-        byte[] expected = AnthropicToChatResponseFixture.ReadExpected(name, sse: true);
+        byte[] expected = AnthropicToChatResponseFixture.ReadExpected(name, metadata);
         List<TranslatedStreamFixtureEvent> events = ReadEvents(expected);
         await Assert.That(failed).IsEqualTo(events.Any(item => item.Event == "error"));
         await AssertEventsAsync(name, events, output.WrittenMemory);
@@ -48,7 +48,7 @@ public sealed class AnthropicToChatStreamTests
         const string name = "conversation-text-escapes";
         using JsonDocument metadata = AnthropicToChatResponseFixture.ReadMetadata(name);
         byte[] upstream = AnthropicToChatResponseFixture.ReadUpstream(name, metadata.RootElement);
-        byte[] expected = AnthropicToChatResponseFixture.ReadExpected(name, sse: true);
+        byte[] expected = AnthropicToChatResponseFixture.ReadExpected(name, metadata.RootElement);
         var output = new ArrayBufferWriter<byte>();
         using (var frames = new SseFrameReader(SseFieldRule.FetchEventStream))
         using (var encoder = new AnthropicMessagesStreamEncoder(output))
@@ -140,15 +140,16 @@ public sealed class AnthropicToChatStreamTests
     }
 
     [Test, Timeout(10_000)]
-    public async Task InvalidUtf8MidStreamFrameEmitsAStreamError(CancellationToken ct)
+    public async Task InvalidUtf8MidStreamFrameUsesReplacementCharacterAndContinues(CancellationToken ct)
     {
         byte[] body =
         [
             .. Encoding.UTF8.GetBytes("data: {\"id\":\"c\",\"model\":\"m\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"ok\"}}]}\n\n"),
-            .. Encoding.UTF8.GetBytes("data: {\"id\":\"c\",\"model\":\"m\",\"choices\":[{\"index\":0,\"delta\":{\"tool_calls\":[{\"index\":0,\"id\":\"call"),
+            .. Encoding.UTF8.GetBytes("data: {\"id\":\"c\",\"model\":\"m\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"bad"),
             0xC3,
             0x28,
-            .. Encoding.UTF8.GetBytes("\",\"function\":{\"name\":\"lookup\",\"arguments\":\"{}\"}}]}}]}\n\n"),
+            .. Encoding.UTF8.GetBytes("\"}}]}\n\n"),
+            .. Encoding.UTF8.GetBytes("data: {\"id\":\"c\",\"model\":\"m\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\" tail\"},\"finish_reason\":\"stop\"}]}\n\n"),
         ];
         var output = new ArrayBufferWriter<byte>();
         using var encoder = new AnthropicMessagesStreamEncoder(output);
@@ -159,15 +160,15 @@ public sealed class AnthropicToChatStreamTests
             _ => ValueTask.CompletedTask,
             ct);
 
-        await Assert.That(failed).IsTrue();
-        await Assert.That(Utf8.IsValid(output.WrittenSpan)).IsTrue();
+        await Assert.That(failed).IsFalse();
         List<TranslatedStreamFixtureEvent> events = ReadEvents(output.WrittenMemory);
         await Assert.That(events.Count).IsGreaterThan(0);
-        await Assert.That(events[^1].Event).IsEqualTo("error");
-        JsonElement error = events[^1].Data.GetProperty("error");
-        await Assert.That(error.GetProperty("type").GetString()).IsEqualTo("api_error");
-        await Assert.That(error.GetProperty("message").GetString())
-            .IsEqualTo("An unexpected error occurred during streaming.");
+        await Assert.That(events.Any(item => item.Event == "error")).IsFalse();
+        string text = string.Concat(events
+            .Where(item => item.Event == "content_block_delta" && item.Data.GetProperty("delta").GetProperty("type").GetString() == "text_delta")
+            .Select(item => item.Data.GetProperty("delta").GetProperty("text").GetString()));
+        await Assert.That(text).IsEqualTo("okbad\uFFFD( tail");
+        await Assert.That(events[^1].Event).IsEqualTo("message_stop");
         await Assert.That(ct.IsCancellationRequested).IsFalse();
     }
 

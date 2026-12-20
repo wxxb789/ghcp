@@ -15,8 +15,8 @@ const exchange = await serverHarness(run, () => createServer({ logRequests: fals
 const choice = (content: unknown, finish_reason: string | null = 'stop', extras: object = {}, index = 0) => ({ index, message: { role: 'assistant', content, ...extras }, finish_reason })
 const reply = (choices: object[], usage?: object) => ({ ...finiteReply, choices, usage })
 const usage = (prompt_tokens: number, completion_tokens: number, cached_tokens?: number) => ({ prompt_tokens, completion_tokens, ...(cached_tokens === undefined ? {} : { prompt_tokens_details: { cached_tokens } }) })
-const tool = (args: string) => ({ id: 'tool-1', type: 'function', function: { name: 'lookup', arguments: args } })
-const call = (args: string) => ({ tool_calls: [tool(args)] })
+const tool = (args: unknown) => ({ id: 'tool-1', type: 'function', function: { name: 'lookup', arguments: args } })
+const call = (args: unknown) => ({ tool_calls: [tool(args)] })
 const image = (url: string) => [{ type: 'image_url', image_url: { url } }]
 const frame = (value: unknown) => `data: ${JSON.stringify(value)}\n\n`
 const done = 'data: [DONE]\n\n'
@@ -24,6 +24,7 @@ const delta = (delta: object, finish_reason: string | null = null, index = 0) =>
 const chunk = (choices: object[], usage?: object) => frame({ id: 'chatcmpl-fixture', model: 'fixture-upstream', choices, usage })
 const toolDelta = (index: number, args?: string, id?: string, name?: string) => delta({ tool_calls: [{ index, id, type: 'function', function: { name, arguments: args } }] })
 const toolNoIndex = (args?: string, id?: string, name?: string) => delta({ tool_calls: [{ ...(id ? { id } : {}), type: 'function', function: { ...(name ? { name } : {}), ...(args ? { arguments: args } : {}) } }] })
+const toolNullIndex = (args?: string, id?: string, name?: string) => delta({ tool_calls: [{ index: null, ...(id ? { id } : {}), type: 'function', function: { ...(name ? { name } : {}), ...(args ? { arguments: args } : {}) } }] })
 const loneSurrogate = String.fromCharCode(0xd800) + '1'
 function nestedIgnored() {
   let value: unknown = 0
@@ -60,7 +61,7 @@ async function failedStream(wire: string, failure: NonNullable<Options['failureK
   return { status: 200, contentType: sseType, body }
 }
 
-async function save(name: string, wire: string, upstreamContentType: string, options: Options = {}) {
+async function save(name: string, wire: string | Uint8Array, upstreamContentType: string, options: Options = {}) {
   const requestStream = options.requestStream ?? upstreamContentType === sseType
   const outcome = options.failureKind
     ? await failedStream(wire, options.failureKind)
@@ -88,7 +89,7 @@ async function save(name: string, wire: string, upstreamContentType: string, opt
 }
 
 function response(name: string, value: unknown, options?: Options) { return save(name, JSON.stringify(value), jsonType, options) }
-function stream(name: string, wire: string, options?: Options) { return save(name, wire, sseType, options) }
+function stream(name: string, wire: string | Uint8Array, options?: Options) { return save(name, wire, sseType, options) }
 const responseRow = (feature: string, outcome: 'Exact' | 'Lossy' | 'Unsupported' = 'Exact') => row(responseTable, feature, outcome)
 const streamRow = (feature: string, outcome: 'Exact' | 'Lossy' | 'Unsupported' = 'Exact') => row(streamTable, feature, outcome)
 
@@ -99,6 +100,8 @@ await response('empty-text', reply([choice('')]))
 await response('null-content', reply([choice(null)]))
 await response('bad-tool-arguments', reply([choice(null, 'tool_calls', call('{broken'))]), { matrixRow: responseRow('Malformed tool call JSON', 'Unsupported') })
 await response('empty-tool-arguments', reply([choice(null, 'tool_calls', call(''))]))
+await response('null-tool-arguments', reply([choice(null, 'tool_calls', call(null))]))
+await response('missing-tool-arguments', reply([choice(null, 'tool_calls', { tool_calls: [{ id: 'tool-1', type: 'function', function: { name: 'lookup' } }] })]))
 await response('array-tool-arguments', reply([choice(null, 'tool_calls', call('[1]'))]))
 await response('js-tool-arguments', reply([choice(null, 'tool_calls', call('{"b":1E2,"2":2,"1":3,"zero":-0,"sub":5e-7,"long":12345678901234567,"surrogate":"\\ud800","raw":"\u2028\u2029"}'))]))
 await response('data-image', reply([choice([{ type: 'text', text: 'caption' }, ...image('data:image/png;base64,iVBORw0KGgo=')])]))
@@ -118,11 +121,28 @@ await response('usage-without-cache-field', reply([choice('not reported')], usag
 await response('usage-missing', reply([choice('not reported')]), { matrixRow: responseRow('Missing usage') })
 await response('deep-ignored-extension', { ...reply([choice('nested ignored')]), ignored_extension: nestedIgnored() })
 await response('upstream-non-2xx', { error: { type: 'rate_limit_error', message: 'fixture upstream rejected' } }, { upstreamStatus: 400, requestStream: true })
+const encoder = new TextEncoder()
+await save('invalid-utf8-text', new Uint8Array([
+  ...encoder.encode('{"id":"chatcmpl-fixture","model":"fixture-upstream","choices":[{"index":0,"message":{"role":"assistant","content":"bad'),
+  0xC3, 0x28,
+  ...encoder.encode('"},"finish_reason":"stop"}]}'),
+]), jsonType)
 
 await stream('stream-text', chunk([delta({ content: 'first' })]) + chunk([delta({ content: ' second' }, 'stop')]) + done, { matrixRow: streamRow('Text deltas') })
 await stream('stream-thinking-before-text', chunk([delta({ reasoning_text: 'thinking', content: 'reply' }, 'stop')]) + done, { matrixRow: streamRow('Thinking deltas') })
 await stream('stream-tool-args-before-id', chunk([toolDelta(0, '{"x":')]) + chunk([toolDelta(0, ' 4', 'call-1')]) + chunk([toolDelta(0, '}', undefined, 'lookup')]) + chunk([delta({}, 'tool_calls')]) + done, { matrixRow: streamRow('Sequential tool call deltas') })
 await stream('stream-tool-missing-index', chunk([toolNoIndex('{"a":', 'call-1')]) + chunk([toolNoIndex('1}', undefined, 'lookup')]) + chunk([toolDelta(0, '{"b":2}', 'call-0', 'other')]) + chunk([delta({}, 'tool_calls')]) + done)
+await stream('stream-tool-index-kinds',
+  chunk([toolDelta(0, '{"zero":', 'call-zero')]) +
+  chunk([toolNoIndex('{"missing":', 'call-missing')]) +
+  chunk([toolNullIndex('{"null":', 'call-null')]) +
+  chunk([toolDelta(0, undefined, undefined, 'zeroTool')]) +
+  chunk([toolNoIndex(undefined, undefined, 'missingTool')]) +
+  chunk([toolNullIndex(undefined, undefined, 'nullTool')]) +
+  chunk([toolDelta(0, '1}')]) +
+  chunk([toolNoIndex('2}')]) +
+  chunk([toolNullIndex('3}')]) +
+  chunk([delta({}, 'tool_calls')]) + done)
 await stream('stream-parallel-lanes', chunk([toolDelta(1, '{', 'call-b', 'second')]) + chunk([toolDelta(0, '{', 'call-a', 'first')]) + chunk([delta({ tool_calls: [{ index: 0, function: { arguments: '"a":1}' } }, { index: 1, function: { arguments: '"b":2}' } }] }, 'tool_calls')]) + done, { matrixRow: streamRow('Interleaved tool call deltas across indexes') })
 await stream('stream-text-after-tool', chunk([delta({ content: 'before' })]) + chunk([toolDelta(0, '{}', 'call-1', 'lookup')]) + chunk([delta({ content: 'after' })]) + chunk([toolDelta(1, '{}', 'call-2', 'echo')]) + done, { defaultStop: true })
 await stream('stream-tool-delta-closes-unstarted-text', chunk([delta({ content: 'a' })]) + chunk([toolDelta(0, undefined, 'call-1')]) + chunk([delta({ content: 'b' })]) + chunk([toolDelta(0, '{}', undefined, 'lookup')]) + chunk([delta({}, 'tool_calls')]) + done)
@@ -146,6 +166,13 @@ await stream('stream-client-abort', chunk([delta({ content: 'partial' })]), { fa
 await stream('stream-bad-json', chunk([delta({ content: 'partial' })]) + 'data: broken\n\n' + done)
 await stream('stream-metadata', ': ignore\nid: 4\nevent: update\n' + chunk([delta({ content: 'text' })]) + 'retry: 12\n\n' + done, { defaultStop: true })
 await stream('stream-crlf', (chunk([delta({ content: 'text' })]) + done).replaceAll('\n', '\r\n'), { defaultStop: true })
+await stream('stream-invalid-utf8', new Uint8Array([
+  ...encoder.encode('data: {"id":"chatcmpl-fixture","model":"fixture-upstream","choices":[{"index":0,"delta":{"content":"bad'),
+  0xC3, 0x28,
+  ...encoder.encode('"}}]}\n\n'),
+  ...encoder.encode(chunk([delta({ content: ' after' }, 'stop')])),
+  ...encoder.encode(done),
+]))
 await stream('stream-content-after-done-ignored', chunk([delta({ content: 'included' })]) + done + chunk([delta({ content: 'ignored' })]), { defaultStop: true })
 await stream('stream-js-whitespace-done', chunk([delta({ content: 'included' })]) + 'data:\u00a0[DONE]\n\n' + chunk([delta({ content: 'ignored' })]), { defaultStop: true })
 await stream('conversation-text-escapes', chunk([delta({ reasoning_text: '\uD800\u0001', content: 'caf\u00e9 🚀 " \\ \u2028\u2029' })]) + chunk([toolDelta(3, '{"s":"\\ud800"}', 'call-1', 'lookup')]) + done, { defaultStop: true })

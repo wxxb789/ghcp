@@ -11,6 +11,7 @@ module CaseResults =
 
     let selfTestPath root = Path.Combine(root, "artifacts", "selftest.json")
     let smokePath root = Path.Combine(root, "artifacts", "smoke.json")
+    let selfTestOriginFile = "selftest.ci-run.json"
 
     let private expectedSelfTestPath root = Path.Combine(evidenceDirectory root, "selftest-expected.json")
 
@@ -35,7 +36,7 @@ module CaseResults =
         let options = JsonSerializerOptions(WriteIndented = true, NewLine = "\n")
         File.WriteAllText(path, JsonSerializer.Serialize({| schema = 1; cases = rows |}, options) + "\n")
 
-    let verifySelfTests root path =
+    let verifySelfTests root path (extra: string seq) =
         use expectedStream = File.OpenRead(expectedSelfTestPath root)
         use expected = JsonDocument.Parse expectedStream
         use stream = File.OpenRead path
@@ -54,8 +55,12 @@ module CaseResults =
             | "pass" | "fail" | "not-run" -> ()
             | _ -> raise (InvalidDataException(sprintf "%s has invalid status for %s" path name))
 
-        for item in expected.RootElement.EnumerateArray() do
-            let name = item.GetString()
+        let verifyPassing name =
             match statuses.TryGetValue name with
             | true, "pass" -> ()
             | _ -> raise (InvalidDataException(sprintf "%s has no passing case %s" path name))
+
+        for item in expected.RootElement.EnumerateArray() do
+            verifyPassing (item.GetString())
+        for name in extra do
+            verifyPassing name

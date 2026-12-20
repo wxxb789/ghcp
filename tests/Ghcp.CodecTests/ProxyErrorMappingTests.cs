@@ -130,6 +130,62 @@ public sealed class ProxyErrorMappingTests
         await Assert.That(canceled).IsNotNull();
     }
 
+    [Test, Timeout(10_000)]
+    public async Task UpstreamFailureIgnoresUnknownCharsetAndStripsOneBom(CancellationToken ct)
+    {
+        const string body = """{"error":{"message":"rate limited by upstream","type":"limit"}}""";
+        byte[] bytes = [0xEF, 0xBB, 0xBF, .. Encoding.UTF8.GetBytes(body)];
+        var response = new HttpResponseMessage(HttpStatusCode.TooManyRequests)
+        {
+            Content = new ByteArrayContent(bytes),
+        };
+        response.Content.Headers.ContentType = System.Net.Http.Headers.MediaTypeHeaderValue.Parse(
+            "application/json; charset=not-a-real-charset");
+        response.Headers.TryAddWithoutValidation("retry-after", "7");
+
+        UpstreamFailureException failure = await UpstreamFailureException.FromResponseAsync(
+            "upstream failed",
+            response,
+            CancellationToken.None);
+        ProxyError? mapped = ProxyErrorMapping.Map(failure);
+
+        await Assert.That(failure.StatusCode).IsEqualTo(429);
+        await Assert.That(failure.Body).IsEqualTo(body);
+        await Assert.That(mapped!.HttpStatus).IsEqualTo(429);
+        await Assert.That(mapped.Message).IsEqualTo("rate limited by upstream");
+        await Assert.That(mapped.RetryAfter).IsEqualTo("7");
+        await Assert.That(ct.IsCancellationRequested).IsFalse();
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task UpstreamFailureBodyCancellationWinsOverConcurrentIOException(CancellationToken ct)
+    {
+        using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        var response = new HttpResponseMessage(HttpStatusCode.TooManyRequests)
+        {
+            Content = new FaultingHttpContent(_ =>
+            {
+                cts.Cancel();
+                return Task.FromException(new IOException("upstream read failed"));
+            }),
+        };
+
+        Exception? observed = null;
+        try
+        {
+            _ = await UpstreamFailureException.FromResponseAsync("default failure", response, cts.Token);
+        }
+        catch (Exception exception)
+        {
+            observed = exception;
+        }
+
+        await Assert.That(observed is OperationCanceledException).IsTrue()
+            .Because(observed?.GetType().FullName ?? "no exception");
+        await Assert.That(ProxyErrorMapping.Map(observed!, clientAborted: true)).IsNull();
+        await Assert.That(ct.IsCancellationRequested).IsFalse();
+    }
+
     private sealed class FaultingHttpContent(Func<CancellationToken, Task> serialize) : HttpContent
     {
         protected override Task SerializeToStreamAsync(Stream stream, TransportContext? context) =>

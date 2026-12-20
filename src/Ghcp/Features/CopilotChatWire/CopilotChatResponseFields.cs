@@ -1,3 +1,4 @@
+using System.Text;
 using System.Text.Json;
 using System.Text.Unicode;
 using Ghcp.Kernel.Conversation;
@@ -11,13 +12,19 @@ internal static class CopilotChatResponseFields
     public const string ContentFilterEffect = "lossy_content_filter_mapped_to_refusal";
     public static readonly JsonReaderOptions ReaderOptions = new() { MaxDepth = 1024 };
 
-    public static ChatResponseEnvelope ReadEnvelope(ConversationJson body)
+    /// <summary>Decodes invalid UTF-8 with U+FFFD replacements, matching Response.text().</summary>
+    public static ReadOnlyMemory<byte> EnsureValidUtf8(ReadOnlyMemory<byte> bytes)
     {
-        if (!Utf8.IsValid(body.Span))
+        if (Utf8.IsValid(bytes.Span))
         {
-            throw new JsonException("Invalid UTF-8 in upstream Chat response.");
+            return bytes;
         }
 
+        return Encoding.UTF8.GetBytes(Encoding.UTF8.GetString(bytes.Span));
+    }
+
+    public static ChatResponseEnvelope ReadEnvelope(ConversationJson body)
+    {
         var reader = new Utf8JsonReader(body.Span, ReaderOptions);
         Require(reader.Read() && reader.TokenType == JsonTokenType.StartObject);
 

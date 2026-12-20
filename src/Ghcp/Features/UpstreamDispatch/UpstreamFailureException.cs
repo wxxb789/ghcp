@@ -32,17 +32,20 @@ public sealed class UpstreamFailureException : Exception
         ArgumentNullException.ThrowIfNull(response);
 
         int status = (int)response.StatusCode;
-        string rawText;
+        byte[] rawBytes;
         try
         {
-            rawText = await response.Content.ReadAsStringAsync(cancellationToken);
+            rawBytes = await response.Content.ReadAsByteArrayAsync(cancellationToken);
+            cancellationToken.ThrowIfCancellationRequested();
         }
-        catch (Exception ex) when (!cancellationToken.IsCancellationRequested
-            && ex is HttpRequestException or IOException or ObjectDisposedException or TimeoutException or OperationCanceledException)
+        catch (Exception ex) when (ex is HttpRequestException or IOException or ObjectDisposedException
+            or TimeoutException or OperationCanceledException or InvalidOperationException)
         {
-            rawText = string.Empty;
+            cancellationToken.ThrowIfCancellationRequested();
+            rawBytes = [];
         }
 
+        string rawText = DecodeUtf8(rawBytes);
         string body = string.IsNullOrWhiteSpace(rawText)
             ? Fallback(message, status)
             : IsStructured(rawText)
@@ -86,6 +89,17 @@ public sealed class UpstreamFailureException : Exception
         response.Headers.TryGetValues("retry-after", out IEnumerable<string>? values)
             ? values.FirstOrDefault()
             : null;
+
+    private static string DecodeUtf8(byte[] bytes)
+    {
+        ReadOnlySpan<byte> span = bytes;
+        if (span.StartsWith("\uFEFF"u8))
+        {
+            span = span[3..];
+        }
+
+        return Encoding.UTF8.GetString(span);
+    }
 
     private static string Fallback(string message, int status) =>
         Encoding.UTF8.GetString(ProxyErrorBody.Encode(message, ErrorType(status)));

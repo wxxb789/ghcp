@@ -19,7 +19,7 @@ export interface OracleRun {
   scratch: string
   ghcProxy(file: string): string
   module(specifier: string): string
-  write(path: string, text: string): void
+  write(path: string, text: string | Uint8Array): void
   json(path: string, value: unknown): void
   finish(): void
 }
@@ -56,15 +56,16 @@ export function oracle(scriptUrl: string): OracleRun {
   const require = createRequire(join(proxy, 'package.json'))
   const files: { path: string, sha256: string }[] = []
   const lines: string[] = []
-  function save(path: string, text: string) {
+  function save(path: string, data: string | Uint8Array) {
     const target = resolve(output, path)
     mkdirSync(dirname(target), { recursive: true })
-    writeFileSync(target, text, 'utf8')
+    writeFileSync(target, data)
   }
-  function write(path: string, text: string) {
+  function write(path: string, text: string | Uint8Array) {
     if (files.some(file => file.path === path)) throw new Error(`Duplicate generated path ${path}`)
-    const sha256 = createHash('sha256').update(text).digest('hex')
-    save(path, text)
+    const bytes = typeof text === 'string' ? Buffer.from(text, 'utf8') : Buffer.from(text)
+    const sha256 = createHash('sha256').update(bytes).digest('hex')
+    save(path, bytes)
     files.push({ path, sha256 })
     const line = `wrote ${path}`
     lines.push(line)

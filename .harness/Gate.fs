@@ -215,6 +215,7 @@ module Gate =
                     let results: SelfTest.SelfTestResult list = runSelfTests priorScrapeScan
                     let path = CaseResults.selfTestPath root
                     GuardRegistry.writeJson root (Some path) (SelfTest.formatJson results)
+                    EvidenceClauses.recordSelfTestOrigin root path
                     let failed = results |> List.filter (fun result -> not result.Passed)
 
                     let allLines =

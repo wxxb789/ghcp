@@ -26,6 +26,14 @@ wrote tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/response/empty-tool-argumen
 wrote tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/response/empty-tool-arguments.oracle.json
 wrote tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/response/empty-tool-arguments.client.json
 wrote tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/response/empty-tool-arguments.meta.json
+wrote tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/response/null-tool-arguments.upstream.json
+wrote tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/response/null-tool-arguments.oracle.json
+wrote tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/response/null-tool-arguments.client.json
+wrote tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/response/null-tool-arguments.meta.json
+wrote tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/response/missing-tool-arguments.upstream.json
+wrote tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/response/missing-tool-arguments.oracle.json
+wrote tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/response/missing-tool-arguments.client.json
+wrote tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/response/missing-tool-arguments.meta.json
 wrote tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/response/array-tool-arguments.upstream.json
 wrote tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/response/array-tool-arguments.oracle.json
 wrote tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/response/array-tool-arguments.client.json
@@ -102,6 +110,10 @@ wrote tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/response/upstream-non-2xx.u
 wrote tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/response/upstream-non-2xx.oracle.json
 wrote tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/response/upstream-non-2xx.client.json
 wrote tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/response/upstream-non-2xx.meta.json
+wrote tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/response/invalid-utf8-text.upstream.json
+wrote tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/response/invalid-utf8-text.oracle.json
+wrote tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/response/invalid-utf8-text.client.json
+wrote tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/response/invalid-utf8-text.meta.json
 wrote tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/response/stream-text.upstream.sse
 wrote tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/response/stream-text.oracle.sse
 wrote tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/response/stream-text.client.sse
@@ -118,6 +130,10 @@ wrote tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/response/stream-tool-missin
 wrote tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/response/stream-tool-missing-index.oracle.sse
 wrote tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/response/stream-tool-missing-index.client.sse
 wrote tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/response/stream-tool-missing-index.meta.json
+wrote tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/response/stream-tool-index-kinds.upstream.sse
+wrote tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/response/stream-tool-index-kinds.oracle.sse
+wrote tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/response/stream-tool-index-kinds.client.sse
+wrote tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/response/stream-tool-index-kinds.meta.json
 wrote tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/response/stream-parallel-lanes.upstream.sse
 wrote tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/response/stream-parallel-lanes.oracle.sse
 wrote tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/response/stream-parallel-lanes.client.sse
@@ -210,6 +226,10 @@ wrote tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/response/stream-crlf.upstre
 wrote tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/response/stream-crlf.oracle.sse
 wrote tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/response/stream-crlf.client.sse
 wrote tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/response/stream-crlf.meta.json
+wrote tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/response/stream-invalid-utf8.upstream.sse
+wrote tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/response/stream-invalid-utf8.oracle.sse
+wrote tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/response/stream-invalid-utf8.client.sse
+wrote tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/response/stream-invalid-utf8.meta.json
 wrote tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/response/stream-content-after-done-ignored.upstream.sse
 wrote tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/response/stream-content-after-done-ignored.oracle.sse
 wrote tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/response/stream-content-after-done-ignored.client.sse

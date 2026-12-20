@@ -12,6 +12,7 @@ module EvidenceClauses =
 
     let private originFile = "ci-run.json"
     let private trxFile = "tests.trx"
+    let private selfTestOriginFile = CaseResults.selfTestOriginFile
     let private pinnedReference = "ee0b3d56de8a8944e9e2e85ae8b0d37c8dafe75f"
     let private expectedSuites = [ "test/codec"; "test/host"; "test-aot/jit"; "test-aot/aot" ]
 
@@ -40,18 +41,23 @@ module EvidenceClauses =
         if not (sha40 commit) || git root [ "merge-base"; "--is-ancestor"; commit; "HEAD" ] <> 0 then
             invalid "CI code commit %s is not a full SHA that is an ancestor of HEAD" commit
 
-    let private checkPaths (records: string) =
+    let private nulPaths (records: string) =
+        let paths = ResizeArray<string>()
         let mutable start = 0
         for index = 0 to records.Length - 1 do
             if records[index] = '\000' then
-                let path = records.Substring(start, index - start)
-                match path with
-                | "goals/0007a-canonical-ir-chat-translation.md" | "docs/design.md" | ".harness/evidence-frozen.txt" -> ()
-                // Git emits canonical repo-relative paths; the trailing slash bounds the evidence segment.
-                | _ when path.StartsWith("docs/evidence/", StringComparison.Ordinal) && path.Length > "docs/evidence/".Length -> ()
-                | _ -> invalid "non-evidence path since the CI code commit: %A" path
+                paths.Add(records.Substring(start, index - start))
                 start <- index + 1
         if start <> records.Length then invalid "unterminated NUL-delimited git path record"
+        paths
+
+    let private checkPaths (records: string) =
+        for path in nulPaths records do
+            match path with
+            | "goals/0007a-canonical-ir-chat-translation.md" | "docs/design.md" | ".harness/evidence-frozen.txt" -> ()
+            // Git emits canonical repo-relative paths; the trailing slash bounds the evidence segment.
+            | _ when path.StartsWith("docs/evidence/", StringComparison.Ordinal) && path.Length > "docs/evidence/".Length -> ()
+            | _ -> invalid "non-evidence path since the CI code commit: %A" path
 
     let private requireEvidenceOnlyCommits root commit =
         requireCodeAncestor root commit
@@ -121,6 +127,104 @@ module EvidenceClauses =
         let differences = document commit true true
         let passed = passes valid && not (passes mismatchedHead) && not (passes uncommitted) && not (passes differences)
         "evidence-clauses.regenerate", passed, "regenerate head, committed, pinned reference and empty differences are enforced"
+
+    let private mergeBaseFor root commit =
+        let resolveCommit reference =
+            let result = Proc.runCaptureIn root "git" [ "rev-parse"; "--verify"; reference + "^{commit}" ]
+            if result.ExitCode = 0 && not result.Truncated then Some(result.Stdout.Trim()) else None
+
+        let merge =
+            [ "origin/main"; "main" ]
+            |> List.tryPick (fun reference ->
+                resolveCommit reference
+                |> Option.bind (fun baseCommit ->
+                    let result = Proc.runCaptureIn root "git" [ "merge-base"; commit; baseCommit ]
+                    if result.ExitCode = 0 && not result.Truncated then
+                        let sha = result.Stdout.Trim()
+                        if sha40 sha then Some sha else None
+                    else
+                        None))
+
+        match merge with
+        | Some sha -> sha
+        | None -> invalid "could not resolve the merge base of CI code commit %s against origin/main or main" commit
+
+    let private requiredParsersOnly root commit =
+        let baseline = mergeBaseFor root commit
+        let result =
+            Proc.runCaptureIn root "git"
+                [ "diff"; "--name-only"; "-z"; "--diff-filter=AM"; "--no-renames"; baseline; commit; "--"; ".harness"; "tests"; "tools" ]
+
+        if result.ExitCode <> 0 || result.Truncated then
+            invalid "could not read the changed harness, test and tool paths at %s" commit
+
+        nulPaths result.Stdout
+        |> Seq.filter (fun path -> path.Length > 0)
+        |> Seq.map (fun path -> "parsers-only." + path)
+        |> Seq.toArray
+
+    let private selfTestOriginErrors expectedCommit expectedRun expectedAttempt (commit, runId, attempt, job, rid, suite) =
+        [ if (commit, runId, attempt) <> (expectedCommit, expectedRun, expectedAttempt) then
+              yield "self-test report belongs to a different CI commit, run or attempt"
+          if job <> "guards" then yield sprintf "self-test report belongs to unexpected CI job %s" job
+          if suite <> "self-test" then yield sprintf "self-test report has unexpected suite %s" suite
+          if not (List.contains rid TrxCounters.tier1Rids) then
+              yield sprintf "self-test report belongs to unexpected RID %s" rid ]
+
+    let selfTestOriginProof () =
+        let commit = "1111111111111111111111111111111111111111"
+        let other = "2222222222222222222222222222222222222222"
+        let valid = commit, 7L, 2L, "guards", "linux-x64", "self-test"
+        let passes origin = (selfTestOriginErrors commit 7L 2L origin).IsEmpty
+        let passed =
+            passes valid
+            && not (passes (other, 7L, 2L, "guards", "linux-x64", "self-test"))
+            && not (passes (commit, 8L, 2L, "guards", "linux-x64", "self-test"))
+            && not (passes (commit, 7L, 3L, "guards", "linux-x64", "self-test"))
+            && not (passes (commit, 7L, 2L, "tier1", "linux-x64", "self-test"))
+            && not (passes (commit, 7L, 2L, "guards", "linux-x64", "test/codec"))
+            && not (passes (commit, 7L, 2L, "guards", "not-a-rid", "self-test"))
+        "evidence-clauses.self-test-origin", passed, "self-test origin must match the TRX commit, run, attempt and guard provenance"
+
+    let parsersOnlyProof () =
+        let directory = Directory.CreateTempSubdirectory("ghcp-parsers-only-")
+        let tree = directory.FullName
+        try
+            try
+                let git args =
+                    let result = Proc.runCaptureIn tree "git" args
+                    if result.ExitCode <> 0 then invalid "self-test git %s failed: %s" (String.concat " " args) result.Stderr
+                    result.Stdout
+
+                let write (relative: string) (text: string) =
+                    let path = Path.Combine(tree, relative)
+                    Directory.CreateDirectory(Path.GetDirectoryName path) |> ignore
+                    File.WriteAllText(path, text)
+
+                git [ "init"; "-q"; "-b"; "main" ] |> ignore
+                git [ "config"; "user.email"; "selftest@example.invalid" ] |> ignore
+                git [ "config"; "user.name"; "selftest" ] |> ignore
+                write "tests/Existing.cs" "// old\n"
+                write "src/Product.cs" "// product\n"
+                git [ "add"; "." ] |> ignore
+                git [ "commit"; "-q"; "-m"; "base" ] |> ignore
+                git [ "checkout"; "-q"; "-b"; "feature" ] |> ignore
+                write "tests/Existing.cs" "// new\n"
+                write "tools/Added.fsx" "// added\n"
+                write "docs/note.md" "note\n"
+                git [ "add"; "." ] |> ignore
+                git [ "commit"; "-q"; "-m"; "change" ] |> ignore
+                let commit = (git [ "rev-parse"; "HEAD" ]).Trim()
+                let cases = requiredParsersOnly tree commit |> Array.sort
+                let passed =
+                    cases = [| "parsers-only.tests/Existing.cs"; "parsers-only.tools/Added.fsx" |]
+                "evidence-clauses.parsers-only", passed, String.concat ", " cases
+            with error ->
+                "evidence-clauses.parsers-only", false, error.Message
+        finally
+            for file in directory.EnumerateFiles("*", SearchOption.AllDirectories) do
+                if file.IsReadOnly then file.IsReadOnly <- false
+            directory.Delete(true)
 
     let private writeJson path value =
         File.WriteAllText(path, JsonSerializer.Serialize(value, JsonSerializerOptions(WriteIndented = true)) + "\n")
@@ -195,6 +299,45 @@ module EvidenceClauses =
 
         result
 
+    let recordSelfTestOrigin root path =
+        let commit = Environment.GetEnvironmentVariable "GHCP_CI_CODE_COMMIT"
+
+        if not (isNull commit) then
+            if Environment.GetEnvironmentVariable "GITHUB_ACTIONS" <> "true" then
+                invalid "GHCP_CI_CODE_COMMIT is only set by the GitHub Actions guard job"
+
+            if not (File.Exists path) then
+                invalid "self-test report was not written: %s" path
+
+            let runId = Environment.GetEnvironmentVariable "GITHUB_RUN_ID" |> positiveNumber "GITHUB_RUN_ID"
+            let attempt = Environment.GetEnvironmentVariable "GITHUB_RUN_ATTEMPT" |> positiveNumber "GITHUB_RUN_ATTEMPT"
+            requireCodeAncestor root commit
+
+            if git root [ "merge-base"; "--is-ancestor"; "HEAD"; commit ] <> 0 then
+                invalid "guard checkout does not match CI code commit %s" commit
+
+            let rid = RuntimeInformation.RuntimeIdentifier
+
+            if not (List.contains rid TrxCounters.tier1Rids) then
+                invalid "guard host RID %s is not a tier 1 RID" rid
+
+            let job =
+                match Environment.GetEnvironmentVariable "GITHUB_JOB" with
+                | value when not (String.IsNullOrWhiteSpace value) -> value
+                | _ -> invalid "GITHUB_JOB is not set for CI self-test report %s" path
+
+            if job <> "guards" then
+                invalid "unexpected GITHUB_JOB %s for CI self-test report %s" job path
+
+            writeJson
+                (Path.Combine(Path.GetDirectoryName(Path.GetFullPath path), selfTestOriginFile))
+                {| commit = commit
+                   runId = runId
+                   runAttempt = attempt
+                   job = job
+                   rid = rid
+                   suite = "self-test" |}
+
     let verify root =
         try
             let evidenceDirectory = CaseResults.evidenceDirectory root
@@ -254,8 +397,7 @@ module EvidenceClauses =
             if result.Outcome <> "Passed" then invalid "%s has a non-Passed result %s (%s)" path fqn result.Outcome
             add fqn result.Outcome
 
-    let private readOrigin (trxPath: string) =
-        let path = Path.Combine(Path.GetDirectoryName trxPath, originFile)
+    let private readOriginFile path =
         use stream = File.OpenRead path
         use doc = JsonDocument.Parse stream
         let row = doc.RootElement
@@ -266,8 +408,18 @@ module EvidenceClauses =
         let rid = jsonString row "rid" |> Option.defaultWith (fun () -> invalid "%s has no rid" path)
         let suite = jsonString row "suite" |> Option.defaultWith (fun () -> invalid "%s has no suite" path)
         if not (sha40 commit) || runId <= 0L || attempt <= 0L then invalid "%s has invalid CI provenance" path
+        commit, runId, attempt, job, rid, suite
+
+    let private readOrigin (trxPath: string) =
+        let path = Path.Combine(Path.GetDirectoryName trxPath, originFile)
+        let commit, runId, attempt, job, rid, suite = readOriginFile path
         if job <> "tier1" && job <> "egress-deny" then invalid "%s belongs to unexpected CI job %s" path job
         commit, runId, attempt, job, rid, suite
+
+    let private readSelfTestOrigin (selfTestPath: string) =
+        let path = Path.Combine(Path.GetDirectoryName selfTestPath, selfTestOriginFile)
+        if not (File.Exists path) then invalid "%s has no CI origin report %s" selfTestPath path
+        readOriginFile path
 
     let run root trxDirectory =
         try
@@ -330,10 +482,15 @@ module EvidenceClauses =
             for path, _, _, _, _, _, suite in reports do
                 readTrx path suiteProjects[suite] add
 
+            let parsersOnlyCases = requiredParsersOnly root commit
             let selfTests = Directory.GetFiles(trxDirectory, "selftest.json", SearchOption.AllDirectories)
             if selfTests.Length = 0 then invalid "no selftest.json from CI run %d in %s" runId trxDirectory
             for path in selfTests do
-                CaseResults.verifySelfTests root path
+                let origin = readSelfTestOrigin path
+                match selfTestOriginErrors commit runId attempt origin with
+                | [] -> ()
+                | errors -> invalid "%s: %s" path (String.concat "; " errors)
+                CaseResults.verifySelfTests root path parsersOnlyCases
 
             let unresolved =
                 [ for clause, fqn in plan do

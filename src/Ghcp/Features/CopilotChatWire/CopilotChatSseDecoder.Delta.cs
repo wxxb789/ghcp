@@ -73,7 +73,7 @@ public sealed partial class CopilotChatSseDecoder
         while (reader.Read() && reader.TokenType != JsonTokenType.EndArray)
         {
             Require(reader.TokenType == JsonTokenType.StartObject);
-            int? index = null;
+            ToolLaneKey lane = ToolLaneKey.Unindexed;
             ConversationText id = default;
             ConversationText name = default;
             ConversationText arguments = default;
@@ -82,17 +82,24 @@ public sealed partial class CopilotChatSseDecoder
                 if (TextEquals(ref reader, "index"u8))
                 {
                     reader.Read();
-                    if (reader.TokenType != JsonTokenType.Number
-                        || !reader.TryGetDouble(out double lane)
-                        || !double.IsFinite(lane)
-                        || Math.Truncate(lane) != lane
-                        || lane < int.MinValue
-                        || lane > int.MaxValue)
+                    if (reader.TokenType == JsonTokenType.Null)
                     {
-                        throw new JsonException("Invalid upstream Chat tool index.");
+                        lane = ToolLaneKey.Null;
                     }
+                    else
+                    {
+                        if (reader.TokenType != JsonTokenType.Number
+                            || !reader.TryGetDouble(out double laneIndex)
+                            || !double.IsFinite(laneIndex)
+                            || Math.Truncate(laneIndex) != laneIndex
+                            || laneIndex < int.MinValue
+                            || laneIndex > int.MaxValue)
+                        {
+                            throw new JsonException("Invalid upstream Chat tool index.");
+                        }
 
-                    index = (int)lane;
+                        lane = ToolLaneKey.FromIndex((int)laneIndex);
+                    }
                 }
                 else if (TextEquals(ref reader, "id"u8))
                 {
@@ -110,7 +117,7 @@ public sealed partial class CopilotChatSseDecoder
                 }
             }
 
-            (tools ??= []).Add(new ChatToolDelta(index, id, name, arguments));
+            (tools ??= []).Add(new ChatToolDelta(lane, id, name, arguments));
         }
 
         return tools;
@@ -150,5 +157,22 @@ public sealed partial class CopilotChatSseDecoder
     private readonly record struct ChatStreamDelta(
         ConversationText? Reasoning, ConversationText? Content, List<ChatToolDelta>? Tools, ConversationStopReason StopReason);
 
-    private readonly record struct ChatToolDelta(int? Lane, ConversationText Id, ConversationText Name, ConversationText Arguments);
+    private enum ToolLaneKind : byte
+    {
+        Unindexed,
+        Null,
+        Indexed,
+    }
+
+    private readonly record struct ToolLaneKey(ToolLaneKind Kind, int Index)
+    {
+        public static ToolLaneKey Unindexed => new(ToolLaneKind.Unindexed, 0);
+
+        public static ToolLaneKey Null => new(ToolLaneKind.Null, 0);
+
+        public static ToolLaneKey FromIndex(int index) => new(ToolLaneKind.Indexed, index);
+    }
+
+    private readonly record struct ChatToolDelta(
+        ToolLaneKey Lane, ConversationText Id, ConversationText Name, ConversationText Arguments);
 }

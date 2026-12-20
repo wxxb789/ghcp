@@ -46,7 +46,7 @@ This table is the single source; `AGENTS.md` links here and goals name the subse
 | `evidence-guard` | mutation evidence rules `MUT.*` over `docs/evidence/`, plus the goal-lifecycle check (section "0002c delivery notes"); the detail names the merge base and source, counts canonical tables, red rows and HEAD-line fallbacks, and lists admitted shared signatures | 0002c |
 | `source-literal-guard [--configfile <path>] [--write-unions]` | verifies protocol source rules, adapter counts and generated bindings in the 0002d analyzer host; `--write-unions` emits the canonical IR union manifest | 0007a |
 | `oracle-regen --check` | Runs generators twice with the pinned ghc-proxy checkout and Bun; compares output bytes and provenance manifests. | 0007a |
-| `evidence-clauses --trx <dir>` | Checks CI TRX and self-test artifacts against the clause and self-test expectations, requires every tier-1 RID's expected suite report (`test/codec`, `test/host`, `test-aot/jit`, `test-aot/aot`) to be present and fully passing, and writes `clauses.check.json` for the recorded code commit and CI run. | 0007a |
+| `evidence-clauses --trx <dir>` | Checks CI TRX and self-test artifacts against the clause and self-test expectations, requires every tier-1 RID's expected suite report (`test/codec`, `test/host`, `test-aot/jit`, `test-aot/aot`) to be present and fully passing, binds `selftest.json` to the same CI commit, run and attempt through `selftest.ci-run.json`, requires the `parsers-only.<file>` cases derived from `git diff --name-only -z --diff-filter=AM <merge-base> <commit>` over `.harness/`, `tests/` and `tools/`, and writes `clauses.check.json` for the recorded code commit and CI run. | 0007a |
 | `evidence-clauses --verify` | Requires the code commit in `clauses.check.json` to be an ancestor of HEAD with only allowed evidence paths changed, and verifies `probes/regenerate.json` is committed on that code commit against the pinned reference with no differences. | 0007a |
 | `trx-counts --trx <dir> --thresholds <path> --out <path>` | Reads `<dir>/<project>/<rid>/<class>.trx` for every tier-1 RID and threshold, verifies the TRX project and executed test classes match the filter, and checks the XML counters; fails on missing reports, empty runs, failures or too few passes. | 0007a |
 | `format` | `dotnet format --verify-no-changes` | 0002 |
@@ -795,6 +795,14 @@ For the analyzer host, the restore preflight checks all configuration/RID cells 
 approved portable Debug graph for the complete analyzer input set. NuGet consumes that graph,
 without another MSBuild evaluation, using a private config generated from the approved sources.
 The harness checks the emitted assets, dependency specification and restore cache before using them.
+
+From 0007a the guard and test jobs use the same code commit. The guard job uploads `selftest.json`
+with `selftest.ci-run.json`; tier-1 and `egress-deny` download it before running their test gate,
+which runs smoke before JIT/AOT tests. Each tier-1 job uploads its `smoke.json` and test TRX with CI
+run metadata. To collect clause evidence, unpack `self-test` and the test TRX artifacts from the same
+CI run and attempt beneath one directory, then pass that directory to `evidence-clauses --trx`. The
+self-test origin must match the TRX commit, run and attempt, and its SHA-256 must match the exact
+report bytes. The canonical `scrape.*` cases replace the former `parsers-only` file enumeration.
 
 Goal 0007a collects smoke, self-test and test results for the same code commit. The guards gate
 writes `artifacts/selftest.json` and the guard job uploads it; the tier-1 and `egress-deny` jobs

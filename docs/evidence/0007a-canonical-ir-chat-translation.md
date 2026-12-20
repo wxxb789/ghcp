@@ -66,7 +66,7 @@ contributed 157 scoped test files. Checkout, restore, compiler queries and analy
 on win-x64, against the contract’s 16 s product-only run; these are not a before/after on the same run.
 The bootstrap produced zero parse, bind and generator diagnostics.
 
-`dotnet fsi build.fsx oracle-regen --check` exited 0 and matched 704 files from 10 scripts across
+`dotnet fsi build.fsx oracle-regen --check` exited 0 and matched 784 files from 10 scripts across
 two temporary trees and the working tree. It verified 28 synthetic requests and provenance
 without attesting a committed head.
 

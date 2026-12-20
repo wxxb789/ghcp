@@ -7,6 +7,7 @@ module SourceRules =
     open System.Security.Cryptography
     open System.Text
     open System.Text.Json
+    open Microsoft.VisualBasic.FileIO
     open Microsoft.CodeAnalysis
     open Microsoft.CodeAnalysis.CSharp
     open Microsoft.CodeAnalysis.CSharp.Syntax
@@ -39,9 +40,24 @@ module SourceRules =
           Allowed: Set<string>
           Witness: Witness option }
 
-    let read path =
-        use stream = File.OpenRead path
+    let private firstField delimiter (text: string) =
+        use reader = new StringReader(text)
+        use parser = new TextFieldParser(reader)
+        parser.TrimWhiteSpace <- false
+        parser.HasFieldsEnclosedInQuotes <- false
+        parser.SetDelimiters delimiter
+        if parser.EndOfData then None
+        else
+            let fields = parser.ReadFields()
+            if fields.Length > 1 then Some fields[0] else None
+
+    let read root =
+        use stream = File.OpenRead(Path.Combine(root, ".harness", "source-literal-rules.json"))
         use document = JsonDocument.Parse stream
+        let goalIds = lazy (
+            Directory.EnumerateFiles(Path.Combine(root, "goals"), "*.md")
+            |> Seq.choose (Path.GetFileNameWithoutExtension >> firstField "-")
+            |> Set.ofSeq)
         let parse rule =
             let id = text "id" rule
             let kind =
@@ -76,11 +92,8 @@ module SourceRules =
                 |> Seq.map (fun entry ->
                     let reason = text "reason" entry
                     if String.IsNullOrWhiteSpace reason then invalidOp (id + ": missing allowlist reason")
-                    if kind = TestTimeout then
-                        // A decoded reason begins with a goal number and ':' (for example 0007c: ...).
-                        if reason.Length < 5 || not (Seq.forall Char.IsAsciiDigit reason[..3])
-                           || (reason[4] <> ':' && (reason.Length < 6 || not (Char.IsAsciiLetterLower reason[4]) || reason[5] <> ':')) then
-                            invalidOp (id + ": the allowlist reason must start with a numbered goal, not pre-0007a")
+                    if kind = TestTimeout && not (firstField ":" reason |> Option.exists (fun goal -> goalIds.Value.Contains goal)) then
+                        invalidOp (id + ": the allowlist reason must start with an existing goal ID, not pre-0007a")
                     text "member" entry)
                 |> Set.ofSeq
             { Id = id; Kind = kind; Scope = scope; Witness = witness; Allowed = allowed
