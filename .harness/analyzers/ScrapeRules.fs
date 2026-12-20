@@ -102,7 +102,25 @@ module ScrapeRules =
                for define in defines do yield "--define:" + define |]
         { checker.GetProjectOptionsFromCommandLineArgs(project, flags) with SourceFiles = Array.ofList files }
 
-    let private filesAndUses (plan: ScanPlan) (primitives: PrimitiveEntry list) findings =
+    let sourceInputFindings (plan: ScanPlan) : RuleFinding list =
+        let enumerated = HashSet<string>(pathComparer)
+        let compiled = HashSet<string>(pathComparer)
+        for file in plan.Files do
+            if file.Kind = "fs" || file.Kind = "fsx" then enumerated.Add(Path.GetFullPath file.FullPath) |> ignore
+        [ for project in plan.FSharpProjects do
+              for path in project.CompileFiles do
+                  let full = Path.GetFullPath path
+                  compiled.Add full |> ignore
+                  if not (enumerated.Contains full) then
+                      yield { Rule = "SCRAPE.unchecked-file"; Path = project.RelativePath; Line = 0
+                              Message = sprintf "FCS input is not an enumerated F# source: %s" full }
+          for file in plan.Files do
+              if file.Kind = "fs" && not (compiled.Contains(Path.GetFullPath file.FullPath)) then
+                  yield { Rule = "SCRAPE.unchecked-file"; Path = file.RelativePath; Line = 0
+                          Message = "F# file has no checked implementation in either allowed project or script" } ]
+
+    let private filesAndUses (plan: ScanPlan) (primitives: PrimitiveEntry list) (findings: ResizeArray<RuleFinding>) =
+        if not plan.FixtureMode then findings.AddRange(sourceInputFindings plan)
         let checker = FSharpChecker.Create(keepAssemblyContents = true, keepAllBackgroundResolutions = true)
         let uses = ResizeArray<UseRecord>()
         let primitiveMap = primitives |> List.map (fun entry -> entry.Binding, entry) |> Map.ofList
@@ -144,7 +162,8 @@ module ScrapeRules =
                     commentsByPath.[full] <- comments
                     safe <- safe && allowed
                 | _ ->
-                    report findings "SCRAPE.unchecked-file" relative 0 (sprintf "FCS input is not an enumerated F# source: %s" full)
+                    if plan.FixtureMode || options.UseScriptResolutionRules then
+                        report findings "SCRAPE.unchecked-file" relative 0 (sprintf "FCS input is not an enumerated F# source: %s" full)
                     safe <- false
             if safe then
                 let result = checker.ParseAndCheckProject options |> Async.RunSynchronously
@@ -231,7 +250,8 @@ module ScrapeRules =
 
         for file in files.Values do
             let supported = (file.Kind = "fsx" && isEntryScript file) || (file.Kind = "fs" && (plan.FixtureMode || compiledSources.Contains file.FullPath))
-            if not supported || not (checkedPaths.Contains file.FullPath || rejected.Contains file.FullPath) then
+            if (not supported && file.Kind <> "fs")
+               || (supported && not (checkedPaths.Contains file.FullPath || rejected.Contains file.FullPath)) then
                 report findings "SCRAPE.unchecked-file" file.RelativePath 0 "F# file has no checked implementation in either allowed project or script"
         for primitive in primitives do
             if not (seenPrimitives.Contains primitive.Binding) then

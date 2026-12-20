@@ -49,7 +49,7 @@ This table is the single source; `AGENTS.md` links here and goals name the subse
 | `self-test` | each guard against `.harness/fixtures/<guard>/{pass,fail}/` trees; optional `--filter <case>` runs and prints one exact case (used by evidence mutation logs) | 0001 (loc, naming), 0002 (rest), 0002c (`--filter`, evidence fixtures) |
 | `scan-host [--json <path>]` | runs the analyzer host on `src/Ghcp` and writes `{schema:1, rid, host, findings}` on every tier-1 RID | 0002d |
 | `scrape-guard [--baseline] [--json]` | FCS typed-tree meta-guard: banned scraping APIs, process rules, hash directives, primitives, docs, list format and waiver ratchet; `--baseline` lowers counts only | 0002d |
-| `scan-parity --old <json> --new <json> [--reconcile <file> --old-root <dir>] [--json <file>]` | compares finding multisets from gate or standalone guard JSON, verifies moved lines and comment-only exceptions, and can write the reconciliation as JSON | 0002d |
+| `scan-parity --old <json> --new <json> [--reconcile <file> --old-root <dir>] [--json <file>]` | compares finding multisets from gate or standalone guard JSON, verifies relocated findings and comment-only exceptions, and can write the reconciliation as JSON | 0002d |
 | `ui [--check]` | `pnpm install --frozen-lockfile`, `pnpm build`, `pnpm test`, `svelte-check` (0 warnings); precompresses `ui/dist` (Brotli q11 + gzip 9, BCL) into `artifacts/ui/` with `manifest.json` (paths, content types, SHA-256 per file for `selfcheck` integrity; not used for HTTP caching) | 0017 |
 | `ui-contract [--check]` | runs `tools/Ghcp.ContractExport` (net11 child process, `JsonSchemaExporter` over the STJ contexts). It writes the checked-in schema snapshots `contract/dashboard/*.schema.json`, and once `ui/` exists it also runs `pnpm exec json2ts` into `ui/src/lib/contract.generated.ts`. `--check` fails on drift of either output | 0016 (schema snapshots only), 0017 (TS generation) |
 | `ui-e2e` | Playwright (TS in `ui/e2e`, run via pnpm) against the published ghcp + mock, both themes, screenshots as artifacts | 0017 |
@@ -736,22 +736,27 @@ Before restore, verify the repository NuGet configuration and evaluated restore 
 violation stops the gate before restore or analyzer loading. `restore [--configfile <path>]` uses the
 same preflight and restores the solution in locked mode. The egress guard reads evaluated project
 items without restoring, and runs on each tier-1 host to cover host-specific MSBuild conditions.
-The analyzer host restores and queries each project with MSBuild (`dotnet restore --locked-mode`,
-`dotnet msbuild ... -getItem:Compile,ReferencePathWithRefAssemblies,Analyzer,EditorConfigFiles`),
-compiles through Roslyn `CSharpCompilation` with in-memory `CompilationReference`s in dependency order,
+The analyzer host runs a locked restore of the solution and both harness projects once per invocation.
+Security guards share evaluation-only properties and items per project, configuration and RID. The
+analyzer host separately caches target-derived compile inputs (`ReferencePathWithRefAssemblies`,
+generated `Compile`, `Analyzer`, `AdditionalFiles` and `EditorConfigFiles`); target execution never
+replaces the evaluation-only security checks. Independent queries run with bounded concurrency.
+The child compiles through Roslyn `CSharpCompilation` with in-memory `CompilationReference`s in dependency order,
 runs `CSharpGeneratorDriver`, and runs diagnostic suppressors through `CompilationWithAnalyzers`.
 MSBuild's `BeforeCompile` hooks provide generated inputs such as the test platform entry point without
 running `CoreCompile`. The host identifies intermediate generated inputs using MSBuild's normalized
 `IntermediateAssembly.FullPath`, not the raw `IntermediateOutputPath` property.
-The child runs inside the selected SDK so both Roslyn assemblies and FCS are the SDK's own copies.
+The persistent child runs inside the selected SDK so both Roslyn assemblies and FCS are the SDK's own
+copies. Its logging reference comes from the runtime actually selected by FSI, including servicing patches.
 Waivers are per repo-relative file and API, optionally narrowed to one binding, in
 `.harness/scrape-waivers.json`; `scrape-guard` parses the FCS typed trees for Debug and Release, rejects
 scraping APIs, process shells/grep, unchecked F# files and bad hash directives, and
 checks primitive bodies, callers, signatures, docs, list format and waiver reasons.
 
 `scan-parity` reconciliations use schema 1 with a `reconciliations` array. Each entry identifies an old
-finding by `rule`, `path`, and `line`; give it either a `newLine` with an unmatched finding of the same
-rule and path, or `reason: "inside a comment"` with the old source tree supplied by `--old-root`.
+finding by `rule`, `path`, and `line`; give it either a `newLine` and, for a cross-file move, a
+`newPath`, or `reason: "inside a comment"` with the old source tree supplied by `--old-root`.
+A move consumes exactly one unmatched head finding with the same rule at the specified destination.
 Roslyn must confirm the old line contains only comment trivia, not any code. Unmatched old findings
 or invalid exceptions fail the command.
 

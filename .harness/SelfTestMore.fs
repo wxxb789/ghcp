@@ -38,8 +38,10 @@ module SelfTestMore =
 
     let private egressCases root =
         let detected = lazy (
-            GuardRegistry.scanTree (fixture root "egress-guard" "evaluated-items") "egress-guard"
-            |> List.map (fun finding -> finding.Rule, finding.Path) |> Set.ofList)
+            // This fixture conditions on Configuration and project name, not RID. The separate
+            // real-rid-neutral-clean case still exercises all cells, including a RID condition.
+            EgressGuard.scanMatrix (fixture root "egress-guard" "evaluated-items") [ "Debug", ""; "Release", "" ]
+            |> List.map (fun (finding: EgressGuard.EgressFinding) -> finding.Rule, finding.Path) |> Set.ofList)
         let expected project rule = rule, sprintf "tests/%s/%s.csproj" project project
         [ for project, rule in egressExpected do
               yield egressName project, lazy (detected.Value.Contains(expected project rule), sprintf "%A" detected.Value)

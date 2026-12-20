@@ -13,7 +13,7 @@ module ScanParity =
           Line: int }
 
     type private Reconciliation =
-        | Moved of Site * newLine: int
+        | Moved of oldSite: Site * newSite: Site
         | Comment of Site
 
     let private readJson (path: string) (read: JsonElement -> 'a) : 'a =
@@ -49,15 +49,17 @@ module ScanParity =
             [ for item in root.GetProperty("reconciliations").EnumerateArray() do
                   let oldSite = site item
 
-                  match item.TryGetProperty("newLine"), item.TryGetProperty("reason") with
-                  | (true, line), (false, _) ->
+                  match item.TryGetProperty("newLine"), item.TryGetProperty("reason"), item.TryGetProperty("newPath") with
+                  | (true, line), (false, _), (hasNewPath, _) ->
                       let newLine = line.GetInt32()
-                      if newLine <= 0 || newLine = oldSite.Line then
-                          raise (JsonException "'newLine' must be positive and differ from the old line")
-                      yield Moved(oldSite, newLine)
-                  | (false, _), (true, reason) when reason.GetString() = "inside a comment" && oldSite.Line > 0 ->
+                      let newPath = if hasNewPath then str "newPath" item else oldSite.Path
+                      let newSite = { oldSite with Path = newPath; Line = newLine }
+                      if newLine <= 0 || newSite = oldSite then
+                          raise (JsonException "'newLine' must be positive and the destination must differ from the old site")
+                      yield Moved(oldSite, newSite)
+                  | (false, _), (true, reason), (false, _) when reason.GetString() = "inside a comment" && oldSite.Line > 0 ->
                       yield Comment oldSite
-                  | _ -> raise (JsonException "expected either 'newLine' or reason 'inside a comment'") ])
+                  | _ -> raise (JsonException "expected either 'newLine' with optional 'newPath' or reason 'inside a comment'") ])
 
     let private writeSite (writer: Utf8JsonWriter) (item: Site) : unit =
         writer.WriteString("rule", item.Rule)
@@ -132,9 +134,10 @@ module ScanParity =
             for entry in accepted do
                 writer.WriteStartObject()
                 match entry with
-                | Moved(item, newLine) ->
+                | Moved(item, target) ->
                     writeSite writer item
-                    writer.WriteNumber("newLine", newLine)
+                    if target.Path <> item.Path then writer.WriteString("newPath", target.Path)
+                    writer.WriteNumber("newLine", target.Line)
                 | Comment item ->
                     writeSite writer item
                     writer.WriteString("reason", "inside a comment")
@@ -193,7 +196,7 @@ module ScanParity =
                 else
                     let valid =
                         match entry with
-                        | Moved(_, newLine) -> take unmatchedNew { item with Line = newLine }
+                        | Moved(_, target) -> take unmatchedNew target
                         | Comment _ -> proofs.Contains((item.Path, item.Line))
 
                     if valid then
@@ -201,7 +204,7 @@ module ScanParity =
                         accepted.Add entry
                     else
                         match entry with
-                        | Moved(_, newLine) -> errors.Add(sprintf "%s: no unmatched new finding at line %d" (show item) newLine)
+                        | Moved(_, target) -> errors.Add(sprintf "%s: no unmatched new finding at %s" (show item) (show target))
                         | Comment _ -> errors.Add(sprintf "%s: old line is not wholly inside parsed C# comment trivia" (show item))
 
             let missing = oldGaps |> List.filter (take unmatchedOld)
@@ -211,7 +214,7 @@ module ScanParity =
 
             for entry in accepted do
                 match entry with
-                | Moved(item, newLine) -> output.WriteLine(sprintf "moved: %s -> line %d" (show item) newLine)
+                | Moved(item, target) -> output.WriteLine(sprintf "moved: %s -> %s" (show item) (show target))
                 | Comment item -> output.WriteLine(sprintf "inside a comment: %s" (show item))
             for item in missing do output.WriteLine("missing: " + show item)
             for problem in errors do error.WriteLine("scan-parity: " + problem)

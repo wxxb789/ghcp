@@ -37,6 +37,22 @@ module SecretLogRules =
         else
             words |> List.tryFind bannedWords.Contains
 
+    let private placeholderName (key: string) =
+        let token = SyntaxFactory.ParseToken key
+        let isWholeIdentifier length (name: SyntaxToken) =
+            name.IsKind(SyntaxKind.IdentifierToken) && name.Span.Start = 0 && name.Span.Length = length
+
+        if isWholeIdentifier key.Length token then
+            // Roslyn's value of a verbatim identifier omits '@'.
+            token.ValueText
+        elif token.IsKind(SyntaxKind.BadToken) && token.Text = "$" && token.Span.Start = 0 then
+            // A standalone '$' is a bad C# token, but a logging stringify sigil.
+            let offset = token.Span.End
+            let name = SyntaxFactory.ParseToken(key, offset = offset)
+            if isWholeIdentifier (key.Length - offset) name then name.ValueText else key
+        else
+            key
+
     let private placeholderProbe: obj array = [| null |]
 
     let private inspectTemplate (message: string) inspectKey =
@@ -215,7 +231,7 @@ module SecretLogRules =
 
                                 try
                                     inspectTemplate message (fun key ->
-                                        match bannedWord key with
+                                        match bannedWord (placeholderName key) with
                                         | Some word ->
                                             report RuleId origin.Value (sprintf "placeholder {%s} exposes the banned word '%s'" key word)
                                         | None -> ())

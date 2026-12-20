@@ -141,7 +141,18 @@ module GuardRegistry =
                 if not (IO.File.Exists sdk) then
                     IO.File.Copy(IO.Path.Combine(Repo.repoRoot (), "global.json"), sdk)
 
-                scan temp guard
+                // Only these fixed, RID-independent self-test overlays need representative cells.
+                // Any new fixture (including a RID-dependent one) defaults to the full matrix.
+                let neutralOnly =
+                    [ "pass"; "fail-il-nowarn"; "fail-missing-lock"; "fail-nowarn-entity"
+                      "fail-nowarn-il2121-raw"; "fail-nowarn-indirection"; "fail-nowarn-lowercase"
+                      "fail-nowarn-multiline"; "fail-project-reference"; "fail-testhost-lock"
+                      "fail-testhost-props"; "fail-testhost"; "fail-trim-suppression" ]
+                let matrix =
+                    if List.contains (IO.Path.GetFileName root) neutralOnly then [ "Debug", ""; "Release", "" ]
+                    else MsBuild.securityMatrix
+                LockfileGuard.scanMatrix temp matrix
+                |> List.map (fun finding -> ofNaming finding.Rule finding.Path finding.Line finding.Message)
             finally
                 IO.Directory.Delete(temp, recursive = true)
         else

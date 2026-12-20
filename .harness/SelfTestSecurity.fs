@@ -31,6 +31,35 @@ module SelfTestSecurity =
 
     let primitiveCaseNames = [ "scrape.parsedtext-tokens" ]
 
+    let private checkHostConfigAlias () =
+        if OperatingSystem.IsWindows() then true, "Unix directory-alias case"
+        else
+            let temp = Directory.CreateTempSubdirectory("ghcp-host-config-")
+            try
+                let checkout = Directory.CreateDirectory(Path.Combine(temp.FullName, "checkout")).FullName
+                let host = Directory.CreateDirectory(Path.Combine(temp.FullName, "host")).FullName
+                let writeConfig directory fileName endpoint =
+                    File.WriteAllText(Path.Combine(directory, fileName),
+                        sprintf "<configuration><packageSources><clear/><add key='nuget.org' value='%s'/></packageSources></configuration>" endpoint)
+                writeConfig checkout "nuget.config" "https://api.nuget.org/v3/index.json"
+                let hostName = "host.config"
+                writeConfig host hostName "https://www.nuget.org/api/v2"
+                writeConfig checkout hostName "https://www.nuget.org/api/v2"
+                let hostAlias = Directory.CreateSymbolicLink(Path.Combine(temp.FullName, "host-alias"), host).FullName
+                let repoAlias = Directory.CreateSymbolicLink(Path.Combine(temp.FullName, "checkout-alias"), checkout).FullName
+                let fileAlias = File.CreateSymbolicLink(Path.Combine(temp.FullName, "file-alias.config"), Path.Combine(host, hostName)).FullName
+                let check path = RestorePolicy.checkRepository checkout (Some path)
+                let refused = function
+                    | Error findings -> findings |> List.exists (fun (finding: RestorePolicy.Finding) -> finding.Rule = "LOCK.feed" && finding.Path = "--configfile")
+                    | Ok _ -> false
+                let hostAccepted = check (Path.Combine(hostAlias, hostName)) |> Result.isOk
+                let repoRefused = check (Path.Combine(repoAlias, hostName)) |> refused
+                let linkRefused = check fileAlias |> refused
+                hostAccepted && repoRefused && linkRefused,
+                sprintf "aliased host accepted=%b; aliased checkout and file link refused=%b,%b" hostAccepted repoRefused linkRefused
+            finally
+                temp.Delete(true)
+
     let cases root : (string * Lazy<bool * string>) list =
         let trust = lazy (scan root "trust-guard" "security-regressions")
         let operations = "src/Ghcp/Features/Probe/TrustOperations.cs"
@@ -64,6 +93,7 @@ module SelfTestSecurity =
         let dependencyTargets = "Directory.Build.targets"
 
         [ commentResult
+          "restore-policy.host-config-ancestor-alias", lazy (checkHostConfigAlias ())
           "trust-guard.legacy-store-line-multiset", lazy (
               let findings = legacyStore.Value
               let focal = findings |> List.filter (fun (f: GuardRegistry.GuardFinding) -> f.Path = "src/Ghcp/Features/Probe/Probe.cs" && f.Line = 7) |> List.map _.Rule
@@ -88,6 +118,9 @@ module SelfTestSecurity =
           expect "trust-guard.fail-store-type-references" trust operations 27 [ store ]
           expect "trust-guard.fail-create-client-method-group" trust operations 28 [ client ]
           expect "trust-guard.fail-policy-collection-indexer" trust operations 29 [ store ]
+          expect "trust-guard.fail-policy-collection-alias" trust operations 33 [ store ]
+          expect "trust-guard.fail-policy-collection-escape" trust operations 37 [ store ]
+          expect "trust-guard.pass-policy-collection-count" trust operations 38 []
           expect "trust-guard.pass-custom-root-policy" trust anchors 12 []
           expect "trust-guard.fail-other-allowlisted-file-policy" trust anchors 13 [ store ]
           expect "trust-guard.fail-snapshot-using-header" trust snapshot 9 [ "TRUST.snapshot-allowlist"; store ]
@@ -105,6 +138,7 @@ module SelfTestSecurity =
           expect "dependency-guard.fail-aliased-member-access" dependency dependencyProbe 8 [ "DEPEND.prohibited-source" ]
           expect "dependency-guard.fail-raw-literal-client-prefix" dependency dependencyProbe 9 [ "DEPEND.prohibited-source" ]
           expect "dependency-guard.pass-identity-model-literal" dependency dependencyProbe 10 []
+          expect "dependency-guard.fail-project-xml" dependency "Fixture.proj" 3 [ "DEPEND.prohibited-source" ]
           "scrape.parsedtext-tokens", lazy (
               let findings = dependency.Value
               let targets = findings |> List.filter (fun finding -> finding.Path = dependencyTargets)
@@ -114,5 +148,7 @@ module SelfTestSecurity =
           expect "secret-log-guard.fail-template-casing" secretCasing secretProbe 10 [ "SECRETLOG.banned-placeholder" ]
           expect "secret-log-guard.fail-template-casing-scope" secretCasing secretProbe 13 [ "SECRETLOG.banned-placeholder" ]
           expect "secret-log-guard.pass-escaped-template-key" secretCasing secretProbe 16 []
+          expect "secret-log-guard.fail-template-destructure-sigil" secretCasing secretProbe 19 [ "SECRETLOG.banned-placeholder" ]
+          expect "secret-log-guard.pass-template-sigil-counter" secretCasing secretProbe 22 []
           expect "secret-log-guard.fail-property-projection" secretProperty secretProbe 16 [ "SECRETLOG.banned-placeholder" ]
           expect "secret-log-guard.fail-template-suppression" secretSuppression secretProbe 3 [ "SCAN.compilation-error" ] ]

@@ -1,0 +1,5 @@
+<Project>
+  <ItemGroup Condition="'$(Configuration)' == 'NotABuildConfiguration'">
+    <PackageReference Include="Microsoft.Identity.Client" />
+  </ItemGroup>
+</Project>

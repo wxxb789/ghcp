@@ -15,34 +15,22 @@ module EgressGuard =
 
     let private detectorProject = "tests/Ghcp.TestEgress/Ghcp.TestEgress.csproj"
 
-    let scan (root: string) : EgressFinding list =
+    let scanMatrix (root: string) matrix : EgressFinding list =
         let root = Path.GetFullPath root
         // These are evaluation-only items: a missing lockfile must not hide a TUnit project.
-        let evaluate = evaluateMsBuildWithoutRestore
         let pathComparer =
             if OperatingSystem.IsWindows() || OperatingSystem.IsMacOS() then StringComparer.OrdinalIgnoreCase
             else StringComparer.Ordinal
         let detector = Path.GetFullPath(detectorProject, root)
         let detectorDirectory = Path.GetDirectoryName detector
         let targets = Path.Combine(root, "tests", "Directory.Build.targets")
-        let detectorInputs = Dictionary<(string * string) list, Result<MsBuildItem list, string>>()
-
-        let requiredFor globals =
-            match detectorInputs.TryGetValue globals with
-            | true, cached -> cached
-            | _ ->
-                let required =
-                    evaluate root detectorProject globals [] [ "Compile" ]
-                    |> Result.map (fun inputs -> inputs.Items.["Compile"])
-                detectorInputs.Add(globals, required)
-                required
-
-        let fallbackApplies (globals: (string * string) list) (compile: MsBuildItem list) =
+        let fallbackApplies configuration rid (compile: MsBuildItem list) =
             if not (File.Exists targets && File.Exists detector) then
                 Ok false
             else
-                requiredFor globals
-                |> Result.map (fun required ->
+                evaluateSecurityInputs root detectorProject configuration rid
+                |> Result.map (fun evaluation ->
+                    let required = evaluation.Items.["Compile"]
                     let actual = HashSet<string>(pathComparer)
 
                     for item in compile do
@@ -66,10 +54,11 @@ module EgressGuard =
                   let errors = ResizeArray<string>()
                   let missing = ResizeArray<string>()
 
-                  for configuration, rid in MsBuild.securityMatrix do
-                      let globals = [ "Configuration", configuration; "RuntimeIdentifier", rid ]
+                  let evaluate (configuration, rid) =
+                      (configuration, rid), evaluateSecurityInputs root path configuration rid
+                  for (configuration, rid), inputs in parallelMap evaluate matrix do
                       let context = configuration + "/" + (if rid = "" then "neutral" else rid)
-                      match evaluate root path globals [] [ "PackageReference"; "ProjectReference"; "Compile" ] with
+                      match inputs with
                       | Error reason -> errors.Add(context + ": " + reason)
                       | Ok evaluation ->
                           let isTUnit (item: MsBuildItem) = String.Equals(item.Identity, "TUnit", StringComparison.OrdinalIgnoreCase)
@@ -83,7 +72,7 @@ module EgressGuard =
                                       buildsOutput && (item.FullPath |> Option.exists (fun fullPath -> pathComparer.Equals(fullPath, detector)))))
 
                               if not hasReference then
-                                  match fallbackApplies globals evaluation.Items.["Compile"] with
+                                  match fallbackApplies configuration rid evaluation.Items.["Compile"] with
                                   | Ok true -> ()
                                   | Ok false -> missing.Add context
                                   | Error reason -> errors.Add(context + ": " + reason)
@@ -94,3 +83,5 @@ module EgressGuard =
                       yield
                           { Rule = "EGRESS.detector-missing"; Path = path; Line = 0
                             Message = "TUnit project does not reference or compile the detector in " + String.Join(", ", missing) } ]
+
+    let scan root = scanMatrix root MsBuild.securityMatrix

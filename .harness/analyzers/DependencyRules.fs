@@ -1,6 +1,7 @@
 namespace Ghcp.Harness
 
 open System
+open System.Collections.Generic
 open System.IO
 open System.Text.Json
 open System.Xml
@@ -61,7 +62,17 @@ module DependencyRules =
 
     let private textSegments (text: ParsedText) = ParsedText.tokens(text, RuleTable.dot)
 
-    let private checkCSharp (source: ScanSource) (findings: ResizeArray<RuleFinding>) =
+    let private hasProhibitedNamespace (compilation: Compilation) =
+        let rec contains (ns: INamespaceSymbol) =
+            hasProhibitedSegments (symbolNamespaceSegments ns)
+            || (ns.GetNamespaceMembers() |> Seq.exists contains)
+
+        // Include every referenced assembly, even a reference with only an extern alias. The
+        // merged global namespace by itself would not prove that semantic lookup is unnecessary.
+        contains compilation.Assembly.GlobalNamespace
+        || (compilation.SourceModule.ReferencedAssemblySymbols |> Seq.exists (fun assembly -> contains assembly.GlobalNamespace))
+
+    let private checkCSharp checkBoundReferences (source: ScanSource) (findings: ResizeArray<RuleFinding>) =
         let root = source.Tree.GetRoot()
         let model = source.SemanticModel
 
@@ -69,7 +80,7 @@ module DependencyRules =
             findings.Add { Rule = RuleId; Path = source.File.RelativePath; Line = line; Message = message }
 
         let checkReference (node: SyntaxNode) name kind =
-            if hasProhibitedSegments (nameSegments name []) || referencesProhibitedNamespace model name then
+            if hasProhibitedSegments (nameSegments name []) || (checkBoundReferences && referencesProhibitedNamespace model name) then
                 report (RuleLocation.lineOfNode node) (sprintf "prohibited Microsoft.Identity.Client* %s" kind)
 
         for node in root.DescendantNodes() do
@@ -77,7 +88,7 @@ module DependencyRules =
             | :? UsingDirectiveSyntax as directive when not (isNull directive.Name) ->
                 checkReference directive directive.Name "using directive"
             | :? BaseNamespaceDeclarationSyntax as declaration ->
-                if hasProhibitedSegments (symbolNamespaceSegments (model.GetDeclaredSymbol declaration)) then
+                if checkBoundReferences && hasProhibitedSegments (symbolNamespaceSegments (model.GetDeclaredSymbol declaration)) then
                     report (RuleLocation.lineOfNode declaration) "prohibited Microsoft.Identity.Client* namespace"
             | :? NameSyntax
             | :? MemberAccessExpressionSyntax
@@ -153,10 +164,18 @@ module DependencyRules =
 
     let run (set: CompilationSet) (plan: ScanPlan) : RuleFinding list =
         let findings = ResizeArray<RuleFinding>()
+        let usesProhibitedNamespace = Dictionary<CSharpCompilation, bool>()
 
         for source in set.Sources do
             if source.File.Kind = "cs" then
-                checkCSharp source findings
+                let checkBoundReferences =
+                    match usesProhibitedNamespace.TryGetValue source.Compilation with
+                    | true, value -> value
+                    | false, _ ->
+                        let value = hasProhibitedNamespace source.Compilation
+                        usesProhibitedNamespace.Add(source.Compilation, value)
+                        value
+                checkCSharp checkBoundReferences source findings
 
         for file in plan.Files do
             if file.Kind = "xml" then

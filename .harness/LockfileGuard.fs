@@ -265,7 +265,7 @@ module LockfileGuard =
         with :? JsonException | :? InvalidOperationException | :? KeyNotFoundException ->
             [ "LOCK.unrestored" ]
 
-    let private evaluatedFindings (root: string) (path: string) (rawHasIl2121: bool) : LockfileFinding list =
+    let private evaluatedFindings (root: string) (path: string) (rawHasIl2121: bool) matrix : LockfileFinding list =
         let emit rule message = { Rule = rule; Path = path; Line = 0; Message = message }
 
         match AnalyzerHostSupport.ensureRestored root path with
@@ -273,25 +273,31 @@ module LockfileGuard =
         | Ok () ->
             let isCodec = String.Equals(path, CodecProject, pathComparison)
             let isHost = String.Equals(Path.GetFileName path, HostTestsProjectFile, StringComparison.OrdinalIgnoreCase)
-            let itemNames = if isCodec then [ "PackageReference"; "ProjectReference" ] else [ "ProjectReference" ]
             let hits = ResizeArray<string>()
             let failures = ResizeArray<string>()
             let references = HashSet<string>(StringComparer.OrdinalIgnoreCase)
 
-            for configuration, rid in MsBuild.securityMatrix do
-                let globals = [ "Configuration", configuration; "RuntimeIdentifier", rid ]
-                match AnalyzerHostSupport.evaluateMsBuild root path globals propertyNames itemNames with
+            let evaluate (configuration, rid) =
+                let evaluation = AnalyzerHostSupport.evaluateRestoredSecurityInputs root path configuration rid
+                let withoutSdk =
+                    match evaluation with
+                    | Ok value when canTestSdkAppend value.Properties rawHasIl2121 ->
+                        let globals = [ "_TrimmerShowRedundantSuppressions", "true"; "Configuration", configuration; "RuntimeIdentifier", rid ]
+                        AnalyzerHostSupport.evaluateMsBuild root path globals propertyNames []
+                        |> Result.map (fun comparison -> Some comparison.Properties)
+                    | _ -> Ok None
+                (configuration, rid), evaluation, withoutSdk
+
+            for (configuration, rid), evaluation, comparison in AnalyzerHostSupport.parallelMap evaluate matrix do
+                match evaluation with
                 | Error reason -> failures.Add(sprintf "%s/%s: %s" configuration rid reason)
                 | Ok evaluation ->
                     let withoutSdk =
-                        if canTestSdkAppend evaluation.Properties rawHasIl2121 then
-                            let comparisonGlobals = ("_TrimmerShowRedundantSuppressions", "true") :: globals
-                            match AnalyzerHostSupport.evaluateMsBuild root path comparisonGlobals propertyNames [] with
-                            | Ok comparison -> Some comparison.Properties
-                            | Error reason ->
-                                failures.Add(sprintf "%s/%s: SDK IL2121 comparison failed: %s" configuration rid reason)
-                                None
-                        else None
+                        match comparison with
+                        | Ok properties -> properties
+                        | Error reason ->
+                            failures.Add(sprintf "%s/%s: SDK IL2121 comparison failed: %s" configuration rid reason)
+                            None
                     for hit in classifyProperties evaluation.Properties rawHasIl2121 withoutSdk do
                         hits.Add(sprintf "%s/%s: %s" configuration rid hit)
 
@@ -342,7 +348,7 @@ module LockfileGuard =
 
         findings |> Seq.toList
 
-    let scan (root: string) : LockfileFinding list =
+    let scanMatrix (root: string) matrix : LockfileFinding list =
         let root = Path.GetFullPath root
         let findings = ResizeArray<LockfileFinding>()
 
@@ -413,15 +419,19 @@ module LockfileGuard =
 
         findings.AddRange(lockfileTestHostFindings root)
 
-        let restoreFindings = DotNet.restorePolicyFindings root
+        let restoreFindings =
+            if matrix = MsBuild.securityMatrix then DotNet.restorePolicyFindings root
+            else DotNet.restorePolicyFindingsForMatrix root matrix
         for finding in restoreFindings do
             add finding.Rule finding.Path finding.Line finding.Message
             if finding.Rule = "SCAN.restore" then add "LOCK.unrestored" finding.Path finding.Line finding.Message
 
         if restoreFindings.IsEmpty && not (findings |> Seq.exists (fun finding -> finding.Rule = "LOCK.feed")) then
             for project in projectsWithLockfile do
-                findings.AddRange(evaluatedFindings root project rawHasIl2121)
+                findings.AddRange(evaluatedFindings root project rawHasIl2121 matrix)
 
         findings
         |> Seq.sortBy (fun finding -> finding.Path, finding.Line, finding.Rule)
         |> Seq.toList
+
+    let scan root = scanMatrix root MsBuild.securityMatrix

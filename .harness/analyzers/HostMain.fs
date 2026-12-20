@@ -75,6 +75,7 @@ module HostMain =
         match plan.Guard with
         | "scrape-guard" -> ScrapeRules.run plan
         | "scrape-guard-baseline" -> ScrapeRules.baseline plan
+        | "scrape-inputs" -> ScrapeRules.sourceInputFindings plan
         | _ -> scanCSharp plan
 
     let private scan (msbuildPath: string) (outPath: string) =
@@ -124,6 +125,7 @@ module HostMain =
                         | 2 ->
                             writeLoadOrder (reader.ReadString()) outPath
                             0
+                        | 3 -> ScanParityRules.run (reader.ReadString()) (reader.ReadString())
                         | _ -> failwithf "unknown analyzer host request %d" value
                     with ex ->
                         Console.Error.WriteLine(ex.ToString())

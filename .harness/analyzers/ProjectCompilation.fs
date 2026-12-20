@@ -23,7 +23,8 @@ type ProjectPlan =
       References: (string * string option * string * ImmutableArray<string>) list
       Analyzers: string list
       AdditionalFiles: string list
-      EditorConfigFiles: string list }
+      EditorConfigFiles: string list
+      Snapshots: Map<string, string> }
 
 type FilePlan =
     { FullPath: string
@@ -70,11 +71,12 @@ type ScanSource =
 type CompilationSet =
     { Projects: (ProjectPlan * CSharpCompilation * ImmutableArray<Diagnostic>) list
       Sources: ScanSource list
+      AdditionalFiles: Dictionary<CSharpCompilation, ImmutableArray<AdditionalText>>
       Findings: RuleFinding list }
 
 module ProjectCompilation =
 
-    let private pathComparer =
+    let pathComparer =
         if OperatingSystem.IsWindows() || OperatingSystem.IsMacOS() then StringComparer.OrdinalIgnoreCase
         else StringComparer.Ordinal
 
@@ -168,7 +170,8 @@ module ProjectCompilation =
                   item.GetProperty("referenceSourceTarget").GetString(), referenceAliases item ]
           Analyzers = JsonRead.stringArray "analyzers" element
           AdditionalFiles = JsonRead.stringArray "additionalFiles" element
-          EditorConfigFiles = JsonRead.stringArray "editorConfigFiles" element }
+          EditorConfigFiles = JsonRead.stringArray "editorConfigFiles" element
+          Snapshots = JsonRead.objectProperties "snapshots" element |> List.map (fun (path, value) -> path, value.GetString()) |> Map.ofList }
 
     let private parseFile (element: JsonElement) : FilePlan =
         { FullPath = JsonRead.stringOr "fullPath" "" element
@@ -211,10 +214,11 @@ module ProjectCompilation =
         override this.GetOptions(text: AdditionalText) = this.ForPath text.Path
         override _.GlobalOptions = ConfigOptions(set.GlobalConfigOptions.AnalyzerOptions) :> AnalyzerConfigOptions
 
-    type private ProjectAdditionalText(path: string) =
+    type private ProjectAdditionalText(path: string, contents: string) =
         inherit AdditionalText()
+        let text = SourceText.From(contents, Encoding.UTF8)
         override _.Path = path
-        override _.GetText(_cancellationToken: System.Threading.CancellationToken) = SourceText.From(File.ReadAllText path, Encoding.UTF8)
+        override _.GetText(_cancellationToken: System.Threading.CancellationToken) = text
 
     type private AnalyzerLoadContext(directory, resolve: AssemblyLoadContext -> AssemblyName -> Assembly) =
         inherit AssemblyLoadContext("ghcp-analyzers:" + directory, false)
@@ -286,64 +290,115 @@ module ProjectCompilation =
 
     type private CompiledProject =
         { Compilation: CSharpCompilation
-          OriginalTrees: SyntaxTree list
+          OriginalTrees: (SyntaxTree * Lazy<SemanticModel>) list
+          AdditionalFiles: ImmutableArray<AdditionalText>
           Diagnostics: ImmutableArray<Diagnostic>
           GeneratorDiagnostics: ImmutableArray<Diagnostic>
           Findings: RuleFinding list }
 
-    let private compilationCache = Dictionary<string, CompiledProject>(pathComparer)
+    type private ReferenceInput =
+        | Project of CSharpCompilation * string list
+        | Metadata of string * string list
+        | Unresolved of string * string option
 
-    let private buildProject (project: ProjectPlan) (fixtureFiles: FixtureOverride list) (dependencies: Dictionary<string, CSharpCompilation>) =
+    // The matrix still audits every evaluated cell. Compile and analyze only when what Roslyn
+    // consumes changes, including same-path snapshots and transitive project compilations.
+    [<NoComparison>]
+    type private CompilationInput =
+        { ProjectPath: string
+          AssemblyName: string
+          ParseOptions: CSharpParseOptions
+          CompileOptions: CSharpCompilationOptions
+          Sources: (string * string * bool * string option) list
+          FixtureSources: (string * string) list
+          References: ReferenceInput list
+          Analyzers: string list
+          AdditionalFiles: (string * string option) list
+          EditorConfigs: (string * string option) list }
+
+    let readInput (project: ProjectPlan) (readFile: string -> string option) path =
+        match project.Snapshots.TryFind path with
+        | Some _ as snapshot -> snapshot
+        | None -> readFile path
+
+    let private compilationCache = Dictionary<CompilationInput, CompiledProject>()
+
+    let private compilationInput project (fixture: FixtureOverride list) readFile (dependencies: Dictionary<string, CSharpCompilation>) =
+        let read = readInput project readFile
+        { ProjectPath = project.FullPath
+          AssemblyName = propertyString "AssemblyName" project
+          ParseOptions = parseOptions project
+          CompileOptions = compileOptions (not fixture.IsEmpty) project
+          Sources =
+            [ for path, relative, generated in project.CompileFiles -> path, relative, generated, read path ]
+          FixtureSources = [ for item in fixture -> item.FullPath, item.Text ]
+          References =
+            [ for path, fromProject, kind, aliases in project.References do
+                  if kind = "ProjectReference" then
+                      match fromProject with
+                      | Some source ->
+                          match dependencies.TryGetValue source with
+                          | true, compilation -> yield Project(compilation, List.ofSeq aliases)
+                          | false, _ -> yield Unresolved(path, fromProject)
+                      | None -> yield Unresolved(path, None)
+                  else
+                      yield Metadata(path, List.ofSeq aliases) ]
+          Analyzers = List.distinct project.Analyzers
+          AdditionalFiles = [ for path in project.AdditionalFiles -> path, read path ]
+          EditorConfigs = [ for path in project.EditorConfigFiles -> path, read path ] }
+
+    let private buildProject (project: ProjectPlan) (input: CompilationInput) =
         let failures = ResizeArray<RuleFinding>()
         let report rule path message = failures.Add { Rule = rule; Path = path; Line = 0; Message = message }
-        let parse = parseOptions project
-        let fixture = not fixtureFiles.IsEmpty
+        let parse = input.ParseOptions
+        let fixture = not input.FixtureSources.IsEmpty
         let originalTrees = ResizeArray<SyntaxTree>()
         let trees = ResizeArray<SyntaxTree>()
         let visited = HashSet<string>(pathComparer)
-        for path, relative, generated in project.CompileFiles do
-            if not (File.Exists path) then
-                report "SCAN.compilation-error" relative (sprintf "Compile item is missing in %s" project.RelativePath)
-            elif (not fixture || generated) && visited.Add path then
-                let tree = CSharpSyntaxTree.ParseText(File.ReadAllText path, parse, path, Encoding.UTF8)
+        for path, relative, generated, contents in input.Sources do
+            match contents with
+            | None -> report "SCAN.compilation-error" relative (sprintf "Compile item is missing in %s" project.RelativePath)
+            | Some text when (not fixture || generated) && visited.Add path ->
+                let tree = CSharpSyntaxTree.ParseText(text, parse, path, Encoding.UTF8)
                 trees.Add tree
                 if not generated then originalTrees.Add tree
-        for item in fixtureFiles do
-            if visited.Add item.FullPath then
-                let tree = CSharpSyntaxTree.ParseText(item.Text, parse, item.FullPath, Encoding.UTF8)
+            | Some _ -> ()
+        for path, text in input.FixtureSources do
+            if visited.Add path then
+                let tree = CSharpSyntaxTree.ParseText(text, parse, path, Encoding.UTF8)
                 originalTrees.Add tree
                 trees.Add tree
 
         let references = ResizeArray<MetadataReference>()
-        for path, sourceProject, kind, aliases in project.References do
-            if kind = "ProjectReference" then
-                match sourceProject with
-                | None -> report "SCAN.host" project.RelativePath (sprintf "ProjectReference '%s' lacks MSBuildSourceProjectFile" path)
-                | Some source ->
-                    match dependencies.TryGetValue source with
-                    | true, dependency -> references.Add(dependency.ToMetadataReference(aliases = aliases))
-                    | _ -> report "SCAN.host" project.RelativePath (sprintf "project reference '%s' has no scanned compilation" source)
-            else
-                try references.Add(metadataReference path aliases)
+        for reference in input.References do
+            match reference with
+            | Project(dependency, aliases) -> references.Add(dependency.ToMetadataReference(aliases = ImmutableArray.CreateRange aliases))
+            | Metadata(path, aliases) ->
+                try references.Add(metadataReference path (ImmutableArray.CreateRange aliases))
                 with ex -> report "SCAN.host" project.RelativePath (sprintf "metadata reference '%s' failed to load: %s" path ex.Message)
+            | Unresolved(_, Some source) -> report "SCAN.host" project.RelativePath (sprintf "project reference '%s' has no scanned compilation" source)
+            | Unresolved(path, None) -> report "SCAN.host" project.RelativePath (sprintf "ProjectReference '%s' lacks MSBuildSourceProjectFile" path)
 
         let configs =
-            [ for path in project.EditorConfigFiles do
-                  if File.Exists path then yield AnalyzerConfig.Parse(File.ReadAllText path, path)
-                  else report "SCAN.host" project.RelativePath (sprintf "EditorConfigFiles item is missing: %s" path) ]
+            [ for path, contents in input.EditorConfigs do
+                  match contents with
+                  | Some text -> yield AnalyzerConfig.Parse(text, path)
+                  | None -> report "SCAN.host" project.RelativePath (sprintf "EditorConfigFiles item is missing: %s" path) ]
         let optionsProvider = ConfigProvider(AnalyzerConfigSet.Create configs)
         let additional =
-            [ for path in project.AdditionalFiles do
-                  if File.Exists path then yield ProjectAdditionalText(path) :> AdditionalText
-                  else report "SCAN.host" project.RelativePath (sprintf "AdditionalFiles item is missing: %s" path) ]
-        let options = compileOptions fixture project
+            [ for path, contents in input.AdditionalFiles do
+                  match contents with
+                  | Some text -> yield ProjectAdditionalText(path, text) :> AdditionalText
+                  | None -> report "SCAN.host" project.RelativePath (sprintf "AdditionalFiles item is missing: %s" path) ]
+            |> ImmutableArray.CreateRange<AdditionalText>
+        let options = input.CompileOptions
         // Capture raw generator diagnostics before project warning filters can hide them.
         let generatorOptions = options.WithGeneralDiagnosticOption(ReportDiagnostic.Default)
                                       .WithSpecificDiagnosticOptions(ImmutableDictionary<string, ReportDiagnostic>.Empty)
-        let compilation = CSharpCompilation.Create(propertyString "AssemblyName" project, trees, references, generatorOptions)
+        let compilation = CSharpCompilation.Create(input.AssemblyName, trees, references, generatorOptions)
         let generators = ResizeArray<ISourceGenerator>()
         let suppressors = ResizeArray<DiagnosticAnalyzer>()
-        for path in project.Analyzers |> List.distinct do
+        for path in input.Analyzers do
             let sources, activeSuppressors, errors = analyzerComponents path
             generators.AddRange sources
             for suppressor in activeSuppressors do suppressors.Add suppressor
@@ -363,11 +418,12 @@ module ProjectCompilation =
         let diagnostics =
             if suppressors.Count = 0 then final.GetDiagnostics()
             else
-                let analyzerOptions = AnalyzerOptions(ImmutableArray.CreateRange additional, optionsProvider)
+                let analyzerOptions = AnalyzerOptions(additional, optionsProvider)
                 let withAnalyzers = CompilationWithAnalyzers(final, ImmutableArray.CreateRange suppressors, analyzerOptions)
                 withAnalyzers.GetAllDiagnosticsAsync().GetAwaiter().GetResult()
         { Compilation = final
-          OriginalTrees = List.ofSeq originalTrees
+          OriginalTrees = [ for tree in originalTrees -> tree, lazy (final.GetSemanticModel(tree, true)) ]
+          AdditionalFiles = additional
           Diagnostics = diagnostics
           GeneratorDiagnostics = generatorDiagnostics
           Findings = List.ofSeq failures }
@@ -378,6 +434,14 @@ module ProjectCompilation =
         let sources = ResizeArray<ScanSource>()
         let files = Dictionary<string, FilePlan>(pathComparer)
         let diagnosticPaths = Dictionary<string, string>(pathComparer)
+        let fileTexts = Dictionary<string, string option>(pathComparer)
+        let readFile path =
+            match fileTexts.TryGetValue path with
+            | true, value -> value
+            | false, _ ->
+                let value = if File.Exists path then Some(File.ReadAllText path) else None
+                fileTexts.Add(path, value)
+                value
         let fixtureByProject =
             overrides |> List.groupBy (fun item -> item.ProjectRelativePath) |> Map.ofList
         for file in plan.Files do
@@ -399,7 +463,8 @@ module ProjectCompilation =
                 { Rule = "SCAN.compilation-error"; Path = path; Line = RuleLocation.lineOfLocation diagnostic.Location
                   Message = sprintf "%s: %s" diagnostic.Id (diagnostic.GetMessage()) }
 
-        for (configuration, rid), projects in plan.Projects |> List.groupBy (fun project -> project.Configuration, project.Rid) do
+        let additionalFiles = Dictionary<CSharpCompilation, ImmutableArray<AdditionalText>>()
+        for _, projects in plan.Projects |> List.groupBy (fun project -> project.Configuration, project.Rid) do
             let compiled = Dictionary<string, CSharpCompilation>(pathComparer)
             let affected = HashSet<string>(pathComparer)
             for project in projects do
@@ -409,32 +474,33 @@ module ProjectCompilation =
                         not fixture.IsEmpty
                         || (project.References |> List.exists (fun (_, dependency, kind, _) ->
                             kind = "ProjectReference" && Option.exists affected.Contains dependency))
-                    let cacheKey = String.Join("\u0000", [ plan.RepoRoot; configuration; rid; project.FullPath ])
+                    let input = compilationInput project fixture readFile compiled
                     let built =
                         if usesFixture then
                             affected.Add project.FullPath |> ignore
-                            buildProject project fixture compiled
+                            buildProject project input
                         else
-                            match compilationCache.TryGetValue cacheKey with
+                            match compilationCache.TryGetValue input with
                             | true, cached -> cached
                             | _ ->
-                                let value = buildProject project [] compiled
-                                compilationCache.Add(cacheKey, value)
+                                let value = buildProject project input
+                                compilationCache.Add(input, value)
                                 value
                     compiled.Add(project.FullPath, built.Compilation)
                     results.Add(project, built.Compilation, built.Diagnostics)
-                    findings.AddRange built.Findings
-                    for diagnostic in built.Diagnostics do
-                        if diagnostic.Severity = DiagnosticSeverity.Error || diagnostic.Id = "AD0001" || diagnostic.Id = "AD0002" then emit project diagnostic
-                    for diagnostic in built.GeneratorDiagnostics do
-                        if diagnostic.Severity >= DiagnosticSeverity.Warning then emit project diagnostic
-                    for tree in built.OriginalTrees do
-                        match files.TryGetValue tree.FilePath with
-                        | true, file ->
-                            sources.Add
-                                { File = file; Tree = tree; Compilation = built.Compilation
-                                  SemanticModel = built.Compilation.GetSemanticModel(tree, true) }
-                        | _ -> ()
+                    if additionalFiles.TryAdd(built.Compilation, built.AdditionalFiles) then
+                        findings.AddRange built.Findings
+                        for diagnostic in built.Diagnostics do
+                            if diagnostic.Severity = DiagnosticSeverity.Error || diagnostic.Id = "AD0001" || diagnostic.Id = "AD0002" then emit project diagnostic
+                        for diagnostic in built.GeneratorDiagnostics do
+                            if diagnostic.Severity >= DiagnosticSeverity.Warning then emit project diagnostic
+                        for tree, model in built.OriginalTrees do
+                            match files.TryGetValue tree.FilePath with
+                            | true, file ->
+                                sources.Add
+                                    { File = file; Tree = tree; Compilation = built.Compilation
+                                      SemanticModel = model.Value }
+                            | _ -> ()
                 with ex ->
                     findings.Add { Rule = "SCAN.host"; Path = project.RelativePath; Line = 0; Message = ex.Message }
 
@@ -445,7 +511,8 @@ module ProjectCompilation =
                     findings.Add
                         { Rule = "SCAN.host"; Path = file.RelativePath; Line = 0
                           Message = "no scanned project compiles this source in the build matrix" }
-        { Projects = List.ofSeq results; Sources = List.ofSeq sources; Findings = List.ofSeq findings }
+        { Projects = List.ofSeq results; Sources = List.ofSeq sources
+          AdditionalFiles = additionalFiles; Findings = List.ofSeq findings }
 
     let symbolFullName (symbol: ISymbol) = symbol.ToDisplayString(SymbolDisplayFormat.CSharpErrorMessageFormat)
 

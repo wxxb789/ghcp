@@ -15,4 +15,10 @@ internal static partial class Probe
 
     [LoggerMessage(3, LogLevel.Debug, "Literal {{AccessToken}}, status {StatusCode}")]
     internal static partial void Escaped(ILogger logger, int statusCode);
+
+    [LoggerMessage(4, LogLevel.Debug, "Credentials {@AccessToken,10}")]
+    internal static partial void Destructure(ILogger logger, string accesstoken);
+
+    [LoggerMessage(5, LogLevel.Debug, "Count {@InputTokens}")]
+    internal static partial void DestructuredCount(ILogger logger, int inputTokens);
 }

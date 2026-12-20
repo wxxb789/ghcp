@@ -200,13 +200,51 @@ exit (if errors.IsEmpty && not wroteArtifacts && missing && selected then 0 else
                 && [ for item in remaining.EnumerateArray() -> item.GetProperty("line").GetInt32() ] = [ 2; 4 ]
                 && result.GetProperty("errors").GetArrayLength() = 2)
 
+    let private crossFileMoveCase (root: string) : bool * string =
+        let moved = """{"rule":"M","path":"Source.cs","line":3,"newPath":"Destination.cs","newLine":3}"""
+        let oldJson = """{"findings":[{"rule":"M","path":"Source.cs","line":3}]}"""
+        let newJson = """{"findings":[{"rule":"M","path":"Destination.cs","line":3}]}"""
+        let reconcile entries = Some(sprintf """{"schema":1,"reconciliations":[%s]}""" entries)
+
+        let accepted, acceptedDetail =
+            parity root oldJson newJson (reconcile moved) (fun exit result ->
+                let entries = result.GetProperty "reconciliations"
+                exit = 0 && entries.GetArrayLength() = 1
+                && entries.[0].GetProperty("newPath").GetString() = "Destination.cs"
+                && entries.[0].GetProperty("newLine").GetInt32() = 3)
+
+        let rejected, rejectedDetail =
+            let oldJson = """{"findings":[
+                {"rule":"M","path":"Source.cs","line":3},
+                {"rule":"M","path":"Second.cs","line":4},
+                {"rule":"X","path":"Second.cs","line":4}]}"""
+            let newJson = """{"findings":[
+                {"rule":"M","path":"Destination.cs","line":3},
+                {"rule":"M","path":"Second.cs","line":3},
+                {"rule":"Y","path":"Destination.cs","line":3},
+                {"rule":"X","path":"Elsewhere.cs","line":3}]}"""
+            let entries = moved + """,
+                {"rule":"M","path":"Second.cs","line":4,"newPath":"Destination.cs","newLine":3},
+                {"rule":"X","path":"Second.cs","line":4,"newPath":"Destination.cs","newLine":3}"""
+
+            parity root
+                oldJson newJson (reconcile entries)
+                (fun exit result ->
+                    let remaining = result.GetProperty "missing"
+                    exit = 1 && result.GetProperty("reconciliations").GetArrayLength() = 1
+                    && [ for item in remaining.EnumerateArray() -> item.GetProperty("rule").GetString() ] = [ "M"; "X" ]
+                    && result.GetProperty("errors").GetArrayLength() = 2)
+
+        accepted && rejected, sprintf "valid move: %s; reused or mismatched destination: %s" acceptedDetail rejectedDetail
+
     let private implementations =
         [ caseName, true, zeroMatch
           "cli.blank-filter", false, isolatedFilters
           "cli.unfiltered-suite-exit-eight", true, suiteExitEight
           "scan-parity.reconciled", false, reconciledCase
           "scan-parity.missing", false, missingCase
-          "scan-parity.invalid-reconciliation", false, invalidCase ]
+          "scan-parity.invalid-reconciliation", false, invalidCase
+          "scan-parity.cross-file-move", false, crossFileMoveCase ]
 
     let caseNames = implementations |> List.map (fun (name, _, _) -> name)
     let productCaseNames = implementations |> List.choose (fun (name, productProcess, _) -> if productProcess then Some name else None)

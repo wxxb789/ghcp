@@ -1,0 +1,24 @@
+<Project>
+  <Target Name="GhcpConfigureBannedApiAnalysis" BeforeTargets="CoreCompile"
+          Condition="'$(MSBuildProjectExtension)' == '.csproj'">
+    <!-- Roslyn roots generated trees in /generatedfilesout, or in the directory of /out. -->
+    <PropertyGroup>
+      <_GhcpGeneratorRoot Condition="'$(CompilerGeneratedFilesOutputPath)' != ''">$([MSBuild]::NormalizePath('$(MSBuildProjectDirectory)', '$(CompilerGeneratedFilesOutputPath)'))</_GhcpGeneratorRoot>
+      <_GhcpCompilerOutput>@(IntermediateAssembly->'%(FullPath)')</_GhcpCompilerOutput>
+      <_GhcpGeneratorRoot Condition="'$(_GhcpGeneratorRoot)' == ''">$([System.IO.Path]::GetDirectoryName('$(_GhcpCompilerOutput)'))</_GhcpGeneratorRoot>
+      <_GhcpLoggerOutput>$([MSBuild]::NormalizePath('$(_GhcpGeneratorRoot)', 'Microsoft.Extensions.Logging.Generators', 'Microsoft.Extensions.Logging.Generators.LoggerMessageGenerator', 'LoggerMessage.g.cs'))</_GhcpLoggerOutput>
+      <_GhcpRequestDelegateOutput>$([MSBuild]::NormalizePath('$(_GhcpGeneratorRoot)', 'Microsoft.AspNetCore.Http.RequestDelegateGenerator', 'Microsoft.AspNetCore.Http.RequestDelegateGenerator.RequestDelegateGenerator', 'GeneratedRouteBuilderExtensions.g.cs'))</_GhcpRequestDelegateOutput>
+      <_GhcpBannedApiConfig>$([MSBuild]::NormalizePath('$(_GhcpGeneratorRoot)', 'Ghcp.BannedApi.editorconfig'))</_GhcpBannedApiConfig>
+    </PropertyGroup>
+    <ItemGroup>
+      <!-- Never exempt a file supplied as an explicit compiler input, even a copy of the generator output. -->
+      <_GhcpExemptCompileInput Include="@(Compile)" Condition="'%(Compile.FullPath)' == '$(_GhcpLoggerOutput)' Or '%(Compile.FullPath)' == '$(_GhcpRequestDelegateOutput)'" />
+      <EditorConfigFiles Include="$(_GhcpBannedApiConfig)" />
+      <FileWrites Include="$(_GhcpBannedApiConfig)" />
+    </ItemGroup>
+    <Error Condition="'@(_GhcpExemptCompileInput)' != ''" Code="RS0030"
+           Text="Compile inputs cannot use an exempt SDK generator output path: @(_GhcpExemptCompileInput)" />
+    <Copy SourceFiles="$(MSBuildThisFileDirectory).harness/BannedApi.editorconfig"
+          DestinationFiles="$(_GhcpBannedApiConfig)" SkipUnchangedFiles="true" />
+  </Target>
+</Project>

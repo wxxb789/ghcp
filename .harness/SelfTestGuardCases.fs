@@ -75,6 +75,7 @@ module SelfTestGuardCases =
           "secret-log-guard", "fail-body", "SECRETLOG.banned-placeholder"
           "secret-log-guard", "fail-const-template", "SECRETLOG.banned-placeholder"
           "secret-log-guard", "fail-const-other-class", "SECRETLOG.banned-placeholder"
+          "secret-log-guard", "fail-template-stringify-sigil", "SECRETLOG.banned-placeholder"
           "secret-log-guard", "fail-access-tokens", "SECRETLOG.banned-placeholder"
           "secret-log-guard", "fail-authorization-bytes", "SECRETLOG.banned-placeholder"
           "banned-api", "regex-ctor", "RS0030"

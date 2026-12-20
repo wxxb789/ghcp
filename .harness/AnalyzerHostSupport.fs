@@ -1,9 +1,11 @@
 namespace Ghcp.Harness
 
 open System
+open System.Collections.Concurrent
 open System.Collections.Generic
 open System.IO
 open System.Text.Json
+open System.Xml.Linq
 
 type ProjectQuery =
     { FullPath: string
@@ -16,7 +18,8 @@ type ProjectQuery =
       References: (string * string option * string * string option) list
       Analyzers: string list
       AdditionalFiles: string list
-      EditorConfigFiles: string list }
+      EditorConfigFiles: string list
+      Snapshots: Map<string, string> }
 
 type ProjectNode =
     { FullPath: string
@@ -48,7 +51,8 @@ type MsBuildItem =
 
 type MsBuildEvaluation =
     { Properties: Map<string, ParsedText>
-      Items: Map<string, MsBuildItem list> }
+      Items: Map<string, MsBuildItem list>
+      AssetsPath: string }
 
 module AnalyzerHostSupport =
 
@@ -102,43 +106,76 @@ module AnalyzerHostSupport =
 
     let isScrapeGuard guard = guard = "scrape-guard" || guard = "scrape-guard-baseline"
 
-    let private restored = Dictionary<string, Result<unit, string>>(pathComparer)
-    let private queries = Dictionary<string, Result<ProjectQuery, string>>(pathComparer)
-    let private runtimeIdentifiers = Dictionary<string, Result<Set<string>, string>>(pathComparer)
-    let private neutralRidInputs = Dictionary<string, Result<ProjectQuery, string>>(pathComparer)
-    let private neutralGraphInputs = Dictionary<string, Result<Map<string, string> list list, string>>(pathComparer)
+    let private restored = ConcurrentDictionary<string, Lazy<Result<unit, string>>>(pathComparer)
+    let private restoredRepositories = ConcurrentDictionary<string, Lazy<HostFinding list>>(pathComparer)
+    let private solutionProjects = ConcurrentDictionary<string, Lazy<HashSet<string>>>(pathComparer)
+    let private queries = ConcurrentDictionary<string, Lazy<Result<ProjectQuery, string>>>(pathComparer)
+    let private runtimeIdentifiers = ConcurrentDictionary<string, Lazy<Result<Set<string>, string>>>(pathComparer)
+    let private neutralRidInputs = ConcurrentDictionary<string, Lazy<Result<ProjectQuery, string>>>(pathComparer)
+    let private neutralGraphInputs = ConcurrentDictionary<string, Lazy<Result<Map<string, string> list list, string>>>(pathComparer)
+    let private securityInputs = ConcurrentDictionary<string, Lazy<Result<MsBuildEvaluation, string>>>(pathComparer)
     let private fsharpQueries = Dictionary<string, Result<HostFSharpProject, string>>(pathComparer)
     let private sdkInputs = Dictionary<string, Result<string * string * string * string, string>>(pathComparer)
+
+    let private cached (cache: ConcurrentDictionary<string, Lazy<'T>>) key compute =
+        cache.GetOrAdd(key, fun _ -> lazy (compute ())).Value
+
+    let private key root path parts = String.Join("\u0000", root :: path :: parts)
+
+    let parallelMap work inputs =
+        inputs
+        |> List.map (fun input -> async { return work input })
+        |> fun jobs -> Async.Parallel(jobs, maxDegreeOfParallelism = min 4 Environment.ProcessorCount)
+        |> Async.RunSynchronously
+        |> Array.toList
 
     let setRestoreConfigFile (path: string option) =
         DotNet.setRestoreConfigFile (Option.map Path.GetFullPath path)
         restored.Clear()
+        restoredRepositories.Clear()
+        solutionProjects.Clear()
         queries.Clear()
         runtimeIdentifiers.Clear()
         neutralRidInputs.Clear()
         neutralGraphInputs.Clear()
+        securityInputs.Clear()
         fsharpQueries.Clear()
         sdkInputs.Clear()
 
-    let ensureRestored (root: string) (relativePath: string) : Result<unit, string> =
-        let fullPath = normalizeMsBuildPath root relativePath
-        match restored.TryGetValue fullPath with
-        | true, cached -> cached
-        | _ ->
-            let result = DotNet.restoreProject root fullPath
-            let outcome =
-                if result.ExitCode = 0 then Ok()
-                else Error(sprintf "SCAN.restore %s exit %d: %s" relativePath result.ExitCode (Output.combined result.Stdout result.Stderr))
-            restored.[fullPath] <- outcome
-            outcome
-
     let finding rule path message : HostFinding = { Rule = rule; Path = path; Line = 0; Message = message }
 
-    let ensureHarnessRestored root =
-        [ for relative in [ AnalyzersProject; HarnessProject ] do
-              match ensureRestored root relative with
-              | Ok() -> ()
-              | Error message -> yield finding "SCAN.restore" relative message ]
+    let private hasHarness root = File.Exists(Path.Combine(root, AnalyzersProject)) && File.Exists(Path.Combine(root, HarnessProject))
+
+    let private inRestoreBatch root fullPath =
+        hasHarness root
+        && (cached solutionProjects root (fun () ->
+                let document = XDocument.Load(Path.Combine(root, Repo.SolutionFileName))
+                let projects = HashSet<string>(pathComparer)
+                for project in document.Descendants(XName.Get "Project") do
+                    projects.Add(normalizeMsBuildPath root (project.Attribute(XName.Get "Path").Value)) |> ignore
+                for project in [ AnalyzersProject; HarnessProject ] do
+                    projects.Add(normalizeMsBuildPath root project) |> ignore
+                projects)).Contains fullPath
+
+    let private restoreRepo root =
+        cached restoredRepositories root (fun () ->
+            [ for relative, result in DotNet.restoreAnalyzerInputs root do
+                  if result.ExitCode <> 0 then
+                      yield finding "SCAN.restore" relative (sprintf "exit %d: %s" result.ExitCode (Output.combined result.Stdout result.Stderr)) ])
+
+    let ensureRestored (root: string) (relativePath: string) : Result<unit, string> =
+        let fullPath = normalizeMsBuildPath root relativePath
+        if File.Exists fullPath && inRestoreBatch root fullPath then
+            match restoreRepo root with
+            | [] -> Ok()
+            | errors -> Error(String.Join("; ", errors |> List.map (fun error -> error.Path + ": " + error.Message)))
+        else
+            cached restored (key root fullPath []) (fun () ->
+                let result = DotNet.restoreProject root fullPath
+                if result.ExitCode = 0 then Ok()
+                else Error(sprintf "SCAN.restore %s exit %d: %s" relativePath result.ExitCode (Output.combined result.Stdout result.Stderr)))
+
+    let ensureHarnessRestored root = restoreRepo root
 
     let private msbuild
         (root: string) (project: string) (globals: (string * string) list) (targets: string list)
@@ -210,7 +247,10 @@ module AnalyzerHostSupport =
                                       DefiningProjectFullPath = optionalPath directory "DefiningProjectFullPath" item
                                       ReferenceOutputAssembly = HostJson.stringProperty "ReferenceOutputAssembly" item } ]
                           yield name, entries ]
-                    |> Map.ofList }))
+                    |> Map.ofList
+                  AssetsPath =
+                    if requested |> List.contains "ProjectAssetsFile" then (property document "ProjectAssetsFile").GetString()
+                    else "" }))
 
     let evaluateMsBuild root projectRelative globals properties itemNames =
         evaluate true root projectRelative globals properties itemNames
@@ -218,15 +258,33 @@ module AnalyzerHostSupport =
     let evaluateMsBuildWithoutRestore root projectRelative globals properties itemNames =
         evaluate false root projectRelative globals properties itemNames
 
-    let evaluateSuppressionProperties root project configuration rid =
+    let evaluateSecurityInputs root project configuration rid =
+        let full = normalizeMsBuildPath root project
+        cached securityInputs (key root full [ configuration; rid ]) (fun () ->
+            // Security consumes evaluation inputs, not values that a target may overwrite.
+            // Standalone egress also needs this snapshot for projects without a lockfile.
+            evaluate false root full [ "Configuration", configuration; "RuntimeIdentifier", rid ]
+                [ "NoWarn"; "WarningsNotAsErrors"; "SuppressTrimAnalysisWarnings"; "IlcTreatWarningsAsErrors"
+                  "PublishTrimmed"; "_TrimmerShowRedundantSuppressions"; "ProjectAssetsFile"; "TargetFramework" ]
+                [ "PackageReference"; "ProjectReference"; "Compile" ])
+
+    let evaluateRestoredSecurityInputs root project configuration rid =
         ensureRestored root project
-        |> Result.bind (fun () ->
-            msbuild root project [ "Configuration", configuration; "RuntimeIdentifier", rid ] []
-                [ "NoWarn"; "WarningsNotAsErrors"; "ProjectAssetsFile" ] [] (fun document ->
-                    validateAssets (Path.GetDirectoryName(normalizeMsBuildPath root project)) document
-                    property document "NoWarn" |> ignore
-                    property document "WarningsNotAsErrors" |> ignore
-                    document.GetProperty("Properties").Clone()))
+        |> Result.bind (fun () -> evaluateSecurityInputs root project configuration rid)
+        |> Result.bind (fun result ->
+            // Asset existence is checked on the evaluated path (which may be cell-specific).
+            let full = normalizeMsBuildPath root project
+            let assets = result.AssetsPath
+            if String.IsNullOrWhiteSpace assets || not (File.Exists(normalizeMsBuildPath (Path.GetDirectoryName full) assets)) then
+                Error(sprintf "restored ProjectAssetsFile is missing: %s" assets)
+            else Ok result)
+
+    let evaluatedBannedSuppressions root project configuration rid =
+        evaluateRestoredSecurityInputs root project configuration rid
+        |> Result.map (fun inputs ->
+            [ for name in [ "NoWarn"; "WarningsNotAsErrors" ] do
+                  if MsBuildList.items inputs.Properties.[name] |> List.exists (fun id -> String.Equals(id, "RS0030", StringComparison.OrdinalIgnoreCase)) then
+                      yield finding "BANNED.suppression" project (sprintf "evaluated %s contains RS0030 (%s/%s)" name configuration rid) ])
 
     let private queryProperties =
         [ "DefineConstants"; "LangVersion"; "MaxSupportedLangVersion"; "Features"; "InterceptorsNamespaces"; "InterceptorsPreviewNamespaces"
@@ -258,11 +316,20 @@ module AnalyzerHostSupport =
                   let full = itemPath directory item "FullPath"
                   let generated = PathText.isUnder (RepoPath.wrap intermediate) (RepoPath.wrap full)
                   yield full, relativePath root full, generated ]
-        properties, compile
+        properties, compile, intermediate
+
+    let private captureGeneratedInputs intermediate compile additional configs =
+        [ for full, _, generated in compile do
+              if generated then yield full
+          for path in additional @ configs do
+              if PathText.isUnder (RepoPath.wrap intermediate) (RepoPath.wrap path) && File.Exists path then yield path ]
+        |> List.distinct
+        |> List.map (fun path -> path, File.ReadAllText path)
+        |> Map.ofList
 
     let private parseMsBuildJson root fullPath configuration rid (document: JsonElement) =
         let directory = Path.GetDirectoryName(fullPath: string)
-        let properties, compile = readInputs root directory document
+        let properties, compile, intermediate = readInputs root directory document
         let resolved =
             [ for item in items document "ReferencePathWithRefAssemblies" do
                   yield itemPath directory item "FullPath",
@@ -280,6 +347,8 @@ module AnalyzerHostSupport =
                   if projectReferences.Add project then
                       yield itemPath directory item "FullPath", Some project, "ProjectReference", HostJson.stringProperty "Aliases" item ]
         let paths name = [ for item in items document name -> itemPath directory item "FullPath" ]
+        let additional = paths "AdditionalFiles"
+        let configs = paths "EditorConfigFiles"
         { FullPath = fullPath
           RelativePath = relativePath root fullPath
           Configuration = configuration
@@ -289,13 +358,12 @@ module AnalyzerHostSupport =
           ProjectReferences = paths "ProjectReference"
           References = resolved @ unbuilt
           Analyzers = paths "Analyzer"
-          AdditionalFiles = paths "AdditionalFiles"
-          EditorConfigFiles = paths "EditorConfigFiles" }
+          AdditionalFiles = additional
+          EditorConfigFiles = configs
+          Snapshots = captureGeneratedInputs intermediate compile additional configs }
 
     let private restoredRuntimeIdentifiers root fullPath =
-        match runtimeIdentifiers.TryGetValue fullPath with
-        | true, cached -> cached
-        | _ ->
+        cached runtimeIdentifiers (key root fullPath []) (fun () ->
             let relative = relativePath root fullPath
             let directory = Path.GetDirectoryName(fullPath: string)
             let result =
@@ -312,28 +380,20 @@ module AnalyzerHostSupport =
                         [ for rid in MsBuild.securityRids do
                               if targets.TryGetProperty(framework + "/" + rid) |> fst then yield rid ]
                         |> Set.ofList))
-            runtimeIdentifiers.[fullPath] <- result
-            result
+            result)
 
     let private queryProjectWithRid root configuration rid fullPath =
-        let key = String.Join("\u0000", [ fullPath; configuration; rid ])
-        match queries.TryGetValue key with
-        | true, cached -> cached
-        | _ ->
+        cached queries (key root fullPath [ configuration; rid ]) (fun () ->
             let relative = relativePath root fullPath
             let result =
                 msbuild root relative
                     [ "BuildProjectReferences", "false"; "Configuration", configuration; "RuntimeIdentifier", rid ]
                     ("ResolveReferences" :: "FindReferenceAssembliesForReferences" :: generatedInputsTargets)
                     queryProperties queryItems (parseMsBuildJson root fullPath configuration rid)
-            queries.[key] <- result
-            result
+            result)
 
     let private queryRidNeutralProject root configuration rid fullPath (neutral: ProjectQuery) =
-        let key = String.Join("\u0000", [ fullPath; configuration; rid ])
-        match neutralRidInputs.TryGetValue key with
-        | true, cached -> cached
-        | _ ->
+        cached neutralRidInputs (key root fullPath [ configuration; rid ]) (fun () ->
             let directory = Path.GetDirectoryName(fullPath: string)
             let graphItems = [ "ProjectReference"; "PackageReference"; "FrameworkReference"; "Reference"; "Analyzer" ]
             let fileTimes = set [ "CreatedTime"; "ModifiedTime"; "AccessedTime" ]
@@ -347,14 +407,9 @@ module AnalyzerHostSupport =
                                       yield metadata.Name, metadata.Value.GetString() ]
                             |> Map.ofList ] ]
             let globals = [ "BuildProjectReferences", "false"; "Configuration", configuration ]
-            let baselineKey = String.Join("\u0000", [ fullPath; configuration ])
             let baseline =
-                match neutralGraphInputs.TryGetValue baselineKey with
-                | true, value -> value
-                | _ ->
-                    let value = msbuild root fullPath globals [] [] graphItems graph
-                    neutralGraphInputs.[baselineKey] <- value
-                    value
+                cached neutralGraphInputs (key root fullPath [ configuration ]) (fun () ->
+                    msbuild root fullPath globals [] [] graphItems graph)
             let result =
                 baseline
                 |> Result.bind (fun expected ->
@@ -364,7 +419,7 @@ module AnalyzerHostSupport =
                     let ridInputs = ("RuntimeIdentifier", rid) :: ("SkipResolvePackageAssets", "true") :: globals
                     msbuild root fullPath ridInputs generatedInputsTargets queryProperties
                         (graphItems @ [ "Compile"; "IntermediateAssembly"; "EditorConfigFiles"; "AdditionalFiles" ]) (fun document ->
-                            let properties, compile = readInputs root directory document
+                            let properties, compile, intermediate = readInputs root directory document
                             if graph document <> expected || not (samePath properties.["ProjectAssetsFile"] neutral.Properties.["ProjectAssetsFile"]) then
                                 failwith "RID changes resolved input dependencies but this project has no restored RID target"
                             let paths name = [ for item in items document name -> itemPath directory item "FullPath" ]
@@ -373,10 +428,12 @@ module AnalyzerHostSupport =
                             for path in neutral.EditorConfigFiles do
                                 if not (PathText.isUnder (RepoPath.wrap (Path.GetDirectoryName(normalizeMsBuildPath directory neutral.Properties.["ProjectAssetsFile"]))) (RepoPath.wrap path)) then
                                     generatedConfigPaths.Add path |> ignore
+                            let configs = List.ofSeq generatedConfigPaths
+                            let additional = paths "AdditionalFiles"
                             { neutral with Rid = rid; Properties = properties; CompileFiles = compile
-                                           EditorConfigFiles = List.ofSeq generatedConfigPaths; AdditionalFiles = paths "AdditionalFiles" }))
-            neutralRidInputs.[key] <- result
-            result
+                                           EditorConfigFiles = configs; AdditionalFiles = additional
+                                           Snapshots = captureGeneratedInputs intermediate compile additional configs }))
+            result)
 
     let queryProject root configuration rid fullPath =
         restoredRuntimeIdentifiers root fullPath
@@ -386,9 +443,9 @@ module AnalyzerHostSupport =
                 queryProjectWithRid root configuration "" fullPath
                 |> Result.bind (queryRidNeutralProject root configuration rid fullPath))
 
-    let queryFSharpProject root relative configuration =
+    let queryFSharpProject root relative configuration extraGlobals =
         let fullPath = normalizeMsBuildPath root relative
-        let key = String.Join("\u0000", [ fullPath; configuration ])
+        let key = key root fullPath (configuration :: [ for name, value in extraGlobals do yield name; yield value ])
         match fsharpQueries.TryGetValue key with
         | true, cached -> cached
         | _ ->
@@ -396,7 +453,7 @@ module AnalyzerHostSupport =
             let result =
                 ensureRestored root relative
                 |> Result.bind (fun () ->
-                    msbuild root relative [ "Configuration", configuration; "RuntimeIdentifier", ""; "BuildProjectReferences", "false" ]
+                    msbuild root relative ([ "Configuration", configuration; "RuntimeIdentifier", ""; "BuildProjectReferences", "false" ] @ extraGlobals)
                         [ "ResolveAssemblyReferences"; "BeforeCompile"; "FSharpSourceCodeCompileOrder" ]
                         [ "ProjectAssetsFile"; "DefineConstants"; "LangVersion"; "OtherFlags"; "TargetFrameworkMonikerAssemblyAttributesPath" ]
                         [ "Compile"; "ReferencePath"; "_FsGeneratedTfmAttributesSource"; "FsGeneratedSource" ]
@@ -459,7 +516,7 @@ module AnalyzerHostSupport =
         elif hasExtension ".fs" then Some "fs"
         elif hasExtension ".fsx" then Some "fsx"
         elif hasName "packages.lock.json" then Some "lock"
-        elif List.exists hasExtension [ ".csproj"; ".fsproj"; ".props"; ".targets" ] then Some "xml"
+        elif List.exists hasExtension [ ".csproj"; ".fsproj"; ".vbproj"; ".vcxproj"; ".proj"; ".props"; ".targets" ] then Some "xml"
         elif hasExtension ".globalconfig" || hasName ".editorconfig" then Some "editorconfig"
         else None
 
@@ -483,7 +540,7 @@ module AnalyzerHostSupport =
                 |> List.filter (fun relative ->
                     not (isUnderSegments [ ".harness"; "fixtures" ] (segments relative))
                     && File.Exists(normalizeMsBuildPath root relative))
-            else Repo.enumerateSourceFiles root [] [ ".cs"; ".csproj"; ".fsproj"; ".props"; ".targets"; "packages.lock.json"; ".editorconfig"; ".globalconfig" ]
+            else Repo.enumerateSourceFiles root [] [ ".cs"; ".csproj"; ".fsproj"; ".vbproj"; ".vcxproj"; ".proj"; ".props"; ".targets"; "packages.lock.json"; ".editorconfig"; ".globalconfig" ]
         [ for relative in relatives do
               match kindOf relative with
               | Some kind when includeForGuard guard relative kind ->

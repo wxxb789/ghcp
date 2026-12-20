@@ -4,6 +4,7 @@ open System
 open System.Collections.Generic
 open System.Collections.Immutable
 open System.IO
+open System.Runtime.CompilerServices
 open System.Text.Json
 open System.Xml
 open System.Xml.Linq
@@ -180,12 +181,31 @@ module BannedRules =
     let private checkRegexTypeReferences (set: CompilationSet) (waivedMethods: HashSet<SyntaxTree * int>) findings =
         // BannedApiAnalyzers enforces the type at calls and constructions, but not all type syntax
         // (e.g. a field declaration or the target of a using alias). Include those bound references.
+        let candidates = Dictionary<CSharpCompilation, HashSet<string>>()
+        let typeNames (compilation: CSharpCompilation) =
+            match candidates.TryGetValue compilation with
+            | true, value -> value
+            | false, _ ->
+                let names = HashSet<string>(StringComparer.Ordinal)
+                names.Add "Regex" |> ignore
+                // Global aliases can come from SDK-generated trees rather than the handwritten tree.
+                for tree in compilation.SyntaxTrees do
+                    let scope (node: SyntaxNode) = node :? CompilationUnitSyntax || node :? BaseNamespaceDeclarationSyntax
+                    for node in tree.GetRoot().DescendantNodes(scope) do
+                        match node with
+                        | :? UsingDirectiveSyntax as directive when not (isNull directive.Alias) ->
+                            names.Add(directive.Alias.Name.Identifier.ValueText) |> ignore
+                        | _ -> ()
+                candidates.Add(compilation, names)
+                names
+
         for source in set.Sources do
             let regex = source.Compilation.GetTypeByMetadataName("System.Text.RegularExpressions.Regex")
             if not (isNull regex) then
+                let names = typeNames source.Compilation
                 for node in source.Tree.GetRoot().DescendantNodes() do
                     match node with
-                    | :? IdentifierNameSyntax as name when name.Identifier.ValueText = "Regex"
+                    | :? IdentifierNameSyntax as name when names.Contains name.Identifier.ValueText
                                                            && SymbolEqualityComparer.Default.Equals(source.SemanticModel.GetSymbolInfo(name).Symbol, regex) ->
                         let waived = name.Ancestors() |> Seq.exists (fun parent ->
                             parent.IsKind SyntaxKind.MethodDeclaration && waivedMethods.Contains((source.Tree, parent.SpanStart)))
@@ -211,17 +231,23 @@ module BannedRules =
                 |> List.exists (fun severity -> equalIgnoreCase severity value)
             | false, _ -> false
 
-        (options.TreeOptions.Keys |> Seq.exists (equalIgnoreCase Rs0030))
+        let excludesGeneratedCode =
+            match options.AnalyzerOptions.TryGetValue "dotnet_banned_api_analyzer.exclude_generated_code" with
+            | true, value -> Boolean.TryParse value = (true, true)
+            | false, _ -> false
+
+        excludesGeneratedCode
+        || (options.TreeOptions.Keys |> Seq.exists (equalIgnoreCase Rs0030))
         || broadSetting "dotnet_analyzer_diagnostic.category-apidesign.severity"
         || broadSetting "dotnet_analyzer_diagnostic.severity"
 
     let private checkEditorConfigs (plan: ScanPlan) (fixtureInputs: (string * string) list) findings =
-        let inspect paths configPath relative =
-            let config = AnalyzerConfig.Parse(File.ReadAllText configPath, configPath)
+        let inspect paths configPath (contents: string) relative =
+            let config = AnalyzerConfig.Parse(contents, configPath)
             let configs = AnalyzerConfigSet.Create([ config ])
             if configSuppresses configs.GlobalConfigOptions
                || (paths |> Seq.exists (fun path -> configSuppresses (configs.GetOptionsForSourcePath path))) then
-                suppression findings relative 0 "an analyzer config overrides RS0030 severity"
+                suppression findings relative 0 "an analyzer config changes RS0030 enforcement"
 
         if plan.FixtureMode then
             let sourcePaths =
@@ -236,18 +262,30 @@ module BannedRules =
             for path, relative in fixtureInputs do
                 let name = Path.GetFileName path
                 if equalIgnoreCase ".editorconfig" name || equalIgnoreCase ".globalconfig" name || equalIgnoreCase ".globalconfig" (Path.GetExtension path) then
-                    inspect sourcePaths path relative
+                    inspect sourcePaths path (File.ReadAllText path) relative
         else
-            let sourcePathsByConfig = Dictionary<string, ResizeArray<string>>()
+            let disk = Dictionary<string, string option>(ProjectCompilation.pathComparer)
+            let readFile path =
+                match disk.TryGetValue path with
+                | true, value -> value
+                | false, _ ->
+                    let value = if File.Exists path then Some(File.ReadAllText path) else None
+                    disk.Add(path, value)
+                    value
+            let sourcePathsByConfig = Dictionary<string * string, HashSet<string>>()
             for project in plan.Projects do
                 let paths = [ for full, _, _ in project.CompileFiles -> full ]
                 for configPath in project.EditorConfigFiles do
-                    match sourcePathsByConfig.TryGetValue configPath with
-                    | true, existing -> existing.AddRange paths
-                    | false, _ -> sourcePathsByConfig.Add(configPath, ResizeArray(paths))
+                    match ProjectCompilation.readInput project readFile configPath with
+                    | Some contents ->
+                        let key = configPath, contents
+                        match sourcePathsByConfig.TryGetValue key with
+                        | true, existing -> existing.UnionWith paths
+                        | false, _ -> sourcePathsByConfig.Add(key, HashSet(paths, ProjectCompilation.pathComparer))
+                    | None -> () // ProjectCompilation reports the missing input.
 
-            for KeyValue(path, sourcePaths) in sourcePathsByConfig do
-                inspect sourcePaths path (Path.GetRelativePath(plan.ScanRoot, path))
+            for KeyValue((path, contents), sourcePaths) in sourcePathsByConfig do
+                inspect sourcePaths path contents (Path.GetRelativePath(plan.ScanRoot, path))
 
     let private checkSuppressions (set: CompilationSet) (plan: ScanPlan) findings =
         let waivedMethods = checkSourceSuppressions set plan findings
@@ -263,10 +301,8 @@ module BannedRules =
                             (sprintf "evaluated %s contains RS0030 (%s/%s)" property project.Configuration project.Rid)
                 | _ -> ()
 
-        let buildInputs =
-            if plan.FixtureMode then fixtureInputs
-            else [ for file in plan.Files -> file.FullPath, file.RelativePath ]
-        for path, relative in buildInputs do
+        for file in plan.Files do
+            let path, relative = file.FullPath, file.RelativePath
             let extension = Path.GetExtension path
             if [ ".props"; ".targets"; ".proj"; ".csproj"; ".fsproj"; ".vbproj"; ".vcxproj" ]
                |> List.exists (fun candidate -> equalIgnoreCase candidate extension) then
@@ -311,12 +347,6 @@ module BannedRules =
             elif not plan.FixtureMode || baseLines.IsSome then
                 add findings "BANNED.symbols" relative 0 "BannedSymbols manifest is missing"
 
-    type private BannedText(path: string) =
-        inherit AdditionalText()
-        let text = SourceText.From(File.ReadAllText path)
-        override _.Path = path
-        override _.GetText(_cancellationToken: System.Threading.CancellationToken) : SourceText = text
-
     let private isBannedAnalyzer path =
         let name = Path.GetFileName(path: string)
         equalIgnoreCase "Microsoft.CodeAnalysis.BannedApiAnalyzers.dll" name
@@ -338,9 +368,8 @@ module BannedRules =
             report "build analyzers are disabled"
 
         let testDirectory = Path.GetFullPath(Path.Combine(plan.RepoRoot, "tests"))
-        let samePath left right =
-            let comparison = if OperatingSystem.IsWindows() then StringComparison.OrdinalIgnoreCase else StringComparison.Ordinal
-            String.Equals(left, right, comparison)
+        let samePath (left: string) (right: string) =
+            ProjectCompilation.pathComparer.Equals(Path.GetFullPath left, Path.GetFullPath right)
         let rec isTestProject directory =
             not (String.IsNullOrEmpty directory)
             && (samePath directory testDirectory || isTestProject (Path.GetDirectoryName(directory: string)))
@@ -395,9 +424,11 @@ module BannedRules =
         }
         |> ImmutableArray.CreateRange<DiagnosticAnalyzer>
 
+    let private apiDiagnostics = ConditionalWeakTable<CSharpCompilation, Lazy<ImmutableArray<Diagnostic>>>()
+
     let private checkApi (set: CompilationSet) (plan: ScanPlan) findings =
         let sources = Dictionary<CSharpCompilation, Dictionary<SyntaxTree, FilePlan>>()
-        let options = Dictionary<string list, AnalyzerOptions>()
+        let scanned = HashSet<CSharpCompilation>()
         let analyzers = Dictionary<string list, ImmutableArray<DiagnosticAnalyzer>>()
 
         for source in set.Sources do
@@ -426,21 +457,15 @@ module BannedRules =
                     if projectAnalyzers.IsDefaultOrEmpty then
                         suppression findings project.RelativePath 0
                             (sprintf "no evaluated Analyzer reports RS0030 (%s/%s)" project.Configuration project.Rid)
-                    else
-                        let analyzerOptions =
-                            match options.TryGetValue project.AdditionalFiles with
-                            | true, cached -> cached
-                            | false, _ ->
-                                let files = project.AdditionalFiles |> List.map (fun path -> BannedText(path) :> AdditionalText)
-                                let value = AnalyzerOptions(ImmutableArray.CreateRange files)
-                                options.Add(project.AdditionalFiles, value)
-                                value
-
-                        // The build opts out of generated-code analysis for LoggerMessage's source generator.
-                        // Do not pass that option here: only original Compile trees are reportable, even if
-                        // they have a generated-file name, comment or attribute.
-                        let withAnalyzers = CompilationWithAnalyzers(compilation, projectAnalyzers, analyzerOptions)
-                        for diagnostic in withAnalyzers.GetAnalyzerDiagnosticsAsync().GetAwaiter().GetResult() do
+                    elif scanned.Add compilation then
+                        let diagnostics =
+                            apiDiagnostics.GetValue(compilation, fun _ -> lazy (
+                                let options = AnalyzerOptions(set.AdditionalFiles[compilation])
+                                // The build's path-specific LoggerMessage exemption is unnecessary here:
+                                // only original Compile inputs are reportable.
+                                let withAnalyzers = CompilationWithAnalyzers(compilation, projectAnalyzers, options)
+                                withAnalyzers.GetAnalyzerDiagnosticsAsync().GetAwaiter().GetResult())).Value
+                        for diagnostic in diagnostics do
                             if diagnostic.Id = "AD0001" || diagnostic.Id = "AD0002" then
                                 add findings "SCAN.host" project.RelativePath 0 (diagnostic.GetMessage())
                             elif hasSources && diagnostic.Id = Rs0030 && diagnostic.Location.IsInSource then

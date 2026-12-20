@@ -482,9 +482,9 @@ module Scoped =
               cleanCheck findings.Value && lines = [ 4 ], "use outside the approved binding must fail in the same file")
           "scrape.waiver-slack", lazy (findings.Value |> List.exists (fun f -> f.Rule = "SCRAPE.waiver-slack" && f.Message = "Grown.fs uses System.String.Trim 0 times but waiver records 0"), "zero-count API is slack") ]
 
-    let private seedCase root =
-        let findings = AnalyzerHost.scan root "scrape-guard"
-        let unexpected = findings |> List.filter (fun f -> f.Rule = "SCRAPE.primitive-body" || f.Rule = "SCRAPE.primitive-signature" || f.Rule = "SCAN.host" || f.Rule = "SCAN.compilation-error" || f.Rule = "SCRAPE.unchecked-file")
+    let private seedCase root priorScan =
+        let findings = priorScan |> Option.defaultWith (fun () -> GuardRegistry.scan root "scrape-guard")
+        let unexpected = findings |> List.filter (fun (f: GuardRegistry.GuardFinding) -> f.Rule = "SCRAPE.primitive-body" || f.Rule = "SCRAPE.primitive-signature" || f.Rule = "SCAN.host" || f.Rule = "SCAN.compilation-error" || f.Rule = "SCRAPE.unchecked-file")
         unexpected.IsEmpty, String.Join("; ", unexpected |> List.map _.Message)
 
     let private gitZCase () =
@@ -492,9 +492,9 @@ module Scoped =
         let records = GitZ.records (GitZOutput.fromCapture capture) |> List.map RepoPath.value
         records = ["space file.fs"; "line\nfile.fs"], "NUL records preserve both spaces and newlines in paths"
 
-    let cases (root: string) : (string * Lazy<bool * string>) list =
+    let cases (root: string) priorScan : (string * Lazy<bool * string>) list =
         useCases root @ processCases root @ hashCases root @ primitiveCases root @ docsCases root @ waiverCases root
         @ [ "scrape.use.script", lazy (scriptCase root)
             "scrape.fcs-bind-error", lazy (bindErrorCase root)
-            "scrape.primitive-body-seed", lazy (seedCase root)
+            "scrape.primitive-body-seed", lazy (seedCase root priorScan)
             gitZCaseName, lazy (gitZCase ()) ]

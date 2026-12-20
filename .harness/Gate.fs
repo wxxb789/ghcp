@@ -160,7 +160,7 @@ module Gate =
         else
             Fail, sprintf "dotnet format exited %d" result.ExitCode, Output.failLines (Output.combined result.Stdout result.Stderr)
 
-    let private executeCheck (root: string) (rid: string) (reusePublished: bool) (spec: CheckSpec) (asJson: bool) : CheckOutcome =
+    let private executeCheck (root: string) (rid: string) (reusePublished: bool) (spec: CheckSpec) (asJson: bool) priorScrapeScan : CheckOutcome =
         if not asJson then
             printfn ""
             printfn "== %s" spec.Title
@@ -183,7 +183,7 @@ module Gate =
                 | "format" -> runFormat root
                 | "harness-compile" -> runHarnessCompile root
                 | "self-test" ->
-                    let results = SelfTest.runGuards root
+                    let results = SelfTest.runGuards root priorScrapeScan
                     let failed = results |> List.filter (fun result -> not result.Passed)
 
                     let allLines =
@@ -421,7 +421,12 @@ module Gate =
         | Ok selected ->
             let outcomes =
                 match DotNet.restorePolicyFindings root with
-                | [] -> selected |> List.map (fun spec -> executeCheck root rid reusePublished spec json.IsSome)
+                | [] ->
+                    let mutable priorScrapeScan = None
+                    [ for spec in selected do
+                          let result = executeCheck root rid reusePublished spec json.IsSome priorScrapeScan
+                          if spec.Id = "scrape-guard" && result.Status = Pass then priorScrapeScan <- Some result.Findings
+                          yield result ]
                 | errors ->
                     let findings : GuardRegistry.GuardFinding list =
                         errors |> List.map (fun item ->

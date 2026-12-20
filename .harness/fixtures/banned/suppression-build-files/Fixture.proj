@@ -1,0 +1,5 @@
+<Project>
+  <PropertyGroup Condition="'$(Configuration)' == 'NotABuildConfiguration'">
+    <NoWarn>RS0030</NoWarn>
+  </PropertyGroup>
+</Project>

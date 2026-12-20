@@ -5,9 +5,10 @@
       "binding": "PathText.isUnder",
       "signature": "RepoPath -> RepoPath -> bool",
       "callers": [
+        "AnalyzerHostSupport.captureGeneratedInputs",
         "AnalyzerHostSupport.queryRidNeutralProject",
         "AnalyzerHostSupport.readInputs",
-        "EgressGuard.scan",
+        "EgressGuard.scanMatrix",
         "LockfileGuard.isDirectoryApplyingToCodec",
         "RestorePolicy.under",
         "ScrapeRules.filesAndUses",
@@ -107,6 +108,7 @@
       "binding": "MsBuildList.items",
       "signature": "ParsedText -> string list",
       "callers": [
+        "AnalyzerHostSupport.evaluatedBannedSuppressions",
         "AnalyzerHostSupport.queryFSharpProject",
         "BannedRules.checkSuppressions",
         "LockfileGuard.canTestSdkAppend",

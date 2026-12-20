@@ -20,6 +20,9 @@ module TrustRules =
     let private HttpClientSetupPath = "src/Ghcp/Features/UpstreamDispatch/CopilotHttpClientSetup.cs"
 
     [<Literal>]
+    let private TrustDecisionTestsPath = "tests/Ghcp.CodecTests/UpstreamTrustDecisionTests.cs"
+
+    [<Literal>]
     let private X509 = "System.Security.Cryptography.X509Certificates"
 
     [<Literal>]
@@ -374,7 +377,7 @@ module TrustRules =
         // The validator selects only custom roots; the narrowly scoped test setup exercises policy cloning.
         let path = source.File.RelativePath
 
-        if path <> TrustAnchorsPath && path <> "tests/Ghcp.CodecTests/UpstreamTrustDecisionTests.cs" then
+        if path <> TrustAnchorsPath && path <> TrustDecisionTestsPath then
             false
         else
             match source.SemanticModel.GetEnclosingSymbol(operation.Syntax.SpanStart) with
@@ -387,6 +390,52 @@ module TrustRules =
                 | Some forms -> forms |> List.exists (fun form -> SyntaxFactory.AreEquivalent(operation.Syntax, form))
                 | None -> false
             | _ -> false
+
+    let private policyOidObservation =
+        parseStatement "PolicyApplicationOids = [.. ChainPolicy.ApplicationPolicy.Cast<Oid>().Select(oid => oid.Value)];"
+
+    let private isAllowedPolicyObservation (source: ScanSource) (operation: IOperation) =
+        source.File.RelativePath = TrustDecisionTestsPath
+        && (match source.SemanticModel.GetEnclosingSymbol(operation.Syntax.SpanStart) with
+            | :? IMethodSymbol as method ->
+                method.Name = "Dispose" && method.IsOverride
+                && method.ContainingType.Name = "ObservedChain"
+                && namedType "Ghcp.CodecTests" "UpstreamTrustDecisionTests" method.ContainingType.ContainingType
+                && (nearestStatement operation.Syntax
+                    |> Option.exists (fun statement -> SyntaxFactory.AreEquivalent(statement, policyOidObservation)))
+            | _ -> false)
+
+    let private consumesPolicyCollection isReceiver (consumer: IOperation) =
+        let checkedMutation instance name =
+            isReceiver instance && collectionMutationNames.Contains name && Option.isSome (policyCollection instance)
+
+        match consumer with
+        | :? IInvocationOperation as invocation -> checkedMutation invocation.Instance invocation.TargetMethod.Name
+        | :? IMethodReferenceOperation as method -> checkedMutation method.Instance method.Method.Name
+        | :? IPropertyReferenceOperation as access when isReceiver access.Instance ->
+            let property = access.Property
+            let owner = property.ContainingType
+
+            // Indexer writes have their own check; these BCL getters do not expose the collection itself.
+            (property.IsIndexer && Option.isSome (policyCollection access.Instance))
+            || (property.Name = "Count"
+                && (namedType "System.Security.Cryptography" "OidCollection" owner
+                    || namedType "System.Collections" "CollectionBase" owner
+                    || namedType "System.Collections" "ICollection" owner))
+        | :? INameOfOperation -> true
+        | _ -> false
+
+    // Check the collection at its source, before an alias can hide it from the mutation checks.
+    let rec private isNonEscapingPolicyCollectionUse (value: IOperation) =
+        match value.Parent with
+        | :? IConversionOperation as conversion when conversion.Conversion.IsReference || conversion.Conversion.IsIdentity ->
+            isNonEscapingPolicyCollectionUse conversion
+        | :? IParenthesizedOperation as parenthesized -> isNonEscapingPolicyCollectionUse parenthesized
+        | :? IConditionalAccessOperation as conditional when obj.ReferenceEquals(conditional.WhenNotNull, value) ->
+            isNonEscapingPolicyCollectionUse conditional
+        | :? IConditionalAccessOperation as conditional ->
+            consumesPolicyCollection (fun receiver -> unwrap receiver :? IConditionalAccessInstanceOperation) conditional.WhenNotNull
+        | consumer -> consumesPolicyCollection (fun receiver -> obj.ReferenceEquals(receiver, value)) consumer
 
     let private checkOperations (source: ScanSource) (snapshot: HashSet<TextSpan> option) report =
         let isSource = source.File.Area = "src"
@@ -465,6 +514,11 @@ module TrustRules =
                         "TRUST.create-client-constant"
                         operation
                         "IHttpClientFactory.CreateClient must be called directly with a name from a const field of CopilotHttpClientSetup"
+            | :? IPropertyReferenceOperation as property ->
+                match policyCollection property with
+                | Some name when not (isNonEscapingPolicyCollectionUse operation || isAllowedPolicyObservation source operation) ->
+                    reportOperation "TRUST.banned-store-access" operation (sprintf "mutable chain-policy collection '%s' must not escape" name)
+                | _ -> ()
             | :? IAssignmentOperation as assignment when not (isAllowedPolicyOperation source operation) ->
                 visitChainPolicyTargets reportPolicyAssignment assignment.Target
             | _ -> ()

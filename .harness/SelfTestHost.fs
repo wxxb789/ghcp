@@ -48,7 +48,7 @@ module SelfTestHost =
               RelativePath = "src/Ghcp/Ghcp.csproj"
               Configuration = "Debug"; Rid = ""
               Properties = Map.ofList [ "RoslynTargetsPath", roslyn + string Path.DirectorySeparatorChar; "NETCoreSdkVersion", "11.0.101" ]
-              CompileFiles = []; ProjectReferences = []; References = []; Analyzers = []; AdditionalFiles = []; EditorConfigFiles = [] }
+              CompileFiles = []; ProjectReferences = []; References = []; Analyzers = []; AdditionalFiles = []; EditorConfigFiles = []; Snapshots = Map.empty }
         let host : HostIdentity =
             { Roslyn = "1.2.3"; RoslynPath = Path.Combine(roslyn, "bincore", "Microsoft.CodeAnalysis.dll")
               RoslynCSharp = "1.2.3"; RoslynCSharpPath = Path.Combine(roslyn, "bincore", "Microsoft.CodeAnalysis.CSharp.dll")
@@ -92,7 +92,8 @@ module SelfTestHost =
         File.WriteAllText(path, "module UncheckedProbe\nlet value = 1\n")
 
         try
-            let findings = AnalyzerHost.scan root "scrape-guard"
+            let files = AnalyzerHostSupport.ensureFiles root "scrape-guard" |> List.filter (fun file -> file.RelativePath = relative)
+            let findings = AnalyzerHost.checkFSharpInputs root files []
             findingAt "SCRAPE.unchecked-file" relative findings, formatFindings findings
         finally
             File.Delete path
@@ -101,29 +102,31 @@ module SelfTestHost =
         inTemporaryDirectory (fun directory ->
             let probe = Path.Combine(directory, "ReleaseOnly.fs")
             let targets = Path.Combine(directory, "ReleaseOnly.targets")
-            let report = Path.Combine(directory, "findings.json")
             File.WriteAllText(probe, "module ReleaseOnly\nlet value = 1\n")
             let document =
                 sprintf """<Project><ItemGroup Condition="'$(MSBuildProjectName)' == 'Ghcp.Harness' And '$(Configuration)' == 'Release'"><Compile Include="%s" /></ItemGroup></Project>"""
                     (System.Security.SecurityElement.Escape probe)
             File.WriteAllText(targets, document)
-            // Import into the real project's Release evaluation without changing workspace files.
-            let environment = ("CustomAfterMicrosoftCommonTargets", Some targets) :: DotNet.environment
-            let config = DotNet.activeRestoreConfigFile () |> Option.toList |> List.collect (fun path -> [ "--configfile"; path ])
-            let result = Proc.runCapture root environment (Some(TimeSpan.FromMinutes 5.0)) "dotnet"
-                             ([ "fsi"; "build.fsx"; "scrape-guard"; "--json"; report ] @ config)
-            if result.ExitCode <> 1 || not (File.Exists report) then
-                false, sprintf "exit=%d: %s" result.ExitCode (Output.combined result.Stdout result.Stderr)
-            else
-                use stream = File.OpenRead report
-                use json = JsonDocument.Parse stream
+            let project = AnalyzerHostSupport.HarnessProject
+            let globals = [ ("CustomAfterMicrosoftCommonTargets", targets) ]
+            let query configuration = AnalyzerHostSupport.queryFSharpProject root project configuration globals
+            match query "Debug", query "Release" with
+            | Ok debug, Ok release ->
+                let inputFiles =
+                    AnalyzerHostSupport.ensureFiles root "scrape-guard"
+                    |> List.filter (fun file -> List.contains file.FullPath release.CompileFiles)
+                let sdkFiles : HostFilePlan list =
+                    release.SdkGeneratedFiles |> List.map (fun path ->
+                        { FullPath = path; RelativePath = AnalyzerHostSupport.relativePath root path
+                          Kind = "fs"; Area = ""; Owner = None; IsPlatformFile = false })
+                let findings = AnalyzerHost.checkFSharpInputs root (inputFiles @ sdkFiles) [ release ]
                 let matched =
-                    json.RootElement.GetProperty("findings").EnumerateArray()
-                    |> Seq.exists (fun finding ->
-                        finding.GetProperty("rule").GetString() = "SCRAPE.unchecked-file"
-                        && finding.GetProperty("path").GetString() = ".harness/Ghcp.Harness.fsproj"
-                        && finding.GetProperty("message").GetString() = "FCS input is not an enumerated F# source: " + probe)
-                matched, if matched then "a Release-only external Compile item failed closed" else File.ReadAllText report)
+                    not (List.contains probe debug.CompileFiles)
+                    && (findings |> List.exists (fun finding ->
+                        finding.Rule = "SCRAPE.unchecked-file" && finding.Path = project
+                        && finding.Message = "FCS input is not an enumerated F# source: " + probe))
+                matched, formatFindings findings
+            | Error message, _ | _, Error message -> false, message)
 
     let private checkEvaluatedInputs root =
         inTemporaryDirectory (fun directory ->
@@ -147,8 +150,8 @@ module SelfTestHost =
             let reference = Path.GetFullPath(Path.Combine(directory, "Dependency", "Dependency.csproj"))
             let matrix =
                 [ for configuration, rid in AnalyzerHostSupport.tier1Matrix do
-                      match AnalyzerHostSupport.evaluateSuppressionProperties directory relative configuration rid with
-                      | Ok value when value.GetProperty("NoWarn").GetString() = "RS0030" -> yield configuration, rid
+                      match AnalyzerHostSupport.evaluatedBannedSuppressions directory relative configuration rid with
+                      | Ok (_ :: _) -> yield configuration, rid
                       | Ok _ -> ()
                       | Error message -> failwith message ]
             match AnalyzerHostSupport.queryProject directory "Release" "" full with

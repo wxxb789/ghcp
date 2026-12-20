@@ -62,14 +62,11 @@ module AnalyzerHost =
             else
                 Error(sprintf "RoslynTargetsPath %s does not belong to SDK %s" roslynTargets version)
 
-    let writeLoader root sdkDirectory assetsPath framework =
+    let writeLoader root sdkDirectory runtimeDirectory assetsPath framework =
         let roslynCore = Path.Combine(sdkDirectory, "Roslyn", "bincore", "Microsoft.CodeAnalysis.dll")
         let roslynCSharp = Path.Combine(sdkDirectory, "Roslyn", "bincore", "Microsoft.CodeAnalysis.CSharp.dll")
         let fcsPath = Path.Combine(sdkDirectory, "FSharp", "FSharp.Compiler.Service.dll")
-        use fsiRuntime = JsonDocument.Parse(File.ReadAllText(Path.Combine(sdkDirectory, "FSharp", "fsi.runtimeconfig.json")))
-        let runtimeVersion = fsiRuntime.RootElement.GetProperty("runtimeOptions").GetProperty("framework").GetProperty("version").GetString()
-        let shared = sdkDirectory |> Repo.parentDirectory |> Repo.parentDirectory
-        let loggingPath = Path.Combine(shared, "shared", "Microsoft.NETCore.App", runtimeVersion, "Microsoft.Extensions.Logging.Abstractions.dll")
+        let loggingPath = Path.Combine(runtimeDirectory, "Microsoft.Extensions.Logging.Abstractions.dll")
         for path in [ roslynCore; roslynCSharp; fcsPath; loggingPath ] do
             if not (File.Exists path) then failwithf "SDK assembly is missing: %s" path
         let packages = packageAssemblies assetsPath framework
@@ -156,6 +153,9 @@ module AnalyzerHost =
                 writeStrings writer "analyzers" project.Analyzers
                 writeStrings writer "additionalFiles" project.AdditionalFiles
                 writeStrings writer "editorConfigFiles" project.EditorConfigFiles
+                writer.WriteStartObject("snapshots")
+                for KeyValue(path, source) in project.Snapshots do writer.WriteString(path, source)
+                writer.WriteEndObject()
                 writer.WriteEndObject()
             writer.WriteEndArray()
             writer.WriteStartArray("files")
@@ -223,7 +223,11 @@ module AnalyzerHost =
     let private servers = Dictionary<string, Server>(pathComparer)
 
     let private serverOutput (child: Proc.ChildProcess) =
-        if File.Exists child.LogPath then File.ReadAllText child.LogPath else ""
+        if File.Exists child.LogPath then
+            use stream = new FileStream(child.LogPath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite)
+            use reader = new StreamReader(stream)
+            reader.ReadToEnd()
+        else ""
 
     let private stopServer root =
         match servers.TryGetValue root with
@@ -252,7 +256,13 @@ module AnalyzerHost =
         let mutable child = None
         try
             let loaderPath = Path.Combine(directory, "loader.fsx")
-            let loader, references = writeLoader root sdk assets framework
+            let probe = Path.Combine(directory, "runtime.fsx")
+            File.WriteAllText(probe, "System.Console.WriteLine(System.Runtime.InteropServices.RuntimeEnvironment.GetRuntimeDirectory())\n")
+            let runtime = Proc.runCapture root DotNet.environment (Some(TimeSpan.FromMinutes 1.0)) "dotnet" [ "fsi"; "--quiet"; probe ]
+            if runtime.ExitCode <> 0 || runtime.Truncated then
+                failwithf "could not identify FSI runtime (exit %d): %s" runtime.ExitCode runtime.Stderr
+            let runtimeDirectory = Output.nonEmptyLines runtime.Stdout |> Array.exactlyOne
+            let loader, references = writeLoader root sdk runtimeDirectory assets framework
             File.WriteAllText(loaderPath, loader)
             let proc = Proc.startBackgroundLogged root "analyzer-host" DotNet.environment "dotnet"
                            [ "fsi"; "--quiet"; loaderPath; "--server"; directory; pipeName ]
@@ -344,11 +354,19 @@ module AnalyzerHost =
 
     let private collectProjects root fixtureMode guard (initial: string list) =
         let findings = ResizeArray<HostFinding>()
+        let suppressions = ResizeArray<HostFinding>()
         let projects = ResizeArray<ProjectQuery>()
         let matrix =
             if fixtureMode then [ ("Debug", "") ]
             elif isBanned guard then MsBuild.securityMatrix
             else [ "Debug", ""; "Release", "" ] @ tier1Matrix
+        // Parallelize independent projects. Cells of one project may write the same SDK-generated
+        // paths, so snapshot them in order; only the subsequent DFS orders compilation references.
+        initial
+        |> parallelMap (fun path ->
+            for configuration, rid in matrix do
+                queryProject root configuration rid path |> ignore)
+        |> ignore
         for configuration, rid in matrix do
             let complete = HashSet<string>(pathComparer)
             let active = HashSet<string>(pathComparer)
@@ -366,6 +384,10 @@ module AnalyzerHost =
                         match queryProject root configuration rid path with
                         | Error message -> findings.Add(finding "SCAN.host" relative message)
                         | Ok project ->
+                            if isBanned guard && not fixtureMode then
+                                match evaluatedBannedSuppressions root relative configuration rid with
+                                | Ok hits -> suppressions.AddRange hits
+                                | Error message -> findings.Add(finding "SCAN.host" relative message)
                             for reference in project.ProjectReferences do visit reference
                             for _, projectReference, sourceTarget, _ in project.References do
                                 if sourceTarget = "ProjectReference" then projectReference |> Option.iter visit
@@ -373,7 +395,7 @@ module AnalyzerHost =
                     active.Remove path |> ignore
                     complete.Add path |> ignore
             for fullPath in initial do visit fullPath
-        List.ofSeq projects, List.ofSeq findings |> List.distinct
+        List.ofSeq projects, List.ofSeq findings |> List.distinct, List.ofSeq suppressions
 
     let private owningRepo (scanRoot: string) =
         let hasHarness root = File.Exists(Path.Combine(root, AnalyzersProject))
@@ -406,7 +428,7 @@ module AnalyzerHost =
                     match sdkDirectory roslynPath sdkVersion with
                     | Error message -> [ finding "SCAN.sdk-mismatch" AnalyzersProject message ], None
                     | Ok sdk ->
-                        let projects, queryFindings = collectProjects repoRoot fixtureMode guard (roots |> List.map (fun node -> node.FullPath))
+                        let projects, queryFindings, suppressions = collectProjects repoRoot fixtureMode guard (roots |> List.map (fun node -> node.FullPath))
                         let findings = ResizeArray<HostFinding>(queryFindings)
                         if guard = "scan-host" && roots.IsEmpty then
                             findings.Add(finding "SCAN.host" "src/Ghcp" "no project is available for the host scan")
@@ -425,7 +447,7 @@ module AnalyzerHost =
                             [ if isScrapeGuard guard then
                                   for project in [ HarnessProject; AnalyzersProject ] do
                                       for configuration in [ "Debug"; "Release" ] do
-                                          match queryFSharpProject repoRoot project configuration with
+                                          match queryFSharpProject repoRoot project configuration [] with
                                           | Ok query -> yield query
                                           | Error message -> findings.Add(finding "SCAN.host" project message) ]
                             |> List.distinct
@@ -445,18 +467,33 @@ module AnalyzerHost =
                                     (if fixtureMode then scrapeManifests else scrapeManifests |> List.map (fun path -> ".harness/" + path))
                                 |> Map.toList |> List.map (fun (path, contents) -> Path.GetFileName path, contents) |> Map.ofList
                             else Map.empty
-                        if findings.Count > 0 then List.ofSeq findings, None
+                        if findings.Count > 0 then List.ofSeq findings @ suppressions, None
                         else
                             let server = getServer repoRoot sdk assets framework
                             let plan = writePlanJson repoRoot scanRoot guard fixtureMode projects files
                                            bannedBase scrapeBase fsProjects selfTestCases server.LoaderPath server.LoaderReferences
                             match runServerRequest repoRoot server plan with
-                            | Error failures -> failures, None
+                            | Error failures -> failures @ suppressions, None
                             | Ok(rules, identity) ->
                                 let sdkFindings = checkSdk AnalyzersProject roslynPath sdkVersion identity
                                 let projectFindings = projects |> List.collect (fun project -> checkHostIdentity repoRoot (Some project) identity)
-                                (sdkFindings @ projectFindings @ rules |> List.distinct), Some identity
+                                (sdkFindings @ projectFindings @ suppressions @ rules |> List.distinct), Some identity
         with ex -> [ hostFinding ex.Message ], None
+
+    /// Exercise the same membership check as the scrape guard, without type-checking unrelated
+    /// projects or starting a second FSI host for an isolated probe.
+    let checkFSharpInputs root files projects =
+        match analyzerSdk root with
+        | Error message -> [ hostFinding message ]
+        | Ok(roslyn, version, assets, framework) ->
+            match sdkDirectory roslyn version with
+            | Error message -> [ hostFinding message ]
+            | Ok sdk ->
+                let server = getServer root sdk assets framework
+                let plan = writePlanJson root root "scrape-inputs" false [] files Map.empty Map.empty projects [] server.LoaderPath server.LoaderReferences
+                match runServerRequest root server plan with
+                | Ok(findings, identity) -> checkSdk AnalyzersProject roslyn version identity @ findings
+                | Error findings -> findings
 
     let private runScanWithIdentity (root: string) (guard: string) =
         try
@@ -477,17 +514,23 @@ module AnalyzerHost =
 
     let checkParityComments root inputPath outputPath =
         File.Delete outputPath
-        match analyzerSdk root with
-        | Error message -> Error message
-        | Ok(roslyn, version, assets, framework) ->
-            match sdkDirectory roslyn version with
+        try
+            match analyzerSdk root with
             | Error message -> Error message
-            | Ok sdk ->
-                let server = getServer root sdk assets framework
-                let result = Proc.runCapture root DotNet.environment (Some(TimeSpan.FromMinutes 2.0)) "dotnet"
-                                 [ "fsi"; "--quiet"; server.LoaderPath; "--parity-comments"; inputPath; outputPath ]
-                if result.ExitCode = 0 && File.Exists outputPath then Ok()
-                else Error(sprintf "analyzer parity host exited %d: %s" result.ExitCode (Output.combined result.Stdout result.Stderr))
+            | Ok(roslyn, version, assets, framework) ->
+                match sdkDirectory roslyn version with
+                | Error message -> Error message
+                | Ok sdk ->
+                    let server = getServer root sdk assets framework
+                    let _, status = request server (fun writer ->
+                        writer.Write 3
+                        writer.Write (inputPath: string)
+                        writer.Write (outputPath: string))
+                    if status = 0 && File.Exists outputPath then Ok()
+                    else Error(sprintf "analyzer parity host exited %d: %s" status (serverOutput server.Child))
+        with ex ->
+            stopServer root
+            Error ex.Message
 
     let private readLoadOrder root (scriptFile: Server -> string) =
         try

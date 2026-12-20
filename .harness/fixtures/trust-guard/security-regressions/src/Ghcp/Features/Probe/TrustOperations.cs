@@ -28,6 +28,15 @@ internal static class TrustOperations
     internal static System.Func<string, HttpClient> ClientMethod(IHttpClientFactory factory) => factory.CreateClient;
     internal static void CollectionIndexer(X509ChainPolicy policy, X509Certificate2 certificate) => ((System.Collections.IList)policy.CustomTrustStore)[0] = certificate;
 
+    internal static void CollectionAlias(X509ChainPolicy policy)
+    {
+        var certificates = policy.CustomTrustStore;
+        certificates.Clear();
+    }
+
+    internal static object? EscapePolicyCollection(X509ChainPolicy? policy) => policy?.ExtraStore;
+    internal static int ReadPolicyCollection(X509ChainPolicy policy) => policy.ApplicationPolicy.Count;
+
     private sealed class LocalClientFactory
     {
         internal string CreateClient(string name) => name;
