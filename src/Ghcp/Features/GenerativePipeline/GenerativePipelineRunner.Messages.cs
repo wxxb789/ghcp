@@ -11,7 +11,6 @@ using Ghcp.Kernel.Conversation;
 using Ghcp.Kernel.JsonRewrite;
 using Ghcp.Kernel.ProxyErrors;
 using Ghcp.Kernel.Sse;
-using Ghcp.Kernel.Wire;
 using Microsoft.Extensions.Primitives;
 using SelectedWire = Ghcp.Features.WireSelection.WireSelection;
 
@@ -24,26 +23,17 @@ public sealed partial class GenerativePipelineRunner
         RequestBufferLease lease,
         CancellationToken cancellationToken)
     {
-        SelectedWire selection = default;
-        ModelResolutionResult? resolution = null;
-        ModelProfile? profile = null;
         ReadOnlyMemory<byte> requestBody = lease.Memory;
-        AnthropicMessagesValidationResult validation = MessagesClient.Validate(
-            requestBody,
-            context.Request.ContentType,
-            (model, routingFacts) =>
-            {
-                resolution = _modelResolver.Resolve(model, ModelResolutionScope.Messages);
-                profile = new ModelProfile(resolution.Model, resolution.Reason);
-                selection = WireSelector.Select(MessagesClient.Protocol, routingFacts, profile);
-                return selection.Decision is { Tier: PassthroughTier.Translated, Wire: UpstreamWire.CopilotChat };
-            });
+        AnthropicMessagesValidationResult validation = MessagesClient.Validate(requestBody, context.Request.ContentType);
         if (validation.Error is { } error)
         {
             throw new ProxyErrorException(error);
         }
 
         AnthropicMessagesRequestFacts facts = validation.Facts!;
+        ModelResolutionResult resolution = _modelResolver.Resolve(facts.Model, ModelResolutionScope.Messages);
+        var profile = new ModelProfile(resolution.Model, resolution.Reason);
+        SelectedWire selection = WireSelector.Select(MessagesClient.Protocol, facts.GenericFacts, profile);
         if (selection.Rejection is { } rejection)
         {
             throw new ProxyErrorException(rejection);
@@ -52,8 +42,15 @@ public sealed partial class GenerativePipelineRunner
         CopilotRequestContext clientContext = CopilotRequestContext.Read(context.Request.Headers);
         if (selection.Decision.Tier == PassthroughTier.Translated)
         {
-            ConversationRequest request = MessagesClient.Decode(lease, facts, resolution!.ResolvedModel, clientContext);
-            return await ExecuteTranslatedMessagesAsync(context.Response, request, selection, cancellationToken);
+            ConversationRequest request = MessagesClient.Decode(lease, facts, resolution.ResolvedModel, clientContext);
+            try
+            {
+                return await ExecuteTranslatedMessagesAsync(context.Response, request, selection, cancellationToken);
+            }
+            catch (ConversationTranslationException exception)
+            {
+                throw new ProxyErrorException(MessagesClient.MapTranslationFailure(exception));
+            }
         }
 
         string? betaHeader = context.Request.Headers.TryGetValue("anthropic-beta", out StringValues betaValues)
@@ -61,8 +58,8 @@ public sealed partial class GenerativePipelineRunner
             : null;
         CopilotMessagesPatchPlan plan = MessagesWire.BuildPassthrough(
             facts,
-            resolution!,
-            profile!,
+            resolution,
+            profile,
             clientContext,
             betaHeader);
         LogPlanWarnings(plan);

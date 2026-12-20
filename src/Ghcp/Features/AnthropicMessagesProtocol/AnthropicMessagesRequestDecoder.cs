@@ -12,6 +12,29 @@ public static partial class AnthropicMessagesRequestDecoder
 {
     internal static IReadOnlyList<AnthropicRequestField> KnownFields => Enum.GetValues<AnthropicRequestField>();
 
+    internal static IReadOnlySet<AnthropicRequestField> MappedFields { get; } = new HashSet<AnthropicRequestField>
+    {
+        AnthropicRequestField.Model,
+        AnthropicRequestField.Messages,
+        AnthropicRequestField.System,
+        AnthropicRequestField.MaxOutputTokens,
+        AnthropicRequestField.StopSequences,
+        AnthropicRequestField.Streaming,
+        AnthropicRequestField.Temperature,
+        AnthropicRequestField.TopP,
+        AnthropicRequestField.TopK,
+        AnthropicRequestField.UserId,
+        AnthropicRequestField.FunctionTool,
+        AnthropicRequestField.ToolChoice,
+        AnthropicRequestField.ReasoningMode,
+        AnthropicRequestField.ReasoningBudget,
+        AnthropicRequestField.ReasoningEffort,
+        AnthropicRequestField.Text,
+        AnthropicRequestField.Image,
+        AnthropicRequestField.ToolCall,
+        AnthropicRequestField.ToolResult,
+    };
+
     public static ConversationRequest Decode(
         RequestBufferLease lease,
         AnthropicMessagesRequestFacts facts,
@@ -213,6 +236,7 @@ public static partial class AnthropicMessagesRequestDecoder
                 ConversationText name = default;
                 ConversationText? description = null;
                 ConversationJson schema = default;
+                bool? strict = null;
                 while (ReadProperty() is { } property)
                 {
                     switch (property)
@@ -229,6 +253,9 @@ public static partial class AnthropicMessagesRequestDecoder
                         case "input_schema":
                             schema = ReadRaw();
                             break;
+                        case "strict" when _reader.TokenType is JsonTokenType.True or JsonTokenType.False:
+                            strict = _reader.GetBoolean();
+                            break;
                         default:
                             ReadExtension("tools[*]." + property);
                             break;
@@ -238,7 +265,7 @@ public static partial class AnthropicMessagesRequestDecoder
                 tools.Add(type is { } tag && tag.Decode() != "custom"
                     ? new ConversationToolDeclaration.BuiltinTool(tag,
                         _source.Slice(start, (int)_reader.BytesConsumed - start), ClientProtocol.AnthropicMessages)
-                    : new ConversationToolDeclaration.FunctionTool(name, description, schema));
+                    : new ConversationToolDeclaration.FunctionTool(name, description, schema, strict));
             }
 
             return tools.ToArray();
@@ -255,6 +282,7 @@ public static partial class AnthropicMessagesRequestDecoder
                 _ => throw new JsonException("Unexpected Messages tool choice."),
             };
             ConversationText? name = null;
+            bool? parallel = null;
             while (ReadProperty() is { } property)
             {
                 switch (property)
@@ -264,13 +292,16 @@ public static partial class AnthropicMessagesRequestDecoder
                     case "name" when kind == ConversationToolChoiceKind.Named:
                         name = ReadText();
                         break;
+                    case "disable_parallel_tool_use" when _reader.TokenType is JsonTokenType.True or JsonTokenType.False:
+                        parallel = !_reader.GetBoolean();
+                        break;
                     default:
                         ReadExtension("tool_choice." + property);
                         break;
                 }
             }
 
-            return new ConversationToolChoice(kind, name);
+            return new ConversationToolChoice(kind, name, parallel);
         }
 
         private (ConversationReasoningMode, double?) ReadThinking(JsonRewriteNode validated)
@@ -404,9 +435,12 @@ public static partial class AnthropicMessagesRequestDecoder
         private ConversationJson ReadExtension(string path)
         {
             ConversationJson value = ReadRaw();
-            (_extensions ??= []).Add(new ConversationExtension(ClientProtocol.AnthropicMessages, path, value));
+            AddExtension(path, value);
             return value;
         }
+
+        private void AddExtension(string path, ConversationJson value) =>
+            (_extensions ??= []).Add(new ConversationExtension(ClientProtocol.AnthropicMessages, path, value));
 
         private string? ReadProperty()
         {

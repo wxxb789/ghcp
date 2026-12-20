@@ -75,7 +75,7 @@ public static partial class AnthropicMessagesRequestDecoder
                         (imageMediaType, imageData) = ReadImageSource(path);
                         break;
                     case "source" when type == "document":
-                        (source, documentText, documentRef) = ReadDocumentSource();
+                        (source, documentText, documentRef) = ReadDocumentSource(path);
                         break;
                     case "source" when type == "search_result":
                         source = ReadText();
@@ -128,7 +128,7 @@ public static partial class AnthropicMessagesRequestDecoder
                         definition = ReadRaw();
                         break;
                     case "cache_control":
-                        cacheHint = ReadExtension(path + ".cache_control");
+                        cacheHint = ReadRaw();
                         break;
                     default:
                         ReadExtension(path + "." + property);
@@ -174,10 +174,10 @@ public static partial class AnthropicMessagesRequestDecoder
                         text = stripMarkers ? ReadPromptText() : ReadText();
                         break;
                     case "cache_control":
-                        cacheHint = ReadExtension(path + ".cache_control");
+                        cacheHint = ReadRaw();
                         break;
                     case "citations":
-                        citations = ReadExtension(path + ".citations");
+                        citations = ReadRaw();
                         break;
                     default:
                         ReadExtension(path + "." + property);
@@ -213,7 +213,7 @@ public static partial class AnthropicMessagesRequestDecoder
             return (mediaType, data);
         }
 
-        private (ConversationText Type, ConversationText? Text, ConversationText? Reference) ReadDocumentSource()
+        private (ConversationText Type, ConversationText? Text, ConversationText? Reference) ReadDocumentSource(string path)
         {
             ConversationText? sourceType = null;
             ConversationText? data = null;
@@ -248,7 +248,7 @@ public static partial class AnthropicMessagesRequestDecoder
                         mediaType = ReadText();
                         break;
                     default:
-                        _reader.Skip();
+                        ReadExtension(path + ".source." + property);
                         break;
                 }
             }
@@ -302,7 +302,22 @@ public static partial class AnthropicMessagesRequestDecoder
             string contentPath = path + ".content[*]";
             while (_reader.Read() && _reader.TokenType != JsonTokenType.EndArray)
             {
-                values.Add(ReadTextBlock(contentPath, stripMarkers: false, out _, out _));
+                ConversationText value = ReadTextBlock(
+                    contentPath,
+                    stripMarkers: false,
+                    out ConversationJson? cacheHint,
+                    out ConversationJson? citations);
+                if (cacheHint is { } hint)
+                {
+                    AddExtension(contentPath + ".cache_control", hint);
+                }
+
+                if (citations is { } citation)
+                {
+                    AddExtension(contentPath + ".citations", citation);
+                }
+
+                values.Add(value);
             }
 
             return values.ToArray();

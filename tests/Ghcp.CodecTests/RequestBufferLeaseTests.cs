@@ -71,6 +71,26 @@ public sealed class RequestBufferLeaseTests
     }
 
     [Test, Timeout(10_000)]
+    public async Task PreviouslyObtainedMemoryViewFailsSpanAccessAfterRelease(CancellationToken ct)
+    {
+        using RequestBufferLease lease = await RentAsync("{\"nested\":[1,null]}"u8.ToArray(), ct);
+        ConversationJson source = lease.Borrow();
+        ConversationJson nested = ReadRaw(source);
+        ReadOnlyMemory<byte> borrowed = lease.Memory;
+        ReadOnlyMemory<byte> slice = nested.Memory;
+        ReadOnlyMemory<byte> nestedSlice = nested.Memory.Slice(1, 6);
+        await Assert.That(Encoding.UTF8.GetString(slice.Span)).IsEqualTo("{\"nested\":[1,null]}");
+
+        void ReadSpan(ReadOnlyMemory<byte> memory) => _ = memory.Span;
+
+        lease.Dispose();
+
+        await Assert.That(() => ReadSpan(borrowed)).Throws<ObjectDisposedException>();
+        await Assert.That(() => ReadSpan(slice)).Throws<ObjectDisposedException>();
+        await Assert.That(() => ReadSpan(nestedSlice)).Throws<ObjectDisposedException>();
+    }
+
+    [Test, Timeout(10_000)]
     public async Task LinearizesRequestAcrossPipeSegments(CancellationToken ct)
     {
         string text = new string('x', 16384) + "α😀end";

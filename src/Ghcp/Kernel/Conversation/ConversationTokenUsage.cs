@@ -7,4 +7,8 @@ public readonly record struct ConversationTokenUsage(
     double? CacheReadInputTokens = null,
     double? CacheCreationInputTokens = null,
     double? ReasoningTokens = null,
-    double? TotalTokens = null);
+    double? TotalTokens = null)
+{
+    /// <summary>Whether the wire reported a cache-read field, distinguishing an explicit null from absence.</summary>
+    public bool CacheReadInputTokensPresent { get; init; }
+}

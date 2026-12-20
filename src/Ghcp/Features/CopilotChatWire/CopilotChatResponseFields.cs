@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Unicode;
 using Ghcp.Kernel.Conversation;
 
 namespace Ghcp.Features.CopilotChatWire;
@@ -11,6 +12,11 @@ internal static class CopilotChatResponseFields
 
     public static ChatResponseEnvelope ReadEnvelope(ConversationJson body)
     {
+        if (!Utf8.IsValid(body.Span))
+        {
+            throw new JsonException("Invalid UTF-8 in upstream Chat response.");
+        }
+
         var reader = new Utf8JsonReader(body.Span);
         Require(reader.Read() && reader.TokenType == JsonTokenType.StartObject);
 
@@ -132,6 +138,7 @@ internal static class CopilotChatResponseFields
         double? prompt = null;
         double? completion = null;
         double? cached = null;
+        bool cachedPresent = false;
         while (reader.Read() && reader.TokenType == JsonTokenType.PropertyName)
         {
             if (reader.ValueTextEquals("prompt_tokens"u8))
@@ -147,7 +154,7 @@ internal static class CopilotChatResponseFields
             else if (reader.ValueTextEquals("prompt_tokens_details"u8))
             {
                 reader.Read();
-                cached = ReadCachedTokens(ref reader);
+                (cachedPresent, cached) = ReadCachedTokens(ref reader);
             }
             else
             {
@@ -155,23 +162,28 @@ internal static class CopilotChatResponseFields
             }
         }
 
-        return new ConversationTokenUsage((prompt ?? 0) - (cached ?? 0), completion, cached);
+        return new ConversationTokenUsage((prompt ?? 0) - (cached ?? 0), completion, cached)
+        {
+            CacheReadInputTokensPresent = cachedPresent,
+        };
     }
 
-    private static double? ReadCachedTokens(ref Utf8JsonReader reader)
+    private static (bool Present, double? Value) ReadCachedTokens(ref Utf8JsonReader reader)
     {
         if (reader.TokenType == JsonTokenType.Null)
         {
-            return null;
+            return (false, null);
         }
 
         Require(reader.TokenType == JsonTokenType.StartObject);
+        bool present = false;
         double? cached = null;
         while (reader.Read() && reader.TokenType == JsonTokenType.PropertyName)
         {
             if (reader.ValueTextEquals("cached_tokens"u8))
             {
                 reader.Read();
+                present = true;
                 cached = ReadNumber(ref reader);
             }
             else
@@ -180,7 +192,7 @@ internal static class CopilotChatResponseFields
             }
         }
 
-        return cached;
+        return (present, cached);
     }
 
     private static double? ReadNumber(ref Utf8JsonReader reader)

@@ -163,11 +163,10 @@ public sealed class AnthropicMessagesRequestFacts
     internal static AnthropicMessagesRequestFacts Create(
         ReadOnlyMemory<byte> body,
         JsonRewriteNode root,
-        bool hadBom,
-        RequestFacts genericFacts,
-        string? routedModel)
+        bool hadBom)
     {
-        string model = routedModel ?? GetString(root, "model") ?? string.Empty;
+        RequestFacts genericFacts = ReadSelectionFacts(root);
+        string model = GetString(root, "model") ?? string.Empty;
         bool streamTrue = root.FindProperty("stream") is { Kind: JsonRewriteNodeKind.True };
 
         JsonRewriteNode? legacy = root.FindProperty(AnthropicMessagesRequestValidator.LegacyOutputFormatKey);

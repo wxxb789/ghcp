@@ -144,6 +144,39 @@ public sealed class MessagesTranslatedParityTests
         await Assert.That(calls).IsEqualTo(0);
     }
 
+    [Test, Timeout(10_000)]
+    public async Task ToolReferenceRequiresConfiguredOptInBeforeDispatch(CancellationToken ct)
+    {
+        int calls = 0;
+        await using TestApp app = await HostFixture.StartAsync(wrapPrimary: inner => new DelegateHttpHandler(async (request, token) =>
+        {
+            if (request.RequestUri?.AbsolutePath is MockEndpointMap.ChatPath or MockEndpointMap.MessagesPath)
+            {
+                Interlocked.Increment(ref calls);
+            }
+
+            using var invoker = new HttpMessageInvoker(inner, disposeHandler: false);
+            return await invoker.SendAsync(request, token);
+        }));
+        const string body = """
+            {"model":"claude-sonnet-5","max_tokens":32,"messages":[{"role":"user","content":[{"type":"tool_result","tool_use_id":"call-1","content":[{"type":"tool_reference","tool_name":"lookup"}]}]}]}
+            """;
+        using var content = new StringContent(body, Encoding.UTF8, "application/json");
+        using HttpResponseMessage response = await app.Client.PostAsync("/v1/messages", content, ct);
+
+        await Assert.That((int)response.StatusCode).IsEqualTo(400);
+        using JsonDocument error = JsonDocument.Parse(await response.Content.ReadAsByteArrayAsync(ct));
+        JsonElement payload = error.RootElement.GetProperty("error");
+        await Assert.That(payload.GetProperty("type").GetString()).IsEqualTo("invalid_request_error");
+        JsonElement detail = payload.GetProperty("details")[0];
+        await Assert.That(detail.GetProperty("path").GetRawText())
+            .IsEqualTo("""["messages",0,"content",0,"content",0]""");
+        await Assert.That(detail.GetProperty("message").GetString())
+            .IsEqualTo("tool_reference blocks require acceptToolReference in config.json");
+        await Assert.That(calls).IsEqualTo(0);
+        await Assert.That(ct.IsCancellationRequested).IsFalse();
+    }
+
     [Test, Arguments("rate-limit", 429, "rate_limit_error", "Failed to create chat completions"),
      Arguments("overloaded", 529, "overloaded_error", "Failed to create chat completions"),
      Arguments("timeout", 504, "timeout_error", "Upstream request timed out before a response was received."),

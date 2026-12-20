@@ -1,4 +1,5 @@
 using System.Buffers;
+using System.Text;
 using System.Text.Json;
 using Ghcp.Features.AnthropicMessagesProtocol;
 using Ghcp.Features.CopilotChatWire;
@@ -56,5 +57,90 @@ public sealed class AnthropicToChatResponseTests
         }
 
         await AnthropicToChatResponseFixture.AssertEffectsAsync(metadata, effects);
+    }
+
+    [Test, Arguments("zero-choices"), Arguments("bad-tool-arguments"), Arguments("empty-tool-arguments"),
+     Arguments("http-image"), Arguments("unsupported-image-media-type"), Timeout(10_000)]
+    public async Task ResponseTranslationFailuresUseTranslationFailureKind(string name, CancellationToken ct)
+    {
+        using JsonDocument metadata = AnthropicToChatResponseFixture.ReadMetadata(name);
+        byte[] upstream = AnthropicToChatResponseFixture.ReadUpstream(name, metadata.RootElement);
+        ProxyErrorException? failure = null;
+        try
+        {
+            _ = CopilotChatResponseDecoder.Decode(upstream, []);
+        }
+        catch (ProxyErrorException exception)
+        {
+            failure = exception;
+        }
+
+        await Assert.That(failure).IsNotNull();
+        await Assert.That(failure!.Error.Kind).IsEqualTo(ProxyErrorKind.TranslationFailure);
+        await Assert.That(failure.Error.HttpStatus).IsEqualTo(502);
+        await Assert.That(failure.Error.Code).IsNull();
+        await Assert.That(failure.Error.Param).IsNull();
+        await Assert.That(ct.IsCancellationRequested).IsFalse();
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task InvalidUtf8NonStreamResponseFailsThroughTheProxyErrorPath(CancellationToken ct)
+    {
+        byte[] body =
+        [
+            .. Encoding.UTF8.GetBytes("""{"id":"x","model":"m","choices":[{"index":0,"message":{"role":"assistant","content":"bad"""),
+            0xC3,
+            0x28,
+            .. Encoding.UTF8.GetBytes(""" "},"finish_reason":"stop"}]}"""),
+        ];
+        ProxyErrorException? failure = null;
+        try
+        {
+            _ = CopilotChatResponseDecoder.Decode(body, []);
+        }
+        catch (ProxyErrorException exception)
+        {
+            failure = exception;
+        }
+
+        await Assert.That(failure).IsNotNull();
+        await Assert.That(failure!.Error.HttpStatus).IsEqualTo(500);
+        await Assert.That(failure.Error.Message).IsEqualTo("Invalid upstream Chat Completions response.");
+        await Assert.That(ct.IsCancellationRequested).IsFalse();
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task UsageCacheReadPreservesMissingNullAndZero(CancellationToken ct)
+    {
+        string[] cases =
+        [
+            """{"id":"x","model":"m","choices":[{"index":0,"message":{"role":"assistant","content":"x"},"finish_reason":"stop"}],"usage":{"prompt_tokens":11,"completion_tokens":3}}""",
+            """{"id":"x","model":"m","choices":[{"index":0,"message":{"role":"assistant","content":"x"},"finish_reason":"stop"}],"usage":{"prompt_tokens":11,"completion_tokens":3,"prompt_tokens_details":{}}}""",
+            """{"id":"x","model":"m","choices":[{"index":0,"message":{"role":"assistant","content":"x"},"finish_reason":"stop"}],"usage":{"prompt_tokens":11,"completion_tokens":3,"prompt_tokens_details":{"cached_tokens":null}}}""",
+            """{"id":"x","model":"m","choices":[{"index":0,"message":{"role":"assistant","content":"x"},"finish_reason":"stop"}],"usage":{"prompt_tokens":11,"completion_tokens":3,"prompt_tokens_details":{"cached_tokens":0}}}""",
+        ];
+        foreach (string body in cases)
+        {
+            ConversationResponse response = CopilotChatResponseDecoder.Decode(Encoding.UTF8.GetBytes(body), []);
+            var output = new ArrayBufferWriter<byte>();
+            AnthropicMessagesResponseEncoder.Write(output, response);
+            using JsonDocument client = JsonDocument.Parse(output.WrittenMemory);
+            JsonElement usage = client.RootElement.GetProperty("usage");
+            await Assert.That(usage.GetProperty("input_tokens").GetInt32()).IsEqualTo(11).Because(body);
+            bool present = usage.TryGetProperty("cache_read_input_tokens", out JsonElement cached);
+            bool expectedNull = body.Contains("\"cached_tokens\":null", StringComparison.Ordinal);
+            bool expectedZero = body.Contains("\"cached_tokens\":0", StringComparison.Ordinal);
+            await Assert.That(present).IsEqualTo(expectedNull || expectedZero).Because(body);
+            if (expectedNull)
+            {
+                await Assert.That(cached.ValueKind).IsEqualTo(JsonValueKind.Null).Because(body);
+            }
+            else if (expectedZero)
+            {
+                await Assert.That(cached.GetInt32()).IsEqualTo(0).Because(body);
+            }
+        }
+
+        await Assert.That(ct.IsCancellationRequested).IsFalse();
     }
 }

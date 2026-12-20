@@ -81,6 +81,10 @@ public sealed class CorpusTests
                         ConversationRequest request = AnthropicMessagesRequestDecoder.Decode(lease, facts, facts.Model, new CopilotRequestContext());
                         encoded = CopilotChatRequestEncoder.Encode(request);
                     }
+                    catch (ConversationTranslationException rejected)
+                    {
+                        error = new AnthropicMessagesAdapter().MapTranslationFailure(rejected);
+                    }
                     catch (ProxyErrorException rejected)
                     {
                         error = rejected.Error;

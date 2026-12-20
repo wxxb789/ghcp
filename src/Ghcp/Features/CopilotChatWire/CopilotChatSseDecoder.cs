@@ -81,7 +81,6 @@ public sealed partial class CopilotChatSseDecoder(Action<string>? addEffect = nu
 
         if (delta.Tools is { Count: > 0 } tools)
         {
-            CloseTextBlock(emit);
             foreach (ChatToolDelta tool in tools)
             {
                 AppendTool(tool, emit);
@@ -215,6 +214,7 @@ public sealed partial class CopilotChatSseDecoder(Action<string>? addEffect = nu
                 return;
             }
 
+            CloseTextBlock(emit);
             index = _nextIndex++;
             lane.OutputIndex = index;
             (_openTools ??= []).Add(lane);

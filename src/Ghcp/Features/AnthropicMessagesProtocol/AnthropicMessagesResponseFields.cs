@@ -49,10 +49,17 @@ internal static class AnthropicMessagesResponseFields
         JsJsonWriter.WriteNumber(writer, usage.InputTokens ?? 0);
         writer.WritePropertyName("output_tokens"u8);
         JsJsonWriter.WriteNumber(writer, atStart ? 0 : usage.OutputTokens ?? 0);
-        if (usage.CacheReadInputTokens is { } cached)
+        if (usage.CacheReadInputTokensPresent || usage.CacheReadInputTokens is not null)
         {
             writer.WritePropertyName("cache_read_input_tokens"u8);
-            JsJsonWriter.WriteNumber(writer, cached);
+            if (usage.CacheReadInputTokens is { } cached)
+            {
+                JsJsonWriter.WriteNumber(writer, cached);
+            }
+            else
+            {
+                writer.WriteNullValue();
+            }
         }
 
         if (usage.CacheCreationInputTokens is { } created)

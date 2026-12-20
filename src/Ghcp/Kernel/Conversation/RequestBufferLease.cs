@@ -12,11 +12,15 @@ public sealed class RequestBufferLease : IDisposable
     private byte[]? _buffer;
     private readonly int _length;
     private int _generation = ActiveGeneration;
+    private readonly LeaseCheckedMemory _memoryManager;
+    private readonly ReadOnlyMemory<byte> _view;
 
     private RequestBufferLease(byte[] buffer, int length)
     {
         _buffer = buffer;
         _length = length;
+        _memoryManager = new LeaseCheckedMemory(this);
+        _view = _memoryManager.Memory;
     }
 
     /// <summary>Borrowed until disposal. Use <see cref="Borrow"/> for retained, checked slices.</summary>
@@ -25,7 +29,7 @@ public sealed class RequestBufferLease : IDisposable
         get
         {
             CheckGeneration(ActiveGeneration);
-            return _buffer.AsMemory(0, _length);
+            return _view;
         }
     }
 
@@ -98,4 +102,24 @@ public sealed class RequestBufferLease : IDisposable
 
     internal void CheckGeneration(int generation) =>
         ObjectDisposedException.ThrowIf(Volatile.Read(ref _generation) != generation, this);
+
+    private sealed class LeaseCheckedMemory(RequestBufferLease owner) : MemoryManager<byte>
+    {
+        public override Span<byte> GetSpan()
+        {
+            owner.CheckGeneration(ActiveGeneration);
+            return owner._buffer.AsSpan(0, owner._length);
+        }
+
+        public override MemoryHandle Pin(int elementIndex = 0) =>
+            throw new NotSupportedException("Pinning a pooled request buffer view is not supported.");
+
+        public override void Unpin()
+        {
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+        }
+    }
 }

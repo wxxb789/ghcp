@@ -82,10 +82,17 @@ public sealed partial class CopilotChatSseDecoder
                 if (reader.ValueTextEquals("index"u8))
                 {
                     reader.Read();
-                    if (reader.TokenType != JsonTokenType.Number || !reader.TryGetInt32(out index))
+                    if (reader.TokenType != JsonTokenType.Number
+                        || !reader.TryGetDouble(out double lane)
+                        || !double.IsFinite(lane)
+                        || Math.Truncate(lane) != lane
+                        || lane < int.MinValue
+                        || lane > int.MaxValue)
                     {
                         throw new JsonException("Invalid upstream Chat tool index.");
                     }
+
+                    index = (int)lane;
                 }
                 else if (reader.ValueTextEquals("id"u8))
                 {

@@ -1,6 +1,5 @@
 using System.Text;
 using System.Text.Json;
-using Ghcp.Features.WireSelection;
 using Ghcp.Kernel.Conversation;
 using Ghcp.Kernel.JsJson;
 using Ghcp.Kernel.JsonRewrite;
@@ -91,20 +90,18 @@ public static partial class CopilotChatRequestEncoder
                                 Add(ConversationRole.Tool, toolResult.Parts, toolResult);
                                 hadResult = true;
                                 break;
+                            case ConversationPart.ReasoningPart:
+                                effects.Add("lossy_thinking_omitted_from_prompt");
+                                break;
                             default:
                                 reordered |= hadCall || hadResult;
-                                if (part is ConversationPart.ReasoningPart)
-                                {
-                                    effects.Add(IgnoredFieldList.Effect(AnthropicRequestField.ReasoningHistory));
-                                }
-
                                 break;
                         }
                     }
 
                     if (reordered)
                     {
-                        effects.Add(IgnoredFieldList.Effect(AnthropicRequestField.AssistantInterleaving));
+                        effects.Add("lossy_interleaving_flattened");
                     }
 
                     break;
@@ -114,8 +111,7 @@ public static partial class CopilotChatRequestEncoder
                     {
                         if (part is ConversationPart.ToolAdditionPart)
                         {
-                            effects.Add(IgnoredFieldList.Effect(
-                                AnthropicRequestField.ToolAdditionReference, "messages[*].content[*].tool_addition"));
+                            effects.Add("lossy_field_ignored:messages[*].content[*].tool_addition");
                         }
                         else
                         {
@@ -170,7 +166,7 @@ public static partial class CopilotChatRequestEncoder
             WriteText(writer, "tool_call_id", result.CallId);
             if (result.IsError is not null)
             {
-                effects.Add(IgnoredFieldList.Effect(AnthropicRequestField.ToolResultErrorFlag));
+                effects.Add("lossy_tool_result_error_flag_dropped");
             }
         }
 
@@ -178,7 +174,7 @@ public static partial class CopilotChatRequestEncoder
         bool hasImage = false;
         if (message.ToolResult?.ContentJson is { } rawResult)
         {
-            effects.Add(IgnoredFieldList.Effect(AnthropicRequestField.ServerToolResultContent));
+            effects.Add("lossy_server_tool_result_stringified");
             JsJsonWriter.WriteString(writer, JsJsonWriter.Stringify(rawResult.Span));
         }
         else
@@ -280,19 +276,19 @@ public static partial class CopilotChatRequestEncoder
                 text.Text.WriteTo(writer);
                 return;
             case ConversationPart.DocumentPart document:
-                effects.Add(IgnoredFieldList.Effect(AnthropicRequestField.Document));
+                effects.Add("lossy_document_flattened");
                 flattened = FormatDocument(document, inToolResult);
                 break;
             case ConversationPart.SearchResultPart search:
-                effects.Add(IgnoredFieldList.Effect(AnthropicRequestField.SearchResult));
+                effects.Add("lossy_search_result_flattened");
                 flattened = FormatSearchResult(search);
                 break;
             case ConversationPart.ToolReferencePart reference:
-                effects.Add(IgnoredFieldList.Effect(AnthropicRequestField.ToolReference));
+                effects.Add("lossy_tool_reference_flattened");
                 flattened = $"[tool reference: {reference.Name.Decode()}]";
                 break;
             case ConversationPart.ToolRemovalPart removal:
-                effects.Add(IgnoredFieldList.Effect(AnthropicRequestField.ToolRemoval));
+                effects.Add("lossy_system_tool_removal_flattened");
                 string? server = removal.ServerName?.Decode();
                 string name = removal.Name.Decode();
                 string label = string.IsNullOrEmpty(server)

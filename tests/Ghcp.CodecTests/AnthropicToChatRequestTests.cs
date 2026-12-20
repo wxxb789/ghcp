@@ -1,4 +1,5 @@
 using System.IO.Pipelines;
+using System.Text;
 using System.Text.Json;
 using Ghcp.Features.AnthropicMessagesProtocol;
 using Ghcp.Features.CopilotChatWire;
@@ -138,6 +139,134 @@ public sealed class AnthropicToChatRequestTests
     }
 
     [Test, Timeout(10_000)]
+    public async Task FunctionSchemaIsForwardedWithRawNumberLiterals(CancellationToken ct)
+    {
+        const string body = """
+            {"model":"claude-sonnet-5","max_tokens":16,"messages":[{"role":"user","content":"hi"}],"tools":[{"name":"lookup","input_schema":{"type":"object","maximum":9007199254740993,"properties":{"n":{"multipleOf":1e2}}}}]}
+            """;
+        var (encoded, error, _) = await EncodeInlineAsync(body, ct);
+
+        await Assert.That(error).IsNull();
+        string actual = Encoding.UTF8.GetString(encoded!.Body.Span);
+        await Assert.That(actual.Contains("\"maximum\":9007199254740993", StringComparison.Ordinal)).IsTrue();
+        await Assert.That(actual.Contains("\"multipleOf\":1e2", StringComparison.Ordinal)).IsTrue();
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task EncoderCountsClientHintsFromTypedIrWithoutExtensions(CancellationToken ct)
+    {
+        ConversationText text = ConversationText.FromOwned("hello");
+        ConversationJson hint = ConversationJson.FromOwned("{\"type\":\"ephemeral\"}"u8.ToArray());
+        var request = new ConversationRequest("claude-sonnet-5", "claude-sonnet-5")
+        {
+            Instructions = [new ConversationPart.TextPart(text) { CacheHint = hint }],
+            Turns =
+            [
+                new ConversationTurn(ConversationRole.User,
+                [
+                    new ConversationPart.TextPart(text) { CacheHint = hint, Citations = hint },
+                    new ConversationPart.ToolResultPart(
+                        ConversationText.FromOwned("call-1"),
+                        [new ConversationPart.TextPart(text) { CacheHint = hint, Citations = hint }]),
+                ]),
+            ],
+        };
+
+        CopilotChatEncodedRequest encoded = CopilotChatRequestEncoder.Encode(request);
+
+        string[] expected =
+        [
+            "lossy_field_ignored:system[*].cache_control",
+            "lossy_field_ignored:messages[*].content[*].cache_control",
+            "lossy_field_ignored:messages[*].content[*].citations",
+            "lossy_field_ignored:messages[*].content[*].content[*].cache_control",
+            "lossy_field_ignored:messages[*].content[*].content[*].citations",
+        ];
+        await Assert.That(encoded.Effects.Count).IsEqualTo(expected.Length);
+        foreach (string effect in expected)
+        {
+            await Assert.That(encoded.Effects.Count(actual => actual == effect)).IsEqualTo(1).Because(effect);
+        }
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task DecoderKeepsModeledFieldsOutOfExtensions(CancellationToken ct)
+    {
+        const string body = """
+            {"model":"claude-sonnet-5","max_tokens":16,"messages":[{"role":"user","content":[{"type":"text","text":"hello","cache_control":{"type":"ephemeral"},"citations":[]}]}],"tools":[{"name":"lookup","input_schema":{"type":"object"},"cache_control":{"type":"ephemeral"},"strict":true}],"tool_choice":{"type":"tool","name":"lookup","disable_parallel_tool_use":true}}
+            """;
+        var (encoded, error, request) = await EncodeInlineAsync(body, ct);
+
+        await Assert.That(error).IsNull();
+        var text = (ConversationPart.TextPart)request!.Turns[0].Parts[0];
+        await Assert.That(text.CacheHint).IsNotNull();
+        await Assert.That(text.Citations).IsNotNull();
+        await Assert.That(((ConversationToolDeclaration.FunctionTool)request.Tools![0]).Strict).IsTrue();
+        await Assert.That(request.ToolChoice!.ParallelToolCalls).IsFalse();
+        await Assert.That(request.Extensions.Fields.All(field => field.Path == "tools[*].cache_control")).IsTrue();
+
+        await Assert.That(encoded!.Effects.Contains("lossy_field_ignored:messages[*].content[*].cache_control")).IsTrue();
+        await Assert.That(encoded.Effects.Contains("lossy_field_ignored:messages[*].content[*].citations")).IsTrue();
+        await Assert.That(encoded.Effects.Contains("lossy_field_ignored:tools[*].cache_control")).IsTrue();
+        await Assert.That(encoded.Effects.Contains("lossy_field_ignored:tools[*].strict")).IsTrue();
+        await Assert.That(encoded.Effects.Contains("lossy_field_ignored:tool_choice.disable_parallel_tool_use")).IsTrue();
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task DocumentSourceUnknownFieldsAreCountedPerOccurrence(CancellationToken ct)
+    {
+        const string body = """
+            {"model":"claude-sonnet-5","max_tokens":16,"messages":[{"role":"user","content":[{"type":"tool_result","tool_use_id":"call-1","content":[{"type":"document","source":{"type":"text","data":"one","future_hint":1}},{"type":"document","source":{"type":"file","file_id":"file-1","future_hint":2}}]}]}]}
+            """;
+        var (encoded, error, _) = await EncodeInlineAsync(body, ct);
+
+        await Assert.That(error).IsNull();
+        const string effect = "lossy_field_ignored:messages[*].content[*].content[*].source.future_hint";
+        await Assert.That(encoded!.Effects.Count(actual => actual == effect)).IsEqualTo(2);
+        await Assert.That(encoded.Effects.Count(actual => actual == "lossy_document_flattened")).IsEqualTo(2);
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task ExplicitThinkingBudgetIsCountedOnlyWhenTheProfileDropsIt(CancellationToken ct)
+    {
+        const string nonClaudeBody = """
+            {"model":"gpt-4.1","max_tokens":16,"thinking":{"type":"enabled","budget_tokens":24001},"output_config":{"effort":"low"},"messages":[{"role":"user","content":"hi"}]}
+            """;
+        var (nonClaude, nonClaudeError, _) = await EncodeInlineAsync(nonClaudeBody, ct);
+
+        await Assert.That(nonClaudeError).IsNull();
+        await Assert.That(nonClaude!.Effects.Count(effect => effect == "lossy_field_ignored:thinking.budget_tokens")).IsEqualTo(1);
+        using (JsonDocument nonClaudeChat = JsonDocument.Parse(nonClaude.Body))
+        {
+            await Assert.That(nonClaudeChat.RootElement.TryGetProperty("thinking_budget", out _)).IsFalse();
+            await Assert.That(nonClaudeChat.RootElement.GetProperty("reasoning_effort").GetString()).IsEqualTo("low");
+        }
+
+        const string claudeBody = """
+            {"model":"claude-sonnet-5","max_tokens":16,"thinking":{"type":"enabled","budget_tokens":24001},"output_config":{"effort":"low"},"messages":[{"role":"user","content":"hi"}]}
+            """;
+        var (claude, claudeError, _) = await EncodeInlineAsync(claudeBody, ct);
+
+        await Assert.That(claudeError).IsNull();
+        await Assert.That(claude!.Effects.Contains("lossy_field_ignored:thinking.budget_tokens")).IsFalse();
+        using JsonDocument claudeChat = JsonDocument.Parse(claude.Body);
+        await Assert.That(claudeChat.RootElement.GetProperty("thinking_budget").GetDouble()).IsEqualTo(24001);
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task ReasoningAfterToolCallDoesNotCountAsInterleaving(CancellationToken ct)
+    {
+        const string body = """
+            {"model":"claude-sonnet-5","max_tokens":16,"tools":[{"name":"lookup","input_schema":{"type":"object"}}],"messages":[{"role":"assistant","content":[{"type":"tool_use","id":"call-1","name":"lookup","input":{}},{"type":"thinking","thinking":"hidden","signature":"sig"}]}]}
+            """;
+        var (encoded, error, _) = await EncodeInlineAsync(body, ct);
+
+        await Assert.That(error).IsNull();
+        await Assert.That(encoded!.Effects.Count(effect => effect == "lossy_thinking_omitted_from_prompt")).IsEqualTo(1);
+        await Assert.That(encoded.Effects.Contains("lossy_interleaving_flattened")).IsFalse();
+    }
+
+    [Test, Timeout(10_000)]
     public async Task RequestEncoderRejectsEveryOutputFormat(CancellationToken ct)
     {
         var cases = new (string Name, ConversationOutputFormat Format)[]
@@ -250,9 +379,68 @@ public sealed class AnthropicToChatRequestTests
             {
                 return (CopilotChatRequestEncoder.Encode(request), null);
             }
+            catch (ConversationTranslationException exception)
+            {
+                return (null, new AnthropicMessagesAdapter().MapTranslationFailure(exception));
+            }
             catch (ProxyErrorException exception)
             {
                 return (null, exception.Error);
+            }
+        }
+        finally
+        {
+            await pipe.CompleteAsync();
+        }
+    }
+
+    private static async Task<(CopilotChatEncodedRequest? Encoded, ProxyError? Error, ConversationRequest? Request)> EncodeInlineAsync(
+        string body,
+        CancellationToken ct,
+        bool acceptToolReference = false)
+    {
+        byte[] bytes = Encoding.UTF8.GetBytes(body);
+        using var stream = new MemoryStream(bytes, writable: false);
+        PipeReader pipe = PipeReader.Create(stream, new StreamPipeReaderOptions(leaveOpen: true));
+        try
+        {
+            using RequestBufferLease lease = await RequestBufferLease.ReadAsync(pipe, ct);
+            AnthropicMessagesValidationResult validation = AnthropicMessagesRequestValidator.Validate(
+                lease.Memory,
+                "application/json",
+                acceptToolReference);
+            if (validation.Error is { } validationError)
+            {
+                return (null, validationError, null);
+            }
+
+            AnthropicMessagesRequestFacts facts = validation.Facts!;
+            WireSelection selection = WireSelector.Select(
+                ClientProtocol.AnthropicMessages,
+                facts.GenericFacts,
+                new ModelProfile(null));
+            if (selection.Rejection is { } rejection)
+            {
+                return (null, rejection, null);
+            }
+
+            if (selection.Decision.Wire != UpstreamWire.CopilotChat)
+            {
+                throw new InvalidDataException("The inline request must route to Copilot Chat.");
+            }
+
+            ConversationRequest request = AnthropicMessagesRequestDecoder.Decode(
+                lease,
+                facts,
+                facts.Model,
+                new CopilotRequestContext());
+            try
+            {
+                return (CopilotChatRequestEncoder.Encode(request), null, request);
+            }
+            catch (ConversationTranslationException exception)
+            {
+                return (null, new AnthropicMessagesAdapter().MapTranslationFailure(exception), request);
             }
         }
         finally
@@ -266,6 +454,13 @@ public sealed class AnthropicToChatRequestTests
         try
         {
             CopilotChatRequestEncoder.Encode(request);
+        }
+        catch (ConversationTranslationException exception)
+        {
+            ProxyError error = new AnthropicMessagesAdapter().MapTranslationFailure(exception);
+            await Assert.That(error.HttpStatus).IsEqualTo(400).Because(name);
+            await Assert.That(error.Code).IsEqualTo(expectedCode).Because(name);
+            return;
         }
         catch (ProxyErrorException exception)
         {

@@ -17,8 +17,9 @@ public static class CopilotChatResponseDecoder
             if (envelope.ChoiceCount is null or 0)
             {
                 // Goal 0007's messages-chat-no-choices delta only changes the absent-key case.
-                throw new ProxyErrorException(new ProxyError(
-                    ProxyErrorKind.Internal, envelope.ChoiceCount is null ? 500 : 502, "Upstream response contained no choices"));
+                throw new ProxyErrorException(envelope.ChoiceCount is null
+                    ? new ProxyError(ProxyErrorKind.Internal, 500, "Upstream response contained no choices")
+                    : new ProxyError(ProxyErrorKind.TranslationFailure, 502, "Upstream response contained no choices"));
             }
 
             if (envelope.ChoiceCount > 1)
@@ -288,5 +289,6 @@ public static class CopilotChatResponseDecoder
         }
     }
 
-    private static ProxyErrorException BadGateway(string message) => new(new ProxyError(ProxyErrorKind.Internal, 502, message));
+    private static ProxyErrorException BadGateway(string message) =>
+        new(new ProxyError(ProxyErrorKind.TranslationFailure, 502, message));
 }

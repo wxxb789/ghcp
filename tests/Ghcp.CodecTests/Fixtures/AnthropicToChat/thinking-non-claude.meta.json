@@ -18,7 +18,9 @@
       ]
     }
   ],
-  "effects": {},
+  "effects": {
+    "lossy_field_ignored:thinking.budget_tokens": 1
+  },
   "requestHeaders": {},
   "upstreamHeaders": {
     "x-initiator": "user",

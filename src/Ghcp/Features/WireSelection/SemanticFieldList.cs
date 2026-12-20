@@ -1,4 +1,3 @@
-using Ghcp.Kernel.Conversation;
 using Ghcp.Kernel.ProxyErrors;
 
 namespace Ghcp.Features.WireSelection;
@@ -25,44 +24,4 @@ public static class SemanticFieldList
         "Anthropic output_config.format requires a model whose native Messages endpoint accepts output_config, or Responses endpoint support.",
         Param: Fields[AnthropicRequestField.OutputFormat].Path,
         Code: Fields[AnthropicRequestField.OutputFormat].Code);
-
-    internal static void RequireChatTranslation(ConversationRequest request)
-    {
-        if (request.OutputFormat is not null)
-        {
-            throw new ProxyErrorException(OutputFormatError);
-        }
-
-        if (request.Metadata.ServiceTier is not null)
-        {
-            throw Reject(AnthropicRequestField.ServiceTier, "Anthropic service_tier cannot be translated to Chat Completions.");
-        }
-
-        if (request.Tools is { } tools)
-        {
-            foreach (ConversationToolDeclaration tool in tools)
-            {
-                if (tool is ConversationToolDeclaration.BuiltinTool builtin)
-                {
-                    throw Reject(AnthropicRequestField.BuiltinTool,
-                        $"Anthropic built-in/toolset \"{builtin.WireTag.Decode()}\" cannot be translated to Chat Completions.");
-                }
-            }
-        }
-
-        foreach (ConversationTurn turn in request.Turns)
-        {
-            foreach (ConversationPart part in turn.Parts)
-            {
-                if (part is ConversationPart.ToolAdditionPart { Definition: not null })
-                {
-                    throw Reject(AnthropicRequestField.InlineToolDefinition,
-                        "A mid-conversation tool definition cannot be translated; declare the tool in `tools` instead.");
-                }
-            }
-        }
-    }
-
-    private static ProxyErrorException Reject(AnthropicRequestField field, string message) =>
-        new(new ProxyError(ProxyErrorKind.TranslationFailure, 400, message, Code: Fields[field].Code));
 }

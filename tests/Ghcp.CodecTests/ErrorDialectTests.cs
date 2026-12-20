@@ -19,7 +19,8 @@ public sealed class ErrorDialectTests
         yield return ("not-found", ProxyErrorKind.NotFound, 404, "not_found_error");
         yield return ("queue-full", ProxyErrorKind.QueueFull, 429, "overloaded_error");
         yield return ("timeout", ProxyErrorKind.Timeout, 504, "timeout_error");
-        yield return ("translation-failure", ProxyErrorKind.TranslationFailure, 502, "translation_error");
+        yield return ("translation-failure-request", ProxyErrorKind.TranslationFailure, 400, "translation_error");
+        yield return ("translation-failure-response", ProxyErrorKind.TranslationFailure, 502, "error");
         yield return ("upstream-429", ProxyErrorKind.UpstreamError, 429, "rate_limit_error");
         yield return ("upstream-529", ProxyErrorKind.UpstreamError, 529, "overloaded_error");
         yield return ("upstream-other", ProxyErrorKind.UpstreamError, 500, "upstream_error");
@@ -100,6 +101,19 @@ public sealed class ErrorDialectTests
         await Assert.That(ProxyErrorBody.LocalErrorType(499)).IsEqualTo("invalid_request_error");
         await Assert.That(ProxyErrorBody.LocalErrorType(500)).IsEqualTo("error");
         await Assert.That(ProxyErrorBody.LocalErrorType(503)).IsEqualTo("error");
+        await Assert.That(ct.IsCancellationRequested).IsFalse();
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task TranslationFailureResponseOmitsCodeAndParam(CancellationToken ct)
+    {
+        var error = new ProxyError(ProxyErrorKind.TranslationFailure, 502, "Invalid upstream tool arguments for tool \"x\"");
+        using JsonDocument encoded = JsonDocument.Parse(AnthropicErrorEncoder.Encode(error));
+        JsonElement payload = encoded.RootElement.GetProperty("error");
+        await Assert.That(payload.GetProperty("type").GetString()).IsEqualTo("error");
+        await Assert.That(payload.GetProperty("message").GetString()).IsEqualTo("Invalid upstream tool arguments for tool \"x\"");
+        await Assert.That(payload.TryGetProperty("code", out _)).IsFalse();
+        await Assert.That(payload.TryGetProperty("param", out _)).IsFalse();
         await Assert.That(ct.IsCancellationRequested).IsFalse();
     }
 

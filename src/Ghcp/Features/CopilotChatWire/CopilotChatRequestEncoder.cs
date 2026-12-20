@@ -1,6 +1,5 @@
 using System.Buffers;
 using System.Text.Json;
-using Ghcp.Features.WireSelection;
 using Ghcp.Kernel.Conversation;
 using Ghcp.Kernel.JsJson;
 
@@ -9,42 +8,25 @@ namespace Ghcp.Features.CopilotChatWire;
 /// <summary>Projects a borrowed conversation into an owned Chat request and upstream context.</summary>
 public static partial class CopilotChatRequestEncoder
 {
-    internal static IReadOnlySet<AnthropicRequestField> MappedFields { get; } = new HashSet<AnthropicRequestField>
-    {
-        AnthropicRequestField.Model,
-        AnthropicRequestField.Messages,
-        AnthropicRequestField.System,
-        AnthropicRequestField.MaxOutputTokens,
-        AnthropicRequestField.StopSequences,
-        AnthropicRequestField.Streaming,
-        AnthropicRequestField.Temperature,
-        AnthropicRequestField.TopP,
-        AnthropicRequestField.TopK,
-        AnthropicRequestField.UserId,
-        AnthropicRequestField.FunctionTool,
-        AnthropicRequestField.ToolChoice,
-        AnthropicRequestField.ReasoningMode,
-        AnthropicRequestField.ReasoningBudget,
-        AnthropicRequestField.ReasoningEffort,
-        AnthropicRequestField.Text,
-        AnthropicRequestField.Image,
-        AnthropicRequestField.ToolCall,
-        AnthropicRequestField.ToolResult,
-    };
-
     public static CopilotChatEncodedRequest Encode(ConversationRequest request)
     {
-        SemanticFieldList.RequireChatTranslation(request);
+        RequireExpressible(request);
 
         var effects = new List<string>(request.Extensions.Fields.Length);
         foreach (ConversationExtension extension in request.Extensions.Fields)
         {
-            effects.Add(IgnoredFieldList.ExtensionEffect(extension.Path));
+            effects.Add("lossy_field_ignored:" + extension.Path);
+        }
+
+        AddPartLosses(request.Instructions, "system[*]", effects);
+        foreach (ConversationTurn turn in request.Turns)
+        {
+            AddPartLosses(turn.Parts, "messages[*].content[*]", effects);
         }
 
         if (request.Metadata.ContextManagement is not null)
         {
-            effects.Add(IgnoredFieldList.Effect(AnthropicRequestField.ContextManagement, "context_management"));
+            effects.Add("lossy_field_ignored:context_management");
         }
 
         List<ChatProjectedMessage> messages = ProjectMessages(
@@ -90,12 +72,12 @@ public static partial class CopilotChatRequestEncoder
         WriteOptionalText(writer, "user", request.Metadata.User);
         if (request.Tools is { } declarations)
         {
-            WriteTools(writer, declarations, checkpoints);
+            WriteTools(writer, declarations, checkpoints, effects);
         }
 
         if (request.ToolChoice is { } choice)
         {
-            WriteToolChoice(writer, choice);
+            WriteToolChoice(writer, choice, effects);
         }
 
         WriteReasoning(writer, request, effects);
@@ -115,19 +97,25 @@ public static partial class CopilotChatRequestEncoder
     private static void WriteTools(
         Utf8JsonWriter writer,
         ConversationToolDeclaration[] declarations,
-        CopilotChatRequestShaping.ChatCacheCheckpoints checkpoints)
+        CopilotChatRequestShaping.ChatCacheCheckpoints checkpoints,
+        List<string> effects)
     {
         writer.WriteStartArray("tools");
         for (int index = 0; index < declarations.Length; index++)
         {
             var tool = (ConversationToolDeclaration.FunctionTool)declarations[index];
+            if (tool.Strict is not null)
+            {
+                effects.Add("lossy_field_ignored:tools[*].strict");
+            }
+
             writer.WriteStartObject();
             writer.WriteString("type", "function");
             writer.WriteStartObject("function");
             WriteText(writer, "name", tool.Name);
             WriteOptionalText(writer, "description", tool.Description);
             writer.WritePropertyName("parameters");
-            JsJsonWriter.WriteValue(writer, tool.ParametersSchema.Span);
+            tool.ParametersSchema.WriteTo(writer);
             writer.WriteEndObject();
             if (checkpoints.OnTool(index))
             {
@@ -140,8 +128,13 @@ public static partial class CopilotChatRequestEncoder
         writer.WriteEndArray();
     }
 
-    private static void WriteToolChoice(Utf8JsonWriter writer, ConversationToolChoice choice)
+    private static void WriteToolChoice(Utf8JsonWriter writer, ConversationToolChoice choice, List<string> effects)
     {
+        if (choice.ParallelToolCalls is not null)
+        {
+            effects.Add("lossy_field_ignored:tool_choice.disable_parallel_tool_use");
+        }
+
         if (choice.Kind == ConversationToolChoiceKind.Named)
         {
             writer.WriteStartObject("tool_choice");
@@ -169,7 +162,7 @@ public static partial class CopilotChatRequestEncoder
         {
             if (reasoning.Effort is not null)
             {
-                effects.Add(IgnoredFieldList.Effect(AnthropicRequestField.DisabledReasoningEffort, "output_config.effort"));
+                effects.Add("lossy_field_ignored:output_config.effort");
             }
 
             return;
@@ -178,7 +171,7 @@ public static partial class CopilotChatRequestEncoder
         double? budget = reasoning.BudgetTokens;
         if (reasoning.Mode == ConversationReasoningMode.Adaptive)
         {
-            effects.Add(IgnoredFieldList.Effect(AnthropicRequestField.AdaptiveReasoningBudget));
+            effects.Add("lossy_adaptive_budget_synthesized");
             budget = 24000;
         }
 
@@ -189,7 +182,70 @@ public static partial class CopilotChatRequestEncoder
             writer.WriteString(CopilotChatRequestShaping.ReasoningEffortKey, effort);
         }
 
+        if (reasoning.BudgetTokens is not null && wireBudget is null)
+        {
+            effects.Add("lossy_field_ignored:thinking.budget_tokens");
+        }
+
         WriteNumber(writer, CopilotChatRequestShaping.ThinkingBudgetKey, wireBudget);
+    }
+
+    private static void RequireExpressible(ConversationRequest request)
+    {
+        if (request.OutputFormat is not null)
+        {
+            throw new ConversationTranslationException(ConversationUnsupportedFeature.OutputFormat);
+        }
+
+        if (request.Metadata.ServiceTier is not null)
+        {
+            throw new ConversationTranslationException(ConversationUnsupportedFeature.ServiceTier);
+        }
+
+        if (request.Tools is { } tools)
+        {
+            foreach (ConversationToolDeclaration tool in tools)
+            {
+                if (tool is ConversationToolDeclaration.BuiltinTool builtin)
+                {
+                    throw new ConversationTranslationException(
+                        ConversationUnsupportedFeature.BuiltinTool,
+                        builtin.WireTag.Decode());
+                }
+            }
+        }
+
+        foreach (ConversationTurn turn in request.Turns)
+        {
+            foreach (ConversationPart part in turn.Parts)
+            {
+                if (part is ConversationPart.ToolAdditionPart { Definition: not null })
+                {
+                    throw new ConversationTranslationException(ConversationUnsupportedFeature.InlineToolDefinition);
+                }
+            }
+        }
+    }
+
+    private static void AddPartLosses(ReadOnlySpan<ConversationPart> parts, string path, List<string> effects)
+    {
+        foreach (ConversationPart part in parts)
+        {
+            if (part.CacheHint is not null)
+            {
+                effects.Add("lossy_field_ignored:" + path + ".cache_control");
+            }
+
+            if (part is ConversationPart.TextPart { Citations: not null })
+            {
+                effects.Add("lossy_field_ignored:" + path + ".citations");
+            }
+
+            if (part is ConversationPart.ToolResultPart result)
+            {
+                AddPartLosses(result.Parts, path + ".content[*]", effects);
+            }
+        }
     }
 
     private static void WriteNumber(Utf8JsonWriter writer, string property, double? value)

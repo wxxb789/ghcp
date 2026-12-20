@@ -38,19 +38,12 @@ public sealed partial class AnthropicMessagesRequestValidator
         ReadOnlyMemory<byte> body,
         string? contentType,
         bool acceptToolReference = false) =>
-        ValidateCore(body, contentType, acceptToolReference, null);
-
-    internal static AnthropicMessagesValidationResult ValidateForRouting(
-        ReadOnlyMemory<byte> body,
-        string? contentType,
-        Func<string, RequestFacts, bool> acceptToolReference) =>
-        ValidateCore(body, contentType, false, acceptToolReference);
+        ValidateCore(body, contentType, acceptToolReference);
 
     private static AnthropicMessagesValidationResult ValidateCore(
         ReadOnlyMemory<byte> body,
         string? contentType,
-        bool acceptToolReference,
-        Func<string, RequestFacts, bool>? acceptToolReferenceForRoute)
+        bool acceptToolReference)
     {
         if (!IsJsonContentType(contentType))
         {
@@ -79,15 +72,6 @@ public sealed partial class AnthropicMessagesRequestValidator
                 "object");
         }
 
-        RequestFacts? selectionFacts = null;
-        string? routedModel = null;
-        if (acceptToolReferenceForRoute is not null && GetString(root, "model") is { Length: > 0 } model)
-        {
-            routedModel = model;
-            selectionFacts = AnthropicMessagesRequestFacts.ReadSelectionFacts(root);
-            acceptToolReference = acceptToolReferenceForRoute(model, selectionFacts);
-        }
-
         var issues = new List<Issue>();
         ValidateRoot(root, issues, acceptToolReference);
         if (issues.Count > 0)
@@ -96,8 +80,7 @@ public sealed partial class AnthropicMessagesRequestValidator
                 ProxyError.Validation("Invalid request payload", Context, FormatIssues(issues)));
         }
 
-        AnthropicMessagesRequestFacts facts = AnthropicMessagesRequestFacts.Create(
-            body, root, parsed.HadBom, selectionFacts ?? AnthropicMessagesRequestFacts.ReadSelectionFacts(root), routedModel);
+        AnthropicMessagesRequestFacts facts = AnthropicMessagesRequestFacts.Create(body, root, parsed.HadBom);
         return AnthropicMessagesValidationResult.Success(facts);
     }
 

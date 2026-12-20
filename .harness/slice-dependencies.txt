@@ -19,7 +19,6 @@ ModelResolution -> ModelCatalog
 ModelResolution -> GhcpConfiguration
 CopilotChatWire -> OpenAiChatProtocol
 CopilotChatWire -> ModelResolution
-CopilotChatWire -> WireSelection
 CopilotMessagesWire -> AnthropicMessagesProtocol
 CopilotMessagesWire -> ModelResolution
 CopilotResponsesWire -> OpenAiResponsesProtocol

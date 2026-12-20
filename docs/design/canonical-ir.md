@@ -137,7 +137,9 @@ omits the stop-reason key; a known absence writes JSON `null`.
 
 **TokenUsage**: `InputTokens?`, `OutputTokens?`, `CacheReadInputTokens?`,
 `CacheCreationInputTokens?`, `ReasoningTokens?`, `TotalTokens?`. Null means "unknown"; encoders
-that must emit a number (Anthropic) write `0` and never estimate.
+that must emit a number (Anthropic) write `0` and never estimate. `CacheReadInputTokensPresent`
+distinguishes a wire-reported `null` from an absent cache-read field, so an encoder emits `null`
+instead of omitting the key.
 
 **ConversationStreamEvent** (readonly struct, borrowed: valid only during the callback; holders copy):
 `ResponseStarted{Id, Model, Usage?}`, `PartStarted{Index, Kind, CallId?, Name?}`,

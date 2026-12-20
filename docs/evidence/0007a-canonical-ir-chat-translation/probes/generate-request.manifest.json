@@ -837,7 +837,7 @@
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/thinking-non-claude.meta.json",
-      "sha256": "13096c1d772ca433267470a7c945e90cba2d03860383a32e8ae6ea30d83edacd"
+      "sha256": "f32b04c12dd0760038374afc5b05e559937a4c55dfe1faa23a552d9a420dab87"
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/adaptive-non-claude.in.json",

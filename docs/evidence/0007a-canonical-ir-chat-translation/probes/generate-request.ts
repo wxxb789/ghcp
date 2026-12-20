@@ -83,7 +83,7 @@ for (const choice of ['auto', 'none', 'any', 'tool'])
   add(`tool-choice-${choice}`, { tools: [tool()], tool_choice: { type: choice, ...(choice === 'tool' ? { name: 'lookup', disable_parallel_tool_use: true } : {}) } }, { effects: choice === 'tool' ? { [ignored('tool_choice.disable_parallel_tool_use')]: 1 } : {} })
 for (const budget_tokens of [8001, 24000, 24001])
   add(`thinking-budget-${budget_tokens}`, { thinking: { type: 'enabled', budget_tokens } })
-add('thinking-non-claude', { model: 'gpt-4.1', thinking: { type: 'enabled', budget_tokens: 24001 } })
+add('thinking-non-claude', { model: 'gpt-4.1', thinking: { type: 'enabled', budget_tokens: 24001 } }, { effects: { [ignored('thinking.budget_tokens')]: 1 } })
 add('adaptive-non-claude', { model: 'gpt-4.1', thinking: { type: 'adaptive' } }, { effects: { lossy_adaptive_budget_synthesized: 1 } })
 add('effort-without-thinking', { output_config: { effort: 'xhigh' } })
 const rawArguments = '{"b":1.0,"2":2,"1":3,"01":4,"zero":-0,"exp":1E2,"sub":5e-7,"huge":1.5e300,"round":12345678901234567,"surrogate":"\\ud800","separators":"\u2028\u2029"}'

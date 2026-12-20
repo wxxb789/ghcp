@@ -101,7 +101,14 @@ public sealed partial class CopilotChatSseDecoder
         }
         finally
         {
-            await pipe.CompleteAsync();
+            try
+            {
+                await pipe.CompleteAsync();
+            }
+            finally
+            {
+                await upstream.DisposeAsync();
+            }
         }
     }
 

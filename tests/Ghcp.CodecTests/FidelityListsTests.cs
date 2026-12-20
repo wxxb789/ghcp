@@ -10,7 +10,7 @@ public sealed class FidelityListsTests
     [Test, Timeout(10_000)]
     public async Task EveryKnownFieldHasExactlyOneDisposition(CancellationToken ct)
     {
-        var mapped = CopilotChatRequestEncoder.MappedFields;
+        var mapped = AnthropicMessagesRequestDecoder.MappedFields;
         var semantic = SemanticFieldList.Fields.Keys;
         var ignored = IgnoredFieldList.Fields.Keys;
         var classified = mapped.Concat(semantic).Concat(ignored).ToArray();
