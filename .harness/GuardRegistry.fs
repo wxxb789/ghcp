@@ -100,6 +100,27 @@ module GuardRegistry =
     let format (finding: GuardFinding) : string =
         sprintf "%s %s:%d %s" finding.Rule finding.Path finding.Line finding.Message
 
+    let writeFindings (writer: Text.Json.Utf8JsonWriter) (findings: GuardFinding seq) =
+        writer.WriteStartArray("findings")
+        for finding in findings do
+            HostJson.writeFinding writer finding.Rule finding.Path finding.Line finding.Message
+        writer.WriteEndArray()
+
+    let formatJson findings =
+        HostJson.encode (fun writer ->
+            writer.WriteStartObject()
+            writer.WriteNumber("schema", 1)
+            writeFindings writer findings
+            writer.WriteEndObject())
+
+    let writeJson (root: string) path (json: string) =
+        match path with
+        | None -> Console.Out.WriteLine json
+        | Some value ->
+            let fullPath = IO.Path.GetFullPath(value, root)
+            IO.Directory.CreateDirectory(Repo.parentDirectory fullPath) |> ignore
+            IO.File.WriteAllText(fullPath, json + "\n")
+
     /// Fixture trees are untracked, so `filetype-guard` scans the tree instead of `git ls-files` there.
     let scanTree (root: string) (guard: string) : GuardFinding list =
         if guard = "filetype-guard" then

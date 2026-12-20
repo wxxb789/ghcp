@@ -34,7 +34,7 @@ packages to nuget.org only (`packageSourceMapping`).
 | `Microsoft.AspNetCore.TestHost` | `tests/Ghcp.HostTests` only | `TestServer` for the in-memory host (JIT only). |
 | `BenchmarkDotNet` | `bench/Ghcp.Benchmarks` | Micro benchmarks (JIT and NativeAOT toolchains); never referenced by product code. |
 | `Markdig` | `.harness/analyzers/Ghcp.HarnessAnalyzers.fsproj` (analyzer child only) | Markdown parser for `SCRAPE.primitive-doc`, `SCRAPE.rule-doc` and the parser-rule tables; never referenced by product code. |
-| `Microsoft.CodeAnalysis.BannedApiAnalyzers` | every C# project via `Directory.Build.props` (`PrivateAssets=all`) | Enforces `BannedSymbols.txt` (production) and `tests/BannedSymbols.txt` (tests) with RS0030; build-time analyzer only, never shipped. |
+| `Microsoft.CodeAnalysis.BannedApiAnalyzers` | every C# project via `Directory.Build.props` (`PrivateAssets=all`) | Enforces `BannedSymbols.txt` (production) and `tests/BannedSymbols.txt` (tests) with RS0030. The build exempts generated code so `[LoggerMessage]` partial methods can use the generator's logging factories; the guard also checks original compile inputs even when marked as generated. Build-time analyzer only, never shipped. |
 
 The analyzer host uses the selected SDK's own copies of Roslyn (`<RoslynTargetsPath>/bincore/Microsoft.CodeAnalysis*.dll`)
 and FSharp.Compiler.Service (`<sdk>/FSharp/FSharp.Compiler.Service.dll`); neither is a NuGet package.

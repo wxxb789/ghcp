@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)' == 'Release' and '$(RuntimeIdentifier)' == 'linux-arm64'">
+    <_AlternateFeed>https://invalid.example/v3/index.json</_AlternateFeed>
+    <RestoreAdditionalProjectSources>$(_AlternateFeed)</RestoreAdditionalProjectSources>
+  </PropertyGroup>
+</Project>

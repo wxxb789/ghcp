@@ -17,8 +17,8 @@ module EgressGuard =
 
     let scan (root: string) : EgressFinding list =
         let root = Path.GetFullPath root
-        let fixture = Repo.tryFindRootFrom root <> Some root
-        let evaluate = if fixture then evaluateMsBuildWithoutRestore else evaluateMsBuild
+        // These are evaluation-only items: a missing lockfile must not hide a TUnit project.
+        let evaluate = evaluateMsBuildWithoutRestore
         let pathComparer =
             if OperatingSystem.IsWindows() || OperatingSystem.IsMacOS() then StringComparer.OrdinalIgnoreCase
             else StringComparer.Ordinal
@@ -66,9 +66,9 @@ module EgressGuard =
                   let errors = ResizeArray<string>()
                   let missing = ResizeArray<string>()
 
-                  for configuration, rid in tier1Matrix do
+                  for configuration, rid in MsBuild.securityMatrix do
                       let globals = [ "Configuration", configuration; "RuntimeIdentifier", rid ]
-                      let context = configuration + "/" + rid
+                      let context = configuration + "/" + (if rid = "" then "neutral" else rid)
                       match evaluate root path globals [] [ "PackageReference"; "ProjectReference"; "Compile" ] with
                       | Error reason -> errors.Add(context + ": " + reason)
                       | Ok evaluation ->

@@ -35,7 +35,11 @@ module ScanParity =
           Line = line }
 
     let private findings (path: string) : Site list =
-        readJson path (fun root -> [ for item in root.GetProperty("findings").EnumerateArray() -> site item ])
+        readJson path (fun root ->
+            // Base captures may predate the schema field. Gate and standalone exports both use schema 1.
+            match HostJson.tryProperty "schema" root with
+            | Some version when version.GetInt32() <> 1 -> raise (JsonException "scan findings must use schema 1")
+            | _ -> [ for item in root.GetProperty("findings").EnumerateArray() -> site item ])
 
     let private reconciliations (path: string) : Reconciliation list =
         readJson path (fun root ->

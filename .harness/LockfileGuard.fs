@@ -16,9 +16,6 @@ module LockfileGuard =
           Message: string }
 
     [<Literal>]
-    let private ExpectedNugetFeed = "https://api.nuget.org/v3/index.json"
-
-    [<Literal>]
     let private CodecProject = "tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj"
 
     [<Literal>]
@@ -65,11 +62,6 @@ module LockfileGuard =
             Some(XDocument.Load(path, LoadOptions.SetLineInfo))
         with _ ->
             None
-
-    let private descendantsNamed (name: string) (document: XDocument) : XElement list =
-        document.Descendants()
-        |> Seq.filter (elementIs name)
-        |> Seq.toList
 
     let private ilWarningIds =
         let ids = HashSet<string>(StringComparer.OrdinalIgnoreCase)
@@ -148,44 +140,6 @@ module LockfileGuard =
                 | _ -> ()
 
         findings |> Seq.toList, hasIl2121
-
-    let private nugetFindings (relativePath: string) (document: XDocument) : LockfileFinding list =
-        let findings = ResizeArray<LockfileFinding>()
-        let add line message =
-            findings.Add { Rule = "LOCK.feed"; Path = relativePath; Line = line; Message = message }
-
-        let allowedKeys = HashSet<string>(StringComparer.OrdinalIgnoreCase)
-        let rootConfig = String.Equals(relativePath, "nuget.config", pathComparison)
-        let isFeedElement (name: string) (element: XElement) = element.Name = XName.Get name
-        let sourcesElements = document.Descendants(XName.Get "packageSources") |> Seq.toList
-
-        match sourcesElements with
-        | [] when not rootConfig -> ()
-        | [ sources ] when Object.ReferenceEquals(sources.Parent, document.Root) && isFeedElement "configuration" document.Root ->
-            match List.ofSeq (sources.Elements()) with
-            | [ clear; source ] when isFeedElement "clear" clear && isFeedElement "add" source ->
-                match source.Attribute(XName.Get "key"), source.Attribute(XName.Get "value") with
-                | key, value when not (isNull key || isNull value) && not (String.IsNullOrWhiteSpace key.Value) && value.Value = ExpectedNugetFeed ->
-                    allowedKeys.Add key.Value |> ignore
-                | _ -> add (lineOf source) (sprintf "source must have a key and the exact URL %s" ExpectedNugetFeed)
-            | _ -> add (lineOf sources) "packageSources must contain <clear/> followed by the nuget.org source"
-        | _ -> add 0 "nuget.config must directly contain exactly one packageSources block"
-
-        let checkKeys (section: string) (entries: XElement seq) =
-            for entry in entries do
-                match entry.Attribute(XName.Get "key") with
-                | null -> add (lineOf entry) (section + " entry is missing its key")
-                | key when not (allowedKeys.Contains key.Value) ->
-                    add (lineOf entry) (sprintf "%s names another feed: %s" section key.Value)
-                | _ -> ()
-
-        for disabled in descendantsNamed "disabledPackageSources" document do
-            checkKeys "disabledPackageSources" (disabled.Elements() |> Seq.filter (elementIs "add"))
-
-        for mapping in descendantsNamed "packageSourceMapping" document do
-            checkKeys "packageSourceMapping" (mapping.Elements() |> Seq.filter (elementIs "packageSource"))
-
-        List.ofSeq findings
 
     let private codecProjectTestHostFindings (relativePath: string) (document: XDocument) : LockfileFinding list =
         [ for element in document.Descendants() do
@@ -267,22 +221,31 @@ module LockfileGuard =
         [ "NoWarn"; "WarningsNotAsErrors"; "SuppressTrimAnalysisWarnings"; "IlcTreatWarningsAsErrors"
           "PublishTrimmed"; "_TrimmerShowRedundantSuppressions" ]
 
-    let private classifyProperties (properties: Map<string, ParsedText>) (rawHasIl2121: bool) : string list =
+    let private canTestSdkAppend properties rawHasIl2121 =
+        not rawHasIl2121
+        && ParsedText.equals (Map.find "PublishTrimmed" properties, RuleTable.trueValue, StringComparison.OrdinalIgnoreCase)
+        && not (ParsedText.equals (Map.find "_TrimmerShowRedundantSuppressions" properties, RuleTable.trueValue, StringComparison.OrdinalIgnoreCase))
+        && ((MsBuildList.items (Map.find "NoWarn" properties) |> List.filter isIl2121Item) = [ "IL2121" ])
+
+    let private classifyProperties properties rawHasIl2121 withoutSdk : string list =
         let isValue property expected =
-            ParsedText.equals (properties.[property], expected, StringComparison.OrdinalIgnoreCase)
+            ParsedText.equals (Map.find property properties, expected, StringComparison.OrdinalIgnoreCase)
+        let noWarn = MsBuildList.items (Map.find "NoWarn" properties)
+        let attributedNoWarn =
+            match withoutSdk with
+            | Some comparison when canTestSdkAppend properties rawHasIl2121 ->
+                let prior = MsBuildList.items (Map.find "NoWarn" comparison)
+                // The SDK appends exactly this ordinal spelling; changing its switch must undo
+                // that append and nothing else in NoWarn. A surviving item belongs to the build.
+                if noWarn = prior @ [ "IL2121" ]
+                   && ParsedText.equals (Map.find "PublishTrimmed" comparison, RuleTable.trueValue, StringComparison.OrdinalIgnoreCase)
+                   && ParsedText.equals (Map.find "_TrimmerShowRedundantSuppressions" comparison, RuleTable.trueValue, StringComparison.OrdinalIgnoreCase) then prior
+                else noWarn
+            | _ -> noWarn
 
-        let mutable sdkExemption =
-            not rawHasIl2121 && isValue "PublishTrimmed" RuleTable.trueValue
-            && not (isValue "_TrimmerShowRedundantSuppressions" RuleTable.trueValue)
-
-        [ for name in [ "NoWarn"; "WarningsNotAsErrors" ] do
-              for item in MsBuildList.items properties.[name] do
-                  if name = "NoWarn" && sdkExemption
-                      && String.Equals(item, "IL2121", StringComparison.OrdinalIgnoreCase)
-                  then
-                      sdkExemption <- false
-                  elif isIlSuppressionItem item then
-                      yield sprintf "%s contains %s" name item
+        [ for name, items in [ "NoWarn", attributedNoWarn; "WarningsNotAsErrors", MsBuildList.items (Map.find "WarningsNotAsErrors" properties) ] do
+              for item in items do
+                  if isIlSuppressionItem item then yield sprintf "%s contains %s" name item
 
           if isValue "SuppressTrimAnalysisWarnings" RuleTable.trueValue then
               yield "SuppressTrimAnalysisWarnings=true disarms the AOT warning gate"
@@ -290,15 +253,15 @@ module LockfileGuard =
               yield "IlcTreatWarningsAsErrors=false disarms the AOT warning gate" ]
 
     /// Classify a captured MSBuild property document using the same policy as live evaluation.
-    let classifyEvaluatedProperties (json: string) (rawHasIl2121: bool) : string list =
-        try
+    let classifyEvaluatedProperties (json: string) (rawHasIl2121: bool) (withoutSdkJson: string option) : string list =
+        let read (json: string) =
             use document = JsonDocument.Parse json
             let properties = document.RootElement.GetProperty "Properties"
-            let properties =
-                propertyNames
-                |> List.map (fun name -> name, ParsedText.ofJsonString (properties.GetProperty name))
-                |> Map.ofList
-            if (classifyProperties properties rawHasIl2121).IsEmpty then [] else [ "LOCK.il-nowarn" ]
+            propertyNames
+            |> List.map (fun name -> name, ParsedText.ofJsonString (properties.GetProperty name))
+            |> Map.ofList
+        try
+            if (classifyProperties (read json) rawHasIl2121 (Option.map read withoutSdkJson)).IsEmpty then [] else [ "LOCK.il-nowarn" ]
         with :? JsonException | :? InvalidOperationException | :? KeyNotFoundException ->
             [ "LOCK.unrestored" ]
 
@@ -315,12 +278,21 @@ module LockfileGuard =
             let failures = ResizeArray<string>()
             let references = HashSet<string>(StringComparer.OrdinalIgnoreCase)
 
-            for configuration, rid in AnalyzerHostSupport.tier1Matrix do
+            for configuration, rid in MsBuild.securityMatrix do
                 let globals = [ "Configuration", configuration; "RuntimeIdentifier", rid ]
                 match AnalyzerHostSupport.evaluateMsBuild root path globals propertyNames itemNames with
                 | Error reason -> failures.Add(sprintf "%s/%s: %s" configuration rid reason)
                 | Ok evaluation ->
-                    for hit in classifyProperties evaluation.Properties rawHasIl2121 do
+                    let withoutSdk =
+                        if canTestSdkAppend evaluation.Properties rawHasIl2121 then
+                            let comparisonGlobals = ("_TrimmerShowRedundantSuppressions", "true") :: globals
+                            match AnalyzerHostSupport.evaluateMsBuild root path comparisonGlobals propertyNames [] with
+                            | Ok comparison -> Some comparison.Properties
+                            | Error reason ->
+                                failures.Add(sprintf "%s/%s: SDK IL2121 comparison failed: %s" configuration rid reason)
+                                None
+                        else None
+                    for hit in classifyProperties evaluation.Properties rawHasIl2121 withoutSdk do
                         hits.Add(sprintf "%s/%s: %s" configuration rid hit)
 
                     if isCodec then
@@ -391,7 +363,7 @@ module LockfileGuard =
                     add "LOCK.missing-lockfile" relativePath 0 "project has no sibling packages.lock.json"
                     false)
 
-        let buildFiles = Repo.enumerateSourceFiles root [] [ ".props"; ".targets"; ".csproj"; ".fsproj" ]
+        let buildFiles = Repo.enumerateSourceFiles root [] [ ".props"; ".targets"; ".proj"; ".csproj"; ".fsproj" ]
         let mutable rawHasIl2121 = false
         let rawFindings = ResizeArray<LockfileFinding>()
         let parsedBuildFiles = ResizeArray<string * string * XDocument>()
@@ -426,21 +398,6 @@ module LockfileGuard =
 
         findings.AddRange rawFindings
 
-        let configurations =
-            Repo.enumerateSourceFiles root [] [ ".config" ]
-            |> List.filter (fun relativePath ->
-                String.Equals(Path.GetFileName relativePath, "nuget.config", StringComparison.OrdinalIgnoreCase))
-
-        if not (File.Exists(Path.Combine(root, "nuget.config"))) then
-            add "LOCK.feed" "nuget.config" 0 "nuget.config is missing; package sources cannot be verified"
-
-        for relativePath in configurations do
-            let fullPath = Path.Combine(root, relativePath)
-
-            match loadXml fullPath with
-            | Some document -> findings.AddRange(nugetFindings relativePath document)
-            | None -> add "LOCK.feed" relativePath 0 "nuget.config could not be parsed"
-
         let uiPackageJson = Path.Combine(root, "ui", "package.json")
 
         if File.Exists uiPackageJson then
@@ -456,8 +413,14 @@ module LockfileGuard =
 
         findings.AddRange(lockfileTestHostFindings root)
 
-        for project in projectsWithLockfile do
-            findings.AddRange(evaluatedFindings root project rawHasIl2121)
+        let restoreFindings = DotNet.restorePolicyFindings root
+        for finding in restoreFindings do
+            add finding.Rule finding.Path finding.Line finding.Message
+            if finding.Rule = "SCAN.restore" then add "LOCK.unrestored" finding.Path finding.Line finding.Message
+
+        if restoreFindings.IsEmpty && not (findings |> Seq.exists (fun finding -> finding.Rule = "LOCK.feed")) then
+            for project in projectsWithLockfile do
+                findings.AddRange(evaluatedFindings root project rawHasIl2121)
 
         findings
         |> Seq.sortBy (fun finding -> finding.Path, finding.Line, finding.Rule)

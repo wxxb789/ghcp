@@ -20,11 +20,19 @@
     <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
   </PropertyGroup>
 
+  <PropertyGroup Condition="'$(MSBuildProjectExtension)' == '.csproj'">
+    <_GhcpProjectPath>$([MSBuild]::MakeRelative('$(MSBuildThisFileDirectory)', '$(MSBuildProjectFullPath)').Replace('\', '/'))</_GhcpProjectPath>
+    <_GhcpProjectPath Condition="$([MSBuild]::IsOSPlatform('Windows'))">$(_GhcpProjectPath.ToLowerInvariant())</_GhcpProjectPath>
+    <_GhcpIsTestProject>$(_GhcpProjectPath.StartsWith('tests/'))</_GhcpIsTestProject>
+    <WarningsAsErrors>$(WarningsAsErrors);RS0030</WarningsAsErrors>
+  </PropertyGroup>
+
   <ItemGroup Condition="'$(MSBuildProjectExtension)' == '.csproj'">
     <PackageReference Include="Microsoft.CodeAnalysis.BannedApiAnalyzers" PrivateAssets="all" />
+    <GlobalAnalyzerConfigFiles Include="$(MSBuildThisFileDirectory).harness/BannedApi.globalconfig" />
     <AdditionalFiles Include="$(MSBuildThisFileDirectory)tests/BannedSymbols.txt"
-                     Condition="Exists('$(MSBuildProjectDirectory)\..\BannedSymbols.txt')" />
+                     Condition="'$(_GhcpIsTestProject)' == 'true'" />
     <AdditionalFiles Include="$(MSBuildThisFileDirectory)BannedSymbols.txt"
-                     Condition="!Exists('$(MSBuildProjectDirectory)\..\BannedSymbols.txt')" />
+                     Condition="'$(_GhcpIsTestProject)' != 'true'" />
   </ItemGroup>
 </Project>

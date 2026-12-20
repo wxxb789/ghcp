@@ -113,6 +113,9 @@ type SecretValue = private SecretValue of string
 module SecretValue =
     let ofPlantedFixture (value: string) : SecretValue = SecretValue value
 
+/// The separator grammar for MSBuild item lists (not the warning-ID list grammar).
+type MsBuildItemSeparators = MsBuildItemSeparators
+
 /// A parsed text leaf. Only the factories in this file and in the analyzer companion can construct it.
 [<Struct>]
 type ParsedText =
@@ -153,6 +156,11 @@ type ParsedText =
 
     static member tokens (value: ParsedText, RuleText separator) : ParsedText list =
         value.Raw.Split([| separator |], StringSplitOptions.None)
+        |> Array.map ParsedText
+        |> Array.toList
+
+    static member tokens (value: ParsedText, MsBuildItemSeparators) : ParsedText list =
+        value.Raw.Split(';', StringSplitOptions.RemoveEmptyEntries ||| StringSplitOptions.TrimEntries)
         |> Array.map ParsedText
         |> Array.toList
 

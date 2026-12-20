@@ -39,11 +39,11 @@ implemented surfaces, self-test cases, probes and gate runs are recordable from 
 `Ghcp.CodecTests.Platform.WinRtAbiTests.ReadInterop`; `scrape-guard` carries the temporary schedule
 until `0002e` and `0002f`.
 
-`LoggerMessage.Define` and `DefineScope` are checked by symbol on the original `Compile` trees.
-The pinned `BannedApiAnalyzers` also checks generated trees, so those methods are not listed in its
-manifests: the SDK logging generator uses them in its output. The `logger-define` and `logger-generated`
-fixtures distinguish the handwritten and generated cases. Both manifests still ban `LoggerExtensions`
-and `ILogger.Log` and are compared independently with the evidence merge base.
+`LoggerMessage.Define` and `DefineScope` are banned in both `BannedApiAnalyzers` manifests. The build
+excludes source-generator output, while the harness also checks the original `Compile` trees by symbol.
+The `logger-define` and `logger-generated` fixtures distinguish the handwritten and generated cases.
+Both manifests still ban `LoggerExtensions` and `ILogger.Log` and are compared independently with the
+evidence merge base.
 
 ## Bypasses
 

@@ -43,6 +43,8 @@ module TrustRules =
     let private isCallback = namedType Ssl "RemoteCertificateValidationCallback"
 
     let private storeMutationNames = set [ "Open"; "Add"; "AddRange"; "Remove"; "RemoveRange" ]
+    let private policyCollectionNames = set [ "ApplicationPolicy"; "CertificatePolicy"; "CustomTrustStore"; "ExtraStore" ]
+    let private collectionMutationNames = set [ "Add"; "AddRange"; "Clear"; "Insert"; "Remove"; "RemoveAt"; "RemoveRange" ]
     let private shadowTypes = set [ "OpenFlags"; "X509Store"; "StoreName"; "StoreLocation" ]
 
     let private parseStatement text = SyntaxFactory.ParseStatement(text)
@@ -159,10 +161,15 @@ module TrustRules =
                 | _ -> null
 
             if not (isNull declaredType) && shadowTypes.Contains declaredType.Name then
+                let line = RuleLocation.lineOfNode node
+
                 report
                     "TRUST.shadow-trust-type"
-                    (RuleLocation.lineOfNode node)
+                    line
                     (sprintf "declaring trust-store type '%s' shadows the BCL type" declaredType.Name)
+
+                if declaredType.Name = "X509Store" && source.File.RelativePath <> SnapshotPath then
+                    report "TRUST.banned-store-access" line "declaring a replacement X509Store is banned"
 
             match node with
             | :? MethodDeclarationSyntax as declaration ->
@@ -217,10 +224,20 @@ module TrustRules =
                     if isHandler symbolType then
                         hasHandlerReference <- true
 
+                    match symbol with
+                    | :? ITypeSymbol as named when isStore named && source.File.RelativePath <> SnapshotPath ->
+                        // Same-line type occurrences are separate findings; the host deduplicates across configurations.
+                        let column = name.GetLocation().GetLineSpan().StartLinePosition.Character + 1
+                        report
+                            "TRUST.banned-store-access"
+                            line
+                            (sprintf "X509Store type reference at column %d is banned outside the snapshot template" column)
+                    | _ -> ()
+
                     if namedType Ssl "SslStreamCertificateContext" symbolType then
                         report "TRUST.banned-certificate-context" line "banned server certificate context type 'SslStreamCertificateContext'"
 
-                    let isVerificationFlag = namedType X509 "X509VerificationFlags" symbol.ContainingType
+                    let isVerificationFlag = namedType X509 "X509VerificationFlags" symbolType
                     let isCertificateTrust =
                         namedType Ssl "SslCertificateTrust" symbolType
                         || match symbol with
@@ -294,50 +311,80 @@ module TrustRules =
                     let implementation = method.ContainingType.FindImplementationForInterfaceMember memberSymbol
                     SymbolEqualityComparer.Default.Equals(implementation, method.OriginalDefinition))
 
-    let private chainPolicyAssignment (operation: IOperation) =
+    let rec private policyCollection (operation: IOperation) =
+        let rec conditionalReceiver (operation: IOperation) =
+            match operation.Parent with
+            | null -> None
+            | :? IConditionalAccessOperation as conditional -> policyCollection conditional.Operation
+            | parent -> conditionalReceiver parent
+
         match unwrap operation with
+        | :? IConversionOperation as conversion when conversion.Conversion.IsReference -> policyCollection conversion.Operand
+        | :? IConditionalAccessInstanceOperation as instance -> conditionalReceiver instance
+        | :? IPropertyReferenceOperation as property
+            when namedType X509 "X509ChainPolicy" property.Property.ContainingType
+                 && policyCollectionNames.Contains property.Property.Name -> Some property.Property.Name
+        | _ -> None
+
+    let rec private visitChainPolicyTargets (report: string -> IOperation -> unit) (operation: IOperation) =
+        match unwrap operation with
+        | :? ITupleOperation as tuple ->
+            for target in tuple.Elements do
+                visitChainPolicyTargets report target
         | :? IPropertyReferenceOperation as property
             when namedType X509 "X509ChainPolicy" property.Property.ContainingType
                  || (property.Property.Name = "CertificateChainPolicy"
                      && namedType Ssl "SslClientAuthenticationOptions" property.Property.ContainingType)
                  || (property.Property.Name = "ServerCertificateChain"
                      && namedType Ssl "SslServerAuthenticationOptions" property.Property.ContainingType) ->
-            Some property.Property.Name
+            report property.Property.Name property
+        | :? IPropertyReferenceOperation as property when property.Property.IsIndexer ->
+            match policyCollection property.Instance with
+            | Some name -> report name property
+            | None -> ()
         | :? IDynamicMemberReferenceOperation as dynamicMember
             when dynamicMember.MemberName = "CertificateChainPolicy" || dynamicMember.MemberName = "ServerCertificateChain" ->
             // A late-bound version of either guarded assignment has no property symbol to check.
-            Some dynamicMember.MemberName
-        | _ -> None
+            report dynamicMember.MemberName dynamicMember
+        | _ -> ()
 
-    let private policyAssignments =
-        let assignment text = (parseStatement text :?> ExpressionStatementSyntax).Expression
+    let private policyOperations =
+        let expression text = (parseStatement text :?> ExpressionStatementSyntax).Expression
 
         let testSetup receiver =
-            [ assignment (sprintf "%s.ChainPolicy.RevocationMode = X509RevocationMode.NoCheck;" receiver)
-              assignment (sprintf "%s.ChainPolicy.DisableCertificateDownloads = true;" receiver) ]
+            [ expression (sprintf "%s.ChainPolicy.RevocationMode = X509RevocationMode.NoCheck;" receiver)
+              expression (sprintf "%s.ChainPolicy.DisableCertificateDownloads = true;" receiver) ]
 
-        [ "Validate", [ assignment "rebuilt.ChainPolicy.TrustMode = X509ChainTrustMode.CustomRootTrust;" ]
-          "RebuildPreservesPlatformPolicyAndRequiresATrustedChain", testSetup "chain"
+        let testCollectionSetup receiver intermediate =
+            [ expression (sprintf "%s.ChainPolicy.ApplicationPolicy.Add(new Oid(TestCertificateAuthority.ServerAuth));" receiver)
+              expression (sprintf "%s.ChainPolicy.ExtraStore.Add(%s);" receiver intermediate) ]
+
+        [ "Validate",
+          [ expression "rebuilt.ChainPolicy.TrustMode = X509ChainTrustMode.CustomRootTrust;"
+            expression "rebuilt.ChainPolicy.CustomTrustStore.Clear();"
+            expression "rebuilt.ChainPolicy.CustomTrustStore.AddRange(anchors._certificates);" ]
+          "RebuildPreservesPlatformPolicyAndRequiresATrustedChain", testSetup "chain" @ testCollectionSetup "chain" "intermediate!"
           "RebuildDisposesTheChainAndItsCertificatesOnBothOutcomes", testSetup "original"
           "RebuildClonesThePlatformPolicyAndChangesOnlyTrustMode",
-          assignment "original.ChainPolicy.RevocationFlag = X509RevocationFlag.EntireChain;" :: testSetup "original" ]
+          expression "original.ChainPolicy.RevocationFlag = X509RevocationFlag.EntireChain;"
+          :: (testSetup "original" @ testCollectionSetup "original" "intermediate") ]
         |> Map.ofList
 
-    let private isAllowedPolicyAssignment (source: ScanSource) (assignment: IAssignmentOperation) =
+    let private isAllowedPolicyOperation (source: ScanSource) (operation: IOperation) =
         // The validator selects only custom roots; the narrowly scoped test setup exercises policy cloning.
         let path = source.File.RelativePath
 
         if path <> TrustAnchorsPath && path <> "tests/Ghcp.CodecTests/UpstreamTrustDecisionTests.cs" then
             false
         else
-            match source.SemanticModel.GetEnclosingSymbol(assignment.Syntax.SpanStart) with
+            match source.SemanticModel.GetEnclosingSymbol(operation.Syntax.SpanStart) with
             | :? IMethodSymbol as method
                 when (path = TrustAnchorsPath && method.Name = "Validate"
                       && namedType "Ghcp.Features.UpstreamDispatch" "UpstreamTrustAnchors" method.ContainingType)
                      || (path <> TrustAnchorsPath && method.Name <> "Validate"
                          && namedType "Ghcp.CodecTests" "UpstreamTrustDecisionTests" method.ContainingType) ->
-                match policyAssignments.TryFind method.Name with
-                | Some forms -> forms |> List.exists (fun form -> SyntaxFactory.AreEquivalent(assignment.Syntax, form))
+                match policyOperations.TryFind method.Name with
+                | Some forms -> forms |> List.exists (fun form -> SyntaxFactory.AreEquivalent(operation.Syntax, form))
                 | None -> false
             | _ -> false
 
@@ -356,10 +403,35 @@ module TrustRules =
         let reportOperation rule (operation: IOperation) message =
             report rule (RuleLocation.lineOfNode operation.Syntax) message
 
+        let reportPolicyAssignment name target =
+            reportOperation "TRUST.banned-store-access" target (sprintf "assignment to '%s' is banned" name)
+
+        let checkMethod (operation: IOperation) (target: IMethodSymbol) (instance: IOperation) =
+            if isStore target.ContainingType && storeMutationNames.Contains target.Name && not (snapshotAllows operation) then
+                reportOperation
+                    "TRUST.banned-store-access"
+                    operation
+                    (sprintf "referencing X509Store.%s is banned outside the snapshot template" target.Name)
+
+            if isAddHttpClient target then
+                hasHandlerFactory <- true
+
+                if not handlerAllowed then
+                    reportOperation "TRUST.handler-factory-allowlist" operation "AddHttpClient belongs only in CopilotHttpClientSetup.cs"
+
+            if collectionMutationNames.Contains target.Name then
+                match policyCollection instance with
+                | Some name when not (isAllowedPolicyOperation source operation) ->
+                    reportOperation "TRUST.banned-store-access" operation (sprintf "mutating chain-policy collection '%s' is banned" name)
+                | _ -> ()
+
         for operation in RuleOperations.all source do
             match operation with
             | :? IObjectCreationOperation as creation ->
-                if isStore creation.Type && not (snapshotAllows operation) then
+                // Explicit type names outside the snapshot were already counted at the type token.
+                if isStore creation.Type
+                   && (path = SnapshotPath || operation.Syntax :? ImplicitObjectCreationExpressionSyntax)
+                   && not (snapshotAllows operation) then
                     reportOperation "TRUST.banned-store-access" operation "constructing X509Store is banned outside the snapshot template"
                 elif isHandler creation.Type then
                     hasHandlerFactory <- true
@@ -371,18 +443,7 @@ module TrustRules =
                             (sprintf "upstream handlers belong only in CopilotHttpClientSetup.cs (found %s)" creation.Type.Name)
             | :? IInvocationOperation as invocation ->
                 let target = invocation.TargetMethod
-
-                if isStore target.ContainingType && storeMutationNames.Contains target.Name && not (snapshotAllows operation) then
-                    reportOperation
-                        "TRUST.banned-store-access"
-                        operation
-                        (sprintf "invoking X509Store.%s is banned outside the snapshot template" target.Name)
-
-                if isAddHttpClient target then
-                    hasHandlerFactory <- true
-
-                    if not handlerAllowed then
-                        reportOperation "TRUST.handler-factory-allowlist" operation "AddHttpClient belongs only in CopilotHttpClientSetup.cs"
+                checkMethod operation target invocation.Instance
 
                 if source.File.Area <> "tests" && factoryCreateClient source target then
                     let namedArgument =
@@ -396,11 +457,16 @@ module TrustRules =
                             "TRUST.create-client-constant"
                             operation
                             "IHttpClientFactory.CreateClient requires a name from a const field of CopilotHttpClientSetup"
-            | :? IAssignmentOperation as assignment ->
-                match chainPolicyAssignment assignment.Target with
-                | Some name when not (isAllowedPolicyAssignment source assignment) ->
-                    reportOperation "TRUST.banned-store-access" operation (sprintf "assignment to '%s' is banned" name)
-                | _ -> ()
+            | :? IMethodReferenceOperation as reference ->
+                checkMethod operation reference.Method reference.Instance
+
+                if source.File.Area <> "tests" && factoryCreateClient source reference.Method then
+                    reportOperation
+                        "TRUST.create-client-constant"
+                        operation
+                        "IHttpClientFactory.CreateClient must be called directly with a name from a const field of CopilotHttpClientSetup"
+            | :? IAssignmentOperation as assignment when not (isAllowedPolicyOperation source operation) ->
+                visitChainPolicyTargets reportPolicyAssignment assignment.Target
             | _ -> ()
 
         hasHandlerFactory

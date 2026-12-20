@@ -12,21 +12,22 @@ module Cli =
 
     type Command =
         | BuildCommand of configuration: string
+        | RestoreCommand
         | TestCommand of filter: string option * aot: bool
         | TestEgressCommand of expectDenied: bool
         | PublishCommand of rid: string option
         | SmokeCommand of rid: string option * reusePublished: bool
         | MockCommand of arguments: string list
-        | GateCommand of group: string option * asJson: bool * reusePublished: bool
+        | GateCommand of group: string option * json: string option option * reusePublished: bool
         | ListCommand of asJson: bool
-        | GuardCommand of name: string
+        | GuardCommand of name: string * json: string option option
         | DependencyBinariesCommand of directory: string option
         | FormatCommand
         | HarnessCompileCommand
         | SecretsCommand
         | SelfTestCommand of filter: string option * json: string option
         | ScanHostCommand of json: string option
-        | ScrapeGuardCommand of baseline: bool * asJson: bool
+        | ScrapeBaselineCommand
         | ScanParityCommand of oldPath: string * newPath: string * reconciliation: string option * oldRoot: string option * json: string option
         | BenchMacroCommand of options: BenchMacro.BenchMacroOptions
         | BenchCompareCommand of before: string * after: string
@@ -34,9 +35,10 @@ module Cli =
         | BenchMicroCommand of filter: string option * job: string option
     let usage (writer: TextWriter) : unit =
         writer.WriteLine "Usage:"
-        writer.WriteLine "  dotnet fsi build.fsx -- gate [--group build|guards|tests|all] [--json] [--no-publish]"
+        writer.WriteLine "  dotnet fsi build.fsx -- gate [--group build|guards|tests|all] [--json [<path>]] [--no-publish]"
         writer.WriteLine "  dotnet fsi build.fsx -- list [--json]"
         writer.WriteLine "  dotnet fsi build.fsx -- build [--configuration Release]"
+        writer.WriteLine "  dotnet fsi build.fsx -- restore [--configfile <path>]"
         writer.WriteLine "  dotnet fsi build.fsx -- test [--aot] [--filter <expr>]"
         writer.WriteLine "  dotnet fsi build.fsx -- test-egress [--expect-denied]"
         writer.WriteLine "  dotnet fsi build.fsx -- publish [--rid <rid>]"
@@ -44,9 +46,10 @@ module Cli =
         writer.WriteLine "  dotnet fsi build.fsx -- mock [mock options]"
         writer.WriteLine "  dotnet fsi build.fsx -- <guard>: loc-guard | naming-guard | platform-guard | slice-deps-guard |"
         writer.WriteLine "                          workflow-guard | filetype-guard | lockfile-guard | secret-log-guard | trust-guard"
+        writer.WriteLine "                          all guards accept [--json [<path>]]"
         writer.WriteLine "  dotnet fsi build.fsx -- dependency-guard [--binaries [<dir>]]"
         writer.WriteLine "  dotnet fsi build.fsx -- scan-host [--json <path>] [--configfile <path>]"
-        writer.WriteLine "  dotnet fsi build.fsx -- scrape-guard [--baseline] [--json]"
+        writer.WriteLine "  dotnet fsi build.fsx -- scrape-guard [--baseline | --json [<path>]]"
         writer.WriteLine "  dotnet fsi build.fsx -- scan-parity --old <json> --new <json> [--reconcile <json>] [--old-root <dir>] [--json <path>]"
         writer.WriteLine "  dotnet fsi build.fsx -- format | harness-compile | secrets | self-test [--filter <case>] [--json <path>]"
         writer.WriteLine "  dotnet fsi build.fsx -- bench macro [--scenario S1] [--target ghcp,direct] [--concurrency 1] [--requests N] [--warmup N] [--repetitions N] [--no-publish]"
@@ -119,9 +122,17 @@ module Cli =
         | Ok values -> Ok(ListCommand(flag "--json" values))
 
     let private parseGate (arguments: string list) : Result<Command, string> =
-        match parseOptions [ [ "--group"; "-g" ], true; [ "--json" ], false; [ "--no-publish" ], false ] arguments with
-        | Error message -> Error message
-        | Ok values -> Ok(GateCommand(find "--group" values, flag "--json" values, flag "--no-publish" values))
+        let rec options group json reuse = function
+            | ("--group" | "-g") :: value :: tail -> options (Some value) json reuse tail
+            | ["--group"] | ["-g"] -> Error "missing value for --group"
+            | "--no-publish" :: tail -> options group json true tail
+            | "--json" :: _ when Option.isSome json -> Error "--json may only appear once"
+            | "--json" :: ("--group" | "-g" | "--no-publish") :: _ as args -> options group (Some None) reuse args.Tail
+            | "--json" :: value :: tail when not (String.IsNullOrWhiteSpace value) -> options group (Some(Some value)) reuse tail
+            | ["--json"] -> options group (Some None) reuse []
+            | unknown :: _ -> Error("unknown option: " + unknown)
+            | [] -> Ok(GateCommand(group, json, reuse))
+        options None None false arguments
 
     let private parseBuild (arguments: string list) : Result<Command, string> =
         match parseOptions [ ([ "--configuration"; "-c" ], true) ] arguments with
@@ -466,14 +477,8 @@ module Cli =
                     writer.WriteString("runtimeDir", host.RuntimeDir)
                     writer.WriteEndObject()
                     writer.WriteStartArray("findings")
-
                     for finding in findings do
-                        writer.WriteStartObject()
-                        writer.WriteString("rule", finding.Rule)
-                        writer.WriteString("path", finding.Path)
-                        writer.WriteNumber("line", finding.Line)
-                        writer.WriteString("message", finding.Message)
-                        writer.WriteEndObject()
+                        HostJson.writeFinding writer finding.Rule finding.Path finding.Line finding.Message
 
                     writer.WriteEndArray()
                     writer.WriteEndObject()
@@ -507,8 +512,8 @@ module Cli =
         | ListCommand asJson ->
             Gate.writeList Console.Out asJson
             0
-        | GateCommand(group, asJson, reusePublished) ->
-            Gate.runWithOptions root (Host.hostRuntimeIdentifier ()) group asJson reusePublished
+        | GateCommand(group, json, reusePublished) ->
+            Gate.runWithOptions root (Host.hostRuntimeIdentifier ()) group json reusePublished
         | BuildCommand configuration ->
             let result = DotNet.build root configuration
 
@@ -520,17 +525,30 @@ module Cli =
                     Console.Error.WriteLine(line)
 
                 1
+        | RestoreCommand ->
+            let result = DotNet.restore root
+            if result.ExitCode = 0 then
+                Console.Out.WriteLine("restore: PASS (locked mode)")
+                0
+            else
+                Console.Error.WriteLine(Output.combined result.Stdout result.Stderr)
+                1
         | TestCommand(testFilter, aot) -> runTests root testFilter aot
         | TestEgressCommand expectDenied -> runTestEgress root expectDenied
         | PublishCommand rid -> runPublish root rid
         | SmokeCommand(rid, reusePublished) -> runSmoke root rid reusePublished
         | MockCommand arguments -> runMock root arguments
-        | GuardCommand name ->
+        | GuardCommand(name, json) ->
             let findings = GuardRegistry.scan root name
-            let summary = GuardRegistry.summary root name
-            let code = findings |> List.map GuardRegistry.format |> reportFindings (name.ToUpperInvariant ())
-            if summary <> "" then Console.Out.WriteLine("  " + summary)
-            code
+            match json with
+            | Some path ->
+                GuardRegistry.writeJson root path (GuardRegistry.formatJson findings)
+                if findings.IsEmpty then 0 else 1
+            | None ->
+                let summary = GuardRegistry.summary root name
+                let code = findings |> List.map GuardRegistry.format |> reportFindings (name.ToUpperInvariant ())
+                if summary <> "" then Console.Out.WriteLine("  " + summary)
+                code
         | DependencyBinariesCommand directory ->
             let path = directory |> Option.map (fun value -> Path.GetFullPath(value, root))
                                  |> Option.defaultValue (Publish.outputDirectory root (Host.hostRuntimeIdentifier ()))
@@ -570,44 +588,7 @@ module Cli =
 
                 if failed = 0 then 0 else 1
         | ScanHostCommand jsonPath -> runScanHost root jsonPath
-        | ScrapeGuardCommand(baseline, asJson) ->
-            if baseline then
-                AnalyzerHost.scrapeBaseline root
-            else
-                let findings = AnalyzerHost.scan root "scrape-guard"
-
-                if asJson then
-                    let json =
-                        use stream = new MemoryStream()
-
-                        do
-                            use writer = new System.Text.Json.Utf8JsonWriter(stream)
-                            writer.WriteStartObject()
-                            writer.WriteNumber("schema", 1)
-                            writer.WriteStartArray("findings")
-
-                            for finding in findings do
-                                writer.WriteStartObject()
-                                writer.WriteString("rule", finding.Rule)
-                                writer.WriteString("path", finding.Path)
-                                writer.WriteNumber("line", finding.Line)
-                                writer.WriteString("message", finding.Message)
-                                writer.WriteEndObject()
-
-                            writer.WriteEndArray()
-                            writer.WriteEndObject()
-
-                        System.Text.Encoding.UTF8.GetString(stream.ToArray())
-
-                    Console.Out.WriteLine(json)
-                else
-                    for finding in findings do
-                        Console.Out.WriteLine(sprintf "%s %s:%d %s" finding.Rule finding.Path finding.Line finding.Message)
-
-                if not asJson then
-                    Console.Out.WriteLine(if findings.IsEmpty then "SCRAPE-GUARD: PASS" else "SCRAPE-GUARD: FAIL")
-
-                if findings.IsEmpty then 0 else 1
+        | ScrapeBaselineCommand -> AnalyzerHost.scrapeBaseline root
         | ScanParityCommand(oldPath, newPath, reconciliation, oldRoot, jsonPath) ->
             ScanParity.run Console.Out Console.Error root oldPath newPath reconciliation oldRoot jsonPath
         | BenchMacroCommand options ->
@@ -663,16 +644,18 @@ module Cli =
             let name = commandName.ToLowerInvariant()
 
             let guardCommand guard =
-                if rest.IsEmpty then
-                    Ok(GuardCommand guard)
-                else
-                    Error("unknown option: " + rest.Head)
+                match rest with
+                | [] -> Ok(GuardCommand(guard, None))
+                | [ "--json" ] -> Ok(GuardCommand(guard, Some None))
+                | [ "--json"; path ] when not (String.IsNullOrWhiteSpace path) -> Ok(GuardCommand(guard, Some(Some path)))
+                | argument :: _ -> Error("unknown option: " + argument)
 
             let parsed =
                 match name with
                 | "list" -> parseList rest
                 | "gate" -> parseGate rest
                 | "build" -> parseBuild rest
+                | "restore" -> if rest.IsEmpty then Ok RestoreCommand else Error("unknown option: " + rest.Head)
                 | "test" -> parseTest rest
                 | "test-egress" -> parseTestEgress rest
                 | "publish" -> parsePublish rest
@@ -693,10 +676,7 @@ module Cli =
                     match parseOptions [ ([ "--json" ], true) ] rest with
                     | Error message -> Error message
                     | Ok values -> Ok(ScanHostCommand(find "--json" values))
-                | "scrape-guard" ->
-                    match parseOptions [ [ "--baseline" ], false; [ "--json" ], false ] rest with
-                    | Error message -> Error message
-                    | Ok values -> Ok(ScrapeGuardCommand(flag "--baseline" values, flag "--json" values))
+                | "scrape-guard" when rest = [ "--baseline" ] -> Ok ScrapeBaselineCommand
                 | "scan-parity" ->
                     match parseOptions [ [ "--old" ], true; [ "--new" ], true; [ "--reconcile" ], true; [ "--old-root" ], true; [ "--json" ], true ] rest with
                     | Error message -> Error message

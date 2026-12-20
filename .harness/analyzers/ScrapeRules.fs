@@ -143,7 +143,9 @@ module ScrapeRules =
                     let allowed, comments = parseFile checker file parseOptions (loadSource full) allowedSources plan findings
                     commentsByPath.[full] <- comments
                     safe <- safe && allowed
-                | _ -> ()
+                | _ ->
+                    report findings "SCRAPE.unchecked-file" relative 0 (sprintf "FCS input is not an enumerated F# source: %s" full)
+                    safe <- false
             if safe then
                 let result = checker.ParseAndCheckProject options |> Async.RunSynchronously
                 diagnostics relative result.Diagnostics
@@ -158,17 +160,22 @@ module ScrapeRules =
                                     || PathText.isUnder (RepoPath.wrap runtime) candidate
                                     || PathText.isUnder (RepoPath.wrap referencePacks) candidate)
                             if not trusted then report findings "SCRAPE.hash-directive" relative 0 (sprintf "#r %s resolved outside the selected SDK or runtime reference packs" assembly.SimpleName)
+                let walked = HashSet<string>(pathComparer)
                 for content in result.AssemblyContents.ImplementationFiles do
                     let full = Path.GetFullPath content.FileName
                     match files.TryGetValue full, commentsByPath.TryGetValue full with
                     | (true, file), (true, comments) ->
+                        walked.Add full |> ignore
                         checkedPaths.Add full |> ignore
                         let context =
                             { Findings = findings; Uses = uses; Primitives = primitiveMap; SeenPrimitives = seenPrimitives
-                              ModuleName = Path.GetFileNameWithoutExtension file.RelativePath
-                              FilePath = file.RelativePath; CurrentBinding = "<initialization>"; LineComments = comments }
+                              FilePath = file.RelativePath; CurrentBinding = "<initialization>"; Parameters = []
+                              CompilerGenerated = false; LineComments = comments }
                         ScrapeBody.walkDeclarations context content.Declarations
-                    | _ -> ()
+                    | _ -> report findings "SCRAPE.unchecked-file" relative 0 (sprintf "FCS returned an unclassified typed implementation: %s" full)
+                for full in commentsByPath.Keys do
+                    if not (walked.Contains full) then
+                        report findings "SCRAPE.unchecked-file" files.[full].RelativePath 0 (sprintf "no typed implementation was checked for FCS input to %s" relative)
             // Parse/hash rejection is already a failed scan; do not issue an unrelated unchecked-file error too.
             else
                 for full in commentsByPath.Keys do checkedPaths.Add full |> ignore
@@ -229,7 +236,7 @@ module ScrapeRules =
         for primitive in primitives do
             if not (seenPrimitives.Contains primitive.Binding) then
                 report findings "SCRAPE.primitive-signature" primitivePath 0 (sprintf "primitive %s does not resolve to a checked F# binding" primitive.Binding)
-        uses |> Seq.distinctBy (fun occurrence -> occurrence.Path, occurrence.Range.StartLine, occurrence.Range.StartColumn, occurrence.Range.EndLine, occurrence.Range.EndColumn, occurrence.Api) |> Seq.toList
+        uses |> Seq.distinctBy (fun occurrence -> occurrence.Path, occurrence.Binding, occurrence.Range.StartLine, occurrence.Range.StartColumn, occurrence.Range.EndLine, occurrence.Range.EndColumn, occurrence.Api) |> Seq.toList
 
     let private analyze baseline (plan: ScanPlan) : RuleFinding list =
         let root = if plan.FixtureMode then plan.ScanRoot else plan.RepoRoot
@@ -247,29 +254,37 @@ module ScrapeRules =
         ScrapeChecks.checkListFormat root waivers findings
         ScrapeChecks.runChecks root plan primitives planned waivers findings
 
-        let moduleWaivers = waivers |> List.filter (fun item -> item.Kind = "temporary" && item.Channel.IsNone) |> List.map (fun w -> w.Module, w.Uses) |> Map.ofList
-        let counts = uses |> List.countBy (fun occurrence -> occurrence.Module, occurrence.Api) |> Map.ofList
+        let scopedWaivers =
+            waivers |> List.choose (fun item ->
+                if item.Kind = "temporary" && item.Channel.IsNone then
+                    item.File |> Option.map (fun file -> (file, item.Binding), item.Uses)
+                else None) |> Map.ofList
+        let scope (occurrence: UseRecord) =
+            let bound = occurrence.Path, Some occurrence.Binding
+            if scopedWaivers.ContainsKey bound then bound else occurrence.Path, None
+        let counts = uses |> List.countBy (fun occurrence -> scope occurrence, occurrence.Api) |> Map.ofList
         if baseline then
-            for KeyValue((moduleName, api), count) in counts do report findings "BASELINE" moduleName count api
+            for KeyValue(((file, binding), api), count) in counts do report findings "BASELINE" (waiverLabel file binding) count api
         else
-            for KeyValue((moduleName, api), actual) in counts do
-                match moduleWaivers.TryFind moduleName with
+            for KeyValue(((file, binding), api), actual) in counts do
+                match scopedWaivers.TryFind(file, binding) with
                 | Some budget ->
                     let allowed = budget.TryFind api |> Option.defaultValue 0
-                    if actual > allowed then report findings "SCRAPE.waiver-grew" waiverPath 0 (sprintf "%s uses %s %d times but waiver allows %d" moduleName api actual allowed)
+                    if actual > allowed then report findings "SCRAPE.waiver-grew" waiverPath 0 (sprintf "%s uses %s %d times but waiver allows %d" (waiverLabel file binding) api actual allowed)
                 | None ->
                     let rule = if api = "SCRAPE.process" then api else "SCRAPE.use"
                     for occurrence in uses do
-                        if occurrence.Module = moduleName && occurrence.Api = api then
+                        if scope occurrence = (file, binding) && occurrence.Api = api then
                             report findings rule occurrence.Path occurrence.Range.StartLine (sprintf "use of %s is not approved" api)
 
-            for KeyValue(moduleName, budget) in moduleWaivers do
-                if not (counts |> Map.exists (fun (name, _) _ -> name = moduleName)) then
-                    report findings "SCRAPE.waiver-stale" waiverPath 0 (sprintf "waiver for %s has zero banned uses" moduleName)
+            for KeyValue((file, binding), budget) in scopedWaivers do
+                let label = waiverLabel file binding
+                if not (counts |> Map.exists (fun (name, _) _ -> name = (file, binding))) then
+                    report findings "SCRAPE.waiver-stale" waiverPath 0 (sprintf "waiver for %s has zero banned uses" label)
                 for KeyValue(api, claimed) in budget do
-                    let actual = counts.TryFind(moduleName, api) |> Option.defaultValue 0
+                    let actual = counts.TryFind((file, binding), api) |> Option.defaultValue 0
                     if claimed <= 0 || actual < claimed then
-                        report findings "SCRAPE.waiver-slack" waiverPath 0 (sprintf "%s uses %s %d times but waiver records %d" moduleName api actual claimed)
+                        report findings "SCRAPE.waiver-slack" waiverPath 0 (sprintf "%s uses %s %d times but waiver records %d" label api actual claimed)
         findings |> Seq.distinctBy (fun f -> f.Rule, f.Path, f.Line, f.Message) |> Seq.sortBy (fun f -> f.Path, f.Line, f.Rule, f.Message) |> Seq.toList
 
     let run (plan: ScanPlan) = analyze false plan

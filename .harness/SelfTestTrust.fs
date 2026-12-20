@@ -48,7 +48,7 @@ module SelfTestTrust =
           "trust-guard", "fail-macos-persist-key", "TRUST.macos-key-storage"
           "trust-guard", "fail-macos-machine-key", "TRUST.macos-key-storage" ]
 
-    let lexerCases () : (string * bool * string) list =
+    let lexerCases () : (string * Lazy<bool * string>) list =
         let squash (value: string) : string =
             let chars =
                 System.Linq.Enumerable.ToArray(
@@ -60,10 +60,11 @@ module SelfTestTrust =
 
             String(chars)
 
-        let check (label: string) (source: string) (expected: string) : string * bool * string =
-            let actual = CSharpDeclarations.codeOnly source |> squash
-            let expected = squash expected
-            label, actual = expected, sprintf "expected '%s' got '%s'" expected actual
+        let check (label: string) (source: string) (expected: string) =
+            label, lazy (
+                let actual = CSharpDeclarations.codeOnly source |> squash
+                let expected = squash expected
+                actual = expected, sprintf "expected '%s' got '%s'" expected actual)
 
         [ check
               "lexer.interpolated-regular"

@@ -48,7 +48,6 @@ type ScanPlan =
       FixtureMode: bool
       Projects: ProjectPlan list
       Files: FilePlan list
-      Evaluations: JsonElement list
       BannedBaseLines: Map<string, string>
       ScrapeBase: Map<string, string>
       FSharpProjects: FSharpProjectPlan list
@@ -186,7 +185,6 @@ module ProjectCompilation =
           FixtureMode = JsonRead.boolOr "fixtureMode" false element
           Projects = JsonRead.arrayProperty "projects" element |> List.map parseProject
           Files = JsonRead.arrayProperty "files" element |> List.map parseFile
-          Evaluations = JsonRead.arrayProperty "evaluations" element
           BannedBaseLines = JsonRead.objectProperties "bannedBaseLines" element |> List.map (fun (name, value) -> name, value.GetString()) |> Map.ofList
           ScrapeBase = JsonRead.objectProperties "scrapeBase" element |> List.map (fun (name, value) -> name, value.GetString()) |> Map.ofList
           FSharpProjects =

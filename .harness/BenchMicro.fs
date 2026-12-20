@@ -44,11 +44,12 @@ module BenchMicro =
             // Inherits the parent environment unchanged. A benchmark host that cannot reach the audit feed
             // passes NuGetAudit=false itself; committing that workaround would switch the audit off in CI too.
             let result =
-                Proc.runCapture
+                DotNet.runWithRestore
                     root
                     []
-                    (Some(TimeSpan.FromMinutes 60.0))
-                    "dotnet"
+                    (TimeSpan.FromMinutes 60.0)
+                    project
+                    "Release"
                     arguments
 
             if not (String.IsNullOrEmpty result.Stderr) then

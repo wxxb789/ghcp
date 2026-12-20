@@ -104,9 +104,9 @@ module DependencyRules =
             let document = XDocument.Load(file.FullPath, LoadOptions.SetLineInfo)
 
             let checkValue (node: XObject) =
-                let segments = textSegments (ParsedText.ofXmlValue node)
+                let items = ParsedText.tokens(ParsedText.ofXmlValue node, MsBuildItemSeparators)
 
-                if hasProhibitedSegments segments then
+                if items |> List.exists (textSegments >> hasProhibitedSegments) then
                     let line =
                         match box node with
                         | :? IXmlLineInfo as info when info.HasLineInfo() -> info.LineNumber

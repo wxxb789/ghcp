@@ -19,7 +19,8 @@ module SelfTestCli =
     let private zeroMatch (root: string) : bool * string =
         withTree (fun temp ->
             let run args =
-                Proc.runCapture root DotNet.environment (Some(TimeSpan.FromMinutes 10.0)) "dotnet" ("fsi" :: "build.fsx" :: args)
+                let config = DotNet.activeRestoreConfigFile () |> Option.toList |> List.collect (fun path -> [ "--configfile"; path ])
+                Proc.runCapture root DotNet.environment (Some(TimeSpan.FromMinutes 10.0)) "dotnet" (("fsi" :: "build.fsx" :: args) @ config)
 
             let unmatched expected (result: ProcCapture) =
                 result.ExitCode = 1 && result.Stdout = expected + Environment.NewLine
@@ -59,7 +60,7 @@ module SelfTestCli =
 
             selfPassed && jitPassed && benchPassed && aotPassed, detail)
 
-    let private blankFilters (root: string) : bool * string =
+    let private isolatedFilters (root: string) : bool * string =
         withTree (fun temp ->
             // Load the real CLI in an isolated tree. If validation regresses, no SDK project or suite can run here.
             File.Copy(Path.Combine(root, "global.json"), Path.Combine(temp, "global.json"))
@@ -75,6 +76,7 @@ module SelfTestCli =
 
 open System
 open System.IO
+open System.Text.Json
 open Ghcp.Harness
 
 let blank = " \t "
@@ -83,39 +85,54 @@ let invocations =
       [| "test"; "--filter"; blank |]
       [| "bench"; "micro"; "--filter"; blank; "--job"; "dry" |] ]
 
+let invoke (args: string array) =
+    use output = new StringWriter()
+    use error = new StringWriter()
+    let stdout, stderr = Console.Out, Console.Error
+    let code =
+        try
+            Console.SetOut output
+            Console.SetError error
+            Cli.main args
+        finally
+            Console.SetOut stdout
+            Console.SetError stderr
+    code, output.ToString(), error.ToString()
+
 let errors =
     use usage = new StringWriter()
     Cli.usage usage
     let expected = "error: --filter must be nonblank" + Environment.NewLine + usage.ToString()
-    let stdout, stderr = Console.Out, Console.Error
 
     [ for args in invocations do
-          use output = new StringWriter()
-          use error = new StringWriter()
-          let code =
-              try
-                  Console.SetOut output
-                  Console.SetError error
-                  try Cli.main args
-                  with ex ->
-                      error.WriteLine ex.Message
-                      1
-              finally
-                  Console.SetOut stdout
-                  Console.SetError stderr
-
-          if code <> 2 || output.ToString() <> "" || error.ToString() <> expected then
-              yield sprintf "%s: exit=%d, diagnostic matched=%b" args.[0] code (error.ToString() = expected) ]
+          let code, output, error = invoke args
+          if code <> 2 || output <> "" || error <> expected then
+              yield sprintf "%s: exit=%d, diagnostic matched=%b" args.[0] code (error = expected) ]
 
 for error in errors do Console.Error.WriteLine error
 let wroteArtifacts = Directory.Exists "artifacts" || File.Exists "cases.json"
 if wroteArtifacts then Console.Error.WriteLine "a whitespace-only filter started command work"
-exit (if errors.IsEmpty && not wroteArtifacts then 0 else 1)
+
+// This tree has no guard fixtures or product projects. Unselected checks must not touch them.
+let missingCode, missingOutput, missingError =
+    invoke [| "self-test"; "--filter"; "no-such-case"; "--json"; "missing.json" |]
+let selectedCode, _, selectedError =
+    invoke [| "self-test"; "--filter"; "dotnet.summary-plain"; "--json"; "selected.json" |]
+let selectedCases path =
+    use document = JsonDocument.Parse(File.ReadAllText(path: string))
+    [ for item in document.RootElement.GetProperty("cases").EnumerateArray() ->
+          item.GetProperty("name").GetString(), item.GetProperty("passed").GetBoolean() ]
+let missing = missingCode = 1 && missingError = "" &&
+              missingOutput = "0 cases matched filter 'no-such-case'" + Environment.NewLine &&
+              selectedCases "missing.json" = []
+let selected = selectedCode = 0 && selectedError = "" && selectedCases "selected.json" = [ "dotnet.summary-plain", true ]
+if not (missing && selected) then Console.Error.WriteLine "self-test evaluated work outside its selection"
+exit (if errors.IsEmpty && not wroteArtifacts && missing && selected then 0 else 1)
             """)
 
             let result = Proc.runCapture temp DotNet.environment (Some(TimeSpan.FromMinutes 2.0)) "dotnet" [ "fsi"; "--quiet"; driver ]
             result.ExitCode = 0,
-            (if result.ExitCode = 0 then "self-test, test, and bench micro rejected whitespace without artifacts"
+            (if result.ExitCode = 0 then "blank filters were rejected; exact and unmatched self-test filters did not evaluate unrelated fixtures"
              else sprintf "isolated CLI driver exited %d: %s" result.ExitCode result.Stderr))
 
     let private suiteExitEight (root: string) : bool * string =
@@ -184,17 +201,16 @@ exit (if errors.IsEmpty && not wroteArtifacts then 0 else 1)
                 && result.GetProperty("errors").GetArrayLength() = 2)
 
     let private implementations =
-        [ caseName, zeroMatch
-          "cli.blank-filter", blankFilters
-          "cli.unfiltered-suite-exit-eight", suiteExitEight
-          "scan-parity.reconciled", reconciledCase
-          "scan-parity.missing", missingCase
-          "scan-parity.invalid-reconciliation", invalidCase ]
+        [ caseName, true, zeroMatch
+          "cli.blank-filter", false, isolatedFilters
+          "cli.unfiltered-suite-exit-eight", true, suiteExitEight
+          "scan-parity.reconciled", false, reconciledCase
+          "scan-parity.missing", false, missingCase
+          "scan-parity.invalid-reconciliation", false, invalidCase ]
 
-    let caseNames = implementations |> List.map fst
+    let caseNames = implementations |> List.map (fun (name, _, _) -> name)
+    let productCaseNames = implementations |> List.choose (fun (name, productProcess, _) -> if productProcess then Some name else None)
 
-    let cases (root: string) (filter: string option) : (string * bool * string) list =
-        [ for name, run in implementations do
-              if filter.IsNone || filter = Some name then
-                  let passed, detail = run root
-                  yield name, passed, detail ]
+    let cases root includeProductProcesses =
+        [ for name, productProcess, run in implementations do
+              if includeProductProcesses || not productProcess then yield name, lazy (run root) ]

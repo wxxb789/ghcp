@@ -63,23 +63,23 @@ module SelfTest =
                         (if declaration.IsPartial then "partial" else "plain") ]
                   ) ]
 
-    let private scannerCases (root: string) : (string * bool * string) list =
-        let directory = fixtureRoot root "scanner" ""
-        let mismatches = ResizeArray<string>()
-        let mutable files = 0
-        for file in Directory.EnumerateFiles(directory, "*.cs") |> Seq.sortBy Path.GetFileName do
-            files <- files + 1
-            let expected = File.ReadAllLines(Path.ChangeExtension(file, ".expected")) |> List.ofArray
-            let actual = CSharpDeclarations.scanFile file |> describe
+    let private scannerCases (root: string) : (string * Lazy<bool * string>) list =
+        [ ("scanner.fixtures", lazy (
+              let directory = fixtureRoot root "scanner" ""
+              let mismatches = ResizeArray<string>()
+              let mutable files = 0
+              for file in Directory.EnumerateFiles(directory, "*.cs") |> Seq.sortBy Path.GetFileName do
+                  files <- files + 1
+                  let expected = File.ReadAllLines(Path.ChangeExtension(file, ".expected")) |> List.ofArray
+                  let actual = CSharpDeclarations.scanFile file |> describe
 
-            if actual <> expected then
-                mismatches.Add(Path.GetFileName file)
+                  if actual <> expected then
+                      mismatches.Add(Path.GetFileName file)
 
-        [ ("scanner.fixtures",
-           files >= 9 && mismatches.Count = 0,
-           sprintf "%d fixture files, %d mismatch(es): %s" files mismatches.Count (String.Join(", ", mismatches))) ]
+              files >= 9 && mismatches.Count = 0,
+              sprintf "%d fixture files, %d mismatch(es): %s" files mismatches.Count (String.Join(", ", mismatches)))) ]
 
-    let private harnessCompileCases (root: string) : (string * bool * string) list =
+    let private harnessCompileCases (root: string) : (string * Lazy<bool * string>) list =
         let pass = fixtureRoot root "harness-compile" "pass"
         let mismatch = fixtureRoot root "harness-compile" "fail-refpack-mismatch"
         let download = fixtureRoot root "harness-compile" "fail-refpack-download"
@@ -93,9 +93,9 @@ module SelfTest =
         let downloads (directory: string) =
             HarnessCompile.refPackDownloadsFrom (File.ReadAllText(Path.Combine(directory, "project.assets.json")))
 
-        let pinned = version pass
-        let selected = version mismatch
-        let pin = HarnessCompile.pinVersion root
+        let pinned = lazy (version pass)
+        let selected = lazy (version mismatch)
+        let pin = lazy (HarnessCompile.pinVersion root)
 
         let facts: HarnessCompile.SdkFacts =
             { Pin = Some "10.0.405"
@@ -106,13 +106,13 @@ module SelfTest =
               PinnedInstalled = false
               PinnedPack = None }
 
-        let judge (label: string) (input: HarnessCompile.SdkFacts) (expected: string) : string * bool * string =
-            let detail =
-                match HarnessCompile.precheck input with
-                | HarnessCompile.Blocked(blocked, _) -> blocked
-                | HarnessCompile.Ready ready -> ready
-
-            label, detail.Contains(expected, StringComparison.Ordinal), detail
+        let judge (label: string) (input: HarnessCompile.SdkFacts) (expected: string) =
+            label, lazy (
+                let detail =
+                    match HarnessCompile.precheck input with
+                    | HarnessCompile.Blocked(blocked, _) -> blocked
+                    | HarnessCompile.Ready ready -> ready
+                detail.Contains(expected, StringComparison.Ordinal), detail)
 
         let pinnedFacts =
             { facts with
@@ -138,46 +138,30 @@ module SelfTest =
               judge "harness-compile.precheck-ci-requires-pin" { facts with Ci = true } "CI=true requires it"
               judge "harness-compile.precheck-local-without-pin" facts "is not installed on this host" ]
 
-        let downloadFailure =
-            HarnessCompile.refPackDownloadFailure [ "Microsoft.NETCore.App.Ref" ]
-
-        let downloadVerdict =
-            match downloadFailure with
-            | Some detail -> detail.Contains("downloaded a targeting pack", StringComparison.Ordinal)
-            | None -> false
-
         precheckCases
-        @
-        [ ("harness-compile.refpack-parse", pinned = Some "10.0.16", sprintf "pass props -> %A" pinned)
-          ("harness-compile.refpack-mismatch",
-           pinned <> selected && selected = Some "10.0.15",
-           sprintf "pass %A vs mismatch %A" pinned selected)
-          ("harness-compile.refpack-download",
-           downloads pass = [] && downloads download = [ "Microsoft.NETCore.App.Ref" ],
-           sprintf "pass %A vs download %A" (downloads pass) (downloads download))
-          ("harness-compile.pin-format",
-           pin = Some((File.ReadAllText(HarnessCompile.pinPath root)).Trim()),
-           sprintf "pin %A" pin)
-          ("harness-compile.refpack-download-verdict",
-           downloadVerdict && HarnessCompile.refPackDownloadFailure [] = None,
-           sprintf "fixture download -> %A" downloadFailure)
-          ("harness-compile.manifest-drift",
-           HarnessCompile.manifestDrift
-               (File.ReadAllText(Path.Combine(pass, "all.fsx")))
-               (File.ReadAllText(Path.Combine(pass, "harness.fsproj")))
-           |> List.isEmpty
-           && not (
-               HarnessCompile.manifestDrift
-                   (File.ReadAllText(Path.Combine(manifest, "all.fsx")))
-                   (File.ReadAllText(Path.Combine(manifest, "harness.fsproj")))
-               |> List.isEmpty
-           ),
-           sprintf
-               "%d drift line(s) in the mismatch fixture"
-               (HarnessCompile.manifestDrift
-                   (File.ReadAllText(Path.Combine(manifest, "all.fsx")))
-                   (File.ReadAllText(Path.Combine(manifest, "harness.fsproj")))
-               |> List.length)) ]
+        @ [ "harness-compile.refpack-parse", lazy (pinned.Value = Some "10.0.16", sprintf "pass props -> %A" pinned.Value)
+            "harness-compile.refpack-mismatch", lazy (
+                pinned.Value <> selected.Value && selected.Value = Some "10.0.15",
+                sprintf "pass %A vs mismatch %A" pinned.Value selected.Value)
+            "harness-compile.refpack-download", lazy (
+                let clean, restored = downloads pass, downloads download
+                clean = [] && restored = [ "Microsoft.NETCore.App.Ref" ], sprintf "pass %A vs download %A" clean restored)
+            "harness-compile.pin-format", lazy (
+                pin.Value = Some((File.ReadAllText(HarnessCompile.pinPath root)).Trim()), sprintf "pin %A" pin.Value)
+            "harness-compile.refpack-download-verdict", lazy (
+                let downloadFailure = HarnessCompile.refPackDownloadFailure [ "Microsoft.NETCore.App.Ref" ]
+                let downloadVerdict =
+                    match downloadFailure with
+                    | Some detail -> detail.Contains("downloaded a targeting pack", StringComparison.Ordinal)
+                    | None -> false
+                downloadVerdict && HarnessCompile.refPackDownloadFailure [] = None, sprintf "fixture download -> %A" downloadFailure)
+            "harness-compile.manifest-drift", lazy (
+                let drift (directory: string) =
+                    HarnessCompile.manifestDrift
+                        (File.ReadAllText(Path.Combine(directory, "all.fsx")))
+                        (File.ReadAllText(Path.Combine(directory, "harness.fsproj")))
+                let mismatch = drift manifest
+                (drift pass).IsEmpty && not mismatch.IsEmpty, sprintf "%d drift line(s) in the mismatch fixture" mismatch.Length) ]
 
     /// The p50 line's four CI bounds, so the regression rule is checked against the numbers it printed.
     let private ciBounds (line: string) : (float * float * float * float) option =
@@ -225,7 +209,7 @@ module SelfTest =
         | None -> true, sprintf "%d lines match the golden rendering" actual.Length
         | Some detail -> false, detail
 
-    let private benchCases (root: string) : (string * bool * string) list =
+    let private benchCases (root: string) : (string * Lazy<bool * string>) list =
         let directory = Path.Combine(root, "bench", "fixtures", "compare")
 
         let compare (before: string) (after: string) =
@@ -233,29 +217,26 @@ module SelfTest =
 
         let lastLine (lines: string list) = if lines.IsEmpty then "" else List.last lines
 
-        let regression = compare "before-regression.json" "after-regression.json"
-        let stable = compare "before-stable.json" "after-stable.json"
-        let zeroGc = compare "before-zero-gc.json" "after-zero-gc.json"
-        let overlap = compare "before-overlap.json" "after-overlap.json"
+        let regression = lazy (compare "before-regression.json" "after-regression.json")
+        let stable = lazy (compare "before-stable.json" "after-stable.json")
+        let zeroGc = lazy (compare "before-zero-gc.json" "after-zero-gc.json")
+        let overlap = lazy (compare "before-overlap.json" "after-overlap.json")
 
-        let golden (label: string) (pair: string) (outcome: BenchCompare.CompareOutcome) : string * bool * string =
-            let passed, detail = goldenCase directory pair outcome
-            label, passed, detail
+        let golden (label: string) (pair: string) (outcome: Lazy<BenchCompare.CompareOutcome>) =
+            label, lazy (goldenCase directory pair outcome.Value)
 
         let p50Line (outcome: BenchCompare.CompareOutcome) =
             outcome.Lines
             |> List.tryFind (fun line -> line.StartsWith("p50:", StringComparison.Ordinal))
             |> Option.defaultValue ""
 
-        let rows =
+        let rows = lazy (
             Directory.EnumerateFiles(Path.Combine(root, "bench", "results"), "*.json")
             |> Seq.sortBy Path.GetFileName
             |> Seq.map (fun path -> Path.GetFileName path, File.ReadAllText path)
-            |> List.ofSeq
+            |> List.ofSeq)
 
-        let rendered = BenchReport.render rows
-
-        let oversizedResult =
+        let oversizedResult = lazy (
             let directory = Path.Combine(Path.GetTempPath(), "ghcp-selftest-load-" + Guid.NewGuid().ToString("N"))
             let path = Path.Combine(directory, "result.json")
             let samples = 200_000
@@ -297,57 +278,54 @@ module SelfTest =
                  sprintf "%d bytes (> %d capture limit), %d samples read back" size Proc.MaxCaptureBytes samplesRead)
             finally
                 if Directory.Exists directory then
-                    Directory.Delete(directory, recursive = true)
+                    Directory.Delete(directory, recursive = true))
 
-        [ ("bench.compare-regression",
-           regression.Regression
-           && lastLine regression.Lines = "compare: regression"
-           && (match ciBounds (p50Line regression) with
-               | Some(_, beforeUpper, afterLower, _) -> beforeUpper < afterLower
-               | None -> false),
-           p50Line regression)
-          ("bench.compare-stable",
-           (not stable.Regression) && lastLine stable.Lines = "compare: no regression",
-           lastLine stable.Lines)
-          ("bench.compare-overlap",
-           (not overlap.Regression)
-           && lastLine overlap.Lines = "compare: no regression"
-           && (p50Line overlap)
-               .Contains(
-                   "before 6.00 us, after 18.00 us, delta +12.00 us, threshold 5.00 us",
-                   StringComparison.Ordinal
-               )
-           && (match ciBounds (p50Line overlap) with
-               | Some(_, beforeUpper, afterLower, _) -> beforeUpper >= afterLower
-               | None -> false),
-           p50Line overlap)
-          ("bench.compare-zero-gc",
-           zeroGc.Lines
-           |> List.exists (fun line -> line = "p50 ratio >= 16.00x (floor-limited)")
-           && (zeroGc.Lines
-               |> List.exists (fun line -> line = "0 GCs in 20000 requests; ratio >= 40.00x (floor-limited)")),
-           zeroGc.Lines
-           |> List.tryFind (fun line -> line.Contains("GC", StringComparison.Ordinal))
-           |> Option.defaultValue "(no GC line)")
+        [ "bench.compare-regression", lazy (
+              let outcome = regression.Value
+              let p50 = p50Line outcome
+              outcome.Regression
+              && lastLine outcome.Lines = "compare: regression"
+              && (match ciBounds p50 with
+                  | Some(_, beforeUpper, afterLower, _) -> beforeUpper < afterLower
+                  | None -> false), p50)
+          "bench.compare-stable", lazy (
+              let outcome = stable.Value
+              let last = lastLine outcome.Lines
+              not outcome.Regression && last = "compare: no regression", last)
+          "bench.compare-overlap", lazy (
+              let outcome = overlap.Value
+              let p50 = p50Line outcome
+              not outcome.Regression
+              && lastLine outcome.Lines = "compare: no regression"
+              && p50.Contains("before 6.00 us, after 18.00 us, delta +12.00 us, threshold 5.00 us", StringComparison.Ordinal)
+              && (match ciBounds p50 with
+                  | Some(_, beforeUpper, afterLower, _) -> beforeUpper >= afterLower
+                  | None -> false), p50)
+          "bench.compare-zero-gc", lazy (
+              let lines = zeroGc.Value.Lines
+              (lines |> List.exists (fun line -> line = "p50 ratio >= 16.00x (floor-limited)"))
+              && (lines |> List.exists (fun line -> line = "0 GCs in 20000 requests; ratio >= 40.00x (floor-limited)")),
+              lines |> List.tryFind (fun line -> line.Contains("GC", StringComparison.Ordinal)) |> Option.defaultValue "(no GC line)")
           golden "bench.compare-golden-regression" "regression" regression
           golden "bench.compare-golden-stable" "stable" stable
           golden "bench.compare-golden-zero-gc" "zero-gc" zeroGc
           golden "bench.compare-golden-overlap" "overlap" overlap
-          ("bench.report-deterministic",
-           rendered = BenchReport.render rows
-           && rendered.Contains("bench/results/", StringComparison.Ordinal),
-           sprintf "%d rows, %d chars" rows.Length rendered.Length)
-          ("bench.load-result-file", fst oversizedResult, snd oversizedResult) ]
+          "bench.report-deterministic", lazy (
+              let rendered = BenchReport.render rows.Value
+              rendered = BenchReport.render rows.Value && rendered.Contains("bench/results/", StringComparison.Ordinal),
+              sprintf "%d rows, %d chars" rows.Value.Length rendered.Length)
+          "bench.load-result-file", oversizedResult ]
 
     /// Each canned report must be rejected: missing, self-check failed, a violation, a pending connect,
     /// and two reports for one process.
-    let private egressReportCases (root: string) : (string * bool * string) list =
+    let private egressReportCases (root: string) : (string * Lazy<bool * string>) list =
         let directory = fixtureRoot root "egress-guard" "report"
 
-        let rejects (caseName: string) (fixture: string) : string * bool * string =
-            match TestEgress.evaluateDirectory (Path.Combine(directory, fixture)) with
-            | Error message -> caseName, true, message
-            | Ok summary -> caseName, false, sprintf "accepted report %s" summary.File
+        let rejects (caseName: string) (fixture: string) =
+            caseName, lazy (
+                match TestEgress.evaluateDirectory (Path.Combine(directory, fixture)) with
+                | Error message -> true, message
+                | Ok summary -> false, sprintf "accepted report %s" summary.File)
 
         [ rejects "egress-report.missing" "missing"
           rejects "egress-report.self-check-failed" "self-check-failed"
@@ -526,218 +504,153 @@ module SelfTest =
         finally
             deleteTreeIfPresent tree
 
-    let private evidenceExtraCases (root: string) : (string * bool * string) list =
+    let private evidenceExtraCases (root: string) =
         let staticRules caseName =
             withEvidenceBase None (fun () -> evidenceRulesAt (fixtureRoot root "evidence-guard" caseName))
 
         let testNameCase caseName =
-            let rules = staticRules caseName
-            caseName, List.contains "MUT.test-name" rules, formatRules rules
+            caseName, lazy (
+                let rules = staticRules caseName
+                List.contains "MUT.test-name" rules, formatRules rules)
 
-        let frozenRules = frozenAtHeadRules ()
-        let squashSquash, squashParent = squashHistory ()
-        let mergedRules = scanEvidenceFixture root "fail-lifecycle-merged-not-done" "feat: Goal 0042 x (#9)"
-        let doneNoteRules = staticRules "fail-lifecycle-done-note"
-        let missingRules = staticRules "fail-lifecycle-0001-missing"
-        let bootstrapPassed, bootstrapDetail = bootstrapCase ()
+        let lifecycle name rule readRules =
+            name, lazy (
+                let rules = readRules ()
+                List.contains rule rules, formatRules rules)
 
         [ testNameCase "fail-test-name-no-args"
           testNameCase "fail-test-name-args-differ"
           testNameCase "fail-test-name-class-unconfirmed"
-          ("evidence-guard.fail-frozen-at-head-only",
-           List.contains "MUT.old-text" frozenRules && not (List.contains "MUT.commit-unknown" frozenRules),
-           formatRules frozenRules)
-          ("evidence-guard.squash-history",
-           squashSquash.IsEmpty && List.contains "MUT.commit-unknown" squashParent,
-           sprintf "squash=[%s] parent=[%s]" (formatRules squashSquash) (formatRules squashParent))
-          ("evidence-guard.fail-lifecycle-merged-not-done",
-           List.contains "MUT.lifecycle" mergedRules,
-           formatRules mergedRules)
-          ("evidence-guard.fail-lifecycle-done-note",
-           List.contains "MUT.lifecycle" doneNoteRules,
-           formatRules doneNoteRules)
-          ("evidence-guard.fail-lifecycle-0001-missing",
-           List.contains "MUT.lifecycle" missingRules,
-           formatRules missingRules)
-          ("evidence-guard.bootstrap", bootstrapPassed, bootstrapDetail) ]
+          "evidence-guard.fail-frozen-at-head-only", lazy (
+              let rules = frozenAtHeadRules ()
+              List.contains "MUT.old-text" rules && not (List.contains "MUT.commit-unknown" rules), formatRules rules)
+          "evidence-guard.squash-history", lazy (
+              let squash, parent = squashHistory ()
+              squash.IsEmpty && List.contains "MUT.commit-unknown" parent,
+              sprintf "squash=[%s] parent=[%s]" (formatRules squash) (formatRules parent))
+          lifecycle "evidence-guard.fail-lifecycle-merged-not-done" "MUT.lifecycle" (fun () ->
+              scanEvidenceFixture root "fail-lifecycle-merged-not-done" "feat: Goal 0042 x (#9)")
+          lifecycle "evidence-guard.fail-lifecycle-done-note" "MUT.lifecycle" (fun () -> staticRules "fail-lifecycle-done-note")
+          lifecycle "evidence-guard.fail-lifecycle-0001-missing" "MUT.lifecycle" (fun () -> staticRules "fail-lifecycle-0001-missing")
+          "evidence-guard.bootstrap", lazy (bootstrapCase ()) ]
 
     let private locCapName = "loc.cap"
 
     let private catalog =
-        locCapName :: (SelfTestMore.primitiveCaseNames @ SelfTestScrape.primitiveCaseNames @ SelfTestCli.caseNames)
+        locCapName :: (SelfTestMore.primitiveCaseNames @ SelfTestScrape.primitiveCaseNames @ SelfTestSecurity.primitiveCaseNames @ SelfTestCli.caseNames)
 
     let configureCatalog () = AnalyzerHost.setSelfTestCases catalog
 
-    let runFiltered (root: string) (filter: string option) : SelfTestResult list =
-        configureCatalog ()
-        let results = ResizeArray<SelfTestResult>()
-        let locTree = createLocFixtures ()
-        let selected name = filter |> Option.forall ((=) name)
+    let private primaryCases root (locTree: Lazy<string>) (evidenceCases: (string * Lazy<bool * string>) list) =
+        let locRules caseName =
+            LocGuard.scan (Path.Combine(locTree.Value, caseName)) |> List.map _.Rule
 
-        let record case passed detail =
-            if selected case then
-                results.Add
-                    { Case = case
-                      Passed = passed
-                      Detail = detail }
+        let namingRules caseName =
+            NamingGuard.scan (fixtureRoot root "naming" caseName) |> List.map _.Rule
+
+        let inspect name scan expected =
+            name, lazy (
+                let rules = scan ()
+                let passed = match expected with Some rule -> List.contains rule rules | None -> rules.IsEmpty
+                passed, formatRules rules)
+
+        let location name fixture expected = inspect name (fun () -> locRules fixture) expected
+        let naming name fixture expected = inspect ("naming." + name) (fun () -> namingRules fixture) expected
+
+        [ yield location "loc.pass" "pass" None
+          yield location locCapName "fail-cap" (Some "LOC.cap")
+          yield location "loc.ratchet-grow" "fail-ratchet" (Some "LOC.ratchet-grow")
+          yield naming "pass" "pass" None
+          yield naming "duplicate-type" "fail-duplicate" (Some "R2.duplicate-type")
+          yield naming "banned-suffix" "fail-suffix" (Some "R3.banned-suffix")
+          yield naming "banned-folder" "fail-folder" (Some "R4.banned-folder")
+          yield naming "file-type-mismatch" "fail-file-type" (Some "R1.file-type-mismatch")
+          yield naming "top-level-statements" "fail-top-level" (Some "R1.top-level-statements")
+          yield naming "test-class-name" "fail-test-class-name" (Some "R7.test-class-name")
+          yield naming "fixture-mirror" "fail-fixture-mirror" (Some "R7.fixture-mirror")
+          for guard, caseName, rule in SelfTestGuardCases.expectations @ SelfTestTrust.trustExpectations do
+              let scan () =
+                  if guard = "evidence-guard" then evidenceGuardCaseRules root caseName
+                  else GuardRegistry.scanTree (fixtureRoot root guard caseName) guard |> List.map _.Rule
+              yield inspect (sprintf "%s.%s" guard caseName) scan (Some rule)
+          for guard in GuardRegistry.names do
+              if guard <> "loc-guard" && guard <> "naming-guard" then
+                  yield guard + ".pass", lazy (
+                      let findings =
+                          if guard = "evidence-guard" then scanEvidenceFixture root "pass" "chore: evidence fixture"
+                          else GuardRegistry.scanTree (fixtureRoot root guard "pass") guard |> List.map GuardRegistry.format
+                      let errors =
+                          [ if guard = "evidence-guard" then
+                                for name, check in evidenceCases do
+                                    if SelfTestEvidence.provesPass name then
+                                        let passed, detail = check.Value
+                                        if not passed then yield name + ": " + detail ]
+                      findings.IsEmpty && errors.IsEmpty, String.concat "; " (formatRules findings :: errors)) ]
+
+    let private binaryCases () =
+        [ for filename, prohibited in
+              [ "msalruntime.dll", true; "MSALRUNTIME_ARM64.DLL", true
+                "MSALRuntime.dll", true; "MsalRuntime.dll", true
+                "Microsoft.Identity.Client.dll", true; "Microsoft.IdentityModel.Tokens.dll", false ] do
+              yield "dependency-guard.binaries." + filename, lazy (
+                  let directory = Directory.CreateTempSubdirectory("ghcp-selftest-binaries-")
+                  try
+                      File.WriteAllBytes(Path.Combine(directory.FullName, filename), [| 0uy |])
+                      let findings = DependencyGuard.binaryFindings directory.FullName
+                      List.map (fun (finding: DependencyGuard.Finding) -> finding.Path) findings = (if prohibited then [ filename ] else []),
+                      sprintf "%d findings" findings.Length
+                  finally
+                      directory.Delete(true)) ]
+
+    let private verdictCases root =
+        let totals name lines expected =
+            name, lazy (
+                let actual = DotNet.summaryTotals lines
+                actual = expected, sprintf "%A" actual)
+
+        [ // SGR colour plus the trailing cursor sequence emitted by the runner.
+          totals "dotnet.summary-ansi" [| "\u001b[m  total: 14"; "\u001b[31mfailed: 0\u001b[m"; "\u001b[?25h" |] (Some(14, 0))
+          totals "dotnet.summary-plain" [| "  total: 21"; "failed: 1" |] (Some(21, 1))
+          totals "dotnet.summary-incomplete" [| "\u001b[m  total: 14" |] None
+          "dotnet.failed-test-names", lazy (
+              let names = DotNet.failedTestNamesFromText "\u001b[31mfailed\u001b[m Ns.Class.Method \u001b[90m(1s 538ms)\u001b[m\n  total: 3\nfailed: 1\nfailed Ns.Class.Other(\"a b\") (12ms)\nfailed with 1 error(s)\nfailed Ns.Class.Method (900ms)"
+              names = [ "Ns.Class.Method"; "Ns.Class.Other(\"a b\")" ], sprintf "%A" names)
+          "smoke.failed-case-detail", lazy (
+              let detail = SmokeSupport.failedCaseDetail [ { Name = "ok"; Passed = true; Detail = "fine" }; { Name = "bad"; Passed = false; Detail = "boom" } ]
+              detail = "bad (boom)", detail)
+          "dotnet.telemetry-environment", lazy (
+              List.contains ("TESTINGPLATFORM_TELEMETRY_OPTOUT", Some "1") DotNet.environment, sprintf "%A" DotNet.environment)
+          "harness.dispatch-loc", lazy (
+              let lines = Repo.lineCount (Path.Combine(root, "build.fsx"))
+              lines <= 30, sprintf "build.fsx: %d lines (cap 30)" lines) ]
+
+    let private runCases root (filter: string option) includeProductProcesses =
+        configureCatalog ()
+        let locTree = lazy (createLocFixtures ())
+        let evidenceCases = SelfTestEvidence.cases root
+        let cases =
+            primaryCases root locTree evidenceCases
+            @ binaryCases () @ verdictCases root @ scannerCases root @ SelfTestTrust.lexerCases ()
+            @ harnessCompileCases root @ benchCases root @ egressReportCases root @ evidenceExtraCases root
+            @ SelfTestMore.cases root @ SelfTestScrape.cases root @ SelfTestHost.cases root
+            @ SelfTestSecurity.cases root @ SelfTestBanned.cases root @ SelfTestCli.cases root includeProductProcesses
+            @ evidenceCases
+
+        if filter.IsNone then
+            let counts = cases |> List.countBy fst |> Map.ofList
+            let required = if includeProductProcesses then catalog else List.except SelfTestCli.productCaseNames catalog
+            let invalid = required |> List.filter (fun name -> counts.TryFind name <> Some 1)
+            if not invalid.IsEmpty then
+                failwithf "self-test cases required by the primitive catalog must be registered exactly once: %A" invalid
 
         try
-            let locRules (caseName: string) =
-                LocGuard.scan (Path.Combine(locTree, caseName)) |> List.map (fun finding -> finding.Rule)
-
-            let namingRules (caseName: string) =
-                NamingGuard.scan (fixtureRoot root "naming" caseName) |> List.map (fun finding -> finding.Rule)
-
-            let evidenceCases = SelfTestEvidence.cases root
-
-            let locPass = locRules "pass"
-            record "loc.pass" locPass.IsEmpty (formatRules locPass)
-            let locCap = locRules "fail-cap"
-            record locCapName (List.contains "LOC.cap" locCap) (formatRules locCap)
-            let locRatchet = locRules "fail-ratchet"
-            record "loc.ratchet-grow" (List.contains "LOC.ratchet-grow" locRatchet) (formatRules locRatchet)
-            let namingPass = namingRules "pass"
-            record "naming.pass" namingPass.IsEmpty (formatRules namingPass)
-            let duplicate = namingRules "fail-duplicate"
-            record "naming.duplicate-type" (List.contains "R2.duplicate-type" duplicate) (formatRules duplicate)
-            let suffix = namingRules "fail-suffix"
-            record "naming.banned-suffix" (List.contains "R3.banned-suffix" suffix) (formatRules suffix)
-            let folder = namingRules "fail-folder"
-            record "naming.banned-folder" (List.contains "R4.banned-folder" folder) (formatRules folder)
-
-            let mismatch = namingRules "fail-file-type"
-            record "naming.file-type-mismatch" (List.contains "R1.file-type-mismatch" mismatch) (formatRules mismatch)
-
-            let topLevel = namingRules "fail-top-level"
-            record "naming.top-level-statements" (List.contains "R1.top-level-statements" topLevel) (formatRules topLevel)
-
-            let testClassName = namingRules "fail-test-class-name"
-            record "naming.test-class-name" (List.contains "R7.test-class-name" testClassName) (formatRules testClassName)
-
-            let fixtureMirror = namingRules "fail-fixture-mirror"
-            record "naming.fixture-mirror" (List.contains "R7.fixture-mirror" fixtureMirror) (formatRules fixtureMirror)
-
-            for guard, caseName, rule in SelfTestGuardCases.expectations @ SelfTestTrust.trustExpectations do
-                let name = sprintf "%s.%s" guard caseName
-                if selected name then
-                    let rules =
-                        if guard = "evidence-guard" then
-                            evidenceGuardCaseRules root caseName
-                        else
-                            GuardRegistry.scanTree (fixtureRoot root guard caseName) guard
-                            |> List.map (fun finding -> finding.Rule)
-
-                    record name (List.contains rule rules) (formatRules rules)
-
-            for guard in GuardRegistry.names do
-                let name = sprintf "%s.pass" guard
-                if guard <> "loc-guard" && guard <> "naming-guard" && selected name then
-                    let findings =
-                        if guard = "evidence-guard" then
-                            scanEvidenceFixture root "pass" "chore: evidence fixture"
-                        else
-                            GuardRegistry.scanTree (fixtureRoot root guard "pass") guard
-                            |> List.map GuardRegistry.format
-
-                    let ownedPassCases =
-                        if guard = "evidence-guard" then evidenceCases |> List.filter SelfTestEvidence.provesPass
-                        else []
-                    let errors =
-                        ownedPassCases |> List.choose (fun (name, passed, detail) ->
-                            if passed then None else Some(name + ": " + detail))
-                    record name (findings.IsEmpty && errors.IsEmpty)
-                        (String.concat "; " (formatRules findings :: errors))
-
-            let binaries = Path.Combine(locTree, "dependency-binaries")
-            Directory.CreateDirectory binaries |> ignore
-            for filename, prohibited in
-                [ "msalruntime.dll", true; "MSALRUNTIME_ARM64.DLL", true
-                  "MSALRuntime.dll", true; "MsalRuntime.dll", true
-                  "Microsoft.Identity.Client.dll", true; "Microsoft.IdentityModel.Tokens.dll", false ] do
-                let path = Path.Combine(binaries, filename)
-                File.WriteAllBytes(path, [| 0uy |])
-                let findings = DependencyGuard.binaryFindings binaries
-                record ("dependency-guard.binaries." + filename)
-                    ((findings |> List.map (fun finding -> finding.Path)) = (if prohibited then [ filename ] else []))
-                    (sprintf "%d findings" findings.Length)
-                File.Delete path
-
-            // Exactly the lines a GitHub runner prints: SGR colour plus a trailing cursor sequence.
-            let coloured =
-                [| "\u001b[m  total: 14"
-                   "\u001b[31mfailed: 0\u001b[m"
-                   "\u001b[?25h" |]
-
-            let colouredTotals = DotNet.summaryTotals coloured
-            record "dotnet.summary-ansi" (colouredTotals = Some(14, 0)) (sprintf "%A" colouredTotals)
-
-            let plainTotals = DotNet.summaryTotals [| "  total: 21"; "failed: 1" |]
-            record "dotnet.summary-plain" (plainTotals = Some(21, 1)) (sprintf "%A" plainTotals)
-
-            // Half a summary must not be read as a total: the count check compares the pair.
-            let partialTotals = DotNet.summaryTotals [| "\u001b[m  total: 14" |]
-            record "dotnet.summary-incomplete" (partialTotals = None) (sprintf "%A" partialTotals)
-
-            let failedNames = DotNet.failedTestNamesFromText "\u001b[31mfailed\u001b[m Ns.Class.Method \u001b[90m(1s 538ms)\u001b[m\n  total: 3\nfailed: 1\nfailed Ns.Class.Other(\"a b\") (12ms)\nfailed with 1 error(s)\nfailed Ns.Class.Method (900ms)"
-            record "dotnet.failed-test-names" (failedNames = [ "Ns.Class.Method"; "Ns.Class.Other(\"a b\")" ]) (sprintf "%A" failedNames)
-            let smokeFailure = SmokeSupport.failedCaseDetail [ { Name = "ok"; Passed = true; Detail = "fine" }; { Name = "bad"; Passed = false; Detail = "boom" } ]
-            record "smoke.failed-case-detail" (smokeFailure = "bad (boom)") smokeFailure
-
-            // Microsoft.Testing.Platform ships its own telemetry extension, so the CLI opt-out alone is not
-            // enough for the harness's `dotnet test` child processes.
-            let testingTelemetry =
-                DotNet.environment
-                |> List.exists (fun (name, value) ->
-                    name = "TESTINGPLATFORM_TELEMETRY_OPTOUT" && value = Some "1")
-
-            record "dotnet.telemetry-environment" testingTelemetry (sprintf "%A" DotNet.environment)
-
-            for caseName, passed, detail in scannerCases root do
-                record caseName passed detail
-
-            for caseName, passed, detail in SelfTestTrust.lexerCases () do
-                record caseName passed detail
-
-            for caseName, passed, detail in harnessCompileCases root do
-                record caseName passed detail
-
-            for caseName, passed, detail in benchCases root do
-                record caseName passed detail
-
-            for caseName, passed, detail in egressReportCases root do
-                record caseName passed detail
-
-            for caseName, passed, detail in evidenceExtraCases root do
-                record caseName passed detail
-
-            for caseName, passed, detail in SelfTestMore.cases root filter do
-                record caseName passed detail
-
-            for caseName, passed, detail in SelfTestScrape.cases root do
-                record caseName passed detail
-
-            for caseName, passed, detail in SelfTestHost.cases root do
-                record caseName passed detail
-            for caseName, passed, detail in SelfTestSecurity.cases root do
-                record caseName passed detail
-            for caseName, passed, detail in SelfTestBanned.cases root do
-                record caseName passed detail
-            for caseName, passed, detail in SelfTestCli.cases root filter do
-                record caseName passed detail
-            for caseName, passed, detail in evidenceCases do record caseName passed detail
-
-            let lines = Repo.lineCount (Path.Combine(root, "build.fsx"))
-            record "harness.dispatch-loc" (lines <= 30) (sprintf "build.fsx: %d lines (cap 30)" lines)
-
-            if filter.IsNone then
-                let counts = results |> Seq.countBy _.Case |> Map.ofSeq
-                let invalid = catalog |> List.filter (fun name -> counts.TryFind name <> Some 1)
-                if not invalid.IsEmpty then
-                    failwithf "self-test cases required by the primitive catalog must be registered exactly once: %A" invalid
-
-            List.ofSeq results
+            [ for name, check in cases do
+                  if filter |> Option.forall ((=) name) then
+                      let passed, detail = check.Value
+                      yield { Case = name; Passed = passed; Detail = detail } ]
         finally
-            if Directory.Exists locTree then
-                Directory.Delete(locTree, recursive = true)
+            if locTree.IsValueCreated then Directory.Delete(locTree.Value, recursive = true)
 
-    let run (root: string) = runFiltered root None
+    let runFiltered (root: string) (filter: string option) = runCases root filter true
+
+    let runGuards (root: string) = runCases root None false

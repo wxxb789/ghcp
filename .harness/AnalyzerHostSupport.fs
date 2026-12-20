@@ -35,6 +35,7 @@ type HostFSharpProject =
     { RelativePath: string
       FullPath: string
       CompileFiles: string list
+      SdkGeneratedFiles: string list
       References: string list
       Defines: string list
       OtherOptions: string list }
@@ -108,10 +109,9 @@ module AnalyzerHostSupport =
     let private neutralGraphInputs = Dictionary<string, Result<Map<string, string> list list, string>>(pathComparer)
     let private fsharpQueries = Dictionary<string, Result<HostFSharpProject, string>>(pathComparer)
     let private sdkInputs = Dictionary<string, Result<string * string * string * string, string>>(pathComparer)
-    let mutable private restoreConfigFile = None
 
     let setRestoreConfigFile (path: string option) =
-        restoreConfigFile <- Option.map (fun value -> Path.GetFullPath value) path
+        DotNet.setRestoreConfigFile (Option.map Path.GetFullPath path)
         restored.Clear()
         queries.Clear()
         runtimeIdentifiers.Clear()
@@ -125,10 +125,7 @@ module AnalyzerHostSupport =
         match restored.TryGetValue fullPath with
         | true, cached -> cached
         | _ ->
-            let result =
-                Proc.runCapture root DotNet.environment (Some(TimeSpan.FromMinutes 10.0)) "dotnet"
-                    ([ "restore"; fullPath; "--locked-mode" ]
-                     @ (restoreConfigFile |> Option.map (fun path -> [ "--configfile"; path ]) |> Option.defaultValue []))
+            let result = DotNet.restoreProject root fullPath
             let outcome =
                 if result.ExitCode = 0 then Ok()
                 else Error(sprintf "SCAN.restore %s exit %d: %s" relativePath result.ExitCode (Output.combined result.Stdout result.Stderr))
@@ -234,6 +231,8 @@ module AnalyzerHostSupport =
     let private queryProperties =
         [ "DefineConstants"; "LangVersion"; "MaxSupportedLangVersion"; "Features"; "InterceptorsNamespaces"; "InterceptorsPreviewNamespaces"
           "Nullable"; "AllowUnsafeBlocks"; "TreatWarningsAsErrors"; "WarningsAsErrors"; "WarningsNotAsErrors"; "NoWarn"
+          "RunAnalyzers"; "RunAnalyzersDuringBuild"; "_SkipAnalyzers"; "CodeAnalysisRuleSet"; "ResolvedCodeAnalysisRuleSet"
+          "MSBuildAllProjects"; "WarningLevel"
           "RoslynTargetsPath"; "NETCoreSdkVersion"; "ProjectAssetsFile"; "AssemblyName"; "OutputType" ]
 
     let private queryItems =
@@ -242,7 +241,8 @@ module AnalyzerHostSupport =
     // BeforeCompile also collects inputs declared by imported packages, such as MTP's generated
     // test executable entry point. It does not invoke CoreCompile or build project references.
     let private generatedInputsTargets =
-        [ "GenerateAssemblyInfo"; "GenerateGlobalUsings"; "GenerateMSBuildEditorConfigFile"; "BeforeCompile" ]
+        [ "GenerateAssemblyInfo"; "GenerateGlobalUsings"; "GenerateMSBuildEditorConfigFile"; "BeforeCompile"
+          "ResolveCodeAnalysisRuleSet"; "_ComputeSkipAnalyzers" ]
 
     let private readInputs (root: string) (directory: string) (document: JsonElement) =
         validateAssets directory document
@@ -309,7 +309,7 @@ module AnalyzerHostSupport =
                         let targets = assets.RootElement.GetProperty("targets")
                         if not (targets.TryGetProperty framework |> fst) then
                             failwithf "restored assets have no %s target" framework
-                        [ for _, rid in tier1Matrix do
+                        [ for rid in MsBuild.securityRids do
                               if targets.TryGetProperty(framework + "/" + rid) |> fst then yield rid ]
                         |> Set.ofList))
             runtimeIdentifiers.[fullPath] <- result
@@ -323,9 +323,7 @@ module AnalyzerHostSupport =
             let relative = relativePath root fullPath
             let result =
                 msbuild root relative
-                    [ yield "BuildProjectReferences", "false"
-                      yield "Configuration", configuration
-                      if rid <> "" then yield "RuntimeIdentifier", rid ]
+                    [ "BuildProjectReferences", "false"; "Configuration", configuration; "RuntimeIdentifier", rid ]
                     ("ResolveReferences" :: "FindReferenceAssembliesForReferences" :: generatedInputsTargets)
                     queryProperties queryItems (parseMsBuildJson root fullPath configuration rid)
             queries.[key] <- result
@@ -388,28 +386,42 @@ module AnalyzerHostSupport =
                 queryProjectWithRid root configuration "" fullPath
                 |> Result.bind (queryRidNeutralProject root configuration rid fullPath))
 
-    let queryFSharpProject root relative =
+    let queryFSharpProject root relative configuration =
         let fullPath = normalizeMsBuildPath root relative
-        match fsharpQueries.TryGetValue fullPath with
+        let key = String.Join("\u0000", [ fullPath; configuration ])
+        match fsharpQueries.TryGetValue key with
         | true, cached -> cached
         | _ ->
             let directory = Path.GetDirectoryName fullPath
             let result =
                 ensureRestored root relative
                 |> Result.bind (fun () ->
-                    msbuild root relative [] [ "ResolveAssemblyReferences" ]
-                        [ "ProjectAssetsFile"; "DefineConstants"; "LangVersion"; "TargetFramework" ] [ "Compile"; "ReferencePath" ]
+                    msbuild root relative [ "Configuration", configuration; "RuntimeIdentifier", ""; "BuildProjectReferences", "false" ]
+                        [ "ResolveAssemblyReferences"; "BeforeCompile"; "FSharpSourceCodeCompileOrder" ]
+                        [ "ProjectAssetsFile"; "DefineConstants"; "LangVersion"; "OtherFlags"; "TargetFrameworkMonikerAssemblyAttributesPath" ]
+                        [ "Compile"; "ReferencePath"; "_FsGeneratedTfmAttributesSource"; "FsGeneratedSource" ]
                         (fun document ->
                             validateAssets directory document
                             let paths name = [ for item in items document name -> itemPath directory item "FullPath" ]
+                            let read name = (property document name).GetString()
+                            if not (String.IsNullOrWhiteSpace(read "OtherFlags")) then
+                                failwith "F# OtherFlags are not audited; use evaluated MSBuild compiler inputs"
+                            let frameworkAttributes = paths "_FsGeneratedTfmAttributesSource"
+                            match frameworkAttributes with
+                            | [] -> ()
+                            | [ source ] when samePath source (normalizeMsBuildPath directory (read "TargetFrameworkMonikerAssemblyAttributesPath")) -> ()
+                            | _ -> failwith "unexpected SDK-generated F# target framework attribute input"
+                            let assemblyInfoName = Path.GetFileNameWithoutExtension(fullPath) + ".AssemblyInfo.fs"
+                            let assemblyInfo = paths "FsGeneratedSource" |> List.filter (fun source -> Path.GetFileName source = assemblyInfoName)
                             let version = (property document "LangVersion").GetString()
                             { RelativePath = relative
                               FullPath = fullPath
                               CompileFiles = paths "Compile"
+                              SdkGeneratedFiles = frameworkAttributes @ assemblyInfo
                               References = paths "ReferencePath"
                               Defines = MsBuildList.items (ParsedText.ofJsonString(property document "DefineConstants"))
                               OtherOptions = [ if version.Length > 0 then yield "--langversion:" + version ] }))
-            fsharpQueries.[fullPath] <- result
+            fsharpQueries.[key] <- result
             result
 
     let analyzerSdk root =

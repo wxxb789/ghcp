@@ -106,11 +106,17 @@ module Repo =
         |> List.tryHead
         |> Option.defaultValue "unknown"
 
-    let private lsFiles (root: string) (switches: string list) : string list =
-        let result = Proc.runCaptureIn root "git" ([ "ls-files"; "-z" ] @ switches)
+    let private lsFiles (root: string) (includeUntracked: bool) : string list =
+        let result =
+            if includeUntracked then
+                Proc.runCaptureIn root "git" [ "ls-files"; "-z"; "--cached"; "--others"; "--exclude-standard" ]
+            else
+                Proc.runCaptureIn root "git" [ "ls-files"; "-z" ]
 
         if result.ExitCode <> 0 then
-            failwithf "git ls-files %s failed (%d): %s" (String.Join(" ", switches)) result.ExitCode result.Stderr
+            failwithf "git ls-files failed (%d): %s" result.ExitCode result.Stderr
+        if result.Truncated then
+            failwith "git ls-files output was truncated"
 
         result.Stdout.Split('\000', StringSplitOptions.RemoveEmptyEntries)
         |> Array.map (fun path -> path.Replace('\\', '/'))
@@ -118,11 +124,10 @@ module Repo =
         |> Array.toList
 
     /// Tracked files as `git ls-files` reports them: repository-relative, forward slashes, sorted.
-    let trackedFiles (root: string) : string list = lsFiles root []
+    let trackedFiles (root: string) : string list = lsFiles root false
 
     /// What a commit would contain: the index plus untracked files that are not ignored.
-    let committableFiles (root: string) : string list =
-        lsFiles root [ "--cached"; "--others"; "--exclude-standard" ]
+    let committableFiles (root: string) : string list = lsFiles root true
 
     /// Every file below a tree as a forward-slash relative path; used by guard self-test fixtures so the
     /// same rule sees fixture paths without depending on git state.

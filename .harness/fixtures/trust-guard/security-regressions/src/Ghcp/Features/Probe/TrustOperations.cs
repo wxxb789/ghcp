@@ -17,6 +17,17 @@ internal static class TrustOperations
     internal static HttpClient NamedConstantClient(IHttpClientFactory factory) =>
         factory.CreateClient(name: (string)UpstreamDispatch.CopilotHttpClientSetup.ClientName);
 
+    internal static System.Action<X509Certificate2> StoreMutation() => CreateStore().Remove;
+    internal static System.Func<Microsoft.Extensions.DependencyInjection.IServiceCollection, Microsoft.Extensions.DependencyInjection.IServiceCollection> HandlerFactory() => Microsoft.Extensions.DependencyInjection.HttpClientFactoryServiceCollectionExtensions.AddHttpClient;
+    internal static void TuplePolicy(X509ChainPolicy policy) => (policy.RevocationMode, _) = (X509RevocationMode.NoCheck, 0);
+    internal static void CollectionMutation(X509ChainPolicy policy) => policy.CustomTrustStore?.Clear();
+    internal static System.Action CollectionMethod(X509ChainPolicy policy) => policy.ExtraStore.Clear;
+    internal static int VerificationFlag() => (int)(X509VerificationFlags)16;
+    internal static void UnrelatedCollection(X509Certificate2Collection certificates) => certificates.Clear();
+    internal static X509Store? StoreReferences(X509Store? store) { X509Store? local = store; return local; }
+    internal static System.Func<string, HttpClient> ClientMethod(IHttpClientFactory factory) => factory.CreateClient;
+    internal static void CollectionIndexer(X509ChainPolicy policy, X509Certificate2 certificate) => ((System.Collections.IList)policy.CustomTrustStore)[0] = certificate;
+
     private sealed class LocalClientFactory
     {
         internal string CreateClient(string name) => name;

@@ -95,9 +95,9 @@ module HarnessCompile =
 
     let private projectCompiles (project: string) : string list =
         [ for item in (XDocument.Parse project).Descendants(XName.Get "Compile") do
-              match item.Attribute(XName.Get "Include") with
-              | null -> ()
-              | attribute -> yield attribute.Value ]
+              match Option.ofObj(item.Attribute(XName.Get "Include")) with
+              | Some attribute -> yield attribute.Value
+              | None -> () ]
 
     let private loadDrift manifest project (loads: string list) (compiles: string list) =
         if loads = compiles then []

@@ -5,6 +5,7 @@ open System.Collections.Generic
 open Microsoft.CodeAnalysis
 open Microsoft.CodeAnalysis.CSharp
 open Microsoft.CodeAnalysis.CSharp.Syntax
+open Microsoft.Extensions.Logging
 
 module SecretLogRules =
 
@@ -35,6 +36,29 @@ module SecretLogRules =
             None
         else
             words |> List.tryFind bannedWords.Contains
+
+    let private placeholderProbe: obj array = [| null |]
+
+    let private inspectTemplate (message: string) inspectKey =
+        // Use the logging framework's own formatter without running generated or handwritten repo code.
+        // A dummy argument enables parsing; the structured state exposes the key count before indexing.
+        let mutable values: IReadOnlyList<KeyValuePair<string, obj>> = null
+
+        let logger =
+            { new ILogger with
+                member _.BeginScope<'TState>(_: 'TState) = null
+                member _.IsEnabled _ = true
+                member _.Log<'TState>(_: LogLevel, _: EventId, state: 'TState, _: exn, _: Func<'TState, exn, string>) =
+                    values <- box state :?> IReadOnlyList<KeyValuePair<string, obj>> }
+
+        LoggerExtensions.Log(logger, LogLevel.None, message, placeholderProbe)
+        let count = values.Count - 1 // The last entry is the original template, not a placeholder.
+
+        if count > placeholderProbe.Length then
+            LoggerExtensions.Log(logger, LogLevel.None, message, Array.zeroCreate<obj> count)
+
+        for index in 0 .. count - 1 do
+            inspectKey values.[index].Key
 
     let private messageArgument (source: ScanSource) (attribute: AttributeData) =
         match attribute.ApplicationSyntaxReference.GetSyntax() with
@@ -67,6 +91,26 @@ module SecretLogRules =
             |> Option.map (fun argument ->
                 argument, source.SemanticModel.GetConstantValue(argument.Expression))
         | _ -> None
+
+    let rec private templateOrigin (compilation: Compilation) (expression: ExpressionSyntax) =
+        match expression with
+        | :? ParenthesizedExpressionSyntax as parenthesized -> templateOrigin compilation parenthesized.Expression
+        | _ ->
+            let model = compilation.GetSemanticModel(expression.SyntaxTree)
+
+            match model.GetSymbolInfo(expression).Symbol with
+            | :? IFieldSymbol as field when field.IsConst ->
+                field.DeclaringSyntaxReferences
+                |> Seq.tryPick (fun reference ->
+                    if compilation.ContainsSyntaxTree reference.SyntaxTree then
+                        match reference.GetSyntax() with
+                        | :? VariableDeclaratorSyntax as variable when not (isNull variable.Initializer) ->
+                            Some(templateOrigin compilation variable.Initializer.Value)
+                        | _ -> None
+                    else
+                        None)
+                |> Option.defaultValue expression
+            | _ -> expression
 
     let private projectedProperties (parameter: IParameterSymbol) (projection: AttributeData) =
         let isTransitive (attribute: AttributeData) =
@@ -119,14 +163,14 @@ module SecretLogRules =
                           Line = 0
                           Message = sprintf "%s cannot be disabled in NoWarn; it enforces LoggerMessage template binding" id }
 
-    let private checkSource (source: ScanSource) (findings: ResizeArray<RuleFinding>) =
+    let private checkSource (sourcePaths: Map<string, string>) (source: ScanSource) (findings: ResizeArray<RuleFinding>) =
         let model = source.SemanticModel
         let root = source.Tree.GetRoot()
 
-        let report rule node message =
+        let report rule (node: SyntaxNode) message =
             findings.Add
                 { Rule = rule
-                  Path = source.File.RelativePath
+                  Path = sourcePaths.TryFind node.SyntaxTree.FilePath |> Option.defaultValue source.File.RelativePath
                   Line = RuleLocation.lineOfNode node
                   Message = message }
 
@@ -160,11 +204,24 @@ module SecretLogRules =
 
                     match loggerAttribute with
                     | Some attribute ->
-                        // The generator parses the bound Message (including constants in other files).
-                        // Its unsuppressed SYSLIB1014/1015 diagnostics enforce template/parameter agreement.
                         match messageArgument source attribute with
-                        | Some(argument, constant) when constant.HasValue && isNull methodSymbol.PartialImplementationPart ->
-                            report "SCAN.compilation-error" argument "LoggerMessage has a bound template but no generated implementation"
+                        | Some(argument, constant) when constant.HasValue ->
+                            if isNull methodSymbol.PartialImplementationPart then
+                                report "SCAN.compilation-error" argument "LoggerMessage has a bound template but no generated implementation"
+
+                            match constant.Value with
+                            | :? string as message ->
+                                let origin = lazy (templateOrigin source.Compilation argument.Expression)
+
+                                try
+                                    inspectTemplate message (fun key ->
+                                        match bannedWord key with
+                                        | Some word ->
+                                            report RuleId origin.Value (sprintf "placeholder {%s} exposes the banned word '%s'" key word)
+                                        | None -> ())
+                                with :? FormatException ->
+                                    report "SCAN.compilation-error" argument "LoggerMessage template is not a valid logging format"
+                            | _ -> ()
                         | _ -> ()
 
                         for parameter in declaration.ParameterList.Parameters do
@@ -190,12 +247,13 @@ module SecretLogRules =
                     | None -> ()
             | _ -> ()
 
-    let run (set: CompilationSet) (_plan: ScanPlan) : RuleFinding list =
+    let run (set: CompilationSet) (plan: ScanPlan) : RuleFinding list =
         let findings = ResizeArray<RuleFinding>()
+        let sourcePaths = plan.Files |> Seq.map (fun file -> file.FullPath, file.RelativePath) |> Map.ofSeq
 
         checkTemplateDiagnosticPolicy set findings
 
         for source in set.Sources do
-            checkSource source findings
+            checkSource sourcePaths source findings
 
         findings |> Seq.sortBy (fun finding -> finding.Path, finding.Line, finding.Message) |> Seq.toList

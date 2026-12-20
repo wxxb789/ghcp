@@ -149,7 +149,7 @@ module ScrapeChecks =
                 if count > 1 then report findings "SCRAPE.primitive-doc" designPath 0 (sprintf "parser-rule section repeats anchor %s" anchor)
             Some { Rows = rows; Anchors = Set.ofList anchors }
 
-    let private waiverKey (waiver: WaiverEntry) = waiver.Module, waiver.Channel, waiver.File, waiver.Member
+    let private waiverKey (waiver: WaiverEntry) = waiver.Channel, waiver.File, waiver.Binding, waiver.Member
 
     let runChecks root (plan: ScanPlan) (primitives: PrimitiveEntry list) (planned: PlannedEntry list) (waivers: WaiverEntry list) findings =
         let emit rule path message = report findings rule path 0 message
@@ -169,7 +169,7 @@ module ScrapeChecks =
             for name, count in List.countBy key items do
                 if count > 1 then emit rule path (sprintf "duplicate registry entry %A" name)
         rejectDuplicate "SCRAPE.primitive-new" primitivePath (fun (e: PrimitiveEntry) -> e.Binding) primitives
-        rejectDuplicate "SCRAPE.primitive-planned" plannedPath (fun (e: PlannedEntry) -> e.Binding) planned
+        rejectDuplicate "SCRAPE.primitive-planned" plannedPath (fun (e: PlannedEntry) -> e.Binding, e.Goal) planned
         rejectDuplicate "SCRAPE.waiver-new" waiverPath waiverKey waivers
 
         if basePrimitives.IsNone && not plan.FixtureMode then
@@ -189,7 +189,13 @@ module ScrapeChecks =
         for entry in primitives do
             let binding = entry.Binding
             let previous = basePrimitives |> Option.bind (List.tryFind (fun previous -> previous.Binding = binding))
-            let authorized = basePlanned |> Option.bind (List.tryFind (fun candidate -> candidate.Binding = binding))
+            let authorized =
+                basePlanned |> Option.defaultValue [] |> List.filter (fun candidate ->
+                    candidate.Binding = binding && (candidate.Goal = "0002e" || candidate.Goal = "0002f") && goalExists root candidate.Goal)
+            let requireRemoved applied =
+                for appliedEntry in List.filter applied authorized do
+                    if List.contains appliedEntry planned then
+                        emit "SCRAPE.primitive-planned" plannedPath (sprintf "applied planned entry for %s must be removed" binding)
             let hasCase = entry.MustFail |> Option.exists caseNames.Contains
             let hasRow = documented entry
             if entry.Kind <> "exact" && entry.Kind <> "path" && entry.Kind <> "producer" then
@@ -201,19 +207,19 @@ module ScrapeChecks =
             match previous with
             | Some old ->
                 let addedCallers = Set.difference (Set.ofList entry.Callers) (Set.ofList old.Callers)
-                let allowedCallers = authorized |> Option.map (fun x -> Set.ofList x.AddCallers) |> Option.defaultValue Set.empty
+                let allowedCallers = authorized |> List.collect _.AddCallers |> Set.ofList
                 let changedDelimiters = entry.Delimiters <> old.Delimiters
-                let allowedDelimiters = authorized |> Option.bind (fun x -> x.Delimiters) = Some entry.Delimiters
+                let allowedDelimiters = authorized |> List.exists (fun x -> x.Delimiters = Some entry.Delimiters)
                 if not (Set.isSubset addedCallers allowedCallers) || (changedDelimiters && not allowedDelimiters)
                    || entry.Signature <> old.Signature || entry.Kind <> old.Kind then
                     emit "SCRAPE.primitive-widened" primitivePath (sprintf "primitive %s widened beyond its reviewed base entry" binding)
-                elif (not addedCallers.IsEmpty || changedDelimiters) && (planned |> List.exists (fun p -> p.Binding = binding)) then
-                    emit "SCRAPE.primitive-planned" plannedPath (sprintf "applied planned entry for %s must be removed" binding)
+                else requireRemoved (fun p -> (changedDelimiters && p.Delimiters = Some entry.Delimiters)
+                                              || (p.AddCallers |> List.exists addedCallers.Contains))
             | None when basePrimitives.IsSome ->
-                if not (authorized |> Option.exists (fun item -> item.AddCallers.IsEmpty && (item.Goal = "0002e" || item.Goal = "0002f") && goalExists root item.Goal)) || not hasRow || not hasCase then
+                let approvesNew p = p.AddCallers.IsEmpty && p.Delimiters = (if entry.Delimiters.IsEmpty then None else Some entry.Delimiters)
+                if not (List.exists approvesNew authorized) || not hasRow || not hasCase then
                     emit "SCRAPE.primitive-new" primitivePath (sprintf "primitive %s has no reviewed planned addition, doc row or registered mustFail case" binding)
-                elif planned |> List.exists (fun p -> p.Binding = binding) then
-                    emit "SCRAPE.primitive-planned" plannedPath (sprintf "applied planned entry for %s must be removed" binding)
+                else requireRemoved approvesNew
             | None when not hasRow -> emit "SCRAPE.primitive-new" designPath (sprintf "primitive %s has no documented parser-rule row" binding)
             | None -> ()
 
@@ -235,12 +241,16 @@ module ScrapeChecks =
                 match waiver.Channel with
                 | Some "list-format" -> defaultArg waiver.File "list-format"
                 | Some "rs0030" -> defaultArg waiver.Member "rs0030"
-                | _ -> waiver.Module
+                | _ -> waiverLabel (defaultArg waiver.File "<missing file>") waiver.Binding
             let validKey =
                 match waiver.Channel with
-                | None -> waiver.Module <> "" && waiver.File.IsNone && waiver.Member.IsNone
-                | Some "list-format" -> waiver.Module = "" && (waiver.File |> Option.exists (fun f -> f = ".harness/" + Path.GetFileName f)) && waiver.Member.IsNone && waiver.Uses.IsEmpty
-                | Some "rs0030" -> waiver.Module = "" && waiver.File.IsNone && (waiver.Member |> Option.exists (String.IsNullOrWhiteSpace >> not)) && waiver.Uses.IsEmpty
+                | None ->
+                    waiver.Member.IsNone && (waiver.Binding |> Option.forall (String.IsNullOrWhiteSpace >> not))
+                    && (waiver.File |> Option.exists (fun f ->
+                        Path.GetExtension f = ".fs" && not (Path.IsPathRooted f)
+                        && (f <> ".harness/LockfileGuard.fs" || waiver.Binding = Some "LockfileGuard.uiNpmrcFindings")))
+                | Some "list-format" -> (waiver.File |> Option.exists (fun f -> f = ".harness/" + Path.GetFileName f)) && waiver.Binding.IsNone && waiver.Member.IsNone && waiver.Uses.IsEmpty
+                | Some "rs0030" -> waiver.File.IsNone && waiver.Binding.IsNone && (waiver.Member |> Option.exists (String.IsNullOrWhiteSpace >> not)) && waiver.Uses.IsEmpty
                 | _ -> false
             if waiver.Kind <> "temporary" || not validKey || not (validReason waiver.Reason waiver.Decision) then
                 emit "SCRAPE.waiver-reason" waiverPath (sprintf "waiver for %s lacks a valid entry, reason or parser-rule decision anchor" label)

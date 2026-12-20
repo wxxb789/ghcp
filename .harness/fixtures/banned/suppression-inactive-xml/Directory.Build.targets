@@ -1,0 +1,5 @@
+<Project>
+  <PropertyGroup>
+    <NoWarn Condition="'1' == '2'">&#82;S0030</NoWarn>
+  </PropertyGroup>
+</Project>

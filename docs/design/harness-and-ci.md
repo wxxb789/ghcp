@@ -28,7 +28,7 @@ This table is the single source; `AGENTS.md` links here and goals name the subse
 | `publish [--rid <rid>]` | `dotnet publish src/Ghcp -c Release -r <rid>` (default host RID); fails on any IL2xxx/IL3xxx; prints size and whether UI assets are embedded | 0001 |
 | `smoke [--rid <rid>] [--no-publish] [--require-ui]` | publishes ghcp + mock, runs the AOT smoke script; `--no-publish` reuses `artifacts/publish/<rid>`; `--require-ui` asserts `/dashboard` is 200 | 0001 (`--require-ui` from 0017) |
 | `mock [--port <p>] [--connect-proxy <p>] [--proxy-log <path>] [--socks-require-auth <user:pass>] [--tls-port <p> --tls-dir <dir>] [--tls-front <p>]` | runs `Ghcp.MockUpstream`. `--connect-proxy` serves HTTP `CONNECT`/absolute-form and sniffs SOCKS5 on the same loopback listener. The stub relays only to loopback and records the method and authority in JSONL (`--proxy-log` sets the path). `--socks-require-auth` requires RFC 1929 with synthetic credentials. `--tls-port` adds HTTPS with a throwaway leaf and writes only public `ca-a.pem` and `ca-b.pem` to `--tls-dir`. `--tls-front` adds the separate benchmark TLS front. With `GHCP_MOCK_CAPTURE_DIR` set, received upstream requests are appended to `<dir>/*.jsonl` | 0001 (HTTP proxy flags 0004, SOCKS5 and HTTPS 0004c, `--tls-front` 0022) |
-| `gate [--group build\|guards\|tests\|ui\|all] [--json] [--no-publish]` | runs the check registry; `--no-publish` makes its `smoke` check reuse the published binaries; prints `GATE: PASS\|FAIL` | 0001 |
+| `gate [--group build\|guards\|tests\|all] [--json [<path>]] [--no-publish]` | runs the check registry; `--no-publish` makes `smoke` reuse the published binaries. JSON includes complete structured guard findings. | 0001 |
 | `list [--json]` | lists checks and groups | 0001 |
 | `loc-guard` | LOC cap + ratchet (below) | 0001 |
 | `naming-guard` | rules R1-R7 and the R8 ui pass (slice-map.md) | 0001 (R1-R7), 0017 (R8) |
@@ -49,7 +49,7 @@ This table is the single source; `AGENTS.md` links here and goals name the subse
 | `self-test` | each guard against `.harness/fixtures/<guard>/{pass,fail}/` trees; optional `--filter <case>` runs and prints one exact case (used by evidence mutation logs) | 0001 (loc, naming), 0002 (rest), 0002c (`--filter`, evidence fixtures) |
 | `scan-host [--json <path>]` | runs the analyzer host on `src/Ghcp` and writes `{schema:1, rid, host, findings}` on every tier-1 RID | 0002d |
 | `scrape-guard [--baseline] [--json]` | FCS typed-tree meta-guard: banned scraping APIs, process rules, hash directives, primitives, docs, list format and waiver ratchet; `--baseline` lowers counts only | 0002d |
-| `scan-parity --old <json> --new <json> [--reconcile <file> --old-root <dir>] [--json <file>]` | compares finding multisets, verifies moved lines and comment-only exceptions, and can write the reconciliation as JSON | 0002d |
+| `scan-parity --old <json> --new <json> [--reconcile <file> --old-root <dir>] [--json <file>]` | compares finding multisets from gate or standalone guard JSON, verifies moved lines and comment-only exceptions, and can write the reconciliation as JSON | 0002d |
 | `ui [--check]` | `pnpm install --frozen-lockfile`, `pnpm build`, `pnpm test`, `svelte-check` (0 warnings); precompresses `ui/dist` (Brotli q11 + gzip 9, BCL) into `artifacts/ui/` with `manifest.json` (paths, content types, SHA-256 per file for `selfcheck` integrity; not used for HTTP caching) | 0017 |
 | `ui-contract [--check]` | runs `tools/Ghcp.ContractExport` (net11 child process, `JsonSchemaExporter` over the STJ contexts). It writes the checked-in schema snapshots `contract/dashboard/*.schema.json`, and once `ui/` exists it also runs `pnpm exec json2ts` into `ui/src/lib/contract.generated.ts`. `--check` fails on drift of either output | 0016 (schema snapshots only), 0017 (TS generation) |
 | `ui-e2e` | Playwright (TS in `ui/e2e`, run via pnpm) against the published ghcp + mock, both themes, screenshots as artifacts | 0017 |
@@ -719,7 +719,7 @@ through `.harness/parser-primitives-planned.json` plus a must-fail self-test cas
 | `ParsedText.equals` <a id="primitive-ParsedText.equals"></a> | exact | ordinal equality on typed parser leaves and rule values. |
 | `ParsedText.startsWith` <a id="primitive-ParsedText.startsWith"></a> | exact | ordinal prefix on typed parser leaves and rule values. |
 | `ParsedText.contains` <a id="primitive-ParsedText.contains"></a> | exact | ordinal substring on typed parser leaves and rule values. |
-| `ParsedText.tokens` <a id="primitive-ParsedText.tokens"></a> | exact | fixed delimiter split on a typed parser leaf. |
+| `ParsedText.tokens` <a id="primitive-ParsedText.tokens"></a> | exact | fixed delimiter split on a typed parser leaf; the MSBuild item-list form splits on semicolons and trims entries before checking item identities. |
 | `ParsedText.ofJsonString` <a id="primitive-ParsedText.ofJsonString"></a> | producer | STJ string-value or property-name leaf producer. |
 | `ParsedText.ofXmlValue` <a id="primitive-ParsedText.ofXmlValue"></a> | producer | XDocument leaf producer. |
 | `ParsedText.ofUriComponent` <a id="primitive-ParsedText.ofUriComponent"></a> | producer | Uri component producer. |
@@ -732,6 +732,10 @@ through `.harness/parser-primitives-planned.json` plus a must-fail self-test cas
 | `RuleText.ofRuleTable` <a id="primitive-RuleText.ofRuleTable"></a> | producer | typed rule-table constructor. |
 | `SecretValue.ofPlantedFixture` <a id="primitive-SecretValue.ofPlantedFixture"></a> | producer | planted smoke secret constructor. |
 
+Before restore, verify the repository NuGet configuration and evaluated restore sources. A feed
+violation stops the gate before restore or analyzer loading. `restore [--configfile <path>]` uses the
+same preflight and restores the solution in locked mode. The egress guard reads evaluated project
+items without restoring, and runs on each tier-1 host to cover host-specific MSBuild conditions.
 The analyzer host restores and queries each project with MSBuild (`dotnet restore --locked-mode`,
 `dotnet msbuild ... -getItem:Compile,ReferencePathWithRefAssemblies,Analyzer,EditorConfigFiles`),
 compiles through Roslyn `CSharpCompilation` with in-memory `CompilationReference`s in dependency order,
@@ -740,8 +744,9 @@ MSBuild's `BeforeCompile` hooks provide generated inputs such as the test platfo
 running `CoreCompile`. The host identifies intermediate generated inputs using MSBuild's normalized
 `IntermediateAssembly.FullPath`, not the raw `IntermediateOutputPath` property.
 The child runs inside the selected SDK so both Roslyn assemblies and FCS are the SDK's own copies.
-Waivers are per-module, per-API counts in `.harness/scrape-waivers.json`; `scrape-guard` parses the FCS
-typed tree, rejects scraping APIs, process shells/grep, unchecked F# files and bad hash directives, and
+Waivers are per repo-relative file and API, optionally narrowed to one binding, in
+`.harness/scrape-waivers.json`; `scrape-guard` parses the FCS typed trees for Debug and Release, rejects
+scraping APIs, process shells/grep, unchecked F# files and bad hash directives, and
 checks primitive bodies, callers, signatures, docs, list format and waiver reasons.
 
 `scan-parity` reconciliations use schema 1 with a `reconciliations` array. Each entry identifies an old
@@ -750,13 +755,13 @@ rule and path, or `reason: "inside a comment"` with the old source tree supplied
 Roslyn must confirm the old line contains only comment trivia, not any code. Unmatched old findings
 or invalid exceptions fail the command.
 
-**Temporary waiver schedule and ratchet.** `.harness/scrape-waivers.json` holds per-module per-API use
+**Temporary waiver schedule and ratchet.** `.harness/scrape-waivers.json` holds per-scope per-API use
 counts with `until` goals; `scrape-guard` compares counts to the base (`SCRAPE.waiver-grew`,
 `-new`, `-until`, `-expired`, `-stale`, `-slack`). Schedule: `EvidenceGuard`, `EvidenceLog`,
 `EvidenceLifecycle`, `DotNet`, `TestEgress`, `AotTests`, `SelfTestEvidence` until `0002e`; `NamingGuard`,
 `SliceDepsGuard`, `CSharpDeclarations`, `WorkflowGuard`, `HarnessCompile`, `Publish`, `Smoke`,
 `SmokeSupport`, `SmokeChat`, `LocGuard`, `Repo`, `Output`, `SelfTest`, `FileTypeGuard`, `Cli`,
-`BenchReport`, `BenchMacro`, `BenchMicro`, `MsBuild`, `Proc`, `LockfileGuard` (`.npmrc` half), the
+`BenchReport`, `BenchMacro`, `BenchMicro`, `MsBuild`, `Proc`, `LockfileGuard.uiNpmrcFindings`, the
 three `list-format` entries (`loc-ratchet.txt`, `slice-dependencies.txt`, `evidence-legacy.txt`) and
 the one RS0030 entry (`Ghcp.CodecTests.Platform.WinRtAbiTests.ReadInterop`) until `0002f`. Zero
 waivers remain after 0002f. Rule ids: `SCAN.host`, `SCAN.restore`, `SCAN.sdk-mismatch`,
@@ -792,9 +797,9 @@ owning project settings; `.npmrc` stays on its temporary waiver until 0002f.
 | `FindingJson.fs` | Shared finding JSON types and line helpers. |
 | `TrustRules.fs` | Trust semantic rules. |
 | `PlatformRules.fs` | Platform boundary semantic rules. |
-| `SecretLogRules.fs` | LoggerMessage parameter word rules. |
+| `SecretLogRules.fs` | LoggerMessage parameter and structured template key rules. |
 | `DependencyRules.fs` | Dependency source XML/JSON/C# rules. |
-| `BannedRules.fs` | Banned API suppressions, symbols and fixture analyzer run. |
+| `BannedRules.fs` | Banned API configuration, suppressions, symbols and analyzer diagnostics. |
 | `ScrapeModel.fs` | FCS/typed-tree helpers, primitive and waiver records, hash directives. |
 | `ScrapeChecks.fs` | Markdig doc checks, list-format validation, primitive/waiver ratchet checks. |
 | `ScrapeRules.fs` | FCS typed-tree meta-guard and waiver ratchet. |

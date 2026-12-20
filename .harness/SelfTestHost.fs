@@ -65,9 +65,9 @@ module SelfTestHost =
     let private checkLowerOnly () =
         inTemporaryDirectory (fun directory ->
             let path = Path.Combine(directory, "scrape-waivers.json")
-            let original = """{"schema":1,"waivers":[{"module":"Repo","kind":"temporary","until":"0002f","reason":"keep this reason","decision":"waiver-schedule","uses":{"System.String.Split":2}}]}"""
+            let original = """{"schema":1,"waivers":[{"file":".harness/Repo.fs","kind":"temporary","until":"0002f","reason":"keep this reason","decision":"waiver-schedule","uses":{"System.String.Split":2}}]}"""
             File.WriteAllText(path, original)
-            let count api value : HostFinding = { Rule = "BASELINE"; Path = "Repo"; Line = value; Message = api }
+            let count api value : HostFinding = { Rule = "BASELINE"; Path = ".harness/Repo.fs"; Line = value; Message = api }
             let rejects findings =
                 match AnalyzerHostBaseline.rewrite path true findings with
                 | Error _ -> File.ReadAllText path = original
@@ -97,9 +97,38 @@ module SelfTestHost =
         finally
             File.Delete path
 
+    let private checkReleaseOnlyInput root =
+        inTemporaryDirectory (fun directory ->
+            let probe = Path.Combine(directory, "ReleaseOnly.fs")
+            let targets = Path.Combine(directory, "ReleaseOnly.targets")
+            let report = Path.Combine(directory, "findings.json")
+            File.WriteAllText(probe, "module ReleaseOnly\nlet value = 1\n")
+            let document =
+                sprintf """<Project><ItemGroup Condition="'$(MSBuildProjectName)' == 'Ghcp.Harness' And '$(Configuration)' == 'Release'"><Compile Include="%s" /></ItemGroup></Project>"""
+                    (System.Security.SecurityElement.Escape probe)
+            File.WriteAllText(targets, document)
+            // Import into the real project's Release evaluation without changing workspace files.
+            let environment = ("CustomAfterMicrosoftCommonTargets", Some targets) :: DotNet.environment
+            let config = DotNet.activeRestoreConfigFile () |> Option.toList |> List.collect (fun path -> [ "--configfile"; path ])
+            let result = Proc.runCapture root environment (Some(TimeSpan.FromMinutes 5.0)) "dotnet"
+                             ([ "fsi"; "build.fsx"; "scrape-guard"; "--json"; report ] @ config)
+            if result.ExitCode <> 1 || not (File.Exists report) then
+                false, sprintf "exit=%d: %s" result.ExitCode (Output.combined result.Stdout result.Stderr)
+            else
+                use stream = File.OpenRead report
+                use json = JsonDocument.Parse stream
+                let matched =
+                    json.RootElement.GetProperty("findings").EnumerateArray()
+                    |> Seq.exists (fun finding ->
+                        finding.GetProperty("rule").GetString() = "SCRAPE.unchecked-file"
+                        && finding.GetProperty("path").GetString() = ".harness/Ghcp.Harness.fsproj"
+                        && finding.GetProperty("message").GetString() = "FCS input is not an enumerated F# source: " + probe)
+                matched, if matched then "a Release-only external Compile item failed closed" else File.ReadAllText report)
+
     let private checkEvaluatedInputs root =
         inTemporaryDirectory (fun directory ->
             File.Copy(Path.Combine(root, "global.json"), Path.Combine(directory, "global.json"))
+            File.Copy(Path.Combine(root, "nuget.config"), Path.Combine(directory, "nuget.config"))
             let project = """<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><TargetFramework>net11.0</TargetFramework><RestorePackagesWithLockFile>true</RestorePackagesWithLockFile></PropertyGroup></Project>"""
             let lockfile = """{"version":1,"dependencies":{"net11.0":{}}}"""
             write directory "Main/Probe.csproj" """<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><TargetFramework>net11.0</TargetFramework><RestorePackagesWithLockFile>true</RestorePackagesWithLockFile><EnableDefaultCompileItems>false</EnableDefaultCompileItems><ImplicitUsings>enable</ImplicitUsings></PropertyGroup><Import Project="../Probe.targets" /></Project>"""
@@ -138,9 +167,9 @@ module SelfTestHost =
         let hostTests = Path.Combine(root, "tests", "Ghcp.HostTests", "Ghcp.HostTests.csproj")
 
         let results =
-            [ for configuration, rid in AnalyzerHostSupport.tier1Matrix do
-                  let detail = configuration + "/" + rid
-                  match AnalyzerHostSupport.queryProject root configuration rid hostTests with
+            [ for configuration in [ "Debug"; "Release" ] do
+                  let detail = configuration + "/neutral"
+                  match AnalyzerHostSupport.queryProject root configuration "" hostTests with
                   | Error message -> yield false, detail + ": " + message
                   | Ok query ->
                       let hasGeneratedEntryPoint =
@@ -152,33 +181,39 @@ module SelfTestHost =
 
         List.forall fst results, String.Join("; ", List.map snd results)
 
-    let cases (root: string) : (string * bool * string) list =
+    let cases (root: string) : (string * Lazy<bool * string>) list =
         let probe = "src/Ghcp/Features/Probe/Probe.cs"
-        let compilation = fixtureScan "platform-guard" [ (probe, "public sealed class Probe { public int Value() => \"not an integer\"; }") ]
-        let inactive = fixtureScan "platform-guard" [ (probe, "#if false\npublic sealed class DisabledCode { }\n#endif\npublic sealed class Probe { }\n") ]
         let unknown = "tests/Unknown/Probe.cs"
-        let owner = fixtureScan "platform-guard" [ (unknown, "public sealed class Probe { }") ]
         let testDependency = "tests/Ghcp.HostTests/Probe.cs"
-        let reference = fixtureScan "platform-guard"
-                            [ (testDependency, "public sealed class Probe { public string Encode() => Ghcp.Features.GitHubTokenStore.GitHubTokenCodec.EncodeCanonical(\"abc\"); }") ]
-        let unchecked, uncheckedDetail = checkUncheckedFile root
-        let restored =
-            inTemporaryDirectory (fun directory ->
-                match AnalyzerHostSupport.ensureRestored root (Path.Combine(directory, "Missing.csproj")) with
-                | Error _ -> true
-                | Ok() -> false)
-        let inputOK, generatedOK, inputDetail = checkEvaluatedInputs root
-        let ridNeutralOK, ridNeutralDetail = checkRidNeutralTestInputs root
-        [ "scan.host-missing-out", checkMissingOutput root, "a child exiting successfully without out.json"
-          "scan.sdk-mismatch", checkSdk root, "exact C#, Roslyn and FCS assembly paths and required SDK metadata"
-          "scan.restore", restored, "locked restore of a missing project"
-          "scan.roslyn-behind", RoslynSupport.behind (Version(13, 0)) (Version(14, 0)) && not (RoslynSupport.behind (Version(14, 0)) (Version(13, 0))), "latest below supported maximum"
-          "scan.compilation-error", findingAt "SCAN.compilation-error" probe compilation, formatFindings compilation
-          "scan.inactive-code", findingAt "SCAN.inactive-code" probe inactive, formatFindings inactive
-          "scan.fixture-owner", findingAt "SCAN.fixture-owner" unknown owner, formatFindings owner
-          "scan.fixture-project-reference", reference.IsEmpty, formatFindings reference
-          "scan.evaluated-project-inputs", inputOK, inputDetail
-          "scan.generated-compile-inputs", generatedOK, inputDetail
-          "scan.rid-neutral-test-inputs", ridNeutralOK, ridNeutralDetail
-          "scan.baseline-lower-only", checkLowerOnly (), "waiver output remains unchanged after growth or scan errors"
-          "scrape.unchecked-file", unchecked, uncheckedDetail ]
+        let fixture name path content expected =
+            name, lazy (
+                let findings = fixtureScan "platform-guard" [ (path, content) ]
+                let passed =
+                    match expected with
+                    | Some rule -> findingAt rule path findings
+                    | None -> findings.IsEmpty
+                passed, formatFindings findings)
+
+        let evaluatedInputs = lazy (checkEvaluatedInputs root)
+        [ "scan.host-missing-out", lazy (checkMissingOutput root, "a child exiting successfully without out.json")
+          "scan.sdk-mismatch", lazy (checkSdk root, "exact C#, Roslyn and FCS assembly paths and required SDK metadata")
+          "scan.restore", lazy (
+              let missing = inTemporaryDirectory (fun directory ->
+                  match AnalyzerHostSupport.ensureRestored root (Path.Combine(directory, "Missing.csproj")) with
+                  | Error _ -> true
+                  | Ok() -> false)
+              missing, "locked restore of a missing project")
+          "scan.roslyn-behind", lazy (
+              RoslynSupport.behind (Version(13, 0)) (Version(14, 0)) && not (RoslynSupport.behind (Version(14, 0)) (Version(13, 0))),
+              "latest below supported maximum")
+          fixture "scan.compilation-error" probe "public sealed class Probe { public int Value() => \"not an integer\"; }" (Some "SCAN.compilation-error")
+          fixture "scan.inactive-code" probe "#if false\npublic sealed class DisabledCode { }\n#endif\npublic sealed class Probe { }\n" (Some "SCAN.inactive-code")
+          fixture "scan.fixture-owner" unknown "public sealed class Probe { }" (Some "SCAN.fixture-owner")
+          fixture "scan.fixture-project-reference" testDependency
+              "public sealed class Probe { public string Encode() => Ghcp.Features.GitHubTokenStore.GitHubTokenCodec.EncodeCanonical(\"abc\"); }" None
+          "scan.evaluated-project-inputs", lazy (let inputs, _, detail = evaluatedInputs.Value in inputs, detail)
+          "scan.generated-compile-inputs", lazy (let _, generated, detail = evaluatedInputs.Value in generated, detail)
+          "scan.rid-neutral-test-inputs", lazy (checkRidNeutralTestInputs root)
+          "scan.baseline-lower-only", lazy (checkLowerOnly (), "waiver output remains unchanged after growth or scan errors")
+          "scrape.unchecked-file", lazy (checkUncheckedFile root)
+          "scrape.release-only-compile-input", lazy (checkReleaseOnlyInput root) ]

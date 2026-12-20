@@ -9,6 +9,7 @@
         "AnalyzerHostSupport.readInputs",
         "EgressGuard.scan",
         "LockfileGuard.isDirectoryApplyingToCodec",
+        "RestorePolicy.under",
         "ScrapeRules.filesAndUses",
         "ScrapeRules.parseFile",
         "SelfTestMore.cases"
@@ -36,6 +37,7 @@
       "callers": [
         "AnalyzerHostSupport.relativePath",
         "DependencyGuard.binaryFindings",
+        "RestorePolicy.relative",
         "SelfTestMore.cases"
       ],
       "kind": "path",
@@ -107,6 +109,7 @@
       "callers": [
         "AnalyzerHostSupport.queryFSharpProject",
         "BannedRules.checkSuppressions",
+        "LockfileGuard.canTestSdkAppend",
         "LockfileGuard.classifyProperties",
         "LockfileGuard.elementSingleItem",
         "LockfileGuard.inspectRawBuildDocument",
@@ -205,7 +208,7 @@
       "signature": "string -> int",
       "callers": [
         "LocGuard.scan",
-        "SelfTest.runFiltered"
+        "SelfTest.verdictCases"
       ],
       "kind": "exact",
       "delimiters": [
@@ -220,6 +223,7 @@
       "signature": "ParsedText * RuleText -> bool",
       "callers": [
         "DependencyRules.hasProhibitedSegments",
+        "LockfileGuard.canTestSdkAppend",
         "LockfileGuard.classifyProperties",
         "ScrapeChecks.isGoalDone",
         "SelfTestMore.lineCase"
@@ -256,13 +260,15 @@
       "binding": "ParsedText.tokens",
       "signature": "ParsedText * RuleText -> ParsedText list",
       "callers": [
+        "DependencyRules.checkXml",
         "DependencyRules.textSegments",
         "ScrapeChecks.isGoalDone"
       ],
       "kind": "exact",
-      "reason": "Split a typed parser leaf on one typed fixed delimiter.",
+      "delimiters": [";"],
+      "reason": "Split a typed parser leaf on a rule-table delimiter or MSBuild's single item separator.",
       "decision": "primitive-ParsedText.tokens",
-      "mustFail": "trust-guard.fail-banned-name-literal"
+      "mustFail": "scrape.parsedtext-tokens"
     },
     {
       "binding": "ParsedText.ofJsonString",

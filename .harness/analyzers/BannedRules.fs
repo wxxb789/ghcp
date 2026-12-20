@@ -117,34 +117,10 @@ module BannedRules =
             && symbol.Parameters[0].RefKind = RefKind.None
         | _ -> false
 
-    let private isLoggerFactoryName name = name = "Define" || name = "DefineScope"
-
-    let private isLoggerFactoryReference (model: SemanticModel) (name: SimpleNameSyntax) =
-        let isLoggerFactory (symbol: ISymbol) =
-            match symbol with
-            | :? IMethodSymbol as method ->
-                method.IsStatic
-                && isLoggerFactoryName method.Name
-                && method.ContainingType.ToDisplayString() = "Microsoft.Extensions.Logging.LoggerMessage"
-            | _ -> false
-
-        let expression =
-            match name.Parent with
-            | :? MemberAccessExpressionSyntax as access when access.Name = name -> access :> ExpressionSyntax
-            | _ -> name :> ExpressionSyntax
-
-        match expression.Parent with
-        | :? InvocationExpressionSyntax as call when call.Expression = expression ->
-            match model.GetOperation(call) with
-            | :? IInvocationOperation as invocation -> isLoggerFactory invocation.TargetMethod
-            | _ -> false
-        | _ ->
-            isLoggerFactory (model.GetSymbolInfo(expression).Symbol)
-            || (model.GetMemberGroup(expression) |> Seq.exists isLoggerFactory)
-
     let private checkSourceSuppressions (set: CompilationSet) (plan: ScanPlan) findings =
         let waived = hasTestWaiver plan
         let testSuppressions = Dictionary<string * int, int>()
+        let waivedMethods = HashSet<SyntaxTree * int>()
 
         let exceedsTestCap path spanStart =
             let location = path, spanStart
@@ -194,14 +170,28 @@ module BannedRules =
                                     Some ("no approved temporary RS0030 waiver matches this declaration; only " + testMember + " is eligible")
                                 else None
 
-                            why |> Option.iter (add findings "BANNED.justification" path line)
+                            match why with
+                            | Some reason -> add findings "BANNED.justification" path line reason
+                            | None -> waivedMethods.Add((source.Tree, attribute.Parent.Parent.SpanStart)) |> ignore
                     | _ -> ()
-                // The pinned in-build analyzer cannot exempt generator output, which calls these factories.
-                // These semantic checks run on original Compile trees only, even if marked generated.
-                | :? SimpleNameSyntax as name when isLoggerFactoryName name.Identifier.ValueText && isLoggerFactoryReference model name ->
-                    add findings Rs0030 path (RuleLocation.lineOfNode name)
-                        "LoggerMessage delegate factories are banned in hand-written code; use a LoggerMessage partial method"
                 | _ -> ()
+        waivedMethods
+
+    let private checkRegexTypeReferences (set: CompilationSet) (waivedMethods: HashSet<SyntaxTree * int>) findings =
+        // BannedApiAnalyzers enforces the type at calls and constructions, but not all type syntax
+        // (e.g. a field declaration or the target of a using alias). Include those bound references.
+        for source in set.Sources do
+            let regex = source.Compilation.GetTypeByMetadataName("System.Text.RegularExpressions.Regex")
+            if not (isNull regex) then
+                for node in source.Tree.GetRoot().DescendantNodes() do
+                    match node with
+                    | :? IdentifierNameSyntax as name when name.Identifier.ValueText = "Regex"
+                                                           && SymbolEqualityComparer.Default.Equals(source.SemanticModel.GetSymbolInfo(name).Symbol, regex) ->
+                        let waived = name.Ancestors() |> Seq.exists (fun parent ->
+                            parent.IsKind SyntaxKind.MethodDeclaration && waivedMethods.Contains((source.Tree, parent.SpanStart)))
+                        if not waived then
+                            add findings Rs0030 source.File.RelativePath (RuleLocation.lineOfNode name) "System.Text.RegularExpressions.Regex is banned"
+                    | _ -> ()
 
     let private fixtureFiles scanRoot =
         let rec enumerate directory prefix =
@@ -260,31 +250,33 @@ module BannedRules =
                 inspect sourcePaths path (Path.GetRelativePath(plan.ScanRoot, path))
 
     let private checkSuppressions (set: CompilationSet) (plan: ScanPlan) findings =
-        checkSourceSuppressions set plan findings
+        let waivedMethods = checkSourceSuppressions set plan findings
         let fixtureInputs = if plan.FixtureMode then List.ofSeq (fixtureFiles plan.ScanRoot) else []
         checkEditorConfigs plan fixtureInputs findings
 
-        for evaluation in plan.Evaluations do
-            let project = JsonRead.stringOr "project" "" evaluation
-            let configuration = JsonRead.stringOr "configuration" "" evaluation
-            let rid = JsonRead.stringOr "rid" "" evaluation
-
+        for project in plan.Projects do
             for property in warningProperties do
-                match JsonRead.tryProperty property evaluation with
+                match Map.tryFind property project.Properties with
                 | Some value when value.ValueKind = JsonValueKind.String ->
                     if MsBuildList.items (ParsedText.ofJsonString value) |> List.exists (equalIgnoreCase Rs0030) then
-                        suppression findings project 0 (sprintf "evaluated %s contains RS0030 (%s/%s)" property configuration rid)
+                        suppression findings project.RelativePath 0
+                            (sprintf "evaluated %s contains RS0030 (%s/%s)" property project.Configuration project.Rid)
                 | _ -> ()
 
-        for path, relative in fixtureInputs do
+        let buildInputs =
+            if plan.FixtureMode then fixtureInputs
+            else [ for file in plan.Files -> file.FullPath, file.RelativePath ]
+        for path, relative in buildInputs do
             let extension = Path.GetExtension path
-            if [ ".props"; ".targets"; ".csproj" ] |> List.exists (fun candidate -> equalIgnoreCase candidate extension) then
+            if [ ".props"; ".targets"; ".proj"; ".csproj"; ".fsproj"; ".vbproj"; ".vcxproj" ]
+               |> List.exists (fun candidate -> equalIgnoreCase candidate extension) then
                 let document = XDocument.Load(path, LoadOptions.SetLineInfo)
                 for element in document.Descendants() do
                     let name = element.Name.LocalName
                     if (warningProperties |> List.exists (fun property -> equalIgnoreCase property name))
                        && (MsBuildList.items (ParsedText.ofXmlValue element) |> List.exists (equalIgnoreCase Rs0030)) then
                         suppression findings relative ((element :> IXmlLineInfo).LineNumber) (sprintf "%s contains RS0030" name)
+        waivedMethods
 
     let private manifests = [ "BannedSymbols.txt"; "tests/BannedSymbols.txt" ]
 
@@ -330,6 +322,57 @@ module BannedRules =
         equalIgnoreCase "Microsoft.CodeAnalysis.BannedApiAnalyzers.dll" name
         || equalIgnoreCase "Microsoft.CodeAnalysis.CSharp.BannedApiAnalyzers.dll" name
 
+    let private checkProjectWiring (plan: ScanPlan) (project: ProjectPlan) (compilation: CSharpCompilation) findings =
+        let option name =
+            match Map.tryFind name project.Properties with
+            | Some value when value.ValueKind = JsonValueKind.String -> value.GetString()
+            | _ -> ""
+        let report message =
+            let rid = if project.Rid = "" then "no RID" else project.Rid
+            suppression findings project.RelativePath 0 (sprintf "%s (%s/%s)" message project.Configuration rid)
+        let runAnalyzers = option "RunAnalyzers"
+        if equalIgnoreCase "true" (option "_SkipAnalyzers")
+           || equalIgnoreCase "true" (option "SkipAnalyzers")
+           || equalIgnoreCase "false" runAnalyzers
+           || (runAnalyzers = "" && equalIgnoreCase "false" (option "RunAnalyzersDuringBuild")) then
+            report "build analyzers are disabled"
+
+        let testDirectory = Path.GetFullPath(Path.Combine(plan.RepoRoot, "tests"))
+        let samePath left right =
+            let comparison = if OperatingSystem.IsWindows() then StringComparison.OrdinalIgnoreCase else StringComparison.Ordinal
+            String.Equals(left, right, comparison)
+        let rec isTestProject directory =
+            not (String.IsNullOrEmpty directory)
+            && (samePath directory testDirectory || isTestProject (Path.GetDirectoryName(directory: string)))
+        let relative = if isTestProject (Path.GetDirectoryName project.FullPath) then "tests/BannedSymbols.txt" else "BannedSymbols.txt"
+        let expected = Path.GetFullPath(Path.Combine(plan.RepoRoot, relative))
+        match project.AdditionalFiles |> List.filter (fun path -> equalIgnoreCase "BannedSymbols.txt" (Path.GetFileName(path: string))) with
+        | [ path ] when samePath path expected -> ()
+        | _ -> report (sprintf "expected exactly one BannedSymbols.txt AdditionalFiles item: %s" relative)
+
+        let options = compilation.Options
+        let resolvedRuleset = option "ResolvedCodeAnalysisRuleSet"
+        let ruleset = if resolvedRuleset = "" then option "CodeAnalysisRuleSet" else resolvedRuleset
+        let rulesetOptions =
+            if String.IsNullOrEmpty ruleset then None
+            else
+                let path = Path.GetFullPath(ruleset, Path.GetDirectoryName project.FullPath)
+                Some(RuleSet.LoadEffectiveRuleSetFromFile path)
+        let allErrors = options.GeneralDiagnosticOption = ReportDiagnostic.Error
+        let isError =
+            match options.SpecificDiagnosticOptions.TryGetValue Rs0030 with
+            | true, value -> value = ReportDiagnostic.Error
+            | false, _ ->
+                match rulesetOptions with
+                | Some rules ->
+                    match rules.SpecificDiagnosticOptions.TryGetValue Rs0030 with
+                    | true, value -> value = ReportDiagnostic.Error || (value = ReportDiagnostic.Warn && allErrors)
+                    | false, _ -> allErrors || rules.GeneralDiagnosticOption = ReportDiagnostic.Error
+                | None -> allErrors
+        let warningLevel = option "WarningLevel"
+        if not isError || Int32.TryParse warningLevel = (true, 0) then
+            report "RS0030 must be an error"
+
     let private loadBannedAnalyzers (paths: string list) =
         let readAnalyzers path =
             let reference = ProjectCompilation.analyzerReference path
@@ -354,7 +397,7 @@ module BannedRules =
 
     let private checkApi (set: CompilationSet) (plan: ScanPlan) findings =
         let sources = Dictionary<CSharpCompilation, Dictionary<SyntaxTree, FilePlan>>()
-        let options = Dictionary<string, AnalyzerOptions>()
+        let options = Dictionary<string list, AnalyzerOptions>()
         let analyzers = Dictionary<string list, ImmutableArray<DiagnosticAnalyzer>>()
 
         for source in set.Sources do
@@ -368,49 +411,53 @@ module BannedRules =
             files[source.Tree] <- source.File
 
         for project, compilation, _ in set.Projects do
-            match sources.TryGetValue compilation with
-            | true, files ->
+            let hasSources, files = sources.TryGetValue compilation
+            if not plan.FixtureMode || hasSources then
                 try
+                    if not plan.FixtureMode then checkProjectWiring plan project compilation findings
                     let paths = List.filter isBannedAnalyzer project.Analyzers
                     let projectAnalyzers =
                         match analyzers.TryGetValue paths with
                         | true, cached -> cached
                         | false, _ ->
                             let loaded = loadBannedAnalyzers paths
-                            if loaded.IsDefaultOrEmpty then
-                                failwith "no restored analyzer reports RS0030"
                             analyzers.Add(paths, loaded)
                             loaded
+                    if projectAnalyzers.IsDefaultOrEmpty then
+                        suppression findings project.RelativePath 0
+                            (sprintf "no evaluated Analyzer reports RS0030 (%s/%s)" project.Configuration project.Rid)
+                    else
+                        let analyzerOptions =
+                            match options.TryGetValue project.AdditionalFiles with
+                            | true, cached -> cached
+                            | false, _ ->
+                                let files = project.AdditionalFiles |> List.map (fun path -> BannedText(path) :> AdditionalText)
+                                let value = AnalyzerOptions(ImmutableArray.CreateRange files)
+                                options.Add(project.AdditionalFiles, value)
+                                value
 
-                    let relative = if files.Values |> Seq.exists (fun file -> file.Area = "tests") then "tests/BannedSymbols.txt" else "BannedSymbols.txt"
-                    let analyzerOptions =
-                        match options.TryGetValue relative with
-                        | true, cached -> cached
-                        | false, _ ->
-                            let path = Path.Combine(plan.RepoRoot, relative)
-                            let value = AnalyzerOptions(ImmutableArray.Create<AdditionalText>(BannedText(path)))
-                            options.Add(relative, value)
-                            value
-
-                    // Report only findings on the fixture sources, not the real project's other Compile items.
-                    let withAnalyzers = CompilationWithAnalyzers(compilation, projectAnalyzers, analyzerOptions)
-                    for diagnostic in withAnalyzers.GetAnalyzerDiagnosticsAsync().GetAwaiter().GetResult() do
-                        if diagnostic.Id = "AD0001" || diagnostic.Id = "AD0002" then
-                            add findings "SCAN.host" project.RelativePath 0 (diagnostic.GetMessage())
-                        elif diagnostic.Id = Rs0030 && diagnostic.Location.IsInSource then
-                            match files.TryGetValue diagnostic.Location.SourceTree with
-                            | true, file ->
-                                let line = diagnostic.Location.GetLineSpan().StartLinePosition.Line + 1
-                                add findings Rs0030 file.RelativePath line (diagnostic.GetMessage())
-                            | false, _ -> ()
+                        // The build opts out of generated-code analysis for LoggerMessage's source generator.
+                        // Do not pass that option here: only original Compile trees are reportable, even if
+                        // they have a generated-file name, comment or attribute.
+                        let withAnalyzers = CompilationWithAnalyzers(compilation, projectAnalyzers, analyzerOptions)
+                        for diagnostic in withAnalyzers.GetAnalyzerDiagnosticsAsync().GetAwaiter().GetResult() do
+                            if diagnostic.Id = "AD0001" || diagnostic.Id = "AD0002" then
+                                add findings "SCAN.host" project.RelativePath 0 (diagnostic.GetMessage())
+                            elif hasSources && diagnostic.Id = Rs0030 && diagnostic.Location.IsInSource then
+                                match files.TryGetValue diagnostic.Location.SourceTree with
+                                | true, file ->
+                                    let line = diagnostic.Location.GetLineSpan().StartLinePosition.Line + 1
+                                    add findings Rs0030 file.RelativePath line (diagnostic.GetMessage())
+                                | false, _ -> ()
                 with ex ->
                     add findings "SCAN.host" project.RelativePath 0 ("banned API analyzer failed: " + ex.Message)
-            | false, _ -> ()
 
     let run (set: CompilationSet) (plan: ScanPlan) : RuleFinding list =
         let findings = ResizeArray<RuleFinding>()
-        checkSuppressions set plan findings
+        let waivedMethods = checkSuppressions set plan findings
         checkSymbols set plan findings
-        if plan.FixtureMode && plan.Guard = "banned-api" then checkApi set plan findings
+        if not plan.FixtureMode || plan.Guard = "banned-api" then
+            checkApi set plan findings
+            checkRegexTypeReferences set waivedMethods findings
 
         findings |> Seq.distinct |> Seq.sortBy (fun finding -> finding.Path, finding.Line, finding.Rule, finding.Message) |> Seq.toList

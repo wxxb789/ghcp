@@ -4,6 +4,7 @@ open System
 open System.Collections.Generic
 open System.IO
 open System.IO.Pipes
+open System.Security.Cryptography
 open System.Text
 open System.Text.Json
 open System.Threading.Tasks
@@ -65,11 +66,15 @@ module AnalyzerHost =
         let roslynCore = Path.Combine(sdkDirectory, "Roslyn", "bincore", "Microsoft.CodeAnalysis.dll")
         let roslynCSharp = Path.Combine(sdkDirectory, "Roslyn", "bincore", "Microsoft.CodeAnalysis.CSharp.dll")
         let fcsPath = Path.Combine(sdkDirectory, "FSharp", "FSharp.Compiler.Service.dll")
-        for path in [ roslynCore; roslynCSharp; fcsPath ] do
+        use fsiRuntime = JsonDocument.Parse(File.ReadAllText(Path.Combine(sdkDirectory, "FSharp", "fsi.runtimeconfig.json")))
+        let runtimeVersion = fsiRuntime.RootElement.GetProperty("runtimeOptions").GetProperty("framework").GetProperty("version").GetString()
+        let shared = sdkDirectory |> Repo.parentDirectory |> Repo.parentDirectory
+        let loggingPath = Path.Combine(shared, "shared", "Microsoft.NETCore.App", runtimeVersion, "Microsoft.Extensions.Logging.Abstractions.dll")
+        for path in [ roslynCore; roslynCSharp; fcsPath; loggingPath ] do
             if not (File.Exists path) then failwithf "SDK assembly is missing: %s" path
         let packages = packageAssemblies assetsPath framework
         if packages.IsEmpty then failwith "no parser assemblies in restored analyzer assets"
-        let references = [ "System.Net.ServerSentEvents"; roslynCore; roslynCSharp; "FSharp.Compiler.Service" ] @ packages
+        let references = [ "System.Net.ServerSentEvents"; roslynCore; roslynCSharp; loggingPath; "FSharp.Compiler.Service" ] @ packages
         let lines =
             [ for reference in references do yield sprintf "#r %s" (JsonSerializer.Serialize(reference))
               for file in loaderSourceFiles root do yield sprintf "#load %s" (JsonSerializer.Serialize(file))
@@ -109,7 +114,7 @@ module AnalyzerHost =
         for value in values do writer.WriteStringValue value
         writer.WriteEndArray()
 
-    let private writePlanJson (repoRoot: string) (scanRoot: string) (guard: string) (fixtureMode: bool) projects files evaluations
+    let private writePlanJson (repoRoot: string) (scanRoot: string) (guard: string) (fixtureMode: bool) projects files
                               (bannedBase: Map<string, string>) (scrapeBase: Map<string, string>)
                               (fsharpProjects: HostFSharpProject list) selfTestCases (loaderPath: string) loaderReferences =
         HostJson.encode (fun writer ->
@@ -162,15 +167,6 @@ module AnalyzerHost =
                 writer.WriteString("kind", file.Kind)
                 writer.WriteBoolean("isPlatformFile", file.IsPlatformFile)
                 file.Owner |> Option.iter (fun owner -> writer.WriteString("owner", owner))
-                writer.WriteEndObject()
-            writer.WriteEndArray()
-            writer.WriteStartArray("evaluations")
-            for (project: string), (configuration: string), (rid: string), (properties: JsonElement) in evaluations do
-                writer.WriteStartObject()
-                writer.WriteString("project", project)
-                writer.WriteString("configuration", configuration)
-                writer.WriteString("rid", rid)
-                for property in properties.EnumerateObject() do property.WriteTo writer
                 writer.WriteEndObject()
             writer.WriteEndArray()
             for key, documents in [ "bannedBaseLines", bannedBase; "scrapeBase", scrapeBase ] do
@@ -250,7 +246,8 @@ module AnalyzerHost =
 
     let private startServer root sdk assets framework =
         let directory = Directory.CreateTempSubdirectory("ghcp-scan-").FullName
-        let pipeName = "ghcp-analyzer-" + Guid.NewGuid().ToString("N")
+        // Unix also includes the temp directory and CoreFxPipe_ in its socket path limit.
+        let pipeName = "g-" + Convert.ToHexString(RandomNumberGenerator.GetBytes(6))
         let pipe = new NamedPipeServerStream(pipeName, PipeDirection.InOut, 1, PipeTransmissionMode.Byte, PipeOptions.Asynchronous ||| PipeOptions.CurrentUserOnly)
         let mutable child = None
         try
@@ -319,7 +316,7 @@ module AnalyzerHost =
         match commit with
         | None -> failwith "could not resolve GHCP_EVIDENCE_BASE, origin/main or main to an evidence commit"
         | Some commit ->
-            let result = Proc.runCaptureIn root "git" [ "merge-base"; "HEAD"; commit ] |> checkedGit
+            let result = Proc.runCaptureIn root "git" [ "merge-base"; "--end-of-options"; "HEAD"; commit ] |> checkedGit
             if result.ExitCode <> 0 then failwithf "could not resolve evidence merge base: %s" result.Stderr
             Output.nonEmptyLines result.Stdout |> Array.exactlyOne
 
@@ -330,12 +327,12 @@ module AnalyzerHost =
                   if File.Exists file then yield path, File.ReadAllText file ] |> Map.ofList
         else
             let basis = evidenceBase repoRoot
-            let listed = Proc.runCaptureIn repoRoot "git" ([ "ls-tree"; "-z"; "--name-only"; basis; "--" ] @ paths) |> checkedGit
+            let listed = Proc.runCaptureIn repoRoot "git" [ "ls-tree"; "-r"; "-z"; "--name-only"; "--end-of-options"; basis ] |> checkedGit
             if listed.ExitCode <> 0 then failwithf "could not list base manifests: %s" listed.Stderr
             let existing = GitZ.records (GitZOutput.fromCapture listed) |> List.map RepoPath.value |> Set.ofList
             [ for path in paths do
                   if existing.Contains path then
-                      let result = Proc.runCaptureIn repoRoot "git" [ "show"; basis + ":" + path ] |> checkedGit
+                      let result = Proc.runCaptureIn repoRoot "git" [ "show"; "--end-of-options"; basis + ":" + path ] |> checkedGit
                       if result.ExitCode <> 0 then failwithf "could not read base %s: %s" path result.Stderr
                       yield path, result.Stdout ] |> Map.ofList
 
@@ -345,10 +342,13 @@ module AnalyzerHost =
     let mutable private selfTestCases : string list = []
     let setSelfTestCases (cases: string list) = selfTestCases <- cases
 
-    let private collectProjects root fixtureMode (initial: string list) =
+    let private collectProjects root fixtureMode guard (initial: string list) =
         let findings = ResizeArray<HostFinding>()
         let projects = ResizeArray<ProjectQuery>()
-        let matrix = if fixtureMode then [ ("Debug", "") ] else [ ("Debug", ""); ("Release", "") ] @ tier1Matrix
+        let matrix =
+            if fixtureMode then [ ("Debug", "") ]
+            elif isBanned guard then MsBuild.securityMatrix
+            else [ "Debug", ""; "Release", "" ] @ tier1Matrix
         for configuration, rid in matrix do
             let complete = HashSet<string>(pathComparer)
             let active = HashSet<string>(pathComparer)
@@ -381,10 +381,8 @@ module AnalyzerHost =
         | Some root -> root
         | None -> Repo.repoRoot ()
 
-    let private runScanWithIdentity (root: string) (guard: string) : HostFinding list * HostIdentity option =
+    let private runPreparedScan (scanRoot: string) (repoRoot: string) (guard: string) : HostFinding list * HostIdentity option =
         try
-            let scanRoot = Path.GetFullPath root
-            let repoRoot = owningRepo scanRoot
             let fixtureMode = not (samePath repoRoot scanRoot)
             let nodes = if isScrapeGuard guard then [] else loadProjectNodes repoRoot
             let files = buildFilePlans repoRoot scanRoot fixtureMode nodes guard
@@ -408,7 +406,7 @@ module AnalyzerHost =
                     match sdkDirectory roslynPath sdkVersion with
                     | Error message -> [ finding "SCAN.sdk-mismatch" AnalyzersProject message ], None
                     | Ok sdk ->
-                        let projects, queryFindings = collectProjects repoRoot fixtureMode (roots |> List.map (fun node -> node.FullPath))
+                        let projects, queryFindings = collectProjects repoRoot fixtureMode guard (roots |> List.map (fun node -> node.FullPath))
                         let findings = ResizeArray<HostFinding>(queryFindings)
                         if guard = "scan-host" && roots.IsEmpty then
                             findings.Add(finding "SCAN.host" "src/Ghcp" "no project is available for the host scan")
@@ -426,16 +424,20 @@ module AnalyzerHost =
                         let fsProjects =
                             [ if isScrapeGuard guard then
                                   for project in [ HarnessProject; AnalyzersProject ] do
-                                      match queryFSharpProject repoRoot project with
-                                      | Ok query -> yield query
-                                      | Error message -> findings.Add(finding "SCAN.host" project message) ]
-                        let evaluations =
-                            [ if isBanned guard && not fixtureMode then
-                                  for project in projects |> List.distinctBy (fun query -> query.RelativePath) do
-                                      for configuration, rid in tier1Matrix do
-                                          match evaluateSuppressionProperties repoRoot project.RelativePath configuration rid with
-                                          | Ok properties -> yield project.RelativePath, configuration, rid, properties
-                                          | Error message -> findings.Add(finding "SCAN.host" project.RelativePath message) ]
+                                      for configuration in [ "Debug"; "Release" ] do
+                                          match queryFSharpProject repoRoot project configuration with
+                                          | Ok query -> yield query
+                                          | Error message -> findings.Add(finding "SCAN.host" project message) ]
+                            |> List.distinct
+                        let files =
+                            if fixtureMode then files
+                            else
+                                let seen = HashSet<string>(files |> Seq.map (fun file -> file.FullPath), pathComparer)
+                                files @ [ for project in fsProjects do
+                                              for fullPath in project.SdkGeneratedFiles do
+                                                  if seen.Add fullPath then
+                                                      yield { FullPath = fullPath; RelativePath = relativePath repoRoot fullPath
+                                                              Area = ""; Kind = "fs"; Owner = None; IsPlatformFile = false } ]
                         let bannedBase = if isBanned guard then readBase repoRoot scanRoot fixtureMode bannedManifests else Map.empty
                         let scrapeBase =
                             if isScrapeGuard guard then
@@ -446,7 +448,7 @@ module AnalyzerHost =
                         if findings.Count > 0 then List.ofSeq findings, None
                         else
                             let server = getServer repoRoot sdk assets framework
-                            let plan = writePlanJson repoRoot scanRoot guard fixtureMode projects files evaluations
+                            let plan = writePlanJson repoRoot scanRoot guard fixtureMode projects files
                                            bannedBase scrapeBase fsProjects selfTestCases server.LoaderPath server.LoaderReferences
                             match runServerRequest repoRoot server plan with
                             | Error failures -> failures, None
@@ -454,6 +456,17 @@ module AnalyzerHost =
                                 let sdkFindings = checkSdk AnalyzersProject roslynPath sdkVersion identity
                                 let projectFindings = projects |> List.collect (fun project -> checkHostIdentity repoRoot (Some project) identity)
                                 (sdkFindings @ projectFindings @ rules |> List.distinct), Some identity
+        with ex -> [ hostFinding ex.Message ], None
+
+    let private runScanWithIdentity (root: string) (guard: string) =
+        try
+            let scanRoot = Path.GetFullPath root
+            let repoRoot = owningRepo scanRoot
+            match DotNet.restorePolicyFindings repoRoot with
+            | [] -> runPreparedScan scanRoot repoRoot guard
+            | errors ->
+                errors |> List.map (fun item ->
+                    { Rule = item.Rule; Path = item.Path; Line = item.Line; Message = item.Message }), None
         with ex -> [ hostFinding ex.Message ], None
 
     let scan (root: string) (guard: string) = runScanWithIdentity root guard |> fst

@@ -1,7 +1,22 @@
 {
   "schema": 1,
   "planned": [
+    { "binding": "EvidenceLifecycle.stemId", "goal": "0002e", "delimiters": ["-"] },
+    { "binding": "GitZ.records", "goal": "0002e", "addCallers": ["EvidenceLifecycle.mergedGoalIdsAt", "EvidenceLifecycle.warningsFor"] },
+    { "binding": "GoalStatus.firstWord", "goal": "0002e", "addCallers": ["EvidenceLifecycle.firstStatusWord"] },
+    { "binding": "SquashTitle.parse", "goal": "0002e", "addCallers": ["EvidenceLifecycle.mergedGoalIdsAt", "EvidenceLifecycle.warningsFor"] },
+    { "binding": "ParsedText.ofMarkdigLiteral", "goal": "0002e", "addCallers": ["EvidenceLifecycle.firstStatusWord"] },
+    { "binding": "HarnessList.read", "goal": "0002e", "addCallers": ["EvidenceLifecycle.headFrozenStems"] },
+    { "binding": "GitZ.records", "goal": "0002f", "addCallers": ["Repo.gitRecords", "Repo.lsFiles"] },
     { "binding": "ParsedText.ofYamlScalar", "goal": "0002f" },
-    { "binding": "ParsedText.Unsafe.wrap", "goal": "0002f", "addCallers": ["ParsedText.ofYamlScalar"] }
+    { "binding": "ParsedText.Unsafe.wrap", "goal": "0002f", "addCallers": ["ParsedText.ofYamlScalar"] },
+    { "binding": "ParsedText.contains", "goal": "0002f", "addCallers": ["WorkflowGuard.checkRunExpression", "SmokeSupport.checkSecretLeaks"] },
+    { "binding": "ParsedText.equals", "goal": "0002f", "addCallers": ["SmokeSupport.checkDone"] },
+    { "binding": "ParsedText.ofHeaderValue", "goal": "0002f", "addCallers": ["SmokeSupport.checkSecretLeaks"] },
+    { "binding": "ParsedText.ofJsonString", "goal": "0002f", "addCallers": ["SmokeSupport.checkSecretLeaks"] },
+    { "binding": "ParsedText.ofSseData", "goal": "0002f", "addCallers": ["SmokeSupport.checkDone", "SmokeSupport.checkSecretLeaks"] },
+    { "binding": "ParsedText.ofUriComponent", "goal": "0002f", "addCallers": ["LockfileGuard.uiNpmrcFindings"] },
+    { "binding": "LineText.lines", "goal": "0002f", "addCallers": ["SmokeSupport.checkSecretLeaks"] },
+    { "binding": "SecretValue.ofPlantedFixture", "goal": "0002f", "addCallers": ["SmokeSupport.plantSecret"] }
   ]
 }

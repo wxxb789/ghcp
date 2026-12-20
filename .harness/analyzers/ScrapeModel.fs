@@ -26,10 +26,10 @@ module ScrapeModel =
           Delimiters: string list option }
 
     type WaiverEntry =
-        { Module: string
-          Kind: string
+        { Kind: string
           Channel: string option
           File: string option
+          Binding: string option
           Member: string option
           Until: string
           Reason: string
@@ -37,7 +37,7 @@ module ScrapeModel =
           Uses: Map<string, int> }
 
     type UseRecord =
-        { Module: string
+        { Binding: string
           Api: string
           Path: string
           Range: range }
@@ -47,9 +47,10 @@ module ScrapeModel =
           Uses: ResizeArray<UseRecord>
           Primitives: Map<string, PrimitiveEntry>
           SeenPrimitives: HashSet<string>
-          ModuleName: string
           FilePath: string
           CurrentBinding: string
+          Parameters: FSharpMemberOrFunctionOrValue list
+          CompilerGenerated: bool
           LineComments: range list }
 
     let primitivePath = ".harness/parser-primitives.json"
@@ -84,10 +85,10 @@ module ScrapeModel =
           Delimiters = JsonRead.tryProperty "delimiters" item |> Option.map (fun _ -> JsonRead.stringArray "delimiters" item) }
 
     let parseWaiver item : WaiverEntry =
-        { Module = JsonRead.stringOr "module" "" item
-          Kind = JsonRead.stringOr "kind" "" item
+        { Kind = JsonRead.stringOr "kind" "" item
           Channel = JsonRead.stringProperty "channel" item
           File = JsonRead.stringProperty "file" item
+          Binding = JsonRead.stringProperty "binding" item
           Member = JsonRead.stringProperty "member" item
           Until = JsonRead.stringOr "until" "" item
           Reason = JsonRead.stringOr "reason" "" item
@@ -121,10 +122,17 @@ module ScrapeModel =
     let memberOwner (m: FSharpMemberOrFunctionOrValue) =
         m.DeclaringEntity |> Option.map entityName |> Option.defaultValue ""
 
+    let private harnessNamespace = "Ghcp.Harness"
+
+    let rec private inHarness (entity: FSharpEntity) =
+        entity.Namespace = Some harnessNamespace
+        || entity.AccessPath = harnessNamespace
+        || (entity.DeclaringEntity |> Option.exists inHarness)
+
     let rec private relativeEntityName (entity: FSharpEntity) =
-        if entity.IsNamespace then
-            if entityName entity = "Ghcp.Harness" then "" else entityName entity
-        elif entity.AccessPath = "Ghcp.Harness" || entity.AccessPath = "global" then
+        if entity.IsNamespace && entityName entity = harnessNamespace then ""
+        elif not (inHarness entity) then entity.AccessPath + "." + entity.DisplayName
+        elif entity.AccessPath = harnessNamespace then
             entity.DisplayName
         else
             match entity.DeclaringEntity with
@@ -132,22 +140,18 @@ module ScrapeModel =
                 let prefix = relativeEntityName parent
                 if prefix = "" then entity.DisplayName else prefix + "." + entity.DisplayName
             | None when entity.AccessPath = "Ghcp.Harness.ParsedText" -> "ParsedText." + entity.DisplayName
-            | None -> entity.DisplayName
+            | None -> entity.AccessPath + "." + entity.DisplayName
 
     let bindingName (m: FSharpMemberOrFunctionOrValue) =
         let owner =
-            if m.IsExtensionMember then tryTypeEntity m.ApparentEnclosingType
+            if m.IsExtensionMember && (m.DeclaringEntity |> Option.exists inHarness) then tryTypeEntity m.ApparentEnclosingType
             else m.DeclaringEntity
 
         match owner with
         | Some entity -> relativeEntityName entity + "." + m.LogicalName
-        | None -> m.LogicalName
+        | None -> "<local>." + m.LogicalName
 
     let isHarnessMember (m: FSharpMemberOrFunctionOrValue) =
-        let rec inHarness (entity: FSharpEntity) =
-            entity.Namespace = Some "Ghcp.Harness"
-            || entity.AccessPath = "Ghcp.Harness"
-            || (entity.DeclaringEntity |> Option.exists inHarness)
         m.DeclaringEntity |> Option.exists inHarness
 
     let private signatureNames =
@@ -158,7 +162,8 @@ module ScrapeModel =
                      "Microsoft.CodeAnalysis.SyntaxToken", "SyntaxToken"; "Microsoft.CodeAnalysis.ISymbol", "ISymbol"
                      "Ghcp.Harness.ParsedText", "ParsedText"; "Ghcp.Harness.RuleText", "RuleText"; "Ghcp.Harness.SecretValue", "SecretValue"
                      "Ghcp.Harness.ProcCapture", "ProcCapture"; "Ghcp.Harness.RepoPath", "RepoPath"; "Ghcp.Harness.GitZOutput", "GitZOutput"
-                     "Ghcp.Harness.HarnessListFile", "HarnessListFile"; "Ghcp.Harness.RuleTableEntry", "RuleTableEntry" ]
+                     "Ghcp.Harness.HarnessListFile", "HarnessListFile"; "Ghcp.Harness.RuleTableEntry", "RuleTableEntry"
+                     "Ghcp.Harness.MsBuildItemSeparators", "MsBuildItemSeparators" ]
 
     let rec private renderType (value: FSharpType) =
         let t = value.StripAbbreviations()
@@ -199,6 +204,7 @@ module ScrapeModel =
             | ("ParsedText.equals" | "ParsedText.startsWith"), "ParsedText * RuleText -> bool", "ParsedText * RuleText * StringComparison -> bool"
             | "ParsedText.ofJsonString", "JsonElement -> ParsedText", "JsonProperty -> ParsedText"
             | "ParsedText.ofSyntaxValueText", "SyntaxToken -> ParsedText", "ISymbol -> ParsedText" -> true
+            | "ParsedText.tokens", "ParsedText * RuleText -> ParsedText list", "ParsedText * MsBuildItemSeparators -> ParsedText list" -> true
             | _ -> false)
 
     let primitiveTypes =
@@ -311,7 +317,10 @@ module ScrapeModel =
             | _ -> false)
 
     let reportUse context api (at: range) =
-        context.Uses.Add { Module = context.ModuleName; Api = api; Path = context.FilePath; Range = at }
+        context.Uses.Add { Binding = context.CurrentBinding; Api = api; Path = context.FilePath; Range = at }
+
+    let waiverLabel path binding =
+        match binding with None -> path | Some name -> path + ":" + name
 
     let tryConstString (expression: FSharpExpr) =
         match expression with

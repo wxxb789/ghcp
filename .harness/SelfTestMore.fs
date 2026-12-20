@@ -37,13 +37,15 @@ module SelfTestMore =
     let private egressValidName = egressName "valid-forms"
 
     let private egressCases root =
-        let findings = GuardRegistry.scanTree (fixture root "egress-guard" "evaluated-items") "egress-guard"
-        let detected = findings |> List.map (fun finding -> finding.Rule, finding.Path) |> Set.ofList
+        let detected = lazy (
+            GuardRegistry.scanTree (fixture root "egress-guard" "evaluated-items") "egress-guard"
+            |> List.map (fun finding -> finding.Rule, finding.Path) |> Set.ofList)
+        let expected project rule = rule, sprintf "tests/%s/%s.csproj" project project
         [ for project, rule in egressExpected do
-              let path = sprintf "tests/%s/%s.csproj" project project
-              yield egressName project, Set.contains (rule, path) detected, sprintf "%A" detected
-          let paths = egressExpected |> List.map (fun (project, rule) -> rule, sprintf "tests/%s/%s.csproj" project project) |> Set.ofList
-          yield egressValidName, detected = paths, sprintf "%A" detected ]
+              yield egressName project, lazy (detected.Value.Contains(expected project rule), sprintf "%A" detected.Value)
+          yield egressValidName, lazy (
+              detected.Value = (egressExpected |> List.map (fun (project, rule) -> expected project rule) |> Set.ofList),
+              sprintf "%A" detected.Value) ]
 
     let private lineName = "linetext.crlf"
     let private pathName = "pathtext.windows-separator"
@@ -59,7 +61,6 @@ module SelfTestMore =
         let capture = ProcCapture.create 0 "one\r\ntwo\n" "" false false
         let lines = LineText.lines capture
         let oneLine = LineText.single (ProcCapture.create 0 "one\r\n" "" false false)
-        lineName,
         (match lines with
          | [ first; second ] ->
              ParsedText.equals (first, RuleTable.one)
@@ -69,13 +70,17 @@ module SelfTestMore =
         sprintf "%d line(s)" lines.Length
 
     let private primitiveCases () =
-        use document = JsonDocument.Parse("[\"Done, awaiting review\",\"fix: Goal 0002d-1 wrong (#9)\",\"fix: Goal 0002d right (#9)\"]")
-        let values = document.RootElement
-        let status = GoalStatus.firstWord (ParsedText.ofJsonString values.[0])
-        let wrongId = SquashTitle.parse [ "0002d" ] (ParsedText.ofJsonString values.[1])
-        let rightId = SquashTitle.parse [ "0002d" ] (ParsedText.ofJsonString values.[2])
-        [ statusName, status = "Done,", sprintf "first word: %s" status
-          squashName, wrongId.IsNone && rightId = Some "0002d", sprintf "wrong=%A right=%A" wrongId rightId ]
+        let parse index read =
+            use document = JsonDocument.Parse("[\"Done, awaiting review\",\"fix: Goal 0002d-1 wrong (#9)\",\"fix: Goal 0002d right (#9)\"]")
+            read (ParsedText.ofJsonString document.RootElement.[index])
+
+        [ statusName, lazy (
+              let status = parse 0 GoalStatus.firstWord
+              status = "Done,", sprintf "first word: %s" status)
+          squashName, lazy (
+              let wrongId = parse 1 (SquashTitle.parse [ "0002d" ])
+              let rightId = parse 2 (SquashTitle.parse [ "0002d" ])
+              wrongId.IsNone && rightId = Some "0002d", sprintf "wrong=%A right=%A" wrongId rightId) ]
 
     let private unrestoredCase root =
         let path = "src/Ghcp/Ghcp.csproj"
@@ -84,7 +89,6 @@ module SelfTestMore =
         let evaluation = AnalyzerHostSupport.evaluateMsBuildWithoutRestore tree path [] [ "NoWarn"; "WarningsNotAsErrors" ] []
         let findings = GuardRegistry.scanTree tree "lockfile-guard"
         let rules = findings |> List.choose (fun finding -> if finding.Path = path then Some finding.Rule else None)
-        "lockfile-guard.fail-unrestored",
         (clean && Result.isOk evaluation && List.contains "LOCK.unrestored" rules && List.contains "SCAN.restore" rules),
         sprintf "clean=%b evaluable without restore=%b findings=%A" clean (Result.isOk evaluation) rules
 
@@ -104,68 +108,88 @@ module SelfTestMore =
             && reject (Path.Combine(root, "artifacts", "publish", "win-x64", "git"))
             && reject (Path.Combine(root, "artifacts", "publish", "arbitrary", file))
 
-        "scrape.process-published-ghcp", passed, "only the published ghcp executable under a supported RID is allowed"
+        passed, "only the published ghcp executable under a supported RID is allowed"
 
-    let cases (root: string) (filter: string option) : (string * bool * string) list =
-        let pathRoot = Path.Combine(Path.GetTempPath(), "ghcp-pathtext-root")
-        let pathFile = Path.Combine(pathRoot, "src", "a.cs")
-        let relative = PathText.relative (RepoPath.wrap pathRoot) (RepoPath.wrap pathFile)
-        let segments = PathText.segments (RepoPath.wrap "src/a.cs")
-        let inside = PathText.isUnder (RepoPath.wrap pathRoot) (RepoPath.wrap pathFile)
-        let outside = PathText.isUnder (RepoPath.wrap pathRoot) (RepoPath.wrap (Path.Combine(pathRoot + "-other", "a.cs")))
-        let pathCase =
-            pathName,
-            (relative = "src/a.cs" && segments = [ "src"; "a.cs" ] && inside && not outside),
+    let private cleanRidNeutralEgress root =
+        let directory = Directory.CreateTempSubdirectory("ghcp-self-test-egress-")
+        try
+            let path = "tests/Bypass/Bypass.csproj"
+            File.Copy(Path.Combine(root, "global.json"), Path.Combine(directory.FullName, "global.json"))
+            File.WriteAllText(Path.Combine(directory.FullName, Repo.SolutionFileName), "<Solution />")
+            let project = Path.Combine(directory.FullName, path)
+            Directory.CreateDirectory(Path.GetDirectoryName project) |> ignore
+            File.WriteAllText(project, """<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><TargetFramework>net11.0</TargetFramework><RestorePackagesWithLockFile>true</RestorePackagesWithLockFile></PropertyGroup>
+  <ItemGroup Condition="'$(RuntimeIdentifier)' == ''"><PackageReference Include='TUnit' Version='1.0.0' /></ItemGroup>
+</Project>""")
+            let findings = EgressGuard.scan directory.FullName
+            let noRestore = not (Directory.Exists(Path.Combine(directory.FullName, "tests/Bypass/obj")))
+            List.map (fun (finding: EgressGuard.EgressFinding) -> finding.Rule, finding.Path) findings = [ ("EGRESS.detector-missing", path) ]
+            && noRestore, sprintf "no restore=%b; %A" noRestore findings
+        finally
+            directory.Delete(true)
+
+    let cases (root: string) : (string * Lazy<bool * string>) list =
+        let pathCase () =
+            let pathRoot = Path.Combine(Path.GetTempPath(), "ghcp-pathtext-root")
+            let pathFile = Path.Combine(pathRoot, "src", "a.cs")
+            let relative = PathText.relative (RepoPath.wrap pathRoot) (RepoPath.wrap pathFile)
+            let segments = PathText.segments (RepoPath.wrap "src/a.cs")
+            let inside = PathText.isUnder (RepoPath.wrap pathRoot) (RepoPath.wrap pathFile)
+            let outside = PathText.isUnder (RepoPath.wrap pathRoot) (RepoPath.wrap (Path.Combine(pathRoot + "-other", "a.cs")))
+            relative = "src/a.cs" && segments = [ "src"; "a.cs" ] && inside && not outside,
             sprintf "relative='%s' segments=%A" relative segments
 
-        let il2121Json = File.ReadAllText(Path.Combine(fixture root "lockfile-guard" "pass-nowarn-sdk-il2121", "msbuild.json"))
-        let il2121Hits = LockfileGuard.classifyEvaluatedProperties il2121Json false
-        let il2121Case = "lockfile-guard.pass-nowarn-sdk-il2121", il2121Hits.IsEmpty, String.Join(", ", il2121Hits)
         let evaluated ilwarn warningOptOut showRedundant =
             sprintf """{"Properties":{"NoWarn":"%s","WarningsNotAsErrors":"%s","SuppressTrimAnalysisWarnings":"","IlcTreatWarningsAsErrors":"","PublishTrimmed":"true","_TrimmerShowRedundantSuppressions":"%s"}}""" ilwarn warningOptOut showRedundant
-        let rejectIl2121 name document =
-            let hits = LockfileGuard.classifyEvaluatedProperties document false
-            name, hits = [ "LOCK.il-nowarn" ], sprintf "%A" hits
+        let withoutSdk = evaluated "1701;1702" "" "true"
+        let rejectIl2121 name document baseline =
+            name, lazy (
+                let hits = LockfileGuard.classifyEvaluatedProperties document false (Some baseline)
+                hits = [ "LOCK.il-nowarn" ], sprintf "%A" hits)
 
-        let selected name = filter |> Option.forall ((=) name)
-        let run name check = if selected name then [ check () ] else []
+        let run name check = name, lazy (let _, passed, detail = check () in passed, detail)
         let rule name guard tree expected = run name (fun () -> expectRule root name guard tree expected)
         let lowerCaseName = "lockfile-guard.fail-nowarn-lowercase"
-        let lowerCaseAlias = "bypass.lockfile-guard/fail-nowarn-lowercase"
-        let lowercase =
-            if selected lowerCaseName || selected lowerCaseAlias then
-                let _, passed, detail = expectBothWarningChecks root lowerCaseName "fail-nowarn-lowercase"
-                [ for name in [ lowerCaseAlias; lowerCaseName ] do
-                      if selected name then yield name, passed, detail ]
-            else []
+        let lowercase = lazy (
+            let _, passed, detail = expectBothWarningChecks root lowerCaseName "fail-nowarn-lowercase"
+            passed, detail)
 
-        [ yield lineCase ()
-          yield pathCase
-          yield il2121Case
-          yield publishedLaunchCase root
-          yield rejectIl2121 "lockfile-guard.fail-il2121-warnings-not-as-errors" (evaluated "IL2121" "il2121" "")
-          yield rejectIl2121 "lockfile-guard.fail-il2121-bare-number" (evaluated "2121" "" "")
-          yield rejectIl2121 "lockfile-guard.fail-il2121-duplicate" (evaluated "IL2121;IL2121" "" "")
-          yield rejectIl2121 "lockfile-guard.fail-il2121-not-sdk" (evaluated "IL2121" "" "true")
+        [ yield lineName, lazy (lineCase ())
+          yield pathName, lazy (pathCase ())
+          yield "lockfile-guard.pass-nowarn-sdk-il2121", lazy (
+              let json = File.ReadAllText(Path.Combine(fixture root "lockfile-guard" "pass-nowarn-sdk-il2121", "msbuild.json"))
+              let hits = LockfileGuard.classifyEvaluatedProperties json false (Some withoutSdk)
+              hits.IsEmpty, String.Join(", ", hits))
+          yield "scrape.process-published-ghcp", lazy (publishedLaunchCase root)
+          yield rejectIl2121 "lockfile-guard.fail-il2121-warnings-not-as-errors" (evaluated "1701;1702;IL2121" "il2121" "") withoutSdk
+          yield rejectIl2121 "lockfile-guard.fail-il2121-bare-number" (evaluated "1701;1702;2121" "" "") withoutSdk
+          yield rejectIl2121 "lockfile-guard.fail-il2121-duplicate" (evaluated "1701;1702;IL2121;IL2121" "" "") withoutSdk
+          yield rejectIl2121 "lockfile-guard.fail-il2121-not-sdk" (evaluated "1701;1702;IL2121" "" "true") withoutSdk
+          yield rejectIl2121 "lockfile-guard.fail-il2121-lowercase" (evaluated "1701;1702;il2121" "" "") withoutSdk
+          yield rejectIl2121 "lockfile-guard.fail-il2121-no-append" (evaluated "1701;1702;IL2121" "" "") (evaluated "1701;1702;IL2121" "" "true")
           yield! primitiveCases ()
-          yield! rule "bypass.egress-guard/fail-single-quote-tunit" "egress-guard" "fail-single-quote-tunit" "EGRESS.detector-missing"
-          yield! rule "bypass.lockfile-guard/fail-feed-single-quote" "lockfile-guard" "fail-feed-single-quote" "LOCK.feed"
-          yield! rule "bypass.lockfile-guard/fail-feed-commented-block" "lockfile-guard" "fail-feed-commented-block" "LOCK.feed"
-          yield! rule "bypass.lockfile-guard/fail-nowarn-entity" "lockfile-guard" "fail-nowarn-entity" "LOCK.il-nowarn"
-          yield! rule "bypass.lockfile-guard/fail-nowarn-indirection" "lockfile-guard" "fail-nowarn-indirection" "LOCK.il-nowarn"
-          yield! lowercase
-          yield! rule "lockfile-guard.fail-feed-no-clear" "lockfile-guard" "fail-feed-no-clear" "LOCK.feed"
-          yield! rule "lockfile-guard.fail-feed-source-mapping" "lockfile-guard" "fail-feed-source-mapping" "LOCK.feed"
-          yield! rule "lockfile-guard.fail-nowarn-il2121-raw" "lockfile-guard" "fail-nowarn-il2121-raw" "LOCK.il-nowarn"
-          yield! run multilineName (fun () -> expectBothWarningChecks root multilineName "fail-nowarn-multiline")
-          yield! rule "lockfile-guard.fail-msbuild-import" "lockfile-guard" "fail-unrestored" "LOCK.unrestored"
-          yield! run "lockfile-guard.fail-unrestored" (fun () -> unrestoredCase root)
-          yield! rule "lockfile-guard.fail-feed-missing-sources" "lockfile-guard" "fail-feed-missing-sources" "LOCK.feed"
-          yield! rule "lockfile-guard.fail-feed-url-delimiter" "lockfile-guard" "fail-feed-url-delimiter" "LOCK.feed"
-          yield! rule "trust-guard.fail-create-client-literal" "trust-guard" "fail-create-client-literal" "TRUST.create-client-constant"
-          yield! rule trustName "trust-guard" "fail-banned-name-literal" "TRUST.banned-name-literal"
-          yield! run "secret-log-guard.pass-acronym" (fun () -> expectPass root "secret-log-guard.pass-acronym" "secret-log-guard" "pass-acronym")
-          yield! rule secretName "secret-log-guard" "fail-acronym-token" "SECRETLOG.banned-placeholder"
-          if selected egressValidName || (egressExpected |> List.exists (fst >> egressName >> selected)) then
-              yield! egressCases root ]
-        |> List.filter (fun (name, _, _) -> selected name)
+          yield rule "bypass.egress-guard/fail-single-quote-tunit" "egress-guard" "fail-single-quote-tunit" "EGRESS.detector-missing"
+          yield "egress-guard.real-rid-neutral-clean", lazy (cleanRidNeutralEgress root)
+          yield rule "bypass.lockfile-guard/fail-feed-single-quote" "lockfile-guard" "fail-feed-single-quote" "LOCK.feed"
+          yield rule "bypass.lockfile-guard/fail-feed-commented-block" "lockfile-guard" "fail-feed-commented-block" "LOCK.feed"
+          yield rule "bypass.lockfile-guard/fail-nowarn-entity" "lockfile-guard" "fail-nowarn-entity" "LOCK.il-nowarn"
+          yield rule "bypass.lockfile-guard/fail-nowarn-indirection" "lockfile-guard" "fail-nowarn-indirection" "LOCK.il-nowarn"
+          yield "bypass.lockfile-guard/fail-nowarn-lowercase", lowercase
+          yield lowerCaseName, lowercase
+          yield rule "lockfile-guard.fail-feed-no-clear" "lockfile-guard" "fail-feed-no-clear" "LOCK.feed"
+          yield rule "lockfile-guard.fail-feed-source-mapping" "lockfile-guard" "fail-feed-source-mapping" "LOCK.feed"
+          yield rule "lockfile-guard.fail-feed-restore-indirection" "lockfile-guard" "fail-feed-restore-indirection" "LOCK.feed"
+          yield rule "lockfile-guard.fail-feed-config-path" "lockfile-guard" "fail-feed-config-path" "LOCK.feed"
+          yield rule "lockfile-guard.fail-nowarn-il2121-raw" "lockfile-guard" "fail-nowarn-il2121-raw" "LOCK.il-nowarn"
+          yield rule "lockfile-guard.fail-nowarn-il2121-indirection" "lockfile-guard" "fail-nowarn-il2121-indirection" "LOCK.il-nowarn"
+          yield run multilineName (fun () -> expectBothWarningChecks root multilineName "fail-nowarn-multiline")
+          yield rule "lockfile-guard.fail-msbuild-import" "lockfile-guard" "fail-unrestored" "LOCK.unrestored"
+          yield "lockfile-guard.fail-unrestored", lazy (unrestoredCase root)
+          yield rule "lockfile-guard.fail-feed-missing-sources" "lockfile-guard" "fail-feed-missing-sources" "LOCK.feed"
+          yield rule "lockfile-guard.fail-feed-url-delimiter" "lockfile-guard" "fail-feed-url-delimiter" "LOCK.feed"
+          yield rule "trust-guard.fail-create-client-literal" "trust-guard" "fail-create-client-literal" "TRUST.create-client-constant"
+          yield rule trustName "trust-guard" "fail-banned-name-literal" "TRUST.banned-name-literal"
+          yield run "secret-log-guard.pass-acronym" (fun () -> expectPass root "secret-log-guard.pass-acronym" "secret-log-guard" "pass-acronym")
+          yield rule secretName "secret-log-guard" "fail-acronym-token" "SECRETLOG.banned-placeholder"
+          yield! egressCases root ]

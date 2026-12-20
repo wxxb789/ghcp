@@ -55,12 +55,12 @@ module EvidenceLifecycle =
         let resolveCommit (reference: string) =
             if not repo then None
             else
-                let code, stdout, _ = gitRaw root [ "rev-parse"; "--verify"; reference + "^{commit}" ]
+                let code, stdout, _ = gitRaw root [ "rev-parse"; "--verify"; "--end-of-options"; reference + "^{commit}" ]
                 if code = 0 then Some(stdout.Trim()) else None
         let mergeBase (commit: string) =
             if not repo then None
             else
-                let code, stdout, _ = gitRaw root [ "merge-base"; "HEAD"; commit ]
+                let code, stdout, _ = gitRaw root [ "merge-base"; "--end-of-options"; "HEAD"; commit ]
                 if code = 0 then Some(stdout.Trim()) else None
         let envValue = Environment.GetEnvironmentVariable "GHCP_EVIDENCE_BASE"
         if not (String.IsNullOrWhiteSpace envValue) then
@@ -105,13 +105,13 @@ module EvidenceLifecycle =
     let private frozenAtCommit (root: string) (commit: string) : string list option =
         if not (isRepoRoot root) then None
         else
-            let code, stdout, _ = gitRaw root [ "show"; commit + ":" + FrozenRelative ]
+            let code, stdout, _ = gitRaw root [ "show"; "--end-of-options"; commit + ":" + FrozenRelative ]
             if code = 0 then Some(parseStemList stdout) else None
     let private squashTitle = Regex(@"^[a-z]+(\([^)]*\))?: Goal (\d{4}[a-z]?)\b.* \(#\d+\)$", RegexOptions.Compiled)
     let mergedGoalIdsAt (root: string) (mergeBase: string) : string list =
         if not (isRepoRoot root) then []
         else
-            let code, stdout, _ = gitRaw root [ "log"; "--first-parent"; "--format=%s"; mergeBase ]
+            let code, stdout, _ = gitRaw root [ "log"; "--first-parent"; "--format=%s"; "--end-of-options"; mergeBase ]
             if code <> 0 then []
             else
                 stdout.Split('\n')
@@ -258,7 +258,7 @@ module EvidenceLifecycle =
         let names = entries |> Array.map (fun (name, _, _) -> name) |> Set.ofArray
         let baseline =
             baseInfo.MergeBase |> Option.bind (fun commit ->
-                let code, stdout, _ = gitRaw root [ "show"; commit + ":" + LegacyRelative ]
+                let code, stdout, _ = gitRaw root [ "show"; "--end-of-options"; commit + ":" + LegacyRelative ]
                 if code = 0 then Some(legacyEntries stdout |> Array.map (fun (name, _, _) -> name) |> Set.ofArray)
                 else None)
         let merged = Set.ofList mergedIds
@@ -271,7 +271,7 @@ module EvidenceLifecycle =
                 if not (regex @"^[A-Za-z0-9][A-Za-z0-9._-]*\.md$" name) then false
                 elif isRepoRoot root then
                     let commit = defaultArg baseInfo.MergeBase "HEAD"
-                    let code, _, _ = gitRaw root [ "cat-file"; "-e"; commit + ":" + evidence ]
+                    let code, _, _ = gitRaw root [ "cat-file"; "-e"; "--end-of-options"; commit + ":" + evidence ]
                     code = 0
                 else File.Exists(Path.Combine(root, evidence))
             let goalMerged =

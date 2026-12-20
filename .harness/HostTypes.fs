@@ -23,6 +23,14 @@ type HostIdentity =
 
 module HostJson =
 
+    let writeFinding (writer: Utf8JsonWriter) (rule: string) (path: string) (line: int) (message: string) =
+        writer.WriteStartObject()
+        writer.WriteString("rule", rule)
+        writer.WriteString("path", path)
+        writer.WriteNumber("line", line)
+        writer.WriteString("message", message)
+        writer.WriteEndObject()
+
     let tryProperty (name: string) (element: JsonElement) : JsonElement option =
         match element.ValueKind with
         | JsonValueKind.Object ->
