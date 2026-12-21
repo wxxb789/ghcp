@@ -1,5 +1,4 @@
 // Load order for `build.fsx`: a module may only use modules loaded above it.
-#r "Microsoft.VisualBasic.Core"
 #r "System.Net.ServerSentEvents"
 #r "System.IO.FileSystem.AccessControl"
 #r "System.Security.AccessControl"

@@ -453,7 +453,7 @@ module SelfTestDeprecated =
                     listed chatRulePath 0
                         "messages[1].function_call is on the chat deprecated-field list (chat-message-function-call); action upgrade -> tool_calls[0]" ])
           yield check "fail-fixture-messages"
-              (fixtureCheck root "fail-fixture-messages" 1
+              (fixtureCheck root "fail-fixture-messages" 2
                   [ listed "tests/Ghcp.CodecTests/Fixtures/CopilotMessagesWire/legacy.out.messages.json" 0
                         "output_format is on the messages deprecated-field list (messages-output-format); action upgrade -> output_config.format" ])
           yield check "oracle-not-scanned" (oracleCheck root)

@@ -256,9 +256,9 @@ module BenchMicro =
             with :? JsonException as error ->
                 Error error.Message
 
-    let private writeVerdict (outcome: Verdict) : int =
+    let private writeVerdict (writer: TextWriter) (outcome: Verdict) : int =
         for line in outcome.Lines do
-            Console.Out.WriteLine line
+            writer.WriteLine line
 
         outcome.ExitCode
 
@@ -284,7 +284,6 @@ module BenchMicro =
             let relativeArtifacts = "artifacts/bench-micro/" + Guid.NewGuid().ToString("N")
             let artifacts = Path.Combine(root, relativeArtifacts)
             Repo.createPrivateDirectory artifacts
-            Console.Out.WriteLine(sprintf "bench micro artifacts: %s" relativeArtifacts)
 
             let selectionPath = Path.Combine(artifacts, "selected-benchmarks.json")
 
@@ -324,8 +323,10 @@ module BenchMicro =
                 | Ok selected, Some value when result.ExitCode = 0 && selected.IsEmpty -> Some value
                 | _ -> None
 
-            if unmatched.IsSome then Console.Error.Write result.Stdout
-            else Console.Out.Write result.Stdout
+            // Keep stdout to the common filter diagnostic when no case matched.
+            let writer = if unmatched.IsSome then Console.Error else Console.Out
+            writer.WriteLine(sprintf "bench micro artifacts: %s" relativeArtifacts)
+            writer.Write result.Stdout
 
             let runFailed () =
                 let message = sprintf "the benchmark run exited %d" result.ExitCode
@@ -352,7 +353,7 @@ module BenchMicro =
                     let outcome = judge jobName filter selected readings
                     match unmatched with
                     | Some value ->
-                        writeVerdict outcome |> ignore
+                        writeVerdict writer outcome |> ignore
                         FilterOutcome.unmatched value
                     | None when result.ExitCode <> 0 && outcome.ExitCode = 0 -> runFailed ()
-                    | None -> writeVerdict outcome
+                    | None -> writeVerdict writer outcome
