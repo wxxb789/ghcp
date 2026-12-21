@@ -252,7 +252,7 @@ public static partial class AnthropicMessagesRequestDecoder
                         content = ReadText();
                         break;
                     case "content" when _reader.TokenType == JsonTokenType.StartArray:
-                        content = ReadDocumentContent();
+                        content = ReadDocumentContent(path);
                         break;
                     case "url" when _reader.TokenType == JsonTokenType.String:
                         url = ReadText();
@@ -363,7 +363,7 @@ public static partial class AnthropicMessagesRequestDecoder
             throw new JsonException("Unterminated JSON property name.");
         }
 
-        private ConversationText ReadDocumentContent()
+        private ConversationText ReadDocumentContent(string path)
         {
             StringBuilder? text = null;
             while (_reader.Read() && _reader.TokenType != JsonTokenType.EndArray)
@@ -391,9 +391,13 @@ public static partial class AnthropicMessagesRequestDecoder
                             }
                         }
                     }
-                    else
+                    else if (property == "type")
                     {
                         _reader.Skip();
+                    }
+                    else
+                    {
+                        ReadExtension(path + ".source.content[*]." + property);
                     }
                 }
             }

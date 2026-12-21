@@ -1,6 +1,6 @@
 # 0007a - Canonical IR: Messages <-> Chat translation and wire selection (synthetic fixtures)
 
-Status: Done (PR #21; contract r12 2026-12-19, Opus).
+Status: Ready (contract r12 2026-12-19, Opus).
 - r6 split the r5 contract `0007-canonical-ir-chat-translation.md` into four goals:
   - this file;
   - [0007b](0007b-real-request-corpus.md), the recorded corpus;
@@ -1078,22 +1078,25 @@ that passes through `JSON.stringify` depends on JS serialization (section J.4).
      - The CI test steps publish TRX and `selftest.json` as artifacts.
      - `dotnet fsi build.fsx evidence-clauses --trx <dir>` runs on the artifacts of the CI run for the last code commit
        `C`. It parses them with `XDocument` and STJ and writes `clauses.check.json`
-       (`{commit: C, runId, entries: [{clause, testFqn, outcome}]}`).
+       with the commit, run ID, run attempt, clause mappings, and all 16 distinct `reports` entries
+       (`{job, rid, suite, sha256}`).
      - `EvidenceClausesTests` asserts that every clause has at least 1 entry and that every FQN is `Passed`.
    - **Evidence-only commits after `C`** (replaces r5's reviewer `git diff` check).
      - `dotnet fsi build.fsx evidence-clauses --verify` exits 0 on the PR head.
      - It checks that `C` is an ancestor of `HEAD` (exit code of `git merge-base --is-ancestor`).
+     - It verifies the committed receipt’s complete report matrix, the 63 `counts.json` rows against the
+       threshold plan and the same CI commit, run and attempt, and a passing `smoke.<rid>.json` for every tier-1 RID.
      - It uses `git diff --quiet --no-renames` to require no changes outside `docs/evidence/`,
        `goals/0007a-canonical-ir-chat-translation.md`, `docs/design.md`, and `.harness/evidence-frozen.txt`.
        Git evaluates the bounded exclusion pathspecs, and any failure or forbidden difference blocks verification.
      - The self-test case `evidence-clauses.path-outside` plants a `src/` path and expects exit 1.
      - This check runs on the PR head before the squash merge; it is not a test in the suite.
    - **Judging artifact.** The evidence includes:
-     - `gate --json`, `selftest.json`, `counts.json` and the smoke JSON;
+     - `gate.json` from `gate --json <path>`, `selftest.json`, `counts.json` and the smoke JSON;
      - the PR CI run id;
      - `mutations/` and `probes/` (including `*.manifest.json`, `generators.check.json` and `regenerate.json`);
      - `clauses.json` and `clauses.check.json`;
-     - the analyzer rule baselines and head counts;
+     - the analyzer rule baselines and head counts, with the structured `source-literal-guard.json` report;
      - the micro-benchmark numbers (recorded, no threshold).
    - **Merge.** The squash title is `feat: Goal 0007a <title> (#N)`. `Done` becomes the first word of `Status:` and
      of the goal-table cell. `0007a-canonical-ir-chat-translation` is appended to `.harness/evidence-frozen.txt`.

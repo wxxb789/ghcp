@@ -440,13 +440,6 @@ module ScrapeBody =
                commit; head; Literal "--"; Literal "."; Literal ":(top,exclude,glob)goals/0007a-canonical-ir-chat-translation.m[d]"
                Literal ":(top,exclude,glob)docs/design.m[d]"; Literal ":(top,exclude,glob).harness/evidence-frozen.tx[t]"
                Literal ":(top,exclude,glob)docs/evidence/**"] -> evidencePaths && context.CurrentBinding = "EvidenceClauses.requireEvidencePaths" && operand commit && operand head
-            | [Literal "diff"; Literal "--quiet"; Literal "--no-renames"; Literal "--ignore-submodules=none"; Literal "--end-of-options"; commit
-               Literal "--"; Literal ":(top,literal)docs/evidence/0007a-canonical-ir-chat-translation/clauses.json"
-               Literal ":(top,literal)docs/evidence/0007a-canonical-ir-chat-translation/selftest-expected.json"]
-            | [Literal "diff"; Literal "--quiet"; Literal "--no-renames"; Literal "--ignore-submodules=none"; Literal "--end-of-options"; commit; Literal "HEAD"
-               Literal "--"; Literal ":(top,literal)docs/evidence/0007a-canonical-ir-chat-translation/clauses.json"
-               Literal ":(top,literal)docs/evidence/0007a-canonical-ir-chat-translation/selftest-expected.json"] ->
-                evidencePaths && context.CurrentBinding = "EvidenceClauses.requireCodePlans" && operand commit
             | [Literal "init"; Literal "-q"; Literal "-b"; Literal "main"]
             | [Literal "add"; Literal "-A"]
             | [Literal "switch"; Literal "--orphan"; Literal "unrelated"]

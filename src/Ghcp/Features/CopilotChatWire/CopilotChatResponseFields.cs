@@ -28,8 +28,8 @@ internal static class CopilotChatResponseFields
         var reader = new Utf8JsonReader(body.Span, ReaderOptions);
         Require(reader.Read() && reader.TokenType == JsonTokenType.StartObject);
 
-        ConversationText id = default;
-        ConversationText model = default;
+        ConversationJson id = default;
+        ConversationJson model = default;
         ConversationTokenUsage? usage = null;
         ConversationJson choice = default;
         int? choiceCount = null;
@@ -44,12 +44,12 @@ internal static class CopilotChatResponseFields
             else if (TextEquals(ref reader, "id"u8))
             {
                 reader.Read();
-                id = ReadText(body, ref reader);
+                id = body.ReadValue(ref reader);
             }
             else if (TextEquals(ref reader, "model"u8))
             {
                 reader.Read();
-                model = ReadText(body, ref reader);
+                model = body.ReadValue(ref reader);
             }
             else if (TextEquals(ref reader, "usage"u8))
             {
@@ -236,9 +236,28 @@ internal static class CopilotChatResponseFields
     }
 
     public readonly record struct ChatResponseEnvelope(
-        ConversationText Id,
-        ConversationText Model,
+        ConversationJson IdValue,
+        ConversationJson ModelValue,
         ConversationJson Choice,
         int? ChoiceCount,
-        ConversationTokenUsage? Usage);
+        ConversationTokenUsage? Usage)
+    {
+        // Only a finite response with choices or a stream's first choice-bearing frame uses these fields.
+        public ConversationText Id => ReadMetadata(IdValue);
+
+        public ConversationText Model => ReadMetadata(ModelValue);
+
+        private static ConversationText ReadMetadata(ConversationJson value)
+        {
+            ReadOnlySpan<byte> bytes = value.Span;
+            if (bytes.IsEmpty)
+            {
+                return default;
+            }
+
+            var reader = new Utf8JsonReader(bytes, ReaderOptions);
+            reader.Read();
+            return ReadText(value, ref reader);
+        }
+    }
 }

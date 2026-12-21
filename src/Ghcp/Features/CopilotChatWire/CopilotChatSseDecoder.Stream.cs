@@ -8,11 +8,11 @@ namespace Ghcp.Features.CopilotChatWire;
 
 public sealed partial class CopilotChatSseDecoder
 {
-    /// <summary>Runs translated Chat SSE; returns true if a terminal error event was emitted.</summary>
+    /// <summary>Runs translated Chat SSE; returns true for a terminal error flushed to an open downstream.</summary>
     public static async Task<bool> DecodeAsync(
         Func<CancellationToken, Task<Stream>> openStream,
         Action<ConversationStreamEvent> emit,
-        Func<CancellationToken, ValueTask> flush,
+        Func<CancellationToken, ValueTask<FlushResult>> flush,
         CancellationToken cancellationToken,
         Action<string>? addEffect = null)
     {
@@ -83,7 +83,12 @@ public sealed partial class CopilotChatSseDecoder
 
                 if (wrote)
                 {
-                    await flush(cancellationToken);
+                    FlushResult flushed = await flush(cancellationToken);
+                    if (flushed.IsCanceled || flushed.IsCompleted)
+                    {
+                        return false;
+                    }
+
                     wrote = false;
                 }
 
@@ -116,7 +121,7 @@ public sealed partial class CopilotChatSseDecoder
         CopilotChatSseDecoder decoder,
         Exception exception,
         Action<ConversationStreamEvent> emit,
-        Func<CancellationToken, ValueTask> flush,
+        Func<CancellationToken, ValueTask<FlushResult>> flush,
         CancellationToken cancellationToken)
     {
         if (cancellationToken.IsCancellationRequested)
@@ -128,7 +133,7 @@ public sealed partial class CopilotChatSseDecoder
             ? new ProxyError(ProxyErrorKind.Timeout, 504, ProxyErrorMapping.TimeoutMessage)
             : ProxyError.Internal(ProxyErrorMapping.InternalMessage);
         decoder.Fail(error, emit);
-        await flush(cancellationToken);
-        return true;
+        FlushResult flushed = await flush(cancellationToken);
+        return !flushed.IsCanceled && !flushed.IsCompleted;
     }
 }

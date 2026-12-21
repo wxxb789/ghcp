@@ -1,3 +1,4 @@
+using System.Buffers;
 using System.IO.Pipelines;
 using System.Net;
 using System.Net.Http.Headers;
@@ -5,6 +6,8 @@ using System.Text;
 using System.Text.Json;
 using Ghcp.Features.GenerativePipeline;
 using Ghcp.Hosting;
+using Ghcp.Kernel.Conversation;
+using Ghcp.Kernel.Sse;
 using Ghcp.Kernel.Wire;
 using Ghcp.MockUpstream;
 using Microsoft.AspNetCore.Builder;
@@ -222,6 +225,66 @@ public sealed class MessagesTranslatedParityTests
         await Assert.That(error.GetProperty("message").GetString()).IsEqualTo(message);
     }
 
+    [Test, Arguments(false), Arguments(true), Timeout(10_000)]
+    public async Task DownstreamFlushCompletionAndCancelStopTranslatedUpstreamRead(bool canceled, CancellationToken ct)
+    {
+        const string first = "data: {\"id\":\"c\",\"model\":\"served\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"answer\"}}]}\n\n";
+        using var upstream = new ChatReadProbe(Encoding.UTF8.GetBytes(first));
+        await using TestApp app = await HostFixture.StartAsync(wrapPrimary: inner => new DelegateHttpHandler(async (request, token) =>
+        {
+            if (request.RequestUri?.AbsolutePath == MockEndpointMap.ChatPath)
+            {
+                var content = new StreamContent(upstream);
+                content.Headers.ContentType = new MediaTypeHeaderValue("text/event-stream");
+                return new HttpResponseMessage(HttpStatusCode.OK) { Content = content };
+            }
+
+            using var invoker = new HttpMessageInvoker(inner, disposeHandler: false);
+            return await invoker.SendAsync(request, token);
+        }));
+        var runner = app.Services.GetRequiredService<GenerativePipelineRunner>();
+        var context = new DefaultHttpContext();
+        context.Request.Method = HttpMethods.Post;
+        context.Request.Path = "/v1/messages";
+        context.Request.ContentType = "application/json";
+        context.RequestAborted = ct;
+        using var requestBody = new MemoryStream(Encoding.UTF8.GetBytes(
+            """{"model":"claude-sonnet-5","stream":true,"max_tokens":64,"messages":[{"role":"user","content":"hi"}]}"""));
+        context.Request.Body = requestBody;
+        var output = new ClosedFlushWriter(canceled);
+        context.Features.Set<IHttpResponseBodyFeature>(new ClosedFlushBodyFeature(output));
+
+        var lease = new RequestLeaseProbe();
+        PatchOutcome outcome;
+        try
+        {
+            outcome = await runner.ExecuteAsync(context, ClientProtocol.AnthropicMessages, lease.ReadAsync, ct)
+                ?? throw new InvalidOperationException("Messages did not produce an outcome.");
+        }
+        finally
+        {
+            await context.Request.BodyReader.CompleteAsync();
+        }
+
+        await Assert.That(upstream.ReadCount).IsEqualTo(1);
+        await Assert.That(upstream.Disposed).IsTrue();
+        await Assert.That(() => lease.Lease!.Memory).Throws<ObjectDisposedException>();
+        await Assert.That(output.FlushCount).IsEqualTo(1);
+        await Assert.That(outcome.Effects.Contains("stream_upstream_failed")).IsFalse();
+        await Assert.That(outcome.Effects.Contains("lossy_missing_finish_defaulted")).IsFalse();
+        await Assert.That(ct.IsCancellationRequested).IsFalse();
+
+        using var frames = new SseFrameReader();
+        var reader = new SequenceReader<byte>(new ReadOnlySequence<byte>(output.WrittenMemory));
+        var events = new List<string?>();
+        while (frames.TryRead(ref reader, out SseFrame frame, isFinalBlock: true))
+        {
+            events.Add(frame.Event);
+        }
+
+        await Assert.That(events.SequenceEqual(["message_start", "content_block_start", "content_block_delta"])).IsTrue();
+    }
+
     [Test, Timeout(10_000)]
     public async Task RunnerConsumesFragmentedRequestAndCommitsWithoutTheHandler(CancellationToken ct)
     {
@@ -246,7 +309,8 @@ public sealed class MessagesTranslatedParityTests
 
             var pipe = new Pipe(new PipeOptions(pauseWriterThreshold: 1, resumeWriterThreshold: 1));
             using var response = new MemoryStream();
-            var commit = new ResponseCommit(response);
+            var lease = new RequestLeaseProbe();
+            var commit = new ResponseCommit(response, lease);
             var context = new DefaultHttpContext { RequestServices = ghcp.Services };
             context.Request.Method = HttpMethods.Post;
             context.Request.Path = "/v1/messages";
@@ -259,10 +323,13 @@ public sealed class MessagesTranslatedParityTests
             try
             {
                 var runner = ghcp.Services.GetRequiredService<GenerativePipelineRunner>();
-                await runner.ExecuteAsync(context, ClientProtocol.AnthropicMessages, ct);
+                await runner.ExecuteAsync(context, ClientProtocol.AnthropicMessages, lease.ReadAsync, ct);
                 await Assert.That(context.Response.StatusCode).IsEqualTo(200);
                 await Assert.That(commit.CommittedLength).IsGreaterThan(0);
                 await Assert.That(commit.CommittedLength).IsEqualTo(response.Length);
+                await Assert.That(commit.LeasedBytesAtCommit).IsEqualTo(fragments.Sum(fragment => Encoding.UTF8.GetByteCount(fragment)))
+                    .Because("the request buffer must remain leased through StartAsync");
+                await Assert.That(() => lease.Lease!.Memory).Throws<ObjectDisposedException>();
                 using JsonDocument sent = JsonDocument.Parse(captured!);
                 await Assert.That(sent.RootElement.GetProperty("max_completion_tokens").GetInt32()).IsEqualTo(0);
                 await Assert.That(sent.RootElement.GetProperty("messages")[0].GetProperty("content").GetString()).IsEqualTo("fragmented request");
@@ -324,15 +391,81 @@ public sealed class MessagesTranslatedParityTests
 
     private sealed record FragmentedMessagesBody(PipeReader Reader) : IRequestBodyPipeFeature;
 
-    private sealed class ResponseCommit(Stream body) : StreamResponseBodyFeature(body)
+    private sealed class ResponseCommit(Stream body, RequestLeaseProbe lease) : StreamResponseBodyFeature(body)
     {
         public long CommittedLength { get; private set; }
+
+        public int LeasedBytesAtCommit { get; private set; }
 
         public override async Task StartAsync(CancellationToken cancellationToken = default)
         {
             await base.StartAsync(cancellationToken);
             CommittedLength = Stream.Length;
+            try
+            {
+                LeasedBytesAtCommit = lease.Lease!.Memory.Length;
+            }
+            catch (ObjectDisposedException)
+            {
+                LeasedBytesAtCommit = 0;
+            }
         }
+    }
+
+    private sealed class RequestLeaseProbe
+    {
+        public RequestBufferLease? Lease { get; private set; }
+
+        public async ValueTask<RequestBufferLease> ReadAsync(PipeReader reader, CancellationToken cancellationToken) =>
+            Lease = await RequestBufferLease.ReadAsync(reader, cancellationToken);
+    }
+
+    private sealed class ChatReadProbe(byte[] firstFrame) : MemoryStream(firstFrame, writable: false)
+    {
+        public int ReadCount { get; private set; }
+
+        public bool Disposed { get; private set; }
+
+        public override ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default) =>
+            ++ReadCount == 1
+                ? base.ReadAsync(buffer, cancellationToken)
+                : ValueTask.FromException<int>(new IOException("Unexpected second upstream read."));
+
+        protected override void Dispose(bool disposing)
+        {
+            Disposed |= disposing;
+            base.Dispose(disposing);
+        }
+    }
+
+    private sealed class ClosedFlushBodyFeature(PipeWriter writer) : StreamResponseBodyFeature(Stream.Null), IHttpResponseBodyFeature
+    {
+        PipeWriter IHttpResponseBodyFeature.Writer => writer;
+    }
+
+    private sealed class ClosedFlushWriter(bool canceled) : PipeWriter
+    {
+        private readonly ArrayBufferWriter<byte> _buffer = new();
+
+        public int FlushCount { get; private set; }
+
+        public ReadOnlyMemory<byte> WrittenMemory => _buffer.WrittenMemory;
+
+        public override void Advance(int bytes) => _buffer.Advance(bytes);
+
+        public override Memory<byte> GetMemory(int sizeHint = 0) => _buffer.GetMemory(sizeHint);
+
+        public override Span<byte> GetSpan(int sizeHint = 0) => _buffer.GetSpan(sizeHint);
+
+        public override ValueTask<FlushResult> FlushAsync(CancellationToken cancellationToken = default)
+        {
+            FlushCount++;
+            return ValueTask.FromResult(new FlushResult(isCanceled: canceled, isCompleted: !canceled));
+        }
+
+        public override void Complete(Exception? exception = null) { }
+
+        public override void CancelPendingFlush() { }
     }
 
     private static HttpResponseMessage JsonResponse(HttpStatusCode status, string body) =>

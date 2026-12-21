@@ -265,19 +265,20 @@ module TrxCounters =
         // An NCName permits the dots and hyphens used by project and RID names, but not traversal or separators.
         XmlConvert.VerifyNCName value
 
-    let private thresholds (path: string) =
-        readJson path (fun root ->
-            let seen = HashSet<string * string>()
-            let rows =
-                [| for row in root.EnumerateArray() do
-                       let name = pathSegment path (row.GetProperty("class").GetString())
-                       let project = pathSegment path (row.GetProperty("project").GetString())
-                       let threshold = row.GetProperty("threshold").GetInt32()
-                       if not (threshold > 0 && seen.Add((project, name))) then
-                           invalid "%s: invalid or duplicate threshold for %s/%s" path project name
-                       yield name, project, threshold |]
-            if rows.Length = 0 then invalid "%s: no threshold rows" path
-            rows)
+    let parseThresholds path (root: JsonElement) =
+        let seen = HashSet<string * string>()
+        let rows =
+            [| for row in root.EnumerateArray() do
+                   let name = pathSegment path (row.GetProperty("class").GetString())
+                   let project = pathSegment path (row.GetProperty("project").GetString())
+                   let threshold = row.GetProperty("threshold").GetInt32()
+                   if not (threshold > 0 && seen.Add((project, name))) then
+                       invalid "%s: invalid or duplicate threshold for %s/%s" path project name
+                   yield name, project, threshold |]
+        if rows.Length = 0 then invalid "%s: no threshold rows" path
+        rows
+
+    let private thresholds path = readJson path (parseThresholds path)
 
     let private fileRoot = Uri("file:///")
 

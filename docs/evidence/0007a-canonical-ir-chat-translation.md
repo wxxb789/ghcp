@@ -56,30 +56,13 @@ with no route delta, including the new Responses-default family pin. Request and
 
 ## Verification status
 
-CI attestation is bound to PR #21 code commit `ceb43e4eb6f5c750186c5f6e0ce01dd8681be15f`,
-GitHub Actions run `50896941863` (attempt `1`), where all 7/7 checks passed (`guards`,
-`windows-latest / win-x64`, `ubuntu-latest / linux-x64`, `macos-latest / osx-arm64`,
-`egress-deny`, `tier2 ubuntu-24.04-arm / linux-arm64`, `tier2 windows-11-arm / win-arm64`).
+The goal is open pending CI attestation for the revised code. [Run 50896941863](https://github.com/wxxb789/ghcp/actions/runs/50896941863)
+(attempt `1`) passed all seven jobs on `ceb43e4eb6f5c750186c5f6e0ce01dd8681be15f`; it does not attest the revised code.
+The final evidence includes the receipt from the four-job TRX matrix against
+[`clauses.json`](0007a-canonical-ir-chat-translation/clauses.json), the matching self-test and filtered counts,
+the three tier-1 smoke reports, and the full `gate.json` and `source-literal-guard.json` reports.
 
-Committed CI and judging artifacts under `docs/evidence/0007a-canonical-ir-chat-translation/`:
-
-- [`clauses.json`](0007a-canonical-ir-chat-translation/clauses.json) and
-  [`clauses.check.json`](0007a-canonical-ir-chat-translation/clauses.check.json) (44 test mappings +
-  48 command mappings verified across the complete four-job CI matrix via
-  `dotnet fsi build.fsx evidence-clauses --trx ...` and `--verify`);
-- [`selftest.json`](0007a-canonical-ir-chat-translation/selftest.json) and
-  [`selftest.ci-run.json`](0007a-canonical-ir-chat-translation/selftest.ci-run.json) (CI `guards` job
-  self-test report);
-- [`counts.json`](0007a-canonical-ir-chat-translation/counts.json) (filtered tier-1 TRX counts across
-  `linux-x64`, `osx-arm64`, `win-x64` against `count-thresholds.json`);
-- [`smoke.json`](0007a-canonical-ir-chat-translation/smoke.json) (`linux-x64` canonical copy), plus
-  [`smoke.linux-x64.json`](0007a-canonical-ir-chat-translation/smoke.linux-x64.json),
-  [`smoke.osx-arm64.json`](0007a-canonical-ir-chat-translation/smoke.osx-arm64.json), and
-  [`smoke.win-x64.json`](0007a-canonical-ir-chat-translation/smoke.win-x64.json);
-- [`probes/regenerate.json`](0007a-canonical-ir-chat-translation/probes/regenerate.json),
-  `probes/*.manifest.json`, `probes/generators.check.json`, and `probes/self-test-mutations/`.
-
-Head analyzer counts on `ceb43e4eb6f5c750186c5f6e0ce01dd8681be15f` (`dotnet fsi build.fsx source-literal-guard`,
+Historical analyzer counts on `ceb43e4eb6f5c750186c5f6e0ce01dd8681be15f` (`dotnet fsi build.fsx source-literal-guard`,
 350 scoped files, sha256 `ff1571c48fee526ecff701b34e110e997d98f695d4ddbee81efb26ef1cf78a26`,
 353 Compile, 310 references, 29 analyzers, 15 generators, 17 generated trees, 0 generator diagnostics):
 
@@ -95,7 +78,7 @@ Head analyzer counts on `ceb43e4eb6f5c750186c5f6e0ce01dd8681be15f` (`dotnet fsi 
 | `adapter-count` | 0 | 0 | 0 |
 | `test-timeout` | 302 | 302 | 0 |
 
-Micro-benchmark numbers (`dotnet fsi build.fsx bench micro --filter "*CanonicalTranslationBenchmarks*" --job short`,
+Historical micro-benchmark numbers (`dotnet fsi build.fsx bench micro --filter "*CanonicalTranslationBenchmarks*" --job short`,
 recorded with no threshold, win-x64):
 
 | Method | Mean | Error | StdDev | Allocated |
@@ -112,8 +95,8 @@ contributed 157 scoped test files. Checkout, restore, compiler queries and analy
 on win-x64, against the contract’s 16 s product-only run; these are not a before/after on the same run.
 The bootstrap produced zero parse, bind and generator diagnostics.
 
-`dotnet fsi build.fsx oracle-regen --check` exited 0 on a clean detached checkout of the code
-commit, using Bun 1.4.5. All 840 files from 10 scripts matched across two temporary output
+`dotnet fsi build.fsx oracle-regen --check` exited 0 on a clean detached checkout of
+`ceb43e4eb6f5c750186c5f6e0ce01dd8681be15f`, using Bun 1.4.5. All 840 files from 10 scripts matched across two temporary output
 trees and the repository. No fixture changed; [`regenerate.json`](0007a-canonical-ir-chat-translation/probes/regenerate.json)
 records `committed: true` and an empty `differences` array.
 

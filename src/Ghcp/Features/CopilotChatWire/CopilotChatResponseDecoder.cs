@@ -25,6 +25,8 @@ public static class CopilotChatResponseDecoder
                     : new ProxyError(ProxyErrorKind.TranslationFailure, 502, "Upstream response contained no choices"));
             }
 
+            ConversationText id = envelope.Id;
+            ConversationText model = envelope.Model;
             if (envelope.ChoiceCount > 1)
             {
                 effects.Add(MultipleChoicesEffect);
@@ -57,7 +59,7 @@ public static class CopilotChatResponseDecoder
                 effects.Add(ContentFilterEffect);
             }
 
-            return new ConversationResponse(envelope.Id, envelope.Model, ReadMessage(message), stop, envelope.Usage ?? default);
+            return new ConversationResponse(id, model, ReadMessage(message), stop, envelope.Usage ?? default);
         }
         catch (Exception exception) when (exception is JsonException or InvalidOperationException)
         {

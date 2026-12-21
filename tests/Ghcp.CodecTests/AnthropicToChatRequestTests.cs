@@ -135,6 +135,50 @@ public sealed class AnthropicToChatRequestTests
     }
 
     [Test, Timeout(10_000)]
+    public async Task TypedToolResultRetainsTextAndImageOrderAtTheRequestDepthLimit(CancellationToken ct)
+    {
+        const int requestDepthLimit = 1024;
+        // The text block is seven containers from the root; the image source adds another.
+        string cacheHint = NestedArrays(requestDepthLimit - 7);
+        string imageExtension = NestedArrays(requestDepthLimit - 8);
+        string body = $$$"""
+            {"model":"claude-sonnet-5","max_tokens":16,"messages":[{"role":"user","content":[{
+                "content":[
+                    {"type":"text","cache_control":{{{cacheHint}}},"text":"before"},
+                    {"type":"image","source":{"type":"base64","media_type":"image/png","future_hint":{{{imageExtension}}},"data":"aGVsbG8="}},
+                    {"type":"text","text":"after"}
+                ],
+                "type":"tool_result","tool_use_id":"call-1","is_error":false
+            }]}]}
+            """;
+        var (encoded, error, _) = await EncodeInlineAsync(body, ct);
+
+        await Assert.That(error).IsNull();
+        using JsonDocument result = JsonDocument.Parse(encoded!.Body);
+        JsonElement messages = result.RootElement.GetProperty("messages");
+        await Assert.That(messages.GetArrayLength()).IsEqualTo(1);
+        JsonElement message = messages[0];
+        await Assert.That(message.GetProperty("role").GetString()).IsEqualTo("tool");
+        await Assert.That(message.GetProperty("tool_call_id").GetString()).IsEqualTo("call-1");
+        JsonElement content = message.GetProperty("content");
+        await Assert.That(content.GetArrayLength()).IsEqualTo(3);
+        await Assert.That(content[0].GetProperty("type").GetString()).IsEqualTo("text");
+        await Assert.That(content[0].GetProperty("text").GetString()).IsEqualTo("before");
+        await Assert.That(content[1].GetProperty("type").GetString()).IsEqualTo("image_url");
+        await Assert.That(content[1].GetProperty("image_url").GetProperty("url").GetString())
+            .IsEqualTo("data:image/png;base64,aGVsbG8=");
+        await Assert.That(content[2].GetProperty("type").GetString()).IsEqualTo("text");
+        await Assert.That(content[2].GetProperty("text").GetString()).IsEqualTo("after");
+        await Assert.That(encoded.Headers["copilot-vision-request"]).IsEqualTo("true");
+        await Assert.That(encoded.Effects.Count).IsEqualTo(3);
+        await Assert.That(encoded.Effects.Contains("lossy_field_ignored:messages[*].content[*].content[*].cache_control")).IsTrue();
+        await Assert.That(encoded.Effects.Contains("lossy_field_ignored:messages[*].content[*].content[*].source.future_hint")).IsTrue();
+        await Assert.That(encoded.Effects.Contains("lossy_tool_result_error_flag_dropped")).IsTrue();
+
+        static string NestedArrays(int count) => new string('[', count) + "0" + new string(']', count);
+    }
+
+    [Test, Timeout(10_000)]
     public async Task FunctionSchemaIsForwardedWithRawNumberLiterals(CancellationToken ct)
     {
         const string body = """
@@ -300,17 +344,52 @@ public sealed class AnthropicToChatRequestTests
     }
 
     [Test, Timeout(10_000)]
-    public async Task DocumentSourceUnknownFieldsAreCountedPerOccurrence(CancellationToken ct)
+    public async Task DocumentLossesAreCountedPerOccurrence(CancellationToken ct)
     {
         const string body = """
-            {"model":"claude-sonnet-5","max_tokens":16,"messages":[{"role":"user","content":[{"type":"tool_result","tool_use_id":"call-1","content":[{"type":"document","source":{"type":"text","data":"one","future_hint":1}},{"type":"document","source":{"type":"file","file_id":"file-1","future_hint":2}}]}]}]}
+            {"model":"claude-sonnet-5","max_tokens":16,"messages":[
+                {"role":"user","content":[{"type":"document","title":"Attachment","source":{"type":"text","data":"user document"}}]},
+                {"role":"user","content":[{"type":"tool_result","tool_use_id":"call-1","content":[
+                    {"type":"document","title":"","source":{"type":"content","future_hint":1,"content":[
+                        {"type":"text","text":" one ","cache_control":{"type":"ephemeral"},"citations":[],"future_hint":1},
+                        {"type":"text","text":"\ttwo\n","cache_control":null,"citations":null,"future_hint":2,"another_hint":{"nested":true}}
+                    ]}},
+                    {"type":"document","title":null,"source":{"type":"file","file_id":"file-1","future_hint":2}},
+                    {"type":"document","source":{"type":"text","data":" three "}}
+                ]}]}
+            ]}
             """;
         var (encoded, error, _) = await EncodeInlineAsync(body, ct);
 
         await Assert.That(error).IsNull();
-        const string effect = "lossy_field_ignored:messages[*].content[*].content[*].source.future_hint";
-        await Assert.That(encoded!.Effects.Count(actual => actual == effect)).IsEqualTo(2);
-        await Assert.That(encoded.Effects.Count(actual => actual == "lossy_document_flattened")).IsEqualTo(2);
+        using JsonDocument result = JsonDocument.Parse(encoded!.Body);
+        JsonElement messages = result.RootElement.GetProperty("messages");
+        await Assert.That(messages[0].GetProperty("content").GetString()).IsEqualTo("[document attachment omitted: text]");
+        JsonElement content = messages[1].GetProperty("content");
+        await Assert.That(content.GetArrayLength()).IsEqualTo(3);
+        await Assert.That(content[0].GetProperty("text").GetString()).IsEqualTo("[document]\none\ntwo");
+        await Assert.That(content[1].GetProperty("text").GetString()).IsEqualTo("[document: file-1]");
+        await Assert.That(content[2].GetProperty("text").GetString()).IsEqualTo("[document]\nthree");
+
+        const string blockEffect = "lossy_field_ignored:messages[*].content[*]";
+        const string toolDocumentEffect = blockEffect + ".content[*]";
+        const string sourceItemEffect = toolDocumentEffect + ".source.content[*]";
+        (string Effect, int Count)[] expected =
+        [
+            ("lossy_document_flattened", 4),
+            (blockEffect + ".title", 1),
+            (toolDocumentEffect + ".title", 2),
+            (toolDocumentEffect + ".source.future_hint", 2),
+            (sourceItemEffect + ".cache_control", 2),
+            (sourceItemEffect + ".citations", 2),
+            (sourceItemEffect + ".future_hint", 2),
+            (sourceItemEffect + ".another_hint", 1),
+        ];
+        await Assert.That(encoded.Effects.Count).IsEqualTo(expected.Sum(entry => entry.Count));
+        foreach ((string effect, int count) in expected)
+        {
+            await Assert.That(encoded.Effects.Count(actual => actual == effect)).IsEqualTo(count).Because(effect);
+        }
     }
 
     [Test, Timeout(10_000)]

@@ -1,4 +1,5 @@
 using System.Buffers;
+using System.IO.Pipelines;
 using System.Net.Sockets;
 using System.Text;
 using System.Text.Json;
@@ -31,7 +32,7 @@ public sealed class AnthropicToChatStreamTests
         bool failed = await CopilotChatSseDecoder.DecodeAsync(
             _ => Task.FromResult<Stream>(source),
             encoder.Write,
-            _ => ValueTask.CompletedTask,
+            FlushOpen,
             requestAbort.Token,
             effects.Add);
 
@@ -79,7 +80,7 @@ public sealed class AnthropicToChatStreamTests
         bool failed = await CopilotChatSseDecoder.DecodeAsync(
             _ => Task.FromException<Stream>(timeout ? new TimeoutException() : new IOException()),
             encoder.Write,
-            _ => ValueTask.CompletedTask,
+            FlushOpen,
             ct);
         List<TranslatedStreamFixtureEvent> events = ReadEvents(output.WrittenMemory);
         await Assert.That(failed).IsTrue();
@@ -101,7 +102,7 @@ public sealed class AnthropicToChatStreamTests
         bool failed = await CopilotChatSseDecoder.DecodeAsync(
             _ => Task.FromException<Stream>(failure),
             encoder.Write,
-            _ => ValueTask.CompletedTask,
+            FlushOpen,
             ct);
         List<TranslatedStreamFixtureEvent> events = ReadEvents(output.WrittenMemory);
 
@@ -127,7 +128,7 @@ public sealed class AnthropicToChatStreamTests
             bool failed = await CopilotChatSseDecoder.DecodeAsync(
                 _ => Task.FromResult<Stream>(stream),
                 encoder.Write,
-                _ => ValueTask.CompletedTask,
+                FlushOpen,
                 ct);
             await Assert.That(failed).IsFalse();
         }
@@ -157,7 +158,7 @@ public sealed class AnthropicToChatStreamTests
         bool failed = await CopilotChatSseDecoder.DecodeAsync(
             _ => Task.FromResult<Stream>(stream),
             encoder.Write,
-            _ => ValueTask.CompletedTask,
+            FlushOpen,
             ct);
 
         await Assert.That(failed).IsFalse();
@@ -172,15 +173,18 @@ public sealed class AnthropicToChatStreamTests
         await Assert.That(ct.IsCancellationRequested).IsFalse();
     }
 
-    [Test, Timeout(10_000)]
-    public async Task EquivalentToolLaneIndexSpellingsShareOneLane(CancellationToken ct)
+    [Test, Arguments("-0", "0.0", "0e0"), Arguments("2147483648", "2147483648.0", "2147483648e0"),
+     Arguments("1.25", "1.250", "125e-2"), Arguments("9007199254740992", "9007199254740993", "9.007199254740992e15"),
+     Timeout(10_000)]
+    public async Task EquivalentToolLaneIndexSpellingsShareOneLane(
+        string firstIndex, string secondIndex, string thirdIndex, CancellationToken ct)
     {
-        const string sse = """
-            data: {"id":"c","model":"m","choices":[{"index":0,"delta":{"tool_calls":[{"index":0,"id":"call-1","function":{"name":"lookup","arguments":"{\"a\":"}}]}}]}
+        string sse = $$$"""
+            data: {"id":"c","model":"m","choices":[{"index":0,"delta":{"tool_calls":[{"index":{{{firstIndex}}},"id":"call-1","function":{"name":"lookup","arguments":"{\"a\":"}}]}}]}
 
-            data: {"id":"c","model":"m","choices":[{"index":0,"delta":{"tool_calls":[{"index":0.0,"function":{"arguments":"1"}}]}}]}
+            data: {"id":"c","model":"m","choices":[{"index":0,"delta":{"tool_calls":[{"index":{{{secondIndex}}},"function":{"arguments":"1"}}]}}]}
 
-            data: {"id":"c","model":"m","choices":[{"index":0,"delta":{"tool_calls":[{"index":0e0,"function":{"arguments":"}"}}]}}]}
+            data: {"id":"c","model":"m","choices":[{"index":0,"delta":{"tool_calls":[{"index":{{{thirdIndex}}},"function":{"arguments":"}"}}]}}]}
 
             data: {"id":"c","model":"m","choices":[{"index":0,"delta":{},"finish_reason":"tool_calls"}]}
 
@@ -221,6 +225,30 @@ public sealed class AnthropicToChatStreamTests
         await Assert.That(started.SequenceEqual([0])).IsTrue();
         await Assert.That(arguments.ToString()).IsEqualTo("{\"a\":1}");
         await Assert.That(ct.IsCancellationRequested).IsFalse();
+    }
+
+    [Test, Arguments("""{"id":null,"model":null,"choices":[],"usage":{"prompt_tokens":11,"completion_tokens":3}}"""),
+     Arguments("""{"choices":[],"id":17,"model":{"ignored":true},"usage":{"prompt_tokens":11,"completion_tokens":3}}"""),
+     Timeout(10_000)]
+    public async Task UsageOnlyTrailerIgnoresUnusedMetadata(string trailer, CancellationToken ct)
+    {
+        ct.ThrowIfCancellationRequested();
+        var output = new ArrayBufferWriter<byte>();
+        using var encoder = new AnthropicMessagesStreamEncoder(output);
+        var decoder = new CopilotChatSseDecoder();
+        Action<ConversationStreamEvent> emit = encoder.Write;
+        decoder.DecodeFrame("""{"id":"c","model":"m","choices":[{"index":0,"delta":{"content":"hi"},"finish_reason":"length"}]}"""u8.ToArray(), emit);
+        decoder.DecodeFrame(Encoding.UTF8.GetBytes(trailer), emit);
+        decoder.DecodeFrame("[DONE]"u8.ToArray(), emit);
+
+        List<TranslatedStreamFixtureEvent> events = ReadEvents(output.WrittenMemory);
+        await Assert.That(events.Select(static item => item.Event).SequenceEqual(
+            ["message_start", "content_block_start", "content_block_delta", "content_block_stop", "message_delta", "message_stop"])).IsTrue();
+        JsonElement completion = events[^2].Data;
+        await Assert.That(completion.GetProperty("delta").GetProperty("stop_reason").GetString()).IsEqualTo("max_tokens");
+        JsonElement usage = completion.GetProperty("usage");
+        await Assert.That(usage.GetProperty("input_tokens").GetInt32()).IsEqualTo(11);
+        await Assert.That(usage.GetProperty("output_tokens").GetInt32()).IsEqualTo(3);
     }
 
     [Test, Timeout(10_000)]
@@ -285,13 +313,16 @@ public sealed class AnthropicToChatStreamTests
         bool failed = await CopilotChatSseDecoder.DecodeAsync(
             _ => Task.FromResult<Stream>(stream),
             _ => { },
-            _ => ValueTask.CompletedTask,
+            FlushOpen,
             ct);
 
         await Assert.That(failed).IsFalse();
         await Assert.That(stream.Disposed).IsTrue();
         await Assert.That(ct.IsCancellationRequested).IsFalse();
     }
+
+    private static ValueTask<FlushResult> FlushOpen(CancellationToken _) =>
+        ValueTask.FromResult(new FlushResult(isCanceled: false, isCompleted: false));
 
     private static async Task AssertEventsAsync(
         string name,

@@ -241,6 +241,11 @@ public static partial class CopilotChatRequestEncoder
                 effects.Add("lossy_field_ignored:" + path + ".citations");
             }
 
+            if (part is ConversationPart.DocumentPart { Title: not null })
+            {
+                effects.Add("lossy_field_ignored:" + path + ".title");
+            }
+
             if (part is ConversationPart.ToolResultPart result)
             {
                 AddPartLosses(result.Parts, path + ".content[*]", effects);

@@ -57,40 +57,69 @@ module EvidenceClauses =
         | 1 -> raise (InvalidDataException(nonEvidencePathError commit head))
         | code -> invalid "git diff could not check evidence paths between %s and %s (exit %d): %s" commit head code result.Stderr
 
-    let private requireEvidenceOnlyCommits root commit =
+    let private requireEvidenceOnlyCommits root commit head =
         requireCodeAncestor root commit
-        requireEvidencePaths root [] commit "HEAD"
+        requireEvidencePaths root [] commit head
 
-    let private planChangedError commit = sprintf "clauses.json or selftest-expected.json differs from CI code commit %s" commit
+    type private Plans =
+        { Clauses: byte array
+          SelfTests: byte array
+          CountThresholds: byte array
+          Smoke: byte array }
 
-    let private requireCodePlans root environment commit checkHead =
+    let private readPlans read =
+        { Clauses = read "clauses.json"
+          SelfTests = read "selftest-expected.json"
+          CountThresholds = read "count-thresholds.json"
+          Smoke = read "smoke-expected.json" }
+
+    let private planChangedError name commit = sprintf "%s differs from CI code commit %s" name commit
+    let private missingBlobError name revision = sprintf "%s is not available in commit %s" name revision
+    let private changedBlobError name = sprintf "%s differs from its committed evidence bytes" name
+
+    let private committedBlob root environment revision name =
+        let objectName = revision + ":" + CaseResults.evidenceRelativeDirectory + "/" + name
         let result =
             Proc.runCapture root environment (Some(TimeSpan.FromSeconds 30.0)) "git"
-                ([ "diff"; "--quiet"; "--no-renames"; "--ignore-submodules=none"; "--end-of-options"; commit ]
-                 @ (if checkHead then [ "HEAD" ] else [])
-                 @ [ "--"; ":(top,literal)docs/evidence/0007a-canonical-ir-chat-translation/clauses.json"
-                     ":(top,literal)docs/evidence/0007a-canonical-ir-chat-translation/selftest-expected.json" ])
+                [ "rev-parse"; "--verify"; "--end-of-options"; objectName ]
+        if result.ExitCode <> 0 || result.Truncated then invalid "%s" (missingBlobError name revision)
+        result.Stdout
 
-        match result.ExitCode with
-        | 0 -> ()
-        | 1 -> invalid "%s" (planChangedError commit)
-        | code -> invalid "git diff could not check plans against %s (exit %d): %s" commit code result.Stderr
+    let private verifiedBytes root name objectId =
+        let bytes = File.ReadAllBytes(Path.Combine(CaseResults.evidenceDirectory root, name))
+        // Match the Git SHA-1 blob identity over the same raw bytes that the verifier will parse.
+        // In particular, no text decoding or newline conversion precedes the self-test digest check.
+        use hash = IncrementalHash.CreateHash HashAlgorithmName.SHA1
+        let header = "blob " + bytes.Length.ToString(Globalization.CultureInfo.InvariantCulture) + "\u0000"
+        hash.AppendData(Text.Encoding.ASCII.GetBytes header)
+        hash.AppendData bytes
+        let localId = hash.GetHashAndReset() |> Convert.ToHexStringLower
+        if objectId <> localId + "\n" && objectId <> localId + "\r\n" then invalid "%s" (changedBlobError name)
+        bytes
 
-    let private requireEvidenceCode root commit =
-        requireEvidenceOnlyCommits root commit
-        for name in [ "clauses.json"; "selftest-expected.json" ] do
-            let objectName = commit + ":" + CaseResults.evidenceRelativeDirectory + "/" + name
-            if (Proc.runCaptureIn root "git" [ "cat-file"; "-e"; "--end-of-options"; objectName ]).ExitCode <> 0 then
-                invalid "%s was not committed in CI code commit %s" name commit
-        requireCodePlans root [] commit true
-        requireCodePlans root [] commit false
+    let private readCommittedArtifact root environment revision name =
+        committedBlob root environment revision name |> verifiedBytes root name
+
+    let private requireCodePlans root environment commit head =
+        readPlans (fun name ->
+            let codeBlob = committedBlob root environment commit name
+            if codeBlob <> committedBlob root environment head name then invalid "%s" (planChangedError name commit)
+            verifiedBytes root name codeBlob)
+
+    let private requireEvidenceCode root head commit =
+        requireEvidenceOnlyCommits root commit head
+        requireCodePlans root [] commit head
+
+    let private isEvidenceError (error: exn) =
+        error :? InvalidDataException || error :? IOException || error :? JsonException || error :? XmlException
+        || error :? InvalidOperationException || error :? KeyNotFoundException || error :? FormatException
 
     let private verdict action =
         try
             action ()
             Ok ()
         with
-        | :? InvalidDataException as error -> Error error.Message
+        | error when isEvidenceError error -> Error error.Message
 
     let pathProof () =
         let directory = Directory.CreateTempSubdirectory("ghcp-evidence-paths-")
@@ -114,15 +143,16 @@ module EvidenceClauses =
 
         try
             Proc.runCapture tree environment timeout "git" [ "init"; "-q"; "-b"; "main" ] |> Proc.requireSuccess "git init (evidence path proof)"
-            write "docs/evidence/baseline.json"
-            let planPath = Path.Combine(CaseResults.evidenceRelativeDirectory, "clauses.json")
-            write planPath
+            let evidencePath name = Path.Combine(CaseResults.evidenceRelativeDirectory, name)
+            write (evidencePath "counts.json")
+            for name in [ "clauses.json"; "selftest-expected.json"; "count-thresholds.json"; "smoke-expected.json" ] do
+                write (evidencePath name)
             commit "baseline"
             write "docs/evidence/file with spaces.json"
             write "docs/design.md"
             write "goals/0007a-canonical-ir-chat-translation.md"
             write ".harness/evidence-frozen.txt"
-            File.WriteAllText(Path.Combine(tree, planPath), "changed plan\n")
+            File.WriteAllText(Path.Combine(tree, evidencePath "count-thresholds.json"), "changed plan\n")
             commit "allowed paths"
             write "src/forbidden.cs"
             commit "outside path"
@@ -132,10 +162,17 @@ module EvidenceClauses =
 
             let diff before after = verdict (fun () -> requireEvidencePaths tree environment before after)
             let rejects before after = diff before after = Error(nonEvidencePathError before after)
-            let plan baseRevision target = verdict (fun () -> requireCodePlans tree environment baseRevision target)
-            let pinnedPlan = plan "HEAD~2" true = Ok () && plan "HEAD~3" true = Error(planChangedError "HEAD~3")
-            let passed = diff "HEAD~3" "HEAD~2" = Ok () && rejects "HEAD~2" "HEAD~1" && rejects "HEAD~1" "HEAD" && pinnedPlan
-            "evidence-clauses.path-outside", passed, "only evidence paths pass; source edits and descendants of allowed files fail"
+            let plan revision = verdict (fun () -> requireCodePlans tree environment revision "HEAD" |> ignore)
+            let pinnedPlan = plan "HEAD~2" = Ok () && plan "HEAD~3" = Error(planChangedError "count-thresholds.json" "HEAD~3")
+            let read name = verdict (fun () -> readCommittedArtifact tree environment "HEAD" name |> ignore)
+            let committed = read "counts.json" = Ok ()
+            File.AppendAllText(Path.Combine(tree, evidencePath "counts.json"), "dirty\n")
+            let dirty = read "counts.json" = Error(changedBlobError "counts.json")
+            write (evidencePath "untracked.json")
+            let untracked = read "untracked.json" = Error(missingBlobError "untracked.json" "HEAD")
+            let passed = diff "HEAD~3" "HEAD~2" = Ok () && rejects "HEAD~2" "HEAD~1" && rejects "HEAD~1" "HEAD"
+                         && pinnedPlan && committed && dirty && untracked
+            "evidence-clauses.path-outside", passed, "only evidence paths pass; changed plans and dirty or untracked substitutes fail"
         finally
             for file in directory.EnumerateFiles("*", SearchOption.AllDirectories) do
                 if file.IsReadOnly then file.IsReadOnly <- false
@@ -292,30 +329,9 @@ module EvidenceClauses =
         if tests.Count = 0 then invalid "the clause map does not name any test FQNs"
         Set.ofSeq tests, Set.ofSeq commands
 
-    let private readPlan evidenceDirectory =
-        TrxCounters.readJson (Path.Combine(evidenceDirectory, "clauses.json")) parsePlan
-
-    let private verifyReceipt path (tests: Set<string * string>, commands: Set<string * string>) =
-        TrxCounters.readJson path (fun row ->
-            if (row.EnumerateObject() |> Seq.length) <> 5 then invalid "%s has an unexpected receipt shape" path
-            let run = TrxCounters.parseRun path row
-            let exactMappings property valueProperty fieldCount expected check =
-                let mappings = HashSet<string * string>()
-                for entry in row.GetProperty(property: string).EnumerateArray() do
-                    if (entry.EnumerateObject() |> Seq.length) <> fieldCount then
-                        invalid "%s %s has an unexpected mapping shape" path property
-                    let clause = TrxCounters.requiredString entry "clause"
-                    let value = TrxCounters.requiredString entry valueProperty
-                    if not (mappings.Add((clause, value))) then invalid "%s %s duplicates %s: %s" path property clause value
-                    check entry clause value
-
-                if not (mappings.SetEquals expected) then
-                    invalid "%s %s does not exactly match clauses.json" path property
-
-            exactMappings "entries" "testFqn" 3 tests (fun entry clause test ->
-                if TrxCounters.requiredString entry "outcome" <> "Passed" then invalid "%s: %s (%s) is not Passed" path clause test)
-            exactMappings "commands" "command" 2 commands (fun _ _ _ -> ())
-            run)
+    let private readJsonBytes (bytes: byte[]) parse =
+        use document = JsonDocument.Parse(ReadOnlyMemory<byte>(bytes), JsonDocumentOptions(AllowDuplicateProperties = false))
+        parse document.RootElement
 
     let private nonWindowsSkipped = set [ "Ghcp.CodecTests.Platform.WinRtAbiTests.ConstantsAgreeWithWinMetadata" ]
 
@@ -352,59 +368,148 @@ module EvidenceClauses =
             |> Option.defaultWith (fun () -> invalid "clause test does not belong to a CI test project: %s" test))
         |> Map.ofSeq
 
+    let private parseAttestation row =
+        let key = TrxCounters.requiredString row "job", TrxCounters.requiredString row "rid", TrxCounters.requiredString row "suite"
+        key, TrxCounters.parseDigest row
+
     let private parseOrigin path row =
         let run = TrxCounters.parseRun path row
-        let key = TrxCounters.requiredString row "job", TrxCounters.requiredString row "rid", TrxCounters.requiredString row "suite"
-        run, key, TrxCounters.parseDigest row
+        let key, digest = parseAttestation row
+        run, key, digest
 
     let private readOrigin (trxPath: string) =
         let path = Path.Combine(Path.GetDirectoryName trxPath, TrxCounters.ciOriginFile)
         TrxCounters.readJson path (parseOrigin path)
 
-    let private readMatrix (files: string array) =
-        if files.Length = 0 then invalid "no TRX files found"
+    let private requireReportMatrix reports =
         let seen = HashSet<string * string * string>()
         let digests = HashSet<string>(StringComparer.Ordinal)
-        let mutable commonRun = None
-        let reports =
-            [ for path in files do
-                  let run, ((job, rid, suite) as key), digest = readOrigin path
-                  match commonRun with
-                  | None -> commonRun <- Some run
-                  | Some expected when expected <> run -> invalid "%s belongs to a different CI commit, run or attempt" path
-                  | _ -> ()
-
-                  if not (List.contains key expectedReports) then invalid "%s has unexpected CI report key %s/%s/%s" path job rid suite
-                  if not (seen.Add key) then invalid "%s duplicates CI report %s/%s/%s" path job rid suite
-                  if not (digests.Add digest) then invalid "%s repeats a CI report digest" path
-                  yield path, digest, rid, suiteProjects[suite] ]
+        for path, ((job, rid, suite) as key), digest in reports do
+            if not (List.contains key expectedReports) then invalid "%s has unexpected CI report key %s/%s/%s" path job rid suite
+            if not (seen.Add key) then invalid "%s duplicates CI report %s/%s/%s" path job rid suite
+            if not (digests.Add digest) then invalid "%s repeats a CI report digest" path
 
         let missing =
             [ for ((job, rid, suite) as key) in expectedReports do
                   if not (seen.Contains key) then yield sprintf "%s/%s/%s" job rid suite ]
 
         if not missing.IsEmpty then invalid "missing expected CI reports: %s" (String.concat ", " missing)
+
+    let private readMatrix (files: string array) =
+        if files.Length = 0 then invalid "no TRX files found"
+        let mutable commonRun = None
+        let reports =
+            [ for path in files do
+                  let run, key, digest = readOrigin path
+                  match commonRun with
+                  | None -> commonRun <- Some run
+                  | Some expected when expected <> run -> invalid "%s belongs to a different CI commit, run or attempt" path
+                  | _ -> ()
+                  yield path, key, digest ]
+        requireReportMatrix reports
         Option.get commonRun, reports
+
+    let private verifyReceipt path (row: JsonElement) (tests: Set<string * string>, commands: Set<string * string>) =
+        if (row.EnumerateObject() |> Seq.length) <> 6 then invalid "%s has an unexpected receipt shape" path
+        let exactMappings property valueProperty fieldCount expected check =
+            let mappings = HashSet<string * string>()
+            for entry in row.GetProperty(property: string).EnumerateArray() do
+                if (entry.EnumerateObject() |> Seq.length) <> fieldCount then
+                    invalid "%s %s has an unexpected mapping shape" path property
+                let clause = TrxCounters.requiredString entry "clause"
+                let value = TrxCounters.requiredString entry valueProperty
+                if not (mappings.Add((clause, value))) then invalid "%s %s duplicates %s: %s" path property clause value
+                check entry clause value
+
+            if not (mappings.SetEquals expected) then
+                invalid "%s %s does not exactly match clauses.json" path property
+
+        exactMappings "entries" "testFqn" 3 tests (fun entry clause test ->
+            if TrxCounters.requiredString entry "outcome" <> "Passed" then invalid "%s: %s (%s) is not Passed" path clause test)
+        exactMappings "commands" "command" 2 commands (fun _ _ _ -> ())
+        seq { for report in row.GetProperty("reports").EnumerateArray() do
+                  if (report.EnumerateObject() |> Seq.length) <> 4 then invalid "%s has an unexpected report shape" path
+                  let key, digest = parseAttestation report
+                  yield path, key, digest }
+        |> requireReportMatrix
+
+    let private verifyCounts run (plan: JsonElement) (rows: JsonElement) =
+        let remaining = Dictionary<string * string * string, int>()
+        for name, project, threshold in TrxCounters.parseThresholds "count-thresholds.json" plan do
+            for rid in TrxCounters.tier1Rids do
+                remaining.Add((project, rid, name), threshold)
+        if remaining.Count <> 63 then invalid "count-thresholds.json must define 63 tier-1 count rows"
+
+        for row in rows.EnumerateArray() do
+            if (row.EnumerateObject() |> Seq.length) <> 10 then invalid "counts.json has an unexpected row shape"
+            let field = TrxCounters.requiredString row
+            let key = field "project", field "rid", field "class"
+            let project, rid, name = key
+            let label = sprintf "counts.json %s/%s/%s" project rid name
+            if TrxCounters.parseRun label row <> run then invalid "%s belongs to a different CI commit, run or attempt" label
+            match remaining.TryGetValue key with
+            | false, _ -> invalid "%s is unexpected or duplicated" label
+            | true, threshold ->
+                remaining.Remove key |> ignore
+                if row.GetProperty("threshold").GetInt32() <> threshold then
+                    invalid "%s does not match its threshold of %d" label threshold
+                let counters: TrxCounters.Counters =
+                    { Total = row.GetProperty("total").GetInt32()
+                      Passed = row.GetProperty("passed").GetInt32()
+                      Failed = row.GetProperty("failed").GetInt32() }
+                if counters.Failed <> 0 then invalid "%s must have zero failed tests" label
+                match TrxCounters.failure threshold counters with
+                | Some reason -> invalid "%s: %s" label reason
+                | None -> ()
+
+        if remaining.Count <> 0 then invalid "counts.json is missing %d expected tier-1 rows" remaining.Count
+
+    let private parseSmokePlan (row: JsonElement) =
+        let expected = HashSet<string>(StringComparer.Ordinal)
+        for item in row.EnumerateArray() do
+            let name = item.GetString()
+            if String.IsNullOrWhiteSpace name || not (expected.Add name) then
+                invalid "smoke-expected.json has an empty or duplicate case name"
+        if expected.Count = 0 then invalid "smoke-expected.json has no required cases"
+        expected
+
+    let private verifySmoke path rid (expected: HashSet<string>) (report: JsonElement) =
+        if report.GetProperty("schema_version").GetInt32() <> 1 then invalid "%s has an unsupported smoke schema" path
+        if TrxCounters.requiredString report "rid" <> rid then invalid "%s does not report RID %s" path rid
+        if not (report.GetProperty("ok").GetBoolean()) then invalid "%s reports smoke failure" path
+        let seen = HashSet<string>(StringComparer.Ordinal)
+        for check in report.GetProperty("checks").EnumerateArray() do
+            let name = TrxCounters.requiredString check "name"
+            if not (seen.Add name) then invalid "%s repeats smoke check %s" path name
+            if TrxCounters.requiredString check "status" <> "pass" then invalid "%s did not pass smoke check %s" path name
+            if check.GetProperty("detail").ValueKind <> JsonValueKind.String then invalid "%s has invalid detail for smoke check %s" path name
+        if seen.Count = 0 then invalid "%s has no smoke checks" path
+        for name in expected do
+            // The smoke producer omits this off-Windows check on Windows. A reported check must still pass.
+            if not (seen.Contains name) && (rid <> "win-x64" || name <> "m365 token unavailable off Windows") then
+                invalid "%s is missing smoke check %s" path name
 
     let private selfTestDigestError path sidecar = sprintf "%s does not match the SHA-256 in %s" path sidecar
 
-    let private verifySelfTest root (expected: TrxCounters.RunOrigin) path =
-        let sidecar = selfTestOriginPath path
-        if not (File.Exists sidecar) then invalid "%s has no CI origin report %s" path sidecar
-        let sidecarBytes = File.ReadAllBytes sidecar
-        use document = JsonDocument.Parse(ReadOnlyMemory<byte>(sidecarBytes), JsonDocumentOptions(AllowDuplicateProperties = false))
-        let run, (job, rid, suite), digest = parseOrigin sidecar document.RootElement
+    let private verifySelfTestBytes plan (expected: TrxCounters.RunOrigin) path (bytes: byte[]) sidecar sidecarBytes =
+        let run, (job, rid, suite), digest = readJsonBytes sidecarBytes (parseOrigin sidecar)
         let origin = run.Commit, run.RunId, run.Attempt, job, rid, suite
 
         match selfTestOriginErrors expected.Commit expected.RunId expected.Attempt origin with
         | [] -> ()
         | errors -> invalid "%s: %s" path (String.concat "; " errors)
 
-        let bytes = File.ReadAllBytes path
         if (SHA256.HashData bytes |> Convert.ToHexStringLower) <> digest then
             raise (InvalidDataException(selfTestDigestError path sidecar))
 
-        CaseResults.verifySelfTests root path (ReadOnlyMemory<byte>(bytes))
+        readJsonBytes plan (fun cases -> CaseResults.verifySelfTests cases path (ReadOnlyMemory<byte>(bytes)))
+
+    let private verifySelfTest plan expected path =
+        let sidecar = selfTestOriginPath path
+        if not (File.Exists sidecar) then invalid "%s has no CI origin report %s" path sidecar
+        let sidecarBytes = File.ReadAllBytes sidecar
+        let bytes = File.ReadAllBytes path
+        verifySelfTestBytes plan expected path bytes sidecar sidecarBytes
         bytes, sidecarBytes
 
     let selfTestDigestProof () =
@@ -412,15 +517,12 @@ module EvidenceClauses =
         let root = directory.FullName
         let run: TrxCounters.RunOrigin = { Commit = "1111111111111111111111111111111111111111"; RunId = 7L; Attempt = 2L }
         try
-            let expected = CaseResults.evidenceDirectory root
-            Directory.CreateDirectory expected |> ignore
-            File.WriteAllText(Path.Combine(expected, "selftest-expected.json"), """["control"]""")
-
+            let plan = Text.Encoding.UTF8.GetBytes """["control"]"""
             let path = Path.Combine(root, "selftest.json")
             File.WriteAllText(path, """{"schema":1,"cases":[{"name":"control","passed":true}]}""")
             writeSelfTestOrigin path run "guards" "linux-x64"
 
-            let verify () = verifySelfTest root run path |> ignore
+            let verify () = verifySelfTest plan run path |> ignore
             let clean = verdict verify
             // Whitespace is valid JSON with identical case results, but changes the attested bytes.
             File.AppendAllText(path, "\n")
@@ -430,29 +532,40 @@ module EvidenceClauses =
         finally
             directory.Delete(true)
 
-    let private receiptPath (directory: string) = Path.Combine(directory, "clauses.check.json")
+    let private receiptFile = "clauses.check.json"
 
-    let private verifyBoundReceipt root evidenceDirectory =
-        let origin = verifyReceipt (receiptPath evidenceDirectory) (readPlan evidenceDirectory)
-        verifySelfTest root origin (Path.Combine(evidenceDirectory, "selftest.json")) |> ignore
+    let private verifyBoundReceipt (read: string -> byte[]) (loadPlans: string -> Plans) =
+        use receipt = JsonDocument.Parse(ReadOnlyMemory<byte>(read receiptFile), JsonDocumentOptions(AllowDuplicateProperties = false))
+        let origin = TrxCounters.parseRun receiptFile receipt.RootElement
+        let plans = loadPlans origin.Commit
+        verifyReceipt receiptFile receipt.RootElement (readJsonBytes plans.Clauses parsePlan)
+        verifySelfTestBytes plans.SelfTests origin "selftest.json" (read "selftest.json") selfTestOriginFile (read selfTestOriginFile)
+        readJsonBytes plans.CountThresholds (fun plan -> readJsonBytes (read "counts.json") (verifyCounts origin plan))
+        let expected = readJsonBytes plans.Smoke parseSmokePlan
+        for rid in TrxCounters.tier1Rids do
+            let path = sprintf "smoke.%s.json" rid
+            readJsonBytes (read path) (verifySmoke path rid expected)
         origin
+
+    let private fixtureReportKeys =
+        [ for job, rid in [ "tier1", "win-x64"; "tier1", "linux-x64"; "tier1", "osx-arm64"; "egress-deny", "linux-x64" ] do
+              for suite in [ "test/codec"; "test/host"; "test-aot/jit"; "test-aot/aot" ] do
+                  yield job, rid, suite ]
 
     let reportMatrixProof () =
         let directory = Directory.CreateTempSubdirectory("ghcp-clause-matrix-")
         let run: TrxCounters.RunOrigin = { Commit = String('1', 40); RunId = 7L; Attempt = 2L }
         try
-            let fixtureReports =
-                [ for job, rid in [ "tier1", "win-x64"; "tier1", "linux-x64"; "tier1", "osx-arm64"; "egress-deny", "linux-x64" ] do
-                      for suite in [ "test/codec"; "test/host"; "test-aot/jit"; "test-aot/aot" ] do
-                          yield job, rid, suite ]
+            let writeReport path index project total =
+                File.WriteAllText(path, sprintf """<TestRun id="r%d" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010"><TestDefinitions><UnitTest id="t"><Execution id="e"/><TestMethod codeBase="/test/%s.dll" className="%s.SampleTests" name="Test"/></UnitTest></TestDefinitions><Results><UnitTestResult testId="t" executionId="e" outcome="Passed"/></Results><ResultSummary><Counters total="%d" passed="1" failed="0"/></ResultSummary></TestRun>""" index project project total)
             let files =
-                fixtureReports
+                fixtureReportKeys
                 |> List.mapi (fun index (job, rid, suite) ->
                     let folder = Path.Combine(directory.FullName, job, rid, suite)
                     Directory.CreateDirectory folder |> ignore
                     let path = reportPath folder
                     let project = suiteProjects[suite]
-                    File.WriteAllText(path, sprintf """<TestRun id="r%d" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010"><TestDefinitions><UnitTest id="t"><Execution id="e"/><TestMethod codeBase="/test/%s.dll" className="%s.SampleTests" name="Test"/></UnitTest></TestDefinitions><Results><UnitTestResult testId="t" executionId="e" outcome="Passed"/></Results><ResultSummary><Counters total="1" passed="1" failed="0"/></ResultSummary></TestRun>""" index project project)
+                    writeReport path index project 1
                     writeOrigin (Path.Combine(folder, TrxCounters.ciOriginFile)) run job rid suite (TrxCounters.sha256File path)
                     path)
                 |> List.toArray
@@ -460,8 +573,8 @@ module EvidenceClauses =
             let check paths = verdict (fun () ->
                 let origin, reports = readMatrix paths
                 if origin <> run then invalid "fixture run differs"
-                for path, digest, rid, project in reports do
-                    readTrx path digest rid project ignore)
+                for path, (_, rid, suite), digest in reports do
+                    readTrx path digest rid suiteProjects[suite] ignore)
 
             let control = check files = Ok ()
             let missingTier = check (Array.skip 1 files) = Error "missing expected CI reports: tier1/win-x64/test/codec"
@@ -471,6 +584,10 @@ module EvidenceClauses =
             let digest = TrxCounters.sha256File path
             writeOrigin sidecar { run with Attempt = 3L } "tier1" "win-x64" "test/codec" digest
             let mixed = check files = Error(sprintf "%s belongs to a different CI commit, run or attempt" files[1])
+            writeOrigin sidecar run "tier1" "win-x64" "test/codec" "not-a-digest"
+            let malformed = check files = Error "sha256 must be a lowercase SHA-256 digest"
+            writeOrigin sidecar run "tier1" "win-x64" "test/codec" (TrxCounters.sha256File files[1])
+            let repeatedDigest = check files = Error(sprintf "%s repeats a CI report digest" files[1])
             writeOrigin sidecar run "tier1" "win-x64" "test/codec" digest
             let duplicate = check (Array.append files [| path |]) = Error(sprintf "%s duplicates CI report tier1/win-x64/test/codec" path)
             let otherSidecar = Path.Combine(Path.GetDirectoryName files[1], TrxCounters.ciOriginFile)
@@ -487,8 +604,13 @@ module EvidenceClauses =
                 let currentDigest = TrxCounters.sha256File path
                 let result = verdict (fun () -> requireMappedTests path currentDigest "win-x64" "Ghcp.CodecTests" [ "Ghcp.CodecTests.SampleTests.Missing" ])
                 result = Error(sprintf "%s does not contain passing results for Ghcp.CodecTests.SampleTests.Missing" path)
-            "evidence-clauses.trx-provenance", control && missingTier && missingEgress && mixed && duplicate && swappedSidecars && substituted && missingFqn,
-            "the complete four-job matrix passes; missing suites or tests, duplicates, mixed attempts and substituted reports fail"
+            writeReport path 0 "Ghcp.CodecTests" 2
+            writeOrigin sidecar run "tier1" "win-x64" "test/codec" (TrxCounters.sha256File path)
+            let forgedCounters = check files = Error(sprintf "%s: Counters total=2 does not match 1 UnitTestResult elements" path)
+            let passed = control && missingTier && missingEgress && mixed && malformed && repeatedDigest && duplicate
+                         && swappedSidecars && substituted && missingFqn && forgedCounters
+            "evidence-clauses.trx-provenance", passed,
+            "the complete matrix passes; missing suites or tests, wrong digests, mixed attempts and forged counters fail"
         finally
             directory.Delete(true)
 
@@ -499,18 +621,44 @@ module EvidenceClauses =
         try
             let evidence = CaseResults.evidenceDirectory root
             Directory.CreateDirectory evidence |> ignore
-            File.WriteAllText(Path.Combine(evidence, "clauses.json"), """[{"clause":"test","testFqn":"Fixture.Test"},{"clause":"command-only","command":"example"}]""")
-            File.WriteAllText(Path.Combine(evidence, "selftest-expected.json"), """["control"]""")
-            let path = Path.Combine(evidence, "selftest.json")
+            let file name = Path.Combine(evidence, name)
+            File.WriteAllText(file "clauses.json", """[{"clause":"test","testFqn":"Fixture.Test"},{"clause":"command-only","command":"example"}]""")
+            File.WriteAllText(file "selftest-expected.json", """["control"]""")
+            File.WriteAllText(file "smoke-expected.json", """["control","m365 token unavailable off Windows"]""")
+            let path = file "selftest.json"
             File.WriteAllText(path, """{"schema":1,"cases":[{"name":"control","passed":true}]}""")
             writeSelfTestOrigin path run "guards" "linux-x64"
 
             let command = {| clause = "command-only"; command = "example" |}
             let test = {| clause = "test"; testFqn = "Fixture.Test"; outcome = "Passed" |}
-            let check runId attempt entries commands =
-                TrxCounters.writeJson (receiptPath evidence)
-                    {| commit = run.Commit; runId = runId; runAttempt = attempt; entries = entries; commands = commands |}
-                verdict (fun () -> verifyBoundReceipt root evidence |> ignore)
+            let reports = fixtureReportKeys |> List.mapi (fun i (job, rid, suite) -> {| job = job; rid = rid; suite = suite; sha256 = sprintf "%064x" (i + 1) |})
+            let rules = [| for i in 1 .. 21 -> {| ``class`` = sprintf "Case%d" i; project = "SampleTests"; threshold = i + 1 |} |]
+            let fixtureRids = [ "win-x64"; "linux-x64"; "osx-arm64" ]
+            let writeCounts = TrxCounters.writeJson (file "counts.json")
+            let rows =
+                [| for rule in rules do
+                       for rid in fixtureRids ->
+                           {| ``class`` = rule.``class``; project = rule.project; rid = rid; commit = run.Commit; runId = 7L; runAttempt = 2L
+                              passed = rule.threshold; failed = 0; total = rule.threshold; threshold = rule.threshold |} |]
+            TrxCounters.writeJson (file "count-thresholds.json") rules
+            writeCounts rows
+            let smokeCases rid =
+                [ yield "control", "pass"
+                  if rid <> "win-x64" then yield "m365 token unavailable off Windows", "pass" ]
+            let writeSmoke target rid ok cases =
+                TrxCounters.writeJson (file (sprintf "smoke.%s.json" target))
+                    {| schema_version = 1; rid = rid; ok = ok
+                       checks = [| for name, status in cases -> {| name = name; status = status; detail = "fixture" |} |] |}
+            for rid in fixtureRids do writeSmoke rid rid true (smokeCases rid)
+
+            let read name = File.ReadAllBytes(file name)
+            let plans = readPlans read
+            let verify () = verifyBoundReceipt read (fun _ -> plans) |> ignore
+            let checkWithReports runId attempt entries commands reportRows =
+                TrxCounters.writeJson (file receiptFile)
+                    {| commit = run.Commit; runId = runId; runAttempt = attempt; entries = entries; commands = commands; reports = reportRows |}
+                verdict verify
+            let check runId attempt entries commands = checkWithReports runId attempt entries commands reports
 
             let control = check 7L 2L [ test ] [ command ] = Ok ()
             let rejects runId attempt entries commands = check runId attempt entries commands |> Result.isError
@@ -523,11 +671,57 @@ module EvidenceClauses =
                 && rejects 7L 2L [ {| test with outcome = "Skipped" |} ] [ command ]
                 && rejects 7L 2L [ test ] []
                 && rejects 7L 2L [ test ] [ command; command ]
+            let firstReport = List.head reports
+            let otherReports = List.tail reports
+            let rejectsReports data = checkWithReports 7L 2L [ test ] [ command ] data |> Result.isError
+            let wrongReports =
+                rejectsReports otherReports
+                && rejectsReports (firstReport :: reports)
+                && rejectsReports ({| firstReport with sha256 = (List.head otherReports).sha256 |} :: otherReports)
+                && rejectsReports ({| firstReport with sha256 = "bad" |} :: otherReports)
+                && rejectsReports ({| firstReport with job = "unknown" |} :: otherReports)
+            let restored = check 7L 2L [ test ] [ command ] = Ok ()
+            let rejectsCounts data = writeCounts data; verdict verify |> Result.isError
+            let replaceFirst row = Array.append [| row |] (Array.skip 1 rows)
+            let first = rows[0]
+            let wrongCounts =
+                rejectsCounts (Array.skip 1 rows)
+                && rejectsCounts (Array.append rows [| first |])
+                && rejectsCounts (replaceFirst {| first with ``class`` = "Extra" |})
+                && rejectsCounts (replaceFirst {| first with commit = String('2', 40) |})
+                && rejectsCounts (replaceFirst {| first with runId = 8L |})
+                && rejectsCounts (replaceFirst {| first with runAttempt = 3L |})
+                && rejectsCounts (replaceFirst {| first with threshold = first.threshold - 1 |})
+                && rejectsCounts (replaceFirst {| first with passed = 1; total = 1 |})
+                && rejectsCounts (replaceFirst {| first with failed = 1; total = first.passed + 1 |})
+                && rejectsCounts (replaceFirst {| first with total = first.passed + 1 |})
+            writeCounts rows
+            let rejectsSmoke rid reportRid ok cases =
+                writeSmoke rid reportRid ok cases
+                let rejected = verdict verify |> Result.isError
+                writeSmoke rid rid true (smokeCases rid)
+                rejected
+            let missingSmoke =
+                fixtureRids |> List.forall (fun rid ->
+                    File.Delete(file (sprintf "smoke.%s.json" rid))
+                    let rejected = verdict verify |> Result.isError
+                    writeSmoke rid rid true (smokeCases rid)
+                    rejected)
+            let rid = "linux-x64"
+            let wrongSmoke =
+                rejectsSmoke rid rid true [ ("control", "pass") ]
+                && rejectsSmoke rid rid true (("extra", "fail") :: smokeCases rid)
+                && rejectsSmoke rid rid true (("control", "pass") :: smokeCases rid)
+                && rejectsSmoke rid "osx-arm64" true (smokeCases rid)
+                && rejectsSmoke rid rid false (smokeCases rid)
+                && rejectsSmoke "win-x64" "win-x64" true [ ("m365 token unavailable off Windows", "pass") ]
+            let cleanAgain = verdict verify = Ok ()
             File.WriteAllText(path, """{"schema":1,"cases":[{"name":"control","passed":true},{"name":"extra","passed":false}]}""")
             writeSelfTestOrigin path run "guards" "linux-x64"
-            let failingGuard = check 7L 2L [ test ] [ command ] = Error(sprintf "%s reports failed case extra" path)
-            "evidence-clauses.receipt", control && invalidProvenance && wrongRun && wrongMappings && failingGuard,
-            "exact Passed test and command mappings are required, and the run/attempt must agree with the passing guard sidecar"
+            let failingGuard = verdict verify = Error "selftest.json reports failed case extra"
+            let passed = control && invalidProvenance && wrongRun && wrongMappings && wrongReports && restored
+                         && wrongCounts && missingSmoke && wrongSmoke && cleanAgain && failingGuard
+            "evidence-clauses.receipt", passed, "the receipt binds exact mappings, report digests, passing filtered counts and tier-1 smoke"
         finally
             directory.Delete(true)
 
@@ -536,19 +730,17 @@ module EvidenceClauses =
             action ()
             0
         with
-        | error when (error :? InvalidDataException || error :? IOException || error :? JsonException || error :? XmlException
-                      || error :? InvalidOperationException || error :? KeyNotFoundException || error :? FormatException) ->
+        | error when isEvidenceError error ->
             eprintfn "FAIL evidence-clauses: %s" error.Message
             1
 
     let verify root =
         execute (fun () ->
-            let evidenceDirectory = CaseResults.evidenceDirectory root
-            let origin = verifyBoundReceipt root evidenceDirectory
-            requireEvidenceCode root origin.Commit
+            let head = Repo.headSha root
+            let read = readCommittedArtifact root [] head
+            let origin = verifyBoundReceipt read (requireEvidenceCode root head)
 
-            let regeneratePath = Path.Combine(evidenceDirectory, "probes", "regenerate.json")
-            let regenerate = TrxCounters.readJson regeneratePath regenerateReport
+            let regenerate = readJsonBytes (read "probes/regenerate.json") regenerateReport
             match regenerateErrors origin.Commit regenerate with
             | [] -> ()
             | errors -> invalid "probes/regenerate.json: %s" (String.concat "; " errors)
@@ -559,28 +751,30 @@ module EvidenceClauses =
     let run root trxDirectory =
         execute (fun () ->
             let evidenceDirectory = CaseResults.evidenceDirectory root
-            let tests, commands = readPlan evidenceDirectory
-            let projectTests = testsByProject tests
-
             let files = Directory.GetFiles(trxDirectory, "*.trx", SearchOption.AllDirectories) |> Array.sort
             let origin, reports = readMatrix files
-            requireEvidenceCode root origin.Commit
+            let plans = requireEvidenceCode root (Repo.headSha root) origin.Commit
+            let tests, commands = readJsonBytes plans.Clauses parsePlan
+            let projectTests = testsByProject tests
 
-            for path, digest, rid, project in reports do
+            for path, (_, rid, suite), digest in reports do
+                let project = suiteProjects[suite]
                 requireMappedTests path digest rid project (projectTests |> Map.tryFind project |> Option.defaultValue Seq.empty)
 
             let selfTest, selfTestOrigin =
                 match Directory.GetFiles(trxDirectory, "selftest.json", SearchOption.AllDirectories) with
-                | [| path |] -> verifySelfTest root origin path
+                | [| path |] -> verifySelfTest plans.SelfTests origin path
                 | paths -> invalid "expected one selftest.json for CI run %d in %s, found %d" origin.RunId trxDirectory paths.Length
 
             let entries =
                 [| for clause, fqn in tests -> {| clause = clause; testFqn = fqn; outcome = "Passed" |} |]
             // Other commands have their own evidence; TRX can attest only test outcomes.
             let commandMappings = [| for clause, command in commands -> {| clause = clause; command = command |} |]
+            let reportSummary = [| for _, (job, rid, suite), digest in reports -> {| job = job; rid = rid; suite = suite; sha256 = digest |} |]
             File.WriteAllBytes(Path.Combine(evidenceDirectory, "selftest.json"), selfTest)
             File.WriteAllBytes(Path.Combine(evidenceDirectory, selfTestOriginFile), selfTestOrigin)
-            TrxCounters.writeJson (receiptPath evidenceDirectory)
-                {| commit = origin.Commit; runId = origin.RunId; runAttempt = origin.Attempt; entries = entries; commands = commandMappings |}
+            TrxCounters.writeJson (Path.Combine(evidenceDirectory, receiptFile))
+                {| commit = origin.Commit; runId = origin.RunId; runAttempt = origin.Attempt
+                   entries = entries; commands = commandMappings; reports = reportSummary |}
             printfn "PASS evidence-clauses: %d test mappings from CI run %d attempt %d on %s; %d command mappings listed"
                 entries.Length origin.RunId origin.Attempt origin.Commit commandMappings.Length)

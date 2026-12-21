@@ -1,3 +1,4 @@
+using System.IO.Pipelines;
 using Ghcp.Features.AnthropicMessagesProtocol;
 using Ghcp.Features.CopilotChatWire;
 using Ghcp.Features.CopilotMessagesWire;
@@ -44,9 +45,16 @@ public sealed partial class GenerativePipelineRunner
         _useFunctionApplyPatch = shapingOptions?.UseFunctionApplyPatch ?? true;
     }
 
-    public async Task<PatchOutcome?> ExecuteAsync(
+    public Task<PatchOutcome?> ExecuteAsync(
         HttpContext context,
         ClientProtocol clientProtocol,
+        CancellationToken cancellationToken) =>
+        ExecuteAsync(context, clientProtocol, RequestBufferLease.ReadAsync, cancellationToken);
+
+    internal async Task<PatchOutcome?> ExecuteAsync(
+        HttpContext context,
+        ClientProtocol clientProtocol,
+        Func<PipeReader, CancellationToken, ValueTask<RequestBufferLease>> readLease,
         CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(context);
@@ -54,7 +62,7 @@ public sealed partial class GenerativePipelineRunner
         RequestBufferLease? lease = null;
         try
         {
-            lease = await RequestBufferLease.ReadAsync(context.Request.BodyReader, cancellationToken);
+            lease = await readLease(context.Request.BodyReader, cancellationToken);
             PatchOutcome outcome;
             if (clientProtocol == ChatClient.Protocol)
             {

@@ -9,7 +9,7 @@ namespace Ghcp.Features.CopilotChatWire;
 /// <summary>Per-stream Chat delta assembly; emitted text slices borrow one contiguous SSE frame.</summary>
 public sealed partial class CopilotChatSseDecoder(Action<string>? addEffect = null)
 {
-    private Dictionary<int, ChatToolLane>? _tools;
+    private Dictionary<double, ChatToolLane>? _tools;
     private ChatToolLane? _unindexedTool;
     private ChatToolLane? _nullIndexedTool;
     private List<ChatToolLane>? _openTools;
@@ -38,12 +38,18 @@ public sealed partial class CopilotChatSseDecoder(Action<string>? addEffect = nu
         data = EnsureValidUtf8(data);
         ChatResponseEnvelope header;
         ChatStreamDelta delta = default;
+        ConversationStreamEvent.ResponseStartedEvent start = default;
         try
         {
             header = ReadEnvelope(ConversationJson.BorrowFrame(data));
             Require(header.ChoiceCount.HasValue);
             if (header.ChoiceCount != 0)
             {
+                if (!_started)
+                {
+                    start = new(header.Id, header.Model, header.Usage);
+                }
+
                 delta = ReadDelta(header.Choice);
             }
         }
@@ -67,7 +73,7 @@ public sealed partial class CopilotChatSseDecoder(Action<string>? addEffect = nu
         if (!_started)
         {
             _started = true;
-            emit(new ConversationStreamEvent.ResponseStartedEvent(header.Id, header.Model, header.Usage));
+            emit(start);
         }
 
         if (delta.Reasoning is { IsEmpty: false } thinking)
@@ -245,7 +251,7 @@ public sealed partial class CopilotChatSseDecoder(Action<string>? addEffect = nu
         };
     }
 
-    private ChatToolLane GetIndexedToolLane(int index)
+    private ChatToolLane GetIndexedToolLane(double index)
     {
         var tools = _tools ??= [];
         if (!tools.TryGetValue(index, out ChatToolLane? lane))

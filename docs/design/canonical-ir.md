@@ -742,11 +742,12 @@ upstream HttpResponseMessage.Content stream
        -> <Protocol>StreamEncoder (Utf8JsonWriter on BodyWriter; per-protocol state machine)
 ```
 
-Client cancellation cancels the upstream request through one linked `CancellationToken`. A decode
-failure after headers are committed becomes `StreamFailed`, and the client encoder emits its
-protocol's error event (Anthropic `event: error`, OpenAI `error` chunk / `response.failed`). Client
-aborts never synthesize errors. Usage-only trailing chunks (Chat `include_usage`) are held until the
-terminal event, as in ghc-proxy.
+Client cancellation cancels the upstream request through one linked `CancellationToken`. On the
+translated Messages path, a canceled or completed downstream flush also ends upstream reads.
+A decode failure after headers are committed becomes `StreamFailed`, and the client encoder emits
+its protocol's error event (Anthropic `event: error`, OpenAI `error` chunk / `response.failed`).
+Client aborts never synthesize errors. Usage-only trailing chunks (Chat `include_usage`) are held
+until the terminal event, as in ghc-proxy.
 
 For translated Chat streams, tool lanes emit a start only after both id and name arrive. Earlier
 argument fragments are buffered and emitted in order. The client stream can close blocks out of

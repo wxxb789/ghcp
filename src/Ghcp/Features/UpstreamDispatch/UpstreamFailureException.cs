@@ -6,8 +6,8 @@ using Ghcp.Kernel.ProxyErrors;
 namespace Ghcp.Features.UpstreamDispatch;
 
 /// <summary>
-/// ghc-proxy's throwUpstreamError: the upstream status with a structured `{error:{...}}` body passed
-/// through, otherwise `{error:{message,type}}` with type by status. retry-after is carried over.
+/// ghc-proxy's throwUpstreamError: passes through the upstream status and body when `error` is an
+/// object or array; otherwise uses `{error:{message,type}}` with type by status. Carries retry-after.
 /// </summary>
 public sealed class UpstreamFailureException : Exception
 {
@@ -66,11 +66,11 @@ public sealed class UpstreamFailureException : Exception
     {
         try
         {
-            using JsonDocument document = JsonDocument.Parse(text);
+            using JsonDocument document = JsonDocument.Parse(text, new JsonDocumentOptions { MaxDepth = 1024 });
             JsonElement root = document.RootElement;
             return root.ValueKind == JsonValueKind.Object
                 && root.TryGetProperty("error", out JsonElement error)
-                && error.ValueKind == JsonValueKind.Object;
+                && error.ValueKind is JsonValueKind.Object or JsonValueKind.Array;
         }
         catch (JsonException)
         {
@@ -79,7 +79,7 @@ public sealed class UpstreamFailureException : Exception
         catch (InvalidOperationException)
         {
             // A lone UTF-16 surrogate in an object key makes TryGetProperty throw on unescape; the
-            // body cannot be confirmed as the `{error:{...}}` shape, so it takes the fallback envelope.
+            // body cannot be confirmed as structured, so it takes the fallback envelope.
             return false;
         }
     }

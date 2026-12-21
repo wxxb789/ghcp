@@ -266,7 +266,7 @@ public sealed partial class GenerativePipelineRunner
 
                 encoder.Write(item);
             },
-            async ct => { await output.FlushAsync(ct); },
+            output.FlushAsync,
             cancellationToken,
             effects.Add);
     }

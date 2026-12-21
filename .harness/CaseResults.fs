@@ -18,13 +18,11 @@ module CaseResults =
 
     let listExpectedSelfTests root = Console.Out.Write(File.ReadAllText(expectedSelfTestPath root))
 
-    let verifySelfTests root path (bytes: ReadOnlyMemory<byte>) =
-        use expectedStream = File.OpenRead(expectedSelfTestPath root)
-        use expected = JsonDocument.Parse expectedStream
-        if expected.RootElement.GetArrayLength() = 0 then
-            raise (InvalidDataException(sprintf "%s has no required self-test cases" (expectedSelfTestPath root)))
+    let verifySelfTests (expected: JsonElement) path (bytes: ReadOnlyMemory<byte>) =
+        if expected.GetArrayLength() = 0 then
+            raise (InvalidDataException("selftest-expected.json has no required self-test cases"))
 
-        use results = JsonDocument.Parse bytes
+        use results = JsonDocument.Parse(bytes, JsonDocumentOptions(AllowDuplicateProperties = false))
         let data = results.RootElement
         if data.GetProperty("schema").GetInt32() <> 1 then
             raise (InvalidDataException(sprintf "%s has an unsupported self-test schema" path))
@@ -38,7 +36,7 @@ module CaseResults =
             if not passed then
                 raise (InvalidDataException(sprintf "%s reports failed case %s" path name))
 
-        for item in expected.RootElement.EnumerateArray() do
+        for item in expected.EnumerateArray() do
             let name = item.GetString()
             if not (names.Contains name) then
                 raise (InvalidDataException(sprintf "%s has no passing case %s" path name))

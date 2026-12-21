@@ -82,24 +82,12 @@ public sealed partial class CopilotChatSseDecoder
                 if (TextEquals(ref reader, "index"u8))
                 {
                     reader.Read();
-                    if (reader.TokenType == JsonTokenType.Null)
+                    lane = reader.TokenType switch
                     {
-                        lane = ToolLaneKey.Null;
-                    }
-                    else
-                    {
-                        if (reader.TokenType != JsonTokenType.Number
-                            || !reader.TryGetDouble(out double laneIndex)
-                            || !double.IsFinite(laneIndex)
-                            || Math.Truncate(laneIndex) != laneIndex
-                            || laneIndex < int.MinValue
-                            || laneIndex > int.MaxValue)
-                        {
-                            throw new JsonException("Invalid upstream Chat tool index.");
-                        }
-
-                        lane = ToolLaneKey.FromIndex((int)laneIndex);
-                    }
+                        JsonTokenType.Null => ToolLaneKey.Null,
+                        JsonTokenType.Number => ToolLaneKey.FromIndex(reader.GetDouble()),
+                        _ => throw new JsonException("Invalid upstream Chat tool index."),
+                    };
                 }
                 else if (TextEquals(ref reader, "id"u8))
                 {
@@ -164,13 +152,13 @@ public sealed partial class CopilotChatSseDecoder
         Indexed,
     }
 
-    private readonly record struct ToolLaneKey(ToolLaneKind Kind, int Index)
+    private readonly record struct ToolLaneKey(ToolLaneKind Kind, double Index)
     {
         public static ToolLaneKey Unindexed => new(ToolLaneKind.Unindexed, 0);
 
         public static ToolLaneKey Null => new(ToolLaneKind.Null, 0);
 
-        public static ToolLaneKey FromIndex(int index) => new(ToolLaneKind.Indexed, index);
+        public static ToolLaneKey FromIndex(double index) => new(ToolLaneKind.Indexed, index);
     }
 
     private readonly record struct ChatToolDelta(

@@ -96,6 +96,38 @@ public sealed class AnthropicToChatResponseTests
         await Assert.That(ct.IsCancellationRequested).IsFalse();
     }
 
+    [Test, Arguments("""{"id":null,"model":null,"choices":[]}"""),
+     Arguments("""{"choices":[],"id":17,"model":{"ignored":true}}"""), Timeout(10_000)]
+    public async Task EmptyChoicesWithUnusedMetadataReturnsTranslationFailure(string body, CancellationToken ct)
+    {
+        ct.ThrowIfCancellationRequested();
+        ProxyErrorException? failure = null;
+        try
+        {
+            _ = CopilotChatResponseDecoder.Decode(Encoding.UTF8.GetBytes(body), []);
+        }
+        catch (ProxyErrorException exception)
+        {
+            failure = exception;
+        }
+
+        await Assert.That(failure).IsNotNull();
+        await Assert.That(failure!.Error.Kind).IsEqualTo(ProxyErrorKind.TranslationFailure);
+        await Assert.That(failure.Error.HttpStatus).IsEqualTo(502);
+        await Assert.That(failure.Error.Message).IsEqualTo("Upstream response contained no choices");
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task MissingResponseMetadataStillDefaultsToEmptyText(CancellationToken ct)
+    {
+        ct.ThrowIfCancellationRequested();
+        ConversationResponse response = CopilotChatResponseDecoder.Decode(
+            """{"choices":[{"index":0,"message":{"content":"hi"},"finish_reason":"stop"}]}"""u8.ToArray(), []);
+
+        await Assert.That(response.Id.Decode()).IsEqualTo(string.Empty);
+        await Assert.That(response.ServedModel.Decode()).IsEqualTo(string.Empty);
+    }
+
     [Test, Timeout(10_000)]
     public async Task InvalidUtf8NonStreamResponseUsesReplacementCharacter(CancellationToken ct)
     {
