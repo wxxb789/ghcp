@@ -62,9 +62,9 @@ module TrxCounters =
         value.Value
 
     let private counterValue path (counters: XElement) name =
-        match counters.Attribute(XName.Get name) with
-        | null -> None
-        | value ->
+        let value = counters.Attribute(XName.Get name)
+        if isNull value then None
+        else
             match Int32.TryParse(value.Value, NumberStyles.None, CultureInfo.InvariantCulture) with
             | true, parsed -> Some parsed
             | _ -> invalid "%s: TRX Counters @%s is not an integer: %s" path name value.Value

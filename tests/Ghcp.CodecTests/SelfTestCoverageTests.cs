@@ -28,7 +28,7 @@ public sealed class SelfTestCoverageTests
 
         if (ReadResults(root, "selftest", "GHCP_SELFTEST_RESULTS") is { } results)
         {
-            string[] failures = Failures(expected, results);
+            string[] failures = Failures(expected, results.Cases);
             await Assert.That(failures).IsEmpty().Because(string.Join(Environment.NewLine, failures));
         }
     }

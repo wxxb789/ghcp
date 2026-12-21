@@ -90,6 +90,7 @@ module SmokeSupport =
         use writer = new Utf8JsonWriter(stream)
         writer.WriteStartObject()
         writer.WriteNumber("schema_version", 1)
+        writer.WriteString("rid", Host.hostRuntimeIdentifier ())
         writer.WriteBoolean("ok", cases |> List.forall (fun case -> case.Passed))
         writer.WriteStartArray("checks")
 

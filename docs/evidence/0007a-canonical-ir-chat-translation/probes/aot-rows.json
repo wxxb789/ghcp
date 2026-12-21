@@ -1,7 +1,9 @@
 [
   "BenchmarkDotNet",
+  "Markdig",
   "Microsoft.AspNetCore.App",
   "Microsoft.AspNetCore.TestHost",
+  "Microsoft.CodeAnalysis.BannedApiAnalyzers",
   "Microsoft.Extensions.TimeProvider.Testing",
   "Microsoft.ML.Tokenizers",
   "Microsoft.ML.Tokenizers.Data.Cl100kBase",

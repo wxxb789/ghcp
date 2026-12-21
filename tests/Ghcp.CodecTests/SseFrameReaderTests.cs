@@ -190,9 +190,10 @@ public sealed class SseFrameReaderTests
         await Assert.That(frames[1].Data).IsEqualTo("next");
     }
 
-    [Test]
+    [Test, Timeout(10_000)]
     public async Task FetchEventStreamModeSkipsNewlineAfterEmptyDataLine(CancellationToken ct)
     {
+        ct.ThrowIfCancellationRequested();
         byte[] payload = "data:\ndata: [DONE]\n\n"u8.ToArray();
 
         using var fetchReader = new SseFrameReader(SseFieldRule.FetchEventStream);

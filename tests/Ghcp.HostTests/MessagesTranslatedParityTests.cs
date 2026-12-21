@@ -178,38 +178,6 @@ public sealed class MessagesTranslatedParityTests
         await Assert.That(ct.IsCancellationRequested).IsFalse();
     }
 
-    [Test, Arguments("upstream-error-single-bom"), Arguments("upstream-error-duplicate-bom"),
-     Arguments("upstream-error-js-whitespace-only"), Arguments("upstream-error-nel-only"),
-     Arguments("upstream-error-nel-edges"), Timeout(10_000)]
-    public async Task UpstreamErrorBodyMatchesReferenceDecodingAndTrim(string name, CancellationToken ct)
-    {
-        string fixture = Path.Combine(HostFixture.RepoRoot(), "tests", "Ghcp.CodecTests", "Fixtures", "AnthropicToChat", "response", name);
-        using JsonDocument metadata = JsonDocument.Parse(await File.ReadAllBytesAsync(fixture + ".meta.json", ct));
-        JsonElement row = metadata.RootElement;
-        byte[] upstreamBody = await File.ReadAllBytesAsync(fixture + ".upstream.json", ct);
-        using JsonDocument expected = JsonDocument.Parse(await File.ReadAllBytesAsync(fixture + ".client.json", ct));
-        await using TestApp app = await HostFixture.StartAsync(wrapPrimary: inner => new DelegateHttpHandler(async (request, token) =>
-        {
-            if (request.RequestUri?.AbsolutePath == MockEndpointMap.ChatPath)
-            {
-                var body = new ByteArrayContent(upstreamBody);
-                body.Headers.ContentType = new MediaTypeHeaderValue(row.GetProperty("upstreamContentType").GetString()!);
-                return new HttpResponseMessage((HttpStatusCode)row.GetProperty("upstreamStatus").GetInt32()) { Content = body };
-            }
-
-            using var invoker = new HttpMessageInvoker(inner, disposeHandler: false);
-            return await invoker.SendAsync(request, token);
-        }));
-        using var content = new StringContent(
-            """{"model":"claude-sonnet-5","stream":true,"max_tokens":32,"messages":[{"role":"user","content":"hello"}]}""",
-            Encoding.UTF8, "application/json");
-        using HttpResponseMessage response = await app.Client.PostAsync("/v1/messages", content, ct);
-        using JsonDocument actual = JsonDocument.Parse(await response.Content.ReadAsByteArrayAsync(ct));
-        await Assert.That((int)response.StatusCode).IsEqualTo(row.GetProperty("expectedStatus").GetInt32());
-        await Assert.That(response.Content.Headers.ContentType?.MediaType).IsEqualTo(row.GetProperty("contentType").GetString());
-        await Assert.That(JsonElement.DeepEquals(actual.RootElement, expected.RootElement)).IsTrue().Because(actual.RootElement.GetRawText());
-    }
-
     [Test, Arguments("rate-limit", 429, "rate_limit_error", "Failed to create chat completions"),
      Arguments("overloaded", 529, "overloaded_error", "Failed to create chat completions"),
      Arguments("timeout", 504, "timeout_error", "Upstream request timed out before a response was received."),

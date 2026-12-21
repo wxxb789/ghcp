@@ -4,6 +4,7 @@ module SourceRules =
     open System
     open System.Collections.Generic
     open System.IO
+    open System.IO.Enumeration
     open System.Security.Cryptography
     open System.Text
     open System.Text.Json
@@ -110,8 +111,6 @@ module SourceRules =
             else ancestors (Path.GetDirectoryName directory) (Path.GetFileName directory :: names)
         ancestors (Path.GetDirectoryName(path: string)) []
 
-    let private hasSuffix (suffix: string) (value: string) = value.EndsWith(suffix, StringComparison.Ordinal)
-
     let private featureSlice path =
         match directoryParts path with
         | "src" :: "Ghcp" :: "Features" :: slice :: _ -> slice
@@ -124,17 +123,18 @@ module SourceRules =
 
     let within scope path =
         let slice = featureSlice path
-        let protocol = hasSuffix "Protocol" slice
         match scope with
         | Product -> true
         | ChatWire -> slice = "CopilotChatWire"
         | OutsideChatSlices -> slice <> "CopilotChatWire" && slice <> "OpenAiChatProtocol"
-        | Protocols -> protocol
+        | Protocols -> FileSystemName.MatchesSimpleExpression("*Protocol".AsSpan(), slice.AsSpan(), ignoreCase = false)
         | OutsideJsJson ->
             match directoryParts path with
             | "src" :: "Ghcp" :: "Kernel" :: "JsJson" :: _ -> false
             | _ -> true
-        | AdapterSlices -> protocol || hasSuffix "Wire" slice
+        | AdapterSlices ->
+            FileSystemName.MatchesSimpleExpression("*Protocol".AsSpan(), slice.AsSpan(), ignoreCase = false)
+            || FileSystemName.MatchesSimpleExpression("*Wire".AsSpan(), slice.AsSpan(), ignoreCase = false)
         | Tests -> inTests path
 
     let private memberName (model: SemanticModel) (node: SyntaxNode) =
@@ -197,12 +197,14 @@ module SourceRules =
         | :? MemberBindingExpressionSyntax as access -> access.Name.Identifier.ValueText
         | _ -> ""
 
-    let private starts (prefix: string) (value: string) = value.StartsWith(prefix, StringComparison.Ordinal)
+    let private stringBuilderSinks = set [ "Append"; "AppendLine"; "AppendFormat"; "AppendJoin"; "Insert" ]
+    let private writerSinks = set [ "Write"; "WriteLine"; "WriteAsync"; "WriteLineAsync"; "WriteLineNoTabs" ]
+    let private jsonSinks = set [ "WriteNumber"; "WriteNumberValue"; "WriteRawValue" ]
+    let private sinkNames =
+        Set.unionMany [ stringBuilderSinks; writerSinks; jsonSinks
+                        set [ "ToString"; "TryFormat"; "Format"; "Concat"; "Join"; "AppendFormatted" ] ]
 
-    let private isSinkName name =
-        match name with
-        | "ToString" | "TryFormat" | "Insert" | "Format" | "Concat" | "Join" | "AppendFormatted" -> true
-        | _ -> starts "Append" name || starts "Write" name
+    let private isSinkName name = sinkNames.Contains name
 
     let private fullName (t: ITypeSymbol) = if isNull t then "" else t.ToDisplayString()
 
@@ -225,14 +227,14 @@ module SourceRules =
 
     let private writesNumber name (method: IMethodSymbol) =
         match fullName method.ContainingType with
-        | "System.Text.StringBuilder" -> starts "Append" name || name = "Insert"
+        | "System.Text.StringBuilder" -> stringBuilderSinks.Contains name
         | "string" -> name = "Concat" || name = "Format" || name = "Join"
         | "System.Convert" -> name = "ToString"
-        | "System.Console" -> starts "Write" name
+        | "System.Console" -> name = "Write" || name = "WriteLine"
         | "System.Buffers.Text.Utf8Formatter" -> name = "TryFormat"
-        | "System.Text.Json.Utf8JsonWriter" -> starts "WriteNumber" name || name = "WriteRawValue"
+        | "System.Text.Json.Utf8JsonWriter" -> jsonSinks.Contains name
         | "System.Runtime.CompilerServices.DefaultInterpolatedStringHandler" -> name = "AppendFormatted"
-        | _ -> starts "Write" name && inheritsFrom "System.IO.TextWriter" method.ContainingType
+        | _ -> writerSinks.Contains name && inheritsFrom "System.IO.TextWriter" method.ContainingType
 
     let private conditionalReceiver (call: InvocationExpressionSyntax) =
         let mutable parent = call.Parent
@@ -483,6 +485,7 @@ module SourceRules =
             for item in actual do
                 let canAllow =
                     item.Rule = rule.Id && rule.Allowed.Contains item.Member
+                    && (rule.Kind <> TestTimeout || item.Message = "over")
                     && (rule.Kind <> IssuePath || (actual |> Array.sumBy (fun other -> if other.Member = item.Member && other.Rule = item.Rule then 1 else 0)) = 1)
                 let item = if canAllow then { item with Allowed = true } else item
                 if item.Allowed then allowed <- allowed + 1

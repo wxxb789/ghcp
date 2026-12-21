@@ -359,9 +359,9 @@ module ScrapeBody =
         Map.ofList [ "Repo.gitLines", ".harness/Repo.fs"; "EvidenceLifecycle.gitRaw", ".harness/EvidenceLifecycle.fs"
                      "SelfTest.runGit", ".harness/SelfTest.fs"; "SelfTestEvidence.git", ".harness/SelfTestEvidence.fs" ]
 
-    type private GitArgument = Literal of string | Operand | UnresolvedTail
+    type private CommandArgument = Literal of string | Operand | UnresolvedTail
 
-    let private safeGitArgs lookup context args =
+    let private argumentVectors lookup args =
         let argument (expr: FSharpExpr) =
             match lookup expr |> tryConstString with Some literal -> Literal literal | None -> Operand
 
@@ -375,6 +375,25 @@ module ScrapeBody =
                 [ for prefix in vectors left do for suffix in vectors right do yield prefix @ suffix ]
             | _ -> [[UnresolvedTail]]
 
+        vectors args
+
+    let private oracleFile = ".harness/OracleRegen.fs"
+    let private oracleBunForwarder = "OracleRegen.runGenerator"
+
+    let private oracleScripts =
+        set [ "generate-synthetic-corpus.ts"; "generate-js-json.ts"; "generate-request.ts"; "generate-response.ts"
+              "generate-s5.ts"; "generate-selection.ts"; "parse-aot-rows.ts"; "parse-matrix-rows.ts"
+              "parse-mutation-plan.ts"; "check-generators.ts" ]
+
+    let private safeBunArgs lookup args =
+        argumentVectors lookup args
+        |> List.forall (function
+            | [Literal script] ->
+                let file = IO.Path.GetFileName script
+                script = "docs/evidence/0007a-canonical-ir-chat-translation/probes/" + file && oracleScripts.Contains file
+            | _ -> false)
+
+    let private safeGitArgs lookup context args =
         let evidencePaths = context.FilePath = ".harness/EvidenceClauses.fs"
         let fixtureGit = context.FilePath = ".harness/SelfTest.fs" || context.FilePath = ".harness/SelfTestEvidence.fs"
                          || (evidencePaths && context.CurrentBinding = "EvidenceClauses.pathProof")
@@ -417,7 +436,7 @@ module ScrapeBody =
             | [Literal "-c"; Literal "user.name=fixture"; Literal "-c"; Literal "user.email=fixture@example.invalid"; Literal "commit"; Literal "-qm"; message]
             | [Literal "-c"; Literal "user.name=fixture"; Literal "-c"; Literal "user.email=fixture@example.invalid"; Literal "commit"; Literal "-q"; Literal "-m"; message] -> fixtureGit && operand message
             | _ -> false
-        vectors args |> List.forall approved
+        argumentVectors lookup args |> List.forall approved
 
     // Process resolution follows only immutable aliases; byte flow also tracks mutable let initializers.
     type private BodyLocals = Dictionary<FSharpMemberOrFunctionOrValue, struct (FSharpExpr voption * (string * range) list)>
@@ -440,17 +459,16 @@ module ScrapeBody =
                 | "tryRunCaptureBounded" | "runCaptureBounded" -> ValueSome 4
                 | _ -> ValueNone
             else ValueNone
+        let lookup = lookupLocal locals
+        let forwardsArgument expression =
+            match lookup expression, List.tryLast context.Parameters with
+            | Value value, Some parameter -> value.IsEffectivelySameAs parameter
+            | _ -> false
         let checkGit argumentIndex allowForward =
-            let lookup = lookupLocal locals
             let forwarded = allowForward && gitForwarders.TryFind context.CurrentBinding = Some context.FilePath
-            let hasForwardedArgument expression =
-                forwarded &&
-                (match lookup expression, List.tryLast context.Parameters with
-                 | Value value, Some parameter -> value.IsEffectivelySameAs parameter
-                 | _ -> false)
             let allowed =
                 List.tryItem argumentIndex args
-                |> Option.exists (fun expression -> hasForwardedArgument expression || safeGitArgs lookup context expression)
+                |> Option.exists (fun expression -> (forwarded && forwardsArgument expression) || safeGitArgs lookup context expression)
             if not allowed then reportUse context "SCRAPE.process" at
         match index with
         | ValueSome i ->
@@ -462,9 +480,15 @@ module ScrapeBody =
             | Some expression ->
                 match tryConstString (lookupLocal locals expression) with
                 | Some "git" -> checkGit (i + 1) true
+                | Some "bun" when m.IsNamed "runCapture" && context.FilePath = oracleFile && context.CurrentBinding = oracleBunForwarder
+                                  && (List.tryItem (i + 1) args |> Option.exists forwardsArgument) -> ()
                 | Some exe when executables.Contains exe -> ()
                 | _ -> reportUse context "SCRAPE.process" at
             | None -> reportUse context "SCRAPE.process" at
+        | ValueNone when m.Owner = "Ghcp.Harness.OracleRegen" && m.InHarness && binding = oracleBunForwarder ->
+            if context.FilePath <> oracleFile || context.CurrentBinding <> "OracleRegen.regenerate"
+               || not (List.tryItem 2 args |> Option.exists (safeBunArgs lookup)) then
+                reportUse context "SCRAPE.process" at
         | ValueNone when m.InHarness && gitForwarders.ContainsKey binding -> checkGit 1 false
         | ValueNone when not inProcFile
                          && ((m.Owner = "System.Diagnostics.Process" && m.IsNamed "Start")

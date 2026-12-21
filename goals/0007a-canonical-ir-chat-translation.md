@@ -509,7 +509,7 @@ that passes through `JSON.stringify` depends on JS serialization (section J.4).
   written).
 - **Byte-stable regeneration.** A harness command `dotnet fsi build.fsx oracle-regen --check`
   (`.harness/OracleRegen.fs`, not part of `gate`; needs Bun and the ghc-proxy checkout) runs every generator twice
-  into two temp trees and compares them file by file (`File.ReadAllBytes` equality plus the manifest sha256). 0006 r2
+  into two temp trees and compares the streamed SHA-256 of every file with the committed tree and its manifest. 0006 r2
   P3-1 applies: no timing-dependent values; a value that cannot be stable is written as `"<present>"` and documented.
   On the final committed head it runs once more against the committed trees, and `probes/regenerate.json` records
   `{ head, ghcProxyCommit, commands, differences: [] }`; `TranslationOracleProvenanceTests` asserts that `differences`

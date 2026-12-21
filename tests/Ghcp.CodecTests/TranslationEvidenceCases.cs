@@ -10,7 +10,7 @@ internal static class TranslationEvidenceCases
     internal static HashSet<string> Names(JsonDocument document) => document.RootElement.EnumerateArray()
         .Select(item => ReadName(item)).ToHashSet(StringComparer.Ordinal);
 
-    internal static Dictionary<string, string>? ReadResults(string root, string kind, string variable)
+    internal static (Dictionary<string, string> Cases, string? Rid)? ReadResults(string root, string kind, string variable)
     {
         string? path = Environment.GetEnvironmentVariable(variable);
         if (path is null)
@@ -61,7 +61,7 @@ internal static class TranslationEvidenceCases
             }
         }
 
-        return results;
+        return (results, smoke ? report.GetProperty("rid").GetString() : null);
     }
 
     internal static string[] Failures(IEnumerable<string> expected, Dictionary<string, string> results) => expected

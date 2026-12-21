@@ -1,5 +1,6 @@
 using System.Globalization;
 using Ghcp.Features.ResponsesResources;
+using Ghcp.Kernel.JsJson;
 
 namespace Ghcp.CodecTests;
 
@@ -126,7 +127,7 @@ public sealed class ResponsesResourceQueryTests
             (1.5, "1.5"),
         })
         {
-            await Assert.That(ResponsesResourceQuery.FormatJsNumber(value)).IsEqualTo(expected)
+            await Assert.That(JsNumberText.Format(value)).IsEqualTo(expected)
                 .Because(value.ToString("R", CultureInfo.InvariantCulture));
         }
 

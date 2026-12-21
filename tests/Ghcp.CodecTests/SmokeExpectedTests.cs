@@ -1,4 +1,3 @@
-using System.Runtime.InteropServices;
 using System.Text.Json;
 using static Ghcp.CodecTests.TranslationEvidenceCases;
 
@@ -14,21 +13,18 @@ public sealed class SmokeExpectedTests
         HashSet<string> expected = Names(literal);
         await Assert.That(expected.Count).IsGreaterThan(0);
 
-        Dictionary<string, string>? results = ReadResults(root, "smoke", "GHCP_SMOKE_RESULTS");
-        if (results is null)
+        if (ReadResults(root, "smoke", "GHCP_SMOKE_RESULTS") is not { } report)
         {
             // A clean local checkout has no generated smoke artifact yet; CI supplies artifacts/smoke.json.
             return;
         }
 
-        // The baseline case is only defined on non-Windows RIDs. If recorded, it must still pass.
-        const string offWindows = "m365 token unavailable off Windows";
-        if (RuntimeInformation.RuntimeIdentifier.StartsWith("win-", StringComparison.Ordinal) && !results.ContainsKey(offWindows))
+        if (report.Rid is "win-x64" or "win-arm64" && !report.Cases.ContainsKey("m365 token unavailable off Windows"))
         {
-            expected.Remove(offWindows);
+            expected.Remove("m365 token unavailable off Windows");
         }
 
-        string[] failures = Failures(expected, results);
+        string[] failures = Failures(expected, report.Cases);
         await Assert.That(failures).IsEmpty().Because(string.Join(Environment.NewLine, failures));
     }
 }

@@ -601,7 +601,7 @@ module SelfTest =
                   if guard = "evidence-guard" then evidenceGuardCaseRules root caseName
                   else GuardRegistry.scanTree (fixtureRoot root guard caseName) guard |> List.map _.Rule
               yield inspect (sprintf "%s.%s" guard caseName) scan (Some rule)
-          for guard in GuardRegistry.names do
+          for guard in GuardRegistry.fixtureNames do
               if guard <> "loc-guard" && guard <> "naming-guard" then
                   yield guard + ".pass", [], lazy (
                       let findings =
