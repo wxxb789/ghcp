@@ -17,9 +17,9 @@ module TrxCounters =
     let private TrxNamespace = "http://microsoft.com/schemas/VisualStudio/TeamTest/2010"
 
     let private parseAttribute (element: XElement) (name: string) : Result<int, string> =
-        match element.Attribute(XName.Get name) with
-        | null -> Error(sprintf "TRX Counters is missing @%s" name)
-        | attribute ->
+        match element.Attribute(XName.Get name) |> Option.ofObj with
+        | None -> Error(sprintf "TRX Counters is missing @%s" name)
+        | Some attribute ->
             let text = attribute.Value
 
             match Int32.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture) with
@@ -35,12 +35,12 @@ module TrxCounters =
         if isNull root || root.Name <> (ns + "TestRun") then
             Error(sprintf "TRX has no TestRun root element: %s" path)
         else
-            match root.Element(ns + "ResultSummary") with
-            | null -> Error(sprintf "TRX has no TestRun/ResultSummary element: %s" path)
-            | summary ->
-                match summary.Element(ns + "Counters") with
-                | null -> Error(sprintf "TRX has no TestRun/ResultSummary/Counters element: %s" path)
-                | counters ->
+            match root.Element(ns + "ResultSummary") |> Option.ofObj with
+            | None -> Error(sprintf "TRX has no TestRun/ResultSummary element: %s" path)
+            | Some summary ->
+                match summary.Element(ns + "Counters") |> Option.ofObj with
+                | None -> Error(sprintf "TRX has no TestRun/ResultSummary/Counters element: %s" path)
+                | Some counters ->
                     match parseAttribute counters "total", parseAttribute counters "passed", parseAttribute counters "failed" with
                     | Ok total, Ok passed, Ok failed ->
                         if failed > 0 then
