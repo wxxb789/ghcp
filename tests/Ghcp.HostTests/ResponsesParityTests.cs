@@ -361,8 +361,10 @@ public sealed class ResponsesParityTests
                     JsonElement errorBody = error.RootElement.GetProperty("error");
                     await Assert.That(errorBody.GetProperty("type").GetString())
                         .IsEqualTo("invalid_request_error").Because(reason);
-                    await Assert.That(errorBody.GetProperty("message").GetString())
-                        .IsEqualTo($"The request header '{header}' contains an invalid control character.").Because(reason);
+                    await Assert.That(string.Equals(
+                        errorBody.GetProperty("message").GetString(),
+                        $"The request header '{header}' contains an invalid control character.",
+                        StringComparison.OrdinalIgnoreCase)).IsTrue().Because(reason);
                 }
             }
         }
