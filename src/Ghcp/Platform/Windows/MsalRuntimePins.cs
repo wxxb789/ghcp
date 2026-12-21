@@ -7,8 +7,8 @@ internal static class MsalRuntimePins
     internal const string PackageId = "Microsoft.Identity." + "Client.NativeInterop";
     internal const string PackageIdLower = "microsoft.identity." + "client.nativeinterop";
     internal const string PrimaryFeed =
-        "https://api.nuget.org/v3-flatcontainer/" + PackageId + "/" +
-        PackageIdLower + "." + Version + ".nupkg";
+        "https://api.nuget.org/v3-flatcontainer/" + PackageIdLower + "/" + Version +
+        "/" + PackageIdLower + "." + Version + ".nupkg";
     internal const string FallbackFeed = "https://www.nuget.org/api/v2/package/" + PackageId + "/" + Version;
 
     internal static readonly Entry X64 = new(
