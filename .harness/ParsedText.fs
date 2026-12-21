@@ -80,6 +80,8 @@ type RuleTableEntry =
 module RuleText =
     let ofRuleTable (RuleTableEntry value) : RuleText = RuleText value
 
+    let ofSourceLiteral (element: JsonElement) : RuleText = RuleText(element.GetString())
+
 module RuleTable =
     let private entry value = RuleText.ofRuleTable (RuleTableEntry value)
 
@@ -159,6 +161,9 @@ type ParsedText =
 
     static member contains (value: ParsedText, SecretValue secret) : bool =
         value.Raw.Contains(secret, StringComparison.Ordinal)
+
+    static member containsIgnoreCase (value: ParsedText, RuleText expected) : bool =
+        value.Raw.Contains(expected, StringComparison.OrdinalIgnoreCase)
 
     static member tokens (value: ParsedText, RuleText separator) : ParsedText list =
         value.Raw.Split([| separator |], StringSplitOptions.None)

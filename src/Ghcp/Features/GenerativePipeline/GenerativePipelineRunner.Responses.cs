@@ -6,6 +6,7 @@ using Ghcp.Features.ModelResolution;
 using Ghcp.Features.OpenAiResponsesProtocol;
 using Ghcp.Features.UpstreamDispatch;
 using Ghcp.Features.WireSelection;
+using Ghcp.Kernel.Conversation;
 using Ghcp.Kernel.JsonRewrite;
 using Ghcp.Kernel.ProxyErrors;
 using Ghcp.Kernel.Sse;
@@ -18,9 +19,10 @@ public sealed partial class GenerativePipelineRunner
 {
     private async Task<PatchOutcome> ExecuteResponsesAsync(
         HttpContext context,
-        ReadOnlyMemory<byte> requestBody,
+        RequestBufferLease lease,
         CancellationToken cancellationToken)
     {
+        ReadOnlyMemory<byte> requestBody = lease.Memory;
         OpenAiResponsesValidationResult validation = OpenAiResponsesRequestValidator.Validate(
             requestBody,
             context.Request.ContentType,
@@ -57,11 +59,14 @@ public sealed partial class GenerativePipelineRunner
             headers: null,
             output);
 
+        ReadOnlyMemory<byte> transportBody = rewritten.BodyChanged
+            ? rewritten.Body
+            : lease.TransportMemory(facts.HadBom ? 3 : 0);
         HttpResponse response = context.Response;
         using HttpResponseMessage upstreamResponse = await _dispatcher.PostAsync(
             _bearerSource,
             "responses",
-            rewritten.Body,
+            transportBody,
             cancellationToken,
             plan.Headers);
         CopyDiagnosticHeaders(upstreamResponse, response);

@@ -677,7 +677,9 @@ module SelfTest =
                       "evidence-clauses.path-outside", lazy (let _, passed, detail = EvidenceClauses.pathProof () in passed, detail)
                       "evidence-clauses.regenerate", lazy (let _, passed, detail = EvidenceClauses.regenerateProof () in passed, detail)
                       "evidence-clauses.self-test-origin", lazy (let _, passed, detail = EvidenceClauses.selfTestOriginProof () in passed, detail)
-                      "evidence-clauses.self-test-digest", lazy (let _, passed, detail = EvidenceClauses.selfTestDigestProof () in passed, detail) ]
+                      "evidence-clauses.self-test-digest", lazy (let _, passed, detail = EvidenceClauses.selfTestDigestProof () in passed, detail)
+                      "evidence-clauses.trx-provenance", lazy (let _, passed, detail = EvidenceClauses.reportMatrixProof () in passed, detail)
+                      "evidence-clauses.receipt", lazy (let _, passed, detail = EvidenceClauses.receiptProof () in passed, detail) ]
                   yield true, evidenceExtraCases root
                   yield false, SelfTestMore.cases root
                   yield false, SelfTestScrape.cases root priorScrapeScan

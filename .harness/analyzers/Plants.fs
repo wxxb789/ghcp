@@ -102,15 +102,20 @@ module Plants =
                       (sprintf "%d findings for one duplicated implementation" repeated.Length)
                yield check "adapter-count.second-adapter" (repeated.Length = 1 && repeated[0].Path = "src/Ghcp/Features/CopilotChatWire") "second adapter in the planted slice"
                yield! timeoutCases
-               yield plant "chatwire-max-tokens" "chatwire-max-tokens" wire
-                         "class Plant { string[] F() => [\"max_\\u0074okens\", \"x_max_tokens\", \"MAX_TOKENS\"]; }"
-                         (matches "chatwire-max-tokens" >> Array.map _.Message >> (=) [| "max_tokens" |])
+               let exact = inspect "chatwire-max-tokens"
+                               [| syntax wire "class WirePlant { string[] F() => [\"max_\\u0074okens\", \"x_max_tokens\", \"MAX_TOKENS\"]; }"
+                                  syntax outside "class OutsidePlant { string[] F() => [\"max_tokens\", \"x_max_tokens\", \"MAX_TOKENS\"]; }" |]
+               let exactMessages = matches "chatwire-max-tokens" exact.Findings |> Array.map _.Message
+               yield result "chatwire-max-tokens" (exactMessages = [| "max_tokens" |] && exact.Counts[0].Witness = 1)
+                         (sprintf "ordinal exact findings %A; %d excluded witnesses" exactMessages exact.Counts[0].Witness)
                yield plant "chat-extension-literal" "chat-extension-literal" outside
-                         "class Plant { string[] F(int n) => [$\"thinking_budget={n}\", \"x_copilot_cache_control\", \"THINKING_BUDGET\"]; }"
+                         "class Plant { string[] F(int n) => [$\"thinking_b\\u0075dget={n}\", \"x_copilot_cache_control\", \"THINKING_BUDGET\"]; }"
                          (matches "chat-extension-literal" >> Array.map _.Message >> (=) [| "thinking_budget="; "x_copilot_cache_control" |])
-               let gpt5 = inspect "gpt5-literal" [| syntax outside "class Plant { string[] F() => [@\"x-gpt-5-y\", \"x-GPT5-y\"]; }" |]
-               yield result "gpt5-literal" (gpt5.Counts[0].Matches = 1 && gpt5.Counts[0].Witness = 2)
-                         (sprintf "%d ordinal matches; %d ordinal-ignore-case witnesses" gpt5.Counts[0].Matches gpt5.Counts[0].Witness)
+               let gpt5 = inspect "gpt5-literal"
+                              [| syntax outside "class Plant { string[] F() => [@\"x-gpt-5-y\", \"x-gpt\\u0035-y\", \"x-GPT5-y\", \"x-gpt\\u00ad5-y\"]; }" |]
+               let gpt5Messages = matches "gpt5-literal" gpt5.Findings |> Array.map _.Message
+               yield result "gpt5-literal" (gpt5Messages = [| "x-gpt-5-y"; "x-gpt5-y" |] && gpt5.Counts[0].Witness = 3)
+                         (sprintf "ordinal substring findings %A; %d ordinal-ignore-case witnesses" gpt5Messages gpt5.Counts[0].Witness)
                yield plant "gpt5-literal" "gpt5-identifier" outside "class gpt_5 {}" (has "gpt5-literal")
                yield plant "pending-text" "pending-text" outside
                          "class Plant { string[] F() => [\"\"\"Wait until the Chat and Responses paths exist.\"\"\", \"until the chat and responses paths exist\"]; }"

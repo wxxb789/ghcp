@@ -46,9 +46,10 @@ This table is the single source; `AGENTS.md` links here and goals name the subse
 | `evidence-guard` | mutation evidence rules `MUT.*` over `docs/evidence/`, plus the goal-lifecycle check (section "0002c delivery notes"); the detail names the merge base and source, counts canonical tables, red rows and HEAD-line fallbacks, and lists admitted shared signatures | 0002c |
 | `source-literal-guard [--configfile <path>] [--write-unions]` | verifies protocol source rules, adapter counts and generated bindings in the 0002d analyzer host; `--write-unions` emits the canonical IR union manifest | 0007a |
 | `oracle-regen --check` | Runs generators twice with the pinned ghc-proxy checkout and Bun; compares output bytes and provenance manifests. | 0007a |
-| `evidence-clauses --trx <dir>` | Checks CI TRX and self-test artifacts against the clause and self-test expectations, requires every tier-1 RID's expected suite report (`test/codec`, `test/host`, `test-aot/jit`, `test-aot/aot`) to be present and fully passing, binds `selftest.json` to the same CI commit, run and attempt through `selftest.ci-run.json`, requires the `parsers-only.<file>` cases derived from `git diff --name-only -z --diff-filter=AM <merge-base> <commit>` over `.harness/`, `tests/` and `tools/`, and writes `clauses.check.json` for the recorded code commit and CI run. | 0007a |
-| `evidence-clauses --verify` | Requires the code commit in `clauses.check.json` to be an ancestor of HEAD with only allowed evidence paths changed, and verifies `probes/regenerate.json` is committed on that code commit against the pinned reference with no differences. | 0007a |
-| `trx-counts --trx <dir> --thresholds <path> --out <path>` | Reads `<dir>/<project>/<rid>/<class>.trx` for every tier-1 RID and threshold, verifies the TRX project and executed test classes match the filter, and checks the XML counters; fails on missing reports, empty runs, failures or too few passes. | 0007a |
+| `evidence-clauses --trx <dir>` | Requires passing TRX for all four suites (`test/codec`, `test/host`, `test-aot/jit`, `test-aot/aot`) from each tier-1 RID and `egress-deny`. Validates artifact digests and a common CI commit, run and attempt, requires the `selftest-expected.json` cases (including the canonical `scrape.*` cases), and writes `clauses.check.json` with the verified self-test artifacts. | 0007a |
+| `evidence-clauses --verify` | Checks the run and attempt against the recorded guard artifact, exact clause coverage and passing test outcomes, evidence-only paths since the ancestor code commit, and clean oracle regeneration on that commit against the pinned reference. | 0007a |
+| `trx-counts --capture --trx <dir> --thresholds <path>` | Tier-1 CI only. Runs the threshold filters and records each TRX digest with its project, class, and CI origin. | 0007a |
+| `trx-counts --trx <dir> --thresholds <path> --out <path>` | Reads `<dir>/<project>/<rid>/<class>.trx` and `ci-run.json` for every tier-1 RID and threshold. Requires matching TRX digests, a common original commit, run and attempt, the requested job/RID/project/class, and passing XML counters at or above each threshold. | 0007a |
 | `format` | `dotnet format --verify-no-changes` | 0002 |
 | `deprecated-field-guard [--captures <dir>] [--json <path>]` | decision 15: fails if any captured upstream request contains a field on its wire's (and target version's) list in `.harness/deprecated-fields.json` (canonical-ir.md section 4). Default mode scans git-tracked expected-upstream fixtures, which declare their upstream wire in strict per-directory file-name shapes: `tests/**/Fixtures/**/<case>.out.<wire>.json` and `bench/scenarios/**/upstream.<wire>.json`, `<wire>` = `chat`, `responses` or `messages` (a translated Messages -> Chat case is `.out.chat.json`). `--captures` scans only `requests-*.jsonl` mock capture files, taking the wire from the captured request path (`/chat/completions`, `/responses`, `/v1/messages`). `--json <path>` writes `{scanned:int, findings:[{rule,path,line,message}]}` with `Utf8JsonWriter` in either mode, and the exit code is unchanged. Zero scanned files is a failure, and `self-test` asserts a non-zero count | 0005b (Chat list, both modes), 0006 (Messages list), 0008 (Responses list) |
 | `self-test [--filter <case>] [--json [<path>]]` | runs guard fixtures and proof cases; `--filter` selects one exact case and fails if none matches; `--json` emits `{schema:1, cases:[{name, passed, rule, ms, rules, detail}]}` to stdout or the given path, with `passed` a boolean | 0001 (loc, naming), 0002 (rest), 0002c (`--filter`, evidence fixtures), 0002d (JSON), 0007a (no-match failure) |
@@ -798,11 +799,14 @@ The harness checks the emitted assets, dependency specification and restore cach
 
 From 0007a the guard and test jobs use the same code commit. The guard job uploads `selftest.json`
 with `selftest.ci-run.json`; tier-1 and `egress-deny` download it before running their test gate,
-which runs smoke before JIT/AOT tests. Each tier-1 job uploads its `smoke.json` and test TRX with CI
-run metadata. To collect clause evidence, unpack `self-test` and the test TRX artifacts from the same
-CI run and attempt beneath one directory, then pass that directory to `evidence-clauses --trx`. The
-self-test origin must match the TRX commit, run and attempt, and its SHA-256 must match the exact
-report bytes. The canonical `scrape.*` cases replace the former `parsers-only` file enumeration.
+which runs smoke before JIT/AOT tests. Each tier-1 job uploads `smoke.json`, and each tier-1 and
+`egress-deny` job uploads test TRX plus digest-bearing `ci-run.json` sidecars. To collect clause
+evidence, unpack `self-test` and those four `test-trx-*` artifacts into separate subdirectories of
+one directory, then pass it to `evidence-clauses --trx`. Use a single CI run and attempt. The receipt
+names passing test mappings; commands in the clause map are recorded separately and require their
+own judging artifacts. Merge the three `filtered-counts-*` artifacts under a separate common root,
+preserving `<project>/<rid>/` for `trx-counts`. Commit the evidence and lifecycle files and run
+`evidence-clauses --verify` before squash merge.
 
 For a local tests-only gate, first run `dotnet fsi build.fsx self-test --json artifacts/selftest.json`.
 For a direct evidence test run, also generate `artifacts/smoke.json` with
@@ -829,6 +833,11 @@ path algebra, split on one fixed delimiter, typed producers) or for a temporary,
 `.harness/scrape-waivers.json`. Every primitive has one row here and one doc row; the list grows only
 through `.harness/parser-primitives-planned.json` plus a must-fail self-test case.
 
+Goal 0007a makes a one-time, base-pinned registry migration to keep source-literal matching on
+Roslyn token values: it adds the `SourceRules` call sites to the existing ordinal primitives and
+admits only the two dedicated typed operations below. Later registry changes still require a
+reviewed plan. `scrape.use.compare-info` rejects direct `CompareInfo` searches.
+
 | Primitive | Kind | Why it is trivially complete |
 |---|---|---|
 | `PathText.isUnder` <a id="primitive-PathText.isUnder"></a> | path | `Path.GetRelativePath` + first-segment `..` test; no string interpretation. |
@@ -849,6 +858,7 @@ through `.harness/parser-primitives-planned.json` plus a must-fail self-test cas
 | `ParsedText.equals` <a id="primitive-ParsedText.equals"></a> | exact | ordinal equality on typed parser leaves and rule values. |
 | `ParsedText.startsWith` <a id="primitive-ParsedText.startsWith"></a> | exact | ordinal prefix on typed parser leaves and rule values. |
 | `ParsedText.contains` <a id="primitive-ParsedText.contains"></a> | exact | ordinal substring on typed parser leaves and rule values. |
+| `ParsedText.containsIgnoreCase` <a id="primitive-ParsedText.containsIgnoreCase"></a> | exact | ordinal-ignore-case substring on typed parser leaves and rule values; only the source-literal witness uses it. |
 | `ParsedText.tokens` <a id="primitive-ParsedText.tokens"></a> | exact | fixed delimiter split on a typed parser leaf; the MSBuild item-list form splits on semicolons and trims entries before checking item identities. |
 | `ParsedText.ofJsonString` <a id="primitive-ParsedText.ofJsonString"></a> | producer | STJ string-value or property-name leaf producer. |
 | `ParsedText.ofXmlValue` <a id="primitive-ParsedText.ofXmlValue"></a> | producer | XDocument leaf producer. |
@@ -860,6 +870,7 @@ through `.harness/parser-primitives-planned.json` plus a must-fail self-test cas
 | `ParsedText.ofMarkdigLiteral` <a id="primitive-ParsedText.ofMarkdigLiteral"></a> | producer | Markdig literal content producer. |
 | `ParsedText.Unsafe.wrap` <a id="primitive-ParsedText.Unsafe.wrap"></a> | producer | private constructor bridge used only by package factories. |
 | `RuleText.ofRuleTable` <a id="primitive-RuleText.ofRuleTable"></a> | producer | typed rule-table constructor. |
+| `RuleText.ofSourceLiteral` <a id="primitive-RuleText.ofSourceLiteral"></a> | producer | JSON string leaf from the source-literal rule table, accepted only in the source-rule reader. |
 | `SecretValue.ofPlantedFixture` <a id="primitive-SecretValue.ofPlantedFixture"></a> | producer | planted smoke secret constructor. |
 
 Before restore, verify the repository NuGet configuration and evaluated restore sources. A feed

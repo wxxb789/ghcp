@@ -7,7 +7,8 @@ module CaseResults =
     open System.IO
     open System.Text.Json
 
-    let evidenceDirectory root = Path.Combine(root, "docs", "evidence", "0007a-canonical-ir-chat-translation")
+    let evidenceRelativeDirectory = "docs/evidence/0007a-canonical-ir-chat-translation"
+    let evidenceDirectory root = Path.Combine(root, evidenceRelativeDirectory)
 
     let selfTestPath root = Path.Combine(root, "artifacts", "selftest.json")
     let smokePath root = Path.Combine(root, "artifacts", "smoke.json")
@@ -28,15 +29,16 @@ module CaseResults =
         if data.GetProperty("schema").GetInt32() <> 1 then
             raise (InvalidDataException(sprintf "%s has an unsupported self-test schema" path))
 
-        let outcomes = Dictionary<string, bool>(StringComparer.Ordinal)
+        let names = HashSet<string>(StringComparer.Ordinal)
         for item in data.GetProperty("cases").EnumerateArray() do
             let name = item.GetProperty("name").GetString()
             let passed = item.GetProperty("passed").GetBoolean()
-            if String.IsNullOrWhiteSpace name || not (outcomes.TryAdd(name, passed)) then
+            if String.IsNullOrWhiteSpace name || not (names.Add name) then
                 raise (InvalidDataException(sprintf "%s has an empty or duplicate case name" path))
+            if not passed then
+                raise (InvalidDataException(sprintf "%s reports failed case %s" path name))
 
         for item in expected.RootElement.EnumerateArray() do
             let name = item.GetString()
-            match outcomes.TryGetValue name with
-            | true, true -> ()
-            | _ -> raise (InvalidDataException(sprintf "%s has no passing case %s" path name))
+            if not (names.Contains name) then
+                raise (InvalidDataException(sprintf "%s has no passing case %s" path name))

@@ -24,6 +24,8 @@
   "scrape.use.regex-ctor",
   "scrape.use.regex-abbrev",
   "scrape.use.wrapper-function",
+  "scrape.use.compare-info",
+  "scrape.primitive-source-literal-base",
   "scrape.waiver-grew",
   "scrape.primitive-body-seed",
   "test-timeout.planted-missing",
@@ -38,5 +40,9 @@
   "evidence-clauses.regenerate",
   "evidence-clauses.self-test-origin",
   "evidence-clauses.self-test-digest",
+  "evidence-clauses.trx-provenance",
+  "evidence-clauses.receipt",
+  "trx-counts.provenance",
+  "trx-counts.incomplete",
   "cli.blank-filter"
 ]

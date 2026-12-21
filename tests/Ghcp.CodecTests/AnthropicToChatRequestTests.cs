@@ -22,8 +22,12 @@ public sealed class AnthropicToChatRequestTests
             .Select(static path => Path.GetFileName(path)[..^".in.json".Length])
             .Order(StringComparer.Ordinal);
 
-    [Test, MethodDataSource(nameof(CaseNames)), Timeout(10_000)]
-    public async Task RequestFixtureMatchesOracle(string name, CancellationToken ct)
+    public static IEnumerable<string> TranslationCases() => CaseNames().Except(ChatRequestShapingTests.MessagesCases());
+
+    [Test, MethodDataSource(nameof(TranslationCases)), Timeout(10_000)]
+    public Task RequestFixtureMatchesOracle(string name, CancellationToken ct) => AssertRequestFixtureAsync(name, ct);
+
+    internal static async Task AssertRequestFixtureAsync(string name, CancellationToken ct)
     {
         using JsonDocument metadata = FixtureJson.ReadDocument(Path.Combine(DirectoryPath, name + ".meta.json"));
         JsonElement meta = metadata.RootElement;

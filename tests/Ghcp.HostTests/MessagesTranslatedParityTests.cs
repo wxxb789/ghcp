@@ -29,12 +29,18 @@ public sealed class MessagesTranslatedParityTests
         using JsonDocument oracle = ReadSelectionOracle();
         for (int index = 0; index < oracle.RootElement.GetArrayLength(); index++)
         {
-            yield return index;
+            if (index != MessagesTranslatedParityDispatchTests.UnknownModelRow)
+            {
+                yield return index;
+            }
         }
     }
 
     [Test, MethodDataSource(nameof(RouteRows)), Timeout(10_000)]
-    public async Task SelectionDispatchesOnTheExpectedWireOrRejectsBeforeDispatch(int index, CancellationToken ct)
+    public Task SelectionDispatchesOnTheExpectedWireOrRejectsBeforeDispatch(int index, CancellationToken ct) =>
+        AssertSelectionAsync(index, ct);
+
+    internal static async Task AssertSelectionAsync(int index, CancellationToken ct)
     {
         using JsonDocument oracle = ReadSelectionOracle();
         JsonElement row = oracle.RootElement[index];

@@ -3,7 +3,6 @@ namespace Ghcp.Harness
 module SourceRules =
     open System
     open System.Collections.Generic
-    open System.Globalization
     open System.IO
     open System.IO.Enumeration
     open System.Security.Cryptography
@@ -24,7 +23,7 @@ module SourceRules =
     let private text (name: string) (node: JsonElement) = node.GetProperty(name).GetString()
 
     type Kind =
-        | Literal of comparison: StringComparison * exact: bool
+        | Literal of exact: bool * values: RuleText array
         | RemovedSymbol
         | IssuePath
         | NumberFormat
@@ -62,9 +61,11 @@ module SourceRules =
             |> Set.ofSeq)
         let parse rule =
             let id = text "id" rule
+            let values = rule.GetProperty("value")
             let kind =
                 match text "kind" rule with
-                | "string-literal" -> Literal(StringComparison.Ordinal, rule.GetProperty("exact").GetBoolean())
+                | "string-literal" ->
+                    Literal(rule.GetProperty("exact").GetBoolean(), [| for element in values.EnumerateArray() -> RuleText.ofSourceLiteral element |])
                 | "symbol" -> RemovedSymbol
                 | "issue-path-root" -> IssuePath
                 | "number-format" -> NumberFormat
@@ -98,8 +99,11 @@ module SourceRules =
                         invalidOp (id + ": the allowlist reason must start with an existing goal ID, not pre-0007a")
                     text "member" entry)
                 |> Set.ofSeq
-            { Id = id; Kind = kind; Scope = scope; Witness = witness; Allowed = allowed
-              Values = [| for element in rule.GetProperty("value").EnumerateArray() -> element.GetString() |] }
+            let symbolNames =
+                match kind with
+                | Literal _ -> [||]
+                | _ -> [| for element in values.EnumerateArray() -> element.GetString() |]
+            { Id = id; Kind = kind; Scope = scope; Witness = witness; Allowed = allowed; Values = symbolNames }
 
         let rules = document.RootElement.EnumerateArray() |> Seq.map parse |> Seq.toArray
         if rules.Length = 0 || (rules |> Array.distinctBy (fun rule -> rule.Id)).Length <> rules.Length then
@@ -150,16 +154,16 @@ module SourceRules =
     let private valueOf (node: SyntaxNode) =
         match node with
         | :? LiteralExpressionSyntax as value when value.IsKind SyntaxKind.StringLiteralExpression || value.IsKind SyntaxKind.Utf8StringLiteralExpression ->
-            ValueSome value.Token.ValueText
-        | :? InterpolatedStringTextSyntax as value -> ValueSome value.TextToken.ValueText
+            ValueSome value.Token
+        | :? InterpolatedStringTextSyntax as value -> ValueSome value.TextToken
         | _ -> ValueNone
 
-    let private matches (values: string array) comparison exact (value: string) =
-        if exact then values |> Array.exists (fun text -> value.Equals(text, comparison))
-        else
-            let options = if comparison = StringComparison.OrdinalIgnoreCase then CompareOptions.OrdinalIgnoreCase else CompareOptions.Ordinal
-            let compare = CultureInfo.InvariantCulture.CompareInfo
-            values |> Array.exists (fun text -> compare.IndexOf(value, text, options) >= 0)
+    let private matches (values: RuleText array) ignoreCase exact (value: ParsedText) =
+        match exact, ignoreCase with
+        | true, false -> values |> Array.exists (fun text -> ParsedText.equals(value, text))
+        | true, true -> values |> Array.exists (fun text -> ParsedText.equals(value, text, StringComparison.OrdinalIgnoreCase))
+        | false, false -> values |> Array.exists (fun text -> ParsedText.contains(value, text))
+        | false, true -> values |> Array.exists (fun text -> ParsedText.containsIgnoreCase(value, text))
 
     let rec private withoutParens (expression: ExpressionSyntax) =
         match expression with
@@ -450,12 +454,12 @@ module SourceRules =
 
                         for node in tree.GetRoot().DescendantNodes() do
                             match rule.Kind with
-                            | Literal(comparison, exact) ->
+                            | Literal(exact, values) ->
                                 match valueOf node with
-                                | ValueSome value ->
-                                    let witnessComparison = if rule.Witness = Some IgnoreCase then StringComparison.OrdinalIgnoreCase else comparison
-                                    if scanWitness && matches rule.Values witnessComparison exact value then witness <- witness + 1
-                                    if inScope && matches rule.Values comparison exact value then matched.Add(at rule.Id path node "" value)
+                                | ValueSome token ->
+                                    let value = ParsedText.ofSyntaxValueText token
+                                    if scanWitness && matches values (rule.Witness = Some IgnoreCase) exact value then witness <- witness + 1
+                                    if inScope && matches values false exact value then matched.Add(at rule.Id path node "" token.ValueText)
                                 | _ -> ()
                             | IssuePath ->
                                 match node with

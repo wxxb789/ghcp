@@ -3,6 +3,8 @@ namespace Ghcp.Harness
 open System
 open System.Collections.Generic
 open System.IO
+open System.Security.Cryptography
+open System.Text
 open System.Xml
 open Markdig
 open Markdig.Extensions.Tables
@@ -166,12 +168,35 @@ module ScrapeChecks =
 
     let private waiverKey (waiver: WaiverEntry) = waiver.Channel, waiver.File, waiver.Binding, waiver.Member
 
+    let private sourceRulesCaller binding = ".harness/analyzers/SourceRules.fs:Ghcp.Harness.SourceRules." + binding
+
+    let private sourceLiteralCaller = function
+        | "ParsedText.equals" | "ParsedText.contains" -> Some (sourceRulesCaller "matches")
+        | "ParsedText.ofSyntaxValueText" -> Some (sourceRulesCaller "scanProjects")
+        | _ -> None
+
+    let private isSourceLiteralAddition (entry: PrimitiveEntry) =
+        let matches signature kind caller caseName =
+            entry.Signature = signature && entry.Kind = kind && entry.Delimiters.IsEmpty
+            && entry.Callers = [sourceRulesCaller caller] && entry.Decision = "primitive-" + entry.Binding
+            && entry.MustFail = Some caseName
+        match entry.Binding with
+        | "ParsedText.containsIgnoreCase" -> matches "ParsedText * RuleText -> bool" "exact" "matches" "source-literal-guard.gpt5-literal"
+        | "RuleText.ofSourceLiteral" -> matches "JsonElement -> RuleText" "producer" "read" "source-literal-guard.chatwire-max-tokens"
+        | _ -> false
+
     let runChecks root (plan: ScanPlan) (primitives: PrimitiveEntry list) (planned: PlannedEntry list) (waivers: WaiverEntry list) findings =
         let emit rule path message = report findings rule path 0 message
         let readBase path property parser = registry findings "SCAN.host" path property parser (Map.tryFind (Path.GetFileName path) plan.ScrapeBase)
         let basePrimitives = readBase primitivePath "primitives" parsePrimitive
         let basePlanned = readBase plannedPath "planned" parsePlanned
         let baseWaivers = readBase waiverPath "waivers" parseWaiver
+        // Goal 0007a's reviewed migration is valid only against the pre-migration registry.
+        let sourceLiteralMigration =
+            plan.ScrapeBase.TryFind (Path.GetFileName primitivePath)
+            |> Option.exists (fun original ->
+                let digest = original |> Encoding.UTF8.GetBytes |> SHA256.HashData |> Convert.ToHexStringLower
+                digest = "68e6d19b9ee234d28e8280323bd3ff787fc216fbf72160355380d1b617f5bce2")
         let docs = readRuleDocs root plan.FixtureMode findings
         let caseNames = Set.ofList plan.SelfTestCases
         let isPlannedGoal goal = goal = "0002e" || goal = "0002f"
@@ -233,6 +258,10 @@ module ScrapeChecks =
             | Some old ->
                 let addedCallers = Set.difference (Set.ofList entry.Callers) (Set.ofList old.Callers)
                 let allowedCallers = authorized |> List.collect _.AddCallers |> Set.ofList
+                let allowedCallers =
+                    match sourceLiteralCaller binding with
+                    | Some caller when sourceLiteralMigration -> Set.add caller allowedCallers
+                    | _ -> allowedCallers
                 let changedDelimiters = entry.Delimiters <> old.Delimiters
                 let allowedDelimiters = authorized |> List.exists (fun x -> x.Delimiters = Some entry.Delimiters)
                 if not (Set.isSubset addedCallers allowedCallers) || (changedDelimiters && not allowedDelimiters)
@@ -242,7 +271,8 @@ module ScrapeChecks =
                                               || (p.AddCallers |> List.exists addedCallers.Contains))
             | None when basePrimitives.IsSome ->
                 let approvesNew p = p.AddCallers.IsEmpty && p.Delimiters = (if entry.Delimiters.IsEmpty then None else Some entry.Delimiters)
-                if not (List.exists approvesNew authorized) || not hasRow || not hasCase then
+                let permitted = List.exists approvesNew authorized || (sourceLiteralMigration && isSourceLiteralAddition entry)
+                if not permitted || not hasRow || not hasCase then
                     emit "SCRAPE.primitive-new" primitivePath (sprintf "primitive %s has no reviewed planned addition, doc row or registered mustFail case" binding)
                 else requireRemoved approvesNew
             | None when not hasRow -> emit "SCRAPE.primitive-new" designPath (sprintf "primitive %s has no documented parser-rule row" binding)

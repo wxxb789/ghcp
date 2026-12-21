@@ -44,7 +44,9 @@ module SelfTestScrape =
     let private gitZCaseName = "scrape.git-z-records"
     let private statusName = "scrape.goal-status-punctuation"
     let private markdigLiteralName = "prim.of-markdig-literal"
-    let primitiveCaseNames = [ mintCase; listCase; gitZCaseName; statusName; markdigLiteralName ]
+    let primitiveCaseNames =
+        [ mintCase; listCase; gitZCaseName; statusName; markdigLiteralName
+          "source-literal-guard.chatwire-max-tokens"; "source-literal-guard.gpt5-literal" ]
 
     let private markdigLiteralCase root =
         let path = makeRoot root
@@ -81,6 +83,15 @@ module StringContains =
                   "string_index.fs", """namespace ScrapeUse
 module StringIndex =
     let f (value: string) = value.IndexOf('x')
+"""
+                  "compare_info.fs", """namespace ScrapeUse
+open System.Globalization
+module TextSearch =
+    let first (value: string) = CultureInfo.InvariantCulture.CompareInfo.IndexOf(value, "x", CompareOptions.Ordinal)
+    let last (info: CompareInfo) (value: string) = info.LastIndexOf(value, "x", CompareOptions.OrdinalIgnoreCase)
+    let prefix (info: CompareInfo) (value: string) = info.IsPrefix(value, "x", CompareOptions.Ordinal)
+    let suffix (info: CompareInfo) (value: string) = info.IsSuffix(value, "x", CompareOptions.OrdinalIgnoreCase)
+    let compare (info: CompareInfo) (value: string) = info.Compare(value, "x", CompareOptions.Ordinal)
 """
                   "string_char_index.fs", """namespace ScrapeUse
 module StringCharIndex =
@@ -204,6 +215,18 @@ module ToLower =
 
         [ for caseName, fileName in cases do
               yield "scrape.use." + caseName, [ "SCRAPE.use" ], lazy (cleanCheck findings.Value && anyRuleFile findings.Value fileName "SCRAPE.use", fileName)
+          yield "scrape.use.compare-info", [ "SCRAPE.use" ], lazy (
+              let uses =
+                  findings.Value
+                  |> List.choose (fun finding ->
+                      if finding.Rule = "SCRAPE.use" && finding.Path = "compare_info.fs" then Some (finding.Line, finding.Message) else None)
+                  |> List.sort
+              let expected =
+                  [ 4, "use of System.Globalization.CompareInfo.IndexOf is not approved"
+                    5, "use of System.Globalization.CompareInfo.LastIndexOf is not approved"
+                    6, "use of System.Globalization.CompareInfo.IsPrefix is not approved"
+                    7, "use of System.Globalization.CompareInfo.IsSuffix is not approved" ]
+              cleanCheck findings.Value && uses = expected, sprintf "%A" uses)
           yield "scrape.use.parser-span", [ "SCRAPE.use" ], lazy (
               let uses =
                   findings.Value
@@ -322,6 +345,7 @@ module ProcGitIndirect =
     {"binding":"PathText.newBogusCase","signature":"unit -> unit","callers":[],"kind":"exact","reason":"probe","decision":"parser-rule-parity","mustFail":"scrape.case-does-not-exist"},
     {"binding":"PathText.newLane","signature":"unit -> unit","callers":[],"kind":"exact","reason":"probe","decision":"parser-rule-parity","mustFail":"scrape.list-format"},
     {"binding":"ParsedText.ofSyntaxValueText","signature":"SyntaxToken -> ParsedText","callers":["manufactured.fs:Ghcp.Harness.LeafProbe.mint"],"kind":"producer","reason":"probe","decision":"parser-rule-parity","mustFail":"probe"},
+    {"binding":"RuleText.ofSourceLiteral","signature":"JsonElement -> RuleText","callers":[".harness/analyzers/SourceRules.fs:Ghcp.Harness.SourceRules.read"],"kind":"producer","reason":"probe","decision":"primitive-RuleText.ofSourceLiteral","mustFail":"source-literal-guard.chatwire-max-tokens"},
     {"binding":"ParsedText.Unsafe.wrap","signature":"string -> ParsedText","callers":[".harness/ParsedText.fs:Ghcp.Harness.Producers::Ghcp.Harness.ParsedText.ofSyntaxValueText","global_spoof.fs:Ghcp.Harness.TrustRules.scan","primitives.fs:Ghcp.Harness.PathText.closure","approved_file.fs:Ghcp.Harness.FileScopeProbe.mint"],"kind":"producer","reason":"probe","decision":"parser-rule-parity","mustFail":"probe"}
   ]
 }"""
@@ -347,6 +371,11 @@ module Producers =
 module UnlistedProducers =
     type ParsedText with
         static member ofSyntaxValueText (symbol: Microsoft.CodeAnalysis.ISymbol) = ParsedText.Unsafe.wrap symbol.Name
+
+[<Struct>]
+type RuleText = private RuleText of string
+module RuleText =
+    let ofSourceLiteral (element: System.Text.Json.JsonElement) : RuleText = RuleText(element.GetString())
 
 type ProcCapture = private { StdoutValue: string }
 module ProcCapture =
@@ -495,6 +524,8 @@ module ReflectionProbe =
           "scrape.primitive-planned", [ "SCRAPE.primitive-planned" ], lazy (expected "SCRAPE.primitive-planned" "planned entry for ParsedText.Unsafe.wrap grows beyond the reviewed base", "same-PR planned file growth")
           "scrape.primitive-new-no-mustfail", [ "SCRAPE.primitive-new" ], lazy (expected "SCRAPE.primitive-new" "primitive PathText.newNoMustFail names no registered mustFail self-test case", "missing mustFail")
           "scrape.primitive-new-lane", [ "SCRAPE.primitive-new" ], lazy (expected "SCRAPE.primitive-new" "primitive PathText.newLane has no reviewed planned addition, doc row or registered mustFail case", "unlisted primitive")
+          "scrape.primitive-source-literal-base", [ "SCRAPE.primitive-new" ], lazy (
+              expected "SCRAPE.primitive-new" "primitive RuleText.ofSourceLiteral has no reviewed planned addition, doc row or registered mustFail case", "the exact 0007a addition is not authorized against another base")
           "scrape.primitive-mustfail-unknown", [ "SCRAPE.primitive-new" ], lazy (expected "SCRAPE.primitive-new" "primitive PathText.newBogusCase names no registered mustFail self-test case", "planned binding names an unregistered mustFail case") ]
 
     let private plannedCase root =

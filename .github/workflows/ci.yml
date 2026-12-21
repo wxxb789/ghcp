@@ -86,7 +86,6 @@ jobs:
           GHCP_CI_CODE_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
         run: dotnet fsi build.fsx gate --group guards --json
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: always()
         with:
           name: self-test
           path: |
@@ -154,6 +153,10 @@ jobs:
         env:
           GHCP_CI_CODE_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
         run: dotnet fsi build.fsx gate --group tests --no-publish
+      - name: Capture filtered test counts
+        env:
+          GHCP_CI_CODE_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: dotnet fsi build.fsx trx-counts --capture --trx artifacts/counts --thresholds docs/evidence/0007a-canonical-ir-chat-translation/count-thresholds.json
       - name: Verify CLI zero-match processes
         run: dotnet fsi build.fsx self-test --filter cli.zero-match-filter
       - name: Verify native test runner exit classification
@@ -174,12 +177,17 @@ jobs:
           if-no-files-found: warn
           retention-days: 7
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: always()
         with:
           name: test-trx-${{ matrix.rid }}-${{ github.run_attempt }}
           path: |
-            artifacts/test-trx/**/*.trx
-            artifacts/test-trx/**/ci-run.json
+            artifacts/test-trx/test/
+            artifacts/test-trx/test-aot/
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: filtered-counts-${{ matrix.rid }}-${{ github.run_attempt }}
+          path: artifacts/counts/
           if-no-files-found: error
           retention-days: 7
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -246,12 +254,11 @@ jobs:
           if-no-files-found: warn
           retention-days: 7
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: always()
         with:
           name: test-trx-${{ github.job }}-${{ github.run_attempt }}
           path: |
-            artifacts/test-trx/**/*.trx
-            artifacts/test-trx/**/ci-run.json
+            artifacts/test-trx/test/
+            artifacts/test-trx/test-aot/
           if-no-files-found: error
           retention-days: 7
 

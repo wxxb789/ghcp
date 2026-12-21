@@ -66,7 +66,7 @@ public sealed partial class GenerativePipelineRunner
             }
             else if (clientProtocol == ClientProtocol.OpenAiResponses)
             {
-                outcome = await ExecuteResponsesAsync(context, lease.Memory, cancellationToken);
+                outcome = await ExecuteResponsesAsync(context, lease, cancellationToken);
             }
             else
             {

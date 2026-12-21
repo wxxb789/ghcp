@@ -10,7 +10,8 @@ namespace Ghcp.CodecTests;
 
 public sealed class AnthropicToChatResponseTests
 {
-    public static IEnumerable<string> NonStreamCases() => AnthropicToChatResponseFixture.Names(stream: false);
+    public static IEnumerable<string> NonStreamCases() =>
+        AnthropicToChatResponseFixture.Names(stream: false).Where(static name => name != AnthropicToChatResponseIdTests.Fixture);
 
     public static IEnumerable<string> AllCases() => AnthropicToChatResponseFixture.AllNames();
 
@@ -23,7 +24,9 @@ public sealed class AnthropicToChatResponseTests
     }
 
     [Test, MethodDataSource(nameof(NonStreamCases)), Timeout(10_000)]
-    public async Task NonStreamMatchesPinnedResponse(string name, CancellationToken ct)
+    public Task NonStreamMatchesPinnedResponse(string name, CancellationToken ct) => AssertNonStreamAsync(name);
+
+    internal static async Task AssertNonStreamAsync(string name)
     {
         using JsonDocument metadataDocument = AnthropicToChatResponseFixture.ReadMetadata(name);
         JsonElement metadata = metadataDocument.RootElement;

@@ -1,12 +1,19 @@
+using System.Buffers;
 using System.Net;
 using System.Net.Http.Headers;
+using System.Net.Sockets;
 using System.Text;
 using System.Text.Json;
 using Ghcp.Features.GenerativePipeline;
+using Ghcp.Features.GhcpConfiguration;
 using Ghcp.Features.WireSelection;
+using Ghcp.Hosting;
 using Ghcp.Kernel.Wire;
 using Ghcp.MockUpstream;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using static Ghcp.HostTests.ResponsesParitySupport;
 
@@ -14,6 +21,66 @@ namespace Ghcp.HostTests;
 
 public sealed class ResponsesParityTests
 {
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    [Timeout(10_000)]
+    public async Task LargeUnchangedBodyReachesLoopbackUpstreamOverHttp11(bool withBom, CancellationToken ct)
+    {
+        var received = new TaskCompletionSource<(string Protocol, byte[] Body)>(TaskCreationOptions.RunContinuationsAsynchronously);
+        await using WebApplication upstream = MockUpstreamApplication.Create(new MockUpstreamOptions
+        {
+            Port = 0,
+            ScenariosDirectory = HostFixture.ScenariosDirectory(),
+        }, configureBuilder: null);
+        upstream.Use(async (context, next) =>
+        {
+            if (context.Request.Path != MockEndpointMap.ResponsesPath)
+            {
+                await next(context);
+                return;
+            }
+
+            using var body = new MemoryStream();
+            await context.Request.Body.CopyToAsync(body, context.RequestAborted);
+            received.SetResult((context.Request.Protocol, body.ToArray()));
+            context.Response.ContentType = "application/json";
+            await context.Response.Body.WriteAsync(MockEndpointMap.ResponsesNonStreamBody, context.RequestAborted);
+        });
+        await upstream.StartAsync(ct);
+
+        await using WebApplication app = await GhcpApplication.CreateAsync(new GhcpRuntimeOptions
+        {
+            GitHubToken = MockCredentials.GitHubToken,
+            GitHubApiBaseUrl = new Uri(upstream.Urls.Single()),
+            ConfigureSocketsHandler = handler => OutboundGuard.Configure(handler, static socket => new PinningNetworkStream(socket)),
+        }, builder => builder.WebHost.UseTestServer(), ct);
+        await app.StartAsync(ct);
+        using HttpClient client = app.GetTestClient();
+
+        // Already shaped; the large body exceeds the client's small-write buffer.
+        byte[] expected = Encoding.UTF8.GetBytes($$"""{"model": "gpt-4.1", "store": false, "input": "{{new string('x', 256 * 1024)}}"}""");
+        byte[] requestBody = withBom ? [0xEF, 0xBB, 0xBF, .. expected] : expected;
+        using var content = new ByteArrayContent(requestBody);
+        content.Headers.ContentType = new MediaTypeHeaderValue("application/json");
+        using HttpResponseMessage response = await client.PostAsync("/v1/responses", content, ct);
+
+        await Assert.That(response.StatusCode).IsEqualTo(HttpStatusCode.OK);
+        (string protocol, byte[] capturedBody) = await received.Task.WaitAsync(ct);
+        await Assert.That(protocol).IsEqualTo("HTTP/1.1");
+        await Assert.That(capturedBody.AsSpan().SequenceEqual(expected)).IsTrue();
+    }
+
+    private sealed class PinningNetworkStream(Socket socket) : NetworkStream(socket, ownsSocket: true)
+    {
+        public override async ValueTask WriteAsync(ReadOnlyMemory<byte> buffer, CancellationToken cancellationToken = default)
+        {
+            // Loopback can complete synchronously; enforce the same pinning requirement as a pending send.
+            using MemoryHandle pin = buffer.Pin();
+            await base.WriteAsync(buffer, cancellationToken);
+        }
+    }
+
     [Test, Timeout(10_000)]
     public async Task S7StreamMatchesOracleAndUpstreamCapture(CancellationToken ct)
     {

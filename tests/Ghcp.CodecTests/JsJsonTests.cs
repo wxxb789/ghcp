@@ -7,12 +7,17 @@ namespace Ghcp.CodecTests;
 
 public sealed class JsJsonTests
 {
-    public static IEnumerable<int> NumberRows() => Rows("numbers.oracle.json", minimum: 60);
+    public static IEnumerable<int> NumberRows() => NumberRows(useCutoverCases: false);
+
+    internal static IEnumerable<int> NumberRows(bool useCutoverCases) => Rows("numbers.oracle.json", minimum: 60,
+        row => (row.GetProperty("input").GetString() is "1e21" or "1.0000000000000000e+20") == useCutoverCases);
 
     public static IEnumerable<int> ValueRows() => Rows("keys.oracle.json", minimum: 10);
 
     [Test, MethodDataSource(nameof(NumberRows)), Timeout(10_000)]
-    public async Task NumberMatchesOracle(int index, CancellationToken ct)
+    public Task NumberMatchesOracle(int index, CancellationToken ct) => AssertNumberAsync(index);
+
+    internal static async Task AssertNumberAsync(int index)
     {
         using JsonDocument document = ReadFixture("numbers.oracle.json");
         JsonElement row = document.RootElement[index];
@@ -93,7 +98,7 @@ public sealed class JsJsonTests
         return reader.GetDouble();
     }
 
-    private static IEnumerable<int> Rows(string name, int minimum)
+    private static IEnumerable<int> Rows(string name, int minimum, Predicate<JsonElement>? select = null)
     {
         using JsonDocument document = ReadFixture(name);
         int count = document.RootElement.GetArrayLength();
@@ -102,7 +107,13 @@ public sealed class JsJsonTests
             throw new InvalidDataException($"{name} contains {count} oracle rows; expected at least {minimum}.");
         }
 
-        return Enumerable.Range(0, count);
+        for (int index = 0; index < count; index++)
+        {
+            if (select is null || select(document.RootElement[index]))
+            {
+                yield return index;
+            }
+        }
     }
 
     private static JsonDocument ReadFixture(string name) =>

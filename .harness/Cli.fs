@@ -33,6 +33,7 @@ module Cli =
         | EvidenceClausesCommand of trxDirectory: string
         | VerifyEvidenceClausesCommand
         | TrxCountsCommand of trxDirectory: string * thresholdsPath: string * outputPath: string
+        | CaptureTrxCountsCommand of trxDirectory: string * thresholdsPath: string
         | ScanHostCommand of json: string option
         | ScrapeBaselineCommand
         | ScanParityCommand of oldPath: string * newPath: string * reconciliation: string option * oldRoot: string option * json: string option
@@ -63,6 +64,7 @@ module Cli =
         writer.WriteLine "  dotnet fsi build.fsx -- self-test --list-expected | source-literal-guard [--write-unions]"
         writer.WriteLine "  dotnet fsi build.fsx -- oracle-regen --check | evidence-clauses (--trx <dir> | --verify)"
         writer.WriteLine "  dotnet fsi build.fsx -- trx-counts --trx <dir> --thresholds <path> --out <path>"
+        writer.WriteLine "  dotnet fsi build.fsx -- trx-counts --capture --trx <dir> --thresholds <path> (tier-1 CI only)"
         writer.WriteLine "  dotnet fsi build.fsx -- bench macro [--scenario S1] [--target ghcp,direct] [--concurrency 1] [--requests N] [--warmup N] [--repetitions N] [--no-publish]"
         writer.WriteLine "  dotnet fsi build.fsx -- bench micro [--filter <glob>] [--job dry|short|default]"
         writer.WriteLine "  dotnet fsi build.fsx -- bench compare <before.json> <after.json>"
@@ -194,11 +196,12 @@ module Cli =
         options None None false arguments
 
     let private parseTrxCounts arguments =
-        parseOptions [ [ "--trx" ], true; [ "--thresholds" ], true; [ "--out" ], true ] arguments
+        parseOptions [ [ "--trx" ], true; [ "--thresholds" ], true; [ "--out" ], true; [ "--capture" ], false ] arguments
         |> Result.bind (fun values ->
-            match find "--trx" values, find "--thresholds" values, find "--out" values with
-            | Some directory, Some thresholds, Some output -> Ok(TrxCountsCommand(directory, thresholds, output))
-            | _ -> Error "trx-counts requires --trx <dir>, --thresholds <path> and --out <path>")
+            match find "--trx" values, find "--thresholds" values, find "--out" values, flag "--capture" values with
+            | Some directory, Some thresholds, Some output, false -> Ok(TrxCountsCommand(directory, thresholds, output))
+            | Some directory, Some thresholds, None, true -> Ok(CaptureTrxCountsCommand(directory, thresholds))
+            | _ -> Error "trx-counts requires --trx <dir>, --thresholds <path> and either --out <path> or --capture")
 
     let private parseBenchMacro (arguments: string list) : Result<Command, string> =
         let specs =
@@ -645,7 +648,8 @@ module Cli =
         | OracleRegenCommand -> OracleRegen.run root [| "--check" |]
         | EvidenceClausesCommand directory -> EvidenceClauses.run root directory
         | VerifyEvidenceClausesCommand -> EvidenceClauses.verify root
-        | TrxCountsCommand(directory, thresholds, output) -> TrxCounters.run directory thresholds output
+        | TrxCountsCommand(directory, thresholds, output) -> TrxCounters.run root directory thresholds output
+        | CaptureTrxCountsCommand(directory, thresholds) -> TrxCounters.capture root directory thresholds TestEgress.checkSuiteReport
         | ScanHostCommand jsonPath -> runScanHost root jsonPath
         | ScrapeBaselineCommand -> AnalyzerHost.scrapeBaseline root
         | ScanParityCommand(oldPath, newPath, reconciliation, oldRoot, jsonPath) ->

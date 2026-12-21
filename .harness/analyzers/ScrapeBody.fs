@@ -61,12 +61,14 @@ module ScrapeBody =
         | Value m -> values.Contains m
         | _ -> false
 
-    let private ordinalComparison expr =
+    let private comparisonIs (expected: StringComparison) expr =
         match expr with
-        | Const((:? int as comparison), t) when typeName t = "System.StringComparison" ->
-            comparison = int StringComparison.Ordinal || comparison = int StringComparison.OrdinalIgnoreCase
-        | ILFieldGet(None, t, field) -> typeName t = "System.StringComparison" && (field = "Ordinal" || field = "OrdinalIgnoreCase")
+        | Const((:? int as comparison), t) -> typeName t = "System.StringComparison" && comparison = int expected
+        | ILFieldGet(None, t, field) -> typeName t = "System.StringComparison" && field = string expected
         | _ -> false
+
+    let private ordinalComparison expr =
+        comparisonIs StringComparison.Ordinal expr || comparisonIs StringComparison.OrdinalIgnoreCase expr
 
     type private Flow = Independent | Piece | Pieces | PathPieces
 
@@ -102,6 +104,7 @@ module ScrapeBody =
             "ParsedText.ofCapturedLine", set [ "ProcCapture.get_Stdout" ]
             "ParsedText.ofSyntaxValueText", set [ "Microsoft.CodeAnalysis.SyntaxToken.get_ValueText"; "Microsoft.CodeAnalysis.ISymbol.get_Name"; "ParsedText.Unsafe.wrap" ]
             "ParsedText.ofMarkdigLiteral", set [ "ParsedText.Unsafe.wrap" ]
+            "RuleText.ofSourceLiteral", set [ "System.Text.Json.JsonElement.GetString" ]
             "ParsedText.ofYamlScalar", set [ "YamlDotNet.RepresentationModel.YamlScalarNode.get_Value"; "ParsedText.Unsafe.wrap" ] ]
 
     let private analyzePrimitive context (entry: PrimitiveEntry) (body: FSharpExpr) =
@@ -209,11 +212,16 @@ module ScrapeBody =
                             calls getter "System.Reflection.AssemblyName" "get_Name" && fromParameter identity
                         | _ -> false)
                 let typedLexical =
-                    owner = "System.String" &&
-                    ((isNamed "StartsWith" && entry.Binding = "ParsedText.startsWith")
-                     || (isNamed "Contains" && entry.Binding = "ParsedText.contains"))
+                    owner = "System.String"
+                    && (match args with
+                        | [operand; comparison] when isRuleOperand ruleOperands operand ->
+                            match entry.Binding with
+                            | "ParsedText.startsWith" -> isNamed "StartsWith" && ordinalComparison comparison
+                            | "ParsedText.contains" -> isNamed "Contains" && comparisonIs StringComparison.Ordinal comparison
+                            | "ParsedText.containsIgnoreCase" -> isNamed "Contains" && comparisonIs StringComparison.OrdinalIgnoreCase comparison
+                            | _ -> false
+                        | _ -> false)
                     && (receiver |> Option.exists (fun input -> rawParsedInput input || assemblyNameInput input))
-                    && (match args with [operand; comparison] -> isRuleOperand ruleOperands operand && ordinalComparison comparison | _ -> false)
                 let typedRaw = receiver |> Option.exists rawParsedInput
                 let failureFormat = entry.Binding = "LineText.single" && core &&
                                     (owner = "Microsoft.FSharp.Core.PrintfFormat`4" || owner = "Microsoft.FSharp.Core.PrintfFormat`5")
@@ -275,7 +283,8 @@ module ScrapeBody =
                 else
                     let typedAccessor = binding = "ParsedText.get_Raw"
                                         && (entry.Binding = "ParsedText.equals" || entry.Binding = "ParsedText.startsWith"
-                                            || entry.Binding = "ParsedText.contains" || entry.Binding = "ParsedText.tokens")
+                                            || entry.Binding = "ParsedText.contains" || entry.Binding = "ParsedText.containsIgnoreCase"
+                                            || entry.Binding = "ParsedText.tokens")
                     let wholeTruncate = entry.Binding = "Display.truncate" && isArrayOrList && isNamed "Truncate"
                     let typedListConversion = transparent && isNamed "ToList"
                                               && (entry.Binding = "ParsedText.tokens" || entry.Binding = "ParsedText.ofCapturedLine" || entry.Binding = "GitZ.records")
@@ -320,6 +329,10 @@ module ScrapeBody =
             | Call(None, m, _, _, [func; arg]) when m.Assembly.SimpleName = "FSharp.Core" && named m "op_PipeLeft" -> passFunction (visit arg) func
             | Application(fn, _, [arg]) -> passFunction (visit arg) fn
             | NewUnionCase(t, _, [piece]) when entry.Binding = "SquashTitle.parse" && typeName t = "Microsoft.FSharp.Core.FSharpOption`1" -> visit piece
+            | NewUnionCase(t, _, [leaf]) when entry.Binding = "RuleText.ofSourceLiteral" && typeName t = "Ghcp.Harness.RuleText" ->
+                match definition leaf with
+                | Call(Some node, getter, _, _, []) when fromParameter node && calls getter "System.Text.Json.JsonElement" "GetString" -> Independent
+                | _ -> fail expr "rule text must come from the declared JSON string parameter"; Independent
             | Const((:? string as value), _) when entry.Kind = "producer" && value <> ""
                                                   && not (List.contains value entry.Delimiters)
                                                   && (entry.Binding <> "ParsedText.ofHeaderValue" || value <> ", ") ->
@@ -427,6 +440,13 @@ module ScrapeBody =
                commit; head; Literal "--"; Literal "."; Literal ":(top,exclude,glob)goals/0007a-canonical-ir-chat-translation.m[d]"
                Literal ":(top,exclude,glob)docs/design.m[d]"; Literal ":(top,exclude,glob).harness/evidence-frozen.tx[t]"
                Literal ":(top,exclude,glob)docs/evidence/**"] -> evidencePaths && context.CurrentBinding = "EvidenceClauses.requireEvidencePaths" && operand commit && operand head
+            | [Literal "diff"; Literal "--quiet"; Literal "--no-renames"; Literal "--ignore-submodules=none"; Literal "--end-of-options"; commit
+               Literal "--"; Literal ":(top,literal)docs/evidence/0007a-canonical-ir-chat-translation/clauses.json"
+               Literal ":(top,literal)docs/evidence/0007a-canonical-ir-chat-translation/selftest-expected.json"]
+            | [Literal "diff"; Literal "--quiet"; Literal "--no-renames"; Literal "--ignore-submodules=none"; Literal "--end-of-options"; commit; Literal "HEAD"
+               Literal "--"; Literal ":(top,literal)docs/evidence/0007a-canonical-ir-chat-translation/clauses.json"
+               Literal ":(top,literal)docs/evidence/0007a-canonical-ir-chat-translation/selftest-expected.json"] ->
+                evidencePaths && context.CurrentBinding = "EvidenceClauses.requireCodePlans" && operand commit
             | [Literal "init"; Literal "-q"; Literal "-b"; Literal "main"]
             | [Literal "add"; Literal "-A"]
             | [Literal "switch"; Literal "--orphan"; Literal "unrelated"]
@@ -599,6 +619,8 @@ module ScrapeBody =
             | "Ghcp.Harness.RuleTableEntry", "RuleTable.entry" -> true
             | "Ghcp.Harness.ParsedText", binding ->
                 context.Primitives.TryFind binding |> Option.exists (fun entry -> entry.Kind = "producer")
+            | "Ghcp.Harness.RuleText", "RuleText.ofSourceLiteral" ->
+                context.Primitives.TryFind "RuleText.ofSourceLiteral" |> Option.exists (fun entry -> entry.Kind = "producer")
             | "Ghcp.Harness.RuleText", "RuleText.ofRuleTable"
             | "Ghcp.Harness.SecretValue", "SecretValue.ofPlantedFixture" -> true
             | _ -> false

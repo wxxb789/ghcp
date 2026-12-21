@@ -1,3 +1,4 @@
+using System.Security.Cryptography;
 using System.Text.Json;
 
 namespace Ghcp.CodecTests;
@@ -98,8 +99,10 @@ public sealed class EvidenceClausesTests
         using JsonDocument check = LoadJson(checkPath);
         string commit = check.RootElement.GetProperty("commit").GetString()!;
         long runId = check.RootElement.GetProperty("runId").GetInt64();
+        long runAttempt = check.RootElement.GetProperty("runAttempt").GetInt64();
         await Assert.That(commit.Length == 40 && commit.All(c => c is >= '0' and <= '9' or >= 'a' and <= 'f')).IsTrue();
         await Assert.That(runId > 0).IsTrue();
+        await Assert.That(runAttempt > 0).IsTrue();
 
         HashSet<(string Clause, string Test)> checkedTests = [];
         foreach (JsonElement entry in check.RootElement.GetProperty("entries").EnumerateArray())
@@ -110,12 +113,32 @@ public sealed class EvidenceClausesTests
 
         await Assert.That(string.Join(",", mappedTests.Except(checkedTests).Order())).IsEqualTo("");
         await Assert.That(string.Join(",", checkedTests.Except(mappedTests).Order())).IsEqualTo("");
+
+        HashSet<(string Clause, string Command)> checkedCommands = [];
+        foreach (JsonElement entry in check.RootElement.GetProperty("commands").EnumerateArray())
+        {
+            await Assert.That(entry.EnumerateObject().Count()).IsEqualTo(2);
+            await Assert.That(checkedCommands.Add((entry.GetProperty("clause").GetString()!, entry.GetProperty("command").GetString()!))).IsTrue();
+        }
+
+        await Assert.That(string.Join(",", mappedCommands.Except(checkedCommands).Order())).IsEqualTo("");
+        await Assert.That(string.Join(",", checkedCommands.Except(mappedCommands).Order())).IsEqualTo("");
+
+        using JsonDocument selfTestOrigin = LoadJson(Path.Combine(evidence, "selftest.ci-run.json"));
+        JsonElement origin = selfTestOrigin.RootElement;
+        await Assert.That(origin.GetProperty("commit").GetString()).IsEqualTo(commit);
+        await Assert.That(origin.GetProperty("runId").GetInt64()).IsEqualTo(runId);
+        await Assert.That(origin.GetProperty("runAttempt").GetInt64()).IsEqualTo(runAttempt);
+        await Assert.That(origin.GetProperty("job").GetString()).IsEqualTo("guards");
+        await Assert.That(origin.GetProperty("suite").GetString()).IsEqualTo("self-test");
+        using FileStream selfTest = File.OpenRead(Path.Combine(evidence, "selftest.json"));
+        await Assert.That(origin.GetProperty("sha256").GetString()).IsEqualTo(Convert.ToHexStringLower(SHA256.HashData(selfTest)));
     }
 
     private static JsonDocument LoadJson(string path)
     {
         using FileStream stream = File.OpenRead(path);
-        return JsonDocument.Parse(stream);
+        return JsonDocument.Parse(stream, new JsonDocumentOptions { AllowDuplicateProperties = false });
     }
 
     private static string RepositoryRoot()
