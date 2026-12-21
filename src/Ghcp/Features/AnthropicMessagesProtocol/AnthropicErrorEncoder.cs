@@ -9,6 +9,8 @@ public static class AnthropicErrorEncoder
 {
     public const string ErrorContentType = "application/json;charset=utf-8";
 
+    private const int UpstreamBodyMaxDepth = 1024;
+
     public static byte[] Encode(ProxyError error)
     {
         ArgumentNullException.ThrowIfNull(error);
@@ -51,7 +53,7 @@ public static class AnthropicErrorEncoder
     {
         try
         {
-            using JsonDocument document = JsonDocument.Parse(body);
+            using JsonDocument document = JsonDocument.Parse(body, new JsonDocumentOptions { MaxDepth = UpstreamBodyMaxDepth });
             JsonElement root = document.RootElement;
             if (root.ValueKind != JsonValueKind.Object)
             {
@@ -64,7 +66,7 @@ public static class AnthropicErrorEncoder
             }
 
             var buffer = new ArrayBufferWriter<byte>(body.Length + 32);
-            using (var writer = new Utf8JsonWriter(buffer))
+            using (var writer = new Utf8JsonWriter(buffer, new JsonWriterOptions { MaxDepth = UpstreamBodyMaxDepth }))
             {
                 writer.WriteStartObject();
                 writer.WriteString("type", "error");

@@ -1,7 +1,9 @@
+using System.Net;
 using System.Text;
 using System.Text.Json;
 using Ghcp.Features.AnthropicMessagesProtocol;
 using Ghcp.Features.OpenAiChatProtocol;
+using Ghcp.Features.UpstreamDispatch;
 using Ghcp.Kernel.ErrorDialect;
 using Ghcp.Kernel.ProxyErrors;
 using Microsoft.AspNetCore.Http;
@@ -19,7 +21,8 @@ public sealed class ErrorDialectTests
         yield return ("not-found", ProxyErrorKind.NotFound, 404, "not_found_error");
         yield return ("queue-full", ProxyErrorKind.QueueFull, 429, "overloaded_error");
         yield return ("timeout", ProxyErrorKind.Timeout, 504, "timeout_error");
-        yield return ("translation-failure", ProxyErrorKind.TranslationFailure, 502, "translation_error");
+        yield return ("translation-failure-request", ProxyErrorKind.TranslationFailure, 400, "translation_error");
+        yield return ("translation-failure-response", ProxyErrorKind.TranslationFailure, 502, "error");
         yield return ("upstream-429", ProxyErrorKind.UpstreamError, 429, "rate_limit_error");
         yield return ("upstream-529", ProxyErrorKind.UpstreamError, 529, "overloaded_error");
         yield return ("upstream-other", ProxyErrorKind.UpstreamError, 500, "upstream_error");
@@ -104,6 +107,19 @@ public sealed class ErrorDialectTests
     }
 
     [Test, Timeout(10_000)]
+    public async Task TranslationFailureResponseOmitsCodeAndParam(CancellationToken ct)
+    {
+        var error = new ProxyError(ProxyErrorKind.TranslationFailure, 502, "Invalid upstream tool arguments for tool \"x\"");
+        using JsonDocument encoded = JsonDocument.Parse(AnthropicErrorEncoder.Encode(error));
+        JsonElement payload = encoded.RootElement.GetProperty("error");
+        await Assert.That(payload.GetProperty("type").GetString()).IsEqualTo("error");
+        await Assert.That(payload.GetProperty("message").GetString()).IsEqualTo("Invalid upstream tool arguments for tool \"x\"");
+        await Assert.That(payload.TryGetProperty("code", out _)).IsFalse();
+        await Assert.That(payload.TryGetProperty("param", out _)).IsFalse();
+        await Assert.That(ct.IsCancellationRequested).IsFalse();
+    }
+
+    [Test, Timeout(10_000)]
     public async Task OpenAIEncoderPassesUpstreamBodyThroughVerbatim(CancellationToken ct)
     {
         byte[] upstream = Encoding.UTF8.GetBytes("""{"error":{"message":"raw","type":"rate_limit_error"}}""");
@@ -132,6 +148,52 @@ public sealed class ErrorDialectTests
         await Assert.That(encoded.RootElement.GetProperty("type").GetString()).IsEqualTo("error");
         await Assert.That(encoded.RootElement.GetProperty("error").GetProperty("message").GetString()).IsEqualTo("busy");
         await Assert.That(ct.IsCancellationRequested).IsFalse();
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task AnthropicResponsePreservesStructuredUpstreamErrorArray(CancellationToken ct)
+    {
+        const string upstream = """{"error":[{"message":"busy","code":42},null],"request_id":"upstream"}""";
+        using var response = new HttpResponseMessage(HttpStatusCode.TooManyRequests)
+        {
+            Content = new StringContent(upstream, Encoding.UTF8, "application/json"),
+        };
+        response.Headers.RetryAfter = new System.Net.Http.Headers.RetryConditionHeaderValue(TimeSpan.FromSeconds(7));
+        UpstreamFailureException failure = await UpstreamFailureException.FromResponseAsync("upstream failed", response, ct);
+        await Assert.That(failure.Body).IsEqualTo(upstream);
+
+        var context = new DefaultHttpContext { RequestAborted = ct };
+        using var output = new MemoryStream();
+        context.Response.Body = output;
+        await AnthropicErrorEncoder.WriteAsync(context, ProxyErrorMapping.Map(failure)!);
+
+        await Assert.That(context.Response.StatusCode).IsEqualTo(429);
+        await Assert.That(context.Response.Headers["retry-after"].ToString()).IsEqualTo("7");
+        await Assert.That(Encoding.UTF8.GetString(output.ToArray())).IsEqualTo(
+            """{"type":"error","error":[{"message":"busy","code":42},null],"request_id":"upstream"}""");
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task AnthropicEncoderPreservesUpstreamErrorAtCanonicalDepthLimit(CancellationToken ct)
+    {
+        const int maxDepth = 1024;
+        // Account for the root and error objects so the innermost array is at the depth limit.
+        string details = new string('[', maxDepth - 2) + "\"leaf\"" + new string(']', maxDepth - 2);
+        string upstream = """{"error":{"message":"busy","details":""" + details + "}}";
+        using var response = new HttpResponseMessage(HttpStatusCode.BadGateway)
+        {
+            Content = new StringContent(upstream, Encoding.UTF8, "application/json"),
+        };
+        UpstreamFailureException failure = await UpstreamFailureException.FromResponseAsync("upstream failed", response, ct);
+        await Assert.That(failure.Body).IsEqualTo(upstream);
+
+        byte[] encoded = AnthropicErrorEncoder.Encode(ProxyErrorMapping.Map(failure)!);
+        using JsonDocument document = JsonDocument.Parse(encoded, new JsonDocumentOptions { MaxDepth = maxDepth });
+        JsonElement root = document.RootElement;
+        JsonElement error = root.GetProperty("error");
+        await Assert.That(root.GetProperty("type").GetString()).IsEqualTo("error");
+        await Assert.That(error.GetProperty("message").GetString()).IsEqualTo("busy");
+        await Assert.That(error.GetProperty("details").GetRawText()).IsEqualTo(details);
     }
 
     [Test, Timeout(10_000)]

@@ -1,0 +1,25 @@
+{
+  "model": "claude-sonnet-5",
+  "messages": [
+    {
+      "role": "user",
+      "content": "continue"
+    }
+  ],
+  "max_tokens": 32,
+  "tools": [
+    {
+      "type": "function",
+      "function": {
+        "name": "lookup",
+        "description": "fixture function",
+        "parameters": {
+          "type": "object"
+        }
+      },
+      "copilot_cache_control": {
+        "type": "ephemeral"
+      }
+    }
+  ]
+}

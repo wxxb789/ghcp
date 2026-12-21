@@ -34,8 +34,12 @@ public sealed class CopilotChatWireRequestTests
         }
     }
 
-    [Test, MethodDataSource(nameof(CaseNames)), Timeout(10_000)]
-    public async Task RequestFixtureMatchesOracle(string caseName, CancellationToken ct)
+    public static IEnumerable<string> PassthroughCases() => CaseNames().Except(ChatRequestShapingTests.ChatCases());
+
+    [Test, MethodDataSource(nameof(PassthroughCases)), Timeout(10_000)]
+    public Task RequestFixtureMatchesOracle(string caseName, CancellationToken ct) => AssertRequestFixtureAsync(caseName, ct);
+
+    internal static async Task AssertRequestFixtureAsync(string caseName, CancellationToken ct)
     {
         string directory = FixtureJson.FixtureDirectory("CopilotChatWire");
         byte[] requestBody = await File.ReadAllBytesAsync(Path.Combine(directory, caseName + ".in.json"), ct);

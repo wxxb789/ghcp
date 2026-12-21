@@ -4,10 +4,10 @@ using System.Text.Json;
 using Ghcp.Features.AnthropicMessagesProtocol;
 using Ghcp.Features.CopilotMessagesWire;
 using Ghcp.Features.CopilotRequestHeaders;
-using Ghcp.Features.GenerativePipeline;
 using Ghcp.Features.ModelCatalog;
 using Ghcp.Features.ModelResolution;
 using Ghcp.Features.UpstreamDispatch;
+using Ghcp.Features.WireSelection;
 using Ghcp.Kernel.JsonRewrite;
 
 namespace Ghcp.CodecTests;
@@ -90,11 +90,10 @@ public sealed class MessagesLegacyUpgradeTests
         await Assert.That(result.Error).IsNull();
         ModelResolver resolver = await CreateResolverAsync();
         ModelResolutionResult resolution = resolver.Resolve(result.Facts!.Model, ModelResolutionScope.Messages);
-        var decision = PassthroughDecision.Decide(
+        WireSelection decision = WireSelector.Select(
             Ghcp.Kernel.Wire.ClientProtocol.AnthropicMessages,
-            [Ghcp.Kernel.Wire.UpstreamWire.CopilotMessages],
             result.Facts.GenericFacts,
-            resolution);
+            new ModelProfile(resolution.Model, resolution.Reason));
         await Assert.That(decision.Rejection).IsNotNull();
         await Assert.That(decision.Rejection!.HttpStatus).IsEqualTo(400);
         await Assert.That(decision.Rejection.Param).IsEqualTo("output_config.format");
@@ -123,11 +122,10 @@ public sealed class MessagesLegacyUpgradeTests
         await Assert.That(result.Error).IsNull();
         ModelResolver resolver = await CreateResolverAsync();
         ModelResolutionResult resolution = resolver.Resolve(result.Facts!.Model, ModelResolutionScope.Messages);
-        var decision = PassthroughDecision.Decide(
+        WireSelection decision = WireSelector.Select(
             Ghcp.Kernel.Wire.ClientProtocol.AnthropicMessages,
-            [Ghcp.Kernel.Wire.UpstreamWire.CopilotMessages],
             result.Facts.GenericFacts,
-            resolution);
+            new ModelProfile(resolution.Model, resolution.Reason));
         await Assert.That(decision.Rejection).IsNotNull();
         await Assert.That(decision.Rejection!.HttpStatus).IsEqualTo(400);
         await Assert.That(decision.Rejection.Param).IsEqualTo("output_config.format");

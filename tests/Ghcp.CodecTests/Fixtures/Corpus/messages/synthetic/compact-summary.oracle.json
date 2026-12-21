@@ -1,0 +1,19 @@
+{
+  "model": "claude-sonnet-5",
+  "messages": [
+    {
+      "role": "user",
+      "content": [
+        {
+          "type": "text",
+          "text": "The prior conversation was compacted."
+        },
+        {
+          "type": "text",
+          "text": "Resume with the latest step."
+        }
+      ]
+    }
+  ],
+  "max_tokens": 32
+}

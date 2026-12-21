@@ -1,0 +1,281 @@
+commit: e5e2301a973bd87ecff568f962ac397240447336
+command: dotnet test --project tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-restore --no-artifact-post-processing -- --treenode-filter "/*/Ghcp.CodecTests/ChatRequestShapingTests/*" --output detailed --show-test-results all --progress off
+mutation: src/Ghcp/Features/CopilotChatWire/CopilotChatRequestEncoder.cs:48
+-             hasImage |= WriteMessage(writer, messages[index], checkpoints.OnMessage(index), effects);
++             hasImage |= WriteMessage(writer, messages[index], checkpoints.OnMessage(index - 1), effects);
+Running tests from Q:\.tools\.temp\g7a-evidence-0poo4ltt\codec\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ChatPassthroughMatchesOracle(sys-null) (261ms)
+  from Q:\.tools\.temp\g7a-evidence-0poo4ltt\codec\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ChatPassthroughMatchesOracle(budget-only-null-effort) (261ms)
+  from Q:\.tools\.temp\g7a-evidence-0poo4ltt\codec\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ChatPassthroughMatchesOracle(agent-turns) (261ms)
+  from Q:\.tools\.temp\g7a-evidence-0poo4ltt\codec\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+failed MessagesTranslationMatchesOracle(cache-and-citations) (187ms)
+  [Test Failure] AssertionException: Expected to be true, because cache-and-citations: actual {"model":"claude-sonnet-5","messages":[{"role":"system","content":[{"type":"text","text":"first system"},{"type":"text","text":"second system"}]},{"role":"system","content":"late system","copilot_cache_control":{"type":"ephemeral"}},{"role":"assistant","content":"reply"},{"role":"user","content":"question","copilot_cache_control":{"type":"ephemeral"}}],"max_completion_tokens":32,"tools":[{"type":"function","function":{"name":"lookup","description":"fixture lookup","parameters":{"type":"object"}}},{"type":"function","function":{"name":"second","description":"fixture lookup","parameters":{"type":"object"}},"copilot_cache_control":{"type":"ephemeral"}}]}; expected {
+  "model": "claude-sonnet-5",
+  "messages": [
+    {
+      "role": "system",
+      "content": [
+        {
+          "type": "text",
+          "text": "first system"
+        },
+        {
+          "type": "text",
+          "text": "second system"
+        }
+      ],
+      "copilot_cache_control": {
+        "type": "ephemeral"
+      }
+    },
+    {
+      "role": "system",
+      "content": "late system"
+    },
+    {
+      "role": "assistant",
+      "content": "reply",
+      "copilot_cache_control": {
+        "type": "ephemeral"
+      }
+    },
+    {
+      "role": "user",
+      "content": "question"
+    }
+  ],
+  "tools": [
+    {
+      "type": "function",
+      "function": {
+        "name": "lookup",
+        "description": "fixture lookup",
+        "parameters": {
+          "type": "object"
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "second",
+        "description": "fixture lookup",
+        "parameters": {
+          "type": "object"
+        }
+      },
+      "copilot_cache_control": {
+        "type": "ephemeral"
+      }
+    }
+  ],
+  "max_completion_tokens": 32
+}
+but found False
+
+at Assert.That(FixtureJson.CanonicalEqual(result.RootElement, fixture.RootElement)).IsTrue().Because("cache-and-citations: actual {"model":"claude-sonnet-5","messages":[{"role":"system","content":[{"type":"text","text":"first system"},{"type":"text","text":"second system"}]},{"role":"system","content":"late system","copilot_cache_control":{"type":"ephemeral"}},{"role":"assistant","content":"reply"},{"role":"user","content":"question","copilot_cache_control":{"type":"ephemeral"}}],"max_completion_tokens":32,"tools":[{"type":"function","function":{"name":"lookup","description":"fixture lookup","parameters":{"type":"object"}}},{"type":"function","function":{"name":"second","description":"fixture lookup","parameters":{"type":"object"}},"copilot_cache_control":{"type":"ephemeral"}}]}; expected {
+  "model": "claude-sonnet-5",
+  "messages": [
+    {
+      "role": "system",
+      "content": [
+        {
+          "type": "text",
+          "text": "first system"
+        },
+        {
+          "type": "text",
+          "text": "second system"
+        }
+      ],
+      "copilot_cache_control": {
+        "type": "ephemeral"
+      }
+    },
+    {
+      "role": "system",
+      "content": "late system"
+    },
+    {
+      "role": "assistant",
+      "content": "reply",
+      "copilot_cache_control": {
+        "type": "ephemeral"
+      }
+    },
+    {
+      "role": "user",
+      "content": "question"
+    }
+  ],
+  "tools": [
+    {
+      "type": "function",
+      "function": {
+        "name": "lookup",
+        "description": "fixture lookup",
+        "parameters": {
+          "type": "object"
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "second",
+        "description": "fixture lookup",
+        "parameters": {
+          "type": "object"
+        }
+      },
+      "copilot_cache_control": {
+        "type": "ephemeral"
+      }
+    }
+  ],
+  "max_completion_tokens": 32
+}")
+  from Q:\.tools\.temp\g7a-evidence-0poo4ltt\codec\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be true, because cache-and-citations: actual {"model":"claude-sonnet-5","messages":[{"role":"system","content":[{"type":"text","text":"first system"},{"type":"text","text":"second system"}]},{"role":"system","content":"late system","copilot_cache_control":{"type":"ephemeral"}},{"role":"assistant","content":"reply"},{"role":"user","content":"question","copilot_cache_control":{"type":"ephemeral"}}],"max_completion_tokens":32,"tools":[{"type":"function","function":{"name":"lookup","description":"fixture lookup","parameters":{"type":"object"}}},{"type":"function","function":{"name":"second","description":"fixture lookup","parameters":{"type":"object"}},"copilot_cache_control":{"type":"ephemeral"}}]}; expected {
+    "model": "claude-sonnet-5",
+    "messages": [
+      {
+        "role": "system",
+        "content": [
+          {
+            "type": "text",
+            "text": "first system"
+          },
+          {
+            "type": "text",
+            "text": "second system"
+          }
+        ],
+        "copilot_cache_control": {
+          "type": "ephemeral"
+        }
+      },
+      {
+        "role": "system",
+        "content": "late system"
+      },
+      {
+        "role": "assistant",
+        "content": "reply",
+        "copilot_cache_control": {
+          "type": "ephemeral"
+        }
+      },
+      {
+        "role": "user",
+        "content": "question"
+      }
+    ],
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "lookup",
+          "description": "fixture lookup",
+          "parameters": {
+            "type": "object"
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "second",
+          "description": "fixture lookup",
+          "parameters": {
+            "type": "object"
+          }
+        },
+        "copilot_cache_control": {
+          "type": "ephemeral"
+        }
+      }
+    ],
+    "max_completion_tokens": 32
+  }
+  but found False
+  
+  at Assert.That(FixtureJson.CanonicalEqual(result.RootElement, fixture.RootElement)).IsTrue().Because("cache-and-citations: actual {"model":"claude-sonnet-5","messages":[{"role":"system","content":[{"type":"text","text":"first system"},{"type":"text","text":"second system"}]},{"role":"system","content":"late system","copilot_cache_control":{"type":"ephemeral"}},{"role":"assistant","content":"reply"},{"role":"user","content":"question","copilot_cache_control":{"type":"ephemeral"}}],"max_completion_tokens":32,"tools":[{"type":"function","function":{"name":"lookup","description":"fixture lookup","parameters":{"type":"object"}}},{"type":"function","function":{"name":"second","description":"fixture lookup","parameters":{"type":"object"}},"copilot_cache_control":{"type":"ephemeral"}}]}; expected {
+    "model": "claude-sonnet-5",
+    "messages": [
+      {
+        "role": "system",
+        "content": [
+          {
+            "type": "text",
+            "text": "first system"
+          },
+          {
+            "type": "text",
+            "text": "second system"
+          }
+        ],
+        "copilot_cache_control": {
+          "type": "ephemeral"
+        }
+      },
+      {
+        "role": "system",
+        "content": "late system"
+      },
+      {
+        "role": "assistant",
+        "content": "reply",
+        "copilot_cache_control": {
+          "type": "ephemeral"
+        }
+      },
+      {
+        "role": "user",
+        "content": "question"
+      }
+    ],
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "lookup",
+          "description": "fixture lookup",
+          "parameters": {
+            "type": "object"
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "second",
+          "description": "fixture lookup",
+          "parameters": {
+            "type": "object"
+          }
+        },
+        "copilot_cache_control": {
+          "type": "ephemeral"
+        }
+      }
+    ],
+    "max_completion_tokens": 32
+  }")
+    at Ghcp.CodecTests.AnthropicToChatRequestTests.AssertRequestFixtureAsync(String name, CancellationToken ct) in Q:\.tools\.temp\g7a-evidence-0poo4ltt\codec\tests\Ghcp.CodecTests\AnthropicToChatRequestTests.cs:59
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+Q:\.tools\.temp\g7a-evidence-0poo4ltt\codec\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) failed with 1 error(s) [+3/x1/?0] (1s 852ms)
+Exit code: 2
+
+  In process file artifacts produced:
+    - Q:\.tools\.temp\g7a-evidence-0poo4ltt\codec\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
+
+Test run summary: Failed!
+  total: 4
+  failed: 1
+  succeeded: 3
+  skipped: 0
+  duration: 3s 342ms
+Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes

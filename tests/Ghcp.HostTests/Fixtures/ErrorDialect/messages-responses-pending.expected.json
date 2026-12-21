@@ -1,0 +1,25 @@
+{
+  "status": 400,
+  "contentType": "application/json",
+  "headers": {},
+  "body": "{\"type\":\"error\",\"error\":{\"message\":\"Messages for this model are not supported until the Responses path exists (Goal 0009).\",\"type\":\"invalid_request_error\",\"param\":\"model\"}}",
+  "deltas": [
+    {
+      "id": "messages-responses-pending",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "",
+          "value": {
+            "type": "error",
+            "error": {
+              "message": "Messages for this model are not supported until the Responses path exists (Goal 0009).",
+              "type": "invalid_request_error",
+              "param": "model"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

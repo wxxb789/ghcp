@@ -1,0 +1,17 @@
+{
+  "model": "claude-sonnet-5",
+  "messages": [
+    {
+      "role": "assistant",
+      "content": "Prior answer",
+      "copilot_cache_control": {
+        "type": "ephemeral"
+      }
+    },
+    {
+      "role": "user",
+      "content": "continue"
+    }
+  ],
+  "max_completion_tokens": 32
+}

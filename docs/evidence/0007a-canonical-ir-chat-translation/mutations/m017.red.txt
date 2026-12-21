@@ -1,0 +1,31 @@
+commit: e5e2301a973bd87ecff568f962ac397240447336
+command: dotnet test --project tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-restore --no-artifact-post-processing -- --treenode-filter "/*/Ghcp.CodecTests/AnthropicToChatResponseIdTests/*" --output detailed --show-test-results all --progress off
+mutation: src/Ghcp/Features/AnthropicMessagesProtocol/AnthropicMessagesResponseEncoder.cs:16
+-         WriteText(writer, "id"u8, response.Id);
++         writer.WriteString("id"u8, "msg_" + response.Id.Decode());
+Running tests from Q:\.tools\.temp\g7a-evidence-0poo4ltt\codec\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+failed PreservesUpstreamResponseId (99ms)
+  [Test Failure] AssertionException: Expected to be true, because usage-zero-cache: expected {"id":"chatcmpl-fixture","type":"message","role":"assistant","model":"fixture-upstream","content":[{"type":"text","text":"no hit"}],"stop_reason":"end_turn","stop_sequence":null,"usage":{"input_tokens":11,"output_tokens":3,"cache_read_input_tokens":0}}; actual {"id":"msg_chatcmpl-fixture","type":"message","role":"assistant","model":"fixture-upstream","content":[{"type":"text","text":"no hit"}],"stop_reason":"end_turn","stop_sequence":null,"usage":{"input_tokens":11,"output_tokens":3,"cache_read_input_tokens":0}}
+but found False
+
+at Assert.That(FixtureJson.CanonicalEqual(actual, expected)).IsTrue().Because("usage-zero-cache: expected {"id":"chatcmpl-fixture","type":"message","role":"assistant","model":"fixture-upstream","content":[{"type":"text","text":"no hit"}],"stop_reason":"end_turn","stop_sequence":null,"usage":{"input_tokens":11,"output_tokens":3,"cache_read_input_tokens":0}}; actual {"id":"msg_chatcmpl-fixture","type":"message","role":"assistant","model":"fixture-upstream","content":[{"type":"text","text":"no hit"}],"stop_reason":"end_turn","stop_sequence":null,"usage":{"input_tokens":11,"output_tokens":3,"cache_read_input_tokens":0}}")
+  from Q:\.tools\.temp\g7a-evidence-0poo4ltt\codec\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be true, because usage-zero-cache: expected {"id":"chatcmpl-fixture","type":"message","role":"assistant","model":"fixture-upstream","content":[{"type":"text","text":"no hit"}],"stop_reason":"end_turn","stop_sequence":null,"usage":{"input_tokens":11,"output_tokens":3,"cache_read_input_tokens":0}}; actual {"id":"msg_chatcmpl-fixture","type":"message","role":"assistant","model":"fixture-upstream","content":[{"type":"text","text":"no hit"}],"stop_reason":"end_turn","stop_sequence":null,"usage":{"input_tokens":11,"output_tokens":3,"cache_read_input_tokens":0}}
+  but found False
+  
+  at Assert.That(FixtureJson.CanonicalEqual(actual, expected)).IsTrue().Because("usage-zero-cache: expected {"id":"chatcmpl-fixture","type":"message","role":"assistant","model":"fixture-upstream","content":[{"type":"text","text":"no hit"}],"stop_reason":"end_turn","stop_sequence":null,"usage":{"input_tokens":11,"output_tokens":3,"cache_read_input_tokens":0}}; actual {"id":"msg_chatcmpl-fixture","type":"message","role":"assistant","model":"fixture-upstream","content":[{"type":"text","text":"no hit"}],"stop_reason":"end_turn","stop_sequence":null,"usage":{"input_tokens":11,"output_tokens":3,"cache_read_input_tokens":0}}")
+    at Ghcp.CodecTests.AnthropicToChatResponseTests.AssertNonStreamAsync(String name) in Q:\.tools\.temp\g7a-evidence-0poo4ltt\codec\tests\Ghcp.CodecTests\AnthropicToChatResponseTests.cs:56
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+Q:\.tools\.temp\g7a-evidence-0poo4ltt\codec\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) failed with 1 error(s) [+0/x1/?0] (1s 185ms)
+Exit code: 2
+
+  In process file artifacts produced:
+    - Q:\.tools\.temp\g7a-evidence-0poo4ltt\codec\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
+
+Test run summary: Failed!
+  total: 1
+  failed: 1
+  succeeded: 0
+  skipped: 0
+  duration: 1s 729ms
+Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes

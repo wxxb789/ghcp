@@ -90,6 +90,7 @@ module SmokeSupport =
         use writer = new Utf8JsonWriter(stream)
         writer.WriteStartObject()
         writer.WriteNumber("schema_version", 1)
+        writer.WriteString("rid", Host.hostRuntimeIdentifier ())
         writer.WriteBoolean("ok", cases |> List.forall (fun case -> case.Passed))
         writer.WriteStartArray("checks")
 
@@ -292,7 +293,9 @@ module SmokeSupport =
         let ids = entries |> Array.map (fun entry -> entry.GetProperty("id").GetString())
         require (models.GetProperty("object").GetString() = "list"
                  && not (models.GetProperty("has_more").GetBoolean())
-                 && ids = [| "claude-opus-5.5"; "claude-sonnet-5"; "claude-sonnet-4.5"; "claude-haiku-4.5"; "gpt-4.1"; "grok-4.5" |]
+                 && ids =
+                    [| "claude-opus-5.5"; "claude-sonnet-5"; "claude-sonnet-4.5"; "claude-haiku-4.5"
+                       "gpt-4.1"; "grok-4.5"; "mock-responses-only"; "mock-chat-responses" |]
                  && entries.[0].GetProperty("owned_by").GetString() = "Anthropic"
                  && not (fst (entries.[1].TryGetProperty("owned_by")))
                  && entries.[2].GetProperty("owned_by").ValueKind = JsonValueKind.Null

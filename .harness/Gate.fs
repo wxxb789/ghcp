@@ -87,12 +87,18 @@ module Gate =
           { Id = "deprecated-field-guard"
             Title = "Deprecated fields absent from expected-upstream fixtures"
             Group = "guards" }
+          { Id = "source-literal-guard"
+            Title = "SDK compiler rules for protocol and wire boundaries"
+            Group = "guards" }
           { Id = "secrets"
             Title = "gitleaks over the tracked tree"
             Group = "guards" }
           { Id = "self-test"
             Title = "Guard self-tests (fixtures, scanner, bench compare/report)"
             Group = "guards" }
+          { Id = "smoke"
+            Title = "AOT smoke (publish, forwards, errors)"
+            Group = "tests" }
           { Id = "test"
             Title = "JIT tests (CodecTests, HostTests)"
             Group = "tests" }
@@ -101,9 +107,6 @@ module Gate =
             Group = "tests" }
           { Id = "test-egress"
             Title = "Test egress canary (JIT and NativeAOT)"
-            Group = "tests" }
-          { Id = "smoke"
-            Title = "AOT smoke (publish, forwards, errors)"
             Group = "tests" }
           { Id = "deprecated-field-guard-captures"
             Title = "Deprecated fields absent from mock captures (this run's test and smoke sources)"
@@ -130,9 +133,7 @@ module Gate =
                 Ok matched
 
     /// Guards in `guards` all return findings; a pass prints the scanned scope so it is not vacuous.
-    let private runGuard (root: string) (id: string) (findings: GuardRegistry.GuardFinding list) =
-        let scope = GuardRegistry.summary root id
-
+    let private runGuard scope (findings: GuardRegistry.GuardFinding list) =
         if findings.IsEmpty then
             Pass, (if scope = "" then "0 findings" else "0 findings, " + scope), []
         else
@@ -212,6 +213,9 @@ module Gate =
                 | "harness-compile" -> runHarnessCompile root
                 | "self-test" ->
                     let results: SelfTest.SelfTestResult list = runSelfTests priorScrapeScan
+                    let path = CaseResults.selfTestPath root
+                    GuardRegistry.writeJson root (Some path) (SelfTest.formatJson results)
+                    EvidenceClauses.recordSelfTestOrigin root path
                     let failed = results |> List.filter (fun result -> not result.Passed)
 
                     let allLines =
@@ -305,6 +309,7 @@ module Gate =
                     (if outcome.Passed then Pass else Fail), outcome.Detail, outcome.Lines
                 | "smoke" ->
                     let cases = Smoke.run root rid reusePublished (MockCaptures.smokeDirectory captureRun.Value)
+                    GuardRegistry.writeJson root (Some(CaseResults.smokePath root)) (SmokeSupport.formatJson cases)
                     let failed = cases |> List.filter (fun case -> not case.Passed)
 
                     let allLines =
@@ -327,8 +332,9 @@ module Gate =
                     findings <- GuardRegistry.deprecatedFindings verdict.Scan.Findings
                     captureOutcome captureRun.Value verdict
                 | guard when List.contains guard GuardRegistry.names ->
-                    findings <- GuardRegistry.scan root guard
-                    runGuard root guard findings
+                    let results, scope = GuardRegistry.evaluate root guard
+                    findings <- results
+                    runGuard scope findings
                 | other -> Fail, "unknown check: " + other, []
             with ex ->
                 Fail, ex.Message, []

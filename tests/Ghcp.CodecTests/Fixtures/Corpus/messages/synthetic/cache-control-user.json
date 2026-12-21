@@ -1,0 +1,111 @@
+{
+  "model": "claude-sonnet-5",
+  "max_tokens": 32,
+  "messages": [
+    {
+      "role": "user",
+      "content": [
+        {
+          "type": "text",
+          "text": "one",
+          "cache_control": {
+            "type": "ephemeral"
+          }
+        },
+        {
+          "type": "image",
+          "source": {
+            "type": "base64",
+            "media_type": "image/png",
+            "data": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a0isAAAAASUVORK5CYII="
+          },
+          "cache_control": {
+            "type": "ephemeral"
+          }
+        },
+        {
+          "type": "search_result",
+          "source": "fixture-source",
+          "title": "fixture-title",
+          "content": [
+            {
+              "type": "text",
+              "text": " result "
+            }
+          ],
+          "cache_control": {
+            "type": "ephemeral"
+          }
+        },
+        {
+          "type": "tool_result",
+          "tool_use_id": "call-1",
+          "content": [
+            {
+              "type": "text",
+              "text": "result",
+              "cache_control": {
+                "type": "ephemeral"
+              }
+            },
+            {
+              "type": "image",
+              "source": {
+                "type": "base64",
+                "media_type": "image/png",
+                "data": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a0isAAAAASUVORK5CYII="
+              },
+              "cache_control": {
+                "type": "ephemeral"
+              }
+            },
+            {
+              "type": "search_result",
+              "source": "fixture-source",
+              "title": "fixture-title",
+              "content": [
+                {
+                  "type": "text",
+                  "text": " result "
+                }
+              ],
+              "cache_control": {
+                "type": "ephemeral"
+              }
+            },
+            {
+              "type": "document",
+              "source": {
+                "type": "text",
+                "data": " synthetic document "
+              },
+              "cache_control": {
+                "type": "ephemeral"
+              }
+            },
+            {
+              "type": "tool_reference",
+              "tool_name": "lookup",
+              "cache_control": {
+                "type": "ephemeral"
+              }
+            }
+          ],
+          "cache_control": {
+            "type": "ephemeral"
+          }
+        },
+        {
+          "type": "document",
+          "source": {
+            "type": "text",
+            "data": " synthetic document "
+          },
+          "cache_control": {
+            "type": "ephemeral"
+          }
+        }
+      ]
+    }
+  ]
+}

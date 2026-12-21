@@ -133,7 +133,7 @@ public static class ProxyErrorBody
             ProxyErrorKind.NotFound => "not_found_error",
             ProxyErrorKind.QueueFull => "overloaded_error",
             ProxyErrorKind.Timeout => "timeout_error",
-            ProxyErrorKind.TranslationFailure => "translation_error",
+            ProxyErrorKind.TranslationFailure => error.HttpStatus >= 500 ? "error" : "translation_error",
             ProxyErrorKind.LocalRefusal or ProxyErrorKind.MisdirectedHost => "invalid_request_error",
             ProxyErrorKind.UpstreamError => error.HttpStatus switch
             {

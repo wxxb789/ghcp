@@ -1,0 +1,1 @@
+{"schema":1,"cases":[{"name":"trx-counts.failed","passed":false,"rule":"","ms":0,"rules":[],"detail":"one failure invalidates a run that meets its threshold"}]}

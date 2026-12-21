@@ -1,0 +1,421 @@
+commit: 10ccb4fefe3148affd3246bb753047e877fdf4a9
+command: dotnet test --project tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-restore --no-artifact-post-processing -- --treenode-filter "/*/Ghcp.CodecTests/JsJsonTests/*" --output detailed --show-test-results all --progress off
+mutation: src/Ghcp/Kernel/JsJson/JsJsonTree.cs:180
+-         return true;
++         return index == uint.MaxValue;
+Running tests from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(80) (5ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(109) (79ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(105) (77ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(110) (80ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(114) (78ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(112) (81ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(96) (66ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(111) (65ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(99) (81ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(115) (1ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(83) (5ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(86) (2ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(91) (3ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(87) (3ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(81) (50ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(97) (3ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(98) (3ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(84) (9ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(102) (3ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(106) (2ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(103) (4ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(89) (4ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(90) (5ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(101) (4ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(85) (11ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(0) (2ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(107) (1ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(82) (7ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(113) (78ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(100) (2ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(104) (2ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(108) (2ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(93) (7ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(92) (3ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(116) (1ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(88) (1ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(79) (1ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(118) (2ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(95) (5ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(94) (7ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ValueMatchesOracle(7) (13ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ValueMatchesOracle(13) (12ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ValueMatchesOracle(11) (13ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ValueMatchesOracle(10) (13ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(137) (13ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ValueMatchesOracle(14) (14ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ValueMatchesOracle(12) (12ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(138) (18ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(136) (1ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(119) (17ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+failed ValueMatchesOracle(4) (55ms)
+  [Test Failure] AssertionException: Expected to be true, because expected {"1":{"10":{"0":2,"b":1}},"x":[{"0":2,"10":1},[{"2":2,"3":3}]]}; wrote {"x":[{"10":1,"0":2},[{"3":3,"2":2}]],"1":{"10":{"b":1,"0":2}}}
+but found False
+
+at Assert.That(canonical.AsSpan().SequenceEqual(expectedBytes)).IsTrue().Because("expected {"1":{"10":{"0":2,"b":1}},"x":[{"0":2,"10":1},[{"2":2,"3":3}]]}; wrote {"x":[{"10":1,"0":2},[{"3":3,"2":2}]],"1":{"10":{"b":1,"0":2}}}")
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be true, because expected {"1":{"10":{"0":2,"b":1}},"x":[{"0":2,"10":1},[{"2":2,"3":3}]]}; wrote {"x":[{"10":1,"0":2},[{"3":3,"2":2}]],"1":{"10":{"b":1,"0":2}}}
+  but found False
+  
+  at Assert.That(canonical.AsSpan().SequenceEqual(expectedBytes)).IsTrue().Because("expected {"1":{"10":{"0":2,"b":1}},"x":[{"0":2,"10":1},[{"2":2,"3":3}]]}; wrote {"x":[{"10":1,"0":2},[{"3":3,"2":2}]],"1":{"10":{"b":1,"0":2}}}")
+    at Ghcp.CodecTests.JsJsonTests.ValueMatchesOracle(Int32 index, CancellationToken ct) in Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\JsJsonTests.cs:59
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed ValueMatchesOracle(9) (55ms)
+  [Test Failure] AssertionException: Expected to be true, because expected {"12":5,"42":4,"4294967294":3,"42949672940":0,"0000000000":1,"99999999999999999999":2}; wrote {"42949672940":0,"0000000000":1,"99999999999999999999":2,"4294967294":3,"42":4,"12":5}
+but found False
+
+at Assert.That(canonical.AsSpan().SequenceEqual(expectedBytes)).IsTrue().Because("expected {"12":5,"42":4,"4294967294":3,"42949672940":0,"0000000000":1,"99999999999999999999":2}; wrote {"42949672940":0,"0000000000":1,"99999999999999999999":2,"4294967294":3,"42":4,"12":5}")
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be true, because expected {"12":5,"42":4,"4294967294":3,"42949672940":0,"0000000000":1,"99999999999999999999":2}; wrote {"42949672940":0,"0000000000":1,"99999999999999999999":2,"4294967294":3,"42":4,"12":5}
+  but found False
+  
+  at Assert.That(canonical.AsSpan().SequenceEqual(expectedBytes)).IsTrue().Because("expected {"12":5,"42":4,"4294967294":3,"42949672940":0,"0000000000":1,"99999999999999999999":2}; wrote {"42949672940":0,"0000000000":1,"99999999999999999999":2,"4294967294":3,"42":4,"12":5}")
+    at Ghcp.CodecTests.JsJsonTests.ValueMatchesOracle(Int32 index, CancellationToken ct) in Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\JsJsonTests.cs:59
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed ValueMatchesOracle(1) (63ms)
+  [Test Failure] AssertionException: Expected to be true, because expected {"0":4,"4294967294":2,"4294967295":1,"4294967296":3,"01":5,"-0":6}; wrote {"4294967295":1,"4294967294":2,"4294967296":3,"0":4,"01":5,"-0":6}
+but found False
+
+at Assert.That(canonical.AsSpan().SequenceEqual(expectedBytes)).IsTrue().Because("expected {"0":4,"4294967294":2,"4294967295":1,"4294967296":3,"01":5,"-0":6}; wrote {"4294967295":1,"4294967294":2,"4294967296":3,"0":4,"01":5,"-0":6}")
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be true, because expected {"0":4,"4294967294":2,"4294967295":1,"4294967296":3,"01":5,"-0":6}; wrote {"4294967295":1,"4294967294":2,"4294967296":3,"0":4,"01":5,"-0":6}
+  but found False
+  
+  at Assert.That(canonical.AsSpan().SequenceEqual(expectedBytes)).IsTrue().Because("expected {"0":4,"4294967294":2,"4294967295":1,"4294967296":3,"01":5,"-0":6}; wrote {"4294967295":1,"4294967294":2,"4294967296":3,"0":4,"01":5,"-0":6}")
+    at Ghcp.CodecTests.JsJsonTests.ValueMatchesOracle(Int32 index, CancellationToken ct) in Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\JsJsonTests.cs:59
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed ValueMatchesOracle(0) (65ms)
+  [Test Failure] AssertionException: Expected to be true, because expected {"1":3,"2":2,"b":1,"01":4}; wrote {"b":1,"2":2,"1":3,"01":4}
+but found False
+
+at Assert.That(canonical.AsSpan().SequenceEqual(expectedBytes)).IsTrue().Because("expected {"1":3,"2":2,"b":1,"01":4}; wrote {"b":1,"2":2,"1":3,"01":4}")
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be true, because expected {"1":3,"2":2,"b":1,"01":4}; wrote {"b":1,"2":2,"1":3,"01":4}
+  but found False
+  
+  at Assert.That(canonical.AsSpan().SequenceEqual(expectedBytes)).IsTrue().Because("expected {"1":3,"2":2,"b":1,"01":4}; wrote {"b":1,"2":2,"1":3,"01":4}")
+    at Ghcp.CodecTests.JsJsonTests.ValueMatchesOracle(Int32 index, CancellationToken ct) in Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\JsJsonTests.cs:59
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed ValueMatchesOracle(5) (57ms)
+  [Test Failure] AssertionException: Expected to be true, because expected {"0":0,"__proto__":{"poison":true},"toString":false,"constructor":null}; wrote {"__proto__":{"poison":true},"toString":false,"constructor":null,"0":0}
+but found False
+
+at Assert.That(canonical.AsSpan().SequenceEqual(expectedBytes)).IsTrue().Because("expected {"0":0,"__proto__":{"poison":true},"toString":false,"constructor":null}; wrote {"__proto__":{"poison":true},"toString":false,"constructor":null,"0":0}")
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be true, because expected {"0":0,"__proto__":{"poison":true},"toString":false,"constructor":null}; wrote {"__proto__":{"poison":true},"toString":false,"constructor":null,"0":0}
+  but found False
+  
+  at Assert.That(canonical.AsSpan().SequenceEqual(expectedBytes)).IsTrue().Because("expected {"0":0,"__proto__":{"poison":true},"toString":false,"constructor":null}; wrote {"__proto__":{"poison":true},"toString":false,"constructor":null,"0":0}")
+    at Ghcp.CodecTests.JsJsonTests.ValueMatchesOracle(Int32 index, CancellationToken ct) in Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\JsJsonTests.cs:59
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed ValueMatchesOracle(8) (55ms)
+  [Test Failure] AssertionException: Expected to be true, because expected {"0":1,"1":2,"k":"\ud800 x \udc00 y 😀","空":"é"}; wrote {"k":"\ud800 x \udc00 y 😀","0":1,"1":2,"空":"é"}
+but found False
+
+at Assert.That(canonical.AsSpan().SequenceEqual(expectedBytes)).IsTrue().Because("expected {"0":1,"1":2,"k":"\ud800 x \udc00 y 😀","空":"é"}; wrote {"k":"\ud800 x \udc00 y 😀","0":1,"1":2,"空":"é"}")
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be true, because expected {"0":1,"1":2,"k":"\ud800 x \udc00 y 😀","空":"é"}; wrote {"k":"\ud800 x \udc00 y 😀","0":1,"1":2,"空":"é"}
+  but found False
+  
+  at Assert.That(canonical.AsSpan().SequenceEqual(expectedBytes)).IsTrue().Because("expected {"0":1,"1":2,"k":"\ud800 x \udc00 y 😀","空":"é"}; wrote {"k":"\ud800 x \udc00 y 😀","0":1,"1":2,"空":"é"}")
+    at Ghcp.CodecTests.JsJsonTests.ValueMatchesOracle(Int32 index, CancellationToken ct) in Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\JsJsonTests.cs:59
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed ValueMatchesOracle(2) (55ms)
+  [Test Failure] AssertionException: Expected to be true, because expected {"2":2,"9":1,"10":0,"002":3,"1e0":4,"+1":5,"1.0":6,"１２":7}; wrote {"10":0,"9":1,"2":2,"002":3,"1e0":4,"+1":5,"1.0":6,"１２":7}
+but found False
+
+at Assert.That(canonical.AsSpan().SequenceEqual(expectedBytes)).IsTrue().Because("expected {"2":2,"9":1,"10":0,"002":3,"1e0":4,"+1":5,"1.0":6,"１２":7}; wrote {"10":0,"9":1,"2":2,"002":3,"1e0":4,"+1":5,"1.0":6,"１２":7}")
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be true, because expected {"2":2,"9":1,"10":0,"002":3,"1e0":4,"+1":5,"1.0":6,"１２":7}; wrote {"10":0,"9":1,"2":2,"002":3,"1e0":4,"+1":5,"1.0":6,"１２":7}
+  but found False
+  
+  at Assert.That(canonical.AsSpan().SequenceEqual(expectedBytes)).IsTrue().Because("expected {"2":2,"9":1,"10":0,"002":3,"1e0":4,"+1":5,"1.0":6,"１２":7}; wrote {"10":0,"9":1,"2":2,"002":3,"1e0":4,"+1":5,"1.0":6,"１２":7}")
+    at Ghcp.CodecTests.JsJsonTests.ValueMatchesOracle(Int32 index, CancellationToken ct) in Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\JsJsonTests.cs:59
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+passed NumberMatchesOracle(124) (0ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(123) (1ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(125) (0ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(126) (0ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(117) (0ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(129) (0ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(130) (1ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(128) (1ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(131) (0ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(132) (0ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(133) (0ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(120) (19ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(134) (1ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(127) (1ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(78) (0ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(21) (0ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(77) (1ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(76) (1ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(24) (0ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(23) (1ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(25) (1ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(26) (0ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(27) (0ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(29) (1ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(30) (0ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(22) (2ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(28) (0ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(31) (0ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(32) (2ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(34) (1ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(20) (1ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(19) (1ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(18) (2ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(1) (1ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(17) (2ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(33) (2ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(2) (1ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(3) (1ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(4) (1ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(6) (10ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(7) (10ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(5) (10ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(121) (35ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(36) (10ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(10) (10ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(11) (10ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+failed ValueMatchesOracle(3) (90ms)
+  [Test Failure] AssertionException: Expected to be true, because expected {"1":6,"3":7,"b":3,"a":4}; wrote {"b":3,"a":4,"3":7,"1":6}
+but found False
+
+at Assert.That(canonical.AsSpan().SequenceEqual(expectedBytes)).IsTrue().Because("expected {"1":6,"3":7,"b":3,"a":4}; wrote {"b":3,"a":4,"3":7,"1":6}")
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be true, because expected {"1":6,"3":7,"b":3,"a":4}; wrote {"b":3,"a":4,"3":7,"1":6}
+  but found False
+  
+  at Assert.That(canonical.AsSpan().SequenceEqual(expectedBytes)).IsTrue().Because("expected {"1":6,"3":7,"b":3,"a":4}; wrote {"b":3,"a":4,"3":7,"1":6}")
+    at Ghcp.CodecTests.JsJsonTests.ValueMatchesOracle(Int32 index, CancellationToken ct) in Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\JsJsonTests.cs:59
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+passed NumberMatchesOracle(12) (10ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(8) (11ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(135) (64ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(13) (2ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(16) (1ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(14) (2ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(15) (2ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(35) (2ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(37) (2ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(38) (2ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(9) (3ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(39) (3ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(61) (2ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(60) (3ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(63) (1ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(62) (2ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(64) (1ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(66) (1ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(65) (2ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(59) (1ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(70) (2ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(67) (2ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(69) (2ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(75) (1ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(74) (2ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(71) (2ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(72) (2ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(73) (2ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(68) (2ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(56) (2ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(58) (2ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(40) (3ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(42) (3ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(41) (3ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(44) (2ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(43) (4ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(45) (4ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(46) (3ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(57) (3ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(47) (3ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(50) (2ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(49) (3ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+failed ValueMatchesOracle(6) (104ms)
+  [Test Failure] AssertionException: Expected to be true, because expected {"1":6,"\ud800":5,"\udc00":2,"𐀀":4}; wrote {"\ud800":5,"\udc00":2,"𐀀":4,"1":6}
+but found False
+
+at Assert.That(canonical.AsSpan().SequenceEqual(expectedBytes)).IsTrue().Because("expected {"1":6,"\ud800":5,"\udc00":2,"𐀀":4}; wrote {"\ud800":5,"\udc00":2,"𐀀":4,"1":6}")
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be true, because expected {"1":6,"\ud800":5,"\udc00":2,"𐀀":4}; wrote {"\ud800":5,"\udc00":2,"𐀀":4,"1":6}
+  but found False
+  
+  at Assert.That(canonical.AsSpan().SequenceEqual(expectedBytes)).IsTrue().Because("expected {"1":6,"\ud800":5,"\udc00":2,"𐀀":4}; wrote {"\ud800":5,"\udc00":2,"𐀀":4,"1":6}")
+    at Ghcp.CodecTests.JsJsonTests.ValueMatchesOracle(Int32 index, CancellationToken ct) in Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\JsJsonTests.cs:59
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+passed NumberMatchesOracle(51) (3ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(52) (2ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(55) (2ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(48) (1ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(54) (1ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(122) (40ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumberMatchesOracle(53) (2ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RejectsInvalidUtf8EvenInAnOverwrittenProperty (13ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed SurrogateRepairDoesNotAcceptAnInvalidEscape (7ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) failed with 9 error(s) [+147/x9/?0] (7s 586ms)
+Exit code: 2
+
+  In process file artifacts produced:
+    - Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
+
+Test run summary: Failed!
+  total: 156
+  failed: 9
+  succeeded: 147
+  skipped: 0
+  duration: 8s 453ms
+Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes

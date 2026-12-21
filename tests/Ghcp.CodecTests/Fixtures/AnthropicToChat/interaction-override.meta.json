@@ -1,0 +1,45 @@
+{
+  "oracleStatus": 200,
+  "expectedStatus": 200,
+  "upstreamCalls": 1,
+  "deltas": [
+    {
+      "id": "chat-token-field",
+      "patch": [
+        {
+          "op": "remove",
+          "path": "/max_tokens"
+        },
+        {
+          "op": "add",
+          "path": "/max_completion_tokens",
+          "value": 32
+        }
+      ]
+    }
+  ],
+  "effects": {},
+  "requestHeaders": {
+    "x-interaction-type": "conversation-user",
+    "x-interaction-id": "fixture-interaction",
+    "x-agent-task-id": "agent",
+    "x-parent-agent-id": "parent",
+    "x-client-session-id": "session",
+    "x-client-machine-id": "machine",
+    "anthropic-beta": "fixture-beta",
+    "anthropic-version": "fixture-version"
+  },
+  "upstreamHeaders": {
+    "x-initiator": "user",
+    "x-interaction-type": "conversation-user",
+    "x-interaction-id": "fixture-interaction",
+    "x-agent-task-id": "agent",
+    "x-parent-agent-id": "parent",
+    "x-client-session-id": "session",
+    "x-client-machine-id": "machine",
+    "copilot-vision-request": null,
+    "editor-version": "<present>",
+    "anthropic-beta": null,
+    "anthropic-version": null
+  }
+}

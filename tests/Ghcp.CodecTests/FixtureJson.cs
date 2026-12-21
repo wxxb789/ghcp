@@ -1,18 +1,37 @@
+using System.Buffers;
 using System.Globalization;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Ghcp.Kernel.JsonRewrite;
 
 namespace Ghcp.CodecTests;
 
 /// <summary>Canonical JSON, RFC 6902 patches, SSE event lists and fixture paths for the 0005 oracle fixtures.</summary>
 public static class FixtureJson
 {
+    private static readonly JsonDocumentOptions FixtureDepth = new() { MaxDepth = 1032 };
+    private static readonly HashSet<string> AllowedTranslationDeltas =
+    [
+        "chat-token-field", "legacy-upgrade", "lossy-counted", "messages-chat-no-choices",
+        "messages-responses-pending", "messages-family-native", "messages-duplicate-keys", "messages-invalid-utf8",
+        "messages-content-type", "diagnostic-headers", "queue-pending", "runtime-error-message", "tokenizer",
+        "messages-schema-precision",
+    ];
+
+    internal static string RequireTranslationDeltaId(string name, JsonElement delta)
+    {
+        string? id = delta.GetProperty("id").GetString();
+        return id is not null && AllowedTranslationDeltas.Contains(id)
+            ? id
+            : throw new InvalidDataException($"{name}: unknown translation delta '{id}'");
+    }
+
     public static string FixtureDirectory(params string[] parts) =>
         Path.Combine([AppContext.BaseDirectory, "Fixtures", .. parts]);
 
     public static JsonDocument ReadDocument(string path) =>
-        JsonDocument.Parse(File.ReadAllText(path));
+        JsonDocument.Parse(File.ReadAllText(path), FixtureDepth);
 
     public static bool CanonicalEqual(JsonElement left, JsonElement right)
     {
@@ -25,8 +44,19 @@ public static class FixtureJson
         {
             case JsonValueKind.Object:
                 {
-                    var leftProperties = left.EnumerateObject().ToDictionary(property => property.Name, property => property.Value, StringComparer.Ordinal);
-                    var rightProperties = right.EnumerateObject().ToDictionary(property => property.Name, property => property.Value, StringComparer.Ordinal);
+                    Dictionary<string, JsonElement> leftProperties;
+                    Dictionary<string, JsonElement> rightProperties;
+                    try
+                    {
+                        leftProperties = left.EnumerateObject().ToDictionary(property => property.Name, property => property.Value, StringComparer.Ordinal);
+                        rightProperties = right.EnumerateObject().ToDictionary(property => property.Name, property => property.Value, StringComparer.Ordinal);
+                    }
+                    catch (InvalidOperationException)
+                    {
+                        // An escaped unpaired surrogate in a property name cannot be materialized as UTF-16 by JsonDocument.
+                        return CanonicalObjectEqual(left, right);
+                    }
+
                     if (leftProperties.Count != rightProperties.Count)
                     {
                         return false;
@@ -90,6 +120,59 @@ public static class FixtureJson
         }
     }
 
+    private static bool CanonicalObjectEqual(JsonElement left, JsonElement right)
+    {
+        Dictionary<string, string> leftMembers = ReadObjectMembers(left);
+        Dictionary<string, string> rightMembers = ReadObjectMembers(right);
+        if (leftMembers.Count != rightMembers.Count)
+        {
+            return false;
+        }
+
+        foreach ((string name, string raw) in leftMembers)
+        {
+            if (!rightMembers.TryGetValue(name, out string? otherRaw))
+            {
+                return false;
+            }
+
+            using JsonDocument leftValue = JsonDocument.Parse(raw, FixtureDepth);
+            using JsonDocument rightValue = JsonDocument.Parse(otherRaw, FixtureDepth);
+            if (!CanonicalEqual(leftValue.RootElement, rightValue.RootElement))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private static Dictionary<string, string> ReadObjectMembers(JsonElement element)
+    {
+        byte[] json = Encoding.UTF8.GetBytes(element.GetRawText());
+        var reader = new Utf8JsonReader(json, new JsonReaderOptions { MaxDepth = FixtureDepth.MaxDepth });
+        if (!reader.Read() || reader.TokenType != JsonTokenType.StartObject)
+        {
+            throw new InvalidOperationException("Expected a JSON object.");
+        }
+
+        var members = new Dictionary<string, string>(StringComparer.Ordinal);
+        while (reader.Read() && reader.TokenType == JsonTokenType.PropertyName)
+        {
+            string name = JsonWireString.Decode(ref reader);
+            reader.Read();
+            int start = (int)reader.TokenStartIndex;
+            reader.Skip();
+            int end = (int)reader.BytesConsumed;
+            if (!members.TryAdd(name, Encoding.UTF8.GetString(json, start, end - start)))
+            {
+                throw new InvalidOperationException("Duplicate JSON property name.");
+            }
+        }
+
+        return members;
+    }
+
     public static bool CanonicalEqual(string leftJson, string rightJson)
     {
         using JsonDocument left = JsonDocument.Parse(leftJson);
@@ -136,80 +219,143 @@ public static class FixtureJson
 
     public static JsonElement ApplyPatches(JsonElement document, JsonElement patches)
     {
-        JsonNode? node = JsonNode.Parse(document.GetRawText());
         foreach (JsonElement patch in patches.EnumerateArray())
         {
             string op = patch.GetProperty("op").GetString()!;
-            string path = patch.GetProperty("path").GetString()!;
-            string[] segments = ParsePointer(path);
+            if (op is not ("add" or "replace" or "remove"))
+            {
+                throw new InvalidOperationException($"unsupported patch op {op}");
+            }
+
+            string[] segments = ParsePointer(patch.GetProperty("path").GetString()!);
+            JsonElement value = op == "remove" ? default : patch.GetProperty("value");
             if (segments.Length == 0)
             {
-                if (op is not ("add" or "replace"))
+                if (op == "remove")
                 {
                     throw new InvalidOperationException($"unsupported root patch op {op}");
                 }
 
-                node = JsonNode.Parse(patch.GetProperty("value").GetRawText());
+                document = value;
                 continue;
             }
 
-            JsonNode parent = node!;
-            for (int index = 0; index < segments.Length - 1; index++)
+            // Write untouched values raw, including invalid UTF-16 code units encoded as valid
+            // JSON escapes. JsonNode's string serialization is not an independent lossless carrier.
+            var output = new ArrayBufferWriter<byte>();
+            using (var writer = new Utf8JsonWriter(output, new JsonWriterOptions { MaxDepth = FixtureDepth.MaxDepth }))
             {
-                parent = segments[index] == "-" || (parent is JsonArray array && int.TryParse(segments[index], out int arrayIndex) && array is not null)
-                    ? (parent is JsonArray arr ? arr[int.Parse(segments[index], CultureInfo.InvariantCulture)]! : throw new InvalidOperationException("bad path"))
-                    : parent[segments[index]] ?? throw new InvalidOperationException("missing path " + path);
+                WritePatched(writer, document, segments, op, value);
             }
 
-            string last = segments[^1];
-            if (parent is JsonObject obj)
-            {
-                if (op == "remove")
-                {
-                    obj.Remove(last);
-                }
-                else
-                {
-                    obj[last] = JsonNode.Parse(patch.GetProperty("value").GetRawText());
-                }
-            }
-            else if (parent is JsonArray jsonArray)
-            {
-                if (last == "-")
-                {
-                    if (op == "remove")
-                    {
-                        throw new InvalidOperationException("cannot remove - index");
-                    }
+            using JsonDocument result = JsonDocument.Parse(output.WrittenMemory, FixtureDepth);
+            document = result.RootElement.Clone();
+        }
 
-                    jsonArray.Add(JsonNode.Parse(patch.GetProperty("value").GetRawText()));
-                }
-                else
+        return document.Clone();
+    }
+
+    private static void WritePatched(Utf8JsonWriter writer, JsonElement document, ReadOnlySpan<string> segments, string op, JsonElement value)
+    {
+        string target = segments[0];
+        bool leaf = segments.Length == 1;
+        if (document.ValueKind == JsonValueKind.Object)
+        {
+            writer.WriteStartObject();
+            bool found = false;
+            foreach (JsonProperty property in document.EnumerateObject())
+            {
+                if (!property.NameEquals(target))
                 {
-                    int index = int.Parse(last, CultureInfo.InvariantCulture);
-                    if (op == "add")
+                    writer.WritePropertyName(property.Name);
+                    WriteRaw(writer, property.Value);
+                    continue;
+                }
+
+                found = true;
+                if (!leaf || op != "remove")
+                {
+                    writer.WritePropertyName(property.Name);
+                    if (leaf)
                     {
-                        jsonArray.Insert(index, JsonNode.Parse(patch.GetProperty("value").GetRawText()));
-                    }
-                    else if (op == "remove")
-                    {
-                        jsonArray.RemoveAt(index);
+                        WriteRaw(writer, value);
                     }
                     else
                     {
-                        jsonArray[index] = JsonNode.Parse(patch.GetProperty("value").GetRawText());
+                        WritePatched(writer, property.Value, segments[1..], op, value);
                     }
                 }
             }
-            else
-            {
-                throw new InvalidOperationException($"cannot apply {op} to non-container at {path}");
-            }
-        }
 
-        using JsonDocument result = JsonDocument.Parse(node is null ? "null" : node.ToJsonString());
-        return result.RootElement.Clone();
+            if (!found)
+            {
+                if (!leaf)
+                {
+                    throw new InvalidOperationException($"missing patch property {target}");
+                }
+
+                if (op != "remove")
+                {
+                    writer.WritePropertyName(target);
+                    WriteRaw(writer, value);
+                }
+            }
+
+            writer.WriteEndObject();
+        }
+        else if (document.ValueKind == JsonValueKind.Array)
+        {
+            bool insert = leaf && op == "add";
+            int count = document.GetArrayLength();
+            int targetIndex = target == "-" && insert
+                ? count
+                : int.Parse(target, NumberStyles.None, CultureInfo.InvariantCulture);
+            if (targetIndex > count || (targetIndex == count && !insert))
+            {
+                throw new InvalidOperationException($"missing patch index {target}");
+            }
+
+            writer.WriteStartArray();
+            int index = 0;
+            foreach (JsonElement item in document.EnumerateArray())
+            {
+                if (index++ != targetIndex)
+                {
+                    WriteRaw(writer, item);
+                }
+                else if (!leaf)
+                {
+                    WritePatched(writer, item, segments[1..], op, value);
+                }
+                else
+                {
+                    if (op != "remove")
+                    {
+                        WriteRaw(writer, value);
+                    }
+
+                    if (insert)
+                    {
+                        WriteRaw(writer, item);
+                    }
+                }
+            }
+
+            if (targetIndex == count)
+            {
+                WriteRaw(writer, value);
+            }
+
+            writer.WriteEndArray();
+        }
+        else
+        {
+            throw new InvalidOperationException($"cannot apply {op} to a non-container at {target}");
+        }
     }
+
+    private static void WriteRaw(Utf8JsonWriter writer, JsonElement element) =>
+        writer.WriteRawValue(element.GetRawText(), skipInputValidation: true);
 
     public static JsonElement ApplyDeltaPatches(JsonElement document, JsonElement deltas)
     {

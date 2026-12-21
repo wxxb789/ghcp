@@ -29,21 +29,6 @@ module HostMain =
           Sdk = Path.GetFileName(Path.GetDirectoryName(Path.GetDirectoryName fcsPath))
           RuntimeDir = RuntimeEnvironment.GetRuntimeDirectory() }
 
-    let private roslynBehindFindings (plan: ScanPlan) =
-        let latest = LanguageVersionFacts.MapSpecifiedToEffectiveVersion LanguageVersion.Latest
-        let latestText = LanguageVersionFacts.ToDisplayString latest
-        let hasLatest, latestVersion = Version.TryParse latestText
-        [ for project in plan.Projects do
-              let maximum =
-                  project.Properties.TryFind "MaxSupportedLangVersion"
-                  |> Option.bind (fun value -> if value.ValueKind = JsonValueKind.String then Some(value.GetString()) else None)
-              let report rule message = { Rule = rule; Path = project.RelativePath; Line = 0; Message = message }
-              match maximum |> Option.map (fun value -> Version.TryParse(value: string)) with
-              | Some(true, limit) when hasLatest ->
-                  if RoslynSupport.behind latestVersion limit then
-                      yield report "SCAN.roslyn-behind" (sprintf "Roslyn latest is C# %s but the project supports %O" latestText limit)
-              | _ -> yield report "SCAN.host" (sprintf "missing or invalid C# language version; Roslyn latest %s, MSBuild maximum %A" latestText maximum) ]
-
     let private inactiveCodeFindings (compiled: CompilationSet) =
         let areas = set [ "src"; "tools"; "tests"; "bench" ]
         [ for source in compiled.Sources do
@@ -67,7 +52,7 @@ module HostMain =
             | "dependency-guard" -> DependencyRules.run compiled plan
             | "banned" | "banned-api" -> BannedRules.run compiled plan
             | _ -> []
-        compiled.Findings @ roslynBehindFindings plan @ inactiveCodeFindings compiled @ ruleFindings
+        compiled.Findings @ ProjectCompilation.roslynBehindFindings plan.Projects @ inactiveCodeFindings compiled @ ruleFindings
         |> List.distinct
         |> List.sortBy (fun finding -> finding.Path, finding.Line, finding.Rule, finding.Message)
 
@@ -86,6 +71,27 @@ module HostMain =
                 dispatch (ProjectCompilation.parsePlan document.RootElement), None
             with ex -> [], Some(ex.ToString())
         File.WriteAllText(outPath, JsonWrite.response findings host failure)
+        if failure.IsSome then 1 else 0
+
+    let private sourceLiteral (msbuildPath: string) (outPath: string) plants =
+        let host = hostInfo ()
+        let findings, failure, report =
+            try
+                use document = JsonDocument.Parse(File.ReadAllText msbuildPath)
+                let plan = ProjectCompilation.parsePlan document.RootElement
+                match ProjectCompilation.roslynBehindFindings plan.Projects with
+                | _ :: _ as findings -> findings, None, None
+                | [] ->
+                    let compiled = ProjectCompilation.buildCompilations plan []
+                    match compiled.Findings with
+                    | _ :: _ as findings -> findings, None, None
+                    | [] -> [], None, Some(SourceLiteralReport.run plan compiled host plants)
+            with ex -> [], Some(ex.ToString()), None
+        let output = JsonWrite.responseWith findings host failure (fun writer ->
+            for payload in Option.toList report do
+                writer.WritePropertyName "sourceLiteral"
+                JsonSerializer.Serialize(writer, payload))
+        File.WriteAllText(outPath, output)
         if failure.IsSome then 1 else 0
 
     let private writeLoadOrder (script: string) (outPath: string) =
@@ -126,6 +132,7 @@ module HostMain =
                             writeLoadOrder (reader.ReadString()) outPath
                             0
                         | 3 -> ScanParityRules.run (reader.ReadString()) (reader.ReadString())
+                        | 4 -> sourceLiteral (Path.Combine(directory, "msbuild.json")) outPath (reader.ReadBoolean())
                         | _ -> failwithf "unknown analyzer host request %d" value
                     with ex ->
                         Console.Error.WriteLine(ex.ToString())

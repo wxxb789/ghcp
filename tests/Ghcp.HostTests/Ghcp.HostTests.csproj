@@ -17,6 +17,7 @@
     <ProjectReference Include="..\..\tools\Ghcp.MockUpstream\Ghcp.MockUpstream.csproj" />
     <Compile Include="../../tools/Ghcp.MockUpstream/Certificates/TestCertificateAuthority.cs"
              Link="Certificates/TestCertificateAuthority.cs" />
+    <Compile Include="../Ghcp.CodecTests/TranslationOracleFiles.cs" Link="TranslationOracleFiles.cs" />
     <ProjectReference Include="..\Ghcp.TestEgress\Ghcp.TestEgress.csproj" />
   </ItemGroup>
 

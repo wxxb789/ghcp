@@ -92,7 +92,7 @@ module JsonWrite =
         writer.WriteString("runtimeDir", host.RuntimeDir)
         writer.WriteEndObject()
 
-    let response (response: RuleFinding list) (host: HostInfo) (failure: string option) : string =
+    let responseWith (response: RuleFinding list) (host: HostInfo) (failure: string option) (writePayload: Utf8JsonWriter -> unit) : string =
         encode (fun writer ->
             writer.WriteStartObject()
             writer.WriteNumber("schema", 1)
@@ -114,7 +114,10 @@ module JsonWrite =
                 writer.WriteString("failure", message)
             | None -> ()
 
+            writePayload writer
             writer.WriteEndObject())
+
+    let response findings host failure = responseWith findings host failure ignore
 
 module RuleLocation =
 

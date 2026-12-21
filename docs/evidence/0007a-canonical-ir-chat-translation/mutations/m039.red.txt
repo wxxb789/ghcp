@@ -1,0 +1,7 @@
+commit: e5e2301a973bd87ecff568f962ac397240447336
+command: dotnet fsi build.fsx self-test --filter adapter-count.second-adapter --json artifacts/m039.json
+mutation: .harness/analyzers/SourceRules.fs:355
+-                if actual <> 1 then
++                if actual < 1 || actual > 2 then
+FAIL adapter-count.second-adapter (second adapter in the planted slice)
+SELF-TEST: FAIL

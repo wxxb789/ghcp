@@ -272,23 +272,25 @@ public sealed class EditorVersionResolverTests
         await Assert.That(EditorVersionResolver.ExtractVersion("1.2.3-beta\n")).IsNull();
     }
 
-    [Test]
-    public async Task PkgverExtractionMatchesRegexOracle() =>
-        await RegexOracle.VerifyGroup1Async(RegexOracle.PkgverRegex, EditorVersionResolver.ExtractPkgver);
+    [Test, Timeout(10_000)]
+    public async Task PkgverExtractionMatchesRegexOracle(CancellationToken ct) =>
+        await RegexOracle.VerifyGroup1Async(RegexOracle.PkgverRegex, EditorVersionResolver.ExtractPkgver, ct);
 
-    [Test]
-    public async Task SemverValidationMatchesRegexOracleExceptNonAsciiDigits() =>
+    [Test, Timeout(10_000)]
+    public async Task SemverValidationMatchesRegexOracleExceptNonAsciiDigits(CancellationToken ct) =>
         await RegexOracle.VerifyBoolAsync(
             RegexOracle.SemverRegex,
             EditorVersionResolver.IsSemver,
+            ct,
             (input, expected) => expected && !ContainsNonAscii(input));
 
-    [Test]
+    [Test, Timeout(10_000)]
     [Arguments("١.٢.٣")]
     [Arguments("１.２.３")]
     [Arguments("1.2")]
-    public async Task RejectsNonAsciiDigitVersions(string version)
+    public async Task RejectsNonAsciiDigitVersions(string version, CancellationToken ct)
     {
+        ct.ThrowIfCancellationRequested();
         await Assert.That(EditorVersionResolver.ExtractVersion(version)).IsNull();
         await Assert.That(EditorVersionResolver.IsSemver(version)).IsFalse();
     }

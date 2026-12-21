@@ -1,0 +1,1 @@
+{"schema":1,"cases":[{"name":"cli.zero-match-filter","passed":true,"rule":"","ms":191576,"rules":[],"detail":"self-test: exit=1, diagnostic and evidence=true; test: exit=1, diagnostic and evidence=true; bench micro: exit=1, diagnostic and evidence=true; test --aot: exit=2, diagnostic and evidence=true"}]}

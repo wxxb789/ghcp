@@ -37,7 +37,13 @@ public sealed partial class AnthropicMessagesRequestValidator
     public static AnthropicMessagesValidationResult Validate(
         ReadOnlyMemory<byte> body,
         string? contentType,
-        bool acceptToolReference = false)
+        bool acceptToolReference = false) =>
+        ValidateCore(body, contentType, acceptToolReference);
+
+    private static AnthropicMessagesValidationResult ValidateCore(
+        ReadOnlyMemory<byte> body,
+        string? contentType,
+        bool acceptToolReference)
     {
         if (!IsJsonContentType(contentType))
         {

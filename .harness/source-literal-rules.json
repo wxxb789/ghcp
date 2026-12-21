@@ -1,0 +1,84 @@
+[
+  {
+    "id": "chatwire-max-tokens",
+    "kind": "string-literal",
+    "value": ["max_tokens"],
+    "scope": "chat-wire",
+    "exact": true,
+    "witness": "excluded",
+    "allowed": []
+  },
+  {
+    "id": "chat-extension-literal",
+    "kind": "string-literal",
+    "value": ["copilot_cache_control", "thinking_budget"],
+    "scope": "outside-chat-slices",
+    "exact": false,
+    "witness": "excluded",
+    "allowed": []
+  },
+  {
+    "id": "gpt5-literal",
+    "kind": "string-literal",
+    "value": ["gpt-5", "gpt5"],
+    "scope": "src",
+    "exact": false,
+    "witness": "ignore-case",
+    "allowed": []
+  },
+  { "id": "pending-text", "kind": "string-literal", "value": ["until the Chat and Responses paths exist"], "scope": "src", "exact": false, "allowed": [] },
+  {
+    "id": "removed-symbol",
+    "kind": "symbol",
+    "value": ["Ghcp.Features.GenerativePipeline.PassthroughDecision.NonNativePendingMessage"],
+    "scope": "src",
+    "allowed": []
+  },
+  {
+    "id": "issue-path-root",
+    "kind": "issue-path-root",
+    "value": [],
+    "scope": "protocols",
+    "allowed": [
+      { "member": "Ghcp.Features.AnthropicMessagesProtocol.AnthropicMessagesRequestValidator.ValidateOptionalBoolean(Ghcp.Kernel.JsonRewrite.JsonRewriteNode, string, System.Collections.Generic.List<Ghcp.Features.AnthropicMessagesProtocol.AnthropicMessagesRequestValidator.Issue>)", "reason": "0007c: append the optional boolean field to the caller's path." },
+      { "member": "Ghcp.Features.OpenAiChatProtocol.OpenAiChatRequestValidator.ValidateMaxTokens(Ghcp.Kernel.JsonRewrite.JsonRewriteNode, System.Collections.Generic.List<Ghcp.Features.OpenAiChatProtocol.OpenAiChatRequestValidator.OpenAiIssue>, string)", "reason": "0007c: append the max-token field to the caller's path." },
+      { "member": "Ghcp.Features.OpenAiChatProtocol.OpenAiChatRequestValidator.ValidatePenalty(Ghcp.Kernel.JsonRewrite.JsonRewriteNode, System.Collections.Generic.List<Ghcp.Features.OpenAiChatProtocol.OpenAiChatRequestValidator.OpenAiIssue>, string)", "reason": "0007c: append the penalty field to the caller's path." }
+    ]
+  },
+  {
+    "id": "number-format",
+    "kind": "number-format",
+    "value": [],
+    "scope": "outside-js-json",
+    "allowed": [
+      { "member": "Ghcp.Features.CheckUsageCommand.CheckUsageReport.ToJavaScriptExponential(double)", "reason": "Quota display; values are below the JS exponent threshold." },
+      { "member": "Ghcp.Features.CheckUsageCommand.CheckUsageReport.Number(double)", "reason": "Quota display; values are below the JS exponent threshold." },
+      { "member": "Ghcp.Hosting.ShutdownDrainTracker.ShutdownDrainTracker(System.TimeSpan, System.TimeProvider, System.IO.TextWriter)", "reason": "Log-only seconds display." },
+      { "member": "Ghcp.Features.AnthropicMessagesProtocol.AnthropicMessagesRequestValidator.ValidateNumber(Ghcp.Kernel.JsonRewrite.JsonRewriteNode?, System.Collections.Generic.IReadOnlyList<object>, bool, double?, double?, System.Collections.Generic.List<Ghcp.Features.AnthropicMessagesProtocol.AnthropicMessagesRequestValidator.Issue>)", "reason": "Zod validator diagnostic display; pinned by validator oracles." },
+      { "member": "Ghcp.Features.OpenAiChatProtocol.OpenAiChatRequestValidator.ValidateNumberValue(Ghcp.Kernel.JsonRewrite.JsonRewriteNode, System.Collections.Generic.IReadOnlyList<object>, double?, double?, System.Collections.Generic.List<Ghcp.Features.OpenAiChatProtocol.OpenAiChatRequestValidator.OpenAiIssue>)", "reason": "Zod validator diagnostic display; pinned by validator oracles." },
+      { "member": "Ghcp.Features.CopilotTokenExchange.CopilotTokenExchanger.ClampExpiresAt(System.DateTimeOffset, long?, int, System.Action<string>?)", "reason": "Clamp warning display." },
+      { "member": "Ghcp.Kernel.JsonRewrite.SubagentMarkerValue.JsNumber(double)", "reason": "0007c migrates the existing marker scalar formatting." },
+      { "member": "Ghcp.Kernel.JsonRewrite.JsonRewriteProducers.ClampNumber(Ghcp.Kernel.JsonRewrite.JsonRewriteNode, double?, double?)", "reason": "0007c migrates the existing DOM clamp formatting." },
+      { "member": "Ghcp.Kernel.JsonRewrite.JsonRewriteStream.TryClampNumber(Ghcp.Kernel.JsonRewrite.JsonRewriteOp, System.ReadOnlyMemory<byte>, out System.ReadOnlyMemory<byte>)", "reason": "0007c migrates the existing stream clamp formatting." }
+    ]
+  },
+  {
+    "id": "adapter-count",
+    "kind": "adapter-count",
+    "value": ["Ghcp.Kernel.Conversation.IInboundConversationAdapter", "Ghcp.Kernel.Conversation.IOutboundConversationWire"],
+    "scope": "adapter-slices",
+    "allowed": []
+  },
+  {
+    "id": "test-timeout",
+    "kind": "test-timeout",
+    "value": [],
+    "scope": "tests",
+    "allowed": [
+      { "member": "Ghcp.CodecTests.Platform.ExternalProcessLauncherTests.ABackgroundDescendantHoldingThePipesIsBoundedByTheDeadline(System.Threading.CancellationToken)", "reason": "0004b: PR #18 waits for the real root to exit before advancing the fake deadline while the orphan holds the pipes." },
+      { "member": "Ghcp.CodecTests.Platform.ExternalProcessLauncherTests.ATimedOutCallWaitsForTheKilledTreesPipes(System.Threading.CancellationToken)", "reason": "0004b: PR #18 independently waits for process-tree startup, killed-root exit, and the orphan's final stdout." },
+      { "member": "Ghcp.CodecTests.Platform.ExternalProcessLauncherTests.AnOrphanHoldingThePipesIsAbandonedAfterTheKillGrace(System.Threading.CancellationToken)", "reason": "0004b: PR #18 separately bounds startup, observation of the grace timer, and launcher completion after advancing fake time." },
+      { "member": "Ghcp.CodecTests.Platform.ExternalProcessLauncherTests.CancellingBeforeReadyStillStopsTheOrphanedHolder(System.Threading.CancellationToken)", "reason": "0004b: PR #18 cancels after real process ownership and root exit, then verifies independent orphan and directory cleanup." }
+    ]
+  }
+]

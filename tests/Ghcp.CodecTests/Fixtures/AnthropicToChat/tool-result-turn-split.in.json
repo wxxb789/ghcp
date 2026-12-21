@@ -1,0 +1,1 @@
+{"model":"claude-sonnet-5","max_tokens":32,"messages":[{"role":"user","content":[{"type":"text","text":"before"},{"type":"tool_result","tool_use_id":"call-1","content":"tool output"},{"type":"text","text":"after"}]}]}

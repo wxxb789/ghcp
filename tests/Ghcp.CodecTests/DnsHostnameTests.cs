@@ -4,15 +4,15 @@ namespace Ghcp.CodecTests;
 
 public sealed class DnsHostnameTests
 {
-    [Test]
-    public async Task DigitsOnlyMatchesRegexOracle() =>
-        await RegexOracle.VerifyBoolAsync(RegexOracle.DnsHostnameDigitsOnly, DnsHostname.IsDigitsOnly);
+    [Test, Timeout(10_000)]
+    public async Task DigitsOnlyMatchesRegexOracle(CancellationToken ct) =>
+        await RegexOracle.VerifyBoolAsync(RegexOracle.DnsHostnameDigitsOnly, DnsHostname.IsDigitsOnly, ct);
 
-    [Test]
-    public async Task HexNumberMatchesRegexOracle() =>
-        await RegexOracle.VerifyBoolAsync(RegexOracle.DnsHostnameHexNumber, DnsHostname.IsHexNumber);
+    [Test, Timeout(10_000)]
+    public async Task HexNumberMatchesRegexOracle(CancellationToken ct) =>
+        await RegexOracle.VerifyBoolAsync(RegexOracle.DnsHostnameHexNumber, DnsHostname.IsHexNumber, ct);
 
-    [Test]
-    public async Task LabelMatchesRegexOracle() =>
-        await RegexOracle.VerifyBoolAsync(RegexOracle.DnsHostnameLabel, DnsHostname.IsValidLabel);
+    [Test, Timeout(10_000)]
+    public async Task LabelMatchesRegexOracle(CancellationToken ct) =>
+        await RegexOracle.VerifyBoolAsync(RegexOracle.DnsHostnameLabel, DnsHostname.IsValidLabel, ct);
 }

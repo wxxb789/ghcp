@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Numerics;
 using System.Text;
 using System.Text.Unicode;
+using Ghcp.Kernel.JsJson;
 using Ghcp.Kernel.JsonRewrite;
 using Ghcp.Kernel.ProxyErrors;
 
@@ -177,7 +178,7 @@ public sealed class ResponsesResourceQuery
 
         if (StartingAfter is { } startingAfter)
         {
-            parts.Add("starting_after=" + FormEncode(FormatJsNumber(startingAfter)));
+            parts.Add("starting_after=" + FormEncode(JsNumberText.Format(startingAfter)));
         }
 
         if (IncludeObfuscation is { } includeObfuscation)
@@ -208,7 +209,7 @@ public sealed class ResponsesResourceQuery
 
         if (Limit is { } limit)
         {
-            parts.Add("limit=" + FormEncode(FormatJsNumber(limit)));
+            parts.Add("limit=" + FormEncode(JsNumberText.Format(limit)));
         }
 
         if (Order is not null)
@@ -590,58 +591,5 @@ public sealed class ResponsesResourceQuery
         }
 
         return digit < radix ? digit : -1;
-    }
-
-    internal static string FormatJsNumber(double value)
-    {
-        if (value == 0)
-        {
-            return "0";
-        }
-
-        string sign = value < 0 ? "-" : string.Empty;
-        string roundTrip = Math.Abs(value).ToString("R", CultureInfo.InvariantCulture);
-        int exponentIndex = roundTrip.IndexOfAny(['E', 'e']);
-        int exponent = 0;
-        string mantissa = roundTrip;
-        if (exponentIndex >= 0)
-        {
-            exponent = int.Parse(roundTrip[(exponentIndex + 1)..], CultureInfo.InvariantCulture);
-            mantissa = roundTrip[..exponentIndex];
-        }
-
-        int dot = mantissa.IndexOf('.');
-        string integerPart = dot >= 0 ? mantissa[..dot] : mantissa;
-        string fractionPart = dot >= 0 ? mantissa[(dot + 1)..] : string.Empty;
-        string digits = integerPart + fractionPart;
-        int decimalPosition = integerPart.Length + exponent;
-        int leadingZeros = 0;
-        while (leadingZeros < digits.Length && digits[leadingZeros] == '0')
-        {
-            leadingZeros++;
-        }
-
-        digits = digits[leadingZeros..].TrimEnd('0');
-        int n = decimalPosition - leadingZeros;
-        int k = digits.Length;
-        if (k <= n && n <= 21)
-        {
-            return sign + digits.PadRight(n, '0');
-        }
-
-        if (0 < n && n <= 21)
-        {
-            return sign + digits[..n] + "." + digits[n..];
-        }
-
-        if (-6 < n && n <= 0)
-        {
-            return sign + "0." + new string('0', -n) + digits;
-        }
-
-        int magnitude = n - 1;
-        string mantissaText = k == 1 ? digits : digits[..1] + "." + digits[1..];
-        return sign + mantissaText + "e" + (magnitude >= 0 ? "+" : "-")
-            + Math.Abs(magnitude).ToString(CultureInfo.InvariantCulture);
     }
 }

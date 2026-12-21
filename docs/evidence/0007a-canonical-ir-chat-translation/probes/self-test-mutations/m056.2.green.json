@@ -1,0 +1,1 @@
+{"schema":1,"cases":[{"name":"scrape.waiver-binding-scope","passed":true,"rule":"SCRAPE.use","ms":127101,"rules":["SCRAPE.use"],"detail":"use outside the approved binding must fail in the same file"}]}

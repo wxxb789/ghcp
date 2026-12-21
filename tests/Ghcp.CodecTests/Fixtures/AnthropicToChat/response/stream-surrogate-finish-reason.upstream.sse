@@ -1,0 +1,4 @@
+data: {"id":"chatcmpl-fixture","model":"fixture-upstream","choices":[{"index":0,"delta":{"content":"text"},"finish_reason":"\ud8001"}]}
+
+data: [DONE]
+

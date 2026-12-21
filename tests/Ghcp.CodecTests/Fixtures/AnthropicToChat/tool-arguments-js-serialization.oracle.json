@@ -1,0 +1,23 @@
+{
+  "model": "claude-sonnet-5",
+  "messages": [
+    {
+      "role": "assistant",
+      "content": null,
+      "tool_calls": [
+        {
+          "id": "call-1",
+          "type": "function",
+          "function": {
+            "name": "lookup",
+            "arguments": "{\"1\":3,\"2\":2,\"b\":1,\"01\":4,\"zero\":0,\"exp\":100,\"sub\":5e-7,\"huge\":1.5e+300,\"round\":12345678901234568,\"surrogate\":\"\\ud800\",\"separators\":\"  \"}"
+          }
+        }
+      ],
+      "copilot_cache_control": {
+        "type": "ephemeral"
+      }
+    }
+  ],
+  "max_tokens": 32
+}

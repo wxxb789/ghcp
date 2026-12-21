@@ -1,0 +1,394 @@
+[
+  {
+    "name": "chat-client-chat-model",
+    "protocol": "chat",
+    "catalog": [
+      {
+        "id": "fixture-native",
+        "supported_endpoints": [
+          "/v1/messages",
+          "/responses",
+          "/chat/completions"
+        ],
+        "capabilities": {
+          "supports": {
+            "structured_outputs": true
+          },
+          "limits": {}
+        }
+      },
+      {
+        "id": "fixture-native-only",
+        "supported_endpoints": [
+          "/v1/messages"
+        ],
+        "capabilities": {
+          "supports": {
+            "structured_outputs": true
+          },
+          "limits": {}
+        }
+      },
+      {
+        "id": "fixture-native-unstructured",
+        "supported_endpoints": [
+          "/v1/messages",
+          "/chat/completions"
+        ],
+        "capabilities": {
+          "supports": {},
+          "limits": {}
+        }
+      },
+      {
+        "id": "mock-responses-only",
+        "supported_endpoints": [
+          "/responses"
+        ],
+        "capabilities": {
+          "supports": {},
+          "limits": {}
+        }
+      },
+      {
+        "id": "mock-chat-responses",
+        "supported_endpoints": [
+          "/chat/completions",
+          "/responses"
+        ],
+        "capabilities": {
+          "supports": {},
+          "limits": {}
+        }
+      },
+      {
+        "id": "fixture-chat",
+        "supported_endpoints": [
+          "/chat/completions"
+        ],
+        "capabilities": {
+          "supports": {},
+          "limits": {}
+        }
+      },
+      {
+        "id": "fixture-chat-without-endpoints",
+        "capabilities": {
+          "supports": {},
+          "limits": {}
+        }
+      },
+      {
+        "id": "fixture-empty-endpoints",
+        "supported_endpoints": [],
+        "capabilities": {
+          "supports": {},
+          "limits": {}
+        }
+      },
+      {
+        "id": "fixture-image",
+        "supported_endpoints": [
+          "/v1/images/generations"
+        ],
+        "capabilities": {
+          "supports": {},
+          "limits": {}
+        }
+      },
+      {
+        "id": "fixture-image-edit",
+        "supported_endpoints": [
+          "/v1/images/edits"
+        ],
+        "capabilities": {
+          "supports": {},
+          "limits": {}
+        }
+      },
+      {
+        "id": "fixture-chat-image",
+        "supported_endpoints": [
+          "/chat/completions",
+          "/v1/images/generations"
+        ],
+        "capabilities": {
+          "supports": {},
+          "limits": {}
+        }
+      },
+      {
+        "id": "claude-opus-4.7",
+        "supported_endpoints": [
+          "/v1/messages",
+          "/responses"
+        ],
+        "capabilities": {
+          "supports": {
+            "structured_outputs": true
+          },
+          "limits": {}
+        }
+      },
+      {
+        "id": "claude-haiku-4.5",
+        "supported_endpoints": [
+          "/v1/messages"
+        ],
+        "capabilities": {
+          "supports": {
+            "structured_outputs": true
+          },
+          "limits": {}
+        }
+      },
+      {
+        "id": "claude-opus-5.5",
+        "supported_endpoints": [
+          "/chat/completions",
+          "/responses"
+        ],
+        "capabilities": {
+          "supports": {},
+          "limits": {}
+        }
+      },
+      {
+        "id": "claude-sonnet-5.5",
+        "supported_endpoints": [
+          "/v1/messages",
+          "/chat/completions"
+        ],
+        "capabilities": {
+          "supports": {},
+          "limits": {}
+        }
+      }
+    ],
+    "input": {
+      "model": "fixture-chat",
+      "max_tokens": 32,
+      "messages": [
+        {
+          "role": "user",
+          "content": "hello"
+        }
+      ]
+    },
+    "oracleStatus": 200,
+    "ghcProxyPath": "/chat/completions",
+    "ghcProxyModel": "fixture-chat",
+    "oracleBody": {
+      "id": "chatcmpl-fixture",
+      "model": "fixture-upstream",
+      "choices": [
+        {
+          "index": 0,
+          "finish_reason": "stop",
+          "message": {
+            "role": "assistant",
+            "content": "ok"
+          }
+        }
+      ]
+    },
+    "deltas": [],
+    "expectedStatus": 200
+  },
+  {
+    "name": "chat-client-unknown-model",
+    "protocol": "chat",
+    "catalog": [
+      {
+        "id": "fixture-native",
+        "supported_endpoints": [
+          "/v1/messages",
+          "/responses",
+          "/chat/completions"
+        ],
+        "capabilities": {
+          "supports": {
+            "structured_outputs": true
+          },
+          "limits": {}
+        }
+      },
+      {
+        "id": "fixture-native-only",
+        "supported_endpoints": [
+          "/v1/messages"
+        ],
+        "capabilities": {
+          "supports": {
+            "structured_outputs": true
+          },
+          "limits": {}
+        }
+      },
+      {
+        "id": "fixture-native-unstructured",
+        "supported_endpoints": [
+          "/v1/messages",
+          "/chat/completions"
+        ],
+        "capabilities": {
+          "supports": {},
+          "limits": {}
+        }
+      },
+      {
+        "id": "mock-responses-only",
+        "supported_endpoints": [
+          "/responses"
+        ],
+        "capabilities": {
+          "supports": {},
+          "limits": {}
+        }
+      },
+      {
+        "id": "mock-chat-responses",
+        "supported_endpoints": [
+          "/chat/completions",
+          "/responses"
+        ],
+        "capabilities": {
+          "supports": {},
+          "limits": {}
+        }
+      },
+      {
+        "id": "fixture-chat",
+        "supported_endpoints": [
+          "/chat/completions"
+        ],
+        "capabilities": {
+          "supports": {},
+          "limits": {}
+        }
+      },
+      {
+        "id": "fixture-chat-without-endpoints",
+        "capabilities": {
+          "supports": {},
+          "limits": {}
+        }
+      },
+      {
+        "id": "fixture-empty-endpoints",
+        "supported_endpoints": [],
+        "capabilities": {
+          "supports": {},
+          "limits": {}
+        }
+      },
+      {
+        "id": "fixture-image",
+        "supported_endpoints": [
+          "/v1/images/generations"
+        ],
+        "capabilities": {
+          "supports": {},
+          "limits": {}
+        }
+      },
+      {
+        "id": "fixture-image-edit",
+        "supported_endpoints": [
+          "/v1/images/edits"
+        ],
+        "capabilities": {
+          "supports": {},
+          "limits": {}
+        }
+      },
+      {
+        "id": "fixture-chat-image",
+        "supported_endpoints": [
+          "/chat/completions",
+          "/v1/images/generations"
+        ],
+        "capabilities": {
+          "supports": {},
+          "limits": {}
+        }
+      },
+      {
+        "id": "claude-opus-4.7",
+        "supported_endpoints": [
+          "/v1/messages",
+          "/responses"
+        ],
+        "capabilities": {
+          "supports": {
+            "structured_outputs": true
+          },
+          "limits": {}
+        }
+      },
+      {
+        "id": "claude-haiku-4.5",
+        "supported_endpoints": [
+          "/v1/messages"
+        ],
+        "capabilities": {
+          "supports": {
+            "structured_outputs": true
+          },
+          "limits": {}
+        }
+      },
+      {
+        "id": "claude-opus-5.5",
+        "supported_endpoints": [
+          "/chat/completions",
+          "/responses"
+        ],
+        "capabilities": {
+          "supports": {},
+          "limits": {}
+        }
+      },
+      {
+        "id": "claude-sonnet-5.5",
+        "supported_endpoints": [
+          "/v1/messages",
+          "/chat/completions"
+        ],
+        "capabilities": {
+          "supports": {},
+          "limits": {}
+        }
+      }
+    ],
+    "input": {
+      "model": "missing-fixture",
+      "max_tokens": 32,
+      "messages": [
+        {
+          "role": "user",
+          "content": "hello"
+        }
+      ]
+    },
+    "oracleStatus": 200,
+    "ghcProxyPath": "/chat/completions",
+    "ghcProxyModel": "missing-fixture",
+    "oracleBody": {
+      "id": "chatcmpl-fixture",
+      "model": "fixture-upstream",
+      "choices": [
+        {
+          "index": 0,
+          "finish_reason": "stop",
+          "message": {
+            "role": "assistant",
+            "content": "ok"
+          }
+        }
+      ]
+    },
+    "deltas": [],
+    "expectedStatus": 200
+  }
+]

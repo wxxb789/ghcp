@@ -1,0 +1,22 @@
+{
+  "model": "claude-sonnet-5",
+  "messages": [
+    {
+      "role": "user",
+      "content": "[document attachment omitted: ]"
+    },
+    {
+      "role": "user",
+      "content": "[document attachment omitted: unknown]"
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call-1",
+      "content": "[document: ]",
+      "copilot_cache_control": {
+        "type": "ephemeral"
+      }
+    }
+  ],
+  "max_tokens": 32
+}

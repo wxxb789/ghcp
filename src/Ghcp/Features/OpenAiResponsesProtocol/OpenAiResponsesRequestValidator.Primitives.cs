@@ -96,8 +96,8 @@ public sealed partial class OpenAiResponsesRequestValidator
         JsonRewriteNode? node,
         IReadOnlyList<object> path,
         bool required,
-        double? minimum,
-        double? maximum,
+        int? minimum,
+        int? maximum,
         IssueBuffer issues,
         bool nullable = false)
     {

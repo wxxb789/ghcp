@@ -1,0 +1,9 @@
+: ignore
+id: 4
+event: update
+data: {"id":"chatcmpl-fixture","model":"fixture-upstream","choices":[{"index":0,"delta":{"content":"text"},"finish_reason":null}]}
+
+retry: 12
+
+data: [DONE]
+

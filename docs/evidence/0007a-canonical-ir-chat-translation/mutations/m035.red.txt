@@ -1,0 +1,33 @@
+commit: 10ccb4fefe3148affd3246bb753047e877fdf4a9
+command: dotnet test --project tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-restore --no-artifact-post-processing -- --treenode-filter "/*/Ghcp.CodecTests/SyntheticCorpusLayoutTests/*" --output detailed --show-test-results all --progress off
+mutation: tests/Ghcp.CodecTests/Fixtures/Corpus/messages/synthetic/positive-top-k.meta.json:2
+-   "source": "synthetic",
++   "removed_source": "synthetic",
+Running tests from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed FilesAreOnlyUnderMessagesSynthetic (78ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+failed EveryMetadataFileDeclaresSyntheticSource (492ms)
+  [Test Failure] AssertionException: Expected to be equal to "synthetic", because Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Fixtures\Corpus\messages\synthetic\positive-top-k.meta.json
+but received ""
+
+at Assert.That(source).IsEqualTo("synthetic").Because("Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Fixtures\Corpus\messages\synthetic\positive-top-k.meta.json")
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to "synthetic", because Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Fixtures\Corpus\messages\synthetic\positive-top-k.meta.json
+  but received ""
+  
+  at Assert.That(source).IsEqualTo("synthetic").Because("Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Fixtures\Corpus\messages\synthetic\positive-top-k.meta.json")
+    at Ghcp.CodecTests.SyntheticCorpusLayoutTests.EveryMetadataFileDeclaresSyntheticSource(CancellationToken ct) in Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\SyntheticCorpusLayoutTests.cs:29
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) failed with 1 error(s) [+1/x1/?0] (3s 318ms)
+Exit code: 2
+
+  In process file artifacts produced:
+    - Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
+
+Test run summary: Failed!
+  total: 2
+  failed: 1
+  succeeded: 1
+  skipped: 0
+  duration: 4s 966ms
+Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes

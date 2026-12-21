@@ -1,0 +1,141 @@
+commit: 6d23ffac769d45c104f934414e1aac349e3b5a07
+command: dotnet test --project tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-restore --no-artifact-post-processing -- --treenode-filter "/*/Ghcp.CodecTests/AnthropicToChatStreamTests/*" --output detailed --show-test-results all --progress off
+mutation: src/Ghcp/Features/CopilotChatWire/CopilotChatSseDecoder.cs:95
+-             CloseTextBlock(emit);
++             if (_openTextIndex.HasValue && _openTools is { Count: > 0 } pending) { foreach (ChatToolLane lane in pending) { lane.Closed = true; emit(new ConversationStreamEvent.PartCompletedEvent(lane.OutputIndex!.Value)); } pending.Clear(); } CloseTextBlock(emit);
+Running tests from Q:\.tools\.temp\g7a-r7-iwful823\tree\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed StreamMatchesPinnedEvents(stream-usage-only-first) (105ms)
+  from Q:\.tools\.temp\g7a-r7-iwful823\tree\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed StreamMatchesPinnedEvents(stream-tool-delta-closes-closed-lane) (103ms)
+  from Q:\.tools\.temp\g7a-r7-iwful823\tree\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed EquivalentToolLaneIndexSpellingsShareOneLane(2147483648, 2147483648·0, 2147483648e0) (39ms)
+  from Q:\.tools\.temp\g7a-r7-iwful823\tree\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed StreamMatchesPinnedEvents(stream-tool-index-kinds) (103ms)
+  from Q:\.tools\.temp\g7a-r7-iwful823\tree\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed StreamMatchesPinnedEvents(stream-bad-json) (60ms)
+  from Q:\.tools\.temp\g7a-r7-iwful823\tree\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed UsageOnlyTrailerIgnoresUnusedMetadata({"id":null,"model":null,"choices":[],"usage":{"prompt_tokens":11,"completion_tokens":3}}) (37ms)
+  from Q:\.tools\.temp\g7a-r7-iwful823\tree\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed StreamMatchesPinnedEvents(stream-after-finish) (59ms)
+  from Q:\.tools\.temp\g7a-r7-iwful823\tree\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ContiguousAndSegmentedFramesMatchPinnedEvents(7) (99ms)
+  from Q:\.tools\.temp\g7a-r7-iwful823\tree\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed StreamMatchesPinnedEvents(stream-crlf) (57ms)
+  from Q:\.tools\.temp\g7a-r7-iwful823\tree\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed StreamMatchesPinnedEvents(stream-timeout) (64ms)
+  from Q:\.tools\.temp\g7a-r7-iwful823\tree\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed StreamMatchesPinnedEvents(stream-unknown-finish) (103ms)
+  from Q:\.tools\.temp\g7a-r7-iwful823\tree\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed StreamMatchesPinnedEvents(stream-thinking-before-text) (62ms)
+  from Q:\.tools\.temp\g7a-r7-iwful823\tree\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed EquivalentToolLaneIndexSpellingsShareOneLane(-0, 0·0, 0e0) (76ms)
+  from Q:\.tools\.temp\g7a-r7-iwful823\tree\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed FailureOpeningTheUpstreamBodyWritesOnlyAnError(False, An unexpected error occurred during streaming·) (76ms)
+  from Q:\.tools\.temp\g7a-r7-iwful823\tree\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed StreamMatchesPinnedEvents(stream-tool-args-before-id) (62ms)
+  from Q:\.tools\.temp\g7a-r7-iwful823\tree\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed StreamMatchesPinnedEvents(conversation-text-escapes) (105ms)
+  from Q:\.tools\.temp\g7a-r7-iwful823\tree\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed EmptyDataLineBeforeDoneCompletesCleanly (76ms)
+  from Q:\.tools\.temp\g7a-r7-iwful823\tree\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed StreamMatchesPinnedEvents(stream-content-after-done-ignored) (58ms)
+  from Q:\.tools\.temp\g7a-r7-iwful823\tree\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed UsageOnlyTrailerIgnoresUnusedMetadata({"choices":[],"id":17,"model":{"ignored":true},"usage":{"prompt_tokens":11,"completion_tokens":3}}) (38ms)
+  from Q:\.tools\.temp\g7a-r7-iwful823\tree\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed StreamMatchesPinnedEvents(stream-client-abort) (54ms)
+  from Q:\.tools\.temp\g7a-r7-iwful823\tree\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed FailureOpeningTheBodyWithIOExceptionWrappedSocketTimeoutWritesTimeoutError (76ms)
+  from Q:\.tools\.temp\g7a-r7-iwful823\tree\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed StreamMatchesPinnedEvents(stream-tool-missing-index) (104ms)
+  from Q:\.tools\.temp\g7a-r7-iwful823\tree\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ContiguousAndSegmentedFramesMatchPinnedEvents(4096) (99ms)
+  from Q:\.tools\.temp\g7a-r7-iwful823\tree\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed StreamMatchesPinnedEvents(stream-tool-delta-closes-unstarted-text) (104ms)
+  from Q:\.tools\.temp\g7a-r7-iwful823\tree\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed EquivalentToolLaneIndexSpellingsShareOneLane(1·25, 1·250, 125e-2) (38ms)
+  from Q:\.tools\.temp\g7a-r7-iwful823\tree\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed StreamMatchesPinnedEvents(stream-content-filter) (58ms)
+  from Q:\.tools\.temp\g7a-r7-iwful823\tree\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed FailureOpeningTheUpstreamBodyWritesOnlyAnError(True, Upstream streaming request timed out· Please retry·) (76ms)
+  from Q:\.tools\.temp\g7a-r7-iwful823\tree\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed EquivalentToolLaneIndexSpellingsShareOneLane(9007199254740992, 9007199254740993, 9·007199254740992e15) (39ms)
+  from Q:\.tools\.temp\g7a-r7-iwful823\tree\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed InvalidUtf8MidStreamFrameUsesReplacementCharacterAndContinues (76ms)
+  from Q:\.tools\.temp\g7a-r7-iwful823\tree\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ContiguousAndSegmentedFramesMatchPinnedEvents(1) (98ms)
+  from Q:\.tools\.temp\g7a-r7-iwful823\tree\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed StreamMatchesPinnedEvents(stream-text) (52ms)
+  from Q:\.tools\.temp\g7a-r7-iwful823\tree\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+failed StreamMatchesPinnedEvents(stream-tool-delta-closes-started-text) (103ms)
+  [Test Failure] AssertionException: Expected to be 13, because stream-tool-delta-closes-started-text
+but found 12
+
+at Assert.That(actual.Count).IsEqualTo(expected.Count).Because("stream-tool-delta-closes-started-text")
+  from Q:\.tools\.temp\g7a-r7-iwful823\tree\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be 13, because stream-tool-delta-closes-started-text
+  but found 12
+  
+  at Assert.That(actual.Count).IsEqualTo(expected.Count).Because("stream-tool-delta-closes-started-text")
+    at Ghcp.CodecTests.AnthropicToChatStreamTests.AssertEventsAsync(String name, List`1 expected, ReadOnlyMemory`1 output) in Q:\.tools\.temp\g7a-r7-iwful823\tree\tests\Ghcp.CodecTests\AnthropicToChatStreamTests.cs:333
+    at Ghcp.CodecTests.AnthropicToChatStreamTests.StreamMatchesPinnedEvents(String name, CancellationToken ct) in Q:\.tools\.temp\g7a-r7-iwful823\tree\tests\Ghcp.CodecTests\AnthropicToChatStreamTests.cs:42
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+passed StreamMatchesPinnedEvents(stream-done-only) (2ms)
+  from Q:\.tools\.temp\g7a-r7-iwful823\tree\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed StreamMatchesPinnedEvents(stream-json-body) (2ms)
+  from Q:\.tools\.temp\g7a-r7-iwful823\tree\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed StreamMatchesPinnedEvents(stream-eof) (3ms)
+  from Q:\.tools\.temp\g7a-r7-iwful823\tree\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed StreamMatchesPinnedEvents(stream-first-and-trailing-usage) (3ms)
+  from Q:\.tools\.temp\g7a-r7-iwful823\tree\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed DecodeAsyncDisposesTheStreamFromTheFactory (2ms)
+  from Q:\.tools\.temp\g7a-r7-iwful823\tree\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed StreamMatchesPinnedEvents(stream-parallel-lanes) (3ms)
+  from Q:\.tools\.temp\g7a-r7-iwful823\tree\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed StreamMatchesPinnedEvents(stream-lowest-choice) (3ms)
+  from Q:\.tools\.temp\g7a-r7-iwful823\tree\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed StreamMatchesPinnedEvents(stream-js-whitespace-done) (3ms)
+  from Q:\.tools\.temp\g7a-r7-iwful823\tree\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed StreamMatchesPinnedEvents(stream-mid-error) (2ms)
+  from Q:\.tools\.temp\g7a-r7-iwful823\tree\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed StreamMatchesPinnedEvents(stream-lane-never-started) (3ms)
+  from Q:\.tools\.temp\g7a-r7-iwful823\tree\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed StreamMatchesPinnedEvents(stream-default-stop) (3ms)
+  from Q:\.tools\.temp\g7a-r7-iwful823\tree\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed StreamMatchesPinnedEvents(stream-surrogate-finish-reason) (3ms)
+  from Q:\.tools\.temp\g7a-r7-iwful823\tree\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed StreamMatchesPinnedEvents(stream-metadata) (3ms)
+  from Q:\.tools\.temp\g7a-r7-iwful823\tree\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed StreamMatchesPinnedEvents(stream-invalid-utf8) (3ms)
+  from Q:\.tools\.temp\g7a-r7-iwful823\tree\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed StreamMatchesPinnedEvents(stream-surrogate-unknown-property) (3ms)
+  from Q:\.tools\.temp\g7a-r7-iwful823\tree\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed StreamMatchesPinnedEvents(stream-deep-ignored-extension) (5ms)
+  from Q:\.tools\.temp\g7a-r7-iwful823\tree\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+failed StreamMatchesPinnedEvents(stream-text-after-tool) (5ms)
+  [Test Failure] AssertionException: Expected to be true, because stream-text-after-tool, event 8: expected {"type":"content_block_stop","index":2}; actual {"type":"content_block_stop","index":1}
+but found False
+
+at Assert.That(FixtureJson.CanonicalEqual(actual[index].Data, expected[index].Data)).IsTrue().Because("stream-text-after-tool, event 8: expected {"type":"content_block_stop","index":2}; actual {"type":"content_block_stop","index":1}")
+  from Q:\.tools\.temp\g7a-r7-iwful823\tree\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be true, because stream-text-after-tool, event 8: expected {"type":"content_block_stop","index":2}; actual {"type":"content_block_stop","index":1}
+  but found False
+  
+  at Assert.That(FixtureJson.CanonicalEqual(actual[index].Data, expected[index].Data)).IsTrue().Because("stream-text-after-tool, event 8: expected {"type":"content_block_stop","index":2}; actual {"type":"content_block_stop","index":1}")
+    at Ghcp.CodecTests.AnthropicToChatStreamTests.AssertEventsAsync(String name, List`1 expected, ReadOnlyMemory`1 output) in Q:\.tools\.temp\g7a-r7-iwful823\tree\tests\Ghcp.CodecTests\AnthropicToChatStreamTests.cs:344
+    at Ghcp.CodecTests.AnthropicToChatStreamTests.StreamMatchesPinnedEvents(String name, CancellationToken ct) in Q:\.tools\.temp\g7a-r7-iwful823\tree\tests\Ghcp.CodecTests\AnthropicToChatStreamTests.cs:42
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+passed StreamUsageTrailerPreservesMissingNullAndZeroCacheRead (12ms)
+  from Q:\.tools\.temp\g7a-r7-iwful823\tree\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+Q:\.tools\.temp\g7a-r7-iwful823\tree\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) failed with 2 error(s) [+48/x2/?0] (1s 139ms)
+Exit code: 2
+
+  In process file artifacts produced:
+    - Q:\.tools\.temp\g7a-r7-iwful823\tree\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
+
+Test run summary: Failed!
+  total: 50
+  failed: 2
+  succeeded: 48
+  skipped: 0
+  duration: 1s 496ms
+Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes

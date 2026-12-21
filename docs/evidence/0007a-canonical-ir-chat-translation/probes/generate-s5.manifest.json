@@ -1,0 +1,31 @@
+{
+  "ghcProxyCommit": "ee0b3d56de8a8944e9e2e85ae8b0d37c8dafe75f",
+  "ghcProxyClean": true,
+  "bunVersion": "1.4.5",
+  "files": [
+    {
+      "path": "bench/scenarios/s5/request.json",
+      "sha256": "75ea11ae0a54e2b58f9835248c5e19bc768bbcdd611e8e92d0a402f83ddfb114"
+    },
+    {
+      "path": "bench/scenarios/s5/response.sse",
+      "sha256": "33dcb2605754cadcf557986cfa7c33d98b8e245af8bb65998d29812b0f2f5bba"
+    },
+    {
+      "path": "bench/scenarios/s5/client.messages.sse",
+      "sha256": "06cfe90687769b809db634ef9116d234921d5e1722e09817683b130adc7ef127"
+    },
+    {
+      "path": "bench/scenarios/s5/upstream.chat.oracle.json",
+      "sha256": "408d7b4a373b217b7ff7ce3065643653cc8c6a467a230f1c31fe6712f6b904d4"
+    },
+    {
+      "path": "bench/scenarios/s5/upstream.chat.json",
+      "sha256": "69e79a4a12e8005cbbaae28587be2f73de4ad8944b9234021467aec345342e72"
+    },
+    {
+      "path": "bench/scenarios/s5/upstream.chat.meta.json",
+      "sha256": "089d2a7ab7682d5aa951184f9182dcf38b226a970f3e5cfa98843992df99d3d0"
+    }
+  ]
+}

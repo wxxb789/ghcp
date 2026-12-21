@@ -26,7 +26,7 @@ packages to nuget.org only (`packageSourceMapping`).
 |---|---|---|
 | `Microsoft.AspNetCore.App` (framework reference) | `Ghcp`, `Ghcp.MockUpstream` | Kestrel, Minimal API + RDG, `IHttpClientFactory`, Options, Logging, Configuration (JSON/env/command-line providers), `System.IO.Pipelines`, STJ, `JsonSchemaExporter` (contract export tool only). |
 | `System.CommandLine` | `Ghcp`, `Ghcp.LoadClient` | Subcommands/aliases (`-p`, `-g`, `-a`, `-r`, `-w`, `-v`, `-c`, `-D`, `--ghe`) matching ghc-proxy; stable 2.x, AOT-annotated. |
-| `Microsoft.ML.Tokenizers` + `Microsoft.ML.Tokenizers.Data.O200kBase` + `.Cl100kBase` | `MessagesCountTokens`, `ResponsesEmulator` | Tiktoken BPE parity with `gpt-tokenizer` for the two encodings Copilot catalogs report; loaded lazily on first count. Other encodings fall back to o200k_base (ghc-proxy's own fallback for unknown encodings) with an effect counter; recorded delta. **AOT cleanliness and binary-size delta are proven in Goal 0007 (D3)**; fallback is an in-repo `TiktokenRanks` reader over embedded rank files (exempt from LOC as data). |
+| `Microsoft.ML.Tokenizers` + `Microsoft.ML.Tokenizers.Data.O200kBase` + `Microsoft.ML.Tokenizers.Data.Cl100kBase` | `MessagesCountTokens`, `ResponsesEmulator` | Tiktoken BPE parity with `gpt-tokenizer` for the two encodings Copilot catalogs report; loaded lazily on first count. Other encodings fall back to o200k_base (ghc-proxy's own fallback for unknown encodings) with an effect counter; recorded delta. **AOT cleanliness and binary-size delta are verified in Goal 0007d (D3)**; fallback is an in-repo `TiktokenRanks` reader over embedded rank files (exempt from LOC as data). |
 | `System.Security.Cryptography.ProtectedData` | `Platform/Windows` credential protector | DPAPI CurrentUser envelope for stored token values; thin P/Invoke wrapper, AOT-safe; referenced only by the Windows implementation. |
 | `Microsoft.Extensions.TimeProvider.Testing` | `tests/Ghcp.CodecTests`, `tests/Ghcp.HostTests` (test-only) | `FakeTimeProvider` for deterministic device-flow polling, refresh schedules, retry backoff and expiry tests; never referenced by product code. |
 | `TUnit` | `tests/*` | See test strategy. |
@@ -82,6 +82,9 @@ field pins pnpm): `svelte` 5.x, `vite`, `@sveltejs/vite-plugin-svelte`, `typescr
   implementation host has SDK 11.0.101 and ref pack 10.0.16 but no .NET 10 SDK, so the local run
   exercises the build and the no-download rule while the pin/ref-pack consistency step is enforced
   in CI, where `setup-dotnet` installs `10.0.405`.
+- Goal 0007 compiles analyzers in `.harness/analyzers/Ghcp.HarnessAnalyzers.fsproj` and runs them in a
+  child `dotnet fsi` at the repo root. It loads the selected SDK's own Roslyn (`Roslyn/bincore`) and
+  FCS (`FSharp`) assemblies, not NuGet packages.
 - `tests/Ghcp.CodecTests` sets `PublishAot` and `RuntimeIdentifiers` (the five shipped RIDs) so
   `test --aot` publishes for the host RID with `--no-restore` from a lock file that carries every RID
   graph, and requires the same test count as the JIT run.
@@ -508,7 +511,7 @@ xUnit v3 on MTP; only the AOT test run is lost (the AOT binary smoke stays).
 
 | Project | Runs as | Contents | References |
 |---|---|---|---|
-| `tests/Ghcp.CodecTests` | JIT (`test`) and NativeAOT (`test --aot`) | IR codecs, `JsonStreamRewriter` + patch ops, per-wire patch lists, `SseFrameReader`, fidelity/selector, `JsonText` escapes; the egress classifier and pending-rule unit tests | `Ghcp` (as library), `Ghcp.TestEgress`, TUnit; **no TestHost** |
+| `tests/Ghcp.CodecTests` | JIT (`test`) and NativeAOT (`test --aot`) | IR codecs, `JsonStreamRewriter` + patch ops, per-wire patch lists, `SseFrameReader`, fidelity/selector, `ConversationText` escapes; the egress classifier and pending-rule unit tests | `Ghcp` (as library), `Ghcp.TestEgress`, TUnit; **no TestHost** |
 | `tests/Ghcp.HostTests` | JIT only | in-memory host: `GhcpApplication.Create(options)` + `UseTestServer()`, mock upstream in-process via `TestServer.CreateHandler()` as the named clients' primary handler; queue/refresh scenarios with `FakeTimeProvider` | `Ghcp`, `Ghcp.MockUpstream`, `Ghcp.TestEgress`, TestHost, TUnit |
 | `tests/Ghcp.TestEgress` | library, loaded by every test process (JIT and AOT) | process-wide `ActivityListener` detector, `EgressClassifier`, `InFlightTracker` pending rule, TUnit hooks and the JSON report | TUnit.Core only |
 | `tests/Ghcp.TestEgress.Canary` | JIT and NativeAOT via `test-egress`; every test `[Explicit]` | loopback-clean, TEST-NET-1 carve-out, never-stopped connect and denied-mode reverse DNS; proves the detector fires | TUnit, `Ghcp.TestEgress` |

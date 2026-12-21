@@ -1,0 +1,519 @@
+{
+  "commands": [
+    {
+      "clause": "Done.1.aot",
+      "command": "dotnet fsi build.fsx publish"
+    },
+    {
+      "clause": "Done.1.aot",
+      "command": "dotnet fsi build.fsx test --aot"
+    },
+    {
+      "clause": "Done.1.baseline",
+      "command": "dotnet fsi build.fsx test --filter \u0022/*/*/HarnessBaseline*/*\u0022"
+    },
+    {
+      "clause": "Done.1.ci",
+      "command": "gh run view \u003Cid\u003E --json jobs,conclusion"
+    },
+    {
+      "clause": "Done.1.egress",
+      "command": "dotnet fsi build.fsx gate --group tests --json"
+    },
+    {
+      "clause": "Done.1.gate",
+      "command": "dotnet fsi build.fsx gate --json"
+    },
+    {
+      "clause": "Done.1.test-timeout",
+      "command": "dotnet fsi build.fsx self-test --json artifacts/selftest.json"
+    },
+    {
+      "clause": "Done.1.test-timeout",
+      "command": "dotnet fsi build.fsx source-literal-guard"
+    },
+    {
+      "clause": "Done.2.self-test",
+      "command": "dotnet fsi build.fsx self-test --filter no-such-case"
+    },
+    {
+      "clause": "Done.2.self-test",
+      "command": "dotnet fsi build.fsx self-test --json artifacts/selftest.json"
+    },
+    {
+      "clause": "Done.3.aot-parity",
+      "command": "dotnet fsi build.fsx test --aot"
+    },
+    {
+      "clause": "Done.3.artifact-tests",
+      "command": "dotnet fsi build.fsx test --filter \u0022/*/*/CountThresholds*/*\u0022"
+    },
+    {
+      "clause": "Done.3.artifact-tests",
+      "command": "dotnet fsi build.fsx test --filter \u0022/*/*/HarnessBaseline*/*\u0022"
+    },
+    {
+      "clause": "Done.3.artifact-tests",
+      "command": "dotnet fsi build.fsx test --filter \u0022/*/*/SelfTestCoverage*/*\u0022"
+    },
+    {
+      "clause": "Done.3.artifact-tests",
+      "command": "dotnet fsi build.fsx test --filter \u0022/*/*/SmokeExpected*/*\u0022"
+    },
+    {
+      "clause": "Done.3.counts",
+      "command": "dotnet fsi build.fsx trx-counts --trx artifacts/counts --thresholds docs/evidence/0007a-canonical-ir-chat-translation/count-thresholds.json --out artifacts/counts.json"
+    },
+    {
+      "clause": "Done.3.synthetic",
+      "command": "dotnet fsi build.fsx test --filter \u0022/*/*/SyntheticCorpusLayout*/*\u0022"
+    },
+    {
+      "clause": "Done.4.adapter-count",
+      "command": "dotnet fsi build.fsx self-test --json artifacts/selftest.json"
+    },
+    {
+      "clause": "Done.4.adapter-count",
+      "command": "dotnet fsi build.fsx source-literal-guard"
+    },
+    {
+      "clause": "Done.4.analyzers",
+      "command": "dotnet fsi build.fsx gate --json"
+    },
+    {
+      "clause": "Done.4.analyzers",
+      "command": "dotnet fsi build.fsx source-literal-guard"
+    },
+    {
+      "clause": "Done.4.deprecated",
+      "command": "dotnet fsi build.fsx smoke --json artifacts/smoke.json"
+    },
+    {
+      "clause": "Done.4.smoke",
+      "command": "dotnet fsi build.fsx smoke --json artifacts/smoke.json"
+    },
+    {
+      "clause": "Done.6.artifacts",
+      "command": "dotnet fsi build.fsx bench micro --filter \u0022*CanonicalTranslationBenchmarks*\u0022 --job short"
+    },
+    {
+      "clause": "Done.6.artifacts",
+      "command": "dotnet fsi build.fsx gate --json"
+    },
+    {
+      "clause": "Done.6.artifacts",
+      "command": "dotnet fsi build.fsx oracle-regen --check"
+    },
+    {
+      "clause": "Done.6.artifacts",
+      "command": "dotnet fsi build.fsx self-test --json artifacts/selftest.json"
+    },
+    {
+      "clause": "Done.6.artifacts",
+      "command": "dotnet fsi build.fsx smoke --json artifacts/smoke.json"
+    },
+    {
+      "clause": "Done.6.artifacts",
+      "command": "dotnet fsi build.fsx source-literal-guard"
+    },
+    {
+      "clause": "Done.6.artifacts",
+      "command": "dotnet fsi build.fsx trx-counts --trx artifacts/counts --thresholds docs/evidence/0007a-canonical-ir-chat-translation/count-thresholds.json --out artifacts/counts.json"
+    },
+    {
+      "clause": "Done.6.artifacts",
+      "command": "gh run view \u003Cid\u003E --json jobs,conclusion"
+    },
+    {
+      "clause": "Done.6.clause-map",
+      "command": "dotnet fsi build.fsx evidence-clauses --trx artifacts/ci-trx"
+    },
+    {
+      "clause": "Done.6.evidence-only",
+      "command": "dotnet fsi build.fsx evidence-clauses --verify"
+    },
+    {
+      "clause": "Done.6.merge",
+      "command": "dotnet fsi build.fsx evidence-guard"
+    },
+    {
+      "clause": "Done.6.mutations",
+      "command": "dotnet fsi build.fsx evidence-guard"
+    },
+    {
+      "clause": "Done.7.cut-line",
+      "command": "dotnet fsi build.fsx test --filter \u0022/*/*/MessagesParity*/*\u0022"
+    },
+    {
+      "clause": "Done.7.cut-line",
+      "command": "dotnet fsi build.fsx test --filter \u0022/*/*/SyntheticCorpusLayout*/*\u0022"
+    },
+    {
+      "clause": "Done.8.failure-control",
+      "command": "dotnet fsi build.fsx oracle-regen --check"
+    },
+    {
+      "clause": "Done.8.failure-control",
+      "command": "dotnet fsi build.fsx source-literal-guard"
+    },
+    {
+      "clause": "Done.9.cut-line",
+      "command": "dotnet fsi build.fsx source-literal-guard"
+    },
+    {
+      "clause": "Done.9.cut-line",
+      "command": "dotnet fsi build.fsx test --filter \u0022/*/*/SyntheticCorpusLayout*/*\u0022"
+    },
+    {
+      "clause": "J.10",
+      "command": "dotnet fsi build.fsx self-test --json artifacts/selftest.json"
+    },
+    {
+      "clause": "J.10",
+      "command": "dotnet fsi build.fsx source-literal-guard"
+    },
+    {
+      "clause": "J.3",
+      "command": "dotnet fsi build.fsx source-literal-guard"
+    },
+    {
+      "clause": "J.4",
+      "command": "dotnet fsi build.fsx source-literal-guard"
+    },
+    {
+      "clause": "J.5",
+      "command": "dotnet fsi build.fsx evidence-guard"
+    },
+    {
+      "clause": "J.6",
+      "command": "dotnet fsi build.fsx evidence-guard"
+    },
+    {
+      "clause": "J.9",
+      "command": "gh run view \u003Cid\u003E --json jobs,conclusion"
+    }
+  ],
+  "commit": "2407a6fe4ab3ef07adc678e4cb402c86e25d4bb1",
+  "entries": [
+    {
+      "clause": "Done.1.baseline",
+      "outcome": "Passed",
+      "testFqn": "Ghcp.CodecTests.HarnessBaselineTests.AddedPackagesAreAllowedAndDocumented"
+    },
+    {
+      "clause": "Done.1.baseline",
+      "outcome": "Passed",
+      "testFqn": "Ghcp.CodecTests.HarnessBaselineTests.RatchetAddsNoPath"
+    },
+    {
+      "clause": "Done.3.artifact-tests",
+      "outcome": "Passed",
+      "testFqn": "Ghcp.CodecTests.CountThresholdsTests.ThresholdsMatchContract"
+    },
+    {
+      "clause": "Done.3.artifact-tests",
+      "outcome": "Passed",
+      "testFqn": "Ghcp.CodecTests.SelfTestCoverageTests.EveryContractCasePassed"
+    },
+    {
+      "clause": "Done.3.artifact-tests",
+      "outcome": "Passed",
+      "testFqn": "Ghcp.CodecTests.SmokeExpectedTests.EveryContractCasePassed"
+    },
+    {
+      "clause": "Done.3.clauses",
+      "outcome": "Passed",
+      "testFqn": "Ghcp.CodecTests.EvidenceClausesTests.MapCovers0007aAndAnyAttestationMatches"
+    },
+    {
+      "clause": "Done.3.deprecated",
+      "outcome": "Passed",
+      "testFqn": "Ghcp.CodecTests.DeprecatedFieldFixtureTests.TranslatedRequestsNeverCarryTheLegacyOutputLimit"
+    },
+    {
+      "clause": "Done.3.fidelity",
+      "outcome": "Passed",
+      "testFqn": "Ghcp.CodecTests.FidelityListsTests.EveryKnownFieldHasExactlyOneDisposition"
+    },
+    {
+      "clause": "Done.3.host",
+      "outcome": "Passed",
+      "testFqn": "Ghcp.HostTests.MessagesTranslatedParityTests.SelectionDispatchesOnTheExpectedWireOrRejectsBeforeDispatch"
+    },
+    {
+      "clause": "Done.3.js-json",
+      "outcome": "Passed",
+      "testFqn": "Ghcp.CodecTests.JsJsonTests.NumberMatchesOracle"
+    },
+    {
+      "clause": "Done.3.js-json",
+      "outcome": "Passed",
+      "testFqn": "Ghcp.CodecTests.JsJsonTests.ValueMatchesOracle"
+    },
+    {
+      "clause": "Done.3.lease",
+      "outcome": "Passed",
+      "testFqn": "Ghcp.CodecTests.RequestBufferLeaseTests.TextReadFailsAfterRelease"
+    },
+    {
+      "clause": "Done.3.matrix",
+      "outcome": "Passed",
+      "testFqn": "Ghcp.CodecTests.MatrixCoverageTests.EveryMatrixRowHasMatchingParityFixtures"
+    },
+    {
+      "clause": "Done.3.mutations",
+      "outcome": "Passed",
+      "testFqn": "Ghcp.CodecTests.MutationPlanTests.EveryPlannedMutationHasAnEvidenceDisposition"
+    },
+    {
+      "clause": "Done.3.pending",
+      "outcome": "Passed",
+      "testFqn": "Ghcp.CodecTests.PendingTextFixtureTests.ObsoleteNonNativeMessageIsAbsentFromJsonFixtureLeaves"
+    },
+    {
+      "clause": "Done.3.provenance",
+      "outcome": "Passed",
+      "testFqn": "Ghcp.CodecTests.TranslationOracleProvenanceTests.ManifestsCoverEveryFixture"
+    },
+    {
+      "clause": "Done.3.provenance",
+      "outcome": "Passed",
+      "testFqn": "Ghcp.HostTests.TranslationOracleProvenanceHostTests.HostOracleFixturesMatchManifests"
+    },
+    {
+      "clause": "Done.3.request",
+      "outcome": "Passed",
+      "testFqn": "Ghcp.CodecTests.AnthropicToChatRequestTests.RequestFixtureMatchesOracle"
+    },
+    {
+      "clause": "Done.3.response",
+      "outcome": "Passed",
+      "testFqn": "Ghcp.CodecTests.AnthropicToChatResponseTests.NonStreamMatchesPinnedResponse"
+    },
+    {
+      "clause": "Done.3.selector",
+      "outcome": "Passed",
+      "testFqn": "Ghcp.CodecTests.WireSelectorTests.SelectionMatchesPinnedReference"
+    },
+    {
+      "clause": "Done.3.stream",
+      "outcome": "Passed",
+      "testFqn": "Ghcp.CodecTests.AnthropicToChatStreamTests.StreamMatchesPinnedEvents"
+    },
+    {
+      "clause": "Done.3.synthetic",
+      "outcome": "Passed",
+      "testFqn": "Ghcp.CodecTests.CorpusTests.RequestMatchesOracle"
+    },
+    {
+      "clause": "Done.3.synthetic",
+      "outcome": "Passed",
+      "testFqn": "Ghcp.CodecTests.SyntheticCorpusLayoutTests.EveryMetadataFileDeclaresSyntheticSource"
+    },
+    {
+      "clause": "Done.3.synthetic",
+      "outcome": "Passed",
+      "testFqn": "Ghcp.CodecTests.SyntheticCorpusLayoutTests.FilesAreOnlyUnderMessagesSynthetic"
+    },
+    {
+      "clause": "Done.4.analyzers",
+      "outcome": "Passed",
+      "testFqn": "Ghcp.CodecTests.PendingTextFixtureTests.ObsoleteNonNativeMessageIsAbsentFromJsonFixtureLeaves"
+    },
+    {
+      "clause": "Done.4.deprecated",
+      "outcome": "Passed",
+      "testFqn": "Ghcp.CodecTests.DeprecatedFieldFixtureTests.TranslatedRequestsNeverCarryTheLegacyOutputLimit"
+    },
+    {
+      "clause": "Done.4.matrix",
+      "outcome": "Passed",
+      "testFqn": "Ghcp.CodecTests.MatrixCoverageTests.EveryMatrixRowHasMatchingParityFixtures"
+    },
+    {
+      "clause": "Done.5.mutations",
+      "outcome": "Passed",
+      "testFqn": "Ghcp.CodecTests.MutationPlanTests.EveryPlannedMutationHasAnEvidenceDisposition"
+    },
+    {
+      "clause": "Done.6.clause-map",
+      "outcome": "Passed",
+      "testFqn": "Ghcp.CodecTests.EvidenceClausesTests.MapCovers0007aAndAnyAttestationMatches"
+    },
+    {
+      "clause": "Done.7.cut-line",
+      "outcome": "Passed",
+      "testFqn": "Ghcp.CodecTests.CopilotChatFrameProjectionTests.StreamUsesSpecFieldRuleForChat"
+    },
+    {
+      "clause": "Done.7.routing",
+      "outcome": "Passed",
+      "testFqn": "Ghcp.CodecTests.ClaudeFamilyRoutingPinTests.RoutingMatchesGhcpRouteExpectation"
+    },
+    {
+      "clause": "Done.7.routing",
+      "outcome": "Passed",
+      "testFqn": "Ghcp.CodecTests.PendingTextFixtureTests.ObsoleteNonNativeMessageIsAbsentFromJsonFixtureLeaves"
+    },
+    {
+      "clause": "Done.7.routing",
+      "outcome": "Passed",
+      "testFqn": "Ghcp.HostTests.MessagesTranslatedParityTests.SelectionDispatchesOnTheExpectedWireOrRejectsBeforeDispatch"
+    },
+    {
+      "clause": "J.1",
+      "outcome": "Passed",
+      "testFqn": "Ghcp.CodecTests.AnthropicToChatRequestTests.RequestFixtureMatchesOracle"
+    },
+    {
+      "clause": "J.1",
+      "outcome": "Passed",
+      "testFqn": "Ghcp.CodecTests.AnthropicToChatRequestTests.RequestOracleIncludesAllRequiredDepthsAndAtLeast45Cases"
+    },
+    {
+      "clause": "J.2",
+      "outcome": "Passed",
+      "testFqn": "Ghcp.CodecTests.AnthropicToChatResponseUnionTests.PartUnionExhaustivelyEncodesOrThrows"
+    },
+    {
+      "clause": "J.2",
+      "outcome": "Passed",
+      "testFqn": "Ghcp.CodecTests.AnthropicToChatStreamUnionTests.EventUnionExhaustivelyEncodesOrThrows"
+    },
+    {
+      "clause": "J.4",
+      "outcome": "Passed",
+      "testFqn": "Ghcp.CodecTests.JsJsonTests.NumberMatchesOracle"
+    },
+    {
+      "clause": "J.4",
+      "outcome": "Passed",
+      "testFqn": "Ghcp.CodecTests.JsJsonTests.ValueMatchesOracle"
+    },
+    {
+      "clause": "J.6",
+      "outcome": "Passed",
+      "testFqn": "Ghcp.CodecTests.MutationPlanTests.EveryPlannedMutationHasAnEvidenceDisposition"
+    },
+    {
+      "clause": "J.7",
+      "outcome": "Passed",
+      "testFqn": "Ghcp.CodecTests.ClaudeFamilyRoutingPinTests.RoutingMatchesGhcpRouteExpectation"
+    },
+    {
+      "clause": "J.7",
+      "outcome": "Passed",
+      "testFqn": "Ghcp.CodecTests.PendingTextFixtureTests.ObsoleteNonNativeMessageIsAbsentFromJsonFixtureLeaves"
+    },
+    {
+      "clause": "J.7",
+      "outcome": "Passed",
+      "testFqn": "Ghcp.CodecTests.WireSelectorTests.SelectionMatchesPinnedReference"
+    },
+    {
+      "clause": "J.8",
+      "outcome": "Passed",
+      "testFqn": "Ghcp.HostTests.EditorVersionHeaderTests.TheTokenExchangeUsageAndChatCarryTheResolvedEditorVersion"
+    }
+  ],
+  "reports": [
+    {
+      "job": "egress-deny",
+      "rid": "linux-x64",
+      "sha256": "5ccae6d38f7b96df8ea92188a58c2bef8d57489caa5aa2ed138d3f7ffeea7752",
+      "suite": "test-aot/aot"
+    },
+    {
+      "job": "egress-deny",
+      "rid": "linux-x64",
+      "sha256": "f65134e80e729c05ce047b2948bee162caa4abd77c9e7f99d4831919b607c397",
+      "suite": "test-aot/jit"
+    },
+    {
+      "job": "egress-deny",
+      "rid": "linux-x64",
+      "sha256": "818a2e36b8f33dc7469ae406c10b3952c5aa7579ade6a909ba007f4c97a24724",
+      "suite": "test/codec"
+    },
+    {
+      "job": "egress-deny",
+      "rid": "linux-x64",
+      "sha256": "03e07f6a500f8abd1addb32a8cb7eb7a885ab5be314e095232fd83e1775ddc2a",
+      "suite": "test/host"
+    },
+    {
+      "job": "tier1",
+      "rid": "linux-x64",
+      "sha256": "8615983f418d1db95f638855b2fb62a7cf67b54191d80987e5eb29f7275a7adb",
+      "suite": "test-aot/aot"
+    },
+    {
+      "job": "tier1",
+      "rid": "linux-x64",
+      "sha256": "96a2a2c817a831ed01296708e39d92e11bcc1d92a2c453059fd2ae5ed983c162",
+      "suite": "test-aot/jit"
+    },
+    {
+      "job": "tier1",
+      "rid": "linux-x64",
+      "sha256": "00030751c841520335ea7cdaf8e9e7a6659d88c00e64f4e121f6cf86afe44039",
+      "suite": "test/codec"
+    },
+    {
+      "job": "tier1",
+      "rid": "linux-x64",
+      "sha256": "68f2d681f47e80e40cafffe5271f4566e95a7959f347052340d69f8cbadaded5",
+      "suite": "test/host"
+    },
+    {
+      "job": "tier1",
+      "rid": "osx-arm64",
+      "sha256": "2e32873ed542837d4982aa2e2e1d9f8d4b33e122bb17bb6859839d96662fc74a",
+      "suite": "test-aot/aot"
+    },
+    {
+      "job": "tier1",
+      "rid": "osx-arm64",
+      "sha256": "2174b5de0aa2712e1ac043b856bd5e9edae61706f791ad09ea6af991e80fd635",
+      "suite": "test-aot/jit"
+    },
+    {
+      "job": "tier1",
+      "rid": "osx-arm64",
+      "sha256": "b7dd33720a79f6a5fb82569f9a5aba989f318e7e0af4d49c36026903317d91fa",
+      "suite": "test/codec"
+    },
+    {
+      "job": "tier1",
+      "rid": "osx-arm64",
+      "sha256": "a6dad5c006f2fe83b918cf46d7cab19497f97eb7ccb0ab7568bb9a30ef38d730",
+      "suite": "test/host"
+    },
+    {
+      "job": "tier1",
+      "rid": "win-x64",
+      "sha256": "d07b667c2f85a8441e594c1afdf6850bc2c1a7d39361ac6fc5928efe68dc2486",
+      "suite": "test-aot/aot"
+    },
+    {
+      "job": "tier1",
+      "rid": "win-x64",
+      "sha256": "4bdb200797a384d42ab404729c779ee910c100daadda00b40ae6cc5b61f03906",
+      "suite": "test-aot/jit"
+    },
+    {
+      "job": "tier1",
+      "rid": "win-x64",
+      "sha256": "766cf509790d267d4a3ffe058c745946e836988feb4721f246693268026755f3",
+      "suite": "test/codec"
+    },
+    {
+      "job": "tier1",
+      "rid": "win-x64",
+      "sha256": "d220458cd57fb3e1582612eba221bf726f414b15b4ab7f2311cb9708b1e86286",
+      "suite": "test/host"
+    }
+  ],
+  "runAttempt": 1,
+  "runId": 50914006370
+}

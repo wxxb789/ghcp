@@ -1,0 +1,144 @@
+commit: 10ccb4fefe3148affd3246bb753047e877fdf4a9
+command: dotnet test --project tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-restore --no-artifact-post-processing -- --treenode-filter "/*/Ghcp.CodecTests/RequestBufferLeaseTests/*" --output detailed --show-test-results all --progress off
+mutation: src/Ghcp/Kernel/Conversation/RequestBufferLease.cs:119
+-         ObjectDisposedException.ThrowIf(Volatile.Read(ref _generation) != generation, this);
++         ObjectDisposedException.ThrowIf(false, this);
+Running tests from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed BorrowedSseTextRetainsQuotedTokenAcrossPipeSegments (138ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed LinearizesRequestAcrossPipeSegments (129ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+failed TextReadFailsAfterRelease (230ms)
+  [Test Failure] AssertionException: Expected to throw ObjectDisposedException
+but threw ArgumentOutOfRangeException
+
+at Assert.That(() => text.Decode()).Throws<ObjectDisposedException>()
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to throw ObjectDisposedException
+  but threw ArgumentOutOfRangeException
+  
+  at Assert.That(() => text.Decode()).Throws<ObjectDisposedException>()
+    at Ghcp.CodecTests.RequestBufferLeaseTests.TextReadFailsAfterRelease(CancellationToken ct) in Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\tests\Ghcp.CodecTests\RequestBufferLeaseTests.cs:24
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+  --->  System.ArgumentOutOfRangeException: Arg_ArgumentOutOfRangeException
+    at Ghcp.Kernel.Conversation.RequestBufferLease.LeaseCheckedMemory.GetSpan() in Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\src\Ghcp\Kernel\Conversation\RequestBufferLease.cs:126
+    at Ghcp.Kernel.Conversation.ConversationJson.get_Span() in Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\src\Ghcp\Kernel\Conversation\ConversationJson.cs:34
+    at Ghcp.Kernel.Conversation.ConversationText.Decode() in Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\src\Ghcp\Kernel\Conversation\ConversationText.cs:41
+    at Ghcp.CodecTests.RequestBufferLeaseTests.<>c__DisplayClass0_0.<TextReadFailsAfterRelease>b__0() in Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\tests\Ghcp.CodecTests\RequestBufferLeaseTests.cs:24
+    at TUnit.Assertions.Sources.FuncCollectionAssertion`1.<>c__DisplayClass1_0.<CreateContext>b__0()
+failed TransportMemoryIsArrayBackedAndPinnableWhileLeaseIsAlive (230ms)
+  [Test Failure] AssertionException: Expected to throw ObjectDisposedException
+but threw ArgumentOutOfRangeException
+
+at Assert.That(() => lease.TransportMemory(0)).Throws<ObjectDisposedException>()
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to throw ObjectDisposedException
+  but threw ArgumentOutOfRangeException
+  
+  at Assert.That(() => lease.TransportMemory(0)).Throws<ObjectDisposedException>()
+    at Ghcp.CodecTests.RequestBufferLeaseTests.TransportMemoryIsArrayBackedAndPinnableWhileLeaseIsAlive(CancellationToken ct) in Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\tests\Ghcp.CodecTests\RequestBufferLeaseTests.cs:185
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+  --->  System.ArgumentOutOfRangeException: Arg_ArgumentOutOfRangeException
+    at System.MemoryExtensions.AsMemory[T](T[] array, Int32 start, Int32 length)
+    at Ghcp.Kernel.Conversation.RequestBufferLease.TransportMemory(Int32 offset) in Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\src\Ghcp\Kernel\Conversation\RequestBufferLease.cs:51
+    at Ghcp.CodecTests.RequestBufferLeaseTests.<>c__DisplayClass9_0.<TransportMemoryIsArrayBackedAndPinnableWhileLeaseIsAlive>b__2() in Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\tests\Ghcp.CodecTests\RequestBufferLeaseTests.cs:185
+    at TUnit.Assertions.Sources.FuncAssertion`1.<>c__DisplayClass3_0.<.ctor>b__0()
+failed DecoderBorrowFailsAfterRelease (230ms)
+  [Test Failure] AssertionException: Expected to throw ObjectDisposedException
+but no exception was thrown
+
+at Assert.That(() => lease.Memory).Throws<ObjectDisposedException>()
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to throw ObjectDisposedException
+  but no exception was thrown
+  
+  at Assert.That(() => lease.Memory).Throws<ObjectDisposedException>()
+    at Ghcp.CodecTests.RequestBufferLeaseTests.DecoderBorrowFailsAfterRelease(CancellationToken ct) in Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\tests\Ghcp.CodecTests\RequestBufferLeaseTests.cs:68
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+passed PreservesBufferedPrefixWhenLeaseGrows (257ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+failed PreviouslyObtainedMemoryViewFailsSpanAccessAfterRelease (221ms)
+  [Test Failure] AssertionException: Expected to throw ObjectDisposedException
+but threw ArgumentOutOfRangeException
+
+at Assert.That(() => ReadSpan(borrowed)).Throws<ObjectDisposedException>()
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to throw ObjectDisposedException
+  but threw ArgumentOutOfRangeException
+  
+  at Assert.That(() => ReadSpan(borrowed)).Throws<ObjectDisposedException>()
+    at Ghcp.CodecTests.RequestBufferLeaseTests.PreviouslyObtainedMemoryViewFailsSpanAccessAfterRelease(CancellationToken ct) in Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\tests\Ghcp.CodecTests\RequestBufferLeaseTests.cs:89
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+  --->  System.ArgumentOutOfRangeException: Arg_ArgumentOutOfRangeException
+    at Ghcp.Kernel.Conversation.RequestBufferLease.LeaseCheckedMemory.GetSpan() in Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\src\Ghcp\Kernel\Conversation\RequestBufferLease.cs:126
+    at Ghcp.CodecTests.RequestBufferLeaseTests.<PreviouslyObtainedMemoryViewFailsSpanAccessAfterRelease>g__ReadSpan|4_0(ReadOnlyMemory`1 memory) in Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\tests\Ghcp.CodecTests\RequestBufferLeaseTests.cs:85
+    at Ghcp.CodecTests.RequestBufferLeaseTests.<>c__DisplayClass4_0.<PreviouslyObtainedMemoryViewFailsSpanAccessAfterRelease>b__1() in Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\tests\Ghcp.CodecTests\RequestBufferLeaseTests.cs:89
+    at TUnit.Assertions.Sources.DelegateAssertion.<>c__DisplayClass6_0.<.ctor>b__0()
+failed TextWriteFailsAfterRelease (229ms)
+  [Test Failure] AssertionException: Expected to throw ObjectDisposedException
+but threw ArgumentOutOfRangeException
+
+at Assert.That(() => text.WriteTo(writer)).Throws<ObjectDisposedException>()
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to throw ObjectDisposedException
+  but threw ArgumentOutOfRangeException
+  
+  at Assert.That(() => text.WriteTo(writer)).Throws<ObjectDisposedException>()
+    at Ghcp.CodecTests.RequestBufferLeaseTests.TextWriteFailsAfterRelease(CancellationToken ct) in Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\tests\Ghcp.CodecTests\RequestBufferLeaseTests.cs:54
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+  --->  System.ArgumentOutOfRangeException: Arg_ArgumentOutOfRangeException
+    at Ghcp.Kernel.Conversation.RequestBufferLease.LeaseCheckedMemory.GetSpan() in Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\src\Ghcp\Kernel\Conversation\RequestBufferLease.cs:126
+    at Ghcp.Kernel.Conversation.ConversationJson.get_Span() in Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\src\Ghcp\Kernel\Conversation\ConversationJson.cs:34
+    at Ghcp.Kernel.Conversation.ConversationText.WriteTo(Utf8JsonWriter writer) in Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\src\Ghcp\Kernel\Conversation\ConversationText.cs:52
+    at Ghcp.CodecTests.RequestBufferLeaseTests.<>c__DisplayClass2_0.<TextWriteFailsAfterRelease>b__0() in Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\tests\Ghcp.CodecTests\RequestBufferLeaseTests.cs:54
+    at TUnit.Assertions.Sources.DelegateAssertion.<>c__DisplayClass6_0.<.ctor>b__0()
+failed ReplacedRentalDoesNotReviveReleasedText (239ms)
+  [Test Failure] AssertionException: Expected to throw ObjectDisposedException
+but threw ArgumentOutOfRangeException
+
+at Assert.That(() => stale.Decode()).Throws<ObjectDisposedException>()
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to throw ObjectDisposedException
+  but threw ArgumentOutOfRangeException
+  
+  at Assert.That(() => stale.Decode()).Throws<ObjectDisposedException>()
+    at Ghcp.CodecTests.RequestBufferLeaseTests.ReplacedRentalDoesNotReviveReleasedText(CancellationToken ct) in Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\tests\Ghcp.CodecTests\RequestBufferLeaseTests.cs:164
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+  --->  System.ArgumentOutOfRangeException: Arg_ArgumentOutOfRangeException
+    at Ghcp.Kernel.Conversation.RequestBufferLease.LeaseCheckedMemory.GetSpan() in Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\src\Ghcp\Kernel\Conversation\RequestBufferLease.cs:126
+    at Ghcp.Kernel.Conversation.ConversationJson.get_Span() in Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\src\Ghcp\Kernel\Conversation\ConversationJson.cs:34
+    at Ghcp.Kernel.Conversation.ConversationText.Decode() in Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\src\Ghcp\Kernel\Conversation\ConversationText.cs:41
+    at Ghcp.CodecTests.RequestBufferLeaseTests.<>c__DisplayClass8_0.<ReplacedRentalDoesNotReviveReleasedText>b__0() in Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\tests\Ghcp.CodecTests\RequestBufferLeaseTests.cs:164
+    at TUnit.Assertions.Sources.FuncCollectionAssertion`1.<>c__DisplayClass1_0.<CreateContext>b__0()
+failed ReleasedRequestCannotBeDecodedOrReadFromTheDecodedConversation (499ms)
+  [Test Failure] AssertionException: Expected to throw ObjectDisposedException
+but threw ArgumentOutOfRangeException
+
+at Assert.That(() => AnthropicMessagesRequestDecoder.Decode(lease, facts, facts.Model, context)).Throws<ObjectDisposedException>()
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to throw ObjectDisposedException
+  but threw ArgumentOutOfRangeException
+  
+  at Assert.That(() => AnthropicMessagesRequestDecoder.Decode(lease, facts, facts.Model, context)).Throws<ObjectDisposedException>()
+    at Ghcp.CodecTests.RequestBufferLeaseTests.ReleasedRequestCannotBeDecodedOrReadFromTheDecodedConversation(CancellationToken ct) in Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\tests\Ghcp.CodecTests\RequestBufferLeaseTests.cs:40
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+  --->  System.ArgumentOutOfRangeException: Arg_ArgumentOutOfRangeException
+    at Ghcp.Kernel.Conversation.RequestBufferLease.LeaseCheckedMemory.GetSpan() in Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\src\Ghcp\Kernel\Conversation\RequestBufferLease.cs:126
+    at Ghcp.Kernel.Conversation.ConversationJson.get_Span() in Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\src\Ghcp\Kernel\Conversation\ConversationJson.cs:34
+    at Ghcp.Features.AnthropicMessagesProtocol.AnthropicMessagesRequestDecoder.MessagesRequestReader..ctor(ConversationJson source) in Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\src\Ghcp\Features\AnthropicMessagesProtocol\AnthropicMessagesRequestDecoder.cs:63
+    at Ghcp.Features.AnthropicMessagesProtocol.AnthropicMessagesRequestDecoder.Decode(RequestBufferLease lease, AnthropicMessagesRequestFacts facts, String resolvedModel, CopilotRequestContext context) in Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\src\Ghcp\Features\AnthropicMessagesProtocol\AnthropicMessagesRequestDecoder.cs:50
+    at Ghcp.CodecTests.RequestBufferLeaseTests.<>c__DisplayClass1_0.<ReleasedRequestCannotBeDecodedOrReadFromTheDecodedConversation>b__0() in Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\tests\Ghcp.CodecTests\RequestBufferLeaseTests.cs:40
+    at TUnit.Assertions.Sources.FuncAssertion`1.<>c__DisplayClass3_0.<.ctor>b__0()
+Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) failed with 7 error(s) [+3/x7/?0] (7s 597ms)
+Exit code: 2
+
+  In process file artifacts produced:
+    - Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
+
+Test run summary: Failed!
+  total: 10
+  failed: 7
+  succeeded: 3
+  skipped: 0
+  duration: 10s 491ms
+Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes

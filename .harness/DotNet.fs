@@ -178,11 +178,13 @@ module DotNet =
 
         Directory.CreateDirectory captureDirectory |> ignore
 
+        let reportDirectory = EvidenceClauses.prepareReportDirectory root egressDirectory
         let arguments =
-            [ "test"; project; "-c"; "Release" ]
+            [ "test"; project; "-c"; "Release"; "--results-directory"; reportDirectory; "--no-artifact-post-processing"; "--" ]
+            @ EvidenceClauses.trxSwitches
             @ (match filter with
                | Some value when not (String.IsNullOrWhiteSpace value) ->
-                   [ "--"; "--treenode-filter"; value ]
+                   [ "--treenode-filter"; value ]
                | _ -> [])
 
         runWithRestore
@@ -194,6 +196,7 @@ module DotNet =
             project
             "Release"
             arguments
+        |> EvidenceClauses.recordReportOrigin root reportDirectory
 
     let publish (root: string) (project: string) (rid: string) (outputDirectory: string) : Proc.ProcessResult =
         run

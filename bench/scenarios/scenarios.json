@@ -40,6 +40,16 @@
       "stage": "pre-parity"
     },
     {
+      "id": "S5",
+      "title": "messages translated to chat, 200 chunks",
+      "client_protocol": "anthropic-messages",
+      "upstream_wire": "copilot-chat",
+      "mode": "stream",
+      "request": "s5/request.json",
+      "response": "s5/response.sse",
+      "stage": "pre-parity"
+    },
+    {
       "id": "S7",
       "title": "responses passthrough stream, 20 KB request",
       "client_protocol": "openai-responses",

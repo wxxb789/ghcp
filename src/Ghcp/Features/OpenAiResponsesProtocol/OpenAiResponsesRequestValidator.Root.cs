@@ -10,7 +10,11 @@ public sealed partial class OpenAiResponsesRequestValidator
         bool inputTokensMode,
         bool useFunctionApplyPatch)
     {
-        ValidateOptionalBoolean(root, "background", issues, nullable: true);
+        if (root.FindProperty("background") is { } background)
+        {
+            ValidateBoolean(background, ["background"], required: false, issues, nullable: true);
+        }
+
         if (inputTokensMode)
         {
             ValidateString(root.FindProperty("model"), ["model"], required: false, minLength1: true, issues, nullable: true);
@@ -34,15 +38,27 @@ public sealed partial class OpenAiResponsesRequestValidator
         {
             ValidateRecordOfString(metadata, ["metadata"], nullable: true, issues);
         }
-        ValidateOptionalBoolean(root, "stream", issues, nullable: true);
+        if (root.FindProperty("stream") is { } stream)
+        {
+            ValidateBoolean(stream, ["stream"], required: false, issues, nullable: true);
+        }
+
         ValidateStreamOptions(root, issues);
         ValidateString(root.FindProperty("safety_identifier"), ["safety_identifier"], required: false, minLength1: false, issues, nullable: true);
         ValidateString(root.FindProperty("prompt_cache_key"), ["prompt_cache_key"], required: false, minLength1: false, issues, nullable: true);
         ValidatePromptCacheOptions(root, issues);
         ValidateEnum(root.FindProperty("prompt_cache_retention"), ["prompt_cache_retention"], PromptCacheRetentionValues, required: false, issues, nullable: true);
         ValidateEnum(root.FindProperty("truncation"), ["truncation"], TruncationValues, required: false, issues, nullable: true);
-        ValidateOptionalBoolean(root, "parallel_tool_calls", issues, nullable: true);
-        ValidateOptionalBoolean(root, "store", issues, nullable: true);
+        if (root.FindProperty("parallel_tool_calls") is { } parallelToolCalls)
+        {
+            ValidateBoolean(parallelToolCalls, ["parallel_tool_calls"], required: false, issues, nullable: true);
+        }
+
+        if (root.FindProperty("store") is { } store)
+        {
+            ValidateBoolean(store, ["store"], required: false, issues, nullable: true);
+        }
+
         ValidateString(root.FindProperty("user"), ["user"], required: false, minLength1: false, issues, nullable: true);
         ValidatePrompt(root, issues);
         ValidateTextConfig(root, issues);
@@ -127,18 +143,6 @@ public sealed partial class OpenAiResponsesRequestValidator
                 choiceType == "custom"
                     ? "tool_choice.name must reference a declared custom tool"
                     : "tool_choice.name must reference a declared function tool");
-        }
-    }
-
-    private static void ValidateOptionalBoolean(
-        JsonRewriteNode root,
-        string property,
-        IssueBuffer issues,
-        bool nullable)
-    {
-        if (root.FindProperty(property) is { } node)
-        {
-            ValidateBoolean(node, [property], required: false, issues, nullable);
         }
     }
 

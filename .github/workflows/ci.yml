@@ -28,19 +28,29 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           fetch-depth: 0
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           global-json-file: global.json
           dotnet-version: 10.0.405
+      - name: Verify merge tree (PR head includes current base)
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          set -euo pipefail
+          git fetch --no-tags --prune origin "refs/heads/${BASE_REF}:refs/remotes/origin/${BASE_REF}"
+          git merge-base --is-ancestor "origin/${BASE_REF}" HEAD
       - name: Resolve evidence base
         env:
+          EVIDENCE_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
           GHCP_EVIDENCE_BASE: ${{ github.event.pull_request.base.sha }}
           PUSH_BEFORE: ${{ github.event.before }}
         run: |
           set -euo pipefail
           head="$(git rev-parse --verify 'HEAD^{commit}')"
-          test "$head" = "$GITHUB_SHA"
+          test "$head" = "$EVIDENCE_HEAD"
           case "$GITHUB_EVENT_NAME" in
             pull_request) candidate="$GHCP_EVIDENCE_BASE" ;;
             push) candidate="$PUSH_BEFORE" ;;
@@ -72,9 +82,21 @@ jobs:
           rm "$archive"
           echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
       - name: Gate guards
+        env:
+          GHCP_CI_CODE_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
         run: dotnet fsi build.fsx gate --group guards --json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: self-test
+          path: |
+            artifacts/selftest.json
+            artifacts/selftest.ci-run.json
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 7
 
   tier1:
+    needs: guards
     name: ${{ matrix.os }} / ${{ matrix.rid }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
@@ -90,12 +112,24 @@ jobs:
             rid: osx-arm64
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           global-json-file: global.json
           dotnet-version: 10.0.405
       - name: Guard test egress registration
         run: dotnet fsi build.fsx egress-guard
+      - name: Verify merge tree (PR head includes current base)
+        if: github.event_name == 'pull_request'
+        shell: bash
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          set -euo pipefail
+          git fetch --no-tags --prune origin "refs/heads/${BASE_REF}:refs/remotes/origin/${BASE_REF}"
+          git merge-base --is-ancestor "origin/${BASE_REF}" HEAD
       - name: Gate build
         run: dotnet fsi build.fsx gate --group build
       - name: Verify analyzer host
@@ -111,8 +145,18 @@ jobs:
         run: dotnet fsi build.fsx publish
       - name: Guard published files
         run: dotnet fsi build.fsx dependency-guard --binaries
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: self-test
+          path: artifacts
       - name: Gate tests
+        env:
+          GHCP_CI_CODE_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
         run: dotnet fsi build.fsx gate --group tests --no-publish
+      - name: Capture filtered test counts
+        env:
+          GHCP_CI_CODE_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: dotnet fsi build.fsx trx-counts --capture --trx artifacts/counts --thresholds docs/evidence/0007a-canonical-ir-chat-translation/count-thresholds.json
       - name: Verify CLI zero-match processes
         run: dotnet fsi build.fsx self-test --filter cli.zero-match-filter
       - name: Verify native test runner exit classification
@@ -132,8 +176,30 @@ jobs:
           path: artifacts/test-egress/
           if-no-files-found: warn
           retention-days: 7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: test-trx-${{ matrix.rid }}-${{ github.run_attempt }}
+          path: |
+            artifacts/test-trx/test/
+            artifacts/test-trx/test-aot/
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: filtered-counts-${{ matrix.rid }}-${{ github.run_attempt }}
+          path: artifacts/counts/
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: smoke-${{ matrix.rid }}-${{ github.run_attempt }}
+          path: artifacts/smoke.json
+          if-no-files-found: error
+          retention-days: 7
 
   egress-deny:
+    needs: guards
     name: egress-deny
     runs-on: ubuntu-24.04
     timeout-minutes: 60
@@ -141,15 +207,32 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           global-json-file: global.json
           dotnet-version: 10.0.405
+      - name: Verify merge tree (PR head includes current base)
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          set -euo pipefail
+          git fetch --no-tags --prune origin "refs/heads/${BASE_REF}:refs/remotes/origin/${BASE_REF}"
+          git merge-base --is-ancestor "origin/${BASE_REF}" HEAD
       - name: Restore with network
         run: dotnet fsi build.fsx restore
       - name: Publish with network
         run: dotnet fsi build.fsx publish
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: self-test
+          path: artifacts
       - name: Gate tests inside a network namespace
+        env:
+          GHCP_CI_CODE_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
           set -euo pipefail
           uid="$(id -u)"; gid="$(id -g)"; path="$PATH"; home="$HOME"; root="$DOTNET_ROOT"
@@ -160,14 +243,23 @@ jobs:
               DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 \
               DOTNET_NOLOGO=1 DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1 \
               GHCP_TEST_EGRESS_EXPECT_DENIED=1 \
+              GHCP_CI_CODE_COMMIT="$6" GITHUB_RUN_ID="$7" GITHUB_RUN_ATTEMPT="$8" GITHUB_ACTIONS="$9" GITHUB_JOB="${10}" \
               dotnet fsi build.fsx gate --group tests --no-publish --json
-          ' sh "$uid" "$gid" "$path" "$home" "$root"
+          ' sh "$uid" "$gid" "$path" "$home" "$root" "$GHCP_CI_CODE_COMMIT" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$GITHUB_ACTIONS" "$GITHUB_JOB"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: test-egress-${{ github.job }}-${{ github.run_attempt }}
           path: artifacts/test-egress/
           if-no-files-found: warn
+          retention-days: 7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: test-trx-${{ github.job }}-${{ github.run_attempt }}
+          path: |
+            artifacts/test-trx/test/
+            artifacts/test-trx/test-aot/
+          if-no-files-found: error
           retention-days: 7
 
   tier2:

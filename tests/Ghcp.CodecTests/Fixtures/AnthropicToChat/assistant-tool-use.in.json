@@ -1,0 +1,1 @@
+{"model":"claude-sonnet-5","max_tokens":32,"messages":[{"role":"user","content":"hello"},{"role":"assistant","content":[{"type":"tool_use","id":"call-1","name":"lookup","input":{"query":"hello"}}]}]}

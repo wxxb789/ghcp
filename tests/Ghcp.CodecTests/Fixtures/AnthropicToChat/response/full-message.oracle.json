@@ -1,0 +1,1 @@
+{"id":"chatcmpl-fixture","type":"message","role":"assistant","model":"fixture-upstream","content":[{"type":"thinking","thinking":"private analysis"},{"type":"text","text":"Result"},{"type":"tool_use","id":"tool-1","name":"lookup","input":{"query":"fixture"}}],"stop_reason":"tool_use","stop_sequence":null,"usage":{"input_tokens":11,"output_tokens":8,"cache_read_input_tokens":3}}

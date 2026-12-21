@@ -117,7 +117,7 @@ public sealed class CopilotResponsesPatchPlan
                 Code: "unsupported_input_image_remote_url"));
         }
 
-        // Op 7 is the model decision (runner raises decision.Rejection after Build).
+        // Op 7 is the model decision (runner raises the selector's rejection after Build).
 
         // Reserved slots for Goal 0011: compaction before op 8, context management between 8 and 9,
         // configurable parameter filters with op 9.

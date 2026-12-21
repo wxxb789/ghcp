@@ -27,15 +27,17 @@ internal static class RegexOracle
     public static async Task VerifyBoolAsync(
         string patternName,
         Func<string, bool> validator,
+        CancellationToken ct,
         Func<string, bool, bool>? expectedTransform = null)
     {
-        using JsonDocument oracle = Load();
+        using JsonDocument oracle = await LoadAsync(ct);
         (string[] inputs, JsonElement expected) = ReadCases(oracle.RootElement, patternName);
         var mismatches = new List<string>();
         int checkedCount = 0;
 
         for (int i = 0; i < inputs.Length; i++)
         {
+            ct.ThrowIfCancellationRequested();
             string input = inputs[i];
             bool expectedValue = expected[i].GetBoolean();
             if (expectedTransform is not null)
@@ -56,15 +58,16 @@ internal static class RegexOracle
         await Assert.That(string.Join('\n', mismatches)).IsEqualTo(string.Empty);
     }
 
-    public static async Task VerifyGroup1Async(string patternName, Func<string, string?> validator)
+    public static async Task VerifyGroup1Async(string patternName, Func<string, string?> validator, CancellationToken ct)
     {
-        using JsonDocument oracle = Load();
+        using JsonDocument oracle = await LoadAsync(ct);
         (string[] inputs, JsonElement expected) = ReadCases(oracle.RootElement, patternName);
         var mismatches = new List<string>();
         int checkedCount = 0;
 
         for (int i = 0; i < inputs.Length; i++)
         {
+            ct.ThrowIfCancellationRequested();
             string input = inputs[i];
             string? expectedValue = expected[i].ValueKind == JsonValueKind.Null
                 ? null
@@ -83,15 +86,16 @@ internal static class RegexOracle
         await Assert.That(string.Join('\n', mismatches)).IsEqualTo(string.Empty);
     }
 
-    public static async Task VerifyReplacementAsync(string patternName, Func<string, string> validator)
+    public static async Task VerifyReplacementAsync(string patternName, Func<string, string> validator, CancellationToken ct)
     {
-        using JsonDocument oracle = Load();
+        using JsonDocument oracle = await LoadAsync(ct);
         (string[] inputs, JsonElement expected) = ReadCases(oracle.RootElement, patternName);
         var mismatches = new List<string>();
         int checkedCount = 0;
 
         for (int i = 0; i < inputs.Length; i++)
         {
+            ct.ThrowIfCancellationRequested();
             string input = inputs[i];
             string expectedValue = expected[i].GetString()!;
             string actual = validator(input);
@@ -108,9 +112,9 @@ internal static class RegexOracle
         await Assert.That(string.Join('\n', mismatches)).IsEqualTo(string.Empty);
     }
 
-    public static async Task VerifyBase64Async(Func<string, bool> isCanonical, Func<string, string?> decode)
+    public static async Task VerifyBase64Async(Func<string, bool> isCanonical, Func<string, string?> decode, CancellationToken ct)
     {
-        using JsonDocument oracle = Load();
+        using JsonDocument oracle = await LoadAsync(ct);
         JsonElement root = oracle.RootElement;
         (string[] inputs, JsonElement regexMatches) = ReadCases(root, GitHubTokenCodecBase64Pattern);
         JsonElement base64 = root.GetProperty("base64");
@@ -138,6 +142,7 @@ internal static class RegexOracle
 
         void Check(string input, bool regexMatch)
         {
+            ct.ThrowIfCancellationRequested();
             // The original regex checks the alphabet and padding shape, not the padding bits.
             bool canonicalExpected = regexMatch && !nonCanonicalMatches.Contains(input);
             if (isCanonical(input) != canonicalExpected)
@@ -155,10 +160,12 @@ internal static class RegexOracle
         }
     }
 
-    private static JsonDocument Load()
+    private static async Task<JsonDocument> LoadAsync(CancellationToken ct)
     {
-        using FileStream stream = File.OpenRead(Path.Combine(AppContext.BaseDirectory, "regex-oracle.json"));
-        JsonDocument document = JsonDocument.Parse(stream);
+        ct.ThrowIfCancellationRequested();
+        using FileStream stream = new(Path.Combine(AppContext.BaseDirectory, "regex-oracle.json"),
+            FileMode.Open, FileAccess.Read, FileShare.Read, bufferSize: 4096, useAsync: true);
+        JsonDocument document = await JsonDocument.ParseAsync(stream, cancellationToken: ct);
         if (document.RootElement.GetProperty("schema").GetInt32() != 1)
         {
             document.Dispose();

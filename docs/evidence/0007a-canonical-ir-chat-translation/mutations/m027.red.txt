@@ -1,0 +1,494 @@
+commit: 10ccb4fefe3148affd3246bb753047e877fdf4a9
+command: dotnet test --project tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-restore --no-artifact-post-processing -- --treenode-filter "/*/Ghcp.CodecTests/AnthropicToChatStreamTests/*" --output detailed --show-test-results all --progress off
+mutation: src/Ghcp/Features/AnthropicMessagesProtocol/AnthropicMessagesStreamEncoder.cs:20
+-                 WriteStart(item);
++                 WriteStart(item); Begin("ping"u8); End();
+Running tests from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed EquivalentToolLaneIndexSpellingsShareOneLane (95ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed InvalidUtf8MidStreamFrameUsesReplacementCharacterAndContinues (95ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed EmptyDataLineBeforeDoneCompletesCleanly (95ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed StreamUsageTrailerPreservesMissingNullAndZeroCacheRead (106ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+failed StreamMatchesPinnedEvents(stream-default-stop) (128ms)
+  [Test Failure] AssertionException: Expected to be 6, because stream-default-stop
+but found 7
+
+at Assert.That(actual.Count).IsEqualTo(expected.Count).Because("stream-default-stop")
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be 6, because stream-default-stop
+  but found 7
+  
+  at Assert.That(actual.Count).IsEqualTo(expected.Count).Because("stream-default-stop")
+    at Ghcp.CodecTests.AnthropicToChatStreamTests.AssertEventsAsync(String name, List`1 expected, ReadOnlyMemory`1 output) in Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\AnthropicToChatStreamTests.cs:302
+    at Ghcp.CodecTests.AnthropicToChatStreamTests.StreamMatchesPinnedEvents(String name, CancellationToken ct) in Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\AnthropicToChatStreamTests.cs:41
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed StreamMatchesPinnedEvents(stream-after-finish) (129ms)
+  [Test Failure] AssertionException: Expected to be 9, because stream-after-finish
+but found 10
+
+at Assert.That(actual.Count).IsEqualTo(expected.Count).Because("stream-after-finish")
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be 9, because stream-after-finish
+  but found 10
+  
+  at Assert.That(actual.Count).IsEqualTo(expected.Count).Because("stream-after-finish")
+    at Ghcp.CodecTests.AnthropicToChatStreamTests.AssertEventsAsync(String name, List`1 expected, ReadOnlyMemory`1 output) in Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\AnthropicToChatStreamTests.cs:302
+    at Ghcp.CodecTests.AnthropicToChatStreamTests.StreamMatchesPinnedEvents(String name, CancellationToken ct) in Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\AnthropicToChatStreamTests.cs:41
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed StreamMatchesPinnedEvents(stream-tool-args-before-id) (130ms)
+  [Test Failure] AssertionException: Expected to be 7, because stream-tool-args-before-id
+but found 8
+
+at Assert.That(actual.Count).IsEqualTo(expected.Count).Because("stream-tool-args-before-id")
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be 7, because stream-tool-args-before-id
+  but found 8
+  
+  at Assert.That(actual.Count).IsEqualTo(expected.Count).Because("stream-tool-args-before-id")
+    at Ghcp.CodecTests.AnthropicToChatStreamTests.AssertEventsAsync(String name, List`1 expected, ReadOnlyMemory`1 output) in Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\AnthropicToChatStreamTests.cs:302
+    at Ghcp.CodecTests.AnthropicToChatStreamTests.StreamMatchesPinnedEvents(String name, CancellationToken ct) in Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\AnthropicToChatStreamTests.cs:41
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed StreamMatchesPinnedEvents(stream-eof) (2ms)
+  [Test Failure] AssertionException: Expected to be 6, because stream-eof
+but found 7
+
+at Assert.That(actual.Count).IsEqualTo(expected.Count).Because("stream-eof")
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be 6, because stream-eof
+  but found 7
+  
+  at Assert.That(actual.Count).IsEqualTo(expected.Count).Because("stream-eof")
+    at Ghcp.CodecTests.AnthropicToChatStreamTests.AssertEventsAsync(String name, List`1 expected, ReadOnlyMemory`1 output) in Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\AnthropicToChatStreamTests.cs:302
+    at Ghcp.CodecTests.AnthropicToChatStreamTests.StreamMatchesPinnedEvents(String name, CancellationToken ct) in Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\AnthropicToChatStreamTests.cs:41
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed StreamMatchesPinnedEvents(stream-tool-delta-closes-started-text) (3ms)
+  [Test Failure] AssertionException: Expected to be 13, because stream-tool-delta-closes-started-text
+but found 14
+
+at Assert.That(actual.Count).IsEqualTo(expected.Count).Because("stream-tool-delta-closes-started-text")
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be 13, because stream-tool-delta-closes-started-text
+  but found 14
+  
+  at Assert.That(actual.Count).IsEqualTo(expected.Count).Because("stream-tool-delta-closes-started-text")
+    at Ghcp.CodecTests.AnthropicToChatStreamTests.AssertEventsAsync(String name, List`1 expected, ReadOnlyMemory`1 output) in Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\AnthropicToChatStreamTests.cs:302
+    at Ghcp.CodecTests.AnthropicToChatStreamTests.StreamMatchesPinnedEvents(String name, CancellationToken ct) in Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\AnthropicToChatStreamTests.cs:41
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed StreamMatchesPinnedEvents(stream-text-after-tool) (130ms)
+  [Test Failure] AssertionException: Expected to be 15, because stream-text-after-tool
+but found 16
+
+at Assert.That(actual.Count).IsEqualTo(expected.Count).Because("stream-text-after-tool")
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be 15, because stream-text-after-tool
+  but found 16
+  
+  at Assert.That(actual.Count).IsEqualTo(expected.Count).Because("stream-text-after-tool")
+    at Ghcp.CodecTests.AnthropicToChatStreamTests.AssertEventsAsync(String name, List`1 expected, ReadOnlyMemory`1 output) in Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\AnthropicToChatStreamTests.cs:302
+    at Ghcp.CodecTests.AnthropicToChatStreamTests.StreamMatchesPinnedEvents(String name, CancellationToken ct) in Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\AnthropicToChatStreamTests.cs:41
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed StreamMatchesPinnedEvents(stream-surrogate-finish-reason) (129ms)
+  [Test Failure] AssertionException: Expected to be 6, because stream-surrogate-finish-reason
+but found 7
+
+at Assert.That(actual.Count).IsEqualTo(expected.Count).Because("stream-surrogate-finish-reason")
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be 6, because stream-surrogate-finish-reason
+  but found 7
+  
+  at Assert.That(actual.Count).IsEqualTo(expected.Count).Because("stream-surrogate-finish-reason")
+    at Ghcp.CodecTests.AnthropicToChatStreamTests.AssertEventsAsync(String name, List`1 expected, ReadOnlyMemory`1 output) in Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\AnthropicToChatStreamTests.cs:302
+    at Ghcp.CodecTests.AnthropicToChatStreamTests.StreamMatchesPinnedEvents(String name, CancellationToken ct) in Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\AnthropicToChatStreamTests.cs:41
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed StreamMatchesPinnedEvents(stream-text) (132ms)
+  [Test Failure] AssertionException: Expected to be 7, because stream-text
+but found 8
+
+at Assert.That(actual.Count).IsEqualTo(expected.Count).Because("stream-text")
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be 7, because stream-text
+  but found 8
+  
+  at Assert.That(actual.Count).IsEqualTo(expected.Count).Because("stream-text")
+    at Ghcp.CodecTests.AnthropicToChatStreamTests.AssertEventsAsync(String name, List`1 expected, ReadOnlyMemory`1 output) in Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\AnthropicToChatStreamTests.cs:302
+    at Ghcp.CodecTests.AnthropicToChatStreamTests.StreamMatchesPinnedEvents(String name, CancellationToken ct) in Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\AnthropicToChatStreamTests.cs:41
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed StreamMatchesPinnedEvents(stream-content-filter) (128ms)
+  [Test Failure] AssertionException: Expected to be 6, because stream-content-filter
+but found 7
+
+at Assert.That(actual.Count).IsEqualTo(expected.Count).Because("stream-content-filter")
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be 6, because stream-content-filter
+  but found 7
+  
+  at Assert.That(actual.Count).IsEqualTo(expected.Count).Because("stream-content-filter")
+    at Ghcp.CodecTests.AnthropicToChatStreamTests.AssertEventsAsync(String name, List`1 expected, ReadOnlyMemory`1 output) in Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\AnthropicToChatStreamTests.cs:302
+    at Ghcp.CodecTests.AnthropicToChatStreamTests.StreamMatchesPinnedEvents(String name, CancellationToken ct) in Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\AnthropicToChatStreamTests.cs:41
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed StreamMatchesPinnedEvents(stream-deep-ignored-extension) (137ms)
+  [Test Failure] AssertionException: Expected to be 6, because stream-deep-ignored-extension
+but found 7
+
+at Assert.That(actual.Count).IsEqualTo(expected.Count).Because("stream-deep-ignored-extension")
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be 6, because stream-deep-ignored-extension
+  but found 7
+  
+  at Assert.That(actual.Count).IsEqualTo(expected.Count).Because("stream-deep-ignored-extension")
+    at Ghcp.CodecTests.AnthropicToChatStreamTests.AssertEventsAsync(String name, List`1 expected, ReadOnlyMemory`1 output) in Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\AnthropicToChatStreamTests.cs:302
+    at Ghcp.CodecTests.AnthropicToChatStreamTests.StreamMatchesPinnedEvents(String name, CancellationToken ct) in Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\AnthropicToChatStreamTests.cs:41
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed StreamMatchesPinnedEvents(stream-usage-only-first) (3ms)
+  [Test Failure] AssertionException: Expected to be 6, because stream-usage-only-first
+but found 7
+
+at Assert.That(actual.Count).IsEqualTo(expected.Count).Because("stream-usage-only-first")
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be 6, because stream-usage-only-first
+  but found 7
+  
+  at Assert.That(actual.Count).IsEqualTo(expected.Count).Because("stream-usage-only-first")
+    at Ghcp.CodecTests.AnthropicToChatStreamTests.AssertEventsAsync(String name, List`1 expected, ReadOnlyMemory`1 output) in Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\AnthropicToChatStreamTests.cs:302
+    at Ghcp.CodecTests.AnthropicToChatStreamTests.StreamMatchesPinnedEvents(String name, CancellationToken ct) in Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\AnthropicToChatStreamTests.cs:41
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed StreamMatchesPinnedEvents(stream-first-and-trailing-usage) (2ms)
+  [Test Failure] AssertionException: Expected to be 6, because stream-first-and-trailing-usage
+but found 7
+
+at Assert.That(actual.Count).IsEqualTo(expected.Count).Because("stream-first-and-trailing-usage")
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be 6, because stream-first-and-trailing-usage
+  but found 7
+  
+  at Assert.That(actual.Count).IsEqualTo(expected.Count).Because("stream-first-and-trailing-usage")
+    at Ghcp.CodecTests.AnthropicToChatStreamTests.AssertEventsAsync(String name, List`1 expected, ReadOnlyMemory`1 output) in Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\AnthropicToChatStreamTests.cs:302
+    at Ghcp.CodecTests.AnthropicToChatStreamTests.StreamMatchesPinnedEvents(String name, CancellationToken ct) in Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\AnthropicToChatStreamTests.cs:41
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed StreamMatchesPinnedEvents(stream-tool-index-kinds) (130ms)
+  [Test Failure] AssertionException: Expected to be 15, because stream-tool-index-kinds
+but found 16
+
+at Assert.That(actual.Count).IsEqualTo(expected.Count).Because("stream-tool-index-kinds")
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be 15, because stream-tool-index-kinds
+  but found 16
+  
+  at Assert.That(actual.Count).IsEqualTo(expected.Count).Because("stream-tool-index-kinds")
+    at Ghcp.CodecTests.AnthropicToChatStreamTests.AssertEventsAsync(String name, List`1 expected, ReadOnlyMemory`1 output) in Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\AnthropicToChatStreamTests.cs:302
+    at Ghcp.CodecTests.AnthropicToChatStreamTests.StreamMatchesPinnedEvents(String name, CancellationToken ct) in Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\AnthropicToChatStreamTests.cs:41
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed StreamMatchesPinnedEvents(stream-content-after-done-ignored) (128ms)
+  [Test Failure] AssertionException: Expected to be 6, because stream-content-after-done-ignored
+but found 7
+
+at Assert.That(actual.Count).IsEqualTo(expected.Count).Because("stream-content-after-done-ignored")
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be 6, because stream-content-after-done-ignored
+  but found 7
+  
+  at Assert.That(actual.Count).IsEqualTo(expected.Count).Because("stream-content-after-done-ignored")
+    at Ghcp.CodecTests.AnthropicToChatStreamTests.AssertEventsAsync(String name, List`1 expected, ReadOnlyMemory`1 output) in Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\AnthropicToChatStreamTests.cs:302
+    at Ghcp.CodecTests.AnthropicToChatStreamTests.StreamMatchesPinnedEvents(String name, CancellationToken ct) in Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\AnthropicToChatStreamTests.cs:41
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed StreamMatchesPinnedEvents(stream-client-abort) (129ms)
+  [Test Failure] AssertionException: Expected to be 3, because stream-client-abort
+but found 4
+
+at Assert.That(actual.Count).IsEqualTo(expected.Count).Because("stream-client-abort")
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be 3, because stream-client-abort
+  but found 4
+  
+  at Assert.That(actual.Count).IsEqualTo(expected.Count).Because("stream-client-abort")
+    at Ghcp.CodecTests.AnthropicToChatStreamTests.AssertEventsAsync(String name, List`1 expected, ReadOnlyMemory`1 output) in Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\AnthropicToChatStreamTests.cs:302
+    at Ghcp.CodecTests.AnthropicToChatStreamTests.StreamMatchesPinnedEvents(String name, CancellationToken ct) in Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\AnthropicToChatStreamTests.cs:41
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed StreamMatchesPinnedEvents(stream-crlf) (129ms)
+  [Test Failure] AssertionException: Expected to be 6, because stream-crlf
+but found 7
+
+at Assert.That(actual.Count).IsEqualTo(expected.Count).Because("stream-crlf")
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be 6, because stream-crlf
+  but found 7
+  
+  at Assert.That(actual.Count).IsEqualTo(expected.Count).Because("stream-crlf")
+    at Ghcp.CodecTests.AnthropicToChatStreamTests.AssertEventsAsync(String name, List`1 expected, ReadOnlyMemory`1 output) in Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\AnthropicToChatStreamTests.cs:302
+    at Ghcp.CodecTests.AnthropicToChatStreamTests.StreamMatchesPinnedEvents(String name, CancellationToken ct) in Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\AnthropicToChatStreamTests.cs:41
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed StreamMatchesPinnedEvents(stream-bad-json) (129ms)
+  [Test Failure] AssertionException: Expected to be 4, because stream-bad-json
+but found 5
+
+at Assert.That(actual.Count).IsEqualTo(expected.Count).Because("stream-bad-json")
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be 4, because stream-bad-json
+  but found 5
+  
+  at Assert.That(actual.Count).IsEqualTo(expected.Count).Because("stream-bad-json")
+    at Ghcp.CodecTests.AnthropicToChatStreamTests.AssertEventsAsync(String name, List`1 expected, ReadOnlyMemory`1 output) in Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\AnthropicToChatStreamTests.cs:302
+    at Ghcp.CodecTests.AnthropicToChatStreamTests.StreamMatchesPinnedEvents(String name, CancellationToken ct) in Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\AnthropicToChatStreamTests.cs:41
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed StreamMatchesPinnedEvents(stream-js-whitespace-done) (3ms)
+  [Test Failure] AssertionException: Expected to be 6, because stream-js-whitespace-done
+but found 7
+
+at Assert.That(actual.Count).IsEqualTo(expected.Count).Because("stream-js-whitespace-done")
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be 6, because stream-js-whitespace-done
+  but found 7
+  
+  at Assert.That(actual.Count).IsEqualTo(expected.Count).Because("stream-js-whitespace-done")
+    at Ghcp.CodecTests.AnthropicToChatStreamTests.AssertEventsAsync(String name, List`1 expected, ReadOnlyMemory`1 output) in Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\AnthropicToChatStreamTests.cs:302
+    at Ghcp.CodecTests.AnthropicToChatStreamTests.StreamMatchesPinnedEvents(String name, CancellationToken ct) in Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\AnthropicToChatStreamTests.cs:41
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+passed DecodeAsyncDisposesTheStreamFromTheFactory (3ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+failed StreamMatchesPinnedEvents(stream-lane-never-started) (3ms)
+  [Test Failure] AssertionException: Expected to be 6, because stream-lane-never-started
+but found 7
+
+at Assert.That(actual.Count).IsEqualTo(expected.Count).Because("stream-lane-never-started")
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be 6, because stream-lane-never-started
+  but found 7
+  
+  at Assert.That(actual.Count).IsEqualTo(expected.Count).Because("stream-lane-never-started")
+    at Ghcp.CodecTests.AnthropicToChatStreamTests.AssertEventsAsync(String name, List`1 expected, ReadOnlyMemory`1 output) in Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\AnthropicToChatStreamTests.cs:302
+    at Ghcp.CodecTests.AnthropicToChatStreamTests.StreamMatchesPinnedEvents(String name, CancellationToken ct) in Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\AnthropicToChatStreamTests.cs:41
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed StreamMatchesPinnedEvents(stream-surrogate-unknown-property) (3ms)
+  [Test Failure] AssertionException: Expected to be 6, because stream-surrogate-unknown-property
+but found 7
+
+at Assert.That(actual.Count).IsEqualTo(expected.Count).Because("stream-surrogate-unknown-property")
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be 6, because stream-surrogate-unknown-property
+  but found 7
+  
+  at Assert.That(actual.Count).IsEqualTo(expected.Count).Because("stream-surrogate-unknown-property")
+    at Ghcp.CodecTests.AnthropicToChatStreamTests.AssertEventsAsync(String name, List`1 expected, ReadOnlyMemory`1 output) in Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\AnthropicToChatStreamTests.cs:302
+    at Ghcp.CodecTests.AnthropicToChatStreamTests.StreamMatchesPinnedEvents(String name, CancellationToken ct) in Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\AnthropicToChatStreamTests.cs:41
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+passed FailureOpeningTheUpstreamBodyWritesOnlyAnError(False, An unexpected error occurred during streaming·) (1ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed FailureOpeningTheUpstreamBodyWritesOnlyAnError(True, Upstream streaming request timed out· Please retry·) (4ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+failed StreamMatchesPinnedEvents(stream-tool-missing-index) (3ms)
+  [Test Failure] AssertionException: Expected to be 10, because stream-tool-missing-index
+but found 11
+
+at Assert.That(actual.Count).IsEqualTo(expected.Count).Because("stream-tool-missing-index")
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be 10, because stream-tool-missing-index
+  but found 11
+  
+  at Assert.That(actual.Count).IsEqualTo(expected.Count).Because("stream-tool-missing-index")
+    at Ghcp.CodecTests.AnthropicToChatStreamTests.AssertEventsAsync(String name, List`1 expected, ReadOnlyMemory`1 output) in Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\AnthropicToChatStreamTests.cs:302
+    at Ghcp.CodecTests.AnthropicToChatStreamTests.StreamMatchesPinnedEvents(String name, CancellationToken ct) in Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\AnthropicToChatStreamTests.cs:41
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed StreamMatchesPinnedEvents(stream-parallel-lanes) (4ms)
+  [Test Failure] AssertionException: Expected to be 11, because stream-parallel-lanes
+but found 12
+
+at Assert.That(actual.Count).IsEqualTo(expected.Count).Because("stream-parallel-lanes")
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be 11, because stream-parallel-lanes
+  but found 12
+  
+  at Assert.That(actual.Count).IsEqualTo(expected.Count).Because("stream-parallel-lanes")
+    at Ghcp.CodecTests.AnthropicToChatStreamTests.AssertEventsAsync(String name, List`1 expected, ReadOnlyMemory`1 output) in Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\AnthropicToChatStreamTests.cs:302
+    at Ghcp.CodecTests.AnthropicToChatStreamTests.StreamMatchesPinnedEvents(String name, CancellationToken ct) in Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\AnthropicToChatStreamTests.cs:41
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed ContiguousAndSegmentedFramesMatchPinnedEvents(7) (3ms)
+  [Test Failure] AssertionException: Expected to be 12, because conversation-text-escapes
+but found 13
+
+at Assert.That(actual.Count).IsEqualTo(expected.Count).Because("conversation-text-escapes")
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be 12, because conversation-text-escapes
+  but found 13
+  
+  at Assert.That(actual.Count).IsEqualTo(expected.Count).Because("conversation-text-escapes")
+    at Ghcp.CodecTests.AnthropicToChatStreamTests.AssertEventsAsync(String name, List`1 expected, ReadOnlyMemory`1 output) in Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\AnthropicToChatStreamTests.cs:302
+    at Ghcp.CodecTests.AnthropicToChatStreamTests.ContiguousAndSegmentedFramesMatchPinnedEvents(Int32 segmentSize, CancellationToken ct) in Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\AnthropicToChatStreamTests.cs:70
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed StreamMatchesPinnedEvents(stream-metadata) (4ms)
+  [Test Failure] AssertionException: Expected to be 6, because stream-metadata
+but found 7
+
+at Assert.That(actual.Count).IsEqualTo(expected.Count).Because("stream-metadata")
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be 6, because stream-metadata
+  but found 7
+  
+  at Assert.That(actual.Count).IsEqualTo(expected.Count).Because("stream-metadata")
+    at Ghcp.CodecTests.AnthropicToChatStreamTests.AssertEventsAsync(String name, List`1 expected, ReadOnlyMemory`1 output) in Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\AnthropicToChatStreamTests.cs:302
+    at Ghcp.CodecTests.AnthropicToChatStreamTests.StreamMatchesPinnedEvents(String name, CancellationToken ct) in Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\AnthropicToChatStreamTests.cs:41
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed ContiguousAndSegmentedFramesMatchPinnedEvents(1) (10ms)
+  [Test Failure] AssertionException: Expected to be 12, because conversation-text-escapes
+but found 13
+
+at Assert.That(actual.Count).IsEqualTo(expected.Count).Because("conversation-text-escapes")
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be 12, because conversation-text-escapes
+  but found 13
+  
+  at Assert.That(actual.Count).IsEqualTo(expected.Count).Because("conversation-text-escapes")
+    at Ghcp.CodecTests.AnthropicToChatStreamTests.AssertEventsAsync(String name, List`1 expected, ReadOnlyMemory`1 output) in Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\AnthropicToChatStreamTests.cs:302
+    at Ghcp.CodecTests.AnthropicToChatStreamTests.ContiguousAndSegmentedFramesMatchPinnedEvents(Int32 segmentSize, CancellationToken ct) in Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\AnthropicToChatStreamTests.cs:70
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+passed FailureOpeningTheBodyWithIOExceptionWrappedSocketTimeoutWritesTimeoutError (6ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+failed StreamMatchesPinnedEvents(stream-mid-error) (6ms)
+  [Test Failure] AssertionException: Expected to be 4, because stream-mid-error
+but found 5
+
+at Assert.That(actual.Count).IsEqualTo(expected.Count).Because("stream-mid-error")
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be 4, because stream-mid-error
+  but found 5
+  
+  at Assert.That(actual.Count).IsEqualTo(expected.Count).Because("stream-mid-error")
+    at Ghcp.CodecTests.AnthropicToChatStreamTests.AssertEventsAsync(String name, List`1 expected, ReadOnlyMemory`1 output) in Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\AnthropicToChatStreamTests.cs:302
+    at Ghcp.CodecTests.AnthropicToChatStreamTests.StreamMatchesPinnedEvents(String name, CancellationToken ct) in Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\AnthropicToChatStreamTests.cs:41
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed ContiguousAndSegmentedFramesMatchPinnedEvents(4096) (6ms)
+  [Test Failure] AssertionException: Expected to be 12, because conversation-text-escapes
+but found 13
+
+at Assert.That(actual.Count).IsEqualTo(expected.Count).Because("conversation-text-escapes")
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be 12, because conversation-text-escapes
+  but found 13
+  
+  at Assert.That(actual.Count).IsEqualTo(expected.Count).Because("conversation-text-escapes")
+    at Ghcp.CodecTests.AnthropicToChatStreamTests.AssertEventsAsync(String name, List`1 expected, ReadOnlyMemory`1 output) in Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\AnthropicToChatStreamTests.cs:302
+    at Ghcp.CodecTests.AnthropicToChatStreamTests.ContiguousAndSegmentedFramesMatchPinnedEvents(Int32 segmentSize, CancellationToken ct) in Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\AnthropicToChatStreamTests.cs:70
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed StreamMatchesPinnedEvents(stream-lowest-choice) (7ms)
+  [Test Failure] AssertionException: Expected to be 6, because stream-lowest-choice
+but found 7
+
+at Assert.That(actual.Count).IsEqualTo(expected.Count).Because("stream-lowest-choice")
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be 6, because stream-lowest-choice
+  but found 7
+  
+  at Assert.That(actual.Count).IsEqualTo(expected.Count).Because("stream-lowest-choice")
+    at Ghcp.CodecTests.AnthropicToChatStreamTests.AssertEventsAsync(String name, List`1 expected, ReadOnlyMemory`1 output) in Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\AnthropicToChatStreamTests.cs:302
+    at Ghcp.CodecTests.AnthropicToChatStreamTests.StreamMatchesPinnedEvents(String name, CancellationToken ct) in Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\AnthropicToChatStreamTests.cs:41
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed StreamMatchesPinnedEvents(stream-tool-delta-closes-unstarted-text) (4ms)
+  [Test Failure] AssertionException: Expected to be 12, because stream-tool-delta-closes-unstarted-text
+but found 13
+
+at Assert.That(actual.Count).IsEqualTo(expected.Count).Because("stream-tool-delta-closes-unstarted-text")
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be 12, because stream-tool-delta-closes-unstarted-text
+  but found 13
+  
+  at Assert.That(actual.Count).IsEqualTo(expected.Count).Because("stream-tool-delta-closes-unstarted-text")
+    at Ghcp.CodecTests.AnthropicToChatStreamTests.AssertEventsAsync(String name, List`1 expected, ReadOnlyMemory`1 output) in Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\AnthropicToChatStreamTests.cs:302
+    at Ghcp.CodecTests.AnthropicToChatStreamTests.StreamMatchesPinnedEvents(String name, CancellationToken ct) in Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\AnthropicToChatStreamTests.cs:41
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+passed StreamMatchesPinnedEvents(stream-done-only) (13ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed StreamMatchesPinnedEvents(stream-json-body) (10ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+failed StreamMatchesPinnedEvents(stream-tool-delta-closes-closed-lane) (8ms)
+  [Test Failure] AssertionException: Expected to be 15, because stream-tool-delta-closes-closed-lane
+but found 16
+
+at Assert.That(actual.Count).IsEqualTo(expected.Count).Because("stream-tool-delta-closes-closed-lane")
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be 15, because stream-tool-delta-closes-closed-lane
+  but found 16
+  
+  at Assert.That(actual.Count).IsEqualTo(expected.Count).Because("stream-tool-delta-closes-closed-lane")
+    at Ghcp.CodecTests.AnthropicToChatStreamTests.AssertEventsAsync(String name, List`1 expected, ReadOnlyMemory`1 output) in Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\AnthropicToChatStreamTests.cs:302
+    at Ghcp.CodecTests.AnthropicToChatStreamTests.StreamMatchesPinnedEvents(String name, CancellationToken ct) in Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\AnthropicToChatStreamTests.cs:41
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed StreamMatchesPinnedEvents(stream-unknown-finish) (8ms)
+  [Test Failure] AssertionException: Expected to be 6, because stream-unknown-finish
+but found 7
+
+at Assert.That(actual.Count).IsEqualTo(expected.Count).Because("stream-unknown-finish")
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be 6, because stream-unknown-finish
+  but found 7
+  
+  at Assert.That(actual.Count).IsEqualTo(expected.Count).Because("stream-unknown-finish")
+    at Ghcp.CodecTests.AnthropicToChatStreamTests.AssertEventsAsync(String name, List`1 expected, ReadOnlyMemory`1 output) in Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\AnthropicToChatStreamTests.cs:302
+    at Ghcp.CodecTests.AnthropicToChatStreamTests.StreamMatchesPinnedEvents(String name, CancellationToken ct) in Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\AnthropicToChatStreamTests.cs:41
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed StreamMatchesPinnedEvents(stream-timeout) (16ms)
+  [Test Failure] AssertionException: Expected to be 4, because stream-timeout
+but found 5
+
+at Assert.That(actual.Count).IsEqualTo(expected.Count).Because("stream-timeout")
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be 4, because stream-timeout
+  but found 5
+  
+  at Assert.That(actual.Count).IsEqualTo(expected.Count).Because("stream-timeout")
+    at Ghcp.CodecTests.AnthropicToChatStreamTests.AssertEventsAsync(String name, List`1 expected, ReadOnlyMemory`1 output) in Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\AnthropicToChatStreamTests.cs:302
+    at Ghcp.CodecTests.AnthropicToChatStreamTests.StreamMatchesPinnedEvents(String name, CancellationToken ct) in Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\AnthropicToChatStreamTests.cs:41
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed StreamMatchesPinnedEvents(conversation-text-escapes) (64ms)
+  [Test Failure] AssertionException: Expected to be 12, because conversation-text-escapes
+but found 13
+
+at Assert.That(actual.Count).IsEqualTo(expected.Count).Because("conversation-text-escapes")
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be 12, because conversation-text-escapes
+  but found 13
+  
+  at Assert.That(actual.Count).IsEqualTo(expected.Count).Because("conversation-text-escapes")
+    at Ghcp.CodecTests.AnthropicToChatStreamTests.AssertEventsAsync(String name, List`1 expected, ReadOnlyMemory`1 output) in Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\AnthropicToChatStreamTests.cs:302
+    at Ghcp.CodecTests.AnthropicToChatStreamTests.StreamMatchesPinnedEvents(String name, CancellationToken ct) in Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\AnthropicToChatStreamTests.cs:41
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed StreamMatchesPinnedEvents(stream-invalid-utf8) (20ms)
+  [Test Failure] AssertionException: Expected to be 7, because stream-invalid-utf8
+but found 8
+
+at Assert.That(actual.Count).IsEqualTo(expected.Count).Because("stream-invalid-utf8")
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be 7, because stream-invalid-utf8
+  but found 8
+  
+  at Assert.That(actual.Count).IsEqualTo(expected.Count).Because("stream-invalid-utf8")
+    at Ghcp.CodecTests.AnthropicToChatStreamTests.AssertEventsAsync(String name, List`1 expected, ReadOnlyMemory`1 output) in Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\AnthropicToChatStreamTests.cs:302
+    at Ghcp.CodecTests.AnthropicToChatStreamTests.StreamMatchesPinnedEvents(String name, CancellationToken ct) in Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\AnthropicToChatStreamTests.cs:41
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed StreamMatchesPinnedEvents(stream-thinking-before-text) (86ms)
+  [Test Failure] AssertionException: Expected to be 9, because stream-thinking-before-text
+but found 10
+
+at Assert.That(actual.Count).IsEqualTo(expected.Count).Because("stream-thinking-before-text")
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be 9, because stream-thinking-before-text
+  but found 10
+  
+  at Assert.That(actual.Count).IsEqualTo(expected.Count).Because("stream-thinking-before-text")
+    at Ghcp.CodecTests.AnthropicToChatStreamTests.AssertEventsAsync(String name, List`1 expected, ReadOnlyMemory`1 output) in Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\AnthropicToChatStreamTests.cs:302
+    at Ghcp.CodecTests.AnthropicToChatStreamTests.StreamMatchesPinnedEvents(String name, CancellationToken ct) in Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\AnthropicToChatStreamTests.cs:41
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) failed with 35 error(s) [+10/x35/?0] (1s 950ms)
+Exit code: 2
+
+  In process file artifacts produced:
+    - Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
+
+Test run summary: Failed!
+  total: 45
+  failed: 35
+  succeeded: 10
+  skipped: 0
+  duration: 2s 871ms
+Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes

@@ -1,0 +1,14 @@
+{
+  "model": "claude-sonnet-5",
+  "messages": [
+    {
+      "role": "tool",
+      "tool_call_id": "call-1",
+      "content": "[search result]\nTitle: fixture-title\nSource: fixture-source\nContent:\nfirst\nlast",
+      "copilot_cache_control": {
+        "type": "ephemeral"
+      }
+    }
+  ],
+  "max_tokens": 32
+}

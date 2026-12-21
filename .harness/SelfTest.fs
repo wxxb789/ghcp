@@ -601,7 +601,7 @@ module SelfTest =
                   if guard = "evidence-guard" then evidenceGuardCaseRules root caseName
                   else GuardRegistry.scanTree (fixtureRoot root guard caseName) guard |> List.map _.Rule
               yield inspect (sprintf "%s.%s" guard caseName) scan (Some rule)
-          for guard in GuardRegistry.names do
+          for guard in GuardRegistry.fixtureNames do
               if guard <> "loc-guard" && guard <> "naming-guard" then
                   yield guard + ".pass", [], lazy (
                       let findings =
@@ -671,6 +671,15 @@ module SelfTest =
                   yield false, withoutRules SelfTestBench.cases
                   yield false, withoutRules (SelfTestDeprecated.cases initTempGitTree root)
                   yield false, withoutRules (SelfTestTrx.cases () |> List.map (fun (name, passed, detail) -> name, lazy (passed, detail)))
+                  yield false, withoutRules (TrxCounters.proofs locTree.Value |> List.map (fun (name, passed, detail) -> name, lazy (passed, detail)))
+                  yield true, withoutRules (SourceLiteralGuard.selfTests root)
+                  yield false, withoutRules [
+                      "evidence-clauses.path-outside", lazy (let _, passed, detail = EvidenceClauses.pathProof () in passed, detail)
+                      "evidence-clauses.regenerate", lazy (let _, passed, detail = EvidenceClauses.regenerateProof () in passed, detail)
+                      "evidence-clauses.self-test-origin", lazy (let _, passed, detail = EvidenceClauses.selfTestOriginProof () in passed, detail)
+                      "evidence-clauses.self-test-digest", lazy (let _, passed, detail = EvidenceClauses.selfTestDigestProof () in passed, detail)
+                      "evidence-clauses.trx-provenance", lazy (let _, passed, detail = EvidenceClauses.reportMatrixProof () in passed, detail)
+                      "evidence-clauses.receipt", lazy (let _, passed, detail = EvidenceClauses.receiptProof () in passed, detail) ]
                   yield true, evidenceExtraCases root
                   yield false, SelfTestMore.cases root
                   yield false, SelfTestScrape.cases root priorScrapeScan
@@ -721,3 +730,22 @@ module SelfTest =
     let runFiltered (root: string) splitList (filter: string option) = runCases root splitList filter true None
 
     let runGuards (root: string) splitList priorScrapeScan = runCases root splitList None false priorScrapeScan
+
+    let formatJson (results: SelfTestResult list) =
+        HostJson.encode (fun writer ->
+            writer.WriteStartObject()
+            writer.WriteNumber("schema", 1)
+            writer.WriteStartArray("cases")
+            for result in results do
+                writer.WriteStartObject()
+                writer.WriteString("name", result.Case)
+                writer.WriteBoolean("passed", result.Passed)
+                writer.WriteString("rule", result.Rule)
+                writer.WriteNumber("ms", result.Ms)
+                writer.WriteStartArray("rules")
+                for rule in result.Rules do writer.WriteStringValue rule
+                writer.WriteEndArray()
+                writer.WriteString("detail", result.Detail)
+                writer.WriteEndObject()
+            writer.WriteEndArray()
+            writer.WriteEndObject())

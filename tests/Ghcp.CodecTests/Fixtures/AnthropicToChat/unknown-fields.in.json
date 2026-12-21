@@ -1,0 +1,1 @@
+{"model":"claude-sonnet-5","max_tokens":32,"messages":[{"role":"user","content":"hello"}],"context_management":{"edits":[]},"container":"fixture","mcp_servers":[],"citations":[],"output_config":{"future":true}}

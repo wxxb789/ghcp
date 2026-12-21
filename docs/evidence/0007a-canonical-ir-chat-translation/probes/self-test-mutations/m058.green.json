@@ -1,0 +1,1 @@
+{"schema":1,"cases":[{"name":"test-timeout.baseline-bootstrap","passed":true,"rule":"","ms":0,"rules":[],"detail":"bootstrap requires the pinned commit and exact independent set"}]}

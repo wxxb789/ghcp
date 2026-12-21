@@ -1,0 +1,15 @@
+{
+  "ghcProxyCommit": "ee0b3d56de8a8944e9e2e85ae8b0d37c8dafe75f",
+  "ghcProxyClean": true,
+  "bunVersion": "1.4.5",
+  "files": [
+    {
+      "path": "docs/evidence/0007a-canonical-ir-chat-translation/probes/mutation-plan.json",
+      "sha256": "974a642bcb3f287b42d1ee539ce5e0934b7b792cce30e7d295f9ed622cdbcc7a"
+    },
+    {
+      "path": "docs/evidence/0007a-canonical-ir-chat-translation/probes/count-thresholds.oracle.json",
+      "sha256": "2efc1c557b3421aa0dae123cbed12ed2cbdcd3eba2062592952519307e6eaae8"
+    }
+  ]
+}

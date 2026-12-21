@@ -225,6 +225,7 @@
       "signature": "ParsedText * RuleText -> bool",
       "callers": [
         ".harness/analyzers/DependencyRules.fs:Ghcp.Harness.DependencyRules.hasProhibitedSegments",
+        ".harness/analyzers/SourceRules.fs:Ghcp.Harness.SourceRules.matches",
         ".harness/LockfileGuard.fs:Ghcp.Harness.LockfileGuard.canTestSdkAppend",
         ".harness/LockfileGuard.fs:Ghcp.Harness.LockfileGuard.classifyProperties",
         ".harness/SelfTestMore.fs:Ghcp.Harness.SelfTestMore.equalsCase",
@@ -258,12 +259,22 @@
       "binding": "ParsedText.contains",
       "signature": "ParsedText * RuleText -> bool",
       "callers": [
+        ".harness/analyzers/SourceRules.fs:Ghcp.Harness.SourceRules.matches",
         ".harness/analyzers/TrustRules.fs:Ghcp.Harness.TrustRules.checkTokens"
       ],
       "kind": "exact",
       "reason": "Ordinal substring check on a typed parser leaf and typed rule value.",
       "decision": "primitive-ParsedText.contains",
       "mustFail": "trust-guard.fail-banned-name-literal"
+    },
+    {
+      "binding": "ParsedText.containsIgnoreCase",
+      "signature": "ParsedText * RuleText -> bool",
+      "callers": [".harness/analyzers/SourceRules.fs:Ghcp.Harness.SourceRules.matches"],
+      "kind": "exact",
+      "reason": "Ordinal-ignore-case substring check on a typed parser leaf and typed source-literal rule value for witness counts.",
+      "decision": "primitive-ParsedText.containsIgnoreCase",
+      "mustFail": "source-literal-guard.gpt5-literal"
     },
     {
       "binding": "ParsedText.tokens",
@@ -367,6 +378,7 @@
         ".harness/analyzers/DependencyRules.fs:Ghcp.Harness.DependencyRules.nameSegments",
         ".harness/analyzers/DependencyRules.fs:Ghcp.Harness.DependencyRules.symbolNamespaceSegments",
         ".harness/analyzers/PlatformRules.fs:Ghcp.Harness.PlatformRules.startsWithIs",
+        ".harness/analyzers/SourceRules.fs:Ghcp.Harness.SourceRules.scanProjects",
         ".harness/analyzers/TrustRules.fs:Ghcp.Harness.TrustRules.checkTokens"
       ],
       "kind": "producer",
@@ -405,6 +417,15 @@
       "reason": "Typed rule-table constructor for lexical values.",
       "decision": "primitive-RuleText.ofRuleTable",
       "mustFail": "prim.ruletext-of-rule-table"
+    },
+    {
+      "binding": "RuleText.ofSourceLiteral",
+      "signature": "JsonElement -> RuleText",
+      "callers": [".harness/analyzers/SourceRules.fs:Ghcp.Harness.SourceRules.read"],
+      "kind": "producer",
+      "reason": "Read a typed rule value from a string element of the source-literal rule table parsed by STJ.",
+      "decision": "primitive-RuleText.ofSourceLiteral",
+      "mustFail": "source-literal-guard.chatwire-max-tokens"
     },
     {
       "binding": "SecretValue.ofPlantedFixture",

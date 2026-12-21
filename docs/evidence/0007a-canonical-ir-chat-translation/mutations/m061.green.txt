@@ -1,0 +1,5 @@
+commit: e5e2301a973bd87ecff568f962ac397240447336
+command: dotnet fsi build.fsx self-test --filter test-timeout.docs-only --json artifacts/m061.json
+restored: .harness/analyzers/SourceRules.fs:143
+PASS test-timeout.docs-only (124 pre-existing scope files, no added test files)
+SELF-TEST: PASS (1 cases)
