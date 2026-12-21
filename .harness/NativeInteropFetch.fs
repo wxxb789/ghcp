@@ -22,7 +22,7 @@ module NativeInteropFetch =
     let cache root = Path.Combine(root, "artifacts", "msalruntime")
 
     let readPins root =
-        let path = Path.Combine(root, "src/Ghcp/Platform/Windows/MsalPins.json")
+        let path = Path.Combine(root, ".harness", "msalruntime-pins.json")
         use document = JsonDocument.Parse(File.ReadAllText path)
         let manifest = document.RootElement
         let version = manifest.GetProperty("version").GetString()

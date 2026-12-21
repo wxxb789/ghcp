@@ -61,7 +61,7 @@ module NativeInteropGuardCases =
 
           yield case "invalid-pins" (lazy (
               let invalidRoot = Path.Combine(scratch.Value, "dependency-invalid-pins")
-              let invalidPins = Path.Combine(invalidRoot, "src/Ghcp/Platform/Windows/MsalPins.json")
+              let invalidPins = Path.Combine(invalidRoot, ".harness", "msalruntime-pins.json")
               Directory.CreateDirectory(Path.GetDirectoryName invalidPins) |> ignore
               File.WriteAllText(invalidPins, """{"version":"0","packageSha256":"","entries":[]}""")
               let directory = Path.Combine(scratch.Value, "dependency-content", "invalid-pins")
