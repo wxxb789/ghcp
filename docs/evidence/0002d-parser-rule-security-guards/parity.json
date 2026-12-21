@@ -30,7 +30,7 @@
     "headFindings": 271,
     "pairedScopesNotCompared": 0,
     "plannedHeadExports": 212,
-    "headOnlyCapturedScopes": 31
+    "headOnlyCapturedScopes": 54
   },
   "reconciliations": [
     {
@@ -197,9 +197,9 @@
       "{BodyBytes}": 1
     },
     "baseFindingCount": 0,
-    "headFindingCount": null,
-    "passed": null,
-    "status": "modern scan not captured"
+    "headFindingCount": 0,
+    "passed": true,
+    "status": "pass"
   },
   "bypassFixtures": [
     {
@@ -214,8 +214,15 @@
         }
       ],
       "baseFindingCount": 0,
-      "headFindings": null,
-      "observedClosure": null
+      "headFindings": [
+        {
+          "rule": "EGRESS.detector-missing",
+          "path": "tests/Example/Example.csproj",
+          "line": 0,
+          "message": "TUnit project does not reference or compile the detector in Debug/neutral, Debug/win-x64, Debug/linux-x64, Debug/osx-arm64, Debug/linux-arm64, Debug/win-arm64, Release/neutral, Release/win-x64, Release/linux-x64, Release/osx-arm64, Release/linux-arm64, Release/win-arm64"
+        }
+      ],
+      "observedClosure": true
     },
     {
       "id": "M2",
@@ -233,7 +240,8 @@
         {
           "rule": "LOCK.feed",
           "path": "nuget.config",
-          "line": 3
+          "line": 3,
+          "message": "packageSources must contain <clear/> followed by exactly one nuget.org source"
         }
       ],
       "observedClosure": true
@@ -254,7 +262,8 @@
         {
           "rule": "LOCK.feed",
           "path": "nuget.config",
-          "line": 11
+          "line": 11,
+          "message": "packageSources must name an approved, exact nuget.org endpoint"
         }
       ],
       "observedClosure": true
@@ -283,8 +292,21 @@
         }
       ],
       "baseFindingCount": 0,
-      "headFindings": null,
-      "observedClosure": null
+      "headFindings": [
+        {
+          "rule": "LOCK.il-nowarn",
+          "path": "Directory.Build.props",
+          "line": 3,
+          "message": "NoWarn suppresses IL2/IL3 AOT warnings: IL2026"
+        },
+        {
+          "rule": "LOCK.il-nowarn",
+          "path": "src/Ghcp/Ghcp.csproj",
+          "line": 0,
+          "message": "evaluated properties suppress IL2/IL3 AOT warnings: Debug/: NoWarn contains IL2026; Release/: NoWarn contains IL2026"
+        }
+      ],
+      "observedClosure": true
     },
     {
       "id": "M5",
@@ -310,8 +332,15 @@
         }
       ],
       "baseFindingCount": 0,
-      "headFindings": null,
-      "observedClosure": null
+      "headFindings": [
+        {
+          "rule": "LOCK.il-nowarn",
+          "path": "src/Ghcp/Ghcp.csproj",
+          "line": 0,
+          "message": "evaluated properties suppress IL2/IL3 AOT warnings: Debug/: NoWarn contains IL2026; Release/: NoWarn contains IL2026"
+        }
+      ],
+      "observedClosure": true
     },
     {
       "id": "M6",
@@ -337,8 +366,21 @@
         }
       ],
       "baseFindingCount": 0,
-      "headFindings": null,
-      "observedClosure": null
+      "headFindings": [
+        {
+          "rule": "LOCK.il-nowarn",
+          "path": "Directory.Build.props",
+          "line": 3,
+          "message": "NoWarn suppresses IL2/IL3 AOT warnings: il2026"
+        },
+        {
+          "rule": "LOCK.il-nowarn",
+          "path": "src/Ghcp/Ghcp.csproj",
+          "line": 0,
+          "message": "evaluated properties suppress IL2/IL3 AOT warnings: Debug/: NoWarn contains il2026; Release/: NoWarn contains il2026"
+        }
+      ],
+      "observedClosure": true
     },
     {
       "id": "M7",
@@ -356,8 +398,15 @@
         }
       ],
       "baseFindingCount": 0,
-      "headFindings": null,
-      "observedClosure": null
+      "headFindings": [
+        {
+          "rule": "TRUST.allowlist-missing",
+          "path": "src/Ghcp/Features/UpstreamDispatch/UpstreamTrustAnchors.cs",
+          "line": 0,
+          "message": "allowlisted file contains no code reference to the allowlisted symbol"
+        }
+      ],
+      "observedClosure": true
     }
   ],
   "scopeBoundary": {
