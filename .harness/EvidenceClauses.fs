@@ -317,23 +317,29 @@ module EvidenceClauses =
             exactMappings "commands" "command" 2 commands (fun _ _ _ -> ())
             run)
 
-    let private readTrx (path: string) digest project (add: string -> unit) =
+    let private nonWindowsSkipped = set [ "Ghcp.CodecTests.Platform.WinRtAbiTests.ConstantsAgreeWithWinMetadata" ]
+
+    let private readTrx (path: string) digest rid project (add: string -> unit) =
         let report = TrxCounters.readAttestedReport path digest
         let counters = report.Counters
 
-        if counters.Failed <> 0 || counters.Passed <> counters.Total || counters.Total <= 0 then
-            invalid "%s is not a fully passing report" path
+        let mutable skipped = 0
 
         for result in report.Executed do
             TrxCounters.requireProject path project result
             let fqn = result.ClassName.FullName + "." + result.MethodName
 
-            if result.Outcome <> "Passed" then invalid "%s has a non-Passed result %s (%s)" path fqn result.Outcome
-            add fqn
+            match result.Outcome with
+            | "Passed" -> add fqn
+            | "NotExecuted" when rid <> "win-x64" && nonWindowsSkipped.Contains fqn -> skipped <- skipped + 1
+            | outcome -> invalid "%s has a non-Passed result %s (%s)" path fqn outcome
 
-    let private requireMappedTests path digest project (tests: seq<string>) =
+        if counters.Failed <> 0 || counters.Passed + skipped <> counters.Total || counters.Passed <= 0 then
+            invalid "%s is not a fully passing report" path
+
+    let private requireMappedTests path digest rid project (tests: seq<string>) =
         let requested = HashSet<string>(tests, StringComparer.Ordinal)
-        readTrx path digest project (fun test -> requested.Remove test |> ignore)
+        readTrx path digest rid project (fun test -> requested.Remove test |> ignore)
         if requested.Count <> 0 then
             invalid "%s does not contain passing results for %s" path (requested |> Seq.sort |> String.concat ", ")
 
@@ -371,7 +377,7 @@ module EvidenceClauses =
                   if not (List.contains key expectedReports) then invalid "%s has unexpected CI report key %s/%s/%s" path job rid suite
                   if not (seen.Add key) then invalid "%s duplicates CI report %s/%s/%s" path job rid suite
                   if not (digests.Add digest) then invalid "%s repeats a CI report digest" path
-                  yield path, digest, suiteProjects[suite] ]
+                  yield path, digest, rid, suiteProjects[suite] ]
 
         let missing =
             [ for ((job, rid, suite) as key) in expectedReports do
@@ -454,8 +460,8 @@ module EvidenceClauses =
             let check paths = verdict (fun () ->
                 let origin, reports = readMatrix paths
                 if origin <> run then invalid "fixture run differs"
-                for path, digest, project in reports do
-                    readTrx path digest project ignore)
+                for path, digest, rid, project in reports do
+                    readTrx path digest rid project ignore)
 
             let control = check files = Ok ()
             let missingTier = check (Array.skip 1 files) = Error "missing expected CI reports: tier1/win-x64/test/codec"
@@ -479,7 +485,7 @@ module EvidenceClauses =
             let substituted = check files = Error(sprintf "%s does not match its CI SHA-256 digest" path)
             let missingFqn =
                 let currentDigest = TrxCounters.sha256File path
-                let result = verdict (fun () -> requireMappedTests path currentDigest "Ghcp.CodecTests" [ "Ghcp.CodecTests.SampleTests.Missing" ])
+                let result = verdict (fun () -> requireMappedTests path currentDigest "win-x64" "Ghcp.CodecTests" [ "Ghcp.CodecTests.SampleTests.Missing" ])
                 result = Error(sprintf "%s does not contain passing results for Ghcp.CodecTests.SampleTests.Missing" path)
             "evidence-clauses.trx-provenance", control && missingTier && missingEgress && mixed && duplicate && swappedSidecars && substituted && missingFqn,
             "the complete four-job matrix passes; missing suites or tests, duplicates, mixed attempts and substituted reports fail"
@@ -560,8 +566,8 @@ module EvidenceClauses =
             let origin, reports = readMatrix files
             requireEvidenceCode root origin.Commit
 
-            for path, digest, project in reports do
-                requireMappedTests path digest project (projectTests |> Map.tryFind project |> Option.defaultValue Seq.empty)
+            for path, digest, rid, project in reports do
+                requireMappedTests path digest rid project (projectTests |> Map.tryFind project |> Option.defaultValue Seq.empty)
 
             let selfTest, selfTestOrigin =
                 match Directory.GetFiles(trxDirectory, "selftest.json", SearchOption.AllDirectories) with
