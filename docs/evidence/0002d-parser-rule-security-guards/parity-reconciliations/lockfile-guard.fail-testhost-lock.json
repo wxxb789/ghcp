@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "reconciliations": [
+    {
+      "rule": "LOCK.testhost-codec",
+      "path": "tests/Ghcp.CodecTests/packages.lock.json",
+      "line": 5,
+      "newLine": 0
+    }
+  ]
+}

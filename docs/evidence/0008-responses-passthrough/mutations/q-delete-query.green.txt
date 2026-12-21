@@ -1,0 +1,404 @@
+commit: d9eb37e9640f6063aa9a0b81c932377fcc78fa72
+command: dotnet test tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release --no-restore -p:RestoreLockedMode=true -- --treenode-filter "/*/Ghcp.HostTests/ResponsesResourcesTests/*" --output detailed --show-test-results all
+restored: src/Ghcp/Features/ResponsesResources/ResponsesResourcesHandler.cs:146
+Running tests from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w5\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed RetrieveRawTargetPlusInIdEncodesAsPercent2BUpstream (192ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w5\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+passed WrongMethodsAndUnknownResponsesPathsReturn404OpenAiEnvelope (505ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w5\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed ResourceFixtureMatchesOracleAndGhcpContract(retrieve-timeout) (429ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w5\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+Shutting down gracefully...
+Shutting down gracefully...
+passed ResourceFixtureMatchesOracleAndGhcpContract(retrieve-upstream-empty-error) (854ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w5\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed ResourceFixtureMatchesOracleAndGhcpContract(retrieve-v1-trailing-slash) (538ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w5\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+Shutting down gracefully...
+Shutting down gracefully...
+passed ResourceUnauthorizedIsReplayedOnce (871ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w5\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+passed ResourceFixtureMatchesOracleAndGhcpContract(retrieve-invalid-obfuscation) (923ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w5\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+passed ResourceFixtureMatchesOracleAndGhcpContract(retrieve-starting-after-neg-zero) (874ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w5\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+passed ResourceFixtureMatchesOracleAndGhcpContract(retrieve-starting-after-1e21) (885ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w5\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+Shutting down gracefully...
+passed ResourceFixtureMatchesOracleAndGhcpContract(delete-upstream-empty-error) (435ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w5\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed ResourceFixtureMatchesOracleAndGhcpContract(retrieve-upstream-text) (589ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w5\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed ResourceFixtureMatchesOracleAndGhcpContract(retrieve-starting-after-hex-rounding) (885ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w5\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed ResourceFixtureMatchesOracleAndGhcpContract(retrieve-starting-after-max-safe) (885ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w5\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed ResourceFixtureMatchesOracleAndGhcpContract(retrieve-basic) (472ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w5\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed ResourceFixtureMatchesOracleAndGhcpContract(retrieve-query-rebuild) (937ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w5\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed ResourceFixtureMatchesOracleAndGhcpContract(retrieve-refused) (921ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w5\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed ResourceFixtureMatchesOracleAndGhcpContract(retrieve-starting-after-unsafe-above) (881ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w5\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed ResourceFixtureMatchesOracleAndGhcpContract(retrieve-id-plus) (530ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w5\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed ResourceFixtureMatchesOracleAndGhcpContract(retrieve-starting-after-1e15) (917ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w5\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed ResourceFixtureMatchesOracleAndGhcpContract(retrieve-encoded-id) (920ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w5\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed ResourceFixtureMatchesOracleAndGhcpContract(input-tokens-v1-trailing-slash) (456ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w5\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed ResourceFixtureMatchesOracleAndGhcpContract(retrieve-204-empty) (892ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w5\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed ResourceFixtureMatchesOracleAndGhcpContract(delete-basic) (903ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w5\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed ResourceFixtureMatchesOracleAndGhcpContract(retrieve-starting-after-large) (892ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w5\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed ResourceFixtureMatchesOracleAndGhcpContract(retrieve-context-headers) (905ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w5\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed ResourceFixtureMatchesOracleAndGhcpContract(retrieve-invalid-starting-after) (942ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w5\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed ResourceFixtureMatchesOracleAndGhcpContract(delete-upstream-404-structured) (459ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w5\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed ResourceFixtureMatchesOracleAndGhcpContract(retrieve-upstream-404-structured) (952ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w5\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed ResourceFixtureMatchesOracleAndGhcpContract(retrieve-diagnostic-headers-2xx) (966ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w5\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed ResourceFixtureMatchesOracleAndGhcpContract(retrieve-starting-after-fraction) (1s 008ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w5\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed ResourceFixtureMatchesOracleAndGhcpContract(retrieve-stream-true) (950ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w5\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed ResourceFixtureMatchesOracleAndGhcpContract(input-items-limit-0) (112ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w5\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed ResourceRoutesMapRootV1AndTrailingSlash (657ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w5\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed ResourceFixtureMatchesOracleAndGhcpContract(input-tokens-prompt-cache-retention) (264ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w5\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed ResourceFixtureMatchesOracleAndGhcpContract(input-tokens-prompt) (268ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w5\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed ResourceFixtureMatchesOracleAndGhcpContract(input-items-limit-100) (294ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w5\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed ResourceFixtureMatchesOracleAndGhcpContract(input-items-upstream-empty-error) (274ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w5\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed ResourceFixtureMatchesOracleAndGhcpContract(input-tokens-upstream-429-queue-pending) (266ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w5\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed ResourceFixtureMatchesOracleAndGhcpContract(input-items-order-bad) (287ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w5\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed ResourceFixtureMatchesOracleAndGhcpContract(input-tokens-201) (277ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w5\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed ResourceFixtureMatchesOracleAndGhcpContract(input-items-upstream-529-queue-pending) (280ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w5\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed ResourceFixtureMatchesOracleAndGhcpContract(input-items-v1-trailing-slash) (280ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w5\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed ResourceFixtureMatchesOracleAndGhcpContract(input-tokens-unknown-model) (272ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w5\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed ResourceFixtureMatchesOracleAndGhcpContract(input-tokens-upstream-empty-error) (270ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w5\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed ResourceFixtureMatchesOracleAndGhcpContract(input-items-rebuild) (289ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w5\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed ResourceFixtureMatchesOracleAndGhcpContract(input-tokens-generate-summary) (284ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w5\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed ResourceFixtureMatchesOracleAndGhcpContract(input-items-limit-1) (307ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w5\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed ResourceFixtureMatchesOracleAndGhcpContract(input-items-upstream-404-structured) (305ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w5\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed ResourceFixtureMatchesOracleAndGhcpContract(input-items-limit-101) (334ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w5\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed ResourceFixtureMatchesOracleAndGhcpContract(input-tokens-empty-body) (312ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w5\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed ResourceFixtureMatchesOracleAndGhcpContract(input-tokens-image-header) (312ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w5\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed ResourceFixtureMatchesOracleAndGhcpContract(input-tokens-minimal) (319ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w5\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed ResourceFixtureMatchesOracleAndGhcpContract(input-items-limit-x) (349ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w5\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed ResourceFixtureMatchesOracleAndGhcpContract(retrieve-201) (325ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w5\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed ResourceFixtureMatchesOracleAndGhcpContract(delete-v1-drops-query) (617ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w5\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed ResourceFixtureMatchesOracleAndGhcpContract(input-tokens-store-marker) (408ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w5\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed FixtureSetCoversRoutesAndDeltaIds (818ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w5\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w5\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) passed [+57/x0/?0] (3s 592ms)
+
+  In process file artifacts produced:
+    - Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w5\TestResults\Ghcp.HostTests-windows-net11.0-report.html
+
+Test run summary: Passed!
+  total: 57
+  failed: 0
+  succeeded: 57
+  skipped: 0
+  duration: 4s 931ms

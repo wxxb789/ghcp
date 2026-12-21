@@ -1,0 +1,7 @@
+{
+  "mode": "response",
+  "status": 502,
+  "contentType": "text/plain",
+  "headers": {},
+  "body": "  bad gateway  \n"
+}

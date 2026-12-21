@@ -1,0 +1,89 @@
+start repo/loc-guard
+end repo/loc-guard (0 findings)
+start repo/naming-guard
+end repo/naming-guard (0 findings)
+start repo/platform-guard
+end repo/platform-guard (0 findings)
+start repo/slice-deps-guard
+end repo/slice-deps-guard (0 findings)
+start repo/workflow-guard
+end repo/workflow-guard (0 findings)
+start repo/filetype-guard
+end repo/filetype-guard (0 findings)
+start repo/lockfile-guard
+end repo/lockfile-guard (0 findings)
+start repo/dependency-guard
+end repo/dependency-guard (0 findings)
+start repo/secret-log-guard
+end repo/secret-log-guard (0 findings)
+start repo/trust-guard
+end repo/trust-guard (0 findings)
+start repo/egress-guard
+end repo/egress-guard (0 findings)
+start repo/evidence-guard
+end repo/evidence-guard (0 findings)
+start repo/scrape-guard
+end repo/scrape-guard (0 findings)
+start repo/banned-api
+end repo/banned-api (0 findings)
+start fixture/banned-api/char-isdigit
+end fixture/banned-api/char-isdigit (1 findings)
+start fixture/banned-api/generated-regex
+end fixture/banned-api/generated-regex (3 findings)
+start fixture/banned-api/log-extension
+end fixture/banned-api/log-extension (1 findings)
+start fixture/banned-api/logger-define
+end fixture/banned-api/logger-define (2 findings)
+start fixture/banned-api/logger-generated
+end fixture/banned-api/logger-generated (0 findings)
+start fixture/banned-api/pass
+end fixture/banned-api/pass (0 findings)
+start fixture/banned-api/regex-ctor
+end fixture/banned-api/regex-ctor (3 findings)
+start fixture/banned-api/regex-static
+end fixture/banned-api/regex-static (5 findings)
+start fixture/banned/justification-duplicate
+end fixture/banned/justification-duplicate (1 findings)
+start fixture/banned/justification-missing
+end fixture/banned/justification-missing (1 findings)
+start fixture/banned/suppression-assembly
+end fixture/banned/suppression-assembly (1 findings)
+start fixture/banned/suppression-build-files
+end fixture/banned/suppression-build-files (3 findings)
+start fixture/banned/suppression-category-config
+end fixture/banned/suppression-category-config (1 findings)
+start fixture/banned/suppression-editorconfig
+end fixture/banned/suppression-editorconfig (1 findings)
+start fixture/banned/suppression-extra
+end fixture/banned/suppression-extra (5 findings)
+start fixture/banned/suppression-global-config
+end fixture/banned/suppression-global-config (1 findings)
+start fixture/banned/suppression-inactive-xml
+end fixture/banned/suppression-inactive-xml (1 findings)
+start fixture/banned/suppression-nowarn
+end fixture/banned/suppression-nowarn (1 findings)
+start fixture/banned/suppression-pragma
+end fixture/banned/suppression-pragma (1 findings)
+start fixture/banned/symbols-missing
+end fixture/banned/symbols-missing (2 findings)
+start fixture/banned/symbols-removed
+end fixture/banned/symbols-removed (1 findings)
+start fixture/banned/symbols-separated
+end fixture/banned/symbols-separated (2 findings)
+start fixture/banned/symbols-unresolved
+end fixture/banned/symbols-unresolved (1 findings)
+start fixture/dependency-guard/fail-central
+end fixture/dependency-guard/fail-central (1 findings)
+start fixture/dependency-guard/fail-csharp
+end fixture/dependency-guard/fail-csharp (3 findings)
+start fixture/dependency-guard/fail-lock
+end fixture/dependency-guard/fail-lock (1 findings)
+start fixture/dependency-guard/fail-project
+end fixture/dependency-guard/fail-project (1 findings)
+start fixture/dependency-guard/fail-targets
+end fixture/dependency-guard/fail-targets (1 findings)
+start fixture/dependency-guard/pass
+end fixture/dependency-guard/pass (0 findings)
+start fixture/dependency-guard/security-regressions
+end fixture/dependency-guard/security-regressions (9 findings)
+start fixture/egress-guard/evaluated-items

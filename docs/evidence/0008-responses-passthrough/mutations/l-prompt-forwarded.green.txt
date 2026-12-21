@@ -1,0 +1,39 @@
+commit: d9eb37e9640f6063aa9a0b81c932377fcc78fa72
+command: dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-restore -p:RestoreLockedMode=true -- --treenode-filter "/*/Ghcp.CodecTests/ResponsesLegacyUpgradeTests/*" --output detailed --show-test-results all
+restored: src/Ghcp/Features/CopilotResponsesWire/CopilotResponsesPatchPlan.cs:215
+Running tests from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w0\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed InputTokensPlanAppliesLegacyOpsMarkerStoreOnly (145ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w0\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed McpConnectorIdIsRejectedWithToolPathParam (177ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w0\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed McpConnectorIdNullIsAlsoRejected (177ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w0\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed MaxTokensIsForwardedAsUnknownKeyNotRenamed (179ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w0\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NullCurrentSummaryDoesNotWin (180ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w0\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed CurrentSummaryWinsAndLegacyIsRemoved (181ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w0\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed GenerateSummaryAloneUpgradesToSummary (181ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w0\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed PromptCacheRetentionIsDroppedAndCounted (183ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w0\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NullPromptIsRemovedWithoutRejectionOrEffect (182ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w0\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NonNullPromptIsRejectedWith400BeforeDispatch (189ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w0\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed McpWithServerUrlIsForwardedUntouched (191ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w0\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NullGenerateSummaryUpgradesToNullSummary (196ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w0\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w0\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) passed [+12/x0/?0] (2s 208ms)
+
+  In process file artifacts produced:
+    - Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w0\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
+
+Test run summary: Passed!
+  total: 12
+  failed: 0
+  succeeded: 12
+  skipped: 0
+  duration: 4s 021ms

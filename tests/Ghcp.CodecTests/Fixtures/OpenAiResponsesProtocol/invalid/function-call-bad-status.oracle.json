@@ -1,0 +1,1 @@
+{"error":{"message":"Invalid request payload","type":"invalid_request_error","param":"openai.responses","details":[{"path":["input",0,"status"],"message":"Invalid option: expected one of \"in_progress\"|\"completed\"|\"incomplete\"","code":"invalid_value"}]}}

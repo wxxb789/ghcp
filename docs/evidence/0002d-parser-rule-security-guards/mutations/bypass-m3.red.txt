@@ -1,0 +1,7 @@
+commit: 9cacab7ab9b9284a463000d0a5aa49abc3bf7afe
+command: dotnet fsi build.fsx self-test --filter bypass.lockfile-guard/fail-feed-commented-block
+mutation: .harness/RestorePolicy.fs:81
+-                     | Some key, Some value when not (String.IsNullOrWhiteSpace key) && destinations.Contains value ->
++                     | Some key, Some value when not (String.IsNullOrWhiteSpace key) ->
+FAIL bypass.lockfile-guard/fail-feed-commented-block ()
+SELF-TEST: FAIL

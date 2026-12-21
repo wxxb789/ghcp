@@ -29,6 +29,10 @@ internal sealed partial class JsonRewriteStream
                 {
                     target = ArrayTarget.Messages;
                 }
+                else if (PathEntryNameEquals(_path[depth - 1], "content") && IsInsideInputPath(depth))
+                {
+                    target = ArrayTarget.ResponsesMessageContent;
+                }
                 else if (PathEntryNameEquals(_path[depth - 1], "content"))
                 {
                     target = ArrayTarget.Content;
@@ -36,6 +40,10 @@ internal sealed partial class JsonRewriteStream
                 else if (PathEntryNameEquals(_path[depth - 1], "system"))
                 {
                     target = ArrayTarget.System;
+                }
+                else if (depth == 1 && PathEntryNameEquals(_path[depth - 1], "input"))
+                {
+                    target = ArrayTarget.ResponsesInput;
                 }
             }
 
@@ -110,6 +118,16 @@ internal sealed partial class JsonRewriteStream
         {
             throw new JsonException("trailing data");
         }
+    }
+
+    private bool IsInsideInputPath(int depth)
+    {
+        return depth == 3
+            && !_path[0].IsArray
+            && PathEntryNameEquals(_path[0], "input")
+            && _path[1].IsArray
+            && !_path[2].IsArray
+            && PathEntryNameEquals(_path[2], "content");
     }
 
     private void ApplyArrayStructuralOps(
@@ -187,6 +205,9 @@ internal sealed partial class JsonRewriteStream
         path ??= BuildConcretePath();
 
         int write = 0;
+        HashSet<string>? callIds = !useFacts && predicate == JsonPatchPredicate.ResponsesUnresolvableItem
+            ? CollectResponsesCallIds(entries, count)
+            : null;
         for (int read = 0; read < count; read++)
         {
             ArrayEntry entry = entries[read];
@@ -200,7 +221,15 @@ internal sealed partial class JsonRewriteStream
                 PushIndex(entry.OriginalIndex);
                 try
                 {
-                    remove = ShouldRemoveArrayElement(entry, path, depth + 1, target, predicate, opIndex, ref changed);
+                    remove = ShouldRemoveArrayElement(
+                        entry,
+                        path,
+                        depth + 1,
+                        target,
+                        predicate,
+                        opIndex,
+                        ref changed,
+                        callIds);
                 }
                 finally
                 {
@@ -325,7 +354,8 @@ internal sealed partial class JsonRewriteStream
         ArrayTarget target,
         JsonPatchPredicate predicate,
         int opIndex,
-        ref bool changed)
+        ref bool changed,
+        HashSet<string>? callIds = null)
     {
         if (predicate == JsonPatchPredicate.SubagentMarkerEmptied
             && TryFastMarkerEmptied(target, entry.Value, out bool definitive))
@@ -346,6 +376,7 @@ internal sealed partial class JsonRewriteStream
             JsonPatchPredicate.Falsy => IsJsFalsyRaw(current),
             JsonPatchPredicate.ChatDeltaRoleDropped => IsNullOrFalsyStringOrDeveloperRaw(current),
             JsonPatchPredicate.SubagentMarkerEmptied => EvaluateMarkerEmptiedDom(target, current),
+            JsonPatchPredicate.ResponsesUnresolvableItem => EvaluateResponsesUnresolvableItem(current, callIds!),
             JsonPatchPredicate.MessagesPlaceholderThinking => EvaluatePlaceholderThinkingDom(current),
             _ when JsonRewritePredicates.IsFactsMarked(predicate) =>
                 _facts is not null && _facts.IsArrayElementRemoved(arrayPath, predicate, entry.OriginalIndex),
@@ -482,8 +513,33 @@ internal sealed partial class JsonRewriteStream
         {
             ArrayTarget.Messages => JsonRewritePredicates.IsMarkerEmptiedMessage(parsed.Root!),
             ArrayTarget.Content or ArrayTarget.System => JsonRewritePredicates.IsEmptyTextPart(parsed.Root!),
+            ArrayTarget.ResponsesInput => JsonRewritePredicates.IsResponsesMarkerEmptiedItem(parsed.Root!),
+            ArrayTarget.ResponsesMessageContent => JsonRewritePredicates.IsEmptyResponsesTextPart(parsed.Root!),
             _ => false,
         };
+    }
+
+    private static HashSet<string> CollectResponsesCallIds(ArrayEntry[] entries, int count)
+    {
+        var items = new List<JsonRewriteNode>(count);
+        for (int index = 0; index < count; index++)
+        {
+            JsonRewriteParseResult parsed = JsonRewriteParser.Parse(entries[index].Value, rejectDuplicateKeys: false);
+            if (parsed.Success)
+            {
+                items.Add(parsed.Root!);
+            }
+        }
+
+        return JsonRewritePredicates.CollectResponsesFunctionCallIds(items);
+    }
+
+    private static bool EvaluateResponsesUnresolvableItem(
+        ReadOnlyMemory<byte> value,
+        HashSet<string> callIds)
+    {
+        JsonRewriteParseResult parsed = JsonRewriteParser.Parse(value, rejectDuplicateKeys: false);
+        return parsed.Success && JsonRewritePredicates.IsUnresolvableResponsesItem(parsed.Root!, callIds);
     }
 
     private static bool EvaluatePlaceholderThinkingDom(ReadOnlyMemory<byte> value)

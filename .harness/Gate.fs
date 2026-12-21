@@ -24,7 +24,8 @@ module Gate =
           Status: CheckStatus
           Detail: string
           Ms: int64
-          Lines: string list }
+          Lines: string list
+          Findings: GuardRegistry.GuardFinding list }
 
     type GateReport =
         { Ok: bool
@@ -74,8 +75,17 @@ module Gate =
           { Id = "egress-guard"
             Title = "Every TUnit test project references the egress detector"
             Group = "guards" }
+          { Id = "scrape-guard"
+            Title = "Parser rule and primitive allowlist"
+            Group = "guards" }
+          { Id = "banned-api"
+            Title = "Banned API suppressions and symbols"
+            Group = "guards" }
           { Id = "evidence-guard"
             Title = "Mutation evidence guard and goal lifecycle"
+            Group = "guards" }
+          { Id = "deprecated-field-guard"
+            Title = "Deprecated fields absent from expected-upstream fixtures"
             Group = "guards" }
           { Id = "secrets"
             Title = "gitleaks over the tracked tree"
@@ -94,6 +104,9 @@ module Gate =
             Group = "tests" }
           { Id = "smoke"
             Title = "AOT smoke (publish, forwards, errors)"
+            Group = "tests" }
+          { Id = "deprecated-field-guard-captures"
+            Title = "Deprecated fields absent from mock captures (this run's test and smoke sources)"
             Group = "tests" } ]
 
     let groups : string list = [ "all"; "build"; "guards"; "tests" ]
@@ -117,8 +130,7 @@ module Gate =
                 Ok matched
 
     /// Guards in `guards` all return findings; a pass prints the scanned scope so it is not vacuous.
-    let private runGuard (root: string) (id: string) : CheckStatus * string * string list =
-        let findings = GuardRegistry.scan root id
+    let private runGuard (root: string) (id: string) (findings: GuardRegistry.GuardFinding list) =
         let scope = GuardRegistry.summary root id
 
         if findings.IsEmpty then
@@ -141,6 +153,28 @@ module Gate =
         else
             Fail, sprintf "gitleaks exited %d" outcome.ExitCode, outcome.Lines |> List.truncate 25
 
+    /// Captures mode: the one shared run verdict builds this run's `test` and `smoke` sources, scans
+    /// only them (never stale files from earlier runs) and applies the coverage threshold.
+    let private captureOutcome captureRun (verdict: DeprecatedFieldGuard.CaptureRunVerdict) : CheckStatus * string * string list =
+        let scope = verdict.Coverage.Scope
+
+        if verdict.Ok then
+            Pass, "0 findings, " + scope, []
+        elif not verdict.Scan.Findings.IsEmpty then
+            Fail,
+            sprintf "%d finding(s), %s" verdict.Scan.Findings.Length scope,
+            verdict.Scan.Findings |> List.map DeprecatedFieldGuard.format |> List.truncate 25
+        else
+            Fail,
+            sprintf
+                "captures below count threshold (%s missing >= 1 file and >= 1 upstream request): %s"
+                (String.concat ", " verdict.Coverage.Missing)
+                scope,
+            [ sprintf
+                  "expected >= 1 capture file with >= 1 generative upstream request under %s and %s"
+                  (MockCaptures.testDirectory captureRun)
+                  (MockCaptures.smokeDirectory captureRun) ]
+
     let private runHarnessCompile (root: string) : CheckStatus * string * string list =
         match HarnessCompile.run root with
         | HarnessCompile.Compiled detail -> Pass, detail, []
@@ -154,12 +188,13 @@ module Gate =
         else
             Fail, sprintf "dotnet format exited %d" result.ExitCode, Output.failLines (Output.combined result.Stdout result.Stderr)
 
-    let private executeCheck (root: string) (rid: string) (reusePublished: bool) (spec: CheckSpec) (asJson: bool) : CheckOutcome =
+    let private executeCheck (root: string) (rid: string) (reusePublished: bool) (captureRun: Lazy<string>) (spec: CheckSpec) (asJson: bool) runSelfTests priorScrapeScan : CheckOutcome =
         if not asJson then
             printfn ""
             printfn "== %s" spec.Title
 
         let watch = Stopwatch.StartNew()
+        let mutable findings = []
 
         let status, detail, lines =
             try
@@ -176,7 +211,7 @@ module Gate =
                 | "format" -> runFormat root
                 | "harness-compile" -> runHarnessCompile root
                 | "self-test" ->
-                    let results = SelfTest.run root
+                    let results: SelfTest.SelfTestResult list = runSelfTests priorScrapeScan
                     let failed = results |> List.filter (fun result -> not result.Passed && not result.NotRun)
                     let passed = results |> List.filter (fun result -> result.Passed) |> List.length
 
@@ -205,7 +240,8 @@ module Gate =
                         suites
                         |> List.map (fun (name, project) ->
                             let directory = Path.Combine(root, "artifacts", "test-egress", "test", name)
-                            name, DotNet.test root project None directory, TestEgress.checkSuiteReport directory)
+                            let captureDirectory = MockCaptures.suiteDirectory captureRun.Value project
+                            name, DotNet.test root project None directory captureDirectory, TestEgress.checkSuiteReport directory)
 
                     let failureLines =
                         results
@@ -262,14 +298,14 @@ module Gate =
 
                         Fail, detail, failureLines
                 | "test-aot" ->
-                    let outcome = AotTests.run root rid
+                    let outcome = AotTests.run root rid captureRun.Value
 
                     (if outcome.Passed then Pass else Fail), outcome.Detail, outcome.Lines
                 | "test-egress" ->
                     let outcome = TestEgress.run root rid (TestEgress.isDeniedMode ())
                     (if outcome.Passed then Pass else Fail), outcome.Detail, outcome.Lines
                 | "smoke" ->
-                    let cases = Smoke.run root rid reusePublished
+                    let cases = Smoke.run root rid reusePublished (MockCaptures.smokeDirectory captureRun.Value)
                     let failed = cases |> List.filter (fun case -> not case.Passed)
 
                     let allLines =
@@ -287,7 +323,13 @@ module Gate =
                             cases.Length
                             (SmokeSupport.failedCaseDetail cases),
                         allLines
-                | guard when List.contains guard GuardRegistry.names -> runGuard root guard
+                | "deprecated-field-guard-captures" ->
+                    let verdict = DeprecatedFieldGuard.evaluateCaptureRun captureRun.Value
+                    findings <- GuardRegistry.deprecatedFindings verdict.Scan.Findings
+                    captureOutcome captureRun.Value verdict
+                | guard when List.contains guard GuardRegistry.names ->
+                    findings <- GuardRegistry.scan root guard
+                    runGuard root guard findings
                 | other -> Fail, "unknown check: " + other, []
             with ex ->
                 Fail, ex.Message, []
@@ -299,7 +341,8 @@ module Gate =
           Status = status
           Detail = detail
           Ms = watch.ElapsedMilliseconds
-          Lines = lines }
+          Lines = lines
+          Findings = findings }
 
     let buildReport (outcomes: CheckOutcome list) : GateReport =
         let partial =
@@ -317,8 +360,10 @@ module Gate =
         use stream = new MemoryStream()
         use writer = new Utf8JsonWriter(stream)
         writer.WriteStartObject()
+        writer.WriteNumber("schema", 1)
         writer.WriteNumber("schema_version", 1)
         writer.WriteBoolean("ok", report.Ok)
+        GuardRegistry.writeFindings writer (report.Checks |> Seq.collect (fun check -> check.Findings))
         writer.WriteStartArray("partial")
 
         for item in report.Partial do
@@ -333,6 +378,7 @@ module Gate =
             writer.WriteString("status", statusString item.Status)
             writer.WriteString("detail", item.Detail)
             writer.WriteNumber("ms", item.Ms)
+            GuardRegistry.writeFindings writer item.Findings
             writer.WriteStartArray("lines")
 
             for line in item.Lines do
@@ -401,18 +447,37 @@ module Gate =
         writer.WriteLine(sprintf "%d passed, %d failed, %d skipped" passed failed skipped)
         writer.WriteLine(if report.Ok then "GATE: PASS" else "GATE: FAIL")
 
-    let runWithOptions (root: string) (rid: string) (group: string option) (asJson: bool) (reusePublished: bool) : int =
+    let runWithOptions (root: string) (rid: string) (group: string option) (json: string option option) (reusePublished: bool) runSelfTests : int =
         match selectChecks group with
         | Error message ->
             Console.Error.WriteLine("error: " + message)
             2
         | Ok selected ->
-            let outcomes = selected |> List.map (fun spec -> executeCheck root rid reusePublished spec asJson)
+            let captureRun = lazy (MockCaptures.createRun root)
+            let outcomes =
+                match DotNet.restorePolicyFindings root with
+                | [] ->
+                    let mutable priorScrapeScan = None
+                    [ for spec in selected do
+                          let result = executeCheck root rid reusePublished captureRun spec json.IsSome runSelfTests priorScrapeScan
+                          if spec.Id = "scrape-guard" && result.Status = Pass then priorScrapeScan <- Some result.Findings
+                          yield result ]
+                | errors ->
+                    let findings : GuardRegistry.GuardFinding list =
+                        errors |> List.map (fun item ->
+                            { Rule = item.Rule; Path = item.Path; Line = item.Line; Message = item.Message })
+                    [ { Id = "lockfile-guard"
+                        Title = "Restore feed preflight"
+                        Status = Fail
+                        Detail = sprintf "%d finding(s); checks not started" findings.Length
+                        Ms = 0L
+                        Lines = findings |> List.map GuardRegistry.format |> List.truncate 25
+                        Findings = findings } ]
             let report = buildReport outcomes
 
-            if asJson then
-                Console.Out.WriteLine(formatJson report)
-            else
+            match json with
+            | Some path -> GuardRegistry.writeJson root path (formatJson report)
+            | None ->
                 Console.Out.WriteLine()
                 writeHumanReport Console.Out report
 

@@ -1,0 +1,10 @@
+{
+  "model": "gpt-4.1",
+  "input": [
+    {
+      "type": "function_call",
+      "name": "f",
+      "arguments": "{}"
+    }
+  ]
+}

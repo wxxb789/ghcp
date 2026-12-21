@@ -1,0 +1,7 @@
+commit: 9cacab7ab9b9284a463000d0a5aa49abc3bf7afe
+command: dotnet fsi build.fsx self-test --filter bypass.lockfile-guard/fail-feed-single-quote
+mutation: .harness/RestorePolicy.fs:92
+-                     add section (sectionName + " must contain <clear/> followed by exactly one nuget.org source")
++                     ()
+FAIL bypass.lockfile-guard/fail-feed-single-quote ()
+SELF-TEST: FAIL

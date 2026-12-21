@@ -85,6 +85,26 @@ module SmokeSupport =
         else
             text.Substring(0, 160) + "..."
 
+    let formatJson (cases: SmokeCase list) : string =
+        use stream = new MemoryStream()
+        use writer = new Utf8JsonWriter(stream)
+        writer.WriteStartObject()
+        writer.WriteNumber("schema_version", 1)
+        writer.WriteBoolean("ok", cases |> List.forall (fun case -> case.Passed))
+        writer.WriteStartArray("checks")
+
+        for case in cases do
+            writer.WriteStartObject()
+            writer.WriteString("name", case.Name)
+            writer.WriteString("status", if case.Passed then "pass" else "fail")
+            writer.WriteString("detail", case.Detail)
+            writer.WriteEndObject()
+
+        writer.WriteEndArray()
+        writer.WriteEndObject()
+        writer.Flush()
+        Encoding.UTF8.GetString(stream.ToArray())
+
     let bytesEqual (left: byte[]) (right: byte[]) : bool = left.AsSpan().SequenceEqual right
 
     let endsWithDone (body: byte[]) = body.AsSpan().EndsWith(streamDone.AsSpan())
@@ -110,7 +130,8 @@ module SmokeSupport =
         let port = Proc.findFreePort ()
         let arguments = [ "--port"; string port; "--scenarios"; Path.Combine(root, "bench", "scenarios") ] @ extraArguments
         let child =
-            Proc.startReady root "mock" [ ("GHCP_MOCK_CAPTURE_DIR", Some captureDirectory) ] executable arguments port
+            Proc.startReady root "mock" [ ("GHCP_MOCK_CAPTURE_DIR", Some captureDirectory) ]
+                (Proc.publishedExecutable root executable) arguments port
 
         let portArgument flag =
             arguments
@@ -140,7 +161,8 @@ module SmokeSupport =
         (arguments: string list)
         : int * Proc.ChildProcess =
         let port = Proc.findFreePort ()
-        port, Proc.startReady root "ghcp" (editorOffEnv @ env) executable (ghcpArguments port arguments) port
+        port, Proc.startReady root "ghcp" (editorOffEnv @ env)
+            (Proc.publishedExecutable root executable) (ghcpArguments port arguments) port
 
     let startGhcp (root: string) (executable: string) (mockPort: int) : int * Proc.ChildProcess =
         startGhcpWithEnv root executable [] (mockStartArgs mockPort)
@@ -197,7 +219,8 @@ module SmokeSupport =
         let stdout, stderr = ConcurrentQueue<string>(), ConcurrentQueue<string>()
         let observe isStdout line = (if isStdout then stdout else stderr).Enqueue line
         let child =
-            Proc.startBackgroundObserved root "ghcp" (editorOffEnv @ env) executable (ghcpArguments port arguments) newGroup observe
+            Proc.startBackgroundObserved root "ghcp" (editorOffEnv @ env)
+                (Proc.publishedExecutable root executable) (ghcpArguments port arguments) newGroup observe
 
         withChild child (fun child -> action port child stdout stderr)
 
@@ -269,7 +292,7 @@ module SmokeSupport =
         let ids = entries |> Array.map (fun entry -> entry.GetProperty("id").GetString())
         require (models.GetProperty("object").GetString() = "list"
                  && not (models.GetProperty("has_more").GetBoolean())
-                 && ids = [| "claude-opus-5.5"; "claude-sonnet-5"; "claude-sonnet-4.5"; "claude-haiku-4.5" |]
+                 && ids = [| "claude-opus-5.5"; "claude-sonnet-5"; "claude-sonnet-4.5"; "claude-haiku-4.5"; "gpt-4.1"; "grok-4.5" |]
                  && entries.[0].GetProperty("owned_by").GetString() = "Anthropic"
                  && not (fst (entries.[1].TryGetProperty("owned_by")))
                  && entries.[2].GetProperty("owned_by").ValueKind = JsonValueKind.Null

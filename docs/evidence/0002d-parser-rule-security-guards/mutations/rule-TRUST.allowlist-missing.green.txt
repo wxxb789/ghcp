@@ -1,0 +1,5 @@
+commit: 728ffd14dd39bf4bf4148a3ac78c050573f9cd2f
+command: dotnet fsi build.fsx self-test --filter trust-guard.fail-allowlist-missing
+restored: .harness/analyzers/TrustRules.fs:585
+PASS trust-guard.fail-allowlist-missing (TRUST.allowlist-missing)
+SELF-TEST: PASS (1 cases)

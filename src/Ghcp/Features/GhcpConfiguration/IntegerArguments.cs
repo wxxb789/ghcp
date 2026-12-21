@@ -1,17 +1,16 @@
 using System.Globalization;
-using System.Text.RegularExpressions;
 
 namespace Ghcp.Features.GhcpConfiguration;
 
 /// <summary>ghc-proxy's parseIntArg: trim, digits only, safe integer, range.</summary>
-public static partial class IntegerArguments
+public static class IntegerArguments
 {
     public static bool TryParse(string raw, int minimum, int maximum, out int value)
     {
         value = 0;
         string normalized = raw.Trim();
 
-        if (normalized.Length == 0 || !DigitsOnly().IsMatch(normalized))
+        if (!IsDigitsOnly(normalized))
         {
             return false;
         }
@@ -28,6 +27,26 @@ public static partial class IntegerArguments
         return true;
     }
 
-    [GeneratedRegex(@"^[0-9]+$", RegexOptions.CultureInvariant)]
-    private static partial Regex DigitsOnly();
+    internal static bool IsDigitsOnly(string value)
+    {
+        if (value.Length > 0 && value[^1] == '\n')
+        {
+            value = value[..^1];
+        }
+
+        if (value.Length == 0)
+        {
+            return false;
+        }
+
+        for (int i = 0; i < value.Length; i++)
+        {
+            if (!char.IsAsciiDigit(value[i]))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
 }

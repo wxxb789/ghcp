@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)' == 'Release' and '$(RuntimeIdentifier)' == ''">
+    <PublishTrimmed>true</PublishTrimmed>
+    <_Warning>IL2121</_Warning>
+    <NoWarn>$(NoWarn);$(_Warning)</NoWarn>
+  </PropertyGroup>
+</Project>

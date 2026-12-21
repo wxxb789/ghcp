@@ -1,0 +1,7 @@
+commit: 728ffd14dd39bf4bf4148a3ac78c050573f9cd2f
+command: dotnet fsi build.fsx self-test --filter pathtext.windows-separator --json artifacts/prim-mutation-cases.json
+mutation: .harness/PathText.fs:19
+-             not (pieces.Length > 0 && String.Equals(pieces.[0], "..", StringComparison.Ordinal))
++             not (pieces.Length > 0 && String.Equals(pieces.[0], ".", StringComparison.Ordinal))
+FAIL pathtext.windows-separator (relative='src/a.cs' segments=["src"; "a.cs"])
+SELF-TEST: FAIL

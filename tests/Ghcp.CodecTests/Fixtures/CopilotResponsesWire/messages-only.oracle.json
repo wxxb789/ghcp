@@ -1,0 +1,7 @@
+{
+  "error": {
+    "message": "The selected model does not support the responses endpoint.",
+    "type": "invalid_request_error",
+    "param": "model"
+  }
+}

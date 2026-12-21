@@ -1,0 +1,6 @@
+{
+  "method": "GET",
+  "path": "/responses/resp_1/input_items?order=desc&limit=50&after=cursor&include=a,b&include=c&unknown=1",
+  "headers": {},
+  "body": null
+}

@@ -1,0 +1,20 @@
+{
+  "model": "gpt-4.1",
+  "input": [
+    {
+      "type": "function_call_output",
+      "call_id": "call_1",
+      "output": "early"
+    },
+    {
+      "type": "function_call",
+      "call_id": "call_1",
+      "name": "f",
+      "arguments": "{}"
+    },
+    {
+      "role": "user",
+      "content": "hi"
+    }
+  ]
+}

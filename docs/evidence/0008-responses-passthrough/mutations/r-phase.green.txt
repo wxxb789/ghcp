@@ -1,0 +1,17 @@
+commit: d9eb37e9640f6063aa9a0b81c932377fcc78fa72
+command: dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-restore -p:RestoreLockedMode=true -- --treenode-filter "/*/Ghcp.CodecTests/CopilotResponsesWireRequestTests/StreamingPathMatchesDomPathForEveryFixture" --output detailed --show-test-results all
+restored: src/Ghcp/Kernel/JsonRewrite/JsonRewritePredicates.cs:156
+Running tests from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed StreamingPathMatchesDomPathForEveryFixture (753ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) passed [+1/x0/?0] (2s 212ms)
+
+  In process file artifacts produced:
+    - Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
+
+Test run summary: Passed!
+  total: 1
+  failed: 0
+  succeeded: 1
+  skipped: 0
+  duration: 4s 049ms

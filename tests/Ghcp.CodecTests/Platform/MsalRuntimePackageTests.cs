@@ -18,7 +18,8 @@ public sealed class MsalRuntimePackageTests
         }
 
         string path = Path.Combine(root?.FullName ?? throw new InvalidOperationException("Repository root not found."),
-            "artifacts", "msalruntime", $"microsoft.identity.client.nativeinterop.{MsalRuntimePins.Version}.nupkg");
+            "artifacts", "msalruntime",
+            $"{MsalRuntimePins.PackageIdLower}.{MsalRuntimePins.Version}.nupkg");
         if (!File.Exists(path))
         {
             throw new FileNotFoundException("Run msalruntime-fetch before the Windows package tests.", path);

@@ -1,0 +1,5 @@
+commit: 728ffd14dd39bf4bf4148a3ac78c050573f9cd2f
+command: DOTNET_PROCESSOR_COUNT=2 dotnet fsi build.fsx self-test --filter secret-log-guard.fail-acronym-token --json artifacts/prim-mutation-cases.json
+restored: .harness/ParsedText.fs:225
+PASS secret-log-guard.fail-acronym-token (SECRETLOG.banned-placeholder)
+SELF-TEST: PASS (1 cases)

@@ -1,0 +1,9 @@
+{
+  "model": "gpt-4.1",
+  "input": "hi",
+  "tool_choice": {
+    "type": "allowed_tools",
+    "mode": "never",
+    "tools": []
+  }
+}

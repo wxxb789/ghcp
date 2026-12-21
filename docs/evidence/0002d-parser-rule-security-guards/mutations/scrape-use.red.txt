@@ -1,0 +1,7 @@
+commit: 728ffd14dd39bf4bf4148a3ac78c050573f9cd2f
+command: dotnet fsi build.fsx self-test --filter scrape.use-tolowerinvariant
+mutation: .harness/analyzers/ScrapeModel.fs:264
+-               "GetEnumerator"; "EnumerateRunes"; "ToCharArray"; "CopyTo"; "ToLower"; "ToUpper"; "ToLowerInvariant"
++               "GetEnumerator"; "EnumerateRunes"; "ToCharArray"; "CopyTo"; "ToLower"; "ToUpper"
+FAIL scrape.use-tolowerinvariant (tolower.fs)
+SELF-TEST: FAIL

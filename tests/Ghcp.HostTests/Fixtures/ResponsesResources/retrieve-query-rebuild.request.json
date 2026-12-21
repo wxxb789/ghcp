@@ -1,0 +1,6 @@
+{
+  "method": "GET",
+  "path": "/responses/resp_1?include=a,b&include=c&starting_after=2&include_obfuscation=false&stream=false&foo=1",
+  "headers": {},
+  "body": null
+}

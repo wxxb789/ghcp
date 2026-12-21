@@ -19,12 +19,7 @@ module Proc =
     let private pipeDrainTimeout = TimeSpan.FromSeconds 5.0
     let private utf8 = UTF8Encoding(false)
 
-    type ProcessResult =
-        { ExitCode: int
-          Stdout: string
-          Stderr: string
-          TimedOut: bool
-          Truncated: bool }
+    type ProcessResult = ProcCapture
 
     type ChildProcess =
         { Name: string
@@ -163,6 +158,31 @@ module Proc =
         proc.WaitForExit()
         proc.ExitCode
 
+    let private shippedRids = set [ "win-x64"; "linux-x64"; "osx-arm64"; "win-arm64"; "linux-arm64" ]
+
+    /// Validates a runtime-selected product path before forwarding it to a launcher.
+    let publishedExecutable (root: string) (executable: string) : string =
+        let root = Path.GetFullPath root
+        let path = Path.GetFullPath(executable, root)
+        let parent = Directory.GetParent path
+        let suffix = if OperatingSystem.IsWindows() then ".exe" else ""
+        let comparison =
+            if OperatingSystem.IsWindows() || OperatingSystem.IsMacOS() then StringComparison.OrdinalIgnoreCase
+            else StringComparison.Ordinal
+
+        let isExpected expected = String.Equals(path, expected, comparison)
+        let valid =
+            not (isNull parent)
+            && (if shippedRids.Contains parent.Name then
+                    isExpected (Path.Combine(root, "artifacts", "publish", parent.Name, "ghcp" + suffix))
+                elif not (isNull parent.Parent) && shippedRids.Contains parent.Parent.Name then
+                    [ "ghcp-mock"; "ghcp-load" ]
+                    |> List.exists (fun name ->
+                        isExpected (Path.Combine(root, "artifacts", "publish-tools", parent.Parent.Name, name, name + suffix)))
+                else false)
+
+        if valid then path else invalidArg (nameof executable) "expected a published ghcp product or tool under artifacts"
+
     let startBackgroundObserved
         (root: string)
         (name: string)
@@ -295,11 +315,7 @@ module Proc =
             let stdout, outTrunc = drainCaptured stdoutTask
             let stderr, errTrunc = drainCaptured stderrTask
 
-            { ExitCode = -1
-              Stdout = stdout
-              Stderr = stderr
-              TimedOut = true
-              Truncated = outTrunc || errTrunc }
+            ProcCapture.create -1 stdout stderr true (outTrunc || errTrunc)
         else
             let drained =
                 try
@@ -316,11 +332,7 @@ module Proc =
             let stdout, outTrunc = drainCaptured stdoutTask
             let stderr, errTrunc = drainCaptured stderrTask
 
-            { ExitCode = proc.ExitCode
-              Stdout = stdout
-              Stderr = stderr
-              TimedOut = false
-              Truncated = outTrunc || errTrunc }
+            ProcCapture.create proc.ExitCode stdout stderr false (outTrunc || errTrunc)
 
     let runCaptureBounded
         (maxCaptureBytes: int)

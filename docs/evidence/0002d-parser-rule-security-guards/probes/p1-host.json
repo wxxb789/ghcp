@@ -1,0 +1,1 @@
+{"schema":1,"rid":"win-x64","host":{"roslyn":"5.12.0.0","roslynPath":"C:\\Program Files\\dotnet\\sdk\\11.0.101\\Roslyn\\bincore\\Microsoft.CodeAnalysis.dll","fcs":"43.14.102.0","fcsPath":"C:\\Program Files\\dotnet\\sdk\\11.0.101\\FSharp\\FSharp.Compiler.Service.dll","sdk":"11.0.101","runtimeDir":"C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App\\11.0.1\\"},"findings":[]}

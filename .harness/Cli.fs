@@ -5,47 +5,61 @@ module Cli =
     open System
     open System.IO
 
+    /// A comma-separated option list, trimmed with empty entries dropped.
+    let splitList (text: string) : string list =
+        text.Split([| ',' |], StringSplitOptions.RemoveEmptyEntries ||| StringSplitOptions.TrimEntries)
+        |> Array.toList
+
     type Command =
         | BuildCommand of configuration: string
+        | RestoreCommand
         | TestCommand of filter: string option * aot: bool
         | TestEgressCommand of expectDenied: bool
         | PublishCommand of rid: string option
-        | SmokeCommand of rid: string option * reusePublished: bool
+        | SmokeCommand of rid: string option * reusePublished: bool * asJson: bool
         | MockCommand of arguments: string list
-        | GateCommand of group: string option * asJson: bool * reusePublished: bool
+        | GateCommand of group: string option * json: string option option * reusePublished: bool
         | ListCommand of asJson: bool
-        | GuardCommand of name: string
+        | GuardCommand of name: string * json: string option option
+        | DeprecatedFieldGuardCommand of captures: string option * json: string option
         | DependencyBinariesCommand of directory: string option
         | MsalRuntimeFetchCommand of feed: string option
         | FormatCommand
         | HarnessCompileCommand
         | SecretsCommand
-        | SelfTestCommand of filter: string option
+        | SelfTestCommand of filter: string option * json: string option option
+        | ScanHostCommand of json: string option
+        | ScrapeBaselineCommand
+        | ScanParityCommand of oldPath: string * newPath: string * reconciliation: string option * oldRoot: string option * json: string option
         | BenchMacroCommand of options: BenchMacro.BenchMacroOptions
         | BenchCompareCommand of before: string * after: string
         | BenchReportCommand of input: string option
         | BenchMicroCommand of filter: string option * job: string option
-
     let usage (writer: TextWriter) : unit =
         writer.WriteLine "Usage:"
-        writer.WriteLine "  dotnet fsi build.fsx -- gate [--group build|guards|tests|all] [--json] [--no-publish]"
+        writer.WriteLine "  dotnet fsi build.fsx -- gate [--group build|guards|tests|all] [--json [<path>]] [--no-publish]"
         writer.WriteLine "  dotnet fsi build.fsx -- list [--json]"
         writer.WriteLine "  dotnet fsi build.fsx -- build [--configuration Release]"
+        writer.WriteLine "  dotnet fsi build.fsx -- restore [--configfile <path>]"
         writer.WriteLine "  dotnet fsi build.fsx -- test [--aot] [--filter <expr>]"
         writer.WriteLine "  dotnet fsi build.fsx -- test-egress [--expect-denied]"
         writer.WriteLine "  dotnet fsi build.fsx -- publish [--rid <rid>]"
-        writer.WriteLine "  dotnet fsi build.fsx -- smoke [--rid <rid>] [--no-publish]"
+        writer.WriteLine "  dotnet fsi build.fsx -- smoke [--rid <rid>] [--no-publish] [--json]"
         writer.WriteLine "  dotnet fsi build.fsx -- mock [mock options]"
         writer.WriteLine "  dotnet fsi build.fsx -- <guard>: loc-guard | naming-guard | platform-guard | slice-deps-guard |"
         writer.WriteLine "                          workflow-guard | filetype-guard | lockfile-guard | secret-log-guard | trust-guard"
+        writer.WriteLine "                          these guards accept [--json [<path>]]"
+        writer.WriteLine "  dotnet fsi build.fsx -- deprecated-field-guard [--captures <dir>] [--json <path>]"
         writer.WriteLine "  dotnet fsi build.fsx -- dependency-guard [--binaries [<dir>]]"
         writer.WriteLine "  dotnet fsi build.fsx -- msalruntime-fetch [--feed <url>]"
-        writer.WriteLine "  dotnet fsi build.fsx -- format | harness-compile | secrets | self-test [--filter <case>]"
+        writer.WriteLine "  dotnet fsi build.fsx -- scan-host [--json <path>] [--configfile <path>]"
+        writer.WriteLine "  dotnet fsi build.fsx -- scrape-guard [--baseline | --json [<path>]]"
+        writer.WriteLine "  dotnet fsi build.fsx -- scan-parity --old <json> --new <json> [--reconcile <json>] [--old-root <dir>] [--json <path>]"
+        writer.WriteLine "  dotnet fsi build.fsx -- format | harness-compile | secrets | self-test [--filter <case>] [--json [<path>]]"
         writer.WriteLine "  dotnet fsi build.fsx -- bench macro [--scenario S1] [--target ghcp,direct] [--concurrency 1] [--requests N] [--warmup N] [--repetitions N] [--no-publish]"
         writer.WriteLine "  dotnet fsi build.fsx -- bench micro [--filter <glob>] [--job dry|short|default]"
         writer.WriteLine "  dotnet fsi build.fsx -- bench compare <before.json> <after.json>"
         writer.WriteLine "  dotnet fsi build.fsx -- bench report [--input <file>]"
-
     let private validateRid (rid: string option) : Result<string, string> =
         let host = Host.hostRuntimeIdentifier ()
 
@@ -56,7 +70,6 @@ module Cli =
                 Ok value
             else
                 Error(sprintf "--rid %s does not match the host RID %s; NativeAOT does not cross-compile" value host)
-
     /// Folds `--flag [value]` arguments into a map keyed by each option's canonical (first) name.
     let private parseOptions
         (specs: (string list * bool) list)
@@ -76,6 +89,8 @@ module Cli =
                 | Some(canonical, false) -> collect (Map.add canonical "" values) tail
                 | Some(canonical, true) ->
                     match tail with
+                    | value :: _ when name = "--filter" && String.IsNullOrWhiteSpace value ->
+                        Error "--filter must be nonblank"
                     | value :: tail' -> collect (Map.add canonical value values) tail'
                     | [] -> Error("missing value for " + name)
 
@@ -111,9 +126,32 @@ module Cli =
         | Ok values -> Ok(ListCommand(flag "--json" values))
 
     let private parseGate (arguments: string list) : Result<Command, string> =
-        match parseOptions [ [ "--group"; "-g" ], true; [ "--json" ], false; [ "--no-publish" ], false ] arguments with
-        | Error message -> Error message
-        | Ok values -> Ok(GateCommand(find "--group" values, flag "--json" values, flag "--no-publish" values))
+        let rec options group json reuse = function
+            | ("--group" | "-g") :: value :: tail -> options (Some value) json reuse tail
+            | ["--group"] | ["-g"] -> Error "missing value for --group"
+            | "--no-publish" :: tail -> options group json true tail
+            | "--json" :: _ when Option.isSome json -> Error "--json may only appear once"
+            | "--json" :: ("--group" | "-g" | "--no-publish") :: _ as args -> options group (Some None) reuse args.Tail
+            | "--json" :: value :: tail when not (String.IsNullOrWhiteSpace value) -> options group (Some(Some value)) reuse tail
+            | ["--json"] -> options group (Some None) reuse []
+            | unknown :: _ -> Error("unknown option: " + unknown)
+            | [] -> Ok(GateCommand(group, json, reuse))
+        options None None false arguments
+
+    let private parseSelfTest arguments =
+        let rec options filter json = function
+            | "--filter" :: ("--filter" | "--json") :: _ | [ "--filter" ] -> Error "missing value for --filter"
+            | "--filter" :: value :: _ when String.IsNullOrWhiteSpace value -> Error "--filter must be nonblank"
+            | "--filter" :: value :: tail when Option.isNone filter -> options (Some value) json tail
+            | "--filter" :: _ -> Error "--filter may only appear once"
+            | "--json" :: _ when Option.isSome json -> Error "--json may only appear once"
+            | "--json" :: ("--filter" | "--json") :: _ as args -> options filter (Some None) args.Tail
+            | "--json" :: value :: _ when String.IsNullOrWhiteSpace value -> Error "--json path must be nonblank"
+            | "--json" :: value :: tail -> options filter (Some(Some value)) tail
+            | [ "--json" ] -> options filter (Some None) []
+            | unknown :: _ -> Error("unknown option: " + unknown)
+            | [] -> Ok(SelfTestCommand(filter, json))
+        options None None arguments
 
     let private parseBuild (arguments: string list) : Result<Command, string> =
         match parseOptions [ ([ "--configuration"; "-c" ], true) ] arguments with
@@ -136,9 +174,9 @@ module Cli =
         | Ok values -> Ok(TestEgressCommand(flag "--expect-denied" values))
 
     let private parseSmoke (arguments: string list) : Result<Command, string> =
-        match parseOptions [ [ "--rid" ], true; [ "--no-publish" ], false ] arguments with
+        match parseOptions [ [ "--rid" ], true; [ "--no-publish" ], false; [ "--json" ], false ] arguments with
         | Error message -> Error message
-        | Ok values -> Ok(SmokeCommand(find "--rid" values, flag "--no-publish" values))
+        | Ok values -> Ok(SmokeCommand(find "--rid" values, flag "--no-publish" values, flag "--json" values))
 
     let private parseBenchMacro (arguments: string list) : Result<Command, string> =
         let specs =
@@ -218,51 +256,55 @@ module Cli =
             1
 
     let private runJitTests (root: string) (testFilter: string option) : int =
+        let captureRun = MockCaptures.createRun root
+
         let suites =
             [ "codec", "tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj"
               "host", "tests/Ghcp.HostTests/Ghcp.HostTests.csproj" ]
+        let egressRoot = Path.Combine(root, "artifacts", "test-egress", "cli", Guid.NewGuid().ToString("N"))
 
         let results =
             suites
             |> List.map (fun (name, project) ->
-                let directory = Path.Combine(root, "artifacts", "test-egress", "cli", name)
-                name, DotNet.test root project testFilter directory, TestEgress.checkSuiteReport directory)
+                let directory = Path.Combine(egressRoot, name)
+                let captureDirectory = MockCaptures.suiteDirectory captureRun project
+                let result = DotNet.test root project testFilter directory captureDirectory
+                name, directory, result, FilterOutcome.suite testFilter result)
 
-        let acceptable (result: Proc.ProcessResult) =
-            result.ExitCode = 0 || (testFilter.IsSome && result.ExitCode = 8)
+        match testFilter with
+        | Some value when results |> List.forall (fun (_, _, _, outcome) -> outcome = FilterOutcome.SuiteUnmatched) ->
+            for name, _, _, _ in results do
+                Console.Error.WriteLine(sprintf "%s: no tests matched the filter" name)
+            FilterOutcome.unmatched value
+        | _ ->
+            let mutable passed = true
 
-        let describe (result: Proc.ProcessResult, egress: Result<string, string>) =
-            if result.ExitCode = 8 then
-                "no tests matched the filter"
-            else
-                match egress with
-                | Ok detail -> sprintf "%s (%s)" (DotNet.testCounts result) detail
-                | Error message -> sprintf "%s; %s" (DotNet.testCounts result) message
+            for name, directory, result, outcome in results do
+                if outcome = FilterOutcome.SuiteUnmatched then
+                    Console.Out.WriteLine(sprintf "%s: no tests matched the filter" name)
+                else
+                    match TestEgress.checkSuiteReport directory with
+                    | Ok detail -> Console.Out.WriteLine(sprintf "%s: %s (%s)" name (DotNet.testCounts result) detail)
+                    | Error message ->
+                        passed <- false
+                        Console.Out.WriteLine(sprintf "%s: %s; %s" name (DotNet.testCounts result) message)
+                        if outcome = FilterOutcome.SuitePassed then Console.Error.WriteLine(sprintf "%s egress: %s" name message)
 
-        for name, result, egress in results do
-            Console.Out.WriteLine(sprintf "%s: %s" name (describe (result, egress)))
+                    if outcome = FilterOutcome.SuiteFailed then
+                        passed <- false
+                        for line in Output.failLines (Output.combined result.Stdout result.Stderr) do
+                            Console.Error.WriteLine(line)
 
-            if not (acceptable result) then
-                for line in Output.failLines (Output.combined result.Stdout result.Stderr) do
-                    Console.Error.WriteLine(line)
-            elif result.ExitCode <> 8 then
-                match egress with
-                | Ok _ -> ()
-                | Error message -> Console.Error.WriteLine(sprintf "%s egress: %s" name message)
-
-        let passed =
-            results
-            |> List.forall (fun (_, result, egress) ->
-                acceptable result
-                && (result.ExitCode = 8 || (match egress with Ok _ -> true | Error _ -> false)))
-
-        if passed then 0 else 1
-
+            if passed then 0 else 1
     let private runTests (root: string) (testFilter: string option) (aot: bool) : int =
         if not aot then
             runJitTests root testFilter
+        elif testFilter.IsSome then
+            Console.Error.WriteLine("error: test --aot does not support --filter")
+            2
         else
-            let outcome = AotTests.run root (Host.hostRuntimeIdentifier ())
+            let captureRun = MockCaptures.createRun root
+            let outcome = AotTests.run root (Host.hostRuntimeIdentifier ()) captureRun
             Console.Out.WriteLine(outcome.Detail)
 
             for line in outcome.Lines do
@@ -309,26 +351,30 @@ module Cli =
                 Console.Error.WriteLine("publish failed: " + ex.Message)
                 1
 
-    let private runSmoke (root: string) (rid: string option) (reusePublished: bool) : int =
+    let private runSmoke (root: string) (rid: string option) (reusePublished: bool) (asJson: bool) : int =
         match validateRid rid with
         | Error message ->
             Console.Error.WriteLine("error: " + message)
             2
         | Ok resolvedRid ->
             try
-                let cases = Smoke.run root resolvedRid reusePublished
+                let captureRun = MockCaptures.createRun root
+                let cases = Smoke.run root resolvedRid reusePublished (MockCaptures.smokeDirectory captureRun)
 
-                for case in cases do
-                    Console.Out.WriteLine(
-                        sprintf "%s %s (%s)" (if case.Passed then "PASS" else "FAIL") case.Name case.Detail
-                    )
-
-                if cases |> List.forall (fun case -> case.Passed) then
-                    Console.Out.WriteLine(sprintf "SMOKE: PASS (%d checks)" cases.Length)
-                    0
+                if asJson then
+                    Console.Out.WriteLine(SmokeSupport.formatJson cases)
                 else
-                    Console.Out.WriteLine("SMOKE: FAIL")
-                    1
+                    for case in cases do
+                        Console.Out.WriteLine(
+                            sprintf "%s %s (%s)" (if case.Passed then "PASS" else "FAIL") case.Name case.Detail
+                        )
+
+                    if cases |> List.forall (fun case -> case.Passed) then
+                        Console.Out.WriteLine(sprintf "SMOKE: PASS (%d checks)" cases.Length)
+                    else
+                        Console.Out.WriteLine("SMOKE: FAIL")
+
+                if cases |> List.forall (fun case -> case.Passed) then 0 else 1
             with ex ->
                 Console.Error.WriteLine("smoke failed: " + ex.Message)
                 1
@@ -404,6 +450,76 @@ module Cli =
             Console.Error.WriteLine("bench compare failed: " + ex.Message)
             2
 
+    let private selfTestJson (results: SelfTest.SelfTestResult list) : string =
+        HostJson.encode (fun writer ->
+            writer.WriteStartObject()
+            writer.WriteNumber("schema", 1)
+            writer.WriteStartArray("cases")
+
+            for result in results do
+                writer.WriteStartObject()
+                writer.WriteString("name", result.Case)
+                writer.WriteBoolean("passed", result.Passed)
+                writer.WriteBoolean("notRun", result.NotRun)
+                writer.WriteString("rule", result.Rule)
+                writer.WriteNumber("ms", result.Ms)
+                writer.WriteStartArray("rules")
+                for rule in result.Rules do writer.WriteStringValue rule
+                writer.WriteEndArray()
+                writer.WriteString("detail", result.Detail)
+                writer.WriteEndObject()
+
+            writer.WriteEndArray()
+            writer.WriteEndObject())
+
+    let private runScanHost (root: string) (jsonPath: string option) : int =
+        let findings, host = AnalyzerHost.scanHost root
+
+        match jsonPath with
+        | Some path ->
+            let fullPath = if Path.IsPathRooted path then path else Path.Combine(root, path)
+            Directory.CreateDirectory(Repo.parentDirectory fullPath) |> ignore
+
+            let json =
+                use stream = new MemoryStream()
+
+                do
+                    use writer = new System.Text.Json.Utf8JsonWriter(stream)
+                    writer.WriteStartObject()
+                    writer.WriteNumber("schema", 1)
+                    writer.WriteString("rid", Host.hostRuntimeIdentifier ())
+                    writer.WriteStartObject("host")
+                    writer.WriteString("roslyn", host.Roslyn)
+                    writer.WriteString("roslynPath", host.RoslynPath)
+                    writer.WriteString("roslynCSharp", host.RoslynCSharp)
+                    writer.WriteString("roslynCSharpPath", host.RoslynCSharpPath)
+                    writer.WriteString("fcs", host.Fcs)
+                    writer.WriteString("fcsPath", host.FcsPath)
+                    writer.WriteString("sdk", host.Sdk)
+                    writer.WriteString("runtimeDir", host.RuntimeDir)
+                    writer.WriteEndObject()
+                    writer.WriteStartArray("findings")
+                    for finding in findings do
+                        HostJson.writeFinding writer finding.Rule finding.Path finding.Line finding.Message
+
+                    writer.WriteEndArray()
+                    writer.WriteEndObject()
+
+                System.Text.Encoding.UTF8.GetString(stream.ToArray())
+
+            File.WriteAllText(fullPath, json)
+        | None -> ()
+
+        for finding in findings do
+            Console.Out.WriteLine(sprintf "%s %s:%d %s" finding.Rule finding.Path finding.Line finding.Message)
+
+        if findings.IsEmpty then
+            Console.Out.WriteLine("SCAN-HOST: PASS")
+            0
+        else
+            Console.Out.WriteLine("SCAN-HOST: FAIL")
+            1
+
     let private runBenchReport (root: string) (input: string option) : int =
         try
             let path = BenchReport.write root (input |> Option.toList)
@@ -418,8 +534,8 @@ module Cli =
         | ListCommand asJson ->
             Gate.writeList Console.Out asJson
             0
-        | GateCommand(group, asJson, reusePublished) ->
-            Gate.runWithOptions root (Host.hostRuntimeIdentifier ()) group asJson reusePublished
+        | GateCommand(group, json, reusePublished) ->
+            Gate.runWithOptions root (Host.hostRuntimeIdentifier ()) group json reusePublished (SelfTest.runGuards root splitList)
         | BuildCommand configuration ->
             let result = DotNet.build root configuration
 
@@ -431,17 +547,57 @@ module Cli =
                     Console.Error.WriteLine(line)
 
                 1
+        | RestoreCommand ->
+            let result = DotNet.restore root
+            if result.ExitCode = 0 then
+                Console.Out.WriteLine("restore: PASS (locked mode)")
+                0
+            else
+                Console.Error.WriteLine(Output.combined result.Stdout result.Stderr)
+                1
         | TestCommand(testFilter, aot) -> runTests root testFilter aot
         | TestEgressCommand expectDenied -> runTestEgress root expectDenied
         | PublishCommand rid -> runPublish root rid
-        | SmokeCommand(rid, reusePublished) -> runSmoke root rid reusePublished
+        | SmokeCommand(rid, reusePublished, asJson) -> runSmoke root rid reusePublished asJson
         | MockCommand arguments -> runMock root arguments
-        | GuardCommand name ->
+        | GuardCommand(name, json) ->
             let findings = GuardRegistry.scan root name
-            let summary = GuardRegistry.summary root name
-            let code = findings |> List.map GuardRegistry.format |> reportFindings (name.ToUpperInvariant ())
-            if summary <> "" then Console.Out.WriteLine("  " + summary)
-            code
+            match json with
+            | Some path ->
+                GuardRegistry.writeJson root path (GuardRegistry.formatJson findings)
+                if findings.IsEmpty then 0 else 1
+            | None ->
+                let summary = GuardRegistry.summary root name
+                let code = findings |> List.map GuardRegistry.format |> reportFindings (name.ToUpperInvariant ())
+                if summary <> "" then Console.Out.WriteLine("  " + summary)
+                code
+        | DeprecatedFieldGuardCommand(captures, json) ->
+            let writeJson (scanned: int) (findings: DeprecatedFieldGuard.DeprecatedFinding list) =
+                match json with
+                | Some path -> DeprecatedFieldGuard.writeJson (Path.GetFullPath(path, root)) scanned findings
+                | None -> ()
+
+            match captures with
+            | None ->
+                let scan = DeprecatedFieldGuard.scan root
+                writeJson scan.Files scan.Findings
+
+                let code =
+                    scan.Findings
+                    |> List.map DeprecatedFieldGuard.format
+                    |> reportFindings "DEPRECATED-FIELD-GUARD"
+
+                Console.Out.WriteLine(sprintf "  %d expected-upstream files" scan.Files)
+                code
+            | Some directory ->
+                let scan = DeprecatedFieldGuard.scanCaptures (Path.GetFullPath(directory, root))
+                writeJson scan.Files scan.Findings
+                let code =
+                    scan.Findings
+                    |> List.map DeprecatedFieldGuard.format
+                    |> reportFindings "DEPRECATED-FIELD-GUARD (captures)"
+                Console.Out.WriteLine(sprintf "  %d capture files, %d upstream requests" scan.Files scan.Requests)
+                code
         | DependencyBinariesCommand directory ->
             let path = directory |> Option.map (fun value -> Path.GetFullPath(value, root))
                                  |> Option.defaultValue (Publish.outputDirectory root (Host.hostRuntimeIdentifier ()))
@@ -462,33 +618,37 @@ module Cli =
         | FormatCommand -> runFormat root
         | HarnessCompileCommand -> runHarnessCompile root
         | SecretsCommand -> runSecrets root
-        | SelfTestCommand filter ->
-            let all = SelfTest.run root
+        | SelfTestCommand(filter, jsonPath) ->
+            let results = SelfTest.runFiltered root splitList filter
 
-            let results =
-                match filter with
-                | Some value -> all |> List.filter (fun result -> result.Case = value)
-                | None -> all
-
-            for result in results do
-                Console.Out.WriteLine(
-                    sprintf "%s %s (%s)" (SelfTest.status result) result.Case result.Detail
-                )
+            jsonPath |> Option.iter (fun path -> GuardRegistry.writeJson root path (selfTestJson results))
 
             let failed = results |> List.filter (fun result -> not result.Passed && not result.NotRun) |> List.length
-            let passed = results |> List.filter (fun result -> result.Passed) |> List.length
             let notRun = results |> List.filter (fun result -> result.NotRun) |> List.length
+            match jsonPath, filter with
+            | Some None, _ -> if failed > 0 || results.IsEmpty then 1 else 0
+            | _, Some value when results.IsEmpty -> FilterOutcome.unmatched value
+            | _ ->
+                for result in results do
+                    Console.Out.WriteLine(
+                        sprintf "%s %s (%s)" (SelfTest.status result) result.Case result.Detail
+                    )
 
-            Console.Out.WriteLine(
-                if failed = 0 then
-                    sprintf "SELF-TEST: PASS (%d cases)" results.Length
-                else
-                    "SELF-TEST: FAIL"
-            )
-            if notRun > 0 then
-                Console.Out.WriteLine(sprintf "  %d case(s) not run" notRun)
+                if notRun > 0 then
+                    Console.Out.WriteLine(sprintf "  %d case(s) not run" notRun)
 
-            if failed = 0 then 0 else 1
+                Console.Out.WriteLine(
+                    if failed = 0 then
+                        sprintf "SELF-TEST: PASS (%d cases)" results.Length
+                    else
+                        "SELF-TEST: FAIL"
+                )
+
+                if failed = 0 then 0 else 1
+        | ScanHostCommand jsonPath -> runScanHost root jsonPath
+        | ScrapeBaselineCommand -> AnalyzerHost.scrapeBaseline root
+        | ScanParityCommand(oldPath, newPath, reconciliation, oldRoot, jsonPath) ->
+            ScanParity.run Console.Out Console.Error root oldPath newPath reconciliation oldRoot jsonPath
         | BenchMacroCommand options ->
             try
                 let outcome = BenchMacro.run root options
@@ -507,7 +667,7 @@ module Cli =
 
     let main (argv: string array) : int =
         let withoutScript =
-            if argv.Length > 0 && argv.[0].EndsWith(".fsx", StringComparison.OrdinalIgnoreCase) then
+            if argv.Length > 0 && String.Equals(Path.GetExtension argv.[0], ".fsx", StringComparison.OrdinalIgnoreCase) then
                 argv.[1..]
             else
                 argv
@@ -525,24 +685,41 @@ module Cli =
             usage Console.Error
             2
 
-        if arguments.Length = 0 then
+        let rec extractConfigFile (current: string option) remaining reversed =
+            match remaining with
+            | "--configfile" :: path :: tail when current.IsNone && not (String.IsNullOrWhiteSpace path) ->
+                extractConfigFile (Some(Path.GetFullPath path)) tail reversed
+            | "--configfile" :: _ -> Error "--configfile expects exactly one nonblank path"
+            | argument :: tail -> extractConfigFile current tail (argument :: reversed)
+            | [] -> Ok(current, List.rev reversed)
+
+        match extractConfigFile None (Array.toList arguments) [] with
+        | Error message -> fail message
+        | Ok(_, []) ->
             usage Console.Error
             2
-        else
-            let name = arguments.[0].ToLowerInvariant()
-            let rest = arguments.[1..] |> Array.toList
+        | Ok(configFile, commandName :: rest) ->
+            let name = commandName.ToLowerInvariant()
 
             let guardCommand guard =
-                if rest.IsEmpty then
-                    Ok(GuardCommand guard)
-                else
-                    Error("unknown option: " + rest.Head)
+                match rest with
+                | [] -> Ok(GuardCommand(guard, None))
+                | [ "--json" ] -> Ok(GuardCommand(guard, Some None))
+                | [ "--json"; path ] when not (String.IsNullOrWhiteSpace path) -> Ok(GuardCommand(guard, Some(Some path)))
+                | argument :: _ -> Error("unknown option: " + argument)
+
+            let deprecatedFieldGuardCommand =
+                match parseOptions [ [ "--captures" ], true; [ "--json" ], true ] rest with
+                | Error message -> Error message
+                | Ok values ->
+                    Ok(DeprecatedFieldGuardCommand(find "--captures" values, find "--json" values))
 
             let parsed =
                 match name with
                 | "list" -> parseList rest
                 | "gate" -> parseGate rest
                 | "build" -> parseBuild rest
+                | "restore" -> if rest.IsEmpty then Ok RestoreCommand else Error("unknown option: " + rest.Head)
                 | "test" -> parseTest rest
                 | "test-egress" -> parseTestEgress rest
                 | "publish" -> parsePublish rest
@@ -555,10 +732,20 @@ module Cli =
                     else
                         Error("unknown option: " + rest.Head)
                 | "secrets" -> if rest.IsEmpty then Ok SecretsCommand else Error("unknown option: " + rest.Head)
-                | "self-test" ->
-                    match parseOptions [ ([ "--filter" ], true) ] rest with
+                | "self-test" -> parseSelfTest rest
+                | "scan-host" ->
+                    match parseOptions [ ([ "--json" ], true) ] rest with
                     | Error message -> Error message
-                    | Ok values -> Ok(SelfTestCommand(find "--filter" values))
+                    | Ok values -> Ok(ScanHostCommand(find "--json" values))
+                | "scrape-guard" when rest = [ "--baseline" ] -> Ok ScrapeBaselineCommand
+                | "scan-parity" ->
+                    match parseOptions [ [ "--old" ], true; [ "--new" ], true; [ "--reconcile" ], true; [ "--old-root" ], true; [ "--json" ], true ] rest with
+                    | Error message -> Error message
+                    | Ok values ->
+                        match find "--old" values, find "--new" values with
+                        | Some oldPath, Some newPath ->
+                            Ok(ScanParityCommand(oldPath, newPath, find "--reconcile" values, find "--old-root" values, find "--json" values))
+                        | _ -> Error "scan-parity requires --old <json> and --new <json>"
                 | "dependency-guard" ->
                     match rest with
                     | [ "--binaries" ] -> Ok(DependencyBinariesCommand None)
@@ -569,10 +756,14 @@ module Cli =
                     | [] -> Ok(MsalRuntimeFetchCommand None)
                     | [ "--feed"; url ] -> Ok(MsalRuntimeFetchCommand(Some url))
                     | _ -> Error("expected msalruntime-fetch [--feed <url>]")
+                | "deprecated-field-guard" -> deprecatedFieldGuardCommand
                 | guard when List.contains guard GuardRegistry.names -> guardCommand guard
                 | "bench" -> parseBench rest
                 | _ -> Error("unknown command: " + name)
 
             match parsed with
             | Error message -> fail message
-            | Ok command -> runCommand root command
+            | Ok command ->
+                AnalyzerHost.beginInvocation configFile
+                SelfTest.configureCatalog ()
+                runCommand root command

@@ -1,7 +1,6 @@
 using System.CommandLine;
 using System.Net;
 using System.Net.Sockets;
-using Ghcp.Features.CopilotRequestHeaders;
 using Ghcp.Features.CopilotTokenExchange;
 using Ghcp.Features.GhcpConfiguration;
 using Ghcp.Features.GitHubDeviceFlow;
@@ -257,6 +256,7 @@ public static class StartCommand
             AccountType = options.AccountType.Value,
             EditorVersion = editorVersion,
             ModelFallback = options.ModelFallback,
+            UseFunctionApplyPatch = options.File.EffectiveUseFunctionApplyPatch,
             ShowToken = requested.ShowToken,
             Verbose = options.Verbose.Value,
             UpstreamProxy = proxy,

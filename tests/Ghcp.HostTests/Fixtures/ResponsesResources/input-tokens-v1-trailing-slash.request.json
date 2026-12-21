@@ -1,0 +1,8 @@
+{
+  "method": "POST",
+  "path": "/v1/responses/input_tokens/",
+  "headers": {
+    "content-type": "application/json"
+  },
+  "body": "{\"input\":\"hi\"}"
+}

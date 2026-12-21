@@ -66,7 +66,7 @@ public sealed class MsalRuntimeProvisionerTests
             await Assert.That(result.Value.Path).IsEqualTo(provisioner.FinalPath);
             await Assert.That(notices.Count).IsEqualTo(1);
             await Assert.That(notices[0].Sequence).IsEqualTo(0);
-            await Assert.That(notices[0].Text).Contains("Microsoft.Identity.Client.NativeInterop 0.20.7");
+            await Assert.That(notices[0].Text).Contains($"{MsalRuntimePins.PackageId} {MsalRuntimePins.Version}");
             await Assert.That(notices[0].Text).Contains("Microsoft Software License Terms");
             await Assert.That(mock.Feed.Snapshot().Count).IsGreaterThanOrEqualTo(1);
             await Assert.That(mock.Feed.Snapshot()[0].Path.StartsWith(
@@ -94,7 +94,7 @@ public sealed class MsalRuntimeProvisionerTests
     {
         string packagePath = Path.Combine(
             HostFixture.RepoRoot(), "artifacts", "msalruntime",
-            $"microsoft.identity.client.nativeinterop.{MsalRuntimePins.Version}.nupkg");
+            $"{MsalRuntimePins.PackageIdLower}.{MsalRuntimePins.Version}.nupkg");
         if (!File.Exists(packagePath))
         {
             throw new FileNotFoundException("Run msalruntime-fetch before the real package test.", packagePath);

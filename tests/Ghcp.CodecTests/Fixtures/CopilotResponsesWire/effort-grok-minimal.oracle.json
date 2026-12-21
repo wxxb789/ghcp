@@ -1,0 +1,13 @@
+{
+  "model": "grok-4.5",
+  "input": [
+    {
+      "role": "user",
+      "content": "hi"
+    }
+  ],
+  "reasoning": {
+    "effort": "minimal"
+  },
+  "store": false
+}

@@ -1,0 +1,11 @@
+{
+  "model": "gpt-4.1",
+  "input": [
+    {
+      "role": "user",
+      "content": "hi"
+    }
+  ],
+  "max_output_tokens": 16,
+  "store": false
+}

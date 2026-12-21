@@ -1,0 +1,4 @@
+{"path":"/chat/completions","body":"{\"model\":\"m\",\"messages\":[{\"role\":\"user\",\"content\":\"hi\"}]}"}
+{"path":"\uD800","body":"{\"model\":\"m\",\"messages\":[]}"}
+{"path":"/chat/completions","body":"\uD800"}
+{"path":"/chat/completions","body":"{\"model\":\"m\",\"messages\":[],\"max_tokens\":64}"}

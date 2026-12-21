@@ -1,0 +1,9 @@
+{
+  "model": "GPT-4.1",
+  "input": [
+    {
+      "role": "user",
+      "content": "hi"
+    }
+  ]
+}

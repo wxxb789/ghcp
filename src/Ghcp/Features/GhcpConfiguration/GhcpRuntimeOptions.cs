@@ -41,6 +41,8 @@ public sealed class GhcpRuntimeOptions
 
     public ModelFallbackSelection? ModelFallback { get; init; }
 
+    public bool UseFunctionApplyPatch { get; init; } = true;
+
     public TextWriter? ConsoleOut { get; init; }
 
     public TextWriter? ConsoleError { get; init; }

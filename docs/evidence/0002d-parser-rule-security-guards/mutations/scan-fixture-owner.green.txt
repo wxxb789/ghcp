@@ -1,0 +1,5 @@
+commit: 9cacab7ab9b9284a463000d0a5aa49abc3bf7afe
+command: dotnet fsi build.fsx self-test --filter scan.fixture-owner
+restored: .harness/analyzers/FixtureCompilation.fs:29
+PASS scan.fixture-owner (SCAN.fixture-owner tests/Unknown/Probe.cs: fixture file has no owning project path)
+SELF-TEST: PASS (1 cases)

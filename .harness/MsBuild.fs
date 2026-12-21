@@ -10,6 +10,13 @@ module MsBuild =
     [<Literal>]
     let SharedCompilationArgument = "-p:UseSharedCompilation=false"
 
+    let securityRids = [ "win-x64"; "linux-x64"; "osx-arm64"; "linux-arm64"; "win-arm64" ]
+
+    let securityMatrix =
+        [ for configuration in [ "Debug"; "Release" ] do
+              for rid in "" :: securityRids do
+                  configuration, rid ]
+
     let private capturedVerbs = Set.ofList [ "build"; "test"; "publish"; "pack" ]
 
     let private switchedVerbs = Set.ofList [ "build"; "publish"; "pack" ]

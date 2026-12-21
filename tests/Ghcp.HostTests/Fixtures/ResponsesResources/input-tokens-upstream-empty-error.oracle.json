@@ -1,0 +1,6 @@
+{
+  "status": 500,
+  "contentType": "application/json",
+  "headers": {},
+  "body": "{\"error\":{\"message\":\"Failed to create response input tokens\",\"type\":\"upstream_error\"}}"
+}

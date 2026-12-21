@@ -1,0 +1,7 @@
+commit: 728ffd14dd39bf4bf4148a3ac78c050573f9cd2f
+command: dotnet fsi build.fsx self-test --filter scan.compilation-error
+mutation: .harness/analyzers/ProjectCompilation.fs:552
+-                                 if diagnostic.Severity = DiagnosticSeverity.Error || diagnostic.Id = "AD0001" || diagnostic.Id = "AD0002" then emit project diagnostic
++                                 if diagnostic.Id = "AD0001" || diagnostic.Id = "AD0002" then emit project diagnostic
+FAIL scan.compilation-error ()
+SELF-TEST: FAIL

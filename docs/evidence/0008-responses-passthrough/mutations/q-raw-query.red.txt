@@ -1,0 +1,493 @@
+commit: d9eb37e9640f6063aa9a0b81c932377fcc78fa72
+command: dotnet test tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release --no-restore -p:RestoreLockedMode=true -- --treenode-filter "/*/Ghcp.HostTests/ResponsesResourcesTests/*" --output detailed --show-test-results all
+mutation: src/Ghcp/Features/ResponsesResources/ResponsesResourcesHandler.cs:93
+-             string queryString = query.ToRetrieveQueryString();
++             string queryString = string.IsNullOrEmpty(query.RawQuery) ? query.ToRetrieveQueryString() : query.RawQuery!.TrimStart('?');
+Running tests from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed RetrieveRawTargetPlusInIdEncodesAsPercent2BUpstream (284ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+passed ResourceUnauthorizedIsReplayedOnce (1s 289ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed ResourceFixtureMatchesOracleAndGhcpContract(delete-upstream-empty-error) (1s 246ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed ResourceFixtureMatchesOracleAndGhcpContract(retrieve-encoded-id) (1s 284ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed ResourceFixtureMatchesOracleAndGhcpContract(retrieve-upstream-404-structured) (1s 242ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed ResourceFixtureMatchesOracleAndGhcpContract(retrieve-refused) (1s 286ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed ResourceFixtureMatchesOracleAndGhcpContract(delete-basic) (1s 287ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed ResourceFixtureMatchesOracleAndGhcpContract(retrieve-diagnostic-headers-2xx) (1s 217ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed ResourceFixtureMatchesOracleAndGhcpContract(delete-upstream-404-structured) (1s 249ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed ResourceFixtureMatchesOracleAndGhcpContract(retrieve-starting-after-fraction) (1s 288ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+Shutting down gracefully...
+passed ResourceFixtureMatchesOracleAndGhcpContract(retrieve-context-headers) (1s 290ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed ResourceFixtureMatchesOracleAndGhcpContract(retrieve-v1-trailing-slash) (1s 249ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed ResourceFixtureMatchesOracleAndGhcpContract(retrieve-upstream-empty-error) (1s 286ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed ResourceFixtureMatchesOracleAndGhcpContract(retrieve-id-plus) (1s 289ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed ResourceFixtureMatchesOracleAndGhcpContract(retrieve-invalid-starting-after) (1s 290ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed ResourceFixtureMatchesOracleAndGhcpContract(retrieve-starting-after-max-safe) (1s 290ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed ResourceFixtureMatchesOracleAndGhcpContract(retrieve-invalid-obfuscation) (1s 294ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed ResourceFixtureMatchesOracleAndGhcpContract(retrieve-upstream-text) (1s 295ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed ResourceFixtureMatchesOracleAndGhcpContract(input-tokens-v1-trailing-slash) (1s 282ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+passed ResourceFixtureMatchesOracleAndGhcpContract(retrieve-basic) (1s 299ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed ResourceFixtureMatchesOracleAndGhcpContract(retrieve-204-empty) (1s 288ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+failed ResourceFixtureMatchesOracleAndGhcpContract(retrieve-starting-after-neg-zero) (1s 313ms)
+  [Test Failure] AssertionException: Expected to be equal to "/responses/resp_1?starting_after=0", because retrieve-starting-after-neg-zero: upstream url https://copilot.api.test/responses/resp_1?starting_after=-0
+but received "/responses/resp_1?starting_after=-0"
+
+at Assert.That(call.PathAndQuery).IsEqualTo(expectedUpstream.GetProperty("pathAndQuery").GetString()).Because("retrieve-starting-after-neg-zero: upstream url https://copilot.api.test/responses/resp_1?starting_after=-0")
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to "/responses/resp_1?starting_after=0", because retrieve-starting-after-neg-zero: upstream url https://copilot.api.test/responses/resp_1?starting_after=-0
+  but received "/responses/resp_1?starting_after=-0"
+  
+  at Assert.That(call.PathAndQuery).IsEqualTo(expectedUpstream.GetProperty("pathAndQuery").GetString()).Because("retrieve-starting-after-neg-zero: upstream url https://copilot.api.test/responses/resp_1?starting_after=-0")
+    at Ghcp.HostTests.ResponsesResourcesTests.ResourceFixtureMatchesOracleAndGhcpContract(String caseName, CancellationToken ct) in Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w0\tests\Ghcp.HostTests\ResponsesResourcesTests.cs:264
+    at Ghcp.HostTests.ResponsesResourcesTests.ResourceFixtureMatchesOracleAndGhcpContract(String caseName, CancellationToken ct) in Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w0\tests\Ghcp.HostTests\ResponsesResourcesTests.cs:313
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+failed ResourceFixtureMatchesOracleAndGhcpContract(retrieve-starting-after-hex-rounding) (1s 311ms)
+  [Test Failure] AssertionException: Expected to be equal to "/responses/resp_1?starting_after=144115188075855900", because retrieve-starting-after-hex-rounding: upstream url https://copilot.api.test/responses/resp_1?starting_after=0x200000000000011
+but received "/responses/resp_1?starting_after=0x200000000000011"
+
+at Assert.That(call.PathAndQuery).IsEqualTo(expectedUpstream.GetProperty("pathAndQuery").GetString()).Because("retrieve-starting-after-hex-rounding: upstream url https://copilot.api.test/responses/resp_1?starting_after=0x200000000000011")
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to "/responses/resp_1?starting_after=144115188075855900", because retrieve-starting-after-hex-rounding: upstream url https://copilot.api.test/responses/resp_1?starting_after=0x200000000000011
+  but received "/responses/resp_1?starting_after=0x200000000000011"
+  
+  at Assert.That(call.PathAndQuery).IsEqualTo(expectedUpstream.GetProperty("pathAndQuery").GetString()).Because("retrieve-starting-after-hex-rounding: upstream url https://copilot.api.test/responses/resp_1?starting_after=0x200000000000011")
+    at Ghcp.HostTests.ResponsesResourcesTests.ResourceFixtureMatchesOracleAndGhcpContract(String caseName, CancellationToken ct) in Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w0\tests\Ghcp.HostTests\ResponsesResourcesTests.cs:264
+    at Ghcp.HostTests.ResponsesResourcesTests.ResourceFixtureMatchesOracleAndGhcpContract(String caseName, CancellationToken ct) in Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w0\tests\Ghcp.HostTests\ResponsesResourcesTests.cs:313
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+Shutting down gracefully...
+failed ResourceFixtureMatchesOracleAndGhcpContract(retrieve-starting-after-unsafe-above) (1s 314ms)
+  [Test Failure] AssertionException: Expected to be equal to "/responses/resp_1?starting_after=9007199254740992", because retrieve-starting-after-unsafe-above: upstream url https://copilot.api.test/responses/resp_1?starting_after=9007199254740993
+but received "/responses/resp_1?starting_after=9007199254740993"
+
+at Assert.That(call.PathAndQuery).IsEqualTo(expectedUpstream.GetProperty("pathAndQuery").GetString()).Because("retrieve-starting-after-unsafe-above: upstream url https://copilot.api.test/responses/resp_1?starting_after=9007199254740993")
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to "/responses/resp_1?starting_after=9007199254740992", because retrieve-starting-after-unsafe-above: upstream url https://copilot.api.test/responses/resp_1?starting_after=9007199254740993
+  but received "/responses/resp_1?starting_after=9007199254740993"
+  
+  at Assert.That(call.PathAndQuery).IsEqualTo(expectedUpstream.GetProperty("pathAndQuery").GetString()).Because("retrieve-starting-after-unsafe-above: upstream url https://copilot.api.test/responses/resp_1?starting_after=9007199254740993")
+    at Ghcp.HostTests.ResponsesResourcesTests.ResourceFixtureMatchesOracleAndGhcpContract(String caseName, CancellationToken ct) in Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w0\tests\Ghcp.HostTests\ResponsesResourcesTests.cs:264
+    at Ghcp.HostTests.ResponsesResourcesTests.ResourceFixtureMatchesOracleAndGhcpContract(String caseName, CancellationToken ct) in Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w0\tests\Ghcp.HostTests\ResponsesResourcesTests.cs:313
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+failed ResourceFixtureMatchesOracleAndGhcpContract(retrieve-starting-after-large) (1s 272ms)
+  [Test Failure] AssertionException: Expected to be equal to "/responses/resp_1?starting_after=12345678901234568", because retrieve-starting-after-large: upstream url https://copilot.api.test/responses/resp_1?starting_after=12345678901234567
+but received "/responses/resp_1?starting_after=12345678901234567"
+
+at Assert.That(call.PathAndQuery).IsEqualTo(expectedUpstream.GetProperty("pathAndQuery").GetString()).Because("retrieve-starting-after-large: upstream url https://copilot.api.test/responses/resp_1?starting_after=12345678901234567")
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to "/responses/resp_1?starting_after=12345678901234568", because retrieve-starting-after-large: upstream url https://copilot.api.test/responses/resp_1?starting_after=12345678901234567
+  but received "/responses/resp_1?starting_after=12345678901234567"
+  
+  at Assert.That(call.PathAndQuery).IsEqualTo(expectedUpstream.GetProperty("pathAndQuery").GetString()).Because("retrieve-starting-after-large: upstream url https://copilot.api.test/responses/resp_1?starting_after=12345678901234567")
+    at Ghcp.HostTests.ResponsesResourcesTests.ResourceFixtureMatchesOracleAndGhcpContract(String caseName, CancellationToken ct) in Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w0\tests\Ghcp.HostTests\ResponsesResourcesTests.cs:264
+    at Ghcp.HostTests.ResponsesResourcesTests.ResourceFixtureMatchesOracleAndGhcpContract(String caseName, CancellationToken ct) in Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w0\tests\Ghcp.HostTests\ResponsesResourcesTests.cs:313
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed ResourceFixtureMatchesOracleAndGhcpContract(retrieve-stream-true) (1s 287ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+failed ResourceFixtureMatchesOracleAndGhcpContract(retrieve-query-rebuild) (1s 326ms)
+  [Test Failure] AssertionException: Expected to be equal to "/responses/resp_1?include=a&include=b&include=c&starting_after=2&include_obfuscation=false&stream=f…", because retrieve-query-rebuild: upstream url https://copilot.api.test/responses/resp_1?include=a,b&include=c&starting_after=2&include_obfuscation=false&stream=false&foo=1
+but received "/responses/resp_1?include=a,b&include=c&starting_after=2&include_obfuscation=false&stream=false&foo…" which differs at index 27:
+                            ↓
+   "sponses/resp_1?include=a,b&include=c&starting_afte…"
+   "sponses/resp_1?include=a&include=b&include=c&start…"
+                            ↑
+
+at Assert.That(call.PathAndQuery).IsEqualTo(expectedUpstream.GetProperty("pathAndQuery").GetString()).Because("retrieve-query-rebuild: upstream url https://copilot.api.test/responses/resp_1?include=a,b&include=c&starting_after=2&include_obfuscation=false&stream=false&foo=1")
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to "/responses/resp_1?include=a&include=b&include=c&starting_after=2&include_obfuscation=false&stream=f…", because retrieve-query-rebuild: upstream url https://copilot.api.test/responses/resp_1?include=a,b&include=c&starting_after=2&include_obfuscation=false&stream=false&foo=1
+  but received "/responses/resp_1?include=a,b&include=c&starting_after=2&include_obfuscation=false&stream=false&foo…" which differs at index 27:
+                              ↓
+     "sponses/resp_1?include=a,b&include=c&starting_afte…"
+     "sponses/resp_1?include=a&include=b&include=c&start…"
+                              ↑
+  
+  at Assert.That(call.PathAndQuery).IsEqualTo(expectedUpstream.GetProperty("pathAndQuery").GetString()).Because("retrieve-query-rebuild: upstream url https://copilot.api.test/responses/resp_1?include=a,b&include=c&starting_after=2&include_obfuscation=false&stream=false&foo=1")
+    at Ghcp.HostTests.ResponsesResourcesTests.ResourceFixtureMatchesOracleAndGhcpContract(String caseName, CancellationToken ct) in Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w0\tests\Ghcp.HostTests\ResponsesResourcesTests.cs:264
+    at Ghcp.HostTests.ResponsesResourcesTests.ResourceFixtureMatchesOracleAndGhcpContract(String caseName, CancellationToken ct) in Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w0\tests\Ghcp.HostTests\ResponsesResourcesTests.cs:313
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+Shutting down gracefully...
+passed ResourceFixtureMatchesOracleAndGhcpContract(retrieve-timeout) (1s 285ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+failed ResourceFixtureMatchesOracleAndGhcpContract(retrieve-starting-after-1e21) (1s 319ms)
+  [Test Failure] AssertionException: Expected to be equal to "/responses/resp_1?starting_after=1e%2B21", because retrieve-starting-after-1e21: upstream url https://copilot.api.test/responses/resp_1?starting_after=1e21
+but received "/responses/resp_1?starting_after=1e21"
+
+at Assert.That(call.PathAndQuery).IsEqualTo(expectedUpstream.GetProperty("pathAndQuery").GetString()).Because("retrieve-starting-after-1e21: upstream url https://copilot.api.test/responses/resp_1?starting_after=1e21")
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to "/responses/resp_1?starting_after=1e%2B21", because retrieve-starting-after-1e21: upstream url https://copilot.api.test/responses/resp_1?starting_after=1e21
+  but received "/responses/resp_1?starting_after=1e21"
+  
+  at Assert.That(call.PathAndQuery).IsEqualTo(expectedUpstream.GetProperty("pathAndQuery").GetString()).Because("retrieve-starting-after-1e21: upstream url https://copilot.api.test/responses/resp_1?starting_after=1e21")
+    at Ghcp.HostTests.ResponsesResourcesTests.ResourceFixtureMatchesOracleAndGhcpContract(String caseName, CancellationToken ct) in Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w0\tests\Ghcp.HostTests\ResponsesResourcesTests.cs:264
+    at Ghcp.HostTests.ResponsesResourcesTests.ResourceFixtureMatchesOracleAndGhcpContract(String caseName, CancellationToken ct) in Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w0\tests\Ghcp.HostTests\ResponsesResourcesTests.cs:313
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed WrongMethodsAndUnknownResponsesPathsReturn404OpenAiEnvelope (1s 410ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+Shutting down gracefully...
+failed ResourceFixtureMatchesOracleAndGhcpContract(retrieve-starting-after-1e15) (1s 352ms)
+  [Test Failure] AssertionException: Expected to be equal to "/responses/resp_1?starting_after=1000000000000000", because retrieve-starting-after-1e15: upstream url https://copilot.api.test/responses/resp_1?starting_after=1e15
+but received "/responses/resp_1?starting_after=1e15"
+
+at Assert.That(call.PathAndQuery).IsEqualTo(expectedUpstream.GetProperty("pathAndQuery").GetString()).Because("retrieve-starting-after-1e15: upstream url https://copilot.api.test/responses/resp_1?starting_after=1e15")
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to "/responses/resp_1?starting_after=1000000000000000", because retrieve-starting-after-1e15: upstream url https://copilot.api.test/responses/resp_1?starting_after=1e15
+  but received "/responses/resp_1?starting_after=1e15"
+  
+  at Assert.That(call.PathAndQuery).IsEqualTo(expectedUpstream.GetProperty("pathAndQuery").GetString()).Because("retrieve-starting-after-1e15: upstream url https://copilot.api.test/responses/resp_1?starting_after=1e15")
+    at Ghcp.HostTests.ResponsesResourcesTests.ResourceFixtureMatchesOracleAndGhcpContract(String caseName, CancellationToken ct) in Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w0\tests\Ghcp.HostTests\ResponsesResourcesTests.cs:264
+    at Ghcp.HostTests.ResponsesResourcesTests.ResourceFixtureMatchesOracleAndGhcpContract(String caseName, CancellationToken ct) in Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w0\tests\Ghcp.HostTests\ResponsesResourcesTests.cs:313
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed ResourceFixtureMatchesOracleAndGhcpContract(input-tokens-empty-body) (140ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed ResourceFixtureMatchesOracleAndGhcpContract(input-items-upstream-empty-error) (143ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed ResourceFixtureMatchesOracleAndGhcpContract(input-tokens-201) (142ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed ResourceFixtureMatchesOracleAndGhcpContract(input-items-upstream-529-queue-pending) (247ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed ResourceFixtureMatchesOracleAndGhcpContract(input-items-limit-1) (258ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+Shutting down gracefully...
+passed ResourceFixtureMatchesOracleAndGhcpContract(input-items-upstream-404-structured) (258ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed ResourceFixtureMatchesOracleAndGhcpContract(input-tokens-prompt-cache-retention) (258ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed ResourceFixtureMatchesOracleAndGhcpContract(input-tokens-upstream-empty-error) (244ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed ResourceFixtureMatchesOracleAndGhcpContract(input-items-rebuild) (290ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed ResourceRoutesMapRootV1AndTrailingSlash (1s 588ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+passed ResourceFixtureMatchesOracleAndGhcpContract(retrieve-201) (288ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed ResourceFixtureMatchesOracleAndGhcpContract(input-tokens-generate-summary) (323ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+passed ResourceFixtureMatchesOracleAndGhcpContract(input-items-v1-trailing-slash) (364ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+Shutting down gracefully...
+passed ResourceFixtureMatchesOracleAndGhcpContract(input-tokens-prompt) (432ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed ResourceFixtureMatchesOracleAndGhcpContract(input-items-limit-0) (438ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+Shutting down gracefully...
+passed ResourceFixtureMatchesOracleAndGhcpContract(delete-v1-drops-query) (1s 429ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed ResourceFixtureMatchesOracleAndGhcpContract(input-tokens-upstream-429-queue-pending) (408ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed ResourceFixtureMatchesOracleAndGhcpContract(input-tokens-minimal) (440ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed ResourceFixtureMatchesOracleAndGhcpContract(input-items-limit-100) (448ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+Shutting down gracefully...
+passed ResourceFixtureMatchesOracleAndGhcpContract(input-tokens-image-header) (484ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+Shutting down gracefully...
+passed ResourceFixtureMatchesOracleAndGhcpContract(input-items-limit-x) (503ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+Shutting down gracefully...
+Shutting down gracefully...
+passed ResourceFixtureMatchesOracleAndGhcpContract(input-items-order-bad) (769ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed ResourceFixtureMatchesOracleAndGhcpContract(input-tokens-unknown-model) (763ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+Shutting down gracefully...
+passed ResourceFixtureMatchesOracleAndGhcpContract(input-items-limit-101) (936ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+Shutting down gracefully...
+passed ResourceFixtureMatchesOracleAndGhcpContract(input-tokens-store-marker) (1s 457ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed FixtureSetCoversRoutesAndDeltaIds (1s 653ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) failed with 7 error(s) [+50/x7/?0] (8s 669ms)
+Exit code: 2
+
+  In process file artifacts produced:
+    - Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w0\TestResults\Ghcp.HostTests-windows-net11.0-report.html
+
+Test run summary: Failed!
+  total: 57
+  failed: 7
+  succeeded: 50
+  skipped: 0
+  duration: 11s 916ms
+Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes

@@ -6,6 +6,10 @@ ChatCompletions -> OpenAiChatProtocol
 Messages -> GenerativePipeline
 Messages -> AnthropicMessagesProtocol
 Responses -> GenerativePipeline
+Responses -> OpenAiChatProtocol
+ResponsesResources -> OpenAiResponsesProtocol
+ResponsesResources -> CopilotResponsesWire
+ResponsesResources -> OpenAiChatProtocol
 GenerativePipeline -> *Protocol
 GenerativePipeline -> *Wire
 GenerativePipeline -> WireSelection
@@ -16,6 +20,8 @@ CopilotChatWire -> OpenAiChatProtocol
 CopilotChatWire -> ModelResolution
 CopilotMessagesWire -> AnthropicMessagesProtocol
 CopilotMessagesWire -> ModelResolution
+CopilotResponsesWire -> OpenAiResponsesProtocol
+CopilotResponsesWire -> ModelResolution
 GenerativePipeline -> ModelRoutingPolicy
 GenerativePipeline -> UpstreamDispatch
 GenerativePipeline -> RequestActivity
@@ -49,7 +55,6 @@ CheckUsageCommand -> GitHubDeviceFlow
 CheckUsageCommand -> StartCommand
 CheckUsageCommand -> UpstreamProxyFromEnv
 CheckUsageCommand -> UsageStatus
-CopilotRequestHeaders -> GhcpConfiguration
 Any -> UpstreamDispatch
 Any -> CopilotRequestHeaders
 Any -> AccountRouting

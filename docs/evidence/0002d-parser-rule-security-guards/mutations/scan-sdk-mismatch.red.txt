@@ -1,0 +1,7 @@
+commit: 728ffd14dd39bf4bf4148a3ac78c050573f9cd2f
+command: dotnet fsi build.fsx self-test --filter scan.sdk-mismatch
+mutation: .harness/AnalyzerHost.fs:95
+-                 && validPath identity.FcsPath (Path.Combine(sdk, "FSharp", "FSharp.Compiler.Service.dll")) -> []
++                 && not (String.IsNullOrWhiteSpace identity.FcsPath) -> []
+FAIL scan.sdk-mismatch (exact C#, Roslyn and FCS assembly paths and required SDK metadata)
+SELF-TEST: FAIL

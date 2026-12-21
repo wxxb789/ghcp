@@ -1,0 +1,37 @@
+commit: d9eb37e9640f6063aa9a0b81c932377fcc78fa72
+command: dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-restore -p:RestoreLockedMode=true -- --treenode-filter "/*/Ghcp.CodecTests/ResponsesMarkerStripTests/*" --output detailed --show-test-results all
+restored: src/Ghcp/Features/OpenAiResponsesProtocol/OpenAiResponsesRequestScanner.cs:45
+Running tests from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NonMessageItemsAreNotScannedForMarkers (233ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ReminderWrapperAroundMarkerIsRemovedAndTextJoined (232ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed StringInputMarkerStripEmptiedBecomesNull (233ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed InstructionsMarkerIsStrippedAndEmptiedInstructionsRemoved (233ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed StreamingAndDomAgreeWhenMarkerRemovalPrecedesInputFilter (254ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed OriginallyEmptyTypedMessageAndEmptyTextPartAreRemoved (224ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed TypedMessageStringContentMarkerIsStrippedAndEmptyItemRemoved (198ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed MarkerTextWithoutMarkerLeavesContentUnchanged (233ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed UntypedMessageMarkerAndEmptyPartsAreNotScanned (233ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed TypedMessageContentPartsEmptyTextRemovedAndEmptyItemRemoved (198ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed MarkerRewriteOpTableIsConstantAndScalesLinearlyWithMessageCount (987ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) passed [+11/x0/?0] (4s 256ms)
+
+  In process file artifacts produced:
+    - Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w3\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
+
+Test run summary: Passed!
+  total: 11
+  failed: 0
+  succeeded: 11
+  skipped: 0
+  duration: 7s 008ms

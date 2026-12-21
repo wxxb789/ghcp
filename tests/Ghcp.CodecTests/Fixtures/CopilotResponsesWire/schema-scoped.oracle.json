@@ -1,0 +1,39 @@
+{
+  "model": "gpt-4.1",
+  "input": [
+    {
+      "role": "user",
+      "content": "hi"
+    }
+  ],
+  "tools": [
+    {
+      "type": "function",
+      "name": "scoped",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "id"
+        ],
+        "$defs": {},
+        "definitions": {},
+        "patternProperties": {},
+        "dependentSchemas": {},
+        "enum": [
+          {}
+        ],
+        "const": {}
+      }
+    }
+  ],
+  "store": false
+}

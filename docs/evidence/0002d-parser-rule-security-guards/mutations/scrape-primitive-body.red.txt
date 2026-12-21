@@ -1,0 +1,7 @@
+commit: 9cacab7ab9b9284a463000d0a5aa49abc3bf7afe
+command: dotnet fsi build.fsx self-test --filter scrape.primitive-body-contains
+mutation: .harness/analyzers/ScrapeBody.fs:108
+-         let fail (expr: FSharpExpr) reason = addFinding context "SCRAPE.primitive-body" expr.Range.StartLine (sprintf "primitive %s: %s" entry.Binding reason)
++         let fail (_expr: FSharpExpr) _reason = ()
+FAIL scrape.primitive-body-contains (Contains)
+SELF-TEST: FAIL

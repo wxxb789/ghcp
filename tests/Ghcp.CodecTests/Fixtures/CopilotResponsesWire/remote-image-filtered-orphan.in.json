@@ -1,0 +1,19 @@
+{
+  "model": "gpt-4.1",
+  "input": [
+    {
+      "type": "function_call_output",
+      "call_id": "missing",
+      "output": [
+        {
+          "type": "input_image",
+          "image_url": "https://example.test/a.png"
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "content": "hi"
+    }
+  ]
+}

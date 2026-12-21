@@ -214,7 +214,7 @@ module EvidenceGuard =
             match showCache.TryGetValue((commit, path)) with
             | true, value -> value
             | _ ->
-                let code, stdout, _ = gitRaw root [ "show"; commit + ":" + path ]
+                let code, stdout, _ = gitRaw root [ "show"; "--end-of-options"; commit + ":" + path ]
                 let value = if code = 0 then Some(splitLines stdout) else None
                 showCache.[(commit, path)] <- value
                 value
@@ -222,7 +222,7 @@ module EvidenceGuard =
         let isAncestor (commit: string) : bool =
             if not (isRepoRoot root) then false
             else
-                let code, _, _ = gitRaw root [ "merge-base"; "--is-ancestor"; commit; "HEAD" ]
+                let code, _, _ = gitRaw root [ "merge-base"; "--is-ancestor"; "--end-of-options"; commit; "HEAD" ]
                 code = 0
 
         let workingLine (path: string) (line: int) : string option =

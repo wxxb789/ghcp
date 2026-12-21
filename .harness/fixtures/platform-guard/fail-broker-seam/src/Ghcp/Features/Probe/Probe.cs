@@ -1,5 +1,13 @@
 using Ghcp.Platform;
 
-namespace Ghcp.Features.Probe;
+namespace Ghcp.Platform
+{
+    public interface IM365TokenBroker
+    {
+    }
+}
 
-internal sealed record Probe(IEnumerable<IM365TokenBroker> Brokers);
+namespace Ghcp.Features.Probe
+{
+    internal sealed record Probe(IEnumerable<IM365TokenBroker> Brokers);
+}

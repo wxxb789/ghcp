@@ -1,0 +1,1550 @@
+{
+  "schema": 1,
+  "cases": [
+    {
+      "name": "loc.pass",
+      "passed": true,
+      "detail": "0 findings"
+    },
+    {
+      "name": "loc.cap",
+      "passed": true,
+      "detail": "LOC.cap"
+    },
+    {
+      "name": "loc.ratchet-grow",
+      "passed": true,
+      "detail": "LOC.ratchet-grow"
+    },
+    {
+      "name": "naming.pass",
+      "passed": true,
+      "detail": "0 findings"
+    },
+    {
+      "name": "naming.duplicate-type",
+      "passed": true,
+      "detail": "R2.duplicate-type"
+    },
+    {
+      "name": "naming.banned-suffix",
+      "passed": true,
+      "detail": "R3.banned-suffix"
+    },
+    {
+      "name": "naming.banned-folder",
+      "passed": true,
+      "detail": "R4.banned-folder"
+    },
+    {
+      "name": "naming.file-type-mismatch",
+      "passed": true,
+      "detail": "R1.file-type-mismatch"
+    },
+    {
+      "name": "naming.top-level-statements",
+      "passed": true,
+      "detail": "R1.top-level-statements, R5.namespace"
+    },
+    {
+      "name": "naming.test-class-name",
+      "passed": true,
+      "detail": "R7.test-class-name"
+    },
+    {
+      "name": "naming.fixture-mirror",
+      "passed": true,
+      "detail": "R7.fixture-mirror"
+    },
+    {
+      "name": "platform-guard.fail-os-check",
+      "passed": true,
+      "detail": "R9.os-check-outside-platform"
+    },
+    {
+      "name": "platform-guard.fail-static-import",
+      "passed": true,
+      "detail": "R9.os-check-outside-platform"
+    },
+    {
+      "name": "platform-guard.fail-using-alias",
+      "passed": true,
+      "detail": "R9.os-check-outside-platform"
+    },
+    {
+      "name": "platform-guard.fail-nested-platform",
+      "passed": true,
+      "detail": "R9.os-check-outside-platform"
+    },
+    {
+      "name": "platform-guard.fail-directive",
+      "passed": true,
+      "detail": "R9.platform-directive"
+    },
+    {
+      "name": "platform-guard.fail-interop",
+      "passed": true,
+      "detail": "R9.interop-outside-platform"
+    },
+    {
+      "name": "platform-guard.fail-broker-name",
+      "passed": true,
+      "detail": "R9.broker-type"
+    },
+    {
+      "name": "platform-guard.fail-broker-seam",
+      "passed": true,
+      "detail": "R9.broker-seam"
+    },
+    {
+      "name": "dependency-guard.fail-project",
+      "passed": true,
+      "detail": "DEPEND.prohibited-source"
+    },
+    {
+      "name": "dependency-guard.fail-central",
+      "passed": true,
+      "detail": "DEPEND.prohibited-source"
+    },
+    {
+      "name": "dependency-guard.fail-lock",
+      "passed": true,
+      "detail": "DEPEND.prohibited-source"
+    },
+    {
+      "name": "dependency-guard.fail-targets",
+      "passed": true,
+      "detail": "DEPEND.prohibited-source"
+    },
+    {
+      "name": "dependency-guard.fail-csharp",
+      "passed": true,
+      "detail": "DEPEND.prohibited-source"
+    },
+    {
+      "name": "slice-deps-guard.fail-unlisted",
+      "passed": true,
+      "detail": "SLICE.unlisted-dependency"
+    },
+    {
+      "name": "slice-deps-guard.fail-unqualified",
+      "passed": true,
+      "detail": "SLICE.unlisted-dependency"
+    },
+    {
+      "name": "slice-deps-guard.fail-global-using",
+      "passed": true,
+      "detail": "SLICE.unlisted-dependency"
+    },
+    {
+      "name": "workflow-guard.fail-unpinned",
+      "passed": true,
+      "detail": "WF.egress-deny-job, WF.guards-full-history, WF.action-unpinned"
+    },
+    {
+      "name": "workflow-guard.fail-quoted-uses",
+      "passed": true,
+      "detail": "WF.egress-deny-job, WF.guards-full-history, WF.action-unpinned"
+    },
+    {
+      "name": "workflow-guard.fail-yaml-unpinned",
+      "passed": true,
+      "detail": "WF.action-unpinned"
+    },
+    {
+      "name": "workflow-guard.fail-permissions",
+      "passed": true,
+      "detail": "WF.egress-deny-job, WF.guards-full-history, WF.permissions-missing"
+    },
+    {
+      "name": "workflow-guard.fail-write-all",
+      "passed": true,
+      "detail": "WF.egress-deny-job, WF.guards-full-history, WF.permissions-missing"
+    },
+    {
+      "name": "workflow-guard.fail-contents-write",
+      "passed": true,
+      "detail": "WF.egress-deny-job, WF.guards-full-history, WF.permissions-missing"
+    },
+    {
+      "name": "workflow-guard.fail-job-permissions",
+      "passed": true,
+      "detail": "WF.egress-deny-job, WF.guards-full-history, WF.permissions-missing"
+    },
+    {
+      "name": "workflow-guard.fail-job-write-all",
+      "passed": true,
+      "detail": "WF.egress-deny-job, WF.guards-full-history, WF.permissions-missing"
+    },
+    {
+      "name": "workflow-guard.fail-telemetry",
+      "passed": true,
+      "detail": "WF.egress-deny-job, WF.guards-full-history, WF.telemetry-env"
+    },
+    {
+      "name": "workflow-guard.fail-job-telemetry",
+      "passed": true,
+      "detail": "WF.egress-deny-job, WF.guards-full-history, WF.telemetry-env"
+    },
+    {
+      "name": "workflow-guard.fail-flow-telemetry",
+      "passed": true,
+      "detail": "WF.egress-deny-job, WF.guards-full-history, WF.telemetry-env"
+    },
+    {
+      "name": "workflow-guard.fail-rids",
+      "passed": true,
+      "detail": "WF.egress-deny-job, WF.guards-full-history, WF.tier1-rids"
+    },
+    {
+      "name": "workflow-guard.fail-pin",
+      "passed": true,
+      "detail": "WF.egress-deny-job, WF.guards-full-history, WF.setup-dotnet-pin"
+    },
+    {
+      "name": "workflow-guard.fail-egress-missing",
+      "passed": true,
+      "detail": "WF.egress-deny-job, WF.guards-full-history"
+    },
+    {
+      "name": "workflow-guard.fail-egress-continue",
+      "passed": true,
+      "detail": "WF.guards-full-history, WF.egress-deny-job"
+    },
+    {
+      "name": "workflow-guard.fail-egress-no-unshare",
+      "passed": true,
+      "detail": "WF.guards-full-history, WF.egress-deny-job"
+    },
+    {
+      "name": "workflow-guard.fail-egress-no-setpriv",
+      "passed": true,
+      "detail": "WF.guards-full-history, WF.egress-deny-job"
+    },
+    {
+      "name": "workflow-guard.fail-testingplatform-telemetry",
+      "passed": true,
+      "detail": "WF.egress-deny-job, WF.guards-full-history, WF.telemetry-env"
+    },
+    {
+      "name": "workflow-guard.fail-shallow-guards",
+      "passed": true,
+      "detail": "WF.guards-full-history"
+    },
+    {
+      "name": "workflow-guard.fail-no-evidence-base",
+      "passed": true,
+      "detail": "WF.guards-full-history"
+    },
+    {
+      "name": "egress-guard.fail-detector-missing",
+      "passed": true,
+      "detail": "EGRESS.detector-missing"
+    },
+    {
+      "name": "evidence-guard.fail-log-missing",
+      "passed": true,
+      "detail": "MUT.log-missing"
+    },
+    {
+      "name": "evidence-guard.fail-log-name",
+      "passed": true,
+      "detail": "MUT.log-name"
+    },
+    {
+      "name": "evidence-guard.fail-not-run",
+      "passed": true,
+      "detail": "MUT.not-run"
+    },
+    {
+      "name": "evidence-guard.fail-orphan-log",
+      "passed": true,
+      "detail": "MUT.orphan-log"
+    },
+    {
+      "name": "evidence-guard.fail-format",
+      "passed": true,
+      "detail": "MUT.format"
+    },
+    {
+      "name": "evidence-guard.fail-single-change",
+      "passed": true,
+      "detail": "MUT.single-change"
+    },
+    {
+      "name": "evidence-guard.fail-mutation-cell",
+      "passed": true,
+      "detail": "MUT.mutation-cell"
+    },
+    {
+      "name": "evidence-guard.fail-commit-unknown",
+      "passed": true,
+      "detail": "MUT.commit-unknown"
+    },
+    {
+      "name": "evidence-guard.fail-old-text",
+      "passed": true,
+      "detail": "MUT.old-text"
+    },
+    {
+      "name": "evidence-guard.fail-header-mismatch",
+      "passed": true,
+      "detail": "MUT.header-mismatch"
+    },
+    {
+      "name": "evidence-guard.fail-test-name",
+      "passed": true,
+      "detail": "MUT.test-name"
+    },
+    {
+      "name": "evidence-guard.fail-red-not-failed",
+      "passed": true,
+      "detail": "MUT.red-not-failed"
+    },
+    {
+      "name": "evidence-guard.fail-green-not-passed",
+      "passed": true,
+      "detail": "MUT.green-not-passed"
+    },
+    {
+      "name": "evidence-guard.fail-duplicate-output",
+      "passed": true,
+      "detail": "MUT.duplicate-output"
+    },
+    {
+      "name": "evidence-guard.fail-size",
+      "passed": true,
+      "detail": "MUT.size"
+    },
+    {
+      "name": "evidence-guard.fail-noncanonical-table",
+      "passed": true,
+      "detail": "MUT.noncanonical-table"
+    },
+    {
+      "name": "evidence-guard.fail-lifecycle",
+      "passed": true,
+      "detail": "MUT.lifecycle"
+    },
+    {
+      "name": "evidence-guard.fail-base-unresolved",
+      "passed": true,
+      "detail": "MUT.base-unresolved"
+    },
+    {
+      "name": "filetype-guard.fail-script",
+      "passed": true,
+      "detail": "FT.script"
+    },
+    {
+      "name": "filetype-guard.fail-output",
+      "passed": true,
+      "detail": "FT.generated-directory"
+    },
+    {
+      "name": "lockfile-guard.fail-missing-lock",
+      "passed": true,
+      "detail": "LOCK.missing-lockfile"
+    },
+    {
+      "name": "lockfile-guard.fail-feed",
+      "passed": true,
+      "detail": "LOCK.feed"
+    },
+    {
+      "name": "lockfile-guard.fail-il-nowarn",
+      "passed": true,
+      "detail": "LOCK.il-nowarn"
+    },
+    {
+      "name": "lockfile-guard.fail-testhost",
+      "passed": true,
+      "detail": "LOCK.testhost-codec"
+    },
+    {
+      "name": "lockfile-guard.fail-project-reference",
+      "passed": true,
+      "detail": "LOCK.testhost-codec"
+    },
+    {
+      "name": "lockfile-guard.fail-testhost-lock",
+      "passed": true,
+      "detail": "LOCK.testhost-codec"
+    },
+    {
+      "name": "lockfile-guard.fail-testhost-props",
+      "passed": true,
+      "detail": "LOCK.testhost-codec"
+    },
+    {
+      "name": "lockfile-guard.fail-nested-feed",
+      "passed": true,
+      "detail": "LOCK.feed"
+    },
+    {
+      "name": "lockfile-guard.fail-trim-suppression",
+      "passed": true,
+      "detail": "LOCK.il-nowarn"
+    },
+    {
+      "name": "lockfile-guard.fail-ui-lock",
+      "passed": true,
+      "detail": "LOCK.ui-lockfile"
+    },
+    {
+      "name": "secret-log-guard.fail-token",
+      "passed": true,
+      "detail": "SECRETLOG.banned-placeholder"
+    },
+    {
+      "name": "secret-log-guard.fail-body",
+      "passed": true,
+      "detail": "SECRETLOG.banned-placeholder"
+    },
+    {
+      "name": "secret-log-guard.fail-const-template",
+      "passed": true,
+      "detail": "SECRETLOG.banned-placeholder"
+    },
+    {
+      "name": "secret-log-guard.fail-const-other-class",
+      "passed": true,
+      "detail": "SECRETLOG.banned-placeholder"
+    },
+    {
+      "name": "secret-log-guard.fail-access-tokens",
+      "passed": true,
+      "detail": "SECRETLOG.banned-placeholder"
+    },
+    {
+      "name": "secret-log-guard.fail-authorization-bytes",
+      "passed": true,
+      "detail": "SECRETLOG.banned-placeholder"
+    },
+    {
+      "name": "secret-log-guard.fail-prompt",
+      "passed": true,
+      "detail": "SECRETLOG.banned-placeholder"
+    },
+    {
+      "name": "trust-guard.fail-ban-x509store",
+      "passed": true,
+      "detail": "TRUST.banned-store-access, TRUST.allowlist-missing"
+    },
+    {
+      "name": "trust-guard.fail-ban-accept-any",
+      "passed": true,
+      "detail": "TRUST.banned-store-access, TRUST.allowlist-missing"
+    },
+    {
+      "name": "trust-guard.fail-ban-custom-validation",
+      "passed": true,
+      "detail": "TRUST.banned-store-access, TRUST.allowlist-missing"
+    },
+    {
+      "name": "trust-guard.fail-ban-certificate-trust",
+      "passed": true,
+      "detail": "TRUST.banned-store-access, TRUST.allowlist-missing"
+    },
+    {
+      "name": "trust-guard.fail-ban-allow-unknown",
+      "passed": true,
+      "detail": "TRUST.banned-store-access"
+    },
+    {
+      "name": "trust-guard.fail-ban-chain-policy",
+      "passed": true,
+      "detail": "TRUST.banned-store-access, TRUST.allowlist-missing"
+    },
+    {
+      "name": "trust-guard.fail-ban-chain-policy-coalesce",
+      "passed": true,
+      "detail": "TRUST.banned-store-access, TRUST.allowlist-missing"
+    },
+    {
+      "name": "trust-guard.fail-ban-server-chain",
+      "passed": true,
+      "detail": "TRUST.banned-store-access, TRUST.allowlist-missing"
+    },
+    {
+      "name": "trust-guard.fail-certificate-context",
+      "passed": true,
+      "detail": "TRUST.banned-certificate-context"
+    },
+    {
+      "name": "trust-guard.fail-verification-flags",
+      "passed": true,
+      "detail": "TRUST.banned-verification-flags, TRUST.allowlist-missing"
+    },
+    {
+      "name": "trust-guard.fail-snapshot-readwrite",
+      "passed": true,
+      "detail": "TRUST.snapshot-allowlist"
+    },
+    {
+      "name": "trust-guard.fail-snapshot-mutation",
+      "passed": true,
+      "detail": "TRUST.snapshot-allowlist"
+    },
+    {
+      "name": "trust-guard.fail-snapshot-other-receiver",
+      "passed": true,
+      "detail": "TRUST.snapshot-allowlist"
+    },
+    {
+      "name": "trust-guard.fail-snapshot-openflag-cast",
+      "passed": true,
+      "detail": "TRUST.snapshot-allowlist"
+    },
+    {
+      "name": "trust-guard.fail-snapshot-chained-call",
+      "passed": true,
+      "detail": "TRUST.snapshot-allowlist"
+    },
+    {
+      "name": "trust-guard.fail-snapshot-three-args",
+      "passed": true,
+      "detail": "TRUST.snapshot-allowlist"
+    },
+    {
+      "name": "trust-guard.fail-snapshot-openflag-add",
+      "passed": true,
+      "detail": "TRUST.snapshot-allowlist"
+    },
+    {
+      "name": "trust-guard.fail-snapshot-openflag-complement",
+      "passed": true,
+      "detail": "TRUST.snapshot-allowlist"
+    },
+    {
+      "name": "trust-guard.fail-snapshot-method-group",
+      "passed": true,
+      "detail": "TRUST.snapshot-allowlist"
+    },
+    {
+      "name": "trust-guard.fail-snapshot-store-alias",
+      "passed": true,
+      "detail": "TRUST.snapshot-allowlist"
+    },
+    {
+      "name": "trust-guard.fail-snapshot-multiline-ctor",
+      "passed": true,
+      "detail": "TRUST.snapshot-allowlist"
+    },
+    {
+      "name": "trust-guard.fail-snapshot-interpolated-hole",
+      "passed": true,
+      "detail": "TRUST.snapshot-allowlist"
+    },
+    {
+      "name": "trust-guard.fail-snapshot-verbatim-hole",
+      "passed": true,
+      "detail": "TRUST.snapshot-allowlist"
+    },
+    {
+      "name": "trust-guard.fail-snapshot-raw-hole",
+      "passed": true,
+      "detail": "TRUST.snapshot-allowlist"
+    },
+    {
+      "name": "trust-guard.fail-unicode-escape",
+      "passed": true,
+      "detail": "TRUST.unicode-escape, TRUST.allowlist-missing"
+    },
+    {
+      "name": "trust-guard.fail-unicode-escape-snapshot",
+      "passed": true,
+      "detail": "TRUST.snapshot-allowlist, TRUST.unicode-escape"
+    },
+    {
+      "name": "trust-guard.fail-unicode-escape-tests",
+      "passed": true,
+      "detail": "TRUST.unicode-escape"
+    },
+    {
+      "name": "trust-guard.fail-unicode-escape-hole",
+      "passed": true,
+      "detail": "TRUST.unicode-escape, TRUST.allowlist-missing"
+    },
+    {
+      "name": "trust-guard.fail-unicode-escape-verbatim-quote",
+      "passed": true,
+      "detail": "TRUST.unicode-escape, TRUST.allowlist-missing"
+    },
+    {
+      "name": "trust-guard.fail-shadow-openflags",
+      "passed": true,
+      "detail": "TRUST.shadow-trust-type, TRUST.allowlist-missing"
+    },
+    {
+      "name": "trust-guard.fail-shadow-x509store",
+      "passed": true,
+      "detail": "TRUST.banned-store-access, TRUST.shadow-trust-type"
+    },
+    {
+      "name": "trust-guard.fail-shadow-storename",
+      "passed": true,
+      "detail": "TRUST.shadow-trust-type"
+    },
+    {
+      "name": "trust-guard.fail-shadow-storelocation",
+      "passed": true,
+      "detail": "TRUST.shadow-trust-type, TRUST.allowlist-missing"
+    },
+    {
+      "name": "trust-guard.fail-extension-open",
+      "passed": true,
+      "detail": "TRUST.shadow-trust-type, TRUST.allowlist-missing"
+    },
+    {
+      "name": "trust-guard.fail-callback-allowlist",
+      "passed": true,
+      "detail": "TRUST.remote-callback-allowlist, TRUST.allowlist-missing"
+    },
+    {
+      "name": "trust-guard.fail-allowlist-missing",
+      "passed": true,
+      "detail": "TRUST.allowlist-missing"
+    },
+    {
+      "name": "trust-guard.fail-handler-factory-new",
+      "passed": true,
+      "detail": "TRUST.handler-factory-allowlist, TRUST.allowlist-missing"
+    },
+    {
+      "name": "trust-guard.fail-handler-factory-httpclienthandler",
+      "passed": true,
+      "detail": "TRUST.handler-factory-allowlist, TRUST.allowlist-missing"
+    },
+    {
+      "name": "trust-guard.fail-handler-factory-add",
+      "passed": true,
+      "detail": "TRUST.handler-factory-allowlist, TRUST.allowlist-missing"
+    },
+    {
+      "name": "trust-guard.fail-macos-persist-key",
+      "passed": true,
+      "detail": "TRUST.macos-key-storage"
+    },
+    {
+      "name": "trust-guard.fail-macos-machine-key",
+      "passed": true,
+      "detail": "TRUST.macos-key-storage"
+    },
+    {
+      "name": "platform-guard.pass",
+      "passed": true,
+      "detail": "0 findings"
+    },
+    {
+      "name": "slice-deps-guard.pass",
+      "passed": true,
+      "detail": "0 findings"
+    },
+    {
+      "name": "workflow-guard.pass",
+      "passed": true,
+      "detail": "0 findings"
+    },
+    {
+      "name": "filetype-guard.pass",
+      "passed": true,
+      "detail": "0 findings"
+    },
+    {
+      "name": "lockfile-guard.pass",
+      "passed": true,
+      "detail": "0 findings"
+    },
+    {
+      "name": "dependency-guard.pass",
+      "passed": true,
+      "detail": "0 findings"
+    },
+    {
+      "name": "secret-log-guard.pass",
+      "passed": true,
+      "detail": "0 findings"
+    },
+    {
+      "name": "trust-guard.pass",
+      "passed": true,
+      "detail": "0 findings"
+    },
+    {
+      "name": "egress-guard.pass",
+      "passed": true,
+      "detail": "0 findings"
+    },
+    {
+      "name": "evidence-guard.pass",
+      "passed": true,
+      "detail": "0 findings"
+    },
+    {
+      "name": "dependency-guard.binaries.msalruntime.dll",
+      "passed": true,
+      "detail": "1 findings"
+    },
+    {
+      "name": "dependency-guard.binaries.MSALRUNTIME_ARM64.DLL",
+      "passed": true,
+      "detail": "1 findings"
+    },
+    {
+      "name": "dependency-guard.binaries.Microsoft.Identity.Client.dll",
+      "passed": true,
+      "detail": "1 findings"
+    },
+    {
+      "name": "dependency-guard.binaries.Microsoft.IdentityModel.Tokens.dll",
+      "passed": true,
+      "detail": "0 findings"
+    },
+    {
+      "name": "dotnet.summary-ansi",
+      "passed": true,
+      "detail": "Some (14, 0)"
+    },
+    {
+      "name": "dotnet.summary-plain",
+      "passed": true,
+      "detail": "Some (21, 1)"
+    },
+    {
+      "name": "dotnet.summary-incomplete",
+      "passed": true,
+      "detail": "None"
+    },
+    {
+      "name": "dotnet.failed-test-names",
+      "passed": true,
+      "detail": "[\"Ns.Class.Method\"; \"Ns.Class.Other(\"a b\")\"]"
+    },
+    {
+      "name": "smoke.failed-case-detail",
+      "passed": true,
+      "detail": "bad (boom)"
+    },
+    {
+      "name": "dotnet.telemetry-environment",
+      "passed": true,
+      "detail": "[(\"DOTNET_CLI_TELEMETRY_OPTOUT\", Some \"1\");\n (\"TESTINGPLATFORM_TELEMETRY_OPTOUT\", Some \"1\"); (\"DOTNET_NOLOGO\", Some \"1\");\n (\"DOTNET_SKIP_FIRST_TIME_EXPERIENCE\", Some \"1\")]"
+    },
+    {
+      "name": "scanner.fixtures",
+      "passed": true,
+      "detail": "9 fixture files, 0 mismatch(es): "
+    },
+    {
+      "name": "lexer.interpolated-regular",
+      "passed": true,
+      "detail": "expected 'OneThreeFour,' got 'OneThreeFour,'"
+    },
+    {
+      "name": "lexer.interpolated-verbatim",
+      "passed": true,
+      "detail": "expected 'OneTwoThree,+Four' got 'OneTwoThree,+Four'"
+    },
+    {
+      "name": "lexer.interpolated-raw",
+      "passed": true,
+      "detail": "expected 'OneTwo' got 'OneTwo'"
+    },
+    {
+      "name": "lexer.interpolated-raw-multi-dollar",
+      "passed": true,
+      "detail": "expected 'path' got 'path'"
+    },
+    {
+      "name": "lexer.interpolated-format-alignment",
+      "passed": true,
+      "detail": "expected 'xy,z,-w,' got 'xy,z,-w,'"
+    },
+    {
+      "name": "lexer.nested-string-in-hole",
+      "passed": true,
+      "detail": "expected 'Wrap(+Inner)' got 'Wrap(+Inner)'"
+    },
+    {
+      "name": "lexer.verbatim-quote-literal",
+      "passed": true,
+      "detail": "expected 'varq=;Danger();varr=;' got 'varq=;Danger();varr=;'"
+    },
+    {
+      "name": "lexer.interpolated-verbatim-quote-literal",
+      "passed": true,
+      "detail": "expected 'varq=;Danger();' got 'varq=;Danger();'"
+    },
+    {
+      "name": "lexer.interpolated-verbatim-quote-run-hole",
+      "passed": true,
+      "detail": "expected 'varq=X;Danger();' got 'varq=X;Danger();'"
+    },
+    {
+      "name": "lexer.verbatim-quote-run",
+      "passed": true,
+      "detail": "expected 'varq=;Danger();varr=;' got 'varq=;Danger();varr=;'"
+    },
+    {
+      "name": "harness-compile.precheck-pin",
+      "passed": true,
+      "detail": "`.harness/dotnet10-sdk.txt` must hold exactly one `major.minor.patch` SDK version"
+    },
+    {
+      "name": "harness-compile.precheck-version",
+      "passed": true,
+      "detail": "`dotnet --version` printed nothing"
+    },
+    {
+      "name": "harness-compile.precheck-selected-pack",
+      "passed": true,
+      "detail": "could not read the net10.0 TargetingPackVersion from the selected SDK's Microsoft.NETCoreSdk.BundledVersions.props"
+    },
+    {
+      "name": "harness-compile.precheck-missing-pack",
+      "passed": true,
+      "detail": "the net10.0 targeting pack 10.0.16 is missing"
+    },
+    {
+      "name": "harness-compile.precheck-pin-mismatch",
+      "passed": true,
+      "detail": "the pinned SDK 10.0.405 ships Microsoft.NETCore.App.Ref 10.0.15 for net10.0 but the selected SDK 11.0.101 expects 10.0.16"
+    },
+    {
+      "name": "harness-compile.precheck-pin-installed",
+      "passed": true,
+      "detail": "SDK 11.0.101 (pin 10.0.405 installed)"
+    },
+    {
+      "name": "harness-compile.precheck-pin-unreadable",
+      "passed": true,
+      "detail": "could not read the net10.0 TargetingPackVersion from the installed pinned SDK 10.0.405"
+    },
+    {
+      "name": "harness-compile.precheck-ci-requires-pin",
+      "passed": true,
+      "detail": "the pinned .NET 10 SDK 10.0.405 is not installed and CI=true requires it"
+    },
+    {
+      "name": "harness-compile.precheck-local-without-pin",
+      "passed": true,
+      "detail": "SDK 11.0.101 (pinned .NET 10 SDK 10.0.405 is not installed on this host)"
+    },
+    {
+      "name": "harness-compile.refpack-parse",
+      "passed": true,
+      "detail": "pass props -> Some \"10.0.16\""
+    },
+    {
+      "name": "harness-compile.refpack-mismatch",
+      "passed": true,
+      "detail": "pass Some \"10.0.16\" vs mismatch Some \"10.0.15\""
+    },
+    {
+      "name": "harness-compile.refpack-download",
+      "passed": true,
+      "detail": "pass [] vs download [\"Microsoft.NETCore.App.Ref\"]"
+    },
+    {
+      "name": "harness-compile.pin-format",
+      "passed": true,
+      "detail": "pin Some \"10.0.405\""
+    },
+    {
+      "name": "harness-compile.refpack-download-verdict",
+      "passed": true,
+      "detail": "fixture download -> Some \"the restore downloaded a targeting pack (Microsoft.NETCore.App.Ref)\""
+    },
+    {
+      "name": "harness-compile.manifest-drift",
+      "passed": true,
+      "detail": "1 drift line(s) in the mismatch fixture"
+    },
+    {
+      "name": "bench.compare-regression",
+      "passed": true,
+      "detail": "p50: before 10.00 us, after 25.00 us, delta +15.00 us, threshold 5.00 us, before 95% CI [9.60, 10.40], after 95% CI [24.70, 25.30]: regression"
+    },
+    {
+      "name": "bench.compare-stable",
+      "passed": true,
+      "detail": "compare: no regression"
+    },
+    {
+      "name": "bench.compare-overlap",
+      "passed": true,
+      "detail": "p50: before 6.00 us, after 18.00 us, delta +12.00 us, threshold 5.00 us, before 95% CI [-11.50, 23.50], after 95% CI [0.50, 35.50]: no regression"
+    },
+    {
+      "name": "bench.compare-zero-gc",
+      "passed": true,
+      "detail": "0 GCs in 20000 requests; ratio >= 40.00x (floor-limited)"
+    },
+    {
+      "name": "bench.compare-golden-regression",
+      "passed": true,
+      "detail": "5 lines match the golden rendering"
+    },
+    {
+      "name": "bench.compare-golden-stable",
+      "passed": true,
+      "detail": "5 lines match the golden rendering"
+    },
+    {
+      "name": "bench.compare-golden-zero-gc",
+      "passed": true,
+      "detail": "5 lines match the golden rendering"
+    },
+    {
+      "name": "bench.compare-golden-overlap",
+      "passed": true,
+      "detail": "5 lines match the golden rendering"
+    },
+    {
+      "name": "bench.report-deterministic",
+      "passed": true,
+      "detail": "3 rows, 1959 chars"
+    },
+    {
+      "name": "bench.load-result-file",
+      "passed": true,
+      "detail": "1467689 bytes (> 1048576 capture limit), 200000 samples read back"
+    },
+    {
+      "name": "egress-report.missing",
+      "passed": true,
+      "detail": "egress detector not loaded: no report"
+    },
+    {
+      "name": "egress-report.self-check-failed",
+      "passed": true,
+      "detail": "report.json: self_check failed"
+    },
+    {
+      "name": "egress-report.one-violation",
+      "passed": true,
+      "detail": "report.json: EGRESS Ghcp.CodecTests.ExampleTests.Case(1) -> tcp 192.0.2.1:9 (_OTHER)"
+    },
+    {
+      "name": "egress-report.one-pending",
+      "passed": true,
+      "detail": "report.json: EGRESS Ghcp.CodecTests.ExampleTests.Pending -> unknown, never completed"
+    },
+    {
+      "name": "egress-report.two-reports",
+      "passed": true,
+      "detail": "egress reports: expected exactly one, found 2 (one.json, two.json)"
+    },
+    {
+      "name": "fail-test-name-no-args",
+      "passed": true,
+      "detail": "MUT.test-name, MUT.green-not-passed, MUT.red-not-failed"
+    },
+    {
+      "name": "fail-test-name-args-differ",
+      "passed": true,
+      "detail": "MUT.test-name, MUT.green-not-passed, MUT.red-not-failed"
+    },
+    {
+      "name": "fail-test-name-class-unconfirmed",
+      "passed": true,
+      "detail": "MUT.test-name"
+    },
+    {
+      "name": "evidence-guard.fail-frozen-at-head-only",
+      "passed": true,
+      "detail": "MUT.old-text"
+    },
+    {
+      "name": "evidence-guard.squash-history",
+      "passed": true,
+      "detail": "squash=[0 findings] parent=[MUT.commit-unknown]"
+    },
+    {
+      "name": "evidence-guard.fail-lifecycle-merged-not-done",
+      "passed": true,
+      "detail": "MUT.lifecycle"
+    },
+    {
+      "name": "evidence-guard.fail-lifecycle-done-note",
+      "passed": true,
+      "detail": "MUT.lifecycle"
+    },
+    {
+      "name": "evidence-guard.fail-lifecycle-0001-missing",
+      "passed": true,
+      "detail": "MUT.lifecycle"
+    },
+    {
+      "name": "evidence-guard.bootstrap",
+      "passed": true,
+      "detail": "frozen=[0041-merged-goal] bootstrap=true rules=[]"
+    },
+    {
+      "name": "evidence-guard.canonical-link",
+      "passed": true,
+      "detail": "expected []; got []"
+    },
+    {
+      "name": "evidence-guard.fail-log-name-r0-link",
+      "passed": true,
+      "detail": "expected [\"MUT.log-name\"]; got [\"MUT.log-name\"]"
+    },
+    {
+      "name": "evidence-guard.fail-log-name-dot",
+      "passed": true,
+      "detail": "expected [\"MUT.log-name\"]; got [\"MUT.log-name\"]"
+    },
+    {
+      "name": "evidence-guard.fail-log-name-parent",
+      "passed": true,
+      "detail": "expected [\"MUT.log-name\"]; got [\"MUT.log-name\"]"
+    },
+    {
+      "name": "evidence-guard.fail-log-name-absolute",
+      "passed": true,
+      "detail": "expected [\"MUT.log-name\"]; got [\"MUT.log-name\"]"
+    },
+    {
+      "name": "evidence-guard.fail-log-name-drive",
+      "passed": true,
+      "detail": "expected [\"MUT.log-name\"]; got [\"MUT.log-name\"]"
+    },
+    {
+      "name": "evidence-guard.fail-log-name-url",
+      "passed": true,
+      "detail": "expected [\"MUT.log-name\"]; got [\"MUT.log-name\"]"
+    },
+    {
+      "name": "evidence-guard.fail-log-name-anchor",
+      "passed": true,
+      "detail": "expected [\"MUT.log-name\"]; got [\"MUT.log-name\"]"
+    },
+    {
+      "name": "evidence-guard.fail-log-name-wrong-color",
+      "passed": true,
+      "detail": "expected [\"MUT.log-name\"]; got [\"MUT.log-name\"]"
+    },
+    {
+      "name": "evidence-guard.fail-log-name-goal",
+      "passed": true,
+      "detail": "expected [\"MUT.log-name\"]; got [\"MUT.log-name\"]"
+    },
+    {
+      "name": "evidence-guard.fail-log-name-id",
+      "passed": true,
+      "detail": "expected [\"MUT.log-name\"; \"MUT.log-name\"; \"MUT.orphan-log\"; \"MUT.orphan-log\"]; got [\"MUT.log-name\"; \"MUT.log-name\"; \"MUT.orphan-log\"; \"MUT.orphan-log\"]"
+    },
+    {
+      "name": "evidence-guard.two-cites",
+      "passed": true,
+      "detail": "expected []; got []"
+    },
+    {
+      "name": "evidence-guard.fail-log-missing-green",
+      "passed": true,
+      "detail": "expected [\"MUT.log-missing\"]; got [\"MUT.log-missing\"]"
+    },
+    {
+      "name": "evidence-guard.fail-not-run-cites-log",
+      "passed": true,
+      "detail": "expected [\"MUT.not-run\"]; got [\"MUT.not-run\"]"
+    },
+    {
+      "name": "evidence-guard.fail-not-run-invalid-result",
+      "passed": true,
+      "detail": "expected [\"MUT.not-run\"]; got [\"MUT.not-run\"]"
+    },
+    {
+      "name": "evidence-guard.fail-not-run-missing-green",
+      "passed": true,
+      "detail": "expected [\"MUT.not-run\"]; got [\"MUT.not-run\"]"
+    },
+    {
+      "name": "evidence-guard.fail-noncanonical-heading-only",
+      "passed": true,
+      "detail": "expected [\"MUT.noncanonical-table\"]; got [\"MUT.noncanonical-table\"]"
+    },
+    {
+      "name": "evidence-guard.fail-noncanonical-wrong-section",
+      "passed": true,
+      "detail": "expected [\"MUT.noncanonical-table\"; \"MUT.noncanonical-table\"; \"MUT.noncanonical-table\"]; got [\"MUT.noncanonical-table\"; \"MUT.noncanonical-table\"; \"MUT.noncanonical-table\"]"
+    },
+    {
+      "name": "evidence-guard.fail-noncanonical-renamed-column",
+      "passed": true,
+      "detail": "expected [\"MUT.noncanonical-table\"]; got [\"MUT.noncanonical-table\"]"
+    },
+    {
+      "name": "evidence-guard.fail-noncanonical-stray-log-link",
+      "passed": true,
+      "detail": "expected [\"MUT.noncanonical-table\"]; got [\"MUT.noncanonical-table\"]"
+    },
+    {
+      "name": "evidence-guard.fail-noncanonical-mutations-link",
+      "passed": true,
+      "detail": "expected [\"MUT.noncanonical-table\"]; got [\"MUT.noncanonical-table\"]"
+    },
+    {
+      "name": "evidence-guard.fail-noncanonical-reference-link",
+      "passed": true,
+      "detail": "expected [\"MUT.noncanonical-table\"]; got [\"MUT.noncanonical-table\"]"
+    },
+    {
+      "name": "evidence-guard.fail-noncanonical-link-in-test-cell",
+      "passed": true,
+      "detail": "expected [\"MUT.noncanonical-table\"]; got [\"MUT.noncanonical-table\"]"
+    },
+    {
+      "name": "evidence-guard.fail-noncanonical-legacy-canonical",
+      "passed": true,
+      "detail": "expected [\"MUT.noncanonical-table\"]; got [\"MUT.noncanonical-table\"]"
+    },
+    {
+      "name": "evidence-guard.fail-format-sha",
+      "passed": true,
+      "detail": "expected [\"MUT.format\"]; got [\"MUT.format\"]"
+    },
+    {
+      "name": "evidence-guard.fail-format-missing-command",
+      "passed": true,
+      "detail": "expected [\"MUT.format\"]; got [\"MUT.format\"]"
+    },
+    {
+      "name": "evidence-guard.fail-format-missing-mutation",
+      "passed": true,
+      "detail": "expected [\"MUT.format\"]; got [\"MUT.format\"]"
+    },
+    {
+      "name": "evidence-guard.fail-format-missing-old",
+      "passed": true,
+      "detail": "expected [\"MUT.format\"]; got [\"MUT.format\"]"
+    },
+    {
+      "name": "evidence-guard.fail-format-missing-new",
+      "passed": true,
+      "detail": "expected [\"MUT.format\"]; got [\"MUT.format\"]"
+    },
+    {
+      "name": "evidence-guard.fail-format-empty-command",
+      "passed": true,
+      "detail": "expected [\"MUT.format\"]; got [\"MUT.format\"]"
+    },
+    {
+      "name": "evidence-guard.fail-format-cr",
+      "passed": true,
+      "detail": "expected [\"MUT.format\"]; got [\"MUT.format\"]"
+    },
+    {
+      "name": "evidence-guard.fail-format-missing-restored",
+      "passed": true,
+      "detail": "expected [\"MUT.format\"]; got [\"MUT.format\"]"
+    },
+    {
+      "name": "evidence-guard.fail-format-utf8",
+      "passed": true,
+      "detail": "expected [\"MUT.format\"; \"MUT.red-not-failed\"]; got [\"MUT.format\"; \"MUT.red-not-failed\"]"
+    },
+    {
+      "name": "evidence-guard.fail-single-change-same",
+      "passed": true,
+      "detail": "expected [\"MUT.single-change\"]; got [\"MUT.single-change\"]"
+    },
+    {
+      "name": "evidence-guard.fail-single-change-second-pair",
+      "passed": true,
+      "detail": "expected [\"MUT.single-change\"]; got [\"MUT.single-change\"]"
+    },
+    {
+      "name": "evidence-guard.fail-single-change-two-specs",
+      "passed": true,
+      "detail": "expected [\"MUT.single-change\"]; got [\"MUT.single-change\"]"
+    },
+    {
+      "name": "evidence-guard.fail-single-change-absolute",
+      "passed": true,
+      "detail": "expected [\"MUT.single-change\"]; got [\"MUT.single-change\"]"
+    },
+    {
+      "name": "evidence-guard.fail-single-change-parent",
+      "passed": true,
+      "detail": "expected [\"MUT.single-change\"]; got [\"MUT.single-change\"]"
+    },
+    {
+      "name": "evidence-guard.fail-header-mismatch-sha",
+      "passed": true,
+      "detail": "expected [\"MUT.header-mismatch\"]; got [\"MUT.header-mismatch\"]"
+    },
+    {
+      "name": "evidence-guard.fail-header-mismatch-command",
+      "passed": true,
+      "detail": "expected [\"MUT.header-mismatch\"]; got [\"MUT.header-mismatch\"]"
+    },
+    {
+      "name": "evidence-guard.fail-header-mismatch-restored",
+      "passed": true,
+      "detail": "expected [\"MUT.header-mismatch\"]; got [\"MUT.header-mismatch\"]"
+    },
+    {
+      "name": "evidence-guard.fail-size-line-limit",
+      "passed": true,
+      "detail": "expected [\"MUT.size\"]; got [\"MUT.size\"]"
+    },
+    {
+      "name": "evidence-guard.fail-size-byte-limit",
+      "passed": true,
+      "detail": "expected [\"MUT.size\"]; got [\"MUT.size\"]"
+    },
+    {
+      "name": "evidence-guard.fail-red-not-failed-harness",
+      "passed": true,
+      "detail": "expected [\"MUT.red-not-failed\"]; got [\"MUT.red-not-failed\"]"
+    },
+    {
+      "name": "evidence-guard.fail-green-not-passed-harness",
+      "passed": true,
+      "detail": "expected [\"MUT.green-not-passed\"]; got [\"MUT.green-not-passed\"]"
+    },
+    {
+      "name": "evidence-guard.fail-red-contradictory",
+      "passed": true,
+      "detail": "expected [\"MUT.red-not-failed\"]; got [\"MUT.red-not-failed\"]"
+    },
+    {
+      "name": "evidence-guard.fail-red-indented",
+      "passed": true,
+      "detail": "expected [\"MUT.red-not-failed\"]; got [\"MUT.red-not-failed\"]"
+    },
+    {
+      "name": "evidence-guard.fail-red-duplicate-status",
+      "passed": true,
+      "detail": "expected [\"MUT.red-not-failed\"]; got [\"MUT.red-not-failed\"]"
+    },
+    {
+      "name": "evidence-guard.fail-green-indented-harness",
+      "passed": true,
+      "detail": "expected [\"MUT.green-not-passed\"]; got [\"MUT.green-not-passed\"]"
+    },
+    {
+      "name": "evidence-guard.fail-green-contradictory",
+      "passed": true,
+      "detail": "expected [\"MUT.green-not-passed\"]; got [\"MUT.green-not-passed\"]"
+    },
+    {
+      "name": "evidence-guard.fail-green-indented-tunit",
+      "passed": true,
+      "detail": "expected [\"MUT.green-not-passed\"]; got [\"MUT.green-not-passed\"]"
+    },
+    {
+      "name": "evidence-guard.fail-red-indented-tunit",
+      "passed": true,
+      "detail": "expected [\"MUT.red-not-failed\"]; got [\"MUT.red-not-failed\"]"
+    },
+    {
+      "name": "evidence-guard.fail-green-skipped-and-passed",
+      "passed": true,
+      "detail": "expected [\"MUT.green-not-passed\"]; got [\"MUT.green-not-passed\"]"
+    },
+    {
+      "name": "evidence-guard.fail-red-summary-zero",
+      "passed": true,
+      "detail": "expected [\"MUT.red-not-failed\"]; got [\"MUT.red-not-failed\"]"
+    },
+    {
+      "name": "evidence-guard.fail-test-name-grammar",
+      "passed": true,
+      "detail": "expected [\"MUT.test-name\"]; got [\"MUT.test-name\"]"
+    },
+    {
+      "name": "evidence-guard.class-confirmed-by-stack-frame",
+      "passed": true,
+      "detail": "expected []; got []"
+    },
+    {
+      "name": "evidence-guard.exact-tunit-name-with-ansi",
+      "passed": true,
+      "detail": "expected []; got []"
+    },
+    {
+      "name": "evidence-guard.fail-trim-anywhere",
+      "passed": true,
+      "detail": "expected [\"MUT.size\"; \"MUT.size\"]; got [\"MUT.size\"; \"MUT.size\"]"
+    },
+    {
+      "name": "evidence-guard.fail-trim-anywhere-indented",
+      "passed": true,
+      "detail": "expected [\"MUT.size\"]; got [\"MUT.size\"]"
+    },
+    {
+      "name": "evidence-guard.fail-trim-anywhere-summary",
+      "passed": true,
+      "detail": "expected [\"MUT.green-not-passed\"; \"MUT.size\"]; got [\"MUT.green-not-passed\"; \"MUT.size\"]"
+    },
+    {
+      "name": "evidence-guard.fail-trim-anywhere-header",
+      "passed": true,
+      "detail": "expected [\"MUT.format\"; \"MUT.size\"]; got [\"MUT.format\"; \"MUT.size\"]"
+    },
+    {
+      "name": "evidence-guard.fail-missing-summary",
+      "passed": true,
+      "detail": "expected [\"MUT.red-not-failed\"]; got [\"MUT.red-not-failed\"]"
+    },
+    {
+      "name": "evidence-guard.fail-partial-summary",
+      "passed": true,
+      "detail": "expected [\"MUT.green-not-passed\"]; got [\"MUT.green-not-passed\"]"
+    },
+    {
+      "name": "evidence-guard.fail-missing-selftest",
+      "passed": true,
+      "detail": "expected [\"MUT.red-not-failed\"]; got [\"MUT.red-not-failed\"]"
+    },
+    {
+      "name": "evidence-guard.fail-multirun-hidden-run",
+      "passed": true,
+      "detail": "expected [\"MUT.green-not-passed\"]; got [\"MUT.green-not-passed\"]"
+    },
+    {
+      "name": "evidence-guard.fail-summary-count-mismatch",
+      "passed": true,
+      "detail": "expected [\"MUT.red-not-failed\"]; got [\"MUT.red-not-failed\"]"
+    },
+    {
+      "name": "evidence-guard.fail-duplicate-summary-field",
+      "passed": true,
+      "detail": "expected [\"MUT.green-not-passed\"]; got [\"MUT.green-not-passed\"]"
+    },
+    {
+      "name": "evidence-guard.pass-multirun-complete",
+      "passed": true,
+      "detail": "expected []; got []"
+    },
+    {
+      "name": "evidence-guard.fail-selftest-count-mismatch",
+      "passed": true,
+      "detail": "expected [\"MUT.red-not-failed\"]; got [\"MUT.red-not-failed\"]"
+    },
+    {
+      "name": "evidence-guard.fail-mixed-runner-missing-harness",
+      "passed": true,
+      "detail": "expected [\"MUT.red-not-failed\"]; got [\"MUT.red-not-failed\"]"
+    },
+    {
+      "name": "evidence-guard.fail-mixed-runner-missing-tunit",
+      "passed": true,
+      "detail": "expected [\"MUT.green-not-passed\"]; got [\"MUT.green-not-passed\"]"
+    },
+    {
+      "name": "evidence-guard.pass-mixed-runner-complete",
+      "passed": true,
+      "detail": "expected []; got []"
+    },
+    {
+      "name": "evidence-guard.distinct-assertions",
+      "passed": true,
+      "detail": "expected []; got []"
+    },
+    {
+      "name": "evidence-guard.distinct-paths",
+      "passed": true,
+      "detail": "expected []; got []"
+    },
+    {
+      "name": "evidence-guard.fail-duplicate-output-reordered",
+      "passed": true,
+      "detail": "expected [\"MUT.duplicate-output\"; \"MUT.duplicate-output\"]; got [\"MUT.duplicate-output\"; \"MUT.duplicate-output\"]"
+    },
+    {
+      "name": "evidence-guard.fail-shared-signature-group",
+      "passed": true,
+      "detail": "expected [\"MUT.duplicate-output\"; \"MUT.duplicate-output\"]; got [\"MUT.duplicate-output\"; \"MUT.duplicate-output\"]"
+    },
+    {
+      "name": "evidence-guard.fail-shared-signature-same-mutation",
+      "passed": true,
+      "detail": "expected [\"MUT.duplicate-output\"; \"MUT.duplicate-output\"]; got [\"MUT.duplicate-output\"; \"MUT.duplicate-output\"]"
+    },
+    {
+      "name": "evidence-guard.fail-duplicate-output-guids",
+      "passed": true,
+      "detail": "expected [\"MUT.duplicate-output\"; \"MUT.duplicate-output\"]; got [\"MUT.duplicate-output\"; \"MUT.duplicate-output\"]"
+    },
+    {
+      "name": "evidence-guard.fail-duplicate-output-hex",
+      "passed": true,
+      "detail": "expected [\"MUT.duplicate-output\"; \"MUT.duplicate-output\"]; got [\"MUT.duplicate-output\"; \"MUT.duplicate-output\"]"
+    },
+    {
+      "name": "evidence-guard.fail-duplicate-output-durations",
+      "passed": true,
+      "detail": "expected [\"MUT.duplicate-output\"; \"MUT.duplicate-output\"]; got [\"MUT.duplicate-output\"; \"MUT.duplicate-output\"]"
+    },
+    {
+      "name": "evidence-guard.fail-duplicate-output-stack",
+      "passed": true,
+      "detail": "expected [\"MUT.duplicate-output\"; \"MUT.duplicate-output\"]; got [\"MUT.duplicate-output\"; \"MUT.duplicate-output\"]"
+    },
+    {
+      "name": "evidence-guard.fail-duplicate-output-from",
+      "passed": true,
+      "detail": "expected [\"MUT.duplicate-output\"; \"MUT.duplicate-output\"]; got [\"MUT.duplicate-output\"; \"MUT.duplicate-output\"]"
+    },
+    {
+      "name": "evidence-guard.fail-shared-signature-self",
+      "passed": true,
+      "detail": "expected [\"MUT.duplicate-output\"; \"MUT.duplicate-output\"]; got [\"MUT.duplicate-output\"; \"MUT.duplicate-output\"]"
+    },
+    {
+      "name": "evidence-guard.fail-shared-signature-unknown",
+      "passed": true,
+      "detail": "expected [\"MUT.duplicate-output\"; \"MUT.duplicate-output\"]; got [\"MUT.duplicate-output\"; \"MUT.duplicate-output\"]"
+    },
+    {
+      "name": "evidence-guard.fail-shared-signature-cross-file",
+      "passed": true,
+      "detail": "expected [\"MUT.duplicate-output\"; \"MUT.duplicate-output\"]; got [\"MUT.duplicate-output\"; \"MUT.duplicate-output\"]"
+    },
+    {
+      "name": "evidence-guard.fail-shared-signature-other-rule",
+      "passed": true,
+      "detail": "expected [\"MUT.duplicate-output\"; \"MUT.duplicate-output\"; \"MUT.green-not-passed\"]; got [\"MUT.duplicate-output\"; \"MUT.duplicate-output\"; \"MUT.green-not-passed\"]"
+    },
+    {
+      "name": "evidence-guard.fail-shared-signature-multi-cite",
+      "passed": true,
+      "detail": "expected [\"MUT.duplicate-output\"; \"MUT.duplicate-output\"]; got [\"MUT.duplicate-output\"; \"MUT.duplicate-output\"]"
+    },
+    {
+      "name": "evidence-guard.fail-shared-signature-same-change",
+      "passed": true,
+      "detail": "expected [\"MUT.duplicate-output\"; \"MUT.duplicate-output\"]; got [\"MUT.duplicate-output\"; \"MUT.duplicate-output\"]"
+    },
+    {
+      "name": "evidence-guard.fail-shared-signature-tunit-summary",
+      "passed": true,
+      "detail": "expected [\"MUT.duplicate-output\"; \"MUT.duplicate-output\"]; got [\"MUT.duplicate-output\"; \"MUT.duplicate-output\"]"
+    },
+    {
+      "name": "evidence-guard.shared-signature",
+      "passed": true,
+      "detail": "rules []; INFO [|\"INFO shared-signature one, two\"|]"
+    },
+    {
+      "name": "evidence-guard.fail-legacy-entry",
+      "passed": true,
+      "detail": "expected [\"MUT.legacy-entry\"]; got [\"MUT.legacy-entry\"]"
+    },
+    {
+      "name": "evidence-guard.fail-legacy-entry-new-file",
+      "passed": true,
+      "detail": "expected [\"MUT.legacy-entry\"]; got [\"MUT.legacy-entry\"]"
+    },
+    {
+      "name": "evidence-guard.fail-legacy-entry-unmerged-goal",
+      "passed": true,
+      "detail": "expected [\"MUT.legacy-entry\"]; got [\"MUT.legacy-entry\"]"
+    },
+    {
+      "name": "evidence-guard.fail-legacy-entry-appended",
+      "passed": true,
+      "detail": "expected [\"MUT.legacy-entry\"]; got [\"MUT.legacy-entry\"]"
+    },
+    {
+      "name": "evidence-guard.legacy-admitted",
+      "passed": true,
+      "detail": "expected []; got []"
+    },
+    {
+      "name": "evidence-guard.legacy-removal",
+      "passed": true,
+      "detail": "expected []; got []"
+    },
+    {
+      "name": "evidence-guard.legacy-excluded-from-log-scans",
+      "passed": true,
+      "detail": "expected []; got []"
+    },
+    {
+      "name": "evidence-guard.legacy-unresolved-existing",
+      "passed": true,
+      "detail": "expected []; got []"
+    },
+    {
+      "name": "evidence-guard.fail-legacy-unresolved-missing",
+      "passed": true,
+      "detail": "expected [\"MUT.legacy-entry\"]; got [\"MUT.legacy-entry\"]"
+    },
+    {
+      "name": "evidence-guard.legacy-bootstrap",
+      "passed": true,
+      "detail": "expected []; got []"
+    },
+    {
+      "name": "evidence-guard.fail-legacy-bootstrap-extra",
+      "passed": true,
+      "detail": "expected [\"MUT.legacy-entry\"]; got [\"MUT.legacy-entry\"]"
+    },
+    {
+      "name": "evidence-guard.fail-legacy-bootstrap-missing",
+      "passed": true,
+      "detail": "expected [\"MUT.legacy-entry\"]; got [\"MUT.legacy-entry\"]"
+    },
+    {
+      "name": "evidence-guard.legacy-bootstrap-0004-fallback",
+      "passed": true,
+      "detail": "expected []; got []"
+    },
+    {
+      "name": "evidence-guard.fail-legacy-bootstrap-0004-reason",
+      "passed": true,
+      "detail": "expected [\"MUT.legacy-entry\"]; got [\"MUT.legacy-entry\"]"
+    },
+    {
+      "name": "evidence-guard.lowercase-goal-not-merged",
+      "passed": true,
+      "detail": "expected []; got []"
+    },
+    {
+      "name": "evidence-guard.fail-lifecycle-case",
+      "passed": true,
+      "detail": "expected [\"MUT.lifecycle\"]; got [\"MUT.lifecycle\"]"
+    },
+    {
+      "name": "evidence-guard.fail-lifecycle-table-case",
+      "passed": true,
+      "detail": "expected [\"MUT.lifecycle\"]; got [\"MUT.lifecycle\"]"
+    },
+    {
+      "name": "evidence-guard.fail-base-unrelated-history",
+      "passed": true,
+      "detail": "expected [\"MUT.base-unresolved\"]; got [\"MUT.base-unresolved\"]"
+    },
+    {
+      "name": "workflow-guard.fail-evidence-base-split",
+      "passed": true,
+      "detail": "[\"WF.guards-full-history\"]"
+    },
+    {
+      "name": "workflow-guard.fail-evidence-base-interpolated",
+      "passed": true,
+      "detail": "[\"WF.guards-full-history\"]"
+    },
+    {
+      "name": "evidence-base.env-wins",
+      "passed": true,
+      "detail": "base={ BaseCommit = Some \"63c4740bb998b1540b49e316786b115f21769d9c\"\n  MergeBase = Some \"63c4740bb998b1540b49e316786b115f21769d9c\"\n  Source = \"env\"\n  EnvError = None\n  Unresolved = false }"
+    },
+    {
+      "name": "evidence-base.unset-warn",
+      "passed": true,
+      "detail": "WARN evidence base unresolved; nothing frozen; 0 canonical table(s); 0 red row(s); INFO 0 rows accepted via HEAD-line fallback"
+    },
+    {
+      "name": "harness.dispatch-loc",
+      "passed": true,
+      "detail": "build.fsx: 15 lines (cap 30)"
+    }
+  ]
+}

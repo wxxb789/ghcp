@@ -1,0 +1,6 @@
+commit: 233c1384947fcc3f7fb1329cb1064bfd9f106a98
+command: CI=false NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet fsi build.fsx self-test --filter deprecated-field-guard.fail-capture-empty
+restored: .harness/DeprecatedFieldGuard.fs:641
+
+PASS deprecated-field-guard.fail-capture-empty (0 files, 0 requests, DEPRECATED.no-files Q:/.tools/.temp/ghcp-0005b-rebase-Zf7r90/worker-5/.harness/fixtures/deprecated-field-guard/fail-empty:0 scanned no files, so the guard proved nothing)
+SELF-TEST: PASS (1 cases)

@@ -1,0 +1,7 @@
+commit: 728ffd14dd39bf4bf4148a3ac78c050573f9cd2f
+command: CI=false NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 DOTNET_PROCESSOR_COUNT=2 MSBUILDDISABLENODEREUSE=1 HTTP_PROXY=http://127.0.0.1:1 HTTPS_PROXY=http://127.0.0.1:1 ALL_PROXY=http://127.0.0.1:1 NO_PROXY='' dotnet fsi build.fsx self-test --filter lockfile-guard.fail-ui-lock --json .git-rule-mutation-result.json
+mutation: .harness/LockfileGuard.fs:433
+-                 add "LOCK.ui-lockfile" "ui/pnpm-lock.yaml" 0 "ui/package.json exists without ui/pnpm-lock.yaml"
++                 ()
+FAIL lockfile-guard.fail-ui-lock (0 findings)
+SELF-TEST: FAIL

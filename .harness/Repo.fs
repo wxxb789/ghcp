@@ -4,6 +4,9 @@ module Repo =
 
     open System
     open System.IO
+    open System.IO.Enumeration
+    open System.Security.AccessControl
+    open System.Security.Principal
 
     [<Literal>]
     let SolutionFileName = "Ghcp.slnx"
@@ -59,32 +62,71 @@ module Repo =
             else
                 areas |> List.map (fun area -> Path.Combine(root, area)) |> List.filter Directory.Exists
 
+        let relativePath path = Path.GetRelativePath(root, path).Replace('\\', '/')
+        let options = EnumerationOptions(RecurseSubdirectories = true, AttributesToSkip = enum 0, IgnoreInaccessible = false)
+        let enumerate directory =
+            let files = FileSystemEnumerable<string>(directory, (fun entry -> entry.ToFullPath()), options)
+            files.ShouldIncludePredicate <- fun entry -> not entry.IsDirectory
+            // Apply the existing exclusions before descending into build outputs and fixture trees.
+            files.ShouldRecursePredicate <- fun entry -> not (isExcluded (relativePath (entry.ToFullPath()) + "/"))
+            files :> seq<string>
+
         directories
-        |> Seq.collect (fun directory -> Directory.EnumerateFiles(directory, "*", SearchOption.AllDirectories))
+        |> Seq.collect enumerate
         |> Seq.filter (fun path -> extensions |> List.exists (fun extension -> path.EndsWith(extension, StringComparison.OrdinalIgnoreCase)))
-        |> Seq.map (fun path -> Path.GetRelativePath(root, path).Replace('\\', '/'))
+        |> Seq.map relativePath
         |> Seq.filter (isExcluded >> not)
         |> Seq.sort
         |> Seq.toList
 
+    /// The same selection as `enumerateSourceFiles`, as nominal repository paths for `PathText`.
+    let enumeratePaths (root: string) (areas: string list) (extensions: string list) : RepoPath list =
+        enumerateSourceFiles root areas extensions |> List.map RepoPath.wrap
+
     let lineCount (path: string) : int =
-        let text = File.ReadAllText path
-        let mutable count = 0
+        let pieces = (File.ReadAllText path).Split([| '\n' |], StringSplitOptions.None)
 
-        for character in text do
-            if character = '\n' then
-                count <- count + 1
-
-        if text.Length > 0 && not (text.EndsWith('\n')) then
-            count + 1
+        if pieces.Length > 0 && String.IsNullOrEmpty(pieces.[pieces.Length - 1]) then
+            pieces.Length - 1
         else
-            count
+            pieces.Length
 
     /// The directory containing a path. Fails for a filesystem root, where `Path.GetDirectoryName` is null.
     let parentDirectory (path: string) : string =
         match Path.GetDirectoryName path with
         | null -> failwithf "no parent directory for %s" path
         | directory -> directory
+
+    /// Creates a directory readable and writable only by the current user (and SYSTEM on Windows), so
+    /// scratch exports and temp copies under a shared temp or artifacts root stay private.
+    let createPrivateDirectory (path: string) : unit =
+        Directory.CreateDirectory path |> ignore
+
+        if OperatingSystem.IsWindows() then
+            use identity = WindowsIdentity.GetCurrent()
+            let currentUser = identity.User
+            let systemSid = SecurityIdentifier(WellKnownSidType.LocalSystemSid, null)
+            let directorySecurity = DirectorySecurity()
+            directorySecurity.SetAccessRuleProtection(true, false)
+            let inheritance = InheritanceFlags.ContainerInherit ||| InheritanceFlags.ObjectInherit
+
+            for sid in [ currentUser; systemSid ] do
+                directorySecurity.AddAccessRule(
+                    FileSystemAccessRule(
+                        sid,
+                        FileSystemRights.FullControl,
+                        inheritance,
+                        PropagationFlags.None,
+                        AccessControlType.Allow
+                    )
+                )
+
+            FileSystemAclExtensions.SetAccessControl(DirectoryInfo(path), directorySecurity)
+        else
+            File.SetUnixFileMode(
+                path,
+                UnixFileMode.UserRead ||| UnixFileMode.UserWrite ||| UnixFileMode.UserExecute
+            )
 
     let gitLines (root: string) (arguments: string list) : string list =
         let result = Proc.runCaptureIn root "git" arguments
@@ -107,11 +149,17 @@ module Repo =
         |> List.tryHead
         |> Option.defaultValue "unknown"
 
-    let private lsFiles (root: string) (switches: string list) : string list =
-        let result = Proc.runCaptureIn root "git" ([ "ls-files"; "-z" ] @ switches)
+    let private lsFiles (root: string) (includeUntracked: bool) : string list =
+        let result =
+            if includeUntracked then
+                Proc.runCaptureIn root "git" [ "ls-files"; "-z"; "--cached"; "--others"; "--exclude-standard" ]
+            else
+                Proc.runCaptureIn root "git" [ "ls-files"; "-z" ]
 
         if result.ExitCode <> 0 then
-            failwithf "git ls-files %s failed (%d): %s" (String.Join(" ", switches)) result.ExitCode result.Stderr
+            failwithf "git ls-files failed (%d): %s" result.ExitCode result.Stderr
+        if result.Truncated then
+            failwith "git ls-files output was truncated"
 
         result.Stdout.Split('\000', StringSplitOptions.RemoveEmptyEntries)
         |> Array.map (fun path -> path.Replace('\\', '/'))
@@ -119,11 +167,10 @@ module Repo =
         |> Array.toList
 
     /// Tracked files as `git ls-files` reports them: repository-relative, forward slashes, sorted.
-    let trackedFiles (root: string) : string list = lsFiles root []
+    let trackedFiles (root: string) : string list = lsFiles root false
 
     /// What a commit would contain: the index plus untracked files that are not ignored.
-    let committableFiles (root: string) : string list =
-        lsFiles root [ "--cached"; "--others"; "--exclude-standard" ]
+    let committableFiles (root: string) : string list = lsFiles root true
 
     /// Every file below a tree as a forward-slash relative path; used by guard self-test fixtures so the
     /// same rule sees fixture paths without depending on git state.

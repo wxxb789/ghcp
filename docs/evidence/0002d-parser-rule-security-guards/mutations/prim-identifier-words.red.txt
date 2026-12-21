@@ -1,0 +1,7 @@
+commit: 728ffd14dd39bf4bf4148a3ac78c050573f9cd2f
+command: DOTNET_PROCESSOR_COUNT=2 dotnet fsi build.fsx self-test --filter secret-log-guard.fail-acronym-token --json artifacts/prim-mutation-cases.json
+mutation: .harness/ParsedText.fs:225
+-         (JsonNamingPolicy.SnakeCaseLower.ConvertName(name)).Split([| '_' |], StringSplitOptions.RemoveEmptyEntries)
++         (JsonNamingPolicy.CamelCase.ConvertName(name)).Split([| '_' |], StringSplitOptions.RemoveEmptyEntries)
+FAIL secret-log-guard.fail-acronym-token ()
+SELF-TEST: FAIL

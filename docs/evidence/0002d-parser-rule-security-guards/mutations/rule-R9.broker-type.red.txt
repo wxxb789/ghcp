@@ -1,0 +1,7 @@
+commit: 728ffd14dd39bf4bf4148a3ac78c050573f9cd2f
+command: dotnet fsi build.fsx self-test --filter platform-guard.fail-target-typed-broker
+mutation: .harness/analyzers/PlatformRules.fs:82
+-                         "R9.broker-type"
++                         "R9.broker-type-mutated"
+FAIL platform-guard.fail-target-typed-broker (expected src/Ghcp/Features/Probe/InteropAndBroker.cs:12: ["R9.broker-type"]; R9.broker-type-mutated src/Ghcp/Features/Probe/InteropAndBroker.cs:12 concrete token broker type 'WinRtM365TokenBroker' belongs in PlatformRegistration)
+SELF-TEST: FAIL

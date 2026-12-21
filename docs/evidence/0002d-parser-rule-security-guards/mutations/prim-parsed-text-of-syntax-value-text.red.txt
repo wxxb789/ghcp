@@ -1,0 +1,7 @@
+commit: 9cacab7ab9b9284a463000d0a5aa49abc3bf7afe
+command: dotnet fsi build.fsx self-test --filter prim.of-syntax-value-text
+mutation: .harness/analyzers/ParsedTextProducers.fs:12
+-         static member ofSyntaxValueText (token: SyntaxToken) : ParsedText = ParsedText.Unsafe.wrap token.ValueText
++         static member ofSyntaxValueText (token: SyntaxToken) : ParsedText = ParsedText.Unsafe.wrap ""
+FAIL prim.of-syntax-value-text (syntax token: ["TRUST.allowlist-missing"; "TRUST.allowlist-missing"]; symbol: ["R9.os-check-outside-platform"])
+SELF-TEST: FAIL

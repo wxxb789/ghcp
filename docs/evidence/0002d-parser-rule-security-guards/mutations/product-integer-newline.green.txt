@@ -1,0 +1,32 @@
+commit: 728ffd14dd39bf4bf4148a3ac78c050573f9cd2f
+command: CI=false NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1 TERM=dumb DOTNET_CLI_USE_MSBUILD_SERVER=0 MSBUILDDISABLENODEREUSE=1 UseSharedCompilation=false dotnet test --project tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-restore -- --treenode-filter "/*/Ghcp.CodecTests/IntegerArgumentsTests/*" --output detailed --show-test-results all --progress off
+restored: src/Ghcp/Features/GhcpConfiguration/IntegerArguments.cs:32
+Running tests from Q:\.tools\.temp\gpqeraiwfz\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed TryParseTrimsThenEnforcesRange(65536, 0, False) (60ms)
+  from Q:\.tools\.temp\gpqeraiwfz\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed TryParseTrimsThenEnforcesRange(0, 0, False) (58ms)
+  from Q:\.tools\.temp\gpqeraiwfz\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed DigitsOnlyMatchesRegexOracle (91ms)
+  from Q:\.tools\.temp\gpqeraiwfz\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed TryParseTrimsThenEnforcesRange(0x50, 0, False) (58ms)
+  from Q:\.tools\.temp\gpqeraiwfz\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed TryParseTrimsThenEnforcesRange( 8080 , 8080, True) (61ms)
+  from Q:\.tools\.temp\gpqeraiwfz\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed TryParseTrimsThenEnforcesRange(1
+, 1, True) (58ms)
+  from Q:\.tools\.temp\gpqeraiwfz\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed TryParseTrimsThenEnforcesRange(1, 1, True) (59ms)
+  from Q:\.tools\.temp\gpqeraiwfz\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed TryParseTrimsThenEnforcesRange(+80, 0, False) (59ms)
+  from Q:\.tools\.temp\gpqeraiwfz\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+Q:\.tools\.temp\gpqeraiwfz\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) passed [+8/x0/?0] (2s 319ms)
+
+  In process file artifacts produced:
+    - Q:\.tools\.temp\gpqeraiwfz\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
+
+Test run summary: Passed!
+  total: 8
+  failed: 0
+  succeeded: 8
+  skipped: 0
+  duration: 3s 810ms

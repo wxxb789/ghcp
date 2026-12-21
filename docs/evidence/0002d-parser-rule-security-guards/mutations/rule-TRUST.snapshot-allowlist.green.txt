@@ -1,0 +1,5 @@
+commit: 728ffd14dd39bf4bf4148a3ac78c050573f9cd2f
+command: dotnet fsi build.fsx self-test --filter trust-guard.fail-snapshot-if-header
+restored: .harness/analyzers/TrustRules.fs:152
+PASS trust-guard.fail-snapshot-if-header (tests/Ghcp.HostTests/Platform/TrustStoreSnapshot.cs:15: TRUST.snapshot-allowlist)
+SELF-TEST: PASS (1 cases)

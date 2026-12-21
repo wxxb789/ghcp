@@ -1,0 +1,29 @@
+<Project TreatAsLocalProperty="RuntimeIdentifier">
+  <Target Name="GhcpCaptureRidNeutralInputs">
+    <ItemGroup>
+      <_GhcpRestoreProjectReference Include="@(ProjectReference)" />
+      <_GhcpRestorePackageReference Include="@(PackageReference)" />
+      <_GhcpRestoreFrameworkReference Include="@(FrameworkReference)" />
+      <_GhcpRestorePackageVersion Include="@(PackageVersion)" />
+      <_GhcpRestoreGlobalPackageReference Include="@(GlobalPackageReference)" />
+      <_GhcpRestorePackageDownload Include="@(PackageDownload)" />
+    </ItemGroup>
+  </Target>
+
+  <!-- Compile assets always come from the portable TFM target. Use that same restored
+       target for the SDK task's runtime inputs when the project has no RID lock target.
+       Framework resolution, ResolveAssemblyReference and compiler targets keep the real RID. -->
+  <Target Name="GhcpSelectPortableAssets" BeforeTargets="ResolvePackageAssets">
+    <PropertyGroup>
+      <_GhcpRequestedRuntimeIdentifier>$(RuntimeIdentifier)</_GhcpRequestedRuntimeIdentifier>
+      <RuntimeIdentifier></RuntimeIdentifier>
+    </PropertyGroup>
+  </Target>
+
+  <Target Name="GhcpRestoreRuntimeIdentifier" AfterTargets="ResolvePackageAssets">
+    <PropertyGroup>
+      <RuntimeIdentifier>$(_GhcpRequestedRuntimeIdentifier)</RuntimeIdentifier>
+      <GhcpScanUsedPortableAssets>true</GhcpScanUsedPortableAssets>
+    </PropertyGroup>
+  </Target>
+</Project>

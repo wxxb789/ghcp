@@ -1,0 +1,153 @@
+commit: d3a7e760572044ffc9070ce94b651acf4b998e2b
+command: dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-restore -p:RestoreLockedMode=true -- --treenode-filter "/*/Ghcp.CodecTests/CopilotResponsesFrameTests/*" --output detailed --show-test-results all
+mutation: src/Ghcp/Features/CopilotResponsesWire/ResponsesFrameScanner.cs:48
+-             deletions = scan.Deletions;
++             deletions = default;
+Running tests from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-r5\r2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ResponseFixtureMatchesProduct(framing-cr-only) (24ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-r5\r2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ResponseFixtureMatchesProduct(terminal-failed-status) (129ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-r5\r2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed FormatFrameOmitsFalsyEventAndKeepsCarriageReturn (100ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-r5\r2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ResponseFixtureMatchesProduct(terminal-failed-event-no-error) (129ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-r5\r2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ResponseFixtureMatchesProduct(stream-json-body) (115ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-r5\r2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed FormatFrameSplitsMultilineAndTrailingNewline (100ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-r5\r2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ResponseFixtureMatchesProduct(terminal-completed-with-error) (129ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-r5\r2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ResponseFixtureMatchesProduct(nonstream-json-whitespace) (120ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-r5\r2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed FormatFrameKeepsEmptyIdAndNulBytes (100ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-r5\r2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed FixtureSetIsCompleteAndCoversProtocolEdges (123ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-r5\r2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ResponseFixtureMatchesProduct(terminal-completed) (143ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-r5\r2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ResponseFixtureMatchesProduct(identity-seed-and-item-id-same-frame) (79ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-r5\r2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ResponseFixtureMatchesProduct(identity-presseed-delta-untouched) (62ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-r5\r2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ResponseFixtureMatchesProduct(framing-basic) (41ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-r5\r2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ResponseFixtureMatchesProduct(identity-response-drift) (68ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-r5\r2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ResponseFixtureMatchesProduct(nonstream-failed-status) (46ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-r5\r2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ResponseFixtureMatchesProduct(framing-id-bare) (22ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-r5\r2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ResponseFixtureMatchesProduct(identity-readded-item) (66ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-r5\r2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ResponseFixtureMatchesProduct(framing-done) (20ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-r5\r2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ResponseFixtureMatchesProduct(framing-empty-event) (21ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-r5\r2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ResponseFixtureMatchesProduct(nonstream-201) (43ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-r5\r2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ResponseFixtureMatchesProduct(framing-dataless-event) (19ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-r5\r2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ResponseFixtureMatchesProduct(framing-crlf) (17ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-r5\r2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ResponseFixtureMatchesProduct(identity-sequence-number) (36ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-r5\r2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ResponseFixtureMatchesProduct(identity-unmutated-raw-bytes) (39ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-r5\r2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ResponseFixtureMatchesProduct(nonstream-json) (39ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-r5\r2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ResponseFixtureMatchesProduct(nonstream-error-truthy) (36ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-r5\r2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ResponseFixtureMatchesProduct(nonstream-nonjson) (51ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-r5\r2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ResponseFixtureMatchesProduct(nonstream-sse-body) (26ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-r5\r2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ResponseFixtureMatchesProduct(stream-eof-no-terminal) (128ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-r5\r2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ResponseFixtureMatchesProduct(terminal-incomplete) (147ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-r5\r2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ResponseFixtureMatchesProduct(framing-id) (3ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-r5\r2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ResponseFixtureMatchesProduct(framing-unterminated) (3ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-r5\r2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ResponseFixtureMatchesProduct(framing-two-space) (3ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-r5\r2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ResponseFixtureMatchesProduct(framing-id-zero) (4ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-r5\r2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ResponseFixtureMatchesProduct(framing-number) (3ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-r5\r2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ResponseFixtureMatchesProduct(framing-nonjson) (4ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-r5\r2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ResponseFixtureMatchesProduct(framing-id-empty) (4ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-r5\r2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ResponseFixtureMatchesProduct(identity-empty-seed) (4ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-r5\r2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ResponseFixtureMatchesProduct(framing-space-id-tab) (4ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-r5\r2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ResponseFixtureMatchesProduct(identity-done-seed-drift) (4ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-r5\r2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ResponseFixtureMatchesProduct(framing-multiline) (5ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-r5\r2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ResponseFixtureMatchesProduct(framing-no-carry-over) (3ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-r5\r2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ResponseFixtureMatchesProduct(identity-no-event-does-not-seed) (4ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-r5\r2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ResponseFixtureMatchesProduct(identity-item-added-drift) (14ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-r5\r2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ProductionPipelineReplacesInvalidUtf8AndStabilizesId (17ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-r5\r2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ResponseFixtureMatchesProduct(framing-id-nul) (22ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-r5\r2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ResponseFixtureMatchesProduct(framing-retry-comment) (28ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-r5\r2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+failed ProductionPipelineWritesMultilineSpanEditsAndObservesTerminalError (39ms)
+  [Test Failure] AssertionException: Expected to be true, because event: response.created
+data: {"type":"response.created","response":{"id":"resp_A"}}
+
+data: {"type":"response.output_text.delta","t\u0079pe":"response.failed",
+data: "response":{"id":"superseded","status":"completed","error":false
+data: },"resp\u006fnse":{"id":"resp_A","status":"completed","error":false,"err\u006fr":[{"detail":"older","detail":"bad"}]}}
+but found False
+
+at Assert.That(text.EndsWith(ExpectedSecond, StringComparison.Ordinal)).IsTrue().Because("event: response.created
+data: {"type":"response.created","response":{"id":"resp_A"}}
+
+data: {"type":"response.output_text.delta","t\u0079pe":"response.failed",
+data: "response":{"id":"superseded","status":"completed","error":false
+data: },"resp\u006fnse":{"id":"resp_A","status":"completed","error":false,"err\u006fr":[{"detail":"older","detail":"bad"}]}}
+
+")
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-r5\r2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be true, because event: response.created
+  data: {"type":"response.created","response":{"id":"resp_A"}}
+  
+  data: {"type":"response.output_text.delta","t\u0079pe":"response.failed",
+  data: "response":{"id":"superseded","status":"completed","error":false
+  data: },"resp\u006fnse":{"id":"resp_A","status":"completed","error":false,"err\u006fr":[{"detail":"older","detail":"bad"}]}}
+  but found False
+  
+  at Assert.That(text.EndsWith(ExpectedSecond, StringComparison.Ordinal)).IsTrue().Because("event: response.created
+  data: {"type":"response.created","response":{"id":"resp_A"}}
+  
+  data: {"type":"response.output_text.delta","t\u0079pe":"response.failed",
+  data: "response":{"id":"superseded","status":"completed","error":false
+  data: },"resp\u006fnse":{"id":"resp_A","status":"completed","error":false,"err\u006fr":[{"detail":"older","detail":"bad"}]}}
+  
+  ")
+    at Ghcp.CodecTests.CopilotResponsesFrameTests.ProductionPipelineWritesMultilineSpanEditsAndObservesTerminalError(CancellationToken ct) in Q:\.tools\.temp\tmp.zWFT9tilEd\m8-r5\r2\tests\Ghcp.CodecTests\CopilotResponsesFrameTests.cs:286
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+passed WriteFrameMatchesFormatFrameForSseFixtures (424ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-r5\r2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+Q:\.tools\.temp\tmp.zWFT9tilEd\m8-r5\r2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) failed with 1 error(s) [+49/x1/?0] (2s 186ms)
+Exit code: 2
+
+  In process file artifacts produced:
+    - Q:\.tools\.temp\tmp.zWFT9tilEd\m8-r5\r2\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
+
+Test run summary: Failed!
+  total: 50
+  failed: 1
+  succeeded: 49
+  skipped: 0
+  duration: 4s 395ms
+Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes

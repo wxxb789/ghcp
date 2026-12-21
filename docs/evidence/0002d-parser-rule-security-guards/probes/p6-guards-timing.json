@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "command": "gh run view <run> --json headSha,conclusion,event,jobs,url",
+  "baseline": {
+    "run": 50319203918,
+    "commit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+    "url": "https://github.com/wxxb789/ghcp/actions/runs/50319203918",
+    "job": 155217261367,
+    "conclusion": "success",
+    "startedAt": "2026-12-18T14:48:20Z",
+    "completedAt": "2026-12-18T14:48:51Z",
+    "seconds": 31
+  },
+  "previousHead": {
+    "run": 50730801726,
+    "commit": "40199f239aa238df900e786235b41cb3a455290e",
+    "url": "https://github.com/wxxb789/ghcp/actions/runs/50730801726",
+    "job": 156543997360,
+    "conclusion": "success",
+    "startedAt": "2026-12-21T04:49:55Z",
+    "completedAt": "2026-12-21T04:55:11Z",
+    "seconds": 316
+  },
+  "capSeconds": 391,
+  "previousHeadWithinCap": true,
+  "pinnedHead": {
+    "run": 50732441698,
+    "commit": "728ffd14dd39bf4bf4148a3ac78c050573f9cd2f",
+    "url": "https://github.com/wxxb789/ghcp/actions/runs/50732441698",
+    "job": 156549225589,
+    "conclusion": "success",
+    "startedAt": "2026-12-21T05:04:23Z",
+    "completedAt": "2026-12-21T05:10:08Z",
+    "seconds": 345
+  },
+  "pinnedHeadWithinCap": true
+}

@@ -39,8 +39,9 @@ module SelfTestEvidence =
         EvidenceGuard.scan root |> List.map (fun finding -> finding.Rule) |> List.sort
 
     let private evidence name expected action =
-        let actual = temporary action
-        "evidence-guard." + name, actual = List.sort expected, sprintf "expected %A; got %A" expected actual
+        "evidence-guard." + name, List.distinct expected, lazy (
+            let actual = temporary action
+            actual = List.sort expected, sprintf "expected %A; got %A" expected actual)
 
     let private head = "## Mutation proofs\n\n"
     let private table =
@@ -82,8 +83,10 @@ module SelfTestEvidence =
         greenText |> Option.iter (write root (logPath "one" "green"))
     let private rule name expected document redText greenText =
         evidence name expected (fun root -> setup root document redText greenText; scan root)
-    let private editRed name ruleId (old: string) (replacement: string) =
-        rule name [ ruleId ] doc (Some(redLog.Replace(old, replacement))) (Some greenLog)
+    let private editRed name ruleId (old: string) (replacement: unit -> string) =
+        evidence name [ ruleId ] (fun root ->
+            setup root doc (Some(redLog.Replace(old, replacement ()))) (Some greenLog)
+            scan root)
     let private editGreen name ruleId (old: string) (replacement: string) =
         rule name [ ruleId ] doc (Some redLog) (Some(greenLog.Replace(old, replacement)))
     let private tunitCase name expected cite redOutput greenOutput =
@@ -119,6 +122,22 @@ module SelfTestEvidence =
                   (link "one" "red") (link "one" "green") "red")
               (Some(red spec "let one = 1" "let one = 9" "FAIL fixture.one\nFAIL fixture.two\nSELF-TEST: FAIL\n"))
               (Some(green spec "PASS fixture.one\nPASS fixture.two\nSELF-TEST: PASS (2 cases)\n"))
+          let caseName = "bypass.egress-guard/fail-single-quote-tunit"
+          rule "harness-case-grammar-qualified" []
+              (head + table + row "one" spec ("harness:" + caseName) (link "one" "red") (link "one" "green") "red")
+              (Some(red spec "let one = 1" "let one = 9" (sprintf "FAIL %s\tfixture diagnostic\n%s" caseName harnessFail)))
+              (Some(green spec (sprintf "PASS %s\n%s" caseName harnessPass)))
+          "evidence-guard.harness-case-grammar-invalid", [], lazy (
+              let malformed = [ "foo//bar"; "/foo"; "foo/"; "foo/../bar" ]
+              let acceptedCites =
+                  malformed |> List.filter (fun name -> (EvidenceLog.parseCite ("harness:" + name)).Valid)
+              let acceptedResults =
+                  [| for name in malformed do
+                         yield "FAIL " + name + " fixture diagnostic"
+                         yield "PASS " + name |]
+                  |> EvidenceLog.harnessResults
+              acceptedCites.IsEmpty && acceptedResults.IsEmpty,
+              sprintf "accepted malformed cites %A; accepted malformed results %A" acceptedCites acceptedResults)
           rule "fail-log-missing-green" [ "MUT.log-missing" ] doc (Some redLog) None
           notRun "fail-not-run-cites-log" (link "one" "red") "not run" "not run"
           notRun "fail-not-run-invalid-result" "not run" "not run" "pending"
@@ -143,10 +162,10 @@ module SelfTestEvidence =
               scan root) ]
 
     let private logCases () =
-        let format name old next = editRed name "MUT.format" old next
-        let change name old next = editRed name "MUT.single-change" old next
+        let format name old next = editRed name "MUT.format" old (fun () -> next)
+        let change name old next = editRed name "MUT.single-change" old (fun () -> next)
         let mismatch name old next = editGreen name "MUT.header-mismatch" old next
-        let size name extra = editRed name "MUT.size" failing (failing + extra)
+        let size name extra = editRed name "MUT.size" failing (fun () -> failing + extra ())
         let multiTunit = tunit + " ; " + tunit
         let mixed = tunit + " ; " + command
         let mixedFailed =
@@ -176,13 +195,13 @@ module SelfTestEvidence =
           mismatch "fail-header-mismatch-sha" sha (String.replicate 40 "2")
           mismatch "fail-header-mismatch-command" command (command + " --filter case")
           mismatch "fail-header-mismatch-restored" spec (path + ":2")
-          size "fail-size-line-limit" (String.replicate 600 "\n")
-          size "fail-size-byte-limit" (String.replicate 65536 "x" + "\n")
-          editRed "fail-red-not-failed-harness" "MUT.red-not-failed" failing "FAIL fixture.other\n"
+          size "fail-size-line-limit" (fun () -> String.replicate 600 "\n")
+          size "fail-size-byte-limit" (fun () -> String.replicate 65536 "x" + "\n")
+          editRed "fail-red-not-failed-harness" "MUT.red-not-failed" failing (fun () -> "FAIL fixture.other\n")
           editGreen "fail-green-not-passed-harness" "MUT.green-not-passed" passing "PASS fixture.other\n"
-          editRed "fail-red-contradictory" "MUT.red-not-failed" failing (failing + passing)
-          editRed "fail-red-indented" "MUT.red-not-failed" failing ("FAIL fixture.other\n  \u001b[31m" + failing)
-          editRed "fail-red-duplicate-status" "MUT.red-not-failed" failing (failing + failing)
+          editRed "fail-red-contradictory" "MUT.red-not-failed" failing (fun () -> failing + passing)
+          editRed "fail-red-indented" "MUT.red-not-failed" failing (fun () -> "FAIL fixture.other\n  \u001b[31m" + failing)
+          editRed "fail-red-duplicate-status" "MUT.red-not-failed" failing (fun () -> failing + failing)
           editGreen "fail-green-indented-harness" "MUT.green-not-passed" passing ("  " + passing)
           tunitCase "fail-green-contradictory" [ "MUT.green-not-passed" ] "Ns.Class.Method"
               ("failed Method (1ms)\n" + tunitFailed)
@@ -229,7 +248,7 @@ module SelfTestEvidence =
           tunitCase "fail-partial-summary" [ "MUT.green-not-passed" ] "Ns.Class.Method"
               ("failed Method (1ms)\n  [Test Failure] boom\n    at Ns.Class.Method() in C:\\src\\Fixture.cs:1\n" + tunitFailed)
               "passed Method (1ms)\nTest run summary: Passed!\n  total: 1\n  failed: 0\n"
-          editRed "fail-missing-selftest" "MUT.red-not-failed" harnessFail ""
+          editRed "fail-missing-selftest" "MUT.red-not-failed" harnessFail (fun () -> "")
           rule "fail-multirun-hidden-run" [ "MUT.green-not-passed" ]
               (head + table + row "one" spec "Ns.Class.Method" (link "one" "red") (link "one" "green") "red")
               (Some((red spec "let one = 1" "let one = 9"
@@ -385,14 +404,12 @@ module SelfTestEvidence =
               write root (logPath "two" "red") ((red (path + ":2") "let two = 2" "let replacement = 8" redOut).Replace(command, tunit))
               write root (logPath "two" "green") ((green (path + ":2") greenOut).Replace(command, tunit))
               scan root)
-          let case, passed, detail =
+          "evidence-guard.shared-signature", [], lazy (
               temporary (fun root ->
                   pair root groupFirstLog groupFirstLog true false
                   let rules = scan root
                   let entries = (EvidenceGuard.summary root).Split("; ") |> Array.filter (fun value -> value.StartsWith("INFO shared-signature "))
-                  "evidence-guard.shared-signature", rules = [] && entries = [| "INFO shared-signature one, two" |],
-                  sprintf "rules %A; INFO %A" rules entries)
-          case, passed, detail ]
+                  rules = [] && entries = [| "INFO shared-signature one, two" |], sprintf "rules %A; INFO %A" rules entries)) ]
 
     let private legacyCases () =
         let tryEntry name expected entry atBase title atHead =
@@ -421,7 +438,7 @@ module SelfTestEvidence =
                 for filename, id in all do
                     write root ("docs/evidence/" + filename) "# Pre-format evidence\n"
                     let stem = Path.GetFileNameWithoutExtension filename
-                    write root ("goals/" + filename) "Status: Done\n"
+                    write root ("goals/" + filename) "# Fixture goal\n\nStatus: Done\n"
                     commit root (sprintf "feat: Goal %s fixture (#1)" id) |> ignore
                     File.AppendAllText(Path.Combine(root, ".harness/evidence-frozen.txt"), stem + "\n")
                 write root "docs/evidence/m365-auth-aot-spike.md" "# Legacy spike\n"
@@ -474,16 +491,17 @@ module SelfTestEvidence =
           bootstrapLegacyWith "fail-legacy-bootstrap-0004-reason" [ "MUT.legacy-entry" ] true (fun _ -> "fixture") id
           evidence "lowercase-goal-not-merged" [] (fun root ->
               write root legacy "# closed\n"
-              write root "goals/0042-x.md" "Status: Ready\n"
+              write root "goals/0042-x.md" "# Fixture goal\n\nStatus: Ready\n"
               write root "docs/design.md" "# design\n\n| Goal | Status |\n|---|---|\n| [0042](../goals/0042-x.md) | Ready |\n"
               init root
               let head = commit root "feat: goal 0042 x (#9)"
               Environment.SetEnvironmentVariable("GHCP_EVIDENCE_BASE", head)
               scan root)
           evidence "fail-lifecycle-case" [ "MUT.lifecycle" ] (fun root ->
-              write root "goals/0042-x.md" "Status: done (note)\n"
+              write root "goals/0042-x.md" "# Fixture goal\n\nStatus: done (note)\n"
               scan root)
           evidence "fail-lifecycle-table-case" [ "MUT.lifecycle" ] (fun root ->
+              write root "goals/0042-x.md" "# Fixture goal\n\nStatus: Ready\n"
               write root "docs/design.md" "| Goal | Status |\n|---|---|\n| [42](../goals/0042-x.md) | done |\n"
               scan root)
           evidence "fail-base-unrelated-history" [ "MUT.base-unresolved" ] (fun root ->
@@ -498,20 +516,21 @@ module SelfTestEvidence =
 
     let private workflowCases root =
         let path = ".github/workflows/ci.yml"
-        let fixture = File.ReadAllText(Path.Combine(root, ".harness/fixtures/workflow-guard/pass", path)).Replace("\r\n", "\n")
+        let fixture = lazy (File.ReadAllText(Path.Combine(root, ".harness/fixtures/workflow-guard/pass", path)).Replace("\r\n", "\n"))
         let check name (before: string) (after: string) =
-            temporary (fun tree ->
-                write tree path (fixture.Replace(before, after))
-                let pin = ".harness/dotnet10-sdk.txt"
-                write tree pin (File.ReadAllText(Path.Combine(root, ".harness/fixtures/workflow-guard/pass", pin)))
-                let rules = WorkflowGuard.scan tree |> List.map (fun item -> item.Rule)
-                "workflow-guard." + name, rules = [ "WF.guards-full-history" ], sprintf "%A" rules)
+            "workflow-guard." + name, [ "WF.guards-full-history" ], lazy (
+                temporary (fun tree ->
+                    write tree path (fixture.Value.Replace(before, after))
+                    let pin = ".harness/dotnet10-sdk.txt"
+                    write tree pin (File.ReadAllText(Path.Combine(root, ".harness/fixtures/workflow-guard/pass", pin)))
+                    let rules = WorkflowGuard.scan tree |> List.map (fun item -> item.Rule)
+                    rules = [ "WF.guards-full-history" ], sprintf "%A" rules))
         [ check "fail-evidence-base-split" "origin/main\" >> \"$GITHUB_ENV\"\n          fi"
               "fallback\" >> \"$GITHUB_ENV\"\n          fi\n      - run: echo origin/main"
           check "fail-evidence-base-interpolated" "\"$REF\"" "\"${{ github.ref }}\"" ]
 
     let private evidenceBaseCases () =
-        let envCase =
+        [ "evidence-base.env-wins", [], lazy (
             temporary (fun root ->
                 write root "README.md" "fixture\n"
                 init root
@@ -521,10 +540,9 @@ module SelfTestEvidence =
                 git root [ "update-ref"; "refs/remotes/origin/main"; second ] |> ignore
                 Environment.SetEnvironmentVariable("GHCP_EVIDENCE_BASE", first)
                 let baseInfo = EvidenceLifecycle.resolveBase root
-                ("evidence-base.env-wins",
-                 baseInfo.BaseCommit = Some first && baseInfo.MergeBase = Some first && baseInfo.Source = "env" && not baseInfo.Unresolved,
-                 sprintf "base=%A" baseInfo))
-        let warnCase =
+                baseInfo.BaseCommit = Some first && baseInfo.MergeBase = Some first && baseInfo.Source = "env" && not baseInfo.Unresolved,
+                sprintf "base=%A" baseInfo))
+          "evidence-base.unset-warn", [], lazy (
             temporary (fun root ->
                 write root "README.md" "fixture\n"
                 init root
@@ -534,17 +552,14 @@ module SelfTestEvidence =
                 let frozen, _ = EvidenceLifecycle.frozenFor root baseInfo
                 let summary = EvidenceGuard.summary root
                 let rules = scan root
-                ("evidence-base.unset-warn",
-                 baseInfo.Unresolved && baseInfo.MergeBase.IsNone && frozen.IsEmpty
-                 && summary.Contains("WARN evidence base unresolved; nothing frozen", StringComparison.Ordinal)
-                 && rules.IsEmpty,
-                 summary))
-        [ envCase; warnCase ]
+                baseInfo.Unresolved && baseInfo.MergeBase.IsNone && frozen.IsEmpty
+                && summary.Contains("WARN evidence base unresolved; nothing frozen", StringComparison.Ordinal)
+                && rules.IsEmpty, summary)) ]
 
     let cases root =
         rowCases () @ logCases () @ signatureCases () @ legacyCases () @ workflowCases root @ evidenceBaseCases ()
 
-    let provesPass (name, _, _) =
+    let provesPass name =
         List.contains name
             [ "evidence-guard.canonical-link"; "evidence-guard.distinct-assertions"
               "evidence-guard.shared-signature"; "evidence-guard.legacy-admitted"

@@ -1,0 +1,7 @@
+commit: 9cacab7ab9b9284a463000d0a5aa49abc3bf7afe
+command: dotnet fsi build.fsx self-test --filter bypass.lockfile-guard/fail-nowarn-indirection
+mutation: .harness/LockfileGuard.fs:317
+-               yield emit path "LOCK.il-nowarn" ("evaluated properties suppress IL2/IL3 AOT warnings: " + String.Join("; ", hits))
++               yield! []
+FAIL bypass.lockfile-guard/fail-nowarn-indirection ()
+SELF-TEST: FAIL

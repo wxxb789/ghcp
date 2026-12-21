@@ -1,0 +1,7 @@
+commit: 728ffd14dd39bf4bf4148a3ac78c050573f9cd2f
+command: CI=false NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 DOTNET_PROCESSOR_COUNT=2 MSBUILDDISABLENODEREUSE=1 HTTP_PROXY=http://127.0.0.1:1 HTTPS_PROXY=http://127.0.0.1:1 ALL_PROXY=http://127.0.0.1:1 NO_PROXY='' dotnet fsi build.fsx self-test --filter lockfile-guard.pass-nowarn-sdk-il2121 --json .git-rule-mutation-result.json
+mutation: .harness/LockfileGuard.fs:242
+-                    && ParsedText.equals (Map.find "_TrimmerShowRedundantSuppressions" comparison, RuleTable.trueValue, StringComparison.OrdinalIgnoreCase) then prior
++                    && ParsedText.equals (Map.find "_TrimmerShowRedundantSuppressions" comparison, RuleTable.trueValue, StringComparison.OrdinalIgnoreCase) then noWarn
+FAIL lockfile-guard.pass-nowarn-sdk-il2121 (LOCK.il-nowarn)
+SELF-TEST: FAIL

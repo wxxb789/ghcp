@@ -1,0 +1,11 @@
+{
+  "model": "gpt-4.1",
+  "input": [
+    {
+      "type": "message",
+      "role": "developer",
+      "content": "hi"
+    }
+  ],
+  "store": false
+}

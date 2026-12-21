@@ -1,0 +1,5 @@
+<Project>
+  <PropertyGroup>
+    <NoWarn>$(NoWarn);IL2121</NoWarn>
+  </PropertyGroup>
+</Project>

@@ -1,0 +1,45 @@
+commit: d9eb37e9640f6063aa9a0b81c932377fcc78fa72
+command: dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-restore -p:RestoreLockedMode=true -- --treenode-filter "/*/Ghcp.CodecTests/ResponsesToolNormalizeTests/*" --output detailed --show-test-results all
+restored: src/Ghcp/Kernel/JsonRewrite/JsonRewriteResponsesProducers.cs:64
+Running tests from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed PropertiesNamedTitleAndIdAreKeptWithInnerValuesStripped (251ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ApplyPatchToolChoiceStaysCustomWhileToolBecomesFunction (253ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed StreamingAndDomPathsProduceCanonicalEqualToolOutput (267ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ParametersNullStaysNullAndProducesNoOp (255ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed AllThirteenAnnotationsRemovedRecursively (253ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ApplyPatchShimOffLeavesCustomToolUntouched (251ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed UnchangedFunctionToolAddsNoToolOp (240ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed OtherCustomAndBuiltInToolsPassUntouched (253ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed StrictNullIsOmittedAndTrueFalseAbsentKept (251ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ScopedContainersKeepMemberNamesAndDoNotDescendEnumConst (253ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ApplyPatchShimOnReplacesCustomToolExactly (252ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed OtherKeysDescendAsSchemasAndArraysRecurse (252ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed MultipleToolsNormalizeInOrderAndCountEachEffectClass (239ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed FunctionToolWithStrictTrueAndChangedParametersKeepsStrict (259ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ToolNormalizationOpCountIsConstantAndBothEnginesPreserveToolIndices (397ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) passed [+15/x0/?0] (1s 906ms)
+
+  In process file artifacts produced:
+    - Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w3\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
+
+Test run summary: Passed!
+  total: 15
+  failed: 0
+  succeeded: 15
+  skipped: 0
+  duration: 3s 313ms

@@ -1,0 +1,940 @@
+{
+  "schema": 1,
+  "probe": "P9: compiler diagnostic spelling",
+  "commit": "728ffd14dd39bf4bf4148a3ac78c050573f9cd2f",
+  "hostRid": "win-x64",
+  "sdk": "11.0.101",
+  "targetRid": "win-x64",
+  "compilerTools": {
+    "ilc": "C:\\Users\\lhan\\.nuget\\packages\\runtime.win-x64.microsoft.dotnet.ilcompiler\\11.0.1\\tools\\ilc.exe",
+    "illink": "C:\\Users\\lhan\\.nuget\\packages\\microsoft.net.illink.tasks\\11.0.1\\tools\\net\\illink.dll",
+    "versionCapture": "p9-compiler-versions.log",
+    "packageVersion": "11.0.1"
+  },
+  "source": {
+    "project": "<Project Sdk=\"Microsoft.NET.Sdk\">\n  <PropertyGroup>\n    <OutputType>Exe</OutputType>\n    <TargetFramework>net11.0</TargetFramework>\n    <SelfContained>true</SelfContained>\n    <EnableTrimAnalyzer>false</EnableTrimAnalyzer>\n    <EnableAotAnalyzer>false</EnableAotAnalyzer>\n    <EnableSingleFileAnalyzer>false</EnableSingleFileAnalyzer>\n    <NoWarn Condition=\"'$(ProbeNoWarn)' != ''\">$(NoWarn);$(ProbeNoWarn)</NoWarn>\n  </PropertyGroup>\n</Project>\n",
+    "program": "using System;\nusing System.Diagnostics.CodeAnalysis;\n\ninternal static class Program\n{\n    private static void Main(string[] args)\n    {\n        Primary();\n        Console.WriteLine(Type.GetType(args[0]));\n    }\n\n    [RequiresUnreferencedCode(\"P9 synthetic primary IL2026.\")]\n    private static void Primary() => Console.WriteLine(\"unexecuted synthetic method\");\n}\n",
+    "assemblySha256": "fdb6fe9eb2ee09f1ffb1eeee45518eaa74f081f3df3e0c91501f642164a9d7d6",
+    "assemblyBuiltDuring": "p9-illink-lower.log",
+    "sameUnlinkedAssemblyForAllDirectRuns": true
+  },
+  "results": {
+    "ilc": {
+      "noSuppressionControlValidated": true,
+      "rows": [
+        {
+          "case": "control",
+          "spelling": null,
+          "exit": 0,
+          "capture": "p9-direct-ilc-control.log",
+          "outputFile": {
+            "path": "Probe.obj",
+            "size": 11503825,
+            "sha256": "35d1fda6b38c948553b5627fb791c8645880379321a1ff207d914de4bdb012d5"
+          },
+          "primaryIl2026Observed": true,
+          "independentIl2057Observed": true,
+          "diagnostics": [
+            {
+              "id": "IL2026",
+              "level": "warning",
+              "raw": "Q:\\.tools\\.temp\\g2-kgagukow\\sp-illink-lower\\Program.cs(8): Trim analysis warning IL2026: Program.Main(String[]): Using member 'Program.Primary()' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. P9 synthetic primary IL2026."
+            },
+            {
+              "id": "IL2057",
+              "level": "warning",
+              "raw": "Q:\\.tools\\.temp\\g2-kgagukow\\sp-illink-lower\\Program.cs(9): Trim analysis warning IL2057: Program.Main(String[]): Unrecognized value passed to the parameter 'typeName' of method 'System.Type.GetType(String)'. It's not possible to guarantee the availability of the target type."
+            },
+            {
+              "id": "IL2026",
+              "level": "warning",
+              "raw": "/_/src/runtime/src/libraries/System.Private.CoreLib/src/System/StartupHookProvider.cs(65): Trim analysis warning IL2026: System.StartupHookProvider.ProcessStartupHooks(String): Using member 'System.StartupHookProvider.CallStartupHook(StartupHookProvider.StartupHookNameOrPath)' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. The StartupHookSupport feature switch has been enabled for this app which is being trimmed. Startup hook code is not observable by the trimmer and so required assemblies, types and members may be removed."
+            },
+            {
+              "id": "IL2026",
+              "level": "warning",
+              "raw": "/_/src/runtime/src/libraries/System.Private.CoreLib/src/System/Resources/ManifestBasedResourceGroveler.cs(228): Trim analysis warning IL2026: System.Resources.ManifestBasedResourceGroveler.CreateResourceSet(Stream,Assembly): Using member 'System.Resources.ManifestBasedResourceGroveler.InternalGetResourceSetFromSerializedData(Stream,String,String,ResourceManager.ResourceManagerMediator)' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. The CustomResourceTypesSupport feature switch has been enabled for this app which is being trimmed. Custom readers as well as custom objects on the resources file are not observable by the trimmer and so required assemblies, types and members may be removed."
+            },
+            {
+              "id": "IL3050",
+              "level": "warning",
+              "raw": "ILC: AOT analysis warning IL3050: System.Resources.ResourceReader.Deserialize(Object,Stream): Using member 'System.Runtime.Serialization.Formatters.Binary.BinaryFormatter.Deserialize(Stream)' which has 'RequiresDynamicCodeAttribute' can break functionality when AOT compiling. BinaryFormatter serialization uses dynamic code generation, the type of objects being processed cannot be statically discovered."
+            }
+          ]
+        },
+        {
+          "case": "upper",
+          "spelling": "IL2026",
+          "exit": 0,
+          "capture": "p9-direct-ilc-upper.log",
+          "outputFile": {
+            "path": "Probe.obj",
+            "size": 11503825,
+            "sha256": "35d1fda6b38c948553b5627fb791c8645880379321a1ff207d914de4bdb012d5"
+          },
+          "primaryIl2026Observed": false,
+          "independentIl2057Observed": true,
+          "diagnostics": [
+            {
+              "id": "IL2057",
+              "level": "warning",
+              "raw": "Q:\\.tools\\.temp\\g2-kgagukow\\sp-illink-lower\\Program.cs(9): Trim analysis warning IL2057: Program.Main(String[]): Unrecognized value passed to the parameter 'typeName' of method 'System.Type.GetType(String)'. It's not possible to guarantee the availability of the target type."
+            },
+            {
+              "id": "IL3050",
+              "level": "warning",
+              "raw": "ILC: AOT analysis warning IL3050: System.Resources.ResourceReader.Deserialize(Object,Stream): Using member 'System.Runtime.Serialization.Formatters.Binary.BinaryFormatter.Deserialize(Stream)' which has 'RequiresDynamicCodeAttribute' can break functionality when AOT compiling. BinaryFormatter serialization uses dynamic code generation, the type of objects being processed cannot be statically discovered."
+            }
+          ],
+          "honoursSpelling": true
+        },
+        {
+          "case": "lower",
+          "spelling": "il2026",
+          "exit": 0,
+          "capture": "p9-direct-ilc-lower.log",
+          "outputFile": {
+            "path": "Probe.obj",
+            "size": 11503825,
+            "sha256": "35d1fda6b38c948553b5627fb791c8645880379321a1ff207d914de4bdb012d5"
+          },
+          "primaryIl2026Observed": true,
+          "independentIl2057Observed": true,
+          "diagnostics": [
+            {
+              "id": "IL2026",
+              "level": "warning",
+              "raw": "Q:\\.tools\\.temp\\g2-kgagukow\\sp-illink-lower\\Program.cs(8): Trim analysis warning IL2026: Program.Main(String[]): Using member 'Program.Primary()' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. P9 synthetic primary IL2026."
+            },
+            {
+              "id": "IL2057",
+              "level": "warning",
+              "raw": "Q:\\.tools\\.temp\\g2-kgagukow\\sp-illink-lower\\Program.cs(9): Trim analysis warning IL2057: Program.Main(String[]): Unrecognized value passed to the parameter 'typeName' of method 'System.Type.GetType(String)'. It's not possible to guarantee the availability of the target type."
+            },
+            {
+              "id": "IL2026",
+              "level": "warning",
+              "raw": "/_/src/runtime/src/libraries/System.Private.CoreLib/src/System/StartupHookProvider.cs(65): Trim analysis warning IL2026: System.StartupHookProvider.ProcessStartupHooks(String): Using member 'System.StartupHookProvider.CallStartupHook(StartupHookProvider.StartupHookNameOrPath)' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. The StartupHookSupport feature switch has been enabled for this app which is being trimmed. Startup hook code is not observable by the trimmer and so required assemblies, types and members may be removed."
+            },
+            {
+              "id": "IL2026",
+              "level": "warning",
+              "raw": "/_/src/runtime/src/libraries/System.Private.CoreLib/src/System/Resources/ManifestBasedResourceGroveler.cs(228): Trim analysis warning IL2026: System.Resources.ManifestBasedResourceGroveler.CreateResourceSet(Stream,Assembly): Using member 'System.Resources.ManifestBasedResourceGroveler.InternalGetResourceSetFromSerializedData(Stream,String,String,ResourceManager.ResourceManagerMediator)' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. The CustomResourceTypesSupport feature switch has been enabled for this app which is being trimmed. Custom readers as well as custom objects on the resources file are not observable by the trimmer and so required assemblies, types and members may be removed."
+            },
+            {
+              "id": "IL3050",
+              "level": "warning",
+              "raw": "ILC: AOT analysis warning IL3050: System.Resources.ResourceReader.Deserialize(Object,Stream): Using member 'System.Runtime.Serialization.Formatters.Binary.BinaryFormatter.Deserialize(Stream)' which has 'RequiresDynamicCodeAttribute' can break functionality when AOT compiling. BinaryFormatter serialization uses dynamic code generation, the type of objects being processed cannot be statically discovered."
+            }
+          ],
+          "honoursSpelling": false
+        },
+        {
+          "case": "bare",
+          "spelling": "2026",
+          "exit": 0,
+          "capture": "p9-direct-ilc-bare.log",
+          "outputFile": {
+            "path": "Probe.obj",
+            "size": 11503825,
+            "sha256": "35d1fda6b38c948553b5627fb791c8645880379321a1ff207d914de4bdb012d5"
+          },
+          "primaryIl2026Observed": true,
+          "independentIl2057Observed": true,
+          "diagnostics": [
+            {
+              "id": "IL2026",
+              "level": "warning",
+              "raw": "Q:\\.tools\\.temp\\g2-kgagukow\\sp-illink-lower\\Program.cs(8): Trim analysis warning IL2026: Program.Main(String[]): Using member 'Program.Primary()' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. P9 synthetic primary IL2026."
+            },
+            {
+              "id": "IL2057",
+              "level": "warning",
+              "raw": "Q:\\.tools\\.temp\\g2-kgagukow\\sp-illink-lower\\Program.cs(9): Trim analysis warning IL2057: Program.Main(String[]): Unrecognized value passed to the parameter 'typeName' of method 'System.Type.GetType(String)'. It's not possible to guarantee the availability of the target type."
+            },
+            {
+              "id": "IL2026",
+              "level": "warning",
+              "raw": "/_/src/runtime/src/libraries/System.Private.CoreLib/src/System/StartupHookProvider.cs(65): Trim analysis warning IL2026: System.StartupHookProvider.ProcessStartupHooks(String): Using member 'System.StartupHookProvider.CallStartupHook(StartupHookProvider.StartupHookNameOrPath)' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. The StartupHookSupport feature switch has been enabled for this app which is being trimmed. Startup hook code is not observable by the trimmer and so required assemblies, types and members may be removed."
+            },
+            {
+              "id": "IL2026",
+              "level": "warning",
+              "raw": "/_/src/runtime/src/libraries/System.Private.CoreLib/src/System/Resources/ManifestBasedResourceGroveler.cs(228): Trim analysis warning IL2026: System.Resources.ManifestBasedResourceGroveler.CreateResourceSet(Stream,Assembly): Using member 'System.Resources.ManifestBasedResourceGroveler.InternalGetResourceSetFromSerializedData(Stream,String,String,ResourceManager.ResourceManagerMediator)' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. The CustomResourceTypesSupport feature switch has been enabled for this app which is being trimmed. Custom readers as well as custom objects on the resources file are not observable by the trimmer and so required assemblies, types and members may be removed."
+            },
+            {
+              "id": "IL3050",
+              "level": "warning",
+              "raw": "ILC: AOT analysis warning IL3050: System.Resources.ResourceReader.Deserialize(Object,Stream): Using member 'System.Runtime.Serialization.Formatters.Binary.BinaryFormatter.Deserialize(Stream)' which has 'RequiresDynamicCodeAttribute' can break functionality when AOT compiling. BinaryFormatter serialization uses dynamic code generation, the type of objects being processed cannot be statically discovered."
+            }
+          ],
+          "honoursSpelling": false
+        }
+      ]
+    },
+    "illinkSdkTask": {
+      "noSuppressionControlValidated": true,
+      "driverProject": "<Project DefaultTargets=\"Probe\">\n  <UsingTask TaskName=\"ILLink\" AssemblyFile=\"C:\\Users\\lhan\\.nuget\\packages\\microsoft.net.illink.tasks\\11.0.1\\tools\\net\\ILLink.Tasks.dll\" TaskFactory=\"TaskHostFactory\" />\n  <ItemGroup>\n    <LinkInput Include=\"Q:\\.tools\\.temp\\g2-kgagukow\\sp-illink-lower\\bin\\Release\\net11.0\\win-x64\\Probe.dll\" />\n    <LinkInput Include=\"C:\\Users\\lhan\\.nuget\\packages\\microsoft.netcore.app.runtime.win-x64\\11.0.1\\runtimes\\win-x64\\lib\\net11.0\\System.Private.CoreLib.dll\" />\n    <LinkInput Include=\"C:\\Users\\lhan\\.nuget\\packages\\microsoft.netcore.app.runtime.win-x64\\11.0.1\\runtimes\\win-x64\\lib\\net11.0\\System.Runtime.dll\" />\n    <LinkInput Include=\"C:\\Users\\lhan\\.nuget\\packages\\microsoft.netcore.app.runtime.win-x64\\11.0.1\\runtimes\\win-x64\\lib\\net11.0\\System.Console.dll\" />\n    <LinkInput Include=\"C:\\Users\\lhan\\.nuget\\packages\\microsoft.netcore.app.runtime.win-x64\\11.0.1\\runtimes\\win-x64\\lib\\net11.0\\System.Collections.dll\" />\n    <LinkInput Include=\"C:\\Users\\lhan\\.nuget\\packages\\microsoft.netcore.app.runtime.win-x64\\11.0.1\\runtimes\\win-x64\\lib\\net11.0\\System.Runtime.InteropServices.dll\" />\n    <LinkInput Include=\"C:\\Users\\lhan\\.nuget\\packages\\microsoft.netcore.app.runtime.win-x64\\11.0.1\\runtimes\\win-x64\\lib\\net11.0\\System.Threading.dll\" />\n    <LinkReference Include=\"C:\\Users\\lhan\\.nuget\\packages\\microsoft.netcore.app.runtime.win-x64\\11.0.1\\runtimes\\win-x64\\lib\\net11.0\\*.dll\" />\n  </ItemGroup>\n  <Target Name=\"Probe\">\n    <Message Importance=\"high\" Text=\"P9 SDK ILLink case control\" />\n    <MakeDir Directories=\"Q:\\.tools\\.temp\\g2-kgagukow\\task\\control\" />\n    <ILLink AssemblyPaths=\"@(LinkInput)\" ReferenceAssemblyPaths=\"@(LinkReference)\" RootAssemblyNames=\"Probe\" TrimMode=\"full\" DefaultAction=\"link\" NoWarn=\"1701;1702;IL2121\" Warn=\"9999\" SingleWarn=\"false\" OutputDirectory=\"Q:\\.tools\\.temp\\g2-kgagukow\\task\\control\">\n      <Output TaskParameter=\"ExitCode\" PropertyName=\"ProbeExit\" />\n    </ILLink>\n    <Message Importance=\"high\" Text=\"P9 SDK ILLink exit control $(ProbeExit)\" />\n    <Message Importance=\"high\" Text=\"P9 SDK ILLink case upper\" />\n    <MakeDir Directories=\"Q:\\.tools\\.temp\\g2-kgagukow\\task\\upper\" />\n    <ILLink AssemblyPaths=\"@(LinkInput)\" ReferenceAssemblyPaths=\"@(LinkReference)\" RootAssemblyNames=\"Probe\" TrimMode=\"full\" DefaultAction=\"link\" NoWarn=\"1701;1702;IL2026;IL2121\" Warn=\"9999\" SingleWarn=\"false\" OutputDirectory=\"Q:\\.tools\\.temp\\g2-kgagukow\\task\\upper\">\n      <Output TaskParameter=\"ExitCode\" PropertyName=\"ProbeExit\" />\n    </ILLink>\n    <Message Importance=\"high\" Text=\"P9 SDK ILLink exit upper $(ProbeExit)\" />\n    <Message Importance=\"high\" Text=\"P9 SDK ILLink case lower\" />\n    <MakeDir Directories=\"Q:\\.tools\\.temp\\g2-kgagukow\\task\\lower\" />\n    <ILLink AssemblyPaths=\"@(LinkInput)\" ReferenceAssemblyPaths=\"@(LinkReference)\" RootAssemblyNames=\"Probe\" TrimMode=\"full\" DefaultAction=\"link\" NoWarn=\"1701;1702;il2026;IL2121\" Warn=\"9999\" SingleWarn=\"false\" OutputDirectory=\"Q:\\.tools\\.temp\\g2-kgagukow\\task\\lower\">\n      <Output TaskParameter=\"ExitCode\" PropertyName=\"ProbeExit\" />\n    </ILLink>\n    <Message Importance=\"high\" Text=\"P9 SDK ILLink exit lower $(ProbeExit)\" />\n    <Message Importance=\"high\" Text=\"P9 SDK ILLink case bare\" />\n    <MakeDir Directories=\"Q:\\.tools\\.temp\\g2-kgagukow\\task\\bare\" />\n    <ILLink AssemblyPaths=\"@(LinkInput)\" ReferenceAssemblyPaths=\"@(LinkReference)\" RootAssemblyNames=\"Probe\" TrimMode=\"full\" DefaultAction=\"link\" NoWarn=\"1701;1702;2026;IL2121\" Warn=\"9999\" SingleWarn=\"false\" OutputDirectory=\"Q:\\.tools\\.temp\\g2-kgagukow\\task\\bare\">\n      <Output TaskParameter=\"ExitCode\" PropertyName=\"ProbeExit\" />\n    </ILLink>\n    <Message Importance=\"high\" Text=\"P9 SDK ILLink exit bare $(ProbeExit)\" />\n  </Target>\n</Project>\n",
+      "rows": [
+        {
+          "case": "control",
+          "spelling": null,
+          "msbuildTaskNoWarn": "1701;1702;IL2121",
+          "exit": 0,
+          "capture": "p9-illink-sdk-task.log",
+          "outputFile": {
+            "path": "control\\Probe.dll",
+            "size": 4096,
+            "sha256": "19397f9ace0835f6660a6fbed96aebf8fe963d4b55eeeba6192fba786ba12474"
+          },
+          "primaryIl2026Observed": true,
+          "independentIl2057Observed": true,
+          "diagnostics": [
+            {
+              "id": "IL2026",
+              "level": "warning",
+              "raw": "Q:\\.tools\\.temp\\g2-kgagukow\\sp-illink-lower\\Program.cs(8,9): Trim analysis warning IL2026: Program.Main(String[]): Using member 'Program.Primary()' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. P9 synthetic primary IL2026. [Q:\\.tools\\.temp\\g2-kgagukow\\task\\Probe.proj]"
+            },
+            {
+              "id": "IL2057",
+              "level": "warning",
+              "raw": "Q:\\.tools\\.temp\\g2-kgagukow\\sp-illink-lower\\Program.cs(9,9): Trim analysis warning IL2057: Program.Main(String[]): Unrecognized value passed to the parameter 'typeName' of method 'System.Type.GetType(String)'. It's not possible to guarantee the availability of the target type. [Q:\\.tools\\.temp\\g2-kgagukow\\task\\Probe.proj]"
+            },
+            {
+              "id": "IL2026",
+              "level": "warning",
+              "raw": "ILLink : Trim analysis warning IL2026: Internal.Runtime.InteropServices.ComActivator.GetClassFactoryForTypeInternal(ComActivationContextInternal*): Using member 'Internal.Runtime.InteropServices.ComActivator.GetClassFactoryForTypeImpl(ComActivationContextInternal*, Boolean)' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. Built-in COM support is not trim compatible. https://aka.ms/dotnet-illink/com [Q:\\.tools\\.temp\\g2-kgagukow\\task\\Probe.proj]"
+            },
+            {
+              "id": "IL2026",
+              "level": "warning",
+              "raw": "ILLink : Trim analysis warning IL2026: Internal.Runtime.InteropServices.ComponentActivator.GetFunctionPointer(IntPtr, IntPtr, IntPtr, IntPtr, IntPtr, IntPtr): Using member 'Internal.Runtime.InteropServices.ComponentActivator.InternalGetFunctionPointer(AssemblyLoadContext, String, String, IntPtr)' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. Native hosting is not trim compatible and this warning will be seen if trimming is enabled. https://aka.ms/dotnet-illink/nativehost [Q:\\.tools\\.temp\\g2-kgagukow\\task\\Probe.proj]"
+            },
+            {
+              "id": "IL2026",
+              "level": "warning",
+              "raw": "ILLink : Trim analysis warning IL2026: Internal.Runtime.InteropServices.InMemoryAssemblyLoader.LoadInMemoryAssemblyInContextWhenSupported(IntPtr, IntPtr): Using member 'Internal.Runtime.InteropServices.InMemoryAssemblyLoader.LoadInMemoryAssemblyInContextImpl(IntPtr, IntPtr, AssemblyLoadContext)' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. C++/CLI is not trim-compatible. https://aka.ms/dotnet-illink/nativehost [Q:\\.tools\\.temp\\g2-kgagukow\\task\\Probe.proj]"
+            },
+            {
+              "id": "IL2026",
+              "level": "warning",
+              "raw": "ILLink : Trim analysis warning IL2026: System.Resources.ManifestBasedResourceGroveler.CreateResourceSet(Stream, Assembly): Using member 'System.Resources.ManifestBasedResourceGroveler.InternalGetResourceSetFromSerializedData(Stream, String, String, ResourceManager.ResourceManagerMediator)' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. The CustomResourceTypesSupport feature switch has been enabled for this app which is being trimmed. Custom readers as well as custom objects on the resources file are not observable by the trimmer and so required assemblies, types and members may be removed. [Q:\\.tools\\.temp\\g2-kgagukow\\task\\Probe.proj]"
+            },
+            {
+              "id": "IL2026",
+              "level": "warning",
+              "raw": "ILLink : Trim analysis warning IL2026: System.StartupHookProvider.ProcessStartupHooks(String): Using member 'System.StartupHookProvider.CallStartupHook(StartupHookProvider.StartupHookNameOrPath)' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. The StartupHookSupport feature switch has been enabled for this app which is being trimmed. Startup hook code is not observable by the trimmer and so required assemblies, types and members may be removed. [Q:\\.tools\\.temp\\g2-kgagukow\\task\\Probe.proj]"
+            }
+          ]
+        },
+        {
+          "case": "upper",
+          "spelling": "IL2026",
+          "msbuildTaskNoWarn": "1701;1702;IL2026;IL2121",
+          "exit": 0,
+          "capture": "p9-illink-sdk-task.log",
+          "outputFile": {
+            "path": "upper\\Probe.dll",
+            "size": 4096,
+            "sha256": "19397f9ace0835f6660a6fbed96aebf8fe963d4b55eeeba6192fba786ba12474"
+          },
+          "primaryIl2026Observed": false,
+          "independentIl2057Observed": true,
+          "diagnostics": [
+            {
+              "id": "IL2057",
+              "level": "warning",
+              "raw": "Q:\\.tools\\.temp\\g2-kgagukow\\sp-illink-lower\\Program.cs(9,9): Trim analysis warning IL2057: Program.Main(String[]): Unrecognized value passed to the parameter 'typeName' of method 'System.Type.GetType(String)'. It's not possible to guarantee the availability of the target type. [Q:\\.tools\\.temp\\g2-kgagukow\\task\\Probe.proj]"
+            }
+          ],
+          "honoursSpelling": true
+        },
+        {
+          "case": "lower",
+          "spelling": "il2026",
+          "msbuildTaskNoWarn": "1701;1702;il2026;IL2121",
+          "exit": 0,
+          "capture": "p9-illink-sdk-task.log",
+          "outputFile": {
+            "path": "lower\\Probe.dll",
+            "size": 4096,
+            "sha256": "19397f9ace0835f6660a6fbed96aebf8fe963d4b55eeeba6192fba786ba12474"
+          },
+          "primaryIl2026Observed": true,
+          "independentIl2057Observed": true,
+          "diagnostics": [
+            {
+              "id": "IL2026",
+              "level": "warning",
+              "raw": "Q:\\.tools\\.temp\\g2-kgagukow\\sp-illink-lower\\Program.cs(8,9): Trim analysis warning IL2026: Program.Main(String[]): Using member 'Program.Primary()' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. P9 synthetic primary IL2026. [Q:\\.tools\\.temp\\g2-kgagukow\\task\\Probe.proj]"
+            },
+            {
+              "id": "IL2057",
+              "level": "warning",
+              "raw": "Q:\\.tools\\.temp\\g2-kgagukow\\sp-illink-lower\\Program.cs(9,9): Trim analysis warning IL2057: Program.Main(String[]): Unrecognized value passed to the parameter 'typeName' of method 'System.Type.GetType(String)'. It's not possible to guarantee the availability of the target type. [Q:\\.tools\\.temp\\g2-kgagukow\\task\\Probe.proj]"
+            },
+            {
+              "id": "IL2026",
+              "level": "warning",
+              "raw": "ILLink : Trim analysis warning IL2026: Internal.Runtime.InteropServices.ComActivator.GetClassFactoryForTypeInternal(ComActivationContextInternal*): Using member 'Internal.Runtime.InteropServices.ComActivator.GetClassFactoryForTypeImpl(ComActivationContextInternal*, Boolean)' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. Built-in COM support is not trim compatible. https://aka.ms/dotnet-illink/com [Q:\\.tools\\.temp\\g2-kgagukow\\task\\Probe.proj]"
+            },
+            {
+              "id": "IL2026",
+              "level": "warning",
+              "raw": "ILLink : Trim analysis warning IL2026: Internal.Runtime.InteropServices.ComponentActivator.GetFunctionPointer(IntPtr, IntPtr, IntPtr, IntPtr, IntPtr, IntPtr): Using member 'Internal.Runtime.InteropServices.ComponentActivator.InternalGetFunctionPointer(AssemblyLoadContext, String, String, IntPtr)' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. Native hosting is not trim compatible and this warning will be seen if trimming is enabled. https://aka.ms/dotnet-illink/nativehost [Q:\\.tools\\.temp\\g2-kgagukow\\task\\Probe.proj]"
+            },
+            {
+              "id": "IL2026",
+              "level": "warning",
+              "raw": "ILLink : Trim analysis warning IL2026: Internal.Runtime.InteropServices.InMemoryAssemblyLoader.LoadInMemoryAssemblyInContextWhenSupported(IntPtr, IntPtr): Using member 'Internal.Runtime.InteropServices.InMemoryAssemblyLoader.LoadInMemoryAssemblyInContextImpl(IntPtr, IntPtr, AssemblyLoadContext)' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. C++/CLI is not trim-compatible. https://aka.ms/dotnet-illink/nativehost [Q:\\.tools\\.temp\\g2-kgagukow\\task\\Probe.proj]"
+            },
+            {
+              "id": "IL2026",
+              "level": "warning",
+              "raw": "ILLink : Trim analysis warning IL2026: System.Resources.ManifestBasedResourceGroveler.CreateResourceSet(Stream, Assembly): Using member 'System.Resources.ManifestBasedResourceGroveler.InternalGetResourceSetFromSerializedData(Stream, String, String, ResourceManager.ResourceManagerMediator)' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. The CustomResourceTypesSupport feature switch has been enabled for this app which is being trimmed. Custom readers as well as custom objects on the resources file are not observable by the trimmer and so required assemblies, types and members may be removed. [Q:\\.tools\\.temp\\g2-kgagukow\\task\\Probe.proj]"
+            },
+            {
+              "id": "IL2026",
+              "level": "warning",
+              "raw": "ILLink : Trim analysis warning IL2026: System.StartupHookProvider.ProcessStartupHooks(String): Using member 'System.StartupHookProvider.CallStartupHook(StartupHookProvider.StartupHookNameOrPath)' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. The StartupHookSupport feature switch has been enabled for this app which is being trimmed. Startup hook code is not observable by the trimmer and so required assemblies, types and members may be removed. [Q:\\.tools\\.temp\\g2-kgagukow\\task\\Probe.proj]"
+            }
+          ],
+          "honoursSpelling": false
+        },
+        {
+          "case": "bare",
+          "spelling": "2026",
+          "msbuildTaskNoWarn": "1701;1702;2026;IL2121",
+          "exit": 0,
+          "capture": "p9-illink-sdk-task.log",
+          "outputFile": {
+            "path": "bare\\Probe.dll",
+            "size": 4096,
+            "sha256": "19397f9ace0835f6660a6fbed96aebf8fe963d4b55eeeba6192fba786ba12474"
+          },
+          "primaryIl2026Observed": true,
+          "independentIl2057Observed": true,
+          "diagnostics": [
+            {
+              "id": "IL2026",
+              "level": "warning",
+              "raw": "Q:\\.tools\\.temp\\g2-kgagukow\\sp-illink-lower\\Program.cs(8,9): Trim analysis warning IL2026: Program.Main(String[]): Using member 'Program.Primary()' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. P9 synthetic primary IL2026. [Q:\\.tools\\.temp\\g2-kgagukow\\task\\Probe.proj]"
+            },
+            {
+              "id": "IL2057",
+              "level": "warning",
+              "raw": "Q:\\.tools\\.temp\\g2-kgagukow\\sp-illink-lower\\Program.cs(9,9): Trim analysis warning IL2057: Program.Main(String[]): Unrecognized value passed to the parameter 'typeName' of method 'System.Type.GetType(String)'. It's not possible to guarantee the availability of the target type. [Q:\\.tools\\.temp\\g2-kgagukow\\task\\Probe.proj]"
+            },
+            {
+              "id": "IL2026",
+              "level": "warning",
+              "raw": "ILLink : Trim analysis warning IL2026: Internal.Runtime.InteropServices.ComActivator.GetClassFactoryForTypeInternal(ComActivationContextInternal*): Using member 'Internal.Runtime.InteropServices.ComActivator.GetClassFactoryForTypeImpl(ComActivationContextInternal*, Boolean)' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. Built-in COM support is not trim compatible. https://aka.ms/dotnet-illink/com [Q:\\.tools\\.temp\\g2-kgagukow\\task\\Probe.proj]"
+            },
+            {
+              "id": "IL2026",
+              "level": "warning",
+              "raw": "ILLink : Trim analysis warning IL2026: Internal.Runtime.InteropServices.ComponentActivator.GetFunctionPointer(IntPtr, IntPtr, IntPtr, IntPtr, IntPtr, IntPtr): Using member 'Internal.Runtime.InteropServices.ComponentActivator.InternalGetFunctionPointer(AssemblyLoadContext, String, String, IntPtr)' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. Native hosting is not trim compatible and this warning will be seen if trimming is enabled. https://aka.ms/dotnet-illink/nativehost [Q:\\.tools\\.temp\\g2-kgagukow\\task\\Probe.proj]"
+            },
+            {
+              "id": "IL2026",
+              "level": "warning",
+              "raw": "ILLink : Trim analysis warning IL2026: Internal.Runtime.InteropServices.InMemoryAssemblyLoader.LoadInMemoryAssemblyInContextWhenSupported(IntPtr, IntPtr): Using member 'Internal.Runtime.InteropServices.InMemoryAssemblyLoader.LoadInMemoryAssemblyInContextImpl(IntPtr, IntPtr, AssemblyLoadContext)' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. C++/CLI is not trim-compatible. https://aka.ms/dotnet-illink/nativehost [Q:\\.tools\\.temp\\g2-kgagukow\\task\\Probe.proj]"
+            },
+            {
+              "id": "IL2026",
+              "level": "warning",
+              "raw": "ILLink : Trim analysis warning IL2026: System.Resources.ManifestBasedResourceGroveler.CreateResourceSet(Stream, Assembly): Using member 'System.Resources.ManifestBasedResourceGroveler.InternalGetResourceSetFromSerializedData(Stream, String, String, ResourceManager.ResourceManagerMediator)' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. The CustomResourceTypesSupport feature switch has been enabled for this app which is being trimmed. Custom readers as well as custom objects on the resources file are not observable by the trimmer and so required assemblies, types and members may be removed. [Q:\\.tools\\.temp\\g2-kgagukow\\task\\Probe.proj]"
+            },
+            {
+              "id": "IL2026",
+              "level": "warning",
+              "raw": "ILLink : Trim analysis warning IL2026: System.StartupHookProvider.ProcessStartupHooks(String): Using member 'System.StartupHookProvider.CallStartupHook(StartupHookProvider.StartupHookNameOrPath)' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. The StartupHookSupport feature switch has been enabled for this app which is being trimmed. Startup hook code is not observable by the trimmer and so required assemblies, types and members may be removed. [Q:\\.tools\\.temp\\g2-kgagukow\\task\\Probe.proj]"
+            }
+          ],
+          "honoursSpelling": false
+        }
+      ]
+    }
+  },
+  "spellingMatrix": {
+    "ilc": {
+      "IL2026": true,
+      "il2026": false,
+      "2026": false
+    },
+    "illinkSdkTask": {
+      "IL2026": true,
+      "il2026": false,
+      "2026": false
+    }
+  },
+  "msbuildPublishAttempts": [
+    {
+      "capture": "p9-ilc-control.log",
+      "exit": "timeout (no exit observed)",
+      "diagnostics": []
+    },
+    {
+      "capture": "p9-ilc-lower.log",
+      "exit": "timeout (no exit observed)",
+      "diagnostics": []
+    },
+    {
+      "capture": "p9-ilc-upper.log",
+      "exit": "timeout (no exit observed)",
+      "diagnostics": []
+    },
+    {
+      "capture": "p9-illink-control.log",
+      "exit": "timeout (no exit observed)",
+      "diagnostics": []
+    },
+    {
+      "capture": "p9-illink-lower.log",
+      "exit": "0",
+      "diagnostics": [
+        {
+          "id": "IL2057",
+          "level": "warning",
+          "raw": "Q:\\.tools\\.temp\\g2-kgagukow\\sp-illink-lower\\Program.cs(9,9): Trim analysis warning IL2057: Program.Main(String[]): Unrecognized value passed to the parameter 'typeName' of method 'System.Type.GetType(String)'. It's not possible to guarantee the availability of the target type. [Q:\\.tools\\.temp\\g2-kgagukow\\sp-illink-lower\\Probe.csproj]"
+        }
+      ]
+    },
+    {
+      "capture": "p9-illink-upper.log",
+      "exit": "timeout (no exit observed)",
+      "diagnostics": []
+    }
+  ],
+  "unsupported": {
+    "ilcOsxArm64AndLinuxX64": "Not compiled from this Windows host. The cached Microsoft.DotNet.ILCompiler 11.0.1 build/Microsoft.NETCore.Native.Publish.targets explicitly rejects cross-OS native compilation from Windows, and the RID matrix is evaluation only.",
+    "illinkOtherTargetRids": "Not tested. The Windows-hosted managed ILLink tool was run against win-x64 references only."
+  },
+  "interpretation": [
+    "A case counts as compiler suppression only when the unfiltered control emits the synthetic IL2026 and the independent IL2057, and the same tool successfully emits output and retains IL2057 while the tested spelling removes the synthetic IL2026. Framework messages are not the application marker.",
+    "The packaged ILLink task and the native ILC tool both suppress only IL2026. Both retain application IL2026 with lowercase il2026 and bare 2026, and both keep the IL2057 sentinel in all four cases.",
+    "SDK publish minimal output for il2026 omitted IL2026 even though the compiler does not suppress that spelling. The SDK copies NoWarn into MSBuildWarningsAsMessages. The logger control did not conclusively show message versus warning; the raw capture states the result. Do not infer compiler behavior from minimal publish output.",
+    "The two completed stages are ILLink linking and ILC producing a COFF object. No cross-OS compiler invocation, native executable link, or program execution is claimed. Prior full SDK publish attempts timing out do not grade the spelling matrix.",
+    "The contract lists both prefixed case spellings, so neither compiler creates an unlisted accepted spelling here. The bare-number condition was not activated by either tested compiler on this SDK. The inspected LockfileGuard.fs currently blocks bare numeric IDs unconditionally, which is stricter than the stated conditional; no guard was changed."
+  ],
+  "contractStopForUnexpectedSpellingObserved": false,
+  "invalidStrictIlLinkCliAttempts": {
+    "noSuppressionControlValidated": false,
+    "rows": [
+      {
+        "case": "control",
+        "spelling": null,
+        "exit": 1,
+        "capture": "p9-direct-illink-control.log",
+        "outputFile": null,
+        "primaryIl2026Observed": true,
+        "independentIl2057Observed": true,
+        "diagnostics": [
+          {
+            "id": "IL1009",
+            "level": "error",
+            "raw": "ILLink: error IL1009: Assembly reference 'System.Drawing.Common' could not be resolved."
+          },
+          {
+            "id": "IL1009",
+            "level": "error",
+            "raw": "ILLink: error IL1009: Assembly reference 'System.Configuration.ConfigurationManager' could not be resolved."
+          },
+          {
+            "id": "IL1009",
+            "level": "error",
+            "raw": "ILLink: error IL1009: Assembly reference 'System.Security.Permissions' could not be resolved."
+          },
+          {
+            "id": "IL2026",
+            "level": "warning",
+            "raw": "Q:\\.tools\\.temp\\g2-kgagukow\\sp-illink-lower\\Program.cs(8,9): Trim analysis warning IL2026: Program.Main(String[]): Using member 'Program.Primary()' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. P9 synthetic primary IL2026."
+          },
+          {
+            "id": "IL2057",
+            "level": "warning",
+            "raw": "Q:\\.tools\\.temp\\g2-kgagukow\\sp-illink-lower\\Program.cs(9,9): Trim analysis warning IL2057: Program.Main(String[]): Unrecognized value passed to the parameter 'typeName' of method 'System.Type.GetType(String)'. It's not possible to guarantee the availability of the target type."
+          },
+          {
+            "id": "IL2026",
+            "level": "warning",
+            "raw": "ILLink: Trim analysis warning IL2026: System.ComponentModel.Design.DesigntimeLicenseContextSerializer.DeserializeUsingBinaryFormatter(DesigntimeLicenseContextSerializer.StreamWrapper, String, RuntimeLicenseContext): Using member 'System.Runtime.Serialization.Formatters.Binary.BinaryFormatter.Deserialize(Stream)' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. BinaryFormatter serialization is not trim compatible because the type of objects being processed cannot be statically discovered."
+          },
+          {
+            "id": "IL2026",
+            "level": "warning",
+            "raw": "ILLink: Trim analysis warning IL2026: Internal.Runtime.InteropServices.ComActivator.GetClassFactoryForTypeInternal(ComActivationContextInternal*): Using member 'Internal.Runtime.InteropServices.ComActivator.GetClassFactoryForTypeImpl(ComActivationContextInternal*, Boolean)' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. Built-in COM support is not trim compatible. https://aka.ms/dotnet-illink/com"
+          },
+          {
+            "id": "IL2026",
+            "level": "warning",
+            "raw": "ILLink: Trim analysis warning IL2026: Internal.Runtime.InteropServices.ComponentActivator.GetFunctionPointer(IntPtr, IntPtr, IntPtr, IntPtr, IntPtr, IntPtr): Using member 'Internal.Runtime.InteropServices.ComponentActivator.InternalGetFunctionPointer(AssemblyLoadContext, String, String, IntPtr)' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. Native hosting is not trim compatible and this warning will be seen if trimming is enabled. https://aka.ms/dotnet-illink/nativehost"
+          },
+          {
+            "id": "IL2026",
+            "level": "warning",
+            "raw": "ILLink: Trim analysis warning IL2026: Internal.Runtime.InteropServices.InMemoryAssemblyLoader.LoadInMemoryAssemblyInContextWhenSupported(IntPtr, IntPtr): Using member 'Internal.Runtime.InteropServices.InMemoryAssemblyLoader.LoadInMemoryAssemblyInContextImpl(IntPtr, IntPtr, AssemblyLoadContext)' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. C++/CLI is not trim-compatible. https://aka.ms/dotnet-illink/nativehost"
+          },
+          {
+            "id": "IL2026",
+            "level": "warning",
+            "raw": "ILLink: Trim analysis warning IL2026: System.Resources.ManifestBasedResourceGroveler.CreateResourceSet(Stream, Assembly): Using member 'System.Resources.ManifestBasedResourceGroveler.InternalGetResourceSetFromSerializedData(Stream, String, String, ResourceManager.ResourceManagerMediator)' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. The CustomResourceTypesSupport feature switch has been enabled for this app which is being trimmed. Custom readers as well as custom objects on the resources file are not observable by the trimmer and so required assemblies, types and members may be removed."
+          },
+          {
+            "id": "IL2026",
+            "level": "warning",
+            "raw": "ILLink: Trim analysis warning IL2026: System.StartupHookProvider.ProcessStartupHooks(String): Using member 'System.StartupHookProvider.CallStartupHook(StartupHookProvider.StartupHookNameOrPath)' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. The StartupHookSupport feature switch has been enabled for this app which is being trimmed. Startup hook code is not observable by the trimmer and so required assemblies, types and members may be removed."
+          }
+        ]
+      },
+      {
+        "case": "upper",
+        "spelling": "IL2026",
+        "exit": 1,
+        "capture": "p9-direct-illink-upper.log",
+        "outputFile": null,
+        "primaryIl2026Observed": false,
+        "independentIl2057Observed": true,
+        "diagnostics": [
+          {
+            "id": "IL1009",
+            "level": "error",
+            "raw": "ILLink: error IL1009: Assembly reference 'System.Drawing.Common' could not be resolved."
+          },
+          {
+            "id": "IL1009",
+            "level": "error",
+            "raw": "ILLink: error IL1009: Assembly reference 'System.Configuration.ConfigurationManager' could not be resolved."
+          },
+          {
+            "id": "IL1009",
+            "level": "error",
+            "raw": "ILLink: error IL1009: Assembly reference 'System.Security.Permissions' could not be resolved."
+          },
+          {
+            "id": "IL2057",
+            "level": "warning",
+            "raw": "Q:\\.tools\\.temp\\g2-kgagukow\\sp-illink-lower\\Program.cs(9,9): Trim analysis warning IL2057: Program.Main(String[]): Unrecognized value passed to the parameter 'typeName' of method 'System.Type.GetType(String)'. It's not possible to guarantee the availability of the target type."
+          },
+          {
+            "id": "IL2121",
+            "level": "warning",
+            "raw": "ILLink: Trim analysis warning IL2121: System.Activator.CreateInstanceInternal(String, String, Boolean, BindingFlags, Binder, Object[], CultureInfo, Object[], StackCrawlMark&): Unused 'UnconditionalSuppressMessageAttribute' for warning 'IL2026'. Consider removing the unused warning suppression."
+          },
+          {
+            "id": "IL2121",
+            "level": "warning",
+            "raw": "ILLink: Trim analysis warning IL2121: System.Buffers.ArrayPoolEventSource.BufferAllocated(Int32, Int32, Int32, Int32, ArrayPoolEventSource.BufferAllocatedReason): Unused 'UnconditionalSuppressMessageAttribute' for warning 'IL2026'. Consider removing the unused warning suppression."
+          },
+          {
+            "id": "IL2121",
+            "level": "warning",
+            "raw": "ILLink: Trim analysis warning IL2121: System.Buffers.ArrayPoolEventSource.BufferDropped(Int32, Int32, Int32, Int32, ArrayPoolEventSource.BufferDroppedReason): Unused 'UnconditionalSuppressMessageAttribute' for warning 'IL2026'. Consider removing the unused warning suppression."
+          },
+          {
+            "id": "IL2121",
+            "level": "warning",
+            "raw": "ILLink: Trim analysis warning IL2121: System.Buffers.ArrayPoolEventSource.BufferRented(Int32, Int32, Int32, Int32): Unused 'UnconditionalSuppressMessageAttribute' for warning 'IL2026'. Consider removing the unused warning suppression."
+          },
+          {
+            "id": "IL2121",
+            "level": "warning",
+            "raw": "ILLink: Trim analysis warning IL2121: System.Runtime.Loader.AssemblyLoadContext.ResolveSatelliteAssembly(AssemblyName): Unused 'UnconditionalSuppressMessageAttribute' for warning 'IL2026'. Consider removing the unused warning suppression."
+          },
+          {
+            "id": "IL2121",
+            "level": "warning",
+            "raw": "ILLink: Trim analysis warning IL2121: System.Reflection.Associates.AssignAssociates(Int32, RuntimeType, RuntimeType): Unused 'UnconditionalSuppressMessageAttribute' for warning 'IL2026'. Consider removing the unused warning suppression."
+          },
+          {
+            "id": "IL2121",
+            "level": "warning",
+            "raw": "ILLink: Trim analysis warning IL2121: System.Runtime.CompilerServices.AsyncProfilerEventSource.AsyncEvents(ReadOnlySpan<Byte>): Unused 'UnconditionalSuppressMessageAttribute' for warning 'IL2026'. Consider removing the unused warning suppression."
+          },
+          {
+            "id": "IL2121",
+            "level": "warning",
+            "raw": "ILLink: Trim analysis warning IL2121: Internal.Runtime.InteropServices.ComActivator.<RegisterClassForTypeImpl>g__ClassRegistrationScenarioForTypeLocal|9_0(ComActivationContext, Boolean): Unused 'UnconditionalSuppressMessageAttribute' for warning 'IL2026'. Consider removing the unused warning suppression."
+          },
+          {
+            "id": "IL2121",
+            "level": "warning",
+            "raw": "ILLink: Trim analysis warning IL2121: Internal.Runtime.InteropServices.ComActivator.<UnregisterClassForTypeImpl>g__ClassRegistrationScenarioForTypeLocal|12_0(ComActivationContext, Boolean): Unused 'UnconditionalSuppressMessageAttribute' for warning 'IL2026'. Consider removing the unused warning suppression."
+          },
+          {
+            "id": "IL2121",
+            "level": "warning",
+            "raw": "ILLink: Trim analysis warning IL2121: System.Reflection.CustomAttribute.FilterCustomAttributeRecord(MetadataToken, MetadataImport&, RuntimeModule, MetadataToken, RuntimeType, Boolean, RuntimeType.ListBuilder`1&, RuntimeType&, IRuntimeMethodInfo&, Boolean&): Unused 'UnconditionalSuppressMessageAttribute' for warning 'IL2026'. Consider removing the unused warning suppression."
+          },
+          {
+            "id": "IL2121",
+            "level": "warning",
+            "raw": "ILLink: Trim analysis warning IL2121: System.Reflection.CustomAttribute.GetAttributeUsage(RuntimeType): Unused 'UnconditionalSuppressMessageAttribute' for warning 'IL2026'. Consider removing the unused warning suppression."
+          },
+          {
+            "id": "IL2121",
+            "level": "warning",
+            "raw": "ILLink: Trim analysis warning IL2121: System.Diagnostics.Tracing.EventSource.<WriteEventString>g__GetTrimSafeTraceLoggingEventTypes|109_0(): Unused 'UnconditionalSuppressMessageAttribute' for warning 'IL2026'. Consider removing the unused warning suppression."
+          },
+          {
+            "id": "IL2121",
+            "level": "warning",
+            "raw": "ILLink: Trim analysis warning IL2121: System.Diagnostics.Tracing.EventSource.GetHelperCallFirstArg(MethodInfo): Unused 'UnconditionalSuppressMessageAttribute' for warning 'IL2026'. Consider removing the unused warning suppression."
+          },
+          {
+            "id": "IL2121",
+            "level": "warning",
+            "raw": "ILLink: Trim analysis warning IL2121: System.Diagnostics.Tracing.EventSource.Write(String): Unused 'UnconditionalSuppressMessageAttribute' for warning 'IL2026'. Consider removing the unused warning suppression."
+          },
+          {
+            "id": "IL2121",
+            "level": "warning",
+            "raw": "ILLink: Trim analysis warning IL2121: System.Diagnostics.Tracing.EventSource.Write(String, EventSourceOptions): Unused 'UnconditionalSuppressMessageAttribute' for warning 'IL2026'. Consider removing the unused warning suppression."
+          },
+          {
+            "id": "IL2121",
+            "level": "warning",
+            "raw": "ILLink: Trim analysis warning IL2121: System.Diagnostics.Tracing.EventSource.WriteEvent(Int32, Int64, Int64): Unused 'UnconditionalSuppressMessageAttribute' for warning 'IL2026'. Consider removing the unused warning suppression."
+          },
+          {
+            "id": "IL2121",
+            "level": "warning",
+            "raw": "ILLink: Trim analysis warning IL2121: System.Diagnostics.Tracing.EventSource.WriteEvent(Int32, Int64, Int64, Int64): Unused 'UnconditionalSuppressMessageAttribute' for warning 'IL2026'. Consider removing the unused warning suppression."
+          },
+          {
+            "id": "IL2121",
+            "level": "warning",
+            "raw": "ILLink: Trim analysis warning IL2121: System.Diagnostics.Tracing.EventSource.WriteEvent(Int32, String): Unused 'UnconditionalSuppressMessageAttribute' for warning 'IL2026'. Consider removing the unused warning suppression."
+          },
+          {
+            "id": "IL2121",
+            "level": "warning",
+            "raw": "ILLink: Trim analysis warning IL2121: System.Diagnostics.Tracing.EventSource.WriteEvent(Int32, String, String): Unused 'UnconditionalSuppressMessageAttribute' for warning 'IL2026'. Consider removing the unused warning suppression."
+          },
+          {
+            "id": "IL2121",
+            "level": "warning",
+            "raw": "ILLink: Trim analysis warning IL2121: System.Diagnostics.Tracing.EventSource.WriteEvent(Int32, String, String, String): Unused 'UnconditionalSuppressMessageAttribute' for warning 'IL2026'. Consider removing the unused warning suppression."
+          },
+          {
+            "id": "IL2121",
+            "level": "warning",
+            "raw": "ILLink: Trim analysis warning IL2121: System.Diagnostics.Tracing.EventSource.WriteEvent(Int32, String, Int64): Unused 'UnconditionalSuppressMessageAttribute' for warning 'IL2026'. Consider removing the unused warning suppression."
+          },
+          {
+            "id": "IL2121",
+            "level": "warning",
+            "raw": "ILLink: Trim analysis warning IL2121: System.Diagnostics.Tracing.EventSource.WriteEvent(Int32, String, Int32, Int32): Unused 'UnconditionalSuppressMessageAttribute' for warning 'IL2026'. Consider removing the unused warning suppression."
+          },
+          {
+            "id": "IL2121",
+            "level": "warning",
+            "raw": "ILLink: Trim analysis warning IL2121: System.Diagnostics.Tracing.EventSource.WriteEvent(Int32, Int64): Unused 'UnconditionalSuppressMessageAttribute' for warning 'IL2026'. Consider removing the unused warning suppression."
+          },
+          {
+            "id": "IL2121",
+            "level": "warning",
+            "raw": "ILLink: Trim analysis warning IL2121: System.Diagnostics.Tracing.EventSource.WriteEvent(Int32, Int64, String): Unused 'UnconditionalSuppressMessageAttribute' for warning 'IL2026'. Consider removing the unused warning suppression."
+          },
+          {
+            "id": "IL2121",
+            "level": "warning",
+            "raw": "ILLink: Trim analysis warning IL2121: System.Diagnostics.Tracing.EventSource.WriteEvent(Int32, Int32, String): Unused 'UnconditionalSuppressMessageAttribute' for warning 'IL2026'. Consider removing the unused warning suppression."
+          },
+          {
+            "id": "IL2121",
+            "level": "warning",
+            "raw": "ILLink: Trim analysis warning IL2121: System.Diagnostics.Tracing.EventSource.WriteEvent(Int32, Byte[]): Unused 'UnconditionalSuppressMessageAttribute' for warning 'IL2026'. Consider removing the unused warning suppression."
+          },
+          {
+            "id": "IL2121",
+            "level": "warning",
+            "raw": "ILLink: Trim analysis warning IL2121: System.Diagnostics.Tracing.EventSource.WriteEvent(Int32, Int64, Byte[]): Unused 'UnconditionalSuppressMessageAttribute' for warning 'IL2026'. Consider removing the unused warning suppression."
+          },
+          {
+            "id": "IL2121",
+            "level": "warning",
+            "raw": "ILLink: Trim analysis warning IL2121: System.Diagnostics.Tracing.EventSource.WriteEvent(Int32, EventSource.EventSourcePrimitive[]): Unused 'UnconditionalSuppressMessageAttribute' for warning 'IL2026'. Consider removing the unused warning suppression."
+          },
+          {
+            "id": "IL2121",
+            "level": "warning",
+            "raw": "ILLink: Trim analysis warning IL2121: System.Diagnostics.Tracing.EventSource.WriteEvent(Int32, String, Int32): Unused 'UnconditionalSuppressMessageAttribute' for warning 'IL2026'. Consider removing the unused warning suppression."
+          },
+          {
+            "id": "IL2121",
+            "level": "warning",
+            "raw": "ILLink: Trim analysis warning IL2121: System.Diagnostics.Tracing.EventSource.WriteEvent(Int32, Int32, Int32, Int32): Unused 'UnconditionalSuppressMessageAttribute' for warning 'IL2026'. Consider removing the unused warning suppression."
+          },
+          {
+            "id": "IL2121",
+            "level": "warning",
+            "raw": "ILLink: Trim analysis warning IL2121: System.Diagnostics.Tracing.EventSource.WriteEvent(Int32): Unused 'UnconditionalSuppressMessageAttribute' for warning 'IL2026'. Consider removing the unused warning suppression."
+          },
+          {
+            "id": "IL2121",
+            "level": "warning",
+            "raw": "ILLink: Trim analysis warning IL2121: System.Diagnostics.Tracing.EventSource.WriteEvent(Int32, Int32): Unused 'UnconditionalSuppressMessageAttribute' for warning 'IL2026'. Consider removing the unused warning suppression."
+          },
+          {
+            "id": "IL2121",
+            "level": "warning",
+            "raw": "ILLink: Trim analysis warning IL2121: System.Diagnostics.Tracing.EventSource.WriteEvent(Int32, Int32, Int32): Unused 'UnconditionalSuppressMessageAttribute' for warning 'IL2026'. Consider removing the unused warning suppression."
+          },
+          {
+            "id": "IL2121",
+            "level": "warning",
+            "raw": "ILLink: Trim analysis warning IL2121: System.Exception.Source.get: Unused 'UnconditionalSuppressMessageAttribute' for warning 'IL2026'. Consider removing the unused warning suppression."
+          },
+          {
+            "id": "IL2121",
+            "level": "warning",
+            "raw": "ILLink: Trim analysis warning IL2121: System.Diagnostics.Tracing.FrameworkEventSource.WriteEvent(Int32, Int64, Int32, String): Unused 'UnconditionalSuppressMessageAttribute' for warning 'IL2026'. Consider removing the unused warning suppression."
+          },
+          {
+            "id": "IL2121",
+            "level": "warning",
+            "raw": "ILLink: Trim analysis warning IL2121: System.Diagnostics.Tracing.FrameworkEventSource.WriteEvent(Int32, Int64, Int32, String, Boolean, Int32, Int32): Unused 'UnconditionalSuppressMessageAttribute' for warning 'IL2026'. Consider removing the unused warning suppression."
+          },
+          {
+            "id": "IL2121",
+            "level": "warning",
+            "raw": "ILLink: Trim analysis warning IL2121: System.Diagnostics.Tracing.IncrementingPollingCounter.WritePayload(Single, Int32): Unused 'UnconditionalSuppressMessageAttribute' for warning 'IL2026'. Consider removing the unused warning suppression."
+          },
+          {
+            "id": "IL2121",
+            "level": "warning",
+            "raw": "ILLink: Trim analysis warning IL2121: System.RuntimeType.RuntimeTypeCache.MemberInfoCache<T>.PopulateNestedClasses(RuntimeType.RuntimeTypeCache.Filter): Unused 'UnconditionalSuppressMessageAttribute' for warning 'IL2026'. Consider removing the unused warning suppression."
+          },
+          {
+            "id": "IL2121",
+            "level": "warning",
+            "raw": "ILLink: Trim analysis warning IL2121: System.Diagnostics.Tracing.PollingCounter.WritePayload(Single, Int32): Unused 'UnconditionalSuppressMessageAttribute' for warning 'IL2026'. Consider removing the unused warning suppression."
+          },
+          {
+            "id": "IL2121",
+            "level": "warning",
+            "raw": "ILLink: Trim analysis warning IL2121: System.Resources.ResourceReader.<FindType>g__UseReflectionToGetTypeLocal|54_0(Int32): Unused 'UnconditionalSuppressMessageAttribute' for warning 'IL2026'. Consider removing the unused warning suppression."
+          },
+          {
+            "id": "IL2121",
+            "level": "warning",
+            "raw": "ILLink: Trim analysis warning IL2121: System.Reflection.RuntimeCustomAttributeData.RuntimeCustomAttributeData(RuntimeModule, MetadataToken, ConstArray&): Unused 'UnconditionalSuppressMessageAttribute' for warning 'IL2026'. Consider removing the unused warning suppression."
+          },
+          {
+            "id": "IL2121",
+            "level": "warning",
+            "raw": "ILLink: Trim analysis warning IL2121: System.Reflection.RuntimeExceptionHandlingClause.CatchType.get: Unused 'UnconditionalSuppressMessageAttribute' for warning 'IL2026'. Consider removing the unused warning suppression."
+          },
+          {
+            "id": "IL2121",
+            "level": "warning",
+            "raw": "ILLink: Trim analysis warning IL2121: System.Reflection.Emit.RuntimeModuleBuilder.GetGenericMethodBaseDefinition(MethodBase): Unused 'UnconditionalSuppressMessageAttribute' for warning 'IL2026'. Consider removing the unused warning suppression."
+          },
+          {
+            "id": "IL2121",
+            "level": "warning",
+            "raw": "ILLink: Trim analysis warning IL2121: System.Reflection.Metadata.RuntimeTypeMetadataUpdateHandler.ClearCache(Type[]): Unused 'UnconditionalSuppressMessageAttribute' for warning 'IL2026'. Consider removing the unused warning suppression."
+          },
+          {
+            "id": "IL2121",
+            "level": "warning",
+            "raw": "ILLink: Trim analysis warning IL2121: System.Reflection.SignatureTypeExtensions.TryResolve(SignatureType, Type[]): Unused 'UnconditionalSuppressMessageAttribute' for warning 'IL2026'. Consider removing the unused warning suppression."
+          },
+          {
+            "id": "IL2121",
+            "level": "warning",
+            "raw": "ILLink: Trim analysis warning IL2121: System.Diagnostics.StackTrace.ToString(StackTrace.TraceFormat, StringBuilder): Unused 'UnconditionalSuppressMessageAttribute' for warning 'IL2026'. Consider removing the unused warning suppression."
+          },
+          {
+            "id": "IL2121",
+            "level": "warning",
+            "raw": "ILLink: Trim analysis warning IL2121: System.StartupHookProvider.CallStartupHook(Char*): Unused 'UnconditionalSuppressMessageAttribute' for warning 'IL2026'. Consider removing the unused warning suppression."
+          },
+          {
+            "id": "IL2121",
+            "level": "warning",
+            "raw": "ILLink: Trim analysis warning IL2121: System.Threading.Tasks.TplEventSource.AwaitTaskContinuationScheduled(Int32, Int32, Int32): Unused 'UnconditionalSuppressMessageAttribute' for warning 'IL2026'. Consider removing the unused warning suppression."
+          },
+          {
+            "id": "IL2121",
+            "level": "warning",
+            "raw": "ILLink: Trim analysis warning IL2121: System.Threading.Tasks.TplEventSource.TaskCompleted(Int32, Int32, Int32, Boolean): Unused 'UnconditionalSuppressMessageAttribute' for warning 'IL2026'. Consider removing the unused warning suppression."
+          },
+          {
+            "id": "IL2121",
+            "level": "warning",
+            "raw": "ILLink: Trim analysis warning IL2121: System.Threading.Tasks.TplEventSource.TaskScheduled(Int32, Int32, Int32, Int32, Int32, Int32): Unused 'UnconditionalSuppressMessageAttribute' for warning 'IL2026'. Consider removing the unused warning suppression."
+          },
+          {
+            "id": "IL2121",
+            "level": "warning",
+            "raw": "ILLink: Trim analysis warning IL2121: System.Threading.Tasks.TplEventSource.TaskWaitBegin(Int32, Int32, Int32, TplEventSource.TaskWaitBehavior, Int32): Unused 'UnconditionalSuppressMessageAttribute' for warning 'IL2026'. Consider removing the unused warning suppression."
+          },
+          {
+            "id": "IL2121",
+            "level": "warning",
+            "raw": "ILLink: Trim analysis warning IL2121: System.Threading.Tasks.TplEventSource.TraceOperationBegin(Int32, String, Int64): Unused 'UnconditionalSuppressMessageAttribute' for warning 'IL2026'. Consider removing the unused warning suppression."
+          },
+          {
+            "id": "IL2121",
+            "level": "warning",
+            "raw": "ILLink: Trim analysis warning IL2121: System.Threading.Tasks.TplEventSource.TraceSynchronousWorkEnd(CausalitySynchronousWork): Unused 'UnconditionalSuppressMessageAttribute' for warning 'IL2026'. Consider removing the unused warning suppression."
+          },
+          {
+            "id": "IL2121",
+            "level": "warning",
+            "raw": "ILLink: Trim analysis warning IL2121: System.Reflection.TypeNameResolver.GetType(String, ReadOnlySpan<String>, TypeName): Unused 'UnconditionalSuppressMessageAttribute' for warning 'IL2026'. Consider removing the unused warning suppression."
+          }
+        ],
+        "honoursSpelling": null
+      },
+      {
+        "case": "lower",
+        "spelling": "il2026",
+        "exit": 1,
+        "capture": "p9-direct-illink-lower.log",
+        "outputFile": null,
+        "primaryIl2026Observed": true,
+        "independentIl2057Observed": true,
+        "diagnostics": [
+          {
+            "id": "IL1009",
+            "level": "error",
+            "raw": "ILLink: error IL1009: Assembly reference 'System.Drawing.Common' could not be resolved."
+          },
+          {
+            "id": "IL1009",
+            "level": "error",
+            "raw": "ILLink: error IL1009: Assembly reference 'System.Configuration.ConfigurationManager' could not be resolved."
+          },
+          {
+            "id": "IL1009",
+            "level": "error",
+            "raw": "ILLink: error IL1009: Assembly reference 'System.Security.Permissions' could not be resolved."
+          },
+          {
+            "id": "IL2026",
+            "level": "warning",
+            "raw": "Q:\\.tools\\.temp\\g2-kgagukow\\sp-illink-lower\\Program.cs(8,9): Trim analysis warning IL2026: Program.Main(String[]): Using member 'Program.Primary()' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. P9 synthetic primary IL2026."
+          },
+          {
+            "id": "IL2057",
+            "level": "warning",
+            "raw": "Q:\\.tools\\.temp\\g2-kgagukow\\sp-illink-lower\\Program.cs(9,9): Trim analysis warning IL2057: Program.Main(String[]): Unrecognized value passed to the parameter 'typeName' of method 'System.Type.GetType(String)'. It's not possible to guarantee the availability of the target type."
+          },
+          {
+            "id": "IL2026",
+            "level": "warning",
+            "raw": "ILLink: Trim analysis warning IL2026: System.ComponentModel.Design.DesigntimeLicenseContextSerializer.DeserializeUsingBinaryFormatter(DesigntimeLicenseContextSerializer.StreamWrapper, String, RuntimeLicenseContext): Using member 'System.Runtime.Serialization.Formatters.Binary.BinaryFormatter.Deserialize(Stream)' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. BinaryFormatter serialization is not trim compatible because the type of objects being processed cannot be statically discovered."
+          },
+          {
+            "id": "IL2026",
+            "level": "warning",
+            "raw": "ILLink: Trim analysis warning IL2026: Internal.Runtime.InteropServices.ComActivator.GetClassFactoryForTypeInternal(ComActivationContextInternal*): Using member 'Internal.Runtime.InteropServices.ComActivator.GetClassFactoryForTypeImpl(ComActivationContextInternal*, Boolean)' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. Built-in COM support is not trim compatible. https://aka.ms/dotnet-illink/com"
+          },
+          {
+            "id": "IL2026",
+            "level": "warning",
+            "raw": "ILLink: Trim analysis warning IL2026: Internal.Runtime.InteropServices.ComponentActivator.GetFunctionPointer(IntPtr, IntPtr, IntPtr, IntPtr, IntPtr, IntPtr): Using member 'Internal.Runtime.InteropServices.ComponentActivator.InternalGetFunctionPointer(AssemblyLoadContext, String, String, IntPtr)' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. Native hosting is not trim compatible and this warning will be seen if trimming is enabled. https://aka.ms/dotnet-illink/nativehost"
+          },
+          {
+            "id": "IL2026",
+            "level": "warning",
+            "raw": "ILLink: Trim analysis warning IL2026: Internal.Runtime.InteropServices.InMemoryAssemblyLoader.LoadInMemoryAssemblyInContextWhenSupported(IntPtr, IntPtr): Using member 'Internal.Runtime.InteropServices.InMemoryAssemblyLoader.LoadInMemoryAssemblyInContextImpl(IntPtr, IntPtr, AssemblyLoadContext)' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. C++/CLI is not trim-compatible. https://aka.ms/dotnet-illink/nativehost"
+          },
+          {
+            "id": "IL2026",
+            "level": "warning",
+            "raw": "ILLink: Trim analysis warning IL2026: System.Resources.ManifestBasedResourceGroveler.CreateResourceSet(Stream, Assembly): Using member 'System.Resources.ManifestBasedResourceGroveler.InternalGetResourceSetFromSerializedData(Stream, String, String, ResourceManager.ResourceManagerMediator)' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. The CustomResourceTypesSupport feature switch has been enabled for this app which is being trimmed. Custom readers as well as custom objects on the resources file are not observable by the trimmer and so required assemblies, types and members may be removed."
+          },
+          {
+            "id": "IL2026",
+            "level": "warning",
+            "raw": "ILLink: Trim analysis warning IL2026: System.StartupHookProvider.ProcessStartupHooks(String): Using member 'System.StartupHookProvider.CallStartupHook(StartupHookProvider.StartupHookNameOrPath)' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. The StartupHookSupport feature switch has been enabled for this app which is being trimmed. Startup hook code is not observable by the trimmer and so required assemblies, types and members may be removed."
+          }
+        ],
+        "honoursSpelling": null
+      },
+      {
+        "case": "bare",
+        "spelling": "2026",
+        "exit": 1,
+        "capture": "p9-direct-illink-bare.log",
+        "outputFile": null,
+        "primaryIl2026Observed": true,
+        "independentIl2057Observed": true,
+        "diagnostics": [
+          {
+            "id": "IL1009",
+            "level": "error",
+            "raw": "ILLink: error IL1009: Assembly reference 'System.Drawing.Common' could not be resolved."
+          },
+          {
+            "id": "IL1009",
+            "level": "error",
+            "raw": "ILLink: error IL1009: Assembly reference 'System.Configuration.ConfigurationManager' could not be resolved."
+          },
+          {
+            "id": "IL1009",
+            "level": "error",
+            "raw": "ILLink: error IL1009: Assembly reference 'System.Security.Permissions' could not be resolved."
+          },
+          {
+            "id": "IL2026",
+            "level": "warning",
+            "raw": "Q:\\.tools\\.temp\\g2-kgagukow\\sp-illink-lower\\Program.cs(8,9): Trim analysis warning IL2026: Program.Main(String[]): Using member 'Program.Primary()' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. P9 synthetic primary IL2026."
+          },
+          {
+            "id": "IL2057",
+            "level": "warning",
+            "raw": "Q:\\.tools\\.temp\\g2-kgagukow\\sp-illink-lower\\Program.cs(9,9): Trim analysis warning IL2057: Program.Main(String[]): Unrecognized value passed to the parameter 'typeName' of method 'System.Type.GetType(String)'. It's not possible to guarantee the availability of the target type."
+          },
+          {
+            "id": "IL2026",
+            "level": "warning",
+            "raw": "ILLink: Trim analysis warning IL2026: System.ComponentModel.Design.DesigntimeLicenseContextSerializer.DeserializeUsingBinaryFormatter(DesigntimeLicenseContextSerializer.StreamWrapper, String, RuntimeLicenseContext): Using member 'System.Runtime.Serialization.Formatters.Binary.BinaryFormatter.Deserialize(Stream)' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. BinaryFormatter serialization is not trim compatible because the type of objects being processed cannot be statically discovered."
+          },
+          {
+            "id": "IL2026",
+            "level": "warning",
+            "raw": "ILLink: Trim analysis warning IL2026: Internal.Runtime.InteropServices.ComActivator.GetClassFactoryForTypeInternal(ComActivationContextInternal*): Using member 'Internal.Runtime.InteropServices.ComActivator.GetClassFactoryForTypeImpl(ComActivationContextInternal*, Boolean)' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. Built-in COM support is not trim compatible. https://aka.ms/dotnet-illink/com"
+          },
+          {
+            "id": "IL2026",
+            "level": "warning",
+            "raw": "ILLink: Trim analysis warning IL2026: Internal.Runtime.InteropServices.ComponentActivator.GetFunctionPointer(IntPtr, IntPtr, IntPtr, IntPtr, IntPtr, IntPtr): Using member 'Internal.Runtime.InteropServices.ComponentActivator.InternalGetFunctionPointer(AssemblyLoadContext, String, String, IntPtr)' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. Native hosting is not trim compatible and this warning will be seen if trimming is enabled. https://aka.ms/dotnet-illink/nativehost"
+          },
+          {
+            "id": "IL2026",
+            "level": "warning",
+            "raw": "ILLink: Trim analysis warning IL2026: Internal.Runtime.InteropServices.InMemoryAssemblyLoader.LoadInMemoryAssemblyInContextWhenSupported(IntPtr, IntPtr): Using member 'Internal.Runtime.InteropServices.InMemoryAssemblyLoader.LoadInMemoryAssemblyInContextImpl(IntPtr, IntPtr, AssemblyLoadContext)' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. C++/CLI is not trim-compatible. https://aka.ms/dotnet-illink/nativehost"
+          },
+          {
+            "id": "IL2026",
+            "level": "warning",
+            "raw": "ILLink: Trim analysis warning IL2026: System.Resources.ManifestBasedResourceGroveler.CreateResourceSet(Stream, Assembly): Using member 'System.Resources.ManifestBasedResourceGroveler.InternalGetResourceSetFromSerializedData(Stream, String, String, ResourceManager.ResourceManagerMediator)' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. The CustomResourceTypesSupport feature switch has been enabled for this app which is being trimmed. Custom readers as well as custom objects on the resources file are not observable by the trimmer and so required assemblies, types and members may be removed."
+          },
+          {
+            "id": "IL2026",
+            "level": "warning",
+            "raw": "ILLink: Trim analysis warning IL2026: System.StartupHookProvider.ProcessStartupHooks(String): Using member 'System.StartupHookProvider.CallStartupHook(StartupHookProvider.StartupHookNameOrPath)' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. The StartupHookSupport feature switch has been enabled for this app which is being trimmed. Startup hook code is not observable by the trimmer and so required assemblies, types and members may be removed."
+          }
+        ],
+        "honoursSpelling": null
+      }
+    ],
+    "reason": "Initial CLI syntax rejected an absolute root name (IL1032); corrected CLI commands with --skip-unresolved false still failed IL1009 on unused framework references. Not graded as spelling evidence. The packaged MSBuild task below uses SDK resolution behavior and succeeds.",
+    "rootPathCapture": "p9-direct-illink-root-path-rejected.log"
+  },
+  "sdkLoggerRouting": {
+    "capture": "p9-illink-sdk-logger.log",
+    "driverProject": "<Project DefaultTargets=\"Probe\" Sdk=\"Microsoft.NET.Sdk\">\n  <PropertyGroup><TargetFramework>net11.0</TargetFramework><NoWarn>1701;1702;il2026;IL2121</NoWarn></PropertyGroup><UsingTask TaskName=\"ILLink\" AssemblyFile=\"C:\\Users\\lhan\\.nuget\\packages\\microsoft.net.illink.tasks\\11.0.1\\tools\\net\\ILLink.Tasks.dll\" TaskFactory=\"TaskHostFactory\" />\n  <ItemGroup>\n    <LinkInput Include=\"Q:\\.tools\\.temp\\g2-kgagukow\\sp-illink-lower\\bin\\Release\\net11.0\\win-x64\\Probe.dll\" />\n    <LinkInput Include=\"C:\\Users\\lhan\\.nuget\\packages\\microsoft.netcore.app.runtime.win-x64\\11.0.1\\runtimes\\win-x64\\lib\\net11.0\\System.Private.CoreLib.dll\" />\n    <LinkInput Include=\"C:\\Users\\lhan\\.nuget\\packages\\microsoft.netcore.app.runtime.win-x64\\11.0.1\\runtimes\\win-x64\\lib\\net11.0\\System.Runtime.dll\" />\n    <LinkInput Include=\"C:\\Users\\lhan\\.nuget\\packages\\microsoft.netcore.app.runtime.win-x64\\11.0.1\\runtimes\\win-x64\\lib\\net11.0\\System.Console.dll\" />\n    <LinkInput Include=\"C:\\Users\\lhan\\.nuget\\packages\\microsoft.netcore.app.runtime.win-x64\\11.0.1\\runtimes\\win-x64\\lib\\net11.0\\System.Collections.dll\" />\n    <LinkInput Include=\"C:\\Users\\lhan\\.nuget\\packages\\microsoft.netcore.app.runtime.win-x64\\11.0.1\\runtimes\\win-x64\\lib\\net11.0\\System.Runtime.InteropServices.dll\" />\n    <LinkInput Include=\"C:\\Users\\lhan\\.nuget\\packages\\microsoft.netcore.app.runtime.win-x64\\11.0.1\\runtimes\\win-x64\\lib\\net11.0\\System.Threading.dll\" />\n    <LinkReference Include=\"C:\\Users\\lhan\\.nuget\\packages\\microsoft.netcore.app.runtime.win-x64\\11.0.1\\runtimes\\win-x64\\lib\\net11.0\\*.dll\" />\n  </ItemGroup>\n  <Target Name=\"Probe\">\n    <Message Importance=\"high\" Text=\"P9 MSBuildWarningsAsMessages=$(MSBuildWarningsAsMessages)\" /><Message Importance=\"high\" Text=\"P9 SDK ILLink case lower\" />\n    <MakeDir Directories=\"Q:\\.tools\\.temp\\g2-kgagukow\\logroute\\trimmed\" />\n    <ILLink AssemblyPaths=\"@(LinkInput)\" ReferenceAssemblyPaths=\"@(LinkReference)\" RootAssemblyNames=\"Probe\" TrimMode=\"full\" DefaultAction=\"link\" NoWarn=\"$(NoWarn)\" Warn=\"9999\" SingleWarn=\"false\" OutputDirectory=\"Q:\\.tools\\.temp\\g2-kgagukow\\logroute\\trimmed\">\n      <Output TaskParameter=\"ExitCode\" PropertyName=\"ProbeExit\" />\n    </ILLink>\n    <Message Importance=\"high\" Text=\"P9 SDK ILLink exit lower $(ProbeExit)\" />\n    </Target>\n</Project>",
+    "exit": 0,
+    "primaryIl2026TextVisibleWithNormalVerbosity": false,
+    "reportedWarningCounts": [
+      1
+    ],
+    "ruleSource": "SDK 11.0.101 Microsoft.Common.CurrentVersion.targets:684 sets MSBuildWarningsAsMessages from NoWarn. This is separate from the compiler suppression parser."
+  }
+}

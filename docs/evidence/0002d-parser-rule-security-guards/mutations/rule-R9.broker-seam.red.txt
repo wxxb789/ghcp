@@ -1,0 +1,7 @@
+commit: 728ffd14dd39bf4bf4148a3ac78c050573f9cd2f
+command: dotnet fsi build.fsx self-test --filter platform-guard.fail-inferred-broker-seam
+mutation: .harness/analyzers/PlatformRules.fs:87
+-                     report "R9.broker-seam" node "only the M365 credential slice consumes token brokers"
++                     report "R9.broker-seam-mutated" node "only the M365 credential slice consumes token brokers"
+FAIL platform-guard.fail-inferred-broker-seam (expected src/Ghcp/Features/Probe/InteropAndBroker.cs:13: ["R9.broker-seam"]; R9.broker-seam-mutated src/Ghcp/Features/Probe/InteropAndBroker.cs:13 only the M365 credential slice consumes token brokers)
+SELF-TEST: FAIL

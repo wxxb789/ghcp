@@ -46,7 +46,8 @@ src/Ghcp/
     IExternalProcessLauncher.cs        open URL in browser; run a child process with timeout (code --version):
                                        Unix PATH resolution through IPlatformEnvironment (execute bit), Windows
                                        validated fully qualified regular .exe path with no PATH search, 64 KiB
-                                       stdout cap, process-tree kill at the deadline, ArgumentList only (0004b)
+                                       stdout cap, synchronous process-tree kill at the deadline, then up to 2 s
+                                       of kill grace if the root was still running, ArgumentList only (0004b)
     IEditorInstallProbe.cs             ordered version commands (empty on Windows) and the VS Code package.json
                                        candidates, one parity list on every OS (0004b)
     IM365TokenBroker.cs                one M365 auth backend (D16): Name, GetAvailabilityAsync (Ready | Installable |
@@ -116,7 +117,7 @@ src/Ghcp/
     LoopbackPeerGuard/                 LoopbackPeerGuardFilter (403 endpoint filter, Goal 0004)
     # --- upstream access ---
     UpstreamDispatch/                  UpstreamDispatcher CopilotHttpClientSetup UpstreamTrustAnchors
-    UpstreamAdmission/  UpstreamRecovery/  CopilotRequestHeaders/ (EditorVersionResolver, 0004b)
+    UpstreamAdmission/  UpstreamRecovery/  CopilotRequestHeaders/
     ModelCatalog/  UpstreamProxyFromEnv/ (Goal 0004)
     RequestRateLimit/  ManualApproval/
     # --- credentials and targets ---
@@ -133,6 +134,7 @@ src/Ghcp/
     # --- CLI commands ---
     StartCommand/  AuthCommand/  M365Command/  CheckUsageCommand/  DebugCommand/  SelfcheckCommand/
     ClaudeCodeLaunchLine/  FailedPayloadDump/
+    # StartCommand also owns the start-only editor-version probe (EditorVersionResolver, 0004b).
 ```
 
 Type names are indicative; the receiving goal agent may rename, but the rules below hold.
@@ -145,17 +147,20 @@ mapping (`ProxyErrorMapping` + `ErrorDialect.ForPath`).
 
 | Consumer | May use |
 |---|---|
-| `ChatCompletions`, `Messages`, `Responses` | `GenerativePipeline` (runner entry point only) |
+| `ChatCompletions`, `Messages` | `GenerativePipeline` (runner entry point only) |
+| `Responses` | `GenerativePipeline` (runner entry point only), `OpenAiChatProtocol` (`OpenAiErrorEncoder`) |
+| `ResponsesResources` | `OpenAiResponsesProtocol`, `CopilotResponsesWire`, `OpenAiChatProtocol` |
 | `GenerativePipeline` | `*Protocol` and `*Wire` adapters via `Kernel/Wire` interfaces, `WireSelection`, `ModelResolution`, `ModelRoutingPolicy`, `UpstreamDispatch`, `RequestActivity` |
-| `CopilotChatWire` | `OpenAiChatProtocol`, `ModelResolution`, `CopilotRequestHeaders` (shared header profile and `InitiatorResolution`), `Kernel/JsonRewrite` |
+| `CopilotChatWire` | `OpenAiChatProtocol`, `ModelResolution`, `CopilotRequestHeaders` (shared header profile: `CopilotRequestContext`, `SubagentMarker`, `InitiatorResolution`), `Kernel/JsonRewrite` |
 | `CopilotMessagesWire` | `AnthropicMessagesProtocol`, `ModelResolution`, `CopilotRequestHeaders`, `Kernel/JsonRewrite` |
+| `CopilotResponsesWire` | `OpenAiResponsesProtocol`, `ModelResolution`, `CopilotRequestHeaders`, `Kernel/JsonRewrite` |
 | `ModelResolution` | `ModelCatalog`, `GhcpConfiguration` (family defaults) |
 | `Hosting` | all slices for the endpoint map and the unknown-route fallback |
 | Any upstream-calling slice | `UpstreamDispatch`, `CopilotRequestHeaders`, `AccountRouting` (current `RouteTarget`) |
 | `Dashboard*` | read-only snapshot types published by the slice they project |
 | Any slice | `Platform` interfaces (never implementations) |
 | `StartCommand` | `CopilotTokenExchange` (exchange entry point), `GhcpConfiguration` (startup options), `UpstreamProxyFromEnv`, `ModelCatalog` |
-| `StartCommand` | `GitHubTokenStore`, `GitHubDeviceFlow` (store origin and device-flow re-auth) |
+| `StartCommand` | `GitHubTokenStore`, `GitHubDeviceFlow` (store origin and device-flow re-auth); `CopilotRequestHeaders` (editor-version fallback constant) |
 | `CopilotTokenExchange` | `GhcpConfiguration` (`GhcpApiBaseUrl`, `GhcpEnvironment`) |
 | `AuthCommand` | `GhcpConfiguration`, `GitHubTokenStore`, `GitHubDeviceFlow`, `UpstreamProxyFromEnv` |
 | `GhcProxyImport` | `GitHubTokenStore` |
@@ -163,7 +168,6 @@ mapping (`ProxyErrorMapping` + `ErrorDialect.ForPath`).
 | `TokenStatus` | `LoopbackPeerGuard` |
 | `UsageStatus` | `GhcpConfiguration`, `LoopbackPeerGuard`, `ModelsList` (shared JSON error response writer) |
 | `CheckUsageCommand` | `GhcpConfiguration`, `GitHubTokenStore`, `GitHubDeviceFlow`, `StartCommand` (origin + editor version), `UpstreamProxyFromEnv`, `UsageStatus` |
-| `CopilotRequestHeaders` | `GhcpConfiguration` (`EditorVersionUrlSetting`); `UpstreamDispatch` for the named clients |
 | `UpstreamProxyFromEnv` | `GhcpConfiguration` |
 | `M365Target`, `DashboardM365`, `StartCommand`, `DebugCommand` (0021) | `M365BrokerCredential` (credential entry point: token, accounts, sign-in, install) |
 | `M365Command` (0019a) | `M365BrokerCredential`, `GhcpConfiguration`, `UpstreamProxyFromEnv` (one composition for all five subcommands: options, trust, shared clients) |

@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "commit": "728ffd14dd39bf4bf4148a3ac78c050573f9cd2f",
+  "base": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+  "limit": 800,
+  "locGuardSourceFiles": 542,
+  "maximum": {
+    "path": "tests/Ghcp.CodecTests/Platform/ExternalProcessLauncherTests.cs",
+    "lines": 800
+  },
+  "overLimit": [],
+  "harnessFiles": 76,
+  "harnessMaximum": {
+    "path": ".harness/RestorePolicy.fs",
+    "lines": 792
+  },
+  "ratchetChanged": false,
+  "legacyLexerChanged": false,
+  "evidence": "evidence-grammar-and-timing.log"
+}

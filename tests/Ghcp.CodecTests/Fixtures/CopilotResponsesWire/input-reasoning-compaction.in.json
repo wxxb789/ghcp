@@ -1,0 +1,19 @@
+{
+  "model": "gpt-4.1",
+  "input": [
+    {
+      "type": "reasoning",
+      "summary": [
+        {
+          "type": "summary_text",
+          "text": "s"
+        }
+      ]
+    },
+    {
+      "type": "compaction",
+      "id": "c",
+      "encrypted_content": "e"
+    }
+  ]
+}

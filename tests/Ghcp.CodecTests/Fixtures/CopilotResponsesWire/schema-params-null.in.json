@@ -1,0 +1,16 @@
+{
+  "model": "gpt-4.1",
+  "input": [
+    {
+      "role": "user",
+      "content": "hi"
+    }
+  ],
+  "tools": [
+    {
+      "type": "function",
+      "name": "params-null",
+      "parameters": null
+    }
+  ]
+}

@@ -1,4 +1,3 @@
-# Frozen goal stems, read at the merge base (Goal 0002c).
 0001-walking-skeleton
 0002-harness-completion
 0003-github-auth-token-lifecycle
@@ -10,4 +9,7 @@
 0005-chat-completions-parity
 0004b-editor-version-check-usage
 0006-messages-native-passthrough
+0002d-parser-rule-security-guards
+0005b-deprecated-field-guard-bench-micro
+0008-responses-passthrough
 0019a-m365-broker-msalruntime

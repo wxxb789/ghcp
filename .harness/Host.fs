@@ -23,7 +23,8 @@ module Host =
 
     let executableSuffix () : string = if OperatingSystem.IsWindows() then ".exe" else ""
 
-    let machineLabel () : string = Environment.MachineName.ToLowerInvariant()
+    let machineLabel () : string =
+        Identifier.words (Environment.MachineName) |> String.concat ""
 
     let osLabel () : string = RuntimeInformation.OSDescription
 

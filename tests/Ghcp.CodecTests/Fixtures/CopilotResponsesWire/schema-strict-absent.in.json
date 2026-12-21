@@ -1,0 +1,19 @@
+{
+  "model": "gpt-4.1",
+  "input": [
+    {
+      "role": "user",
+      "content": "hi"
+    }
+  ],
+  "tools": [
+    {
+      "type": "function",
+      "name": "strict-absent",
+      "parameters": {
+        "type": "object",
+        "title": "drop"
+      }
+    }
+  ]
+}

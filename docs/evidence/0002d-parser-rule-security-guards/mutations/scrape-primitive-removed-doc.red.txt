@@ -1,0 +1,7 @@
+commit: 9cacab7ab9b9284a463000d0a5aa49abc3bf7afe
+command: dotnet fsi build.fsx self-test --filter scrape.primitive-removed-doc
+mutation: .harness/analyzers/ScrapeChecks.fs:254
+-                 if not (primitives |> List.exists (fun entry -> entry.Binding = binding)) then
++                 if false && not (primitives |> List.exists (fun entry -> entry.Binding = binding)) then
+FAIL scrape.primitive-removed-doc (orphan table row in parser-rule)
+SELF-TEST: FAIL

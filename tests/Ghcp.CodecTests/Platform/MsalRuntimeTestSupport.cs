@@ -35,7 +35,7 @@ internal static class MsalRuntimeTestSupport
 
     internal static string CachedPackage() =>
         Path.Combine(RepoRoot(), "artifacts", "msalruntime",
-            $"microsoft.identity.client.nativeinterop.{MsalRuntimePins.Version}.nupkg");
+            $"{MsalRuntimePins.PackageIdLower}.{MsalRuntimePins.Version}.nupkg");
 
     internal static string NewAppDirectory()
     {

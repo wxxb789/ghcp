@@ -151,7 +151,7 @@ strings with a versioned prefix and decode back to Responses `reasoning`/`compac
 
 Each kind is encoded in the OpenAI dialect `{error:{message,type,param,code}}` or the Anthropic
 dialect `{type:"error",error:{type,message}}`, and stream errors use each protocol's error event.
-The dialect is chosen by path only through `ErrorDialect.ForPath(PathString)` — equal to
+The dialect is chosen by path only through `ErrorDialect.ForPath(PathString | string)` — equal to
 `isMessagesPath(normalizeRequestPathname(path))` (one trailing slash normalized;
 `/v1/messages` and `/v1/messages/count_tokens` are Anthropic, every other path OpenAI) — and the
 Anthropic encoder prepends top-level `"type":"error"` only when the body does not already carry a
@@ -170,7 +170,8 @@ catalog combined with dated quirk sets:
   `limits.{max_output_tokens, max_prompt_tokens}`.
 - **Quirk sets** (`CopilotModelQuirks`): `MODELS_REJECTING_OUTPUT_CONFIG` (`claude-sonnet-4.5`,
   `claude-haiku-4.5`), `MODELS_BLOCKING_NATIVE_STRUCTURED_OUTPUT` (`claude-opus-4.7`,
-  `claude-sonnet-4.6`), the unranked-effort reject list (`grok-4.5` + `none`), and the image-only
+  `claude-sonnet-4.6`), `RejectedUnrankedEfforts` (`grok-4.5` + `none`; implemented in 0008,
+  probe 2026-08-04), and the image-only
   classification. Each entry carries its probe citation and date, as in ghc-proxy. The GPT-5-only
   quirks (the `gpt-5.4`/`gpt-5.4-*` token-field list and the `*-codex` `top_p` exemption) are
   deleted, not ported (design.md decision 16; parity-matrix.md "Deleted shims").
@@ -278,17 +279,19 @@ action:
 | Chat | `functions`, `function_call` | upgrade | `tools`, `tool_choice` (`"none"`/`"auto"` kept, `{name}` -> named function) | dropped by the rebuild |
 | Chat | assistant `function_call`; `role: "function"` messages | upgrade | `tool_calls[0]` with a scanner-synthesized `call_fn_<turn>` id; the following `function` message becomes `role: "tool"` with that `tool_call_id` | `role: "function"` rejected 400 by the role enum |
 | Chat | `prompt_cache_retention` | drop+count | no equivalent; the Chat allowlist drops it anyway | dropped by the rebuild |
-| Responses | `reasoning.generate_summary` | upgrade (unconfirmed) | `reasoning.summary` (same value set). The reference fetched 2026-12-16 shows no deprecation text, so this entry is pending a citable source: if Goal 0008 finds none, the owner decides between keeping the upgrade as an owner decision and forwarding the field as ghc-proxy does | forwarded |
-| Responses | MCP tool `connector_id` (`tools[*]` with `type: "mcp"`) | 400 | deprecated "for models released after September 1, 2026" in favor of `server_url`/`tunnel_id`, which address a different thing, so no equivalent; semantic (selects the server). Goal 0008 re-checks at activation whether Copilot needs it | forwarded (delta `deprecated-dropped`) |
-| Responses | `prompt_cache_retention` | drop+count | "Use `prompt_cache_options.ttl` instead", but retention is a maximum and `ttl` a minimum, so not equivalent; Copilot does not need it | forwarded (delta `deprecated-dropped`) |
-| Responses | `prompt` (saved prompts, shut down 2026-11-30) | 400 | semantic: it carries the instructions | forwarded (delta `deprecated-dropped`) |
+| Responses | `reasoning.generate_summary` | upgrade (owner decision, operator Q2 2026-12-18) | `reasoning.summary` (same value set); ghc-proxy forwards the old spelling. The owner decided the upgrade matches decision 15's "upgrade wherever an equivalent exists"; no deprecation line was found in the OpenAI reference fetched 2026-12-18, so the row's source is the owner decision | forwarded |
+| Responses | MCP tool `connector_id` (`tools[*]` with `type: "mcp"`) | 400 | OpenAI reference fetched 2026-12-18: "This field is deprecated for models released after September 1, 2026. Use `server_url` ... or `tunnel_id` ..."; those address a different thing, so no equivalent; semantic (selects the server) | forwarded (delta `deprecated-dropped`) |
+| Responses | `prompt_cache_retention` | drop+count | OpenAI reference fetched 2026-12-18: "Use `prompt_cache_options.ttl` instead", but retention is a maximum and `ttl` a minimum, so not equivalent; Copilot does not need it | forwarded (delta `deprecated-dropped`) |
+| Responses | `prompt` (saved prompts, shut down 2026-11-30) | 400 | semantic: it carries the instructions; OpenAI reference fetched 2026-12-18 documents saved prompts shut down 2026-11-30 | forwarded (delta `deprecated-dropped`) |
 | Messages | top-level `output_format` (structured-outputs beta) | upgrade | `output_config.format`, merged into an existing `output_config`; an existing `output_config.format` wins. Citation (fetched 2026-12-17): the Anthropic Messages API reference (`platform.claude.com/docs/en/api/messages/create`) documents only `output_config.format`; `output_format` is absent from the API and survives only as an SDK helper argument that sends it as `output_config.format` (structured-outputs page) | forwarded |
 | Messages (target on `2026-10-21` only) | `temperature`, `top_p`, `top_k` | drop+count | removed in that version, no equivalent | forwarded |
 | Messages (target on `2026-10-21` only) | non-empty `citations` on `user` text blocks, direct or inside `search_result` | drop+count | rejected in that version, no equivalent | forwarded |
 
 Each entry has a CodecTests fixture in the goal that owns the wire (Chat 0005, Messages 0006,
 Responses 0008), which also confirms it against the current OpenAI or Anthropic reference with a
-dated citation. Changing an entry is a design change.
+dated citation. Changing an entry is a design change. The Responses list applies to
+`POST /responses/input_tokens` as well as create. On Responses, `max_tokens` is not a Responses
+field: it is forwarded as an unknown key under rule 6, never upgraded and not listed.
 
 ## 5. Passthrough tiers (exact conditions)
 
@@ -307,8 +310,8 @@ transform is a design change.
 | `RenameKey(path, newName)` | move a value to a sibling key, keeping the value |
 | `ProjectObject(path, allowedKeys, when?)` | keep only listed keys of the object(s) at `path` (wildcard array segments allowed); `when` is an optional predicate so the projection applies only to matching values |
 | `RemoveArrayElementsWhere(path, predicateId)` | remove elements whose index the facts scan marked |
-| `ReplaceSubtree(path, producerId)` | replace a subtree with bytes produced from the buffered original subtree and any other subtree span the facts scan recorded (the request buffer is contiguous, so this stays one forward pass) |
-| `RewriteString(path, transformId)` | rewrite a string value |
+| `ReplaceSubtree(path, producerId, when?)` | replace a subtree with bytes produced from the buffered original subtree and any other subtree span the facts scan recorded (the request buffer is contiguous, so this stays one forward pass); a predicate may limit which subtrees are buffered and replaced |
+| `RewriteString(path, transformId, when?)` | rewrite a string value; `when` is an optional predicate id from the table below |
 | `ClampNumber(path, min?, max?)` | clamp a numeric value |
 | `HeaderSet(name, value)` / `HeaderRemove(name)` | upstream request headers |
 
@@ -326,15 +329,15 @@ Named producers (`ReplaceSubtree`):
 | `chat_legacy_function_call_to_tool_choice` | `"none"`/`"auto"` kept; `{name}` -> `{type:"function", function:{name}}` |
 | `chat_legacy_function_message` | an assistant message with `function_call` -> `tool_calls:[{id, type:"function", function}]`; a `role:"function"` message -> `role:"tool"` with `tool_call_id`. Ids come from the facts scan (`call_fn_<turn>`, `<turn>` is the zero-based index of the assistant message in the client's `messages` array before removals; function messages pair with the nearest preceding unpaired assistant `function_call`, LIFO). Synthesized ids are not de-duplicated against client ids. |
 | `messages_output_format_to_output_config` | writes `output_config` with `format` from the recorded `output_format` span, merged with an existing `output_config`'s other keys (an existing `format` wins) |
-| `responses_tool_normalize` | recursive removal of the 13 Copilot-rejected JSON Schema annotations (`$schema`, `$id`, `id`, `title`, `format`, `default`, `example`, `examples`, `deprecated`, `readOnly`, `writeOnly`, `contentEncoding`, `contentMediaType`) from `parameters`; `strict: null` omitted, `true`/`false` kept; optional `apply_patch` custom -> function shim (`useFunctionApplyPatch`) |
+| `responses_tool_normalize` | scoped removal of the 13 Copilot-rejected JSON Schema annotations (`$schema`, `$id`, `id`, `title`, `format`, `default`, `example`, `examples`, `deprecated`, `readOnly`, `writeOnly`, `contentEncoding`, `contentMediaType`) from `parameters`: removed recursively in every object/array element; under `properties`, `$defs`, `definitions`, `patternProperties` and `dependentSchemas` only the member values recurse (names are exempt); `enum` and `const` are not descended (delta `responses-schema-annotation-scope`, operator Q1 2026-12-18); `strict: null` omitted, `true`/`false` kept, absent stays absent; `parameters: null` stays `null`; optional `apply_patch` custom -> function shim (`useFunctionApplyPatch`) |
 
-Named predicates (`RemoveArrayElementsWhere`, or `RemoveAtPath ... when <predicate>`):
+Named predicates (`RemoveArrayElementsWhere`, or `... when <predicate>`):
 
 | Predicate | Matches |
 |---|---|
 | `messages_placeholder_thinking` | assistant array-content `thinking` blocks that are placeholders or encoded Responses state: keep only when `thinking` is a non-empty string other than `Thinking...` and `signature` is a non-empty string with no `@` and no `cm1#` prefix; an assistant message emptied by this filter is kept with `content: []` |
 | `messages_cache_control_extra_keys` | (`ProjectObject when`) a truthy `cache_control` object that has a key other than `type` (JS truthiness and `Object.keys`: `{ttl}` matched, string and `[]` kept, non-empty array matched) |
-| `responses_unresolvable_item` | `item_reference` items and orphan `function_call_output` items |
+| `responses_unresolvable_item` | removes every `item_reference` and every `function_call_output` whose string `call_id` is not in the set of string `call_id`s collected from all `function_call` items (whole input array, order irrelevant); keeps outputs with no or `null` `call_id`, outputs before their call, `custom_tool_call_output` orphans and reasoning items; only-reference input becomes `[]` |
 | `subagent_marker_emptied` | elements whose text is empty after marker stripping, plus originally-empty Chat content (`""`, `[]`, all-`""` text parts) and `user` messages with `content: null`: Chat messages (unless they carry non-empty `tool_calls`), Chat content parts, Messages messages and content blocks, `system` blocks, Responses `input` items and their content parts. Messages order: the thinking filter runs after the marker strip, and an assistant message emptied by the thinking filter is kept with `content: []` |
 | `responses_before_latest_compaction` | `input` items before the latest compaction item (`responsesApiAutoCompactInput`) |
 | `messages_user_text_citations` | (`RemoveAtPath when`) non-empty `citations` on a `text` block in a `user` message, directly or inside a `search_result` block |
@@ -342,14 +345,16 @@ Named predicates (`RemoveArrayElementsWhere`, or `RemoveAtPath ... when <predica
 | `chat_empty_tool_calls` | (`RemoveAtPath when`) assistant `tool_calls` arrays of length 0 |
 | `chat_delta_role_dropped` | (`RemoveAtPath when`) a stream `delta.role` that is `null`, `false`, `0`, `""` or `"developer"` (arrays, objects, `true` and other strings are truthy and kept) |
 | `falsy` | (`RemoveAtPath when`) a JavaScript-falsy JSON value: `null`, `false`, `0` or `""`; arrays (including `[]`) and objects are truthy |
+| `responses_marker_string` | (`RewriteString when`) a string value the Responses scan found marker-bearing and eligible for strip: explicit `type:"message"` item string content or `input_text`/`output_text` part text only |
+| `responses_tool_needs_normalization` | (`ReplaceSubtree when`) a `tools[*]` element marked by its original index during the Responses facts scan |
 
 Named transforms (`RewriteString`): `subagent_marker_strip` only; `RewriteString` has no model-aware
 transform (a computed value such as the effort clamp is a plan-time `SetAtPath`). Unlisted
 predicate/producer/transform members, and the additional vocabulary members added by later goals,
 throw `NotSupportedException` from their dispatch default arms; predicate/producer dispatch lives
 outside `JsonRewriteEngine.cs` (`JsonRewritePredicates.cs` plus per-family files) with one declared
-facts-marked predicate set (initially empty; a member joins it in the PR that adds its `MarkPath`
-caller).
+facts-marked predicate set (`responses_marker_string`; a member joins it in the PR that adds its
+`MarkPath` caller).
 
 **Ops on producer output.** An op whose path lies inside a `ReplaceSubtree` target (or a key that
 `RenameKey` moved into place) is applied to the producer's buffered output, in list order. Examples:
@@ -358,9 +363,14 @@ ops 2-3 on the `output_config` written by op 0. The subtree is already buffered,
 still one forward pass.
 
 **Stateful frame producer.** One member only: `ResponsesStreamIdentityPatch`. It keeps per-stream
-`FrameFacts` (the first `response.id` seen, and an `output_index -> item.id` map) and applies
-`SetAtPath response.id` / `item_id` / `item.id` to later frames from that state, as ghc-proxy's
-`routes/responses/strategy.ts` does. Adding a second stateful producer is a design change.
+`FrameFacts` (the first `response.id` seen, and an `output_index -> item.id` map seeded only from
+frames whose SSE event name is `response.output_item.added` or `response.output_item.done` with a
+numeric `output_index` and string `item.id`) and applies `SetAtPath response.id` / `item_id` /
+`item.id` to later frames from that state, as ghc-proxy's `routes/responses/strategy.ts` does. The
+same scan records terminal facts and spans of members superseded by duplicate keys. Unmutated
+frames retain their bytes; on ID drift the writer consumes the replacement and deletion spans
+without re-parsing the frame, keeping last-key-wins semantics. Adding a second stateful producer
+is a design change.
 
 Paths address object keys and array indices (`messages[3].copilot_cache_control`,
 `tools[*].parameters`). All predicates, indices and computed values come from the
@@ -622,24 +632,39 @@ stream after the frames already sent, with no error event.
 
 `CopilotResponsesWire`.
 
-Request ops, unconditional (Goal 0008):
+Request ops, unconditional (Goal 0008), in execution order:
 
-0. Legacy upgrade (decision 15), first: `RemoveAtPath reasoning.generate_summary when
-   current_spelling_present`, else `RenameKey reasoning.generate_summary -> summary`;
-   `RemoveAtPath prompt_cache_retention` (`drop+count`); `prompt` is rejected 400 before dispatch.
-1. `responses_tool_normalize` on `tools[*]`.
-2. `SetAtPath store = false`.
-3. `RemoveArrayElementsWhere responses_unresolvable_item` on `input`.
-4. A remote image URL in `input` is rejected with 400 before dispatch.
-5. Phase strip: `RemoveAtPath phase` on input messages.
-6. Default parameter filter: `temperature`/`top_p` removed for reasoning models (no model
+0. Legacy upgrade (decision 15), first: `reasoning.generate_summary` -> `reasoning.summary`
+   (`RemoveAtPath ... when current_spelling_present`, else `RenameKey`; effect
+   `deprecated_field_upgraded:reasoning.generate_summary`); `RemoveAtPath prompt_cache_retention`
+   (`lossy_field_ignored:prompt_cache_retention`); `prompt` (non-null) and MCP `connector_id`
+   reject 400 before dispatch (params `prompt` / `tools[i].connector_id`). `max_tokens` stays an
+   unknown key (rule 6).
+1. Marker strip at the ingest position: `RewriteString subagent_marker_strip` on `instructions`,
+   string `input` and explicit `type:"message"` item text/content parts only (untyped messages are
+   not scanned); remove emptied instructions, set an emptied string input to `null`, and
+   `RemoveArrayElementsWhere subagent_marker_emptied` on typed items and their
+   `input_text`/`output_text` parts. The message content/part rewrites are the fixed wildcard ops
+   `input[*].content` and `input[*].content[*].text` gated by `responses_marker_string` path marks,
+   so the op table stays constant regardless of item count.
+2. Model write-back `SetAtPath model <ResolvedModel>` when resolution changed.
+3. A single `ReplaceSubtree tools[*]` with `responses_tool_normalize` when
+   `responses_tool_needs_normalization` matches (apply_patch shim when enabled, then scoped
+   annotation strip and `strict` handling above).
+4. `SetAtPath store = false`.
+5. `RemoveArrayElementsWhere responses_unresolvable_item` on `input`.
+6. Remote image URL scan decision: a surviving `input` item of type `input_image` whose `image_url`
+   matches `^https?://` (case-insensitive) rejects 400 `input`, code
+   `unsupported_input_image_remote_url`, message "The selected Copilot endpoint does not support
+   external image URLs on the Responses API. Use file_id or data URL image input instead." This is
+   a facts-scan decision, not an op.
+7. Model decision (unknown model / endpoint 400), after op 6.
+8. Phase strip: `RemoveAtPath input[*].phase` on items with no `type` or `type:"message"`.
+9. Default parameter filter: `temperature`/`top_p` removed for reasoning models (no model
    exemptions: the `*-codex` `top_p` exemption is a deleted GPT-5 shim).
-7. `ClampNumber max_output_tokens >= 16`.
-8. `RemoveAtPath stream` when it is `null` (M365 rejects null).
-9. Reasoning-effort clamp to the advertised set.
-10. `RewriteString subagent_marker_strip` on `instructions` and `input` text, then
-    `RemoveArrayElementsWhere subagent_marker_emptied` on `input` items and their content (also on
-    `/responses/input_tokens`).
+10. `ClampNumber max_output_tokens >= 16` (non-null numbers only; no ceiling).
+11. `RemoveAtPath stream` when it is `null` (M365 rejects null).
+12. Reasoning-effort clamp to the advertised set (`responses.reasoning_effort_lowered`).
 
 Request ops, configurable (Goal 0011): compaction slicing
 (`RemoveArrayElementsWhere responses_before_latest_compaction`, enabled by
@@ -649,15 +674,25 @@ floor.
 
 Headers:
 
-- `X-Initiator` through `InitiatorResolution` (marker > header > inference). Responses turn
-  inference: the last `input` item has no role, or role `assistant` -> `agent`, else `user`
-  (ghc-proxy `hasAgentInitiator`).
-- `copilot-vision-request: true` when `input` contains an image.
-- The header profile.
+- `X-Initiator` through `InitiatorResolution` (marker > interaction-type header > inference).
+  Responses turn inference on the final `input`: string/`null`/`[]` -> `user`; last item without a
+  `role` or with role `assistant` -> `agent`; any other role -> `user` (ghc-proxy
+  `hasAgentInitiator`). There are no default `X-Interaction-Type`/`X-Interaction-Id` headers.
+- `copilot-vision-request: true` iff an `input` item is `type:"input_image"` or has an
+  `input_image` in its `content` array; images inside `function_call_output.output` do not count
+  (model vision capability is not read).
+- The header profile plus the six client context headers (`x-session-id` alias).
 
-Frame ops: `ResponsesStreamIdentityPatch` (the stateful frame producer above).
+Frame ops: `ResponsesStreamIdentityPatch` (the stateful frame producer above). Frames are parsed
+with `SseFieldRule.FetchEventStream` and re-framed with Elysia `sse()` framing keeping `id:`
+(including empty and NUL values), one `data:` line per original data line (delta
+`responses-sse-multiline`), dropping `retry:`/comments; unmutated frames keep their raw bytes and
+mutated frames are rewritten.
 
-Frame observers: `ResponsesTerminalObserver`.
+Frame observers: `ResponsesTerminalObserver` (terminal `response.completed|incomplete|failed` with
+an object `response`; `status:"failed"` or a truthy `error` -> `Upstream HTTP 200
+(response_failed)`; EOF without terminal and without client abort -> `Upstream HTTP 200
+(response_stream_eof)`; client abort -> nothing; non-stream JSON body uses the same check).
 
 The translated path runs the same request ops on the encoder's output. An encoder may apply an op
 inline when a test proves byte-equal output. Patch lists are unit-tested per op and per wire with

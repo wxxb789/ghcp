@@ -1,0 +1,5 @@
+commit: 728ffd14dd39bf4bf4148a3ac78c050573f9cd2f
+command: CI=false NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1 DOTNET_PROCESSOR_COUNT=2 DOTNET_CLI_USE_MSBUILD_SERVER=0 MSBUILDDISABLENODEREUSE=1 UseSharedCompilation=false dotnet fsi build.fsx self-test --filter scan.roslyn-behind --json artifacts/g0002d-mutation-case.json
+restored: .harness/RoslynSupport.fs:5
+PASS scan.roslyn-behind (latest below supported maximum)
+SELF-TEST: PASS (1 cases)

@@ -1,0 +1,7 @@
+commit: 728ffd14dd39bf4bf4148a3ac78c050573f9cd2f
+command: DOTNET_PROCESSOR_COUNT=2 dotnet fsi build.fsx self-test --filter scrape.list-format --json artifacts/prim-mutation-cases.json
+mutation: .harness/HarnessList.fs:17
+-         (File.ReadAllText(HarnessListFile.value source)).Split([| "\r\n"; "\n" |], StringSplitOptions.RemoveEmptyEntries)
++         (File.ReadAllText(HarnessListFile.value source)).Split([| "\n" |], StringSplitOptions.RemoveEmptyEntries)
+FAIL scrape.list-format (unknown list and CRLF validity)
+SELF-TEST: FAIL

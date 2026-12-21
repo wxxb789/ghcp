@@ -23,7 +23,7 @@ module AotTests =
 
     /// Publishes the codec suite as a NativeAOT executable for the host RID, runs it, and requires the
     /// same number of tests as the JIT run with zero failures and a clean egress report from both.
-    let run (root: string) (rid: string) : AotTestOutcome =
+    let run (root: string) (rid: string) (captureRun: string) : AotTestOutcome =
         let output = Path.Combine(root, "artifacts", "aot-tests", rid)
         Directory.CreateDirectory output |> ignore
 
@@ -33,7 +33,8 @@ module AotTests =
             fail (sprintf "restore exited %d" restore.ExitCode) (Output.failLines (Output.combined restore.Stdout restore.Stderr))
         else
             let jitEgress = egressDirectory root "jit"
-            let jit = DotNet.test root CodecProject None jitEgress
+            let jitCapture = MockCaptures.suiteDirectory captureRun CodecProject
+            let jit = DotNet.test root CodecProject None jitEgress jitCapture
             let publish = DotNet.publishAotTests root CodecProject rid output
 
             if publish.ExitCode <> 0 then

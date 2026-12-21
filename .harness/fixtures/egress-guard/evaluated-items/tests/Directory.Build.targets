@@ -1,0 +1,8 @@
+<Project>
+  <ItemGroup Condition="'$(MSBuildProjectName)' == 'Full'">
+    <Compile Include="$(MSBuildThisFileDirectory)Ghcp.TestEgress\*.cs" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(MSBuildProjectName)' == 'Partial'">
+    <Compile Include="$(MSBuildThisFileDirectory)Ghcp.TestEgress\TestEgressHooks.cs" />
+  </ItemGroup>
+</Project>

@@ -20,23 +20,45 @@ public sealed class MockCaptureWriter
 
     private static readonly Encoding Utf8 = new UTF8Encoding(encoderShouldEmitUTF8Identifier: false);
 
-    private readonly string? _path;
+    private readonly string[] _paths;
     private readonly object _gate = new();
 
-    public MockCaptureWriter(string? directory)
+    public MockCaptureWriter(string? directory, string? mirrorDirectory = null)
     {
-        if (!string.IsNullOrEmpty(directory))
+        if (string.IsNullOrEmpty(directory))
         {
-            Directory.CreateDirectory(directory);
-            _path = Path.Combine(
-                directory,
-                $"requests-{Environment.ProcessId}-{Guid.NewGuid():N}.jsonl");
+            directory = mirrorDirectory;
+            mirrorDirectory = null;
         }
+
+        if (string.IsNullOrEmpty(directory))
+        {
+            _paths = [];
+            return;
+        }
+
+        string fullDirectory = Path.GetFullPath(directory);
+        string fileName = $"requests-{Environment.ProcessId}-{Guid.NewGuid():N}.jsonl";
+        Directory.CreateDirectory(fullDirectory);
+        string capturePath = Path.Combine(fullDirectory, fileName);
+
+        if (!string.IsNullOrEmpty(mirrorDirectory))
+        {
+            string fullMirrorDirectory = Path.GetFullPath(mirrorDirectory);
+            if (Path.GetRelativePath(fullDirectory, fullMirrorDirectory) != ".")
+            {
+                Directory.CreateDirectory(fullMirrorDirectory);
+                _paths = [capturePath, Path.Combine(fullMirrorDirectory, fileName)];
+                return;
+            }
+        }
+
+        _paths = [capturePath];
     }
 
     public void Append(string path, byte[] body, HttpRequest request, bool credentialsValid)
     {
-        if (_path is null)
+        if (_paths.Length == 0)
         {
             return;
         }
@@ -47,6 +69,7 @@ public sealed class MockCaptureWriter
         {
             writer.WriteStartObject();
             writer.WriteString(PathKey, path);
+            writer.WriteString("method", request.Method);
             writer.WriteString(BodyKey, Encoding.UTF8.GetString(body));
             writer.WriteStartArray(HeadersKey);
 
@@ -57,7 +80,25 @@ public sealed class MockCaptureWriter
 
             writer.WriteEndArray();
             writer.WriteStartObject(HeaderValuesKey);
-            foreach (string name in new[] { "x-initiator", "x-interaction-type", "anthropic-beta" })
+            foreach (string name in new[]
+            {
+                "x-initiator",
+                "x-interaction-type",
+                "x-interaction-id",
+                "x-agent-task-id",
+                "x-parent-agent-id",
+                "x-client-machine-id",
+                "anthropic-beta",
+                "x-github-api-version",
+                "copilot-vision-request",
+                "x-session-id",
+                "x-client-session-id",
+                "x-client-request-id",
+                "x-client-agent-id",
+                "x-client-agent-task-id",
+                "x-client-agent-session-id",
+                "x-client-agent-subagent-id",
+            })
             {
                 if (request.Headers.TryGetValue(name, out Microsoft.Extensions.Primitives.StringValues values) && values.Count > 0)
                 {
@@ -77,7 +118,10 @@ public sealed class MockCaptureWriter
 
         lock (_gate)
         {
-            File.AppendAllText(_path, line, Utf8);
+            foreach (string capturePath in _paths)
+            {
+                File.AppendAllText(capturePath, line, Utf8);
+            }
         }
     }
 }

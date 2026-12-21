@@ -106,9 +106,9 @@ internal sealed class MsalRuntimeDownload(
         {
             token.ThrowIfCancellationRequested();
             notice?.Invoke(
-                "ghcp fetches Microsoft.Identity.Client.NativeInterop " + MsalRuntimePins.Version +
+                "ghcp fetches " + MsalRuntimePins.PackageId + " " + MsalRuntimePins.Version +
                 " from nuget.org under the Microsoft Software License Terms: https://www.nuget.org/packages/" +
-                "Microsoft.Identity.Client.NativeInterop/" + MsalRuntimePins.Version + "/License");
+                MsalRuntimePins.PackageId + "/" + MsalRuntimePins.Version + "/License");
 
             using HttpResponseMessage primary = await RequestAsync(primaryFeed ?? new Uri(MsalRuntimePins.PrimaryFeed), token);
             if (primary.StatusCode == HttpStatusCode.NotFound || (int)primary.StatusCode >= 500)

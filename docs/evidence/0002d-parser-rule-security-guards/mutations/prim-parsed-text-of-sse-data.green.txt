@@ -1,0 +1,5 @@
+commit: 9cacab7ab9b9284a463000d0a5aa49abc3bf7afe
+command: dotnet fsi build.fsx self-test --filter prim.of-sse-data
+restored: .harness/ParsedText.fs:195
+PASS prim.of-sse-data (SSE producer keeps data lines, not the event name)
+SELF-TEST: PASS (1 cases)

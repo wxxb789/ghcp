@@ -1,0 +1,7 @@
+commit: 728ffd14dd39bf4bf4148a3ac78c050573f9cd2f
+command: dotnet fsi build.fsx self-test --filter lockfile-guard.fail-testhost-lock
+mutation: .harness/LockfileGuard.fs:213
+-                     [ { Rule = "LOCK.testhost-codec"
++                     [ { Rule = "LOCK.testhost-codec-mutated"
+FAIL lockfile-guard.fail-testhost-lock (LOCK.unrestored, SCAN.restore, LOCK.testhost-codec-mutated)
+SELF-TEST: FAIL

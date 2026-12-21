@@ -3,7 +3,7 @@
 [extend]
 useDefault = true
 
-[allowlist]
+[[allowlists]]
 description = "Fake credential literals used by tests and smoke runs; public interface GUIDs"
 regexes = [
   'ghp_smoke_secret_0001',
@@ -12,4 +12,20 @@ regexes = [
   # lowercase GUID (8-4-4-4-12 hex), so it never matches a token that merely contains one.
   '''^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$''',
   'Z2h1X0ZBS0[A-Za-z0-9+/=]+',
+]
+
+[[allowlists]]
+# Public SHA-256 digests in the committed generator provenance manifests
+# (`wrote <path> sha256=<hex>`), scoped to the manifest path and the matching candidate itself
+# (`<key>... sha256=<64 lowercase hex>` at the end of a finding match) so an unrelated secret on
+# the same line is still reported.
+# Targeted at generic-api-key: gitleaks 8.30.1 applies condition="AND" to rule allowlists but
+# treats a global paths match as a whole-file allowlist before the regex is evaluated.
+description = "Generator provenance manifest sha256 digest candidates"
+targetRules = ["generic-api-key"]
+condition = "AND"
+paths = ['''(?:^|/)docs/evidence/0008-responses-passthrough/probes/generate-[^/]+\.out\.txt$''']
+regexTarget = "match"
+regexes = [
+  '''sha256=[0-9a-f]{64}$''',
 ]

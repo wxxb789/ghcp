@@ -1,0 +1,27 @@
+commit: 728ffd14dd39bf4bf4148a3ac78c050573f9cd2f
+command: CI=false NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1 TERM=dumb DOTNET_CLI_USE_MSBUILD_SERVER=0 MSBUILDDISABLENODEREUSE=1 UseSharedCompilation=false dotnet test --project tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release --no-restore -- --treenode-filter "/*/Ghcp.HostTests/UpstreamTrustWiringTests/*" --output detailed --show-test-results all --progress off
+restored: src/Ghcp/Features/StartCommand/StartCommand.cs:314
+Running tests from Q:\.tools\.temp\gpqeraiwfz\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed EveryUsedNameGetsTheSharedPrimaryHandler(auth, False) (155ms)
+  from Q:\.tools\.temp\gpqeraiwfz\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed EveryUsedNameGetsTheSharedPrimaryHandler(start, False) (155ms)
+  from Q:\.tools\.temp\gpqeraiwfz\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed EveryUsedNameGetsTheSharedPrimaryHandler(auth, True) (247ms)
+  from Q:\.tools\.temp\gpqeraiwfz\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed EveryUsedNameGetsTheSharedPrimaryHandler(start, True) (263ms)
+  from Q:\.tools\.temp\gpqeraiwfz\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed EveryUsedNameGetsTheSharedPrimaryHandler(application, True) (648ms)
+  from Q:\.tools\.temp\gpqeraiwfz\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed EveryUsedNameGetsTheSharedPrimaryHandler(application, False) (648ms)
+  from Q:\.tools\.temp\gpqeraiwfz\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+Q:\.tools\.temp\gpqeraiwfz\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) passed [+6/x0/?0] (1s 462ms)
+
+  In process file artifacts produced:
+    - Q:\.tools\.temp\gpqeraiwfz\TestResults\Ghcp.HostTests-windows-net11.0-report.html
+
+Test run summary: Passed!
+  total: 6
+  failed: 0
+  succeeded: 6
+  skipped: 0
+  duration: 2s 375ms

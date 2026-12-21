@@ -1,0 +1,67 @@
+{
+  "model": "gpt-4.1",
+  "input": [
+    {
+      "role": "user",
+      "content": "hi"
+    }
+  ],
+  "tools": [
+    {
+      "type": "function",
+      "name": "scoped",
+      "parameters": {
+        "type": "object",
+        "title": "root-title",
+        "properties": {
+          "title": {
+            "type": "string",
+            "title": "inner"
+          },
+          "id": {
+            "type": "string",
+            "id": "inner-id"
+          }
+        },
+        "required": [
+          "title",
+          "id"
+        ],
+        "$defs": {
+          "title": {
+            "type": "string",
+            "title": "def-title"
+          }
+        },
+        "definitions": {
+          "id": {
+            "type": "number",
+            "format": "int"
+          }
+        },
+        "patternProperties": {
+          "title": {
+            "type": "string",
+            "default": "d"
+          }
+        },
+        "dependentSchemas": {
+          "id": {
+            "type": "object",
+            "examples": [
+              "e"
+            ]
+          }
+        },
+        "enum": [
+          {
+            "title": "kept"
+          }
+        ],
+        "const": {
+          "default": "kept"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,152 @@
+{
+  "schema": 1,
+  "probe": "P4",
+  "commit": "728ffd14dd39bf4bf4148a3ac78c050573f9cd2f",
+  "sdk": "11.0.101",
+  "hostRid": "win-x64",
+  "entryPoint": "dotnet build",
+  "targetFramework": "net11.0",
+  "analyzer": {
+    "package": "Microsoft.CodeAnalysis.BannedApiAnalyzers",
+    "version": "5.6.0",
+    "manifestSource": "728ffd14dd39bf4bf4148a3ac78c050573f9cd2f:BannedSymbols.txt",
+    "manifestSha256": "4b56ac00cf923ee607da8a23d94ec11906bf4cc7eb4a739c8a1b1c7efe14b626",
+    "evaluatedAnalyzers": [],
+    "additionalFiles": [
+      "BannedSymbols.txt"
+    ],
+    "severity": "error (WarningsAsErrors=RS0030)"
+  },
+  "inputs": {
+    "project": "<Project Sdk=\"Microsoft.NET.Sdk\">\n  <PropertyGroup>\n    <TargetFramework>net11.0</TargetFramework>\n    <WarningsAsErrors>$(WarningsAsErrors);RS0030</WarningsAsErrors>\n    <EmitCompilerGeneratedFiles>true</EmitCompilerGeneratedFiles>\n  </PropertyGroup>\n  <ItemGroup>\n    <PackageReference Include=\"Microsoft.CodeAnalysis.BannedApiAnalyzers\" Version=\"5.6.0\" PrivateAssets=\"all\" />\n    <AdditionalFiles Include=\"BannedSymbols.txt\" />\n  </ItemGroup>\n</Project>\n",
+    "baseline": {
+      "Fallback.cs": "using System.Text.RegularExpressions;\n\ninternal static partial class Fallback\n{\n    [GeneratedRegex(\"a\", RegexOptions.NonBacktracking)]\n    internal static partial Regex Instance();\n}\n",
+      "Optimized.cs": "using System.Text.RegularExpressions;\n\ninternal static partial class Optimized\n{\n    [GeneratedRegex(\"^[0-9]+$\")]\n    internal static partial Regex Instance();\n}\n",
+      "UserCtor.cs": "using System.Text.RegularExpressions;\n\ninternal static class UserCtor\n{\n    internal static object Create() => new Regex(\"a\");\n}\n"
+    },
+    "controls": {
+      "generator-only": {
+        "Fallback.cs": "#pragma warning disable RS0030\nusing System.Text.RegularExpressions;\n\ninternal static partial class Fallback\n{\n    [GeneratedRegex(\"a\", RegexOptions.NonBacktracking)]\n    internal static partial Regex Instance();\n}\n",
+        "Optimized.cs": "#pragma warning disable RS0030\nusing System.Text.RegularExpressions;\n\ninternal static partial class Optimized\n{\n    [GeneratedRegex(\"^[0-9]+$\")]\n    internal static partial Regex Instance();\n}\n"
+      },
+      "authored-identical-constructor": {
+        "UserFallback.cs": "using System.Text.RegularExpressions;\n\ninternal static class UserFallback\n{\n    internal static readonly Regex Instance = new(\"a\", RegexOptions.NonBacktracking);\n}\n"
+      }
+    }
+  },
+  "runs": {
+    "baseline": {
+      "capture": "p4-analyzer.log",
+      "buildExit": 1,
+      "uniqueRs0030": [
+        {
+          "file": "Fallback.cs",
+          "line": 5,
+          "column": 6,
+          "severity": "error",
+          "id": "RS0030",
+          "message": "The symbol 'System.Text.RegularExpressions.GeneratedRegexAttribute' is banned in this project (https://github.com/dotnet/roslyn/blob/main/src/RoslynAnalyzers/Microsoft.CodeAnalysis.BannedApiAnalyzers/BannedApiAnalyzers.Help.md)"
+        },
+        {
+          "file": "Optimized.cs",
+          "line": 5,
+          "column": 6,
+          "severity": "error",
+          "id": "RS0030",
+          "message": "The symbol 'System.Text.RegularExpressions.GeneratedRegexAttribute' is banned in this project (https://github.com/dotnet/roslyn/blob/main/src/RoslynAnalyzers/Microsoft.CodeAnalysis.BannedApiAnalyzers/BannedApiAnalyzers.Help.md)"
+        },
+        {
+          "file": "Optimized.cs",
+          "line": 5,
+          "column": 6,
+          "severity": "error",
+          "id": "RS0030",
+          "message": "The symbol 'GeneratedRegexAttribute' is banned in this project (https://github.com/dotnet/roslyn/blob/main/src/RoslynAnalyzers/Microsoft.CodeAnalysis.BannedApiAnalyzers/BannedApiAnalyzers.Help.md)"
+        },
+        {
+          "file": "Fallback.cs",
+          "line": 5,
+          "column": 6,
+          "severity": "error",
+          "id": "RS0030",
+          "message": "The symbol 'GeneratedRegexAttribute' is banned in this project (https://github.com/dotnet/roslyn/blob/main/src/RoslynAnalyzers/Microsoft.CodeAnalysis.BannedApiAnalyzers/BannedApiAnalyzers.Help.md)"
+        },
+        {
+          "file": "UserCtor.cs",
+          "line": 5,
+          "column": 40,
+          "severity": "error",
+          "id": "RS0030",
+          "message": "The symbol 'Regex.Regex(string)' is banned in this project (https://github.com/dotnet/roslyn/blob/main/src/RoslynAnalyzers/Microsoft.CodeAnalysis.BannedApiAnalyzers/BannedApiAnalyzers.Help.md)"
+        },
+        {
+          "file": "UserCtor.cs",
+          "line": 5,
+          "column": 40,
+          "severity": "error",
+          "id": "RS0030",
+          "message": "The symbol 'Regex' is banned in this project (https://github.com/dotnet/roslyn/blob/main/src/RoslynAnalyzers/Microsoft.CodeAnalysis.BannedApiAnalyzers/BannedApiAnalyzers.Help.md)"
+        }
+      ]
+    },
+    "generatorOnly": {
+      "capture": "p4-controls.log",
+      "restoreExit": 0,
+      "buildExit": 0,
+      "uniqueRs0030": [],
+      "generatedFileByteIdenticalAfterLfNormalization": true
+    },
+    "authoredFallbackConstructor": {
+      "capture": "p4-controls.log",
+      "restoreExit": 0,
+      "buildExit": 1,
+      "uniqueRs0030": [
+        {
+          "file": "UserFallback.cs",
+          "line": 5,
+          "column": 47,
+          "severity": "error",
+          "id": "RS0030",
+          "message": "The symbol 'Regex.Regex(string, RegexOptions)' is banned in this project (https://github.com/dotnet/roslyn/blob/main/src/RoslynAnalyzers/Microsoft.CodeAnalysis.BannedApiAnalyzers/BannedApiAnalyzers.Help.md)"
+        },
+        {
+          "file": "UserFallback.cs",
+          "line": 5,
+          "column": 47,
+          "severity": "error",
+          "id": "RS0030",
+          "message": "The symbol 'Regex' is banned in this project (https://github.com/dotnet/roslyn/blob/main/src/RoslynAnalyzers/Microsoft.CodeAnalysis.BannedApiAnalyzers/BannedApiAnalyzers.Help.md)"
+        }
+      ]
+    }
+  },
+  "generatorOutput": {
+    "capture": "p4-generated-source.txt",
+    "sha256AfterLfNormalization": "ca28bf16e1c1b2aa35a075f0364745d15bbe7ddd7371725af688fe8f2ca78191",
+    "optimized": [
+      {
+        "line": 68,
+        "source": "base.pattern = \"^[0-9]+$\";"
+      }
+    ],
+    "fallback": [
+      {
+        "line": 55,
+        "source": "internal static readonly Regex Instance = new(\"a\", RegexOptions.NonBacktracking);"
+      }
+    ],
+    "generatedMarker": [
+      {
+        "line": 17,
+        "source": "[global::System.CodeDom.Compiler.GeneratedCodeAttribute(\"System.Text.RegularExpressions.Generator\", \"11.0.15.7004\")]"
+      }
+    ]
+  },
+  "confirmed": true,
+  "interpretation": [
+    "RS0030 on Optimized.cs and Fallback.cs points to the handwritten GeneratedRegexAttribute; UserCtor.cs verifies the analyzer is active for a handwritten Regex constructor.",
+    "The optimized emitted implementation uses protected Regex state. The NonBacktracking fallback emits a public Regex(string, RegexOptions) call and still has no generated-file RS0030, although the identical handwritten overload is rejected. Thus no generated RS0030 is not explained solely by use of protected members.",
+    "The generator-only control suppresses RS0030 only in the two disposable handwritten source files, emits byte-identical generated source, and builds cleanly with the identical analyzer and manifest.",
+    "The repository's BannedRules.checkApi also limits reported source locations to original Compile trees. These are SDK build observations, not a separate end-to-end harness invocation."
+  ]
+}

@@ -1,0 +1,2595 @@
+{
+  "schema": 1,
+  "commit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+  "gitTree": "1524b8b82ec4c8f1ffc8aa9cce61a7df918aa84c",
+  "trackedFileCount": 3892,
+  "registryGuards": [
+    "loc-guard",
+    "naming-guard",
+    "platform-guard",
+    "slice-deps-guard",
+    "workflow-guard",
+    "filetype-guard",
+    "lockfile-guard",
+    "dependency-guard",
+    "secret-log-guard",
+    "trust-guard",
+    "egress-guard",
+    "evidence-guard"
+  ],
+  "registryExportExit": 0,
+  "gitContextExportExit": 0,
+  "scopes": {
+    "repo/loc-guard": {
+      "guard": "loc-guard",
+      "input": ".",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "findings": []
+    },
+    "repo/naming-guard": {
+      "guard": "naming-guard",
+      "input": ".",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "findings": []
+    },
+    "repo/platform-guard": {
+      "guard": "platform-guard",
+      "input": ".",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "findings": []
+    },
+    "repo/slice-deps-guard": {
+      "guard": "slice-deps-guard",
+      "input": ".",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "findings": []
+    },
+    "repo/workflow-guard": {
+      "guard": "workflow-guard",
+      "input": ".",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "findings": []
+    },
+    "repo/filetype-guard": {
+      "guard": "filetype-guard",
+      "input": ".",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "findings": []
+    },
+    "repo/lockfile-guard": {
+      "guard": "lockfile-guard",
+      "input": ".",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "findings": []
+    },
+    "repo/dependency-guard": {
+      "guard": "dependency-guard",
+      "input": ".",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "findings": []
+    },
+    "repo/secret-log-guard": {
+      "guard": "secret-log-guard",
+      "input": ".",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "findings": []
+    },
+    "repo/trust-guard": {
+      "guard": "trust-guard",
+      "input": ".",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "findings": []
+    },
+    "repo/egress-guard": {
+      "guard": "egress-guard",
+      "input": ".",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "findings": []
+    },
+    "repo/evidence-guard": {
+      "guard": "evidence-guard",
+      "input": ".",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "findings": []
+    },
+    "fixture/dependency-guard/fail-central": {
+      "guard": "dependency-guard",
+      "input": ".harness/fixtures/dependency-guard/fail-central",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 1,
+      "findings": [
+        {
+          "rule": "DEPEND.prohibited-source",
+          "path": "Directory.Packages.props",
+          "line": 1,
+          "message": "prohibited dependency Microsoft.Identity.Client.Broker"
+        }
+      ]
+    },
+    "fixture/dependency-guard/fail-csharp": {
+      "guard": "dependency-guard",
+      "input": ".harness/fixtures/dependency-guard/fail-csharp",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 1,
+      "findings": [
+        {
+          "rule": "DEPEND.prohibited-source",
+          "path": "src/ProhibitedImport.cs",
+          "line": 1,
+          "message": "prohibited dependency Microsoft.Identity.Client"
+        }
+      ]
+    },
+    "fixture/dependency-guard/fail-lock": {
+      "guard": "dependency-guard",
+      "input": ".harness/fixtures/dependency-guard/fail-lock",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 1,
+      "findings": [
+        {
+          "rule": "DEPEND.prohibited-source",
+          "path": "src/Ghcp/packages.lock.json",
+          "line": 0,
+          "message": "prohibited dependency Microsoft.Identity.Client.NativeInterop"
+        }
+      ]
+    },
+    "fixture/dependency-guard/fail-project": {
+      "guard": "dependency-guard",
+      "input": ".harness/fixtures/dependency-guard/fail-project",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 1,
+      "findings": [
+        {
+          "rule": "DEPEND.prohibited-source",
+          "path": "src/Ghcp/Ghcp.csproj",
+          "line": 1,
+          "message": "prohibited dependency Microsoft.Identity.Client"
+        }
+      ]
+    },
+    "fixture/dependency-guard/fail-targets": {
+      "guard": "dependency-guard",
+      "input": ".harness/fixtures/dependency-guard/fail-targets",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 1,
+      "findings": [
+        {
+          "rule": "DEPEND.prohibited-source",
+          "path": "Directory.Build.targets",
+          "line": 1,
+          "message": "prohibited dependency Microsoft.Identity.Client.NativeInterop"
+        }
+      ]
+    },
+    "fixture/dependency-guard/pass": {
+      "guard": "dependency-guard",
+      "input": ".harness/fixtures/dependency-guard/pass",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 1,
+      "findings": []
+    },
+    "fixture/egress-guard/fail-detector-missing": {
+      "guard": "egress-guard",
+      "input": ".harness/fixtures/egress-guard/fail-detector-missing",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 1,
+      "findings": [
+        {
+          "rule": "EGRESS.detector-missing",
+          "path": "tests/Example/Example.csproj",
+          "line": 0,
+          "message": "test project references TUnit but not tests/Ghcp.TestEgress, so the detector hooks never load"
+        }
+      ]
+    },
+    "fixture/egress-guard/pass": {
+      "guard": "egress-guard",
+      "input": ".harness/fixtures/egress-guard/pass",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 1,
+      "findings": []
+    },
+    "fixture/evidence-guard/fail-base-unresolved": {
+      "guard": "evidence-guard",
+      "input": ".harness/fixtures/evidence-guard/fail-base-unresolved",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 1,
+      "context": "shipped SelfTest invalid evidence ref (no-such-ref)",
+      "findings": [
+        {
+          "rule": "MUT.base-unresolved",
+          "path": ".harness/evidence-frozen.txt",
+          "line": 0,
+          "message": "GHCP_EVIDENCE_BASE=no-such-ref does not resolve to a commit"
+        }
+      ]
+    },
+    "fixture/evidence-guard/fail-commit-unknown": {
+      "guard": "evidence-guard",
+      "input": ".harness/fixtures/evidence-guard/fail-commit-unknown",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 4,
+      "findings": [
+        {
+          "rule": "MUT.commit-unknown",
+          "path": "docs/evidence/fail-commit-unknown/mutations/case.red.txt",
+          "line": 1,
+          "message": "commit 1111111111111111111111111111111111111111 is not an ancestor of HEAD and HEAD line 1 is 'let value = 1', not the logged old line"
+        }
+      ]
+    },
+    "fixture/evidence-guard/fail-duplicate-output": {
+      "guard": "evidence-guard",
+      "input": ".harness/fixtures/evidence-guard/fail-duplicate-output",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 6,
+      "findings": [
+        {
+          "rule": "MUT.duplicate-output",
+          "path": "docs/evidence/fail-duplicate-output/mutations/one.red.txt",
+          "line": 0,
+          "message": "same red signature as another id in [one, two]"
+        },
+        {
+          "rule": "MUT.duplicate-output",
+          "path": "docs/evidence/fail-duplicate-output/mutations/two.red.txt",
+          "line": 0,
+          "message": "same red signature as another id in [one, two]"
+        }
+      ]
+    },
+    "fixture/evidence-guard/fail-format": {
+      "guard": "evidence-guard",
+      "input": ".harness/fixtures/evidence-guard/fail-format",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 4,
+      "findings": [
+        {
+          "rule": "MUT.format",
+          "path": "docs/evidence/fail-format/mutations/case.red.txt",
+          "line": 1,
+          "message": "line 1 must be 'commit: <40-hex SHA>'"
+        }
+      ]
+    },
+    "fixture/evidence-guard/fail-green-not-passed": {
+      "guard": "evidence-guard",
+      "input": ".harness/fixtures/evidence-guard/fail-green-not-passed",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 4,
+      "findings": [
+        {
+          "rule": "MUT.green-not-passed",
+          "path": "docs/evidence/fail-green-not-passed/mutations/case.green.txt",
+          "line": 0,
+          "message": "green summary shows failed: 1"
+        }
+      ]
+    },
+    "fixture/evidence-guard/fail-header-mismatch": {
+      "guard": "evidence-guard",
+      "input": ".harness/fixtures/evidence-guard/fail-header-mismatch",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 4,
+      "findings": [
+        {
+          "rule": "MUT.header-mismatch",
+          "path": "docs/evidence/fail-header-mismatch/mutations/case.green.txt",
+          "line": 1,
+          "message": "green commit/command/restored must match the red log"
+        }
+      ]
+    },
+    "fixture/evidence-guard/fail-lifecycle-0001-missing": {
+      "guard": "evidence-guard",
+      "input": ".harness/fixtures/evidence-guard/fail-lifecycle-0001-missing",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 3,
+      "findings": [
+        {
+          "rule": "MUT.lifecycle",
+          "path": "docs/design.md",
+          "line": 5,
+          "message": "goal 0001-walking-skeleton disagrees: goal-table Done=true, goal-file Done=true, frozen=false"
+        }
+      ]
+    },
+    "fixture/evidence-guard/fail-lifecycle-done-note": {
+      "guard": "evidence-guard",
+      "input": ".harness/fixtures/evidence-guard/fail-lifecycle-done-note",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 2,
+      "findings": [
+        {
+          "rule": "MUT.lifecycle",
+          "path": "docs/design.md",
+          "line": 5,
+          "message": "goal 0001-walking-skeleton disagrees: goal-table Done=true, goal-file Done=false, frozen=false"
+        }
+      ]
+    },
+    "fixture/evidence-guard/fail-lifecycle-merged-not-done": {
+      "guard": "evidence-guard",
+      "input": ".harness/fixtures/evidence-guard/fail-lifecycle-merged-not-done",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 2,
+      "context": "shipped SelfTest Git setup",
+      "findings": [
+        {
+          "rule": "MUT.lifecycle",
+          "path": "docs/design.md",
+          "line": 5,
+          "message": "goal 0042-fixture is merged at the base but is not Done in goal-table, goal-file and frozen list"
+        }
+      ]
+    },
+    "fixture/evidence-guard/fail-lifecycle": {
+      "guard": "evidence-guard",
+      "input": ".harness/fixtures/evidence-guard/fail-lifecycle",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 2,
+      "findings": [
+        {
+          "rule": "MUT.lifecycle",
+          "path": "docs/design.md",
+          "line": 5,
+          "message": "goal 0001-walking-skeleton disagrees: goal-table Done=true, goal-file Done=false, frozen=false"
+        }
+      ]
+    },
+    "fixture/evidence-guard/fail-log-missing": {
+      "guard": "evidence-guard",
+      "input": ".harness/fixtures/evidence-guard/fail-log-missing",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 1,
+      "findings": [
+        {
+          "rule": "MUT.log-missing",
+          "path": "docs/evidence/fail-log-missing.md",
+          "line": 5,
+          "message": "cited log 'docs/evidence/fail-log-missing/mutations/missing.red.txt' does not exist"
+        },
+        {
+          "rule": "MUT.log-missing",
+          "path": "docs/evidence/fail-log-missing.md",
+          "line": 5,
+          "message": "cited log 'docs/evidence/fail-log-missing/mutations/missing.green.txt' does not exist"
+        }
+      ]
+    },
+    "fixture/evidence-guard/fail-log-name": {
+      "guard": "evidence-guard",
+      "input": ".harness/fixtures/evidence-guard/fail-log-name",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 1,
+      "findings": [
+        {
+          "rule": "MUT.log-name",
+          "path": "docs/evidence/fail-log-name.md",
+          "line": 5,
+          "message": "log link 'fail-log-name/mutations/wrong.red.txt' must be 'fail-log-name/mutations/good.red.txt' relative to docs/evidence"
+        },
+        {
+          "rule": "MUT.log-name",
+          "path": "docs/evidence/fail-log-name.md",
+          "line": 5,
+          "message": "log link 'fail-log-name/mutations/wrong.green.txt' must be 'fail-log-name/mutations/good.green.txt' relative to docs/evidence"
+        }
+      ]
+    },
+    "fixture/evidence-guard/fail-mutation-cell": {
+      "guard": "evidence-guard",
+      "input": ".harness/fixtures/evidence-guard/fail-mutation-cell",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 4,
+      "findings": [
+        {
+          "rule": "MUT.mutation-cell",
+          "path": "docs/evidence/fail-mutation-cell.md",
+          "line": 5,
+          "message": "Mutation cell must contain '.harness/Fixture.fs:1'"
+        }
+      ]
+    },
+    "fixture/evidence-guard/fail-noncanonical-table": {
+      "guard": "evidence-guard",
+      "input": ".harness/fixtures/evidence-guard/fail-noncanonical-table",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 1,
+      "findings": [
+        {
+          "rule": "MUT.noncanonical-table",
+          "path": "docs/evidence/fail-noncanonical-table.md",
+          "line": 1,
+          "message": "Mutation proofs heading has no canonical table"
+        },
+        {
+          "rule": "MUT.noncanonical-table",
+          "path": "docs/evidence/fail-noncanonical-table.md",
+          "line": 3,
+          "message": "mutation table header is not canonical: Id | Mutation (log) | Test | Red log | Green log | Result"
+        }
+      ]
+    },
+    "fixture/evidence-guard/fail-not-run": {
+      "guard": "evidence-guard",
+      "input": ".harness/fixtures/evidence-guard/fail-not-run",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 1,
+      "findings": [
+        {
+          "rule": "MUT.not-run",
+          "path": "docs/evidence/fail-not-run.md",
+          "line": 5,
+          "message": "red row must cite both logs, not 'not run'"
+        }
+      ]
+    },
+    "fixture/evidence-guard/fail-old-text": {
+      "guard": "evidence-guard",
+      "input": ".harness/fixtures/evidence-guard/fail-old-text",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 4,
+      "context": "shipped SelfTest Git setup",
+      "findings": [
+        {
+          "rule": "MUT.old-text",
+          "path": "docs/evidence/fail-old-text/mutations/old.red.txt",
+          "line": 4,
+          "message": "line 1 of .harness/Fixture.fs at 928057bc5dc4b5bad7ac04892b56a7c239a40e94 is 'let value = 1', not the logged old line"
+        }
+      ]
+    },
+    "fixture/evidence-guard/fail-orphan-log": {
+      "guard": "evidence-guard",
+      "input": ".harness/fixtures/evidence-guard/fail-orphan-log",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 2,
+      "findings": [
+        {
+          "rule": "MUT.orphan-log",
+          "path": "docs/evidence/fail-orphan-log/mutations/orphan.red.txt",
+          "line": 0,
+          "message": "log file is not cited by any mutation-proof row"
+        }
+      ]
+    },
+    "fixture/evidence-guard/fail-red-not-failed": {
+      "guard": "evidence-guard",
+      "input": ".harness/fixtures/evidence-guard/fail-red-not-failed",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 4,
+      "findings": [
+        {
+          "rule": "MUT.red-not-failed",
+          "path": "docs/evidence/fail-red-not-failed/mutations/case.red.txt",
+          "line": 0,
+          "message": "no 'failed Method' line in the red log"
+        }
+      ]
+    },
+    "fixture/evidence-guard/fail-single-change": {
+      "guard": "evidence-guard",
+      "input": ".harness/fixtures/evidence-guard/fail-single-change",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 4,
+      "findings": [
+        {
+          "rule": "MUT.single-change",
+          "path": "docs/evidence/fail-single-change/mutations/case.red.txt",
+          "line": 3,
+          "message": "mutation path 'docs/Foo.md' must be repo-relative under src/, tools/, tests/, .harness/ or bench/"
+        }
+      ]
+    },
+    "fixture/evidence-guard/fail-size": {
+      "guard": "evidence-guard",
+      "input": ".harness/fixtures/evidence-guard/fail-size",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 4,
+      "findings": [
+        {
+          "rule": "MUT.size",
+          "path": "docs/evidence/fail-size/mutations/case.red.txt",
+          "line": 0,
+          "message": "malformed trim marker: [... 5 lines trimmed...]"
+        }
+      ]
+    },
+    "fixture/evidence-guard/fail-test-name-args-differ": {
+      "guard": "evidence-guard",
+      "input": ".harness/fixtures/evidence-guard/fail-test-name-args-differ",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 4,
+      "findings": [
+        {
+          "rule": "MUT.test-name",
+          "path": "docs/evidence/fail-test-name-args-differ.md",
+          "line": 5,
+          "message": "cite args 'Method(2)' do not match any display name in the red log"
+        },
+        {
+          "rule": "MUT.green-not-passed",
+          "path": "docs/evidence/fail-test-name-args-differ/mutations/case.green.txt",
+          "line": 0,
+          "message": "no 'passed Method(2)' line in the green log"
+        },
+        {
+          "rule": "MUT.red-not-failed",
+          "path": "docs/evidence/fail-test-name-args-differ/mutations/case.red.txt",
+          "line": 0,
+          "message": "no 'failed Method(2)' line in the red log"
+        }
+      ]
+    },
+    "fixture/evidence-guard/fail-test-name-class-unconfirmed": {
+      "guard": "evidence-guard",
+      "input": ".harness/fixtures/evidence-guard/fail-test-name-class-unconfirmed",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 4,
+      "findings": [
+        {
+          "rule": "MUT.test-name",
+          "path": "docs/evidence/fail-test-name-class-unconfirmed.md",
+          "line": 5,
+          "message": "class Ns.Class is not confirmed by the filter or a stack frame"
+        }
+      ]
+    },
+    "fixture/evidence-guard/fail-test-name-no-args": {
+      "guard": "evidence-guard",
+      "input": ".harness/fixtures/evidence-guard/fail-test-name-no-args",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 4,
+      "findings": [
+        {
+          "rule": "MUT.test-name",
+          "path": "docs/evidence/fail-test-name-no-args.md",
+          "line": 5,
+          "message": "cite 'Ns.Class.Method' omits args for a parameterized test"
+        },
+        {
+          "rule": "MUT.green-not-passed",
+          "path": "docs/evidence/fail-test-name-no-args/mutations/case.green.txt",
+          "line": 0,
+          "message": "no 'passed Method' line in the green log"
+        },
+        {
+          "rule": "MUT.red-not-failed",
+          "path": "docs/evidence/fail-test-name-no-args/mutations/case.red.txt",
+          "line": 0,
+          "message": "no 'failed Method' line in the red log"
+        }
+      ]
+    },
+    "fixture/evidence-guard/fail-test-name": {
+      "guard": "evidence-guard",
+      "input": ".harness/fixtures/evidence-guard/fail-test-name",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 4,
+      "findings": [
+        {
+          "rule": "MUT.test-name",
+          "path": "docs/evidence/fail-test-name.md",
+          "line": 5,
+          "message": "class Ns.Class is not confirmed by the filter or a stack frame"
+        }
+      ]
+    },
+    "fixture/evidence-guard/pass": {
+      "guard": "evidence-guard",
+      "input": ".harness/fixtures/evidence-guard/pass",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 10,
+      "context": "shipped SelfTest Git setup",
+      "findings": []
+    },
+    "fixture/filetype-guard/fail-output": {
+      "guard": "filetype-guard",
+      "input": ".harness/fixtures/filetype-guard/fail-output",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 1,
+      "findings": [
+        {
+          "rule": "FT.generated-directory",
+          "path": "src/Ghcp/bin/Release/net11.0/Ghcp.AssemblyInfo.cs",
+          "line": 0,
+          "message": "generated directory bin must not be tracked"
+        }
+      ]
+    },
+    "fixture/filetype-guard/fail-script": {
+      "guard": "filetype-guard",
+      "input": ".harness/fixtures/filetype-guard/fail-script",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 1,
+      "findings": [
+        {
+          "rule": "FT.script",
+          "path": "scripts/gate.sh",
+          "line": 0,
+          "message": ".sh scripts are not allowed; automation is F#"
+        }
+      ]
+    },
+    "fixture/filetype-guard/pass": {
+      "guard": "filetype-guard",
+      "input": ".harness/fixtures/filetype-guard/pass",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 2,
+      "findings": []
+    },
+    "fixture/lockfile-guard/fail-feed": {
+      "guard": "lockfile-guard",
+      "input": ".harness/fixtures/lockfile-guard/fail-feed",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 3,
+      "findings": [
+        {
+          "rule": "LOCK.feed",
+          "path": "nuget.config",
+          "line": 0,
+          "message": "package sources must be exactly https://api.nuget.org/v3/index.json (found: [https://api.nuget.org/v3/index.json, https://packages.example.test/v3/index.json])"
+        }
+      ]
+    },
+    "fixture/lockfile-guard/fail-il-nowarn": {
+      "guard": "lockfile-guard",
+      "input": ".harness/fixtures/lockfile-guard/fail-il-nowarn",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 4,
+      "findings": [
+        {
+          "rule": "LOCK.il-nowarn",
+          "path": "Directory.Build.props",
+          "line": 3,
+          "message": "NoWarn suppresses IL2/IL3 AOT warnings"
+        }
+      ]
+    },
+    "fixture/lockfile-guard/fail-missing-lock": {
+      "guard": "lockfile-guard",
+      "input": ".harness/fixtures/lockfile-guard/fail-missing-lock",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 2,
+      "findings": [
+        {
+          "rule": "LOCK.missing-lockfile",
+          "path": "src/Ghcp/Ghcp.csproj",
+          "line": 0,
+          "message": "project has no sibling packages.lock.json"
+        }
+      ]
+    },
+    "fixture/lockfile-guard/fail-nested-feed": {
+      "guard": "lockfile-guard",
+      "input": ".harness/fixtures/lockfile-guard/fail-nested-feed",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 10,
+      "findings": [
+        {
+          "rule": "LOCK.feed",
+          "path": "src/nuget.config",
+          "line": 0,
+          "message": "package sources must be exactly https://api.nuget.org/v3/index.json (found: [https://packages.example.invalid/v3/index.json])"
+        }
+      ]
+    },
+    "fixture/lockfile-guard/fail-project-reference": {
+      "guard": "lockfile-guard",
+      "input": ".harness/fixtures/lockfile-guard/fail-project-reference",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 11,
+      "findings": [
+        {
+          "rule": "LOCK.testhost-codec",
+          "path": "tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj",
+          "line": 0,
+          "message": "no project may reference Ghcp.HostTests"
+        }
+      ]
+    },
+    "fixture/lockfile-guard/fail-testhost-lock": {
+      "guard": "lockfile-guard",
+      "input": ".harness/fixtures/lockfile-guard/fail-testhost-lock",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 9,
+      "findings": [
+        {
+          "rule": "LOCK.testhost-codec",
+          "path": "tests/Ghcp.CodecTests/packages.lock.json",
+          "line": 5,
+          "message": "Ghcp.CodecTests must not restore TestHost (it runs under NativeAOT)"
+        }
+      ]
+    },
+    "fixture/lockfile-guard/fail-testhost-props": {
+      "guard": "lockfile-guard",
+      "input": ".harness/fixtures/lockfile-guard/fail-testhost-props",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 10,
+      "findings": [
+        {
+          "rule": "LOCK.testhost-codec",
+          "path": "tests/Ghcp.CodecTests/Directory.Build.props",
+          "line": 3,
+          "message": "a Directory.Build file above Ghcp.CodecTests must not add TestHost"
+        }
+      ]
+    },
+    "fixture/lockfile-guard/fail-testhost": {
+      "guard": "lockfile-guard",
+      "input": ".harness/fixtures/lockfile-guard/fail-testhost",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 3,
+      "findings": [
+        {
+          "rule": "LOCK.testhost-codec",
+          "path": "tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj",
+          "line": 10,
+          "message": "Ghcp.CodecTests must not reference TestHost (it runs under NativeAOT)"
+        }
+      ]
+    },
+    "fixture/lockfile-guard/fail-trim-suppression": {
+      "guard": "lockfile-guard",
+      "input": ".harness/fixtures/lockfile-guard/fail-trim-suppression",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 9,
+      "findings": [
+        {
+          "rule": "LOCK.il-nowarn",
+          "path": "Directory.Build.props",
+          "line": 4,
+          "message": "SuppressTrimAnalysisWarnings=true disarms the AOT warning gate"
+        }
+      ]
+    },
+    "fixture/lockfile-guard/fail-ui-lock": {
+      "guard": "lockfile-guard",
+      "input": ".harness/fixtures/lockfile-guard/fail-ui-lock",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 2,
+      "findings": [
+        {
+          "rule": "LOCK.ui-lockfile",
+          "path": "ui/pnpm-lock.yaml",
+          "line": 0,
+          "message": "ui/package.json exists without ui/pnpm-lock.yaml"
+        }
+      ]
+    },
+    "fixture/lockfile-guard/pass": {
+      "guard": "lockfile-guard",
+      "input": ".harness/fixtures/lockfile-guard/pass",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 9,
+      "findings": []
+    },
+    "fixture/naming/fail-duplicate": {
+      "guard": "naming-guard",
+      "input": ".harness/fixtures/naming/fail-duplicate",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 2,
+      "findings": [
+        {
+          "rule": "R2.duplicate-type",
+          "path": "src/Ghcp/Alpha/Dup.cs",
+          "line": 0,
+          "message": "type name Dup is declared in src/Ghcp/Alpha/Dup.cs, src/Ghcp/Beta/Dup.cs"
+        }
+      ]
+    },
+    "fixture/naming/fail-file-type": {
+      "guard": "naming-guard",
+      "input": ".harness/fixtures/naming/fail-file-type",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 1,
+      "findings": [
+        {
+          "rule": "R1.file-type-mismatch",
+          "path": "src/Ghcp/Kernel/Point.cs",
+          "line": 3,
+          "message": "Point.cs declares Coordinates"
+        }
+      ]
+    },
+    "fixture/naming/fail-fixture-mirror": {
+      "guard": "naming-guard",
+      "input": ".harness/fixtures/naming/fail-fixture-mirror",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 3,
+      "findings": [
+        {
+          "rule": "R7.fixture-mirror",
+          "path": "tests/Ghcp.HostTests/Fixtures/Widgets",
+          "line": 0,
+          "message": "fixture folder Widgets does not mirror a slice folder"
+        }
+      ]
+    },
+    "fixture/naming/fail-folder": {
+      "guard": "naming-guard",
+      "input": ".harness/fixtures/naming/fail-folder",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 1,
+      "findings": [
+        {
+          "rule": "R4.banned-folder",
+          "path": "src/Ghcp/Features/Helpers/Probe.cs",
+          "line": 0,
+          "message": "banned folder Helpers"
+        }
+      ]
+    },
+    "fixture/naming/fail-suffix": {
+      "guard": "naming-guard",
+      "input": ".harness/fixtures/naming/fail-suffix",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 1,
+      "findings": [
+        {
+          "rule": "R3.banned-suffix",
+          "path": "src/Ghcp/Features/Thing/ThingService.cs",
+          "line": 3,
+          "message": "ThingService ends with the banned suffix Service"
+        }
+      ]
+    },
+    "fixture/naming/fail-test-class-name": {
+      "guard": "naming-guard",
+      "input": ".harness/fixtures/naming/fail-test-class-name",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 1,
+      "findings": [
+        {
+          "rule": "R7.test-class-name",
+          "path": "tests/Ghcp.HostTests/WidgetCheck.cs",
+          "line": 1,
+          "message": "a test class file must be named <Subject>Tests, not WidgetCheck"
+        }
+      ]
+    },
+    "fixture/naming/fail-top-level": {
+      "guard": "naming-guard",
+      "input": ".harness/fixtures/naming/fail-top-level",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 1,
+      "findings": [
+        {
+          "rule": "R1.top-level-statements",
+          "path": "src/Ghcp/Program.cs",
+          "line": 1,
+          "message": "top-level statements generate a shared Program type; use an explicit <Project>Program class"
+        },
+        {
+          "rule": "R5.namespace",
+          "path": "src/Ghcp/Program.cs",
+          "line": 1,
+          "message": "missing namespace Ghcp"
+        }
+      ]
+    },
+    "fixture/naming/pass": {
+      "guard": "naming-guard",
+      "input": ".harness/fixtures/naming/pass",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 12,
+      "findings": []
+    },
+    "fixture/platform-guard/fail-broker-name": {
+      "guard": "platform-guard",
+      "input": ".harness/fixtures/platform-guard/fail-broker-name",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 1,
+      "findings": [
+        {
+          "rule": "R9.broker-type",
+          "path": "src/Ghcp/Features/Probe/Probe.cs",
+          "line": 5,
+          "message": "Concrete token broker names belong in PlatformRegistration"
+        }
+      ]
+    },
+    "fixture/platform-guard/fail-broker-seam": {
+      "guard": "platform-guard",
+      "input": ".harness/fixtures/platform-guard/fail-broker-seam",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 1,
+      "findings": [
+        {
+          "rule": "R9.broker-seam",
+          "path": "src/Ghcp/Features/Probe/Probe.cs",
+          "line": 5,
+          "message": "Only the M365 credential slice consumes token brokers"
+        }
+      ]
+    },
+    "fixture/platform-guard/fail-directive": {
+      "guard": "platform-guard",
+      "input": ".harness/fixtures/platform-guard/fail-directive",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 1,
+      "findings": [
+        {
+          "rule": "R9.platform-directive",
+          "path": "src/Ghcp/Features/UpstreamDispatch/CopilotUpstream.cs",
+          "line": 5,
+          "message": "conditional compilation on WINDOWS outside a Platform/ folder"
+        }
+      ]
+    },
+    "fixture/platform-guard/fail-interop": {
+      "guard": "platform-guard",
+      "input": ".harness/fixtures/platform-guard/fail-interop",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 1,
+      "findings": [
+        {
+          "rule": "R9.interop-outside-platform",
+          "path": "src/Ghcp/Features/Probe/Probe.cs",
+          "line": 7,
+          "message": "Native interop belongs under Platform/"
+        }
+      ]
+    },
+    "fixture/platform-guard/fail-nested-platform": {
+      "guard": "platform-guard",
+      "input": ".harness/fixtures/platform-guard/fail-nested-platform",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 1,
+      "findings": [
+        {
+          "rule": "R9.os-check-outside-platform",
+          "path": "src/Ghcp/Features/ChatCompletions/Platform/Probe.cs",
+          "line": 5,
+          "message": "OperatingSystem.IsWindows is an OS check outside a Platform/ folder"
+        }
+      ]
+    },
+    "fixture/platform-guard/fail-os-check": {
+      "guard": "platform-guard",
+      "input": ".harness/fixtures/platform-guard/fail-os-check",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 1,
+      "findings": [
+        {
+          "rule": "R9.os-check-outside-platform",
+          "path": "src/Ghcp/Features/ChatCompletions/ChatCompletionsHandler.cs",
+          "line": 7,
+          "message": "OperatingSystem.IsWindows is an OS check outside a Platform/ folder"
+        }
+      ]
+    },
+    "fixture/platform-guard/fail-static-import": {
+      "guard": "platform-guard",
+      "input": ".harness/fixtures/platform-guard/fail-static-import",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 1,
+      "findings": [
+        {
+          "rule": "R9.os-check-outside-platform",
+          "path": "src/Ghcp/Features/ChatCompletions/Probe.cs",
+          "line": 1,
+          "message": "using static System.OperatingSystem makes an OS check unscannable outside a Platform/ folder"
+        }
+      ]
+    },
+    "fixture/platform-guard/fail-using-alias": {
+      "guard": "platform-guard",
+      "input": ".harness/fixtures/platform-guard/fail-using-alias",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 1,
+      "findings": [
+        {
+          "rule": "R9.os-check-outside-platform",
+          "path": "src/Ghcp/Features/ChatCompletions/Probe.cs",
+          "line": 1,
+          "message": "using Os = System.OperatingSystem makes an OS check unscannable outside a Platform/ folder"
+        },
+        {
+          "rule": "R9.os-check-outside-platform",
+          "path": "src/Ghcp/Features/ChatCompletions/Probe.cs",
+          "line": 2,
+          "message": "using RI = System.Runtime.InteropServices.RuntimeInformation makes an OS check unscannable outside a Platform/ folder"
+        }
+      ]
+    },
+    "fixture/platform-guard/pass": {
+      "guard": "platform-guard",
+      "input": ".harness/fixtures/platform-guard/pass",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 2,
+      "findings": []
+    },
+    "fixture/secret-log-guard/fail-access-tokens": {
+      "guard": "secret-log-guard",
+      "input": ".harness/fixtures/secret-log-guard/fail-access-tokens",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 1,
+      "findings": [
+        {
+          "rule": "SECRETLOG.banned-placeholder",
+          "path": "src/Ghcp/Features/RequestActivity/RequestActivityLog.cs",
+          "line": 8,
+          "message": "placeholder {AccessTokens} exposes the banned word 'tokens'"
+        }
+      ]
+    },
+    "fixture/secret-log-guard/fail-authorization-bytes": {
+      "guard": "secret-log-guard",
+      "input": ".harness/fixtures/secret-log-guard/fail-authorization-bytes",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 1,
+      "findings": [
+        {
+          "rule": "SECRETLOG.banned-placeholder",
+          "path": "src/Ghcp/Features/RequestActivity/RequestActivityLog.cs",
+          "line": 8,
+          "message": "placeholder {AuthorizationBytes} exposes the banned word 'authorization'"
+        }
+      ]
+    },
+    "fixture/secret-log-guard/fail-body": {
+      "guard": "secret-log-guard",
+      "input": ".harness/fixtures/secret-log-guard/fail-body",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 1,
+      "findings": [
+        {
+          "rule": "SECRETLOG.banned-placeholder",
+          "path": "src/Ghcp/Features/RequestActivity/RequestActivityLog.cs",
+          "line": 7,
+          "message": "placeholder {body} exposes the banned word 'body'"
+        }
+      ]
+    },
+    "fixture/secret-log-guard/fail-const-other-class": {
+      "guard": "secret-log-guard",
+      "input": ".harness/fixtures/secret-log-guard/fail-const-other-class",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 2,
+      "findings": [
+        {
+          "rule": "SECRETLOG.banned-placeholder",
+          "path": "src/Ghcp/Features/RequestActivity/RequestActivityLog.cs",
+          "line": 5,
+          "message": "placeholder {Authorization} exposes the banned word 'authorization'"
+        }
+      ]
+    },
+    "fixture/secret-log-guard/fail-const-template": {
+      "guard": "secret-log-guard",
+      "input": ".harness/fixtures/secret-log-guard/fail-const-template",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 1,
+      "findings": [
+        {
+          "rule": "SECRETLOG.banned-placeholder",
+          "path": "src/Ghcp/Features/RequestActivity/RequestActivityLog.cs",
+          "line": 8,
+          "message": "placeholder {Authorization} exposes the banned word 'authorization'"
+        }
+      ]
+    },
+    "fixture/secret-log-guard/fail-prompt": {
+      "guard": "secret-log-guard",
+      "input": ".harness/fixtures/secret-log-guard/fail-prompt",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 1,
+      "findings": [
+        {
+          "rule": "SECRETLOG.banned-placeholder",
+          "path": "src/Ghcp/Features/RequestActivity/RequestActivityLog.cs",
+          "line": 9,
+          "message": "placeholder {prompt} exposes the banned word 'prompt'"
+        }
+      ]
+    },
+    "fixture/secret-log-guard/fail-token": {
+      "guard": "secret-log-guard",
+      "input": ".harness/fixtures/secret-log-guard/fail-token",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 1,
+      "findings": [
+        {
+          "rule": "SECRETLOG.banned-placeholder",
+          "path": "src/Ghcp/Features/RequestActivity/RequestActivityLog.cs",
+          "line": 7,
+          "message": "placeholder {token} exposes the banned word 'token'"
+        }
+      ]
+    },
+    "fixture/secret-log-guard/pass": {
+      "guard": "secret-log-guard",
+      "input": ".harness/fixtures/secret-log-guard/pass",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 1,
+      "findings": []
+    },
+    "fixture/slice-deps-guard/fail-global-using": {
+      "guard": "slice-deps-guard",
+      "input": ".harness/fixtures/slice-deps-guard/fail-global-using",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 2,
+      "findings": [
+        {
+          "rule": "SLICE.unlisted-dependency",
+          "path": "src/Ghcp/GlobalUsings.cs",
+          "line": 2,
+          "message": "global using Ghcp.Features.Messages hides the cross-slice dependency"
+        }
+      ]
+    },
+    "fixture/slice-deps-guard/fail-unlisted": {
+      "guard": "slice-deps-guard",
+      "input": ".harness/fixtures/slice-deps-guard/fail-unlisted",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 2,
+      "findings": [
+        {
+          "rule": "SLICE.unlisted-dependency",
+          "path": "src/Ghcp/Features/ChatCompletions/ChatCompletionsHandler.cs",
+          "line": 1,
+          "message": "ChatCompletions references the Messages slice without an allowed dependency row"
+        }
+      ]
+    },
+    "fixture/slice-deps-guard/fail-unqualified": {
+      "guard": "slice-deps-guard",
+      "input": ".harness/fixtures/slice-deps-guard/fail-unqualified",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 3,
+      "findings": [
+        {
+          "rule": "SLICE.unlisted-dependency",
+          "path": "src/Ghcp/Features/ChatCompletions/ChatCompletionsHandler.cs",
+          "line": 6,
+          "message": "ChatCompletions references the Messages slice without an allowed dependency row"
+        }
+      ]
+    },
+    "fixture/slice-deps-guard/pass": {
+      "guard": "slice-deps-guard",
+      "input": ".harness/fixtures/slice-deps-guard/pass",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 5,
+      "findings": []
+    },
+    "fixture/trust-guard/fail-allowlist-missing": {
+      "guard": "trust-guard",
+      "input": ".harness/fixtures/trust-guard/fail-allowlist-missing",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 2,
+      "findings": [
+        {
+          "rule": "TRUST.allowlist-missing",
+          "path": "src/Ghcp/Features/UpstreamDispatch/UpstreamTrustAnchors.cs",
+          "line": 0,
+          "message": "allowlisted file no longer matches 'RemoteCertificateValidationCallback'"
+        }
+      ]
+    },
+    "fixture/trust-guard/fail-ban-accept-any": {
+      "guard": "trust-guard",
+      "input": ".harness/fixtures/trust-guard/fail-ban-accept-any",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 1,
+      "findings": [
+        {
+          "rule": "TRUST.banned-store-access",
+          "path": "src/Ghcp/Features/Probe/Probe.cs",
+          "line": 5,
+          "message": "banned certificate-store or validation API 'DangerousAcceptAnyServerCertificateValidator'"
+        },
+        {
+          "rule": "TRUST.allowlist-missing",
+          "path": "src/Ghcp/Features/UpstreamDispatch/CopilotHttpClientSetup.cs",
+          "line": 0,
+          "message": "allowlisted file no longer matches 'new\\s+(SocketsHttpHandler|HttpClientHandler)\\b|AddHttpClient\\s*\\('"
+        },
+        {
+          "rule": "TRUST.allowlist-missing",
+          "path": "src/Ghcp/Features/UpstreamDispatch/UpstreamTrustAnchors.cs",
+          "line": 0,
+          "message": "allowlisted file no longer matches 'RemoteCertificateValidationCallback'"
+        }
+      ]
+    },
+    "fixture/trust-guard/fail-ban-allow-unknown": {
+      "guard": "trust-guard",
+      "input": ".harness/fixtures/trust-guard/fail-ban-allow-unknown",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 1,
+      "findings": [
+        {
+          "rule": "TRUST.banned-store-access",
+          "path": "tests/Ghcp.CodecTests/Probe.cs",
+          "line": 5,
+          "message": "banned certificate-store or validation API 'AllowUnknownCertificateAuthority'"
+        }
+      ]
+    },
+    "fixture/trust-guard/fail-ban-certificate-trust": {
+      "guard": "trust-guard",
+      "input": ".harness/fixtures/trust-guard/fail-ban-certificate-trust",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 1,
+      "findings": [
+        {
+          "rule": "TRUST.banned-store-access",
+          "path": "src/Ghcp/Features/Probe/Probe.cs",
+          "line": 5,
+          "message": "banned certificate-store or validation API 'SslCertificateTrust'"
+        },
+        {
+          "rule": "TRUST.allowlist-missing",
+          "path": "src/Ghcp/Features/UpstreamDispatch/CopilotHttpClientSetup.cs",
+          "line": 0,
+          "message": "allowlisted file no longer matches 'new\\s+(SocketsHttpHandler|HttpClientHandler)\\b|AddHttpClient\\s*\\('"
+        },
+        {
+          "rule": "TRUST.allowlist-missing",
+          "path": "src/Ghcp/Features/UpstreamDispatch/UpstreamTrustAnchors.cs",
+          "line": 0,
+          "message": "allowlisted file no longer matches 'RemoteCertificateValidationCallback'"
+        }
+      ]
+    },
+    "fixture/trust-guard/fail-ban-chain-policy-coalesce": {
+      "guard": "trust-guard",
+      "input": ".harness/fixtures/trust-guard/fail-ban-chain-policy-coalesce",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 1,
+      "findings": [
+        {
+          "rule": "TRUST.banned-store-access",
+          "path": "src/Ghcp/Features/Probe/Probe.cs",
+          "line": 5,
+          "message": "banned certificate-store or validation API 'CertificateChainPolicy ??='"
+        },
+        {
+          "rule": "TRUST.allowlist-missing",
+          "path": "src/Ghcp/Features/UpstreamDispatch/CopilotHttpClientSetup.cs",
+          "line": 0,
+          "message": "allowlisted file no longer matches 'new\\s+(SocketsHttpHandler|HttpClientHandler)\\b|AddHttpClient\\s*\\('"
+        },
+        {
+          "rule": "TRUST.allowlist-missing",
+          "path": "src/Ghcp/Features/UpstreamDispatch/UpstreamTrustAnchors.cs",
+          "line": 0,
+          "message": "allowlisted file no longer matches 'RemoteCertificateValidationCallback'"
+        }
+      ]
+    },
+    "fixture/trust-guard/fail-ban-chain-policy": {
+      "guard": "trust-guard",
+      "input": ".harness/fixtures/trust-guard/fail-ban-chain-policy",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 1,
+      "findings": [
+        {
+          "rule": "TRUST.banned-store-access",
+          "path": "src/Ghcp/Features/Probe/Probe.cs",
+          "line": 5,
+          "message": "banned certificate-store or validation API 'CertificateChainPolicy ='"
+        },
+        {
+          "rule": "TRUST.allowlist-missing",
+          "path": "src/Ghcp/Features/UpstreamDispatch/CopilotHttpClientSetup.cs",
+          "line": 0,
+          "message": "allowlisted file no longer matches 'new\\s+(SocketsHttpHandler|HttpClientHandler)\\b|AddHttpClient\\s*\\('"
+        },
+        {
+          "rule": "TRUST.allowlist-missing",
+          "path": "src/Ghcp/Features/UpstreamDispatch/UpstreamTrustAnchors.cs",
+          "line": 0,
+          "message": "allowlisted file no longer matches 'RemoteCertificateValidationCallback'"
+        }
+      ]
+    },
+    "fixture/trust-guard/fail-ban-custom-validation": {
+      "guard": "trust-guard",
+      "input": ".harness/fixtures/trust-guard/fail-ban-custom-validation",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 1,
+      "findings": [
+        {
+          "rule": "TRUST.banned-store-access",
+          "path": "src/Ghcp/Features/Probe/Probe.cs",
+          "line": 5,
+          "message": "banned certificate-store or validation API 'ServerCertificateCustomValidationCallback'"
+        },
+        {
+          "rule": "TRUST.allowlist-missing",
+          "path": "src/Ghcp/Features/UpstreamDispatch/CopilotHttpClientSetup.cs",
+          "line": 0,
+          "message": "allowlisted file no longer matches 'new\\s+(SocketsHttpHandler|HttpClientHandler)\\b|AddHttpClient\\s*\\('"
+        },
+        {
+          "rule": "TRUST.allowlist-missing",
+          "path": "src/Ghcp/Features/UpstreamDispatch/UpstreamTrustAnchors.cs",
+          "line": 0,
+          "message": "allowlisted file no longer matches 'RemoteCertificateValidationCallback'"
+        }
+      ]
+    },
+    "fixture/trust-guard/fail-ban-server-chain": {
+      "guard": "trust-guard",
+      "input": ".harness/fixtures/trust-guard/fail-ban-server-chain",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 1,
+      "findings": [
+        {
+          "rule": "TRUST.banned-store-access",
+          "path": "src/Ghcp/Features/Probe/Probe.cs",
+          "line": 5,
+          "message": "banned certificate-store or validation API 'ServerCertificateChain'"
+        },
+        {
+          "rule": "TRUST.allowlist-missing",
+          "path": "src/Ghcp/Features/UpstreamDispatch/CopilotHttpClientSetup.cs",
+          "line": 0,
+          "message": "allowlisted file no longer matches 'new\\s+(SocketsHttpHandler|HttpClientHandler)\\b|AddHttpClient\\s*\\('"
+        },
+        {
+          "rule": "TRUST.allowlist-missing",
+          "path": "src/Ghcp/Features/UpstreamDispatch/UpstreamTrustAnchors.cs",
+          "line": 0,
+          "message": "allowlisted file no longer matches 'RemoteCertificateValidationCallback'"
+        }
+      ]
+    },
+    "fixture/trust-guard/fail-ban-x509store": {
+      "guard": "trust-guard",
+      "input": ".harness/fixtures/trust-guard/fail-ban-x509store",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 1,
+      "findings": [
+        {
+          "rule": "TRUST.banned-store-access",
+          "path": "src/Ghcp/Features/Probe/Probe.cs",
+          "line": 7,
+          "message": "banned certificate-store or validation API 'X509Store'"
+        },
+        {
+          "rule": "TRUST.banned-store-access",
+          "path": "src/Ghcp/Features/Probe/Probe.cs",
+          "line": 7,
+          "message": "banned certificate-store or validation API 'X509Store'"
+        },
+        {
+          "rule": "TRUST.allowlist-missing",
+          "path": "src/Ghcp/Features/UpstreamDispatch/CopilotHttpClientSetup.cs",
+          "line": 0,
+          "message": "allowlisted file no longer matches 'new\\s+(SocketsHttpHandler|HttpClientHandler)\\b|AddHttpClient\\s*\\('"
+        },
+        {
+          "rule": "TRUST.allowlist-missing",
+          "path": "src/Ghcp/Features/UpstreamDispatch/UpstreamTrustAnchors.cs",
+          "line": 0,
+          "message": "allowlisted file no longer matches 'RemoteCertificateValidationCallback'"
+        }
+      ]
+    },
+    "fixture/trust-guard/fail-callback-allowlist": {
+      "guard": "trust-guard",
+      "input": ".harness/fixtures/trust-guard/fail-callback-allowlist",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 1,
+      "findings": [
+        {
+          "rule": "TRUST.remote-callback-allowlist",
+          "path": "src/Ghcp/Features/Probe/Probe.cs",
+          "line": 5,
+          "message": "RemoteCertificateValidationCallback belongs only in UpstreamTrustAnchors.cs"
+        },
+        {
+          "rule": "TRUST.allowlist-missing",
+          "path": "src/Ghcp/Features/UpstreamDispatch/CopilotHttpClientSetup.cs",
+          "line": 0,
+          "message": "allowlisted file no longer matches 'new\\s+(SocketsHttpHandler|HttpClientHandler)\\b|AddHttpClient\\s*\\('"
+        },
+        {
+          "rule": "TRUST.allowlist-missing",
+          "path": "src/Ghcp/Features/UpstreamDispatch/UpstreamTrustAnchors.cs",
+          "line": 0,
+          "message": "allowlisted file no longer matches 'RemoteCertificateValidationCallback'"
+        }
+      ]
+    },
+    "fixture/trust-guard/fail-certificate-context": {
+      "guard": "trust-guard",
+      "input": ".harness/fixtures/trust-guard/fail-certificate-context",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 1,
+      "findings": [
+        {
+          "rule": "TRUST.banned-certificate-context",
+          "path": "tools/Ghcp.MockUpstream/Probe.cs",
+          "line": 5,
+          "message": "banned server certificate context type 'SslStreamCertificateContext'"
+        }
+      ]
+    },
+    "fixture/trust-guard/fail-extension-open": {
+      "guard": "trust-guard",
+      "input": ".harness/fixtures/trust-guard/fail-extension-open",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 1,
+      "findings": [
+        {
+          "rule": "TRUST.shadow-trust-type",
+          "path": "src/Ghcp/Features/Probe/Probe.cs",
+          "line": 5,
+          "message": "extension method named 'Open' is banned by trust-guard"
+        },
+        {
+          "rule": "TRUST.allowlist-missing",
+          "path": "src/Ghcp/Features/UpstreamDispatch/CopilotHttpClientSetup.cs",
+          "line": 0,
+          "message": "allowlisted file no longer matches 'new\\s+(SocketsHttpHandler|HttpClientHandler)\\b|AddHttpClient\\s*\\('"
+        },
+        {
+          "rule": "TRUST.allowlist-missing",
+          "path": "src/Ghcp/Features/UpstreamDispatch/UpstreamTrustAnchors.cs",
+          "line": 0,
+          "message": "allowlisted file no longer matches 'RemoteCertificateValidationCallback'"
+        }
+      ]
+    },
+    "fixture/trust-guard/fail-handler-factory-add": {
+      "guard": "trust-guard",
+      "input": ".harness/fixtures/trust-guard/fail-handler-factory-add",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 1,
+      "findings": [
+        {
+          "rule": "TRUST.handler-factory-allowlist",
+          "path": "src/Ghcp/Features/Probe/Probe.cs",
+          "line": 7,
+          "message": "upstream handlers and AddHttpClient belong only in CopilotHttpClientSetup.cs"
+        },
+        {
+          "rule": "TRUST.allowlist-missing",
+          "path": "src/Ghcp/Features/UpstreamDispatch/CopilotHttpClientSetup.cs",
+          "line": 0,
+          "message": "allowlisted file no longer matches 'new\\s+(SocketsHttpHandler|HttpClientHandler)\\b|AddHttpClient\\s*\\('"
+        },
+        {
+          "rule": "TRUST.allowlist-missing",
+          "path": "src/Ghcp/Features/UpstreamDispatch/UpstreamTrustAnchors.cs",
+          "line": 0,
+          "message": "allowlisted file no longer matches 'RemoteCertificateValidationCallback'"
+        }
+      ]
+    },
+    "fixture/trust-guard/fail-handler-factory-httpclienthandler": {
+      "guard": "trust-guard",
+      "input": ".harness/fixtures/trust-guard/fail-handler-factory-httpclienthandler",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 1,
+      "findings": [
+        {
+          "rule": "TRUST.handler-factory-allowlist",
+          "path": "src/Ghcp/Features/Probe/Probe.cs",
+          "line": 5,
+          "message": "upstream handlers and AddHttpClient belong only in CopilotHttpClientSetup.cs"
+        },
+        {
+          "rule": "TRUST.allowlist-missing",
+          "path": "src/Ghcp/Features/UpstreamDispatch/CopilotHttpClientSetup.cs",
+          "line": 0,
+          "message": "allowlisted file no longer matches 'new\\s+(SocketsHttpHandler|HttpClientHandler)\\b|AddHttpClient\\s*\\('"
+        },
+        {
+          "rule": "TRUST.allowlist-missing",
+          "path": "src/Ghcp/Features/UpstreamDispatch/UpstreamTrustAnchors.cs",
+          "line": 0,
+          "message": "allowlisted file no longer matches 'RemoteCertificateValidationCallback'"
+        }
+      ]
+    },
+    "fixture/trust-guard/fail-handler-factory-new": {
+      "guard": "trust-guard",
+      "input": ".harness/fixtures/trust-guard/fail-handler-factory-new",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 1,
+      "findings": [
+        {
+          "rule": "TRUST.handler-factory-allowlist",
+          "path": "src/Ghcp/Features/Probe/Probe.cs",
+          "line": 5,
+          "message": "upstream handlers and AddHttpClient belong only in CopilotHttpClientSetup.cs"
+        },
+        {
+          "rule": "TRUST.allowlist-missing",
+          "path": "src/Ghcp/Features/UpstreamDispatch/CopilotHttpClientSetup.cs",
+          "line": 0,
+          "message": "allowlisted file no longer matches 'new\\s+(SocketsHttpHandler|HttpClientHandler)\\b|AddHttpClient\\s*\\('"
+        },
+        {
+          "rule": "TRUST.allowlist-missing",
+          "path": "src/Ghcp/Features/UpstreamDispatch/UpstreamTrustAnchors.cs",
+          "line": 0,
+          "message": "allowlisted file no longer matches 'RemoteCertificateValidationCallback'"
+        }
+      ]
+    },
+    "fixture/trust-guard/fail-macos-machine-key": {
+      "guard": "trust-guard",
+      "input": ".harness/fixtures/trust-guard/fail-macos-machine-key",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 1,
+      "findings": [
+        {
+          "rule": "TRUST.macos-key-storage",
+          "path": "tests/Ghcp.CodecTests/Probe.cs",
+          "line": 7,
+          "message": "PKCS#12 persistence flag 'MachineKeySet' is banned; load with default flags"
+        }
+      ]
+    },
+    "fixture/trust-guard/fail-macos-persist-key": {
+      "guard": "trust-guard",
+      "input": ".harness/fixtures/trust-guard/fail-macos-persist-key",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 1,
+      "findings": [
+        {
+          "rule": "TRUST.macos-key-storage",
+          "path": "tools/Ghcp.MockUpstream/Certificates/TestCertificateAuthority.cs",
+          "line": 8,
+          "message": "PKCS#12 persistence flag 'PersistKeySet' is banned; load with default flags"
+        }
+      ]
+    },
+    "fixture/trust-guard/fail-shadow-openflags": {
+      "guard": "trust-guard",
+      "input": ".harness/fixtures/trust-guard/fail-shadow-openflags",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 1,
+      "findings": [
+        {
+          "rule": "TRUST.shadow-trust-type",
+          "path": "src/Ghcp/Features/Probe/OpenFlags.cs",
+          "line": 3,
+          "message": "declaring trust-store type 'OpenFlags' shadows the BCL type"
+        },
+        {
+          "rule": "TRUST.allowlist-missing",
+          "path": "src/Ghcp/Features/UpstreamDispatch/CopilotHttpClientSetup.cs",
+          "line": 0,
+          "message": "allowlisted file no longer matches 'new\\s+(SocketsHttpHandler|HttpClientHandler)\\b|AddHttpClient\\s*\\('"
+        },
+        {
+          "rule": "TRUST.allowlist-missing",
+          "path": "src/Ghcp/Features/UpstreamDispatch/UpstreamTrustAnchors.cs",
+          "line": 0,
+          "message": "allowlisted file no longer matches 'RemoteCertificateValidationCallback'"
+        }
+      ]
+    },
+    "fixture/trust-guard/fail-shadow-storelocation": {
+      "guard": "trust-guard",
+      "input": ".harness/fixtures/trust-guard/fail-shadow-storelocation",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 1,
+      "findings": [
+        {
+          "rule": "TRUST.shadow-trust-type",
+          "path": "src/Ghcp/Features/Probe/StoreLocation.cs",
+          "line": 3,
+          "message": "declaring trust-store type 'StoreLocation' shadows the BCL type"
+        },
+        {
+          "rule": "TRUST.allowlist-missing",
+          "path": "src/Ghcp/Features/UpstreamDispatch/CopilotHttpClientSetup.cs",
+          "line": 0,
+          "message": "allowlisted file no longer matches 'new\\s+(SocketsHttpHandler|HttpClientHandler)\\b|AddHttpClient\\s*\\('"
+        },
+        {
+          "rule": "TRUST.allowlist-missing",
+          "path": "src/Ghcp/Features/UpstreamDispatch/UpstreamTrustAnchors.cs",
+          "line": 0,
+          "message": "allowlisted file no longer matches 'RemoteCertificateValidationCallback'"
+        }
+      ]
+    },
+    "fixture/trust-guard/fail-shadow-storename": {
+      "guard": "trust-guard",
+      "input": ".harness/fixtures/trust-guard/fail-shadow-storename",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 1,
+      "findings": [
+        {
+          "rule": "TRUST.shadow-trust-type",
+          "path": "tests/Ghcp.HostTests/Platform/StoreName.cs",
+          "line": 3,
+          "message": "declaring trust-store type 'StoreName' shadows the BCL type"
+        }
+      ]
+    },
+    "fixture/trust-guard/fail-shadow-x509store": {
+      "guard": "trust-guard",
+      "input": ".harness/fixtures/trust-guard/fail-shadow-x509store",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 1,
+      "findings": [
+        {
+          "rule": "TRUST.banned-store-access",
+          "path": "tests/Ghcp.CodecTests/X509Store.cs",
+          "line": 3,
+          "message": "banned certificate-store or validation API 'X509Store'"
+        },
+        {
+          "rule": "TRUST.shadow-trust-type",
+          "path": "tests/Ghcp.CodecTests/X509Store.cs",
+          "line": 3,
+          "message": "declaring trust-store type 'X509Store' shadows the BCL type"
+        }
+      ]
+    },
+    "fixture/trust-guard/fail-snapshot-chained-call": {
+      "guard": "trust-guard",
+      "input": ".harness/fixtures/trust-guard/fail-snapshot-chained-call",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 1,
+      "findings": [
+        {
+          "rule": "TRUST.snapshot-allowlist",
+          "path": "tests/Ghcp.HostTests/Platform/TrustStoreSnapshot.cs",
+          "line": 9,
+          "message": "trust-store snapshot may use a store only as 'foreach (X509Certificate2 certificate in store.Certificates)', 'store.Open(OpenFlags.ReadOnly);', 'using var store = new X509Store(name, location);'"
+        }
+      ]
+    },
+    "fixture/trust-guard/fail-snapshot-interpolated-hole": {
+      "guard": "trust-guard",
+      "input": ".harness/fixtures/trust-guard/fail-snapshot-interpolated-hole",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 1,
+      "findings": [
+        {
+          "rule": "TRUST.snapshot-allowlist",
+          "path": "tests/Ghcp.HostTests/Platform/TrustStoreSnapshot.cs",
+          "line": 9,
+          "message": "trust-store snapshot may use a store only as 'foreach (X509Certificate2 certificate in store.Certificates)', 'store.Open(OpenFlags.ReadOnly);', 'using var store = new X509Store(name, location);'"
+        }
+      ]
+    },
+    "fixture/trust-guard/fail-snapshot-method-group": {
+      "guard": "trust-guard",
+      "input": ".harness/fixtures/trust-guard/fail-snapshot-method-group",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 1,
+      "findings": [
+        {
+          "rule": "TRUST.snapshot-allowlist",
+          "path": "tests/Ghcp.HostTests/Platform/TrustStoreSnapshot.cs",
+          "line": 11,
+          "message": "trust-store snapshot may use a store only as 'foreach (X509Certificate2 certificate in store.Certificates)', 'store.Open(OpenFlags.ReadOnly);', 'using var store = new X509Store(name, location);'"
+        }
+      ]
+    },
+    "fixture/trust-guard/fail-snapshot-multiline-ctor": {
+      "guard": "trust-guard",
+      "input": ".harness/fixtures/trust-guard/fail-snapshot-multiline-ctor",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 1,
+      "findings": [
+        {
+          "rule": "TRUST.snapshot-allowlist",
+          "path": "tests/Ghcp.HostTests/Platform/TrustStoreSnapshot.cs",
+          "line": 9,
+          "message": "trust-store snapshot may use a store only as 'foreach (X509Certificate2 certificate in store.Certificates)', 'store.Open(OpenFlags.ReadOnly);', 'using var store = new X509Store(name, location);'"
+        },
+        {
+          "rule": "TRUST.snapshot-allowlist",
+          "path": "tests/Ghcp.HostTests/Platform/TrustStoreSnapshot.cs",
+          "line": 12,
+          "message": "trust-store snapshot may use a store only as 'foreach (X509Certificate2 certificate in store.Certificates)', 'store.Open(OpenFlags.ReadOnly);', 'using var store = new X509Store(name, location);'"
+        }
+      ]
+    },
+    "fixture/trust-guard/fail-snapshot-mutation": {
+      "guard": "trust-guard",
+      "input": ".harness/fixtures/trust-guard/fail-snapshot-mutation",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 1,
+      "findings": [
+        {
+          "rule": "TRUST.snapshot-allowlist",
+          "path": "tests/Ghcp.HostTests/Platform/TrustStoreSnapshot.cs",
+          "line": 11,
+          "message": "trust-store snapshot may use a store only as 'foreach (X509Certificate2 certificate in store.Certificates)', 'store.Open(OpenFlags.ReadOnly);', 'using var store = new X509Store(name, location);'"
+        }
+      ]
+    },
+    "fixture/trust-guard/fail-snapshot-openflag-add": {
+      "guard": "trust-guard",
+      "input": ".harness/fixtures/trust-guard/fail-snapshot-openflag-add",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 1,
+      "findings": [
+        {
+          "rule": "TRUST.snapshot-allowlist",
+          "path": "tests/Ghcp.HostTests/Platform/TrustStoreSnapshot.cs",
+          "line": 10,
+          "message": "trust-store snapshot may use a store only as 'foreach (X509Certificate2 certificate in store.Certificates)', 'store.Open(OpenFlags.ReadOnly);', 'using var store = new X509Store(name, location);'"
+        }
+      ]
+    },
+    "fixture/trust-guard/fail-snapshot-openflag-cast": {
+      "guard": "trust-guard",
+      "input": ".harness/fixtures/trust-guard/fail-snapshot-openflag-cast",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 1,
+      "findings": [
+        {
+          "rule": "TRUST.snapshot-allowlist",
+          "path": "tests/Ghcp.HostTests/Platform/TrustStoreSnapshot.cs",
+          "line": 10,
+          "message": "trust-store snapshot may use a store only as 'foreach (X509Certificate2 certificate in store.Certificates)', 'store.Open(OpenFlags.ReadOnly);', 'using var store = new X509Store(name, location);'"
+        }
+      ]
+    },
+    "fixture/trust-guard/fail-snapshot-openflag-complement": {
+      "guard": "trust-guard",
+      "input": ".harness/fixtures/trust-guard/fail-snapshot-openflag-complement",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 1,
+      "findings": [
+        {
+          "rule": "TRUST.snapshot-allowlist",
+          "path": "tests/Ghcp.HostTests/Platform/TrustStoreSnapshot.cs",
+          "line": 10,
+          "message": "trust-store snapshot may use a store only as 'foreach (X509Certificate2 certificate in store.Certificates)', 'store.Open(OpenFlags.ReadOnly);', 'using var store = new X509Store(name, location);'"
+        }
+      ]
+    },
+    "fixture/trust-guard/fail-snapshot-other-receiver": {
+      "guard": "trust-guard",
+      "input": ".harness/fixtures/trust-guard/fail-snapshot-other-receiver",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 1,
+      "findings": [
+        {
+          "rule": "TRUST.snapshot-allowlist",
+          "path": "tests/Ghcp.HostTests/Platform/TrustStoreSnapshot.cs",
+          "line": 11,
+          "message": "trust-store snapshot may use a store only as 'foreach (X509Certificate2 certificate in store.Certificates)', 'store.Open(OpenFlags.ReadOnly);', 'using var store = new X509Store(name, location);'"
+        }
+      ]
+    },
+    "fixture/trust-guard/fail-snapshot-raw-hole": {
+      "guard": "trust-guard",
+      "input": ".harness/fixtures/trust-guard/fail-snapshot-raw-hole",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 1,
+      "findings": [
+        {
+          "rule": "TRUST.snapshot-allowlist",
+          "path": "tests/Ghcp.HostTests/Platform/TrustStoreSnapshot.cs",
+          "line": 9,
+          "message": "trust-store snapshot may use a store only as 'foreach (X509Certificate2 certificate in store.Certificates)', 'store.Open(OpenFlags.ReadOnly);', 'using var store = new X509Store(name, location);'"
+        }
+      ]
+    },
+    "fixture/trust-guard/fail-snapshot-readwrite": {
+      "guard": "trust-guard",
+      "input": ".harness/fixtures/trust-guard/fail-snapshot-readwrite",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 1,
+      "findings": [
+        {
+          "rule": "TRUST.snapshot-allowlist",
+          "path": "tests/Ghcp.HostTests/Platform/TrustStoreSnapshot.cs",
+          "line": 10,
+          "message": "trust-store snapshot may use a store only as 'foreach (X509Certificate2 certificate in store.Certificates)', 'store.Open(OpenFlags.ReadOnly);', 'using var store = new X509Store(name, location);'"
+        }
+      ]
+    },
+    "fixture/trust-guard/fail-snapshot-store-alias": {
+      "guard": "trust-guard",
+      "input": ".harness/fixtures/trust-guard/fail-snapshot-store-alias",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 1,
+      "findings": [
+        {
+          "rule": "TRUST.snapshot-allowlist",
+          "path": "tests/Ghcp.HostTests/Platform/TrustStoreSnapshot.cs",
+          "line": 10,
+          "message": "trust-store snapshot may use a store only as 'foreach (X509Certificate2 certificate in store.Certificates)', 'store.Open(OpenFlags.ReadOnly);', 'using var store = new X509Store(name, location);'"
+        }
+      ]
+    },
+    "fixture/trust-guard/fail-snapshot-three-args": {
+      "guard": "trust-guard",
+      "input": ".harness/fixtures/trust-guard/fail-snapshot-three-args",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 1,
+      "findings": [
+        {
+          "rule": "TRUST.snapshot-allowlist",
+          "path": "tests/Ghcp.HostTests/Platform/TrustStoreSnapshot.cs",
+          "line": 9,
+          "message": "trust-store snapshot may use a store only as 'foreach (X509Certificate2 certificate in store.Certificates)', 'store.Open(OpenFlags.ReadOnly);', 'using var store = new X509Store(name, location);'"
+        }
+      ]
+    },
+    "fixture/trust-guard/fail-snapshot-verbatim-hole": {
+      "guard": "trust-guard",
+      "input": ".harness/fixtures/trust-guard/fail-snapshot-verbatim-hole",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 1,
+      "findings": [
+        {
+          "rule": "TRUST.snapshot-allowlist",
+          "path": "tests/Ghcp.HostTests/Platform/TrustStoreSnapshot.cs",
+          "line": 9,
+          "message": "trust-store snapshot may use a store only as 'foreach (X509Certificate2 certificate in store.Certificates)', 'store.Open(OpenFlags.ReadOnly);', 'using var store = new X509Store(name, location);'"
+        }
+      ]
+    },
+    "fixture/trust-guard/fail-unicode-escape-hole": {
+      "guard": "trust-guard",
+      "input": ".harness/fixtures/trust-guard/fail-unicode-escape-hole",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 1,
+      "findings": [
+        {
+          "rule": "TRUST.unicode-escape",
+          "path": "src/Ghcp/Features/Probe/Probe.cs",
+          "line": 9,
+          "message": "unicode escape sequence '\\u0053' obfuscates code; write the identifier literally"
+        },
+        {
+          "rule": "TRUST.allowlist-missing",
+          "path": "src/Ghcp/Features/UpstreamDispatch/CopilotHttpClientSetup.cs",
+          "line": 0,
+          "message": "allowlisted file no longer matches 'new\\s+(SocketsHttpHandler|HttpClientHandler)\\b|AddHttpClient\\s*\\('"
+        },
+        {
+          "rule": "TRUST.allowlist-missing",
+          "path": "src/Ghcp/Features/UpstreamDispatch/UpstreamTrustAnchors.cs",
+          "line": 0,
+          "message": "allowlisted file no longer matches 'RemoteCertificateValidationCallback'"
+        }
+      ]
+    },
+    "fixture/trust-guard/fail-unicode-escape-snapshot": {
+      "guard": "trust-guard",
+      "input": ".harness/fixtures/trust-guard/fail-unicode-escape-snapshot",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 1,
+      "findings": [
+        {
+          "rule": "TRUST.snapshot-allowlist",
+          "path": "tests/Ghcp.HostTests/Platform/TrustStoreSnapshot.cs",
+          "line": 9,
+          "message": "trust-store snapshot may use a store only as 'foreach (X509Certificate2 certificate in store.Certificates)', 'store.Open(OpenFlags.ReadOnly);', 'using var store = new X509Store(name, location);'"
+        },
+        {
+          "rule": "TRUST.unicode-escape",
+          "path": "tests/Ghcp.HostTests/Platform/TrustStoreSnapshot.cs",
+          "line": 9,
+          "message": "unicode escape sequence '\\u0053' obfuscates code; write the identifier literally"
+        },
+        {
+          "rule": "TRUST.snapshot-allowlist",
+          "path": "tests/Ghcp.HostTests/Platform/TrustStoreSnapshot.cs",
+          "line": 10,
+          "message": "trust-store snapshot may use a store only as 'foreach (X509Certificate2 certificate in store.Certificates)', 'store.Open(OpenFlags.ReadOnly);', 'using var store = new X509Store(name, location);'"
+        }
+      ]
+    },
+    "fixture/trust-guard/fail-unicode-escape-tests": {
+      "guard": "trust-guard",
+      "input": ".harness/fixtures/trust-guard/fail-unicode-escape-tests",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 1,
+      "findings": [
+        {
+          "rule": "TRUST.unicode-escape",
+          "path": "tests/Ghcp.CodecTests/Probe.cs",
+          "line": 6,
+          "message": "unicode escape sequence '\\u0053' obfuscates code; write the identifier literally"
+        }
+      ]
+    },
+    "fixture/trust-guard/fail-unicode-escape-verbatim-quote": {
+      "guard": "trust-guard",
+      "input": ".harness/fixtures/trust-guard/fail-unicode-escape-verbatim-quote",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 1,
+      "findings": [
+        {
+          "rule": "TRUST.unicode-escape",
+          "path": "src/Ghcp/Features/Probe/Probe.cs",
+          "line": 11,
+          "message": "unicode escape sequence '\\u0053' obfuscates code; write the identifier literally"
+        },
+        {
+          "rule": "TRUST.allowlist-missing",
+          "path": "src/Ghcp/Features/UpstreamDispatch/CopilotHttpClientSetup.cs",
+          "line": 0,
+          "message": "allowlisted file no longer matches 'new\\s+(SocketsHttpHandler|HttpClientHandler)\\b|AddHttpClient\\s*\\('"
+        },
+        {
+          "rule": "TRUST.allowlist-missing",
+          "path": "src/Ghcp/Features/UpstreamDispatch/UpstreamTrustAnchors.cs",
+          "line": 0,
+          "message": "allowlisted file no longer matches 'RemoteCertificateValidationCallback'"
+        }
+      ]
+    },
+    "fixture/trust-guard/fail-unicode-escape": {
+      "guard": "trust-guard",
+      "input": ".harness/fixtures/trust-guard/fail-unicode-escape",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 1,
+      "findings": [
+        {
+          "rule": "TRUST.unicode-escape",
+          "path": "src/Ghcp/Features/Probe/Probe.cs",
+          "line": 9,
+          "message": "unicode escape sequence '\\u0053' obfuscates code; write the identifier literally"
+        },
+        {
+          "rule": "TRUST.allowlist-missing",
+          "path": "src/Ghcp/Features/UpstreamDispatch/CopilotHttpClientSetup.cs",
+          "line": 0,
+          "message": "allowlisted file no longer matches 'new\\s+(SocketsHttpHandler|HttpClientHandler)\\b|AddHttpClient\\s*\\('"
+        },
+        {
+          "rule": "TRUST.allowlist-missing",
+          "path": "src/Ghcp/Features/UpstreamDispatch/UpstreamTrustAnchors.cs",
+          "line": 0,
+          "message": "allowlisted file no longer matches 'RemoteCertificateValidationCallback'"
+        }
+      ]
+    },
+    "fixture/trust-guard/fail-verification-flags": {
+      "guard": "trust-guard",
+      "input": ".harness/fixtures/trust-guard/fail-verification-flags",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 1,
+      "findings": [
+        {
+          "rule": "TRUST.banned-verification-flags",
+          "path": "src/Ghcp/Features/Probe/Probe.cs",
+          "line": 7,
+          "message": "banned verification-flag override 'X509VerificationFlags.'"
+        },
+        {
+          "rule": "TRUST.allowlist-missing",
+          "path": "src/Ghcp/Features/UpstreamDispatch/CopilotHttpClientSetup.cs",
+          "line": 0,
+          "message": "allowlisted file no longer matches 'new\\s+(SocketsHttpHandler|HttpClientHandler)\\b|AddHttpClient\\s*\\('"
+        },
+        {
+          "rule": "TRUST.allowlist-missing",
+          "path": "src/Ghcp/Features/UpstreamDispatch/UpstreamTrustAnchors.cs",
+          "line": 0,
+          "message": "allowlisted file no longer matches 'RemoteCertificateValidationCallback'"
+        }
+      ]
+    },
+    "fixture/trust-guard/pass": {
+      "guard": "trust-guard",
+      "input": ".harness/fixtures/trust-guard/pass",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 6,
+      "findings": []
+    },
+    "fixture/workflow-guard/fail-contents-write": {
+      "guard": "workflow-guard",
+      "input": ".harness/fixtures/workflow-guard/fail-contents-write",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 2,
+      "findings": [
+        {
+          "rule": "WF.egress-deny-job",
+          "path": ".github/workflows/ci.yml",
+          "line": 1,
+          "message": "no egress-deny job"
+        },
+        {
+          "rule": "WF.guards-full-history",
+          "path": ".github/workflows/ci.yml",
+          "line": 1,
+          "message": "no guards job"
+        },
+        {
+          "rule": "WF.permissions-missing",
+          "path": ".github/workflows/ci.yml",
+          "line": 8,
+          "message": "permissions grants contents: write"
+        }
+      ]
+    },
+    "fixture/workflow-guard/fail-egress-continue": {
+      "guard": "workflow-guard",
+      "input": ".harness/fixtures/workflow-guard/fail-egress-continue",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 2,
+      "findings": [
+        {
+          "rule": "WF.guards-full-history",
+          "path": ".github/workflows/ci.yml",
+          "line": 1,
+          "message": "no guards job"
+        },
+        {
+          "rule": "WF.egress-deny-job",
+          "path": ".github/workflows/ci.yml",
+          "line": 36,
+          "message": "egress-deny must not be continue-on-error"
+        }
+      ]
+    },
+    "fixture/workflow-guard/fail-egress-missing": {
+      "guard": "workflow-guard",
+      "input": ".harness/fixtures/workflow-guard/fail-egress-missing",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 2,
+      "findings": [
+        {
+          "rule": "WF.egress-deny-job",
+          "path": ".github/workflows/ci.yml",
+          "line": 1,
+          "message": "no egress-deny job"
+        },
+        {
+          "rule": "WF.guards-full-history",
+          "path": ".github/workflows/ci.yml",
+          "line": 1,
+          "message": "no guards job"
+        }
+      ]
+    },
+    "fixture/workflow-guard/fail-egress-no-setpriv": {
+      "guard": "workflow-guard",
+      "input": ".harness/fixtures/workflow-guard/fail-egress-no-setpriv",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 2,
+      "findings": [
+        {
+          "rule": "WF.guards-full-history",
+          "path": ".github/workflows/ci.yml",
+          "line": 1,
+          "message": "no guards job"
+        },
+        {
+          "rule": "WF.egress-deny-job",
+          "path": ".github/workflows/ci.yml",
+          "line": 36,
+          "message": "egress-deny does not run setpriv --reuid"
+        }
+      ]
+    },
+    "fixture/workflow-guard/fail-egress-no-unshare": {
+      "guard": "workflow-guard",
+      "input": ".harness/fixtures/workflow-guard/fail-egress-no-unshare",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 2,
+      "findings": [
+        {
+          "rule": "WF.guards-full-history",
+          "path": ".github/workflows/ci.yml",
+          "line": 1,
+          "message": "no guards job"
+        },
+        {
+          "rule": "WF.egress-deny-job",
+          "path": ".github/workflows/ci.yml",
+          "line": 36,
+          "message": "egress-deny does not run unshare --net"
+        }
+      ]
+    },
+    "fixture/workflow-guard/fail-flow-telemetry": {
+      "guard": "workflow-guard",
+      "input": ".harness/fixtures/workflow-guard/fail-flow-telemetry",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 3,
+      "findings": [
+        {
+          "rule": "WF.egress-deny-job",
+          "path": ".github/workflows/ci.yml",
+          "line": 1,
+          "message": "no egress-deny job"
+        },
+        {
+          "rule": "WF.guards-full-history",
+          "path": ".github/workflows/ci.yml",
+          "line": 1,
+          "message": "no guards job"
+        },
+        {
+          "rule": "WF.telemetry-env",
+          "path": ".github/workflows/ci.yml",
+          "line": 19,
+          "message": "DOTNET_NOLOGO is 0 at this level; it must be 1 wherever it is set"
+        }
+      ]
+    },
+    "fixture/workflow-guard/fail-job-permissions": {
+      "guard": "workflow-guard",
+      "input": ".harness/fixtures/workflow-guard/fail-job-permissions",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 3,
+      "findings": [
+        {
+          "rule": "WF.egress-deny-job",
+          "path": ".github/workflows/ci.yml",
+          "line": 1,
+          "message": "no egress-deny job"
+        },
+        {
+          "rule": "WF.guards-full-history",
+          "path": ".github/workflows/ci.yml",
+          "line": 1,
+          "message": "no guards job"
+        },
+        {
+          "rule": "WF.permissions-missing",
+          "path": ".github/workflows/ci.yml",
+          "line": 19,
+          "message": "job-level permissions grants contents: write"
+        }
+      ]
+    },
+    "fixture/workflow-guard/fail-job-telemetry": {
+      "guard": "workflow-guard",
+      "input": ".harness/fixtures/workflow-guard/fail-job-telemetry",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 2,
+      "findings": [
+        {
+          "rule": "WF.egress-deny-job",
+          "path": ".github/workflows/ci.yml",
+          "line": 1,
+          "message": "no egress-deny job"
+        },
+        {
+          "rule": "WF.guards-full-history",
+          "path": ".github/workflows/ci.yml",
+          "line": 1,
+          "message": "no guards job"
+        },
+        {
+          "rule": "WF.telemetry-env",
+          "path": ".github/workflows/ci.yml",
+          "line": 21,
+          "message": "DOTNET_CLI_TELEMETRY_OPTOUT is 0 at this level; it must be 1 wherever it is set"
+        }
+      ]
+    },
+    "fixture/workflow-guard/fail-job-write-all": {
+      "guard": "workflow-guard",
+      "input": ".harness/fixtures/workflow-guard/fail-job-write-all",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 3,
+      "findings": [
+        {
+          "rule": "WF.egress-deny-job",
+          "path": ".github/workflows/ci.yml",
+          "line": 1,
+          "message": "no egress-deny job"
+        },
+        {
+          "rule": "WF.guards-full-history",
+          "path": ".github/workflows/ci.yml",
+          "line": 1,
+          "message": "no guards job"
+        },
+        {
+          "rule": "WF.permissions-missing",
+          "path": ".github/workflows/ci.yml",
+          "line": 19,
+          "message": "job-level permissions is 'write-all'; grant only the scopes the job needs"
+        }
+      ]
+    },
+    "fixture/workflow-guard/fail-no-evidence-base": {
+      "guard": "workflow-guard",
+      "input": ".harness/fixtures/workflow-guard/fail-no-evidence-base",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 2,
+      "findings": [
+        {
+          "rule": "WF.guards-full-history",
+          "path": ".github/workflows/ci.yml",
+          "line": 18,
+          "message": "guards job must set GHCP_EVIDENCE_BASE from github.event.pull_request.base.sha"
+        },
+        {
+          "rule": "WF.guards-full-history",
+          "path": ".github/workflows/ci.yml",
+          "line": 18,
+          "message": "guards job needs a run step resolving HEAD or origin/main into GITHUB_ENV"
+        }
+      ]
+    },
+    "fixture/workflow-guard/fail-permissions": {
+      "guard": "workflow-guard",
+      "input": ".harness/fixtures/workflow-guard/fail-permissions",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 2,
+      "findings": [
+        {
+          "rule": "WF.egress-deny-job",
+          "path": ".github/workflows/ci.yml",
+          "line": 1,
+          "message": "no egress-deny job"
+        },
+        {
+          "rule": "WF.guards-full-history",
+          "path": ".github/workflows/ci.yml",
+          "line": 1,
+          "message": "no guards job"
+        },
+        {
+          "rule": "WF.permissions-missing",
+          "path": ".github/workflows/ci.yml",
+          "line": 1,
+          "message": "no top-level permissions: block"
+        }
+      ]
+    },
+    "fixture/workflow-guard/fail-pin": {
+      "guard": "workflow-guard",
+      "input": ".harness/fixtures/workflow-guard/fail-pin",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 2,
+      "findings": [
+        {
+          "rule": "WF.egress-deny-job",
+          "path": ".github/workflows/ci.yml",
+          "line": 1,
+          "message": "no egress-deny job"
+        },
+        {
+          "rule": "WF.guards-full-history",
+          "path": ".github/workflows/ci.yml",
+          "line": 1,
+          "message": "no guards job"
+        },
+        {
+          "rule": "WF.setup-dotnet-pin",
+          "path": ".github/workflows/ci.yml",
+          "line": 31,
+          "message": "setup-dotnet is missing dotnet-version: 10.0.405"
+        }
+      ]
+    },
+    "fixture/workflow-guard/fail-quoted-uses": {
+      "guard": "workflow-guard",
+      "input": ".harness/fixtures/workflow-guard/fail-quoted-uses",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 2,
+      "findings": [
+        {
+          "rule": "WF.egress-deny-job",
+          "path": ".github/workflows/ci.yml",
+          "line": 1,
+          "message": "no egress-deny job"
+        },
+        {
+          "rule": "WF.guards-full-history",
+          "path": ".github/workflows/ci.yml",
+          "line": 1,
+          "message": "no guards job"
+        },
+        {
+          "rule": "WF.action-unpinned",
+          "path": ".github/workflows/ci.yml",
+          "line": 30,
+          "message": "actions/checkout@main is not pinned to a 40-character lowercase commit SHA"
+        }
+      ]
+    },
+    "fixture/workflow-guard/fail-rids": {
+      "guard": "workflow-guard",
+      "input": ".harness/fixtures/workflow-guard/fail-rids",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 2,
+      "findings": [
+        {
+          "rule": "WF.egress-deny-job",
+          "path": ".github/workflows/ci.yml",
+          "line": 1,
+          "message": "no egress-deny job"
+        },
+        {
+          "rule": "WF.guards-full-history",
+          "path": ".github/workflows/ci.yml",
+          "line": 1,
+          "message": "no guards job"
+        },
+        {
+          "rule": "WF.tier1-rids",
+          "path": ".github/workflows/ci.yml",
+          "line": 18,
+          "message": "tier1 matrix rids are [win-x64, linux-x64, osx-x64]"
+        }
+      ]
+    },
+    "fixture/workflow-guard/fail-shallow-guards": {
+      "guard": "workflow-guard",
+      "input": ".harness/fixtures/workflow-guard/fail-shallow-guards",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 2,
+      "findings": [
+        {
+          "rule": "WF.guards-full-history",
+          "path": ".github/workflows/ci.yml",
+          "line": 18,
+          "message": "guards job checkout must set fetch-depth: 0"
+        }
+      ]
+    },
+    "fixture/workflow-guard/fail-telemetry": {
+      "guard": "workflow-guard",
+      "input": ".harness/fixtures/workflow-guard/fail-telemetry",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 2,
+      "findings": [
+        {
+          "rule": "WF.egress-deny-job",
+          "path": ".github/workflows/ci.yml",
+          "line": 1,
+          "message": "no egress-deny job"
+        },
+        {
+          "rule": "WF.guards-full-history",
+          "path": ".github/workflows/ci.yml",
+          "line": 1,
+          "message": "no guards job"
+        },
+        {
+          "rule": "WF.telemetry-env",
+          "path": ".github/workflows/ci.yml",
+          "line": 11,
+          "message": "workflow env does not set 1 for DOTNET_NOLOGO"
+        }
+      ]
+    },
+    "fixture/workflow-guard/fail-testingplatform-telemetry": {
+      "guard": "workflow-guard",
+      "input": ".harness/fixtures/workflow-guard/fail-testingplatform-telemetry",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 2,
+      "findings": [
+        {
+          "rule": "WF.egress-deny-job",
+          "path": ".github/workflows/ci.yml",
+          "line": 1,
+          "message": "no egress-deny job"
+        },
+        {
+          "rule": "WF.guards-full-history",
+          "path": ".github/workflows/ci.yml",
+          "line": 1,
+          "message": "no guards job"
+        },
+        {
+          "rule": "WF.telemetry-env",
+          "path": ".github/workflows/ci.yml",
+          "line": 11,
+          "message": "workflow env does not set 1 for TESTINGPLATFORM_TELEMETRY_OPTOUT"
+        }
+      ]
+    },
+    "fixture/workflow-guard/fail-unpinned": {
+      "guard": "workflow-guard",
+      "input": ".harness/fixtures/workflow-guard/fail-unpinned",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 2,
+      "findings": [
+        {
+          "rule": "WF.egress-deny-job",
+          "path": ".github/workflows/ci.yml",
+          "line": 1,
+          "message": "no egress-deny job"
+        },
+        {
+          "rule": "WF.guards-full-history",
+          "path": ".github/workflows/ci.yml",
+          "line": 1,
+          "message": "no guards job"
+        },
+        {
+          "rule": "WF.action-unpinned",
+          "path": ".github/workflows/ci.yml",
+          "line": 30,
+          "message": "actions/checkout@main is not pinned to a 40-character lowercase commit SHA"
+        }
+      ]
+    },
+    "fixture/workflow-guard/fail-write-all": {
+      "guard": "workflow-guard",
+      "input": ".harness/fixtures/workflow-guard/fail-write-all",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 2,
+      "findings": [
+        {
+          "rule": "WF.egress-deny-job",
+          "path": ".github/workflows/ci.yml",
+          "line": 1,
+          "message": "no egress-deny job"
+        },
+        {
+          "rule": "WF.guards-full-history",
+          "path": ".github/workflows/ci.yml",
+          "line": 1,
+          "message": "no guards job"
+        },
+        {
+          "rule": "WF.permissions-missing",
+          "path": ".github/workflows/ci.yml",
+          "line": 8,
+          "message": "permissions must be a block that grants contents: read (found 'write-all')"
+        }
+      ]
+    },
+    "fixture/workflow-guard/fail-yaml-unpinned": {
+      "guard": "workflow-guard",
+      "input": ".harness/fixtures/workflow-guard/fail-yaml-unpinned",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 2,
+      "findings": [
+        {
+          "rule": "WF.action-unpinned",
+          "path": ".github/workflows/x.yaml",
+          "line": 19,
+          "message": "actions/checkout@v4 is not pinned to a 40-character lowercase commit SHA"
+        }
+      ]
+    },
+    "fixture/workflow-guard/pass": {
+      "guard": "workflow-guard",
+      "input": ".harness/fixtures/workflow-guard/pass",
+      "inputCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+      "inputFileCount": 3,
+      "findings": []
+    },
+    "bypass/M1": {
+      "guard": "egress-guard",
+      "input": ".harness/fixtures/egress-guard/fail-single-quote-tunit",
+      "inputCommit": "728ffd14dd39bf4bf4148a3ac78c050573f9cd2f",
+      "inputFileCount": 1,
+      "findings": []
+    },
+    "bypass/M2": {
+      "guard": "lockfile-guard",
+      "input": ".harness/fixtures/lockfile-guard/fail-feed-single-quote",
+      "inputCommit": "728ffd14dd39bf4bf4148a3ac78c050573f9cd2f",
+      "inputFileCount": 1,
+      "findings": []
+    },
+    "bypass/M3": {
+      "guard": "lockfile-guard",
+      "input": ".harness/fixtures/lockfile-guard/fail-feed-commented-block",
+      "inputCommit": "728ffd14dd39bf4bf4148a3ac78c050573f9cd2f",
+      "inputFileCount": 1,
+      "findings": []
+    },
+    "bypass/M4": {
+      "guard": "lockfile-guard",
+      "input": ".harness/fixtures/lockfile-guard/fail-nowarn-entity",
+      "inputCommit": "728ffd14dd39bf4bf4148a3ac78c050573f9cd2f",
+      "inputFileCount": 4,
+      "findings": []
+    },
+    "bypass/M5": {
+      "guard": "lockfile-guard",
+      "input": ".harness/fixtures/lockfile-guard/fail-nowarn-indirection",
+      "inputCommit": "728ffd14dd39bf4bf4148a3ac78c050573f9cd2f",
+      "inputFileCount": 4,
+      "findings": []
+    },
+    "bypass/M6": {
+      "guard": "lockfile-guard",
+      "input": ".harness/fixtures/lockfile-guard/fail-nowarn-lowercase",
+      "inputCommit": "728ffd14dd39bf4bf4148a3ac78c050573f9cd2f",
+      "inputFileCount": 4,
+      "findings": []
+    },
+    "bypass/M7": {
+      "guard": "trust-guard",
+      "input": ".harness/fixtures/trust-guard/fail-allowlist-missing",
+      "inputCommit": "728ffd14dd39bf4bf4148a3ac78c050573f9cd2f",
+      "inputFileCount": 2,
+      "findings": []
+    },
+    "repo-same-head/loc-guard": {
+      "guard": "loc-guard",
+      "input": ".",
+      "inputCommit": "728ffd14dd39bf4bf4148a3ac78c050573f9cd2f",
+      "findings": [],
+      "context": "legacy GuardRegistry.scan on the same detached HEAD source root used for head exports"
+    },
+    "repo-same-head/naming-guard": {
+      "guard": "naming-guard",
+      "input": ".",
+      "inputCommit": "728ffd14dd39bf4bf4148a3ac78c050573f9cd2f",
+      "findings": [],
+      "context": "legacy GuardRegistry.scan on the same detached HEAD source root used for head exports"
+    },
+    "repo-same-head/platform-guard": {
+      "guard": "platform-guard",
+      "input": ".",
+      "inputCommit": "728ffd14dd39bf4bf4148a3ac78c050573f9cd2f",
+      "findings": [],
+      "context": "legacy GuardRegistry.scan on the same detached HEAD source root used for head exports"
+    },
+    "repo-same-head/slice-deps-guard": {
+      "guard": "slice-deps-guard",
+      "input": ".",
+      "inputCommit": "728ffd14dd39bf4bf4148a3ac78c050573f9cd2f",
+      "findings": [],
+      "context": "legacy GuardRegistry.scan on the same detached HEAD source root used for head exports"
+    },
+    "repo-same-head/workflow-guard": {
+      "guard": "workflow-guard",
+      "input": ".",
+      "inputCommit": "728ffd14dd39bf4bf4148a3ac78c050573f9cd2f",
+      "findings": [],
+      "context": "legacy GuardRegistry.scan on the same detached HEAD source root used for head exports"
+    },
+    "repo-same-head/filetype-guard": {
+      "guard": "filetype-guard",
+      "input": ".",
+      "inputCommit": "728ffd14dd39bf4bf4148a3ac78c050573f9cd2f",
+      "findings": [],
+      "context": "legacy GuardRegistry.scan on the same detached HEAD source root used for head exports"
+    },
+    "repo-same-head/lockfile-guard": {
+      "guard": "lockfile-guard",
+      "input": ".",
+      "inputCommit": "728ffd14dd39bf4bf4148a3ac78c050573f9cd2f",
+      "findings": [],
+      "context": "legacy GuardRegistry.scan on the same detached HEAD source root used for head exports"
+    },
+    "repo-same-head/dependency-guard": {
+      "guard": "dependency-guard",
+      "input": ".",
+      "inputCommit": "728ffd14dd39bf4bf4148a3ac78c050573f9cd2f",
+      "findings": [],
+      "context": "legacy GuardRegistry.scan on the same detached HEAD source root used for head exports"
+    },
+    "repo-same-head/secret-log-guard": {
+      "guard": "secret-log-guard",
+      "input": ".",
+      "inputCommit": "728ffd14dd39bf4bf4148a3ac78c050573f9cd2f",
+      "findings": [],
+      "context": "legacy GuardRegistry.scan on the same detached HEAD source root used for head exports"
+    },
+    "repo-same-head/trust-guard": {
+      "guard": "trust-guard",
+      "input": ".",
+      "inputCommit": "728ffd14dd39bf4bf4148a3ac78c050573f9cd2f",
+      "findings": [],
+      "context": "legacy GuardRegistry.scan on the same detached HEAD source root used for head exports"
+    },
+    "repo-same-head/egress-guard": {
+      "guard": "egress-guard",
+      "input": ".",
+      "inputCommit": "728ffd14dd39bf4bf4148a3ac78c050573f9cd2f",
+      "findings": [],
+      "context": "legacy GuardRegistry.scan on the same detached HEAD source root used for head exports"
+    },
+    "repo-same-head/evidence-guard": {
+      "guard": "evidence-guard",
+      "input": ".",
+      "inputCommit": "728ffd14dd39bf4bf4148a3ac78c050573f9cd2f",
+      "findings": [],
+      "context": "legacy GuardRegistry.scan on the same detached HEAD source root used for head exports"
+    }
+  },
+  "sameHeadLegacyExportExit": 0
+}

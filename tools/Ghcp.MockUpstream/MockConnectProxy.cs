@@ -150,16 +150,20 @@ public sealed class MockConnectProxy : IAsyncDisposable
                 if (_requiredAuthorization is not null
                     && !string.Equals(authorization, _requiredAuthorization, StringComparison.Ordinal))
                 {
+                    // The stub closes after this response; announce close so the client opens a new
+                    // connection for the authenticated retry instead of racing this one's close.
                     await WriteAsync(
                         stream,
-                        "HTTP/1.1 407 Proxy Authentication Required\r\nProxy-Authenticate: Basic realm=\"mock\"\r\nContent-Length: 0\r\n\r\n");
+                        "HTTP/1.1 407 Proxy Authentication Required\r\nProxy-Authenticate: Basic realm=\"mock\"\r\nConnection: close\r\nContent-Length: 0\r\n\r\n");
                     return;
                 }
 
                 if (!TrySplitAuthority(authority, out string host, out int port)
                     || !TryGetLoopbackAddress(host, out IPAddress address) || port is < 1 or > 65535)
                 {
-                    await WriteAsync(stream, "HTTP/1.1 502 Bad Gateway\r\nContent-Length: 0\r\n\r\n");
+                    await WriteAsync(
+                        stream,
+                        "HTTP/1.1 502 Bad Gateway\r\nConnection: close\r\nContent-Length: 0\r\n\r\n");
                     return;
                 }
 

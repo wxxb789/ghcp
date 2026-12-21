@@ -1,0 +1,7 @@
+commit: 9cacab7ab9b9284a463000d0a5aa49abc3bf7afe
+command: dotnet fsi build.fsx self-test --filter scrape.hash-directive
+mutation: .harness/analyzers/ScrapeRules.fs:52
+-             report findings "SCRAPE.hash-directive" path line message
++             ()
+FAIL scrape.hash-directive (probe.fsx)
+SELF-TEST: FAIL

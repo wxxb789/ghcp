@@ -1,0 +1,33 @@
+{
+  "status": 200,
+  "contentType": "application/json",
+  "headers": {},
+  "body": "{\"object\":\"response.input_tokens\",\"input_tokens\":12}",
+  "deltas": [],
+  "expectUpstreamCall": true,
+  "upstreamOracle": {
+    "method": "POST",
+    "pathAndQuery": "/responses/input_tokens",
+    "headers": {
+      "content-type": "application/json",
+      "x-github-api-version": "2025-04-01",
+      "x-interaction-type": "conversation-subagent",
+      "x-agent-task-id": "agent-1",
+      "x-client-session-id": "sess-1"
+    },
+    "body": "{\"model\":\"gpt-4.1\",\"input\":[{\"type\":\"item_reference\",\"id\":\"ref_keep\"},{\"type\":\"message\",\"role\":\"user\",\"content\":\"hello\"}],\"temperature\":0.2,\"max_output_tokens\":1,\"store\":false}"
+  },
+  "upstream": {
+    "method": "POST",
+    "pathAndQuery": "/responses/input_tokens",
+    "headers": {
+      "content-type": "application/json",
+      "x-github-api-version": "2025-04-01",
+      "x-interaction-type": "conversation-subagent",
+      "x-agent-task-id": "agent-1",
+      "x-client-session-id": "sess-1"
+    },
+    "body": "{\"model\":\"gpt-4.1\",\"input\":[{\"type\":\"item_reference\",\"id\":\"ref_keep\"},{\"type\":\"message\",\"role\":\"user\",\"content\":\"hello\"}],\"temperature\":0.2,\"max_output_tokens\":1,\"store\":false}"
+  },
+  "upstreamDeltas": []
+}

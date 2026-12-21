@@ -1,0 +1,6 @@
+commit: 233c1384947fcc3f7fb1329cb1064bfd9f106a98
+command: CI=false NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet fsi build.fsx self-test --filter bench.micro-filter-subset
+restored: .harness/BenchMicro.fs:173
+
+PASS bench.micro-filter-subset (PASS micro.s1-request-allocation (100 B <= 4096 B) | SKIP micro.s2-chunk-allocation (filtered out) | BENCH-MICRO: PASS)
+SELF-TEST: PASS (1 cases)

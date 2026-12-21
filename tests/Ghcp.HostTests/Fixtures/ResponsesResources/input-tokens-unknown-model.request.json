@@ -1,0 +1,8 @@
+{
+  "method": "POST",
+  "path": "/responses/input_tokens",
+  "headers": {
+    "content-type": "application/json"
+  },
+  "body": "{\"model\":\"unknown-model\",\"input\":\"hi\"}"
+}

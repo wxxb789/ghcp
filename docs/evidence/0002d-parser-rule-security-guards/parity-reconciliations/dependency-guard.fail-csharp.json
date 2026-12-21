@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "reconciliations": [
+    {
+      "rule": "DEPEND.prohibited-source",
+      "path": "src/ProhibitedImport.cs",
+      "line": 1,
+      "newPath": "src/Ghcp/ProhibitedImport.cs",
+      "newLine": 1
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "Properties": {
+    "NoWarn": "1701;1702;IL2121",
+    "WarningsNotAsErrors": "",
+    "SuppressTrimAnalysisWarnings": "false",
+    "IlcTreatWarningsAsErrors": "true",
+    "PublishTrimmed": "true",
+    "_TrimmerShowRedundantSuppressions": ""
+  }
+}

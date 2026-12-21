@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "checkout": {
+    "command": "git -c core.autocrlf=false worktree add --detach --quiet <temporary directory> <full SHA>",
+    "initialUntrackedOrTrackedChanges": false,
+    "configFileOverride": null,
+    "originalHeadReceiptCommit": "728ffd14dd39bf4bf4148a3ac78c050573f9cd2f",
+    "sameHeadTrackedStatus": "git status --porcelain --untracked-files=no returned empty during the two scans."
+  },
+  "environment": {
+    "CI": "false",
+    "NuGetAudit": "false",
+    "DOTNET_CLI_TELEMETRY_OPTOUT": "1",
+    "TESTINGPLATFORM_TELEMETRY_OPTOUT": "1",
+    "DOTNET_SKIP_FIRST_TIME_EXPERIENCE": "1",
+    "DOTNET_CLI_WORKLOAD_UPDATE_NOTIFY_DISABLE": "true",
+    "DOTNET_CLI_UI_LANGUAGE": "en-US",
+    "DOTNET_NOLOGO": "1",
+    "HTTP_PROXY": "http://127.0.0.1:1",
+    "HTTPS_PROXY": "http://127.0.0.1:1",
+    "ALL_PROXY": "http://127.0.0.1:1",
+    "NO_PROXY": "localhost,127.0.0.1,::1"
+  },
+  "exports": {
+    "repository": "dotnet fsi --exec <external exporter.fsx> -- <scope manifest> <output dir> in each pinned detached root; exporter loads that root’s .harness/All.fsx and calls GuardRegistry.scan for each guard in GuardRegistry.names.",
+    "fixture": "The same exporter calls GuardRegistry.scanTree on each committed fixture tree for its owning guard; naming uses naming-guard, and banned configurations use the registered banned alias as in SelfTestGuardCases.",
+    "legacySerialization": "The legacy registry has no --json writer. The external exporter serializes Rule, Path, Line, Message from its actual GuardRegistry results with Utf8JsonWriter; the modern exporter calls GuardRegistry.formatJson directly.",
+    "bypasses": "Legacy and modern scanTree calls use the same committed HEAD fixture contents; a detached copy outside the checkouts gives the base its copy. The seven baseline checks are named individually in parity.json.",
+    "gitFixtureSetup": "A separate external FSI export per side calls the unmodified production GuardRegistry.scanTree with Git-backed setup copied verbatim from that side’s SelfTest.fs. It retains full findings instead of the self-test’s projection to rule ids.",
+    "configuredCatalog": "AnalyzerHost.beginInvocation None and SelfTest.configureCatalog () reproduce modern CLI initialization before scanning.",
+    "rawLogs": {
+      "base": "parity-old-export.log",
+      "head": "parity-new-export.log",
+      "baseGitFixtures": "parity-old-git-fixtures.log",
+      "headGitFixtures": "parity-new-git-fixtures.log",
+      "baseGuardsOnHead": "parity-old-on-head-export.log",
+      "headStaticSubset": "parity-new-static-subset.log"
+    },
+    "sameHeadRepo": "dotnet fsi --exec <external headinput.fsx> -- <HEAD detached root> <output dir> in the contract-base worktree. The script loads the contract-base .harness/All.fsx but calls its GuardRegistry.scan on the exact unmodified HEAD source root also passed to the modern guards. The replica base-vs-head repo comparisons are kept as a separate repo category.",
+    "independentStaticSubset": "The same head exporter also ran a non-host subset in the HEAD worktree: evidence-guard repo, naming/slice-deps/workflow/evidence/filetype guard-labelled fixtures, config-only lockfile fixtures, and bypasses M2 and M3. These production outputs support a separately archived partial comparison; no results were synthesized for uncaptured targets."
+  },
+  "comparator": "External FSI batch from pinned HEAD, calling the actual Cli.main scan-parity for each raw pair. Each call is equivalent to dotnet fsi build.fsx scan-parity --old <old.json> --new <new.json> --old-root <old scope> --json <pair report> [--reconcile <committed scope file>]. No comparison across one combined multiset.",
+  "fixtureListCommand": "git diff --name-status -M a2763737eb3eae0fd5d37dea5a2f3daf9fe44102 728ffd14dd39bf4bf4148a3ac78c050573f9cd2f -- .harness/fixtures",
+  "normalization": "No finding fields or sites were changed. Log newline transcoding is LF. JSON is indented for review; legacy self-test fields and verdicts are only those actually produced by the base code."
+}

@@ -1,0 +1,5 @@
+commit: 9cacab7ab9b9284a463000d0a5aa49abc3bf7afe
+command: dotnet fsi build.fsx self-test --filter prim.display-truncate
+restored: .harness/Display.fs:6
+PASS prim.display-truncate (truncate keeps only whole lines)
+SELF-TEST: PASS (1 cases)

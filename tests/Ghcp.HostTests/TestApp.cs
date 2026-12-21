@@ -32,6 +32,8 @@ public sealed class TestApp : IAsyncDisposable
 
     public HttpClient Client { get; }
 
+    public IServiceProvider Services => _graph.Services;
+
     public string ScenariosDirectory { get; }
 
     public MockStreamGate Gate { get; }

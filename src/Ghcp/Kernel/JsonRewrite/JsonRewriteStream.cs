@@ -149,7 +149,7 @@ internal sealed partial class JsonRewriteStream : IDisposable
 
             switch (op.Kind)
             {
-                case JsonRewriteOpKind.ReplaceSubtree:
+                case JsonRewriteOpKind.ReplaceSubtree when MatchesReplaceWhen(op, depth):
                 case JsonRewriteOpKind.SetAtPath:
                 case JsonRewriteOpKind.RewriteString:
                 case JsonRewriteOpKind.ClampNumber:
@@ -210,6 +210,22 @@ internal sealed partial class JsonRewriteStream : IDisposable
                     throw new NotSupportedException($"The string transform '{op.Transform}' has no implementation.");
                 }
 
+                if (op.When != JsonPatchPredicate.None && !JsonRewritePredicates.IsFactsMarked(op.When))
+                {
+                    throw JsonRewritePredicates.Unsupported(op.When);
+                }
+
+                if (!MayContainSubagentMarker(current))
+                {
+                    return false;
+                }
+
+                if (op.When != JsonPatchPredicate.None
+                    && (_facts is null || !_facts.IsPathMarked(BuildConcretePath(), op.When)))
+                {
+                    return false;
+                }
+
                 return TryRewriteMarkerString(current, out current);
 
             case JsonRewriteOpKind.ClampNumber:
@@ -226,12 +242,12 @@ internal sealed partial class JsonRewriteStream : IDisposable
     private static bool TryRewriteMarkerString(ReadOnlyMemory<byte> current, out ReadOnlyMemory<byte> replacement)
     {
         replacement = current;
-        ReadOnlySpan<byte> span = current.Span;
-        if (span.IndexOf((byte)'\\') < 0 && span.IndexOf(SubagentMarkerText.PrefixUtf8) < 0)
+        if (!MayContainSubagentMarker(current))
         {
             return false;
         }
 
+        ReadOnlySpan<byte> span = current.Span;
         var reader = new Utf8JsonReader(span, ReaderOptions);
         if (!reader.Read() || reader.TokenType != JsonTokenType.String)
         {
@@ -247,6 +263,12 @@ internal sealed partial class JsonRewriteStream : IDisposable
 
         replacement = JsonWireString.Encode(stripped);
         return true;
+    }
+
+    private static bool MayContainSubagentMarker(ReadOnlyMemory<byte> current)
+    {
+        ReadOnlySpan<byte> span = current.Span;
+        return span.IndexOf((byte)'\\') >= 0 || span.IndexOf(SubagentMarkerText.PrefixUtf8) >= 0;
     }
 
     private static bool TryClampNumber(
@@ -436,7 +458,8 @@ internal sealed partial class JsonRewriteStream : IDisposable
 
             if (length == depth)
             {
-                if (PrefixMatches(op, depth))
+                if (PrefixMatches(op, depth)
+                    && (op.Kind != JsonRewriteOpKind.ReplaceSubtree || MatchesReplaceWhen(op, depth)))
                 {
                     return true;
                 }
@@ -465,6 +488,12 @@ internal sealed partial class JsonRewriteStream : IDisposable
 
     private static bool IsBodyOp(JsonRewriteOp op) =>
         op.Kind is not (JsonRewriteOpKind.HeaderSet or JsonRewriteOpKind.HeaderRemove);
+
+    private bool MatchesReplaceWhen(JsonRewriteOp op, int depth) =>
+        JsonRewritePredicates.EvaluateReplaceWhen(
+            op.When,
+            _facts,
+            depth > 0 && _path[depth - 1].IsArray ? _path[depth - 1].Index : -1);
 
     private static JsonTokenType ReadFirstTokenKind(ReadOnlySpan<byte> span)
     {

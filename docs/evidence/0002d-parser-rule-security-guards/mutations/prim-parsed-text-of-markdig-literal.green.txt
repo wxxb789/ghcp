@@ -1,0 +1,6 @@
+commit: 9cacab7ab9b9284a463000d0a5aa49abc3bf7afe
+command: dotnet fsi build.fsx self-test --filter prim.of-markdig-literal
+restored: .harness/analyzers/ParsedTextProducers.fs:17
+PASS prim.of-markdig-literal ([("SCRAPE.primitive-planned",
+  "planned primitive Fixture.leaf has invalid goal 0002f: unrecognized goal status 'Done,'")])
+SELF-TEST: PASS (1 cases)

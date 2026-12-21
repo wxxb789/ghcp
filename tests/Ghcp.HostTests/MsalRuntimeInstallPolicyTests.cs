@@ -59,9 +59,9 @@ public sealed class MsalRuntimeInstallPolicyTests
             AuthenticodeVerifier.MapResult(unchecked((int)0x80092013), mode, load));
         var notices = new List<string>();
         var result = await provisioner.InstallAsync(notices.Add, ct);
-        string license = "ghcp fetches Microsoft.Identity.Client.NativeInterop " + MsalRuntimePins.Version +
+        string license = "ghcp fetches " + MsalRuntimePins.PackageId + " " + MsalRuntimePins.Version +
             " from nuget.org under the Microsoft Software License Terms: https://www.nuget.org/packages/" +
-            "Microsoft.Identity.Client.NativeInterop/" + MsalRuntimePins.Version + "/License";
+            MsalRuntimePins.PackageId + "/" + MsalRuntimePins.Version + "/License";
         await Assert.That((result.Failure, result.Value?.Kind, string.Join("\n", notices)))
             .IsEqualTo(((M365BrokerFailure?)null, (M365InstallKind?)M365InstallKind.Installed,
                 license + "\nMSALRuntime signature warning: revocation could not be checked"));
@@ -135,7 +135,9 @@ public sealed class MsalRuntimeInstallPolicyTests
                 return new MsalRuntimeModule(0x9001, path, MsalRuntimePins.Version);
             });
         byte[] image = SyntheticMsalPackage.DefaultImage();
-        Directory.CreateDirectory(Path.GetDirectoryName(provisioner.FinalPath)!);
+        WindowsTestDirectory.CreateProtectedTree(
+            fixture.Directory,
+            Path.GetRelativePath(fixture.Directory, Path.GetDirectoryName(provisioner.FinalPath)!));
         await File.WriteAllBytesAsync(provisioner.FinalPath, image, ct);
         unloadable = true;
         using FileStream? held = failure == "share"
@@ -169,7 +171,9 @@ public sealed class MsalRuntimeInstallPolicyTests
                     ? new AuthenticodeVerifier.Outcome(false, false, "policy refused test signature")
                     : new AuthenticodeVerifier.Outcome(true, false, null)
                 : (_, _, _, _) => new AuthenticodeVerifier.Outcome(true, false, null));
-        Directory.CreateDirectory(Path.GetDirectoryName(provisioner.FinalPath)!);
+        WindowsTestDirectory.CreateProtectedTree(
+            fixture.Directory,
+            Path.GetRelativePath(fixture.Directory, Path.GetDirectoryName(provisioner.FinalPath)!));
         byte[] image = failure == "hash" ? [9, 8, 7, 6] : SyntheticMsalPackage.DefaultImage();
         await File.WriteAllBytesAsync(provisioner.FinalPath, image, ct);
 
@@ -193,7 +197,9 @@ public sealed class MsalRuntimeInstallPolicyTests
             (_, _, _, _) => new AuthenticodeVerifier.Outcome(true, false, null),
             (_, _) => throw LoadFailure(failure));
         byte[] image = SyntheticMsalPackage.DefaultImage();
-        Directory.CreateDirectory(Path.GetDirectoryName(provisioner.FinalPath)!);
+        WindowsTestDirectory.CreateProtectedTree(
+            fixture.Directory,
+            Path.GetRelativePath(fixture.Directory, Path.GetDirectoryName(provisioner.FinalPath)!));
         await File.WriteAllBytesAsync(provisioner.FinalPath, image, ct);
         using FileStream? held = failure == "share"
             ? new FileStream(provisioner.FinalPath, FileMode.Open, FileAccess.ReadWrite, FileShare.ReadWrite)
@@ -227,7 +233,9 @@ public sealed class MsalRuntimeInstallPolicyTests
                     ? Reject()
                     : new AuthenticodeVerifier.Outcome(true, false, null)
                 : (_, _, _, _) => new AuthenticodeVerifier.Outcome(true, false, null));
-        Directory.CreateDirectory(Path.GetDirectoryName(provisioner.FinalPath)!);
+        WindowsTestDirectory.CreateProtectedTree(
+            fixture.Directory,
+            Path.GetRelativePath(fixture.Directory, Path.GetDirectoryName(provisioner.FinalPath)!));
         byte[] image = failure == "hash" ? [9, 8, 7, 6] : SyntheticMsalPackage.DefaultImage();
         await File.WriteAllBytesAsync(provisioner.FinalPath, image, ct);
 

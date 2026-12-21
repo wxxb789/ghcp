@@ -1,0 +1,1 @@
+{"error":{"message":"Invalid request payload","type":"invalid_request_error","param":"openai.responses","details":[{"path":["prompt_cache_retention"],"message":"Invalid option: expected one of \"in-memory\"|\"24h\"","code":"invalid_value"}]}}

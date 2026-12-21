@@ -1,4 +1,4 @@
-using System.Text.RegularExpressions;
+using System.Text;
 
 namespace Ghcp.CodecTests.Platform;
 
@@ -40,6 +40,34 @@ public sealed class MsalRuntimeNoticeTests
             "// Declarations transcribed from Microsoft's MSALRuntime*.h headers.", StringComparison.Ordinal)).IsTrue();
     }
 
-    private static string Normalize(string text) =>
-        Regex.Replace(Regex.Replace(text, "//", " "), @"\s+", " ").Trim();
+    private static string Normalize(string text)
+    {
+        var builder = new StringBuilder(text.Length);
+        bool space = false;
+        for (int index = 0; index < text.Length; index++)
+        {
+            char current = text[index];
+            if (index + 1 < text.Length && current == '/' && text[index + 1] == '/')
+            {
+                index++;
+                space = true;
+            }
+            else if (char.IsWhiteSpace(current))
+            {
+                space = true;
+            }
+            else
+            {
+                if (space && builder.Length > 0)
+                {
+                    builder.Append(' ');
+                }
+
+                builder.Append(current);
+                space = false;
+            }
+        }
+
+        return builder.ToString();
+    }
 }

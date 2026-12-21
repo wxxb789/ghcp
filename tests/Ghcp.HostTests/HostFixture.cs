@@ -6,6 +6,7 @@ using Ghcp.Features.GhcpConfiguration;
 using Ghcp.Hosting;
 using Ghcp.MockUpstream;
 using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Hosting.Server;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
@@ -68,13 +69,15 @@ public static class HostFixture
 
     public static GhcpRuntimeOptions GhcpOptions(
         Func<HttpMessageHandler> primaryHandler,
-        string editorVersion = CopilotHeaders.FallbackEditorVersion) =>
-        GhcpOptions(new Uri($"https://{GitHubApiHost}/"), primaryHandler, editorVersion);
+        string editorVersion = CopilotHeaders.FallbackEditorVersion,
+        bool useFunctionApplyPatch = true) =>
+        GhcpOptions(new Uri($"https://{GitHubApiHost}/"), primaryHandler, editorVersion, useFunctionApplyPatch);
 
     public static GhcpRuntimeOptions GhcpOptions(
         Uri gitHubApiBaseUrl,
         Func<HttpMessageHandler> primaryHandler,
-        string editorVersion = CopilotHeaders.FallbackEditorVersion) =>
+        string editorVersion = CopilotHeaders.FallbackEditorVersion,
+        bool useFunctionApplyPatch = true) =>
         new()
         {
             Host = "127.0.0.1",
@@ -83,6 +86,7 @@ public static class HostFixture
             GitHubApiBaseUrl = gitHubApiBaseUrl,
             EditorVersion = editorVersion,
             ModelFallback = ModelFallbackSelection.CreateDefault(),
+            UseFunctionApplyPatch = useFunctionApplyPatch,
             PrimaryHandlerFactory = () => new MockBaseGuard(primaryHandler()),
         };
 
@@ -103,6 +107,8 @@ public static class HostFixture
         string? apiBaseOverride = null,
         string? modelsBody = null)
     {
+        string? runCaptureDirectory = Environment.GetEnvironmentVariable("GHCP_MOCK_CAPTURE_DIR");
+
         var options = new MockUpstreamOptions
         {
             Port = 4141,
@@ -112,7 +118,8 @@ public static class HostFixture
             ErrorStatus = errorStatus,
             HoldStreamUntilReleased = holdStream,
             ApiBaseOverride = apiBaseOverride ?? $"https://{CopilotApiHost}",
-            CaptureDirectory = captureDirectory ?? Environment.GetEnvironmentVariable("GHCP_MOCK_CAPTURE_DIR"),
+            CaptureDirectory = captureDirectory ?? runCaptureDirectory,
+            MirrorCaptureDirectory = captureDirectory is null ? null : runCaptureDirectory,
         };
 
         WebApplication app = MockUpstreamApplication.Create(options, builder => builder.WebHost.UseTestServer());
@@ -133,7 +140,8 @@ public static class HostFixture
         bool holdStream = false,
         string? modelsBody = null,
         Func<HttpMessageHandler, HttpMessageHandler>? wrapPrimary = null,
-        string editorVersion = CopilotHeaders.FallbackEditorVersion)
+        string editorVersion = CopilotHeaders.FallbackEditorVersion,
+        bool useFunctionApplyPatch = true)
     {
         (WebApplication mockApp, TestServer mockServer, MockStreamGate gate) = await StartMockAsync(
             tokenStatus: null,
@@ -154,8 +162,12 @@ public static class HostFixture
             }
 
             WebApplication ghcp = await GhcpApplication.CreateAsync(
-                GhcpOptions(primaryHandler, editorVersion),
-                builder => builder.WebHost.UseTestServer(),
+                GhcpOptions(primaryHandler, editorVersion, useFunctionApplyPatch),
+                builder =>
+                {
+                    builder.WebHost.UseTestServer();
+                    builder.Services.AddSingleton<IStartupFilter, TestServerRawTargetStartupFilter>();
+                },
                 CancellationToken.None);
 
             await ghcp.StartAsync();

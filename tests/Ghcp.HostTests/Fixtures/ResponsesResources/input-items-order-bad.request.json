@@ -1,0 +1,6 @@
+{
+  "method": "GET",
+  "path": "/responses/resp_1/input_items?order=sideways",
+  "headers": {},
+  "body": null
+}

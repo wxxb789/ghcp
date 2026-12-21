@@ -159,15 +159,18 @@ accepted; `Provisional` goals are refined against earlier results before activat
 | [0003](../goals/0003-github-auth-token-lifecycle.md) | Platform seams, device-flow auth, credential store, token lifecycle, import | Done | 0002 |
 | [0002b](../goals/0002b-test-egress-guard.md) | Test egress guard: in-process detector, canary, offline CI job | Done (merges before the next feature goal) | 0003 |
 | [0002c](../goals/0002c-mutation-evidence-guard.md) | Mutation evidence guard, goal lifecycle (Done + frozen evidence at merge) | Done | 0002b |
+| [0002d](../goals/0002d-parser-rule-security-guards.md) | Parser rule: analyzer host, scrape meta-guard, security guards on Roslyn and XML, banned regex APIs | Done (PR #19) | 0002c, 0006 |
+| [0002e](../goals/0002e-structured-test-output-evidence-v2.md) | Structured test output and evidence v2 (TRX, harness JSON, Markdig) | Blocked on 0002d | 0002d |
+| [0002f](../goals/0002f-remaining-guards-on-parsers.md) | Remaining guards and harness checks on parsers; waivers reach zero | Blocked on 0002d | 0002d |
 | [0004](../goals/0004-config-catalog-operator-routes.md) | Config pipeline, model catalog, operator routes, env proxy, banner and drain | Done (merged in #9) | 0003 |
 | [0004b](../goals/0004b-editor-version-check-usage.md) | Editor version header and `check-usage` (split from 0004; parallel lane with 0005) | Done (PR #10) | 0004 (and 0004c for the editor trust clause) |
 | [0004c](../goals/0004c-upstream-trust-socks-proxy.md) | Upstream trust anchors (`extraCaCertsPath`) and SOCKS5 environment proxy (split from 0004) | Done (2026-12-18, PR #12) | 0004 |
 | [0005](../goals/0005-chat-completions-parity.md) | Chat Completions parity: Copilot chat shaping via patch ops | Done (PR #15) | 0004 (and 0002b/0002c before merge) |
-| [0005b](../goals/0005b-deprecated-field-guard-bench-micro.md) | Deprecated-field guard and chat wire micro benchmark (split from 0005) | Ready | 0005 |
+| [0005b](../goals/0005b-deprecated-field-guard-bench-micro.md) | Deprecated-field guard and chat wire micro benchmark (split from 0005) | Done (PR #17) | 0005 |
 | [0006](../goals/0006-messages-native-passthrough.md) | Native Messages, error dialects | Done (PR pending) | 0005 |
 | 0006c (version adoption; Goal 0006 Activation note Q1; goal not yet written) | Adopt `anthropic-version` 2026-10-21 after probes P-M/P-V and add the three request-side changes | Provisional | 0006 |
 | [0007](../goals/0007-canonical-ir-chat-translation.md) | Canonical IR: Messages <-> Chat, wire selection, field corpus, count_tokens | Provisional | 0006 |
-| [0008](../goals/0008-responses-passthrough.md) | Responses passthrough, resources, request shaping, built-in tools | Provisional | 0005 |
+| [0008](../goals/0008-responses-passthrough.md) | Responses passthrough, resources, request shaping, built-in tools | Done (PR #20) | 0005 |
 | [0009](../goals/0009-messages-responses-translation.md) | Messages <-> Responses via IR, carriers, stream guards | Provisional | 0007, 0008 |
 | [0010](../goals/0010-responses-chat-bridge.md) | Responses <-> Chat bridge, Chat -> Responses-only models, 3 x 3 table | Provisional | 0009 |
 | [0011](../goals/0011-model-routing-policies.md) | Model routing and request policies; cross-wire overload fallback | Provisional | 0010, 0012 |

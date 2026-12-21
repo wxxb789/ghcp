@@ -1,0 +1,5 @@
+commit: 728ffd14dd39bf4bf4148a3ac78c050573f9cd2f
+command: dotnet fsi build.fsx self-test --filter platform-guard.fail-native-library-type-alias
+restored: .harness/analyzers/PlatformRules.fs:75
+PASS platform-guard.fail-native-library-type-alias (src/Ghcp/Features/Probe/InteropAndBroker.cs:9: R9.interop-outside-platform)
+SELF-TEST: PASS (1 cases)

@@ -1,0 +1,104 @@
+{
+  "inboundHeaders": {
+    "x-interaction-type": "conversation-user",
+    "x-session-id": "sess"
+  },
+  "catalog": [
+    {
+      "id": "gpt-4.1",
+      "vendor": "OpenAI",
+      "name": "GPT-4.1",
+      "supported_endpoints": [
+        "/chat/completions",
+        "/responses"
+      ],
+      "capabilities": {
+        "supports": {},
+        "limits": {
+          "max_output_tokens": 32000
+        }
+      }
+    },
+    {
+      "id": "grok-4.5",
+      "vendor": "xAI",
+      "name": "Grok 4.5",
+      "supported_endpoints": [
+        "/responses"
+      ],
+      "capabilities": {
+        "supports": {
+          "reasoning_effort": [
+            "low",
+            "medium",
+            "high"
+          ]
+        },
+        "limits": {}
+      }
+    },
+    {
+      "id": "reasoner-a",
+      "vendor": "Synthetic",
+      "name": "Reasoner A",
+      "supported_endpoints": [
+        "/responses"
+      ],
+      "capabilities": {
+        "supports": {
+          "reasoning_effort": [
+            "low",
+            "medium",
+            "high"
+          ]
+        },
+        "limits": {}
+      }
+    },
+    {
+      "id": "chat-only",
+      "vendor": "Synthetic",
+      "name": "Chat Only",
+      "supported_endpoints": [
+        "/chat/completions"
+      ],
+      "capabilities": {
+        "supports": {},
+        "limits": {}
+      }
+    },
+    {
+      "id": "messages-only",
+      "vendor": "Synthetic",
+      "name": "Messages Only",
+      "supported_endpoints": [
+        "/v1/messages"
+      ],
+      "capabilities": {
+        "supports": {},
+        "limits": {}
+      }
+    }
+  ],
+  "applyPatch": true,
+  "expectedHeaders": {
+    "X-Client-Session-Id": "sess",
+    "X-Initiator": "user",
+    "X-Interaction-Type": "conversation-user"
+  },
+  "expectedEffects": [
+    "responses.store_disabled"
+  ],
+  "source": "createServer POST /responses with stubbed fetch",
+  "sources": [
+    "src/routes/responses/handler.ts:57-125,172-361",
+    "src/routes/responses/strategy.ts:20-114",
+    "src/transform/responses-upstream.ts:33-88",
+    "src/transform/responses-input.ts:25-47",
+    "src/transform/parameter-filter.ts:16-32,57-130,192-222,239-324",
+    "src/core/capi/subagent-marker.ts:252-343",
+    "src/transform/context-management.ts:23-36,112-131"
+  ],
+  "oracleStatus": 200,
+  "deltas": []
+}

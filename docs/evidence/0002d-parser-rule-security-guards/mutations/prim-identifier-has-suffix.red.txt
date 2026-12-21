@@ -1,0 +1,7 @@
+commit: 9cacab7ab9b9284a463000d0a5aa49abc3bf7afe
+command: dotnet fsi build.fsx self-test --filter prim.identifier-has-suffix
+mutation: .harness/ParsedText.fs:231
+-         | Some word -> String.Equals(word, suffix, StringComparison.Ordinal)
++         | Some word -> true
+FAIL prim.identifier-has-suffix (suffix must be the final identifier word)
+SELF-TEST: FAIL

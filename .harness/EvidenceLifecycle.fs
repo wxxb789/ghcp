@@ -55,12 +55,12 @@ module EvidenceLifecycle =
         let resolveCommit (reference: string) =
             if not repo then None
             else
-                let code, stdout, _ = gitRaw root [ "rev-parse"; "--verify"; reference + "^{commit}" ]
+                let code, stdout, _ = gitRaw root [ "rev-parse"; "--verify"; "--end-of-options"; reference + "^{commit}" ]
                 if code = 0 then Some(stdout.Trim()) else None
         let mergeBase (commit: string) =
             if not repo then None
             else
-                let code, stdout, _ = gitRaw root [ "merge-base"; "HEAD"; commit ]
+                let code, stdout, _ = gitRaw root [ "merge-base"; "--end-of-options"; "HEAD"; commit ]
                 if code = 0 then Some(stdout.Trim()) else None
         let envValue = Environment.GetEnvironmentVariable "GHCP_EVIDENCE_BASE"
         if not (String.IsNullOrWhiteSpace envValue) then
@@ -105,13 +105,13 @@ module EvidenceLifecycle =
     let private frozenAtCommit (root: string) (commit: string) : string list option =
         if not (isRepoRoot root) then None
         else
-            let code, stdout, _ = gitRaw root [ "show"; commit + ":" + FrozenRelative ]
+            let code, stdout, _ = gitRaw root [ "show"; "--end-of-options"; commit + ":" + FrozenRelative ]
             if code = 0 then Some(parseStemList stdout) else None
     let private squashTitle = Regex(@"^[a-z]+(\([^)]*\))?: Goal (\d{4}[a-z]?)\b.* \(#\d+\)$", RegexOptions.Compiled)
     let mergedGoalIdsAt (root: string) (mergeBase: string) : string list =
         if not (isRepoRoot root) then []
         else
-            let code, stdout, _ = gitRaw root [ "log"; "--first-parent"; "--format=%s"; mergeBase ]
+            let code, stdout, _ = gitRaw root [ "log"; "--first-parent"; "--format=%s"; "--end-of-options"; mergeBase ]
             if code <> 0 then []
             else
                 stdout.Split('\n')
@@ -161,29 +161,35 @@ module EvidenceLifecycle =
             |> List.map (fun stem -> sprintf "WARN squash title does not mark goal %s merged" stem)
     // ---- Goal lifecycle ----
 
-    let isStatusPunctuation (character: char) =
-        character = '(' || character = ';' || character = ',' || character = '.'
+    let private firstStatusWord (raw: string) : string =
+        let parts = raw.Split([| ' '; '\t' |], StringSplitOptions.RemoveEmptyEntries ||| StringSplitOptions.TrimEntries)
+        if parts.Length = 0 then "" else parts.[0]
 
-    let firstStatusWord (raw: string) : string =
-        let trimmed = raw.Trim()
-        if trimmed.Length = 0 then ""
-        else
-            let parts = trimmed.Split([| ' '; '\t' |], StringSplitOptions.RemoveEmptyEntries)
-            if parts.Length = 0 then ""
+    // The evidence reader still uses the canonical BCL-only goal preamble until Goal 0002e.
+    let private readGoalStatus (path: string) =
+        try
+            use parser = new Microsoft.VisualBasic.FileIO.TextFieldParser(path)
+            parser.TrimWhiteSpace <- false
+            parser.HasFieldsEnclosedInQuotes <- false
+            parser.SetDelimiters(" ", "\t")
+            let title = parser.ReadFields()
+            if isNull title || title.Length < 2 || title.[0] <> "#" || parser.ReadLine() <> "" then
+                Error "goal metadata must follow the title and a blank line"
             else
-                let mutable word = parts.[0]
-                while word.Length > 0 && isStatusPunctuation word.[word.Length - 1] do
-                    word <- word.Substring(0, word.Length - 1)
-                word
-
-    let goalFileStatus (root: string) (stem: string) : (int * string) option =
-        let path = Path.Combine(root, "goals", stem + ".md")
-        if not (File.Exists path) then None
-        else
-            File.ReadAllLines path
-            |> Array.mapi (fun index line -> index + 1, line)
-            |> Array.tryPick (fun (lineNumber, line) ->
-                if line.StartsWith("Status: ", ord) then Some(lineNumber, line.Substring("Status: ".Length)) else None)
+                let line = int parser.LineNumber
+                let fields = parser.ReadFields()
+                if isNull fields || fields.Length < 2 || fields.[0] <> "Status:" then
+                    Error "goal metadata is missing a Status: field"
+                else
+                    let index = Array.FindIndex(fields, 1, Predicate<string>(String.IsNullOrWhiteSpace >> not))
+                    let status = if index < 0 then "" else fields.[index]
+                    if GoalStatus.isKnown status then Ok(line, status)
+                    else Error(sprintf "unrecognized goal status '%s'" status)
+        with
+        | :? FileNotFoundException | :? DirectoryNotFoundException -> Error "goal file is missing"
+        | :? Microsoft.VisualBasic.FileIO.MalformedLineException -> Error "goal metadata could not be parsed"
+        | :? IOException as ex -> Error("cannot read goal metadata: " + ex.Message)
+        | :? UnauthorizedAccessException as ex -> Error("cannot read goal metadata: " + ex.Message)
 
     let lifecycleFindings (root: string) tableRows (headStems: string list) (mergedIds: string list) : EvidenceFinding list =
         let findings = ResizeArray<EvidenceFinding>()
@@ -201,19 +207,22 @@ module EvidenceLifecycle =
         let mergedSet = Set.ofList mergedIds
         let stems = Seq.concat [ tableMap.Keys |> Seq.map id; goalFiles; headStems ] |> Set.ofSeq
 
-        let checkTypo (stem: string) (source: string) (path: string) (line: int) (word: string) =
-            if word.ToLowerInvariant() = "done" && word <> "Done" then
-                findings.Add(finding "MUT.lifecycle" path line (sprintf "goal %s %s status word '%s' is not exactly 'Done'" stem source word))
-
         for stem in stems do
             let tableEntry = match tableMap.TryGetValue stem with | true, value -> Some value | _ -> None
-            let fileEntry = goalFileStatus root stem
-            let tableWord = match tableEntry with Some(status, _) -> firstStatusWord status | None -> ""
-            let fileWord = match fileEntry with Some(_, value) -> firstStatusWord value | None -> ""
-            match tableEntry with Some(_, line) -> checkTypo stem "goal-table" "docs/design.md" line tableWord | None -> ()
-            match fileEntry with Some(line, _) -> checkTypo stem "goal-file" ("goals/" + stem + ".md") line fileWord | None -> ()
-            let tableDone = tableWord = "Done"
-            let fileDone = fileWord = "Done"
+            let goalPath = "goals/" + stem + ".md"
+            let fileEntry = readGoalStatus (Path.Combine(root, goalPath))
+            let tableDone =
+                match tableEntry with
+                | None -> false
+                | Some(status, line) ->
+                    let word = firstStatusWord status
+                    if not (GoalStatus.isKnown word) then
+                        findings.Add(finding "MUT.lifecycle" "docs/design.md" line (sprintf "goal %s has unrecognized goal-table status '%s'" stem word))
+                    word = "Done"
+            match fileEntry with
+            | Error message -> findings.Add(finding "MUT.lifecycle" goalPath 0 message)
+            | Ok _ -> ()
+            let fileDone = match fileEntry with Ok(_, "Done") -> true | _ -> false
             let frozen = headSet.Contains stem
             if not (tableDone = fileDone && fileDone = frozen) then
                 let path, line =
@@ -221,8 +230,8 @@ module EvidenceLifecycle =
                     | Some(_, rowLine) -> "docs/design.md", rowLine
                     | None ->
                         match fileEntry with
-                        | Some(fileLine, _) -> "goals/" + stem + ".md", fileLine
-                        | None -> FrozenRelative, 0
+                        | Ok(fileLine, _) -> goalPath, fileLine
+                        | Error _ -> FrozenRelative, 0
                 findings.Add(finding "MUT.lifecycle" path line
                     (sprintf "goal %s disagrees: goal-table Done=%b, goal-file Done=%b, frozen=%b" stem tableDone fileDone frozen))
             let id = stemId stem
@@ -258,7 +267,7 @@ module EvidenceLifecycle =
         let names = entries |> Array.map (fun (name, _, _) -> name) |> Set.ofArray
         let baseline =
             baseInfo.MergeBase |> Option.bind (fun commit ->
-                let code, stdout, _ = gitRaw root [ "show"; commit + ":" + LegacyRelative ]
+                let code, stdout, _ = gitRaw root [ "show"; "--end-of-options"; commit + ":" + LegacyRelative ]
                 if code = 0 then Some(legacyEntries stdout |> Array.map (fun (name, _, _) -> name) |> Set.ofArray)
                 else None)
         let merged = Set.ofList mergedIds
@@ -271,7 +280,7 @@ module EvidenceLifecycle =
                 if not (regex @"^[A-Za-z0-9][A-Za-z0-9._-]*\.md$" name) then false
                 elif isRepoRoot root then
                     let commit = defaultArg baseInfo.MergeBase "HEAD"
-                    let code, _, _ = gitRaw root [ "cat-file"; "-e"; commit + ":" + evidence ]
+                    let code, _, _ = gitRaw root [ "cat-file"; "-e"; "--end-of-options"; commit + ":" + evidence ]
                     code = 0
                 else File.Exists(Path.Combine(root, evidence))
             let goalMerged =

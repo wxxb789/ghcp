@@ -1,0 +1,7 @@
+commit: 728ffd14dd39bf4bf4148a3ac78c050573f9cd2f
+command: dotnet fsi build.fsx self-test --filter trust-guard.fail-certificate-context
+mutation: .harness/analyzers/TrustRules.fs:241
+-                         report "TRUST.banned-certificate-context" line "banned server certificate context type 'SslStreamCertificateContext'"
++                         report "TRUST.banned-certificate-context-mutated" line "banned server certificate context type 'SslStreamCertificateContext'"
+FAIL trust-guard.fail-certificate-context (TRUST.banned-certificate-context-mutated)
+SELF-TEST: FAIL

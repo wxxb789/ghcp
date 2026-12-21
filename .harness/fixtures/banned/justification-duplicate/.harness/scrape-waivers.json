@@ -1,0 +1,6 @@
+{
+  "schema": 1,
+  "waivers": [
+    { "kind": "temporary", "channel": "rs0030", "member": "Ghcp.CodecTests.Platform.WinRtAbiTests.ReadInterop" }
+  ]
+}

@@ -1,0 +1,23 @@
+commit: d9c25598aa94a07d834404779848673ed3a571d5
+command:
+  set -eu
+  repo="$(git rev-parse --show-toplevel)"
+  reference="Q:/.tools/.temp/tmp.zWFT9tilEd/ghc-proxy"
+  test "$(git -C "$reference" rev-parse HEAD)" = a2ace268cae2ffef08ea228d3b350da9bf089b71
+  test "$(mise exec bun@1.4.5 -- bun --version)" = 1.4.5
+  scratch="$(mktemp -d)"
+  trap 'rm -rf "$scratch"' EXIT
+  export NODE_PATH="$(dirname "$reference")"
+  mkdir -p "$scratch/bench/scenarios"
+  cp "$repo/.gitattributes" "$scratch/.gitattributes"
+  jq 'del(.scenarios[] | select(.id == "S7"))' "$repo/bench/scenarios/scenarios.json" > "$scratch/bench/scenarios/scenarios.json"
+  for script in generate-request-fixtures.ts generate-validation-fixtures.ts generate-response-fixtures.ts generate-resource-fixtures.ts generate-bench-scenarios.ts; do
+    name="${script%.ts}.out.txt"
+    (cd "${TEMP:-${TMPDIR:-/tmp}}" && GHCP_REPO_ROOT="$scratch" mise exec bun@1.4.5 -- bun "$repo/docs/evidence/0008-responses-passthrough/probes/$script" > "$scratch/$name")
+    git -c core.safecrlf=false diff --no-index --exit-code "$repo/docs/evidence/0008-responses-passthrough/probes/$name" "$scratch/$name"
+  done
+  for fixture in tests/Ghcp.CodecTests/Fixtures/CopilotResponsesWire tests/Ghcp.CodecTests/Fixtures/OpenAiResponsesProtocol tests/Ghcp.HostTests/Fixtures/ResponsesResources bench/scenarios/s7 bench/scenarios/scenarios.json; do
+    git -c core.safecrlf=false diff --no-index --exit-code "$repo/$fixture" "$scratch/$fixture"
+  done
+exit: 0
+diff output:

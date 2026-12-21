@@ -1,0 +1,7 @@
+commit: 9cacab7ab9b9284a463000d0a5aa49abc3bf7afe
+command: dotnet fsi build.fsx self-test --filter prim.unsafe-wrap
+mutation: .harness/ParsedText.fs:181
+-         let wrap (value: string) : ParsedText = ParsedText value
++         let wrap (value: string) : ParsedText = ParsedText ""
+FAIL prim.unsafe-wrap (wrapped symbol: [])
+SELF-TEST: FAIL

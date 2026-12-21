@@ -1,0 +1,35 @@
+commit: d9eb37e9640f6063aa9a0b81c932377fcc78fa72
+command: dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-restore -p:RestoreLockedMode=true -- --treenode-filter "/*/Ghcp.CodecTests/CopilotResponsesWireRequestTests/StreamingPathMatchesDomPathForEveryFixture" --output detailed --show-test-results all
+mutation: src/Ghcp/Kernel/JsonRewrite/JsonRewritePredicates.cs:156
+-             && string.Equals(text, "message", StringComparison.Ordinal);
++             && text is not null;
+Running tests from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+failed StreamingPathMatchesDomPathForEveryFixture (1s 509ms)
+  [Test Failure] AssertionException: Expected to be true, because phase-strip: streaming {"model":"gpt-4.1","input":[{"type":"message","role":"user","content":"a"},{"role":"user","content":"untyped"},{"type":"function_call","call_id":"c","name":"f","arguments":"{}","phase":"commentary"}],"store":false} dom {"model":"gpt-4.1","input":[{"type":"message","role":"user","content":"a"},{"role":"user","content":"untyped"},{"type":"function_call","call_id":"c","name":"f","arguments":"{}"}],"store":false}
+but found False
+
+at Assert.That(FixtureJson.CanonicalEqual(
+                Encoding.UTF8.GetString(streaming.Body.Span),
+                Encoding.UTF8.GetString(dom.Body.Span))).IsTrue().Because("phase-strip: streaming {"model":"gpt-4.1","input":[{"type":"message","role":"user","content":"a"},{"role":"user","content":"untyped"},{"type":"function_call","call_id":"c","name":"f","arguments":"{}","phase":"commentary"}],"store":false} dom {"model":"gpt-4.1","input":[{"type":"message","role":"user","content":"a"},{"role":"user","content":"untyped"},{"type":"function_call","call_id":"c","name":"f","arguments":"{}"}],"store":false}")
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be true, because phase-strip: streaming {"model":"gpt-4.1","input":[{"type":"message","role":"user","content":"a"},{"role":"user","content":"untyped"},{"type":"function_call","call_id":"c","name":"f","arguments":"{}","phase":"commentary"}],"store":false} dom {"model":"gpt-4.1","input":[{"type":"message","role":"user","content":"a"},{"role":"user","content":"untyped"},{"type":"function_call","call_id":"c","name":"f","arguments":"{}"}],"store":false}
+  but found False
+  
+  at Assert.That(FixtureJson.CanonicalEqual(
+                  Encoding.UTF8.GetString(streaming.Body.Span),
+                  Encoding.UTF8.GetString(dom.Body.Span))).IsTrue().Because("phase-strip: streaming {"model":"gpt-4.1","input":[{"type":"message","role":"user","content":"a"},{"role":"user","content":"untyped"},{"type":"function_call","call_id":"c","name":"f","arguments":"{}","phase":"commentary"}],"store":false} dom {"model":"gpt-4.1","input":[{"type":"message","role":"user","content":"a"},{"role":"user","content":"untyped"},{"type":"function_call","call_id":"c","name":"f","arguments":"{}"}],"store":false}")
+    at Ghcp.CodecTests.CopilotResponsesWireRequestTests.StreamingPathMatchesDomPathForEveryFixture(CancellationToken ct) in Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.CodecTests\CopilotResponsesWireRequestTests.cs:310
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) failed with 1 error(s) [+0/x1/?0] (3s 554ms)
+Exit code: 2
+
+  In process file artifacts produced:
+    - Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
+
+Test run summary: Failed!
+  total: 1
+  failed: 1
+  succeeded: 0
+  skipped: 0
+  duration: 5s 940ms
+Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes

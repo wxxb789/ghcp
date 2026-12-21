@@ -1,0 +1,6 @@
+commit: 233c1384947fcc3f7fb1329cb1064bfd9f106a98
+command: CI=false NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet fsi build.fsx self-test --filter deprecated-field-guard.list-entry-invalid
+restored: .harness/DeprecatedFieldGuard.fs:259
+
+PASS deprecated-field-guard.list-entry-invalid (0 files, 0 requests, DEPRECATED.list-invalid .harness/deprecated-fields.json:0 a chat entry has no id, path or action)
+SELF-TEST: PASS (1 cases)

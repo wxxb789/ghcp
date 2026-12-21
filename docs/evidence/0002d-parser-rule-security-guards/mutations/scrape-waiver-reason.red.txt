@@ -1,0 +1,7 @@
+commit: 9cacab7ab9b9284a463000d0a5aa49abc3bf7afe
+command: dotnet fsi build.fsx self-test --filter scrape.waiver-reason
+mutation: .harness/analyzers/ScrapeChecks.fs:285
+-             if waiver.Kind <> "temporary" || not validKey || not (validReason waiver.Reason waiver.Decision) then
++             if false && (waiver.Kind <> "temporary" || not validKey || not (validReason waiver.Reason waiver.Decision)) then
+FAIL scrape.waiver-reason (reason)
+SELF-TEST: FAIL

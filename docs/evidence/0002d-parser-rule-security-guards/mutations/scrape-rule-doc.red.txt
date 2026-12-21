@@ -1,0 +1,7 @@
+commit: 9cacab7ab9b9284a463000d0a5aa49abc3bf7afe
+command: dotnet fsi build.fsx self-test --filter scrape.rule-doc
+mutation: .harness/analyzers/ScrapeModel.fs:61
+-         findings.Add { Rule = rule; Path = path; Line = line; Message = message }
++         if rule <> "SCRAPE.rule-doc" then findings.Add { Rule = rule; Path = path; Line = line; Message = message }
+FAIL scrape.rule-doc (rule-doc)
+SELF-TEST: FAIL

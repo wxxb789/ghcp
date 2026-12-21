@@ -1,0 +1,58 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <Nullable>disable</Nullable>
+    <IsPackable>false</IsPackable>
+    <IsAotCompatible>false</IsAotCompatible>
+    <DisableImplicitFSharpCoreReference>true</DisableImplicitFSharpCoreReference>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Markdig" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="FSharp.Core">
+      <HintPath>$(MSBuildExtensionsPath)/FSharp/FSharp.Core.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Microsoft.CodeAnalysis">
+      <HintPath>$(RoslynTargetsPath)/bincore/Microsoft.CodeAnalysis.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Microsoft.CodeAnalysis.CSharp">
+      <HintPath>$(RoslynTargetsPath)/bincore/Microsoft.CodeAnalysis.CSharp.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="FSharp.Compiler.Service">
+      <HintPath>$(MSBuildExtensionsPath)/FSharp/FSharp.Compiler.Service.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="../ParsedText.fs" Link="ParsedText.fs" />
+    <Compile Include="../PathText.fs" Link="PathText.fs" />
+    <Compile Include="../HarnessList.fs" Link="HarnessList.fs" />
+    <Compile Include="../RoslynSupport.fs" Link="RoslynSupport.fs" />
+    <Compile Include="ParsedTextProducers.fs" />
+    <Compile Include="FindingJson.fs" />
+    <Compile Include="ProjectCompilation.fs" />
+    <Compile Include="FixtureCompilation.fs" />
+    <Compile Include="RuleOperations.fs" />
+    <Compile Include="TrustRules.fs" />
+    <Compile Include="PlatformRules.fs" />
+    <Compile Include="SecretLogRules.fs" />
+    <Compile Include="DependencyRules.fs" />
+    <Compile Include="BannedRules.fs" />
+    <Compile Include="ScrapeModel.fs" />
+    <Compile Include="ScrapeBody.fs" />
+    <Compile Include="ScrapeChecks.fs" />
+    <Compile Include="ScrapeRules.fs" />
+    <Compile Include="ScanParityRules.fs" />
+    <Compile Include="HostMain.fs" />
+  </ItemGroup>
+
+</Project>

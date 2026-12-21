@@ -1,0 +1,5 @@
+commit: 728ffd14dd39bf4bf4148a3ac78c050573f9cd2f
+command: dotnet fsi build.fsx self-test --filter trust-guard.fail-target-typed-handler
+restored: .harness/analyzers/TrustRules.fs:511
+PASS trust-guard.fail-target-typed-handler (src/Ghcp/Features/Probe/TrustOperations.cs:10: TRUST.handler-factory-allowlist)
+SELF-TEST: PASS (1 cases)

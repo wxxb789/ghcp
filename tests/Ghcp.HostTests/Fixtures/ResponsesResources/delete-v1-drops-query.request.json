@@ -1,0 +1,6 @@
+{
+  "method": "DELETE",
+  "path": "/v1/responses/resp_1?include=a&stream=true",
+  "headers": {},
+  "body": null
+}

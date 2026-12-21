@@ -2,20 +2,8 @@ namespace Ghcp.Harness
 
 module SelfTestGuardCases =
 
-    open System
-    open System.IO
-
-    let formatRules (rules: string list) : string =
-        if rules.IsEmpty then
-            "0 findings"
-        else
-            String.Join(", ", rules |> List.distinct)
-
-    let private fixtureRoot (root: string) (guard: string) (case: string) : string =
-        Path.Combine(root, ".harness", "fixtures", guard, case)
-
     /// Guard -> failing fixture case -> the rule id that case must produce.
-    let private expectations : (string * string * string) list =
+    let expectations : (string * string * string) list =
         [ "platform-guard", "fail-os-check", "R9.os-check-outside-platform"
           "platform-guard", "fail-static-import", "R9.os-check-outside-platform"
           "platform-guard", "fail-using-alias", "R9.os-check-outside-platform"
@@ -24,11 +12,15 @@ module SelfTestGuardCases =
           "platform-guard", "fail-interop", "R9.interop-outside-platform"
           "platform-guard", "fail-broker-name", "R9.broker-type"
           "platform-guard", "fail-broker-seam", "R9.broker-seam"
+          "platform-guard", "fail-native-load", "R9.native-library-load"
+          "platform-guard", "fail-native-try-load", "R9.native-library-load"
+          "platform-guard", "fail-native-static", "R9.native-library-load"
           "dependency-guard", "fail-project", "DEPEND.prohibited-source"
           "dependency-guard", "fail-central", "DEPEND.prohibited-source"
           "dependency-guard", "fail-lock", "DEPEND.prohibited-source"
           "dependency-guard", "fail-targets", "DEPEND.prohibited-source"
           "dependency-guard", "fail-csharp", "DEPEND.prohibited-source"
+          "dependency-guard", "fail-identity-package", "DEPEND.prohibited-source"
           "slice-deps-guard", "fail-unlisted", "SLICE.unlisted-dependency"
           "slice-deps-guard", "fail-unqualified", "SLICE.unlisted-dependency"
           "slice-deps-guard", "fail-global-using", "SLICE.unlisted-dependency"
@@ -87,23 +79,17 @@ module SelfTestGuardCases =
           "secret-log-guard", "fail-body", "SECRETLOG.banned-placeholder"
           "secret-log-guard", "fail-const-template", "SECRETLOG.banned-placeholder"
           "secret-log-guard", "fail-const-other-class", "SECRETLOG.banned-placeholder"
+          "secret-log-guard", "fail-template-stringify-sigil", "SECRETLOG.banned-placeholder"
           "secret-log-guard", "fail-access-tokens", "SECRETLOG.banned-placeholder"
           "secret-log-guard", "fail-authorization-bytes", "SECRETLOG.banned-placeholder"
-          "secret-log-guard", "fail-prompt", "SECRETLOG.banned-placeholder" ]
-
-    /// Records one case per failing fixture. Evidence-guard fixtures need a git tree, so the caller
-    /// supplies that scan; every other guard is scanned from its static fixture.
-    let recordCases
-        (root: string)
-        (evidenceRules: string -> string list)
-        (record: string -> bool -> string -> unit) : unit =
-        for guard, caseName, rule in
-            expectations @ NativeInteropGuardCases.expectations @ SelfTestTrust.trustExpectations do
-            let rules =
-                if guard = "evidence-guard" then
-                    evidenceRules caseName
-                else
-                    GuardRegistry.scanTree (fixtureRoot root guard caseName) guard
-                    |> List.map (fun finding -> finding.Rule)
-
-            record (sprintf "%s.%s" guard caseName) (List.contains rule rules) (formatRules rules)
+          "banned-api", "regex-ctor", "RS0030"
+          "banned-api", "generated-regex", "RS0030"
+          "banned-api", "char-isdigit", "RS0030"
+          "banned-api", "log-extension", "RS0030"
+          "banned", "suppression-pragma", "BANNED.suppression"
+          "banned", "suppression-assembly", "BANNED.suppression"
+          "banned", "suppression-editorconfig", "BANNED.suppression"
+          "banned", "suppression-nowarn", "BANNED.suppression"
+          "banned", "justification-missing", "BANNED.justification"
+          "banned", "symbols-unresolved", "BANNED.symbols"
+          "banned", "symbols-removed", "BANNED.symbols" ]

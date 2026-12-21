@@ -1,0 +1,5 @@
+<Project>
+  <PropertyGroup>
+    <NoWarn>$(NoWarn);&#73;L2026</NoWarn>
+  </PropertyGroup>
+</Project>

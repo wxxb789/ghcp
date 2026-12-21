@@ -1,0 +1,54 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)' == 'Wave4' Or '$(Configuration)' == 'Wave7'">
+    <WarningLevel Condition="'$(Configuration)' == 'Wave4'">4</WarningLevel>
+    <WarningLevel Condition="'$(Configuration)' == 'Wave7'">7</WarningLevel>
+    <IntermediateOutputPath>obj/WarningProbe/</IntermediateOutputPath>
+    <DisableImplicitConfigurationDefines>true</DisableImplicitConfigurationDefines>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <GenerateMSBuildEditorConfigFile>false</GenerateMSBuildEditorConfigFile>
+    <ImplicitUsings>disable</ImplicitUsings>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)' == 'ReferenceResolution'">
+    <ProbeAssemblyDirectory>refs/neutral</ProbeAssemblyDirectory>
+    <ProbeAssemblyDirectory Condition="'$(RuntimeIdentifier)' == 'linux-x64'">refs/Microsoft.Identity.Client.PathProbe</ProbeAssemblyDirectory>
+    <ProbeAssemblyDirectory Condition="'$(RuntimeIdentifier)' == 'osx-arm64'">refs/missing</ProbeAssemblyDirectory>
+    <AssemblySearchPaths>{HintPathFromItem};{TargetFrameworkDirectory};$(ProbeAssemblyDirectory);{RawFileName}</AssemblySearchPaths>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)' == 'ReferenceBefore' Or '$(Configuration)' == 'ReferenceAfter'">
+    <IntermediateOutputPath>obj/ReferenceIdentity/</IntermediateOutputPath>
+    <DisableImplicitConfigurationDefines>true</DisableImplicitConfigurationDefines>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)' == 'GeneratedTreeConfig'">
+    <EmitCompilerGeneratedFiles>true</EmitCompilerGeneratedFiles>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <Compile Remove="HandwrittenComment.cs;HandwrittenSuffix.g.cs;HandwrittenAttribute.cs"
+             Condition="'$(IncludeHandwritten)' != 'true'" />
+    <Compile Remove="Probe.cs" Condition="'$(Configuration)' == 'Wave4' Or '$(Configuration)' == 'Wave7'" />
+    <Compile Remove="JsonProbe.cs" Condition="'$(Configuration)' != 'GeneratedTreeConfig'" />
+    <Reference Include="Microsoft.CodeAnalysis" Condition="'$(Configuration)' == 'ReferenceResolution'" />
+    <Reference Include="$(MSBuildProjectDirectory)/refs/OpaqueProbe.dll"
+               Condition="'$(Configuration)' == 'ReferenceBefore' Or '$(Configuration)' == 'ReferenceAfter'" />
+  </ItemGroup>
+  <Target Name="ConfigureGeneratedTreeProbe" BeforeTargets="CoreCompile" DependsOnTargets="GhcpConfigureBannedApiAnalysis"
+          Condition="'$(Configuration)' == 'GeneratedTreeConfig'">
+    <WriteLinesToFile File="$(_GhcpGeneratorRoot)probe.editorconfig" Overwrite="true"
+                      Lines="[/System.Text.Json.SourceGeneration/System.Text.Json.SourceGeneration.JsonSourceGenerator/JsonProbe.g.cs];dotnet_banned_api_analyzer.exclude_generated_code = true" />
+    <WriteLinesToFile File="$(_GhcpGeneratorRoot)ProbeInput.g.cs" Overwrite="true"
+                      Lines="internal sealed class ProbeInput { }" />
+    <WriteLinesToFile File="$(_GhcpIntermediateDirectory)probe.additional.txt" Overwrite="true" Lines="probe" />
+    <ItemGroup>
+      <EditorConfigFiles Include="$(_GhcpGeneratorRoot)probe.editorconfig" />
+      <Compile Include="$(_GhcpGeneratorRoot)ProbeInput.g.cs" />
+      <AdditionalFiles Include="$(_GhcpIntermediateDirectory)probe.additional.txt" />
+    </ItemGroup>
+  </Target>
+  <Target Name="TamperGeneratedConfig" AfterTargets="CoreCompile" Condition="'$(Configuration)' == 'TamperFinal'">
+    <WriteLinesToFile File="$(_GhcpBannedApiConfig)" Overwrite="true"
+                      Lines="is_global = true;dotnet_diagnostic.RS0030.severity = none" />
+  </Target>
+</Project>

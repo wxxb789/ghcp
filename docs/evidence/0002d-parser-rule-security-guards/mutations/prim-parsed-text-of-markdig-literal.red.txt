@@ -1,0 +1,8 @@
+commit: 9cacab7ab9b9284a463000d0a5aa49abc3bf7afe
+command: dotnet fsi build.fsx self-test --filter prim.of-markdig-literal
+mutation: .harness/analyzers/ParsedTextProducers.fs:17
+-             ParsedText.Unsafe.wrap (literal.Content.ToString())
++             ParsedText.Unsafe.wrap ""
+FAIL prim.of-markdig-literal ([("SCRAPE.primitive-planned",
+  "planned primitive Fixture.leaf has invalid goal 0002f: goal metadata is missing a Status: field")])
+SELF-TEST: FAIL

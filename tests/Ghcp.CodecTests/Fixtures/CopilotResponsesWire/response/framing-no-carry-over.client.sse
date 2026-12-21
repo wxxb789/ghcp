@@ -1,0 +1,7 @@
+id: 1
+event: message
+data: {"a":1}
+
+event: message
+data: {"a":2}
+

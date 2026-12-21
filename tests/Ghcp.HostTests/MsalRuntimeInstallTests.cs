@@ -90,7 +90,7 @@ public sealed class MsalRuntimeInstallTests
             await Assert.That(first.Notices.Count).IsEqualTo(1);
             await Assert.That(first.Error.Contains(first.Notices[0].Text, StringComparison.Ordinal)).IsTrue();
             await Assert.That(first.Notices[0].Sequence).IsEqualTo(0);
-            await Assert.That(first.Notices[0].Text).Contains("Microsoft.Identity.Client.NativeInterop 0.20.7");
+            await Assert.That(first.Notices[0].Text).Contains($"{MsalRuntimePins.PackageId} {MsalRuntimePins.Version}");
             await Assert.That(first.Notices[0].Text).Contains("Microsoft Software License Terms");
             IReadOnlyList<MockNuGetRequest> requests = mock.Feed.Snapshot();
             await Assert.That(requests.Count).IsGreaterThanOrEqualTo(1);
@@ -210,7 +210,7 @@ public sealed class MsalRuntimeInstallTests
             M365BrokerResult<M365BackendInstallState> installed = await credential.InstallAsync(null, ct);
 
             await Assert.That(sequence).IsEqualTo(0);
-            await Assert.That(text).Contains("Microsoft.Identity.Client.NativeInterop 0.20.7");
+            await Assert.That(text).Contains($"{MsalRuntimePins.PackageId} {MsalRuntimePins.Version}");
             await Assert.That(text).Contains("Microsoft Software License Terms");
             await Assert.That(installed.Failure).IsNull();
             await Assert.That(installed.Value!.Kind).IsEqualTo(M365InstallKind.Installed);

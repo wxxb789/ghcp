@@ -1,0 +1,5 @@
+commit: 9cacab7ab9b9284a463000d0a5aa49abc3bf7afe
+command: dotnet fsi build.fsx self-test --filter bypass.lockfile-guard/fail-nowarn-lowercase
+restored: .harness/LockfileGuard.fs:67
+PASS bypass.lockfile-guard/fail-nowarn-lowercase (raw/evaluated warning lines: [3; 0])
+SELF-TEST: PASS (1 cases)

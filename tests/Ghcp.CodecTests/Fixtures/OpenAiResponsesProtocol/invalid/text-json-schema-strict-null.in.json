@@ -1,0 +1,12 @@
+{
+  "model": "gpt-4.1",
+  "input": "hi",
+  "text": {
+    "format": {
+      "type": "json_schema",
+      "name": "n",
+      "schema": {},
+      "strict": null
+    }
+  }
+}

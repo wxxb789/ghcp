@@ -1,0 +1,7 @@
+commit: 728ffd14dd39bf4bf4148a3ac78c050573f9cd2f
+command: dotnet fsi build.fsx self-test --filter banned.symbols-empty
+mutation: .harness/analyzers/BannedRules.fs:410
+-                     add findings "BANNED.symbols" relative 0 "BannedSymbols manifest is empty"
++                     add findings "BANNED.symbols-probe" relative 0 "BannedSymbols manifest is empty"
+FAIL banned.symbols-empty (BANNED.symbols-probe BannedSymbols.txt:0 BannedSymbols manifest is empty; BANNED.symbols tests/BannedSymbols.txt:0 BannedSymbols manifest is missing)
+SELF-TEST: FAIL

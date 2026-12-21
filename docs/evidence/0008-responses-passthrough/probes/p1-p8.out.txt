@@ -1,0 +1,57 @@
+p1 POST /responses 200
+p1 POST /v1/responses 200
+p1 POST /responses/ 200
+p1 POST /v1/responses/ 200
+p1 POST /responses/input_tokens 200
+p1 POST /v1/responses/input_tokens/ 200
+p1 GET /responses/resp_x 200
+p1 GET /v1/responses/resp_x/ 200
+p1 GET /responses/resp_x/input_items 200
+p1 DELETE /v1/responses/resp_x/ 200
+p1 GET /V1/Responses 404
+p1 GET /v1/responses// 404
+p1 GET /api/v1/responses 404
+p1 GET /v1/responses 404
+p1 PUT /v1/responses 404
+p1 POST /v1/responses/resp_x 404
+p1 POST /v1/responses/resp_x/cancel 404
+p1 POST /v1/responses/compact 404
+p2 malformed 400 {"error":{"message":"Bad Request","type":"invalid_request_error"}}
+p2 empty 400 {"error":{"message":"Bad Request","type":"invalid_request_error"}}
+p2 missing-ct 400 {"error":{"message":"Invalid request payload","type":"invalid_request_error","param":"openai.responses","details":[{"pat
+p2 text-ct 400 {"error":{"message":"Invalid request payload","type":"invalid_request_error","param":"openai.responses","details":[{"pat
+p2 upper-ct 400 {"error":{"message":"Invalid request payload","type":"invalid_request_error","param":"openai.responses","details":[{"pat
+p2 charset-ct 200 {"id":"resp_probe","object":"response","status":"completed","output":[]}
+p2 duplicate 200 {"id":"resp_probe","object":"response","status":"completed","output":[]}
+p2 top-k 400 {"error":{"message":"Invalid request payload","type":"invalid_request_error","param":"openai.responses","details":[{"path":["top_k"],"messag
+p2 previous+conversation 400 {"error":{"message":"Invalid request payload","type":"invalid_request_error","param":"openai.responses","details":[{"path":["previous_respon
+p2 tool-choice-undeclared 200 {"id":"resp_probe","object":"response","status":"completed","output":[]}
+p2 all-nulls 200 {"id":"resp_probe","object":"response","status":"completed","output":[]}
+p3 unknown+remote 400 body={"error":{"message":"The selected Copilot endpoint does not support external image URLs on the Responses API. Use file_id or data URL image  upstream=none
+p3 orphan-output-remote 200 body={"id":"resp_probe","object":"response","status":"completed","output":[]} upstream=/responses
+p3 unknown 400 body={"error":{"message":"The selected model could not be resolved.","type":"invalid_request_error","param":"model"}} upstream=none
+p3 chat-only 400 body={"error":{"message":"The selected model does not support the responses endpoint.","type":"invalid_request_error","param":"model"}} upstream=none
+p3 messages-only 400 body={"error":{"message":"The selected model does not support the responses endpoint.","type":"invalid_request_error","param":"model"}} upstream=none
+p3 dash-model 200 body={"id":"resp_probe","object":"response","status":"completed","output":[]} upstream=/responses
+p4 apply-patch=true 200 {"model":"gpt-4.1","input":"hi","tools":[{"type":"function","name":"f","parameters":{"type":"object","properties":{"title":{"type":"string"}},"$defs":{},"enum":[{}]}},{"type":"function","name":"apply_patch","description":"Use the `apply_patch` tool to edit files","parameters":{"type":"object","properties":{"input":{"type":"string","description":"The entire contents of the apply_patch command"}},"required":["input"]},"strict":false}],"store":false}
+p4 apply-patch=false 200 {"model":"gpt-4.1","input":"hi","tools":[{"type":"function","name":"f","parameters":{"type":"object","properties":{"title":{"type":"string"}},"$defs":{},"enum":[{}]}},{"type":"custom","name":"apply_patch","description":"old","format":{"type":"grammar","syntax":"lark","definition":"start: /.+/"}}],"store":false}
+p5 temperature-2.01 400 {"error":{"message":"Invalid request payload","type":"invalid_request_error","param":"openai.responses","details":[{"path":["temperature"],"
+p5 top-p-1.01 400 {"error":{"message":"Invalid request payload","type":"invalid_request_error","param":"openai.responses","details":[{"path":["top_p"],"messag
+p5 max-output-1.5 400 {"error":{"message":"Invalid request payload","type":"invalid_request_error","param":"openai.responses","details":[{"path":["max_output_toke
+p5 input-image-neither 400 {"error":{"message":"Invalid request payload","type":"invalid_request_error","param":"openai.responses","details":[{"path":["input",0,"conte
+p5 input-file-data-no-name 400 {"error":{"message":"Invalid request payload","type":"invalid_request_error","param":"openai.responses","details":[{"path":["input",0,"conte
+p5 function-output-null-call 200 {"id":"resp_probe","object":"response","status":"completed","output":[]}
+p5 unknown-item 200 {"id":"resp_probe","object":"response","status":"completed","output":[]}
+p5 x-search-choice 400 {"error":{"message":"Invalid request payload","type":"invalid_request_error","param":"openai.responses","details":[{"path":["tool_choice"],"
+p6 string 200 {"x-initiator":"user","x-github-api-version":"2025-04-01"} body={"model":"gpt-4.1","input":"hi","store":false}
+p6 assistant 200 {"x-initiator":"agent","x-github-api-version":"2025-04-01"} body={"model":"gpt-4.1","input":[{"type":"message","role":"assistant","content":"hi"}],"store":false}
+p6 no-role 200 {"x-initiator":"user","x-github-api-version":"2025-04-01"} body={"model":"gpt-4.1","input":[],"store":false}
+p6 override-agent 200 {"x-initiator":"agent","x-interaction-type":"conversation-agent","x-github-api-version":"2025-04-01"} body={"model":"gpt-4.1","input":"hi","store":false}
+p6 override-user 200 {"x-initiator":"user","x-interaction-type":"conversation-user","x-github-api-version":"2025-04-01"} body={"model":"gpt-4.1","input":[{"type":"message","role":"assistant","content":"hi"}],"store":false}
+p6 context 200 {"x-initiator":"user","x-interaction-id":"i1","x-client-session-id":"s1","x-client-machine-id":"m1","x-github-api-version":"2025-04-01"} body={"model":"gpt-4.1","input":"hi","store":false}
+p6 marker 200 {"x-initiator":"agent","x-interaction-type":"conversation-subagent","x-agent-task-id":"agent-1","x-client-session-id":"sess-1","x-github-api-version":"2025-04-01"} body={"model":"gpt-4.1","input":[{"type":"message","role":"user","content":"a\nb"}],"store":false}
+p6 vision-message 200 {"x-initiator":"user","copilot-vision-request":"true","x-github-api-version":"2025-04-01"} body={"model":"gpt-4.1","input":[{"type":"message","role":"user","content":[{"type":"input_image","file_id":"f"}]}],"store":false}
+p6 vision-tool-output 200 {"x-initiator":"agent","x-github-api-version":"2025-04-01"} body={"model":"gpt-4.1","input":[{"type":"function_call","call_id":"c","name":"f","arguments":"{}"},{"type":"function_call_output","call_id":"c","output":[{"type":"input_image","file_id":"f"}]}],"store":false}
+p7 builtins 200 body={"model":"gpt-4.1","input":"hi","tools":[{"type":"web_search","filters":{"allowed_domains":["example.test"]},"user_location":{"type":"approximate","city":"X"},"search_context_size":"high"},{"type":"web_search_preview","search_context_size":"low"},{"type":"web_search_2025_08_26"},{"type":"x_search","allowed_x_handles":["x"]},{"type":"file_search","vector_store_ids":["v"]},{"type":"code_interpreter","container":{"type":"auto"}},{"type":"image_generation","size":"1024x1024"},{"type":"mcp","server_label":"m","server_url":"https://mcp.example.test"},{"type":"local_shell"},{"type":"shell"},{"type":"computer_use_preview","display_width":1,"display_height":1,"environment":"linux"},{"type":"apply_patch"},{"type":"custom","name":"c","format":{"type":"text"}}],"store":false}
+p8 shape 200 body={"model":"grok-4.5","input":[{"type":"function_call","call_id":"c","name":"f","arguments":"{}"},{"type":"function_call_output","call_id":"c","output":"x"},{"type":"message","role":"assistant","content":"a"}],"previous_response_id":"resp_prev","max_output_tokens":16,"metadata":{"k":"v"},"store":false,"reasoning":{"effort":"high","summary":"auto"}}
+p8 stream 200 type=sse body="id: 7\nevent: message\ndata: {\"a\":1}\n\n"

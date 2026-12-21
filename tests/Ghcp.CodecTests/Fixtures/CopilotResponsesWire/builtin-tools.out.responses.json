@@ -1,0 +1,75 @@
+{
+  "model": "gpt-4.1",
+  "input": [
+    {
+      "role": "user",
+      "content": "hi"
+    }
+  ],
+  "tools": [
+    {
+      "type": "web_search",
+      "filters": {
+        "allowed_domains": [
+          "example.test"
+        ]
+      },
+      "search_context_size": "high"
+    },
+    {
+      "type": "web_search_preview",
+      "user_location": {
+        "type": "approximate",
+        "city": "X"
+      }
+    },
+    {
+      "type": "web_search_2025_08_26"
+    },
+    {
+      "type": "x_search",
+      "allowed_x_handles": [
+        "ghc"
+      ]
+    },
+    {
+      "type": "file_search",
+      "vector_store_ids": [
+        "vs"
+      ]
+    },
+    {
+      "type": "code_interpreter",
+      "container": {
+        "type": "auto"
+      }
+    },
+    {
+      "type": "image_generation"
+    },
+    {
+      "type": "mcp",
+      "server_url": "https://mcp.example.test",
+      "server_label": "m"
+    },
+    {
+      "type": "local_shell"
+    },
+    {
+      "type": "shell",
+      "environment": {
+        "type": "local"
+      }
+    },
+    {
+      "type": "computer_use_preview",
+      "display_width": 1,
+      "display_height": 1,
+      "environment": "browser"
+    },
+    {
+      "type": "apply_patch"
+    }
+  ],
+  "store": false
+}

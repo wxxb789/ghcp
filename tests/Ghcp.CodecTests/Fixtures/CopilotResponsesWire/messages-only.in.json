@@ -1,0 +1,9 @@
+{
+  "model": "messages-only",
+  "input": [
+    {
+      "role": "user",
+      "content": "hi"
+    }
+  ]
+}

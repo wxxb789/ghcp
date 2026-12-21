@@ -1,0 +1,7 @@
+commit: 728ffd14dd39bf4bf4148a3ac78c050573f9cd2f
+command: dotnet fsi build.fsx self-test --filter platform-guard.fail-native-library-type-alias
+mutation: .harness/analyzers/PlatformRules.fs:75
+-                 report "R9.interop-outside-platform" node "NativeLibrary belongs under Platform/"
++                 report "R9.interop-outside-platform-mutated" node "NativeLibrary belongs under Platform/"
+FAIL platform-guard.fail-native-library-type-alias (expected src/Ghcp/Features/Probe/InteropAndBroker.cs:9: ["R9.interop-outside-platform"]; R9.interop-outside-platform-mutated src/Ghcp/Features/Probe/InteropAndBroker.cs:9 NativeLibrary belongs under Platform/)
+SELF-TEST: FAIL

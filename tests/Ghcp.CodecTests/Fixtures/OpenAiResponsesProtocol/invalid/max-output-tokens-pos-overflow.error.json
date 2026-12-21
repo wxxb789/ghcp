@@ -1,0 +1,1 @@
+{"error":{"message":"Invalid request payload","type":"invalid_request_error","param":"openai.responses","details":[{"path":["max_output_tokens"],"message":"Invalid input: expected number, received Infinity","code":"invalid_type","expected":"number"}]}}
