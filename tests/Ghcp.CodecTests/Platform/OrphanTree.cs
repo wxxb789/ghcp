@@ -27,6 +27,7 @@ internal sealed class OrphanTree : IAsyncDisposable
     private static readonly TimeSpan CooperativeStopTimeout = TimeSpan.FromSeconds(1);
 
     private readonly FileSystemWatcher _watcher;
+    private readonly TaskCompletionSource _rootPublished = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private readonly TaskCompletionSource _holderPublished = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private readonly TaskCompletionSource _parentExited = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private readonly TaskCompletionSource _ready = new(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -43,6 +44,7 @@ internal sealed class OrphanTree : IAsyncDisposable
     private Process? _root;
     private Process? _windowsHolder;
     private bool _windowsHolderExited;
+    private int _stopped;
 
     private OrphanTree(string directory, string fileName, string[] arguments, bool rootOutlivesDeadline, TimerObservingFakeTimeProvider clock)
     {
@@ -128,6 +130,11 @@ internal sealed class OrphanTree : IAsyncDisposable
 
     public async Task StopAsync()
     {
+        if (Interlocked.Exchange(ref _stopped, 1) != 0)
+        {
+            return;
+        }
+
         using CancellationTokenSource? launcherCts = _launcherCts;
         using CancellationTokenRegistration callerCancellation = _callerCancellation;
         try
@@ -147,7 +154,12 @@ internal sealed class OrphanTree : IAsyncDisposable
                 _gates[ReleaseGate].Open();
                 _gates[PrepareGate].Open();
                 _gates[LeaveGate].Open();
-                _gates[OwnedGate].Open();
+                // Without a pinned Windows holder, keep it under the intermediate for tree cancellation.
+                if (!OperatingSystem.IsWindows() || _windowsHolder is not null)
+                {
+                    _gates[OwnedGate].Open();
+                }
+
                 try
                 {
                     await WaitForHolderAsync();
@@ -190,13 +202,21 @@ internal sealed class OrphanTree : IAsyncDisposable
 
     private async Task TrackProcessesAsync()
     {
-        await WaitForStartupMarkerAsync(HolderPidFile, _holderPublished);
-        if (OperatingSystem.IsWindows())
+        Task holderPublished = WaitForStartupMarkerAsync(HolderPidFile, _holderPublished);
+        try
         {
-            _windowsHolder = OpenPublishedProcess(HolderPidFile);
+            await WaitForStartupMarkerAsync(RootPidFile, _rootPublished);
+            _root = OpenPublishedProcess(RootPidFile);
+        }
+        finally
+        {
+            await holderPublished;
+            if (OperatingSystem.IsWindows())
+            {
+                _windowsHolder = OpenPublishedProcess(HolderPidFile);
+            }
         }
 
-        _root = OpenPublishedProcess(RootPidFile);
         _gates[OwnedGate].Open();
         await WaitForStartupMarkerAsync(ParentExitedFile, _parentExited);
     }
@@ -205,7 +225,7 @@ internal sealed class OrphanTree : IAsyncDisposable
     {
         using var stop = new CancellationTokenSource();
         Task marker = WaitForMarkerAsync(name, signal, stop.Token);
-        if (await Task.WhenAny(marker, Run) == Run)
+        if (await Task.WhenAny(marker, Run) == Run && !MarkerExists(name, signal))
         {
             stop.Cancel();
             ExternalProcessResult result = await Run;
@@ -256,6 +276,7 @@ internal sealed class OrphanTree : IAsyncDisposable
     {
         TaskCompletionSource? signal = args.Name switch
         {
+            RootPidFile => _rootPublished,
             HolderPidFile => _holderPublished,
             ParentExitedFile => _parentExited,
             ReadyFile => _ready,
@@ -316,8 +337,9 @@ internal sealed class OrphanTree : IAsyncDisposable
 
             if (!run.IsCompleted)
             {
+                long sequence = _clock.TimerSequence;
                 launcherCts.Cancel();
-                Task grace = _clock.WaitForTimerAsync(ChildProcessRunner.KillGrace);
+                Task grace = _clock.WaitForTimerAsync(ChildProcessRunner.KillGrace, sequence);
                 if (await Task.WhenAny(run, grace).WaitAsync(WaitTimeout) == grace)
                 {
                     _clock.Advance(ChildProcessRunner.KillGrace);
@@ -336,7 +358,7 @@ internal sealed class OrphanTree : IAsyncDisposable
     {
         if (_windowsHolder is not { } holder)
         {
-            if (MarkerExists(HolderPidFile, _holderPublished))
+            if (!OperatingSystem.IsWindows() && MarkerExists(HolderPidFile, _holderPublished))
             {
                 // Unix waits for the holder to close its inherited pipes and acknowledge stop.
                 // A numeric PID could already have been reused and is never used to signal it.

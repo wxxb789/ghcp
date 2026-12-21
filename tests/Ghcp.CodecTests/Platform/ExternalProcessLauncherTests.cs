@@ -138,6 +138,7 @@ public sealed class ExternalProcessLauncherTests
         var clock = new TimerObservingFakeTimeProvider();
         IExternalProcessLauncher launcher = CurrentLauncher(new ConfigPlatformEnvironment(), clock);
         string directory = NewTempDirectory();
+        string readyPath = Path.Combine(directory, "ready");
         using var stop = CancellationTokenSource.CreateLinkedTokenSource(ct);
         Task<ExternalProcessResult>? run = null;
         Process? windowsRoot = null;
@@ -146,8 +147,7 @@ public sealed class ExternalProcessLauncherTests
 
         try
         {
-            // Advance the deadline only after a grandchild inherits stdout. Killing just the root
-            // would leave that pipe open.
+            // Wait for a grandchild to inherit stdout so killing just the root leaves the pipe open.
             bool windows = OperatingSystem.IsWindows();
             string script = Path.Combine(directory, windows ? "tree.ps1" : "tree.sh");
             string? fifoPath = windows ? null : BundleFifo.CreateSpecialPath(directory);
@@ -187,18 +187,13 @@ public sealed class ExternalProcessLauncherTests
                         wait "$!"
                         """);
 
-            string readyPath = Path.Combine(directory, "ready");
             using var watcher = new FileSystemWatcher(directory, "ready");
             var ready = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
             watcher.Created += (_, _) => ready.TrySetResult();
             watcher.Renamed += (_, _) => ready.TrySetResult();
             watcher.EnableRaisingEvents = true;
 
-            run = launcher.RunAsync(
-                fileName,
-                arguments,
-                TimeSpan.FromSeconds(3),
-                stop.Token);
+            run = launcher.RunAsync(fileName, arguments, TimeSpan.FromSeconds(3), stop.Token);
             await Assert.That(clock.CreatedTimerCount).IsGreaterThan(0);
 
             try
@@ -226,7 +221,6 @@ public sealed class ExternalProcessLauncherTests
 
             clock.Advance(TimeSpan.FromSeconds(3));
             ExternalProcessResult result = await run.WaitAsync(TimeSpan.FromSeconds(5), ct);
-
             await Assert.That(result.TimedOut).IsTrue();
         }
         catch (Exception exception)
@@ -242,17 +236,22 @@ public sealed class ExternalProcessLauncherTests
                 using FileStream? fifo = unixRelease;
                 try
                 {
-                    // Release a surviving Unix child even if the tree-kill assertion failed.
-                    fifo?.WriteByte((byte)'\n');
-                    fifo?.Flush();
+                    // Release a surviving Unix child that reached the FIFO read.
+                    if (fifo is not null && File.Exists(readyPath))
+                    {
+                        fifo.WriteByte((byte)'\n');
+                        fifo.Flush();
+                    }
+
                     if (run is null || run.IsCompleted)
                     {
                         return;
                     }
 
+                    long sequence = clock.TimerSequence;
                     stop.Cancel();
                     using var bound = new CancellationTokenSource(TimeSpan.FromSeconds(5));
-                    Task grace = clock.WaitForTimerAsync(ChildProcessRunner.KillGrace);
+                    Task grace = clock.WaitForTimerAsync(ChildProcessRunner.KillGrace, sequence);
                     if (await Task.WhenAny(run, grace).WaitAsync(bound.Token) == grace)
                     {
                         clock.Advance(ChildProcessRunner.KillGrace);
@@ -373,6 +372,7 @@ public sealed class ExternalProcessLauncherTests
             await Assert.That(tree.Run.IsCanceled).IsTrue();
             await Assert.That(tree.DescendantExited).IsFalse();
             stoppedTree = tree;
+            await tree.DisposeAsync();
         });
 
         await Assert.That(stoppedTree!.DescendantExited).IsTrue();
