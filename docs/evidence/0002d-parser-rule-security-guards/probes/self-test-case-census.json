@@ -7,11 +7,10 @@
     "duplicateNames": []
   },
   "head": {
-    "commit": "728ffd14dd39bf4bf4148a3ac78c050573f9cd2f",
-    "cases": 571,
-    "failed": 0,
-    "failures": [],
-    "duplicateNames": []
+    "commit": "9cacab7ab9b9284a463000d0a5aa49abc3bf7afe",
+    "cases": 589,
+    "passed": 589,
+    "failed": 0
   },
   "requiredD12": {
     "names": [

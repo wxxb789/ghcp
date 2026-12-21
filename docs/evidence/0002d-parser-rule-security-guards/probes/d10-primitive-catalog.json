@@ -1,17 +1,18 @@
 {
   "schema": 1,
-  "codeCommit": "728ffd14dd39bf4bf4148a3ac78c050573f9cd2f",
+  "codeCommit": "9cacab7ab9b9284a463000d0a5aa49abc3bf7afe",
   "expected": {
-    "exactOrPath": 21,
+    "exactOrPath": 19,
     "producer": 11,
-    "total": 32
+    "total": 30
   },
-  "observed": {
+  "actual": {
     "exact": 16,
     "path": 3,
+    "exactOrPath": 19,
     "producer": 11,
     "total": 30,
-    "distinctMustFailCases": 13
+    "distinctMustFailCases": 27
   },
   "bindings": [
     {
@@ -72,17 +73,17 @@
     {
       "binding": "Identifier.hasSuffix",
       "kind": "exact",
-      "mustFail": "secret-log-guard.fail-acronym-token"
+      "mustFail": "prim.identifier-has-suffix"
     },
     {
       "binding": "Display.truncate",
       "kind": "exact",
-      "mustFail": "cli.zero-match-filter"
+      "mustFail": "prim.display-truncate"
     },
     {
       "binding": "Cli.splitList",
       "kind": "exact",
-      "mustFail": "cli.zero-match-filter"
+      "mustFail": "prim.cli-split-list"
     },
     {
       "binding": "Repo.lineCount",
@@ -92,12 +93,12 @@
     {
       "binding": "ParsedText.equals",
       "kind": "exact",
-      "mustFail": "trust-guard.fail-banned-name-literal"
+      "mustFail": "prim.parsedtext-equals"
     },
     {
       "binding": "ParsedText.startsWith",
       "kind": "exact",
-      "mustFail": "trust-guard.fail-banned-name-literal"
+      "mustFail": "prim.parsedtext-starts-with"
     },
     {
       "binding": "ParsedText.contains",
@@ -112,57 +113,57 @@
     {
       "binding": "ParsedText.ofJsonString",
       "kind": "producer",
-      "mustFail": "scrape.parsedtext-mint"
+      "mustFail": "prim.of-json-string"
     },
     {
       "binding": "ParsedText.ofXmlValue",
       "kind": "producer",
-      "mustFail": "scrape.parsedtext-mint"
+      "mustFail": "prim.of-xml-value"
     },
     {
       "binding": "ParsedText.ofUriComponent",
       "kind": "producer",
-      "mustFail": "scrape.parsedtext-mint"
+      "mustFail": "prim.of-uri-component"
     },
     {
       "binding": "ParsedText.ofSseData",
       "kind": "producer",
-      "mustFail": "scrape.parsedtext-mint"
+      "mustFail": "prim.of-sse-data"
     },
     {
       "binding": "ParsedText.ofHeaderValue",
       "kind": "producer",
-      "mustFail": "scrape.parsedtext-mint"
+      "mustFail": "prim.of-header-value"
     },
     {
       "binding": "ParsedText.ofCapturedLine",
       "kind": "producer",
-      "mustFail": "scrape.parsedtext-mint"
+      "mustFail": "prim.of-captured-line"
     },
     {
       "binding": "ParsedText.ofSyntaxValueText",
       "kind": "producer",
-      "mustFail": "scrape.parsedtext-mint"
+      "mustFail": "prim.of-syntax-value-text"
     },
     {
       "binding": "ParsedText.ofMarkdigLiteral",
       "kind": "producer",
-      "mustFail": "scrape.parsedtext-mint"
+      "mustFail": "prim.of-markdig-literal"
     },
     {
       "binding": "ParsedText.Unsafe.wrap",
       "kind": "producer",
-      "mustFail": "scrape.parsedtext-mint"
+      "mustFail": "prim.unsafe-wrap"
     },
     {
       "binding": "RuleText.ofRuleTable",
       "kind": "producer",
-      "mustFail": "scrape.parsedtext-mint"
+      "mustFail": "prim.ruletext-of-rule-table"
     },
     {
       "binding": "SecretValue.ofPlantedFixture",
       "kind": "producer",
-      "mustFail": "scrape.parsedtext-mint"
+      "mustFail": "prim.secretvalue-of-planted-fixture"
     }
   ]
 }
