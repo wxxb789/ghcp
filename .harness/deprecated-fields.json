@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "source": {
+    "reference": "OpenAI Chat Completions request reference (create chat completion)",
+    "url": "https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create",
+    "fetched": "2026-12-18",
+    "design": "docs/design/canonical-ir.md section 4 (deprecated-field list, decision 15)"
+  },
+  "notes": [
+    "Fetched 2026-12-18: max_tokens is 'now deprecated in favor of max_completion_tokens', functions is",
+    "'Deprecated in favor of tools', function_call is 'Deprecated in favor of tool_choice', an assistant",
+    "message function_call is 'Deprecated and replaced by tool_calls', and prompt_cache_retention is",
+    "'Deprecated. Use prompt_cache_options.ttl instead.' The function message role is not marked",
+    "deprecated and user is only 'being replaced', so neither is on the list.",
+    "Messages: canonical-ir.md section 4 lists output_format as upgrade -> output_config.format; the",
+    "Anthropic Messages API reference (fetched 2026-12-17) documents only output_config.format.",
+    "Every entry must keep its action: upgrade (an equivalent exists), drop+count (no equivalent and not",
+    "semantic) or 400 (no equivalent and semantic). Changing an entry is a design change."
+  ],
+  "wires": {
+    "chat": [
+      {
+        "id": "chat-max-tokens",
+        "path": "max_tokens",
+        "action": "upgrade",
+        "mapping": "max_completion_tokens",
+        "reference": "This value is now deprecated in favor of `max_completion_tokens`"
+      },
+      {
+        "id": "chat-functions",
+        "path": "functions",
+        "action": "upgrade",
+        "mapping": "tools",
+        "reference": "Deprecated in favor of `tools`."
+      },
+      {
+        "id": "chat-function-call",
+        "path": "function_call",
+        "action": "upgrade",
+        "mapping": "tool_choice",
+        "reference": "Deprecated in favor of `tool_choice`."
+      },
+      {
+        "id": "chat-message-function-call",
+        "path": "messages[*].function_call",
+        "action": "upgrade",
+        "mapping": "tool_calls[0]",
+        "reference": "Deprecated and replaced by `tool_calls`."
+      },
+      {
+        "id": "chat-function-role",
+        "path": "messages[*].role",
+        "value": "function",
+        "action": "upgrade",
+        "mapping": "role: tool with tool_call_id",
+        "reference": "canonical-ir.md section 4: role: \"function\" messages become role: \"tool\""
+      },
+      {
+        "id": "chat-prompt-cache-retention",
+        "path": "prompt_cache_retention",
+        "action": "drop+count",
+        "mapping": "lossy_field_ignored:prompt_cache_retention",
+        "reference": "Deprecated. Use `prompt_cache_options.ttl` instead."
+      }
+    ],
+    "responses": [],
+    "messages": [
+      {
+        "id": "messages-output-format",
+        "path": "output_format",
+        "action": "upgrade",
+        "mapping": "output_config.format",
+        "reference": "canonical-ir.md section 4: Anthropic Messages API reference (fetched 2026-12-17) documents only output_config.format; output_format survives only as an SDK helper argument"
+      }
+    ]
+  }
+}

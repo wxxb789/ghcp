@@ -52,5 +52,8 @@ public sealed record MockUpstreamOptions
 
     public string? CaptureDirectory { get; init; }
 
+    /// <summary>Optional second capture log that mirrors every request when a test overrides the run's capture directory.</summary>
+    public string? MirrorCaptureDirectory { get; init; }
+
     public override string ToString() => $"MockUpstreamOptions({Port})";
 }

@@ -501,7 +501,7 @@ module Smoke =
                 (token.ExitCode = 1 && token.Stderr.Contains("Unavailable (class 3)", StringComparison.Ordinal))
                 (sprintf "exit %d, %s" token.ExitCode (token.Stderr.Trim()))
 
-    let run (root: string) (rid: string) (reusePublished: bool) : SmokeCase list =
+    let run (root: string) (rid: string) (reusePublished: bool) (captureDirectory: string) : SmokeCase list =
         let projects = [ "src/Ghcp/Ghcp.csproj"; "tools/Ghcp.MockUpstream/Ghcp.MockUpstream.csproj" ]
 
         let artifacts =
@@ -514,7 +514,6 @@ module Smoke =
         let results = ResizeArray<SmokeCase>()
         runM365Cases root rid ghcp.Executable results
         let clients = new System.Collections.Generic.List<Proc.ChildProcess>()
-        let captureDirectory = Path.Combine(root, "artifacts", "mock-captures")
 
         if Directory.Exists captureDirectory then
             Directory.Delete(captureDirectory, recursive = true)

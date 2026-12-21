@@ -1,0 +1,8 @@
+commit: 233c1384947fcc3f7fb1329cb1064bfd9f106a98
+command: CI=false NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet fsi build.fsx self-test --filter deprecated-field-guard.fail-capture-record
+mutation: .harness/DeprecatedFieldGuard.fs:549
+-                                     Some(JsonDocument.Parse(line, documentOptions))
++                                     (try Some(JsonDocument.Parse(line, documentOptions)) with _ -> None)
+
+FAIL deprecated-field-guard.fail-capture-record (1 files, 0 requests, DEPRECATED.no-requests)
+SELF-TEST: FAIL

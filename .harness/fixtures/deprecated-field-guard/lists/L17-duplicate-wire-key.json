@@ -1,0 +1,1 @@
+{"wires":{"chat":[{"id":"a","path":"max_tokens","action":"upgrade"}],"chat":[{"id":"b","path":"functions","action":"upgrade"}],"responses":[],"messages":[]}}

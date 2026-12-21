@@ -21,6 +21,7 @@ module Cli =
         | GateCommand of group: string option * json: string option option * reusePublished: bool
         | ListCommand of asJson: bool
         | GuardCommand of name: string * json: string option option
+        | DeprecatedFieldGuardCommand of captures: string option * json: string option
         | DependencyBinariesCommand of directory: string option
         | FormatCommand
         | HarnessCompileCommand
@@ -46,7 +47,8 @@ module Cli =
         writer.WriteLine "  dotnet fsi build.fsx -- mock [mock options]"
         writer.WriteLine "  dotnet fsi build.fsx -- <guard>: loc-guard | naming-guard | platform-guard | slice-deps-guard |"
         writer.WriteLine "                          workflow-guard | filetype-guard | lockfile-guard | secret-log-guard | trust-guard"
-        writer.WriteLine "                          all guards accept [--json [<path>]]"
+        writer.WriteLine "                          these guards accept [--json [<path>]]"
+        writer.WriteLine "  dotnet fsi build.fsx -- deprecated-field-guard [--captures <dir>] [--json <path>]"
         writer.WriteLine "  dotnet fsi build.fsx -- dependency-guard [--binaries [<dir>]]"
         writer.WriteLine "  dotnet fsi build.fsx -- scan-host [--json <path>] [--configfile <path>]"
         writer.WriteLine "  dotnet fsi build.fsx -- scrape-guard [--baseline | --json [<path>]]"
@@ -252,6 +254,8 @@ module Cli =
             1
 
     let private runJitTests (root: string) (testFilter: string option) : int =
+        let captureRun = MockCaptures.createRun root
+
         let suites =
             [ "codec", "tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj"
               "host", "tests/Ghcp.HostTests/Ghcp.HostTests.csproj" ]
@@ -261,7 +265,8 @@ module Cli =
             suites
             |> List.map (fun (name, project) ->
                 let directory = Path.Combine(egressRoot, name)
-                let result = DotNet.test root project testFilter directory
+                let captureDirectory = MockCaptures.suiteDirectory captureRun project
+                let result = DotNet.test root project testFilter directory captureDirectory
                 name, directory, result, FilterOutcome.suite testFilter result)
 
         match testFilter with
@@ -296,7 +301,8 @@ module Cli =
             Console.Error.WriteLine("error: test --aot does not support --filter")
             2
         else
-            let outcome = AotTests.run root (Host.hostRuntimeIdentifier ())
+            let captureRun = MockCaptures.createRun root
+            let outcome = AotTests.run root (Host.hostRuntimeIdentifier ()) captureRun
             Console.Out.WriteLine(outcome.Detail)
 
             for line in outcome.Lines do
@@ -350,7 +356,8 @@ module Cli =
             2
         | Ok resolvedRid ->
             try
-                let cases = Smoke.run root resolvedRid reusePublished
+                let captureRun = MockCaptures.createRun root
+                let cases = Smoke.run root resolvedRid reusePublished (MockCaptures.smokeDirectory captureRun)
 
                 for case in cases do
                     Console.Out.WriteLine(
@@ -558,6 +565,33 @@ module Cli =
                 let code = findings |> List.map GuardRegistry.format |> reportFindings (name.ToUpperInvariant ())
                 if summary <> "" then Console.Out.WriteLine("  " + summary)
                 code
+        | DeprecatedFieldGuardCommand(captures, json) ->
+            let writeJson (scanned: int) (findings: DeprecatedFieldGuard.DeprecatedFinding list) =
+                match json with
+                | Some path -> DeprecatedFieldGuard.writeJson (Path.GetFullPath(path, root)) scanned findings
+                | None -> ()
+
+            match captures with
+            | None ->
+                let scan = DeprecatedFieldGuard.scan root
+                writeJson scan.Files scan.Findings
+
+                let code =
+                    scan.Findings
+                    |> List.map DeprecatedFieldGuard.format
+                    |> reportFindings "DEPRECATED-FIELD-GUARD"
+
+                Console.Out.WriteLine(sprintf "  %d expected-upstream files" scan.Files)
+                code
+            | Some directory ->
+                let scan = DeprecatedFieldGuard.scanCaptures (Path.GetFullPath(directory, root))
+                writeJson scan.Files scan.Findings
+                let code =
+                    scan.Findings
+                    |> List.map DeprecatedFieldGuard.format
+                    |> reportFindings "DEPRECATED-FIELD-GUARD (captures)"
+                Console.Out.WriteLine(sprintf "  %d capture files, %d upstream requests" scan.Files scan.Requests)
+                code
         | DependencyBinariesCommand directory ->
             let path = directory |> Option.map (fun value -> Path.GetFullPath(value, root))
                                  |> Option.defaultValue (Publish.outputDirectory root (Host.hostRuntimeIdentifier ()))
@@ -657,6 +691,12 @@ module Cli =
                 | [ "--json"; path ] when not (String.IsNullOrWhiteSpace path) -> Ok(GuardCommand(guard, Some(Some path)))
                 | argument :: _ -> Error("unknown option: " + argument)
 
+            let deprecatedFieldGuardCommand =
+                match parseOptions [ [ "--captures" ], true; [ "--json" ], true ] rest with
+                | Error message -> Error message
+                | Ok values ->
+                    Ok(DeprecatedFieldGuardCommand(find "--captures" values, find "--json" values))
+
             let parsed =
                 match name with
                 | "list" -> parseList rest
@@ -694,6 +734,7 @@ module Cli =
                     | [ "--binaries" ] -> Ok(DependencyBinariesCommand None)
                     | [ "--binaries"; directory ] -> Ok(DependencyBinariesCommand(Some directory))
                     | _ -> guardCommand name
+                | "deprecated-field-guard" -> deprecatedFieldGuardCommand
                 | guard when List.contains guard GuardRegistry.names -> guardCommand guard
                 | "bench" -> parseBench rest
                 | _ -> Error("unknown command: " + name)

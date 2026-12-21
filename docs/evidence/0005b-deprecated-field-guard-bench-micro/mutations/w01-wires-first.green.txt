@@ -1,0 +1,6 @@
+commit: 233c1384947fcc3f7fb1329cb1064bfd9f106a98
+command: CI=false NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet fsi build.fsx self-test --filter deprecated-field-guard.list-wire-missing
+restored: .harness/DeprecatedFieldGuard.fs:219
+
+PASS deprecated-field-guard.list-wire-missing (0 files, 0 requests, DEPRECATED.list-invalid .harness/deprecated-fields.json:0 wires.messages is missing or is not an array)
+SELF-TEST: PASS (1 cases)

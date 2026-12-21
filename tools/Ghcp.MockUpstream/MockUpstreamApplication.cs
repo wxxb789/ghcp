@@ -37,7 +37,7 @@ public static class MockUpstreamApplication
             options.DeviceScript));
         builder.Services.AddSingleton(new MockStreamGate());
         builder.Services.AddSingleton(new MockModelsGate());
-        builder.Services.AddSingleton(new MockCaptureWriter(options.CaptureDirectory));
+        builder.Services.AddSingleton(new MockCaptureWriter(options.CaptureDirectory, options.MirrorCaptureDirectory));
 
         MockConnectProxy? proxy = null;
         if (options.ConnectProxyPort is int proxyPort)

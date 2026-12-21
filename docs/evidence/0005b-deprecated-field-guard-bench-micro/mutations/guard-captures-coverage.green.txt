@@ -1,0 +1,6 @@
+commit: 233c1384947fcc3f7fb1329cb1064bfd9f106a98
+command: CI=false NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet fsi build.fsx self-test --filter deprecated-field-guard.captures-coverage
+restored: .harness/DeprecatedFieldGuard.fs:492
+
+PASS deprecated-field-guard.captures-coverage (after test missing=[smoke] ok=false; after non-generative missing=[smoke]; missing test=[test]; missing smoke=[smoke]; after both missing=[]; test 1 capture files, 1 upstream requests >= 1, smoke 1 capture files, 1 upstream requests >= 1)
+SELF-TEST: PASS (1 cases)

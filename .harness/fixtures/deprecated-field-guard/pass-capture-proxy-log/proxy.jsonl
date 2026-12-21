@@ -1,0 +1,2 @@
+{"method":"CONNECT","host":"api.githubcopilot.com","port":443,"bytes":42}
+{"method":"GET","url":"https://api.githubcopilot.com/models"}
