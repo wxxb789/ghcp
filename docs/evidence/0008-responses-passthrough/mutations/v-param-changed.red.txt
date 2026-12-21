@@ -1,37 +1,37 @@
-commit: 3264e855f6def132d7c558e5f138c6cc94ff8d99
-command: dotnet test tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release -p:RestoreLockedMode=true -- --treenode-filter "/*/Ghcp.HostTests/ResponsesParityResponseTests/MalformedDuplicateKeysAndContentTypeRules" --output detailed --show-test-results all
+commit: d9eb37e9640f6063aa9a0b81c932377fcc78fa72
+command: dotnet test tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release --no-restore -p:RestoreLockedMode=true -- --treenode-filter "/*/Ghcp.HostTests/ResponsesParityResponseTests/MalformedDuplicateKeysAndContentTypeRules" --output detailed --show-test-results all
 mutation: src/Ghcp/Features/OpenAiResponsesProtocol/OpenAiResponsesRequestValidator.cs:14
 -     public const string CreateContext = "openai.responses";
 +     public const string CreateContext = "openai.responses.create";
-Running tests from Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+Running tests from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w2\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
 Shutting down gracefully...
-failed MalformedDuplicateKeysAndContentTypeRules (397ms)
+failed MalformedDuplicateKeysAndContentTypeRules (1s 409ms)
   [Test Failure] AssertionException: Expected to be equal to "openai.responses"
 but received "openai.responses.create"
 
 at Assert.That(missingBody.RootElement.GetProperty("error").GetProperty("param").GetString()).IsEqualTo("openai.responses")
-  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w2\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
   TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to "openai.responses"
   but received "openai.responses.create"
   
   at Assert.That(missingBody.RootElement.GetProperty("error").GetProperty("param").GetString()).IsEqualTo("openai.responses")
-    at Ghcp.HostTests.ResponsesParityResponseTests.MalformedDuplicateKeysAndContentTypeRules(CancellationToken ct) in Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\ResponsesParityResponseTests.cs:278
-    at Ghcp.HostTests.ResponsesParityResponseTests.MalformedDuplicateKeysAndContentTypeRules(CancellationToken ct) in Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\ResponsesParityResponseTests.cs:289
+    at Ghcp.HostTests.ResponsesParityResponseTests.MalformedDuplicateKeysAndContentTypeRules(CancellationToken ct) in Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w2\tests\Ghcp.HostTests\ResponsesParityResponseTests.cs:415
+    at Ghcp.HostTests.ResponsesParityResponseTests.MalformedDuplicateKeysAndContentTypeRules(CancellationToken ct) in Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w2\tests\Ghcp.HostTests\ResponsesParityResponseTests.cs:426
        --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
   Standard output
     Shutting down gracefully...
     
   Error output
-Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) failed with 1 error(s) [+0/x1/?0] (1s 046ms)
+Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w2\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) failed with 1 error(s) [+0/x1/?0] (3s 332ms)
 Exit code: 2
 
   In process file artifacts produced:
-    - Q:\repos\ghcp-wt\g0008\TestResults\Ghcp.HostTests-windows-net11.0-report.html
+    - Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w2\TestResults\Ghcp.HostTests-windows-net11.0-report.html
 
 Test run summary: Failed!
   total: 1
   failed: 1
   succeeded: 0
   skipped: 0
-  duration: 1s 478ms
+  duration: 5s 749ms
 Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes

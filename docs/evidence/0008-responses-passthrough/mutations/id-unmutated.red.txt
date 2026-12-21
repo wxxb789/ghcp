@@ -1,57 +1,89 @@
-commit: 3264e855f6def132d7c558e5f138c6cc94ff8d99
-command: dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release -p:RestoreLockedMode=true -- --treenode-filter "/*/Ghcp.CodecTests/ResponsesStreamIdentityTests/*" --output detailed --show-test-results all
-mutation: src/Ghcp/Features/CopilotResponsesWire/ResponsesStreamIdentityPatch.cs:77
--             return null;
-+             return data.ToArray();
-Running tests from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed ReAddedItemAtSeededIndexIsRewritten (42ms)
-  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed ResponseIdAndItemIdMutateInOneFrame (42ms)
-  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed FirstResponseIdWinsAndLaterDriftIsRewritten (42ms)
-  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed SequenceNumberAndOtherFieldsSurviveMutation (49ms)
-  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed ItemIdWithoutSeedIsUntouchedAndDoesNotCreateSeed (42ms)
-  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed AddedEventSeedsItemIdAndLaterDeltaDriftsToSeed (42ms)
-  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed OutputIndexSeedsAreIndependent (42ms)
-  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed DoneEventSeedsItemIdAndDoneDriftIsRewritten (42ms)
-  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed NonObjectAndInvalidJsonPassThroughRaw (34ms)
-  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed EmptyResponseIdDoesNotSeedButFirstNonEmptyDoes (42ms)
-  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed EmptyItemIdDoesNotSeedLaterNonEmptyDoes (42ms)
-  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed FrameWithoutEventNameDoesNotSeedItemId (34ms)
-  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed PreSeedDeltaItemIdIsUntouchedAndDoesNotSeed (42ms)
-  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-failed UnmutatedFrameReturnsNullFromPatchParsedAndKeepsBytes (52ms)
-  [Test Failure] AssertionException: Expected to be null
-but value is not null
+commit: d9eb37e9640f6063aa9a0b81c932377fcc78fa72
+command: dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-restore -p:RestoreLockedMode=true -- --treenode-filter "/*/Ghcp.CodecTests/ResponsesStreamIdentityTests/*" --output detailed --show-test-results all
+mutation: src/Ghcp/Features/CopilotResponsesWire/ResponsesStreamIdentityPatch.cs:76
+-         if (edits.Count == deletionCount)
++         if (edits.Count == 0)
+Running tests from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed FrameWithoutEventNameDoesNotSeedItemId (73ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed FirstResponseIdWinsAndLaterDriftIsRewritten (78ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed DuplicateItemIdAndItemObjectIdUseLastKeyForRewrite (89ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NonObjectAndInvalidJsonPassThroughRaw (44ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ItemIdWithoutSeedIsUntouchedAndDoesNotCreateSeed (79ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ReAddedItemAtSeededIndexIsRewritten (1ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed EmptyItemIdDoesNotSeedLaterNonEmptyDoes (80ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed DuplicateOutputIndexUsesLastKey (82ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed OutputIndexSeedsAreIndependent (80ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed EmptyResponseIdDoesNotSeedButFirstNonEmptyDoes (40ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed DriftFoldsEarlyAndLateDuplicatesInWideObject (80ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed DriftFoldsEscapedDuplicateNamesAcrossNestedArraysWithExactCommaSpans (79ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed AddedEventSeedsItemIdAndLaterDeltaDriftsToSeed (79ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ResponseIdAndItemIdMutateInOneFrame (74ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed DoneEventSeedsItemIdAndDoneDriftIsRewritten (77ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed SequenceNumberAndOtherFieldsSurviveMutation (4ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed PreSeedDeltaItemIdIsUntouchedAndDoesNotSeed (79ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+failed ModifiedFrameFoldsAllDuplicateKeysWithLastKeyWins (119ms)
+  [Test Failure] AssertionException: Expected to be equal to "{"response":{"id":"resp_X","id":"resp_A"}}"
+but received "{"response":{"id":"resp_A"}}"
 
-at Assert.That(patch.PatchParsed(bytes, first, "response.created")).IsNull()
-  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be null
-  but value is not null
+at Assert.That(PatchText(patch, unmodifiedDuplicates)).IsEqualTo(unmodifiedDuplicates)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to "{"response":{"id":"resp_X","id":"resp_A"}}"
+  but received "{"response":{"id":"resp_A"}}"
   
-  at Assert.That(patch.PatchParsed(bytes, first, "response.created")).IsNull()
-    at Ghcp.CodecTests.ResponsesStreamIdentityTests.UnmutatedFrameReturnsNullFromPatchParsedAndKeepsBytes(CancellationToken ct) in Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\ResponsesStreamIdentityTests.cs:142
+  at Assert.That(PatchText(patch, unmodifiedDuplicates)).IsEqualTo(unmodifiedDuplicates)
+    at Ghcp.CodecTests.ResponsesStreamIdentityTests.ModifiedFrameFoldsAllDuplicateKeysWithLastKeyWins(CancellationToken ct) in Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w2\tests\Ghcp.CodecTests\ResponsesStreamIdentityTests.cs:307
        --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
-Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) failed with 1 error(s) [+13/x1/?0] (856ms)
+failed UnmutatedFrameKeepsExactBytesAndStillSeedsIdentity (119ms)
+  [Test Failure] AssertionException: Expected to be equal to "{ "type" : "response.created", "response" : { "id" : "first", "id" : "resp_A" } }"
+but received "{ "type" : "response.created", "response" : {  "id" : "resp_A" } }"
+
+at Assert.That(PatchText(patch, raw, "response.created")).IsEqualTo(raw)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to "{ "type" : "response.created", "response" : { "id" : "first", "id" : "resp_A" } }"
+  but received "{ "type" : "response.created", "response" : {  "id" : "resp_A" } }"
+  
+  at Assert.That(PatchText(patch, raw, "response.created")).IsEqualTo(raw)
+    at Ghcp.CodecTests.ResponsesStreamIdentityTests.UnmutatedFrameKeepsExactBytesAndStillSeedsIdentity(CancellationToken ct) in Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w2\tests\Ghcp.CodecTests\ResponsesStreamIdentityTests.cs:147
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed DuplicateResponseIdUsesLastKeyForSeedAndRewrite (9ms)
+  [Test Failure] AssertionException: Expected to be 2
+but found 1
+
+at Assert.That(PropertyCount(first.RootElement.GetProperty("response"), "id")).IsEqualTo(2)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be 2
+  but found 1
+  
+  at Assert.That(PropertyCount(first.RootElement.GetProperty("response"), "id")).IsEqualTo(2)
+    at Ghcp.CodecTests.ResponsesStreamIdentityTests.DuplicateResponseIdUsesLastKeyForSeedAndRewrite(CancellationToken ct) in Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w2\tests\Ghcp.CodecTests\ResponsesStreamIdentityTests.cs:219
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) failed with 3 error(s) [+17/x3/?0] (1s 917ms)
 Exit code: 2
 
   In process file artifacts produced:
-    - Q:\repos\ghcp-wt\g0008\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
+    - Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w2\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
 
 Test run summary: Failed!
-  total: 14
-  failed: 1
-  succeeded: 13
+  total: 20
+  failed: 3
+  succeeded: 17
   skipped: 0
-  duration: 1s 151ms
+  duration: 3s 670ms
 Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes

@@ -1,43 +1,55 @@
-commit: 3264e855f6def132d7c558e5f138c6cc94ff8d99
-command: dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release -p:RestoreLockedMode=true -- --treenode-filter "/*/Ghcp.CodecTests/ResponsesStreamIdentityTests/*" --output detailed --show-test-results all
-restored: src/Ghcp/Features/CopilotResponsesWire/ResponsesStreamIdentityPatch.cs:70
-Running tests from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed OutputIndexSeedsAreIndependent (42ms)
-  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed ResponseIdAndItemIdMutateInOneFrame (43ms)
-  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed FrameWithoutEventNameDoesNotSeedItemId (38ms)
-  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed UnmutatedFrameReturnsNullFromPatchParsedAndKeepsBytes (38ms)
-  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed NonObjectAndInvalidJsonPassThroughRaw (38ms)
-  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed EmptyItemIdDoesNotSeedLaterNonEmptyDoes (43ms)
-  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed EmptyResponseIdDoesNotSeedButFirstNonEmptyDoes (42ms)
-  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed FirstResponseIdWinsAndLaterDriftIsRewritten (42ms)
-  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed PreSeedDeltaItemIdIsUntouchedAndDoesNotSeed (42ms)
-  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed AddedEventSeedsItemIdAndLaterDeltaDriftsToSeed (43ms)
-  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed DoneEventSeedsItemIdAndDoneDriftIsRewritten (42ms)
-  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed SequenceNumberAndOtherFieldsSurviveMutation (47ms)
-  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed ReAddedItemAtSeededIndexIsRewritten (42ms)
-  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed ItemIdWithoutSeedIsUntouchedAndDoesNotCreateSeed (42ms)
-  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) passed [+14/x0/?0] (877ms)
+commit: d9eb37e9640f6063aa9a0b81c932377fcc78fa72
+command: dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-restore -p:RestoreLockedMode=true -- --treenode-filter "/*/Ghcp.CodecTests/ResponsesStreamIdentityTests/*" --output detailed --show-test-results all
+restored: src/Ghcp/Features/CopilotResponsesWire/ResponsesStreamIdentityPatch.cs:71
+Running tests from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed DriftFoldsEscapedDuplicateNamesAcrossNestedArraysWithExactCommaSpans (62ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed EmptyItemIdDoesNotSeedLaterNonEmptyDoes (62ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed DoneEventSeedsItemIdAndDoneDriftIsRewritten (63ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NonObjectAndInvalidJsonPassThroughRaw (57ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed FrameWithoutEventNameDoesNotSeedItemId (57ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ItemIdWithoutSeedIsUntouchedAndDoesNotCreateSeed (63ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed DuplicateResponseIdUsesLastKeyForSeedAndRewrite (62ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed EmptyResponseIdDoesNotSeedButFirstNonEmptyDoes (62ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed SequenceNumberAndOtherFieldsSurviveMutation (64ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed UnmutatedFrameKeepsExactBytesAndStillSeedsIdentity (62ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed DuplicateItemIdAndItemObjectIdUseLastKeyForRewrite (62ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ModifiedFrameFoldsAllDuplicateKeysWithLastKeyWins (63ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed DriftFoldsEarlyAndLateDuplicatesInWideObject (29ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ReAddedItemAtSeededIndexIsRewritten (63ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed AddedEventSeedsItemIdAndLaterDeltaDriftsToSeed (64ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed DuplicateOutputIndexUsesLastKey (63ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ResponseIdAndItemIdMutateInOneFrame (29ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed FirstResponseIdWinsAndLaterDriftIsRewritten (62ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed OutputIndexSeedsAreIndependent (63ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed PreSeedDeltaItemIdIsUntouchedAndDoesNotSeed (28ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) passed [+20/x0/?0] (1s 447ms)
 
   In process file artifacts produced:
-    - Q:\repos\ghcp-wt\g0008\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
+    - Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
 
 Test run summary: Passed!
-  total: 14
+  total: 20
   failed: 0
-  succeeded: 14
+  succeeded: 20
   skipped: 0
-  duration: 1s 174ms
+  duration: 2s 707ms

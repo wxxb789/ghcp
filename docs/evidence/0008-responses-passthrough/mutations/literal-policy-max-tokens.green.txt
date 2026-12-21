@@ -1,19 +1,19 @@
-commit: 0f7ae23499a6d5b0850d44c5408bcd87ad3202fb
-command: dotnet test tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release -p:RestoreLockedMode=true -- --treenode-filter "/*/Ghcp.HostTests/LiteralPolicyTests/*" --output detailed --show-test-results all
-restored: src/Ghcp/Features/CopilotResponsesWire/CopilotResponsesPatchPlan.cs:23
-Running tests from Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
-passed PlantedAssemblyFiresBothRules (110ms)
-  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
-passed GhcpAssemblyHasNoForbiddenLiterals (106ms)
-  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
-Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) passed [+2/x0/?0] (942ms)
+commit: d9eb37e9640f6063aa9a0b81c932377fcc78fa72
+command: dotnet test tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release --no-restore -p:RestoreLockedMode=true -- --treenode-filter "/*/Ghcp.HostTests/LiteralPolicyTests/*" --output detailed --show-test-results all
+restored: src/Ghcp/Features/CopilotResponsesWire/CopilotResponsesPatchPlan.cs:28
+Running tests from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w3\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed PlantedAssemblyFiresBothRules (116ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w3\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed GhcpAssemblyHasNoForbiddenLiterals (116ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w3\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w3\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) passed [+2/x0/?0] (979ms)
 
   In process file artifacts produced:
-    - Q:\repos\ghcp-wt\g0008\TestResults\Ghcp.HostTests-windows-net11.0-report.html
+    - Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w3\TestResults\Ghcp.HostTests-windows-net11.0-report.html
 
 Test run summary: Passed!
   total: 2
   failed: 0
   succeeded: 2
   skipped: 0
-  duration: 1s 558ms
+  duration: 2s 743ms

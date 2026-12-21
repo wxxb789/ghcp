@@ -1,6 +1,6 @@
 # 0008 - Responses passthrough: ingest validation, unconditional shaping, stream identity, terminal observation, resources, built-in tools
 
-Status: Ready
+Status: Done (PR #20)
 Prerequisites: 0005 merged (`a7a9701`). Functionally independent of 0006/0007, but it **reuses 0006's terminal error
 mapping, unknown-route fallback, `SseFieldRule`, the `ModelProfile`/`CopilotModelQuirks` types and the engine dispatch
 extraction**, so it is authored on top of 0006 (see "Stacking"): branch from `main` once PR #16 (0006) has merged; if
@@ -307,9 +307,9 @@ the post-op `input`. `copilot-vision-request` from the scan. No `X-Interaction-T
   **with** `id:`), one `data:` line per original line (delta `responses-sse-multiline`, the 0006 Q3 choice).
 - **`ResponsesStreamIdentityPatch`** (the one stateful frame producer): per-stream `FrameFacts` = first response id +
   `output_index -> item id` map, seeded from the **SSE event name** as pinned (design edit: canonical-ir.md said
-  structure only). It applies `SetAtPath response.id` / `item.id` / `item_id` on the borrowed frame; an untouched frame
-  is copied as raw bytes; a mutated frame is written by the rewriter (whitespace/number lexemes may differ from
-  ghc-proxy's `JSON.stringify`, covered by `responses-response-bytes`).
+  structure only). It applies identity replacements and superseded duplicate-member deletions from the shared
+  frame scan without another parse. An untouched frame retains its bytes; on ID drift the writer keeps the winning
+  values and preserves unaffected spans (serialization differences from ghc-proxy are covered by `responses-response-bytes`).
 - **`ResponsesTerminalObserver`** shares the frame parse and sets `PatchOutcome.Terminal` to `None`,
   `ResponseFailed` or `ResponseStreamEof`; client abort leaves `None`. `RequestActivity` wiring stays 0016.
 - `stream:true` + JSON -> 200 empty, no `Content-Type`; `stream:false` + SSE -> 500; mid-stream failure ends without

@@ -1,34 +1,46 @@
-commit: 3264e855f6def132d7c558e5f138c6cc94ff8d99
-command: dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release -p:RestoreLockedMode=true -- --treenode-filter "/*/Ghcp.CodecTests/ResponsesToolNormalizeTests/*" --output detailed --show-test-results all
+commit: d9eb37e9640f6063aa9a0b81c932377fcc78fa72
+command: dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-restore -p:RestoreLockedMode=true -- --treenode-filter "/*/Ghcp.CodecTests/ResponsesToolNormalizeTests/*" --output detailed --show-test-results all
 mutation: src/Ghcp/Kernel/JsonRewrite/JsonRewriteResponsesProducers.cs:53
 -         if (applyPatchEnabled && type == "custom" && GetString(node, "name") == "apply_patch")
 +         if (applyPatchEnabled && type == "custom" && GetString(node, "name") == "different")
-Running tests from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed ApplyPatchShimOffLeavesCustomToolUntouched (137ms)
-  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed ScopedContainersKeepMemberNamesAndDoNotDescendEnumConst (139ms)
-  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed UnchangedFunctionToolAddsNoToolOp (137ms)
-  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed OtherCustomAndBuiltInToolsPassUntouched (144ms)
-  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed PropertiesNamedTitleAndIdAreKeptWithInnerValuesStripped (139ms)
-  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed OtherKeysDescendAsSchemasAndArraysRecurse (140ms)
-  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed AllThirteenAnnotationsRemovedRecursively (139ms)
-  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed StrictNullIsOmittedAndTrueFalseAbsentKept (139ms)
-  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed ParametersNullStaysNullAndProducesNoOp (144ms)
-  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed StreamingAndDomPathsProduceCanonicalEqualToolOutput (148ms)
-  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed FunctionToolWithStrictTrueAndChangedParametersKeepsStrict (139ms)
-  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed MultipleToolsNormalizeInOrderAndCountEachEffectClass (137ms)
-  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-failed ApplyPatchShimOnReplacesCustomToolExactly (161ms)
+Running tests from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed OtherCustomAndBuiltInToolsPassUntouched (288ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed OtherKeysDescendAsSchemasAndArraysRecurse (290ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed FunctionToolWithStrictTrueAndChangedParametersKeepsStrict (290ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ApplyPatchShimOffLeavesCustomToolUntouched (290ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed PropertiesNamedTitleAndIdAreKeptWithInnerValuesStripped (290ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed UnchangedFunctionToolAddsNoToolOp (279ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ParametersNullStaysNullAndProducesNoOp (294ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed StrictNullIsOmittedAndTrueFalseAbsentKept (289ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed StreamingAndDomPathsProduceCanonicalEqualToolOutput (299ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed MultipleToolsNormalizeInOrderAndCountEachEffectClass (279ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed AllThirteenAnnotationsRemovedRecursively (290ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ScopedContainersKeepMemberNamesAndDoNotDescendEnumConst (290ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+failed ApplyPatchToolChoiceStaysCustomWhileToolBecomesFunction (324ms)
+  [Test Failure] AssertionException: Expected to be equal to "function"
+but received "custom"
+
+at Assert.That(document.RootElement.GetProperty("tools")[0].GetProperty("type").GetString()).IsEqualTo("function")
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to "function"
+  but received "custom"
+  
+  at Assert.That(document.RootElement.GetProperty("tools")[0].GetProperty("type").GetString()).IsEqualTo("function")
+    at Ghcp.CodecTests.ResponsesToolNormalizeTests.ApplyPatchToolChoiceStaysCustomWhileToolBecomesFunction(CancellationToken ct) in Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.CodecTests\ResponsesToolNormalizeTests.cs:169
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed ApplyPatchShimOnReplacesCustomToolExactly (331ms)
   [Test Failure] AssertionException: Expected to be equal to "{"type":"function","name":"apply_patch","description":"Use the `apply_patch` tool to edit files","p…"
 but received "{"type":"custom","name":"apply_patch","description":"old","format":{"type":"grammar","syntax":"lark…" which differs at index 9:
              ↓
@@ -37,7 +49,7 @@ but received "{"type":"custom","name":"apply_patch","description":"old","format"
              ↑
 
 at Assert.That(tool.GetRawText()).IsEqualTo("""{"type":"function","name":"apply_patch","description":"Use the `apply_patch` tool to edit files","parameters":{"type":"object","properties":{"input":{"type":"string","description":"The entire contents of the apply_patch command"}},"required":["input"]},"strict":false}""")
-  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
   TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to "{"type":"function","name":"apply_patch","description":"Use the `apply_patch` tool to edit files","p…"
   but received "{"type":"custom","name":"apply_patch","description":"old","format":{"type":"grammar","syntax":"lark…" which differs at index 9:
                ↓
@@ -46,30 +58,30 @@ at Assert.That(tool.GetRawText()).IsEqualTo("""{"type":"function","name":"apply_
                ↑
   
   at Assert.That(tool.GetRawText()).IsEqualTo("""{"type":"function","name":"apply_patch","description":"Use the `apply_patch` tool to edit files","parameters":{"type":"object","properties":{"input":{"type":"string","description":"The entire contents of the apply_patch command"}},"required":["input"]},"strict":false}""")
-    at Ghcp.CodecTests.ResponsesToolNormalizeTests.ApplyPatchShimOnReplacesCustomToolExactly(CancellationToken ct) in Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\ResponsesToolNormalizeTests.cs:130
+    at Ghcp.CodecTests.ResponsesToolNormalizeTests.ApplyPatchShimOnReplacesCustomToolExactly(CancellationToken ct) in Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.CodecTests\ResponsesToolNormalizeTests.cs:130
        --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
-failed ApplyPatchToolChoiceStaysCustomWhileToolBecomesFunction (161ms)
+failed ToolNormalizationOpCountIsConstantAndBothEnginesPreserveToolIndices (411ms)
   [Test Failure] AssertionException: Expected to be equal to "function"
 but received "custom"
 
-at Assert.That(document.RootElement.GetProperty("tools")[0].GetProperty("type").GetString()).IsEqualTo("function")
-  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+at Assert.That(tools[toolCount - 3].GetProperty("type").GetString()).IsEqualTo("function")
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
   TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to "function"
   but received "custom"
   
-  at Assert.That(document.RootElement.GetProperty("tools")[0].GetProperty("type").GetString()).IsEqualTo("function")
-    at Ghcp.CodecTests.ResponsesToolNormalizeTests.ApplyPatchToolChoiceStaysCustomWhileToolBecomesFunction(CancellationToken ct) in Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\ResponsesToolNormalizeTests.cs:169
+  at Assert.That(tools[toolCount - 3].GetProperty("type").GetString()).IsEqualTo("function")
+    at Ghcp.CodecTests.ResponsesToolNormalizeTests.ToolNormalizationOpCountIsConstantAndBothEnginesPreserveToolIndices(CancellationToken ct) in Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.CodecTests\ResponsesToolNormalizeTests.cs:260
        --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
-Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) failed with 2 error(s) [+12/x2/?0] (976ms)
+Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) failed with 3 error(s) [+12/x3/?0] (2s 439ms)
 Exit code: 2
 
   In process file artifacts produced:
-    - Q:\repos\ghcp-wt\g0008\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
+    - Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
 
 Test run summary: Failed!
-  total: 14
-  failed: 2
+  total: 15
+  failed: 3
   succeeded: 12
   skipped: 0
-  duration: 1s 262ms
+  duration: 4s 786ms
 Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes

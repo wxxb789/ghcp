@@ -1,7 +1,7 @@
-commit: 3264e855f6def132d7c558e5f138c6cc94ff8d99
-command: dotnet test tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release -p:RestoreLockedMode=true -- --treenode-filter "/*/Ghcp.HostTests/ResponsesParityResponseTests/*" --output detailed --show-test-results all
+commit: d9eb37e9640f6063aa9a0b81c932377fcc78fa72
+command: dotnet test tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release --no-restore -p:RestoreLockedMode=true -- --treenode-filter "/*/Ghcp.HostTests/ResponsesParityResponseTests/*" --output detailed --show-test-results all
 restored: src/Ghcp/Features/GenerativePipeline/GenerativePipelineRunner.Responses.cs:80
-Running tests from Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+Running tests from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
 Shutting down gracefully...
 Shutting down gracefully...
 Shutting down gracefully...
@@ -20,116 +20,146 @@ Shutting down gracefully...
 Shutting down gracefully...
 Shutting down gracefully...
 Shutting down gracefully...
-Shutting down gracefully...
-passed Upstream404MessageAndCodePasses (567ms)
-  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed StreamTrueWithJsonBodyReturns200EmptyWithoutContentType (619ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
   Standard output
     Shutting down gracefully...
     
   Error output
-passed UnauthorizedIsReplayedOnce (567ms)
-  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+Shutting down gracefully...
+passed MalformedDuplicateKeysAndContentTypeRules (800ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
   Standard output
     Shutting down gracefully...
     
   Error output
-passed UpstreamEmptyBodyUsesCreateDefault (567ms)
-  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed TimeoutMapsTo504 (1s 069ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
   Standard output
-    Shutting down gracefully...
-    
-  Error output
-passed NonStream201Becomes200WithVerbatimBytes (567ms)
-  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
-  Standard output
-    Shutting down gracefully...
-    
-  Error output
-passed ConnectionFailureMapsTo500 (567ms)
-  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
-  Standard output
-    Shutting down gracefully...
-    
-  Error output
-passed MidStreamUpstreamFailureEndsWithoutErrorEvent (567ms)
-  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
-  Standard output
-    Shutting down gracefully...
-    
-  Error output
-passed StreamFramingEdgesAndIdentityStabilization (578ms)
-  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
-  Standard output
-    Shutting down gracefully...
-    
-  Error output
-passed MalformedDuplicateKeysAndContentTypeRules (567ms)
-  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
-  Standard output
-    Shutting down gracefully...
-    
-  Error output
-passed CreateRouteMatrixAndTrailingSlash (567ms)
-  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
-  Standard output
-    Shutting down gracefully...
-    
-  Error output
-passed UpstreamTextBodyIsTrimmedIntoMessage (567ms)
-  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
-  Standard output
-    Shutting down gracefully...
-    
-  Error output
-passed UpstreamStructured400PassesUnchangedWithRetryAfter (567ms)
-  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
-  Standard output
-    Shutting down gracefully...
-    
-  Error output
-passed StreamTrueWithJsonBodyReturns200EmptyWithoutContentType (567ms)
-  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
-  Standard output
-    Shutting down gracefully...
-    
-  Error output
-passed TimeoutMapsTo504 (567ms)
-  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
-  Standard output
-    Shutting down gracefully...
-    
-  Error output
-passed NonStreamFailedAndErrorBodiesStay200 (585ms)
-  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
-  Standard output
-    Shutting down gracefully...
-    Shutting down gracefully...
-    
-  Error output
-passed Upstream429And529MapTypesAndCallOnce (586ms)
-  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
-  Standard output
-    Shutting down gracefully...
     Shutting down gracefully...
     
   Error output
 Shutting down gracefully...
-passed NonStreamNonJsonAndSseBodiesReturn500 (616ms)
-  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed UpstreamTextBodyIsTrimmedIntoMessage (1s 035ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+Shutting down gracefully...
+Shutting down gracefully...
+passed ClientCancellationBeforeFinalEofKeepsTerminalNone (807ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed MidStreamUpstreamFailureOutcomeIsNoneWithStreamFailedEffect (805ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+Shutting down gracefully...
+passed NonStream201Becomes200WithVerbatimBytes (1s 077ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+Shutting down gracefully...
+passed Upstream404MessageAndCodePasses (881ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed MidStreamUpstreamFailureEndsWithoutErrorEvent (568ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed NormalStreamEndOutcomeIsResponseStreamEof (823ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed UnauthorizedIsReplayedOnce (1s 104ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+Shutting down gracefully...
+passed UpstreamEmptyBodyUsesCreateDefault (964ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed ConnectionFailureMapsTo500 (1s 117ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed CreateRouteMatrixAndTrailingSlash (892ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed UpstreamStructured400PassesUnchangedWithRetryAfter (936ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed NonStreamFailedAndErrorBodiesStay200 (1s 217ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    Shutting down gracefully...
+    
+  Error output
+passed NonStreamNonJsonAndSseBodiesReturn500 (1s 385ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
   Standard output
     Shutting down gracefully...
     Shutting down gracefully...
     Shutting down gracefully...
     
   Error output
-Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) passed [+16/x0/?0] (1s 281ms)
+passed DownstreamFlushCompletionAndCancelStopUpstreamRead (1s 385ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    Shutting down gracefully...
+    
+  Error output
+passed StreamFramingEdgesAndIdentityStabilization (937ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed Upstream429And529MapTypesAndCallOnce (1s 493ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    Shutting down gracefully...
+    
+  Error output
+Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) passed [+20/x0/?0] (4s 469ms)
 
   In process file artifacts produced:
-    - Q:\repos\ghcp-wt\g0008\TestResults\Ghcp.HostTests-windows-net11.0-report.html
+    - Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\TestResults\Ghcp.HostTests-windows-net11.0-report.html
 
 Test run summary: Passed!
-  total: 16
+  total: 20
   failed: 0
-  succeeded: 16
+  succeeded: 20
   skipped: 0
-  duration: 1s 720ms
+  duration: 6s 676ms

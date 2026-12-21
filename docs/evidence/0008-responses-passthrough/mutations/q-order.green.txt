@@ -1,45 +1,53 @@
-commit: 3264e855f6def132d7c558e5f138c6cc94ff8d99
-command: dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release -p:RestoreLockedMode=true -- --treenode-filter "/*/Ghcp.CodecTests/ResponsesResourceQueryTests/*" --output detailed --show-test-results all
-restored: src/Ghcp/Features/ResponsesResources/ResponsesResourceQuery.cs:145
-Running tests from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed InputItemsRebuildsIncludeAfterLimitOrder (37ms)
-  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed RetrieveUnknownParamsDropAndFirstDuplicateScalarWins (43ms)
-  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed RetrieveValidationOrderStartingAfterThenObfuscationThenStream (37ms)
-  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed RetrieveStartingAfterRejectsNegativeFractionAndText (37ms)
-  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed FormEncodeMatchesUrlSearchParams (37ms)
-  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed RetrieveBooleanFlagsValidateAndStreamTrueHasCode (38ms)
-  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed InputItemsEmptyAfterAndIncludePreservedInOutput (37ms)
-  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed EncodeComponentMatchesJsEncodeUriComponent (37ms)
-  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed DecodeComponentHandlesPlusAndPercentBytes (37ms)
-  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed RetrieveStartingAfterUsesJsNumberRules (36ms)
-  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed QueryStringLeadingQuestionMarkAndEmptyValues (37ms)
-  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed InputItemsLimitRejectsOutOfRangeAndNonInteger (38ms)
-  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed InputItemsOrderAcceptsOnlyAscOrDesc (37ms)
-  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed InputItemsLimitBoundsAreAccepted (36ms)
-  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed RetrieveIncludeSplitsTrimsDropsEmptyAndRebuildsInOrder (37ms)
-  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) passed [+15/x0/?0] (880ms)
+commit: d9eb37e9640f6063aa9a0b81c932377fcc78fa72
+command: dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-restore -p:RestoreLockedMode=true -- --treenode-filter "/*/Ghcp.CodecTests/ResponsesResourceQueryTests/*" --output detailed --show-test-results all
+restored: src/Ghcp/Features/ResponsesResources/ResponsesResourceQuery.cs:147
+Running tests from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RetrieveUnknownParamsDropAndFirstDuplicateScalarWins (27ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RetrieveStartingAfterUsesJsNumberRules (195ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed InputItemsEmptyAfterAndIncludePreservedInOutput (194ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RetrieveBooleanFlagsValidateAndStreamTrueHasCode (176ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed DecodePathSegmentIsStrictPercentAndUtf8 (28ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed FormatJsNumberMatchesNumberPrototypeToString (188ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed QueryStringLeadingQuestionMarkAndEmptyValues (195ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RetrieveStartingAfterNonDecimalRoundsOnceToNearestEven (195ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed FormEncodeMatchesUrlSearchParams (18ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed InputItemsLimitRejectsOutOfRangeAndNonInteger (70ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RetrieveValidationOrderStartingAfterThenObfuscationThenStream (196ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed DecodeComponentHandlesPlusAndPercentBytes (1ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RetrieveStartingAfterRejectsNegativeFractionAndText (232ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NumericParamsRejectNulAndHugeRadixShortCircuits (220ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed InputItemsOrderAcceptsOnlyAscOrDesc (188ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RetrieveIncludeSplitsTrimsDropsEmptyAndRebuildsInOrder (189ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed InputItemsLimitBoundsAreAccepted (145ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed InputItemsRebuildsIncludeAfterLimitOrder (65ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed EncodeComponentMatchesJsEncodeUriComponent (29ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) passed [+19/x0/?0] (4s 455ms)
 
   In process file artifacts produced:
-    - Q:\repos\ghcp-wt\g0008\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
+    - Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w1\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
 
 Test run summary: Passed!
-  total: 15
+  total: 19
   failed: 0
-  succeeded: 15
+  succeeded: 19
   skipped: 0
-  duration: 1s 184ms
+  duration: 6s 973ms

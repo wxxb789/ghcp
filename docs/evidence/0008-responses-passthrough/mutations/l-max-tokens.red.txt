@@ -1,60 +1,60 @@
-commit: 3264e855f6def132d7c558e5f138c6cc94ff8d99
-command: dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release -p:RestoreLockedMode=true -- --treenode-filter "/*/Ghcp.CodecTests/ResponsesLegacyUpgradeTests/*" --output detailed --show-test-results all
-mutation: src/Ghcp/Features/OpenAiResponsesProtocol/OpenAiResponsesRequestScanner.cs:148
+commit: d9eb37e9640f6063aa9a0b81c932377fcc78fa72
+command: dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-restore -p:RestoreLockedMode=true -- --treenode-filter "/*/Ghcp.CodecTests/ResponsesLegacyUpgradeTests/*" --output detailed --show-test-results all
+mutation: src/Ghcp/Features/OpenAiResponsesProtocol/OpenAiResponsesRequestScanner.cs:175
 -         bool promptNonNull = root.FindProperty("prompt") is { Kind: not JsonRewriteNodeKind.Null };
 +         bool promptNonNull = root.FindProperty("max_tokens") is { Kind: not JsonRewriteNodeKind.Null };
-Running tests from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed InputTokensPlanAppliesLegacyOpsMarkerStoreOnly (92ms)
-  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed McpConnectorIdNullIsAlsoRejected (118ms)
-  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed McpConnectorIdIsRejectedWithToolPathParam (118ms)
-  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed NullCurrentSummaryDoesNotWin (123ms)
-  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed CurrentSummaryWinsAndLegacyIsRemoved (123ms)
-  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed GenerateSummaryAloneUpgradesToSummary (122ms)
-  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed NullPromptIsRemovedWithoutRejectionOrEffect (123ms)
-  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed PromptCacheRetentionIsDroppedAndCounted (124ms)
-  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed McpWithServerUrlIsForwardedUntouched (130ms)
-  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed NullGenerateSummaryUpgradesToNullSummary (132ms)
-  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-failed NonNullPromptIsRejectedWith400BeforeDispatch (138ms)
+Running tests from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed McpConnectorIdIsRejectedWithToolPathParam (177ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed McpConnectorIdNullIsAlsoRejected (178ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed InputTokensPlanAppliesLegacyOpsMarkerStoreOnly (151ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed GenerateSummaryAloneUpgradesToSummary (183ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NullCurrentSummaryDoesNotWin (183ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NullPromptIsRemovedWithoutRejectionOrEffect (184ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed CurrentSummaryWinsAndLegacyIsRemoved (184ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed PromptCacheRetentionIsDroppedAndCounted (185ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed McpWithServerUrlIsForwardedUntouched (194ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NullGenerateSummaryUpgradesToNullSummary (195ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+failed NonNullPromptIsRejectedWith400BeforeDispatch (204ms)
   [Test Failure] AssertionException: Expected to not be null
 but received null
 
 at Assert.That(caught).IsNotNull()
-  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
   TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to not be null
   but received null
   
   at Assert.That(caught).IsNotNull()
-    at Ghcp.CodecTests.ResponsesLegacyUpgradeTests.NonNullPromptIsRejectedWith400BeforeDispatch(CancellationToken ct) in Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\ResponsesLegacyUpgradeTests.cs:94
+    at Ghcp.CodecTests.ResponsesLegacyUpgradeTests.NonNullPromptIsRejectedWith400BeforeDispatch(CancellationToken ct) in Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.CodecTests\ResponsesLegacyUpgradeTests.cs:94
        --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
-failed MaxTokensIsForwardedAsUnknownKeyNotRenamed (139ms)
+failed MaxTokensIsForwardedAsUnknownKeyNotRenamed (205ms)
   [Test Failure] ProxyErrorException: The prompt field is not supported by the Responses API.
-  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
   TUnit.Engine.Exceptions.TestFailedException: [Test Failure] ProxyErrorException: The prompt field is not supported by the Responses API.
-    at Ghcp.Features.CopilotResponsesWire.CopilotResponsesPatchPlan.AddLegacyOps(OpenAiResponsesRequestFacts facts, List`1 ops, Action`1 addEffect) in Q:\repos\ghcp-wt\g0008\src\Ghcp\Features\CopilotResponsesWire\CopilotResponsesPatchPlan.cs:212
-    at Ghcp.Features.CopilotResponsesWire.CopilotResponsesPatchPlan.Build(OpenAiResponsesRequestFacts facts, ModelResolutionResult resolution, ModelProfile profile, CopilotRequestContext clientContext) in Q:\repos\ghcp-wt\g0008\src\Ghcp\Features\CopilotResponsesWire\CopilotResponsesPatchPlan.cs:63
-    at Ghcp.CodecTests.ResponsesTestKit.RewriteCreateAsync(String body, String model, Boolean applyPatch, IHeaderDictionary headers, CancellationToken ct, String catalogJson) in Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\ResponsesTestKit.cs:82
-    at Ghcp.CodecTests.ResponsesLegacyUpgradeTests.MaxTokensIsForwardedAsUnknownKeyNotRenamed(CancellationToken ct) in Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\ResponsesLegacyUpgradeTests.cs:168
+    at Ghcp.Features.CopilotResponsesWire.CopilotResponsesPatchPlan.AddLegacyOps(OpenAiResponsesRequestFacts facts, List`1 ops, Action`1 addEffect) in Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\src\Ghcp\Features\CopilotResponsesWire\CopilotResponsesPatchPlan.cs:217
+    at Ghcp.Features.CopilotResponsesWire.CopilotResponsesPatchPlan.Build(OpenAiResponsesRequestFacts facts, ModelResolutionResult resolution, ModelProfile profile, CopilotRequestContext clientContext) in Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\src\Ghcp\Features\CopilotResponsesWire\CopilotResponsesPatchPlan.cs:68
+    at Ghcp.CodecTests.ResponsesTestKit.RewriteCreateAsync(String body, String model, Boolean applyPatch, IHeaderDictionary headers, CancellationToken ct, String catalogJson) in Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.CodecTests\ResponsesTestKit.cs:82
+    at Ghcp.CodecTests.ResponsesLegacyUpgradeTests.MaxTokensIsForwardedAsUnknownKeyNotRenamed(CancellationToken ct) in Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.CodecTests\ResponsesLegacyUpgradeTests.cs:168
        --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
-Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) failed with 2 error(s) [+10/x2/?0] (941ms)
+Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) failed with 2 error(s) [+10/x2/?0] (1s 539ms)
 Exit code: 2
 
   In process file artifacts produced:
-    - Q:\repos\ghcp-wt\g0008\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
+    - Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
 
 Test run summary: Failed!
   total: 12
   failed: 2
   succeeded: 10
   skipped: 0
-  duration: 1s 224ms
+  duration: 3s 037ms
 Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes

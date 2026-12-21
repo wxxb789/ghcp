@@ -1,9 +1,11 @@
-commit: ec59c9483b954d2e37f42d566a8b79e1ff3eaab9
-command: dotnet test tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release -p:RestoreLockedMode=true -- --treenode-filter "/*/Ghcp.HostTests/ResponsesParityTests/*" --output detailed --show-test-results all
+commit: d3a7e760572044ffc9070ce94b651acf4b998e2b
+command: dotnet test tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release --no-restore -p:RestoreLockedMode=true -- --treenode-filter "/*/Ghcp.HostTests/ResponsesParityTests/*" --output detailed --show-test-results all
 mutation: src/Ghcp/Features/ResponsesResources/ResponsesResourcesHandler.cs:54
 -             ReadOnlyMemory<byte> bodyWithoutBom = facts.HadBom ? body.AsMemory(3) : body;
 +             ReadOnlyMemory<byte> bodyWithoutBom = body;
-Running tests from Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+Running tests from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-x7ksa57u\w1\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed SseComparisonRejectsMissingTrailingBlankLine (32ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-x7ksa57u\w1\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
 Shutting down gracefully...
 Shutting down gracefully...
 Shutting down gracefully...
@@ -17,133 +19,147 @@ Shutting down gracefully...
 Shutting down gracefully...
 Shutting down gracefully...
 Shutting down gracefully...
-Shutting down gracefully...
-Shutting down gracefully...
-passed LegacyFieldsUpgradedAndDroppedOnHost (645ms)
-  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed BomIsStrippedBeforeUpstreamDispatchOnCreate (1s 024ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-x7ksa57u\w1\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed ConfigApplyPatchOffForwardsCustomToolUnchanged (1s 177ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-x7ksa57u\w1\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed VisionHeaderOnlyForInputImagesNotToolOutputs (1s 094ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-x7ksa57u\w1\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
   Standard output
     Shutting down gracefully...
     
   Error output
 Shutting down gracefully...
-passed InitiatorResolutionTable (646ms)
-  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+Shutting down gracefully...
+Shutting down gracefully...
+passed DashDotModelAndReqshapeShapingOnHost (1s 185ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-x7ksa57u\w1\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
   Standard output
     Shutting down gracefully...
     
   Error output
-passed LegacyPromptAndConnectorIdRejectedBeforeDispatch (645ms)
-  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
-  Standard output
-    Shutting down gracefully...
-    
-  Error output
-passed MarkerSetsSubagentHeadersEvenWithConversationUser (645ms)
-  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed LegacyPromptAndConnectorIdRejectedBeforeDispatch (1s 200ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-x7ksa57u\w1\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
   Standard output
     Shutting down gracefully...
     
   Error output
 Shutting down gracefully...
-passed HeaderOverridesContextHeadersAndForbiddenHeaders (645ms)
-  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed LegacyFieldsUpgradedAndDroppedOnHost (1s 183ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-x7ksa57u\w1\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
   Standard output
     Shutting down gracefully...
     
   Error output
-passed ConfigApplyPatchDefaultShimsCustomTool (645ms)
-  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed NoDefaultInteractionHeadersAndConversationUserOverride (1s 102ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-x7ksa57u\w1\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
   Standard output
     Shutting down gracefully...
     
   Error output
-passed DashDotModelAndReqshapeShapingOnHost (645ms)
-  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+Shutting down gracefully...
+Shutting down gracefully...
+passed MarkerSetsSubagentHeadersEvenWithConversationUser (730ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-x7ksa57u\w1\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
   Standard output
     Shutting down gracefully...
     
   Error output
-passed UnknownAndEndpointUnsupportedModelsReturn400 (645ms)
-  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed RemoteImageRejectionWinsOverUnknownModel (1s 193ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-x7ksa57u\w1\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
   Standard output
     Shutting down gracefully...
     
   Error output
-passed RemoteImageRejectionWinsOverUnknownModel (645ms)
-  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed ConfigApplyPatchDefaultShimsCustomTool (1s 212ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-x7ksa57u\w1\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
   Standard output
     Shutting down gracefully...
     
   Error output
-passed S7FirstFrameArrivesBeforeUpstreamFinishes (656ms)
-  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed UnknownAndEndpointUnsupportedModelsReturn400 (1s 332ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-x7ksa57u\w1\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
   Standard output
     Shutting down gracefully...
     
   Error output
-passed BomIsStrippedBeforeUpstreamDispatchOnCreate (645ms)
-  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed MarkerHeaderValuesWithControlCharactersAreRejectedBeforeDispatch (1s 269ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-x7ksa57u\w1\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
   Standard output
     Shutting down gracefully...
     
   Error output
-passed NoDefaultInteractionHeadersAndConversationUserOverride (645ms)
-  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed InitiatorResolutionTable (1s 239ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-x7ksa57u\w1\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
   Standard output
     Shutting down gracefully...
     
   Error output
-passed VisionHeaderOnlyForInputImagesNotToolOutputs (645ms)
-  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed HeaderOverridesContextHeadersAndForbiddenHeaders (1s 121ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-x7ksa57u\w1\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
   Standard output
     Shutting down gracefully...
     
   Error output
-passed ConfigApplyPatchOffForwardsCustomToolUnchanged (645ms)
-  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed S7RunnerOutcomeReportsPassthroughPatchedTier (1s 174ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-x7ksa57u\w1\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
   Standard output
     Shutting down gracefully...
     
   Error output
-passed MockResponsesRoutesServeAndCapture (677ms)
-  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed S7FirstFrameArrivesBeforeUpstreamFinishes (810ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-x7ksa57u\w1\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
   Standard output
     Shutting down gracefully...
     
   Error output
-passed S7StreamMatchesOracleAndUpstreamCapture (682ms)
-  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
-  Standard output
-    Shutting down gracefully...
-    
-  Error output
-failed BomIsStrippedBeforeUpstreamDispatchOnInputTokens (676ms)
+failed BomIsStrippedBeforeUpstreamDispatchOnInputTokens (1s 179ms)
   [Test Failure] AssertionException: Expected to be false, because upstream body must not carry the UTF-8 BOM
 but found True
 
 at Assert.That(hasBom).IsFalse().Because("upstream body must not carry the UTF-8 BOM")
-  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-x7ksa57u\w1\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
   TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be false, because upstream body must not carry the UTF-8 BOM
   but found True
   
   at Assert.That(hasBom).IsFalse().Because("upstream body must not carry the UTF-8 BOM")
-    at Ghcp.HostTests.ResponsesParityTests.BomIsStrippedBeforeUpstreamDispatchOnInputTokens(CancellationToken ct) in Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\ResponsesParityTests.cs:577
-    at Ghcp.HostTests.ResponsesParityTests.BomIsStrippedBeforeUpstreamDispatchOnInputTokens(CancellationToken ct) in Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\ResponsesParityTests.cs:581
+    at Ghcp.HostTests.ResponsesParityTests.BomIsStrippedBeforeUpstreamDispatchOnInputTokens(CancellationToken ct) in Q:\.tools\.temp\tmp.zWFT9tilEd\m8-x7ksa57u\w1\tests\Ghcp.HostTests\ResponsesParityTests.cs:676
+    at Ghcp.HostTests.ResponsesParityTests.BomIsStrippedBeforeUpstreamDispatchOnInputTokens(CancellationToken ct) in Q:\.tools\.temp\tmp.zWFT9tilEd\m8-x7ksa57u\w1\tests\Ghcp.HostTests\ResponsesParityTests.cs:680
        --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
   Standard output
     Shutting down gracefully...
     
   Error output
-Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) failed with 1 error(s) [+16/x1/?0] (1s 429ms)
+passed MockResponsesRoutesServeAndCapture (1s 288ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-x7ksa57u\w1\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed S7StreamMatchesOracleAndUpstreamCapture (1s 462ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-x7ksa57u\w1\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+Q:\.tools\.temp\tmp.zWFT9tilEd\m8-x7ksa57u\w1\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) failed with 1 error(s) [+19/x1/?0] (3s 354ms)
 Exit code: 2
 
   In process file artifacts produced:
-    - Q:\repos\ghcp-wt\g0008\TestResults\Ghcp.HostTests-windows-net11.0-report.html
+    - Q:\.tools\.temp\tmp.zWFT9tilEd\m8-x7ksa57u\w1\TestResults\Ghcp.HostTests-windows-net11.0-report.html
 
 Test run summary: Failed!
-  total: 17
+  total: 20
   failed: 1
-  succeeded: 16
+  succeeded: 19
   skipped: 0
-  duration: 1s 817ms
+  duration: 4s 704ms
 Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes

@@ -170,7 +170,7 @@ accepted; `Provisional` goals are refined against earlier results before activat
 | [0006](../goals/0006-messages-native-passthrough.md) | Native Messages, error dialects | Done (PR pending) | 0005 |
 | 0006c (version adoption; Goal 0006 Activation note Q1; goal not yet written) | Adopt `anthropic-version` 2026-10-21 after probes P-M/P-V and add the three request-side changes | Provisional | 0006 |
 | [0007](../goals/0007-canonical-ir-chat-translation.md) | Canonical IR: Messages <-> Chat, wire selection, field corpus, count_tokens | Provisional | 0006 |
-| [0008](../goals/0008-responses-passthrough.md) | Responses passthrough, resources, request shaping, built-in tools | Ready | 0005 |
+| [0008](../goals/0008-responses-passthrough.md) | Responses passthrough, resources, request shaping, built-in tools | Done (PR #20) | 0005 |
 | [0009](../goals/0009-messages-responses-translation.md) | Messages <-> Responses via IR, carriers, stream guards | Provisional | 0007, 0008 |
 | [0010](../goals/0010-responses-chat-bridge.md) | Responses <-> Chat bridge, Chat -> Responses-only models, 3 x 3 table | Provisional | 0009 |
 | [0011](../goals/0011-model-routing-policies.md) | Model routing and request policies; cross-wire overload fallback | Provisional | 0010, 0012 |

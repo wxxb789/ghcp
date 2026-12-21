@@ -1,77 +1,155 @@
-commit: 3264e855f6def132d7c558e5f138c6cc94ff8d99
-command: dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release -p:RestoreLockedMode=true -- --treenode-filter "/*/Ghcp.CodecTests/ResponsesStreamIdentityTests/*" --output detailed --show-test-results all
-mutation: src/Ghcp/Features/CopilotResponsesWire/ResponsesStreamIdentityPatch.cs:36
+commit: d9eb37e9640f6063aa9a0b81c932377fcc78fa72
+command: dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-restore -p:RestoreLockedMode=true -- --treenode-filter "/*/Ghcp.CodecTests/ResponsesStreamIdentityTests/*" --output detailed --show-test-results all
+mutation: src/Ghcp/Features/CopilotResponsesWire/ResponsesStreamIdentityPatch.cs:42
 -                 if (!string.IsNullOrEmpty(responseId))
 +                 if (System.Environment.ProcessorCount < 0)
-Running tests from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed PreSeedDeltaItemIdIsUntouchedAndDoesNotSeed (50ms)
-  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed OutputIndexSeedsAreIndependent (50ms)
-  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed EmptyItemIdDoesNotSeedLaterNonEmptyDoes (50ms)
-  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed NonObjectAndInvalidJsonPassThroughRaw (37ms)
-  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed AddedEventSeedsItemIdAndLaterDeltaDriftsToSeed (51ms)
-  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed DoneEventSeedsItemIdAndDoneDriftIsRewritten (50ms)
-  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed ReAddedItemAtSeededIndexIsRewritten (50ms)
-  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed SequenceNumberAndOtherFieldsSurviveMutation (56ms)
-  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed UnmutatedFrameReturnsNullFromPatchParsedAndKeepsBytes (37ms)
-  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed FrameWithoutEventNameDoesNotSeedItemId (37ms)
-  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed ItemIdWithoutSeedIsUntouchedAndDoesNotCreateSeed (50ms)
-  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-failed ResponseIdAndItemIdMutateInOneFrame (63ms)
-  [Test Failure] AssertionException: Expected to be equal to "resp_A"
-but received "resp_B"
-
-at Assert.That(document.RootElement.GetProperty("response").GetProperty("id").GetString()).IsEqualTo("resp_A")
-  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to "resp_A"
-  but received "resp_B"
-  
-  at Assert.That(document.RootElement.GetProperty("response").GetProperty("id").GetString()).IsEqualTo("resp_A")
-    at Ghcp.CodecTests.ResponsesStreamIdentityTests.ResponseIdAndItemIdMutateInOneFrame(CancellationToken ct) in Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\ResponsesStreamIdentityTests.cs:200
-       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
-failed EmptyResponseIdDoesNotSeedButFirstNonEmptyDoes (64ms)
-  [Test Failure] AssertionException: Expected to be equal to "resp_B"
-but received "resp_C"
-
-at Assert.That(c.RootElement.GetProperty("response").GetProperty("id").GetString()).IsEqualTo("resp_B")
-  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to "resp_B"
-  but received "resp_C"
-  
-  at Assert.That(c.RootElement.GetProperty("response").GetProperty("id").GetString()).IsEqualTo("resp_B")
-    at Ghcp.CodecTests.ResponsesStreamIdentityTests.EmptyResponseIdDoesNotSeedButFirstNonEmptyDoes(CancellationToken ct) in Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\ResponsesStreamIdentityTests.cs:174
-       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
-failed FirstResponseIdWinsAndLaterDriftIsRewritten (63ms)
+Running tests from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed OutputIndexSeedsAreIndependent (41ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed SequenceNumberAndOtherFieldsSurviveMutation (84ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed DoneEventSeedsItemIdAndDoneDriftIsRewritten (35ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed EmptyItemIdDoesNotSeedLaterNonEmptyDoes (74ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ReAddedItemAtSeededIndexIsRewritten (59ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed FrameWithoutEventNameDoesNotSeedItemId (36ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed AddedEventSeedsItemIdAndLaterDeltaDriftsToSeed (34ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NonObjectAndInvalidJsonPassThroughRaw (75ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed DuplicateOutputIndexUsesLastKey (1ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed PreSeedDeltaItemIdIsUntouchedAndDoesNotSeed (1ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ItemIdWithoutSeedIsUntouchedAndDoesNotCreateSeed (47ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+failed FirstResponseIdWinsAndLaterDriftIsRewritten (111ms)
   [Test Failure] AssertionException: Expected to be equal to "resp_A"
 but received "resp_B"
 
 at Assert.That(b.RootElement.GetProperty("response").GetProperty("id").GetString()).IsEqualTo("resp_A")
-  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
   TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to "resp_A"
   but received "resp_B"
   
   at Assert.That(b.RootElement.GetProperty("response").GetProperty("id").GetString()).IsEqualTo("resp_A")
-    at Ghcp.CodecTests.ResponsesStreamIdentityTests.FirstResponseIdWinsAndLaterDriftIsRewritten(CancellationToken ct) in Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\ResponsesStreamIdentityTests.cs:32
+    at Ghcp.CodecTests.ResponsesStreamIdentityTests.FirstResponseIdWinsAndLaterDriftIsRewritten(CancellationToken ct) in Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w1\tests\Ghcp.CodecTests\ResponsesStreamIdentityTests.cs:37
        --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
-Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) failed with 3 error(s) [+11/x3/?0] (888ms)
+failed ResponseIdAndItemIdMutateInOneFrame (116ms)
+  [Test Failure] AssertionException: Expected to be equal to "resp_A"
+but received "resp_B"
+
+at Assert.That(document.RootElement.GetProperty("response").GetProperty("id").GetString()).IsEqualTo("resp_A")
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to "resp_A"
+  but received "resp_B"
+  
+  at Assert.That(document.RootElement.GetProperty("response").GetProperty("id").GetString()).IsEqualTo("resp_A")
+    at Ghcp.CodecTests.ResponsesStreamIdentityTests.ResponseIdAndItemIdMutateInOneFrame(CancellationToken ct) in Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w1\tests\Ghcp.CodecTests\ResponsesStreamIdentityTests.cs:205
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed ModifiedFrameFoldsAllDuplicateKeysWithLastKeyWins (120ms)
+  [Test Failure] AssertionException: Expected to be equal to "resp_A"
+but received "resp_C"
+
+at Assert.That(response.GetProperty("id").GetString()).IsEqualTo("resp_A")
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to "resp_A"
+  but received "resp_C"
+  
+  at Assert.That(response.GetProperty("id").GetString()).IsEqualTo("resp_A")
+    at Ghcp.CodecTests.ResponsesStreamIdentityTests.ModifiedFrameFoldsAllDuplicateKeysWithLastKeyWins(CancellationToken ct) in Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w1\tests\Ghcp.CodecTests\ResponsesStreamIdentityTests.cs:286
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed DriftFoldsEscapedDuplicateNamesAcrossNestedArraysWithExactCommaSpans (116ms)
+  [Test Failure] AssertionException: Expected to be equal to "﻿ 	{ "\u0072esponse":{"i\u0064":"resp_A"},"extras":[[{ "stay":0,"k":3}],{"k":4},{"\uD83D\uDE80":1},…"
+but received "﻿ 	{"response":{"id":"outside"} , "\u0072esponse":{"id":"miss","i\u0064":"drift"},"extras":[[{"k":1…" which differs at index 4:
+        ↓
+   "﻿ 	{"response":{"id":"outside"}"
+   "﻿ 	{ "\u0072esponse":{"i\u0064""
+        ↑
+
+at Assert.That(PatchText(patch, raw)).IsEqualTo(expected)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to "﻿ 	{ "\u0072esponse":{"i\u0064":"resp_A"},"extras":[[{ "stay":0,"k":3}],{"k":4},{"\uD83D\uDE80":1},…"
+  but received "﻿ 	{"response":{"id":"outside"} , "\u0072esponse":{"id":"miss","i\u0064":"drift"},"extras":[[{"k":1…" which differs at index 4:
+          ↓
+     "﻿ 	{"response":{"id":"outside"}"
+     "﻿ 	{ "\u0072esponse":{"i\u0064""
+          ↑
+  
+  at Assert.That(PatchText(patch, raw)).IsEqualTo(expected)
+    at Ghcp.CodecTests.ResponsesStreamIdentityTests.DriftFoldsEscapedDuplicateNamesAcrossNestedArraysWithExactCommaSpans(CancellationToken ct) in Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w1\tests\Ghcp.CodecTests\ResponsesStreamIdentityTests.cs:329
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed EmptyResponseIdDoesNotSeedButFirstNonEmptyDoes (116ms)
+  [Test Failure] AssertionException: Expected to be equal to "resp_B"
+but received "resp_C"
+
+at Assert.That(c.RootElement.GetProperty("response").GetProperty("id").GetString()).IsEqualTo("resp_B")
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to "resp_B"
+  but received "resp_C"
+  
+  at Assert.That(c.RootElement.GetProperty("response").GetProperty("id").GetString()).IsEqualTo("resp_B")
+    at Ghcp.CodecTests.ResponsesStreamIdentityTests.EmptyResponseIdDoesNotSeedButFirstNonEmptyDoes(CancellationToken ct) in Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w1\tests\Ghcp.CodecTests\ResponsesStreamIdentityTests.cs:179
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed UnmutatedFrameKeepsExactBytesAndStillSeedsIdentity (112ms)
+  [Test Failure] AssertionException: Expected to be equal to "{"response":{"id":"resp_A"}}"
+but received "{"response":{"id":"resp_B"}}"
+
+at Assert.That(PatchText(patch, """{"response":{"id":"resp_B"}}""")).IsEqualTo("""{"response":{"id":"resp_A"}}""")
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to "{"response":{"id":"resp_A"}}"
+  but received "{"response":{"id":"resp_B"}}"
+  
+  at Assert.That(PatchText(patch, """{"response":{"id":"resp_B"}}""")).IsEqualTo("""{"response":{"id":"resp_A"}}""")
+    at Ghcp.CodecTests.ResponsesStreamIdentityTests.UnmutatedFrameKeepsExactBytesAndStillSeedsIdentity(CancellationToken ct) in Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w1\tests\Ghcp.CodecTests\ResponsesStreamIdentityTests.cs:150
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+passed DuplicateItemIdAndItemObjectIdUseLastKeyForRewrite (79ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+failed DuplicateResponseIdUsesLastKeyForSeedAndRewrite (122ms)
+  [Test Failure] AssertionException: Expected to be equal to "resp_B"
+but received "resp_D"
+
+at Assert.That(LastProperty(second.RootElement.GetProperty("response"), "id").GetString()).IsEqualTo("resp_B")
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to "resp_B"
+  but received "resp_D"
+  
+  at Assert.That(LastProperty(second.RootElement.GetProperty("response"), "id").GetString()).IsEqualTo("resp_B")
+    at Ghcp.CodecTests.ResponsesStreamIdentityTests.DuplicateResponseIdUsesLastKeyForSeedAndRewrite(CancellationToken ct) in Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w1\tests\Ghcp.CodecTests\ResponsesStreamIdentityTests.cs:227
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed DriftFoldsEarlyAndLateDuplicatesInWideObject (12ms)
+  [Test Failure] AssertionException: Expected to be equal to "{"response":{"id":"resp_A"},"meta":{ "key0":0,"key1":1,"key2":2,"key3":3,"key4":4,"key5":5,"key6":6…"
+but received "{"response":{"id":"drift"},"meta":{"\u0065arly":0, "key0":0,"key1":1,"key2":2,"key3":3,"key4":4,"ke…" which differs at index 19:
+                       ↓
+   "{"response":{"id":"drift"},"meta":{"\u0065arly"
+   "{"response":{"id":"resp_A"},"meta":{ "key0":0,"
+                       ↑
+
+at Assert.That(PatchText(patch, raw)).IsEqualTo(expected)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to "{"response":{"id":"resp_A"},"meta":{ "key0":0,"key1":1,"key2":2,"key3":3,"key4":4,"key5":5,"key6":6…"
+  but received "{"response":{"id":"drift"},"meta":{"\u0065arly":0, "key0":0,"key1":1,"key2":2,"key3":3,"key4":4,"ke…" which differs at index 19:
+                         ↓
+     "{"response":{"id":"drift"},"meta":{"\u0065arly"
+     "{"response":{"id":"resp_A"},"meta":{ "key0":0,"
+                         ↑
+  
+  at Assert.That(PatchText(patch, raw)).IsEqualTo(expected)
+    at Ghcp.CodecTests.ResponsesStreamIdentityTests.DriftFoldsEarlyAndLateDuplicatesInWideObject(CancellationToken ct) in Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w1\tests\Ghcp.CodecTests\ResponsesStreamIdentityTests.cs:341
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) failed with 8 error(s) [+12/x8/?0] (2s 502ms)
 Exit code: 2
 
   In process file artifacts produced:
-    - Q:\repos\ghcp-wt\g0008\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
+    - Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w1\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
 
 Test run summary: Failed!
-  total: 14
-  failed: 3
-  succeeded: 11
+  total: 20
+  failed: 8
+  succeeded: 12
   skipped: 0
-  duration: 1s 182ms
+  duration: 4s 832ms
 Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes
