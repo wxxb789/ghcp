@@ -1,0 +1,7 @@
+commit: 10ccb4fefe3148affd3246bb753047e877fdf4a9
+command: dotnet fsi build.fsx self-test --filter scrape.waiver-grew; dotnet fsi build.fsx self-test --filter scrape.waiver-binding-scope
+restored: .harness/analyzers/ScrapeRules.fs:286
+PASS scrape.waiver-grew (grew)
+SELF-TEST: PASS (1 cases)
+PASS scrape.waiver-binding-scope (use outside the approved binding must fail in the same file)
+SELF-TEST: PASS (1 cases)

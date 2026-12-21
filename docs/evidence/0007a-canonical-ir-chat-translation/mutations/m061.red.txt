@@ -1,0 +1,7 @@
+commit: 10ccb4fefe3148affd3246bb753047e877fdf4a9
+command: dotnet fsi build.fsx self-test --filter test-timeout.docs-only
+mutation: .harness/analyzers/SourceRules.fs:139
+-         | Tests -> inTests path
++         | Tests -> inTests path && Path.GetExtension path <> ".cs"
+FAIL test-timeout.docs-only (121 pre-existing scope files, no added test files)
+SELF-TEST: FAIL

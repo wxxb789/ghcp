@@ -5,7 +5,7 @@
   "files": [
     {
       "path": "docs/evidence/0007a-canonical-ir-chat-translation/probes/mutation-plan.json",
-      "sha256": "baf2a7676468ab751975460343b967baac50b851cc15a5ec0ae8e9944db725fd"
+      "sha256": "974a642bcb3f287b42d1ee539ce5e0934b7b792cce30e7d295f9ed622cdbcc7a"
     },
     {
       "path": "docs/evidence/0007a-canonical-ir-chat-translation/probes/count-thresholds.oracle.json",

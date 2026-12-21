@@ -1,0 +1,7 @@
+commit: 10ccb4fefe3148affd3246bb753047e877fdf4a9
+command: dotnet fsi build.fsx self-test --filter test-timeout.planted-over
+mutation: .harness/analyzers/SourceRules.fs:377
+-                     | Some value when (match value.Value with :? int as ms -> ms > 10_000 | _ -> false) -> here "over"
++                     | Some _ -> ValueNone
+FAIL test-timeout.planted-over ([||])
+SELF-TEST: FAIL

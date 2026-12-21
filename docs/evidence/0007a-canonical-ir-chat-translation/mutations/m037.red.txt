@@ -1,0 +1,7 @@
+commit: 10ccb4fefe3148affd3246bb753047e877fdf4a9
+command: dotnet fsi build.fsx self-test --filter source-literal-guard.comment
+mutation: .harness/analyzers/SourceRules.fs:454
+-                                 match valueOf node with
++                                 match (if rule.Id <> "chatwire-max-tokens" then valueOf node else (match rule.Values |> Array.tryFind (fun value -> node.ToFullString().Contains(value, StringComparison.Ordinal)) with Some value -> ValueSome value | None -> ValueNone)) with
+FAIL source-literal-guard.comment (1 matching findings)
+SELF-TEST: FAIL

@@ -1,0 +1,7 @@
+commit: 10ccb4fefe3148affd3246bb753047e877fdf4a9
+command: dotnet fsi build.fsx self-test --filter evidence-clauses.path-outside
+mutation: .harness/EvidenceClauses.fs:66
+-         | 1 -> raise (InvalidDataException(nonEvidencePathError commit head))
++         | 1 -> ()
+FAIL evidence-clauses.path-outside (only evidence paths pass; source edits and descendants of allowed files fail)
+SELF-TEST: FAIL

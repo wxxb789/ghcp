@@ -1,0 +1,7 @@
+commit: 10ccb4fefe3148affd3246bb753047e877fdf4a9
+command: dotnet fsi build.fsx self-test --filter trx-counts.below-threshold
+mutation: .harness/TrxCounters.fs:179
+-         elif counters.Passed < threshold then Some(sprintf "%d passed, expected at least %d" counters.Passed threshold)
++         elif counters.Passed > threshold then Some(sprintf "%d passed, expected at least %d" counters.Passed threshold)
+FAIL trx-counts.below-threshold (one pass is below the threshold of two)
+SELF-TEST: FAIL

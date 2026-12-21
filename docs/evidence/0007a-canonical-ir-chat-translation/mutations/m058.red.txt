@@ -1,0 +1,7 @@
+commit: 10ccb4fefe3148affd3246bb753047e877fdf4a9
+command: dotnet fsi build.fsx self-test --filter test-timeout.baseline-bootstrap
+mutation: .harness/SourceLiteralGuard.fs:145
+-                for entry in Set.difference exact candidate do yield "missing entry from the independent bootstrap: " + format entry
++                for entry in Set.difference candidate exact do yield "missing entry from the independent bootstrap: " + format entry
+FAIL test-timeout.baseline-bootstrap (bootstrap requires the pinned commit and exact independent set)
+SELF-TEST: FAIL

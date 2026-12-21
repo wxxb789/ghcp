@@ -169,7 +169,7 @@ accepted; `Provisional` goals are refined against earlier results before activat
 | [0005b](../goals/0005b-deprecated-field-guard-bench-micro.md) | Deprecated-field guard and chat wire micro benchmark (split from 0005) | Done (PR #17) | 0005 |
 | [0006](../goals/0006-messages-native-passthrough.md) | Native Messages, error dialects | Done (PR pending) | 0005 |
 | 0006c (version adoption; Goal 0006 Activation note Q1; goal not yet written) | Adopt `anthropic-version` 2026-10-21 after probes P-M/P-V and add the three request-side changes | Provisional | 0006 |
-| [0007a](../goals/0007a-canonical-ir-chat-translation.md) | Canonical IR, Messages <-> Chat, wire selection, synthetic fixtures (split from 0007) | Ready | 0006 |
+| [0007a](../goals/0007a-canonical-ir-chat-translation.md) | Canonical IR, Messages <-> Chat, wire selection, synthetic fixtures (split from 0007) | Done (PR #21) | 0006 |
 | [0007b](../goals/0007b-real-request-corpus.md) | Recorded Claude Code request corpus, capture sandbox, corpus guard | Ready | 0007a + precursor PR (`corpus-capture.yml`) |
 | [0007c](../goals/0007c-rewriter-number-hardening.md) | Rewrite vocabulary, validator boundaries and existing number-path hardening | Provisional (no Done-when yet) | 0007a |
 | [0007d](../goals/0007d-count-tokens-tokenizer.md) | Count tokens, tokenizer and Chat SSE field rule (was the 0007b stub) | Provisional (no Done-when yet) | 0007a, 0007c |

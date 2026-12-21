@@ -1,0 +1,73 @@
+commit: 10ccb4fefe3148affd3246bb753047e877fdf4a9
+command: dotnet test --project tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-restore --no-artifact-post-processing -- --treenode-filter "/*/Ghcp.CodecTests/CorpusTests/*" --output detailed --show-test-results all --progress off
+restored: tests/Ghcp.CodecTests/Fixtures/Corpus/messages/synthetic/positive-top-k.oracle.json:10
+Running tests from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ReplaysEverySyntheticRequest (65ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestMatchesOracle(synthetic, tool-reference) (157ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestMatchesOracle(synthetic, mcp-history) (156ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestMatchesOracle(synthetic, marker-assistant) (156ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestMatchesOracle(synthetic, search-result) (156ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestMatchesOracle(synthetic, tool-addition-definition) (156ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestMatchesOracle(synthetic, marker-reminder) (156ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestMatchesOracle(synthetic, server-tool-history) (156ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestMatchesOracle(synthetic, tool-removal) (156ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestMatchesOracle(synthetic, mcp-servers) (156ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestMatchesOracle(synthetic, document) (156ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestMatchesOracle(synthetic, metadata-user-id) (156ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestMatchesOracle(synthetic, container) (156ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestMatchesOracle(synthetic, service-tier) (155ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestMatchesOracle(synthetic, disable-parallel) (156ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestMatchesOracle(synthetic, positive-top-k) (102ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestMatchesOracle(synthetic, client-toolset) (60ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestMatchesOracle(synthetic, tool-result-document) (76ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestMatchesOracle(synthetic, marker-system) (156ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestMatchesOracle(synthetic, legacy-output-format) (44ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestMatchesOracle(synthetic, compact-summary) (3ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestMatchesOracle(synthetic, tool-result-error) (3ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestMatchesOracle(synthetic, built-in-tool) (2ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestMatchesOracle(synthetic, cache-control-system) (5ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestMatchesOracle(synthetic, cache-control-user) (26ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestMatchesOracle(synthetic, tool-addition) (156ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestMatchesOracle(synthetic, context-management) (6ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestMatchesOracle(synthetic, cache-control-assistant) (14ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestMatchesOracle(synthetic, marker-only-block) (59ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) passed [+29/x0/?0] (1s 820ms)
+
+  In process file artifacts produced:
+    - Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
+
+Test run summary: Passed!
+  total: 29
+  failed: 0
+  succeeded: 29
+  skipped: 0
+  duration: 3s 971ms

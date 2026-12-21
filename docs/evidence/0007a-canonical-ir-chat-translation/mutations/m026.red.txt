@@ -1,0 +1,142 @@
+commit: 10ccb4fefe3148affd3246bb753047e877fdf4a9
+command: dotnet test --project tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-restore --no-artifact-post-processing -- --treenode-filter "/*/Ghcp.CodecTests/AnthropicToChatStreamTests/*" --output detailed --show-test-results all --progress off
+mutation: src/Ghcp/Features/CopilotChatWire/CopilotChatSseDecoder.cs:139
+-         emit(new ConversationStreamEvent.StreamFailedEvent(error));
++         CloseBlocks(emit); emit(new ConversationStreamEvent.StreamFailedEvent(error));
+Running tests from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed StreamMatchesPinnedEvents(stream-surrogate-finish-reason) (107ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed StreamMatchesPinnedEvents(stream-after-finish) (107ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed StreamMatchesPinnedEvents(stream-deep-ignored-extension) (108ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed FailureOpeningTheUpstreamBodyWritesOnlyAnError(False, An unexpected error occurred during streaming·) (76ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed EquivalentToolLaneIndexSpellingsShareOneLane (76ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed StreamMatchesPinnedEvents(stream-tool-args-before-id) (13ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ContiguousAndSegmentedFramesMatchPinnedEvents(7) (23ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed StreamMatchesPinnedEvents(stream-text) (107ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed StreamMatchesPinnedEvents(stream-tool-delta-closes-closed-lane) (108ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed StreamMatchesPinnedEvents(stream-unknown-finish) (2ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed FailureOpeningTheBodyWithIOExceptionWrappedSocketTimeoutWritesTimeoutError (3ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed StreamMatchesPinnedEvents(stream-tool-index-kinds) (14ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed StreamMatchesPinnedEvents(stream-default-stop) (109ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed StreamMatchesPinnedEvents(stream-text-after-tool) (109ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed EmptyDataLineBeforeDoneCompletesCleanly (76ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed StreamMatchesPinnedEvents(stream-usage-only-first) (25ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed StreamMatchesPinnedEvents(stream-tool-missing-index) (19ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed StreamMatchesPinnedEvents(stream-crlf) (109ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed FailureOpeningTheUpstreamBodyWritesOnlyAnError(True, Upstream streaming request timed out· Please retry·) (0ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed StreamMatchesPinnedEvents(conversation-text-escapes) (2ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed StreamMatchesPinnedEvents(stream-thinking-before-text) (2ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed StreamMatchesPinnedEvents(stream-tool-delta-closes-started-text) (2ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed StreamMatchesPinnedEvents(stream-tool-delta-closes-unstarted-text) (2ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed StreamMatchesPinnedEvents(stream-content-after-done-ignored) (109ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ContiguousAndSegmentedFramesMatchPinnedEvents(1) (22ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+failed StreamMatchesPinnedEvents(stream-timeout) (4ms)
+  [Test Failure] AssertionException: Expected to be 4, because stream-timeout
+but found 5
+
+at Assert.That(actual.Count).IsEqualTo(expected.Count).Because("stream-timeout")
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be 4, because stream-timeout
+  but found 5
+  
+  at Assert.That(actual.Count).IsEqualTo(expected.Count).Because("stream-timeout")
+    at Ghcp.CodecTests.AnthropicToChatStreamTests.AssertEventsAsync(String name, List`1 expected, ReadOnlyMemory`1 output) in Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\tests\Ghcp.CodecTests\AnthropicToChatStreamTests.cs:302
+    at Ghcp.CodecTests.AnthropicToChatStreamTests.StreamMatchesPinnedEvents(String name, CancellationToken ct) in Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\tests\Ghcp.CodecTests\AnthropicToChatStreamTests.cs:41
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed StreamMatchesPinnedEvents(stream-bad-json) (115ms)
+  [Test Failure] AssertionException: Expected to be 4, because stream-bad-json
+but found 5
+
+at Assert.That(actual.Count).IsEqualTo(expected.Count).Because("stream-bad-json")
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be 4, because stream-bad-json
+  but found 5
+  
+  at Assert.That(actual.Count).IsEqualTo(expected.Count).Because("stream-bad-json")
+    at Ghcp.CodecTests.AnthropicToChatStreamTests.AssertEventsAsync(String name, List`1 expected, ReadOnlyMemory`1 output) in Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\tests\Ghcp.CodecTests\AnthropicToChatStreamTests.cs:302
+    at Ghcp.CodecTests.AnthropicToChatStreamTests.StreamMatchesPinnedEvents(String name, CancellationToken ct) in Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\tests\Ghcp.CodecTests\AnthropicToChatStreamTests.cs:41
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+passed StreamMatchesPinnedEvents(stream-done-only) (1ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed StreamMatchesPinnedEvents(stream-client-abort) (108ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed StreamMatchesPinnedEvents(stream-content-filter) (109ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed StreamMatchesPinnedEvents(stream-eof) (2ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed StreamMatchesPinnedEvents(stream-js-whitespace-done) (2ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed StreamMatchesPinnedEvents(stream-lowest-choice) (2ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed StreamMatchesPinnedEvents(stream-lane-never-started) (2ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed StreamMatchesPinnedEvents(stream-surrogate-unknown-property) (2ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed StreamMatchesPinnedEvents(stream-parallel-lanes) (2ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed DecodeAsyncDisposesTheStreamFromTheFactory (2ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+failed StreamMatchesPinnedEvents(stream-mid-error) (3ms)
+  [Test Failure] AssertionException: Expected to be 4, because stream-mid-error
+but found 5
+
+at Assert.That(actual.Count).IsEqualTo(expected.Count).Because("stream-mid-error")
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be 4, because stream-mid-error
+  but found 5
+  
+  at Assert.That(actual.Count).IsEqualTo(expected.Count).Because("stream-mid-error")
+    at Ghcp.CodecTests.AnthropicToChatStreamTests.AssertEventsAsync(String name, List`1 expected, ReadOnlyMemory`1 output) in Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\tests\Ghcp.CodecTests\AnthropicToChatStreamTests.cs:302
+    at Ghcp.CodecTests.AnthropicToChatStreamTests.StreamMatchesPinnedEvents(String name, CancellationToken ct) in Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\tests\Ghcp.CodecTests\AnthropicToChatStreamTests.cs:41
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+passed StreamMatchesPinnedEvents(stream-metadata) (3ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed StreamMatchesPinnedEvents(stream-json-body) (6ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed StreamMatchesPinnedEvents(stream-first-and-trailing-usage) (5ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed StreamUsageTrailerPreservesMissingNullAndZeroCacheRead (88ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed InvalidUtf8MidStreamFrameUsesReplacementCharacterAndContinues (76ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ContiguousAndSegmentedFramesMatchPinnedEvents(4096) (13ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed StreamMatchesPinnedEvents(stream-invalid-utf8) (26ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) failed with 3 error(s) [+42/x3/?0] (1s 599ms)
+Exit code: 2
+
+  In process file artifacts produced:
+    - Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
+
+Test run summary: Failed!
+  total: 45
+  failed: 3
+  succeeded: 42
+  skipped: 0
+  duration: 2s 683ms
+Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes

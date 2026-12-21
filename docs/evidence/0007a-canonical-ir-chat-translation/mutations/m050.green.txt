@@ -1,0 +1,5 @@
+commit: 10ccb4fefe3148affd3246bb753047e877fdf4a9
+command: dotnet fsi build.fsx self-test --filter trx-counts.below-threshold
+restored: .harness/TrxCounters.fs:179
+PASS trx-counts.below-threshold (one pass is below the threshold of two)
+SELF-TEST: PASS (1 cases)

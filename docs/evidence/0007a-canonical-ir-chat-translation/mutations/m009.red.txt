@@ -1,0 +1,297 @@
+commit: 10ccb4fefe3148affd3246bb753047e877fdf4a9
+command: dotnet test --project tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-restore --no-artifact-post-processing -- --treenode-filter "/*/Ghcp.CodecTests/AnthropicToChatRequestTests/*" --output detailed --show-test-results all --progress off
+mutation: src/Ghcp/Features/CopilotChatWire/CopilotChatRequestEncoder.cs:182
+-             writer.WriteString(CopilotChatRequestShaping.ReasoningEffortKey, effort);
++             writer.WriteString(CopilotChatRequestShaping.ReasoningEffortKey, effort == "max" ? "high" : effort);
+Running tests from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(tool-result-document) (240ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(tool-arguments-js-serialization) (243ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(stream-options) (202ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(thinking-disabled) (249ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(tool-addition-definition) (226ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(service-tier) (180ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(tool-result-is-error) (129ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(system-text) (208ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(tool-result-tool-reference) (132ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(search-empty-after-trim) (174ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(optional-empty-controls) (136ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(thinking-enabled) (166ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(system-tool-addition) (212ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed DocumentSourceUnknownFieldsAreCountedPerOccurrence (13ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ReasoningAfterToolCallDoesNotCountAsInterleaving (18ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(thinking-budget-8001) (21ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ExplicitThinkingBudgetIsCountedOnlyWhenTheProfileDropsIt (31ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(thinking-budget-24000) (42ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(system-tool-removal) (306ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed EmptyTextBlockRecordsCacheAndCitationLosses (6ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed OutputFormatSchemaToleratesLoneSurrogatePropertyNames (6ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed EncoderCountsClientHintsFromTypedIrWithoutExtensions (49ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(tier-before-tool) (61ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(thinking-non-claude) (52ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(thinking-adaptive) (369ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed FunctionSchemaIsForwardedWithRawNumberLiterals (4ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(tool-choice-none) (67ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestEncoderRejectsEveryOutputFormat (93ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(tool-choice-tool) (44ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(tool-result-search-result) (16ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(tool-input-surrogate-key) (74ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(tool-input-surrogate-proto-key) (375ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(tool-choice-any) (70ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed DocumentSourceEmptyStringsUseFallbacks (61ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(tool-result-image-vision) (90ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(thinking-budget-24001) (385ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed DecoderKeepsModeledFieldsOutOfExtensions (128ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(unknown-fields) (37ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(user-image) (43ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NestedSchemaPrecisionMatchesPinnedOracle (85ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed DecoderRetainsToolValuesAtTheDocumentDepthLimit (55ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(toolset-with-schema) (35ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(tool-choice-auto) (149ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(type-last-server-result) (60ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(tool-schema-precision) (32ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(type-last-mcp-result) (64ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(adaptive-non-claude) (167ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(depth-31-array) (25ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(zero-limit-and-sampling) (50ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(depth-31-alternate-object) (25ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(depth-17-object) (21ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(user-text) (25ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(depth-31-alternate-array) (27ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(depth-17-alternate-object) (14ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(depth-16-object) (10ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(mcp-tool-use) (53ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(depth-16-array) (7ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(depth-15-alternate-object) (11ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(depth-16-alternate-object) (17ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(depth-16-alternate-array) (13ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(metadata-user-and-ignored) (72ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(depth-32-alternate-array) (22ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(conversation-text-escapes) (6ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(cache-and-citations) (9ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(assistant-text) (7ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(depth-17-alternate-array) (42ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(depth-15-alternate-array) (29ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(depth-15-array) (35ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(built-in) (25ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(assistant-server-tool-result) (26ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(assistant-tool-use) (35ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(assistant-thinking-history) (36ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(depth-32-alternate-object) (23ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(legacy-format) (13ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(depth-32-object) (31ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(depth-15-object) (39ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(depth-31-object) (114ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(interaction-override) (22ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(format-before-tier) (21ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(assistant-interleaving) (58ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(user-search-result) (191ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(empty-assistant-content) (30ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(document-reference) (32ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(user-document) (200ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(effort-without-thinking) (52ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(depth-65-object) (78ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(function-tools) (103ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(document-empty-source) (81ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(depth-64-alternate-array) (7ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(depth-65-array) (78ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(depth-32-array) (136ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(depth-63-alternate-object) (7ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(depth-17-array) (200ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(depth-65-alternate-object) (79ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(tool-input-proto-key) (358ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(depth-65-alternate-array) (89ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(top-k) (305ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(depth-63-object) (63ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(depth-64-alternate-object) (111ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(depth-63-array) (75ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(depth-33-alternate-array) (63ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(depth-63-alternate-array) (74ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(depth-33-object) (72ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestEncoderProjectsFunctionToolsButRejectsBuiltinTools (98ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(depth-33-alternate-object) (109ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(tool-result-turn-split) (360ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+failed RequestFixtureMatchesOracle(effort-max-overrides-budget) (213ms)
+  [Test Failure] AssertionException: Expected to be true, because effort-max-overrides-budget: actual {"model":"claude-sonnet-5","messages":[{"role":"user","content":"hello"}],"max_completion_tokens":32,"reasoning_effort":"high","thinking_budget":4000}; expected {
+  "model": "claude-sonnet-5",
+  "messages": [
+    {
+      "role": "user",
+      "content": "hello"
+    }
+  ],
+  "reasoning_effort": "max",
+  "thinking_budget": 4000,
+  "max_completion_tokens": 32
+}
+but found False
+
+at Assert.That(FixtureJson.CanonicalEqual(result.RootElement, fixture.RootElement)).IsTrue().Because("effort-max-overrides-budget: actual {"model":"claude-sonnet-5","messages":[{"role":"user","content":"hello"}],"max_completion_tokens":32,"reasoning_effort":"high","thinking_budget":4000}; expected {
+  "model": "claude-sonnet-5",
+  "messages": [
+    {
+      "role": "user",
+      "content": "hello"
+    }
+  ],
+  "reasoning_effort": "max",
+  "thinking_budget": 4000,
+  "max_completion_tokens": 32
+}")
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be true, because effort-max-overrides-budget: actual {"model":"claude-sonnet-5","messages":[{"role":"user","content":"hello"}],"max_completion_tokens":32,"reasoning_effort":"high","thinking_budget":4000}; expected {
+    "model": "claude-sonnet-5",
+    "messages": [
+      {
+        "role": "user",
+        "content": "hello"
+      }
+    ],
+    "reasoning_effort": "max",
+    "thinking_budget": 4000,
+    "max_completion_tokens": 32
+  }
+  but found False
+  
+  at Assert.That(FixtureJson.CanonicalEqual(result.RootElement, fixture.RootElement)).IsTrue().Because("effort-max-overrides-budget: actual {"model":"claude-sonnet-5","messages":[{"role":"user","content":"hello"}],"max_completion_tokens":32,"reasoning_effort":"high","thinking_budget":4000}; expected {
+    "model": "claude-sonnet-5",
+    "messages": [
+      {
+        "role": "user",
+        "content": "hello"
+      }
+    ],
+    "reasoning_effort": "max",
+    "thinking_budget": 4000,
+    "max_completion_tokens": 32
+  }")
+    at Ghcp.CodecTests.AnthropicToChatRequestTests.RequestFixtureMatchesOracle(String name, CancellationToken ct) in Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\AnthropicToChatRequestTests.cs:55
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+passed RequestFixtureMatchesOracle(marker-system) (340ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(depth-64-array) (224ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestOracleIncludesAllRequiredDepthsAndAtLeast45Cases (161ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(depth-64-object) (255ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(depth-33-array) (258ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) failed with 1 error(s) [+111/x1/?0] (9s 815ms)
+Exit code: 2
+
+  In process file artifacts produced:
+    - Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
+
+Test run summary: Failed!
+  total: 112
+  failed: 1
+  succeeded: 111
+  skipped: 0
+  duration: 12s 543ms
+Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes

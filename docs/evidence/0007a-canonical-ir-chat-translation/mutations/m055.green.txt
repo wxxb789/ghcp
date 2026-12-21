@@ -1,0 +1,5 @@
+commit: 10ccb4fefe3148affd3246bb753047e877fdf4a9
+command: dotnet fsi build.fsx self-test --filter source-literal-guard.test-timeout
+restored: .harness/analyzers/SourceRules.fs:104
+PASS source-literal-guard.test-timeout (bound TUnit attributes and BCL overloads)
+SELF-TEST: PASS (1 cases)

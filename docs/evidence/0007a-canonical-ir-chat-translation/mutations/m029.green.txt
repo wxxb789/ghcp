@@ -1,0 +1,35 @@
+commit: 10ccb4fefe3148affd3246bb753047e877fdf4a9
+command: dotnet test --project tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-restore --no-artifact-post-processing -- --treenode-filter "/*/Ghcp.CodecTests/RequestBufferLeaseTests/*" --output detailed --show-test-results all --progress off
+restored: src/Ghcp/Kernel/Conversation/RequestBufferLease.cs:119
+Running tests from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed BorrowedSseTextRetainsQuotedTokenAcrossPipeSegments (65ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed LinearizesRequestAcrossPipeSegments (65ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed PreviouslyObtainedMemoryViewFailsSpanAccessAfterRelease (74ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed TextWriteFailsAfterRelease (45ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ReleasedRequestCannotBeDecodedOrReadFromTheDecodedConversation (90ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed TextReadFailsAfterRelease (87ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed PreservesBufferedPrefixWhenLeaseGrows (65ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ReplacedRentalDoesNotReviveReleasedText (78ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed TransportMemoryIsArrayBackedAndPinnableWhileLeaseIsAlive (76ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed DecoderBorrowFailsAfterRelease (87ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) passed [+10/x0/?0] (1s 408ms)
+
+  In process file artifacts produced:
+    - Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
+
+Test run summary: Passed!
+  total: 10
+  failed: 0
+  succeeded: 10
+  skipped: 0
+  duration: 2s 529ms

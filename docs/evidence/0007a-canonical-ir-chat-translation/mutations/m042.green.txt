@@ -1,0 +1,5 @@
+commit: 10ccb4fefe3148affd3246bb753047e877fdf4a9
+command: dotnet fsi build.fsx self-test --filter number-format.interpolation
+restored: .harness/analyzers/SourceRules.fs:280
+PASS number-format.interpolation (1 matching findings)
+SELF-TEST: PASS (1 cases)

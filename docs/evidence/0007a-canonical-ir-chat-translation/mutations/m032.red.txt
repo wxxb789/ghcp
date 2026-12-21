@@ -1,0 +1,53 @@
+commit: 10ccb4fefe3148affd3246bb753047e877fdf4a9
+command: dotnet test --project tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-restore --no-artifact-post-processing -- --treenode-filter "/*/Ghcp.CodecTests/FidelityListsTests/*" --output detailed --show-test-results all --progress off
+mutation: src/Ghcp/Features/CopilotChatWire/CopilotChatRequestEncoder.cs:29
+-             effects.Add("lossy_field_ignored:context_management");
++             // Context management is omitted without recording the loss.
+Running tests from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed EveryKnownFieldHasExactlyOneDisposition (95ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed SemanticFieldIsRejectedBeforeEncoding(format-before-tier, unsupported_output_config_format) (119ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed SemanticFieldIsRejectedBeforeEncoding(built-in, unsupported_server_tool) (136ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed SemanticFieldIsRejectedBeforeEncoding(service-tier, unsupported_service_tier) (136ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed SemanticFieldIsRejectedBeforeEncoding(tool-addition-definition, unsupported_tool_addition_definition) (136ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed EachIgnoredOccurrenceIsCounted(tool-choice-tool, lossy_field_ignored:tool_choice·disable_parallel_tool_use) (155ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed EachIgnoredOccurrenceIsCounted(tool-result-is-error, lossy_tool_result_error_flag_dropped) (155ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed EachIgnoredOccurrenceIsCounted(metadata-user-and-ignored, lossy_field_ignored:metadata·ignored) (155ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed EachIgnoredOccurrenceIsCounted(assistant-thinking-history, lossy_thinking_omitted_from_prompt) (155ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed EachIgnoredOccurrenceIsCounted(cache-and-citations, lossy_field_ignored:system[*]·cache_control) (155ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed EachIgnoredOccurrenceIsCounted(cache-and-citations, lossy_field_ignored:messages[*]·content[*]·citations) (155ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+failed EachIgnoredOccurrenceIsCounted(unknown-fields, lossy_field_ignored:context_management) (178ms)
+  [Test Failure] AssertionException: Expected to be 1, because lossy_field_ignored:context_management
+but found 0
+
+at Assert.That(encoded!.Effects.Count(actual => actual == effect)).IsEqualTo(expected).Because("lossy_field_ignored:context_management")
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be 1, because lossy_field_ignored:context_management
+  but found 0
+  
+  at Assert.That(encoded!.Effects.Count(actual => actual == effect)).IsEqualTo(expected).Because("lossy_field_ignored:context_management")
+    at Ghcp.CodecTests.FidelityListsTests.EachIgnoredOccurrenceIsCounted(String name, String effect, CancellationToken ct) in Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\FidelityListsTests.cs:51
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) failed with 1 error(s) [+11/x1/?0] (1s 425ms)
+Exit code: 2
+
+  In process file artifacts produced:
+    - Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
+
+Test run summary: Failed!
+  total: 12
+  failed: 1
+  succeeded: 11
+  skipped: 0
+  duration: 2s 706ms
+Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes

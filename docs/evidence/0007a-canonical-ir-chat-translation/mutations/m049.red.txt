@@ -1,0 +1,7 @@
+commit: 10ccb4fefe3148affd3246bb753047e877fdf4a9
+command: dotnet fsi build.fsx self-test --filter cli.zero-match-filter
+mutation: .harness/Cli.fs:621
+-             | _, Some value when results.IsEmpty -> FilterOutcome.unmatched value
++             | _, Some value when results.IsEmpty -> FilterOutcome.unmatched value |> fun _ -> 0
+FAIL cli.zero-match-filter (self-test: exit=0, diagnostic and evidence=false; test: exit=1, diagnostic and evidence=true; bench micro: exit=1, diagnostic and evidence=true; test --aot: exit=2, diagnostic and evidence=true)
+SELF-TEST: FAIL

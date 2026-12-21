@@ -56,8 +56,8 @@ with no route delta, including the new Responses-default family pin. Request and
 
 ## Verification status
 
-This working tree is not an implementation commit. CI, committed-head regeneration and
-mutation evidence are not attested here.
+The local evidence is tied to code commit `10ccb4fefe3148affd3246bb753047e877fdf4a9`. It does not attest GitHub Actions or
+any other platform.
 
 The SDK analyzer independently reproduced the `a2763737` bootstrap baseline: 258 tests without
 a timeout across 49 files, 41 above 10,000 ms, and one sleep in
@@ -66,9 +66,10 @@ contributed 157 scoped test files. Checkout, restore, compiler queries and analy
 on win-x64, against the contract’s 16 s product-only run; these are not a before/after on the same run.
 The bootstrap produced zero parse, bind and generator diagnostics.
 
-`dotnet fsi build.fsx oracle-regen --check` exited 0 and matched 784 files from 10 scripts across
-two temporary trees and the working tree. It verified 28 synthetic requests and provenance
-without attesting a committed head.
+`dotnet fsi build.fsx oracle-regen --check` exited 0 on a clean detached checkout of the code
+commit, using Bun 1.4.5. All 840 files from 10 scripts matched across two temporary output
+trees and the repository. No fixture changed; [`regenerate.json`](0007a-canonical-ir-chat-translation/probes/regenerate.json)
+records `committed: true` and an empty `differences` array.
 
 ## Translation matrix proof map
 
@@ -118,81 +119,86 @@ fixture and the test that executes it.
 
 ## Mutation proof limits
 
-The stage instruction prohibits creating commits. The contract requires an ancestor commit
-containing the code and tests and a clean tree for each mutation. These mutation logs therefore
-cannot be recorded during this stage. No log is claimed for a dirty tree or for the base SHA.
-The same restriction prevents a CI attestation for the implementation commit and a final-head
-oracle regeneration attestation. The verifier must reproduce the runs after committing the code.
+Recorded 65 of 68 planned mutations. Evidence v1 accepts single-line replacements only in
+`src/`, `tools/`, `tests/`, `.harness/`, or `bench/`. The actual targets for m044 (generator import),
+m045 (manifest coverage), and m053 (count threshold) are in `docs/evidence/`; adding an unlisted
+fixture for m045 would also exceed the one-line replacement format. Those rows remain `not run`.
+Their positive provenance and threshold checks are part of CodecTests.
 
 ## Mutation proofs
 
+Each recorded pair uses one changed physical line and the same command before and after
+byte-for-byte restoration. Where class-scoped output exceeded the evidence size cap, the logs use
+a narrower method or fixture selection. Each shared Chat shaping row cites one Chat passthrough
+fixture and one Messages-to-Chat fixture for the same mutation.
+
 | Id | Mutation | Test | Red log | Green log | Result |
 |---|---|---|---|---|---|
-| m001 | chat chosen before responses | not run | not run | not run | not run |
-| m002 | responses model routed to chat | not run | not run | not run | not run |
-| m003 | unknown id rejected | not run | not run | not run | not run |
-| m004 | family-native switched to chat | not run | not run | not run | not run |
-| m005 | format reaches chat upstream | not run | not run | not run | not run |
-| m006 | family id with responses default routed to pending | not run | not run | not run | not run |
-| m007 | max_tokens sent | not run | not run | not run | not run |
-| m008 | exclusive sampling applied | not run | not run | not run | not run |
-| m009 | effort clamped | not run | not run | not run | not run |
-| m010 | budget thresholds off by one | not run | not run | not run | not run |
-| m011 | checkpoint misplaced | not run | not run | not run | not run |
-| m012 | tool_result reordered | not run | not run | not run | not run |
-| m013 | thinking sent upstream | not run | not run | not run | not run |
-| m014 | drop not counted | not run | not run | not run | not run |
-| m015 | Messages header rules used | not run | not run | not run | not run |
-| m016 | arguments written from raw input bytes instead of the JS serializer | not run | not run | not run | not run |
-| m017 | msg_ prefix added | not run | not run | not run | not run |
-| m018 | signature invented | not run | not run | not run | not run |
-| m019 | cached not subtracted | not run | not run | not run | not run |
-| m020 | cache_read omitted at 0 | not run | not run | not run | not run |
-| m021 | unknown stop mapped | not run | not run | not run | not run |
-| m022 | input re-emitted with .NET number format | not run | not run | not run | not run |
-| m023 | message_start on usage-only chunk | not run | not run | not run | not run |
-| m024 | buffered args lost | not run | not run | not run | not run |
-| m025 | blocks closed in order | not run | not run | not run | not run |
-| m026 | error closes blocks | not run | not run | not run | not run |
-| m027 | ping emitted | not run | not run | not run | not run |
-| m028 | EOF not finalized | not run | not run | not run | not run |
-| m029 | generation check removed | not run | not run | not run | not run |
-| m030 | double dispose | not run | not run | not run | not run |
-| m031 | handler still owns buffer | not run | not run | not run | not run |
-| m032 | field silently dropped | not run | not run | not run | not run |
-| m033 | semantic entry ignored | not run | not run | not run | not run |
-| m034 | corpus oracle byte edited | not run | not run | not run | not run |
-| m035 | source label removed from one meta.json | not run | not run | not run | not run |
-| m036 | a file planted under messages/claude-code/ | not run | not run | not run | not run |
-| m037 | rule matches text instead of syntax (comment plant fails) | not run | not run | not run | not run |
-| m038 | empty-scope check removed (vacuous pathspec passes) | not run | not run | not run | not run |
-| m039 | adapter-count off by one | not run | not run | not run | not run |
-| m040 | unbound node skipped instead of reported | not run | not run | not run | not run |
-| m041 | generators not run (bind errors reappear) | not run | not run | not run | not run |
-| m042 | interpolation form dropped from number-format | not run | not run | not run | not run |
-| m043 | one oracle byte edited by hand (sha mismatch) | not run | not run | not run | not run |
+| m001 | [chat chosen before responses](../../src/Ghcp/Features/WireSelection/WireSelector.cs#L46 "src/Ghcp/Features/WireSelection/WireSelector.cs:46") | `Ghcp.HostTests.MessagesTranslatedParityTests.SelectionDispatchesOnTheExpectedWireOrRejectsBeforeDispatch(9)` | [red](0007a-canonical-ir-chat-translation/mutations/m001.red.txt) | [green](0007a-canonical-ir-chat-translation/mutations/m001.green.txt) | red |
+| m002 | [responses model routed to chat](../../src/Ghcp/Features/WireSelection/WireSelector.cs#L46 "src/Ghcp/Features/WireSelection/WireSelector.cs:46") | `Ghcp.HostTests.MessagesTranslatedParityTests.SelectionDispatchesOnTheExpectedWireOrRejectsBeforeDispatch(8)` | [red](0007a-canonical-ir-chat-translation/mutations/m002.red.txt) | [green](0007a-canonical-ir-chat-translation/mutations/m002.green.txt) | red |
+| m003 | [unknown id rejected](../../src/Ghcp/Features/WireSelection/WireSelector.cs#L55 "src/Ghcp/Features/WireSelection/WireSelector.cs:55") | `Ghcp.CodecTests.WireSelectorTests.UnknownModelWithoutFormatIsTranslated` | [red](0007a-canonical-ir-chat-translation/mutations/m003.red.txt) | [green](0007a-canonical-ir-chat-translation/mutations/m003.green.txt) | red |
+| m004 | [family-native switched to chat](../../src/Ghcp/Features/WireSelection/WireSelector.cs#L39 "src/Ghcp/Features/WireSelection/WireSelector.cs:39") | `Ghcp.HostTests.MessagesTranslatedParityTests.SelectionDispatchesOnTheExpectedWireOrRejectsBeforeDispatch(22)` | [red](0007a-canonical-ir-chat-translation/mutations/m004.red.txt) | [green](0007a-canonical-ir-chat-translation/mutations/m004.green.txt) | red |
+| m005 | [format reaches chat upstream](../../src/Ghcp/Features/GenerativePipeline/GenerativePipelineRunner.Messages.cs#L39 "src/Ghcp/Features/GenerativePipeline/GenerativePipelineRunner.Messages.cs:39") | `Ghcp.HostTests.MessagesParityTests.Sonnet45FormatIsRejectedWithFormat400` | [red](0007a-canonical-ir-chat-translation/mutations/m005.red.txt) | [green](0007a-canonical-ir-chat-translation/mutations/m005.green.txt) | red |
+| m006 | [family id with responses default routed to pending](../../src/Ghcp/Features/WireSelection/WireSelector.cs#L46 "src/Ghcp/Features/WireSelection/WireSelector.cs:46") | `Ghcp.HostTests.MessagesTranslatedParityTests.SelectionDispatchesOnTheExpectedWireOrRejectsBeforeDispatch(21)` | [red](0007a-canonical-ir-chat-translation/mutations/m006.red.txt) | [green](0007a-canonical-ir-chat-translation/mutations/m006.green.txt) | red |
+| m007 | [max_tokens sent](../../src/Ghcp/Features/CopilotChatWire/CopilotChatRequestEncoder.cs#L52 "src/Ghcp/Features/CopilotChatWire/CopilotChatRequestEncoder.cs:52") | `Ghcp.HostTests.MessagesTranslatedParityTests.SelectionDispatchesOnTheExpectedWireOrRejectsBeforeDispatch(12)` | [red](0007a-canonical-ir-chat-translation/mutations/m007.red.txt) | [green](0007a-canonical-ir-chat-translation/mutations/m007.green.txt) | red |
+| m008 | [exclusive sampling applied](../../src/Ghcp/Features/CopilotChatWire/CopilotChatRequestEncoder.cs#L70 "src/Ghcp/Features/CopilotChatWire/CopilotChatRequestEncoder.cs:70") | `Ghcp.CodecTests.AnthropicToChatRequestTests.RequestFixtureMatchesOracle(zero-limit-and-sampling)` | [red](0007a-canonical-ir-chat-translation/mutations/m008.red.txt) | [green](0007a-canonical-ir-chat-translation/mutations/m008.green.txt) | red |
+| m009 | [effort clamped](../../src/Ghcp/Features/CopilotChatWire/CopilotChatRequestEncoder.cs#L182 "src/Ghcp/Features/CopilotChatWire/CopilotChatRequestEncoder.cs:182") | `Ghcp.CodecTests.AnthropicToChatRequestTests.RequestFixtureMatchesOracle(effort-max-overrides-budget)` | [red](0007a-canonical-ir-chat-translation/mutations/m009.red.txt) | [green](0007a-canonical-ir-chat-translation/mutations/m009.green.txt) | red |
+| m010 | [budget thresholds off by one](../../src/Ghcp/Features/CopilotChatWire/CopilotChatRequestShaping.cs#L21 "src/Ghcp/Features/CopilotChatWire/CopilotChatRequestShaping.cs:21") | `Ghcp.CodecTests.AnthropicToChatRequestTests.RequestFixtureMatchesOracle(thinking-budget-24000)` | [red](0007a-canonical-ir-chat-translation/mutations/m010.red.txt) | [green](0007a-canonical-ir-chat-translation/mutations/m010.green.txt) | red |
+| m011 | [checkpoint misplaced](../../src/Ghcp/Features/CopilotChatWire/CopilotChatRequestEncoder.cs#L48 "src/Ghcp/Features/CopilotChatWire/CopilotChatRequestEncoder.cs:48") | `Ghcp.CodecTests.AnthropicToChatRequestTests.RequestFixtureMatchesOracle(system-text)` | [red](0007a-canonical-ir-chat-translation/mutations/m011.red.txt) | [green](0007a-canonical-ir-chat-translation/mutations/m011.green.txt) | red |
+| m012 | [tool_result reordered](../../src/Ghcp/Features/CopilotChatWire/CopilotChatRequestEncoder.Messages.cs#L61 "src/Ghcp/Features/CopilotChatWire/CopilotChatRequestEncoder.Messages.cs:61") | `Ghcp.CodecTests.AnthropicToChatRequestTests.RequestFixtureMatchesOracle(tool-result-turn-split)` | [red](0007a-canonical-ir-chat-translation/mutations/m012.red.txt) | [green](0007a-canonical-ir-chat-translation/mutations/m012.green.txt) | red |
+| m013 | [thinking sent upstream](../../src/Ghcp/Features/CopilotChatWire/CopilotChatRequestEncoder.Messages.cs#L77 "src/Ghcp/Features/CopilotChatWire/CopilotChatRequestEncoder.Messages.cs:77") | `Ghcp.CodecTests.AnthropicToChatRequestTests.RequestFixtureMatchesOracle(assistant-thinking-history)` | [red](0007a-canonical-ir-chat-translation/mutations/m013.red.txt) | [green](0007a-canonical-ir-chat-translation/mutations/m013.green.txt) | red |
+| m014 | [drop not counted](../../src/Ghcp/Features/CopilotChatWire/CopilotChatRequestEncoder.Messages.cs#L169 "src/Ghcp/Features/CopilotChatWire/CopilotChatRequestEncoder.Messages.cs:169") | `Ghcp.CodecTests.AnthropicToChatRequestTests.RequestFixtureMatchesOracle(tool-result-is-error)` | [red](0007a-canonical-ir-chat-translation/mutations/m014.red.txt) | [green](0007a-canonical-ir-chat-translation/mutations/m014.green.txt) | red |
+| m015 | [Messages header rules used](../../src/Ghcp/Features/CopilotChatWire/CopilotChatRequestShaping.cs#L32 "src/Ghcp/Features/CopilotChatWire/CopilotChatRequestShaping.cs:32") | `Ghcp.CodecTests.AnthropicToChatRequestTests.RequestFixtureMatchesOracle(interaction-override)` | [red](0007a-canonical-ir-chat-translation/mutations/m015.red.txt) | [green](0007a-canonical-ir-chat-translation/mutations/m015.green.txt) | red |
+| m016 | [arguments written from raw input bytes instead of the JS serializer](../../src/Ghcp/Features/CopilotChatWire/CopilotChatRequestEncoder.Messages.cs#L364 "src/Ghcp/Features/CopilotChatWire/CopilotChatRequestEncoder.Messages.cs:364") | `Ghcp.CodecTests.AnthropicToChatRequestTests.RequestFixtureMatchesOracle(tool-arguments-js-serialization)` | [red](0007a-canonical-ir-chat-translation/mutations/m016.red.txt) | [green](0007a-canonical-ir-chat-translation/mutations/m016.green.txt) | red |
+| m017 | [msg_ prefix added](../../src/Ghcp/Features/AnthropicMessagesProtocol/AnthropicMessagesResponseEncoder.cs#L16 "src/Ghcp/Features/AnthropicMessagesProtocol/AnthropicMessagesResponseEncoder.cs:16") | `Ghcp.CodecTests.AnthropicToChatResponseTests.NonStreamMatchesPinnedResponse(full-message)` | [red](0007a-canonical-ir-chat-translation/mutations/m017.red.txt) | [green](0007a-canonical-ir-chat-translation/mutations/m017.green.txt) | red |
+| m018 | [signature invented](../../src/Ghcp/Features/AnthropicMessagesProtocol/AnthropicMessagesResponseEncoder.cs#L43 "src/Ghcp/Features/AnthropicMessagesProtocol/AnthropicMessagesResponseEncoder.cs:43") | `Ghcp.CodecTests.AnthropicToChatResponseTests.NonStreamMatchesPinnedResponse(full-message)` | [red](0007a-canonical-ir-chat-translation/mutations/m018.red.txt) | [green](0007a-canonical-ir-chat-translation/mutations/m018.green.txt) | red |
+| m019 | [cached not subtracted](../../src/Ghcp/Features/CopilotChatWire/CopilotChatResponseFields.cs#L194 "src/Ghcp/Features/CopilotChatWire/CopilotChatResponseFields.cs:194") | `Ghcp.CodecTests.AnthropicToChatResponseTests.NonStreamMatchesPinnedResponse(usage-cached)` | [red](0007a-canonical-ir-chat-translation/mutations/m019.red.txt) | [green](0007a-canonical-ir-chat-translation/mutations/m019.green.txt) | red |
+| m020 | [cache_read omitted at 0](../../src/Ghcp/Features/AnthropicMessagesProtocol/AnthropicMessagesResponseFields.cs#L52 "src/Ghcp/Features/AnthropicMessagesProtocol/AnthropicMessagesResponseFields.cs:52") | `Ghcp.CodecTests.AnthropicToChatResponseTests.UsageCacheReadPreservesMissingNullAndZero` | [red](0007a-canonical-ir-chat-translation/mutations/m020.red.txt) | [green](0007a-canonical-ir-chat-translation/mutations/m020.green.txt) | red |
+| m021 | [unknown stop mapped](../../src/Ghcp/Features/CopilotChatWire/CopilotChatResponseFields.cs#L91 "src/Ghcp/Features/CopilotChatWire/CopilotChatResponseFields.cs:91") | `Ghcp.CodecTests.AnthropicToChatResponseTests.NonStreamMatchesPinnedResponse(stop-unmapped)` | [red](0007a-canonical-ir-chat-translation/mutations/m021.red.txt) | [green](0007a-canonical-ir-chat-translation/mutations/m021.green.txt) | red |
+| m022 | [input re-emitted with .NET number format](../../src/Ghcp/Kernel/JsJson/JsJsonWriter.cs#L75 "src/Ghcp/Kernel/JsJson/JsJsonWriter.cs:75") | `Ghcp.CodecTests.AnthropicToChatResponseTests.NonStreamMatchesPinnedResponse(js-tool-arguments)` | [red](0007a-canonical-ir-chat-translation/mutations/m022.red.txt) | [green](0007a-canonical-ir-chat-translation/mutations/m022.green.txt) | red |
+| m023 | [message_start on usage-only chunk](../../src/Ghcp/Features/CopilotChatWire/CopilotChatSseDecoder.cs#L59 "src/Ghcp/Features/CopilotChatWire/CopilotChatSseDecoder.cs:59") | `Ghcp.CodecTests.AnthropicToChatStreamTests.StreamMatchesPinnedEvents(stream-usage-only-first)` | [red](0007a-canonical-ir-chat-translation/mutations/m023.red.txt) | [green](0007a-canonical-ir-chat-translation/mutations/m023.green.txt) | red |
+| m024 | [buffered args lost](../../src/Ghcp/Features/CopilotChatWire/CopilotChatSseDecoder.cs#L229 "src/Ghcp/Features/CopilotChatWire/CopilotChatSseDecoder.cs:229") | `Ghcp.CodecTests.AnthropicToChatStreamTests.StreamMatchesPinnedEvents(stream-tool-args-before-id)` | [red](0007a-canonical-ir-chat-translation/mutations/m024.red.txt) | [green](0007a-canonical-ir-chat-translation/mutations/m024.green.txt) | red |
+| m025 | [blocks closed in order](../../src/Ghcp/Features/CopilotChatWire/CopilotChatSseDecoder.cs#L89 "src/Ghcp/Features/CopilotChatWire/CopilotChatSseDecoder.cs:89") | `Ghcp.CodecTests.AnthropicToChatStreamTests.StreamMatchesPinnedEvents(stream-text-after-tool)` | [red](0007a-canonical-ir-chat-translation/mutations/m025.red.txt) | [green](0007a-canonical-ir-chat-translation/mutations/m025.green.txt) | red |
+| m026 | [error closes blocks](../../src/Ghcp/Features/CopilotChatWire/CopilotChatSseDecoder.cs#L139 "src/Ghcp/Features/CopilotChatWire/CopilotChatSseDecoder.cs:139") | `Ghcp.CodecTests.AnthropicToChatStreamTests.StreamMatchesPinnedEvents(stream-mid-error)` | [red](0007a-canonical-ir-chat-translation/mutations/m026.red.txt) | [green](0007a-canonical-ir-chat-translation/mutations/m026.green.txt) | red |
+| m027 | [ping emitted](../../src/Ghcp/Features/AnthropicMessagesProtocol/AnthropicMessagesStreamEncoder.cs#L20 "src/Ghcp/Features/AnthropicMessagesProtocol/AnthropicMessagesStreamEncoder.cs:20") | `Ghcp.CodecTests.AnthropicToChatStreamTests.StreamMatchesPinnedEvents(stream-text)` | [red](0007a-canonical-ir-chat-translation/mutations/m027.red.txt) | [green](0007a-canonical-ir-chat-translation/mutations/m027.green.txt) | red |
+| m028 | [EOF not finalized](../../src/Ghcp/Features/CopilotChatWire/CopilotChatSseDecoder.Stream.cs#L81 "src/Ghcp/Features/CopilotChatWire/CopilotChatSseDecoder.Stream.cs:81") | `Ghcp.CodecTests.AnthropicToChatStreamTests.StreamMatchesPinnedEvents(stream-eof)` | [red](0007a-canonical-ir-chat-translation/mutations/m028.red.txt) | [green](0007a-canonical-ir-chat-translation/mutations/m028.green.txt) | red |
+| m029 | [generation check removed](../../src/Ghcp/Kernel/Conversation/RequestBufferLease.cs#L119 "src/Ghcp/Kernel/Conversation/RequestBufferLease.cs:119") | `Ghcp.CodecTests.RequestBufferLeaseTests.DecoderBorrowFailsAfterRelease` | [red](0007a-canonical-ir-chat-translation/mutations/m029.red.txt) | [green](0007a-canonical-ir-chat-translation/mutations/m029.green.txt) | red |
+| m030 | [double dispose](../../src/Ghcp/Kernel/Conversation/RequestBufferLease.cs#L111 "src/Ghcp/Kernel/Conversation/RequestBufferLease.cs:111") | `Ghcp.CodecTests.RequestBufferLeaseTests.TextReadFailsAfterRelease` | [red](0007a-canonical-ir-chat-translation/mutations/m030.red.txt) | [green](0007a-canonical-ir-chat-translation/mutations/m030.green.txt) | red |
+| m031 | [handler still owns buffer](../../src/Ghcp/Features/Messages/MessagesHandler.cs#L9 "src/Ghcp/Features/Messages/MessagesHandler.cs:9") | `Ghcp.HostTests.MessagesTranslatedParityTests.SelectionDispatchesOnTheExpectedWireOrRejectsBeforeDispatch(12)` | [red](0007a-canonical-ir-chat-translation/mutations/m031.red.txt) | [green](0007a-canonical-ir-chat-translation/mutations/m031.green.txt) | red |
+| m032 | [field silently dropped](../../src/Ghcp/Features/CopilotChatWire/CopilotChatRequestEncoder.cs#L29 "src/Ghcp/Features/CopilotChatWire/CopilotChatRequestEncoder.cs:29") | `Ghcp.CodecTests.FidelityListsTests.EachIgnoredOccurrenceIsCounted(unknown-fields, lossy_field_ignored:context_management)` | [red](0007a-canonical-ir-chat-translation/mutations/m032.red.txt) | [green](0007a-canonical-ir-chat-translation/mutations/m032.green.txt) | red |
+| m033 | [semantic entry ignored](../../src/Ghcp/Features/CopilotChatWire/CopilotChatRequestEncoder.cs#L200 "src/Ghcp/Features/CopilotChatWire/CopilotChatRequestEncoder.cs:200") | `Ghcp.HostTests.MessagesTranslatedParityTests.RejectedTranslationNeverCallsChat(service-tier)` | [red](0007a-canonical-ir-chat-translation/mutations/m033.red.txt) | [green](0007a-canonical-ir-chat-translation/mutations/m033.green.txt) | red |
+| m034 | [corpus oracle byte edited](../../tests/Ghcp.CodecTests/Fixtures/Corpus/messages/synthetic/positive-top-k.oracle.json#L10 "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/synthetic/positive-top-k.oracle.json:10") | `Ghcp.CodecTests.CorpusTests.RequestMatchesOracle(synthetic, positive-top-k)` | [red](0007a-canonical-ir-chat-translation/mutations/m034.red.txt) | [green](0007a-canonical-ir-chat-translation/mutations/m034.green.txt) | red |
+| m035 | [source label removed from one meta.json](../../tests/Ghcp.CodecTests/Fixtures/Corpus/messages/synthetic/positive-top-k.meta.json#L2 "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/synthetic/positive-top-k.meta.json:2") | `Ghcp.CodecTests.SyntheticCorpusLayoutTests.EveryMetadataFileDeclaresSyntheticSource` | [red](0007a-canonical-ir-chat-translation/mutations/m035.red.txt) | [green](0007a-canonical-ir-chat-translation/mutations/m035.green.txt) | red |
+| m036 | [a file planted under messages/claude-code/](../../tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj#L18 "tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj:18") | `Ghcp.CodecTests.SyntheticCorpusLayoutTests.FilesAreOnlyUnderMessagesSynthetic` | [red](0007a-canonical-ir-chat-translation/mutations/m036.red.txt) | [green](0007a-canonical-ir-chat-translation/mutations/m036.green.txt) | red |
+| m037 | [rule matches text instead of syntax (comment plant fails)](../../.harness/analyzers/SourceRules.fs#L454 ".harness/analyzers/SourceRules.fs:454") | `harness:source-literal-guard.comment` | [red](0007a-canonical-ir-chat-translation/mutations/m037.red.txt) | [green](0007a-canonical-ir-chat-translation/mutations/m037.green.txt) | red |
+| m038 | [empty-scope check removed (vacuous pathspec passes)](../../.harness/analyzers/SourceRules.fs#L485 ".harness/analyzers/SourceRules.fs:485") | `harness:source-literal-guard.empty-scope` | [red](0007a-canonical-ir-chat-translation/mutations/m038.red.txt) | [green](0007a-canonical-ir-chat-translation/mutations/m038.green.txt) | red |
+| m039 | [adapter-count off by one](../../.harness/analyzers/SourceRules.fs#L351 ".harness/analyzers/SourceRules.fs:351") | `harness:adapter-count.second-adapter` | [red](0007a-canonical-ir-chat-translation/mutations/m039.red.txt) | [green](0007a-canonical-ir-chat-translation/mutations/m039.green.txt) | red |
+| m040 | [unbound node skipped instead of reported](../../.harness/analyzers/SourceRules.fs#L274 ".harness/analyzers/SourceRules.fs:274") | `harness:source-literal-guard.unbound` | [red](0007a-canonical-ir-chat-translation/mutations/m040.red.txt) | [green](0007a-canonical-ir-chat-translation/mutations/m040.green.txt) | red |
+| m041 | [generators not run (bind errors reappear)](../../.harness/analyzers/ProjectCompilation.fs#L475 ".harness/analyzers/ProjectCompilation.fs:475") | `harness:source-literal-guard.clean` | [red](0007a-canonical-ir-chat-translation/mutations/m041.red.txt) | [green](0007a-canonical-ir-chat-translation/mutations/m041.green.txt) | red |
+| m042 | [interpolation form dropped from number-format](../../.harness/analyzers/SourceRules.fs#L280 ".harness/analyzers/SourceRules.fs:280") | `harness:number-format.interpolation` | [red](0007a-canonical-ir-chat-translation/mutations/m042.red.txt) | [green](0007a-canonical-ir-chat-translation/mutations/m042.green.txt) | red |
+| m043 | [one oracle byte edited by hand (sha mismatch)](../../tests/Ghcp.CodecTests/Fixtures/JsJson/numbers.oracle.json#L29 "tests/Ghcp.CodecTests/Fixtures/JsJson/numbers.oracle.json:29") | `Ghcp.CodecTests.TranslationOracleProvenanceTests.ManifestsCoverEveryFixture` | [red](0007a-canonical-ir-chat-translation/mutations/m043.red.txt) | [green](0007a-canonical-ir-chat-translation/mutations/m043.green.txt) | red |
 | m044 | a generator whose ghc-proxy import is removed | not run | not run | not run | not run |
 | m045 | a fixture not named in any manifest | not run | not run | not run | not run |
-| m046 | "R" used for integers | not run | not run | not run | not run |
-| m047 | integer-like keys not hoisted | not run | not run | not run | not run |
-| m048 | exponent written E+/e-07 | not run | not run | not run | not run |
-| m049 | zero-match filter exits 0 | not run | not run | not run | not run |
-| m050 | trx-counts threshold compare inverted | not run | not run | not run | not run |
-| m051 | @failed ignored | not run | not run | not run | not run |
-| m052 | evidence-clauses --verify path check removed | not run | not run | not run | not run |
+| m046 | ["R" used for integers](../../src/Ghcp/Kernel/JsJson/JsNumberText.cs#L44 "src/Ghcp/Kernel/JsJson/JsNumberText.cs:44") | `Ghcp.CodecTests.JsJsonTests.NumberMatchesOracle(83)` | [red](0007a-canonical-ir-chat-translation/mutations/m046.red.txt) | [green](0007a-canonical-ir-chat-translation/mutations/m046.green.txt) | red |
+| m047 | [integer-like keys not hoisted](../../src/Ghcp/Kernel/JsJson/JsJsonTree.cs#L180 "src/Ghcp/Kernel/JsJson/JsJsonTree.cs:180") | `Ghcp.CodecTests.JsJsonTests.ValueMatchesOracle(0)` | [red](0007a-canonical-ir-chat-translation/mutations/m047.red.txt) | [green](0007a-canonical-ir-chat-translation/mutations/m047.green.txt) | red |
+| m048 | [exponent written E+/e-07](../../src/Ghcp/Kernel/JsJson/JsNumberText.cs#L112 "src/Ghcp/Kernel/JsJson/JsNumberText.cs:112") | `Ghcp.CodecTests.JsJsonTests.NumberMatchesOracle(12)` | [red](0007a-canonical-ir-chat-translation/mutations/m048.red.txt) | [green](0007a-canonical-ir-chat-translation/mutations/m048.green.txt) | red |
+| m049 | [zero-match filter exits 0](../../.harness/Cli.fs#L621 ".harness/Cli.fs:621") | `harness:cli.zero-match-filter` | [red](0007a-canonical-ir-chat-translation/mutations/m049.red.txt) | [green](0007a-canonical-ir-chat-translation/mutations/m049.green.txt) | red |
+| m050 | [trx-counts threshold compare inverted](../../.harness/TrxCounters.fs#L179 ".harness/TrxCounters.fs:179") | `harness:trx-counts.below-threshold` | [red](0007a-canonical-ir-chat-translation/mutations/m050.red.txt) | [green](0007a-canonical-ir-chat-translation/mutations/m050.green.txt) | red |
+| m051 | [@failed ignored](../../.harness/TrxCounters.fs#L178 ".harness/TrxCounters.fs:178") | `harness:trx-counts.failed` | [red](0007a-canonical-ir-chat-translation/mutations/m051.red.txt) | [green](0007a-canonical-ir-chat-translation/mutations/m051.green.txt) | red |
+| m052 | [evidence-clauses --verify path check removed](../../.harness/EvidenceClauses.fs#L66 ".harness/EvidenceClauses.fs:66") | `harness:evidence-clauses.path-outside` | [red](0007a-canonical-ir-chat-translation/mutations/m052.red.txt) | [green](0007a-canonical-ir-chat-translation/mutations/m052.green.txt) | red |
 | m053 | a threshold lowered in count-thresholds.json | not run | not run | not run | not run |
-| m054 | one rule removed from source-literal-rules.json (SelfTestCoverageTests red) | not run | not run | not run | not run |
-| m055 | test-timeout rule removed (plant passes) | not run | not run | not run | not run |
-| m056 | scrape-guard misses extra banned API uses in a modified waived file (waiver-growth plant passes) | not run | not run | not run | not run |
-| m057 | baseline subset check removed (grow plant passes) | not run | not run | not run | not run |
-| m058 | bootstrap set equality bypassed (bootstrap plant passes) | not run | not run | not run | not run |
-| m059 | adding-commit subject check removed (readded plant passes) | not run | not run | not run | not run |
-| m060 | one finding kind dropped (its planted-* case passes) | not run | not run | not run | not run |
-| m061 | test-timeout scope excludes existing test sources (docs-only plant goes red) | not run | not run | not run | not run |
-| m062 | bypass shared thinking profile on one dispatch path | not run | not run | not run | not run |
-| m063 | bypass shared cache checkpoints on one dispatch path | not run | not run | not run | not run |
-| m064 | bypass shared stream_options on one dispatch path | not run | not run | not run | not run |
-| m065 | bypass shared initiator inference on one dispatch path | not run | not run | not run | not run |
-| m066 | bypass shared interaction defaults on one dispatch path | not run | not run | not run | not run |
-| m067 | bypass shared X-Interaction-Id generation on one dispatch path | not run | not run | not run | not run |
-| m068 | bypass shared vision detection on one dispatch path | not run | not run | not run | not run |
+| m054 | [one rule removed from source-literal-rules.json (SelfTestCoverageTests red)](../../.harness/source-literal-rules.json#L29 ".harness/source-literal-rules.json:29") | `Ghcp.CodecTests.SelfTestCoverageTests.EveryContractCasePassed` | [red](0007a-canonical-ir-chat-translation/mutations/m054.red.txt) | [green](0007a-canonical-ir-chat-translation/mutations/m054.green.txt) | red |
+| m055 | [test-timeout rule removed (plant passes)](../../.harness/analyzers/SourceRules.fs#L104 ".harness/analyzers/SourceRules.fs:104") | `harness:source-literal-guard.test-timeout` | [red](0007a-canonical-ir-chat-translation/mutations/m055.red.txt) | [green](0007a-canonical-ir-chat-translation/mutations/m055.green.txt) | red |
+| m056 | [scrape-guard misses extra banned API uses in a modified waived file (waiver-growth plant passes)](../../.harness/analyzers/ScrapeRules.fs#L286 ".harness/analyzers/ScrapeRules.fs:286") | `harness:scrape.waiver-grew`; `harness:scrape.waiver-binding-scope` | [red](0007a-canonical-ir-chat-translation/mutations/m056.red.txt) | [green](0007a-canonical-ir-chat-translation/mutations/m056.green.txt) | red |
+| m057 | [baseline subset check removed (grow plant passes)](../../.harness/SourceLiteralGuard.fs#L142 ".harness/SourceLiteralGuard.fs:142") | `harness:test-timeout.allowlist-grow` | [red](0007a-canonical-ir-chat-translation/mutations/m057.red.txt) | [green](0007a-canonical-ir-chat-translation/mutations/m057.green.txt) | red |
+| m058 | [bootstrap set equality bypassed (bootstrap plant passes)](../../.harness/SourceLiteralGuard.fs#L145 ".harness/SourceLiteralGuard.fs:145") | `harness:test-timeout.baseline-bootstrap` | [red](0007a-canonical-ir-chat-translation/mutations/m058.red.txt) | [green](0007a-canonical-ir-chat-translation/mutations/m058.green.txt) | red |
+| m059 | [adding-commit subject check removed (readded plant passes)](../../.harness/SourceLiteralGuard.fs#L165 ".harness/SourceLiteralGuard.fs:165") | `harness:test-timeout.baseline-readded` | [red](0007a-canonical-ir-chat-translation/mutations/m059.red.txt) | [green](0007a-canonical-ir-chat-translation/mutations/m059.green.txt) | red |
+| m060 | [one finding kind dropped (its planted-* case passes)](../../.harness/analyzers/SourceRules.fs#L377 ".harness/analyzers/SourceRules.fs:377") | `harness:test-timeout.planted-over` | [red](0007a-canonical-ir-chat-translation/mutations/m060.red.txt) | [green](0007a-canonical-ir-chat-translation/mutations/m060.green.txt) | red |
+| m061 | [test-timeout scope excludes existing test sources (docs-only plant goes red)](../../.harness/analyzers/SourceRules.fs#L139 ".harness/analyzers/SourceRules.fs:139") | `harness:test-timeout.docs-only` | [red](0007a-canonical-ir-chat-translation/mutations/m061.red.txt) | [green](0007a-canonical-ir-chat-translation/mutations/m061.green.txt) | red |
+| m062 | [bypass shared thinking profile on one dispatch path](../../src/Ghcp/Features/CopilotChatWire/CopilotChatRequestShaping.cs#L21 "src/Ghcp/Features/CopilotChatWire/CopilotChatRequestShaping.cs:21") | `Ghcp.CodecTests.CopilotChatWireRequestTests.RequestFixtureMatchesOracle(budget-base)`; `Ghcp.CodecTests.AnthropicToChatRequestTests.RequestFixtureMatchesOracle(thinking-enabled)` | [red](0007a-canonical-ir-chat-translation/mutations/m062.red.txt) | [green](0007a-canonical-ir-chat-translation/mutations/m062.green.txt) | red |
+| m063 | [bypass shared cache checkpoints on one dispatch path](../../src/Ghcp/Features/CopilotChatWire/CopilotChatRequestShaping.cs#L27 "src/Ghcp/Features/CopilotChatWire/CopilotChatRequestShaping.cs:27") | `Ghcp.CodecTests.CopilotChatWireRequestTests.RequestFixtureMatchesOracle(sys-null)`; `Ghcp.CodecTests.AnthropicToChatRequestTests.RequestFixtureMatchesOracle(system-text)` | [red](0007a-canonical-ir-chat-translation/mutations/m063.red.txt) | [green](0007a-canonical-ir-chat-translation/mutations/m063.green.txt) | red |
+| m064 | [bypass shared stream_options on one dispatch path](../../src/Ghcp/Features/CopilotChatWire/CopilotChatRequestShaping.cs#L24 "src/Ghcp/Features/CopilotChatWire/CopilotChatRequestShaping.cs:24") | `Ghcp.CodecTests.CopilotChatWireRequestTests.RequestFixtureMatchesOracle(stream-opts-only)`; `Ghcp.CodecTests.AnthropicToChatRequestTests.RequestFixtureMatchesOracle(stream-options)` | [red](0007a-canonical-ir-chat-translation/mutations/m064.red.txt) | [green](0007a-canonical-ir-chat-translation/mutations/m064.green.txt) | red |
+| m065 | [bypass shared initiator inference on one dispatch path](../../src/Ghcp/Features/CopilotRequestHeaders/InitiatorResolution.cs#L14 "src/Ghcp/Features/CopilotRequestHeaders/InitiatorResolution.cs:14") | `Ghcp.CodecTests.CopilotChatWireRequestTests.RequestFixtureMatchesOracle(agent-turns)`; `Ghcp.CodecTests.AnthropicToChatRequestTests.RequestFixtureMatchesOracle(assistant-text)` | [red](0007a-canonical-ir-chat-translation/mutations/m065.red.txt) | [green](0007a-canonical-ir-chat-translation/mutations/m065.green.txt) | red |
+| m066 | [bypass shared interaction defaults on one dispatch path](../../src/Ghcp/Features/CopilotRequestHeaders/InitiatorResolution.cs#L27 "src/Ghcp/Features/CopilotRequestHeaders/InitiatorResolution.cs:27") | `Ghcp.CodecTests.CopilotChatWireRequestTests.RequestFixtureMatchesOracle(assistant-function-call-one)`; `Ghcp.CodecTests.AnthropicToChatRequestTests.RequestFixtureMatchesOracle(assistant-tool-use)` | [red](0007a-canonical-ir-chat-translation/mutations/m066.red.txt) | [green](0007a-canonical-ir-chat-translation/mutations/m066.green.txt) | red |
+| m067 | [bypass shared X-Interaction-Id generation on one dispatch path](../../src/Ghcp/Features/CopilotRequestHeaders/InitiatorResolution.cs#L28 "src/Ghcp/Features/CopilotRequestHeaders/InitiatorResolution.cs:28") | `Ghcp.CodecTests.CopilotChatWireRequestTests.RequestFixtureMatchesOracle(budget-only-null-effort)`; `Ghcp.CodecTests.AnthropicToChatRequestTests.RequestFixtureMatchesOracle(stream-options)` | [red](0007a-canonical-ir-chat-translation/mutations/m067.red.txt) | [green](0007a-canonical-ir-chat-translation/mutations/m067.green.txt) | red |
+| m068 | [bypass shared vision detection on one dispatch path](../../src/Ghcp/Features/CopilotRequestHeaders/InitiatorResolution.cs#L41 "src/Ghcp/Features/CopilotRequestHeaders/InitiatorResolution.cs:41") | `Ghcp.CodecTests.CopilotChatWireRequestTests.RequestFixtureMatchesOracle(vision-on)`; `Ghcp.CodecTests.AnthropicToChatRequestTests.RequestFixtureMatchesOracle(user-image)` | [red](0007a-canonical-ir-chat-translation/mutations/m068.red.txt) | [green](0007a-canonical-ir-chat-translation/mutations/m068.green.txt) | red |

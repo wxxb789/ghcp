@@ -1,0 +1,153 @@
+commit: 10ccb4fefe3148affd3246bb753047e877fdf4a9
+command: dotnet test --project tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-restore --no-artifact-post-processing -- --treenode-filter "/*/Ghcp.CodecTests/WireSelectorTests/*" --output detailed --show-test-results all --progress off
+mutation: src/Ghcp/Features/WireSelection/WireSelector.cs:55
+-             hasFormat ? SemanticFieldList.OutputFormatError : null);
++             hasFormat ? SemanticFieldList.OutputFormatError : profile.Model is null ? new ProxyError(ProxyErrorKind.InvalidRequest, 400, "The selected model could not be resolved.", "model") : null);
+Running tests from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NativeModelWithoutFormatIsPatched (56ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ImageOnlyModelIsRejectedBeforeWireSelection (46ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed UnknownModelStillUsesPassthroughPatched (46ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed UnknownChatModelDefaultsToCopilotChat (55ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed FormatOnResponsesOnlyModelIsRejectedPending (46ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ChatOnlyModelIsTranslated (45ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NonChatClientOnCopilotChatIsTranslated (57ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NullFormatIsTreatedAsAbsent (54ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ModelWithResponsesEndpointIsPendingEvenWithFormat (53ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ForwardRawNeverChosenForGenerativeClients (53ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed UnknownModelWithFormatGetsFormat400 (54ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed StreamAndNonStreamBothStayPatchedForChat (45ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed FormatWithoutStructuredOutputsIsRejectedFormat400 (56ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NativeEligibleModelWithFormatIsPatched (53ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ChatClientAndWireWithKnownModelIsPatched (2ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed CatalogModelWithoutEndpointsIsTranslated (2ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ForwardRawKeepsChatProtocolAndCopilotChatWire (3ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed MessagesOnlyCatalogModelDoesNotSwitchChatClientToAnotherWire (1ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed DescriptionFormatIsRejectedFormat400 (46ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed StrictFormatIsRejectedFormat400 (4ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NativeCandidateTakesPrecedenceOverChatAndResponses (1ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ResponsesEligibilityDependsOnTheResolution(/responses, Family, CopilotChat, False) (0ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ResponsesEligibilityDependsOnTheResolution(/chat/completions, Family, CopilotChat, False) (4ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+failed UnknownModelWithoutFormatIsTranslated (78ms)
+  [Test Failure] AssertionException: Expected to be null
+but found ProxyError { Kind = InvalidRequest, HttpStatus = 400, Message = The selected model could not be resolved., Param = model, Code = , RetryAfter =  }
+
+at Assert.That(result.Rejection).IsNull()
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be null
+  but found ProxyError { Kind = InvalidRequest, HttpStatus = 400, Message = The selected model could not be resolved., Param = model, Code = , RetryAfter =  }
+  
+  at Assert.That(result.Rejection).IsNull()
+    at Ghcp.CodecTests.WireSelectorTests.UnknownModelWithoutFormatIsTranslated(CancellationToken ct) in Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\WireSelectorTests.cs:223
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+passed SelectionMatchesPinnedReference(chat, 1, chat-client-unknown-model) (81ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed SelectionMatchesPinnedReference(messages, 2, native-bare-format) (80ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed SelectionMatchesPinnedReference(messages, 1, native-only) (79ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed SelectionMatchesPinnedReference(messages, 14, no-endpoints-member) (42ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed SelectionMatchesPinnedReference(messages, 0, native-first) (172ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed SelectionMatchesPinnedReference(messages, 15, empty-endpoints) (44ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed SelectionMatchesPinnedReference(messages, 12, chat-only) (45ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed SelectionMatchesPinnedReference(messages, 3, native-named-format) (75ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed SelectionMatchesPinnedReference(messages, 5, native-description-falls-through) (78ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed SelectionMatchesPinnedReference(messages, 10, responses-with-format) (47ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed SelectionMatchesPinnedReference(messages, 6, native-only-strict-format-400) (71ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed SelectionMatchesPinnedReference(messages, 4, native-strict-falls-through) (80ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed SelectionMatchesPinnedReference(messages, 11, normalized-responses-model) (46ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+failed SelectionMatchesPinnedReference(messages, 13, unknown-id) (45ms)
+  [Test Failure] AssertionException: Expected to be 200, because unknown-id
+but found 400
+
+at Assert.That(selection.Rejection?.HttpStatus ?? 200).IsEqualTo(row.GetProperty("expectedStatus").GetInt32()).Because("unknown-id")
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be 200, because unknown-id
+  but found 400
+  
+  at Assert.That(selection.Rejection?.HttpStatus ?? 200).IsEqualTo(row.GetProperty("expectedStatus").GetInt32()).Because("unknown-id")
+    at Ghcp.CodecTests.WireSelectorTests.SelectionMatchesPinnedReference(String protocol, Int32 index, String name, CancellationToken ct) in Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\WireSelectorTests.cs:62
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+passed ResponsesEligibilityDependsOnTheResolution(/responses, Exact, CopilotResponses, True) (0ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ResponsesEligibilityDependsOnTheResolution(/responses, Normalized, CopilotResponses, True) (0ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed SelectionMatchesPinnedReference(messages, 7, native-unstructured-format-400) (72ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed SelectionMatchesPinnedReference(chat, 0, chat-client-chat-model) (81ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed SelectionMatchesPinnedReference(messages, 20, output-config-removal-quirk) (4ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed SelectionMatchesPinnedReference(messages, 19, output-format-blocking-quirk) (4ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed SelectionMatchesPinnedReference(messages, 9, chat-and-responses) (5ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed SelectionMatchesPinnedReference(messages, 17, image-edit-only) (6ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed SelectionMatchesPinnedReference(messages, 8, responses-only) (6ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed SelectionMatchesPinnedReference(messages, 22, family-with-native-default) (6ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed SelectionMatchesPinnedReference(messages, 21, family-with-response-default) (6ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+failed SelectionMatchesPinnedReference(messages, 23, family-with-absent-default) (7ms)
+  [Test Failure] AssertionException: Expected to be 200, because family-with-absent-default
+but found 400
+
+at Assert.That(selection.Rejection?.HttpStatus ?? 200).IsEqualTo(row.GetProperty("expectedStatus").GetInt32()).Because("family-with-absent-default")
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be 200, because family-with-absent-default
+  but found 400
+  
+  at Assert.That(selection.Rejection?.HttpStatus ?? 200).IsEqualTo(row.GetProperty("expectedStatus").GetInt32()).Because("family-with-absent-default")
+    at Ghcp.CodecTests.WireSelectorTests.SelectionMatchesPinnedReference(String protocol, Int32 index, String name, CancellationToken ct) in Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\WireSelectorTests.cs:62
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+passed SelectionMatchesPinnedReference(messages, 16, image-only) (16ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed SelectionMatchesPinnedReference(messages, 18, chat-and-image) (17ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) failed with 3 error(s) [+49/x3/?0] (2s 199ms)
+Exit code: 2
+
+  In process file artifacts produced:
+    - Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
+
+Test run summary: Failed!
+  total: 52
+  failed: 3
+  succeeded: 49
+  skipped: 0
+  duration: 4s 382ms
+Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes

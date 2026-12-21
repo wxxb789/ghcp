@@ -1,0 +1,31 @@
+commit: 10ccb4fefe3148affd3246bb753047e877fdf4a9
+command: dotnet test --project tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-restore --no-artifact-post-processing -- --filter-uid "Ghcp.CodecTests.AnthropicToChatResponseTests.1.1.NonStreamMatchesPinnedResponse(System.String, System.Threading.CancellationToken).1.11.0" --output detailed --show-test-results all --progress off
+mutation: src/Ghcp/Features/AnthropicMessagesProtocol/AnthropicMessagesResponseEncoder.cs:16
+-         WriteText(writer, "id"u8, response.Id);
++         writer.WriteString("id"u8, "msg_" + response.Id.Decode());
+Running tests from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+failed NonStreamMatchesPinnedResponse(full-message) (101ms)
+  [Test Failure] AssertionException: Expected to be true, because full-message: expected {"id":"chatcmpl-fixture","type":"message","role":"assistant","model":"fixture-upstream","content":[{"type":"thinking","thinking":"private analysis"},{"type":"text","text":"Result"},{"type":"tool_use","id":"tool-1","name":"lookup","input":{"query":"fixture"}}],"stop_reason":"tool_use","stop_sequence":null,"usage":{"input_tokens":11,"output_tokens":8,"cache_read_input_tokens":3}}; actual {"id":"msg_chatcmpl-fixture","type":"message","role":"assistant","model":"fixture-upstream","content":[{"type":"thinking","thinking":"private analysis"},{"type":"text","text":"Result"},{"type":"tool_use","id":"tool-1","name":"lookup","input":{"query":"fixture"}}],"stop_reason":"tool_use","stop_sequence":null,"usage":{"input_tokens":11,"output_tokens":8,"cache_read_input_tokens":3}}
+but found False
+
+at Assert.That(FixtureJson.CanonicalEqual(actual, expected)).IsTrue().Because("full-message: expected {"id":"chatcmpl-fixture","type":"message","role":"assistant","model":"fixture-upstream","content":[{"type":"thinking","thinking":"private analysis"},{"type":"text","text":"Result"},{"type":"tool_use","id":"tool-1","name":"lookup","input":{"query":"fixture"}}],"stop_reason":"tool_use","stop_sequence":null,"usage":{"input_tokens":11,"output_tokens":8,"cache_read_input_tokens":3}}; actual {"id":"msg_chatcmpl-fixture","type":"message","role":"assistant","model":"fixture-upstream","content":[{"type":"thinking","thinking":"private analysis"},{"type":"text","text":"Result"},{"type":"tool_use","id":"tool-1","name":"lookup","input":{"query":"fixture"}}],"stop_reason":"tool_use","stop_sequence":null,"usage":{"input_tokens":11,"output_tokens":8,"cache_read_input_tokens":3}}")
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be true, because full-message: expected {"id":"chatcmpl-fixture","type":"message","role":"assistant","model":"fixture-upstream","content":[{"type":"thinking","thinking":"private analysis"},{"type":"text","text":"Result"},{"type":"tool_use","id":"tool-1","name":"lookup","input":{"query":"fixture"}}],"stop_reason":"tool_use","stop_sequence":null,"usage":{"input_tokens":11,"output_tokens":8,"cache_read_input_tokens":3}}; actual {"id":"msg_chatcmpl-fixture","type":"message","role":"assistant","model":"fixture-upstream","content":[{"type":"thinking","thinking":"private analysis"},{"type":"text","text":"Result"},{"type":"tool_use","id":"tool-1","name":"lookup","input":{"query":"fixture"}}],"stop_reason":"tool_use","stop_sequence":null,"usage":{"input_tokens":11,"output_tokens":8,"cache_read_input_tokens":3}}
+  but found False
+  
+  at Assert.That(FixtureJson.CanonicalEqual(actual, expected)).IsTrue().Because("full-message: expected {"id":"chatcmpl-fixture","type":"message","role":"assistant","model":"fixture-upstream","content":[{"type":"thinking","thinking":"private analysis"},{"type":"text","text":"Result"},{"type":"tool_use","id":"tool-1","name":"lookup","input":{"query":"fixture"}}],"stop_reason":"tool_use","stop_sequence":null,"usage":{"input_tokens":11,"output_tokens":8,"cache_read_input_tokens":3}}; actual {"id":"msg_chatcmpl-fixture","type":"message","role":"assistant","model":"fixture-upstream","content":[{"type":"thinking","thinking":"private analysis"},{"type":"text","text":"Result"},{"type":"tool_use","id":"tool-1","name":"lookup","input":{"query":"fixture"}}],"stop_reason":"tool_use","stop_sequence":null,"usage":{"input_tokens":11,"output_tokens":8,"cache_read_input_tokens":3}}")
+    at Ghcp.CodecTests.AnthropicToChatResponseTests.NonStreamMatchesPinnedResponse(String name, CancellationToken ct) in Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\tests\Ghcp.CodecTests\AnthropicToChatResponseTests.cs:53
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) failed with 1 error(s) [+0/x1/?0] (1s 426ms)
+Exit code: 2
+
+  In process file artifacts produced:
+    - Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
+
+Test run summary: Failed!
+  total: 1
+  failed: 1
+  succeeded: 0
+  skipped: 0
+  duration: 2s 109ms
+Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes

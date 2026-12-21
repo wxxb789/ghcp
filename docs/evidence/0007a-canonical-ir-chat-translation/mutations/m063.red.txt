@@ -1,0 +1,127 @@
+commit: 10ccb4fefe3148affd3246bb753047e877fdf4a9
+command: dotnet test --project tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-restore --no-artifact-post-processing -- --filter-uid "Ghcp.CodecTests.CopilotChatWireRequestTests.1.1.RequestFixtureMatchesOracle(System.String, System.Threading.CancellationToken).1.95.0" --output detailed --show-test-results all --progress off; dotnet test --project tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-restore --no-artifact-post-processing -- --filter-uid "Ghcp.CodecTests.AnthropicToChatRequestTests.1.1.RequestFixtureMatchesOracle(System.String, System.Threading.CancellationToken).1.62.0" --output detailed --show-test-results all --progress off
+mutation: src/Ghcp/Features/CopilotChatWire/CopilotChatRequestShaping.cs:27
+-         new(firstSystemOrDeveloper, lastToolDeclaration, lastNonUser == firstSystemOrDeveloper ? null : lastNonUser);
++         new(null, lastToolDeclaration, lastNonUser == firstSystemOrDeveloper ? null : lastNonUser);
+Running tests from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\shape-b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+failed RequestFixtureMatchesOracle(sys-null) (449ms)
+  [Test Failure] AssertionException: Expected to be true, because sys-null: actual {"model":"m","messages":[{"role":"system","content":null},{"role":"user","content":"x"}]}
+ expected {"model":"m","messages":[{"role":"system","content":null,"copilot_cache_control":{"type":"ephemeral"}},{"role":"user","content":"x"}]}
+but found False
+
+at Assert.That(FixtureJson.CanonicalEqual(actual, expected)).IsTrue().Because("sys-null: actual {"model":"m","messages":[{"role":"system","content":null},{"role":"user","content":"x"}]}
+ expected {"model":"m","messages":[{"role":"system","content":null,"copilot_cache_control":{"type":"ephemeral"}},{"role":"user","content":"x"}]}
+")
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\shape-b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be true, because sys-null: actual {"model":"m","messages":[{"role":"system","content":null},{"role":"user","content":"x"}]}
+   expected {"model":"m","messages":[{"role":"system","content":null,"copilot_cache_control":{"type":"ephemeral"}},{"role":"user","content":"x"}]}
+  but found False
+  
+  at Assert.That(FixtureJson.CanonicalEqual(actual, expected)).IsTrue().Because("sys-null: actual {"model":"m","messages":[{"role":"system","content":null},{"role":"user","content":"x"}]}
+   expected {"model":"m","messages":[{"role":"system","content":null,"copilot_cache_control":{"type":"ephemeral"}},{"role":"user","content":"x"}]}
+  ")
+    at Ghcp.CodecTests.CopilotChatWireRequestTests.RequestFixtureMatchesOracle(String caseName, CancellationToken ct) in Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\shape-b\tests\Ghcp.CodecTests\CopilotChatWireRequestTests.cs:64
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\shape-b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) failed with 1 error(s) [+0/x1/?0] (2s 304ms)
+Exit code: 2
+
+  In process file artifacts produced:
+    - Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\shape-b\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
+
+Test run summary: Failed!
+  total: 1
+  failed: 1
+  succeeded: 0
+  skipped: 0
+  duration: 3s 352ms
+Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes
+Running tests from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\shape-b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+failed RequestFixtureMatchesOracle(system-text) (174ms)
+  [Test Failure] AssertionException: Expected to be true, because system-text: actual {"model":"claude-sonnet-5","messages":[{"role":"system","content":"instruction"},{"role":"user","content":"hello"}],"max_completion_tokens":32}; expected {
+  "model": "claude-sonnet-5",
+  "messages": [
+    {
+      "role": "system",
+      "content": "instruction",
+      "copilot_cache_control": {
+        "type": "ephemeral"
+      }
+    },
+    {
+      "role": "user",
+      "content": "hello"
+    }
+  ],
+  "max_completion_tokens": 32
+}
+but found False
+
+at Assert.That(FixtureJson.CanonicalEqual(result.RootElement, fixture.RootElement)).IsTrue().Because("system-text: actual {"model":"claude-sonnet-5","messages":[{"role":"system","content":"instruction"},{"role":"user","content":"hello"}],"max_completion_tokens":32}; expected {
+  "model": "claude-sonnet-5",
+  "messages": [
+    {
+      "role": "system",
+      "content": "instruction",
+      "copilot_cache_control": {
+        "type": "ephemeral"
+      }
+    },
+    {
+      "role": "user",
+      "content": "hello"
+    }
+  ],
+  "max_completion_tokens": 32
+}")
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\shape-b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be true, because system-text: actual {"model":"claude-sonnet-5","messages":[{"role":"system","content":"instruction"},{"role":"user","content":"hello"}],"max_completion_tokens":32}; expected {
+    "model": "claude-sonnet-5",
+    "messages": [
+      {
+        "role": "system",
+        "content": "instruction",
+        "copilot_cache_control": {
+          "type": "ephemeral"
+        }
+      },
+      {
+        "role": "user",
+        "content": "hello"
+      }
+    ],
+    "max_completion_tokens": 32
+  }
+  but found False
+  
+  at Assert.That(FixtureJson.CanonicalEqual(result.RootElement, fixture.RootElement)).IsTrue().Because("system-text: actual {"model":"claude-sonnet-5","messages":[{"role":"system","content":"instruction"},{"role":"user","content":"hello"}],"max_completion_tokens":32}; expected {
+    "model": "claude-sonnet-5",
+    "messages": [
+      {
+        "role": "system",
+        "content": "instruction",
+        "copilot_cache_control": {
+          "type": "ephemeral"
+        }
+      },
+      {
+        "role": "user",
+        "content": "hello"
+      }
+    ],
+    "max_completion_tokens": 32
+  }")
+    at Ghcp.CodecTests.AnthropicToChatRequestTests.RequestFixtureMatchesOracle(String name, CancellationToken ct) in Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\shape-b\tests\Ghcp.CodecTests\AnthropicToChatRequestTests.cs:55
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\shape-b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) failed with 1 error(s) [+0/x1/?0] (1s 493ms)
+Exit code: 2
+
+  In process file artifacts produced:
+    - Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\shape-b\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
+
+Test run summary: Failed!
+  total: 1
+  failed: 1
+  succeeded: 0
+  skipped: 0
+  duration: 2s 770ms
+Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes

@@ -3,476 +3,411 @@
     "area": "Selection",
     "entry": "chat chosen before responses",
     "id": "m001",
-    "result": "not run",
-    "reason": "The stage instruction prohibits creating commits. The contract requires an ancestor commit\ncontaining the code and tests and a clean tree for each mutation. These mutation logs therefore\ncannot be recorded during this stage. No log is claimed for a dirty tree or for the base SHA.\nThe same restriction prevents a CI attestation for the implementation commit and a final-head\noracle regeneration attestation. The verifier must reproduce the runs after committing the code."
+    "result": "caught"
   },
   {
     "area": "Selection",
     "entry": "responses model routed to chat",
     "id": "m002",
-    "result": "not run",
-    "reason": "The stage instruction prohibits creating commits. The contract requires an ancestor commit\ncontaining the code and tests and a clean tree for each mutation. These mutation logs therefore\ncannot be recorded during this stage. No log is claimed for a dirty tree or for the base SHA.\nThe same restriction prevents a CI attestation for the implementation commit and a final-head\noracle regeneration attestation. The verifier must reproduce the runs after committing the code."
+    "result": "caught"
   },
   {
     "area": "Selection",
     "entry": "unknown id rejected",
     "id": "m003",
-    "result": "not run",
-    "reason": "The stage instruction prohibits creating commits. The contract requires an ancestor commit\ncontaining the code and tests and a clean tree for each mutation. These mutation logs therefore\ncannot be recorded during this stage. No log is claimed for a dirty tree or for the base SHA.\nThe same restriction prevents a CI attestation for the implementation commit and a final-head\noracle regeneration attestation. The verifier must reproduce the runs after committing the code."
+    "result": "caught"
   },
   {
     "area": "Selection",
     "entry": "family-native switched to chat",
     "id": "m004",
-    "result": "not run",
-    "reason": "The stage instruction prohibits creating commits. The contract requires an ancestor commit\ncontaining the code and tests and a clean tree for each mutation. These mutation logs therefore\ncannot be recorded during this stage. No log is claimed for a dirty tree or for the base SHA.\nThe same restriction prevents a CI attestation for the implementation commit and a final-head\noracle regeneration attestation. The verifier must reproduce the runs after committing the code."
+    "result": "caught"
   },
   {
     "area": "Selection",
     "entry": "format reaches chat upstream",
     "id": "m005",
-    "result": "not run",
-    "reason": "The stage instruction prohibits creating commits. The contract requires an ancestor commit\ncontaining the code and tests and a clean tree for each mutation. These mutation logs therefore\ncannot be recorded during this stage. No log is claimed for a dirty tree or for the base SHA.\nThe same restriction prevents a CI attestation for the implementation commit and a final-head\noracle regeneration attestation. The verifier must reproduce the runs after committing the code."
+    "result": "caught"
   },
   {
     "area": "Selection",
     "entry": "family id with responses default routed to pending",
     "id": "m006",
-    "result": "not run",
-    "reason": "The stage instruction prohibits creating commits. The contract requires an ancestor commit\ncontaining the code and tests and a clean tree for each mutation. These mutation logs therefore\ncannot be recorded during this stage. No log is claimed for a dirty tree or for the base SHA.\nThe same restriction prevents a CI attestation for the implementation commit and a final-head\noracle regeneration attestation. The verifier must reproduce the runs after committing the code."
+    "result": "caught"
   },
   {
     "area": "Request (oracle, >= 45)",
     "entry": "max_tokens sent",
     "id": "m007",
-    "result": "not run",
-    "reason": "The stage instruction prohibits creating commits. The contract requires an ancestor commit\ncontaining the code and tests and a clean tree for each mutation. These mutation logs therefore\ncannot be recorded during this stage. No log is claimed for a dirty tree or for the base SHA.\nThe same restriction prevents a CI attestation for the implementation commit and a final-head\noracle regeneration attestation. The verifier must reproduce the runs after committing the code."
+    "result": "caught"
   },
   {
     "area": "Request (oracle, >= 45)",
     "entry": "exclusive sampling applied",
     "id": "m008",
-    "result": "not run",
-    "reason": "The stage instruction prohibits creating commits. The contract requires an ancestor commit\ncontaining the code and tests and a clean tree for each mutation. These mutation logs therefore\ncannot be recorded during this stage. No log is claimed for a dirty tree or for the base SHA.\nThe same restriction prevents a CI attestation for the implementation commit and a final-head\noracle regeneration attestation. The verifier must reproduce the runs after committing the code."
+    "result": "caught"
   },
   {
     "area": "Request (oracle, >= 45)",
     "entry": "effort clamped",
     "id": "m009",
-    "result": "not run",
-    "reason": "The stage instruction prohibits creating commits. The contract requires an ancestor commit\ncontaining the code and tests and a clean tree for each mutation. These mutation logs therefore\ncannot be recorded during this stage. No log is claimed for a dirty tree or for the base SHA.\nThe same restriction prevents a CI attestation for the implementation commit and a final-head\noracle regeneration attestation. The verifier must reproduce the runs after committing the code."
+    "result": "caught"
   },
   {
     "area": "Request (oracle, >= 45)",
     "entry": "budget thresholds off by one",
     "id": "m010",
-    "result": "not run",
-    "reason": "The stage instruction prohibits creating commits. The contract requires an ancestor commit\ncontaining the code and tests and a clean tree for each mutation. These mutation logs therefore\ncannot be recorded during this stage. No log is claimed for a dirty tree or for the base SHA.\nThe same restriction prevents a CI attestation for the implementation commit and a final-head\noracle regeneration attestation. The verifier must reproduce the runs after committing the code."
+    "result": "caught"
   },
   {
     "area": "Request (oracle, >= 45)",
     "entry": "checkpoint misplaced",
     "id": "m011",
-    "result": "not run",
-    "reason": "The stage instruction prohibits creating commits. The contract requires an ancestor commit\ncontaining the code and tests and a clean tree for each mutation. These mutation logs therefore\ncannot be recorded during this stage. No log is claimed for a dirty tree or for the base SHA.\nThe same restriction prevents a CI attestation for the implementation commit and a final-head\noracle regeneration attestation. The verifier must reproduce the runs after committing the code."
+    "result": "caught"
   },
   {
     "area": "Request (oracle, >= 45)",
     "entry": "tool_result reordered",
     "id": "m012",
-    "result": "not run",
-    "reason": "The stage instruction prohibits creating commits. The contract requires an ancestor commit\ncontaining the code and tests and a clean tree for each mutation. These mutation logs therefore\ncannot be recorded during this stage. No log is claimed for a dirty tree or for the base SHA.\nThe same restriction prevents a CI attestation for the implementation commit and a final-head\noracle regeneration attestation. The verifier must reproduce the runs after committing the code."
+    "result": "caught"
   },
   {
     "area": "Request (oracle, >= 45)",
     "entry": "thinking sent upstream",
     "id": "m013",
-    "result": "not run",
-    "reason": "The stage instruction prohibits creating commits. The contract requires an ancestor commit\ncontaining the code and tests and a clean tree for each mutation. These mutation logs therefore\ncannot be recorded during this stage. No log is claimed for a dirty tree or for the base SHA.\nThe same restriction prevents a CI attestation for the implementation commit and a final-head\noracle regeneration attestation. The verifier must reproduce the runs after committing the code."
+    "result": "caught"
   },
   {
     "area": "Request (oracle, >= 45)",
     "entry": "drop not counted",
     "id": "m014",
-    "result": "not run",
-    "reason": "The stage instruction prohibits creating commits. The contract requires an ancestor commit\ncontaining the code and tests and a clean tree for each mutation. These mutation logs therefore\ncannot be recorded during this stage. No log is claimed for a dirty tree or for the base SHA.\nThe same restriction prevents a CI attestation for the implementation commit and a final-head\noracle regeneration attestation. The verifier must reproduce the runs after committing the code."
+    "result": "caught"
   },
   {
     "area": "Request (oracle, >= 45)",
     "entry": "Messages header rules used",
     "id": "m015",
-    "result": "not run",
-    "reason": "The stage instruction prohibits creating commits. The contract requires an ancestor commit\ncontaining the code and tests and a clean tree for each mutation. These mutation logs therefore\ncannot be recorded during this stage. No log is claimed for a dirty tree or for the base SHA.\nThe same restriction prevents a CI attestation for the implementation commit and a final-head\noracle regeneration attestation. The verifier must reproduce the runs after committing the code."
+    "result": "caught"
   },
   {
     "area": "Request (oracle, >= 45)",
     "entry": "arguments written from raw input bytes instead of the JS serializer",
     "id": "m016",
-    "result": "not run",
-    "reason": "The stage instruction prohibits creating commits. The contract requires an ancestor commit\ncontaining the code and tests and a clean tree for each mutation. These mutation logs therefore\ncannot be recorded during this stage. No log is claimed for a dirty tree or for the base SHA.\nThe same restriction prevents a CI attestation for the implementation commit and a final-head\noracle regeneration attestation. The verifier must reproduce the runs after committing the code."
+    "result": "caught"
   },
   {
     "area": "Response",
     "entry": "msg_ prefix added",
     "id": "m017",
-    "result": "not run",
-    "reason": "The stage instruction prohibits creating commits. The contract requires an ancestor commit\ncontaining the code and tests and a clean tree for each mutation. These mutation logs therefore\ncannot be recorded during this stage. No log is claimed for a dirty tree or for the base SHA.\nThe same restriction prevents a CI attestation for the implementation commit and a final-head\noracle regeneration attestation. The verifier must reproduce the runs after committing the code."
+    "result": "caught"
   },
   {
     "area": "Response",
     "entry": "signature invented",
     "id": "m018",
-    "result": "not run",
-    "reason": "The stage instruction prohibits creating commits. The contract requires an ancestor commit\ncontaining the code and tests and a clean tree for each mutation. These mutation logs therefore\ncannot be recorded during this stage. No log is claimed for a dirty tree or for the base SHA.\nThe same restriction prevents a CI attestation for the implementation commit and a final-head\noracle regeneration attestation. The verifier must reproduce the runs after committing the code."
+    "result": "caught"
   },
   {
     "area": "Response",
     "entry": "cached not subtracted",
     "id": "m019",
-    "result": "not run",
-    "reason": "The stage instruction prohibits creating commits. The contract requires an ancestor commit\ncontaining the code and tests and a clean tree for each mutation. These mutation logs therefore\ncannot be recorded during this stage. No log is claimed for a dirty tree or for the base SHA.\nThe same restriction prevents a CI attestation for the implementation commit and a final-head\noracle regeneration attestation. The verifier must reproduce the runs after committing the code."
+    "result": "caught"
   },
   {
     "area": "Response",
     "entry": "cache_read omitted at 0",
     "id": "m020",
-    "result": "not run",
-    "reason": "The stage instruction prohibits creating commits. The contract requires an ancestor commit\ncontaining the code and tests and a clean tree for each mutation. These mutation logs therefore\ncannot be recorded during this stage. No log is claimed for a dirty tree or for the base SHA.\nThe same restriction prevents a CI attestation for the implementation commit and a final-head\noracle regeneration attestation. The verifier must reproduce the runs after committing the code."
+    "result": "caught"
   },
   {
     "area": "Response",
     "entry": "unknown stop mapped",
     "id": "m021",
-    "result": "not run",
-    "reason": "The stage instruction prohibits creating commits. The contract requires an ancestor commit\ncontaining the code and tests and a clean tree for each mutation. These mutation logs therefore\ncannot be recorded during this stage. No log is claimed for a dirty tree or for the base SHA.\nThe same restriction prevents a CI attestation for the implementation commit and a final-head\noracle regeneration attestation. The verifier must reproduce the runs after committing the code."
+    "result": "caught"
   },
   {
     "area": "Response",
     "entry": "input re-emitted with .NET number format",
     "id": "m022",
-    "result": "not run",
-    "reason": "The stage instruction prohibits creating commits. The contract requires an ancestor commit\ncontaining the code and tests and a clean tree for each mutation. These mutation logs therefore\ncannot be recorded during this stage. No log is claimed for a dirty tree or for the base SHA.\nThe same restriction prevents a CI attestation for the implementation commit and a final-head\noracle regeneration attestation. The verifier must reproduce the runs after committing the code."
+    "result": "caught"
   },
   {
     "area": "Stream",
     "entry": "message_start on usage-only chunk",
     "id": "m023",
-    "result": "not run",
-    "reason": "The stage instruction prohibits creating commits. The contract requires an ancestor commit\ncontaining the code and tests and a clean tree for each mutation. These mutation logs therefore\ncannot be recorded during this stage. No log is claimed for a dirty tree or for the base SHA.\nThe same restriction prevents a CI attestation for the implementation commit and a final-head\noracle regeneration attestation. The verifier must reproduce the runs after committing the code."
+    "result": "caught"
   },
   {
     "area": "Stream",
     "entry": "buffered args lost",
     "id": "m024",
-    "result": "not run",
-    "reason": "The stage instruction prohibits creating commits. The contract requires an ancestor commit\ncontaining the code and tests and a clean tree for each mutation. These mutation logs therefore\ncannot be recorded during this stage. No log is claimed for a dirty tree or for the base SHA.\nThe same restriction prevents a CI attestation for the implementation commit and a final-head\noracle regeneration attestation. The verifier must reproduce the runs after committing the code."
+    "result": "caught"
   },
   {
     "area": "Stream",
     "entry": "blocks closed in order",
     "id": "m025",
-    "result": "not run",
-    "reason": "The stage instruction prohibits creating commits. The contract requires an ancestor commit\ncontaining the code and tests and a clean tree for each mutation. These mutation logs therefore\ncannot be recorded during this stage. No log is claimed for a dirty tree or for the base SHA.\nThe same restriction prevents a CI attestation for the implementation commit and a final-head\noracle regeneration attestation. The verifier must reproduce the runs after committing the code."
+    "result": "caught"
   },
   {
     "area": "Stream",
     "entry": "error closes blocks",
     "id": "m026",
-    "result": "not run",
-    "reason": "The stage instruction prohibits creating commits. The contract requires an ancestor commit\ncontaining the code and tests and a clean tree for each mutation. These mutation logs therefore\ncannot be recorded during this stage. No log is claimed for a dirty tree or for the base SHA.\nThe same restriction prevents a CI attestation for the implementation commit and a final-head\noracle regeneration attestation. The verifier must reproduce the runs after committing the code."
+    "result": "caught"
   },
   {
     "area": "Stream",
     "entry": "ping emitted",
     "id": "m027",
-    "result": "not run",
-    "reason": "The stage instruction prohibits creating commits. The contract requires an ancestor commit\ncontaining the code and tests and a clean tree for each mutation. These mutation logs therefore\ncannot be recorded during this stage. No log is claimed for a dirty tree or for the base SHA.\nThe same restriction prevents a CI attestation for the implementation commit and a final-head\noracle regeneration attestation. The verifier must reproduce the runs after committing the code."
+    "result": "caught"
   },
   {
     "area": "Stream",
     "entry": "EOF not finalized",
     "id": "m028",
-    "result": "not run",
-    "reason": "The stage instruction prohibits creating commits. The contract requires an ancestor commit\ncontaining the code and tests and a clean tree for each mutation. These mutation logs therefore\ncannot be recorded during this stage. No log is claimed for a dirty tree or for the base SHA.\nThe same restriction prevents a CI attestation for the implementation commit and a final-head\noracle regeneration attestation. The verifier must reproduce the runs after committing the code."
+    "result": "caught"
   },
   {
     "area": "Lease",
     "entry": "generation check removed",
     "id": "m029",
-    "result": "not run",
-    "reason": "The stage instruction prohibits creating commits. The contract requires an ancestor commit\ncontaining the code and tests and a clean tree for each mutation. These mutation logs therefore\ncannot be recorded during this stage. No log is claimed for a dirty tree or for the base SHA.\nThe same restriction prevents a CI attestation for the implementation commit and a final-head\noracle regeneration attestation. The verifier must reproduce the runs after committing the code."
+    "result": "caught"
   },
   {
     "area": "Lease",
     "entry": "double dispose",
     "id": "m030",
-    "result": "not run",
-    "reason": "The stage instruction prohibits creating commits. The contract requires an ancestor commit\ncontaining the code and tests and a clean tree for each mutation. These mutation logs therefore\ncannot be recorded during this stage. No log is claimed for a dirty tree or for the base SHA.\nThe same restriction prevents a CI attestation for the implementation commit and a final-head\noracle regeneration attestation. The verifier must reproduce the runs after committing the code."
+    "result": "caught"
   },
   {
     "area": "Lease",
     "entry": "handler still owns buffer",
     "id": "m031",
-    "result": "not run",
-    "reason": "The stage instruction prohibits creating commits. The contract requires an ancestor commit\ncontaining the code and tests and a clean tree for each mutation. These mutation logs therefore\ncannot be recorded during this stage. No log is claimed for a dirty tree or for the base SHA.\nThe same restriction prevents a CI attestation for the implementation commit and a final-head\noracle regeneration attestation. The verifier must reproduce the runs after committing the code."
+    "result": "caught"
   },
   {
     "area": "Fidelity lists",
     "entry": "field silently dropped",
     "id": "m032",
-    "result": "not run",
-    "reason": "The stage instruction prohibits creating commits. The contract requires an ancestor commit\ncontaining the code and tests and a clean tree for each mutation. These mutation logs therefore\ncannot be recorded during this stage. No log is claimed for a dirty tree or for the base SHA.\nThe same restriction prevents a CI attestation for the implementation commit and a final-head\noracle regeneration attestation. The verifier must reproduce the runs after committing the code."
+    "result": "caught"
   },
   {
     "area": "Fidelity lists",
     "entry": "semantic entry ignored",
     "id": "m033",
-    "result": "not run",
-    "reason": "The stage instruction prohibits creating commits. The contract requires an ancestor commit\ncontaining the code and tests and a clean tree for each mutation. These mutation logs therefore\ncannot be recorded during this stage. No log is claimed for a dirty tree or for the base SHA.\nThe same restriction prevents a CI attestation for the implementation commit and a final-head\noracle regeneration attestation. The verifier must reproduce the runs after committing the code."
+    "result": "caught"
   },
   {
     "area": "Synthetic corpus",
     "entry": "corpus oracle byte edited",
     "id": "m034",
-    "result": "not run",
-    "reason": "The stage instruction prohibits creating commits. The contract requires an ancestor commit\ncontaining the code and tests and a clean tree for each mutation. These mutation logs therefore\ncannot be recorded during this stage. No log is claimed for a dirty tree or for the base SHA.\nThe same restriction prevents a CI attestation for the implementation commit and a final-head\noracle regeneration attestation. The verifier must reproduce the runs after committing the code."
+    "result": "caught"
   },
   {
     "area": "Synthetic corpus",
     "entry": "source label removed from one meta.json",
     "id": "m035",
-    "result": "not run",
-    "reason": "The stage instruction prohibits creating commits. The contract requires an ancestor commit\ncontaining the code and tests and a clean tree for each mutation. These mutation logs therefore\ncannot be recorded during this stage. No log is claimed for a dirty tree or for the base SHA.\nThe same restriction prevents a CI attestation for the implementation commit and a final-head\noracle regeneration attestation. The verifier must reproduce the runs after committing the code."
+    "result": "caught"
   },
   {
     "area": "Synthetic corpus",
     "entry": "a file planted under messages/claude-code/",
     "id": "m036",
-    "result": "not run",
-    "reason": "The stage instruction prohibits creating commits. The contract requires an ancestor commit\ncontaining the code and tests and a clean tree for each mutation. These mutation logs therefore\ncannot be recorded during this stage. No log is claimed for a dirty tree or for the base SHA.\nThe same restriction prevents a CI attestation for the implementation commit and a final-head\noracle regeneration attestation. The verifier must reproduce the runs after committing the code."
+    "result": "caught"
   },
   {
     "area": "Analyzer guards (J.10)",
     "entry": "rule matches text instead of syntax (comment plant fails)",
     "id": "m037",
-    "result": "not run",
-    "reason": "The stage instruction prohibits creating commits. The contract requires an ancestor commit\ncontaining the code and tests and a clean tree for each mutation. These mutation logs therefore\ncannot be recorded during this stage. No log is claimed for a dirty tree or for the base SHA.\nThe same restriction prevents a CI attestation for the implementation commit and a final-head\noracle regeneration attestation. The verifier must reproduce the runs after committing the code."
+    "result": "caught"
   },
   {
     "area": "Analyzer guards (J.10)",
     "entry": "empty-scope check removed (vacuous pathspec passes)",
     "id": "m038",
-    "result": "not run",
-    "reason": "The stage instruction prohibits creating commits. The contract requires an ancestor commit\ncontaining the code and tests and a clean tree for each mutation. These mutation logs therefore\ncannot be recorded during this stage. No log is claimed for a dirty tree or for the base SHA.\nThe same restriction prevents a CI attestation for the implementation commit and a final-head\noracle regeneration attestation. The verifier must reproduce the runs after committing the code."
+    "result": "caught"
   },
   {
     "area": "Analyzer guards (J.10)",
     "entry": "adapter-count off by one",
     "id": "m039",
-    "result": "not run",
-    "reason": "The stage instruction prohibits creating commits. The contract requires an ancestor commit\ncontaining the code and tests and a clean tree for each mutation. These mutation logs therefore\ncannot be recorded during this stage. No log is claimed for a dirty tree or for the base SHA.\nThe same restriction prevents a CI attestation for the implementation commit and a final-head\noracle regeneration attestation. The verifier must reproduce the runs after committing the code."
+    "result": "caught"
   },
   {
     "area": "Analyzer guards (J.10)",
     "entry": "unbound node skipped instead of reported",
     "id": "m040",
-    "result": "not run",
-    "reason": "The stage instruction prohibits creating commits. The contract requires an ancestor commit\ncontaining the code and tests and a clean tree for each mutation. These mutation logs therefore\ncannot be recorded during this stage. No log is claimed for a dirty tree or for the base SHA.\nThe same restriction prevents a CI attestation for the implementation commit and a final-head\noracle regeneration attestation. The verifier must reproduce the runs after committing the code."
+    "result": "caught"
   },
   {
     "area": "Analyzer guards (J.10)",
     "entry": "generators not run (bind errors reappear)",
     "id": "m041",
-    "result": "not run",
-    "reason": "The stage instruction prohibits creating commits. The contract requires an ancestor commit\ncontaining the code and tests and a clean tree for each mutation. These mutation logs therefore\ncannot be recorded during this stage. No log is claimed for a dirty tree or for the base SHA.\nThe same restriction prevents a CI attestation for the implementation commit and a final-head\noracle regeneration attestation. The verifier must reproduce the runs after committing the code."
+    "result": "caught"
   },
   {
     "area": "Analyzer guards (J.10)",
     "entry": "interpolation form dropped from number-format",
     "id": "m042",
-    "result": "not run",
-    "reason": "The stage instruction prohibits creating commits. The contract requires an ancestor commit\ncontaining the code and tests and a clean tree for each mutation. These mutation logs therefore\ncannot be recorded during this stage. No log is claimed for a dirty tree or for the base SHA.\nThe same restriction prevents a CI attestation for the implementation commit and a final-head\noracle regeneration attestation. The verifier must reproduce the runs after committing the code."
+    "result": "caught"
   },
   {
     "area": "Oracle provenance",
     "entry": "one oracle byte edited by hand (sha mismatch)",
     "id": "m043",
-    "result": "not run",
-    "reason": "The stage instruction prohibits creating commits. The contract requires an ancestor commit\ncontaining the code and tests and a clean tree for each mutation. These mutation logs therefore\ncannot be recorded during this stage. No log is claimed for a dirty tree or for the base SHA.\nThe same restriction prevents a CI attestation for the implementation commit and a final-head\noracle regeneration attestation. The verifier must reproduce the runs after committing the code."
+    "result": "caught"
   },
   {
     "area": "Oracle provenance",
     "entry": "a generator whose ghc-proxy import is removed",
     "id": "m044",
     "result": "not run",
-    "reason": "The stage instruction prohibits creating commits. The contract requires an ancestor commit\ncontaining the code and tests and a clean tree for each mutation. These mutation logs therefore\ncannot be recorded during this stage. No log is claimed for a dirty tree or for the base SHA.\nThe same restriction prevents a CI attestation for the implementation commit and a final-head\noracle regeneration attestation. The verifier must reproduce the runs after committing the code."
+    "reason": "Recorded 65 of 68 planned mutations. Evidence v1 accepts single-line replacements only in\nsrc/, tools/, tests/, .harness/, or bench/. The actual targets for m044 (generator import),\nm045 (manifest coverage), and m053 (count threshold) are in docs/evidence/; adding an unlisted\nfixture for m045 would also exceed the one-line replacement format. Those rows remain not run.\nTheir positive provenance and threshold checks are part of CodecTests."
   },
   {
     "area": "Oracle provenance",
     "entry": "a fixture not named in any manifest",
     "id": "m045",
     "result": "not run",
-    "reason": "The stage instruction prohibits creating commits. The contract requires an ancestor commit\ncontaining the code and tests and a clean tree for each mutation. These mutation logs therefore\ncannot be recorded during this stage. No log is claimed for a dirty tree or for the base SHA.\nThe same restriction prevents a CI attestation for the implementation commit and a final-head\noracle regeneration attestation. The verifier must reproduce the runs after committing the code."
+    "reason": "Recorded 65 of 68 planned mutations. Evidence v1 accepts single-line replacements only in\nsrc/, tools/, tests/, .harness/, or bench/. The actual targets for m044 (generator import),\nm045 (manifest coverage), and m053 (count threshold) are in docs/evidence/; adding an unlisted\nfixture for m045 would also exceed the one-line replacement format. Those rows remain not run.\nTheir positive provenance and threshold checks are part of CodecTests."
   },
   {
     "area": "JS serializer (J.4)",
     "entry": "\"R\" used for integers",
     "id": "m046",
-    "result": "not run",
-    "reason": "The stage instruction prohibits creating commits. The contract requires an ancestor commit\ncontaining the code and tests and a clean tree for each mutation. These mutation logs therefore\ncannot be recorded during this stage. No log is claimed for a dirty tree or for the base SHA.\nThe same restriction prevents a CI attestation for the implementation commit and a final-head\noracle regeneration attestation. The verifier must reproduce the runs after committing the code."
+    "result": "caught"
   },
   {
     "area": "JS serializer (J.4)",
     "entry": "integer-like keys not hoisted",
     "id": "m047",
-    "result": "not run",
-    "reason": "The stage instruction prohibits creating commits. The contract requires an ancestor commit\ncontaining the code and tests and a clean tree for each mutation. These mutation logs therefore\ncannot be recorded during this stage. No log is claimed for a dirty tree or for the base SHA.\nThe same restriction prevents a CI attestation for the implementation commit and a final-head\noracle regeneration attestation. The verifier must reproduce the runs after committing the code."
+    "result": "caught"
   },
   {
     "area": "JS serializer (J.4)",
     "entry": "exponent written E+/e-07",
     "id": "m048",
-    "result": "not run",
-    "reason": "The stage instruction prohibits creating commits. The contract requires an ancestor commit\ncontaining the code and tests and a clean tree for each mutation. These mutation logs therefore\ncannot be recorded during this stage. No log is claimed for a dirty tree or for the base SHA.\nThe same restriction prevents a CI attestation for the implementation commit and a final-head\noracle regeneration attestation. The verifier must reproduce the runs after committing the code."
+    "result": "caught"
   },
   {
     "area": "Harness clauses",
     "entry": "zero-match filter exits 0",
     "id": "m049",
-    "result": "not run",
-    "reason": "The stage instruction prohibits creating commits. The contract requires an ancestor commit\ncontaining the code and tests and a clean tree for each mutation. These mutation logs therefore\ncannot be recorded during this stage. No log is claimed for a dirty tree or for the base SHA.\nThe same restriction prevents a CI attestation for the implementation commit and a final-head\noracle regeneration attestation. The verifier must reproduce the runs after committing the code."
+    "result": "caught"
   },
   {
     "area": "Harness clauses",
     "entry": "trx-counts threshold compare inverted",
     "id": "m050",
-    "result": "not run",
-    "reason": "The stage instruction prohibits creating commits. The contract requires an ancestor commit\ncontaining the code and tests and a clean tree for each mutation. These mutation logs therefore\ncannot be recorded during this stage. No log is claimed for a dirty tree or for the base SHA.\nThe same restriction prevents a CI attestation for the implementation commit and a final-head\noracle regeneration attestation. The verifier must reproduce the runs after committing the code."
+    "result": "caught"
   },
   {
     "area": "Harness clauses",
     "entry": "@failed ignored",
     "id": "m051",
-    "result": "not run",
-    "reason": "The stage instruction prohibits creating commits. The contract requires an ancestor commit\ncontaining the code and tests and a clean tree for each mutation. These mutation logs therefore\ncannot be recorded during this stage. No log is claimed for a dirty tree or for the base SHA.\nThe same restriction prevents a CI attestation for the implementation commit and a final-head\noracle regeneration attestation. The verifier must reproduce the runs after committing the code."
+    "result": "caught"
   },
   {
     "area": "Harness clauses",
     "entry": "evidence-clauses --verify path check removed",
     "id": "m052",
-    "result": "not run",
-    "reason": "The stage instruction prohibits creating commits. The contract requires an ancestor commit\ncontaining the code and tests and a clean tree for each mutation. These mutation logs therefore\ncannot be recorded during this stage. No log is claimed for a dirty tree or for the base SHA.\nThe same restriction prevents a CI attestation for the implementation commit and a final-head\noracle regeneration attestation. The verifier must reproduce the runs after committing the code."
+    "result": "caught"
   },
   {
     "area": "Harness clauses",
     "entry": "a threshold lowered in count-thresholds.json",
     "id": "m053",
     "result": "not run",
-    "reason": "The stage instruction prohibits creating commits. The contract requires an ancestor commit\ncontaining the code and tests and a clean tree for each mutation. These mutation logs therefore\ncannot be recorded during this stage. No log is claimed for a dirty tree or for the base SHA.\nThe same restriction prevents a CI attestation for the implementation commit and a final-head\noracle regeneration attestation. The verifier must reproduce the runs after committing the code."
+    "reason": "Recorded 65 of 68 planned mutations. Evidence v1 accepts single-line replacements only in\nsrc/, tools/, tests/, .harness/, or bench/. The actual targets for m044 (generator import),\nm045 (manifest coverage), and m053 (count threshold) are in docs/evidence/; adding an unlisted\nfixture for m045 would also exceed the one-line replacement format. Those rows remain not run.\nTheir positive provenance and threshold checks are part of CodecTests."
   },
   {
     "area": "Harness clauses",
     "entry": "one rule removed from source-literal-rules.json (SelfTestCoverageTests red)",
     "id": "m054",
-    "result": "not run",
-    "reason": "The stage instruction prohibits creating commits. The contract requires an ancestor commit\ncontaining the code and tests and a clean tree for each mutation. These mutation logs therefore\ncannot be recorded during this stage. No log is claimed for a dirty tree or for the base SHA.\nThe same restriction prevents a CI attestation for the implementation commit and a final-head\noracle regeneration attestation. The verifier must reproduce the runs after committing the code."
+    "result": "caught"
   },
   {
     "area": "Harness clauses",
     "entry": "test-timeout rule removed (plant passes)",
     "id": "m055",
-    "result": "not run",
-    "reason": "The stage instruction prohibits creating commits. The contract requires an ancestor commit\ncontaining the code and tests and a clean tree for each mutation. These mutation logs therefore\ncannot be recorded during this stage. No log is claimed for a dirty tree or for the base SHA.\nThe same restriction prevents a CI attestation for the implementation commit and a final-head\noracle regeneration attestation. The verifier must reproduce the runs after committing the code."
+    "result": "caught"
   },
   {
     "area": "Harness clauses",
     "entry": "scrape-guard misses extra banned API uses in a modified waived file (waiver-growth plant passes)",
     "id": "m056",
-    "result": "not run",
-    "reason": "The stage instruction prohibits creating commits. The contract requires an ancestor commit\ncontaining the code and tests and a clean tree for each mutation. These mutation logs therefore\ncannot be recorded during this stage. No log is claimed for a dirty tree or for the base SHA.\nThe same restriction prevents a CI attestation for the implementation commit and a final-head\noracle regeneration attestation. The verifier must reproduce the runs after committing the code."
+    "result": "caught"
   },
   {
     "area": "Harness clauses",
     "entry": "baseline subset check removed (grow plant passes)",
     "id": "m057",
-    "result": "not run",
-    "reason": "The stage instruction prohibits creating commits. The contract requires an ancestor commit\ncontaining the code and tests and a clean tree for each mutation. These mutation logs therefore\ncannot be recorded during this stage. No log is claimed for a dirty tree or for the base SHA.\nThe same restriction prevents a CI attestation for the implementation commit and a final-head\noracle regeneration attestation. The verifier must reproduce the runs after committing the code."
+    "result": "caught"
   },
   {
     "area": "Harness clauses",
     "entry": "bootstrap set equality bypassed (bootstrap plant passes)",
     "id": "m058",
-    "result": "not run",
-    "reason": "The stage instruction prohibits creating commits. The contract requires an ancestor commit\ncontaining the code and tests and a clean tree for each mutation. These mutation logs therefore\ncannot be recorded during this stage. No log is claimed for a dirty tree or for the base SHA.\nThe same restriction prevents a CI attestation for the implementation commit and a final-head\noracle regeneration attestation. The verifier must reproduce the runs after committing the code."
+    "result": "caught"
   },
   {
     "area": "Harness clauses",
     "entry": "adding-commit subject check removed (readded plant passes)",
     "id": "m059",
-    "result": "not run",
-    "reason": "The stage instruction prohibits creating commits. The contract requires an ancestor commit\ncontaining the code and tests and a clean tree for each mutation. These mutation logs therefore\ncannot be recorded during this stage. No log is claimed for a dirty tree or for the base SHA.\nThe same restriction prevents a CI attestation for the implementation commit and a final-head\noracle regeneration attestation. The verifier must reproduce the runs after committing the code."
+    "result": "caught"
   },
   {
     "area": "Harness clauses",
     "entry": "one finding kind dropped (its planted-* case passes)",
     "id": "m060",
-    "result": "not run",
-    "reason": "The stage instruction prohibits creating commits. The contract requires an ancestor commit\ncontaining the code and tests and a clean tree for each mutation. These mutation logs therefore\ncannot be recorded during this stage. No log is claimed for a dirty tree or for the base SHA.\nThe same restriction prevents a CI attestation for the implementation commit and a final-head\noracle regeneration attestation. The verifier must reproduce the runs after committing the code."
+    "result": "caught"
   },
   {
     "area": "Harness clauses",
     "entry": "test-timeout scope excludes existing test sources (docs-only plant goes red)",
     "id": "m061",
-    "result": "not run",
-    "reason": "The stage instruction prohibits creating commits. The contract requires an ancestor commit\ncontaining the code and tests and a clean tree for each mutation. These mutation logs therefore\ncannot be recorded during this stage. No log is claimed for a dirty tree or for the base SHA.\nThe same restriction prevents a CI attestation for the implementation commit and a final-head\noracle regeneration attestation. The verifier must reproduce the runs after committing the code."
+    "result": "caught"
   },
   {
     "area": "Shared Chat shaping",
     "entry": "bypass shared thinking profile on one dispatch path",
     "id": "m062",
-    "result": "not run",
-    "reason": "The stage instruction prohibits creating commits. The contract requires an ancestor commit\ncontaining the code and tests and a clean tree for each mutation. These mutation logs therefore\ncannot be recorded during this stage. No log is claimed for a dirty tree or for the base SHA.\nThe same restriction prevents a CI attestation for the implementation commit and a final-head\noracle regeneration attestation. The verifier must reproduce the runs after committing the code."
+    "result": "caught"
   },
   {
     "area": "Shared Chat shaping",
     "entry": "bypass shared cache checkpoints on one dispatch path",
     "id": "m063",
-    "result": "not run",
-    "reason": "The stage instruction prohibits creating commits. The contract requires an ancestor commit\ncontaining the code and tests and a clean tree for each mutation. These mutation logs therefore\ncannot be recorded during this stage. No log is claimed for a dirty tree or for the base SHA.\nThe same restriction prevents a CI attestation for the implementation commit and a final-head\noracle regeneration attestation. The verifier must reproduce the runs after committing the code."
+    "result": "caught"
   },
   {
     "area": "Shared Chat shaping",
     "entry": "bypass shared stream_options on one dispatch path",
     "id": "m064",
-    "result": "not run",
-    "reason": "The stage instruction prohibits creating commits. The contract requires an ancestor commit\ncontaining the code and tests and a clean tree for each mutation. These mutation logs therefore\ncannot be recorded during this stage. No log is claimed for a dirty tree or for the base SHA.\nThe same restriction prevents a CI attestation for the implementation commit and a final-head\noracle regeneration attestation. The verifier must reproduce the runs after committing the code."
+    "result": "caught"
   },
   {
     "area": "Shared Chat shaping",
     "entry": "bypass shared initiator inference on one dispatch path",
     "id": "m065",
-    "result": "not run",
-    "reason": "The stage instruction prohibits creating commits. The contract requires an ancestor commit\ncontaining the code and tests and a clean tree for each mutation. These mutation logs therefore\ncannot be recorded during this stage. No log is claimed for a dirty tree or for the base SHA.\nThe same restriction prevents a CI attestation for the implementation commit and a final-head\noracle regeneration attestation. The verifier must reproduce the runs after committing the code."
+    "result": "caught"
   },
   {
     "area": "Shared Chat shaping",
     "entry": "bypass shared interaction defaults on one dispatch path",
     "id": "m066",
-    "result": "not run",
-    "reason": "The stage instruction prohibits creating commits. The contract requires an ancestor commit\ncontaining the code and tests and a clean tree for each mutation. These mutation logs therefore\ncannot be recorded during this stage. No log is claimed for a dirty tree or for the base SHA.\nThe same restriction prevents a CI attestation for the implementation commit and a final-head\noracle regeneration attestation. The verifier must reproduce the runs after committing the code."
+    "result": "caught"
   },
   {
     "area": "Shared Chat shaping",
     "entry": "bypass shared X-Interaction-Id generation on one dispatch path",
     "id": "m067",
-    "result": "not run",
-    "reason": "The stage instruction prohibits creating commits. The contract requires an ancestor commit\ncontaining the code and tests and a clean tree for each mutation. These mutation logs therefore\ncannot be recorded during this stage. No log is claimed for a dirty tree or for the base SHA.\nThe same restriction prevents a CI attestation for the implementation commit and a final-head\noracle regeneration attestation. The verifier must reproduce the runs after committing the code."
+    "result": "caught"
   },
   {
     "area": "Shared Chat shaping",
     "entry": "bypass shared vision detection on one dispatch path",
     "id": "m068",
-    "result": "not run",
-    "reason": "The stage instruction prohibits creating commits. The contract requires an ancestor commit\ncontaining the code and tests and a clean tree for each mutation. These mutation logs therefore\ncannot be recorded during this stage. No log is claimed for a dirty tree or for the base SHA.\nThe same restriction prevents a CI attestation for the implementation commit and a final-head\noracle regeneration attestation. The verifier must reproduce the runs after committing the code."
+    "result": "caught"
   }
 ]
