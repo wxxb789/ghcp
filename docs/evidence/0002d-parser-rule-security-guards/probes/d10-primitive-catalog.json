@@ -1,0 +1,169 @@
+{
+  "schema": 1,
+  "codeCommit": "9cacab7ab9b9284a463000d0a5aa49abc3bf7afe",
+  "expected": {
+    "exactOrPath": 19,
+    "producer": 11,
+    "total": 30
+  },
+  "actual": {
+    "exact": 16,
+    "path": 3,
+    "exactOrPath": 19,
+    "producer": 11,
+    "total": 30,
+    "distinctMustFailCases": 27
+  },
+  "bindings": [
+    {
+      "binding": "PathText.isUnder",
+      "kind": "path",
+      "mustFail": "pathtext.windows-separator"
+    },
+    {
+      "binding": "PathText.segments",
+      "kind": "path",
+      "mustFail": "pathtext.windows-separator"
+    },
+    {
+      "binding": "PathText.relative",
+      "kind": "path",
+      "mustFail": "pathtext.windows-separator"
+    },
+    {
+      "binding": "LineText.lines",
+      "kind": "exact",
+      "mustFail": "linetext.crlf"
+    },
+    {
+      "binding": "LineText.single",
+      "kind": "exact",
+      "mustFail": "linetext.crlf"
+    },
+    {
+      "binding": "HarnessList.read",
+      "kind": "exact",
+      "mustFail": "scrape.list-format"
+    },
+    {
+      "binding": "GitZ.records",
+      "kind": "exact",
+      "mustFail": "scrape.git-z-records"
+    },
+    {
+      "binding": "MsBuildList.items",
+      "kind": "exact",
+      "mustFail": "lockfile-guard.fail-nowarn-multiline"
+    },
+    {
+      "binding": "GoalStatus.firstWord",
+      "kind": "exact",
+      "mustFail": "scrape.goal-status-punctuation"
+    },
+    {
+      "binding": "SquashTitle.parse",
+      "kind": "exact",
+      "mustFail": "scrape.squash-title-exact-id"
+    },
+    {
+      "binding": "Identifier.words",
+      "kind": "exact",
+      "mustFail": "secret-log-guard.fail-acronym-token"
+    },
+    {
+      "binding": "Identifier.hasSuffix",
+      "kind": "exact",
+      "mustFail": "prim.identifier-has-suffix"
+    },
+    {
+      "binding": "Display.truncate",
+      "kind": "exact",
+      "mustFail": "prim.display-truncate"
+    },
+    {
+      "binding": "Cli.splitList",
+      "kind": "exact",
+      "mustFail": "prim.cli-split-list"
+    },
+    {
+      "binding": "Repo.lineCount",
+      "kind": "exact",
+      "mustFail": "loc.cap"
+    },
+    {
+      "binding": "ParsedText.equals",
+      "kind": "exact",
+      "mustFail": "prim.parsedtext-equals"
+    },
+    {
+      "binding": "ParsedText.startsWith",
+      "kind": "exact",
+      "mustFail": "prim.parsedtext-starts-with"
+    },
+    {
+      "binding": "ParsedText.contains",
+      "kind": "exact",
+      "mustFail": "trust-guard.fail-banned-name-literal"
+    },
+    {
+      "binding": "ParsedText.tokens",
+      "kind": "exact",
+      "mustFail": "scrape.parsedtext-tokens"
+    },
+    {
+      "binding": "ParsedText.ofJsonString",
+      "kind": "producer",
+      "mustFail": "prim.of-json-string"
+    },
+    {
+      "binding": "ParsedText.ofXmlValue",
+      "kind": "producer",
+      "mustFail": "prim.of-xml-value"
+    },
+    {
+      "binding": "ParsedText.ofUriComponent",
+      "kind": "producer",
+      "mustFail": "prim.of-uri-component"
+    },
+    {
+      "binding": "ParsedText.ofSseData",
+      "kind": "producer",
+      "mustFail": "prim.of-sse-data"
+    },
+    {
+      "binding": "ParsedText.ofHeaderValue",
+      "kind": "producer",
+      "mustFail": "prim.of-header-value"
+    },
+    {
+      "binding": "ParsedText.ofCapturedLine",
+      "kind": "producer",
+      "mustFail": "prim.of-captured-line"
+    },
+    {
+      "binding": "ParsedText.ofSyntaxValueText",
+      "kind": "producer",
+      "mustFail": "prim.of-syntax-value-text"
+    },
+    {
+      "binding": "ParsedText.ofMarkdigLiteral",
+      "kind": "producer",
+      "mustFail": "prim.of-markdig-literal"
+    },
+    {
+      "binding": "ParsedText.Unsafe.wrap",
+      "kind": "producer",
+      "mustFail": "prim.unsafe-wrap"
+    },
+    {
+      "binding": "RuleText.ofRuleTable",
+      "kind": "producer",
+      "mustFail": "prim.ruletext-of-rule-table"
+    },
+    {
+      "binding": "SecretValue.ofPlantedFixture",
+      "kind": "producer",
+      "mustFail": "prim.secretvalue-of-planted-fixture"
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+commit: 9cacab7ab9b9284a463000d0a5aa49abc3bf7afe
+command: dotnet fsi build.fsx self-test --filter prim.of-captured-line
+mutation: .harness/ParsedText.fs:209
+-         let pieces = capture.Stdout.Split([| "\r\n"; "\n" |], StringSplitOptions.None)
++         let pieces = capture.Stdout.Split([| "\r\n"; "\n" |], StringSplitOptions.RemoveEmptyEntries)
+FAIL prim.of-captured-line (captured 2 line(s); expected the interior blank, not the trailing delimiter or stderr)
+SELF-TEST: FAIL

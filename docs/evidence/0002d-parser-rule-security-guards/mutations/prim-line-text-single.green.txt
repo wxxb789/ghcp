@@ -1,0 +1,5 @@
+commit: 728ffd14dd39bf4bf4148a3ac78c050573f9cd2f
+command: DOTNET_PROCESSOR_COUNT=2 dotnet fsi build.fsx self-test --filter linetext.crlf --json artifacts/prim-mutation-cases.json
+restored: .harness/LineText.fs:11
+PASS linetext.crlf (2 line(s))
+SELF-TEST: PASS (1 cases)

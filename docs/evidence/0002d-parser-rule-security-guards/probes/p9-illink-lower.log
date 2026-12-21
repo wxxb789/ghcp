@@ -1,0 +1,45 @@
+commit: 728ffd14dd39bf4bf4148a3ac78c050573f9cd2f
+environment: CI=false NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1 DOTNET_CLI_WORKLOAD_UPDATE_NOTIFY_DISABLE=true DOTNET_NOLOGO=1 NUGET_CERT_REVOCATION_MODE=offline MSBUILDDISABLENODEREUSE=1 DOTNET_CLI_UI_LANGUAGE=en-US VSLANG=1033 NUGET_PACKAGES=C:\Users\lhan\.nuget\packages
+
+[offline restore]
+cwd: Q:\.tools\.temp\g2-kgagukow\sp-illink-lower
+command: dotnet restore Probe.csproj --configfile Q:\.tools\.temp\g2-kgagukow\NuGet.Config --verbosity minimal -p:Configuration=Release -p:RuntimeIdentifier=win-x64 -p:PublishTrimmed=true -p:PublishAot=false -p:ProbeNoWarn=il2026
+exit: 0
+
+  Determining projects to restore...
+  Restored Q:\.tools\.temp\g2-kgagukow\sp-illink-lower\Probe.csproj (in 2.59 sec).
+
+[evaluated properties]
+cwd: Q:\.tools\.temp\g2-kgagukow\sp-illink-lower
+command: dotnet msbuild Probe.csproj -nologo -v:quiet -p:Configuration=Release -p:RuntimeIdentifier=win-x64 -p:PublishTrimmed=true -p:PublishAot=false -p:ProbeNoWarn=il2026 -getProperty:NoWarn,WarningsNotAsErrors,SuppressTrimAnalysisWarnings,IlcTreatWarningsAsErrors,PublishAot,PublishTrimmed,_TrimmerShowRedundantSuppressions,SelfContained,RuntimeIdentifier,TargetFramework,ProjectAssetsFile,NETCoreSdkVersion,EnableTrimAnalyzer,EnableAotAnalyzer,EnableSingleFileAnalyzer
+exit: 0
+
+{
+  "Properties": {
+    "NoWarn": "1701;1702;il2026;IL2121",
+    "WarningsNotAsErrors": "",
+    "SuppressTrimAnalysisWarnings": "false",
+    "IlcTreatWarningsAsErrors": "",
+    "PublishAot": "false",
+    "PublishTrimmed": "true",
+    "_TrimmerShowRedundantSuppressions": "",
+    "SelfContained": "true",
+    "RuntimeIdentifier": "win-x64",
+    "TargetFramework": "net11.0",
+    "ProjectAssetsFile": "Q:\\.tools\\.temp\\g2-kgagukow\\sp-illink-lower\\obj\\project.assets.json",
+    "NETCoreSdkVersion": "11.0.101",
+    "EnableTrimAnalyzer": "false",
+    "EnableAotAnalyzer": "false",
+    "EnableSingleFileAnalyzer": "false"
+  }
+}
+
+[publish]
+cwd: Q:\.tools\.temp\g2-kgagukow\sp-illink-lower
+command: dotnet publish Probe.csproj --no-restore --verbosity minimal -p:UseSharedCompilation=false -p:Configuration=Release -p:RuntimeIdentifier=win-x64 -p:PublishTrimmed=true -p:PublishAot=false -p:ProbeNoWarn=il2026 -o pub
+exit: 0
+
+  Probe -> Q:\.tools\.temp\g2-kgagukow\sp-illink-lower\bin\Release\net11.0\win-x64\Probe.dll
+  Optimizing assemblies for size. This process might take a while.
+Q:\.tools\.temp\g2-kgagukow\sp-illink-lower\Program.cs(9,9): Trim analysis warning IL2057: Program.Main(String[]): Unrecognized value passed to the parameter 'typeName' of method 'System.Type.GetType(String)'. It's not possible to guarantee the availability of the target type. [Q:\.tools\.temp\g2-kgagukow\sp-illink-lower\Probe.csproj]
+  Probe -> Q:\.tools\.temp\g2-kgagukow\sp-illink-lower\pub\

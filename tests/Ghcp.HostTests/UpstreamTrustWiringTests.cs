@@ -1,7 +1,6 @@
 using System.Net;
 using System.Reflection;
 using System.Security.Cryptography.X509Certificates;
-using System.Text.RegularExpressions;
 using Ghcp.Features.AuthCommand;
 using Ghcp.Features.GhcpConfiguration;
 using Ghcp.Features.StartCommand;
@@ -62,26 +61,18 @@ public sealed class UpstreamTrustWiringTests
 
     private static string[] ScanClientNames()
     {
-        var names = new HashSet<string>(StringComparer.Ordinal);
-        string source = Path.Combine(HostFixture.RepoRoot(), "src", "Ghcp");
-        foreach (string file in Directory.EnumerateFiles(source, "*.cs", SearchOption.AllDirectories))
+        string[] names = typeof(CopilotHttpClientSetup)
+            .GetFields(BindingFlags.Public | BindingFlags.Static)
+            .Where(field => field.IsLiteral && !field.IsInitOnly && field.FieldType == typeof(string))
+            .Select(field => (string)field.GetRawConstantValue()!)
+            .Distinct(StringComparer.Ordinal)
+            .ToArray();
+        if (names.Length == 0)
         {
-            foreach (Match call in Regex.Matches(File.ReadAllText(file), @"\bCreateClient\s*\(([^)]*)\)"))
-            {
-                Match argument = Regex.Match(call.Groups[1].Value.Trim(), @"^CopilotHttpClientSetup\.(\w+)$");
-                FieldInfo? field = argument.Success
-                    ? typeof(CopilotHttpClientSetup).GetField(argument.Groups[1].Value, BindingFlags.Public | BindingFlags.Static)
-                    : null;
-                if (field is null || !field.IsLiteral || field.GetRawConstantValue() is not string name)
-                {
-                    throw new InvalidOperationException($"Unrecognized upstream client in {file}: {call.Value}");
-                }
-
-                names.Add(name);
-            }
+            throw new InvalidOperationException("CopilotHttpClientSetup has no public const client names");
         }
 
-        return [.. names];
+        return names;
     }
 
     private static async Task CheckHandlersAsync(IServiceProvider provider, string[] names, bool trusted)

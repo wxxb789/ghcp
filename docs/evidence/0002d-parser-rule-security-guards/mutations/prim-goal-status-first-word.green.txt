@@ -1,0 +1,5 @@
+commit: 728ffd14dd39bf4bf4148a3ac78c050573f9cd2f
+command: DOTNET_PROCESSOR_COUNT=2 dotnet fsi build.fsx self-test --filter scrape.goal-status-punctuation --json artifacts/prim-mutation-cases.json
+restored: .harness/ParsedText.fs:249
+PASS scrape.goal-status-punctuation (attached punctuation is part of the status word)
+SELF-TEST: PASS (1 cases)

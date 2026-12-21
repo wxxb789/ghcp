@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "originalCommittedInputBatch": "probes/parity-fast-compare.log",
+  "originalCommittedInputExit": 1,
+  "supplementalBatchExit": 0,
+  "scope": "Only the two selected same-rule, same-path position moves on identical fixture trees. This is not a complete D11 verdict.",
+  "scopes": [
+    {
+      "scope": "fixture/lockfile-guard/fail-feed",
+      "fixtureTreeObjectIdenticalOnBothSides": "b76cced77f4002ce1e5e7cf8ce05b238f12e96c2",
+      "configGitBlobIdenticalOnBothSides": "66570b6a63d6903150e7408b938dec1771f87c89",
+      "configWorkingCopiesComparedByteForByte": true,
+      "newXmlLocation": "opening packageSources element",
+      "input": "probes/parity-reconciliation-lockfile-fail-feed.json",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [
+          {
+            "rule": "LOCK.feed",
+            "path": "nuget.config",
+            "line": 0,
+            "newLine": 3
+          }
+        ],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/lockfile-guard/fail-nested-feed",
+      "fixtureTreeObjectIdenticalOnBothSides": "afee54cdefe1b75201037929bd9470139ef8993c",
+      "configGitBlobIdenticalOnBothSides": "93dd8f9641f3a987547aaefeef650cbd62714f7b",
+      "configWorkingCopiesComparedByteForByte": true,
+      "newXmlLocation": "offending add element",
+      "input": "probes/parity-reconciliation-lockfile-fail-nested-feed.json",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [
+          {
+            "rule": "LOCK.feed",
+            "path": "src/nuget.config",
+            "line": 0,
+            "newLine": 5
+          }
+        ],
+        "missing": [],
+        "errors": []
+      }
+    }
+  ],
+  "rawLog": "probes/parity-supplemental-compare.log"
+}

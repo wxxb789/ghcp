@@ -1,0 +1,7 @@
+commit: 728ffd14dd39bf4bf4148a3ac78c050573f9cd2f
+command: dotnet fsi build.fsx self-test --filter trust-guard.fail-numeric-verification-flags
+mutation: .harness/analyzers/TrustRules.fs:263
+-                         report "TRUST.banned-verification-flags" line "banned verification-flag override"
++                         report "TRUST.banned-verification-flags-mutated" line "banned verification-flag override"
+FAIL trust-guard.fail-numeric-verification-flags (expected src/Ghcp/Features/Probe/TrustOperations.cs:25: ["TRUST.banned-verification-flags"]; TRUST.banned-verification-flags-mutated src/Ghcp/Features/Probe/TrustOperations.cs:25 banned verification-flag override)
+SELF-TEST: FAIL

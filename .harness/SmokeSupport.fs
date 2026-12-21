@@ -110,7 +110,8 @@ module SmokeSupport =
         let port = Proc.findFreePort ()
         let arguments = [ "--port"; string port; "--scenarios"; Path.Combine(root, "bench", "scenarios") ] @ extraArguments
         let child =
-            Proc.startReady root "mock" [ ("GHCP_MOCK_CAPTURE_DIR", Some captureDirectory) ] executable arguments port
+            Proc.startReady root "mock" [ ("GHCP_MOCK_CAPTURE_DIR", Some captureDirectory) ]
+                (Proc.publishedExecutable root executable) arguments port
 
         let portArgument flag =
             arguments
@@ -140,7 +141,8 @@ module SmokeSupport =
         (arguments: string list)
         : int * Proc.ChildProcess =
         let port = Proc.findFreePort ()
-        port, Proc.startReady root "ghcp" (editorOffEnv @ env) executable (ghcpArguments port arguments) port
+        port, Proc.startReady root "ghcp" (editorOffEnv @ env)
+            (Proc.publishedExecutable root executable) (ghcpArguments port arguments) port
 
     let startGhcp (root: string) (executable: string) (mockPort: int) : int * Proc.ChildProcess =
         startGhcpWithEnv root executable [] (mockStartArgs mockPort)
@@ -197,7 +199,8 @@ module SmokeSupport =
         let stdout, stderr = ConcurrentQueue<string>(), ConcurrentQueue<string>()
         let observe isStdout line = (if isStdout then stdout else stderr).Enqueue line
         let child =
-            Proc.startBackgroundObserved root "ghcp" (editorOffEnv @ env) executable (ghcpArguments port arguments) newGroup observe
+            Proc.startBackgroundObserved root "ghcp" (editorOffEnv @ env)
+                (Proc.publishedExecutable root executable) (ghcpArguments port arguments) newGroup observe
 
         withChild child (fun child -> action port child stdout stderr)
 

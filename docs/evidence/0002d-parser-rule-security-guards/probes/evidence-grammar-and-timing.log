@@ -1,0 +1,14 @@
+commit: 728ffd14dd39bf4bf4148a3ac78c050573f9cd2f
+command: dotnet fsi --quiet Q:\.tools\.temp\g2d-own-oxzio993\Inspect.fsx Q:\repos\ghcp-wt\g0002d\docs\evidence\0002d-parser-rule-security-guards\self-test-head.json Q:\repos\ghcp-wt\g0002d\docs\evidence\0002d-parser-rule-security-guards\probes\ci-run-50319203918.json Q:\repos\ghcp-wt\g0002d\docs\evidence\0002d-parser-rule-security-guards\probes\ci-run-50730801726.json Q:\repos\ghcp-wt\g0002d
+exit: 0
+bypass.egress-guard/fail-single-quote-tunit: citeValid=false, redMatched=false, greenMatched=false
+bypass.lockfile-guard/fail-feed-single-quote: citeValid=false, redMatched=false, greenMatched=false
+bypass.lockfile-guard/fail-feed-commented-block: citeValid=false, redMatched=false, greenMatched=false
+bypass.lockfile-guard/fail-nowarn-entity: citeValid=false, redMatched=false, greenMatched=false
+bypass.lockfile-guard/fail-nowarn-indirection: citeValid=false, redMatched=false, greenMatched=false
+bypass.lockfile-guard/fail-nowarn-lowercase: citeValid=false, redMatched=false, greenMatched=false
+bypass.trust-guard/fail-allowlist-comment: citeValid=false, redMatched=false, greenMatched=false
+https://github.com/wxxb789/ghcp/actions/runs/50319203918 a2763737eb3eae0fd5d37dea5a2f3daf9fe44102 guards: 31 seconds
+https://github.com/wxxb789/ghcp/actions/runs/50730801726 40199f239aa238df900e786235b41cb3a455290e guards: 316 seconds
+cap=391; priorWithinCap=true
+LOC: scanned 542; max=("tests/Ghcp.CodecTests/Platform/ExternalProcessLauncherTests.cs", 800); above 800=[]

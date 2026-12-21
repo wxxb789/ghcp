@@ -1,0 +1,7 @@
+commit: 728ffd14dd39bf4bf4148a3ac78c050573f9cd2f
+command: DOTNET_PROCESSOR_COUNT=2 dotnet fsi build.fsx self-test --filter loc.cap --json artifacts/prim-mutation-cases.json
+mutation: .harness/Repo.fs:85
+-         let pieces = (File.ReadAllText path).Split([| '\n' |], StringSplitOptions.None)
++         let pieces = (File.ReadAllText path).Split([| '\r' |], StringSplitOptions.None)
+FAIL loc.cap (0 findings)
+SELF-TEST: FAIL

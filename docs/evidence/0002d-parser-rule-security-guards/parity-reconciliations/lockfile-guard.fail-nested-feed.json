@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "reconciliations": [
+    {
+      "rule": "LOCK.feed",
+      "path": "src/nuget.config",
+      "line": 0,
+      "newLine": 5
+    }
+  ]
+}

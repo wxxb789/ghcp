@@ -1,0 +1,5 @@
+commit: 9cacab7ab9b9284a463000d0a5aa49abc3bf7afe
+command: dotnet fsi build.fsx self-test --filter prim.of-captured-line
+restored: .harness/ParsedText.fs:209
+PASS prim.of-captured-line (captured 3 line(s); expected the interior blank, not the trailing delimiter or stderr)
+SELF-TEST: PASS (1 cases)

@@ -1,0 +1,7 @@
+commit: 9cacab7ab9b9284a463000d0a5aa49abc3bf7afe
+command: dotnet fsi build.fsx self-test --filter platform-guard.fail-static-import
+mutation: .harness/analyzers/PlatformRules.fs:102
+-                     if isNamed "System" "OperatingSystem" containing && startsWithIs symbol then
++                     if false && isNamed "System" "OperatingSystem" containing && startsWithIs symbol then
+FAIL platform-guard.fail-static-import (0 findings)
+SELF-TEST: FAIL

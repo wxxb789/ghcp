@@ -1,0 +1,7 @@
+commit: 728ffd14dd39bf4bf4148a3ac78c050573f9cd2f
+command: dotnet fsi build.fsx self-test --filter trust-guard.fail-unicode-escape
+mutation: .harness/analyzers/TrustRules.fs:194
+-                     "TRUST.unicode-escape"
++                     "TRUST.unicode-escape-mutated"
+FAIL trust-guard.fail-unicode-escape (TRUST.banned-store-access, TRUST.unicode-escape-mutated, TRUST.allowlist-missing)
+SELF-TEST: FAIL

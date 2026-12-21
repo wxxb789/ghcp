@@ -1,0 +1,6 @@
+<Project>
+  <PropertyGroup>
+    <_X>IL2026</_X>
+    <NoWarn>$(NoWarn);$(_X)</NoWarn>
+  </PropertyGroup>
+</Project>

@@ -1,0 +1,5 @@
+commit: 9cacab7ab9b9284a463000d0a5aa49abc3bf7afe
+command: dotnet fsi build.fsx self-test --filter scrape.hash-directive
+restored: .harness/analyzers/ScrapeRules.fs:52
+PASS scrape.hash-directive (probe.fsx)
+SELF-TEST: PASS (1 cases)

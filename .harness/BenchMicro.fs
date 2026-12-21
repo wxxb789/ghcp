@@ -3,6 +3,7 @@ namespace Ghcp.Harness
 module BenchMicro =
 
     open System
+    open System.IO
 
     let private project = "bench/Ghcp.Benchmarks/Ghcp.Benchmarks.csproj"
 
@@ -23,10 +24,7 @@ module BenchMicro =
             Console.Error.WriteLine("bench micro: " + message)
             2
         | Ok jobName ->
-            let filterArgument =
-                filter
-                |> Option.filter (fun value -> not (String.IsNullOrWhiteSpace value))
-                |> Option.defaultValue "*"
+            let artifacts = Path.Combine(root, "artifacts", "bench-micro", Guid.NewGuid().ToString("N"))
 
             let arguments =
                 [ "run"
@@ -35,8 +33,10 @@ module BenchMicro =
                   "-c"
                   "Release"
                   "--"
+                  "--artifacts"
+                  artifacts
                   "--filter"
-                  filterArgument ]
+                  Option.defaultValue "*" filter ]
                 @ (match jobName with
                    | Some name -> [ "--job"; name ]
                    | None -> [])
@@ -44,17 +44,28 @@ module BenchMicro =
             // Inherits the parent environment unchanged. A benchmark host that cannot reach the audit feed
             // passes NuGetAudit=false itself; committing that workaround would switch the audit off in CI too.
             let result =
-                Proc.runCapture
+                DotNet.runWithRestore
                     root
                     []
-                    (Some(TimeSpan.FromMinutes 60.0))
-                    "dotnet"
+                    (TimeSpan.FromMinutes 60.0)
+                    project
+                    "Release"
                     arguments
-
-            if not (String.IsNullOrEmpty result.Stdout) then
-                Console.Out.Write result.Stdout
 
             if not (String.IsNullOrEmpty result.Stderr) then
                 Console.Error.Write result.Stderr
 
-            result.ExitCode
+            let resultsDirectory = Path.Combine(artifacts, "results")
+            let hasReport () =
+                Directory.Exists resultsDirectory
+                && (Directory.EnumerateFiles(resultsDirectory, "*-report-full-compressed.json")
+                    |> Seq.isEmpty
+                    |> not)
+
+            match filter with
+            | Some value when result.ExitCode = 0 && not (hasReport ()) ->
+                Console.Error.Write result.Stdout
+                FilterOutcome.unmatched value
+            | _ ->
+                Console.Out.Write result.Stdout
+                result.ExitCode

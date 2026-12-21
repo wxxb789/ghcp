@@ -1,0 +1,280 @@
+diff --git a/.harness/fixtures/secret-log-guard/fail-prompt/src/Ghcp/Features/RequestActivity/RequestActivityLog.cs b/.harness/fixtures/banned-api/log-extension/src/Ghcp/Features/RequestActivity/RequestActivityLog.cs
+similarity index 100%
+rename from .harness/fixtures/secret-log-guard/fail-prompt/src/Ghcp/Features/RequestActivity/RequestActivityLog.cs
+rename to .harness/fixtures/banned-api/log-extension/src/Ghcp/Features/RequestActivity/RequestActivityLog.cs
+diff --git a/.harness/fixtures/dependency-guard/fail-csharp/src/Ghcp/ClientMarker.cs b/.harness/fixtures/dependency-guard/fail-csharp/src/Ghcp/ClientMarker.cs
+new file mode 100644
+index 0000000..bf6add4
+--- /dev/null
++++ b/.harness/fixtures/dependency-guard/fail-csharp/src/Ghcp/ClientMarker.cs
+@@ -0,0 +1,6 @@
++namespace Microsoft.Identity.Client;
++
++internal static class ClientMarker
++{
++    internal const string Name = "marker";
++}
+diff --git a/.harness/fixtures/dependency-guard/fail-csharp/src/Ghcp/ProhibitedImport.cs b/.harness/fixtures/dependency-guard/fail-csharp/src/Ghcp/ProhibitedImport.cs
+new file mode 100644
+index 0000000..5096448
+--- /dev/null
++++ b/.harness/fixtures/dependency-guard/fail-csharp/src/Ghcp/ProhibitedImport.cs
+@@ -0,0 +1,8 @@
++using Microsoft.Identity.Client;
++
++namespace Ghcp.Features.Probe;
++
++internal static class ProhibitedImport
++{
++    internal const string PackageId = ClientMarker.Name;
++}
+diff --git a/.harness/fixtures/dependency-guard/fail-csharp/src/ProhibitedImport.cs b/.harness/fixtures/dependency-guard/fail-csharp/src/ProhibitedImport.cs
+deleted file mode 100644
+index a0c46fa..0000000
+--- a/.harness/fixtures/dependency-guard/fail-csharp/src/ProhibitedImport.cs
++++ /dev/null
+@@ -1 +0,0 @@
+-using Microsoft.Identity.Client;
+diff --git a/.harness/fixtures/egress-guard/pass/tests/Example/Example.csproj b/.harness/fixtures/egress-guard/pass/tests/Example/Example.csproj
+index 833aa6d..4f9d293 100644
+--- a/.harness/fixtures/egress-guard/pass/tests/Example/Example.csproj
++++ b/.harness/fixtures/egress-guard/pass/tests/Example/Example.csproj
+@@ -6,7 +6,7 @@
+ 
+   <ItemGroup>
+     <PackageReference Include="TUnit" />
+-    <ProjectReference Include="..\..\..\Ghcp.TestEgress\Ghcp.TestEgress.csproj" />
++    <ProjectReference Include="..\Ghcp.TestEgress\Ghcp.TestEgress.csproj" />
+   </ItemGroup>
+ 
+ </Project>
+diff --git a/.harness/fixtures/egress-guard/pass/tests/Ghcp.TestEgress/Ghcp.TestEgress.csproj b/.harness/fixtures/egress-guard/pass/tests/Ghcp.TestEgress/Ghcp.TestEgress.csproj
+new file mode 100644
+index 0000000..bdef8eb
+--- /dev/null
++++ b/.harness/fixtures/egress-guard/pass/tests/Ghcp.TestEgress/Ghcp.TestEgress.csproj
+@@ -0,0 +1,5 @@
++<Project Sdk="Microsoft.NET.Sdk">
++  <PropertyGroup>
++    <TargetFramework>net11.0</TargetFramework>
++  </PropertyGroup>
++</Project>
+diff --git a/.harness/fixtures/evidence-guard/fail-lifecycle-0001-missing/.harness/evidence-frozen.txt b/.harness/fixtures/evidence-guard/fail-lifecycle-0001-missing/.harness/evidence-frozen.txt
+index 9b371e8..e69de29 100644
+--- a/.harness/fixtures/evidence-guard/fail-lifecycle-0001-missing/.harness/evidence-frozen.txt
++++ b/.harness/fixtures/evidence-guard/fail-lifecycle-0001-missing/.harness/evidence-frozen.txt
+@@ -1 +0,0 @@
+-# frozen stems (0001 missing)
+diff --git a/.harness/fixtures/lockfile-guard/fail-project-reference/tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj b/.harness/fixtures/lockfile-guard/fail-project-reference/tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj
+index f0749dc..8934117 100644
+--- a/.harness/fixtures/lockfile-guard/fail-project-reference/tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj
++++ b/.harness/fixtures/lockfile-guard/fail-project-reference/tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj
+@@ -3,7 +3,6 @@
+   <PropertyGroup>
+     <TargetFramework>net11.0</TargetFramework>
+     <IsPackable>false</IsPackable>
+-    <IsAotCompatible>true</IsAotCompatible>
+   </PropertyGroup>
+ 
+   <ItemGroup>
+diff --git a/.harness/fixtures/lockfile-guard/fail-project-reference/tests/Ghcp.CodecTests/packages.lock.json b/.harness/fixtures/lockfile-guard/fail-project-reference/tests/Ghcp.CodecTests/packages.lock.json
+index 00d04ec..f2a11d9 100644
+--- a/.harness/fixtures/lockfile-guard/fail-project-reference/tests/Ghcp.CodecTests/packages.lock.json
++++ b/.harness/fixtures/lockfile-guard/fail-project-reference/tests/Ghcp.CodecTests/packages.lock.json
+@@ -1,6 +1,8 @@
+ {
+   "version": 2,
+   "dependencies": {
+-    "net11.0": {}
++    "net11.0": {
++      "ghcp.hosttests": { "type": "Project" }
++    }
+   }
+ }
+diff --git a/.harness/fixtures/lockfile-guard/pass/tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj b/.harness/fixtures/lockfile-guard/pass/tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj
+index aefea79..4a0c75d 100644
+--- a/.harness/fixtures/lockfile-guard/pass/tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj
++++ b/.harness/fixtures/lockfile-guard/pass/tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj
+@@ -3,7 +3,6 @@
+   <PropertyGroup>
+     <TargetFramework>net11.0</TargetFramework>
+     <IsPackable>false</IsPackable>
+-    <IsAotCompatible>true</IsAotCompatible>
+   </PropertyGroup>
+ 
+ </Project>
+diff --git a/.harness/fixtures/platform-guard/fail-broker-name/src/Ghcp/Features/Probe/Probe.cs b/.harness/fixtures/platform-guard/fail-broker-name/src/Ghcp/Features/Probe/Probe.cs
+index 0b5b6d7..f348879 100644
+--- a/.harness/fixtures/platform-guard/fail-broker-name/src/Ghcp/Features/Probe/Probe.cs
++++ b/.harness/fixtures/platform-guard/fail-broker-name/src/Ghcp/Features/Probe/Probe.cs
+@@ -1,5 +1,13 @@
+ using Ghcp.Platform.Windows;
+ 
+-namespace Ghcp.Features.Probe;
++namespace Ghcp.Platform.Windows
++{
++    public sealed class WinRtM365TokenBroker
++    {
++    }
++}
+ 
+-internal sealed record Probe(WinRtM365TokenBroker Broker);
++namespace Ghcp.Features.Probe
++{
++    internal sealed record Probe(WinRtM365TokenBroker Broker);
++}
+diff --git a/.harness/fixtures/platform-guard/fail-broker-seam/src/Ghcp/Features/Probe/Probe.cs b/.harness/fixtures/platform-guard/fail-broker-seam/src/Ghcp/Features/Probe/Probe.cs
+index edbb873..f1e9fb9 100644
+--- a/.harness/fixtures/platform-guard/fail-broker-seam/src/Ghcp/Features/Probe/Probe.cs
++++ b/.harness/fixtures/platform-guard/fail-broker-seam/src/Ghcp/Features/Probe/Probe.cs
+@@ -1,5 +1,13 @@
+ using Ghcp.Platform;
+ 
+-namespace Ghcp.Features.Probe;
++namespace Ghcp.Platform
++{
++    public interface IM365TokenBroker
++    {
++    }
++}
+ 
+-internal sealed record Probe(IEnumerable<IM365TokenBroker> Brokers);
++namespace Ghcp.Features.Probe
++{
++    internal sealed record Probe(IEnumerable<IM365TokenBroker> Brokers);
++}
+diff --git a/.harness/fixtures/secret-log-guard/pass/src/Ghcp/Features/RequestActivity/RequestActivityLog.cs b/.harness/fixtures/secret-log-guard/pass/src/Ghcp/Features/RequestActivity/RequestActivityLog.cs
+index dcf652a..78a00e2 100644
+--- a/.harness/fixtures/secret-log-guard/pass/src/Ghcp/Features/RequestActivity/RequestActivityLog.cs
++++ b/.harness/fixtures/secret-log-guard/pass/src/Ghcp/Features/RequestActivity/RequestActivityLog.cs
+@@ -13,8 +13,4 @@ public static partial class RequestActivityLog
+     [LoggerMessage(EventId = 2, Level = LogLevel.Debug, Message = "Usage {InputTokens} tokens over {TokenCount} counts, {BodyBytes} bytes")]
+     public static partial void Usage(ILogger logger, long inputTokens, int tokenCount, long bodyBytes);
+ 
+-    public static void Emit(ILogger logger, int statusCode)
+-    {
+-        logger.LogInformation("Handled request with status {statusCode}", statusCode);
+-    }
+ }
+diff --git a/.harness/fixtures/trust-guard/fail-allowlist-missing/src/Ghcp/Features/UpstreamDispatch/UpstreamTrustAnchors.cs b/.harness/fixtures/trust-guard/fail-allowlist-missing/src/Ghcp/Features/UpstreamDispatch/UpstreamTrustAnchors.cs
+index 6e97d68..17a07c6 100644
+--- a/.harness/fixtures/trust-guard/fail-allowlist-missing/src/Ghcp/Features/UpstreamDispatch/UpstreamTrustAnchors.cs
++++ b/.harness/fixtures/trust-guard/fail-allowlist-missing/src/Ghcp/Features/UpstreamDispatch/UpstreamTrustAnchors.cs
+@@ -2,5 +2,9 @@ namespace Ghcp.Features.UpstreamDispatch;
+ 
+ public sealed class UpstreamTrustAnchors
+ {
+-    public void Apply(SocketsHttpHandler handler) { }
++    public void Apply(SocketsHttpHandler handler)
++    {
++        // handler.SslOptions.RemoteCertificateValidationCallback = static (_, _, _, _) => false;
++        _ = handler;
++    }
+ }
+diff --git a/.harness/fixtures/trust-guard/fail-ban-accept-any/src/Ghcp/Features/Probe/Probe.cs b/.harness/fixtures/trust-guard/fail-ban-accept-any/src/Ghcp/Features/Probe/Probe.cs
+index f1d4ce6..bb6a65a 100644
+--- a/.harness/fixtures/trust-guard/fail-ban-accept-any/src/Ghcp/Features/Probe/Probe.cs
++++ b/.harness/fixtures/trust-guard/fail-ban-accept-any/src/Ghcp/Features/Probe/Probe.cs
+@@ -1,6 +1,8 @@
++using System.Net.Http;
++
+ namespace Ghcp.Features.Probe;
+ 
+ public static class Probe
+ {
+-    public static object Validator => DangerousAcceptAnyServerCertificateValidator;
++    public static object Validator => HttpClientHandler.DangerousAcceptAnyServerCertificateValidator;
+ }
+diff --git a/.harness/fixtures/trust-guard/fail-ban-allow-unknown/tests/Ghcp.CodecTests/Probe.cs b/.harness/fixtures/trust-guard/fail-ban-allow-unknown/tests/Ghcp.CodecTests/Probe.cs
+index a2054ea..39ceff1 100644
+--- a/.harness/fixtures/trust-guard/fail-ban-allow-unknown/tests/Ghcp.CodecTests/Probe.cs
++++ b/.harness/fixtures/trust-guard/fail-ban-allow-unknown/tests/Ghcp.CodecTests/Probe.cs
+@@ -1,6 +1,8 @@
++using System.Security.Cryptography.X509Certificates;
++
+ namespace Ghcp.CodecTests;
+ 
+ public static class Probe
+ {
+-    public static object Flag = AllowUnknownCertificateAuthority;
++    public static X509VerificationFlags Flag = X509VerificationFlags.AllowUnknownCertificateAuthority;
+ }
+diff --git a/.harness/fixtures/trust-guard/fail-ban-certificate-trust/src/Ghcp/Features/Probe/Probe.cs b/.harness/fixtures/trust-guard/fail-ban-certificate-trust/src/Ghcp/Features/Probe/Probe.cs
+index 0c3db78..dcf6d10 100644
+--- a/.harness/fixtures/trust-guard/fail-ban-certificate-trust/src/Ghcp/Features/Probe/Probe.cs
++++ b/.harness/fixtures/trust-guard/fail-ban-certificate-trust/src/Ghcp/Features/Probe/Probe.cs
+@@ -1,3 +1,5 @@
++using System.Net.Security;
++
+ namespace Ghcp.Features.Probe;
+ 
+ public static class Probe
+diff --git a/.harness/fixtures/trust-guard/fail-ban-custom-validation/src/Ghcp/Features/Probe/Probe.cs b/.harness/fixtures/trust-guard/fail-ban-custom-validation/src/Ghcp/Features/Probe/Probe.cs
+index 98cb0a5..8e17976 100644
+--- a/.harness/fixtures/trust-guard/fail-ban-custom-validation/src/Ghcp/Features/Probe/Probe.cs
++++ b/.harness/fixtures/trust-guard/fail-ban-custom-validation/src/Ghcp/Features/Probe/Probe.cs
+@@ -1,6 +1,8 @@
++using System.Net.Http;
++
+ namespace Ghcp.Features.Probe;
+ 
+ public static class Probe
+ {
+-    public static object Callback = ServerCertificateCustomValidationCallback;
++    public static object? Callback = new HttpClientHandler().ServerCertificateCustomValidationCallback;
+ }
+diff --git a/.harness/fixtures/trust-guard/fail-callback-allowlist/src/Ghcp/Features/Probe/Probe.cs b/.harness/fixtures/trust-guard/fail-callback-allowlist/src/Ghcp/Features/Probe/Probe.cs
+index aceb6fa..c686f73 100644
+--- a/.harness/fixtures/trust-guard/fail-callback-allowlist/src/Ghcp/Features/Probe/Probe.cs
++++ b/.harness/fixtures/trust-guard/fail-callback-allowlist/src/Ghcp/Features/Probe/Probe.cs
+@@ -1,6 +1,8 @@
++using System.Net.Security;
++
+ namespace Ghcp.Features.Probe;
+ 
+ public static class Probe
+ {
+-    public static object? Callback = RemoteCertificateValidationCallback;
++    public static object? Callback = typeof(RemoteCertificateValidationCallback);
+ }
+diff --git a/.harness/fixtures/trust-guard/fail-certificate-context/tools/Ghcp.MockUpstream/Probe.cs b/.harness/fixtures/trust-guard/fail-certificate-context/tools/Ghcp.MockUpstream/Probe.cs
+index aa9ea94..8bc557f 100644
+--- a/.harness/fixtures/trust-guard/fail-certificate-context/tools/Ghcp.MockUpstream/Probe.cs
++++ b/.harness/fixtures/trust-guard/fail-certificate-context/tools/Ghcp.MockUpstream/Probe.cs
+@@ -1,3 +1,5 @@
++using System.Net.Security;
++
+ namespace Ghcp.MockUpstream;
+ 
+ public static class Probe
+diff --git a/.harness/fixtures/trust-guard/pass/tests/Ghcp.CodecTests/UpstreamTrustDecisionTests.cs b/.harness/fixtures/trust-guard/pass/tests/Ghcp.CodecTests/UpstreamTrustDecisionTests.cs
+index af3d44b..a704343 100644
+--- a/.harness/fixtures/trust-guard/pass/tests/Ghcp.CodecTests/UpstreamTrustDecisionTests.cs
++++ b/.harness/fixtures/trust-guard/pass/tests/Ghcp.CodecTests/UpstreamTrustDecisionTests.cs
+@@ -4,5 +4,5 @@ namespace Ghcp.CodecTests;
+ 
+ public sealed class UpstreamTrustDecisionTests
+ {
+-    public static bool IsDefault() => X509VerificationFlags.NoFlag == X509VerificationFlags.NoFlag;
++    public static bool IsDefault() => X509VerificationFlags.NoFlag == (X509VerificationFlags)0;
+ }
+diff --git a/.harness/fixtures/trust-guard/pass/tests/Ghcp.HostTests/Platform/TrustStoreSnapshot.cs b/.harness/fixtures/trust-guard/pass/tests/Ghcp.HostTests/Platform/TrustStoreSnapshot.cs
+index 8bdeeb1..36f8813 100644
+--- a/.harness/fixtures/trust-guard/pass/tests/Ghcp.HostTests/Platform/TrustStoreSnapshot.cs
++++ b/.harness/fixtures/trust-guard/pass/tests/Ghcp.HostTests/Platform/TrustStoreSnapshot.cs
+@@ -6,7 +6,7 @@ public sealed class TrustStoreSnapshot
+ {
+     private readonly List<string> _testCertificates = [];
+ 
+-    public static void Capture(StoreName name, StoreLocation location)
++    public void Capture(StoreName name, StoreLocation location)
+     {
+         using var store = new X509Store(name, location);
+         store.Open(OpenFlags.ReadOnly);
+@@ -19,5 +19,6 @@ public sealed class TrustStoreSnapshot
+         result._testCertificates.Add("b");
+         const string escapedText = "\u0053";
+         const char tab = '\u0009';
++        _testCertificates.Add(escapedText + tab);
+     }
+ }

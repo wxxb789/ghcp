@@ -1,0 +1,7 @@
+commit: 9cacab7ab9b9284a463000d0a5aa49abc3bf7afe
+command: dotnet fsi build.fsx self-test --filter prim.ruletext-of-rule-table
+mutation: .harness/ParsedText.fs:81
+-     let ofRuleTable (RuleTableEntry value) : RuleText = RuleText value
++     let ofRuleTable (RuleTableEntry value) : RuleText = RuleText ""
+FAIL prim.ruletext-of-rule-table (rule table preserves distinct lexical values)
+SELF-TEST: FAIL

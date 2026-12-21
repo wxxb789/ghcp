@@ -66,4 +66,14 @@ public sealed class GitHubTokenCodecTests
             await Assert.That(error).IsNotNull();
         }
     }
+
+    [Test]
+    public async Task AccountNamePatternMatchesRegexOracle() =>
+        await RegexOracle.VerifyBoolAsync(RegexOracle.GitHubAccountNamePattern, GitHubAccountName.IsValidName);
+
+    [Test]
+    public async Task Base64PatternAndDecoderMatchRegexOracle() =>
+        await RegexOracle.VerifyBase64Async(
+            GitHubTokenCodec.IsCanonicalBase64,
+            input => GitHubTokenCodec.TryDecodeCanonical(input, out string token) ? token : null);
 }

@@ -1,0 +1,7 @@
+commit: 9cacab7ab9b9284a463000d0a5aa49abc3bf7afe
+command: dotnet fsi build.fsx self-test --filter bypass.egress-guard/fail-single-quote-tunit
+mutation: .harness/EgressGuard.fs:65
+-                           if evaluation.Items.["PackageReference"] |> List.exists isTUnit then
++                           if false && (evaluation.Items.["PackageReference"] |> List.exists isTUnit) then
+FAIL bypass.egress-guard/fail-single-quote-tunit ()
+SELF-TEST: FAIL

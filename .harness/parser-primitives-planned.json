@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "planned": [
+    { "binding": "EvidenceLifecycle.stemId", "goal": "0002e", "delimiters": ["-"] },
+    { "binding": "GitZ.records", "goal": "0002e", "addCallers": [".harness/EvidenceLifecycle.fs:Ghcp.Harness.EvidenceLifecycle.mergedGoalIdsAt", ".harness/EvidenceLifecycle.fs:Ghcp.Harness.EvidenceLifecycle.warningsFor"] },
+    { "binding": "SquashTitle.parse", "goal": "0002e", "addCallers": [".harness/EvidenceLifecycle.fs:Ghcp.Harness.EvidenceLifecycle.mergedGoalIdsAt", ".harness/EvidenceLifecycle.fs:Ghcp.Harness.EvidenceLifecycle.warningsFor"] },
+    { "binding": "ParsedText.ofMarkdigLiteral", "goal": "0002e", "addCallers": [".harness/EvidenceLifecycle.fs:Ghcp.Harness.EvidenceLifecycle.firstStatusWord"] },
+    { "binding": "HarnessList.read", "goal": "0002e", "addCallers": [".harness/EvidenceLifecycle.fs:Ghcp.Harness.EvidenceLifecycle.headFrozenStems"] },
+    { "binding": "GitZ.records", "goal": "0002f", "addCallers": [".harness/Repo.fs:Ghcp.Harness.Repo.gitRecords", ".harness/Repo.fs:Ghcp.Harness.Repo.lsFiles"] },
+    { "binding": "ParsedText.ofYamlScalar", "goal": "0002f" },
+    { "binding": "ParsedText.Unsafe.wrap", "goal": "0002f", "addCallers": [".harness/analyzers/ParsedTextProducers.fs:Ghcp.Harness.ParsedTextProducers::Ghcp.Harness.ParsedText.ofYamlScalar"] },
+    { "binding": "ParsedText.contains", "goal": "0002f", "addCallers": [".harness/WorkflowGuard.fs:Ghcp.Harness.WorkflowGuard.checkRunExpression", ".harness/SmokeSupport.fs:Ghcp.Harness.SmokeSupport.checkSecretLeaks"] },
+    { "binding": "ParsedText.equals", "goal": "0002f", "addCallers": [".harness/SmokeSupport.fs:Ghcp.Harness.SmokeSupport.checkDone"] },
+    { "binding": "ParsedText.ofHeaderValue", "goal": "0002f", "addCallers": [".harness/SmokeSupport.fs:Ghcp.Harness.SmokeSupport.checkSecretLeaks"] },
+    { "binding": "ParsedText.ofJsonString", "goal": "0002f", "addCallers": [".harness/SmokeSupport.fs:Ghcp.Harness.SmokeSupport.checkSecretLeaks"] },
+    { "binding": "ParsedText.ofSseData", "goal": "0002f", "addCallers": [".harness/SmokeSupport.fs:Ghcp.Harness.SmokeSupport.checkDone", ".harness/SmokeSupport.fs:Ghcp.Harness.SmokeSupport.checkSecretLeaks"] },
+    { "binding": "ParsedText.ofUriComponent", "goal": "0002f", "addCallers": [".harness/LockfileGuard.fs:Ghcp.Harness.LockfileGuard.uiNpmrcFindings"] },
+    { "binding": "LineText.lines", "goal": "0002f", "addCallers": [".harness/SmokeSupport.fs:Ghcp.Harness.SmokeSupport.checkSecretLeaks"] },
+    { "binding": "SecretValue.ofPlantedFixture", "goal": "0002f", "addCallers": [".harness/SmokeSupport.fs:Ghcp.Harness.SmokeSupport.plantSecret"] }
+  ]
+}

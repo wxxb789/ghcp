@@ -1,0 +1,5 @@
+<Project>
+  <PropertyGroup>
+    <nowarn>$(NoWarn);rs0030</nowarn>
+  </PropertyGroup>
+</Project>

@@ -1,0 +1,7 @@
+commit: 728ffd14dd39bf4bf4148a3ac78c050573f9cd2f
+command: dotnet fsi build.fsx self-test --filter trust-guard.fail-snapshot-if-header
+mutation: .harness/analyzers/TrustRules.fs:152
+-                         "TRUST.snapshot-allowlist"
++                         "TRUST.snapshot-allowlist-mutated"
+FAIL trust-guard.fail-snapshot-if-header (expected tests/Ghcp.HostTests/Platform/TrustStoreSnapshot.cs:15: ["TRUST.snapshot-allowlist"]; TRUST.snapshot-allowlist-mutated tests/Ghcp.HostTests/Platform/TrustStoreSnapshot.cs:15 trust-store snapshot may use a store only in the three allowlisted statements)
+SELF-TEST: FAIL

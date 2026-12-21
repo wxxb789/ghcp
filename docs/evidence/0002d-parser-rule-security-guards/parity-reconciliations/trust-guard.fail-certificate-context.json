@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "reconciliations": [
+    {
+      "rule": "TRUST.banned-certificate-context",
+      "path": "tools/Ghcp.MockUpstream/Probe.cs",
+      "line": 5,
+      "newLine": 7
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+<Project>
+  <ItemGroup Condition="'$(Configuration)' == 'NotABuildConfiguration'">
+    <PackageReference Include="Example.Library; &#xA; Microsoft.Identity.Client.Extensions.Msal" />
+    <PackageReference Include="Example.Library; Microsoft.IdentityModel.Tokens" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,77 @@
+commit: 728ffd14dd39bf4bf4148a3ac78c050573f9cd2f
+command: CI=false NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1 TERM=dumb DOTNET_CLI_USE_MSBUILD_SERVER=0 MSBUILDDISABLENODEREUSE=1 UseSharedCompilation=false dotnet test --project tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-restore -- --treenode-filter "/*/Ghcp.CodecTests/EditorVersionResolverTests/*" --output detailed --show-test-results all --progress off
+restored: src/Ghcp/Features/CopilotRequestHeaders/EditorVersionResolver.cs:145
+Running tests from Q:\.tools\.temp\gpqeraiwfz\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RejectsNonAsciiDigitVersions(١·٢·٣) (56ms)
+  from Q:\.tools\.temp\gpqeraiwfz\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ATransportErrorFallsBackToTheLocalProbe (12ms)
+  from Q:\.tools\.temp\gpqeraiwfz\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed LocalProbeOffKeepsTheRemoteValue (3ms)
+  from Q:\.tools\.temp\gpqeraiwfz\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed AMalformedPackageJsonIsSkipped (54ms)
+  from Q:\.tools\.temp\gpqeraiwfz\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ANonSemverLineIsSkipped (50ms)
+  from Q:\.tools\.temp\gpqeraiwfz\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed TheRemoteBodyIsUsedWhateverTheHttpStatus (3ms)
+  from Q:\.tools\.temp\gpqeraiwfz\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed TenConcurrentFirstRequestsResolveOnce (123ms)
+  from Q:\.tools\.temp\gpqeraiwfz\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed APackageJsonVersionThatIsNotAPlainStringIsSkipped("") (123ms)
+  from Q:\.tools\.temp\gpqeraiwfz\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RejectsNonAsciiDigitVersions(１·２·３) (54ms)
+  from Q:\.tools\.temp\gpqeraiwfz\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed APackageJsonVersionThatIsNotAPlainStringIsSkipped(123) (53ms)
+  from Q:\.tools\.temp\gpqeraiwfz\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RejectsNonAsciiDigitVersions(1·2) (53ms)
+  from Q:\.tools\.temp\gpqeraiwfz\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RemoteWinsOverLocal (1ms)
+  from Q:\.tools\.temp\gpqeraiwfz\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed A404WithoutAPkgverFallsBackToTheLocalProbe (37ms)
+  from Q:\.tools\.temp\gpqeraiwfz\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed BothOffGivesTheConstant (22ms)
+  from Q:\.tools\.temp\gpqeraiwfz\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed APackageJsonVersionThatIsNotAPlainStringIsSkipped(null) (68ms)
+  from Q:\.tools\.temp\gpqeraiwfz\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed APackageJsonVersionWithANonAsciiCharacterIsSkipped("1·2·3é") (120ms)
+  from Q:\.tools\.temp\gpqeraiwfz\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed PackageJsonCandidatesAreReadInOrder (54ms)
+  from Q:\.tools\.temp\gpqeraiwfz\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RemoteOffKeepsTheLocalValue (4ms)
+  from Q:\.tools\.temp\gpqeraiwfz\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ATimedOutCommandMovesToTheNextCommand (4ms)
+  from Q:\.tools\.temp\gpqeraiwfz\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed TheFirstCommandFailsAndTheSecondWinsInProbeOrder (3ms)
+  from Q:\.tools\.temp\gpqeraiwfz\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed EveryProbeFailsGivesTheConstant (7ms)
+  from Q:\.tools\.temp\gpqeraiwfz\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed TheLocalCommandWinsOverPackageJson (11ms)
+  from Q:\.tools\.temp\gpqeraiwfz\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ANonZeroExitCodeContributesNoVersion (71ms)
+  from Q:\.tools\.temp\gpqeraiwfz\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ABannerLineBeforeTheVersionIsSkippedAndTheLineIsTrimmed (21ms)
+  from Q:\.tools\.temp\gpqeraiwfz\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed APackageJsonVersionWithANonAsciiCharacterIsSkipped("1·2·3 ") (73ms)
+  from Q:\.tools\.temp\gpqeraiwfz\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ATwoMebibyteBodyIsReadOnlyUpToTheCap (202ms)
+  from Q:\.tools\.temp\gpqeraiwfz\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed PkgverExtractionMatchesRegexOracle (242ms)
+  from Q:\.tools\.temp\gpqeraiwfz\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed APackageJsonVersionThatIsNotAPlainStringIsSkipped("1·2·3\n") (253ms)
+  from Q:\.tools\.temp\gpqeraiwfz\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed TheRemoteProbeStartsBeforeTheLocalProbeFinishes (179ms)
+  from Q:\.tools\.temp\gpqeraiwfz\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed TheRemoteDeadlineAtFiveSecondsFallsBackToTheLocalProbe (192ms)
+  from Q:\.tools\.temp\gpqeraiwfz\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed SemverValidationMatchesRegexOracleExceptNonAsciiDigits (308ms)
+  from Q:\.tools\.temp\gpqeraiwfz\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+Q:\.tools\.temp\gpqeraiwfz\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) passed [+31/x0/?0] (3s 205ms)
+
+  In process file artifacts produced:
+    - Q:\.tools\.temp\gpqeraiwfz\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
+
+Test run summary: Passed!
+  total: 31
+  failed: 0
+  succeeded: 31
+  skipped: 0
+  duration: 5s 799ms

@@ -1,0 +1,7 @@
+commit: a2763737eb3eae0fd5d37dea5a2f3daf9fe44102
+command: dotnet fsi build.fsx self-test --filter no-such-case
+environment: CI=false NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 GHCP_EVIDENCE_BASE=a2763737eb3eae0fd5d37dea5a2f3daf9fe44102 DOTNET_NOLOGO=1 DOTNET_CLI_WORKLOAD_UPDATE_NOTIFY_DISABLE=true
+overlay: none
+result: exit 0
+
+SELF-TEST: PASS (0 cases)

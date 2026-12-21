@@ -1,0 +1,1 @@
+{"schema":1,"findings":[{"rule":"LOCK.feed","path":"nuget.config","line":11,"message":"packageSources must name an approved, exact nuget.org endpoint"}]}

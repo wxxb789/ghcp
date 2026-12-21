@@ -1,0 +1,316 @@
+start repo/loc-guard
+end repo/loc-guard (0 findings)
+start repo/naming-guard
+end repo/naming-guard (0 findings)
+start repo/platform-guard
+end repo/platform-guard (0 findings)
+start repo/slice-deps-guard
+end repo/slice-deps-guard (0 findings)
+start repo/workflow-guard
+end repo/workflow-guard (0 findings)
+start repo/filetype-guard
+end repo/filetype-guard (0 findings)
+start repo/lockfile-guard
+end repo/lockfile-guard (0 findings)
+start repo/dependency-guard
+end repo/dependency-guard (0 findings)
+start repo/secret-log-guard
+end repo/secret-log-guard (0 findings)
+start repo/trust-guard
+end repo/trust-guard (0 findings)
+start repo/egress-guard
+end repo/egress-guard (0 findings)
+start repo/evidence-guard
+end repo/evidence-guard (0 findings)
+start fixture/dependency-guard/fail-central
+end fixture/dependency-guard/fail-central (1 findings)
+start fixture/dependency-guard/fail-csharp
+end fixture/dependency-guard/fail-csharp (1 findings)
+start fixture/dependency-guard/fail-lock
+end fixture/dependency-guard/fail-lock (1 findings)
+start fixture/dependency-guard/fail-project
+end fixture/dependency-guard/fail-project (1 findings)
+start fixture/dependency-guard/fail-targets
+end fixture/dependency-guard/fail-targets (1 findings)
+start fixture/dependency-guard/pass
+end fixture/dependency-guard/pass (0 findings)
+start fixture/egress-guard/fail-detector-missing
+end fixture/egress-guard/fail-detector-missing (1 findings)
+start fixture/egress-guard/pass
+end fixture/egress-guard/pass (0 findings)
+start fixture/evidence-guard/fail-base-unresolved
+end fixture/evidence-guard/fail-base-unresolved (1 findings)
+start fixture/evidence-guard/fail-commit-unknown
+end fixture/evidence-guard/fail-commit-unknown (1 findings)
+start fixture/evidence-guard/fail-duplicate-output
+end fixture/evidence-guard/fail-duplicate-output (2 findings)
+start fixture/evidence-guard/fail-format
+end fixture/evidence-guard/fail-format (1 findings)
+start fixture/evidence-guard/fail-green-not-passed
+end fixture/evidence-guard/fail-green-not-passed (1 findings)
+start fixture/evidence-guard/fail-header-mismatch
+end fixture/evidence-guard/fail-header-mismatch (1 findings)
+start fixture/evidence-guard/fail-lifecycle-0001-missing
+end fixture/evidence-guard/fail-lifecycle-0001-missing (1 findings)
+start fixture/evidence-guard/fail-lifecycle-done-note
+end fixture/evidence-guard/fail-lifecycle-done-note (1 findings)
+start fixture/evidence-guard/fail-lifecycle-merged-not-done
+end fixture/evidence-guard/fail-lifecycle-merged-not-done (0 findings)
+start fixture/evidence-guard/fail-lifecycle
+end fixture/evidence-guard/fail-lifecycle (1 findings)
+start fixture/evidence-guard/fail-log-missing
+end fixture/evidence-guard/fail-log-missing (2 findings)
+start fixture/evidence-guard/fail-log-name
+end fixture/evidence-guard/fail-log-name (2 findings)
+start fixture/evidence-guard/fail-mutation-cell
+end fixture/evidence-guard/fail-mutation-cell (1 findings)
+start fixture/evidence-guard/fail-noncanonical-table
+end fixture/evidence-guard/fail-noncanonical-table (2 findings)
+start fixture/evidence-guard/fail-not-run
+end fixture/evidence-guard/fail-not-run (1 findings)
+start fixture/evidence-guard/fail-old-text
+end fixture/evidence-guard/fail-old-text (2 findings)
+start fixture/evidence-guard/fail-orphan-log
+end fixture/evidence-guard/fail-orphan-log (1 findings)
+start fixture/evidence-guard/fail-red-not-failed
+end fixture/evidence-guard/fail-red-not-failed (1 findings)
+start fixture/evidence-guard/fail-single-change
+end fixture/evidence-guard/fail-single-change (1 findings)
+start fixture/evidence-guard/fail-size
+end fixture/evidence-guard/fail-size (1 findings)
+start fixture/evidence-guard/fail-test-name-args-differ
+end fixture/evidence-guard/fail-test-name-args-differ (3 findings)
+start fixture/evidence-guard/fail-test-name-class-unconfirmed
+end fixture/evidence-guard/fail-test-name-class-unconfirmed (1 findings)
+start fixture/evidence-guard/fail-test-name-no-args
+end fixture/evidence-guard/fail-test-name-no-args (3 findings)
+start fixture/evidence-guard/fail-test-name
+end fixture/evidence-guard/fail-test-name (1 findings)
+start fixture/evidence-guard/pass
+end fixture/evidence-guard/pass (1 findings)
+start fixture/filetype-guard/fail-output
+end fixture/filetype-guard/fail-output (1 findings)
+start fixture/filetype-guard/fail-script
+end fixture/filetype-guard/fail-script (1 findings)
+start fixture/filetype-guard/pass
+end fixture/filetype-guard/pass (0 findings)
+start fixture/lockfile-guard/fail-feed
+end fixture/lockfile-guard/fail-feed (1 findings)
+start fixture/lockfile-guard/fail-il-nowarn
+end fixture/lockfile-guard/fail-il-nowarn (1 findings)
+start fixture/lockfile-guard/fail-missing-lock
+end fixture/lockfile-guard/fail-missing-lock (1 findings)
+start fixture/lockfile-guard/fail-nested-feed
+end fixture/lockfile-guard/fail-nested-feed (1 findings)
+start fixture/lockfile-guard/fail-project-reference
+end fixture/lockfile-guard/fail-project-reference (1 findings)
+start fixture/lockfile-guard/fail-testhost-lock
+end fixture/lockfile-guard/fail-testhost-lock (1 findings)
+start fixture/lockfile-guard/fail-testhost-props
+end fixture/lockfile-guard/fail-testhost-props (1 findings)
+start fixture/lockfile-guard/fail-testhost
+end fixture/lockfile-guard/fail-testhost (1 findings)
+start fixture/lockfile-guard/fail-trim-suppression
+end fixture/lockfile-guard/fail-trim-suppression (1 findings)
+start fixture/lockfile-guard/fail-ui-lock
+end fixture/lockfile-guard/fail-ui-lock (1 findings)
+start fixture/lockfile-guard/pass
+end fixture/lockfile-guard/pass (0 findings)
+start fixture/naming/fail-duplicate
+end fixture/naming/fail-duplicate (1 findings)
+start fixture/naming/fail-file-type
+end fixture/naming/fail-file-type (1 findings)
+start fixture/naming/fail-fixture-mirror
+end fixture/naming/fail-fixture-mirror (1 findings)
+start fixture/naming/fail-folder
+end fixture/naming/fail-folder (1 findings)
+start fixture/naming/fail-suffix
+end fixture/naming/fail-suffix (1 findings)
+start fixture/naming/fail-test-class-name
+end fixture/naming/fail-test-class-name (1 findings)
+start fixture/naming/fail-top-level
+end fixture/naming/fail-top-level (2 findings)
+start fixture/naming/pass
+end fixture/naming/pass (0 findings)
+start fixture/platform-guard/fail-broker-name
+end fixture/platform-guard/fail-broker-name (1 findings)
+start fixture/platform-guard/fail-broker-seam
+end fixture/platform-guard/fail-broker-seam (1 findings)
+start fixture/platform-guard/fail-directive
+end fixture/platform-guard/fail-directive (1 findings)
+start fixture/platform-guard/fail-interop
+end fixture/platform-guard/fail-interop (1 findings)
+start fixture/platform-guard/fail-nested-platform
+end fixture/platform-guard/fail-nested-platform (1 findings)
+start fixture/platform-guard/fail-os-check
+end fixture/platform-guard/fail-os-check (1 findings)
+start fixture/platform-guard/fail-static-import
+end fixture/platform-guard/fail-static-import (1 findings)
+start fixture/platform-guard/fail-using-alias
+end fixture/platform-guard/fail-using-alias (2 findings)
+start fixture/platform-guard/pass
+end fixture/platform-guard/pass (0 findings)
+start fixture/secret-log-guard/fail-access-tokens
+end fixture/secret-log-guard/fail-access-tokens (1 findings)
+start fixture/secret-log-guard/fail-authorization-bytes
+end fixture/secret-log-guard/fail-authorization-bytes (1 findings)
+start fixture/secret-log-guard/fail-body
+end fixture/secret-log-guard/fail-body (1 findings)
+start fixture/secret-log-guard/fail-const-other-class
+end fixture/secret-log-guard/fail-const-other-class (1 findings)
+start fixture/secret-log-guard/fail-const-template
+end fixture/secret-log-guard/fail-const-template (1 findings)
+start fixture/secret-log-guard/fail-prompt
+end fixture/secret-log-guard/fail-prompt (1 findings)
+start fixture/secret-log-guard/fail-token
+end fixture/secret-log-guard/fail-token (1 findings)
+start fixture/secret-log-guard/pass
+end fixture/secret-log-guard/pass (0 findings)
+start fixture/slice-deps-guard/fail-global-using
+end fixture/slice-deps-guard/fail-global-using (1 findings)
+start fixture/slice-deps-guard/fail-unlisted
+end fixture/slice-deps-guard/fail-unlisted (1 findings)
+start fixture/slice-deps-guard/fail-unqualified
+end fixture/slice-deps-guard/fail-unqualified (1 findings)
+start fixture/slice-deps-guard/pass
+end fixture/slice-deps-guard/pass (0 findings)
+start fixture/trust-guard/fail-allowlist-missing
+end fixture/trust-guard/fail-allowlist-missing (1 findings)
+start fixture/trust-guard/fail-ban-accept-any
+end fixture/trust-guard/fail-ban-accept-any (3 findings)
+start fixture/trust-guard/fail-ban-allow-unknown
+end fixture/trust-guard/fail-ban-allow-unknown (1 findings)
+start fixture/trust-guard/fail-ban-certificate-trust
+end fixture/trust-guard/fail-ban-certificate-trust (3 findings)
+start fixture/trust-guard/fail-ban-chain-policy-coalesce
+end fixture/trust-guard/fail-ban-chain-policy-coalesce (3 findings)
+start fixture/trust-guard/fail-ban-chain-policy
+end fixture/trust-guard/fail-ban-chain-policy (3 findings)
+start fixture/trust-guard/fail-ban-custom-validation
+end fixture/trust-guard/fail-ban-custom-validation (3 findings)
+start fixture/trust-guard/fail-ban-server-chain
+end fixture/trust-guard/fail-ban-server-chain (3 findings)
+start fixture/trust-guard/fail-ban-x509store
+end fixture/trust-guard/fail-ban-x509store (4 findings)
+start fixture/trust-guard/fail-callback-allowlist
+end fixture/trust-guard/fail-callback-allowlist (3 findings)
+start fixture/trust-guard/fail-certificate-context
+end fixture/trust-guard/fail-certificate-context (1 findings)
+start fixture/trust-guard/fail-extension-open
+end fixture/trust-guard/fail-extension-open (3 findings)
+start fixture/trust-guard/fail-handler-factory-add
+end fixture/trust-guard/fail-handler-factory-add (3 findings)
+start fixture/trust-guard/fail-handler-factory-httpclienthandler
+end fixture/trust-guard/fail-handler-factory-httpclienthandler (3 findings)
+start fixture/trust-guard/fail-handler-factory-new
+end fixture/trust-guard/fail-handler-factory-new (3 findings)
+start fixture/trust-guard/fail-macos-machine-key
+end fixture/trust-guard/fail-macos-machine-key (1 findings)
+start fixture/trust-guard/fail-macos-persist-key
+end fixture/trust-guard/fail-macos-persist-key (1 findings)
+start fixture/trust-guard/fail-shadow-openflags
+end fixture/trust-guard/fail-shadow-openflags (3 findings)
+start fixture/trust-guard/fail-shadow-storelocation
+end fixture/trust-guard/fail-shadow-storelocation (3 findings)
+start fixture/trust-guard/fail-shadow-storename
+end fixture/trust-guard/fail-shadow-storename (1 findings)
+start fixture/trust-guard/fail-shadow-x509store
+end fixture/trust-guard/fail-shadow-x509store (2 findings)
+start fixture/trust-guard/fail-snapshot-chained-call
+end fixture/trust-guard/fail-snapshot-chained-call (1 findings)
+start fixture/trust-guard/fail-snapshot-interpolated-hole
+end fixture/trust-guard/fail-snapshot-interpolated-hole (1 findings)
+start fixture/trust-guard/fail-snapshot-method-group
+end fixture/trust-guard/fail-snapshot-method-group (1 findings)
+start fixture/trust-guard/fail-snapshot-multiline-ctor
+end fixture/trust-guard/fail-snapshot-multiline-ctor (2 findings)
+start fixture/trust-guard/fail-snapshot-mutation
+end fixture/trust-guard/fail-snapshot-mutation (1 findings)
+start fixture/trust-guard/fail-snapshot-openflag-add
+end fixture/trust-guard/fail-snapshot-openflag-add (1 findings)
+start fixture/trust-guard/fail-snapshot-openflag-cast
+end fixture/trust-guard/fail-snapshot-openflag-cast (1 findings)
+start fixture/trust-guard/fail-snapshot-openflag-complement
+end fixture/trust-guard/fail-snapshot-openflag-complement (1 findings)
+start fixture/trust-guard/fail-snapshot-other-receiver
+end fixture/trust-guard/fail-snapshot-other-receiver (1 findings)
+start fixture/trust-guard/fail-snapshot-raw-hole
+end fixture/trust-guard/fail-snapshot-raw-hole (1 findings)
+start fixture/trust-guard/fail-snapshot-readwrite
+end fixture/trust-guard/fail-snapshot-readwrite (1 findings)
+start fixture/trust-guard/fail-snapshot-store-alias
+end fixture/trust-guard/fail-snapshot-store-alias (1 findings)
+start fixture/trust-guard/fail-snapshot-three-args
+end fixture/trust-guard/fail-snapshot-three-args (1 findings)
+start fixture/trust-guard/fail-snapshot-verbatim-hole
+end fixture/trust-guard/fail-snapshot-verbatim-hole (1 findings)
+start fixture/trust-guard/fail-unicode-escape-hole
+end fixture/trust-guard/fail-unicode-escape-hole (3 findings)
+start fixture/trust-guard/fail-unicode-escape-snapshot
+end fixture/trust-guard/fail-unicode-escape-snapshot (3 findings)
+start fixture/trust-guard/fail-unicode-escape-tests
+end fixture/trust-guard/fail-unicode-escape-tests (1 findings)
+start fixture/trust-guard/fail-unicode-escape-verbatim-quote
+end fixture/trust-guard/fail-unicode-escape-verbatim-quote (3 findings)
+start fixture/trust-guard/fail-unicode-escape
+end fixture/trust-guard/fail-unicode-escape (3 findings)
+start fixture/trust-guard/fail-verification-flags
+end fixture/trust-guard/fail-verification-flags (3 findings)
+start fixture/trust-guard/pass
+end fixture/trust-guard/pass (0 findings)
+start fixture/workflow-guard/fail-contents-write
+end fixture/workflow-guard/fail-contents-write (3 findings)
+start fixture/workflow-guard/fail-egress-continue
+end fixture/workflow-guard/fail-egress-continue (2 findings)
+start fixture/workflow-guard/fail-egress-missing
+end fixture/workflow-guard/fail-egress-missing (2 findings)
+start fixture/workflow-guard/fail-egress-no-setpriv
+end fixture/workflow-guard/fail-egress-no-setpriv (2 findings)
+start fixture/workflow-guard/fail-egress-no-unshare
+end fixture/workflow-guard/fail-egress-no-unshare (2 findings)
+start fixture/workflow-guard/fail-flow-telemetry
+end fixture/workflow-guard/fail-flow-telemetry (3 findings)
+start fixture/workflow-guard/fail-job-permissions
+end fixture/workflow-guard/fail-job-permissions (3 findings)
+start fixture/workflow-guard/fail-job-telemetry
+end fixture/workflow-guard/fail-job-telemetry (3 findings)
+start fixture/workflow-guard/fail-job-write-all
+end fixture/workflow-guard/fail-job-write-all (3 findings)
+start fixture/workflow-guard/fail-no-evidence-base
+end fixture/workflow-guard/fail-no-evidence-base (2 findings)
+start fixture/workflow-guard/fail-permissions
+end fixture/workflow-guard/fail-permissions (3 findings)
+start fixture/workflow-guard/fail-pin
+end fixture/workflow-guard/fail-pin (3 findings)
+start fixture/workflow-guard/fail-quoted-uses
+end fixture/workflow-guard/fail-quoted-uses (3 findings)
+start fixture/workflow-guard/fail-rids
+end fixture/workflow-guard/fail-rids (3 findings)
+start fixture/workflow-guard/fail-shallow-guards
+end fixture/workflow-guard/fail-shallow-guards (1 findings)
+start fixture/workflow-guard/fail-telemetry
+end fixture/workflow-guard/fail-telemetry (3 findings)
+start fixture/workflow-guard/fail-testingplatform-telemetry
+end fixture/workflow-guard/fail-testingplatform-telemetry (3 findings)
+start fixture/workflow-guard/fail-unpinned
+end fixture/workflow-guard/fail-unpinned (3 findings)
+start fixture/workflow-guard/fail-write-all
+end fixture/workflow-guard/fail-write-all (3 findings)
+start fixture/workflow-guard/fail-yaml-unpinned
+end fixture/workflow-guard/fail-yaml-unpinned (1 findings)
+start fixture/workflow-guard/pass
+end fixture/workflow-guard/pass (0 findings)
+start bypass/M1
+end bypass/M1 (0 findings)
+start bypass/M2
+end bypass/M2 (0 findings)
+start bypass/M3
+end bypass/M3 (0 findings)
+start bypass/M4
+end bypass/M4 (0 findings)
+start bypass/M5
+end bypass/M5 (0 findings)
+start bypass/M6
+end bypass/M6 (0 findings)
+start bypass/M7
+end bypass/M7 (0 findings)

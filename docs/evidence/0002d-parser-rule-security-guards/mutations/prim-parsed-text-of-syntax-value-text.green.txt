@@ -1,0 +1,6 @@
+commit: 9cacab7ab9b9284a463000d0a5aa49abc3bf7afe
+command: dotnet fsi build.fsx self-test --filter prim.of-syntax-value-text
+restored: .harness/analyzers/ParsedTextProducers.fs:12
+PASS prim.of-syntax-value-text (syntax token: ["TRUST.banned-name-literal"; "TRUST.allowlist-missing";
+ "TRUST.allowlist-missing"]; symbol: ["R9.os-check-outside-platform"])
+SELF-TEST: PASS (1 cases)

@@ -1,0 +1,102 @@
+commit: 728ffd14dd39bf4bf4148a3ac78c050573f9cd2f
+command: CI=false NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1 TERM=dumb DOTNET_CLI_USE_MSBUILD_SERVER=0 MSBUILDDISABLENODEREUSE=1 UseSharedCompilation=false dotnet test --project tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-restore -- --treenode-filter "/*/Ghcp.CodecTests/EditorVersionResolverTests/*" --output detailed --show-test-results all --progress off
+mutation: src/Ghcp/Features/CopilotRequestHeaders/EditorVersionResolver.cs:145
+-             position = index + 1;
++             return null;
+Running tests from Q:\.tools\.temp\gpqeraiwfz\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed TheRemoteBodyIsUsedWhateverTheHttpStatus (38ms)
+  from Q:\.tools\.temp\gpqeraiwfz\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ANonSemverLineIsSkipped (81ms)
+  from Q:\.tools\.temp\gpqeraiwfz\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ATransportErrorFallsBackToTheLocalProbe (67ms)
+  from Q:\.tools\.temp\gpqeraiwfz\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed APackageJsonVersionWithANonAsciiCharacterIsSkipped("1·2·3é") (83ms)
+  from Q:\.tools\.temp\gpqeraiwfz\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RejectsNonAsciiDigitVersions(１·２·３) (120ms)
+  from Q:\.tools\.temp\gpqeraiwfz\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed BothOffGivesTheConstant (1ms)
+  from Q:\.tools\.temp\gpqeraiwfz\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed TenConcurrentFirstRequestsResolveOnce (88ms)
+  from Q:\.tools\.temp\gpqeraiwfz\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed A404WithoutAPkgverFallsBackToTheLocalProbe (39ms)
+  from Q:\.tools\.temp\gpqeraiwfz\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed LocalProbeOffKeepsTheRemoteValue (14ms)
+  from Q:\.tools\.temp\gpqeraiwfz\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RemoteOffKeepsTheLocalValue (4ms)
+  from Q:\.tools\.temp\gpqeraiwfz\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RemoteWinsOverLocal (1ms)
+  from Q:\.tools\.temp\gpqeraiwfz\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ABannerLineBeforeTheVersionIsSkippedAndTheLineIsTrimmed (1ms)
+  from Q:\.tools\.temp\gpqeraiwfz\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RejectsNonAsciiDigitVersions(١·٢·٣) (0ms)
+  from Q:\.tools\.temp\gpqeraiwfz\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ANonZeroExitCodeContributesNoVersion (1ms)
+  from Q:\.tools\.temp\gpqeraiwfz\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed TheFirstCommandFailsAndTheSecondWinsInProbeOrder (2ms)
+  from Q:\.tools\.temp\gpqeraiwfz\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed TheRemoteProbeStartsBeforeTheLocalProbeFinishes (120ms)
+  from Q:\.tools\.temp\gpqeraiwfz\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RejectsNonAsciiDigitVersions(1·2) (0ms)
+  from Q:\.tools\.temp\gpqeraiwfz\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ATimedOutCommandMovesToTheNextCommand (1ms)
+  from Q:\.tools\.temp\gpqeraiwfz\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed TheLocalCommandWinsOverPackageJson (4ms)
+  from Q:\.tools\.temp\gpqeraiwfz\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed APackageJsonVersionThatIsNotAPlainStringIsSkipped("1·2·3\n") (7ms)
+  from Q:\.tools\.temp\gpqeraiwfz\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed APackageJsonVersionWithANonAsciiCharacterIsSkipped("1·2·3 ") (7ms)
+  from Q:\.tools\.temp\gpqeraiwfz\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed APackageJsonVersionThatIsNotAPlainStringIsSkipped("") (6ms)
+  from Q:\.tools\.temp\gpqeraiwfz\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed AMalformedPackageJsonIsSkipped (7ms)
+  from Q:\.tools\.temp\gpqeraiwfz\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed APackageJsonVersionThatIsNotAPlainStringIsSkipped(123) (6ms)
+  from Q:\.tools\.temp\gpqeraiwfz\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ATwoMebibyteBodyIsReadOnlyUpToTheCap (92ms)
+  from Q:\.tools\.temp\gpqeraiwfz\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed APackageJsonVersionThatIsNotAPlainStringIsSkipped(null) (4ms)
+  from Q:\.tools\.temp\gpqeraiwfz\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed TheRemoteDeadlineAtFiveSecondsFallsBackToTheLocalProbe (80ms)
+  from Q:\.tools\.temp\gpqeraiwfz\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed PackageJsonCandidatesAreReadInOrder (83ms)
+  from Q:\.tools\.temp\gpqeraiwfz\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed SemverValidationMatchesRegexOracleExceptNonAsciiDigits (143ms)
+  from Q:\.tools\.temp\gpqeraiwfz\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+failed PkgverExtractionMatchesRegexOracle (135ms)
+  [Test Failure] AssertionException: Expected to be equal to ""
+but found multiline string with differences starting at line 1:
+- 1: 
++ 1: EditorVersionResolver.PkgverRegex input "pkgver=pkgver=1.2.3": actual "null", expected "1.2.3"
++ 2: EditorVersionResolver.PkgverRegex input "pkgver= pkgver=1.2": actual "null", expected "1.2"
++ 3: EditorVersionResolver.PkgverRegex input "pkgver=abc pkgver=2.0": actual "null", expected "2.0"
+  ... and 2 more differences
+
+at Assert.That(string.Join('\n', mismatches)).IsEqualTo(string.Empty)
+  from Q:\.tools\.temp\gpqeraiwfz\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to ""
+  but found multiline string with differences starting at line 1:
+  - 1: 
+  + 1: EditorVersionResolver.PkgverRegex input "pkgver=pkgver=1.2.3": actual "null", expected "1.2.3"
+  + 2: EditorVersionResolver.PkgverRegex input "pkgver= pkgver=1.2": actual "null", expected "1.2"
+  + 3: EditorVersionResolver.PkgverRegex input "pkgver=abc pkgver=2.0": actual "null", expected "2.0"
+    ... and 2 more differences
+  
+  at Assert.That(string.Join('\n', mismatches)).IsEqualTo(string.Empty)
+    at Ghcp.CodecTests.RegexOracle.VerifyGroup1Async(String patternName, Func`2 validator) in Q:\.tools\.temp\gpqeraiwfz\tests\Ghcp.CodecTests\RegexOracle.cs:83
+    at Ghcp.CodecTests.EditorVersionResolverTests.PkgverExtractionMatchesRegexOracle() in Q:\.tools\.temp\gpqeraiwfz\tests\Ghcp.CodecTests\EditorVersionResolverTests.cs:277
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+passed EveryProbeFailsGivesTheConstant (68ms)
+  from Q:\.tools\.temp\gpqeraiwfz\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+Q:\.tools\.temp\gpqeraiwfz\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) failed with 1 error(s) [+30/x1/?0] (3s 531ms)
+Exit code: 2
+
+  In process file artifacts produced:
+    - Q:\.tools\.temp\gpqeraiwfz\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
+
+Test run summary: Failed!
+  total: 31
+  failed: 1
+  succeeded: 30
+  skipped: 0
+  duration: 5s 315ms
+Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes

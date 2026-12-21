@@ -1,0 +1,8 @@
+scope: fixture/lockfile-guard/fail-feed
+moved: LOCK.feed nuget.config:0 -> LOCK.feed nuget.config:3
+SCAN-PARITY: PASS
+exit: 0
+scope: fixture/lockfile-guard/fail-nested-feed
+moved: LOCK.feed src/nuget.config:0 -> LOCK.feed src/nuget.config:5
+SCAN-PARITY: PASS
+exit: 0

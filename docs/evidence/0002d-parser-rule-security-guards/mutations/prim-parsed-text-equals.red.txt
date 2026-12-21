@@ -1,0 +1,7 @@
+commit: 9cacab7ab9b9284a463000d0a5aa49abc3bf7afe
+command: dotnet fsi build.fsx self-test --filter prim.parsedtext-equals
+mutation: .harness/ParsedText.fs:128
+-         String.Equals(value.Raw, expected, StringComparison.Ordinal)
++         String.Equals(value.Raw, expected, StringComparison.OrdinalIgnoreCase)
+FAIL prim.parsedtext-equals (equality is exact and ordinal by default)
+SELF-TEST: FAIL

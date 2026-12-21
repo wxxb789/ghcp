@@ -1,0 +1,5 @@
+commit: 9cacab7ab9b9284a463000d0a5aa49abc3bf7afe
+command: dotnet fsi build.fsx self-test --filter bypass.trust-guard/fail-allowlist-comment
+restored: .harness/analyzers/TrustRules.fs:585
+PASS bypass.trust-guard/fail-allowlist-comment (TRUST.allowlist-missing src/Ghcp/Features/UpstreamDispatch/UpstreamTrustAnchors.cs:0 allowlisted file contains no code reference to the allowlisted symbol)
+SELF-TEST: PASS (1 cases)

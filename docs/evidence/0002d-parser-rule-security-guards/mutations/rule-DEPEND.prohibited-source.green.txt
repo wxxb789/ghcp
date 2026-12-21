@@ -1,0 +1,5 @@
+commit: 728ffd14dd39bf4bf4148a3ac78c050573f9cd2f
+command: dotnet fsi build.fsx self-test --filter dependency-guard.fail-bound-using
+restored: .harness/analyzers/DependencyRules.fs:88
+PASS dependency-guard.fail-bound-using (src/Ghcp/ProhibitedImport.cs:1: DEPEND.prohibited-source)
+SELF-TEST: PASS (1 cases)

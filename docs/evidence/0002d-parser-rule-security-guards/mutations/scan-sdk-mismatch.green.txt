@@ -1,0 +1,5 @@
+commit: 728ffd14dd39bf4bf4148a3ac78c050573f9cd2f
+command: dotnet fsi build.fsx self-test --filter scan.sdk-mismatch
+restored: .harness/AnalyzerHost.fs:95
+PASS scan.sdk-mismatch (exact C#, Roslyn and FCS assembly paths and required SDK metadata)
+SELF-TEST: PASS (1 cases)

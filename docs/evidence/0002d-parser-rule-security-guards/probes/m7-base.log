@@ -1,0 +1,8 @@
+commit: a2763737eb3eae0fd5d37dea5a2f3daf9fe44102
+command: dotnet fsi build.fsx trust-guard
+environment: CI=false NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 GHCP_EVIDENCE_BASE=a2763737eb3eae0fd5d37dea5a2f3daf9fe44102 DOTNET_NOLOGO=1 DOTNET_CLI_WORKLOAD_UPDATE_NOTIFY_DISABLE=true
+overlay: replace callback assignment at src/Ghcp/Features/UpstreamDispatch/UpstreamTrustAnchors.cs:97 with comment plus _ = handler
+result: exit 0
+
+TRUST-GUARD: PASS
+  440 C# files

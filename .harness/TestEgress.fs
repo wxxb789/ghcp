@@ -240,16 +240,16 @@ module TestEgress =
 
         try
             let result =
-                Proc.runCapture
+                DotNet.runWithRestore
                     root
                     (canaryEnvironment directory denied)
-                    (Some(TimeSpan.FromMinutes 20.0))
-                    "dotnet"
+                    (TimeSpan.FromMinutes 20.0)
+                    CanaryProject
+                    "Release"
                     [ "test"
                       CanaryProject
                       "-c"
                       "Release"
-                      "-p:RestoreLockedMode=true"
                       "--"
                       "--treenode-filter"
                       filter className ]

@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "reconciliations": [
+    {
+      "rule": "TRUST.banned-store-access",
+      "path": "src/Ghcp/Features/Probe/Probe.cs",
+      "line": 5,
+      "newLine": 7
+    }
+  ]
+}

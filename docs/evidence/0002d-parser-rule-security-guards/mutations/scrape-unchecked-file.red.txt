@@ -1,0 +1,7 @@
+commit: 9cacab7ab9b9284a463000d0a5aa49abc3bf7afe
+command: dotnet fsi build.fsx self-test --filter scrape.unchecked-file
+mutation: .harness/analyzers/ScrapeRules.fs:118
+-               if file.Kind = "fs" && not (compiled.Contains(Path.GetFullPath file.FullPath)) then
++               if false && file.Kind = "fs" && not (compiled.Contains(Path.GetFullPath file.FullPath)) then
+FAIL scrape.unchecked-file ()
+SELF-TEST: FAIL

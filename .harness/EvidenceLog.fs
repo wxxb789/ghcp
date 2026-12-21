@@ -133,7 +133,8 @@ module EvidenceLog =
             let rest = line.Substring(prefix.Length)
             let name = durationSuffix.Replace(rest, "").TrimEnd()
             if String.IsNullOrWhiteSpace name then None else Some(prefix.TrimEnd(), name)
-    let private harnessResult = Regex(@"^(PASS|FAIL) ([A-Za-z0-9][A-Za-z0-9_.-]*)(?:[ \t].*)?$")
+    let private harnessCasePattern = @"[A-Za-z0-9][A-Za-z0-9_.-]*(?:/[A-Za-z0-9][A-Za-z0-9_.-]*)*"
+    let private harnessResult = Regex("^(PASS|FAIL) (" + harnessCasePattern + @")(?:[ \t].*)?$")
     let private parseHarnessResult (raw: string) : (string * string) option =
         let matched = harnessResult.Match(DotNet.stripAnsi raw)
         if matched.Success then Some(matched.Groups.[1].Value, matched.Groups.[2].Value) else None
@@ -270,9 +271,10 @@ module EvidenceLog =
     type Cite =
         { Raw: string; Harness: string option; NamespaceName: string option; ClassName: string option
           MethodName: string option; Args: string option; Display: string option; Valid: bool }
+    let private harnessCitePattern = "^harness:" + harnessCasePattern + "$"
     let parseCite (raw: string) : Cite =
         let text = stripTicks raw
-        if regex @"^harness:[A-Za-z0-9][A-Za-z0-9_.-]*$" text then
+        if regex harnessCitePattern text then
             { Raw = text; Harness = Some(text.Substring("harness:".Length)); NamespaceName = None; ClassName = None
               MethodName = None; Args = None; Display = None; Valid = true }
         else

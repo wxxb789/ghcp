@@ -1,0 +1,5 @@
+commit: 728ffd14dd39bf4bf4148a3ac78c050573f9cd2f
+command: CI=false NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 HTTP_PROXY=http://127.0.0.1:1 HTTPS_PROXY=http://127.0.0.1:1 ALL_PROXY=http://127.0.0.1:1 NO_PROXY='' dotnet fsi build.fsx self-test --filter lockfile-guard.fail-missing-lock --json .git-rule-mutation-result.json
+restored: .harness/LockfileGuard.fs:389
+PASS lockfile-guard.fail-missing-lock (LOCK.missing-lockfile)
+SELF-TEST: PASS (1 cases)

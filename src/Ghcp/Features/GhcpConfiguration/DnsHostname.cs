@@ -1,5 +1,5 @@
+using System.Buffers;
 using System.Net;
-using System.Text.RegularExpressions;
 
 namespace Ghcp.Features.GhcpConfiguration;
 
@@ -8,9 +8,12 @@ namespace Ghcp.Features.GhcpConfiguration;
 /// except that IDNA folding uses the ASCII-only fallback (delta routing-idna-ascii): a name
 /// with non-ASCII characters or a percent escape is invalid.
 /// </summary>
-public static partial class DnsHostname
+public static class DnsHostname
 {
     private const int MaximumLength = 253;
+
+    private static readonly SearchValues<char> LabelCharacters =
+        SearchValues.Create("abcdefghijklmnopqrstuvwxyz0123456789-");
 
     public static bool TryNormalize(string value, out string normalized, out string? error)
     {
@@ -80,7 +83,7 @@ public static partial class DnsHostname
     {
         string lastLabel = host[(host.LastIndexOf('.') + 1)..];
 
-        if (DigitsOnly().IsMatch(lastLabel) || HexNumber().IsMatch(lastLabel))
+        if (IsDigitsOnly(lastLabel) || IsHexNumber(lastLabel))
         {
             return true;
         }
@@ -92,7 +95,7 @@ public static partial class DnsHostname
     {
         foreach (string label in host.Split('.'))
         {
-            if (!Label().IsMatch(label))
+            if (!IsValidLabel(label))
             {
                 return false;
             }
@@ -103,12 +106,57 @@ public static partial class DnsHostname
 
     internal static string Quote(string value) => "\"" + value + "\"";
 
-    [GeneratedRegex(@"^[0-9]+\z", RegexOptions.CultureInvariant)]
-    private static partial Regex DigitsOnly();
+    internal static bool IsDigitsOnly(string value)
+    {
+        if (value.Length == 0)
+        {
+            return false;
+        }
 
-    [GeneratedRegex(@"^0[xX][0-9a-fA-F]*\z", RegexOptions.CultureInvariant)]
-    private static partial Regex HexNumber();
+        for (int i = 0; i < value.Length; i++)
+        {
+            if (!char.IsAsciiDigit(value[i]))
+            {
+                return false;
+            }
+        }
 
-    [GeneratedRegex(@"^(?!-)[a-z0-9-]{1,63}(?<!-)\z", RegexOptions.CultureInvariant)]
-    private static partial Regex Label();
+        return true;
+    }
+
+    internal static bool IsHexNumber(string value)
+    {
+        if (value.Length < 2 || value[0] != '0' || (value[1] != 'x' && value[1] != 'X'))
+        {
+            return false;
+        }
+
+        for (int i = 2; i < value.Length; i++)
+        {
+            if (!char.IsAsciiHexDigit(value[i]))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    internal static bool IsValidLabel(string value)
+    {
+        if (value.Length is < 1 or > 63 || value[0] == '-' || value[^1] == '-')
+        {
+            return false;
+        }
+
+        for (int i = 0; i < value.Length; i++)
+        {
+            if (!LabelCharacters.Contains(value[i]))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
 }

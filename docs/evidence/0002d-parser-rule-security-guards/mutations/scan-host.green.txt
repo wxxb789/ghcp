@@ -1,0 +1,5 @@
+commit: 728ffd14dd39bf4bf4148a3ac78c050573f9cd2f
+command: dotnet fsi build.fsx self-test --filter scan.host-missing-out
+restored: .harness/AnalyzerHost.fs:192
+PASS scan.host-missing-out (a successful exit without out.json)
+SELF-TEST: PASS (1 cases)

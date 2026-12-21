@@ -1,0 +1,7 @@
+commit: 728ffd14dd39bf4bf4148a3ac78c050573f9cd2f
+command: dotnet fsi build.fsx self-test --filter trust-guard.fail-target-typed-handler
+mutation: .harness/analyzers/TrustRules.fs:511
+-                             "TRUST.handler-factory-allowlist"
++                             "TRUST.handler-factory-allowlist-mutated"
+FAIL trust-guard.fail-target-typed-handler (expected src/Ghcp/Features/Probe/TrustOperations.cs:10: ["TRUST.handler-factory-allowlist"]; TRUST.handler-factory-allowlist-mutated src/Ghcp/Features/Probe/TrustOperations.cs:10 upstream handlers belong only in CopilotHttpClientSetup.cs (found SocketsHttpHandler))
+SELF-TEST: FAIL

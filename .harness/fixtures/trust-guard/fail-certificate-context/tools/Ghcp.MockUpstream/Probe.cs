@@ -1,3 +1,5 @@
+using System.Net.Security;
+
 namespace Ghcp.MockUpstream;
 
 public static class Probe

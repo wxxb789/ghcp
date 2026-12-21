@@ -1,0 +1,1 @@
+{"schema":1,"findings":[{"rule":"LOCK.feed","path":"nuget.config","line":3,"message":"packageSources must contain \u003Cclear/\u003E followed by exactly one nuget.org source"},{"rule":"LOCK.feed","path":"nuget.config","line":9,"message":"packageSourceMapping must name only the configured package source"}]}

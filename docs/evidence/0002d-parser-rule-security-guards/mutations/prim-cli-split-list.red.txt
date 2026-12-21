@@ -1,0 +1,7 @@
+commit: 9cacab7ab9b9284a463000d0a5aa49abc3bf7afe
+command: dotnet fsi build.fsx self-test --filter prim.cli-split-list
+mutation: .harness/Cli.fs:10
+-         text.Split([| ',' |], StringSplitOptions.RemoveEmptyEntries ||| StringSplitOptions.TrimEntries)
++         text.Split([| ';' |], StringSplitOptions.RemoveEmptyEntries ||| StringSplitOptions.TrimEntries)
+FAIL prim.cli-split-list (parsed option list: [", alpha, ,beta gamma,	delta ,"])
+SELF-TEST: FAIL

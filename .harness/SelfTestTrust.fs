@@ -48,14 +48,23 @@ module SelfTestTrust =
           "trust-guard", "fail-macos-persist-key", "TRUST.macos-key-storage"
           "trust-guard", "fail-macos-machine-key", "TRUST.macos-key-storage" ]
 
-    let lexerCases () : (string * bool * string) list =
+    let lexerCases () : (string * Lazy<bool * string>) list =
         let squash (value: string) : string =
-            String(value |> Seq.filter (fun character -> not (Char.IsWhiteSpace character)) |> Seq.toArray)
+            let chars =
+                System.Linq.Enumerable.ToArray(
+                    System.Linq.Enumerable.Where(
+                        value,
+                        System.Func<char, bool>(fun character -> not (Char.IsWhiteSpace character))
+                    )
+                )
 
-        let check (label: string) (source: string) (expected: string) : string * bool * string =
-            let actual = CSharpDeclarations.codeOnly source |> squash
-            let expected = squash expected
-            label, actual = expected, sprintf "expected '%s' got '%s'" expected actual
+            String(chars)
+
+        let check (label: string) (source: string) (expected: string) =
+            label, lazy (
+                let actual = CSharpDeclarations.codeOnly source |> squash
+                let expected = squash expected
+                actual = expected, sprintf "expected '%s' got '%s'" expected actual)
 
         [ check
               "lexer.interpolated-regular"

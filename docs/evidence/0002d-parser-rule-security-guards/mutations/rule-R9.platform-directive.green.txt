@@ -1,0 +1,5 @@
+commit: 728ffd14dd39bf4bf4148a3ac78c050573f9cd2f
+command: CI=false NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 DOTNET_PROCESSOR_COUNT=2 MSBUILDDISABLENODEREUSE=1 HTTP_PROXY=http://127.0.0.1:1 HTTPS_PROXY=http://127.0.0.1:1 ALL_PROXY=http://127.0.0.1:1 NO_PROXY='' dotnet fsi build.fsx self-test --filter platform-guard.fail-directive --json .git-rule-mutation-result.json
+restored: .harness/analyzers/PlatformRules.fs:14
+PASS platform-guard.fail-directive (R9.platform-directive, SCAN.inactive-code)
+SELF-TEST: PASS (1 cases)

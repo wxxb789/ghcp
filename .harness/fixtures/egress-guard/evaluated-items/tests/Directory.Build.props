@@ -1,0 +1,8 @@
+<Project>
+  <PropertyGroup>
+    <DetectorProject>..\Ghcp.TestEgress\Ghcp.TestEgress.csproj</DetectorProject>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(MSBuildProjectName)' != 'Ghcp.TestEgress'">
+    <PackageReference Include="TUnit" />
+  </ItemGroup>
+</Project>

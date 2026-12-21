@@ -1,5 +1,13 @@
 using Ghcp.Platform.Windows;
 
-namespace Ghcp.Features.Probe;
+namespace Ghcp.Platform.Windows
+{
+    public sealed class WinRtM365TokenBroker
+    {
+    }
+}
 
-internal sealed record Probe(WinRtM365TokenBroker Broker);
+namespace Ghcp.Features.Probe
+{
+    internal sealed record Probe(WinRtM365TokenBroker Broker);
+}

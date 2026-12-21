@@ -1,0 +1,5 @@
+commit: 9cacab7ab9b9284a463000d0a5aa49abc3bf7afe
+command: dotnet fsi build.fsx self-test --filter scrape.rule-doc
+restored: .harness/analyzers/ScrapeModel.fs:61
+PASS scrape.rule-doc (rule-doc)
+SELF-TEST: PASS (1 cases)

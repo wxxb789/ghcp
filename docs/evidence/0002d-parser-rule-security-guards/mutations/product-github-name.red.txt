@@ -1,0 +1,83 @@
+commit: 728ffd14dd39bf4bf4148a3ac78c050573f9cd2f
+command: CI=false NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1 TERM=dumb DOTNET_CLI_USE_MSBUILD_SERVER=0 MSBUILDDISABLENODEREUSE=1 UseSharedCompilation=false dotnet test --project tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-restore -- --treenode-filter "/*/Ghcp.CodecTests/GitHubTokenCodecTests/*" --output detailed --show-test-results all --progress off
+mutation: src/Ghcp/Features/GitHubTokenStore/GitHubAccountName.cs:50
+-         if (span.Length is < 1 or > 64 || !char.IsAsciiLetterOrDigit(span[0]))
++         if (span.Length is < 1 or > 63 || !char.IsAsciiLetterOrDigit(span[0]))
+Running tests from Q:\.tools\.temp\gpqeraiwfz\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NonCanonicalOrInvalidInputsAreRejected(Z2h1X0ZBS0V-fj8_MDAwMQ==, base64url alphabet) (103ms)
+  from Q:\.tools\.temp\gpqeraiwfz\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NonCanonicalOrInvalidInputsAreRejected(, empty) (93ms)
+  from Q:\.tools\.temp\gpqeraiwfz\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NonCanonicalOrInvalidInputsAreRejected(Z2h1X0ZBS0VfMDAwMQ, missing padding) (103ms)
+  from Q:\.tools\.temp\gpqeraiwfz\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NonCanonicalOrInvalidInputsAreRejected(IGdodV9GQUtFXzAwMDEg, decoded token has surrounding whitespace) (94ms)
+  from Q:\.tools\.temp\gpqeraiwfz\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NonCanonicalOrInvalidInputsAreRejected(Z2h1X0ZBS0VfMDAwMQ==
+, trailing whitespace) (0ms)
+  from Q:\.tools\.temp\gpqeraiwfz\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed CanonicalTokensRoundTrip(ghu_FAKE_0001, Z2h1X0ZBS0VfMDAwMcKF) (62ms)
+  from Q:\.tools\.temp\gpqeraiwfz\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed CanonicalTokensRoundTrip(ghu_FAKE~~??0001, Z2h1X0ZBS0V+fj8/MDAwMQ==) (24ms)
+  from Q:\.tools\.temp\gpqeraiwfz\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed CanonicalTokensRoundTrip(ghu_FAKE_0001, Z2h1X0ZBS0VfMDAwMQ==) (103ms)
+  from Q:\.tools\.temp\gpqeraiwfz\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NonCanonicalOrInvalidInputsAreRejected( Z2h1X0ZBS0VfMDAwMQ==, leading whitespace) (93ms)
+  from Q:\.tools\.temp\gpqeraiwfz\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed AccountNameValidationMatchesContract(m365, False) (7ms)
+  from Q:\.tools\.temp\gpqeraiwfz\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NonCanonicalOrInvalidInputsAreRejected(77u/Z2h1X0ZBS0VfMDAwMQ==, decoded token has leading U+FEFF BOM (trimmed by JS String·prototype·trim)) (0ms)
+  from Q:\.tools\.temp\gpqeraiwfz\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NonCanonicalOrInvalidInputsAreRejected(/w==, invalid UTF-8) (0ms)
+  from Q:\.tools\.temp\gpqeraiwfz\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed AccountNameValidationMatchesContract(default, True) (7ms)
+  from Q:\.tools\.temp\gpqeraiwfz\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed AccountNameValidationMatchesContract(work_1·dev-2, True) (8ms)
+  from Q:\.tools\.temp\gpqeraiwfz\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed AccountNameValidationMatchesContract(-bad, False) (7ms)
+  from Q:\.tools\.temp\gpqeraiwfz\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed AccountNameValidationMatchesContract(, False) (7ms)
+  from Q:\.tools\.temp\gpqeraiwfz\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed EncodeCanonicalTrimsEcmaScriptWhitespaceIncludingBomButNotNel (74ms)
+  from Q:\.tools\.temp\gpqeraiwfz\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed AccountNameValidationMatchesContract(bad name, False) (7ms)
+  from Q:\.tools\.temp\gpqeraiwfz\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NonCanonicalOrInvalidInputsAreRejected(Z2h1X0ZBS0VfMDAwMR==, extra/non-canonical padding bits) (103ms)
+  from Q:\.tools\.temp\gpqeraiwfz\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+failed AccountNamePatternMatchesRegexOracle (210ms)
+  [Test Failure] AssertionException: Expected to be equal to ""
+but found multiline string with differences starting at line 1:
+- 1: 
++ 1: GitHubAccountName.Pattern input "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa": actual False, expected True
++ 2: GitHubAccountName.Pattern input "0000000000000000000000000000000000000000000000000000000000000000": actual False, expected True
++ 3: GitHubAccountName.Pattern input "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-": actual False, expected True
+  ... and 3 more differences
+
+at Assert.That(string.Join('\n', mismatches)).IsEqualTo(string.Empty)
+  from Q:\.tools\.temp\gpqeraiwfz\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to ""
+  but found multiline string with differences starting at line 1:
+  - 1: 
+  + 1: GitHubAccountName.Pattern input "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa": actual False, expected True
+  + 2: GitHubAccountName.Pattern input "0000000000000000000000000000000000000000000000000000000000000000": actual False, expected True
+  + 3: GitHubAccountName.Pattern input "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-": actual False, expected True
+    ... and 3 more differences
+  
+  at Assert.That(string.Join('\n', mismatches)).IsEqualTo(string.Empty)
+    at Ghcp.CodecTests.RegexOracle.VerifyBoolAsync(String patternName, Func`2 validator, Func`3 expectedTransform) in Q:\.tools\.temp\gpqeraiwfz\tests\Ghcp.CodecTests\RegexOracle.cs:56
+    at Ghcp.CodecTests.GitHubTokenCodecTests.AccountNamePatternMatchesRegexOracle() in Q:\.tools\.temp\gpqeraiwfz\tests\Ghcp.CodecTests\GitHubTokenCodecTests.cs:72
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+passed Base64PatternAndDecoderMatchRegexOracle (59ms)
+  from Q:\.tools\.temp\gpqeraiwfz\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+Q:\.tools\.temp\gpqeraiwfz\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) failed with 1 error(s) [+20/x1/?0] (3s 889ms)
+Exit code: 2
+
+  In process file artifacts produced:
+    - Q:\.tools\.temp\gpqeraiwfz\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
+
+Test run summary: Failed!
+  total: 21
+  failed: 1
+  succeeded: 20
+  skipped: 0
+  duration: 5s 906ms
+Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes

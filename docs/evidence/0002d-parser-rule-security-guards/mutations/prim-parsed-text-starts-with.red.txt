@@ -1,0 +1,7 @@
+commit: 9cacab7ab9b9284a463000d0a5aa49abc3bf7afe
+command: dotnet fsi build.fsx self-test --filter prim.parsedtext-starts-with
+mutation: .harness/ParsedText.fs:140
+-         value.Raw.StartsWith(expected, StringComparison.Ordinal)
++         value.Raw.StartsWith(expected, StringComparison.OrdinalIgnoreCase)
+FAIL prim.parsedtext-starts-with (prefix must begin at the first character)
+SELF-TEST: FAIL

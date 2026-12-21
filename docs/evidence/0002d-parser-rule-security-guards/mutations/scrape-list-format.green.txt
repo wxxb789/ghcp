@@ -1,0 +1,5 @@
+commit: 9cacab7ab9b9284a463000d0a5aa49abc3bf7afe
+command: dotnet fsi build.fsx self-test --filter scrape.list-format
+restored: .harness/analyzers/ScrapeChecks.fs:112
+PASS scrape.list-format (unknown list and CRLF validity)
+SELF-TEST: PASS (1 cases)

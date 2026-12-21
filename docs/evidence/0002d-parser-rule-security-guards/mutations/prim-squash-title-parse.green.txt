@@ -1,0 +1,5 @@
+commit: 728ffd14dd39bf4bf4148a3ac78c050573f9cd2f
+command: DOTNET_PROCESSOR_COUNT=2 dotnet fsi build.fsx self-test --filter scrape.squash-title-exact-id --json artifacts/prim-mutation-cases.json
+restored: .harness/ParsedText.fs:262
+PASS scrape.squash-title-exact-id (wrong=None right=Some "0002d")
+SELF-TEST: PASS (1 cases)

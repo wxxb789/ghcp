@@ -1,0 +1,7 @@
+commit: 9cacab7ab9b9284a463000d0a5aa49abc3bf7afe
+command: dotnet fsi build.fsx self-test --filter scan.fixture-owner
+mutation: .harness/analyzers/FixtureCompilation.fs:29
+-                 String.Equals(file.Kind, "cs", System.StringComparison.Ordinal) && file.Owner.IsNone)
++                 String.Equals(file.Kind, "cs", System.StringComparison.Ordinal) && file.Owner.IsSome)
+FAIL scan.fixture-owner ()
+SELF-TEST: FAIL

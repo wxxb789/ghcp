@@ -1,0 +1,5 @@
+commit: 728ffd14dd39bf4bf4148a3ac78c050573f9cd2f
+command: dotnet fsi build.fsx self-test --filter cli.blank-filter
+restored: .harness/FilterOutcome.fs:17
+PASS cli.blank-filter (blank filters were rejected; selected self-tests preserved rule metadata without evaluating unrelated fixtures)
+SELF-TEST: PASS (1 cases)

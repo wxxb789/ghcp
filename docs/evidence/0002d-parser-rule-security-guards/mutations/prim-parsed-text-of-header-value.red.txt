@@ -1,0 +1,7 @@
+commit: 9cacab7ab9b9284a463000d0a5aa49abc3bf7afe
+command: dotnet fsi build.fsx self-test --filter prim.of-header-value
+mutation: .harness/ParsedText.fs:202
+-                 String.Join(", ", values)
++                 String.Join(";", values)
+FAIL prim.of-header-value (header values are joined in order; missing header is empty)
+SELF-TEST: FAIL

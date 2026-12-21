@@ -1,0 +1,235 @@
+namespace Ghcp.Harness
+
+open System
+open System.Collections.Generic
+open System.IO
+open System.Reflection
+open System.Text.Json
+open System.Xml
+open System.Xml.Linq
+open Microsoft.CodeAnalysis
+open Microsoft.CodeAnalysis.CSharp
+open Microsoft.CodeAnalysis.CSharp.Syntax
+
+module DependencyRules =
+
+    [<Literal>]
+    let private RuleId = "DEPEND.prohibited-source"
+
+    let private hasProhibitedSegments (segments: ParsedText list) =
+        let rec walk values =
+            match values with
+            | first :: (second :: third :: _ as tail) ->
+                (ParsedText.equals(first, RuleTable.microsoft, StringComparison.OrdinalIgnoreCase)
+                 && ParsedText.equals(second, RuleTable.identity, StringComparison.OrdinalIgnoreCase)
+                 && ParsedText.startsWith(third, RuleTable.client, StringComparison.OrdinalIgnoreCase))
+                || walk tail
+            | _ -> false
+
+        walk segments
+
+    let rec private nameSegments (node: SyntaxNode) tail =
+        match node with
+        | :? QualifiedNameSyntax as qualified -> nameSegments qualified.Left (nameSegments qualified.Right tail)
+        | :? MemberAccessExpressionSyntax as access -> nameSegments access.Expression (nameSegments access.Name tail)
+        | :? AliasQualifiedNameSyntax as alias -> nameSegments alias.Name tail
+        | :? SimpleNameSyntax as simple -> ParsedText.ofSyntaxValueText simple.Identifier :: tail
+        | _ -> []
+
+    let rec private symbolNamespaceSegments (symbol: ISymbol) =
+        let rec collect (namespaceSymbol: INamespaceSymbol) tail =
+            if isNull namespaceSymbol || namespaceSymbol.IsGlobalNamespace then
+                tail
+            else
+                collect namespaceSymbol.ContainingNamespace (ParsedText.ofSyntaxValueText(namespaceSymbol :> ISymbol) :: tail)
+
+        match symbol with
+        | null -> []
+        | :? IAliasSymbol as alias -> symbolNamespaceSegments alias.Target
+        | :? INamespaceSymbol as namespaceSymbol -> collect namespaceSymbol []
+        | _ -> collect symbol.ContainingNamespace []
+
+    let rec private referencesProhibitedNamespace (model: SemanticModel) (node: SyntaxNode) =
+        let info = model.GetSymbolInfo(node)
+        let isProhibited symbol = hasProhibitedSegments (symbolNamespaceSegments symbol)
+
+        if isProhibited info.Symbol || (info.CandidateSymbols |> Seq.exists isProhibited) then
+            true
+        else
+            match node with
+            | :? IdentifierNameSyntax as identifier -> isProhibited (model.GetAliasInfo(identifier))
+            | :? MemberAccessExpressionSyntax as access -> referencesProhibitedNamespace model access.Expression
+            | _ -> false
+
+    let private textSegments (text: ParsedText) = ParsedText.tokens(text, RuleTable.dot)
+
+    let private hasProhibitedPath item =
+        // Project paths can use either separator regardless of the scanner's OS.
+        ParsedText.tokens(item, RuleTable.forwardSlash)
+        |> List.exists (fun segment ->
+            ParsedText.tokens(segment, RuleTable.backslash)
+            |> List.exists (textSegments >> hasProhibitedSegments))
+
+    let private hasProhibitedNamespace (compilation: Compilation) =
+        let rec contains (ns: INamespaceSymbol) =
+            hasProhibitedSegments (symbolNamespaceSegments ns)
+            || (ns.GetNamespaceMembers() |> Seq.exists contains)
+
+        // Include every referenced assembly, even a reference with only an extern alias. The
+        // merged global namespace by itself would not prove that semantic lookup is unnecessary.
+        contains compilation.Assembly.GlobalNamespace
+        || (compilation.SourceModule.ReferencedAssemblySymbols |> Seq.exists (fun assembly -> contains assembly.GlobalNamespace))
+
+    let private checkCSharp checkBoundReferences (source: ScanSource) (findings: ResizeArray<RuleFinding>) =
+        let root = source.Tree.GetRoot()
+        let model = source.SemanticModel
+
+        let report line message =
+            findings.Add { Rule = RuleId; Path = source.File.RelativePath; Line = line; Message = message }
+
+        let checkReference (node: SyntaxNode) name kind =
+            if hasProhibitedSegments (nameSegments name []) || (checkBoundReferences && referencesProhibitedNamespace model name) then
+                report (RuleLocation.lineOfNode node) (sprintf "prohibited Microsoft.Identity.Client* %s" kind)
+
+        for node in root.DescendantNodes() do
+            match node with
+            | :? UsingDirectiveSyntax as directive when not (isNull directive.Name) ->
+                checkReference directive directive.Name "using directive"
+            | :? BaseNamespaceDeclarationSyntax as declaration ->
+                if checkBoundReferences && hasProhibitedSegments (symbolNamespaceSegments (model.GetDeclaredSymbol declaration)) then
+                    report (RuleLocation.lineOfNode declaration) "prohibited Microsoft.Identity.Client* namespace"
+            | :? NameSyntax
+            | :? MemberAccessExpressionSyntax
+            | :? MemberBindingExpressionSyntax ->
+                match node.Parent with
+                | :? QualifiedNameSyntax
+                | :? AliasQualifiedNameSyntax
+                | :? MemberAccessExpressionSyntax
+                | :? MemberBindingExpressionSyntax
+                | :? UsingDirectiveSyntax
+                | :? BaseNamespaceDeclarationSyntax -> ()
+                | _ -> checkReference node node "reference"
+            | _ -> ()
+
+        for token in root.DescendantTokens() do
+            if RuleOperations.isStringToken token then
+                let segments = textSegments (ParsedText.ofSyntaxValueText token)
+
+                if hasProhibitedSegments segments then
+                    report (RuleLocation.lineOfToken token) "prohibited Microsoft.Identity.Client* literal"
+
+    let private checkXml (file: FilePlan) (findings: ResizeArray<RuleFinding>) =
+        if File.Exists file.FullPath then
+            let document = XDocument.Load(file.FullPath, LoadOptions.SetLineInfo)
+
+            let hasProhibitedReferenceIdentity (node: XObject) =
+                match node with
+                | :? XAttribute as attribute
+                    when String.Equals(attribute.Name.LocalName, "Include", StringComparison.OrdinalIgnoreCase)
+                         && String.Equals(attribute.Parent.Name.LocalName, "Reference", StringComparison.OrdinalIgnoreCase) ->
+                    try
+                        let identity = AssemblyName(attribute.Value)
+                        ParsedText.startsWith(identity, RuleTable.identityClientAssembly, StringComparison.OrdinalIgnoreCase)
+                    with
+                    | :? ArgumentException
+                    | :? FileLoadException -> false
+                | _ -> false
+
+            let checkValue (node: XObject) =
+                if hasProhibitedReferenceIdentity node
+                   || (ParsedText.tokens(ParsedText.ofXmlValue node, MsBuildItemSeparators)
+                       |> List.exists hasProhibitedPath) then
+                    let line =
+                        match box node with
+                        | :? IXmlLineInfo as info when info.HasLineInfo() -> info.LineNumber
+                        | _ -> 0
+
+                    findings.Add
+                        { Rule = RuleId
+                          Path = file.RelativePath
+                          Line = line
+                          Message = "prohibited Microsoft.Identity.Client* XML value" }
+
+            for element in document.Descendants() do
+                for attribute in element.Attributes() do
+                    checkValue attribute
+
+                if not element.HasElements then
+                    checkValue element
+
+    let private checkResolvedReferences (set: CompilationSet) (plan: ScanPlan) (findings: ResizeArray<RuleFinding>) =
+        let report path message = findings.Add { Rule = RuleId; Path = path; Line = 0; Message = message }
+        let resolvedPaths = Dictionary<string, string list>(StringComparer.Ordinal)
+        let inspected = HashSet<CSharpCompilation>()
+        for project in plan.Projects do
+            let json = project.Properties.["GhcpResolvedReferencePaths"].GetString()
+            let paths =
+                match resolvedPaths.TryGetValue json with
+                | true, cached -> cached
+                | _ ->
+                    use document = JsonDocument.Parse json
+                    let value =
+                        [ for item in document.RootElement.EnumerateArray() do
+                              if hasProhibitedPath (ParsedText.ofJsonString item) then yield item.GetString() ]
+                    resolvedPaths.Add(json, value)
+                    value
+            for path in paths do report project.RelativePath (sprintf "prohibited resolved reference path '%s'" path)
+
+        for project, compilation, _ in set.Projects do
+            if inspected.Add compilation then
+                for reference in compilation.References do
+                    match compilation.GetAssemblyOrModuleSymbol reference with
+                    | :? IAssemblySymbol as assembly
+                        when ParsedText.startsWith(ParsedText.ofSyntaxValueText(assembly :> ISymbol), RuleTable.identityClientAssembly, StringComparison.OrdinalIgnoreCase) ->
+                        report project.RelativePath (sprintf "prohibited reference assembly identity '%s'" assembly.Identity.Name)
+                    | _ -> ()
+
+    let private checkLock (file: FilePlan) (findings: ResizeArray<RuleFinding>) =
+        if File.Exists file.FullPath then
+            use stream = File.OpenRead file.FullPath
+            use document = JsonDocument.Parse stream
+
+            let rec walk (element: JsonElement) =
+                match element.ValueKind with
+                | JsonValueKind.Object ->
+                    for property in element.EnumerateObject() do
+                        let segments = textSegments (ParsedText.ofJsonString property)
+
+                        if hasProhibitedSegments segments then
+                            findings.Add
+                                { Rule = RuleId
+                                  Path = file.RelativePath
+                                  Line = 0
+                                  Message = sprintf "prohibited lock id '%s'" property.Name }
+
+                        walk property.Value
+                | JsonValueKind.Array ->
+                    for item in element.EnumerateArray() do
+                        walk item
+                | _ -> ()
+
+            walk document.RootElement
+
+    let run (set: CompilationSet) (plan: ScanPlan) : RuleFinding list =
+        let findings = ResizeArray<RuleFinding>()
+        let usesProhibitedNamespace = Dictionary<CSharpCompilation, bool>()
+        checkResolvedReferences set plan findings
+
+        for source in set.Sources do
+            if source.File.Kind = "cs" then
+                let checkBoundReferences =
+                    match usesProhibitedNamespace.TryGetValue source.Compilation with
+                    | true, value -> value
+                    | false, _ ->
+                        let value = hasProhibitedNamespace source.Compilation
+                        usesProhibitedNamespace.Add(source.Compilation, value)
+                        value
+                checkCSharp checkBoundReferences source findings
+
+        for file in plan.Files do
+            if file.Kind = "xml" then
+                checkXml file findings
+            elif file.Kind = "lock" then
+                checkLock file findings
+
+        findings |> Seq.sortBy (fun finding -> finding.Path, finding.Line, finding.Rule) |> Seq.toList

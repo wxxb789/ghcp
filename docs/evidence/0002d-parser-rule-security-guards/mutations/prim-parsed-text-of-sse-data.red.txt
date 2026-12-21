@@ -1,0 +1,7 @@
+commit: 9cacab7ab9b9284a463000d0a5aa49abc3bf7afe
+command: dotnet fsi build.fsx self-test --filter prim.of-sse-data
+mutation: .harness/ParsedText.fs:195
+-     let ofSseData (item: SseItem<string>) : ParsedText = ParsedText item.Data
++     let ofSseData (item: SseItem<string>) : ParsedText = ParsedText ""
+FAIL prim.of-sse-data (SSE producer keeps data lines, not the event name)
+SELF-TEST: FAIL

@@ -1,0 +1,5 @@
+commit: 728ffd14dd39bf4bf4148a3ac78c050573f9cd2f
+command: dotnet fsi build.fsx self-test --filter trust-guard.fail-snapshot-machine-key
+restored: .harness/analyzers/TrustRules.fs:270
+PASS trust-guard.fail-snapshot-machine-key (tests/Ghcp.HostTests/Platform/TrustStoreSnapshot.cs:25: TRUST.macos-key-storage)
+SELF-TEST: PASS (1 cases)

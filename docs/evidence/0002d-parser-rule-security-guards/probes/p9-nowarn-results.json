@@ -1,0 +1,963 @@
+{
+  "schema": 1,
+  "probe": "P9: evaluated NoWarn",
+  "commit": "728ffd14dd39bf4bf4148a3ac78c050573f9cd2f",
+  "hostRid": "win-x64",
+  "sdk": "11.0.101",
+  "configuration": "Release",
+  "scope": "MSBuild evaluation and dotnet restore only for every RID; no native compiler or published executable ran in this matrix.",
+  "targets": [
+    "win-x64",
+    "linux-x64",
+    "osx-arm64"
+  ],
+  "environmentCapture": "p9-environment.log",
+  "offlineRestore": {
+    "NuGetConfig": "<configuration>\n  <packageSources><clear /><add key=\"offline-empty\" value=\"empty\" /></packageSources>\n  <fallbackPackageFolders><clear /></fallbackPackageFolders>\n</configuration>\n",
+    "cache": "C:\\Users\\lhan\\.nuget\\packages",
+    "sources": "Only the empty local source and SDK-injected local library packs were used; no remote feed."
+  },
+  "sdkInjection": {
+    "package": "Microsoft.NET.ILLink.Tasks",
+    "version": "11.0.1",
+    "file": "build/Microsoft.NET.ILLink.targets",
+    "propertyGroupCondition": "'$(_TrimmerShowRedundantSuppressions)' != 'true' And '$(PublishTrimmed)' == 'true'",
+    "noWarnValue": "$(NoWarn);IL2121",
+    "sha256": "4a62e8a4fc04839aedba51146d21e9bee0edcb8079bd85b75d40160cd8e7c601"
+  },
+  "shapes": {
+    "aot-net11": {
+      "syntheticProjectXml": "<Project Sdk=\"Microsoft.NET.Sdk\">\n  <PropertyGroup>\n    <OutputType>Exe</OutputType>\n    <TargetFramework>net11.0</TargetFramework>\n    <PublishAot>true</PublishAot>\n  </PropertyGroup>\n</Project>\n",
+      "representativeCommittedProjects": [
+        "src/Ghcp/Ghcp.csproj",
+        "tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj",
+        "tests/Ghcp.TestEgress.Canary/Ghcp.TestEgress.Canary.csproj",
+        "tools/Ghcp.LoadClient/Ghcp.LoadClient.csproj",
+        "tools/Ghcp.MockUpstream/Ghcp.MockUpstream.csproj"
+      ]
+    },
+    "default-net11": {
+      "syntheticProjectXml": "<Project Sdk=\"Microsoft.NET.Sdk\">\n  <PropertyGroup>\n    <OutputType>Exe</OutputType>\n    <TargetFramework>net11.0</TargetFramework>\n  </PropertyGroup>\n</Project>\n",
+      "representativeCommittedProjects": [
+        ".harness/analyzers/Ghcp.HarnessAnalyzers.fsproj",
+        "tests/Ghcp.HostTests/Ghcp.HostTests.csproj",
+        "tests/Ghcp.TestEgress/Ghcp.TestEgress.csproj"
+      ]
+    },
+    "default-net10": {
+      "syntheticProjectXml": "<Project Sdk=\"Microsoft.NET.Sdk\">\n  <PropertyGroup>\n    <OutputType>Exe</OutputType>\n    <TargetFramework>net10.0</TargetFramework>\n  </PropertyGroup>\n</Project>\n",
+      "representativeCommittedProjects": [
+        ".harness/Ghcp.Harness.fsproj"
+      ],
+      "supplementalProjectXml": "<Project Sdk=\"Microsoft.NET.Sdk\">\n  <PropertyGroup>\n    <OutputType>Exe</OutputType>\n    <TargetFramework>net10.0</TargetFramework>\n    <UseAppHost>false</UseAppHost>\n  </PropertyGroup>\n</Project>\n"
+    },
+    "non-aot-net10": {
+      "syntheticProjectXml": "<Project Sdk=\"Microsoft.NET.Sdk\">\n  <PropertyGroup>\n    <OutputType>Exe</OutputType>\n    <TargetFramework>net10.0</TargetFramework>\n    <PublishAot>false</PublishAot>\n  </PropertyGroup>\n</Project>\n",
+      "representativeCommittedProjects": [
+        "bench/Ghcp.Benchmarks/Ghcp.Benchmarks.csproj"
+      ],
+      "supplementalProjectXml": "<Project Sdk=\"Microsoft.NET.Sdk\">\n  <PropertyGroup>\n    <OutputType>Exe</OutputType>\n    <TargetFramework>net10.0</TargetFramework>\n    <UseAppHost>false</UseAppHost>\n    <PublishAot>false</PublishAot>\n  </PropertyGroup>\n</Project>\n"
+    },
+    "trim-only-net11": {
+      "syntheticProjectXml": "<Project Sdk=\"Microsoft.NET.Sdk\">\n  <PropertyGroup>\n    <OutputType>Exe</OutputType>\n    <TargetFramework>net11.0</TargetFramework>\n    <PublishTrimmed>true</PublishTrimmed>\n  </PropertyGroup>\n</Project>\n",
+      "representativeCommittedProjects": []
+    }
+  },
+  "defaultCells": [
+    {
+      "shape": "aot-net11",
+      "rid": "win-x64",
+      "log": "p9-nowarn-win-x64.log",
+      "exit": {
+        "unrestored": 0,
+        "restore": 0,
+        "afterRestore": 0,
+        "importToggle": 0
+      },
+      "before": {
+        "NoWarn": "1701;1702",
+        "WarningsNotAsErrors": "",
+        "SuppressTrimAnalysisWarnings": "",
+        "IlcTreatWarningsAsErrors": "",
+        "PublishAot": "true",
+        "PublishTrimmed": "true",
+        "_TrimmerShowRedundantSuppressions": ""
+      },
+      "after": {
+        "NoWarn": "1701;1702;IL2121",
+        "WarningsNotAsErrors": "",
+        "SuppressTrimAnalysisWarnings": "false",
+        "IlcTreatWarningsAsErrors": "false",
+        "PublishAot": "true",
+        "PublishTrimmed": "true",
+        "_TrimmerShowRedundantSuppressions": ""
+      },
+      "withoutSdkAppend": {
+        "NoWarn": "1701;1702",
+        "WarningsNotAsErrors": "",
+        "SuppressTrimAnalysisWarnings": "false",
+        "IlcTreatWarningsAsErrors": "false",
+        "PublishAot": "true",
+        "PublishTrimmed": "true",
+        "_TrimmerShowRedundantSuppressions": "true"
+      },
+      "assetTargets": [
+        "net11.0",
+        "net11.0/win-x64"
+      ],
+      "assetToolPacks": [
+        "Microsoft.DotNet.ILCompiler/11.0.1",
+        "Microsoft.NET.ILLink.Tasks/11.0.1",
+        "runtime.win-x64.Microsoft.DotNet.ILCompiler/11.0.1"
+      ],
+      "restoreSuccess": true,
+      "sdkInjectedNoWarn": [
+        "IL2121"
+      ],
+      "appendAttribution": true,
+      "expectationMatched": true
+    },
+    {
+      "shape": "default-net11",
+      "rid": "win-x64",
+      "log": "p9-nowarn-win-x64.log",
+      "exit": {
+        "unrestored": 0,
+        "restore": 0,
+        "afterRestore": 0
+      },
+      "before": {
+        "NoWarn": "1701;1702",
+        "WarningsNotAsErrors": "",
+        "SuppressTrimAnalysisWarnings": "",
+        "IlcTreatWarningsAsErrors": "",
+        "PublishAot": "",
+        "PublishTrimmed": "",
+        "_TrimmerShowRedundantSuppressions": ""
+      },
+      "after": {
+        "NoWarn": "1701;1702",
+        "WarningsNotAsErrors": "",
+        "SuppressTrimAnalysisWarnings": "",
+        "IlcTreatWarningsAsErrors": "",
+        "PublishAot": "",
+        "PublishTrimmed": "",
+        "_TrimmerShowRedundantSuppressions": ""
+      },
+      "assetTargets": [
+        "net11.0",
+        "net11.0/win-x64"
+      ],
+      "assetToolPacks": [],
+      "restoreSuccess": true,
+      "sdkInjectedNoWarn": [],
+      "appendAttribution": null,
+      "expectationMatched": true
+    },
+    {
+      "shape": "default-net10",
+      "rid": "win-x64",
+      "log": "p9-nowarn-win-x64.log",
+      "exit": {
+        "unrestored": 0,
+        "restore": 0,
+        "afterRestore": 0
+      },
+      "before": {
+        "NoWarn": "1701;1702",
+        "WarningsNotAsErrors": "",
+        "SuppressTrimAnalysisWarnings": "",
+        "IlcTreatWarningsAsErrors": "",
+        "PublishAot": "",
+        "PublishTrimmed": "",
+        "_TrimmerShowRedundantSuppressions": ""
+      },
+      "after": {
+        "NoWarn": "1701;1702",
+        "WarningsNotAsErrors": "",
+        "SuppressTrimAnalysisWarnings": "",
+        "IlcTreatWarningsAsErrors": "",
+        "PublishAot": "",
+        "PublishTrimmed": "",
+        "_TrimmerShowRedundantSuppressions": ""
+      },
+      "assetTargets": [
+        "net10.0",
+        "net10.0/win-x64"
+      ],
+      "assetToolPacks": [],
+      "restoreSuccess": true,
+      "sdkInjectedNoWarn": [],
+      "appendAttribution": null,
+      "expectationMatched": true
+    },
+    {
+      "shape": "non-aot-net10",
+      "rid": "win-x64",
+      "log": "p9-nowarn-win-x64.log",
+      "exit": {
+        "unrestored": 0,
+        "restore": 0,
+        "afterRestore": 0
+      },
+      "before": {
+        "NoWarn": "1701;1702",
+        "WarningsNotAsErrors": "",
+        "SuppressTrimAnalysisWarnings": "",
+        "IlcTreatWarningsAsErrors": "",
+        "PublishAot": "false",
+        "PublishTrimmed": "",
+        "_TrimmerShowRedundantSuppressions": ""
+      },
+      "after": {
+        "NoWarn": "1701;1702",
+        "WarningsNotAsErrors": "",
+        "SuppressTrimAnalysisWarnings": "",
+        "IlcTreatWarningsAsErrors": "",
+        "PublishAot": "false",
+        "PublishTrimmed": "",
+        "_TrimmerShowRedundantSuppressions": ""
+      },
+      "assetTargets": [
+        "net10.0",
+        "net10.0/win-x64"
+      ],
+      "assetToolPacks": [],
+      "restoreSuccess": true,
+      "sdkInjectedNoWarn": [],
+      "appendAttribution": null,
+      "expectationMatched": true
+    },
+    {
+      "shape": "trim-only-net11",
+      "rid": "win-x64",
+      "log": "p9-nowarn-win-x64.log",
+      "exit": {
+        "unrestored": 0,
+        "restore": 0,
+        "afterRestore": 0,
+        "importToggle": 0
+      },
+      "before": {
+        "NoWarn": "1701;1702",
+        "WarningsNotAsErrors": "",
+        "SuppressTrimAnalysisWarnings": "",
+        "IlcTreatWarningsAsErrors": "",
+        "PublishAot": "",
+        "PublishTrimmed": "true",
+        "_TrimmerShowRedundantSuppressions": ""
+      },
+      "after": {
+        "NoWarn": "1701;1702;IL2121",
+        "WarningsNotAsErrors": "",
+        "SuppressTrimAnalysisWarnings": "false",
+        "IlcTreatWarningsAsErrors": "",
+        "PublishAot": "",
+        "PublishTrimmed": "true",
+        "_TrimmerShowRedundantSuppressions": ""
+      },
+      "withoutSdkAppend": {
+        "NoWarn": "1701;1702",
+        "WarningsNotAsErrors": "",
+        "SuppressTrimAnalysisWarnings": "false",
+        "IlcTreatWarningsAsErrors": "",
+        "PublishAot": "",
+        "PublishTrimmed": "true",
+        "_TrimmerShowRedundantSuppressions": "true"
+      },
+      "assetTargets": [
+        "net11.0",
+        "net11.0/win-x64"
+      ],
+      "assetToolPacks": [
+        "Microsoft.NET.ILLink.Tasks/11.0.1"
+      ],
+      "restoreSuccess": true,
+      "sdkInjectedNoWarn": [
+        "IL2121"
+      ],
+      "appendAttribution": true,
+      "expectationMatched": true
+    },
+    {
+      "shape": "aot-net11",
+      "rid": "linux-x64",
+      "log": "p9-nowarn-linux-x64.log",
+      "exit": {
+        "unrestored": 0,
+        "restore": 0,
+        "afterRestore": 0,
+        "importToggle": 0
+      },
+      "before": {
+        "NoWarn": "1701;1702",
+        "WarningsNotAsErrors": "",
+        "SuppressTrimAnalysisWarnings": "",
+        "IlcTreatWarningsAsErrors": "",
+        "PublishAot": "true",
+        "PublishTrimmed": "true",
+        "_TrimmerShowRedundantSuppressions": ""
+      },
+      "after": {
+        "NoWarn": "1701;1702;IL2121",
+        "WarningsNotAsErrors": "",
+        "SuppressTrimAnalysisWarnings": "false",
+        "IlcTreatWarningsAsErrors": "false",
+        "PublishAot": "true",
+        "PublishTrimmed": "true",
+        "_TrimmerShowRedundantSuppressions": ""
+      },
+      "withoutSdkAppend": {
+        "NoWarn": "1701;1702",
+        "WarningsNotAsErrors": "",
+        "SuppressTrimAnalysisWarnings": "false",
+        "IlcTreatWarningsAsErrors": "false",
+        "PublishAot": "true",
+        "PublishTrimmed": "true",
+        "_TrimmerShowRedundantSuppressions": "true"
+      },
+      "assetTargets": [
+        "net11.0",
+        "net11.0/linux-x64"
+      ],
+      "assetToolPacks": [
+        "Microsoft.DotNet.ILCompiler/11.0.1",
+        "Microsoft.NET.ILLink.Tasks/11.0.1",
+        "runtime.linux-x64.Microsoft.DotNet.ILCompiler/11.0.1"
+      ],
+      "restoreSuccess": true,
+      "sdkInjectedNoWarn": [
+        "IL2121"
+      ],
+      "appendAttribution": true,
+      "expectationMatched": true
+    },
+    {
+      "shape": "default-net11",
+      "rid": "linux-x64",
+      "log": "p9-nowarn-linux-x64.log",
+      "exit": {
+        "unrestored": 0,
+        "restore": 0,
+        "afterRestore": 0
+      },
+      "before": {
+        "NoWarn": "1701;1702",
+        "WarningsNotAsErrors": "",
+        "SuppressTrimAnalysisWarnings": "",
+        "IlcTreatWarningsAsErrors": "",
+        "PublishAot": "",
+        "PublishTrimmed": "",
+        "_TrimmerShowRedundantSuppressions": ""
+      },
+      "after": {
+        "NoWarn": "1701;1702",
+        "WarningsNotAsErrors": "",
+        "SuppressTrimAnalysisWarnings": "",
+        "IlcTreatWarningsAsErrors": "",
+        "PublishAot": "",
+        "PublishTrimmed": "",
+        "_TrimmerShowRedundantSuppressions": ""
+      },
+      "assetTargets": [
+        "net11.0",
+        "net11.0/linux-x64"
+      ],
+      "assetToolPacks": [],
+      "restoreSuccess": true,
+      "sdkInjectedNoWarn": [],
+      "appendAttribution": null,
+      "expectationMatched": true
+    },
+    {
+      "shape": "default-net10",
+      "rid": "linux-x64",
+      "log": "p9-nowarn-linux-x64.log",
+      "exit": {
+        "unrestored": 0,
+        "restore": 1,
+        "afterRestore": 0
+      },
+      "before": {
+        "NoWarn": "1701;1702",
+        "WarningsNotAsErrors": "",
+        "SuppressTrimAnalysisWarnings": "",
+        "IlcTreatWarningsAsErrors": "",
+        "PublishAot": "",
+        "PublishTrimmed": "",
+        "_TrimmerShowRedundantSuppressions": ""
+      },
+      "after": {
+        "NoWarn": "1701;1702",
+        "WarningsNotAsErrors": "",
+        "SuppressTrimAnalysisWarnings": "",
+        "IlcTreatWarningsAsErrors": "",
+        "PublishAot": "",
+        "PublishTrimmed": "",
+        "_TrimmerShowRedundantSuppressions": ""
+      },
+      "assetTargets": [
+        "net10.0",
+        "net10.0/linux-x64"
+      ],
+      "assetToolPacks": [],
+      "restoreSuccess": false,
+      "failureDiagnostics": [
+        "Q:\\.tools\\.temp\\g2-kgagukow\\default-net10-linux-x64\\Probe.csproj : error NU1101: Unable to find package Microsoft.NETCore.App.Host.linux-x64. No packages exist with this id in source(s): C:\\Program Files\\dotnet\\library-packs, offline-empty"
+      ],
+      "note": "The post-failure evaluation and generated assets file do not constitute a successful restore."
+    },
+    {
+      "shape": "non-aot-net10",
+      "rid": "linux-x64",
+      "log": "p9-nowarn-linux-x64.log",
+      "exit": {
+        "unrestored": 0,
+        "restore": 1,
+        "afterRestore": 0
+      },
+      "before": {
+        "NoWarn": "1701;1702",
+        "WarningsNotAsErrors": "",
+        "SuppressTrimAnalysisWarnings": "",
+        "IlcTreatWarningsAsErrors": "",
+        "PublishAot": "false",
+        "PublishTrimmed": "",
+        "_TrimmerShowRedundantSuppressions": ""
+      },
+      "after": {
+        "NoWarn": "1701;1702",
+        "WarningsNotAsErrors": "",
+        "SuppressTrimAnalysisWarnings": "",
+        "IlcTreatWarningsAsErrors": "",
+        "PublishAot": "false",
+        "PublishTrimmed": "",
+        "_TrimmerShowRedundantSuppressions": ""
+      },
+      "assetTargets": [
+        "net10.0",
+        "net10.0/linux-x64"
+      ],
+      "assetToolPacks": [],
+      "restoreSuccess": false,
+      "failureDiagnostics": [
+        "Q:\\.tools\\.temp\\g2-kgagukow\\non-aot-net10-linux-x64\\Probe.csproj : error NU1101: Unable to find package Microsoft.NETCore.App.Host.linux-x64. No packages exist with this id in source(s): C:\\Program Files\\dotnet\\library-packs, offline-empty"
+      ],
+      "note": "The post-failure evaluation and generated assets file do not constitute a successful restore."
+    },
+    {
+      "shape": "trim-only-net11",
+      "rid": "linux-x64",
+      "log": "p9-nowarn-linux-x64.log",
+      "exit": {
+        "unrestored": 0,
+        "restore": 0,
+        "afterRestore": 0,
+        "importToggle": 0
+      },
+      "before": {
+        "NoWarn": "1701;1702",
+        "WarningsNotAsErrors": "",
+        "SuppressTrimAnalysisWarnings": "",
+        "IlcTreatWarningsAsErrors": "",
+        "PublishAot": "",
+        "PublishTrimmed": "true",
+        "_TrimmerShowRedundantSuppressions": ""
+      },
+      "after": {
+        "NoWarn": "1701;1702;IL2121",
+        "WarningsNotAsErrors": "",
+        "SuppressTrimAnalysisWarnings": "false",
+        "IlcTreatWarningsAsErrors": "",
+        "PublishAot": "",
+        "PublishTrimmed": "true",
+        "_TrimmerShowRedundantSuppressions": ""
+      },
+      "withoutSdkAppend": {
+        "NoWarn": "1701;1702",
+        "WarningsNotAsErrors": "",
+        "SuppressTrimAnalysisWarnings": "false",
+        "IlcTreatWarningsAsErrors": "",
+        "PublishAot": "",
+        "PublishTrimmed": "true",
+        "_TrimmerShowRedundantSuppressions": "true"
+      },
+      "assetTargets": [
+        "net11.0",
+        "net11.0/linux-x64"
+      ],
+      "assetToolPacks": [
+        "Microsoft.NET.ILLink.Tasks/11.0.1"
+      ],
+      "restoreSuccess": true,
+      "sdkInjectedNoWarn": [
+        "IL2121"
+      ],
+      "appendAttribution": true,
+      "expectationMatched": true
+    },
+    {
+      "shape": "aot-net11",
+      "rid": "osx-arm64",
+      "log": "p9-nowarn-osx-arm64.log",
+      "exit": {
+        "unrestored": 0,
+        "restore": 0,
+        "afterRestore": 0,
+        "importToggle": 0
+      },
+      "before": {
+        "NoWarn": "1701;1702",
+        "WarningsNotAsErrors": "",
+        "SuppressTrimAnalysisWarnings": "",
+        "IlcTreatWarningsAsErrors": "",
+        "PublishAot": "true",
+        "PublishTrimmed": "true",
+        "_TrimmerShowRedundantSuppressions": ""
+      },
+      "after": {
+        "NoWarn": "1701;1702;IL2121",
+        "WarningsNotAsErrors": "",
+        "SuppressTrimAnalysisWarnings": "false",
+        "IlcTreatWarningsAsErrors": "false",
+        "PublishAot": "true",
+        "PublishTrimmed": "true",
+        "_TrimmerShowRedundantSuppressions": ""
+      },
+      "withoutSdkAppend": {
+        "NoWarn": "1701;1702",
+        "WarningsNotAsErrors": "",
+        "SuppressTrimAnalysisWarnings": "false",
+        "IlcTreatWarningsAsErrors": "false",
+        "PublishAot": "true",
+        "PublishTrimmed": "true",
+        "_TrimmerShowRedundantSuppressions": "true"
+      },
+      "assetTargets": [
+        "net11.0",
+        "net11.0/osx-arm64"
+      ],
+      "assetToolPacks": [
+        "Microsoft.DotNet.ILCompiler/11.0.1",
+        "Microsoft.NET.ILLink.Tasks/11.0.1",
+        "runtime.osx-arm64.Microsoft.DotNet.ILCompiler/11.0.1"
+      ],
+      "restoreSuccess": true,
+      "sdkInjectedNoWarn": [
+        "IL2121"
+      ],
+      "appendAttribution": true,
+      "expectationMatched": true
+    },
+    {
+      "shape": "default-net11",
+      "rid": "osx-arm64",
+      "log": "p9-nowarn-osx-arm64.log",
+      "exit": {
+        "unrestored": 0,
+        "restore": 0,
+        "afterRestore": 0
+      },
+      "before": {
+        "NoWarn": "1701;1702",
+        "WarningsNotAsErrors": "",
+        "SuppressTrimAnalysisWarnings": "",
+        "IlcTreatWarningsAsErrors": "",
+        "PublishAot": "",
+        "PublishTrimmed": "",
+        "_TrimmerShowRedundantSuppressions": ""
+      },
+      "after": {
+        "NoWarn": "1701;1702",
+        "WarningsNotAsErrors": "",
+        "SuppressTrimAnalysisWarnings": "",
+        "IlcTreatWarningsAsErrors": "",
+        "PublishAot": "",
+        "PublishTrimmed": "",
+        "_TrimmerShowRedundantSuppressions": ""
+      },
+      "assetTargets": [
+        "net11.0",
+        "net11.0/osx-arm64"
+      ],
+      "assetToolPacks": [],
+      "restoreSuccess": true,
+      "sdkInjectedNoWarn": [],
+      "appendAttribution": null,
+      "expectationMatched": true
+    },
+    {
+      "shape": "default-net10",
+      "rid": "osx-arm64",
+      "log": "p9-nowarn-osx-arm64.log",
+      "exit": {
+        "unrestored": 0,
+        "restore": 1,
+        "afterRestore": 0
+      },
+      "before": {
+        "NoWarn": "1701;1702",
+        "WarningsNotAsErrors": "",
+        "SuppressTrimAnalysisWarnings": "",
+        "IlcTreatWarningsAsErrors": "",
+        "PublishAot": "",
+        "PublishTrimmed": "",
+        "_TrimmerShowRedundantSuppressions": ""
+      },
+      "after": {
+        "NoWarn": "1701;1702",
+        "WarningsNotAsErrors": "",
+        "SuppressTrimAnalysisWarnings": "",
+        "IlcTreatWarningsAsErrors": "",
+        "PublishAot": "",
+        "PublishTrimmed": "",
+        "_TrimmerShowRedundantSuppressions": ""
+      },
+      "assetTargets": [
+        "net10.0",
+        "net10.0/osx-arm64"
+      ],
+      "assetToolPacks": [],
+      "restoreSuccess": false,
+      "failureDiagnostics": [
+        "Q:\\.tools\\.temp\\g2-kgagukow\\default-net10-osx-arm64\\Probe.csproj : error NU1101: Unable to find package Microsoft.NETCore.App.Host.osx-arm64. No packages exist with this id in source(s): C:\\Program Files\\dotnet\\library-packs, offline-empty"
+      ],
+      "note": "The post-failure evaluation and generated assets file do not constitute a successful restore."
+    },
+    {
+      "shape": "non-aot-net10",
+      "rid": "osx-arm64",
+      "log": "p9-nowarn-osx-arm64.log",
+      "exit": {
+        "unrestored": 0,
+        "restore": 1,
+        "afterRestore": 0
+      },
+      "before": {
+        "NoWarn": "1701;1702",
+        "WarningsNotAsErrors": "",
+        "SuppressTrimAnalysisWarnings": "",
+        "IlcTreatWarningsAsErrors": "",
+        "PublishAot": "false",
+        "PublishTrimmed": "",
+        "_TrimmerShowRedundantSuppressions": ""
+      },
+      "after": {
+        "NoWarn": "1701;1702",
+        "WarningsNotAsErrors": "",
+        "SuppressTrimAnalysisWarnings": "",
+        "IlcTreatWarningsAsErrors": "",
+        "PublishAot": "false",
+        "PublishTrimmed": "",
+        "_TrimmerShowRedundantSuppressions": ""
+      },
+      "assetTargets": [
+        "net10.0",
+        "net10.0/osx-arm64"
+      ],
+      "assetToolPacks": [],
+      "restoreSuccess": false,
+      "failureDiagnostics": [
+        "Q:\\.tools\\.temp\\g2-kgagukow\\non-aot-net10-osx-arm64\\Probe.csproj : error NU1101: Unable to find package Microsoft.NETCore.App.Host.osx-arm64. No packages exist with this id in source(s): C:\\Program Files\\dotnet\\library-packs, offline-empty"
+      ],
+      "note": "The post-failure evaluation and generated assets file do not constitute a successful restore."
+    },
+    {
+      "shape": "trim-only-net11",
+      "rid": "osx-arm64",
+      "log": "p9-nowarn-osx-arm64.log",
+      "exit": {
+        "unrestored": 0,
+        "restore": 0,
+        "afterRestore": 0,
+        "importToggle": 0
+      },
+      "before": {
+        "NoWarn": "1701;1702",
+        "WarningsNotAsErrors": "",
+        "SuppressTrimAnalysisWarnings": "",
+        "IlcTreatWarningsAsErrors": "",
+        "PublishAot": "",
+        "PublishTrimmed": "true",
+        "_TrimmerShowRedundantSuppressions": ""
+      },
+      "after": {
+        "NoWarn": "1701;1702;IL2121",
+        "WarningsNotAsErrors": "",
+        "SuppressTrimAnalysisWarnings": "false",
+        "IlcTreatWarningsAsErrors": "",
+        "PublishAot": "",
+        "PublishTrimmed": "true",
+        "_TrimmerShowRedundantSuppressions": ""
+      },
+      "withoutSdkAppend": {
+        "NoWarn": "1701;1702",
+        "WarningsNotAsErrors": "",
+        "SuppressTrimAnalysisWarnings": "false",
+        "IlcTreatWarningsAsErrors": "",
+        "PublishAot": "",
+        "PublishTrimmed": "true",
+        "_TrimmerShowRedundantSuppressions": "true"
+      },
+      "assetTargets": [
+        "net11.0",
+        "net11.0/osx-arm64"
+      ],
+      "assetToolPacks": [
+        "Microsoft.NET.ILLink.Tasks/11.0.1"
+      ],
+      "restoreSuccess": true,
+      "sdkInjectedNoWarn": [
+        "IL2121"
+      ],
+      "appendAttribution": true,
+      "expectationMatched": true
+    }
+  ],
+  "noAppHostSupplementalCells": [
+    {
+      "shape": "default-net10",
+      "rid": "win-x64",
+      "log": "p9-managed-noapphost-win-x64.log",
+      "exit": {
+        "unrestored": 0,
+        "restore": 0,
+        "afterRestore": 0
+      },
+      "before": {
+        "NoWarn": "1701;1702",
+        "WarningsNotAsErrors": "",
+        "SuppressTrimAnalysisWarnings": "",
+        "IlcTreatWarningsAsErrors": "",
+        "PublishAot": "",
+        "PublishTrimmed": "",
+        "_TrimmerShowRedundantSuppressions": "",
+        "UseAppHost": "false"
+      },
+      "after": {
+        "NoWarn": "1701;1702",
+        "WarningsNotAsErrors": "",
+        "SuppressTrimAnalysisWarnings": "",
+        "IlcTreatWarningsAsErrors": "",
+        "PublishAot": "",
+        "PublishTrimmed": "",
+        "_TrimmerShowRedundantSuppressions": "",
+        "UseAppHost": "false"
+      },
+      "assetTargets": [
+        "net10.0",
+        "net10.0/win-x64"
+      ],
+      "assetToolPacks": [],
+      "restoreSuccess": true,
+      "sdkInjectedNoWarn": [],
+      "appendAttribution": null,
+      "expectationMatched": true
+    },
+    {
+      "shape": "non-aot-net10",
+      "rid": "win-x64",
+      "log": "p9-managed-noapphost-win-x64.log",
+      "exit": {
+        "unrestored": 0,
+        "restore": 0,
+        "afterRestore": 0
+      },
+      "before": {
+        "NoWarn": "1701;1702",
+        "WarningsNotAsErrors": "",
+        "SuppressTrimAnalysisWarnings": "",
+        "IlcTreatWarningsAsErrors": "",
+        "PublishAot": "false",
+        "PublishTrimmed": "",
+        "_TrimmerShowRedundantSuppressions": "",
+        "UseAppHost": "false"
+      },
+      "after": {
+        "NoWarn": "1701;1702",
+        "WarningsNotAsErrors": "",
+        "SuppressTrimAnalysisWarnings": "",
+        "IlcTreatWarningsAsErrors": "",
+        "PublishAot": "false",
+        "PublishTrimmed": "",
+        "_TrimmerShowRedundantSuppressions": "",
+        "UseAppHost": "false"
+      },
+      "assetTargets": [
+        "net10.0",
+        "net10.0/win-x64"
+      ],
+      "assetToolPacks": [],
+      "restoreSuccess": true,
+      "sdkInjectedNoWarn": [],
+      "appendAttribution": null,
+      "expectationMatched": true
+    },
+    {
+      "shape": "default-net10",
+      "rid": "linux-x64",
+      "log": "p9-managed-noapphost-linux-x64.log",
+      "exit": {
+        "unrestored": 0,
+        "restore": 0,
+        "afterRestore": 0
+      },
+      "before": {
+        "NoWarn": "1701;1702",
+        "WarningsNotAsErrors": "",
+        "SuppressTrimAnalysisWarnings": "",
+        "IlcTreatWarningsAsErrors": "",
+        "PublishAot": "",
+        "PublishTrimmed": "",
+        "_TrimmerShowRedundantSuppressions": "",
+        "UseAppHost": "false"
+      },
+      "after": {
+        "NoWarn": "1701;1702",
+        "WarningsNotAsErrors": "",
+        "SuppressTrimAnalysisWarnings": "",
+        "IlcTreatWarningsAsErrors": "",
+        "PublishAot": "",
+        "PublishTrimmed": "",
+        "_TrimmerShowRedundantSuppressions": "",
+        "UseAppHost": "false"
+      },
+      "assetTargets": [
+        "net10.0",
+        "net10.0/linux-x64"
+      ],
+      "assetToolPacks": [],
+      "restoreSuccess": true,
+      "sdkInjectedNoWarn": [],
+      "appendAttribution": null,
+      "expectationMatched": true
+    },
+    {
+      "shape": "non-aot-net10",
+      "rid": "linux-x64",
+      "log": "p9-managed-noapphost-linux-x64.log",
+      "exit": {
+        "unrestored": 0,
+        "restore": 0,
+        "afterRestore": 0
+      },
+      "before": {
+        "NoWarn": "1701;1702",
+        "WarningsNotAsErrors": "",
+        "SuppressTrimAnalysisWarnings": "",
+        "IlcTreatWarningsAsErrors": "",
+        "PublishAot": "false",
+        "PublishTrimmed": "",
+        "_TrimmerShowRedundantSuppressions": "",
+        "UseAppHost": "false"
+      },
+      "after": {
+        "NoWarn": "1701;1702",
+        "WarningsNotAsErrors": "",
+        "SuppressTrimAnalysisWarnings": "",
+        "IlcTreatWarningsAsErrors": "",
+        "PublishAot": "false",
+        "PublishTrimmed": "",
+        "_TrimmerShowRedundantSuppressions": "",
+        "UseAppHost": "false"
+      },
+      "assetTargets": [
+        "net10.0",
+        "net10.0/linux-x64"
+      ],
+      "assetToolPacks": [],
+      "restoreSuccess": true,
+      "sdkInjectedNoWarn": [],
+      "appendAttribution": null,
+      "expectationMatched": true
+    },
+    {
+      "shape": "default-net10",
+      "rid": "osx-arm64",
+      "log": "p9-managed-noapphost-osx-arm64.log",
+      "exit": {
+        "unrestored": 0,
+        "restore": 0,
+        "afterRestore": 0
+      },
+      "before": {
+        "NoWarn": "1701;1702",
+        "WarningsNotAsErrors": "",
+        "SuppressTrimAnalysisWarnings": "",
+        "IlcTreatWarningsAsErrors": "",
+        "PublishAot": "",
+        "PublishTrimmed": "",
+        "_TrimmerShowRedundantSuppressions": "",
+        "UseAppHost": "false"
+      },
+      "after": {
+        "NoWarn": "1701;1702",
+        "WarningsNotAsErrors": "",
+        "SuppressTrimAnalysisWarnings": "",
+        "IlcTreatWarningsAsErrors": "",
+        "PublishAot": "",
+        "PublishTrimmed": "",
+        "_TrimmerShowRedundantSuppressions": "",
+        "UseAppHost": "false"
+      },
+      "assetTargets": [
+        "net10.0",
+        "net10.0/osx-arm64"
+      ],
+      "assetToolPacks": [],
+      "restoreSuccess": true,
+      "sdkInjectedNoWarn": [],
+      "appendAttribution": null,
+      "expectationMatched": true
+    },
+    {
+      "shape": "non-aot-net10",
+      "rid": "osx-arm64",
+      "log": "p9-managed-noapphost-osx-arm64.log",
+      "exit": {
+        "unrestored": 0,
+        "restore": 0,
+        "afterRestore": 0
+      },
+      "before": {
+        "NoWarn": "1701;1702",
+        "WarningsNotAsErrors": "",
+        "SuppressTrimAnalysisWarnings": "",
+        "IlcTreatWarningsAsErrors": "",
+        "PublishAot": "false",
+        "PublishTrimmed": "",
+        "_TrimmerShowRedundantSuppressions": "",
+        "UseAppHost": "false"
+      },
+      "after": {
+        "NoWarn": "1701;1702",
+        "WarningsNotAsErrors": "",
+        "SuppressTrimAnalysisWarnings": "",
+        "IlcTreatWarningsAsErrors": "",
+        "PublishAot": "false",
+        "PublishTrimmed": "",
+        "_TrimmerShowRedundantSuppressions": "",
+        "UseAppHost": "false"
+      },
+      "assetTargets": [
+        "net10.0",
+        "net10.0/osx-arm64"
+      ],
+      "assetToolPacks": [],
+      "restoreSuccess": true,
+      "sdkInjectedNoWarn": [],
+      "appendAttribution": null,
+      "expectationMatched": true
+    }
+  ],
+  "stopConditions": {
+    "unexpectedSdkInjectedIlIds": [],
+    "observed": false
+  },
+  "conclusion": [
+    "All six .NET 11 trimmed cells start with 1701;1702 and append exactly IL2121 after a successful offline restore. This includes all three repo AOT RID cells and the three trim-only controls. The post-restore _TrimmerShowRedundantSuppressions=true control removes exactly that item while preserving PublishTrimmed=true.",
+    "Untrimmed cells with a successful restore retained 1701;1702. PublishTrimmed='' means unset, not true; it is recorded verbatim.",
+    "Offline default net10 executable restore failed with NU1101 on Linux and macOS target RIDs because their .NET 10 apphost packs are absent. The no-apphost supplements isolate evaluation from the apphost dependency; the failed default restores remain explicitly unverified after restore.",
+    "The empty synthetic project does not inherit repo warning-as-error defaults. Its IlcTreatWarningsAsErrors and other incidental MSBuild properties are captured only for transparency, not graded as product policy."
+  ]
+}

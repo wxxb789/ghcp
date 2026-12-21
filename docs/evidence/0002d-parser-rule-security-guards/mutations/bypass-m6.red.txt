@@ -1,0 +1,7 @@
+commit: 9cacab7ab9b9284a463000d0a5aa49abc3bf7afe
+command: dotnet fsi build.fsx self-test --filter bypass.lockfile-guard/fail-nowarn-lowercase
+mutation: .harness/LockfileGuard.fs:67
+-         let ids = HashSet<string>(StringComparer.OrdinalIgnoreCase)
++         let ids = HashSet<string>(StringComparer.Ordinal)
+FAIL bypass.lockfile-guard/fail-nowarn-lowercase (raw/evaluated warning lines: [])
+SELF-TEST: FAIL
