@@ -157,7 +157,7 @@ section follows it. Line numbers refer to `a2763737`.
      `PathText.relative`, `LineText.lines`, `LineText.single`, `HarnessList.read`, `GitZ.records`,
      `MsBuildList.items`, `GoalStatus.firstWord`, `SquashTitle.parse`, `Identifier.words`, `Identifier.hasSuffix`,
      `Display.truncate`, `Cli.splitList`, `Repo.lineCount`,
-     `ParsedText.equals`, `ParsedText.startsWith`, `ParsedText.contains`, `ParsedText.tokens` (21).
+     `ParsedText.equals`, `ParsedText.startsWith`, `ParsedText.contains`, `ParsedText.tokens` (19).
    - Reflection loading is an API exception, not string work, and is not a primitive: section C names the child
      binding that loads analyzer directories (`ProjectCompilation.loadAnalyzerDirectory`) and the loader-writing
      binding (`AnalyzerHost.writeLoader`).
@@ -243,9 +243,9 @@ section follows it. Line numbers refer to `a2763737`.
        out `string -> ParsedText`). The binding's own declared curried parameters (outer `Lambda` nodes in FCS) are
        excluded; only a returned closure counts. Self-test `scrape.parsedtext-mint-function-value`.
      - `SCRAPE.primitive-removed-doc`: a doc row without a primitive.
-   - Cap: the base's primitive count plus the base's planned entries (never a fixed number). At 0002d: 21 seed
+   - Cap: the base's primitive count plus the base's planned entries (never a fixed number). At 0002d: 19 seed
      entries of kind `exact`/`path`, plus 11 of kind `producer` (8 `ParsedText` factories, `ParsedText.Unsafe.wrap`,
-     `RuleText.ofRuleTable`, `SecretValue.ofPlantedFixture`), counted separately so the 21 figure keeps its meaning.
+     `RuleText.ofRuleTable`, `SecretValue.ofPlantedFixture`), for 30 primitives total.
    - **List-format rule (Q7).** A `.harness/*.txt` list may hold only one exact entry per non-comment line
      (`dotnet10-sdk.txt`, `evidence-frozen.txt`). A list that needs more than one field or a pattern per line moves
      to JSON, never a smarter reader: `loc-ratchet.txt` (path + count) -> `.harness/loc-ratchet.json`
@@ -617,7 +617,7 @@ replay them.
 | D7 | 0 `[GeneratedRegex]`, 0 `Regex` use and 0 RS0030 suppressions in `src`/`tools`/`bench` | `scrape-guard` + `BANNED.*` inside D1 | `BANNED.justification` count 0 in production, exactly 1 in `tests` (the WinRT entry) |
 | D8 | Validators equal the regex verdicts | CodecTests classes `DnsHostnameTests`, `IntegerArgumentsTests`, `AccountRoutingNameTests`, `M365EndpointSchemaTests` (new files under `tests/Ghcp.CodecTests/`), each filtered by `"/*/*/<Class>/*"`; `GitHubAccountName` and `GitHubTokenCodec` cases in `GitHubTokenCodecTests` filtered by method | each exit 0 and >= 2 passed; each reads `regex-oracle.json` and asserts identical verdicts except the SemverRegex non-ASCII rows |
 | D9 | Waivers ratcheted | `scrape-guard --json` and `.harness/scrape-waivers.json` | temporary entries exactly the decision-5 schedule; every `uses` count equals the head's count; 0 `SCRAPE.waiver-stale`; `TrustGuard.fs`, `PlatformGuard.fs`, `SecretLogGuard.fs`, the non-npm part of `LockfileGuard.fs`, `EgressGuard.fs`, `DependencyGuard.fs` and every `.harness/analyzers/*.fs` covered by no entry |
-| D10 | Primitives closed, typed, documented, exact-only | `scrape-guard --json` | `parser-primitives.json` entries <= the cap of decision 4 (21 `exact`/`path` + 11 `producer` + approved planned entries), each with a `#parser-rule` row and a passing `mustFail` case; 0 `SCRAPE.primitive-*` findings (`scrape.primitive-body-seed` passes); 0 `SCRAPE.list-format` findings beyond the three waived lists; must-fail M10 |
+| D10 | Primitives closed, typed, documented, exact-only | `scrape-guard --json` | `parser-primitives.json` entries <= the cap of decision 4 (19 `exact`/`path` + 11 `producer` + approved planned entries), each with a `#parser-rule` row and a passing `mustFail` case; 0 `SCRAPE.primitive-*` findings (`scrape.primitive-body-seed` passes); 0 `SCRAPE.list-format` findings beyond the three waived lists; must-fail M10 |
 | D11 | Strictness parity (incl. the secret-log `pass` fixture's `{InputTokens}`/`{BodyBytes}` counter cases, which must still pass) | `dotnet fsi build.fsx scan-parity --old <json> --new <json>` over (a) the repo at the head, (b) every `fixtures/<guard>/*` tree, (c) the bypass fixtures; the old side runs from a `git worktree` at the base SHA | exit 0: new `(rule, path, line)` multiset contains the old one; each old finding not matched at the same line is listed with its new line or with reason "inside a comment"; nothing else; `parity.json` committed |
 | D12 | New self-test cases present and passing | `dotnet fsi build.fsx self-test --json <p>` | every name in the list below has `passed=true`; every base case name is present or listed as renamed in the evidence |
 | D13 | AOT intact | `dotnet fsi build.fsx test --aot` per tier-1 RID (CI) | 0 IL2xxx/IL3xxx; AOT counts equal JIT |
@@ -712,17 +712,17 @@ through `GuardRegistry.scan` from `a2763737`'s `.harness/All.fsx`, returned 0 fi
   `waiver-reason`, `waiver-grew`, `waiver-new`, `waiver-until`, `waiver-expired`, `waiver-stale`,
   `waiver-slack`); each `BANNED.*` rule (3); each
   bypass fixture (7, each a one-line mutation of the new rule that makes `bypass.<fixture>` red); the zero-match
-  filter rule (1); each primitive's `mustFail` case (one row per primitive of every kind: 21 + 11 = 32); the IL2121
+  filter rule (1); each primitive's `mustFail` case (one row per primitive of every kind: 19 + 11 = 30); the IL2121
   exemption (1); each validator rewrite (8 classes incl. `RejectsNonAsciiDigitVersions`); the
-  `UpstreamTrustWiringTests` reflection half (1). Total 25 + 6 + 22 + 3 + 7 + 1 + 1 + 8 + 1 = 74, plus 32
-  primitive rows = 106.
+  `UpstreamTrustWiringTests` reflection half (1). Total 25 + 6 + 22 + 3 + 7 + 1 + 1 + 8 + 1 = 74, plus 30
+  primitive rows = 104.
 - `docs/evidence/0002d-parser-rule-security-guards.md` with the folder holding `mutations/`, `probes/` (P1, P4, P5,
   P6, P8, P9, P10), `parity.json`, `done-when.json`, the fixture-edit diff list and the base/head `self-test --json`.
 - **Final report:** a table with one row per D1-D16 and M1-M10 (with M9b): id, command, observed exit/field, evidence path.
 - Squash title `feat: Goal 0002d <title> (#N)`; the merging PR sets `Done` first in the goal file `Status:` and the
   design.md row and appends the stem to `.harness/evidence-frozen.txt`.
 - Size (host 4, trust 3, platform/secret-log/dependency 3, lockfile/egress 2.5, scrape-guard 4.5,
-  BannedApi + 10 rewrites + oracle 3, docs 1, 106 MUT ids 3.5; about 24 h).
+  BannedApi + 10 rewrites + oracle 3, docs 1, 104 MUT ids 3.5; about 24 h).
 
 ### Out of scope
 
@@ -739,7 +739,7 @@ beyond section D; product parsers that are not regex.
 - 0002f: harness-and-ci.md `tools-fetch` and `winrt-abi` rows and the `workflow-guard` row; aot-and-dependencies.md
   rows for YamlDotNet, MSBuild.StructuredLogger, Microsoft.Extensions.Configuration.Ini and the ast-grep tool row.
 
-### Operator decisions (2026-12-19)
+### Operator decisions
 
 - Q1-Q6: answered by the operator 2026-12-19. Q1: three goals, now ids 0002d/0002e/0002f. Q2
   (`VersionOverride` for FSharp.Core in the scan tool) is **moot**: there is no scan tool; Roslyn, FCS and
@@ -749,3 +749,7 @@ beyond section D; product parsers that are not regex.
   in decision 4: closed typed set, one "trivially complete" doc row each, `SCRAPE.primitive-body` on the FCS/Roslyn
   tree, new primitives only with a doc row and a must-fail test against the base's reviewed allowlist, and the
   list-format rule. The product `PkgverRegex` exception is removed in 0002d, so no product exception remains.
+
+- **Option A reconciliation (approved 2026-12-21).** The seed contains 19 exact/path and 11 producer entries
+  (30 primitives), for 104 MUT ids. EvidenceLog v1 accepts slash-containing case citations
+  (`harness:bypass.<guard>/<fixture>`) for the seven D12 bypass cases.

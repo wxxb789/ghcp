@@ -178,32 +178,32 @@
     {
       "binding": "Identifier.hasSuffix",
       "signature": "string -> string -> bool",
-      "callers": [],
+      "callers": [".harness/SelfTestMore.fs:Ghcp.Harness.SelfTestMore.suffixCase"],
       "kind": "exact",
       "reason": "Last snake_case word compared exactly.",
       "decision": "primitive-Identifier.hasSuffix",
-      "mustFail": "secret-log-guard.fail-acronym-token"
+      "mustFail": "prim.identifier-has-suffix"
     },
     {
       "binding": "Display.truncate",
       "signature": "int -> ParsedText list -> ParsedText list",
-      "callers": [],
+      "callers": [".harness/SelfTestMore.fs:Ghcp.Harness.SelfTestMore.truncateCase"],
       "kind": "exact",
       "reason": "List.truncate whole lines, never characters.",
       "decision": "primitive-Display.truncate",
-      "mustFail": "cli.zero-match-filter"
+      "mustFail": "prim.display-truncate"
     },
     {
       "binding": "Cli.splitList",
       "signature": "string -> string list",
-      "callers": [],
+      "callers": [".harness/Cli.fs:Ghcp.Harness.Cli.runCommand"],
       "kind": "exact",
       "delimiters": [
         ","
       ],
       "reason": "Split a comma-separated option list, trimmed and dropping empty pieces.",
       "decision": "primitive-Cli.splitList",
-      "mustFail": "cli.zero-match-filter"
+      "mustFail": "prim.cli-split-list"
     },
     {
       "binding": "Repo.lineCount",
@@ -227,12 +227,17 @@
         ".harness/analyzers/DependencyRules.fs:Ghcp.Harness.DependencyRules.hasProhibitedSegments",
         ".harness/LockfileGuard.fs:Ghcp.Harness.LockfileGuard.canTestSdkAppend",
         ".harness/LockfileGuard.fs:Ghcp.Harness.LockfileGuard.classifyProperties",
-        ".harness/SelfTestMore.fs:Ghcp.Harness.SelfTestMore.lineCase"
+        ".harness/SelfTestMore.fs:Ghcp.Harness.SelfTestMore.equalsCase",
+        ".harness/SelfTestMore.fs:Ghcp.Harness.SelfTestMore.jsonStringCase",
+        ".harness/SelfTestMore.fs:Ghcp.Harness.SelfTestMore.lineCase",
+        ".harness/SelfTestMore.fs:Ghcp.Harness.SelfTestMore.ruleTextCase",
+        ".harness/SelfTestMore.fs:Ghcp.Harness.SelfTestMore.secretValueCase",
+        ".harness/SelfTestMore.fs:Ghcp.Harness.SelfTestMore.xmlValueCase"
       ],
       "kind": "exact",
       "reason": "Ordinal exact equality on a typed parser leaf and typed rule value.",
       "decision": "primitive-ParsedText.equals",
-      "mustFail": "trust-guard.fail-banned-name-literal"
+      "mustFail": "prim.parsedtext-equals"
     },
     {
       "binding": "ParsedText.startsWith",
@@ -241,12 +246,13 @@
         ".harness/analyzers/DependencyRules.fs:Ghcp.Harness.DependencyRules.checkResolvedReferences",
         ".harness/analyzers/DependencyRules.fs:Ghcp.Harness.DependencyRules.checkXml",
         ".harness/analyzers/DependencyRules.fs:Ghcp.Harness.DependencyRules.hasProhibitedSegments",
-        ".harness/analyzers/PlatformRules.fs:Ghcp.Harness.PlatformRules.startsWithIs"
+        ".harness/analyzers/PlatformRules.fs:Ghcp.Harness.PlatformRules.startsWithIs",
+        ".harness/SelfTestMore.fs:Ghcp.Harness.SelfTestMore.startsWithCase"
       ],
       "kind": "exact",
       "reason": "Ordinal prefix check on a typed parser leaf and typed rule value.",
       "decision": "primitive-ParsedText.startsWith",
-      "mustFail": "trust-guard.fail-banned-name-literal"
+      "mustFail": "prim.parsedtext-starts-with"
     },
     {
       "binding": "ParsedText.contains",
@@ -285,12 +291,14 @@
         ".harness/LockfileGuard.fs:Ghcp.Harness.LockfileGuard.classifyEvaluatedProperties",
         ".harness/analyzers/ProjectCompilation.fs:Ghcp.Harness.ProjectCompilation.propertyText",
         ".harness/analyzers/ProjectCompilation.fs:Ghcp.Harness.ProjectCompilation.referenceAliases",
+        ".harness/SelfTestMore.fs:Ghcp.Harness.SelfTestMore.jsonLeaf",
+        ".harness/SelfTestMore.fs:Ghcp.Harness.SelfTestMore.jsonStringCase",
         ".harness/SelfTestMore.fs:Ghcp.Harness.SelfTestMore.primitiveCases"
       ],
       "kind": "producer",
       "reason": "Single STJ leaf producer.",
       "decision": "primitive-ParsedText.ofJsonString",
-      "mustFail": "scrape.parsedtext-mint"
+      "mustFail": "prim.of-json-string"
     },
     {
       "binding": "ParsedText.ofXmlValue",
@@ -299,50 +307,52 @@
         ".harness/analyzers/BannedRules.fs:Ghcp.Harness.BannedRules.checkSuppressions",
         ".harness/analyzers/DependencyRules.fs:Ghcp.Harness.DependencyRules.checkXml",
         ".harness/LockfileGuard.fs:Ghcp.Harness.LockfileGuard.elementSingleItem",
-        ".harness/LockfileGuard.fs:Ghcp.Harness.LockfileGuard.inspectRawBuildDocument"
+        ".harness/LockfileGuard.fs:Ghcp.Harness.LockfileGuard.inspectRawBuildDocument",
+        ".harness/SelfTestMore.fs:Ghcp.Harness.SelfTestMore.xmlValueCase"
       ],
       "kind": "producer",
       "reason": "Single XDocument leaf producer.",
       "decision": "primitive-ParsedText.ofXmlValue",
-      "mustFail": "scrape.parsedtext-mint"
+      "mustFail": "prim.of-xml-value"
     },
     {
       "binding": "ParsedText.ofUriComponent",
       "signature": "Uri -> UriComponents -> ParsedText",
-      "callers": [],
+      "callers": [".harness/SelfTestMore.fs:Ghcp.Harness.SelfTestMore.uriComponentCase"],
       "kind": "producer",
       "reason": "Single Uri component producer.",
       "decision": "primitive-ParsedText.ofUriComponent",
-      "mustFail": "scrape.parsedtext-mint"
+      "mustFail": "prim.of-uri-component"
     },
     {
       "binding": "ParsedText.ofSseData",
       "signature": "SseItem<string> -> ParsedText",
-      "callers": [],
+      "callers": [".harness/SelfTestMore.fs:Ghcp.Harness.SelfTestMore.sseDataCase"],
       "kind": "producer",
       "reason": "Single SSE data leaf producer.",
       "decision": "primitive-ParsedText.ofSseData",
-      "mustFail": "scrape.parsedtext-mint"
+      "mustFail": "prim.of-sse-data"
     },
     {
       "binding": "ParsedText.ofHeaderValue",
       "signature": "HttpResponseHeaders -> string -> ParsedText",
-      "callers": [],
+      "callers": [".harness/SelfTestMore.fs:Ghcp.Harness.SelfTestMore.headerValueCase"],
       "kind": "producer",
       "reason": "Single HTTP response header producer.",
       "decision": "primitive-ParsedText.ofHeaderValue",
-      "mustFail": "scrape.parsedtext-mint"
+      "mustFail": "prim.of-header-value"
     },
     {
       "binding": "ParsedText.ofCapturedLine",
       "signature": "ProcCapture -> ParsedText list",
       "callers": [
-        ".harness/LineText.fs:Ghcp.Harness.LineText.lines"
+        ".harness/LineText.fs:Ghcp.Harness.LineText.lines",
+        ".harness/SelfTestMore.fs:Ghcp.Harness.SelfTestMore.lineCase"
       ],
       "kind": "producer",
       "reason": "Captured process output line producer.",
       "decision": "primitive-ParsedText.ofCapturedLine",
-      "mustFail": "scrape.parsedtext-mint",
+      "mustFail": "prim.of-captured-line",
       "delimiters": [
         "\r\n",
         "\n"
@@ -362,7 +372,7 @@
       "kind": "producer",
       "reason": "Roslyn token value-text producer.",
       "decision": "primitive-ParsedText.ofSyntaxValueText",
-      "mustFail": "scrape.parsedtext-mint"
+      "mustFail": "prim.of-syntax-value-text"
     },
     {
       "binding": "ParsedText.ofMarkdigLiteral",
@@ -371,7 +381,7 @@
       "kind": "producer",
       "reason": "Markdig literal inline content producer.",
       "decision": "primitive-ParsedText.ofMarkdigLiteral",
-      "mustFail": "scrape.parsedtext-mint"
+      "mustFail": "prim.of-markdig-literal"
     },
     {
       "binding": "ParsedText.Unsafe.wrap",
@@ -383,7 +393,7 @@
       "kind": "producer",
       "reason": "Private constructor bridge called only by package-typed factories.",
       "decision": "primitive-ParsedText.Unsafe.wrap",
-      "mustFail": "scrape.parsedtext-mint"
+      "mustFail": "prim.unsafe-wrap"
     },
     {
       "binding": "RuleText.ofRuleTable",
@@ -394,16 +404,16 @@
       "kind": "producer",
       "reason": "Typed rule-table constructor for lexical values.",
       "decision": "primitive-RuleText.ofRuleTable",
-      "mustFail": "scrape.parsedtext-mint"
+      "mustFail": "prim.ruletext-of-rule-table"
     },
     {
       "binding": "SecretValue.ofPlantedFixture",
       "signature": "string -> SecretValue",
-      "callers": [],
+      "callers": [".harness/SelfTestMore.fs:Ghcp.Harness.SelfTestMore.secretValueCase"],
       "kind": "producer",
       "reason": "Planted secret fixture constructor.",
       "decision": "primitive-SecretValue.ofPlantedFixture",
-      "mustFail": "scrape.parsedtext-mint"
+      "mustFail": "prim.secretvalue-of-planted-fixture"
     }
   ]
 }

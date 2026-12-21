@@ -122,6 +122,22 @@ module SelfTestEvidence =
                   (link "one" "red") (link "one" "green") "red")
               (Some(red spec "let one = 1" "let one = 9" "FAIL fixture.one\nFAIL fixture.two\nSELF-TEST: FAIL\n"))
               (Some(green spec "PASS fixture.one\nPASS fixture.two\nSELF-TEST: PASS (2 cases)\n"))
+          let caseName = "bypass.egress-guard/fail-single-quote-tunit"
+          rule "harness-case-grammar-qualified" []
+              (head + table + row "one" spec ("harness:" + caseName) (link "one" "red") (link "one" "green") "red")
+              (Some(red spec "let one = 1" "let one = 9" (sprintf "FAIL %s\tfixture diagnostic\n%s" caseName harnessFail)))
+              (Some(green spec (sprintf "PASS %s\n%s" caseName harnessPass)))
+          "evidence-guard.harness-case-grammar-invalid", [], lazy (
+              let malformed = [ "foo//bar"; "/foo"; "foo/"; "foo/../bar" ]
+              let acceptedCites =
+                  malformed |> List.filter (fun name -> (EvidenceLog.parseCite ("harness:" + name)).Valid)
+              let acceptedResults =
+                  [| for name in malformed do
+                         yield "FAIL " + name + " fixture diagnostic"
+                         yield "PASS " + name |]
+                  |> EvidenceLog.harnessResults
+              acceptedCites.IsEmpty && acceptedResults.IsEmpty,
+              sprintf "accepted malformed cites %A; accepted malformed results %A" acceptedCites acceptedResults)
           rule "fail-log-missing-green" [ "MUT.log-missing" ] doc (Some redLog) None
           notRun "fail-not-run-cites-log" (link "one" "red") "not run" "not run"
           notRun "fail-not-run-invalid-result" "not run" "not run" "pending"

@@ -332,9 +332,14 @@ exit (if errors.IsEmpty && not wroteArtifacts && missing && selected && ruleBear
           "scan-parity.redundant-moves", false, redundantMovesCase
           "scan-parity.comment-masks-exact", false, commentMasksExactCase ]
 
-    let caseNames = implementations |> List.map (fun (name, _, _) -> name)
+    let private splitListName = "prim.cli-split-list"
+
+    let caseNames = splitListName :: (implementations |> List.map (fun (name, _, _) -> name))
     let productCaseNames = implementations |> List.choose (fun (name, productProcess, _) -> if productProcess then Some name else None)
 
-    let cases root includeProductProcesses =
-        [ for name, productProcess, run in implementations do
+    let cases root includeProductProcesses splitList =
+        [ yield splitListName, lazy (
+              let actual = splitList " , alpha, ,beta gamma,\tdelta ,"
+              actual = [ "alpha"; "beta gamma"; "delta" ], sprintf "parsed option list: %A" actual)
+          for name, productProcess, run in implementations do
               if includeProductProcesses || not productProcess then yield name, lazy (run root) ]

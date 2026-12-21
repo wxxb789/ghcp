@@ -478,7 +478,9 @@ Design:
   - The log cells link to `<goal>/mutations/<Id>.{red,green}.txt` relative to the evidence file.
     Only these two columns may link mutation logs in non-legacy evidence.
   - `Test` holds `<Namespace>.<Class>.<Method>`, or `...<Method>(<args>)` exactly as TUnit displays
-    a parameterized case, or `harness:<case>`.
+    a parameterized case, or `harness:<case>`. In both the citation and the `PASS`/`FAIL` result
+    line, a harness case consists of one or more `/`-separated segments. Each segment starts with
+    an ASCII letter or digit; the remaining characters may also include `_`, `.`, and `-`.
   - A row without logs says `not run`.
 - Rules: `MUT.log-missing`, `MUT.log-name`, `MUT.not-run`, `MUT.orphan-log`, `MUT.format`,
   `MUT.single-change`, `MUT.mutation-cell`, `MUT.commit-unknown`, `MUT.old-text` (line `<line>` of

@@ -160,7 +160,7 @@ module Gate =
         else
             Fail, sprintf "dotnet format exited %d" result.ExitCode, Output.failLines (Output.combined result.Stdout result.Stderr)
 
-    let private executeCheck (root: string) (rid: string) (reusePublished: bool) (spec: CheckSpec) (asJson: bool) priorScrapeScan : CheckOutcome =
+    let private executeCheck (root: string) (rid: string) (reusePublished: bool) (spec: CheckSpec) (asJson: bool) runSelfTests priorScrapeScan : CheckOutcome =
         if not asJson then
             printfn ""
             printfn "== %s" spec.Title
@@ -183,7 +183,7 @@ module Gate =
                 | "format" -> runFormat root
                 | "harness-compile" -> runHarnessCompile root
                 | "self-test" ->
-                    let results = SelfTest.runGuards root priorScrapeScan
+                    let results: SelfTest.SelfTestResult list = runSelfTests priorScrapeScan
                     let failed = results |> List.filter (fun result -> not result.Passed)
 
                     let allLines =
@@ -413,7 +413,7 @@ module Gate =
         writer.WriteLine(sprintf "%d passed, %d failed, %d skipped" passed failed skipped)
         writer.WriteLine(if report.Ok then "GATE: PASS" else "GATE: FAIL")
 
-    let runWithOptions (root: string) (rid: string) (group: string option) (json: string option option) (reusePublished: bool) : int =
+    let runWithOptions (root: string) (rid: string) (group: string option) (json: string option option) (reusePublished: bool) runSelfTests : int =
         match selectChecks group with
         | Error message ->
             Console.Error.WriteLine("error: " + message)
@@ -424,7 +424,7 @@ module Gate =
                 | [] ->
                     let mutable priorScrapeScan = None
                     [ for spec in selected do
-                          let result = executeCheck root rid reusePublished spec json.IsSome priorScrapeScan
+                          let result = executeCheck root rid reusePublished spec json.IsSome runSelfTests priorScrapeScan
                           if spec.Id = "scrape-guard" && result.Status = Pass then priorScrapeScan <- Some result.Findings
                           yield result ]
                 | errors ->

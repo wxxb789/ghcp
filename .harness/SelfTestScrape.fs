@@ -43,7 +43,17 @@ module SelfTestScrape =
     let private listCase = "scrape.list-format"
     let private gitZCaseName = "scrape.git-z-records"
     let private statusName = "scrape.goal-status-punctuation"
-    let primitiveCaseNames = [ mintCase; listCase; gitZCaseName; statusName ]
+    let private markdigLiteralName = "prim.of-markdig-literal"
+    let primitiveCaseNames = [ mintCase; listCase; gitZCaseName; statusName; markdigLiteralName ]
+
+    let private markdigLiteralCase root =
+        let path = makeRoot root
+        write path "goals/0002f-fixture.md" "# Fixture\n\nStatus: Done, pending review\n"
+        write path ".harness/parser-primitives-planned.json" """{"schema":1,"planned":[{"binding":"Fixture.leaf","goal":"0002f"}]}"""
+        let findings = scan path
+        let expected = "planned primitive Fixture.leaf has invalid goal 0002f: unrecognized goal status 'Done,'"
+        let messages = findings |> List.map (fun finding -> finding.Rule, finding.Message)
+        messages = [ ("SCRAPE.primitive-planned", expected) ], sprintf "%A" messages
 
     let private cleanCheck findings =
         not (anyRule findings "SCAN.host" || anyRule findings "SCAN.compilation-error" || anyRule findings "SCRAPE.unchecked-file")
@@ -629,4 +639,5 @@ module Scoped =
             "scrape.fcs-bind-error", [ "SCAN.compilation-error" ], lazy (bindErrorCase root)
             "scrape.primitive-planned-done", [ "SCRAPE.primitive-planned" ], lazy (plannedCase root)
             "scrape.primitive-body-seed", [], lazy (seedCase root priorScan)
+            markdigLiteralName, [ "SCRAPE.primitive-planned" ], lazy (markdigLiteralCase root)
             gitZCaseName, [], lazy (gitZCase ()) ]

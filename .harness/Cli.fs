@@ -522,7 +522,7 @@ module Cli =
             Gate.writeList Console.Out asJson
             0
         | GateCommand(group, json, reusePublished) ->
-            Gate.runWithOptions root (Host.hostRuntimeIdentifier ()) group json reusePublished
+            Gate.runWithOptions root (Host.hostRuntimeIdentifier ()) group json reusePublished (SelfTest.runGuards root splitList)
         | BuildCommand configuration ->
             let result = DotNet.build root configuration
 
@@ -572,7 +572,7 @@ module Cli =
         | HarnessCompileCommand -> runHarnessCompile root
         | SecretsCommand -> runSecrets root
         | SelfTestCommand(filter, jsonPath) ->
-            let results = SelfTest.runFiltered root filter
+            let results = SelfTest.runFiltered root splitList filter
 
             jsonPath |> Option.iter (fun path -> GuardRegistry.writeJson root path (selfTestJson results))
 

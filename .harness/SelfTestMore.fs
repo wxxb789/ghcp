@@ -4,7 +4,11 @@ module SelfTestMore =
 
     open System
     open System.IO
+    open System.Net.Http
+    open System.Net.ServerSentEvents
+    open System.Text
     open System.Text.Json
+    open System.Xml.Linq
 
     let private fixture (root: string) (guard: string) (caseName: string) : string =
         Path.Combine(root, ".harness", "fixtures", guard, caseName)
@@ -56,19 +60,108 @@ module SelfTestMore =
     let private secretName = "secret-log-guard.fail-acronym-token"
     let private trustName = "trust-guard.fail-banned-name-literal"
 
-    let primitiveCaseNames = [ lineName; pathName; squashName; multilineName; secretName; trustName ]
+    let private jsonLeaf (literal: string) =
+        use document = JsonDocument.Parse literal
+        ParsedText.ofJsonString document.RootElement
+
+    let private truncateCase () =
+        let first = jsonLeaf "\"one whole line\""
+        let lines = [ first; jsonLeaf "\"another line\"" ]
+        Display.truncate 1 lines = [ first ] && Display.truncate 0 lines = [], "truncate keeps only whole lines"
+
+    let private suffixCase () =
+        Identifier.hasSuffix "AccessTokens" "tokens"
+        && not (Identifier.hasSuffix "AccessTokensCount" "tokens")
+        && not (Identifier.hasSuffix "Microprompts" "prompts"), "suffix must be the final identifier word"
+
+    let private equalsCase () =
+        let exact = jsonLeaf "\"one\""
+        let differentCase = jsonLeaf "\"One\""
+        ParsedText.equals (exact, RuleTable.one)
+        && not (ParsedText.equals (differentCase, RuleTable.one))
+        && not (ParsedText.equals (jsonLeaf "\"one more\"", RuleTable.one))
+        && ParsedText.equals (differentCase, RuleTable.one, StringComparison.OrdinalIgnoreCase), "equality is exact and ordinal by default"
+
+    let private startsWithCase () =
+        let differentCase = jsonLeaf "\"isWindows\""
+        ParsedText.startsWith (jsonLeaf "\"IsWindows\"", RuleTable.is)
+        && not (ParsedText.startsWith (jsonLeaf "\"ThisIsWindows\"", RuleTable.is))
+        && not (ParsedText.startsWith (differentCase, RuleTable.is))
+        && ParsedText.startsWith (differentCase, RuleTable.is, StringComparison.OrdinalIgnoreCase), "prefix must begin at the first character"
+
+    let private jsonStringCase () =
+        use document = JsonDocument.Parse """{"two":"o\u006ee"}"""
+        let property = document.RootElement.EnumerateObject() |> Seq.exactlyOne
+        ParsedText.equals (ParsedText.ofJsonString property.Value, RuleTable.one)
+        && ParsedText.equals (ParsedText.ofJsonString property, RuleTable.two), "JSON string decodes the value; property producer preserves the name"
+
+    let private xmlValueCase () =
+        let element = XElement.Parse "<root sample='t&#119;o'>o&#110;e</root>"
+        ParsedText.equals (ParsedText.ofXmlValue element, RuleTable.one)
+        && ParsedText.equals (ParsedText.ofXmlValue (element.Attribute(XName.Get "sample")), RuleTable.two), "XML element and attribute preserve decoded text"
+
+    let private uriComponentCase () =
+        let uri = Uri "https://example.invalid/two?ignore=other#one%20two"
+        ParsedText.ofUriComponent uri UriComponents.Fragment = jsonLeaf "\"one%20two\"", "URI component preserves escaping without the fragment delimiter"
+
+    let private sseDataCase () =
+        use stream = new MemoryStream(Encoding.UTF8.GetBytes "event: update\ndata: one\ndata: two\n\n")
+        let item = SseParser.Create(stream).Enumerate() |> Seq.exactlyOne
+        ParsedText.ofSseData item = jsonLeaf "\"one\\ntwo\"", "SSE producer keeps data lines, not the event name"
+
+    let private headerValueCase () =
+        use response = new HttpResponseMessage()
+        response.Headers.Add("X-Fixture", [ "one"; "two" ])
+        ParsedText.ofHeaderValue response.Headers "X-Fixture" = jsonLeaf "\"one, two\""
+        && ParsedText.ofHeaderValue response.Headers "X-Missing" = jsonLeaf "\"\"", "header values are joined in order; missing header is empty"
+
+    let private ruleTextCase () =
+        let one = jsonLeaf "\"one\""
+        ParsedText.equals (one, RuleTable.one) && not (ParsedText.equals (one, RuleTable.two)), "rule table preserves distinct lexical values"
+
+    let private secretValueCase () =
+        let planted = SecretValue.ofPlantedFixture "planted-fixture-only"
+        ParsedText.equals (jsonLeaf "\"planted-fixture-only\"", planted)
+        && not (ParsedText.equals (jsonLeaf "\"other-fixture\"", planted)), "fixture secret preserves its value and rejects a different one"
+
+    let private leafCases =
+        [ "prim.display-truncate", truncateCase
+          "prim.identifier-has-suffix", suffixCase
+          "prim.parsedtext-equals", equalsCase
+          "prim.parsedtext-starts-with", startsWithCase
+          "prim.of-json-string", jsonStringCase
+          "prim.of-xml-value", xmlValueCase
+          "prim.of-uri-component", uriComponentCase
+          "prim.of-sse-data", sseDataCase
+          "prim.of-header-value", headerValueCase
+          "prim.ruletext-of-rule-table", ruleTextCase
+          "prim.secretvalue-of-planted-fixture", secretValueCase ]
+
+    let private syntaxValueName = "prim.of-syntax-value-text"
+    let private unsafeWrapName = "prim.unsafe-wrap"
+    let private capturedLineName = "prim.of-captured-line"
+
+    let primitiveCaseNames =
+        [ lineName; pathName; squashName; multilineName; secretName; trustName; syntaxValueName; unsafeWrapName; capturedLineName ]
+        @ List.map fst leafCases
 
     let private lineCase () =
-        let capture = ProcCapture.create 0 "one\r\ntwo\n" "" false false
-        let lines = LineText.lines capture
-        let oneLine = LineText.single (ProcCapture.create 0 "one\r\n" "" false false)
-        (match lines with
-         | [ first; second ] ->
-             ParsedText.equals (first, RuleTable.one)
-             && ParsedText.equals (second, RuleTable.two)
-             && ParsedText.equals (oneLine, RuleTable.one)
-         | _ -> false),
-        sprintf "%d line(s)" lines.Length
+        [ lineName, [], lazy (
+              let capture = ProcCapture.create 0 "one\r\ntwo\n" "" false false
+              let lines = LineText.lines capture
+              (match lines with
+               | [ first; second ] ->
+                   let oneLine = LineText.single (ProcCapture.create 0 "one\r\n" "" false false)
+                   ParsedText.equals (first, RuleTable.one)
+                   && ParsedText.equals (second, RuleTable.two)
+                   && ParsedText.equals (oneLine, RuleTable.one)
+               | _ -> false),
+              sprintf "%d line(s)" lines.Length)
+          capturedLineName, [], lazy (
+              let capture = ProcCapture.create 0 "one\r\n\r\ntwo\n" "not stdout\n" false false
+              let lines = ParsedText.ofCapturedLine capture
+              lines = [ jsonLeaf "\"one\""; jsonLeaf "\"\""; jsonLeaf "\"two\"" ],
+              sprintf "captured %d line(s); expected the interior blank, not the trailing delimiter or stderr" lines.Length) ]
 
     let private primitiveCases () =
         let parse index read =
@@ -177,8 +270,11 @@ module SelfTestMore =
         let lowercase = lazy (
             let _, passed, detail = expectBothWarningChecks root lowerCaseName "fail-nowarn-lowercase"
             passed, detail)
+        let symbolRule = "R9.os-check-outside-platform"
+        let tokenRule = "TRUST.banned-name-literal"
+        let symbolRules = lazy (rules root "platform-guard" "fail-static-import")
 
-        [ yield lineName, [], lazy (lineCase ())
+        [ yield! lineCase ()
           yield pathName, [], lazy (pathCase ())
           yield "lockfile-guard.pass-nowarn-sdk-il2121", [], lazy (
               let json = File.ReadAllText(Path.Combine(fixture root "lockfile-guard" "pass-nowarn-sdk-il2121", "msbuild.json"))
@@ -191,6 +287,12 @@ module SelfTestMore =
           yield rejectIl2121 "lockfile-guard.fail-il2121-not-sdk" (evaluated "1701;1702;IL2121" "" "true") withoutSdk
           yield rejectIl2121 "lockfile-guard.fail-il2121-lowercase" (evaluated "1701;1702;il2121" "" "") withoutSdk
           yield rejectIl2121 "lockfile-guard.fail-il2121-no-append" (evaluated "1701;1702;IL2121" "" "") (evaluated "1701;1702;IL2121" "" "true")
+          for name, check in leafCases do yield name, [], lazy (check ())
+          yield syntaxValueName, [ tokenRule; symbolRule ], lazy (
+              let tokens = rules root "trust-guard" "fail-banned-name-literal"
+              List.contains tokenRule tokens && List.contains symbolRule symbolRules.Value,
+              sprintf "syntax token: %A; symbol: %A" tokens symbolRules.Value)
+          yield unsafeWrapName, [ symbolRule ], lazy (List.contains symbolRule symbolRules.Value, sprintf "wrapped symbol: %A" symbolRules.Value)
           for name, check in primitiveCases () do yield name, [], check
           yield "evidence-guard.goal-status-punctuation", [ "MUT.lifecycle" ], lazy (evidenceStatusPunctuation ())
           yield rule "bypass.egress-guard/fail-single-quote-tunit" "egress-guard" "fail-single-quote-tunit" "EGRESS.detector-missing"

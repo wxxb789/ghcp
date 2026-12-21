@@ -646,7 +646,7 @@ module SelfTest =
               let lines = Repo.lineCount (Path.Combine(root, "build.fsx"))
               lines <= 30, sprintf "build.fsx: %d lines (cap 30)" lines) ]
 
-    let private runCases root (filter: string option) includeProductProcesses priorScrapeScan =
+    let private runCases root splitList (filter: string option) includeProductProcesses priorScrapeScan =
         configureCatalog ()
         let locTree = lazy (createLocFixtures ())
         let evidenceCases = SelfTestEvidence.cases root
@@ -667,7 +667,7 @@ module SelfTest =
                   yield false, SelfTestHost.cases root
                   yield false, SelfTestSecurity.cases root
                   yield false, bannedCases
-                  yield false, withoutRules (SelfTestCli.cases root includeProductProcesses)
+                  yield false, withoutRules (SelfTestCli.cases root includeProductProcesses splitList)
                   yield true, evidenceCases ]
             if filter.IsNone then
                 let counts = groups |> List.collect snd |> List.countBy (fun (name, _, _) -> name) |> Map.ofList
@@ -707,6 +707,6 @@ module SelfTest =
             cleanBannedFixture ()
             if locTree.IsValueCreated then Directory.Delete(locTree.Value, recursive = true)
 
-    let runFiltered (root: string) (filter: string option) = runCases root filter true None
+    let runFiltered (root: string) splitList (filter: string option) = runCases root splitList filter true None
 
-    let runGuards (root: string) priorScrapeScan = runCases root None false priorScrapeScan
+    let runGuards (root: string) splitList priorScrapeScan = runCases root splitList None false priorScrapeScan

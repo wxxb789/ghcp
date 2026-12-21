@@ -198,7 +198,7 @@ module ScrapeChecks =
 
         if basePrimitives.IsNone && not plan.FixtureMode then
             let producers, exact = primitives |> List.partition (fun p -> p.Kind = "producer")
-            if producers.Length > 11 || exact.Length > 21 then
+            if producers.Length > 11 || exact.Length > 19 then
                 emit "SCRAPE.primitive-new" primitivePath "initial producer or exact/path primitive cap exceeded"
 
         let documented (entry: PrimitiveEntry) =
