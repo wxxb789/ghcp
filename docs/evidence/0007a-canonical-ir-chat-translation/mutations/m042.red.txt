@@ -1,6 +1,6 @@
-commit: 10ccb4fefe3148affd3246bb753047e877fdf4a9
-command: dotnet fsi build.fsx self-test --filter number-format.interpolation
-mutation: .harness/analyzers/SourceRules.fs:280
+commit: e5e2301a973bd87ecff568f962ac397240447336
+command: dotnet fsi build.fsx self-test --filter number-format.interpolation --json artifacts/m042.json
+mutation: .harness/analyzers/SourceRules.fs:284
 -                 yield here "number-format" "floating-point interpolation" interpolation
 +                 ()
 FAIL number-format.interpolation (0 matching findings)

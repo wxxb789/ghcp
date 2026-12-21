@@ -1,5 +1,5 @@
-commit: 10ccb4fefe3148affd3246bb753047e877fdf4a9
-command: dotnet fsi build.fsx self-test --filter scrape.waiver-grew; dotnet fsi build.fsx self-test --filter scrape.waiver-binding-scope
+commit: e5e2301a973bd87ecff568f962ac397240447336
+command: dotnet fsi build.fsx self-test --filter scrape.waiver-grew --json artifacts/m056.1.json; dotnet fsi build.fsx self-test --filter scrape.waiver-binding-scope --json artifacts/m056.2.json
 restored: .harness/analyzers/ScrapeRules.fs:286
 PASS scrape.waiver-grew (grew)
 SELF-TEST: PASS (1 cases)

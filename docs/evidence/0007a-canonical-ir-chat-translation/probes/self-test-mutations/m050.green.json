@@ -1,0 +1,1 @@
+{"schema":1,"cases":[{"name":"trx-counts.below-threshold","passed":true,"rule":"","ms":0,"rules":[],"detail":"one pass is below the threshold of two"}]}

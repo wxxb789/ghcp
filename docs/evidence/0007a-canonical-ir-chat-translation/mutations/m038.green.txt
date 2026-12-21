@@ -1,5 +1,5 @@
-commit: 10ccb4fefe3148affd3246bb753047e877fdf4a9
-command: dotnet fsi build.fsx self-test --filter source-literal-guard.empty-scope
-restored: .harness/analyzers/SourceRules.fs:485
+commit: e5e2301a973bd87ecff568f962ac397240447336
+command: dotnet fsi build.fsx self-test --filter source-literal-guard.empty-scope --json artifacts/m038.json
+restored: .harness/analyzers/SourceRules.fs:489
 PASS source-literal-guard.empty-scope (0 matching findings)
 SELF-TEST: PASS (1 cases)

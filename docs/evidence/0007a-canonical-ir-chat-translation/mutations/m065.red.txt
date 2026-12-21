@@ -1,57 +1,47 @@
-commit: 10ccb4fefe3148affd3246bb753047e877fdf4a9
-command: dotnet test --project tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-restore --no-artifact-post-processing -- --filter-uid "Ghcp.CodecTests.CopilotChatWireRequestTests.1.1.RequestFixtureMatchesOracle(System.String, System.Threading.CancellationToken).1.2.0" --output detailed --show-test-results all --progress off; dotnet test --project tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-restore --no-artifact-post-processing -- --filter-uid "Ghcp.CodecTests.AnthropicToChatRequestTests.1.1.RequestFixtureMatchesOracle(System.String, System.Threading.CancellationToken).1.4.0" --output detailed --show-test-results all --progress off
+commit: e5e2301a973bd87ecff568f962ac397240447336
+command: dotnet test --project tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-restore --no-artifact-post-processing -- --treenode-filter "/*/Ghcp.CodecTests/ChatRequestShapingTests/*" --output detailed --show-test-results all --progress off
 mutation: src/Ghcp/Features/CopilotRequestHeaders/InitiatorResolution.cs:14
 -             _ => hasAssistantOrToolTurn ? "agent" : "user",
 +             _ => "user",
-Running tests from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\shape-b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-failed RequestFixtureMatchesOracle(agent-turns) (270ms)
+Running tests from Q:\.tools\.temp\g7a-evidence-0poo4ltt\codec\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ChatPassthroughMatchesOracle(budget-only-null-effort) (259ms)
+  from Q:\.tools\.temp\g7a-evidence-0poo4ltt\codec\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+failed MessagesTranslationMatchesOracle(cache-and-citations) (218ms)
+  [Test Failure] AssertionException: Expected to be equal to "agent", because cache-and-citations: x-initiator
+but received "user"
+
+at Assert.That(value).IsEqualTo(expectedValue).Because("cache-and-citations: x-initiator")
+  from Q:\.tools\.temp\g7a-evidence-0poo4ltt\codec\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to "agent", because cache-and-citations: x-initiator
+  but received "user"
+  
+  at Assert.That(value).IsEqualTo(expectedValue).Because("cache-and-citations: x-initiator")
+    at Ghcp.CodecTests.AnthropicToChatRequestTests.AssertRequestFixtureAsync(String name, CancellationToken ct) in Q:\.tools\.temp\g7a-evidence-0poo4ltt\codec\tests\Ghcp.CodecTests\AnthropicToChatRequestTests.cs:96
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+passed ChatPassthroughMatchesOracle(sys-null) (295ms)
+  from Q:\.tools\.temp\g7a-evidence-0poo4ltt\codec\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+failed ChatPassthroughMatchesOracle(agent-turns) (297ms)
   [Test Failure] AssertionException: Expected to be equal to "agent"
 but received "user"
 
 at Assert.That(actualValue).IsEqualTo(value)
-  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\shape-b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  from Q:\.tools\.temp\g7a-evidence-0poo4ltt\codec\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
   TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to "agent"
   but received "user"
   
   at Assert.That(actualValue).IsEqualTo(value)
-    at Ghcp.CodecTests.CopilotChatWireRequestTests.RequestFixtureMatchesOracle(String caseName, CancellationToken ct) in Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\shape-b\tests\Ghcp.CodecTests\CopilotChatWireRequestTests.cs:79
+    at Ghcp.CodecTests.CopilotChatWireRequestTests.AssertRequestFixtureAsync(String caseName, CancellationToken ct) in Q:\.tools\.temp\g7a-evidence-0poo4ltt\codec\tests\Ghcp.CodecTests\CopilotChatWireRequestTests.cs:83
        --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
-Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\shape-b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) failed with 1 error(s) [+0/x1/?0] (1s 889ms)
+Q:\.tools\.temp\g7a-evidence-0poo4ltt\codec\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) failed with 2 error(s) [+2/x2/?0] (1s 708ms)
 Exit code: 2
 
   In process file artifacts produced:
-    - Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\shape-b\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
+    - Q:\.tools\.temp\g7a-evidence-0poo4ltt\codec\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
 
 Test run summary: Failed!
-  total: 1
-  failed: 1
-  succeeded: 0
+  total: 4
+  failed: 2
+  succeeded: 2
   skipped: 0
-  duration: 2s 660ms
-Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes
-Running tests from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\shape-b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-failed RequestFixtureMatchesOracle(assistant-text) (358ms)
-  [Test Failure] AssertionException: Expected to be equal to "agent", because assistant-text: x-initiator
-but received "user"
-
-at Assert.That(value).IsEqualTo(expectedValue).Because("assistant-text: x-initiator")
-  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\shape-b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to "agent", because assistant-text: x-initiator
-  but received "user"
-  
-  at Assert.That(value).IsEqualTo(expectedValue).Because("assistant-text: x-initiator")
-    at Ghcp.CodecTests.AnthropicToChatRequestTests.RequestFixtureMatchesOracle(String name, CancellationToken ct) in Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\shape-b\tests\Ghcp.CodecTests\AnthropicToChatRequestTests.cs:92
-       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
-Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\shape-b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) failed with 1 error(s) [+0/x1/?0] (2s 281ms)
-Exit code: 2
-
-  In process file artifacts produced:
-    - Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\shape-b\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
-
-Test run summary: Failed!
-  total: 1
-  failed: 1
-  succeeded: 0
-  skipped: 0
-  duration: 3s 434ms
+  duration: 2s 765ms
 Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes

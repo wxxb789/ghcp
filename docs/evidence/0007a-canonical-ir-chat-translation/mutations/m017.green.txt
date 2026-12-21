@@ -1,17 +1,17 @@
-commit: 10ccb4fefe3148affd3246bb753047e877fdf4a9
-command: dotnet test --project tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-restore --no-artifact-post-processing -- --filter-uid "Ghcp.CodecTests.AnthropicToChatResponseTests.1.1.NonStreamMatchesPinnedResponse(System.String, System.Threading.CancellationToken).1.11.0" --output detailed --show-test-results all --progress off
+commit: e5e2301a973bd87ecff568f962ac397240447336
+command: dotnet test --project tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-restore --no-artifact-post-processing -- --treenode-filter "/*/Ghcp.CodecTests/AnthropicToChatResponseIdTests/*" --output detailed --show-test-results all --progress off
 restored: src/Ghcp/Features/AnthropicMessagesProtocol/AnthropicMessagesResponseEncoder.cs:16
-Running tests from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed NonStreamMatchesPinnedResponse(full-message) (98ms)
-  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) passed [+1/x0/?0] (1s 810ms)
+Running tests from Q:\.tools\.temp\g7a-evidence-0poo4ltt\codec\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed PreservesUpstreamResponseId (82ms)
+  from Q:\.tools\.temp\g7a-evidence-0poo4ltt\codec\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+Q:\.tools\.temp\g7a-evidence-0poo4ltt\codec\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) passed [+1/x0/?0] (1s 132ms)
 
   In process file artifacts produced:
-    - Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
+    - Q:\.tools\.temp\g7a-evidence-0poo4ltt\codec\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
 
 Test run summary: Passed!
   total: 1
   failed: 0
   succeeded: 1
   skipped: 0
-  duration: 2s 887ms
+  duration: 1s 680ms

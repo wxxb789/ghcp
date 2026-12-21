@@ -1,17 +1,23 @@
-commit: 10ccb4fefe3148affd3246bb753047e877fdf4a9
-command: dotnet test --project tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-restore --no-artifact-post-processing -- --filter-uid "Ghcp.CodecTests.AnthropicToChatRequestTests.1.1.RequestFixtureMatchesOracle(System.String, System.Threading.CancellationToken).1.62.0" --output detailed --show-test-results all --progress off
+commit: e5e2301a973bd87ecff568f962ac397240447336
+command: dotnet test --project tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-restore --no-artifact-post-processing -- --treenode-filter "/*/Ghcp.CodecTests/ChatRequestShapingTests/*" --output detailed --show-test-results all --progress off
 restored: src/Ghcp/Features/CopilotChatWire/CopilotChatRequestEncoder.cs:48
-Running tests from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed RequestFixtureMatchesOracle(system-text) (179ms)
-  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) passed [+1/x0/?0] (1s 842ms)
+Running tests from Q:\.tools\.temp\g7a-evidence-0poo4ltt\codec\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ChatPassthroughMatchesOracle(budget-only-null-effort) (255ms)
+  from Q:\.tools\.temp\g7a-evidence-0poo4ltt\codec\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ChatPassthroughMatchesOracle(sys-null) (247ms)
+  from Q:\.tools\.temp\g7a-evidence-0poo4ltt\codec\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed MessagesTranslationMatchesOracle(cache-and-citations) (184ms)
+  from Q:\.tools\.temp\g7a-evidence-0poo4ltt\codec\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ChatPassthroughMatchesOracle(agent-turns) (280ms)
+  from Q:\.tools\.temp\g7a-evidence-0poo4ltt\codec\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+Q:\.tools\.temp\g7a-evidence-0poo4ltt\codec\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) passed [+4/x0/?0] (1s 534ms)
 
   In process file artifacts produced:
-    - Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-b\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
+    - Q:\.tools\.temp\g7a-evidence-0poo4ltt\codec\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
 
 Test run summary: Passed!
-  total: 1
+  total: 4
   failed: 0
-  succeeded: 1
+  succeeded: 4
   skipped: 0
-  duration: 3s 055ms
+  duration: 2s 620ms

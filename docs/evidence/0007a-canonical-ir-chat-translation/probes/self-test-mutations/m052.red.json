@@ -1,0 +1,1 @@
+{"schema":1,"cases":[{"name":"evidence-clauses.path-outside","passed":false,"rule":"","ms":3429,"rules":[],"detail":"only evidence paths pass; source edits and descendants of allowed files fail"}]}
