@@ -56,8 +56,54 @@ with no route delta, including the new Responses-default family pin. Request and
 
 ## Verification status
 
-The local evidence is tied to code commit `10ccb4fefe3148affd3246bb753047e877fdf4a9`. It does not attest GitHub Actions or
-any other platform.
+CI attestation is bound to PR #21 code commit `ceb43e4eb6f5c750186c5f6e0ce01dd8681be15f`,
+GitHub Actions run `50896941863` (attempt `1`), where all 7/7 checks passed (`guards`,
+`windows-latest / win-x64`, `ubuntu-latest / linux-x64`, `macos-latest / osx-arm64`,
+`egress-deny`, `tier2 ubuntu-24.04-arm / linux-arm64`, `tier2 windows-11-arm / win-arm64`).
+
+Committed CI and judging artifacts under `docs/evidence/0007a-canonical-ir-chat-translation/`:
+
+- [`clauses.json`](0007a-canonical-ir-chat-translation/clauses.json) and
+  [`clauses.check.json`](0007a-canonical-ir-chat-translation/clauses.check.json) (44 test mappings +
+  48 command mappings verified across the complete four-job CI matrix via
+  `dotnet fsi build.fsx evidence-clauses --trx ...` and `--verify`);
+- [`selftest.json`](0007a-canonical-ir-chat-translation/selftest.json) and
+  [`selftest.ci-run.json`](0007a-canonical-ir-chat-translation/selftest.ci-run.json) (CI `guards` job
+  self-test report);
+- [`counts.json`](0007a-canonical-ir-chat-translation/counts.json) (filtered tier-1 TRX counts across
+  `linux-x64`, `osx-arm64`, `win-x64` against `count-thresholds.json`);
+- [`smoke.json`](0007a-canonical-ir-chat-translation/smoke.json) (`linux-x64` canonical copy), plus
+  [`smoke.linux-x64.json`](0007a-canonical-ir-chat-translation/smoke.linux-x64.json),
+  [`smoke.osx-arm64.json`](0007a-canonical-ir-chat-translation/smoke.osx-arm64.json), and
+  [`smoke.win-x64.json`](0007a-canonical-ir-chat-translation/smoke.win-x64.json);
+- [`probes/regenerate.json`](0007a-canonical-ir-chat-translation/probes/regenerate.json),
+  `probes/*.manifest.json`, `probes/generators.check.json`, and `probes/self-test-mutations/`.
+
+Head analyzer counts on `ceb43e4eb6f5c750186c5f6e0ce01dd8681be15f` (`dotnet fsi build.fsx source-literal-guard`,
+350 scoped files, sha256 `ff1571c48fee526ecff701b34e110e997d98f695d4ddbee81efb26ef1cf78a26`,
+353 Compile, 310 references, 29 analyzers, 15 generators, 17 generated trees, 0 generator diagnostics):
+
+| Rule | Head findings | Allowed | Witnesses |
+|---|---:|---:|---:|
+| `chatwire-max-tokens` | 0 | 0 | 10 |
+| `chat-extension-literal` | 0 | 0 | 5 |
+| `gpt5-literal` | 0 | 0 | 1 |
+| `pending-text` | 0 | 0 | 0 |
+| `removed-symbol` | 0 | 0 | 0 |
+| `issue-path-root` | 3 | 3 | 0 |
+| `number-format` | 15 | 15 | 0 |
+| `adapter-count` | 0 | 0 | 0 |
+| `test-timeout` | 302 | 302 | 0 |
+
+Micro-benchmark numbers (`dotnet fsi build.fsx bench micro --filter "*CanonicalTranslationBenchmarks*" --job short`,
+recorded with no threshold, win-x64):
+
+| Method | Mean | Error | StdDev | Allocated |
+|---|---:|---:|---:|---:|
+| `AnthropicDecode` | 58.12 us | 55.43 us | 3.038 us | 38,816 B |
+| `ChatEncode` | 107.49 us | 17.79 us | 0.975 us | 394,303 B |
+| `ChatSseDecode` | 321.18 us | 1,523.83 us | 83.526 us | 111,944 B |
+| `AnthropicStreamEncode` | 49.54 us | 11.15 us | 0.611 us | 280 B |
 
 The SDK analyzer independently reproduced the `a2763737` bootstrap baseline: 258 tests without
 a timeout across 49 files, 41 above 10,000 ms, and one sleep in

@@ -1,6 +1,6 @@
 # 0007a - Canonical IR: Messages <-> Chat translation and wire selection (synthetic fixtures)
 
-Status: Ready (r12 2026-12-19, Opus).
+Status: Done (PR #21; contract r12 2026-12-19, Opus).
 - r6 split the r5 contract `0007-canonical-ir-chat-translation.md` into four goals:
   - this file;
   - [0007b](0007b-real-request-corpus.md), the recorded corpus;

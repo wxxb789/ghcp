@@ -1,0 +1,9 @@
+{
+  "commit": "ceb43e4eb6f5c750186c5f6e0ce01dd8681be15f",
+  "job": "guards",
+  "rid": "linux-x64",
+  "runAttempt": 1,
+  "runId": 50896941863,
+  "sha256": "7a3b0cdebec403f02f0109343b5de79dcffde83584e57de70bfbf414fcedee1a",
+  "suite": "self-test"
+}
