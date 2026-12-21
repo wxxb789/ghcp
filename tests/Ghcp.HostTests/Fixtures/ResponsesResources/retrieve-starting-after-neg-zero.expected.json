@@ -1,0 +1,27 @@
+{
+  "status": 200,
+  "contentType": "application/json",
+  "headers": {},
+  "body": "{\"id\":\"resp_1\",\"object\":\"response\",\"status\":\"completed\",\"output\":[]}",
+  "deltas": [],
+  "expectUpstreamCall": true,
+  "upstreamOracle": {
+    "method": "GET",
+    "pathAndQuery": "/responses/resp_1?starting_after=0",
+    "headers": {
+      "content-type": "application/json",
+      "x-github-api-version": "2025-04-01"
+    },
+    "body": null
+  },
+  "upstream": {
+    "method": "GET",
+    "pathAndQuery": "/responses/resp_1?starting_after=0",
+    "headers": {
+      "content-type": "application/json",
+      "x-github-api-version": "2025-04-01"
+    },
+    "body": null
+  },
+  "upstreamDeltas": []
+}

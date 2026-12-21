@@ -1,0 +1,13 @@
+{
+  "model": "reasoner-a",
+  "input": [
+    {
+      "role": "user",
+      "content": "hi"
+    }
+  ],
+  "reasoning": {
+    "effort": "low"
+  },
+  "store": false
+}

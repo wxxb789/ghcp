@@ -1,0 +1,58 @@
+{
+  "status": 200,
+  "contentType": "application/json",
+  "headers": {
+    "x-github-request-id": "github-req-2xx",
+    "x-ratelimit-remaining": "7",
+    "x-request-id": "upstream-req-2xx",
+    "retry-after": "4"
+  },
+  "body": "{\"id\":\"resp_1\",\"object\":\"response\",\"status\":\"completed\",\"output\":[]}",
+  "deltas": [
+    {
+      "id": "diagnostic-headers",
+      "patch": [
+        {
+          "op": "add",
+          "path": "/headers/x-github-request-id",
+          "value": "github-req-2xx"
+        },
+        {
+          "op": "add",
+          "path": "/headers/x-ratelimit-remaining",
+          "value": "7"
+        },
+        {
+          "op": "add",
+          "path": "/headers/x-request-id",
+          "value": "upstream-req-2xx"
+        },
+        {
+          "op": "add",
+          "path": "/headers/retry-after",
+          "value": "4"
+        }
+      ]
+    }
+  ],
+  "expectUpstreamCall": true,
+  "upstreamOracle": {
+    "method": "GET",
+    "pathAndQuery": "/responses/resp_1",
+    "headers": {
+      "content-type": "application/json",
+      "x-github-api-version": "2025-04-01"
+    },
+    "body": null
+  },
+  "upstream": {
+    "method": "GET",
+    "pathAndQuery": "/responses/resp_1",
+    "headers": {
+      "content-type": "application/json",
+      "x-github-api-version": "2025-04-01"
+    },
+    "body": null
+  },
+  "upstreamDeltas": []
+}

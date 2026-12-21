@@ -6,6 +6,8 @@ module SmokeChat =
     open System.IO
     open System.Net.Http
     open System.Net.Http.Headers
+    open System.Net.ServerSentEvents
+    open System.Text
     open System.Text.Json
 
     let rec private canonicalJsonEqual (left: JsonElement) (right: JsonElement) : bool =
@@ -130,8 +132,7 @@ module SmokeChat =
             with ex ->
                 false, ex.Message
 
-    let private postBytes (client: HttpClient) (url: string) (body: byte[]) : int * byte[] * string =
-        use content = new ByteArrayContent(body)
+    let private post (client: HttpClient) (url: string) (content: HttpContent) : int * byte[] * string =
         content.Headers.ContentType <- MediaTypeHeaderValue("application/json")
         use request = new HttpRequestMessage(HttpMethod.Post, url)
         request.Content <- content
@@ -143,9 +144,110 @@ module SmokeChat =
             | value -> if isNull value.MediaType then "" else value.MediaType
         int response.StatusCode, bytes, mediaType
 
+    let private postBytes (client: HttpClient) (url: string) (body: byte[]) =
+        post client url (new ByteArrayContent(body))
+
     let private getBytes (client: HttpClient) (url: string) : int * byte[] =
         use response = client.GetAsync(url: string).GetAwaiter().GetResult()
         int response.StatusCode, response.Content.ReadAsByteArrayAsync().GetAwaiter().GetResult()
+
+    let private sseEventsEqual (actual: Stream) (expected: Stream) : bool =
+        let readEvents stream = SseParser.Create(stream).Enumerate() |> Seq.toArray
+        let left = readEvents actual
+        let right = readEvents expected
+        let dataEqual (leftData: string) (rightData: string) =
+            if String.Equals(leftData, rightData, StringComparison.Ordinal) then true
+            else
+                try
+                    use leftDoc = JsonDocument.Parse(leftData)
+                    use rightDoc = JsonDocument.Parse(rightData)
+                    canonicalJsonEqual leftDoc.RootElement rightDoc.RootElement
+                with :? JsonException -> false
+        right.Length > 0
+        && left.Length = right.Length
+        && Array.forall2
+            (fun (actual: SseItem<string>) (expected: SseItem<string>) ->
+                String.Equals(actual.EventType, expected.EventType, StringComparison.Ordinal)
+                && String.Equals(actual.EventId, expected.EventId, StringComparison.Ordinal)
+                && dataEqual actual.Data expected.Data)
+            left
+            right
+
+    let responsesUpstreamShape (root: string) (captureDirectory: string) : bool * string =
+        let upstreamExpected =
+            File.ReadAllText(Path.Combine(root, "bench", "scenarios", "s7", "upstream.responses.json"))
+        match readCapturedByPath "/responses" captureDirectory with
+        | None -> false, "no captured /responses request"
+        | Some(body, headerValues, headerNames) ->
+            try
+                use actual = JsonDocument.Parse body
+                use expected = JsonDocument.Parse upstreamExpected
+                let shaped = canonicalJsonEqual actual.RootElement expected.RootElement
+                let initiator = Map.tryFind "x-initiator" headerValues
+                let interactionType = Map.tryFind "x-interaction-type" headerValues
+                let agentTaskId = Map.tryFind "x-agent-task-id" headerValues
+                let clientSessionId = Map.tryFind "x-client-session-id" headerValues
+                let headerOk =
+                    initiator = Some "agent"
+                    && interactionType = Some "conversation-subagent"
+                    && agentTaskId = Some "bench-agent"
+                    && clientSessionId = Some "bench-session"
+                    && Set.contains "x-github-api-version" headerNames
+                    && not (Set.contains "openai-beta" headerNames)
+                shaped && headerOk,
+                sprintf
+                    "shaped %b, x-initiator %A, x-interaction-type %A, x-agent-task-id %A, x-client-session-id %A"
+                    shaped initiator interactionType agentTaskId clientSessionId
+            with ex -> false, ex.Message
+
+    let runResponsesCases
+        (root: string)
+        (client: HttpClient)
+        (ghcpPort: int)
+        (captureDirectory: string)
+        (addResult: string -> bool -> string -> unit)
+        : unit =
+        let scene fileName = SmokeSupport.scenePath root "s7" fileName
+        let baseUrl = sprintf "http://127.0.0.1:%d" ghcpPort
+        let s7Status, s7Body, s7Type =
+            post client (baseUrl + "/v1/responses") (new StreamContent(File.OpenRead(scene "request.json")))
+        use s7Expected = File.OpenRead(scene "response.client.sse")
+        use s7Actual = new MemoryStream(s7Body, writable = false)
+        let s7EventsMatch = sseEventsEqual s7Actual s7Expected
+        addResult
+            "responses-stream S7 /v1/responses"
+            (s7Status = 200 && s7Type = "text/event-stream" && s7EventsMatch)
+            (sprintf "status %d, %d bytes, type %s, events %b" s7Status s7Body.Length s7Type s7EventsMatch)
+
+        let shape = responsesUpstreamShape root captureDirectory
+        addResult "S7 upstream shape /v1/responses" (fst shape) (snd shape)
+
+        let unknownStatus, unknownBody, _ =
+            postBytes client (baseUrl + "/responses") (Encoding.UTF8.GetBytes """{"model":"unknown-model","input":"hi"}""")
+        let unknownOk =
+            try
+                use document = JsonDocument.Parse unknownBody
+                let error = document.RootElement.GetProperty("error")
+                unknownStatus = 400
+                && error.GetProperty("message").GetString() = "The selected model could not be resolved."
+                && error.GetProperty("type").GetString() = "invalid_request_error"
+                && error.GetProperty("param").GetString() = "model"
+            with _ -> false
+        addResult "responses unknown model 400" unknownOk (sprintf "status %d, body %s" unknownStatus (SmokeSupport.truncate unknownBody))
+
+        let retrieveStatus, retrieveBody = getBytes client (baseUrl + "/v1/responses/resp_x?stream=true")
+        let retrieveOk =
+            try
+                use document = JsonDocument.Parse retrieveBody
+                let error = document.RootElement.GetProperty("error")
+                retrieveStatus = 400
+                && error.GetProperty("param").GetString() = "stream"
+                && error.GetProperty("code").GetString() = "unsupported_streaming_retrieve"
+            with _ -> false
+        addResult
+            "responses retrieve stream=true 400"
+            retrieveOk
+            (sprintf "status %d, body %s" retrieveStatus (SmokeSupport.truncate retrieveBody))
 
     let runMessagesCases
         (root: string)

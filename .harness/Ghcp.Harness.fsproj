@@ -32,6 +32,7 @@
     <Compile Include="RestorePolicy.fs" />
     <Compile Include="MockCaptures.fs" />
     <Compile Include="DotNet.fs" />
+    <Compile Include="TrxCounters.fs" />
     <Compile Include="HostTypes.fs" />
     <Compile Include="AnalyzerHostSupport.fs" />
     <Compile Include="AnalyzerHostBaseline.fs" />
@@ -77,6 +78,7 @@
     <Compile Include="SelfTestDeprecatedExtra.fs" />
     <Compile Include="SelfTestDeprecated.fs" />
     <Compile Include="SelfTestBench.fs" />
+    <Compile Include="SelfTestTrx.fs" />
     <Compile Include="SelfTest.fs" />
     <Compile Include="Gate.fs" />
     <Compile Include="Cli.fs" />

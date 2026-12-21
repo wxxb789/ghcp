@@ -1,0 +1,20 @@
+{
+  "model": "gpt-4.1",
+  "input": [
+    {
+      "role": "user",
+      "content": "hi"
+    }
+  ],
+  "tools": [
+    {
+      "type": "function",
+      "name": "strict-false",
+      "parameters": {
+        "type": "object"
+      },
+      "strict": false
+    }
+  ],
+  "store": false
+}

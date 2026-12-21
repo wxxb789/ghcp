@@ -1,0 +1,7 @@
+{
+  "model": "",
+  "input": "hi",
+  "top_k": true,
+  "previous_response_id": "r",
+  "conversation": "c"
+}

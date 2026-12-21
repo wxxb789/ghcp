@@ -1,0 +1,59 @@
+{
+  "model": "gpt-4-1",
+  "input": [
+    {
+      "type": "item_reference",
+      "id": "msg_1"
+    },
+    {
+      "type": "message",
+      "role": "user",
+      "content": [
+        {
+          "type": "input_text",
+          "text": "hello __SUBAGENT_MARKER__{\"agent_id\":\"agent-1\",\"session_id\":\"sess-1\"}"
+        },
+        {
+          "type": "input_text",
+          "text": ""
+        },
+        {
+          "type": "input_image",
+          "image_url": "data:image/png;base64,aGk="
+        }
+      ],
+      "phase": "commentary"
+    },
+    {
+      "type": "function_call_output",
+      "call_id": "orphan",
+      "output": "drop"
+    },
+    {
+      "role": "user",
+      "content": "last"
+    }
+  ],
+  "store": true,
+  "instructions": "sys __SUBAGENT_MARKER__{\"agent_id\":\"agent-1\",\"session_id\":\"sess-1\"}",
+  "tools": [
+    {
+      "type": "custom",
+      "name": "apply_patch"
+    },
+    {
+      "type": "function",
+      "name": "f",
+      "parameters": {
+        "type": "object",
+        "title": "x"
+      },
+      "strict": null
+    }
+  ],
+  "max_output_tokens": 4,
+  "stream": null,
+  "reasoning": {
+    "effort": "high"
+  }
+}

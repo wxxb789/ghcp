@@ -13,6 +13,13 @@ public sealed class ModelProfile
 
     public CopilotModel? Model { get; }
 
+    public string? ModelId =>
+        Model?.Id.ValueKind == JsonValueKind.String
+            ? Model.Id.GetString()
+            : null;
+
+    public bool IsReasoningModel => ReasoningEffort.Count > 0;
+
     public bool SupportsEndpoint(string endpoint) =>
         Model is not null && global::Ghcp.Features.ModelCatalog.ModelCatalog.SupportsEndpoint(Model, endpoint);
 

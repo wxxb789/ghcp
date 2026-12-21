@@ -1,0 +1,24 @@
+{
+  "model": "gpt-4.1",
+  "input": [
+    {
+      "role": "user",
+      "content": "hi"
+    }
+  ],
+  "tools": [
+    {
+      "type": "custom",
+      "name": "apply_patch",
+      "description": "shim"
+    },
+    {
+      "type": "custom",
+      "name": "other",
+      "description": "kept",
+      "format": {
+        "type": "text"
+      }
+    }
+  ]
+}

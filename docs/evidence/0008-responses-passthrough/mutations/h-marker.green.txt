@@ -1,0 +1,47 @@
+commit: d9eb37e9640f6063aa9a0b81c932377fcc78fa72
+command: dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-restore -p:RestoreLockedMode=true -- --treenode-filter "/*/Ghcp.CodecTests/ResponsesHeadersTests/*" --output detailed --show-test-results all
+restored: src/Ghcp/Features/CopilotResponsesWire/CopilotResponsesPatchPlan.cs:175
+Running tests from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ResourceContextHeadersOmitInitiatorAndVision (102ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RemovedItemsDoNotDriveHeaders (233ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ClientOpenAiAndCustomInitiatorHeadersAreNotForwarded (233ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed InteractionTypeAloneDoesNotCreateInteractionIdDefault (234ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed MarkerOverridesConversationUserAndSuppliesIds (233ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed MarkerDoesNotOverrideClientTaskOrEmptySession (234ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed SixClientContextHeadersAreForwarded (234ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed VisionHeaderIgnoresFunctionCallOutputImages (234ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed LastItemWinsOverEarlierAssistantTurn (234ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed SessionAliasAndClientSessionPrecedence (234ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed VisionHeaderForMessageImageAndFileIdImage (234ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed EmptyOrAbsentInputInfersUserWithNoInteractionDefaults (235ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed InteractionTypeOverridesInferenceBothWays (235ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed LastRoleTableDrivesInitiator (236ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed EmptyContextHeadersAreSuppressed (239ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed UntypedMessageMarkerIsNotScanned (274ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) passed [+16/x0/?0] (3s 357ms)
+
+  In process file artifacts produced:
+    - Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
+
+Test run summary: Passed!
+  total: 16
+  failed: 0
+  succeeded: 16
+  skipped: 0
+  duration: 4s 148ms

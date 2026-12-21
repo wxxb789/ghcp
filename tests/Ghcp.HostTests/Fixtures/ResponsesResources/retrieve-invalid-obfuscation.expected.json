@@ -1,0 +1,11 @@
+{
+  "status": 400,
+  "contentType": "application/json",
+  "headers": {},
+  "body": "{\"error\":{\"message\":\"Query parameter include_obfuscation must be true or false.\",\"type\":\"invalid_request_error\",\"param\":\"include_obfuscation\"}}",
+  "deltas": [],
+  "expectUpstreamCall": false,
+  "upstreamOracle": null,
+  "upstream": null,
+  "upstreamDeltas": []
+}

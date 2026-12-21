@@ -1,0 +1,13 @@
+{
+  "model": "gpt-4.1",
+  "input": [
+    {
+      "role": "user",
+      "content": "hi"
+    }
+  ],
+  "reasoning": {
+    "summary": null
+  },
+  "store": false
+}

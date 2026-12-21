@@ -1,0 +1,23 @@
+commit: d9eb37e9640f6063aa9a0b81c932377fcc78fa72
+command: dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-restore -p:RestoreLockedMode=true -- --treenode-filter "/*/Ghcp.CodecTests/ResponsesConfigTests/*" --output detailed --show-test-results all
+restored: src/Ghcp/Features/GhcpConfiguration/GhcpConfigFile.cs:19
+Running tests from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w5\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed AbsentKeyResolvesToDefaultOn (99ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w5\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed InvalidBooleanWarnsAndFallsBackToDefaultOn (111ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w5\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed UseFunctionApplyPatchIsRegisteredForGoal0008AndApplied (99ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w5\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed TrueAndFalseResolveDirectly (112ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w5\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w5\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) passed [+4/x0/?0] (1s 420ms)
+
+  In process file artifacts produced:
+    - Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w5\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
+
+Test run summary: Passed!
+  total: 4
+  failed: 0
+  succeeded: 4
+  skipped: 0
+  duration: 2s 348ms

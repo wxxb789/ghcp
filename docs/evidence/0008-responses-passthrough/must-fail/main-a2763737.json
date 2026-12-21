@@ -1,0 +1,20 @@
+{
+  "commit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+  "request": {
+    "method": "POST",
+    "path": "/v1/responses",
+    "contentType": "application/json",
+    "bodySource": "bench/scenarios/s7/request.json",
+    "bodyBytes": 20481
+  },
+  "response": {
+    "status": 404,
+    "contentType": "application/json;charset=utf-8",
+    "body": {
+      "error": {
+        "message": "Unknown endpoint. Check the request path.",
+        "type": "not_found_error"
+      }
+    }
+  }
+}

@@ -69,6 +69,7 @@ public sealed class MockCaptureWriter
         {
             writer.WriteStartObject();
             writer.WriteString(PathKey, path);
+            writer.WriteString("method", request.Method);
             writer.WriteString(BodyKey, Encoding.UTF8.GetString(body));
             writer.WriteStartArray(HeadersKey);
 
@@ -79,7 +80,25 @@ public sealed class MockCaptureWriter
 
             writer.WriteEndArray();
             writer.WriteStartObject(HeaderValuesKey);
-            foreach (string name in new[] { "x-initiator", "x-interaction-type", "anthropic-beta" })
+            foreach (string name in new[]
+            {
+                "x-initiator",
+                "x-interaction-type",
+                "x-interaction-id",
+                "x-agent-task-id",
+                "x-parent-agent-id",
+                "x-client-machine-id",
+                "anthropic-beta",
+                "x-github-api-version",
+                "copilot-vision-request",
+                "x-session-id",
+                "x-client-session-id",
+                "x-client-request-id",
+                "x-client-agent-id",
+                "x-client-agent-task-id",
+                "x-client-agent-session-id",
+                "x-client-agent-subagent-id",
+            })
             {
                 if (request.Headers.TryGetValue(name, out Microsoft.Extensions.Primitives.StringValues values) && values.Count > 0)
                 {

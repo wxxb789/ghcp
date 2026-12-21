@@ -1,0 +1,27 @@
+{
+  "status": 500,
+  "contentType": "application/json",
+  "headers": {},
+  "body": "{\"error\":{\"message\":\"Failed to delete response\",\"type\":\"upstream_error\"}}",
+  "deltas": [],
+  "expectUpstreamCall": true,
+  "upstreamOracle": {
+    "method": "DELETE",
+    "pathAndQuery": "/responses/resp_1",
+    "headers": {
+      "content-type": "application/json",
+      "x-github-api-version": "2025-04-01"
+    },
+    "body": null
+  },
+  "upstream": {
+    "method": "DELETE",
+    "pathAndQuery": "/responses/resp_1",
+    "headers": {
+      "content-type": "application/json",
+      "x-github-api-version": "2025-04-01"
+    },
+    "body": null
+  },
+  "upstreamDeltas": []
+}

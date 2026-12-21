@@ -184,6 +184,14 @@ Code-shaped), `response.json` (S3) / `response.sse` (S4, 200 events), and
 `scenarios.json` carry `stage: "pre-parity"` until 0022; Messages on a native model is
 passthrough-patched (the `CopilotMessagesWire` plan plus frame re-framing).
 
+S7 fixtures land with Goal 0008 under `bench/scenarios/s7/`: `request.json` (20 KB Codex-shaped:
+annotated function tools, a custom `apply_patch`, `item_reference` + orphan output, a subagent
+marker, `store:true`), `response.sse` with drifting `response.id`/`item_id`, the ghc-proxy
+`response.client.sse` expected stream, and `upstream.responses.{json,oracle.json,meta.json}`
+under the section 7 integrity rule; the S7 row carries `stage: "pre-parity"` until 0022 and is
+asserted passthrough-patched (upstream shaping, ids stabilized, mock-captured body equals
+`upstream.responses.json`).
+
 Mock settings: `ttfb=0ms, interEvent=0ms` for overhead; `interEvent=5ms` for M2(c). The mock stamps
 a monotonic send timestamp into a designated text field of each event for M2(c); the field is
 excluded from the equivalence comparison.

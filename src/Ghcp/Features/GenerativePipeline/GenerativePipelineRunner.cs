@@ -5,8 +5,10 @@ using Ghcp.Features.AnthropicMessagesProtocol;
 using Ghcp.Features.CopilotChatWire;
 using Ghcp.Features.CopilotMessagesWire;
 using Ghcp.Features.CopilotRequestHeaders;
+using Ghcp.Features.CopilotResponsesWire;
 using Ghcp.Features.ModelResolution;
 using Ghcp.Features.OpenAiChatProtocol;
+using Ghcp.Features.OpenAiResponsesProtocol;
 using Ghcp.Features.UpstreamDispatch;
 using Ghcp.Kernel.JsonRewrite;
 using Ghcp.Kernel.ProxyErrors;
@@ -27,12 +29,14 @@ public sealed partial class GenerativePipelineRunner
     private readonly IUpstreamBearerSource _bearerSource;
     private readonly ModelResolver _modelResolver;
     private readonly ILogger<GenerativePipelineRunner>? _logger;
+    private readonly bool _useFunctionApplyPatch;
 
     public GenerativePipelineRunner(
         UpstreamDispatcher dispatcher,
         IUpstreamBearerSource bearerSource,
         ModelResolver modelResolver,
-        ILogger<GenerativePipelineRunner>? logger = null)
+        ILogger<GenerativePipelineRunner>? logger = null,
+        ResponsesShapingOptions? shapingOptions = null)
     {
         ArgumentNullException.ThrowIfNull(dispatcher);
         ArgumentNullException.ThrowIfNull(bearerSource);
@@ -42,6 +46,7 @@ public sealed partial class GenerativePipelineRunner
         _bearerSource = bearerSource;
         _modelResolver = modelResolver;
         _logger = logger;
+        _useFunctionApplyPatch = shapingOptions?.UseFunctionApplyPatch ?? true;
     }
 
     public async Task<PatchOutcome> ExecuteAsync(
@@ -60,6 +65,11 @@ public sealed partial class GenerativePipelineRunner
         if (clientProtocol == ClientProtocol.AnthropicMessages)
         {
             return await ExecuteMessagesAsync(context, requestBody, cancellationToken);
+        }
+
+        if (clientProtocol == ClientProtocol.OpenAiResponses)
+        {
+            return await ExecuteResponsesAsync(context, requestBody, cancellationToken);
         }
 
         throw new ProxyErrorException(
@@ -264,6 +274,7 @@ public sealed partial class GenerativePipelineRunner
         {
             UpstreamWire.CopilotChat => "chat/completions",
             UpstreamWire.CopilotMessages => "v1/messages",
+            UpstreamWire.CopilotResponses => "responses",
             _ => throw new NotSupportedException($"upstream wire {wire} is not implemented"),
         };
 

@@ -1,0 +1,6 @@
+{
+  "status": 502,
+  "contentType": "application/json",
+  "headers": {},
+  "body": "{\"error\":{\"message\":\"bad gateway\",\"type\":\"upstream_error\"}}"
+}

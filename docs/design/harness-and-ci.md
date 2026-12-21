@@ -26,7 +26,7 @@ This table is the single source; `AGENTS.md` links here and goals name the subse
 | `test --aot` | publishes `Ghcp.CodecTests` NativeAOT for the host RID into `artifacts/aot-tests/<rid>/`, runs it, and requires the same `total:` count as the JIT run with zero failures | 0002 |
 | `test-egress [--expect-denied]` | runs the `[Explicit]` canary suite `tests/Ghcp.TestEgress.Canary` JIT, then NativeAOT for the host RID: the loopback cases must pass with 0 violations, the TEST-NET-1 `192.0.2.1:9` cases (500 ms timeouts) must fail with exactly 3 attributed violations, a never-stopped test-owned connect activity must produce 1 `pending` violation, a reflection-disposed listener and an early session end must both fail the run, a non-loopback connect that starts after the session seal must fail the whole process (whether it stops or is still running at exit) while a loopback one is allowed, a test cannot seal the session early through the public hook and a result override cannot hide its violation, the lifecycle API must stay internal, failing runs must still leave a report, and the detector self-check must pass (30 cases). Denied mode (`--expect-denied` or `GHCP_TEST_EGRESS_EXPECT_DENIED=1`, set by the `egress-deny` job) also requires `network_unreachable` in under 1 s and a flagged reverse-DNS case (34 cases). `test` and `test --aot` additionally require one clean egress report per suite process (section "Test egress guard") | 0002b |
 | `publish [--rid <rid>]` | `dotnet publish src/Ghcp -c Release -r <rid>` (default host RID); fails on any IL2xxx/IL3xxx; prints size and whether UI assets are embedded | 0001 |
-| `smoke [--rid <rid>] [--no-publish] [--require-ui]` | publishes ghcp + mock, runs the AOT smoke script; `--no-publish` reuses `artifacts/publish/<rid>`; `--require-ui` asserts `/dashboard` is 200 | 0001 (`--require-ui` from 0017) |
+| `smoke [--rid <rid>] [--no-publish] [--json] [--require-ui]` | publishes ghcp + mock, runs the AOT smoke script; `--no-publish` reuses `artifacts/publish/<rid>`; `--json` prints `{schema_version, ok, checks:[{name, status, detail}]}`; `--require-ui` asserts `/dashboard` is 200 | 0001 (`--require-ui` from 0017) |
 | `mock [--port <p>] [--connect-proxy <p>] [--proxy-log <path>] [--socks-require-auth <user:pass>] [--tls-port <p> --tls-dir <dir>] [--tls-front <p>]` | runs `Ghcp.MockUpstream`. `--connect-proxy` serves HTTP `CONNECT`/absolute-form and sniffs SOCKS5 on the same loopback listener. The stub relays only to loopback and records the method and authority in JSONL (`--proxy-log` sets the path). `--socks-require-auth` requires RFC 1929 with synthetic credentials. `--tls-port` adds HTTPS with a throwaway leaf and writes only public `ca-a.pem` and `ca-b.pem` to `--tls-dir`. `--tls-front` adds the separate benchmark TLS front. With `GHCP_MOCK_CAPTURE_DIR` set, received upstream requests are appended to `<dir>/*.jsonl` | 0001 (HTTP proxy flags 0004, SOCKS5 and HTTPS 0004c, `--tls-front` 0022) |
 | `gate [--group build\|guards\|tests\|all] [--json [<path>]] [--no-publish]` | runs the check registry; `--no-publish` makes `smoke` reuse the published binaries. JSON includes complete structured guard findings. | 0001 |
 | `list [--json]` | lists checks and groups | 0001 |
@@ -303,6 +303,25 @@ Goal 0006 adds `POST /v1/messages` to the mock and extends the published-binary 
   `claude-haiku-4.5` (legacy catalog rule) and `/models` lists the fourth entry.
 - Host `ErrorRouteTests` drives the route-level error cases through `ErrorDialect` fixtures;
   `MessagesParityTests` covers S3/S4, captures, headers, family routing and validation errors.
+
+## 0008 smoke and mock coverage
+
+Goal 0008 adds the Responses routes to the mock and extends the published-binary smoke:
+
+- The mock serves `POST /responses` (S7 stream scenario plus non-stream JSON),
+  `POST /responses/input_tokens`, `GET`/`DELETE /responses/{id}` and
+  `GET /responses/{id}/input_items`, with capture, error injection, credential checks, TTFB and
+  the stream gate. The catalog adds `gpt-4.1` and `grok-4.5` (`/responses`,
+  `supports.reasoning_effort: ["low","medium","high"]`); `/models` lists the two new entries.
+- Smoke posts S7 to `/v1/responses`: the canonicalized mock-captured upstream body equals
+  `bench/scenarios/s7/upstream.responses.json`, the client SSE event list equals the stabilized
+  `bench/scenarios/s7/response.client.sse`, headers report `x-initiator: agent`,
+  `x-interaction-type: conversation-subagent`, task/session ids and no `openai-beta`; an unknown
+  model returns the exact 400 body; `GET /v1/responses/resp_x?stream=true` returns the
+  `unsupported_streaming_retrieve` 400.
+- The deprecated-field guard's Responses list covers `*.out.responses.json`, S7 upstream, and
+  captured `POST /responses` and `POST /responses/input_tokens` requests. Bodyless resource
+  `GET` and `DELETE` captures are skipped.
 
 ## 0002b delivery notes: Test egress guard
 

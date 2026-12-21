@@ -40,7 +40,7 @@ public sealed class JsonRewriteUnimplementedTests
         {
             _ = JsonRewritePredicates.ShouldRemoveElement(
                 JsonRewriteNode.NewRaw("1"),
-                JsonPatchPredicate.ResponsesUnresolvableItem);
+                JsonPatchPredicate.ResponsesBeforeLatestCompaction);
         }
         catch (NotSupportedException ex)
         {
@@ -58,7 +58,7 @@ public sealed class JsonRewriteUnimplementedTests
         try
         {
             _ = JsonRewriteProducers.Produce(
-                JsonSubtreeProducer.ResponsesToolNormalize,
+                (JsonSubtreeProducer)99,
                 Parse("{}"),
                 parent: null,
                 facts: null,
@@ -112,11 +112,13 @@ public sealed class JsonRewriteUnimplementedTests
     }
 
     [Test, Timeout(10_000)]
-    public async Task FactsMarkedPredicateSetStartsEmpty(CancellationToken ct)
+    public async Task FactsMarkedPredicateSetContainsOnlyResponsesMarkerString(CancellationToken ct)
     {
         foreach (JsonPatchPredicate predicate in Enum.GetValues<JsonPatchPredicate>())
         {
-            await Assert.That(JsonRewritePredicates.IsFactsMarked(predicate)).IsFalse().Because(predicate.ToString());
+            await Assert.That(JsonRewritePredicates.IsFactsMarked(predicate))
+                .IsEqualTo(predicate == JsonPatchPredicate.ResponsesMarkerString)
+                .Because(predicate.ToString());
         }
 
         await Assert.That(ct.IsCancellationRequested).IsFalse();

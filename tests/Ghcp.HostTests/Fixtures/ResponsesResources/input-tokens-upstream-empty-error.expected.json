@@ -1,0 +1,27 @@
+{
+  "status": 500,
+  "contentType": "application/json",
+  "headers": {},
+  "body": "{\"error\":{\"message\":\"Failed to create response input tokens\",\"type\":\"upstream_error\"}}",
+  "deltas": [],
+  "expectUpstreamCall": true,
+  "upstreamOracle": {
+    "method": "POST",
+    "pathAndQuery": "/responses/input_tokens",
+    "headers": {
+      "content-type": "application/json",
+      "x-github-api-version": "2025-04-01"
+    },
+    "body": "{\"input\":\"hi\",\"store\":false}"
+  },
+  "upstream": {
+    "method": "POST",
+    "pathAndQuery": "/responses/input_tokens",
+    "headers": {
+      "content-type": "application/json",
+      "x-github-api-version": "2025-04-01"
+    },
+    "body": "{\"input\":\"hi\",\"store\":false}"
+  },
+  "upstreamDeltas": []
+}

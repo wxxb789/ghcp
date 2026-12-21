@@ -1,0 +1,13 @@
+{
+  "contentType": "application/json",
+  "kind": "validation",
+  "inputTokens": true,
+  "applyPatch": true,
+  "oracleStatus": 400,
+  "expectedStatus": 400,
+  "sources": [
+    "src/ingest/validation/responses.ts:22-439",
+    "src/ingest/validation/shared.ts:86-229"
+  ],
+  "deltas": []
+}

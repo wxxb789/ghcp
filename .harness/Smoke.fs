@@ -536,6 +536,12 @@ module Smoke =
                     ghcpPort
                     captureDirectory
                     (fun name passed detail -> results.Add { Name = name; Passed = passed; Detail = detail })
+                SmokeChat.runResponsesCases
+                    root
+                    stageClient
+                    ghcpPort
+                    captureDirectory
+                    (fun name passed detail -> results.Add { Name = name; Passed = passed; Detail = detail })
 
                 let controlUrl = sprintf "http://127.0.0.1:%d/__mock/control" mockPort
                 let s1Request = File.ReadAllBytes(scenePath root "s1" "request.json")

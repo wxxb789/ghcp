@@ -1,0 +1,25 @@
+{
+  "model": "gpt-4.1",
+  "input": [
+    {
+      "type": "message",
+      "role": "user",
+      "content": [
+        {
+          "type": "input_text",
+          "text": "t"
+        },
+        {
+          "type": "input_image",
+          "file_id": "f"
+        },
+        {
+          "type": "input_file",
+          "file_id": "file",
+          "filename": "a.txt"
+        }
+      ]
+    }
+  ],
+  "store": false
+}

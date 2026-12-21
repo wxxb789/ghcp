@@ -1,0 +1,12 @@
+{
+  "model": "gpt-4.1",
+  "input": [
+    {
+      "role": "user",
+      "content": "hi"
+    }
+  ],
+  "temperature": 0.2,
+  "top_p": 0.7,
+  "store": false
+}

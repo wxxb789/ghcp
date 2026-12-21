@@ -1,0 +1,6 @@
+event: response.created
+data: {"type":"response.created","response":{"id":"resp_A"}}
+
+event: response.in_progress
+data: { "type" : "response.in_progress", "response" : { "id" : "resp_A" } }
+

@@ -1,0 +1,8 @@
+{
+  "method": "POST",
+  "path": "/responses/input_tokens",
+  "headers": {
+    "content-type": "application/json"
+  },
+  "body": "{\"model\":\"gpt-4.1\",\"input\":[{\"type\":\"message\",\"role\":\"user\",\"content\":[{\"type\":\"input_image\",\"file_id\":\"file_1\"}]}]}"
+}

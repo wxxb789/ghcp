@@ -1,0 +1,9 @@
+{
+  "model": "chat-only",
+  "input": [
+    {
+      "role": "user",
+      "content": "hi"
+    }
+  ]
+}

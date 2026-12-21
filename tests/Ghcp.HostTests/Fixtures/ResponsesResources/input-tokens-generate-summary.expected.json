@@ -1,0 +1,42 @@
+{
+  "status": 200,
+  "contentType": "application/json",
+  "headers": {},
+  "body": "{\"object\":\"response.input_tokens\",\"input_tokens\":12}",
+  "deltas": [],
+  "expectUpstreamCall": true,
+  "upstreamOracle": {
+    "method": "POST",
+    "pathAndQuery": "/responses/input_tokens",
+    "headers": {
+      "content-type": "application/json",
+      "x-github-api-version": "2025-04-01"
+    },
+    "body": "{\"model\":\"gpt-4.1\",\"input\":\"hi\",\"reasoning\":{\"generate_summary\":\"concise\"},\"store\":false}"
+  },
+  "upstream": {
+    "method": "POST",
+    "pathAndQuery": "/responses/input_tokens",
+    "headers": {
+      "content-type": "application/json",
+      "x-github-api-version": "2025-04-01"
+    },
+    "body": "{\"model\":\"gpt-4.1\",\"input\":\"hi\",\"reasoning\":{\"summary\":\"concise\"},\"store\":false}"
+  },
+  "upstreamDeltas": [
+    {
+      "id": "legacy-upgrade",
+      "patch": [
+        {
+          "op": "remove",
+          "path": "/body/reasoning/generate_summary"
+        },
+        {
+          "op": "add",
+          "path": "/body/reasoning/summary",
+          "value": "concise"
+        }
+      ]
+    }
+  ]
+}

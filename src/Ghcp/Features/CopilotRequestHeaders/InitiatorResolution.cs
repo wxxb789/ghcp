@@ -72,6 +72,46 @@ public static class InitiatorResolution
         return headers;
     }
 
+    public static Dictionary<string, string> BuildResponsesHeaders(
+        CopilotRequestContext context,
+        bool hasAgentInitiator,
+        bool hasVision)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+
+        var headers = new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            ["X-Initiator"] = ResolveInitiator(hasAgentInitiator, context.InteractionType),
+        };
+
+        AddContextHeaders(headers, context);
+        if (hasVision)
+        {
+            headers["copilot-vision-request"] = "true";
+        }
+
+        return headers;
+    }
+
+    public static Dictionary<string, string> BuildResponsesContextHeaders(CopilotRequestContext context)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+
+        var headers = new Dictionary<string, string>(StringComparer.Ordinal);
+        AddContextHeaders(headers, context);
+        return headers;
+    }
+
+    private static void AddContextHeaders(Dictionary<string, string> headers, CopilotRequestContext context)
+    {
+        AddIfNonEmpty(headers, "X-Interaction-Type", context.InteractionType);
+        AddIfNonEmpty(headers, "X-Agent-Task-Id", context.AgentTaskId);
+        AddIfNonEmpty(headers, "X-Parent-Agent-Id", context.ParentAgentTaskId);
+        AddIfNonEmpty(headers, "X-Client-Session-Id", context.ClientSessionId);
+        AddIfNonEmpty(headers, "X-Interaction-Id", context.InteractionId);
+        AddIfNonEmpty(headers, "X-Client-Machine-Id", context.ClientMachineId);
+    }
+
     public static string? ProcessAnthropicBetaHeader(string? rawHeader)
     {
         if (string.IsNullOrEmpty(rawHeader))

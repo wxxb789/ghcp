@@ -1,0 +1,150 @@
+commit: d3a7e760572044ffc9070ce94b651acf4b998e2b
+command: dotnet test tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release --no-restore -p:RestoreLockedMode=true -- --treenode-filter "/*/Ghcp.HostTests/ResponsesParityTests/*" --output detailed --show-test-results all
+restored: src/Ghcp/Features/GenerativePipeline/GenerativePipelineRunner.Responses.cs:39
+Running tests from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-x7ksa57u\w1\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed SseComparisonRejectsMissingTrailingBlankLine (74ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-x7ksa57u\w1\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+passed LegacyPromptAndConnectorIdRejectedBeforeDispatch (887ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-x7ksa57u\w1\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+Shutting down gracefully...
+passed MarkerSetsSubagentHeadersEvenWithConversationUser (874ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-x7ksa57u\w1\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+passed DashDotModelAndReqshapeShapingOnHost (880ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-x7ksa57u\w1\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed ConfigApplyPatchDefaultShimsCustomTool (888ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-x7ksa57u\w1\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed HeaderOverridesContextHeadersAndForbiddenHeaders (866ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-x7ksa57u\w1\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed NoDefaultInteractionHeadersAndConversationUserOverride (864ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-x7ksa57u\w1\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed RemoteImageRejectionWinsOverUnknownModel (865ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-x7ksa57u\w1\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed InitiatorResolutionTable (879ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-x7ksa57u\w1\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed BomIsStrippedBeforeUpstreamDispatchOnCreate (695ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-x7ksa57u\w1\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed BomIsStrippedBeforeUpstreamDispatchOnInputTokens (704ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-x7ksa57u\w1\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed ConfigApplyPatchOffForwardsCustomToolUnchanged (881ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-x7ksa57u\w1\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed UnknownAndEndpointUnsupportedModelsReturn400 (881ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-x7ksa57u\w1\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed VisionHeaderOnlyForInputImagesNotToolOutputs (878ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-x7ksa57u\w1\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed LegacyFieldsUpgradedAndDroppedOnHost (887ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-x7ksa57u\w1\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed MarkerHeaderValuesWithControlCharactersAreRejectedBeforeDispatch (878ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-x7ksa57u\w1\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed S7FirstFrameArrivesBeforeUpstreamFinishes (826ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-x7ksa57u\w1\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed S7StreamMatchesOracleAndUpstreamCapture (924ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-x7ksa57u\w1\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed S7RunnerOutcomeReportsPassthroughPatchedTier (776ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-x7ksa57u\w1\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed MockResponsesRoutesServeAndCapture (915ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-x7ksa57u\w1\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+Q:\.tools\.temp\tmp.zWFT9tilEd\m8-x7ksa57u\w1\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) passed [+20/x0/?0] (2s 424ms)
+
+  In process file artifacts produced:
+    - Q:\.tools\.temp\tmp.zWFT9tilEd\m8-x7ksa57u\w1\TestResults\Ghcp.HostTests-windows-net11.0-report.html
+
+Test run summary: Passed!
+  total: 20
+  failed: 0
+  succeeded: 20
+  skipped: 0
+  duration: 4s 220ms

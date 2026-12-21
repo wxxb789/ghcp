@@ -1,0 +1,15 @@
+{
+  "model": "unknown-model",
+  "input": [
+    {
+      "type": "message",
+      "role": "user",
+      "content": [
+        {
+          "type": "input_image",
+          "image_url": "https://example.test/unknown.png"
+        }
+      ]
+    }
+  ]
+}

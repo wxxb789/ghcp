@@ -1,0 +1,8 @@
+{
+  "model": "gpt-4.1",
+  "input": "hi",
+  "temperature": "x",
+  "top_k": true,
+  "previous_response_id": "r",
+  "conversation": "c"
+}

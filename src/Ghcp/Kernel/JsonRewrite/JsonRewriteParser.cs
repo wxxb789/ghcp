@@ -141,6 +141,7 @@ public static class JsonRewriteParser
                             return null;
                         }
 
+                        element.OriginalIndex = elements.Count;
                         elements.Add(element);
                     }
 

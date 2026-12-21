@@ -1,0 +1,9 @@
+{
+  "model": "gpt-4.1",
+  "input": [
+    {
+      "type": "reasoning",
+      "encrypted_content": 5
+    }
+  ]
+}

@@ -12,6 +12,8 @@ internal sealed partial class JsonRewriteStream
         Messages,
         Content,
         System,
+        ResponsesInput,
+        ResponsesMessageContent,
     }
 
     private struct ObjectEntry
@@ -416,6 +418,21 @@ internal sealed partial class JsonRewriteStream
                 {
                     ReadOnlyMemory<byte> current = CurrentEntryValue(entry, depth + 1, opIndex, ref changed);
                     return IsNullOrFalsyStringOrDeveloperRaw(current);
+                }
+            case JsonPatchPredicate.ResponsesMessagePhase:
+                {
+                    int typeIndex = FindEntry(entries, count, "type");
+                    if (typeIndex < 0)
+                    {
+                        return true;
+                    }
+
+                    ReadOnlyMemory<byte> typeValue = CurrentEntryValue(
+                        entries[typeIndex],
+                        depth + 1,
+                        opIndex,
+                        ref changed);
+                    return StringTokenEquals(typeValue, "message"u8);
                 }
             default:
                 {

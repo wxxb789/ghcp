@@ -1,0 +1,14 @@
+{
+  "model": "gpt-4.1",
+  "input": [
+    {
+      "role": "user",
+      "content": [
+        {
+          "type": "input_file",
+          "file_data": "data"
+        }
+      ]
+    }
+  ]
+}

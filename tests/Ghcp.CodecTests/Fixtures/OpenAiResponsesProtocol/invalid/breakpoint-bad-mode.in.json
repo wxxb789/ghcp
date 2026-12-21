@@ -1,0 +1,17 @@
+{
+  "model": "gpt-4.1",
+  "input": [
+    {
+      "role": "user",
+      "content": [
+        {
+          "type": "input_text",
+          "text": "hi",
+          "prompt_cache_breakpoint": {
+            "mode": "auto"
+          }
+        }
+      ]
+    }
+  ]
+}

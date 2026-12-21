@@ -1,0 +1,52 @@
+{
+  "model": "gpt-4.1",
+  "input": [
+    {
+      "role": "user",
+      "content": "hi"
+    }
+  ],
+  "tools": [
+    {
+      "type": "function",
+      "name": "annotated",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "any": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              }
+            ]
+          }
+        },
+        "additionalProperties": {
+          "type": "object",
+          "properties": {
+            "nested": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "title",
+          "id"
+        ]
+      }
+    }
+  ],
+  "store": false
+}

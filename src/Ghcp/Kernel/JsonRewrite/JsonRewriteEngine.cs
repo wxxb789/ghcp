@@ -114,14 +114,17 @@ internal static class JsonRewriteEngine
         if (segment.IsWildcard)
         {
             bool any = false;
-            for (int index = 0; index < node.Elements!.Count; index++)
+            List<JsonRewriteNode> elements = node.Elements!;
+            for (int index = 0; index < elements.Count; index++)
             {
-                path.Add(JsonPathSegment.ForIndex(index));
-                JsonRewriteNode updated = WalkValue(node.Elements[index], op, segments, depth + 1, path, facts, node, null, out bool childChanged);
+                JsonRewriteNode element = elements[index];
+                path.Add(JsonPathSegment.ForIndex(element.OriginalIndex));
+                JsonRewriteNode updated = WalkValue(element, op, segments, depth + 1, path, facts, node, null, out bool childChanged);
                 path.RemoveAt(path.Count - 1);
                 if (childChanged)
                 {
-                    node.Elements[index] = updated;
+                    updated.OriginalIndex = element.OriginalIndex;
+                    elements[index] = updated;
                     any = true;
                 }
             }
@@ -135,18 +138,28 @@ internal static class JsonRewriteEngine
             return node;
         }
 
-        if (segment.Index < 0 || segment.Index >= node.Elements!.Count)
+        if (segment.Index < 0)
+        {
+            changed = false;
+            return node;
+        }
+
+        List<JsonRewriteNode> fixedElements = node.Elements!;
+        int position = FindArrayPosition(fixedElements, segment.Index);
+        if (position < 0)
         {
             changed = false;
             return node;
         }
 
         path.Add(JsonPathSegment.ForIndex(segment.Index));
-        JsonRewriteNode element = WalkValue(node.Elements[segment.Index], op, segments, depth + 1, path, facts, node, null, out bool elementChanged);
+        JsonRewriteNode existing = fixedElements[position];
+        JsonRewriteNode updatedElement = WalkValue(existing, op, segments, depth + 1, path, facts, node, null, out bool elementChanged);
         path.RemoveAt(path.Count - 1);
         if (elementChanged)
         {
-            node.Elements[segment.Index] = element;
+            updatedElement.OriginalIndex = existing.OriginalIndex;
+            fixedElements[position] = updatedElement;
             node.Modified = true;
         }
 
@@ -169,7 +182,15 @@ internal static class JsonRewriteEngine
                 return ApplyProject(node, op.AllowedKeys!, op.When, out changed);
             case JsonRewriteOpKind.ReplaceSubtree:
                 {
-                    string concretePath = JsonPath.Format(path);
+                    if (!JsonRewritePredicates.EvaluateReplaceWhen(op.When, facts, path.Count > 0 ? path[^1].Index : -1))
+                    {
+                        changed = false;
+                        return node;
+                    }
+
+                    string concretePath = op.Producer == JsonSubtreeProducer.ChatLegacyFunctionMessage
+                        ? JsonPath.Format(path)
+                        : string.Empty;
                     JsonRewriteNode produced = JsonRewriteProducers.Produce(op.Producer, node, parent, facts, concretePath);
                     changed = !ReferenceEquals(produced, node);
                     return produced;
@@ -177,6 +198,20 @@ internal static class JsonRewriteEngine
 
             case JsonRewriteOpKind.RewriteString:
                 {
+                    if (op.When != JsonPatchPredicate.None)
+                    {
+                        if (!JsonRewritePredicates.IsFactsMarked(op.When))
+                        {
+                            throw JsonRewritePredicates.Unsupported(op.When);
+                        }
+
+                        if (facts is null || !facts.IsPathMarked(JsonPath.Format(path), op.When))
+                        {
+                            changed = false;
+                            return node;
+                        }
+                    }
+
                     JsonRewriteNode? rewritten = JsonRewriteProducers.RewriteString(node, op.Transform);
                     changed = rewritten is not null;
                     return rewritten ?? node;
@@ -190,7 +225,7 @@ internal static class JsonRewriteEngine
                 }
 
             case JsonRewriteOpKind.RemoveArrayElementsWhere:
-                return ApplyRemoveArrayElements(node, op, path, facts, out changed);
+                return ApplyRemoveArrayElements(node, op, path, facts, parent, out changed);
             default:
                 changed = false;
                 return node;
@@ -240,6 +275,7 @@ internal static class JsonRewriteEngine
         JsonRewriteOp op,
         List<JsonPathSegment> path,
         RequestFacts? facts,
+        JsonRewriteNode? parent,
         out bool changed)
     {
         if (node.Kind != JsonRewriteNodeKind.Array)
@@ -250,14 +286,27 @@ internal static class JsonRewriteEngine
 
         string concretePath = JsonPath.Format(path);
         bool useFacts = facts is not null && facts.HasArrayRemovalMarks(concretePath, op.Predicate);
+        HashSet<string>? callIds = !useFacts && op.Predicate == JsonPatchPredicate.ResponsesUnresolvableItem
+            ? JsonRewritePredicates.CollectResponsesFunctionCallIds(node.Elements!)
+            : null;
         List<JsonRewriteNode> kept = [];
         bool removed = false;
         for (int index = 0; index < node.Elements!.Count; index++)
         {
             JsonRewriteNode element = node.Elements[index];
-            bool remove = useFacts
-                ? facts!.IsArrayElementRemoved(concretePath, op.Predicate, index)
-                : JsonRewritePredicates.EvaluateArrayPredicate(op.Predicate, element, path);
+            bool remove;
+            if (useFacts)
+            {
+                remove = facts!.IsArrayElementRemoved(concretePath, op.Predicate, element.OriginalIndex);
+            }
+            else if (callIds is not null)
+            {
+                remove = JsonRewritePredicates.IsUnresolvableResponsesItem(element, callIds);
+            }
+            else
+            {
+                remove = JsonRewritePredicates.EvaluateArrayPredicate(op.Predicate, element, path, parent);
+            }
             if (remove)
             {
                 removed = true;
@@ -347,14 +396,17 @@ internal static class JsonRewriteEngine
         if (segment.IsWildcard)
         {
             bool any = false;
-            for (int index = 0; index < node.Elements!.Count; index++)
+            List<JsonRewriteNode> elements = node.Elements!;
+            for (int index = 0; index < elements.Count; index++)
             {
-                path.Add(JsonPathSegment.ForIndex(index));
-                JsonRewriteNode updated = ApplySet(node.Elements[index], op, segments, depth + 1, path, facts, out bool childChanged);
+                JsonRewriteNode element = elements[index];
+                path.Add(JsonPathSegment.ForIndex(element.OriginalIndex));
+                JsonRewriteNode updated = ApplySet(element, op, segments, depth + 1, path, facts, out bool childChanged);
                 path.RemoveAt(path.Count - 1);
                 if (childChanged)
                 {
-                    node.Elements[index] = updated;
+                    updated.OriginalIndex = element.OriginalIndex;
+                    elements[index] = updated;
                     any = true;
                 }
             }
@@ -368,18 +420,28 @@ internal static class JsonRewriteEngine
             return node;
         }
 
-        if (segment.Index < 0 || segment.Index >= node.Elements!.Count)
+        if (segment.Index < 0)
+        {
+            changed = false;
+            return node;
+        }
+
+        List<JsonRewriteNode> fixedElements = node.Elements!;
+        int position = FindArrayPosition(fixedElements, segment.Index);
+        if (position < 0)
         {
             changed = false;
             return node;
         }
 
         path.Add(JsonPathSegment.ForIndex(segment.Index));
-        JsonRewriteNode element = ApplySet(node.Elements[segment.Index], op, segments, depth + 1, path, facts, out bool elementChanged);
+        JsonRewriteNode existing = fixedElements[position];
+        JsonRewriteNode updatedElement = ApplySet(existing, op, segments, depth + 1, path, facts, out bool elementChanged);
         path.RemoveAt(path.Count - 1);
         if (elementChanged)
         {
-            node.Elements[segment.Index] = element;
+            updatedElement.OriginalIndex = existing.OriginalIndex;
+            fixedElements[position] = updatedElement;
             node.Modified = true;
         }
 
@@ -461,21 +523,23 @@ internal static class JsonRewriteEngine
             }
 
             bool removed = false;
+            List<JsonRewriteNode> lastElements = node.Elements!;
             if (last.IsWildcard)
             {
-                for (int index = node.Elements!.Count - 1; index >= 0; index--)
+                for (int index = lastElements.Count - 1; index >= 0; index--)
                 {
-                    if (JsonRewritePredicates.ShouldRemoveElement(node.Elements[index], op.Predicate))
+                    if (JsonRewritePredicates.ShouldRemoveElement(lastElements[index], op.Predicate))
                     {
-                        node.Elements.RemoveAt(index);
+                        lastElements.RemoveAt(index);
                         removed = true;
                     }
                 }
             }
-            else if (last.Index >= 0 && last.Index < node.Elements!.Count
-                && JsonRewritePredicates.ShouldRemoveElement(node.Elements[last.Index], op.Predicate))
+            else if (last.Index >= 0
+                && FindArrayPosition(lastElements, last.Index) is int position and >= 0
+                && JsonRewritePredicates.ShouldRemoveElement(lastElements[position], op.Predicate))
             {
-                node.Elements.RemoveAt(last.Index);
+                lastElements.RemoveAt(position);
                 removed = true;
             }
 
@@ -524,28 +588,40 @@ internal static class JsonRewriteEngine
         }
 
         bool any = false;
+        List<JsonRewriteNode> elements = node.Elements!;
         if (segment.IsWildcard)
         {
-            for (int index = 0; index < node.Elements!.Count; index++)
+            for (int index = 0; index < elements.Count; index++)
             {
-                path.Add(JsonPathSegment.ForIndex(index));
-                JsonRewriteNode updated = ApplyRemove(node.Elements[index], op, segments, depth + 1, path, facts, out bool childChanged);
+                JsonRewriteNode element = elements[index];
+                path.Add(JsonPathSegment.ForIndex(element.OriginalIndex));
+                JsonRewriteNode updated = ApplyRemove(element, op, segments, depth + 1, path, facts, out bool childChanged);
                 path.RemoveAt(path.Count - 1);
                 if (childChanged)
                 {
-                    node.Elements[index] = updated;
+                    updated.OriginalIndex = element.OriginalIndex;
+                    elements[index] = updated;
                     any = true;
                 }
             }
         }
-        else if (segment.Index >= 0 && segment.Index < node.Elements!.Count)
+        else if (segment.Index >= 0)
         {
+            int position = FindArrayPosition(elements, segment.Index);
+            if (position < 0)
+            {
+                changed = false;
+                return node;
+            }
+
             path.Add(JsonPathSegment.ForIndex(segment.Index));
-            JsonRewriteNode updated = ApplyRemove(node.Elements[segment.Index], op, segments, depth + 1, path, facts, out bool childChanged);
+            JsonRewriteNode element = elements[position];
+            JsonRewriteNode updated = ApplyRemove(element, op, segments, depth + 1, path, facts, out bool childChanged);
             path.RemoveAt(path.Count - 1);
             if (childChanged)
             {
-                node.Elements[segment.Index] = updated;
+                updated.OriginalIndex = element.OriginalIndex;
+                elements[position] = updated;
                 any = true;
             }
         }
@@ -642,28 +718,40 @@ internal static class JsonRewriteEngine
         }
 
         bool any = false;
+        List<JsonRewriteNode> elements = node.Elements!;
         if (segment.IsWildcard)
         {
-            for (int index = 0; index < node.Elements!.Count; index++)
+            for (int index = 0; index < elements.Count; index++)
             {
-                path.Add(JsonPathSegment.ForIndex(index));
-                JsonRewriteNode updated = ApplyRename(node.Elements[index], op, segments, depth + 1, path, out bool childChanged);
+                JsonRewriteNode element = elements[index];
+                path.Add(JsonPathSegment.ForIndex(element.OriginalIndex));
+                JsonRewriteNode updated = ApplyRename(element, op, segments, depth + 1, path, out bool childChanged);
                 path.RemoveAt(path.Count - 1);
                 if (childChanged)
                 {
-                    node.Elements[index] = updated;
+                    updated.OriginalIndex = element.OriginalIndex;
+                    elements[index] = updated;
                     any = true;
                 }
             }
         }
-        else if (segment.Index >= 0 && segment.Index < node.Elements!.Count)
+        else if (segment.Index >= 0)
         {
+            int position = FindArrayPosition(elements, segment.Index);
+            if (position < 0)
+            {
+                changed = false;
+                return node;
+            }
+
             path.Add(JsonPathSegment.ForIndex(segment.Index));
-            JsonRewriteNode updated = ApplyRename(node.Elements[segment.Index], op, segments, depth + 1, path, out bool childChanged);
+            JsonRewriteNode element = elements[position];
+            JsonRewriteNode updated = ApplyRename(element, op, segments, depth + 1, path, out bool childChanged);
             path.RemoveAt(path.Count - 1);
             if (childChanged)
             {
-                node.Elements[segment.Index] = updated;
+                updated.OriginalIndex = element.OriginalIndex;
+                elements[position] = updated;
                 any = true;
             }
         }
@@ -675,5 +763,18 @@ internal static class JsonRewriteEngine
 
         changed = any;
         return node;
+    }
+
+    private static int FindArrayPosition(List<JsonRewriteNode> elements, int originalIndex)
+    {
+        for (int index = 0; index < elements.Count; index++)
+        {
+            if (elements[index].OriginalIndex == originalIndex)
+            {
+                return index;
+            }
+        }
+
+        return -1;
     }
 }

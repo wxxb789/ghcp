@@ -89,7 +89,7 @@ public static class GhcpConfigKeyRegistry
         new("modelFallback", "0011", true, ParseModelFallback),
         new("smallModel", "0011", false, value => ConfigJson.Text(value, "smallModel")),
         new("compactUseSmallModel", "0011", false, value => ConfigJson.Bool(value, "compactUseSmallModel")),
-        new("useFunctionApplyPatch", "0011", false, value => ConfigJson.Bool(value, "useFunctionApplyPatch")),
+        new("useFunctionApplyPatch", "0008", true, value => ConfigJson.Bool(value, "useFunctionApplyPatch")),
         new("responsesApiAutoCompactInput", "0011", false, value => ConfigJson.Bool(value, "responsesApiAutoCompactInput")),
         new("responsesApiAutoContextManagement", "0011", false, value => ConfigJson.Bool(value, "responsesApiAutoContextManagement")),
         new("responsesApiContextManagementModels", "0011", false, value => ConfigJson.TextArray(value, what: "responsesApiContextManagementModels")),

@@ -54,6 +54,12 @@ public readonly record struct PassthroughDecision(
             return DecideMessages(facts, profile);
         }
 
+        if (clientProtocol == ClientProtocol.OpenAiResponses)
+        {
+            UpstreamWire responsesWire = candidates.Count > 0 ? candidates[0] : UpstreamWire.CopilotResponses;
+            return DecideResponses(responsesWire, profile);
+        }
+
         UpstreamWire wire = candidates.Count > 0 ? candidates[0] : UpstreamWire.CopilotChat;
         return new PassthroughDecision(PassthroughTier.Translated, clientProtocol, wire);
     }
@@ -63,6 +69,11 @@ public readonly record struct PassthroughDecision(
 
     public const string NonNativePendingMessage =
         "Messages for this model are not supported until the Chat and Responses paths exist (Goal 0007).";
+
+    public const string ResponsesUnknownModelMessage = "The selected model could not be resolved.";
+
+    public const string ResponsesEndpointNotSupportedMessage =
+        "The selected model does not support the responses endpoint.";
 
     private static PassthroughDecision DecideMessages(RequestFacts facts, ModelProfile? profile)
     {
@@ -108,5 +119,51 @@ public readonly record struct PassthroughDecision(
         {
             Rejection = rejection,
         };
+    }
+
+    private static PassthroughDecision DecideResponses(UpstreamWire wire, ModelProfile? profile)
+    {
+        if (wire != UpstreamWire.CopilotResponses)
+        {
+            return new PassthroughDecision(
+                PassthroughTier.Translated,
+                ClientProtocol.OpenAiResponses,
+                wire);
+        }
+
+        if (profile?.Model is null)
+        {
+            return new PassthroughDecision(
+                PassthroughTier.Translated,
+                ClientProtocol.OpenAiResponses,
+                UpstreamWire.CopilotResponses)
+            {
+                Rejection = new ProxyError(
+                    ProxyErrorKind.InvalidRequest,
+                    400,
+                    ResponsesUnknownModelMessage,
+                    Param: "model"),
+            };
+        }
+
+        if (!profile.SupportsEndpoint("/responses"))
+        {
+            return new PassthroughDecision(
+                PassthroughTier.Translated,
+                ClientProtocol.OpenAiResponses,
+                UpstreamWire.CopilotResponses)
+            {
+                Rejection = new ProxyError(
+                    ProxyErrorKind.InvalidRequest,
+                    400,
+                    ResponsesEndpointNotSupportedMessage,
+                    Param: "model"),
+            };
+        }
+
+        return new PassthroughDecision(
+            PassthroughTier.PassthroughPatched,
+            ClientProtocol.OpenAiResponses,
+            UpstreamWire.CopilotResponses);
     }
 }

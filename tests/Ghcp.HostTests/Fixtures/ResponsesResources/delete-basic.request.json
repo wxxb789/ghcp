@@ -1,0 +1,6 @@
+{
+  "method": "DELETE",
+  "path": "/responses/resp_1",
+  "headers": {},
+  "body": null
+}

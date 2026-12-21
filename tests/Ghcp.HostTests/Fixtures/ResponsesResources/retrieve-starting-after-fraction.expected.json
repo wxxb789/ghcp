@@ -1,0 +1,11 @@
+{
+  "status": 400,
+  "contentType": "application/json",
+  "headers": {},
+  "body": "{\"error\":{\"message\":\"Query parameter starting_after must be a non-negative integer.\",\"type\":\"invalid_request_error\",\"param\":\"starting_after\"}}",
+  "deltas": [],
+  "expectUpstreamCall": false,
+  "upstreamOracle": null,
+  "upstream": null,
+  "upstreamDeltas": []
+}

@@ -1,0 +1,237 @@
+commit: d9eb37e9640f6063aa9a0b81c932377fcc78fa72
+command: dotnet test tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release --no-restore -p:RestoreLockedMode=true -- --treenode-filter "/*/Ghcp.HostTests/ResponsesParityResponseTests/*" --output detailed --show-test-results all
+mutation: src/Ghcp/Features/GenerativePipeline/GenerativePipelineRunner.Responses.cs:80
+-         if (facts.StreamTrue)
++         if (System.Environment.ProcessorCount < 0)
+Running tests from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+passed NonStream201Becomes200WithVerbatimBytes (513ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed TimeoutMapsTo504 (715ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+Shutting down gracefully...
+passed Upstream404MessageAndCodePasses (761ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed UpstreamStructured400PassesUnchangedWithRetryAfter (763ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed ConnectionFailureMapsTo500 (716ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed UnauthorizedIsReplayedOnce (566ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed UpstreamTextBodyIsTrimmedIntoMessage (760ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed UpstreamEmptyBodyUsesCreateDefault (763ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed MalformedDuplicateKeysAndContentTypeRules (819ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed CreateRouteMatrixAndTrailingSlash (821ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed NonStreamFailedAndErrorBodiesStay200 (832ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    Shutting down gracefully...
+    
+  Error output
+failed ClientCancellationBeforeFinalEofKeepsTerminalNone (843ms)
+  [Test Failure] NotSupportedException: Arg_NotSupportedException
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] NotSupportedException: Arg_NotSupportedException
+    at Ghcp.HostTests.ResponsesParityResponseTests.ResponsesStreamingContent.SerializeToStreamAsync(Stream target, TransportContext context) in Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.HostTests\ResponsesParityResponseTests.cs:659
+    at System.Net.Http.HttpContent.LoadIntoBufferAsync(Int64 maxBufferSize, CancellationToken cancellationToken)
+    at System.Net.Http.HttpContent.ReadAsByteArrayAsync(CancellationToken cancellationToken)
+    at Ghcp.Features.GenerativePipeline.GenerativePipelineRunner.ExecuteResponsesAsync(HttpContext context, ReadOnlyMemory`1 requestBody, CancellationToken cancellationToken) in Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\src\Ghcp\Features\GenerativePipeline\GenerativePipelineRunner.Responses.cs:86
+    at Ghcp.Features.GenerativePipeline.GenerativePipelineRunner.ExecuteAsync(HttpContext context, ClientProtocol clientProtocol, ReadOnlyMemory`1 requestBody, CancellationToken cancellationToken) in Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\src\Ghcp\Features\GenerativePipeline\GenerativePipelineRunner.cs:72
+    at Ghcp.HostTests.ResponsesParityResponseTests.ClientCancellationBeforeFinalEofKeepsTerminalNone(CancellationToken ct) in Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.HostTests\ResponsesParityResponseTests.cs:351
+    at Ghcp.HostTests.ResponsesParityResponseTests.ClientCancellationBeforeFinalEofKeepsTerminalNone(CancellationToken ct) in Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.HostTests\ResponsesParityResponseTests.cs:359
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+failed MidStreamUpstreamFailureEndsWithoutErrorEvent (841ms)
+  [Test Failure] AssertionException: Expected to be 200, because {"error":{"message":"Internal server error","type":"error"}}
+but found 500
+
+at Assert.That((int)response.StatusCode).IsEqualTo(200).Because("{"error":{"message":"Internal server error","type":"error"}}")
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be 200, because {"error":{"message":"Internal server error","type":"error"}}
+  but found 500
+  
+  at Assert.That((int)response.StatusCode).IsEqualTo(200).Because("{"error":{"message":"Internal server error","type":"error"}}")
+    at Ghcp.HostTests.ResponsesParityResponseTests.MidStreamUpstreamFailureEndsWithoutErrorEvent(CancellationToken ct) in Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.HostTests\ResponsesParityResponseTests.cs:261
+    at Ghcp.HostTests.ResponsesParityResponseTests.MidStreamUpstreamFailureEndsWithoutErrorEvent(CancellationToken ct) in Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.HostTests\ResponsesParityResponseTests.cs:263
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+failed DownstreamFlushCompletionAndCancelStopUpstreamRead (841ms)
+  [Test Failure] NotSupportedException: Arg_NotSupportedException
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] NotSupportedException: Arg_NotSupportedException
+    at Ghcp.HostTests.ResponsesParityResponseTests.ResponsesStreamingContent.SerializeToStreamAsync(Stream target, TransportContext context) in Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.HostTests\ResponsesParityResponseTests.cs:659
+    at System.Net.Http.HttpContent.LoadIntoBufferAsync(Int64 maxBufferSize, CancellationToken cancellationToken)
+    at System.Net.Http.HttpContent.ReadAsByteArrayAsync(CancellationToken cancellationToken)
+    at Ghcp.Features.GenerativePipeline.GenerativePipelineRunner.ExecuteResponsesAsync(HttpContext context, ReadOnlyMemory`1 requestBody, CancellationToken cancellationToken) in Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\src\Ghcp\Features\GenerativePipeline\GenerativePipelineRunner.Responses.cs:86
+    at Ghcp.Features.GenerativePipeline.GenerativePipelineRunner.ExecuteAsync(HttpContext context, ClientProtocol clientProtocol, ReadOnlyMemory`1 requestBody, CancellationToken cancellationToken) in Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\src\Ghcp\Features\GenerativePipeline\GenerativePipelineRunner.cs:72
+    at Ghcp.HostTests.ResponsesParityResponseTests.DownstreamFlushCompletionAndCancelStopUpstreamRead(CancellationToken ct) in Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.HostTests\ResponsesParityResponseTests.cs:385
+    at Ghcp.HostTests.ResponsesParityResponseTests.DownstreamFlushCompletionAndCancelStopUpstreamRead(CancellationToken ct)
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+failed StreamTrueWithJsonBodyReturns200EmptyWithoutContentType (820ms)
+  [Test Failure] AssertionException: Expected to be 0
+but found 48
+
+at Assert.That(body.Length).IsEqualTo(0)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be 0
+  but found 48
+  
+  at Assert.That(body.Length).IsEqualTo(0)
+    at Ghcp.HostTests.ResponsesParityResponseTests.StreamTrueWithJsonBodyReturns200EmptyWithoutContentType(CancellationToken ct) in Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.HostTests\ResponsesParityResponseTests.cs:206
+    at Ghcp.HostTests.ResponsesParityResponseTests.StreamTrueWithJsonBodyReturns200EmptyWithoutContentType(CancellationToken ct) in Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.HostTests\ResponsesParityResponseTests.cs:207
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+failed NormalStreamEndOutcomeIsResponseStreamEof (837ms)
+  [Test Failure] ProxyErrorException: upstream response body is not valid JSON
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] ProxyErrorException: upstream response body is not valid JSON
+    at Ghcp.Features.GenerativePipeline.GenerativePipelineRunner.ExecuteResponsesAsync(HttpContext context, ReadOnlyMemory`1 requestBody, CancellationToken cancellationToken) in Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\src\Ghcp\Features\GenerativePipeline\GenerativePipelineRunner.Responses.cs:90
+    at Ghcp.Features.GenerativePipeline.GenerativePipelineRunner.ExecuteAsync(HttpContext context, ClientProtocol clientProtocol, ReadOnlyMemory`1 requestBody, CancellationToken cancellationToken) in Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\src\Ghcp\Features\GenerativePipeline\GenerativePipelineRunner.cs:72
+    at Ghcp.HostTests.ResponsesParityResponseTests.NormalStreamEndOutcomeIsResponseStreamEof(CancellationToken ct) in Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.HostTests\ResponsesParityResponseTests.cs:318
+    at Ghcp.HostTests.ResponsesParityResponseTests.NormalStreamEndOutcomeIsResponseStreamEof(CancellationToken ct) in Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.HostTests\ResponsesParityResponseTests.cs:328
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+failed MidStreamUpstreamFailureOutcomeIsNoneWithStreamFailedEffect (842ms)
+  [Test Failure] NotSupportedException: Arg_NotSupportedException
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] NotSupportedException: Arg_NotSupportedException
+    at Ghcp.HostTests.ResponsesParityResponseTests.ResponsesStreamingContent.SerializeToStreamAsync(Stream target, TransportContext context) in Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.HostTests\ResponsesParityResponseTests.cs:659
+    at System.Net.Http.HttpContent.LoadIntoBufferAsync(Int64 maxBufferSize, CancellationToken cancellationToken)
+    at System.Net.Http.HttpContent.ReadAsByteArrayAsync(CancellationToken cancellationToken)
+    at Ghcp.Features.GenerativePipeline.GenerativePipelineRunner.ExecuteResponsesAsync(HttpContext context, ReadOnlyMemory`1 requestBody, CancellationToken cancellationToken) in Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\src\Ghcp\Features\GenerativePipeline\GenerativePipelineRunner.Responses.cs:86
+    at Ghcp.Features.GenerativePipeline.GenerativePipelineRunner.ExecuteAsync(HttpContext context, ClientProtocol clientProtocol, ReadOnlyMemory`1 requestBody, CancellationToken cancellationToken) in Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\src\Ghcp\Features\GenerativePipeline\GenerativePipelineRunner.cs:72
+    at Ghcp.HostTests.ResponsesParityResponseTests.MidStreamUpstreamFailureOutcomeIsNoneWithStreamFailedEffect(CancellationToken ct) in Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.HostTests\ResponsesParityResponseTests.cs:288
+    at Ghcp.HostTests.ResponsesParityResponseTests.MidStreamUpstreamFailureOutcomeIsNoneWithStreamFailedEffect(CancellationToken ct) in Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.HostTests\ResponsesParityResponseTests.cs:300
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+failed StreamFramingEdgesAndIdentityStabilization (842ms)
+  [Test Failure] AssertionException: Expected to be 200
+but found 500
+
+at Assert.That((int)response.StatusCode).IsEqualTo(200)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be 200
+  but found 500
+  
+  at Assert.That((int)response.StatusCode).IsEqualTo(200)
+    at Ghcp.HostTests.ResponsesParityResponseTests.StreamFramingEdgesAndIdentityStabilization(CancellationToken ct) in Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.HostTests\ResponsesParityResponseTests.cs:230
+    at Ghcp.HostTests.ResponsesParityResponseTests.StreamFramingEdgesAndIdentityStabilization(CancellationToken ct) in Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.HostTests\ResponsesParityResponseTests.cs:242
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed Upstream429And529MapTypesAndCallOnce (607ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    Shutting down gracefully...
+    
+  Error output
+passed NonStreamNonJsonAndSseBodiesReturn500 (911ms)
+  from Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    Shutting down gracefully...
+    Shutting down gracefully...
+    
+  Error output
+Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) failed with 7 error(s) [+13/x7/?0] (2s 151ms)
+Exit code: 2
+
+  In process file artifacts produced:
+    - Q:\.tools\.temp\tmp.zWFT9tilEd\m8-b6533j1k\w4\TestResults\Ghcp.HostTests-windows-net11.0-report.html
+
+Test run summary: Failed!
+  total: 20
+  failed: 7
+  succeeded: 13
+  skipped: 0
+  duration: 3s 129ms
+Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes

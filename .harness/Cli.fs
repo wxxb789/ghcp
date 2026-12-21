@@ -16,7 +16,7 @@ module Cli =
         | TestCommand of filter: string option * aot: bool
         | TestEgressCommand of expectDenied: bool
         | PublishCommand of rid: string option
-        | SmokeCommand of rid: string option * reusePublished: bool
+        | SmokeCommand of rid: string option * reusePublished: bool * asJson: bool
         | MockCommand of arguments: string list
         | GateCommand of group: string option * json: string option option * reusePublished: bool
         | ListCommand of asJson: bool
@@ -43,7 +43,7 @@ module Cli =
         writer.WriteLine "  dotnet fsi build.fsx -- test [--aot] [--filter <expr>]"
         writer.WriteLine "  dotnet fsi build.fsx -- test-egress [--expect-denied]"
         writer.WriteLine "  dotnet fsi build.fsx -- publish [--rid <rid>]"
-        writer.WriteLine "  dotnet fsi build.fsx -- smoke [--rid <rid>] [--no-publish]"
+        writer.WriteLine "  dotnet fsi build.fsx -- smoke [--rid <rid>] [--no-publish] [--json]"
         writer.WriteLine "  dotnet fsi build.fsx -- mock [mock options]"
         writer.WriteLine "  dotnet fsi build.fsx -- <guard>: loc-guard | naming-guard | platform-guard | slice-deps-guard |"
         writer.WriteLine "                          workflow-guard | filetype-guard | lockfile-guard | secret-log-guard | trust-guard"
@@ -172,9 +172,9 @@ module Cli =
         | Ok values -> Ok(TestEgressCommand(flag "--expect-denied" values))
 
     let private parseSmoke (arguments: string list) : Result<Command, string> =
-        match parseOptions [ [ "--rid" ], true; [ "--no-publish" ], false ] arguments with
+        match parseOptions [ [ "--rid" ], true; [ "--no-publish" ], false; [ "--json" ], false ] arguments with
         | Error message -> Error message
-        | Ok values -> Ok(SmokeCommand(find "--rid" values, flag "--no-publish" values))
+        | Ok values -> Ok(SmokeCommand(find "--rid" values, flag "--no-publish" values, flag "--json" values))
 
     let private parseBenchMacro (arguments: string list) : Result<Command, string> =
         let specs =
@@ -349,7 +349,7 @@ module Cli =
                 Console.Error.WriteLine("publish failed: " + ex.Message)
                 1
 
-    let private runSmoke (root: string) (rid: string option) (reusePublished: bool) : int =
+    let private runSmoke (root: string) (rid: string option) (reusePublished: bool) (asJson: bool) : int =
         match validateRid rid with
         | Error message ->
             Console.Error.WriteLine("error: " + message)
@@ -359,17 +359,20 @@ module Cli =
                 let captureRun = MockCaptures.createRun root
                 let cases = Smoke.run root resolvedRid reusePublished (MockCaptures.smokeDirectory captureRun)
 
-                for case in cases do
-                    Console.Out.WriteLine(
-                        sprintf "%s %s (%s)" (if case.Passed then "PASS" else "FAIL") case.Name case.Detail
-                    )
-
-                if cases |> List.forall (fun case -> case.Passed) then
-                    Console.Out.WriteLine(sprintf "SMOKE: PASS (%d checks)" cases.Length)
-                    0
+                if asJson then
+                    Console.Out.WriteLine(SmokeSupport.formatJson cases)
                 else
-                    Console.Out.WriteLine("SMOKE: FAIL")
-                    1
+                    for case in cases do
+                        Console.Out.WriteLine(
+                            sprintf "%s %s (%s)" (if case.Passed then "PASS" else "FAIL") case.Name case.Detail
+                        )
+
+                    if cases |> List.forall (fun case -> case.Passed) then
+                        Console.Out.WriteLine(sprintf "SMOKE: PASS (%d checks)" cases.Length)
+                    else
+                        Console.Out.WriteLine("SMOKE: FAIL")
+
+                if cases |> List.forall (fun case -> case.Passed) then 0 else 1
             with ex ->
                 Console.Error.WriteLine("smoke failed: " + ex.Message)
                 1
@@ -552,7 +555,7 @@ module Cli =
         | TestCommand(testFilter, aot) -> runTests root testFilter aot
         | TestEgressCommand expectDenied -> runTestEgress root expectDenied
         | PublishCommand rid -> runPublish root rid
-        | SmokeCommand(rid, reusePublished) -> runSmoke root rid reusePublished
+        | SmokeCommand(rid, reusePublished, asJson) -> runSmoke root rid reusePublished asJson
         | MockCommand arguments -> runMock root arguments
         | GuardCommand(name, json) ->
             let findings = GuardRegistry.scan root name

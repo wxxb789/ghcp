@@ -1,0 +1,76 @@
+{
+  "model": "gpt-4.1",
+  "input": [
+    {
+      "role": "user",
+      "content": "hi"
+    }
+  ],
+  "tools": [
+    {
+      "type": "function",
+      "name": "annotated",
+      "parameters": {
+        "type": "object",
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "$id": "urn:test",
+        "id": "top-id",
+        "title": "Top",
+        "format": "object",
+        "default": {},
+        "example": {
+          "a": 1
+        },
+        "examples": [
+          {
+            "a": 2
+          }
+        ],
+        "deprecated": true,
+        "readOnly": true,
+        "writeOnly": true,
+        "contentEncoding": "utf-8",
+        "contentMediaType": "application/json",
+        "properties": {
+          "title": {
+            "type": "string",
+            "title": "inner title",
+            "id": "inner-id"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "any": {
+            "anyOf": [
+              {
+                "type": "string",
+                "default": "x"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "number",
+                  "title": "n"
+                }
+              }
+            ]
+          }
+        },
+        "additionalProperties": {
+          "type": "object",
+          "properties": {
+            "nested": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        },
+        "required": [
+          "title",
+          "id"
+        ]
+      }
+    }
+  ]
+}

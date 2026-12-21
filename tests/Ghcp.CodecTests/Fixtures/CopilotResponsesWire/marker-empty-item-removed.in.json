@@ -1,0 +1,38 @@
+{
+  "model": "gpt-4.1",
+  "input": [
+    {
+      "type": "message",
+      "role": "user",
+      "content": "__SUBAGENT_MARKER__{\"agent_id\":\"agent-1\",\"session_id\":\"sess-1\"}"
+    },
+    {
+      "type": "message",
+      "role": "user",
+      "content": ""
+    },
+    {
+      "type": "message",
+      "role": "user",
+      "content": []
+    },
+    {
+      "type": "message",
+      "role": "user",
+      "content": [
+        {
+          "type": "input_text",
+          "text": "__SUBAGENT_MARKER__{\"agent_id\":\"agent-1\",\"session_id\":\"sess-1\"}"
+        },
+        {
+          "type": "input_text",
+          "text": ""
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "content": "keep"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "method": "GET",
+  "path": "/responses/resp_1",
+  "headers": {
+    "x-session-id": "sess-client-alias",
+    "x-client-session-id": "sess-client",
+    "x-client-machine-id": "machine-client",
+    "x-interaction-id": "interaction-client"
+  },
+  "body": null
+}

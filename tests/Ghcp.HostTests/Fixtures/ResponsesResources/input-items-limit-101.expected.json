@@ -1,0 +1,11 @@
+{
+  "status": 400,
+  "contentType": "application/json",
+  "headers": {},
+  "body": "{\"error\":{\"message\":\"Query parameter limit must be an integer between 1 and 100.\",\"type\":\"invalid_request_error\",\"param\":\"limit\"}}",
+  "deltas": [],
+  "expectUpstreamCall": false,
+  "upstreamOracle": null,
+  "upstream": null,
+  "upstreamDeltas": []
+}

@@ -1,0 +1,1 @@
+{"error":{"message":"Invalid request payload","type":"invalid_request_error","param":"openai.responses","details":[{"path":["tool_choice","name"],"message":"tool_choice.name must reference a declared function tool","code":"custom"}]}}
