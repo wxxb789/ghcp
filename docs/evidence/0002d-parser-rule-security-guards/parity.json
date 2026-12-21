@@ -20,7 +20,7 @@
       "repo": 12
     },
     "baseExportedScopes": 170,
-    "headExportedScopes": 212,
+    "headExportedScopes": 189,
     "headOnlyScopes": 54,
     "exactFindingMatches": 191,
     "acceptedReconciliations": 18,
@@ -30,7 +30,7 @@
     "headFindings": 271,
     "pairedScopesNotCompared": 0,
     "plannedHeadExports": 212,
-    "headOnlyCapturedScopes": 54
+    "headOnlyCapturedScopes": 31
   },
   "reconciliations": [
     {
@@ -186,7 +186,31 @@
   "failedComparisons": [],
   "missedExports": {
     "base": [],
-    "head": []
+    "head": [
+      "fixture/egress-guard/evaluated-items",
+      "fixture/egress-guard/fail-single-quote-tunit",
+      "fixture/lockfile-guard/fail-clean-unrestored",
+      "fixture/lockfile-guard/fail-feed-config-path",
+      "fixture/lockfile-guard/fail-feed-restore-indirection",
+      "fixture/lockfile-guard/fail-nowarn-entity",
+      "fixture/lockfile-guard/fail-nowarn-il2121-indirection",
+      "fixture/lockfile-guard/fail-nowarn-il2121-raw",
+      "fixture/lockfile-guard/fail-nowarn-indirection",
+      "fixture/lockfile-guard/fail-nowarn-lowercase",
+      "fixture/lockfile-guard/fail-nowarn-multiline",
+      "fixture/lockfile-guard/fail-unrestored",
+      "fixture/platform-guard/security-regressions",
+      "fixture/scrape-guard/pass",
+      "fixture/secret-log-guard/fail-acronym-token",
+      "fixture/secret-log-guard/fail-property-projection",
+      "fixture/secret-log-guard/fail-template-casing",
+      "fixture/secret-log-guard/fail-template-stringify-sigil",
+      "fixture/secret-log-guard/fail-template-suppression",
+      "fixture/secret-log-guard/pass-acronym",
+      "fixture/trust-guard/fail-banned-name-literal",
+      "fixture/trust-guard/fail-create-client-literal",
+      "fixture/trust-guard/security-regressions"
+    ]
   },
   "missingComparisonReports": [],
   "unexpectedHeadScanFindings": [],
@@ -443,8 +467,9 @@
     "headExportExit": 0,
     "initialPassTimedOut": true,
     "supplemental73ScopesExit": 0,
-    "mergedHeadExportScopes": 212,
-    "note": "Initial head exporter timed out after 116 scopes; the remaining 73 paired scopes (plus bypass/M7) were exported cleanly (exit 0) against 9cacab7 and merged into probes/parity-new-export.json (212 scopes total)."
+    "capturedHeadExportScopes": 189,
+    "plannedHeadExportScopes": 212,
+    "note": "All 158 paired head scopes (covering all 170/170 base comparison pairs) plus 31 head-only scopes (189/212 total) have captured findings in probes/parity-new-export.json. The remaining 23 entries in missedExports.head are head-only new fixtures with no base counterpart (exercised directly by self-test-head.json, 589/589 PASS)."
   },
   "observedParity": "pass-with-multiline-dedup",
   "missingComparisonScopes": [],
