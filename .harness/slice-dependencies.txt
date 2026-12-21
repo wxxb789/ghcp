@@ -47,7 +47,6 @@ CheckUsageCommand -> GitHubDeviceFlow
 CheckUsageCommand -> StartCommand
 CheckUsageCommand -> UpstreamProxyFromEnv
 CheckUsageCommand -> UsageStatus
-CopilotRequestHeaders -> GhcpConfiguration
 Any -> UpstreamDispatch
 Any -> CopilotRequestHeaders
 Any -> AccountRouting

@@ -144,7 +144,8 @@ exit (if errors.IsEmpty && not wroteArtifacts && missing && selected && ruleBear
     let private suiteExitEight (root: string) : bool * string =
         withTree (fun temp ->
             let filter = Some "/*/*/NoSuchClassZz/*"
-            let result = DotNet.test root "tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj" filter (Path.Combine(temp, "egress"))
+            let result =
+                DotNet.test root "tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj" filter (Path.Combine(temp, "egress")) (Path.Combine(temp, "captures"))
             let filtered = FilterOutcome.suite filter result
             let unfiltered = FilterOutcome.suite None result
             result.ExitCode = 8 && filtered = FilterOutcome.SuiteUnmatched && unfiltered = FilterOutcome.SuiteFailed,

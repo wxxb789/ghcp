@@ -103,6 +103,8 @@ public static class HostFixture
         string? apiBaseOverride = null,
         string? modelsBody = null)
     {
+        string? runCaptureDirectory = Environment.GetEnvironmentVariable("GHCP_MOCK_CAPTURE_DIR");
+
         var options = new MockUpstreamOptions
         {
             Port = 4141,
@@ -112,7 +114,8 @@ public static class HostFixture
             ErrorStatus = errorStatus,
             HoldStreamUntilReleased = holdStream,
             ApiBaseOverride = apiBaseOverride ?? $"https://{CopilotApiHost}",
-            CaptureDirectory = captureDirectory ?? Environment.GetEnvironmentVariable("GHCP_MOCK_CAPTURE_DIR"),
+            CaptureDirectory = captureDirectory ?? runCaptureDirectory,
+            MirrorCaptureDirectory = captureDirectory is null ? null : runCaptureDirectory,
         };
 
         WebApplication app = MockUpstreamApplication.Create(options, builder => builder.WebHost.UseTestServer());

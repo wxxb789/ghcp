@@ -45,7 +45,7 @@ This table is the single source; `AGENTS.md` links here and goals name the subse
 | `egress-guard` | `EGRESS.detector-missing`: every `tests/*/*.csproj` referencing TUnit has a `ProjectReference` to `tests/Ghcp.TestEgress` 0002d: `XDocument` project items (any quoting) and evaluated fallback `Compile` item in `tests/Directory.Build.targets`. | 0002b |
 | `evidence-guard` | mutation evidence rules `MUT.*` over `docs/evidence/`, plus the goal-lifecycle check (section "0002c delivery notes"); the detail names the merge base and source, counts canonical tables, red rows and HEAD-line fallbacks, and lists admitted shared signatures | 0002c |
 | `format` | `dotnet format --verify-no-changes` | 0002 |
-| `deprecated-field-guard [--captures <dir>]` | decision 15: fails if any captured upstream request contains a field on its wire's (and target version's) list in `.harness/deprecated-fields.json` (canonical-ir.md section 4). Default mode scans checked-in expected-upstream fixtures, which declare their upstream wire in the file name: `tests/**/Fixtures/**/<case>.out.<wire>.json` and `bench/scenarios/**/upstream.<wire>.json`, `<wire>` = `chat`, `responses` or `messages` (a translated Messages -> Chat case is `.out.chat.json`). `--captures` scans mock capture files, taking the wire from the captured request path (`/chat/completions`, `/responses`, `/v1/messages`). Zero scanned files is a failure, and `self-test` asserts a non-zero count | 0005b (Chat list, both modes), 0006 (Messages list), 0008 (Responses list) |
+| `deprecated-field-guard [--captures <dir>] [--json <path>]` | decision 15: fails if any captured upstream request contains a field on its wire's (and target version's) list in `.harness/deprecated-fields.json` (canonical-ir.md section 4). Default mode scans git-tracked expected-upstream fixtures, which declare their upstream wire in strict per-directory file-name shapes: `tests/**/Fixtures/**/<case>.out.<wire>.json` and `bench/scenarios/**/upstream.<wire>.json`, `<wire>` = `chat`, `responses` or `messages` (a translated Messages -> Chat case is `.out.chat.json`). `--captures` scans only `requests-*.jsonl` mock capture files, taking the wire from the captured request path (`/chat/completions`, `/responses`, `/v1/messages`). `--json <path>` writes `{scanned:int, findings:[{rule,path,line,message}]}` with `Utf8JsonWriter` in either mode, and the exit code is unchanged. Zero scanned files is a failure, and `self-test` asserts a non-zero count | 0005b (Chat list, both modes), 0006 (Messages list), 0008 (Responses list) |
 | `self-test` | each guard against `.harness/fixtures/<guard>/{pass,fail}/` trees; `--filter <case>` runs one exact case; `--json [<path>]` writes structured results (stdout if no path), with `rule` and `rules` for guard-rule expectations and elapsed `ms` per case | 0001 (loc, naming), 0002 (rest), 0002c (`--filter`, evidence fixtures), 0002d (JSON) |
 | `scan-host [--json <path>]` | runs the analyzer host on `src/Ghcp` and writes `{schema:1, rid, host, findings}` on every tier-1 RID | 0002d |
 | `scrape-guard [--baseline] [--json]` | FCS typed-tree meta-guard: banned scraping APIs, process rules, hash directives, primitives, docs, list format and waiver ratchet; `--baseline` lowers counts only | 0002d |
@@ -56,11 +56,10 @@ This table is the single source; `AGENTS.md` links here and goals name the subse
 | `bench micro\|baseline-setup\|macro\|equivalence\|cold-start\|size\|report\|compare` | performance.md | 0001 (`macro` S1 ghcp vs direct only), 0002 (`report`, `compare`, `micro`), 0022 (rest) |
 
 `gate` groups: `build` (build, format, harness-compile), `guards` (all guards, including
-`deprecated-field-guard` in fixture mode, plus `self-test`), `tests` (test, test --aot, smoke, then
-`deprecated-field-guard --captures artifacts/mock-captures`), `ui` (ui, ui-contract --check,
-ui-e2e; only when `ui/` exists). Default `all`. From 0002b, `guards` also runs `egress-guard` and
-`tests` also runs `test-egress`; from 0002c, `guards` also runs `evidence-guard`. The ubuntu `guards` CI job runs the `guards` group,
-so a guard that stops rejecting its `fail` fixture fails the PR.
+`deprecated-field-guard` in fixture mode, plus `self-test`), `tests` (test, test --aot,
+test-egress, smoke, then `deprecated-field-guard-captures` over this run's own
+`artifacts/mock-captures/runs/<run-id>/{test,smoke}` sources). Default `all`. The Ubuntu `guards`
+CI job runs the `guards` group, so a guard that stops rejecting its `fail` fixture fails the PR.
 
 ## 0001 delivery notes
 
@@ -192,7 +191,10 @@ check, the standalone `<guard>` command and the self-test fixture run share one 
   and zero failures. `Ghcp.CodecTests` declares `RuntimeIdentifiers` = the five shipped RIDs so the
   committed lock file carries every RID graph and the `--no-restore` publish works.
 - `bench micro [--filter <glob>] [--job dry|short|default]` runs
-  `dotnet run -p bench/Ghcp.Benchmarks -c Release -- ...` (`dry` -> BenchmarkDotNet `Dry`).
+  `dotnet run --project bench/Ghcp.Benchmarks -c Release -p:RestoreLockedMode=true -- ...`
+  (`dry` -> BenchmarkDotNet `Dry`) with `DotNet.environment` (telemetry opt-outs and nologo), and
+  keeps each run's raw JSON export under an owner-only `artifacts/bench-micro/<run-id>/` directory
+  whose path it prints.
   `bench/Ghcp.Benchmarks` targets **net10.0** and compiles `src/Ghcp/Kernel/Sse/*.cs` directly
   instead of referencing `src/Ghcp`: BenchmarkDotNet 0.15.8 (the latest release) cannot drive its
   toolchain on a .NET 11 host (`GetRuntimeVersion not implemented for NotRecognized`). The pinned
@@ -274,8 +276,8 @@ the scenario bodies) and adds two checks per chat path:
   non-secret header names (`headerValues`); the token and authorization values are never captured.
 
 The mock catalog gives `claude-opus-5.5` `capabilities.limits.max_output_tokens = 32000` for the
-default `max_completion_tokens` path. The `deprecated-field-guard` row, its four `self-test` cases
-and the `bench micro` entry belong to
+default `max_completion_tokens` path. The `deprecated-field-guard` row, its `self-test` cases and
+the `bench micro` entry belong to
 [0005b](../goals/0005b-deprecated-field-guard-bench-micro.md) under the pre-agreed cut line.
 
 ## 0006 smoke and mock coverage
@@ -529,6 +531,79 @@ Design:
 - Limit: the guard proves each log is consistent, unique and anchored to a real line at a real
   commit, not that the log came from the stated command or that the run happened. Reviewers
   still re-run one row.
+
+## 0005b delivery notes: deprecated-field guard and chat wire micro
+
+`deprecated-field-guard` is registered in `GuardRegistry`, so the gate check, the standalone
+command and the self-test fixtures share one scanner. `.harness/deprecated-fields.json` carries the
+Chat list with the 2026-12-18 OpenAI reference fetch date on every entry and its action
+(`upgrade`, `drop+count`, `400`) plus the Messages `output_format` -> `output_config.format`
+upgrade row from canonical-ir.md section 4 (Anthropic Messages reference fetched 2026-12-17); the
+Responses list stays empty until 0008, and an entry without an id, path or action fails the guard
+instead of being skipped. The list is repository configuration and resolves from the harness
+repository root (`Repo.repoRoot`), so a captures directory outside the repository still validates
+against the real list and the self-test exercises it rather than a copy that can drift. Paths
+support array wildcards (`messages[*].role`) and value predicates (the `role: "function"` rule);
+entry `value`/`mapping` must be strings when present, rule ids must be unique, and malformed
+wildcards (`[*]`, `messages[*][*]`, `messages[0].role`) are rejected. The rules list itself must
+be a JSON object with unique property names. Expected-upstream fixtures, captured generative
+request bodies and outer JSONL capture records must have JSON object roots with no duplicate
+property names, compared with the product's decoded-string semantics (a lone surrogate escape
+such as `\uD800` stays a key while identical duplicates still fail), and a captured request counts
+toward coverage only after it passes those checks. An outer record string that STJ cannot decode
+as UTF-16 is fixed-wording `DEPRECATED.capture-record` and scanning continues with the next line.
+JSON parsing follows the product's 1024-level nesting limit so a valid deep tool schema is not
+flagged, and diagnostics report only file, line and fixed wording (never a dynamic property name
+or parser exception text). `--json <path>` writes the same result as `{scanned:int,
+findings:[...]}` with `Utf8JsonWriter` in both fixture and captures mode.
+
+- Fixture mode (`guards`) scans the git-tracked files matching `tests/**/Fixtures/**/<case>.out.<wire>.json`
+  or `bench/scenarios/**/upstream.<wire>.json` strictly in its own directory shape, derives the
+  wire from the file name and never scans a name containing `.oracle.`; untracked drafts and
+  cross-directory names are ignored. Self-test fixture and temp trees pass an explicit file list.
+  The pass fixture carries an oracle file with `max_tokens` whose name also declares its wire, so
+  scanning an oracle instead of trusting the exclusion fails the case.
+- Captures mode (`tests`, after `smoke`) takes the wire from the captured request path and ignores
+  every non-generative endpoint, and scans only `requests-*.jsonl` files so sibling `proxy.jsonl`
+  logs are ignored. Each gate run allocates a unique `artifacts/mock-captures/runs/<run-id>/`
+  directory and passes its exact `test` and `smoke` directories to the producers and the scanner,
+  so stale files from earlier runs, renamed suites or the captures root can neither fail the check
+  nor mask missing coverage; standalone `deprecated-field-guard --captures <dir>` still scans the
+  given directory recursively for `requests-*.jsonl`. The gate check and `self-test` share one
+  `evaluateCaptureRun` entry point: it builds this run's `test` and `smoke` sources from the run
+  directory, scans them and renders the verdict, failing a run directory missing either source
+  (and unless both left at least one capture file and one counted upstream request). Tests that
+  pass an explicit capture directory mirror every request into the run's `test/<suite>` directory
+  through `MockUpstreamOptions.MirrorCaptureDirectory`, so test-owned temp captures still reach
+  the gate scan. A malformed JSONL record is `DEPRECATED.capture-record` with file and line; a
+  captured generative request whose body is missing, not JSON, not an object root or carries a
+  duplicate property is `DEPRECATED.capture-body` at the same location (and is not counted): the
+  guard could not prove it clean.
+- Zero scanned files is `DEPRECATED.no-files` in either mode. `self-test` reports the five contract
+  cases (`pass`, `fail-fixture` with `max_tokens`, `fail-fixture-messages` with `output_format`,
+  `fail-capture` with `functions`, `fail-empty`), one planted fail case per listed rule (all seven,
+  including the nested message `function_call` and `role: "function"` rows and the Messages
+  `output_format` row), the explicit oracle-not-scanned case, the malformed-record case, the
+  per-source captures coverage (missing `test` or `smoke` fails through `evaluateCaptureRun`) and
+  scoped-source cases, the null-body, duplicate-key and duplicate-outer-record cases, the
+  redacted-diagnostics, proxy-log-exclusion, fixture-rules-scope and >64-level deep-JSON cases,
+  the lone-surrogate key/duplicate/outer-field cases, the captures-outside-the-repository
+  list-resolution case, the temp-tree git environment isolation case (all `git rev-parse
+  --local-env-vars` variables cleared for `git init`, `git add --all` and the guard CLI child,
+  with an exported `GIT_INDEX_FILE` verified untouched) and the must-fail plant case (a temp copy
+  of the tracked tree with `max_tokens` planted in one `*.out.chat.json`: the clean copy exits 0
+  and the planted copy exits 1 with that file listed in the parsed `--json` output).
+
+`bench micro` now reads BenchmarkDotNet's own allocation column from the JSON report each run
+writes and enforces the two Goal 0005b thresholds (`micro.s1-request-allocation`,
+`micro.s2-chunk-allocation`), rejecting negative readings. `--job short` is forwarded to
+BenchmarkDotNet as `short`; the previous `ShortRun` spelling was rejected by its job parser. A
+`--job dry` run reports the numbers without enforcing the allocation thresholds, but a selected
+benchmark failure, missing threshold row or non-zero benchmark exit still fails. A `--filter`
+that matches no benchmark at all (empty report) fails with `micro.filter-empty`; a filter selecting
+only non-threshold benchmarks passes with both threshold rows `SKIP <case> (filtered out)` unless
+a selected benchmark fails, and a partial filter prints `SKIP` for the omitted threshold row and
+judges the selected one.
 
 ## Goal lifecycle (from 0002c)
 

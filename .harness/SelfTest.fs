@@ -379,6 +379,11 @@ module SelfTest =
         writeFixtureFile root ".harness/evidence-legacy.txt" "# no legacy evidence in this history\n"
         runGit root [ "init"; "-q"; "-b"; "main" ] |> ignore
 
+    let private initTempGitTree (root: string) (environment: (string * string option) list) =
+        let timeout = Some(TimeSpan.FromSeconds 30.0)
+        Proc.runCapture root environment timeout "git" [ "init"; "-q"; "-b"; "main" ] |> Proc.requireSuccess "git init (temporary fixture)"
+        Proc.runCapture root environment timeout "git" [ "add"; "-A" ] |> Proc.requireSuccess "git add (temporary fixture)"
+
     let private commitAll (root: string) (subject: string) : string =
         runGit root [ "add"; "-A" ] |> ignore
         runGit root [ "-c"; "user.name=fixture"; "-c"; "user.email=fixture@example.invalid"; "commit"; "-q"; "-m"; subject ] |> ignore
@@ -589,7 +594,9 @@ module SelfTest =
           yield naming "top-level-statements" "fail-top-level" (Some "R1.top-level-statements")
           yield naming "test-class-name" "fail-test-class-name" (Some "R7.test-class-name")
           yield naming "fixture-mirror" "fail-fixture-mirror" (Some "R7.fixture-mirror")
-          for guard, caseName, rule in SelfTestGuardCases.expectations @ SelfTestTrust.trustExpectations do
+          for guard, caseName, rule in
+              SelfTestGuardCases.expectations @ SelfTestTrust.trustExpectations
+              @ [ ("deprecated-field-guard", "fail-fixture", "DEPRECATED.listed-field") ] do
               let scan () =
                   if guard = "evidence-guard" then evidenceGuardCaseRules root caseName
                   else GuardRegistry.scanTree (fixtureRoot root guard caseName) guard |> List.map _.Rule
@@ -661,6 +668,8 @@ module SelfTest =
                 [ yield! primaryCases root locTree evidenceCases |> List.chunkBySize 16 |> List.map (fun cases -> false, cases)
                   yield false, binaryCases () @ withoutRules (verdictCases root @ scannerCases root @ SelfTestTrust.lexerCases ()
                       @ harnessCompileCases root @ benchCases root @ egressReportCases root)
+                  yield false, withoutRules SelfTestBench.cases
+                  yield false, withoutRules (SelfTestDeprecated.cases initTempGitTree root)
                   yield true, evidenceExtraCases root
                   yield false, SelfTestMore.cases root
                   yield false, SelfTestScrape.cases root priorScrapeScan
@@ -691,7 +700,8 @@ module SelfTest =
             // Evidence fixtures change GHCP_EVIDENCE_BASE. Keep the real-source scrape, the
             // checkout-mutating fixture, and product builds away from concurrent fixture work too.
             let isolatedNames =
-                [ "scrape.primitive-body-seed"; "scrape.unchecked-file" ] @ evidencePrimaryNames @ SelfTestCli.productCaseNames
+                [ "scrape.primitive-body-seed"; "scrape.unchecked-file"; "deprecated-field-guard.temp-tree-git-env-isolated" ]
+                @ evidencePrimaryNames @ SelfTestCli.productCaseNames
                 |> Set.ofList
             let serialGroup, parallelGroups =
                 selected

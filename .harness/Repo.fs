@@ -5,6 +5,8 @@ module Repo =
     open System
     open System.IO
     open System.IO.Enumeration
+    open System.Security.AccessControl
+    open System.Security.Principal
 
     [<Literal>]
     let SolutionFileName = "Ghcp.slnx"
@@ -94,6 +96,37 @@ module Repo =
         match Path.GetDirectoryName path with
         | null -> failwithf "no parent directory for %s" path
         | directory -> directory
+
+    /// Creates a directory readable and writable only by the current user (and SYSTEM on Windows), so
+    /// scratch exports and temp copies under a shared temp or artifacts root stay private.
+    let createPrivateDirectory (path: string) : unit =
+        Directory.CreateDirectory path |> ignore
+
+        if OperatingSystem.IsWindows() then
+            use identity = WindowsIdentity.GetCurrent()
+            let currentUser = identity.User
+            let systemSid = SecurityIdentifier(WellKnownSidType.LocalSystemSid, null)
+            let directorySecurity = DirectorySecurity()
+            directorySecurity.SetAccessRuleProtection(true, false)
+            let inheritance = InheritanceFlags.ContainerInherit ||| InheritanceFlags.ObjectInherit
+
+            for sid in [ currentUser; systemSid ] do
+                directorySecurity.AddAccessRule(
+                    FileSystemAccessRule(
+                        sid,
+                        FileSystemRights.FullControl,
+                        inheritance,
+                        PropagationFlags.None,
+                        AccessControlType.Allow
+                    )
+                )
+
+            FileSystemAclExtensions.SetAccessControl(DirectoryInfo(path), directorySecurity)
+        else
+            File.SetUnixFileMode(
+                path,
+                UnixFileMode.UserRead ||| UnixFileMode.UserWrite ||| UnixFileMode.UserExecute
+            )
 
     let gitLines (root: string) (arguments: string list) : string list =
         let result = Proc.runCaptureIn root "git" arguments

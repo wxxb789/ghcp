@@ -1,0 +1,1 @@
+{"path":"/chat/completions","body":"{\"model\":\"m\",\"messages\":[],\"parameters\":{\"properties\":{\"\\uD800\":{\"type\":\"string\"},\"\\uD800\":{\"type\":\"number\"}}}}"}

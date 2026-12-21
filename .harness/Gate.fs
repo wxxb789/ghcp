@@ -84,6 +84,9 @@ module Gate =
           { Id = "evidence-guard"
             Title = "Mutation evidence guard and goal lifecycle"
             Group = "guards" }
+          { Id = "deprecated-field-guard"
+            Title = "Deprecated fields absent from expected-upstream fixtures"
+            Group = "guards" }
           { Id = "secrets"
             Title = "gitleaks over the tracked tree"
             Group = "guards" }
@@ -101,6 +104,9 @@ module Gate =
             Group = "tests" }
           { Id = "smoke"
             Title = "AOT smoke (publish, forwards, errors)"
+            Group = "tests" }
+          { Id = "deprecated-field-guard-captures"
+            Title = "Deprecated fields absent from mock captures (this run's test and smoke sources)"
             Group = "tests" } ]
 
     let groups : string list = [ "all"; "build"; "guards"; "tests" ]
@@ -147,6 +153,28 @@ module Gate =
         else
             Fail, sprintf "gitleaks exited %d" outcome.ExitCode, outcome.Lines |> List.truncate 25
 
+    /// Captures mode: the one shared run verdict builds this run's `test` and `smoke` sources, scans
+    /// only them (never stale files from earlier runs) and applies the coverage threshold.
+    let private captureOutcome captureRun (verdict: DeprecatedFieldGuard.CaptureRunVerdict) : CheckStatus * string * string list =
+        let scope = verdict.Coverage.Scope
+
+        if verdict.Ok then
+            Pass, "0 findings, " + scope, []
+        elif not verdict.Scan.Findings.IsEmpty then
+            Fail,
+            sprintf "%d finding(s), %s" verdict.Scan.Findings.Length scope,
+            verdict.Scan.Findings |> List.map DeprecatedFieldGuard.format |> List.truncate 25
+        else
+            Fail,
+            sprintf
+                "captures below count threshold (%s missing >= 1 file and >= 1 upstream request): %s"
+                (String.concat ", " verdict.Coverage.Missing)
+                scope,
+            [ sprintf
+                  "expected >= 1 capture file with >= 1 generative upstream request under %s and %s"
+                  (MockCaptures.testDirectory captureRun)
+                  (MockCaptures.smokeDirectory captureRun) ]
+
     let private runHarnessCompile (root: string) : CheckStatus * string * string list =
         match HarnessCompile.run root with
         | HarnessCompile.Compiled detail -> Pass, detail, []
@@ -160,7 +188,7 @@ module Gate =
         else
             Fail, sprintf "dotnet format exited %d" result.ExitCode, Output.failLines (Output.combined result.Stdout result.Stderr)
 
-    let private executeCheck (root: string) (rid: string) (reusePublished: bool) (spec: CheckSpec) (asJson: bool) runSelfTests priorScrapeScan : CheckOutcome =
+    let private executeCheck (root: string) (rid: string) (reusePublished: bool) (captureRun: Lazy<string>) (spec: CheckSpec) (asJson: bool) runSelfTests priorScrapeScan : CheckOutcome =
         if not asJson then
             printfn ""
             printfn "== %s" spec.Title
@@ -211,7 +239,8 @@ module Gate =
                         suites
                         |> List.map (fun (name, project) ->
                             let directory = Path.Combine(root, "artifacts", "test-egress", "test", name)
-                            name, DotNet.test root project None directory, TestEgress.checkSuiteReport directory)
+                            let captureDirectory = MockCaptures.suiteDirectory captureRun.Value project
+                            name, DotNet.test root project None directory captureDirectory, TestEgress.checkSuiteReport directory)
 
                     let failureLines =
                         results
@@ -268,14 +297,14 @@ module Gate =
 
                         Fail, detail, failureLines
                 | "test-aot" ->
-                    let outcome = AotTests.run root rid
+                    let outcome = AotTests.run root rid captureRun.Value
 
                     (if outcome.Passed then Pass else Fail), outcome.Detail, outcome.Lines
                 | "test-egress" ->
                     let outcome = TestEgress.run root rid (TestEgress.isDeniedMode ())
                     (if outcome.Passed then Pass else Fail), outcome.Detail, outcome.Lines
                 | "smoke" ->
-                    let cases = Smoke.run root rid reusePublished
+                    let cases = Smoke.run root rid reusePublished (MockCaptures.smokeDirectory captureRun.Value)
                     let failed = cases |> List.filter (fun case -> not case.Passed)
 
                     let allLines =
@@ -293,6 +322,10 @@ module Gate =
                             cases.Length
                             (SmokeSupport.failedCaseDetail cases),
                         allLines
+                | "deprecated-field-guard-captures" ->
+                    let verdict = DeprecatedFieldGuard.evaluateCaptureRun captureRun.Value
+                    findings <- GuardRegistry.deprecatedFindings verdict.Scan.Findings
+                    captureOutcome captureRun.Value verdict
                 | guard when List.contains guard GuardRegistry.names ->
                     findings <- GuardRegistry.scan root guard
                     runGuard root guard findings
@@ -419,12 +452,13 @@ module Gate =
             Console.Error.WriteLine("error: " + message)
             2
         | Ok selected ->
+            let captureRun = lazy (MockCaptures.createRun root)
             let outcomes =
                 match DotNet.restorePolicyFindings root with
                 | [] ->
                     let mutable priorScrapeScan = None
                     [ for spec in selected do
-                          let result = executeCheck root rid reusePublished spec json.IsSome runSelfTests priorScrapeScan
+                          let result = executeCheck root rid reusePublished captureRun spec json.IsSome runSelfTests priorScrapeScan
                           if spec.Id = "scrape-guard" && result.Status = Pass then priorScrapeScan <- Some result.Findings
                           yield result ]
                 | errors ->

@@ -159,12 +159,24 @@ module DotNet =
     let restore (root: string) : Proc.ProcessResult =
         checkedRestore root Repo.SolutionFileName None (TimeSpan.FromMinutes 15.0)
 
-    /// Runs one test project with its own egress report directory, cleared first so a stale report cannot pass.
-    let test (root: string) (project: string) (filter: string option) (egressDirectory: string) : Proc.ProcessResult =
+    /// Runs one test project with its own egress report directory and mock capture directory, both
+    /// cleared first so stale files cannot pass the egress or capture guards.
+    let test
+        (root: string)
+        (project: string)
+        (filter: string option)
+        (egressDirectory: string)
+        (captureDirectory: string)
+        : Proc.ProcessResult =
         if Directory.Exists egressDirectory then
             Directory.Delete(egressDirectory, recursive = true)
 
         Directory.CreateDirectory egressDirectory |> ignore
+
+        if Directory.Exists captureDirectory then
+            Directory.Delete(captureDirectory, recursive = true)
+
+        Directory.CreateDirectory captureDirectory |> ignore
 
         let arguments =
             [ "test"; project; "-c"; "Release" ]
@@ -176,7 +188,7 @@ module DotNet =
         runWithRestore
             root
             (environment
-             @ [ ("GHCP_MOCK_CAPTURE_DIR", Some(Path.Combine(root, "artifacts", "mock-captures")))
+             @ [ ("GHCP_MOCK_CAPTURE_DIR", Some captureDirectory)
                  ("GHCP_TEST_EGRESS_DIR", Some egressDirectory) ])
             (TimeSpan.FromMinutes 20.0)
             project

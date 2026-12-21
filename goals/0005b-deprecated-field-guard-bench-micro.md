@@ -5,6 +5,8 @@ Prerequisite: 0005. Split out of [0005](0005-chat-completions-parity.md) by the 
 when 0005 neared its run limit: Part A (passthrough-patched chat parity, validation, legacy upgrade,
 headers and response shaping) ships in 0005; the two self-contained Part B pieces move here whole
 with their proof rows, so 0005 and the goals that depend on it are not thinned.
+Merge prerequisite: 0002d (provides R-SELFTEST: the self-test results file and the zero-match
+failure).
 
 ## Why
 
@@ -49,21 +51,28 @@ the chat rewrite path, are independent of correctness of the proxy itself and mo
 
 | Area | Proof tests (inputs) | Mutation each must catch |
 |---|---|---|
-| Part B guard | the 4 `self-test` cases; captures mode on `artifacts/mock-captures` after `test` and `smoke` scans >= 1 file; an `*.oracle.json` with `max_tokens` is not scanned | guard accepts a listed field; zero files pass; oracle files scanned |
+| Part B guard | the 5 `self-test` cases; captures mode on `artifacts/mock-captures` after `test` and `smoke` scans >= 1 file; an `*.oracle.json` with `max_tokens` is not scanned | guard accepts a listed field; zero files pass; oracle files scanned |
 | Micro benchmark | S1 request through the full plan and one S2 chunk projection with `[MemoryDiagnoser]`; `--job short` allocation thresholds <= 4 KB per S1 request and <= 256 B per S2 chunk | allocation above threshold; path skips the rewriter |
 
 ## Done when
 
-1. `dotnet fsi build.fsx gate --json` exits 0 on the implementation host with every group `pass`;
-   `guards` includes `deprecated-field-guard` (fixture mode) and `tests` includes
-   `deprecated-field-guard --captures artifacts/mock-captures` after `test` and `smoke`, and both
-   report 0 findings with a non-zero scanned count.
-2. PR CI is green on all three tier-1 jobs.
-3. `self-test` reports the 5 `deprecated-field-guard` cases.
-4. `bench micro --job short` meets the allocation thresholds; the recorded output is in
-   `docs/evidence/0005b-deprecated-field-guard-bench-micro.md` with the dated OpenAI deprecation
-   citation and mutation logs in `docs/evidence/0005b-deprecated-field-guard-bench-micro/mutations/`.
-5. Every proof row above exists, passes, drives product code, and fails under its mutation.
+1. The branch contains `main` (`git merge-base --is-ancestor a2763737 HEAD` exits 0) and this file matches `main`'s
+   scope (Chat list and Messages `output_format` list).
+2. `dotnet fsi build.fsx gate --json` exits 0 with every group `pass`. `dotnet fsi build.fsx deprecated-field-guard
+   --json <path>` and `deprecated-field-guard --captures artifacts/mock-captures --json <path>` (run after `test` and
+   `smoke`) each write `{scanned:int, findings:[...]}`; parsed with STJ, each has `findings = []` and `scanned >= 1`.
+3. R-SELFTEST (provided by 0002d): every `deprecated-field-guard.*` case registered in `SelfTestDeprecated.fs` is `pass`, and the set
+   includes at least `fail-fixture`, `fail-fixture-messages`, `fail-capture`, `fail-empty` and one oracle-not-scanned
+   case. Must-fail: `deprecated-field-guard` run on a temp copy of the tree with one `*.out.chat.json` given a
+   `max_tokens` key exits 1 and its JSON lists that file; the same run on the clean tree exits 0.
+4. `bench micro --job short` exits 0; its BenchmarkDotNet JSON export shows `BytesAllocatedPerOperation` <= 4096 for
+   the S1 request benchmark and <= 256 for the S2 chunk benchmark; the export and the dated OpenAI deprecation citation
+   (fetch date >= 2026-12-17) are in `docs/evidence/0005b-deprecated-field-guard-bench-micro.md`.
+5. Every proof row exists, passes, drives product code and fails under its mutation; `evidence-guard` reports 0
+   findings and 0 `MUT.not-run` for `docs/evidence/0005b-deprecated-field-guard-bench-micro/mutations/`.
+6. PR CI is green on all three tier-1 jobs on the final head; the run id is in the evidence.
+7. Stop and report at once if the OpenAI reference cannot be fetched or contradicts the list; end with a report pairing
+   each item above with its evidence.
 
 ## Out of scope
 

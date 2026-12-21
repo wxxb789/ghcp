@@ -24,6 +24,7 @@ module GuardRegistry =
           "trust-guard"
           "egress-guard"
           "evidence-guard"
+          "deprecated-field-guard"
           "scrape-guard"
           "banned-api" ]
 
@@ -38,6 +39,9 @@ module GuardRegistry =
           Path = finding.Path
           Line = finding.Line
           Message = finding.Message }
+
+    let deprecatedFindings (findings: DeprecatedFieldGuard.DeprecatedFinding list) : GuardFinding list =
+        findings |> List.map (fun finding -> ofNaming finding.Rule finding.Path finding.Line finding.Message)
 
     let scan (root: string) (guard: string) : GuardFinding list =
         match guard with
@@ -79,6 +83,8 @@ module GuardRegistry =
         | "evidence-guard" ->
             EvidenceGuard.scan root
             |> List.map (fun finding -> ofNaming finding.Rule finding.Path finding.Line finding.Message)
+        | "deprecated-field-guard" ->
+            (DeprecatedFieldGuard.scan root).Findings |> deprecatedFindings
         | other -> failwithf "unknown guard: %s (expected one of: %s)" other (String.Join(", ", names))
 
     /// One-line scope note for the gate report, so a zero-finding pass still shows what was scanned.
@@ -95,6 +101,7 @@ module GuardRegistry =
         | "banned"
         | "banned-api" -> "banned API suppressions and symbols"
         | "evidence-guard" -> EvidenceGuard.summary root
+        | "deprecated-field-guard" -> DeprecatedFieldGuard.summary root
         | _ -> ""
 
     let format (finding: GuardFinding) : string =
@@ -126,6 +133,8 @@ module GuardRegistry =
         if guard = "filetype-guard" then
             FileTypeGuard.scanPaths(Repo.treeFiles root)
             |> List.map (fun finding -> ofNaming finding.Rule finding.Path finding.Line finding.Message)
+        elif guard = "deprecated-field-guard" then
+            (DeprecatedFieldGuard.scanWith root (Repo.treeFiles root)).Findings |> deprecatedFindings
         elif guard = "lockfile-guard" then
             // Restore must not create assets inside the committed input tree. The isolated tree uses
             // the same SDK pin as the real gate, not whichever SDK happens to be installed globally.
