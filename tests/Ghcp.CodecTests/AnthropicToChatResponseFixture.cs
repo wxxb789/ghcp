@@ -44,21 +44,49 @@ internal static class AnthropicToChatResponseFixture
 
     public static async Task AssertOracleDeltasMatchClientAsync(string name, JsonElement metadata)
     {
-        JsonElement oracle = ToComparable(
-            Encoding.UTF8.GetString(ReadOracle(name, metadata)),
-            metadata.GetProperty("oracleContentType").GetString());
-        JsonElement client = ToComparable(
-            Encoding.UTF8.GetString(ReadExpected(name, metadata)),
-            metadata.GetProperty("contentType").GetString());
-        JsonElement deltas = metadata.GetProperty("deltas");
-        JsonElement patched = FixtureJson.ApplyDeltaPatches(oracle, deltas);
-        await Assert.That(FixtureJson.CanonicalEqual(patched, client)).IsTrue()
-            .Because($"{name}: oracle patched {FixtureJson.CanonicalText(patched)} expected {FixtureJson.CanonicalText(client)}");
-
-        int oracleStatus = metadata.GetProperty("oracleStatus").GetInt32();
+        int status = metadata.GetProperty("oracleStatus").GetInt32();
         int expectedStatus = metadata.GetProperty("expectedStatus").GetInt32();
-        await Assert.That(oracleStatus != expectedStatus && deltas.GetArrayLength() == 0).IsFalse()
-            .Because($"{name}: expectedStatus {expectedStatus} differs from oracleStatus {oracleStatus} without a declared delta");
+        string? contentType = metadata.GetProperty("oracleContentType").GetString();
+        string? expectedContentType = metadata.GetProperty("contentType").GetString();
+        JsonElement body = ToComparable(ReadOracle(name, metadata), contentType);
+        JsonElement expectedBody = ToComparable(ReadExpected(name, metadata), expectedContentType);
+
+        JsonElement deltas = metadata.GetProperty("deltas");
+        HashSet<string>? seen = deltas.GetArrayLength() > 1 ? new(StringComparer.Ordinal) : null;
+        foreach (JsonElement delta in deltas.EnumerateArray())
+        {
+            string id = FixtureJson.RequireTranslationDeltaId(name, delta);
+            string description = $"{name}: {id}";
+            if (seen is not null)
+            {
+                await Assert.That(seen.Add(id)).IsTrue().Because($"{description}: duplicate delta");
+            }
+
+            JsonElement statusDelta = delta.GetProperty("status");
+            JsonElement contentTypeDelta = delta.GetProperty("contentType");
+            await Assert.That(status).IsEqualTo(statusDelta.GetProperty("from").GetInt32())
+                .Because($"{description}: source status");
+            await Assert.That(contentType).IsEqualTo(contentTypeDelta.GetProperty("from").GetString())
+                .Because($"{description}: source media type");
+            await Assert.That(FixtureJson.CanonicalEqual(body, delta.GetProperty("beforeBody"))).IsTrue()
+                .Because($"{description}: source body");
+
+            int nextStatus = statusDelta.GetProperty("to").GetInt32();
+            string? nextContentType = contentTypeDelta.GetProperty("to").GetString();
+            JsonElement patch = delta.GetProperty("patch");
+            bool patchesBody = patch.GetArrayLength() != 0;
+            JsonElement nextBody = patchesBody ? FixtureJson.ApplyPatches(body, patch) : body;
+            bool changesBody = patchesBody && !FixtureJson.CanonicalEqual(body, nextBody);
+            await Assert.That(changesBody).IsEqualTo(patchesBody).Because($"{description}: body patch must change the body");
+            await Assert.That(changesBody || nextStatus != status || nextContentType != contentType).IsTrue()
+                .Because($"{description}: delta must declare a change");
+
+            (status, contentType, body) = (nextStatus, nextContentType, nextBody);
+        }
+
+        await Assert.That(status).IsEqualTo(expectedStatus).Because($"{name}: status after declared deltas");
+        await Assert.That(contentType).IsEqualTo(expectedContentType).Because($"{name}: media type after declared deltas");
+        await Assert.That(FixtureJson.CanonicalEqual(body, expectedBody)).IsTrue().Because($"{name}: body after declared deltas");
     }
 
     public static async Task AssertEffectsAsync(JsonElement metadata, List<string> effects)
@@ -75,16 +103,18 @@ internal static class AnthropicToChatResponseFixture
 
     private static string PathFor(string name, string suffix) => Path.Combine(DirectoryPath, $"{name}.{suffix}");
 
-    private static string Format(string? contentType) => contentType == "application/json" ? "json" : "sse";
-
-    private static JsonElement ToComparable(string text, string? contentType)
+    private static string Format(string? contentType) => contentType switch
     {
-        if (contentType == "application/json")
-        {
-            using JsonDocument document = JsonDocument.Parse(text);
-            return document.RootElement.Clone();
-        }
+        "application/json" => "json",
+        "text/event-stream" or null => "sse",
+        _ => throw new InvalidDataException($"Unsupported response fixture media type '{contentType}'"),
+    };
 
-        return FixtureJson.SseToJson(text);
-    }
+    private static JsonElement ToComparable(byte[] bytes, string? contentType) => contentType switch
+    {
+        "application/json" => JsonElement.Parse(bytes),
+        "text/event-stream" => FixtureJson.SseToJson(Encoding.UTF8.GetString(bytes)),
+        null when bytes.Length == 0 => JsonElement.Parse("null"u8),
+        _ => throw new InvalidDataException($"Unexpected response fixture body for media type '{contentType}'"),
+    };
 }

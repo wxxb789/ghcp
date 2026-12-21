@@ -386,7 +386,7 @@
   },
   {
     "area": "Harness clauses",
-    "entry": "parsers-only skips modified files (modified plant passes)",
+    "entry": "scrape-guard misses extra banned API uses in a modified waived file (waiver-growth plant passes)",
     "id": "m056",
     "result": "not run",
     "reason": "The stage instruction prohibits creating commits. The contract requires an ancestor commit\ncontaining the code and tests and a clean tree for each mutation. These mutation logs therefore\ncannot be recorded during this stage. No log is claimed for a dirty tree or for the base SHA.\nThe same restriction prevents a CI attestation for the implementation commit and a final-head\noracle regeneration attestation. The verifier must reproduce the runs after committing the code."
@@ -400,7 +400,7 @@
   },
   {
     "area": "Harness clauses",
-    "entry": "bootstrap re-run skipped (bootstrap plant passes)",
+    "entry": "bootstrap set equality bypassed (bootstrap plant passes)",
     "id": "m058",
     "result": "not run",
     "reason": "The stage instruction prohibits creating commits. The contract requires an ancestor commit\ncontaining the code and tests and a clean tree for each mutation. These mutation logs therefore\ncannot be recorded during this stage. No log is claimed for a dirty tree or for the base SHA.\nThe same restriction prevents a CI attestation for the implementation commit and a final-head\noracle regeneration attestation. The verifier must reproduce the runs after committing the code."
@@ -421,7 +421,7 @@
   },
   {
     "area": "Harness clauses",
-    "entry": "test-timeout scope narrowed to added files (docs-only plant goes red)",
+    "entry": "test-timeout scope excludes existing test sources (docs-only plant goes red)",
     "id": "m061",
     "result": "not run",
     "reason": "The stage instruction prohibits creating commits. The contract requires an ancestor commit\ncontaining the code and tests and a clean tree for each mutation. These mutation logs therefore\ncannot be recorded during this stage. No log is claimed for a dirty tree or for the base SHA.\nThe same restriction prevents a CI attestation for the implementation commit and a final-head\noracle regeneration attestation. The verifier must reproduce the runs after committing the code."

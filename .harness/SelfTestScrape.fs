@@ -126,6 +126,24 @@ module SpanEndsWith =
 module SpanCharIndex =
     let f (value: System.ReadOnlySpan<char>) = value.[0]
 """
+                  "parser_span.fs", """namespace ScrapeUse
+open System
+open System.IO.Enumeration
+open System.Reflection.Metadata
+module ParserSpan =
+    let parse (value: string) =
+        let mutable name = null
+        TypeName.TryParse(value.AsSpan(), &name)
+    let matches (pattern: string) (value: string) =
+        FileSystemName.MatchesSimpleExpression(pattern.AsSpan(), value.AsSpan(), false)
+    let sliced (pattern: string) (value: string) =
+        FileSystemName.MatchesSimpleExpression(pattern.AsSpan(), value.AsSpan(1), false)
+    let transformed (pattern: string) (value: string) =
+        FileSystemName.MatchesSimpleExpression(pattern.AsSpan(), value.Trim().AsSpan(), false)
+    let stored (pattern: string) (value: string) =
+        let span = value.AsSpan()
+        FileSystemName.MatchesSimpleExpression(pattern.AsSpan(), span, false)
+"""
                   "reader_override.fs", """namespace ScrapeUse
 module ReaderOverride =
     let f (value: System.IO.StringReader) = value.ReadLine()
@@ -186,6 +204,17 @@ module ToLower =
 
         [ for caseName, fileName in cases do
               yield "scrape.use." + caseName, [ "SCRAPE.use" ], lazy (cleanCheck findings.Value && anyRuleFile findings.Value fileName "SCRAPE.use", fileName)
+          yield "scrape.use.parser-span", [ "SCRAPE.use" ], lazy (
+              let uses =
+                  findings.Value
+                  |> List.choose (fun finding ->
+                      if finding.Rule = "SCRAPE.use" && finding.Path = "parser_span.fs" then Some (finding.Line, finding.Message) else None)
+                  |> List.sort
+              let expected =
+                  [ 12, "use of System.MemoryExtensions is not approved"
+                    14, "use of System.String.Trim is not approved"
+                    16, "use of System.MemoryExtensions is not approved" ]
+              cleanCheck findings.Value && uses = expected, sprintf "%A" uses)
           yield "scrape.use-tolowerinvariant", [ "SCRAPE.use" ], lazy (cleanCheck findings.Value && anyRuleFile findings.Value "tolower.fs" "SCRAPE.use", "tolower.fs")
           yield "scrape.use.byte-source-flow", [ "SCRAPE.use" ], lazy (
               let hasByteSource path = findings.Value |> List.exists (fun f -> f.Rule = "SCRAPE.use" && f.Path = path && f.Message = "use of System.IO.File.ReadAllBytes is not approved")

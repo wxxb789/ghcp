@@ -671,6 +671,13 @@ module SelfTest =
                   yield false, withoutRules SelfTestBench.cases
                   yield false, withoutRules (SelfTestDeprecated.cases initTempGitTree root)
                   yield false, withoutRules (SelfTestTrx.cases () |> List.map (fun (name, passed, detail) -> name, lazy (passed, detail)))
+                  yield false, withoutRules (TrxCounters.proofs locTree.Value |> List.map (fun (name, passed, detail) -> name, lazy (passed, detail)))
+                  yield true, withoutRules (SourceLiteralGuard.selfTests root)
+                  yield false, withoutRules [
+                      "evidence-clauses.path-outside", lazy (let _, passed, detail = EvidenceClauses.pathProof () in passed, detail)
+                      "evidence-clauses.regenerate", lazy (let _, passed, detail = EvidenceClauses.regenerateProof () in passed, detail)
+                      "evidence-clauses.self-test-origin", lazy (let _, passed, detail = EvidenceClauses.selfTestOriginProof () in passed, detail)
+                      "evidence-clauses.self-test-digest", lazy (let _, passed, detail = EvidenceClauses.selfTestDigestProof () in passed, detail) ]
                   yield true, evidenceExtraCases root
                   yield false, SelfTestMore.cases root
                   yield false, SelfTestScrape.cases root priorScrapeScan

@@ -79,7 +79,7 @@
   {
     "file": "generate-response.ts",
     "kind": "reference",
-    "sha256": "a6bf90134fef9739192475c25d73d578efd6f0e135d21ed0be84acb1b2a198bb",
+    "sha256": "988fffd857f3cbca8db6b8d6f3c565e44bb0fe36ee86dd7f30cd32d27b7eb362",
     "imports": [
       "./oracle-run",
       "./reference-server",
@@ -106,6 +106,7 @@
       "choice",
       "chunk",
       "client.abort",
+      "coercibleArguments.map",
       "createMessagesViaChatCompletionsStrategy",
       "createServer",
       "delta",

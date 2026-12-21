@@ -15,14 +15,6 @@ namespace Ghcp.CodecTests;
 
 public sealed class AnthropicToChatRequestTests
 {
-    private static readonly HashSet<string> AllowedDeltas =
-    [
-        "chat-token-field", "legacy-upgrade", "lossy-counted", "messages-chat-no-choices",
-        "messages-responses-pending", "messages-family-native", "messages-duplicate-keys", "messages-invalid-utf8",
-        "messages-content-type", "diagnostic-headers", "queue-pending", "runtime-error-message", "tokenizer",
-        "messages-schema-precision",
-    ];
-
     internal static string DirectoryPath => FixtureJson.FixtureDirectory("AnthropicToChat");
 
     public static IEnumerable<string> CaseNames() =>
@@ -39,8 +31,7 @@ public sealed class AnthropicToChatRequestTests
         JsonElement deltas = meta.GetProperty("deltas");
         foreach (JsonElement delta in deltas.EnumerateArray())
         {
-            string id = delta.GetProperty("id").GetString()!;
-            await Assert.That(AllowedDeltas.Contains(id)).IsTrue().Because($"{name}: {id}");
+            FixtureJson.RequireTranslationDeltaId(name, delta);
         }
 
         JsonElement expected = FixtureJson.ApplyDeltaPatches(oracle.RootElement, deltas);

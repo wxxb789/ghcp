@@ -580,7 +580,16 @@ module ScrapeBody =
             | _ -> false
         | None -> false
 
-    let private inspectCall context caller inPrimitive locals (m: MemberFacts) receiver types args (at: range) =
+    let private frameworkAssembly (symbol: FSharpMemberOrFunctionOrValue) =
+        match symbol.Assembly.SimpleName with
+        | "System.Runtime" | "System.Private.CoreLib" | "System.Memory" | "System.IO.FileSystem" | "netstandard" -> true
+        | _ -> false
+
+    let private wholeStringSpan (m: MemberFacts) (args: FSharpExpr list) =
+        m.Owner = "System.MemoryExtensions" && m.IsNamed "AsSpan" && frameworkAssembly m.Symbol
+        && (match args with [value] -> typeName value.Type = "System.String" | _ -> false)
+
+    let private inspectCall context caller inPrimitive parserInput locals (m: MemberFacts) receiver types args (at: range) =
         let binding = if m.InHarness then bindingName m else ""
         if m.InHarness then
             match context.Primitives.TryFind binding with
@@ -589,7 +598,7 @@ module ScrapeBody =
             | _ -> ()
         checkProvenance context caller binding at m types
         checkProcess context locals m binding args at
-        if inPrimitive then None
+        if inPrimitive || (parserInput && wholeStringSpan m args) then None
         else
             let banned = classifyBanned m receiver types args
             match banned with
@@ -619,25 +628,37 @@ module ScrapeBody =
         | TypeTest(t, _) when not inPrimitive -> inspectRegexType context t expr.Range
         | _ -> ()
 
-    let rec private walk context caller inPrimitive (locals: BodyLocals) hasByteAliases (expr: FSharpExpr) : (string * range) list =
+    let private childInputs (expr: FSharpExpr) =
+        // These two static parsers take full text as span arguments. Scope the adapter to the
+        // direct operand: a local, slice, or any transformation inside AsSpan remains audited.
+        match expr with
+        | Call(None, m, _, _, (_ :: _ :: _ as args))
+            when calls m "System.Reflection.Metadata.TypeName" "TryParse" && m.Assembly.SimpleName = "System.Reflection.Metadata" ->
+            struct (1, args)
+        | Call(None, m, _, _, ([_; _; _] as args))
+            when calls m "System.IO.Enumeration.FileSystemName" "MatchesSimpleExpression" && frameworkAssembly m ->
+            struct (2, args)
+        | _ -> struct (0, expr.ImmediateSubExpressions)
+
+    let rec private walk context caller inPrimitive (locals: BodyLocals) hasByteAliases parserInput (expr: FSharpExpr) : (string * range) list =
         match expr with
         | Let((v, assigned, _), result) ->
             let mutableBinding = v.IsMutable
             match assigned with
             // FCS creates an out slot before an omitted byref argument. It is not a source-level parser leaf.
             | DefaultValue t when mutableBinding && v.IsCompilerGenerated && typeName t = "System.Text.Json.JsonElement" ->
-                walk context caller inPrimitive locals hasByteAliases result
+                walk context caller inPrimitive locals hasByteAliases false result
             | _ ->
-                let origins = walk context caller inPrimitive locals hasByteAliases assigned
+                let origins = walk context caller inPrimitive locals hasByteAliases false assigned
                 if not mutableBinding || not origins.IsEmpty then
                     locals.[v] <- struct ((if mutableBinding then ValueNone else ValueSome assigned), origins)
-                    let output = walk context caller inPrimitive locals (hasByteAliases || not origins.IsEmpty) result
+                    let output = walk context caller inPrimitive locals (hasByteAliases || not origins.IsEmpty) false result
                     locals.Remove v |> ignore
                     output
-                else walk context caller inPrimitive locals hasByteAliases result
+                else walk context caller inPrimitive locals hasByteAliases false result
         | Value v ->
             if v.IsModuleValueOrMember then
-                inspectCall context caller inPrimitive locals (memberFacts v) None [] [] expr.Range |> ignore
+                inspectCall context caller inPrimitive false locals (memberFacts v) None [] [] expr.Range |> ignore
             if not hasByteAliases then []
             else
                 match locals.TryGetValue v with
@@ -648,17 +669,20 @@ module ScrapeBody =
                 match callShape expr with
                 | Some(receiver, m, types, args) ->
                     let info = memberFacts m
-                    let banned = inspectCall context caller inPrimitive locals info receiver types args expr.Range
+                    let banned = inspectCall context caller inPrimitive parserInput locals info receiver types args expr.Range
                     let source = if inPrimitive then None else byteSource info
                     struct (source, banned)
                 | _ ->
                     inspectExpression context caller inPrimitive expr
                     struct (None, None)
             // Walk the FCS children, not just call arguments: coercions, witnesses and other wrappers carry byte origins too.
+            let struct (adapterCount, children) = childInputs expr
+            let mutable adapters = adapterCount
             let mutable last = []
             let mutable earlier = []
-            for child in expr.ImmediateSubExpressions do
-                let origins = walk context caller inPrimitive locals hasByteAliases child
+            for child in children do
+                let origins = walk context caller inPrimitive locals hasByteAliases (adapters > 0) child
+                adapters <- adapters - 1
                 if not origins.IsEmpty then
                     if not last.IsEmpty then earlier <- last :: earlier
                     last <- origins
@@ -711,7 +735,7 @@ module ScrapeBody =
                     if regexUse body && not hasComment then
                         addFinding inner "SCRAPE.regex-comment" body.Range.StartLine (sprintf "primitive %s uses regex without a line comment explaining why" binding)
                 | _ -> ()
-                walk inner (callerIdentity inner.FilePath info) primitive.IsSome (BodyLocals()) false body |> ignore
+                walk inner (callerIdentity inner.FilePath info) primitive.IsSome (BodyLocals()) false false body |> ignore
             | FSharpImplementationFileDeclaration.InitAction(action) ->
-                walk context "" false (BodyLocals()) false action |> ignore
+                walk context "" false (BodyLocals()) false false action |> ignore
         for declaration in declarations do visit declaration

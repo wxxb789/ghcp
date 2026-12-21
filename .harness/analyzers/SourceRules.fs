@@ -40,7 +40,7 @@ module SourceRules =
           Allowed: Set<string>
           Witness: Witness option }
 
-    let private firstField delimiter (text: string) =
+    let private firstField (delimiter: string) (text: string) =
         use reader = new StringReader(text)
         use parser = new TextFieldParser(reader)
         parser.TrimWhiteSpace <- false

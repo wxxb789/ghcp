@@ -1,5 +1,6 @@
 using System.Text;
 using System.Text.Json;
+using Ghcp.Kernel.JsonRewrite;
 using Ghcp.Kernel.ProxyErrors;
 
 namespace Ghcp.Features.UpstreamDispatch;
@@ -46,11 +47,9 @@ public sealed class UpstreamFailureException : Exception
         }
 
         string rawText = DecodeUtf8(rawBytes);
-        string body = string.IsNullOrWhiteSpace(rawText)
-            ? Fallback(message, status)
-            : IsStructured(rawText)
-                ? rawText
-                : Fallback(rawText.Trim(), status);
+        string body = rawText.Length > 0 && IsStructured(rawText)
+            ? rawText
+            : Fallback(TrimFallback(rawText, message), status);
 
         return new UpstreamFailureException(message, status, body, ReadRetryAfter(response));
     }
@@ -99,6 +98,24 @@ public sealed class UpstreamFailureException : Exception
         }
 
         return Encoding.UTF8.GetString(span);
+    }
+
+    private static string TrimFallback(string text, string fallback)
+    {
+        // ECMAScript trim applies only after structured parsing, with a different set from .NET.
+        int start = 0;
+        int end = text.Length;
+        while (start < end && SubagentMarkerText.IsJsWhitespace(text[start]))
+        {
+            start++;
+        }
+
+        while (end > start && SubagentMarkerText.IsJsWhitespace(text[end - 1]))
+        {
+            end--;
+        }
+
+        return start == end ? fallback : text[start..end];
     }
 
     private static string Fallback(string message, int status) =>

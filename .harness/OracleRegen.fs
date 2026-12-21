@@ -21,8 +21,11 @@ module OracleRegen =
 
     let private outputPath tree relativePath =
         let output = Path.GetFullPath(relativePath, tree)
-        if Path.GetRelativePath(tree, output).Replace('\\', '/') <> relativePath
-           || relativePath.StartsWith("../", StringComparison.Ordinal) then
+        let relative = Path.GetRelativePath(tree, output)
+        let rec goesOutside path =
+            let parent = Path.GetDirectoryName(path: string)
+            Path.GetFileName path = ".." || (not (String.IsNullOrEmpty parent) && goesOutside parent)
+        if relative.Replace('\\', '/') <> relativePath || Path.IsPathRooted relative || goesOutside relative then
             failwithf "invalid result path %s" relativePath
         output
 
@@ -39,7 +42,8 @@ module OracleRegen =
             commits.Add(root.GetProperty("ghcProxyCommit").GetString()) |> ignore
             let manifestPath = Path.GetRelativePath(tree, manifest).Replace('\\', '/')
             paths.Add(manifestPath) |> ignore
-            let stdoutPath = manifestPath[..manifestPath.Length - ".manifest.json".Length - 1] + ".out.txt"
+            let stem = Path.GetFileNameWithoutExtension(Path.GetFileNameWithoutExtension(manifestPath))
+            let stdoutPath = Path.Combine(Path.GetDirectoryName(manifestPath), stem + ".out.txt").Replace('\\', '/')
             if not (File.Exists(outputPath tree stdoutPath)) then failwithf "missing output transcript %s" stdoutPath
             paths.Add(stdoutPath) |> ignore
             for claim in root.GetProperty("files").EnumerateArray() do
@@ -56,8 +60,8 @@ module OracleRegen =
         let order (name: string) =
             match name with
             | "generate-synthetic-corpus.ts" -> 0
-            | _ when name.StartsWith("generate-", StringComparison.Ordinal) -> 1
-            | _ when name.StartsWith("parse-", StringComparison.Ordinal) -> 2
+            | "generate-js-json.ts" | "generate-request.ts" | "generate-response.ts" | "generate-s5.ts" | "generate-selection.ts" -> 1
+            | "parse-aot-rows.ts" | "parse-matrix-rows.ts" | "parse-mutation-plan.ts" -> 2
             | "check-generators.ts" -> 3
             | _ -> 4
         Directory.EnumerateFiles(directory, "*.ts")
@@ -77,10 +81,10 @@ module OracleRegen =
             failwithf "generated output tree and manifest claims differ at %s" output
         paths, commit
 
-    let private git root args =
-        let result = Proc.runCaptureIn root "git" args
-        if result.ExitCode <> 0 then failwith result.Stderr
-        result.Stdout
+    let private isClean root =
+        let result = Proc.runCaptureIn root "git" [ "status"; "--porcelain"; "-z" ]
+        if result.ExitCode <> 0 || result.Truncated then failwith result.Stderr
+        result.Stdout = ""
 
     let private writeReport (path: string) (head: string) (commit: string) committed (scripts: string array) (differences: string array) =
         use stream = File.Create path
@@ -106,8 +110,8 @@ module OracleRegen =
         else
             try
                 let scripts = generators root
-                let head = (git root [ "rev-parse"; "HEAD" ]).TrimEnd('\r', '\n')
-                let committed = git root [ "status"; "--porcelain"; "-z" ] = ""
+                let head = Repo.headSha root
+                let committed = isClean root
                 let scratch = Directory.CreateTempSubdirectory("ghcp-oracle-regen-")
                 try
                     let first = scratch.CreateSubdirectory("first").FullName

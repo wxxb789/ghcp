@@ -942,7 +942,7 @@ that passes through `JSON.stringify` depends on JS serialization (section J.4).
    - `adapter-count.second-adapter`;
    - `scrape.waiver-grew` (extra banned use in an existing waived file) and `scrape.primitive-body-seed`;
    - `evidence-clauses.path-outside` (item 6);
-   - `self-test.zero-match` (a zero-match filter exits 1).
+   - `cli.blank-filter` (including a zero-match filter that exits 1).
 
    **Expected list (contract literal).** `docs/evidence/0007a-canonical-ir-chat-translation/selftest-expected.json` is
    written by hand from this item and committed. It is never generated from the harness. It holds:
@@ -955,7 +955,7 @@ that passes through `JSON.stringify` depends on JS serialization (section J.4).
      `scrape.primitive-body-seed`, `test-timeout.planted-missing`, `.planted-over`, `.planted-sleep`,
      `.planted-delay-exempt`, `test-timeout.docs-only`, `test-timeout.allowlist-grow`, `test-timeout.baseline-bootstrap`,
      `test-timeout.baseline-readded`,
-     `evidence-clauses.path-outside` and `self-test.zero-match`.
+     `evidence-clauses.path-outside`, `evidence-clauses.self-test-digest` and `cli.blank-filter`.
 
    `SelfTestCoverageTests` (CodecTests, STJ) asserts that every literal name is present with `passed = true` in the
    `selftest.json` from the CI run of commit `C` (item 6). The check is the literal list
@@ -1055,7 +1055,7 @@ that passes through `JSON.stringify` depends on JS serialization (section J.4).
    | Analyzer guards (J.10) | each `source-literal-guard` rule vs its baseline and a planted hit; comment/identifier non-findings; empty scope; parse, roslyn-behind, unbound and generator-failure plants; each `number-format` form; `scrape-guard` waiver-growth plant; `adapter-count` planted second adapter | rule matches text instead of syntax (comment plant fails); empty-scope check removed (vacuous pathspec passes); `adapter-count` off by one; unbound node skipped instead of reported; generators not run (bind errors reappear); interpolation form dropped from `number-format` |
    | Oracle provenance | each tree vs manifests; each generator | one oracle byte edited by hand (sha mismatch); a generator whose ghc-proxy import is removed; a fixture not named in any manifest |
    | JS serializer (J.4) | number table; key-order table; surrogates | `"R"` used for integers; integer-like keys not hoisted; exponent written `E+`/`e-07` |
-   | Harness clauses | zero-match self-test filter; count below threshold; TRX with `@failed` > 0; evidence path outside the allowed set; threshold literals; self-test literal list | zero-match filter exits 0; `trx-counts` threshold compare inverted; `@failed` ignored; `evidence-clauses --verify` path check removed; a threshold lowered in `count-thresholds.json`; one rule removed from `source-literal-rules.json` (`SelfTestCoverageTests` red); `test-timeout` rule removed (plant passes); `parsers-only` skips modified files (modified plant passes); baseline subset check removed (grow plant passes); bootstrap re-run skipped (bootstrap plant passes); adding-commit subject check removed (readded plant passes); one finding kind dropped (its `planted-*` case passes); `test-timeout` scope narrowed to added files (docs-only plant goes red) |
+   | Harness clauses | zero-match self-test filter; count below threshold; TRX with `@failed` > 0; evidence path outside the allowed set; threshold literals; self-test literal list | zero-match filter exits 0; `trx-counts` threshold compare inverted; `@failed` ignored; `evidence-clauses --verify` path check removed; a threshold lowered in `count-thresholds.json`; one rule removed from `source-literal-rules.json` (`SelfTestCoverageTests` red); `test-timeout` rule removed (plant passes); `scrape-guard` misses extra banned API uses in a modified waived file (waiver-growth plant passes); baseline subset check removed (grow plant passes); bootstrap set equality bypassed (bootstrap plant passes); adding-commit subject check removed (readded plant passes); one finding kind dropped (its `planted-*` case passes); `test-timeout` scope excludes existing test sources (docs-only plant goes red) |
 
    - `probes/parse-mutation-plan.ts` parses this table and the evidence mutation table with mdast + GFM and writes
      `mutation-plan.json` (`[{area, entry, id, result}]`).
@@ -1072,7 +1072,7 @@ that passes through `JSON.stringify` depends on JS serialization (section J.4).
        changed, are re-recorded on the new head.
      - Logs follow AGENTS.md (0002c): `dotnet test ... --treenode-filter "/*/<Namespace>/<Class>/*" --output detailed`
        for TUnit, and `self-test --filter <case> --json <path>` for harness cases. For a harness case, the red and
-       green status is the parsed `status` of that case, and the JSON file is committed beside the log.
+       green verdict is the parsed `passed` field, and the JSON file is committed beside the log.
    - **Clause map.**
      - `clauses.json` (`[{clause, testFqn | command}]`) covers every Done-when bullet and J.1-J.10.
      - The CI test steps publish TRX and `selftest.json` as artifacts.
@@ -1083,9 +1083,9 @@ that passes through `JSON.stringify` depends on JS serialization (section J.4).
    - **Evidence-only commits after `C`** (replaces r5's reviewer `git diff` check).
      - `dotnet fsi build.fsx evidence-clauses --verify` exits 0 on the PR head.
      - It checks that `C` is an ancestor of `HEAD` (exit code of `git merge-base --is-ancestor`).
-     - It runs `git diff --name-only -z C HEAD`, splits the output on NUL, and asserts that every path is under
-       `docs/evidence/`, is `goals/0007a-canonical-ir-chat-translation.md`, is `docs/design.md`, or is
-       `.harness/evidence-frozen.txt`. The comparison uses path segments, with no pattern matching.
+     - It uses `git diff --quiet --no-renames` to require no changes outside `docs/evidence/`,
+       `goals/0007a-canonical-ir-chat-translation.md`, `docs/design.md`, and `.harness/evidence-frozen.txt`.
+       Git evaluates the bounded exclusion pathspecs, and any failure or forbidden difference blocks verification.
      - The self-test case `evidence-clauses.path-outside` plants a `src/` path and expects exit 1.
      - This check runs on the PR head before the squash merge; it is not a test in the suite.
    - **Judging artifact.** The evidence includes:

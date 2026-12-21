@@ -636,7 +636,12 @@ module Cli =
         | ListExpectedSelfTestsCommand ->
             CaseResults.listExpectedSelfTests root
             0
-        | WriteIrUnionsCommand -> SourceLiteralGuard.writeUnions root
+        | WriteIrUnionsCommand ->
+            let report = SourceLiteralGuard.writeUnions root
+            report.Findings
+            |> Array.map (fun item -> sprintf "%s %s:%d %s" item.Rule item.Path item.Line item.Message)
+            |> Array.toList
+            |> reportFindings "SOURCE-LITERAL-GUARD (IR unions)"
         | OracleRegenCommand -> OracleRegen.run root [| "--check" |]
         | EvidenceClausesCommand directory -> EvidenceClauses.run root directory
         | VerifyEvidenceClausesCommand -> EvidenceClauses.verify root

@@ -1,0 +1,1 @@
+{"type":"error","error":{"message":"{\"error\":{\"type\":\"rate_limit_error\",\"message\":\"fixture upstream rejected\"}}","type":"upstream_error"}}

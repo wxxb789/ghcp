@@ -75,7 +75,12 @@ async function save(name: string, wire: string | Uint8Array, upstreamContentType
   const expectedBody = name === 'no-choices-property'
     ? { type: 'error', error: { type: 'error', message: 'Upstream response contained no choices' } }
     : undefined
-  const deltas = expectedBody === undefined ? [] : [replacement('messages-chat-no-choices', expectedBody)]
+  const deltas = expectedBody === undefined ? [] : [{
+    ...replacement('messages-chat-no-choices', expectedBody),
+    status: { from: 200, to: 500 },
+    contentType: { from: sseType, to: jsonType },
+    beforeBody: [{ event: 'error', data: { type: 'error', error: { type: 'api_error', message: 'An unexpected error occurred during streaming.' } } }],
+  }]
   const extension = (contentType: string | null) => contentType === jsonType ? 'json' : 'sse'
   run.write(`${base}.upstream.${extension(upstreamContentType)}`, wire)
   run.write(`${base}.oracle.${extension(oracleContentType)}`, outcome.body)
@@ -102,6 +107,21 @@ await response('bad-tool-arguments', reply([choice(null, 'tool_calls', call('{br
 await response('empty-tool-arguments', reply([choice(null, 'tool_calls', call(''))]))
 await response('null-tool-arguments', reply([choice(null, 'tool_calls', call(null))]))
 await response('missing-tool-arguments', reply([choice(null, 'tool_calls', { tool_calls: [{ id: 'tool-1', type: 'function', function: { name: 'lookup' } }] })]))
+await response('false-tool-arguments', reply([choice(null, 'tool_calls', call(false))]))
+await response('number-tool-arguments', reply([choice(null, 'tool_calls', call(8))]))
+const coercibleArguments = [
+  ' \tfalse\n', '"literal text"', '-0', '1e400', true, 1e-7, 1e21,
+  [false], [[8]], ['[1', '2]'], ['"start', null, {}, 'end"'], ['"start', { valueOf: false }, 'end"'],
+]
+await response('coercible-tool-arguments', reply([choice(null, 'tool_calls', {
+  tool_calls: coercibleArguments.map((args, index) => ({ ...tool(args), id: `tool-${index + 1}` })),
+})]))
+await save('overflow-tool-arguments', '{"id":"chatcmpl-fixture","model":"fixture-upstream","choices":[{"index":0,"message":{"role":"assistant","content":null,"tool_calls":[{"id":"tool-1","type":"function","function":{"name":"lookup","arguments":1e400}}]},"finish_reason":"tool_calls"}]}', jsonType)
+await response('object-tool-arguments', reply([choice(null, 'tool_calls', call({}))]))
+await response('empty-array-tool-arguments', reply([choice(null, 'tool_calls', call([]))]))
+await response('unparseable-array-tool-arguments', reply([choice(null, 'tool_calls', call([8, 9]))]))
+await response('shadowed-tostring-tool-arguments', reply([choice(null, 'tool_calls', call(['"start', { toString: null }, 'end"']))]))
+await response('bom-string-tool-arguments', reply([choice(null, 'tool_calls', call('\uFEFF8'))]))
 await response('array-tool-arguments', reply([choice(null, 'tool_calls', call('[1]'))]))
 await response('js-tool-arguments', reply([choice(null, 'tool_calls', call('{"b":1E2,"2":2,"1":3,"zero":-0,"sub":5e-7,"long":12345678901234567,"surrogate":"\\ud800","raw":"\u2028\u2029"}'))]))
 await response('data-image', reply([choice([{ type: 'text', text: 'caption' }, ...image('data:image/png;base64,iVBORw0KGgo=')])]))
@@ -120,8 +140,16 @@ await response('usage-zero-cache', reply([choice('no hit')], usage(11, 3, 0)))
 await response('usage-without-cache-field', reply([choice('not reported')], usage(11, 3)))
 await response('usage-missing', reply([choice('not reported')]), { matrixRow: responseRow('Missing usage') })
 await response('deep-ignored-extension', { ...reply([choice('nested ignored')]), ignored_extension: nestedIgnored() })
-await response('upstream-non-2xx', { error: { type: 'rate_limit_error', message: 'fixture upstream rejected' } }, { upstreamStatus: 400, requestStream: true })
+const upstreamError = { error: { type: 'rate_limit_error', message: 'fixture upstream rejected' } }
+const errorOptions = { upstreamStatus: 400, requestStream: true }
 const encoder = new TextEncoder()
+await response('upstream-non-2xx', upstreamError, errorOptions)
+// Use bytes for the BOM cases so Response.text() performs the transport UTF-8 decode.
+await save('upstream-error-single-bom', encoder.encode('\uFEFF' + JSON.stringify(upstreamError)), jsonType, errorOptions)
+await save('upstream-error-duplicate-bom', encoder.encode('\uFEFF\uFEFF' + JSON.stringify(upstreamError)), jsonType, errorOptions)
+await save('upstream-error-js-whitespace-only', encoder.encode('\uFEFF\uFEFF\u00A0\u2029'), jsonType, errorOptions)
+await save('upstream-error-nel-only', '\u0085', jsonType, errorOptions)
+await save('upstream-error-nel-edges', '\u00A0 \u0085fixture upstream rejected\u0085 \u2028', jsonType, errorOptions)
 await save('invalid-utf8-text', new Uint8Array([
   ...encoder.encode('{"id":"chatcmpl-fixture","model":"fixture-upstream","choices":[{"index":0,"message":{"role":"assistant","content":"bad'),
   0xC3, 0x28,

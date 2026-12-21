@@ -1,3 +1,4 @@
+using System.Text;
 using System.Text.Json;
 using Ghcp.Kernel.Conversation;
 using Ghcp.Kernel.JsJson;
@@ -9,8 +10,6 @@ namespace Ghcp.Features.CopilotChatWire;
 /// <summary>Decodes a finite Chat response onto the canonical conversation boundary.</summary>
 public static class CopilotChatResponseDecoder
 {
-    private static readonly byte[] NullArguments = "null"u8.ToArray();
-
     public static ConversationResponse Decode(ReadOnlyMemory<byte> body, List<string> effects)
     {
         try
@@ -256,8 +255,7 @@ public static class CopilotChatResponseDecoder
         var reader = new Utf8JsonReader(function.Span, ReaderOptions);
         Require(reader.Read() && reader.TokenType == JsonTokenType.StartObject);
         ConversationText name = default;
-        ConversationText arguments = default;
-        bool argumentsNull = false;
+        ConversationJson arguments = default;
         while (reader.Read() && reader.TokenType == JsonTokenType.PropertyName)
         {
             if (TextEquals(ref reader, "name"u8))
@@ -268,20 +266,7 @@ public static class CopilotChatResponseDecoder
             else if (TextEquals(ref reader, "arguments"u8))
             {
                 reader.Read();
-                if (reader.TokenType == JsonTokenType.String)
-                {
-                    arguments = ReadText(function, ref reader);
-                    argumentsNull = false;
-                }
-                else if (reader.TokenType == JsonTokenType.Null)
-                {
-                    arguments = default;
-                    argumentsNull = true;
-                }
-                else
-                {
-                    reader.Skip();
-                }
+                arguments = function.ReadValue(ref reader);
             }
             else
             {
@@ -289,19 +274,113 @@ public static class CopilotChatResponseDecoder
             }
         }
 
-        if (argumentsNull)
-        {
-            return new ConversationPart.ToolCallPart(id, name, ConversationJson.FromOwned(NullArguments));
-        }
-
         try
         {
-            byte[] canonical = JsJsonWriter.Canonicalize(arguments.Decode());
-            return new ConversationPart.ToolCallPart(id, name, ConversationJson.FromOwned(canonical));
+            return new ConversationPart.ToolCallPart(id, name, ParseToolArguments(arguments));
         }
         catch (JsonException)
         {
             throw BadGateway($"Invalid upstream tool arguments for tool \"{name.Decode()}\"");
+        }
+    }
+
+    private static ConversationJson ParseToolArguments(ConversationJson arguments)
+    {
+        var reader = new Utf8JsonReader(arguments.Span, ReaderOptions);
+        reader.Read();
+        // JSON.parse applies ToString, then the mapper emits the parsed value directly as input.
+        switch (reader.TokenType)
+        {
+            case JsonTokenType.Null:
+            case JsonTokenType.True:
+            case JsonTokenType.False:
+                return arguments;
+            case JsonTokenType.Number:
+                double number = reader.GetDouble();
+                if (double.IsFinite(number))
+                {
+                    Span<byte> bytes = stackalloc byte[JsNumberText.MaximumLength];
+                    ReadOnlySpan<byte> canonical = bytes[..JsNumberText.WriteFinite(number, bytes)];
+                    return reader.ValueSpan.SequenceEqual(canonical)
+                        ? arguments
+                        : ConversationJson.FromOwned(canonical.ToArray());
+                }
+
+                // Unlike a string containing an overflowing number, a number already rounded to
+                // infinity coerces to the invalid JSON literal "Infinity" or "-Infinity".
+                break;
+            case JsonTokenType.String:
+                return ConversationJson.FromOwned(reader.ValueIsEscaped
+                    ? JsJsonWriter.Canonicalize(JsJsonString.Decode(ref reader))
+                    : JsJsonWriter.Canonicalize(reader.ValueSpan));
+            case JsonTokenType.StartArray:
+                var text = new StringBuilder();
+                AppendArrayString(text, ref reader);
+                return ConversationJson.FromOwned(JsJsonWriter.Canonicalize(text.ToString()));
+        }
+
+        // Missing arguments coerce to undefined; a plain object cannot coerce to valid JSON.
+        throw new JsonException("Tool arguments do not coerce to JSON.");
+    }
+
+    private static void AppendArrayString(StringBuilder text, ref Utf8JsonReader reader)
+    {
+        // Array.prototype.toString joins elements with commas, with empty fields for null.
+        Span<byte> numberText = stackalloc byte[JsNumberText.MaximumLength];
+        bool first = true;
+        while (reader.Read() && reader.TokenType != JsonTokenType.EndArray)
+        {
+            if (!first)
+            {
+                text.Append(',');
+            }
+
+            first = false;
+            switch (reader.TokenType)
+            {
+                case JsonTokenType.String:
+                    text.Append(JsJsonString.Decode(ref reader));
+                    break;
+                case JsonTokenType.Number:
+                    double number = reader.GetDouble();
+                    if (double.IsFinite(number))
+                    {
+                        foreach (byte digit in numberText[..JsNumberText.WriteFinite(number, numberText)])
+                        {
+                            text.Append((char)digit);
+                        }
+                    }
+                    else
+                    {
+                        text.Append(JsNumberText.Format(number));
+                    }
+
+                    break;
+                case JsonTokenType.True:
+                    text.Append("true");
+                    break;
+                case JsonTokenType.False:
+                    text.Append("false");
+                    break;
+                case JsonTokenType.StartArray:
+                    AppendArrayString(text, ref reader);
+                    break;
+                case JsonTokenType.StartObject:
+                    while (reader.Read() && reader.TokenType == JsonTokenType.PropertyName)
+                    {
+                        // JSON data cannot supply callable methods. If it shadows toString,
+                        // valueOf cannot produce a primitive, so ToString fails.
+                        if (TextEquals(ref reader, "toString"u8))
+                        {
+                            throw new JsonException("Tool argument object shadows toString.");
+                        }
+
+                        reader.Skip();
+                    }
+
+                    text.Append("[object Object]");
+                    break;
+            }
         }
     }
 

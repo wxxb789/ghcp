@@ -22,6 +22,26 @@
             }
           }
         }
+      ],
+      "status": {
+        "from": 200,
+        "to": 500
+      },
+      "contentType": {
+        "from": "text/event-stream",
+        "to": "application/json"
+      },
+      "beforeBody": [
+        {
+          "event": "error",
+          "data": {
+            "type": "error",
+            "error": {
+              "type": "api_error",
+              "message": "An unexpected error occurred during streaming."
+            }
+          }
+        }
       ]
     }
   ],

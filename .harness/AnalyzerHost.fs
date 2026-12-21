@@ -393,7 +393,7 @@ module AnalyzerHost =
         let projects = ResizeArray<ProjectQuery>()
         let matrix =
             if fixtureMode then [ ("Debug", "") ]
-            elif guard = "source-literal-guard" then [ "Release", "" ]
+            elif guard = "source-literal-guard" then [ ("Release", "") ]
             elif isBanned guard then MsBuild.securityMatrix
             else [ "Debug", ""; "Release", "" ] @ tier1Matrix
         // Parallelize independent projects. Cells of one project may write the same SDK-generated
@@ -530,7 +530,7 @@ module AnalyzerHost =
             let policyFindings = DotNet.restorePolicyFindings root
             if not policyFindings.IsEmpty then
                 Error [ for item in policyFindings -> { Rule = item.Rule; Path = item.Path; Line = item.Line; Message = item.Message } ]
-            elif not (List.exists (fun node -> node.RelativePath = product) inputProjects) then
+            elif not (List.exists (fun (node: ProjectNode) -> node.RelativePath = product) inputProjects) then
                 Error [ hostFinding ("no project available for " + guard + ": " + product) ]
             else
                 match analyzerSdk root with
@@ -539,7 +539,7 @@ module AnalyzerHost =
                     match sdkDirectory roslynPath sdkVersion with
                     | Error message -> Error [ finding "SCAN.sdk-mismatch" AnalyzersProject message ]
                     | Ok sdk ->
-                        let projects, failures, _ = collectProjects scanRoot false guard (inputProjects |> List.map _.FullPath)
+                        let projects, failures, _ = collectProjects scanRoot false guard (inputProjects |> List.map (fun (node: ProjectNode) -> node.FullPath))
                         if not failures.IsEmpty then Error failures
                         else
                             let inScope project = project = product || testProject project

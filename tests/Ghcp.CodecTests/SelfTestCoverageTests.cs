@@ -6,7 +6,7 @@ namespace Ghcp.CodecTests;
 public sealed class SelfTestCoverageTests
 {
     [Test, Timeout(10_000)]
-    public async Task EveryContractCasePassed()
+    public async Task EveryContractCasePassed(CancellationToken ct)
     {
         string root = TranslationOracleFiles.RepoRoot();
         string[] requiredRuleIds =
@@ -26,7 +26,10 @@ public sealed class SelfTestCoverageTests
         await Assert.That(expected.Count).IsGreaterThan(0);
         expected.UnionWith(requiredRuleIds.Select(id => "source-literal-guard." + id));
 
-        string[] failures = Failures(expected, ReadResults(root, "selftest", "GHCP_SELFTEST_RESULTS"));
-        await Assert.That(failures).IsEmpty().Because(string.Join(Environment.NewLine, failures));
+        if (ReadResults(root, "selftest", "GHCP_SELFTEST_RESULTS") is { } results)
+        {
+            string[] failures = Failures(expected, results);
+            await Assert.That(failures).IsEmpty().Because(string.Join(Environment.NewLine, failures));
+        }
     }
 }

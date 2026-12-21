@@ -183,12 +183,12 @@ oracle regeneration attestation. The verifier must reproduce the runs after comm
 | m053 | a threshold lowered in count-thresholds.json | not run | not run | not run | not run |
 | m054 | one rule removed from source-literal-rules.json (SelfTestCoverageTests red) | not run | not run | not run | not run |
 | m055 | test-timeout rule removed (plant passes) | not run | not run | not run | not run |
-| m056 | parsers-only skips modified files (modified plant passes) | not run | not run | not run | not run |
+| m056 | scrape-guard misses extra banned API uses in a modified waived file (waiver-growth plant passes) | not run | not run | not run | not run |
 | m057 | baseline subset check removed (grow plant passes) | not run | not run | not run | not run |
-| m058 | bootstrap re-run skipped (bootstrap plant passes) | not run | not run | not run | not run |
+| m058 | bootstrap set equality bypassed (bootstrap plant passes) | not run | not run | not run | not run |
 | m059 | adding-commit subject check removed (readded plant passes) | not run | not run | not run | not run |
 | m060 | one finding kind dropped (its planted-* case passes) | not run | not run | not run | not run |
-| m061 | test-timeout scope narrowed to added files (docs-only plant goes red) | not run | not run | not run | not run |
+| m061 | test-timeout scope excludes existing test sources (docs-only plant goes red) | not run | not run | not run | not run |
 | m062 | bypass shared thinking profile on one dispatch path | not run | not run | not run | not run |
 | m063 | bypass shared cache checkpoints on one dispatch path | not run | not run | not run | not run |
 | m064 | bypass shared stream_options on one dispatch path | not run | not run | not run | not run |

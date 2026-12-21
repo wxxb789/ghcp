@@ -804,13 +804,6 @@ CI run and attempt beneath one directory, then pass that directory to `evidence-
 self-test origin must match the TRX commit, run and attempt, and its SHA-256 must match the exact
 report bytes. The canonical `scrape.*` cases replace the former `parsers-only` file enumeration.
 
-Goal 0007a collects smoke, self-test and test results for the same code commit. The guards gate
-writes `artifacts/selftest.json` and the guard job uploads it; the tier-1 and `egress-deny` jobs
-download it before the tests gate. That gate writes `artifacts/smoke.json` before JIT/AOT tests.
-Each tier-1 job uploads smoke JSON and TRX with CI run metadata. To collect clause evidence,
-unpack the self-test and TRX artifacts from the same run and attempt into one directory, then
-pass it to `evidence-clauses --trx`.
-
 For a local tests-only gate, first run `dotnet fsi build.fsx self-test --json artifacts/selftest.json`.
 For a direct evidence test run, also generate `artifacts/smoke.json` with
 `dotnet fsi build.fsx smoke --json artifacts/smoke.json`, or set `GHCP_SELFTEST_RESULTS` and

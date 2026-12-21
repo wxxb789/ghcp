@@ -11,6 +11,21 @@ namespace Ghcp.CodecTests;
 public static class FixtureJson
 {
     private static readonly JsonDocumentOptions FixtureDepth = new() { MaxDepth = 1032 };
+    private static readonly HashSet<string> AllowedTranslationDeltas =
+    [
+        "chat-token-field", "legacy-upgrade", "lossy-counted", "messages-chat-no-choices",
+        "messages-responses-pending", "messages-family-native", "messages-duplicate-keys", "messages-invalid-utf8",
+        "messages-content-type", "diagnostic-headers", "queue-pending", "runtime-error-message", "tokenizer",
+        "messages-schema-precision",
+    ];
+
+    internal static string RequireTranslationDeltaId(string name, JsonElement delta)
+    {
+        string? id = delta.GetProperty("id").GetString();
+        return id is not null && AllowedTranslationDeltas.Contains(id)
+            ? id
+            : throw new InvalidDataException($"{name}: unknown translation delta '{id}'");
+    }
 
     public static string FixtureDirectory(params string[] parts) =>
         Path.Combine([AppContext.BaseDirectory, "Fixtures", .. parts]);

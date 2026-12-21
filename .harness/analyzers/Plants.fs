@@ -27,7 +27,8 @@ module Plants =
             let scan rule (trees: (string * SyntaxTree) array) =
                 (SourceRules.scan (plain.AddSyntaxTrees(trees |> Seq.map snd)) trees (only rule)).Findings
 
-            let matches rule findings = findings |> Array.filter (fun finding -> finding.Rule = rule && not finding.Allowed)
+            let matches rule (findings: SourceRules.Finding array) =
+                findings |> Array.filter (fun finding -> finding.Rule = rule && not finding.Allowed)
             let plant rule caseName path code predicate =
                 let tree = syntax path code
                 let audit = scan rule [| tree |]
