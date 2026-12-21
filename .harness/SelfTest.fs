@@ -670,6 +670,7 @@ module SelfTest =
                       @ harnessCompileCases root @ benchCases root @ egressReportCases root)
                   yield false, withoutRules SelfTestBench.cases
                   yield false, withoutRules (SelfTestDeprecated.cases initTempGitTree root)
+                  yield false, withoutRules (SelfTestTrx.cases () |> List.map (fun (name, passed, detail) -> name, lazy (passed, detail)))
                   yield true, evidenceExtraCases root
                   yield false, SelfTestMore.cases root
                   yield false, SelfTestScrape.cases root priorScrapeScan

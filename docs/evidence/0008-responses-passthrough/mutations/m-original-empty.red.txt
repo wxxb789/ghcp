@@ -1,0 +1,47 @@
+commit: 3264e855f6def132d7c558e5f138c6cc94ff8d99
+command: dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release -p:RestoreLockedMode=true -- --treenode-filter "/*/Ghcp.CodecTests/ResponsesMarkerStripTests/*" --output detailed --show-test-results all
+mutation: src/Ghcp/Features/OpenAiResponsesProtocol/OpenAiResponsesRequestScanner.cs:61
+-                     if (stripped.Length == 0)
++                     if (stripped.Length == 0 && stripped != text)
+Running tests from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ReminderWrapperAroundMarkerIsRemovedAndTextJoined (154ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NonMessageItemsAreNotScannedForMarkers (154ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed TypedMessageContentPartsEmptyTextRemovedAndEmptyItemRemoved (154ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed MarkerTextWithoutMarkerLeavesContentUnchanged (153ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed StringInputMarkerStripEmptiedBecomesNull (154ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed InstructionsMarkerIsStrippedAndEmptiedInstructionsRemoved (154ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed UntypedMessageMarkerAndEmptyPartsAreNotScanned (154ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed TypedMessageStringContentMarkerIsStrippedAndEmptyItemRemoved (154ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+failed OriginallyEmptyTypedMessageAndEmptyTextPartAreRemoved (167ms)
+  [Test Failure] AssertionException: Expected to be 1
+but found 2
+
+at Assert.That(input.GetArrayLength()).IsEqualTo(1)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be 1
+  but found 2
+  
+  at Assert.That(input.GetArrayLength()).IsEqualTo(1)
+    at Ghcp.CodecTests.ResponsesMarkerStripTests.OriginallyEmptyTypedMessageAndEmptyTextPartAreRemoved(CancellationToken ct) in Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\ResponsesMarkerStripTests.cs:99
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) failed with 1 error(s) [+8/x1/?0] (974ms)
+Exit code: 2
+
+  In process file artifacts produced:
+    - Q:\repos\ghcp-wt\g0008\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
+
+Test run summary: Failed!
+  total: 9
+  failed: 1
+  succeeded: 8
+  skipped: 0
+  duration: 1s 284ms
+Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes

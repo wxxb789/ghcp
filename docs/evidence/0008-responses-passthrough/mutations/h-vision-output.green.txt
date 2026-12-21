@@ -1,0 +1,47 @@
+commit: 3264e855f6def132d7c558e5f138c6cc94ff8d99
+command: dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release -p:RestoreLockedMode=true -- --treenode-filter "/*/Ghcp.CodecTests/ResponsesHeadersTests/*" --output detailed --show-test-results all
+restored: src/Ghcp/Features/OpenAiResponsesProtocol/OpenAiResponsesRequestScanner.cs:336
+Running tests from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ResourceContextHeadersOmitInitiatorAndVision (36ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed SessionAliasAndClientSessionPrecedence (127ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RemovedItemsDoNotDriveHeaders (127ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed LastItemWinsOverEarlierAssistantTurn (127ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed MarkerDoesNotOverrideClientTaskOrEmptySession (127ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed VisionHeaderForMessageImageAndFileIdImage (127ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed SixClientContextHeadersAreForwarded (127ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed InteractionTypeOverridesInferenceBothWays (127ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed InteractionTypeAloneDoesNotCreateInteractionIdDefault (128ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed VisionHeaderIgnoresFunctionCallOutputImages (127ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ClientOpenAiAndCustomInitiatorHeadersAreNotForwarded (127ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed MarkerOverridesConversationUserAndSuppliesIds (127ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed EmptyOrAbsentInputInfersUserWithNoInteractionDefaults (129ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed LastRoleTableDrivesInitiator (128ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed EmptyContextHeadersAreSuppressed (132ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed UntypedMessageMarkerIsNotScanned (143ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) passed [+16/x0/?0] (977ms)
+
+  In process file artifacts produced:
+    - Q:\repos\ghcp-wt\g0008\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
+
+Test run summary: Passed!
+  total: 16
+  failed: 0
+  succeeded: 16
+  skipped: 0
+  duration: 1s 347ms

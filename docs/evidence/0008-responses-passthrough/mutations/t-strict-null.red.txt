@@ -1,0 +1,57 @@
+commit: 3264e855f6def132d7c558e5f138c6cc94ff8d99
+command: dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release -p:RestoreLockedMode=true -- --treenode-filter "/*/Ghcp.CodecTests/ResponsesToolNormalizeTests/*" --output detailed --show-test-results all
+mutation: src/Ghcp/Kernel/JsonRewrite/JsonRewriteResponsesProducers.cs:64
+-         bool strictNull = strictNode is { Kind: JsonRewriteNodeKind.Null };
++         bool strictNull = false;
+Running tests from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ApplyPatchShimOnReplacesCustomToolExactly (138ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed OtherKeysDescendAsSchemasAndArraysRecurse (140ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ScopedContainersKeepMemberNamesAndDoNotDescendEnumConst (140ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ApplyPatchToolChoiceStaysCustomWhileToolBecomesFunction (140ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ParametersNullStaysNullAndProducesNoOp (144ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed OtherCustomAndBuiltInToolsPassUntouched (143ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed MultipleToolsNormalizeInOrderAndCountEachEffectClass (139ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed StreamingAndDomPathsProduceCanonicalEqualToolOutput (147ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ApplyPatchShimOffLeavesCustomToolUntouched (139ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed FunctionToolWithStrictTrueAndChangedParametersKeepsStrict (140ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed AllThirteenAnnotationsRemovedRecursively (139ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed UnchangedFunctionToolAddsNoToolOp (139ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed PropertiesNamedTitleAndIdAreKeptWithInnerValuesStripped (140ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+failed StrictNullIsOmittedAndTrueFalseAbsentKept (157ms)
+  [Test Failure] AssertionException: Expected to be false
+but found True
+
+at Assert.That(tools[0].TryGetProperty("strict", out _)).IsFalse()
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be false
+  but found True
+  
+  at Assert.That(tools[0].TryGetProperty("strict", out _)).IsFalse()
+    at Ghcp.CodecTests.ResponsesToolNormalizeTests.StrictNullIsOmittedAndTrueFalseAbsentKept(CancellationToken ct) in Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\ResponsesToolNormalizeTests.cs:100
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) failed with 1 error(s) [+13/x1/?0] (996ms)
+Exit code: 2
+
+  In process file artifacts produced:
+    - Q:\repos\ghcp-wt\g0008\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
+
+Test run summary: Failed!
+  total: 14
+  failed: 1
+  succeeded: 13
+  skipped: 0
+  duration: 1s 319ms
+Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes

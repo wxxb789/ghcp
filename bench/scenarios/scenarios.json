@@ -38,6 +38,16 @@
       "request": "s4/request.json",
       "response": "s4/response.sse",
       "stage": "pre-parity"
+    },
+    {
+      "id": "S7",
+      "title": "responses passthrough stream, 20 KB request",
+      "client_protocol": "openai-responses",
+      "upstream_wire": "copilot-responses",
+      "mode": "stream",
+      "request": "s7/request.json",
+      "response": "s7/response.sse",
+      "stage": "pre-parity"
     }
   ]
 }

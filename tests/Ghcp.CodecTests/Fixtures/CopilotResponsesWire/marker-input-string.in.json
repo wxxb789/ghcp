@@ -1,0 +1,4 @@
+{
+  "model": "gpt-4.1",
+  "input": "ask __SUBAGENT_MARKER__{\"agent_id\":\"agent-1\",\"session_id\":\"sess-1\"} now"
+}

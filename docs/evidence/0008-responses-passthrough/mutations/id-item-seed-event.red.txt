@@ -1,0 +1,57 @@
+commit: 3264e855f6def132d7c558e5f138c6cc94ff8d99
+command: dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release -p:RestoreLockedMode=true -- --treenode-filter "/*/Ghcp.CodecTests/ResponsesStreamIdentityTests/*" --output detailed --show-test-results all
+mutation: src/Ghcp/Features/CopilotResponsesWire/ResponsesStreamIdentityPatch.cs:47
+-         bool seedsItem = eventName is "response.output_item.added" or "response.output_item.done";
++         bool seedsItem = GetString(root, "type") is "response.output_item.added" or "response.output_item.done";
+Running tests from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed PreSeedDeltaItemIdIsUntouchedAndDoesNotSeed (43ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed FirstResponseIdWinsAndLaterDriftIsRewritten (43ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed UnmutatedFrameReturnsNullFromPatchParsedAndKeepsBytes (38ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NonObjectAndInvalidJsonPassThroughRaw (38ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed DoneEventSeedsItemIdAndDoneDriftIsRewritten (43ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed AddedEventSeedsItemIdAndLaterDeltaDriftsToSeed (42ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed SequenceNumberAndOtherFieldsSurviveMutation (47ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ItemIdWithoutSeedIsUntouchedAndDoesNotCreateSeed (42ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed EmptyResponseIdDoesNotSeedButFirstNonEmptyDoes (42ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ReAddedItemAtSeededIndexIsRewritten (42ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed EmptyItemIdDoesNotSeedLaterNonEmptyDoes (42ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed OutputIndexSeedsAreIndependent (42ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ResponseIdAndItemIdMutateInOneFrame (42ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+failed FrameWithoutEventNameDoesNotSeedItemId (67ms)
+  [Test Failure] AssertionException: Expected to be equal to "item_B"
+but received "item_A"
+
+at Assert.That(Property(delta, "item_id")).IsEqualTo("item_B")
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to "item_B"
+  but received "item_A"
+  
+  at Assert.That(Property(delta, "item_id")).IsEqualTo("item_B")
+    at Ghcp.CodecTests.ResponsesStreamIdentityTests.FrameWithoutEventNameDoesNotSeedItemId(CancellationToken ct) in Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\ResponsesStreamIdentityTests.cs:77
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) failed with 1 error(s) [+13/x1/?0] (931ms)
+Exit code: 2
+
+  In process file artifacts produced:
+    - Q:\repos\ghcp-wt\g0008\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
+
+Test run summary: Failed!
+  total: 14
+  failed: 1
+  succeeded: 13
+  skipped: 0
+  duration: 1s 251ms
+Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes

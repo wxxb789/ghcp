@@ -147,10 +147,13 @@ mapping (`ProxyErrorMapping` + `ErrorDialect.ForPath`).
 
 | Consumer | May use |
 |---|---|
-| `ChatCompletions`, `Messages`, `Responses` | `GenerativePipeline` (runner entry point only) |
+| `ChatCompletions`, `Messages` | `GenerativePipeline` (runner entry point only) |
+| `Responses` | `GenerativePipeline` (runner entry point only), `OpenAiChatProtocol` (`OpenAiErrorEncoder`) |
+| `ResponsesResources` | `OpenAiResponsesProtocol`, `CopilotResponsesWire`, `OpenAiChatProtocol` |
 | `GenerativePipeline` | `*Protocol` and `*Wire` adapters via `Kernel/Wire` interfaces, `WireSelection`, `ModelResolution`, `ModelRoutingPolicy`, `UpstreamDispatch`, `RequestActivity` |
 | `CopilotChatWire` | `OpenAiChatProtocol`, `ModelResolution`, `CopilotRequestHeaders` (shared header profile: `CopilotRequestContext`, `SubagentMarker`, `InitiatorResolution`), `Kernel/JsonRewrite` |
 | `CopilotMessagesWire` | `AnthropicMessagesProtocol`, `ModelResolution`, `CopilotRequestHeaders`, `Kernel/JsonRewrite` |
+| `CopilotResponsesWire` | `OpenAiResponsesProtocol`, `ModelResolution`, `CopilotRequestHeaders`, `Kernel/JsonRewrite` |
 | `ModelResolution` | `ModelCatalog`, `GhcpConfiguration` (family defaults) |
 | `Hosting` | all slices for the endpoint map and the unknown-route fallback |
 | Any upstream-calling slice | `UpstreamDispatch`, `CopilotRequestHeaders`, `AccountRouting` (current `RouteTarget`) |

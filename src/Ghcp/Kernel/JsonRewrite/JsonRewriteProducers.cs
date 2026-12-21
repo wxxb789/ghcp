@@ -28,7 +28,9 @@ internal static class JsonRewriteProducers
         bool parentIsToolResultBlock = false) =>
         IsMessagesProducer(producer)
             ? JsonRewriteMessagesProducers.Produce(producer, node, parent: null, parentIsToolResultBlock, facts)
-            : ProduceChat(producer, node, parentAssistantWithToolCalls, facts, concretePath);
+            : producer == JsonSubtreeProducer.ResponsesToolNormalize
+                ? JsonRewriteResponsesProducers.NormalizeTool(node, facts)
+                : ProduceChat(producer, node, parentAssistantWithToolCalls, facts, concretePath);
 
     private static bool IsMessagesProducer(JsonSubtreeProducer producer) =>
         producer is JsonSubtreeProducer.MessagesOutputFormatToOutputConfig
@@ -45,7 +47,9 @@ internal static class JsonRewriteProducers
         string concretePath) =>
         IsMessagesProducer(producer)
             ? JsonRewriteMessagesProducers.Produce(producer, node, parent, parentIsToolResultBlock, facts)
-            : ProduceChat(producer, node, parentAssistantWithToolCalls, facts, concretePath);
+            : producer == JsonSubtreeProducer.ResponsesToolNormalize
+                ? JsonRewriteResponsesProducers.NormalizeTool(node, facts)
+                : ProduceChat(producer, node, parentAssistantWithToolCalls, facts, concretePath);
 
     private static JsonRewriteNode ProduceChat(
         JsonSubtreeProducer producer,

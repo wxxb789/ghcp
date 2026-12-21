@@ -1,3 +1,5 @@
+using System.Collections;
+
 namespace Ghcp.Kernel.JsonRewrite;
 
 /// <summary>
@@ -11,6 +13,8 @@ public sealed class RequestFacts
     private HashSet<(string Path, JsonPatchPredicate Predicate)>? _pathMarks;
 
     private Dictionary<(string Path, string Name), string>? _values;
+
+    internal BitArray? ResponsesToolNormalization { get; set; }
 
     public OutputConfigFormatState OutputConfigFormat { get; set; }
 

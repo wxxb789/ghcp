@@ -1,0 +1,1 @@
+{"error":{"message":"Invalid request payload","type":"invalid_request_error","param":"openai.responses","details":[{"path":["temperature"],"message":"Too big: expected number to be <=2","code":"too_big"}]}}

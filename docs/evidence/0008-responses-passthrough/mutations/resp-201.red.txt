@@ -1,0 +1,150 @@
+commit: 3264e855f6def132d7c558e5f138c6cc94ff8d99
+command: dotnet test tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release -p:RestoreLockedMode=true -- --treenode-filter "/*/Ghcp.HostTests/ResponsesParityResponseTests/*" --output detailed --show-test-results all
+mutation: src/Ghcp/Features/GenerativePipeline/GenerativePipelineRunner.Responses.cs:93
+-             response.StatusCode = 200;
++             response.StatusCode = (int)upstreamResponse.StatusCode;
+Running tests from Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+passed UnauthorizedIsReplayedOnce (553ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed StreamTrueWithJsonBodyReturns200EmptyWithoutContentType (551ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed CreateRouteMatrixAndTrailingSlash (556ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed TimeoutMapsTo504 (551ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed MidStreamUpstreamFailureEndsWithoutErrorEvent (551ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed UpstreamEmptyBodyUsesCreateDefault (551ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed UpstreamStructured400PassesUnchangedWithRetryAfter (553ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed MalformedDuplicateKeysAndContentTypeRules (551ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed Upstream404MessageAndCodePasses (551ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed ConnectionFailureMapsTo500 (551ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed UpstreamTextBodyIsTrimmedIntoMessage (551ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed StreamFramingEdgesAndIdentityStabilization (568ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed Upstream429And529MapTypesAndCallOnce (571ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    Shutting down gracefully...
+    
+  Error output
+passed NonStreamFailedAndErrorBodiesStay200 (571ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    Shutting down gracefully...
+    
+  Error output
+Shutting down gracefully...
+failed NonStream201Becomes200WithVerbatimBytes (573ms)
+  [Test Failure] AssertionException: Expected to be 200
+but found 201
+
+at Assert.That((int)response.StatusCode).IsEqualTo(200)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be 200
+  but found 201
+  
+  at Assert.That((int)response.StatusCode).IsEqualTo(200)
+    at Ghcp.HostTests.ResponsesParityResponseTests.NonStream201Becomes200WithVerbatimBytes(CancellationToken ct) in Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\ResponsesParityResponseTests.cs:141
+    at Ghcp.HostTests.ResponsesParityResponseTests.NonStream201Becomes200WithVerbatimBytes(CancellationToken ct) in Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\ResponsesParityResponseTests.cs:143
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed NonStreamNonJsonAndSseBodiesReturn500 (586ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    Shutting down gracefully...
+    Shutting down gracefully...
+    
+  Error output
+Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) failed with 1 error(s) [+15/x1/?0] (1s 260ms)
+Exit code: 2
+
+  In process file artifacts produced:
+    - Q:\repos\ghcp-wt\g0008\TestResults\Ghcp.HostTests-windows-net11.0-report.html
+
+Test run summary: Failed!
+  total: 16
+  failed: 1
+  succeeded: 15
+  skipped: 0
+  duration: 1s 612ms
+Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes

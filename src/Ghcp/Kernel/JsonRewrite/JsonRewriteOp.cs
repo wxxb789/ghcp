@@ -53,11 +53,17 @@ public sealed class JsonRewriteOp
     public static JsonRewriteOp RemoveArrayElementsWhere(string path, JsonPatchPredicate predicate) =>
         new(JsonRewriteOpKind.RemoveArrayElementsWhere, JsonPath.Parse(path)) { Predicate = predicate };
 
-    public static JsonRewriteOp ReplaceSubtree(string path, JsonSubtreeProducer producer) =>
-        new(JsonRewriteOpKind.ReplaceSubtree, JsonPath.Parse(path)) { Producer = producer };
+    public static JsonRewriteOp ReplaceSubtree(
+        string path,
+        JsonSubtreeProducer producer,
+        JsonPatchPredicate when = JsonPatchPredicate.None) =>
+        new(JsonRewriteOpKind.ReplaceSubtree, JsonPath.Parse(path)) { Producer = producer, When = when };
 
-    public static JsonRewriteOp RewriteString(string path, JsonStringTransform transform) =>
-        new(JsonRewriteOpKind.RewriteString, JsonPath.Parse(path)) { Transform = transform };
+    public static JsonRewriteOp RewriteString(
+        string path,
+        JsonStringTransform transform,
+        JsonPatchPredicate when = JsonPatchPredicate.None) =>
+        new(JsonRewriteOpKind.RewriteString, JsonPath.Parse(path)) { Transform = transform, When = when };
 
     public static JsonRewriteOp ClampNumber(string path, double? minimum = null, double? maximum = null) =>
         new(JsonRewriteOpKind.ClampNumber, JsonPath.Parse(path)) { Minimum = minimum, Maximum = maximum };

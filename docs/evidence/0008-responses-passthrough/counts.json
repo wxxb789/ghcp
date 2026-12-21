@@ -1,0 +1,86 @@
+[
+  {
+    "class": "CopilotResponsesWire",
+    "project": "Ghcp.CodecTests",
+    "rid": "win-x64",
+    "passed": 94
+  },
+  {
+    "class": "OpenAiResponsesRequestValidator",
+    "project": "Ghcp.CodecTests",
+    "rid": "win-x64",
+    "passed": 118
+  },
+  {
+    "class": "ResponsesToolNormalize",
+    "project": "Ghcp.CodecTests",
+    "rid": "win-x64",
+    "passed": 14
+  },
+  {
+    "class": "ResponsesStreamIdentity",
+    "project": "Ghcp.CodecTests",
+    "rid": "win-x64",
+    "passed": 14
+  },
+  {
+    "class": "ResponsesTerminalObserver",
+    "project": "Ghcp.CodecTests",
+    "rid": "win-x64",
+    "passed": 8
+  },
+  {
+    "class": "CopilotResponsesFrame",
+    "project": "Ghcp.CodecTests",
+    "rid": "win-x64",
+    "passed": 48
+  },
+  {
+    "class": "ResponsesHeaders",
+    "project": "Ghcp.CodecTests",
+    "rid": "win-x64",
+    "passed": 16
+  },
+  {
+    "class": "ResponsesEffortClamp",
+    "project": "Ghcp.CodecTests",
+    "rid": "win-x64",
+    "passed": 10
+  },
+  {
+    "class": "ResponsesOracleProvenance",
+    "project": "Ghcp.CodecTests",
+    "rid": "win-x64",
+    "passed": 3
+  },
+  {
+    "class": "ResponsesResourceQuery",
+    "project": "Ghcp.CodecTests",
+    "rid": "win-x64",
+    "passed": 16
+  },
+  {
+    "class": "ResponsesFixtureModelIdTests",
+    "project": "Ghcp.CodecTests",
+    "rid": "win-x64",
+    "passed": 2
+  },
+  {
+    "class": "ResponsesParity",
+    "project": "Ghcp.HostTests",
+    "rid": "win-x64",
+    "passed": 33
+  },
+  {
+    "class": "ResponsesResources",
+    "project": "Ghcp.HostTests",
+    "rid": "win-x64",
+    "passed": 56
+  },
+  {
+    "class": "LiteralPolicyTests",
+    "project": "Ghcp.HostTests",
+    "rid": "win-x64",
+    "passed": 2
+  }
+]

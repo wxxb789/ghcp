@@ -1,0 +1,589 @@
+commit: 3264e855f6def132d7c558e5f138c6cc94ff8d99
+command: dotnet test tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release -p:RestoreLockedMode=true -- --treenode-filter "/*/Ghcp.HostTests/ResponsesResourcesTests/*" --output detailed --show-test-results all
+mutation: src/Ghcp/Features/ResponsesResources/ResponsesResourcesHandler.cs:163
+-         return InitiatorResolution.BuildResponsesContextHeaders(clientContext);
++         return clientContext is null ? new Dictionary<string, string>() : new Dictionary<string, string>(StringComparer.Ordinal) { ["X-Initiator"] = "agent" };
+Running tests from Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+passed ResourceFixtureMatchesOracleAndGhcpContract(retrieve-invalid-obfuscation) (618ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed ResourceFixtureMatchesOracleAndGhcpContract(retrieve-invalid-starting-after) (618ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed ResourceFixtureMatchesOracleAndGhcpContract(input-tokens-unknown-model) (608ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed ResourceFixtureMatchesOracleAndGhcpContract(retrieve-stream-true) (618ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed ResourceFixtureMatchesOracleAndGhcpContract(input-tokens-v1-trailing-slash) (628ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed ResourceFixtureMatchesOracleAndGhcpContract(input-tokens-upstream-empty-error) (628ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed ResourceFixtureMatchesOracleAndGhcpContract(input-items-limit-101) (598ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed ResourceFixtureMatchesOracleAndGhcpContract(input-items-limit-0) (597ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed ResourceFixtureMatchesOracleAndGhcpContract(input-tokens-upstream-429-queue-pending) (515ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed WrongMethodsAndUnknownResponsesPathsReturn404OpenAiEnvelope (597ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed ResourceFixtureMatchesOracleAndGhcpContract(input-tokens-prompt) (502ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed ResourceFixtureMatchesOracleAndGhcpContract(input-items-limit-x) (596ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed ResourceFixtureMatchesOracleAndGhcpContract(input-tokens-store-marker) (614ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+Shutting down gracefully...
+Shutting down gracefully...
+failed ResourceFixtureMatchesOracleAndGhcpContract(delete-basic) (678ms)
+  [Test Failure] AssertionException: Expected to be false, because delete-basic: no initiator
+but found True
+
+at Assert.That(call.Headers.ContainsKey("x-initiator")).IsFalse().Because("delete-basic: no initiator")
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be false, because delete-basic: no initiator
+  but found True
+  
+  at Assert.That(call.Headers.ContainsKey("x-initiator")).IsFalse().Because("delete-basic: no initiator")
+    at Ghcp.HostTests.ResponsesResourcesTests.ResourceFixtureMatchesOracleAndGhcpContract(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\ResponsesResourcesTests.cs:258
+    at Ghcp.HostTests.ResponsesResourcesTests.ResourceFixtureMatchesOracleAndGhcpContract(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\ResponsesResourcesTests.cs:298
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+failed ResourceFixtureMatchesOracleAndGhcpContract(input-items-limit-100) (654ms)
+  [Test Failure] AssertionException: Expected to be false, because input-items-limit-100: no initiator
+but found True
+
+at Assert.That(call.Headers.ContainsKey("x-initiator")).IsFalse().Because("input-items-limit-100: no initiator")
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be false, because input-items-limit-100: no initiator
+  but found True
+  
+  at Assert.That(call.Headers.ContainsKey("x-initiator")).IsFalse().Because("input-items-limit-100: no initiator")
+    at Ghcp.HostTests.ResponsesResourcesTests.ResourceFixtureMatchesOracleAndGhcpContract(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\ResponsesResourcesTests.cs:258
+    at Ghcp.HostTests.ResponsesResourcesTests.ResourceFixtureMatchesOracleAndGhcpContract(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\ResponsesResourcesTests.cs:298
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+failed ResourceFixtureMatchesOracleAndGhcpContract(retrieve-encoded-id) (676ms)
+  [Test Failure] AssertionException: Expected to be false, because retrieve-encoded-id: no initiator
+but found True
+
+at Assert.That(call.Headers.ContainsKey("x-initiator")).IsFalse().Because("retrieve-encoded-id: no initiator")
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be false, because retrieve-encoded-id: no initiator
+  but found True
+  
+  at Assert.That(call.Headers.ContainsKey("x-initiator")).IsFalse().Because("retrieve-encoded-id: no initiator")
+    at Ghcp.HostTests.ResponsesResourcesTests.ResourceFixtureMatchesOracleAndGhcpContract(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\ResponsesResourcesTests.cs:258
+    at Ghcp.HostTests.ResponsesResourcesTests.ResourceFixtureMatchesOracleAndGhcpContract(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\ResponsesResourcesTests.cs:298
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+Shutting down gracefully...
+failed ResourceFixtureMatchesOracleAndGhcpContract(retrieve-204-empty) (677ms)
+  [Test Failure] AssertionException: Expected to be false, because retrieve-204-empty: no initiator
+but found True
+
+at Assert.That(call.Headers.ContainsKey("x-initiator")).IsFalse().Because("retrieve-204-empty: no initiator")
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be false, because retrieve-204-empty: no initiator
+  but found True
+  
+  at Assert.That(call.Headers.ContainsKey("x-initiator")).IsFalse().Because("retrieve-204-empty: no initiator")
+    at Ghcp.HostTests.ResponsesResourcesTests.ResourceFixtureMatchesOracleAndGhcpContract(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\ResponsesResourcesTests.cs:258
+    at Ghcp.HostTests.ResponsesResourcesTests.ResourceFixtureMatchesOracleAndGhcpContract(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\ResponsesResourcesTests.cs:298
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+failed ResourceFixtureMatchesOracleAndGhcpContract(retrieve-v1-trailing-slash) (571ms)
+  [Test Failure] AssertionException: Expected to be false, because retrieve-v1-trailing-slash: no initiator
+but found True
+
+at Assert.That(call.Headers.ContainsKey("x-initiator")).IsFalse().Because("retrieve-v1-trailing-slash: no initiator")
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be false, because retrieve-v1-trailing-slash: no initiator
+  but found True
+  
+  at Assert.That(call.Headers.ContainsKey("x-initiator")).IsFalse().Because("retrieve-v1-trailing-slash: no initiator")
+    at Ghcp.HostTests.ResponsesResourcesTests.ResourceFixtureMatchesOracleAndGhcpContract(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\ResponsesResourcesTests.cs:258
+    at Ghcp.HostTests.ResponsesResourcesTests.ResourceFixtureMatchesOracleAndGhcpContract(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\ResponsesResourcesTests.cs:298
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+failed ResourceFixtureMatchesOracleAndGhcpContract(retrieve-201) (676ms)
+  [Test Failure] AssertionException: Expected to be false, because retrieve-201: no initiator
+but found True
+
+at Assert.That(call.Headers.ContainsKey("x-initiator")).IsFalse().Because("retrieve-201: no initiator")
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be false, because retrieve-201: no initiator
+  but found True
+  
+  at Assert.That(call.Headers.ContainsKey("x-initiator")).IsFalse().Because("retrieve-201: no initiator")
+    at Ghcp.HostTests.ResponsesResourcesTests.ResourceFixtureMatchesOracleAndGhcpContract(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\ResponsesResourcesTests.cs:258
+    at Ghcp.HostTests.ResponsesResourcesTests.ResourceFixtureMatchesOracleAndGhcpContract(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\ResponsesResourcesTests.cs:298
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+failed ResourceFixtureMatchesOracleAndGhcpContract(delete-upstream-empty-error) (653ms)
+  [Test Failure] AssertionException: Expected to be false, because delete-upstream-empty-error: no initiator
+but found True
+
+at Assert.That(call.Headers.ContainsKey("x-initiator")).IsFalse().Because("delete-upstream-empty-error: no initiator")
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be false, because delete-upstream-empty-error: no initiator
+  but found True
+  
+  at Assert.That(call.Headers.ContainsKey("x-initiator")).IsFalse().Because("delete-upstream-empty-error: no initiator")
+    at Ghcp.HostTests.ResponsesResourcesTests.ResourceFixtureMatchesOracleAndGhcpContract(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\ResponsesResourcesTests.cs:258
+    at Ghcp.HostTests.ResponsesResourcesTests.ResourceFixtureMatchesOracleAndGhcpContract(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\ResponsesResourcesTests.cs:298
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+failed ResourceFixtureMatchesOracleAndGhcpContract(input-items-limit-1) (652ms)
+  [Test Failure] AssertionException: Expected to be false, because input-items-limit-1: no initiator
+but found True
+
+at Assert.That(call.Headers.ContainsKey("x-initiator")).IsFalse().Because("input-items-limit-1: no initiator")
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be false, because input-items-limit-1: no initiator
+  but found True
+  
+  at Assert.That(call.Headers.ContainsKey("x-initiator")).IsFalse().Because("input-items-limit-1: no initiator")
+    at Ghcp.HostTests.ResponsesResourcesTests.ResourceFixtureMatchesOracleAndGhcpContract(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\ResponsesResourcesTests.cs:258
+    at Ghcp.HostTests.ResponsesResourcesTests.ResourceFixtureMatchesOracleAndGhcpContract(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\ResponsesResourcesTests.cs:298
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+failed ResourceFixtureMatchesOracleAndGhcpContract(retrieve-query-rebuild) (677ms)
+  [Test Failure] AssertionException: Expected to be false, because retrieve-query-rebuild: no initiator
+but found True
+
+at Assert.That(call.Headers.ContainsKey("x-initiator")).IsFalse().Because("retrieve-query-rebuild: no initiator")
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be false, because retrieve-query-rebuild: no initiator
+  but found True
+  
+  at Assert.That(call.Headers.ContainsKey("x-initiator")).IsFalse().Because("retrieve-query-rebuild: no initiator")
+    at Ghcp.HostTests.ResponsesResourcesTests.ResourceFixtureMatchesOracleAndGhcpContract(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\ResponsesResourcesTests.cs:258
+    at Ghcp.HostTests.ResponsesResourcesTests.ResourceFixtureMatchesOracleAndGhcpContract(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\ResponsesResourcesTests.cs:298
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+failed ResourceFixtureMatchesOracleAndGhcpContract(retrieve-context-headers) (676ms)
+  [Test Failure] AssertionException: Expected to be equal to "interaction-client", because retrieve-context-headers: upstream header x-interaction-id
+but received ""
+
+at Assert.That(call.Headers.TryGetValue(name, out string? actual) ? actual : null).IsEqualTo(value).Because("retrieve-context-headers: upstream header x-interaction-id")
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to "interaction-client", because retrieve-context-headers: upstream header x-interaction-id
+  but received ""
+  
+  at Assert.That(call.Headers.TryGetValue(name, out string? actual) ? actual : null).IsEqualTo(value).Because("retrieve-context-headers: upstream header x-interaction-id")
+    at Ghcp.HostTests.ResponsesResourcesTests.ResourceFixtureMatchesOracleAndGhcpContract(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\ResponsesResourcesTests.cs:254
+    at Ghcp.HostTests.ResponsesResourcesTests.ResourceFixtureMatchesOracleAndGhcpContract(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\ResponsesResourcesTests.cs:298
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+Shutting down gracefully...
+failed ResourceFixtureMatchesOracleAndGhcpContract(retrieve-upstream-text) (677ms)
+  [Test Failure] AssertionException: Expected to be false, because retrieve-upstream-text: no initiator
+but found True
+
+at Assert.That(call.Headers.ContainsKey("x-initiator")).IsFalse().Because("retrieve-upstream-text: no initiator")
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be false, because retrieve-upstream-text: no initiator
+  but found True
+  
+  at Assert.That(call.Headers.ContainsKey("x-initiator")).IsFalse().Because("retrieve-upstream-text: no initiator")
+    at Ghcp.HostTests.ResponsesResourcesTests.ResourceFixtureMatchesOracleAndGhcpContract(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\ResponsesResourcesTests.cs:258
+    at Ghcp.HostTests.ResponsesResourcesTests.ResourceFixtureMatchesOracleAndGhcpContract(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\ResponsesResourcesTests.cs:298
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+failed ResourceFixtureMatchesOracleAndGhcpContract(retrieve-basic) (676ms)
+  [Test Failure] AssertionException: Expected to be false, because retrieve-basic: no initiator
+but found True
+
+at Assert.That(call.Headers.ContainsKey("x-initiator")).IsFalse().Because("retrieve-basic: no initiator")
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be false, because retrieve-basic: no initiator
+  but found True
+  
+  at Assert.That(call.Headers.ContainsKey("x-initiator")).IsFalse().Because("retrieve-basic: no initiator")
+    at Ghcp.HostTests.ResponsesResourcesTests.ResourceFixtureMatchesOracleAndGhcpContract(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\ResponsesResourcesTests.cs:258
+    at Ghcp.HostTests.ResponsesResourcesTests.ResourceFixtureMatchesOracleAndGhcpContract(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\ResponsesResourcesTests.cs:298
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+failed ResourceFixtureMatchesOracleAndGhcpContract(retrieve-upstream-empty-error) (676ms)
+  [Test Failure] AssertionException: Expected to be false, because retrieve-upstream-empty-error: no initiator
+but found True
+
+at Assert.That(call.Headers.ContainsKey("x-initiator")).IsFalse().Because("retrieve-upstream-empty-error: no initiator")
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be false, because retrieve-upstream-empty-error: no initiator
+  but found True
+  
+  at Assert.That(call.Headers.ContainsKey("x-initiator")).IsFalse().Because("retrieve-upstream-empty-error: no initiator")
+    at Ghcp.HostTests.ResponsesResourcesTests.ResourceFixtureMatchesOracleAndGhcpContract(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\ResponsesResourcesTests.cs:258
+    at Ghcp.HostTests.ResponsesResourcesTests.ResourceFixtureMatchesOracleAndGhcpContract(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\ResponsesResourcesTests.cs:298
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+failed ResourceFixtureMatchesOracleAndGhcpContract(retrieve-refused) (676ms)
+  [Test Failure] AssertionException: Expected to be false, because retrieve-refused: no initiator
+but found True
+
+at Assert.That(call.Headers.ContainsKey("x-initiator")).IsFalse().Because("retrieve-refused: no initiator")
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be false, because retrieve-refused: no initiator
+  but found True
+  
+  at Assert.That(call.Headers.ContainsKey("x-initiator")).IsFalse().Because("retrieve-refused: no initiator")
+    at Ghcp.HostTests.ResponsesResourcesTests.ResourceFixtureMatchesOracleAndGhcpContract(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\ResponsesResourcesTests.cs:258
+    at Ghcp.HostTests.ResponsesResourcesTests.ResourceFixtureMatchesOracleAndGhcpContract(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\ResponsesResourcesTests.cs:298
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+Shutting down gracefully...
+failed ResourceFixtureMatchesOracleAndGhcpContract(retrieve-timeout) (676ms)
+  [Test Failure] AssertionException: Expected to be false, because retrieve-timeout: no initiator
+but found True
+
+at Assert.That(call.Headers.ContainsKey("x-initiator")).IsFalse().Because("retrieve-timeout: no initiator")
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be false, because retrieve-timeout: no initiator
+  but found True
+  
+  at Assert.That(call.Headers.ContainsKey("x-initiator")).IsFalse().Because("retrieve-timeout: no initiator")
+    at Ghcp.HostTests.ResponsesResourcesTests.ResourceFixtureMatchesOracleAndGhcpContract(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\ResponsesResourcesTests.cs:258
+    at Ghcp.HostTests.ResponsesResourcesTests.ResourceFixtureMatchesOracleAndGhcpContract(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\ResponsesResourcesTests.cs:298
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+failed ResourceFixtureMatchesOracleAndGhcpContract(retrieve-upstream-404-structured) (677ms)
+  [Test Failure] AssertionException: Expected to be false, because retrieve-upstream-404-structured: no initiator
+but found True
+
+at Assert.That(call.Headers.ContainsKey("x-initiator")).IsFalse().Because("retrieve-upstream-404-structured: no initiator")
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be false, because retrieve-upstream-404-structured: no initiator
+  but found True
+  
+  at Assert.That(call.Headers.ContainsKey("x-initiator")).IsFalse().Because("retrieve-upstream-404-structured: no initiator")
+    at Ghcp.HostTests.ResponsesResourcesTests.ResourceFixtureMatchesOracleAndGhcpContract(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\ResponsesResourcesTests.cs:258
+    at Ghcp.HostTests.ResponsesResourcesTests.ResourceFixtureMatchesOracleAndGhcpContract(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\ResponsesResourcesTests.cs:298
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+failed ResourceFixtureMatchesOracleAndGhcpContract(delete-upstream-404-structured) (652ms)
+  [Test Failure] AssertionException: Expected to be false, because delete-upstream-404-structured: no initiator
+but found True
+
+at Assert.That(call.Headers.ContainsKey("x-initiator")).IsFalse().Because("delete-upstream-404-structured: no initiator")
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be false, because delete-upstream-404-structured: no initiator
+  but found True
+  
+  at Assert.That(call.Headers.ContainsKey("x-initiator")).IsFalse().Because("delete-upstream-404-structured: no initiator")
+    at Ghcp.HostTests.ResponsesResourcesTests.ResourceFixtureMatchesOracleAndGhcpContract(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\ResponsesResourcesTests.cs:258
+    at Ghcp.HostTests.ResponsesResourcesTests.ResourceFixtureMatchesOracleAndGhcpContract(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\ResponsesResourcesTests.cs:298
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+failed ResourceFixtureMatchesOracleAndGhcpContract(delete-v1-drops-query) (648ms)
+  [Test Failure] AssertionException: Expected to be false, because delete-v1-drops-query: no initiator
+but found True
+
+at Assert.That(call.Headers.ContainsKey("x-initiator")).IsFalse().Because("delete-v1-drops-query: no initiator")
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be false, because delete-v1-drops-query: no initiator
+  but found True
+  
+  at Assert.That(call.Headers.ContainsKey("x-initiator")).IsFalse().Because("delete-v1-drops-query: no initiator")
+    at Ghcp.HostTests.ResponsesResourcesTests.ResourceFixtureMatchesOracleAndGhcpContract(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\ResponsesResourcesTests.cs:258
+    at Ghcp.HostTests.ResponsesResourcesTests.ResourceFixtureMatchesOracleAndGhcpContract(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\ResponsesResourcesTests.cs:298
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed ResourceRoutesMapRootV1AndTrailingSlash (688ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed ResourceFixtureMatchesOracleAndGhcpContract(input-items-order-bad) (82ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed ResourceFixtureMatchesOracleAndGhcpContract(input-tokens-minimal) (85ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+failed ResourceFixtureMatchesOracleAndGhcpContract(input-items-rebuild) (84ms)
+  [Test Failure] AssertionException: Expected to be false, because input-items-rebuild: no initiator
+but found True
+
+at Assert.That(call.Headers.ContainsKey("x-initiator")).IsFalse().Because("input-items-rebuild: no initiator")
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be false, because input-items-rebuild: no initiator
+  but found True
+  
+  at Assert.That(call.Headers.ContainsKey("x-initiator")).IsFalse().Because("input-items-rebuild: no initiator")
+    at Ghcp.HostTests.ResponsesResourcesTests.ResourceFixtureMatchesOracleAndGhcpContract(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\ResponsesResourcesTests.cs:258
+    at Ghcp.HostTests.ResponsesResourcesTests.ResourceFixtureMatchesOracleAndGhcpContract(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\ResponsesResourcesTests.cs:298
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+failed ResourceFixtureMatchesOracleAndGhcpContract(input-items-upstream-529-queue-pending) (84ms)
+  [Test Failure] AssertionException: Expected to be false, because input-items-upstream-529-queue-pending: no initiator
+but found True
+
+at Assert.That(call.Headers.ContainsKey("x-initiator")).IsFalse().Because("input-items-upstream-529-queue-pending: no initiator")
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be false, because input-items-upstream-529-queue-pending: no initiator
+  but found True
+  
+  at Assert.That(call.Headers.ContainsKey("x-initiator")).IsFalse().Because("input-items-upstream-529-queue-pending: no initiator")
+    at Ghcp.HostTests.ResponsesResourcesTests.ResourceFixtureMatchesOracleAndGhcpContract(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\ResponsesResourcesTests.cs:258
+    at Ghcp.HostTests.ResponsesResourcesTests.ResourceFixtureMatchesOracleAndGhcpContract(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\ResponsesResourcesTests.cs:298
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed ResourceFixtureMatchesOracleAndGhcpContract(input-tokens-empty-body) (86ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed ResourceFixtureMatchesOracleAndGhcpContract(input-tokens-201) (86ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed ResourceFixtureMatchesOracleAndGhcpContract(input-tokens-prompt-cache-retention) (86ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+failed ResourceFixtureMatchesOracleAndGhcpContract(input-items-v1-trailing-slash) (85ms)
+  [Test Failure] AssertionException: Expected to be false, because input-items-v1-trailing-slash: no initiator
+but found True
+
+at Assert.That(call.Headers.ContainsKey("x-initiator")).IsFalse().Because("input-items-v1-trailing-slash: no initiator")
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be false, because input-items-v1-trailing-slash: no initiator
+  but found True
+  
+  at Assert.That(call.Headers.ContainsKey("x-initiator")).IsFalse().Because("input-items-v1-trailing-slash: no initiator")
+    at Ghcp.HostTests.ResponsesResourcesTests.ResourceFixtureMatchesOracleAndGhcpContract(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\ResponsesResourcesTests.cs:258
+    at Ghcp.HostTests.ResponsesResourcesTests.ResourceFixtureMatchesOracleAndGhcpContract(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\ResponsesResourcesTests.cs:298
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed ResourceFixtureMatchesOracleAndGhcpContract(input-tokens-generate-summary) (87ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+failed ResourceFixtureMatchesOracleAndGhcpContract(input-items-upstream-empty-error) (86ms)
+  [Test Failure] AssertionException: Expected to be false, because input-items-upstream-empty-error: no initiator
+but found True
+
+at Assert.That(call.Headers.ContainsKey("x-initiator")).IsFalse().Because("input-items-upstream-empty-error: no initiator")
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be false, because input-items-upstream-empty-error: no initiator
+  but found True
+  
+  at Assert.That(call.Headers.ContainsKey("x-initiator")).IsFalse().Because("input-items-upstream-empty-error: no initiator")
+    at Ghcp.HostTests.ResponsesResourcesTests.ResourceFixtureMatchesOracleAndGhcpContract(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\ResponsesResourcesTests.cs:258
+    at Ghcp.HostTests.ResponsesResourcesTests.ResourceFixtureMatchesOracleAndGhcpContract(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\ResponsesResourcesTests.cs:298
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed ResourceFixtureMatchesOracleAndGhcpContract(input-tokens-image-header) (87ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+failed ResourceFixtureMatchesOracleAndGhcpContract(input-items-upstream-404-structured) (89ms)
+  [Test Failure] AssertionException: Expected to be false, because input-items-upstream-404-structured: no initiator
+but found True
+
+at Assert.That(call.Headers.ContainsKey("x-initiator")).IsFalse().Because("input-items-upstream-404-structured: no initiator")
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be false, because input-items-upstream-404-structured: no initiator
+  but found True
+  
+  at Assert.That(call.Headers.ContainsKey("x-initiator")).IsFalse().Because("input-items-upstream-404-structured: no initiator")
+    at Ghcp.HostTests.ResponsesResourcesTests.ResourceFixtureMatchesOracleAndGhcpContract(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\ResponsesResourcesTests.cs:258
+    at Ghcp.HostTests.ResponsesResourcesTests.ResourceFixtureMatchesOracleAndGhcpContract(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\ResponsesResourcesTests.cs:298
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed ResourceUnauthorizedIsReplayedOnce (95ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed FixtureSetCoversRoutesAndDeltaIds (75ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) failed with 23 error(s) [+23/x23/?0] (1s 455ms)
+Exit code: 2
+
+  In process file artifacts produced:
+    - Q:\repos\ghcp-wt\g0008\TestResults\Ghcp.HostTests-windows-net11.0-report.html
+
+Test run summary: Failed!
+  total: 46
+  failed: 23
+  succeeded: 23
+  skipped: 0
+  duration: 1s 821ms
+Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes

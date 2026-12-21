@@ -1,0 +1,475 @@
+commit: 3264e855f6def132d7c558e5f138c6cc94ff8d99
+command: dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release -p:RestoreLockedMode=true -- --treenode-filter "/*/Ghcp.CodecTests/CopilotResponsesWireRequestTests/*" --output detailed --show-test-results all
+mutation: src/Ghcp/Features/CopilotResponsesWire/CopilotResponsesPatchPlan.cs:157
+-         if (facts.StreamNull)
++         if (System.Environment.ProcessorCount < 0)
+Running tests from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed FixtureSetIsCompleteAndUsesAllowedDeltas (62ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed LegacyPromptRejectedAndConnectorRejected (126ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(marker-untyped-keeps) (171ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(parameter-filter-null) (171ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(marker-instructions) (171ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(marker-input-string-emptied) (172ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(parameter-filter) (171ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(parameter-keep-gpt) (172ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(store-true) (145ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(marker-input-string) (171ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(remote-image-filtered-orphan) (146ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(legacy-prompt-cache-retention) (174ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(remote-image-data) (171ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(marker-typed-message-string) (171ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(marker-typed-message-parts) (171ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(marker-instructions-emptied) (171ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(schema-strict-true) (146ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(remote-image-file-id) (176ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(stream-false) (147ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(schema-params-null) (150ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(marker-empty-item-removed) (176ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(store-false) (150ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(phase-strip) (176ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(legacy-max-tokens-forwarded) (176ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(apply-patch-off) (176ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(schema-annotations) (150ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(store-absent) (148ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(unknown-fields) (140ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(stream-true) (146ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(legacy-generate-summary-null) (147ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(schema-strict-null) (49ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(schema-strict-false) (23ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(store-null) (4ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(legacy-generate-summary-alone) (4ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(filter-before-call) (5ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(effort-null) (5ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(schema-strict-absent) (6ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(effort-reasoner-none) (6ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(effort-grok-minimal) (6ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(input-text-image-file) (6ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(schema-scoped) (7ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(dash-model) (5ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(effort-grok-none) (6ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(effort-clamp-max) (5ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(filter-custom-orphan) (7ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(legacy-generate-summary-current-wins) (8ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(effort-clamp-xhigh) (8ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(builtin-tools) (6ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(basic) (5ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(filter-item-reference) (9ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(filter-only-reference) (4ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(apply-patch-other-custom) (5ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(input-function-output-string) (3ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(filter-no-call-id) (4ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(effort-advertised) (5ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(apply-patch-on) (6ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(headers-user) (3ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(headers-vision-message) (3ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(apply-patch-tool-choice) (7ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(headers-vision-output-ignored) (4ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(filter-null-call-id) (4ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(headers-infer-empty-input) (3ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(headers-infer-assistant) (3ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(input-reasoning-compaction) (8ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(headers-marker-overrides) (6ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(headers-interaction-user) (6ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(filter-orphan-output) (3ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(headers-interaction-agent) (5ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(headers-infer-function-output) (3ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(floor-equal) (4ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(floor-null) (5ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(floor-low) (5ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestFixtureMatchesOracle(floor-zero) (5ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestOpOrderPutsLegacyMarkerModelToolsStoreFilterPhaseFilterFloorStreamEffort (12ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+failed RequestFixtureMatchesOracle(stream-null) (171ms)
+  [Test Failure] AssertionException: Expected to be true, because stream-null: actual {"model":"gpt-4.1","input":[{"role":"user","content":"hi"}],"stream":null,"store":false} expected {
+  "model": "gpt-4.1",
+  "input": [
+    {
+      "role": "user",
+      "content": "hi"
+    }
+  ],
+  "store": false
+}
+but found False
+
+at Assert.That(FixtureJson.CanonicalEqual(actual, expected)).IsTrue().Because("stream-null: actual {"model":"gpt-4.1","input":[{"role":"user","content":"hi"}],"stream":null,"store":false} expected {
+  "model": "gpt-4.1",
+  "input": [
+    {
+      "role": "user",
+      "content": "hi"
+    }
+  ],
+  "store": false
+}
+")
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be true, because stream-null: actual {"model":"gpt-4.1","input":[{"role":"user","content":"hi"}],"stream":null,"store":false} expected {
+    "model": "gpt-4.1",
+    "input": [
+      {
+        "role": "user",
+        "content": "hi"
+      }
+    ],
+    "store": false
+  }
+  but found False
+  
+  at Assert.That(FixtureJson.CanonicalEqual(actual, expected)).IsTrue().Because("stream-null: actual {"model":"gpt-4.1","input":[{"role":"user","content":"hi"}],"stream":null,"store":false} expected {
+    "model": "gpt-4.1",
+    "input": [
+      {
+        "role": "user",
+        "content": "hi"
+      }
+    ],
+    "store": false
+  }
+  ")
+    at Ghcp.CodecTests.CopilotResponsesWireRequestTests.RequestFixtureMatchesOracle(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\CopilotResponsesWireRequestTests.cs:72
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed RequestFixtureMatchesOracle(combo-shaping) (16ms)
+  [Test Failure] AssertionException: Expected to be true, because combo-shaping: actual {"model":"gpt-4.1","input":[{"type":"message","role":"user","content":[{"type":"input_text","text":"hello"},{
+          "type": "input_image",
+          "image_url": "data:image/png;base64,aGk="
+        }]},{"role":"user","content":"last"}],"store":false,"instructions":"sys","tools":[{"type":"function","name":"apply_patch","description":"Use the `apply_patch` tool to edit files","parameters":{"type":"object","properties":{"input":{"type":"string","description":"The entire contents of the apply_patch command"}},"required":["input"]},"strict":false},{"type":"function","name":"f","parameters":{"type":"object"}}],"max_output_tokens":16,"stream":null,"reasoning":{
+    "effort": "high"
+  }} expected {
+  "model": "gpt-4.1",
+  "instructions": "sys",
+  "input": [
+    {
+      "type": "message",
+      "role": "user",
+      "content": [
+        {
+          "type": "input_text",
+          "text": "hello"
+        },
+        {
+          "type": "input_image",
+          "image_url": "data:image/png;base64,aGk="
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "content": "last"
+    }
+  ],
+  "tools": [
+    {
+      "type": "function",
+      "name": "apply_patch",
+      "description": "Use the `apply_patch` tool to edit files",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "input": {
+            "type": "string",
+            "description": "The entire contents of the apply_patch command"
+          }
+        },
+        "required": [
+          "input"
+        ]
+      },
+      "strict": false
+    },
+    {
+      "type": "function",
+      "name": "f",
+      "parameters": {
+        "type": "object"
+      }
+    }
+  ],
+  "max_output_tokens": 16,
+  "store": false,
+  "reasoning": {
+    "effort": "high"
+  }
+}
+but found False
+
+at Assert.That(FixtureJson.CanonicalEqual(actual, expected)).IsTrue().Because("combo-shaping: actual {"model":"gpt-4.1","input":[{"type":"message","role":"user","content":[{"type":"input_text","text":"hello"},{
+          "type": "input_image",
+          "image_url": "data:image/png;base64,aGk="
+        }]},{"role":"user","content":"last"}],"store":false,"instructions":"sys","tools":[{"type":"function","name":"apply_patch","description":"Use the `apply_patch` tool to edit files","parameters":{"type":"object","properties":{"input":{"type":"string","description":"The entire contents of the apply_patch command"}},"required":["input"]},"strict":false},{"type":"function","name":"f","parameters":{"type":"object"}}],"max_output_tokens":16,"stream":null,"reasoning":{
+    "effort": "high"
+  }} expected {
+  "model": "gpt-4.1",
+  "instructions": "sys",
+  "input": [
+    {
+      "type": "message",
+      "role": "user",
+      "content": [
+        {
+          "type": "input_text",
+          "text": "hello"
+        },
+        {
+          "type": "input_image",
+          "image_url": "data:image/png;base64,aGk="
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "content": "last"
+    }
+  ],
+  "tools": [
+    {
+      "type": "function",
+      "name": "apply_patch",
+      "description": "Use the `apply_patch` tool to edit files",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "input": {
+            "type": "string",
+            "description": "The entire contents of the apply_patch command"
+          }
+        },
+        "required": [
+          "input"
+        ]
+      },
+      "strict": false
+    },
+    {
+      "type": "function",
+      "name": "f",
+      "parameters": {
+        "type": "object"
+      }
+    }
+  ],
+  "max_output_tokens": 16,
+  "store": false,
+  "reasoning": {
+    "effort": "high"
+  }
+}
+")
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be true, because combo-shaping: actual {"model":"gpt-4.1","input":[{"type":"message","role":"user","content":[{"type":"input_text","text":"hello"},{
+            "type": "input_image",
+            "image_url": "data:image/png;base64,aGk="
+          }]},{"role":"user","content":"last"}],"store":false,"instructions":"sys","tools":[{"type":"function","name":"apply_patch","description":"Use the `apply_patch` tool to edit files","parameters":{"type":"object","properties":{"input":{"type":"string","description":"The entire contents of the apply_patch command"}},"required":["input"]},"strict":false},{"type":"function","name":"f","parameters":{"type":"object"}}],"max_output_tokens":16,"stream":null,"reasoning":{
+      "effort": "high"
+    }} expected {
+    "model": "gpt-4.1",
+    "instructions": "sys",
+    "input": [
+      {
+        "type": "message",
+        "role": "user",
+        "content": [
+          {
+            "type": "input_text",
+            "text": "hello"
+          },
+          {
+            "type": "input_image",
+            "image_url": "data:image/png;base64,aGk="
+          }
+        ]
+      },
+      {
+        "role": "user",
+        "content": "last"
+      }
+    ],
+    "tools": [
+      {
+        "type": "function",
+        "name": "apply_patch",
+        "description": "Use the `apply_patch` tool to edit files",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "input": {
+              "type": "string",
+              "description": "The entire contents of the apply_patch command"
+            }
+          },
+          "required": [
+            "input"
+          ]
+        },
+        "strict": false
+      },
+      {
+        "type": "function",
+        "name": "f",
+        "parameters": {
+          "type": "object"
+        }
+      }
+    ],
+    "max_output_tokens": 16,
+    "store": false,
+    "reasoning": {
+      "effort": "high"
+    }
+  }
+  but found False
+  
+  at Assert.That(FixtureJson.CanonicalEqual(actual, expected)).IsTrue().Because("combo-shaping: actual {"model":"gpt-4.1","input":[{"type":"message","role":"user","content":[{"type":"input_text","text":"hello"},{
+            "type": "input_image",
+            "image_url": "data:image/png;base64,aGk="
+          }]},{"role":"user","content":"last"}],"store":false,"instructions":"sys","tools":[{"type":"function","name":"apply_patch","description":"Use the `apply_patch` tool to edit files","parameters":{"type":"object","properties":{"input":{"type":"string","description":"The entire contents of the apply_patch command"}},"required":["input"]},"strict":false},{"type":"function","name":"f","parameters":{"type":"object"}}],"max_output_tokens":16,"stream":null,"reasoning":{
+      "effort": "high"
+    }} expected {
+    "model": "gpt-4.1",
+    "instructions": "sys",
+    "input": [
+      {
+        "type": "message",
+        "role": "user",
+        "content": [
+          {
+            "type": "input_text",
+            "text": "hello"
+          },
+          {
+            "type": "input_image",
+            "image_url": "data:image/png;base64,aGk="
+          }
+        ]
+      },
+      {
+        "role": "user",
+        "content": "last"
+      }
+    ],
+    "tools": [
+      {
+        "type": "function",
+        "name": "apply_patch",
+        "description": "Use the `apply_patch` tool to edit files",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "input": {
+              "type": "string",
+              "description": "The entire contents of the apply_patch command"
+            }
+          },
+          "required": [
+            "input"
+          ]
+        },
+        "strict": false
+      },
+      {
+        "type": "function",
+        "name": "f",
+        "parameters": {
+          "type": "object"
+        }
+      }
+    ],
+    "max_output_tokens": 16,
+    "store": false,
+    "reasoning": {
+      "effort": "high"
+    }
+  }
+  ")
+    at Ghcp.CodecTests.CopilotResponsesWireRequestTests.RequestFixtureMatchesOracle(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\CopilotResponsesWireRequestTests.cs:72
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+passed LegacyDeltasArePresentInFixtures (51ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed StreamingPathMatchesDomPathForEveryFixture (255ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) failed with 2 error(s) [+76/x2/?0] (1s 142ms)
+Exit code: 2
+
+  In process file artifacts produced:
+    - Q:\repos\ghcp-wt\g0008\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
+
+Test run summary: Failed!
+  total: 78
+  failed: 2
+  succeeded: 76
+  skipped: 0
+  duration: 1s 431ms
+Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes

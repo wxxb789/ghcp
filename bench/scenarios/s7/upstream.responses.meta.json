@@ -1,0 +1,64 @@
+{
+  "inboundHeaders": {},
+  "catalog": [
+    {
+      "id": "gpt-4.1",
+      "vendor": "OpenAI",
+      "name": "GPT-4.1",
+      "supported_endpoints": [
+        "/responses"
+      ],
+      "capabilities": {
+        "supports": {
+          "tool_calls": true
+        },
+        "limits": {
+          "max_output_tokens": 32000
+        }
+      }
+    },
+    {
+      "id": "grok-4.5",
+      "vendor": "xAI",
+      "name": "Grok 4.5",
+      "supported_endpoints": [
+        "/responses"
+      ],
+      "capabilities": {
+        "supports": {
+          "reasoning_effort": [
+            "low",
+            "medium",
+            "high"
+          ]
+        },
+        "limits": {}
+      }
+    }
+  ],
+  "applyPatch": true,
+  "expectedHeaders": {
+    "X-Agent-Task-Id": "bench-agent",
+    "X-Client-Session-Id": "bench-session",
+    "X-Initiator": "agent",
+    "X-Interaction-Type": "conversation-subagent"
+  },
+  "expectedEffects": [
+    "responses.function_apply_patch:1",
+    "responses.function_schema_normalized:8",
+    "responses.store_disabled",
+    "responses.input_items_filtered:2",
+    "responses.phase_filtered:1",
+    "responses.output_tokens_raised"
+  ],
+  "oracleStatus": 200,
+  "sources": [
+    "src/routes/responses/handler.ts:57-125,172-361",
+    "src/transform/responses-upstream.ts:33-88",
+    "src/transform/responses-input.ts:25-47",
+    "src/transform/parameter-filter.ts:16-32,192-222",
+    "src/core/capi/subagent-marker.ts:252-343",
+    "src/transform/context-management.ts:23-36,112-131"
+  ],
+  "deltas": []
+}

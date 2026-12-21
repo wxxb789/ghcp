@@ -1,0 +1,8 @@
+{
+  "error": {
+    "message": "The selected Copilot endpoint does not support external image URLs on the Responses API. Use file_id or data URL image input instead.",
+    "type": "invalid_request_error",
+    "param": "input",
+    "code": "unsupported_input_image_remote_url"
+  }
+}

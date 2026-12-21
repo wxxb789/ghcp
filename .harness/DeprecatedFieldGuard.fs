@@ -448,6 +448,7 @@ module DeprecatedFieldGuard =
             match Array.tryLast segments with
             | Some "completions" when segments.Length >= 2 && segments.[segments.Length - 2] = "chat/" -> Some "chat"
             | Some "responses" -> Some "responses"
+            | Some "input_tokens" when segments.Length >= 2 && segments.[segments.Length - 2] = "responses/" -> Some "responses"
             | Some "messages" -> Some "messages"
             | _ -> None
         | _ -> None
@@ -578,9 +579,10 @@ module DeprecatedFieldGuard =
                                                   Line = lineNumber
                                                   Message = "a captured record has no string path, so it could not be checked" }
                                         | Some requestPath ->
-                                            match wireOfRequestPath requestPath with
-                                            | None -> ()
-                                            | Some wire ->
+                                            match wireOfRequestPath requestPath, stringProperty record.RootElement "method" with
+                                            | None, _
+                                            | Some "responses", Some ("GET" | "DELETE") -> ()
+                                            | Some wire, _ ->
                                                 match stringProperty record.RootElement "body" with
                                                 | None ->
                                                     findings.Add

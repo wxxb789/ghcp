@@ -85,6 +85,26 @@ module SmokeSupport =
         else
             text.Substring(0, 160) + "..."
 
+    let formatJson (cases: SmokeCase list) : string =
+        use stream = new MemoryStream()
+        use writer = new Utf8JsonWriter(stream)
+        writer.WriteStartObject()
+        writer.WriteNumber("schema_version", 1)
+        writer.WriteBoolean("ok", cases |> List.forall (fun case -> case.Passed))
+        writer.WriteStartArray("checks")
+
+        for case in cases do
+            writer.WriteStartObject()
+            writer.WriteString("name", case.Name)
+            writer.WriteString("status", if case.Passed then "pass" else "fail")
+            writer.WriteString("detail", case.Detail)
+            writer.WriteEndObject()
+
+        writer.WriteEndArray()
+        writer.WriteEndObject()
+        writer.Flush()
+        Encoding.UTF8.GetString(stream.ToArray())
+
     let bytesEqual (left: byte[]) (right: byte[]) : bool = left.AsSpan().SequenceEqual right
 
     let endsWithDone (body: byte[]) = body.AsSpan().EndsWith(streamDone.AsSpan())
@@ -272,7 +292,7 @@ module SmokeSupport =
         let ids = entries |> Array.map (fun entry -> entry.GetProperty("id").GetString())
         require (models.GetProperty("object").GetString() = "list"
                  && not (models.GetProperty("has_more").GetBoolean())
-                 && ids = [| "claude-opus-5.5"; "claude-sonnet-5"; "claude-sonnet-4.5"; "claude-haiku-4.5" |]
+                 && ids = [| "claude-opus-5.5"; "claude-sonnet-5"; "claude-sonnet-4.5"; "claude-haiku-4.5"; "gpt-4.1"; "grok-4.5" |]
                  && entries.[0].GetProperty("owned_by").GetString() = "Anthropic"
                  && not (fst (entries.[1].TryGetProperty("owned_by")))
                  && entries.[2].GetProperty("owned_by").ValueKind = JsonValueKind.Null

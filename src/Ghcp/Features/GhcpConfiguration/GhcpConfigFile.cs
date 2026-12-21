@@ -15,6 +15,9 @@ public sealed class GhcpConfigFile
 
     public bool? UseFunctionApplyPatch { get; init; }
 
+    /// <summary>ghc-proxy's default is on: absent config enables the apply_patch shim.</summary>
+    public bool EffectiveUseFunctionApplyPatch => UseFunctionApplyPatch ?? true;
+
     public bool? ResponsesApiAutoCompactInput { get; init; }
 
     public bool? ResponsesApiAutoContextManagement { get; init; }

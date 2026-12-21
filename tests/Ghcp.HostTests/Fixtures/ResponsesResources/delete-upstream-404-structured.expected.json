@@ -1,0 +1,27 @@
+{
+  "status": 404,
+  "contentType": "application/json",
+  "headers": {},
+  "body": "{\"error\":{\"message\":\"missing\",\"type\":\"invalid_request_error\",\"code\":\"not_found\"}}",
+  "deltas": [],
+  "expectUpstreamCall": true,
+  "upstreamOracle": {
+    "method": "DELETE",
+    "pathAndQuery": "/responses/resp_missing",
+    "headers": {
+      "content-type": "application/json",
+      "x-github-api-version": "2025-04-01"
+    },
+    "body": null
+  },
+  "upstream": {
+    "method": "DELETE",
+    "pathAndQuery": "/responses/resp_missing",
+    "headers": {
+      "content-type": "application/json",
+      "x-github-api-version": "2025-04-01"
+    },
+    "body": null
+  },
+  "upstreamDeltas": []
+}

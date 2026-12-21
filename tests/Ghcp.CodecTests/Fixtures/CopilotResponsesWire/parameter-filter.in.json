@@ -1,0 +1,11 @@
+{
+  "model": "reasoner-a",
+  "input": [
+    {
+      "role": "user",
+      "content": "hi"
+    }
+  ],
+  "temperature": 0.5,
+  "top_p": 0.9
+}

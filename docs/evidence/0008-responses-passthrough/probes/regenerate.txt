@@ -1,0 +1,20 @@
+commit: 410b76b4bd4a2e36536c5b8a2ac9f6da8e3155a6
+command:
+  set -eu
+  repo="$(git rev-parse --show-toplevel)"
+  scratch="${TEMP:-${TMPDIR:-/tmp}}/ghcp-0008-regenerate"
+  rm -rf "$scratch"
+  mkdir -p "$scratch/bench/scenarios"
+  cp "$repo/.gitattributes" "$scratch/.gitattributes"
+  jq 'del(.scenarios[] | select(.id == "S7"))' "$repo/bench/scenarios/scenarios.json" > "$scratch/bench/scenarios/scenarios.json"
+  for script in generate-request-fixtures.ts generate-validation-fixtures.ts generate-response-fixtures.ts generate-resource-fixtures.ts generate-bench-scenarios.ts; do
+    name="${script%.ts}.out.txt"
+    (cd "${TEMP:-${TMPDIR:-/tmp}}" && GHCP_REPO_ROOT="$scratch" bun "$repo/docs/evidence/0008-responses-passthrough/probes/$script" > "$scratch/$name")
+    git diff --no-index --exit-code "$repo/docs/evidence/0008-responses-passthrough/probes/$name" "$scratch/$name"
+  done
+  git diff --no-index --exit-code "$repo/tests/Ghcp.CodecTests/Fixtures/CopilotResponsesWire" "$scratch/tests/Ghcp.CodecTests/Fixtures/CopilotResponsesWire"
+  git diff --no-index --exit-code "$repo/tests/Ghcp.CodecTests/Fixtures/OpenAiResponsesProtocol" "$scratch/tests/Ghcp.CodecTests/Fixtures/OpenAiResponsesProtocol"
+  git diff --no-index --exit-code "$repo/tests/Ghcp.HostTests/Fixtures/ResponsesResources" "$scratch/tests/Ghcp.HostTests/Fixtures/ResponsesResources"
+  git diff --no-index --exit-code "$repo/bench/scenarios/s7" "$scratch/bench/scenarios/s7"
+  git diff --no-index --exit-code "$repo/bench/scenarios/scenarios.json" "$scratch/bench/scenarios/scenarios.json"
+output:

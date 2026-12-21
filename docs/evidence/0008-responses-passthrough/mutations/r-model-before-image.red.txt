@@ -1,0 +1,135 @@
+commit: cf74a331e746057af23b1055e4c2a0cc8ed565ea
+command: dotnet test tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release -p:RestoreLockedMode=true -- --treenode-filter "/*/Ghcp.HostTests/ResponsesParityTests/*" --output detailed --show-test-results all
+mutation: src/Ghcp/Features/GenerativePipeline/GenerativePipelineRunner.Responses.cs:39
+-         CopilotRequestContext clientContext = CopilotRequestContext.Read(context.Request.Headers);
++         CopilotRequestContext clientContext = CopilotRequestContext.Read(context.Request.Headers); if (decision.Rejection is { } earlyRejection) { throw new ProxyErrorException(earlyRejection); }
+Running tests from Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+passed MarkerSetsSubagentHeadersEvenWithConversationUser (1s 565ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed VisionHeaderOnlyForInputImagesNotToolOutputs (1s 568ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed LegacyFieldsUpgradedAndDroppedOnHost (1s 565ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed DashDotModelAndReqshapeShapingOnHost (1s 567ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed ConfigApplyPatchOffForwardsCustomToolUnchanged (1s 565ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed ConfigApplyPatchDefaultShimsCustomTool (1s 566ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed HeaderOverridesContextHeadersAndForbiddenHeaders (1s 565ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+Shutting down gracefully...
+passed LegacyPromptAndConnectorIdRejectedBeforeDispatch (1s 567ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+Shutting down gracefully...
+passed UnknownAndEndpointUnsupportedModelsReturn400 (1s 565ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed InitiatorResolutionTable (1s 585ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed NoDefaultInteractionHeadersAndConversationUserOverride (1s 570ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed S7FirstFrameArrivesBeforeUpstreamFinishes (1s 642ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed MockResponsesRoutesServeAndCapture (1s 643ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed S7StreamMatchesOracleAndUpstreamCapture (1s 642ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+failed RemoteImageRejectionWinsOverUnknownModel (1s 698ms)
+  [Test Failure] AssertionException: Expected to be equal to "input"
+but received "model"
+
+at Assert.That(error.GetProperty("param").GetString()).IsEqualTo("input")
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to "input"
+  but received "model"
+  
+  at Assert.That(error.GetProperty("param").GetString()).IsEqualTo("input")
+    at Ghcp.HostTests.ResponsesParityTests.RemoteImageRejectionWinsOverUnknownModel(CancellationToken ct) in /_/tests/Ghcp.HostTests/ResponsesParityTests.cs:477
+    at Ghcp.HostTests.ResponsesParityTests.RemoteImageRejectionWinsOverUnknownModel(CancellationToken ct) in /_/tests/Ghcp.HostTests/ResponsesParityTests.cs:481
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+Q:\repos\ghcp-wt\g0008\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) failed with 1 error(s) [+14/x1/?0] (2s 919ms)
+Exit code: 2
+
+  In process file artifacts produced:
+    - Q:\repos\ghcp-wt\g0008\TestResults\Ghcp.HostTests-windows-net11.0-report.html
+
+Test run summary: Failed!
+  total: 15
+  failed: 1
+  succeeded: 14
+  skipped: 0
+  duration: 4s 699ms
+Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes

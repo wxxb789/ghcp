@@ -54,6 +54,20 @@ public static class CopilotModelQuirks
     public static IReadOnlyList<string> ReasoningEffort(CopilotModel? model) =>
         model?.Capabilities?.Supports?.ReasoningEffort ?? [];
 
+    // Probed 2026-08-04 (ghc-proxy parameter-filter.ts:281-284,
+    // docs/research/grok-4.5-schema.md): grok-4.5 rejects `reasoning.effort: "none"` even
+    // though it advertises ['low','medium','high'] and accepts `minimal` unadvertised.
+    public static IReadOnlyDictionary<string, IReadOnlySet<string>> RejectedUnrankedEfforts { get; } =
+        new Dictionary<string, IReadOnlySet<string>>(StringComparer.Ordinal)
+        {
+            ["grok-4.5"] = new HashSet<string>(StringComparer.Ordinal) { "none" },
+        };
+
+    public static bool RejectsUnrankedEffort(string? modelId, string effort) =>
+        modelId is not null
+        && RejectedUnrankedEfforts.TryGetValue(modelId, out IReadOnlySet<string>? rejected)
+        && rejected.Contains(effort);
+
     private static string GetModelId(CopilotModel model) =>
         model.Id.ValueKind == System.Text.Json.JsonValueKind.String
             ? model.Id.GetString() ?? string.Empty

@@ -1,0 +1,19 @@
+{
+  "model": "gpt-4.1",
+  "input": [
+    {
+      "role": "user",
+      "content": "hi"
+    }
+  ],
+  "tools": [
+    {
+      "type": "custom",
+      "name": "apply_patch"
+    }
+  ],
+  "tool_choice": {
+    "type": "custom",
+    "name": "apply_patch"
+  }
+}

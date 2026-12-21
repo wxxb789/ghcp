@@ -34,6 +34,9 @@ public sealed class SseFrameReader : IDisposable
         _rule = rule;
     }
 
+    /// <summary>True while a frame's fields are pending without their dispatching blank line.</summary>
+    public bool HasPendingFrame => _present || _hasData;
+
     /// <summary>
     /// Returns the next dispatched frame, advancing <paramref name="reader"/> past the lines it consumed.
     /// Returns <see langword="false"/> without consuming an incomplete line, including when a trailing CR
@@ -193,10 +196,7 @@ public sealed class SseFrameReader : IDisposable
                 break;
             case 2 when field.IsNext("id"u8):
                 _present = true;
-                if (value.PositionOf((byte)0) is null)
-                {
-                    _id = Encoding.UTF8.GetString(value);
-                }
+                _id = Encoding.UTF8.GetString(value);
 
                 break;
             case 5 when field.IsNext("retry"u8):
@@ -317,10 +317,11 @@ public sealed class SseFrameReader : IDisposable
 
     private void AppendData(ReadOnlySequence<byte> value)
     {
-        int required = checked(_dataLength + (_hasData ? 1 : 0) + (int)value.Length);
+        bool appendNewline = _rule == SseFieldRule.FetchEventStream ? _dataLength > 0 : _hasData;
+        int required = checked(_dataLength + (appendNewline ? 1 : 0) + (int)value.Length);
         byte[] buffer = _buffer is { } current && required <= current.Length ? current : GrowBuffer(required);
 
-        if (_hasData)
+        if (appendNewline)
         {
             buffer[_dataLength++] = LineFeed;
         }

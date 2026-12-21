@@ -1,0 +1,22 @@
+{
+  "requestStream": false,
+  "upstreamKind": "json",
+  "upstreamStatus": 200,
+  "upstreamContentType": "application/json",
+  "oracleKind": "json",
+  "clientKind": "json",
+  "clientStatus": 200,
+  "expectedContentType": "application/json",
+  "expectedTerminal": "none",
+  "observedTerminal": "none",
+  "oracleContentType": "application/json;charset=utf-8",
+  "canonicalEventsOnly": false,
+  "sources": [
+    "src/routes/responses/strategy.ts:20-114",
+    "src/routes/responses/handler.ts:137-163",
+    "src/lib/execution-strategy.ts:84-144",
+    "src/lib/sse-adapter.ts",
+    "node_modules/elysia/dist/utils.mjs:538-556"
+  ],
+  "deltas": []
+}

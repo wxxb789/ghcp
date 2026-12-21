@@ -1,0 +1,38 @@
+{
+  "model": "gpt-4.1",
+  "input": [
+    {
+      "role": "user",
+      "content": "hi"
+    }
+  ],
+  "tools": [
+    {
+      "type": "function",
+      "name": "apply_patch",
+      "description": "Use the `apply_patch` tool to edit files",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "input": {
+            "type": "string",
+            "description": "The entire contents of the apply_patch command"
+          }
+        },
+        "required": [
+          "input"
+        ]
+      },
+      "strict": false
+    },
+    {
+      "type": "custom",
+      "name": "other",
+      "description": "kept",
+      "format": {
+        "type": "text"
+      }
+    }
+  ],
+  "store": false
+}

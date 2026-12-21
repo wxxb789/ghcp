@@ -1,0 +1,45 @@
+commit: 3264e855f6def132d7c558e5f138c6cc94ff8d99
+command: dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release -p:RestoreLockedMode=true -- --treenode-filter "/*/Ghcp.CodecTests/ResponsesOracleProvenanceTests/*" --output detailed --show-test-results all
+mutation: tests/Ghcp.CodecTests/Fixtures/CopilotResponsesWire/basic.oracle.json:2
+-   "model": "gpt-4.1",
++   "model": "gpt-4.2",
+Running tests from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed EveryGeneratorImportsAndCallsGhcProxySource (32ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+failed OracleAndExpectedInventoryIsCoveredByManifests (56ms)
+  [Test Failure] AssertionException: Expected to be equal to "f37f714b8ca74593e06ebaaeb331a3256dd77fb8feaa5fe17d8baa7fb2d4d968", because tests/Ghcp.CodecTests/Fixtures/CopilotResponsesWire/basic.oracle.json
+but received "567290641fe68e3d9be421fa8910463c0ec73c51e15deef183683a25d9bc4428"
+
+at Assert.That(entries[0].Sha256).IsEqualTo(await Sha256Async(file, ct)).Because("tests/Ghcp.CodecTests/Fixtures/CopilotResponsesWire/basic.oracle.json")
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to "f37f714b8ca74593e06ebaaeb331a3256dd77fb8feaa5fe17d8baa7fb2d4d968", because tests/Ghcp.CodecTests/Fixtures/CopilotResponsesWire/basic.oracle.json
+  but received "567290641fe68e3d9be421fa8910463c0ec73c51e15deef183683a25d9bc4428"
+  
+  at Assert.That(entries[0].Sha256).IsEqualTo(await Sha256Async(file, ct)).Because("tests/Ghcp.CodecTests/Fixtures/CopilotResponsesWire/basic.oracle.json")
+    at Ghcp.CodecTests.ResponsesOracleProvenanceTests.OracleAndExpectedInventoryIsCoveredByManifests(CancellationToken ct) in Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\ResponsesOracleProvenanceTests.cs:65
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed EveryFixtureFileIsNamedInExactlyOneManifestWithMatchingSha256 (56ms)
+  [Test Failure] AssertionException: Expected to be equal to "f37f714b8ca74593e06ebaaeb331a3256dd77fb8feaa5fe17d8baa7fb2d4d968", because tests/Ghcp.CodecTests/Fixtures/CopilotResponsesWire/basic.oracle.json generate-request-fixtures.out.txt
+but received "567290641fe68e3d9be421fa8910463c0ec73c51e15deef183683a25d9bc4428"
+
+at Assert.That(entries[0].Sha256).IsEqualTo(expectedHash).Because("tests/Ghcp.CodecTests/Fixtures/CopilotResponsesWire/basic.oracle.json generate-request-fixtures.out.txt")
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to "f37f714b8ca74593e06ebaaeb331a3256dd77fb8feaa5fe17d8baa7fb2d4d968", because tests/Ghcp.CodecTests/Fixtures/CopilotResponsesWire/basic.oracle.json generate-request-fixtures.out.txt
+  but received "567290641fe68e3d9be421fa8910463c0ec73c51e15deef183683a25d9bc4428"
+  
+  at Assert.That(entries[0].Sha256).IsEqualTo(expectedHash).Because("tests/Ghcp.CodecTests/Fixtures/CopilotResponsesWire/basic.oracle.json generate-request-fixtures.out.txt")
+    at Ghcp.CodecTests.ResponsesOracleProvenanceTests.EveryFixtureFileIsNamedInExactlyOneManifestWithMatchingSha256(CancellationToken ct) in Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\ResponsesOracleProvenanceTests.cs:32
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) failed with 2 error(s) [+1/x2/?0] (828ms)
+Exit code: 2
+
+  In process file artifacts produced:
+    - Q:\repos\ghcp-wt\g0008\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
+
+Test run summary: Failed!
+  total: 3
+  failed: 2
+  succeeded: 1
+  skipped: 0
+  duration: 1s 129ms
+Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes

@@ -1,0 +1,8 @@
+{
+  "status": 404,
+  "contentType": "application/json",
+  "headers": {
+    "retry-after": "3"
+  },
+  "body": "{\"error\":{\"message\":\"not found\",\"type\":\"invalid_request_error\",\"code\":\"not_found\"}}"
+}

@@ -15,6 +15,7 @@ public sealed class JsonRewriteNode
         Source = source;
         Start = start;
         End = end;
+        OriginalIndex = -1;
     }
 
     public JsonRewriteNodeKind Kind { get; }
@@ -26,6 +27,8 @@ public sealed class JsonRewriteNode
     internal int End { get; }
 
     internal bool Modified { get; set; }
+
+    internal int OriginalIndex { get; set; }
 
     internal List<JsonRewriteProperty>? Properties { get; set; }
 
@@ -63,12 +66,26 @@ public sealed class JsonRewriteNode
             Properties = [.. properties],
         };
 
-    internal static JsonRewriteNode NewArray(IReadOnlyList<JsonRewriteNode> elements) =>
-        new(JsonRewriteNodeKind.Array, default, 0, 0)
+    internal static JsonRewriteNode NewArray(IReadOnlyList<JsonRewriteNode> elements)
+    {
+        var copy = new List<JsonRewriteNode>(elements.Count);
+        for (int index = 0; index < elements.Count; index++)
+        {
+            JsonRewriteNode element = elements[index];
+            if (element.OriginalIndex < 0)
+            {
+                element.OriginalIndex = index;
+            }
+
+            copy.Add(element);
+        }
+
+        return new JsonRewriteNode(JsonRewriteNodeKind.Array, default, 0, 0)
         {
             Modified = true,
-            Elements = [.. elements],
+            Elements = copy,
         };
+    }
 
     public static JsonRewriteNode NewRaw(string json)
     {
@@ -85,8 +102,9 @@ public sealed class JsonRewriteNode
             return null;
         }
 
-        foreach (JsonRewriteProperty property in Properties)
+        for (int index = Properties.Count - 1; index >= 0; index--)
         {
+            JsonRewriteProperty property = Properties[index];
             if (string.Equals(property.Name, name, StringComparison.Ordinal))
             {
                 return property.Value;
@@ -103,8 +121,9 @@ public sealed class JsonRewriteNode
             return null;
         }
 
-        foreach (JsonRewriteProperty property in Properties)
+        for (int index = Properties.Count - 1; index >= 0; index--)
         {
+            JsonRewriteProperty property = Properties[index];
             if (string.Equals(property.Name, name, StringComparison.Ordinal))
             {
                 return property;

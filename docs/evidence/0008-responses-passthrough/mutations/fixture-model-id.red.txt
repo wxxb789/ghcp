@@ -1,0 +1,33 @@
+commit: 0f7ae23499a6d5b0850d44c5408bcd87ad3202fb
+command: dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release -p:RestoreLockedMode=true -- --treenode-filter "/*/Ghcp.CodecTests/ResponsesFixtureModelIdTests/*" --output detailed --show-test-results all
+mutation: tests/Ghcp.CodecTests/Fixtures/CopilotResponsesWire/basic.oracle.json:2
+-   "model": "gpt-4.1",
++   "model": "gpt-5",
+Running tests from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed PlantedViolationsFireAndCleanValuesPass (29ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+failed NoFixtureJsonStringOrPropertyNameViolatesModelIdRule (629ms)
+  [Test Failure] AssertionException: Expected to be 0, because tests/Ghcp.CodecTests/Fixtures/CopilotResponsesWire/basic.oracle.json: string gpt-5
+but found 1
+
+at Assert.That(failures.Count).IsEqualTo(0).Because("tests/Ghcp.CodecTests/Fixtures/CopilotResponsesWire/basic.oracle.json: string gpt-5")
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be 0, because tests/Ghcp.CodecTests/Fixtures/CopilotResponsesWire/basic.oracle.json: string gpt-5
+  but found 1
+  
+  at Assert.That(failures.Count).IsEqualTo(0).Because("tests/Ghcp.CodecTests/Fixtures/CopilotResponsesWire/basic.oracle.json: string gpt-5")
+    at Ghcp.CodecTests.ResponsesFixtureModelIdTests.NoFixtureJsonStringOrPropertyNameViolatesModelIdRule(CancellationToken ct) in Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\ResponsesFixtureModelIdTests.cs:62
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) failed with 1 error(s) [+1/x1/?0] (2s 036ms)
+Exit code: 2
+
+  In process file artifacts produced:
+    - Q:\repos\ghcp-wt\g0008\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
+
+Test run summary: Failed!
+  total: 2
+  failed: 1
+  succeeded: 1
+  skipped: 0
+  duration: 2s 736ms
+Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes

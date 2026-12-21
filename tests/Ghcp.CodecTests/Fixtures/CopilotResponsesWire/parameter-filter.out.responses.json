@@ -1,0 +1,10 @@
+{
+  "model": "reasoner-a",
+  "input": [
+    {
+      "role": "user",
+      "content": "hi"
+    }
+  ],
+  "store": false
+}

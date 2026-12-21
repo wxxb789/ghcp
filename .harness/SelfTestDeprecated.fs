@@ -34,6 +34,7 @@ module SelfTestDeprecated =
 
     let private chatRulePath = "tests/Ghcp.CodecTests/Fixtures/CopilotChatWire/case.out.chat.json"
     let private messagesRulePath = "tests/Ghcp.CodecTests/Fixtures/CopilotMessagesWire/case.out.messages.json"
+    let private responsesRulePath = "tests/Ghcp.CodecTests/Fixtures/CopilotResponsesWire/case.out.responses.json"
     let private maxTokensMessage =
         "max_tokens is on the chat deprecated-field list (chat-max-tokens); action upgrade -> max_completion_tokens"
 
@@ -408,6 +409,8 @@ module SelfTestDeprecated =
                   "/v2/chat%2Fcompletions", None
                   "/v2/chat\\completions", None
                   "//v2/responses?redirect=/models", Some "responses"
+                  "/responses/input_tokens?unused=1", Some "responses"
+                  "/messages/input_tokens", None
                   "/v1/messages", Some "messages"
                   "/v1/Messages", None
                   "/v1/messages/", None
@@ -418,7 +421,9 @@ module SelfTestDeprecated =
                   "/v2#literal/responses", Some "responses" ]
 
             let records =
-                targets |> List.map (fun (path, _) -> sprintf """{"path":%s,"body":"{"}""" (JsonSerializer.Serialize path))
+                [ yield! targets |> List.map (fun (path, _) -> sprintf """{"path":%s,"body":"{"}""" (JsonSerializer.Serialize path))
+                  yield """{"path":"/responses/input_tokens","method":"GET","body":""}"""
+                  yield """{"path":"/responses/responses","method":"DELETE","body":""}""" ]
 
             // Check that a blank physical line still contributes to finding line numbers.
             File.WriteAllText(Path.Combine(tree, "requests-1.jsonl"), "\r\n" + String.concat "\r\n" records)
@@ -486,6 +491,12 @@ module SelfTestDeprecated =
                       Message = "the per-wire deprecated-field list is missing, so no field was checked" } ])
           yield check "fail-bench-scenario"
               (fixtureCheck root "fail-bench-scenario" 1 [ listed "bench/scenarios/s9/upstream.chat.json" 0 maxTokensMessage ])
+          yield check "fail-fixture-responses"
+               (fixtureCheck root "fail-fixture-responses" 1
+                   [ listed responsesRulePath 0 "reasoning.generate_summary is on the responses deprecated-field list (responses-generate-summary); action upgrade -> reasoning.summary"
+                     listed responsesRulePath 0 "prompt_cache_retention is on the responses deprecated-field list (responses-prompt-cache-retention); action drop+count -> lossy_field_ignored:prompt_cache_retention"
+                     listed responsesRulePath 0 "prompt is on the responses deprecated-field list (responses-prompt); action 400"
+                     listed responsesRulePath 0 "tools[0].connector_id is on the responses deprecated-field list (responses-mcp-connector-id); action 400" ])
           yield check "fail-file-invalid"
               (fixtureCheck root "fail-file-invalid" 1 [ fileInvalid "expected-upstream file is not a JSON document" ])
           yield check "fail-capture-mixed"

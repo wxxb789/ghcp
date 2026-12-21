@@ -1,0 +1,69 @@
+commit: 3264e855f6def132d7c558e5f138c6cc94ff8d99
+command: dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release -p:RestoreLockedMode=true -- --treenode-filter "/*/Ghcp.CodecTests/ResponsesResourceQueryTests/*" --output detailed --show-test-results all
+mutation: src/Ghcp/Features/ResponsesResources/ResponsesResourceQuery.cs:145
+-             if (orderRaw != "asc" && orderRaw != "desc")
++             if (orderRaw != "asc")
+Running tests from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RetrieveUnknownParamsDropAndFirstDuplicateScalarWins (48ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RetrieveStartingAfterRejectsNegativeFractionAndText (38ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RetrieveStartingAfterUsesJsNumberRules (37ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed QueryStringLeadingQuestionMarkAndEmptyValues (37ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RetrieveValidationOrderStartingAfterThenObfuscationThenStream (38ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed EncodeComponentMatchesJsEncodeUriComponent (37ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed DecodeComponentHandlesPlusAndPercentBytes (37ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed FormEncodeMatchesUrlSearchParams (37ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed InputItemsEmptyAfterAndIncludePreservedInOutput (37ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed InputItemsLimitRejectsOutOfRangeAndNonInteger (37ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed InputItemsLimitBoundsAreAccepted (37ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RetrieveBooleanFlagsValidateAndStreamTrueHasCode (39ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RetrieveIncludeSplitsTrimsDropsEmptyAndRebuildsInOrder (37ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+failed InputItemsRebuildsIncludeAfterLimitOrder (61ms)
+  [Test Failure] AssertionException: Expected to be null
+but found ProxyError { Kind = InvalidRequest, HttpStatus = 400, Message = Query parameter order must be "asc" or "desc"., Param = order, Code = , RetryAfter =  }
+
+at Assert.That(query.Error).IsNull()
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be null
+  but found ProxyError { Kind = InvalidRequest, HttpStatus = 400, Message = Query parameter order must be "asc" or "desc"., Param = order, Code = , RetryAfter =  }
+  
+  at Assert.That(query.Error).IsNull()
+    at Ghcp.CodecTests.ResponsesResourceQueryTests.InputItemsRebuildsIncludeAfterLimitOrder(CancellationToken ct) in Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\ResponsesResourceQueryTests.cs:111
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed InputItemsOrderAcceptsOnlyAscOrDesc (60ms)
+  [Test Failure] AssertionException: Expected to be null
+but found ProxyError { Kind = InvalidRequest, HttpStatus = 400, Message = Query parameter order must be "asc" or "desc"., Param = order, Code = , RetryAfter =  }
+
+at Assert.That(ResponsesResourceQuery.ParseInputItems("order=desc").Error).IsNull()
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be null
+  but found ProxyError { Kind = InvalidRequest, HttpStatus = 400, Message = Query parameter order must be "asc" or "desc"., Param = order, Code = , RetryAfter =  }
+  
+  at Assert.That(ResponsesResourceQuery.ParseInputItems("order=desc").Error).IsNull()
+    at Ghcp.CodecTests.ResponsesResourceQueryTests.InputItemsOrderAcceptsOnlyAscOrDesc(CancellationToken ct) in Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\ResponsesResourceQueryTests.cs:147
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) failed with 2 error(s) [+13/x2/?0] (919ms)
+Exit code: 2
+
+  In process file artifacts produced:
+    - Q:\repos\ghcp-wt\g0008\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
+
+Test run summary: Failed!
+  total: 15
+  failed: 2
+  succeeded: 13
+  skipped: 0
+  duration: 1s 223ms
+Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes

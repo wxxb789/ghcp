@@ -1,3 +1,5 @@
+using Ghcp.Kernel.Wire;
+
 namespace Ghcp.Features.GenerativePipeline;
 
 /// <summary>The passthrough-patched result handed to the caller: rewritten request, upstream headers and effects.</summary>
@@ -22,4 +24,6 @@ public sealed class PatchOutcome
     public IReadOnlyList<string> Effects { get; }
 
     public PassthroughDecision Decision { get; }
+
+    public PatchTerminal Terminal { get; init; }
 }

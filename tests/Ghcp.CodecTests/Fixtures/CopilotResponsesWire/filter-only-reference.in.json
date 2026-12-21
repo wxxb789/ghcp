@@ -1,0 +1,9 @@
+{
+  "model": "gpt-4.1",
+  "input": [
+    {
+      "type": "item_reference",
+      "id": "msg_1"
+    }
+  ]
+}

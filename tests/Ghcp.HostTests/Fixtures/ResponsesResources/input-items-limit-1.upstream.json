@@ -1,0 +1,7 @@
+{
+  "mode": "response",
+  "status": 200,
+  "contentType": "application/json",
+  "headers": {},
+  "body": "{\"object\":\"list\",\"data\":[],\"first_id\":null,\"last_id\":null,\"has_more\":false}"
+}

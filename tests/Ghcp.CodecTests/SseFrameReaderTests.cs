@@ -168,6 +168,28 @@ public sealed class SseFrameReaderTests
         await Assert.That(frames[1].Data).IsEqualTo("next");
     }
 
+    [Test]
+    public async Task FetchEventStreamModeSkipsNewlineAfterEmptyDataLine(CancellationToken ct)
+    {
+        byte[] payload = "data:\ndata: [DONE]\n\n"u8.ToArray();
+
+        using var fetchReader = new SseFrameReader(SseFieldRule.FetchEventStream);
+        var fetchSequence = new SequenceReader<byte>(new ReadOnlySequence<byte>(payload));
+        bool fetchDispatched = fetchReader.TryRead(ref fetchSequence, out SseFrame fetchFrame, isFinalBlock: true);
+        string fetchData = Encoding.UTF8.GetString(fetchFrame.Data.Span);
+
+        using var specReader = new SseFrameReader(SseFieldRule.Spec);
+        var specSequence = new SequenceReader<byte>(new ReadOnlySequence<byte>(payload));
+        bool specDispatched = specReader.TryRead(ref specSequence, out SseFrame specFrame, isFinalBlock: true);
+        string specData = Encoding.UTF8.GetString(specFrame.Data.Span);
+
+        await Assert.That(fetchDispatched).IsTrue();
+        await Assert.That(fetchData).IsEqualTo("[DONE]");
+        await Assert.That(specDispatched).IsTrue();
+        await Assert.That(specData).IsEqualTo("\n[DONE]");
+        await Assert.That(ct.IsCancellationRequested).IsFalse();
+    }
+
     private static async Task AssertFixtureAsync(string name, int chunkSize, int segmentSize = int.MaxValue)
     {
         byte[] payload = await File.ReadAllBytesAsync(Path.Combine(FixtureDirectory, name + ".sse"));

@@ -1,0 +1,45 @@
+commit: 3264e855f6def132d7c558e5f138c6cc94ff8d99
+command: dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release -p:RestoreLockedMode=true -- --treenode-filter "/*/Ghcp.CodecTests/ResponsesTerminalObserverTests/*" --output detailed --show-test-results all
+mutation: src/Ghcp/Features/CopilotResponsesWire/ResponsesTerminalObserver.cs:66
+-             ? PatchTerminal.ResponseFailed
++             ? PatchTerminal.None
+Running tests from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed EofWithoutTerminalReturnsStreamEofUnlessClientAborted (34ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed TerminalEventWithoutResponseObjectIsIgnored (34ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed CompletedAndIncompleteTerminalEventsReturnNone (34ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed FalsyErrorValuesDoNotFail (34ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed FailedStatusOrTruthyErrorReturnsResponseFailed (34ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed FailedTerminalStillWinsWhenClientAbortsLater (34ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed FailedEventWithoutStatusOrErrorIsNotAFailure (34ms)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+failed NonStreamObservationDetectsFailedStatusAndTruthyError (55ms)
+  [Test Failure] AssertionException: Expected to be equal to ResponseFailed
+but received None
+
+at Assert.That(ResponsesTerminalObserver.ObserveNonStream(Parse("""{"id":"r","status":"failed"}"""))).IsEqualTo(PatchTerminal.ResponseFailed)
+  from Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to ResponseFailed
+  but received None
+  
+  at Assert.That(ResponsesTerminalObserver.ObserveNonStream(Parse("""{"id":"r","status":"failed"}"""))).IsEqualTo(PatchTerminal.ResponseFailed)
+    at Ghcp.CodecTests.ResponsesTerminalObserverTests.NonStreamObservationDetectsFailedStatusAndTruthyError(CancellationToken ct) in Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\ResponsesTerminalObserverTests.cs:104
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+Q:\repos\ghcp-wt\g0008\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) failed with 1 error(s) [+7/x1/?0] (875ms)
+Exit code: 2
+
+  In process file artifacts produced:
+    - Q:\repos\ghcp-wt\g0008\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
+
+Test run summary: Failed!
+  total: 8
+  failed: 1
+  succeeded: 7
+  skipped: 0
+  duration: 1s 155ms
+Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes

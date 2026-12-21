@@ -1,0 +1,6 @@
+{
+  "method": "GET",
+  "path": "/responses/resp_1?starting_after=-1",
+  "headers": {},
+  "body": null
+}

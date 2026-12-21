@@ -6,14 +6,28 @@ namespace Ghcp.Kernel.JsonRewrite;
 /// </summary>
 internal static class JsonRewritePredicates
 {
-    // Predicates whose scan result is recorded in RequestFacts.MarkPath/MarkArrayElementRemoved.
-    // Starts empty: a member joins it in the PR that adds its MarkPath caller.
-    private static readonly HashSet<JsonPatchPredicate> FactsMarked = [];
+    // Predicates whose scan result is recorded in RequestFacts.MarkPath.
+    // A member joins it in the PR that adds its MarkPath caller.
+    private static readonly HashSet<JsonPatchPredicate> FactsMarked =
+    [
+        JsonPatchPredicate.ResponsesMarkerString,
+    ];
 
     public static bool IsFactsMarked(JsonPatchPredicate predicate) => FactsMarked.Contains(predicate);
 
     public static NotSupportedException Unsupported(JsonPatchPredicate predicate) =>
         new($"The patch predicate '{predicate}' has no implementation.");
+
+    public static bool EvaluateReplaceWhen(JsonPatchPredicate when, RequestFacts? facts, int originalIndex) =>
+        when switch
+        {
+            JsonPatchPredicate.None => true,
+            JsonPatchPredicate.ResponsesToolNeedsNormalization =>
+                facts?.ResponsesToolNormalization is { } marks
+                && (uint)originalIndex < (uint)marks.Length
+                && marks[originalIndex],
+            _ => throw Unsupported(when),
+        };
 
     public static bool ShouldRemoveProperty(
         JsonRewriteNode parent,
@@ -38,6 +52,8 @@ internal static class JsonRewritePredicates
                 return property.Value.IsNullOrFalsyStringOrDeveloper();
             case JsonPatchPredicate.SubagentMarkerEmptied:
                 return IsMarkerEmptiedSystemProperty(property.Value);
+            case JsonPatchPredicate.ResponsesMessagePhase:
+                return IsResponsesMessagePhaseProperty(parent, property);
             default:
                 if (IsFactsMarked(predicate))
                 {
@@ -72,7 +88,8 @@ internal static class JsonRewritePredicates
     public static bool EvaluateArrayPredicate(
         JsonPatchPredicate predicate,
         JsonRewriteNode element,
-        List<JsonPathSegment> path)
+        List<JsonPathSegment> path,
+        JsonRewriteNode? parent = null)
     {
         if (predicate == JsonPatchPredicate.MessagesPlaceholderThinking)
         {
@@ -90,6 +107,22 @@ internal static class JsonRewritePredicates
         }
 
         string arrayName = path[^1].Property!;
+        if (string.Equals(arrayName, "input", StringComparison.Ordinal))
+        {
+            return IsResponsesMarkerEmptiedItem(element);
+        }
+
+        if (string.Equals(arrayName, "content", StringComparison.Ordinal) && IsInsideInputPath(path))
+        {
+            if (parent is not null
+                && (parent.Kind != JsonRewriteNodeKind.ObjectValue || GetString(parent, "type") != "message"))
+            {
+                return false;
+            }
+
+            return IsEmptyResponsesTextPart(element);
+        }
+
         if (string.Equals(arrayName, "content", StringComparison.Ordinal)
             || string.Equals(arrayName, "system", StringComparison.Ordinal))
         {
@@ -103,6 +136,142 @@ internal static class JsonRewritePredicates
 
         return false;
     }
+
+    public static bool IsResponsesMessagePhaseProperty(JsonRewriteNode parent, JsonRewriteProperty property)
+    {
+        if (!string.Equals(property.Name, "phase", StringComparison.Ordinal)
+            || parent.Kind != JsonRewriteNodeKind.ObjectValue)
+        {
+            return false;
+        }
+
+        JsonRewriteNode? type = parent.FindProperty("type");
+        if (type is null)
+        {
+            return true;
+        }
+
+        return type.Kind == JsonRewriteNodeKind.StringValue
+            && type.TryGetString(out string? text)
+            && string.Equals(text, "message", StringComparison.Ordinal);
+    }
+
+    public static bool IsResponsesMarkerEmptiedItem(JsonRewriteNode item)
+    {
+        if (item.Kind != JsonRewriteNodeKind.ObjectValue || !IsResponsesMessageItem(item))
+        {
+            return false;
+        }
+
+        JsonRewriteNode? content = item.FindProperty("content");
+        if (content is null)
+        {
+            return false;
+        }
+
+        return content.Kind switch
+        {
+            JsonRewriteNodeKind.StringValue => content.TryGetString(out string? text) && string.IsNullOrEmpty(text),
+            JsonRewriteNodeKind.Array => IsResponsesEmptiedContentArray(content),
+            _ => false,
+        };
+    }
+
+    public static bool IsEmptyResponsesTextPart(JsonRewriteNode part)
+    {
+        if (part.Kind != JsonRewriteNodeKind.ObjectValue)
+        {
+            return false;
+        }
+
+        JsonRewriteNode? type = part.FindProperty("type");
+        if (type is null
+            || !type.TryGetString(out string? typeText)
+            || (typeText is not ("input_text" or "output_text")))
+        {
+            return false;
+        }
+
+        JsonRewriteNode? text = part.FindProperty("text");
+        return text is not null
+            && text.Kind == JsonRewriteNodeKind.StringValue
+            && text.TryGetString(out string? value)
+            && string.IsNullOrEmpty(value);
+    }
+
+    public static HashSet<string> CollectResponsesFunctionCallIds(IEnumerable<JsonRewriteNode> items)
+    {
+        var callIds = new HashSet<string>(StringComparer.Ordinal);
+        foreach (JsonRewriteNode item in items)
+        {
+            if (item.Kind != JsonRewriteNodeKind.ObjectValue)
+            {
+                continue;
+            }
+
+            if (GetString(item, "type") == "function_call" && GetString(item, "call_id") is { } callId)
+            {
+                callIds.Add(callId);
+            }
+        }
+
+        return callIds;
+    }
+
+    public static bool IsUnresolvableResponsesItem(JsonRewriteNode item, HashSet<string> callIds)
+    {
+        if (item.Kind != JsonRewriteNodeKind.ObjectValue)
+        {
+            return false;
+        }
+
+        string? type = GetString(item, "type");
+        if (type == "item_reference")
+        {
+            return true;
+        }
+
+        return type == "function_call_output"
+            && GetString(item, "call_id") is { } callId
+            && !callIds.Contains(callId);
+    }
+
+    private static bool IsResponsesMessageItem(JsonRewriteNode item) =>
+        GetString(item, "type") == "message";
+
+    private static bool IsResponsesEmptiedContentArray(JsonRewriteNode content)
+    {
+        if (content.Elements!.Count == 0)
+        {
+            return true;
+        }
+
+        foreach (JsonRewriteNode part in content.Elements!)
+        {
+            if (!IsEmptyResponsesTextPart(part))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private static bool IsInsideInputPath(List<JsonPathSegment> path)
+    {
+        return path.Count >= 3
+            && !path[^3].IsArray
+            && string.Equals(path[^3].Property, "input", StringComparison.Ordinal)
+            && path[^2].IsArray
+            && !path[^1].IsArray
+            && string.Equals(path[^1].Property, "content", StringComparison.Ordinal);
+    }
+
+    private static string? GetString(JsonRewriteNode node, string property) =>
+        node.FindProperty(property) is { Kind: JsonRewriteNodeKind.StringValue } value
+        && value.TryGetString(out string? text)
+            ? text
+            : null;
 
     public static bool CurrentSpellingPresent(JsonRewriteNode parent, string propertyName)
     {

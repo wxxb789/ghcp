@@ -1,0 +1,12 @@
+{
+  "model": "reasoner-a",
+  "input": [
+    {
+      "role": "user",
+      "content": "hi"
+    }
+  ],
+  "reasoning": {
+    "effort": "xhigh"
+  }
+}

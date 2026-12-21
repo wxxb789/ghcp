@@ -1,0 +1,1 @@
+{"error":{"message":"Invalid request payload","type":"invalid_request_error","param":"openai.responses","details":[{"path":["previous_response_id"],"message":"previous_response_id cannot be used together with conversation","code":"custom"}]}}

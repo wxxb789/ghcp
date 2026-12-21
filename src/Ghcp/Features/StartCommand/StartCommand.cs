@@ -256,6 +256,7 @@ public static class StartCommand
             AccountType = options.AccountType.Value,
             EditorVersion = editorVersion,
             ModelFallback = options.ModelFallback,
+            UseFunctionApplyPatch = options.File.EffectiveUseFunctionApplyPatch,
             ShowToken = requested.ShowToken,
             Verbose = options.Verbose.Value,
             UpstreamProxy = proxy,

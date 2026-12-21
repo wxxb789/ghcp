@@ -12,6 +12,9 @@ public enum JsonPatchPredicate
     MessagesPlaceholderThinking,
     ResponsesUnresolvableItem,
     ResponsesBeforeLatestCompaction,
+    ResponsesMessagePhase,
     MessagesUserTextCitations,
     MessagesCacheControlExtraKeys,
+    ResponsesMarkerString,
+    ResponsesToolNeedsNormalization,
 }

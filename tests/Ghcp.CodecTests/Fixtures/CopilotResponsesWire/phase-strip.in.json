@@ -1,0 +1,23 @@
+{
+  "model": "gpt-4.1",
+  "input": [
+    {
+      "type": "message",
+      "role": "user",
+      "content": "a",
+      "phase": "commentary"
+    },
+    {
+      "role": "user",
+      "content": "untyped",
+      "phase": "final_answer"
+    },
+    {
+      "type": "function_call",
+      "call_id": "c",
+      "name": "f",
+      "arguments": "{}",
+      "phase": "commentary"
+    }
+  ]
+}

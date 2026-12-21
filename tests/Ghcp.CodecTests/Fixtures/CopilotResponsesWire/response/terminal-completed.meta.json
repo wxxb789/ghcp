@@ -1,0 +1,22 @@
+{
+  "requestStream": true,
+  "upstreamKind": "sse",
+  "upstreamStatus": 200,
+  "upstreamContentType": "text/event-stream",
+  "oracleKind": "sse",
+  "clientKind": "sse",
+  "clientStatus": 200,
+  "expectedContentType": "text/event-stream",
+  "expectedTerminal": "none",
+  "observedTerminal": "none",
+  "oracleContentType": "text/event-stream",
+  "canonicalEventsOnly": false,
+  "sources": [
+    "src/routes/responses/strategy.ts:20-114",
+    "src/routes/responses/handler.ts:137-163",
+    "src/lib/execution-strategy.ts:84-144",
+    "src/lib/sse-adapter.ts",
+    "node_modules/elysia/dist/utils.mjs:538-556"
+  ],
+  "deltas": []
+}

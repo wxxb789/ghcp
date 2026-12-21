@@ -4,7 +4,7 @@ using System.Text.Json;
 
 namespace Ghcp.MockUpstream;
 
-public static class MockEndpointMap
+public static partial class MockEndpointMap
 {
     public const string TokenPath = "/copilot_internal/v2/token";
 
@@ -17,6 +17,10 @@ public static class MockEndpointMap
     public const string ChatPath = "/chat/completions";
 
     public const string MessagesPath = "/v1/messages";
+
+    public const string ResponsesPath = "/responses";
+
+    public const string ResponsesInputTokensPath = "/responses/input_tokens";
 
     public const string ModelsPath = "/models";
 
@@ -47,6 +51,8 @@ public static class MockEndpointMap
               {"id":"claude-sonnet-5","name":"Claude Sonnet 5","supported_endpoints":["/chat/completions"]},
               {"id":"claude-sonnet-4.5","vendor":null,"name":"Claude Sonnet 4.5","supported_endpoints":["/v1/messages"],"capabilities":{"supports":{"structured_outputs":true}}},
               {"id":"claude-haiku-4.5","vendor":"Anthropic","name":"Claude Haiku 4.5","supported_endpoints":["/chat/completions","/v1/messages"],"capabilities":{"limits":{"max_output_tokens":32000}}}
+              ,{"id":"gpt-4.1","vendor":"OpenAI","name":"GPT-4.1","supported_endpoints":["/responses"],"capabilities":{"supports":{"tool_calls":true,"reasoning_effort":["low","medium","high"]},"limits":{"max_output_tokens":32000}}}
+              ,{"id":"grok-4.5","vendor":"xAI","name":"Grok 4.5","supported_endpoints":["/responses"],"capabilities":{"supports":{"tool_calls":true,"reasoning_effort":["low","medium","high"]},"limits":{"max_output_tokens":32000}}}
             ]}
             """);
 
@@ -75,6 +81,11 @@ public static class MockEndpointMap
         app.MapGet(UserPath, HandleUserAsync);
         app.MapPost(ChatPath, HandleChatAsync);
         app.MapPost(MessagesPath, HandleMessagesAsync);
+        app.MapPost(ResponsesPath, HandleResponsesAsync);
+        app.MapPost(ResponsesInputTokensPath, HandleResponsesInputTokensAsync);
+        app.MapGet("/responses/{id}/input_items", HandleResponsesInputItemsAsync);
+        app.MapGet("/responses/{id}", HandleResponsesRetrieveAsync);
+        app.MapDelete("/responses/{id}", HandleResponsesDeleteAsync);
         app.MapGet(ModelsPath, HandleModelsAsync);
         app.MapGet(UsagePath, HandleUsageAsync);
         app.MapGet(EditorVersionPath, HandleEditorVersionAsync);

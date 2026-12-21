@@ -1,0 +1,12 @@
+{
+  "mode": "response",
+  "status": 200,
+  "contentType": "application/json",
+  "headers": {
+    "x-github-request-id": "github-req-2xx",
+    "x-ratelimit-remaining": "7",
+    "x-request-id": "upstream-req-2xx",
+    "retry-after": "4"
+  },
+  "body": "{\"id\":\"resp_1\",\"object\":\"response\",\"status\":\"completed\",\"output\":[]}"
+}

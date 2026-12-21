@@ -1,0 +1,9 @@
+event: response.output_item.done
+data: {"type":"response.output_item.done","output_index":2,"item":{"id":"item_X","type":"message"}}
+
+event: response.output_item.done
+data: {"type":"response.output_item.done","output_index":2,"item":{"id":"item_X","type":"message"}}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":2,"item_id":"item_X","delta":"z"}
+

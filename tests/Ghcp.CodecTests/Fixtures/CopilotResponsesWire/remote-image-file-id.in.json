@@ -1,0 +1,16 @@
+{
+  "model": "gpt-4.1",
+  "input": [
+    {
+      "type": "message",
+      "role": "user",
+      "content": [
+        {
+          "type": "input_image",
+          "image_url": null,
+          "file_id": "file_1"
+        }
+      ]
+    }
+  ]
+}

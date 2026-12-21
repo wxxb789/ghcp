@@ -63,7 +63,34 @@
         "reference": "Deprecated. Use `prompt_cache_options.ttl` instead."
       }
     ],
-    "responses": [],
+    "responses": [
+      {
+        "id": "responses-generate-summary",
+        "path": "reasoning.generate_summary",
+        "action": "upgrade",
+        "mapping": "reasoning.summary",
+        "reference": "Owner decision Q2 (2026-12-18); canonical-ir.md section 4"
+      },
+      {
+        "id": "responses-prompt-cache-retention",
+        "path": "prompt_cache_retention",
+        "action": "drop+count",
+        "mapping": "lossy_field_ignored:prompt_cache_retention",
+        "reference": "OpenAI Responses create reference (2026-12-18): Use `prompt_cache_options.ttl` instead."
+      },
+      {
+        "id": "responses-prompt",
+        "path": "prompt",
+        "action": "400",
+        "reference": "OpenAI Responses create reference (2026-12-18): saved prompts shut down 2026-11-30"
+      },
+      {
+        "id": "responses-mcp-connector-id",
+        "path": "tools[*].connector_id",
+        "action": "400",
+        "reference": "OpenAI Responses create reference (2026-12-18): deprecated for models released after September 1, 2026"
+      }
+    ],
     "messages": [
       {
         "id": "messages-output-format",

@@ -17,7 +17,7 @@ public static class UnknownRouteEndpoint
 
     public static Task HandleAsync(HttpContext context) => WriteNotFoundAsync(context);
 
-    public static async Task WriteNotFoundAsync(HttpContext context)
+    public static async Task WriteNotFoundAsync(HttpContext context, string? dialectPath = null)
     {
         if (context.Response.HasStarted)
         {
@@ -25,8 +25,9 @@ public static class UnknownRouteEndpoint
         }
 
         var error = new ProxyError(ProxyErrorKind.NotFound, 404, NotFoundMessage);
+        string? path = dialectPath ?? context.Request.Path.Value;
         byte[] body;
-        if (ErrorDialect.ForPath(context.Request.Path) == ErrorDialectKind.Anthropic)
+        if (ErrorDialect.ForPath(path) == ErrorDialectKind.Anthropic)
         {
             body = AnthropicErrorEncoder.Encode(error);
         }

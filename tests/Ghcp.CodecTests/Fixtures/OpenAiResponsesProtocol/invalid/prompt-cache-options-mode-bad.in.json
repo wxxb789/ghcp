@@ -1,0 +1,7 @@
+{
+  "model": "gpt-4.1",
+  "input": "hi",
+  "prompt_cache_options": {
+    "mode": "auto"
+  }
+}
