@@ -14,6 +14,12 @@ public static class ChildProcessRunner
     /// <summary>Captured stdout cap (the probe parses one line; a status stream must not grow without bound).</summary>
     public const int MaximumStdoutBytes = 64 * 1024;
 
+    /// <summary>
+    /// Upper bound on waiting for the root to exit and the inherited pipes to drain after the synchronous
+    /// <see cref="Process.Kill(bool)"/> call returns. It does not bound the kill call itself.
+    /// </summary>
+    public static readonly TimeSpan KillGrace = TimeSpan.FromSeconds(2);
+
     internal static async Task<ExternalProcessResult> RunFromPathAsync(
         IPlatformEnvironment environment,
         TimeProvider timeProvider,
@@ -74,26 +80,50 @@ public static class ChildProcessRunner
 
         using var deadlineSource = new CancellationTokenSource(deadline, timeProvider);
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(deadlineSource.Token, cancellationToken);
+        using var cleanup = new CancellationTokenSource();
+        // Accessed streams belong to the caller of Process.StandardOutput/StandardError, not Process.Dispose.
+        using StreamReader stdout = process.StandardOutput;
+        using StreamReader stderr = process.StandardError;
 
         var standardOutput = new StringBuilder();
-        Task stdoutTask = ReadCappedAsync(process.StandardOutput, standardOutput, linked.Token);
-        Task stderrTask = DrainAsync(process.StandardError, linked.Token);
+        Task stdoutTask = ReadCappedAsync(stdout, standardOutput, cleanup.Token);
+        Task stderrTask = DrainAsync(stderr, cleanup.Token);
+        Task waitForExit = process.WaitForExitAsync(cleanup.Token);
+        Task finished = Task.WhenAll(waitForExit, stdoutTask, stderrTask);
         try
         {
-            await Task.WhenAll(
-                    process.WaitForExitAsync(linked.Token),
-                    stdoutTask,
-                    stderrTask)
-                .WaitAsync(linked.Token)
-                .ConfigureAwait(false);
+            await finished.WaitAsync(linked.Token).ConfigureAwait(false);
         }
         catch (OperationCanceledException)
         {
-            linked.Cancel();
-            KillTree(process);
-            if (!process.HasExited)
+            // The async exit notification can lag the OS, and the kill itself can change the exit state.
+            bool rootWasRunning = !process.HasExited;
+            try
             {
-                await process.WaitForExitAsync(CancellationToken.None).ConfigureAwait(false);
+                KillTree(process);
+                if (rootWasRunning)
+                {
+                    // Give the killed tree time to release its pipes, without waiting indefinitely for
+                    // a descendant that escaped the parent-PID walk.
+                    await finished.WaitAsync(KillGrace, timeProvider, CancellationToken.None).ConfigureAwait(false);
+                }
+            }
+            catch (TimeoutException)
+            {
+            }
+            finally
+            {
+                // Stop the exit watcher before disposing Process. A pipe read may still be blocked in
+                // the OS; dispose the readers without waiting for EOF. The drains handle cancellation
+                // and stream closure, and no further stdout is appended after the snapshot.
+                cleanup.Cancel();
+                try
+                {
+                    await waitForExit.ConfigureAwait(false);
+                }
+                catch (OperationCanceledException)
+                {
+                }
             }
 
             if (cancellationToken.IsCancellationRequested)
@@ -101,7 +131,10 @@ public static class ChildProcessRunner
                 throw;
             }
 
-            return new ExternalProcessResult(Snapshot(standardOutput), process.ExitCode, TimedOut: true);
+            return new ExternalProcessResult(
+                Snapshot(standardOutput),
+                process.HasExited ? process.ExitCode : -1,
+                TimedOut: true);
         }
 
         return new ExternalProcessResult(Snapshot(standardOutput), process.ExitCode, TimedOut: false);
@@ -179,6 +212,11 @@ public static class ChildProcessRunner
 
                 lock (builder)
                 {
+                    if (cancellationToken.IsCancellationRequested)
+                    {
+                        break;
+                    }
+
                     int available = MaximumStdoutBytes - builder.Length;
                     if (available > 0)
                     {
