@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "reconciliations": [
+    {
+      "rule": "R9.os-check-outside-platform",
+      "path": "src/Ghcp/Features/ChatCompletions/Probe.cs",
+      "line": 1,
+      "newLine": 7
+    }
+  ]
+}

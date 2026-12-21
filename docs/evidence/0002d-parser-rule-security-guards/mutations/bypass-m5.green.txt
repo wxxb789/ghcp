@@ -1,0 +1,5 @@
+commit: 9cacab7ab9b9284a463000d0a5aa49abc3bf7afe
+command: dotnet fsi build.fsx self-test --filter bypass.lockfile-guard/fail-nowarn-indirection
+restored: .harness/LockfileGuard.fs:317
+PASS bypass.lockfile-guard/fail-nowarn-indirection (LOCK.il-nowarn)
+SELF-TEST: PASS (1 cases)

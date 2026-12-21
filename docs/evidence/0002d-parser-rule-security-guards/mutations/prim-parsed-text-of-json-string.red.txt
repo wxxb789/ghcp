@@ -1,0 +1,7 @@
+commit: 9cacab7ab9b9284a463000d0a5aa49abc3bf7afe
+command: dotnet fsi build.fsx self-test --filter prim.of-json-string
+mutation: .harness/ParsedText.fs:174
+-         ParsedText(element.GetString() |> Option.ofObj |> Option.defaultValue "")
++         ParsedText ""
+FAIL prim.of-json-string (JSON string decodes the value; property producer preserves the name)
+SELF-TEST: FAIL

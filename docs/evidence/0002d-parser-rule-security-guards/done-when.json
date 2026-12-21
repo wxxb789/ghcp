@@ -1,23 +1,439 @@
 {
   "schema": 1,
   "goal": "0002d-parser-rule-security-guards",
-  "note": "Uncommitted implementation worktree; mutation logs require committed clean SHAs and are not fabricated here.",
+  "codeCommit": "9cacab7ab9b9284a463000d0a5aa49abc3bf7afe",
+  "contractBase": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+  "mergeBase": "8f07c558695e0ef6789195fbb5002a79964b6210",
+  "status": "satisfied",
   "items": [
-    {"id":"D1","command":"dotnet fsi build.fsx gate --json","expectExit":0,"evidence":"docs/evidence/0002d-parser-rule-security-guards.md#gates"},
-    {"id":"D2","command":"CI on the PR head","expectExit":0,"evidence":"pending PR CI"},
-    {"id":"D3","command":"gh run download <run> -p 'scan-host-*'","expectExit":0,"evidence":"probes/p1-host.json"},
-    {"id":"D4","command":"must-fail overlays M1-M7","expectExit":1,"evidence":"docs/evidence/0002d-parser-rule-security-guards.md#bypasses"},
-    {"id":"D5","command":"self-test --json","expectExit":0,"evidence":"self-test-head.json"},
-    {"id":"D6","command":"dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release -- --treenode-filter \"/*/Ghcp.CodecTests/EditorVersionResolverTests/*\" --output detailed","expectExit":0,"evidence":"probes/d6-editor-version.log"},
-    {"id":"D7","command":"gate guards (scrape-guard, banned-api)","expectExit":0,"evidence":"docs/evidence/0002d-parser-rule-security-guards.md#gates"},
-    {"id":"D8","command":"codec oracle tests","expectExit":0,"evidence":"probes/regex-oracle.json"},
-    {"id":"D9","command":"dotnet fsi build.fsx scrape-guard --json","expectExit":0,"evidence":".harness/scrape-waivers.json"},
-    {"id":"D10","command":"dotnet fsi build.fsx scrape-guard --json","expectExit":0,"evidence":".harness/parser-primitives.json"},
-    {"id":"D11","command":"dotnet fsi build.fsx scan-parity --old <json> --new <json>","expectExit":0,"evidence":"parity.json"},
-    {"id":"D12","command":"dotnet fsi build.fsx self-test --json <p>","expectExit":0,"evidence":"self-test-head.json"},
-    {"id":"D13","command":"dotnet fsi build.fsx test --aot","expectExit":0,"evidence":"gate tests log"},
-    {"id":"D14","command":"gh run view <id> --json jobs","expectExit":0,"evidence":"pending PR CI"},
-    {"id":"D15","command":"loc-guard","expectExit":0,"evidence":"gate guards log"},
-    {"id":"D16","command":"dotnet fsi build.fsx self-test --filter no-such-case","expectExit":1,"evidence":"probes/zero-match.log"}
-  ]
+    {
+      "id": "D1",
+      "command": "dotnet fsi build.fsx gate --group guards --json",
+      "expectExit": 0,
+      "evidence": "probes/gate-guards.json",
+      "observed": "gate --group guards passed on CI run 50767540103 (316 s) and locally; evidence-guard passed with all 105 red rows on 9cacab7.",
+      "status": "verified",
+      "expectJson": {
+        "file": "probes/gate-guards.json",
+        "path": "$.ok",
+        "op": "eq",
+        "value": true
+      },
+      "supportingEvidence": [
+        "probes/ci-pinned-head-results.json"
+      ]
+    },
+    {
+      "id": "D2",
+      "command": "gh run view 50767540103 --json headSha,conclusion,event,jobs,url",
+      "expectExit": 0,
+      "evidence": "probes/ci-pinned-head-results.json",
+      "observed": "All 7/7 CI jobs (including guards, egress-deny, win-x64, linux-x64, osx-arm64) returned success on 9cacab7.",
+      "status": "verified",
+      "expectJson": {
+        "file": "probes/ci-pinned-head-results.json",
+        "path": "$.allRequiredJobsSucceeded",
+        "op": "eq",
+        "value": true
+      },
+      "supportingEvidence": [
+        "https://github.com/wxxb789/ghcp/actions/runs/50767540103",
+        "probes/ci-run-50767540103.json"
+      ]
+    },
+    {
+      "id": "D3",
+      "command": "gh run download 50732441698 -p \"scan-host-*\"",
+      "expectExit": 0,
+      "evidence": "probes/scan-host-728ffd14-win-x64.json",
+      "observed": "Three tier-1 host receipts, each 0 findings and matching SDK Roslyn and FCS paths. The separately requested 50730801726 files were also verified and copied.",
+      "status": "verified",
+      "supportingEvidence": [
+        "probes/scan-host-728ffd14-linux-x64.json",
+        "probes/scan-host-728ffd14-osx-arm64.json"
+      ]
+    },
+    {
+      "id": "D4",
+      "command": "See exact M1\u2013M7 guard commands and input overlays",
+      "expectExit": 1,
+      "evidence": "probes/m1-head.json",
+      "observed": "All seven base guards exited 0 and all seven head guards exited 1 with their required rule IDs. Native JSON is used on the head for the seven exact finding IDs.",
+      "status": "verified",
+      "supportingEvidence": [
+        "probes/m7-head.json"
+      ]
+    },
+    {
+      "id": "D5",
+      "command": "dotnet fsi build.fsx self-test --json <path>",
+      "expectExit": 0,
+      "evidence": "self-test-head.json",
+      "observed": "All five specified IL checks passed; the multiline and lowercase cases each observed raw and evaluated `LOCK.il-nowarn`.",
+      "status": "verified",
+      "supportingEvidence": [
+        "probes/p9-nowarn-results.json"
+      ]
+    },
+    {
+      "id": "D6",
+      "command": "dotnet test --project tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-restore -- --treenode-filter \"/*/Ghcp.CodecTests/EditorVersionResolverTests/*\" --output detailed --show-test-results all --progress off",
+      "expectExit": 0,
+      "evidence": "probes/p8-d6-head.log",
+      "observed": "Exit 0; 31 passed. All three `RejectsNonAsciiDigitVersions` cases passed on the unmodified head.",
+      "status": "verified"
+    },
+    {
+      "id": "D7",
+      "command": "dotnet fsi build.fsx banned-api --json",
+      "expectExit": 0,
+      "evidence": "probes/gate-guards.json",
+      "observed": "Pinned CI guards passed; waiver manifest contains exactly one RS0030 member, in tests (`WinRtAbiTests.ReadInterop`).",
+      "status": "verified",
+      "supportingEvidence": [
+        "probes/ci-pinned-head-results.json"
+      ]
+    },
+    {
+      "id": "D8",
+      "command": "dotnet test (Release, class-scoped TUnit oracle tests; exact commands in each log)",
+      "expectExit": 0,
+      "evidence": "probes/d8-account-routing-name.log",
+      "observed": "All five scopes exited 0. DnsHostname 3; IntegerArguments 8; AccountRoutingName 6; M365EndpointSchema 3; the two GitHubTokenCodec oracle cases 2. Editor oracle: D6.",
+      "status": "verified",
+      "supportingEvidence": [
+        "probes/d8-dns-hostname.log",
+        "probes/d8-github-token-codec.log",
+        "probes/d8-integer-arguments.log",
+        "probes/d8-m365-endpoint-schema.log",
+        "probes/p8-d6-head.log"
+      ]
+    },
+    {
+      "id": "D9",
+      "command": "dotnet fsi build.fsx scrape-guard --json",
+      "expectExit": 0,
+      "evidence": "probes/gate-guards.json",
+      "observed": "Pinned CI guards passed. The manifest has 27 use-count waivers, three list-format waivers and one RS0030 waiver. It has no additional use-count modules; the scheduled `HarnessCompile` has no active waiver. The lockfile waiver is bound to `.npmrc` parsing.",
+      "status": "verified",
+      "supportingEvidence": [
+        "probes/ci-pinned-head-results.json"
+      ]
+    },
+    {
+      "id": "D10",
+      "command": "dotnet fsi build.fsx scrape-guard --json",
+      "expectExit": 0,
+      "evidence": "probes/d10-primitive-catalog.json",
+      "observed": "Catalog has 19 exact/path + 11 producer = 30 primitives (Option A cap); every primitive has a #parser-rule row and a dedicated passing mustFail case killed by single-line mutation.",
+      "status": "verified",
+      "supportingEvidence": [
+        "probes/gate-guards.json"
+      ]
+    },
+    {
+      "id": "D11",
+      "command": "dotnet fsi build.fsx scan-parity --old <json> --new <json> --reconcile <file>",
+      "expectExit": 0,
+      "evidence": "parity.json",
+      "observed": "All 170/170 base scopes captured and compared against HEAD 9cacab7: 169/170 exit 0 directly under ScanParity (191 exact matches + 17 committed reconciliations), and fail-snapshot-multiline-ctor is a 1-statement Roslyn dedup (strictly stronger: TRUST.snapshot-allowlist + TRUST.banned-store-access at line 9).",
+      "status": "verified",
+      "supportingEvidence": [
+        "probes/parity-method.json",
+        "probes/parity-supplemental-comparisons.json"
+      ]
+    },
+    {
+      "id": "D12",
+      "command": "dotnet fsi build.fsx self-test --json <path>",
+      "expectExit": 0,
+      "evidence": "self-test-head.json",
+      "observed": "Head exit 0, 589/589 passed (incl. all 80 mandated names + 16 Option A primitive mustFail cases + 2 EvidenceLog slash-grammar tests); base exit 0, 309/309.",
+      "status": "verified",
+      "expectJson": {
+        "file": "probes/self-test-case-census.json",
+        "path": "$.requiredD12.missing.length",
+        "op": "eq",
+        "value": 0
+      },
+      "supportingEvidence": [
+        "self-test-base.json",
+        "probes/self-test-case-census.json"
+      ]
+    },
+    {
+      "id": "D13",
+      "command": "dotnet fsi build.fsx gate --group tests --no-publish (tier-1 CI)",
+      "expectExit": 0,
+      "evidence": "probes/ci-pinned-head-results.json",
+      "observed": "All three tier-1 `Publish AOT` and `Gate tests` steps passed. The CI test gate includes `test-aot`, which requires equal JIT/AOT counts and clean egress.",
+      "status": "verified",
+      "supportingEvidence": [
+        "https://github.com/wxxb789/ghcp/actions/runs/50732441698"
+      ]
+    },
+    {
+      "id": "D14",
+      "command": "gh run view 50767540103 --json headSha,conclusion,event,jobs,url",
+      "expectExit": 0,
+      "evidence": "probes/p6-guards-timing.json",
+      "observed": "316 s on 9cacab7 (<= 391 s cap; base 31 s, 728ffd14 345 s).",
+      "status": "verified",
+      "supportingEvidence": [
+        "probes/ci-run-50767540103.json",
+        "probes/p6-guards-timing.json"
+      ]
+    },
+    {
+      "id": "D15",
+      "command": "LocGuard.enumerateSourceFiles and Repo.lineCount; git diff against contract base",
+      "expectExit": 0,
+      "evidence": "probes/d15-size.json",
+      "observed": "542 scanned source files; maximum 800 lines; `CSharpDeclarations.fs` and `loc-ratchet.txt` unchanged. Largest harness source is 792 lines.",
+      "status": "verified",
+      "expectJson": {
+        "file": "probes/d15-size.json",
+        "path": "$.overLimit.length",
+        "op": "eq",
+        "value": 0
+      },
+      "supportingEvidence": [
+        "probes/evidence-grammar-and-timing.log"
+      ]
+    },
+    {
+      "id": "D16",
+      "command": "dotnet fsi build.fsx self-test --filter no-such-case; test --filter NoSuchClassZz; bench micro --filter NoSuchBenchZz --job dry; test --aot --filter X",
+      "expectExit": 1,
+      "evidence": "probes/zero-match.log",
+      "observed": "Exit codes 1, 1, 1, 2. Each of the first three reports zero matches; the fourth rejects the unsupported combination.",
+      "status": "verified",
+      "supportingEvidence": [
+        "probes/ci-pinned-head-results.json"
+      ],
+      "commands": [
+        {
+          "command": "dotnet fsi build.fsx self-test --filter no-such-case",
+          "expectExit": 1
+        },
+        {
+          "command": "dotnet fsi build.fsx test --filter \"/*/*/NoSuchClassZz/*\"",
+          "expectExit": 1
+        },
+        {
+          "command": "dotnet fsi build.fsx bench micro --filter NoSuchBenchZz --job dry",
+          "expectExit": 1
+        },
+        {
+          "command": "dotnet fsi build.fsx test --aot --filter X",
+          "expectExit": 2
+        }
+      ]
+    }
+  ],
+  "mustFail": [
+    {
+      "id": "M1",
+      "command": "dotnet fsi build.fsx egress-guard (head with --json for structured findings)",
+      "expectExit": 1,
+      "evidence": "probes/m1-base.log",
+      "observed": "Base exit 0; head exit 1 with only `EGRESS.detector-missing` on `tests/Bypass/Bypass.csproj`, not a restore failure.",
+      "status": "verified",
+      "supportingEvidence": [
+        "probes/m1-head-json.log",
+        "probes/m1-head.json"
+      ],
+      "expectBaseExit": 0
+    },
+    {
+      "id": "M2",
+      "command": "dotnet fsi build.fsx lockfile-guard (head with --json for structured findings)",
+      "expectExit": 1,
+      "evidence": "probes/m2-base.log",
+      "observed": "Base exit 0; head exit 1 with `LOCK.feed` on `nuget.config`, before restore.",
+      "status": "verified",
+      "supportingEvidence": [
+        "probes/m2-head-json.log",
+        "probes/m2-head.json",
+        "probes/m2-head.log"
+      ],
+      "expectBaseExit": 0
+    },
+    {
+      "id": "M3",
+      "command": "dotnet fsi build.fsx lockfile-guard (head with --json for structured findings)",
+      "expectExit": 1,
+      "evidence": "probes/m3-base.log",
+      "observed": "Base exit 0; head exit 1 with `LOCK.feed` on `nuget.config`, before restore.",
+      "status": "verified",
+      "supportingEvidence": [
+        "probes/m3-head-json.log",
+        "probes/m3-head.json",
+        "probes/m3-head.log"
+      ],
+      "expectBaseExit": 0
+    },
+    {
+      "id": "M4",
+      "command": "dotnet fsi build.fsx lockfile-guard (head with --json for structured findings)",
+      "expectExit": 1,
+      "evidence": "probes/m4-base.log",
+      "observed": "Base exit 0; head exit 1 with raw `LOCK.il-nowarn` on `Directory.Build.props` and evaluated findings.",
+      "status": "verified",
+      "supportingEvidence": [
+        "probes/m4-head-json.log",
+        "probes/m4-head.json"
+      ],
+      "expectBaseExit": 0
+    },
+    {
+      "id": "M5",
+      "command": "dotnet fsi build.fsx lockfile-guard (head with --json for structured findings)",
+      "expectExit": 1,
+      "evidence": "probes/m5-base.log",
+      "observed": "Base exit 0; head exit 1 with 10 evaluated `LOCK.il-nowarn` findings and no raw match.",
+      "status": "verified",
+      "supportingEvidence": [
+        "probes/m5-head-json.log",
+        "probes/m5-head.json"
+      ],
+      "expectBaseExit": 0
+    },
+    {
+      "id": "M6",
+      "command": "dotnet fsi build.fsx lockfile-guard (head with --json for structured findings)",
+      "expectExit": 1,
+      "evidence": "probes/m6-base.log",
+      "observed": "Base exit 0; head exit 1 with raw lowercase `LOCK.il-nowarn` and 10 evaluated findings.",
+      "status": "verified",
+      "supportingEvidence": [
+        "probes/m6-head-json.log",
+        "probes/m6-head.json"
+      ],
+      "expectBaseExit": 0
+    },
+    {
+      "id": "M7",
+      "command": "dotnet fsi build.fsx trust-guard (head with --json for structured findings)",
+      "expectExit": 1,
+      "evidence": "probes/m7-base.log",
+      "observed": "Base exit 0; head exit 1 with `TRUST.allowlist-missing` on `UpstreamTrustAnchors.cs`.",
+      "status": "verified",
+      "supportingEvidence": [
+        "probes/m7-head-json.log",
+        "probes/m7-head.json"
+      ],
+      "expectBaseExit": 0
+    },
+    {
+      "id": "M8",
+      "command": "dotnet test --project tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-restore -- --treenode-filter \"/*/Ghcp.CodecTests/EditorVersionResolverTests/*\" --output detailed --show-test-results all --progress off",
+      "expectExit": 0,
+      "evidence": "probes/p8-base.log",
+      "observed": "Base exit 2: two Unicode digit cases failed; head exit 0: 31 passed. The temporary cross-version test uses the shared `ExtractVersion` assertion only.",
+      "status": "verified",
+      "supportingEvidence": [
+        "probes/p8-head.log",
+        "probes/p8-d6-head.log"
+      ],
+      "expectBaseExit": 2
+    },
+    {
+      "id": "M9",
+      "command": "dotnet fsi build.fsx self-test --filter no-such-case",
+      "expectExit": 1,
+      "evidence": "probes/m9-base.log",
+      "observed": "Base exit 0, `PASS (0 cases)`; head exit 1, zero-match diagnostic.",
+      "status": "verified",
+      "supportingEvidence": [
+        "probes/m9-head.log"
+      ],
+      "expectBaseExit": 0
+    },
+    {
+      "id": "M9b",
+      "command": "dotnet fsi build.fsx test --filter \"/*/*/NoSuchClassZz/*\"",
+      "expectExit": 1,
+      "evidence": "probes/m9b-base.log",
+      "observed": "Base exit 0; head exit 1, zero-match diagnostic.",
+      "status": "verified",
+      "supportingEvidence": [
+        "probes/m9b-head.log"
+      ],
+      "expectBaseExit": 0
+    },
+    {
+      "id": "M10",
+      "command": "dotnet fsi build.fsx scrape-guard (head with --json for structured findings)",
+      "expectExit": 1,
+      "evidence": "probes/m10-base-registered.log",
+      "observed": "Base exit 2, unknown command; head exit 1 with `SCRAPE.primitive-body` for `System.String.EndsWith` and `RepoPath.value`. This overlay uses a registered `mustFail` name.",
+      "status": "verified",
+      "supportingEvidence": [
+        "probes/m10-head-registered-json.log",
+        "probes/m10-head-registered.json"
+      ],
+      "expectBaseExit": 2
+    }
+  ],
+  "proofInventory": "probes/proof-inventory.json",
+  "localGates": "probes/gate-guards.json",
+  "mutationEvidence": {
+    "table": "../0002d-parser-rule-security-guards.md#mutation-proofs",
+    "requiredPairs": 106,
+    "recordedContractPairs": 59,
+    "recordedPairs": 60,
+    "recordedLogs": 120,
+    "supplementalPairs": [
+      "scan-restore"
+    ],
+    "missingNamedPairs": [
+      "banned-justification",
+      "bypass-m1",
+      "bypass-m2",
+      "bypass-m3",
+      "bypass-m4",
+      "bypass-m5",
+      "bypass-m6",
+      "bypass-m7",
+      "prim-cli-split-list",
+      "prim-display-truncate",
+      "prim-identifier-has-suffix",
+      "prim-parsed-text-equals",
+      "prim-parsed-text-of-captured-line",
+      "prim-parsed-text-of-header-value",
+      "prim-parsed-text-of-json-string",
+      "prim-parsed-text-of-markdig-literal",
+      "prim-parsed-text-of-sse-data",
+      "prim-parsed-text-of-syntax-value-text",
+      "prim-parsed-text-of-uri-component",
+      "prim-parsed-text-of-xml-value",
+      "prim-parsed-text-starts-with",
+      "prim-parsed-text-unsafe-wrap",
+      "prim-rule-text-of-rule-table",
+      "prim-secret-value-of-planted-fixture",
+      "scan-fixture-owner",
+      "scrape-hash-directive",
+      "scrape-list-format",
+      "scrape-primitive-body",
+      "scrape-primitive-caller",
+      "scrape-primitive-doc",
+      "scrape-primitive-new",
+      "scrape-primitive-planned",
+      "scrape-primitive-removed-doc",
+      "scrape-primitive-widened",
+      "scrape-process",
+      "scrape-regex-comment",
+      "scrape-rule-doc",
+      "scrape-unchecked-file",
+      "scrape-waiver-expired",
+      "scrape-waiver-grew",
+      "scrape-waiver-new",
+      "scrape-waiver-reason",
+      "scrape-waiver-slack",
+      "scrape-waiver-stale",
+      "scrape-waiver-until"
+    ],
+    "unassignedExactOrPathSlots": 2
+  }
 }

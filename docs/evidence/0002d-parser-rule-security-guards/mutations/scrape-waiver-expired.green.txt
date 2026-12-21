@@ -1,0 +1,5 @@
+commit: 9cacab7ab9b9284a463000d0a5aa49abc3bf7afe
+command: dotnet fsi build.fsx self-test --filter scrape.waiver-expired
+restored: .harness/analyzers/ScrapeChecks.fs:289
+PASS scrape.waiver-expired (expired)
+SELF-TEST: PASS (1 cases)

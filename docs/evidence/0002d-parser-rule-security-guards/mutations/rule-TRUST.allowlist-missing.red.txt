@@ -1,0 +1,7 @@
+commit: 728ffd14dd39bf4bf4148a3ac78c050573f9cd2f
+command: dotnet fsi build.fsx self-test --filter trust-guard.fail-allowlist-missing
+mutation: .harness/analyzers/TrustRules.fs:585
+-                     report path "TRUST.allowlist-missing" 0 "allowlisted file contains no code reference to the allowlisted symbol"
++                     report path "TRUST.allowlist-missing-mutated" 0 "allowlisted file contains no code reference to the allowlisted symbol"
+FAIL trust-guard.fail-allowlist-missing (TRUST.allowlist-missing-mutated)
+SELF-TEST: FAIL

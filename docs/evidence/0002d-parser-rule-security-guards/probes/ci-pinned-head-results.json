@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "codeCommit": "728ffd14dd39bf4bf4148a3ac78c050573f9cd2f",
+  "run": 50732441698,
+  "requiredJobConclusions": {
+    "egress-deny": "success",
+    "windows-latest / win-x64": "success",
+    "ubuntu-latest / linux-x64": "success",
+    "guards": "success",
+    "macos-latest / osx-arm64": "success"
+  },
+  "allRequiredJobsSucceeded": true,
+  "tier1TestSteps": {
+    "windows-latest / win-x64": {
+      "Verify analyzer host": "success",
+      "Publish AOT": "success",
+      "Gate tests": "success",
+      "Verify CLI zero-match processes": "success"
+    },
+    "ubuntu-latest / linux-x64": {
+      "Verify analyzer host": "success",
+      "Publish AOT": "success",
+      "Gate tests": "success",
+      "Verify CLI zero-match processes": "success"
+    },
+    "macos-latest / osx-arm64": {
+      "Verify analyzer host": "success",
+      "Publish AOT": "success",
+      "Gate tests": "success",
+      "Verify CLI zero-match processes": "success"
+    }
+  },
+  "guardSeconds": 345,
+  "guardCapSeconds": 391,
+  "guardsWithinCap": true
+}

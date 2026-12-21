@@ -1,0 +1,5 @@
+commit: 728ffd14dd39bf4bf4148a3ac78c050573f9cd2f
+command: dotnet fsi build.fsx self-test --filter trust-guard.fail-default-create-client
+restored: .harness/analyzers/TrustRules.fs:527
+PASS trust-guard.fail-default-create-client (src/Ghcp/Features/Probe/TrustOperations.cs:14: TRUST.create-client-constant)
+SELF-TEST: PASS (1 cases)

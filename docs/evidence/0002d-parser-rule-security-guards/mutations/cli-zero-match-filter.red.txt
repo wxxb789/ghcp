@@ -1,0 +1,16 @@
+commit: 728ffd14dd39bf4bf4148a3ac78c050573f9cd2f
+command: dotnet fsi build.fsx self-test --filter cli.blank-filter
+mutation: .harness/FilterOutcome.fs:17
+-         1
++         2
+FAIL cli.blank-filter (isolated CLI driver exited 1: 
+
+BlankFilters.fsx(58,109): info FS3886: This list expression contains a single tuple element. Did you mean to use ';' instead of ',' to separate list elements?
+
+
+
+BlankFilters.fsx(59,80): info FS3886: This list expression contains a single tuple element. Did you mean to use ';' instead of ',' to separate list elements?
+
+self-test evaluated work outside its selection
+)
+SELF-TEST: FAIL

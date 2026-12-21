@@ -1,0 +1,7 @@
+commit: 9cacab7ab9b9284a463000d0a5aa49abc3bf7afe
+command: dotnet fsi build.fsx self-test --filter scrape.waiver-grew
+mutation: .harness/analyzers/ScrapeRules.fs:294
+-                     if actual > allowed then report findings "SCRAPE.waiver-grew" waiverPath 0 (sprintf "%s uses %s %d times but waiver allows %d" (waiverLabel file binding) api actual allowed)
++                     if false && actual > allowed then report findings "SCRAPE.waiver-grew" waiverPath 0 (sprintf "%s uses %s %d times but waiver allows %d" (waiverLabel file binding) api actual allowed)
+FAIL scrape.waiver-grew (grew)
+SELF-TEST: FAIL

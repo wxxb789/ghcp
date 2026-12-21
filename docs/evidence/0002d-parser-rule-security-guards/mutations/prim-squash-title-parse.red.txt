@@ -1,0 +1,7 @@
+commit: 728ffd14dd39bf4bf4148a3ac78c050573f9cd2f
+command: DOTNET_PROCESSOR_COUNT=2 dotnet fsi build.fsx self-test --filter scrape.squash-title-exact-id --json artifacts/prim-mutation-cases.json
+mutation: .harness/ParsedText.fs:262
+-         if pieces.Length >= 4 && kinds.Contains pieces.[0] && pieces.[1] = "Goal" && List.contains pieces.[2] goalIds then
++         if pieces.Length >= 4 && kinds.Contains pieces.[0] && pieces.[1] = "Goal" && not goalIds.IsEmpty then
+FAIL scrape.squash-title-exact-id (wrong=Some "0002d-1" right=Some "0002d")
+SELF-TEST: FAIL

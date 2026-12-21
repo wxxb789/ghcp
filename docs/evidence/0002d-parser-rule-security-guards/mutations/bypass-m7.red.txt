@@ -1,0 +1,7 @@
+commit: 9cacab7ab9b9284a463000d0a5aa49abc3bf7afe
+command: dotnet fsi build.fsx self-test --filter bypass.trust-guard/fail-allowlist-comment
+mutation: .harness/analyzers/TrustRules.fs:585
+-                     report path "TRUST.allowlist-missing" 0 "allowlisted file contains no code reference to the allowlisted symbol"
++                     ()
+FAIL bypass.trust-guard/fail-allowlist-comment ()
+SELF-TEST: FAIL

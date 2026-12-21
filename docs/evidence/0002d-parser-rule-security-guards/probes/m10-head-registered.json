@@ -1,0 +1,1 @@
+{"schema":1,"findings":[{"rule":"SCRAPE.primitive-body","path":".harness/PathText.fs","line":36,"message":"primitive PathText.hasExtension: body uses unsupported API Ghcp.Harness.RepoPathModule.value"},{"rule":"SCRAPE.primitive-body","path":".harness/PathText.fs","line":37,"message":"primitive PathText.hasExtension: body uses unsupported API System.String.EndsWith"}]}

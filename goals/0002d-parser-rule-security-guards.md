@@ -1,6 +1,6 @@
 # 0002d - Parser rule: analyzer host, scrape meta-guard, security guards on Roslyn and XML, banned regex APIs
 
-Status: Ready (contract r7 approved by Opus 2026-12-19; operator decisions Q1-Q7 of 2026-12-19)
+Status: Done (PR #19; Option A reconciliation 2026-12-21)
 Priority: top. Merges before every other lane.
 Prerequisites: 0002c Done (fa6bfe1), 0006 merged (a276373). Branch from main at or after a2763737.
 

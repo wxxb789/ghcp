@@ -1,0 +1,5 @@
+commit: 728ffd14dd39bf4bf4148a3ac78c050573f9cd2f
+command: DOTNET_PROCESSOR_COUNT=2 dotnet fsi build.fsx self-test --filter scrape.git-z-records --json artifacts/prim-mutation-cases.json
+restored: .harness/GitZ.fs:9
+PASS scrape.git-z-records (NUL records preserve both spaces and newlines in paths)
+SELF-TEST: PASS (1 cases)

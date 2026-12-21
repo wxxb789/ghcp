@@ -1,0 +1,5 @@
+commit: 728ffd14dd39bf4bf4148a3ac78c050573f9cd2f
+command: dotnet fsi build.fsx self-test --filter platform-guard.fail-inferred-broker-seam
+restored: .harness/analyzers/PlatformRules.fs:87
+PASS platform-guard.fail-inferred-broker-seam (src/Ghcp/Features/Probe/InteropAndBroker.cs:13: R9.broker-seam)
+SELF-TEST: PASS (1 cases)

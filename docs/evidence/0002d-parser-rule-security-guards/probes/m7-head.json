@@ -1,0 +1,1 @@
+{"schema":1,"findings":[{"rule":"TRUST.allowlist-missing","path":"src/Ghcp/Features/UpstreamDispatch/UpstreamTrustAnchors.cs","line":0,"message":"allowlisted file contains no code reference to the allowlisted symbol"}]}

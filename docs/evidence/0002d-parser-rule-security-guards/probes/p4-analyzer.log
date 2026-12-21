@@ -1,0 +1,107 @@
+commit: 728ffd14dd39bf4bf4148a3ac78c050573f9cd2f
+environment: CI=false NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1 DOTNET_CLI_WORKLOAD_UPDATE_NOTIFY_DISABLE=true DOTNET_NOLOGO=1 NUGET_CERT_REVOCATION_MODE=offline MSBUILDDISABLENODEREUSE=1 DOTNET_CLI_UI_LANGUAGE=en-US VSLANG=1033
+NUGET_PACKAGES: C:\Users\lhan\.nuget\packages
+
+[offline restore]
+cwd: Q:\.tools\.temp\g2-kgagukow\gr
+command: dotnet restore Probe.csproj --configfile Q:\.tools\.temp\g2-kgagukow\NuGet.Config --verbosity minimal
+exit: 0
+
+  Determining projects to restore...
+  Restored Q:\.tools\.temp\g2-kgagukow\gr\Probe.csproj (in 193 ms).
+
+[evaluated Analyzer and AdditionalFiles]
+cwd: Q:\.tools\.temp\g2-kgagukow\gr
+command: dotnet msbuild Probe.csproj -nologo -v:quiet -getItem:Analyzer,AdditionalFiles
+exit: 0
+
+{
+  "Items": {
+    "Analyzer": [
+      {
+        "Identity": "C:\\Program Files\\dotnet\\sdk\\11.0.101\\Sdks\\Microsoft.NET.Sdk\\targets\\..\\analyzers\\Microsoft.CodeAnalysis.CSharp.NetAnalyzers.dll",
+        "IsImplicitlyDefined": "true",
+        "FullPath": "C:\\Program Files\\dotnet\\sdk\\11.0.101\\Sdks\\Microsoft.NET.Sdk\\analyzers\\Microsoft.CodeAnalysis.CSharp.NetAnalyzers.dll",
+        "RootDir": "C:\\",
+        "Filename": "Microsoft.CodeAnalysis.CSharp.NetAnalyzers",
+        "Extension": ".dll",
+        "RelativeDir": "C:\\Program Files\\dotnet\\sdk\\11.0.101\\Sdks\\Microsoft.NET.Sdk\\targets\\..\\analyzers\\",
+        "Directory": "Program Files\\dotnet\\sdk\\11.0.101\\Sdks\\Microsoft.NET.Sdk\\analyzers\\",
+        "RecursiveDir": "",
+        "ModifiedTime": "2026-11-20 02:39:58.0000000",
+        "CreatedTime": "2026-11-20 02:39:58.0000000",
+        "AccessedTime": "2026-12-21 12:48:34.5296812",
+        "DefiningProjectFullPath": "C:\\Program Files\\dotnet\\sdk\\11.0.101\\Sdks\\Microsoft.NET.Sdk\\targets\\Microsoft.NET.Sdk.Analyzers.targets",
+        "DefiningProjectDirectory": "C:\\Program Files\\dotnet\\sdk\\11.0.101\\Sdks\\Microsoft.NET.Sdk\\targets\\",
+        "DefiningProjectName": "Microsoft.NET.Sdk.Analyzers",
+        "DefiningProjectExtension": ".targets"
+      },
+      {
+        "Identity": "C:\\Program Files\\dotnet\\sdk\\11.0.101\\Sdks\\Microsoft.NET.Sdk\\targets\\..\\analyzers\\Microsoft.CodeAnalysis.NetAnalyzers.dll",
+        "IsImplicitlyDefined": "true",
+        "FullPath": "C:\\Program Files\\dotnet\\sdk\\11.0.101\\Sdks\\Microsoft.NET.Sdk\\analyzers\\Microsoft.CodeAnalysis.NetAnalyzers.dll",
+        "RootDir": "C:\\",
+        "Filename": "Microsoft.CodeAnalysis.NetAnalyzers",
+        "Extension": ".dll",
+        "RelativeDir": "C:\\Program Files\\dotnet\\sdk\\11.0.101\\Sdks\\Microsoft.NET.Sdk\\targets\\..\\analyzers\\",
+        "Directory": "Program Files\\dotnet\\sdk\\11.0.101\\Sdks\\Microsoft.NET.Sdk\\analyzers\\",
+        "RecursiveDir": "",
+        "ModifiedTime": "2026-11-20 02:40:00.0000000",
+        "CreatedTime": "2026-11-20 02:40:00.0000000",
+        "AccessedTime": "2026-12-21 12:48:34.5312054",
+        "DefiningProjectFullPath": "C:\\Program Files\\dotnet\\sdk\\11.0.101\\Sdks\\Microsoft.NET.Sdk\\targets\\Microsoft.NET.Sdk.Analyzers.targets",
+        "DefiningProjectDirectory": "C:\\Program Files\\dotnet\\sdk\\11.0.101\\Sdks\\Microsoft.NET.Sdk\\targets\\",
+        "DefiningProjectName": "Microsoft.NET.Sdk.Analyzers",
+        "DefiningProjectExtension": ".targets"
+      }
+    ],
+    "AdditionalFiles": [
+      {
+        "Identity": "BannedSymbols.txt",
+        "FullPath": "Q:\\.tools\\.temp\\g2-kgagukow\\gr\\BannedSymbols.txt",
+        "RootDir": "Q:\\",
+        "Filename": "BannedSymbols",
+        "Extension": ".txt",
+        "RelativeDir": "",
+        "Directory": ".tools\\.temp\\g2-kgagukow\\gr\\",
+        "RecursiveDir": "",
+        "ModifiedTime": "2026-12-21 13:07:20.4829158",
+        "CreatedTime": "2026-12-21 13:07:20.4829158",
+        "AccessedTime": "2026-12-21 13:07:20.4829158",
+        "DefiningProjectFullPath": "Q:\\.tools\\.temp\\g2-kgagukow\\gr\\Probe.csproj",
+        "DefiningProjectDirectory": "Q:\\.tools\\.temp\\g2-kgagukow\\gr\\",
+        "DefiningProjectName": "Probe",
+        "DefiningProjectExtension": ".csproj"
+      }
+    ]
+  }
+}
+
+[C# compile with the packaged RS0030 analyzer and built-in generator]
+cwd: Q:\.tools\.temp\g2-kgagukow\gr
+command: dotnet build Probe.csproj --no-restore --verbosity minimal -p:UseSharedCompilation=false
+exit: 1
+
+Q:\.tools\.temp\g2-kgagukow\gr\Fallback.cs(5,6): error RS0030: The symbol 'System.Text.RegularExpressions.GeneratedRegexAttribute' is banned in this project (https://github.com/dotnet/roslyn/blob/main/src/RoslynAnalyzers/Microsoft.CodeAnalysis.BannedApiAnalyzers/BannedApiAnalyzers.Help.md) [Q:\.tools\.temp\g2-kgagukow\gr\Probe.csproj]
+Q:\.tools\.temp\g2-kgagukow\gr\Optimized.cs(5,6): error RS0030: The symbol 'System.Text.RegularExpressions.GeneratedRegexAttribute' is banned in this project (https://github.com/dotnet/roslyn/blob/main/src/RoslynAnalyzers/Microsoft.CodeAnalysis.BannedApiAnalyzers/BannedApiAnalyzers.Help.md) [Q:\.tools\.temp\g2-kgagukow\gr\Probe.csproj]
+Q:\.tools\.temp\g2-kgagukow\gr\Optimized.cs(5,6): error RS0030: The symbol 'System.Text.RegularExpressions.GeneratedRegexAttribute' is banned in this project (https://github.com/dotnet/roslyn/blob/main/src/RoslynAnalyzers/Microsoft.CodeAnalysis.BannedApiAnalyzers/BannedApiAnalyzers.Help.md) [Q:\.tools\.temp\g2-kgagukow\gr\Probe.csproj]
+Q:\.tools\.temp\g2-kgagukow\gr\Fallback.cs(5,6): error RS0030: The symbol 'System.Text.RegularExpressions.GeneratedRegexAttribute' is banned in this project (https://github.com/dotnet/roslyn/blob/main/src/RoslynAnalyzers/Microsoft.CodeAnalysis.BannedApiAnalyzers/BannedApiAnalyzers.Help.md) [Q:\.tools\.temp\g2-kgagukow\gr\Probe.csproj]
+Q:\.tools\.temp\g2-kgagukow\gr\Optimized.cs(5,6): error RS0030: The symbol 'GeneratedRegexAttribute' is banned in this project (https://github.com/dotnet/roslyn/blob/main/src/RoslynAnalyzers/Microsoft.CodeAnalysis.BannedApiAnalyzers/BannedApiAnalyzers.Help.md) [Q:\.tools\.temp\g2-kgagukow\gr\Probe.csproj]
+Q:\.tools\.temp\g2-kgagukow\gr\Fallback.cs(5,6): error RS0030: The symbol 'GeneratedRegexAttribute' is banned in this project (https://github.com/dotnet/roslyn/blob/main/src/RoslynAnalyzers/Microsoft.CodeAnalysis.BannedApiAnalyzers/BannedApiAnalyzers.Help.md) [Q:\.tools\.temp\g2-kgagukow\gr\Probe.csproj]
+Q:\.tools\.temp\g2-kgagukow\gr\UserCtor.cs(5,40): error RS0030: The symbol 'Regex.Regex(string)' is banned in this project (https://github.com/dotnet/roslyn/blob/main/src/RoslynAnalyzers/Microsoft.CodeAnalysis.BannedApiAnalyzers/BannedApiAnalyzers.Help.md) [Q:\.tools\.temp\g2-kgagukow\gr\Probe.csproj]
+Q:\.tools\.temp\g2-kgagukow\gr\UserCtor.cs(5,40): error RS0030: The symbol 'Regex' is banned in this project (https://github.com/dotnet/roslyn/blob/main/src/RoslynAnalyzers/Microsoft.CodeAnalysis.BannedApiAnalyzers/BannedApiAnalyzers.Help.md) [Q:\.tools\.temp\g2-kgagukow\gr\Probe.csproj]
+
+Build FAILED.
+
+Q:\.tools\.temp\g2-kgagukow\gr\Fallback.cs(5,6): error RS0030: The symbol 'System.Text.RegularExpressions.GeneratedRegexAttribute' is banned in this project (https://github.com/dotnet/roslyn/blob/main/src/RoslynAnalyzers/Microsoft.CodeAnalysis.BannedApiAnalyzers/BannedApiAnalyzers.Help.md) [Q:\.tools\.temp\g2-kgagukow\gr\Probe.csproj]
+Q:\.tools\.temp\g2-kgagukow\gr\Optimized.cs(5,6): error RS0030: The symbol 'System.Text.RegularExpressions.GeneratedRegexAttribute' is banned in this project (https://github.com/dotnet/roslyn/blob/main/src/RoslynAnalyzers/Microsoft.CodeAnalysis.BannedApiAnalyzers/BannedApiAnalyzers.Help.md) [Q:\.tools\.temp\g2-kgagukow\gr\Probe.csproj]
+Q:\.tools\.temp\g2-kgagukow\gr\Optimized.cs(5,6): error RS0030: The symbol 'System.Text.RegularExpressions.GeneratedRegexAttribute' is banned in this project (https://github.com/dotnet/roslyn/blob/main/src/RoslynAnalyzers/Microsoft.CodeAnalysis.BannedApiAnalyzers/BannedApiAnalyzers.Help.md) [Q:\.tools\.temp\g2-kgagukow\gr\Probe.csproj]
+Q:\.tools\.temp\g2-kgagukow\gr\Fallback.cs(5,6): error RS0030: The symbol 'System.Text.RegularExpressions.GeneratedRegexAttribute' is banned in this project (https://github.com/dotnet/roslyn/blob/main/src/RoslynAnalyzers/Microsoft.CodeAnalysis.BannedApiAnalyzers/BannedApiAnalyzers.Help.md) [Q:\.tools\.temp\g2-kgagukow\gr\Probe.csproj]
+Q:\.tools\.temp\g2-kgagukow\gr\Optimized.cs(5,6): error RS0030: The symbol 'GeneratedRegexAttribute' is banned in this project (https://github.com/dotnet/roslyn/blob/main/src/RoslynAnalyzers/Microsoft.CodeAnalysis.BannedApiAnalyzers/BannedApiAnalyzers.Help.md) [Q:\.tools\.temp\g2-kgagukow\gr\Probe.csproj]
+Q:\.tools\.temp\g2-kgagukow\gr\Fallback.cs(5,6): error RS0030: The symbol 'GeneratedRegexAttribute' is banned in this project (https://github.com/dotnet/roslyn/blob/main/src/RoslynAnalyzers/Microsoft.CodeAnalysis.BannedApiAnalyzers/BannedApiAnalyzers.Help.md) [Q:\.tools\.temp\g2-kgagukow\gr\Probe.csproj]
+Q:\.tools\.temp\g2-kgagukow\gr\UserCtor.cs(5,40): error RS0030: The symbol 'Regex.Regex(string)' is banned in this project (https://github.com/dotnet/roslyn/blob/main/src/RoslynAnalyzers/Microsoft.CodeAnalysis.BannedApiAnalyzers/BannedApiAnalyzers.Help.md) [Q:\.tools\.temp\g2-kgagukow\gr\Probe.csproj]
+Q:\.tools\.temp\g2-kgagukow\gr\UserCtor.cs(5,40): error RS0030: The symbol 'Regex' is banned in this project (https://github.com/dotnet/roslyn/blob/main/src/RoslynAnalyzers/Microsoft.CodeAnalysis.BannedApiAnalyzers/BannedApiAnalyzers.Help.md) [Q:\.tools\.temp\g2-kgagukow\gr\Probe.csproj]
+    0 Warning(s)
+    8 Error(s)
+
+Time Elapsed 00:00:07.60

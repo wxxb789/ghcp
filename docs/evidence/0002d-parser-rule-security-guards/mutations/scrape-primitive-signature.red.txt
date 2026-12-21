@@ -1,0 +1,7 @@
+commit: 728ffd14dd39bf4bf4148a3ac78c050573f9cd2f
+command: dotnet fsi build.fsx self-test --filter scrape.primitive-signature
+mutation: .harness/analyzers/ScrapeBody.fs:674
+-                         addFinding inner "SCRAPE.primitive-signature" body.Range.StartLine (sprintf "primitive %s signature '%s' does not match '%s'" binding actual entry.Signature)
++                         ()
+FAIL scrape.primitive-signature (wrong result type)
+SELF-TEST: FAIL

@@ -1,0 +1,5 @@
+commit: 9cacab7ab9b9284a463000d0a5aa49abc3bf7afe
+command: dotnet fsi build.fsx self-test --filter scrape.waiver-new-api
+restored: .harness/analyzers/ScrapeChecks.fs:299
+PASS scrape.waiver-new-api (new API in an existing waiver)
+SELF-TEST: PASS (1 cases)

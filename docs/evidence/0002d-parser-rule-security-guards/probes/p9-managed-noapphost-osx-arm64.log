@@ -1,0 +1,110 @@
+commit: 728ffd14dd39bf4bf4148a3ac78c050573f9cd2f
+environment: CI=false NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1 DOTNET_CLI_WORKLOAD_UPDATE_NOTIFY_DISABLE=true DOTNET_NOLOGO=1 NUGET_CERT_REVOCATION_MODE=offline MSBUILDDISABLENODEREUSE=1 DOTNET_CLI_UI_LANGUAGE=en-US VSLANG=1033 NUGET_PACKAGES=C:\Users\lhan\.nuget\packages
+
+[default-net10 unrestored, UseAppHost=false]
+cwd: Q:\.tools\.temp\g2-kgagukow\m-default-net10
+command: dotnet msbuild Probe.csproj -nologo -v:quiet -p:Configuration=Release -p:RuntimeIdentifier=osx-arm64 -getProperty:NoWarn,WarningsNotAsErrors,SuppressTrimAnalysisWarnings,IlcTreatWarningsAsErrors,PublishAot,PublishTrimmed,_TrimmerShowRedundantSuppressions,SelfContained,RuntimeIdentifier,TargetFramework,ProjectAssetsFile,NETCoreSdkVersion,UseAppHost
+exit: 0
+
+{
+  "Properties": {
+    "NoWarn": "1701;1702",
+    "WarningsNotAsErrors": "",
+    "SuppressTrimAnalysisWarnings": "",
+    "IlcTreatWarningsAsErrors": "",
+    "PublishAot": "",
+    "PublishTrimmed": "",
+    "_TrimmerShowRedundantSuppressions": "",
+    "SelfContained": "false",
+    "RuntimeIdentifier": "osx-arm64",
+    "TargetFramework": "net10.0",
+    "ProjectAssetsFile": "Q:\\.tools\\.temp\\g2-kgagukow\\m-default-net10\\obj\\project.assets.json",
+    "NETCoreSdkVersion": "11.0.101",
+    "UseAppHost": "false"
+  }
+}
+
+[default-net10 offline restore, UseAppHost=false]
+cwd: Q:\.tools\.temp\g2-kgagukow\m-default-net10
+command: dotnet restore Probe.csproj --configfile Q:\.tools\.temp\g2-kgagukow\NuGet.Config --verbosity minimal -p:Configuration=Release -p:RuntimeIdentifier=osx-arm64
+exit: 0
+
+  Determining projects to restore...
+  Restored Q:\.tools\.temp\g2-kgagukow\m-default-net10\Probe.csproj (in 156 ms).
+
+[default-net10 restored, UseAppHost=false]
+cwd: Q:\.tools\.temp\g2-kgagukow\m-default-net10
+command: dotnet msbuild Probe.csproj -nologo -v:quiet -p:Configuration=Release -p:RuntimeIdentifier=osx-arm64 -getProperty:NoWarn,WarningsNotAsErrors,SuppressTrimAnalysisWarnings,IlcTreatWarningsAsErrors,PublishAot,PublishTrimmed,_TrimmerShowRedundantSuppressions,SelfContained,RuntimeIdentifier,TargetFramework,ProjectAssetsFile,NETCoreSdkVersion,UseAppHost
+exit: 0
+
+{
+  "Properties": {
+    "NoWarn": "1701;1702",
+    "WarningsNotAsErrors": "",
+    "SuppressTrimAnalysisWarnings": "",
+    "IlcTreatWarningsAsErrors": "",
+    "PublishAot": "",
+    "PublishTrimmed": "",
+    "_TrimmerShowRedundantSuppressions": "",
+    "SelfContained": "false",
+    "RuntimeIdentifier": "osx-arm64",
+    "TargetFramework": "net10.0",
+    "ProjectAssetsFile": "Q:\\.tools\\.temp\\g2-kgagukow\\m-default-net10\\obj\\project.assets.json",
+    "NETCoreSdkVersion": "11.0.101",
+    "UseAppHost": "false"
+  }
+}
+
+[non-aot-net10 unrestored, UseAppHost=false]
+cwd: Q:\.tools\.temp\g2-kgagukow\m-non-aot-net10
+command: dotnet msbuild Probe.csproj -nologo -v:quiet -p:Configuration=Release -p:RuntimeIdentifier=osx-arm64 -getProperty:NoWarn,WarningsNotAsErrors,SuppressTrimAnalysisWarnings,IlcTreatWarningsAsErrors,PublishAot,PublishTrimmed,_TrimmerShowRedundantSuppressions,SelfContained,RuntimeIdentifier,TargetFramework,ProjectAssetsFile,NETCoreSdkVersion,UseAppHost
+exit: 0
+
+{
+  "Properties": {
+    "NoWarn": "1701;1702",
+    "WarningsNotAsErrors": "",
+    "SuppressTrimAnalysisWarnings": "",
+    "IlcTreatWarningsAsErrors": "",
+    "PublishAot": "false",
+    "PublishTrimmed": "",
+    "_TrimmerShowRedundantSuppressions": "",
+    "SelfContained": "false",
+    "RuntimeIdentifier": "osx-arm64",
+    "TargetFramework": "net10.0",
+    "ProjectAssetsFile": "Q:\\.tools\\.temp\\g2-kgagukow\\m-non-aot-net10\\obj\\project.assets.json",
+    "NETCoreSdkVersion": "11.0.101",
+    "UseAppHost": "false"
+  }
+}
+
+[non-aot-net10 offline restore, UseAppHost=false]
+cwd: Q:\.tools\.temp\g2-kgagukow\m-non-aot-net10
+command: dotnet restore Probe.csproj --configfile Q:\.tools\.temp\g2-kgagukow\NuGet.Config --verbosity minimal -p:Configuration=Release -p:RuntimeIdentifier=osx-arm64
+exit: 0
+
+  Determining projects to restore...
+  Restored Q:\.tools\.temp\g2-kgagukow\m-non-aot-net10\Probe.csproj (in 210 ms).
+
+[non-aot-net10 restored, UseAppHost=false]
+cwd: Q:\.tools\.temp\g2-kgagukow\m-non-aot-net10
+command: dotnet msbuild Probe.csproj -nologo -v:quiet -p:Configuration=Release -p:RuntimeIdentifier=osx-arm64 -getProperty:NoWarn,WarningsNotAsErrors,SuppressTrimAnalysisWarnings,IlcTreatWarningsAsErrors,PublishAot,PublishTrimmed,_TrimmerShowRedundantSuppressions,SelfContained,RuntimeIdentifier,TargetFramework,ProjectAssetsFile,NETCoreSdkVersion,UseAppHost
+exit: 0
+
+{
+  "Properties": {
+    "NoWarn": "1701;1702",
+    "WarningsNotAsErrors": "",
+    "SuppressTrimAnalysisWarnings": "",
+    "IlcTreatWarningsAsErrors": "",
+    "PublishAot": "false",
+    "PublishTrimmed": "",
+    "_TrimmerShowRedundantSuppressions": "",
+    "SelfContained": "false",
+    "RuntimeIdentifier": "osx-arm64",
+    "TargetFramework": "net10.0",
+    "ProjectAssetsFile": "Q:\\.tools\\.temp\\g2-kgagukow\\m-non-aot-net10\\obj\\project.assets.json",
+    "NETCoreSdkVersion": "11.0.101",
+    "UseAppHost": "false"
+  }
+}

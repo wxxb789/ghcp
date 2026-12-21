@@ -1,0 +1,5 @@
+commit: 9cacab7ab9b9284a463000d0a5aa49abc3bf7afe
+command: dotnet fsi build.fsx self-test --filter prim.ruletext-of-rule-table
+restored: .harness/ParsedText.fs:81
+PASS prim.ruletext-of-rule-table (rule table preserves distinct lexical values)
+SELF-TEST: PASS (1 cases)

@@ -1,0 +1,5 @@
+commit: 9cacab7ab9b9284a463000d0a5aa49abc3bf7afe
+command: dotnet fsi build.fsx self-test --filter banned.justification-whitespace
+restored: .harness/analyzers/BannedRules.fs:167
+PASS banned.justification-whitespace (BANNED.suppression src/Ghcp/Features/Probe/Blanket.cs:1 #pragma warning disables RS0030; BANNED.suppression src/Ghcp/Features/Probe/Lowercase.cs:1 #pragma warning disables RS0030; BANNED.suppression src/Ghcp/Features/Probe/Module.cs:2 assembly- or module-level RS0030 suppression is banned; BANNED.justification src/Ghcp/Features/Probe/ProductionWaiver.cs:7 RS0030 member suppressions are forbidden outside tests; BANNED.justification tests/Ghcp.CodecTests/Platform/WinRtAbiTests.cs:5 member-level RS0030 suppression needs a non-blank Justification)
+SELF-TEST: PASS (1 cases)

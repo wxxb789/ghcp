@@ -1,0 +1,5 @@
+commit: 728ffd14dd39bf4bf4148a3ac78c050573f9cd2f
+command: dotnet fsi build.fsx self-test --filter platform-guard.fail-target-typed-broker
+restored: .harness/analyzers/PlatformRules.fs:82
+PASS platform-guard.fail-target-typed-broker (src/Ghcp/Features/Probe/InteropAndBroker.cs:12: R9.broker-type)
+SELF-TEST: PASS (1 cases)

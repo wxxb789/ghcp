@@ -1,0 +1,5 @@
+commit: 728ffd14dd39bf4bf4148a3ac78c050573f9cd2f
+command: dotnet fsi build.fsx self-test --filter scrape.use-tolowerinvariant
+restored: .harness/analyzers/ScrapeModel.fs:264
+PASS scrape.use-tolowerinvariant (tolower.fs)
+SELF-TEST: PASS (1 cases)

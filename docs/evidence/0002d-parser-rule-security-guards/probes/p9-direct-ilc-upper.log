@@ -1,0 +1,10 @@
+commit: 728ffd14dd39bf4bf4148a3ac78c050573f9cd2f
+environment: CI=false NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1 DOTNET_CLI_WORKLOAD_UPDATE_NOTIFY_DISABLE=true DOTNET_NOLOGO=1 NUGET_CERT_REVOCATION_MODE=offline MSBUILDDISABLENODEREUSE=1 DOTNET_CLI_UI_LANGUAGE=en-US VSLANG=1033 NUGET_PACKAGES=C:\Users\lhan\.nuget\packages
+
+[ilc warning spelling IL2026]
+cwd: Q:\.tools\.temp\g2-kgagukow\direct-ilc-upper
+command: C:\Users\lhan\.nuget\packages\runtime.win-x64.microsoft.dotnet.ilcompiler\11.0.1\tools\ilc.exe Q:\.tools\.temp\g2-kgagukow\sp-illink-lower\bin\Release\net11.0\win-x64\Probe.dll -o:Probe.obj --targetos:windows --targetarch:x64 --scan --scanreflection --parallelism:2 -r:C:\Users\lhan\.nuget\packages\microsoft.netcore.app.runtime.nativeaot.win-x64\11.0.1\runtimes\win-x64\lib\net11.0\*.dll -r:C:\Users\lhan\.nuget\packages\microsoft.netcore.app.runtime.nativeaot.win-x64\11.0.1\runtimes\win-x64\native\*.dll --nowarn:IL2026
+exit: 0
+
+Q:\.tools\.temp\g2-kgagukow\sp-illink-lower\Program.cs(9): Trim analysis warning IL2057: Program.Main(String[]): Unrecognized value passed to the parameter 'typeName' of method 'System.Type.GetType(String)'. It's not possible to guarantee the availability of the target type.
+ILC: AOT analysis warning IL3050: System.Resources.ResourceReader.Deserialize(Object,Stream): Using member 'System.Runtime.Serialization.Formatters.Binary.BinaryFormatter.Deserialize(Stream)' which has 'RequiresDynamicCodeAttribute' can break functionality when AOT compiling. BinaryFormatter serialization uses dynamic code generation, the type of objects being processed cannot be statically discovered.

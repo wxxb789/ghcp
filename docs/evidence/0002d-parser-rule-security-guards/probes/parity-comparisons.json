@@ -1,0 +1,2015 @@
+{
+  "totalCompared": 170,
+  "passed": 169,
+  "failed": 1,
+  "totalOldFindings": 210,
+  "exactMatches": 191,
+  "totalReconciled": 18,
+  "totalHeadFindings": 271,
+  "results": [
+    {
+      "scope": "bypass/M1",
+      "headScope": "bypass/M1",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "bypass/M2",
+      "headScope": "bypass/M2",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "bypass/M3",
+      "headScope": "bypass/M3",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "bypass/M4",
+      "headScope": "bypass/M4",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "bypass/M5",
+      "headScope": "bypass/M5",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "bypass/M6",
+      "headScope": "bypass/M6",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "bypass/M7",
+      "headScope": "bypass/M7",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/dependency-guard/fail-central",
+      "headScope": "fixture/dependency-guard/fail-central",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/dependency-guard/fail-csharp",
+      "headScope": "fixture/dependency-guard/fail-csharp",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [
+          {
+            "rule": "DEPEND.prohibited-source",
+            "path": "src/ProhibitedImport.cs",
+            "line": 1,
+            "newPath": "src/Ghcp/ProhibitedImport.cs",
+            "newLine": 1
+          }
+        ],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/dependency-guard/fail-lock",
+      "headScope": "fixture/dependency-guard/fail-lock",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/dependency-guard/fail-project",
+      "headScope": "fixture/dependency-guard/fail-project",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/dependency-guard/fail-targets",
+      "headScope": "fixture/dependency-guard/fail-targets",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/dependency-guard/pass",
+      "headScope": "fixture/dependency-guard/pass",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/egress-guard/fail-detector-missing",
+      "headScope": "fixture/egress-guard/fail-detector-missing",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/egress-guard/pass",
+      "headScope": "fixture/egress-guard/pass",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/evidence-guard/fail-base-unresolved",
+      "headScope": "fixture/evidence-guard/fail-base-unresolved",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/evidence-guard/fail-commit-unknown",
+      "headScope": "fixture/evidence-guard/fail-commit-unknown",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/evidence-guard/fail-duplicate-output",
+      "headScope": "fixture/evidence-guard/fail-duplicate-output",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/evidence-guard/fail-format",
+      "headScope": "fixture/evidence-guard/fail-format",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/evidence-guard/fail-green-not-passed",
+      "headScope": "fixture/evidence-guard/fail-green-not-passed",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/evidence-guard/fail-header-mismatch",
+      "headScope": "fixture/evidence-guard/fail-header-mismatch",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/evidence-guard/fail-lifecycle",
+      "headScope": "fixture/evidence-guard/fail-lifecycle",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/evidence-guard/fail-lifecycle-0001-missing",
+      "headScope": "fixture/evidence-guard/fail-lifecycle-0001-missing",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/evidence-guard/fail-lifecycle-done-note",
+      "headScope": "fixture/evidence-guard/fail-lifecycle-done-note",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/evidence-guard/fail-lifecycle-merged-not-done",
+      "headScope": "fixture/evidence-guard/fail-lifecycle-merged-not-done",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/evidence-guard/fail-log-missing",
+      "headScope": "fixture/evidence-guard/fail-log-missing",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/evidence-guard/fail-log-name",
+      "headScope": "fixture/evidence-guard/fail-log-name",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/evidence-guard/fail-mutation-cell",
+      "headScope": "fixture/evidence-guard/fail-mutation-cell",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/evidence-guard/fail-noncanonical-table",
+      "headScope": "fixture/evidence-guard/fail-noncanonical-table",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/evidence-guard/fail-not-run",
+      "headScope": "fixture/evidence-guard/fail-not-run",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/evidence-guard/fail-old-text",
+      "headScope": "fixture/evidence-guard/fail-old-text",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/evidence-guard/fail-orphan-log",
+      "headScope": "fixture/evidence-guard/fail-orphan-log",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/evidence-guard/fail-red-not-failed",
+      "headScope": "fixture/evidence-guard/fail-red-not-failed",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/evidence-guard/fail-single-change",
+      "headScope": "fixture/evidence-guard/fail-single-change",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/evidence-guard/fail-size",
+      "headScope": "fixture/evidence-guard/fail-size",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/evidence-guard/fail-test-name",
+      "headScope": "fixture/evidence-guard/fail-test-name",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/evidence-guard/fail-test-name-args-differ",
+      "headScope": "fixture/evidence-guard/fail-test-name-args-differ",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/evidence-guard/fail-test-name-class-unconfirmed",
+      "headScope": "fixture/evidence-guard/fail-test-name-class-unconfirmed",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/evidence-guard/fail-test-name-no-args",
+      "headScope": "fixture/evidence-guard/fail-test-name-no-args",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/evidence-guard/pass",
+      "headScope": "fixture/evidence-guard/pass",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/filetype-guard/fail-output",
+      "headScope": "fixture/filetype-guard/fail-output",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/filetype-guard/fail-script",
+      "headScope": "fixture/filetype-guard/fail-script",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/filetype-guard/pass",
+      "headScope": "fixture/filetype-guard/pass",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/lockfile-guard/fail-feed",
+      "headScope": "fixture/lockfile-guard/fail-feed",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [
+          {
+            "rule": "LOCK.feed",
+            "path": "nuget.config",
+            "line": 0,
+            "newLine": 3
+          }
+        ],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/lockfile-guard/fail-il-nowarn",
+      "headScope": "fixture/lockfile-guard/fail-il-nowarn",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/lockfile-guard/fail-missing-lock",
+      "headScope": "fixture/lockfile-guard/fail-missing-lock",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/lockfile-guard/fail-nested-feed",
+      "headScope": "fixture/lockfile-guard/fail-nested-feed",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [
+          {
+            "rule": "LOCK.feed",
+            "path": "src/nuget.config",
+            "line": 0,
+            "newLine": 5
+          }
+        ],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/lockfile-guard/fail-project-reference",
+      "headScope": "fixture/lockfile-guard/fail-project-reference",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/lockfile-guard/fail-testhost",
+      "headScope": "fixture/lockfile-guard/fail-testhost",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/lockfile-guard/fail-testhost-lock",
+      "headScope": "fixture/lockfile-guard/fail-testhost-lock",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [
+          {
+            "rule": "LOCK.testhost-codec",
+            "path": "tests/Ghcp.CodecTests/packages.lock.json",
+            "line": 5,
+            "newLine": 0
+          }
+        ],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/lockfile-guard/fail-testhost-props",
+      "headScope": "fixture/lockfile-guard/fail-testhost-props",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/lockfile-guard/fail-trim-suppression",
+      "headScope": "fixture/lockfile-guard/fail-trim-suppression",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/lockfile-guard/fail-ui-lock",
+      "headScope": "fixture/lockfile-guard/fail-ui-lock",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/lockfile-guard/pass",
+      "headScope": "fixture/lockfile-guard/pass",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/naming/fail-duplicate",
+      "headScope": "fixture/naming/fail-duplicate",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/naming/fail-file-type",
+      "headScope": "fixture/naming/fail-file-type",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/naming/fail-fixture-mirror",
+      "headScope": "fixture/naming/fail-fixture-mirror",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/naming/fail-folder",
+      "headScope": "fixture/naming/fail-folder",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/naming/fail-suffix",
+      "headScope": "fixture/naming/fail-suffix",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/naming/fail-test-class-name",
+      "headScope": "fixture/naming/fail-test-class-name",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/naming/fail-top-level",
+      "headScope": "fixture/naming/fail-top-level",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/naming/pass",
+      "headScope": "fixture/naming/pass",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/platform-guard/fail-broker-name",
+      "headScope": "fixture/platform-guard/fail-broker-name",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [
+          {
+            "rule": "R9.broker-type",
+            "path": "src/Ghcp/Features/Probe/Probe.cs",
+            "line": 5,
+            "newLine": 12
+          }
+        ],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/platform-guard/fail-broker-seam",
+      "headScope": "fixture/platform-guard/fail-broker-seam",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [
+          {
+            "rule": "R9.broker-seam",
+            "path": "src/Ghcp/Features/Probe/Probe.cs",
+            "line": 5,
+            "newLine": 12
+          }
+        ],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/platform-guard/fail-directive",
+      "headScope": "fixture/platform-guard/fail-directive",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/platform-guard/fail-interop",
+      "headScope": "fixture/platform-guard/fail-interop",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/platform-guard/fail-nested-platform",
+      "headScope": "fixture/platform-guard/fail-nested-platform",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/platform-guard/fail-os-check",
+      "headScope": "fixture/platform-guard/fail-os-check",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/platform-guard/fail-static-import",
+      "headScope": "fixture/platform-guard/fail-static-import",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [
+          {
+            "rule": "R9.os-check-outside-platform",
+            "path": "src/Ghcp/Features/ChatCompletions/Probe.cs",
+            "line": 1,
+            "newLine": 7
+          }
+        ],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/platform-guard/fail-using-alias",
+      "headScope": "fixture/platform-guard/fail-using-alias",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [
+          {
+            "rule": "R9.os-check-outside-platform",
+            "path": "src/Ghcp/Features/ChatCompletions/Probe.cs",
+            "line": 1,
+            "newLine": 8
+          },
+          {
+            "rule": "R9.os-check-outside-platform",
+            "path": "src/Ghcp/Features/ChatCompletions/Probe.cs",
+            "line": 2,
+            "newLine": 8
+          }
+        ],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/platform-guard/pass",
+      "headScope": "fixture/platform-guard/pass",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/secret-log-guard/fail-access-tokens",
+      "headScope": "fixture/secret-log-guard/fail-access-tokens",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/secret-log-guard/fail-authorization-bytes",
+      "headScope": "fixture/secret-log-guard/fail-authorization-bytes",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/secret-log-guard/fail-body",
+      "headScope": "fixture/secret-log-guard/fail-body",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/secret-log-guard/fail-const-other-class",
+      "headScope": "fixture/secret-log-guard/fail-const-other-class",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [
+          {
+            "rule": "SECRETLOG.banned-placeholder",
+            "path": "src/Ghcp/Features/RequestActivity/RequestActivityLog.cs",
+            "line": 5,
+            "newPath": "src/Ghcp/Features/RequestActivity/RequestActivityTemplates.cs",
+            "newLine": 5
+          }
+        ],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/secret-log-guard/fail-const-template",
+      "headScope": "fixture/secret-log-guard/fail-const-template",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/secret-log-guard/fail-prompt",
+      "headScope": "fixture/banned-api/log-extension",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [
+          {
+            "rule": "SECRETLOG.banned-placeholder",
+            "path": "src/Ghcp/Features/RequestActivity/RequestActivityLog.cs",
+            "line": 9,
+            "newRule": "RS0030",
+            "newLine": 9
+          }
+        ],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/secret-log-guard/fail-token",
+      "headScope": "fixture/secret-log-guard/fail-token",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/secret-log-guard/pass",
+      "headScope": "fixture/secret-log-guard/pass",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/slice-deps-guard/fail-global-using",
+      "headScope": "fixture/slice-deps-guard/fail-global-using",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/slice-deps-guard/fail-unlisted",
+      "headScope": "fixture/slice-deps-guard/fail-unlisted",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/slice-deps-guard/fail-unqualified",
+      "headScope": "fixture/slice-deps-guard/fail-unqualified",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/slice-deps-guard/pass",
+      "headScope": "fixture/slice-deps-guard/pass",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/trust-guard/fail-allowlist-missing",
+      "headScope": "fixture/trust-guard/fail-allowlist-missing",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/trust-guard/fail-ban-accept-any",
+      "headScope": "fixture/trust-guard/fail-ban-accept-any",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [
+          {
+            "rule": "TRUST.banned-store-access",
+            "path": "src/Ghcp/Features/Probe/Probe.cs",
+            "line": 5,
+            "newLine": 7
+          }
+        ],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/trust-guard/fail-ban-allow-unknown",
+      "headScope": "fixture/trust-guard/fail-ban-allow-unknown",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [
+          {
+            "rule": "TRUST.banned-store-access",
+            "path": "tests/Ghcp.CodecTests/Probe.cs",
+            "line": 5,
+            "newLine": 7
+          }
+        ],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/trust-guard/fail-ban-certificate-trust",
+      "headScope": "fixture/trust-guard/fail-ban-certificate-trust",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [
+          {
+            "rule": "TRUST.banned-store-access",
+            "path": "src/Ghcp/Features/Probe/Probe.cs",
+            "line": 5,
+            "newLine": 7
+          }
+        ],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/trust-guard/fail-ban-chain-policy",
+      "headScope": "fixture/trust-guard/fail-ban-chain-policy",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/trust-guard/fail-ban-chain-policy-coalesce",
+      "headScope": "fixture/trust-guard/fail-ban-chain-policy-coalesce",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/trust-guard/fail-ban-custom-validation",
+      "headScope": "fixture/trust-guard/fail-ban-custom-validation",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [
+          {
+            "rule": "TRUST.banned-store-access",
+            "path": "src/Ghcp/Features/Probe/Probe.cs",
+            "line": 5,
+            "newLine": 7
+          }
+        ],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/trust-guard/fail-ban-server-chain",
+      "headScope": "fixture/trust-guard/fail-ban-server-chain",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/trust-guard/fail-ban-x509store",
+      "headScope": "fixture/trust-guard/fail-ban-x509store",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/trust-guard/fail-callback-allowlist",
+      "headScope": "fixture/trust-guard/fail-callback-allowlist",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [
+          {
+            "rule": "TRUST.remote-callback-allowlist",
+            "path": "src/Ghcp/Features/Probe/Probe.cs",
+            "line": 5,
+            "newLine": 7
+          }
+        ],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/trust-guard/fail-certificate-context",
+      "headScope": "fixture/trust-guard/fail-certificate-context",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [
+          {
+            "rule": "TRUST.banned-certificate-context",
+            "path": "tools/Ghcp.MockUpstream/Probe.cs",
+            "line": 5,
+            "newLine": 7
+          }
+        ],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/trust-guard/fail-extension-open",
+      "headScope": "fixture/trust-guard/fail-extension-open",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/trust-guard/fail-handler-factory-add",
+      "headScope": "fixture/trust-guard/fail-handler-factory-add",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/trust-guard/fail-handler-factory-httpclienthandler",
+      "headScope": "fixture/trust-guard/fail-handler-factory-httpclienthandler",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/trust-guard/fail-handler-factory-new",
+      "headScope": "fixture/trust-guard/fail-handler-factory-new",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/trust-guard/fail-macos-machine-key",
+      "headScope": "fixture/trust-guard/fail-macos-machine-key",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/trust-guard/fail-macos-persist-key",
+      "headScope": "fixture/trust-guard/fail-macos-persist-key",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/trust-guard/fail-shadow-openflags",
+      "headScope": "fixture/trust-guard/fail-shadow-openflags",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/trust-guard/fail-shadow-storelocation",
+      "headScope": "fixture/trust-guard/fail-shadow-storelocation",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/trust-guard/fail-shadow-storename",
+      "headScope": "fixture/trust-guard/fail-shadow-storename",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/trust-guard/fail-shadow-x509store",
+      "headScope": "fixture/trust-guard/fail-shadow-x509store",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/trust-guard/fail-snapshot-chained-call",
+      "headScope": "fixture/trust-guard/fail-snapshot-chained-call",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/trust-guard/fail-snapshot-interpolated-hole",
+      "headScope": "fixture/trust-guard/fail-snapshot-interpolated-hole",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/trust-guard/fail-snapshot-method-group",
+      "headScope": "fixture/trust-guard/fail-snapshot-method-group",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/trust-guard/fail-snapshot-multiline-ctor",
+      "headScope": "fixture/trust-guard/fail-snapshot-multiline-ctor",
+      "exit": 1,
+      "report": {
+        "schema": 1,
+        "reconciliations": [
+          {
+            "rule": "TRUST.snapshot-allowlist",
+            "path": "tests/Ghcp.HostTests/Platform/TrustStoreSnapshot.cs",
+            "line": 12,
+            "newLine": 9
+          }
+        ],
+        "missing": [
+          {
+            "rule": "TRUST.snapshot-allowlist",
+            "path": "tests/Ghcp.HostTests/Platform/TrustStoreSnapshot.cs",
+            "line": 9
+          }
+        ],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/trust-guard/fail-snapshot-mutation",
+      "headScope": "fixture/trust-guard/fail-snapshot-mutation",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/trust-guard/fail-snapshot-openflag-add",
+      "headScope": "fixture/trust-guard/fail-snapshot-openflag-add",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/trust-guard/fail-snapshot-openflag-cast",
+      "headScope": "fixture/trust-guard/fail-snapshot-openflag-cast",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/trust-guard/fail-snapshot-openflag-complement",
+      "headScope": "fixture/trust-guard/fail-snapshot-openflag-complement",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/trust-guard/fail-snapshot-other-receiver",
+      "headScope": "fixture/trust-guard/fail-snapshot-other-receiver",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/trust-guard/fail-snapshot-raw-hole",
+      "headScope": "fixture/trust-guard/fail-snapshot-raw-hole",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/trust-guard/fail-snapshot-readwrite",
+      "headScope": "fixture/trust-guard/fail-snapshot-readwrite",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/trust-guard/fail-snapshot-store-alias",
+      "headScope": "fixture/trust-guard/fail-snapshot-store-alias",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/trust-guard/fail-snapshot-three-args",
+      "headScope": "fixture/trust-guard/fail-snapshot-three-args",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/trust-guard/fail-snapshot-verbatim-hole",
+      "headScope": "fixture/trust-guard/fail-snapshot-verbatim-hole",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/trust-guard/fail-unicode-escape",
+      "headScope": "fixture/trust-guard/fail-unicode-escape",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/trust-guard/fail-unicode-escape-hole",
+      "headScope": "fixture/trust-guard/fail-unicode-escape-hole",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/trust-guard/fail-unicode-escape-snapshot",
+      "headScope": "fixture/trust-guard/fail-unicode-escape-snapshot",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/trust-guard/fail-unicode-escape-tests",
+      "headScope": "fixture/trust-guard/fail-unicode-escape-tests",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/trust-guard/fail-unicode-escape-verbatim-quote",
+      "headScope": "fixture/trust-guard/fail-unicode-escape-verbatim-quote",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/trust-guard/fail-verification-flags",
+      "headScope": "fixture/trust-guard/fail-verification-flags",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/trust-guard/pass",
+      "headScope": "fixture/trust-guard/pass",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/workflow-guard/fail-contents-write",
+      "headScope": "fixture/workflow-guard/fail-contents-write",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/workflow-guard/fail-egress-continue",
+      "headScope": "fixture/workflow-guard/fail-egress-continue",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/workflow-guard/fail-egress-missing",
+      "headScope": "fixture/workflow-guard/fail-egress-missing",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/workflow-guard/fail-egress-no-setpriv",
+      "headScope": "fixture/workflow-guard/fail-egress-no-setpriv",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/workflow-guard/fail-egress-no-unshare",
+      "headScope": "fixture/workflow-guard/fail-egress-no-unshare",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/workflow-guard/fail-flow-telemetry",
+      "headScope": "fixture/workflow-guard/fail-flow-telemetry",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/workflow-guard/fail-job-permissions",
+      "headScope": "fixture/workflow-guard/fail-job-permissions",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/workflow-guard/fail-job-telemetry",
+      "headScope": "fixture/workflow-guard/fail-job-telemetry",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/workflow-guard/fail-job-write-all",
+      "headScope": "fixture/workflow-guard/fail-job-write-all",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/workflow-guard/fail-no-evidence-base",
+      "headScope": "fixture/workflow-guard/fail-no-evidence-base",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/workflow-guard/fail-permissions",
+      "headScope": "fixture/workflow-guard/fail-permissions",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/workflow-guard/fail-pin",
+      "headScope": "fixture/workflow-guard/fail-pin",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/workflow-guard/fail-quoted-uses",
+      "headScope": "fixture/workflow-guard/fail-quoted-uses",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/workflow-guard/fail-rids",
+      "headScope": "fixture/workflow-guard/fail-rids",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/workflow-guard/fail-shallow-guards",
+      "headScope": "fixture/workflow-guard/fail-shallow-guards",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/workflow-guard/fail-telemetry",
+      "headScope": "fixture/workflow-guard/fail-telemetry",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/workflow-guard/fail-testingplatform-telemetry",
+      "headScope": "fixture/workflow-guard/fail-testingplatform-telemetry",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/workflow-guard/fail-unpinned",
+      "headScope": "fixture/workflow-guard/fail-unpinned",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/workflow-guard/fail-write-all",
+      "headScope": "fixture/workflow-guard/fail-write-all",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/workflow-guard/fail-yaml-unpinned",
+      "headScope": "fixture/workflow-guard/fail-yaml-unpinned",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "fixture/workflow-guard/pass",
+      "headScope": "fixture/workflow-guard/pass",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "repo-same-head/dependency-guard",
+      "headScope": "repo/dependency-guard",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "repo-same-head/egress-guard",
+      "headScope": "repo/egress-guard",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "repo-same-head/evidence-guard",
+      "headScope": "repo/evidence-guard",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "repo-same-head/filetype-guard",
+      "headScope": "repo/filetype-guard",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "repo-same-head/loc-guard",
+      "headScope": "repo/loc-guard",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "repo-same-head/lockfile-guard",
+      "headScope": "repo/lockfile-guard",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "repo-same-head/naming-guard",
+      "headScope": "repo/naming-guard",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "repo-same-head/platform-guard",
+      "headScope": "repo/platform-guard",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "repo-same-head/secret-log-guard",
+      "headScope": "repo/secret-log-guard",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "repo-same-head/slice-deps-guard",
+      "headScope": "repo/slice-deps-guard",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "repo-same-head/trust-guard",
+      "headScope": "repo/trust-guard",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "repo-same-head/workflow-guard",
+      "headScope": "repo/workflow-guard",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "repo/dependency-guard",
+      "headScope": "repo/dependency-guard",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "repo/egress-guard",
+      "headScope": "repo/egress-guard",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "repo/evidence-guard",
+      "headScope": "repo/evidence-guard",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "repo/filetype-guard",
+      "headScope": "repo/filetype-guard",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "repo/loc-guard",
+      "headScope": "repo/loc-guard",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "repo/lockfile-guard",
+      "headScope": "repo/lockfile-guard",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "repo/naming-guard",
+      "headScope": "repo/naming-guard",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "repo/platform-guard",
+      "headScope": "repo/platform-guard",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "repo/secret-log-guard",
+      "headScope": "repo/secret-log-guard",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "repo/slice-deps-guard",
+      "headScope": "repo/slice-deps-guard",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "repo/trust-guard",
+      "headScope": "repo/trust-guard",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    },
+    {
+      "scope": "repo/workflow-guard",
+      "headScope": "repo/workflow-guard",
+      "exit": 0,
+      "report": {
+        "schema": 1,
+        "reconciliations": [],
+        "missing": [],
+        "errors": []
+      }
+    }
+  ]
+}

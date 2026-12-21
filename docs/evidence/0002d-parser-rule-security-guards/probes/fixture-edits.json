@@ -1,0 +1,960 @@
+{
+  "schema": 1,
+  "base": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+  "head": "728ffd14dd39bf4bf4148a3ac78c050573f9cd2f",
+  "changes": [
+    {
+      "status": "A",
+      "paths": [
+        ".harness/fixtures/banned-api-build/Fixture.csproj"
+      ],
+      "existingFixture": false
+    },
+    {
+      "status": "A",
+      "paths": [
+        ".harness/fixtures/banned-api-build/HandwrittenAttribute.cs"
+      ],
+      "existingFixture": false
+    },
+    {
+      "status": "A",
+      "paths": [
+        ".harness/fixtures/banned-api-build/HandwrittenComment.cs"
+      ],
+      "existingFixture": false
+    },
+    {
+      "status": "A",
+      "paths": [
+        ".harness/fixtures/banned-api-build/HandwrittenSuffix.g.cs"
+      ],
+      "existingFixture": false
+    },
+    {
+      "status": "A",
+      "paths": [
+        ".harness/fixtures/banned-api-build/JsonProbe.cs"
+      ],
+      "existingFixture": false
+    },
+    {
+      "status": "A",
+      "paths": [
+        ".harness/fixtures/banned-api-build/packages.lock.json"
+      ],
+      "existingFixture": false
+    },
+    {
+      "status": "A",
+      "paths": [
+        ".harness/fixtures/banned-api/char-isdigit/src/Ghcp/Features/Probe/Probe.cs"
+      ],
+      "existingFixture": false
+    },
+    {
+      "status": "A",
+      "paths": [
+        ".harness/fixtures/banned-api/generated-regex/src/Ghcp/Features/Probe/Probe.cs"
+      ],
+      "existingFixture": false
+    },
+    {
+      "status": "R100",
+      "paths": [
+        ".harness/fixtures/secret-log-guard/fail-prompt/src/Ghcp/Features/RequestActivity/RequestActivityLog.cs",
+        ".harness/fixtures/banned-api/log-extension/src/Ghcp/Features/RequestActivity/RequestActivityLog.cs"
+      ],
+      "existingFixture": true
+    },
+    {
+      "status": "A",
+      "paths": [
+        ".harness/fixtures/banned-api/logger-define/src/Ghcp/Features/Probe/Probe.cs"
+      ],
+      "existingFixture": false
+    },
+    {
+      "status": "A",
+      "paths": [
+        ".harness/fixtures/banned-api/logger-generated/src/Ghcp/Features/Probe/Probe.cs"
+      ],
+      "existingFixture": false
+    },
+    {
+      "status": "A",
+      "paths": [
+        ".harness/fixtures/banned-api/pass/src/Ghcp/Features/Probe/Probe.cs"
+      ],
+      "existingFixture": false
+    },
+    {
+      "status": "A",
+      "paths": [
+        ".harness/fixtures/banned-api/regex-ctor/src/Ghcp/Features/Probe/Probe.cs"
+      ],
+      "existingFixture": false
+    },
+    {
+      "status": "A",
+      "paths": [
+        ".harness/fixtures/banned-api/regex-static/src/Ghcp/Features/Probe/RegexStatic.cs"
+      ],
+      "existingFixture": false
+    },
+    {
+      "status": "A",
+      "paths": [
+        ".harness/fixtures/banned/justification-duplicate/.harness/scrape-waivers.json"
+      ],
+      "existingFixture": false
+    },
+    {
+      "status": "A",
+      "paths": [
+        ".harness/fixtures/banned/justification-duplicate/tests/Ghcp.CodecTests/Platform/WinRtAbiTests.cs"
+      ],
+      "existingFixture": false
+    },
+    {
+      "status": "A",
+      "paths": [
+        ".harness/fixtures/banned/justification-missing/src/Ghcp/Features/Probe/Probe.cs"
+      ],
+      "existingFixture": false
+    },
+    {
+      "status": "A",
+      "paths": [
+        ".harness/fixtures/banned/suppression-assembly/src/Ghcp/Features/Probe/Probe.cs"
+      ],
+      "existingFixture": false
+    },
+    {
+      "status": "A",
+      "paths": [
+        ".harness/fixtures/banned/suppression-build-files/Directory.Build.targets"
+      ],
+      "existingFixture": false
+    },
+    {
+      "status": "A",
+      "paths": [
+        ".harness/fixtures/banned/suppression-build-files/Fixture.csproj"
+      ],
+      "existingFixture": false
+    },
+    {
+      "status": "A",
+      "paths": [
+        ".harness/fixtures/banned/suppression-build-files/Fixture.proj"
+      ],
+      "existingFixture": false
+    },
+    {
+      "status": "A",
+      "paths": [
+        ".harness/fixtures/banned/suppression-category-config/.editorconfig"
+      ],
+      "existingFixture": false
+    },
+    {
+      "status": "A",
+      "paths": [
+        ".harness/fixtures/banned/suppression-editorconfig/.editorconfig"
+      ],
+      "existingFixture": false
+    },
+    {
+      "status": "A",
+      "paths": [
+        ".harness/fixtures/banned/suppression-extra/.harness/scrape-waivers.json"
+      ],
+      "existingFixture": false
+    },
+    {
+      "status": "A",
+      "paths": [
+        ".harness/fixtures/banned/suppression-extra/src/Ghcp/Features/Probe/Blanket.cs"
+      ],
+      "existingFixture": false
+    },
+    {
+      "status": "A",
+      "paths": [
+        ".harness/fixtures/banned/suppression-extra/src/Ghcp/Features/Probe/Lowercase.cs"
+      ],
+      "existingFixture": false
+    },
+    {
+      "status": "A",
+      "paths": [
+        ".harness/fixtures/banned/suppression-extra/src/Ghcp/Features/Probe/Module.cs"
+      ],
+      "existingFixture": false
+    },
+    {
+      "status": "A",
+      "paths": [
+        ".harness/fixtures/banned/suppression-extra/src/Ghcp/Features/Probe/ProductionWaiver.cs"
+      ],
+      "existingFixture": false
+    },
+    {
+      "status": "A",
+      "paths": [
+        ".harness/fixtures/banned/suppression-extra/tests/Ghcp.CodecTests/Platform/WinRtAbiTests.cs"
+      ],
+      "existingFixture": false
+    },
+    {
+      "status": "A",
+      "paths": [
+        ".harness/fixtures/banned/suppression-global-config/.globalconfig"
+      ],
+      "existingFixture": false
+    },
+    {
+      "status": "A",
+      "paths": [
+        ".harness/fixtures/banned/suppression-inactive-xml/Directory.Build.targets"
+      ],
+      "existingFixture": false
+    },
+    {
+      "status": "A",
+      "paths": [
+        ".harness/fixtures/banned/suppression-nowarn/Directory.Build.props"
+      ],
+      "existingFixture": false
+    },
+    {
+      "status": "A",
+      "paths": [
+        ".harness/fixtures/banned/suppression-pragma/src/Ghcp/Features/Probe/Probe.cs"
+      ],
+      "existingFixture": false
+    },
+    {
+      "status": "A",
+      "paths": [
+        ".harness/fixtures/banned/symbols-missing/.harness/base/BannedSymbols.txt"
+      ],
+      "existingFixture": false
+    },
+    {
+      "status": "A",
+      "paths": [
+        ".harness/fixtures/banned/symbols-missing/.harness/base/tests/BannedSymbols.txt"
+      ],
+      "existingFixture": false
+    },
+    {
+      "status": "A",
+      "paths": [
+        ".harness/fixtures/banned/symbols-missing/BannedSymbols.txt"
+      ],
+      "existingFixture": false
+    },
+    {
+      "status": "A",
+      "paths": [
+        ".harness/fixtures/banned/symbols-removed/.harness/base/BannedSymbols.txt"
+      ],
+      "existingFixture": false
+    },
+    {
+      "status": "A",
+      "paths": [
+        ".harness/fixtures/banned/symbols-removed/BannedSymbols.txt"
+      ],
+      "existingFixture": false
+    },
+    {
+      "status": "A",
+      "paths": [
+        ".harness/fixtures/banned/symbols-separated/.harness/base/tests/BannedSymbols.txt"
+      ],
+      "existingFixture": false
+    },
+    {
+      "status": "A",
+      "paths": [
+        ".harness/fixtures/banned/symbols-separated/BannedSymbols.txt"
+      ],
+      "existingFixture": false
+    },
+    {
+      "status": "A",
+      "paths": [
+        ".harness/fixtures/banned/symbols-separated/tests/BannedSymbols.txt"
+      ],
+      "existingFixture": false
+    },
+    {
+      "status": "A",
+      "paths": [
+        ".harness/fixtures/banned/symbols-unresolved/BannedSymbols.txt"
+      ],
+      "existingFixture": false
+    },
+    {
+      "status": "A",
+      "paths": [
+        ".harness/fixtures/dependency-guard/fail-csharp/src/Ghcp/ClientMarker.cs"
+      ],
+      "existingFixture": true
+    },
+    {
+      "status": "A",
+      "paths": [
+        ".harness/fixtures/dependency-guard/fail-csharp/src/Ghcp/ProhibitedImport.cs"
+      ],
+      "existingFixture": true
+    },
+    {
+      "status": "D",
+      "paths": [
+        ".harness/fixtures/dependency-guard/fail-csharp/src/ProhibitedImport.cs"
+      ],
+      "existingFixture": true
+    },
+    {
+      "status": "A",
+      "paths": [
+        ".harness/fixtures/dependency-guard/security-regressions/Directory.Build.targets"
+      ],
+      "existingFixture": false
+    },
+    {
+      "status": "A",
+      "paths": [
+        ".harness/fixtures/dependency-guard/security-regressions/Fixture.proj"
+      ],
+      "existingFixture": false
+    },
+    {
+      "status": "A",
+      "paths": [
+        ".harness/fixtures/dependency-guard/security-regressions/src/Ghcp/DependencyReferences.cs"
+      ],
+      "existingFixture": false
+    },
+    {
+      "status": "A",
+      "paths": [
+        ".harness/fixtures/dependency-guard/security-regressions/src/Ghcp/IdentityClientMarker.cs"
+      ],
+      "existingFixture": false
+    },
+    {
+      "status": "A",
+      "paths": [
+        ".harness/fixtures/egress-guard/evaluated-items/tests/Conditional/Conditional.csproj"
+      ],
+      "existingFixture": false
+    },
+    {
+      "status": "A",
+      "paths": [
+        ".harness/fixtures/egress-guard/evaluated-items/tests/Directory.Build.props"
+      ],
+      "existingFixture": false
+    },
+    {
+      "status": "A",
+      "paths": [
+        ".harness/fixtures/egress-guard/evaluated-items/tests/Directory.Build.targets"
+      ],
+      "existingFixture": false
+    },
+    {
+      "status": "A",
+      "paths": [
+        ".harness/fixtures/egress-guard/evaluated-items/tests/Full/Full.csproj"
+      ],
+      "existingFixture": false
+    },
+    {
+      "status": "A",
+      "paths": [
+        ".harness/fixtures/egress-guard/evaluated-items/tests/Ghcp.TestEgress/Ghcp.TestEgress.csproj"
+      ],
+      "existingFixture": false
+    },
+    {
+      "status": "A",
+      "paths": [
+        ".harness/fixtures/egress-guard/evaluated-items/tests/Ghcp.TestEgress/TestEgressDetector.cs"
+      ],
+      "existingFixture": false
+    },
+    {
+      "status": "A",
+      "paths": [
+        ".harness/fixtures/egress-guard/evaluated-items/tests/Ghcp.TestEgress/TestEgressHooks.cs"
+      ],
+      "existingFixture": false
+    },
+    {
+      "status": "A",
+      "paths": [
+        ".harness/fixtures/egress-guard/evaluated-items/tests/Indirect/Indirect.csproj"
+      ],
+      "existingFixture": false
+    },
+    {
+      "status": "A",
+      "paths": [
+        ".harness/fixtures/egress-guard/evaluated-items/tests/Inherited/Inherited.csproj"
+      ],
+      "existingFixture": false
+    },
+    {
+      "status": "A",
+      "paths": [
+        ".harness/fixtures/egress-guard/evaluated-items/tests/Malformed/Malformed.csproj"
+      ],
+      "existingFixture": false
+    },
+    {
+      "status": "A",
+      "paths": [
+        ".harness/fixtures/egress-guard/evaluated-items/tests/NoOutput/NoOutput.csproj"
+      ],
+      "existingFixture": false
+    },
+    {
+      "status": "A",
+      "paths": [
+        ".harness/fixtures/egress-guard/evaluated-items/tests/Partial/Partial.csproj"
+      ],
+      "existingFixture": false
+    },
+    {
+      "status": "A",
+      "paths": [
+        ".harness/fixtures/egress-guard/fail-single-quote-tunit/tests/Example/Example.csproj"
+      ],
+      "existingFixture": false
+    },
+    {
+      "status": "M",
+      "paths": [
+        ".harness/fixtures/egress-guard/pass/tests/Example/Example.csproj"
+      ],
+      "existingFixture": true
+    },
+    {
+      "status": "A",
+      "paths": [
+        ".harness/fixtures/egress-guard/pass/tests/Ghcp.TestEgress/Ghcp.TestEgress.csproj"
+      ],
+      "existingFixture": true
+    },
+    {
+      "status": "M",
+      "paths": [
+        ".harness/fixtures/evidence-guard/fail-lifecycle-0001-missing/.harness/evidence-frozen.txt"
+      ],
+      "existingFixture": true
+    },
+    {
+      "status": "A",
+      "paths": [
+        ".harness/fixtures/lockfile-guard/fail-clean-unrestored/nuget.config"
+      ],
+      "existingFixture": false
+    },
+    {
+      "status": "A",
+      "paths": [
+        ".harness/fixtures/lockfile-guard/fail-clean-unrestored/src/Ghcp/Ghcp.csproj"
+      ],
+      "existingFixture": false
+    },
+    {
+      "status": "A",
+      "paths": [
+        ".harness/fixtures/lockfile-guard/fail-clean-unrestored/src/Ghcp/packages.lock.json"
+      ],
+      "existingFixture": false
+    },
+    {
+      "status": "A",
+      "paths": [
+        ".harness/fixtures/lockfile-guard/fail-feed-commented-block/nuget.config"
+      ],
+      "existingFixture": false
+    },
+    {
+      "status": "A",
+      "paths": [
+        ".harness/fixtures/lockfile-guard/fail-feed-config-path/alternate.config"
+      ],
+      "existingFixture": false
+    },
+    {
+      "status": "A",
+      "paths": [
+        ".harness/fixtures/lockfile-guard/fail-feed-config-path/nuget.config"
+      ],
+      "existingFixture": false
+    },
+    {
+      "status": "A",
+      "paths": [
+        ".harness/fixtures/lockfile-guard/fail-feed-config-path/src/Ghcp/Ghcp.csproj"
+      ],
+      "existingFixture": false
+    },
+    {
+      "status": "A",
+      "paths": [
+        ".harness/fixtures/lockfile-guard/fail-feed-missing-sources/nuget.config"
+      ],
+      "existingFixture": false
+    },
+    {
+      "status": "A",
+      "paths": [
+        ".harness/fixtures/lockfile-guard/fail-feed-no-clear/nuget.config"
+      ],
+      "existingFixture": false
+    },
+    {
+      "status": "A",
+      "paths": [
+        ".harness/fixtures/lockfile-guard/fail-feed-restore-indirection/nuget.config"
+      ],
+      "existingFixture": false
+    },
+    {
+      "status": "A",
+      "paths": [
+        ".harness/fixtures/lockfile-guard/fail-feed-restore-indirection/src/Ghcp/Ghcp.csproj"
+      ],
+      "existingFixture": false
+    },
+    {
+      "status": "A",
+      "paths": [
+        ".harness/fixtures/lockfile-guard/fail-feed-single-quote/nuget.config"
+      ],
+      "existingFixture": false
+    },
+    {
+      "status": "A",
+      "paths": [
+        ".harness/fixtures/lockfile-guard/fail-feed-source-mapping/nuget.config"
+      ],
+      "existingFixture": false
+    },
+    {
+      "status": "A",
+      "paths": [
+        ".harness/fixtures/lockfile-guard/fail-feed-url-delimiter/nuget.config"
+      ],
+      "existingFixture": false
+    },
+    {
+      "status": "A",
+      "paths": [
+        ".harness/fixtures/lockfile-guard/fail-nowarn-entity/Directory.Build.props"
+      ],
+      "existingFixture": false
+    },
+    {
+      "status": "A",
+      "paths": [
+        ".harness/fixtures/lockfile-guard/fail-nowarn-entity/nuget.config"
+      ],
+      "existingFixture": false
+    },
+    {
+      "status": "A",
+      "paths": [
+        ".harness/fixtures/lockfile-guard/fail-nowarn-entity/src/Ghcp/Ghcp.csproj"
+      ],
+      "existingFixture": false
+    },
+    {
+      "status": "A",
+      "paths": [
+        ".harness/fixtures/lockfile-guard/fail-nowarn-entity/src/Ghcp/packages.lock.json"
+      ],
+      "existingFixture": false
+    },
+    {
+      "status": "A",
+      "paths": [
+        ".harness/fixtures/lockfile-guard/fail-nowarn-il2121-indirection/nuget.config"
+      ],
+      "existingFixture": false
+    },
+    {
+      "status": "A",
+      "paths": [
+        ".harness/fixtures/lockfile-guard/fail-nowarn-il2121-indirection/src/Ghcp/Ghcp.csproj"
+      ],
+      "existingFixture": false
+    },
+    {
+      "status": "A",
+      "paths": [
+        ".harness/fixtures/lockfile-guard/fail-nowarn-il2121-indirection/src/Ghcp/packages.lock.json"
+      ],
+      "existingFixture": false
+    },
+    {
+      "status": "A",
+      "paths": [
+        ".harness/fixtures/lockfile-guard/fail-nowarn-il2121-raw/Directory.Build.props"
+      ],
+      "existingFixture": false
+    },
+    {
+      "status": "A",
+      "paths": [
+        ".harness/fixtures/lockfile-guard/fail-nowarn-il2121-raw/nuget.config"
+      ],
+      "existingFixture": false
+    },
+    {
+      "status": "A",
+      "paths": [
+        ".harness/fixtures/lockfile-guard/fail-nowarn-il2121-raw/src/Ghcp/Ghcp.csproj"
+      ],
+      "existingFixture": false
+    },
+    {
+      "status": "A",
+      "paths": [
+        ".harness/fixtures/lockfile-guard/fail-nowarn-il2121-raw/src/Ghcp/packages.lock.json"
+      ],
+      "existingFixture": false
+    },
+    {
+      "status": "A",
+      "paths": [
+        ".harness/fixtures/lockfile-guard/fail-nowarn-indirection/Directory.Build.props"
+      ],
+      "existingFixture": false
+    },
+    {
+      "status": "A",
+      "paths": [
+        ".harness/fixtures/lockfile-guard/fail-nowarn-indirection/nuget.config"
+      ],
+      "existingFixture": false
+    },
+    {
+      "status": "A",
+      "paths": [
+        ".harness/fixtures/lockfile-guard/fail-nowarn-indirection/src/Ghcp/Ghcp.csproj"
+      ],
+      "existingFixture": false
+    },
+    {
+      "status": "A",
+      "paths": [
+        ".harness/fixtures/lockfile-guard/fail-nowarn-indirection/src/Ghcp/packages.lock.json"
+      ],
+      "existingFixture": false
+    },
+    {
+      "status": "A",
+      "paths": [
+        ".harness/fixtures/lockfile-guard/fail-nowarn-lowercase/Directory.Build.props"
+      ],
+      "existingFixture": false
+    },
+    {
+      "status": "A",
+      "paths": [
+        ".harness/fixtures/lockfile-guard/fail-nowarn-lowercase/nuget.config"
+      ],
+      "existingFixture": false
+    },
+    {
+      "status": "A",
+      "paths": [
+        ".harness/fixtures/lockfile-guard/fail-nowarn-lowercase/src/Ghcp/Ghcp.csproj"
+      ],
+      "existingFixture": false
+    },
+    {
+      "status": "A",
+      "paths": [
+        ".harness/fixtures/lockfile-guard/fail-nowarn-lowercase/src/Ghcp/packages.lock.json"
+      ],
+      "existingFixture": false
+    },
+    {
+      "status": "A",
+      "paths": [
+        ".harness/fixtures/lockfile-guard/fail-nowarn-multiline/Directory.Build.props"
+      ],
+      "existingFixture": false
+    },
+    {
+      "status": "A",
+      "paths": [
+        ".harness/fixtures/lockfile-guard/fail-nowarn-multiline/nuget.config"
+      ],
+      "existingFixture": false
+    },
+    {
+      "status": "A",
+      "paths": [
+        ".harness/fixtures/lockfile-guard/fail-nowarn-multiline/src/Ghcp/Ghcp.csproj"
+      ],
+      "existingFixture": false
+    },
+    {
+      "status": "A",
+      "paths": [
+        ".harness/fixtures/lockfile-guard/fail-nowarn-multiline/src/Ghcp/packages.lock.json"
+      ],
+      "existingFixture": false
+    },
+    {
+      "status": "M",
+      "paths": [
+        ".harness/fixtures/lockfile-guard/fail-project-reference/tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj"
+      ],
+      "existingFixture": true
+    },
+    {
+      "status": "M",
+      "paths": [
+        ".harness/fixtures/lockfile-guard/fail-project-reference/tests/Ghcp.CodecTests/packages.lock.json"
+      ],
+      "existingFixture": true
+    },
+    {
+      "status": "A",
+      "paths": [
+        ".harness/fixtures/lockfile-guard/fail-unrestored/nuget.config"
+      ],
+      "existingFixture": false
+    },
+    {
+      "status": "A",
+      "paths": [
+        ".harness/fixtures/lockfile-guard/fail-unrestored/src/Ghcp/Ghcp.csproj"
+      ],
+      "existingFixture": false
+    },
+    {
+      "status": "A",
+      "paths": [
+        ".harness/fixtures/lockfile-guard/fail-unrestored/src/Ghcp/packages.lock.json"
+      ],
+      "existingFixture": false
+    },
+    {
+      "status": "A",
+      "paths": [
+        ".harness/fixtures/lockfile-guard/pass-nowarn-sdk-il2121/msbuild.json"
+      ],
+      "existingFixture": false
+    },
+    {
+      "status": "M",
+      "paths": [
+        ".harness/fixtures/lockfile-guard/pass/tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj"
+      ],
+      "existingFixture": true
+    },
+    {
+      "status": "M",
+      "paths": [
+        ".harness/fixtures/platform-guard/fail-broker-name/src/Ghcp/Features/Probe/Probe.cs"
+      ],
+      "existingFixture": true
+    },
+    {
+      "status": "M",
+      "paths": [
+        ".harness/fixtures/platform-guard/fail-broker-seam/src/Ghcp/Features/Probe/Probe.cs"
+      ],
+      "existingFixture": true
+    },
+    {
+      "status": "A",
+      "paths": [
+        ".harness/fixtures/platform-guard/security-regressions/src/Ghcp/Features/Probe/InteropAndBroker.cs"
+      ],
+      "existingFixture": false
+    },
+    {
+      "status": "A",
+      "paths": [
+        ".harness/fixtures/platform-guard/security-regressions/src/Ghcp/Platform/Windows/WinRtM365TokenBroker.cs"
+      ],
+      "existingFixture": false
+    },
+    {
+      "status": "A",
+      "paths": [
+        ".harness/fixtures/scrape-guard/pass/.harness/parser-primitives.json"
+      ],
+      "existingFixture": false
+    },
+    {
+      "status": "A",
+      "paths": [
+        ".harness/fixtures/secret-log-guard/fail-acronym-token/src/Ghcp/Features/RequestActivity/RequestActivityLog.cs"
+      ],
+      "existingFixture": false
+    },
+    {
+      "status": "A",
+      "paths": [
+        ".harness/fixtures/secret-log-guard/fail-property-projection/src/Ghcp/Features/Probe/Probe.cs"
+      ],
+      "existingFixture": false
+    },
+    {
+      "status": "A",
+      "paths": [
+        ".harness/fixtures/secret-log-guard/fail-template-casing/src/Ghcp/Features/Probe/Probe.cs"
+      ],
+      "existingFixture": false
+    },
+    {
+      "status": "A",
+      "paths": [
+        ".harness/fixtures/secret-log-guard/fail-template-stringify-sigil/src/Ghcp/Features/Probe/Probe.cs"
+      ],
+      "existingFixture": false
+    },
+    {
+      "status": "A",
+      "paths": [
+        ".harness/fixtures/secret-log-guard/fail-template-suppression/src/Ghcp/Features/Probe/Probe.cs"
+      ],
+      "existingFixture": false
+    },
+    {
+      "status": "A",
+      "paths": [
+        ".harness/fixtures/secret-log-guard/pass-acronym/src/Ghcp/Features/RequestActivity/RequestActivityLog.cs"
+      ],
+      "existingFixture": false
+    },
+    {
+      "status": "M",
+      "paths": [
+        ".harness/fixtures/secret-log-guard/pass/src/Ghcp/Features/RequestActivity/RequestActivityLog.cs"
+      ],
+      "existingFixture": true
+    },
+    {
+      "status": "M",
+      "paths": [
+        ".harness/fixtures/trust-guard/fail-allowlist-missing/src/Ghcp/Features/UpstreamDispatch/UpstreamTrustAnchors.cs"
+      ],
+      "existingFixture": true
+    },
+    {
+      "status": "M",
+      "paths": [
+        ".harness/fixtures/trust-guard/fail-ban-accept-any/src/Ghcp/Features/Probe/Probe.cs"
+      ],
+      "existingFixture": true
+    },
+    {
+      "status": "M",
+      "paths": [
+        ".harness/fixtures/trust-guard/fail-ban-allow-unknown/tests/Ghcp.CodecTests/Probe.cs"
+      ],
+      "existingFixture": true
+    },
+    {
+      "status": "M",
+      "paths": [
+        ".harness/fixtures/trust-guard/fail-ban-certificate-trust/src/Ghcp/Features/Probe/Probe.cs"
+      ],
+      "existingFixture": true
+    },
+    {
+      "status": "M",
+      "paths": [
+        ".harness/fixtures/trust-guard/fail-ban-custom-validation/src/Ghcp/Features/Probe/Probe.cs"
+      ],
+      "existingFixture": true
+    },
+    {
+      "status": "A",
+      "paths": [
+        ".harness/fixtures/trust-guard/fail-banned-name-literal/src/Ghcp/Features/Probe/Probe.cs"
+      ],
+      "existingFixture": false
+    },
+    {
+      "status": "M",
+      "paths": [
+        ".harness/fixtures/trust-guard/fail-callback-allowlist/src/Ghcp/Features/Probe/Probe.cs"
+      ],
+      "existingFixture": true
+    },
+    {
+      "status": "M",
+      "paths": [
+        ".harness/fixtures/trust-guard/fail-certificate-context/tools/Ghcp.MockUpstream/Probe.cs"
+      ],
+      "existingFixture": true
+    },
+    {
+      "status": "A",
+      "paths": [
+        ".harness/fixtures/trust-guard/fail-create-client-literal/src/Ghcp/Features/Probe/Probe.cs"
+      ],
+      "existingFixture": false
+    },
+    {
+      "status": "M",
+      "paths": [
+        ".harness/fixtures/trust-guard/pass/tests/Ghcp.CodecTests/UpstreamTrustDecisionTests.cs"
+      ],
+      "existingFixture": true
+    },
+    {
+      "status": "M",
+      "paths": [
+        ".harness/fixtures/trust-guard/pass/tests/Ghcp.HostTests/Platform/TrustStoreSnapshot.cs"
+      ],
+      "existingFixture": true
+    },
+    {
+      "status": "A",
+      "paths": [
+        ".harness/fixtures/trust-guard/security-regressions/src/Ghcp/Features/Probe/TrustOperations.cs"
+      ],
+      "existingFixture": false
+    },
+    {
+      "status": "A",
+      "paths": [
+        ".harness/fixtures/trust-guard/security-regressions/src/Ghcp/Features/UpstreamDispatch/CopilotHttpClientSetup.cs"
+      ],
+      "existingFixture": false
+    },
+    {
+      "status": "A",
+      "paths": [
+        ".harness/fixtures/trust-guard/security-regressions/src/Ghcp/Features/UpstreamDispatch/UpstreamTrustAnchors.cs"
+      ],
+      "existingFixture": false
+    },
+    {
+      "status": "A",
+      "paths": [
+        ".harness/fixtures/trust-guard/security-regressions/tests/Ghcp.HostTests/Platform/TrustStoreSnapshot.cs"
+      ],
+      "existingFixture": false
+    }
+  ]
+}

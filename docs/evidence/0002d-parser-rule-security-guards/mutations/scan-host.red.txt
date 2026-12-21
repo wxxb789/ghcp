@@ -1,0 +1,7 @@
+commit: 728ffd14dd39bf4bf4148a3ac78c050573f9cd2f
+command: dotnet fsi build.fsx self-test --filter scan.host-missing-out
+mutation: .harness/AnalyzerHost.fs:192
+-             Error [ hostFinding (sprintf "analyzer host produced no out.json (exit %d): %s" exitCode output) ]
++             Ok([], emptyIdentity)
+FAIL scan.host-missing-out (a successful exit without out.json)
+SELF-TEST: FAIL

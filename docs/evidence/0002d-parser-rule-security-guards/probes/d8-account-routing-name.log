@@ -1,0 +1,29 @@
+commit: 728ffd14dd39bf4bf4148a3ac78c050573f9cd2f
+command: CI=false NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1 TERM=dumb DOTNET_CLI_USE_MSBUILD_SERVER=0 MSBUILDDISABLENODEREUSE=1 UseSharedCompilation=false dotnet test --project tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-restore -- --treenode-filter "/*/*/AccountRoutingNameTests/*" --output detailed --show-test-results all --progress off
+scope: D8 unmodified head; assertions read the committed regex-oracle.json.
+exit: 0
+Running tests from Q:\.tools\.temp\gpqeraiwfz\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed TryNormalizeTrimsAndValidates(café, , False) (40ms)
+  from Q:\.tools\.temp\gpqeraiwfz\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed TryNormalizeTrimsAndValidates(-bad, , False) (40ms)
+  from Q:\.tools\.temp\gpqeraiwfz\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed TryNormalizeTrimsAndValidates( Work , Work, True) (41ms)
+  from Q:\.tools\.temp\gpqeraiwfz\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed TryNormalizeTrimsAndValidates(a
+, a, True) (35ms)
+  from Q:\.tools\.temp\gpqeraiwfz\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed TryNormalizeTrimsAndValidates(a·b-c_d, a·b-c_d, True) (42ms)
+  from Q:\.tools\.temp\gpqeraiwfz\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed PatternMatchesRegexOracle (58ms)
+  from Q:\.tools\.temp\gpqeraiwfz\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+Q:\.tools\.temp\gpqeraiwfz\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) passed [+6/x0/?0] (1s 747ms)
+
+  In process file artifacts produced:
+    - Q:\.tools\.temp\gpqeraiwfz\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
+
+Test run summary: Passed!
+  total: 6
+  failed: 0
+  succeeded: 6
+  skipped: 0
+  duration: 3s 568ms

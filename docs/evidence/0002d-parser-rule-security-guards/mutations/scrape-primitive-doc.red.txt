@@ -1,0 +1,7 @@
+commit: 9cacab7ab9b9284a463000d0a5aa49abc3bf7afe
+command: dotnet fsi build.fsx self-test --filter scrape.primitive-doc
+mutation: .harness/analyzers/ScrapeChecks.fs:230
+-             if not hasRow then emit "SCRAPE.primitive-doc" designPath (sprintf "primitive %s must have exactly one parser-rule row with its decision anchor" binding)
++             if false && not hasRow then emit "SCRAPE.primitive-doc" designPath (sprintf "primitive %s must have exactly one parser-rule row with its decision anchor" binding)
+FAIL scrape.primitive-doc (primitive-doc)
+SELF-TEST: FAIL

@@ -1,0 +1,7 @@
+commit: 9cacab7ab9b9284a463000d0a5aa49abc3bf7afe
+command: dotnet fsi build.fsx self-test --filter scrape.process-grep
+mutation: .harness/analyzers/ScrapeBody.fs:451
+-                 | Some exe when executables.Contains exe -> ()
++                 | Some _ -> ()
+FAIL scrape.process-grep (proc_grep.fs)
+SELF-TEST: FAIL

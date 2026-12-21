@@ -1,0 +1,7 @@
+commit: 9cacab7ab9b9284a463000d0a5aa49abc3bf7afe
+command: dotnet fsi build.fsx self-test --filter bypass.lockfile-guard/fail-nowarn-entity
+mutation: .harness/LockfileGuard.fs:80
+-         ilWarningIds.Contains item || isBareIlNumber item
++         false
+FAIL bypass.lockfile-guard/fail-nowarn-entity ()
+SELF-TEST: FAIL

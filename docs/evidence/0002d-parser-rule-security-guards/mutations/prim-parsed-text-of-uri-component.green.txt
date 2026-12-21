@@ -1,0 +1,5 @@
+commit: 9cacab7ab9b9284a463000d0a5aa49abc3bf7afe
+command: dotnet fsi build.fsx self-test --filter prim.of-uri-component
+restored: .harness/ParsedText.fs:193
+PASS prim.of-uri-component (URI component preserves escaping without the fragment delimiter)
+SELF-TEST: PASS (1 cases)

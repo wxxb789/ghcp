@@ -1,0 +1,7 @@
+commit: 9cacab7ab9b9284a463000d0a5aa49abc3bf7afe
+command: dotnet fsi build.fsx self-test --filter scrape.primitive-caller
+mutation: .harness/analyzers/ScrapeBody.fs:573
+-             | Some entry when caller = "" || not (List.contains caller entry.Callers) ->
++             | Some entry when false && (caller = "" || not (List.contains caller entry.Callers)) ->
+FAIL scrape.primitive-caller (extension member caller)
+SELF-TEST: FAIL

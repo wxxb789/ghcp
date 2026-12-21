@@ -1,0 +1,175 @@
+{
+  "schema": 1,
+  "codeCommit": "728ffd14dd39bf4bf4148a3ac78c050573f9cd2f",
+  "requiredPairs": 106,
+  "recordedPairs": 35,
+  "missingPairs": 71,
+  "categories": {
+    "Migrated rule IDs": {
+      "required": 25,
+      "recorded": 7
+    },
+    "SCAN": {
+      "required": 6,
+      "recorded": 3
+    },
+    "SCRAPE": {
+      "required": 22,
+      "recorded": 1
+    },
+    "BANNED": {
+      "required": 3,
+      "recorded": 0
+    },
+    "Bypass fixture rows": {
+      "required": 7,
+      "recorded": 0
+    },
+    "Zero-match rule": {
+      "required": 1,
+      "recorded": 0
+    },
+    "IL2121 exemption": {
+      "required": 1,
+      "recorded": 1
+    },
+    "Product validators and reflection": {
+      "required": 9,
+      "recorded": 9
+    },
+    "Primitive mustFail cases": {
+      "required": 32,
+      "recorded": 14
+    }
+  },
+  "canonicalIds": [
+    "il2121",
+    "prim-git-z-records",
+    "prim-goal-status-first-word",
+    "prim-harness-list-read",
+    "prim-identifier-words",
+    "prim-line-text-lines",
+    "prim-line-text-single",
+    "prim-ms-build-list-items",
+    "prim-parsed-text-contains",
+    "prim-parsed-text-tokens",
+    "prim-path-text-is-under",
+    "prim-path-text-relative",
+    "prim-path-text-segments",
+    "prim-repo-line-count",
+    "prim-squash-title-parse",
+    "product-dns-label",
+    "product-editor-ascii",
+    "product-editor-pkgver",
+    "product-github-base64",
+    "product-github-name",
+    "product-integer-newline",
+    "product-m365-slashes",
+    "product-routing-name",
+    "product-start-trust",
+    "rule-EGRESS.detector-missing",
+    "rule-LOCK.feed",
+    "rule-LOCK.il-nowarn",
+    "rule-LOCK.missing-lockfile",
+    "rule-LOCK.ui-lockfile",
+    "rule-R9.os-check-outside-platform",
+    "rule-R9.platform-directive",
+    "scan-compilation-error",
+    "scan-host",
+    "scan-sdk-mismatch",
+    "scrape-use"
+  ],
+  "unrecordedRules": {
+    "migrated": [
+      "TRUST.banned-store-access",
+      "TRUST.banned-certificate-context",
+      "TRUST.banned-verification-flags",
+      "TRUST.macos-key-storage",
+      "TRUST.snapshot-allowlist",
+      "TRUST.unicode-escape",
+      "TRUST.shadow-trust-type",
+      "TRUST.remote-callback-allowlist",
+      "TRUST.handler-factory-allowlist",
+      "TRUST.allowlist-missing",
+      "TRUST.banned-name-literal",
+      "TRUST.create-client-constant",
+      "R9.interop-outside-platform",
+      "R9.broker-type",
+      "R9.broker-seam",
+      "SECRETLOG.banned-placeholder",
+      "DEPEND.prohibited-source",
+      "LOCK.testhost-codec"
+    ],
+    "SCAN": [
+      "SCAN.inactive-code",
+      "SCAN.roslyn-behind",
+      "SCAN.fixture-owner"
+    ],
+    "SCRAPE": [
+      "SCRAPE.process",
+      "SCRAPE.unchecked-file",
+      "SCRAPE.hash-directive",
+      "SCRAPE.primitive-signature",
+      "SCRAPE.primitive-caller",
+      "SCRAPE.primitive-body",
+      "SCRAPE.primitive-new",
+      "SCRAPE.primitive-planned",
+      "SCRAPE.primitive-widened",
+      "SCRAPE.primitive-removed-doc",
+      "SCRAPE.primitive-doc",
+      "SCRAPE.list-format",
+      "SCRAPE.regex-comment",
+      "SCRAPE.rule-doc",
+      "SCRAPE.waiver-reason",
+      "SCRAPE.waiver-grew",
+      "SCRAPE.waiver-new",
+      "SCRAPE.waiver-until",
+      "SCRAPE.waiver-expired",
+      "SCRAPE.waiver-stale",
+      "SCRAPE.waiver-slack"
+    ],
+    "BANNED": [
+      "BANNED.suppression",
+      "BANNED.justification",
+      "BANNED.symbols"
+    ],
+    "zeroMatch": "cli.zero-match-filter behavior checked by direct activation commands; no canonical mutation pair recorded",
+    "supplementalScan": "SCAN.restore is present in sections A and D12; the evidence budget says six SCAN rows. No supplemental pair recorded."
+  },
+  "unrecordedPrimitiveBindings": {
+    "Identifier.hasSuffix": "The named acronym case calls Identifier.words, not hasSuffix.",
+    "Display.truncate": "The named zero-match case does not call the truncation binding.",
+    "Cli.splitList": "The named zero-match case does not call the comma-list parser.",
+    "ParsedText.equals": "The named trust fixture uses ParsedText.contains instead.",
+    "ParsedText.startsWith": "The named trust fixture uses ParsedText.contains instead.",
+    "ParsedText.ofJsonString": "scrape.parsedtext-mint validates analyzer findings for an unauthorized caller in a synthetic fixture, not the shipped producer behavior.",
+    "ParsedText.ofXmlValue": "scrape.parsedtext-mint validates analyzer findings for an unauthorized caller in a synthetic fixture, not the shipped producer behavior.",
+    "ParsedText.ofUriComponent": "scrape.parsedtext-mint validates analyzer findings for an unauthorized caller in a synthetic fixture, not the shipped producer behavior.",
+    "ParsedText.ofSseData": "scrape.parsedtext-mint validates analyzer findings for an unauthorized caller in a synthetic fixture, not the shipped producer behavior.",
+    "ParsedText.ofHeaderValue": "scrape.parsedtext-mint validates analyzer findings for an unauthorized caller in a synthetic fixture, not the shipped producer behavior.",
+    "ParsedText.ofCapturedLine": "scrape.parsedtext-mint validates analyzer findings for an unauthorized caller in a synthetic fixture, not the shipped producer behavior.",
+    "ParsedText.ofSyntaxValueText": "scrape.parsedtext-mint validates analyzer findings for an unauthorized caller in a synthetic fixture, not the shipped producer behavior.",
+    "ParsedText.ofMarkdigLiteral": "scrape.parsedtext-mint validates analyzer findings for an unauthorized caller in a synthetic fixture, not the shipped producer behavior.",
+    "ParsedText.Unsafe.wrap": "scrape.parsedtext-mint validates analyzer findings for an unauthorized caller in a synthetic fixture, not the shipped producer behavior.",
+    "RuleText.ofRuleTable": "scrape.parsedtext-mint validates analyzer findings for an unauthorized caller in a synthetic fixture, not the shipped producer behavior.",
+    "SecretValue.ofPlantedFixture": "scrape.parsedtext-mint validates analyzer findings for an unauthorized caller in a synthetic fixture, not the shipped producer behavior."
+  },
+  "nonexistentPrimitiveEntries": 2,
+  "invalidCiteNames": [
+    "bypass.egress-guard/fail-single-quote-tunit",
+    "bypass.lockfile-guard/fail-feed-commented-block",
+    "bypass.lockfile-guard/fail-feed-single-quote",
+    "bypass.lockfile-guard/fail-nowarn-entity",
+    "bypass.lockfile-guard/fail-nowarn-indirection",
+    "bypass.lockfile-guard/fail-nowarn-lowercase",
+    "bypass.trust-guard/fail-allowlist-comment"
+  ],
+  "noncanonicalBypassProbePairs": [
+    1,
+    2,
+    3,
+    7
+  ],
+  "unrecordedRuleReasons": "Scoped restore/analyzer fixture runs timed out under this host’s load; no timed-out run or failure before the named test was recorded as a proof.",
+  "firstRunWorktreePolicy": "Disposable detached worktrees; byte-for-byte restoration; code HEAD unchanged."
+}

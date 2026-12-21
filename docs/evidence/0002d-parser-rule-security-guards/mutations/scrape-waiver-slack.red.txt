@@ -1,0 +1,7 @@
+commit: 9cacab7ab9b9284a463000d0a5aa49abc3bf7afe
+command: dotnet fsi build.fsx self-test --filter scrape.waiver-slack
+mutation: .harness/analyzers/ScrapeRules.fs:307
+-                     if claimed <= 0 || actual < claimed then
++                     if false && (claimed <= 0 || actual < claimed) then
+FAIL scrape.waiver-slack (zero-count API is slack)
+SELF-TEST: FAIL

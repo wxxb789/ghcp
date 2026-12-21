@@ -1,0 +1,5 @@
+commit: 728ffd14dd39bf4bf4148a3ac78c050573f9cd2f
+command: dotnet fsi build.fsx self-test --filter trust-guard.fail-banned-name-literal
+restored: .harness/analyzers/TrustRules.fs:204
+PASS trust-guard.fail-banned-name-literal (TRUST.banned-name-literal, TRUST.allowlist-missing)
+SELF-TEST: PASS (1 cases)

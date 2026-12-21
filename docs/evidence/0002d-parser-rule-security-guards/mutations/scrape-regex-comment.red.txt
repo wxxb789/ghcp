@@ -1,0 +1,7 @@
+commit: 9cacab7ab9b9284a463000d0a5aa49abc3bf7afe
+command: dotnet fsi build.fsx self-test --filter scrape.regex-comment
+mutation: .harness/analyzers/ScrapeBody.fs:697
+-                     if regexUse body && not hasComment then
++                     if regexUse body && hasComment then
+FAIL scrape.regex-comment (code trivia rather than a // inside a regex string)
+SELF-TEST: FAIL

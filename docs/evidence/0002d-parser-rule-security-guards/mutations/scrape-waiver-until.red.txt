@@ -1,0 +1,7 @@
+commit: 9cacab7ab9b9284a463000d0a5aa49abc3bf7afe
+command: dotnet fsi build.fsx self-test --filter scrape.waiver-until
+mutation: .harness/analyzers/ScrapeChecks.fs:288
+-             | Error message -> emit "SCRAPE.waiver-until" waiverPath (sprintf "waiver for %s has invalid goal %s: %s" label waiver.Until message)
++             | Error _ -> ()
+FAIL scrape.waiver-until (until)
+SELF-TEST: FAIL

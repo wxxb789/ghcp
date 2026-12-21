@@ -1,0 +1,168 @@
+{
+  "schema": 1,
+  "codeCommit": "728ffd14dd39bf4bf4148a3ac78c050573f9cd2f",
+  "expected": {
+    "exactOrPath": 21,
+    "producer": 11,
+    "total": 32
+  },
+  "observed": {
+    "exact": 16,
+    "path": 3,
+    "producer": 11,
+    "total": 30,
+    "distinctMustFailCases": 13
+  },
+  "bindings": [
+    {
+      "binding": "PathText.isUnder",
+      "kind": "path",
+      "mustFail": "pathtext.windows-separator"
+    },
+    {
+      "binding": "PathText.segments",
+      "kind": "path",
+      "mustFail": "pathtext.windows-separator"
+    },
+    {
+      "binding": "PathText.relative",
+      "kind": "path",
+      "mustFail": "pathtext.windows-separator"
+    },
+    {
+      "binding": "LineText.lines",
+      "kind": "exact",
+      "mustFail": "linetext.crlf"
+    },
+    {
+      "binding": "LineText.single",
+      "kind": "exact",
+      "mustFail": "linetext.crlf"
+    },
+    {
+      "binding": "HarnessList.read",
+      "kind": "exact",
+      "mustFail": "scrape.list-format"
+    },
+    {
+      "binding": "GitZ.records",
+      "kind": "exact",
+      "mustFail": "scrape.git-z-records"
+    },
+    {
+      "binding": "MsBuildList.items",
+      "kind": "exact",
+      "mustFail": "lockfile-guard.fail-nowarn-multiline"
+    },
+    {
+      "binding": "GoalStatus.firstWord",
+      "kind": "exact",
+      "mustFail": "scrape.goal-status-punctuation"
+    },
+    {
+      "binding": "SquashTitle.parse",
+      "kind": "exact",
+      "mustFail": "scrape.squash-title-exact-id"
+    },
+    {
+      "binding": "Identifier.words",
+      "kind": "exact",
+      "mustFail": "secret-log-guard.fail-acronym-token"
+    },
+    {
+      "binding": "Identifier.hasSuffix",
+      "kind": "exact",
+      "mustFail": "secret-log-guard.fail-acronym-token"
+    },
+    {
+      "binding": "Display.truncate",
+      "kind": "exact",
+      "mustFail": "cli.zero-match-filter"
+    },
+    {
+      "binding": "Cli.splitList",
+      "kind": "exact",
+      "mustFail": "cli.zero-match-filter"
+    },
+    {
+      "binding": "Repo.lineCount",
+      "kind": "exact",
+      "mustFail": "loc.cap"
+    },
+    {
+      "binding": "ParsedText.equals",
+      "kind": "exact",
+      "mustFail": "trust-guard.fail-banned-name-literal"
+    },
+    {
+      "binding": "ParsedText.startsWith",
+      "kind": "exact",
+      "mustFail": "trust-guard.fail-banned-name-literal"
+    },
+    {
+      "binding": "ParsedText.contains",
+      "kind": "exact",
+      "mustFail": "trust-guard.fail-banned-name-literal"
+    },
+    {
+      "binding": "ParsedText.tokens",
+      "kind": "exact",
+      "mustFail": "scrape.parsedtext-tokens"
+    },
+    {
+      "binding": "ParsedText.ofJsonString",
+      "kind": "producer",
+      "mustFail": "scrape.parsedtext-mint"
+    },
+    {
+      "binding": "ParsedText.ofXmlValue",
+      "kind": "producer",
+      "mustFail": "scrape.parsedtext-mint"
+    },
+    {
+      "binding": "ParsedText.ofUriComponent",
+      "kind": "producer",
+      "mustFail": "scrape.parsedtext-mint"
+    },
+    {
+      "binding": "ParsedText.ofSseData",
+      "kind": "producer",
+      "mustFail": "scrape.parsedtext-mint"
+    },
+    {
+      "binding": "ParsedText.ofHeaderValue",
+      "kind": "producer",
+      "mustFail": "scrape.parsedtext-mint"
+    },
+    {
+      "binding": "ParsedText.ofCapturedLine",
+      "kind": "producer",
+      "mustFail": "scrape.parsedtext-mint"
+    },
+    {
+      "binding": "ParsedText.ofSyntaxValueText",
+      "kind": "producer",
+      "mustFail": "scrape.parsedtext-mint"
+    },
+    {
+      "binding": "ParsedText.ofMarkdigLiteral",
+      "kind": "producer",
+      "mustFail": "scrape.parsedtext-mint"
+    },
+    {
+      "binding": "ParsedText.Unsafe.wrap",
+      "kind": "producer",
+      "mustFail": "scrape.parsedtext-mint"
+    },
+    {
+      "binding": "RuleText.ofRuleTable",
+      "kind": "producer",
+      "mustFail": "scrape.parsedtext-mint"
+    },
+    {
+      "binding": "SecretValue.ofPlantedFixture",
+      "kind": "producer",
+      "mustFail": "scrape.parsedtext-mint"
+    }
+  ]
+}

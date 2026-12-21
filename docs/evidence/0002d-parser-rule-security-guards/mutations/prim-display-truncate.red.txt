@@ -1,0 +1,7 @@
+commit: 9cacab7ab9b9284a463000d0a5aa49abc3bf7afe
+command: dotnet fsi build.fsx self-test --filter prim.display-truncate
+mutation: .harness/Display.fs:6
+-     let truncate (count: int) (lines: ParsedText list) : ParsedText list = List.truncate count lines
++     let truncate (count: int) (lines: ParsedText list) : ParsedText list = lines
+FAIL prim.display-truncate (truncate keeps only whole lines)
+SELF-TEST: FAIL

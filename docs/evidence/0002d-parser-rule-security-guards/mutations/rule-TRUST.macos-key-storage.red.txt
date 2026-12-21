@@ -1,0 +1,7 @@
+commit: 728ffd14dd39bf4bf4148a3ac78c050573f9cd2f
+command: dotnet fsi build.fsx self-test --filter trust-guard.fail-snapshot-machine-key
+mutation: .harness/analyzers/TrustRules.fs:270
+-                             "TRUST.macos-key-storage"
++                             "TRUST.macos-key-storage-mutated"
+FAIL trust-guard.fail-snapshot-machine-key (expected tests/Ghcp.HostTests/Platform/TrustStoreSnapshot.cs:25: ["TRUST.macos-key-storage"]; TRUST.macos-key-storage-mutated tests/Ghcp.HostTests/Platform/TrustStoreSnapshot.cs:25 PKCS#12 persistence flag 'MachineKeySet' is banned; load with default flags)
+SELF-TEST: FAIL

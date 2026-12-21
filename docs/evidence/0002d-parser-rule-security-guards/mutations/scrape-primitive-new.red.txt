@@ -1,0 +1,7 @@
+commit: 9cacab7ab9b9284a463000d0a5aa49abc3bf7afe
+command: dotnet fsi build.fsx self-test --filter scrape.primitive-new-no-mustfail
+mutation: .harness/analyzers/ScrapeChecks.fs:231
+-             if not hasCase then emit "SCRAPE.primitive-new" primitivePath (sprintf "primitive %s names no registered mustFail self-test case" binding)
++             if false && not hasCase then emit "SCRAPE.primitive-new" primitivePath (sprintf "primitive %s names no registered mustFail self-test case" binding)
+FAIL scrape.primitive-new-no-mustfail (missing mustFail)
+SELF-TEST: FAIL

@@ -1,0 +1,5 @@
+commit: 728ffd14dd39bf4bf4148a3ac78c050573f9cd2f
+command: dotnet fsi build.fsx self-test --filter trust-guard.fail-shadow-storename
+restored: .harness/analyzers/TrustRules.fs:170
+PASS trust-guard.fail-shadow-storename (TRUST.shadow-trust-type)
+SELF-TEST: PASS (1 cases)

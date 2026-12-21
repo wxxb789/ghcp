@@ -1,0 +1,7 @@
+commit: 728ffd14dd39bf4bf4148a3ac78c050573f9cd2f
+command: dotnet fsi build.fsx self-test --filter trust-guard.fail-default-create-client
+mutation: .harness/analyzers/TrustRules.fs:527
+-                             "TRUST.create-client-constant"
++                             "TRUST.create-client-constant-mutated"
+FAIL trust-guard.fail-default-create-client (expected src/Ghcp/Features/Probe/TrustOperations.cs:14: ["TRUST.create-client-constant"]; TRUST.create-client-constant-mutated src/Ghcp/Features/Probe/TrustOperations.cs:14 IHttpClientFactory.CreateClient requires a name from a public const string field of CopilotHttpClientSetup)
+SELF-TEST: FAIL

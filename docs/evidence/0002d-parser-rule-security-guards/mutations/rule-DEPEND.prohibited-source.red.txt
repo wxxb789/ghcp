@@ -1,0 +1,7 @@
+commit: 728ffd14dd39bf4bf4148a3ac78c050573f9cd2f
+command: dotnet fsi build.fsx self-test --filter dependency-guard.fail-bound-using
+mutation: .harness/analyzers/DependencyRules.fs:88
+-             findings.Add { Rule = RuleId; Path = source.File.RelativePath; Line = line; Message = message }
++             findings.Add { Rule = "DEPEND.prohibited-source-mutated"; Path = source.File.RelativePath; Line = line; Message = message }
+FAIL dependency-guard.fail-bound-using (expected src/Ghcp/ProhibitedImport.cs:1: ["DEPEND.prohibited-source"]; DEPEND.prohibited-source-mutated src/Ghcp/ProhibitedImport.cs:1 prohibited Microsoft.Identity.Client* using directive)
+SELF-TEST: FAIL

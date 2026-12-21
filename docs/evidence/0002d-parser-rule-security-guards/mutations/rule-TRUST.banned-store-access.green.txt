@@ -1,0 +1,5 @@
+commit: 728ffd14dd39bf4bf4148a3ac78c050573f9cd2f
+command: dotnet fsi build.fsx self-test --filter trust-guard.legacy-store-line-multiset
+restored: .harness/analyzers/TrustRules.fs:235
+PASS trust-guard.legacy-store-line-multiset (TRUST.banned-store-access src/Ghcp/Features/Probe/Probe.cs:7 X509Store type reference at column 19 is banned outside the snapshot template; TRUST.banned-store-access src/Ghcp/Features/Probe/Probe.cs:7 X509Store type reference at column 45 is banned outside the snapshot template; TRUST.allowlist-missing src/Ghcp/Features/UpstreamDispatch/CopilotHttpClientSetup.cs:0 allowlisted file is missing; TRUST.allowlist-missing src/Ghcp/Features/UpstreamDispatch/UpstreamTrustAnchors.cs:0 allowlisted file is missing)
+SELF-TEST: PASS (1 cases)

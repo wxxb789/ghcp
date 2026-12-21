@@ -1,0 +1,7 @@
+commit: 9cacab7ab9b9284a463000d0a5aa49abc3bf7afe
+command: dotnet fsi build.fsx self-test --filter scrape.primitive-widened-callers
+mutation: .harness/analyzers/ScrapeChecks.fs:238
+-                 if not (Set.isSubset addedCallers allowedCallers) || (changedDelimiters && not allowedDelimiters)
++                 if false && (not (Set.isSubset addedCallers allowedCallers) || (changedDelimiters && not allowedDelimiters))
+FAIL scrape.primitive-widened-callers (same-PR planned entry cannot authorize widened callers)
+SELF-TEST: FAIL

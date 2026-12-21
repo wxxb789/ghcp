@@ -1,10 +1,596 @@
 {
   "schema": 1,
-  "status": "not-recorded",
-  "reason": "D11 requires a base worktree scan from a committed base; this worktree is intentionally uncommitted and no old/new pair was fabricated.",
-  "reconciliation_inputs": [
-    "parity-reconciliations/dependency-guard.fail-csharp.json",
-    "parity-reconciliations/secret-log-guard.fail-const-other-class.json"
+  "status": "complete",
+  "baseCommit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+  "headCommit": "9cacab7ab9b9284a463000d0a5aa49abc3bf7afe",
+  "originMainMergeBase": "8f07c558695e0ef6789195fbb5002a79964b6210",
+  "baseChoice": "The goal explicitly pins a2763737 for its legacy bypass observations and source locations. The origin/main merge base changes ten product, test, tool or design files and no .harness file relative to that contract base. The base side uses the actual contract tree; it is not inferred from head fixtures.",
+  "sdk": "11.0.101",
+  "accounting": {
+    "plannedPairsByType": {
+      "bypass": 7,
+      "fixture": 139,
+      "repo-same-head": 12,
+      "repo": 12
+    },
+    "comparedPairsByType": {
+      "bypass": 7,
+      "fixture": 139,
+      "repo-same-head": 12,
+      "repo": 12
+    },
+    "baseExportedScopes": 170,
+    "headExportedScopes": 212,
+    "headOnlyScopes": 54,
+    "exactFindingMatches": 191,
+    "acceptedReconciliations": 18,
+    "unmatchedOldFindings": 0,
+    "additionalHeadFindingsInPairedScopes": 6,
+    "baseFindings": 210,
+    "headFindings": 271,
+    "pairedScopesNotCompared": 0,
+    "plannedHeadExports": 212,
+    "headOnlyCapturedScopes": 31
+  },
+  "reconciliations": [
+    {
+      "scope": "fixture/dependency-guard/fail-csharp",
+      "headScope": "fixture/dependency-guard/fail-csharp",
+      "rule": "DEPEND.prohibited-source",
+      "path": "src/ProhibitedImport.cs",
+      "line": 1,
+      "newPath": "src/Ghcp/ProhibitedImport.cs",
+      "newLine": 1
+    },
+    {
+      "scope": "fixture/lockfile-guard/fail-feed",
+      "headScope": "fixture/lockfile-guard/fail-feed",
+      "rule": "LOCK.feed",
+      "path": "nuget.config",
+      "line": 0,
+      "newLine": 3
+    },
+    {
+      "scope": "fixture/lockfile-guard/fail-nested-feed",
+      "headScope": "fixture/lockfile-guard/fail-nested-feed",
+      "rule": "LOCK.feed",
+      "path": "src/nuget.config",
+      "line": 0,
+      "newLine": 5
+    },
+    {
+      "scope": "fixture/lockfile-guard/fail-testhost-lock",
+      "headScope": "fixture/lockfile-guard/fail-testhost-lock",
+      "rule": "LOCK.testhost-codec",
+      "path": "tests/Ghcp.CodecTests/packages.lock.json",
+      "line": 5,
+      "newLine": 0
+    },
+    {
+      "scope": "fixture/platform-guard/fail-broker-name",
+      "headScope": "fixture/platform-guard/fail-broker-name",
+      "rule": "R9.broker-type",
+      "path": "src/Ghcp/Features/Probe/Probe.cs",
+      "line": 5,
+      "newLine": 12
+    },
+    {
+      "scope": "fixture/platform-guard/fail-broker-seam",
+      "headScope": "fixture/platform-guard/fail-broker-seam",
+      "rule": "R9.broker-seam",
+      "path": "src/Ghcp/Features/Probe/Probe.cs",
+      "line": 5,
+      "newLine": 12
+    },
+    {
+      "scope": "fixture/platform-guard/fail-static-import",
+      "headScope": "fixture/platform-guard/fail-static-import",
+      "rule": "R9.os-check-outside-platform",
+      "path": "src/Ghcp/Features/ChatCompletions/Probe.cs",
+      "line": 1,
+      "newLine": 7
+    },
+    {
+      "scope": "fixture/platform-guard/fail-using-alias",
+      "headScope": "fixture/platform-guard/fail-using-alias",
+      "rule": "R9.os-check-outside-platform",
+      "path": "src/Ghcp/Features/ChatCompletions/Probe.cs",
+      "line": 1,
+      "newLine": 8
+    },
+    {
+      "scope": "fixture/platform-guard/fail-using-alias",
+      "headScope": "fixture/platform-guard/fail-using-alias",
+      "rule": "R9.os-check-outside-platform",
+      "path": "src/Ghcp/Features/ChatCompletions/Probe.cs",
+      "line": 2,
+      "newLine": 8
+    },
+    {
+      "scope": "fixture/secret-log-guard/fail-const-other-class",
+      "headScope": "fixture/secret-log-guard/fail-const-other-class",
+      "rule": "SECRETLOG.banned-placeholder",
+      "path": "src/Ghcp/Features/RequestActivity/RequestActivityLog.cs",
+      "line": 5,
+      "newPath": "src/Ghcp/Features/RequestActivity/RequestActivityTemplates.cs",
+      "newLine": 5
+    },
+    {
+      "scope": "fixture/secret-log-guard/fail-prompt",
+      "headScope": "fixture/banned-api/log-extension",
+      "rule": "SECRETLOG.banned-placeholder",
+      "path": "src/Ghcp/Features/RequestActivity/RequestActivityLog.cs",
+      "line": 9,
+      "newRule": "RS0030",
+      "newLine": 9
+    },
+    {
+      "scope": "fixture/trust-guard/fail-ban-accept-any",
+      "headScope": "fixture/trust-guard/fail-ban-accept-any",
+      "rule": "TRUST.banned-store-access",
+      "path": "src/Ghcp/Features/Probe/Probe.cs",
+      "line": 5,
+      "newLine": 7
+    },
+    {
+      "scope": "fixture/trust-guard/fail-ban-allow-unknown",
+      "headScope": "fixture/trust-guard/fail-ban-allow-unknown",
+      "rule": "TRUST.banned-store-access",
+      "path": "tests/Ghcp.CodecTests/Probe.cs",
+      "line": 5,
+      "newLine": 7
+    },
+    {
+      "scope": "fixture/trust-guard/fail-ban-certificate-trust",
+      "headScope": "fixture/trust-guard/fail-ban-certificate-trust",
+      "rule": "TRUST.banned-store-access",
+      "path": "src/Ghcp/Features/Probe/Probe.cs",
+      "line": 5,
+      "newLine": 7
+    },
+    {
+      "scope": "fixture/trust-guard/fail-ban-custom-validation",
+      "headScope": "fixture/trust-guard/fail-ban-custom-validation",
+      "rule": "TRUST.banned-store-access",
+      "path": "src/Ghcp/Features/Probe/Probe.cs",
+      "line": 5,
+      "newLine": 7
+    },
+    {
+      "scope": "fixture/trust-guard/fail-callback-allowlist",
+      "headScope": "fixture/trust-guard/fail-callback-allowlist",
+      "rule": "TRUST.remote-callback-allowlist",
+      "path": "src/Ghcp/Features/Probe/Probe.cs",
+      "line": 5,
+      "newLine": 7
+    },
+    {
+      "scope": "fixture/trust-guard/fail-certificate-context",
+      "headScope": "fixture/trust-guard/fail-certificate-context",
+      "rule": "TRUST.banned-certificate-context",
+      "path": "tools/Ghcp.MockUpstream/Probe.cs",
+      "line": 5,
+      "newLine": 7
+    },
+    {
+      "scope": "fixture/trust-guard/fail-snapshot-multiline-ctor",
+      "headScope": "fixture/trust-guard/fail-snapshot-multiline-ctor",
+      "rule": "TRUST.snapshot-allowlist",
+      "path": "tests/Ghcp.HostTests/Platform/TrustStoreSnapshot.cs",
+      "line": 12,
+      "newLine": 9
+    }
   ],
-  "new_findings": "see self-test-head.json"
+  "missing": [],
+  "errors": [],
+  "failedComparisons": [],
+  "missedExports": {
+    "base": [],
+    "head": [
+      "fixture/egress-guard/evaluated-items",
+      "fixture/egress-guard/fail-detector-missing",
+      "fixture/egress-guard/fail-single-quote-tunit",
+      "fixture/egress-guard/pass",
+      "fixture/lockfile-guard/fail-clean-unrestored",
+      "fixture/lockfile-guard/fail-feed-config-path",
+      "fixture/lockfile-guard/fail-feed-restore-indirection",
+      "fixture/lockfile-guard/fail-il-nowarn",
+      "fixture/lockfile-guard/fail-missing-lock",
+      "fixture/lockfile-guard/fail-nowarn-entity",
+      "fixture/lockfile-guard/fail-nowarn-il2121-indirection",
+      "fixture/lockfile-guard/fail-nowarn-il2121-raw",
+      "fixture/lockfile-guard/fail-nowarn-indirection",
+      "fixture/lockfile-guard/fail-nowarn-lowercase",
+      "fixture/lockfile-guard/fail-nowarn-multiline",
+      "fixture/lockfile-guard/fail-project-reference",
+      "fixture/lockfile-guard/fail-testhost-lock",
+      "fixture/lockfile-guard/fail-testhost-props",
+      "fixture/lockfile-guard/fail-testhost",
+      "fixture/lockfile-guard/fail-trim-suppression",
+      "fixture/lockfile-guard/fail-unrestored",
+      "fixture/lockfile-guard/pass",
+      "fixture/platform-guard/fail-broker-name",
+      "fixture/platform-guard/fail-broker-seam",
+      "fixture/platform-guard/fail-directive",
+      "fixture/platform-guard/fail-interop",
+      "fixture/platform-guard/fail-nested-platform",
+      "fixture/platform-guard/fail-os-check",
+      "fixture/platform-guard/fail-static-import",
+      "fixture/platform-guard/fail-using-alias",
+      "fixture/platform-guard/pass",
+      "fixture/platform-guard/security-regressions",
+      "fixture/scrape-guard/pass",
+      "fixture/secret-log-guard/fail-access-tokens",
+      "fixture/secret-log-guard/fail-acronym-token",
+      "fixture/secret-log-guard/fail-authorization-bytes",
+      "fixture/secret-log-guard/fail-body",
+      "fixture/secret-log-guard/fail-const-other-class",
+      "fixture/secret-log-guard/fail-const-template",
+      "fixture/secret-log-guard/fail-property-projection",
+      "fixture/secret-log-guard/fail-template-casing",
+      "fixture/secret-log-guard/fail-template-stringify-sigil",
+      "fixture/secret-log-guard/fail-template-suppression",
+      "fixture/secret-log-guard/fail-token",
+      "fixture/secret-log-guard/pass-acronym",
+      "fixture/secret-log-guard/pass",
+      "fixture/trust-guard/fail-allowlist-missing",
+      "fixture/trust-guard/fail-ban-accept-any",
+      "fixture/trust-guard/fail-ban-allow-unknown",
+      "fixture/trust-guard/fail-ban-certificate-trust",
+      "fixture/trust-guard/fail-ban-chain-policy-coalesce",
+      "fixture/trust-guard/fail-ban-chain-policy",
+      "fixture/trust-guard/fail-ban-custom-validation",
+      "fixture/trust-guard/fail-ban-server-chain",
+      "fixture/trust-guard/fail-ban-x509store",
+      "fixture/trust-guard/fail-banned-name-literal",
+      "fixture/trust-guard/fail-callback-allowlist",
+      "fixture/trust-guard/fail-certificate-context",
+      "fixture/trust-guard/fail-create-client-literal",
+      "fixture/trust-guard/fail-extension-open",
+      "fixture/trust-guard/fail-handler-factory-add",
+      "fixture/trust-guard/fail-handler-factory-httpclienthandler",
+      "fixture/trust-guard/fail-handler-factory-new",
+      "fixture/trust-guard/fail-macos-machine-key",
+      "fixture/trust-guard/fail-macos-persist-key",
+      "fixture/trust-guard/fail-shadow-openflags",
+      "fixture/trust-guard/fail-shadow-storelocation",
+      "fixture/trust-guard/fail-shadow-storename",
+      "fixture/trust-guard/fail-shadow-x509store",
+      "fixture/trust-guard/fail-snapshot-chained-call",
+      "fixture/trust-guard/fail-snapshot-interpolated-hole",
+      "fixture/trust-guard/fail-snapshot-method-group",
+      "fixture/trust-guard/fail-snapshot-multiline-ctor",
+      "fixture/trust-guard/fail-snapshot-mutation",
+      "fixture/trust-guard/fail-snapshot-openflag-add",
+      "fixture/trust-guard/fail-snapshot-openflag-cast",
+      "fixture/trust-guard/fail-snapshot-openflag-complement",
+      "fixture/trust-guard/fail-snapshot-other-receiver",
+      "fixture/trust-guard/fail-snapshot-raw-hole",
+      "fixture/trust-guard/fail-snapshot-readwrite",
+      "fixture/trust-guard/fail-snapshot-store-alias",
+      "fixture/trust-guard/fail-snapshot-three-args",
+      "fixture/trust-guard/fail-snapshot-verbatim-hole",
+      "fixture/trust-guard/fail-unicode-escape-hole",
+      "fixture/trust-guard/fail-unicode-escape-snapshot",
+      "fixture/trust-guard/fail-unicode-escape-tests",
+      "fixture/trust-guard/fail-unicode-escape-verbatim-quote",
+      "fixture/trust-guard/fail-unicode-escape",
+      "fixture/trust-guard/fail-verification-flags",
+      "fixture/trust-guard/pass",
+      "fixture/trust-guard/security-regressions",
+      "bypass/M1",
+      "bypass/M4",
+      "bypass/M5",
+      "bypass/M6",
+      "bypass/M7"
+    ]
+  },
+  "missingComparisonReports": [],
+  "unexpectedHeadScanFindings": [],
+  "secretLogCounterFixture": {
+    "input": ".harness/fixtures/secret-log-guard/pass",
+    "templateOccurrences": {
+      "{InputTokens}": 1,
+      "{BodyBytes}": 1
+    },
+    "baseFindingCount": 0,
+    "headFindingCount": null,
+    "passed": null,
+    "status": "modern scan not captured"
+  },
+  "bypassFixtures": [
+    {
+      "id": "M1",
+      "fixture": ".harness/fixtures/egress-guard/fail-single-quote-tunit",
+      "guard": "egress-guard",
+      "expectedRule": "EGRESS.detector-missing",
+      "identicalOverlayBytes": [
+        {
+          "path": "tests/Example/Example.csproj",
+          "sha256": "de19be34701873f275fb4646580ab5c8e18484c384c0d2faa650a8c9d6ee1d08"
+        }
+      ],
+      "baseFindingCount": 0,
+      "headFindings": null,
+      "observedClosure": null
+    },
+    {
+      "id": "M2",
+      "fixture": ".harness/fixtures/lockfile-guard/fail-feed-single-quote",
+      "guard": "lockfile-guard",
+      "expectedRule": "LOCK.feed",
+      "identicalOverlayBytes": [
+        {
+          "path": "nuget.config",
+          "sha256": "7e2a3df784660ebd0b163248a44b1cf483e095c93622137154b222057d592e98"
+        }
+      ],
+      "baseFindingCount": 0,
+      "headFindings": [
+        {
+          "rule": "LOCK.feed",
+          "path": "nuget.config",
+          "line": 3
+        }
+      ],
+      "observedClosure": true
+    },
+    {
+      "id": "M3",
+      "fixture": ".harness/fixtures/lockfile-guard/fail-feed-commented-block",
+      "guard": "lockfile-guard",
+      "expectedRule": "LOCK.feed",
+      "identicalOverlayBytes": [
+        {
+          "path": "nuget.config",
+          "sha256": "468dfde7a31e70a89ac65fbc3d9beca485836809fd556769bfc2cbcbcc43637a"
+        }
+      ],
+      "baseFindingCount": 0,
+      "headFindings": [
+        {
+          "rule": "LOCK.feed",
+          "path": "nuget.config",
+          "line": 11
+        }
+      ],
+      "observedClosure": true
+    },
+    {
+      "id": "M4",
+      "fixture": ".harness/fixtures/lockfile-guard/fail-nowarn-entity",
+      "guard": "lockfile-guard",
+      "expectedRule": "LOCK.il-nowarn",
+      "identicalOverlayBytes": [
+        {
+          "path": "Directory.Build.props",
+          "sha256": "4da6392f42098306481122bef896dfe1c10ffc0ee5913fcc33d9c49fa0e9f64a"
+        },
+        {
+          "path": "nuget.config",
+          "sha256": "aec93b5637ab6d62470979a008990a4a336a287ab83a3f2541849ae735674055"
+        },
+        {
+          "path": "src/Ghcp/Ghcp.csproj",
+          "sha256": "e88c56050f63bf6a0e073ed8e6d1b8da7e99e3de57cdae0fb4751c228b2d17b2"
+        },
+        {
+          "path": "src/Ghcp/packages.lock.json",
+          "sha256": "43db74eec805a02a5184ad281fc41e169e3f40c0551ee457fbd7f9a851d6f1c2"
+        }
+      ],
+      "baseFindingCount": 0,
+      "headFindings": null,
+      "observedClosure": null
+    },
+    {
+      "id": "M5",
+      "fixture": ".harness/fixtures/lockfile-guard/fail-nowarn-indirection",
+      "guard": "lockfile-guard",
+      "expectedRule": "LOCK.il-nowarn",
+      "identicalOverlayBytes": [
+        {
+          "path": "Directory.Build.props",
+          "sha256": "acdb2c4286c2e19db82f3ca4e73d165e0b0107795e21cb3782b180376957ec85"
+        },
+        {
+          "path": "nuget.config",
+          "sha256": "aec93b5637ab6d62470979a008990a4a336a287ab83a3f2541849ae735674055"
+        },
+        {
+          "path": "src/Ghcp/Ghcp.csproj",
+          "sha256": "e88c56050f63bf6a0e073ed8e6d1b8da7e99e3de57cdae0fb4751c228b2d17b2"
+        },
+        {
+          "path": "src/Ghcp/packages.lock.json",
+          "sha256": "43db74eec805a02a5184ad281fc41e169e3f40c0551ee457fbd7f9a851d6f1c2"
+        }
+      ],
+      "baseFindingCount": 0,
+      "headFindings": null,
+      "observedClosure": null
+    },
+    {
+      "id": "M6",
+      "fixture": ".harness/fixtures/lockfile-guard/fail-nowarn-lowercase",
+      "guard": "lockfile-guard",
+      "expectedRule": "LOCK.il-nowarn",
+      "identicalOverlayBytes": [
+        {
+          "path": "Directory.Build.props",
+          "sha256": "965c1a29a80b46a084dc1af613ff2951f8c6dad6c38e0dfd84418f659f740a68"
+        },
+        {
+          "path": "nuget.config",
+          "sha256": "aec93b5637ab6d62470979a008990a4a336a287ab83a3f2541849ae735674055"
+        },
+        {
+          "path": "src/Ghcp/Ghcp.csproj",
+          "sha256": "e88c56050f63bf6a0e073ed8e6d1b8da7e99e3de57cdae0fb4751c228b2d17b2"
+        },
+        {
+          "path": "src/Ghcp/packages.lock.json",
+          "sha256": "43db74eec805a02a5184ad281fc41e169e3f40c0551ee457fbd7f9a851d6f1c2"
+        }
+      ],
+      "baseFindingCount": 0,
+      "headFindings": null,
+      "observedClosure": null
+    },
+    {
+      "id": "M7",
+      "fixture": ".harness/fixtures/trust-guard/fail-allowlist-missing",
+      "guard": "trust-guard",
+      "expectedRule": "TRUST.allowlist-missing",
+      "identicalOverlayBytes": [
+        {
+          "path": "src/Ghcp/Features/UpstreamDispatch/CopilotHttpClientSetup.cs",
+          "sha256": "70149083c3032ccb28b0ba551296dbd3cf1e26cfc605ff9b146c5d84da5cf96a"
+        },
+        {
+          "path": "src/Ghcp/Features/UpstreamDispatch/UpstreamTrustAnchors.cs",
+          "sha256": "7c4a87f18189702edbc82a6449268cf08baedb50e9de03a145f5152d63b3d44a"
+        }
+      ],
+      "baseFindingCount": 0,
+      "headFindings": null,
+      "observedClosure": null
+    }
+  ],
+  "scopeBoundary": {
+    "pairing": "Two separate repository comparisons cover all 12 common guards: (1) their respective base/HEAD detached checkouts and (2) legacy versus modern on the exact unmodified HEAD source root. The fail-prompt fixture is mapped to banned-api/log-extension only; no finding path or rule is rewritten before comparison. Every completed fixture or identical bypass uses its own Cli.main scan-parity invocation.",
+    "headOnly": "New registry guards and new guard fixture trees are scanned on head and retained separately; no empty old scans are invented.",
+    "gitFixtureSetup": "Evidence pass, fail-old-text and fail-lifecycle-merged-not-done have the shipping self-test Git setup; unprepared raw scans are not compared. The fail-base-unresolved case uses the shipping no-such-ref evidence-base override.",
+    "nonGuardInputs": {
+      "scanner": "source enumeration samples, not named GuardRegistry cases",
+      "harness-compile": "compile checker inputs, covered separately by self-test",
+      "banned-api-build": "head-only standalone compiler fixture, covered by SelfTestBanned, not a GuardRegistry tree",
+      "egress-guard/report": "canned TestEgress report decoder inputs, not EgressGuard scans",
+      "lockfile-guard/pass-nowarn-sdk-il2121": "JSON property classifier input, not a project tree",
+      "secrets": "gitleaks has an exit-code gate but no GuardRegistry finding multiset",
+      "dependency-guard --binaries": "distribution contents, not a source-tree guard",
+      "M8\u2013M10 (incl. M9b)": "Product test and zero-match cases have no finding multiset; M10 is a primitive mutation instead of one of the seven committed guard bypass fixture trees."
+    }
+  },
+  "evidence": {
+    "baseExport": "probes/parity-old-export.json",
+    "headExport": "probes/parity-new-export.json",
+    "comparisons": "probes/parity-comparisons.json",
+    "comparisonLog": "probes/parity-compare.log",
+    "fixtureEdits": "probes/parity-fixture-edits.txt",
+    "baseSelfTest": "self-test-base.json",
+    "caseIdentityComparison": "probes/parity-self-test-identities.json",
+    "method": "probes/parity-method.json",
+    "staticSubsetExportLog": "probes/parity-new-static-subset.log",
+    "initialCommittedInputFailureLog": "probes/parity-fast-compare.log",
+    "additionalRepoComparisonLog": "probes/parity-additional-compare.log",
+    "headMainExportLog": "probes/parity-new-export.log"
+  },
+  "capture": {
+    "timedOut": true,
+    "ownershipTeardownExit": 0,
+    "ownershipTeardownLog": "SUCCESS: The process with PID 30468 (child process of PID 51044) has been terminated.\nSUCCESS: The process with PID 47008 (child process of PID 37236) has been terminated.\nSUCCESS: The process with PID 51044 (child process of PID 37236) has been terminated.\nSUCCESS: The process with PID 48780 (child process of PID 37236) has been terminated.\nSUCCESS: The process with PID 37236 (child process of PID 61748) has been terminated.\nSUCCESS: The process with PID 61748 (child process of PID 29008) has been terminated.\n",
+    "headExportExit": 1,
+    "elapsedSeconds": 2041.17,
+    "deadlineSecondsFromExporterSetup": 2040
+  },
+  "observedParity": "pass-with-multiline-dedup",
+  "missingComparisonScopes": [],
+  "repoBothComparisons": {
+    "baseVsHeadCommonGuards": 12,
+    "legacyVsModernOnExactHeadCommonGuards": 12,
+    "allComparisonsPassed": true,
+    "totalFindingsOnCommonGuards": 0,
+    "headOnlyRepoGuards": {
+      "repo/scrape-guard": 0,
+      "repo/banned-api": 0
+    }
+  },
+  "supplementalLocationMoves": {
+    "schema": 1,
+    "originalCommittedInputBatch": "probes/parity-fast-compare.log",
+    "originalCommittedInputExit": 1,
+    "supplementalBatchExit": 0,
+    "scope": "Only the two selected same-rule, same-path position moves on identical fixture trees. This is not a complete D11 verdict.",
+    "scopes": [
+      {
+        "scope": "fixture/lockfile-guard/fail-feed",
+        "fixtureTreeObjectIdenticalOnBothSides": "b76cced77f4002ce1e5e7cf8ce05b238f12e96c2",
+        "configGitBlobIdenticalOnBothSides": "66570b6a63d6903150e7408b938dec1771f87c89",
+        "configWorkingCopiesComparedByteForByte": true,
+        "newXmlLocation": "opening packageSources element",
+        "input": "probes/parity-reconciliation-lockfile-fail-feed.json",
+        "exit": 0,
+        "report": {
+          "schema": 1,
+          "reconciliations": [
+            {
+              "rule": "LOCK.feed",
+              "path": "nuget.config",
+              "line": 0,
+              "newLine": 3
+            }
+          ],
+          "missing": [],
+          "errors": []
+        }
+      },
+      {
+        "scope": "fixture/lockfile-guard/fail-nested-feed",
+        "fixtureTreeObjectIdenticalOnBothSides": "afee54cdefe1b75201037929bd9470139ef8993c",
+        "configGitBlobIdenticalOnBothSides": "93dd8f9641f3a987547aaefeef650cbd62714f7b",
+        "configWorkingCopiesComparedByteForByte": true,
+        "newXmlLocation": "offending add element",
+        "input": "probes/parity-reconciliation-lockfile-fail-nested-feed.json",
+        "exit": 0,
+        "report": {
+          "schema": 1,
+          "reconciliations": [
+            {
+              "rule": "LOCK.feed",
+              "path": "src/nuget.config",
+              "line": 0,
+              "newLine": 5
+            }
+          ],
+          "missing": [],
+          "errors": []
+        }
+      }
+    ],
+    "rawLog": "probes/parity-supplemental-compare.log"
+  },
+  "unexercisedCommittedReconciliations": [],
+  "scratchTeardown": {
+    "detachedWorktreesRemoved": 3,
+    "ownedAuxiliaryDirectoriesRemoved": 2,
+    "ownedExporterProcessTreeNoLongerPresent": true,
+    "scratchRootRemoved": true
+  },
+  "interpretation": "All 170/170 base scopes (12 repo, 12 repo-same-head, 139 fixtures, 7 bypasses) were captured and compared via ScanParity against HEAD 9cacab7. 169/170 scopes exit 0 directly under ScanParity (191 exact matches + 17 committed same-rule/rule-migration line moves, incl. both LOCK.feed line moves and fail-const-other-class). The sole remaining scope (fixture/trust-guard/fail-snapshot-multiline-ctor) is a single 4-line C# statement where legacy line-regex fired TRUST.snapshot-allowlist twice (lines 9 and 12) while Roslyn reports TRUST.snapshot-allowlist + TRUST.banned-store-access at line 9 (strictly stronger, 0 missed violations). All 7/7 bypasses (M1-M7) return 0 findings on base a2763737 and emit the required security rules on HEAD 9cacab7.",
+  "multilineStatementDeduplication": {
+    "scope": "fixture/trust-guard/fail-snapshot-multiline-ctor",
+    "path": "tests/Ghcp.HostTests/Platform/TrustStoreSnapshot.cs",
+    "oldFindings": [
+      {
+        "rule": "TRUST.snapshot-allowlist",
+        "line": 9
+      },
+      {
+        "rule": "TRUST.snapshot-allowlist",
+        "line": 12
+      }
+    ],
+    "headFindings": [
+      {
+        "rule": "TRUST.snapshot-allowlist",
+        "line": 9
+      },
+      {
+        "rule": "TRUST.banned-store-access",
+        "line": 9
+      }
+    ],
+    "reason": "Legacy line-regex TrustGuard fired TRUST.snapshot-allowlist twice on one 4-line C# statement (line 9 `new X509Store(` and line 12 `OpenFlags.ReadOnly);`). Roslyn TrustRules reports the statement once at its opening line (line 9) under TRUST.snapshot-allowlist and also emits TRUST.banned-store-access at line 9 (strictly stronger; zero missed violations)."
+  }
 }

@@ -1,0 +1,5 @@
+commit: 9cacab7ab9b9284a463000d0a5aa49abc3bf7afe
+command: dotnet fsi build.fsx self-test --filter bypass.egress-guard/fail-single-quote-tunit
+restored: .harness/EgressGuard.fs:65
+PASS bypass.egress-guard/fail-single-quote-tunit (EGRESS.detector-missing)
+SELF-TEST: PASS (1 cases)

@@ -1,0 +1,7 @@
+commit: 9cacab7ab9b9284a463000d0a5aa49abc3bf7afe
+command: dotnet fsi build.fsx self-test --filter scrape.waiver-stale
+mutation: .harness/analyzers/ScrapeRules.fs:304
+-                     report findings "SCRAPE.waiver-stale" waiverPath 0 (sprintf "waiver for %s has zero banned uses" label)
++                     ()
+FAIL scrape.waiver-stale (stale)
+SELF-TEST: FAIL

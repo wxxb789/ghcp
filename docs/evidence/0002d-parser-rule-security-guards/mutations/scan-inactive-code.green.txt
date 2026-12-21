@@ -1,0 +1,5 @@
+commit: 728ffd14dd39bf4bf4148a3ac78c050573f9cd2f
+command: dotnet fsi build.fsx self-test --filter scan.inactive-code
+restored: .harness/analyzers/HostMain.fs:54
+PASS scan.inactive-code (SCAN.inactive-code src/Ghcp/Features/Probe/Probe.cs: disabled preprocessor text is not allowed)
+SELF-TEST: PASS (1 cases)

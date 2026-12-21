@@ -1,0 +1,7 @@
+commit: 9cacab7ab9b9284a463000d0a5aa49abc3bf7afe
+command: dotnet fsi build.fsx self-test --filter scrape.primitive-planned
+mutation: .harness/analyzers/ScrapeChecks.fs:266
+-             if (basePrimitives.IsSome || basePlanned.IsSome) && not (basePlanned |> Option.exists (List.contains entry)) then
++             if false && (basePrimitives.IsSome || basePlanned.IsSome) && not (basePlanned |> Option.exists (List.contains entry)) then
+FAIL scrape.primitive-planned (same-PR planned file growth)
+SELF-TEST: FAIL
