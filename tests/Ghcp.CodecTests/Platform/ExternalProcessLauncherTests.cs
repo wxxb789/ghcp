@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Diagnostics;
+using System.Globalization;
 using Ghcp.Platform;
 using Ghcp.Platform.Linux;
 using Ghcp.Platform.MacOs;
@@ -139,20 +140,23 @@ public sealed class ExternalProcessLauncherTests
         string directory = NewTempDirectory();
         using var stop = CancellationTokenSource.CreateLinkedTokenSource(ct);
         Task<ExternalProcessResult>? run = null;
+        Process? windowsRoot = null;
+        FileStream? unixRelease = null;
         Exception? bodyFailure = null;
 
         try
         {
-            // The script starts a grandchild that inherits stdout, then writes the marker: only after
-            // that does the test pass the deadline, so the tree exists when it is killed. A parent-only
-            // kill leaves the grandchild holding the pipe, so the read never sees EOF.
-            string marker = Path.Combine(directory, "ready");
+            // Advance the deadline only after a grandchild inherits stdout. Killing just the root
+            // would leave that pipe open.
             bool windows = OperatingSystem.IsWindows();
             string script = Path.Combine(directory, windows ? "tree.ps1" : "tree.sh");
+            string? fifoPath = windows ? null : BundleFifo.CreateSpecialPath(directory);
+            unixRelease = fifoPath is null ? null : new FileStream(fifoPath, FileMode.Open, FileAccess.ReadWrite, FileShare.ReadWrite);
+
             (string fileName, string[] arguments) = windows
                 ? (Path.Combine(Environment.SystemDirectory, @"WindowsPowerShell\v1.0\powershell.exe"),
                     new[] { "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", script })
-                : ("/bin/sh", new[] { script });
+                : ("/bin/sh", new[] { script, fifoPath! });
 
             ExecutableScript.Write(
                 script,
@@ -166,25 +170,28 @@ public sealed class ExternalProcessLauncherTests
                         $start.RedirectStandardInput = $true
                         $child = [System.Diagnostics.Process]::Start($start)
                         $child.StandardInput.Close()
-                        [IO.File]::WriteAllText((Join-Path $PSScriptRoot 'ready'), '')
-                        $child.WaitForExit()
+                        $lockedFile = [IO.File]::Create((Join-Path $PSScriptRoot 'in-use.ps1'))
+                        try {
+                            $ready = Join-Path $PSScriptRoot 'ready'
+                            [IO.File]::WriteAllText("$ready.tmp", [string]$PID)
+                            [IO.File]::Move("$ready.tmp", $ready)
+                            $child.WaitForExit()
+                        } finally { $lockedFile.Dispose() }
                         """
                     : """
                         #!/bin/sh
-                        sleep 30 &
-                        echo ready > "${0%/*}/ready"
-                        wait
+                        (
+                            : > "${0%/*}/ready"
+                            IFS= read -r line
+                        ) < "$1" &
+                        wait "$!"
                         """);
 
-            using var watcher = new FileSystemWatcher(directory);
+            string readyPath = Path.Combine(directory, "ready");
+            using var watcher = new FileSystemWatcher(directory, "ready");
             var ready = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-            watcher.Created += (_, args) =>
-            {
-                if (string.Equals(args.Name, Path.GetFileName(marker), StringComparison.Ordinal))
-                {
-                    ready.TrySetResult();
-                }
-            };
+            watcher.Created += (_, _) => ready.TrySetResult();
+            watcher.Renamed += (_, _) => ready.TrySetResult();
             watcher.EnableRaisingEvents = true;
 
             run = launcher.RunAsync(
@@ -194,7 +201,29 @@ public sealed class ExternalProcessLauncherTests
                 stop.Token);
             await Assert.That(clock.CreatedTimerCount).IsGreaterThan(0);
 
-            await ready.Task.WaitAsync(TimeSpan.FromSeconds(10), ct);
+            try
+            {
+                if (!File.Exists(readyPath))
+                {
+                    await ready.Task.WaitAsync(TimeSpan.FromSeconds(10), ct);
+                }
+            }
+            catch (TimeoutException) when (File.Exists(readyPath))
+            {
+                // The marker is authoritative if the file notification was dropped.
+            }
+
+            if (windows)
+            {
+                using var pidFile = new StreamReader(File.Open(readyPath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete));
+                int pid = int.Parse(pidFile.ReadToEnd(), CultureInfo.InvariantCulture);
+                windowsRoot = Process.GetProcessById(pid);
+                _ = windowsRoot.SafeHandle;
+
+                // Prove the fixture holds an exclusive handle until the launcher kills the root.
+                await Assert.That(() => File.Delete(Path.Combine(directory, "in-use.ps1"))).Throws<IOException>();
+            }
+
             clock.Advance(TimeSpan.FromSeconds(3));
             ExternalProcessResult result = await run.WaitAsync(TimeSpan.FromSeconds(5), ct);
 
@@ -209,26 +238,43 @@ public sealed class ExternalProcessLauncherTests
         {
             await CleanupAsync(directory, bodyFailure, async () =>
             {
-                if (run is null || run.IsCompleted)
-                {
-                    return;
-                }
-
-                stop.Cancel();
-                using var bound = new CancellationTokenSource(TimeSpan.FromSeconds(5));
-                Task grace = clock.WaitForTimerAsync(ChildProcessRunner.KillGrace);
-                if (await Task.WhenAny(run, grace).WaitAsync(bound.Token) == grace)
-                {
-                    clock.Advance(ChildProcessRunner.KillGrace);
-                }
-
+                using Process? root = windowsRoot;
+                using FileStream? fifo = unixRelease;
                 try
                 {
-                    await run.WaitAsync(bound.Token);
+                    // Release a surviving Unix child even if the tree-kill assertion failed.
+                    fifo?.WriteByte((byte)'\n');
+                    fifo?.Flush();
+                    if (run is null || run.IsCompleted)
+                    {
+                        return;
+                    }
+
+                    stop.Cancel();
+                    using var bound = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+                    Task grace = clock.WaitForTimerAsync(ChildProcessRunner.KillGrace);
+                    if (await Task.WhenAny(run, grace).WaitAsync(bound.Token) == grace)
+                    {
+                        clock.Advance(ChildProcessRunner.KillGrace);
+                    }
+
+                    try
+                    {
+                        await run.WaitAsync(bound.Token);
+                    }
+                    catch (OperationCanceledException) when (run.IsCanceled)
+                    {
+                        // This observes cancellation of the launcher, not of the cleanup wait.
+                    }
                 }
-                catch (OperationCanceledException) when (run.IsCanceled)
+                finally
                 {
-                    // This observes cancellation of the launcher, not of the cleanup wait.
+                    if (root is not null)
+                    {
+                        // Pipe EOF and launcher completion need not mean the OS closed the file.
+                        using var bound = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+                        await root.WaitForExitAsync(bound.Token);
+                    }
                 }
             });
         }
@@ -269,19 +315,15 @@ public sealed class ExternalProcessLauncherTests
             // instead of cancelling the drains and returning at the kill.
             await tree.StartAsync(launcher, TimeSpan.FromSeconds(3), ct);
 
-            long sequence = clock.TimerSequence;
+            Task rootExit = tree.WaitForRootExitAsync(ct);
             clock.Advance(TimeSpan.FromSeconds(3));
-
-            Task grace = clock.WaitForTimerAsync(ChildProcessRunner.KillGrace, sequence);
-            Task first = await Task.WhenAny(grace, tree.Run).WaitAsync(TimeSpan.FromSeconds(10), ct);
-            await Assert.That(ReferenceEquals(first, grace)).IsTrue()
-                .Because("the timed-out call must wait for the killed tree's pipes, not cancel them at the kill");
-            await Assert.That(tree.Run.IsCompleted).IsFalse();
-
+            // Only the orphan can write this line, and only after the killed root has exited.
+            await rootExit;
             await tree.ReleaseAsync(ct);
             ExternalProcessResult result = await tree.Run.WaitAsync(TimeSpan.FromSeconds(5), ct);
 
             await Assert.That(result.TimedOut).IsTrue();
+            await Assert.That(result.StandardOutput.Trim()).IsEqualTo(OrphanTree.ReleaseOutput);
         });
     }
 
@@ -313,47 +355,28 @@ public sealed class ExternalProcessLauncherTests
     }
 
     [Test, Timeout(20_000)]
-    public async Task CancellingReadinessStillStopsTheOrphanTree(CancellationToken ct)
+    public async Task CancellingBeforeReadyStillStopsTheOrphanedHolder(CancellationToken ct)
     {
-        ct.ThrowIfCancellationRequested();
         var clock = new TimerObservingFakeTimeProvider();
         IExternalProcessLauncher launcher = CurrentLauncher(new ConfigPlatformEnvironment(), clock);
-        Task<ExternalProcessResult>? run = null;
-        string? directory = null;
+        using var stop = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        OrphanTree? stoppedTree = null;
 
-        await InOrphanTreeAsync(rootOutlivesDeadline: true, clock, async tree =>
+        await InOrphanTreeAsync(rootOutlivesDeadline: false, clock, async tree =>
         {
-            await Assert.That(async () => await tree.StartAsync(launcher, TimeSpan.FromSeconds(3), new CancellationToken(true)))
+            // The callback runs with the holder orphaned but the readiness gate still closed.
+            await Assert.That(() => tree.StartAsync(launcher, TimeSpan.FromSeconds(3), stop.Token, beforeReady: stop.Cancel))
                 .Throws<OperationCanceledException>();
-            run = tree.Run;
-            directory = tree.Directory;
+            await Assert.That(File.Exists(Path.Combine(tree.Directory, "holder.pid"))).IsTrue();
+            await Assert.That(File.Exists(Path.Combine(tree.Directory, "ready"))).IsFalse();
+            await Task.WhenAny(tree.Run).WaitAsync(TimeSpan.FromSeconds(5), ct);
+            await Assert.That(tree.Run.IsCanceled).IsTrue();
+            await Assert.That(tree.DescendantExited).IsFalse();
+            stoppedTree = tree;
         });
 
-        await Assert.That(run is { IsCanceled: true }).IsTrue();
-        await Assert.That(Directory.Exists(directory)).IsFalse();
-    }
-
-    [Test]
-    public async Task WindowsScriptDirectoryCleanupWaitsForAFileHandleToClose()
-    {
-        if (!OperatingSystem.IsWindows())
-        {
-            return;
-        }
-
-        await InTempDirectoryAsync(async directory =>
-        {
-            string scripts = Directory.CreateDirectory(Path.Combine(directory, "scripts")).FullName;
-            Task delete;
-            using (File.Create(Path.Combine(scripts, "in-use.cmd")))
-            {
-                // The first attempt happens before DeleteDirectoryAsync yields to wait for the OS.
-                delete = DeleteDirectoryAsync(scripts);
-            }
-
-            await delete;
-            await Assert.That(Directory.Exists(scripts)).IsFalse();
-        });
+        await Assert.That(stoppedTree!.DescendantExited).IsTrue();
+        await Assert.That(Directory.Exists(stoppedTree.Directory)).IsFalse();
     }
 
     [Test]
@@ -748,33 +771,12 @@ public sealed class ExternalProcessLauncherTests
         {
             try
             {
-                await DeleteDirectoryAsync(directory);
+                Directory.Delete(directory, recursive: true);
             }
             catch (Exception exception) when ((bodyFailure ?? stopFailure) is not null)
             {
                 // A deletion failure must never mask an earlier test or process cleanup failure.
                 (bodyFailure ?? stopFailure)!.Data["DirectoryCleanupFailure"] = exception;
-            }
-        }
-    }
-
-    private static async Task DeleteDirectoryAsync(string directory)
-    {
-        const int sharingViolation = unchecked((int)0x80070020);
-        const int lockViolation = unchecked((int)0x80070021);
-        using var bound = new CancellationTokenSource(TimeSpan.FromSeconds(2));
-        while (true)
-        {
-            try
-            {
-                Directory.Delete(directory, recursive: true);
-                return;
-            }
-            catch (IOException exception) when (OperatingSystem.IsWindows()
-                && exception.HResult is sharingViolation or lockViolation && !bound.IsCancellationRequested)
-            {
-                // Pipe EOF can precede the OS releasing the last script file handle.
-                await Task.Delay(TimeSpan.FromMilliseconds(25));
             }
         }
     }

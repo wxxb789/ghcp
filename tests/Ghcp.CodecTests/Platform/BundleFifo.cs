@@ -11,7 +11,11 @@ internal static partial class BundleFifo
             return @"\\.\NUL";
         }
 
-        string path = Path.Combine(directory, "ca.fifo");
+        return Create(Path.Combine(directory, "ca.fifo"));
+    }
+
+    public static string Create(string path)
+    {
         if (MakeFifo(path, 0x180) != 0)
         {
             throw new IOException("Could not create the FIFO fixture.");
