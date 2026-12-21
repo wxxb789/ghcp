@@ -119,7 +119,6 @@ fixture and the test that executes it.
 
 ## Mutation proof limits
 
-- **Harness self-test JSON verdicts.** Each of the 17 harness mutation runs (`m037`–`m042`, `m049`–`m052`, `m055`–`m061`) invokes `dotnet fsi build.fsx self-test --filter <case> --json <path>` and commits the red/green JSON verdict files under `docs/evidence/0007a-canonical-ir-chat-translation/probes/self-test-mutations/` (outside `mutations/` so `evidence-guard` `MUT.orphan-log` stays strict on `.red.txt`/`.green.txt` log pairs).
 Recorded 65 of 68 planned mutations. Evidence v1 accepts single-line replacements only in
 `src/`, `tools/`, `tests/`, `.harness/`, or `bench/`. The actual targets for m044 (generator import),
 m045 (manifest coverage), and m053 (count threshold) are in `docs/evidence/`; adding an unlisted
@@ -129,9 +128,13 @@ Their positive provenance and threshold checks are part of CodecTests.
 ## Mutation proofs
 
 Each recorded pair uses one changed physical line and the same command before and after
-byte-for-byte restoration. Where class-scoped output exceeded the evidence size cap, the logs use
-a narrower method or fixture selection. Each shared Chat shaping row cites one Chat passthrough
-fixture and one Messages-to-Chat fixture for the same mutation.
+byte-for-byte restoration. Every TUnit mutation uses a class-scoped `--treenode-filter`, and each of
+the 17 harness mutation runs (`m037`–`m042`, `m049`–`m052`, `m055`–`m061`) invokes
+`dotnet fsi build.fsx self-test --filter <case> --json <path>` with red/green JSON verdict files
+committed under `docs/evidence/0007a-canonical-ir-chat-translation/probes/self-test-mutations/`
+(outside `mutations/` so `evidence-guard` `MUT.orphan-log` stays strict on `.red.txt`/`.green.txt`
+log pairs). Each shared Chat shaping row cites one Chat passthrough fixture and one Messages-to-Chat
+fixture for the same mutation.
 
 | Id | Mutation | Test | Red log | Green log | Result |
 |---|---|---|---|---|---|
