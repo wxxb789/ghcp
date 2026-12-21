@@ -104,6 +104,23 @@ module SelfTestSecurity =
                 | Error [ finding ] when finding.Rule = "LOCK.feed" && finding.Path = input && finding.Line = 1 -> true, RestorePolicy.format finding
                 | Error findings -> false, describe findings
                 | Ok _ -> false, "local declaration in evaluated import was accepted"
+            let props = "Probe.props"
+            let propsPath = Path.Combine(checkout, props)
+            File.WriteAllText(propsPath, "<Project><PropertyGroup><RestoreSources /></PropertyGroup></Project>")
+            let emptyRefused =
+                match accept None with
+                | Error [ finding ] when finding.Rule = "LOCK.feed" && finding.Path = props && finding.Line = 1 -> true, RestorePolicy.format finding
+                | Error findings -> false, describe findings
+                | Ok _ -> false, "empty source override was accepted"
+            File.Delete propsPath
+            File.WriteAllText(import, """<Project><Target Name="CustomAfterGraph" AfterTargets="GenerateRestoreGraphFile"><Message Text="Unexpected graph target" /></Target></Project>""")
+            let customRefused =
+                match accept None with
+                | Error [ finding ] when finding.Rule = "SCAN.restore" && finding.Path = target
+                                         && finding.Message = "restore graph was not produced solely by the approved SDK writer" ->
+                    true, RestorePolicy.format finding
+                | Error findings -> false, describe findings
+                | Ok _ -> false, "checkout target executed during SDK graph generation was accepted"
             File.WriteAllText(import, "<Project />")
             let hostConfig = Path.Combine(temp.FullName, "operator.config")
             File.WriteAllText(hostConfig, """<configuration><packageSources><clear/><add key="nuget.org" value="https://www.nuget.org/api/v2/" protocolVersion="2"/></packageSources></configuration>""")
@@ -116,7 +133,7 @@ module SelfTestSecurity =
                     match RestorePolicy.restore checkout environment (TimeSpan.FromSeconds 30.0) graph with
                     | Ok result -> result.ExitCode = 0, result.Stdout + result.Stderr
                     | Error findings -> false, describe findings
-            (localRefused, detail), (bound, restored)
+            (localRefused, detail), emptyRefused, customRefused, (bound, restored)
         finally
             temp.Delete(true)
 
@@ -156,8 +173,10 @@ module SelfTestSecurity =
         [ commentResult
           "restore-policy.host-config-ancestor-alias", [ "LOCK.feed" ], lazy (checkHostConfigAlias ())
           "restore-policy.unsafe-source-attributes", [ "LOCK.feed" ], lazy (checkUnsafeSourceAttributes ())
-          "restore-policy.evaluated-import-local-property", [ "LOCK.feed" ], lazy (fst restoreGraph.Value)
-          "restore-policy.bound-graph", [ "SCAN.restore" ], lazy (snd restoreGraph.Value)
+          "restore-policy.evaluated-import-local-property", [ "LOCK.feed" ], lazy (let local, _, _, _ = restoreGraph.Value in local)
+          "restore-policy.empty-source-override", [ "LOCK.feed" ], lazy (let _, empty, _, _ = restoreGraph.Value in empty)
+          "restore-policy.custom-graph-target", [ "SCAN.restore" ], lazy (let _, _, custom, _ = restoreGraph.Value in custom)
+          "restore-policy.bound-graph", [ "SCAN.restore" ], lazy (let _, _, _, bound = restoreGraph.Value in bound)
           "trust-guard.legacy-store-line-multiset", [ store ], lazy (
               let findings = legacyStore.Value
               let focal = findings |> List.filter (fun (f: GuardRegistry.GuardFinding) -> f.Path = "src/Ghcp/Features/Probe/Probe.cs" && f.Line = 7) |> List.map _.Rule
@@ -188,6 +207,12 @@ module SelfTestSecurity =
           expect "trust-guard.fail-generic-factory-call" trust operations 39 [ client ]
           expect "trust-guard.fail-generic-factory-method-group" trust operations 40 [ client ]
           expect "trust-guard.pass-generic-factory-constant" trust operations 41 []
+          expect "trust-guard.fail-inherited-factory-call" trust operations 42 [ client ]
+          expect "trust-guard.fail-inherited-factory-method-group" trust operations 43 [ client ]
+          expect "trust-guard.pass-unrelated-base-client" trust operations 44 []
+          expect "trust-guard.fail-nonpublic-const-client" trust operations 45 [ client ]
+          expect "trust-guard.fail-constrained-factory-call" trust operations 46 [ client ]
+          expect "trust-guard.fail-constrained-factory-method-group" trust operations 47 [ client ]
           expect "trust-guard.pass-custom-root-policy" trust anchors 12 []
           expect "trust-guard.fail-other-allowlisted-file-policy" trust anchors 13 [ store ]
           expect "trust-guard.fail-snapshot-using-header" trust snapshot 9 [ "TRUST.snapshot-allowlist"; store ]

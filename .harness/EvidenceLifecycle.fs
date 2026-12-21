@@ -161,20 +161,35 @@ module EvidenceLifecycle =
             |> List.map (fun stem -> sprintf "WARN squash title does not mark goal %s merged" stem)
     // ---- Goal lifecycle ----
 
-    let isStatusPunctuation (character: char) =
-        character = '(' || character = ';' || character = ',' || character = '.'
+    let private firstStatusWord (raw: string) : string =
+        let parts = raw.Split([| ' '; '\t' |], StringSplitOptions.RemoveEmptyEntries ||| StringSplitOptions.TrimEntries)
+        if parts.Length = 0 then "" else parts.[0]
 
-    let firstStatusWord (raw: string) : string =
-        let trimmed = raw.Trim()
-        if trimmed.Length = 0 then ""
-        else
-            let parts = trimmed.Split([| ' '; '\t' |], StringSplitOptions.RemoveEmptyEntries)
-            if parts.Length = 0 then ""
+    // The evidence reader still uses the canonical BCL-only goal preamble until Goal 0002e.
+    let private readGoalStatus (path: string) =
+        try
+            use parser = new Microsoft.VisualBasic.FileIO.TextFieldParser(path)
+            parser.TrimWhiteSpace <- false
+            parser.HasFieldsEnclosedInQuotes <- false
+            parser.SetDelimiters(" ", "\t")
+            let title = parser.ReadFields()
+            if isNull title || title.Length < 2 || title.[0] <> "#" || parser.ReadLine() <> "" then
+                Error "goal metadata must follow the title and a blank line"
             else
-                let mutable word = parts.[0]
-                while word.Length > 0 && isStatusPunctuation word.[word.Length - 1] do
-                    word <- word.Substring(0, word.Length - 1)
-                word
+                let line = int parser.LineNumber
+                let fields = parser.ReadFields()
+                if isNull fields || fields.Length < 2 || fields.[0] <> "Status:" then
+                    Error "goal metadata is missing a Status: field"
+                else
+                    let index = Array.FindIndex(fields, 1, Predicate<string>(String.IsNullOrWhiteSpace >> not))
+                    let status = if index < 0 then "" else fields.[index]
+                    if GoalStatus.isKnown status then Ok(line, status)
+                    else Error(sprintf "unrecognized goal status '%s'" status)
+        with
+        | :? FileNotFoundException | :? DirectoryNotFoundException -> Error "goal file is missing"
+        | :? Microsoft.VisualBasic.FileIO.MalformedLineException -> Error "goal metadata could not be parsed"
+        | :? IOException as ex -> Error("cannot read goal metadata: " + ex.Message)
+        | :? UnauthorizedAccessException as ex -> Error("cannot read goal metadata: " + ex.Message)
 
     let lifecycleFindings (root: string) tableRows (headStems: string list) (mergedIds: string list) : EvidenceFinding list =
         let findings = ResizeArray<EvidenceFinding>()
@@ -192,20 +207,21 @@ module EvidenceLifecycle =
         let mergedSet = Set.ofList mergedIds
         let stems = Seq.concat [ tableMap.Keys |> Seq.map id; goalFiles; headStems ] |> Set.ofSeq
 
-        let checkTypo (stem: string) (source: string) (path: string) (line: int) (word: string) =
-            if word.ToLowerInvariant() = "done" && word <> "Done" then
-                findings.Add(finding "MUT.lifecycle" path line (sprintf "goal %s %s status word '%s' is not exactly 'Done'" stem source word))
-
         for stem in stems do
             let tableEntry = match tableMap.TryGetValue stem with | true, value -> Some value | _ -> None
             let goalPath = "goals/" + stem + ".md"
-            let fileEntry = GoalStatus.read (Path.Combine(root, goalPath))
-            let tableWord = match tableEntry with Some(status, _) -> firstStatusWord status | None -> ""
-            match tableEntry with Some(_, line) -> checkTypo stem "goal-table" "docs/design.md" line tableWord | None -> ()
+            let fileEntry = readGoalStatus (Path.Combine(root, goalPath))
+            let tableDone =
+                match tableEntry with
+                | None -> false
+                | Some(status, line) ->
+                    let word = firstStatusWord status
+                    if not (GoalStatus.isKnown word) then
+                        findings.Add(finding "MUT.lifecycle" "docs/design.md" line (sprintf "goal %s has unrecognized goal-table status '%s'" stem word))
+                    word = "Done"
             match fileEntry with
             | Error message -> findings.Add(finding "MUT.lifecycle" goalPath 0 message)
             | Ok _ -> ()
-            let tableDone = tableWord = "Done"
             let fileDone = match fileEntry with Ok(_, "Done") -> true | _ -> false
             let frozen = headSet.Contains stem
             if not (tableDone = fileDone && fileDone = frozen) then

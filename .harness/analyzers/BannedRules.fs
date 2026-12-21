@@ -6,6 +6,7 @@ open System.Collections.Immutable
 open System.IO
 open System.Runtime.CompilerServices
 open System.Text.Json
+open System.Threading.Tasks
 open System.Xml
 open System.Xml.Linq
 open Microsoft.CodeAnalysis
@@ -271,7 +272,7 @@ module BannedRules =
             && (generatorPaths (Path.GetDirectoryName(path: string))
                 |> List.forall (options.GetOptionsForSourcePath >> excludesGeneratedCode))
 
-    let private checkEditorConfigs (plan: ScanPlan) (fixtureInputs: (string * string) list) findings =
+    let private checkEditorConfigs (set: CompilationSet) (plan: ScanPlan) (fixtureInputs: (string * string) list) findings =
         let inspect paths configPath (contents: string) relative =
             let config = AnalyzerConfig.Parse(contents, configPath)
             let configs = AnalyzerConfigSet.Create([ config ])
@@ -317,8 +318,8 @@ module BannedRules =
                     validated.Add(key, result)
                     result
             let sourcePathsByConfig = Dictionary<string * string, HashSet<string>>()
-            for project in plan.Projects do
-                let paths = [ for full, _, _ in project.CompileFiles -> full ]
+            for project, compilation, _ in set.Projects do
+                let paths = [ for tree in compilation.SyntaxTrees -> tree.FilePath ]
                 let value name = project.Properties.[name].GetString() |> Path.TrimEndingDirectorySeparator
                 let intermediate = value "GhcpCompilerIntermediateDirectory"
                 let compilerOutput = value "GhcpCompilerOutputDirectory"
@@ -331,7 +332,7 @@ module BannedRules =
                 if intermediate = "" || not (samePath intermediate compilerOutput)
                    || (emitted <> "" && not (samePath emitted (Path.Combine(intermediate, "generated")))) then
                     report "SDK generator exemptions are not rooted in the compiler intermediate output"
-                if paths |> List.exists (fun path -> exemptPaths |> List.exists (samePath path)) then
+                if project.CompileFiles |> List.exists (fun (path, _, _) -> exemptPaths |> List.exists (samePath path)) then
                     report "an explicit Compile input matches an exempt SDK generator path"
                 match project.EditorConfigFiles |> List.filter (samePath expected) with
                 | [ path ] ->
@@ -357,7 +358,7 @@ module BannedRules =
     let private checkSuppressions (set: CompilationSet) (plan: ScanPlan) findings =
         let waivedMethods = checkSourceSuppressions set plan findings
         let fixtureInputs = if plan.FixtureMode then List.ofSeq (fixtureFiles plan.ScanRoot) else []
-        checkEditorConfigs plan fixtureInputs findings
+        checkEditorConfigs set plan fixtureInputs findings
 
         for project in plan.Projects do
             for property in warningProperties do
@@ -490,12 +491,15 @@ module BannedRules =
         }
         |> ImmutableArray.CreateRange<DiagnosticAnalyzer>
 
-    let private apiDiagnostics = ConditionalWeakTable<CSharpCompilation, Lazy<ImmutableArray<Diagnostic>>>()
+    let private apiDiagnostics = ConditionalWeakTable<CSharpCompilation, Lazy<Task<ImmutableArray<Diagnostic>>>>()
 
     let private checkApi (set: CompilationSet) (plan: ScanPlan) findings =
         let sources = Dictionary<CSharpCompilation, Dictionary<SyntaxTree, FilePlan>>()
         let scanned = HashSet<CSharpCompilation>()
         let analyzers = Dictionary<string list, ImmutableArray<DiagnosticAnalyzer>>()
+        let jobs = ResizeArray<_>()
+        let reportFailure (project: ProjectPlan) (ex: exn) =
+            add findings "SCAN.host" project.RelativePath 0 ("banned API analyzer failed: " + ex.Message)
 
         for source in set.Sources do
             let files =
@@ -513,35 +517,58 @@ module BannedRules =
                 try
                     if not plan.FixtureMode then checkProjectWiring plan project compilation findings
                     let paths = List.filter isBannedAnalyzer project.Analyzers
-                    let projectAnalyzers =
+                    let projectAnalyzers, cached =
                         match analyzers.TryGetValue paths with
-                        | true, cached -> cached
+                        | true, loaded -> loaded, true
                         | false, _ ->
                             let loaded = loadBannedAnalyzers paths
                             analyzers.Add(paths, loaded)
-                            loaded
+                            loaded, false
                     if projectAnalyzers.IsDefaultOrEmpty then
                         suppression findings project.RelativePath 0
                             (sprintf "no evaluated Analyzer reports RS0030 (%s/%s)" project.Configuration project.Rid)
                     elif scanned.Add compilation then
                         let diagnostics =
-                            apiDiagnostics.GetValue(compilation, fun _ -> lazy (
-                                let options = AnalyzerOptions(set.AdditionalFiles[compilation])
-                                // The build's path-specific LoggerMessage exemption is unnecessary here:
-                                // only original Compile inputs are reportable.
-                                let withAnalyzers = CompilationWithAnalyzers(compilation, projectAnalyzers, options)
-                                withAnalyzers.GetAnalyzerDiagnosticsAsync().GetAwaiter().GetResult())).Value
-                        for diagnostic in diagnostics do
-                            if diagnostic.Id = "AD0001" || diagnostic.Id = "AD0002" then
-                                add findings "SCAN.host" project.RelativePath 0 (diagnostic.GetMessage())
-                            elif hasSources && diagnostic.Id = Rs0030 && diagnostic.Location.IsInSource then
-                                match files.TryGetValue diagnostic.Location.SourceTree with
-                                | true, file ->
-                                    let line = diagnostic.Location.GetLineSpan().StartLinePosition.Line + 1
-                                    add findings Rs0030 file.RelativePath line (diagnostic.GetMessage())
-                                | false, _ -> ()
-                with ex ->
-                    add findings "SCAN.host" project.RelativePath 0 ("banned API analyzer failed: " + ex.Message)
+                            apiDiagnostics.GetValue(compilation, fun _ ->
+                                // Keep loading on the caller thread and never share an analyzer instance between compilations.
+                                let instances = if cached then loadBannedAnalyzers paths else projectAnalyzers
+                                lazy (
+                                    let options = AnalyzerOptions(set.AdditionalFiles[compilation])
+                                    // Only original Compile inputs are reportable, so no LoggerMessage exemption is needed here.
+                                    let withAnalyzers = CompilationWithAnalyzers(compilation, instances, options)
+                                    withAnalyzers.GetAnalyzerDiagnosticsAsync()))
+                        jobs.Add(async {
+                            let! outcome =
+                                task {
+                                    try
+                                        let! result = diagnostics.Value
+                                        return Ok result
+                                    with ex ->
+                                        return Error ex
+                                } |> Async.AwaitTask
+                            return project, hasSources, files, outcome
+                        })
+                with ex -> reportFailure project ex
+
+        let results =
+            Async.Parallel(jobs, maxDegreeOfParallelism = min 4 Environment.ProcessorCount)
+            |> Async.RunSynchronously
+
+        for project, hasSources, files, outcome in results do
+            match outcome with
+            | Error ex -> reportFailure project ex
+            | Ok diagnostics ->
+                try
+                    for diagnostic in diagnostics do
+                        if diagnostic.Id = "AD0001" || diagnostic.Id = "AD0002" then
+                            add findings "SCAN.host" project.RelativePath 0 (diagnostic.GetMessage())
+                        elif hasSources && diagnostic.Id = Rs0030 && diagnostic.Location.IsInSource then
+                            match files.TryGetValue diagnostic.Location.SourceTree with
+                            | true, file ->
+                                let line = diagnostic.Location.GetLineSpan().StartLinePosition.Line + 1
+                                add findings Rs0030 file.RelativePath line (diagnostic.GetMessage())
+                            | false, _ -> ()
+                with ex -> reportFailure project ex
 
     let run (set: CompilationSet) (plan: ScanPlan) : RuleFinding list =
         let findings = ResizeArray<RuleFinding>()

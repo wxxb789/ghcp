@@ -1,5 +1,6 @@
 namespace Ghcp.Harness
 
+open System
 open System.Collections.Generic
 open System.IO
 open Microsoft.CodeAnalysis
@@ -161,9 +162,16 @@ module PlatformRules =
                 | _ -> checkBroker operation.Syntax operation.Type
 
     let run (set: CompilationSet) (_plan: ScanPlan) : RuleFinding list =
-        let findings = ResizeArray<RuleFinding>()
+        let scan sources = async {
+            let findings = ResizeArray<RuleFinding>()
+            for source in sources do checkSource source findings
+            return findings }
 
-        for source in set.Sources do
-            checkSource source findings
-
-        findings |> Seq.sortBy (fun finding -> finding.Path, finding.Line, finding.Rule) |> Seq.toList
+        set.Sources
+        |> List.groupBy _.Compilation
+        |> List.map (snd >> scan)
+        |> fun jobs -> Async.Parallel(jobs, maxDegreeOfParallelism = min 4 Environment.ProcessorCount)
+        |> Async.RunSynchronously
+        |> Seq.collect id
+        |> Seq.sortBy (fun finding -> finding.Path, finding.Line, finding.Rule)
+        |> Seq.toList

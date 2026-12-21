@@ -135,14 +135,13 @@
       "binding": "GoalStatus.firstWord",
       "signature": "ParsedText -> string",
       "callers": [
-        ".harness/ParsedText.fs:Ghcp.Harness.GoalStatus.read",
-        ".harness/SelfTestMore.fs:Ghcp.Harness.SelfTestMore.primitiveCases"
+        ".harness/analyzers/ScrapeChecks.fs:Ghcp.Harness.ScrapeChecks.readGoalStatus"
       ],
       "kind": "exact",
       "delimiters": [
         " ", "\t"
       ],
-      "reason": "First whitespace-separated word of the parsed Status value, no punctuation stripping.",
+      "reason": "Exact Status: label and its first value word in a parsed Markdown literal, without punctuation stripping.",
       "decision": "primitive-GoalStatus.firstWord",
       "mustFail": "scrape.goal-status-punctuation"
     },
@@ -239,6 +238,7 @@
       "binding": "ParsedText.startsWith",
       "signature": "ParsedText * RuleText -> bool",
       "callers": [
+        ".harness/analyzers/DependencyRules.fs:Ghcp.Harness.DependencyRules.checkResolvedReferences",
         ".harness/analyzers/DependencyRules.fs:Ghcp.Harness.DependencyRules.checkXml",
         ".harness/analyzers/DependencyRules.fs:Ghcp.Harness.DependencyRules.hasProhibitedSegments",
         ".harness/analyzers/PlatformRules.fs:Ghcp.Harness.PlatformRules.startsWithIs"
@@ -264,6 +264,7 @@
       "signature": "ParsedText * RuleText -> ParsedText list",
       "callers": [
         ".harness/analyzers/DependencyRules.fs:Ghcp.Harness.DependencyRules.checkXml",
+        ".harness/analyzers/DependencyRules.fs:Ghcp.Harness.DependencyRules.hasProhibitedPath",
         ".harness/analyzers/DependencyRules.fs:Ghcp.Harness.DependencyRules.textSegments"
       ],
       "kind": "exact",
@@ -280,6 +281,7 @@
         ".harness/AnalyzerHostSupport.fs:Ghcp.Harness.AnalyzerHostSupport.queryFSharpProject",
         ".harness/analyzers/BannedRules.fs:Ghcp.Harness.BannedRules.checkSuppressions",
         ".harness/analyzers/DependencyRules.fs:Ghcp.Harness.DependencyRules.checkLock",
+        ".harness/analyzers/DependencyRules.fs:Ghcp.Harness.DependencyRules.checkResolvedReferences",
         ".harness/LockfileGuard.fs:Ghcp.Harness.LockfileGuard.classifyEvaluatedProperties",
         ".harness/analyzers/ProjectCompilation.fs:Ghcp.Harness.ProjectCompilation.propertyText",
         ".harness/analyzers/ProjectCompilation.fs:Ghcp.Harness.ProjectCompilation.referenceAliases",
@@ -351,6 +353,7 @@
       "signature": "SyntaxToken -> ParsedText",
       "callers": [
         ".harness/analyzers/DependencyRules.fs:Ghcp.Harness.DependencyRules.checkCSharp",
+        ".harness/analyzers/DependencyRules.fs:Ghcp.Harness.DependencyRules.checkResolvedReferences",
         ".harness/analyzers/DependencyRules.fs:Ghcp.Harness.DependencyRules.nameSegments",
         ".harness/analyzers/DependencyRules.fs:Ghcp.Harness.DependencyRules.symbolNamespaceSegments",
         ".harness/analyzers/PlatformRules.fs:Ghcp.Harness.PlatformRules.startsWithIs",
@@ -364,7 +367,7 @@
     {
       "binding": "ParsedText.ofMarkdigLiteral",
       "signature": "LiteralInline -> ParsedText",
-      "callers": [],
+      "callers": [".harness/analyzers/ScrapeChecks.fs:Ghcp.Harness.ScrapeChecks.readGoalStatus"],
       "kind": "producer",
       "reason": "Markdig literal inline content producer.",
       "decision": "primitive-ParsedText.ofMarkdigLiteral",

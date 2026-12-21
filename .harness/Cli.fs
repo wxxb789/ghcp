@@ -449,6 +449,7 @@ module Cli =
                 writer.WriteString("name", result.Case)
                 writer.WriteBoolean("passed", result.Passed)
                 writer.WriteString("rule", result.Rule)
+                writer.WriteNumber("ms", result.Ms)
                 writer.WriteStartArray("rules")
                 for rule in result.Rules do writer.WriteStringValue rule
                 writer.WriteEndArray()

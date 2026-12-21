@@ -15,6 +15,7 @@
 #load "Proc.fs"
 #load "Repo.fs"
 #load "Host.fs"
+#load "RestoreSdkWorker.fs"
 #load "RestorePolicy.fs"
 #load "DotNet.fs"
 #load "HostTypes.fs"

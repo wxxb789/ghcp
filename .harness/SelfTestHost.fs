@@ -30,14 +30,11 @@ module SelfTestHost =
     let private formatFindings (findings: HostFinding list) =
         findings |> List.map (fun finding -> finding.Rule + " " + finding.Path + ": " + finding.Message) |> String.concat "; "
 
-    let private checkMissingOutput root =
+    let private checkMissingOutput () =
         inTemporaryDirectory (fun directory ->
-            let script = Path.Combine(directory, "NoOutput.fsx")
-            File.WriteAllText(script, "exit 0\n")
-            let result = Proc.runCaptureIn root "dotnet" [ "fsi"; "--quiet"; script ]
             let path = Path.Combine(directory, "out.json")
-            match AnalyzerHost.readChildOutput path result.ExitCode result.Stderr with
-            | Error findings -> result.ExitCode = 0 && hasRule "SCAN.host" findings
+            match AnalyzerHost.readChildOutput path 0 "" with
+            | Error findings -> hasRule "SCAN.host" findings
             | Ok _ -> false)
 
     let private checkSdk root =
@@ -48,7 +45,8 @@ module SelfTestHost =
               RelativePath = "src/Ghcp/Ghcp.csproj"
               Configuration = "Debug"; Rid = ""
               Properties = Map.ofList [ "RoslynTargetsPath", roslyn + string Path.DirectorySeparatorChar; "NETCoreSdkVersion", "11.0.101" ]
-              CompileFiles = []; ProjectReferences = []; References = []; Analyzers = []; AdditionalFiles = []; EditorConfigFiles = []; Snapshots = Map.empty }
+              CompileFiles = []; ProjectReferences = []; References = []; ReferenceIdentities = Map.empty
+              Analyzers = []; AdditionalFiles = []; EditorConfigFiles = []; Snapshots = Map.empty }
         let host : HostIdentity =
             { Roslyn = "1.2.3"; RoslynPath = Path.Combine(roslyn, "bincore", "Microsoft.CodeAnalysis.dll")
               RoslynCSharp = "1.2.3"; RoslynCSharpPath = Path.Combine(roslyn, "bincore", "Microsoft.CodeAnalysis.CSharp.dll")
@@ -184,12 +182,12 @@ module SelfTestHost =
 
         List.forall fst results, String.Join("; ", List.map snd results)
 
-    let cases (root: string) : (string * Lazy<bool * string>) list =
+    let cases (root: string) : (string * string list * Lazy<bool * string>) list =
         let probe = "src/Ghcp/Features/Probe/Probe.cs"
         let unknown = "tests/Unknown/Probe.cs"
         let testDependency = "tests/Ghcp.HostTests/Probe.cs"
         let fixture name path content expected =
-            name, lazy (
+            name, Option.toList expected, lazy (
                 let findings = fixtureScan "platform-guard" [ (path, content) ]
                 let passed =
                     match expected with
@@ -198,15 +196,15 @@ module SelfTestHost =
                 passed, formatFindings findings)
 
         let evaluatedInputs = lazy (checkEvaluatedInputs root)
-        [ "scan.host-missing-out", lazy (checkMissingOutput root, "a child exiting successfully without out.json")
-          "scan.sdk-mismatch", lazy (checkSdk root, "exact C#, Roslyn and FCS assembly paths and required SDK metadata")
-          "scan.restore", lazy (
+        [ "scan.host-missing-out", [ "SCAN.host" ], lazy (checkMissingOutput (), "a successful exit without out.json")
+          "scan.sdk-mismatch", [ "SCAN.sdk-mismatch" ], lazy (checkSdk root, "exact C#, Roslyn and FCS assembly paths and required SDK metadata")
+          "scan.restore", [ "SCAN.restore" ], lazy (
               let missing = inTemporaryDirectory (fun directory ->
                   match AnalyzerHostSupport.ensureRestored root (Path.Combine(directory, "Missing.csproj")) with
                   | Error _ -> true
                   | Ok() -> false)
               missing, "locked restore of a missing project")
-          "scan.roslyn-behind", lazy (
+          "scan.roslyn-behind", [ "SCAN.roslyn-behind" ], lazy (
               RoslynSupport.behind (Version(13, 0)) (Version(14, 0)) && not (RoslynSupport.behind (Version(14, 0)) (Version(13, 0))),
               "latest below supported maximum")
           fixture "scan.compilation-error" probe "public sealed class Probe { public int Value() => \"not an integer\"; }" (Some "SCAN.compilation-error")
@@ -214,9 +212,9 @@ module SelfTestHost =
           fixture "scan.fixture-owner" unknown "public sealed class Probe { }" (Some "SCAN.fixture-owner")
           fixture "scan.fixture-project-reference" testDependency
               "public sealed class Probe { public string Encode() => Ghcp.Features.GitHubTokenStore.GitHubTokenCodec.EncodeCanonical(\"abc\"); }" None
-          "scan.evaluated-project-inputs", lazy (let inputs, _, detail = evaluatedInputs.Value in inputs, detail)
-          "scan.generated-compile-inputs", lazy (let _, generated, detail = evaluatedInputs.Value in generated, detail)
-          "scan.rid-neutral-test-inputs", lazy (checkRidNeutralTestInputs root)
-          "scan.baseline-lower-only", lazy (checkLowerOnly (), "waiver output remains unchanged after growth or scan errors")
-          "scrape.unchecked-file", lazy (checkUncheckedFile root)
-          "scrape.release-only-compile-input", lazy (checkReleaseOnlyInput root) ]
+          "scan.evaluated-project-inputs", [ "BANNED.suppression" ], lazy (let inputs, _, detail = evaluatedInputs.Value in inputs, detail)
+          "scan.generated-compile-inputs", [], lazy (let _, generated, detail = evaluatedInputs.Value in generated, detail)
+          "scan.rid-neutral-test-inputs", [], lazy (checkRidNeutralTestInputs root)
+          "scan.baseline-lower-only", [], lazy (checkLowerOnly (), "waiver output remains unchanged after growth or scan errors")
+          "scrape.unchecked-file", [ "SCRAPE.unchecked-file" ], lazy (checkUncheckedFile root)
+          "scrape.release-only-compile-input", [ "SCRAPE.unchecked-file" ], lazy (checkReleaseOnlyInput root) ]

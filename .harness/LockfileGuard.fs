@@ -265,61 +265,81 @@ module LockfileGuard =
         with :? JsonException | :? InvalidOperationException | :? KeyNotFoundException ->
             [ "LOCK.unrestored" ]
 
-    let private evaluatedFindings (root: string) (path: string) (rawHasIl2121: bool) matrix : LockfileFinding list =
-        let emit rule message = { Rule = rule; Path = path; Line = 0; Message = message }
+    let private emit path rule message = { Rule = rule; Path = path; Line = 0; Message = message }
 
-        match AnalyzerHostSupport.ensureRestored root path with
-        | Error reason -> [ emit "LOCK.unrestored" reason; emit "SCAN.restore" reason ]
-        | Ok () ->
-            let isCodec = String.Equals(path, CodecProject, pathComparison)
-            let isHost = String.Equals(Path.GetFileName path, HostTestsProjectFile, StringComparison.OrdinalIgnoreCase)
-            let hits = ResizeArray<string>()
-            let failures = ResizeArray<string>()
-            let references = HashSet<string>(StringComparer.OrdinalIgnoreCase)
+    let private evaluateCell root rawHasIl2121 path ((configuration, rid) as cell) =
+        let evaluation = AnalyzerHostSupport.evaluateRestoredSecurityInputs root path configuration rid
+        let withoutSdk =
+            match evaluation with
+            | Ok value when canTestSdkAppend value.Properties rawHasIl2121 ->
+                let globals = [ "_TrimmerShowRedundantSuppressions", "true"; "Configuration", configuration; "RuntimeIdentifier", rid ]
+                AnalyzerHostSupport.evaluateMsBuild root path globals propertyNames []
+                |> Result.map (fun comparison -> Some comparison.Properties)
+            | _ -> Ok None
+        cell, evaluation, withoutSdk
 
-            let evaluate (configuration, rid) =
-                let evaluation = AnalyzerHostSupport.evaluateRestoredSecurityInputs root path configuration rid
+    let private evaluatedFindings (path: string) rawHasIl2121 evaluations : LockfileFinding list =
+        let isCodec = String.Equals(path, CodecProject, pathComparison)
+        let isHost = String.Equals(Path.GetFileName path, HostTestsProjectFile, StringComparison.OrdinalIgnoreCase)
+        let hits = ResizeArray<string>()
+        let failures = ResizeArray<string>()
+        let references = HashSet<string>(StringComparer.OrdinalIgnoreCase)
+
+        for (configuration, rid), (evaluation: Result<MsBuildEvaluation, string>), comparison in evaluations do
+            match evaluation with
+            | Error reason -> failures.Add(sprintf "%s/%s: %s" configuration rid reason)
+            | Ok evaluation ->
                 let withoutSdk =
-                    match evaluation with
-                    | Ok value when canTestSdkAppend value.Properties rawHasIl2121 ->
-                        let globals = [ "_TrimmerShowRedundantSuppressions", "true"; "Configuration", configuration; "RuntimeIdentifier", rid ]
-                        AnalyzerHostSupport.evaluateMsBuild root path globals propertyNames []
-                        |> Result.map (fun comparison -> Some comparison.Properties)
-                    | _ -> Ok None
-                (configuration, rid), evaluation, withoutSdk
+                    match comparison with
+                    | Ok properties -> properties
+                    | Error reason ->
+                        failures.Add(sprintf "%s/%s: SDK IL2121 comparison failed: %s" configuration rid reason)
+                        None
+                for hit in classifyProperties evaluation.Properties rawHasIl2121 withoutSdk do
+                    hits.Add(sprintf "%s/%s: %s" configuration rid hit)
 
-            for (configuration, rid), evaluation, comparison in AnalyzerHostSupport.parallelMap evaluate matrix do
-                match evaluation with
-                | Error reason -> failures.Add(sprintf "%s/%s: %s" configuration rid reason)
-                | Ok evaluation ->
-                    let withoutSdk =
-                        match comparison with
-                        | Ok properties -> properties
-                        | Error reason ->
-                            failures.Add(sprintf "%s/%s: SDK IL2121 comparison failed: %s" configuration rid reason)
-                            None
-                    for hit in classifyProperties evaluation.Properties rawHasIl2121 withoutSdk do
-                        hits.Add(sprintf "%s/%s: %s" configuration rid hit)
+                if isCodec then
+                    for package in evaluation.Items.["PackageReference"] do
+                        if String.Equals(package.Identity, TestHostPackage, StringComparison.OrdinalIgnoreCase) then
+                            references.Add package.Identity |> ignore
 
-                    if isCodec then
-                        for package in evaluation.Items.["PackageReference"] do
-                            if String.Equals(package.Identity, TestHostPackage, StringComparison.OrdinalIgnoreCase) then
-                                references.Add package.Identity |> ignore
+                if not isHost then
+                    for project in evaluation.Items.["ProjectReference"] do
+                        match project.FullPath with
+                        | Some fullPath when String.Equals(Path.GetFileName fullPath, HostTestsProjectFile, StringComparison.OrdinalIgnoreCase) ->
+                            references.Add fullPath |> ignore
+                        | Some _ -> ()
+                        | None -> failures.Add(sprintf "%s/%s: ProjectReference %s is missing FullPath" configuration rid project.Identity)
 
-                    if not isHost then
-                        for project in evaluation.Items.["ProjectReference"] do
-                            match project.FullPath with
-                            | Some fullPath when String.Equals(Path.GetFileName fullPath, HostTestsProjectFile, StringComparison.OrdinalIgnoreCase) ->
-                                references.Add fullPath |> ignore
-                            | Some _ -> ()
-                            | None -> failures.Add(sprintf "%s/%s: ProjectReference %s is missing FullPath" configuration rid project.Identity)
+        [ if failures.Count > 0 then
+              yield emit path "LOCK.unrestored" ("evaluated MSBuild query failed: " + String.Join("; ", failures))
+          if hits.Count > 0 then
+              yield emit path "LOCK.il-nowarn" ("evaluated properties suppress IL2/IL3 AOT warnings: " + String.Join("; ", hits))
+          if references.Count > 0 then
+              yield emit path "LOCK.testhost-codec" ("evaluated references include " + String.Join(", ", references)) ]
 
-            [ if failures.Count > 0 then
-                  yield emit "LOCK.unrestored" ("evaluated MSBuild query failed: " + String.Join("; ", failures))
-              if hits.Count > 0 then
-                  yield emit "LOCK.il-nowarn" ("evaluated properties suppress IL2/IL3 AOT warnings: " + String.Join("; ", hits))
-              if references.Count > 0 then
-                  yield emit "LOCK.testhost-codec" ("evaluated references include " + String.Join(", ", references)) ]
+    let private evaluatedMatrixFindings root rawHasIl2121 matrix projects =
+        let evaluate = evaluateCell root rawHasIl2121
+        let restoreErrors path reason = [ emit path "LOCK.unrestored" reason; emit path "SCAN.restore" reason ]
+        match projects with
+        | first :: _ when matrix = MsBuild.securityMatrix && AnalyzerHostSupport.canBatchSecurityQueries root projects ->
+            // All projects use the same completed restore. Keep one bounded queue across projects
+            // so a slow cell does not stall the next project's read-only queries.
+            match AnalyzerHostSupport.ensureRestored root first with
+            | Error reason -> projects |> List.collect (fun path -> restoreErrors path reason)
+            | Ok () ->
+                [ for path in projects do
+                      for cell in matrix do yield path, cell ]
+                |> AnalyzerHostSupport.parallelMap (fun (path, cell) -> path, evaluate path cell)
+                |> List.groupBy fst
+                |> List.collect (fun (path, cells) -> evaluatedFindings path rawHasIl2121 (List.map snd cells))
+        | _ ->
+            [ for path in projects do
+                  match AnalyzerHostSupport.ensureRestored root path with
+                  | Error reason -> yield! restoreErrors path reason
+                  | Ok () ->
+                      let cells = AnalyzerHostSupport.parallelMap (evaluate path) matrix
+                      yield! evaluatedFindings path rawHasIl2121 cells ]
 
     /// Temporary waiver (binding LockfileGuard.uiNpmrcFindings) until 0002f: `.npmrc` is not an XML/MSBuild
     /// input, so this isolated binding keeps the previous registry-line regex until the INI parser lands.
@@ -427,8 +447,9 @@ module LockfileGuard =
             if finding.Rule = "SCAN.restore" then add "LOCK.unrestored" finding.Path finding.Line finding.Message
 
         if restoreFindings.IsEmpty && not (findings |> Seq.exists (fun finding -> finding.Rule = "LOCK.feed")) then
-            for project in projectsWithLockfile do
-                findings.AddRange(evaluatedFindings root project rawHasIl2121 matrix)
+            if matrix <> MsBuild.securityMatrix && not projects.IsEmpty && projects = projectsWithLockfile then
+                AnalyzerHostSupport.prepareFixtureRestore root matrix projects
+            findings.AddRange(evaluatedMatrixFindings root rawHasIl2121 matrix projectsWithLockfile)
 
         findings
         |> Seq.sortBy (fun finding -> finding.Path, finding.Line, finding.Rule)

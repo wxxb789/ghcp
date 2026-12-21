@@ -49,17 +49,28 @@ module ScanParity =
             [ for item in root.GetProperty("reconciliations").EnumerateArray() do
                   let oldSite = site item
 
-                  match item.TryGetProperty("newLine"), item.TryGetProperty("reason"), item.TryGetProperty("newPath") with
-                  | (true, line), (false, _), (hasNewPath, _) ->
+                  match item.TryGetProperty("newLine"), item.TryGetProperty("reason"),
+                        item.TryGetProperty("newPath"), item.TryGetProperty("newRule") with
+                  | (true, line), (false, _), (hasNewPath, _), (hasNewRule, _) ->
                       let newLine = line.GetInt32()
                       let newPath = if hasNewPath then str "newPath" item else oldSite.Path
-                      let newSite = { oldSite with Path = newPath; Line = newLine }
+                      let newRule = if hasNewRule then str "newRule" item else oldSite.Rule
+                      let newSite = { Rule = newRule; Path = newPath; Line = newLine }
                       if newLine < 0 || newSite = oldSite then
                           raise (JsonException "'newLine' must be nonnegative and the destination must differ from the old site")
                       yield Moved(oldSite, newSite)
-                  | (false, _), (true, reason), (false, _) when reason.GetString() = "inside a comment" && oldSite.Line > 0 ->
+                  | (false, _), (true, reason), (false, _), (false, _)
+                      when reason.GetString() = "inside a comment" && oldSite.Line > 0 ->
                       yield Comment oldSite
-                  | _ -> raise (JsonException "expected either 'newLine' with optional 'newPath' or reason 'inside a comment'") ])
+                  | _ -> raise (JsonException "expected either 'newLine' with optional 'newPath' and 'newRule' or reason 'inside a comment'") ])
+
+    let private approvedMove (item: Site) (target: Site) : bool =
+        item.Rule = target.Rule
+        // D11: the fail-prompt LoggerExtensions call moves from secret-log-guard to banned-api.
+        || (item.Rule = "SECRETLOG.banned-placeholder"
+            && item.Path = "src/Ghcp/Features/RequestActivity/RequestActivityLog.cs"
+            && item.Line = 9
+            && target = { item with Rule = "RS0030" })
 
     let private writeSite (writer: Utf8JsonWriter) (item: Site) : unit =
         writer.WriteString("rule", item.Rule)
@@ -96,12 +107,17 @@ module ScanParity =
         finally
             Directory.Delete(directory, recursive = true)
 
+    let private countAt (items: Dictionary<Site, int>) (item: Site) : int =
+        match items.TryGetValue item with
+        | true, count -> count
+        | _ -> 0
+
+    let private add (items: Dictionary<Site, int>) (item: Site) : unit =
+        items.[item] <- countAt items item + 1
+
     let private counts (items: Site list) : Dictionary<Site, int> =
         let result = Dictionary<Site, int>()
-        for item in items do
-            match result.TryGetValue item with
-            | true, count -> result.[item] <- count + 1
-            | _ -> result.Add(item, 1)
+        for item in items do add result item
         result
 
     let private take (items: Dictionary<Site, int>) (item: Site) : bool =
@@ -110,6 +126,28 @@ module ScanParity =
             if count = 1 then items.Remove item |> ignore else items.[item] <- count - 1
             true
         | _ -> false
+
+    let private hasMoveCycle (moves: ResizeArray<Reconciliation>) : bool =
+        // A cycle can be replaced by one exact match at each site, even alongside a useful shift chain.
+        let successors = Dictionary<Site, ResizeArray<Site>>()
+        let incoming = Dictionary<Site, int>()
+
+        for entry in moves do
+            match entry with
+            | Moved(item, target) ->
+                match successors.TryGetValue item with
+                | true, targets -> targets.Add target
+                | _ -> successors.Add(item, ResizeArray([ target ]))
+                add incoming target
+            | Comment _ -> ()
+
+        let ready = Queue<Site>(successors.Keys |> Seq.filter (incoming.ContainsKey >> not))
+        while ready.Count > 0 do
+            for target in successors.[ready.Dequeue()] do
+                take incoming target |> ignore
+                if not (incoming.ContainsKey target) && successors.ContainsKey target then ready.Enqueue target
+
+        incoming.Count > 0
 
     let private show (item: Site) : string = sprintf "%s %s:%d" item.Rule item.Path item.Line
 
@@ -137,6 +175,7 @@ module ScanParity =
                 | Moved(item, target) ->
                     writeSite writer item
                     if target.Path <> item.Path then writer.WriteString("newPath", target.Path)
+                    if target.Rule <> item.Rule then writer.WriteString("newRule", target.Rule)
                     writer.WriteNumber("newLine", target.Line)
                 | Comment item ->
                     writeSite writer item
@@ -172,10 +211,52 @@ module ScanParity =
             let unmatchedNew = counts (findings (resolve newPath))
             let unmatchedOld = counts oldFindings
             let entries = reconcilePath |> Option.map (resolve >> reconciliations) |> Option.defaultValue []
+            let accepted = ResizeArray<Reconciliation>()
+            let errors = ResizeArray<string>()
+
+            // Reserve both ends of explicit moves before matching exact sites; adjacent shifts may overlap.
+            for entry in entries do
+                match entry with
+                | Moved(item, target) ->
+                    if not (approvedMove item target) then
+                        errors.Add(sprintf "%s: unapproved rule migration to %s" (show item) (show target))
+                    elif not (unmatchedOld.ContainsKey item) then
+                        errors.Add(sprintf "%s has no remaining old finding to reconcile" (show item))
+                    elif take unmatchedNew target then
+                        take unmatchedOld item |> ignore
+                        accepted.Add entry
+                    else
+                        errors.Add(sprintf "%s: no unmatched new finding at %s" (show item) (show target))
+                | Comment _ -> ()
+
+            let moveError =
+                accepted
+                |> Seq.tryPick (function
+                    | Moved(item, _) when countAt unmatchedNew item > countAt unmatchedOld item ->
+                        Some(sprintf "%s: move is unnecessary; a spare exact new finding remains" (show item))
+                    | _ -> None)
+                |> Option.orElseWith (fun () ->
+                    if accepted.Count > 1 && hasMoveCycle accepted then
+                        Some "moved reconciliations contain a redundant cycle"
+                    else None)
+
+            match moveError with
+            | Some problem ->
+                errors.Add problem
+                for entry in accepted do
+                    match entry with
+                    | Moved(item, target) ->
+                        add unmatchedOld item
+                        add unmatchedNew target
+                    | Comment _ -> ()
+                accepted.Clear()
+            | None -> ()
+
+            let needsComment item = countAt unmatchedOld item > countAt unmatchedNew item
             let commentLines =
                 entries
                 |> List.choose (function
-                    | Comment item when unmatchedOld.ContainsKey item -> Some(item.Path, item.Line)
+                    | Comment item when needsComment item -> Some(item.Path, item.Line)
                     | _ -> None)
                 |> List.distinct
 
@@ -185,26 +266,19 @@ module ScanParity =
                 | _, Some sourceRoot -> commentProofs root (resolve sourceRoot) commentLines
                 | _, None -> raise (JsonException "comment reconciliations require --old-root <old scan tree>")
 
-            let accepted = ResizeArray<Reconciliation>()
-            let errors = ResizeArray<string>()
-
             for entry in entries do
-                let item = match entry with Moved(item, _) | Comment item -> item
-                if not (unmatchedOld.ContainsKey item) then
-                    errors.Add(sprintf "%s has no remaining old finding to reconcile" (show item))
-                else
-                    let valid =
-                        match entry with
-                        | Moved(_, target) -> take unmatchedNew target
-                        | Comment _ -> proofs.Contains((item.Path, item.Line))
-
-                    if valid then
+                match entry with
+                | Comment item ->
+                    if not (unmatchedOld.ContainsKey item) then
+                        errors.Add(sprintf "%s has no remaining old finding to reconcile" (show item))
+                    elif not (needsComment item) then
+                        errors.Add(sprintf "%s: an exact new finding cannot be reconciled as a comment" (show item))
+                    elif proofs.Contains((item.Path, item.Line)) then
                         take unmatchedOld item |> ignore
                         accepted.Add entry
                     else
-                        match entry with
-                        | Moved(_, target) -> errors.Add(sprintf "%s: no unmatched new finding at %s" (show item) (show target))
-                        | Comment _ -> errors.Add(sprintf "%s: old line is not wholly inside parsed C# comment trivia" (show item))
+                        errors.Add(sprintf "%s: old line is not wholly inside parsed C# comment trivia" (show item))
+                | Moved _ -> ()
 
             let missing = oldFindings |> List.filter (fun item -> take unmatchedOld item && not (take unmatchedNew item))
             let accepted = List.ofSeq accepted

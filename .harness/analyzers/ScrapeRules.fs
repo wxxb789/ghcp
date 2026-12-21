@@ -121,7 +121,8 @@ module ScrapeRules =
 
     let private filesAndUses (plan: ScanPlan) (primitives: PrimitiveEntry list) (findings: ResizeArray<RuleFinding>) =
         if not plan.FixtureMode then findings.AddRange(sourceInputFindings plan)
-        let checker = FSharpChecker.Create(keepAssemblyContents = true, keepAllBackgroundResolutions = true)
+        // Only project diagnostics, references and typed implementations are consumed, not editor data.
+        let checker = FSharpChecker.Create(keepAssemblyContents = true, keepAllBackgroundResolutions = false, keepAllBackgroundSymbolUses = false)
         let uses = ResizeArray<UseRecord>()
         let primitiveMap = primitives |> List.map (fun entry -> entry.Binding, entry) |> Map.ofList
         let seenPrimitives = HashSet<string>(StringComparer.Ordinal)

@@ -148,6 +148,7 @@ module AnalyzerHost =
                     writer.WriteString("referenceSourceTarget", sourceTarget)
                     reference |> Option.iter (fun value -> writer.WriteString("project", value))
                     aliases |> Option.iter (fun value -> writer.WriteString("aliases", value))
+                    project.ReferenceIdentities.TryFind path |> Option.iter (fun value -> writer.WriteString("identity", value))
                     writer.WriteEndObject()
                 writer.WriteEndArray()
                 writeStrings writer "analyzers" project.Analyzers
@@ -221,6 +222,7 @@ module AnalyzerHost =
           SdkDirectory: string }
 
     let private servers = Dictionary<string, Server>(pathComparer)
+    let private serverGate = obj()
 
     let private serverOutput (child: Proc.ChildProcess) =
         if File.Exists child.LogPath then
@@ -241,12 +243,14 @@ module AnalyzerHost =
 
     do
         AppDomain.CurrentDomain.ProcessExit.Add(fun _ ->
-            for root in List.ofSeq servers.Keys do
-                try stopServer root with :? IOException -> ())
+            lock serverGate (fun () ->
+                for root in List.ofSeq servers.Keys do
+                    try stopServer root with :? IOException -> ()))
 
     let beginInvocation configFile =
-        for root in List.ofSeq servers.Keys do stopServer root
-        setRestoreConfigFile configFile
+        lock serverGate (fun () ->
+            for root in List.ofSeq servers.Keys do stopServer root
+            setRestoreConfigFile configFile)
 
     let private startServer root sdk assets framework =
         let directory = Directory.CreateTempSubdirectory("ghcp-scan-").FullName
@@ -290,6 +294,14 @@ module AnalyzerHost =
             stopServer root
             startServer root sdk assets framework
         | _ -> startServer root sdk assets framework
+
+    // Plans and replies use fixed files and one pipe. Only preparation outside this lock can overlap.
+    let private withServer root sdk assets framework run =
+        lock serverGate (fun () ->
+            try run (getServer root sdk assets framework)
+            with _ ->
+                stopServer root
+                reraise ())
 
     let private request (server: Server) send =
         let outPath = Path.Combine(server.Directory, "out.json")
@@ -445,10 +457,12 @@ module AnalyzerHost =
                                                       Kind = "cs"; Owner = Some project.RelativePath; IsPlatformFile = isPlatformFile relative } ]
                         let fsProjects =
                             [ if isScrapeGuard guard then
-                                  for project in [ HarnessProject; AnalyzersProject ] do
-                                      for configuration in [ "Debug"; "Release" ] do
-                                          match queryFSharpProject repoRoot project configuration [] with
-                                          | Ok query -> yield query
+                                  let query project =
+                                      [ for configuration in [ "Debug"; "Release" ] -> project, queryFSharpProject repoRoot project configuration [] ]
+                                  for jobs in parallelMap query [ HarnessProject; AnalyzersProject ] do
+                                      for project, result in jobs do
+                                          match result with
+                                          | Ok inputs -> yield inputs
                                           | Error message -> findings.Add(finding "SCAN.host" project message) ]
                             |> List.distinct
                         let files =
@@ -469,10 +483,12 @@ module AnalyzerHost =
                             else Map.empty
                         if findings.Count > 0 then List.ofSeq findings @ suppressions, None
                         else
-                            let server = getServer repoRoot sdk assets framework
-                            let plan = writePlanJson repoRoot scanRoot guard fixtureMode projects files
-                                           bannedBase scrapeBase fsProjects selfTestCases server.LoaderPath server.LoaderReferences
-                            match runServerRequest repoRoot server plan with
+                            let response =
+                                withServer repoRoot sdk assets framework (fun server ->
+                                    let plan = writePlanJson repoRoot scanRoot guard fixtureMode projects files
+                                                   bannedBase scrapeBase fsProjects selfTestCases server.LoaderPath server.LoaderReferences
+                                    runServerRequest repoRoot server plan)
+                            match response with
                             | Error failures -> failures @ suppressions, None
                             | Ok(rules, identity) ->
                                 let sdkFindings = checkSdk AnalyzersProject roslynPath sdkVersion identity
@@ -487,9 +503,11 @@ module AnalyzerHost =
             match sdkDirectory roslyn version with
             | Error message -> [ hostFinding message ]
             | Ok sdk ->
-                let server = getServer root sdk assets framework
-                let plan = writePlanJson scanRoot scanRoot guard false csharp files Map.empty Map.empty fsharp [] server.LoaderPath server.LoaderReferences
-                match runServerRequest root server plan with
+                let response =
+                    withServer root sdk assets framework (fun server ->
+                        let plan = writePlanJson scanRoot scanRoot guard false csharp files Map.empty Map.empty fsharp [] server.LoaderPath server.LoaderReferences
+                        runServerRequest root server plan)
+                match response with
                 | Ok(findings, identity) -> checkSdk AnalyzersProject roslyn version identity @ findings
                 | Error findings -> findings
 
@@ -524,16 +542,14 @@ module AnalyzerHost =
                 match sdkDirectory roslyn version with
                 | Error message -> Error message
                 | Ok sdk ->
-                    let server = getServer root sdk assets framework
-                    let _, status = request server (fun writer ->
-                        writer.Write 3
-                        writer.Write (inputPath: string)
-                        writer.Write (outputPath: string))
-                    if status = 0 && File.Exists outputPath then Ok()
-                    else Error(sprintf "analyzer parity host exited %d: %s" status (serverOutput server.Child))
-        with ex ->
-            stopServer root
-            Error ex.Message
+                    withServer root sdk assets framework (fun server ->
+                        let _, status = request server (fun writer ->
+                            writer.Write 3
+                            writer.Write (inputPath: string)
+                            writer.Write (outputPath: string))
+                        if status = 0 && File.Exists outputPath then Ok()
+                        else Error(sprintf "analyzer parity host exited %d: %s" status (serverOutput server.Child)))
+        with ex -> Error ex.Message
 
     let private readLoadOrder root (scriptFile: Server -> string) =
         try
@@ -543,16 +559,14 @@ module AnalyzerHost =
                 match sdkDirectory roslyn version with
                 | Error message -> Error message
                 | Ok sdk ->
-                    let server = getServer root sdk assets framework
-                    let scriptPath = scriptFile server
-                    let outPath, status = request server (fun writer -> writer.Write 2; writer.Write scriptPath)
-                    if status <> 0 then Error(serverOutput server.Child)
-                    else
-                        use document = JsonDocument.Parse(File.ReadAllText outPath)
-                        Ok [ for value in document.RootElement.EnumerateArray() -> value.GetString() ]
-        with ex ->
-            stopServer root
-            Error ex.Message
+                    withServer root sdk assets framework (fun server ->
+                        let scriptPath = scriptFile server
+                        let outPath, status = request server (fun writer -> writer.Write 2; writer.Write scriptPath)
+                        if status <> 0 then Error(serverOutput server.Child)
+                        else
+                            use document = JsonDocument.Parse(File.ReadAllText outPath)
+                            Ok [ for value in document.RootElement.EnumerateArray() -> value.GetString() ])
+        with ex -> Error ex.Message
 
     let readManifestLoads root scriptPath = readLoadOrder root (fun _ -> scriptPath)
 

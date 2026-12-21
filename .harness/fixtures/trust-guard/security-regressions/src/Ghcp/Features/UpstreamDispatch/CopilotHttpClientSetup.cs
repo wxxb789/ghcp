@@ -1,7 +1,8 @@
 namespace Ghcp.Features.UpstreamDispatch;
 
-internal static class CopilotHttpClientSetup
+public static class CopilotHttpClientSetup
 {
-    internal const string ClientName = "copilot";
+    public const string ClientName = "copilot";
+    internal const string InternalClientName = "internal-copilot";
     internal static SocketsHttpHandler CreateHandler() => new();
 }

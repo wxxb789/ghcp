@@ -4,6 +4,7 @@ module Repo =
 
     open System
     open System.IO
+    open System.IO.Enumeration
 
     [<Literal>]
     let SolutionFileName = "Ghcp.slnx"
@@ -59,10 +60,19 @@ module Repo =
             else
                 areas |> List.map (fun area -> Path.Combine(root, area)) |> List.filter Directory.Exists
 
+        let relativePath path = Path.GetRelativePath(root, path).Replace('\\', '/')
+        let options = EnumerationOptions(RecurseSubdirectories = true, AttributesToSkip = enum 0, IgnoreInaccessible = false)
+        let enumerate directory =
+            let files = FileSystemEnumerable<string>(directory, (fun entry -> entry.ToFullPath()), options)
+            files.ShouldIncludePredicate <- fun entry -> not entry.IsDirectory
+            // Apply the existing exclusions before descending into build outputs and fixture trees.
+            files.ShouldRecursePredicate <- fun entry -> not (isExcluded (relativePath (entry.ToFullPath()) + "/"))
+            files :> seq<string>
+
         directories
-        |> Seq.collect (fun directory -> Directory.EnumerateFiles(directory, "*", SearchOption.AllDirectories))
+        |> Seq.collect enumerate
         |> Seq.filter (fun path -> extensions |> List.exists (fun extension -> path.EndsWith(extension, StringComparison.OrdinalIgnoreCase)))
-        |> Seq.map (fun path -> Path.GetRelativePath(root, path).Replace('\\', '/'))
+        |> Seq.map relativePath
         |> Seq.filter (isExcluded >> not)
         |> Seq.sort
         |> Seq.toList

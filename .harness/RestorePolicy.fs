@@ -6,20 +6,24 @@ module RestorePolicy =
     open System.Collections
     open System.Collections.Concurrent
     open System.Collections.Generic
+    open System.Globalization
     open System.IO
+    open System.Security.Cryptography
+    open System.Text
     open System.Text.Json
+    open System.Threading
     open System.Xml
     open System.Xml.Linq
 
     type Finding = { Rule: string; Path: string; Line: int; Message: string }
 
-    type Config = private { Path: string; Source: string; Audit: bool; Mapping: string list }
+    type Config = private { Path: string; Source: string; Mapping: string list }
 
     type private Project =
         { Path: string
           OutputPath: string
           Sources: Set<string>
-          AuditEnabled: bool }
+          Audit: bool * string }
 
     type Graph =
         private
@@ -99,7 +103,7 @@ module RestorePolicy =
             for section in root.Elements() do
                 if not (List.contains section.Name allowedSections) then add section "unsupported NuGet configuration section"
             let source = inspectSources "packageSources" allowed true
-            let audit = inspectSources "auditSources" defaultFeeds false
+            inspectSources "auditSources" defaultFeeds false |> ignore
             let isSource entry =
                 match attribute entry "key", source with
                 | Some key, Some(expected, _) -> String.Equals(key, expected, StringComparison.OrdinalIgnoreCase)
@@ -134,7 +138,7 @@ module RestorePolicy =
                     add entry "packageSourceMapping must name only the configured package source"
                     []
             List.ofSeq findings,
-            source |> Option.map (fun (_, endpoint) -> { Path = path; Source = endpoint; Audit = audit.IsSome; Mapping = mapping })
+            source |> Option.map (fun (_, endpoint) -> { Path = path; Source = endpoint; Mapping = mapping })
 
     let private ordinaryFile (root: string option) (path: string) =
         let rec noLinks root (directory: DirectoryInfo) =
@@ -182,8 +186,22 @@ module RestorePolicy =
               "_RestoreFallbackFoldersOverride"; "RestorePackagesPath"; "_RestorePackagesPathOverride"
               "RestoreRepositoryPath"; "_RestoreRepositoryPathOverride"; "RestoreRootConfigDirectory"
               "RestoreTaskAssemblyFile"; "RestoreTargetsPath"; "NuGetRestoreTargets"; "RestorePackagesConfig"
-              "NuGetAuditSources"; "NuGetAuditMode"; "NuGetAuditLevel"
+              "RestoreAuditSources"; "NuGetAuditSources"; "NuGetAuditMode"; "NuGetAuditLevel"; "NuGetAuditSuppress"; "NuGetExeSkipSdkAnalysisLevelCheck"
+              "RestoreGraphOutputPath"; "RestoreGraphProjectInput"
               "NuGetLockFilePath"; "RestoreDoNotWriteDependencyGraphSpec" ], StringComparer.OrdinalIgnoreCase)
+
+    let private isolatedEnvironment environment =
+        // A separator-only explicit plugin list yields zero paths and prevents home/PATH discovery.
+        let plugins = [ "NUGET_NETCORE_PLUGIN_PATHS"; "NUGET_PLUGIN_PATHS" ]
+        let removed = [ "NUGET_NETFX_PLUGIN_PATHS"; "NUGET_CREDENTIALPROVIDERS_PATH"; "NuGetPackageSourceCredentials_nuget.org"
+                        "NUGET_AUDIT_SOURCES"; "NUGET_AUDIT_MODE"; "NUGET_AUDIT_LEVEL"; "RestoreAuditSources"
+                        "MSBUILDENABLEALLPROPERTYFUNCTIONS"; "DEBUG_RESTORE_GRAPH_TASK" ]
+        let blocked = HashSet<string>(plugins @ removed, StringComparer.OrdinalIgnoreCase)
+        [ for key, value in environment do if not (blocked.Contains key) then yield key, value
+          for entry in Environment.GetEnvironmentVariables() |> Seq.cast<DictionaryEntry> do
+              let key = entry.Key :?> string
+              if blocked.Contains key then yield key, None
+          for key in plugins do yield key, Some(string Path.PathSeparator) ]
 
     let private inspectProject path evaluated (document: XDocument) =
         [ let project = document.Root
@@ -196,8 +214,7 @@ module RestorePolicy =
                          && not (String.IsNullOrWhiteSpace attribute.Value) then
                           yield feed path (line project) "local MSBuild properties are not permitted in evaluated restore inputs"
               for element in project.Descendants() do
-                  if (sourceProperties.Contains element.Name.LocalName || String.Equals(element.Name.LocalName, "NuGetAudit", StringComparison.OrdinalIgnoreCase))
-                     && not (String.IsNullOrWhiteSpace element.Value) then
+                  if sourceProperties.Contains element.Name.LocalName || String.Equals(element.Name.LocalName, "NuGetAudit", StringComparison.OrdinalIgnoreCase) then
                       yield feed path (line element) (element.Name.LocalName + " must not override approved restore settings") ]
 
     /// Check raw inputs before even generating the NuGet dependency graph. Always pass a checked
@@ -275,7 +292,7 @@ module RestorePolicy =
         | :? IOException | :? UnauthorizedAccessException | :? XmlException | :? ArgumentException ->
             Error [ graphError target "MSBuild/NuGet input or output file is missing, unreadable or malformed" ]
 
-    let private writeConfig directory (config: Config) =
+    let private writeConfig directory audited (config: Config) =
         let path = Path.Combine(directory, "nuget.config")
         use stream = new FileStream(path, FileMode.CreateNew)
         use writer = XmlWriter.Create stream
@@ -293,7 +310,7 @@ module RestorePolicy =
             writer.WriteEndElement()
         writer.WriteStartElement "configuration"
         source "packageSources" config.Source
-        if config.Audit then source "auditSources" v3
+        if audited then source "auditSources" v3
         if not config.Mapping.IsEmpty then
             writer.WriteStartElement "packageSourceMapping"
             clear ()
@@ -327,40 +344,104 @@ module RestorePolicy =
                     let path = str (document.RootElement.GetProperty "Properties") "MSBuildToolsPath" |> Path.GetFullPath |> Path.TrimEndingDirectorySeparator
                     Ok path)))).Value
 
-    // The child reads typed events using the same SDK that wrote the binlog. In particular,
-    // ProjectImported events do not depend on extensions or on MSBuildAllProjects being complete.
+    // Replay the SDK writer on its typed task inputs in a private directory. Neither a
+    // matching task name nor a graph present after MSBuild exits proves who wrote its bytes.
     let private readImports = """
 open System
 open System.IO
 open System.Collections.Generic
+open System.Security.Cryptography
 open System.Text.Json
 open Microsoft.Build.Framework
 open Microsoft.Build.Logging
+open NuGet.Build.Tasks
+open NuGet.ProjectModel
 
-let expectedTaskAssembly = fsi.CommandLineArgs.[1]
-let comparison = if Boolean.Parse(fsi.CommandLineArgs.[2]) then StringComparison.OrdinalIgnoreCase else StringComparison.Ordinal
-for pair in Array.chunkBySize 2 (Array.skip 3 fsi.CommandLineArgs) do
-    let files = HashSet<string>(StringComparer.Ordinal)
-    let mutable graphTask = false
-    let mutable completed = false
-    let replay = BinaryLogReplayEventSource()
-    replay.AnyEventRaised.Add(fun args ->
-        match args with
-        | :? ProjectImportedEventArgs as import when not import.ImportIgnored && not (String.IsNullOrEmpty import.ImportedProjectFile) ->
-            files.Add import.ImportedProjectFile |> ignore
-        | :? ProjectEvaluationFinishedEventArgs as project when not (String.IsNullOrEmpty project.ProjectFile) ->
-            files.Add project.ProjectFile |> ignore
-        | :? TaskStartedEventArgs as task when task.TaskName = "WriteRestoreGraphTask" || task.TaskName = "NuGet.Build.Tasks.WriteRestoreGraphTask" ->
-            graphTask <- graphTask || String.Equals(task.TaskAssemblyLocation, expectedTaskAssembly, comparison)
-        | :? BuildFinishedEventArgs as build -> completed <- build.Succeeded
-        | _ -> ())
-    replay.Replay(pair.[0])
-    if graphTask && completed && files.Count > 0 then
-        File.WriteAllText(pair.[1], JsonSerializer.Serialize(files))
+let readImports (args: string[]) =
+    let sdk, input = args.[0], args.[1]
+    let comparison = if Boolean.Parse args.[2] then StringComparison.OrdinalIgnoreCase else StringComparison.Ordinal
+    let equal a b = String.Equals(a, b, comparison)
+    let sdkTargets, sdkTask = Path.Combine(sdk, "NuGet.targets"), Path.Combine(sdk, "NuGet.Build.Tasks.dll")
+    let rec inSdkDirectory path =
+        not (String.IsNullOrEmpty path) && (equal path sdk || inSdkDirectory (Path.GetDirectoryName path))
+    let inSdk (path: string) =
+        not (String.IsNullOrEmpty path) && Path.IsPathFullyQualified path && inSdkDirectory (Path.GetDirectoryName(Path.GetFullPath path))
+    let writerName name = String.Equals(name, "WriteRestoreGraphTask", StringComparison.OrdinalIgnoreCase)
+                          || String.Equals(name, "NuGet.Build.Tasks.WriteRestoreGraphTask", StringComparison.OrdinalIgnoreCase)
+    let targetContext (ctx: BuildEventContext) = struct (ctx.NodeId, ctx.ProjectContextId, ctx.TargetId)
+    let synthetic = input + ".metaproj"
+    let solution = equal (Path.GetExtension input) ".slnx" && not (File.Exists synthetic)
+    let solutionTargets = set [ "ValidateSolutionConfiguration"; "ValidateToolsVersions"; "ValidateProjects" ]
+    let engine =
+        { new IBuildEngine with
+            member _.ContinueOnError = false
+            member _.LineNumberOfTaskNode = 0
+            member _.ColumnNumberOfTaskNode = 0
+            member _.ProjectFileOfTaskNode = input
+            member _.LogErrorEvent arg = failwith arg.Message
+            member _.LogWarningEvent _ = ()
+            member _.LogMessageEvent _ = ()
+            member _.LogCustomEvent _ = ()
+            member _.BuildProjectFile(_, _, _, _) = false }
+    let digest path =
+        use stream = File.OpenRead path
+        Convert.ToHexString(SHA256.HashData stream)
+    let coversTransitiveAudit path =
+        DependencyGraphSpec.Load(path).Projects |> Seq.forall (fun project ->
+            project.RestoreMetadata.RestoreAuditProperties.AuditMode = "all"
+            || not (project.TargetFrameworks |> Seq.exists (fun t -> t.FrameworkName.Framework = ".NETCoreApp" && t.FrameworkName.Version.Major >= 10)))
+    let scratch = Directory.CreateTempSubdirectory("ghcp-sdk-graph-")
+    try
+        let verify index (job: string[]) = async {
+            let verified = Path.Combine(scratch.FullName, string index + ".json")
+            let graphPath, logPath, reportPath = job.[0], job.[1], job.[2]
+            let files = HashSet<string>(StringComparer.Ordinal)
+            let targets = HashSet<_>()
+            let parameters = Dictionary<string, ITaskItem[]>(StringComparer.Ordinal)
+            let mutable writer: BuildEventContext = null
+            let mutable finished, completed, refused = false, false, false
+            let replay = BinaryLogReplayEventSource()
+            replay.AnyEventRaised.Add(fun args ->
+                match args with
+                | :? ProjectImportedEventArgs as i when not i.ImportIgnored && not (String.IsNullOrEmpty i.ImportedProjectFile) -> files.Add i.ImportedProjectFile |> ignore
+                | :? ProjectEvaluationFinishedEventArgs as p when not (String.IsNullOrEmpty p.ProjectFile) -> files.Add p.ProjectFile |> ignore
+                | :? TargetStartedEventArgs as t ->
+                    if not (inSdk t.TargetFile || (solution && equal t.TargetFile synthetic && equal t.ProjectFile input && solutionTargets.Contains t.TargetName)) then refused <- true
+                    if t.TargetName = "GenerateRestoreGraphFile" && equal t.TargetFile sdkTargets && equal t.ProjectFile input then
+                        targets.Add(targetContext t.BuildEventContext) |> ignore
+                | :? TaskStartedEventArgs as t ->
+                    if not (inSdk t.TaskAssemblyLocation) then refused <- true
+                    if writerName t.TaskName then
+                        if not (isNull writer && equal t.TaskAssemblyLocation sdkTask && equal t.TaskFile sdkTargets
+                                && targets.Contains(targetContext t.BuildEventContext)) then refused <- true
+                        writer <- t.BuildEventContext
+                | :? TaskParameterEventArgs as p when not (isNull writer) && writer = p.BuildEventContext && p.Kind = TaskParameterMessageKind.TaskInput ->
+                    if not (parameters.TryAdd(p.ParameterName, p.Items |> Seq.cast<ITaskItem> |> Seq.toArray)) then refused <- true
+                | :? TaskFinishedEventArgs as t when writerName t.TaskName -> finished <- t.Succeeded && writer = t.BuildEventContext
+                | :? BuildFinishedEventArgs as b -> completed <- b.Succeeded
+                | _ -> ())
+            replay.Replay logPath
+            if refused || not (finished && completed && files.Count > 0) then return false
+            else
+                let scalar key = (Array.exactlyOne parameters.[key]).ItemSpec
+                let items = parameters.["RestoreGraphItems"]
+                let task = WriteRestoreGraphTask(BuildEngine = engine, RestoreGraphItems = items,
+                                                 RestoreGraphOutputPath = verified, RestoreRecursive = Boolean.Parse(scalar "RestoreRecursive"))
+                if not (equal (scalar "RestoreGraphOutputPath") graphPath && items.Length > 0 && task.Execute()) then return false
+                else
+                    let hash = digest verified
+                    if hash <> digest graphPath || not (coversTransitiveAudit verified) then return false
+                    else
+                        use report = new FileStream(reportPath, FileMode.CreateNew)
+                        JsonSerializer.Serialize(report, {| Digest = hash; Paths = files |})
+                        return true }
+        let jobs = Array.chunkBySize 3 (Array.skip 3 args) |> Array.mapi verify
+        let accepted = Async.Parallel(jobs, maxDegreeOfParallelism = min 4 Environment.ProcessorCount) |> Async.RunSynchronously |> Array.forall id
+        if accepted then 0 else 2
+    finally scratch.Delete(true)
 """
 
-    // This is the SDK's own graph consumer used by the MSBuild restore task. Once the
-    // approved graph is loaded it does not open/evaluate any MSBuild project.
+    // The SDK's graph consumer does not evaluate MSBuild projects.
     let private executeRestore = """
 open System
 open System.Threading
@@ -379,27 +460,21 @@ type RestoreLogger() =
         this.Log(message)
         System.Threading.Tasks.Task.CompletedTask
 
-let graph = DependencyGraphSpec.Load(fsi.CommandLineArgs.[1])
-// MSBuild normally establishes this context. NuGet uses it to find the SDK's certificate bundles.
-AppContext.SetData("Microsoft.DotNet.Sdk.Root", fsi.CommandLineArgs.[3])
-for project in graph.Projects do
-    // Only the private, freshly written path changes. The approved XML is identical.
-    project.RestoreMetadata.ConfigFilePaths <- [| fsi.CommandLineArgs.[2] |]
-let results = BuildTasksUtility.RestoreAsync(graph, false, false, true, false, false, false, false, false, false, false,
-                                            null, RestoreLogger(), CancellationToken.None).GetAwaiter().GetResult()
-exit (if results.Count = graph.Restore.Count && Seq.forall (fun (result: RestoreSummary) -> result.Success) results then 0 else 1)
+let executeRestore (args: string[]) =
+    let graph = DependencyGraphSpec.Load(args.[0])
+    // MSBuild normally sets the SDK context used to locate its certificate bundles.
+    AppContext.SetData("Microsoft.DotNet.Sdk.Root", args.[2])
+    for project in graph.Projects do project.RestoreMetadata.ConfigFilePaths <- [| args.[1] |]
+    let results = BuildTasksUtility.RestoreAsync(graph, false, false, true, false, false, false, false, false, false, false,
+                                                null, RestoreLogger(), CancellationToken.None).GetAwaiter().GetResult()
+    if results.Count = graph.Restore.Count && Seq.forall (fun (result: RestoreSummary) -> result.Success) results then 0 else 1
 """
 
-    let private runSdk root environment timeout sdk directory assemblies body args =
-        let script = Path.Combine(directory, "worker.fsx")
-        use writer = new StreamWriter(script, append = false)
-        writer.WriteLine("#I " + JsonSerializer.Serialize<string> sdk)
-        for assembly in assemblies do
-            writer.WriteLine("#r " + JsonSerializer.Serialize<string>(Path.Combine(sdk, assembly + ".dll")))
-        writer.WriteLine(body: string)
-        writer.Close()
-        Proc.runCapture root environment (Some timeout) "dotnet"
-            ([ "exec"; Path.Combine(sdk, "FSharp", "fsi.dll"); "--nologo"; "--noninteractive"; "--exec"; script ] @ args)
+    let private runSdk sdk environment timeout command args =
+        RestoreSdkWorker.run sdk environment timeout
+            [ "Microsoft.Build.Framework"; "Microsoft.Build"; "Microsoft.Build.Utilities.Core"; "NuGet.Common"; "NuGet.Configuration"
+              "NuGet.Frameworks"; "NuGet.Versioning"; "NuGet.LibraryModel"; "NuGet.ProjectModel"; "NuGet.Commands"; "NuGet.Build.Tasks" ]
+            (readImports + executeRestore) command args
 
     let private noLinkedDirectories root path =
         let rec climb (directory: DirectoryInfo) =
@@ -411,8 +486,8 @@ exit (if results.Count = graph.Restore.Count && Seq.forall (fun (result: Restore
 
     let private hostSetting environment variable =
         environment
-        |> List.tryPick (fun (key, value) ->
-            if String.Equals(key, variable, StringComparison.OrdinalIgnoreCase) then Some value else None)
+        |> List.tryFindBack (fun (key, _) -> String.Equals(key, variable, StringComparison.OrdinalIgnoreCase))
+        |> Option.map snd
         |> Option.defaultWith (fun () -> Environment.GetEnvironmentVariable variable |> Option.ofObj)
         |> Option.filter (String.IsNullOrWhiteSpace >> not)
 
@@ -435,25 +510,40 @@ exit (if results.Count = graph.Restore.Count && Seq.forall (fun (result: Restore
     let private approvedPath (expected: string) (actual: string) =
         Path.IsPathFullyQualified actual && pathEquals expected (Path.GetFullPath actual |> Path.TrimEndingDirectorySeparator)
 
-    let private auditEnabled (restore: JsonElement) =
-        match restore.TryGetProperty "restoreAuditProperties" with
-        | true, audit ->
-            match audit.TryGetProperty "enableAudit" with
-            | true, enabled -> not (String.Equals(enabled.GetString(), "false", StringComparison.OrdinalIgnoreCase))
-            | _ -> true
-        | _ -> true
+    let private parseAuditFlag value =
+        if String.Equals(value, "true", StringComparison.OrdinalIgnoreCase) then Some true
+        elif String.Equals(value, "false", StringComparison.OrdinalIgnoreCase) then Some false
+        else None
 
-    let private inspectMetadata root display configPath packages source allowedOffline (restore: JsonElement) =
+    let private auditSettings (restore: JsonElement) =
+        // The selected SDK serializes audit settings, not sources, into this object.
+        // The checked configuration is the only source of audit endpoints.
+        match restore.TryGetProperty "restoreAuditProperties" with
+        | true, audit when audit.ValueKind = JsonValueKind.Object ->
+            let fields = [ for field in audit.EnumerateObject() -> field.Name, field.Value ]
+            match fields.Length, Map.ofList fields |> Map.toList with
+            | 3, [ "auditLevel", level; "auditMode", mode; "enableAudit", enabled ]
+                when [ level; mode; enabled ] |> List.forall (fun v -> v.ValueKind = JsonValueKind.String) ->
+                match level.GetString(), mode.GetString(), parseAuditFlag (enabled.GetString()) with
+                | "low", (("direct" | "all") as mode), Some enabled -> Some(enabled, mode)
+                | _ -> None
+            | _ -> None
+        | _ -> None
+
+    let private checkoutFile root (path: string) = Path.IsPathFullyQualified path && under root path && ordinaryFile (Some root) path
+    let private checkoutOutput root (path: string) = Path.IsPathFullyQualified path && under root path && noLinkedDirectories root path
+
+    let private inspectMetadata checkFile checkOutput display configPath packages source allowedOffline (restore: JsonElement) =
         let path = str restore "projectPath"
         let output = str restore "outputPath" |> Path.TrimEndingDirectorySeparator
         let locks = restore.GetProperty "restoreLockProperties"
         let configPaths = restore.GetProperty "configFilePaths"
+        let audit = auditSettings restore
         let mutable sources = Set.empty
         let findings =
-            [ if not (Path.IsPathFullyQualified path && under root path && ordinaryFile (Some root) path
-                       && pathEquals path (str restore "projectUniqueName")) then
+            [ if not (checkFile path && pathEquals path (str restore "projectUniqueName")) then
                   yield feed display 0 "restore graph must name an ordinary checkout project"
-              if not (Path.IsPathFullyQualified output && under root output && noLinkedDirectories root output) then
+              if not (checkOutput output) then
                   yield feed display 0 "restore output directory must be local and inside the checkout"
               if str restore "projectStyle" <> "PackageReference" || not ((locks.GetProperty "restoreLockedMode").GetBoolean())
                  || (match locks.TryGetProperty "nuGetLockFilePath" with true, value -> not (String.IsNullOrEmpty(value.GetString())) | _ -> false) then
@@ -470,11 +560,13 @@ exit (if results.Count = graph.Restore.Count && Seq.forall (fun (result: Restore
                      || (entry.Value.EnumerateObject() |> Seq.isEmpty |> not) then
                       yield feed display 0 "effective restore source or its metadata is not approved"
                   sources <- sources.Add entry.Name
-              if not (sources.Contains source) then yield feed display 0 "NuGet restore graph has no approved source" ]
-        if findings.IsEmpty then Ok { Path = path; OutputPath = output; Sources = sources; AuditEnabled = auditEnabled restore }
-        else Error findings
+              if not (sources.Contains source) then yield feed display 0 "NuGet restore graph has no approved source"
+              if audit.IsNone then yield feed display 0 "effective NuGet audit metadata does not match supported SDK defaults" ]
+        match audit with
+        | Some audit when findings.IsEmpty -> Ok { Path = path; OutputPath = output; Sources = sources; Audit = audit }
+        | _ -> Error findings
 
-    let private inspectGraph root target expected (config: Config) configPath packages sdk audited (paths: string[]) (document: JsonElement) =
+    let private inspectGraph root checkFile checkOutput target expected (config: Config) configPath packages sdk audited (paths: string[]) (document: JsonElement) =
         let entries = HashSet<string>(pathComparer)
         let evaluated = HashSet<string>(paths, pathComparer)
         let projects = document.GetProperty("projects")
@@ -490,30 +582,35 @@ exit (if results.Count = graph.Restore.Count && Seq.forall (fun (result: Restore
                   if not (entries.Contains path) then yield graphError (relative root path) "project was omitted from the NuGet restore graph"
               for project in projects.EnumerateObject() do
                   let path = relative root project.Name
-                  match inspectMetadata root path configPath packages config.Source allowedOffline (project.Value.GetProperty "restore") with
+                  match inspectMetadata checkFile checkOutput path configPath packages config.Source allowedOffline (project.Value.GetProperty "restore") with
                   | Error findings -> yield! findings
                   | Ok plan ->
                       if not (pathEquals plan.Path project.Name && evaluated.Contains plan.Path) then
                           yield graphError path "restore specification project was not evaluated by MSBuild"
                       elif not (entries.Contains project.Name && outputs.Add plan.OutputPath) then
                           yield graphError path "restore project is not an entry point or shares an output directory"
-                      elif plan.AuditEnabled <> audited then
+                      elif fst plan.Audit <> audited then
                           yield feed path 0 "effective NuGetAudit does not match host policy"
                       else approved <- Map.add plan.Path plan approved ]
         if findings.IsEmpty then Ok approved else Error findings
 
-    let private inspectEvaluatedFiles root target sdk (paths: string[]) =
-        let fullTarget = Path.GetFullPath(target, root)
+    let private evaluatedFileCheck root target fullTarget sdk checkFile =
         let dotnet = Repo.parentDirectory (Repo.parentDirectory sdk)
         let installed = [ sdk; Path.Combine(dotnet, "packs"); Path.Combine(dotnet, "sdk-manifests") ]
-        [ for path in paths do
-              if not (Path.IsPathFullyQualified path) then yield graphError target "MSBuild reported an invalid evaluated path"
-              elif installed |> List.exists (fun sdkRoot -> under sdkRoot path && ordinaryFile (Some sdkRoot) path) then ()
-              elif pathEquals path fullTarget && String.Equals(Path.GetExtension path, ".slnx", StringComparison.OrdinalIgnoreCase) then ()
-              elif pathEquals path (fullTarget + ".metaproj") && not (File.Exists path) then ()
-              elif not (under root path && ordinaryFile (Some root) path) then
-                  yield feed (relative root path) 0 "evaluated MSBuild project or import is outside the checkout or redirects through a link"
-              else yield! inspectProject (relative root path) true (load path) ]
+        fun (path: string) ->
+            if not (Path.IsPathFullyQualified path) then [ graphError target "MSBuild reported an invalid evaluated path" ]
+            elif installed |> List.exists (fun sdkRoot -> under sdkRoot path && ordinaryFile (Some sdkRoot) path) then []
+            elif pathEquals path fullTarget && String.Equals(Path.GetExtension path, ".slnx", StringComparison.OrdinalIgnoreCase) then []
+            elif pathEquals path (fullTarget + ".metaproj") && not (File.Exists path) then []
+            elif not (checkFile path) then [ feed (relative root path) 0 "evaluated MSBuild project or import is outside the checkout or redirects through a link" ]
+            else inspectProject (relative root path) true (load path)
+
+    let private cachePaths inspect =
+        let known = Dictionary<string, _>(StringComparer.Ordinal)
+        fun path ->
+            match known.TryGetValue path with
+            | true, result -> result
+            | _ -> let result = inspect path in known.Add(path, result); result
 
     let private graphQuery root environment target fullPath (inputs: string list) (packages: string) (configPath: string) directory configuration rid =
         let graphPath = Path.Combine(directory, "graph.json")
@@ -540,7 +637,10 @@ exit (if results.Count = graph.Restore.Count && Seq.forall (fun (result: Restore
 
     let private collectGraphs root environment target inputs cells (config: Config) projectResult =
         let fullPath = Path.GetFullPath(target, root)
-        if not (File.Exists fullPath) then failed target "restore input does not exist"
+        let audit = hostSetting environment "NuGetAudit" |> Option.defaultValue "true" |> parseAuditFlag
+        let environment = isolatedEnvironment environment
+        if audit.IsNone then Error [ feed rootConfig 0 "host NuGetAudit must be true or false" ]
+        elif not (File.Exists fullPath) then failed target "restore input does not exist"
         else
             usingDocuments target (fun () ->
                 resolveSdk root environment |> Result.bind (fun sdk ->
@@ -563,7 +663,7 @@ exit (if results.Count = graph.Restore.Count && Seq.forall (fun (result: Restore
                         | _ -> findings
                     let evaluate index (configuration, rid as cell) = async {
                         let dir = Directory.CreateDirectory(Path.Combine(directory, string index)).FullName
-                        let configPath = writeConfig dir config
+                        let configPath = writeConfig dir audit.Value config
                         return cell,
                             graphQuery root environment target fullPath graphInputs packages configPath dir configuration rid
                             |> Result.mapError (labelError cell) }
@@ -573,26 +673,36 @@ exit (if results.Count = graph.Restore.Count && Seq.forall (fun (result: Restore
                     | None ->
                         let jobs = results |> Array.choose (function cell, Ok files -> Some(cell, files) | _ -> None)
                         let imports =
-                            runSdk directory environment msbuildTimeout sdk directory [ "Microsoft.Build.Framework"; "Microsoft.Build" ] readImports
-                                [ yield Path.Combine(sdk, "NuGet.Build.Tasks.dll")
-                                  yield string (Object.ReferenceEquals(pathComparer, StringComparer.OrdinalIgnoreCase))
-                                  for _, (_, logPath, reportPath, _) in jobs do yield! [ logPath; reportPath ] ]
-                        if imports.ExitCode <> 0 || imports.TimedOut || imports.Truncated then
+                            runSdk sdk environment msbuildTimeout 1
+                                [ yield sdk
+                                  yield fullPath
+                                  yield string (OperatingSystem.IsWindows())
+                                  for _, (graphPath, logPath, reportPath, _) in jobs do yield! [ graphPath; logPath; reportPath ] ]
+                        if imports.ExitCode = 2 && not (imports.TimedOut || imports.Truncated) then
+                            failed target "restore graph was not produced solely by the approved SDK writer"
+                        elif imports.ExitCode <> 0 || imports.TimedOut || imports.Truncated then
                             failed target ("MSBuild evaluation could not be verified: " + imports.Stderr)
                         else
-                            let audited = hostSetting environment "NuGetAudit" |> Option.forall (fun value -> not (String.Equals(value, "false", StringComparison.OrdinalIgnoreCase)))
+                            // All evaluations have exited. Keep this snapshot local to this batch.
+                            let checkFile = checkoutFile root |> cachePaths
+                            let checkOutput = checkoutOutput root |> cachePaths
+                            let checkInput = evaluatedFileCheck root target fullPath sdk checkFile |> cachePaths
                             let inspect (cell, (graphPath, _, reportPath, configPath)) =
-                                if not (File.Exists reportPath) then failed target "MSBuild did not record the SDK NuGet graph task and evaluated files"
+                                if not (File.Exists reportPath) then failed target "restore graph was not produced solely by the approved SDK writer"
                                 else
-                                    use report = File.OpenRead reportPath
-                                    let paths = JsonSerializer.Deserialize<string[]>(report)
-                                    match inspectEvaluatedFiles root target sdk paths with
+                                    use stream = File.OpenRead reportPath
+                                    use report = JsonDocument.Parse stream
+                                    let paths = JsonSerializer.Deserialize<string[]>(report.RootElement.GetProperty "Paths")
+                                    match List.ofSeq (Seq.collect checkInput paths) with
                                     | _ :: _ as findings -> Error findings
                                     | [] ->
                                         let bytes = File.ReadAllBytes graphPath
-                                        use graph = JsonDocument.Parse(ReadOnlyMemory bytes)
-                                        inspectGraph root target expected config configPath packages sdk audited paths graph.RootElement
-                                        |> Result.map (fun projects -> projectResult cell sdk packages projects bytes)
+                                        if Convert.ToHexString(SHA256.HashData bytes) <> str report.RootElement "Digest" then
+                                            failed target "restore graph bytes changed after SDK writer verification"
+                                        else
+                                            use graph = JsonDocument.Parse(ReadOnlyMemory bytes)
+                                            inspectGraph root checkFile checkOutput target expected config configPath packages sdk audit.Value paths graph.RootElement
+                                            |> Result.map (fun projects -> projectResult cell sdk packages projects bytes)
                             jobs |> Array.fold (fun result (cell, _ as job) ->
                                 result |> Result.bind (fun values ->
                                     inspect job |> Result.map (fun value -> value :: values) |> Result.mapError (labelError cell))) (Ok [])))))
@@ -600,8 +710,7 @@ exit (if results.Count = graph.Restore.Count && Seq.forall (fun (result: Restore
     let private approvedGraph root target config sdk packages projects bytes =
         { Root = root; Target = target; Sdk = sdk; Config = config; PackagesPath = packages; Projects = projects; Bytes = bytes }
 
-    /// Approve the exact SDK dependency specification and every file MSBuild evaluated. The bytes,
-    /// not the arguments that produced them, authorize the network-capable phase.
+    /// Only the verified SDK dependency specification can authorize a network-capable restore.
     let checkGraph root environment target inputs configuration rid (config: Config) =
         collectGraphs root environment target inputs [ (configuration, rid) ] config (fun _ -> approvedGraph root target config)
         |> Result.map List.exactlyOne
@@ -625,7 +734,7 @@ exit (if results.Count = graph.Restore.Count && Seq.forall (fun (result: Restore
               let output file = Path.Combine(project.OutputPath, file)
               let sameMetadata metadata =
                   let offline = project.Sources |> Set.remove graph.Config.Source |> Set.toList
-                  match inspectMetadata graph.Root display configPath graph.PackagesPath graph.Config.Source offline metadata with
+                  match inspectMetadata (checkoutFile graph.Root) (checkoutOutput graph.Root) display configPath graph.PackagesPath graph.Config.Source offline metadata with
                   | Ok actual when actual = project -> []
                   | Ok _ -> [ graphError display "restored project metadata differs from the approved graph" ]
                   | Error findings -> findings
@@ -641,8 +750,7 @@ exit (if results.Count = graph.Restore.Count && Seq.forall (fun (result: Restore
               if not ((cache.RootElement.GetProperty "success").GetBoolean() && pathEquals path (str cache.RootElement "projectFilePath")) then
                   yield graphError display "restore cache did not record a successful restore of this project" ]
 
-    let restore root environment timeout (graph: Graph) : Result<Proc.ProcessResult, Finding list> =
-        if not (pathEquals root graph.Root) then invalidArg (nameof root) "restore graph belongs to another checkout"
+    let private restoreLocked root environment timeout (graph: Graph) =
         let findings =
             [ for KeyValue(path, project) in graph.Projects do
                   if not (noLinkedDirectories root project.OutputPath) then
@@ -652,18 +760,33 @@ exit (if results.Count = graph.Restore.Count && Seq.forall (fun (result: Restore
                       yield graphError (relative root path) "locked restore requires an ordinary packages.lock.json" ]
         if not findings.IsEmpty then Error findings
         else
-            usingDocuments graph.Target (fun () -> inTemporaryDirectory (fun directory ->
-                let configPath = writeConfig directory graph.Config
+            inTemporaryDirectory (fun directory ->
+                let audited = graph.Projects |> Map.exists (fun _ project -> fst project.Audit)
+                let configPath = writeConfig directory audited graph.Config
                 let graphPath = Path.Combine(directory, "graph.json")
                 File.WriteAllBytes(graphPath, graph.Bytes)
                 let result =
-                    runSdk directory environment timeout graph.Sdk directory
-                        [ "Microsoft.Build.Framework"; "Microsoft.Build.Utilities.Core"; "NuGet.Common"; "NuGet.Configuration"
-                          "NuGet.Frameworks"; "NuGet.Versioning"; "NuGet.LibraryModel"; "NuGet.ProjectModel"; "NuGet.Commands"
-                          "NuGet.Build.Tasks" ] executeRestore [ graphPath; configPath; graph.Sdk ]
+                    runSdk graph.Sdk environment timeout 2 [ graphPath; configPath; graph.Sdk ]
                 if result.ExitCode <> 0 then Ok result
                 elif result.TimedOut || result.Truncated then failed graph.Target "restore timed out or its output was truncated"
                 else
                     match checkArtifacts graph configPath with
                     | [] -> Ok result
-                    | findings -> Error findings))
+                    | findings -> Error findings)
+
+    let restore root environment (timeout: TimeSpan) (graph: Graph) : Result<Proc.ProcessResult, Finding list> =
+        if not (pathEquals root graph.Root) then invalidArg (nameof root) "restore graph belongs to another checkout"
+        usingDocuments graph.Target (fun () ->
+            let canonical = resolveDirectory (DirectoryInfo root)
+            let key =
+                if OperatingSystem.IsWindows() || OperatingSystem.IsMacOS() then
+                    CultureInfo.InvariantCulture.CompareInfo.GetSortKey(canonical, CompareOptions.IgnoreCase).KeyData
+                else Encoding.UTF8.GetBytes canonical
+            let hash = Convert.ToHexString(SHA256.HashData key)
+            let prefix = if OperatingSystem.IsWindows() then "Global\\ghcp-restore-" else "ghcp-restore-"
+            use mutex = new Mutex(false, prefix + hash)
+            let acquired = try mutex.WaitOne timeout with :? AbandonedMutexException -> true
+            if not acquired then failed graph.Target "timed out waiting for checkout restore ownership"
+            else
+                try restoreLocked root (isolatedEnvironment environment) timeout graph
+                finally mutex.ReleaseMutex())

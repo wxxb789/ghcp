@@ -6,6 +6,7 @@ open System.IO
 open System.Xml
 open Markdig
 open Markdig.Extensions.Tables
+open Markdig.Parsers.Inlines
 open Markdig.Syntax
 open Markdig.Syntax.Inlines
 open ScrapeModel
@@ -56,22 +57,43 @@ module ScrapeChecks =
                 yield! Option.toList (readAnchor html.Tag)
         }
 
-    let private goalFiles root goalId =
-        let directory = Path.Combine(root, "goals")
-        if not (Directory.Exists directory) then Seq.empty
-        else
-            Directory.EnumerateFiles(directory, goalId + "-*.md", EnumerationOptions(MatchCasing = MatchCasing.CaseSensitive))
+    let private goalPipeline =
+        let builder = MarkdownPipelineBuilder()
+        // Retain block structure and line breaks, but don't let Markdown styling or entities split
+        // or rewrite the exact status word before the lexical primitive sees it.
+        builder.InlineParsers.Clear()
+        builder.InlineParsers.Add(LineBreakInlineParser())
+        builder.Build()
 
-    let private goalExists root goalId =
-        goalId <> "" && Microsoft.CodeAnalysis.CSharp.SyntaxFacts.IsValidIdentifier("Goal" + goalId)
-        && (goalFiles root goalId |> Seq.isEmpty |> not)
+    let private readGoalStatus path =
+        let document = Markdown.Parse(File.ReadAllText path, goalPipeline)
+        if document.Count < 2 then Error "goal metadata must follow a top-level H1 title"
+        else
+            match document.[0], document.[1] with
+            | (:? HeadingBlock as heading), (:? ParagraphBlock as paragraph) when heading.Level = 1 && not (isNull paragraph.Inline) ->
+                match paragraph.Inline.FirstChild with
+                | :? LiteralInline as literal ->
+                    let status = GoalStatus.firstWord (ParsedText.ofMarkdigLiteral literal)
+                    if GoalStatus.isKnown status then Ok status
+                    elif status = "" then Error "goal metadata is missing a Status: field"
+                    else Error(sprintf "unrecognized goal status '%s'" status)
+                | _ -> Error "goal metadata is missing a Status: field"
+            | _ -> Error "goal metadata must be a top-level paragraph after the H1 title"
 
     let private goalStatus root goalId =
-        if not (goalExists root goalId) then Error "goal does not exist"
+        if goalId = "" || not (Microsoft.CodeAnalysis.CSharp.SyntaxFacts.IsValidIdentifier("Goal" + goalId)) then Error "invalid goal ID"
         else
-            match goalFiles root goalId |> Seq.toList with
-            | [ file ] -> GoalStatus.read file |> Result.map snd
-            | _ -> Error "goal ID is ambiguous"
+            try
+                let options = EnumerationOptions(MatchCasing = MatchCasing.CaseSensitive, IgnoreInaccessible = false, AttributesToSkip = enum<FileAttributes> 0)
+                use files = Directory.EnumerateFiles(Path.Combine(root, "goals"), goalId + "-*.md", options).GetEnumerator()
+                if not (files.MoveNext()) then Error "goal does not exist"
+                else
+                    let file = files.Current
+                    if files.MoveNext() then Error "goal ID is ambiguous"
+                    else readGoalStatus file
+            with
+            | :? IOException as ex -> Error("cannot read goal metadata: " + ex.Message)
+            | :? UnauthorizedAccessException as ex -> Error("cannot read goal metadata: " + ex.Message)
 
     let checkListFormat (root: string) (waivers: WaiverEntry list) (findings: ResizeArray<RuleFinding>) =
         let harness = Path.Combine(root, ".harness")
@@ -152,6 +174,15 @@ module ScrapeChecks =
         let baseWaivers = readBase waiverPath "waivers" parseWaiver
         let docs = readRuleDocs root plan.FixtureMode findings
         let caseNames = Set.ofList plan.SelfTestCases
+        let isPlannedGoal goal = goal = "0002e" || goal = "0002f"
+        let goalStatuses = Dictionary<string, Result<string, string>>(StringComparer.Ordinal)
+        let headStatus goal =
+            match goalStatuses.TryGetValue goal with
+            | true, status -> status
+            | _ ->
+                let status = goalStatus root goal
+                goalStatuses.Add(goal, status)
+                status
 
         let anchors = docs |> Option.map (fun doc -> doc.Anchors)
         let validReason reason decision =
@@ -182,10 +213,10 @@ module ScrapeChecks =
         for entry in primitives do
             let binding = entry.Binding
             let previous = basePrimitives |> Option.bind (List.tryFind (fun previous -> previous.Binding = binding))
+            // Only the reviewed base can authorize a change. The head goal may finish in this PR.
             let authorized =
                 basePlanned |> Option.defaultValue [] |> List.filter (fun candidate ->
-                    candidate.Binding = binding && (candidate.Goal = "0002e" || candidate.Goal = "0002f")
-                    && (match goalStatus root candidate.Goal with Ok status -> status <> "Done" | Error _ -> false))
+                    candidate.Binding = binding && isPlannedGoal candidate.Goal)
             let requireRemoved applied =
                 for appliedEntry in List.filter applied authorized do
                     if List.contains appliedEntry planned then
@@ -225,9 +256,13 @@ module ScrapeChecks =
         | None -> ()
 
         for entry in planned do
-            match goalStatus root entry.Goal with
-            | Ok status when (entry.Goal = "0002e" || entry.Goal = "0002f") && status <> "Done" -> ()
-            | _ -> emit "SCRAPE.primitive-planned" plannedPath (sprintf "planned primitive %s names an unknown or completed goal %s" entry.Binding entry.Goal)
+            if not (isPlannedGoal entry.Goal) then
+                emit "SCRAPE.primitive-planned" plannedPath (sprintf "planned primitive %s names an unapproved goal %s" entry.Binding entry.Goal)
+            else
+                match headStatus entry.Goal with
+                | Ok "Done" -> emit "SCRAPE.primitive-planned" plannedPath (sprintf "planned primitive %s names completed goal %s" entry.Binding entry.Goal)
+                | Ok _ -> ()
+                | Error message -> emit "SCRAPE.primitive-planned" plannedPath (sprintf "planned primitive %s has invalid goal %s: %s" entry.Binding entry.Goal message)
             if (basePrimitives.IsSome || basePlanned.IsSome) && not (basePlanned |> Option.exists (List.contains entry)) then
                 emit "SCRAPE.primitive-planned" plannedPath (sprintf "planned entry for %s grows beyond the reviewed base" entry.Binding)
 
@@ -249,7 +284,7 @@ module ScrapeChecks =
                 | _ -> false
             if waiver.Kind <> "temporary" || not validKey || not (validReason waiver.Reason waiver.Decision) then
                 emit "SCRAPE.waiver-reason" waiverPath (sprintf "waiver for %s lacks a valid entry, reason or parser-rule decision anchor" label)
-            match goalStatus root waiver.Until with
+            match headStatus waiver.Until with
             | Error message -> emit "SCRAPE.waiver-until" waiverPath (sprintf "waiver for %s has invalid goal %s: %s" label waiver.Until message)
             | Ok "Done" -> emit "SCRAPE.waiver-expired" waiverPath (sprintf "waiver for %s is expired because goal %s is Done" label waiver.Until)
             | Ok _ -> ()

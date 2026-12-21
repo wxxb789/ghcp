@@ -46,10 +46,10 @@ This table is the single source; `AGENTS.md` links here and goals name the subse
 | `evidence-guard` | mutation evidence rules `MUT.*` over `docs/evidence/`, plus the goal-lifecycle check (section "0002c delivery notes"); the detail names the merge base and source, counts canonical tables, red rows and HEAD-line fallbacks, and lists admitted shared signatures | 0002c |
 | `format` | `dotnet format --verify-no-changes` | 0002 |
 | `deprecated-field-guard [--captures <dir>]` | decision 15: fails if any captured upstream request contains a field on its wire's (and target version's) list in `.harness/deprecated-fields.json` (canonical-ir.md section 4). Default mode scans checked-in expected-upstream fixtures, which declare their upstream wire in the file name: `tests/**/Fixtures/**/<case>.out.<wire>.json` and `bench/scenarios/**/upstream.<wire>.json`, `<wire>` = `chat`, `responses` or `messages` (a translated Messages -> Chat case is `.out.chat.json`). `--captures` scans mock capture files, taking the wire from the captured request path (`/chat/completions`, `/responses`, `/v1/messages`). Zero scanned files is a failure, and `self-test` asserts a non-zero count | 0005b (Chat list, both modes), 0006 (Messages list), 0008 (Responses list) |
-| `self-test` | each guard against `.harness/fixtures/<guard>/{pass,fail}/` trees; `--filter <case>` runs one exact case; `--json [<path>]` writes structured results (stdout if no path), with `rule` and `rules` for guard-rule expectations | 0001 (loc, naming), 0002 (rest), 0002c (`--filter`, evidence fixtures), 0002d (JSON) |
+| `self-test` | each guard against `.harness/fixtures/<guard>/{pass,fail}/` trees; `--filter <case>` runs one exact case; `--json [<path>]` writes structured results (stdout if no path), with `rule` and `rules` for guard-rule expectations and elapsed `ms` per case | 0001 (loc, naming), 0002 (rest), 0002c (`--filter`, evidence fixtures), 0002d (JSON) |
 | `scan-host [--json <path>]` | runs the analyzer host on `src/Ghcp` and writes `{schema:1, rid, host, findings}` on every tier-1 RID | 0002d |
 | `scrape-guard [--baseline] [--json]` | FCS typed-tree meta-guard: banned scraping APIs, process rules, hash directives, primitives, docs, list format and waiver ratchet; `--baseline` lowers counts only | 0002d |
-| `scan-parity --old <json> --new <json> [--reconcile <file> --old-root <dir>] [--json <file>]` | compares finding multisets from gate or standalone guard JSON, verifies relocated findings and comment-only exceptions, and can write the reconciliation as JSON | 0002d |
+| `scan-parity --old <json> --new <json> [--reconcile <file> --old-root <dir>] [--json <file>]` | compares finding multisets, verifies moves and comment-only exceptions, and can write JSON; `newRule` permits only the [D11 `fail-prompt` move from `SECRETLOG.banned-placeholder` to `RS0030`](../evidence/0002d-parser-rule-security-guards/parity-reconciliations/secret-log-guard.fail-prompt.json) | 0002d |
 | `ui [--check]` | `pnpm install --frozen-lockfile`, `pnpm build`, `pnpm test`, `svelte-check` (0 warnings); precompresses `ui/dist` (Brotli q11 + gzip 9, BCL) into `artifacts/ui/` with `manifest.json` (paths, content types, SHA-256 per file for `selfcheck` integrity; not used for HTTP caching) | 0017 |
 | `ui-contract [--check]` | runs `tools/Ghcp.ContractExport` (net11 child process, `JsonSchemaExporter` over the STJ contexts). It writes the checked-in schema snapshots `contract/dashboard/*.schema.json`, and once `ui/` exists it also runs `pnpm exec json2ts` into `ui/src/lib/contract.generated.ts`. `--check` fails on drift of either output | 0016 (schema snapshots only), 0017 (TS generation) |
 | `ui-e2e` | Playwright (TS in `ui/e2e`, run via pnpm) against the published ghcp + mock, both themes, screenshots as artifacts | 0017 |
@@ -540,10 +540,12 @@ Every goal PR's squash title is `<type>: Goal NNNN <title> (#N)`; `evidence-guar
 Only the PR that delivers goal NNNN uses `Goal NNNN` after the type; other PRs refer to goals in lower case (`docs: revise goal 0004 ...`). `NNNN` includes a letter suffix (`0002b`, `0019a`). The push run prints `WARN` when the head adds a stem to the frozen list and `HEAD`'s subject does
 not match the regex for that stem.
 
-The goal file starts with a title, a blank line and a `Status:` field. Both `evidence-guard` and
-`scrape-guard` read its first whitespace-delimited word and require `Done`, `Ready`, `Blocked` or
-`Provisional` exactly. A note may follow the word. `MUT.lifecycle` also fails when the goal file,
-goal table and frozen list disagree about `Done`, or when a merged goal is not `Done` in all three.
+The canonical goal file starts with an H1 title, a blank line and a top-level paragraph beginning
+with `Status:`. `scrape-guard` recognizes ATX and Setext H1 headings. The status word in the file
+and the table must be exactly `Done`, `Ready`, `Blocked` or `Provisional`. A note may follow the
+word, separated by whitespace; punctuation attached to a status word is invalid. `MUT.lifecycle`
+also fails when the goal file, goal table and frozen list disagree about `Done`, or when a merged
+goal is not `Done` in all three.
 A goal is merged when
 `git log --first-parent $(git merge-base HEAD <base>)` (the same merge base as the frozen list) has a squash subject `<type>: Goal NNNN... (#N)`. 0002c backfills
 every merged goal at its base: `0001`, `0002`, `0003`, `0019`, plus `0002b` once it lands; the
@@ -715,7 +717,7 @@ through `.harness/parser-primitives-planned.json` plus a must-fail self-test cas
 | `HarnessList.read` <a id="primitive-HarnessList.read"></a> | exact | one exact list entry per non-empty CRLF/LF line. |
 | `GitZ.records` <a id="primitive-GitZ.records"></a> | exact | NUL-delimited `git ls-files -z` records. |
 | `MsBuildList.items` <a id="primitive-MsBuildList.items"></a> | exact | MSBuild item-list separators `;`, `,`, space, tab, CR, LF. |
-| `GoalStatus.firstWord` <a id="primitive-GoalStatus.firstWord"></a> | exact | first word of the parsed Status field after spaces or tabs; exact membership in the four lifecycle states, without punctuation stripping. |
+| `GoalStatus.firstWord` <a id="primitive-GoalStatus.firstWord"></a> | exact | split the parsed Markdown status line on spaces or tabs, require the exact `Status:` label, and return its first value word without stripping punctuation. |
 | `SquashTitle.parse` <a id="primitive-SquashTitle.parse"></a> | exact | space-separated conventional commit title pieces against closed sets. |
 | `Identifier.words` <a id="primitive-Identifier.words"></a> | exact | `SnakeCaseLower` then fixed `_` split. |
 | `Identifier.hasSuffix` <a id="primitive-Identifier.hasSuffix"></a> | exact | last word equals the suffix. |
@@ -762,9 +764,9 @@ checks primitive bodies, callers, signatures, docs, list format and waiver reaso
 `scan-parity` reconciliations use schema 1 with a `reconciliations` array. Each entry identifies an old
 finding by `rule`, `path`, and `line`; give it either a `newLine` and, for a cross-file move, a
 `newPath`, or `reason: "inside a comment"` with the old source tree supplied by `--old-root`.
-A move consumes exactly one unmatched head finding with the same rule at the specified destination.
-Roslyn must confirm the old line contains only comment trivia, not any code. Unmatched old findings
-or invalid exceptions fail the command.
+A move consumes one unmatched head finding at its destination; `newRule` is only for the approved D11 migration.
+Redundant moves and comments covering exact matches fail. Roslyn must confirm any remaining comment exception
+contains only comment trivia. Unmatched old findings or invalid reconciliations fail the command.
 
 **Temporary waiver schedule and ratchet.** `.harness/scrape-waivers.json` holds per-scope per-API use
 counts with `until` goals; `scrape-guard` compares counts to the base (`SCRAPE.waiver-grew`,

@@ -39,6 +39,12 @@ internal static class TrustOperations
     internal static HttpClient GenericFactoryClient(string name) => new GenericFactory<int>().CreateClient(name);
     internal static System.Func<string, HttpClient> GenericFactoryMethod() => new GenericFactory<int>().CreateClient;
     internal static HttpClient GenericFactoryConstant() => new GenericFactory<int>().CreateClient(UpstreamDispatch.CopilotHttpClientSetup.ClientName);
+    internal static HttpClient InheritedFactoryClient(string name) => new InheritedFactory().CreateClient(name);
+    internal static System.Func<string, HttpClient> InheritedFactoryMethod() => new InheritedFactory().CreateClient;
+    internal static HttpClient UnrelatedBaseClient(string name) => new ClientProvider().CreateClient(name);
+    internal static HttpClient NonPublicConstantClient(IHttpClientFactory factory) => factory.CreateClient(UpstreamDispatch.CopilotHttpClientSetup.InternalClientName);
+    private static HttpClient ConstrainedFactoryClient<T>(T factory, string name) where T : InheritedFactory => factory.CreateClient(name);
+    private static System.Func<string, HttpClient> ConstrainedFactoryMethod<T>(T factory) where T : InheritedFactory => factory.CreateClient;
 
     private sealed class LocalClientFactory
     {
@@ -49,4 +55,11 @@ internal static class TrustOperations
     {
         public HttpClient CreateClient(string name) => throw new System.NotSupportedException();
     }
+
+    private class ClientProvider
+    {
+        public HttpClient CreateClient(string name) => new();
+    }
+
+    private class InheritedFactory : ClientProvider, IHttpClientFactory { }
 }

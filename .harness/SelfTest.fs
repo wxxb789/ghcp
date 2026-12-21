@@ -3,6 +3,7 @@ namespace Ghcp.Harness
 module SelfTest =
 
     open System
+    open System.Diagnostics
     open System.Globalization
     open System.IO
     open System.Text.Json
@@ -13,6 +14,7 @@ module SelfTest =
         { Case: string
           Passed: bool
           Rules: string list
+          Ms: int64
           Detail: string }
 
         member this.Rule = this.Rules |> List.tryHead |> Option.defaultValue ""
@@ -611,12 +613,13 @@ module SelfTest =
               [ "msalruntime.dll", true; "MSALRUNTIME_ARM64.DLL", true
                 "MSALRuntime.dll", true; "MsalRuntime.dll", true
                 "Microsoft.Identity.Client.dll", true; "Microsoft.IdentityModel.Tokens.dll", false ] do
-              yield "dependency-guard.binaries." + filename, lazy (
+              let rules = if prohibited then [ "DEPEND.prohibited-binary" ] else []
+              yield "dependency-guard.binaries." + filename, rules, lazy (
                   let directory = Directory.CreateTempSubdirectory("ghcp-selftest-binaries-")
                   try
                       File.WriteAllBytes(Path.Combine(directory.FullName, filename), [| 0uy |])
                       let findings = DependencyGuard.binaryFindings directory.FullName
-                      List.map (fun (finding: DependencyGuard.Finding) -> finding.Path) findings = (if prohibited then [ filename ] else []),
+                      List.map (fun (finding: DependencyGuard.Finding) -> finding.Rule, finding.Path) findings = (rules |> List.map (fun rule -> rule, filename)),
                       sprintf "%d findings" findings.Length
                   finally
                       directory.Delete(true)) ]
@@ -648,30 +651,60 @@ module SelfTest =
         let locTree = lazy (createLocFixtures ())
         let evidenceCases = SelfTestEvidence.cases root
         let withoutRules cases = cases |> List.map (fun (name, check) -> name, [], check)
-        let cases =
-            primaryCases root locTree evidenceCases
-            @ withoutRules (binaryCases () @ verdictCases root @ scannerCases root @ SelfTestTrust.lexerCases ()
-                @ harnessCompileCases root @ benchCases root @ egressReportCases root)
-            @ evidenceExtraCases root
-            @ SelfTestMore.cases root
-            @ SelfTestScrape.cases root priorScrapeScan
-            @ withoutRules (SelfTestHost.cases root)
-            @ SelfTestSecurity.cases root @ SelfTestBanned.cases root
-            @ withoutRules (SelfTestCli.cases root includeProductProcesses) @ evidenceCases
-
-        if filter.IsNone then
-            let counts = cases |> List.countBy (fun (name, _, _) -> name) |> Map.ofList
-            let required = if includeProductProcesses then catalog else List.except SelfTestCli.productCaseNames catalog
-            let invalid = required |> List.filter (fun name -> counts.TryFind name <> Some 1)
-            if not invalid.IsEmpty then
-                failwithf "self-test cases required by the primitive catalog must be registered exactly once: %A" invalid
-
+        let bannedCases, cleanBannedFixture = SelfTestBanned.cases root
         try
-            [ for name, rules, check in cases do
-                  if filter |> Option.forall ((=) name) then
-                      let passed, detail = check.Value
-                      yield { Case = name; Passed = passed; Rules = rules; Detail = detail } ]
+            let evidencePrimaryNames =
+                "evidence-guard.pass" ::
+                [ for guard, caseName, _ in SelfTestGuardCases.expectations do
+                      if guard = "evidence-guard" then yield guard + "." + caseName ]
+            let groups =
+                [ yield! primaryCases root locTree evidenceCases |> List.chunkBySize 16 |> List.map (fun cases -> false, cases)
+                  yield false, binaryCases () @ withoutRules (verdictCases root @ scannerCases root @ SelfTestTrust.lexerCases ()
+                      @ harnessCompileCases root @ benchCases root @ egressReportCases root)
+                  yield true, evidenceExtraCases root
+                  yield false, SelfTestMore.cases root
+                  yield false, SelfTestScrape.cases root priorScrapeScan
+                  yield false, SelfTestHost.cases root
+                  yield false, SelfTestSecurity.cases root
+                  yield false, bannedCases
+                  yield false, withoutRules (SelfTestCli.cases root includeProductProcesses)
+                  yield true, evidenceCases ]
+            if filter.IsNone then
+                let counts = groups |> List.collect snd |> List.countBy (fun (name, _, _) -> name) |> Map.ofList
+                let required = if includeProductProcesses then catalog else List.except SelfTestCli.productCaseNames catalog
+                let invalid = required |> List.filter (fun name -> counts.TryFind name <> Some 1)
+                if not invalid.IsEmpty then
+                    failwithf "self-test cases required by the primitive catalog must be registered exactly once: %A" invalid
+
+            let execute (index, (name, rules, check: Lazy<bool * string>)) =
+                let watch = Stopwatch.StartNew()
+                let passed, detail = check.Value
+                index, { Case = name; Passed = passed; Rules = rules; Ms = watch.ElapsedMilliseconds; Detail = detail }
+            let mutable index = 0
+            let selected =
+                [ for serial, group in groups ->
+                      serial,
+                      [ for ((name, _, _) as item) in group do
+                            if filter |> Option.forall ((=) name) then
+                                yield index, item
+                                index <- index + 1 ] ]
+            // Evidence fixtures change GHCP_EVIDENCE_BASE. Keep the real-source scrape, the
+            // checkout-mutating fixture, and product builds away from concurrent fixture work too.
+            let isolatedNames =
+                [ "scrape.primitive-body-seed"; "scrape.unchecked-file" ] @ evidencePrimaryNames @ SelfTestCli.productCaseNames
+                |> Set.ofList
+            let serialGroup, parallelGroups =
+                selected
+                |> List.map (fun (serial, items) ->
+                    if serial then items, []
+                    else List.partition (fun (_, (name, _, _)) -> isolatedNames.Contains name) items)
+                |> List.unzip
+            let concurrent =
+                parallelGroups |> List.filter (List.isEmpty >> not)
+                |> AnalyzerHostSupport.parallelMap (List.map execute) |> List.concat
+            List.collect (List.map execute) serialGroup @ concurrent |> List.sortBy fst |> List.map snd
         finally
+            cleanBannedFixture ()
             if locTree.IsValueCreated then Directory.Delete(locTree.Value, recursive = true)
 
     let runFiltered (root: string) (filter: string option) = runCases root filter true None

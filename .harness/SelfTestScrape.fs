@@ -42,7 +42,8 @@ module SelfTestScrape =
     let private mintCase = "scrape.parsedtext-mint"
     let private listCase = "scrape.list-format"
     let private gitZCaseName = "scrape.git-z-records"
-    let primitiveCaseNames = [ mintCase; listCase; gitZCaseName ]
+    let private statusName = "scrape.goal-status-punctuation"
+    let primitiveCaseNames = [ mintCase; listCase; gitZCaseName; statusName ]
 
     let private cleanCheck findings =
         not (anyRule findings "SCAN.host" || anyRule findings "SCAN.compilation-error" || anyRule findings "SCRAPE.unchecked-file")
@@ -314,9 +315,19 @@ module ProcCapture =
 type GitZOutput = private GitZOutput of string
 module GitZOutput =
     let fromCapture (capture: ProcCapture) = GitZOutput capture.StdoutValue
+type RepoPath = RepoPath of string
+module RepoPath =
+    let wrap value = RepoPath value
+type HarnessListFile = private HarnessListFile of string
+module HarnessListFile =
+    let wrap value = HarnessListFile value
 module UnlistedWrapperProducer =
     let record stdout = { StdoutValue = stdout }
     let union stdout = GitZOutput stdout
+    let repoPath text = RepoPath text
+    let listFile text = HarnessListFile text
+module GoalStatus =
+    let read value = ParsedText value
 """
             write path "unapproved_file.fs" """namespace Ghcp.Harness
 module FileScopeProbe =
@@ -326,6 +337,13 @@ module FileScopeProbe =
 module UnlistedCapture =
     let recordFromValue value = ProcCapture.create value
     let unionFromCapture = GitZOutput.fromCapture
+"""
+            write path "unlisted_path_wrapper.fs" """namespace Ghcp.Harness
+module HarnessList =
+    let file = HarnessListFile.wrap
+module UnlistedPath =
+    let path value = RepoPath.wrap value
+    let listFile value = HarnessList.file value
 """
             write path "primitives.fs" """namespace Ghcp.Harness
 module PathText =
@@ -346,7 +364,7 @@ module PathText =
 """
             write path "split_options.fs" """namespace Ghcp.Harness
 open System
-type RepoPath = RepoPath of string
+
 module OptionProbe =
     let badOptions (RepoPath value) = value.Split([| ':'; ';' |], StringSplitOptions.RemoveEmptyEntries).Length
     let goodOptions (RepoPath value) = value.Split([| ':'; ';' |], StringSplitOptions.RemoveEmptyEntries ||| StringSplitOptions.TrimEntries).Length
@@ -415,12 +433,23 @@ module ReflectionProbe =
           "scrape.capture-wrapper-constructors", [ "SCRAPE.use" ], lazy (
               cleanCheck findings.Value
               && (messages "SCRAPE.use" ".harness/ParsedText.fs" |> List.sort) =
-                  [ "Ghcp.Harness.GitZOutput constructed outside its producer"; "Ghcp.Harness.ProcCapture constructed outside its producer" ],
+                  [ "Ghcp.Harness.GitZOutput constructed outside its producer"
+                    "Ghcp.Harness.HarnessListFile constructed outside its producer"
+                    "Ghcp.Harness.ParsedText constructed outside its producer"
+                    "Ghcp.Harness.ProcCapture constructed outside its producer"
+                    "Ghcp.Harness.RepoPath constructed outside its producer" ],
               "only the producer in the defining file may construct the private record or union")
           "scrape.capture-wrapper-factories", [ "SCRAPE.use" ], lazy (
               cleanCheck findings.Value && (messages "SCRAPE.use" "unlisted_capture.fs" |> List.sort) =
                   [ "unapproved parsed text provenance operation GitZOutput.fromCapture"; "unapproved parsed text provenance operation ProcCapture.create" ],
               "untrusted factory references cannot create capture wrappers")
+          "scrape.path-wrapper-factories", [ "SCRAPE.use" ], lazy (
+              cleanCheck findings.Value
+              && (messages "SCRAPE.use" "unlisted_path_wrapper.fs" |> List.sort) =
+                  [ "unapproved parsed text provenance operation HarnessList.file"
+                    "unapproved parsed text provenance operation HarnessListFile.wrap"
+                    "unapproved parsed text provenance operation RepoPath.wrap" ],
+              "a direct mint or a function reference from a spoofed producer file must fail")
           "scrape.parsedtext-mint-reflection", [ "SCRAPE.use" ], lazy (inFile "SCRAPE.use" "reflection.fs", "protected parser leaf constructor metadata")
           "scrape.parsedtext-mint-manufactured-leaf", [ "SCRAPE.use" ], lazy (inFile "SCRAPE.use" "manufactured.fs" && not (anyRuleFile findings.Value "manufactured.fs" "SCRAPE.primitive-caller"), "approved caller must not pass a program-created leaf")
           "scrape.primitive-widened-callers", [ "SCRAPE.primitive-widened" ], lazy (expected "SCRAPE.primitive-widened" "primitive ParsedText.Unsafe.wrap widened beyond its reviewed base entry", "same-PR planned entry cannot authorize widened callers")
@@ -428,6 +457,43 @@ module ReflectionProbe =
           "scrape.primitive-new-no-mustfail", [ "SCRAPE.primitive-new" ], lazy (expected "SCRAPE.primitive-new" "primitive PathText.newNoMustFail names no registered mustFail self-test case", "missing mustFail")
           "scrape.primitive-new-lane", [ "SCRAPE.primitive-new" ], lazy (expected "SCRAPE.primitive-new" "primitive PathText.newLane has no reviewed planned addition, doc row or registered mustFail case", "unlisted primitive")
           "scrape.primitive-mustfail-unknown", [ "SCRAPE.primitive-new" ], lazy (expected "SCRAPE.primitive-new" "primitive PathText.newBogusCase names no registered mustFail self-test case", "planned binding names an unregistered mustFail case") ]
+
+    let private plannedCase root =
+        let path = makeRoot root
+        let widened = "FutureProbe.widened"
+        let added = "FutureProbe.added"
+        let caller = "future.fs:Ghcp.Harness.FutureProbe.consume"
+        let primitive binding callers =
+            sprintf """{"binding":"%s","signature":"RepoPath -> bool","callers":%s,"kind":"exact","reason":"probe","decision":"primitive-%s","mustFail":"scrape.list-format"}""" binding callers binding
+        let callers = sprintf """["%s"]""" caller
+        write path ".harness/base/parser-primitives.json" (sprintf """{"schema":1,"primitives":[%s]}""" (primitive widened "[]"))
+        write path ".harness/parser-primitives.json" (sprintf """{"schema":1,"primitives":[%s,%s]}""" (primitive widened callers) (primitive added callers))
+        let lingering = """{"binding":"FutureProbe.lingering","goal":"0002e"}"""
+        write path ".harness/base/parser-primitives-planned.json" (sprintf """{"schema":1,"planned":[{"binding":"%s","goal":"0002e","addCallers":%s},{"binding":"%s","goal":"0002e"},%s]}""" widened callers added lingering)
+        write path ".harness/parser-primitives-planned.json" (sprintf """{"schema":1,"planned":[%s]}""" lingering)
+        write path ".harness/scrape-waivers.json" """{"schema":1,"waivers":[]}"""
+        write path "goals/0002e-probe.md" "Probe\n=====\n\nStatus: Done (with a `Markdown` note)\n"
+        write path "docs/design/harness-and-ci.md" """# Harness
+
+## Parser rule (0002d)
+
+<a id="parser-rule"></a>
+
+| Primitive | Kind | Why it is trivially complete |
+|---|---|---|
+| `FutureProbe.widened` <a id="primitive-FutureProbe.widened"></a> | exact | exact path comparison |
+| `FutureProbe.added` <a id="primitive-FutureProbe.added"></a> | exact | exact path comparison |
+"""
+        write path "future.fs" """namespace Ghcp.Harness
+type RepoPath = private RepoPath of string
+module FutureProbe =
+    let widened (RepoPath path) = path = "src"
+    let added (RepoPath path) = path = "tests"
+    let consume path = widened path || added path
+"""
+        let findings = scan path |> List.map (fun f -> f.Rule, f.Message)
+        findings = [ ("SCRAPE.primitive-planned", "planned primitive FutureProbe.lingering names completed goal 0002e") ],
+        sprintf "findings: %A" findings
 
     let private docsCases (root: string) : (string * string list * Lazy<bool * string>) list =
         let findings = lazy (
@@ -480,6 +546,11 @@ module ReflectionProbe =
     {"file":"BadUntil.fs","kind":"temporary","until":"9999","reason":"probe","decision":"parser-rule-parity","uses":{"System.String.Contains":0}},
     {"file":"DoneModule.fs","kind":"temporary","until":"0001","reason":"probe","decision":"parser-rule-parity","uses":{"System.String.Contains":0}},
     {"file":"UnknownStatus.fs","kind":"temporary","until":"0003","reason":"probe","decision":"parser-rule-parity","uses":{"System.String.Contains":0}},
+    {"file":"Punctuation.fs","kind":"temporary","until":"0004","reason":"probe","decision":"parser-rule-parity","uses":{"System.String.Contains":0}},
+    {"file":"NestedStatus.fs","kind":"temporary","until":"0005","reason":"probe","decision":"parser-rule-parity","uses":{"System.String.Contains":0}},
+    {"file":"NonH1.fs","kind":"temporary","until":"0006","reason":"probe","decision":"parser-rule-parity","uses":{"System.String.Contains":0}},
+    {"file":"NonexactLabel.fs","kind":"temporary","until":"0007","reason":"probe","decision":"parser-rule-parity","uses":{"System.String.Contains":0}},
+    {"file":"InlineEntity.fs","kind":"temporary","until":"0008","reason":"probe","decision":"parser-rule-parity","uses":{"System.String.Contains":0}},
     {"file":"StaleModule.fs","kind":"temporary","until":"0002","reason":"probe","decision":"parser-rule-parity","uses":{"System.String.Contains":1}},
     {"file":"Grown.fs","kind":"temporary","until":"0002","reason":"probe","decision":"parser-rule-parity","uses":{"System.String.Contains":1,"System.String.Trim":0}},
     {"file":"a/Same.fs","kind":"temporary","until":"0002","reason":"probe","decision":"parser-rule-parity","uses":{"System.String.Contains":1}},
@@ -489,6 +560,11 @@ module ReflectionProbe =
             write path "goals/0001-done.md" "# Done\n\nStatus:  Done\n"
             write path "goals/0002-open.md" "# Open\n\nStatus: Ready\n"
             write path "goals/0003-invalid.md" "# Invalid\n\nStatus: Finished\n"
+            write path "goals/0004-punctuation.md" "# Invalid\n\nStatus: Done, awaiting review\n"
+            write path "goals/0005-nested.md" "# Invalid\n\n> Status: Ready\n"
+            write path "goals/0006-not-h1.md" "Invalid\n-------\n\nStatus: Ready\n"
+            write path "goals/0007-label.md" "# Invalid\n\n**Status:** Ready\n"
+            write path "goals/0008-entity.md" "# Invalid\n\nStatus: Ready&#44; pending review\n"
             write path ".harness/base/scrape-waivers.json" """{"schema":1,"waivers":[{"file":"Grown.fs","kind":"temporary","until":"0002","reason":"probe","decision":"parser-rule-parity","uses":{"System.String.Contains":1}}]}"""
             write path "Grown.fs" """module Grown
 let first (value: string) = value.Contains("a")
@@ -507,11 +583,23 @@ module Scoped =
 """
             scan path)
         let has rule = anyRule findings.Value rule
+        let invalidGoal file id reason =
+            findings.Value |> List.exists (fun f -> f.Rule = "SCRAPE.waiver-until" && f.Message = sprintf "waiver for %s has invalid goal %s: %s" file id reason)
         [ "scrape.waiver-reason", [ "SCRAPE.waiver-reason" ], lazy (has "SCRAPE.waiver-reason", "reason")
           "scrape.waiver-until", [ "SCRAPE.waiver-until" ], lazy (has "SCRAPE.waiver-until", "until")
           "scrape.waiver-unknown-status", [ "SCRAPE.waiver-until" ], lazy (
-              findings.Value |> List.exists (fun f -> f.Rule = "SCRAPE.waiver-until" && f.Message = "waiver for UnknownStatus.fs has invalid goal 0003: unrecognized goal status 'Finished'"),
+              invalidGoal "UnknownStatus.fs" "0003" "unrecognized goal status 'Finished'",
               "a waiver cannot rely on an unrecognized goal status")
+          statusName, [ "SCRAPE.waiver-until" ], lazy (
+              invalidGoal "Punctuation.fs" "0004" "unrecognized goal status 'Done,'",
+              "attached punctuation is part of the status word")
+          "scrape.goal-status-markdown", [ "SCRAPE.waiver-until" ], lazy (
+              let structural = "goal metadata must be a top-level paragraph after the H1 title"
+              invalidGoal "NestedStatus.fs" "0005" structural
+              && invalidGoal "NonH1.fs" "0006" structural
+              && invalidGoal "NonexactLabel.fs" "0007" "goal metadata is missing a Status: field"
+              && invalidGoal "InlineEntity.fs" "0008" "unrecognized goal status 'Ready&#44;'",
+              "H1, top-level paragraph and literal status required")
           "scrape.waiver-expired", [ "SCRAPE.waiver-expired" ], lazy (has "SCRAPE.waiver-expired", "expired")
           "scrape.waiver-stale", [ "SCRAPE.waiver-stale" ], lazy (has "SCRAPE.waiver-stale", "stale")
           "scrape.waiver-grew", [ "SCRAPE.waiver-grew" ], lazy (has "SCRAPE.waiver-grew", "grew")
@@ -539,5 +627,6 @@ module Scoped =
         useCases root @ processCases root @ hashCases root @ primitiveCases root @ docsCases root @ waiverCases root
         @ [ "scrape.use.script", [ "SCRAPE.use" ], lazy (scriptCase root)
             "scrape.fcs-bind-error", [ "SCAN.compilation-error" ], lazy (bindErrorCase root)
+            "scrape.primitive-planned-done", [ "SCRAPE.primitive-planned" ], lazy (plannedCase root)
             "scrape.primitive-body-seed", [], lazy (seedCase root priorScan)
             gitZCaseName, [], lazy (gitZCase ()) ]

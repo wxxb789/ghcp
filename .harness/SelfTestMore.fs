@@ -51,13 +51,12 @@ module SelfTestMore =
 
     let private lineName = "linetext.crlf"
     let private pathName = "pathtext.windows-separator"
-    let private statusName = "scrape.goal-status-punctuation"
     let private squashName = "scrape.squash-title-exact-id"
     let private multilineName = "lockfile-guard.fail-nowarn-multiline"
     let private secretName = "secret-log-guard.fail-acronym-token"
     let private trustName = "trust-guard.fail-banned-name-literal"
 
-    let primitiveCaseNames = [ lineName; pathName; statusName; squashName; multilineName; secretName; trustName ]
+    let primitiveCaseNames = [ lineName; pathName; squashName; multilineName; secretName; trustName ]
 
     let private lineCase () =
         let capture = ProcCapture.create 0 "one\r\ntwo\n" "" false false
@@ -73,16 +72,38 @@ module SelfTestMore =
 
     let private primitiveCases () =
         let parse index read =
-            use document = JsonDocument.Parse("[\"Done, awaiting review\",\"fix: Goal 0002d-1 wrong (#9)\",\"fix: Goal 0002d right (#9)\"]")
+            use document = JsonDocument.Parse("[\"fix: Goal 0002d-1 wrong (#9)\",\"fix: Goal 0002d right (#9)\"]")
             read (ParsedText.ofJsonString document.RootElement.[index])
 
-        [ statusName, lazy (
-              let status = parse 0 GoalStatus.firstWord
-              status = "Done,", sprintf "first word: %s" status)
-          squashName, lazy (
-              let wrongId = parse 1 (SquashTitle.parse [ "0002d" ])
-              let rightId = parse 2 (SquashTitle.parse [ "0002d" ])
-              wrongId.IsNone && rightId = Some "0002d", sprintf "wrong=%A right=%A" wrongId rightId) ]
+        [ (squashName, lazy (
+              let wrongId = parse 0 (SquashTitle.parse [ "0002d" ])
+              let rightId = parse 1 (SquashTitle.parse [ "0002d" ])
+              wrongId.IsNone && rightId = Some "0002d", sprintf "wrong=%A right=%A" wrongId rightId)) ]
+
+    let private evidenceStatusPunctuation () =
+        let directory = Directory.CreateTempSubdirectory("ghcp-self-test-goal-status-")
+        let stem = "0041-status"
+        let goal = "goals/" + stem + ".md"
+        try
+            Directory.CreateDirectory(Path.Combine(directory.FullName, "goals")) |> ignore
+            let check fileStatus tableStatus frozen =
+                File.WriteAllText(Path.Combine(directory.FullName, goal), "# Status\n\nStatus: " + fileStatus + "\n")
+                EvidenceLifecycle.lifecycleFindings directory.FullName [ (stem, tableStatus, 1) ] frozen []
+                |> List.map (fun f -> f.Rule, f.Path, f.Message)
+            let doneWithNotes = check "Done (file note)" "Done (table note)" [ stem ]
+            let badFile = check "Done, file note" "Done" [ stem ]
+            let badTable = check "Done" "Done, table note" [ stem ]
+            let onlyBadStatus = check "Ready" "Done, table note" []
+            let invalidTable = "MUT.lifecycle", "docs/design.md", "goal 0041-status has unrecognized goal-table status 'Done,'"
+            let mismatch tableDone fileDone =
+                "MUT.lifecycle", "docs/design.md", sprintf "goal 0041-status disagrees: goal-table Done=%b, goal-file Done=%b, frozen=true" tableDone fileDone
+            (doneWithNotes.IsEmpty
+             && badFile = [ ("MUT.lifecycle", goal, "unrecognized goal status 'Done,'"); mismatch true false ]
+             && badTable = [ invalidTable; mismatch false true ]
+             && onlyBadStatus = [ invalidTable ]),
+            sprintf "valid=%A, file=%A, table=%A, non-frozen=%A" doneWithNotes badFile badTable onlyBadStatus
+        finally
+            directory.Delete(true)
 
     let private unrestoredCase root =
         let path = "src/Ghcp/Ghcp.csproj"
@@ -171,6 +192,7 @@ module SelfTestMore =
           yield rejectIl2121 "lockfile-guard.fail-il2121-lowercase" (evaluated "1701;1702;il2121" "" "") withoutSdk
           yield rejectIl2121 "lockfile-guard.fail-il2121-no-append" (evaluated "1701;1702;IL2121" "" "") (evaluated "1701;1702;IL2121" "" "true")
           for name, check in primitiveCases () do yield name, [], check
+          yield "evidence-guard.goal-status-punctuation", [ "MUT.lifecycle" ], lazy (evidenceStatusPunctuation ())
           yield rule "bypass.egress-guard/fail-single-quote-tunit" "egress-guard" "fail-single-quote-tunit" "EGRESS.detector-missing"
           yield "egress-guard.real-rid-neutral-clean", [ "EGRESS.detector-missing" ], lazy (cleanRidNeutralEgress root)
           yield rule "bypass.lockfile-guard/fail-feed-single-quote" "lockfile-guard" "fail-feed-single-quote" "LOCK.feed"

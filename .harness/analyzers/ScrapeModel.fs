@@ -104,13 +104,17 @@ module ScrapeModel =
                 report findings rule path 0 ("invalid registry: " + ex.Message)
                 None
 
-    let entityName (entity: FSharpEntity) = defaultArg entity.TryFullName entity.DisplayName
+    let entityName (entity: FSharpEntity) =
+        match entity.TryFullName with Some name -> name | None -> entity.DisplayName
 
     let tryTypeEntity (value: FSharpType) =
         let t = value.StripAbbreviations()
         if t.HasTypeDefinition then Some t.TypeDefinition else None
 
-    let typeName t = tryTypeEntity t |> Option.map entityName |> Option.defaultValue ""
+    let private strippedTypeName (t: FSharpType) =
+        if t.HasTypeDefinition then entityName t.TypeDefinition else ""
+
+    let typeName (t: FSharpType) = strippedTypeName (t.StripAbbreviations())
 
     let rec typeExists predicate (value: FSharpType) =
         let t = value.StripAbbreviations()
@@ -119,8 +123,11 @@ module ScrapeModel =
     let rec derivesFrom expected (t: FSharpType) =
         typeName t = expected || (t.BaseType |> Option.exists (derivesFrom expected))
 
-    let memberOwner (m: FSharpMemberOrFunctionOrValue) =
-        m.DeclaringEntity |> Option.map entityName |> Option.defaultValue ""
+    let private ownerName = function
+        | Some entity -> entityName entity
+        | None -> ""
+
+    let memberOwner (m: FSharpMemberOrFunctionOrValue) = ownerName m.DeclaringEntity
 
     let private harnessNamespace = "Ghcp.Harness"
 
@@ -129,30 +136,52 @@ module ScrapeModel =
         || entity.AccessPath = harnessNamespace
         || (entity.DeclaringEntity |> Option.exists inHarness)
 
-    let rec private relativeEntityName (entity: FSharpEntity) =
+    [<Struct>]
+    type MemberFacts =
+        { Symbol: FSharpMemberOrFunctionOrValue
+          DeclaringEntity: FSharpEntity option
+          Owner: string
+          CompiledName: string
+          LogicalName: string
+          InHarness: bool }
+
+        member m.IsNamed(name: string) = m.CompiledName = name || m.LogicalName = name
+
+    let memberFacts (m: FSharpMemberOrFunctionOrValue) =
+        let entity = m.DeclaringEntity
+        { Symbol = m; DeclaringEntity = entity; Owner = ownerName entity
+          CompiledName = m.CompiledName; LogicalName = m.LogicalName; InHarness = Option.exists inHarness entity }
+
+    let declaredOnOrDerivedFrom expected (m: MemberFacts) =
+        m.Owner = expected
+        || (m.DeclaringEntity |> Option.exists (fun entity -> entity.BaseType |> Option.exists (derivesFrom expected)))
+
+    let isFSharpCore (m: FSharpMemberOrFunctionOrValue) = m.Assembly.SimpleName = "FSharp.Core"
+
+    let rec private relativeEntityName isHarness (entity: FSharpEntity) =
         if entity.IsNamespace && entityName entity = harnessNamespace then ""
-        elif not (inHarness entity) then entity.AccessPath + "." + entity.DisplayName
+        elif not isHarness then entity.AccessPath + "." + entity.DisplayName
         elif entity.AccessPath = harnessNamespace then
             entity.DisplayName
         else
             match entity.DeclaringEntity with
             | Some parent ->
-                let prefix = relativeEntityName parent
+                let prefix = relativeEntityName (inHarness parent) parent
                 if prefix = "" then entity.DisplayName else prefix + "." + entity.DisplayName
             | None when entity.AccessPath = "Ghcp.Harness.ParsedText" -> "ParsedText." + entity.DisplayName
             | None -> entity.AccessPath + "." + entity.DisplayName
 
-    let bindingName (m: FSharpMemberOrFunctionOrValue) =
-        let owner =
-            if m.IsExtensionMember && (m.DeclaringEntity |> Option.exists inHarness) then tryTypeEntity m.ApparentEnclosingType
-            else m.DeclaringEntity
-
-        match owner with
-        | Some entity -> relativeEntityName entity + "." + m.LogicalName
-        | None -> "<local>." + m.LogicalName
-
-    let isHarnessMember (m: FSharpMemberOrFunctionOrValue) =
-        m.DeclaringEntity |> Option.exists inHarness
+    let bindingName (m: MemberFacts) =
+        let scope =
+            if m.InHarness && m.Symbol.IsExtensionMember then
+                match tryTypeEntity m.Symbol.ApparentEnclosingType with
+                | Some entity -> relativeEntityName (inHarness entity) entity
+                | None -> "<local>"
+            else
+                match m.DeclaringEntity with
+                | Some entity -> relativeEntityName m.InHarness entity
+                | None -> "<local>"
+        scope + "." + m.LogicalName
 
     let private signatureNames =
         Map.ofList [ "System.Uri", "Uri"; "System.UriComponents", "UriComponents"; "System.StringComparison", "StringComparison"
@@ -247,12 +276,13 @@ module ScrapeModel =
 
     let isRawElement (t: FSharpType) =
         let t = t.StripAbbreviations()
-        match typeName t with
+        match strippedTypeName t with
         | "System.Char" | "System.Byte" -> true
         | "System.ReadOnlyMemory`1" -> t.GenericArguments.Count = 1 && typeName t.GenericArguments.[0] = "System.Char"
         | _ -> false
 
-    let private hasRawElement = typeExists (fun entity -> entityName entity = "System.Char" || entityName entity = "System.Byte")
+    let private hasRawElement =
+        typeExists (fun entity -> match entityName entity with "System.Char" | "System.Byte" -> true | _ -> false)
 
     let private memberArgs (m: FSharpMemberOrFunctionOrValue) = m.CurriedParameterGroups |> Seq.collect id
 
@@ -260,26 +290,25 @@ module ScrapeModel =
 
     let private isSpanChar (t: FSharpType) =
         let t = t.StripAbbreviations()
-        let name = typeName t
+        let name = strippedTypeName t
         (name = "System.Span`1" || name = "System.ReadOnlySpan`1")
         && t.GenericArguments.Count = 1 && typeName t.GenericArguments.[0] = "System.Char"
 
-    let classifyBanned (m: FSharpMemberOrFunctionOrValue) (receiver: FSharpExpr option) types (args: FSharpExpr list) =
-        let owner = memberOwner m
-        let name = m.CompiledName
+    let classifyBanned (memberInfo: MemberFacts) (receiver: FSharpExpr option) types (args: FSharpExpr list) =
+        let m = memberInfo.Symbol
+        let owner = memberInfo.Owner
+        let name = memberInfo.CompiledName
         let argumentHas predicate = args |> List.exists (fun expression -> predicate expression.Type)
         let rec tracksReceiver predicate (expression: FSharpExpr) =
             predicate expression.Type || (match expression with Coerce(_, value) -> tracksReceiver predicate value | _ -> false)
         let receiverHas predicate = receiver |> Option.exists (tracksReceiver predicate)
-        let nameIs x = name = x || m.LogicalName = x
-        let fsharpCore = m.Assembly.SimpleName = "FSharp.Core"
+        let nameIs x = memberInfo.IsNamed x
         let sequenceOfRaw () = List.exists isRawElement types || argumentHas hasRawElement
-        let typedReader () = m.DeclaringEntity |> Option.exists (fun e -> entityName e = "System.IO.TextReader" || (e.BaseType |> Option.exists (derivesFrom "System.IO.TextReader")))
-        if m.DeclaringEntity |> Option.exists regexEntity then
+        if memberInfo.DeclaringEntity |> Option.exists regexEntity then
             Some "System.Text.RegularExpressions"
         elif owner = "Microsoft.FSharp.Core.LanguagePrimitives.IntrinsicFunctions" && nameIs "GetString" then
             Some "System.String.get_Chars"
-        elif (owner = "System.String" && bannedStringMembers.Contains name) || (fsharpCore && (nameIs "GetStringSlice" || nameIs "GetSubstring")) then
+        elif (owner = "System.String" && bannedStringMembers.Contains name) || ((nameIs "GetStringSlice" || nameIs "GetSubstring") && isFSharpCore m) then
             Some("System.String." + name)
         elif (owner = "System.MemoryExtensions" && (sequenceOfRaw () || ((nameIs "AsSpan" || nameIs "AsMemory") && signatureIsString m)))
              || (owner = "System.String" && name = "op_Implicit" && isSpanChar m.ReturnParameter.Type) then
@@ -290,15 +319,15 @@ module ScrapeModel =
             Some("System.Text.StringBuilder." + name)
         elif owner = "System.IO.File" && fileLineReaders.Contains name then
             Some("System.IO.File." + name)
-        elif (nameIs "ReadLine" || nameIs "ReadLineAsync") && typedReader () then
+        elif (nameIs "ReadLine" || nameIs "ReadLineAsync") && declaredOnOrDerivedFrom "System.IO.TextReader" memberInfo then
             Some("System.IO.TextReader." + name)
         elif owner = "System.String" && (nameIs "Compare" || nameIs "CompareOrdinal") && (memberArgs m |> Seq.exists (fun argument -> typeName argument.Type = "System.Int32")) then
             Some("System.String." + name)
-        elif fsharpCore && owner = "Microsoft.FSharp.Core.StringModule" && not (allowedStringModule.Contains name) then
+        elif owner = "Microsoft.FSharp.Core.StringModule" && not (allowedStringModule.Contains name) && isFSharpCore m then
             Some("FSharp.Core.String." + name)
-        elif m.LogicalName = "sscanf" || (fsharpCore && fsharpScanners.Contains name) then
+        elif memberInfo.LogicalName = "sscanf" || (fsharpScanners.Contains name && isFSharpCore m) then
             Some "FSharp.Core.Printf.scan"
-        elif fsharpCore && (collectionModules.Contains owner || nameIs "GetArray") && sequenceOfRaw () then
+        elif (collectionModules.Contains owner || nameIs "GetArray") && isFSharpCore m && sequenceOfRaw () then
             Some "FSharp.Core.collection"
         elif (owner = "System.Type" && nameIs "GetType" && signatureIsString m)
              || (owner = "System.Reflection.Assembly" && reflectionLoads.Contains name)

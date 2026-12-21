@@ -46,10 +46,11 @@ module DotNet =
         else StringComparer.Ordinal
     let private restoreConfigs = ConcurrentDictionary<string, Lazy<Result<RestorePolicy.Config, RestorePolicy.Finding list>>>(pathComparer)
     let private restorePreflight = ConcurrentDictionary<string, Lazy<Result<RestorePolicy.Graph option, RestorePolicy.Finding list>>>(pathComparer)
-    let private fixturePreflight = ConcurrentDictionary<struct (string * (string * string) list), Lazy<RestorePolicy.Finding list>>()
+    let private fixturePreflight = ConcurrentDictionary<struct (string * (string * string) list), Lazy<Result<RestorePolicy.Graph option, RestorePolicy.Finding list>>>()
     let private restoreGraphs = ConcurrentDictionary<struct (string * string * string option), Lazy<Result<RestorePolicy.Graph, RestorePolicy.Finding list>>>()
 
     let setRestoreConfigFile (path: string option) =
+        RestoreSdkWorker.reset ()
         restoreConfigFile <- Option.map Path.GetFullPath path
         restoreConfigs.Clear()
         restorePreflight.Clear()
@@ -83,12 +84,14 @@ module DotNet =
     let restorePolicyFindings (root: string) : RestorePolicy.Finding list =
         preflight (normalizeRoot root) |> findingsOnly
 
-    /// A synthetic fixture can select only the configurations it exercises. This cache never
-    /// authorizes a real restore; checkedRestore uses the full preflight or a target-specific graph.
-    let restorePolicyFindingsForMatrix (root: string) (matrix: (string * string) list) : RestorePolicy.Finding list =
+    // Fixture matrices are separate from the repository-wide authorization. Their portable
+    // graph can restore the isolated fixture without a second evaluation of the same inputs.
+    let private fixturePolicy (root: string) (matrix: (string * string) list) =
         if matrix.IsEmpty then invalidArg (nameof matrix) "expected at least one restore configuration"
         let root = normalizeRoot root
-        fixturePreflight.GetOrAdd(struct (root, matrix), fun _ -> lazy (checkAllRestoreInputs root matrix |> findingsOnly)).Value
+        fixturePreflight.GetOrAdd(struct (root, matrix), fun _ -> lazy (checkAllRestoreInputs root matrix)).Value
+
+    let restorePolicyFindingsForMatrix root matrix = fixturePolicy root matrix |> findingsOnly
 
     let private rejected findings =
         ProcCapture.create 1 "" (String.Join(Environment.NewLine, List.map RestorePolicy.format findings)) false false
@@ -97,6 +100,13 @@ module DotNet =
         match RestorePolicy.restore root environment timeout graph with
         | Ok result -> result
         | Error findings -> rejected findings
+
+    let restoreFixtureInputs root matrix =
+        let root = normalizeRoot root
+        match fixturePolicy root matrix with
+        | Ok(Some graph) -> Some(restoreGraph root (TimeSpan.FromMinutes 10.0) graph)
+        | Ok None -> None
+        | Error findings -> Some(rejected findings)
 
     let private checkedGraph root fullPath configuration config =
         let checkTarget () =

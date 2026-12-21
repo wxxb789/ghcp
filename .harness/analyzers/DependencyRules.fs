@@ -63,6 +63,13 @@ module DependencyRules =
 
     let private textSegments (text: ParsedText) = ParsedText.tokens(text, RuleTable.dot)
 
+    let private hasProhibitedPath item =
+        // Project paths can use either separator regardless of the scanner's OS.
+        ParsedText.tokens(item, RuleTable.forwardSlash)
+        |> List.exists (fun segment ->
+            ParsedText.tokens(segment, RuleTable.backslash)
+            |> List.exists (textSegments >> hasProhibitedSegments))
+
     let private hasProhibitedNamespace (compilation: Compilation) =
         let rec contains (ns: INamespaceSymbol) =
             hasProhibitedSegments (symbolNamespaceSegments ns)
@@ -128,18 +135,10 @@ module DependencyRules =
                     | :? FileLoadException -> false
                 | _ -> false
 
-            let hasProhibitedPathOrId item =
-                // Project paths can use either separator regardless of the scanner's OS.
-                // The final dotted extension (.dll or .exe) is outside the name prefix.
-                ParsedText.tokens(item, RuleTable.forwardSlash)
-                |> List.exists (fun segment ->
-                    ParsedText.tokens(segment, RuleTable.backslash)
-                    |> List.exists (textSegments >> hasProhibitedSegments))
-
             let checkValue (node: XObject) =
                 if hasProhibitedReferenceIdentity node
                    || (ParsedText.tokens(ParsedText.ofXmlValue node, MsBuildItemSeparators)
-                       |> List.exists hasProhibitedPathOrId) then
+                       |> List.exists hasProhibitedPath) then
                     let line =
                         match box node with
                         | :? IXmlLineInfo as info when info.HasLineInfo() -> info.LineNumber
@@ -157,6 +156,33 @@ module DependencyRules =
 
                 if not element.HasElements then
                     checkValue element
+
+    let private checkResolvedReferences (set: CompilationSet) (plan: ScanPlan) (findings: ResizeArray<RuleFinding>) =
+        let report path message = findings.Add { Rule = RuleId; Path = path; Line = 0; Message = message }
+        let resolvedPaths = Dictionary<string, string list>(StringComparer.Ordinal)
+        let inspected = HashSet<CSharpCompilation>()
+        for project in plan.Projects do
+            let json = project.Properties.["GhcpResolvedReferencePaths"].GetString()
+            let paths =
+                match resolvedPaths.TryGetValue json with
+                | true, cached -> cached
+                | _ ->
+                    use document = JsonDocument.Parse json
+                    let value =
+                        [ for item in document.RootElement.EnumerateArray() do
+                              if hasProhibitedPath (ParsedText.ofJsonString item) then yield item.GetString() ]
+                    resolvedPaths.Add(json, value)
+                    value
+            for path in paths do report project.RelativePath (sprintf "prohibited resolved reference path '%s'" path)
+
+        for project, compilation, _ in set.Projects do
+            if inspected.Add compilation then
+                for reference in compilation.References do
+                    match compilation.GetAssemblyOrModuleSymbol reference with
+                    | :? IAssemblySymbol as assembly
+                        when ParsedText.startsWith(ParsedText.ofSyntaxValueText(assembly :> ISymbol), RuleTable.identityClientAssembly, StringComparison.OrdinalIgnoreCase) ->
+                        report project.RelativePath (sprintf "prohibited reference assembly identity '%s'" assembly.Identity.Name)
+                    | _ -> ()
 
     let private checkLock (file: FilePlan) (findings: ResizeArray<RuleFinding>) =
         if File.Exists file.FullPath then
@@ -187,6 +213,7 @@ module DependencyRules =
     let run (set: CompilationSet) (plan: ScanPlan) : RuleFinding list =
         let findings = ResizeArray<RuleFinding>()
         let usesProhibitedNamespace = Dictionary<CSharpCompilation, bool>()
+        checkResolvedReferences set plan findings
 
         for source in set.Sources do
             if source.File.Kind = "cs" then

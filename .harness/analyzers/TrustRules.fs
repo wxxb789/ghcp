@@ -293,27 +293,47 @@ module TrustRules =
     let private isHttpClientSetupField (operation: IOperation) =
         match unwrap operation with
         | :? IFieldReferenceOperation as field ->
-            field.Field.IsConst && namedType "Ghcp.Features.UpstreamDispatch" "CopilotHttpClientSetup" field.Field.ContainingType
+            let symbol = field.Field
+            symbol.IsConst
+            && symbol.DeclaredAccessibility = Accessibility.Public
+            && symbol.Type.SpecialType = SpecialType.System_String
+            && namedType "Ghcp.Features.UpstreamDispatch" "CopilotHttpClientSetup" symbol.ContainingType
         | _ -> false
 
     let private isAddHttpClient (method: IMethodSymbol) =
         method.Name = "AddHttpClient"
         && namedType "Microsoft.Extensions.DependencyInjection" "HttpClientFactoryServiceCollectionExtensions" method.ContainingType
 
-    let private factoryCreateClient (source: ScanSource) (method: IMethodSymbol) =
+    let private factoryCreateClient (source: ScanSource) (method: IMethodSymbol) (instance: IOperation) =
         if method.Name <> "CreateClient" then
             false
         elif namedType Http "IHttpClientFactory" method.ContainingType || namedType Http "HttpClientFactoryExtensions" method.ContainingType then
             true
+        elif isNull instance then
+            false
         else
             match source.Compilation.GetTypeByMetadataName("System.Net.Http.IHttpClientFactory") with
             | null -> false
             | factory ->
-                factory.GetMembers("CreateClient")
-                |> Seq.exists (fun memberSymbol ->
-                    let implementation = method.ContainingType.FindImplementationForInterfaceMember memberSymbol
-                    not (isNull implementation)
-                    && SymbolEqualityComparer.Default.Equals(implementation.OriginalDefinition, method.OriginalDefinition))
+                let members = factory.GetMembers("CreateClient")
+                let definition = method.OriginalDefinition
+
+                let rec implements (receiverType: ITypeSymbol) =
+                    match receiverType with
+                    | :? ITypeParameterSymbol as parameter -> parameter.ConstraintTypes |> Seq.exists implements
+                    | :? INamedTypeSymbol as receiver ->
+                        members
+                        |> Seq.exists (fun memberSymbol ->
+                            let implementation = receiver.FindImplementationForInterfaceMember memberSymbol
+                            not (isNull implementation)
+                            && SymbolEqualityComparer.Default.Equals(implementation.OriginalDefinition, definition))
+                    | _ -> false
+
+                // The interface may be introduced by the receiver, not by the class declaring the method.
+                let receiverType = (unwrap instance).Type
+                implements receiverType
+                || (not (SymbolEqualityComparer.Default.Equals(receiverType, method.ContainingType))
+                    && implements method.ContainingType)
 
     let rec private policyCollection (operation: IOperation) =
         let rec conditionalReceiver (operation: IOperation) =
@@ -495,7 +515,7 @@ module TrustRules =
                 let target = invocation.TargetMethod
                 checkMethod operation target invocation.Instance
 
-                if source.File.Area <> "tests" && factoryCreateClient source target then
+                if source.File.Area <> "tests" && factoryCreateClient source target invocation.Instance then
                     let namedArgument =
                         invocation.Arguments
                         |> Seq.tryFind (fun argument ->
@@ -506,15 +526,15 @@ module TrustRules =
                         reportOperation
                             "TRUST.create-client-constant"
                             operation
-                            "IHttpClientFactory.CreateClient requires a name from a const field of CopilotHttpClientSetup"
+                            "IHttpClientFactory.CreateClient requires a name from a public const string field of CopilotHttpClientSetup"
             | :? IMethodReferenceOperation as reference ->
                 checkMethod operation reference.Method reference.Instance
 
-                if source.File.Area <> "tests" && factoryCreateClient source reference.Method then
+                if source.File.Area <> "tests" && factoryCreateClient source reference.Method reference.Instance then
                     reportOperation
                         "TRUST.create-client-constant"
                         operation
-                        "IHttpClientFactory.CreateClient must be called directly with a name from a const field of CopilotHttpClientSetup"
+                        "IHttpClientFactory.CreateClient must be called directly with a name from a public const string field of CopilotHttpClientSetup"
             | :? IPropertyReferenceOperation as property ->
                 match policyCollection property with
                 | Some name when not (isNonEscapingPolicyCollectionUse operation || isAllowedPolicyObservation source operation) ->

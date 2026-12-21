@@ -21,12 +21,12 @@ module ScrapeBody =
 
     let private calls m owner name = memberOwner m = owner && named m name
 
-    let private callerIdentity path (value: FSharpMemberOrFunctionOrValue) =
+    let private callerIdentity path (value: MemberFacts) =
         match value.DeclaringEntity with
         | Some entity ->
             let owner = entity.AccessPath + "." + entity.DisplayName
             // Extensions have a declaring module as well as an apparent target type.
-            let scope = if value.IsExtensionMember then owner + "::" + typeName value.ApparentEnclosingType else owner
+            let scope = if value.Symbol.IsExtensionMember then owner + "::" + typeName value.Symbol.ApparentEnclosingType else owner
             path + ":" + scope + "." + value.LogicalName
         | None -> ""
 
@@ -169,34 +169,36 @@ module ScrapeBody =
                     fail expr "Split count and options must be a permitted constant form"
                     Pieces
 
-            let evaluateCall receiver (m: FSharpMemberOrFunctionOrValue) types (args: FSharpExpr list) flows =
-                let owner = memberOwner m
-                let binding = bindingName m
-                let core = m.Assembly.SimpleName = "FSharp.Core"
+            let evaluateCall receiver m types (args: FSharpExpr list) flows =
+                let info = memberFacts m
+                let owner = info.Owner
+                let binding = if info.InHarness then bindingName info else ""
+                let core = isFSharpCore m
+                let isNamed name = info.IsNamed name
                 let hasPiece = List.exists isPiece flows
                 let hasPieces = List.exists isPieces flows
                 let tracks = hasPiece || hasPieces
                 let coreOperator = core && owner = "Microsoft.FSharp.Core.Operators"
                 let isArrayOrList = core && (owner = "Microsoft.FSharp.Collections.ArrayModule" || owner = "Microsoft.FSharp.Collections.ListModule")
                 let allowedMember = primitiveMembers.TryFind entry.Binding |> Option.exists (fun members ->
-                    let identity = if isHarnessMember m then binding else owner + "." + m.CompiledName
+                    let identity = if info.InHarness then binding else owner + "." + info.CompiledName
                     members.Contains identity)
-                let eq = (coreOperator && (named m "op_Equality" || named m "op_Inequality"))
-                         || (entry.Binding = "SquashTitle.parse" && allowedMember && named m "Contains")
-                let exact = owner = "System.String" && named m "Equals"
+                let eq = (coreOperator && (isNamed "op_Equality" || isNamed "op_Inequality"))
+                         || (entry.Binding = "SquashTitle.parse" && allowedMember && isNamed "Contains")
+                let exact = owner = "System.String" && isNamed "Equals"
                 let consumes = owner = "System.IO.Path"
-                               || (owner = "System.String" && named m "IsNullOrEmpty")
-                               || (named m "TryParse" && approvedParsers.Contains owner)
-                               || (owner = "System.Convert" && named m "FromHexString")
-                let projection = (core && owner = "Microsoft.FSharp.Core.LanguagePrimitives.IntrinsicFunctions" && named m "GetArray")
-                                 || (isArrayOrList && (named m "Get" || named m "TryLast" || named m "Head"))
-                let transparent = isArrayOrList && (named m "ToList" || named m "OfArray" || named m "Truncate")
-                let count = (named m "get_Length" && (owner = "System.String" || owner = "System.Array" || owner = "Microsoft.FSharp.Collections.FSharpList`1"))
-                            || (isArrayOrList && named m "Length")
+                               || (owner = "System.String" && isNamed "IsNullOrEmpty")
+                               || (isNamed "TryParse" && approvedParsers.Contains owner)
+                               || (owner = "System.Convert" && isNamed "FromHexString")
+                let projection = (core && owner = "Microsoft.FSharp.Core.LanguagePrimitives.IntrinsicFunctions" && isNamed "GetArray")
+                                 || (isArrayOrList && (isNamed "Get" || isNamed "TryLast" || isNamed "Head"))
+                let transparent = isArrayOrList && (isNamed "ToList" || isNamed "OfArray" || isNamed "Truncate")
+                let count = (isNamed "get_Length" && (owner = "System.String" || owner = "System.Array" || owner = "Microsoft.FSharp.Collections.FSharpList`1"))
+                            || (isArrayOrList && isNamed "Length")
                 let rawParsedInput candidate =
                     match definition candidate with
                     | Call(Some parsed, getter, _, _, getterArgs) ->
-                        memberOwner getter = "Ghcp.Harness.ParsedText" && named getter "get_Raw"
+                        calls getter "Ghcp.Harness.ParsedText" "get_Raw"
                         && typeExists (fun entity -> entityName entity = "Ghcp.Harness.ParsedText") parsed.Type
                         && (getterArgs |> List.forall (fun arg -> typeName arg.Type = "Microsoft.FSharp.Core.Unit"))
                     | _ -> false
@@ -208,35 +210,36 @@ module ScrapeBody =
                         | _ -> false)
                 let typedLexical =
                     owner = "System.String" &&
-                    ((named m "StartsWith" && entry.Binding = "ParsedText.startsWith")
-                     || (named m "Contains" && entry.Binding = "ParsedText.contains"))
+                    ((isNamed "StartsWith" && entry.Binding = "ParsedText.startsWith")
+                     || (isNamed "Contains" && entry.Binding = "ParsedText.contains"))
                     && (receiver |> Option.exists (fun input -> rawParsedInput input || assemblyNameInput input))
                     && (match args with [operand; comparison] -> isRuleOperand ruleOperands operand && ordinalComparison comparison | _ -> false)
                 let typedRaw = receiver |> Option.exists rawParsedInput
                 let failureFormat = entry.Binding = "LineText.single" && core &&
                                     (owner = "Microsoft.FSharp.Core.PrintfFormat`4" || owner = "Microsoft.FSharp.Core.PrintfFormat`5")
                 let numericOperator = coreOperator &&
-                                      (named m "op_Subtraction" || named m "op_GreaterThan" || named m "op_GreaterThanOrEqual")
+                                      (isNamed "op_Subtraction" || isNamed "op_GreaterThan" || isNamed "op_GreaterThanOrEqual")
                                       && List.forall (fun (arg: FSharpExpr) -> typeName arg.Type = "System.Int32") args
                 let parserDispatch =
                     assemblyNameInput expr
-                    || (entry.Binding = "ParsedText.ofMarkdigLiteral" && markdigToString m && args.IsEmpty && Option.exists markdigSlice receiver)
-                    || (entry.Binding = "ParsedText.ofXmlValue" && core && calls m "Microsoft.FSharp.Core.LanguagePrimitives.IntrinsicFunctions" "UnboxFast"
+                    || (entry.Binding = "ParsedText.ofMarkdigLiteral" && (owner = "Markdig.Helpers.StringSlice" || owner = "System.Object")
+                        && isNamed "ToString" && args.IsEmpty && Option.exists markdigSlice receiver)
+                    || (entry.Binding = "ParsedText.ofXmlValue" && core && owner = "Microsoft.FSharp.Core.LanguagePrimitives.IntrinsicFunctions" && isNamed "UnboxFast"
                         && (typeName expr.Type = "System.Xml.Linq.XAttribute" || typeName expr.Type = "System.Xml.Linq.XElement"))
-                if isHarnessMember m && binding = "ParsedText.Unsafe.wrap" then
+                if binding = "ParsedText.Unsafe.wrap" then
                     if not (allowedMember && (match args with [leaf] -> fromPackageParser leaf | _ -> false)) then
                         fail expr "parser bridge input must come from the declared parser-node parameter"
                     Independent
                 elif typedLexical then Independent
-                elif owner = "System.String" && named m "Split" then
+                elif owner = "System.String" && isNamed "Split" then
                     if tracks then fail expr "a split piece cannot be split again"
                     checkSplit typedRaw args
-                elif owner = "System.String" && named m "Join" then
+                elif owner = "System.String" && isNamed "Join" then
                     match args, flows with
                     | separator :: _, [Independent; PathPieces] when entry.Kind = "path" && literalDelimiter separator = Some "/" -> Independent
                     | _ when entry.Binding = "ParsedText.ofHeaderValue" && not tracks -> Independent
                     | _ -> fail expr "Join is allowed only for path separator conversion"; Independent
-                elif owner = "System.String" && (named m "Concat" || named m "Format") then
+                elif owner = "System.String" && (isNamed "Concat" || isNamed "Format") then
                     fail expr "primitive bodies may not assemble a new string from pieces"
                     Independent
                 elif exact then
@@ -253,30 +256,32 @@ module ScrapeBody =
                     elif count && hasPieces && not hasPiece then Independent
                     elif transparent && hasPieces && not hasPiece then flows |> List.find isPieces
                     elif projection && hasPieces && not hasPiece then Piece
-                    elif isArrayOrList && named m "Map" && hasPieces && not hasPiece &&
+                    elif isArrayOrList && isNamed "Map" && hasPieces && not hasPiece &&
                          (entry.Binding = "ParsedText.tokens" || entry.Binding = "ParsedText.ofCapturedLine" || entry.Binding = "GitZ.records") then
                         let target = if entry.Binding = "GitZ.records" then "RepoPath.wrap" else "ParsedText"
                         let rec validMapper (f: FSharpExpr) =
                             match definition f with
                             | Lambda(_, inner) | TypeLambda(_, inner) -> validMapper inner
                             | NewUnionCase(t, _, [Value _]) -> target = "ParsedText" && typeName t = "Ghcp.Harness.ParsedText"
-                            | Call(None, factory, _, _, [Value _]) | Value factory -> isHarnessMember factory && bindingName factory = target
+                            | Call(None, factory, _, _, [Value _]) | Value factory ->
+                                let info = memberFacts factory
+                                info.InHarness && bindingName info = target
                             | _ -> false
                         if List.tryHead args |> Option.exists validMapper then Independent
                         else fail expr "split pieces may only be wrapped without interpretation"; Independent
                     else
-                        fail expr (sprintf "split piece passed to unsupported operation %s" binding)
+                        fail expr (sprintf "split piece passed to unsupported operation %s" (if info.InHarness then binding else bindingName info))
                         Independent
                 else
-                    let typedAccessor = isHarnessMember m && binding = "ParsedText.get_Raw"
+                    let typedAccessor = binding = "ParsedText.get_Raw"
                                         && (entry.Binding = "ParsedText.equals" || entry.Binding = "ParsedText.startsWith"
                                             || entry.Binding = "ParsedText.contains" || entry.Binding = "ParsedText.tokens")
-                    let wholeTruncate = entry.Binding = "Display.truncate" && isArrayOrList && named m "Truncate"
-                    let typedListConversion = transparent && named m "ToList"
+                    let wholeTruncate = entry.Binding = "Display.truncate" && isArrayOrList && isNamed "Truncate"
+                    let typedListConversion = transparent && isNamed "ToList"
                                               && (entry.Binding = "ParsedText.tokens" || entry.Binding = "ParsedText.ofCapturedLine" || entry.Binding = "GitZ.records")
                     if not (eq || consumes || count || allowedMember || typedAccessor || wholeTruncate || typedListConversion || failureFormat || numericOperator || parserDispatch
-                            || (coreOperator && (named m "Not" || named m "op_BitwiseOr"))) then
-                        let operation = classifyBanned m receiver types args |> Option.defaultValue (owner + "." + m.CompiledName)
+                            || (coreOperator && (isNamed "Not" || isNamed "op_BitwiseOr"))) then
+                        let operation = classifyBanned info receiver types args |> Option.defaultWith (fun () -> owner + "." + info.CompiledName)
                         fail expr ("body uses unsupported API " + operation)
                     Independent
 
@@ -400,64 +405,95 @@ module ScrapeBody =
             | _ -> false
         vectors args |> List.forall approved
 
-    let private checkProcess context (locals: Dictionary<FSharpMemberOrFunctionOrValue, FSharpExpr>) (m: FSharpMemberOrFunctionOrValue) (args: FSharpExpr list) (at: range) =
-        let procOwner = isHarnessMember m && memberOwner m = "Ghcp.Harness.Proc"
-        let index =
-            match m.LogicalName with
-            | "runCaptureIn" | "runStreaming" -> Some 1
-            | "runCapture" | "startBackgroundObserved" | "startBackground" | "startBackgroundLogged" | "startReady" -> Some 3
-            | "tryRunCaptureBounded" | "runCaptureBounded" -> Some 4
-            | _ -> None
-        let rec lookup (expr: FSharpExpr) =
-            match expr with
-            | Value v -> match locals.TryGetValue v with true, arg -> lookup arg | _ -> expr
+    // Process resolution follows only immutable aliases; byte flow also tracks mutable let initializers.
+    type private BodyLocals = Dictionary<FSharpMemberOrFunctionOrValue, struct (FSharpExpr voption * (string * range) list)>
+
+    let rec private lookupLocal (locals: BodyLocals) (expr: FSharpExpr) =
+        match expr with
+        | Value v ->
+            match locals.TryGetValue v with
+            | true, struct (ValueSome assigned, _) -> lookupLocal locals assigned
             | _ -> expr
-        let forwarder = if isHarnessMember m then gitForwarders.TryFind(bindingName m) else None
-        let forwarded = gitForwarders.TryFind context.CurrentBinding = Some context.FilePath
-        let hasForwardedArgument (expression: FSharpExpr) =
-            forwarded &&
-            (match lookup expression, List.tryLast context.Parameters with
-             | Value value, Some parameter -> value.IsEffectivelySameAs parameter
-             | _ -> false)
+        | _ -> expr
+
+    let private checkProcess context locals (m: MemberFacts) binding args (at: range) =
+        let inProcFile = context.FilePath = ".harness/Proc.fs"
+        let index =
+            if not inProcFile && m.Owner = "Ghcp.Harness.Proc" && m.InHarness then
+                match m.LogicalName with
+                | "runCaptureIn" | "runStreaming" -> ValueSome 1
+                | "runCapture" | "startBackgroundObserved" | "startBackground" | "startBackgroundLogged" | "startReady" -> ValueSome 3
+                | "tryRunCaptureBounded" | "runCaptureBounded" -> ValueSome 4
+                | _ -> ValueNone
+            else ValueNone
         let checkGit argumentIndex allowForward =
+            let lookup = lookupLocal locals
+            let forwarded = allowForward && gitForwarders.TryFind context.CurrentBinding = Some context.FilePath
+            let hasForwardedArgument expression =
+                forwarded &&
+                (match lookup expression, List.tryLast context.Parameters with
+                 | Value value, Some parameter -> value.IsEffectivelySameAs parameter
+                 | _ -> false)
             let allowed =
                 List.tryItem argumentIndex args
-                |> Option.exists (fun expression -> (allowForward && hasForwardedArgument expression) || safeGitArgs lookup context expression)
+                |> Option.exists (fun expression -> hasForwardedArgument expression || safeGitArgs lookup context expression)
             if not allowed then reportUse context "SCRAPE.process" at
-        if procOwner && index.IsSome && context.FilePath <> ".harness/Proc.fs" then
-            match List.tryItem index.Value args with
-            | Some(Call(None, factory, _, _, [_; _])) when isHarnessMember factory && memberOwner factory = "Ghcp.Harness.Proc"
-                                                           && named factory "publishedExecutable" -> ()
+        match index with
+        | ValueSome i ->
+            let isPublishedExecutable factory =
+                let info = memberFacts factory
+                info.Owner = "Ghcp.Harness.Proc" && info.InHarness && info.IsNamed "publishedExecutable"
+            match List.tryItem i args with
+            | Some(Call(None, factory, _, _, [_; _])) when isPublishedExecutable factory -> ()
             | Some expression ->
-                match tryConstString (lookup expression) with
-                | Some "git" -> checkGit (index.Value + 1) true
+                match tryConstString (lookupLocal locals expression) with
+                | Some "git" -> checkGit (i + 1) true
                 | Some exe when executables.Contains exe -> ()
                 | _ -> reportUse context "SCRAPE.process" at
             | None -> reportUse context "SCRAPE.process" at
-        elif forwarder.IsSome then checkGit 1 false
-        elif (calls m "System.Diagnostics.Process" "Start" || calls m "System.Diagnostics.ProcessStartInfo" ".ctor"
-              || calls m "System.Diagnostics.ProcessStartInfo" "set_FileName")
-             && context.FilePath <> ".harness/Proc.fs" then
+        | ValueNone when m.InHarness && gitForwarders.ContainsKey binding -> checkGit 1 false
+        | ValueNone when not inProcFile
+                         && ((m.Owner = "System.Diagnostics.Process" && m.IsNamed "Start")
+                             || (m.Owner = "System.Diagnostics.ProcessStartInfo" && (m.IsNamed ".ctor" || m.IsNamed "set_FileName"))) ->
             addFinding context "SCRAPE.process" at.StartLine "child processes must be launched through Proc"
+        | ValueNone -> ()
 
-    let private captureConstructors =
+    let private wrapperConstructors =
         Map.ofList [ "Ghcp.Harness.ProcCapture", ".harness/ParsedText.fs:Ghcp.Harness.ProcCapture.create"
-                     "Ghcp.Harness.GitZOutput", ".harness/ParsedText.fs:Ghcp.Harness.GitZOutput.fromCapture" ]
+                     "Ghcp.Harness.GitZOutput", ".harness/ParsedText.fs:Ghcp.Harness.GitZOutput.fromCapture"
+                     "Ghcp.Harness.RepoPath", ".harness/ParsedText.fs:Ghcp.Harness.RepoPath.wrap"
+                     "Ghcp.Harness.HarnessListFile", ".harness/ParsedText.fs:Ghcp.Harness.HarnessListFile.wrap" ]
 
-    let private captureFactories =
+    let private wrapperFactories =
         Map.ofList [
             "ProcCapture.create",
                 set [ ".harness/Proc.fs:Ghcp.Harness.Proc.tryRunCaptureBounded"
                       ".harness/DotNet.fs:Ghcp.Harness.DotNet.rejected"
+                      ".harness/RestoreSdkWorker.fs:Ghcp.Harness.RestoreSdkWorker.run"
                       ".harness/SelfTestMore.fs:Ghcp.Harness.SelfTestMore.lineCase"
                       ".harness/SelfTestScrape.fs:Ghcp.Harness.SelfTestScrape.gitZCase" ]
             "GitZOutput.fromCapture",
                 set [ ".harness/AnalyzerHost.fs:Ghcp.Harness.AnalyzerHost.readBase"
-                      ".harness/SelfTestScrape.fs:Ghcp.Harness.SelfTestScrape.gitZCase" ] ]
-
-    let private privateLeaves =
-        set [ "Ghcp.Harness.ParsedText"; "Ghcp.Harness.RuleTableEntry"; "Ghcp.Harness.RuleText"; "Ghcp.Harness.SecretValue"
-              "Ghcp.Harness.ProcCapture"; "Ghcp.Harness.GitZOutput" ]
+                      ".harness/SelfTestScrape.fs:Ghcp.Harness.SelfTestScrape.gitZCase" ]
+            "RepoPath.wrap",
+                set [ ".harness/GitZ.fs:Ghcp.Harness.GitZ.records"
+                      ".harness/Repo.fs:Ghcp.Harness.Repo.enumeratePaths"
+                      ".harness/AnalyzerHostSupport.fs:Ghcp.Harness.AnalyzerHostSupport.relativePath"
+                      ".harness/AnalyzerHostSupport.fs:Ghcp.Harness.AnalyzerHostSupport.segments"
+                      ".harness/AnalyzerHostSupport.fs:Ghcp.Harness.AnalyzerHostSupport.readInputs"
+                      ".harness/AnalyzerHostSupport.fs:Ghcp.Harness.AnalyzerHostSupport.captureGeneratedInputs"
+                      ".harness/DependencyGuard.fs:Ghcp.Harness.DependencyGuard.binaryFindings"
+                      ".harness/EgressGuard.fs:Ghcp.Harness.EgressGuard.scanMatrix"
+                      ".harness/LockfileGuard.fs:Ghcp.Harness.LockfileGuard.isDirectoryApplyingToCodec"
+                      ".harness/RestorePolicy.fs:Ghcp.Harness.RestorePolicy.under"
+                      ".harness/RestorePolicy.fs:Ghcp.Harness.RestorePolicy.relative"
+                      ".harness/analyzers/ScrapeRules.fs:Ghcp.Harness.ScrapeRules.parseFile"
+                      ".harness/analyzers/ScrapeRules.fs:Ghcp.Harness.ScrapeRules.filesAndUses"
+                      ".harness/SelfTestMore.fs:Ghcp.Harness.SelfTestMore.cases" ]
+            "HarnessListFile.wrap", Set.singleton ".harness/HarnessList.fs:Ghcp.Harness.HarnessList.file"
+            "HarnessList.file",
+                set [ ".harness/HarnessCompile.fs:Ghcp.Harness.HarnessCompile.pinVersion"
+                      ".harness/analyzers/ScrapeChecks.fs:Ghcp.Harness.ScrapeChecks.checkListFormat" ] ]
 
     let private producerNodeTypes =
         set [ "System.Text.Json.JsonElement"; "System.Text.Json.JsonProperty"
@@ -468,80 +504,61 @@ module ScrapeBody =
         set [ "ParseToken"; "ParseTokens"; "ParseExpression"; "ParseStatement"; "ParseName"; "ParseTypeName"
               "ParseCompilationUnit"; "ParseLeadingTrivia"; "ParseTrailingTrivia" ]
 
-    let private checkProvenance context caller binding (expr: FSharpExpr) (m: FSharpMemberOrFunctionOrValue) memberTypes =
-        let parsedTextFile = context.FilePath = ".harness/ParsedText.fs"
-        let owner = memberOwner m
-        let privateText = isHarnessMember m && Set.contains binding (set ["ParsedText.get_Raw"; "ParsedText.get_Text"; "RuleText.value"; "SecretValue.value"])
-        let nameIsAny names = List.exists (named m) names
+    let private checkProvenance context caller binding (at: range) (m: MemberFacts) memberTypes =
+        let privateText =
+            match binding with "ParsedText.get_Raw" | "ParsedText.get_Text" | "RuleText.value" | "SecretValue.value" -> true | _ -> false
         // Reflection construction cannot promise that a Type/MemberInfo obtained elsewhere is not a private leaf.
         let reflectionConstruction =
-            (owner = "System.Activator" && nameIsAny ["CreateInstance"; "CreateInstanceFrom"])
-            || (owner = "System.Type" && nameIsAny ["GetConstructor"; "GetConstructors"; "InvokeMember"])
-            || ((owner = "System.Reflection.ConstructorInfo" || owner = "System.Reflection.MethodInfo" || owner = "System.Reflection.MethodBase") && named m "Invoke")
-            || (owner = "System.Reflection.FieldInfo" && named m "SetValue")
-            || ((owner = "System.Runtime.CompilerServices.RuntimeHelpers" || owner = "System.Runtime.Serialization.FormatterServices")
-                && named m "GetUninitializedObject")
-            || (owner = "Microsoft.FSharp.Reflection.FSharpValue" && nameIsAny ["MakeUnion"; "MakeRecord"; "PreComputeUnionConstructor"; "PreComputeRecordConstructor"])
-            || (owner = "System.Runtime.CompilerServices.Unsafe"
-                && (memberTypes |> List.exists (typeExists (fun entity -> privateLeaves.Contains(entityName entity)))))
+            match m.Owner with
+            | "System.Activator" -> m.IsNamed "CreateInstance" || m.IsNamed "CreateInstanceFrom"
+            | "System.Type" -> m.IsNamed "GetConstructor" || m.IsNamed "GetConstructors" || m.IsNamed "InvokeMember"
+            | "System.Reflection.ConstructorInfo" | "System.Reflection.MethodInfo" | "System.Reflection.MethodBase" -> m.IsNamed "Invoke"
+            | "System.Reflection.FieldInfo" -> m.IsNamed "SetValue"
+            | "System.Runtime.CompilerServices.RuntimeHelpers" | "System.Runtime.Serialization.FormatterServices" -> m.IsNamed "GetUninitializedObject"
+            | "Microsoft.FSharp.Reflection.FSharpValue" ->
+                m.IsNamed "MakeUnion" || m.IsNamed "MakeRecord" || m.IsNamed "PreComputeUnionConstructor" || m.IsNamed "PreComputeRecordConstructor"
+            | "System.Runtime.CompilerServices.Unsafe" ->
+                memberTypes |> List.exists (typeExists (fun entity -> primitiveTypes.Contains(entityName entity)))
+            | _ -> false
         let manufacture =
-            (named m ".ctor" && producerNodeTypes.Contains owner)
-            || (owner = "System.Text.Json.JsonSerializer" && nameIsAny ["SerializeToElement"; "SerializeToDocument"])
-            || (owner = "Markdig.Syntax.Inlines.LiteralInline" && nameIsAny ["set_Content"])
-            || (owner = "System.Xml.Linq.XAttribute" && named m "set_Value")
-            || (owner = "System.Xml.Linq.XElement" && nameIsAny ["set_Value"; "SetValue"; "SetAttributeValue"; "SetElementValue"; "ReplaceNodes"])
-            || (owner = "Microsoft.CodeAnalysis.CSharp.SyntaxFactory" && not (syntaxParsers.Contains m.LogicalName || named m "AreEquivalent"))
-            || (owner = "Microsoft.CodeAnalysis.SyntaxToken" && nameIsAny ["WithLeadingTrivia"; "WithTrailingTrivia"; "WithAdditionalAnnotations"])
-        let unapprovedCapture =
-            (named m ".ctor" && (captureConstructors.TryFind owner |> Option.exists ((<>) caller)))
-            || (captureFactories.TryFind binding |> Option.exists (fun callers -> isHarnessMember m && not (callers.Contains caller)))
-        if (privateText && not parsedTextFile) || reflectionConstruction || manufacture || unapprovedCapture then
-            addFinding context "SCRAPE.use" expr.Range.StartLine (sprintf "unapproved parsed text provenance operation %s" binding)
+            (m.IsNamed ".ctor" && producerNodeTypes.Contains m.Owner)
+            || (match m.Owner with
+                | "System.Text.Json.JsonSerializer" -> m.IsNamed "SerializeToElement" || m.IsNamed "SerializeToDocument"
+                | "Markdig.Syntax.Inlines.LiteralInline" -> m.IsNamed "set_Content"
+                | "System.Xml.Linq.XAttribute" -> m.IsNamed "set_Value"
+                | "System.Xml.Linq.XElement" ->
+                    m.IsNamed "set_Value" || m.IsNamed "SetValue" || m.IsNamed "SetAttributeValue" || m.IsNamed "SetElementValue" || m.IsNamed "ReplaceNodes"
+                | "Microsoft.CodeAnalysis.CSharp.SyntaxFactory" -> not (syntaxParsers.Contains m.LogicalName || m.IsNamed "AreEquivalent")
+                | "Microsoft.CodeAnalysis.SyntaxToken" -> m.IsNamed "WithLeadingTrivia" || m.IsNamed "WithTrailingTrivia" || m.IsNamed "WithAdditionalAnnotations"
+                | _ -> false)
+        let unapprovedWrapper =
+            (m.IsNamed ".ctor" && (wrapperConstructors.TryFind m.Owner |> Option.exists ((<>) caller)))
+            || (m.InHarness && (wrapperFactories.TryFind binding |> Option.exists (fun callers -> not (callers.Contains caller))))
+        if (privateText && context.FilePath <> ".harness/ParsedText.fs") || reflectionConstruction || manufacture || unapprovedWrapper then
+            let operation = if m.InHarness then binding else bindingName m
+            addFinding context "SCRAPE.use" at.StartLine (sprintf "unapproved parsed text provenance operation %s" operation)
 
     let private inspectRegexType context (t: FSharpType) at =
         if typeExists regexEntity t then reportUse context "System.Text.RegularExpressions" at
 
-    let private trackByteSources context (body: FSharpExpr) =
-        let locals = Dictionary<FSharpMemberOrFunctionOrValue, (string * range) list>()
-        let source (m: FSharpMemberOrFunctionOrValue) =
-            if calls m "System.IO.File" "ReadAllBytes" || calls m "System.IO.File" "ReadAllBytesAsync" then
-                Some("System.IO.File." + m.CompiledName)
-            elif named m "GetBytes" && (m.DeclaringEntity |> Option.exists (fun entity ->
-                entityName entity = "System.Text.Encoding" || (entity.BaseType |> Option.exists (derivesFrom "System.Text.Encoding")))) then
-                Some "System.Text.Encoding.GetBytes"
-            else None
-        let sink = function
-            | "System.MemoryExtensions" | "FSharp.Core.collection" | "System.Array.GetValue" | "System.Array.IndexOf" | "System.Array.LastIndexOf" -> true
-            | _ -> false
-        let rec taint (expr: FSharpExpr) =
-            match expr with
-            | Value v -> match locals.TryGetValue v with true, origins -> origins | _ -> []
-            | Let((v, assigned, _), result) ->
-                let origins = taint assigned
-                if not origins.IsEmpty then locals.[v] <- origins
-                let output = taint result
-                locals.Remove v |> ignore
-                output
-            | _ ->
-                let inputs = List.collect taint expr.ImmediateSubExpressions
-                match callShape expr with
-                | Some(receiver, m, types, args) ->
-                    if not inputs.IsEmpty && (classifyBanned m receiver types args |> Option.exists sink) then
-                        for api, at in inputs do reportUse context api at
-                    match source m with
-                    | Some api -> (api, expr.Range) :: inputs
-                    | None -> inputs
-                | _ -> inputs
-        taint body |> ignore
+    let private byteSource (m: MemberFacts) =
+        if m.Owner = "System.IO.File" && (m.IsNamed "ReadAllBytes" || m.IsNamed "ReadAllBytesAsync") then
+            Some("System.IO.File." + m.CompiledName)
+        elif m.IsNamed "GetBytes" && declaredOnOrDerivedFrom "System.Text.Encoding" m then
+            Some "System.Text.Encoding.GetBytes"
+        else None
+
+    let private byteSink = function
+        | Some ("System.MemoryExtensions" | "FSharp.Core.collection" | "System.Array.GetValue" | "System.Array.IndexOf" | "System.Array.LastIndexOf") -> true
+        | _ -> false
 
     let private permittedMint context caller (typeIdentity: string) =
-        match captureConstructors.TryFind typeIdentity with
+        match wrapperConstructors.TryFind typeIdentity with
         | Some producer -> caller = producer
         | None when context.FilePath = ".harness/ParsedText.fs" ->
             match typeIdentity, context.CurrentBinding with
             | "Ghcp.Harness.ParsedText", "ParsedText.tokens" -> true
             | "Ghcp.Harness.RuleTableEntry", "RuleTable.entry" -> true
-            | "Ghcp.Harness.ParsedText", "GoalStatus.read" -> caller = ".harness/ParsedText.fs:Ghcp.Harness.GoalStatus.read"
             | "Ghcp.Harness.ParsedText", binding ->
                 context.Primitives.TryFind binding |> Option.exists (fun entry -> entry.Kind = "producer")
             | "Ghcp.Harness.RuleText", "RuleText.ofRuleTable"
@@ -549,50 +566,94 @@ module ScrapeBody =
             | _ -> false
         | None -> false
 
-    let rec private walk context caller inPrimitive (locals: Dictionary<FSharpMemberOrFunctionOrValue, FSharpExpr>) (expr: FSharpExpr) =
-        let at = expr.Range
-        let parsedTextFile = context.FilePath = ".harness/ParsedText.fs"
+    let private inspectCall context caller inPrimitive locals (m: MemberFacts) receiver types args (at: range) =
+        let binding = if m.InHarness then bindingName m else ""
+        if m.InHarness then
+            match context.Primitives.TryFind binding with
+            | Some entry when caller = "" || not (List.contains caller entry.Callers) ->
+                addFinding context "SCRAPE.primitive-caller" at.StartLine (sprintf "primitive %s called from unlisted caller %s" binding (if caller = "" then context.CurrentBinding else caller))
+            | _ -> ()
+        checkProvenance context caller binding at m types
+        checkProcess context locals m binding args at
+        if inPrimitive then None
+        else
+            let banned = classifyBanned m receiver types args
+            match banned with
+            | Some api when not (isLoadException context api) -> reportUse context api at
+            | None when m.IsNamed "TypeOf" && isFSharpCore m.Symbol ->
+                for t in types do inspectRegexType context t at
+            | _ -> ()
+            banned
+
+    let private inspectExpression context caller inPrimitive (expr: FSharpExpr) =
         match expr with
         | NewRecord(t, _) | NewUnionCase(t, _, _) ->
             let identity = typeName t
-            if privateLeaves.Contains identity && not (permittedMint context caller identity) then
-                addFinding context "SCRAPE.use" at.StartLine (sprintf "%s constructed outside its producer" identity)
-        | DefaultValue t when not context.CompilerGenerated && (privateLeaves.Contains(typeName t) || producerNodeTypes.Contains(typeName t)) ->
-            addFinding context "SCRAPE.use" at.StartLine "default value has no parsed text provenance"
+            if primitiveTypes.Contains identity && not (permittedMint context caller identity) then
+                addFinding context "SCRAPE.use" expr.Range.StartLine (sprintf "%s constructed outside its producer" identity)
+        | DefaultValue t when not context.CompilerGenerated ->
+            let identity = typeName t
+            if primitiveTypes.Contains identity || producerNodeTypes.Contains identity then
+                addFinding context "SCRAPE.use" expr.Range.StartLine "default value has no parsed text provenance"
         | ILFieldSet(_, t, _, _) when producerNodeTypes.Contains(typeName t) ->
-            addFinding context "SCRAPE.use" at.StartLine "parser leaf mutated outside its parser"
-        | UnionCaseGet(_, t, _, _) | FSharpFieldGet(_, t, _) when typeName t = "Ghcp.Harness.ParsedText" || typeName t = "Ghcp.Harness.RuleTableEntry" ->
-            if not parsedTextFile then addFinding context "SCRAPE.use" at.StartLine "private parser leaf or rule-table value unwrapped outside its producer"
-        | TypeTest(t, _) -> if not inPrimitive then inspectRegexType context t at
+            addFinding context "SCRAPE.use" expr.Range.StartLine "parser leaf mutated outside its parser"
+        | UnionCaseGet(_, t, _, _) | FSharpFieldGet(_, t, _) when context.FilePath <> ".harness/ParsedText.fs" ->
+            match typeName t with
+            | "Ghcp.Harness.ParsedText" | "Ghcp.Harness.RuleTableEntry" ->
+                addFinding context "SCRAPE.use" expr.Range.StartLine "private parser leaf or rule-table value unwrapped outside its producer"
+            | _ -> ()
+        | TypeTest(t, _) when not inPrimitive -> inspectRegexType context t expr.Range
         | _ -> ()
-        match callShape expr with
-        | Some(receiver, m, types, args) ->
-            let binding = bindingName m
-            if isHarnessMember m then
-                match context.Primitives.TryFind binding with
-                | Some entry when caller = "" || not (List.contains caller entry.Callers) ->
-                    addFinding context "SCRAPE.primitive-caller" at.StartLine (sprintf "primitive %s called from unlisted caller %s" binding (if caller = "" then context.CurrentBinding else caller))
-                | _ -> ()
-            checkProvenance context caller binding expr m types
-            checkProcess context locals m args at
-            if not inPrimitive then
-                match classifyBanned m receiver types args with
-                | Some api when not (isLoadException context api) -> reportUse context api at
-                | None when (m.Assembly.SimpleName = "FSharp.Core" && named m "TypeOf") ->
-                    for t in types do inspectRegexType context t at
-                | _ -> ()
-        | _ -> ()
+
+    let rec private walk context caller inPrimitive (locals: BodyLocals) hasByteAliases (expr: FSharpExpr) : (string * range) list =
         match expr with
-        // FCS creates an out slot before an omitted byref argument. It is not a source-level parser leaf.
-        | Let((v, DefaultValue t, _), result) when v.IsCompilerGenerated && v.IsMutable && typeName t = "System.Text.Json.JsonElement" ->
-            walk context caller inPrimitive locals result
-        | Let((v, assigned, _), result) when not v.IsMutable ->
-            walk context caller inPrimitive locals assigned
-            locals.[v] <- assigned
-            walk context caller inPrimitive locals result
-            locals.Remove v |> ignore
+        | Let((v, assigned, _), result) ->
+            let mutableBinding = v.IsMutable
+            match assigned with
+            // FCS creates an out slot before an omitted byref argument. It is not a source-level parser leaf.
+            | DefaultValue t when mutableBinding && v.IsCompilerGenerated && typeName t = "System.Text.Json.JsonElement" ->
+                walk context caller inPrimitive locals hasByteAliases result
+            | _ ->
+                let origins = walk context caller inPrimitive locals hasByteAliases assigned
+                if not mutableBinding || not origins.IsEmpty then
+                    locals.[v] <- struct ((if mutableBinding then ValueNone else ValueSome assigned), origins)
+                    let output = walk context caller inPrimitive locals (hasByteAliases || not origins.IsEmpty) result
+                    locals.Remove v |> ignore
+                    output
+                else walk context caller inPrimitive locals hasByteAliases result
+        | Value v ->
+            if v.IsModuleValueOrMember then
+                inspectCall context caller inPrimitive locals (memberFacts v) None [] [] expr.Range |> ignore
+            if not hasByteAliases then []
+            else
+                match locals.TryGetValue v with
+                | true, struct (_, origins) -> origins
+                | _ -> []
         | _ ->
-            for child in expr.ImmediateSubExpressions do walk context caller inPrimitive locals child
+            let struct (source, banned) =
+                match callShape expr with
+                | Some(receiver, m, types, args) ->
+                    let info = memberFacts m
+                    let banned = inspectCall context caller inPrimitive locals info receiver types args expr.Range
+                    let source = if inPrimitive then None else byteSource info
+                    struct (source, banned)
+                | _ ->
+                    inspectExpression context caller inPrimitive expr
+                    struct (None, None)
+            // Walk the FCS children, not just call arguments: coercions, witnesses and other wrappers carry byte origins too.
+            let mutable last = []
+            let mutable earlier = []
+            for child in expr.ImmediateSubExpressions do
+                let origins = walk context caller inPrimitive locals hasByteAliases child
+                if not origins.IsEmpty then
+                    if not last.IsEmpty then earlier <- last :: earlier
+                    last <- origins
+            let inputs = List.fold (fun suffix prefix -> prefix @ suffix) last earlier
+            if not inputs.IsEmpty && byteSink banned then
+                for api, at in inputs do reportUse context api at
+            match source with
+            | Some api -> (api, expr.Range) :: inputs
+            | None -> inputs
 
     let walkDeclarations context declarations =
         let rec visit = function
@@ -601,9 +662,10 @@ module ScrapeBody =
                     reportUse context "System.Text.RegularExpressions" entity.DeclarationLocation
                 for item in nested do visit item
             | FSharpImplementationFileDeclaration.MemberOrFunctionOrValue(value, args, body) ->
-                let binding = bindingName value
+                let info = memberFacts value
+                let binding = bindingName info
                 let inner = { context with CurrentBinding = binding; Parameters = List.concat args; CompilerGenerated = value.IsCompilerGenerated }
-                let primitive = if isHarnessMember value then inner.Primitives.TryFind binding else None
+                let primitive = if info.InHarness then inner.Primitives.TryFind binding else None
                 match primitive with
                 | Some entry ->
                     inner.SeenPrimitives.Add binding |> ignore
@@ -635,9 +697,7 @@ module ScrapeBody =
                     if regexUse body && not hasComment then
                         addFinding inner "SCRAPE.regex-comment" body.Range.StartLine (sprintf "primitive %s uses regex without a line comment explaining why" binding)
                 | _ -> ()
-                walk inner (callerIdentity inner.FilePath value) primitive.IsSome (Dictionary()) body
-                if primitive.IsNone then trackByteSources inner body
+                walk inner (callerIdentity inner.FilePath info) primitive.IsSome (BodyLocals()) false body |> ignore
             | FSharpImplementationFileDeclaration.InitAction(action) ->
-                walk context "" false (Dictionary()) action
-                trackByteSources context action
+                walk context "" false (BodyLocals()) false action |> ignore
         for declaration in declarations do visit declaration

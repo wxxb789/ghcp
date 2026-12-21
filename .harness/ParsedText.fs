@@ -36,7 +36,7 @@ module ProcCapture =
           TimedOutValue = timedOut
           TruncatedValue = truncated }
 
-/// A repository-relative path produced by `Repo.enumeratePaths` or `GitZ.records`.
+/// A repository path (relative or absolute) from a checked producer or path adapter.
 [<Struct>]
 type RepoPath = private RepoPath of string
 
@@ -243,33 +243,14 @@ module MsBuildList =
         |> Array.toList
 
 module GoalStatus =
-    /// The first whitespace-separated word, without punctuation stripping.
-    let firstWord (ParsedText status) : string =
-        let words = status.Split([| ' '; '\t' |], StringSplitOptions.RemoveEmptyEntries ||| StringSplitOptions.TrimEntries)
-        if words.Length = 0 then "" else words.[0]
+    /// The first word after the exact field label, without punctuation stripping.
+    let firstWord (ParsedText field) : string =
+        let words = field.Split([| ' '; '\t' |], StringSplitOptions.RemoveEmptyEntries ||| StringSplitOptions.TrimEntries)
+        if words.Length >= 2 && words.[0] = "Status:" then words.[1] else ""
 
-    /// The canonical goal preamble is a title followed by a blank line and a Status field.
-    let read (path: string) : Result<int * string, string> =
-        if not (IO.File.Exists path) then Error "goal file is missing"
-        else
-            use parser = new Microsoft.VisualBasic.FileIO.TextFieldParser(path)
-            parser.TrimWhiteSpace <- false
-            parser.HasFieldsEnclosedInQuotes <- false
-            parser.SetDelimiters(" ", "\t")
-            let title = parser.ReadFields()
-            if isNull title || title.Length < 2 || title.[0] <> "#" || parser.ReadLine() <> "" then
-                Error "goal metadata must follow the title and a blank line"
-            else
-                parser.SetDelimiters(":")
-                let line = parser.LineNumber
-                match parser.ReadFields() with
-                | fields when not (isNull fields) && fields.Length >= 2 && fields.[0] = "Status" ->
-                    let value = if fields.Length = 2 then fields.[1] else String.Join(":", fields, 1, fields.Length - 1)
-                    let status = firstWord (ParsedText value)
-                    match status with
-                    | "Done" | "Ready" | "Blocked" | "Provisional" -> Ok(int line, status)
-                    | _ -> Error(sprintf "unrecognized goal status '%s'" status)
-                | _ -> Error "goal metadata is missing a Status: field"
+    let isKnown = function
+        | "Done" | "Ready" | "Blocked" | "Provisional" -> true
+        | _ -> false
 
 module SquashTitle =
     let private kinds = set [ "feat:"; "fix:"; "docs:"; "chore:"; "refactor:"; "test:"; "perf:" ]
