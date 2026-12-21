@@ -1,0 +1,6 @@
+commit: 233c1384947fcc3f7fb1329cb1064bfd9f106a98
+command: CI=false NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet fsi build.fsx self-test --filter deprecated-field-guard.fail-capture
+restored: .harness/DeprecatedFieldGuard.fs:534
+
+PASS deprecated-field-guard.fail-capture (2 files, 2 requests, DEPRECATED.listed-field requests-1-00000000000000000000000000000001.jsonl:1 functions is on the chat deprecated-field list (chat-functions); action upgrade -> tools)
+SELF-TEST: PASS (1 cases)

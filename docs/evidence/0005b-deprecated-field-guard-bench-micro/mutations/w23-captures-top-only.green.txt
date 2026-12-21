@@ -1,0 +1,6 @@
+commit: 233c1384947fcc3f7fb1329cb1064bfd9f106a98
+command: CI=false NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet fsi build.fsx self-test --filter deprecated-field-guard.fail-capture-mixed
+restored: .harness/DeprecatedFieldGuard.fs:525
+
+PASS deprecated-field-guard.fail-capture-mixed (2 files, 4 requests, DEPRECATED.listed-field nested/suite/requests-2.jsonl:1 max_tokens is on the chat deprecated-field list (chat-max-tokens); action upgrade -> max_completion_tokens; DEPRECATED.listed-field requests-1.jsonl:1 max_tokens is on the chat deprecated-field list (chat-max-tokens); action upgrade -> max_completion_tokens; DEPRECATED.capture-body requests-1.jsonl:4 a chat request was captured without a body, so it could not be checked; DEPRECATED.capture-body requests-1.jsonl:5 a captured chat request body is not JSON)
+SELF-TEST: PASS (1 cases)

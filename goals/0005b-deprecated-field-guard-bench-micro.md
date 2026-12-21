@@ -1,6 +1,6 @@
 # 0005b - Deprecated-field guard and chat wire micro benchmark
 
-Status: Ready
+Status: Done (PR #17)
 Prerequisite: 0005. Split out of [0005](0005-chat-completions-parity.md) by the pre-agreed cut line
 when 0005 neared its run limit: Part A (passthrough-patched chat parity, validation, legacy upgrade,
 headers and response shaping) ships in 0005; the two self-contained Part B pieces move here whole

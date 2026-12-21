@@ -1,0 +1,6 @@
+commit: 233c1384947fcc3f7fb1329cb1064bfd9f106a98
+command: CI=false NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet fsi build.fsx self-test --filter bench.micro-filter-empty
+restored: .harness/BenchMicro.fs:214
+
+PASS bench.micro-filter-empty (SKIP micro.s1-request-allocation (filtered out) | SKIP micro.s2-chunk-allocation (filtered out) | FAIL micro.filter-empty (no benchmark matched filter '*NoSuchBenchmark*') | BENCH-MICRO: FAIL)
+SELF-TEST: PASS (1 cases)

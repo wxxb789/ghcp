@@ -1,0 +1,6 @@
+commit: 233c1384947fcc3f7fb1329cb1064bfd9f106a98
+command: CI=false NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet fsi build.fsx self-test --filter deprecated-field-guard.fail-rule-chat-prompt-cache-retention
+restored: .harness/DeprecatedFieldGuard.fs:310
+
+PASS deprecated-field-guard.fail-rule-chat-prompt-cache-retention (DEPRECATED.listed-field tests/Ghcp.CodecTests/Fixtures/CopilotChatWire/case.out.chat.json:0 prompt_cache_retention is on the chat deprecated-field list (chat-prompt-cache-retention); action drop+count -> lossy_field_ignored:prompt_cache_retention)
+SELF-TEST: PASS (1 cases)
