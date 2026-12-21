@@ -135,6 +135,25 @@ module SelfTestDeprecatedExtra =
                 with _ ->
                     ()
 
+    let private displayPathCase () : bool * string =
+        let paths =
+            [ "/dir/file.jsonl", "/dir/file.jsonl"
+              if Path.DirectorySeparatorChar = '\\' then
+                  @"\\server\share", "//server/share"
+                  @"\\server\share\dir\file.jsonl", "//server/share/dir/file.jsonl"
+                  @"C:\", "C:/"
+                  @"C:\dir\file.jsonl", "C:/dir/file.jsonl" ]
+
+        let failure =
+            paths
+            |> List.tryPick (fun (path, expected) ->
+                let actual = MockCaptures.displayPath path
+                if actual = expected then None else Some(sprintf "%s displayed as %s, expected %s" path actual expected))
+
+        match failure with
+        | Some detail -> false, detail
+        | None -> true, sprintf "%d capture paths rendered with forward slashes" paths.Length
+
     /// Git's repository-local environment (the names from `git rev-parse --local-env-vars`).
     /// Clear these overrides only for temp-tree children, not for the source's tracked-file query.
     let private clearedGitEnvironment : (string * string option) list =
@@ -427,6 +446,7 @@ module SelfTestDeprecatedExtra =
           check "capture-ignores-proxy-log" (fun () -> proxyLogCase root)
           check "fixture-rules-scoped" (fun () -> fixtureRulesCase root)
           check "captures-run-scoped" runDirectoryCase
+          check "capture-display-path" displayPathCase
           check "temp-tree-git-env-isolated" (fun () -> gitEnvIsolationCase initTempGitTree root)
           check "deep-json-clean" (deepJsonCase false)
           check "deep-json-deprecated" (deepJsonCase true)

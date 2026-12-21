@@ -49,4 +49,9 @@ module MockCaptures =
                 if location.IsUnc then "//" + location.Host + localPath else localPath
             | _ -> root
 
-        prefix + String.concat "/" parts
+        let suffix = String.concat "/" parts
+
+        if not parts.IsEmpty && prefix.Length > 0 && not (Path.EndsInDirectorySeparator prefix) then
+            String.Concat(prefix, "/", suffix)
+        else
+            prefix + suffix
