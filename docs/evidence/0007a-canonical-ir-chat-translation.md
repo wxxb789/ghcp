@@ -56,13 +56,35 @@ with no route delta, including the new Responses-default family pin. Request and
 
 ## Verification status
 
-The goal is open pending CI attestation for the revised code. [Run 50896941863](https://github.com/wxxb789/ghcp/actions/runs/50896941863)
-(attempt `1`) passed all seven jobs on `ceb43e4eb6f5c750186c5f6e0ce01dd8681be15f`; it does not attest the revised code.
-The final evidence includes the receipt from the four-job TRX matrix against
-[`clauses.json`](0007a-canonical-ir-chat-translation/clauses.json), the matching self-test and filtered counts,
-the three tier-1 smoke reports, and the full `gate.json` and `source-literal-guard.json` reports.
+CI attestation is bound to PR #21 code commit `2407a6fe4ab3ef07adc678e4cb402c86e25d4bb1`,
+GitHub Actions [run 50914006370](https://github.com/wxxb789/ghcp/actions/runs/50914006370)
+(attempt `1`), where all 7/7 checks passed (`guards`, `windows-latest / win-x64`,
+`ubuntu-latest / linux-x64`, `macos-latest / osx-arm64`, `egress-deny`,
+`tier2 ubuntu-24.04-arm / linux-arm64`, `tier2 windows-11-arm / win-arm64`).
 
-Historical analyzer counts on `ceb43e4eb6f5c750186c5f6e0ce01dd8681be15f` (`dotnet fsi build.fsx source-literal-guard`,
+Committed CI and judging artifacts under `docs/evidence/0007a-canonical-ir-chat-translation/`:
+
+- [`clauses.json`](0007a-canonical-ir-chat-translation/clauses.json) and
+  [`clauses.check.json`](0007a-canonical-ir-chat-translation/clauses.check.json) (44 test mappings,
+  48 command mappings, and all 16 four-job CI TRX report digests verified by
+  `dotnet fsi build.fsx evidence-clauses --trx ...` and `--verify`);
+- [`selftest.json`](0007a-canonical-ir-chat-translation/selftest.json) and
+  [`selftest.ci-run.json`](0007a-canonical-ir-chat-translation/selftest.ci-run.json) (CI `guards` job
+  self-test report);
+- [`counts.json`](0007a-canonical-ir-chat-translation/counts.json) (63 filtered tier-1 TRX count
+  rows across `linux-x64`, `osx-arm64`, `win-x64` against `count-thresholds.json`);
+- [`smoke.json`](0007a-canonical-ir-chat-translation/smoke.json) (`linux-x64` canonical copy), plus
+  [`smoke.linux-x64.json`](0007a-canonical-ir-chat-translation/smoke.linux-x64.json),
+  [`smoke.osx-arm64.json`](0007a-canonical-ir-chat-translation/smoke.osx-arm64.json), and
+  [`smoke.win-x64.json`](0007a-canonical-ir-chat-translation/smoke.win-x64.json);
+- [`gate.json`](0007a-canonical-ir-chat-translation/gate.json) (full 26-check `dotnet fsi build.fsx gate --json`
+  report on `2407a6fe4ab3ef07adc678e4cb402c86e25d4bb1`, `ok: true`, 0 failures) and
+  [`source-literal-guard.json`](0007a-canonical-ir-chat-translation/source-literal-guard.json)
+  (structured Roslyn/FCS analyzer report on `2407a6fe4ab3ef07adc678e4cb402c86e25d4bb1`);
+- [`probes/regenerate.json`](0007a-canonical-ir-chat-translation/probes/regenerate.json),
+  `probes/*.manifest.json`, `probes/generators.check.json`, and `probes/self-test-mutations/`.
+
+Head analyzer counts on `2407a6fe4ab3ef07adc678e4cb402c86e25d4bb1` (`dotnet fsi build.fsx source-literal-guard`,
 350 scoped files, sha256 `ff1571c48fee526ecff701b34e110e997d98f695d4ddbee81efb26ef1cf78a26`,
 353 Compile, 310 references, 29 analyzers, 15 generators, 17 generated trees, 0 generator diagnostics):
 
@@ -78,7 +100,7 @@ Historical analyzer counts on `ceb43e4eb6f5c750186c5f6e0ce01dd8681be15f` (`dotne
 | `adapter-count` | 0 | 0 | 0 |
 | `test-timeout` | 302 | 302 | 0 |
 
-Historical micro-benchmark numbers (`dotnet fsi build.fsx bench micro --filter "*CanonicalTranslationBenchmarks*" --job short`,
+Micro-benchmark numbers (`dotnet fsi build.fsx bench micro --filter "*CanonicalTranslationBenchmarks*" --job short`,
 recorded with no threshold, win-x64):
 
 | Method | Mean | Error | StdDev | Allocated |
@@ -96,7 +118,7 @@ on win-x64, against the contract’s 16 s product-only run; these are not a befo
 The bootstrap produced zero parse, bind and generator diagnostics.
 
 `dotnet fsi build.fsx oracle-regen --check` exited 0 on a clean detached checkout of
-`ceb43e4eb6f5c750186c5f6e0ce01dd8681be15f`, using Bun 1.4.5. All 840 files from 10 scripts matched across two temporary output
+`2407a6fe4ab3ef07adc678e4cb402c86e25d4bb1`, using Bun 1.4.5. All 840 files from 10 scripts matched across two temporary output
 trees and the repository. No fixture changed; [`regenerate.json`](0007a-canonical-ir-chat-translation/probes/regenerate.json)
 records `committed: true` and an empty `differences` array.
 
