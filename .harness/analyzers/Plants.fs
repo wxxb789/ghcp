@@ -24,8 +24,9 @@ module Plants =
             let only name = rules |> Array.filter (fun (rule: SourceRules.Rule) -> rule.Id = name)
             let plain = product.RemoveAllSyntaxTrees().WithOptions(product.Options.WithOutputKind(OutputKind.DynamicallyLinkedLibrary))
 
-            let scan rule (trees: (string * SyntaxTree) array) =
-                (SourceRules.scan (plain.AddSyntaxTrees(trees |> Seq.map snd)) trees (only rule)).Findings
+            let inspect rule (trees: (string * SyntaxTree) array) =
+                SourceRules.scan (plain.AddSyntaxTrees(trees |> Seq.map snd)) trees (only rule)
+            let scan rule trees = (inspect rule trees).Findings
 
             let matches rule (findings: SourceRules.Finding array) =
                 findings |> Array.filter (fun finding -> finding.Rule = rule && not finding.Allowed)
@@ -101,11 +102,19 @@ module Plants =
                       (sprintf "%d findings for one duplicated implementation" repeated.Length)
                yield check "adapter-count.second-adapter" (repeated.Length = 1 && repeated[0].Path = "src/Ghcp/Features/CopilotChatWire") "second adapter in the planted slice"
                yield! timeoutCases
-               yield plant "chatwire-max-tokens" "chatwire-max-tokens" wire "class Plant { object F() => \"max_\\u0074okens\"; }" (has "chatwire-max-tokens")
-               yield plant "chat-extension-literal" "chat-extension-literal" outside "class Plant { string F(int n) => $\"thinking_budget={n}\"; }" (has "chat-extension-literal")
-               yield plant "gpt5-literal" "gpt5-literal" outside "class Plant { string F() => @\"gpt-5\"; }" (has "gpt5-literal")
+               yield plant "chatwire-max-tokens" "chatwire-max-tokens" wire
+                         "class Plant { string[] F() => [\"max_\\u0074okens\", \"x_max_tokens\", \"MAX_TOKENS\"]; }"
+                         (matches "chatwire-max-tokens" >> Array.map _.Message >> (=) [| "max_tokens" |])
+               yield plant "chat-extension-literal" "chat-extension-literal" outside
+                         "class Plant { string[] F(int n) => [$\"thinking_budget={n}\", \"x_copilot_cache_control\", \"THINKING_BUDGET\"]; }"
+                         (matches "chat-extension-literal" >> Array.map _.Message >> (=) [| "thinking_budget="; "x_copilot_cache_control" |])
+               let gpt5 = inspect "gpt5-literal" [| syntax outside "class Plant { string[] F() => [@\"x-gpt-5-y\", \"x-GPT5-y\"]; }" |]
+               yield result "gpt5-literal" (gpt5.Counts[0].Matches = 1 && gpt5.Counts[0].Witness = 2)
+                         (sprintf "%d ordinal matches; %d ordinal-ignore-case witnesses" gpt5.Counts[0].Matches gpt5.Counts[0].Witness)
                yield plant "gpt5-literal" "gpt5-identifier" outside "class gpt_5 {}" (has "gpt5-literal")
-               yield plant "pending-text" "pending-text" outside "class Plant { string F() => \"\"\"until the Chat and Responses paths exist\"\"\"; }" (has "pending-text")
+               yield plant "pending-text" "pending-text" outside
+                         "class Plant { string[] F() => [\"\"\"Wait until the Chat and Responses paths exist.\"\"\", \"until the chat and responses paths exist\"]; }"
+                         (matches "pending-text" >> Array.map _.Message >> (=) [| "Wait until the Chat and Responses paths exist." |])
                yield plant "removed-symbol" "removed-symbol" outside
                          "namespace Ghcp.Features.GenerativePipeline; class PassthroughDecision { const string NonNativePendingMessage = \"obsolete\"; string F() => NonNativePendingMessage; }"
                          (matches "removed-symbol" >> Array.length >> (=) 2)

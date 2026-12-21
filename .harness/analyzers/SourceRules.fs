@@ -3,6 +3,7 @@ namespace Ghcp.Harness
 module SourceRules =
     open System
     open System.Collections.Generic
+    open System.Globalization
     open System.IO
     open System.IO.Enumeration
     open System.Security.Cryptography
@@ -154,7 +155,11 @@ module SourceRules =
         | _ -> ValueNone
 
     let private matches (values: string array) comparison exact (value: string) =
-        values |> Array.exists (fun text -> if exact then value.Equals(text, comparison) else value.Contains(text, comparison))
+        if exact then values |> Array.exists (fun text -> value.Equals(text, comparison))
+        else
+            let options = if comparison = StringComparison.OrdinalIgnoreCase then CompareOptions.OrdinalIgnoreCase else CompareOptions.Ordinal
+            let compare = CultureInfo.InvariantCulture.CompareInfo
+            values |> Array.exists (fun text -> compare.IndexOf(value, text, options) >= 0)
 
     let rec private withoutParens (expression: ExpressionSyntax) =
         match expression with
