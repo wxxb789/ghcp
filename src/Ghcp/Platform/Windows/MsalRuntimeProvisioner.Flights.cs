@@ -16,7 +16,8 @@ internal sealed partial class MsalRuntimeProvisioner
         {
             try
             {
-                return await waiter.Flight.Completion.WaitAsync(cancellationToken);
+                // A waiter is only ever counted on a flight whose worker was started, so it has a completion.
+                return await waiter.Flight.Completion!.WaitAsync(cancellationToken);
             }
             finally
             {
@@ -45,7 +46,9 @@ internal sealed partial class MsalRuntimeProvisioner
                 return;
             }
 
-            if (!abandoned || waiter.Flight.Completion.IsCompleted)
+            // A flight that has not started yet has no worker to abandon: the caller that armed its
+            // waiter before starting never starts one.
+            if (!abandoned || waiter.Flight.Completion is not { IsCompleted: false })
             {
                 return;
             }
@@ -71,7 +74,7 @@ internal sealed partial class MsalRuntimeProvisioner
 
     private sealed class InstallFlight(CancellationTokenSource cancellation)
     {
-        internal Task<M365BrokerResult<M365BackendInstallState>> Completion { get; private set; } = null!;
+        internal Task<M365BrokerResult<M365BackendInstallState>>? Completion { get; private set; }
 
         internal CancellationTokenSource Cancellation { get; } = cancellation;
 

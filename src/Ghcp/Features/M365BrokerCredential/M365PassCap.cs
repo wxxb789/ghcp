@@ -26,7 +26,10 @@ internal sealed class M365PassCap : IDisposable
     /// <summary>True only when the cap fired before the call it is judging returned.</summary>
     internal bool TimedOut => gate.TimedOut;
 
-    /// <summary>Records that the call being judged returned, so a later cap can no longer claim it.</summary>
+    /// <summary>
+    /// Records the instant a call produced its own cancellation, so a cap that fires while the caller's
+    /// continuation is still pending can no longer claim that call as the deadline it caused.
+    /// </summary>
     internal void TryCompleteBackend() => gate.TryCompleteBackend();
 
     public void Dispose()

@@ -44,6 +44,4 @@ internal sealed class M365DeadlineGate(CancellationTokenSource attempt)
 
     /// <summary>True only when the backend returned before the timer won.</summary>
     internal bool BackendWon => Volatile.Read(ref order) == BackendFirst;
-
-    internal bool TimerWon => TimedOut;
 }

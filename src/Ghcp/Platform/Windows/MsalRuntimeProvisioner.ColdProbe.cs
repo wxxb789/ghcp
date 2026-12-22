@@ -47,17 +47,28 @@ internal sealed partial class MsalRuntimeProvisioner
         }
 
         string finalPath = FinalPath;
+        // Checked before the on-disk state is read: a probe the caller already cancelled reports that
+        // cancellation, never the install a missing image would suggest.
+        if (cancellationToken.IsCancellationRequested)
+        {
+            return M365BrokerResults.Fail<MsalRuntimeModule>(
+                M365FailureClass.Cancelled, "MSALRuntime availability check cancelled");
+        }
+
         if (!File.Exists(finalPath))
         {
             return M365BrokerResults.Fail<MsalRuntimeModule>(M365FailureClass.Installable, "native library is not installed");
         }
 
+        // A probe that must not delete a rejected image is the read-only probe (`m365 status`): it also
+        // never repairs the native directory DACL.
+        bool readOnly = !removeRejected;
         MsalRuntimeModule? probed = null;
         try
         {
             cancellationToken.ThrowIfCancellationRequested();
-            VerifyExisting(finalPath, removeRejected, cancellationToken);
-            probed = Load(finalPath, removeRejected, cancellationToken);
+            VerifyExisting(finalPath, removeRejected, readOnly, cancellationToken);
+            probed = Load(finalPath, removeRejected, readOnly, cancellationToken);
             cancellationToken.ThrowIfCancellationRequested();
             MsalRuntimeModule? published = PublishColdProbe(probed, generation, cancellationToken);
             if (published is null)
@@ -109,17 +120,18 @@ internal sealed partial class MsalRuntimeProvisioner
     {
         lock (sync)
         {
-            if (generation != stateGeneration)
-            {
-                return CurrentStateCore();
-            }
-
             // A probe the caller cancelled reports a cancellation and never starts a backoff: its
-            // verifier may surface a non-cancellation exception while the caller is already gone.
+            // verifier may surface a non-cancellation exception while the caller is already gone, and a
+            // peer install may have bumped the generation in the same window.
             if (cancellationToken.IsCancellationRequested)
             {
                 return M365BrokerResults.Fail<MsalRuntimeModule>(
                     M365FailureClass.Cancelled, "MSALRuntime availability check cancelled");
+            }
+
+            if (generation != stateGeneration)
+            {
+                return CurrentStateCore();
             }
 
             if (!writeBackoff)

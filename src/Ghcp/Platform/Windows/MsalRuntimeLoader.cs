@@ -86,23 +86,23 @@ internal sealed class MsalRuntimeLoader : IDisposable
 
     internal MsalRuntimeModule Load(
         string absolutePath, string version, MsalRuntimePins.Entry pin, CancellationToken cancellationToken,
-        bool removeRejected = false)
+        bool removeRejected = false, bool readOnly = false)
     {
         lock (sync)
         {
             // Observed under the loader lock: a probe that waited here behind another load and was
             // cancelled meanwhile never hashes, verifies or maps the image.
             cancellationToken.ThrowIfCancellationRequested();
-            return LoadCore(absolutePath, version, pin, removeRejected);
+            return LoadCore(absolutePath, version, pin, removeRejected, readOnly);
         }
     }
 
     private MsalRuntimeModule LoadCore(
-        string absolutePath, string version, MsalRuntimePins.Entry pin, bool removeRejected)
+        string absolutePath, string version, MsalRuntimePins.Entry pin, bool removeRejected, bool readOnly)
     {
         ObjectDisposedException.ThrowIf(disposed, this);
         string fullPath = Path.GetFullPath(absolutePath);
-        using NativeFile opened = OpenHeld(fullPath);
+        using NativeFile opened = OpenHeld(fullPath, readOnly);
         try
         {
             VerifyHash(opened.FileHandle, pin);
@@ -166,24 +166,27 @@ internal sealed class MsalRuntimeLoader : IDisposable
     internal static void PublishProcessVerifiedPath(string fullPath) =>
         Volatile.Write(ref processVerifiedPath, fullPath);
 
-    /// <summary>Walks and holds the protected directory chain, opens one handle, hashes and verifies it.</summary>
+    /// <summary>
+    /// Walks and holds the protected directory chain, opens one handle, hashes and verifies it. A read-only
+    /// walk never writes the native directory DACL and never asks for the right to write it.
+    /// </summary>
     internal AuthenticodeVerifier.Outcome VerifyFile(
         string absolutePath, MsalRuntimePins.Entry pin, bool load, CancellationToken cancellationToken,
-        bool removeRejected = false)
+        bool removeRejected = false, bool readOnly = false)
     {
         lock (sync)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            return VerifyFileCore(absolutePath, pin, load, removeRejected);
+            return VerifyFileCore(absolutePath, pin, load, removeRejected, readOnly);
         }
     }
 
     private AuthenticodeVerifier.Outcome VerifyFileCore(
-        string absolutePath, MsalRuntimePins.Entry pin, bool load, bool removeRejected)
+        string absolutePath, MsalRuntimePins.Entry pin, bool load, bool removeRejected, bool readOnly)
     {
         ObjectDisposedException.ThrowIf(disposed, this);
         string fullPath = Path.GetFullPath(absolutePath);
-        using NativeFile opened = OpenHeld(fullPath);
+        using NativeFile opened = OpenHeld(fullPath, readOnly);
         try
         {
             VerifyHash(opened.FileHandle, pin);
@@ -232,7 +235,7 @@ internal sealed class MsalRuntimeLoader : IDisposable
         }
     }
 
-    private NativeFile OpenHeld(string fullPath)
+    private NativeFile OpenHeld(string fullPath, bool readOnly)
     {
         string? root = Path.GetPathRoot(fullPath);
         if (MsalRuntimePathSecurity.CheckLocalVolume(abi, fullPath, root ?? "") is { } volumeError)
@@ -271,8 +274,9 @@ internal sealed class MsalRuntimeLoader : IDisposable
                 uint share = hold ? ShareRead | ShareWrite : ShareRead | ShareWrite | ShareDelete;
                 // Deleting or renaming a held directory is only denied while the handle carries
                 // FILE_LIST_DIRECTORY; attribute-only access does not take part in the sharing check.
+                // A read-only walk never asks for the right to write the DACL it only verifies.
                 uint access = hold
-                    ? FileListDirectory | FileReadAttributes | ReadControl | WriteDac
+                    ? FileListDirectory | FileReadAttributes | ReadControl | (readOnly ? 0 : WriteDac)
                     : FileReadAttributes | ReadControl;
                 nint handle = abi.CreateFileW(
                     directory, access, share, 0, OpenExisting,
@@ -301,16 +305,7 @@ internal sealed class MsalRuntimeLoader : IDisposable
                     throw new InvalidOperationException($"MSALRuntime path rejected: reparse point in native path: {directory}");
                 }
 
-                string? securityError = hold
-                    ? MsalRuntimePathSecurity.CheckAndRepairNativeDirectory(abi, handle, directory, currentUser)
-                    : ancestorCheck is { } check
-                        ? check(directory, currentUser)
-                        : MsalRuntimePathSecurity.CheckHandleAncestor(abi, handle, directory, currentUser);
-                if (securityError is not null)
-                {
-                    abi.CloseHandle(handle);
-                    throw new InvalidOperationException(securityError);
-                }
+                CheckComponent(directory, hold, readOnly, handle, currentUser);
 
                 if (hold)
                 {
@@ -374,6 +369,45 @@ internal sealed class MsalRuntimeLoader : IDisposable
             throw;
         }
     }
+
+    /// <summary>
+    /// Checks one walked component. A read-only walk verifies the native directory and never writes its
+    /// DACL: an unsafe descriptor is a rejected image, because installing is the only way to repair it,
+    /// while an owner that is not this user stays a path rejection no install can repair.
+    /// </summary>
+    private void CheckComponent(string directory, bool hold, bool readOnly, nint handle, string currentUser)
+    {
+        if (hold && readOnly)
+        {
+            if (MsalRuntimePathSecurity.CheckNativeDirectoryOwner(abi, handle, directory, currentUser) is { } owner)
+            {
+                abi.CloseHandle(handle);
+                throw new InvalidOperationException(owner);
+            }
+
+            if (MsalRuntimePathSecurity.CheckNativeDirectoryDacl(abi, handle, directory, currentUser) is { } dacl)
+            {
+                abi.CloseHandle(handle);
+                throw new MsalRuntimeImageRejectedException(dacl);
+            }
+
+            return;
+        }
+
+        string? securityError = hold
+            ? MsalRuntimePathSecurity.CheckAndRepairNativeDirectory(abi, handle, directory, currentUser)
+            : AncestorError(directory, handle, currentUser);
+        if (securityError is not null)
+        {
+            abi.CloseHandle(handle);
+            throw new InvalidOperationException(securityError);
+        }
+    }
+
+    private string? AncestorError(string directory, nint handle, string currentUser) =>
+        ancestorCheck is { } check
+            ? check(directory, currentUser)
+            : MsalRuntimePathSecurity.CheckHandleAncestor(abi, handle, directory, currentUser);
 
     private AuthenticodeVerifier.Outcome VerifyHandle(string fullPath, nint fileHandle, bool load) =>
         fullVerifier is { } external

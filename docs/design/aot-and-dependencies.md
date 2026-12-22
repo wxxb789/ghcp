@@ -387,14 +387,15 @@ field pins pnpm): `svelte` 5.x, `vite`, `@sveltejs/vite-plugin-svelte`, `typescr
       its own handles; post-dispose install/load calls are rejected and cannot create a module or
       leave a directory handle open.
     - The final `File.Move` and every abandonment share one commit gate. Each install waiter registers
-      a cancellation callback with `useSynchronizationContext: false` *after* it starts waiting, so in
-      the same cancel pass it runs ahead of the wait's own cancellation, inline on the cancelling
-      thread; the last waiter that cancelled marks the flight abandoned under that gate before the
-      worker may commit, so an install nobody waits for never places the DLL. `Dispose` takes the same
-      gate and marks the current flight abandoned before the lifetime token is cancelled, so disposal
-      can never race a commit either. The waiter bound when a flight starts is registered before the
-      worker is spawned, and the waiting path repeats the decision from the token state in its
-      `finally`, so a cancellation delivered while the waiter resumes still decides.
+      a cancellation callback with `useSynchronizationContext: false` under the same gate that counts
+      it, and a flight's first waiter is registered *before* its worker starts, so no directory prep
+      and no download can begin before the callback that may abandon it is armed; a token already
+      cancelled at registration abandons the flight, which then never starts a worker at all. The last
+      waiter that cancelled marks the flight abandoned under that gate before the worker may commit,
+      so an install nobody waits for never places the DLL. `Dispose` takes the same gate and marks the
+      current flight abandoned before the lifetime token is cancelled, so disposal can never race a
+      commit either, and the waiting path repeats the decision from the token state in its `finally`,
+      so a cancellation delivered while the waiter resumes still decides.
       `M365BrokerChain.Dispose` (called by `M365BrokerCredential.Dispose`)
       cancels background install tasks and returns without waiting for them, and `M365Command` passes
       its stderr notice sink so CLI background installs print the license notice.
@@ -445,7 +446,10 @@ field pins pnpm): `svelte` 5.x, `vite`, `@sveltejs/vite-plugin-svelte`, `typescr
        user, protected DACL, user + SYSTEM `FullControl` `OICI`, so an elevated administrator's default
        `BUILTIN\Administrators` owner never applies. A pre-existing `native` with another owner
        (including `BA`/SYSTEM) is refused (A `Unavailable`, cause names the path), never adopted. A wrong
-       DACL on a user-owned dir is repaired. Rejections name the check id, path and (for untrusted
+       DACL on a user-owned dir is repaired by an active acquire or install; the read-only availability
+       report (`m365 status`) instead verifies the descriptor without `WriteDac` or `SetNamedSecurityInfo`
+       and reports `Installable`, so reporting never changes what a later install would find. Rejections
+       name the check id, path and (for untrusted
        owners/trustees) the SID with a static kind label, e.g. `owner-untrusted`,
        `ace-dangerous-rights trustee=... (builtin-users) mask=0x...` or `null-dacl`; the current-user SID
        is printed only on the native owner mismatch. `Domain Admins` (`S-1-5-21-*-512`) is not trusted; a
@@ -525,7 +529,11 @@ field pins pnpm): `svelte` 5.x, `vite`, `@sveltejs/vite-plugin-svelte`, `typescr
       gate. A per-attempt `M365DeadlineGate` records whether the per-call timer fired before the backend
       returned, so a committed result is only relabelled `Timeout` when the deadline genuinely won; a
       backend that reports its own cancellation, and any real failure class that overlaps the pass cap,
-      keeps its own class and the chain stops on it. Each backend caches the provider and the account for
+      keeps its own class and the chain stops on it. The pass cap's own gate is completed in the same
+      instant a call produces a cancellation, inside that call, so a cap that fires while the caller's
+      continuation is still pending cannot claim a call that already returned; where the cap did stop the
+      fallback, the pass reports `Timeout` whether the chain notices at the next backend or at the end of
+      the list. Each backend caches the provider and the account for
       the pinned id (the account cache above),
       so the steady state is one silent call.
     - Offline, or after a download failure, A is `Unavailable` and is not retried for 10 minutes, except

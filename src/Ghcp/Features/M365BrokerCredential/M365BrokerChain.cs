@@ -25,7 +25,7 @@ internal sealed class M365BrokerChain(
         foreach (string name in options.AuthBackends)
         {
             IM365TokenBroker backend = registered[name];
-            M365BrokerResult<M365BackendAvailability> result = await AvailabilityAsync(backend, ct);
+            M365BrokerResult<M365BackendAvailability> result = await AvailabilityAsync(backend, null, ct);
             M365BackendAvailability? availability = result.Value;
             M365BackendInstallState install = backend.GetInstallState();
             states.Add(new(name, availability?.Kind ?? M365AvailabilityKind.Unavailable,
@@ -51,7 +51,7 @@ internal sealed class M365BrokerChain(
 
         if (backend.GetInstallState().Kind == M365InstallKind.NotApplicable)
         {
-            M365BrokerResult<M365BackendAvailability> availability = await AvailabilityAsync(backend, ct);
+            M365BrokerResult<M365BackendAvailability> availability = await AvailabilityAsync(backend, null, ct);
             string cause = availability.Failure?.Cause
                 ?? availability.Value?.Cause
                 ?? "msal installation is not supported on this platform";
@@ -63,12 +63,13 @@ internal sealed class M365BrokerChain(
 
     internal Task<M365BrokerResult<M365BrokerToken>> TokenAsync(
         M365BrokerOptions options, Func<string?> readPin, Action<string> pin, CancellationToken ct) =>
-        RunAsync(options, PassKind.Silent, async (backend, token) =>
+        RunAsync(options, PassKind.Silent, async (backend, cap, token) =>
         {
             string? homeAccountId = readPin();
             if (homeAccountId is null)
             {
-                M365BrokerResult<IReadOnlyList<M365BrokerAccount>> accounts = await ReadAccountsAsync(backend, token);
+                M365BrokerResult<IReadOnlyList<M365BrokerAccount>> accounts =
+                    await ReadAccountsAsync(backend, cap, token);
                 if (accounts.Failure is { } failure)
                 {
                     return M365BrokerResults.Fail<M365BrokerToken>(failure);
@@ -85,15 +86,15 @@ internal sealed class M365BrokerChain(
             }
 
             M365BrokerResult<M365BrokerToken> result = await M365BrokerDeadline.RunAsync(
-                callback => backend.AcquireSilentAsync(homeAccountId, callback), timeouts.Call, time, token);
+                callback => backend.AcquireSilentAsync(homeAccountId, callback), timeouts.Call, time, token, cap);
             return WithBackend(result, backend.Name);
         }, ct);
 
     internal Task<M365BrokerResult<M365BrokerToken>> SignInAsync(
         M365BrokerOptions options, Func<string?> readPin, CancellationToken ct) =>
-        RunAsync(options, PassKind.Interactive, async (backend, token) =>
+        RunAsync(options, PassKind.Interactive, async (backend, cap, token) =>
         {
-            M365BrokerResult<IReadOnlyList<M365BrokerAccount>> accounts = await ReadAccountsAsync(backend, token);
+            M365BrokerResult<IReadOnlyList<M365BrokerAccount>> accounts = await ReadAccountsAsync(backend, cap, token);
             if (accounts.Failure is { } failure)
             {
                 return M365BrokerResults.Fail<M365BrokerToken>(failure);
@@ -107,13 +108,13 @@ internal sealed class M365BrokerChain(
                 ? selector
                 : null;
             M365BrokerResult<M365BrokerToken> result = await M365BrokerDeadline.RunAsync(
-                callback => backend.SignInAsync(selected, hint, callback), timeouts.SignIn, time, token);
+                callback => backend.SignInAsync(selected, hint, callback), timeouts.SignIn, time, token, cap);
             return WithBackend(result, backend.Name);
         }, ct);
 
     private async Task<M365BrokerResult<T>> RunAsync<T>(
         M365BrokerOptions options, PassKind mode,
-        Func<IM365TokenBroker, CancellationToken, ValueTask<M365BrokerResult<T>>> operation,
+        Func<IM365TokenBroker, M365PassCap?, CancellationToken, ValueTask<M365BrokerResult<T>>> operation,
         CancellationToken cancellationToken) where T : class
     {
         using M365PassCap? cap = mode == PassKind.Silent ? new M365PassCap(time, timeouts.Pass) : null;
@@ -127,10 +128,7 @@ internal sealed class M365BrokerChain(
             if (cancellationToken.IsCancellationRequested || pass.IsCancellationRequested || cap?.TimedOut == true)
             {
                 return Fail<T>(
-                    entries,
-                    cap?.TimedOut == true && !cancellationToken.IsCancellationRequested
-                        ? M365FailureClass.Timeout
-                        : M365FailureClass.Cancelled,
+                    entries, StoppedClass(cap, cancellationToken) ?? M365FailureClass.Cancelled,
                     cancellationToken.IsCancellationRequested);
             }
 
@@ -146,12 +144,12 @@ internal sealed class M365BrokerChain(
             }
 
             IM365TokenBroker backend = registered[name];
-            M365BrokerResult<M365BackendAvailability> availability = await AvailabilityAsync(backend, pass.Token);
+            M365BrokerResult<M365BackendAvailability> availability = await AvailabilityAsync(backend, cap, pass.Token);
             M365BrokerFailure failure;
             bool called = availability.Value?.Kind == M365AvailabilityKind.Ready;
             if (called)
             {
-                M365BrokerResult<T> result = await operation(backend, pass.Token);
+                M365BrokerResult<T> result = await operation(backend, cap, pass.Token);
                 if (result.Value is not null)
                 {
                     return result;
@@ -181,15 +179,13 @@ internal sealed class M365BrokerChain(
 
             // Only an ambiguous cancellation is relabelled: a real interaction, account or unavailable
             // failure that happened to overlap the pass cap keeps its own class. The gate decides
-            // atomically whether the cap fired before this call returned, so a backend's own
-            // cancellation that merely overlapped the cap is never rewritten.
-            if (failure.Class == M365FailureClass.Cancelled)
+            // atomically whether the cap fired before this call returned, and the call itself recorded
+            // its own cancellation, so a backend that returned first is never rewritten.
+            if (failure.Class == M365FailureClass.Cancelled
+                && cap?.TimedOut == true
+                && !cancellationToken.IsCancellationRequested)
             {
-                cap?.TryCompleteBackend();
-                if (cap?.TimedOut == true && !cancellationToken.IsCancellationRequested)
-                {
-                    failure = new(M365FailureClass.Timeout, null, "broker pass deadline exceeded");
-                }
+                failure = new(M365FailureClass.Timeout, null, "broker pass deadline exceeded");
             }
 
             entries.Add(new(name, failure.Class, failure.Code, M365FailureText.Bound(failure.Cause)));
@@ -198,19 +194,38 @@ internal sealed class M365BrokerChain(
                 unhealthy[name] = time.GetTimestamp();
             }
 
+            bool terminal = failure.Class is not (M365FailureClass.Unavailable or M365FailureClass.Installable);
             if ((called && mode is PassKind.Interactive or PassKind.Accounts) ||
-                (mode == PassKind.Interactive && failure.Class is not (M365FailureClass.Unavailable or M365FailureClass.Installable)) ||
+                (mode == PassKind.Interactive && terminal) ||
                 failure.Class is M365FailureClass.InteractionRequired or M365FailureClass.NoUniqueAccount or M365FailureClass.Cancelled ||
                 pass.IsCancellationRequested)
             {
-                return Fail<T>(entries, failure.Class, cancellationToken.IsCancellationRequested);
+                // A non-terminal result ends the pass here only because its token was cancelled before the
+                // next fallback, so the pass reports why the fallback stopped instead of this backend's class.
+                M365FailureClass kind = pass.IsCancellationRequested && !terminal
+                    ? StoppedClass(cap, cancellationToken) ?? failure.Class
+                    : failure.Class;
+                return Fail<T>(entries, kind, cancellationToken.IsCancellationRequested);
             }
         }
 
+        // The pass exhausted every backend without a terminating result: a caller cancellation or the cap
+        // that stopped the fallback still decide the class, exactly as they do at the top of the loop.
         return Fail<T>(
-            entries, mode == PassKind.Accounts ? M365FailureClass.Unavailable : null,
+            entries,
+            StoppedClass(cap, cancellationToken)
+                ?? (mode == PassKind.Accounts ? M365FailureClass.Unavailable : null),
             cancellationToken.IsCancellationRequested);
     }
+
+    /// <summary>
+    /// The class of a pass that stopped before its last backend: a caller cancellation always wins, and
+    /// a pass cap that stopped the fallback is a deadline failure wherever the chain noticed it.
+    /// </summary>
+    private static M365FailureClass? StoppedClass(M365PassCap? cap, CancellationToken cancellationToken) =>
+        cancellationToken.IsCancellationRequested ? M365FailureClass.Cancelled
+        : cap?.TimedOut == true ? M365FailureClass.Timeout
+        : null;
 
     private static M365BrokerResult<T> Fail<T>(
         List<M365BackendFailure> entries, M365FailureClass? kind = null, bool callerCancelled = false)
@@ -230,16 +245,16 @@ internal sealed class M365BrokerChain(
     }
 
     private ValueTask<M365BrokerResult<M365BackendAvailability>> AvailabilityAsync(
-        IM365TokenBroker backend, CancellationToken ct) =>
+        IM365TokenBroker backend, M365PassCap? cap, CancellationToken ct) =>
         M365BrokerDeadline.RunAsync(async token =>
             M365BrokerResults.Success<M365BackendAvailability>(await backend.GetAvailabilityAsync(token)),
-            timeouts.Call, time, ct);
+            timeouts.Call, time, ct, cap);
 
     private async ValueTask<M365BrokerResult<IReadOnlyList<M365BrokerAccount>>> ReadAccountsAsync(
-        IM365TokenBroker backend, CancellationToken ct)
+        IM365TokenBroker backend, M365PassCap? cap, CancellationToken ct)
     {
         M365BrokerResult<IReadOnlyList<M365BrokerAccount>> result = await M365BrokerDeadline.RunAsync(
-            backend.ListAccountsAsync, timeouts.Call, time, ct);
+            backend.ListAccountsAsync, timeouts.Call, time, ct, cap);
         return result.Value is { } accounts
             ? M365BrokerResults.Success<IReadOnlyList<M365BrokerAccount>>(M365AccountSelection.Deduplicate(accounts))
             : result;

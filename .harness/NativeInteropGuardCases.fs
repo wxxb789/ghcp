@@ -73,10 +73,10 @@ module NativeInteropGuardCases =
             let hasUnpackedDlls = File.Exists imagePath
             let hasPackage = File.Exists package
             // The prefix and unsigned-image checks only need the cached image bytes, so they run on every
-            // host that has them, not just win-x64. Only the NativeAOT fixture itself needs the fetched
-            // package and a win-x64 host to restore and publish it.
+            // host that has them, not just win-x64. The NativeAOT fixture itself unpacks the fetched
+            // package, so it needs that package and a win-x64 host, and never the unpacked image.
             let contentStatus = cacheStatus hasUnpackedDlls winX64 ci
-            let fixtureStatus = cacheStatus (hasUnpackedDlls && hasPackage && winX64) winX64 ci
+            let fixtureStatus = cacheStatus (hasPackage && winX64) winX64 ci
             version, imagePath, contentStatus, fixtureStatus)
 
         [ for name, hasCache, windows, ci, expected in

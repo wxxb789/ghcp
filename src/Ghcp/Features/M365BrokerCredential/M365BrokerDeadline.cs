@@ -4,9 +4,13 @@ namespace Ghcp.Features.M365BrokerCredential;
 
 internal static class M365BrokerDeadline
 {
+    /// <summary>
+    /// Runs one bounded broker call. <paramref name="pass"/> is the silent pass cap that judges it: it
+    /// is completed in the same instant a cancellation the backend itself reported is produced.
+    /// </summary>
     internal static async ValueTask<M365BrokerResult<T>> RunAsync<T>(
         Func<CancellationToken, ValueTask<M365BrokerResult<T>>> operation, TimeSpan duration,
-        TimeProvider time, CancellationToken cancellationToken) where T : class
+        TimeProvider time, CancellationToken cancellationToken, M365PassCap? pass = null) where T : class
     {
         using var attempt = new CancellationTokenSource();
         using var timer = new CancellationTokenSource(duration, time);
@@ -24,8 +28,14 @@ internal static class M365BrokerDeadline
                 {
                     M365BrokerResult<T> result = await operation(linked.Token);
                     // Recorded inside the call itself, before the task completes: a genuine backend
-                    // result, including a backend cancellation, is never misclassified.
+                    // result, including a backend cancellation, is never misclassified, and the pass cap
+                    // cannot claim a cancellation that was already produced when it fires.
                     gate.TryCompleteBackend();
+                    if (result.Failure?.Class == M365FailureClass.Cancelled)
+                    {
+                        pass?.TryCompleteBackend();
+                    }
+
                     return result;
                 },
                 CancellationToken.None);
@@ -64,7 +74,7 @@ internal static class M365BrokerDeadline
         M365BrokerResult<T> result, M365DeadlineGate gate, CancellationToken cancellationToken)
         where T : class =>
         result.Failure?.Class == M365FailureClass.Cancelled
-        && gate.TimerWon
+        && gate.TimedOut
         && !cancellationToken.IsCancellationRequested
             ? M365BrokerResults.Fail<T>(M365FailureClass.Timeout, "broker call deadline exceeded")
             : result;

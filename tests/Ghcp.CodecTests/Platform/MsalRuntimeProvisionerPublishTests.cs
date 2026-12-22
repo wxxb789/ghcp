@@ -189,6 +189,54 @@ public sealed class MsalRuntimeProvisionerPublishTests
     }
 
     [Test, RunOn(OS.Windows), NotInParallel, Timeout(10_000)]
+    public async Task CancelledColdProbeFailureNeverReportsTheStateAPeerPublished(CancellationToken ct)
+    {
+        await WithProcessPath(null, async appDirectory =>
+        {
+            string finalPath = MsalRuntimeTestSupport.InstallPinnedImage(appDirectory);
+            using var failing = new ManualResetEventSlim();
+            using var release = new ManualResetEventSlim();
+            var winner = new MsalRuntimeModule(0x6000, finalPath, MsalRuntimePins.Version);
+            int loads = 0;
+            using MsalRuntimeProvisioner provisioner = NewProvisioner(
+                appDirectory,
+                (_, _, _, _) => new AuthenticodeVerifier.Outcome(true, false, null),
+                loaderFactory: (path, _) =>
+                {
+                    if (Interlocked.Increment(ref loads) == 1)
+                    {
+                        failing.Set();
+                        release.Wait(ct);
+                        throw new InvalidOperationException("stale probe failed");
+                    }
+
+                    return winner;
+                });
+            using var cancellation = new CancellationTokenSource();
+            Task<M365BrokerResult<MsalRuntimeModule>> stale =
+                Task.Run(async () => await provisioner.AcquireModuleAsync(cancellation.Token), ct);
+            await Task.Run(() => failing.Wait(ct), ct);
+            M365BrokerResult<MsalRuntimeModule> published = await provisioner.AcquireModuleAsync(ct);
+            try
+            {
+                cancellation.Cancel();
+                release.Set();
+                M365BrokerResult<MsalRuntimeModule> loser = await stale.WaitAsync(ct);
+
+                // The peer's publish bumped the generation, but a cancelled probe reports its own
+                // cancellation instead of the state that peer published.
+                await Assert.That(ReferenceEquals(published.Value, winner)).IsTrue();
+                await Assert.That(loser.Failure?.Class).IsEqualTo(M365FailureClass.Cancelled);
+                await Assert.That(loser.Value).IsNull();
+            }
+            finally
+            {
+                release.Set();
+            }
+        });
+    }
+
+    [Test, RunOn(OS.Windows), NotInParallel, Timeout(10_000)]
     public async Task CancelledColdProbeNeverPublishesAndClosesItsHandles(CancellationToken ct)
     {
         await WithProcessPath(null, async appDirectory =>

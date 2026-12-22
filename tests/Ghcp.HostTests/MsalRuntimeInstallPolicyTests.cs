@@ -516,6 +516,59 @@ public sealed class MsalRuntimeInstallPolicyTests
     }
 
     [Test, RunOn(OS.Windows), Timeout(10_000)]
+    public async Task ReadOnlyCheckReportsAnUnprotectedNativeDaclWithoutRepairingIt(CancellationToken ct)
+    {
+        await using var fixture = new InstallFixture();
+        await fixture.StartAsync(ct);
+        using MsalRuntimeProvisioner provisioner = fixture.Create((_, _, _, _) =>
+            new AuthenticodeVerifier.Outcome(true, false, null));
+        WindowsTestDirectory.CreateProtectedTree(
+            fixture.Directory,
+            Path.GetRelativePath(fixture.Directory, Path.GetDirectoryName(provisioner.FinalPath)!));
+        await File.WriteAllBytesAsync(provisioner.FinalPath, SyntheticMsalPackage.DefaultImage(), ct);
+        string native = Path.Combine(fixture.Directory, "native");
+        var security = new DirectoryInfo(native).GetAccessControl();
+        security.SetAccessRuleProtection(isProtected: false, preserveInheritance: true);
+        security.AddAccessRule(new FileSystemAccessRule(
+            new SecurityIdentifier(WellKnownSidType.WorldSid, null),
+            FileSystemRights.Modify | FileSystemRights.ReadAndExecute,
+            InheritanceFlags.ContainerInherit | InheritanceFlags.ObjectInherit,
+            PropagationFlags.None,
+            AccessControlType.Allow));
+        new DirectoryInfo(native).SetAccessControl(security);
+        string found = NativeDacl(native);
+
+        M365BrokerResult<MsalRuntimeModule> reported = await provisioner.CheckModuleAsync(ct);
+
+        // Reporting verifies the descriptor and never writes it: the install that would repair it is
+        // offered instead, and the DACL on disk is exactly the one this probe found.
+        await Assert.That(reported.Failure?.Class).IsEqualTo(M365FailureClass.Installable);
+        await Assert.That(reported.Failure!.Cause).Contains("native directory permissions");
+        await Assert.That(NativeDacl(native)).IsEqualTo(found);
+    }
+
+    [Test, RunOn(OS.Windows), Timeout(10_000)]
+    public async Task CancelledReportNeverSuggestsAnInstallTheCallerCannotWaitFor(CancellationToken ct)
+    {
+        await using var fixture = new InstallFixture();
+        await fixture.StartAsync(ct);
+        using MsalRuntimeProvisioner provisioner = fixture.Create((_, _, _, _) =>
+            new AuthenticodeVerifier.Outcome(true, false, null));
+        using var cancellation = new CancellationTokenSource();
+        await cancellation.CancelAsync();
+
+        M365BrokerResult<MsalRuntimeModule> reported = await provisioner.CheckModuleAsync(cancellation.Token);
+
+        // No image is installed, but a caller that is already gone gets its own cancellation, not an install.
+        await Assert.That(reported.Failure?.Class).IsEqualTo(M365FailureClass.Cancelled);
+        await Assert.That(reported.Value).IsNull();
+    }
+
+    private static string NativeDacl(string path) =>
+        new DirectoryInfo(path).GetAccessControl(AccessControlSections.Access)
+            .GetSecurityDescriptorSddlForm(AccessControlSections.Access);
+
+    [Test, RunOn(OS.Windows), Timeout(10_000)]
     public async Task AcquireBlocksConcurrentReplacementDuringVerificationAndRemovesRejectedFile(CancellationToken ct)
     {
         await using var fixture = new InstallFixture();

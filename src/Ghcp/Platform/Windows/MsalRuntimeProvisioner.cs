@@ -147,6 +147,7 @@ internal sealed partial class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
                 return ValueTask.FromCanceled<M365BrokerResult<M365BackendInstallState>>(cancellationToken);
             }
 
+            bool startWorker = false;
             if (RunningFlight() is { } existing)
             {
                 flight = existing;
@@ -155,24 +156,37 @@ internal sealed partial class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
             else
             {
                 var cancellation = CancellationTokenSource.CreateLinkedTokenSource(lifetime.Token);
-                drainingInstalls++;
                 flight = new InstallFlight(cancellation);
-                // The initial waiter is bound before the worker starts, so a worker that finishes
-                // instantly can never observe a flight nobody is registered on.
                 flight.Waiters = 1;
-                installFlight = flight;
-                stateGeneration++;
-                flight.Start(() => InstallCoreAsync(notice, flight, cancellation.Token));
-                AttachFlightCleanup(flight);
+                startWorker = true;
             }
 
             waiter = new FlightWaiter(this, flight);
-            // Registered under the same gate as the waiter count and the worker start: there is no
-            // window in which a cancelled caller is still counted, or still able to let the flight run.
+            // Registered under the same gate as the waiter count and before the worker starts: there is
+            // no window in which a cancelled caller is still counted, and no worker can begin its
+            // directory prep or its download before the first waiter's cancellation callback is armed.
             registration = cancellationToken.Register(
                 static state => ((FlightWaiter)state!).OnWaiterCancelled(),
                 waiter,
                 useSynchronizationContext: false);
+
+            if (startWorker)
+            {
+                if (cancellationToken.IsCancellationRequested)
+                {
+                    // The registration ran while it was armed: the caller was already gone, so the flight
+                    // never becomes the running install and no worker is started for it.
+                    registration.Dispose();
+                    flight.Cancellation.Dispose();
+                    return ValueTask.FromCanceled<M365BrokerResult<M365BackendInstallState>>(cancellationToken);
+                }
+
+                drainingInstalls++;
+                installFlight = flight;
+                stateGeneration++;
+                flight.Start(() => InstallCoreAsync(notice, flight, flight.Cancellation.Token));
+                AttachFlightCleanup(flight);
+            }
         }
 
         return WaitFlightAsync(waiter, registration, cancellationToken);
@@ -183,11 +197,11 @@ internal sealed partial class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
     /// terminal state (module, failure, backoff) is authoritative and a new request starts a fresh flight.
     /// </summary>
     private InstallFlight? RunningFlight() =>
-        installFlight is { } flight && !flight.Completion.IsCompleted ? flight : null;
+        installFlight is { Completion.IsCompleted: false } flight ? flight : null;
 
     private void AttachFlightCleanup(InstallFlight flight)
     {
-        _ = flight.Completion.ContinueWith(
+        _ = flight.Completion!.ContinueWith(
             static (_, state) =>
             {
                 var (provisioner, completed) = ((MsalRuntimeProvisioner, InstallFlight))state!;
@@ -231,8 +245,8 @@ internal sealed partial class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
                 {
                     try
                     {
-                        VerifyExisting(finalPath, removeRejected: true, token);
-                        MsalRuntimeModule existing = Load(finalPath, removeRejected: true, token);
+                        VerifyExisting(finalPath, removeRejected: true, cancellationToken: token);
+                        MsalRuntimeModule existing = Load(finalPath, removeRejected: true, cancellationToken: token);
                         if (token.IsCancellationRequested)
                         {
                             ReleaseModule(existing);
@@ -393,22 +407,23 @@ internal sealed partial class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
     }
 
     private void VerifyExisting(
-        string path, bool removeRejected = false, CancellationToken cancellationToken = default)
+        string path, bool removeRejected = false, bool readOnly = false, CancellationToken cancellationToken = default)
     {
         if (loaderFactory is not null)
         {
-            VerifyFile(path, load: true, removeRejected, cancellationToken);
+            VerifyFile(path, load: true, removeRejected, readOnly, cancellationToken);
         }
     }
 
     private AuthenticodeVerifier.Outcome VerifyFile(
-        string path, bool load, bool removeRejected = false, CancellationToken cancellationToken = default)
+        string path, bool load, bool removeRejected = false, bool readOnly = false,
+        CancellationToken cancellationToken = default)
     {
         MsalRuntimeLoader loader = BorrowLoader();
         try
         {
             cancellationToken.ThrowIfCancellationRequested();
-            return loader.VerifyFile(path, pin, load, cancellationToken, removeRejected);
+            return loader.VerifyFile(path, pin, load, cancellationToken, removeRejected, readOnly);
         }
         finally
         {
@@ -436,7 +451,7 @@ internal sealed partial class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
     }
 
     private MsalRuntimeModule Load(
-        string path, bool removeRejected = false, CancellationToken cancellationToken = default)
+        string path, bool removeRejected = false, bool readOnly = false, CancellationToken cancellationToken = default)
     {
         if (loaderFactory is { } factory)
         {
@@ -454,7 +469,7 @@ internal sealed partial class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
         {
             // Observed once the loader is acquired: a probe cancelled while it waited never maps the image.
             cancellationToken.ThrowIfCancellationRequested();
-            return loader.Load(path, MsalRuntimePins.Version, pin, cancellationToken, removeRejected);
+            return loader.Load(path, MsalRuntimePins.Version, pin, cancellationToken, removeRejected, readOnly);
         }
         finally
         {

@@ -346,6 +346,33 @@ internal static partial class MsalRuntimePathSecurity
         return null;
     }
 
+    /// <summary>
+    /// Verifies a native directory's DACL without writing anything: a read-only report names the install
+    /// that would repair an unsafe descriptor instead of repairing it. A descriptor that cannot be read is
+    /// reported the same way, so a report never touches what it could not inspect.
+    /// </summary>
+    internal static string? CheckNativeDirectoryDacl(
+        MsalRuntimeAbi abi, nint handle, string path, string currentUserSid)
+    {
+        var user = new SecurityIdentifier(currentUserSid);
+        try
+        {
+            RawSecurityDescriptor? descriptor = abi.GetHandleSecurity(handle);
+            if (descriptor is null)
+            {
+                return $"MSALRuntime path rejected: could not read native directory security: {path}";
+            }
+
+            return IsNativeDirectoryTrusted(descriptor, user)
+                ? null
+                : $"MSALRuntime path rejected: native directory permissions are not protected: {path}";
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or PrivilegeNotHeldException)
+        {
+            return $"MSALRuntime path rejected: could not read native directory security: {path}";
+        }
+    }
+
     internal static RawSecurityDescriptor? ReadHandleDescriptor(nint handle)
     {
         uint result = NativeGetSecurityInfo(
