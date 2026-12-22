@@ -44,8 +44,8 @@ module NativeInteropGuardCases =
         let entry file rid length fileHash =
             sprintf """{"rid":"%s","zipPath":"runtimes/%s/native/%s.dll","length":%d,"fileSha256":"%s","prefixSha256":"%s","unsignedImageSha256":"%s"}""" rid rid file length fileHash hash hash
         let validEntries =
-            [ entry "msalruntime" "win-x64" 1 hash
-              entry "msalruntime_arm64" "win-arm64" 1 hash ]
+            [ entry "msalruntime" "win-x64" 4096 hash
+              entry "msalruntime_arm64" "win-arm64" 4096 hash ]
         let manifestError name version packageHash entries =
             let invalidRoot = Path.Combine(scratch.Value, "dependency-pins-" + name)
             let invalidPins = Path.Combine(invalidRoot, ".harness", "msal-pins.json")
@@ -103,8 +103,8 @@ module NativeInteropGuardCases =
 
           yield case "invalid-file-hash-pin" (lazy (
               let entries =
-                  [ entry "msalruntime" "win-x64" 1 "abc"
-                    entry "msalruntime_arm64" "win-arm64" 1 hash ]
+                  [ entry "msalruntime" "win-x64" 4096 "abc"
+                    entry "msalruntime_arm64" "win-arm64" 4096 hash ]
               let result = manifestError "file-hash" "0.20.7" hash entries
               result = "Invalid msalruntime win-x64 fileSha256 pin", result))
 
@@ -114,6 +114,29 @@ module NativeInteropGuardCases =
                     entry "msalruntime_arm64" "win-arm64" 1 hash ]
               let result = manifestError "length" "0.20.7" hash entries
               result = "Invalid msalruntime win-x64 length pin", result))
+
+          yield case "short-length-pin" (lazy (
+              let entries =
+                  [ entry "msalruntime" "win-x64" 4095 hash
+                    entry "msalruntime_arm64" "win-arm64" 4096 hash ]
+              let result = manifestError "short-length" "0.20.7" hash entries
+              result = "Invalid msalruntime win-x64 length pin", result))
+
+          yield case "duplicate-pin-key" (lazy (
+              let invalidRoot = Path.Combine(scratch.Value, "dependency-duplicate-pins")
+              let invalidPins = Path.Combine(invalidRoot, ".harness", "msal-pins.json")
+              Directory.CreateDirectory(Path.GetDirectoryName invalidPins) |> ignore
+              File.WriteAllText(
+                  invalidPins,
+                  sprintf """{"version":"0.20.7","version":"0.20.7","packageSha256":"%s","entries":[%s]}""" hash (String.concat "," validEntries))
+              let directory = Path.Combine(scratch.Value, "dependency-content", "duplicate-pins")
+              Directory.CreateDirectory directory |> ignore
+              let result =
+                  try
+                      DependencyGuard.binaryFindings invalidRoot directory |> ignore
+                      "accepted"
+                  with ex -> ex.Message
+              result <> "accepted", result))
 
           yield case "utf16" (lazy (
               let directory =

@@ -699,6 +699,56 @@ public sealed class MsalRuntimeBrokerTests
     }
 
     [Test, Timeout(10_000)]
+    public async Task PeerDisposeDoesNotShutdownWhileOtherBrokerHasActiveOperation(CancellationToken ct)
+    {
+        var abi = new FakeMsalRuntimeAbi();
+        var provisionerA = new FakeMsalRuntimeProvisioner();
+        var provisionerB = new FakeMsalRuntimeProvisioner();
+        var clock = new FakeTimeProvider();
+        abi.Script(StartKind.DiscoverAccounts).Hold = true;
+        var pendingAdded = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        abi.PendingAdded = () => pendingAdded.TrySetResult();
+        using var brokerA = NewBroker(abi, provisionerA, clock);
+        using var brokerB = NewBroker(abi, provisionerB, clock);
+        await Assert.That((await brokerA.GetAvailabilityAsync(ct)).Kind).IsEqualTo(M365AvailabilityKind.Ready);
+        await Assert.That((await brokerB.GetAvailabilityAsync(ct)).Kind).IsEqualTo(M365AvailabilityKind.Ready);
+        Task<M365BrokerResult<IReadOnlyList<M365BrokerAccount>>> running = brokerA.ListAccountsAsync(ct).AsTask();
+        await pendingAdded.Task.WaitAsync(ct);
+
+        brokerB.Dispose();
+
+        await Assert.That(abi.ShutdownCalls).IsEqualTo(0);
+        abi.CompletePending(StartKind.DiscoverAccounts);
+        M365BrokerResult<IReadOnlyList<M365BrokerAccount>> result = await running.WaitAsync(ct);
+        await Assert.That(result.Failure).IsNull();
+        brokerA.Dispose();
+        await Assert.That(abi.ShutdownCalls).IsEqualTo(0);
+        abi.AssertNoCallbackViolations();
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task PeerDisposeDoesNotShutdownAfterOtherBrokerObservedCallback(CancellationToken ct)
+    {
+        var abi = new FakeMsalRuntimeAbi();
+        var provisionerA = new FakeMsalRuntimeProvisioner();
+        var provisionerB = new FakeMsalRuntimeProvisioner();
+        var clock = new FakeTimeProvider();
+        using var brokerA = NewBroker(abi, provisionerA, clock);
+        using var brokerB = NewBroker(abi, provisionerB, clock);
+        await Assert.That((await brokerA.GetAvailabilityAsync(ct)).Kind).IsEqualTo(M365AvailabilityKind.Ready);
+        await Assert.That((await brokerB.GetAvailabilityAsync(ct)).Kind).IsEqualTo(M365AvailabilityKind.Ready);
+        M365BrokerResult<IReadOnlyList<M365BrokerAccount>> listed = await brokerA.ListAccountsAsync(ct);
+        await Assert.That(listed.Failure).IsNull();
+
+        brokerB.Dispose();
+
+        await Assert.That(abi.ShutdownCalls).IsEqualTo(0);
+        brokerA.Dispose();
+        await Assert.That(abi.ShutdownCalls).IsEqualTo(0);
+        abi.AssertNoCallbackViolations();
+    }
+
+    [Test, Timeout(10_000)]
     public async Task KeepStartErrorCookieNeverShutsDownEvenAfterLateCallback(CancellationToken ct)
     {
         var abi = new FakeMsalRuntimeAbi();

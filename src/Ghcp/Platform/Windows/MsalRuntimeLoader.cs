@@ -10,6 +10,7 @@ internal sealed class MsalRuntimeLoader : IDisposable
 {
     private const uint FileReadAttributes = 0x00000080;
     private const uint GenericRead = 0x80000000;
+    private const uint DeleteAccess = 0x00010000;
     private const uint ShareRead = 0x00000001;
     private const uint ShareWrite = 0x00000002;
     private const uint ShareDelete = 0x00000004;
@@ -60,17 +61,25 @@ internal sealed class MsalRuntimeLoader : IDisposable
         string.Equals(name, "msalruntime", StringComparison.OrdinalIgnoreCase)
         || string.Equals(name, "msalruntime.dll", StringComparison.OrdinalIgnoreCase);
 
-    internal MsalRuntimeModule Load(string absolutePath, string version, MsalRuntimePins.Entry pin)
+    internal MsalRuntimeModule Load(
+        string absolutePath, string version, MsalRuntimePins.Entry pin, bool removeRejected = false)
     {
         ObjectDisposedException.ThrowIf(disposed, this);
         string fullPath = Path.GetFullPath(absolutePath);
-        using NativeFile opened = OpenHeld(fullPath, deleteShare: false);
-        VerifyHash(opened.FileHandle, pin);
-        AuthenticodeVerifier.Outcome verified = VerifyHandle(fullPath, opened.FileHandle, load: true);
-        if (!verified.Passed)
+        using NativeFile opened = OpenHeld(fullPath, deleteShare: removeRejected);
+        try
         {
-            throw new MsalRuntimeImageRejectedException(
-                "MSALRuntime signature verification failed: " + verified.Cause);
+            VerifyHash(opened.FileHandle, pin);
+            AuthenticodeVerifier.Outcome verified = VerifyHandle(fullPath, opened.FileHandle, load: true);
+            if (!verified.Passed)
+            {
+                throw new MsalRuntimeImageRejectedException(
+                    "MSALRuntime signature verification failed: " + verified.Cause);
+            }
+        }
+        catch (MsalRuntimeImageRejectedException ex) when (removeRejected)
+        {
+            throw new MsalRuntimeImageRejectedException(ex.Message, RemoveVerifiedHandle(opened, fullPath));
         }
 
         nint module = abi.LoadLibraryExW(
@@ -95,57 +104,57 @@ internal sealed class MsalRuntimeLoader : IDisposable
     }
 
     /// <summary>Walks and holds the protected directory chain, opens one handle, hashes and verifies it.</summary>
-    internal AuthenticodeVerifier.Outcome VerifyFile(string absolutePath, MsalRuntimePins.Entry pin, bool load)
+    internal AuthenticodeVerifier.Outcome VerifyFile(
+        string absolutePath, MsalRuntimePins.Entry pin, bool load, bool removeRejected = false)
     {
         ObjectDisposedException.ThrowIf(disposed, this);
         string fullPath = Path.GetFullPath(absolutePath);
-        using NativeFile opened = OpenHeld(fullPath, deleteShare: false);
-        VerifyHash(opened.FileHandle, pin);
-        AuthenticodeVerifier.Outcome verified = VerifyHandle(fullPath, opened.FileHandle, load);
-        if (!verified.Passed)
+        using NativeFile opened = OpenHeld(fullPath, deleteShare: removeRejected);
+        try
         {
-            throw new MsalRuntimeImageRejectedException("signature verification failed: " + verified.Cause);
-        }
+            VerifyHash(opened.FileHandle, pin);
+            AuthenticodeVerifier.Outcome verified = VerifyHandle(fullPath, opened.FileHandle, load);
+            if (!verified.Passed)
+            {
+                throw new MsalRuntimeImageRejectedException("signature verification failed: " + verified.Cause);
+            }
 
-        return verified;
+            return verified;
+        }
+        catch (MsalRuntimeImageRejectedException ex) when (removeRejected)
+        {
+            throw new MsalRuntimeImageRejectedException(ex.Message, RemoveVerifiedHandle(opened, fullPath));
+        }
     }
 
-    /// <summary>Removes a file only after its protected directory chain and final path are verified.</summary>
-    internal bool RemoveVerifiedFile(string absolutePath, out string? error)
+    /// <summary>
+    /// Marks the exact verified file object for deletion by reopening the path and comparing its identity
+    /// with the held verified handle, so a replacement at the same path is never deleted by an older rejection.
+    /// </summary>
+    private bool RemoveVerifiedHandle(NativeFile verified, string fullPath)
     {
-        error = null;
-        ObjectDisposedException.ThrowIf(disposed, this);
-        string fullPath = Path.GetFullPath(absolutePath);
-        using NativeFile opened = OpenHeld(fullPath, deleteShare: true);
-        try
+        nint handle = abi.CreateFileW(
+            fullPath, DeleteAccess, ShareRead | ShareWrite | ShareDelete, 0, OpenExisting, FlagOpenReparsePoint, 0);
+        if (IsInvalidHandle(handle))
         {
-            File.Delete(fullPath);
-            return true;
-        }
-        catch (IOException ex)
-        {
-            error = ex.Message;
-        }
-        catch (UnauthorizedAccessException ex)
-        {
-            error = ex.Message;
+            return false;
         }
 
         try
         {
-            File.Move(fullPath, fullPath + ".bad-" + Guid.NewGuid().ToString("N"), overwrite: false);
-            return true;
-        }
-        catch (IOException ex)
-        {
-            error = ex.Message;
-        }
-        catch (UnauthorizedAccessException ex)
-        {
-            error = ex.Message;
-        }
+            if (!abi.GetFileInformationByHandle(handle, out MsalRuntimeAbi.ByHandleFileInfo current)
+                || current.VolumeSerialNumber != verified.Information.VolumeSerialNumber
+                || current.FileIndex != verified.Information.FileIndex)
+            {
+                return false;
+            }
 
-        return false;
+            return abi.SetFileDisposition(handle, delete: true);
+        }
+        finally
+        {
+            abi.CloseHandle(handle);
+        }
     }
 
     private NativeFile OpenHeld(string fullPath, bool deleteShare)

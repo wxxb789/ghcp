@@ -45,7 +45,7 @@ module NativeInteropFetch =
 
     let readPins root =
         let path = Path.Combine(root, ".harness", "msal-pins.json")
-        use document = JsonDocument.Parse(File.ReadAllText path)
+        use document = JsonDocument.Parse(File.ReadAllText path, JsonDocumentOptions(AllowDuplicateProperties = false))
         let manifest = document.RootElement
         let version = manifest.GetProperty("version").GetString()
         let packageSha256 = manifest.GetProperty("packageSha256").GetString()
@@ -67,7 +67,7 @@ module NativeInteropFetch =
             for pin in entries do
                 if String.IsNullOrWhiteSpace pin.ZipPath then
                     failwithf "Invalid msalruntime %s zipPath pin" pin.Rid
-                if pin.Length <= 0 then
+                if pin.Length < 4096 then
                     failwithf "Invalid msalruntime %s length pin" pin.Rid
                 if not (isLowerSha256 pin.FileHash) then
                     failwithf "Invalid msalruntime %s fileSha256 pin" pin.Rid
@@ -141,9 +141,10 @@ module NativeInteropFetch =
                     let bytes = System.GC.AllocateUninitializedArray<byte>(pin.Length)
                     input.ReadExactly bytes
                     if input.ReadByte() <> -1 then failwithf "%s inflated length mismatch" pin.Rid
+                    if bytes.Length < 4096 then failwithf "%s image length mismatch" pin.Rid
                     let prefix = System.GC.AllocateUninitializedArray<byte>(4096)
                     Array.Copy(bytes, 0, prefix, 0, 4096)
-                    if bytes.Length < 4096 || hash bytes <> pin.FileHash
+                    if hash bytes <> pin.FileHash
                        || hash prefix <> pin.PrefixHash
                        || unsignedHash bytes 0 <> Some pin.UnsignedHash then
                         failwithf "%s image pin mismatch" pin.Rid

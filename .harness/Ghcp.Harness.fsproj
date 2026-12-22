@@ -87,6 +87,7 @@
     <Compile Include="SelfTestTrx.fs" />
     <Compile Include="SelfTest.fs" />
     <Compile Include="Gate.fs" />
+    <Compile Include="CliUsage.fs" />
     <Compile Include="Cli.fs" />
   </ItemGroup>
 

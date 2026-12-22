@@ -74,4 +74,5 @@
 #load "SelfTestTrx.fs"
 #load "SelfTest.fs"
 #load "Gate.fs"
+#load "CliUsage.fs"
 #load "Cli.fs"

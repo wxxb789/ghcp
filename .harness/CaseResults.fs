@@ -28,15 +28,22 @@ module CaseResults =
             raise (InvalidDataException(sprintf "%s has an unsupported self-test schema" path))
 
         let names = HashSet<string>(StringComparer.Ordinal)
+        let passingNames = HashSet<string>(StringComparer.Ordinal)
         for item in data.GetProperty("cases").EnumerateArray() do
             let name = item.GetProperty("name").GetString()
             let passed = item.GetProperty("passed").GetBoolean()
+            let notRun =
+                match item.TryGetProperty("notRun") with
+                | true, value -> value.GetBoolean()
+                | _ -> false
             if String.IsNullOrWhiteSpace name || not (names.Add name) then
                 raise (InvalidDataException(sprintf "%s has an empty or duplicate case name" path))
-            if not passed then
+            if not passed && not notRun then
                 raise (InvalidDataException(sprintf "%s reports failed case %s" path name))
+            if passed && not notRun then
+                passingNames.Add name |> ignore
 
         for item in expected.EnumerateArray() do
             let name = item.GetString()
-            if not (names.Contains name) then
+            if not (passingNames.Contains name) then
                 raise (InvalidDataException(sprintf "%s has no passing case %s" path name))

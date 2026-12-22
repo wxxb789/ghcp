@@ -31,6 +31,7 @@ internal sealed class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
     private long lastFailureTimestamp;
     private bool installing;
     private volatile bool disposed;
+    private int lifetimeDisposed;
     private Task<M365BrokerResult<M365BackendInstallState>>? installFlight;
 
     internal MsalRuntimeProvisioner(
@@ -126,8 +127,8 @@ internal sealed class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
 
         try
         {
-            VerifyExisting(finalPath);
-            MsalRuntimeModule loaded = Load(finalPath);
+            VerifyExisting(finalPath, removeRejected: true);
+            MsalRuntimeModule loaded = Load(finalPath, removeRejected: true);
             lock (sync)
             {
                 module = loaded;
@@ -138,14 +139,8 @@ internal sealed class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            string cause = ex.Message;
-            if (ex is MsalRuntimeImageRejectedException)
-            {
-                RemoveCorruptFile(finalPath);
-            }
-
-            SetFailure(cause);
-            return M365BrokerResults.Fail<MsalRuntimeModule>(M365FailureClass.Unavailable, cause);
+            SetFailure(ex.Message);
+            return M365BrokerResults.Fail<MsalRuntimeModule>(M365FailureClass.Unavailable, ex.Message);
         }
     }
 
@@ -175,15 +170,15 @@ internal sealed class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
             }
         }
 
-        return WaitFlightAsync(flight, owner);
+        return WaitFlightAsync(flight, owner, cancellationToken);
     }
 
     private async ValueTask<M365BrokerResult<M365BackendInstallState>> WaitFlightAsync(
-        Task<M365BrokerResult<M365BackendInstallState>> flight, bool owner)
+        Task<M365BrokerResult<M365BackendInstallState>> flight, bool owner, CancellationToken cancellationToken)
     {
         try
         {
-            return await flight;
+            return owner ? await flight : await flight.WaitAsync(cancellationToken);
         }
         finally
         {
@@ -229,8 +224,8 @@ internal sealed class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
                 {
                     try
                     {
-                        VerifyExisting(finalPath);
-                        MsalRuntimeModule existing = Load(finalPath);
+                        VerifyExisting(finalPath, removeRejected: true);
+                        MsalRuntimeModule existing = Load(finalPath, removeRejected: true);
                         lock (sync)
                         {
                             module = existing;
@@ -242,14 +237,14 @@ internal sealed class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
                     }
                     catch (Exception ex) when (ex is not OperationCanceledException)
                     {
-                        if (ex is not MsalRuntimeImageRejectedException)
+                        if (ex is not MsalRuntimeImageRejectedException rejected)
                         {
                             SetFailure(ex.Message);
                             return M365BrokerResults.Fail<M365BackendInstallState>(
                                 M365FailureClass.Unavailable, ex.Message);
                         }
 
-                        if (!RemoveCorruptFile(finalPath))
+                        if (!rejected.Removed)
                         {
                             string locked = $"corrupt native file cannot be removed: {finalPath}";
                             SetFailure(locked);
@@ -359,15 +354,15 @@ internal sealed class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
         }
     }
 
-    private void VerifyExisting(string path)
+    private void VerifyExisting(string path, bool removeRejected = false)
     {
         if (loaderFactory is not null)
         {
-            VerifyFile(path, load: true);
+            VerifyFile(path, load: true, removeRejected);
         }
     }
 
-    private AuthenticodeVerifier.Outcome VerifyFile(string path, bool load)
+    private AuthenticodeVerifier.Outcome VerifyFile(string path, bool load, bool removeRejected = false)
     {
         MsalRuntimeLoader loader;
         lock (sync)
@@ -377,7 +372,7 @@ internal sealed class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
             loader = ownedLoader;
         }
 
-        return loader.VerifyFile(path, pin, load);
+        return loader.VerifyFile(path, pin, load, removeRejected);
     }
 
     private async ValueTask VerifyExistingFinalAsync(string path, CancellationToken cancellationToken)
@@ -399,19 +394,25 @@ internal sealed class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
         }
     }
 
-    private MsalRuntimeModule Load(string path)
+    private MsalRuntimeModule Load(string path, bool removeRejected = false)
     {
+        MsalRuntimeLoader? loader = null;
         lock (sync)
         {
             ObjectDisposedException.ThrowIf(disposed, this);
-            if (loaderFactory is { } factory)
+            if (loaderFactory is null)
             {
-                return factory(path, pin);
+                ownedLoader ??= new MsalRuntimeLoader(abi, fullVerifier: verifier, revocation: revocation);
+                loader = ownedLoader;
             }
-
-            ownedLoader ??= new MsalRuntimeLoader(abi, fullVerifier: verifier, revocation: revocation);
-            return ownedLoader.Load(path, MsalRuntimePins.Version, pin);
         }
+
+        if (loaderFactory is { } factory)
+        {
+            return factory(path, pin);
+        }
+
+        return loader!.Load(path, MsalRuntimePins.Version, pin, removeRejected);
     }
 
     private string? EnsureDirectories()
@@ -518,27 +519,11 @@ internal sealed class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
         }
     }
 
-    private bool RemoveCorruptFile(string path)
+    private void DisposeLifetime()
     {
-        try
+        if (Interlocked.Exchange(ref lifetimeDisposed, 1) == 0)
         {
-            MsalRuntimeLoader loader;
-            lock (sync)
-            {
-                if (disposed)
-                {
-                    return false;
-                }
-
-                ownedLoader ??= new MsalRuntimeLoader(abi, fullVerifier: verifier, revocation: revocation);
-                loader = ownedLoader;
-            }
-
-            return loader.RemoveVerifiedFile(path, out _);
-        }
-        catch (Exception)
-        {
-            return false;
+            lifetime.Dispose();
         }
     }
 
@@ -585,7 +570,16 @@ internal sealed class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
 
         if (flight is null || flight.IsCompleted)
         {
-            lifetime.Dispose();
+            DisposeLifetime();
+        }
+        else
+        {
+            _ = flight.ContinueWith(
+                static (_, state) => ((MsalRuntimeProvisioner)state!).DisposeLifetime(),
+                this,
+                CancellationToken.None,
+                TaskContinuationOptions.ExecuteSynchronously,
+                TaskScheduler.Default);
         }
     }
 }

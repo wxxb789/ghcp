@@ -20,14 +20,18 @@ module DependencyRules =
         let rec walk values =
             match values with
             | first :: (second :: third :: _ as tail) ->
-                (ParsedText.equals(first, RuleTable.microsoft, StringComparison.OrdinalIgnoreCase)
-                 && ParsedText.equals(second, RuleTable.identity, StringComparison.OrdinalIgnoreCase)
-                 && (not clientOnly
-                     || ParsedText.startsWith(third, RuleTable.client, StringComparison.OrdinalIgnoreCase)))
-                || walk tail
-            | _ -> false
+                let hit =
+                    ParsedText.equals(first, RuleTable.microsoft, StringComparison.OrdinalIgnoreCase)
+                    && ParsedText.equals(second, RuleTable.identity, StringComparison.OrdinalIgnoreCase)
+                    && (not clientOnly
+                        || ParsedText.startsWith(third, RuleTable.client, StringComparison.OrdinalIgnoreCase))
+                if hit then 1 + walk tail else walk tail
+            | _ -> 0
 
         walk segments
+
+    let private containsProhibitedSegments clientOnly (segments: ParsedText list) =
+        hasProhibitedSegments clientOnly segments > 0
 
     let rec private nameSegments (node: SyntaxNode) tail =
         match node with
@@ -52,7 +56,7 @@ module DependencyRules =
 
     let rec private referencesProhibitedNamespace (model: SemanticModel) (node: SyntaxNode) =
         let info = model.GetSymbolInfo(node)
-        let isProhibited symbol = hasProhibitedSegments true (symbolNamespaceSegments symbol)
+        let isProhibited symbol = containsProhibitedSegments true (symbolNamespaceSegments symbol)
 
         if isProhibited info.Symbol || (info.CandidateSymbols |> Seq.exists isProhibited) then
             true
@@ -96,32 +100,30 @@ module DependencyRules =
                 | _ -> false
             | _ -> false
 
-    let private referencesPackageConstant (model: SemanticModel) (node: SyntaxNode) =
-        node.DescendantNodesAndSelf()
-        |> Seq.exists (fun child ->
-            match child with
-            | :? IdentifierNameSyntax as identifier ->
-                match model.GetSymbolInfo(identifier).Symbol with
-                | :? IFieldSymbol as field ->
-                    packageLiteralFields.Contains field.Name
-                    && not (isNull field.ContainingType)
-                    && String.Equals(
-                        field.ContainingType.ToDisplayString(),
-                        "Ghcp.Platform.Windows.MsalRuntimePins",
-                        StringComparison.Ordinal)
-                | _ -> false
-            | _ -> false)
+    let private packageConstantField (model: SemanticModel) (node: SyntaxNode) =
+        match node with
+        | :? IdentifierNameSyntax ->
+            match model.GetSymbolInfo(node).Symbol with
+            | :? IFieldSymbol as field
+                when packageLiteralFields.Contains field.Name
+                     && not (isNull field.ContainingType)
+                     && String.Equals(
+                         field.ContainingType.ToDisplayString(),
+                         "Ghcp.Platform.Windows.MsalRuntimePins",
+                         StringComparison.Ordinal) -> Some field
+            | _ -> None
+        | _ -> None
 
     let private hasProhibitedPath item =
         // Project paths can use either separator regardless of the scanner's OS.
         ParsedText.tokens(item, RuleTable.forwardSlash)
         |> List.exists (fun segment ->
             ParsedText.tokens(segment, RuleTable.backslash)
-            |> List.exists (textSegments >> hasProhibitedSegments false))
+            |> List.exists (textSegments >> containsProhibitedSegments false))
 
     let private hasProhibitedNamespace (compilation: Compilation) =
         let rec contains (ns: INamespaceSymbol) =
-            hasProhibitedSegments true (symbolNamespaceSegments ns)
+            containsProhibitedSegments true (symbolNamespaceSegments ns)
             || (ns.GetNamespaceMembers() |> Seq.exists contains)
 
         // Include every referenced assembly, even a reference with only an extern alias. The
@@ -137,7 +139,7 @@ module DependencyRules =
             findings.Add { Rule = RuleId; Path = source.File.RelativePath; Line = line; Message = message }
 
         let checkReference (node: SyntaxNode) name kind =
-            if hasProhibitedSegments true (nameSegments name []) || (checkBoundReferences && referencesProhibitedNamespace model name) then
+            if containsProhibitedSegments true (nameSegments name []) || (checkBoundReferences && referencesProhibitedNamespace model name) then
                 report (RuleLocation.lineOfNode node) (sprintf "prohibited Microsoft.Identity.Client* %s" kind)
 
         for node in root.DescendantNodes() do
@@ -145,7 +147,7 @@ module DependencyRules =
             | :? UsingDirectiveSyntax as directive when not (isNull directive.Name) ->
                 checkReference directive directive.Name "using directive"
             | :? BaseNamespaceDeclarationSyntax as declaration ->
-                if checkBoundReferences && hasProhibitedSegments true (symbolNamespaceSegments (model.GetDeclaredSymbol declaration)) then
+                if checkBoundReferences && containsProhibitedSegments true (symbolNamespaceSegments (model.GetDeclaredSymbol declaration)) then
                     report (RuleLocation.lineOfNode declaration) "prohibited Microsoft.Identity.Client* namespace"
             | :? NameSyntax
             | :? MemberAccessExpressionSyntax
@@ -164,7 +166,7 @@ module DependencyRules =
             if RuleOperations.isStringToken token then
                 let segments = textSegments (ParsedText.ofSyntaxValueText token)
 
-                if hasProhibitedSegments true segments && not (isAllowlistedPackageLiteral source.File.RelativePath token) then
+                if containsProhibitedSegments true segments && not (isAllowlistedPackageLiteral source.File.RelativePath token) then
                     report (RuleLocation.lineOfToken token) "prohibited Microsoft.Identity.Client* literal"
 
         // A concatenation or constant interpolation can spell a package name without any single
@@ -174,11 +176,25 @@ module DependencyRules =
             | :? ExpressionSyntax as expression when not (expression :? LiteralExpressionSyntax) ->
                 let value = model.GetConstantValue expression
                 match value with
-                | value when value.HasValue && value.Value :? string && not (referencesPackageConstant model expression) ->
+                | value when value.HasValue && (value.Value :? string) ->
                     let constant = value.Value :?> string
                     let literal = SymbolDisplay.FormatLiteral(constant, true)
                     let token = SyntaxFactory.ParseToken literal
-                    if hasProhibitedSegments true (textSegments (ParsedText.ofSyntaxValueText token)) then
+                    let segments = textSegments (ParsedText.ofSyntaxValueText token)
+                    let mutable allowedCount = 0
+                    for child in expression.DescendantNodesAndSelf() do
+                        match packageConstantField model child with
+                        | Some field ->
+                            match field.ConstantValue with
+                            | :? string as text ->
+                                let fieldLiteral = SymbolDisplay.FormatLiteral(text, true)
+                                let fieldToken = SyntaxFactory.ParseToken fieldLiteral
+                                allowedCount <-
+                                    allowedCount
+                                    + hasProhibitedSegments true (textSegments (ParsedText.ofSyntaxValueText fieldToken))
+                            | _ -> ()
+                        | None -> ()
+                    if hasProhibitedSegments true segments > allowedCount then
                         report (RuleLocation.lineOfNode expression) "prohibited Microsoft.Identity.Client* literal"
                 | _ -> ()
             | _ -> ()
@@ -260,7 +276,7 @@ module DependencyRules =
                     for property in element.EnumerateObject() do
                         let segments = textSegments (ParsedText.ofJsonString property)
 
-                        if hasProhibitedSegments false segments then
+                        if containsProhibitedSegments false segments then
                             findings.Add
                                 { Rule = RuleId
                                   Path = file.RelativePath

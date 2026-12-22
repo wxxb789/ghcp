@@ -184,6 +184,42 @@ public sealed class MsalRuntimeInstallPolicyTests
     }
 
     [Test, RunOn(OS.Windows), Timeout(10_000)]
+    public async Task AcquireDoesNotDeleteReplacementFileFromOlderRejection(CancellationToken ct)
+    {
+        await using var fixture = new InstallFixture();
+        await fixture.StartAsync(ct);
+        string? replacedOld = null;
+        using MsalRuntimeProvisioner provisioner = fixture.Create((path, _, _, _) =>
+        {
+            if (Path.GetFileName(path) == "msalruntime.dll")
+            {
+                string directory = Path.GetDirectoryName(path)!;
+                string backup = Path.Combine(directory, "old-" + Guid.NewGuid().ToString("N"));
+                string replacement = Path.Combine(directory, ".replacement");
+                File.WriteAllBytes(replacement, SyntheticMsalPackage.DefaultImage());
+                File.Move(path, backup);
+                File.Move(replacement, path);
+                replacedOld = backup;
+                return new AuthenticodeVerifier.Outcome(false, false, "policy refused test signature");
+            }
+
+            return new AuthenticodeVerifier.Outcome(true, false, null);
+        });
+        WindowsTestDirectory.CreateProtectedTree(
+            fixture.Directory,
+            Path.GetRelativePath(fixture.Directory, Path.GetDirectoryName(provisioner.FinalPath)!));
+        await File.WriteAllBytesAsync(provisioner.FinalPath, SyntheticMsalPackage.DefaultImage(), ct);
+
+        M365BrokerResult<MsalRuntimeModule> result = await provisioner.AcquireModuleAsync(ct);
+
+        await Assert.That(result.Failure?.Class).IsEqualTo(M365FailureClass.Unavailable);
+        await Assert.That(File.Exists(provisioner.FinalPath)).IsTrue();
+        await Assert.That(replacedOld is not null && File.Exists(replacedOld)).IsTrue();
+        await Assert.That((await File.ReadAllBytesAsync(provisioner.FinalPath, ct))
+            .SequenceEqual(SyntheticMsalPackage.DefaultImage())).IsTrue();
+    }
+
+    [Test, RunOn(OS.Windows), Timeout(10_000)]
     [Arguments("path")]
     [Arguments("acl")]
     [Arguments("load")]

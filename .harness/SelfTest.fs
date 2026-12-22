@@ -32,48 +32,6 @@ module SelfTest =
             "0 findings"
         else
             String.Join(", ", rules |> List.distinct)
-    /// LocGuard only needs line counts, so its size fixtures are generated instead of committed.
-    let private createLocFixtures () : string =
-        let tree = Path.Combine(Path.GetTempPath(), "ghcp-selftest-" + Guid.NewGuid().ToString("N"))
-        let write (relative: string) (lines: int) (prefix: string) =
-            let path = Path.Combine(tree, relative)
-            Directory.CreateDirectory(Repo.parentDirectory path) |> ignore
-            File.WriteAllText(path, String.init lines (fun index -> sprintf "// %s line %04d\n" prefix (index + 1)))
-        let ratchet (relative: string) (entries: string list) =
-            let path = Path.Combine(tree, relative)
-            Directory.CreateDirectory(Repo.parentDirectory path) |> ignore
-            File.WriteAllText(path, String.concat "" entries)
-        write "pass/src/Big.cs" 1000 "loc-guard fixture big"
-        write "pass/src/Ratcheted.cs" 840 "loc-guard fixture ratcheted"
-        write "pass/src/Small.cs" 5 "loc-guard fixture small"
-        ratchet "pass/.harness/loc-ratchet.txt" [ "src/Big.cs\t1000\n"; "src/Ratcheted.cs\t850\n" ]
-        write "fail-cap/src/Cap.cs" 1001 "loc-guard fixture cap"
-        write "fail-ratchet/src/Grow.cs" 821 "loc-guard fixture grow"
-        ratchet "fail-ratchet/.harness/loc-ratchet.txt" [ "src/Grow.cs\t820\n" ]
-        tree
-    let private kindName (kind: DeclarationKind) : string =
-        match kind with
-        | Class -> "class"
-        | Struct -> "struct"
-        | Interface -> "interface"
-        | Enum -> "enum"
-        | Record -> "record"
-        | RecordClass -> "record-class"
-        | RecordStruct -> "record-struct"
-        | Delegate -> "delegate"
-    /// `namespace <name>` plus one `Name<TAB>kind<TAB>top|nested<TAB>partial|plain` line per declaration.
-    let private describe (declarations: FileDeclarations) : string list =
-        [ yield "namespace " + defaultArg declarations.Namespace "-"
-          for declaration in declarations.Declarations do
-              yield
-                  String.Join(
-                      "\t",
-                      [ declaration.Name
-                        kindName declaration.Kind
-                        (if declaration.IsNested then "nested" else "top")
-                        (if declaration.IsPartial then "partial" else "plain") ]
-                  ) ]
-
     let private scannerCases (root: string) : (string * Lazy<bool * string>) list =
         [ ("scanner.fixtures", lazy (
               let directory = fixtureRoot root "scanner" ""
@@ -163,7 +121,11 @@ module SelfTest =
                 let downloadFailure = HarnessCompile.refPackDownloadFailure [ "Microsoft.NETCore.App.Ref" ]
                 let downloadVerdict =
                     match downloadFailure with
-                    | Some detail -> detail.Contains("downloaded a targeting pack", StringComparison.Ordinal)
+                    | Some detail ->
+                      String.Equals(
+                          detail,
+                          "the restore downloaded a targeting pack (Microsoft.NETCore.App.Ref)",
+                          StringComparison.Ordinal)
                     | None -> false
                 downloadVerdict && HarnessCompile.refPackDownloadFailure [] = None, sprintf "fixture download -> %A" downloadFailure)
             "harness-compile.manifest-drift", lazy (
@@ -238,7 +200,7 @@ module SelfTest =
 
         let p50Line (outcome: BenchCompare.CompareOutcome) =
             outcome.Lines
-            |> List.tryFind (fun line -> line.StartsWith("p50:", StringComparison.Ordinal))
+            |> List.tryFind (fun line -> line.Contains("p50:", StringComparison.Ordinal))
             |> Option.defaultValue ""
 
         let rows = lazy (
@@ -637,32 +599,6 @@ module SelfTest =
                   finally
                       directory.Delete(true)) ]
 
-    let private trackedDependencyCases (locTree: Lazy<string>) =
-        let deleted = "msalruntime-deleted.dll"
-        let staged =
-            [ "msalruntime.dll", true
-              deleted, true
-              "microsoft.identity.client.nativeinterop.0.20.7.nupkg", true
-              "MsalRuntimeNative.cs", false
-              "msalruntime-notes.md", false ]
-        let untracked = "msalruntime-untracked.dll"
-        let flagged = lazy (
-            let tracked = Path.Combine(locTree.Value, "dependency-tracked")
-            Directory.CreateDirectory tracked |> ignore
-            runGit tracked [ "init"; "-q"; "-b"; "main" ] |> ignore
-            for filename, _ in staged do
-                File.WriteAllBytes(Path.Combine(tracked, filename), [| 0uy |])
-            runGit tracked [ "add"; "-A" ] |> ignore
-            File.Delete(Path.Combine(tracked, deleted))
-            File.WriteAllBytes(Path.Combine(tracked, untracked), [| 0uy |])
-            GuardRegistry.scan tracked "dependency-guard"
-            |> List.filter (fun finding -> finding.Rule = "DEPEND.tracked-native")
-            |> List.map (fun finding -> finding.Path))
-        [ for filename, expected in (untracked, false) :: staged do
-              yield "dependency-guard.tracked." + filename, [], lazy (
-                  let found = flagged.Value
-                  List.contains filename found = expected, String.concat ", " found) ]
-
     let private verdictCases root =
         let totals name lines expected =
             name, lazy (
@@ -687,7 +623,7 @@ module SelfTest =
 
     let private runCases root splitList (filter: string option) (filterPrefix: string option) includeProductProcesses priorScrapeScan =
         configureCatalog ()
-        let locTree = lazy (createLocFixtures ())
+        let locTree = lazy (LocGuard.createSelfTestFixtures ())
         let evidenceCases = SelfTestEvidence.cases root
         let withoutRules cases = cases |> List.map (fun (name, check) -> name, [], check)
         let bannedCases, cleanBannedFixture = SelfTestBanned.cases root
@@ -700,7 +636,7 @@ module SelfTest =
                 [ yield! primaryCases root locTree evidenceCases |> List.chunkBySize 16 |> List.map (fun cases -> false, cases)
                   yield false, binaryCases root @ withoutRules (verdictCases root @ scannerCases root @ SelfTestTrust.lexerCases ()
                       @ harnessCompileCases root @ benchCases root @ egressReportCases root)
-                  yield true, trackedDependencyCases locTree @ NativeInteropGuardCases.cases root locTree
+                  yield true, SelfTestEvidence.trackedDependencyCases locTree @ NativeInteropGuardCases.cases root locTree
                   yield false, withoutRules SelfTestBench.cases
                   yield false, withoutRules (SelfTestDeprecated.cases initTempGitTree root)
                   yield false, withoutRules (SelfTestTrx.cases () |> List.map (fun (name, passed, detail) -> name, lazy (passed, detail)))
@@ -748,7 +684,7 @@ module SelfTest =
                                 match filter, filterPrefix with
                                 | Some value, None -> String.Equals(value, name, StringComparison.Ordinal)
                                 | None, Some value ->
-                                    IO.Enumeration.FileSystemName.MatchesSimpleExpression((value + "*").AsSpan(), name.AsSpan(), ignoreCase = true)
+                                    name.StartsWith(value, StringComparison.OrdinalIgnoreCase)
                                 | _ -> true
                             if selected then
                                 yield index, item

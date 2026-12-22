@@ -142,6 +142,8 @@ internal abstract class MsalRuntimeAbi
         throw Unsupported();
     }
 
+    internal virtual bool SetFileDisposition(nint handle, bool delete) => throw Unsupported();
+
     internal virtual unsafe uint GetFinalPathNameByHandleW(nint handle, char* buffer, uint size, uint flags) =>
         throw Unsupported();
 

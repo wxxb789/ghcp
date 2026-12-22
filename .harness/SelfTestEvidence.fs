@@ -22,10 +22,55 @@ module SelfTestEvidence =
                 if file.IsReadOnly then file.IsReadOnly <- false
             directory.Delete(true)
 
+    /// Git's repository-local environment overrides; fixture repos must never inherit the caller's.
+    let cleanGitEnvironment : (string * string option) list =
+        [ "GIT_ALTERNATE_OBJECT_DIRECTORIES"
+          "GIT_CONFIG"
+          "GIT_CONFIG_PARAMETERS"
+          "GIT_CONFIG_COUNT"
+          "GIT_OBJECT_DIRECTORY"
+          "GIT_DIR"
+          "GIT_WORK_TREE"
+          "GIT_IMPLICIT_WORK_TREE"
+          "GIT_GRAFT_FILE"
+          "GIT_INDEX_FILE"
+          "GIT_NO_REPLACE_OBJECTS"
+          "GIT_REPLACE_REF_BASE"
+          "GIT_PREFIX"
+          "GIT_SHALLOW_FILE"
+          "GIT_COMMON_DIR" ]
+        |> List.map (fun name -> name, None)
+
     let private git root args =
-        let result = Proc.runCaptureIn root "git" args
+        let result = Proc.runCapture root cleanGitEnvironment (Some(TimeSpan.FromSeconds 30.0)) "git" args
         if result.ExitCode <> 0 then failwith result.Stderr
         result.Stdout.Trim()
+
+    let trackedDependencyCases (locTree: Lazy<string>) =
+        let deleted = "msalruntime-deleted.dll"
+        let staged =
+            [ "msalruntime.dll", true
+              deleted, true
+              "microsoft.identity.client.nativeinterop.0.20.7.nupkg", true
+              "MsalRuntimeNative.cs", false
+              "msalruntime-notes.md", false ]
+        let untracked = "msalruntime-untracked.dll"
+        let flagged = lazy (
+            let tracked = Path.Combine(locTree.Value, "dependency-tracked")
+            Directory.CreateDirectory tracked |> ignore
+            git tracked [ "init"; "-q"; "-b"; "main" ] |> ignore
+            for filename, _ in staged do
+                File.WriteAllBytes(Path.Combine(tracked, filename), [| 0uy |])
+            git tracked [ "add"; "-A" ] |> ignore
+            File.Delete(Path.Combine(tracked, deleted))
+            File.WriteAllBytes(Path.Combine(tracked, untracked), [| 0uy |])
+            GuardRegistry.scan tracked "dependency-guard"
+            |> List.filter (fun finding -> finding.Rule = "DEPEND.tracked-native")
+            |> List.map (fun finding -> finding.Path))
+        [ for filename, expected in (untracked, false) :: staged do
+              yield "dependency-guard.tracked." + filename, [], lazy (
+                  let found = flagged.Value
+                  List.contains filename found = expected, String.concat ", " found) ]
 
     let private init root =
         git root [ "init"; "-q"; "-b"; "main" ] |> ignore

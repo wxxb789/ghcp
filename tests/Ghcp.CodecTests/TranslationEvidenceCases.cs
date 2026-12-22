@@ -52,10 +52,13 @@ internal static class TranslationEvidenceCases
         foreach (JsonElement item in report.GetProperty(smoke ? "checks" : "cases").EnumerateArray())
         {
             string name = ReadName(item.GetProperty("name"));
+            bool notRun = !smoke
+                && item.TryGetProperty("notRun", out JsonElement notRunElement)
+                && notRunElement.GetBoolean();
             string? status = smoke
                 ? item.GetProperty("status").GetString()
-                : item.GetProperty("passed").GetBoolean() ? "pass" : "fail";
-            if (status is not ("pass" or "fail") || !results.TryAdd(name, status))
+                : notRun ? "not-run" : item.GetProperty("passed").GetBoolean() ? "pass" : "fail";
+            if (status is not ("pass" or "fail" or "not-run") || !results.TryAdd(name, status))
             {
                 throw new InvalidDataException($"Duplicate case or invalid status for {name} in {path}.");
             }

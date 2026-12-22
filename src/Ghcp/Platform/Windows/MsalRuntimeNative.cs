@@ -166,6 +166,12 @@ internal sealed partial class MsalRuntimeNative : MsalRuntimeAbi
         return result;
     }
 
+    internal override bool SetFileDisposition(nint handle, bool delete)
+    {
+        byte value = delete ? (byte)1 : (byte)0;
+        return NativeSetFileInformationByHandle(handle, 4, ref value, 1) != 0;
+    }
+
     internal override unsafe uint GetFinalPathNameByHandleW(nint handle, char* buffer, uint size, uint flags) =>
         NativeGetFinalPathNameByHandleW(handle, buffer, size, flags);
 
@@ -312,6 +318,10 @@ internal sealed partial class MsalRuntimeNative : MsalRuntimeAbi
 
     [LibraryImport("kernel32.dll", EntryPoint = "GetFileInformationByHandle", SetLastError = true)]
     private static partial int NativeGetFileInformationByHandle(nint handle, out NativeByHandleFileInformation information);
+
+    [LibraryImport("kernel32.dll", EntryPoint = "SetFileInformationByHandle", SetLastError = true)]
+    private static partial int NativeSetFileInformationByHandle(
+        nint handle, int fileInformationClass, ref byte info, uint bufferSize);
 
     [LibraryImport("kernel32.dll", EntryPoint = "GetFinalPathNameByHandleW", SetLastError = true)]
     private static unsafe partial uint NativeGetFinalPathNameByHandleW(nint handle, char* buffer, uint size, uint flags);
