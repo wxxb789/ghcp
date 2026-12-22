@@ -1,29 +1,30 @@
-commit: 8ad474f6bd19a820d32279a607e3d96782e649f7
+commit: ce365341dd0c65bb4e0c111ddc77fc641194f926
 command: dotnet test tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release -p:RestoreLockedMode=true --no-restore -- --treenode-filter "/*/Ghcp.HostTests/UpstreamRecoveryRouteTests/LongServerCooldown*" --output detailed --show-test-results all --progress off
-restored: src/Ghcp/Features/UpstreamDispatch/UpstreamDispatcher.cs:503
-Running tests from Q:\.tools\.temp\ghcp-rr-g0012-39khqdf7\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+restored: src/Ghcp/Features/UpstreamDispatch/UpstreamDispatcher.cs:509
+
+Running tests from Q:\repos\ghcp-wt\g0012\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
 Shutting down gracefully...
 Shutting down gracefully...
-passed LongServerCooldownIsKeptAndRemainingCooldownRoundsUp(429) (700ms)
-  from Q:\.tools\.temp\ghcp-rr-g0012-39khqdf7\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed LongServerCooldownIsKeptAndRemainingCooldownRoundsUp(429) (527ms)
+  from Q:\repos\ghcp-wt\g0012\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
   Standard output
     Shutting down gracefully...
     
   Error output
-passed LongServerCooldownIsKeptAndRemainingCooldownRoundsUp(529) (693ms)
-  from Q:\.tools\.temp\ghcp-rr-g0012-39khqdf7\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed LongServerCooldownIsKeptAndRemainingCooldownRoundsUp(529) (522ms)
+  from Q:\repos\ghcp-wt\g0012\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
   Standard output
     Shutting down gracefully...
     
   Error output
-Q:\.tools\.temp\ghcp-rr-g0012-39khqdf7\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) passed [+2/x0/?0] (1s 688ms)
+Q:\repos\ghcp-wt\g0012\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) passed [+2/x0/?0] (1s 191ms)
 
   In process file artifacts produced:
-    - Q:\.tools\.temp\ghcp-rr-g0012-39khqdf7\w0\TestResults\Ghcp.HostTests-windows-net11.0-report.html
+    - Q:\repos\ghcp-wt\g0012\TestResults\Ghcp.HostTests-windows-net11.0-report.html
 
 Test run summary: Passed!
   total: 2
   failed: 0
   succeeded: 2
   skipped: 0
-  duration: 2s 264ms
+  duration: 1s 585ms

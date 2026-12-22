@@ -1,57 +1,58 @@
-commit: 47d7cdf5cd6a5f197502f1f123bb20e5e7126cfd
+commit: ce365341dd0c65bb4e0c111ddc77fc641194f926
 command: dotnet test tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release -p:RestoreLockedMode=true --no-restore -- --treenode-filter "/*/Ghcp.HostTests/UpstreamRecoveryRouteTests/CapacityKeepsValidHeaderAndReplacesInvalidHeader*" --output detailed --show-test-results all --progress off
-restored: src/Ghcp/Features/UpstreamDispatch/UpstreamDispatcher.cs:362
-Running tests from Q:\.tools\.temp\ghcp-rr-g0012-ysagnst3\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+restored: src/Ghcp/Features/UpstreamDispatch/UpstreamDispatcher.cs:371
+
+Running tests from Q:\repos\ghcp-wt\g0012\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
 Shutting down gracefully...
 Shutting down gracefully...
 Shutting down gracefully...
 Shutting down gracefully...
 Shutting down gracefully...
 Shutting down gracefully...
-passed CapacityKeepsValidHeaderAndReplacesInvalidHeader(529, null, 1) (776ms)
-  from Q:\.tools\.temp\ghcp-rr-g0012-ysagnst3\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed CapacityKeepsValidHeaderAndReplacesInvalidHeader(529, 2·5, 2·5) (578ms)
+  from Q:\repos\ghcp-wt\g0012\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
   Standard output
     Shutting down gracefully...
     
   Error output
-passed CapacityKeepsValidHeaderAndReplacesInvalidHeader(429, 7, 7) (776ms)
-  from Q:\.tools\.temp\ghcp-rr-g0012-ysagnst3\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed CapacityKeepsValidHeaderAndReplacesInvalidHeader(429, soon, 1) (577ms)
+  from Q:\repos\ghcp-wt\g0012\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
   Standard output
     Shutting down gracefully...
     
   Error output
-passed CapacityKeepsValidHeaderAndReplacesInvalidHeader(429, soon, 1) (776ms)
-  from Q:\.tools\.temp\ghcp-rr-g0012-ysagnst3\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed CapacityKeepsValidHeaderAndReplacesInvalidHeader(529, -1, 1) (577ms)
+  from Q:\repos\ghcp-wt\g0012\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
   Standard output
     Shutting down gracefully...
     
   Error output
-passed CapacityKeepsValidHeaderAndReplacesInvalidHeader(529, Fri, 18 Dec 2026 00:00:10 GMT, Fri, 18 Dec 2026 00:00:10 GMT) (778ms)
-  from Q:\.tools\.temp\ghcp-rr-g0012-ysagnst3\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed CapacityKeepsValidHeaderAndReplacesInvalidHeader(429, 7, 7) (577ms)
+  from Q:\repos\ghcp-wt\g0012\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
   Standard output
     Shutting down gracefully...
     
   Error output
-passed CapacityKeepsValidHeaderAndReplacesInvalidHeader(529, -1, 1) (773ms)
-  from Q:\.tools\.temp\ghcp-rr-g0012-ysagnst3\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed CapacityKeepsValidHeaderAndReplacesInvalidHeader(529, null, 1) (577ms)
+  from Q:\repos\ghcp-wt\g0012\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
   Standard output
     Shutting down gracefully...
     
   Error output
-passed CapacityKeepsValidHeaderAndReplacesInvalidHeader(529, 2·5, 2·5) (779ms)
-  from Q:\.tools\.temp\ghcp-rr-g0012-ysagnst3\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed CapacityKeepsValidHeaderAndReplacesInvalidHeader(529, Fri, 18 Dec 2026 00:00:10 GMT, Fri, 18 Dec 2026 00:00:10 GMT) (578ms)
+  from Q:\repos\ghcp-wt\g0012\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
   Standard output
     Shutting down gracefully...
     
   Error output
-Q:\.tools\.temp\ghcp-rr-g0012-ysagnst3\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) passed [+6/x0/?0] (1s 703ms)
+Q:\repos\ghcp-wt\g0012\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) passed [+6/x0/?0] (1s 264ms)
 
   In process file artifacts produced:
-    - Q:\.tools\.temp\ghcp-rr-g0012-ysagnst3\w0\TestResults\Ghcp.HostTests-windows-net11.0-report.html
+    - Q:\repos\ghcp-wt\g0012\TestResults\Ghcp.HostTests-windows-net11.0-report.html
 
 Test run summary: Passed!
   total: 6
   failed: 0
   succeeded: 6
   skipped: 0
-  duration: 2s 989ms
+  duration: 1s 712ms
