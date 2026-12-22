@@ -1,5 +1,5 @@
-p50: before 821.45 us, after 930.85 us, delta +109.40 us, threshold 82.15 us, before 95% CI [815.00, 827.05], after 95% CI [927.40, 934.60]: regression
-p99: before 29723.07 us, after -15983.99 us, delta -45707.06 us, threshold 2972.31 us, before 95% CI [28350.38, 30993.77], after 95% CI [-16743.71, -15282.33]: no regression
-p50 ratio: floor-limited (floor 945.60 us; no baseline overhead in the input)
+p50: before 550.85 us, after 553.55 us, delta +2.70 us, threshold 55.08 us, before 95% CI [543.95, 557.95], after 95% CI [549.10, 558.05]: no regression
+p99: before 981.84 us, after 6104.20 us, delta +5122.37 us, threshold 98.18 us, before 95% CI [252.50, 1665.47], after 95% CI [5413.38, 7074.63]: regression
+p50 ratio: n/a (no baseline overhead in the input)
 gc: - (not recorded in both inputs)
-compare: regression
+compare: no regression

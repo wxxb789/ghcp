@@ -1,36 +1,145 @@
-commit: b144904b73edb984d428c7240b0b479a4c36492d
-command: dotnet test tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release -p:RestoreLockedMode=true --no-restore -- --treenode-filter "/*/Ghcp.HostTests/ClientAbortPropagationTests/AbortBeforeHeaders*" --output detailed --show-test-results all --progress off
+commit: 8f3b0e12f44a442d36f79ec0b6a7c4331d55228a
+command: dotnet test tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release -p:RestoreLockedMode=true --no-restore -- --treenode-filter "/*/Ghcp.HostTests/ClientAbortPropagationTests/*" --output detailed --show-test-results all --progress off
 restored: src/Ghcp/Features/GenerativePipeline/GenerativePipelineRunner.cs:92
-Running tests from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+Running tests from Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w1\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
 Shutting down gracefully...
 Shutting down gracefully...
 Shutting down gracefully...
-passed AbortBeforeHeadersCancelsUpstreamWithoutWritingAnError(/v1/messages) (838ms)
-  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+passed DisconnectDuringBodyReadAbortsWithoutErrorResponse(/v1/responses/resp_bad, aborted) (920ms)
+  from Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w1\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
   Standard output
     Shutting down gracefully...
     
   Error output
-passed AbortBeforeHeadersCancelsUpstreamWithoutWritingAnError(/usage) (837ms)
-  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+passed DisconnectDuringBodyReadAbortsWithoutErrorResponse(/usage, aborted) (914ms)
+  from Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w1\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
   Standard output
     Shutting down gracefully...
     
   Error output
-passed AbortBeforeHeadersCancelsUpstreamWithoutWritingAnError(/v1/chat/completions) (837ms)
-  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed DisconnectDuringBodyReadAbortsWithoutErrorResponse(/usage, io) (904ms)
+  from Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w1\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
   Standard output
     Shutting down gracefully...
     
   Error output
-Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) passed [+3/x0/?0] (1s 691ms)
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+passed DisconnectDuringBodyReadAbortsWithoutErrorResponse(/models, io) (922ms)
+  from Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w1\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+warn: Ghcp.Features.UpstreamDispatch.UpstreamDispatcher[1845716414]
+      Upstream overloaded (529); retrying POST /chat/completions in 1s (attempt 1/1)
+Shutting down gracefully...
+passed DisconnectDuringBodyReadAbortsWithoutErrorResponse(/v1/responses/resp_bad, io) (908ms)
+  from Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w1\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed DisconnectDuringBodyReadAbortsWithoutErrorResponse(/models, aborted) (896ms)
+  from Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w1\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed DisconnectDuringBodyReadAbortsWithoutErrorResponse(/v1/chat/completions, io) (958ms)
+  from Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w1\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed DisconnectDuringBodyReadAbortsWithoutErrorResponse(/v1/chat/completions, aborted) (725ms)
+  from Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w1\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed AbortBeforeHeadersCancelsUpstreamWithoutWritingAnError(/usage) (896ms)
+  from Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w1\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed AbortBeforeHeadersCancelsUpstreamWithoutWritingAnError(/v1/messages) (893ms)
+  from Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w1\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed AbortBeforeHeadersCancelsUpstreamWithoutWritingAnError(/v1/chat/completions) (902ms)
+  from Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w1\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed TranslatedMessagesAbortDuringFallbackCancelsItAndFreesSlot(True) (911ms)
+  from Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w1\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed TranslatedMessagesAbortDuringFallbackCancelsItAndFreesSlot(False) (915ms)
+  from Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w1\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed AbortDuringFallbackCancelsItAndFreesSlot (997ms)
+  from Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w1\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed AbortWhileQueuedRemovesWaiterAndDoesNotSendItLater (956ms)
+  from Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w1\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed DisconnectAfterFirstFrameReleasesSlotWithoutErrorLog(/v1/messages) (995ms)
+  from Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w1\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed AbortDuringBackoffPreventsRetryAndFallback (969ms)
+  from Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w1\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    warn: Ghcp.Features.UpstreamDispatch.UpstreamDispatcher[1845716414]
+          Upstream overloaded (529); retrying POST /chat/completions in 1s (attempt 1/1)
+    Shutting down gracefully...
+    
+  Error output
+passed DisconnectAfterFirstFrameReleasesSlotWithoutErrorLog(/v1/chat/completions) (1s 030ms)
+  from Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w1\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w1\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) passed [+18/x0/?0] (2s 125ms)
 
   In process file artifacts produced:
-    - Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\TestResults\Ghcp.HostTests-windows-net11.0-report.html
+    - Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w1\TestResults\Ghcp.HostTests-windows-net11.0-report.html
 
 Test run summary: Passed!
-  total: 3
+  total: 18
   failed: 0
-  succeeded: 3
+  succeeded: 18
   skipped: 0
-  duration: 2s 339ms
+  duration: 3s 370ms

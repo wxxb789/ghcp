@@ -1,27 +1,27 @@
-commit: b144904b73edb984d428c7240b0b479a4c36492d
+commit: 8f3b0e12f44a442d36f79ec0b6a7c4331d55228a
 command: dotnet test tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release -p:RestoreLockedMode=true --no-restore -- --treenode-filter "/*/Ghcp.HostTests/UpstreamRecoveryRouteTests/RefusalAndCapacitySpendTheSameRetry*" --output detailed --show-test-results all --progress off
-mutation: src/Ghcp/Features/UpstreamDispatch/UpstreamDispatcher.cs:212
+mutation: src/Ghcp/Features/UpstreamDispatch/UpstreamDispatcher.cs:223
 -                     RecordRetry(recovery);
 +                     recovery.AddEffect("recovery.retry");
-Running tests from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+Running tests from Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w1\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
 warn: Ghcp.Features.UpstreamDispatch.UpstreamDispatcher[1845716414]
       Upstream rate limited (429); retrying POST /chat/completions in 0ms (attempt 1/1)
 Shutting down gracefully...
-failed RefusalAndCapacitySpendTheSameRetry (1s 026ms)
+failed RefusalAndCapacitySpendTheSameRetry (909ms)
   [Test Failure] AssertionException: Expected to be 429, because {"id":"chatcmpl-mock-s1","object":"chat.completion","created":1765939200,"model":"gpt-4.1","system_fingerprint":"fp_mock_0001","choices":[{"index":0,"message":{"role":"assistant","content":"The walking skeleton proves the AOT binary serves a byte-identical chat completion through the forward-raw tier against the deterministic mock upstream."},"finish_reason":"stop","logprobs":null}],"usage":{"prompt_tokens":64,"completion_tokens":32,"total_tokens":96}}
 but found 200
 
 at Assert.That((int)response.StatusCode).IsEqualTo(status).Because("{"id":"chatcmpl-mock-s1","object":"chat.completion","created":1765939200,"model":"gpt-4.1","system_fingerprint":"fp_mock_0001","choices":[{"index":0,"message":{"role":"assistant","content":"The walking skeleton proves the AOT binary serves a byte-identical chat completion through the forward-raw tier against the deterministic mock upstream."},"finish_reason":"stop","logprobs":null}],"usage":{"prompt_tokens":64,"completion_tokens":32,"total_tokens":96}}
 ")
-  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  from Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w1\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
   TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be 429, because {"id":"chatcmpl-mock-s1","object":"chat.completion","created":1765939200,"model":"gpt-4.1","system_fingerprint":"fp_mock_0001","choices":[{"index":0,"message":{"role":"assistant","content":"The walking skeleton proves the AOT binary serves a byte-identical chat completion through the forward-raw tier against the deterministic mock upstream."},"finish_reason":"stop","logprobs":null}],"usage":{"prompt_tokens":64,"completion_tokens":32,"total_tokens":96}}
   but found 200
   
   at Assert.That((int)response.StatusCode).IsEqualTo(status).Because("{"id":"chatcmpl-mock-s1","object":"chat.completion","created":1765939200,"model":"gpt-4.1","system_fingerprint":"fp_mock_0001","choices":[{"index":0,"message":{"role":"assistant","content":"The walking skeleton proves the AOT binary serves a byte-identical chat completion through the forward-raw tier against the deterministic mock upstream."},"finish_reason":"stop","logprobs":null}],"usage":{"prompt_tokens":64,"completion_tokens":32,"total_tokens":96}}
   ")
-    at Ghcp.HostTests.RecoveryRouteProbe.ErrorAsync(HttpResponseMessage response, Int32 status, String type, String message, CancellationToken ct, Boolean anthropic, String retryAfter) in Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\RecoveryRouteProbe.cs:136
-    at Ghcp.HostTests.UpstreamRecoveryRouteTests.RefusalAndCapacitySpendTheSameRetry(CancellationToken ct) in Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\UpstreamRecoveryRouteTests.cs:319
-    at Ghcp.HostTests.UpstreamRecoveryRouteTests.RefusalAndCapacitySpendTheSameRetry(CancellationToken ct) in Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\UpstreamRecoveryRouteTests.cs:321
+    at Ghcp.HostTests.RecoveryRouteProbe.ErrorAsync(HttpResponseMessage response, Int32 status, String type, String message, CancellationToken ct, Boolean anthropic, String retryAfter) in Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w1\tests\Ghcp.HostTests\RecoveryRouteProbe.cs:176
+    at Ghcp.HostTests.UpstreamRecoveryRouteTests.RefusalAndCapacitySpendTheSameRetry(CancellationToken ct) in Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w1\tests\Ghcp.HostTests\UpstreamRecoveryRouteTests.cs:319
+    at Ghcp.HostTests.UpstreamRecoveryRouteTests.RefusalAndCapacitySpendTheSameRetry(CancellationToken ct) in Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w1\tests\Ghcp.HostTests\UpstreamRecoveryRouteTests.cs:321
        --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
   Standard output
     warn: Ghcp.Features.UpstreamDispatch.UpstreamDispatcher[1845716414]
@@ -29,16 +29,16 @@ at Assert.That((int)response.StatusCode).IsEqualTo(status).Because("{"id":"chatc
     Shutting down gracefully...
     
   Error output
-Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) failed with 1 error(s) [+0/x1/?0] (2s 032ms)
+Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w1\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) failed with 1 error(s) [+0/x1/?0] (1s 778ms)
 Exit code: 2
 
   In process file artifacts produced:
-    - Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\TestResults\Ghcp.HostTests-windows-net11.0-report.html
+    - Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w1\TestResults\Ghcp.HostTests-windows-net11.0-report.html
 
 Test run summary: Failed!
   total: 1
   failed: 1
   succeeded: 0
   skipped: 0
-  duration: 3s 046ms
+  duration: 2s 562ms
 Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes

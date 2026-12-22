@@ -1,29 +1,29 @@
-commit: b144904b73edb984d428c7240b0b479a4c36492d
+commit: 8f3b0e12f44a442d36f79ec0b6a7c4331d55228a
 command: dotnet test tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release -p:RestoreLockedMode=true --no-restore -- --treenode-filter "/*/Ghcp.HostTests/UpstreamRecoveryRouteTests/LongServerCooldown*" --output detailed --show-test-results all --progress off
-restored: src/Ghcp/Features/UpstreamDispatch/UpstreamDispatcher.cs:301
-Running tests from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w2\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+restored: src/Ghcp/Features/UpstreamDispatch/UpstreamDispatcher.cs:314
+Running tests from Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
 Shutting down gracefully...
 Shutting down gracefully...
-passed LongServerCooldownIsKeptAndRemainingCooldownRoundsUp(529) (918ms)
-  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w2\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed LongServerCooldownIsKeptAndRemainingCooldownRoundsUp(429) (754ms)
+  from Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
   Standard output
     Shutting down gracefully...
     
   Error output
-passed LongServerCooldownIsKeptAndRemainingCooldownRoundsUp(429) (923ms)
-  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w2\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed LongServerCooldownIsKeptAndRemainingCooldownRoundsUp(529) (748ms)
+  from Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
   Standard output
     Shutting down gracefully...
     
   Error output
-Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w2\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) passed [+2/x0/?0] (1s 903ms)
+Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) passed [+2/x0/?0] (1s 680ms)
 
   In process file artifacts produced:
-    - Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w2\TestResults\Ghcp.HostTests-windows-net11.0-report.html
+    - Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w0\TestResults\Ghcp.HostTests-windows-net11.0-report.html
 
 Test run summary: Passed!
   total: 2
   failed: 0
   succeeded: 2
   skipped: 0
-  duration: 3s 066ms
+  duration: 2s 387ms

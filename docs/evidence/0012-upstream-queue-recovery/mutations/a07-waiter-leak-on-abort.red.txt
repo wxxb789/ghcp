@@ -1,93 +1,93 @@
-commit: b144904b73edb984d428c7240b0b479a4c36492d
+commit: 8f3b0e12f44a442d36f79ec0b6a7c4331d55228a
 command: dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release -p:RestoreLockedMode=true --no-restore -- --treenode-filter "/*/Ghcp.CodecTests/UpstreamAdmissionQueueTests/*" --output detailed --show-test-results all --progress off
-mutation: src/Ghcp/Features/UpstreamAdmission/UpstreamAdmissionQueue.cs:277
+mutation: src/Ghcp/Features/UpstreamAdmission/UpstreamAdmissionQueue.cs:314
 -         Remove(waiter);
 +         waiter.Registration.Unregister();
-Running tests from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed CooldownBeyondBudgetRejectsImmediatelyWithRemainingDelay(Model, 529, The selected upstream model is temporarily overloaded·) (58ms)
-  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed FallbackIsRejectedForCooldownBothOnArrivalAndWhileQueued(False) (76ms)
-  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed FullDepthOfCooledWaitersStillAllowsAnEligibleFreeSlot (52ms)
-  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed EleventhRequestQueuesAndWaitersAreGrantedFifo (83ms)
-  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed QueueFullHasNoRetryAfterAndDoesNotReplaceOlderWaiters (3ms)
-  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed AQueuedRecoveryDeadlineWakesWithoutReleasingTheActiveSlot (58ms)
-  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed InstallingAShorterCooldownCannotShortenTheExistingWindow(Model) (53ms)
-  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed CanceledCallerCannotTakeAnAvailableSlot (67ms)
-  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+Running tests from Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w0\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestLocalCooldownDoesNotBecomeShared(Request, X) (1ms)
+  from Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w0\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed EleventhRequestQueuesAndWaitersAreGrantedFifo (71ms)
+  from Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w0\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RecoveryDeadlineEqualToCooldownWinsAtWake (59ms)
+  from Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w0\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed CooldownBeyondBudgetRejectsImmediatelyWithRemainingDelay(Model, 529, The selected upstream model is temporarily overloaded·) (55ms)
+  from Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w0\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed AccountCooldownTakesPrecedenceOverTheModelOffer (44ms)
+  from Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w0\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed FallbackIsRejectedForCooldownBothOnArrivalAndWhileQueued(False) (61ms)
+  from Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w0\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed InstallingCooldownBeforeReleaseBlocksAWaiterAlreadyQueuedForTheModel (44ms)
+  from Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w0\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestLocalCooldownDoesNotBecomeShared(Model, null) (1ms)
+  from Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w0\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed CooldownBeyondBudgetRejectsImmediatelyWithRemainingDelay(Account, 429, The upstream account is temporarily rate limited·) (54ms)
+  from Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w0\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed AQueuedRecoveryDeadlineWakesWithoutReleasingTheActiveSlot (55ms)
+  from Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w0\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RepeatedReleaseDoesNotGrantAnotherLease (49ms)
+  from Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w0\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed CanceledCallerCannotTakeAnAvailableSlot (60ms)
+  from Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w0\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed FallbackIsRejectedForCooldownBothOnArrivalAndWhileQueued(True) (61ms)
+  from Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w0\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed FullDepthOfCooledWaitersStillAllowsAnEligibleFreeSlot (2ms)
+  from Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w0\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed QueueFullHasNoRetryAfterAndDoesNotReplaceOlderWaiters (2ms)
+  from Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w0\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed LargeConcurrencyStillGrantsAndReportsTheExactLimit(9007199254740991) (1ms)
+  from Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w0\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed LargeConcurrencyStillGrantsAndReportsTheExactLimit(2147483648) (1ms)
+  from Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w0\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed InstallingAShorterCooldownCannotShortenTheExistingWindow(Account) (44ms)
+  from Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w0\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ModelCooldownSkipsAnOlderWaiterUntilTheDeadline (13ms)
+  from Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w0\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed InstallingAShorterCooldownCannotShortenTheExistingWindow(Model) (44ms)
+  from Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w0\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ExistingModelCooldownOffersFallbackRatherThanWaiting (74ms)
+  from Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w0\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed OfferedSourceDoesNotRetroactivelyOfferWhenCooldownStartsAfterEnqueue (44ms)
+  from Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w0\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed AccountCooldownBlocksTheEntireTargetUntilTheExactDeadline (8ms)
+  from Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w0\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ASecondCooledRequestAtFullDepthGetsQueueFullEvenWithAFreeSlot (14ms)
+  from Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w0\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+failed AbortingAQueuedWaiterFreesDepthAndPreservesItsSuccessor (91ms)
+  [Test Failure] InvalidOperationException: TaskT_TransitionToFinal_AlreadyCompleted
+  from Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w0\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] InvalidOperationException: TaskT_TransitionToFinal_AlreadyCompleted
+    at System.Threading.Tasks.TaskCompletionSource`1.SetException(Exception exception)
+    at Ghcp.Features.UpstreamAdmission.UpstreamAdmissionQueue.Dispose() in Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w0\src\Ghcp\Features\UpstreamAdmission\UpstreamAdmissionQueue.cs:214
+    at Ghcp.CodecTests.UpstreamAdmissionQueueTests.AbortingAQueuedWaiterFreesDepthAndPreservesItsSuccessor(CancellationToken ct) in Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w0\tests\Ghcp.CodecTests\UpstreamAdmissionQueueTests.cs:189
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed OneTimerMovesToTheNextCooldownWhenItsEarliestWaiterCancels (8ms)
+  [Test Failure] InvalidOperationException: TaskT_TransitionToFinal_AlreadyCompleted
+  from Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w0\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] InvalidOperationException: TaskT_TransitionToFinal_AlreadyCompleted
+    at System.Threading.Tasks.TaskCompletionSource`1.SetException(Exception exception)
+    at Ghcp.Features.UpstreamAdmission.UpstreamAdmissionQueue.Dispose() in Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w0\src\Ghcp\Features\UpstreamAdmission\UpstreamAdmissionQueue.cs:214
+    at Ghcp.CodecTests.UpstreamAdmissionQueueTests.OneTimerMovesToTheNextCooldownWhenItsEarliestWaiterCancels(CancellationToken ct) in Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w0\tests\Ghcp.CodecTests\UpstreamAdmissionQueueTests.cs:443
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed CancellationBetweenEnqueueAndRegistrationRemovesTheWaiter (92ms)
+  [Test Failure] InvalidOperationException: TaskT_TransitionToFinal_AlreadyCompleted
+  from Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w0\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] InvalidOperationException: TaskT_TransitionToFinal_AlreadyCompleted
+    at System.Threading.Tasks.TaskCompletionSource`1.SetException(Exception exception)
+    at Ghcp.Features.UpstreamAdmission.UpstreamAdmissionQueue.Dispose() in Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w0\src\Ghcp\Features\UpstreamAdmission\UpstreamAdmissionQueue.cs:214
+    at Ghcp.CodecTests.UpstreamAdmissionQueueTests.CancellationBetweenEnqueueAndRegistrationRemovesTheWaiter(CancellationToken ct) in Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w0\tests\Ghcp.CodecTests\UpstreamAdmissionQueueTests.cs:209
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
 passed MaximumCooldownCannotOverflowIntoImmediateAdmission (3ms)
-  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed FallbackIsRejectedForCooldownBothOnArrivalAndWhileQueued(True) (0ms)
-  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed ASecondCooledRequestAtFullDepthGetsQueueFullEvenWithAFreeSlot (11ms)
-  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed RequestLocalCooldownDoesNotBecomeShared(Model, null) (0ms)
-  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed OfferedSourceDoesNotRetroactivelyOfferWhenCooldownStartsAfterEnqueue (53ms)
-  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed ExistingModelCooldownOffersFallbackRatherThanWaiting (95ms)
-  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed RequestLocalCooldownDoesNotBecomeShared(Request, X) (2ms)
-  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed AccountCooldownTakesPrecedenceOverTheModelOffer (53ms)
-  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed CooldownBeyondBudgetRejectsImmediatelyWithRemainingDelay(Account, 429, The upstream account is temporarily rate limited·) (59ms)
-  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed AccountCooldownBlocksTheEntireTargetUntilTheExactDeadline (2ms)
-  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed LargeConcurrencyStillGrantsAndReportsTheExactLimit(9007199254740991) (0ms)
-  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed ModelCooldownSkipsAnOlderWaiterUntilTheDeadline (15ms)
-  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed LargeConcurrencyStillGrantsAndReportsTheExactLimit(2147483648) (4ms)
-  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed RepeatedReleaseDoesNotGrantAnotherLease (59ms)
-  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed RecoveryDeadlineEqualToCooldownWinsAtWake (74ms)
-  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed InstallingAShorterCooldownCannotShortenTheExistingWindow(Account) (53ms)
-  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed InstallingCooldownBeforeReleaseBlocksAWaiterAlreadyQueuedForTheModel (52ms)
-  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-failed OneTimerMovesToTheNextCooldownWhenItsEarliestWaiterCancels (13ms)
-  [Test Failure] InvalidOperationException: TaskT_TransitionToFinal_AlreadyCompleted
-  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] InvalidOperationException: TaskT_TransitionToFinal_AlreadyCompleted
-    at System.Threading.Tasks.TaskCompletionSource`1.SetException(Exception exception)
-    at Ghcp.Features.UpstreamAdmission.UpstreamAdmissionQueue.Dispose() in Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w1\src\Ghcp\Features\UpstreamAdmission\UpstreamAdmissionQueue.cs:177
-    at Ghcp.CodecTests.UpstreamAdmissionQueueTests.OneTimerMovesToTheNextCooldownWhenItsEarliestWaiterCancels(CancellationToken ct) in Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w1\tests\Ghcp.CodecTests\UpstreamAdmissionQueueTests.cs:443
-       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
-failed CancellationBetweenEnqueueAndRegistrationRemovesTheWaiter (117ms)
-  [Test Failure] InvalidOperationException: TaskT_TransitionToFinal_AlreadyCompleted
-  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] InvalidOperationException: TaskT_TransitionToFinal_AlreadyCompleted
-    at System.Threading.Tasks.TaskCompletionSource`1.SetException(Exception exception)
-    at Ghcp.Features.UpstreamAdmission.UpstreamAdmissionQueue.Dispose() in Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w1\src\Ghcp\Features\UpstreamAdmission\UpstreamAdmissionQueue.cs:177
-    at Ghcp.CodecTests.UpstreamAdmissionQueueTests.CancellationBetweenEnqueueAndRegistrationRemovesTheWaiter(CancellationToken ct) in Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w1\tests\Ghcp.CodecTests\UpstreamAdmissionQueueTests.cs:209
-       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
-failed AbortingAQueuedWaiterFreesDepthAndPreservesItsSuccessor (116ms)
-  [Test Failure] InvalidOperationException: TaskT_TransitionToFinal_AlreadyCompleted
-  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] InvalidOperationException: TaskT_TransitionToFinal_AlreadyCompleted
-    at System.Threading.Tasks.TaskCompletionSource`1.SetException(Exception exception)
-    at Ghcp.Features.UpstreamAdmission.UpstreamAdmissionQueue.Dispose() in Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w1\src\Ghcp\Features\UpstreamAdmission\UpstreamAdmissionQueue.cs:177
-    at Ghcp.CodecTests.UpstreamAdmissionQueueTests.AbortingAQueuedWaiterFreesDepthAndPreservesItsSuccessor(CancellationToken ct) in Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w1\tests\Ghcp.CodecTests\UpstreamAdmissionQueueTests.cs:189
-       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
-Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) failed with 3 error(s) [+25/x3/?0] (1s 391ms)
+  from Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w0\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w0\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) failed with 3 error(s) [+25/x3/?0] (1s 774ms)
 Exit code: 2
 
   In process file artifacts produced:
-    - Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w1\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
+    - Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w0\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
 
 Test run summary: Failed!
   total: 28
   failed: 3
   succeeded: 25
   skipped: 0
-  duration: 2s 110ms
+  duration: 2s 905ms
 Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes

@@ -1,112 +1,257 @@
-commit: b144904b73edb984d428c7240b0b479a4c36492d
+commit: 8f3b0e12f44a442d36f79ec0b6a7c4331d55228a
 command: dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release -p:RestoreLockedMode=true --no-restore -- --treenode-filter "/*/Ghcp.CodecTests/UpstreamAdmissionQueueTests/*" --output detailed --show-test-results all --progress off
-mutation: src/Ghcp/Features/UpstreamAdmission/UpstreamAdmissionQueue.cs:218
+mutation: src/Ghcp/Features/UpstreamAdmission/UpstreamAdmissionQueue.cs:255
 -             else if (_active < _concurrency && cooldown is null)
 +             else if (_active < _concurrency)
-Running tests from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed RecoveryDeadlineEqualToCooldownWinsAtWake (101ms)
-  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed AccountCooldownBlocksTheEntireTargetUntilTheExactDeadline (7ms)
-  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed QueueFullHasNoRetryAfterAndDoesNotReplaceOlderWaiters (4ms)
-  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed CanceledCallerCannotTakeAnAvailableSlot (95ms)
-  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed CooldownBeyondBudgetRejectsImmediatelyWithRemainingDelay(Model, 529, The selected upstream model is temporarily overloaded·) (85ms)
-  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed CooldownBeyondBudgetRejectsImmediatelyWithRemainingDelay(Account, 429, The upstream account is temporarily rate limited·) (85ms)
-  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed RequestLocalCooldownDoesNotBecomeShared(Request, X) (76ms)
-  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed AccountCooldownTakesPrecedenceOverTheModelOffer (76ms)
-  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed RepeatedReleaseDoesNotGrantAnotherLease (82ms)
-  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed AbortingAQueuedWaiterFreesDepthAndPreservesItsSuccessor (38ms)
-  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed FallbackIsRejectedForCooldownBothOnArrivalAndWhileQueued(True) (98ms)
-  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed RequestLocalCooldownDoesNotBecomeShared(Model, null) (77ms)
-  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed FallbackIsRejectedForCooldownBothOnArrivalAndWhileQueued(False) (99ms)
-  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed MaximumCooldownCannotOverflowIntoImmediateAdmission (1ms)
-  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed CancellationBetweenEnqueueAndRegistrationRemovesTheWaiter (1ms)
-  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed LargeConcurrencyStillGrantsAndReportsTheExactLimit(2147483648) (0ms)
-  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed EleventhRequestQueuesAndWaitersAreGrantedFifo (116ms)
-  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed OneTimerMovesToTheNextCooldownWhenItsEarliestWaiterCancels (7ms)
-  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed ExistingModelCooldownOffersFallbackRatherThanWaiting (115ms)
-  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed LargeConcurrencyStillGrantsAndReportsTheExactLimit(9007199254740991) (2ms)
-  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed AQueuedRecoveryDeadlineWakesWithoutReleasingTheActiveSlot (86ms)
-  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-failed InstallingCooldownBeforeReleaseBlocksAWaiterAlreadyQueuedForTheModel (132ms)
-  [Test Failure] AssertionException: Expected to be false
-but found True
-
-at Assert.That(sameModel.IsCompleted).IsFalse()
-  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be false
-  but found True
-  
-  at Assert.That(sameModel.IsCompleted).IsFalse()
-    at Ghcp.CodecTests.UpstreamAdmissionQueueTests.InstallingCooldownBeforeReleaseBlocksAWaiterAlreadyQueuedForTheModel(CancellationToken ct) in Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w1\tests\Ghcp.CodecTests\UpstreamAdmissionQueueTests.cs:256
-       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
-failed InstallingAShorterCooldownCannotShortenTheExistingWindow(Model) (132ms)
+Running tests from Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed MaximumCooldownCannotOverflowIntoImmediateAdmission (67ms)
+  from Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed EleventhRequestQueuesAndWaitersAreGrantedFifo (103ms)
+  from Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed CancellationBetweenEnqueueAndRegistrationRemovesTheWaiter (54ms)
+  from Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed LargeConcurrencyStillGrantsAndReportsTheExactLimit(2147483648) (49ms)
+  from Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ExistingModelCooldownOffersFallbackRatherThanWaiting (107ms)
+  from Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RecoveryDeadlineEqualToCooldownWinsAtWake (55ms)
+  from Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed LargeConcurrencyStillGrantsAndReportsTheExactLimit(9007199254740991) (49ms)
+  from Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed AccountCooldownBlocksTheEntireTargetUntilTheExactDeadline (49ms)
+  from Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestLocalCooldownDoesNotBecomeShared(Request, X) (50ms)
+  from Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed OneTimerMovesToTheNextCooldownWhenItsEarliestWaiterCancels (62ms)
+  from Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestLocalCooldownDoesNotBecomeShared(Model, null) (50ms)
+  from Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed QueueFullHasNoRetryAfterAndDoesNotReplaceOlderWaiters (62ms)
+  from Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed CooldownBeyondBudgetRejectsImmediatelyWithRemainingDelay(Account, 429, The upstream account is temporarily rate limited·) (0ms)
+  from Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed AccountCooldownTakesPrecedenceOverTheModelOffer (1ms)
+  from Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed CooldownBeyondBudgetRejectsImmediatelyWithRemainingDelay(Model, 529, The selected upstream model is temporarily overloaded·) (62ms)
+  from Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RepeatedReleaseDoesNotGrantAnotherLease (2ms)
+  from Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed AQueuedRecoveryDeadlineWakesWithoutReleasingTheActiveSlot (7ms)
+  from Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed FallbackIsRejectedForCooldownBothOnArrivalAndWhileQueued(False) (3ms)
+  from Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed FallbackIsRejectedForCooldownBothOnArrivalAndWhileQueued(True) (3ms)
+  from Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+failed InstallingAShorterCooldownCannotShortenTheExistingWindow(Model) (2ms)
   [Test Failure] AssertionException: Expected to be false
 but found True
 
 at Assert.That(pending.IsCompleted).IsFalse()
-  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  from Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
   TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be false
   but found True
   
   at Assert.That(pending.IsCompleted).IsFalse()
-    at Ghcp.CodecTests.UpstreamAdmissionQueueTests.InstallingAShorterCooldownCannotShortenTheExistingWindow(CooldownScope scope, CancellationToken ct) in Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w1\tests\Ghcp.CodecTests\UpstreamAdmissionQueueTests.cs:276
+    at Ghcp.CodecTests.UpstreamAdmissionQueueTests.InstallingAShorterCooldownCannotShortenTheExistingWindow(CooldownScope scope, CancellationToken ct) in Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w1\tests\Ghcp.CodecTests\UpstreamAdmissionQueueTests.cs:276
        --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
-failed OfferedSourceDoesNotRetroactivelyOfferWhenCooldownStartsAfterEnqueue (131ms)
+failed OfferedSourceDoesNotRetroactivelyOfferWhenCooldownStartsAfterEnqueue (105ms)
   [Test Failure] AssertionException: Expected to be false
 but found True
 
 at Assert.That(pending.IsCompleted).IsFalse()
-  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  from Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
   TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be false
   but found True
   
   at Assert.That(pending.IsCompleted).IsFalse()
-    at Ghcp.CodecTests.UpstreamAdmissionQueueTests.OfferedSourceDoesNotRetroactivelyOfferWhenCooldownStartsAfterEnqueue(CancellationToken ct) in Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w1\tests\Ghcp.CodecTests\UpstreamAdmissionQueueTests.cs:392
+    at Ghcp.CodecTests.UpstreamAdmissionQueueTests.OfferedSourceDoesNotRetroactivelyOfferWhenCooldownStartsAfterEnqueue(CancellationToken ct) in Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w1\tests\Ghcp.CodecTests\UpstreamAdmissionQueueTests.cs:392
        --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
-failed InstallingAShorterCooldownCannotShortenTheExistingWindow(Account) (132ms)
-  [Test Failure] AssertionException: Expected to be false
-but found True
-
-at Assert.That(pending.IsCompleted).IsFalse()
-  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be false
-  but found True
-  
-  at Assert.That(pending.IsCompleted).IsFalse()
-    at Ghcp.CodecTests.UpstreamAdmissionQueueTests.InstallingAShorterCooldownCannotShortenTheExistingWindow(CooldownScope scope, CancellationToken ct) in Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w1\tests\Ghcp.CodecTests\UpstreamAdmissionQueueTests.cs:276
-       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
-failed ModelCooldownSkipsAnOlderWaiterUntilTheDeadline (19ms)
+failed ModelCooldownSkipsAnOlderWaiterUntilTheDeadline (105ms)
   [Test Failure] AssertionException: Expected to be false
 but found True
 
 at Assert.That(x.IsCompleted).IsFalse()
-  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  from Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
   TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be false
   but found True
   
   at Assert.That(x.IsCompleted).IsFalse()
-    at Ghcp.CodecTests.UpstreamAdmissionQueueTests.ModelCooldownSkipsAnOlderWaiterUntilTheDeadline(CancellationToken ct) in Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w1\tests\Ghcp.CodecTests\UpstreamAdmissionQueueTests.cs:125
+    at Ghcp.CodecTests.UpstreamAdmissionQueueTests.ModelCooldownSkipsAnOlderWaiterUntilTheDeadline(CancellationToken ct) in Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w1\tests\Ghcp.CodecTests\UpstreamAdmissionQueueTests.cs:125
        --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
-failed ASecondCooledRequestAtFullDepthGetsQueueFullEvenWithAFreeSlot (10s 018ms)
+failed InstallingAShorterCooldownCannotShortenTheExistingWindow(Account) (2ms)
+  [Test Failure] AssertionException: Expected to be false
+but found True
+
+at Assert.That(pending.IsCompleted).IsFalse()
+  from Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be false
+  but found True
+  
+  at Assert.That(pending.IsCompleted).IsFalse()
+    at Ghcp.CodecTests.UpstreamAdmissionQueueTests.InstallingAShorterCooldownCannotShortenTheExistingWindow(CooldownScope scope, CancellationToken ct) in Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w1\tests\Ghcp.CodecTests\UpstreamAdmissionQueueTests.cs:276
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed InstallingCooldownBeforeReleaseBlocksAWaiterAlreadyQueuedForTheModel (2ms)
+  [Test Failure] AssertionException: Expected to be false
+but found True
+
+at Assert.That(sameModel.IsCompleted).IsFalse()
+  from Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be false
+  but found True
+  
+  at Assert.That(sameModel.IsCompleted).IsFalse()
+    at Ghcp.CodecTests.UpstreamAdmissionQueueTests.InstallingCooldownBeforeReleaseBlocksAWaiterAlreadyQueuedForTheModel(CancellationToken ct) in Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w1\tests\Ghcp.CodecTests\UpstreamAdmissionQueueTests.cs:256
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+passed CanceledCallerCannotTakeAnAvailableSlot (6ms)
+  from Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed AbortingAQueuedWaiterFreesDepthAndPreservesItsSuccessor (126ms)
+  from Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+failed FullDepthOfCooledWaitersStillAllowsAnEligibleFreeSlot (10s 024ms)
+  [Test Failure] TimeoutException: Test 'FullDepthOfCooledWaitersStillAllowsAnEligibleFreeSlot' timed out after 00:00:10
+
+--- Task Status: Canceled ---
+
+--- Thread Pool ---
+Threads: 17, busy: 2, pending work items: 0, min worker threads: 16, max worker threads: 32767
+
+--- Timeout Handler Stack Trace ---
+Note: This is the timeout handler's stack trace, not the blocked test's stack.
+   at System.Environment.get_StackTrace()
+   at TUnit.Engine.Helpers.TimeoutDiagnostics.AppendStackTraceDiagnostics(StringBuilder sb)
+   at TUnit.Engine.Helpers.TimeoutDiagnostics.BuildTimeoutDiagnosticsMessage(String baseMessage, Task executionTask, Exception executionException)
+   at TUnit.Engine.Helpers.TimeoutHelper.ExecuteWithTimeoutCoreAsync(Func`2 taskFactory, TimeSpan timeout, CancellationTokenSource timeoutCts, CancellationToken externalToken, String timeoutMessage, TestContext testContext, Boolean startTimeoutImmediately)
+   at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.ExecutionContextCallback(Object s)
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.MoveNext(Thread threadPoolThread, Flags flags)
+   at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.MoveNext(Thread threadPoolThread)
+   at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.MoveNext()
+   at System.Threading.Tasks.AwaitTaskContinuation.RunOrScheduleAction(IAsyncStateMachineBox box, Boolean allowInlining)
+   at System.Threading.Tasks.Task.RunContinuations(Object continuationObject)
+   at System.Threading.Tasks.Task`1.TrySetResult(TResult result)
+   at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.SetExistingTaskResult(Task`1 task, TResult result)
+   at TUnit.Engine.Helpers.TimeoutHelper.ObserveExceptionDuringGracePeriodAsync(Task executionTask)
+   at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.ExecutionContextCallback(Object s)
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.MoveNext(Thread threadPoolThread, Flags flags)
+   at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.MoveNext(Thread threadPoolThread)
+   at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.MoveNext()
+   at System.Threading.Tasks.AwaitTaskContinuation.RunOrScheduleAction(IAsyncStateMachineBox box, Boolean allowInlining)
+   at System.Threading.Tasks.Task.RunContinuations(Object continuationObject)
+   at System.Threading.Tasks.Task.TrySetCanceled(CancellationToken tokenToRecord, Object cancellationException)
+   at System.Threading.Tasks.Task.CancellationPromise`1.System.Threading.Tasks.ITaskCompletionAction.Invoke(Task completingTask)
+   at System.Threading.Tasks.Task.RunContinuations(Object continuationObject)
+   at System.Threading.Tasks.Task.TrySetCanceled(CancellationToken tokenToRecord, Object cancellationException)
+   at System.Threading.Tasks.UnwrapPromise`1.TrySetFromTask(Task task, Boolean lookForOce)
+   at System.Threading.Tasks.UnwrapPromise`1.Invoke(Task completingTask)
+   at System.Threading.Tasks.Task.RunContinuations(Object continuationObject)
+   at System.Threading.Tasks.Task.TrySetCanceled(CancellationToken tokenToRecord, Object cancellationException)
+   at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.SetException(Exception exception, Task`1& taskField)
+   at TUnit.Engine.TestExecutor.ExecuteTestAsync(AbstractExecutableTest executableTest, CancellationToken cancellationToken)
+   at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.ExecutionContextCallback(Object s)
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.MoveNext(Thread threadPoolThread, Flags flags)
+   at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.MoveNext(Thread threadPoolThread)
+   at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.MoveNext()
+   at System.Threading.Tasks.AwaitTaskContinuation.RunOrScheduleAction(IAsyncStateMachineBox box, Boolean allowInlining)
+   at System.Threading.Tasks.Task.RunContinuations(Object continuationObject)
+   at System.Threading.Tasks.Task.TrySetCanceled(CancellationToken tokenToRecord, Object cancellationException)
+   at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.SetException(Exception exception, Task`1& taskField)
+   at TUnit.Core.ExecutableTest`1.InvokeTestAsync(Object instance, CancellationToken cancellationToken)
+   at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.ExecutionContextCallback(Object s)
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.MoveNext(Thread threadPoolThread, Flags flags)
+   at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.MoveNext(Thread threadPoolThread)
+   at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.MoveNext()
+   at System.Threading.Tasks.AwaitTaskContinuation.RunOrScheduleAction(IAsyncStateMachineBox box, Boolean allowInlining)
+   at System.Threading.Tasks.Task.RunContinuations(Object continuationObject)
+   at System.Threading.Tasks.Task.TrySetCanceled(CancellationToken tokenToRecord, Object cancellationException)
+   at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.SetException(Exception exception, Task`1& taskField)
+   at Ghcp.CodecTests.UpstreamAdmissionQueueTests.FullDepthOfCooledWaitersStillAllowsAnEligibleFreeSlot(CancellationToken ct) in Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w1\tests\Ghcp.CodecTests\UpstreamAdmissionQueueTests.cs:line 90
+   at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.ExecutionContextCallback(Object s)
+   at System.Threading.ExecutionContext.RunFromThreadPoolDispatchLoop(Thread threadPoolThread, ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.MoveNext(Thread threadPoolThread, Flags flags)
+   at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.MoveNext(Thread threadPoolThread)
+   at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.ExecuteDirectly(Thread threadPoolThread)
+   at System.Threading.ThreadPoolWorkQueue.Dispatch()
+   at System.Threading.PortableThreadPool.WorkerThread.WorkerDoWork(PortableThreadPool threadPoolInstance)
+   at System.Threading.PortableThreadPool.WorkerThread.WorkerThreadStart()
+   at System.Threading.Thread.StartCallback(Thread* pThread)
+  from Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] TimeoutException: Test 'FullDepthOfCooledWaitersStillAllowsAnEligibleFreeSlot' timed out after 00:00:10
+  
+  --- Task Status: Canceled ---
+  
+  --- Thread Pool ---
+  Threads: 17, busy: 2, pending work items: 0, min worker threads: 16, max worker threads: 32767
+  
+  --- Timeout Handler Stack Trace ---
+  Note: This is the timeout handler's stack trace, not the blocked test's stack.
+     at System.Environment.get_StackTrace()
+     at TUnit.Engine.Helpers.TimeoutDiagnostics.AppendStackTraceDiagnostics(StringBuilder sb)
+     at TUnit.Engine.Helpers.TimeoutDiagnostics.BuildTimeoutDiagnosticsMessage(String baseMessage, Task executionTask, Exception executionException)
+     at TUnit.Engine.Helpers.TimeoutHelper.ExecuteWithTimeoutCoreAsync(Func`2 taskFactory, TimeSpan timeout, CancellationTokenSource timeoutCts, CancellationToken externalToken, String timeoutMessage, TestContext testContext, Boolean startTimeoutImmediately)
+     at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.ExecutionContextCallback(Object s)
+     at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+     at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.MoveNext(Thread threadPoolThread, Flags flags)
+     at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.MoveNext(Thread threadPoolThread)
+     at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.MoveNext()
+     at System.Threading.Tasks.AwaitTaskContinuation.RunOrScheduleAction(IAsyncStateMachineBox box, Boolean allowInlining)
+     at System.Threading.Tasks.Task.RunContinuations(Object continuationObject)
+     at System.Threading.Tasks.Task`1.TrySetResult(TResult result)
+     at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.SetExistingTaskResult(Task`1 task, TResult result)
+     at TUnit.Engine.Helpers.TimeoutHelper.ObserveExceptionDuringGracePeriodAsync(Task executionTask)
+     at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.ExecutionContextCallback(Object s)
+     at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+     at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.MoveNext(Thread threadPoolThread, Flags flags)
+     at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.MoveNext(Thread threadPoolThread)
+     at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.MoveNext()
+     at System.Threading.Tasks.AwaitTaskContinuation.RunOrScheduleAction(IAsyncStateMachineBox box, Boolean allowInlining)
+     at System.Threading.Tasks.Task.RunContinuations(Object continuationObject)
+     at System.Threading.Tasks.Task.TrySetCanceled(CancellationToken tokenToRecord, Object cancellationException)
+     at System.Threading.Tasks.Task.CancellationPromise`1.System.Threading.Tasks.ITaskCompletionAction.Invoke(Task completingTask)
+     at System.Threading.Tasks.Task.RunContinuations(Object continuationObject)
+     at System.Threading.Tasks.Task.TrySetCanceled(CancellationToken tokenToRecord, Object cancellationException)
+     at System.Threading.Tasks.UnwrapPromise`1.TrySetFromTask(Task task, Boolean lookForOce)
+     at System.Threading.Tasks.UnwrapPromise`1.Invoke(Task completingTask)
+     at System.Threading.Tasks.Task.RunContinuations(Object continuationObject)
+     at System.Threading.Tasks.Task.TrySetCanceled(CancellationToken tokenToRecord, Object cancellationException)
+     at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.SetException(Exception exception, Task`1& taskField)
+     at TUnit.Engine.TestExecutor.ExecuteTestAsync(AbstractExecutableTest executableTest, CancellationToken cancellationToken)
+     at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.ExecutionContextCallback(Object s)
+     at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+     at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.MoveNext(Thread threadPoolThread, Flags flags)
+     at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.MoveNext(Thread threadPoolThread)
+     at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.MoveNext()
+     at System.Threading.Tasks.AwaitTaskContinuation.RunOrScheduleAction(IAsyncStateMachineBox box, Boolean allowInlining)
+     at System.Threading.Tasks.Task.RunContinuations(Object continuationObject)
+     at System.Threading.Tasks.Task.TrySetCanceled(CancellationToken tokenToRecord, Object cancellationException)
+     at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.SetException(Exception exception, Task`1& taskField)
+     at TUnit.Core.ExecutableTest`1.InvokeTestAsync(Object instance, CancellationToken cancellationToken)
+     at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.ExecutionContextCallback(Object s)
+     at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+     at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.MoveNext(Thread threadPoolThread, Flags flags)
+     at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.MoveNext(Thread threadPoolThread)
+     at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.MoveNext()
+     at System.Threading.Tasks.AwaitTaskContinuation.RunOrScheduleAction(IAsyncStateMachineBox box, Boolean allowInlining)
+     at System.Threading.Tasks.Task.RunContinuations(Object continuationObject)
+     at System.Threading.Tasks.Task.TrySetCanceled(CancellationToken tokenToRecord, Object cancellationException)
+     at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.SetException(Exception exception, Task`1& taskField)
+     at Ghcp.CodecTests.UpstreamAdmissionQueueTests.FullDepthOfCooledWaitersStillAllowsAnEligibleFreeSlot(CancellationToken ct) in Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w1\tests\Ghcp.CodecTests\UpstreamAdmissionQueueTests.cs:line 90
+     at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.ExecutionContextCallback(Object s)
+     at System.Threading.ExecutionContext.RunFromThreadPoolDispatchLoop(Thread threadPoolThread, ExecutionContext executionContext, ContextCallback callback, Object state)
+     at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.MoveNext(Thread threadPoolThread, Flags flags)
+     at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.MoveNext(Thread threadPoolThread)
+     at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.ExecuteDirectly(Thread threadPoolThread)
+     at System.Threading.ThreadPoolWorkQueue.Dispatch()
+     at System.Threading.PortableThreadPool.WorkerThread.WorkerDoWork(PortableThreadPool threadPoolInstance)
+     at System.Threading.PortableThreadPool.WorkerThread.WorkerThreadStart()
+     at System.Threading.Thread.StartCallback(Thread* pThread)
+    at TUnit.Engine.Helpers.TimeoutHelper.ExecuteWithTimeoutCoreAsync(Func`2 taskFactory, TimeSpan timeout, CancellationTokenSource timeoutCts, CancellationToken externalToken, String timeoutMessage, TestContext testContext, Boolean startTimeoutImmediately)
+    at TUnit.Engine.TestExecutor.ExecuteAsync(AbstractExecutableTest executableTest, TestInitializer testInitializer, CancellationToken cancellationToken, Nullable`1 testTimeout)
+    at TUnit.Engine.TestExecutor.ExecuteAsync(AbstractExecutableTest executableTest, TestInitializer testInitializer, CancellationToken cancellationToken, Nullable`1 testTimeout)
+    at TUnit.Engine.Services.TestExecution.TestCoordinator.ExecuteTestCoreAsync(AbstractExecutableTest test, CancellationToken cancellationToken)
+    at TUnit.Engine.Services.TestExecution.TestCoordinator.ExecuteTestCoreAsync(AbstractExecutableTest test, CancellationToken cancellationToken)
+failed ASecondCooledRequestAtFullDepthGetsQueueFullEvenWithAFreeSlot (10s 024ms)
   [Test Failure] TimeoutException: Test 'ASecondCooledRequestAtFullDepthGetsQueueFullEvenWithAFreeSlot' timed out after 00:00:10
 
 --- Task Status: Faulted ---
@@ -117,7 +262,7 @@ but threw TaskCanceledException
 at Assert.That(action).Throws<ProxyErrorException>()
 
 --- Thread Pool ---
-Threads: 25, busy: 1, pending work items: 0, min worker threads: 48, max worker threads: 32767
+Threads: 17, busy: 2, pending work items: 0, min worker threads: 16, max worker threads: 32767
 
 --- Timeout Handler Stack Trace ---
 Note: This is the timeout handler's stack trace, not the blocked test's stack.
@@ -171,7 +316,7 @@ Note: This is the timeout handler's stack trace, not the blocked test's stack.
    at System.Threading.Tasks.Task.RunContinuations(Object continuationObject)
    at System.Threading.Tasks.Task.TrySetException(Object exceptionObject)
    at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.SetException(Exception exception, Task`1& taskField)
-   at Ghcp.CodecTests.UpstreamAdmissionQueueTests.ASecondCooledRequestAtFullDepthGetsQueueFullEvenWithAFreeSlot(CancellationToken ct) in Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w1\tests\Ghcp.CodecTests\UpstreamAdmissionQueueTests.cs:line 106
+   at Ghcp.CodecTests.UpstreamAdmissionQueueTests.ASecondCooledRequestAtFullDepthGetsQueueFullEvenWithAFreeSlot(CancellationToken ct) in Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w1\tests\Ghcp.CodecTests\UpstreamAdmissionQueueTests.cs:line 106
    at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.ExecutionContextCallback(Object s)
    at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
    at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.MoveNext(Thread threadPoolThread, Flags flags)
@@ -181,7 +326,7 @@ Note: This is the timeout handler's stack trace, not the blocked test's stack.
    at System.Threading.Tasks.Task.RunContinuations(Object continuationObject)
    at System.Threading.Tasks.Task.TrySetException(Object exceptionObject)
    at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.SetException(Exception exception, Task`1& taskField)
-   at Ghcp.CodecTests.UpstreamAdmissionQueueTests.Reject(UpstreamAdmissionQueue queue, AdmissionRequest request, CancellationToken ct) in Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w1\tests\Ghcp.CodecTests\UpstreamAdmissionQueueTests.cs:line 462
+   at Ghcp.CodecTests.UpstreamAdmissionQueueTests.Reject(UpstreamAdmissionQueue queue, AdmissionRequest request, CancellationToken ct) in Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w1\tests\Ghcp.CodecTests\UpstreamAdmissionQueueTests.cs:line 462
    at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.ExecutionContextCallback(Object s)
    at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
    at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.MoveNext(Thread threadPoolThread, Flags flags)
@@ -241,7 +386,7 @@ Note: This is the timeout handler's stack trace, not the blocked test's stack.
    at System.Threading.Tasks.Task.RunContinuations(Object continuationObject)
    at System.Threading.Tasks.Task.TrySetCanceled(CancellationToken tokenToRecord, Object cancellationException)
    at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.SetException(Exception exception, Task`1& taskField)
-   at Ghcp.CodecTests.UpstreamAdmissionQueueTests.<>c__DisplayClass23_0.<<Reject>b__0>d.MoveNext() in Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w1\tests\Ghcp.CodecTests\UpstreamAdmissionQueueTests.cs:line 462
+   at Ghcp.CodecTests.UpstreamAdmissionQueueTests.<>c__DisplayClass23_0.<<Reject>b__0>d.MoveNext() in Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w1\tests\Ghcp.CodecTests\UpstreamAdmissionQueueTests.cs:line 462
    at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.ExecutionContextCallback(Object s)
    at System.Threading.ExecutionContext.RunFromThreadPoolDispatchLoop(Thread threadPoolThread, ExecutionContext executionContext, ContextCallback callback, Object state)
    at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.MoveNext(Thread threadPoolThread, Flags flags)
@@ -251,7 +396,7 @@ Note: This is the timeout handler's stack trace, not the blocked test's stack.
    at System.Threading.PortableThreadPool.WorkerThread.WorkerDoWork(PortableThreadPool threadPoolInstance)
    at System.Threading.PortableThreadPool.WorkerThread.WorkerThreadStart()
    at System.Threading.Thread.StartCallback(Thread* pThread)
-  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  from Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
   TUnit.Engine.Exceptions.TestFailedException: [Test Failure] TimeoutException: Test 'ASecondCooledRequestAtFullDepthGetsQueueFullEvenWithAFreeSlot' timed out after 00:00:10
   
   --- Task Status: Faulted ---
@@ -262,7 +407,7 @@ Note: This is the timeout handler's stack trace, not the blocked test's stack.
   at Assert.That(action).Throws<ProxyErrorException>()
   
   --- Thread Pool ---
-  Threads: 25, busy: 1, pending work items: 0, min worker threads: 48, max worker threads: 32767
+  Threads: 17, busy: 2, pending work items: 0, min worker threads: 16, max worker threads: 32767
   
   --- Timeout Handler Stack Trace ---
   Note: This is the timeout handler's stack trace, not the blocked test's stack.
@@ -316,7 +461,7 @@ Note: This is the timeout handler's stack trace, not the blocked test's stack.
      at System.Threading.Tasks.Task.RunContinuations(Object continuationObject)
      at System.Threading.Tasks.Task.TrySetException(Object exceptionObject)
      at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.SetException(Exception exception, Task`1& taskField)
-     at Ghcp.CodecTests.UpstreamAdmissionQueueTests.ASecondCooledRequestAtFullDepthGetsQueueFullEvenWithAFreeSlot(CancellationToken ct) in Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w1\tests\Ghcp.CodecTests\UpstreamAdmissionQueueTests.cs:line 106
+     at Ghcp.CodecTests.UpstreamAdmissionQueueTests.ASecondCooledRequestAtFullDepthGetsQueueFullEvenWithAFreeSlot(CancellationToken ct) in Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w1\tests\Ghcp.CodecTests\UpstreamAdmissionQueueTests.cs:line 106
      at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.ExecutionContextCallback(Object s)
      at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
      at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.MoveNext(Thread threadPoolThread, Flags flags)
@@ -326,7 +471,7 @@ Note: This is the timeout handler's stack trace, not the blocked test's stack.
      at System.Threading.Tasks.Task.RunContinuations(Object continuationObject)
      at System.Threading.Tasks.Task.TrySetException(Object exceptionObject)
      at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.SetException(Exception exception, Task`1& taskField)
-     at Ghcp.CodecTests.UpstreamAdmissionQueueTests.Reject(UpstreamAdmissionQueue queue, AdmissionRequest request, CancellationToken ct) in Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w1\tests\Ghcp.CodecTests\UpstreamAdmissionQueueTests.cs:line 462
+     at Ghcp.CodecTests.UpstreamAdmissionQueueTests.Reject(UpstreamAdmissionQueue queue, AdmissionRequest request, CancellationToken ct) in Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w1\tests\Ghcp.CodecTests\UpstreamAdmissionQueueTests.cs:line 462
      at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.ExecutionContextCallback(Object s)
      at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
      at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.MoveNext(Thread threadPoolThread, Flags flags)
@@ -386,7 +531,7 @@ Note: This is the timeout handler's stack trace, not the blocked test's stack.
      at System.Threading.Tasks.Task.RunContinuations(Object continuationObject)
      at System.Threading.Tasks.Task.TrySetCanceled(CancellationToken tokenToRecord, Object cancellationException)
      at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.SetException(Exception exception, Task`1& taskField)
-     at Ghcp.CodecTests.UpstreamAdmissionQueueTests.<>c__DisplayClass23_0.<<Reject>b__0>d.MoveNext() in Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w1\tests\Ghcp.CodecTests\UpstreamAdmissionQueueTests.cs:line 462
+     at Ghcp.CodecTests.UpstreamAdmissionQueueTests.<>c__DisplayClass23_0.<<Reject>b__0>d.MoveNext() in Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w1\tests\Ghcp.CodecTests\UpstreamAdmissionQueueTests.cs:line 462
      at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.ExecutionContextCallback(Object s)
      at System.Threading.ExecutionContext.RunFromThreadPoolDispatchLoop(Thread threadPoolThread, ExecutionContext executionContext, ContextCallback callback, Object state)
      at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.MoveNext(Thread threadPoolThread, Flags flags)
@@ -407,170 +552,25 @@ Note: This is the timeout handler's stack trace, not the blocked test's stack.
   at Assert.That(action).Throws<ProxyErrorException>()
     at TUnit.Assertions.Core.Assertion`1.ThrowOrAccumulateFailure(AssertionResult result)
     at TUnit.Assertions.Core.Assertion`1.ExecuteCoreAsync()
-    at Ghcp.CodecTests.UpstreamAdmissionQueueTests.Reject(UpstreamAdmissionQueue queue, AdmissionRequest request, CancellationToken ct) in Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w1\tests\Ghcp.CodecTests\UpstreamAdmissionQueueTests.cs:462
-    at Ghcp.CodecTests.UpstreamAdmissionQueueTests.ASecondCooledRequestAtFullDepthGetsQueueFullEvenWithAFreeSlot(CancellationToken ct) in Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w1\tests\Ghcp.CodecTests\UpstreamAdmissionQueueTests.cs:106
+    at Ghcp.CodecTests.UpstreamAdmissionQueueTests.Reject(UpstreamAdmissionQueue queue, AdmissionRequest request, CancellationToken ct) in Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w1\tests\Ghcp.CodecTests\UpstreamAdmissionQueueTests.cs:462
+    at Ghcp.CodecTests.UpstreamAdmissionQueueTests.ASecondCooledRequestAtFullDepthGetsQueueFullEvenWithAFreeSlot(CancellationToken ct) in Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w1\tests\Ghcp.CodecTests\UpstreamAdmissionQueueTests.cs:106
     at TUnit.Core.ExecutableTest`1.InvokeTestAsync(Object instance, CancellationToken cancellationToken)
     at TUnit.Engine.TestExecutor.ExecuteTestAsync(AbstractExecutableTest executableTest, CancellationToken cancellationToken)
     at TUnit.Engine.Helpers.TimeoutHelper.ObserveExceptionDuringGracePeriodAsync(Task executionTask)
   --->  System.Threading.Tasks.TaskCanceledException: TaskCanceledException_ctor_DefaultMessage
-    at Ghcp.CodecTests.UpstreamAdmissionQueueTests.<>c__DisplayClass23_0.<<Reject>b__0>d.MoveNext() in Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w1\tests\Ghcp.CodecTests\UpstreamAdmissionQueueTests.cs:462
+    at Ghcp.CodecTests.UpstreamAdmissionQueueTests.<>c__DisplayClass23_0.<<Reject>b__0>d.MoveNext() in Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w1\tests\Ghcp.CodecTests\UpstreamAdmissionQueueTests.cs:462
     --- End of stack trace from previous location ---
     at TUnit.Assertions.Sources.AsyncDelegateAssertion.<>c__DisplayClass11_0.<<-ctor>b__0>d.MoveNext()
-failed FullDepthOfCooledWaitersStillAllowsAnEligibleFreeSlot (10s 014ms)
-  [Test Failure] TimeoutException: Test 'FullDepthOfCooledWaitersStillAllowsAnEligibleFreeSlot' timed out after 00:00:10
-
---- Task Status: Canceled ---
-
---- Thread Pool ---
-Threads: 25, busy: 1, pending work items: 0, min worker threads: 48, max worker threads: 32767
-
---- Timeout Handler Stack Trace ---
-Note: This is the timeout handler's stack trace, not the blocked test's stack.
-   at System.Environment.get_StackTrace()
-   at TUnit.Engine.Helpers.TimeoutDiagnostics.AppendStackTraceDiagnostics(StringBuilder sb)
-   at TUnit.Engine.Helpers.TimeoutDiagnostics.BuildTimeoutDiagnosticsMessage(String baseMessage, Task executionTask, Exception executionException)
-   at TUnit.Engine.Helpers.TimeoutHelper.ExecuteWithTimeoutCoreAsync(Func`2 taskFactory, TimeSpan timeout, CancellationTokenSource timeoutCts, CancellationToken externalToken, String timeoutMessage, TestContext testContext, Boolean startTimeoutImmediately)
-   at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.ExecutionContextCallback(Object s)
-   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
-   at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.MoveNext(Thread threadPoolThread, Flags flags)
-   at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.MoveNext(Thread threadPoolThread)
-   at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.MoveNext()
-   at System.Threading.Tasks.AwaitTaskContinuation.RunOrScheduleAction(IAsyncStateMachineBox box, Boolean allowInlining)
-   at System.Threading.Tasks.Task.RunContinuations(Object continuationObject)
-   at System.Threading.Tasks.Task`1.TrySetResult(TResult result)
-   at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.SetExistingTaskResult(Task`1 task, TResult result)
-   at TUnit.Engine.Helpers.TimeoutHelper.ObserveExceptionDuringGracePeriodAsync(Task executionTask)
-   at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.ExecutionContextCallback(Object s)
-   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
-   at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.MoveNext(Thread threadPoolThread, Flags flags)
-   at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.MoveNext(Thread threadPoolThread)
-   at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.MoveNext()
-   at System.Threading.Tasks.AwaitTaskContinuation.RunOrScheduleAction(IAsyncStateMachineBox box, Boolean allowInlining)
-   at System.Threading.Tasks.Task.RunContinuations(Object continuationObject)
-   at System.Threading.Tasks.Task.TrySetCanceled(CancellationToken tokenToRecord, Object cancellationException)
-   at System.Threading.Tasks.Task.CancellationPromise`1.System.Threading.Tasks.ITaskCompletionAction.Invoke(Task completingTask)
-   at System.Threading.Tasks.Task.RunContinuations(Object continuationObject)
-   at System.Threading.Tasks.Task.TrySetCanceled(CancellationToken tokenToRecord, Object cancellationException)
-   at System.Threading.Tasks.UnwrapPromise`1.TrySetFromTask(Task task, Boolean lookForOce)
-   at System.Threading.Tasks.UnwrapPromise`1.Invoke(Task completingTask)
-   at System.Threading.Tasks.Task.RunContinuations(Object continuationObject)
-   at System.Threading.Tasks.Task.TrySetCanceled(CancellationToken tokenToRecord, Object cancellationException)
-   at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.SetException(Exception exception, Task`1& taskField)
-   at TUnit.Engine.TestExecutor.ExecuteTestAsync(AbstractExecutableTest executableTest, CancellationToken cancellationToken)
-   at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.ExecutionContextCallback(Object s)
-   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
-   at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.MoveNext(Thread threadPoolThread, Flags flags)
-   at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.MoveNext(Thread threadPoolThread)
-   at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.MoveNext()
-   at System.Threading.Tasks.AwaitTaskContinuation.RunOrScheduleAction(IAsyncStateMachineBox box, Boolean allowInlining)
-   at System.Threading.Tasks.Task.RunContinuations(Object continuationObject)
-   at System.Threading.Tasks.Task.TrySetCanceled(CancellationToken tokenToRecord, Object cancellationException)
-   at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.SetException(Exception exception, Task`1& taskField)
-   at TUnit.Core.ExecutableTest`1.InvokeTestAsync(Object instance, CancellationToken cancellationToken)
-   at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.ExecutionContextCallback(Object s)
-   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
-   at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.MoveNext(Thread threadPoolThread, Flags flags)
-   at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.MoveNext(Thread threadPoolThread)
-   at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.MoveNext()
-   at System.Threading.Tasks.AwaitTaskContinuation.RunOrScheduleAction(IAsyncStateMachineBox box, Boolean allowInlining)
-   at System.Threading.Tasks.Task.RunContinuations(Object continuationObject)
-   at System.Threading.Tasks.Task.TrySetCanceled(CancellationToken tokenToRecord, Object cancellationException)
-   at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.SetException(Exception exception, Task`1& taskField)
-   at Ghcp.CodecTests.UpstreamAdmissionQueueTests.FullDepthOfCooledWaitersStillAllowsAnEligibleFreeSlot(CancellationToken ct) in Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w1\tests\Ghcp.CodecTests\UpstreamAdmissionQueueTests.cs:line 90
-   at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.ExecutionContextCallback(Object s)
-   at System.Threading.ExecutionContext.RunFromThreadPoolDispatchLoop(Thread threadPoolThread, ExecutionContext executionContext, ContextCallback callback, Object state)
-   at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.MoveNext(Thread threadPoolThread, Flags flags)
-   at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.MoveNext(Thread threadPoolThread)
-   at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.ExecuteDirectly(Thread threadPoolThread)
-   at System.Threading.ThreadPoolWorkQueue.Dispatch()
-   at System.Threading.PortableThreadPool.WorkerThread.WorkerDoWork(PortableThreadPool threadPoolInstance)
-   at System.Threading.PortableThreadPool.WorkerThread.WorkerThreadStart()
-   at System.Threading.Thread.StartCallback(Thread* pThread)
-  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] TimeoutException: Test 'FullDepthOfCooledWaitersStillAllowsAnEligibleFreeSlot' timed out after 00:00:10
-  
-  --- Task Status: Canceled ---
-  
-  --- Thread Pool ---
-  Threads: 25, busy: 1, pending work items: 0, min worker threads: 48, max worker threads: 32767
-  
-  --- Timeout Handler Stack Trace ---
-  Note: This is the timeout handler's stack trace, not the blocked test's stack.
-     at System.Environment.get_StackTrace()
-     at TUnit.Engine.Helpers.TimeoutDiagnostics.AppendStackTraceDiagnostics(StringBuilder sb)
-     at TUnit.Engine.Helpers.TimeoutDiagnostics.BuildTimeoutDiagnosticsMessage(String baseMessage, Task executionTask, Exception executionException)
-     at TUnit.Engine.Helpers.TimeoutHelper.ExecuteWithTimeoutCoreAsync(Func`2 taskFactory, TimeSpan timeout, CancellationTokenSource timeoutCts, CancellationToken externalToken, String timeoutMessage, TestContext testContext, Boolean startTimeoutImmediately)
-     at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.ExecutionContextCallback(Object s)
-     at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
-     at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.MoveNext(Thread threadPoolThread, Flags flags)
-     at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.MoveNext(Thread threadPoolThread)
-     at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.MoveNext()
-     at System.Threading.Tasks.AwaitTaskContinuation.RunOrScheduleAction(IAsyncStateMachineBox box, Boolean allowInlining)
-     at System.Threading.Tasks.Task.RunContinuations(Object continuationObject)
-     at System.Threading.Tasks.Task`1.TrySetResult(TResult result)
-     at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.SetExistingTaskResult(Task`1 task, TResult result)
-     at TUnit.Engine.Helpers.TimeoutHelper.ObserveExceptionDuringGracePeriodAsync(Task executionTask)
-     at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.ExecutionContextCallback(Object s)
-     at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
-     at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.MoveNext(Thread threadPoolThread, Flags flags)
-     at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.MoveNext(Thread threadPoolThread)
-     at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.MoveNext()
-     at System.Threading.Tasks.AwaitTaskContinuation.RunOrScheduleAction(IAsyncStateMachineBox box, Boolean allowInlining)
-     at System.Threading.Tasks.Task.RunContinuations(Object continuationObject)
-     at System.Threading.Tasks.Task.TrySetCanceled(CancellationToken tokenToRecord, Object cancellationException)
-     at System.Threading.Tasks.Task.CancellationPromise`1.System.Threading.Tasks.ITaskCompletionAction.Invoke(Task completingTask)
-     at System.Threading.Tasks.Task.RunContinuations(Object continuationObject)
-     at System.Threading.Tasks.Task.TrySetCanceled(CancellationToken tokenToRecord, Object cancellationException)
-     at System.Threading.Tasks.UnwrapPromise`1.TrySetFromTask(Task task, Boolean lookForOce)
-     at System.Threading.Tasks.UnwrapPromise`1.Invoke(Task completingTask)
-     at System.Threading.Tasks.Task.RunContinuations(Object continuationObject)
-     at System.Threading.Tasks.Task.TrySetCanceled(CancellationToken tokenToRecord, Object cancellationException)
-     at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.SetException(Exception exception, Task`1& taskField)
-     at TUnit.Engine.TestExecutor.ExecuteTestAsync(AbstractExecutableTest executableTest, CancellationToken cancellationToken)
-     at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.ExecutionContextCallback(Object s)
-     at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
-     at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.MoveNext(Thread threadPoolThread, Flags flags)
-     at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.MoveNext(Thread threadPoolThread)
-     at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.MoveNext()
-     at System.Threading.Tasks.AwaitTaskContinuation.RunOrScheduleAction(IAsyncStateMachineBox box, Boolean allowInlining)
-     at System.Threading.Tasks.Task.RunContinuations(Object continuationObject)
-     at System.Threading.Tasks.Task.TrySetCanceled(CancellationToken tokenToRecord, Object cancellationException)
-     at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.SetException(Exception exception, Task`1& taskField)
-     at TUnit.Core.ExecutableTest`1.InvokeTestAsync(Object instance, CancellationToken cancellationToken)
-     at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.ExecutionContextCallback(Object s)
-     at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
-     at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.MoveNext(Thread threadPoolThread, Flags flags)
-     at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.MoveNext(Thread threadPoolThread)
-     at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.MoveNext()
-     at System.Threading.Tasks.AwaitTaskContinuation.RunOrScheduleAction(IAsyncStateMachineBox box, Boolean allowInlining)
-     at System.Threading.Tasks.Task.RunContinuations(Object continuationObject)
-     at System.Threading.Tasks.Task.TrySetCanceled(CancellationToken tokenToRecord, Object cancellationException)
-     at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.SetException(Exception exception, Task`1& taskField)
-     at Ghcp.CodecTests.UpstreamAdmissionQueueTests.FullDepthOfCooledWaitersStillAllowsAnEligibleFreeSlot(CancellationToken ct) in Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w1\tests\Ghcp.CodecTests\UpstreamAdmissionQueueTests.cs:line 90
-     at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.ExecutionContextCallback(Object s)
-     at System.Threading.ExecutionContext.RunFromThreadPoolDispatchLoop(Thread threadPoolThread, ExecutionContext executionContext, ContextCallback callback, Object state)
-     at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.MoveNext(Thread threadPoolThread, Flags flags)
-     at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.MoveNext(Thread threadPoolThread)
-     at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.ExecuteDirectly(Thread threadPoolThread)
-     at System.Threading.ThreadPoolWorkQueue.Dispatch()
-     at System.Threading.PortableThreadPool.WorkerThread.WorkerDoWork(PortableThreadPool threadPoolInstance)
-     at System.Threading.PortableThreadPool.WorkerThread.WorkerThreadStart()
-     at System.Threading.Thread.StartCallback(Thread* pThread)
-    at TUnit.Engine.Helpers.TimeoutHelper.ExecuteWithTimeoutCoreAsync(Func`2 taskFactory, TimeSpan timeout, CancellationTokenSource timeoutCts, CancellationToken externalToken, String timeoutMessage, TestContext testContext, Boolean startTimeoutImmediately)
-    at TUnit.Engine.TestExecutor.ExecuteAsync(AbstractExecutableTest executableTest, TestInitializer testInitializer, CancellationToken cancellationToken, Nullable`1 testTimeout)
-    at TUnit.Engine.TestExecutor.ExecuteAsync(AbstractExecutableTest executableTest, TestInitializer testInitializer, CancellationToken cancellationToken, Nullable`1 testTimeout)
-    at TUnit.Engine.Services.TestExecution.TestCoordinator.ExecuteTestCoreAsync(AbstractExecutableTest test, CancellationToken cancellationToken)
-    at TUnit.Engine.Services.TestExecution.TestCoordinator.ExecuteTestCoreAsync(AbstractExecutableTest test, CancellationToken cancellationToken)
-Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) failed with 7 error(s) [+21/x7/?0] (11s 735ms)
+Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) failed with 7 error(s) [+21/x7/?0] (11s 664ms)
 Exit code: 2
 
   In process file artifacts produced:
-    - Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w1\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
+    - Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w1\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
 
 Test run summary: Failed!
   total: 28
   failed: 7
   succeeded: 21
   skipped: 0
-  duration: 12s 935ms
+  duration: 12s 899ms
 Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes

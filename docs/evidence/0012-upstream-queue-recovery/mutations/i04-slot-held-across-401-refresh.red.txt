@@ -1,11 +1,11 @@
-commit: b144904b73edb984d428c7240b0b479a4c36492d
+commit: 8f3b0e12f44a442d36f79ec0b6a7c4331d55228a
 command: dotnet test tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release -p:RestoreLockedMode=true --no-restore -- --treenode-filter "/*/Ghcp.HostTests/UpstreamRecoveryRouteTests/UnauthorizedReturnsTheSlotDuringRefreshAndDoesNotSpendRetry*" --output detailed --show-test-results all --progress off
-mutation: src/Ghcp/Features/UpstreamDispatch/UpstreamDispatcher.cs:234
+mutation: src/Ghcp/Features/UpstreamDispatch/UpstreamDispatcher.cs:245
 -                     lease.Release();
 +                     _ = lease;
-Running tests from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w1\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+Running tests from Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w2\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
 Shutting down gracefully...
-failed UnauthorizedReturnsTheSlotDuringRefreshAndDoesNotSpendRetry (10s 093ms)
+failed UnauthorizedReturnsTheSlotDuringRefreshAndDoesNotSpendRetry (10s 092ms)
   [Test Failure] TimeoutException: Test 'UnauthorizedReturnsTheSlotDuringRefreshAndDoesNotSpendRetry' timed out after 00:00:10
 
 --- Task Status: Canceled ---
@@ -65,7 +65,7 @@ Note: This is the timeout handler's stack trace, not the blocked test's stack.
    at System.Threading.Tasks.Task.RunContinuations(Object continuationObject)
    at System.Threading.Tasks.Task.TrySetCanceled(CancellationToken tokenToRecord, Object cancellationException)
    at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.SetException(Exception exception, Task`1& taskField)
-   at Ghcp.HostTests.UpstreamRecoveryRouteTests.UnauthorizedReturnsTheSlotDuringRefreshAndDoesNotSpendRetry(CancellationToken ct) in Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w1\tests\Ghcp.HostTests\UpstreamRecoveryRouteTests.cs:line 222
+   at Ghcp.HostTests.UpstreamRecoveryRouteTests.UnauthorizedReturnsTheSlotDuringRefreshAndDoesNotSpendRetry(CancellationToken ct) in Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w2\tests\Ghcp.HostTests\UpstreamRecoveryRouteTests.cs:line 222
    at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.ExecutionContextCallback(Object s)
    at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
    at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.MoveNext(Thread threadPoolThread, Flags flags)
@@ -75,7 +75,7 @@ Note: This is the timeout handler's stack trace, not the blocked test's stack.
    at System.Threading.Tasks.Task.RunContinuations(Object continuationObject)
    at System.Threading.Tasks.Task`1.TrySetResult(TResult result)
    at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.SetExistingTaskResult(Task`1 task, TResult result)
-   at Ghcp.HostTests.TestApp.DisposeAsync() in Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w1\tests\Ghcp.HostTests\TestApp.cs:line 63
+   at Ghcp.HostTests.TestApp.DisposeAsync() in Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w2\tests\Ghcp.HostTests\TestApp.cs:line 63
    at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.ExecutionContextCallback(Object s)
    at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
    at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.MoveNext(Thread threadPoolThread, Flags flags)
@@ -97,15 +97,29 @@ Note: This is the timeout handler's stack trace, not the blocked test's stack.
    at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.SetExistingTaskResult(Task`1 task, TResult result)
    at Microsoft.Extensions.DependencyInjection.ServiceLookup.ServiceProviderEngineScope.<DisposeAsync>g__Await|27_0(Int32 i, ValueTask vt, List`1 toDispose, Object exceptionsCache)
    at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.ExecutionContextCallback(Object s)
-   at System.Threading.ExecutionContext.RunFromThreadPoolDispatchLoop(Thread threadPoolThread, ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
    at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.MoveNext(Thread threadPoolThread, Flags flags)
    at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.MoveNext(Thread threadPoolThread)
-   at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.ExecuteDirectly(Thread threadPoolThread)
+   at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.MoveNext()
+   at System.Threading.Tasks.AwaitTaskContinuation.RunOrScheduleAction(IAsyncStateMachineBox box, Boolean allowInlining)
+   at System.Threading.Tasks.Task.RunContinuations(Object continuationObject)
+   at System.Threading.Tasks.Task`1.TrySetResult(TResult result)
+   at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.SetExistingTaskResult(Task`1 task, TResult result)
+   at Ghcp.Features.CopilotTokenExchange.CopilotBearerSource.DisposeAsync() in Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w2\src\Ghcp\Features\CopilotTokenExchange\CopilotBearerSource.cs:line 182
+   at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.ExecutionContextCallback(Object s)
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.MoveNext(Thread threadPoolThread, Flags flags)
+   at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.MoveNext(Thread threadPoolThread)
+   at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.MoveNext()
+   at System.Threading.Tasks.AwaitTaskContinuation.RunOrScheduleAction(IAsyncStateMachineBox box, Boolean allowInlining)
+   at System.Threading.Tasks.Task.RunContinuations(Object continuationObject)
+   at System.Threading.Tasks.Task.FinishSlow(Boolean userDelegateExecute)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
    at System.Threading.ThreadPoolWorkQueue.Dispatch()
    at System.Threading.PortableThreadPool.WorkerThread.WorkerDoWork(PortableThreadPool threadPoolInstance)
    at System.Threading.PortableThreadPool.WorkerThread.WorkerThreadStart()
    at System.Threading.Thread.StartCallback(Thread* pThread)
-  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w1\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  from Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w2\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
   TUnit.Engine.Exceptions.TestFailedException: [Test Failure] TimeoutException: Test 'UnauthorizedReturnsTheSlotDuringRefreshAndDoesNotSpendRetry' timed out after 00:00:10
   
   --- Task Status: Canceled ---
@@ -165,7 +179,7 @@ Note: This is the timeout handler's stack trace, not the blocked test's stack.
      at System.Threading.Tasks.Task.RunContinuations(Object continuationObject)
      at System.Threading.Tasks.Task.TrySetCanceled(CancellationToken tokenToRecord, Object cancellationException)
      at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.SetException(Exception exception, Task`1& taskField)
-     at Ghcp.HostTests.UpstreamRecoveryRouteTests.UnauthorizedReturnsTheSlotDuringRefreshAndDoesNotSpendRetry(CancellationToken ct) in Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w1\tests\Ghcp.HostTests\UpstreamRecoveryRouteTests.cs:line 222
+     at Ghcp.HostTests.UpstreamRecoveryRouteTests.UnauthorizedReturnsTheSlotDuringRefreshAndDoesNotSpendRetry(CancellationToken ct) in Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w2\tests\Ghcp.HostTests\UpstreamRecoveryRouteTests.cs:line 222
      at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.ExecutionContextCallback(Object s)
      at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
      at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.MoveNext(Thread threadPoolThread, Flags flags)
@@ -175,7 +189,7 @@ Note: This is the timeout handler's stack trace, not the blocked test's stack.
      at System.Threading.Tasks.Task.RunContinuations(Object continuationObject)
      at System.Threading.Tasks.Task`1.TrySetResult(TResult result)
      at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.SetExistingTaskResult(Task`1 task, TResult result)
-     at Ghcp.HostTests.TestApp.DisposeAsync() in Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w1\tests\Ghcp.HostTests\TestApp.cs:line 63
+     at Ghcp.HostTests.TestApp.DisposeAsync() in Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w2\tests\Ghcp.HostTests\TestApp.cs:line 63
      at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.ExecutionContextCallback(Object s)
      at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
      at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.MoveNext(Thread threadPoolThread, Flags flags)
@@ -197,10 +211,24 @@ Note: This is the timeout handler's stack trace, not the blocked test's stack.
      at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.SetExistingTaskResult(Task`1 task, TResult result)
      at Microsoft.Extensions.DependencyInjection.ServiceLookup.ServiceProviderEngineScope.<DisposeAsync>g__Await|27_0(Int32 i, ValueTask vt, List`1 toDispose, Object exceptionsCache)
      at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.ExecutionContextCallback(Object s)
-     at System.Threading.ExecutionContext.RunFromThreadPoolDispatchLoop(Thread threadPoolThread, ExecutionContext executionContext, ContextCallback callback, Object state)
+     at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
      at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.MoveNext(Thread threadPoolThread, Flags flags)
      at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.MoveNext(Thread threadPoolThread)
-     at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.ExecuteDirectly(Thread threadPoolThread)
+     at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.MoveNext()
+     at System.Threading.Tasks.AwaitTaskContinuation.RunOrScheduleAction(IAsyncStateMachineBox box, Boolean allowInlining)
+     at System.Threading.Tasks.Task.RunContinuations(Object continuationObject)
+     at System.Threading.Tasks.Task`1.TrySetResult(TResult result)
+     at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.SetExistingTaskResult(Task`1 task, TResult result)
+     at Ghcp.Features.CopilotTokenExchange.CopilotBearerSource.DisposeAsync() in Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w2\src\Ghcp\Features\CopilotTokenExchange\CopilotBearerSource.cs:line 182
+     at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.ExecutionContextCallback(Object s)
+     at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+     at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.MoveNext(Thread threadPoolThread, Flags flags)
+     at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.MoveNext(Thread threadPoolThread)
+     at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.MoveNext()
+     at System.Threading.Tasks.AwaitTaskContinuation.RunOrScheduleAction(IAsyncStateMachineBox box, Boolean allowInlining)
+     at System.Threading.Tasks.Task.RunContinuations(Object continuationObject)
+     at System.Threading.Tasks.Task.FinishSlow(Boolean userDelegateExecute)
+     at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
      at System.Threading.ThreadPoolWorkQueue.Dispatch()
      at System.Threading.PortableThreadPool.WorkerThread.WorkerDoWork(PortableThreadPool threadPoolInstance)
      at System.Threading.PortableThreadPool.WorkerThread.WorkerThreadStart()
@@ -214,16 +242,16 @@ Note: This is the timeout handler's stack trace, not the blocked test's stack.
     Shutting down gracefully...
     
   Error output
-Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w1\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) failed with 1 error(s) [+0/x1/?0] (11s 719ms)
+Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w2\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) failed with 1 error(s) [+0/x1/?0] (11s 067ms)
 Exit code: 2
 
   In process file artifacts produced:
-    - Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w1\TestResults\Ghcp.HostTests-windows-net11.0-report.html
+    - Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w2\TestResults\Ghcp.HostTests-windows-net11.0-report.html
 
 Test run summary: Failed!
   total: 1
   failed: 1
   succeeded: 0
   skipped: 0
-  duration: 13s 374ms
+  duration: 12s 123ms
 Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes
