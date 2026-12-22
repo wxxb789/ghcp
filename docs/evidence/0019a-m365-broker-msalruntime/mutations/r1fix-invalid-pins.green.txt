@@ -1,5 +1,5 @@
-commit: 9b18fe457c7fdfc642c8b05aed3248d947cafec6
+commit: bddc1686c14cec7c6ffa26ab31b8690e35dc2842
 command: env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet fsi build.fsx self-test --filter dependency-guard.CL-7.invalid-pins
-restored: .harness/DependencyGuard.fs:101
+restored: .harness/DependencyGuard.fs:99
 PASS dependency-guard.CL-7.invalid-pins (Cannot read both msalruntime RID pins)
 SELF-TEST: PASS (1 cases)

@@ -1,6 +1,6 @@
-commit: 5acaeb5f473f751cef39e6d82b270faffea13538
+commit: bddc1686c14cec7c6ffa26ab31b8690e35dc2842
 command: dotnet fsi build.fsx self-test --filter dependency-guard.CL-7.utf16; dotnet fsi build.fsx self-test --filter dependency-guard.CL-7.native-fixture
-mutation: .harness/DependencyGuard.fs:34
+mutation: .harness/DependencyGuard.fs:32
 -         use stream = new MemoryStream(Encoding.UTF8.GetBytes "Microsoft.Identity.Client.NativeInterop.dll", false)
 +         use stream = new MemoryStream(Encoding.Unicode.GetBytes "Microsoft.Identity.Client.NativeInterop.dll", false)
 FAIL dependency-guard.CL-7.utf16 (1 findings)

@@ -1,6 +1,6 @@
-commit: 9b18fe457c7fdfc642c8b05aed3248d947cafec6
+commit: bddc1686c14cec7c6ffa26ab31b8690e35dc2842
 command: env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet fsi build.fsx self-test --filter-prefix dependency-guard.tracked.
-mutation: .harness/DependencyGuard.fs:23
+mutation: .harness/DependencyGuard.fs:21
 -             let extension = Path.GetExtension name
 +             let extension = ""
 PASS dependency-guard.tracked.msalruntime-untracked.dll (MsalRuntimeNative.cs, microsoft.identity.client.nativeinterop.0.20.7.nupkg, msalruntime-deleted.dll, msalruntime-notes.md, msalruntime.dll)

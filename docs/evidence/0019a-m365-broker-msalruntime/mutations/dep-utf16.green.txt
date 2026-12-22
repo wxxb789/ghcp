@@ -1,6 +1,6 @@
-commit: 5acaeb5f473f751cef39e6d82b270faffea13538
+commit: bddc1686c14cec7c6ffa26ab31b8690e35dc2842
 command: dotnet fsi build.fsx self-test --filter dependency-guard.CL-7.utf16; dotnet fsi build.fsx self-test --filter dependency-guard.CL-7.native-fixture
-restored: .harness/DependencyGuard.fs:34
+restored: .harness/DependencyGuard.fs:32
 PASS dependency-guard.CL-7.utf16 (0 findings)
 SELF-TEST: PASS (1 cases)
 PASS dependency-guard.CL-7.native-fixture (["compiled-in NativeInterop module"])
