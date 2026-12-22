@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Runtime.Versioning;
 using System.Security.Principal;
 
@@ -250,6 +251,66 @@ internal sealed partial class MsalRuntimeProvisioner
             {
                 abi.CloseHandle(handle);
             }
+        }
+    }
+
+    private void CleanStaleTemporaryFiles(string directory)
+    {
+        if (!Directory.Exists(directory))
+        {
+            return;
+        }
+
+        foreach (string path in Directory.EnumerateFiles(directory, ".tmp-*"))
+        {
+            try
+            {
+                if (!IsAbandonedTemporaryFile(path))
+                {
+                    continue;
+                }
+
+                using var stream = new FileStream(path, FileMode.Open, FileAccess.ReadWrite, FileShare.None);
+                stream.Dispose();
+                FileDeletion.TryDelete(path);
+            }
+            catch (IOException)
+            {
+            }
+            catch (UnauthorizedAccessException)
+            {
+            }
+        }
+    }
+
+    private bool IsAbandonedTemporaryFile(string path)
+    {
+        ReadOnlySpan<char> name = Path.GetFileName(path).AsSpan(5);
+        int separator = name.IndexOf('-');
+        if (separator <= 0 || !int.TryParse(name[..separator], out int pid) || pid <= 0
+            || !Guid.TryParseExact(name[(separator + 1)..], "N", out _))
+        {
+            // Unknown names cannot belong to a current installer; leave recent files alone.
+            return time.GetUtcNow() - File.GetLastWriteTimeUtc(path) > fetchTimeout;
+        }
+
+        if (pid == Environment.ProcessId)
+        {
+            return false;
+        }
+
+        try
+        {
+            using Process owner = Process.GetProcessById(pid);
+            return owner.HasExited;
+        }
+        catch (ArgumentException)
+        {
+            return true;
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception)
+        {
+            return false;
         }
     }
 }

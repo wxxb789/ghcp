@@ -95,7 +95,7 @@ internal static class M365BrokerDeadline
                     }
                 },
                 CancellationToken.None);
-            _ = ObserveAndDisposeAsync(pending, backendCancellation);
+            _ = ObserveAndDisposeAsync(pending, gate, backendCancellation);
             M365BrokerResult<T> result = await callerWake.Task;
             return Settle(result, gate, pass, cancellationToken);
         }
@@ -123,7 +123,8 @@ internal static class M365BrokerDeadline
                 ? M365BrokerResults.Fail<T>(M365FailureClass.Timeout, "broker call deadline exceeded")
                 : result;
 
-    private static async Task ObserveAndDisposeAsync(Task task, CancellationTokenSource backendCancellation)
+    private static async Task ObserveAndDisposeAsync(
+        Task task, M365DeadlineGate gate, CancellationTokenSource backendCancellation)
     {
         try
         {
@@ -134,6 +135,7 @@ internal static class M365BrokerDeadline
         }
         finally
         {
+            await gate.WaitForCancelAsync();
             backendCancellation.Dispose();
         }
     }

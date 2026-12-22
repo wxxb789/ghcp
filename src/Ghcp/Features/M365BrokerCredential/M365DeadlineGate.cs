@@ -18,6 +18,7 @@ internal sealed class M365DeadlineGate(
     private const int Admitted = 4;
 
     private int order;
+    private Task? cancelTask;
 
     /// <summary>
     /// Atomically admits the backend call into execution before invoking the operation. Returns false
@@ -39,7 +40,7 @@ internal sealed class M365DeadlineGate(
         }
 
         wakeTimeout?.Invoke();
-        QueueBackendCancel();
+        SignalBackendCancel();
     }
 
     /// <summary>
@@ -54,7 +55,7 @@ internal sealed class M365DeadlineGate(
         }
 
         wakeCancelled?.Invoke();
-        QueueBackendCancel();
+        SignalBackendCancel();
     }
 
     private bool TryTransitionToTerminal(int target)
@@ -74,21 +75,38 @@ internal sealed class M365DeadlineGate(
         }
     }
 
-    private void QueueBackendCancel() =>
-        ThreadPool.UnsafeQueueUserWorkItem(
-            static state =>
+    /// <summary>
+    /// Publishes <c>IsCancellationRequested == true</c> synchronously on <see cref="backendCancellation"/>
+    /// via <see cref="CancellationTokenSource.CancelAsync"/> while running registered callbacks on the
+    /// thread pool, so a cold probe or backend sees cancellation immediately without blocking the caller.
+    /// </summary>
+    private void SignalBackendCancel()
+    {
+        try
+        {
+            Task pendingCancel = backendCancellation.CancelAsync();
+            Volatile.Write(ref cancelTask, pendingCancel);
+        }
+        catch (ObjectDisposedException)
+        {
+            // The call already finished and disposed its token; no backend work remains.
+        }
+    }
+
+    /// <summary>Awaits any in-flight <see cref="CancellationTokenSource.CancelAsync"/> callbacks before disposing the CTS.</summary>
+    internal async Task WaitForCancelAsync()
+    {
+        if (Volatile.Read(ref cancelTask) is { } pendingCancel)
+        {
+            try
             {
-                try
-                {
-                    state.Cancel();
-                }
-                catch (ObjectDisposedException)
-                {
-                    // The call already finished and disposed its token; no backend work remains.
-                }
-            },
-            backendCancellation,
-            preferLocal: false);
+                await pendingCancel;
+            }
+            catch (Exception)
+            {
+            }
+        }
+    }
 
     /// <summary>Called when the backend's call returned, before its result is judged.</summary>
     internal bool TryCompleteBackend() => TryTransitionToTerminal(BackendFirst);

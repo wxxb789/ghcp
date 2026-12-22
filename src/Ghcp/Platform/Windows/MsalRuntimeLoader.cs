@@ -117,6 +117,9 @@ internal sealed class MsalRuntimeLoader : IDisposable
         }
         catch (MsalRuntimeImageRejectedException ex) when (removeRejected)
         {
+            // If the flight or caller cancelled while verification ran, never delete or quarantine the
+            // cached image: a newer flight may already be inspecting it.
+            ThrowIfCancelled(isAbandoned, cancellationToken);
             MsalRuntimeFileIdentity identity = opened.Identity;
             opened.ReleaseFileHandle();
             throw new MsalRuntimeImageRejectedException(ex.Message, RemoveVerifiedHandle(identity, fullPath));
@@ -206,6 +209,9 @@ internal sealed class MsalRuntimeLoader : IDisposable
         }
         catch (MsalRuntimeImageRejectedException ex) when (removeRejected)
         {
+            // Same cancellation boundary on the verification-only path: an abandoned flight must not
+            // remove or rename the cached file under a newer flight.
+            ThrowIfCancelled(isAbandoned, cancellationToken);
             MsalRuntimeFileIdentity identity = opened.Identity;
             opened.ReleaseFileHandle();
             throw new MsalRuntimeImageRejectedException(ex.Message, RemoveVerifiedHandle(identity, fullPath));
