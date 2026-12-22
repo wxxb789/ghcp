@@ -43,9 +43,9 @@ Evidence logs were re-run on that commit and migrated to the canonical 0002c lay
 - Test-hygiene choices required by the repository guards, not contract changes: the two Host test classes that
   lived in `MsalRuntimeInstallTests.cs` were split into their own files; the Codec child's `LoadLibraryW`
   interop was moved to `tests/Ghcp.CodecTests/Platform/ChildNative.cs` so R9/platform-guard sees it under
-  `Platform/`; `BrokerAccountCache.Entry` was named `AccountEntry` to keep type names unique; the two files
-  over 800 lines are recorded in `.harness/loc-ratchet.txt`; `MsalRuntimeOperationTests` and
-  `MsalRuntimeBrokerTests` run `[NotInParallel]` so a freed `GCHandle` slot cannot be reused by another test
+  `Platform/`; `BrokerAccountCache.Entry` was named `AccountEntry` to keep type names unique;
+  `MsalRuntimeOperationTests` and `MsalRuntimeBrokerTests` run `[NotInParallel]` so a freed `GCHandle` slot
+  cannot be reused by another test
   during a cookie assertion. `TwoConcurrentInstallersYieldOneVerifiedFile` also asserts the losing cause
   contains `image pin mismatch`, which catches the `File.Move(..., overwrite: true)` mutation on Windows even
   though the ACL-protected replace fails with `UnauthorizedAccessException` instead of allowing both moves.
@@ -183,7 +183,6 @@ recorded provenance, not current-tree failures.
 
 | Command | Exit | Observed counts/output |
 |---|---:|---|
-| `dotnet fsi build.fsx gate --json` at tracked head `683f8a1` | 1 | 17/18 PASS; `dependency-guard` failed with 2 `DEPEND.tracked-native` findings. Self-test: 135 passed; CodecTests JIT/AOT: 349 each, 0 failed; HostTests: 299, 0 failed; smoke: 22 passed. This supersedes the implementation run's unstaged gate result. |
 | `dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release -- --output detailed` | 0 | `total: 349`, `succeeded: 348`, `failed: 0`, `skipped: 1` (`NativeDirectoryOwnedByAnotherSidIsRefusedNeverAdopted`, non-elevated dev host; CI=true fails instead of skipping) |
 | `dotnet test tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release -- --output detailed` | 0 | `total: 299`, `succeeded: 298`, `failed: 0`, `skipped: 1` (`InstallOnUnsupportedPlatformExitsOneWithoutDownloading`, Linux/macOS only) |
 | `env -u CI artifacts/aot-tests/win-x64/Ghcp.CodecTests.exe` | 0 | `total: 349`, `succeeded: 348`, `failed: 0`, `skipped: 1`; published AOT test binary 35,894,784 B (34.23 MB) |
@@ -201,10 +200,41 @@ The source/allowlist checks on the current worktree found `new SocketsHttpHandle
 and no `Ghcp.Features` reference under `src/Ghcp/Platform`. The unstaged tracked-file check did not see two newly
 added harness files; the review-round gate above is the authoritative baseline for that check.
 
-**CI status / residual:** the operator records the final-head CI run id, the per-RID sizes and the CI log
-excerpts from that run before merge; this file carries no run id. NativeAOT cannot cross-OS compile
-on this Windows host, so only win-x64 publish/binary-guard/smoke were observed locally. No live owner broker
-token/sign-in transcript was run; that is an external optional check.
+## Round 6 verification (local, 2026-12-22)
+
+All commands ran from `Q:/repos/ghcp-wt/g0019a` with `CI=false NuGetAudit=false
+DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1`:
+
+| Command | Exit | Observed counts/output |
+|---|---:|---|
+| `dotnet fsi build.fsx loc-guard` | 0 | `LOC-GUARD: PASS` (792 source files); `.harness/loc-ratchet.txt` has no entries |
+| `dotnet fsi build.fsx naming-guard` | 0 | `NAMING-GUARD: PASS` (662 C# files) |
+| `dotnet fsi build.fsx platform-guard` | 0 | `PLATFORM-GUARD: PASS` (662 C# files) |
+| `dotnet fsi build.fsx gate --group build` | 0 | `GATE: PASS`; 3 passed (`build` Release warnaserror, `dotnet format --verify-no-changes`, `harness-compile`), 0 failed |
+| `dotnet fsi build.fsx test` | 0 | codec: 2375 tests, 0 failed (egress 0 violations); host: 678 tests, 0 failed (egress 0 violations) |
+| `dotnet fsi build.fsx self-test --filter-prefix dependency-guard.` | 0 | `SELF-TEST: PASS (45 cases)`; includes CL-7 `utf16`, `prefix`, `unsigned`, `native-fixture` and the `tracked`/`binaries` rows |
+| `dotnet fsi build.fsx evidence-guard` | 0 | `EVIDENCE-GUARD: PASS`; 764 red rows; INFO 0 rows accepted via HEAD-line fallback |
+
+Round 6 added `MsalRuntimeBrokerLifetimeTests.SequentialBrokersRestartNativeRuntimeAfterShutdown`,
+`MsalRuntimeProvisionerWalkTests.VolumeRootRejectionPrecedesDirectoryMutationAndStaleCleanup`,
+`MsalRuntimeLoaderTests.ConcurrentLoadsOnOneLoaderSerializeHandlesAndState`,
+`MsalRuntimeInstallPolicyTests.LastCallerCancellationReturnsImmediatelyWhileVerificationIsBlocked`, and
+`MsalRuntimeDownloadTests.DeclaredLengthAtLimitStillRejectsStreamedOversizeMidCopy`; the mock's
+`--nuget-lying-length` mode omits `Content-Length` and streams chunked past the limit.
+
+**CI status / residual:** observed PR #13 CI runs before this round: [`50959544563`](https://github.com/wxxb789/ghcp/actions/runs/50959544563)
+on `8d64abd1` passed 7/7 jobs and [`50980132808`](https://github.com/wxxb789/ghcp/actions/runs/50980132808) on `38989dfc`
+passed 7/7 jobs (`guards`, `tier2 ubuntu-24.04-arm / linux-arm64`, `tier2 windows-11-arm / win-arm64`,
+`egress-deny`, `ubuntu-latest / linux-x64`, `macos-latest / osx-arm64`, `windows-latest / win-x64`). Against the
+`main` baseline run [`50930542819`](https://github.com/wxxb789/ghcp/actions/runs/50930542819) (`2846d556`), the
+published sizes on `8d64abd1` were linux-x64 `15.12 MB` vs `15.09 MB` (`+0.03 MB`), osx-arm64 `13.97 MB` vs
+`13.95 MB` (`+0.02 MB`), win-x64 `15.52 MB` vs `15.09 MB` (`+0.43 MB`); on `38989dfc` they were linux-x64
+`15.12 MB`, osx-arm64 `13.97 MB`, win-x64 `15.53 MB`. The Windows job on `38989dfc` ran the full `self-test`
+(`755 cases`), including the 14 `dependency-guard.CL-7.*` cases (`no-cache`, `ci-requires-cache`, `cache-present`,
+malformed-pin cases, `utf16`, `prefix`, `unsigned`, `native-fixture`), and JIT/AOT CodecTests `2372/2372`, 0 failed;
+the guards job passed. The final-head CI run for the round 6 commit will be recorded after its push. NativeAOT
+cannot cross-OS compile on this Windows host, so only win-x64 publish/binary-guard/smoke were observed locally.
+No live owner broker token/sign-in transcript was run; that is an external optional check.
 
 ## Contract proof rows
 
@@ -216,7 +246,7 @@ rerun.
 
 | Contract row | Executed proof tests (all green in the final suites unless noted)  |
 |---|---|
-| Verify (Host + Codec) | `Ghcp.HostTests.MsalRuntimeProvisionerTests.RealPinnedPackageInstallsWithProductionPinsAndVerifier`, `SyntheticPackageDownloadsVerifiesNoticeFirstAndInstallsOnlyPinnedEntry`, `RefusedDownloadsAndVerificationLeaveNoFinalOrTempFile` (`oversize`: declared `Content-Length` above the configured limit rejected before reading; `lying-length`: declared `Content-Length` under the limit while the streamed body exceeds it and is rejected while streaming); `Ghcp.CodecTests.Platform.AuthenticodeTests.*`  |
+| Verify (Host + Codec) | `Ghcp.HostTests.MsalRuntimeProvisionerTests.RealPinnedPackageInstallsWithProductionPinsAndVerifier`, `SyntheticPackageDownloadsVerifiesNoticeFirstAndInstallsOnlyPinnedEntry`, `RefusedDownloadsAndVerificationLeaveNoFinalOrTempFile` (`oversize`: declared `Content-Length` above the configured limit rejected before reading; `lying-length`: omitted `Content-Length` streams chunked one byte past the limit and is rejected mid-copy); `MsalRuntimeDownloadTests.OversizeBodyIsRefusedWithOrWithoutContentLength`, `DeclaredLengthAtLimitStillRejectsStreamedOversizeMidCopy` (declared length at the limit with a stream one byte longer is rejected mid-copy); `Ghcp.CodecTests.Platform.AuthenticodeTests.*`  |
 | Authenticode (CodecTests) | `RealPinnedImagePassesRevocationNoneAndPolicy`, `FlippedTextByteFailsWithBadDigest`, `CatalogSignedSystem32ImageWithoutEmbeddedSignatureFails`, `SignerPolicyRejectsWrongRootWrongSubjectMissingEkuAndSingleElement`, `ResultMappingCoversOfflineWarningsAndEveryFailureClass`, `TrustFlagsUseNoRevocationAtLoadAndWholeChainAtOnlineInstall`, `OfflineRevocationWarningStillRequiresTheSignerPolicy`  |
 | Download trust | `NuGetClientUsesConfiguredTrustForTlsDownload` (envA/configA/none/envB), `UpstreamTrustWiringTests.EveryUsedNameGetsTheSharedPrimaryHandler` (`m365` rows)  |
 | Download routing | `ProxyEnvRoutingAndOffMode` (connect/socks/off), `PrimaryHttpErrorFallsBackToV2WithNoticeFirst` (404/500), `DownloadRedirectPolicyFollowsAllowedHttpsAndRefusesInvalid` (follow/http/fourth/outside), `MsalRuntimeRedirectPredicateTests.NuGetRedirectPredicateChecksHttpsAndNuGetHostSuffix`, `MsalRuntimeDownloadTests` (including `DeadlineAbortEndingTheStalledResponseIsClassifiedAsTimeout` and `CallerCancellationEndingTheStalledResponseIsReportedAsCancellation`)  |

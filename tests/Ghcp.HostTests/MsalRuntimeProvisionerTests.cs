@@ -512,8 +512,8 @@ public sealed class MsalRuntimeProvisionerTests
             Task<M365BrokerResult<M365BackendInstallState>> cancelTask = cancelled.InstallAsync(null, cancellation.Token).AsTask();
             await cancelRequested.Task.WaitAsync(ct);
             await cancellation.CancelAsync();
-            M365BrokerResult<M365BackendInstallState> cancelledResult = await cancelTask.WaitAsync(ct);
-            await Assert.That(cancelledResult.Failure?.Class).IsEqualTo(M365FailureClass.Unavailable);
+            await Assert.That(async () => await cancelTask.WaitAsync(ct)).Throws<OperationCanceledException>();
+            await WaitUntilAsync(() => cancelled.GetInstallState().Kind == M365InstallKind.Failed, ct);
             await Assert.That(File.Exists(cancelled.FinalPath)).IsFalse();
             if (Directory.Exists(Path.GetDirectoryName(cancelled.FinalPath)))
             {
@@ -747,5 +747,14 @@ public sealed class MsalRuntimeProvisionerTests
         var services = new ServiceCollection();
         CopilotHttpClientSetup.AddUpstreamClients(services, null, null, OutboundGuard.Configure, null);
         return services.BuildServiceProvider();
+    }
+
+    private static async Task WaitUntilAsync(Func<bool> condition, CancellationToken ct)
+    {
+        while (!condition())
+        {
+            ct.ThrowIfCancellationRequested();
+            await Task.Yield();
+        }
     }
 }

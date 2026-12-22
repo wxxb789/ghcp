@@ -356,7 +356,6 @@ internal sealed partial class MsalRuntimeM365TokenBroker : IM365TokenBroker, IDi
 
     public void Dispose()
     {
-        bool shutdown;
         lock (lifetimeSync)
         {
             if (disposed != 0)
@@ -376,30 +375,30 @@ internal sealed partial class MsalRuntimeM365TokenBroker : IM365TokenBroker, IDi
             {
                 processLifetime.ReleaseBroker();
             }
-
-            shutdown = TakeShutdown();
         }
 
-        if (shutdown)
-        {
-            ShutdownNative();
-        }
+        TryCompleteShutdown();
     }
 
-    private bool TakeShutdown()
+    private void TryCompleteShutdown()
     {
-        if (!admissionClosed || !started || shutdownDone)
+        lock (lifetimeSync)
         {
-            return false;
+            if (!admissionClosed || !started || shutdownDone)
+            {
+                return;
+            }
         }
 
-        if (!processLifetime.TryCompleteShutdown(out bool callNative))
+        if (!processLifetime.TryCompleteShutdown(abi.Shutdown))
         {
-            return false;
+            return;
         }
 
-        shutdownDone = true;
-        return callNative;
+        lock (lifetimeSync)
+        {
+            shutdownDone = true;
+        }
     }
 
     private OperationAdmission? TryAdmitOperation()
@@ -418,30 +417,13 @@ internal sealed partial class MsalRuntimeM365TokenBroker : IM365TokenBroker, IDi
 
     private void ReleaseAdmission()
     {
-        bool shutdown;
         lock (lifetimeSync)
         {
             processLifetime.LeaveOperation();
-            shutdown = TakeShutdown();
         }
 
-        if (shutdown)
-        {
-            ShutdownNative();
-        }
-
+        TryCompleteShutdown();
         afterAdmissionRelease?.Invoke();
-    }
-
-    private void ShutdownNative()
-    {
-        try
-        {
-            abi.Shutdown();
-        }
-        catch (Exception)
-        {
-        }
     }
 
     private async ValueTask<M365BrokerResult<MsalRuntimeModule>> EnsureStartedAsync(CancellationToken cancellationToken)

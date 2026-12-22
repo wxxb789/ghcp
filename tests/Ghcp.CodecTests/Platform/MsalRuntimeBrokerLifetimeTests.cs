@@ -52,4 +52,25 @@ public sealed class MsalRuntimeBrokerLifetimeTests
         await Assert.That(abi.ShutdownCalls).IsEqualTo(1);
         abi.AssertNoCallbackViolations();
     }
+
+    [Test, Timeout(10_000)]
+    public async Task SequentialBrokersRestartNativeRuntimeAfterShutdown(CancellationToken ct)
+    {
+        var abi = new FakeMsalRuntimeAbi();
+        using (var brokerA = NewBroker(abi, new FakeMsalRuntimeProvisioner(), new FakeTimeProvider()))
+        {
+            await Assert.That((await brokerA.GetAvailabilityAsync(ct)).Kind).IsEqualTo(M365AvailabilityKind.Ready);
+            await Assert.That(abi.StartupCalls).IsEqualTo(1);
+        }
+
+        await Assert.That(abi.ShutdownCalls).IsEqualTo(1);
+        using (var brokerB = NewBroker(abi, new FakeMsalRuntimeProvisioner(), new FakeTimeProvider()))
+        {
+            await Assert.That((await brokerB.GetAvailabilityAsync(ct)).Kind).IsEqualTo(M365AvailabilityKind.Ready);
+            await Assert.That(abi.StartupCalls).IsEqualTo(2);
+        }
+
+        await Assert.That(abi.ShutdownCalls).IsEqualTo(2);
+        abi.AssertNoCallbackViolations();
+    }
 }

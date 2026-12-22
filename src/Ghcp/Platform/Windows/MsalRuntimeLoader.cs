@@ -31,6 +31,7 @@ internal sealed class MsalRuntimeLoader : IDisposable
     private readonly Action? afterWalk;
     private readonly Action? afterLoad;
     private readonly Func<string, string, string?>? ancestorCheck;
+    private readonly object sync = new();
     private readonly List<nint> heldHandles = [];
     private string? verifiedPath;
     private bool disposed;
@@ -54,9 +55,27 @@ internal sealed class MsalRuntimeLoader : IDisposable
         this.ancestorCheck = ancestorCheck;
     }
 
-    internal string? VerifiedPath => verifiedPath;
+    internal string? VerifiedPath
+    {
+        get
+        {
+            lock (sync)
+            {
+                return verifiedPath;
+            }
+        }
+    }
 
-    internal int HeldHandleCount => heldHandles.Count;
+    internal int HeldHandleCount
+    {
+        get
+        {
+            lock (sync)
+            {
+                return heldHandles.Count;
+            }
+        }
+    }
 
     internal static bool IsRuntimeLibraryName(string name) =>
         string.Equals(name, "msalruntime", StringComparison.OrdinalIgnoreCase)
@@ -64,6 +83,15 @@ internal sealed class MsalRuntimeLoader : IDisposable
 
     internal MsalRuntimeModule Load(
         string absolutePath, string version, MsalRuntimePins.Entry pin, bool removeRejected = false)
+    {
+        lock (sync)
+        {
+            return LoadCore(absolutePath, version, pin, removeRejected);
+        }
+    }
+
+    private MsalRuntimeModule LoadCore(
+        string absolutePath, string version, MsalRuntimePins.Entry pin, bool removeRejected)
     {
         ObjectDisposedException.ThrowIf(disposed, this);
         string fullPath = Path.GetFullPath(absolutePath);
@@ -109,6 +137,15 @@ internal sealed class MsalRuntimeLoader : IDisposable
     /// <summary>Walks and holds the protected directory chain, opens one handle, hashes and verifies it.</summary>
     internal AuthenticodeVerifier.Outcome VerifyFile(
         string absolutePath, MsalRuntimePins.Entry pin, bool load, bool removeRejected = false)
+    {
+        lock (sync)
+        {
+            return VerifyFileCore(absolutePath, pin, load, removeRejected);
+        }
+    }
+
+    private AuthenticodeVerifier.Outcome VerifyFileCore(
+        string absolutePath, MsalRuntimePins.Entry pin, bool load, bool removeRejected)
     {
         ObjectDisposedException.ThrowIf(disposed, this);
         string fullPath = Path.GetFullPath(absolutePath);
@@ -314,7 +351,13 @@ internal sealed class MsalRuntimeLoader : IDisposable
             return 0;
         }
 
-        return ResolveWith(abi, verifiedPath)
+        string? path;
+        lock (sync)
+        {
+            path = verifiedPath;
+        }
+
+        return ResolveWith(abi, path)
             ?? throw new DllNotFoundException("msalruntime is not installed or verified.");
     }
 
@@ -439,18 +482,21 @@ internal sealed class MsalRuntimeLoader : IDisposable
 
     public void Dispose()
     {
-        if (disposed)
+        lock (sync)
         {
-            return;
-        }
+            if (disposed)
+            {
+                return;
+            }
 
-        disposed = true;
-        for (int index = heldHandles.Count - 1; index >= 0; index--)
-        {
-            abi.CloseHandle(heldHandles[index]);
-        }
+            disposed = true;
+            for (int index = heldHandles.Count - 1; index >= 0; index--)
+            {
+                abi.CloseHandle(heldHandles[index]);
+            }
 
-        heldHandles.Clear();
+            heldHandles.Clear();
+        }
     }
 
     private sealed class SafeFileHandleFactory : IDisposable

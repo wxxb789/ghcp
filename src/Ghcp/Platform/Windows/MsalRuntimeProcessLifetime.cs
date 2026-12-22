@@ -72,23 +72,40 @@ internal sealed class MsalRuntimeProcessLifetime
 
     internal void ObserveCallback() => Interlocked.Exchange(ref callbackObserved, 1);
 
-    internal bool TryCompleteShutdown(out bool callNative)
+    internal bool TryCompleteShutdown(Action shutdown)
     {
         lock (sync)
         {
-            callNative = false;
             if (liveBrokers != 0 || activeOperations != 0)
             {
                 return false;
             }
 
-            if (shutdownDone)
+            if (!startedNative || shutdownDone)
             {
                 return true;
             }
 
-            shutdownDone = true;
-            callNative = Volatile.Read(ref callbackObserved) == 0 && !MsalRuntimeCompletion.InCallback;
+            if (Volatile.Read(ref callbackObserved) == 0 && !MsalRuntimeCompletion.InCallback)
+            {
+                try
+                {
+                    shutdown();
+                }
+                catch (Exception)
+                {
+                }
+                finally
+                {
+                    startedNative = false;
+                    shutdownDone = false;
+                }
+            }
+            else
+            {
+                shutdownDone = true;
+            }
+
             return true;
         }
     }

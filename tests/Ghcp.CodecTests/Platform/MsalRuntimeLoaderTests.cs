@@ -410,6 +410,33 @@ public sealed class MsalRuntimeLoaderTests
         }
     }
 
+    [Test, RunOn(OS.Windows), Timeout(10_000)]
+    public async Task ConcurrentLoadsOnOneLoaderSerializeHandlesAndState(CancellationToken ct)
+    {
+        string appDirectory = MsalRuntimeTestSupport.NewAppDirectory();
+        try
+        {
+            string fullPath = MsalRuntimeTestSupport.InstallPinnedImage(appDirectory);
+            var abi = new LoaderTestAbi { FakeLoadLibrary = true };
+            using var loader = new MsalRuntimeLoader(abi, (_, _) => Pass);
+            Task<MsalRuntimeModule>[] loads = Enumerable.Range(0, 8)
+                .Select(_ => Task.Run(
+                    () => loader.Load(fullPath, MsalRuntimePins.Version, MsalRuntimePins.X64), ct))
+                .ToArray();
+            MsalRuntimeModule[] modules = await Task.WhenAll(loads);
+
+            await Assert.That(modules.All(module => module.Handle == abi.FakeModule)).IsTrue();
+            await Assert.That(loader.VerifiedPath).IsEqualTo(fullPath);
+            await Assert.That(loader.HeldHandleCount).IsEqualTo(modules.Length * 4);
+            loader.Dispose();
+            await Assert.That(loader.HeldHandleCount).IsEqualTo(0);
+        }
+        finally
+        {
+            MsalRuntimeTestSupport.DeleteAppDirectory(appDirectory);
+        }
+    }
+
     private static string[] DaclRules(string path) =>
         new DirectoryInfo(path).GetAccessControl(AccessControlSections.Owner | AccessControlSections.Access)
             .GetAccessRules(true, true, typeof(SecurityIdentifier))

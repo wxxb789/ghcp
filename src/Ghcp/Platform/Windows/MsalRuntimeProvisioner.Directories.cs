@@ -11,6 +11,7 @@ internal sealed partial class MsalRuntimeProvisioner
     private const uint WriteDac = 0x00040000;
     private const uint ShareRead = 0x00000001;
     private const uint ShareWrite = 0x00000002;
+    private const uint ShareDelete = 0x00000004;
     private const uint OpenExisting = 3;
     private const uint FlagBackupSemantics = 0x02000000;
     private const uint FlagOpenReparsePoint = 0x00200000;
@@ -73,7 +74,7 @@ internal sealed partial class MsalRuntimeProvisioner
             return volumeError;
         }
 
-        var components = new List<(string Path, bool Native)>();
+        var components = new List<(string Path, bool Native)> { (root, false) };
         string relative = fullApp[root.Length..];
         string current = root;
         foreach (string segment in relative.Split(
@@ -114,8 +115,9 @@ internal sealed partial class MsalRuntimeProvisioner
                 return $"MSALRuntime path rejected: component is not a directory: {path}";
             }
 
+            uint share = native ? ShareRead | ShareWrite : ShareRead | ShareWrite | ShareDelete;
             nint handle = abi.CreateFileW(
-                path, FileReadAttributes | ReadControl, ShareRead | ShareWrite, 0, OpenExisting,
+                path, FileReadAttributes | ReadControl, share, 0, OpenExisting,
                 FlagBackupSemantics | FlagOpenReparsePoint, 0);
             if (handle == 0 || handle == -1)
             {

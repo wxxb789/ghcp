@@ -164,11 +164,10 @@ internal sealed partial class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
             else
             {
                 var cancellation = CancellationTokenSource.CreateLinkedTokenSource(lifetime.Token);
-                flight = new InstallFlight(InstallCoreAsync(notice, cancellation.Token), cancellation);
-                flight.Waiters++;
+                installing = true;
+                flight = new InstallFlight(Task.Run(() => InstallCoreAsync(notice, cancellation.Token)), cancellation);
                 installFlight = flight;
                 AttachFlightCleanup(flight);
-                return WaitFlightAsync(flight, cancellationToken);
             }
 
             flight.Waiters++;
@@ -222,14 +221,7 @@ internal sealed partial class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
 
             if (last)
             {
-                try
-                {
-                    return await flight.Task;
-                }
-                catch (Exception ex)
-                {
-                    return M365BrokerResults.Fail<M365BackendInstallState>(M365FailureClass.Unavailable, ex.Message);
-                }
+                throw new OperationCanceledException(cancellationToken);
             }
 
             return M365BrokerResults.Fail<M365BackendInstallState>(M365FailureClass.Unavailable, "download cancelled");
@@ -251,11 +243,6 @@ internal sealed partial class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
     {
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, lifetime.Token);
         CancellationToken token = linked.Token;
-        lock (sync)
-        {
-            installing = true;
-        }
-
         try
         {
             try

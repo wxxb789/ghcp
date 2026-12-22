@@ -90,6 +90,20 @@ public sealed class MsalRuntimeDownloadTests
         await Assert.That(body.Length).IsEqualTo(declared ? 0L : 4L);
     }
 
+    [Test, Timeout(10_000)]
+    public async Task DeclaredLengthAtLimitStillRejectsStreamedOversizeMidCopy(CancellationToken ct)
+    {
+        byte[] package = [1, 2, 3, 4, 5];
+        using var client = new HttpClient(new DeclaredLengthOversizeHandler(package, declaredLength: 4));
+        var fetch = new MsalRuntimeDownload(
+            client, TimeProvider.System, new Uri("http://127.0.0.1/package"), limit: 4);
+        using var body = new MemoryStream();
+        var error = await Assert.That(async () => await fetch.FetchAsync(body, notice: null, ct))
+            .Throws<MsalRuntimeDownloadException>();
+        await Assert.That(error!.Message).IsEqualTo("could not read package: limit");
+        await Assert.That(body.Length).IsEqualTo(4L);
+    }
+
     [Test]
     [Arguments(false)]
     [Arguments(true)]
@@ -242,6 +256,17 @@ public sealed class MsalRuntimeDownloadTests
         protected override Task<HttpResponseMessage> SendAsync(
             HttpRequestMessage request, CancellationToken cancellationToken) =>
             Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = new StreamContent(body) });
+    }
+
+    private sealed class DeclaredLengthOversizeHandler(byte[] body, long declaredLength) : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(
+            HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            var content = new StreamContent(new MemoryStream(body));
+            content.Headers.ContentLength = declaredLength;
+            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = content });
+        }
     }
 
     private sealed class PrimaryFailureHandler(byte[] package, List<string> requests) : HttpMessageHandler

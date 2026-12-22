@@ -220,6 +220,47 @@ public sealed class MsalRuntimeInstallPolicyTests
     }
 
     [Test, RunOn(OS.Windows), Timeout(10_000)]
+    public async Task LastCallerCancellationReturnsImmediatelyWhileVerificationIsBlocked(CancellationToken ct)
+    {
+        await using var fixture = new InstallFixture();
+        await fixture.StartAsync(ct);
+        using var entered = new ManualResetEventSlim();
+        using var release = new ManualResetEventSlim();
+        using MsalRuntimeProvisioner provisioner = fixture.Create((path, _, _, _) =>
+        {
+            if (Path.GetFileName(path) != "msalruntime.dll")
+            {
+                entered.Set();
+                release.Wait(ct);
+            }
+
+            return new AuthenticodeVerifier.Outcome(true, false, null);
+        });
+        using var cancellation = new CancellationTokenSource();
+        Task<M365BrokerResult<M365BackendInstallState>> install =
+            provisioner.InstallAsync(null, cancellation.Token).AsTask();
+        await Task.Run(() => entered.Wait(ct), ct);
+        await cancellation.CancelAsync();
+        try
+        {
+            await Assert.That(async () => await install.WaitAsync(TimeSpan.FromSeconds(1), ct))
+                .Throws<OperationCanceledException>();
+        }
+        finally
+        {
+            release.Set();
+        }
+
+        await WaitUntilAsync(() => provisioner.GetInstallState().Kind == M365InstallKind.Failed, ct);
+        await Assert.That(File.Exists(provisioner.FinalPath)).IsFalse();
+        string? finalDirectory = Path.GetDirectoryName(provisioner.FinalPath);
+        if (Directory.Exists(finalDirectory))
+        {
+            await Assert.That(Directory.EnumerateFiles(finalDirectory, ".tmp-*").Any()).IsFalse();
+        }
+    }
+
+    [Test, RunOn(OS.Windows), Timeout(10_000)]
     [Arguments("path")]
     [Arguments("acl")]
     [Arguments("load")]
@@ -406,6 +447,15 @@ public sealed class MsalRuntimeInstallPolicyTests
         "load" => new InvalidOperationException("MSALRuntime load failed"),
         _ => throw new ArgumentOutOfRangeException(nameof(failure)),
     };
+
+    private static async Task WaitUntilAsync(Func<bool> condition, CancellationToken ct)
+    {
+        while (!condition())
+        {
+            ct.ThrowIfCancellationRequested();
+            await Task.Yield();
+        }
+    }
 
     private sealed class InstallFixture : IAsyncDisposable
     {
