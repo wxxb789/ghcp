@@ -69,6 +69,9 @@ public sealed class UsageStatusHandler
                 throw new OperationCanceledException(error.Message, error, cancellationToken);
             }
 
+            // A deadline that expired while the error body was read ends as the timeout envelope,
+            // never as the upstream status the read happened to complete with.
+            cancellationToken.ThrowIfCancellationRequested();
             await ModelsListProjection.WriteBodyAsync(
                 context,
                 failure.StatusCode,
@@ -124,7 +127,7 @@ public sealed class UsageStatusHandler
     // An aborted upstream read under the total deadline is a timeout, not an internal error;
     // a client abort keeps its own cancellation priority and is never reclassified.
     private static bool IsAbortedBodyRead(Exception error, CancellationToken deadline, CancellationToken clientAbort) =>
-        (error is IOException or HttpRequestException
+        (error is IOException or HttpRequestException or ObjectDisposedException
             or SocketException { SocketErrorCode: SocketError.OperationAborted or SocketError.Interrupted })
         && deadline.IsCancellationRequested
         && !clientAbort.IsCancellationRequested;

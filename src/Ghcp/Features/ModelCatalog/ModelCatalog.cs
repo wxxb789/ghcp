@@ -136,7 +136,7 @@ public sealed class ModelCatalog
                 CopilotModelsJsonContext.Default.CopilotModelsResponse,
                 exchange.Token);
         }
-        catch (Exception ex) when (ex is IOException or HttpRequestException
+        catch (Exception ex) when (ex is IOException or HttpRequestException or ObjectDisposedException
                 or SocketException { SocketErrorCode: SocketError.OperationAborted or SocketError.Interrupted }
             && exchange.Token.IsCancellationRequested
             && !cancellationToken.IsCancellationRequested)
@@ -145,10 +145,23 @@ public sealed class ModelCatalog
         }
         catch (JsonException ex)
         {
+            // The deadline may have expired while the catalog was deserialized: report the timeout,
+            // never a local catalog error for a body that arrived in time.
+            exchange.Token.ThrowIfCancellationRequested();
             throw new ModelCatalogException($"the model catalog is not valid JSON: {ex.Message}");
         }
 
-        Index index = BuildIndex(payload);
+        Index index;
+        try
+        {
+            index = BuildIndex(payload);
+        }
+        catch (ModelCatalogException) when (exchange.Token.IsCancellationRequested)
+        {
+            // An index rejected after the deadline expired is a timeout, not a malformed catalog.
+            throw new OperationCanceledException(exchange.Token);
+        }
+
         // Never publish an index built after the deadline expired.
         exchange.Token.ThrowIfCancellationRequested();
         return index;

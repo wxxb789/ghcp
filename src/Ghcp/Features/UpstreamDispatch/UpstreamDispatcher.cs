@@ -377,7 +377,7 @@ public sealed partial class UpstreamDispatcher
                 RecordRetry(recovery);
                 if (_logger.IsEnabled(LogLevel.Warning))
                 {
-                    LogRetry(_logger, StatusLabel(status), attempt.Method.Method, SanitizeLogPath(uri.AbsolutePath),
+                    LogRetry(_logger, StatusLabel(status), attempt.Method.Method, SanitizeLogPath(attempt.Method, attempt.Path),
                         FormatDuration(delayMs), recovery.RetryCount, recovery.RetryLimit);
                 }
 
@@ -551,24 +551,34 @@ public sealed partial class UpstreamDispatcher
         _ => status.ToString(CultureInfo.InvariantCulture),
     };
 
-    private static string SanitizeLogPath(string path)
+    private static string SanitizeLogPath(HttpMethod method, string path)
     {
-        const string marker = "/responses/";
-        int start = path.IndexOf(marker, StringComparison.Ordinal);
-        if (start < 0)
+        // The attempt's own relative path, never the resolved URI: a base address that happens to
+        // contain /responses/ must not shift the segment this redacts. Logged paths keep the
+        // leading slash of the request target.
+        if (!path.StartsWith('/'))
+        {
+            path = string.Concat("/", path);
+        }
+
+        const string marker = "responses/";
+        int markerStart = path.IndexOf(marker, StringComparison.Ordinal);
+        if (markerStart < 0)
+        {
+            return path;
+        }
+
+        // Token counting is a fixed route with nothing caller-supplied to hide, but only the POST
+        // to that exact path: a GET names a response whose id merely spells input_tokens.
+        if (method == HttpMethod.Post
+            && path.AsSpan(markerStart).TrimStart('/').SequenceEqual("responses/input_tokens"))
         {
             return path;
         }
 
         // A resource lookup carries a caller-supplied Responses ID; keep it out of default logs.
-        start += marker.Length;
+        int start = markerStart + marker.Length;
         int end = path.IndexOf('/', start);
-        if (path.AsSpan(start, end < 0 ? path.Length - start : end - start).SequenceEqual("input_tokens"))
-        {
-            // Token counting is a fixed route with nothing caller-supplied to hide.
-            return path;
-        }
-
         return end < 0
             ? string.Concat(path.AsSpan(0, start), "{id}")
             : string.Concat(path.AsSpan(0, start), "{id}", path.AsSpan(end));

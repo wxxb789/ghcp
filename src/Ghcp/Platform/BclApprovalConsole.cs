@@ -64,8 +64,8 @@ public sealed class BclApprovalConsole : IApprovalConsole
             _setControlCMode(true);
             if (DrainBufferedKeys())
             {
-                // stdin hung up while draining: a TTY that reports keys available and returns EOF
-                // on every read would otherwise be polled forever. Restore the terminal and refuse.
+                // stdin hung up or flooded while draining: neither can prove the buffer is clean,
+                // so the terminal is restored and the request refused instead of prompted.
                 RestoreControlCMode(previousMode);
                 return TerminalPrompt.EndOfInput;
             }
@@ -81,7 +81,10 @@ public sealed class BclApprovalConsole : IApprovalConsole
     private static bool DefaultStdinIsBackground() =>
         !OperatingSystem.IsWindows() && UnixTerminal.StdinIsBackgroundProcessGroup();
 
-    /// <summary>Discards buffered keys; true when stdin reported EOF instead of a key.</summary>
+    /// <summary>
+    /// Discards buffered keys; true when the buffer cannot be proven clean because stdin reported
+    /// EOF or kept claiming keys past the bound.
+    /// </summary>
     private bool DrainBufferedKeys()
     {
         try
@@ -101,7 +104,9 @@ public sealed class BclApprovalConsole : IApprovalConsole
                 }
             }
 
-            return false;
+            // A flood that outlasts the bound leaves unread keys behind; opening an approvable
+            // prompt over them would let stale input approve this very request.
+            return _keyAvailable();
         }
         catch (Exception error) when (error is IOException or InvalidOperationException)
         {
@@ -148,7 +153,7 @@ public sealed class BclApprovalConsole : IApprovalConsole
     {
         internal static readonly TerminalPrompt Closed = new(null, false);
 
-        /// <summary>Opened after stdin reported EOF while draining; every read is EOF.</summary>
+        /// <summary>Opened after stdin reported EOF or an unbounded key flood while draining.</summary>
         internal static readonly TerminalPrompt EndOfInput = new(null, false);
 
         private bool _endOfInput;
@@ -206,9 +211,14 @@ public sealed class BclApprovalConsole : IApprovalConsole
 
             try
             {
-                // Discard only buffered keys; never wait for an answer to a closed prompt.
-                while (!_endOfInput && console.TryReadInput() is { Kind: ApprovalInputKind.Key })
+                // Discard only buffered keys; never wait for an answer to a closed prompt. The
+                // drain is bounded so sustained input during close cannot hold up the queue.
+                for (int drained = 0; !_endOfInput && drained < MaximumDrainedKeys; drained++)
                 {
+                    if (console.TryReadInput() is not { Kind: ApprovalInputKind.Key })
+                    {
+                        break;
+                    }
                 }
             }
             finally

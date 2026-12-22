@@ -156,7 +156,7 @@ public sealed class ResponsesResourcesHandler
         {
             payload = await exchange.Response.Content.ReadAsByteArrayAsync(exchange.Token);
         }
-        catch (Exception error) when (error is IOException or HttpRequestException
+        catch (Exception error) when (error is IOException or HttpRequestException or ObjectDisposedException
                 or SocketException { SocketErrorCode: SocketError.OperationAborted or SocketError.Interrupted }
             && exchange.Token.IsCancellationRequested
             && !context.RequestAborted.IsCancellationRequested)
@@ -167,6 +167,9 @@ public sealed class ResponsesResourcesHandler
         JsonRewriteParseResult parsed = JsonRewriteParser.Parse(payload, rejectDuplicateKeys: false);
         if (!parsed.Success)
         {
+            // The deadline may have expired while the body was projected: a local 500 must not
+            // replace the timeout.
+            exchange.Token.ThrowIfCancellationRequested();
             throw new ProxyErrorException(ProxyError.Internal("upstream response body is not valid JSON"));
         }
 

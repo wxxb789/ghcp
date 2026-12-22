@@ -112,6 +112,38 @@ public sealed class RequestRateLimiterTests
     }
 
     [Test, Timeout(10_000)]
+    public async Task ParallelCancellationsNeverLeakAPendingWaiter(CancellationToken ct)
+    {
+        var clock = new FakeTimeProvider();
+        var limiter = new RequestRateLimiter(1, wait: true, clock, maxPending: 4096);
+        await limiter.AcquireAsync(ct);
+
+        int workers = Math.Max(2, Math.Min(Environment.ProcessorCount, 8));
+        Task[] storm = [.. Enumerable.Range(0, workers).Select(_ => Task.Run(async () =>
+        {
+            for (int i = 0; i < 32; i++)
+            {
+                using var abandoned = new CancellationTokenSource();
+                Task waiter = limiter.AcquireAsync(abandoned.Token).AsTask();
+                abandoned.Cancel();
+                var cancellation = await Assert.ThrowsAsync<OperationCanceledException>(() => waiter);
+                await Assert.That(cancellation!.CancellationToken).IsEqualTo(abandoned.Token);
+            }
+        }, ct))];
+
+        await Task.WhenAll(storm);
+
+        // Every reservation was released: a decrement that raced an increment would leave the
+        // counter above zero and permanently shrink the queue.
+        await Assert.That(limiter.PendingWaiters).IsEqualTo(0);
+        using var probe = new CancellationTokenSource();
+        Task pending = limiter.AcquireAsync(probe.Token).AsTask();
+        probe.Cancel();
+        await Assert.ThrowsAsync<OperationCanceledException>(() => pending);
+        await Assert.That(limiter.PendingWaiters).IsEqualTo(0);
+    }
+
+    [Test, Timeout(10_000)]
     public async Task WallClockChangesCannotReopenOrExtendTheSlot(CancellationToken ct)
     {
         var clock = new RateLimitClock(new DateTimeOffset(2026, 12, 19, 0, 0, 0, TimeSpan.Zero));

@@ -130,12 +130,16 @@ public sealed class UpstreamTimeoutTests
     [Test, Timeout(10_000)]
     [Arguments(ChatPath, "io")]
     [Arguments(ChatPath, "aborted")]
+    [Arguments(ChatPath, "disposed")]
     [Arguments("/v1/responses/resp_bad", "io")]
     [Arguments("/v1/responses/resp_bad", "aborted")]
+    [Arguments("/v1/responses/resp_bad", "disposed")]
     [Arguments("/usage", "io")]
     [Arguments("/usage", "aborted")]
+    [Arguments("/usage", "disposed")]
     [Arguments("/models", "io")]
     [Arguments("/models", "aborted")]
+    [Arguments("/models", "disposed")]
     public async Task TotalDeadlineDuringBodyReadMapsTo504(string route, string fault, CancellationToken ct)
     {
         ObservingFakeTimeProvider clock = Clock();

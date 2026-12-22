@@ -62,7 +62,7 @@ public sealed partial class RequestRateLimiter
             {
                 // Bound the waiter queue. A refused request does not advance the schedule, so the
                 // requests already queued keep their slots.
-                full = Volatile.Read(ref _pendingWaiters) >= _maxPending;
+                full = _pendingWaiters >= _maxPending;
                 if (!full)
                 {
                     _pendingWaiters++;
@@ -87,6 +87,18 @@ public sealed partial class RequestRateLimiter
         return WaitForSlotAsync(slot, cancellationToken);
     }
 
+    /// <summary>Waiters queued on their reserved slot; the queue bound reads the same counter.</summary>
+    internal int PendingWaiters
+    {
+        get
+        {
+            lock (_sync)
+            {
+                return _pendingWaiters;
+            }
+        }
+    }
+
     private async ValueTask WaitForSlotAsync(Int128 slot, CancellationToken cancellationToken)
     {
         try
@@ -107,7 +119,13 @@ public sealed partial class RequestRateLimiter
         }
         finally
         {
-            Interlocked.Decrement(ref _pendingWaiters);
+            // The reservation is taken under _sync, so the release must be taken there too: an
+            // atomic decrement racing a read-modify-write increment loses the release and the
+            // queue stays permanently smaller.
+            lock (_sync)
+            {
+                _pendingWaiters--;
+            }
         }
     }
 }

@@ -140,7 +140,40 @@ public sealed class UpstreamRecoveryPolicyTests
         using var queue = new UpstreamAdmissionQueue(concurrency: 1);
         using var cancellation = new CancellationTokenSource();
         AdmissionLease lease = await queue.AcquireAsync(new AdmissionRequest(), ct);
-        var content = new ObservingContent(() => queue.Snapshot().Active);
+        Task<AdmissionLease>? next = null;
+        var content = new ObservingContent(() => queue.Snapshot().Active, () => next?.IsCompleted ?? false);
+        var exchange = new UpstreamExchange(
+            new HttpResponseMessage { Content = content }, lease, null, cancellation.Token);
+        try
+        {
+            next = queue.AcquireAsync(new AdmissionRequest(), ct).AsTask();
+            await Assert.That(next.IsCompleted).IsFalse();
+
+            cancellation.Cancel();
+
+            // The abort disposes the upstream response first: the slot is still held and the
+            // queued request has not been granted yet, so it can never start on a draining
+            // connection.
+            await Assert.That(content.Disposed).IsTrue();
+            await Assert.That(content.ActiveAtDispose).IsEqualTo(1);
+            await Assert.That(content.NextGrantedAtDispose).IsFalse();
+
+            using AdmissionLease granted = await next.WaitAsync(ct);
+            await Assert.That(queue.Snapshot().Active).IsEqualTo(1);
+        }
+        finally
+        {
+            exchange.Dispose();
+        }
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task AThrowingTeardownStillReleasesTheSlotAndNeverEscapesTheDeadlineCallback(CancellationToken ct)
+    {
+        using var queue = new UpstreamAdmissionQueue(concurrency: 1);
+        using var cancellation = new CancellationTokenSource();
+        AdmissionLease lease = await queue.AcquireAsync(new AdmissionRequest(), ct);
+        var content = new ThrowingDisposeContent();
         var exchange = new UpstreamExchange(
             new HttpResponseMessage { Content = content }, lease, null, cancellation.Token);
         try
@@ -148,13 +181,11 @@ public sealed class UpstreamRecoveryPolicyTests
             Task<AdmissionLease> next = queue.AcquireAsync(new AdmissionRequest(), ct).AsTask();
             await Assert.That(next.IsCompleted).IsFalse();
 
+            // A content whose disposal throws must neither fail the cancellation callback that
+            // runs the teardown nor keep the admission slot while the connection is already gone.
             cancellation.Cancel();
 
-            // The abort disposes the upstream response first: the slot is still held at that
-            // moment, so the queued request can never start on a draining connection.
             await Assert.That(content.Disposed).IsTrue();
-            await Assert.That(content.ActiveAtDispose).IsEqualTo(1);
-
             using AdmissionLease granted = await next.WaitAsync(ct);
             await Assert.That(queue.Snapshot().Active).IsEqualTo(1);
         }
@@ -192,11 +223,13 @@ public sealed class UpstreamRecoveryPolicyTests
         }
     }
 
-    private sealed class ObservingContent(Func<int> activeSlots) : HttpContent
+    private sealed class ObservingContent(Func<int> activeSlots, Func<bool>? nextGranted = null) : HttpContent
     {
         public bool Disposed { get; private set; }
 
         public int ActiveAtDispose { get; private set; } = -1;
+
+        public bool NextGrantedAtDispose { get; private set; }
 
         protected override Task SerializeToStreamAsync(Stream stream, TransportContext? context) =>
             Task.CompletedTask;
@@ -210,8 +243,30 @@ public sealed class UpstreamRecoveryPolicyTests
         protected override void Dispose(bool disposing)
         {
             ActiveAtDispose = activeSlots();
+            NextGrantedAtDispose = nextGranted?.Invoke() ?? false;
             Disposed = true;
             base.Dispose(disposing);
+        }
+    }
+
+    private sealed class ThrowingDisposeContent : HttpContent
+    {
+        public bool Disposed { get; private set; }
+
+        protected override Task SerializeToStreamAsync(Stream stream, TransportContext? context) =>
+            Task.CompletedTask;
+
+        protected override bool TryComputeLength(out long length)
+        {
+            length = 0;
+            return true;
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            Disposed = true;
+            base.Dispose(disposing);
+            throw new InvalidOperationException("the aborted connection could not be torn down cleanly");
         }
     }
 

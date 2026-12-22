@@ -1,4 +1,5 @@
 using System.IO.Pipelines;
+using System.Threading.Tasks.Sources;
 using Ghcp.Kernel.Sse;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.Features;
@@ -13,19 +14,19 @@ public sealed class SseOutputTests
         Scenario scenario = Scenario.Create();
         ValueTask<FlushResult> flush = SseOutput.FlushAsync(
             scenario.Writer, scenario.DeadlineAbort, scenario.ClientAbort.Token, scenario.UpstreamToken.Token);
-        await scenario.Writer.Started.WaitAsync(ct);
-        await Assert.That(scenario.Writer.FlushToken).IsEqualTo(scenario.UpstreamToken.Token);
+        await scenario.Gate.Started.WaitAsync(ct);
+        await Assert.That(scenario.Gate.FlushToken).IsEqualTo(scenario.UpstreamToken.Token);
 
         // The peer drained the response while the deadline was being reported: a flush that
         // completed in time must keep a clean EOF instead of resetting the connection.
-        scenario.Writer.Complete(new FlushResult(isCanceled: false, isCompleted: false));
+        scenario.Gate.Complete(new FlushResult(isCanceled: false, isCompleted: false));
         FlushResult result = await flush;
         scenario.UpstreamToken.Cancel();
         scenario.DeadlineAbort.AbortIfRequested();
 
         await Assert.That(result.IsCanceled).IsFalse();
         await Assert.That(scenario.Aborted).IsFalse();
-        await Assert.That(scenario.Writer.CancelRequests).IsEqualTo(0);
+        await Assert.That(scenario.Gate.CancelRequests).IsEqualTo(0);
     }
 
     [Test, Timeout(10_000)]
@@ -34,15 +35,15 @@ public sealed class SseOutputTests
         Scenario scenario = Scenario.Create();
         ValueTask<FlushResult> flush = SseOutput.FlushAsync(
             scenario.Writer, scenario.DeadlineAbort, scenario.ClientAbort.Token, scenario.UpstreamToken.Token);
-        await scenario.Writer.Started.WaitAsync(ct);
+        await scenario.Gate.Started.WaitAsync(ct);
 
         scenario.UpstreamToken.Cancel();
-        await scenario.Writer.CancelRequested.WaitAsync(ct);
+        await scenario.Gate.CancelRequested.WaitAsync(ct);
 
         // The writer may ignore the cancellation and finish the write afterwards; the response
         // was already ended by the deadline.
         await Assert.That(scenario.Aborted).IsTrue();
-        scenario.Writer.Complete(new FlushResult(isCanceled: false, isCompleted: false));
+        scenario.Gate.Complete(new FlushResult(isCanceled: false, isCompleted: false));
         FlushResult result = await flush;
         await Assert.That(result.IsCanceled).IsFalse();
     }
@@ -53,11 +54,11 @@ public sealed class SseOutputTests
         Scenario scenario = Scenario.Create();
         ValueTask<FlushResult> flush = SseOutput.FlushAsync(
             scenario.Writer, scenario.DeadlineAbort, scenario.ClientAbort.Token, scenario.UpstreamToken.Token);
-        await scenario.Writer.Started.WaitAsync(ct);
+        await scenario.Gate.Started.WaitAsync(ct);
 
         scenario.UpstreamToken.Cancel();
-        await scenario.Writer.CancelRequested.WaitAsync(ct);
-        scenario.Writer.CompleteException(new OperationCanceledException(scenario.UpstreamToken.Token));
+        await scenario.Gate.CancelRequested.WaitAsync(ct);
+        scenario.Gate.CompleteException(new OperationCanceledException(scenario.UpstreamToken.Token));
 
         await Assert.ThrowsAsync<OperationCanceledException>(async () => await flush);
         scenario.DeadlineAbort.AbortIfRequested();
@@ -72,8 +73,8 @@ public sealed class SseOutputTests
         scenario.UpstreamToken.Cancel();
         ValueTask<FlushResult> flush = SseOutput.FlushAsync(
             scenario.Writer, scenario.DeadlineAbort, scenario.ClientAbort.Token, scenario.UpstreamToken.Token);
-        await scenario.Writer.Started.WaitAsync(ct);
-        scenario.Writer.Complete(new FlushResult(isCanceled: true, isCompleted: false));
+        await scenario.Gate.Started.WaitAsync(ct);
+        scenario.Gate.Complete(new FlushResult(isCanceled: true, isCompleted: false));
 
         await Assert.That((await flush).IsCanceled).IsTrue();
         scenario.DeadlineAbort.AbortIfRequested();
@@ -81,22 +82,24 @@ public sealed class SseOutputTests
     }
 
     [Test, Timeout(10_000)]
-    public async Task FlushCompletedBeforeTheDeadlineCancellationIsNeverAborted(CancellationToken ct)
+    public async Task DeadlineFiringBeforeTheFlushIsClaimedAbortsTheResponse(CancellationToken ct)
     {
         Scenario scenario = Scenario.Create();
         ValueTask<FlushResult> flush = SseOutput.FlushAsync(
             scenario.Writer, scenario.DeadlineAbort, scenario.ClientAbort.Token, scenario.UpstreamToken.Token);
-        await scenario.Writer.Started.WaitAsync(ct);
+        await scenario.Gate.Started.WaitAsync(ct);
 
-        // The peer drained, and only then did the deadline fire: the deadline must not reset a
-        // response that already completed its flush.
-        scenario.Writer.Complete(new FlushResult(isCanceled: false, isCompleted: false));
+        // The writer finished the flush, but the caller has not observed the result yet. The
+        // deadline callback cannot inspect the ValueTask (a pooled source may already be reset),
+        // so the atomic claim decides: a flush nobody claimed yet belongs to the deadline.
+        scenario.Gate.Complete(new FlushResult(isCanceled: false, isCompleted: false));
         scenario.UpstreamToken.Cancel();
 
         await Assert.That((await flush).IsCanceled).IsFalse();
         scenario.DeadlineAbort.AbortIfRequested();
-        await Assert.That(scenario.Aborted).IsFalse();
-        await Assert.That(scenario.Writer.CancelRequests).IsEqualTo(0);
+        await Assert.That(scenario.Aborted).IsTrue();
+        await Assert.That(scenario.DeadlineAbort.Requested).IsTrue();
+        await Assert.That(scenario.Gate.CancelRequests).IsEqualTo(1);
     }
 
     [Test, Timeout(10_000)]
@@ -107,13 +110,61 @@ public sealed class SseOutputTests
 
         ValueTask<FlushResult> flush = SseOutput.FlushAsync(
             scenario.Writer, scenario.DeadlineAbort, scenario.ClientAbort.Token, scenario.UpstreamToken.Token);
-        await scenario.Writer.Started.WaitAsync(ct);
+        await scenario.Gate.Started.WaitAsync(ct);
 
         // The writer reported the deadline cancellation inline; the response still ends and the
         // outcome is recorded as a server-side abort.
         await Assert.That((await flush).IsCanceled).IsTrue();
         await Assert.That(scenario.DeadlineAbort.Requested).IsTrue();
         await Assert.That(scenario.Aborted).IsTrue();
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task SynchronouslyThrownDeadlineCancellationAbortsTheResponse(CancellationToken ct)
+    {
+        Scenario scenario = Scenario.CreateWith(new ThrowingWriter());
+        scenario.UpstreamToken.Cancel();
+
+        // Kestrel's HTTP/1.1 writer rejects an already-canceled token by throwing instead of
+        // returning a canceled flush; the deadline still owns the end of the response.
+        await Assert.ThrowsAsync<OperationCanceledException>(async () => await SseOutput.FlushAsync(
+            scenario.Writer, scenario.DeadlineAbort, scenario.ClientAbort.Token, scenario.UpstreamToken.Token));
+
+        await Assert.That(scenario.DeadlineAbort.Requested).IsTrue();
+        await Assert.That(scenario.Aborted).IsTrue();
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task SynchronouslyThrownFlushUnderAClientAbortNeverRequestsServerSideAbort(CancellationToken ct)
+    {
+        Scenario scenario = Scenario.CreateWith(new ThrowingWriter());
+        scenario.ClientAbort.Cancel();
+        scenario.UpstreamToken.Cancel();
+
+        await Assert.ThrowsAsync<OperationCanceledException>(async () => await SseOutput.FlushAsync(
+            scenario.Writer, scenario.DeadlineAbort, scenario.ClientAbort.Token, scenario.UpstreamToken.Token));
+
+        await Assert.That(scenario.DeadlineAbort.Requested).IsFalse();
+        await Assert.That(scenario.Aborted).IsFalse();
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task DeadlineNeverTouchesAConsumedFlushSource(CancellationToken ct)
+    {
+        var source = new VersionedFlushSource();
+        Scenario scenario = Scenario.CreateWith(new VersionedFlushWriter(source));
+        ValueTask<FlushResult> flush = SseOutput.FlushAsync(
+            scenario.Writer, scenario.DeadlineAbort, scenario.ClientAbort.Token, scenario.UpstreamToken.Token);
+        source.Complete(new FlushResult(isCanceled: false, isCompleted: false));
+
+        // Awaiting consumed the pooled source, and its owner reset it: the ValueTask is dead.
+        await Assert.That((await flush).IsCanceled).IsFalse();
+        scenario.UpstreamToken.Cancel();
+
+        // A deadline callback that inspected the consumed ValueTask would throw out of Cancel here.
+        await Assert.That(scenario.DeadlineAbort.Requested).IsFalse();
+        await Assert.That(scenario.Aborted).IsFalse();
+        await Assert.That(((VersionedFlushWriter)scenario.Writer).CancelRequests).IsEqualTo(0);
     }
 
     [Test, Timeout(10_000)]
@@ -124,25 +175,25 @@ public sealed class SseOutputTests
         scenario.Lifetime.OnAbort = scenario.ClientAbort.Cancel;
         ValueTask<FlushResult> flush = SseOutput.FlushAsync(
             scenario.Writer, scenario.DeadlineAbort, scenario.ClientAbort.Token, scenario.UpstreamToken.Token);
-        await scenario.Writer.Started.WaitAsync(ct);
+        await scenario.Gate.Started.WaitAsync(ct);
 
         scenario.UpstreamToken.Cancel();
-        await scenario.Writer.CancelRequested.WaitAsync(ct);
-        scenario.Writer.Complete(new FlushResult(isCanceled: false, isCompleted: false));
+        await scenario.Gate.CancelRequested.WaitAsync(ct);
+        scenario.Gate.Complete(new FlushResult(isCanceled: false, isCompleted: false));
         await flush;
 
         await Assert.That(scenario.ClientAbort.IsCancellationRequested).IsTrue();
         await Assert.That(scenario.DeadlineAbort.Requested).IsTrue();
     }
 
-    private sealed class Scenario : IDisposable
+    private sealed class Scenario
     {
-        private Scenario(bool canceledFlush)
+        private Scenario(PipeWriter writer)
         {
             Context = new DefaultHttpContext();
             Lifetime = new AbortLifetime();
             Context.Features.Set<IHttpRequestLifetimeFeature>(Lifetime);
-            Writer = new GatedWriter(canceledFlush);
+            Writer = writer;
             DeadlineAbort = new SseOutput.DeadlineAbort(Context.Response);
         }
 
@@ -150,7 +201,9 @@ public sealed class SseOutputTests
 
         public AbortLifetime Lifetime { get; }
 
-        public GatedWriter Writer { get; }
+        public PipeWriter Writer { get; }
+
+        public GatedWriter Gate => (GatedWriter)Writer;
 
         public SseOutput.DeadlineAbort DeadlineAbort { get; }
 
@@ -160,7 +213,9 @@ public sealed class SseOutputTests
 
         public bool Aborted => Lifetime.Aborted;
 
-        public static Scenario Create(bool canceledFlush = false) => new(canceledFlush);
+        public static Scenario Create(bool canceledFlush = false) => new(new GatedWriter(canceledFlush));
+
+        public static Scenario CreateWith(PipeWriter writer) => new(writer);
 
         public void Dispose()
         {
@@ -227,6 +282,109 @@ public sealed class SseOutputTests
             return canceledFlush
                 ? new ValueTask<FlushResult>(new FlushResult(isCanceled: true, isCompleted: false))
                 : new ValueTask<FlushResult>(_flush.Task);
+        }
+    }
+
+    private sealed class ThrowingWriter : PipeWriter
+    {
+        public override void Advance(int bytes)
+        {
+        }
+
+        public override Memory<byte> GetMemory(int sizeHint = 0) => new byte[Math.Max(sizeHint, 1)];
+
+        public override Span<byte> GetSpan(int sizeHint = 0) => new byte[Math.Max(sizeHint, 1)];
+
+        public override void CancelPendingFlush()
+        {
+        }
+
+        public override void Complete(Exception? exception = null)
+        {
+        }
+
+        public override ValueTask<FlushResult> FlushAsync(CancellationToken cancellationToken = default) =>
+            throw new OperationCanceledException(cancellationToken);
+    }
+
+    private sealed class VersionedFlushWriter(VersionedFlushSource source) : PipeWriter
+    {
+        public int CancelRequests { get; private set; }
+
+        public override void Advance(int bytes)
+        {
+        }
+
+        public override Memory<byte> GetMemory(int sizeHint = 0) => new byte[Math.Max(sizeHint, 1)];
+
+        public override Span<byte> GetSpan(int sizeHint = 0) => new byte[Math.Max(sizeHint, 1)];
+
+        public override void CancelPendingFlush() => CancelRequests++;
+
+        public override void Complete(Exception? exception = null)
+        {
+        }
+
+        public override ValueTask<FlushResult> FlushAsync(CancellationToken cancellationToken = default) =>
+            source.AsValueTask();
+    }
+
+    /// <summary>A pooled flush source that rejects any use of a token it already handed out.</summary>
+    private sealed class VersionedFlushSource : IValueTaskSource<FlushResult>
+    {
+        private readonly TaskCompletionSource<FlushResult> _completion =
+            new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        private int _version = 1;
+
+        public ValueTask<FlushResult> AsValueTask() => new(this, (short)_version);
+
+        internal void Complete(FlushResult result) => _completion.TrySetResult(result);
+
+        public FlushResult GetResult(short token)
+        {
+            Check(token);
+            try
+            {
+                return _completion.Task.GetAwaiter().GetResult();
+            }
+            finally
+            {
+                // The owner may now reset this source for the next flush.
+                _version++;
+            }
+        }
+
+        public ValueTaskSourceStatus GetStatus(short token)
+        {
+            Check(token);
+            return _completion.Task.IsCompletedSuccessfully
+                ? ValueTaskSourceStatus.Succeeded
+                : ValueTaskSourceStatus.Pending;
+        }
+
+        public void OnCompleted(
+            Action<object?> continuation, object? state, short token, ValueTaskSourceOnCompletedFlags flags)
+        {
+            Check(token);
+            _completion.Task.ContinueWith(
+                static (_, pair) =>
+                {
+                    var (action, captured) = ((Action<object?>, object?))pair!;
+                    action(captured);
+                },
+                (continuation, state),
+                CancellationToken.None,
+                TaskContinuationOptions.ExecuteSynchronously,
+                TaskScheduler.Default);
+        }
+
+        private void Check(short token)
+        {
+            if (token != _version)
+            {
+                throw new InvalidOperationException("the flush source was already consumed and reset");
+            }
         }
     }
 }

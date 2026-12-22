@@ -99,14 +99,15 @@ public sealed partial class GenerativePipelineRunner
                     break;
                 }
 
-                if (token.IsCancellationRequested)
+                if (result.IsCompleted)
                 {
-                    upstreamFailed = true;
                     break;
                 }
 
-                if (result.IsCompleted)
+                if (token.IsCancellationRequested)
                 {
+                    // The upstream stream has not ended: the deadline cut it short.
+                    upstreamFailed = true;
                     break;
                 }
             }

@@ -51,12 +51,25 @@ public sealed class UpstreamExchange : IDisposable, IAsyncDisposable
 
     /// <summary>
     /// Ends the upstream connection as soon as the deadline or the client cancellation fires, and
-    /// only then returns the admission slot — never while this connection still drains.
+    /// only then returns the admission slot — never while this connection still drains. Disposing
+    /// the response aborts the connection, so an in-flight body read fails instead of being drained
+    /// asynchronously; a teardown that throws must still free the slot and never escape the
+    /// cancellation callback that runs it.
     /// </summary>
     private void AbortResponse()
     {
-        Response.Dispose();
-        _lease.Release();
+        try
+        {
+            Response.Dispose();
+        }
+        catch (Exception)
+        {
+            // The connection is already dead; the deadline path has nothing left to report.
+        }
+        finally
+        {
+            _lease.Release();
+        }
     }
 
     public ValueTask DisposeAsync()

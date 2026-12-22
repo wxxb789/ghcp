@@ -312,6 +312,76 @@ public sealed class ManualApprovalTests
     }
 
     [Test, Timeout(10_000)]
+    public async Task UnboundedKeyFloodWhileDrainingRejectsWithoutOpeningAPrompt(CancellationToken ct)
+    {
+        var modes = new List<bool>();
+        bool mode = false;
+        int reads = 0;
+        var console = new BclApprovalConsole(
+            new FakeTimeProvider(),
+            () => false,
+            () => mode,
+            value =>
+            {
+                mode = value;
+                modes.Add(value);
+            },
+            // A flooding TTY keeps reporting a key available and always returns another key.
+            () => true,
+            () =>
+            {
+                reads++;
+                return Input('y').KeyInfo;
+            },
+            TextWriter.Null,
+            stdinIsBackground: () => false);
+        var gate = new ManualApprovalGate(console);
+
+        var failure = await Assert.ThrowsAsync<ProxyErrorException>(() => gate.AcquireAsync(ct).AsTask());
+
+        // The drain stopped at its bound and refused: stale keys must never answer a new prompt.
+        await Assert.That(failure!.Error.Kind).IsEqualTo(ProxyErrorKind.ApprovalRejected);
+        await Assert.That(failure.Error.HttpStatus).IsEqualTo(403);
+        await Assert.That(reads).IsEqualTo(64);
+        await Assert.That(modes.SequenceEqual([true, false])).IsTrue();
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task SustainedTypingWhileClosingDrainsABoundedNumberAndReturns(CancellationToken ct)
+    {
+        var modes = new List<bool>();
+        bool mode = false;
+        bool keyAvailable = false;
+        int reads = 0;
+        var console = new BclApprovalConsole(
+            new FakeTimeProvider(),
+            () => false,
+            () => mode,
+            value =>
+            {
+                mode = value;
+                modes.Add(value);
+            },
+            () => keyAvailable,
+            () =>
+            {
+                reads++;
+                return Input('n').KeyInfo;
+            },
+            TextWriter.Null,
+            stdinIsBackground: () => false);
+
+        using IApprovalPrompt prompt = console.OpenPrompt();
+        keyAvailable = true;
+        prompt.Dispose();
+
+        // A close that drained without a bound would spin on the flood instead of releasing the queue.
+        await Assert.That(reads).IsEqualTo(64);
+        await Assert.That(modes.SequenceEqual([true, false])).IsTrue();
+        await Assert.That(ct.IsCancellationRequested).IsFalse();
+    }
+
+    [Test, Timeout(10_000)]
     public async Task RedirectedStdinRejectsWithoutEnteringRawMode(CancellationToken ct)
     {
         using var output = new StringWriter();

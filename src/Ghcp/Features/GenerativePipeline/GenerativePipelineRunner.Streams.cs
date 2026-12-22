@@ -31,7 +31,18 @@ public sealed partial class GenerativePipelineRunner
         {
             byte[] translated = await ReadBodyBytesAsync(exchange, clientAbort);
             exchange.Token.ThrowIfCancellationRequested();
-            ConversationResponse result = CopilotChatResponseDecoder.Decode(translated, effects);
+            ConversationResponse result;
+            try
+            {
+                result = CopilotChatResponseDecoder.Decode(translated, effects);
+            }
+            catch (ProxyErrorException error) when (exchange.Token.IsCancellationRequested)
+            {
+                // A decode failure that raced the deadline reports the timeout, never the local
+                // 500/502 the malformed body would otherwise produce.
+                throw new OperationCanceledException(error.Message, error, exchange.Token);
+            }
+
             if (disclosure is not null)
             {
                 result = result with { ServedModel = ConversationText.FromOwned(disclosure.Model) };
@@ -94,7 +105,7 @@ public sealed partial class GenerativePipelineRunner
         {
             return await exchange.Response.Content.ReadAsByteArrayAsync(exchange.Token);
         }
-        catch (Exception error) when (error is IOException or HttpRequestException
+        catch (Exception error) when (error is IOException or HttpRequestException or ObjectDisposedException
                 or SocketException { SocketErrorCode: SocketError.OperationAborted or SocketError.Interrupted }
             && exchange.Token.IsCancellationRequested
             && !clientAbort.IsCancellationRequested)
@@ -139,7 +150,6 @@ public sealed partial class GenerativePipelineRunner
                         effects.Add("stream_frame_unprojectable");
                     }
 
-                    token.ThrowIfCancellationRequested();
                     break;
                 case ClientProtocol.AnthropicMessages:
                     await WriteMessagesStreamAsync(upstream, response, effects, disclosure, deadlineAbort, token, clientAbort);
@@ -149,7 +159,8 @@ public sealed partial class GenerativePipelineRunner
                         upstream, response, effects, disclosure, deadlineAbort, token, clientAbort);
             }
         }
-        catch (Exception error) when (error is OperationCanceledException or IOException or HttpRequestException)
+        catch (Exception error) when (error is OperationCanceledException or IOException or HttpRequestException
+                or SocketException or ObjectDisposedException)
         {
             // A server-side deadline abort also cancels RequestAborted, so the flag decides here.
             if (!clientAbort.IsCancellationRequested || deadlineAbort.Requested)
@@ -207,7 +218,10 @@ public sealed partial class GenerativePipelineRunner
             response.StatusCode = 200;
         }
 
-        if ((!clientAbort.IsCancellationRequested || deadlineAbort.Requested) && (failed || token.IsCancellationRequested))
+        // A decoder that finished on its own end of stream is not an upstream failure, even when
+        // the deadline fires just after the final frame; only a delivered failure or an aborted
+        // flush counts.
+        if (failed || deadlineAbort.Requested)
         {
             effects.Add("stream_upstream_failed");
         }
@@ -282,15 +296,28 @@ public sealed partial class GenerativePipelineRunner
                 if (wroteFrame)
                 {
                     FlushResult flush = await SseOutput.FlushAsync(writer, deadlineAbort, clientAbort, token);
-                    if (flush.IsCanceled || flush.IsCompleted || token.IsCancellationRequested)
+                    if (flush.IsCanceled)
                     {
                         token.ThrowIfCancellationRequested();
+                        return;
+                    }
+
+                    if (flush.IsCompleted)
+                    {
+                        // The peer stopped reading; a final frame that was read before it stays clean.
+                        if (!result.IsCompleted)
+                        {
+                            token.ThrowIfCancellationRequested();
+                        }
+
                         return;
                     }
                 }
 
                 if (result.IsCompleted)
                 {
+                    // The final frame was read and flushed before the deadline: a late deadline
+                    // must not retroactively fail a stream that completed cleanly.
                     break;
                 }
 

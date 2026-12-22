@@ -86,6 +86,7 @@ internal static class RecoveryRouteProbe
         "io" => new IOException("simulated body read failure"),
         "aborted" => new SocketException((int)SocketError.OperationAborted),
         "interrupted" => new SocketException((int)SocketError.Interrupted),
+        "disposed" => new ObjectDisposedException("upstream response"),
         _ => throw new ArgumentException($"Unknown body read fault: {kind}", nameof(kind)),
     };
 

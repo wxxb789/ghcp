@@ -135,7 +135,9 @@ public sealed class UpstreamDispatchRecoveryBoundaryTests
             return Task.FromResult(UpstreamDispatcherBoundaryTests.Response(HttpStatusCode.OK));
         }, new UpstreamRecoveryOptions(1, Budget, Budget, jitter: static () => 0.5), logger: logger);
 
-        Task<UpstreamExchange> pending = dispatch.SendAsync(ct, path: "/responses/input_tokens");
+        Task<UpstreamExchange> pending = dispatch.Dispatcher.SendAsync(
+            new UpstreamAttempt(new TestBearer(), HttpMethod.Post, "/responses/input_tokens", null, null,
+                UpstreamRetryClass.EffectFree, Recovery: dispatch.Recovery), ct);
         clock.Advance(TimeSpan.Zero);
         using UpstreamExchange exchange = await pending.WaitAsync(ct);
 
@@ -144,7 +146,51 @@ public sealed class UpstreamDispatchRecoveryBoundaryTests
         await Assert.That(entry.EventId.Name).IsEqualTo("UpstreamRetry");
         await Assert.That(entry.Path).IsEqualTo("/responses/input_tokens");
         await Assert.That(entry.Message).IsEqualTo(
-            "Upstream rate limited (429); retrying GET /responses/input_tokens in 0ms (attempt 1/1)");
+            "Upstream rate limited (429); retrying POST /responses/input_tokens in 0ms (attempt 1/1)");
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task RetryWarningRedactsTheIdEvenWhenTheBaseUrlContainsTheResponsesSegment(CancellationToken ct)
+    {
+        var clock = new TimerClock();
+        var logger = new RecordingLogger();
+        int calls = 0;
+        using var dispatch = new Fixture(clock, _ =>
+        {
+            if (++calls == 1)
+            {
+                HttpResponseMessage limited = UpstreamDispatcherBoundaryTests.Response(HttpStatusCode.TooManyRequests);
+                limited.Headers.TryAddWithoutValidation("retry-after", "0");
+                return Task.FromResult(limited);
+            }
+
+            return Task.FromResult(UpstreamDispatcherBoundaryTests.Response(HttpStatusCode.OK));
+        }, new UpstreamRecoveryOptions(1, Budget, Budget, jitter: static () => 0.5), logger: logger);
+
+        var bearer = new BaseUrlBearer(new Uri("http://127.0.0.1/responses/"));
+        Task<UpstreamExchange> pending = dispatch.Dispatcher.SendAsync(
+            new UpstreamAttempt(bearer, HttpMethod.Get, "/responses/resp_secret_123", null, null,
+                UpstreamRetryClass.EffectFree, Recovery: dispatch.Recovery), ct);
+        clock.Advance(TimeSpan.Zero);
+        using UpstreamExchange exchange = await pending.WaitAsync(ct);
+
+        // The redaction reads the attempt's own relative path, so a base URL that happens to carry
+        // a responses segment can never shift it onto the wrong segment.
+        await Assert.That(logger.Messages.Any(static message => message.Contains("/responses/{id}", StringComparison.Ordinal)))
+            .IsTrue();
+        await Assert.That(logger.Messages.Any(static message => message.Contains("resp_secret_123", StringComparison.Ordinal)))
+            .IsFalse();
+    }
+
+    private sealed class BaseUrlBearer(Uri apiBase) : IUpstreamBearerSource
+    {
+        public string CurrentToken => "test-bearer";
+
+        public ValueTask<UpstreamBearer> GetBearerAsync(CancellationToken cancellationToken) =>
+            ValueTask.FromResult(new UpstreamBearer(apiBase, CurrentToken, DateTimeOffset.MaxValue));
+
+        public ValueTask<UpstreamBearer?> RefreshAfterUnauthorizedAsync(CancellationToken cancellationToken) =>
+            ValueTask.FromResult<UpstreamBearer?>(null);
     }
 
     private sealed class CorruptContent : HttpContent

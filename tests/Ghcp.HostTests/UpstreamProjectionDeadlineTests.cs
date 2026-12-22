@@ -117,6 +117,79 @@ public sealed class UpstreamProjectionDeadlineTests
         await ErrorAsync(response, 504, "timeout_error", TimeoutMessage, ct, anthropic: route == MessagesPath);
     }
 
+    [Test, Timeout(10_000)]
+    public async Task InvalidResponsesResourceBodyUnderAnExpiredDeadlineIsATimeoutNotAnInternalError(CancellationToken ct)
+    {
+        ObservingFakeTimeProvider clock = Clock();
+        await using TestApp app = await HostFixture.StartAsync(
+            timeProvider: clock,
+            modelsBody: Catalog,
+            upstreamTimeoutSeconds: 3,
+            wrapPrimary: Advancing(clock, "/responses/resp_bad", """{"choices":"""));
+
+        using HttpResponseMessage response = await SendAsync(app, HttpMethod.Get, "/v1/responses/resp_bad", null, ct);
+
+        await ErrorAsync(response, 504, "timeout_error", TimeoutMessage, ct);
+    }
+
+    [Test, Timeout(10_000)]
+    [Arguments("""{"data":""")]
+    [Arguments("""{"data":[{"id":1}]}""")]
+    public async Task InvalidModelCatalogUnderAnExpiredDeadlineIsATimeoutNotACatalogError(
+        string catalogBody, CancellationToken ct)
+    {
+        ObservingFakeTimeProvider clock = Clock();
+        int catalogFetches = 0;
+        await using TestApp app = await HostFixture.StartAsync(
+            timeProvider: clock,
+            // Startup needs a catalog to start; the empty one is refreshed on demand, so the
+            // request below re-fetches and meets the invalid body under the expired deadline.
+            modelsBody: """{"data":[]}""",
+            upstreamTimeoutSeconds: 3,
+            wrapPrimary: inner =>
+            {
+                var invoker = new HttpMessageInvoker(inner, disposeHandler: false);
+                return new DelegateHttpHandler((request, token) =>
+                    request.RequestUri?.AbsolutePath == MockEndpointMap.ModelsPath
+                        && Interlocked.Increment(ref catalogFetches) > 1
+                        ? Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
+                        {
+                            Content = new DeadlineAdvancingContent(clock, Encoding.UTF8.GetBytes(catalogBody)),
+                        })
+                        : invoker.SendAsync(request, token));
+            });
+
+        using HttpResponseMessage response = await SendAsync(app, HttpMethod.Get, "/models", null, ct);
+
+        await ErrorAsync(response, 504, "timeout_error", TimeoutMessage, ct);
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task UsageErrorBodyReadUnderAnExpiredDeadlineIsATimeoutNotTheUpstreamStatus(CancellationToken ct)
+    {
+        ObservingFakeTimeProvider clock = Clock();
+        await using TestApp app = await HostFixture.StartAsync(
+            timeProvider: clock,
+            modelsBody: Catalog,
+            upstreamTimeoutSeconds: 3,
+            wrapPrimary: inner =>
+            {
+                var invoker = new HttpMessageInvoker(inner, disposeHandler: false);
+                return new DelegateHttpHandler((request, token) =>
+                    request.RequestUri?.AbsolutePath == MockEndpointMap.UsagePath
+                        ? Task.FromResult(new HttpResponseMessage(HttpStatusCode.TooManyRequests)
+                        {
+                            Content = new DeadlineAdvancingContent(
+                                clock, Encoding.UTF8.GetBytes("""{"message":"too many requests"}""")),
+                        })
+                        : invoker.SendAsync(request, token));
+            });
+
+        using HttpResponseMessage response = await SendAsync(app, HttpMethod.Get, "/usage", null, ct);
+
+        await ErrorAsync(response, 504, "timeout_error", TimeoutMessage, ct);
+    }
+
     private static Func<HttpMessageHandler, HttpMessageHandler> Advancing(
         ObservingFakeTimeProvider clock, string wire, string body) => inner =>
     {

@@ -41,8 +41,7 @@ first; the deterministic schedules check that ordering without advancing wall ti
 | Published smoke `upstream-429 passthrough` | 429 with `Retry-After: 7` | Retries 0 for passthrough. A separate scripted 429 then 200 check asserts byte-identical replay under defaults. |
 
 The [supersession inventory](0012-upstream-queue-recovery/probes/superseded.json) retains the
-deleted fixtures' hashes and their legacy manifest links. Mutation evidence and lifecycle changes
-are not part of the uncommitted implementation pass.
+deleted fixtures' hashes and their legacy manifest links.
 
 ## Windows verification
 
