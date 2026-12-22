@@ -6,6 +6,7 @@ namespace Ghcp.Platform.Windows;
 [SupportedOSPlatform("windows")]
 internal sealed partial class MsalRuntimeProvisioner
 {
+    private const uint FileListDirectory = 0x00000001;
     private const uint FileReadAttributes = 0x00000080;
     private const uint ReadControl = 0x00020000;
     private const uint WriteDac = 0x00040000;
@@ -17,8 +18,16 @@ internal sealed partial class MsalRuntimeProvisioner
     private const uint FlagOpenReparsePoint = 0x00200000;
     private const uint AttributeReparsePoint = 0x00000400;
 
-    private string? EnsureDirectories()
+    /// <summary>
+    /// Creates and verifies the native path chain one component at a time. Every component is reopened
+    /// after it exists — an already-existing directory is never accepted on the strength of
+    /// <see cref="MsalRuntimePathSecurity.CreateProtectedDirectory"/>, which silently keeps the access
+    /// control of a directory a concurrent writer created first — and the verified handle is held, with a
+    /// no-delete share, for the rest of the install.
+    /// </summary>
+    private string? EnsureDirectories(out MsalRuntimeInstallDirectories? held)
     {
+        held = null;
         try
         {
             string currentUser = MsalRuntimePathSecurity.CurrentUserSid();
@@ -39,21 +48,30 @@ internal sealed partial class MsalRuntimeProvisioner
             }
 
             var user = new SecurityIdentifier(currentUser);
+            var directories = new MsalRuntimeInstallDirectories(abi);
+            string? error = HoldComponent(directories, appDirectory, native: false, currentUser);
+            if (error is not null)
+            {
+                directories.Dispose();
+                return error;
+            }
+
             foreach (string directory in NativeDirectories())
             {
-                if (Directory.Exists(directory))
-                {
-                    if (PrepareExistingNativeDirectory(directory, currentUser) is { } error)
-                    {
-                        return error;
-                    }
-                }
-                else
+                if (!Directory.Exists(directory))
                 {
                     MsalRuntimePathSecurity.CreateProtectedDirectory(directory, user);
                 }
+
+                error = HoldComponent(directories, directory, native: true, currentUser);
+                if (error is not null)
+                {
+                    directories.Dispose();
+                    return error;
+                }
             }
 
+            held = directories;
             return null;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Security.AccessControl.PrivilegeNotHeldException)
@@ -162,40 +180,60 @@ internal sealed partial class MsalRuntimeProvisioner
         return null;
     }
 
-    private string? PrepareExistingNativeDirectory(string directory, string currentUser)
+    /// <summary>
+    /// Reopens one existing component, verifies it and keeps the handle. A native component additionally
+    /// has its owner checked and its DACL repaired, so a directory that already existed with a looser
+    /// descriptor is secured before anything is staged below it.
+    /// </summary>
+    private string? HoldComponent(
+        MsalRuntimeInstallDirectories held, string path, bool native, string currentUser)
     {
+        uint share = ShareRead | ShareWrite;
+        uint access = FileListDirectory | FileReadAttributes | ReadControl;
         nint handle = abi.CreateFileW(
-            directory, FileReadAttributes | ReadControl | WriteDac, ShareRead | ShareWrite, 0, OpenExisting,
-            FlagBackupSemantics | FlagOpenReparsePoint, 0);
-        if (handle == 0 || handle == -1)
+            path, access | WriteDac, share, 0, OpenExisting, FlagBackupSemantics | FlagOpenReparsePoint, 0);
+        if ((handle == 0 || handle == -1) && native)
         {
             handle = abi.CreateFileW(
-                directory, FileReadAttributes | ReadControl, ShareRead | ShareWrite, 0, OpenExisting,
-                FlagBackupSemantics | FlagOpenReparsePoint, 0);
+                path, access, share, 0, OpenExisting, FlagBackupSemantics | FlagOpenReparsePoint, 0);
         }
 
         if (handle == 0 || handle == -1)
         {
-            return $"MSALRuntime path rejected: could not open component {directory}";
+            return $"MSALRuntime path rejected: could not open component {path}";
         }
 
+        bool kept = false;
         try
         {
             if (!abi.GetFileInformationByHandle(handle, out MsalRuntimeAbi.ByHandleFileInfo information))
             {
-                return $"MSALRuntime path rejected: could not read component {directory}";
+                return $"MSALRuntime path rejected: could not read component {path}";
             }
 
             if ((information.FileAttributes & AttributeReparsePoint) != 0)
             {
-                return $"MSALRuntime path rejected: reparse point in native path: {directory}";
+                return $"MSALRuntime path rejected: reparse point in native path: {path}";
             }
 
-            return MsalRuntimePathSecurity.CheckAndRepairNativeDirectory(abi, handle, directory, currentUser);
+            string? securityError = native
+                ? MsalRuntimePathSecurity.CheckAndRepairNativeDirectory(abi, handle, path, currentUser)
+                : MsalRuntimePathSecurity.CheckHandleAncestor(abi, handle, path, currentUser);
+            if (securityError is not null)
+            {
+                return securityError;
+            }
+
+            held.Add(handle);
+            kept = true;
+            return null;
         }
         finally
         {
-            abi.CloseHandle(handle);
+            if (!kept)
+            {
+                abi.CloseHandle(handle);
+            }
         }
     }
 }

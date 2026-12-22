@@ -29,7 +29,7 @@ public sealed class MsalRuntimeLoaderTests
             string? failure = null;
             try
             {
-                loader.Load(pinned, MsalRuntimePins.Version, MsalRuntimePins.X64);
+                loader.Load(pinned, MsalRuntimePins.Version, MsalRuntimePins.X64, ct);
             }
             catch (InvalidOperationException ex)
             {
@@ -60,7 +60,7 @@ public sealed class MsalRuntimeLoaderTests
             string fullPath = MsalRuntimeTestSupport.InstallPinnedImage(appDirectory);
             var abi = new LoaderTestAbi { FakeLoadLibrary = true };
             using var loader = new MsalRuntimeLoader(abi, (_, _) => Pass);
-            MsalRuntimeModule module = loader.Load(fullPath, MsalRuntimePins.Version, MsalRuntimePins.X64);
+            MsalRuntimeModule module = loader.Load(fullPath, MsalRuntimePins.Version, MsalRuntimePins.X64, ct);
             try
             {
                 await Assert.That(module.Handle).IsEqualTo(abi.FakeModule);
@@ -99,7 +99,7 @@ public sealed class MsalRuntimeLoaderTests
             InvalidOperationException? error = null;
             try
             {
-                _ = loader.Load(fullPath, MsalRuntimePins.Version, MsalRuntimePins.X64);
+                _ = loader.Load(fullPath, MsalRuntimePins.Version, MsalRuntimePins.X64, ct);
             }
             catch (InvalidOperationException ex)
             {
@@ -126,7 +126,7 @@ public sealed class MsalRuntimeLoaderTests
             string fullPath = MsalRuntimeTestSupport.InstallPinnedImage(appDirectory);
             var abi = new LoaderTestAbi { FakeLoadLibrary = true };
             using var loader = new MsalRuntimeLoader(abi, (_, _) => Pass);
-            MsalRuntimeModule module = loader.Load(fullPath, MsalRuntimePins.Version, MsalRuntimePins.X64);
+            MsalRuntimeModule module = loader.Load(fullPath, MsalRuntimePins.Version, MsalRuntimePins.X64, ct);
 
             (string Path, uint Access, uint Share, uint Flags)[] opens = abi.Opens
                 .Where(open => string.Equals(open.Path, fullPath, StringComparison.OrdinalIgnoreCase))
@@ -173,7 +173,7 @@ public sealed class MsalRuntimeLoaderTests
             MsalRuntimeImageRejectedException? error = null;
             try
             {
-                _ = loader.Load(fullPath, MsalRuntimePins.Version, MsalRuntimePins.X64, removeRejected: true);
+                _ = loader.Load(fullPath, MsalRuntimePins.Version, MsalRuntimePins.X64, ct, removeRejected: true);
             }
             catch (MsalRuntimeImageRejectedException ex)
             {
@@ -216,7 +216,7 @@ public sealed class MsalRuntimeLoaderTests
             InvalidOperationException? error = null;
             try
             {
-                _ = loader.Load(fullPath, MsalRuntimePins.Version, MsalRuntimePins.X64);
+                _ = loader.Load(fullPath, MsalRuntimePins.Version, MsalRuntimePins.X64, ct);
             }
             catch (InvalidOperationException ex)
             {
@@ -267,7 +267,7 @@ public sealed class MsalRuntimeLoaderTests
             InvalidOperationException? error = null;
             try
             {
-                _ = loader.Load(fullPath, MsalRuntimePins.Version, MsalRuntimePins.X64);
+                _ = loader.Load(fullPath, MsalRuntimePins.Version, MsalRuntimePins.X64, ct);
             }
             catch (InvalidOperationException ex)
             {
@@ -301,7 +301,7 @@ public sealed class MsalRuntimeLoaderTests
             using var loader = new MsalRuntimeLoader(abi, (_, _) => Pass);
             Task<MsalRuntimeModule>[] loads = Enumerable.Range(0, 8)
                 .Select(_ => Task.Run(
-                    () => loader.Load(fullPath, MsalRuntimePins.Version, MsalRuntimePins.X64), ct))
+                    () => loader.Load(fullPath, MsalRuntimePins.Version, MsalRuntimePins.X64, ct), ct))
                 .ToArray();
             MsalRuntimeModule[] modules = await Task.WhenAll(loads);
 
@@ -392,7 +392,7 @@ public sealed class MsalRuntimeLoaderTests
             InvalidOperationException? error = null;
             try
             {
-                _ = loader.Load(fullPath, MsalRuntimePins.Version, MsalRuntimePins.X64);
+                _ = loader.Load(fullPath, MsalRuntimePins.Version, MsalRuntimePins.X64, ct);
             }
             catch (InvalidOperationException ex)
             {
@@ -424,7 +424,7 @@ public sealed class MsalRuntimeLoaderTests
             InvalidOperationException? error = null;
             try
             {
-                _ = loader.Load(fullPath, MsalRuntimePins.Version, MsalRuntimePins.X64);
+                _ = loader.Load(fullPath, MsalRuntimePins.Version, MsalRuntimePins.X64, ct);
             }
             catch (InvalidOperationException ex)
             {
@@ -452,7 +452,7 @@ public sealed class MsalRuntimeLoaderTests
         try
         {
             _ = loader.Load(Path.Combine(path, "native", "msalruntime", MsalRuntimePins.Version, "win-x64", "msalruntime.dll"),
-                MsalRuntimePins.Version, MsalRuntimePins.X64);
+                MsalRuntimePins.Version, MsalRuntimePins.X64, ct);
         }
         catch (InvalidOperationException ex)
         {
@@ -478,7 +478,7 @@ public sealed class MsalRuntimeLoaderTests
             string fullPath = MsalRuntimeTestSupport.InstallPinnedImage(appDirectory);
             var abi = new LoaderTestAbi { FakeLoadLibrary = false };
             using var loader = new MsalRuntimeLoader(abi);
-            module = loader.Load(fullPath, MsalRuntimePins.Version, MsalRuntimePins.X64);
+            module = loader.Load(fullPath, MsalRuntimePins.Version, MsalRuntimePins.X64, ct);
             await Assert.That(module.Handle).IsNotEqualTo(0);
             await Assert.That(loader.VerifiedPath).IsEqualTo(fullPath);
             string native = Path.Combine(appDirectory, "native");
@@ -537,7 +537,7 @@ public sealed class MsalRuntimeLoaderTests
             string fullPath = MsalRuntimeTestSupport.InstallPinnedImage(appDirectory);
             var abi = new LoaderTestAbi { FakeLoadLibrary = false };
             using var loader = new MsalRuntimeLoader(abi);
-            module = loader.Load(fullPath, MsalRuntimePins.Version, MsalRuntimePins.X64);
+            module = loader.Load(fullPath, MsalRuntimePins.Version, MsalRuntimePins.X64, ct);
             await Assert.That(module.Handle).IsNotEqualTo(0);
             abi.ModuleHandleCalls.Clear();
             nint first = loader.ResolveLibrary("msalruntime.dll");

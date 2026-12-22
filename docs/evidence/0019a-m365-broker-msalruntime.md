@@ -396,18 +396,19 @@ were re-recorded there too. P2-4 is documentation-only; P3 is `not run` for the 
 ## Mutation proofs
 
 One mutation per run with a clean tree apart from the single one-line change recorded in each log header,
-which also names the commit the proof was recorded on. All 77 rows carry a matching red and green log: 22 on
-`b05593a8`, 20 on `cf3b467f`, 11 on `9b18fe45`, 9 on `4bf5f6e7`, 4 on `39a78829`, 4 on `32a52a63`, 4 on
-`2adf96c9`, 2 on `bddc1686` and 1 on `0ee176c9`. Every re-record pass superseded the headers of the rows whose
+which also names the commit the proof was recorded on. Every row carries a matching red and green log, and the
+commit in each pair is the head it was recorded on. Every re-record pass superseded the headers of the rows whose
 target line had moved in the same round; the mutation, the command and the failing test are unchanged by such
 a pass. `accounts-find-borrow-atomic` is `not run` with its reason in the table. Each red log is the raw console
 output of the mutated tree;
 each green log is the restored re-run of the exact same command. TUnit runs use `--output detailed
 --show-test-results all` with a class-scoped `--treenode-filter`; guard and self-test proofs use
 `self-test --filter <case>` (or the full self-test for multi-case rows) and cite `harness:<case>`. Every log is
-complete raw LF UTF-8 output within 64 KiB and 600 lines, with no trimming. `r1fix-windows-trust-hook` has a Linux
-red log (same command and commit) to exercise the Windows-only teardown hook; its green log is the restored
-Windows run of that command.
+complete raw LF UTF-8 output within 64 KiB and 600 lines, with no trimming. `r1fix-windows-trust-hook` is the one
+cross-host row: its red log was recorded on Linux (same command and commit) because the Windows-only teardown hook
+cannot be reached on the Windows host without the mutation, and its green log is the restored Windows run of that
+same command. The Windows-only trust code it exercises therefore has a red proof from a second host and its green
+confirmation from Windows CI, never a Windows-only red/green pair.
 
 | Id | Mutation | Test | Red log | Green log | Result |
 |---|---|---|---|---|---|
@@ -429,7 +430,7 @@ Windows run of that command.
 | `gate-callback-cas` | `src/Ghcp/Platform/Windows/MsalRuntimeOperation.cs:372` — Callback drop gate always drops instead of an atomic exchange | `Ghcp.CodecTests.Platform.MsalRuntimeOperationTests.InlineCallbackThenStartErrorReturnsStartErrorAndNeverDropsBelowZero` | [red](0019a-m365-broker-msalruntime/mutations/gate-callback-cas.red.txt) | [green](0019a-m365-broker-msalruntime/mutations/gate-callback-cas.green.txt) | red |
 | `gate-cancel-zero` | `src/Ghcp/Platform/Windows/MsalRuntimeOperation.cs:337` — Cancel is called even when the published async handle is zero | `Ghcp.CodecTests.Platform.MsalRuntimeOperationTests.TimeoutSkipsCancelWhenPublishedHandleIsZeroAndReleasesLateOnce` | [red](0019a-m365-broker-msalruntime/mutations/gate-cancel-zero.red.txt) | [green](0019a-m365-broker-msalruntime/mutations/gate-cancel-zero.green.txt) | red |
 | `load-hash-skip` | `src/Ghcp/Platform/Windows/MsalRuntimeLoader.cs:104` — Loader skips the normative file hash before load | `Ghcp.CodecTests.Platform.MsalRuntimeLoaderTests.FlippedCachedByteIsRefusedByNormativePinBeforeLoad` | [red](0019a-m365-broker-msalruntime/mutations/load-hash-skip.red.txt) | [green](0019a-m365-broker-msalruntime/mutations/load-hash-skip.green.txt) | red |
-| `load-native-library` | `src/Ghcp/Platform/Windows/MsalRuntimeLoader.cs:121` — Loader passes zero search flags to LoadLibraryExW | `Ghcp.CodecTests.Platform.MsalRuntimeLoaderTests.LoaderCallsLoadLibraryExWOnceWithAbsolutePathZeroFileAndSystem32Only` | [red](0019a-m365-broker-msalruntime/mutations/load-native-library.red.txt) | [green](0019a-m365-broker-msalruntime/mutations/load-native-library.green.txt) | red |
+| `load-native-library` | `src/Ghcp/Platform/Windows/MsalRuntimeLoader.cs:125` — Loader adds `LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR` (`0x100`) to the pinned System32-only search flags; both the loader's own `LoadLibraryExW` argument assertion and this decoy child reject it, and the child is the row's red log | `Ghcp.CodecTests.Platform.MsalRuntimeChildProcessTests.LoadDecoyChildNeverMapsUninstalledOrImportDecoys` | [red](0019a-m365-broker-msalruntime/mutations/load-native-library.red.txt) | [green](0019a-m365-broker-msalruntime/mutations/load-native-library.green.txt) | red |
 | `load-resolver-no-ref` | `src/Ghcp/Platform/Windows/MsalRuntimeLoader.cs:407` — Resolver requests a module reference with GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT | `Ghcp.CodecTests.Platform.MsalRuntimeLoaderTests.ResolverCallsGetModuleHandleExWPerInvocationAndModuleSurvivesOneFreeLibrary` | [red](0019a-m365-broker-msalruntime/mutations/load-resolver-no-ref.red.txt) | [green](0019a-m365-broker-msalruntime/mutations/load-resolver-no-ref.green.txt) | red |
 | `load-resolver-zero` | `src/Ghcp/Platform/Windows/WindowsProcessStartHooks.cs:42` — Resolver returns zero instead of resolving the verified runtime | `Ghcp.CodecTests.Platform.MsalRuntimeChildProcessTests.LoadDecoyChildNeverMapsUninstalledOrImportDecoys` | [red](0019a-m365-broker-msalruntime/mutations/load-resolver-zero.red.txt) | [green](0019a-m365-broker-msalruntime/mutations/load-resolver-zero.green.txt) | red |
 | `notice-drift` | `src/Ghcp/Platform/Windows/MsalRuntimeNative.cs:3` — MIT notice text drifts in the native source header | `Ghcp.CodecTests.Platform.MsalRuntimeNoticeTests.SourceHeaderAndThirdPartyNoticesCarryTheSameMicrosoftMitNotice` | [red](0019a-m365-broker-msalruntime/mutations/notice-drift.red.txt) | [green](0019a-m365-broker-msalruntime/mutations/notice-drift.green.txt) | red |

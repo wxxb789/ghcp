@@ -31,7 +31,7 @@ public sealed class MsalRuntimeLoaderDaclTests
 
             var abi = new LoaderTestAbi { FakeLoadLibrary = true };
             using var loader = new MsalRuntimeLoader(abi, (_, _) => Pass);
-            MsalRuntimeModule module = loader.Load(fullPath, MsalRuntimePins.Version, MsalRuntimePins.X64);
+            MsalRuntimeModule module = loader.Load(fullPath, MsalRuntimePins.Version, MsalRuntimePins.X64, ct);
             try
             {
                 await Assert.That(module.Handle).IsEqualTo(abi.FakeModule);
@@ -75,7 +75,7 @@ public sealed class MsalRuntimeLoaderDaclTests
 
             var abi = new LoaderTestAbi { FakeLoadLibrary = true };
             using var loader = new MsalRuntimeLoader(abi, (_, _) => Pass);
-            MsalRuntimeModule module = loader.Load(fullPath, MsalRuntimePins.Version, MsalRuntimePins.X64);
+            MsalRuntimeModule module = loader.Load(fullPath, MsalRuntimePins.Version, MsalRuntimePins.X64, ct);
 
             try
             {
@@ -137,7 +137,7 @@ public sealed class MsalRuntimeLoaderDaclTests
 
             var abi = new LoaderTestAbi { FakeLoadLibrary = true };
             using var loader = new MsalRuntimeLoader(abi, (_, _) => Pass);
-            MsalRuntimeModule module = loader.Load(fullPath, MsalRuntimePins.Version, MsalRuntimePins.X64);
+            MsalRuntimeModule module = loader.Load(fullPath, MsalRuntimePins.Version, MsalRuntimePins.X64, ct);
 
             try
             {
@@ -190,7 +190,7 @@ public sealed class MsalRuntimeLoaderDaclTests
             InvalidOperationException? error = null;
             try
             {
-                _ = loader.Load(fullPath, MsalRuntimePins.Version, MsalRuntimePins.X64);
+                _ = loader.Load(fullPath, MsalRuntimePins.Version, MsalRuntimePins.X64, ct);
             }
             catch (InvalidOperationException ex)
             {
@@ -237,7 +237,7 @@ public sealed class MsalRuntimeLoaderDaclTests
             InvalidOperationException? error = null;
             try
             {
-                _ = loader.Load(fullPath, MsalRuntimePins.Version, MsalRuntimePins.X64);
+                _ = loader.Load(fullPath, MsalRuntimePins.Version, MsalRuntimePins.X64, ct);
             }
             catch (InvalidOperationException ex)
             {

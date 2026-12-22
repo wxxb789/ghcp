@@ -70,8 +70,13 @@ module NativeInteropGuardCases =
             let package = Path.Combine(cache, $"microsoft.identity.client.nativeinterop.{version}.nupkg")
             let winX64 = Host.hostRuntimeIdentifier () = "win-x64"
             let ci = String.Equals(Environment.GetEnvironmentVariable("CI"), "true", StringComparison.OrdinalIgnoreCase)
-            let cacheStatus = cacheStatus (winX64 && File.Exists imagePath && File.Exists package) winX64 ci
-            version, imagePath, cacheStatus)
+            let hasCache = File.Exists imagePath && File.Exists package
+            // The prefix and unsigned-image checks only need the cached image bytes, so they run on every
+            // host that has the cache, not just win-x64. Only the NativeAOT fixture itself needs a win-x64
+            // host to restore and publish the package.
+            let contentStatus = cacheStatus hasCache winX64 ci
+            let fixtureStatus = cacheStatus (hasCache && winX64) winX64 ci
+            version, imagePath, contentStatus, fixtureStatus)
 
         [ for name, hasCache, windows, ci, expected in
               [ "no-cache", false, false, true, NoCache
@@ -156,8 +161,8 @@ module NativeInteropGuardCases =
               messages = [ "compiled-in NativeInterop module" ], sprintf "%A" messages))
 
           yield case "prefix" (lazy (
-              let _, imagePath, cacheStatus = state.Value
-              match cacheStatus with
+              let _, imagePath, contentStatus, _ = state.Value
+              match contentStatus with
               | Required -> false, "run msalruntime-fetch"
               | NoCache -> false, "not run (no cache)"
               | Run ->
@@ -175,8 +180,8 @@ module NativeInteropGuardCases =
                   messages = [ "embedded pinned msalruntime image" ], sprintf "%A" messages))
 
           yield case "unsigned" (lazy (
-              let _, imagePath, cacheStatus = state.Value
-              match cacheStatus with
+              let _, imagePath, contentStatus, _ = state.Value
+              match contentStatus with
               | Required -> false, "run msalruntime-fetch"
               | NoCache -> false, "not run (no cache)"
               | Run ->
@@ -203,8 +208,8 @@ module NativeInteropGuardCases =
                   messages = [ "embedded pinned msalruntime image" ], sprintf "%A" messages))
 
           yield case "native-fixture" (lazy (
-              let version, _, cacheStatus = state.Value
-              match cacheStatus with
+              let version, _, _, fixtureStatus = state.Value
+              match fixtureStatus with
               | Required -> false, "run msalruntime-fetch"
               | NoCache -> false, "not run (no cache)"
               | Run ->

@@ -33,6 +33,9 @@ internal sealed partial class MsalRuntimeNative : MsalRuntimeAbi
 {
     private const string Library = "msalruntime";
 
+    /// <summary><c>FILE_INFO_BY_HANDLE_CLASS.FileIdInfo</c>.</summary>
+    private const int FileIdInfoClass = 0x12;
+
     internal static MsalRuntimeNative Instance { get; } = new();
 
     private MsalRuntimeNative()
@@ -166,6 +169,24 @@ internal sealed partial class MsalRuntimeNative : MsalRuntimeAbi
             FileIndexLow = native.FileIndexLow,
         };
         return result;
+    }
+
+    internal override unsafe bool GetFileIdInfo(nint handle, out FileIdInfo info)
+    {
+        if (NativeGetFileInformationByHandleEx(
+                handle, FileIdInfoClass, out NativeFileIdInfo native, (uint)sizeof(NativeFileIdInfo)) == 0)
+        {
+            info = default;
+            return false;
+        }
+
+        info = new FileIdInfo
+        {
+            VolumeSerialNumber = native.VolumeSerialNumber,
+            FileIdLow = native.FileIdLow,
+            FileIdHigh = native.FileIdHigh,
+        };
+        return true;
     }
 
     internal override bool SetFileDisposition(nint handle, bool delete)
@@ -327,6 +348,10 @@ internal sealed partial class MsalRuntimeNative : MsalRuntimeAbi
     [LibraryImport("kernel32.dll", EntryPoint = "GetFileInformationByHandle", SetLastError = true)]
     private static partial int NativeGetFileInformationByHandle(nint handle, out NativeByHandleFileInformation information);
 
+    [LibraryImport("kernel32.dll", EntryPoint = "GetFileInformationByHandleEx", SetLastError = true)]
+    private static partial int NativeGetFileInformationByHandleEx(
+        nint handle, int fileInformationClass, out NativeFileIdInfo info, uint bufferSize);
+
     [LibraryImport("kernel32.dll", EntryPoint = "SetFileInformationByHandle", SetLastError = true)]
     private static partial int NativeSetFileInformationByHandle(
         nint handle, int fileInformationClass, ref byte info, uint bufferSize);
@@ -367,5 +392,14 @@ internal sealed partial class MsalRuntimeNative : MsalRuntimeAbi
         internal uint NumberOfLinks;
         internal uint FileIndexHigh;
         internal uint FileIndexLow;
+    }
+
+    /// <summary><c>FILE_ID_INFO</c>: a 64-bit volume serial number and the 128-bit file id (ReFS-safe).</summary>
+    [StructLayout(LayoutKind.Sequential, Pack = 8)]
+    private struct NativeFileIdInfo
+    {
+        internal ulong VolumeSerialNumber;
+        internal ulong FileIdLow;
+        internal ulong FileIdHigh;
     }
 }

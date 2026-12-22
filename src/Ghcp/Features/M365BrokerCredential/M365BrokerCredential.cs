@@ -106,7 +106,11 @@ public sealed partial class M365BrokerCredential : IDisposable
         {
             lock (sync)
             {
-                if (--current.Waiters == 0 && !current.Completion.Task.IsCompleted)
+                // The shared flight is only abandoned when the waiter that leaves last really asked for
+                // cancellation on its own token, not merely because its completion raced the result.
+                if (--current.Waiters == 0
+                    && !current.Completion.Task.IsCompleted
+                    && ct.IsCancellationRequested)
                 {
                     if (ReferenceEquals(flight, current))
                     {

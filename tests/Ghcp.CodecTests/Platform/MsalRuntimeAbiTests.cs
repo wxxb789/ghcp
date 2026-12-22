@@ -17,7 +17,7 @@ public sealed class MsalRuntimeAbiTests
         {
             string finalPath = MsalRuntimeTestSupport.InstallPinnedImage(appDirectory);
             using var loader = new MsalRuntimeLoader(MsalRuntimeNative.Instance);
-            module = loader.Load(finalPath, MsalRuntimePins.Version, MsalRuntimePins.X64);
+            module = loader.Load(finalPath, MsalRuntimePins.Version, MsalRuntimePins.X64, ct);
             MsalRuntimeLoader.PublishProcessVerifiedPath(finalPath);
             await Assert.That(module.Handle).IsNotEqualTo(0);
             await Assert.That(MsalRuntimeSelfCheck.ExportNames.Length).IsEqualTo(33);

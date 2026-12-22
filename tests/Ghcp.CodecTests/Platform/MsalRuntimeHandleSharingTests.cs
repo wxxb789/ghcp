@@ -21,7 +21,7 @@ public sealed class MsalRuntimeHandleSharingTests
             string moved = Path.Combine(appDirectory, "moved-native");
             var abi = new LoaderTestAbi { FakeLoadLibrary = true };
             using var loader = new MsalRuntimeLoader(abi, (_, _) => Pass);
-            MsalRuntimeModule module = loader.Load(fullPath, MsalRuntimePins.Version, MsalRuntimePins.X64);
+            MsalRuntimeModule module = loader.Load(fullPath, MsalRuntimePins.Version, MsalRuntimePins.X64, ct);
             try
             {
                 await Assert.That(SharingViolation(() => Directory.Move(held, moved))).IsTrue();

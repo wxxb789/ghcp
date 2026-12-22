@@ -833,7 +833,9 @@ opts. The windows-latest win-x64 tier-1 job runs `dotnet fsi build.fsx msalrunti
 is the only step that reaches nuget.org (the host's default flat-container feed may need `--feed`).
 The `guards` job stays offline and never runs the fetch: its `self-test` reports the CL-7 NativeAOT
 fixture as `not run (no cache)` (never PASS), and a missing cache on Windows with `CI=true` fails
-with "run `msalruntime-fetch`". Linux and macOS jobs build, AOT-publish, run `dependency-guard
+with "run `msalruntime-fetch`". The CL-7 prefix and unsigned-image cases only need the cached image
+bytes, so they run on any host that has the cache (any OS or RID); only the NativeAOT fixture case
+needs a win-x64 host too. Linux and macOS jobs build, AOT-publish, run `dependency-guard
 --binaries` (the content check needs no cache) and smoke `m365 install` with the unsupported cause.
 
 ## Parser rule (0002d)

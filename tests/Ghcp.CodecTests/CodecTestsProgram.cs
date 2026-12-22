@@ -118,7 +118,8 @@ internal static class CodecTestsProgram
         {
             try
             {
-                MsalRuntimeModule module = loader.Load(fullPath, MsalRuntimePins.Version, MsalRuntimePins.X64);
+                MsalRuntimeModule module = loader.Load(
+                    fullPath, MsalRuntimePins.Version, MsalRuntimePins.X64, CancellationToken.None);
                 pinnedLoaded = module.Handle != 0;
                 module.Handles?.Dispose();
             }

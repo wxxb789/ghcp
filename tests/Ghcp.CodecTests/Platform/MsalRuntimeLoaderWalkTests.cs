@@ -40,7 +40,7 @@ public sealed class MsalRuntimeLoaderWalkTests
             InvalidOperationException? error = null;
             try
             {
-                _ = loader.Load(fullPath, MsalRuntimePins.Version, MsalRuntimePins.X64);
+                _ = loader.Load(fullPath, MsalRuntimePins.Version, MsalRuntimePins.X64, ct);
             }
             catch (InvalidOperationException ex)
             {

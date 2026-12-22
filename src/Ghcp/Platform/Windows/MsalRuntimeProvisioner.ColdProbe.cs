@@ -42,7 +42,7 @@ internal sealed partial class MsalRuntimeProvisioner
             VerifyExisting(finalPath, removeRejected: true, cancellationToken);
             probed = Load(finalPath, removeRejected: true, cancellationToken);
             cancellationToken.ThrowIfCancellationRequested();
-            MsalRuntimeModule? published = PublishColdProbe(probed, generation);
+            MsalRuntimeModule? published = PublishColdProbe(probed, generation, cancellationToken);
             if (published is null)
             {
                 // A peer probe or an install changed the state under this probe: report what is really
@@ -61,7 +61,7 @@ internal sealed partial class MsalRuntimeProvisioner
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            return ColdProbeFailure(ex.Message, generation);
+            return ColdProbeFailure(ex.Message, generation, cancellationToken);
         }
         finally
         {
@@ -77,11 +77,19 @@ internal sealed partial class MsalRuntimeProvisioner
     /// Records a cold probe failure only while no newer publication or flight happened, and otherwise
     /// reports the state that actually won, so a stale probe never reports a timeout-style backoff.
     /// </summary>
-    private M365BrokerResult<MsalRuntimeModule> ColdProbeFailure(string cause, long generation)
+    private M365BrokerResult<MsalRuntimeModule> ColdProbeFailure(
+        string cause, long generation, CancellationToken cancellationToken)
     {
         lock (sync)
         {
             if (generation != stateGeneration)
+            {
+                return CurrentStateCore();
+            }
+
+            // A probe the caller cancelled reports the state that won and never starts a backoff: its
+            // verifier may surface a non-cancellation exception while the caller is already gone.
+            if (cancellationToken.IsCancellationRequested)
             {
                 return CurrentStateCore();
             }

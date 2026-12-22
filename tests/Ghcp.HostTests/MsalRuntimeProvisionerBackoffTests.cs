@@ -41,6 +41,8 @@ public sealed class MsalRuntimeProvisionerBackoffTests
                 backoff: TimeSpan.FromMinutes(10),
                 revocation: AuthenticodeVerifier.RevocationMode.None,
                 primaryFeed: new Uri($"http://127.0.0.1:{closedPort}/v3-flatcontainer/x"),
+                // Both feeds stay on loopback: the fallback is never allowed to reach a real host.
+                fallbackFeed: new Uri($"http://127.0.0.1:{closedPort}/v2/package/x"),
                 packageSha256: packageHash,
                 verifier: (_, _, _, _) => new AuthenticodeVerifier.Outcome(true, false, null),
                 loaderFactory: (path, _) => new MsalRuntimeModule(0x9001, path, MsalRuntimePins.Version));

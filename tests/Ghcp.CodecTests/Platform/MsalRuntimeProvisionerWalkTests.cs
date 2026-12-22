@@ -78,6 +78,97 @@ public sealed class MsalRuntimeProvisionerWalkTests
         }
     }
 
+    [Test, RunOn(OS.Windows), Timeout(10_000)]
+    [Arguments(true)]
+    [Arguments(false)]
+    public async Task ExistingNativeDirectoryIsVerifiedAndSecuredBeforeStaging(bool junction, CancellationToken ct)
+    {
+        string appDirectory = MsalRuntimeTestSupport.NewAppDirectory();
+        string target = Path.Combine(appDirectory, "target");
+        string native = Path.Combine(appDirectory, "native");
+        try
+        {
+            if (junction)
+            {
+                Directory.CreateDirectory(target);
+                MsalRuntimeTestSupport.CreateJunction(native, target);
+            }
+            else
+            {
+                Directory.CreateDirectory(native);
+                new DirectoryInfo(native).SetAccessControl(PermissiveNativeDescriptor());
+            }
+
+            int clients = 0;
+            byte[] package = await File.ReadAllBytesAsync(MsalRuntimeTestSupport.CachedPackage(), ct);
+            using var provisioner = new MsalRuntimeProvisioner(
+                appDirectory,
+                () =>
+                {
+                    clients++;
+                    return new HttpClient(new PackageHandler(package));
+                },
+                TimeProvider.System,
+                abi: new LoaderTestAbi { FakeLoadLibrary = true },
+                pin: MsalRuntimePins.X64,
+                revocation: AuthenticodeVerifier.RevocationMode.None,
+                primaryFeed: LoopbackFeed,
+                fallbackFeed: LoopbackFeed,
+                verifier: (_, _, _, _) => new AuthenticodeVerifier.Outcome(true, false, null));
+
+            M365BrokerResult<M365BackendInstallState> result = await provisioner.InstallAsync(null, ct);
+
+            if (junction)
+            {
+                // The already-existing `native` is never adopted on the strength of its existence.
+                await Assert.That(result.Failure?.Class).IsEqualTo(M365FailureClass.Unavailable);
+                await Assert.That(result.Failure?.Cause).Contains("reparse point");
+                await Assert.That(clients).IsEqualTo(0);
+                await Assert.That(File.Exists(provisioner.FinalPath)).IsFalse();
+            }
+            else
+            {
+                // A directory that existed with a looser descriptor is re-verified and repaired first.
+                await Assert.That(result.Value?.Kind).IsEqualTo(M365InstallKind.Installed);
+                await Assert.That(MsalRuntimeTestSupport.IsProtectedUserSystemDacl(native)).IsTrue();
+                await Assert.That(clients).IsEqualTo(1);
+                await Assert.That(File.Exists(provisioner.FinalPath)).IsTrue();
+            }
+        }
+        finally
+        {
+            MsalRuntimeTestSupport.DeleteJunctionOrDirectory(native);
+            MsalRuntimeTestSupport.DeleteJunctionOrDirectory(target);
+            MsalRuntimeTestSupport.DeleteAppDirectory(appDirectory);
+        }
+    }
+
+    private static readonly Uri LoopbackFeed = new("http://127.0.0.1:1/package");
+
+    private static DirectorySecurity PermissiveNativeDescriptor()
+    {
+        var security = new DirectorySecurity();
+        security.SetAccessRuleProtection(isProtected: false, preserveInheritance: false);
+        security.AddAccessRule(new FileSystemAccessRule(
+            new SecurityIdentifier("S-1-5-11"), FileSystemRights.FullControl,
+            InheritanceFlags.ContainerInherit | InheritanceFlags.ObjectInherit, PropagationFlags.None,
+            AccessControlType.Allow));
+        return security;
+    }
+
+    private sealed class PackageHandler(byte[] package) : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(
+            HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            return Task.FromResult(new HttpResponseMessage(System.Net.HttpStatusCode.OK)
+            {
+                Content = new ByteArrayContent(package),
+            });
+        }
+    }
+
     private sealed class InheritedAclAbi(string created) : MsalRuntimeAbi
     {
         private readonly Dictionary<nint, string> opened = [];

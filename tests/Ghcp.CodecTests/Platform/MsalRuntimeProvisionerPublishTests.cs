@@ -119,13 +119,25 @@ public sealed class MsalRuntimeProvisionerPublishTests
             ];
             M365BrokerResult<MsalRuntimeModule>[] results = await Task.WhenAll(probes).WaitAsync(ct);
 
-            await Assert.That(results.All(result => result.Failure is null)).IsTrue();
-            await Assert.That(ReferenceEquals(results[0].Value, results[1].Value)).IsTrue();
-            await Assert.That(loads.Count).IsEqualTo(2);
-            // The losing probe's image and directory handles are discarded; only the winner keeps its own.
-            await Assert.That(loads.Count(module => module.Handles!.Count == 0)).IsEqualTo(1);
-            await Assert.That(results[0].Value!.Handles!.Count).IsEqualTo(2);
-            await Assert.That(abi.LiveDirectoryHandles).IsEqualTo(2);
+            try
+            {
+                await Assert.That(results.All(result => result.Failure is null)).IsTrue();
+                await Assert.That(ReferenceEquals(results[0].Value, results[1].Value)).IsTrue();
+                await Assert.That(loads.Count).IsEqualTo(2);
+                // The losing probe's image and directory handles are discarded; only the winner keeps its own.
+                await Assert.That(loads.Count(module => module.Handles!.Count == 0)).IsEqualTo(1);
+                await Assert.That(results[0].Value!.Handles!.Count).IsEqualTo(2);
+                await Assert.That(abi.LiveDirectoryHandles).IsEqualTo(2);
+            }
+            finally
+            {
+                foreach (MsalRuntimeModule module in loads)
+                {
+                    module.Handles?.Dispose();
+                }
+            }
+
+            await Assert.That(abi.LiveDirectoryHandles).IsEqualTo(0);
         });
     }
 
@@ -214,6 +226,9 @@ public sealed class MsalRuntimeProvisionerPublishTests
             await Assert.That((string?)ProcessPath.GetValue(null)).IsNull();
             await Assert.That(abi.LiveDirectoryHandles).IsEqualTo(0);
             await Assert.That(abi.FreeLibraryCalls.Count).IsEqualTo(1);
+            // The probe never published: the only mapping either happened before the cancellation was
+            // observed (and is released above) or never started at all.
+            await Assert.That(abi.LoadLibraryCalls.Count).IsLessThanOrEqualTo(1);
         });
     }
 
@@ -249,7 +264,8 @@ public sealed class MsalRuntimeProvisionerPublishTests
             Task<M365BrokerResult<M365BackendInstallState>> install =
                 provisioner.InstallAsync(null, cancellation.Token).AsTask();
             await Task.Run(() => entered.Wait(ct), ct);
-            await cancellation.CancelAsync();
+            // Synchronous cancel: the waiter's abandonment is recorded before the verifier is released.
+            cancellation.Cancel();
             await Assert.That(async () => await install.WaitAsync(TimeSpan.FromSeconds(1), ct))
                 .Throws<OperationCanceledException>();
             try

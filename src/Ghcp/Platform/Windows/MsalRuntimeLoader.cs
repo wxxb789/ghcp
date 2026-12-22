@@ -85,10 +85,14 @@ internal sealed class MsalRuntimeLoader : IDisposable
         || string.Equals(name, "msalruntime.dll", StringComparison.OrdinalIgnoreCase);
 
     internal MsalRuntimeModule Load(
-        string absolutePath, string version, MsalRuntimePins.Entry pin, bool removeRejected = false)
+        string absolutePath, string version, MsalRuntimePins.Entry pin, CancellationToken cancellationToken,
+        bool removeRejected = false)
     {
         lock (sync)
         {
+            // Observed under the loader lock: a probe that waited here behind another load and was
+            // cancelled meanwhile never hashes, verifies or maps the image.
+            cancellationToken.ThrowIfCancellationRequested();
             return LoadCore(absolutePath, version, pin, removeRejected);
         }
     }
@@ -111,7 +115,7 @@ internal sealed class MsalRuntimeLoader : IDisposable
         }
         catch (MsalRuntimeImageRejectedException ex) when (removeRejected)
         {
-            MsalRuntimeAbi.ByHandleFileInfo identity = opened.Information;
+            MsalRuntimeFileIdentity identity = opened.Identity;
             opened.ReleaseFileHandle();
             throw new MsalRuntimeImageRejectedException(ex.Message, RemoveVerifiedHandle(identity, fullPath));
         }
@@ -126,7 +130,7 @@ internal sealed class MsalRuntimeLoader : IDisposable
 
         afterLoad?.Invoke();
 
-        if (!VerifyModuleIdentity(module, opened.Information))
+        if (!VerifyModuleIdentity(module, opened.Identity))
         {
             abi.FreeLibrary(module);
             throw new InvalidOperationException("MSALRuntime path rejected: loaded module file identity mismatch");
@@ -164,10 +168,12 @@ internal sealed class MsalRuntimeLoader : IDisposable
 
     /// <summary>Walks and holds the protected directory chain, opens one handle, hashes and verifies it.</summary>
     internal AuthenticodeVerifier.Outcome VerifyFile(
-        string absolutePath, MsalRuntimePins.Entry pin, bool load, bool removeRejected = false)
+        string absolutePath, MsalRuntimePins.Entry pin, bool load, CancellationToken cancellationToken,
+        bool removeRejected = false)
     {
         lock (sync)
         {
+            cancellationToken.ThrowIfCancellationRequested();
             return VerifyFileCore(absolutePath, pin, load, removeRejected);
         }
     }
@@ -191,7 +197,7 @@ internal sealed class MsalRuntimeLoader : IDisposable
         }
         catch (MsalRuntimeImageRejectedException ex) when (removeRejected)
         {
-            MsalRuntimeAbi.ByHandleFileInfo identity = opened.Information;
+            MsalRuntimeFileIdentity identity = opened.Identity;
             opened.ReleaseFileHandle();
             throw new MsalRuntimeImageRejectedException(ex.Message, RemoveVerifiedHandle(identity, fullPath));
         }
@@ -201,7 +207,7 @@ internal sealed class MsalRuntimeLoader : IDisposable
     /// Marks the exact verified file object for deletion by reopening the path and comparing its identity
     /// with the held verified handle, so a replacement at the same path is never deleted by an older rejection.
     /// </summary>
-    private bool RemoveVerifiedHandle(MsalRuntimeAbi.ByHandleFileInfo verified, string fullPath)
+    private bool RemoveVerifiedHandle(MsalRuntimeFileIdentity verified, string fullPath)
     {
         nint handle = abi.CreateFileW(
             fullPath, DeleteAccess, ShareRead | ShareWrite | ShareDelete, 0, OpenExisting, FlagOpenReparsePoint, 0);
@@ -213,8 +219,7 @@ internal sealed class MsalRuntimeLoader : IDisposable
         try
         {
             if (!abi.GetFileInformationByHandle(handle, out MsalRuntimeAbi.ByHandleFileInfo current)
-                || current.VolumeSerialNumber != verified.VolumeSerialNumber
-                || current.FileIndex != verified.FileIndex)
+                || !MsalRuntimeFileIdentity.Capture(abi, handle, current).Matches(verified))
             {
                 return false;
             }
@@ -348,7 +353,8 @@ internal sealed class MsalRuntimeLoader : IDisposable
             }
 
             VerifyFinalPath(nativeDirectoryHandle, fileHandle, nativeDirectory, fullPath);
-            var opened = new NativeFile(abi, walked, fileHandle, fileInformation);
+            var opened = new NativeFile(
+                abi, walked, fileHandle, MsalRuntimeFileIdentity.Capture(abi, fileHandle, fileInformation));
             walked = [];
             fileHandle = 0;
             return opened;
@@ -467,7 +473,7 @@ internal sealed class MsalRuntimeLoader : IDisposable
         }
     }
 
-    private bool VerifyModuleIdentity(nint module, MsalRuntimeAbi.ByHandleFileInfo held)
+    private bool VerifyModuleIdentity(nint module, MsalRuntimeFileIdentity held)
     {
         unsafe
         {
@@ -496,8 +502,7 @@ internal sealed class MsalRuntimeLoader : IDisposable
                         return false;
                     }
 
-                    return loaded.VolumeSerialNumber == held.VolumeSerialNumber
-                        && loaded.FileIndex == held.FileIndex;
+                    return MsalRuntimeFileIdentity.Capture(abi, moduleFile, loaded).Matches(held);
                 }
                 finally
                 {
@@ -561,17 +566,17 @@ internal sealed class MsalRuntimeLoader : IDisposable
         private readonly List<nint> directories;
 
         internal NativeFile(
-            MsalRuntimeAbi abi, List<nint> directories, nint fileHandle, MsalRuntimeAbi.ByHandleFileInfo information)
+            MsalRuntimeAbi abi, List<nint> directories, nint fileHandle, MsalRuntimeFileIdentity identity)
         {
             this.abi = abi;
             this.directories = directories;
             FileHandle = fileHandle;
-            Information = information;
+            Identity = identity;
         }
 
         internal nint FileHandle { get; private set; }
 
-        internal MsalRuntimeAbi.ByHandleFileInfo Information { get; }
+        internal MsalRuntimeFileIdentity Identity { get; }
 
         internal void ReleaseFileHandle()
         {

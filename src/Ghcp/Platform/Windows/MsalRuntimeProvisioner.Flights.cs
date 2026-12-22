@@ -8,22 +8,26 @@ internal sealed partial class MsalRuntimeProvisioner
     private async ValueTask<M365BrokerResult<M365BackendInstallState>> WaitFlightAsync(
         InstallFlight flight, CancellationToken cancellationToken)
     {
-        var waiter = new FlightWaiter(flight);
+        var waiter = new FlightWaiter(this, flight);
+        Task<M365BrokerResult<M365BackendInstallState>> waiting =
+            flight.Completion.WaitAsync(cancellationToken);
+        // Registered after the wait, and never through a synchronization context: this callback then
+        // runs ahead of the wait's own cancellation in the same cancel pass, inline on the cancelling
+        // thread and under the gate the final commit takes, so the commit either already happened or
+        // can no longer happen when Cancel returns.
+        using CancellationTokenRegistration registration = cancellationToken.Register(
+            static state => ((FlightWaiter)state!).OnWaiterCancelled(),
+            waiter,
+            useSynchronizationContext: false);
         try
         {
-            return await flight.Completion.WaitAsync(cancellationToken);
-        }
-        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
-        {
-            // Abandoned before the cancellation becomes observable to this caller: the flight's token
-            // cancellation callbacks run in an order this waiter cannot control, so the abandonment is
-            // recorded here, synchronously, and never after this method returns.
-            LeaveFlight(waiter, abandoned: true);
-            throw new OperationCanceledException(cancellationToken);
+            return await waiting;
         }
         finally
         {
-            LeaveFlight(waiter, abandoned: false);
+            // Last line of defence for a cancellation delivered while this waiter was resuming: the
+            // last waiter that cancelled still decides that the final file is never placed.
+            LeaveFlight(waiter, abandoned: cancellationToken.IsCancellationRequested);
         }
     }
 
@@ -58,13 +62,15 @@ internal sealed partial class MsalRuntimeProvisioner
         }
     }
 
-    private sealed class FlightWaiter(InstallFlight flight)
+    private sealed class FlightWaiter(MsalRuntimeProvisioner owner, InstallFlight flight)
     {
         private int left;
 
         internal InstallFlight Flight { get; } = flight;
 
         internal bool Leave() => Interlocked.Exchange(ref left, 1) == 0;
+
+        internal void OnWaiterCancelled() => owner.LeaveFlight(this, abandoned: true);
     }
 
     private sealed class InstallFlight(CancellationTokenSource cancellation)
@@ -73,7 +79,7 @@ internal sealed partial class MsalRuntimeProvisioner
 
         internal CancellationTokenSource Cancellation { get; } = cancellation;
 
-        /// <summary>Gate between the final commit and the last waiter abandoning the flight.</summary>
+        /// <summary>Gate between the final commit, the last waiter abandoning the flight and disposal.</summary>
         internal object CommitSync { get; } = new();
 
         internal int Waiters;
@@ -96,7 +102,7 @@ internal sealed partial class MsalRuntimeProvisioner
             Cancel();
         }
 
-        /// <summary>Runs the final commit unless the last waiter already abandoned this flight.</summary>
+        /// <summary>Runs the final commit unless the flight was abandoned by a waiter or by disposal.</summary>
         internal bool TryCommit(Action commit)
         {
             lock (CommitSync)

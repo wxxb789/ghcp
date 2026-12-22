@@ -143,6 +143,16 @@ internal abstract class MsalRuntimeAbi
         throw Unsupported();
     }
 
+    /// <summary>
+    /// Reads <c>FILE_ID_INFO</c>. Returns false where the file system rejects it (FAT32 and friends), so
+    /// the caller can fall back to the legacy 64-bit index of <see cref="GetFileInformationByHandle"/>.
+    /// </summary>
+    internal virtual bool GetFileIdInfo(nint handle, out FileIdInfo info)
+    {
+        info = default;
+        return false;
+    }
+
     internal virtual bool SetFileDisposition(nint handle, bool delete) => throw Unsupported();
 
     internal virtual RawSecurityDescriptor? GetHandleSecurity(nint handle) => throw Unsupported();
@@ -191,5 +201,13 @@ internal abstract class MsalRuntimeAbi
         internal uint FileIndexLow;
 
         internal long FileIndex => ((long)FileIndexHigh << 32) | FileIndexLow;
+    }
+
+    [StructLayout(LayoutKind.Sequential, Pack = 8)]
+    internal struct FileIdInfo
+    {
+        internal ulong VolumeSerialNumber;
+        internal ulong FileIdLow;
+        internal ulong FileIdHigh;
     }
 }

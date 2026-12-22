@@ -121,9 +121,13 @@ internal sealed class M365BrokerChain(
         var entries = new List<M365BackendFailure>();
         foreach (string name in options.AuthBackends)
         {
-            if (pass.IsCancellationRequested)
+            // Both the caller's own token and the pass token (caller, pass cap and stopping) must be
+            // clear before another backend is tried: neither a caller cancellation nor a stopping host
+            // may spend a fallback.
+            if (cancellationToken.IsCancellationRequested || pass.IsCancellationRequested)
             {
                 return Fail<T>(entries, cap?.IsCancellationRequested == true
+                    && !cancellationToken.IsCancellationRequested
                     ? M365FailureClass.Timeout : M365FailureClass.Cancelled);
             }
 
@@ -159,7 +163,10 @@ internal sealed class M365BrokerChain(
             else
             {
                 M365BackendAvailability state = availability.Value!;
-                if (state.Kind == M365AvailabilityKind.Installable && mode != PassKind.Accounts)
+                if (state.Kind == M365AvailabilityKind.Installable
+                    && mode != PassKind.Accounts
+                    && !cancellationToken.IsCancellationRequested
+                    && !pass.IsCancellationRequested)
                 {
                     StartInstall(backend);
                 }
@@ -169,7 +176,11 @@ internal sealed class M365BrokerChain(
                     state.Cause ?? "backend is not available");
             }
 
-            if (cap?.IsCancellationRequested == true && !cancellationToken.IsCancellationRequested)
+            // Only an ambiguous cancellation is relabelled: a real interaction, account or unavailable
+            // failure that happened to overlap the pass cap keeps its own class.
+            if (failure.Class == M365FailureClass.Cancelled
+                && cap?.IsCancellationRequested == true
+                && !cancellationToken.IsCancellationRequested)
             {
                 failure = new(M365FailureClass.Timeout, null, "broker pass deadline exceeded");
             }

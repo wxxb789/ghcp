@@ -44,11 +44,18 @@ public sealed class MsalRuntimeProvisionerDisposeTests
 
             await Assert.That(loaderField.GetValue(provisioner)).IsNotNull();
             await Assert.That(pending.IsCompleted).IsFalse();
-            release.Set();
-            M365BrokerResult<MsalRuntimeModule> result = await pending.WaitAsync(ct);
-            await Assert.That(result.Failure?.Class).IsEqualTo(M365FailureClass.Unavailable);
-            await Assert.That(loaderField.GetValue(provisioner)).IsNull();
-            await Assert.That(provisioner.GetInstallState().Kind).IsNotEqualTo(M365InstallKind.Installed);
+            try
+            {
+                release.Set();
+                M365BrokerResult<MsalRuntimeModule> result = await pending.WaitAsync(ct);
+                await Assert.That(result.Failure?.Class).IsEqualTo(M365FailureClass.Unavailable);
+                await Assert.That(loaderField.GetValue(provisioner)).IsNull();
+                await Assert.That(provisioner.GetInstallState().Kind).IsNotEqualTo(M365InstallKind.Installed);
+            }
+            finally
+            {
+                release.Set();
+            }
         }
         finally
         {

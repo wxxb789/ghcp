@@ -94,13 +94,21 @@ public sealed class MsalRuntimeOperationTests
         await pendingAdded.Task.WaitAsync(ct);
         await harness.Clock.WaitForTimerAsync(Timeout).WaitAsync(ct);
         Task advance = Task.Run(() => harness.Clock.Advance(Timeout), ct);
-        await cancelEntered.Task.WaitAsync(ct);
-        nint callback = harness.Abi.PendingCallback(harness.Kind);
-        Task callbackTask = Task.Run(() => harness.Abi.CompletePending(harness.Kind), ct);
-        await callbackTask.WaitAsync(ct);
-        await Assert.That(harness.ReleaseRawResultCalls).IsEqualTo(1);
-        await Assert.That(harness.ReleaseInputsCalls).IsEqualTo(0);
-        cancelRelease.Set();
+        nint callback;
+        try
+        {
+            await cancelEntered.Task.WaitAsync(ct);
+            callback = harness.Abi.PendingCallback(harness.Kind);
+            Task callbackTask = Task.Run(() => harness.Abi.CompletePending(harness.Kind), ct);
+            await callbackTask.WaitAsync(ct);
+            await Assert.That(harness.ReleaseRawResultCalls).IsEqualTo(1);
+            await Assert.That(harness.ReleaseInputsCalls).IsEqualTo(0);
+        }
+        finally
+        {
+            cancelRelease.Set();
+        }
+
         await advance.WaitAsync(ct);
         M365BrokerResult<string> result = await running.WaitAsync(ct);
         await Assert.That(callback).IsNotEqualTo(0);
@@ -264,9 +272,17 @@ public sealed class MsalRuntimeOperationTests
         harness.Clock.Advance(Timeout + TimeSpan.FromSeconds(5));
         await Assert.That(running.IsCompleted).IsFalse();
         await Assert.That(harness.Abi.CancelCalls).IsEqualTo(0);
-        release.Set();
-        await harness.Clock.WaitForTimerAsync(Timeout).WaitAsync(ct);
-        harness.Clock.Advance(Timeout);
+        try
+        {
+            release.Set();
+            await harness.Clock.WaitForTimerAsync(Timeout).WaitAsync(ct);
+            harness.Clock.Advance(Timeout);
+        }
+        finally
+        {
+            release.Set();
+        }
+
         M365BrokerResult<string> result = await running.WaitAsync(ct);
         await Assert.That(result.Failure?.Class).IsEqualTo(M365FailureClass.Timeout);
         await Assert.That(harness.Abi.CancelCalls).IsEqualTo(1);
@@ -422,6 +438,79 @@ public sealed class MsalRuntimeOperationTests
         await Assert.That(abandonment.Disabled).IsFalse();
     }
 
+    [Test, RunOn(OS.Windows), Timeout(10_000)]
+    public async Task CancellationBeforeTheStartCallNeverInvokesTheNativeExport(CancellationToken ct)
+    {
+        using var cancellation = new CancellationTokenSource();
+        var harness = new OperationHarness(StartKind.DiscoverAccounts)
+        {
+            BeforeStart = cancellation.Cancel,
+        };
+
+        M365BrokerResult<string> result = await harness.Run(cancellation.Token);
+
+        await Assert.That(result.Failure?.Class).IsEqualTo(M365FailureClass.Cancelled);
+        // The export is never entered, so no native handle exists to cancel and nothing stays counted.
+        await Assert.That(harness.StartCalls).IsEqualTo(0);
+        await Assert.That(harness.Abi.CancelCalls).IsEqualTo(0);
+        await Assert.That(harness.Abi.ReleaseAsyncHandleCalls).IsEqualTo(0);
+        await Assert.That(harness.ReleaseInputsCalls).IsEqualTo(1);
+        await Assert.That(harness.ReleaseAdmissionCalls).IsEqualTo(1);
+        await Assert.That(harness.Abandonment.Outstanding).IsEqualTo(0);
+        await Assert.That(harness.Count).IsEqualTo(0);
+        await Assert.That(harness.CookieAllocated).IsFalse();
+        harness.Abi.AssertNoCallbackViolations();
+    }
+
+    [Test, RunOn(OS.Windows), Timeout(10_000)]
+    public async Task CancelledDiscoveryStartErrorsKeepTheRetainedCookieButNeverDisableMsal(CancellationToken ct)
+    {
+        var abandonment = new BrokerAbandonment();
+        for (int attempt = 0; attempt < 4; attempt++)
+        {
+            var harness = new OperationHarness(StartKind.DiscoverAccounts)
+            {
+                Abandonment = abandonment,
+                KeepStartErrorCookie = true,
+            };
+            StartScript script = harness.Abi.Script(harness.Kind);
+            script.Hold = true;
+            script.ErrorStatus = 6;
+            using var entered = new ManualResetEventSlim();
+            using var release = new ManualResetEventSlim();
+            script.Entered = entered;
+            script.Release = release;
+            using var cancellation = new CancellationTokenSource();
+            Task<M365BrokerResult<string>> running = Task.Run(() => harness.Run(cancellation.Token), ct);
+            await Task.Run(() => entered.Wait(ct), ct);
+
+            await cancellation.CancelAsync();
+            await Assert.That(abandonment.Outstanding).IsEqualTo(1);
+
+            try
+            {
+                release.Set();
+                M365BrokerResult<string> result = await running.WaitAsync(ct);
+                await Assert.That(result.Failure?.Class).IsEqualTo(M365FailureClass.Cancelled);
+                // The start call returned an error, so nothing is hung: the abandonment slot is released
+                // even though the cookie reference stays for a late discovery callback.
+                await Assert.That(abandonment.Outstanding).IsEqualTo(0);
+                await Assert.That(IsCookieHeld(harness.Cookie)).IsTrue();
+                await Assert.That(harness.Count).IsEqualTo(1);
+                await Assert.That(harness.Abi.ErrorReleaseCalls).IsEqualTo(1);
+                await Assert.That(harness.ReleaseInputsCalls).IsEqualTo(1);
+                await Assert.That(harness.Abi.DoubleReleases).IsEqualTo(0);
+            }
+            finally
+            {
+                release.Set();
+            }
+        }
+
+        await Assert.That(abandonment.Outstanding).IsEqualTo(0);
+        await Assert.That(abandonment.Disabled).IsFalse();
+    }
+
     private static bool IsCookieHeld(nint cookie)
     {
         if (cookie == 0)
@@ -522,12 +611,20 @@ public sealed class MsalRuntimeOperationTests
         internal bool ThrowOnStart { get; init; }
         internal bool ThrowOnReleaseInputs { get; init; }
         internal Func<nint, M365BrokerResult<T>>? ReadErrorHook { get; init; }
+        internal Action? BeforeStart { get; init; }
         internal Action? ReleaseAdmissionHook { get; set; }
         internal nint Cookie { get; private set; }
+        internal int StartCalls { get; private set; }
         internal int ReleaseInputsCalls { get; private set; }
         internal int ReleaseRawResultCalls { get; private set; }
         internal int ReleaseAdmissionCalls { get; private set; }
         private MsalRuntimeOperation<T>? Operation { get; set; }
+
+        internal bool CookieAllocated =>
+            Operation is not null
+            && ((GCHandle)typeof(MsalRuntimeOperation<T>)
+                .GetField("cookie", BindingFlags.Instance | BindingFlags.NonPublic)!
+                .GetValue(Operation)!).IsAllocated;
 
         internal int Count =>
             Operation is null ? -1 : (int)typeof(MsalRuntimeOperation<T>)
@@ -575,7 +672,8 @@ public sealed class MsalRuntimeOperationTests
                 {
                     ReleaseAdmissionCalls++;
                     ReleaseAdmissionHook?.Invoke();
-                });
+                },
+                beforeStart: BeforeStart);
             return Operation.RunAsync(
                 cookie =>
                 {
@@ -594,6 +692,7 @@ public sealed class MsalRuntimeOperationTests
 
         private (nint Error, nint AsyncHandle) Start(StartKind kind, nint cookie)
         {
+            StartCalls++;
             switch (kind)
             {
                 case StartKind.AcquireTokenSilently:

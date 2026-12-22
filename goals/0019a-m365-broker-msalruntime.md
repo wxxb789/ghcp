@@ -177,7 +177,9 @@ calls its C API directly. 0019 registered `msal` as `UnsupportedM365TokenBroker(
   `artifacts/msalruntime/` (a `--feed <url>` override for hosts where `api.nuget.org` fails TLS; never committed),
   verifies the nupkg, file, 4 KiB-prefix and unsigned-image pins for both RIDs, and extracts only the pinned entries.
   It runs on every OS (hashes only; Authenticode is a Windows test). It is a harness download, not a test. In CI only
-  the windows (win-x64) job runs it (Q2); the `guards` job never runs it and stays offline.
+  the windows (win-x64) job runs it (Q2); the `guards` job never runs it and stays offline. The CL-7 self-test cases
+  that need only the cached image bytes (the 4 KiB-prefix and unsigned-image cases) therefore run on every host whose
+  cache exists, not just win-x64; only the NativeAOT fixture case needs a win-x64 host as well.
 - **`dependency-guard` content checks** (CL-7), at every `MZ`+`PE\0\0` offset of `ghcp[.exe]`: the SHA-256 of the next
   4 KiB equals a pinned per-RID **prefix hash** (new pin `Prefix4KSha256`; the guard needs no DLL bytes, so it runs on
   every RID without `msalruntime-fetch`), or the rebuilt unsigned image equals the pinned unsigned-image hash; plus the

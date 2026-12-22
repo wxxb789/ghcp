@@ -11,9 +11,10 @@ internal sealed class MsalRuntimeOperation<T> : MsalRuntimeCompletion.ITarget wh
 
     /// <summary>
     /// Where the synchronous native start call stands. Every transition happens under <see cref="sync"/>,
-    /// so the handoff between the start call returning and a caller cancellation that raced it is one
-    /// step: either the start result wins and the waiting path observes the cancellation, or the
-    /// cancellation wins and the start result is settled by the export's start-error ownership rule.
+    /// together with the arbitration decision, so the handoff between the start call returning and a
+    /// caller cancellation that raced it is one step: either the start result wins and the waiting path
+    /// observes the cancellation, or the cancellation wins and the start result is settled by the
+    /// export's start-error ownership rule.
     /// </summary>
     private enum StartPhase
     {
@@ -21,6 +22,14 @@ internal sealed class MsalRuntimeOperation<T> : MsalRuntimeCompletion.ITarget wh
         Started,
         Failed,
         AbandonedDuringStart,
+    }
+
+    /// <summary>Who decided the outcome: nobody yet, an abandonment (cancel or deadline), or the commit.</summary>
+    private enum Arbitration
+    {
+        Pending,
+        Abandoned,
+        Completed,
     }
 
     private readonly MsalRuntimeAbi abi;
@@ -33,6 +42,7 @@ internal sealed class MsalRuntimeOperation<T> : MsalRuntimeCompletion.ITarget wh
     private readonly Action? releaseRejected;
     private readonly Action? releaseAdmission;
     private readonly Action? onCallback;
+    private readonly Action? beforeStart;
     private readonly TaskCompletionSource<M365BrokerResult<T>> completion =
         new(TaskCreationOptions.RunContinuationsAsynchronously);
     private readonly object sync = new();
@@ -40,11 +50,11 @@ internal sealed class MsalRuntimeOperation<T> : MsalRuntimeCompletion.ITarget wh
     private int callbackDropped;
     private int callbackClaimed;
     private int cookieFreed;
-    private int cookieKept;
     private int resourcesReleased;
-    private int arbitration;
-    private bool counted;
+    private int cookieKept;
+    private bool abandonmentOutstanding;
     private StartPhase phase = StartPhase.Starting;
+    private Arbitration arbitration = Arbitration.Pending;
     private nint asyncHandle;
     private nint rawResult;
     private GCHandle cookie;
@@ -62,7 +72,8 @@ internal sealed class MsalRuntimeOperation<T> : MsalRuntimeCompletion.ITarget wh
         bool keepStartErrorCookie,
         Action? releaseRejected = null,
         Action? releaseAdmission = null,
-        Action? onCallback = null)
+        Action? onCallback = null,
+        Action? beforeStart = null)
     {
         this.abi = abi;
         this.abandonment = abandonment;
@@ -74,6 +85,7 @@ internal sealed class MsalRuntimeOperation<T> : MsalRuntimeCompletion.ITarget wh
         this.releaseRejected = releaseRejected;
         this.releaseAdmission = releaseAdmission;
         this.onCallback = onCallback;
+        this.beforeStart = beforeStart;
     }
 
     internal async ValueTask<M365BrokerResult<T>> RunAsync(
@@ -86,16 +98,27 @@ internal sealed class MsalRuntimeOperation<T> : MsalRuntimeCompletion.ITarget wh
         nint cookiePointer = GCHandle.ToIntPtr(cookie);
         if (cancellationToken.IsCancellationRequested)
         {
+            // Never admitted: no native call exists, so there is nothing to abandon or cancel.
             Drop();
             DropCallback();
             return M365BrokerResults.Fail<T>(M365FailureClass.Cancelled, "MSALRuntime operation cancelled");
         }
 
         // The native start call is synchronous: a caller cancellation that arrives while it blocks is
-        // observed here, settles the arbitration and keeps the stuck call counted against the
-        // abandonment cap until it returns and its handle is cancelled.
+        // observed by this registration, settles the arbitration and keeps the stuck call counted against
+        // the abandonment cap until it returns and its handle is cancelled.
         using CancellationTokenRegistration interrupted = cancellationToken.Register(
             static state => ((MsalRuntimeOperation<T>)state!).OnCancelledDuringStart(), this);
+
+        beforeStart?.Invoke();
+
+        if (CancelledBeforeStart(cancellationToken))
+        {
+            // The cancellation won before the export was invoked, so the export is never called at all.
+            Drop();
+            DropCallback();
+            return M365BrokerResults.Fail<T>(M365FailureClass.Cancelled, "MSALRuntime operation cancelled");
+        }
 
         nint startError;
         nint handle;
@@ -126,36 +149,23 @@ internal sealed class MsalRuntimeOperation<T> : MsalRuntimeCompletion.ITarget wh
 
         if (abandoned)
         {
-            // The cancellation won the handoff. The export's start-error ownership rule still decides how
-            // many references this failed start owns: an error return that never invokes the callback
-            // releases the callback reference here too, so a canceled start error keeps no cookie, native
-            // input, admission or abandonment slot.
-            if (startError != 0)
-            {
-                _ = abi.ReleaseError(startError);
-                if (keepStartErrorCookie)
-                {
-                    Volatile.Write(ref cookieKept, 1);
-                    ReleaseResources(includeCookie: false);
-                    Drop();
-                }
-                else
-                {
-                    Drop();
-                    DropCallback();
-                }
-
-                return AbandonedStartFailure(cancellationToken);
-            }
-
-            Drop();
-            CancelAsyncHandle();
-            return AbandonedStartFailure(cancellationToken);
+            return SettleAbandonedStart(startError, cancellationToken);
         }
 
         if (startError != 0)
         {
             bool keepCookie = keepStartErrorCookie;
+            if (keepCookie)
+            {
+                // Retained before the error handle is decoded or released, under the lock the completion
+                // callback reads it under: a discovery callback that arrives late only releases its
+                // result instead of decoding it over the recorded start failure.
+                lock (sync)
+                {
+                    cookieKept = 1;
+                }
+            }
+
             try
             {
                 M365BrokerResult<T> failure = readError(startError);
@@ -166,7 +176,6 @@ internal sealed class MsalRuntimeOperation<T> : MsalRuntimeCompletion.ITarget wh
 
                 if (keepCookie)
                 {
-                    Volatile.Write(ref cookieKept, 1);
                     ReleaseResources(includeCookie: false);
                     return failure;
                 }
@@ -198,6 +207,56 @@ internal sealed class MsalRuntimeOperation<T> : MsalRuntimeCompletion.ITarget wh
         }
     }
 
+    /// <summary>
+    /// Settles a start call that returned after the cancellation won the handoff. The export's
+    /// start-error ownership rule still decides how many references this failed start owns: an error
+    /// return that never invokes the callback releases the callback reference here too, so a cancelled
+    /// start error keeps no cookie, native input, admission or abandonment slot.
+    /// </summary>
+    private M365BrokerResult<T> SettleAbandonedStart(nint startError, CancellationToken cancellationToken)
+    {
+        if (startError != 0)
+        {
+            if (keepStartErrorCookie)
+            {
+                lock (sync)
+                {
+                    cookieKept = 1;
+                }
+            }
+
+            _ = abi.ReleaseError(startError);
+            if (keepStartErrorCookie)
+            {
+                // The retained cookie reference waits for a callback the export says may still arrive.
+                ReleaseResources(includeCookie: false);
+                lock (sync)
+                {
+                    // The start call returned, so no native call is hung: the abandonment slot taken
+                    // when the cancellation won is released now instead of at a callback that a
+                    // repeated cancelled discovery start would never deliver.
+                    SettleAbandonment();
+                }
+
+                Drop();
+            }
+            else
+            {
+                Drop();
+                DropCallback();
+            }
+
+            return AbandonedStartFailure(cancellationToken);
+        }
+
+        // The start call published an async handle after the cancellation won. Cancel it while this
+        // call still holds its own reference, and only then drop: the handle is never released before
+        // CancelAsyncOperation has returned, and a callback reference keeps it alive until then.
+        CancelAsyncHandle();
+        Drop();
+        return AbandonedStartFailure(cancellationToken);
+    }
+
     public void OnComplete(nint result)
     {
         onCallback?.Invoke();
@@ -206,12 +265,14 @@ internal sealed class MsalRuntimeOperation<T> : MsalRuntimeCompletion.ITarget wh
             return;
         }
 
+        bool releaseOnly;
         lock (sync)
         {
             rawResult = result;
+            releaseOnly = cookieKept != 0;
         }
 
-        if (Volatile.Read(ref cookieKept) != 0)
+        if (releaseOnly)
         {
             return;
         }
@@ -255,6 +316,31 @@ internal sealed class MsalRuntimeOperation<T> : MsalRuntimeCompletion.ITarget wh
     }
 
     /// <summary>
+    /// Refuses to admit the synchronous native start once the cancellation has won, under the same lock
+    /// the start handoff uses. The registration has already run (or runs before this returns), so the
+    /// phase check covers both orders.
+    /// </summary>
+    private bool CancelledBeforeStart(CancellationToken cancellationToken)
+    {
+        if (!cancellationToken.IsCancellationRequested)
+        {
+            return false;
+        }
+
+        lock (sync)
+        {
+            if (phase == StartPhase.Starting)
+            {
+                phase = StartPhase.AbandonedDuringStart;
+            }
+
+            _ = TryAbandon();
+        }
+
+        return true;
+    }
+
+    /// <summary>
     /// Atomic handoff after the start call returns: records the async handle and reports whether a caller
     /// cancellation that arrived while the call blocked already owns the outcome.
     /// </summary>
@@ -276,19 +362,31 @@ internal sealed class MsalRuntimeOperation<T> : MsalRuntimeCompletion.ITarget wh
     private bool TryAbandon()
     {
         // Caller holds `sync`.
-        if (arbitration != Pending)
+        if (arbitration != Arbitration.Pending)
         {
             return false;
         }
 
-        arbitration = Abandoned;
-        if (!counted)
+        arbitration = Arbitration.Abandoned;
+        if (!abandonmentOutstanding)
         {
-            counted = true;
+            abandonmentOutstanding = true;
             abandonment.Started();
         }
 
         return true;
+    }
+
+    /// <summary>Caller holds <see cref="sync"/>; releases the counted abandonment at most once.</summary>
+    private void SettleAbandonment()
+    {
+        if (!abandonmentOutstanding)
+        {
+            return;
+        }
+
+        abandonmentOutstanding = false;
+        abandonment.Ended();
     }
 
     private static M365BrokerResult<T> AbandonedStartFailure(CancellationToken cancellationToken) =>
@@ -417,12 +515,11 @@ internal sealed class MsalRuntimeOperation<T> : MsalRuntimeCompletion.ITarget wh
     private void FinishDrop()
     {
         IDisposable? lateResource = null;
-        bool abandonedNow;
         bool rejected;
         M365BrokerResult<T> result;
         lock (sync)
         {
-            abandonedNow = arbitration == Abandoned;
+            bool abandonedNow = arbitration == Arbitration.Abandoned;
             result = startFailure ?? outcome
                 ?? M365BrokerResults.Fail<T>(M365FailureClass.Backend, "MSALRuntime completion produced no result");
             rejected = abandonedNow || startFailure is not null || result.Value is null;
@@ -433,11 +530,11 @@ internal sealed class MsalRuntimeOperation<T> : MsalRuntimeCompletion.ITarget wh
 
             if (abandonedNow)
             {
-                abandonment.Ended();
+                SettleAbandonment();
             }
             else
             {
-                arbitration = Completed;
+                arbitration = Arbitration.Completed;
                 committed = result;
             }
         }
@@ -464,9 +561,12 @@ internal sealed class MsalRuntimeOperation<T> : MsalRuntimeCompletion.ITarget wh
             }
             finally
             {
-                if (!abandonedNow)
+                lock (sync)
                 {
-                    completion.TrySetResult(result);
+                    if (arbitration == Arbitration.Completed)
+                    {
+                        completion.TrySetResult(result);
+                    }
                 }
             }
         }

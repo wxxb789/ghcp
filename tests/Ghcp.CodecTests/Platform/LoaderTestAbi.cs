@@ -8,6 +8,7 @@ namespace Ghcp.CodecTests.Platform;
 [SupportedOSPlatform("windows")]
 internal sealed class LoaderTestAbi : MsalRuntimeAbi
 {
+    private readonly object gate = new();
     internal bool FakeLoadLibrary { get; set; }
     internal bool FakeDirectoryHandles { get; set; }
     internal bool FailLoadLibrary { get; set; }
@@ -21,13 +22,44 @@ internal sealed class LoaderTestAbi : MsalRuntimeAbi
     internal List<string> FreeLibraryCalls { get; } = [];
     internal List<(string Path, uint Access, uint Share, uint Flags)> Opens { get; } = [];
     internal Action<string>? OnFileHandleClosed { get; set; }
-    internal int CloseFakeCalls { get; private set; }
-    internal int LiveFakeHandles => fakeDirectoryHandles.Count;
-    internal int LiveDirectoryHandles => directoryHandles.Count;
+    internal int CloseFakeCalls
+    {
+        get
+        {
+            lock (gate)
+            {
+                return closeFakeCalls;
+            }
+        }
+    }
+
+    internal int LiveFakeHandles
+    {
+        get
+        {
+            lock (gate)
+            {
+                return fakeDirectoryHandles.Count;
+            }
+        }
+    }
+
+    internal int LiveDirectoryHandles
+    {
+        get
+        {
+            lock (gate)
+            {
+                return directoryHandles.Count;
+            }
+        }
+    }
+
     private readonly Dictionary<nint, string> fakeDirectoryHandles = new();
     private readonly Dictionary<nint, string> directoryHandles = new();
     private readonly Dictionary<nint, string> fileHandles = new();
     private long nextFake = 0x700000;
+    private int closeFakeCalls;
     private string? lastLoadedPath;
 
     internal override nint CreateFileW(
@@ -35,21 +67,34 @@ internal sealed class LoaderTestAbi : MsalRuntimeAbi
     {
         if (FakeDirectoryHandles && access != 0 && Directory.Exists(path))
         {
-            nint handle = (nint)(++nextFake);
-            fakeDirectoryHandles[handle] = path;
-            return handle;
+            lock (gate)
+            {
+                nint handle = (nint)(++nextFake);
+                fakeDirectoryHandles[handle] = path;
+                return handle;
+            }
         }
 
-        Opens.Add((path, access, share, flags));
+        lock (gate)
+        {
+            Opens.Add((path, access, share, flags));
+        }
+
         nint opened = MsalRuntimeNative.Instance.CreateFileW(
             path, access, share, securityAttributes, disposition, flags, template);
-        if (opened is not 0 and not -1 && string.Equals(Path.GetExtension(path), ".dll", StringComparison.OrdinalIgnoreCase))
+        if (opened is not 0 and not -1)
         {
-            fileHandles[opened] = path;
-        }
-        else if (opened is not 0 and not -1 && Directory.Exists(path))
-        {
-            directoryHandles[opened] = path;
+            lock (gate)
+            {
+                if (string.Equals(Path.GetExtension(path), ".dll", StringComparison.OrdinalIgnoreCase))
+                {
+                    fileHandles[opened] = path;
+                }
+                else if (Directory.Exists(path))
+                {
+                    directoryHandles[opened] = path;
+                }
+            }
         }
 
         return opened;
@@ -57,10 +102,13 @@ internal sealed class LoaderTestAbi : MsalRuntimeAbi
 
     internal override bool GetFileInformationByHandle(nint handle, out ByHandleFileInfo information)
     {
-        if (fakeDirectoryHandles.ContainsKey(handle))
+        lock (gate)
         {
-            information = new ByHandleFileInfo { FileAttributes = 0x10 };
-            return true;
+            if (fakeDirectoryHandles.ContainsKey(handle))
+            {
+                information = new ByHandleFileInfo { FileAttributes = 0x10 };
+                return true;
+            }
         }
 
         return MsalRuntimeNative.Instance.GetFileInformationByHandle(handle, out information);
@@ -68,17 +116,26 @@ internal sealed class LoaderTestAbi : MsalRuntimeAbi
 
     internal override unsafe uint GetFinalPathNameByHandleW(nint handle, char* buffer, uint size, uint flags)
     {
-        if (fakeDirectoryHandles.TryGetValue(handle, out string? path) && FakeNativeFinalPath is { } fake)
+        string? fake = null;
+        lock (gate)
         {
-            if (buffer != null && size > fake.Length)
+            if (fakeDirectoryHandles.TryGetValue(handle, out string? path))
             {
-                for (int index = 0; index < fake.Length; index++)
+                fake = path;
+            }
+        }
+
+        if (fake is not null && FakeNativeFinalPath is { } native)
+        {
+            if (buffer != null && size > native.Length)
+            {
+                for (int index = 0; index < native.Length; index++)
                 {
-                    buffer[index] = fake[index];
+                    buffer[index] = native[index];
                 }
             }
 
-            return (uint)fake.Length;
+            return (uint)native.Length;
         }
 
         return MsalRuntimeNative.Instance.GetFinalPathNameByHandleW(handle, buffer, size, flags);
@@ -86,17 +143,28 @@ internal sealed class LoaderTestAbi : MsalRuntimeAbi
 
     internal override bool CloseHandle(nint handle)
     {
-        if (fakeDirectoryHandles.Remove(handle))
+        bool fakeClosed = false;
+        string? closedPath = null;
+        lock (gate)
         {
-            CloseFakeCalls++;
-            return true;
+            if (fakeDirectoryHandles.Remove(handle))
+            {
+                closeFakeCalls++;
+                fakeClosed = true;
+            }
+            else
+            {
+                directoryHandles.Remove(handle);
+                if (fileHandles.Remove(handle, out string? tracked))
+                {
+                    closedPath = tracked;
+                }
+            }
         }
 
-        directoryHandles.Remove(handle);
-        string? closedPath = null;
-        if (fileHandles.Remove(handle, out string? tracked))
+        if (fakeClosed)
         {
-            closedPath = tracked;
+            return true;
         }
 
         bool closed = MsalRuntimeNative.Instance.CloseHandle(handle);
@@ -111,17 +179,28 @@ internal sealed class LoaderTestAbi : MsalRuntimeAbi
     internal override uint GetDriveTypeW(string root) =>
         DriveTypeOverride ?? MsalRuntimeNative.Instance.GetDriveTypeW(root);
 
-    internal override RawSecurityDescriptor? GetHandleSecurity(nint handle) =>
-        fakeDirectoryHandles.TryGetValue(handle, out string? path)
-            ? MsalRuntimePathSecurity.ReadDirectoryDescriptor(path)
-            : MsalRuntimeNative.Instance.GetHandleSecurity(handle);
+    internal override RawSecurityDescriptor? GetHandleSecurity(nint handle)
+    {
+        lock (gate)
+        {
+            if (fakeDirectoryHandles.TryGetValue(handle, out string? path))
+            {
+                return MsalRuntimePathSecurity.ReadDirectoryDescriptor(path);
+            }
+        }
+
+        return MsalRuntimeNative.Instance.GetHandleSecurity(handle);
+    }
 
     internal override bool SetHandleProtectedDacl(nint handle, SecurityIdentifier user)
     {
-        if (fakeDirectoryHandles.TryGetValue(handle, out string? path))
+        lock (gate)
         {
-            MsalRuntimePathSecurity.ApplyProtectedDirectoryDacl(path, user);
-            return true;
+            if (fakeDirectoryHandles.TryGetValue(handle, out string? path))
+            {
+                MsalRuntimePathSecurity.ApplyProtectedDirectoryDacl(path, user);
+                return true;
+            }
         }
 
         return MsalRuntimeNative.Instance.SetHandleProtectedDacl(handle, user);
@@ -156,16 +235,19 @@ internal sealed class LoaderTestAbi : MsalRuntimeAbi
 
     internal override nint LoadLibraryExW(string path, nint file, uint flags)
     {
-        LoadLibraryCalls.Add((path, file, flags));
-        if (FailLoadLibrary)
+        lock (gate)
         {
-            return 0;
-        }
+            LoadLibraryCalls.Add((path, file, flags));
+            if (FailLoadLibrary)
+            {
+                return 0;
+            }
 
-        if (FakeLoadLibrary)
-        {
-            lastLoadedPath = path;
-            return FakeModule;
+            if (FakeLoadLibrary)
+            {
+                lastLoadedPath = path;
+                return FakeModule;
+            }
         }
 
         return MsalRuntimeNative.Instance.LoadLibraryExW(path, file, flags);
@@ -173,17 +255,24 @@ internal sealed class LoaderTestAbi : MsalRuntimeAbi
 
     internal override bool FreeLibrary(nint module)
     {
-        FreeLibraryCalls.Add($"0x{module:X}");
+        lock (gate)
+        {
+            FreeLibraryCalls.Add($"0x{module:X}");
+        }
+
         return FakeLoadLibrary || MsalRuntimeNative.Instance.FreeLibrary(module);
     }
 
     internal override bool GetModuleHandleExW(uint flags, string name, out nint module)
     {
-        ModuleHandleCalls.Add((flags, name));
-        if (FakeLoadLibrary)
+        lock (gate)
         {
-            module = FakeModule;
-            return true;
+            ModuleHandleCalls.Add((flags, name));
+            if (FakeLoadLibrary)
+            {
+                module = FakeModule;
+                return true;
+            }
         }
 
         return MsalRuntimeNative.Instance.GetModuleHandleExW(flags, name, out module);
@@ -191,7 +280,16 @@ internal sealed class LoaderTestAbi : MsalRuntimeAbi
 
     internal override unsafe uint GetModuleFileNameW(nint module, char* buffer, uint size)
     {
-        if (FakeLoadLibrary && module == FakeModule && (LoadedModulePathOverride ?? lastLoadedPath) is { } path)
+        string? path = null;
+        if (FakeLoadLibrary && module == FakeModule)
+        {
+            lock (gate)
+            {
+                path = LoadedModulePathOverride ?? lastLoadedPath;
+            }
+        }
+
+        if (path is not null)
         {
             if (buffer != null && size > path.Length)
             {

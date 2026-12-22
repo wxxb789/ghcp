@@ -359,6 +359,14 @@ field pins pnpm): `svelte` 5.x, `vite`, `@sveltejs/vite-plugin-svelte`, `typescr
     win-x64, `msalruntime_arm64.dll` on win-arm64; the name is never changed). ghcp creates
     `<app dir>/native` and everything below it with a protected DACL (current user + SYSTEM, no
     inheritance), owner = current user.
+  - *Directory creation*: the chain is created and then verified one component at a time
+    (`<app dir>`, `native`, `msalruntime`, `<version>`, `<rid>`). A component that already exists is
+    never accepted on the strength of `DirectoryInfo.Create(DirectorySecurity)`, which keeps whatever
+    descriptor a concurrent writer created first: every component is reopened with
+    `FILE_FLAG_OPEN_REPARSE_POINT`, refused if it is a reparse point, has its owner checked, has its
+    DACL repaired, and then stays held without delete share until the install finishes, so no
+    component can be swapped or re-created while the download is staged and the final file is moved.
+    A load that succeeds opens and adopts its own handles instead of inheriting the install's.
   - *Install, concurrency, partial files*:
     - Installs are single flight within a process.
     - Separate processes download to `.tmp-<pid>-<guid>`, opened with `FileShare.None` until closed, in
@@ -377,9 +385,17 @@ field pins pnpm): `svelte` 5.x, `vite`, `@sveltejs/vite-plugin-svelte`, `typescr
       token and closes the loader once no load is in flight, then returns without waiting for a
       draining install. The draining install observes the cancellation, never publishes, and closes
       its own handles; post-dispose install/load calls are rejected and cannot create a module or
-      leave a directory handle open. The last install waiter's cancellation runs inside its own
-      cancellation callback, under the gate the final `File.Move` takes, so an install nobody waits
-      for never places the DLL. `M365BrokerChain.Dispose` (called by `M365BrokerCredential.Dispose`)
+      leave a directory handle open.
+    - The final `File.Move` and every abandonment share one commit gate. Each install waiter registers
+      a cancellation callback with `useSynchronizationContext: false` *after* it starts waiting, so in
+      the same cancel pass it runs ahead of the wait's own cancellation, inline on the cancelling
+      thread; the last waiter that cancelled marks the flight abandoned under that gate before the
+      worker may commit, so an install nobody waits for never places the DLL. `Dispose` takes the same
+      gate and marks the current flight abandoned before the lifetime token is cancelled, so disposal
+      can never race a commit either. The waiter bound when a flight starts is registered before the
+      worker is spawned, and the waiting path repeats the decision from the token state in its
+      `finally`, so a cancellation delivered while the waiter resumes still decides.
+      `M365BrokerChain.Dispose` (called by `M365BrokerCredential.Dispose`)
       cancels background install tasks and returns without waiting for them, and `M365Command` passes
       its stderr notice sink so CLI background installs print the license notice.
     - Fetch timeout (120 s), backoff (10 min), call deadline (30 s), sign-in deadline (120 s) and
@@ -389,6 +405,11 @@ field pins pnpm): `svelte` 5.x, `vite`, `@sveltejs/vite-plugin-svelte`, `typescr
     unless `<app dir>` is on a local fixed volume (`GetDriveType` = `DRIVE_FIXED`, file system NTFS or
     ReFS via `GetVolumeInformationByHandleW`). UNC, `\\?\UNC`, network, subst-to-network and removable
     paths are refused.
+    A cold probe passes its caller's cancellation token into `Load`/`VerifyFile`; the loader checks it
+    *inside* the loader lock, so a probe that waited behind another load and was cancelled meanwhile
+    never hashes, verifies or maps the image, and the provisioner checks it again under its own gate
+    before a mapped image may be published. A cancelled probe that fails through its verifier reports
+    the state that actually won and never starts the 10-minute backoff.
     1. **Path walk.** From the volume root of `<app dir>` down to the file, open each component with
        `FILE_FLAG_OPEN_REPARSE_POINT | FILE_FLAG_BACKUP_SEMANTICS` and refuse if any has
        `FILE_ATTRIBUTE_REPARSE_POINT` (junction, symlink, mount point). Hold the directory handles from
@@ -443,7 +464,10 @@ field pins pnpm): `svelte` 5.x, `vite`, `@sveltejs/vite-plugin-svelte`, `typescr
        create it, but the directory is also where the installer writes) would be mapped as a dependency.
        The pinned image imports only System32/KnownDLLs, and the child-process decoy test keeps a
        same-directory `WININET.dll` decoy unmapped. Then compare `GetModuleFileNameW(module)` -> `GetFileInformationByHandle`
-       (volume serial + file index) with the held handle. On a mismatch, `FreeLibrary` and refuse. This
+       with the held handle: `GetFileInformationByHandleEx(FileIdInfo)` gives the 64-bit volume serial
+       number plus the full 128-bit file id, compared losslessly so ReFS identities are never
+       truncated, and the legacy `BY_HANDLE_FILE_INFORMATION` 64-bit index is only the fallback for a
+       file system that rejects `FileIdInfo` (FAT32). On a mismatch, `FreeLibrary` and refuse. This
        is a tripwire; the walk is the control. Spike C confirmed the ids match on a normal load.
        **Why not `NativeLibrary.Load(path)` (P1-4):** decoding the IL of
        `System.Runtime.InteropServices.NativeLibrary.LoadFromPath` in both 11.0.1 CoreLibs on this host
@@ -498,7 +522,11 @@ field pins pnpm): `svelte` 5.x, `vite`, `@sveltejs/vite-plugin-svelte`, `typescr
       ghc-proxy's 120 s idle timeout (Bun `idleTimeout` also closes a connection whose response is
       pending), not the 1800 s upstream timeout. So one per-request deadline of 90 s (injectable) caps the
       whole pass; on expiry the chain stops with `Timeout`, and each call in flight is abandoned under its
-      gate. Each backend caches the provider and the account for the pinned id (the account cache above),
+      gate. A per-attempt `M365DeadlineGate` records whether the per-call timer fired before the backend
+      returned, so a committed result is only relabelled `Timeout` when the deadline genuinely won; a
+      backend that reports its own cancellation, and any real failure class that overlaps the pass cap,
+      keeps its own class and the chain stops on it. Each backend caches the provider and the account for
+      the pinned id (the account cache above),
       so the steady state is one silent call.
     - Offline, or after a download failure, A is `Unavailable` and is not retried for 10 minutes, except
       through `ghcp m365 install`.

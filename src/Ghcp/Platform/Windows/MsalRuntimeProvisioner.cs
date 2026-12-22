@@ -147,19 +147,21 @@ internal sealed partial class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
             if (RunningFlight() is { } existing)
             {
                 flight = existing;
+                flight.Waiters++;
             }
             else
             {
                 var cancellation = CancellationTokenSource.CreateLinkedTokenSource(lifetime.Token);
                 drainingInstalls++;
                 flight = new InstallFlight(cancellation);
-                flight.Start(() => InstallCoreAsync(notice, flight, cancellation.Token));
+                // The initial waiter is bound before the worker starts, so a worker that finishes
+                // instantly can never observe a flight nobody is registered on.
+                flight.Waiters = 1;
                 installFlight = flight;
                 stateGeneration++;
+                flight.Start(() => InstallCoreAsync(notice, flight, cancellation.Token));
                 AttachFlightCleanup(flight);
             }
-
-            flight.Waiters++;
         }
 
         return WaitFlightAsync(flight, cancellationToken);
@@ -198,13 +200,14 @@ internal sealed partial class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
         Action<string>? notice, InstallFlight flight, CancellationToken cancellationToken)
     {
         CancellationToken token = cancellationToken;
+        MsalRuntimeInstallDirectories? heldDirectories = null;
         try
         {
             try
             {
                 token.ThrowIfCancellationRequested();
                 ObjectDisposedException.ThrowIf(disposed, this);
-                string? cause = EnsureDirectories();
+                string? cause = EnsureDirectories(out heldDirectories);
                 if (cause is not null)
                 {
                     SetFailureForFlight(flight, cause);
@@ -363,6 +366,7 @@ internal sealed partial class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
         }
         finally
         {
+            heldDirectories?.Dispose();
             bool releaseLifetime = false;
             lock (sync)
             {
@@ -393,7 +397,7 @@ internal sealed partial class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
         try
         {
             cancellationToken.ThrowIfCancellationRequested();
-            return loader.VerifyFile(path, pin, load, removeRejected);
+            return loader.VerifyFile(path, pin, load, cancellationToken, removeRejected);
         }
         finally
         {
@@ -439,7 +443,7 @@ internal sealed partial class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
         {
             // Observed once the loader is acquired: a probe cancelled while it waited never maps the image.
             cancellationToken.ThrowIfCancellationRequested();
-            return loader.Load(path, MsalRuntimePins.Version, pin, removeRejected);
+            return loader.Load(path, MsalRuntimePins.Version, pin, cancellationToken, removeRejected);
         }
         finally
         {
@@ -499,7 +503,8 @@ internal sealed partial class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
     /// Publishes a cold-probe module, keeping whichever module was published first. A probe whose generation
     /// is stale, or a peer that already won, is discarded by the caller instead of replacing live state.
     /// </summary>
-    private MsalRuntimeModule? PublishColdProbe(MsalRuntimeModule loaded, long generation)
+    private MsalRuntimeModule? PublishColdProbe(
+        MsalRuntimeModule loaded, long generation, CancellationToken cancellationToken)
     {
         lock (sync)
         {
@@ -508,6 +513,9 @@ internal sealed partial class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
                 return null;
             }
 
+            // A probe whose cancellation won while it was loading never publishes, even though the
+            // image was already mapped: the caller releases it and its handles instead.
+            cancellationToken.ThrowIfCancellationRequested();
             if (module is { } existing)
             {
                 return existing;
@@ -657,6 +665,11 @@ internal sealed partial class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
             }
 
             disposed = true;
+
+            // Disposal takes part in the same commit arbitration as the last cancelled waiter: the
+            // current flight is marked abandoned under its commit gate before the lifetime token can
+            // cancel it, so a draining install can no longer place the final file once this returns.
+            installFlight?.Abandon();
             draining = drainingInstalls > 0;
             if (activeLoads == 0)
             {
