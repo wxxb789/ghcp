@@ -43,15 +43,23 @@ first; the deterministic schedules check that ordering without advancing wall ti
 The [supersession inventory](0012-upstream-queue-recovery/probes/superseded.json) retains the
 deleted fixtures' hashes and their legacy manifest links.
 
-## Windows verification
+## Local verification and counts
 
-`dotnet fsi build.fsx gate --group build`, `--group guards`, and `--group tests` passed with
-`CI=false`, `NuGetAudit=false`, `DOTNET_CLI_TELEMETRY_OPTOUT=1`, and
+`dotnet fsi build.fsx gate --group build`, `--group guards`, and `--group tests` passed on
+Windows x64 at `9bfc7a11` with `CI=false`, `NuGetAudit=false`, `DOTNET_CLI_TELEMETRY_OPTOUT=1`, and
 `TESTINGPLATFORM_TELEMETRY_OPTOUT=1` set only in the process environment. The build had zero
-warnings. Guards had zero findings and passed 323 self-tests. CodecTests passed 3,412 tests in
-both JIT and NativeAOT; HostTests passed 877 (recorded at `2d95374f`). All three suites reported
-zero egress violations.
+warnings, guards had zero findings, and all three suites reported zero egress violations.
 Published NativeAOT smoke passed 44 checks.
+
+| Suite (Windows x64, `9bfc7a11`) | Passed | Source |
+|---|---:|---|
+| CodecTests JIT | 3,457 | `artifacts/test-trx/test/codec/tests.trx` |
+| CodecTests NativeAOT | 3,457 | `artifacts/test-trx/test-aot/aot/tests.trx` |
+| HostTests | 906 | `artifacts/test-trx/test/host/tests.trx` |
+
+Every summary above reports `ResultSummary outcome="Completed"` with `executed` equal to `passed`,
+no failures and no skips, and `test --aot` requires the JIT and NativeAOT CodecTests runs to report
+the same passing count.
 
 An actual Windows pseudo-terminal run against the published NativeAOT proxy also observed
 `Accept incoming request? (Y/n)` before each request settled. `y` and Enter returned 200; `n`,
@@ -60,9 +68,8 @@ loopback mock, `/health` remained 200 after the in-prompt Ctrl+C, and Ctrl+C out
 shut down the proxy with exit code 0. WinPTY can deliver Ctrl+C as raw ETX without modifier flags;
 the codec regression case reproduces that `ConsoleKeyInfo` shape.
 
-The codec suite counts come from `artifacts/test-trx/test-aot/{jit,aot}/tests.trx`. The filtered
-counts below were read from `ResultSummary/Counters/@passed` of the final per-class runs on
-Windows x64. Each run used
+The filtered counts below were read from `ResultSummary/Counters/@passed` of per-class runs on
+Windows x64 at `9bfc7a11`. Each run used
 `--treenode-filter '/*/*/<class>/*' --report-trx --report-trx-filename <run>.trx`.
 
 | Filter class | Project | Windows x64 |
@@ -78,7 +85,7 @@ Windows x64. Each run used
 | `DeltaRegistryTests` | Codec | 2 |
 | `CodecTestTimeoutPolicyTests` | Codec | 1 |
 | `RequestRateLimiterTests` | Codec | 18 |
-| `ManualApprovalTests` | Codec | 49 |
+| `ManualApprovalTests` | Codec | 52 |
 | `UpstreamRecoveryRouteTests` | Host | 77 |
 | `OverloadFallbackRouteTests` | Host | 46 |
 | `UpstreamTimeoutTests` | Host | 42 |
@@ -87,12 +94,19 @@ Windows x64. Each run used
 | `HostTestTimeoutPolicyTests` | Host | 1 |
 | `RequestGuardRouteTests` | Host | 27 |
 
-Every class is platform-neutral, so the counts are the same on each tier-1 RID. The same thresholds
-live in [count-thresholds.json](0012-upstream-queue-recovery/count-thresholds.json), which the
-tier-1 CI job passes to `trx-counts --capture`: `win-x64`, `linux-x64` and `osx-arm64` each run
-every filter, record the per-RID TRX and its SHA-256 sidecar, and fail the job below the threshold.
-The JIT and NativeAOT suites run these classes from the same sources, and `test --aot` requires the
-two runs to report the same passing count.
+Every class is platform-neutral, so the counts are the same on each tier-1 RID; the tier-1 CI job
+measures them instead of trusting that. The thresholds live in
+[count-thresholds.json](0012-upstream-queue-recovery/count-thresholds.json), and the `tier1` matrix
+runs `dotnet fsi build.fsx trx-counts --capture --trx artifacts/counts/0012 --thresholds
+docs/evidence/0012-upstream-queue-recovery/count-thresholds.json` on `win-x64`, `linux-x64` and
+`osx-arm64`: each filter's TRX is recorded with a `ci-run.json` SHA-256 sidecar naming the code
+commit, run and attempt. The offline acceptance then re-reads every attested report and fails a
+class below its threshold, a replayed or substituted digest, and — as of the completion rule every
+TRX path now shares — a report whose `ResultSummary` is not `Completed` or whose `Counters/@executed`
+disagrees with `Counters/@passed`. The table above is this host's Windows x64 measurement; the
+per-RID numbers for the final commit are the `ghcp-<rid>` count artifacts of that commit's CI run,
+which acceptance reads from the same tree. No local Linux or macOS host was available, so the
+`linux-x64` and `osx-arm64` numbers are CI-measured only.
 
 ## S1 before/after macro benchmark
 
@@ -120,7 +134,7 @@ compare: no regression
 
 ## Mutation proofs
 
-60 mutations (50 Part A + 10 Part B) were executed one per run in clean detached worktrees (`47d7cdf5` (1 row), `8ad474f6` (2 rows), `8f3b0e12` (11 rows), `a441f7a5` (7 rows), `b144904b` (23 rows), `b3960a62` (16 rows)) and restored before the green re-run. All 60 mutations were killed (`0` not run).
+60 mutations (50 Part A + 10 Part B) were executed one per run on a clean commit (`47d7cdf5` (1 row), `8ad474f6` (2 rows), `8f3b0e12` (11 rows), `a441f7a5` (7 rows), `b144904b` (23 rows), `b3960a62` (15 rows), `80867bc8` (1 row)) and restored before the green re-run. All 60 mutations were killed (`0` not run).
 
 | Id | Mutation | Test | Red log | Green log | Result |
 |---|---|---|---|---|---|
@@ -166,7 +180,7 @@ compare: no regression
 | `t04-timeout-zero-immediate` | `src/Ghcp/Features/UpstreamDispatch/UpstreamTimeoutPolicy.cs:18` — Upstream timeout 0 cancels immediately instead of disabling timeout | `Ghcp.HostTests.UpstreamTimeoutTests.ZeroDisablesDeadlineForPendingFetch` | [`t04-timeout-zero-immediate.red.txt`](0012-upstream-queue-recovery/mutations/t04-timeout-zero-immediate.red.txt) | [`t04-timeout-zero-immediate.green.txt`](0012-upstream-queue-recovery/mutations/t04-timeout-zero-immediate.green.txt) | red |
 | `c01-abort-slot-leak` | `src/Ghcp/Features/UpstreamDispatch/UpstreamDispatcher.cs:410` — Admission lease not released when upstream send fails or aborts | `Ghcp.HostTests.ClientAbortPropagationTests.AbortBeforeHeadersCancelsUpstreamWithoutWritingAnError(/v1/chat/completions)` | [`c01-abort-slot-leak.red.txt`](0012-upstream-queue-recovery/mutations/c01-abort-slot-leak.red.txt) | [`c01-abort-slot-leak.green.txt`](0012-upstream-queue-recovery/mutations/c01-abort-slot-leak.green.txt) | red |
 | `c02-abort-logs-warning` | `src/Ghcp/Features/GenerativePipeline/GenerativePipelineRunner.cs:92` — Client abort emits a Warning log instead of silent cancellation | `Ghcp.HostTests.ClientAbortPropagationTests.AbortDuringFallbackCancelsItAndFreesSlot` | [`c02-abort-logs-warning.red.txt`](0012-upstream-queue-recovery/mutations/c02-abort-logs-warning.red.txt) | [`c02-abort-logs-warning.green.txt`](0012-upstream-queue-recovery/mutations/c02-abort-logs-warning.green.txt) | red |
-| `c03-fallback-after-abort` | `src/Ghcp/Features/UpstreamDispatch/UpstreamDispatcher.cs:398` — Retry wait ignores the client cancellation token, so an abort during the backoff never ends the wait | `Ghcp.HostTests.ClientAbortPropagationTests.AbortDuringBackoffPreventsRetryAndFallback` | [`c03-fallback-after-abort.red.txt`](0012-upstream-queue-recovery/mutations/c03-fallback-after-abort.red.txt) | [`c03-fallback-after-abort.green.txt`](0012-upstream-queue-recovery/mutations/c03-fallback-after-abort.green.txt) | red |
+| `c03-fallback-after-abort` | `src/Ghcp/Features/GenerativePipeline/GenerativePipelineRunner.cs:82` — Request pipeline drops the caller's abort token, so the aborted terminal 529 still dispatches the fallback | `Ghcp.HostTests.ClientAbortPropagationTests.AbortOnTheCapacityResponsePreventsTheFallbackDispatch` | [`c03-fallback-after-abort.red.txt`](0012-upstream-queue-recovery/mutations/c03-fallback-after-abort.red.txt) | [`c03-fallback-after-abort.green.txt`](0012-upstream-queue-recovery/mutations/c03-fallback-after-abort.green.txt) | red |
 | `g01-cli-flag-ignored` | `src/Ghcp/Features/GhcpConfiguration/GhcpOptionsResolver.cs:167` — CLI numeric flag value ignored in GhcpOptionsResolver | `Ghcp.HostTests.QueueConfigTests.InvalidStartNumericFlagsWarnWithoutBecomingUsageErrors(upstream-queue-base-delay, -1, Using default upstream queue base delay·)` | [`g01-cli-flag-ignored.red.txt`](0012-upstream-queue-recovery/mutations/g01-cli-flag-ignored.red.txt) | [`g01-cli-flag-ignored.green.txt`](0012-upstream-queue-recovery/mutations/g01-cli-flag-ignored.green.txt) | red |
 | `g02-bound-off-by-one` | `src/Ghcp/Features/GhcpConfiguration/GhcpOptionsResolver.cs:169` — Numeric option upper bound off by one (<= vs <) | `Ghcp.HostTests.QueueConfigTests.UncappedCliIntegersPreserveTheSafeIntegerDomain(9007199254740991, 9007199254740991)` | [`g02-bound-off-by-one.red.txt`](0012-upstream-queue-recovery/mutations/g02-bound-off-by-one.red.txt) | [`g02-bound-off-by-one.green.txt`](0012-upstream-queue-recovery/mutations/g02-bound-off-by-one.green.txt) | red |
 | `g03-file-wins-over-cli` | `src/Ghcp/Features/GhcpConfiguration/GhcpOptionsResolver.cs:171` — Config file value overrides CLI flag | `Ghcp.HostTests.QueueConfigTests.UncappedCliIntegersPreserveTheSafeIntegerDomain(2147483648, 2147483648)` | [`g03-file-wins-over-cli.red.txt`](0012-upstream-queue-recovery/mutations/g03-file-wins-over-cli.red.txt) | [`g03-file-wins-over-cli.green.txt`](0012-upstream-queue-recovery/mutations/g03-file-wins-over-cli.green.txt) | red |
