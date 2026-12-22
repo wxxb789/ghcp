@@ -1,6 +1,6 @@
-commit: 89a902f84ad95166b5400625a429f2259d3a72ee
+commit: 3c461ab49a00458d455c191f0e891ece03db1617
 command: dotnet test tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release -p:RestoreLockedMode=true --no-restore -- --treenode-filter "/*/Ghcp.HostTests/UpstreamRecoveryRouteTests/TwoRetriesReuseEncodedBytesRequestIdAndBearer*" --output detailed --show-test-results all --progress off
-mutation: src/Ghcp/Features/UpstreamDispatch/UpstreamDispatcher.cs:664
+mutation: src/Ghcp/Features/UpstreamDispatch/UpstreamDispatcher.cs:674
 -         CopilotHeaders.Apply(request, bearer.Token, _editorVersion, requestId, attempt.ApiVersion, attempt.Headers);
 +         CopilotHeaders.Apply(request, bearer.Token, _editorVersion, Guid.NewGuid().ToString(), attempt.ApiVersion, attempt.Headers);
 
@@ -10,14 +10,14 @@ warn: Ghcp.Features.UpstreamDispatch.UpstreamDispatcher[1845716414]
 warn: Ghcp.Features.UpstreamDispatch.UpstreamDispatcher[1845716414]
       Upstream overloaded (529); retrying POST /chat/completions in 0ms (attempt 2/2)
 Shutting down gracefully...
-failed TwoRetriesReuseEncodedBytesRequestIdAndBearer (2s 641ms)
-  [Test Failure] AssertionException: Expected to be equivalent to [Call { Body = {"model":"gpt-4.1","messages":[{"role":"user","content":"hello"}],"max_completion_tokens":123}, Hash = 7b0d1b40b7f40359b336df283f05ec83aaa2e9b47439a14d0aa9ee21107b7f51, RequestId = fb461199-c01e-43e0-9848-20c0f7803ca2 }, Call { Body = {"model":"gpt-4.1","messages":[{"role":"user","content":"hello"}],"max_completion_tokens":123}, Hash = 7b0d1b40b7f40359b336df283f05ec83aaa2e9b47439a14d0aa9ee21107b7f51, RequestId = fb461199-c01e-43e0-9848-20c0f7803ca2 }, Call { Body = {"model":"gpt-4.1","messages":[{"role":"user","content":"hello"}],"max_completion_tokens":123}, Hash = 7b0d1b40b7f40359b336df283f05ec83aaa2e9b47439a14d0aa9ee21107b7f51, RequestId = fb461199-c01e-43e0-9848-20c0f7803ca2 }]
-but collection does not contain expected item: Call { Body = {"model":"gpt-4.1","messages":[{"role":"user","content":"hello"}],"max_completion_tokens":123}, Hash = 7b0d1b40b7f40359b336df283f05ec83aaa2e9b47439a14d0aa9ee21107b7f51, RequestId = fb461199-c01e-43e0-9848-20c0f7803ca2 } (closest match Call { Body = {"model":"gpt-4.1","messages":[{"role":"user","content":"hello"}],"max_completion_tokens":123}, Hash = 7b0d1b40b7f40359b336df283f05ec83aaa2e9b47439a14d0aa9ee21107b7f51, RequestId = 7f3ab4fb-afbe-4d56-ad52-a5a4bf517dd3 } differs at member RequestId: expected "fb461199-c01e-43e0-9848-20c0f7803ca2" but found "7f3ab4fb-afbe-4d56-ad52-a5a4bf517dd3")
+failed TwoRetriesReuseEncodedBytesRequestIdAndBearer (505ms)
+  [Test Failure] AssertionException: Expected to be equivalent to [Call { Body = {"model":"gpt-4.1","messages":[{"role":"user","content":"hello"}],"max_completion_tokens":123}, Hash = 7b0d1b40b7f40359b336df283f05ec83aaa2e9b47439a14d0aa9ee21107b7f51, RequestId = 4a40f204-4310-4870-a3a4-562d56c1d60a }, Call { Body = {"model":"gpt-4.1","messages":[{"role":"user","content":"hello"}],"max_completion_tokens":123}, Hash = 7b0d1b40b7f40359b336df283f05ec83aaa2e9b47439a14d0aa9ee21107b7f51, RequestId = 4a40f204-4310-4870-a3a4-562d56c1d60a }, Call { Body = {"model":"gpt-4.1","messages":[{"role":"user","content":"hello"}],"max_completion_tokens":123}, Hash = 7b0d1b40b7f40359b336df283f05ec83aaa2e9b47439a14d0aa9ee21107b7f51, RequestId = 4a40f204-4310-4870-a3a4-562d56c1d60a }]
+but collection does not contain expected item: Call { Body = {"model":"gpt-4.1","messages":[{"role":"user","content":"hello"}],"max_completion_tokens":123}, Hash = 7b0d1b40b7f40359b336df283f05ec83aaa2e9b47439a14d0aa9ee21107b7f51, RequestId = 4a40f204-4310-4870-a3a4-562d56c1d60a } (closest match Call { Body = {"model":"gpt-4.1","messages":[{"role":"user","content":"hello"}],"max_completion_tokens":123}, Hash = 7b0d1b40b7f40359b336df283f05ec83aaa2e9b47439a14d0aa9ee21107b7f51, RequestId = 23b90f51-a823-48a3-87e3-c176b0bfb5b5 } differs at member RequestId: expected "4a40f204-4310-4870-a3a4-562d56c1d60a" but found "23b90f51-a823-48a3-87e3-c176b0bfb5b5")
 
 at Assert.That(calls).IsEquivalentTo(Enumerable.Repeat(calls[0], 3))
   from Q:\repos\ghcp-wt\g0012\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
-  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equivalent to [Call { Body = {"model":"gpt-4.1","messages":[{"role":"user","content":"hello"}],"max_completion_tokens":123}, Hash = 7b0d1b40b7f40359b336df283f05ec83aaa2e9b47439a14d0aa9ee21107b7f51, RequestId = fb461199-c01e-43e0-9848-20c0f7803ca2 }, Call { Body = {"model":"gpt-4.1","messages":[{"role":"user","content":"hello"}],"max_completion_tokens":123}, Hash = 7b0d1b40b7f40359b336df283f05ec83aaa2e9b47439a14d0aa9ee21107b7f51, RequestId = fb461199-c01e-43e0-9848-20c0f7803ca2 }, Call { Body = {"model":"gpt-4.1","messages":[{"role":"user","content":"hello"}],"max_completion_tokens":123}, Hash = 7b0d1b40b7f40359b336df283f05ec83aaa2e9b47439a14d0aa9ee21107b7f51, RequestId = fb461199-c01e-43e0-9848-20c0f7803ca2 }]
-  but collection does not contain expected item: Call { Body = {"model":"gpt-4.1","messages":[{"role":"user","content":"hello"}],"max_completion_tokens":123}, Hash = 7b0d1b40b7f40359b336df283f05ec83aaa2e9b47439a14d0aa9ee21107b7f51, RequestId = fb461199-c01e-43e0-9848-20c0f7803ca2 } (closest match Call { Body = {"model":"gpt-4.1","messages":[{"role":"user","content":"hello"}],"max_completion_tokens":123}, Hash = 7b0d1b40b7f40359b336df283f05ec83aaa2e9b47439a14d0aa9ee21107b7f51, RequestId = 7f3ab4fb-afbe-4d56-ad52-a5a4bf517dd3 } differs at member RequestId: expected "fb461199-c01e-43e0-9848-20c0f7803ca2" but found "7f3ab4fb-afbe-4d56-ad52-a5a4bf517dd3")
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equivalent to [Call { Body = {"model":"gpt-4.1","messages":[{"role":"user","content":"hello"}],"max_completion_tokens":123}, Hash = 7b0d1b40b7f40359b336df283f05ec83aaa2e9b47439a14d0aa9ee21107b7f51, RequestId = 4a40f204-4310-4870-a3a4-562d56c1d60a }, Call { Body = {"model":"gpt-4.1","messages":[{"role":"user","content":"hello"}],"max_completion_tokens":123}, Hash = 7b0d1b40b7f40359b336df283f05ec83aaa2e9b47439a14d0aa9ee21107b7f51, RequestId = 4a40f204-4310-4870-a3a4-562d56c1d60a }, Call { Body = {"model":"gpt-4.1","messages":[{"role":"user","content":"hello"}],"max_completion_tokens":123}, Hash = 7b0d1b40b7f40359b336df283f05ec83aaa2e9b47439a14d0aa9ee21107b7f51, RequestId = 4a40f204-4310-4870-a3a4-562d56c1d60a }]
+  but collection does not contain expected item: Call { Body = {"model":"gpt-4.1","messages":[{"role":"user","content":"hello"}],"max_completion_tokens":123}, Hash = 7b0d1b40b7f40359b336df283f05ec83aaa2e9b47439a14d0aa9ee21107b7f51, RequestId = 4a40f204-4310-4870-a3a4-562d56c1d60a } (closest match Call { Body = {"model":"gpt-4.1","messages":[{"role":"user","content":"hello"}],"max_completion_tokens":123}, Hash = 7b0d1b40b7f40359b336df283f05ec83aaa2e9b47439a14d0aa9ee21107b7f51, RequestId = 23b90f51-a823-48a3-87e3-c176b0bfb5b5 } differs at member RequestId: expected "4a40f204-4310-4870-a3a4-562d56c1d60a" but found "23b90f51-a823-48a3-87e3-c176b0bfb5b5")
   
   at Assert.That(calls).IsEquivalentTo(Enumerable.Repeat(calls[0], 3))
     at Ghcp.HostTests.UpstreamRecoveryRouteTests.TwoRetriesReuseEncodedBytesRequestIdAndBearer(CancellationToken ct) in Q:\repos\ghcp-wt\g0012\tests\Ghcp.HostTests\UpstreamRecoveryRouteTests.cs:185
@@ -31,7 +31,7 @@ at Assert.That(calls).IsEquivalentTo(Enumerable.Repeat(calls[0], 3))
     Shutting down gracefully...
     
   Error output
-Q:\repos\ghcp-wt\g0012\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) failed with 1 error(s) [+0/x1/?0] (4s 136ms)
+Q:\repos\ghcp-wt\g0012\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) failed with 1 error(s) [+0/x1/?0] (1s 168ms)
 Exit code: 2
 
   In process file artifacts produced:
@@ -42,5 +42,5 @@ Test run summary: Failed!
   failed: 1
   succeeded: 0
   skipped: 0
-  duration: 6s 368ms
+  duration: 1s 602ms
 Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes
