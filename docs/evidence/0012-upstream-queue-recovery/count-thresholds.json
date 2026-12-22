@@ -10,7 +10,7 @@
   {"class":"DeltaRegistryTests","project":"Ghcp.CodecTests","threshold":2},
   {"class":"CodecTestTimeoutPolicyTests","project":"Ghcp.CodecTests","threshold":1},
   {"class":"RequestRateLimiterTests","project":"Ghcp.CodecTests","threshold":18},
-  {"class":"ManualApprovalTests","project":"Ghcp.CodecTests","threshold":49},
+  {"class":"ManualApprovalTests","project":"Ghcp.CodecTests","threshold":52},
   {"class":"UpstreamRecoveryRouteTests","project":"Ghcp.HostTests","threshold":77},
   {"class":"OverloadFallbackRouteTests","project":"Ghcp.HostTests","threshold":46},
   {"class":"UpstreamTimeoutTests","project":"Ghcp.HostTests","threshold":42},

@@ -104,8 +104,9 @@ commit, run and attempt. The offline acceptance then re-reads every attested rep
 class below its threshold, a replayed or substituted digest, and — as of the completion rule every
 TRX path now shares — a report whose `ResultSummary` is not `Completed` or whose `Counters/@executed`
 disagrees with `Counters/@passed`. The table above is this host's Windows x64 measurement; the
-per-RID numbers for the final commit are the `ghcp-<rid>` count artifacts of that commit's CI run,
-which acceptance reads from the same tree. No local Linux or macOS host was available, so the
+per-RID numbers for the final commit are the `filtered-counts-<rid>-<run_attempt>` artifacts
+(under `0012/`) and the full suite totals are in `test-trx-<rid>-<run_attempt>` of that commit's
+CI run, which acceptance reads from the same tree. No local Linux or macOS host was available, so the
 `linux-x64` and `osx-arm64` numbers are CI-measured only.
 
 ## S1 before/after macro benchmark

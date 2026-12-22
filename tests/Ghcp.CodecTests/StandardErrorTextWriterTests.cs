@@ -227,17 +227,28 @@ public sealed class StandardErrorTextWriterTests
         // Nobody drains the read end, and the prompt is far larger than any pipe buffer: the
         // descriptor has to be made non-blocking for the bounded poll to be the only thing standing
         // between a full pipe and a blocked approval queue.
+        using var started = new ManualResetEventSlim();
         Task write = Task.Run(async () =>
-            await Assert.That(() => writer.Write(new string('x', 256 * 1024))).Throws<IOException>());
-
-        bool toggled = false;
-        for (int attempt = 0; attempt < 1_000_000 && !write.IsCompleted; attempt++)
         {
-            toggled |= StandardErrorProbe.IsNonBlocking(descriptor);
-            Thread.Yield();
+            started.Set();
+            await Assert.That(() => writer.Write(new string('x', 256 * 1024))).Throws<IOException>();
+        }, ct);
+
+        started.Wait(ct);
+        bool toggled = false;
+        using var spinner = new ManualResetEventSlim();
+        while (!write.IsCompleted)
+        {
+            if (StandardErrorProbe.IsNonBlocking(descriptor))
+            {
+                toggled = true;
+                break;
+            }
+
+            spinner.Wait(5, ct);
         }
 
-        await write;
+        await write.WaitAsync(ct);
         await Assert.That(toggled).IsTrue();
         await Assert.That(StandardErrorProbe.IsNonBlocking(descriptor)).IsFalse();
     }

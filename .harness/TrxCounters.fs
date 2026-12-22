@@ -525,16 +525,19 @@ module TrxCounters =
                                     passed = report.Counters.Passed; failed = report.Counters.Failed; threshold = threshold |},
                                  error |]
 
-            Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath outputPath)) |> ignore
-            let options = JsonSerializerOptions(WriteIndented = true, NewLine = "\n")
-            File.WriteAllText(outputPath, JsonSerializer.Serialize(Array.map fst rows, options) + "\n")
-
             for row, error in rows do
                 match error with
                 | Some reason -> reportError (sprintf "FAIL %s/%s/%s: %s" row.project row.rid row.``class`` reason)
                 | None -> ()
 
-            if Array.exists (snd >> Option.isSome) rows then 1 else 0
+            if Array.exists (snd >> Option.isSome) rows then
+                if File.Exists outputPath then File.Delete outputPath
+                1
+            else
+                Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath outputPath)) |> ignore
+                let options = JsonSerializerOptions(WriteIndented = true, NewLine = "\n")
+                File.WriteAllText(outputPath, JsonSerializer.Serialize(Array.map fst rows, options) + "\n")
+                0
         with
         | error when (error :? InvalidDataException || error :? IOException || error :? XmlException || error :? JsonException
                       || error :? InvalidOperationException || error :? KeyNotFoundException || error :? FormatException) ->
@@ -638,8 +641,10 @@ module TrxCounters =
             && execute "/test/artifacts/Ghcp.HostTests.dll" sampleClass 2 2 0 = 1, "both the class and assembly must belong to the project"
           "trx-counts.counter-mismatch", clean && rejects mismatchedCounters && rejects mismatchedOutcome, "a forged Counters summary fails validation"
           "trx-counts.execution-mismatch", clean && rejects mismatchedExecution, "a result executionId must match its UnitTest Execution id"
-          "trx-counts.aborted-run", clean && executeRun "Aborted" 2 windowsAssembly sampleClass 2 2 0 = 1,
+          "trx-counts.aborted-run", clean && executeRun "Aborted" 2 windowsAssembly sampleClass 2 2 0 = 1
+            && not (File.Exists output),
             "a report the runner aborted is rejected even when its counters meet the threshold"
-          "trx-counts.executed-mismatch", clean && executeRun "Completed" 1 windowsAssembly sampleClass 2 2 0 = 1,
+          "trx-counts.executed-mismatch", clean && executeRun "Completed" 1 windowsAssembly sampleClass 2 2 0 = 1
+            && not (File.Exists output),
             "an executed count below the pass count is rejected even when its counters meet the threshold"
           "trx-counts.provenance", sidecarProofs (), "filtered reports reject mixed attempts, wrong jobs or RIDs, replayed digests and substituted bytes" ]

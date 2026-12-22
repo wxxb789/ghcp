@@ -16,6 +16,12 @@ internal static partial class UnixTerminal
     private const int DarwinEndOfInput = 0;
     private const int DarwinEndOfLine = 1;
     private const int DarwinEndOfLine2 = 2;
+    private const byte DarwinDisabled = 0xFF;
+    private const short PollIn = 0x0001;
+    private const short PollError = 0x0008;
+    private const short PollHangUp = 0x0010;
+    private const short PollInvalid = 0x0020;
+    private const int Interrupted = 4;
 
     private static readonly bool OnMacOs = OperatingSystem.IsMacOS();
 
@@ -48,6 +54,53 @@ internal static partial class UnixTerminal
     public static bool IsTerminal(int descriptor) => IsTerminalDescriptor(descriptor) == 1;
 
     /// <summary>
+    /// True when stdin has hung up or errored (POLLHUP/POLLERR/POLLNVAL) or is immediately readable
+    /// with zero bytes available (EOF on a detached TTY). Distinguishes real end of input from an
+    /// ordinary printable key whose character happens to match a configured VEOL/VEOF slot, and still
+    /// detects hangup even after tcgetattr starts failing with EIO.
+    /// </summary>
+    public static unsafe bool StdinIsAtEndOfInput()
+    {
+        var descriptor = new PollDescriptor { Descriptor = StdinDescriptor, Events = PollIn };
+        int ready;
+        do
+        {
+            ready = Poll(&descriptor, 1, 0);
+        }
+        while (ready < 0 && Marshal.GetLastPInvokeError() == Interrupted);
+
+        if (ready < 0)
+        {
+            return true;
+        }
+
+        if ((descriptor.Revents & (PollHangUp | PollError | PollInvalid)) != 0)
+        {
+            return true;
+        }
+
+        // If tcgetattr fails on stdin (e.g., Linux returning EIO on a hung-up TTY), stdin is gone.
+        if (OnMacOs)
+        {
+            DarwinTerminalAttributes attributes = default;
+            if (GetDarwinTerminalAttributes(StdinDescriptor, &attributes) != 0)
+            {
+                return true;
+            }
+        }
+        else
+        {
+            LinuxTerminalAttributes attributes = default;
+            if (GetLinuxTerminalAttributes(StdinDescriptor, &attributes) != 0)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>
     /// True when a keyless reading is the terminal's end of input. .NET's stdin reader reports a
     /// zero-byte native read as the terminal's configured VEOF, VEOL or VEOL2 character, which a
     /// custom terminal setup can move anywhere, so the terminal's own control characters are the only
@@ -55,6 +108,11 @@ internal static partial class UnixTerminal
     /// </summary>
     public static bool IsEndOfInputCharacter(char character)
     {
+        if (StdinIsAtEndOfInput())
+        {
+            return true;
+        }
+
         // Control characters are single bytes, and a wider character cannot be one of them.
         if (character > byte.MaxValue)
         {
@@ -62,6 +120,14 @@ internal static partial class UnixTerminal
         }
 
         byte value = (byte)character;
+        // Printable ASCII characters (>= 0x20, excluding 0x7F) typed on a live terminal must never
+        // be misread as EOF just because VEOL/VEOL2 happened to be bound to a printable glyph: if
+        // stdin were genuinely hung up, StdinIsAtEndOfInput() above already returned true.
+        if (value is >= 0x20 and < 0x7F)
+        {
+            return false;
+        }
+
         return OnMacOs ? IsDarwinEndOfInput(value) : IsLinuxEndOfInput(value);
     }
 
@@ -81,6 +147,12 @@ internal static partial class UnixTerminal
 
     private static unsafe bool IsDarwinEndOfInput(byte character)
     {
+        // _POSIX_VDISABLE on Darwin is 0xFF: a disabled c_cc slot must never match 0xFF ('ÿ').
+        if (character == DarwinDisabled)
+        {
+            return false;
+        }
+
         DarwinTerminalAttributes attributes = default;
         if (GetDarwinTerminalAttributes(StdinDescriptor, &attributes) != 0)
         {
@@ -106,6 +178,19 @@ internal static partial class UnixTerminal
 
     [LibraryImport("libc", EntryPoint = "tcgetattr", SetLastError = true)]
     private static unsafe partial int GetDarwinTerminalAttributes(int descriptor, DarwinTerminalAttributes* attributes);
+
+    [LibraryImport("libc", EntryPoint = "poll", SetLastError = true)]
+    private static unsafe partial int Poll(PollDescriptor* descriptors, nuint count, int timeoutMilliseconds);
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct PollDescriptor
+    {
+        public int Descriptor;
+
+        public short Events;
+
+        public short Revents;
+    }
 
     /// <summary>Linux struct termios: four 32-bit flag words, c_line, c_cc[32], c_ispeed, c_ospeed.</summary>
     [StructLayout(LayoutKind.Sequential)]

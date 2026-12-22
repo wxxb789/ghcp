@@ -229,7 +229,7 @@ internal sealed partial class UnixStandardErrorTextWriter : StandardErrorTextWri
     [LibraryImport("libc", EntryPoint = "fcntl", SetLastError = true)]
     private static partial int Fcntl(int descriptor, int command, int argument);
 
-    // Apple arm64: seven unused fixed parameters fill x2..x7 so the value reaches the stack slot.
+    // Apple arm64: six unused fixed parameters fill x2..x7 so the value reaches the stack slot.
     [LibraryImport("libc", EntryPoint = "fcntl", SetLastError = true)]
     private static partial int FcntlDarwinArm64(int descriptor, int command, nint unused2, nint unused3,
         nint unused4, nint unused5, nint unused6, nint unused7, nint argument);

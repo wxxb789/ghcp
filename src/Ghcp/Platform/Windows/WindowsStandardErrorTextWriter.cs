@@ -19,6 +19,7 @@ internal sealed partial class WindowsStandardErrorTextWriter : StandardErrorText
     private readonly nint _handle;
     private readonly bool _console;
     private readonly bool _pipe;
+    private volatile bool _pipeCompromised;
 
     public WindowsStandardErrorTextWriter()
         : this(GetStdHandle(StandardErrorHandle))
@@ -97,6 +98,13 @@ internal sealed partial class WindowsStandardErrorTextWriter : StandardErrorText
 
     private uint WritePipeChunk(ReadOnlySpan<byte> bytes)
     {
+        if (_pipeCompromised)
+        {
+            // A prior timed-out pipe write could not be confirmed stopped: refuse all further prompts
+            // on this pipe rather than spawning another blocked worker or interleaving a late prompt.
+            throw new IOException("standard error is a pipe that is not being drained");
+        }
+
         // A pipe whose reader stopped draining blocks WriteFile forever, which would hang the
         // approval queue on a prompt nobody can consume; a stalled pipe fails closed instead. The
         // worker pins its own copy, so a write that outlives the timeout never touches this frame.
@@ -107,7 +115,11 @@ internal sealed partial class WindowsStandardErrorTextWriter : StandardErrorText
         {
             // The blocked write is cancelled on the worker's own thread instead of being abandoned,
             // so nothing can reach the pipe after this refusal and no thread outlives the prompt.
-            EndBlockedWrite(write, worker);
+            if (!EndBlockedWrite(write, worker))
+            {
+                _pipeCompromised = true;
+            }
+
             throw new IOException("standard error is a pipe that is not being drained");
         }
 
@@ -123,14 +135,13 @@ internal sealed partial class WindowsStandardErrorTextWriter : StandardErrorText
     /// Cancels the worker's blocked pipe write on the worker's own thread, so the rejected prompt is
     /// never delivered late and no worker thread is left behind.
     /// </summary>
-    private static void EndBlockedWrite(PipeWrite write, Thread worker)
+    private static bool EndBlockedWrite(PipeWrite write, Thread worker)
     {
         // A worker that has not entered WriteFile is stopped before it can start: this transition wins
         // over the worker's own, so the rejected prompt is never handed to the pipe at all.
         if (write.TryCancelStart())
         {
-            worker.Join(PipeWriteTimeoutMilliseconds);
-            return;
+            return worker.Join(PipeWriteTimeoutMilliseconds);
         }
 
         // The worker claimed its start after publishing its thread id, so that id is either visible now
@@ -138,8 +149,7 @@ internal sealed partial class WindowsStandardErrorTextWriter : StandardErrorText
         nint thread = OpenThread(ThreadTerminate, 0, write.ThreadId);
         if (thread is 0)
         {
-            worker.Join(PipeWriteTimeoutMilliseconds);
-            return;
+            return worker.Join(PipeWriteTimeoutMilliseconds);
         }
 
         try
@@ -172,7 +182,7 @@ internal sealed partial class WindowsStandardErrorTextWriter : StandardErrorText
 
         // A cancelled write returns at once; an abandoned one cannot keep the process alive, and this
         // wait is bounded so a refusal of the cancel never blocks the approval queue.
-        worker.Join(PipeWriteTimeoutMilliseconds);
+        return worker.Join(PipeWriteTimeoutMilliseconds);
     }
 
     private static IOException Failure(int error) =>
