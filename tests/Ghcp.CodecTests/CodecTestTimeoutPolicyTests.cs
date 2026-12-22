@@ -30,6 +30,7 @@ public sealed class CodecTestTimeoutPolicyTests
         Inspect(typeof(OverloadFallbackDisclosureTests), violations);
         Inspect(typeof(RequestRateLimiterTests), violations);
         Inspect(typeof(ManualApprovalTests), violations);
+        Inspect(typeof(StandardErrorTextWriterTests), violations);
         Inspect(typeof(OracleProvenanceTests), violations);
         Inspect(typeof(DeltaRegistryTests), violations);
         Inspect(typeof(ErrorDialectTests), violations);

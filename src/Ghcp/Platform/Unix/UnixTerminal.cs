@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Runtime.InteropServices;
 
 namespace Ghcp.Platform.Unix;
@@ -5,6 +6,25 @@ namespace Ghcp.Platform.Unix;
 internal static partial class UnixTerminal
 {
     private const int StdinDescriptor = 0;
+
+    // struct termios holds four flag words and then NCCS control characters. Both the flag width
+    // (32-bit on Linux, 64-bit on Darwin) and NCCS (32 on Linux, 20 on Darwin) differ, so each
+    // layout is declared in full. VEOF, VEOL and VEOL2 index into that array.
+    private const int EndOfInput = 4;
+    private const int EndOfLine = 11;
+    private const int EndOfLine2 = 16;
+    private const int DarwinEndOfInput = 0;
+    private const int DarwinEndOfLine = 1;
+    private const int DarwinEndOfLine2 = 2;
+
+    private static readonly bool OnMacOs = OperatingSystem.IsMacOS();
+
+    static unsafe UnixTerminal()
+    {
+        // tcgetattr writes the whole native structure, so a declared layout has to match it exactly.
+        Debug.Assert(sizeof(LinuxTerminalAttributes) == 60, "Linux struct termios must stay 60 bytes");
+        Debug.Assert(sizeof(DarwinTerminalAttributes) == 72, "Darwin struct termios must stay 72 bytes");
+    }
 
     /// <summary>
     /// True when stdin is a terminal whose foreground process group is not this process. Reading
@@ -27,6 +47,51 @@ internal static partial class UnixTerminal
     /// <summary>True when the descriptor is a terminal, so a write never waits on a pipe reader.</summary>
     public static bool IsTerminal(int descriptor) => IsTerminalDescriptor(descriptor) == 1;
 
+    /// <summary>
+    /// True when a keyless reading is the terminal's end of input. .NET's stdin reader reports a
+    /// zero-byte native read as the terminal's configured VEOF, VEOL or VEOL2 character, which a
+    /// custom terminal setup can move anywhere, so the terminal's own control characters are the only
+    /// reliable marker; any other keyless reading is an ordinary printable key.
+    /// </summary>
+    public static bool IsEndOfInputCharacter(char character)
+    {
+        // Control characters are single bytes, and a wider character cannot be one of them.
+        if (character > byte.MaxValue)
+        {
+            return false;
+        }
+
+        byte value = (byte)character;
+        return OnMacOs ? IsDarwinEndOfInput(value) : IsLinuxEndOfInput(value);
+    }
+
+    private static unsafe bool IsLinuxEndOfInput(byte character)
+    {
+        LinuxTerminalAttributes attributes = default;
+        if (GetLinuxTerminalAttributes(StdinDescriptor, &attributes) != 0)
+        {
+            // No terminal to ask: the caller keeps its own default markers.
+            return false;
+        }
+
+        return attributes.MatchesControlCharacter(EndOfInput, character)
+            || attributes.MatchesControlCharacter(EndOfLine, character)
+            || attributes.MatchesControlCharacter(EndOfLine2, character);
+    }
+
+    private static unsafe bool IsDarwinEndOfInput(byte character)
+    {
+        DarwinTerminalAttributes attributes = default;
+        if (GetDarwinTerminalAttributes(StdinDescriptor, &attributes) != 0)
+        {
+            return false;
+        }
+
+        return attributes.MatchesControlCharacter(DarwinEndOfInput, character)
+            || attributes.MatchesControlCharacter(DarwinEndOfLine, character)
+            || attributes.MatchesControlCharacter(DarwinEndOfLine2, character);
+    }
+
     [LibraryImport("libc", EntryPoint = "isatty")]
     private static partial int IsTerminalDescriptor(int descriptor);
 
@@ -35,4 +100,43 @@ internal static partial class UnixTerminal
 
     [LibraryImport("libc", EntryPoint = "getpgrp")]
     private static partial int ProcessGroup();
+
+    [LibraryImport("libc", EntryPoint = "tcgetattr", SetLastError = true)]
+    private static unsafe partial int GetLinuxTerminalAttributes(int descriptor, LinuxTerminalAttributes* attributes);
+
+    [LibraryImport("libc", EntryPoint = "tcgetattr", SetLastError = true)]
+    private static unsafe partial int GetDarwinTerminalAttributes(int descriptor, DarwinTerminalAttributes* attributes);
+
+    /// <summary>Linux struct termios: four 32-bit flag words, c_line, c_cc[32], c_ispeed, c_ospeed.</summary>
+    [StructLayout(LayoutKind.Sequential)]
+    private unsafe struct LinuxTerminalAttributes
+    {
+        private readonly uint _inputFlags;
+        private readonly uint _outputFlags;
+        private readonly uint _controlFlags;
+        private readonly uint _localFlags;
+        private readonly byte _lineDiscipline;
+        private fixed byte ControlCharacters[32];
+        private readonly uint _inputSpeed;
+        private readonly uint _outputSpeed;
+
+        /// <summary>A fixed buffer is only readable from inside its own type.</summary>
+        public bool MatchesControlCharacter(int index, byte value) => ControlCharacters[index] == value;
+    }
+
+    /// <summary>Darwin struct termios: four 64-bit flag words, c_cc[20], c_ispeed, c_ospeed.</summary>
+    [StructLayout(LayoutKind.Sequential)]
+    private unsafe struct DarwinTerminalAttributes
+    {
+        private readonly nuint _inputFlags;
+        private readonly nuint _outputFlags;
+        private readonly nuint _controlFlags;
+        private readonly nuint _localFlags;
+        private fixed byte ControlCharacters[20];
+        private readonly nuint _inputSpeed;
+        private readonly nuint _outputSpeed;
+
+        /// <summary>A fixed buffer is only readable from inside its own type.</summary>
+        public bool MatchesControlCharacter(int index, byte value) => ControlCharacters[index] == value;
+    }
 }

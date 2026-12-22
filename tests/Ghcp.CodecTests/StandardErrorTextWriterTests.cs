@@ -189,9 +189,13 @@ public sealed class StandardErrorTextWriterTests
         // prompt must be refused instead of holding the approval queue for a reader that is gone.
         await Assert.That(() => writer.Write(new string('x', 64 * 1024))).Throws<IOException>();
 
-        // The blocked write was cancelled rather than abandoned: draining the pipe now cannot deliver
-        // a prompt this writer already rejected.
+        // The write end stays open: a sentinel that arrives alone proves the blocked write was
+        // cancelled rather than abandoned (nothing of the rejected prompt follows the refusal) and
+        // that the refusal left the pipe usable.
+        byte[] sentinel = "OK"u8.ToArray();
+        await write.WriteAsync(sentinel, ct);
         await write.DisposeAsync();
+
         byte[] drained = new byte[8192];
         long received = 0;
         int count;
@@ -200,7 +204,42 @@ public sealed class StandardErrorTextWriterTests
             received += count;
         }
 
-        await Assert.That(received).IsEqualTo(0);
+        await Assert.That(received).IsEqualTo(sentinel.Length);
+        await Assert.That(drained.AsSpan(0, sentinel.Length).SequenceEqual(sentinel)).IsTrue();
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task FullUnixPipeFailsClosedAndRestoresTheDescriptorFlags(CancellationToken ct)
+    {
+        if (StandardErrorProbe.IsWindows)
+        {
+            ct.ThrowIfCancellationRequested();
+            return;
+        }
+
+        using var read = new AnonymousPipeServerStream(PipeDirection.In);
+        nint descriptor = read.ClientSafePipeHandle.DangerousGetHandle();
+        using TextWriter writer = StandardErrorTextWriter.Open(descriptor);
+
+        // A fresh pipe descriptor is blocking, and the writer must leave it exactly as it found it.
+        await Assert.That(StandardErrorProbe.IsNonBlocking(descriptor)).IsFalse();
+
+        // Nobody drains the read end, and the prompt is far larger than any pipe buffer: the
+        // descriptor has to be made non-blocking for the bounded poll to be the only thing standing
+        // between a full pipe and a blocked approval queue.
+        Task write = Task.Run(async () =>
+            await Assert.That(() => writer.Write(new string('x', 256 * 1024))).Throws<IOException>());
+
+        bool toggled = false;
+        for (int attempt = 0; attempt < 1_000_000 && !write.IsCompleted; attempt++)
+        {
+            toggled |= StandardErrorProbe.IsNonBlocking(descriptor);
+            Thread.Yield();
+        }
+
+        await write;
+        await Assert.That(toggled).IsTrue();
+        await Assert.That(StandardErrorProbe.IsNonBlocking(descriptor)).IsFalse();
     }
 
     private static string TempPath() =>

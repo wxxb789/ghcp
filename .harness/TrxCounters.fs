@@ -286,6 +286,18 @@ module TrxCounters =
         use reader = XmlReader.Create(path, xmlSettings ())
         readTestRun path reader |> parseReport path
 
+    /// The run-completeness rule every acceptance path shares: a report the runner aborted, or whose
+    /// execution count disagrees with its pass count, cannot prove anything however the counters add up.
+    let completionError (path: string) (report: Report) : string option =
+        if report.SummaryOutcome <> "Completed" then
+            Some(sprintf "%s: ResultSummary outcome is %s, not Completed" path report.SummaryOutcome)
+        elif report.Executed <> report.Counters.Passed then
+            Some(
+                sprintf "%s: Counters executed=%d does not match passed=%d, so the run was aborted"
+                    path report.Executed report.Counters.Passed)
+        else
+            None
+
     /// Requires a consistent report whose every result is a pass, or the one non-Windows platform
     /// skip. The skipped set is returned so a JIT and an AOT run must agree on both the passing count
     /// and exactly which tests they skipped.
@@ -297,15 +309,7 @@ module TrxCounters =
                 let report = readReport path
                 let counters = report.Counters
                 let skipped = HashSet<string>(StringComparer.Ordinal)
-                let mutable unexpected = None
-
-                if report.SummaryOutcome <> "Completed" then
-                    unexpected <- Some(sprintf "%s: ResultSummary outcome is %s, not Completed" path report.SummaryOutcome)
-                elif report.Executed <> counters.Passed then
-                    unexpected <-
-                        Some(
-                            sprintf "%s: Counters executed=%d does not match passed=%d, so the run was aborted"
-                                path report.Executed counters.Passed)
+                let mutable unexpected = completionError path report
 
                 for result in report.Results do
                     let fqn = result.ClassName.FullName + "." + result.MethodName
@@ -460,6 +464,9 @@ module TrxCounters =
                       | Error reason -> invalid "filtered count for %s/%s: %s" project name reason
                       let parsed = readReport report
                       validateReport report project name parsed
+                      match completionError report parsed with
+                      | Some reason -> invalid "filtered count for %s/%s: %s" project name reason
+                      | None -> ()
                       match failure threshold parsed.Counters with
                       | None -> ()
                       | Some reason -> invalid "filtered count for %s/%s: %s" project name reason
@@ -508,11 +515,15 @@ module TrxCounters =
                            let provenance = origins[(project, rid)]
                            let report = readAttestedReport path provenance[name]
                            validateReport path project name report
+                           let error =
+                               match completionError path report with
+                               | Some reason -> Some reason
+                               | None -> failure threshold report.Counters
 
                            yield {| ``class`` = name; project = project; rid = rid; commit = origin.Commit; runId = origin.RunId
                                     runAttempt = origin.Attempt; total = report.Counters.Total
                                     passed = report.Counters.Passed; failed = report.Counters.Failed; threshold = threshold |},
-                                 failure threshold report.Counters |]
+                                 error |]
 
             Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath outputPath)) |> ignore
             let options = JsonSerializerOptions(WriteIndented = true, NewLine = "\n")
@@ -547,7 +558,7 @@ module TrxCounters =
         let origin = { Commit = "1111111111111111111111111111111111111111"; RunId = 7L; Attempt = 2L }
         File.WriteAllText(thresholds, """[{"class":"Sample","project":"Ghcp.CodecTests","threshold":2}]""")
 
-        let trx codeBase className outcomes total passed failed executionOffset =
+        let trxRun summaryOutcome executed codeBase className outcomes total passed failed executionOffset =
             let definitions =
                 outcomes
                 |> List.mapi (fun index _ ->
@@ -560,15 +571,21 @@ module TrxCounters =
                     sprintf """<UnitTestResult testId="t%d" executionId="e%d" outcome="%s"/>""" (index + 1) (index + 1) outcome)
                 |> String.concat ""
 
-            sprintf """<TestRun xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010"><TestDefinitions>%s</TestDefinitions><Results>%s</Results><ResultSummary outcome="Completed"><Counters total="%d" executed="%d" passed="%d" failed="%d"/></ResultSummary></TestRun>""" definitions results total (passed + failed) passed failed
+            sprintf """<TestRun xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010"><TestDefinitions>%s</TestDefinitions><Results>%s</Results><ResultSummary outcome="%s"><Counters total="%d" executed="%d" passed="%d" failed="%d"/></ResultSummary></TestRun>""" definitions results summaryOutcome total executed passed failed
+
+        let trx codeBase className outcomes total passed failed executionOffset =
+            trxRun "Completed" (passed + failed) codeBase className outcomes total passed failed executionOffset
 
         let windowsAssembly = @"C:\test\artifacts\Ghcp.CodecTests.dll"
         let sampleClass = "Ghcp.CodecTests.Platform.SampleTests"
-        let execute codeBase className total passed failed =
+        let executeRun summaryOutcome executed codeBase className total passed failed =
             let outcomes = List.replicate passed "Passed" @ List.replicate failed "Failed"
-            File.WriteAllText(report, trx codeBase className outcomes total passed failed 0)
+            File.WriteAllText(report, trxRun summaryOutcome executed codeBase className outcomes total passed failed 0)
             writeCountOrigin classDirectory origin "tier1" "win-x64" "Ghcp.CodecTests" [ ("Sample", sha256File report) ]
             runWith ignore ignore runs thresholds [ "win-x64" ] output
+
+        let execute codeBase className total passed failed =
+            executeRun "Completed" (passed + failed) codeBase className total passed failed
 
         let plant = execute windowsAssembly
         let rejects (text: string) =
@@ -621,4 +638,8 @@ module TrxCounters =
             && execute "/test/artifacts/Ghcp.HostTests.dll" sampleClass 2 2 0 = 1, "both the class and assembly must belong to the project"
           "trx-counts.counter-mismatch", clean && rejects mismatchedCounters && rejects mismatchedOutcome, "a forged Counters summary fails validation"
           "trx-counts.execution-mismatch", clean && rejects mismatchedExecution, "a result executionId must match its UnitTest Execution id"
+          "trx-counts.aborted-run", clean && executeRun "Aborted" 2 windowsAssembly sampleClass 2 2 0 = 1,
+            "a report the runner aborted is rejected even when its counters meet the threshold"
+          "trx-counts.executed-mismatch", clean && executeRun "Completed" 1 windowsAssembly sampleClass 2 2 0 = 1,
+            "an executed count below the pass count is rejected even when its counters meet the threshold"
           "trx-counts.provenance", sidecarProofs (), "filtered reports reject mixed attempts, wrong jobs or RIDs, replayed digests and substituted bytes" ]

@@ -11,7 +11,9 @@ internal sealed partial class WindowsStandardErrorTextWriter : StandardErrorText
     private const uint FileTypePipe = 3;
     private const int Broken = 109;
     private const int NoData = 232;
+    private const int ErrorNotFound = 1168;
     private const int PipeWriteTimeoutMilliseconds = 250;
+    private const int CancelAttempts = 1_000;
     private const uint ThreadTerminate = 0x0001;
 
     private readonly nint _handle;
@@ -118,28 +120,49 @@ internal sealed partial class WindowsStandardErrorTextWriter : StandardErrorText
     }
 
     /// <summary>
-    /// Cancels the worker's blocked pipe write on the worker's own thread and waits for it to unwind,
-    /// so the rejected prompt is never delivered late and no worker thread is left behind.
+    /// Cancels the worker's blocked pipe write on the worker's own thread, so the rejected prompt is
+    /// never delivered late and no worker thread is left behind.
     /// </summary>
     private static void EndBlockedWrite(PipeWrite write, Thread worker)
     {
-        // The worker publishes its native thread id before it writes, and the wait above proves it is
-        // inside WriteFile, so CancelSynchronousIo aborts exactly that one synchronous call.
+        // A worker that has not entered WriteFile is stopped before it can start: this transition wins
+        // over the worker's own, so the rejected prompt is never handed to the pipe at all.
+        if (write.TryCancelStart())
+        {
+            worker.Join(PipeWriteTimeoutMilliseconds);
+            return;
+        }
+
+        // The worker claimed its start after publishing its thread id, so that id is either visible now
+        // or the worker already finished the write and left.
         nint thread = OpenThread(ThreadTerminate, 0, write.ThreadId);
         if (thread is 0)
         {
-            // The worker exited between the timeout and this call; there is nothing left to cancel.
+            worker.Join(PipeWriteTimeoutMilliseconds);
             return;
         }
 
         try
         {
-            if (CancelSynchronousIo(thread) == 0)
+            // CancelSynchronousIo reports ERROR_NOT_FOUND until the worker is genuinely inside
+            // WriteFile, so a single call can miss a write that starts a moment later. Retrying inside
+            // a bounded number of attempts closes that gap; the worker publishes its start claim before
+            // the syscall, so it cannot stay in this window for long.
+            for (int attempt = 0; attempt < CancelAttempts; attempt++)
             {
-                // A cancel the OS refused must not turn the refusal back into a hang: the write stays
-                // abandoned on a background thread that cannot keep the process alive.
-                worker.Join(PipeWriteTimeoutMilliseconds);
-                return;
+                if (!write.IsWriting || CancelSynchronousIo(thread) != 0)
+                {
+                    break;
+                }
+
+                if (Marshal.GetLastPInvokeError() != ErrorNotFound)
+                {
+                    // A refusal other than "no I/O to cancel" cannot be retried away; the bounded wait
+                    // below keeps the refusal from turning back into a hang.
+                    break;
+                }
+
+                Thread.Yield();
             }
         }
         finally
@@ -147,8 +170,9 @@ internal sealed partial class WindowsStandardErrorTextWriter : StandardErrorText
             CloseHandle(thread);
         }
 
-        // The aborted WriteFile returns at once, so this wait cannot outlast the cancel.
-        worker.Join();
+        // A cancelled write returns at once; an abandoned one cannot keep the process alive, and this
+        // wait is bounded so a refusal of the cancel never blocks the approval queue.
+        worker.Join(PipeWriteTimeoutMilliseconds);
     }
 
     private static IOException Failure(int error) =>
@@ -198,10 +222,25 @@ internal sealed partial class WindowsStandardErrorTextWriter : StandardErrorText
     /// <summary>One blocking pipe write on its own thread so a full pipe can be cancelled.</summary>
     private sealed class PipeWrite(nint handle, byte[] bytes)
     {
+        private const int Starting = 0;
+        private const int Writing = 1;
+        private const int Done = 2;
+        private const int Canceled = 3;
+
+        private int _state = Starting;
         private uint _threadId;
 
         /// <summary>The worker's native thread id, published before the write starts.</summary>
         public uint ThreadId => Volatile.Read(ref _threadId);
+
+        /// <summary>True while the worker is inside the write or about to enter it.</summary>
+        public bool IsWriting => Volatile.Read(ref _state) == Writing;
+
+        /// <summary>
+        /// Stops a worker that has not started writing; true when this caller won the start claim, so
+        /// the worker returns without ever calling WriteFile.
+        /// </summary>
+        public bool TryCancelStart() => Interlocked.CompareExchange(ref _state, Canceled, Starting) == Starting;
 
         public uint Written { get; private set; }
 
@@ -209,16 +248,29 @@ internal sealed partial class WindowsStandardErrorTextWriter : StandardErrorText
 
         public unsafe void Run()
         {
-            // Published first so a caller that times out can cancel this thread's WriteFile.
+            // Published first so a caller that times out can find and cancel this thread.
             Volatile.Write(ref _threadId, GetCurrentThreadId());
-            uint written;
-            fixed (byte* buffer = bytes)
+            if (Interlocked.CompareExchange(ref _state, Writing, Starting) != Starting)
             {
-                if (WriteFile(handle, buffer, (uint)bytes.Length, &written, 0) == 0)
+                // The caller canceled the start: nothing may reach the pipe for a rejected prompt.
+                return;
+            }
+
+            uint written;
+            try
+            {
+                fixed (byte* buffer = bytes)
                 {
-                    Error = Marshal.GetLastPInvokeError();
-                    return;
+                    if (WriteFile(handle, buffer, (uint)bytes.Length, &written, 0) == 0)
+                    {
+                        Error = Marshal.GetLastPInvokeError();
+                        return;
+                    }
                 }
+            }
+            finally
+            {
+                Volatile.Write(ref _state, Done);
             }
 
             Written = written;

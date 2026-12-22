@@ -13,6 +13,7 @@ public sealed class BclApprovalConsole : IApprovalConsole
     private readonly Action<bool> _setControlCMode;
     private readonly Func<bool> _keyAvailable;
     private readonly Func<ConsoleKeyInfo> _readKey;
+    private readonly Func<char, bool> _isEndOfInputCharacter;
     private readonly TextWriter _output;
     private readonly Func<bool> _stdinIsBackground;
 
@@ -37,7 +38,8 @@ public sealed class BclApprovalConsole : IApprovalConsole
             static () => Console.KeyAvailable,
             static () => Console.ReadKey(intercept: true),
             output,
-            DefaultStdinIsBackground)
+            DefaultStdinIsBackground,
+            DefaultIsEndOfInputCharacter)
     {
     }
 
@@ -49,7 +51,8 @@ public sealed class BclApprovalConsole : IApprovalConsole
         Func<bool> keyAvailable,
         Func<ConsoleKeyInfo> readKey,
         TextWriter output,
-        Func<bool>? stdinIsBackground = null)
+        Func<bool>? stdinIsBackground = null,
+        Func<char, bool>? isEndOfInputCharacter = null)
     {
         _timeProvider = timeProvider;
         _inputRedirected = inputRedirected;
@@ -59,6 +62,7 @@ public sealed class BclApprovalConsole : IApprovalConsole
         _readKey = readKey;
         _output = output;
         _stdinIsBackground = stdinIsBackground ?? DefaultStdinIsBackground;
+        _isEndOfInputCharacter = isEndOfInputCharacter ?? DefaultIsEndOfInputCharacter;
     }
 
     public IApprovalPrompt OpenPrompt()
@@ -92,6 +96,14 @@ public sealed class BclApprovalConsole : IApprovalConsole
 
     private static bool DefaultStdinIsBackground() =>
         !OperatingSystem.IsWindows() && UnixTerminal.StdinIsBackgroundProcessGroup();
+
+    /// <summary>
+    /// NUL and EOT are the markers every platform uses, and a Unix terminal reports a zero-byte read
+    /// as whichever of its own VEOF, VEOL or VEOL2 characters the operator configured.
+    /// </summary>
+    private static bool DefaultIsEndOfInputCharacter(char character) =>
+        character is '\0' or '\u0004'
+        || (!OperatingSystem.IsWindows() && UnixTerminal.IsEndOfInputCharacter(character));
 
     /// <summary>
     /// Discards buffered keys; true when the buffer cannot be proven clean because stdin reported
@@ -158,12 +170,12 @@ public sealed class BclApprovalConsole : IApprovalConsole
                 return new ApprovalInput(ApprovalInputKind.Key, key);
             }
 
-            // Unix ReadKey reports the terminal's end of input (VEOF/NUL or EOT) as a keyless
-            // ConsoleKeyInfo; every other keyless reading is an ordinary printable key ('.', '=',
-            // '!', or the letter a terminal was configured to treat as VEOL) and carries no ConsoleKey
-            // value, so it is never a decision: ignoring it keeps the prompt open instead of refusing
-            // a request the operator never answered.
-            return key.KeyChar is '\0' or '\u0004' ? ApprovalInput.EndOfInput : null;
+            // Unix ReadKey reports the terminal's end of input as a keyless ConsoleKeyInfo whose
+            // character is the terminal's configured VEOF, VEOL or VEOL2, and every other keyless
+            // reading is an ordinary printable key ('.', '=', '!') that carries no ConsoleKey value,
+            // so it is never a decision: ignoring it keeps the prompt open instead of refusing a
+            // request the operator never answered.
+            return _isEndOfInputCharacter(key.KeyChar) ? ApprovalInput.EndOfInput : null;
         }
         catch (Exception error) when (error is IOException or InvalidOperationException)
         {

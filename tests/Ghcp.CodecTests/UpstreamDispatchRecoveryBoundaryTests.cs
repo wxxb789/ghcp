@@ -242,35 +242,40 @@ public sealed class UpstreamDispatchRecoveryBoundaryTests
     [Test, Timeout(10_000)]
     [Arguments(false)]
     [Arguments(true)]
-    public async Task TotalDeadlineOutranksTheLocalAdmissionRejection(bool cancelDeadline, CancellationToken ct)
+    public async Task TotalDeadlineOutranksTheLocalAdmissionRejection(bool totalTimeoutFires, CancellationToken ct)
     {
+        TimeSpan total = TimeSpan.FromSeconds(5);
         var clock = new FakeTimeProvider();
-        using var total = CancellationTokenSource.CreateLinkedTokenSource(ct);
-        using var admission = new UpstreamAdmissionQueue(clock, observer: new RejectionObserver(cancelDeadline ? total : null));
+        using var admission = new UpstreamAdmissionQueue(clock,
+            observer: new RejectionObserver(totalTimeoutFires ? () => clock.Advance(total) : null));
         admission.InstallCooldown(CooldownScope.Model, UpstreamDispatcherBoundaryTests.BusyModel, TimeSpan.FromSeconds(5));
         int sends = 0;
         using var dispatch = new Fixture(clock, _ =>
         {
             sends++;
             return Task.FromResult(UpstreamDispatcherBoundaryTests.Response(HttpStatusCode.OK));
-        }, admission: admission);
+        }, admission: admission, upstreamTimeout: total);
         dispatch.StartRecovery();
         const string model = UpstreamDispatcherBoundaryTests.BusyModel;
 
-        if (cancelDeadline)
+        if (totalTimeoutFires)
         {
-            // The queue rejects the request with its local 529 while the total deadline fires: the
-            // deadline is the 504 the caller sees, never the local capacity error.
+            // The caller token never fires: only the request's own total deadline turns the queue's
+            // local 529 into the cancellation the caller observes, so the admission re-check is the
+            // only thing standing between a timed-out request and a bogus capacity error.
+            using var timeout = dispatch.Dispatcher.CreateTimeout(ct);
             var cancelled = await Assert.ThrowsAsync<OperationCanceledException>(
-                async () => (await dispatch.SendAsync(total.Token, model: model, offerModelCooldown: true)).Dispose());
-            await Assert.That(cancelled!.CancellationToken).IsEqualTo(total.Token);
+                async () => (await dispatch.SendAsync(ct, model: model, offerModelCooldown: true, timeout: timeout)).Dispose());
+            await Assert.That(cancelled!.CancellationToken).IsEqualTo(timeout.Token);
+            await Assert.That(cancelled.CancellationToken).IsNotEqualTo(ct);
+            await Assert.That(ct.IsCancellationRequested).IsFalse();
         }
         else
         {
             // The local 529 is the terminal capacity error the fallback path consumes, not the
             // cancellation the same rejection becomes once the total deadline has fired.
             var failure = await Assert.ThrowsAsync<TerminalCapacityException>(
-                async () => (await dispatch.SendAsync(total.Token, model: model, offerModelCooldown: true)).Dispose());
+                async () => (await dispatch.SendAsync(ct, model: model, offerModelCooldown: true)).Dispose());
             await Assert.That(((ProxyErrorException)failure!.InnerException!).Error.HttpStatus).IsEqualTo(529);
         }
 
@@ -388,16 +393,16 @@ public sealed class UpstreamDispatchRecoveryBoundaryTests
         }
     }
 
-    /// <summary>Cancels the request's total deadline exactly when the queue rejects the request.</summary>
-    private sealed class RejectionObserver(CancellationTokenSource? cancel) : IUpstreamAdmissionObserver
+    /// <summary>Fires the request's total deadline exactly when the queue rejects the request.</summary>
+    private sealed class RejectionObserver(Action? onRejected) : IUpstreamAdmissionObserver
     {
         public void OnEvent(AdmissionEvent admissionEvent)
         {
             if (admissionEvent.Kind == AdmissionEventKind.Rejected)
             {
-                // The rejection is thrown before any waiter registers, so canceling inline here cannot
-                // re-enter the queue lock it is called under.
-                cancel?.Cancel();
+                // The rejection is thrown before any waiter registers, so firing the deadline inline
+                // here cannot re-enter the queue lock it is called under.
+                onRejected?.Invoke();
             }
         }
     }

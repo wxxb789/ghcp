@@ -337,6 +337,10 @@ module EvidenceClauses =
         let report = TrxCounters.readAttestedReport path digest
         let counters = report.Counters
 
+        match TrxCounters.completionError path report with
+        | Some message -> invalid "%s" message
+        | None -> ()
+
         let mutable skipped = 0
 
         for result in report.Results do
@@ -554,8 +558,8 @@ module EvidenceClauses =
         let directory = Directory.CreateTempSubdirectory("ghcp-clause-matrix-")
         let run: TrxCounters.RunOrigin = { Commit = String('1', 40); RunId = 7L; Attempt = 2L }
         try
-            let writeReport path index project total =
-                File.WriteAllText(path, sprintf """<TestRun id="r%d" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010"><TestDefinitions><UnitTest id="t"><Execution id="e"/><TestMethod codeBase="/test/%s.dll" className="%s.SampleTests" name="Test"/></UnitTest></TestDefinitions><Results><UnitTestResult testId="t" executionId="e" outcome="Passed"/></Results><ResultSummary outcome="Completed"><Counters total="%d" executed="1" passed="1" failed="0"/></ResultSummary></TestRun>""" index project project total)
+            let writeReport path index project summaryOutcome executed total =
+                File.WriteAllText(path, sprintf """<TestRun id="r%d" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010"><TestDefinitions><UnitTest id="t"><Execution id="e"/><TestMethod codeBase="/test/%s.dll" className="%s.SampleTests" name="Test"/></UnitTest></TestDefinitions><Results><UnitTestResult testId="t" executionId="e" outcome="Passed"/></Results><ResultSummary outcome="%s"><Counters total="%d" executed="%d" passed="1" failed="0"/></ResultSummary></TestRun>""" index project project summaryOutcome total executed)
             let files =
                 fixtureReportKeys
                 |> List.mapi (fun index (job, rid, suite) ->
@@ -563,7 +567,7 @@ module EvidenceClauses =
                     Directory.CreateDirectory folder |> ignore
                     let path = reportPath folder
                     let project = suiteProjects[suite]
-                    writeReport path index project 1
+                    writeReport path index project "Completed" 1 1
                     writeOrigin (Path.Combine(folder, TrxCounters.ciOriginFile)) run job rid suite (TrxCounters.sha256File path)
                     path)
                 |> List.toArray
@@ -602,13 +606,20 @@ module EvidenceClauses =
                 let currentDigest = TrxCounters.sha256File path
                 let result = verdict (fun () -> requireMappedTests path currentDigest "win-x64" "Ghcp.CodecTests" [ "Ghcp.CodecTests.SampleTests.Missing" ])
                 result = Error(sprintf "%s does not contain passing results for Ghcp.CodecTests.SampleTests.Missing" path)
-            writeReport path 0 "Ghcp.CodecTests" 2
+            writeReport path 0 "Ghcp.CodecTests" "Completed" 1 2
             writeOrigin sidecar run "tier1" "win-x64" "test/codec" (TrxCounters.sha256File path)
             let forgedCounters = check files = Error(sprintf "%s: Counters total=2 does not match 1 UnitTestResult elements" path)
+            writeReport path 0 "Ghcp.CodecTests" "Aborted" 1 1
+            writeOrigin sidecar run "tier1" "win-x64" "test/codec" (TrxCounters.sha256File path)
+            let aborted = check files = Error(sprintf "%s: ResultSummary outcome is Aborted, not Completed" path)
+            writeReport path 0 "Ghcp.CodecTests" "Completed" 0 1
+            writeOrigin sidecar run "tier1" "win-x64" "test/codec" (TrxCounters.sha256File path)
+            let executedMismatch =
+                check files = Error(sprintf "%s: Counters executed=0 does not match passed=1, so the run was aborted" path)
             let passed = control && missingTier && missingEgress && mixed && malformed && repeatedDigest && duplicate
-                         && swappedSidecars && substituted && missingFqn && forgedCounters
+                         && swappedSidecars && substituted && missingFqn && forgedCounters && aborted && executedMismatch
             "evidence-clauses.trx-provenance", passed,
-            "the complete matrix passes; missing suites or tests, wrong digests, mixed attempts and forged counters fail"
+            "the complete matrix passes; missing suites or tests, wrong digests, mixed attempts, forged counters and aborted runs fail"
         finally
             directory.Delete(true)
 

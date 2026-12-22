@@ -4,8 +4,8 @@ using Microsoft.Win32.SafeHandles;
 namespace Ghcp.CodecTests.Platform;
 
 /// <summary>
-/// The Windows-only facts the approval console's standard-error writer needs from this host: the
-/// platform guard keeps every OS check and native lookup inside a Platform folder.
+/// The host facts the approval console's standard-error writer needs: the platform
+/// guard keeps every OS check and native lookup inside a Platform folder.
 /// </summary>
 internal static partial class StandardErrorProbe
 {
@@ -13,6 +13,8 @@ internal static partial class StandardErrorProbe
     private const uint GenericWrite = 0x40000000;
     private const uint ShareReadWrite = 0x00000003;
     private const uint TextModeBuffer = 1;
+    private const int NonBlockingLinux = 0x800;
+    private const int NonBlockingMacOs = 0x0004;
     private static readonly nint InvalidHandle = -1;
 
     /// <summary>True when this host runs the Windows writer at all.</summary>
@@ -20,6 +22,13 @@ internal static partial class StandardErrorProbe
 
     /// <summary>The NUL device: a character device that is not a console.</summary>
     public static SafeFileHandle OpenNul() => File.OpenHandle("NUL", FileMode.Open, FileAccess.Write);
+
+    /// <summary>
+    /// True when a descriptor carries O_NONBLOCK. F_GETFL takes no variadic argument, so this import
+    /// matches the native declaration on every supported host.
+    /// </summary>
+    public static bool IsNonBlocking(nint descriptor) =>
+        (GetFileFlags(checked((int)descriptor)) & (OperatingSystem.IsMacOS() ? NonBlockingMacOs : NonBlockingLinux)) != 0;
 
     /// <summary>
     /// A console screen buffer: a character device that reports a console mode, so the writer takes
@@ -48,4 +57,7 @@ internal static partial class StandardErrorProbe
 
     [LibraryImport("kernel32.dll", SetLastError = true)]
     private static partial nint CreateConsoleScreenBuffer(uint access, uint shareMode, nint security, uint flags, nint data);
+
+    [LibraryImport("libc", EntryPoint = "fcntl", SetLastError = true)]
+    private static partial int GetFileFlags(int descriptor);
 }

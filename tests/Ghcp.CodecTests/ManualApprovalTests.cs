@@ -308,6 +308,37 @@ public sealed class ManualApprovalTests
     }
 
     [Test, Timeout(10_000)]
+    [Arguments('z')]
+    [Arguments('|')]
+    [Arguments('y')]
+    public async Task ConfiguredTerminalEndOfInputCharacterEndsThePrompt(char configured, CancellationToken ct)
+    {
+        bool keyAvailable = false;
+        var console = new BclApprovalConsole(
+            new FakeTimeProvider(),
+            () => false,
+            () => false,
+            _ => { },
+            () => keyAvailable,
+            () =>
+            {
+                keyAvailable = false;
+                return new ConsoleKeyInfo(configured, 0, shift: false, alt: false, control: false);
+            },
+            TextWriter.Null,
+            stdinIsBackground: () => false,
+            // A terminal can be told that any character ends input; the console asks it instead of
+            // assuming the default EOT.
+            isEndOfInputCharacter: candidate => candidate == configured);
+
+        using IApprovalPrompt prompt = console.OpenPrompt();
+        keyAvailable = true;
+        ApprovalInput input = await prompt.ReadAsync(ct);
+
+        await Assert.That(input.Kind).IsEqualTo(ApprovalInputKind.EndOfInput);
+    }
+
+    [Test, Timeout(10_000)]
     public async Task HungUpStdinWhileDrainingRejectsWithoutPollingItForever(CancellationToken ct)
     {
         var modes = new List<bool>();

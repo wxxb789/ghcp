@@ -21,6 +21,12 @@ internal sealed partial class UnixStandardErrorTextWriter : StandardErrorTextWri
 
     private static readonly bool OnMacOs = OperatingSystem.IsMacOS();
 
+    // Darwin declares fcntl as variadic, and Apple's arm64 ABI passes every anonymous argument in an
+    // 8-byte stack slot even when one of the first eight argument registers is still free. A fixed
+    // three-parameter import would leave the argument in x2, where fcntl never looks for it.
+    private static readonly bool OnDarwinArm64 =
+        OperatingSystem.IsMacOS() && RuntimeInformation.ProcessArchitecture == Architecture.Arm64;
+
     private readonly int _descriptor;
     private readonly TimeProvider _clock;
 
@@ -117,12 +123,7 @@ internal sealed partial class UnixStandardErrorTextWriter : StandardErrorTextWri
     /// </summary>
     private int MakeNonBlocking()
     {
-        int current = Fcntl(_descriptor, GetFlags, 0);
-        if (current < 0)
-        {
-            throw new IOException($"cannot read the standard error flags (errno {Marshal.GetLastPInvokeError()})");
-        }
-
+        int current = CurrentFlags();
         int flag = OnMacOs ? NonBlockingMacOs : NonBlockingLinux;
         if ((current & flag) != 0)
         {
@@ -130,7 +131,7 @@ internal sealed partial class UnixStandardErrorTextWriter : StandardErrorTextWri
             return -1;
         }
 
-        if (Fcntl(_descriptor, SetFlags, current | flag) < 0)
+        if (ApplyFlags(current | flag) < 0)
         {
             throw new IOException($"cannot make standard error non-blocking (errno {Marshal.GetLastPInvokeError()})");
         }
@@ -140,13 +141,33 @@ internal sealed partial class UnixStandardErrorTextWriter : StandardErrorTextWri
 
     private void RestoreFlags(int previousFlags)
     {
-        if (previousFlags < 0 || Fcntl(_descriptor, SetFlags, previousFlags) >= 0)
+        if (previousFlags < 0 || ApplyFlags(previousFlags) >= 0)
         {
             return;
         }
 
         throw new IOException($"cannot restore the standard error flags (errno {Marshal.GetLastPInvokeError()})");
     }
+
+    /// <summary>Reads the descriptor's file status flags; F_GETFL carries no variadic argument.</summary>
+    private int CurrentFlags()
+    {
+        int current = FcntlGet(_descriptor, GetFlags);
+        if (current < 0)
+        {
+            throw new IOException($"cannot read the standard error flags (errno {Marshal.GetLastPInvokeError()})");
+        }
+
+        return current;
+    }
+
+    /// <summary>Sets the file status flags through the entry point whose ABI the host actually uses.</summary>
+    private int ApplyFlags(int flags) =>
+        OnDarwinArm64
+            // Nine arguments: x0..x7 take the first eight, so the value itself lands at [sp], where
+            // Darwin's va_arg reads the anonymous argument of fcntl(fd, cmd, ...).
+            ? FcntlDarwinArm64(_descriptor, SetFlags, 0, 0, 0, 0, 0, 0, flags)
+            : Fcntl(_descriptor, SetFlags, flags);
 
     private unsafe void WaitForSpace(long deadline)
     {
@@ -199,8 +220,19 @@ internal sealed partial class UnixStandardErrorTextWriter : StandardErrorTextWri
     [LibraryImport("libc", EntryPoint = "poll", SetLastError = true)]
     private static unsafe partial int Poll(PollDescriptor* descriptors, nuint count, int timeoutMilliseconds);
 
+    // F_GETFL has no third argument at all, so this import is ABI-correct on every supported host.
+    [LibraryImport("libc", EntryPoint = "fcntl", SetLastError = true)]
+    private static partial int FcntlGet(int descriptor, int command);
+
+    // Linux keeps a variadic integer argument in the third argument register on x64 and arm64, the
+    // same place a fixed import puts it.
     [LibraryImport("libc", EntryPoint = "fcntl", SetLastError = true)]
     private static partial int Fcntl(int descriptor, int command, int argument);
+
+    // Apple arm64: seven unused fixed parameters fill x2..x7 so the value reaches the stack slot.
+    [LibraryImport("libc", EntryPoint = "fcntl", SetLastError = true)]
+    private static partial int FcntlDarwinArm64(int descriptor, int command, nint unused2, nint unused3,
+        nint unused4, nint unused5, nint unused6, nint unused7, nint argument);
 
     [StructLayout(LayoutKind.Sequential)]
     private struct PollDescriptor
