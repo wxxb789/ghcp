@@ -222,18 +222,21 @@ Round 6 added `MsalRuntimeBrokerLifetimeTests.SequentialBrokersRestartNativeRunt
 `MsalRuntimeDownloadTests.DeclaredLengthAtLimitStillRejectsStreamedOversizeMidCopy`; the mock's
 `--nuget-lying-length` mode omits `Content-Length` and streams chunked past the limit.
 
-**CI status / residual:** observed PR #13 CI runs before this round: [`50959544563`](https://github.com/wxxb789/ghcp/actions/runs/50959544563)
-on `8d64abd1` passed 7/7 jobs and [`50980132808`](https://github.com/wxxb789/ghcp/actions/runs/50980132808) on `38989dfc`
-passed 7/7 jobs (`guards`, `tier2 ubuntu-24.04-arm / linux-arm64`, `tier2 windows-11-arm / win-arm64`,
-`egress-deny`, `ubuntu-latest / linux-x64`, `macos-latest / osx-arm64`, `windows-latest / win-x64`). Against the
+**CI status / residual:** historical PR #13 CI runs, each passing 7/7 jobs (`guards`,
+`tier2 ubuntu-24.04-arm / linux-arm64`, `tier2 windows-11-arm / win-arm64`, `egress-deny`,
+`ubuntu-latest / linux-x64`, `macos-latest / osx-arm64`, `windows-latest / win-x64`):
+[`50959544563`](https://github.com/wxxb789/ghcp/actions/runs/50959544563) on `8d64abd1`,
+[`50980132808`](https://github.com/wxxb789/ghcp/actions/runs/50980132808) on `38989dfc`, and
+[`50988654902`](https://github.com/wxxb789/ghcp/actions/runs/50988654902) on `d35f8a67`. Against the
 `main` baseline run [`50930542819`](https://github.com/wxxb789/ghcp/actions/runs/50930542819) (`2846d556`), the
 published sizes on `8d64abd1` were linux-x64 `15.12 MB` vs `15.09 MB` (`+0.03 MB`), osx-arm64 `13.97 MB` vs
 `13.95 MB` (`+0.02 MB`), win-x64 `15.52 MB` vs `15.09 MB` (`+0.43 MB`); on `38989dfc` they were linux-x64
 `15.12 MB`, osx-arm64 `13.97 MB`, win-x64 `15.53 MB`. The Windows job on `38989dfc` ran the full `self-test`
 (`755 cases`), including the 14 `dependency-guard.CL-7.*` cases (`no-cache`, `ci-requires-cache`, `cache-present`,
 malformed-pin cases, `utf16`, `prefix`, `unsigned`, `native-fixture`), and JIT/AOT CodecTests `2372/2372`, 0 failed;
-the guards job passed. The final-head CI run for the round 6 commit will be recorded after its push. NativeAOT
-cannot cross-OS compile on this Windows host, so only win-x64 publish/binary-guard/smoke were observed locally.
+the guards job passed. The final-head CI verification for the head this round pushes is recorded separately after
+that push. NativeAOT cannot cross-OS compile on this Windows host, so only win-x64 publish/binary-guard/smoke were
+observed locally.
 No live owner broker token/sign-in transcript was run; that is an external optional check.
 
 ## Contract proof rows

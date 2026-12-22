@@ -10,6 +10,7 @@ internal sealed class MsalRuntimeProcessLifetime
 {
     private static readonly ConditionalWeakTable<MsalRuntimeAbi, MsalRuntimeProcessLifetime> Instances = new();
     private readonly object sync = new();
+    private readonly object startupSync = new();
     private int activeOperations;
     private int liveBrokers;
     private int callbackObserved;
@@ -41,21 +42,31 @@ internal sealed class MsalRuntimeProcessLifetime
     /// </summary>
     internal nint EnsureStarted(Func<nint> start)
     {
-        lock (sync)
+        lock (startupSync)
         {
-            if (!startedNative)
+            lock (sync)
             {
-                nint error = start();
+                if (startedNative)
+                {
+                    liveBrokers++;
+                    return 0;
+                }
+            }
+
+            // Never hold the gate across the native call: a stalled Startup must not block
+            // ReleaseBroker or TryCompleteShutdown, so CLI exit can always complete.
+            nint error = start();
+            lock (sync)
+            {
                 if (error != 0)
                 {
                     return error;
                 }
 
                 startedNative = true;
+                liveBrokers++;
+                return 0;
             }
-
-            liveBrokers++;
-            return 0;
         }
     }
 

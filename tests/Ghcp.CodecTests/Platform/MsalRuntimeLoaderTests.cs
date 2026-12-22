@@ -427,6 +427,11 @@ public sealed class MsalRuntimeLoaderTests
 
             await Assert.That(modules.All(module => module.Handle == abi.FakeModule)).IsTrue();
             await Assert.That(loader.VerifiedPath).IsEqualTo(fullPath);
+            foreach (MsalRuntimeModule module in modules)
+            {
+                loader.Adopt(module);
+            }
+
             await Assert.That(loader.HeldHandleCount).IsEqualTo(modules.Length * 4);
             loader.Dispose();
             await Assert.That(loader.HeldHandleCount).IsEqualTo(0);

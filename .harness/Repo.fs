@@ -171,14 +171,15 @@ module Repo =
         |> Option.defaultValue "unknown"
 
     let private lsFiles (root: string) (includeUntracked: bool) : string list =
-        let run arguments =
-            Proc.runCapture root cleanGitEnvironment (Some(TimeSpan.FromSeconds 120.0)) "git" arguments
-
         let result =
-            if includeUntracked then
-                run [ "ls-files"; "-z"; "--cached"; "--others"; "--exclude-standard" ]
-            else
-                run [ "ls-files"; "-z" ]
+            Proc.runCaptureInEnv
+                root
+                cleanGitEnvironment
+                "git"
+                (if includeUntracked then
+                     [ "ls-files"; "-z"; "--cached"; "--others"; "--exclude-standard" ]
+                 else
+                     [ "ls-files"; "-z" ])
 
         if result.ExitCode <> 0 then
             failwithf "git ls-files failed (%d): %s" result.ExitCode result.Stderr

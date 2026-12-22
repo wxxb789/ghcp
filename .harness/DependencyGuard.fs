@@ -109,7 +109,10 @@ module DependencyGuard =
                         Message = "prohibited published file name" }
           for path in Directory.EnumerateFiles(directory, "*", options) do
               let file = Path.GetFileName path
-              if file = "ghcp" || file = "ghcp.exe" then
+              if
+                  String.Equals(file, "ghcp", StringComparison.OrdinalIgnoreCase)
+                  || String.Equals(file, "ghcp.exe", StringComparison.OrdinalIgnoreCase)
+              then
                   let bytes = readBytes path
                   let message =
                       if containsModule bytes then

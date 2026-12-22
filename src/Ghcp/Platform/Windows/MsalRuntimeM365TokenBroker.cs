@@ -20,6 +20,7 @@ internal sealed partial class MsalRuntimeM365TokenBroker : IM365TokenBroker, IDi
     private readonly MsalRuntimeProcessLifetime processLifetime;
     private readonly object cacheSync = new();
     private readonly object lifetimeSync = new();
+    private readonly SemaphoreSlim startupGate = new(1, 1);
     private long ignoredAccounts;
     private bool started;
     private string? startupFailure;
@@ -365,18 +366,29 @@ internal sealed partial class MsalRuntimeM365TokenBroker : IM365TokenBroker, IDi
 
             disposed = 1;
             admissionClosed = true;
-            lock (cacheSync)
-            {
-                accounts.Dispose();
-            }
-
-            provisioner.Dispose();
-            if (started)
-            {
-                processLifetime.ReleaseBroker();
-            }
         }
 
+        lock (cacheSync)
+        {
+            accounts.Dispose();
+        }
+
+        provisioner.Dispose();
+
+        bool releaseBroker;
+        lock (lifetimeSync)
+        {
+            releaseBroker = started;
+            started = false;
+        }
+
+        if (releaseBroker)
+        {
+            processLifetime.ReleaseBroker();
+        }
+
+        // Only the brief state transitions above take lifetimeSync: a stalled native Startup
+        // holds startupGate, never lifetimeSync, so Dispose always returns.
         TryCompleteShutdown();
     }
 
@@ -390,14 +402,12 @@ internal sealed partial class MsalRuntimeM365TokenBroker : IM365TokenBroker, IDi
             }
         }
 
-        if (!processLifetime.TryCompleteShutdown(abi.Shutdown))
+        if (processLifetime.TryCompleteShutdown(abi.Shutdown))
         {
-            return;
-        }
-
-        lock (lifetimeSync)
-        {
-            shutdownDone = true;
+            lock (lifetimeSync)
+            {
+                shutdownDone = true;
+            }
         }
     }
 
@@ -422,73 +432,20 @@ internal sealed partial class MsalRuntimeM365TokenBroker : IM365TokenBroker, IDi
             processLifetime.LeaveOperation();
         }
 
-        TryCompleteShutdown();
+        // The last operation in the process can finish a shutdown a disposed peer deferred,
+        // even when this broker is still open and never registered as a live native user.
+        if (processLifetime.TryCompleteShutdown(abi.Shutdown))
+        {
+            lock (lifetimeSync)
+            {
+                if (admissionClosed)
+                {
+                    shutdownDone = true;
+                }
+            }
+        }
+
         afterAdmissionRelease?.Invoke();
-    }
-
-    private async ValueTask<M365BrokerResult<MsalRuntimeModule>> EnsureStartedAsync(CancellationToken cancellationToken)
-    {
-        M365BrokerResult<MsalRuntimeModule> prepared;
-        try
-        {
-            prepared = await provisioner.AcquireModuleAsync(cancellationToken);
-        }
-        catch (ObjectDisposedException)
-        {
-            return M365BrokerResults.Fail<MsalRuntimeModule>(
-                M365FailureClass.Unavailable, "MSALRuntime broker disposed");
-        }
-
-        if (prepared.Failure is { } failure)
-        {
-            return M365BrokerResults.Fail<MsalRuntimeModule>(failure);
-        }
-
-        lock (lifetimeSync)
-        {
-            if (disposed != 0)
-            {
-                return M365BrokerResults.Fail<MsalRuntimeModule>(M365FailureClass.Unavailable, "MSALRuntime broker disposed");
-            }
-
-            if (startupFailure is { } failed)
-            {
-                return M365BrokerResults.Fail<MsalRuntimeModule>(M365FailureClass.Unavailable, failed);
-            }
-
-            if (!started)
-            {
-                string? missing = MsalRuntimeSelfCheck.Check(abi, prepared.Value!.Handle);
-                if (missing is not null)
-                {
-                    startupFailure = "MSALRuntime self-check failed: missing export " + missing;
-                    return M365BrokerResults.Fail<MsalRuntimeModule>(
-                        M365FailureClass.Unavailable, startupFailure);
-                }
-
-                nint startupError = processLifetime.EnsureStarted(() =>
-                {
-                    nint error = abi.Startup();
-                    if (error == 0)
-                    {
-                        abi.SetIsPiiEnabled(0);
-                    }
-
-                    return error;
-                });
-                if (startupError != 0)
-                {
-                    M365BrokerFailure decoded = ReadError(startupError);
-                    startupFailure = "MSALRuntime Startup failed (status " + decoded.Code + ")";
-                    return M365BrokerResults.Fail<MsalRuntimeModule>(
-                        M365FailureClass.Unavailable, startupFailure, decoded.Code);
-                }
-
-                started = true;
-            }
-
-            return M365BrokerResults.Success(prepared.Value!);
-        }
     }
 
     private async ValueTask<M365BrokerResult<M365BrokerToken>> ExecuteTokenAsync(

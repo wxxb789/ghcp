@@ -63,15 +63,67 @@ public sealed class MsalRuntimeProvisionerPublishTests
 
     private static MsalRuntimeProvisioner NewProvisioner(
         string appDirectory,
-        Func<string, nint, AuthenticodeVerifier.RevocationMode, bool, AuthenticodeVerifier.Outcome> verifier) =>
+        Func<string, nint, AuthenticodeVerifier.RevocationMode, bool, AuthenticodeVerifier.Outcome> verifier,
+        LoaderTestAbi? abi = null) =>
         new(
             appDirectory,
             () => throw new InvalidOperationException("no client expected"),
             TimeProvider.System,
-            new LoaderTestAbi { FakeLoadLibrary = true },
+            abi ?? new LoaderTestAbi { FakeLoadLibrary = true },
             pin: MsalRuntimePins.X64,
             revocation: AuthenticodeVerifier.RevocationMode.None,
             verifier: verifier);
+
+    [Test, RunOn(OS.Windows), NotInParallel, Timeout(10_000)]
+    public async Task CancelledCachedLoadReleasesHeldDirectoryHandles(CancellationToken ct)
+    {
+        await WithProcessPath(null, async appDirectory =>
+        {
+            _ = MsalRuntimeTestSupport.InstallPinnedImage(appDirectory);
+            using var entered = new ManualResetEventSlim();
+            using var release = new ManualResetEventSlim();
+            var abi = new LoaderTestAbi { FakeLoadLibrary = true };
+            using MsalRuntimeProvisioner provisioner = NewProvisioner(appDirectory, (path, _, _, load) =>
+            {
+                if (load && Path.GetFileName(path) == "msalruntime.dll")
+                {
+                    entered.Set();
+                    release.Wait(ct);
+                }
+
+                return new AuthenticodeVerifier.Outcome(true, false, null);
+            }, abi);
+            using var cancellation = new CancellationTokenSource();
+            Task<M365BrokerResult<M365BackendInstallState>> install =
+                provisioner.InstallAsync(null, cancellation.Token).AsTask();
+            await Task.Run(() => entered.Wait(ct), ct);
+            await cancellation.CancelAsync();
+            await Assert.That(async () => await install.WaitAsync(TimeSpan.FromSeconds(1), ct))
+                .Throws<OperationCanceledException>();
+            try
+            {
+                release.Set();
+                await WaitForInstallsAsync(provisioner, ct);
+                await Assert.That(provisioner.GetInstallState().Kind).IsNotEqualTo(M365InstallKind.Installed);
+                string native = Path.Combine(appDirectory, "native");
+                Directory.Delete(native, recursive: true);
+                await Assert.That(Directory.Exists(native)).IsFalse();
+            }
+            finally
+            {
+                release.Set();
+            }
+        });
+    }
+
+    private static async Task WaitForInstallsAsync(MsalRuntimeProvisioner provisioner, CancellationToken ct)
+    {
+        while (provisioner.ActiveInstalls != 0)
+        {
+            ct.ThrowIfCancellationRequested();
+            await Task.Yield();
+        }
+    }
 
     private static async Task WithProcessPath(string? value, Func<string, Task> body)
     {

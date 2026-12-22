@@ -129,8 +129,22 @@ internal sealed class MsalRuntimeLoader : IDisposable
         }
 
         verifiedPath = fullPath;
-        opened.TransferDirectories(heldHandles);
-        return new MsalRuntimeModule(module, fullPath, version);
+        return new MsalRuntimeModule(
+            module, fullPath, version, new MsalRuntimeModuleHandles(abi, opened.TakeDirectories()));
+    }
+
+    /// <summary>Transfers an accepted module's directory handles into this loader for its remaining lifetime.</summary>
+    internal void Adopt(MsalRuntimeModule module)
+    {
+        if (module.Handles is not { } handles)
+        {
+            return;
+        }
+
+        lock (sync)
+        {
+            handles.TransferTo(heldHandles);
+        }
     }
 
     /// <summary>Publishes the process-wide resolver path only once a provisioner accepts the loaded module.</summary>
@@ -541,10 +555,11 @@ internal sealed class MsalRuntimeLoader : IDisposable
             }
         }
 
-        internal void TransferDirectories(List<nint> target)
+        internal nint[] TakeDirectories()
         {
-            target.AddRange(directories);
+            nint[] taken = [.. directories];
             directories.Clear();
+            return taken;
         }
 
         public void Dispose()

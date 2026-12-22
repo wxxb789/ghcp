@@ -1,4 +1,5 @@
 using System.Runtime.Versioning;
+using Ghcp.Features.M365BrokerCredential;
 using Ghcp.Platform;
 using Ghcp.Platform.Windows;
 using Microsoft.Extensions.Time.Testing;
@@ -75,7 +76,7 @@ public sealed class MsalRuntimeBrokerLifetimeTests
     }
 
     [Test, Timeout(10_000)]
-    public async Task UnstartedBrokerProbeFailureCompletesShutdownDeferredByDisposedStartedBroker(CancellationToken ct)
+    public async Task OpenBrokerProbeFailureCompletesShutdownDeferredByDisposedStartedPeer(CancellationToken ct)
     {
         var abi = new FakeMsalRuntimeAbi();
         var clock = new FakeTimeProvider();
@@ -86,13 +87,17 @@ public sealed class MsalRuntimeBrokerLifetimeTests
         var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var probe = new TaskCompletionSource<M365BrokerResult<MsalRuntimeModule>>(
             TaskCreationOptions.RunContinuationsAsynchronously);
-        var provisionerB = new FakeMsalRuntimeProvisioner
+        var provisionerB = new FakeMsalRuntimeProvisioner();
+        int acquires = 0;
+        provisionerB.Acquire = token =>
         {
-            Acquire = token =>
+            if (Interlocked.Increment(ref acquires) == 1)
             {
                 entered.TrySetResult();
                 return new ValueTask<M365BrokerResult<MsalRuntimeModule>>(probe.Task.WaitAsync(token));
-            },
+            }
+
+            return ValueTask.FromResult(provisionerB.ModuleResult);
         };
         using var brokerB = NewBroker(abi, provisionerB, clock);
         Task<M365BackendAvailability> probing = brokerB.GetAvailabilityAsync(ct).AsTask();
@@ -100,12 +105,57 @@ public sealed class MsalRuntimeBrokerLifetimeTests
 
         brokerA.Dispose();
         await Assert.That(abi.ShutdownCalls).IsEqualTo(0);
-        brokerB.Dispose();
-        await Assert.That(abi.ShutdownCalls).IsEqualTo(0);
 
         probe.SetResult(M365BrokerResults.Fail<MsalRuntimeModule>(M365FailureClass.Unavailable, "probe failed"));
         await Assert.That((await probing.WaitAsync(ct)).Kind).IsEqualTo(M365AvailabilityKind.Unavailable);
         await Assert.That(abi.ShutdownCalls).IsEqualTo(1);
+        await Assert.That(provisionerB.Disposed).IsFalse();
+        await Assert.That((await brokerB.GetAvailabilityAsync(ct)).Kind).IsEqualTo(M365AvailabilityKind.Ready);
+        await Assert.That(abi.StartupCalls).IsEqualTo(2);
+        abi.AssertNoCallbackViolations();
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task StalledStartupTimesOutAndDisposeReturnsWithoutWaitingForIt(CancellationToken ct)
+    {
+        var abi = new FakeMsalRuntimeAbi();
+        var clock = new TimerObservingClock();
+        using var entered = new ManualResetEventSlim();
+        using var release = new ManualResetEventSlim();
+        abi.StartupEntered = entered.Set;
+        abi.StartupRelease = () => release.Wait(ct);
+        var provisioner = new FakeMsalRuntimeProvisioner();
+        var admissionReleased = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        MsalRuntimeM365TokenBroker broker = new(
+            abi, provisioner, clock, Call, SignIn, false, () => admissionReleased.TrySetResult());
+        try
+        {
+            TimeSpan deadline = TimeSpan.FromSeconds(5);
+            long sequence = clock.TimerSequence;
+            ValueTask<M365BrokerResult<IReadOnlyList<M365BrokerAccount>>> operation = M365BrokerDeadline.RunAsync(
+                broker.ListAccountsAsync, deadline, clock, ct);
+            await Task.Run(() => entered.Wait(ct), ct);
+            await clock.WaitForTimerAsync(deadline, sequence).WaitAsync(ct);
+            clock.Advance(deadline);
+
+            M365BrokerResult<IReadOnlyList<M365BrokerAccount>> result = await operation;
+            await Assert.That(result.Failure?.Class).IsEqualTo(M365FailureClass.Timeout);
+
+            Task dispose = Task.Run(broker.Dispose, ct);
+            await dispose.WaitAsync(TimeSpan.FromSeconds(1), ct);
+            await Assert.That(abi.ShutdownCalls).IsEqualTo(0);
+
+            release.Set();
+            await admissionReleased.Task.WaitAsync(ct);
+            await Assert.That(abi.StartupCalls).IsEqualTo(1);
+            await Assert.That(abi.ShutdownCalls).IsEqualTo(1);
+        }
+        finally
+        {
+            release.Set();
+            broker.Dispose();
+        }
+
         abi.AssertNoCallbackViolations();
     }
 

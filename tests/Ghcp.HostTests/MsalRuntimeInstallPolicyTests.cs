@@ -249,7 +249,8 @@ public sealed class MsalRuntimeInstallPolicyTests
             release.Set();
         }
 
-        await WaitUntilAsync(() => provisioner.GetInstallState().Kind == M365InstallKind.Failed, ct);
+        await WaitUntilAsync(() => provisioner.ActiveInstalls == 0, ct);
+        await Assert.That(provisioner.GetInstallState().Kind).IsEqualTo(M365InstallKind.NotInstalled);
         await Assert.That(File.Exists(provisioner.FinalPath)).IsFalse();
         string? finalDirectory = Path.GetDirectoryName(provisioner.FinalPath);
         if (Directory.Exists(finalDirectory))
@@ -258,7 +259,7 @@ public sealed class MsalRuntimeInstallPolicyTests
         }
     }
 
-    [Test, RunOn(OS.Windows), Timeout(20_000)]
+    [Test, RunOn(OS.Windows), Timeout(10_000)]
     public async Task RetryAfterLastWaiterCancellationStartsFreshFlightAndSucceeds(CancellationToken ct)
     {
         await using var fixture = new InstallFixture();
@@ -294,6 +295,7 @@ public sealed class MsalRuntimeInstallPolicyTests
         finally
         {
             release.Set();
+            await WaitUntilAsync(() => provisioner.ActiveInstalls == 0, ct);
         }
     }
 
@@ -327,9 +329,90 @@ public sealed class MsalRuntimeInstallPolicyTests
             .Throws<OperationCanceledException>();
         release.Set();
 
-        await WaitUntilAsync(() => provisioner.GetInstallState().Kind != M365InstallKind.Installing, ct);
-        await Assert.That(provisioner.GetInstallState().Kind).IsNotEqualTo(M365InstallKind.Installed);
+        await WaitUntilAsync(() => provisioner.ActiveInstalls == 0, ct);
+        await Assert.That(provisioner.GetInstallState().Kind).IsEqualTo(M365InstallKind.NotInstalled);
         await Assert.That(File.Exists(provisioner.FinalPath)).IsTrue();
+    }
+
+    [Test, RunOn(OS.Windows), Timeout(10_000)]
+    public async Task CancelledNewDownloadFlightDoesNotPublishLoadedModule(CancellationToken ct)
+    {
+        await using var fixture = new InstallFixture();
+        await fixture.StartAsync(ct);
+        using var entered = new ManualResetEventSlim();
+        using var release = new ManualResetEventSlim();
+        using MsalRuntimeProvisioner provisioner = fixture.Create(
+            (_, _, _, _) => new AuthenticodeVerifier.Outcome(true, false, null),
+            (path, _) =>
+            {
+                entered.Set();
+                release.Wait(ct);
+                return new MsalRuntimeModule(0x9001, path, MsalRuntimePins.Version);
+            });
+        using var cancellation = new CancellationTokenSource();
+        Task<M365BrokerResult<M365BackendInstallState>> install =
+            provisioner.InstallAsync(null, cancellation.Token).AsTask();
+        await Task.Run(() => entered.Wait(ct), ct);
+        await cancellation.CancelAsync();
+        await Assert.That(async () => await install.WaitAsync(TimeSpan.FromSeconds(1), ct))
+            .Throws<OperationCanceledException>();
+        try
+        {
+            release.Set();
+            await WaitUntilAsync(() => provisioner.ActiveInstalls == 0, ct);
+            await Assert.That(provisioner.GetInstallState().Kind).IsEqualTo(M365InstallKind.NotInstalled);
+            await Assert.That(File.Exists(provisioner.FinalPath)).IsTrue();
+        }
+        finally
+        {
+            release.Set();
+        }
+    }
+
+    [Test, RunOn(OS.Windows), Timeout(10_000)]
+    public async Task DetachedCancelledFlightDoesNotOverwriteNewerFlightFailure(CancellationToken ct)
+    {
+        await using var fixture = new InstallFixture();
+        await fixture.StartAsync(ct);
+        using var entered = new ManualResetEventSlim();
+        using var release = new ManualResetEventSlim();
+        int notices = 0;
+        using MsalRuntimeProvisioner provisioner = fixture.Create((_, _, _, _) =>
+            throw new InvalidOperationException("newer flight failure"));
+        using var cancellation = new CancellationTokenSource();
+        Task<M365BrokerResult<M365BackendInstallState>> first = provisioner.InstallAsync(
+            _ =>
+            {
+                if (Interlocked.Increment(ref notices) == 1)
+                {
+                    entered.Set();
+                    release.Wait(ct);
+                }
+            },
+            cancellation.Token).AsTask();
+        await Task.Run(() => entered.Wait(ct), ct);
+        await cancellation.CancelAsync();
+        await Assert.That(async () => await first.WaitAsync(TimeSpan.FromSeconds(1), ct))
+            .Throws<OperationCanceledException>();
+
+        try
+        {
+            await Assert.That(provisioner.GetInstallState().Kind).IsEqualTo(M365InstallKind.NotInstalled);
+            M365BrokerResult<M365BackendInstallState> second =
+                await provisioner.InstallAsync(null, ct).AsTask().WaitAsync(ct);
+            await Assert.That(second.Failure?.Cause).IsEqualTo("newer flight failure");
+            await WaitUntilAsync(() => provisioner.GetInstallState().Kind == M365InstallKind.Failed, ct);
+
+            release.Set();
+            await WaitUntilAsync(() => provisioner.ActiveInstalls == 0, ct);
+            M365BackendInstallState settled = provisioner.GetInstallState();
+            await Assert.That((settled.Kind, settled.Cause))
+                .IsEqualTo((M365InstallKind.Failed, (string?)"newer flight failure"));
+        }
+        finally
+        {
+            release.Set();
+        }
     }
 
     [Test, RunOn(OS.Windows), Timeout(10_000)]

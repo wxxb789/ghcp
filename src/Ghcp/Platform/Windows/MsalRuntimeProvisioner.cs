@@ -27,11 +27,22 @@ internal sealed partial class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
     private MsalRuntimeModule? module;
     private string? lastFailure;
     private long lastFailureTimestamp;
-    private int installs;
+    private int drainingInstalls;
     private volatile bool disposed;
     private int lifetimeDisposed;
     private int activeLoads;
     private InstallFlight? installFlight;
+
+    internal int ActiveInstalls
+    {
+        get
+        {
+            lock (sync)
+            {
+                return drainingInstalls;
+            }
+        }
+    }
 
     internal MsalRuntimeProvisioner(
         string appDirectory,
@@ -83,7 +94,7 @@ internal sealed partial class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
                     M365InstallKind.Installed, loaded.Path, loaded.Version, Verified: true);
             }
 
-            if (installs > 0)
+            if (installFlight is not null)
             {
                 return new M365BackendInstallState(M365InstallKind.Installing);
             }
@@ -107,7 +118,7 @@ internal sealed partial class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
                 return M365BrokerResults.Success(loaded);
             }
 
-            if (installs > 0)
+            if (installFlight is not null)
             {
                 return M365BrokerResults.Fail<MsalRuntimeModule>(M365FailureClass.Installable, "installation in progress");
             }
@@ -128,7 +139,7 @@ internal sealed partial class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
         {
             VerifyExisting(finalPath, removeRejected: true);
             MsalRuntimeModule loaded = Load(finalPath, removeRejected: true);
-            if (!TryPublishModule(loaded))
+            if (!PublishLoadedModule(loaded, ownerFlight: null))
             {
                 ReleaseModule(loaded);
                 return M365BrokerResults.Fail<MsalRuntimeModule>(
@@ -157,15 +168,16 @@ internal sealed partial class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
                     new M365BackendInstallState(M365InstallKind.Installed, loaded.Path, loaded.Version, Verified: true)));
             }
 
-            if (installFlight is { } existing && !existing.Task.IsCompleted)
+            if (installFlight is { } existing && !existing.Completion.IsCompleted)
             {
                 flight = existing;
             }
             else
             {
                 var cancellation = CancellationTokenSource.CreateLinkedTokenSource(lifetime.Token);
-                installs++;
-                flight = new InstallFlight(Task.Run(() => InstallCoreAsync(notice, cancellation.Token)), cancellation);
+                drainingInstalls++;
+                flight = new InstallFlight(cancellation);
+                flight.Start(() => InstallCoreAsync(notice, flight, cancellation.Token));
                 installFlight = flight;
                 AttachFlightCleanup(flight);
             }
@@ -178,7 +190,7 @@ internal sealed partial class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
 
     private void AttachFlightCleanup(InstallFlight flight)
     {
-        _ = flight.Task.ContinueWith(
+        _ = flight.Completion.ContinueWith(
             static (_, state) =>
             {
                 var (provisioner, completed) = ((MsalRuntimeProvisioner, InstallFlight))state!;
@@ -204,7 +216,7 @@ internal sealed partial class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
         bool cancelled = false;
         try
         {
-            return await flight.Task.WaitAsync(cancellationToken);
+            return await flight.Completion.WaitAsync(cancellationToken);
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
@@ -236,7 +248,7 @@ internal sealed partial class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
     }
 
     private async Task<M365BrokerResult<M365BackendInstallState>> InstallCoreAsync(
-        Action<string>? notice, CancellationToken cancellationToken)
+        Action<string>? notice, InstallFlight flight, CancellationToken cancellationToken)
     {
         CancellationToken token = cancellationToken;
         try
@@ -248,7 +260,7 @@ internal sealed partial class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
                 string? cause = EnsureDirectories();
                 if (cause is not null)
                 {
-                    SetFailure(cause);
+                    SetFailureForFlight(flight, cause);
                     return M365BrokerResults.Fail<M365BackendInstallState>(M365FailureClass.Unavailable, cause);
                 }
 
@@ -266,11 +278,10 @@ internal sealed partial class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
                             throw new OperationCanceledException(token);
                         }
 
-                        if (!TryPublishModule(existing))
+                        if (!PublishLoadedModule(existing, flight))
                         {
                             ReleaseModule(existing);
-                            return M365BrokerResults.Fail<M365BackendInstallState>(
-                                M365FailureClass.Unavailable, "MSALRuntime provisioner disposed");
+                            return PublishRejected();
                         }
 
                         return M365BrokerResults.Success<M365BackendInstallState>(
@@ -280,7 +291,7 @@ internal sealed partial class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
                     {
                         if (ex is not MsalRuntimeImageRejectedException rejected)
                         {
-                            SetFailure(ex.Message);
+                            SetFailureForFlight(flight, ex.Message);
                             return M365BrokerResults.Fail<M365BackendInstallState>(
                                 M365FailureClass.Unavailable, ex.Message);
                         }
@@ -288,7 +299,7 @@ internal sealed partial class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
                         if (!rejected.Removed)
                         {
                             string locked = $"corrupt native file cannot be removed: {finalPath}";
-                            SetFailure(locked);
+                            SetFailureForFlight(flight, locked);
                             return M365BrokerResults.Fail<M365BackendInstallState>(M365FailureClass.Unavailable, locked);
                         }
                     }
@@ -358,11 +369,10 @@ internal sealed partial class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
                     }
 
                     MsalRuntimeModule loaded = Load(finalPath);
-                    if (!TryPublishModule(loaded))
+                    if (!PublishLoadedModule(loaded, flight))
                     {
                         ReleaseModule(loaded);
-                        return M365BrokerResults.Fail<M365BackendInstallState>(
-                            M365FailureClass.Unavailable, "MSALRuntime provisioner disposed");
+                        return PublishRejected();
                     }
 
                     return M365BrokerResults.Success<M365BackendInstallState>(
@@ -377,21 +387,28 @@ internal sealed partial class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
             catch (OperationCanceledException) when (token.IsCancellationRequested)
             {
                 string cancelled = disposed ? "MSALRuntime provisioner disposed" : "download cancelled";
-                SetFailure(cancelled);
+                SetFailureForFlight(flight, cancelled);
                 return M365BrokerResults.Fail<M365BackendInstallState>(M365FailureClass.Unavailable, cancelled);
             }
             catch (Exception ex)
             {
                 string failure = ex.Message;
-                SetFailure(failure);
+                SetFailureForFlight(flight, failure);
                 return M365BrokerResults.Fail<M365BackendInstallState>(M365FailureClass.Unavailable, failure);
             }
         }
         finally
         {
+            bool releaseLifetime = false;
             lock (sync)
             {
-                installs--;
+                drainingInstalls--;
+                releaseLifetime = disposed && drainingInstalls == 0;
+            }
+
+            if (releaseLifetime)
+            {
+                DisposeLifetime();
             }
         }
     }
@@ -486,7 +503,7 @@ internal sealed partial class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
         release?.Dispose();
     }
 
-    private bool TryPublishModule(MsalRuntimeModule loaded)
+    private bool PublishLoadedModule(MsalRuntimeModule loaded, InstallFlight? ownerFlight)
     {
         lock (sync)
         {
@@ -495,10 +512,18 @@ internal sealed partial class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
                 return false;
             }
 
+            // A detached or cancelled flight must never publish over the current install state.
+            if (ownerFlight is not null
+                && (!ReferenceEquals(installFlight, ownerFlight) || ownerFlight.IsCancellationRequested))
+            {
+                return false;
+            }
+
             module = loaded;
             lastFailure = null;
             if (loaderFactory is null)
             {
+                ownedLoader?.Adopt(loaded);
                 MsalRuntimeLoader.PublishProcessVerifiedPath(loaded.Path);
             }
 
@@ -506,8 +531,21 @@ internal sealed partial class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
         }
     }
 
+    private M365BrokerResult<M365BackendInstallState> PublishRejected()
+    {
+        lock (sync)
+        {
+            return disposed
+                ? M365BrokerResults.Fail<M365BackendInstallState>(
+                    M365FailureClass.Unavailable, "MSALRuntime provisioner disposed")
+                : M365BrokerResults.Fail<M365BackendInstallState>(
+                    M365FailureClass.Cancelled, "installation cancelled");
+        }
+    }
+
     private void ReleaseModule(MsalRuntimeModule loaded)
     {
+        loaded.Handles?.Dispose();
         if (loaderFactory is null && loaded.Handle != 0)
         {
             _ = abi.FreeLibrary(loaded.Handle);
@@ -595,9 +633,25 @@ internal sealed partial class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
         }
     }
 
+    private void SetFailureForFlight(InstallFlight flight, string cause)
+    {
+        lock (sync)
+        {
+            // A detached cancelled flight drains in the background and must never mask or
+            // overwrite the failure and backoff state of a newer flight.
+            if (!ReferenceEquals(installFlight, flight))
+            {
+                return;
+            }
+
+            lastFailure = cause;
+            lastFailureTimestamp = time.GetTimestamp();
+        }
+    }
+
     public void Dispose()
     {
-        Task<M365BrokerResult<M365BackendInstallState>>? flight;
+        bool draining;
         MsalRuntimeLoader? loader = null;
         lock (sync)
         {
@@ -607,39 +661,37 @@ internal sealed partial class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
             }
 
             disposed = true;
-            flight = installFlight?.Task;
+            draining = drainingInstalls > 0;
             if (activeLoads == 0)
             {
                 loader = ownedLoader;
                 ownedLoader = null;
             }
+
+            // Cancel under the gate: a draining flight that reaches zero disposes the linked
+            // source, so cancelling after the gate could observe it already disposed.
+            lifetime.Cancel();
         }
 
         loader?.Dispose();
-        lifetime.Cancel();
-        if (flight is null || flight.IsCompleted)
+        if (!draining)
         {
             DisposeLifetime();
         }
-        else
-        {
-            _ = flight.ContinueWith(
-                static (_, state) => ((MsalRuntimeProvisioner)state!).DisposeLifetime(),
-                this,
-                CancellationToken.None,
-                TaskContinuationOptions.ExecuteSynchronously,
-                TaskScheduler.Default);
-        }
     }
 
-    private sealed class InstallFlight(
-        Task<M365BrokerResult<M365BackendInstallState>> task, CancellationTokenSource cancellation)
+    private sealed class InstallFlight(CancellationTokenSource cancellation)
     {
-        internal Task<M365BrokerResult<M365BackendInstallState>> Task { get; } = task;
+        internal Task<M365BrokerResult<M365BackendInstallState>> Completion { get; private set; } = null!;
 
         internal CancellationTokenSource Cancellation { get; } = cancellation;
 
         internal int Waiters;
+
+        internal bool IsCancellationRequested => Cancellation.IsCancellationRequested;
+
+        internal void Start(Func<Task<M365BrokerResult<M365BackendInstallState>>> operation) =>
+            Completion = Task.Run(operation);
 
         internal void Cancel()
         {

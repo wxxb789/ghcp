@@ -43,7 +43,7 @@ public sealed class MsalRuntimeAbiTests
                 await Assert.That(probe.CodeError).IsEqualTo(0);
                 await Assert.That(probe.Code).IsEqualTo(0);
                 await Assert.That(probe.TagError).IsEqualTo(0);
-                await Assert.That(probe.Tag).IsNotEqualTo(0);
+                await Assert.That(probe.Tag).IsEqualTo(0x2039C1CB);
                 await Assert.That(probe.ContextProbeNonZero).IsTrue();
                 await Assert.That(probe.ContextSize).IsGreaterThan(0);
                 await Assert.That(probe.ContextError).IsEqualTo(0);

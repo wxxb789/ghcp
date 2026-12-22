@@ -128,6 +128,8 @@ internal sealed partial class FakeMsalRuntimeAbi : MsalRuntimeAbi
     internal Action? CancelEntered { get; set; }
     internal Action? CancelRelease { get; set; }
     internal Action? PendingAdded { get; set; }
+    internal Action? StartupEntered { get; set; }
+    internal Action? StartupRelease { get; set; }
     internal HashSet<string> MissingExports { get; } = new(StringComparer.Ordinal);
     internal int? ReleaseAsyncHandleErrorStatus { get; set; }
     internal int? ReleaseAuthResultErrorStatus { get; set; }
@@ -450,6 +452,8 @@ internal sealed partial class FakeMsalRuntimeAbi : MsalRuntimeAbi
 
     internal override nint Startup()
     {
+        StartupEntered?.Invoke();
+        StartupRelease?.Invoke();
         RecordCall("startup");
         Interlocked.Increment(ref startupCalls);
         return StartupErrorStatus is int status ? NewError(status, 0, 0, Context) : 0;

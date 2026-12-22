@@ -513,7 +513,8 @@ public sealed class MsalRuntimeProvisionerTests
             await cancelRequested.Task.WaitAsync(ct);
             await cancellation.CancelAsync();
             await Assert.That(async () => await cancelTask.WaitAsync(ct)).Throws<OperationCanceledException>();
-            await WaitUntilAsync(() => cancelled.GetInstallState().Kind == M365InstallKind.Failed, ct);
+            await WaitUntilAsync(() => cancelled.ActiveInstalls == 0, ct);
+            await Assert.That(cancelled.GetInstallState().Kind).IsEqualTo(M365InstallKind.NotInstalled);
             await Assert.That(File.Exists(cancelled.FinalPath)).IsFalse();
             if (Directory.Exists(Path.GetDirectoryName(cancelled.FinalPath)))
             {
