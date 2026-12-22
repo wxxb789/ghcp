@@ -1,5 +1,4 @@
 using System.Collections.Concurrent;
-using System.Diagnostics;
 using System.Net.Http.Headers;
 
 namespace Ghcp.LoadClient;
@@ -10,7 +9,7 @@ public static class LoadClientRun
     // turns every bench sample into a 401 the moment the mock side changes.
     private const string CopilotIntegrationId = "vscode-chat";
 
-    private static readonly double TicksToMicroseconds = 1_000_000.0 / Stopwatch.Frequency;
+    private static readonly double TicksToMicroseconds = 1_000_000.0 / TimeProvider.System.TimestampFrequency;
 
     public static async Task<LoadClientResult> ExecuteAsync(
         LoadClientOptions options,
@@ -45,7 +44,7 @@ public static class LoadClientRun
 
         var samples = new ConcurrentQueue<long>();
         var counters = new PhaseCounters();
-        long started = Stopwatch.GetTimestamp();
+        long started = TimeProvider.System.GetTimestamp();
         await RunPhaseAsync(
             client,
             url,
@@ -56,7 +55,7 @@ public static class LoadClientRun
             samples,
             cancellationToken,
             counters);
-        double elapsedMs = (Stopwatch.GetTimestamp() - started) * TicksToMicroseconds / 1000.0;
+        double elapsedMs = (TimeProvider.System.GetTimestamp() - started) * TicksToMicroseconds / 1000.0;
         long[] measured = samples.ToArray();
 
         return Summarize(options, measured, counters.Errors, counters.ErrorSample, elapsedMs);
@@ -93,7 +92,7 @@ public static class LoadClientRun
                         break;
                     }
 
-                    long started = Stopwatch.GetTimestamp();
+                    long started = TimeProvider.System.GetTimestamp();
 
                     try
                     {
@@ -122,7 +121,7 @@ public static class LoadClientRun
                             continue;
                         }
 
-                        samples?.Enqueue(Stopwatch.GetTimestamp() - started);
+                        samples?.Enqueue(TimeProvider.System.GetTimestamp() - started);
                     }
                     catch (Exception ex) when (ex is HttpRequestException or IOException)
                     {

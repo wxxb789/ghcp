@@ -5,6 +5,14 @@ namespace Ghcp.Features.Responses;
 
 public sealed class ResponsesHandler(GenerativePipelineRunner runner)
 {
-    public Task HandleAsync(HttpContext context) =>
-        runner.ExecuteAsync(context, ClientProtocol.OpenAiResponses, context.RequestAborted);
+    public async Task HandleAsync(HttpContext context)
+    {
+        try
+        {
+            await runner.ExecuteAsync(context, ClientProtocol.OpenAiResponses, context.RequestAborted);
+        }
+        catch (OperationCanceledException) when (context.RequestAborted.IsCancellationRequested)
+        {
+        }
+    }
 }

@@ -337,7 +337,7 @@ public static partial class MockEndpointMap
 
         if (options.TtfbMs > 0)
         {
-            await Task.Delay(options.TtfbMs, context.RequestAborted);
+            await Task.Delay(TimeSpan.FromMilliseconds(options.TtfbMs), TimeProvider.System, context.RequestAborted);
         }
 
         if (IsStreaming(requestBody, readChatModel: true, out bool s5Model))
@@ -416,7 +416,7 @@ public static partial class MockEndpointMap
 
         if (options.TtfbMs > 0)
         {
-            await Task.Delay(options.TtfbMs, context.RequestAborted);
+            await Task.Delay(TimeSpan.FromMilliseconds(options.TtfbMs), TimeProvider.System, context.RequestAborted);
         }
 
         if (IsStreaming(requestBody))
@@ -626,7 +626,7 @@ public static partial class MockEndpointMap
             }
             else if (options.InterEventMs > 0 && start < response.Length)
             {
-                await Task.Delay(options.InterEventMs, context.RequestAborted);
+                await Task.Delay(TimeSpan.FromMilliseconds(options.InterEventMs), TimeProvider.System, context.RequestAborted);
             }
         }
     }

@@ -29,7 +29,7 @@ public sealed class PostSealStartCanaryTests
             () =>
             {
                 using var client = new TcpClient();
-                using var cancellation = new CancellationTokenSource(Bound);
+                using var cancellation = new CancellationTokenSource(Bound, TimeProvider.System);
 
                 try
                 {

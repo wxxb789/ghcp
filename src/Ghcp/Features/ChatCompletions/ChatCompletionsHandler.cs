@@ -5,6 +5,14 @@ namespace Ghcp.Features.ChatCompletions;
 
 public sealed class ChatCompletionsHandler(GenerativePipelineRunner runner)
 {
-    public Task HandleAsync(HttpContext context) =>
-        runner.ExecuteAsync(context, ClientProtocol.OpenAiChat, context.RequestAborted);
+    public async Task HandleAsync(HttpContext context)
+    {
+        try
+        {
+            await runner.ExecuteAsync(context, ClientProtocol.OpenAiChat, context.RequestAborted);
+        }
+        catch (OperationCanceledException) when (context.RequestAborted.IsCancellationRequested)
+        {
+        }
+    }
 }

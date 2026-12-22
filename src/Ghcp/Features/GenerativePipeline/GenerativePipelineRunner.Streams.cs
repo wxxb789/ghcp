@@ -162,7 +162,7 @@ public sealed partial class GenerativePipelineRunner
 
                 encoder.Write(item);
             },
-            ct => output.FlushAsync(ct),
+            _ => SseOutput.FlushAsync(output, clientAbort, token),
             token,
             effects.Add);
         if (!emitted)

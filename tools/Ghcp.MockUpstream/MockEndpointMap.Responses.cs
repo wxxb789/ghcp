@@ -50,7 +50,7 @@ public static partial class MockEndpointMap
 
         if (options.TtfbMs > 0)
         {
-            await Task.Delay(options.TtfbMs, context.RequestAborted);
+            await Task.Delay(TimeSpan.FromMilliseconds(options.TtfbMs), TimeProvider.System, context.RequestAborted);
         }
 
         if (IsStreaming(requestBody))

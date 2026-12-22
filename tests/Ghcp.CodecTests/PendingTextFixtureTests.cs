@@ -5,13 +5,15 @@ namespace Ghcp.CodecTests;
 
 public sealed class PendingTextFixtureTests
 {
+    private static readonly byte[] ObsoleteText = "until the Chat and Responses paths exist"u8.ToArray();
+
     [Test]
     [Timeout(10_000)]
     public async Task ObsoleteNonNativeMessageIsAbsentFromJsonFixtureLeaves(CancellationToken ct)
     {
         string tests = Path.Combine(RepoRoot(), "tests");
         List<string> offenders = [];
-        int parsed = 0;
+        int scanned = 0;
         foreach (string project in Directory.EnumerateDirectories(tests))
         {
             string fixtures = Path.Combine(project, "Fixtures");
@@ -22,11 +24,17 @@ public sealed class PendingTextFixtureTests
 
             foreach (string fixture in Directory.EnumerateFiles(fixtures, "*.json", SearchOption.AllDirectories))
             {
+                ct.ThrowIfCancellationRequested();
+                scanned++;
+                if (File.ReadAllBytes(fixture).AsSpan().IndexOf(ObsoleteText) < 0)
+                {
+                    continue;
+                }
+
                 try
                 {
                     using FileStream stream = File.OpenRead(fixture);
                     using JsonDocument document = JsonDocument.Parse(stream, new JsonDocumentOptions { MaxDepth = 1024 });
-                    parsed++;
                     if (ContainsObsoleteText(document.RootElement))
                     {
                         offenders.Add(Path.GetRelativePath(tests, fixture));
@@ -39,7 +47,7 @@ public sealed class PendingTextFixtureTests
             }
         }
 
-        await Assert.That(parsed).IsGreaterThan(0);
+        await Assert.That(scanned).IsGreaterThan(0);
         await Assert.That(offenders).IsEmpty().Because(string.Join(Environment.NewLine, offenders));
     }
 

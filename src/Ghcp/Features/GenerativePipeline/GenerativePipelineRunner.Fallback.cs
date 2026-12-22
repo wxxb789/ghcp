@@ -66,7 +66,7 @@ public sealed partial class GenerativePipelineRunner
             // plan changes; in particular the target's clamping starts from the client's max_tokens.
             var targetResolution = new ModelResolutionResult(request.Model, target.ResolvedModel, target.Model);
             GenerationPlan plan = Prepare(request, targetResolution, context, clientContext, lease);
-            ReadOnlyMemory<byte> body = Encode(request, plan, output);
+            ReadOnlyMemory<byte> body = Encode(request, plan, lease, output);
             recovery.RetryLimit = recovery.RetryCount;
             UpstreamExchange exchange = await DispatchAsync(
                 request,

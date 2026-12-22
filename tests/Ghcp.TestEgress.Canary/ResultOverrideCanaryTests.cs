@@ -26,7 +26,7 @@ public sealed class ResultOverrideCanaryTests
         }
 
         using (var client = new TcpClient())
-        using (var cancellation = new CancellationTokenSource(Bound))
+        using (var cancellation = new CancellationTokenSource(Bound, TimeProvider.System))
         {
             var failure = await ExpectedFailure
                 .Capture(() => client.ConnectAsync(IPAddress.Parse(Address), Port, cancellation.Token).AsTask())

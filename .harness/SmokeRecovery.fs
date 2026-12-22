@@ -12,13 +12,9 @@ module SmokeRecovery =
     let private messagesPath = "/v1/messages"
 
     let private captures (directory: string) (path: string) (select: JsonElement -> 'a) : 'a array =
-        [| for file in Directory.EnumerateFiles(directory, "requests-*.jsonl") do
-               for line in File.ReadLines file do
-                   use entry = JsonDocument.Parse line
-                   let request = entry.RootElement
-
-                   if request.GetProperty("path").GetString() = path then
-                       select request |]
+        capturedRequests directory
+        |> Array.filter (fun request -> request.GetProperty("path").GetString() = path)
+        |> Array.map select
 
     let private requireError (response: HttpResult) status (message: string) (errorType: string) =
         require (response.Status = status) (sprintf "expected status %d, got %d: %s" status response.Status (truncate response.Body))

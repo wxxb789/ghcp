@@ -86,6 +86,10 @@ public sealed partial class GenerativePipelineRunner
 
             return outcome;
         }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            throw;
+        }
         catch (Exception ex)
         {
             ProxyError? error = ProxyErrorMapping.Map(ex, cancellationToken.IsCancellationRequested);
@@ -153,7 +157,7 @@ public sealed partial class GenerativePipelineRunner
         var effects = new List<string>();
         UpstreamRecoveryRecord recovery = _dispatcher.CreateRecovery(source.ResolvedModel, effects);
         using var output = new JsonRewriteBuffer(Math.Max(256, request.Body.Length + 64));
-        ReadOnlyMemory<byte> body = Encode(request, plan, output);
+        ReadOnlyMemory<byte> body = Encode(request, plan, lease, output);
         UpstreamExchange exchange;
         OverloadFallback? fallback = null;
         HttpResponse response = context.Response;
@@ -274,7 +278,8 @@ public sealed partial class GenerativePipelineRunner
                     WithoutBom(body, chatFacts.HadBom),
                     chatFacts.StreamTrue,
                     ModelResolutionScope.Chat,
-                    protocol);
+                    protocol,
+                    chatFacts.HadBom);
             case ClientProtocol.AnthropicMessages:
                 AnthropicMessagesValidationResult messages = _guard is null
                     ? AnthropicMessagesRequestValidator.Validate(body, contentType, acceptToolReference: false)
@@ -292,7 +297,8 @@ public sealed partial class GenerativePipelineRunner
                     WithoutBom(body, messagesFacts.HadBom),
                     messagesFacts.StreamTrue,
                     ModelResolutionScope.Messages,
-                    protocol);
+                    protocol,
+                    messagesFacts.HadBom);
             case ClientProtocol.OpenAiResponses:
                 OpenAiResponsesValidationResult responses = _guard is null
                     ? OpenAiResponsesRequestValidator.Validate(body, contentType, _useFunctionApplyPatch)
@@ -310,7 +316,8 @@ public sealed partial class GenerativePipelineRunner
                     WithoutBom(body, responsesFacts.HadBom),
                     responsesFacts.StreamTrue,
                     ModelResolutionScope.Responses,
-                    protocol);
+                    protocol,
+                    responsesFacts.HadBom);
             default:
                 throw UnsupportedProtocol();
         }
@@ -421,13 +428,24 @@ public sealed partial class GenerativePipelineRunner
     private static ReadOnlyMemory<byte> Encode(
         GenerationRequest request,
         GenerationPlan plan,
-        JsonRewriteBuffer output) =>
-        plan.PreEncodedBody ?? JsonStreamRewriter.RewriteInto(
+        RequestBufferLease lease,
+        JsonRewriteBuffer output)
+    {
+        if (plan.PreEncodedBody is { } preEncoded)
+        {
+            return preEncoded;
+        }
+
+        JsonRewriteResult rewritten = JsonStreamRewriter.RewriteInto(
             request.Body,
             plan.Ops,
             request.Facts,
             headers: null,
-            output).Body;
+            output);
+        return rewritten.BodyChanged
+            ? rewritten.Body
+            : lease.TransportMemory(request.HadBom ? 3 : 0);
+    }
 
     private static bool RejectsImageOnlyModel(ClientProtocol protocol, ModelResolutionResult resolution) =>
         protocol != ClientProtocol.OpenAiResponses && ModelResolver.IsImageOnly(resolution.Model);
@@ -532,7 +550,8 @@ public sealed partial class GenerativePipelineRunner
         ReadOnlyMemory<byte> Body,
         bool Stream,
         ModelResolutionScope ResolutionScope,
-        ClientProtocol Protocol);
+        ClientProtocol Protocol,
+        bool HadBom);
 
     private readonly record struct GenerationPlan(
         IReadOnlyList<JsonRewriteOp> Ops,

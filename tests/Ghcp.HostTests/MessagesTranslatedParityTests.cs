@@ -191,11 +191,13 @@ public sealed class MessagesTranslatedParityTests
      Arguments("overloaded", 529, "overloaded_error", "Failed to create chat completions"),
      Arguments("timeout", 504, "timeout_error", "Upstream request timed out before a response was received."),
      Arguments("connection", 500, "error", "Connection refused (test)"), Timeout(10_000)]
-    public async Task StreamingRequestWithUpstreamErrorReturnsJsonAndDoesNotRetry(
+    public async Task StreamingRequestWithUpstreamErrorReturnsJsonAfterCapacityRetry(
         string failure, int status, string type, string message, CancellationToken ct)
     {
+        ObservingFakeTimeProvider clock = new(new DateTimeOffset(2026, 12, 19, 0, 0, 0, TimeSpan.Zero));
         int calls = 0;
-        await using TestApp app = await HostFixture.StartAsync(wrapPrimary: inner => new DelegateHttpHandler(async (request, token) =>
+        await using TestApp app = await HostFixture.StartAsync(timeProvider: clock, jitter: static () => 1,
+            wrapPrimary: inner => new DelegateHttpHandler(async (request, token) =>
         {
             if (request.RequestUri?.AbsolutePath == MockEndpointMap.ChatPath)
             {
@@ -214,10 +216,20 @@ public sealed class MessagesTranslatedParityTests
         using var content = new StringContent(
             """{"model":"claude-sonnet-5","stream":true,"max_tokens":64,"messages":[{"role":"user","content":"hi"}]}""",
             Encoding.UTF8, "application/json");
-        using HttpResponseMessage response = await app.Client.PostAsync("/v1/messages", content, ct);
+        long sequence = clock.TimerSequence;
+        Task<HttpResponseMessage> pending = app.Client.PostAsync("/v1/messages", content, ct);
+        int expectedCalls = 1;
+        if (failure is "rate-limit" or "overloaded")
+        {
+            await clock.WaitForTimerAsync(TimeSpan.FromSeconds(2), sequence).WaitAsync(ct);
+            clock.Advance(TimeSpan.FromSeconds(2));
+            expectedCalls = 2;
+        }
+
+        using HttpResponseMessage response = await pending.WaitAsync(ct);
         await Assert.That((int)response.StatusCode).IsEqualTo(status);
         await Assert.That(response.Content.Headers.ContentType?.MediaType).IsEqualTo("application/json");
-        await Assert.That(calls).IsEqualTo(1);
+        await Assert.That(calls).IsEqualTo(expectedCalls);
         using JsonDocument body = JsonDocument.Parse(await response.Content.ReadAsByteArrayAsync(ct));
         await Assert.That(body.RootElement.GetProperty("type").GetString()).IsEqualTo("error");
         JsonElement error = body.RootElement.GetProperty("error");

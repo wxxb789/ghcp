@@ -1,5 +1,6 @@
 using System.Security.Cryptography;
 using System.Text;
+using System.Text.Json;
 
 namespace Ghcp.CodecTests;
 
@@ -257,29 +258,18 @@ public sealed class ResponsesOracleProvenanceTests
 
     private static Dictionary<string, List<ManifestEntry>> ReadManifests(string root)
     {
-        string probes = Path.Combine(root, "docs", "evidence", "0008-responses-passthrough", "probes");
+        string probes = Path.Combine(root, "docs", "evidence", "0012-upstream-queue-recovery", "probes");
         var result = new Dictionary<string, List<ManifestEntry>>(StringComparer.Ordinal);
-        foreach (string file in Directory.GetFiles(probes, "*.out.txt").Order(StringComparer.Ordinal))
+        foreach (string file in Directory.GetFiles(probes, "*.manifest.json").Order(StringComparer.Ordinal))
         {
-            foreach (string line in File.ReadAllLines(file))
+            using JsonDocument document = JsonDocument.Parse(File.ReadAllBytes(file));
+            foreach (JsonElement entry in document.RootElement.EnumerateArray())
             {
-                const string Prefix = "wrote ";
-                if (!line.StartsWith(Prefix, StringComparison.Ordinal))
-                {
-                    continue;
-                }
-
-                int marker = line.IndexOf(" sha256=", StringComparison.Ordinal);
-                if (marker < 0)
-                {
-                    throw new InvalidOperationException("malformed manifest line: " + line);
-                }
-
-                string path = line[Prefix.Length..marker];
-                string sha = line[(marker + " sha256=".Length)..].Trim();
+                string path = entry.GetProperty("path").GetString()!;
+                string sha = entry.GetProperty("sha256").GetString()!;
                 if (sha.Length != 64)
                 {
-                    throw new InvalidOperationException("malformed sha256: " + line);
+                    throw new InvalidOperationException("malformed sha256: " + sha);
                 }
 
                 if (!result.TryGetValue(path, out List<ManifestEntry>? entries))
