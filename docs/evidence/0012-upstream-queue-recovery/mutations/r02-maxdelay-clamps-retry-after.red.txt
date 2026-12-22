@@ -1,12 +1,12 @@
-commit: 8f3b0e12f44a442d36f79ec0b6a7c4331d55228a
+commit: 47d7cdf5cd6a5f197502f1f123bb20e5e7126cfd
 command: dotnet test tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release -p:RestoreLockedMode=true --no-restore -- --treenode-filter "/*/Ghcp.HostTests/UpstreamRecoveryRouteTests/LongServerCooldown*" --output detailed --show-test-results all --progress off
-mutation: src/Ghcp/Features/UpstreamDispatch/UpstreamDispatcher.cs:314
+mutation: src/Ghcp/Features/UpstreamDispatch/UpstreamDispatcher.cs:344
 -                         InstallCooldown(recovery, status, attempt.EffectiveModel, delayMs);
 +                         InstallCooldown(recovery, status, attempt.EffectiveModel, Math.Min(delayMs, (long)_policy.MaxDelay.TotalMilliseconds));
-Running tests from Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+Running tests from Q:\.tools\.temp\ghcp-rr-g0012-ysagnst3\w3\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
 Shutting down gracefully...
 Shutting down gracefully...
-failed LongServerCooldownIsKeptAndRemainingCooldownRoundsUp(529) (10s 136ms)
+failed LongServerCooldownIsKeptAndRemainingCooldownRoundsUp(429) (10s 077ms)
   [Test Failure] TimeoutException: Test 'LongServerCooldownIsKeptAndRemainingCooldownRoundsUp' timed out after 00:00:10
 
 --- Task Status: Faulted ---
@@ -14,7 +14,7 @@ Task exception:
   HttpRequestException: net_http_content_stream_copy_error
 
 --- Thread Pool ---
-Threads: 8, busy: 2, pending work items: 0, min worker threads: 16, max worker threads: 32767
+Threads: 8, busy: 2, pending work items: 0, min worker threads: 48, max worker threads: 32767
 
 --- Timeout Handler Stack Trace ---
 Note: This is the timeout handler's stack trace, not the blocked test's stack.
@@ -29,7 +29,8 @@ Note: This is the timeout handler's stack trace, not the blocked test's stack.
    at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.MoveNext()
    at System.Threading.Tasks.AwaitTaskContinuation.RunOrScheduleAction(IAsyncStateMachineBox box, Boolean allowInlining)
    at System.Threading.Tasks.Task.RunContinuations(Object continuationObject)
-   at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.SetResult(TResult result)
+   at System.Threading.Tasks.Task`1.TrySetResult(TResult result)
+   at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.SetExistingTaskResult(Task`1 task, TResult result)
    at TUnit.Engine.Helpers.TimeoutHelper.ObserveExceptionDuringGracePeriodAsync(Task executionTask)
    at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.ExecutionContextCallback(Object s)
    at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
@@ -67,7 +68,7 @@ Note: This is the timeout handler's stack trace, not the blocked test's stack.
    at System.Threading.Tasks.Task.RunContinuations(Object continuationObject)
    at System.Threading.Tasks.Task.TrySetException(Object exceptionObject)
    at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.SetException(Exception exception, Task`1& taskField)
-   at Ghcp.HostTests.UpstreamRecoveryRouteTests.LongServerCooldownIsKeptAndRemainingCooldownRoundsUp(Int32 status, CancellationToken ct) in Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w0\tests\Ghcp.HostTests\UpstreamRecoveryRouteTests.cs:line 242
+   at Ghcp.HostTests.UpstreamRecoveryRouteTests.LongServerCooldownIsKeptAndRemainingCooldownRoundsUp(Int32 status, CancellationToken ct) in Q:\.tools\.temp\ghcp-rr-g0012-ysagnst3\w3\tests\Ghcp.HostTests\UpstreamRecoveryRouteTests.cs:line 242
    at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.ExecutionContextCallback(Object s)
    at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
    at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.MoveNext(Thread threadPoolThread, Flags flags)
@@ -77,7 +78,7 @@ Note: This is the timeout handler's stack trace, not the blocked test's stack.
    at System.Threading.Tasks.Task.RunContinuations(Object continuationObject)
    at System.Threading.Tasks.Task`1.TrySetResult(TResult result)
    at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.SetExistingTaskResult(Task`1 task, TResult result)
-   at Ghcp.HostTests.TestApp.DisposeAsync() in Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w0\tests\Ghcp.HostTests\TestApp.cs:line 63
+   at Ghcp.HostTests.TestApp.DisposeAsync() in Q:\.tools\.temp\ghcp-rr-g0012-ysagnst3\w3\tests\Ghcp.HostTests\TestApp.cs:line 63
    at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.ExecutionContextCallback(Object s)
    at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
    at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.MoveNext(Thread threadPoolThread, Flags flags)
@@ -99,16 +100,6 @@ Note: This is the timeout handler's stack trace, not the blocked test's stack.
    at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.SetExistingTaskResult(Task`1 task, TResult result)
    at Microsoft.Extensions.DependencyInjection.ServiceLookup.ServiceProviderEngineScope.<DisposeAsync>g__Await|27_0(Int32 i, ValueTask vt, List`1 toDispose, Object exceptionsCache)
    at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.ExecutionContextCallback(Object s)
-   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
-   at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.MoveNext(Thread threadPoolThread, Flags flags)
-   at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.MoveNext(Thread threadPoolThread)
-   at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.MoveNext()
-   at System.Threading.Tasks.AwaitTaskContinuation.RunOrScheduleAction(IAsyncStateMachineBox box, Boolean allowInlining)
-   at System.Threading.Tasks.Task.RunContinuations(Object continuationObject)
-   at System.Threading.Tasks.Task`1.TrySetResult(TResult result)
-   at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.SetExistingTaskResult(Task`1 task, TResult result)
-   at Ghcp.Features.CopilotTokenExchange.CopilotBearerSource.DisposeAsync() in Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w0\src\Ghcp\Features\CopilotTokenExchange\CopilotBearerSource.cs:line 182
-   at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.ExecutionContextCallback(Object s)
    at System.Threading.ExecutionContext.RunFromThreadPoolDispatchLoop(Thread threadPoolThread, ExecutionContext executionContext, ContextCallback callback, Object state)
    at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.MoveNext(Thread threadPoolThread, Flags flags)
    at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.MoveNext(Thread threadPoolThread)
@@ -117,7 +108,7 @@ Note: This is the timeout handler's stack trace, not the blocked test's stack.
    at System.Threading.PortableThreadPool.WorkerThread.WorkerDoWork(PortableThreadPool threadPoolInstance)
    at System.Threading.PortableThreadPool.WorkerThread.WorkerThreadStart()
    at System.Threading.Thread.StartCallback(Thread* pThread)
-  from Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  from Q:\.tools\.temp\ghcp-rr-g0012-ysagnst3\w3\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
   TUnit.Engine.Exceptions.TestFailedException: [Test Failure] TimeoutException: Test 'LongServerCooldownIsKeptAndRemainingCooldownRoundsUp' timed out after 00:00:10
   
   --- Task Status: Faulted ---
@@ -125,7 +116,7 @@ Note: This is the timeout handler's stack trace, not the blocked test's stack.
     HttpRequestException: net_http_content_stream_copy_error
   
   --- Thread Pool ---
-  Threads: 8, busy: 2, pending work items: 0, min worker threads: 16, max worker threads: 32767
+  Threads: 8, busy: 2, pending work items: 0, min worker threads: 48, max worker threads: 32767
   
   --- Timeout Handler Stack Trace ---
   Note: This is the timeout handler's stack trace, not the blocked test's stack.
@@ -140,7 +131,8 @@ Note: This is the timeout handler's stack trace, not the blocked test's stack.
      at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.MoveNext()
      at System.Threading.Tasks.AwaitTaskContinuation.RunOrScheduleAction(IAsyncStateMachineBox box, Boolean allowInlining)
      at System.Threading.Tasks.Task.RunContinuations(Object continuationObject)
-     at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.SetResult(TResult result)
+     at System.Threading.Tasks.Task`1.TrySetResult(TResult result)
+     at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.SetExistingTaskResult(Task`1 task, TResult result)
      at TUnit.Engine.Helpers.TimeoutHelper.ObserveExceptionDuringGracePeriodAsync(Task executionTask)
      at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.ExecutionContextCallback(Object s)
      at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
@@ -178,7 +170,7 @@ Note: This is the timeout handler's stack trace, not the blocked test's stack.
      at System.Threading.Tasks.Task.RunContinuations(Object continuationObject)
      at System.Threading.Tasks.Task.TrySetException(Object exceptionObject)
      at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.SetException(Exception exception, Task`1& taskField)
-     at Ghcp.HostTests.UpstreamRecoveryRouteTests.LongServerCooldownIsKeptAndRemainingCooldownRoundsUp(Int32 status, CancellationToken ct) in Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w0\tests\Ghcp.HostTests\UpstreamRecoveryRouteTests.cs:line 242
+     at Ghcp.HostTests.UpstreamRecoveryRouteTests.LongServerCooldownIsKeptAndRemainingCooldownRoundsUp(Int32 status, CancellationToken ct) in Q:\.tools\.temp\ghcp-rr-g0012-ysagnst3\w3\tests\Ghcp.HostTests\UpstreamRecoveryRouteTests.cs:line 242
      at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.ExecutionContextCallback(Object s)
      at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
      at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.MoveNext(Thread threadPoolThread, Flags flags)
@@ -188,7 +180,7 @@ Note: This is the timeout handler's stack trace, not the blocked test's stack.
      at System.Threading.Tasks.Task.RunContinuations(Object continuationObject)
      at System.Threading.Tasks.Task`1.TrySetResult(TResult result)
      at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.SetExistingTaskResult(Task`1 task, TResult result)
-     at Ghcp.HostTests.TestApp.DisposeAsync() in Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w0\tests\Ghcp.HostTests\TestApp.cs:line 63
+     at Ghcp.HostTests.TestApp.DisposeAsync() in Q:\.tools\.temp\ghcp-rr-g0012-ysagnst3\w3\tests\Ghcp.HostTests\TestApp.cs:line 63
      at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.ExecutionContextCallback(Object s)
      at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
      at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.MoveNext(Thread threadPoolThread, Flags flags)
@@ -210,16 +202,6 @@ Note: This is the timeout handler's stack trace, not the blocked test's stack.
      at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.SetExistingTaskResult(Task`1 task, TResult result)
      at Microsoft.Extensions.DependencyInjection.ServiceLookup.ServiceProviderEngineScope.<DisposeAsync>g__Await|27_0(Int32 i, ValueTask vt, List`1 toDispose, Object exceptionsCache)
      at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.ExecutionContextCallback(Object s)
-     at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
-     at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.MoveNext(Thread threadPoolThread, Flags flags)
-     at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.MoveNext(Thread threadPoolThread)
-     at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.MoveNext()
-     at System.Threading.Tasks.AwaitTaskContinuation.RunOrScheduleAction(IAsyncStateMachineBox box, Boolean allowInlining)
-     at System.Threading.Tasks.Task.RunContinuations(Object continuationObject)
-     at System.Threading.Tasks.Task`1.TrySetResult(TResult result)
-     at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.SetExistingTaskResult(Task`1 task, TResult result)
-     at Ghcp.Features.CopilotTokenExchange.CopilotBearerSource.DisposeAsync() in Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w0\src\Ghcp\Features\CopilotTokenExchange\CopilotBearerSource.cs:line 182
-     at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.ExecutionContextCallback(Object s)
      at System.Threading.ExecutionContext.RunFromThreadPoolDispatchLoop(Thread threadPoolThread, ExecutionContext executionContext, ContextCallback callback, Object state)
      at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.MoveNext(Thread threadPoolThread, Flags flags)
      at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.MoveNext(Thread threadPoolThread)
@@ -237,10 +219,10 @@ Note: This is the timeout handler's stack trace, not the blocked test's stack.
     at System.Net.Http.HttpContent.LoadIntoBufferAsyncCore(Task serializeToStreamTask, LimitArrayPoolWriteStream tempBuffer)
     at System.Net.Http.HttpContent.LoadIntoBufferAsync(Int64 maxBufferSize, CancellationToken cancellationToken)
     at System.Net.Http.HttpContent.ReadAsStringAsync(CancellationToken cancellationToken)
-    at Ghcp.HostTests.RecoveryRouteProbe.ErrorAsync(HttpResponseMessage response, Int32 status, String type, String message, CancellationToken ct, Boolean anthropic, String retryAfter) in Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w0\tests\Ghcp.HostTests\RecoveryRouteProbe.cs:175
+    at Ghcp.HostTests.RecoveryRouteProbe.ErrorAsync(HttpResponseMessage response, Int32 status, String type, String message, CancellationToken ct, Boolean anthropic, String retryAfter) in Q:\.tools\.temp\ghcp-rr-g0012-ysagnst3\w3\tests\Ghcp.HostTests\RecoveryRouteProbe.cs:175
     at System.Runtime.CompilerServices.AsyncMethodBuilderCore.Start[TStateMachine](TStateMachine& stateMachine)
     at Ghcp.HostTests.RecoveryRouteProbe.ErrorAsync(HttpResponseMessage response, Int32 status, String type, String message, CancellationToken ct, Boolean anthropic, String retryAfter)
-    at Ghcp.HostTests.UpstreamRecoveryRouteTests.LongServerCooldownIsKeptAndRemainingCooldownRoundsUp(Int32 status, CancellationToken ct) in Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w0\tests\Ghcp.HostTests\UpstreamRecoveryRouteTests.cs:240
+    at Ghcp.HostTests.UpstreamRecoveryRouteTests.LongServerCooldownIsKeptAndRemainingCooldownRoundsUp(Int32 status, CancellationToken ct) in Q:\.tools\.temp\ghcp-rr-g0012-ysagnst3\w3\tests\Ghcp.HostTests\UpstreamRecoveryRouteTests.cs:240
     at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.ExecutionContextCallback(Object s)
     at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
     at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.MoveNext(Thread threadPoolThread, Flags flags)
@@ -248,8 +230,9 @@ Note: This is the timeout handler's stack trace, not the blocked test's stack.
     at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.MoveNext()
     at System.Threading.Tasks.AwaitTaskContinuation.RunOrScheduleAction(IAsyncStateMachineBox box, Boolean allowInlining)
     at System.Threading.Tasks.Task.RunContinuations(Object continuationObject)
-    at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.SetResult(TResult result)
-    at Ghcp.HostTests.RecoveryRouteProbe.SendAsync(TestApp app, HttpMethod method, String path, String body, CancellationToken cancellationToken, IReadOnlyDictionary`2 headers) in Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w0\tests\Ghcp.HostTests\RecoveryRouteProbe.cs:143
+    at System.Threading.Tasks.Task`1.TrySetResult(TResult result)
+    at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.SetExistingTaskResult(Task`1 task, TResult result)
+    at Ghcp.HostTests.RecoveryRouteProbe.SendAsync(TestApp app, HttpMethod method, String path, String body, CancellationToken cancellationToken, IReadOnlyDictionary`2 headers) in Q:\.tools\.temp\ghcp-rr-g0012-ysagnst3\w3\tests\Ghcp.HostTests\RecoveryRouteProbe.cs:143
     at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.ExecutionContextCallback(Object s)
     at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
     at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.MoveNext(Thread threadPoolThread, Flags flags)
@@ -259,7 +242,8 @@ Note: This is the timeout handler's stack trace, not the blocked test's stack.
     at System.Threading.Tasks.Task.RunContinuations(Object continuationObject)
     at System.Threading.Tasks.Task`1.TrySetResult(TResult result)
     at System.Threading.Tasks.Task.RunContinuations(Object continuationObject)
-    at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.SetResult(TResult result)
+    at System.Threading.Tasks.Task`1.TrySetResult(TResult result)
+    at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.SetExistingTaskResult(Task`1 task, TResult result)
     at Microsoft.AspNetCore.TestHost.ClientHandler.SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
     at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.ExecutionContextCallback(Object s)
     at System.Threading.ExecutionContext.RunFromThreadPoolDispatchLoop(Thread threadPoolThread, ExecutionContext executionContext, ContextCallback callback, Object state)
@@ -273,9 +257,9 @@ Note: This is the timeout handler's stack trace, not the blocked test's stack.
     Exception_EndStackTraceFromPreviousThrow
     at System.Net.Http.HttpContent.LoadIntoBufferAsyncCore(Task serializeToStreamTask, LimitArrayPoolWriteStream tempBuffer)
     at System.Net.Http.HttpContent.WaitAndReturnAsync[TState,TResult](Task waitTask, TState state, Func`2 returnFunc)
-    at Ghcp.HostTests.RecoveryRouteProbe.ErrorAsync(HttpResponseMessage response, Int32 status, String type, String message, CancellationToken ct, Boolean anthropic, String retryAfter) in Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w0\tests\Ghcp.HostTests\RecoveryRouteProbe.cs:175
-    at Ghcp.HostTests.UpstreamRecoveryRouteTests.LongServerCooldownIsKeptAndRemainingCooldownRoundsUp(Int32 status, CancellationToken ct) in Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w0\tests\Ghcp.HostTests\UpstreamRecoveryRouteTests.cs:240
-    at Ghcp.HostTests.UpstreamRecoveryRouteTests.LongServerCooldownIsKeptAndRemainingCooldownRoundsUp(Int32 status, CancellationToken ct) in Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w0\tests\Ghcp.HostTests\UpstreamRecoveryRouteTests.cs:242
+    at Ghcp.HostTests.RecoveryRouteProbe.ErrorAsync(HttpResponseMessage response, Int32 status, String type, String message, CancellationToken ct, Boolean anthropic, String retryAfter) in Q:\.tools\.temp\ghcp-rr-g0012-ysagnst3\w3\tests\Ghcp.HostTests\RecoveryRouteProbe.cs:175
+    at Ghcp.HostTests.UpstreamRecoveryRouteTests.LongServerCooldownIsKeptAndRemainingCooldownRoundsUp(Int32 status, CancellationToken ct) in Q:\.tools\.temp\ghcp-rr-g0012-ysagnst3\w3\tests\Ghcp.HostTests\UpstreamRecoveryRouteTests.cs:240
+    at Ghcp.HostTests.UpstreamRecoveryRouteTests.LongServerCooldownIsKeptAndRemainingCooldownRoundsUp(Int32 status, CancellationToken ct) in Q:\.tools\.temp\ghcp-rr-g0012-ysagnst3\w3\tests\Ghcp.HostTests\UpstreamRecoveryRouteTests.cs:242
     at TUnit.Core.ExecutableTest`1.InvokeTestAsync(Object instance, CancellationToken cancellationToken)
     at TUnit.Engine.TestExecutor.ExecuteTestAsync(AbstractExecutableTest executableTest, CancellationToken cancellationToken)
     at TUnit.Engine.Helpers.TimeoutHelper.ObserveExceptionDuringGracePeriodAsync(Task executionTask)
@@ -292,7 +276,7 @@ Note: This is the timeout handler's stack trace, not the blocked test's stack.
     Shutting down gracefully...
     
   Error output
-failed LongServerCooldownIsKeptAndRemainingCooldownRoundsUp(429) (10s 134ms)
+failed LongServerCooldownIsKeptAndRemainingCooldownRoundsUp(529) (10s 077ms)
   [Test Failure] TimeoutException: Test 'LongServerCooldownIsKeptAndRemainingCooldownRoundsUp' timed out after 00:00:10
 
 --- Task Status: Faulted ---
@@ -300,7 +284,7 @@ Task exception:
   HttpRequestException: net_http_content_stream_copy_error
 
 --- Thread Pool ---
-Threads: 8, busy: 2, pending work items: 0, min worker threads: 16, max worker threads: 32767
+Threads: 8, busy: 2, pending work items: 0, min worker threads: 48, max worker threads: 32767
 
 --- Timeout Handler Stack Trace ---
 Note: This is the timeout handler's stack trace, not the blocked test's stack.
@@ -315,7 +299,8 @@ Note: This is the timeout handler's stack trace, not the blocked test's stack.
    at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.MoveNext()
    at System.Threading.Tasks.AwaitTaskContinuation.RunOrScheduleAction(IAsyncStateMachineBox box, Boolean allowInlining)
    at System.Threading.Tasks.Task.RunContinuations(Object continuationObject)
-   at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.SetResult(TResult result)
+   at System.Threading.Tasks.Task`1.TrySetResult(TResult result)
+   at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.SetExistingTaskResult(Task`1 task, TResult result)
    at TUnit.Engine.Helpers.TimeoutHelper.ObserveExceptionDuringGracePeriodAsync(Task executionTask)
    at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.ExecutionContextCallback(Object s)
    at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
@@ -353,7 +338,7 @@ Note: This is the timeout handler's stack trace, not the blocked test's stack.
    at System.Threading.Tasks.Task.RunContinuations(Object continuationObject)
    at System.Threading.Tasks.Task.TrySetException(Object exceptionObject)
    at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.SetException(Exception exception, Task`1& taskField)
-   at Ghcp.HostTests.UpstreamRecoveryRouteTests.LongServerCooldownIsKeptAndRemainingCooldownRoundsUp(Int32 status, CancellationToken ct) in Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w0\tests\Ghcp.HostTests\UpstreamRecoveryRouteTests.cs:line 242
+   at Ghcp.HostTests.UpstreamRecoveryRouteTests.LongServerCooldownIsKeptAndRemainingCooldownRoundsUp(Int32 status, CancellationToken ct) in Q:\.tools\.temp\ghcp-rr-g0012-ysagnst3\w3\tests\Ghcp.HostTests\UpstreamRecoveryRouteTests.cs:line 242
    at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.ExecutionContextCallback(Object s)
    at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
    at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.MoveNext(Thread threadPoolThread, Flags flags)
@@ -363,7 +348,7 @@ Note: This is the timeout handler's stack trace, not the blocked test's stack.
    at System.Threading.Tasks.Task.RunContinuations(Object continuationObject)
    at System.Threading.Tasks.Task`1.TrySetResult(TResult result)
    at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.SetExistingTaskResult(Task`1 task, TResult result)
-   at Ghcp.HostTests.TestApp.DisposeAsync() in Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w0\tests\Ghcp.HostTests\TestApp.cs:line 63
+   at Ghcp.HostTests.TestApp.DisposeAsync() in Q:\.tools\.temp\ghcp-rr-g0012-ysagnst3\w3\tests\Ghcp.HostTests\TestApp.cs:line 63
    at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.ExecutionContextCallback(Object s)
    at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
    at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.MoveNext(Thread threadPoolThread, Flags flags)
@@ -385,16 +370,6 @@ Note: This is the timeout handler's stack trace, not the blocked test's stack.
    at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.SetExistingTaskResult(Task`1 task, TResult result)
    at Microsoft.Extensions.DependencyInjection.ServiceLookup.ServiceProviderEngineScope.<DisposeAsync>g__Await|27_0(Int32 i, ValueTask vt, List`1 toDispose, Object exceptionsCache)
    at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.ExecutionContextCallback(Object s)
-   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
-   at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.MoveNext(Thread threadPoolThread, Flags flags)
-   at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.MoveNext(Thread threadPoolThread)
-   at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.MoveNext()
-   at System.Threading.Tasks.AwaitTaskContinuation.RunOrScheduleAction(IAsyncStateMachineBox box, Boolean allowInlining)
-   at System.Threading.Tasks.Task.RunContinuations(Object continuationObject)
-   at System.Threading.Tasks.Task`1.TrySetResult(TResult result)
-   at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.SetExistingTaskResult(Task`1 task, TResult result)
-   at Ghcp.Features.CopilotTokenExchange.CopilotBearerSource.DisposeAsync() in Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w0\src\Ghcp\Features\CopilotTokenExchange\CopilotBearerSource.cs:line 182
-   at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.ExecutionContextCallback(Object s)
    at System.Threading.ExecutionContext.RunFromThreadPoolDispatchLoop(Thread threadPoolThread, ExecutionContext executionContext, ContextCallback callback, Object state)
    at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.MoveNext(Thread threadPoolThread, Flags flags)
    at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.MoveNext(Thread threadPoolThread)
@@ -403,7 +378,7 @@ Note: This is the timeout handler's stack trace, not the blocked test's stack.
    at System.Threading.PortableThreadPool.WorkerThread.WorkerDoWork(PortableThreadPool threadPoolInstance)
    at System.Threading.PortableThreadPool.WorkerThread.WorkerThreadStart()
    at System.Threading.Thread.StartCallback(Thread* pThread)
-  from Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  from Q:\.tools\.temp\ghcp-rr-g0012-ysagnst3\w3\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
   TUnit.Engine.Exceptions.TestFailedException: [Test Failure] TimeoutException: Test 'LongServerCooldownIsKeptAndRemainingCooldownRoundsUp' timed out after 00:00:10
   
   --- Task Status: Faulted ---
@@ -411,7 +386,7 @@ Note: This is the timeout handler's stack trace, not the blocked test's stack.
     HttpRequestException: net_http_content_stream_copy_error
   
   --- Thread Pool ---
-  Threads: 8, busy: 2, pending work items: 0, min worker threads: 16, max worker threads: 32767
+  Threads: 8, busy: 2, pending work items: 0, min worker threads: 48, max worker threads: 32767
   
   --- Timeout Handler Stack Trace ---
   Note: This is the timeout handler's stack trace, not the blocked test's stack.
@@ -426,7 +401,8 @@ Note: This is the timeout handler's stack trace, not the blocked test's stack.
      at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.MoveNext()
      at System.Threading.Tasks.AwaitTaskContinuation.RunOrScheduleAction(IAsyncStateMachineBox box, Boolean allowInlining)
      at System.Threading.Tasks.Task.RunContinuations(Object continuationObject)
-     at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.SetResult(TResult result)
+     at System.Threading.Tasks.Task`1.TrySetResult(TResult result)
+     at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.SetExistingTaskResult(Task`1 task, TResult result)
      at TUnit.Engine.Helpers.TimeoutHelper.ObserveExceptionDuringGracePeriodAsync(Task executionTask)
      at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.ExecutionContextCallback(Object s)
      at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
@@ -464,7 +440,7 @@ Note: This is the timeout handler's stack trace, not the blocked test's stack.
      at System.Threading.Tasks.Task.RunContinuations(Object continuationObject)
      at System.Threading.Tasks.Task.TrySetException(Object exceptionObject)
      at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.SetException(Exception exception, Task`1& taskField)
-     at Ghcp.HostTests.UpstreamRecoveryRouteTests.LongServerCooldownIsKeptAndRemainingCooldownRoundsUp(Int32 status, CancellationToken ct) in Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w0\tests\Ghcp.HostTests\UpstreamRecoveryRouteTests.cs:line 242
+     at Ghcp.HostTests.UpstreamRecoveryRouteTests.LongServerCooldownIsKeptAndRemainingCooldownRoundsUp(Int32 status, CancellationToken ct) in Q:\.tools\.temp\ghcp-rr-g0012-ysagnst3\w3\tests\Ghcp.HostTests\UpstreamRecoveryRouteTests.cs:line 242
      at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.ExecutionContextCallback(Object s)
      at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
      at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.MoveNext(Thread threadPoolThread, Flags flags)
@@ -474,7 +450,7 @@ Note: This is the timeout handler's stack trace, not the blocked test's stack.
      at System.Threading.Tasks.Task.RunContinuations(Object continuationObject)
      at System.Threading.Tasks.Task`1.TrySetResult(TResult result)
      at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.SetExistingTaskResult(Task`1 task, TResult result)
-     at Ghcp.HostTests.TestApp.DisposeAsync() in Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w0\tests\Ghcp.HostTests\TestApp.cs:line 63
+     at Ghcp.HostTests.TestApp.DisposeAsync() in Q:\.tools\.temp\ghcp-rr-g0012-ysagnst3\w3\tests\Ghcp.HostTests\TestApp.cs:line 63
      at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.ExecutionContextCallback(Object s)
      at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
      at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.MoveNext(Thread threadPoolThread, Flags flags)
@@ -496,16 +472,6 @@ Note: This is the timeout handler's stack trace, not the blocked test's stack.
      at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.SetExistingTaskResult(Task`1 task, TResult result)
      at Microsoft.Extensions.DependencyInjection.ServiceLookup.ServiceProviderEngineScope.<DisposeAsync>g__Await|27_0(Int32 i, ValueTask vt, List`1 toDispose, Object exceptionsCache)
      at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.ExecutionContextCallback(Object s)
-     at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
-     at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.MoveNext(Thread threadPoolThread, Flags flags)
-     at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.MoveNext(Thread threadPoolThread)
-     at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.MoveNext()
-     at System.Threading.Tasks.AwaitTaskContinuation.RunOrScheduleAction(IAsyncStateMachineBox box, Boolean allowInlining)
-     at System.Threading.Tasks.Task.RunContinuations(Object continuationObject)
-     at System.Threading.Tasks.Task`1.TrySetResult(TResult result)
-     at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.SetExistingTaskResult(Task`1 task, TResult result)
-     at Ghcp.Features.CopilotTokenExchange.CopilotBearerSource.DisposeAsync() in Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w0\src\Ghcp\Features\CopilotTokenExchange\CopilotBearerSource.cs:line 182
-     at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.ExecutionContextCallback(Object s)
      at System.Threading.ExecutionContext.RunFromThreadPoolDispatchLoop(Thread threadPoolThread, ExecutionContext executionContext, ContextCallback callback, Object state)
      at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.MoveNext(Thread threadPoolThread, Flags flags)
      at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.MoveNext(Thread threadPoolThread)
@@ -523,10 +489,10 @@ Note: This is the timeout handler's stack trace, not the blocked test's stack.
     at System.Net.Http.HttpContent.LoadIntoBufferAsyncCore(Task serializeToStreamTask, LimitArrayPoolWriteStream tempBuffer)
     at System.Net.Http.HttpContent.LoadIntoBufferAsync(Int64 maxBufferSize, CancellationToken cancellationToken)
     at System.Net.Http.HttpContent.ReadAsStringAsync(CancellationToken cancellationToken)
-    at Ghcp.HostTests.RecoveryRouteProbe.ErrorAsync(HttpResponseMessage response, Int32 status, String type, String message, CancellationToken ct, Boolean anthropic, String retryAfter) in Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w0\tests\Ghcp.HostTests\RecoveryRouteProbe.cs:175
+    at Ghcp.HostTests.RecoveryRouteProbe.ErrorAsync(HttpResponseMessage response, Int32 status, String type, String message, CancellationToken ct, Boolean anthropic, String retryAfter) in Q:\.tools\.temp\ghcp-rr-g0012-ysagnst3\w3\tests\Ghcp.HostTests\RecoveryRouteProbe.cs:175
     at System.Runtime.CompilerServices.AsyncMethodBuilderCore.Start[TStateMachine](TStateMachine& stateMachine)
     at Ghcp.HostTests.RecoveryRouteProbe.ErrorAsync(HttpResponseMessage response, Int32 status, String type, String message, CancellationToken ct, Boolean anthropic, String retryAfter)
-    at Ghcp.HostTests.UpstreamRecoveryRouteTests.LongServerCooldownIsKeptAndRemainingCooldownRoundsUp(Int32 status, CancellationToken ct) in Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w0\tests\Ghcp.HostTests\UpstreamRecoveryRouteTests.cs:240
+    at Ghcp.HostTests.UpstreamRecoveryRouteTests.LongServerCooldownIsKeptAndRemainingCooldownRoundsUp(Int32 status, CancellationToken ct) in Q:\.tools\.temp\ghcp-rr-g0012-ysagnst3\w3\tests\Ghcp.HostTests\UpstreamRecoveryRouteTests.cs:240
     at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.ExecutionContextCallback(Object s)
     at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
     at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.MoveNext(Thread threadPoolThread, Flags flags)
@@ -534,8 +500,9 @@ Note: This is the timeout handler's stack trace, not the blocked test's stack.
     at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.MoveNext()
     at System.Threading.Tasks.AwaitTaskContinuation.RunOrScheduleAction(IAsyncStateMachineBox box, Boolean allowInlining)
     at System.Threading.Tasks.Task.RunContinuations(Object continuationObject)
-    at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.SetResult(TResult result)
-    at Ghcp.HostTests.RecoveryRouteProbe.SendAsync(TestApp app, HttpMethod method, String path, String body, CancellationToken cancellationToken, IReadOnlyDictionary`2 headers) in Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w0\tests\Ghcp.HostTests\RecoveryRouteProbe.cs:143
+    at System.Threading.Tasks.Task`1.TrySetResult(TResult result)
+    at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.SetExistingTaskResult(Task`1 task, TResult result)
+    at Ghcp.HostTests.RecoveryRouteProbe.SendAsync(TestApp app, HttpMethod method, String path, String body, CancellationToken cancellationToken, IReadOnlyDictionary`2 headers) in Q:\.tools\.temp\ghcp-rr-g0012-ysagnst3\w3\tests\Ghcp.HostTests\RecoveryRouteProbe.cs:143
     at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.ExecutionContextCallback(Object s)
     at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
     at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.MoveNext(Thread threadPoolThread, Flags flags)
@@ -545,7 +512,8 @@ Note: This is the timeout handler's stack trace, not the blocked test's stack.
     at System.Threading.Tasks.Task.RunContinuations(Object continuationObject)
     at System.Threading.Tasks.Task`1.TrySetResult(TResult result)
     at System.Threading.Tasks.Task.RunContinuations(Object continuationObject)
-    at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.SetResult(TResult result)
+    at System.Threading.Tasks.Task`1.TrySetResult(TResult result)
+    at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.SetExistingTaskResult(Task`1 task, TResult result)
     at Microsoft.AspNetCore.TestHost.ClientHandler.SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
     at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.ExecutionContextCallback(Object s)
     at System.Threading.ExecutionContext.RunFromThreadPoolDispatchLoop(Thread threadPoolThread, ExecutionContext executionContext, ContextCallback callback, Object state)
@@ -559,9 +527,9 @@ Note: This is the timeout handler's stack trace, not the blocked test's stack.
     Exception_EndStackTraceFromPreviousThrow
     at System.Net.Http.HttpContent.LoadIntoBufferAsyncCore(Task serializeToStreamTask, LimitArrayPoolWriteStream tempBuffer)
     at System.Net.Http.HttpContent.WaitAndReturnAsync[TState,TResult](Task waitTask, TState state, Func`2 returnFunc)
-    at Ghcp.HostTests.RecoveryRouteProbe.ErrorAsync(HttpResponseMessage response, Int32 status, String type, String message, CancellationToken ct, Boolean anthropic, String retryAfter) in Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w0\tests\Ghcp.HostTests\RecoveryRouteProbe.cs:175
-    at Ghcp.HostTests.UpstreamRecoveryRouteTests.LongServerCooldownIsKeptAndRemainingCooldownRoundsUp(Int32 status, CancellationToken ct) in Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w0\tests\Ghcp.HostTests\UpstreamRecoveryRouteTests.cs:240
-    at Ghcp.HostTests.UpstreamRecoveryRouteTests.LongServerCooldownIsKeptAndRemainingCooldownRoundsUp(Int32 status, CancellationToken ct) in Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w0\tests\Ghcp.HostTests\UpstreamRecoveryRouteTests.cs:242
+    at Ghcp.HostTests.RecoveryRouteProbe.ErrorAsync(HttpResponseMessage response, Int32 status, String type, String message, CancellationToken ct, Boolean anthropic, String retryAfter) in Q:\.tools\.temp\ghcp-rr-g0012-ysagnst3\w3\tests\Ghcp.HostTests\RecoveryRouteProbe.cs:175
+    at Ghcp.HostTests.UpstreamRecoveryRouteTests.LongServerCooldownIsKeptAndRemainingCooldownRoundsUp(Int32 status, CancellationToken ct) in Q:\.tools\.temp\ghcp-rr-g0012-ysagnst3\w3\tests\Ghcp.HostTests\UpstreamRecoveryRouteTests.cs:240
+    at Ghcp.HostTests.UpstreamRecoveryRouteTests.LongServerCooldownIsKeptAndRemainingCooldownRoundsUp(Int32 status, CancellationToken ct) in Q:\.tools\.temp\ghcp-rr-g0012-ysagnst3\w3\tests\Ghcp.HostTests\UpstreamRecoveryRouteTests.cs:242
     at TUnit.Core.ExecutableTest`1.InvokeTestAsync(Object instance, CancellationToken cancellationToken)
     at TUnit.Engine.TestExecutor.ExecuteTestAsync(AbstractExecutableTest executableTest, CancellationToken cancellationToken)
     at TUnit.Engine.Helpers.TimeoutHelper.ObserveExceptionDuringGracePeriodAsync(Task executionTask)
@@ -578,16 +546,16 @@ Note: This is the timeout handler's stack trace, not the blocked test's stack.
     Shutting down gracefully...
     
   Error output
-Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) failed with 2 error(s) [+0/x2/?0] (12s 033ms)
+Q:\.tools\.temp\ghcp-rr-g0012-ysagnst3\w3\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) failed with 2 error(s) [+0/x2/?0] (11s 371ms)
 Exit code: 2
 
   In process file artifacts produced:
-    - Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w0\TestResults\Ghcp.HostTests-windows-net11.0-report.html
+    - Q:\.tools\.temp\ghcp-rr-g0012-ysagnst3\w3\TestResults\Ghcp.HostTests-windows-net11.0-report.html
 
 Test run summary: Failed!
   total: 2
   failed: 2
   succeeded: 0
   skipped: 0
-  duration: 15s 020ms
+  duration: 12s 151ms
 Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes
