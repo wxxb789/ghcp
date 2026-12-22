@@ -10,6 +10,7 @@ public sealed class HostTestTimeoutPolicyTests
         typeof(UpstreamRecoveryRouteTests),
         typeof(OverloadFallbackRouteTests),
         typeof(UpstreamTimeoutTests),
+        typeof(UpstreamProjectionDeadlineTests),
         typeof(ClientAbortPropagationTests),
         typeof(RequestGuardRouteTests),
         typeof(QueueConfigTests),

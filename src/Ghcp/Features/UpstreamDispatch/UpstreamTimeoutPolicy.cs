@@ -25,7 +25,18 @@ public sealed class UpstreamTimeoutPolicy : IDisposable
         if (caller.CanBeCanceled)
         {
             _callerRegistration = caller.UnsafeRegister(
-                static state => ((CancellationTokenSource)state!).Cancel(), _deadline);
+                static state =>
+                {
+                    try
+                    {
+                        ((CancellationTokenSource)state!).Cancel();
+                    }
+                    catch (ObjectDisposedException)
+                    {
+                        // The caller token fired while Dispose was tearing the source down; the
+                        // deadline this policy represented is already over.
+                    }
+                }, _deadline);
         }
 
         Token = _deadline.Token;

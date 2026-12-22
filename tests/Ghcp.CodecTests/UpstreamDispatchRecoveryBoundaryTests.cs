@@ -1,0 +1,183 @@
+using System.Net;
+using Ghcp.Features.UpstreamDispatch;
+using Ghcp.Features.UpstreamRecovery;
+using Ghcp.Kernel.ProxyErrors;
+using Ghcp.Kernel.UpstreamCredentials;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Time.Testing;
+using Fixture = Ghcp.CodecTests.UpstreamDispatcherBoundaryTests.DispatchFixture;
+using TestBearer = Ghcp.CodecTests.UpstreamDispatcherBoundaryTests.TestBearer;
+using TimerClock = Ghcp.CodecTests.UpstreamDispatcherBoundaryTests.TimerClock;
+
+namespace Ghcp.CodecTests;
+
+public sealed class UpstreamDispatchRecoveryBoundaryTests
+{
+    private static readonly TimeSpan Budget = UpstreamDispatcherBoundaryTests.Budget;
+    private const string BudgetExhausted = UpstreamDispatcherBoundaryTests.BudgetExhausted;
+
+    [Test, Timeout(10_000)]
+    public async Task BearerAcquisitionIsBoundedByTheRecoveryBudget(CancellationToken ct)
+    {
+        var clock = new FakeTimeProvider();
+        var started = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var pendingBearer = new TaskCompletionSource<UpstreamBearer>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var bearer = new TestBearer(get: _ =>
+        {
+            started.TrySetResult();
+            return new ValueTask<UpstreamBearer>(pendingBearer.Task);
+        });
+        int sends = 0;
+        using var dispatch = new Fixture(clock, _ =>
+        {
+            sends++;
+            return Task.FromResult(UpstreamDispatcherBoundaryTests.Response(HttpStatusCode.OK));
+        });
+        dispatch.StartRecovery();
+        dispatch.Recovery.PublicError = (429, "2");
+
+        Task<UpstreamExchange> pending = dispatch.SendAsync(ct, bearer);
+        await started.Task.WaitAsync(ct);
+        clock.Advance(Budget);
+
+        var failure = await Assert.ThrowsAsync<ProxyErrorException>(async () => (await pending.WaitAsync(ct)).Dispose());
+        await Assert.That(failure!.Error.HttpStatus).IsEqualTo(429);
+        await Assert.That(failure.Error.RetryAfter).IsEqualTo("2");
+        await Assert.That(dispatch.Effects.Contains(BudgetExhausted)).IsTrue();
+        await Assert.That(sends).IsEqualTo(0);
+        pendingBearer.TrySetCanceled(CancellationToken.None);
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task ExpiredBudgetBeforeTheFallbackSendPreservesTheSourceError(CancellationToken ct)
+    {
+        var clock = new AdvancingOnTimerClock();
+        int sends = 0;
+        using var dispatch = new Fixture(clock, _ =>
+        {
+            sends++;
+            return Task.FromResult(UpstreamDispatcherBoundaryTests.Response(HttpStatusCode.OK));
+        });
+        dispatch.StartRecovery();
+        dispatch.Recovery.PublicError = (529, "2");
+        TimeSpan halfMillisecond = TimeSpan.FromTicks(TimeSpan.TicksPerMillisecond / 2);
+        clock.Advance(Budget - halfMillisecond);
+        clock.OnTimer = () => clock.Advance(halfMillisecond);
+
+        var failure = await Assert.ThrowsAsync<TerminalCapacityException>(
+            async () => (await dispatch.SendAsync(ct, fallback: true)).Dispose());
+        var source = (ProxyErrorException)failure!.InnerException!;
+        await Assert.That(source.Error.HttpStatus).IsEqualTo(529);
+        await Assert.That(source.Error.RetryAfter).IsEqualTo("2");
+        await Assert.That(dispatch.Recovery.FallbackFetchStarted).IsFalse();
+        await Assert.That(dispatch.Effects.Contains(BudgetExhausted)).IsTrue();
+        await Assert.That(sends).IsEqualTo(0);
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task CorruptCompressedErrorBodyKeepsTheUpstreamStatus(CancellationToken ct)
+    {
+        var clock = new FakeTimeProvider();
+        using var dispatch = new Fixture(clock, _ => Task.FromResult(
+            new HttpResponseMessage((HttpStatusCode)529) { Content = new CorruptContent() }),
+            new UpstreamRecoveryOptions(0, Budget, Budget));
+
+        var failure = await Assert.ThrowsAsync<TerminalCapacityException>(
+            async () => (await dispatch.SendAsync(ct)).Dispose());
+        var upstream = (UpstreamFailureException)failure!.InnerException!;
+        await Assert.That(upstream.StatusCode).IsEqualTo(529);
+        await Assert.That(upstream.Body.Contains("overloaded_error", StringComparison.Ordinal)).IsTrue();
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task RetryWarningRedactsTheResponsesResourceId(CancellationToken ct)
+    {
+        var clock = new TimerClock();
+        var logger = new RecordingLogger();
+        int calls = 0;
+        using var dispatch = new Fixture(clock, _ =>
+        {
+            if (++calls == 1)
+            {
+                HttpResponseMessage limited = UpstreamDispatcherBoundaryTests.Response(HttpStatusCode.TooManyRequests);
+                limited.Headers.TryAddWithoutValidation("retry-after", "0");
+                return Task.FromResult(limited);
+            }
+
+            return Task.FromResult(UpstreamDispatcherBoundaryTests.Response(HttpStatusCode.OK));
+        }, new UpstreamRecoveryOptions(1, Budget, Budget, jitter: static () => 0.5), logger: logger);
+
+        Task<UpstreamExchange> pending = dispatch.SendAsync(ct, path: "/responses/resp_secret_123");
+        clock.Advance(TimeSpan.Zero);
+        using UpstreamExchange exchange = await pending.WaitAsync(ct);
+
+        await Assert.That(logger.Messages.Any(static message => message.Contains("/responses/{id}", StringComparison.Ordinal)))
+            .IsTrue();
+        await Assert.That(logger.Messages.Any(static message => message.Contains("resp_secret_123", StringComparison.Ordinal)))
+            .IsFalse();
+    }
+
+    private sealed class CorruptContent : HttpContent
+    {
+        protected override Task SerializeToStreamAsync(Stream stream, TransportContext? context) =>
+            Task.FromException(new InvalidDataException("corrupt compressed error body"));
+
+        protected override bool TryComputeLength(out long length)
+        {
+            length = 0;
+            return true;
+        }
+    }
+
+    private sealed class RecordingLogger : ILogger<UpstreamDispatcher>
+    {
+        private readonly List<string> _messages = [];
+
+        public IReadOnlyList<string> Messages
+        {
+            get
+            {
+                lock (_messages)
+                {
+                    return [.. _messages];
+                }
+            }
+        }
+
+        public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
+
+        public bool IsEnabled(LogLevel logLevel) => logLevel == LogLevel.Warning;
+
+        public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception,
+            Func<TState, Exception?, string> formatter)
+        {
+            if (logLevel != LogLevel.Warning)
+            {
+                return;
+            }
+
+            lock (_messages)
+            {
+                _messages.Add(formatter(state, exception));
+            }
+        }
+    }
+
+    private sealed class AdvancingOnTimerClock : FakeTimeProvider
+    {
+        private bool _advanced;
+
+        public Action? OnTimer { get; set; }
+
+        public override ITimer CreateTimer(TimerCallback callback, object? state, TimeSpan dueTime, TimeSpan period)
+        {
+            if (!_advanced)
+            {
+                _advanced = true;
+                OnTimer?.Invoke();
+            }
+
+            return base.CreateTimer(callback, state, dueTime, period);
+        }
+    }
+}

@@ -30,6 +30,7 @@ public sealed partial class GenerativePipelineRunner
         if (protocol == ClientProtocol.AnthropicMessages && output == GenerationOutput.TranslatedMessages)
         {
             byte[] translated = await ReadBodyBytesAsync(exchange, clientAbort);
+            exchange.Token.ThrowIfCancellationRequested();
             ConversationResponse result = CopilotChatResponseDecoder.Decode(translated, effects);
             if (disclosure is not null)
             {
@@ -38,6 +39,7 @@ public sealed partial class GenerativePipelineRunner
 
             var encoded = new ArrayBufferWriter<byte>(Math.Max(256, translated.Length));
             AnthropicMessagesResponseEncoder.Write(encoded, result);
+            exchange.Token.ThrowIfCancellationRequested();
             CopyDiagnosticHeaders(exchange.Response, response);
             response.StatusCode = 200;
             response.ContentType = "application/json";
@@ -46,11 +48,13 @@ public sealed partial class GenerativePipelineRunner
         }
 
         ReadOnlyMemory<byte> body = await ReadBodyBytesAsync(exchange, clientAbort);
+        exchange.Token.ThrowIfCancellationRequested();
         PatchTerminal terminal = PatchTerminal.None;
         if (protocol == ClientProtocol.OpenAiChat)
         {
             if (!CopilotChatResponseShaper.TryShapeNonStream(body, out ReadOnlyMemory<byte> shaped, out string? error))
             {
+                exchange.Token.ThrowIfCancellationRequested();
                 await CopilotChatResponseShaper.WriteErrorAsync(response, error, clientAbort);
                 return PatchTerminal.None;
             }
@@ -73,6 +77,7 @@ public sealed partial class GenerativePipelineRunner
             body = disclosure?.RewriteJson(body, parsed) ?? body;
         }
 
+        exchange.Token.ThrowIfCancellationRequested();
         CopyDiagnosticHeaders(exchange.Response, response);
         response.StatusCode = 200;
         response.ContentType = "application/json";

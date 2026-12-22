@@ -36,11 +36,14 @@ public sealed class UpstreamExchange : IDisposable, IAsyncDisposable
 
         try
         {
+            // Stop the deadline release before tearing the response down. The cancellation
+            // callback releases the lease too, so an in-flight deadline would otherwise hand the
+            // admission slot to a queued request while this upstream connection still drains.
+            _abort.Dispose();
             Response.Dispose();
         }
         finally
         {
-            _abort.Dispose();
             _lease.Release();
             _ownedTimeout?.Dispose();
         }

@@ -121,19 +121,48 @@ public sealed partial class UpstreamDispatcher
         }
     }
 
+    private async Task<UpstreamBearer> AcquireBearerAsync(
+        UpstreamAttempt attempt, UpstreamRecoveryRecord recovery, Exception? lastConnectionError, CancellationToken token)
+    {
+        if (recovery.Deadline is not { } deadline)
+        {
+            return await attempt.BearerSource.GetBearerAsync(token);
+        }
+
+        TimeSpan remaining = _clock.GetElapsedTime(_clock.GetTimestamp(), deadline);
+        if (remaining <= TimeSpan.Zero)
+        {
+            throw BudgetFailure(recovery, lastConnectionError);
+        }
+
+        // Bound the credential lookup by what is left of the recovery budget, clamped the same
+        // way as the 401 refresh so a positive sub-millisecond remainder still gets one attempt.
+        TimeSpan wait = TimeSpan.FromTicks(Math.Max(remaining.Ticks, TimeSpan.TicksPerMillisecond));
+        try
+        {
+            // Do not cancel a shared credential refresh: only this caller's wait is bounded.
+            return await attempt.BearerSource.GetBearerAsync(token).AsTask().WaitAsync(wait, _clock, token);
+        }
+        catch (TimeoutException)
+        {
+            token.ThrowIfCancellationRequested();
+            throw BudgetFailure(recovery, lastConnectionError);
+        }
+    }
+
     private async Task<UpstreamExchange> DispatchAsync(
         UpstreamAttempt attempt,
         UpstreamRecoveryRecord recovery,
         UpstreamTimeoutPolicy? ownedTimeout,
         CancellationToken token)
     {
-        UpstreamBearer bearer = await attempt.BearerSource.GetBearerAsync(token);
+        Exception? lastConnectionError = null;
+        UpstreamBearer bearer = await AcquireBearerAsync(attempt, recovery, lastConnectionError, token);
         Uri uri = new(bearer.ApiBase, attempt.Path);
         string requestId = Guid.NewGuid().ToString();
         string defaultError = attempt.DefaultError ?? "Upstream request failed";
         bool refreshAttempted = false;
         bool offerModelCooldown = attempt.OfferLocalModelCooldown;
-        Exception? lastConnectionError = null;
 
         while (true)
         {
@@ -188,7 +217,8 @@ public sealed partial class UpstreamDispatcher
                 {
                     using (fetchBudget)
                     {
-                        response = await SendOnceAsync(attempt, recovery, bearer, uri, requestId, fetchToken);
+                        response = await SendOnceAsync(
+                            attempt, recovery, bearer, uri, requestId, lastConnectionError, fetchToken);
                     }
                 }
                 catch (Exception failure)
@@ -347,7 +377,7 @@ public sealed partial class UpstreamDispatcher
                 RecordRetry(recovery);
                 if (_logger.IsEnabled(LogLevel.Warning))
                 {
-                    LogRetry(_logger, StatusLabel(status), attempt.Method.Method, uri.AbsolutePath,
+                    LogRetry(_logger, StatusLabel(status), attempt.Method.Method, SanitizeLogPath(uri.AbsolutePath),
                         FormatDuration(delayMs), recovery.RetryCount, recovery.RetryLimit);
                 }
 
@@ -517,6 +547,23 @@ public sealed partial class UpstreamDispatcher
         _ => status.ToString(CultureInfo.InvariantCulture),
     };
 
+    private static string SanitizeLogPath(string path)
+    {
+        const string marker = "/responses/";
+        int start = path.IndexOf(marker, StringComparison.Ordinal);
+        if (start < 0)
+        {
+            return path;
+        }
+
+        // A resource lookup carries a caller-supplied Responses ID; keep it out of default logs.
+        start += marker.Length;
+        int end = path.IndexOf('/', start);
+        return end < 0
+            ? string.Concat(path.AsSpan(0, start), "{id}")
+            : string.Concat(path.AsSpan(0, start), "{id}", path.AsSpan(end));
+    }
+
     private static string FormatDuration(long ms) => ms < 1000
         ? string.Create(CultureInfo.InvariantCulture, $"{ms}ms")
         : string.Create(CultureInfo.InvariantCulture, $"{(ms + 500) / 1000}s");
@@ -576,6 +623,7 @@ public sealed partial class UpstreamDispatcher
         UpstreamBearer bearer,
         Uri uri,
         string requestId,
+        Exception? lastConnectionError,
         CancellationToken cancellationToken)
     {
         using var request = new HttpRequestMessage(attempt.Method, uri);
@@ -596,6 +644,13 @@ public sealed partial class UpstreamDispatcher
         CopilotHeaders.Apply(request, bearer.Token, _editorVersion, requestId, attempt.ApiVersion, attempt.Headers);
         HttpClient client = _httpClientFactory.CreateClient(CopilotHttpClientSetup.ClientName);
         cancellationToken.ThrowIfCancellationRequested();
+        if (IsExpired(recovery))
+        {
+            // An expired sub-millisecond budget must not send the fallback request: doing so would
+            // also mark the fallback fetch as started and replace the source 529 with a 504.
+            ExceptionDispatchInfo.Throw(BudgetFailure(recovery, lastConnectionError));
+        }
+
         if (attempt.FallbackAttempt)
         {
             recovery.FallbackFetchStarted = true;

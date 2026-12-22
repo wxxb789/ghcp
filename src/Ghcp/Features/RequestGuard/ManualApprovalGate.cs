@@ -4,13 +4,15 @@ using Microsoft.Extensions.Logging.Abstractions;
 
 namespace Ghcp.Features.RequestGuard;
 
-public sealed partial class ManualApprovalGate(IApprovalConsole console, ILogger<ManualApprovalGate>? logger = null)
+public sealed partial class ManualApprovalGate(
+    IApprovalConsole console, ILogger<ManualApprovalGate>? logger = null, int maxPending = 1000)
 {
     private const string PromptText = "Accept incoming request?";
 
     private readonly Lock _sync = new();
     private readonly LinkedList<TaskCompletionSource> _pending = new();
     private readonly ILogger<ManualApprovalGate> _logger = logger ?? NullLogger<ManualApprovalGate>.Instance;
+    private readonly int _maxPending = maxPending;
     private bool _promptActive;
     private bool _warnedEndOfInput;
 
@@ -35,6 +37,12 @@ public sealed partial class ManualApprovalGate(IApprovalConsole console, ILogger
             {
                 _promptActive = true;
                 return ValueTask.CompletedTask;
+            }
+
+            if (_pending.Count >= _maxPending)
+            {
+                throw new ProxyErrorException(new ProxyError(
+                    ProxyErrorKind.QueueFull, 503, "Approval queue full"));
             }
 
             waiter = _pending.AddLast(new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously));

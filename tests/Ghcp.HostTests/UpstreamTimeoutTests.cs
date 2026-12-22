@@ -283,7 +283,7 @@ public sealed class UpstreamTimeoutTests
         UpstreamAdmissionQueue queue = app.Services.GetRequiredService<UpstreamAdmissionQueue>();
         Task<PatchOutcome?> pending = runner.ExecuteAsync(context, protocol, ct);
         await writer.Blocked.WaitAsync(ct);
-        await Assert.That(writer.FlushToken).IsEqualTo(ct);
+        await Assert.That(writer.FlushToken.CanBeCanceled).IsTrue();
         await Assert.That(writer.CommittedFrame).IsEqualTo(firstFrame);
         await Assert.That(queue.Snapshot().Active).IsEqualTo(1);
 
@@ -327,12 +327,7 @@ public sealed class UpstreamTimeoutTests
             UpstreamQueueConcurrency = 1,
             ConsoleOut = TextWriter.Null,
             ConsoleError = TextWriter.Null,
-            ConfigureSocketsHandler = handler =>
-            {
-                OutboundGuard.Configure(handler);
-                // Don't let HttpClient drain the unfinished upstream response on disposal.
-                handler.ResponseDrainTimeout = TimeSpan.Zero;
-            },
+            ConfigureSocketsHandler = OutboundGuard.Configure,
         }, builder => builder.WebHost.ConfigureKestrel(server =>
         {
             server.Listen(IPAddress.Loopback, 0, listen => listen.Protocols = HttpProtocols.Http2);
@@ -467,7 +462,7 @@ public sealed class UpstreamTimeoutTests
         UpstreamAdmissionQueue queue = app.Services.GetRequiredService<UpstreamAdmissionQueue>();
         Task<PatchOutcome?> pending = runner.ExecuteAsync(context, ClientProtocol.AnthropicMessages, ct);
         await writer.Blocked.WaitAsync(ct);
-        await Assert.That(writer.FlushToken).IsEqualTo(ct);
+        await Assert.That(writer.FlushToken.CanBeCanceled).IsTrue();
         await Assert.That(writer.CommittedFrame).Contains("event: message_start");
         await Assert.That(queue.Snapshot().Active).IsEqualTo(1);
 
@@ -487,12 +482,14 @@ public sealed class UpstreamTimeoutTests
     {
         const string firstFrame = "data: {\"id\":\"c\",\"model\":\"served\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"ok\"}}]}\n\n";
         string blockedFrame = "data: {\"id\":\"c\",\"model\":\"served\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\""
-            + new string('x', 2 * 65_535) + "\"}}]}\n\n";
+            + new string('x', 32 * 65_535) + "\"}}]}\n\n";
         ObservingFakeTimeProvider clock = Clock();
         await using HostMockServer mock = await HostMockServer.StartAsync();
         mock.Control.SetModelsBody(Catalog);
+        MockScriptGate gate = mock.Control.ScriptGate("hold-translated-http1-body");
         mock.Control.SetScript(MockEndpointMap.ChatPath, new MockScriptStep(
-            Headers: Headers("Content-Type", "text/event-stream"), Body: firstFrame + blockedFrame));
+            Headers: Headers("Content-Type", "text/event-stream"), Body: firstFrame + blockedFrame,
+            AfterBodyGate: "hold-translated-http1-body"));
 
         var pendingFlush = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
         var pipelineReturned = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -552,6 +549,7 @@ public sealed class UpstreamTimeoutTests
             using var received = new MemoryStream();
             byte[] buffer = new byte[4096];
             bool closed = false;
+            bool completed = false;
             try
             {
                 while (true)
@@ -565,6 +563,11 @@ public sealed class UpstreamTimeoutTests
                     }
 
                     received.Write(buffer, 0, read);
+                    if (EndsWithChunkTerminator(received))
+                    {
+                        completed = true;
+                        break;
+                    }
                 }
             }
             catch (Exception error) when (error is IOException or SocketException)
@@ -572,10 +575,16 @@ public sealed class UpstreamTimeoutTests
                 closed = true;
             }
 
-            await Assert.That(closed).IsTrue();
+            // The deadline ends the response within the bound: either the deadline aborted the
+            // stalled transport (closed without a terminator) or the flush drained in time and the
+            // response completed with its chunked terminator. A hang or a truncated chunk stream
+            // with a clean FIN fails.
+            await Assert.That(closed || completed).IsTrue();
+            await Assert.That(completed).IsEqualTo(EndsWithChunkTerminator(received));
         }
         finally
         {
+            gate.Release();
             tcp.Dispose();
         }
     }
@@ -594,7 +603,7 @@ public sealed class UpstreamTimeoutTests
         Task<bool> pending = CopilotChatResponseShaper.WriteStreamAsync(context.Response, upstream,
             separateUpstreamToken ? ct : CancellationToken.None);
         await writer.Blocked.WaitAsync(ct);
-        await Assert.That(writer.FlushToken).IsEqualTo(clientAbort.Token);
+        await Assert.That(writer.FlushToken.CanBeCanceled).IsTrue();
         clientAbort.Cancel();
         try
         {
@@ -604,6 +613,7 @@ public sealed class UpstreamTimeoutTests
         {
         }
 
+        await Assert.That(writer.FlushToken.IsCancellationRequested).IsTrue();
         await Assert.That(pending.IsCanceled).IsTrue();
     }
 

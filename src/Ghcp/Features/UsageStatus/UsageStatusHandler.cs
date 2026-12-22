@@ -56,10 +56,19 @@ public sealed class UsageStatusHandler
     {
         if (!response.IsSuccessStatusCode)
         {
-            UpstreamFailureException failure = await UpstreamFailureException.FromResponseAsync(
-                "Failed to get usage",
-                response,
-                cancellationToken);
+            UpstreamFailureException failure;
+            try
+            {
+                failure = await UpstreamFailureException.FromResponseAsync(
+                    "Failed to get usage",
+                    response,
+                    cancellationToken);
+            }
+            catch (Exception error) when (IsAbortedBodyRead(error, cancellationToken, context.RequestAborted))
+            {
+                throw new OperationCanceledException(error.Message, error, cancellationToken);
+            }
+
             await ModelsListProjection.WriteBodyAsync(
                 context,
                 failure.StatusCode,
@@ -73,10 +82,7 @@ public sealed class UsageStatusHandler
         {
             body = await response.Content.ReadAsByteArrayAsync(cancellationToken);
         }
-        catch (Exception error) when (error is IOException or HttpRequestException
-                or SocketException { SocketErrorCode: SocketError.OperationAborted or SocketError.Interrupted }
-            && cancellationToken.IsCancellationRequested
-            && !context.RequestAborted.IsCancellationRequested)
+        catch (Exception error) when (IsAbortedBodyRead(error, cancellationToken, context.RequestAborted))
         {
             throw new OperationCanceledException(error.Message, error, cancellationToken);
         }
@@ -110,4 +116,12 @@ public sealed class UsageStatusHandler
             return false;
         }
     }
+
+    // An aborted upstream read under the total deadline is a timeout, not an internal error;
+    // a client abort keeps its own cancellation priority and is never reclassified.
+    private static bool IsAbortedBodyRead(Exception error, CancellationToken deadline, CancellationToken clientAbort) =>
+        (error is IOException or HttpRequestException
+            or SocketException { SocketErrorCode: SocketError.OperationAborted or SocketError.Interrupted })
+        && deadline.IsCancellationRequested
+        && !clientAbort.IsCancellationRequested;
 }

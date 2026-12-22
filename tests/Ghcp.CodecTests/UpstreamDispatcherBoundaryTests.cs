@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Net;
 using System.Net.Sockets;
 using System.Text;
@@ -7,15 +8,16 @@ using Ghcp.Features.UpstreamDispatch;
 using Ghcp.Features.UpstreamRecovery;
 using Ghcp.Kernel.ProxyErrors;
 using Ghcp.Kernel.UpstreamCredentials;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Time.Testing;
 
 namespace Ghcp.CodecTests;
 
 public sealed class UpstreamDispatcherBoundaryTests
 {
-    private const string ErrorBody = """{"error":{"message":"upstream response","type":"fixture_error"}}""";
-    private const string BudgetExhausted = "recovery.budget_exhausted";
-    private static readonly TimeSpan Budget = TimeSpan.FromSeconds(1);
+    internal const string ErrorBody = """{"error":{"message":"upstream response","type":"fixture_error"}}""";
+    internal const string BudgetExhausted = "recovery.budget_exhausted";
+    internal static readonly TimeSpan Budget = TimeSpan.FromSeconds(1);
 
     [Test, Timeout(10_000)]
     public async Task PositiveSubMillisecondFetchBudgetCancelsAtOneMillisecond(CancellationToken ct)
@@ -79,7 +81,7 @@ public sealed class UpstreamDispatcherBoundaryTests
     [Arguments(true)]
     public async Task CanceledTotalDeadlineWinsOverRefreshBudgetTimeout(bool clientAbort, CancellationToken ct)
     {
-        var clock = new CancelingFakeTimeProvider();
+        var clock = new FakeTimeProvider();
         var refreshStarted = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var refresh = new TaskCompletionSource<UpstreamBearer?>(TaskCreationOptions.RunContinuationsAsynchronously);
         var bearer = new TestBearer(_ =>
@@ -97,16 +99,32 @@ public sealed class UpstreamDispatcherBoundaryTests
             ? null
             : dispatch.Dispatcher.CreateTimeout(cancellation.Token);
         dispatch.StartRecovery();
-        clock.AfterTimer = () => cancellation.Cancel();
 
-        Task<UpstreamExchange> pending = clientAbort
-            ? dispatch.SendAsync(cancellation.Token, bearer)
-            : dispatch.SendAsync(ct, bearer, timeout: total);
+        // Run the dispatch under a posted continuation so the refresh timeout and the total
+        // deadline cancellation are two observable steps instead of one inline continuation.
+        SynchronizationContext? previous = SynchronizationContext.Current;
+        using var pump = new ContinuationPump();
+        Task<UpstreamExchange> pending;
+        SynchronizationContext.SetSynchronizationContext(pump);
+        try
+        {
+            pending = clientAbort
+                ? dispatch.SendAsync(cancellation.Token, bearer)
+                : dispatch.SendAsync(ct, bearer, timeout: total);
+        }
+        finally
+        {
+            SynchronizationContext.SetSynchronizationContext(previous);
+        }
+
         await refreshStarted.Task.WaitAsync(ct);
         clock.Advance(Budget);
-        await Assert.That(cancellation.IsCancellationRequested).IsTrue();
+        await Assert.That(pending.IsCompleted).IsFalse();
+        cancellation.Cancel();
+        await pump.RunUntilAsync(pending, ct);
 
-        await Assert.ThrowsAsync<OperationCanceledException>(async () => (await pending.WaitAsync(ct)).Dispose());
+        var canceled = await Assert.ThrowsAsync<OperationCanceledException>(async () => (await pending).Dispose());
+        await Assert.That(canceled!.CancellationToken.IsCancellationRequested).IsTrue();
         refresh.TrySetCanceled(CancellationToken.None);
     }
 
@@ -489,25 +507,25 @@ public sealed class UpstreamDispatcherBoundaryTests
         await Assert.That(dispatch.Effects.Contains(BudgetExhausted)).IsTrue();
         await Assert.That(admission.Snapshot().Active).IsEqualTo(0);
     }
-
     private static HttpRequestException Refused(string message) =>
         new(HttpRequestError.ConnectionError, message, new SocketException((int)SocketError.ConnectionRefused));
 
-    private static HttpResponseMessage Response(HttpStatusCode status) => new(status) { Content = new StringContent(ErrorBody) };
+    internal static HttpResponseMessage Response(HttpStatusCode status) => new(status) { Content = new StringContent(ErrorBody) };
 
-    private sealed class DispatchFixture : IHttpClientFactory, IDisposable
+    internal sealed class DispatchFixture : IHttpClientFactory, IDisposable
     {
         private readonly FakeTimeProvider _clock;
         private readonly HttpClient _client;
         private readonly UpstreamDispatcher _dispatcher;
 
         public DispatchFixture(FakeTimeProvider clock, Func<CancellationToken, Task<HttpResponseMessage>> send,
-            UpstreamRecoveryOptions? recovery = null, TimeSpan upstreamTimeout = default, UpstreamAdmissionQueue? admission = null)
+            UpstreamRecoveryOptions? recovery = null, TimeSpan upstreamTimeout = default,
+            UpstreamAdmissionQueue? admission = null, ILogger<UpstreamDispatcher>? logger = null)
         {
             _clock = clock;
             _client = new HttpClient(new Handler(send)) { Timeout = Timeout.InfiniteTimeSpan };
             _dispatcher = new UpstreamDispatcher(this, CopilotHeaders.FallbackEditorVersion, clock, admission,
-                recovery, upstreamTimeout);
+                recovery, upstreamTimeout, logger);
             Recovery = _dispatcher.CreateRecovery(null, Effects);
         }
 
@@ -522,8 +540,8 @@ public sealed class UpstreamDispatcherBoundaryTests
         }
 
         public Task<UpstreamExchange> SendAsync(CancellationToken ct, TestBearer? bearer = null, bool fallback = false,
-            UpstreamRecoveryRecord? recovery = null, UpstreamTimeoutPolicy? timeout = null) =>
-            _dispatcher.SendAsync(new UpstreamAttempt(bearer ?? new TestBearer(), HttpMethod.Get, "/test",
+            UpstreamRecoveryRecord? recovery = null, UpstreamTimeoutPolicy? timeout = null, string path = "/test") =>
+            _dispatcher.SendAsync(new UpstreamAttempt(bearer ?? new TestBearer(), HttpMethod.Get, path,
                 null, null, UpstreamRetryClass.EffectFree, Recovery: recovery ?? Recovery, Timeout: timeout,
                 FallbackAttempt: fallback), ct);
 
@@ -538,14 +556,17 @@ public sealed class UpstreamDispatcherBoundaryTests
             send(cancellationToken);
     }
 
-    private sealed class TestBearer(Func<CancellationToken, ValueTask<UpstreamBearer?>>? refresh = null) : IUpstreamBearerSource
+    internal sealed class TestBearer(
+        Func<CancellationToken, ValueTask<UpstreamBearer?>>? refresh = null,
+        Func<CancellationToken, ValueTask<UpstreamBearer>>? get = null) : IUpstreamBearerSource
     {
         private static readonly Uri ApiBase = new("http://127.0.0.1/");
         public static UpstreamBearer Replacement { get; } = new(ApiBase, "refreshed-bearer", DateTimeOffset.MaxValue);
         public string CurrentToken => "test-bearer";
 
         public ValueTask<UpstreamBearer> GetBearerAsync(CancellationToken cancellationToken) =>
-            ValueTask.FromResult(new UpstreamBearer(ApiBase, CurrentToken, DateTimeOffset.MaxValue));
+            get?.Invoke(cancellationToken)
+            ?? ValueTask.FromResult(new UpstreamBearer(ApiBase, CurrentToken, DateTimeOffset.MaxValue));
 
         public ValueTask<UpstreamBearer?> RefreshAfterUnauthorizedAsync(CancellationToken cancellationToken) =>
             refresh?.Invoke(cancellationToken) ?? ValueTask.FromResult<UpstreamBearer?>(null);
@@ -588,7 +609,7 @@ public sealed class UpstreamDispatcherBoundaryTests
         }
     }
 
-    private sealed class TimerClock : FakeTimeProvider
+    internal sealed class TimerClock : FakeTimeProvider
     {
         private readonly TaskCompletionSource _firstTimer = new(TaskCreationOptions.RunContinuationsAsynchronously);
         public Task FirstTimer => _firstTimer.Task;
@@ -603,16 +624,40 @@ public sealed class UpstreamDispatcherBoundaryTests
         }
     }
 
-    private sealed class CancelingFakeTimeProvider : FakeTimeProvider
+    private sealed class ContinuationPump : SynchronizationContext, IDisposable
     {
-        public Action? AfterTimer { get; set; }
+        private readonly ConcurrentQueue<(SendOrPostCallback Callback, object? State)> _queue = new();
+        private readonly SemaphoreSlim _posted = new(0);
 
-        public override ITimer CreateTimer(TimerCallback callback, object? state, TimeSpan dueTime, TimeSpan period) =>
-            base.CreateTimer(s =>
+        public override void Post(SendOrPostCallback d, object? state)
+        {
+            _queue.Enqueue((d, state));
+            _posted.Release();
+        }
+
+        public async Task RunUntilAsync(Task task, CancellationToken cancellationToken)
+        {
+            while (!task.IsCompleted)
             {
-                AfterTimer?.Invoke();
-                callback(s);
-            }, state, dueTime, period);
-    }
+                await _posted.WaitAsync(cancellationToken);
+                if (!_queue.TryDequeue(out (SendOrPostCallback Callback, object? State) item))
+                {
+                    continue;
+                }
 
+                SynchronizationContext? outer = Current;
+                SetSynchronizationContext(this);
+                try
+                {
+                    item.Callback(item.State);
+                }
+                finally
+                {
+                    SetSynchronizationContext(outer);
+                }
+            }
+        }
+
+        public void Dispose() => _posted.Dispose();
+    }
 }

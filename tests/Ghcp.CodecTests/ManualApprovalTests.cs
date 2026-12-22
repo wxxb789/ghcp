@@ -153,7 +153,8 @@ public sealed class ManualApprovalTests
             },
             () => !keys.IsEmpty,
             () => keys.TryDequeue(out ConsoleKeyInfo key) ? key : throw new InvalidOperationException("No key available."),
-            output);
+            output,
+            stdinIsBackground: () => false);
         var gate = new ManualApprovalGate(console);
         using var aborted = CancellationTokenSource.CreateLinkedTokenSource(ct);
         Task first = gate.AcquireAsync(aborted.Token).AsTask();
@@ -185,11 +186,12 @@ public sealed class ManualApprovalTests
     [Arguments(true)]
     public async Task ConsoleRestoresControlCModeAfterReadingCancel(bool previousMode, CancellationToken ct)
     {
+        var clock = new ApprovalPollClock();
         bool mode = previousMode;
-        bool keyAvailable = true;
+        bool keyAvailable = false;
         using var output = new StringWriter();
         var console = new BclApprovalConsole(
-            new FakeTimeProvider(),
+            clock,
             () => false,
             () => mode,
             value => mode = value,
@@ -199,10 +201,15 @@ public sealed class ManualApprovalTests
                 keyAvailable = false;
                 return mode ? Input('\u0003').KeyInfo : Input('y').KeyInfo;
             },
-            output);
+            output,
+            stdinIsBackground: () => false);
 
         var gate = new ManualApprovalGate(console);
-        var failure = await Assert.ThrowsAsync<ProxyErrorException>(() => gate.AcquireAsync(ct).AsTask());
+        Task approval = gate.AcquireAsync(ct).AsTask();
+        await clock.Polls.ReadAsync(ct);
+        keyAvailable = true;
+        clock.Advance(TimeSpan.FromMilliseconds(25));
+        var failure = await Assert.ThrowsAsync<ProxyErrorException>(() => approval.WaitAsync(ct));
 
         await Assert.That(failure!.Error.Kind).IsEqualTo(ProxyErrorKind.ApprovalRejected);
         await Assert.That(mode).IsEqualTo(previousMode);
@@ -220,7 +227,7 @@ public sealed class ManualApprovalTests
             "eot" => '\u0004',
             _ => throw new ArgumentOutOfRangeException(nameof(label), label, null),
         };
-        bool keyAvailable = true;
+        bool keyAvailable = false;
         var console = new BclApprovalConsole(
             new FakeTimeProvider(),
             () => false,
@@ -232,9 +239,11 @@ public sealed class ManualApprovalTests
                 keyAvailable = false;
                 return new ConsoleKeyInfo(character, 0, false, false, false);
             },
-            TextWriter.Null);
+            TextWriter.Null,
+            stdinIsBackground: () => false);
 
         using IApprovalPrompt prompt = console.OpenPrompt();
+        keyAvailable = true;
         ApprovalInput input = await prompt.ReadAsync(ct);
 
         await Assert.That(input.Kind).IsEqualTo(ApprovalInputKind.EndOfInput);
@@ -256,7 +265,8 @@ public sealed class ManualApprovalTests
             },
             () => throw new IOException("Terminal detached before reading a key."),
             () => throw new InvalidOperationException("No key available."),
-            TextWriter.Null);
+            TextWriter.Null,
+            stdinIsBackground: () => false);
 
         var gate = new ManualApprovalGate(console);
         var refused = await Assert.ThrowsAsync<ProxyErrorException>(() => gate.AcquireAsync(ct).AsTask());
@@ -274,7 +284,8 @@ public sealed class ManualApprovalTests
             _ => throw new InvalidOperationException("redirected input has no raw mode"),
             () => throw new InvalidOperationException("redirected input must not be polled"),
             () => throw new InvalidOperationException("redirected input must not be read"),
-            output);
+            output,
+            stdinIsBackground: () => false);
 
         var gate = new ManualApprovalGate(console);
         var failure = await Assert.ThrowsAsync<ProxyErrorException>(() => gate.AcquireAsync(ct).AsTask());
@@ -298,6 +309,74 @@ public sealed class ManualApprovalTests
         await Assert.That(first!.Error.Kind).IsEqualTo(ProxyErrorKind.ApprovalRejected);
         await Assert.That(second!.Error.Kind).IsEqualTo(ProxyErrorKind.RateLimited);
         await Assert.That(console.Prompts.SequenceEqual([Initial])).IsTrue();
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task BufferedKeysNeverApproveTheNextPrompt(CancellationToken ct)
+    {
+        var keys = new ConcurrentQueue<ConsoleKeyInfo>();
+        var console = new BclApprovalConsole(
+            new FakeTimeProvider(),
+            () => false,
+            () => false,
+            _ => { },
+            () => !keys.IsEmpty,
+            () => keys.TryDequeue(out ConsoleKeyInfo key) ? key : throw new InvalidOperationException("No key available."),
+            TextWriter.Null,
+            stdinIsBackground: () => false);
+
+        keys.Enqueue(Input('y').KeyInfo);
+        using (IApprovalPrompt first = console.OpenPrompt())
+        {
+            keys.Enqueue(Input('n').KeyInfo);
+            await Assert.That((await first.ReadAsync(ct)).KeyInfo.KeyChar).IsEqualTo('n');
+        }
+
+        // A key pressed after the first prompt closed must not answer the second prompt.
+        keys.Enqueue(Input('y').KeyInfo);
+        using IApprovalPrompt second = console.OpenPrompt();
+        keys.Enqueue(Input('n').KeyInfo);
+        await Assert.That((await second.ReadAsync(ct)).KeyInfo.KeyChar).IsEqualTo('n');
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task BackgroundProcessGroupStdinRejectsWithoutEnteringRawMode(CancellationToken ct)
+    {
+        var console = new BclApprovalConsole(
+            new FakeTimeProvider(),
+            () => false,
+            () => throw new InvalidOperationException("background input has no raw mode"),
+            _ => throw new InvalidOperationException("background input has no raw mode"),
+            () => throw new InvalidOperationException("background input must not be polled"),
+            () => throw new InvalidOperationException("background input must not be read"),
+            TextWriter.Null,
+            stdinIsBackground: () => true);
+
+        var gate = new ManualApprovalGate(console);
+        var failure = await Assert.ThrowsAsync<ProxyErrorException>(() => gate.AcquireAsync(ct).AsTask());
+
+        await Assert.That(failure!.Error.Kind).IsEqualTo(ProxyErrorKind.ApprovalRejected);
+        await Assert.That(failure.Error.HttpStatus).IsEqualTo(403);
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task FullPendingQueueRejectsInsteadOfGrowing(CancellationToken ct)
+    {
+        var console = new ScriptedConsole();
+        var gate = new ManualApprovalGate(console, maxPending: 1);
+
+        Task first = gate.AcquireAsync(ct).AsTask();
+        Task queued = gate.AcquireAsync(ct).AsTask();
+        var failure = await Assert.ThrowsAsync<ProxyErrorException>(() => gate.AcquireAsync(ct).AsTask());
+        await Assert.That(failure!.Error.Kind).IsEqualTo(ProxyErrorKind.QueueFull);
+        await Assert.That(failure.Error.HttpStatus).IsEqualTo(503);
+        await Assert.That(failure.Error.Message).IsEqualTo("Approval queue full");
+
+        console.Send(Input('y'));
+        await first.WaitAsync(ct);
+        console.Send(Input('y'));
+        await queued.WaitAsync(ct);
+        await Assert.That(console.Prompts.SequenceEqual([Initial, Initial])).IsTrue();
     }
 
     private static ApprovalInput Input(char key) => key switch

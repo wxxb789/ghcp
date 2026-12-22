@@ -1,0 +1,111 @@
+using System.Net;
+using System.Net.Sockets;
+using System.Text;
+using Ghcp.MockUpstream;
+using static Ghcp.HostTests.RecoveryRouteProbe;
+
+namespace Ghcp.HostTests;
+
+/// <summary>
+/// A total deadline that expires while a completed 2xx payload is being projected, or while a
+/// non-2xx error body is being read, must still end as the route's 504 timeout envelope.
+/// </summary>
+public sealed class UpstreamProjectionDeadlineTests
+{
+    private const string ChatJson = """
+        {"id":"completion","object":"chat.completion","model":"gpt-4.1","choices":[{"index":0,"message":{"role":"assistant","content":"ok"},"finish_reason":"stop"}]}
+        """;
+
+    [Test, Timeout(10_000)]
+    [Arguments(ChatPath)]
+    [Arguments(MessagesPath)]
+    public async Task TotalDeadlineDuringJsonProjectionReturns504(string route, CancellationToken ct)
+    {
+        ObservingFakeTimeProvider clock = Clock();
+        string requestBody = route == MessagesPath ? Messages(TranslatedMessagesSource) : Chat();
+        await using TestApp app = await HostFixture.StartAsync(
+            timeProvider: clock,
+            modelsBody: Catalog,
+            upstreamTimeoutSeconds: 3,
+            wrapPrimary: inner =>
+            {
+                var invoker = new HttpMessageInvoker(inner, disposeHandler: false);
+                return new DelegateHttpHandler((request, token) =>
+                    request.RequestUri?.AbsolutePath == MockEndpointMap.ChatPath
+                        ? Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
+                        {
+                            Content = new DeadlineAdvancingContent(clock, Encoding.UTF8.GetBytes(ChatJson)),
+                        })
+                        : invoker.SendAsync(request, token));
+            });
+
+        using HttpResponseMessage response = await PostAsync(app, route, ct, requestBody);
+
+        await ErrorAsync(response, 504, "timeout_error", TimeoutMessage, ct, anthropic: route == MessagesPath);
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task TotalDeadlineDuringUsageErrorBodyReadMapsToTimeout(CancellationToken ct)
+    {
+        ObservingFakeTimeProvider clock = Clock();
+        await using TestApp app = await HostFixture.StartAsync(
+            timeProvider: clock,
+            modelsBody: Catalog,
+            upstreamTimeoutSeconds: 3,
+            wrapPrimary: inner =>
+            {
+                var invoker = new HttpMessageInvoker(inner, disposeHandler: false);
+                return new DelegateHttpHandler((request, token) =>
+                    request.RequestUri?.AbsolutePath == MockEndpointMap.UsagePath
+                        ? Task.FromResult(new HttpResponseMessage(HttpStatusCode.TooManyRequests)
+                        {
+                            Content = new DeadlineAdvancingFailureContent(clock),
+                        })
+                        : invoker.SendAsync(request, token));
+            });
+
+        using HttpResponseMessage response = await SendAsync(app, HttpMethod.Get, "/usage", null, ct);
+
+        await ErrorAsync(response, 504, "timeout_error", TimeoutMessage, ct);
+    }
+
+    private static void ExpireDeadline(ObservingFakeTimeProvider clock) => clock.Advance(TimeSpan.FromSeconds(3));
+
+    private sealed class DeadlineAdvancingContent(ObservingFakeTimeProvider clock, byte[] body) : HttpContent
+    {
+        protected override Task SerializeToStreamAsync(Stream stream, TransportContext? context) =>
+            SerializeToStreamAsync(stream, context, CancellationToken.None);
+
+        protected override async Task SerializeToStreamAsync(
+            Stream stream, TransportContext? context, CancellationToken cancellationToken)
+        {
+            await stream.WriteAsync(body, cancellationToken);
+            ExpireDeadline(clock);
+        }
+
+        protected override bool TryComputeLength(out long length)
+        {
+            length = body.Length;
+            return true;
+        }
+    }
+
+    private sealed class DeadlineAdvancingFailureContent(ObservingFakeTimeProvider clock) : HttpContent
+    {
+        protected override Task SerializeToStreamAsync(Stream stream, TransportContext? context) =>
+            SerializeToStreamAsync(stream, context, CancellationToken.None);
+
+        protected override Task SerializeToStreamAsync(
+            Stream stream, TransportContext? context, CancellationToken cancellationToken)
+        {
+            ExpireDeadline(clock);
+            throw new SocketException((int)SocketError.OperationAborted);
+        }
+
+        protected override bool TryComputeLength(out long length)
+        {
+            length = 0;
+            return true;
+        }
+    }
+}

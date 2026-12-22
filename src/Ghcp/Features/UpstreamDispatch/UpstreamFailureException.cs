@@ -55,8 +55,10 @@ public sealed class UpstreamFailureException : Exception
             rawBytes = await response.Content.ReadAsByteArrayAsync(cancellationToken);
             cancellationToken.ThrowIfCancellationRequested();
         }
+        // InvalidDataException covers a corrupt gzip/deflate/brotli error body: an unreadable
+        // payload must not turn the upstream status (for example a capacity 529) into a local 500.
         catch (Exception ex) when (ex is HttpRequestException or IOException or ObjectDisposedException
-            or TimeoutException or OperationCanceledException or InvalidOperationException)
+            or TimeoutException or OperationCanceledException or InvalidOperationException or InvalidDataException)
         {
             cancellationToken.ThrowIfCancellationRequested();
             rawBytes = [];

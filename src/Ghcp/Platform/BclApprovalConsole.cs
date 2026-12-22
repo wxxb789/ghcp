@@ -1,3 +1,5 @@
+using Ghcp.Platform.Unix;
+
 namespace Ghcp.Platform;
 
 public sealed class BclApprovalConsole : IApprovalConsole
@@ -11,6 +13,7 @@ public sealed class BclApprovalConsole : IApprovalConsole
     private readonly Func<bool> _keyAvailable;
     private readonly Func<ConsoleKeyInfo> _readKey;
     private readonly TextWriter _output;
+    private readonly Func<bool> _stdinIsBackground;
 
     public BclApprovalConsole(TimeProvider timeProvider)
         : this(
@@ -20,7 +23,8 @@ public sealed class BclApprovalConsole : IApprovalConsole
             static value => Console.TreatControlCAsInput = value,
             static () => Console.KeyAvailable,
             static () => Console.ReadKey(intercept: true),
-            Console.Error)
+            Console.Error,
+            DefaultStdinIsBackground)
     {
     }
 
@@ -31,7 +35,8 @@ public sealed class BclApprovalConsole : IApprovalConsole
         Action<bool> setControlCMode,
         Func<bool> keyAvailable,
         Func<ConsoleKeyInfo> readKey,
-        TextWriter output)
+        TextWriter output,
+        Func<bool>? stdinIsBackground = null)
     {
         _timeProvider = timeProvider;
         _inputRedirected = inputRedirected;
@@ -40,11 +45,14 @@ public sealed class BclApprovalConsole : IApprovalConsole
         _keyAvailable = keyAvailable;
         _readKey = readKey;
         _output = output;
+        _stdinIsBackground = stdinIsBackground ?? DefaultStdinIsBackground;
     }
 
     public IApprovalPrompt OpenPrompt()
     {
-        if (_inputRedirected())
+        // A background process group must never touch the terminal (SIGTTOU would suspend the
+        // proxy), and redirected input has no terminal state at all.
+        if (_inputRedirected() || _stdinIsBackground())
         {
             return TerminalPrompt.Closed;
         }
@@ -53,11 +61,31 @@ public sealed class BclApprovalConsole : IApprovalConsole
         {
             bool previousMode = _getControlCMode();
             _setControlCMode(true);
+            DrainBufferedKeys();
             return new TerminalPrompt(this, previousMode);
         }
         catch (IOException)
         {
             return TerminalPrompt.Closed;
+        }
+    }
+
+    private static bool DefaultStdinIsBackground() =>
+        !OperatingSystem.IsWindows() && UnixTerminal.StdinIsBackgroundProcessGroup();
+
+    private void DrainBufferedKeys()
+    {
+        try
+        {
+            // A key pressed after the previous prompt closed would otherwise approve this one.
+            while (_keyAvailable())
+            {
+                _ = _readKey();
+            }
+        }
+        catch (Exception error) when (error is IOException or InvalidOperationException)
+        {
+            // A detached or redirected console reports no usable keys; the first read decides.
         }
     }
 

@@ -212,6 +212,22 @@ internal static class RecoveryRouteProbe
         return frame.ToString();
     }
 
+    /// <summary>True when a captured chunked HTTP/1.1 response ended with its terminating chunk.</summary>
+    internal static bool EndsWithChunkTerminator(MemoryStream received)
+    {
+        if (received.Length < 5)
+        {
+            return false;
+        }
+
+        Span<byte> tail = stackalloc byte[5];
+        long position = received.Position;
+        received.Position = received.Length - 5;
+        received.ReadExactly(tail);
+        received.Position = position;
+        return tail.SequenceEqual("0\r\n\r\n"u8);
+    }
+
     internal sealed record Call(string Body, string Hash, string? RequestId);
 
     internal sealed class Capture : IDisposable
