@@ -56,7 +56,7 @@ public sealed class OracleProvenanceTests
     public async Task EveryScopedFileHasExactlyOneMatchingManifestEntry(CancellationToken ct)
     {
         string root = FindRepoRoot();
-        ILookup<string, ManifestEntry> manifest = ReadManifestEntries(root).ToLookup(entry => entry.Path, StringComparer.Ordinal);
+        ILookup<string, OracleManifestEntry> manifest = ReadManifestEntries(root).ToLookup(entry => entry.Path, StringComparer.Ordinal);
         var covered = new HashSet<string>(StringComparer.Ordinal);
         var problems = new List<string>();
         foreach ((string directory, string pattern, SearchOption depth, int minimum) in FixtureRoots)
@@ -75,7 +75,7 @@ public sealed class OracleProvenanceTests
                     continue;
                 }
 
-                ManifestEntry[] entries = manifest[relative].ToArray();
+                OracleManifestEntry[] entries = manifest[relative].ToArray();
                 if (entries.Length != 1)
                 {
                     problems.Add($"{relative}: expected exactly one manifest entry, found {entries.Length}");
@@ -112,11 +112,11 @@ public sealed class OracleProvenanceTests
     public async Task FrozenManifestMatchesFilesOrSupersededEntries(CancellationToken ct)
     {
         string root = FindRepoRoot();
-        ManifestEntry[] entries = ReadManifestEntries(root).Where(entry => entry.Manifest == LegacyManifest).ToArray();
+        OracleManifestEntry[] entries = ReadManifestEntries(root).Where(entry => entry.Manifest == LegacyManifest).ToArray();
         Dictionary<string, Superseded> retired = ReadSuperseded(root).ToDictionary(entry => entry.Path, StringComparer.Ordinal);
         var problems = new List<string>();
         await Assert.That(entries.Length).IsGreaterThanOrEqualTo(400);
-        foreach (ManifestEntry entry in entries)
+        foreach (OracleManifestEntry entry in entries)
         {
             ct.ThrowIfCancellationRequested();
             if (!FixtureRoots.Take(4).Any(fixture => entry.Path.StartsWith(fixture.Directory + "/", StringComparison.Ordinal)))
@@ -139,7 +139,7 @@ public sealed class OracleProvenanceTests
     public async Task SupersededFilesAreAbsentAndMatchTheirPriorManifest(CancellationToken ct)
     {
         string root = FindRepoRoot();
-        ILookup<string, ManifestEntry> prior = ReadManifestEntries(root).ToLookup(entry => entry.Path, StringComparer.Ordinal);
+        ILookup<string, OracleManifestEntry> prior = ReadManifestEntries(root).ToLookup(entry => entry.Path, StringComparer.Ordinal);
         Superseded[] retired = ReadSuperseded(root);
         await Assert.That(retired.Length).IsEqualTo(16);
         await Assert.That(retired.Select(entry => entry.Path).Distinct(StringComparer.Ordinal).Count()).IsEqualTo(16);
@@ -151,7 +151,7 @@ public sealed class OracleProvenanceTests
             await Assert.That(File.Exists(Path.Combine(root, entry.Path))).IsFalse().Because(entry.Path);
             if (entry.Manifest is not null)
             {
-                ManifestEntry[] matches = prior[entry.Path].Where(item => item.Manifest == entry.Manifest).ToArray();
+                OracleManifestEntry[] matches = prior[entry.Path].Where(item => item.Manifest == entry.Manifest).ToArray();
                 await Assert.That(matches.Length).IsEqualTo(1).Because(entry.Path);
                 await Assert.That(matches[0].Sha256).IsEqualTo(entry.Sha256).Because(entry.Path);
             }
@@ -239,14 +239,14 @@ public sealed class OracleProvenanceTests
         }
     }
 
-    private static IEnumerable<ManifestEntry> ReadManifestEntries(string root)
+    private static IEnumerable<OracleManifestEntry> ReadManifestEntries(string root)
     {
         foreach (string manifest in Directory.GetFiles(Path.Combine(root, ProbeRoot), "*.manifest.json"))
         {
             using JsonDocument document = Load(manifest);
             foreach (JsonElement entry in document.RootElement.EnumerateArray())
             {
-                yield return new ManifestEntry(entry.GetProperty("path").GetString()!, entry.GetProperty("sha256").GetString()!, Path.GetFileName(manifest));
+                yield return new OracleManifestEntry(entry.GetProperty("path").GetString()!, entry.GetProperty("sha256").GetString()!, Path.GetFileName(manifest));
             }
         }
     }
@@ -274,6 +274,6 @@ public sealed class OracleProvenanceTests
         return directory?.FullName ?? throw new InvalidOperationException("repository root not found above " + AppContext.BaseDirectory);
     }
 
-    private sealed record ManifestEntry(string Path, string Sha256, string Manifest);
+    private sealed record OracleManifestEntry(string Path, string Sha256, string Manifest);
     private sealed record Superseded(string Path, string Sha256, string Goal, string? Manifest);
 }
