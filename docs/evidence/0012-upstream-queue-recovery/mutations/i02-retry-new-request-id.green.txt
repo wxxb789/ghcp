@@ -1,14 +1,14 @@
-commit: 47d7cdf5cd6a5f197502f1f123bb20e5e7126cfd
+commit: 8ad474f6bd19a820d32279a607e3d96782e649f7
 command: dotnet test tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release -p:RestoreLockedMode=true --no-restore -- --treenode-filter "/*/Ghcp.HostTests/UpstreamRecoveryRouteTests/TwoRetriesReuseEncodedBytesRequestIdAndBearer*" --output detailed --show-test-results all --progress off
-restored: src/Ghcp/Features/UpstreamDispatch/UpstreamDispatcher.cs:644
-Running tests from Q:\.tools\.temp\ghcp-rr-g0012-ysagnst3\w2\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+restored: src/Ghcp/Features/UpstreamDispatch/UpstreamDispatcher.cs:654
+Running tests from Q:\.tools\.temp\ghcp-rr-g0012-39khqdf7\w1\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
 warn: Ghcp.Features.UpstreamDispatch.UpstreamDispatcher[1845716414]
       Upstream rate limited (429); retrying POST /chat/completions in 0ms (attempt 1/2)
 warn: Ghcp.Features.UpstreamDispatch.UpstreamDispatcher[1845716414]
       Upstream overloaded (529); retrying POST /chat/completions in 0ms (attempt 2/2)
 Shutting down gracefully...
-passed TwoRetriesReuseEncodedBytesRequestIdAndBearer (1s 001ms)
-  from Q:\.tools\.temp\ghcp-rr-g0012-ysagnst3\w2\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed TwoRetriesReuseEncodedBytesRequestIdAndBearer (922ms)
+  from Q:\.tools\.temp\ghcp-rr-g0012-39khqdf7\w1\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
   Standard output
     warn: Ghcp.Features.UpstreamDispatch.UpstreamDispatcher[1845716414]
           Upstream rate limited (429); retrying POST /chat/completions in 0ms (attempt 1/2)
@@ -17,14 +17,14 @@ passed TwoRetriesReuseEncodedBytesRequestIdAndBearer (1s 001ms)
     Shutting down gracefully...
     
   Error output
-Q:\.tools\.temp\ghcp-rr-g0012-ysagnst3\w2\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) passed [+1/x0/?0] (2s 121ms)
+Q:\.tools\.temp\ghcp-rr-g0012-39khqdf7\w1\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) passed [+1/x0/?0] (1s 810ms)
 
   In process file artifacts produced:
-    - Q:\.tools\.temp\ghcp-rr-g0012-ysagnst3\w2\TestResults\Ghcp.HostTests-windows-net11.0-report.html
+    - Q:\.tools\.temp\ghcp-rr-g0012-39khqdf7\w1\TestResults\Ghcp.HostTests-windows-net11.0-report.html
 
 Test run summary: Passed!
   total: 1
   failed: 0
   succeeded: 1
   skipped: 0
-  duration: 3s 411ms
+  duration: 2s 429ms

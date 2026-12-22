@@ -1,81 +1,93 @@
-commit: b144904b73edb984d428c7240b0b479a4c36492d
+commit: 8ad474f6bd19a820d32279a607e3d96782e649f7
 command: dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release -p:RestoreLockedMode=true --no-restore -- --treenode-filter "/*/Ghcp.CodecTests/RequestRateLimiterTests/*" --output detailed --show-test-results all --progress off
-mutation: src/Ghcp/Features/RequestGuard/RequestRateLimiter.cs:56
--                 _nextSlot += _interval;
-+                 _ = _interval;
-Running tests from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed WallClockChangesCannotReopenOrExtendTheSlot (70ms)
-  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed ScheduleMatchesReference(after-boundary) (107ms)
-  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed ScheduleMatchesReference(exact-boundary) (106ms)
-  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed ScheduleMatchesReference(refusal-does-not-renew) (107ms)
-  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed ScheduleMatchesReference(one-millisecond-before) (108ms)
-  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed ScheduleMatchesReference(zero-wait) (107ms)
-  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed ScheduleMatchesReference(round-warning-up) (108ms)
-  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed MaximumSafeIntegerIntervalQueuesWithoutOverflowingTheTimer (107ms)
-  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed FractionalFinalMillisecondStillWaitsForTheBoundary (66ms)
-  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed ScheduleMatchesReference(first) (106ms)
-  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed ScheduleMatchesReference(immediate-denial) (107ms)
-  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed ScheduleMatchesReference(zero-no-wait) (107ms)
-  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed ScheduleMatchesReference(wait-after-idle-gap) (107ms)
-  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-failed ScheduleMatchesReference(wait-claims-consecutive-slots) (141ms)
-  [Test Failure] AssertionException: Expected to be true
-but found False
-
-at Assert.That(clock.Waits.SequenceEqual(waits)).IsTrue()
-  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be true
-  but found False
-  
-  at Assert.That(clock.Waits.SequenceEqual(waits)).IsTrue()
-    at Ghcp.CodecTests.RequestRateLimiterTests.ScheduleMatchesReference(String id, CancellationToken ct) in Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.CodecTests\RequestRateLimiterTests.cs:53
-       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
-failed ScheduleMatchesReference(wait-accounts-for-elapsed-time) (141ms)
-  [Test Failure] AssertionException: Expected to be true
-but found False
-
-at Assert.That(clock.Waits.SequenceEqual(waits)).IsTrue()
-  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be true
-  but found False
-  
-  at Assert.That(clock.Waits.SequenceEqual(waits)).IsTrue()
-    at Ghcp.CodecTests.RequestRateLimiterTests.ScheduleMatchesReference(String id, CancellationToken ct) in Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.CodecTests\RequestRateLimiterTests.cs:53
-       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
-failed ClientAbortDoesNotReturnItsReservedSlot (142ms)
+mutation: src/Ghcp/Features/RequestGuard/RequestRateLimiter.cs:69
+-                     _nextSlot += _interval;
++                     _ = _interval;
+Running tests from Q:\.tools\.temp\ghcp-rr-g0012-39khqdf7\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ScheduleMatchesReference(refusal-does-not-renew) (102ms)
+  from Q:\.tools\.temp\ghcp-rr-g0012-39khqdf7\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ScheduleMatchesReference(zero-no-wait) (100ms)
+  from Q:\.tools\.temp\ghcp-rr-g0012-39khqdf7\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ScheduleMatchesReference(after-boundary) (100ms)
+  from Q:\.tools\.temp\ghcp-rr-g0012-39khqdf7\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed FractionalFinalMillisecondStillWaitsForTheBoundary (69ms)
+  from Q:\.tools\.temp\ghcp-rr-g0012-39khqdf7\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ScheduleMatchesReference(wait-after-idle-gap) (102ms)
+  from Q:\.tools\.temp\ghcp-rr-g0012-39khqdf7\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ScheduleMatchesReference(round-warning-up) (102ms)
+  from Q:\.tools\.temp\ghcp-rr-g0012-39khqdf7\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ScheduleMatchesReference(immediate-denial) (102ms)
+  from Q:\.tools\.temp\ghcp-rr-g0012-39khqdf7\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ScheduleMatchesReference(one-millisecond-before) (101ms)
+  from Q:\.tools\.temp\ghcp-rr-g0012-39khqdf7\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ScheduleMatchesReference(exact-boundary) (100ms)
+  from Q:\.tools\.temp\ghcp-rr-g0012-39khqdf7\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed MaximumSafeIntegerIntervalQueuesWithoutOverflowingTheTimer (96ms)
+  from Q:\.tools\.temp\ghcp-rr-g0012-39khqdf7\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ScheduleMatchesReference(first) (100ms)
+  from Q:\.tools\.temp\ghcp-rr-g0012-39khqdf7\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ScheduleMatchesReference(zero-wait) (100ms)
+  from Q:\.tools\.temp\ghcp-rr-g0012-39khqdf7\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed WallClockChangesCannotReopenOrExtendTheSlot (71ms)
+  from Q:\.tools\.temp\ghcp-rr-g0012-39khqdf7\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+failed ClientAbortDoesNotReturnItsReservedSlot (127ms)
   [Test Failure] AssertionException: Expected to be false
 but found True
 
 at Assert.That(next.IsCompleted).IsFalse()
-  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  from Q:\.tools\.temp\ghcp-rr-g0012-39khqdf7\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
   TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be false
   but found True
   
   at Assert.That(next.IsCompleted).IsFalse()
-    at Ghcp.CodecTests.RequestRateLimiterTests.ClientAbortDoesNotReturnItsReservedSlot(CancellationToken ct) in Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.CodecTests\RequestRateLimiterTests.cs:81
+    at Ghcp.CodecTests.RequestRateLimiterTests.ClientAbortDoesNotReturnItsReservedSlot(CancellationToken ct) in Q:\.tools\.temp\ghcp-rr-g0012-39khqdf7\w1\tests\Ghcp.CodecTests\RequestRateLimiterTests.cs:81
        --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
-Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) failed with 3 error(s) [+13/x3/?0] (1s 446ms)
+failed ScheduleMatchesReference(wait-accounts-for-elapsed-time) (127ms)
+  [Test Failure] AssertionException: Expected to be true
+but found False
+
+at Assert.That(clock.Waits.SequenceEqual(waits)).IsTrue()
+  from Q:\.tools\.temp\ghcp-rr-g0012-39khqdf7\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be true
+  but found False
+  
+  at Assert.That(clock.Waits.SequenceEqual(waits)).IsTrue()
+    at Ghcp.CodecTests.RequestRateLimiterTests.ScheduleMatchesReference(String id, CancellationToken ct) in Q:\.tools\.temp\ghcp-rr-g0012-39khqdf7\w1\tests\Ghcp.CodecTests\RequestRateLimiterTests.cs:53
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed FullWaitQueueRejectsWithoutAdvancingTheSchedule (127ms)
+  [Test Failure] AssertionException: Expected to be false
+but found True
+
+at Assert.That(next.IsCompleted).IsFalse()
+  from Q:\.tools\.temp\ghcp-rr-g0012-39khqdf7\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be false
+  but found True
+  
+  at Assert.That(next.IsCompleted).IsFalse()
+    at Ghcp.CodecTests.RequestRateLimiterTests.FullWaitQueueRejectsWithoutAdvancingTheSchedule(CancellationToken ct) in Q:\.tools\.temp\ghcp-rr-g0012-39khqdf7\w1\tests\Ghcp.CodecTests\RequestRateLimiterTests.cs:109
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed ScheduleMatchesReference(wait-claims-consecutive-slots) (127ms)
+  [Test Failure] AssertionException: Expected to be true
+but found False
+
+at Assert.That(clock.Waits.SequenceEqual(waits)).IsTrue()
+  from Q:\.tools\.temp\ghcp-rr-g0012-39khqdf7\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be true
+  but found False
+  
+  at Assert.That(clock.Waits.SequenceEqual(waits)).IsTrue()
+    at Ghcp.CodecTests.RequestRateLimiterTests.ScheduleMatchesReference(String id, CancellationToken ct) in Q:\.tools\.temp\ghcp-rr-g0012-39khqdf7\w1\tests\Ghcp.CodecTests\RequestRateLimiterTests.cs:53
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+Q:\.tools\.temp\ghcp-rr-g0012-39khqdf7\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) failed with 4 error(s) [+13/x4/?0] (1s 162ms)
 Exit code: 2
 
   In process file artifacts produced:
-    - Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
+    - Q:\.tools\.temp\ghcp-rr-g0012-39khqdf7\w1\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
 
 Test run summary: Failed!
-  total: 16
-  failed: 3
+  total: 17
+  failed: 4
   succeeded: 13
   skipped: 0
-  duration: 2s 081ms
+  duration: 1s 859ms
 Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes
