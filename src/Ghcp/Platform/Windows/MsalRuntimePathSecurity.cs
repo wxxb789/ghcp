@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
 using System.Security.AccessControl;
 using System.Security.Principal;
@@ -5,7 +6,7 @@ using System.Security.Principal;
 namespace Ghcp.Platform.Windows;
 
 [SupportedOSPlatform("windows")]
-internal static class MsalRuntimePathSecurity
+internal static partial class MsalRuntimePathSecurity
 {
     internal const string SystemSid = "S-1-5-18";
     internal const string AdministratorsSid = "S-1-5-32-544";
@@ -18,6 +19,16 @@ internal static class MsalRuntimePathSecurity
     private const uint DangerousRights = DeleteRight | WriteDacRight | WriteOwnerRight | FileDeleteChildRight;
     private const uint FullControlRights = 0x001F01FF;
     private const AceFlags RequiredInheritance = AceFlags.ContainerInherit | AceFlags.ObjectInherit;
+    private const uint SeFileObject = 1;
+    private const uint OwnerSecurityInformation = 1;
+    private const uint DaclSecurityInformation = 4;
+    private const uint ProtectedDaclSecurityInformation = 0x80000000;
+    private const uint SddlRevision1 = 1;
+    private const uint FileReadAttributes = 0x00000080;
+    private const uint ShareReadWriteDelete = 0x00000007;
+    private const uint OpenExisting = 3;
+    private const uint FlagBackupSemantics = 0x02000000;
+    private const uint DriveFixed = 3;
 
     private static readonly SecurityIdentifier SystemSidValue = new(SystemSid);
     private static readonly SecurityIdentifier AdministratorsSidValue = new(AdministratorsSid);
@@ -212,25 +223,96 @@ internal static class MsalRuntimePathSecurity
         return rejection is null ? null : FormatAncestorRejection(path, rejection);
     }
 
-    internal static string? CheckAndRepairNativeDirectory(string path, string currentUserSid)
+    internal static string? CheckLocalVolume(MsalRuntimeAbi abi, string fullPath, string root)
+    {
+        if (string.IsNullOrEmpty(root) || root.Length < 3 || root[1] != ':'
+            || fullPath.StartsWith(@"\\", StringComparison.Ordinal))
+        {
+            return "MSALRuntime path rejected: non-local native path";
+        }
+
+        if (abi.GetDriveTypeW(root) != DriveFixed)
+        {
+            return "MSALRuntime path rejected: volume is not a fixed local drive";
+        }
+
+        nint volumeHandle = abi.CreateFileW(
+            root, 0, ShareReadWriteDelete, 0, OpenExisting, FlagBackupSemantics, 0);
+        if (volumeHandle == 0 || volumeHandle == -1)
+        {
+            return "MSALRuntime path rejected: cannot open volume root";
+        }
+
+        try
+        {
+            unsafe
+            {
+                var buffer = new char[64];
+                fixed (char* name = buffer)
+                {
+                    if (!abi.GetVolumeInformationByHandleW(
+                            volumeHandle, null, 0, out _, out _, out _, name, (uint)buffer.Length))
+                    {
+                        return "MSALRuntime path rejected: cannot query volume file system";
+                    }
+
+                    string fileSystem = new string(name);
+                    if (!fileSystem.Equals("NTFS", StringComparison.OrdinalIgnoreCase)
+                        && !fileSystem.Equals("ReFS", StringComparison.OrdinalIgnoreCase))
+                    {
+                        return $"MSALRuntime path rejected: unsupported file system {fileSystem}";
+                    }
+                }
+            }
+
+            return null;
+        }
+        finally
+        {
+            abi.CloseHandle(volumeHandle);
+        }
+    }
+
+    internal static string? CheckHandleAncestor(
+        MsalRuntimeAbi abi, nint handle, string path, string currentUserSid)
+    {
+        RawSecurityDescriptor? descriptor = abi.GetHandleSecurity(handle);
+        if (descriptor is null)
+        {
+            return $"MSALRuntime path rejected: could not read security descriptor: {path}";
+        }
+
+        Rejection? rejection = EvaluateAncestor(descriptor, new SecurityIdentifier(currentUserSid));
+        return rejection is null ? null : FormatAncestorRejection(path, rejection);
+    }
+
+    internal static string? CheckAndRepairNativeDirectory(
+        MsalRuntimeAbi abi, nint handle, string path, string currentUserSid)
     {
         var user = new SecurityIdentifier(currentUserSid);
         string failure = $"MSALRuntime path rejected: could not secure native directory: {path}";
         try
         {
-            RawSecurityDescriptor descriptor = ReadDirectoryDescriptor(path);
-            if (descriptor.Owner is null || descriptor.Owner != user)
+            if (CheckNativeDirectoryOwner(abi, handle, path, currentUserSid) is { } ownerError)
             {
-                string owner = descriptor.Owner is { } ownerSid ? DescribeSid(ownerSid) : "missing";
-                return $"MSALRuntime path rejected: native directory is owned by another principal: " +
-                    $"owner={owner} current={DescribeSid(user)} path={path}";
+                return ownerError;
+            }
+
+            RawSecurityDescriptor? descriptor = abi.GetHandleSecurity(handle);
+            if (descriptor is null)
+            {
+                return failure;
             }
 
             if (!IsNativeDirectoryTrusted(descriptor, user))
             {
-                ApplyProtectedDirectoryDacl(path, user);
-                descriptor = ReadDirectoryDescriptor(path);
-                if (!IsNativeDirectoryTrusted(descriptor, user))
+                if (!abi.SetHandleProtectedDacl(handle, user))
+                {
+                    return failure;
+                }
+
+                descriptor = abi.GetHandleSecurity(handle);
+                if (descriptor is null || !IsNativeDirectoryTrusted(descriptor, user))
                 {
                     return failure;
                 }
@@ -241,6 +323,83 @@ internal static class MsalRuntimePathSecurity
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or PrivilegeNotHeldException)
         {
             return failure;
+        }
+    }
+
+    internal static string? CheckNativeDirectoryOwner(
+        MsalRuntimeAbi abi, nint handle, string path, string currentUserSid)
+    {
+        var user = new SecurityIdentifier(currentUserSid);
+        RawSecurityDescriptor? descriptor = abi.GetHandleSecurity(handle);
+        if (descriptor is null)
+        {
+            return $"MSALRuntime path rejected: could not secure native directory: {path}";
+        }
+
+        if (descriptor.Owner is null || descriptor.Owner != user)
+        {
+            string owner = descriptor.Owner is { } ownerSid ? DescribeSid(ownerSid) : "missing";
+            return $"MSALRuntime path rejected: native directory is owned by another principal: " +
+                $"owner={owner} current={DescribeSid(user)} path={path}";
+        }
+
+        return null;
+    }
+
+    internal static RawSecurityDescriptor? ReadHandleDescriptor(nint handle)
+    {
+        uint result = NativeGetSecurityInfo(
+            handle, SeFileObject, OwnerSecurityInformation | DaclSecurityInformation,
+            out _, out _, out _, out _, out nint descriptor);
+        if (result != 0 || descriptor == 0)
+        {
+            return null;
+        }
+
+        try
+        {
+            uint length = NativeGetSecurityDescriptorLength(descriptor);
+            if (length == 0 || length > int.MaxValue)
+            {
+                return null;
+            }
+
+            var bytes = new byte[length];
+            Marshal.Copy(descriptor, bytes, 0, (int)length);
+            return new RawSecurityDescriptor(bytes, 0);
+        }
+        finally
+        {
+            _ = NativeLocalFree(descriptor);
+        }
+    }
+
+    internal static bool ApplyHandleProtectedDacl(nint handle, SecurityIdentifier user)
+    {
+        DirectorySecurity security = BuildProtectedDirectoryDacl(user);
+        string sddl = security.GetSecurityDescriptorSddlForm(AccessControlSections.Access);
+        if (NativeConvertStringSecurityDescriptorToSecurityDescriptor(
+                sddl, SddlRevision1, out nint descriptor, out _) == 0)
+        {
+            return false;
+        }
+
+        try
+        {
+            if (NativeGetSecurityDescriptorDacl(descriptor, out int present, out nint dacl, out _) == 0
+                || present == 0
+                || dacl == 0)
+            {
+                return false;
+            }
+
+            return NativeSetSecurityInfo(
+                handle, SeFileObject, DaclSecurityInformation | ProtectedDaclSecurityInformation,
+                0, 0, dacl, 0) == 0;
+        }
+        finally
+        {
+            _ = NativeLocalFree(descriptor);
         }
     }
 
@@ -331,4 +490,29 @@ internal static class MsalRuntimePathSecurity
             _ => "other",
         };
     }
+
+    [LibraryImport("advapi32.dll", EntryPoint = "GetSecurityInfo", SetLastError = true)]
+    private static partial uint NativeGetSecurityInfo(
+        nint handle, uint objectType, uint securityInfo, out nint owner, out nint group, out nint dacl,
+        out nint sacl, out nint securityDescriptor);
+
+    [LibraryImport("advapi32.dll", EntryPoint = "GetSecurityDescriptorLength")]
+    private static partial uint NativeGetSecurityDescriptorLength(nint securityDescriptor);
+
+    [LibraryImport("advapi32.dll", EntryPoint = "SetSecurityInfo", SetLastError = true)]
+    private static partial uint NativeSetSecurityInfo(
+        nint handle, uint objectType, uint securityInfo, nint owner, nint group, nint dacl, nint sacl);
+
+    [LibraryImport(
+        "advapi32.dll", EntryPoint = "ConvertStringSecurityDescriptorToSecurityDescriptorW",
+        SetLastError = true, StringMarshalling = StringMarshalling.Utf16)]
+    private static partial int NativeConvertStringSecurityDescriptorToSecurityDescriptor(
+        string sddl, uint revision, out nint securityDescriptor, out uint size);
+
+    [LibraryImport("advapi32.dll", EntryPoint = "GetSecurityDescriptorDacl", SetLastError = true)]
+    private static partial int NativeGetSecurityDescriptorDacl(
+        nint securityDescriptor, out int daclPresent, out nint dacl, out int daclDefaulted);
+
+    [LibraryImport("kernel32.dll", EntryPoint = "LocalFree", SetLastError = true)]
+    private static partial nint NativeLocalFree(nint memory);
 }

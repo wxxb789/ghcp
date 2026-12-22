@@ -10,7 +10,6 @@ internal sealed class M365BrokerChain(
     CancellationToken stopping,
     Action<string>? installNotice = null) : IDisposable
 {
-    private static readonly TimeSpan InstallDrainTimeout = TimeSpan.FromSeconds(2);
     private readonly Dictionary<string, IM365TokenBroker> registered = backends.ToDictionary(
         backend => backend.Name, StringComparer.Ordinal);
     private readonly ConcurrentDictionary<string, long> unhealthy = new(StringComparer.Ordinal);
@@ -276,18 +275,19 @@ internal sealed class M365BrokerChain(
         }
 
         background.Cancel();
-        if (pending.Length > 0)
+        if (pending.Length == 0)
         {
-            try
-            {
-                Task.WaitAll(pending, InstallDrainTimeout);
-            }
-            catch (AggregateException)
-            {
-            }
+            background.Dispose();
         }
-
-        background.Dispose();
+        else
+        {
+            _ = Task.WhenAll(pending).ContinueWith(
+                static (_, state) => ((CancellationTokenSource)state!).Dispose(),
+                background,
+                CancellationToken.None,
+                TaskContinuationOptions.ExecuteSynchronously,
+                TaskScheduler.Default);
+        }
     }
 
     private static M365BrokerResult<M365BrokerToken> WithBackend(M365BrokerResult<M365BrokerToken> result, string backend) =>

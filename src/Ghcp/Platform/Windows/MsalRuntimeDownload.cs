@@ -110,16 +110,30 @@ internal sealed class MsalRuntimeDownload(
                 " from nuget.org under the Microsoft Software License Terms: https://www.nuget.org/packages/" +
                 MsalRuntimePins.PackageId + "/" + MsalRuntimePins.Version + "/License");
 
-            using HttpResponseMessage primary = await RequestAsync(primaryFeed ?? new Uri(MsalRuntimePins.PrimaryFeed), token);
-            if (primary.StatusCode == HttpStatusCode.NotFound || (int)primary.StatusCode >= 500)
+            HttpResponseMessage? primary = null;
+            bool useFallback;
+            try
             {
-                primary.Dispose();
-                using HttpResponseMessage fallback = await RequestAsync(fallbackFeed ?? new Uri(MsalRuntimePins.FallbackFeed), token);
-                await CopyAndVerifyAsync(fallback, destination, token);
+                primary = await RequestAsync(primaryFeed ?? new Uri(MsalRuntimePins.PrimaryFeed), token);
+                useFallback = primary.StatusCode == HttpStatusCode.NotFound || (int)primary.StatusCode >= 500;
             }
-            else
+            catch (HttpRequestException) when (!cancellationToken.IsCancellationRequested && !deadline.IsCancellationRequested)
             {
-                await CopyAndVerifyAsync(primary, destination, token);
+                useFallback = true;
+            }
+
+            using (primary)
+            {
+                if (useFallback)
+                {
+                    using HttpResponseMessage fallback =
+                        await RequestAsync(fallbackFeed ?? new Uri(MsalRuntimePins.FallbackFeed), token);
+                    await CopyAndVerifyAsync(fallback, destination, token);
+                }
+                else
+                {
+                    await CopyAndVerifyAsync(primary!, destination, token);
+                }
             }
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)

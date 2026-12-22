@@ -23,14 +23,14 @@ public static class M365Command
     {
         IPlatformEnvironment resolvedEnvironment = environment ?? ProcessPlatformEnvironment.Instance;
         var command = new Command("m365", "Inspect or sign in to the Microsoft 365 token broker.");
-        Add("status", "Show availability and install state.", acceptsAccount: false, acceptsBackends: true, install: false);
-        Add("accounts", "List broker accounts.", acceptsAccount: true, acceptsBackends: true, install: false);
-        Add("token", "Acquire a token silently and report its expiry.", acceptsAccount: true, acceptsBackends: true, install: false);
-        Add("login", "Sign in interactively and report token expiry.", acceptsAccount: true, acceptsBackends: true, install: false);
-        Add("install", "Download and verify the msal runtime.", acceptsAccount: false, acceptsBackends: false, install: true);
+        Add("status", "Show availability and install state.", acceptsAccount: false, acceptsBackends: true);
+        Add("accounts", "List broker accounts.", acceptsAccount: true, acceptsBackends: true);
+        Add("token", "Acquire a token silently and report its expiry.", acceptsAccount: true, acceptsBackends: true);
+        Add("login", "Sign in interactively and report token expiry.", acceptsAccount: true, acceptsBackends: true);
+        Add("install", "Download and verify the msal runtime.", acceptsAccount: false, acceptsBackends: false);
         return command;
 
-        void Add(string name, string description, bool acceptsAccount, bool acceptsBackends, bool install)
+        void Add(string name, string description, bool acceptsAccount, bool acceptsBackends)
         {
             var action = new Command(name, description);
             var authBackends = new Option<string?>("--auth-backends") { Description = "Ordered comma-separated broker names." };

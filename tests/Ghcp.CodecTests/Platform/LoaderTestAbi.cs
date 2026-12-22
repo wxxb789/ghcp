@@ -1,4 +1,6 @@
 using System.Runtime.Versioning;
+using System.Security.AccessControl;
+using System.Security.Principal;
 using Ghcp.Platform.Windows;
 
 namespace Ghcp.CodecTests.Platform;
@@ -17,9 +19,12 @@ internal sealed class LoaderTestAbi : MsalRuntimeAbi
     internal List<(string Path, nint File, uint Flags)> LoadLibraryCalls { get; } = [];
     internal List<(uint Flags, string Name)> ModuleHandleCalls { get; } = [];
     internal List<string> FreeLibraryCalls { get; } = [];
+    internal List<(string Path, uint Access, uint Share, uint Flags)> Opens { get; } = [];
+    internal Action<string>? OnFileHandleClosed { get; set; }
     internal int CloseFakeCalls { get; private set; }
     internal int LiveFakeHandles => fakeDirectoryHandles.Count;
     private readonly Dictionary<nint, string> fakeDirectoryHandles = new();
+    private readonly Dictionary<nint, string> fileHandles = new();
     private long nextFake = 0x700000;
     private string? lastLoadedPath;
 
@@ -33,7 +38,15 @@ internal sealed class LoaderTestAbi : MsalRuntimeAbi
             return handle;
         }
 
-        return MsalRuntimeNative.Instance.CreateFileW(path, access, share, securityAttributes, disposition, flags, template);
+        Opens.Add((path, access, share, flags));
+        nint opened = MsalRuntimeNative.Instance.CreateFileW(
+            path, access, share, securityAttributes, disposition, flags, template);
+        if (opened is not 0 and not -1 && string.Equals(Path.GetExtension(path), ".dll", StringComparison.OrdinalIgnoreCase))
+        {
+            fileHandles[opened] = path;
+        }
+
+        return opened;
     }
 
     internal override bool GetFileInformationByHandle(nint handle, out ByHandleFileInfo information)
@@ -73,11 +86,39 @@ internal sealed class LoaderTestAbi : MsalRuntimeAbi
             return true;
         }
 
-        return MsalRuntimeNative.Instance.CloseHandle(handle);
+        string? closedPath = null;
+        if (fileHandles.Remove(handle, out string? tracked))
+        {
+            closedPath = tracked;
+        }
+
+        bool closed = MsalRuntimeNative.Instance.CloseHandle(handle);
+        if (closedPath is not null)
+        {
+            OnFileHandleClosed?.Invoke(closedPath);
+        }
+
+        return closed;
     }
 
     internal override uint GetDriveTypeW(string root) =>
         DriveTypeOverride ?? MsalRuntimeNative.Instance.GetDriveTypeW(root);
+
+    internal override RawSecurityDescriptor? GetHandleSecurity(nint handle) =>
+        fakeDirectoryHandles.TryGetValue(handle, out string? path)
+            ? MsalRuntimePathSecurity.ReadDirectoryDescriptor(path)
+            : MsalRuntimeNative.Instance.GetHandleSecurity(handle);
+
+    internal override bool SetHandleProtectedDacl(nint handle, SecurityIdentifier user)
+    {
+        if (fakeDirectoryHandles.TryGetValue(handle, out string? path))
+        {
+            MsalRuntimePathSecurity.ApplyProtectedDirectoryDacl(path, user);
+            return true;
+        }
+
+        return MsalRuntimeNative.Instance.SetHandleProtectedDacl(handle, user);
+    }
 
     internal override unsafe bool GetVolumeInformationByHandleW(
         nint handle, char* volumeName, uint volumeNameSize, out uint serialNumber, out uint maxComponentLength,

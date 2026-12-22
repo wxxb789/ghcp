@@ -11,6 +11,7 @@ internal sealed partial class FakeMsalRuntimeAbi
 
     private readonly ConcurrentQueue<string> callLog = new();
     private readonly ConcurrentQueue<string> callbackViolations = new();
+    private readonly List<(string Key, string Value)> additionalParameters = [];
     private int shutdownInCallbackCalls;
 
     internal IReadOnlyList<string> Calls => callLog.ToArray();
@@ -24,6 +25,31 @@ internal sealed partial class FakeMsalRuntimeAbi
     internal Action<nint>? GetUserNameHook { get; set; }
 
     internal Action? GetEnvironmentHook { get; set; }
+
+    internal int? SetAdditionalParameterErrorStatus { get; set; }
+
+    internal int? StringProbeErrorStatus { get; set; }
+
+    internal IReadOnlyList<(string Key, string Value)> AdditionalParameters
+    {
+        get
+        {
+            lock (sync)
+            {
+                return [.. additionalParameters];
+            }
+        }
+    }
+
+    internal override nint SetAdditionalParameter(nint authParameters, string key, string value)
+    {
+        lock (sync)
+        {
+            additionalParameters.Add((key, value));
+        }
+
+        return ErrorOrSuccess(SetAdditionalParameterErrorStatus, 0, 0, Context);
+    }
 
     internal void RecordCall(string call) => callLog.Enqueue(call);
 

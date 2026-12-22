@@ -167,8 +167,39 @@ public sealed class M365BrokerChainTests
         await started.Task.WaitAsync(ct);
         credential.Dispose();
 
-        await Assert.That(cancelled.Task.IsCompleted).IsTrue();
+        await cancelled.Task.WaitAsync(ct);
         await Assert.That(a.InstallCalls).IsEqualTo(1);
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task DisposeDoesNotWaitForBackgroundInstallThatIgnoresCancellation(CancellationToken ct)
+    {
+        var time = new FakeTimeProvider();
+        var started = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var completed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var a = new FakeM365Broker("msal", time)
+        {
+            Availability = new(M365AvailabilityKind.Installable, "not installed"),
+            Install = async _ =>
+            {
+                started.TrySetResult();
+                await release.Task;
+                completed.TrySetResult();
+                return M365BrokerResults.Success(new M365BackendInstallState(M365InstallKind.Installed));
+            },
+        };
+        var credential = new M365BrokerCredential([a], new(["msal"]), time);
+
+        _ = await credential.TokenAsync(ct);
+        await started.Task.WaitAsync(ct);
+        Task dispose = Task.Run(credential.Dispose, ct);
+        bool finished = dispose.Wait(TimeSpan.FromSeconds(1), ct);
+        release.SetResult();
+        await completed.Task.WaitAsync(ct);
+        await dispose.WaitAsync(ct);
+
+        await Assert.That(finished).IsTrue();
     }
 
     [Test, Timeout(10_000)]

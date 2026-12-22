@@ -1,11 +1,10 @@
 using System.Diagnostics;
 using System.Runtime.Versioning;
-using System.Security.Principal;
 
 namespace Ghcp.Platform.Windows;
 
 [SupportedOSPlatform("windows")]
-internal sealed class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
+internal sealed partial class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
 {
     private readonly object sync = new();
     private readonly string appDirectory;
@@ -24,7 +23,6 @@ internal sealed class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
     private readonly Func<string, nint, AuthenticodeVerifier.RevocationMode, bool, AuthenticodeVerifier.Outcome> verifier;
     private readonly Func<string, MsalRuntimePins.Entry, MsalRuntimeModule>? loaderFactory;
     private readonly CancellationTokenSource lifetime = new();
-    private static readonly TimeSpan InstallDrainTimeout = TimeSpan.FromSeconds(2);
     private MsalRuntimeLoader? ownedLoader;
     private MsalRuntimeModule? module;
     private string? lastFailure;
@@ -32,7 +30,8 @@ internal sealed class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
     private bool installing;
     private volatile bool disposed;
     private int lifetimeDisposed;
-    private Task<M365BrokerResult<M365BackendInstallState>>? installFlight;
+    private int activeLoads;
+    private InstallFlight? installFlight;
 
     internal MsalRuntimeProvisioner(
         string appDirectory,
@@ -129,10 +128,11 @@ internal sealed class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
         {
             VerifyExisting(finalPath, removeRejected: true);
             MsalRuntimeModule loaded = Load(finalPath, removeRejected: true);
-            lock (sync)
+            if (!TryPublishModule(loaded))
             {
-                module = loaded;
-                lastFailure = null;
+                ReleaseModule(loaded);
+                return M365BrokerResults.Fail<MsalRuntimeModule>(
+                    M365FailureClass.Unavailable, "MSALRuntime provisioner disposed");
             }
 
             return M365BrokerResults.Success(loaded);
@@ -147,8 +147,7 @@ internal sealed class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
     public ValueTask<M365BrokerResult<M365BackendInstallState>> InstallAsync(
         Action<string>? notice, CancellationToken cancellationToken)
     {
-        Task<M365BrokerResult<M365BackendInstallState>> flight;
-        bool owner = false;
+        InstallFlight flight;
         lock (sync)
         {
             ObjectDisposedException.ThrowIf(disposed, this);
@@ -158,38 +157,90 @@ internal sealed class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
                     new M365BackendInstallState(M365InstallKind.Installed, loaded.Path, loaded.Version, Verified: true)));
             }
 
-            if (installFlight is { } existing)
+            if (installFlight is { } existing && !existing.Task.IsCompleted)
             {
                 flight = existing;
             }
             else
             {
-                flight = InstallCoreAsync(notice, cancellationToken);
+                var cancellation = CancellationTokenSource.CreateLinkedTokenSource(lifetime.Token);
+                flight = new InstallFlight(InstallCoreAsync(notice, cancellation.Token), cancellation);
+                flight.Waiters++;
                 installFlight = flight;
-                owner = true;
+                AttachFlightCleanup(flight);
+                return WaitFlightAsync(flight, cancellationToken);
             }
+
+            flight.Waiters++;
         }
 
-        return WaitFlightAsync(flight, owner, cancellationToken);
+        return WaitFlightAsync(flight, cancellationToken);
+    }
+
+    private void AttachFlightCleanup(InstallFlight flight)
+    {
+        _ = flight.Task.ContinueWith(
+            static (_, state) =>
+            {
+                var (provisioner, completed) = ((MsalRuntimeProvisioner, InstallFlight))state!;
+                lock (provisioner.sync)
+                {
+                    if (ReferenceEquals(provisioner.installFlight, completed))
+                    {
+                        provisioner.installFlight = null;
+                    }
+                }
+
+                completed.Cancellation.Dispose();
+            },
+            (this, flight),
+            CancellationToken.None,
+            TaskContinuationOptions.ExecuteSynchronously,
+            TaskScheduler.Default);
     }
 
     private async ValueTask<M365BrokerResult<M365BackendInstallState>> WaitFlightAsync(
-        Task<M365BrokerResult<M365BackendInstallState>> flight, bool owner, CancellationToken cancellationToken)
+        InstallFlight flight, CancellationToken cancellationToken)
     {
+        bool released = false;
         try
         {
-            return owner ? await flight : await flight.WaitAsync(cancellationToken);
+            return await flight.Task.WaitAsync(cancellationToken);
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            released = true;
+            bool last;
+            lock (sync)
+            {
+                last = --flight.Waiters == 0;
+                if (last)
+                {
+                    flight.Cancel();
+                }
+            }
+
+            if (last)
+            {
+                try
+                {
+                    return await flight.Task;
+                }
+                catch (Exception ex)
+                {
+                    return M365BrokerResults.Fail<M365BackendInstallState>(M365FailureClass.Unavailable, ex.Message);
+                }
+            }
+
+            return M365BrokerResults.Fail<M365BackendInstallState>(M365FailureClass.Unavailable, "download cancelled");
         }
         finally
         {
-            if (owner)
+            if (!released)
             {
                 lock (sync)
                 {
-                    if (ReferenceEquals(installFlight, flight))
-                    {
-                        installFlight = null;
-                    }
+                    _ = --flight.Waiters;
                 }
             }
         }
@@ -226,10 +277,11 @@ internal sealed class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
                     {
                         VerifyExisting(finalPath, removeRejected: true);
                         MsalRuntimeModule existing = Load(finalPath, removeRejected: true);
-                        lock (sync)
+                        if (!TryPublishModule(existing))
                         {
-                            module = existing;
-                            lastFailure = null;
+                            ReleaseModule(existing);
+                            return M365BrokerResults.Fail<M365BackendInstallState>(
+                                M365FailureClass.Unavailable, "MSALRuntime provisioner disposed");
                         }
 
                         return M365BrokerResults.Success<M365BackendInstallState>(
@@ -317,10 +369,11 @@ internal sealed class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
                     }
 
                     MsalRuntimeModule loaded = Load(finalPath);
-                    lock (sync)
+                    if (!TryPublishModule(loaded))
                     {
-                        module = loaded;
-                        lastFailure = null;
+                        ReleaseModule(loaded);
+                        return M365BrokerResults.Fail<M365BackendInstallState>(
+                            M365FailureClass.Unavailable, "MSALRuntime provisioner disposed");
                     }
 
                     return M365BrokerResults.Success<M365BackendInstallState>(
@@ -364,15 +417,15 @@ internal sealed class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
 
     private AuthenticodeVerifier.Outcome VerifyFile(string path, bool load, bool removeRejected = false)
     {
-        MsalRuntimeLoader loader;
-        lock (sync)
+        MsalRuntimeLoader loader = BorrowLoader();
+        try
         {
-            ObjectDisposedException.ThrowIf(disposed, this);
-            ownedLoader ??= new MsalRuntimeLoader(abi, fullVerifier: verifier, revocation: revocation);
-            loader = ownedLoader;
+            return loader.VerifyFile(path, pin, load, removeRejected);
         }
-
-        return loader.VerifyFile(path, pin, load, removeRejected);
+        finally
+        {
+            ReturnLoader();
+        }
     }
 
     private async ValueTask VerifyExistingFinalAsync(string path, CancellationToken cancellationToken)
@@ -396,66 +449,74 @@ internal sealed class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
 
     private MsalRuntimeModule Load(string path, bool removeRejected = false)
     {
-        MsalRuntimeLoader? loader = null;
-        lock (sync)
-        {
-            ObjectDisposedException.ThrowIf(disposed, this);
-            if (loaderFactory is null)
-            {
-                ownedLoader ??= new MsalRuntimeLoader(abi, fullVerifier: verifier, revocation: revocation);
-                loader = ownedLoader;
-            }
-        }
-
         if (loaderFactory is { } factory)
         {
+            lock (sync)
+            {
+                ObjectDisposedException.ThrowIf(disposed, this);
+            }
+
             return factory(path, pin);
         }
 
-        return loader!.Load(path, MsalRuntimePins.Version, pin, removeRejected);
-    }
-
-    private string? EnsureDirectories()
-    {
+        MsalRuntimeLoader loader = BorrowLoader();
         try
         {
-            Directory.CreateDirectory(appDirectory);
-            string native = NativeDirectory;
-            string[] chain =
-            [
-                native,
-                Path.Combine(native, "msalruntime"),
-                Path.Combine(native, "msalruntime", MsalRuntimePins.Version),
-                Path.GetDirectoryName(FinalPath)!,
-            ];
-            string currentUser = MsalRuntimePathSecurity.CurrentUserSid();
-            var user = new SecurityIdentifier(currentUser);
-            foreach (string directory in chain)
-            {
-                if (MsalRuntimePathSecurity.IsReparsePoint(directory))
-                {
-                    return $"MSALRuntime path rejected: reparse point in native path: {directory}";
-                }
+            return loader.Load(path, MsalRuntimePins.Version, pin, removeRejected);
+        }
+        finally
+        {
+            ReturnLoader();
+        }
+    }
 
-                if (Directory.Exists(directory))
-                {
-                    string? error = MsalRuntimePathSecurity.CheckAndRepairNativeDirectory(directory, currentUser);
-                    if (error is not null)
-                    {
-                        return error;
-                    }
-                }
-                else
-                {
-                    MsalRuntimePathSecurity.CreateProtectedDirectory(directory, user);
-                }
+    private MsalRuntimeLoader BorrowLoader()
+    {
+        lock (sync)
+        {
+            ObjectDisposedException.ThrowIf(disposed, this);
+            ownedLoader ??= new MsalRuntimeLoader(abi, fullVerifier: verifier, revocation: revocation);
+            activeLoads++;
+            return ownedLoader;
+        }
+    }
+
+    private void ReturnLoader()
+    {
+        MsalRuntimeLoader? release = null;
+        lock (sync)
+        {
+            activeLoads--;
+            if (activeLoads == 0 && disposed && ownedLoader is { } loader)
+            {
+                ownedLoader = null;
+                release = loader;
+            }
+        }
+
+        release?.Dispose();
+    }
+
+    private bool TryPublishModule(MsalRuntimeModule loaded)
+    {
+        lock (sync)
+        {
+            if (disposed)
+            {
+                return false;
             }
 
-            return null;
+            module = loaded;
+            lastFailure = null;
+            return true;
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Security.AccessControl.PrivilegeNotHeldException)
+    }
+
+    private void ReleaseModule(MsalRuntimeModule loaded)
+    {
+        if (loaderFactory is null && loaded.Handle != 0)
         {
-            return "native directory could not be prepared: " + ex.Message;
+            _ = abi.FreeLibrary(loaded.Handle);
         }
     }
 
@@ -543,6 +604,7 @@ internal sealed class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
     public void Dispose()
     {
         Task<M365BrokerResult<M365BackendInstallState>>? flight;
+        MsalRuntimeLoader? loader = null;
         lock (sync)
         {
             if (disposed)
@@ -551,23 +613,16 @@ internal sealed class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
             }
 
             disposed = true;
-            flight = installFlight;
-            ownedLoader?.Dispose();
-            ownedLoader = null;
+            flight = installFlight?.Task;
+            if (activeLoads == 0)
+            {
+                loader = ownedLoader;
+                ownedLoader = null;
+            }
         }
 
+        loader?.Dispose();
         lifetime.Cancel();
-        if (flight is not null && !flight.IsCompleted)
-        {
-            try
-            {
-                flight.Wait(InstallDrainTimeout);
-            }
-            catch (Exception)
-            {
-            }
-        }
-
         if (flight is null || flight.IsCompleted)
         {
             DisposeLifetime();
@@ -580,6 +635,27 @@ internal sealed class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
                 CancellationToken.None,
                 TaskContinuationOptions.ExecuteSynchronously,
                 TaskScheduler.Default);
+        }
+    }
+
+    private sealed class InstallFlight(
+        Task<M365BrokerResult<M365BackendInstallState>> task, CancellationTokenSource cancellation)
+    {
+        internal Task<M365BrokerResult<M365BackendInstallState>> Task { get; } = task;
+
+        internal CancellationTokenSource Cancellation { get; } = cancellation;
+
+        internal int Waiters;
+
+        internal void Cancel()
+        {
+            try
+            {
+                Cancellation.Cancel();
+            }
+            catch (ObjectDisposedException)
+            {
+            }
         }
     }
 }

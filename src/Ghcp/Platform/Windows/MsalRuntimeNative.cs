@@ -23,6 +23,8 @@
 
 using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
+using System.Security.AccessControl;
+using System.Security.Principal;
 
 namespace Ghcp.Platform.Windows;
 
@@ -171,6 +173,12 @@ internal sealed partial class MsalRuntimeNative : MsalRuntimeAbi
         byte value = delete ? (byte)1 : (byte)0;
         return NativeSetFileInformationByHandle(handle, 4, ref value, 1) != 0;
     }
+
+    internal override RawSecurityDescriptor? GetHandleSecurity(nint handle) =>
+        MsalRuntimePathSecurity.ReadHandleDescriptor(handle);
+
+    internal override bool SetHandleProtectedDacl(nint handle, SecurityIdentifier user) =>
+        MsalRuntimePathSecurity.ApplyHandleProtectedDacl(handle, user);
 
     internal override unsafe uint GetFinalPathNameByHandleW(nint handle, char* buffer, uint size, uint flags) =>
         NativeGetFinalPathNameByHandleW(handle, buffer, size, flags);

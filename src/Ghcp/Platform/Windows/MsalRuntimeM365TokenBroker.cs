@@ -6,6 +6,7 @@ namespace Ghcp.Platform.Windows;
 internal sealed partial class MsalRuntimeM365TokenBroker : IM365TokenBroker, IDisposable
 {
     private const string RedirectUriPrefix = "ms-appx-web://Microsoft.AAD.BrokerPlugin/";
+    private const bool RetainDiscoverStartFailureCookie = true;
 
     private readonly MsalRuntimeAbi abi;
     private readonly IMsalRuntimeProvisioner provisioner;
@@ -172,7 +173,7 @@ internal sealed partial class MsalRuntimeM365TokenBroker : IM365TokenBroker, IDi
                 result => ReadDiscoverResult(result, batch),
                 ReleaseDiscoverAccountsResult,
                 static () => { },
-                keepStartErrorCookie,
+                RetainDiscoverStartFailureCookie,
                 batch.Dispose,
                 admission.Release,
                 processLifetime.ObserveCallback);
@@ -371,6 +372,11 @@ internal sealed partial class MsalRuntimeM365TokenBroker : IM365TokenBroker, IDi
             }
 
             provisioner.Dispose();
+            if (started)
+            {
+                processLifetime.ReleaseBroker();
+            }
+
             shutdown = TakeShutdown();
         }
 
@@ -468,7 +474,16 @@ internal sealed partial class MsalRuntimeM365TokenBroker : IM365TokenBroker, IDi
                         M365FailureClass.Unavailable, startupFailure);
                 }
 
-                nint startupError = abi.Startup();
+                nint startupError = processLifetime.EnsureStarted(() =>
+                {
+                    nint error = abi.Startup();
+                    if (error == 0)
+                    {
+                        abi.SetIsPiiEnabled(0);
+                    }
+
+                    return error;
+                });
                 if (startupError != 0)
                 {
                     M365BrokerFailure decoded = ReadError(startupError);
@@ -477,7 +492,6 @@ internal sealed partial class MsalRuntimeM365TokenBroker : IM365TokenBroker, IDi
                         M365FailureClass.Unavailable, startupFailure, decoded.Code);
                 }
 
-                abi.SetIsPiiEnabled(0);
                 started = true;
             }
 
@@ -517,6 +531,14 @@ internal sealed partial class MsalRuntimeM365TokenBroker : IM365TokenBroker, IDi
                 if (redirectError != 0)
                 {
                     setupFailure = M365BrokerResults.Fail<M365BrokerToken>(ReadError(redirectError));
+                }
+                else if (interactive && borrow is not null)
+                {
+                    nint promptError = abi.SetAdditionalParameter(parameters, "prompt", "select_account");
+                    if (promptError != 0)
+                    {
+                        setupFailure = M365BrokerResults.Fail<M365BrokerToken>(ReadError(promptError));
+                    }
                 }
             }
         }

@@ -158,8 +158,12 @@ DiscoverAccountsAsync(clientId = null): START SUCCEEDED (no error) asyncHandle=n
 Every run ended `Startup -> ok` / `Shutdown ok`. No UI appeared.
 
 Findings for CL-9:
-- All three calls return a start error with no callback when the start error occurs: verified for
-  `SignInInteractivelyAsync`, `AcquireTokenInteractivelyAsync` and `DiscoverAccountsAsync` (null callback).
+- `SignInInteractivelyAsync` and `AcquireTokenInteractivelyAsync` return a start error with no callback when the
+  start error occurs. For `DiscoverAccountsAsync` the probe only provoked a start error with `callback = null`; a
+  start error with a non-null callback was not tested, so the product keeps the start-error cookie for
+  `DiscoverAccountsAsync` (`RetainDiscoverStartFailureCookie = true`) instead of freeing it in the start path.
+- The callback for `DiscoverAccountsAsync` is retained until a late callback or process exit; the `clientId = null`
+  row above succeeded and fired the callback synchronously inside the start call, before `*asyncHandle` returned.
 - Unlike the silent calls (status 6, non-zero `*asyncHandle`, see "Start-call failure"), these three start errors
   write `*asyncHandle = 0`; the sentinel was overwritten. CL-1 case (b) (0 handle) is the real shape here.
 - `DiscoverAccountsAsync` does not validate `clientId` at start: a null (and, per review r4, empty) `clientId` returns

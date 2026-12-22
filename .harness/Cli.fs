@@ -623,7 +623,10 @@ module Cli =
 
                 Console.Out.WriteLine(
                     if failed = 0 then
-                        sprintf "SELF-TEST: PASS (%d cases)" results.Length
+                        if notRun > 0 then
+                            sprintf "SELF-TEST: PASS (%d passed, %d not run)" (results.Length - notRun) notRun
+                        else
+                            sprintf "SELF-TEST: PASS (%d cases)" results.Length
                     else
                         "SELF-TEST: FAIL"
                 )

@@ -158,7 +158,9 @@ module PlatformRules =
                 | _ -> ()
             | :? FunctionPointerTypeSyntax as pointer when not platformFile ->
                 report "R9.interop-outside-platform" pointer "native interop function pointer belongs under Platform/"
-            | :? UsingDirectiveSyntax as directive when superviseNativeLoad && not (isNull directive.Name) ->
+            | :? UsingDirectiveSyntax as directive
+                when superviseNativeLoad && not (isNull directive.Name)
+                     && directive.StaticKeyword.IsKind(SyntaxKind.StaticKeyword) ->
                 match model.GetSymbolInfo(directive.Name).Symbol with
                 | :? INamedTypeSymbol as named when isNamed Interop "NativeLibrary" named ->
                     report

@@ -11,7 +11,9 @@ internal sealed class MsalRuntimeProcessLifetime
     private static readonly ConditionalWeakTable<MsalRuntimeAbi, MsalRuntimeProcessLifetime> Instances = new();
     private readonly object sync = new();
     private int activeOperations;
+    private int liveBrokers;
     private int callbackObserved;
+    private bool startedNative;
     private bool shutdownDone;
 
     internal static MsalRuntimeProcessLifetime For(MsalRuntimeAbi abi) =>
@@ -33,6 +35,41 @@ internal sealed class MsalRuntimeProcessLifetime
         }
     }
 
+    /// <summary>
+    /// Starts the native runtime once per process lifetime and registers the calling broker as live.
+    /// Returns the native startup error handle, or 0 when the runtime is already started or starts cleanly.
+    /// </summary>
+    internal nint EnsureStarted(Func<nint> start)
+    {
+        lock (sync)
+        {
+            if (!startedNative)
+            {
+                nint error = start();
+                if (error != 0)
+                {
+                    return error;
+                }
+
+                startedNative = true;
+            }
+
+            liveBrokers++;
+            return 0;
+        }
+    }
+
+    internal void ReleaseBroker()
+    {
+        lock (sync)
+        {
+            if (liveBrokers > 0)
+            {
+                liveBrokers--;
+            }
+        }
+    }
+
     internal void ObserveCallback() => Interlocked.Exchange(ref callbackObserved, 1);
 
     internal bool TryCompleteShutdown(out bool callNative)
@@ -40,7 +77,7 @@ internal sealed class MsalRuntimeProcessLifetime
         lock (sync)
         {
             callNative = false;
-            if (activeOperations != 0)
+            if (liveBrokers != 0 || activeOperations != 0)
             {
                 return false;
             }

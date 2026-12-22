@@ -203,9 +203,23 @@ module NativeInteropGuardCases =
                   Directory.CreateDirectory fixture |> ignore
                   File.WriteAllText(Path.Combine(fixture, "Fixture.csproj"), project version)
                   File.WriteAllText(Path.Combine(fixture, "Program.cs"), "return 0;")
+                  let config = Path.Combine(fixture, "nuget.config")
+                  File.WriteAllText(
+                      config,
+                      sprintf
+                          """<configuration>
+  <packageSources>
+    <clear />
+    <add key="local" value="%s" />
+  </packageSources>
+  <auditSources>
+    <clear />
+  </auditSources>
+</configuration>"""
+                          (System.Security.SecurityElement.Escape cache))
                   let runDotNet args =
-                      Proc.runCapture fixture [] (Some(TimeSpan.FromMinutes 10.)) "dotnet" args
-                  let restore = runDotNet [ "restore"; "-r"; "win-x64"; "--source"; cache ]
+                      Proc.runCapture fixture DotNet.environment (Some(TimeSpan.FromMinutes 10.)) "dotnet" args
+                  let restore = runDotNet [ "restore"; "-r"; "win-x64"; "--configfile"; config ]
                   if restore.ExitCode <> 0 then
                       false, Output.combined restore.Stdout restore.Stderr
                   else

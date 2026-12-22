@@ -175,6 +175,7 @@ public sealed class MsalRuntimeBrokerTests
         await Assert.That(result.Failure).IsNull();
         await Assert.That(abi.LastInteractiveAccount).IsEqualTo(accountHandle);
         await Assert.That(abi.LastHint).IsNull();
+        await Assert.That(abi.AdditionalParameters.SequenceEqual([("prompt", "select_account")])).IsTrue();
         await Assert.That(abi.CancelCalls).IsEqualTo(0);
         abi.AssertNoCallbackViolations();
     }
@@ -188,6 +189,7 @@ public sealed class MsalRuntimeBrokerTests
         await Assert.That(result.Failure).IsNull();
         await Assert.That(abi.LastHint).IsEqualTo("user@example.test");
         await Assert.That(abi.LastWindow).IsEqualTo(0);
+        await Assert.That(abi.AdditionalParameters.Count).IsEqualTo(0);
         abi.AssertNoCallbackViolations();
     }
 
@@ -755,7 +757,7 @@ public sealed class MsalRuntimeBrokerTests
         var provisioner = new FakeMsalRuntimeProvisioner();
         abi.Script(StartKind.DiscoverAccounts).ErrorStatus = 6;
         abi.Script(StartKind.DiscoverAccounts).Hold = true;
-        using var broker = NewBroker(abi, provisioner, new FakeTimeProvider(), keepStartErrorCookie: true);
+        using var broker = NewBroker(abi, provisioner, new FakeTimeProvider());
         M365BrokerResult<IReadOnlyList<M365BrokerAccount>> result = await broker.ListAccountsAsync(ct);
         await Assert.That(result.Failure?.Class).IsEqualTo(M365FailureClass.Backend);
         broker.Dispose();

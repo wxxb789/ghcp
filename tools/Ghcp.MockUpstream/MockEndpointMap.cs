@@ -166,14 +166,7 @@ public static partial class MockEndpointMap
 
         context.Response.StatusCode = StatusCodes.Status200OK;
         context.Response.ContentType = "application/octet-stream";
-        if (!options.NuGetLyingLength)
-        {
-            context.Response.ContentLength = body.Length;
-        }
-        else
-        {
-            context.Response.ContentLength = package.Length;
-        }
+        context.Response.ContentLength = options.NuGetLyingLength ? body.Length + 1 : body.Length;
 
         if (options.NuGetStall)
         {

@@ -162,6 +162,7 @@ public sealed class MsalRuntimeProvisionerTests
             NuGetTruncate = scenario == "truncated",
             NuGetReset = scenario == "reset",
             NuGetOversizeBytes = scenario is "oversize" or "lying-length" ? 1 : 0,
+            NuGetLyingLength = scenario == "lying-length",
         };
         await mock.StartAsync(template, ct: ct);
         using ServiceProvider clients = Clients();
@@ -171,9 +172,7 @@ public sealed class MsalRuntimeProvisionerTests
             string hash = scenario == "nupkg-hash" ? new string('0', 64) : packageHash;
             using var provisioner = new MsalRuntimeProvisioner(
                 appDirectory,
-                scenario == "lying-length"
-                    ? () => new HttpClient(new LyingLengthHandler(package))
-                    : () => clients.GetRequiredService<MsalRuntimeHttpClient>()(),
+                () => clients.GetRequiredService<MsalRuntimeHttpClient>()(),
                 TimeProvider.System,
                 pin: pin,
                 revocation: AuthenticodeVerifier.RevocationMode.None,
@@ -223,19 +222,6 @@ public sealed class MsalRuntimeProvisionerTests
         finally
         {
             WindowsTestDirectory.Delete(appDirectory);
-        }
-    }
-
-    private sealed class LyingLengthHandler(byte[] package) : HttpMessageHandler
-    {
-        protected override Task<HttpResponseMessage> SendAsync(
-            HttpRequestMessage request, CancellationToken cancellationToken)
-        {
-            cancellationToken.ThrowIfCancellationRequested();
-            byte[] body = [.. package, 0];
-            var content = new StreamContent(new MemoryStream(body, writable: false));
-            content.Headers.ContentLength = package.Length;
-            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = content });
         }
     }
 

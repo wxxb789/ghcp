@@ -111,6 +111,81 @@ public sealed class MsalRuntimeLoaderTests
     }
 
     [Test, RunOn(OS.Windows), Timeout(10_000)]
+    public async Task LoadOpensVerifiedFileWithShareReadOnlyAndReparseSafeIdentityCheck(CancellationToken ct)
+    {
+        string appDirectory = MsalRuntimeTestSupport.NewAppDirectory();
+        try
+        {
+            string fullPath = MsalRuntimeTestSupport.InstallPinnedImage(appDirectory);
+            var abi = new LoaderTestAbi { FakeLoadLibrary = true };
+            using var loader = new MsalRuntimeLoader(abi, (_, _) => Pass);
+            _ = loader.Load(fullPath, MsalRuntimePins.Version, MsalRuntimePins.X64);
+
+            (string Path, uint Access, uint Share, uint Flags)[] opens = abi.Opens
+                .Where(open => string.Equals(open.Path, fullPath, StringComparison.OrdinalIgnoreCase))
+                .ToArray();
+            await Assert.That(opens.Length).IsEqualTo(2);
+            await Assert.That(opens[0]).IsEqualTo((fullPath, 0x80000000u, 0x00000001u, 0x00200000u));
+            await Assert.That(opens[1]).IsEqualTo((fullPath, 0x00000080u, 0x00000007u, 0x00200000u));
+        }
+        finally
+        {
+            MsalRuntimeTestSupport.DeleteAppDirectory(appDirectory);
+        }
+    }
+
+    [Test, RunOn(OS.Windows), Timeout(10_000)]
+    public async Task RejectionAfterReleaseDoesNotDeleteConcurrentReplacement(CancellationToken ct)
+    {
+        string appDirectory = MsalRuntimeTestSupport.NewAppDirectory();
+        try
+        {
+            string fullPath = MsalRuntimeTestSupport.InstallPinnedImage(appDirectory);
+            string backup = Path.Combine(appDirectory, "old-malware.dll");
+            bool replaced = false;
+            var abi = new LoaderTestAbi
+            {
+                FakeLoadLibrary = true,
+                OnFileHandleClosed = path =>
+                {
+                    if (replaced || !string.Equals(path, fullPath, StringComparison.OrdinalIgnoreCase))
+                    {
+                        return;
+                    }
+
+                    replaced = true;
+                    string replacement = Path.Combine(Path.GetDirectoryName(fullPath)!, ".replacement");
+                    File.Copy(fullPath, replacement);
+                    File.Move(fullPath, backup);
+                    File.Move(replacement, fullPath);
+                },
+            };
+            using var loader = new MsalRuntimeLoader(
+                abi, (_, _) => new AuthenticodeVerifier.Outcome(false, false, "policy refused test signature"));
+            MsalRuntimeImageRejectedException? error = null;
+            try
+            {
+                _ = loader.Load(fullPath, MsalRuntimePins.Version, MsalRuntimePins.X64, removeRejected: true);
+            }
+            catch (MsalRuntimeImageRejectedException ex)
+            {
+                error = ex;
+            }
+
+            await Assert.That(replaced).IsTrue();
+            await Assert.That(error).IsNotNull();
+            await Assert.That(error!.Removed).IsFalse();
+            await Assert.That(File.Exists(fullPath)).IsTrue();
+            await Assert.That(File.Exists(backup)).IsTrue();
+            await Assert.That(abi.LoadLibraryCalls.Count).IsEqualTo(0);
+        }
+        finally
+        {
+            MsalRuntimeTestSupport.DeleteAppDirectory(appDirectory);
+        }
+    }
+
+    [Test, RunOn(OS.Windows), Timeout(10_000)]
     public async Task JunctionInsideNativePathRefused(CancellationToken ct)
     {
         string appDirectory = MsalRuntimeTestSupport.NewAppDirectory();

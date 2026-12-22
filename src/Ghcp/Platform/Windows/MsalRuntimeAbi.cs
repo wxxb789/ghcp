@@ -1,4 +1,6 @@
 using System.Runtime.InteropServices;
+using System.Security.AccessControl;
+using System.Security.Principal;
 
 namespace Ghcp.Platform.Windows;
 
@@ -143,6 +145,10 @@ internal abstract class MsalRuntimeAbi
     }
 
     internal virtual bool SetFileDisposition(nint handle, bool delete) => throw Unsupported();
+
+    internal virtual RawSecurityDescriptor? GetHandleSecurity(nint handle) => throw Unsupported();
+
+    internal virtual bool SetHandleProtectedDacl(nint handle, SecurityIdentifier user) => throw Unsupported();
 
     internal virtual unsafe uint GetFinalPathNameByHandleW(nint handle, char* buffer, uint size, uint flags) =>
         throw Unsupported();

@@ -1,4 +1,6 @@
 using System.Runtime.Versioning;
+using System.Security.AccessControl;
+using System.Security.Principal;
 using Ghcp.Features.UpstreamDispatch;
 using Ghcp.MockUpstream;
 using Ghcp.Platform;
@@ -113,6 +115,111 @@ public sealed class MsalRuntimeInstallPolicyTests
     }
 
     [Test, RunOn(OS.Windows), Timeout(10_000)]
+    public async Task FirstCallerCancellationDoesNotCancelSharedInstallForRemainingWaiter(CancellationToken ct)
+    {
+        await using var fixture = new InstallFixture();
+        await fixture.StartAsync(ct);
+        using var entered = new ManualResetEventSlim();
+        using var release = new ManualResetEventSlim();
+        using MsalRuntimeProvisioner provisioner = fixture.Create((path, _, _, _) =>
+        {
+            if (Path.GetFileName(path) != "msalruntime.dll")
+            {
+                entered.Set();
+                release.Wait(ct);
+            }
+
+            return new AuthenticodeVerifier.Outcome(true, false, null);
+        });
+        using var cancellation = new CancellationTokenSource();
+        Task<M365BrokerResult<M365BackendInstallState>> first =
+            provisioner.InstallAsync(null, cancellation.Token).AsTask();
+        await Task.Run(() => entered.Wait(ct), ct);
+        Task<M365BrokerResult<M365BackendInstallState>> second =
+            provisioner.InstallAsync(null, ct).AsTask();
+        await cancellation.CancelAsync();
+        M365BrokerResult<M365BackendInstallState> firstResult = await first.WaitAsync(ct);
+        await Assert.That(firstResult.Failure?.Class).IsEqualTo(M365FailureClass.Unavailable);
+        await Assert.That(firstResult.Failure?.Cause).IsEqualTo("download cancelled");
+
+        release.Set();
+        M365BrokerResult<M365BackendInstallState> secondResult = await second.WaitAsync(ct);
+        await Assert.That(secondResult.Failure).IsNull();
+        await Assert.That(secondResult.Value!.Kind).IsEqualTo(M365InstallKind.Installed);
+        await Assert.That(provisioner.GetInstallState().Kind).IsEqualTo(M365InstallKind.Installed);
+    }
+
+    [Test, RunOn(OS.Windows), Timeout(10_000)]
+    public async Task UntrustedAppDirectoryIsRejectedBeforeCreatingOrCleaningNativeFiles(CancellationToken ct)
+    {
+        string appDirectory = WindowsTestDirectory.New();
+        try
+        {
+            using var provisioner = new MsalRuntimeProvisioner(
+                appDirectory,
+                () => throw new InvalidOperationException("no client expected"),
+                TimeProvider.System);
+            string finalDirectory = Path.GetDirectoryName(provisioner.FinalPath)!;
+            WindowsTestDirectory.CreateProtectedTree(
+                appDirectory, Path.GetRelativePath(appDirectory, finalDirectory));
+            string stale = Path.Combine(finalDirectory, ".tmp-stale");
+            await File.WriteAllBytesAsync(stale, [1, 2, 3], ct);
+            File.SetLastWriteTimeUtc(stale, DateTime.UtcNow.AddDays(-2));
+            var security = new DirectoryInfo(appDirectory).GetAccessControl();
+            security.AddAccessRule(new FileSystemAccessRule(
+                new SecurityIdentifier(WellKnownSidType.WorldSid, null),
+                FileSystemRights.Modify,
+                InheritanceFlags.ContainerInherit | InheritanceFlags.ObjectInherit,
+                PropagationFlags.None,
+                AccessControlType.Allow));
+            new DirectoryInfo(appDirectory).SetAccessControl(security);
+
+            M365BrokerResult<M365BackendInstallState> result = await provisioner.InstallAsync(null, ct);
+
+            await Assert.That(result.Failure?.Class).IsEqualTo(M365FailureClass.Unavailable);
+            await Assert.That(result.Failure?.Cause).Contains("ancestor " + appDirectory);
+            await Assert.That(result.Failure?.Cause).Contains("ace-dangerous-rights");
+            await Assert.That(File.Exists(stale)).IsTrue();
+        }
+        finally
+        {
+            WindowsTestDirectory.Delete(appDirectory);
+        }
+    }
+
+    [Test, RunOn(OS.Windows), Timeout(10_000)]
+    public async Task DisposeReturnsImmediatelyWhileInstallIsStuckInVerification(CancellationToken ct)
+    {
+        await using var fixture = new InstallFixture();
+        await fixture.StartAsync(ct);
+        using var entered = new ManualResetEventSlim();
+        using var release = new ManualResetEventSlim();
+        var provisioner = fixture.Create((path, _, _, _) =>
+        {
+            if (Path.GetFileName(path) != "msalruntime.dll")
+            {
+                entered.Set();
+                release.Wait(ct);
+            }
+
+            return new AuthenticodeVerifier.Outcome(true, false, null);
+        });
+        Task<M365BrokerResult<M365BackendInstallState>> install = provisioner.InstallAsync(null, ct).AsTask();
+        await Task.Run(() => entered.Wait(ct), ct);
+
+        Task dispose = Task.Run(provisioner.Dispose, ct);
+        bool finished = dispose.Wait(TimeSpan.FromSeconds(1), ct);
+        release.Set();
+        M365BrokerResult<M365BackendInstallState> result = await install.WaitAsync(ct);
+        await dispose.WaitAsync(ct);
+
+        await Assert.That(finished).IsTrue();
+        await Assert.That(result.Failure?.Class).IsEqualTo(M365FailureClass.Unavailable);
+        await Assert.That(result.Failure?.Cause).IsEqualTo("MSALRuntime provisioner disposed");
+        await Assert.That(File.Exists(provisioner.FinalPath)).IsFalse();
+    }
+
+    [Test, RunOn(OS.Windows), Timeout(10_000)]
     [Arguments("path")]
     [Arguments("acl")]
     [Arguments("load")]
@@ -184,22 +291,26 @@ public sealed class MsalRuntimeInstallPolicyTests
     }
 
     [Test, RunOn(OS.Windows), Timeout(10_000)]
-    public async Task AcquireDoesNotDeleteReplacementFileFromOlderRejection(CancellationToken ct)
+    public async Task AcquireBlocksConcurrentReplacementDuringVerificationAndRemovesRejectedFile(CancellationToken ct)
     {
         await using var fixture = new InstallFixture();
         await fixture.StartAsync(ct);
-        string? replacedOld = null;
+        string? moveFailure = null;
         using MsalRuntimeProvisioner provisioner = fixture.Create((path, _, _, _) =>
         {
             if (Path.GetFileName(path) == "msalruntime.dll")
             {
                 string directory = Path.GetDirectoryName(path)!;
                 string backup = Path.Combine(directory, "old-" + Guid.NewGuid().ToString("N"));
-                string replacement = Path.Combine(directory, ".replacement");
-                File.WriteAllBytes(replacement, SyntheticMsalPackage.DefaultImage());
-                File.Move(path, backup);
-                File.Move(replacement, path);
-                replacedOld = backup;
+                try
+                {
+                    File.Move(path, backup);
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+                {
+                    moveFailure = ex.GetType().Name;
+                }
+
                 return new AuthenticodeVerifier.Outcome(false, false, "policy refused test signature");
             }
 
@@ -212,11 +323,9 @@ public sealed class MsalRuntimeInstallPolicyTests
 
         M365BrokerResult<MsalRuntimeModule> result = await provisioner.AcquireModuleAsync(ct);
 
+        await Assert.That(moveFailure).IsNotNull();
         await Assert.That(result.Failure?.Class).IsEqualTo(M365FailureClass.Unavailable);
-        await Assert.That(File.Exists(provisioner.FinalPath)).IsTrue();
-        await Assert.That(replacedOld is not null && File.Exists(replacedOld)).IsTrue();
-        await Assert.That((await File.ReadAllBytesAsync(provisioner.FinalPath, ct))
-            .SequenceEqual(SyntheticMsalPackage.DefaultImage())).IsTrue();
+        await Assert.That(File.Exists(provisioner.FinalPath)).IsFalse();
     }
 
     [Test, RunOn(OS.Windows), Timeout(10_000)]

@@ -9,6 +9,8 @@ namespace Ghcp.Platform.Windows;
 internal sealed class MsalRuntimeLoader : IDisposable
 {
     private const uint FileReadAttributes = 0x00000080;
+    private const uint ReadControl = 0x00020000;
+    private const uint WriteDac = 0x00040000;
     private const uint GenericRead = 0x80000000;
     private const uint DeleteAccess = 0x00010000;
     private const uint ShareRead = 0x00000001;
@@ -19,7 +21,6 @@ internal sealed class MsalRuntimeLoader : IDisposable
     private const uint FlagOpenReparsePoint = 0x00200000;
     private const uint AttributeDirectory = 0x00000010;
     private const uint AttributeReparsePoint = 0x00000400;
-    private const uint DriveFixed = 3;
     private const uint VolumeNameGuid = 1;
 
     private static string? processVerifiedPath;
@@ -29,7 +30,7 @@ internal sealed class MsalRuntimeLoader : IDisposable
     private readonly AuthenticodeVerifier.RevocationMode revocation;
     private readonly Action? afterWalk;
     private readonly Action? afterLoad;
-    private readonly Func<string, string, string?> ancestorCheck;
+    private readonly Func<string, string, string?>? ancestorCheck;
     private readonly List<nint> heldHandles = [];
     private string? verifiedPath;
     private bool disposed;
@@ -50,7 +51,7 @@ internal sealed class MsalRuntimeLoader : IDisposable
         this.revocation = revocation;
         this.afterWalk = afterWalk;
         this.afterLoad = afterLoad;
-        this.ancestorCheck = ancestorCheck ?? MsalRuntimePathSecurity.CheckAncestor;
+        this.ancestorCheck = ancestorCheck;
     }
 
     internal string? VerifiedPath => verifiedPath;
@@ -66,7 +67,7 @@ internal sealed class MsalRuntimeLoader : IDisposable
     {
         ObjectDisposedException.ThrowIf(disposed, this);
         string fullPath = Path.GetFullPath(absolutePath);
-        using NativeFile opened = OpenHeld(fullPath, deleteShare: removeRejected);
+        using NativeFile opened = OpenHeld(fullPath);
         try
         {
             VerifyHash(opened.FileHandle, pin);
@@ -79,7 +80,9 @@ internal sealed class MsalRuntimeLoader : IDisposable
         }
         catch (MsalRuntimeImageRejectedException ex) when (removeRejected)
         {
-            throw new MsalRuntimeImageRejectedException(ex.Message, RemoveVerifiedHandle(opened, fullPath));
+            MsalRuntimeAbi.ByHandleFileInfo identity = opened.Information;
+            opened.ReleaseFileHandle();
+            throw new MsalRuntimeImageRejectedException(ex.Message, RemoveVerifiedHandle(identity, fullPath));
         }
 
         nint module = abi.LoadLibraryExW(
@@ -109,7 +112,7 @@ internal sealed class MsalRuntimeLoader : IDisposable
     {
         ObjectDisposedException.ThrowIf(disposed, this);
         string fullPath = Path.GetFullPath(absolutePath);
-        using NativeFile opened = OpenHeld(fullPath, deleteShare: removeRejected);
+        using NativeFile opened = OpenHeld(fullPath);
         try
         {
             VerifyHash(opened.FileHandle, pin);
@@ -123,7 +126,9 @@ internal sealed class MsalRuntimeLoader : IDisposable
         }
         catch (MsalRuntimeImageRejectedException ex) when (removeRejected)
         {
-            throw new MsalRuntimeImageRejectedException(ex.Message, RemoveVerifiedHandle(opened, fullPath));
+            MsalRuntimeAbi.ByHandleFileInfo identity = opened.Information;
+            opened.ReleaseFileHandle();
+            throw new MsalRuntimeImageRejectedException(ex.Message, RemoveVerifiedHandle(identity, fullPath));
         }
     }
 
@@ -131,7 +136,7 @@ internal sealed class MsalRuntimeLoader : IDisposable
     /// Marks the exact verified file object for deletion by reopening the path and comparing its identity
     /// with the held verified handle, so a replacement at the same path is never deleted by an older rejection.
     /// </summary>
-    private bool RemoveVerifiedHandle(NativeFile verified, string fullPath)
+    private bool RemoveVerifiedHandle(MsalRuntimeAbi.ByHandleFileInfo verified, string fullPath)
     {
         nint handle = abi.CreateFileW(
             fullPath, DeleteAccess, ShareRead | ShareWrite | ShareDelete, 0, OpenExisting, FlagOpenReparsePoint, 0);
@@ -143,8 +148,8 @@ internal sealed class MsalRuntimeLoader : IDisposable
         try
         {
             if (!abi.GetFileInformationByHandle(handle, out MsalRuntimeAbi.ByHandleFileInfo current)
-                || current.VolumeSerialNumber != verified.Information.VolumeSerialNumber
-                || current.FileIndex != verified.Information.FileIndex)
+                || current.VolumeSerialNumber != verified.VolumeSerialNumber
+                || current.FileIndex != verified.FileIndex)
             {
                 return false;
             }
@@ -157,28 +162,23 @@ internal sealed class MsalRuntimeLoader : IDisposable
         }
     }
 
-    private NativeFile OpenHeld(string fullPath, bool deleteShare)
+    private NativeFile OpenHeld(string fullPath)
     {
         string? root = Path.GetPathRoot(fullPath);
-        if (string.IsNullOrEmpty(root) || root.Length < 3 || root[1] != ':' || fullPath.StartsWith(@"\\", StringComparison.Ordinal))
+        if (MsalRuntimePathSecurity.CheckLocalVolume(abi, fullPath, root ?? "") is { } volumeError)
         {
-            throw new InvalidOperationException("MSALRuntime path rejected: non-local native path");
+            throw new InvalidOperationException(volumeError);
         }
 
-        if (abi.GetDriveTypeW(root) != DriveFixed)
-        {
-            throw new InvalidOperationException("MSALRuntime path rejected: volume is not a fixed local drive");
-        }
-
-        CheckVolume(fullPath, root);
+        string rootPath = root ?? throw new InvalidOperationException("MSALRuntime path rejected: non-local native path");
         string currentUser = MsalRuntimePathSecurity.CurrentUserSid();
         string appDirectory = Path.GetFullPath(Path.Combine(fullPath, "..", "..", "..", "..", ".."));
         string nativeDirectory = Path.Combine(appDirectory, "native");
-        string relativeToRoot = fullPath[root.Length..];
+        string relativeToRoot = fullPath[rootPath.Length..];
         string[] segments = relativeToRoot.Split(
             [Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar], StringSplitOptions.RemoveEmptyEntries);
-        var directories = new List<(string Path, bool Hold)> { (root, false) };
-        string current = root;
+        var directories = new List<(string Path, bool Hold)> { (rootPath, false) };
+        string current = rootPath;
         for (int index = 0; index < segments.Length - 1; index++)
         {
             current = Path.Combine(current, segments[index]);
@@ -199,9 +199,19 @@ internal sealed class MsalRuntimeLoader : IDisposable
             foreach ((string directory, bool hold) in directories)
             {
                 uint share = hold ? ShareRead | ShareWrite : ShareRead | ShareWrite | ShareDelete;
+                uint access = hold
+                    ? FileReadAttributes | ReadControl | WriteDac
+                    : FileReadAttributes | ReadControl;
                 nint handle = abi.CreateFileW(
-                    directory, FileReadAttributes, share, 0, OpenExisting,
+                    directory, access, share, 0, OpenExisting,
                     FlagBackupSemantics | FlagOpenReparsePoint, 0);
+                if (hold && IsInvalidHandle(handle))
+                {
+                    handle = abi.CreateFileW(
+                        directory, FileReadAttributes | ReadControl, share, 0, OpenExisting,
+                        FlagBackupSemantics | FlagOpenReparsePoint, 0);
+                }
+
                 if (IsInvalidHandle(handle))
                 {
                     throw new InvalidOperationException($"MSALRuntime path rejected: could not open component {directory}");
@@ -220,8 +230,10 @@ internal sealed class MsalRuntimeLoader : IDisposable
                 }
 
                 string? securityError = hold
-                    ? MsalRuntimePathSecurity.CheckAndRepairNativeDirectory(directory, currentUser)
-                    : ancestorCheck(directory, currentUser);
+                    ? MsalRuntimePathSecurity.CheckAndRepairNativeDirectory(abi, handle, directory, currentUser)
+                    : ancestorCheck is { } check
+                        ? check(directory, currentUser)
+                        : MsalRuntimePathSecurity.CheckHandleAncestor(abi, handle, directory, currentUser);
                 if (securityError is not null)
                 {
                     abi.CloseHandle(handle);
@@ -250,7 +262,7 @@ internal sealed class MsalRuntimeLoader : IDisposable
             afterWalk?.Invoke();
 
             fileHandle = abi.CreateFileW(
-                fullPath, GenericRead, deleteShare ? ShareRead | ShareDelete : ShareRead, 0, OpenExisting,
+                fullPath, GenericRead, ShareRead, 0, OpenExisting,
                 FlagOpenReparsePoint, 0);
             if (IsInvalidHandle(fileHandle))
             {
@@ -327,39 +339,6 @@ internal sealed class MsalRuntimeLoader : IDisposable
         return module;
     }
 
-    private void CheckVolume(string fullPath, string root)
-    {
-        nint volumeHandle = abi.CreateFileW(
-            root, 0, ShareRead | ShareWrite | ShareDelete, 0, OpenExisting, FlagBackupSemantics, 0);
-        if (IsInvalidHandle(volumeHandle))
-        {
-            throw new InvalidOperationException("MSALRuntime path rejected: cannot open volume root");
-        }
-
-        try
-        {
-            unsafe
-            {
-                char* name = stackalloc char[64];
-                if (!abi.GetVolumeInformationByHandleW(volumeHandle, null, 0, out _, out _, out _, name, 64))
-                {
-                    throw new InvalidOperationException("MSALRuntime path rejected: cannot query volume file system");
-                }
-
-                string fileSystem = new string(name);
-                if (!fileSystem.Equals("NTFS", StringComparison.OrdinalIgnoreCase)
-                    && !fileSystem.Equals("ReFS", StringComparison.OrdinalIgnoreCase))
-                {
-                    throw new InvalidOperationException($"MSALRuntime path rejected: unsupported file system {fileSystem}");
-                }
-            }
-        }
-        finally
-        {
-            abi.CloseHandle(volumeHandle);
-        }
-    }
-
     private static void VerifyHash(nint fileHandle, MsalRuntimePins.Entry pin)
     {
         using var safe = new SafeFileHandleFactory(fileHandle);
@@ -423,7 +402,8 @@ internal sealed class MsalRuntimeLoader : IDisposable
 
                 string modulePath = new string(pointer, 0, (int)length);
                 nint moduleFile = abi.CreateFileW(
-                    modulePath, FileReadAttributes, ShareRead | ShareWrite | ShareDelete, 0, OpenExisting, 0, 0);
+                    modulePath, FileReadAttributes, ShareRead | ShareWrite | ShareDelete, 0, OpenExisting,
+                    FlagOpenReparsePoint, 0);
                 if (IsInvalidHandle(moduleFile))
                 {
                     return false;
@@ -503,6 +483,15 @@ internal sealed class MsalRuntimeLoader : IDisposable
 
         internal MsalRuntimeAbi.ByHandleFileInfo Information { get; }
 
+        internal void ReleaseFileHandle()
+        {
+            if (FileHandle != 0)
+            {
+                abi.CloseHandle(FileHandle);
+                FileHandle = 0;
+            }
+        }
+
         internal void TransferDirectories(List<nint> target)
         {
             target.AddRange(directories);
@@ -511,11 +500,7 @@ internal sealed class MsalRuntimeLoader : IDisposable
 
         public void Dispose()
         {
-            if (FileHandle != 0)
-            {
-                abi.CloseHandle(FileHandle);
-                FileHandle = 0;
-            }
+            ReleaseFileHandle();
 
             for (int index = directories.Count - 1; index >= 0; index--)
             {

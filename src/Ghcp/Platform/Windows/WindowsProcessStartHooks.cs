@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
@@ -11,8 +12,15 @@ internal sealed class WindowsProcessStartHooks : IProcessStartHooks
     private const uint LoadLibrarySearchUserDirs = 0x00000400;
     private static int resolverRegistered;
 
-    public void RestrictDllSearch() => NativeLibrarySearch.SetDefaultDllDirectories(
-        LoadLibrarySearchSystem32 | LoadLibrarySearchUserDirs);
+    public void RestrictDllSearch()
+    {
+        if (!NativeLibrarySearch.SetDefaultDllDirectories(
+                LoadLibrarySearchSystem32 | LoadLibrarySearchUserDirs))
+        {
+            throw new Win32Exception(
+                Marshal.GetLastPInvokeError(), "SetDefaultDllDirectories failed to restrict DLL search");
+        }
+    }
 
     public void RegisterResolver()
     {

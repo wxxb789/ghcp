@@ -760,6 +760,11 @@ internal sealed partial class FakeMsalRuntimeAbi : MsalRuntimeAbi
         if (buffer == null || *size < needed)
         {
             *size = needed;
+            if (buffer == null && StringProbeErrorStatus is int probeStatus)
+            {
+                return NewError(probeStatus, 0, 0, Context);
+            }
+
             // The buffer is too small: return an InsufficientBuffer error handle. The caller releases it.
             return NewError(10, 0, 0, Context);
         }

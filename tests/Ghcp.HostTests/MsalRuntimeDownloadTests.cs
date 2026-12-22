@@ -26,7 +26,7 @@ public sealed class MsalRuntimeDownloadTests
             .Throws<MsalRuntimeDownloadException>();
         await Assert.That(error!.Message).IsEqualTo("could not read package: connection");
         await Assert.That(Chain(error!).Any(item =>
-            item.Message.Contains(OutboundGuard.Marker + ": api.nuget.org:443", StringComparison.Ordinal))).IsTrue();
+            item.Message.Contains(OutboundGuard.Marker + ": www.nuget.org:443", StringComparison.Ordinal))).IsTrue();
         await Assert.That(body.Length).IsEqualTo(0);
     }
 
@@ -193,6 +193,25 @@ public sealed class MsalRuntimeDownloadTests
         }
     }
 
+    [Test, Timeout(10_000)]
+    public async Task PrimaryConnectionFailureFallsBackToV2AndSucceeds(CancellationToken ct)
+    {
+        byte[] package = [1, 2, 3, 5, 8, 13];
+        var requests = new List<string>();
+        using var client = new HttpClient(new PrimaryFailureHandler(package, requests));
+        var fetch = new MsalRuntimeDownload(
+            client,
+            TimeProvider.System,
+            new Uri("https://primary.example/v3/package"),
+            new Uri("https://fallback.example/v2/package"),
+            packageHash: Convert.ToHexStringLower(SHA256.HashData(package)));
+        using var body = new MemoryStream();
+        await fetch.FetchAsync(body, notice: null, ct);
+
+        await Assert.That(requests.SequenceEqual(["primary.example", "fallback.example"])).IsTrue();
+        await Assert.That(body.ToArray().SequenceEqual(package)).IsTrue();
+    }
+
     private static IEnumerable<Exception> Chain(Exception exception)
     {
         for (Exception? current = exception; current is not null; current = current.InnerException)
@@ -223,6 +242,31 @@ public sealed class MsalRuntimeDownloadTests
         protected override Task<HttpResponseMessage> SendAsync(
             HttpRequestMessage request, CancellationToken cancellationToken) =>
             Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = new StreamContent(body) });
+    }
+
+    private sealed class PrimaryFailureHandler(byte[] package, List<string> requests) : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(
+            HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            string host = request.RequestUri!.Host;
+            lock (requests)
+            {
+                requests.Add(host);
+            }
+
+            if (host == "primary.example")
+            {
+                return Task.FromException<HttpResponseMessage>(
+                    new HttpRequestException("TLS handshake failed", new AuthenticationException("TLS handshake failed")));
+            }
+
+            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = new ByteArrayContent(package),
+            });
+        }
     }
 
     private sealed class ResponseEndedOnCancellationStream : Stream
