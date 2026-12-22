@@ -1,23 +1,23 @@
-commit: 9b18fe457c7fdfc642c8b05aed3248d947cafec6
+commit: 8b8b77ac72bc62e8ba266606334d2dbac3d0a2af
 command: env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet test tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release --no-restore -- --treenode-filter "/*/Ghcp.HostTests/MsalRuntimeInstallPolicyTests/AcquireKeepsThePinnedImageWhenLoadingFailsForANonCorruptionReason*" --output detailed --show-test-results all --progress off
 restored: src/Ghcp/Platform/Windows/MsalRuntimeProvisioner.cs:142
-Running tests from Q:\.tools\.temp\ghcp-0019a-m36-dgeto7uu\w3\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
-passed AcquireKeepsThePinnedImageWhenLoadingFailsForANonCorruptionReason(load) (412ms)
-  from Q:\.tools\.temp\ghcp-0019a-m36-dgeto7uu\w3\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
-passed AcquireKeepsThePinnedImageWhenLoadingFailsForANonCorruptionReason(share) (422ms)
-  from Q:\.tools\.temp\ghcp-0019a-m36-dgeto7uu\w3\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
-passed AcquireKeepsThePinnedImageWhenLoadingFailsForANonCorruptionReason(path) (429ms)
-  from Q:\.tools\.temp\ghcp-0019a-m36-dgeto7uu\w3\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
-passed AcquireKeepsThePinnedImageWhenLoadingFailsForANonCorruptionReason(acl) (517ms)
-  from Q:\.tools\.temp\ghcp-0019a-m36-dgeto7uu\w3\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
-Q:\.tools\.temp\ghcp-0019a-m36-dgeto7uu\w3\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) passed [+4/x0/?0] (1s 592ms)
+Running tests from Q:\.tools\.temp\ghcp-0019a-16-chn3_pc2\w2\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed AcquireKeepsThePinnedImageWhenLoadingFailsForANonCorruptionReason(load) (654ms)
+  from Q:\.tools\.temp\ghcp-0019a-16-chn3_pc2\w2\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed AcquireKeepsThePinnedImageWhenLoadingFailsForANonCorruptionReason(path) (654ms)
+  from Q:\.tools\.temp\ghcp-0019a-16-chn3_pc2\w2\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed AcquireKeepsThePinnedImageWhenLoadingFailsForANonCorruptionReason(share) (651ms)
+  from Q:\.tools\.temp\ghcp-0019a-16-chn3_pc2\w2\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed AcquireKeepsThePinnedImageWhenLoadingFailsForANonCorruptionReason(acl) (654ms)
+  from Q:\.tools\.temp\ghcp-0019a-16-chn3_pc2\w2\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+Q:\.tools\.temp\ghcp-0019a-16-chn3_pc2\w2\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) passed [+4/x0/?0] (1s 719ms)
 
   In process file artifacts produced:
-    - Q:\.tools\.temp\ghcp-0019a-m36-dgeto7uu\w3\TestResults\Ghcp.HostTests-windows-net11.0-report.html
+    - Q:\.tools\.temp\ghcp-0019a-16-chn3_pc2\w2\TestResults\Ghcp.HostTests-windows-net11.0-report.html
 
 Test run summary: Passed!
   total: 4
   failed: 0
   succeeded: 4
   skipped: 0
-  duration: 2s 401ms
+  duration: 2s 661ms

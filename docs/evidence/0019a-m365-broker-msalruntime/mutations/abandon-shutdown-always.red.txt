@@ -1,10 +1,10 @@
-commit: 9b18fe457c7fdfc642c8b05aed3248d947cafec6
+commit: 8b8b77ac72bc62e8ba266606334d2dbac3d0a2af
 command: env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-restore -- --treenode-filter "/*/Ghcp.CodecTests.Platform/MsalRuntimeBrokerTests/FourAbandonedCallsDisableUntilRestartAndSkipShutdownOnDispose*" --output detailed --show-test-results all --progress off
-mutation: src/Ghcp/Platform/Windows/MsalRuntimeM365TokenBroker.cs:383
--     private bool ShutdownAllowed => admissionClosed && activeOperations == 0 && started && !shutdownDone;
-+     private bool ShutdownAllowed => admissionClosed && started && !shutdownDone;
+mutation: src/Ghcp/Platform/Windows/MsalRuntimeProcessLifetime.cs:43
+-             if (activeOperations != 0)
++             if (activeOperations < 0)
 Running tests from Q:\repos\ghcp-wt\g0019a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-failed FourAbandonedCallsDisableUntilRestartAndSkipShutdownOnDispose (81ms)
+failed FourAbandonedCallsDisableUntilRestartAndSkipShutdownOnDispose (146ms)
   [Test Failure] AssertionException: Expected to be 0
 but found 1
 
@@ -16,7 +16,7 @@ at Assert.That(abi.ShutdownCalls).IsEqualTo(0)
   at Assert.That(abi.ShutdownCalls).IsEqualTo(0)
     at Ghcp.CodecTests.Platform.MsalRuntimeBrokerTests.FourAbandonedCallsDisableUntilRestartAndSkipShutdownOnDispose(CancellationToken ct) in Q:\repos\ghcp-wt\g0019a\tests\Ghcp.CodecTests\Platform\MsalRuntimeBrokerTests.cs:516
        --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
-Q:\repos\ghcp-wt\g0019a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) failed with 1 error(s) [+0/x1/?0] (906ms)
+Q:\repos\ghcp-wt\g0019a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) failed with 1 error(s) [+0/x1/?0] (1s 262ms)
 Exit code: 2
 
   In process file artifacts produced:
@@ -27,5 +27,5 @@ Test run summary: Failed!
   failed: 1
   succeeded: 0
   skipped: 0
-  duration: 1s 223ms
+  duration: 1s 828ms
 Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes

@@ -1,7 +1,7 @@
-commit: 5acaeb5f473f751cef39e6d82b270faffea13538
+commit: 8b8b77ac72bc62e8ba266606334d2dbac3d0a2af
 command: dotnet fsi build.fsx self-test --filter dependency-guard.fail-identity-package
-mutation: .harness/analyzers/DependencyRules.fs:120
--             |> List.exists (textSegments >> hasProhibitedSegments false))
-+             |> List.exists (textSegments >> hasProhibitedSegments true))
+mutation: .harness/analyzers/DependencyRules.fs:122
+-             |> List.exists (textSegments >> containsProhibitedSegments false))
++             |> List.exists (textSegments >> containsProhibitedSegments true))
 FAIL dependency-guard.fail-identity-package (0 findings)
 SELF-TEST: FAIL

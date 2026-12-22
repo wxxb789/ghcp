@@ -1,12 +1,12 @@
-commit: 9b18fe457c7fdfc642c8b05aed3248d947cafec6
+commit: 8b8b77ac72bc62e8ba266606334d2dbac3d0a2af
 command: env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet test tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release --no-restore -- --treenode-filter "/*/Ghcp.HostTests/MsalRuntimeProvisionerTests/StaleTemporaryFilesAreCleanedAndLockedOnesKept*" --output detailed --show-test-results all --progress off
-mutation: src/Ghcp/Platform/Windows/MsalRuntimeProvisioner.cs:498
+mutation: src/Ghcp/Platform/Windows/MsalRuntimeProvisioner.cs:499
 -             return time.GetUtcNow() - File.GetLastWriteTimeUtc(path) > fetchTimeout;
 +             return time.GetUtcNow() - File.GetLastWriteTimeUtc(path) >= fetchTimeout;
-Running tests from Q:\.tools\.temp\ghcp-0019a-m36-dgeto7uu\w1\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
-failed StaleTemporaryFilesAreCleanedAndLockedOnesKept (955ms)
-  [Test Failure] AssertionException: Expected to be equal to "C:\Users\lhan\AppData\Local\ghcp-tests\203f408f50ad4960a338dbf98c702257\native\msalruntime\0.20.7\w…"
-but received "C:\Users\lhan\AppData\Local\ghcp-tests\203f408f50ad4960a338dbf98c702257\native\msalruntime\0.20.7\w…" which differs at index 374:
+Running tests from Q:\.tools\.temp\ghcp-0019a-16-chn3_pc2\w3\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+failed StaleTemporaryFilesAreCleanedAndLockedOnesKept (1s 609ms)
+  [Test Failure] AssertionException: Expected to be equal to "C:\Users\lhan\AppData\Local\ghcp-tests\c2a3a384351d4bea8c9419f9312c8ef3\native\msalruntime\0.20.7\w…"
+but received "C:\Users\lhan\AppData\Local\ghcp-tests\c2a3a384351d4bea8c9419f9312c8ef3\native\msalruntime\0.20.7\w…" which differs at index 373:
                             ↓
    "lruntime\0.20.7\win-x64\msalruntime.dll"
    "lruntime\0.20.7\win-x64\.tmp-recent,C:\"
@@ -14,9 +14,9 @@ but received "C:\Users\lhan\AppData\Local\ghcp-tests\203f408f50ad4960a338dbf98c7
 
 at Assert.That(remaining).IsEqualTo(string.Join(",", new[] { lockedPath, recent, live, provisioner.FinalPath }
                         .Order(StringComparer.Ordinal)))
-  from Q:\.tools\.temp\ghcp-0019a-m36-dgeto7uu\w1\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
-  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to "C:\Users\lhan\AppData\Local\ghcp-tests\203f408f50ad4960a338dbf98c702257\native\msalruntime\0.20.7\w…"
-  but received "C:\Users\lhan\AppData\Local\ghcp-tests\203f408f50ad4960a338dbf98c702257\native\msalruntime\0.20.7\w…" which differs at index 374:
+  from Q:\.tools\.temp\ghcp-0019a-16-chn3_pc2\w3\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to "C:\Users\lhan\AppData\Local\ghcp-tests\c2a3a384351d4bea8c9419f9312c8ef3\native\msalruntime\0.20.7\w…"
+  but received "C:\Users\lhan\AppData\Local\ghcp-tests\c2a3a384351d4bea8c9419f9312c8ef3\native\msalruntime\0.20.7\w…" which differs at index 373:
                               ↓
      "lruntime\0.20.7\win-x64\msalruntime.dll"
      "lruntime\0.20.7\win-x64\.tmp-recent,C:\"
@@ -24,19 +24,19 @@ at Assert.That(remaining).IsEqualTo(string.Join(",", new[] { lockedPath, recent,
   
   at Assert.That(remaining).IsEqualTo(string.Join(",", new[] { lockedPath, recent, live, provisioner.FinalPath }
                           .Order(StringComparer.Ordinal)))
-    at Ghcp.HostTests.MsalRuntimeProvisionerTests.StaleTemporaryFilesAreCleanedAndLockedOnesKept(CancellationToken ct) in Q:\.tools\.temp\ghcp-0019a-m36-dgeto7uu\w1\tests\Ghcp.HostTests\MsalRuntimeProvisionerTests.cs:380
-    at Ghcp.HostTests.MsalRuntimeProvisionerTests.StaleTemporaryFilesAreCleanedAndLockedOnesKept(CancellationToken ct) in Q:\.tools\.temp\ghcp-0019a-m36-dgeto7uu\w1\tests\Ghcp.HostTests\MsalRuntimeProvisionerTests.cs:387
+    at Ghcp.HostTests.MsalRuntimeProvisionerTests.StaleTemporaryFilesAreCleanedAndLockedOnesKept(CancellationToken ct) in Q:\.tools\.temp\ghcp-0019a-16-chn3_pc2\w3\tests\Ghcp.HostTests\MsalRuntimeProvisionerTests.cs:380
+    at Ghcp.HostTests.MsalRuntimeProvisionerTests.StaleTemporaryFilesAreCleanedAndLockedOnesKept(CancellationToken ct) in Q:\.tools\.temp\ghcp-0019a-16-chn3_pc2\w3\tests\Ghcp.HostTests\MsalRuntimeProvisionerTests.cs:387
        --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
-Q:\.tools\.temp\ghcp-0019a-m36-dgeto7uu\w1\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) failed with 1 error(s) [+0/x1/?0] (1s 598ms)
+Q:\.tools\.temp\ghcp-0019a-16-chn3_pc2\w3\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) failed with 1 error(s) [+0/x1/?0] (3s 323ms)
 Exit code: 2
 
   In process file artifacts produced:
-    - Q:\.tools\.temp\ghcp-0019a-m36-dgeto7uu\w1\TestResults\Ghcp.HostTests-windows-net11.0-report.html
+    - Q:\.tools\.temp\ghcp-0019a-16-chn3_pc2\w3\TestResults\Ghcp.HostTests-windows-net11.0-report.html
 
 Test run summary: Failed!
   total: 1
   failed: 1
   succeeded: 0
   skipped: 0
-  duration: 2s 326ms
+  duration: 4s 436ms
 Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes
