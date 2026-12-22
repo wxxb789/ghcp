@@ -4,12 +4,11 @@ internal static class MsalRuntimePins
 {
     internal const string Version = "0.20.7";
     internal const string PackageSha256 = "f3a24b5fda3da5e17669370863e665bad0eb24e0c4d2e8a46a894c75406d4269";
-    internal const string PackageId = "Microsoft.Identity." + "Client.NativeInterop";
-    internal const string PackageIdLower = "microsoft.identity." + "client.nativeinterop";
+    internal const string PackageId = "Microsoft.Identity.Client.NativeInterop";
+    internal const string PackageIdLower = "microsoft.identity.client.nativeinterop";
     internal const string PrimaryFeed =
-        "https://api.nuget.org/v3-flatcontainer/" + PackageIdLower + "/" + Version +
-        "/" + PackageIdLower + "." + Version + ".nupkg";
-    internal const string FallbackFeed = "https://www.nuget.org/api/v2/package/" + PackageId + "/" + Version;
+        "https://api.nuget.org/v3-flatcontainer/microsoft.identity.client.nativeinterop/0.20.7/microsoft.identity.client.nativeinterop.0.20.7.nupkg";
+    internal const string FallbackFeed = "https://www.nuget.org/api/v2/package/Microsoft.Identity.Client.NativeInterop/0.20.7";
 
     internal static readonly Entry X64 = new(
         "win-x64", "runtimes/win-x64/native/msalruntime.dll", 3233568,

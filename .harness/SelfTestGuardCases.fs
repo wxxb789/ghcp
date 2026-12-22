@@ -20,6 +20,7 @@ module SelfTestGuardCases =
           "dependency-guard", "fail-lock", "DEPEND.prohibited-source"
           "dependency-guard", "fail-targets", "DEPEND.prohibited-source"
           "dependency-guard", "fail-csharp", "DEPEND.prohibited-source"
+          "dependency-guard", "fail-concat-literal", "DEPEND.prohibited-source"
           "dependency-guard", "fail-identity-package", "DEPEND.prohibited-source"
           "slice-deps-guard", "fail-unlisted", "SLICE.unlisted-dependency"
           "slice-deps-guard", "fail-unqualified", "SLICE.unlisted-dependency"

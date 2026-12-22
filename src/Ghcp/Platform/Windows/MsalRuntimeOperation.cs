@@ -14,6 +14,7 @@ internal sealed class MsalRuntimeOperation<T> : MsalRuntimeCompletion.ITarget wh
     private readonly bool keepStartErrorCookie;
     private readonly Action? releaseRejected;
     private readonly Action? releaseAdmission;
+    private readonly Action? onCallback;
     private readonly TaskCompletionSource<M365BrokerResult<T>> completion =
         new(TaskCreationOptions.RunContinuationsAsynchronously);
     private readonly object sync = new();
@@ -40,7 +41,8 @@ internal sealed class MsalRuntimeOperation<T> : MsalRuntimeCompletion.ITarget wh
         Action releaseInputs,
         bool keepStartErrorCookie,
         Action? releaseRejected = null,
-        Action? releaseAdmission = null)
+        Action? releaseAdmission = null,
+        Action? onCallback = null)
     {
         this.abi = abi;
         this.abandonment = abandonment;
@@ -51,6 +53,7 @@ internal sealed class MsalRuntimeOperation<T> : MsalRuntimeCompletion.ITarget wh
         this.keepStartErrorCookie = keepStartErrorCookie;
         this.releaseRejected = releaseRejected;
         this.releaseAdmission = releaseAdmission;
+        this.onCallback = onCallback;
     }
 
     internal async ValueTask<M365BrokerResult<T>> RunAsync(
@@ -143,6 +146,7 @@ internal sealed class MsalRuntimeOperation<T> : MsalRuntimeCompletion.ITarget wh
 
     public void OnComplete(nint result)
     {
+        onCallback?.Invoke();
         if (Interlocked.Exchange(ref callbackClaimed, 1) != 0)
         {
             return;

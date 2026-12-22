@@ -133,6 +133,45 @@ public sealed class M365BrokerChainTests
     }
 
     [Test, Timeout(10_000)]
+    public async Task DisposeCancelsAndDrainsBackgroundInstall(CancellationToken ct)
+    {
+        var time = new FakeTimeProvider();
+        var started = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var cancelled = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var a = new FakeM365Broker("msal", time)
+        {
+            Availability = new(M365AvailabilityKind.Installable, "not installed"),
+            Install = async token =>
+            {
+                started.TrySetResult();
+                try
+                {
+                    await Task.Delay(Timeout.Infinite, token);
+                }
+                catch (OperationCanceledException)
+                {
+                    cancelled.TrySetResult();
+                    throw;
+                }
+
+                return M365BrokerResults.Success(new M365BackendInstallState(M365InstallKind.Installed));
+            },
+        };
+        /*
+         * The background install is detached from TokenAsync, so disposal must cancel it and wait
+         * boundedly instead of leaving a download running after the command releases the credential.
+         */
+        var credential = new M365BrokerCredential([a], new(["msal"]), time);
+
+        _ = await credential.TokenAsync(ct);
+        await started.Task.WaitAsync(ct);
+        credential.Dispose();
+
+        await Assert.That(cancelled.Task.IsCompleted).IsTrue();
+        await Assert.That(a.InstallCalls).IsEqualTo(1);
+    }
+
+    [Test, Timeout(10_000)]
     [Arguments(M365FailureClass.Cancelled)]
     [Arguments(M365FailureClass.Backend)]
     [Arguments(M365FailureClass.Timeout)]

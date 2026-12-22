@@ -149,7 +149,7 @@ public sealed class MsalRuntimeInstallPolicyTests
         await Assert.That(result.Failure?.Class).IsEqualTo(M365FailureClass.Unavailable);
         if (failure == "share")
         {
-            await Assert.That(result.Failure!.Cause).Contains("could not read native file");
+            await Assert.That(result.Failure!.Cause).Contains("could not open native file");
         }
 
         held?.Dispose();
@@ -210,7 +210,7 @@ public sealed class MsalRuntimeInstallPolicyTests
         await Assert.That(result.Failure?.Class).IsEqualTo(M365FailureClass.Unavailable);
         if (failure == "share")
         {
-            await Assert.That(result.Failure!.Cause).Contains("could not read native file");
+            await Assert.That(result.Failure!.Cause).Contains("could not open native file");
         }
 
         held?.Dispose();

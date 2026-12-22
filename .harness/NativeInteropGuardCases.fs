@@ -40,6 +40,26 @@ module NativeInteropGuardCases =
         let case name check =
             "dependency-guard.CL-7." + name, [], check
 
+        let hash = String('a', 64)
+        let entry file rid length fileHash =
+            sprintf """{"rid":"%s","zipPath":"runtimes/%s/native/%s.dll","length":%d,"fileSha256":"%s","prefixSha256":"%s","unsignedImageSha256":"%s"}""" rid rid file length fileHash hash hash
+        let validEntries =
+            [ entry "msalruntime" "win-x64" 1 hash
+              entry "msalruntime_arm64" "win-arm64" 1 hash ]
+        let manifestError name version packageHash entries =
+            let invalidRoot = Path.Combine(scratch.Value, "dependency-pins-" + name)
+            let invalidPins = Path.Combine(invalidRoot, ".harness", "msal-pins.json")
+            Directory.CreateDirectory(Path.GetDirectoryName invalidPins) |> ignore
+            File.WriteAllText(
+                invalidPins,
+                sprintf """{"version":"%s","packageSha256":"%s","entries":[%s]}""" version packageHash (String.concat "," entries))
+            let directory = Path.Combine(scratch.Value, "dependency-content", "pins-" + name)
+            Directory.CreateDirectory directory |> ignore
+            try
+                DependencyGuard.binaryFindings invalidRoot directory |> ignore
+                "accepted"
+            with ex -> ex.Message
+
         let state = lazy (
             let version, _, pins = NativeInteropFetch.readPins root
             let image = pins |> List.find (fun pin -> pin.Rid = "win-x64")
@@ -72,6 +92,28 @@ module NativeInteropGuardCases =
                       "accepted"
                   with ex -> ex.Message
               result = "Cannot read both msalruntime RID pins", result))
+
+          yield case "invalid-version-pin" (lazy (
+              let result = manifestError "version" "0.20" hash validEntries
+              result = "Invalid msalruntime version pin", result))
+
+          yield case "invalid-package-hash-pin" (lazy (
+              let result = manifestError "package-hash" "0.20.7" (String('A', 64)) validEntries
+              result = "Invalid msalruntime packageSha256 pin", result))
+
+          yield case "invalid-file-hash-pin" (lazy (
+              let entries =
+                  [ entry "msalruntime" "win-x64" 1 "abc"
+                    entry "msalruntime_arm64" "win-arm64" 1 hash ]
+              let result = manifestError "file-hash" "0.20.7" hash entries
+              result = "Invalid msalruntime win-x64 fileSha256 pin", result))
+
+          yield case "invalid-length-pin" (lazy (
+              let entries =
+                  [ entry "msalruntime" "win-x64" 0 hash
+                    entry "msalruntime_arm64" "win-arm64" 1 hash ]
+              let result = manifestError "length" "0.20.7" hash entries
+              result = "Invalid msalruntime win-x64 length pin", result))
 
           yield case "utf16" (lazy (
               let directory =

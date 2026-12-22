@@ -3,7 +3,7 @@ using Microsoft.Extensions.Logging;
 
 namespace Ghcp.Features.M365BrokerCredential;
 
-public sealed partial class M365BrokerCredential
+public sealed partial class M365BrokerCredential : IDisposable
 {
     private static readonly TimeSpan RefreshSkew = TimeSpan.FromMinutes(5);
     private readonly object sync = new();
@@ -15,20 +15,33 @@ public sealed partial class M365BrokerCredential
 
     public M365BrokerCredential(IEnumerable<IM365TokenBroker> backends, M365BrokerOptions options,
         TimeProvider time, M365BrokerTimeouts? timeouts = null, ILogger? logger = null,
-        CancellationToken stopping = default)
+        Action<string>? notice = null, CancellationToken stopping = default)
     {
         this.options = options.Snapshot();
         this.time = time;
+        Action<string>? installNotice = logger is null && notice is null
+            ? null
+            : text =>
+            {
+                if (logger is not null)
+                {
+                    LogInstallNotice(logger, text);
+                }
+
+                notice?.Invoke(text);
+            };
         chain = new M365BrokerChain(
-            backends, time, timeouts ?? M365BrokerTimeouts.Default, stopping,
-            logger is null ? null : notice => LogInstallNotice(logger, notice));
+            backends, time, timeouts ?? M365BrokerTimeouts.Default, stopping, installNotice);
     }
 
     public string? LastServingBackend { get; private set; }
 
-    public static M365BrokerCredential Create(IServiceProvider services, M365BrokerOptions options) =>
+    public static M365BrokerCredential Create(IServiceProvider services, M365BrokerOptions options,
+        Action<string>? notice = null, CancellationToken stopping = default) =>
         new(services.GetServices<IM365TokenBroker>(), options, services.GetRequiredService<TimeProvider>(),
-            logger: services.GetService<ILogger<M365BrokerCredential>>());
+            logger: services.GetService<ILogger<M365BrokerCredential>>(), stopping: stopping, notice: notice);
+
+    public void Dispose() => chain.Dispose();
 
     public void UpdateOptions(M365BrokerOptions replacement)
     {

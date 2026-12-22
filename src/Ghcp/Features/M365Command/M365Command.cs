@@ -140,7 +140,8 @@ public static class M365Command
             services, null, proxy, configureSocketsHandler, trustAnchors);
         configureServices?.Invoke(services);
         await using ServiceProvider provider = services.BuildServiceProvider();
-        Credential credential = Credential.Create(provider, options);
+        using Credential credential = Credential.Create(
+            provider, options, notice => consoleError.WriteLine(notice), ct);
         return await RunAsync(action, credential, json, consoleOut, consoleError, ct);
     }
 

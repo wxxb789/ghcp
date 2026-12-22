@@ -21,6 +21,28 @@ module NativeInteropFetch =
 
     let cache root = Path.Combine(root, "artifacts", "msalruntime")
 
+    let private isSemver (text: string) =
+        if String.IsNullOrEmpty text then
+            false
+        else
+            match Version.TryParse text with
+            | true, version ->
+                version.Major >= 0
+                && version.Minor >= 0
+                && version.Build >= 0
+                && version.Revision = -1
+                && String.Equals(text, version.ToString(), StringComparison.Ordinal)
+            | _ -> false
+
+    let private isLowerSha256 (text: string) =
+        if String.IsNullOrEmpty text || text.Length <> 64 then
+            false
+        else
+            try
+                String.Equals(Convert.ToHexStringLower(Convert.FromHexString text), text, StringComparison.Ordinal)
+            with :? FormatException ->
+                false
+
     let readPins root =
         let path = Path.Combine(root, ".harness", "msal-pins.json")
         use document = JsonDocument.Parse(File.ReadAllText path)
@@ -37,7 +59,22 @@ module NativeInteropFetch =
                   UnsignedHash = item.GetProperty("unsignedImageSha256").GetString() } ]
         if (entries |> List.map (fun pin -> pin.Rid) |> List.sort) <> [ "win-arm64"; "win-x64" ] then
             failwith "Cannot read both msalruntime RID pins"
+        elif not (isSemver version) then
+            failwith "Invalid msalruntime version pin"
+        elif not (isLowerSha256 packageSha256) then
+            failwith "Invalid msalruntime packageSha256 pin"
         else
+            for pin in entries do
+                if String.IsNullOrWhiteSpace pin.ZipPath then
+                    failwithf "Invalid msalruntime %s zipPath pin" pin.Rid
+                if pin.Length <= 0 then
+                    failwithf "Invalid msalruntime %s length pin" pin.Rid
+                if not (isLowerSha256 pin.FileHash) then
+                    failwithf "Invalid msalruntime %s fileSha256 pin" pin.Rid
+                if not (isLowerSha256 pin.PrefixHash) then
+                    failwithf "Invalid msalruntime %s prefixSha256 pin" pin.Rid
+                if not (isLowerSha256 pin.UnsignedHash) then
+                    failwithf "Invalid msalruntime %s unsignedImageSha256 pin" pin.Rid
             version, packageSha256, entries
 
     let hash (buffer: byte array) =

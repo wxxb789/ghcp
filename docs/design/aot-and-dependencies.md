@@ -261,11 +261,13 @@ field pins pnpm): `svelte` 5.x, `vite`, `@sveltejs/vite-plugin-svelte`, `typescr
       skips `Shutdown`, the safe direction above. Start-error and keep-cookie publishing are unchanged.
     - Outstanding abandoned operations are counted through the shared `BrokerAbandonment` (renamed
       from `WinRtAbandonment`, with no second copy). At 4, A is `Unavailable` until restart.
-    - At host stop, `Shutdown` is called once when no operation is outstanding and the last admission
-      release runs on a caller or `Dispose` thread. With any operation outstanding, or when the last
-      release is on the native completion-callback thread (an abandoned operation whose late callback
-      is the last holder), the release marks shutdown done and skips `Shutdown`; process exit reclaims
-      the memory. A release inside any native callback never calls `Shutdown`.
+    - At host stop, `Shutdown` is called once when no operation is outstanding, the last admission
+      release runs on a caller or `Dispose` thread, and no completion callback has been observed on
+      this broker. Once any callback-based operation on the broker enters its native completion
+      callback, the broker never calls `Shutdown` and defers cleanup to process exit: a managed
+      release inside the callback cannot prove the unmanaged callback frame has unwound on that
+      thread, so another thread racing `Dispose` must not call into MSALRuntime while it is still
+      returning. A release inside any native callback also never calls `Shutdown`.
   - *ABI-stability risk.* The C API is published only as headers inside a Python interop package; it has
     no stability promise. The headers were last published in an sdist at 0.15.0a1 (2024-03); later
     releases are wheels only. The pinned DLL is 0.20.7, so the declarations are checked against the
@@ -297,8 +299,17 @@ field pins pnpm): `svelte` 5.x, `vite`, `@sveltejs/vite-plugin-svelte`, `typescr
     `8e915c71...2ed3`) and `msalruntime_arm64.dll` (win-arm64, `74a06ead...05c5`), plus the SHA-256 of
     the first 4 KiB (`Prefix4KSha256`) and of the unsigned image, so `dependency-guard` can reject an
     embedded image without the DLL bytes. The lock-file `contentHash` excludes the package signature, so
-    it is not usable as a pin (spike A2). ghcp has no `PackageReference` to NativeInterop: the version
-    lives only in `MsalRuntimePins`.
+    it is not usable as a pin (spike A2). ghcp has no `PackageReference` to NativeInterop: the runtime
+    constants live in `MsalRuntimePins`, and the native fetch/dependency-guard manifest in
+    `.harness/msal-pins.json` carries the same values. A Windows CodecTest asserts every manifest field
+    (`version`, `packageSha256`, each RID's `zipPath`, `length`, `fileSha256`, `prefixSha256`,
+    `unsignedImageSha256`) and both feed URLs match `MsalRuntimePins` exactly, so a pin bump updates
+    both files in the same PR. `NativeInteropFetch.readPins` validates the manifest fail-closed
+    (three-part numeric semver, 64-character lowercase hex SHA-256 hashes, positive lengths, non-empty
+    zip paths, exactly `win-x64` and `win-arm64`). `dependency-guard` allows the package-id and feed
+    string literals only in the four documented constant initializers of `MsalRuntimePins.cs`; any
+    concatenated or interpolated constant spelling a `Microsoft.Identity.Client*` package name outside
+    that file is rejected through Roslyn's semantic constant value, not token text alone.
   - *Fetch*: `https://api.nuget.org/v3-flatcontainer/microsoft.identity.client.nativeinterop/<v>/microsoft.identity.client.nativeinterop.<v>.nupkg`,
     then `https://www.nuget.org/api/v2/package/Microsoft.Identity.Client.NativeInterop/<v>` (redirects
     only to `https` `nuget.org` or `*.nuget.org`, at most 3). It uses the shared-factory named client
@@ -355,6 +366,15 @@ field pins pnpm): `svelte` 5.x, `vite`, `@sveltejs/vite-plugin-svelte`, `typescr
     - A truncated or corrupt file fails the hash and is deleted. If deletion hits a sharing violation
       (another ghcp holds or maps it), it is renamed to `.bad-<guid>` if possible, else left alone and
       refused. It is fetched again on the next install.
+    - Existing cache files are verified and removed only through `MsalRuntimeLoader`: the path walk
+      holds the protected directory chain, one file handle is opened and its final path checked
+      before hashing and Authenticode verification, and deletion is attempted only after that handle
+      confirms the file is inside the protected native cache directory.
+    - Provisioner disposal cancels the lifetime token and drains an in-flight install for at most two
+      seconds; post-dispose install/load calls are rejected and cannot create a module or leave a
+      directory handle open. `M365BrokerChain.Dispose` (called by `M365BrokerCredential.Dispose`)
+      cancels and boundedly drains background install tasks, and `M365Command` passes its stderr notice
+      sink so CLI background installs print the license notice.
     - Fetch timeout (120 s), backoff (10 min), call deadline (30 s), sign-in deadline (120 s) and
       `RevocationMode` are internal constructor parameters with production defaults. `M365BrokerTimeouts`
       stays in `M365BrokerCredential`; `Platform/` does not depend on a slice.
@@ -486,8 +506,12 @@ field pins pnpm): `svelte` 5.x, `vite`, `@sveltejs/vite-plugin-svelte`, `typescr
     embedded-`msalruntime` and compiled-in NativeInterop checks) fails when any of these
     appears:
     - a `Microsoft.Identity.*` package ID in a project, props, targets or lock file;
-      `Microsoft.IdentityModel.*` is outside this prefix. The C# scan still bans `Microsoft.Identity.Client*`.
-    - a tracked `msalruntime*` file other than C# or Markdown, or a tracked `microsoft.identity.*.nupkg`;
+      `Microsoft.IdentityModel.*` is outside this prefix. The C# scan still bans `Microsoft.Identity.Client*`,
+      including concatenated or interpolated constants via the semantic constant value; the only
+      exemption is the four package-id/feed string constant initializers in
+      `src/Ghcp/Platform/Windows/MsalRuntimePins.cs`.
+    - a tracked `msalruntime*` file other than C# or Markdown, or a tracked `microsoft.identity.*.nupkg`,
+      matched against the Git index (`git ls-files -z`) so indexed-but-deleted files are still caught;
     - in any publish dir or release archive, a file whose name matches `msalruntime*` or
       `Microsoft.Identity.Client*` (case-insensitive);
     - **embedded msalruntime** (N-5): in `ghcp[.exe]`, the first 4 KiB of any pinned `msalruntime` file

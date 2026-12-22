@@ -24,6 +24,8 @@ internal sealed class MsalRuntimeLoader : IDisposable
     private static string? processVerifiedPath;
     private readonly MsalRuntimeAbi abi;
     private readonly Func<nint, string, AuthenticodeVerifier.Outcome> verify;
+    private readonly Func<string, nint, AuthenticodeVerifier.RevocationMode, bool, AuthenticodeVerifier.Outcome>? fullVerifier;
+    private readonly AuthenticodeVerifier.RevocationMode revocation;
     private readonly Action? afterWalk;
     private readonly Action? afterLoad;
     private readonly Func<string, string, string?> ancestorCheck;
@@ -36,11 +38,15 @@ internal sealed class MsalRuntimeLoader : IDisposable
         Func<nint, string, AuthenticodeVerifier.Outcome>? verify = null,
         Action? afterWalk = null,
         Action? afterLoad = null,
-        Func<string, string, string?>? ancestorCheck = null)
+        Func<string, string, string?>? ancestorCheck = null,
+        Func<string, nint, AuthenticodeVerifier.RevocationMode, bool, AuthenticodeVerifier.Outcome>? fullVerifier = null,
+        AuthenticodeVerifier.RevocationMode revocation = AuthenticodeVerifier.RevocationMode.None)
     {
         this.abi = abi;
         this.verify = verify ?? ((handle, path) =>
             new AuthenticodeVerifier().Verify(handle, path, AuthenticodeVerifier.RevocationMode.None, load: true));
+        this.fullVerifier = fullVerifier;
+        this.revocation = revocation;
         this.afterWalk = afterWalk;
         this.afterLoad = afterLoad;
         this.ancestorCheck = ancestorCheck ?? MsalRuntimePathSecurity.CheckAncestor;
@@ -58,6 +64,92 @@ internal sealed class MsalRuntimeLoader : IDisposable
     {
         ObjectDisposedException.ThrowIf(disposed, this);
         string fullPath = Path.GetFullPath(absolutePath);
+        using NativeFile opened = OpenHeld(fullPath, deleteShare: false);
+        VerifyHash(opened.FileHandle, pin);
+        AuthenticodeVerifier.Outcome verified = VerifyHandle(fullPath, opened.FileHandle, load: true);
+        if (!verified.Passed)
+        {
+            throw new MsalRuntimeImageRejectedException(
+                "MSALRuntime signature verification failed: " + verified.Cause);
+        }
+
+        nint module = abi.LoadLibraryExW(
+            fullPath, 0, MsalRuntimeAbi.LoadLibrarySearchDllLoadDir | MsalRuntimeAbi.LoadLibrarySearchSystem32);
+        if (module == 0)
+        {
+            throw new InvalidOperationException("MSALRuntime load failed");
+        }
+
+        afterLoad?.Invoke();
+
+        if (!VerifyModuleIdentity(module, opened.Information))
+        {
+            abi.FreeLibrary(module);
+            throw new InvalidOperationException("MSALRuntime path rejected: loaded module file identity mismatch");
+        }
+
+        verifiedPath = fullPath;
+        Volatile.Write(ref processVerifiedPath, fullPath);
+        opened.TransferDirectories(heldHandles);
+        return new MsalRuntimeModule(module, fullPath, version);
+    }
+
+    /// <summary>Walks and holds the protected directory chain, opens one handle, hashes and verifies it.</summary>
+    internal AuthenticodeVerifier.Outcome VerifyFile(string absolutePath, MsalRuntimePins.Entry pin, bool load)
+    {
+        ObjectDisposedException.ThrowIf(disposed, this);
+        string fullPath = Path.GetFullPath(absolutePath);
+        using NativeFile opened = OpenHeld(fullPath, deleteShare: false);
+        VerifyHash(opened.FileHandle, pin);
+        AuthenticodeVerifier.Outcome verified = VerifyHandle(fullPath, opened.FileHandle, load);
+        if (!verified.Passed)
+        {
+            throw new MsalRuntimeImageRejectedException("signature verification failed: " + verified.Cause);
+        }
+
+        return verified;
+    }
+
+    /// <summary>Removes a file only after its protected directory chain and final path are verified.</summary>
+    internal bool RemoveVerifiedFile(string absolutePath, out string? error)
+    {
+        error = null;
+        ObjectDisposedException.ThrowIf(disposed, this);
+        string fullPath = Path.GetFullPath(absolutePath);
+        using NativeFile opened = OpenHeld(fullPath, deleteShare: true);
+        try
+        {
+            File.Delete(fullPath);
+            return true;
+        }
+        catch (IOException ex)
+        {
+            error = ex.Message;
+        }
+        catch (UnauthorizedAccessException ex)
+        {
+            error = ex.Message;
+        }
+
+        try
+        {
+            File.Move(fullPath, fullPath + ".bad-" + Guid.NewGuid().ToString("N"), overwrite: false);
+            return true;
+        }
+        catch (IOException ex)
+        {
+            error = ex.Message;
+        }
+        catch (UnauthorizedAccessException ex)
+        {
+            error = ex.Message;
+        }
+
+        return false;
+    }
+
+    private NativeFile OpenHeld(string fullPath, bool deleteShare)
+    {
         string? root = Path.GetPathRoot(fullPath);
         if (string.IsNullOrEmpty(root) || root.Length < 3 || root[1] != ':' || fullPath.StartsWith(@"\\", StringComparison.Ordinal))
         {
@@ -148,7 +240,9 @@ internal sealed class MsalRuntimeLoader : IDisposable
 
             afterWalk?.Invoke();
 
-            fileHandle = abi.CreateFileW(fullPath, GenericRead, ShareRead, 0, OpenExisting, FlagOpenReparsePoint, 0);
+            fileHandle = abi.CreateFileW(
+                fullPath, GenericRead, deleteShare ? ShareRead | ShareDelete : ShareRead, 0, OpenExisting,
+                FlagOpenReparsePoint, 0);
             if (IsInvalidHandle(fileHandle))
             {
                 fileHandle = 0;
@@ -165,35 +259,11 @@ internal sealed class MsalRuntimeLoader : IDisposable
                 throw new InvalidOperationException("MSALRuntime path rejected: native file is a reparse point or directory");
             }
 
-            VerifyHash(fileHandle, pin);
-            AuthenticodeVerifier.Outcome verified = verify(fileHandle, fullPath);
-            if (!verified.Passed)
-            {
-                throw new MsalRuntimeImageRejectedException(
-                    "MSALRuntime signature verification failed: " + verified.Cause);
-            }
-
             VerifyFinalPath(nativeDirectoryHandle, fileHandle, nativeDirectory, fullPath);
-
-            nint module = abi.LoadLibraryExW(
-                fullPath, 0, MsalRuntimeAbi.LoadLibrarySearchDllLoadDir | MsalRuntimeAbi.LoadLibrarySearchSystem32);
-            if (module == 0)
-            {
-                throw new InvalidOperationException("MSALRuntime load failed");
-            }
-
-            afterLoad?.Invoke();
-
-            if (!VerifyModuleIdentity(module, fileInformation))
-            {
-                abi.FreeLibrary(module);
-                throw new InvalidOperationException("MSALRuntime path rejected: loaded module file identity mismatch");
-            }
-
-            verifiedPath = fullPath;
-            Volatile.Write(ref processVerifiedPath, fullPath);
-            heldHandles.AddRange(walked);
-            return new MsalRuntimeModule(module, fullPath, version);
+            var opened = new NativeFile(abi, walked, fileHandle, fileInformation);
+            walked = [];
+            fileHandle = 0;
+            return opened;
         }
         catch
         {
@@ -204,14 +274,12 @@ internal sealed class MsalRuntimeLoader : IDisposable
 
             throw;
         }
-        finally
-        {
-            if (fileHandle != 0)
-            {
-                abi.CloseHandle(fileHandle);
-            }
-        }
     }
+
+    private AuthenticodeVerifier.Outcome VerifyHandle(string fullPath, nint fileHandle, bool load) =>
+        fullVerifier is { } external
+            ? external(fullPath, fileHandle, revocation, load)
+            : verify(fileHandle, fullPath);
 
     internal nint ResolveLibrary(string libraryName)
     {
@@ -401,5 +469,46 @@ internal sealed class MsalRuntimeLoader : IDisposable
         internal Microsoft.Win32.SafeHandles.SafeFileHandle Handle { get; }
 
         public void Dispose() => Handle.Dispose();
+    }
+
+    private sealed class NativeFile : IDisposable
+    {
+        private readonly MsalRuntimeAbi abi;
+        private readonly List<nint> directories;
+
+        internal NativeFile(
+            MsalRuntimeAbi abi, List<nint> directories, nint fileHandle, MsalRuntimeAbi.ByHandleFileInfo information)
+        {
+            this.abi = abi;
+            this.directories = directories;
+            FileHandle = fileHandle;
+            Information = information;
+        }
+
+        internal nint FileHandle { get; private set; }
+
+        internal MsalRuntimeAbi.ByHandleFileInfo Information { get; }
+
+        internal void TransferDirectories(List<nint> target)
+        {
+            target.AddRange(directories);
+            directories.Clear();
+        }
+
+        public void Dispose()
+        {
+            if (FileHandle != 0)
+            {
+                abi.CloseHandle(FileHandle);
+                FileHandle = 0;
+            }
+
+            for (int index = directories.Count - 1; index >= 0; index--)
+            {
+                abi.CloseHandle(directories[index]);
+            }
+
+            directories.Clear();
+        }
     }
 }

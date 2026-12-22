@@ -162,7 +162,6 @@ public sealed class MsalRuntimeProvisionerTests
             NuGetTruncate = scenario == "truncated",
             NuGetReset = scenario == "reset",
             NuGetOversizeBytes = scenario is "oversize" or "lying-length" ? 1 : 0,
-            NuGetLyingLength = scenario == "lying-length",
         };
         await mock.StartAsync(template, ct: ct);
         using ServiceProvider clients = Clients();
@@ -172,7 +171,9 @@ public sealed class MsalRuntimeProvisionerTests
             string hash = scenario == "nupkg-hash" ? new string('0', 64) : packageHash;
             using var provisioner = new MsalRuntimeProvisioner(
                 appDirectory,
-                () => clients.GetRequiredService<MsalRuntimeHttpClient>()(),
+                scenario == "lying-length"
+                    ? () => new HttpClient(new LyingLengthHandler(package))
+                    : () => clients.GetRequiredService<MsalRuntimeHttpClient>()(),
                 TimeProvider.System,
                 pin: pin,
                 revocation: AuthenticodeVerifier.RevocationMode.None,
@@ -182,7 +183,8 @@ public sealed class MsalRuntimeProvisionerTests
                 verifier: scenario == "signature"
                     ? (_, _, _, _) => new AuthenticodeVerifier.Outcome(false, false, "policy refused test signature")
                     : (_, _, _, _) => new AuthenticodeVerifier.Outcome(true, false, null),
-                loaderFactory: (path, _) => new MsalRuntimeModule(0x9001, path, MsalRuntimePins.Version));
+                loaderFactory: (path, _) => new MsalRuntimeModule(0x9001, path, MsalRuntimePins.Version),
+                limit: scenario is "oversize" or "lying-length" ? package.Length : null);
             M365BrokerResult<M365BackendInstallState> result = await provisioner.InstallAsync(null, ct);
             await Assert.That(result.Failure?.Class).IsEqualTo(M365FailureClass.Unavailable);
             await Assert.That(File.Exists(provisioner.FinalPath)).IsFalse();
@@ -213,10 +215,27 @@ public sealed class MsalRuntimeProvisionerTests
             {
                 await Assert.That(result.Failure!.Cause).IsEqualTo("could not read package: connection-reset");
             }
+            else if (scenario is "oversize" or "lying-length")
+            {
+                await Assert.That(result.Failure!.Cause).IsEqualTo("could not read package: limit");
+            }
         }
         finally
         {
             WindowsTestDirectory.Delete(appDirectory);
+        }
+    }
+
+    private sealed class LyingLengthHandler(byte[] package) : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(
+            HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            byte[] body = [.. package, 0];
+            var content = new StreamContent(new MemoryStream(body, writable: false));
+            content.Headers.ContentLength = package.Length;
+            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = content });
         }
     }
 
@@ -515,6 +534,86 @@ public sealed class MsalRuntimeProvisionerTests
                 await Assert.That(Directory.EnumerateFiles(Path.GetDirectoryName(cancelled.FinalPath)!, ".tmp-*").Any())
                     .IsFalse();
             }
+        }
+        finally
+        {
+            WindowsTestDirectory.Delete(appDirectory);
+        }
+    }
+
+    [Test, RunOn(OS.Windows), Timeout(10_000)]
+    public async Task DisposeCancelsInFlightInstallAndRejectsPostDisposeUse(CancellationToken ct)
+    {
+        await using var mock = new NuGetMockFixture();
+        (byte[] package, MsalRuntimePins.Entry pin, string packageHash) = SyntheticMsalPackage.Create();
+        string packagePath = Path.Combine(mock.Home, "synthetic.nupkg");
+        await File.WriteAllBytesAsync(packagePath, package, ct);
+        await mock.StartAsync(new MockUpstreamOptions
+        {
+            Port = 0,
+            ScenariosDirectory = HostFixture.ScenariosDirectory(),
+            NuGetPackagePath = packagePath,
+            NuGetStall = true,
+        }, ct: ct);
+        using ServiceProvider clients = Clients();
+        string appDirectory = WindowsTestDirectory.New();
+        try
+        {
+            int loads = 0;
+            var provisioner = new MsalRuntimeProvisioner(
+                appDirectory,
+                () => clients.GetRequiredService<MsalRuntimeHttpClient>()(),
+                TimeProvider.System,
+                pin: pin,
+                fetchTimeout: TimeSpan.FromMinutes(5),
+                revocation: AuthenticodeVerifier.RevocationMode.None,
+                primaryFeed: new Uri(mock.FeedUrl(false)),
+                fallbackFeed: new Uri(mock.FeedUrl(true)),
+                packageSha256: packageHash,
+                verifier: (_, _, _, _) => new AuthenticodeVerifier.Outcome(true, false, null),
+                loaderFactory: (path, _) =>
+                {
+                    Interlocked.Increment(ref loads);
+                    return new MsalRuntimeModule(0x9001, path, MsalRuntimePins.Version);
+                });
+            var requested = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            mock.Feed.Recorded += _ => requested.TrySetResult();
+            Task<M365BrokerResult<M365BackendInstallState>> install = provisioner.InstallAsync(null, ct).AsTask();
+            await requested.Task.WaitAsync(ct);
+
+            provisioner.Dispose();
+            M365BrokerResult<M365BackendInstallState> cancelled = await install.WaitAsync(ct);
+
+            await Assert.That(cancelled.Failure?.Class).IsEqualTo(M365FailureClass.Unavailable);
+            await Assert.That(Volatile.Read(ref loads)).IsEqualTo(0);
+            await Assert.That(File.Exists(provisioner.FinalPath)).IsFalse();
+            if (Directory.Exists(Path.GetDirectoryName(provisioner.FinalPath)))
+            {
+                await Assert.That(Directory.EnumerateFiles(Path.GetDirectoryName(provisioner.FinalPath)!, ".tmp-*").Any())
+                    .IsFalse();
+            }
+
+            bool installRejected = false;
+            try
+            {
+                _ = await provisioner.InstallAsync(null, ct);
+            }
+            catch (ObjectDisposedException)
+            {
+                installRejected = true;
+            }
+
+            bool acquireRejected = false;
+            try
+            {
+                _ = await provisioner.AcquireModuleAsync(ct);
+            }
+            catch (ObjectDisposedException)
+            {
+                acquireRejected = true;
+            }
+
+            await Assert.That((installRejected, acquireRejected)).IsEqualTo((true, true));
         }
         finally
         {

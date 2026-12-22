@@ -3,6 +3,7 @@ namespace Ghcp.Harness
 module DependencyGuard =
 
     open System
+    open System.Globalization
     open System.IO
     open System.Collections.Generic
     open System.Text
@@ -14,24 +15,20 @@ module DependencyGuard =
           Message: string }
 
     let trackedFindings root =
-        let options =
-            EnumerationOptions(RecurseSubdirectories = true, MatchCasing = MatchCasing.CaseInsensitive, AttributesToSkip = enum<FileAttributes> 0)
-        let candidates = HashSet<string>(StringComparer.OrdinalIgnoreCase)
-
-        for pattern in [ "msalruntime*"; "microsoft.identity.*.nupkg" ] do
-            for path in Directory.EnumerateFiles(root, pattern, options) do
-                let extension = Path.GetExtension path
-                let documentation =
-                    String.Equals(extension, ".cs", StringComparison.OrdinalIgnoreCase)
-                    || String.Equals(extension, ".md", StringComparison.OrdinalIgnoreCase)
-                if not documentation then candidates.Add(Path.GetFullPath path) |> ignore
-
+        let compare = CultureInfo.InvariantCulture.CompareInfo
+        let isPrefix (text: string) prefix = compare.IsPrefix(text, prefix, CompareOptions.IgnoreCase)
         Repo.trackedFiles root
-        |> List.choose (fun path ->
-            if candidates.Contains(Path.GetFullPath(Path.Combine(root, path))) then
-                Some { Rule = "DEPEND.tracked-native"; Path = path; Line = 0; Message = "prohibited tracked native artifact" }
-            else
-                None)
+        |> List.filter (fun path ->
+            let name = Path.GetFileName path
+            let extension = Path.GetExtension name
+            let documentation =
+                String.Equals(extension, ".cs", StringComparison.OrdinalIgnoreCase)
+                || String.Equals(extension, ".md", StringComparison.OrdinalIgnoreCase)
+            not documentation
+            && (isPrefix name "msalruntime"
+                || (isPrefix name "microsoft.identity." && compare.IsSuffix(name, ".nupkg", CompareOptions.IgnoreCase))))
+        |> List.map (fun path ->
+            { Rule = "DEPEND.tracked-native"; Path = path; Line = 0; Message = "prohibited tracked native artifact" })
 
     let private moduleBytes =
         use stream = new MemoryStream(Encoding.UTF8.GetBytes "Microsoft.Identity.Client.NativeInterop.dll", false)

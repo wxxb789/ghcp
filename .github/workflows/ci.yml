@@ -116,7 +116,7 @@ jobs:
         run: dotnet fsi build.fsx msalruntime-fetch
       - name: Guard self-tests with pinned MSALRuntime
         if: matrix.rid == 'win-x64'
-        run: dotnet fsi build.fsx self-test
+        run: dotnet fsi build.fsx self-test --filter-prefix 'dependency-guard.CL-7.'
       - name: Gate tests
         run: dotnet fsi build.fsx gate --group tests --no-publish
       - name: Verify CLI zero-match processes

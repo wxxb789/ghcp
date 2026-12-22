@@ -13,6 +13,7 @@ internal sealed partial class MsalRuntimeM365TokenBroker : IM365TokenBroker, IDi
     private readonly TimeSpan callTimeout;
     private readonly TimeSpan signInTimeout;
     private readonly bool keepStartErrorCookie;
+    private readonly Action? afterAdmissionRelease;
     private readonly BrokerAccountCache accounts;
     private readonly BrokerAbandonment abandonment = new();
     private readonly object cacheSync = new();
@@ -23,6 +24,7 @@ internal sealed partial class MsalRuntimeM365TokenBroker : IM365TokenBroker, IDi
     private int activeOperations;
     private bool admissionClosed;
     private bool shutdownDone;
+    private int callbackObserved;
     private int disposed;
 
     internal MsalRuntimeM365TokenBroker(IAppDataLocation location, Func<HttpClient> clientFactory, TimeProvider time)
@@ -65,7 +67,8 @@ internal sealed partial class MsalRuntimeM365TokenBroker : IM365TokenBroker, IDi
         TimeProvider time,
         TimeSpan callTimeout,
         TimeSpan signInTimeout,
-        bool keepStartErrorCookie = false)
+        bool keepStartErrorCookie = false,
+        Action? afterAdmissionRelease = null)
     {
         this.abi = abi;
         this.provisioner = provisioner;
@@ -73,6 +76,7 @@ internal sealed partial class MsalRuntimeM365TokenBroker : IM365TokenBroker, IDi
         this.callTimeout = callTimeout;
         this.signInTimeout = signInTimeout;
         this.keepStartErrorCookie = keepStartErrorCookie;
+        this.afterAdmissionRelease = afterAdmissionRelease;
         accounts = new BrokerAccountCache(null, ReleaseAccount);
     }
 
@@ -170,7 +174,8 @@ internal sealed partial class MsalRuntimeM365TokenBroker : IM365TokenBroker, IDi
                 static () => { },
                 keepStartErrorCookie,
                 batch.Dispose,
-                admission.Release);
+                admission.Release,
+                () => Volatile.Write(ref callbackObserved, 1));
             admission.Retain();
             M365BrokerResult<AccountBatch> result = await operation.RunAsync(
                 cookie =>
@@ -385,7 +390,7 @@ internal sealed partial class MsalRuntimeM365TokenBroker : IM365TokenBroker, IDi
         }
 
         shutdownDone = true;
-        return !MsalRuntimeCompletion.InCallback;
+        return Volatile.Read(ref callbackObserved) == 0 && !MsalRuntimeCompletion.InCallback;
     }
 
     private OperationAdmission? TryAdmitOperation()
@@ -415,6 +420,8 @@ internal sealed partial class MsalRuntimeM365TokenBroker : IM365TokenBroker, IDi
         {
             ShutdownNative();
         }
+
+        afterAdmissionRelease?.Invoke();
     }
 
     private void ShutdownNative()
@@ -529,7 +536,8 @@ internal sealed partial class MsalRuntimeM365TokenBroker : IM365TokenBroker, IDi
                 borrow?.Dispose();
             },
             keepStartErrorCookie,
-            releaseAdmission: admission.Release);
+            releaseAdmission: admission.Release,
+            onCallback: () => Volatile.Write(ref callbackObserved, 1));
         admission.Retain();
 
         M365BrokerResult<M365BrokerToken> result = await operation.RunAsync(

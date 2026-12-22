@@ -307,7 +307,7 @@ public sealed class MsalRuntimeBrokerTests
         }
 
         shutdownCalls = abi.ShutdownCalls;
-        await Assert.That(shutdownCalls).IsEqualTo(1);
+        await Assert.That(shutdownCalls).IsEqualTo(0);
         await Assert.That(abi.ReleaseAccountCalls).IsEqualTo(3);
         await Assert.That(abi.DoubleReleases).IsEqualTo(0);
         abi.AssertNoCallbackViolations();
@@ -561,7 +561,7 @@ public sealed class MsalRuntimeBrokerTests
     }
 
     [Test, Timeout(10_000)]
-    public async Task DisposeWhileCallerAwaitsCompletesAndShutsDownOnceOnCallerThread(CancellationToken ct)
+    public async Task DisposeWhileCallerAwaitsCompletesAndDefersShutdownAfterCallback(CancellationToken ct)
     {
         var abi = new FakeMsalRuntimeAbi();
         var provisioner = new FakeMsalRuntimeProvisioner();
@@ -579,7 +579,7 @@ public sealed class MsalRuntimeBrokerTests
         M365BrokerResult<IReadOnlyList<M365BrokerAccount>> result = await running.WaitAsync(ct);
         await Assert.That(result.Failure?.Class).IsEqualTo(M365FailureClass.Unavailable);
         await Assert.That(result.Failure?.Cause).Contains("broker disposed");
-        await Assert.That(abi.ShutdownCalls).IsEqualTo(1);
+        await Assert.That(abi.ShutdownCalls).IsEqualTo(0);
         await Assert.That(abi.ShutdownInCallbackCalls).IsEqualTo(0);
         await Assert.That(ShutdownDone(broker)).IsTrue();
         await Assert.That(provisioner.Disposed).IsTrue();
@@ -588,7 +588,7 @@ public sealed class MsalRuntimeBrokerTests
         await Assert.That(abi.LiveResults).IsEqualTo(0);
         await Assert.That(string.Join(",", abi.Calls)).IsEqualTo(
             "startup,start:DiscoverAccounts,get-home,get-home,get-user,get-user,get-env,get-env," +
-            "release-discover-result,release-async-handle,release-account,shutdown");
+            "release-discover-result,release-async-handle,release-account");
         abi.AssertNoCallbackViolations();
     }
 
@@ -646,7 +646,7 @@ public sealed class MsalRuntimeBrokerTests
     }
 
     [Test, Timeout(10_000)]
-    public async Task InlineCallbackInsideStartThenDisposeDefersShutdownWithoutDeadlock(CancellationToken ct)
+    public async Task InlineCallbackInsideStartThenDisposeSkipsShutdownWithoutDeadlock(CancellationToken ct)
     {
         var abi = new FakeMsalRuntimeAbi();
         var provisioner = new FakeMsalRuntimeProvisioner();
@@ -668,14 +668,15 @@ public sealed class MsalRuntimeBrokerTests
         await Assert.That(shutdownDuringDispose).IsEqualTo(0);
         await Assert.That(result.Failure?.Class).IsEqualTo(M365FailureClass.Unavailable);
         await Assert.That(result.Failure?.Cause).Contains("broker disposed");
-        await Assert.That(abi.ShutdownCalls).IsEqualTo(1);
+        await Assert.That(abi.ShutdownCalls).IsEqualTo(0);
+        await Assert.That(ShutdownDone(broker)).IsTrue();
         await Assert.That(provisioner.Disposed).IsTrue();
         await Assert.That(abi.ReleaseAccountCalls).IsEqualTo(1);
         await Assert.That(abi.DoubleReleases).IsEqualTo(0);
         await Assert.That(abi.LiveAccounts).IsEqualTo(0);
         await Assert.That(string.Join(",", abi.Calls)).IsEqualTo(
             "startup,start:DiscoverAccounts,get-home,get-home,get-user,get-user,get-env,dispose-returned," +
-            "get-env,release-discover-result,release-async-handle,release-account,shutdown");
+            "get-env,release-discover-result,release-async-handle,release-account");
         abi.AssertNoCallbackViolations();
     }
 
@@ -720,59 +721,5 @@ public sealed class MsalRuntimeBrokerTests
         await Assert.That(string.Join(",", abi.Calls)).IsEqualTo(
             "startup,start:DiscoverAccounts,release-async-handle,release-discover-result");
         abi.AssertNoCallbackViolations();
-    }
-
-    private sealed class TimerObservingClock : FakeTimeProvider
-    {
-        private readonly object gate = new();
-        private readonly List<(long Sequence, TimeSpan DueTime)> created = [];
-        private readonly List<(TimeSpan DueTime, long AfterSequence, TaskCompletionSource Signal)> waiters = [];
-        private long sequence;
-
-        internal long TimerSequence
-        {
-            get
-            {
-                lock (gate)
-                {
-                    return sequence;
-                }
-            }
-        }
-
-        public override ITimer CreateTimer(TimerCallback callback, object? state, TimeSpan dueTime, TimeSpan period)
-        {
-            ITimer timer = base.CreateTimer(callback, state, dueTime, period);
-            lock (gate)
-            {
-                long current = ++sequence;
-                created.Add((current, dueTime));
-                for (int index = waiters.Count - 1; index >= 0; index--)
-                {
-                    if (waiters[index].DueTime == dueTime && waiters[index].AfterSequence < current)
-                    {
-                        waiters[index].Signal.TrySetResult();
-                        waiters.RemoveAt(index);
-                    }
-                }
-            }
-
-            return timer;
-        }
-
-        internal Task WaitForTimerAsync(TimeSpan dueTime, long afterSequence)
-        {
-            lock (gate)
-            {
-                if (created.Any(item => item.DueTime == dueTime && item.Sequence > afterSequence))
-                {
-                    return Task.CompletedTask;
-                }
-
-                var signal = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-                waiters.Add((dueTime, afterSequence, signal));
-                return signal.Task;
-            }
-        }
     }
 }

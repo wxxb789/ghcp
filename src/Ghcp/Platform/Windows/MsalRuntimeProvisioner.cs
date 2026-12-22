@@ -1,6 +1,5 @@
 using System.Diagnostics;
 using System.Runtime.Versioning;
-using System.Security.Cryptography;
 using System.Security.Principal;
 
 namespace Ghcp.Platform.Windows;
@@ -21,14 +20,17 @@ internal sealed class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
     private readonly Uri? fallbackFeed;
     private readonly Func<Uri, bool>? allowedRedirect;
     private readonly string packageSha256;
+    private readonly int limit;
     private readonly Func<string, nint, AuthenticodeVerifier.RevocationMode, bool, AuthenticodeVerifier.Outcome> verifier;
     private readonly Func<string, MsalRuntimePins.Entry, MsalRuntimeModule>? loaderFactory;
+    private readonly CancellationTokenSource lifetime = new();
+    private static readonly TimeSpan InstallDrainTimeout = TimeSpan.FromSeconds(2);
     private MsalRuntimeLoader? ownedLoader;
     private MsalRuntimeModule? module;
     private string? lastFailure;
     private long lastFailureTimestamp;
     private bool installing;
-    private bool disposed;
+    private volatile bool disposed;
     private Task<M365BrokerResult<M365BackendInstallState>>? installFlight;
 
     internal MsalRuntimeProvisioner(
@@ -45,7 +47,8 @@ internal sealed class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
         Func<Uri, bool>? allowedRedirect = null,
         string? packageSha256 = null,
         Func<string, nint, AuthenticodeVerifier.RevocationMode, bool, AuthenticodeVerifier.Outcome>? verifier = null,
-        Func<string, MsalRuntimePins.Entry, MsalRuntimeModule>? loaderFactory = null)
+        Func<string, MsalRuntimePins.Entry, MsalRuntimeModule>? loaderFactory = null,
+        int? limit = null)
     {
         this.appDirectory = Path.GetFullPath(appDirectory);
         this.clientFactory = clientFactory;
@@ -59,6 +62,7 @@ internal sealed class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
         this.fallbackFeed = fallbackFeed;
         this.allowedRedirect = allowedRedirect;
         this.packageSha256 = packageSha256 ?? MsalRuntimePins.PackageSha256;
+        this.limit = limit ?? 64 * 1024 * 1024;
         this.verifier = verifier ?? ((path, handle, mode, load) =>
             new AuthenticodeVerifier().Verify(handle, path, mode, load));
         this.loaderFactory = loaderFactory;
@@ -122,7 +126,7 @@ internal sealed class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
 
         try
         {
-            VerifyFile(finalPath, load: true);
+            VerifyExisting(finalPath);
             MsalRuntimeModule loaded = Load(finalPath);
             lock (sync)
             {
@@ -199,6 +203,8 @@ internal sealed class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
     private async Task<M365BrokerResult<M365BackendInstallState>> InstallCoreAsync(
         Action<string>? notice, CancellationToken cancellationToken)
     {
+        using var linked = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, lifetime.Token);
+        CancellationToken token = linked.Token;
         lock (sync)
         {
             installing = true;
@@ -206,118 +212,134 @@ internal sealed class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
 
         try
         {
-            string? cause = EnsureDirectories();
-            if (cause is not null)
+            try
             {
-                SetFailure(cause);
-                return M365BrokerResults.Fail<M365BackendInstallState>(M365FailureClass.Unavailable, cause);
-            }
+                token.ThrowIfCancellationRequested();
+                ObjectDisposedException.ThrowIf(disposed, this);
+                string? cause = EnsureDirectories();
+                if (cause is not null)
+                {
+                    SetFailure(cause);
+                    return M365BrokerResults.Fail<M365BackendInstallState>(M365FailureClass.Unavailable, cause);
+                }
 
-            string finalPath = FinalPath;
-            CleanStaleTemporaryFiles(Path.GetDirectoryName(finalPath)!);
-            if (File.Exists(finalPath))
-            {
+                string finalPath = FinalPath;
+                CleanStaleTemporaryFiles(Path.GetDirectoryName(finalPath)!);
+                if (File.Exists(finalPath))
+                {
+                    try
+                    {
+                        VerifyExisting(finalPath);
+                        MsalRuntimeModule existing = Load(finalPath);
+                        lock (sync)
+                        {
+                            module = existing;
+                            lastFailure = null;
+                        }
+
+                        return M365BrokerResults.Success<M365BackendInstallState>(
+                            new M365BackendInstallState(M365InstallKind.Installed, existing.Path, existing.Version, Verified: true));
+                    }
+                    catch (Exception ex) when (ex is not OperationCanceledException)
+                    {
+                        if (ex is not MsalRuntimeImageRejectedException)
+                        {
+                            SetFailure(ex.Message);
+                            return M365BrokerResults.Fail<M365BackendInstallState>(
+                                M365FailureClass.Unavailable, ex.Message);
+                        }
+
+                        if (!RemoveCorruptFile(finalPath))
+                        {
+                            string locked = $"corrupt native file cannot be removed: {finalPath}";
+                            SetFailure(locked);
+                            return M365BrokerResults.Fail<M365BackendInstallState>(M365FailureClass.Unavailable, locked);
+                        }
+                    }
+                }
+
+                string directory = Path.GetDirectoryName(finalPath)!;
+                string packageTemp = Path.Combine(directory, $".tmp-{Environment.ProcessId}-{Guid.NewGuid():N}");
+                string imageTemp = Path.Combine(directory, $".tmp-{Environment.ProcessId}-{Guid.NewGuid():N}");
                 try
                 {
-                    VerifyFile(finalPath, load: true);
-                    MsalRuntimeModule existing = Load(finalPath);
+                    using (var packageStream = new FileStream(
+                        packageTemp, FileMode.CreateNew, FileAccess.ReadWrite, FileShare.None, 64 * 1024,
+                        FileOptions.Asynchronous | FileOptions.SequentialScan))
+                    {
+                        using HttpClient client = clientFactory();
+                        var download = new MsalRuntimeDownload(
+                            client, time, primaryFeed, fallbackFeed, allowedRedirect, fetchTimeout, packageSha256,
+                            limit);
+                        await download.FetchAsync(packageStream, notice, token);
+                        await packageStream.FlushAsync(token);
+                        packageStream.Flush(flushToDisk: true);
+                    }
+
+                    byte[] image;
+                    using (var packageStream = new FileStream(
+                        packageTemp, FileMode.Open, FileAccess.Read, FileShare.Read, 64 * 1024, FileOptions.None))
+                    {
+                        image = await MsalRuntimePackage.ReadImageAsync(packageStream, pin, token);
+                    }
+
+                    using (var imageStream = new FileStream(
+                        imageTemp, FileMode.CreateNew, FileAccess.Write, FileShare.None, 64 * 1024,
+                        FileOptions.Asynchronous | FileOptions.SequentialScan))
+                    {
+                        await imageStream.WriteAsync(image, token);
+                        await imageStream.FlushAsync(token);
+                        imageStream.Flush(flushToDisk: true);
+                    }
+
+                    AuthenticodeVerifier.Outcome signature = VerifyFile(imageTemp, load: false);
+                    if (signature.Warning)
+                    {
+                        notice?.Invoke("MSALRuntime signature warning: " + signature.Cause);
+                    }
+
+                    token.ThrowIfCancellationRequested();
+                    ObjectDisposedException.ThrowIf(disposed, this);
+                    try
+                    {
+                        File.Move(imageTemp, finalPath, overwrite: false);
+                    }
+                    catch (IOException)
+                    {
+                        if (!File.Exists(finalPath))
+                        {
+                            throw;
+                        }
+
+                        if (loaderFactory is not null)
+                        {
+                            await VerifyExistingFinalAsync(finalPath, token);
+                        }
+                    }
+                    finally
+                    {
+                        FileDeletion.TryDelete(imageTemp);
+                    }
+
+                    MsalRuntimeModule loaded = Load(finalPath);
                     lock (sync)
                     {
-                        module = existing;
+                        module = loaded;
                         lastFailure = null;
                     }
 
                     return M365BrokerResults.Success<M365BackendInstallState>(
-                        new M365BackendInstallState(M365InstallKind.Installed, existing.Path, existing.Version, Verified: true));
-                }
-                catch (Exception ex) when (ex is not OperationCanceledException)
-                {
-                    if (ex is not MsalRuntimeImageRejectedException)
-                    {
-                        SetFailure(ex.Message);
-                        return M365BrokerResults.Fail<M365BackendInstallState>(
-                            M365FailureClass.Unavailable, ex.Message);
-                    }
-
-                    if (!RemoveCorruptFile(finalPath))
-                    {
-                        string locked = $"corrupt native file cannot be removed: {finalPath}";
-                        SetFailure(locked);
-                        return M365BrokerResults.Fail<M365BackendInstallState>(M365FailureClass.Unavailable, locked);
-                    }
-                }
-            }
-
-            string directory = Path.GetDirectoryName(finalPath)!;
-            string packageTemp = Path.Combine(directory, $".tmp-{Environment.ProcessId}-{Guid.NewGuid():N}");
-            string imageTemp = Path.Combine(directory, $".tmp-{Environment.ProcessId}-{Guid.NewGuid():N}");
-            try
-            {
-                using (var packageStream = new FileStream(
-                    packageTemp, FileMode.CreateNew, FileAccess.ReadWrite, FileShare.None, 64 * 1024,
-                    FileOptions.Asynchronous | FileOptions.SequentialScan))
-                {
-                    using HttpClient client = clientFactory();
-                    var download = new MsalRuntimeDownload(
-                        client, time, primaryFeed, fallbackFeed, allowedRedirect, fetchTimeout, packageSha256);
-                    await download.FetchAsync(packageStream, notice, cancellationToken);
-                    await packageStream.FlushAsync(cancellationToken);
-                    packageStream.Flush(flushToDisk: true);
-                }
-
-                byte[] image;
-                using (var packageStream = new FileStream(
-                    packageTemp, FileMode.Open, FileAccess.Read, FileShare.Read, 64 * 1024, FileOptions.None))
-                {
-                    image = await MsalRuntimePackage.ReadImageAsync(packageStream, pin, cancellationToken);
-                }
-
-                using (var imageStream = new FileStream(
-                    imageTemp, FileMode.CreateNew, FileAccess.Write, FileShare.None, 64 * 1024,
-                    FileOptions.Asynchronous | FileOptions.SequentialScan))
-                {
-                    await imageStream.WriteAsync(image, cancellationToken);
-                    await imageStream.FlushAsync(cancellationToken);
-                    imageStream.Flush(flushToDisk: true);
-                }
-
-                AuthenticodeVerifier.Outcome signature = VerifyFile(imageTemp, load: false);
-                if (signature.Warning)
-                {
-                    notice?.Invoke("MSALRuntime signature warning: " + signature.Cause);
-                }
-
-                try
-                {
-                    File.Move(imageTemp, finalPath, overwrite: false);
-                }
-                catch (IOException)
-                {
-                    if (!File.Exists(finalPath))
-                    {
-                        throw;
-                    }
-
-                    await VerifyExistingFinalAsync(finalPath, cancellationToken);
+                        new M365BackendInstallState(M365InstallKind.Installed, loaded.Path, loaded.Version, Verified: true));
                 }
                 finally
                 {
+                    FileDeletion.TryDelete(packageTemp);
                     FileDeletion.TryDelete(imageTemp);
                 }
-
-                MsalRuntimeModule loaded = Load(finalPath);
-                lock (sync)
-                {
-                    module = loaded;
-                    lastFailure = null;
-                }
-
-                return M365BrokerResults.Success<M365BackendInstallState>(
-                    new M365BackendInstallState(M365InstallKind.Installed, loaded.Path, loaded.Version, Verified: true));
             }
-            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+            catch (OperationCanceledException) when (token.IsCancellationRequested)
             {
-                const string cancelled = "download cancelled";
+                string cancelled = disposed ? "MSALRuntime provisioner disposed" : "download cancelled";
                 SetFailure(cancelled);
                 return M365BrokerResults.Fail<M365BackendInstallState>(M365FailureClass.Unavailable, cancelled);
             }
@@ -326,11 +348,6 @@ internal sealed class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
                 string failure = ex.Message;
                 SetFailure(failure);
                 return M365BrokerResults.Fail<M365BackendInstallState>(M365FailureClass.Unavailable, failure);
-            }
-            finally
-            {
-                FileDeletion.TryDelete(packageTemp);
-                FileDeletion.TryDelete(imageTemp);
             }
         }
         finally
@@ -342,29 +359,25 @@ internal sealed class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
         }
     }
 
+    private void VerifyExisting(string path)
+    {
+        if (loaderFactory is not null)
+        {
+            VerifyFile(path, load: true);
+        }
+    }
+
     private AuthenticodeVerifier.Outcome VerifyFile(string path, bool load)
     {
-        VerifyFileHash(path);
-        nint handle = abi.CreateFileW(path, 0x80000000, 0x00000001, 0, 3, 0, 0);
-        if (handle == 0 || handle == -1)
+        MsalRuntimeLoader loader;
+        lock (sync)
         {
-            throw new InvalidOperationException("MSALRuntime native file could not be opened for verification");
+            ObjectDisposedException.ThrowIf(disposed, this);
+            ownedLoader ??= new MsalRuntimeLoader(abi, fullVerifier: verifier, revocation: revocation);
+            loader = ownedLoader;
         }
 
-        try
-        {
-            AuthenticodeVerifier.Outcome outcome = verifier(path, handle, revocation, load);
-            if (!outcome.Passed)
-            {
-                throw new MsalRuntimeImageRejectedException("signature verification failed: " + outcome.Cause);
-            }
-
-            return outcome;
-        }
-        finally
-        {
-            abi.CloseHandle(handle);
-        }
+        return loader.VerifyFile(path, pin, load);
     }
 
     private async ValueTask VerifyExistingFinalAsync(string path, CancellationToken cancellationToken)
@@ -378,8 +391,7 @@ internal sealed class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
             }
             catch (InvalidOperationException ex) when (
                 attempt < 100
-                && ex.InnerException is IOException io
-                && (io.HResult & 0xFFFF) is 32 or 33)
+                && ex.Message.Contains("could not open native file", StringComparison.Ordinal))
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 await Task.Yield();
@@ -387,51 +399,19 @@ internal sealed class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
         }
     }
 
-    private void VerifyFileHash(string path)
-    {
-        byte[] buffer = new byte[64 * 1024];
-        try
-        {
-            using var stream = new FileStream(
-                path, FileMode.Open, FileAccess.Read, FileShare.Read, buffer.Length, FileOptions.SequentialScan);
-            using IncrementalHash hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
-            int read;
-            while ((read = stream.Read(buffer, 0, buffer.Length)) > 0)
-            {
-                hash.AppendData(buffer, 0, read);
-            }
-
-            if (!Convert.ToHexStringLower(hash.GetHashAndReset()).Equals(pin.FileSha256, StringComparison.Ordinal))
-            {
-                throw new MsalRuntimeImageRejectedException("MSALRuntime image pin mismatch");
-            }
-        }
-        catch (IOException ex)
-        {
-            throw new InvalidOperationException("could not read native file: " + ex.Message, ex);
-        }
-        catch (UnauthorizedAccessException ex)
-        {
-            throw new InvalidOperationException("could not read native file: " + ex.Message, ex);
-        }
-    }
-
     private MsalRuntimeModule Load(string path)
     {
-        if (loaderFactory is { } factory)
-        {
-            return factory(path, pin);
-        }
-
-        MsalRuntimeLoader loader;
         lock (sync)
         {
-            ownedLoader ??= new MsalRuntimeLoader(abi);
-            loader = ownedLoader;
-        }
+            ObjectDisposedException.ThrowIf(disposed, this);
+            if (loaderFactory is { } factory)
+            {
+                return factory(path, pin);
+            }
 
-        MsalRuntimeModule loaded = loader.Load(path, MsalRuntimePins.Version, pin);
-        return loaded;
+            ownedLoader ??= new MsalRuntimeLoader(abi, fullVerifier: verifier, revocation: revocation);
+            return ownedLoader.Load(path, MsalRuntimePins.Version, pin);
+        }
     }
 
     private string? EnsureDirectories()
@@ -538,33 +518,28 @@ internal sealed class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
         }
     }
 
-    private static bool RemoveCorruptFile(string path)
+    private bool RemoveCorruptFile(string path)
     {
         try
         {
-            File.Delete(path);
-            return true;
-        }
-        catch (IOException)
-        {
-        }
-        catch (UnauthorizedAccessException)
-        {
-        }
+            MsalRuntimeLoader loader;
+            lock (sync)
+            {
+                if (disposed)
+                {
+                    return false;
+                }
 
-        try
-        {
-            File.Move(path, path + ".bad-" + Guid.NewGuid().ToString("N"), overwrite: false);
-            return true;
-        }
-        catch (IOException)
-        {
-        }
-        catch (UnauthorizedAccessException)
-        {
-        }
+                ownedLoader ??= new MsalRuntimeLoader(abi, fullVerifier: verifier, revocation: revocation);
+                loader = ownedLoader;
+            }
 
-        return false;
+            return loader.RemoveVerifiedFile(path, out _);
+        }
+        catch (Exception)
+        {
+            return false;
+        }
     }
 
     private bool IsBackoffActive() =>
@@ -582,6 +557,7 @@ internal sealed class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
 
     public void Dispose()
     {
+        Task<M365BrokerResult<M365BackendInstallState>>? flight;
         lock (sync)
         {
             if (disposed)
@@ -590,8 +566,26 @@ internal sealed class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
             }
 
             disposed = true;
+            flight = installFlight;
             ownedLoader?.Dispose();
             ownedLoader = null;
+        }
+
+        lifetime.Cancel();
+        if (flight is not null && !flight.IsCompleted)
+        {
+            try
+            {
+                flight.Wait(InstallDrainTimeout);
+            }
+            catch (Exception)
+            {
+            }
+        }
+
+        if (flight is null || flight.IsCompleted)
+        {
+            lifetime.Dispose();
         }
     }
 }

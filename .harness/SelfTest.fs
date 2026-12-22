@@ -638,8 +638,10 @@ module SelfTest =
                       directory.Delete(true)) ]
 
     let private trackedDependencyCases (locTree: Lazy<string>) =
+        let deleted = "msalruntime-deleted.dll"
         let staged =
             [ "msalruntime.dll", true
+              deleted, true
               "microsoft.identity.client.nativeinterop.0.20.7.nupkg", true
               "MsalRuntimeNative.cs", false
               "msalruntime-notes.md", false ]
@@ -651,8 +653,10 @@ module SelfTest =
             for filename, _ in staged do
                 File.WriteAllBytes(Path.Combine(tracked, filename), [| 0uy |])
             runGit tracked [ "add"; "-A" ] |> ignore
+            File.Delete(Path.Combine(tracked, deleted))
             File.WriteAllBytes(Path.Combine(tracked, untracked), [| 0uy |])
-            DependencyGuard.trackedFindings tracked
+            GuardRegistry.scan tracked "dependency-guard"
+            |> List.filter (fun finding -> finding.Rule = "DEPEND.tracked-native")
             |> List.map (fun finding -> finding.Path))
         [ for filename, expected in (untracked, false) :: staged do
               yield "dependency-guard.tracked." + filename, [], lazy (
@@ -681,7 +685,7 @@ module SelfTest =
               let lines = Repo.lineCount (Path.Combine(root, "build.fsx"))
               lines <= 30, sprintf "build.fsx: %d lines (cap 30)" lines) ]
 
-    let private runCases root splitList (filter: string option) includeProductProcesses priorScrapeScan =
+    let private runCases root splitList (filter: string option) (filterPrefix: string option) includeProductProcesses priorScrapeScan =
         configureCatalog ()
         let locTree = lazy (createLocFixtures ())
         let evidenceCases = SelfTestEvidence.cases root
@@ -731,7 +735,13 @@ module SelfTest =
                 [ for serial, group in groups ->
                       serial,
                       [ for ((name, _, _) as item) in group do
-                            if filter |> Option.forall ((=) name) then
+                            let selected =
+                                match filter, filterPrefix with
+                                | Some value, None -> String.Equals(value, name, StringComparison.Ordinal)
+                                | None, Some value ->
+                                    CultureInfo.InvariantCulture.CompareInfo.IsPrefix(name, value, CompareOptions.IgnoreCase)
+                                | _ -> true
+                            if selected then
                                 yield index, item
                                 index <- index + 1 ] ]
             // Evidence fixtures change GHCP_EVIDENCE_BASE. Keep the real-source scrape, the
@@ -757,6 +767,8 @@ module SelfTest =
                     File.SetAttributes(file, FileAttributes.Normal)
                 Directory.Delete(locTree.Value, recursive = true)
 
-    let runFiltered (root: string) splitList (filter: string option) = runCases root splitList filter true None
+    let runFiltered (root: string) splitList (filter: string option) (filterPrefix: string option) =
+        runCases root splitList filter filterPrefix true None
 
-    let runGuards (root: string) splitList priorScrapeScan = runCases root splitList None false priorScrapeScan
+    let runGuards (root: string) splitList priorScrapeScan =
+        runCases root splitList None None false priorScrapeScan

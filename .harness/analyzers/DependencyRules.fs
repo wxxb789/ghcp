@@ -64,6 +64,54 @@ module DependencyRules =
 
     let private textSegments (text: ParsedText) = ParsedText.tokens(text, RuleTable.dot)
 
+    // The installer and CLI must spell the downloaded package and feed URLs in source constants.
+    // This exception covers only those four string-literal initializers in the pin manifest; every
+    // using, namespace, symbol reference, XML, lock and binary prohibition remains enforced.
+    let private packageLiteralFields =
+        set [ "PackageId"; "PackageIdLower"; "PrimaryFeed"; "FallbackFeed" ]
+
+    let private isAllowlistedPackageLiteral (filePath: string) (token: SyntaxToken) =
+        if not (String.Equals(filePath, "src/Ghcp/Platform/Windows/MsalRuntimePins.cs", StringComparison.Ordinal)) then
+            false
+        else
+            match token.Parent with
+            | :? LiteralExpressionSyntax as literal ->
+                match literal.Parent with
+                | :? EqualsValueClauseSyntax as clause ->
+                    match clause.Parent with
+                    | :? VariableDeclaratorSyntax as declarator ->
+                        packageLiteralFields.Contains declarator.Identifier.Text
+                        && (match declarator.Parent with
+                            | :? VariableDeclarationSyntax as declaration ->
+                                match declaration.Parent with
+                                | :? FieldDeclarationSyntax as field ->
+                                    (field.Modifiers |> Seq.exists (fun modifier -> modifier.IsKind SyntaxKind.ConstKeyword))
+                                    && (match field.Parent with
+                                        | :? ClassDeclarationSyntax as declaringType ->
+                                            String.Equals(declaringType.Identifier.Text, "MsalRuntimePins", StringComparison.Ordinal)
+                                        | _ -> false)
+                                | _ -> false
+                            | _ -> false)
+                    | _ -> false
+                | _ -> false
+            | _ -> false
+
+    let private referencesPackageConstant (model: SemanticModel) (node: SyntaxNode) =
+        node.DescendantNodesAndSelf()
+        |> Seq.exists (fun child ->
+            match child with
+            | :? IdentifierNameSyntax as identifier ->
+                match model.GetSymbolInfo(identifier).Symbol with
+                | :? IFieldSymbol as field ->
+                    packageLiteralFields.Contains field.Name
+                    && not (isNull field.ContainingType)
+                    && String.Equals(
+                        field.ContainingType.ToDisplayString(),
+                        "Ghcp.Platform.Windows.MsalRuntimePins",
+                        StringComparison.Ordinal)
+                | _ -> false
+            | _ -> false)
+
     let private hasProhibitedPath item =
         // Project paths can use either separator regardless of the scanner's OS.
         ParsedText.tokens(item, RuleTable.forwardSlash)
@@ -116,8 +164,24 @@ module DependencyRules =
             if RuleOperations.isStringToken token then
                 let segments = textSegments (ParsedText.ofSyntaxValueText token)
 
-                if hasProhibitedSegments true segments then
+                if hasProhibitedSegments true segments && not (isAllowlistedPackageLiteral source.File.RelativePath token) then
                     report (RuleLocation.lineOfToken token) "prohibited Microsoft.Identity.Client* literal"
+
+        // A concatenation or constant interpolation can spell a package name without any single
+        // prohibited token. The semantic constant value catches those split literal bypasses.
+        for node in root.DescendantNodes() do
+            match node with
+            | :? ExpressionSyntax as expression when not (expression :? LiteralExpressionSyntax) ->
+                let value = model.GetConstantValue expression
+                match value with
+                | value when value.HasValue && value.Value :? string && not (referencesPackageConstant model expression) ->
+                    let constant = value.Value :?> string
+                    let literal = SymbolDisplay.FormatLiteral(constant, true)
+                    let token = SyntaxFactory.ParseToken literal
+                    if hasProhibitedSegments true (textSegments (ParsedText.ofSyntaxValueText token)) then
+                        report (RuleLocation.lineOfNode expression) "prohibited Microsoft.Identity.Client* literal"
+                | _ -> ()
+            | _ -> ()
 
     let private checkXml (file: FilePlan) (findings: ResizeArray<RuleFinding>) =
         if File.Exists file.FullPath then

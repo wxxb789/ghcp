@@ -8,12 +8,17 @@ internal sealed class M365BrokerChain(
     TimeProvider time,
     M365BrokerTimeouts timeouts,
     CancellationToken stopping,
-    Action<string>? installNotice = null)
+    Action<string>? installNotice = null) : IDisposable
 {
+    private static readonly TimeSpan InstallDrainTimeout = TimeSpan.FromSeconds(2);
     private readonly Dictionary<string, IM365TokenBroker> registered = backends.ToDictionary(
         backend => backend.Name, StringComparer.Ordinal);
     private readonly ConcurrentDictionary<string, long> unhealthy = new(StringComparer.Ordinal);
     private readonly ConcurrentDictionary<string, byte> installing = new(StringComparer.Ordinal);
+    private readonly object installSync = new();
+    private readonly CancellationTokenSource background = CancellationTokenSource.CreateLinkedTokenSource(stopping);
+    private readonly HashSet<Task> installTasks = [];
+    private bool disposed;
 
     internal async Task<IReadOnlyList<M365BackendStatus>> StatusAsync(M365BrokerOptions options, CancellationToken ct)
     {
@@ -215,20 +220,74 @@ internal sealed class M365BrokerChain(
 
     private void StartInstall(IM365TokenBroker backend)
     {
-        if (installing.TryAdd(backend.Name, 0))
+        if (!installing.TryAdd(backend.Name, 0))
         {
-            _ = Task.Run(async () =>
-            {
-                try
-                {
-                    await backend.InstallAsync(installNotice, stopping);
-                }
-                finally
-                {
-                    installing.TryRemove(backend.Name, out _);
-                }
-            });
+            return;
         }
+
+        lock (installSync)
+        {
+            if (disposed)
+            {
+                installing.TryRemove(backend.Name, out _);
+                return;
+            }
+
+            installTasks.RemoveWhere(task => task.IsCompleted);
+            CancellationToken token = background.Token;
+            installTasks.Add(Task.Run(() => InstallInBackgroundAsync(backend, token)));
+        }
+    }
+
+    private async Task InstallInBackgroundAsync(IM365TokenBroker backend, CancellationToken token)
+    {
+        try
+        {
+            await backend.InstallAsync(installNotice, token);
+        }
+        catch (OperationCanceledException)
+        {
+        }
+        catch (ObjectDisposedException)
+        {
+        }
+        catch (Exception)
+        {
+        }
+        finally
+        {
+            installing.TryRemove(backend.Name, out _);
+        }
+    }
+
+    public void Dispose()
+    {
+        Task[] pending;
+        lock (installSync)
+        {
+            if (disposed)
+            {
+                return;
+            }
+
+            disposed = true;
+            pending = [.. installTasks];
+            installTasks.Clear();
+        }
+
+        background.Cancel();
+        if (pending.Length > 0)
+        {
+            try
+            {
+                Task.WaitAll(pending, InstallDrainTimeout);
+            }
+            catch (AggregateException)
+            {
+            }
+        }
+
+        background.Dispose();
     }
 
     private static M365BrokerResult<M365BrokerToken> WithBackend(M365BrokerResult<M365BrokerToken> result, string backend) =>

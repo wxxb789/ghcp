@@ -27,7 +27,7 @@ module Cli =
         | FormatCommand
         | HarnessCompileCommand
         | SecretsCommand
-        | SelfTestCommand of filter: string option * json: string option option
+        | SelfTestCommand of filter: string option * filterPrefix: string option * json: string option option
         | ScanHostCommand of json: string option
         | ScrapeBaselineCommand
         | ScanParityCommand of oldPath: string * newPath: string * reconciliation: string option * oldRoot: string option * json: string option
@@ -55,7 +55,7 @@ module Cli =
         writer.WriteLine "  dotnet fsi build.fsx -- scan-host [--json <path>] [--configfile <path>]"
         writer.WriteLine "  dotnet fsi build.fsx -- scrape-guard [--baseline | --json [<path>]]"
         writer.WriteLine "  dotnet fsi build.fsx -- scan-parity --old <json> --new <json> [--reconcile <json>] [--old-root <dir>] [--json <path>]"
-        writer.WriteLine "  dotnet fsi build.fsx -- format | harness-compile | secrets | self-test [--filter <case>] [--json [<path>]]"
+        writer.WriteLine "  dotnet fsi build.fsx -- format | harness-compile | secrets | self-test [--filter <case> | --filter-prefix <prefix>] [--json [<path>]]"
         writer.WriteLine "  dotnet fsi build.fsx -- bench macro [--scenario S1] [--target ghcp,direct] [--concurrency 1] [--requests N] [--warmup N] [--repetitions N] [--no-publish]"
         writer.WriteLine "  dotnet fsi build.fsx -- bench micro [--filter <glob>] [--job dry|short|default]"
         writer.WriteLine "  dotnet fsi build.fsx -- bench compare <before.json> <after.json>"
@@ -139,19 +139,27 @@ module Cli =
         options None None false arguments
 
     let private parseSelfTest arguments =
-        let rec options filter json = function
-            | "--filter" :: ("--filter" | "--json") :: _ | [ "--filter" ] -> Error "missing value for --filter"
+        let rec options filter filterPrefix json = function
+            | "--filter" :: ("--filter" | "--filter-prefix" | "--json") :: _ | [ "--filter" ] -> Error "missing value for --filter"
             | "--filter" :: value :: _ when String.IsNullOrWhiteSpace value -> Error "--filter must be nonblank"
-            | "--filter" :: value :: tail when Option.isNone filter -> options (Some value) json tail
-            | "--filter" :: _ -> Error "--filter may only appear once"
+            | "--filter" :: value :: tail when Option.isNone filter && Option.isNone filterPrefix ->
+                options (Some value) filterPrefix json tail
+            | "--filter" :: _ -> Error "--filter may only appear once and not with --filter-prefix"
+            | "--filter-prefix" :: ("--filter" | "--filter-prefix" | "--json") :: _ | [ "--filter-prefix" ] ->
+                Error "missing value for --filter-prefix"
+            | "--filter-prefix" :: value :: _ when String.IsNullOrWhiteSpace value -> Error "--filter-prefix must be nonblank"
+            | "--filter-prefix" :: value :: tail when Option.isNone filter && Option.isNone filterPrefix ->
+                options filter (Some value) json tail
+            | "--filter-prefix" :: _ -> Error "--filter-prefix may only appear once and not with --filter"
             | "--json" :: _ when Option.isSome json -> Error "--json may only appear once"
-            | "--json" :: ("--filter" | "--json") :: _ as args -> options filter (Some None) args.Tail
+            | "--json" :: ("--filter" | "--filter-prefix" | "--json") :: _ as args ->
+                options filter filterPrefix (Some None) args.Tail
             | "--json" :: value :: _ when String.IsNullOrWhiteSpace value -> Error "--json path must be nonblank"
-            | "--json" :: value :: tail -> options filter (Some(Some value)) tail
-            | [ "--json" ] -> options filter (Some None) []
+            | "--json" :: value :: tail -> options filter filterPrefix (Some(Some value)) tail
+            | [ "--json" ] -> options filter filterPrefix (Some None) []
             | unknown :: _ -> Error("unknown option: " + unknown)
-            | [] -> Ok(SelfTestCommand(filter, json))
-        options None None arguments
+            | [] -> Ok(SelfTestCommand(filter, filterPrefix, json))
+        options None None None arguments
 
     let private parseBuild (arguments: string list) : Result<Command, string> =
         match parseOptions [ ([ "--configuration"; "-c" ], true) ] arguments with
@@ -618,14 +626,15 @@ module Cli =
         | FormatCommand -> runFormat root
         | HarnessCompileCommand -> runHarnessCompile root
         | SecretsCommand -> runSecrets root
-        | SelfTestCommand(filter, jsonPath) ->
-            let results = SelfTest.runFiltered root splitList filter
+        | SelfTestCommand(filter, filterPrefix, jsonPath) ->
+            let results = SelfTest.runFiltered root splitList filter filterPrefix
 
             jsonPath |> Option.iter (fun path -> GuardRegistry.writeJson root path (selfTestJson results))
 
             let failed = results |> List.filter (fun result -> not result.Passed && not result.NotRun) |> List.length
             let notRun = results |> List.filter (fun result -> result.NotRun) |> List.length
-            match jsonPath, filter with
+            let selectedFilter = filter |> Option.orElse filterPrefix
+            match jsonPath, selectedFilter with
             | Some None, _ -> if failed > 0 || results.IsEmpty then 1 else 0
             | _, Some value when results.IsEmpty -> FilterOutcome.unmatched value
             | _ ->
