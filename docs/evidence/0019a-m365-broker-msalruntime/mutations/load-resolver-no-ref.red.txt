@@ -1,11 +1,11 @@
-commit: 1f0ba5f316419e2b37d9468d255d07f1b09fddca
+commit: 12881a20dd12828f1994eff5fedd5e94286069f8
 command: env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-restore -- --treenode-filter "/*/Ghcp.CodecTests.Platform/MsalRuntimeLoaderTests/ResolverCallsGetModuleHandleExWPerInvocationAndModuleSurvivesOneFreeLibrary*" --output detailed --show-test-results all --progress off
-mutation: src/Ghcp/Platform/Windows/MsalRuntimeLoader.cs:447
+mutation: src/Ghcp/Platform/Windows/MsalRuntimeLoader.cs:463
 -         if (path is null || !abi.GetModuleHandleExW(0, path, out nint module) || module == 0)
 +         if (path is null || !abi.GetModuleHandleExW(2, path, out nint module) || module == 0)
 
 Running tests from Q:\repos\ghcp-wt\g0019a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-failed ResolverCallsGetModuleHandleExWPerInvocationAndModuleSurvivesOneFreeLibrary (202ms)
+failed ResolverCallsGetModuleHandleExWPerInvocationAndModuleSurvivesOneFreeLibrary (191ms)
   [Test Failure] AssertionException: Expected to be true
 but found False
 
@@ -17,7 +17,7 @@ at Assert.That(abi.ModuleHandleCalls.All(call => call.Flags == 0 && call.Name ==
   at Assert.That(abi.ModuleHandleCalls.All(call => call.Flags == 0 && call.Name == fullPath)).IsTrue()
     at Ghcp.CodecTests.Platform.MsalRuntimeLoaderTests.ResolverCallsGetModuleHandleExWPerInvocationAndModuleSurvivesOneFreeLibrary(CancellationToken ct) in Q:\repos\ghcp-wt\g0019a\tests\Ghcp.CodecTests\Platform\MsalRuntimeLoaderTests.cs:548
        --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
-Q:\repos\ghcp-wt\g0019a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) failed with 1 error(s) [+0/x1/?0] (1s 009ms)
+Q:\repos\ghcp-wt\g0019a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) failed with 1 error(s) [+0/x1/?0] (985ms)
 Exit code: 2
 
   In process file artifacts produced:
@@ -28,5 +28,5 @@ Test run summary: Failed!
   failed: 1
   succeeded: 0
   skipped: 0
-  duration: 1s 384ms
+  duration: 1s 349ms
 Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes

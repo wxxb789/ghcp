@@ -1,11 +1,11 @@
-commit: 1f0ba5f316419e2b37d9468d255d07f1b09fddca
+commit: 12881a20dd12828f1994eff5fedd5e94286069f8
 command: env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-restore -- --treenode-filter "/*/Ghcp.CodecTests.Platform/MsalRuntimeLoaderWalkTests/VolumeRootIsWalkedFirstAndRefusedWhenItGrantsAuthenticatedUsersModify*" --output detailed --show-test-results all --progress off
-mutation: src/Ghcp/Platform/Windows/MsalRuntimeLoader.cs:253
+mutation: src/Ghcp/Platform/Windows/MsalRuntimeLoader.cs:269
 -         var directories = new List<(string Path, bool Hold)> { (rootPath, false) };
 +         var directories = new List<(string Path, bool Hold)>();
 
 Running tests from Q:\repos\ghcp-wt\g0019a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-failed VolumeRootIsWalkedFirstAndRefusedWhenItGrantsAuthenticatedUsersModify (94ms)
+failed VolumeRootIsWalkedFirstAndRefusedWhenItGrantsAuthenticatedUsersModify (96ms)
   [Test Failure] AssertionException: Expected to not be null
 but received null
 
@@ -17,7 +17,7 @@ at Assert.That(error).IsNotNull()
   at Assert.That(error).IsNotNull()
     at Ghcp.CodecTests.Platform.MsalRuntimeLoaderWalkTests.VolumeRootIsWalkedFirstAndRefusedWhenItGrantsAuthenticatedUsersModify(CancellationToken ct) in Q:\repos\ghcp-wt\g0019a\tests\Ghcp.CodecTests\Platform\MsalRuntimeLoaderWalkTests.cs:50
        --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
-Q:\repos\ghcp-wt\g0019a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) failed with 1 error(s) [+0/x1/?0] (895ms)
+Q:\repos\ghcp-wt\g0019a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) failed with 1 error(s) [+0/x1/?0] (897ms)
 Exit code: 2
 
   In process file artifacts produced:
@@ -28,5 +28,5 @@ Test run summary: Failed!
   failed: 1
   succeeded: 0
   skipped: 0
-  duration: 1s 269ms
+  duration: 1s 229ms
 Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes
