@@ -12,11 +12,12 @@ public sealed class MsalRuntimeAbiTests
     public async Task RealPinnedDllSelfCheckStartupAuthParametersAndContext(CancellationToken ct)
     {
         string appDirectory = MsalRuntimeTestSupport.NewAppDirectory();
+        MsalRuntimeModule? module = null;
         try
         {
             string finalPath = MsalRuntimeTestSupport.InstallPinnedImage(appDirectory);
             using var loader = new MsalRuntimeLoader(MsalRuntimeNative.Instance);
-            MsalRuntimeModule module = loader.Load(finalPath, MsalRuntimePins.Version, MsalRuntimePins.X64);
+            module = loader.Load(finalPath, MsalRuntimePins.Version, MsalRuntimePins.X64);
             MsalRuntimeLoader.PublishProcessVerifiedPath(finalPath);
             await Assert.That(module.Handle).IsNotEqualTo(0);
             await Assert.That(MsalRuntimeSelfCheck.ExportNames.Length).IsEqualTo(33);
@@ -58,6 +59,7 @@ public sealed class MsalRuntimeAbiTests
         }
         finally
         {
+            module?.Handles?.Dispose();
             MsalRuntimeTestSupport.DeleteAppDirectory(appDirectory);
         }
     }

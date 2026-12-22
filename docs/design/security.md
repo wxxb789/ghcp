@@ -93,8 +93,10 @@ Windows protected DACL, or missing owner mode bits on Unix. `ghcp debug` reports
     - Walk every path component from the volume root and refuse any reparse point (junction, symlink,
       mount point), and check owners.
     - Hold the directories and the file (`FileShare.Read`, no delete share), verify the file through its
-      handle, then `LoadLibraryExW(absolutePath, 0, LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR |
-      LOAD_LIBRARY_SEARCH_SYSTEM32)` through the function table.
+      handle (pinned length first, then SHA-256, then Authenticode), then
+      `LoadLibraryExW(absolutePath, 0, LOAD_LIBRARY_SEARCH_SYSTEM32)` (`0x800` only, through the
+      function table): a sibling DLL dropped into the cache directory can never satisfy one of the
+      image's static imports.
     - Compare the loaded module's file id with the held handle.
     - What this blocks: the held handle blocks write, rename and delete of the file and of its ancestors
       (review r1 verified this on NTFS). It does not block re-pointing a reparse point. The walk

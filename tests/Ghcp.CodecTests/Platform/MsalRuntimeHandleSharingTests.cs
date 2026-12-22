@@ -24,8 +24,8 @@ public sealed class MsalRuntimeHandleSharingTests
             MsalRuntimeModule module = loader.Load(fullPath, MsalRuntimePins.Version, MsalRuntimePins.X64);
             try
             {
-                await Assert.That(Fails(() => Directory.Move(held, moved))).IsTrue();
-                await Assert.That(Fails(() => Directory.Delete(held))).IsTrue();
+                await Assert.That(SharingViolation(() => Directory.Move(held, moved))).IsTrue();
+                await Assert.That(SharingViolation(() => Directory.Delete(held))).IsTrue();
                 await Assert.That(Directory.Exists(held)).IsTrue();
                 await Assert.That(Directory.Exists(moved)).IsFalse();
             }
@@ -34,6 +34,8 @@ public sealed class MsalRuntimeHandleSharingTests
                 module.Handles?.Dispose();
             }
 
+            // The same directory is deletable once nothing holds it, so the refusal above was the held
+            // handle and not the directory simply being non-empty.
             Directory.Delete(native, recursive: true);
             await Assert.That(Directory.Exists(native)).IsFalse();
         }
@@ -42,20 +44,17 @@ public sealed class MsalRuntimeHandleSharingTests
             MsalRuntimeTestSupport.DeleteAppDirectory(appDirectory);
         }
 
-        static bool Fails(Action operation)
+        static bool SharingViolation(Action operation)
         {
             try
             {
                 operation();
                 return false;
             }
-            catch (IOException)
+            catch (IOException error)
             {
-                return true;
-            }
-            catch (UnauthorizedAccessException)
-            {
-                return true;
+                // ERROR_DIR_NOT_EMPTY (0x80070091) is not a sharing violation: only the held handle is.
+                return error.HResult == unchecked((int)0x80070020);
             }
         }
     }

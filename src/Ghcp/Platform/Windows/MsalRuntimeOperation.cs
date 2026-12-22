@@ -9,6 +9,20 @@ internal sealed class MsalRuntimeOperation<T> : MsalRuntimeCompletion.ITarget wh
     private const int Abandoned = 1;
     private const int Completed = 2;
 
+    /// <summary>
+    /// Where the synchronous native start call stands. Every transition happens under <see cref="sync"/>,
+    /// so the handoff between the start call returning and a caller cancellation that raced it is one
+    /// step: either the start result wins and the waiting path observes the cancellation, or the
+    /// cancellation wins and the start result is settled by the export's start-error ownership rule.
+    /// </summary>
+    private enum StartPhase
+    {
+        Starting,
+        Started,
+        Failed,
+        AbandonedDuringStart,
+    }
+
     private readonly MsalRuntimeAbi abi;
     private readonly BrokerAbandonment abandonment;
     private readonly Func<nint, M365BrokerResult<T>> readError;
@@ -29,9 +43,8 @@ internal sealed class MsalRuntimeOperation<T> : MsalRuntimeCompletion.ITarget wh
     private int cookieKept;
     private int resourcesReleased;
     private int arbitration;
-    private int startedCount;
-    private int insideStart = 1;
-    private int abandonedDuringStart;
+    private bool counted;
+    private StartPhase phase = StartPhase.Starting;
     private nint asyncHandle;
     private nint rawResult;
     private GCHandle cookie;
@@ -86,37 +99,53 @@ internal sealed class MsalRuntimeOperation<T> : MsalRuntimeCompletion.ITarget wh
 
         nint startError;
         nint handle;
+        bool abandoned;
         try
         {
             (startError, handle) = startCall(cookiePointer);
+            abandoned = SettleStart(startError, handle);
         }
         catch (Exception ex)
         {
-            Volatile.Write(ref insideStart, 0);
+            bool cancelledFirst;
             lock (sync)
             {
                 startFailure = M365BrokerResults.Fail<T>(
                     M365FailureClass.Backend, "MSALRuntime start call failed: " + ex.GetType().Name);
+                cancelledFirst = phase == StartPhase.AbandonedDuringStart;
+                if (!cancelledFirst)
+                {
+                    phase = StartPhase.Failed;
+                }
             }
 
             Drop();
             DropCallback();
-            return Volatile.Read(ref abandonedDuringStart) != 0
-                ? AbandonedStartFailure(cancellationToken)
-                : await completion.Task;
+            return cancelledFirst ? AbandonedStartFailure(cancellationToken) : await completion.Task;
         }
 
-        Volatile.Write(ref insideStart, 0);
-        lock (sync)
+        if (abandoned)
         {
-            asyncHandle = handle;
-        }
-
-        if (Volatile.Read(ref abandonedDuringStart) != 0)
-        {
+            // The cancellation won the handoff. The export's start-error ownership rule still decides how
+            // many references this failed start owns: an error return that never invokes the callback
+            // releases the callback reference here too, so a canceled start error keeps no cookie, native
+            // input, admission or abandonment slot.
             if (startError != 0)
             {
                 _ = abi.ReleaseError(startError);
+                if (keepStartErrorCookie)
+                {
+                    Volatile.Write(ref cookieKept, 1);
+                    ReleaseResources(includeCookie: false);
+                    Drop();
+                }
+                else
+                {
+                    Drop();
+                    DropCallback();
+                }
+
+                return AbandonedStartFailure(cancellationToken);
             }
 
             Drop();
@@ -213,23 +242,49 @@ internal sealed class MsalRuntimeOperation<T> : MsalRuntimeCompletion.ITarget wh
     /// </summary>
     private void OnCancelledDuringStart()
     {
-        if (Volatile.Read(ref insideStart) == 0 || !TryAbandon())
+        lock (sync)
         {
-            return;
-        }
+            if (phase != StartPhase.Starting)
+            {
+                return;
+            }
 
-        Volatile.Write(ref abandonedDuringStart, 1);
+            phase = StartPhase.AbandonedDuringStart;
+            _ = TryAbandon();
+        }
+    }
+
+    /// <summary>
+    /// Atomic handoff after the start call returns: records the async handle and reports whether a caller
+    /// cancellation that arrived while the call blocked already owns the outcome.
+    /// </summary>
+    private bool SettleStart(nint startError, nint handle)
+    {
+        lock (sync)
+        {
+            asyncHandle = handle;
+            if (phase == StartPhase.AbandonedDuringStart)
+            {
+                return true;
+            }
+
+            phase = startError != 0 ? StartPhase.Failed : StartPhase.Started;
+            return false;
+        }
     }
 
     private bool TryAbandon()
     {
-        if (Interlocked.CompareExchange(ref arbitration, Abandoned, Pending) != Pending)
+        // Caller holds `sync`.
+        if (arbitration != Pending)
         {
             return false;
         }
 
-        if (Interlocked.Exchange(ref startedCount, 1) == 0)
+        arbitration = Abandoned;
+        if (!counted)
         {
+            counted = true;
             abandonment.Started();
         }
 
@@ -367,7 +422,7 @@ internal sealed class MsalRuntimeOperation<T> : MsalRuntimeCompletion.ITarget wh
         M365BrokerResult<T> result;
         lock (sync)
         {
-            abandonedNow = Interlocked.CompareExchange(ref arbitration, Completed, Pending) == Abandoned;
+            abandonedNow = arbitration == Abandoned;
             result = startFailure ?? outcome
                 ?? M365BrokerResults.Fail<T>(M365FailureClass.Backend, "MSALRuntime completion produced no result");
             rejected = abandonedNow || startFailure is not null || result.Value is null;
@@ -382,6 +437,7 @@ internal sealed class MsalRuntimeOperation<T> : MsalRuntimeCompletion.ITarget wh
             }
             else
             {
+                arbitration = Completed;
                 committed = result;
             }
         }

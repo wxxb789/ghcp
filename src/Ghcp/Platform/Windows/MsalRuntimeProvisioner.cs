@@ -22,6 +22,7 @@ internal sealed partial class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
     private readonly int limit;
     private readonly Func<string, nint, AuthenticodeVerifier.RevocationMode, bool, AuthenticodeVerifier.Outcome> verifier;
     private readonly Func<string, MsalRuntimePins.Entry, MsalRuntimeModule>? loaderFactory;
+    private readonly Action? beforeCommit;
     private readonly CancellationTokenSource lifetime = new();
     private MsalRuntimeLoader? ownedLoader;
     private MsalRuntimeModule? module;
@@ -60,6 +61,7 @@ internal sealed partial class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
         string? packageSha256 = null,
         Func<string, nint, AuthenticodeVerifier.RevocationMode, bool, AuthenticodeVerifier.Outcome>? verifier = null,
         Func<string, MsalRuntimePins.Entry, MsalRuntimeModule>? loaderFactory = null,
+        Action? beforeCommit = null,
         int? limit = null)
     {
         this.appDirectory = Path.GetFullPath(appDirectory);
@@ -78,6 +80,7 @@ internal sealed partial class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
         this.verifier = verifier ?? ((path, handle, mode, load) =>
             new AuthenticodeVerifier().Verify(handle, path, mode, load));
         this.loaderFactory = loaderFactory;
+        this.beforeCommit = beforeCommit;
     }
 
     internal string NativeDirectory => Path.Combine(appDirectory, "native");
@@ -106,69 +109,6 @@ internal sealed partial class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
             }
 
             return new M365BackendInstallState(M365InstallKind.NotInstalled);
-        }
-    }
-
-    public async ValueTask<M365BrokerResult<MsalRuntimeModule>> AcquireModuleAsync(CancellationToken cancellationToken)
-    {
-        long generation;
-        lock (sync)
-        {
-            ObjectDisposedException.ThrowIf(disposed, this);
-            if (module is { } loaded)
-            {
-                return M365BrokerResults.Success(loaded);
-            }
-
-            if (RunningFlight() is not null)
-            {
-                return M365BrokerResults.Fail<MsalRuntimeModule>(M365FailureClass.Installable, "installation in progress");
-            }
-
-            if (lastFailure is { } backoffFailure && IsBackoffActive())
-            {
-                return M365BrokerResults.Fail<MsalRuntimeModule>(M365FailureClass.Unavailable, backoffFailure);
-            }
-
-            generation = stateGeneration;
-        }
-
-        string finalPath = FinalPath;
-        if (!File.Exists(finalPath))
-        {
-            return M365BrokerResults.Fail<MsalRuntimeModule>(M365FailureClass.Installable, "native library is not installed");
-        }
-
-        try
-        {
-            VerifyExisting(finalPath, removeRejected: true);
-            MsalRuntimeModule loaded = Load(finalPath, removeRejected: true);
-            MsalRuntimeModule? published = PublishColdProbe(loaded, generation);
-            if (published is null)
-            {
-                ReleaseModule(loaded);
-                lock (sync)
-                {
-                    return disposed
-                        ? M365BrokerResults.Fail<MsalRuntimeModule>(
-                            M365FailureClass.Unavailable, "MSALRuntime provisioner disposed")
-                        : M365BrokerResults.Fail<MsalRuntimeModule>(
-                            M365FailureClass.Installable, "installation in progress");
-                }
-            }
-
-            if (!ReferenceEquals(published, loaded))
-            {
-                // A peer probe or an install published first: discard this duplicate image and its handles.
-                ReleaseModule(loaded);
-            }
-
-            return M365BrokerResults.Success(published);
-        }
-        catch (Exception ex) when (ex is not OperationCanceledException)
-        {
-            SetFailureIfGeneration(ex.Message, generation);
-            return M365BrokerResults.Fail<MsalRuntimeModule>(M365FailureClass.Unavailable, ex.Message);
         }
     }
 
@@ -254,43 +194,6 @@ internal sealed partial class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
             TaskScheduler.Default);
     }
 
-    private async ValueTask<M365BrokerResult<M365BackendInstallState>> WaitFlightAsync(
-        InstallFlight flight, CancellationToken cancellationToken)
-    {
-        bool cancelled = false;
-        try
-        {
-            return await flight.Completion.WaitAsync(cancellationToken);
-        }
-        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
-        {
-            cancelled = true;
-            lock (sync)
-            {
-                if (--flight.Waiters == 0)
-                {
-                    flight.Cancel();
-                    if (ReferenceEquals(installFlight, flight))
-                    {
-                        installFlight = null;
-                    }
-                }
-            }
-
-            throw new OperationCanceledException(cancellationToken);
-        }
-        finally
-        {
-            if (!cancelled)
-            {
-                lock (sync)
-                {
-                    _ = --flight.Waiters;
-                }
-            }
-        }
-    }
-
     private async Task<M365BrokerResult<M365BackendInstallState>> InstallCoreAsync(
         Action<string>? notice, InstallFlight flight, CancellationToken cancellationToken)
     {
@@ -314,8 +217,8 @@ internal sealed partial class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
                 {
                     try
                     {
-                        VerifyExisting(finalPath, removeRejected: true);
-                        MsalRuntimeModule existing = Load(finalPath, removeRejected: true);
+                        VerifyExisting(finalPath, removeRejected: true, token);
+                        MsalRuntimeModule existing = Load(finalPath, removeRejected: true, token);
                         if (token.IsCancellationRequested)
                         {
                             ReleaseModule(existing);
@@ -383,7 +286,8 @@ internal sealed partial class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
                         imageStream.Flush(flushToDisk: true);
                     }
 
-                    AuthenticodeVerifier.Outcome signature = VerifyFile(imageTemp, load: false);
+                    AuthenticodeVerifier.Outcome signature =
+                        VerifyFile(imageTemp, load: false, cancellationToken: token);
                     if (signature.Warning)
                     {
                         notice?.Invoke("MSALRuntime signature warning: " + signature.Cause);
@@ -391,20 +295,29 @@ internal sealed partial class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
 
                     token.ThrowIfCancellationRequested();
                     ObjectDisposedException.ThrowIf(disposed, this);
+                    // Last step before the commit gate; a test seam for racing a cancellation into the
+                    // window between the cancellation check above and the final move.
+                    beforeCommit?.Invoke();
+                    bool available;
                     try
                     {
-                        File.Move(imageTemp, finalPath, overwrite: false);
-                    }
-                    catch (IOException)
-                    {
-                        if (!File.Exists(finalPath))
+                        try
                         {
-                            throw;
+                            available = flight.TryCommit(
+                                () => File.Move(imageTemp, finalPath, overwrite: false));
                         }
-
-                        if (loaderFactory is not null)
+                        catch (IOException)
                         {
-                            await VerifyExistingFinalAsync(finalPath, token);
+                            if (!File.Exists(finalPath))
+                            {
+                                throw;
+                            }
+
+                            available = true;
+                            if (loaderFactory is not null)
+                            {
+                                await VerifyExistingFinalAsync(finalPath, token);
+                            }
                         }
                     }
                     finally
@@ -412,7 +325,14 @@ internal sealed partial class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
                         FileDeletion.TryDelete(imageTemp);
                     }
 
-                    MsalRuntimeModule loaded = Load(finalPath);
+                    if (!available)
+                    {
+                        // The last waiter abandoned the flight under the commit gate: the final file was
+                        // never moved, so the cancelled install leaves nothing behind.
+                        throw new OperationCanceledException(token);
+                    }
+
+                    MsalRuntimeModule loaded = Load(finalPath, cancellationToken: token);
                     if (!PublishLoadedModule(loaded, flight))
                     {
                         ReleaseModule(loaded);
@@ -457,19 +377,22 @@ internal sealed partial class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
         }
     }
 
-    private void VerifyExisting(string path, bool removeRejected = false)
+    private void VerifyExisting(
+        string path, bool removeRejected = false, CancellationToken cancellationToken = default)
     {
         if (loaderFactory is not null)
         {
-            VerifyFile(path, load: true, removeRejected);
+            VerifyFile(path, load: true, removeRejected, cancellationToken);
         }
     }
 
-    private AuthenticodeVerifier.Outcome VerifyFile(string path, bool load, bool removeRejected = false)
+    private AuthenticodeVerifier.Outcome VerifyFile(
+        string path, bool load, bool removeRejected = false, CancellationToken cancellationToken = default)
     {
         MsalRuntimeLoader loader = BorrowLoader();
         try
         {
+            cancellationToken.ThrowIfCancellationRequested();
             return loader.VerifyFile(path, pin, load, removeRejected);
         }
         finally
@@ -484,7 +407,7 @@ internal sealed partial class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
         {
             try
             {
-                VerifyFile(path, load: true);
+                VerifyFile(path, load: true, cancellationToken: cancellationToken);
                 return;
             }
             catch (InvalidOperationException ex) when (
@@ -497,7 +420,8 @@ internal sealed partial class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
         }
     }
 
-    private MsalRuntimeModule Load(string path, bool removeRejected = false)
+    private MsalRuntimeModule Load(
+        string path, bool removeRejected = false, CancellationToken cancellationToken = default)
     {
         if (loaderFactory is { } factory)
         {
@@ -506,12 +430,15 @@ internal sealed partial class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
                 ObjectDisposedException.ThrowIf(disposed, this);
             }
 
+            cancellationToken.ThrowIfCancellationRequested();
             return factory(path, pin);
         }
 
         MsalRuntimeLoader loader = BorrowLoader();
         try
         {
+            // Observed once the loader is acquired: a probe cancelled while it waited never maps the image.
+            cancellationToken.ThrowIfCancellationRequested();
             return loader.Load(path, MsalRuntimePins.Version, pin, removeRejected);
         }
         finally
@@ -701,22 +628,6 @@ internal sealed partial class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
         lastFailure is not null
         && time.GetElapsedTime(lastFailureTimestamp) < backoff;
 
-    /// <summary>Records a cold probe's failure only while no newer install flight or publication happened.</summary>
-    private void SetFailureIfGeneration(string cause, long generation)
-    {
-        lock (sync)
-        {
-            if (generation != stateGeneration)
-            {
-                return;
-            }
-
-            lastFailure = cause;
-            lastFailureTimestamp = time.GetTimestamp();
-            stateGeneration++;
-        }
-    }
-
     private void SetFailureForFlight(InstallFlight flight, string cause)
     {
         lock (sync)
@@ -762,31 +673,6 @@ internal sealed partial class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
         if (!draining)
         {
             DisposeLifetime();
-        }
-    }
-
-    private sealed class InstallFlight(CancellationTokenSource cancellation)
-    {
-        internal Task<M365BrokerResult<M365BackendInstallState>> Completion { get; private set; } = null!;
-
-        internal CancellationTokenSource Cancellation { get; } = cancellation;
-
-        internal int Waiters;
-
-        internal bool IsCancellationRequested => Cancellation.IsCancellationRequested;
-
-        internal void Start(Func<Task<M365BrokerResult<M365BackendInstallState>>> operation) =>
-            Completion = Task.Run(operation);
-
-        internal void Cancel()
-        {
-            try
-            {
-                Cancellation.Cancel();
-            }
-            catch (ObjectDisposedException)
-            {
-            }
         }
     }
 }

@@ -7,6 +7,21 @@ namespace Ghcp.HostTests;
 public sealed class M365BrokerDeadlineTests
 {
     [Test, Timeout(10_000)]
+    public async Task CommittedCancellationWithoutTheDeadlineStaysCancelled(CancellationToken ct)
+    {
+        var time = new FakeTimeProvider();
+        M365BrokerResult<object> result = await M365BrokerDeadline.RunAsync(
+            _ => ValueTask.FromResult(
+                M365BrokerResults.Fail<object>(M365FailureClass.Cancelled, "backend cancelled itself")),
+            TimeSpan.FromSeconds(30),
+            time,
+            ct);
+
+        // Only the per-call timer may turn a backend's own cancellation into a deadline failure.
+        await Assert.That(result.Failure?.Class).IsEqualTo(M365FailureClass.Cancelled);
+    }
+
+    [Test, Timeout(10_000)]
     public async Task SynchronousOperationIsBoundedByDeadline(CancellationToken ct)
     {
         var time = new FakeTimeProvider();

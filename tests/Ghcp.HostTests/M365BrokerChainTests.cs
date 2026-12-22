@@ -288,6 +288,58 @@ public sealed class M365BrokerChainTests
     }
 
     [Test, Timeout(10_000)]
+    public async Task PerCallDeadlineCancellationFallsBackWhileCallerCancellationStops(CancellationToken ct)
+    {
+        var time = new FakeTimeProvider();
+        var timeouts = M365BrokerTimeouts.Default;
+        var a = new FakeM365Broker("msal", time);
+        var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var b = new FakeM365Broker("winrt", time)
+        {
+            // The per-call deadline cancels this backend's own token, so the backend reports the
+            // cancellation itself instead of throwing: that is our deadline, not the caller leaving.
+            Acquire = async (_, token) =>
+            {
+                entered.TrySetResult();
+                try
+                {
+                    await Task.Delay(System.Threading.Timeout.Infinite, token);
+                }
+                catch (OperationCanceledException)
+                {
+                }
+
+                return M365BrokerResults.Fail<M365BrokerToken>(M365FailureClass.Cancelled, "backend call cancelled");
+            },
+        };
+        var options = new M365BrokerOptions(["winrt", "msal"]);
+        using var chain = new M365BrokerChain([b, a], time, timeouts, CancellationToken.None);
+
+        Task<M365BrokerResult<M365BrokerToken>> pending =
+            chain.TokenAsync(options, static () => null, static _ => { }, ct);
+        await entered.Task.WaitAsync(ct);
+        time.Advance(timeouts.Call);
+        M365BrokerResult<M365BrokerToken> result = await pending.WaitAsync(ct);
+
+        await Assert.That(result.Value?.ServingBackend).IsEqualTo("msal");
+        await Assert.That(b.SilentCalls).IsEqualTo(1);
+        await Assert.That(a.SilentCalls).IsEqualTo(1);
+
+        // The first backend stays skipped as unhealthy until the health window expires.
+        time.Advance(timeouts.Unhealthy + TimeSpan.FromSeconds(1));
+        entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        using var cancellation = new CancellationTokenSource();
+        Task<M365BrokerResult<M365BrokerToken>> cancelled =
+            chain.TokenAsync(options, static () => "first.tenant", static _ => { }, cancellation.Token);
+        await entered.Task.WaitAsync(ct);
+        await cancellation.CancelAsync();
+        M365BrokerResult<M365BrokerToken> interrupted = await cancelled.WaitAsync(ct);
+
+        await Assert.That(interrupted.Failure?.Class).IsEqualTo(M365FailureClass.Cancelled);
+        await Assert.That(a.SilentCalls).IsEqualTo(1);
+    }
+
+    [Test, Timeout(10_000)]
     [Arguments("")]
     [Arguments("winrt,winrt")]
     [Arguments("wam")]

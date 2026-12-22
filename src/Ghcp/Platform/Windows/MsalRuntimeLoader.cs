@@ -416,6 +416,13 @@ internal sealed class MsalRuntimeLoader : IDisposable
     {
         using var safe = new SafeFileHandleFactory(fileHandle);
         using var stream = new FileStream(safe.Handle, FileAccess.Read, bufferSize: 64 * 1024, isAsync: false);
+        // The pinned length is checked before hashing so an oversized or truncated image never reaches the
+        // hash loop at all, and stays rejected even if its bytes happen to collide with the pin.
+        if (stream.Length != pin.Length)
+        {
+            throw new MsalRuntimeImageRejectedException("MSALRuntime image pin mismatch");
+        }
+
         using IncrementalHash hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
         byte[] buffer = new byte[64 * 1024];
         int read;

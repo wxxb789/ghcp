@@ -29,6 +29,15 @@ internal sealed partial class MsalRuntimeProvisioner
             }
 
             Directory.CreateDirectory(appDirectory);
+
+            // The first walk skipped every component that did not exist yet, and the created ones carry
+            // whatever access control their parent inherits. Re-walk now that they exist, before `native`
+            // or a staged download can be placed below them.
+            if (ValidateExistingAncestors(currentUser) is { } created)
+            {
+                return created;
+            }
+
             var user = new SecurityIdentifier(currentUser);
             foreach (string directory in NativeDirectories())
             {

@@ -373,11 +373,15 @@ field pins pnpm): `svelte` 5.x, `vite`, `@sveltejs/vite-plugin-svelte`, `typescr
       holds the protected directory chain, one file handle is opened and its final path checked
       before hashing and Authenticode verification, and deletion is attempted only after that handle
       confirms the file is inside the protected native cache directory.
-    - Provisioner disposal cancels the lifetime token and drains an in-flight install for at most two
-      seconds; post-dispose install/load calls are rejected and cannot create a module or leave a
-      directory handle open. `M365BrokerChain.Dispose` (called by `M365BrokerCredential.Dispose`)
-      cancels and boundedly drains background install tasks, and `M365Command` passes its stderr notice
-      sink so CLI background installs print the license notice.
+    - Provisioner disposal is non-blocking: it marks the provisioner disposed, cancels the lifetime
+      token and closes the loader once no load is in flight, then returns without waiting for a
+      draining install. The draining install observes the cancellation, never publishes, and closes
+      its own handles; post-dispose install/load calls are rejected and cannot create a module or
+      leave a directory handle open. The last install waiter's cancellation runs inside its own
+      cancellation callback, under the gate the final `File.Move` takes, so an install nobody waits
+      for never places the DLL. `M365BrokerChain.Dispose` (called by `M365BrokerCredential.Dispose`)
+      cancels background install tasks and returns without waiting for them, and `M365Command` passes
+      its stderr notice sink so CLI background installs print the license notice.
     - Fetch timeout (120 s), backoff (10 min), call deadline (30 s), sign-in deadline (120 s) and
       `RevocationMode` are internal constructor parameters with production defaults. `M365BrokerTimeouts`
       stays in `M365BrokerCredential`; `Platform/` does not depend on a slice.

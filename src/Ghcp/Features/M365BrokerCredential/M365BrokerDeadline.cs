@@ -17,7 +17,7 @@ internal static class M365BrokerDeadline
             pending = Task.Run(() => operation(linked.Token).AsTask(), CancellationToken.None);
             M365BrokerResult<T> result = await pending.WaitAsync(linked.Token);
             linked.Token.ThrowIfCancellationRequested();
-            return result;
+            return Settle(result, timer, cancellationToken);
         }
         catch (OperationCanceledException) when (linked.IsCancellationRequested)
         {
@@ -26,7 +26,7 @@ internal static class M365BrokerDeadline
             // still-pending call is never waited on, so the deadline stays strictly bounded.
             if (pending is { IsCompletedSuccessfully: true } completed)
             {
-                return completed.Result;
+                return Settle(completed.Result, timer, cancellationToken);
             }
 
             if (pending is not null)
@@ -39,6 +39,20 @@ internal static class M365BrokerDeadline
                 : M365BrokerResults.Fail<T>(M365FailureClass.Cancelled, "broker call cancelled");
         }
     }
+
+    /// <summary>
+    /// A committed backend result stands, except for a cancellation the backend reports only because the
+    /// per-call timer cancelled its own token: that is a deadline failure, so the chain keeps falling back
+    /// instead of treating it as the caller abandoning the request.
+    /// </summary>
+    private static M365BrokerResult<T> Settle<T>(
+        M365BrokerResult<T> result, CancellationTokenSource timer, CancellationToken cancellationToken)
+        where T : class =>
+        result.Failure?.Class == M365FailureClass.Cancelled
+        && timer.IsCancellationRequested
+        && !cancellationToken.IsCancellationRequested
+            ? M365BrokerResults.Fail<T>(M365FailureClass.Timeout, "broker call deadline exceeded")
+            : result;
 
     private static async Task ObserveAsync(Task task)
     {

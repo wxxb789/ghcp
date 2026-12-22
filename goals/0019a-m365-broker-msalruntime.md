@@ -84,9 +84,9 @@ calls its C API directly. 0019 registered `msal` as `UnsupportedM365TokenBroker(
     documentation, that flag resolves the DLL's own static imports with the alternate standard order (DLL dir,
     System32, Windows, CWD, `PATH`), not with the `SetDefaultDllDirectories` set. The spike C import table (49
     imports, all in System32 or KnownDLLs) is recorded in the evidence, so today's pinned bytes are not exploitable
-    either way; the flags remove the dependence on that fact. Because both flag sets resolve every pinned import from
-    System32, no behavioral test on the real DLL can tell them apart; the flags are proven by the fake function table
-    and the guard rule (Load row), not by a decoy.
+    either way; the `0x800` flags remove the dependence on that fact. The pinned imports all resolve from System32
+    either way, so no behavioral test on the real DLL can tell the two flag sets apart; the System32-only flags are
+    proven by the fake function table and the guard rule (Load row), not by a decoy.
   - **Independent module reference per resolver call (F3).** NativeAOT's `FixupModuleCell` binds a cell with
     `Interlocked.CompareExchange` and calls `FreeLibrary` on the handle of a thread that loses the race. Each resolver
     invocation for `msalruntime` therefore returns a handle carrying its own module reference:

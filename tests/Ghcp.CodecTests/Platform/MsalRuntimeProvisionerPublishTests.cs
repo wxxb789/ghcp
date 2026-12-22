@@ -70,7 +70,8 @@ public sealed class MsalRuntimeProvisionerPublishTests
     private static MsalRuntimeProvisioner NewProvisioner(
         string appDirectory,
         Func<string, nint, AuthenticodeVerifier.RevocationMode, bool, AuthenticodeVerifier.Outcome> verifier,
-        LoaderTestAbi? abi = null) =>
+        LoaderTestAbi? abi = null,
+        Func<string, MsalRuntimePins.Entry, MsalRuntimeModule>? loaderFactory = null) =>
         new(
             appDirectory,
             () => throw new InvalidOperationException("no client expected"),
@@ -78,7 +79,8 @@ public sealed class MsalRuntimeProvisionerPublishTests
             abi ?? new LoaderTestAbi { FakeLoadLibrary = true },
             pin: MsalRuntimePins.X64,
             revocation: AuthenticodeVerifier.RevocationMode.None,
-            verifier: verifier);
+            verifier: verifier,
+            loaderFactory: loaderFactory);
 
     [Test, RunOn(OS.Windows), NotInParallel, Timeout(10_000)]
     public async Task ConcurrentColdProbesKeepOneModuleAndDiscardTheDuplicate(CancellationToken ct)
@@ -86,13 +88,106 @@ public sealed class MsalRuntimeProvisionerPublishTests
         await WithProcessPath(null, async appDirectory =>
         {
             _ = MsalRuntimeTestSupport.InstallPinnedImage(appDirectory);
+            using var both = new Barrier(2);
+            var abi = new LoaderTestAbi { FakeLoadLibrary = true };
+            var loads = new List<MsalRuntimeModule>();
+            using MsalRuntimeProvisioner provisioner = NewProvisioner(
+                appDirectory,
+                (_, _, _, _) => new AuthenticodeVerifier.Outcome(true, false, null),
+                abi,
+                (path, _) =>
+                {
+                    // Both probes are inside the load before either may publish: the cold check has
+                    // already passed for both, so the duplicate path is exercised every run.
+                    both.SignalAndWait(ct);
+                    nint first = OpenDirectory(abi, appDirectory);
+                    nint second = OpenDirectory(abi, appDirectory);
+                    var module = new MsalRuntimeModule(
+                        0x6000, path, MsalRuntimePins.Version,
+                        new MsalRuntimeModuleHandles(abi, [first, second]));
+                    lock (loads)
+                    {
+                        loads.Add(module);
+                    }
+
+                    return module;
+                });
+            Task<M365BrokerResult<MsalRuntimeModule>>[] probes =
+            [
+                Task.Run(async () => await provisioner.AcquireModuleAsync(ct), ct),
+                Task.Run(async () => await provisioner.AcquireModuleAsync(ct), ct),
+            ];
+            M365BrokerResult<MsalRuntimeModule>[] results = await Task.WhenAll(probes).WaitAsync(ct);
+
+            await Assert.That(results.All(result => result.Failure is null)).IsTrue();
+            await Assert.That(ReferenceEquals(results[0].Value, results[1].Value)).IsTrue();
+            await Assert.That(loads.Count).IsEqualTo(2);
+            // The losing probe's image and directory handles are discarded; only the winner keeps its own.
+            await Assert.That(loads.Count(module => module.Handles!.Count == 0)).IsEqualTo(1);
+            await Assert.That(results[0].Value!.Handles!.Count).IsEqualTo(2);
+            await Assert.That(abi.LiveDirectoryHandles).IsEqualTo(2);
+        });
+    }
+
+    [Test, RunOn(OS.Windows), NotInParallel, Timeout(10_000)]
+    public async Task StaleColdProbeFailureReportsTheStateThatActuallyWon(CancellationToken ct)
+    {
+        await WithProcessPath(null, async appDirectory =>
+        {
+            string finalPath = MsalRuntimeTestSupport.InstallPinnedImage(appDirectory);
+            using var failing = new ManualResetEventSlim();
+            using var release = new ManualResetEventSlim();
+            var winner = new MsalRuntimeModule(0x6000, finalPath, MsalRuntimePins.Version);
+            int loads = 0;
+            using MsalRuntimeProvisioner provisioner = NewProvisioner(
+                appDirectory,
+                (_, _, _, _) => new AuthenticodeVerifier.Outcome(true, false, null),
+                loaderFactory: (path, _) =>
+                {
+                    if (Interlocked.Increment(ref loads) == 1)
+                    {
+                        failing.Set();
+                        release.Wait(ct);
+                        throw new InvalidOperationException("stale probe failed");
+                    }
+
+                    return winner;
+                });
+
+            Task<M365BrokerResult<MsalRuntimeModule>> stale =
+                Task.Run(async () => await provisioner.AcquireModuleAsync(ct), ct);
+            await Task.Run(() => failing.Wait(ct), ct);
+            M365BrokerResult<MsalRuntimeModule> published = await provisioner.AcquireModuleAsync(ct);
+            try
+            {
+                release.Set();
+                M365BrokerResult<MsalRuntimeModule> loser = await stale.WaitAsync(ct);
+
+                // The failing probe must not start a backoff over the module a peer just published.
+                await Assert.That(ReferenceEquals(published.Value, winner)).IsTrue();
+                await Assert.That(ReferenceEquals(loser.Value, winner)).IsTrue();
+                await Assert.That(loser.Failure).IsNull();
+                await Assert.That(provisioner.GetInstallState().Kind).IsEqualTo(M365InstallKind.Installed);
+            }
+            finally
+            {
+                release.Set();
+            }
+        });
+    }
+
+    [Test, RunOn(OS.Windows), NotInParallel, Timeout(10_000)]
+    public async Task CancelledColdProbeNeverPublishesAndClosesItsHandles(CancellationToken ct)
+    {
+        await WithProcessPath(null, async appDirectory =>
+        {
+            _ = MsalRuntimeTestSupport.InstallPinnedImage(appDirectory);
             using var entered = new ManualResetEventSlim();
             using var release = new ManualResetEventSlim();
-            int verifications = 0;
             var abi = new LoaderTestAbi { FakeLoadLibrary = true };
-            using MsalRuntimeProvisioner provisioner = NewProvisioner(appDirectory, (_, _, _, _) =>
+            using MsalRuntimeProvisioner provisioner = NewProvisioner(appDirectory, (_, _, _, load) =>
             {
-                if (Interlocked.Increment(ref verifications) == 1)
+                if (load)
                 {
                     entered.Set();
                     release.Wait(ct);
@@ -100,22 +195,35 @@ public sealed class MsalRuntimeProvisionerPublishTests
 
                 return new AuthenticodeVerifier.Outcome(true, false, null);
             }, abi);
-
-            Task<M365BrokerResult<MsalRuntimeModule>> first =
-                Task.Run(async () => await provisioner.AcquireModuleAsync(ct), ct);
+            using var cancellation = new CancellationTokenSource();
+            Task<M365BrokerResult<MsalRuntimeModule>> pending =
+                Task.Run(async () => await provisioner.AcquireModuleAsync(cancellation.Token), ct);
             await Task.Run(() => entered.Wait(ct), ct);
-            Task<M365BrokerResult<MsalRuntimeModule>> second =
-                Task.Run(async () => await provisioner.AcquireModuleAsync(ct), ct);
-            release.Set();
-            M365BrokerResult<MsalRuntimeModule>[] results = await Task.WhenAll(first, second).WaitAsync(ct);
+            await cancellation.CancelAsync();
+            try
+            {
+                release.Set();
+                await Assert.That(async () => await pending.WaitAsync(ct)).Throws<OperationCanceledException>();
+            }
+            finally
+            {
+                release.Set();
+            }
 
-            await Assert.That(results.All(result => result.Failure is null)).IsTrue();
-            await Assert.That(ReferenceEquals(results[0].Value, results[1].Value)).IsTrue();
-            // Both probes walked the four held native directories; only the published module keeps them,
-            // because the duplicate is discarded together with its handles.
-            await Assert.That(abi.LiveDirectoryHandles).IsEqualTo(4);
-            await Assert.That(results[0].Value!.Handles!.Count).IsEqualTo(0);
+            await Assert.That(provisioner.GetInstallState().Kind).IsEqualTo(M365InstallKind.NotInstalled);
+            await Assert.That((string?)ProcessPath.GetValue(null)).IsNull();
+            await Assert.That(abi.LiveDirectoryHandles).IsEqualTo(0);
+            await Assert.That(abi.FreeLibraryCalls.Count).IsEqualTo(1);
         });
+    }
+
+    private static nint OpenDirectory(MsalRuntimeAbi abi, string path)
+    {
+        const uint ReadAttributes = 0x00000080;
+        const uint ShareAll = 0x00000007;
+        const uint OpenExisting = 3;
+        const uint BackupSemantics = 0x02000000;
+        return abi.CreateFileW(path, ReadAttributes, ShareAll, 0, OpenExisting, BackupSemantics, 0);
     }
 
     [Test, RunOn(OS.Windows), NotInParallel, Timeout(10_000)]
